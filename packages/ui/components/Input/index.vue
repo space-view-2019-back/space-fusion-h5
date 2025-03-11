@@ -12,6 +12,7 @@
 
 <script setup lang="ts">
 import { ref, watch } from 'vue'
+
 import { ElInput } from 'element-plus'
 
 interface Props {
@@ -33,7 +34,7 @@ const inputValue = ref(props.modelValue)
 
 watch(
   () => props.modelValue,
-  (newVal) => {
+  newVal => {
     inputValue.value = newVal
   }
 )

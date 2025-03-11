@@ -2,7 +2,11 @@
   <div class="todo">
     <h1>Todo List</h1>
     <div class="input-group">
-      <m-input v-model="newTodo" placeholder="Enter a new todo" @keyup.enter="addTodo" />
+      <m-input
+        v-model="newTodo"
+        placeholder="Enter a new todo"
+        @keyup.enter="addTodo"
+      />
       <m-button type="primary" @click="addTodo">Add</m-button>
     </div>
     <ul class="todo-list">
@@ -12,7 +16,9 @@
           <m-button size="small" @click="toggleTodo(todo)">
             {{ todo.completed ? 'Undo' : 'Complete' }}
           </m-button>
-          <m-button type="danger" size="small" @click="removeTodo(todo)">Delete</m-button>
+          <m-button type="danger" size="small" @click="removeTodo(todo)"
+            >Delete</m-button
+          >
         </div>
       </li>
     </ul>

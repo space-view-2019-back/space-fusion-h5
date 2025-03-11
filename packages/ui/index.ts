@@ -1,6 +1,8 @@
-import { App } from 'vue'
 // import ElementPlus from 'element-plus'
 import 'element-plus/dist/index.css'
+
+import { App } from 'vue'
+
 import Button from './components/Button/index.vue'
 import Input from './components/Input/index.vue'
 
