@@ -1,5 +1,7 @@
 import { createApp } from 'vue'
+
 import UI from '@monorepo/ui'
+
 import App from './App.vue'
 import './style.css'
 

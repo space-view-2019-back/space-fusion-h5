@@ -14,7 +14,24 @@
 import { ref } from 'vue'
 
 const display = ref('')
-const buttons = ['7', '8', '9', '/', '4', '5', '6', '*', '1', '2', '3', '-', 'C', '0', '=', '+']
+const buttons = [
+  '7',
+  '8',
+  '9',
+  '/',
+  '4',
+  '5',
+  '6',
+  '*',
+  '1',
+  '2',
+  '3',
+  '-',
+  'C',
+  '0',
+  '=',
+  '+'
+]
 
 const handleClick = (value: string) => {
   if (value === 'C') {

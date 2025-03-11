@@ -1,7 +1,23 @@
 {
   "semi": false,
   "singleQuote": true,
+  "importOrder": [
+    "^vue$",
+    "^vue-router$",
+    "^pinia$",
+    "^element-plus$",
+    "^@monorepo/(.*)$",
+    "^@/stores/(.*)$",
+    "^@/components/(.*)$",
+    "^@/(.*)$",
+    "^[./]"
+  ],
+  "importOrderSeparation": true,
+  "importOrderSortSpecifiers": true,
+  "importOrderGroupNamespaceSpecifiers": true,
+  "importOrderCaseInsensitive": true,
   "printWidth": 80,
   "trailingComma": "none",
-  "arrowParens": "avoid"
+  "arrowParens": "avoid",
+  "plugins": ["@trivago/prettier-plugin-sort-imports"]
 }
