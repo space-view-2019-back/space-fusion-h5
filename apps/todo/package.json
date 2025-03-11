@@ -10,9 +10,7 @@
     "lint": "eslint . --ext .vue,.js,.jsx,.cjs,.mjs,.ts,.tsx,.cts,.mts --fix"
   },
   "dependencies": {
-    "@monorepo/ui": "workspace:*",
-    "element-plus": "^2.5.3",
-    "vue": "^3.4.15"
+    "@monorepo/ui": "workspace:*"
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "^5.0.4",

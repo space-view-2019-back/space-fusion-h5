@@ -4,8 +4,14 @@
   "version": "1.0.0",
   "scripts": {
     "dev": "turbo run dev",
+    "dev:todo": "turbo run dev --filter=todo",
+    "dev:calculator": "turbo run dev --filter=calculator",
     "build": "turbo run build",
+    "build:todo": "turbo run build --filter=todo",
+    "build:calculator": "turbo run build --filter=calculator",
     "lint": "turbo run lint",
+    "lint:todo": "turbo run lint --filter=todo",
+    "lint:calculator": "turbo run lint --filter=calculator",
     "format": "prettier --write \"**/*.{ts,tsx,vue,md}\"",
     "prepare": "husky install",
     "commit": "git-cz"
@@ -32,5 +38,8 @@
     "commitizen": {
       "path": "node_modules/cz-git"
     }
+  },
+  "dependencies": {
+    "vue": "^3.4.15"
   }
 }
