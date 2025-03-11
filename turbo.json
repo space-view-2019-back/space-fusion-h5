@@ -5,6 +5,25 @@
       "dependsOn": ["^build"],
       "outputs": ["dist/**"]
     },
+    "@monorepo/todo#build": {
+      "dependsOn": [],
+      "outputs": ["dist/**"]
+    },
+    "@monorepo/calculator#build": {
+      "dependsOn": [],
+      "outputs": ["dist/**"]
+    },
+    "@monorepo/ui#build": {
+      "cache": true,
+      "outputs": []
+    },
+    "preview": {
+      "dependsOn": ["build"],
+      "cache": false
+    },
+    "preview:todo": {
+      "cache": false
+    },
     "dev": {
       "cache": false,
       "persistent": true

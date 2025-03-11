@@ -9,6 +9,8 @@
     "build": "turbo run build",
     "build:todo": "turbo run build --filter=todo",
     "build:calculator": "turbo run build --filter=calculator",
+    "preview:todo": "turbo run preview --filter=todo",
+    "preview:calculator": "turbo run preview --filter=calculator",
     "lint": "turbo run lint",
     "lint:todo": "turbo run lint --filter=todo",
     "lint:calculator": "turbo run lint --filter=calculator",
