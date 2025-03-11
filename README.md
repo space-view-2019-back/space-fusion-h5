@@ -5,3 +5,7 @@
 pnpm run dev
 
 ## 运行某个项目
+
+## 提交代码
+
+pnpm -w run commit

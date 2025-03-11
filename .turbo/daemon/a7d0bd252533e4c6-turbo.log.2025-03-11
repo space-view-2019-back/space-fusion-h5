@@ -151,3 +151,11 @@
 2025-03-11T01:42:39.180947Z  WARN turborepo_lib::package_changes_watcher: changed_packages: Ok(Some({WorkspacePackage { name: Other("@monorepo/todo"), path: AnchoredSystemPathBuf("apps\\todo") }}))
 2025-03-11T01:43:29.183825Z  WARN turborepo_lib::package_changes_watcher: changed_files: {AnchoredSystemPathBuf(".turbo\\daemon\\a7d0bd252533e4c6-turbo.log.2025-03-11")}
 2025-03-11T01:43:29.183843Z  WARN turborepo_lib::package_changes_watcher: changed_packages: Ok(Some({WorkspacePackage { name: Root, path: AnchoredSystemPathBuf("") }}))
+2025-03-11T02:03:56.106877Z  WARN daemon_server: turborepo_lib::commands::daemon: daemon already running
+2025-03-11T02:03:56.336964Z  WARN daemon_server: turborepo_lib::commands::daemon: daemon already running
+2025-03-11T02:03:58.119218Z  WARN turborepo_lib::package_changes_watcher: changed_files: {AnchoredSystemPathBuf("apps\\calculator\\vite.config.ts.timestamp-1741658638037-7f0811630d3ba.mjs"), AnchoredSystemPathBuf("apps\\todo"), AnchoredSystemPathBuf("apps\\calculator"), AnchoredSystemPathBuf("apps\\todo\\vite.config.ts.timestamp-1741658638035-fc7114f069b79.mjs")}
+2025-03-11T02:03:58.119262Z  WARN turborepo_lib::package_changes_watcher: changed_packages: Ok(Some({WorkspacePackage { name: Other("@monorepo/todo"), path: AnchoredSystemPathBuf("apps\\todo") }, WorkspacePackage { name: Other("@monorepo/calculator"), path: AnchoredSystemPathBuf("apps\\calculator") }}))
+2025-03-11T02:03:58.574058Z  WARN turborepo_lib::package_changes_watcher: changed_files: {AnchoredSystemPathBuf("apps\\todo\\vite.config.ts.timestamp-1741658638035-fc7114f069b79.mjs"), AnchoredSystemPathBuf("apps\\calculator\\vite.config.ts.timestamp-1741658638037-7f0811630d3ba.mjs"), AnchoredSystemPathBuf("apps\\calculator"), AnchoredSystemPathBuf("apps\\todo")}
+2025-03-11T02:03:58.574069Z  WARN turborepo_lib::package_changes_watcher: changed_packages: Ok(Some({WorkspacePackage { name: Other("@monorepo/todo"), path: AnchoredSystemPathBuf("apps\\todo") }, WorkspacePackage { name: Other("@monorepo/calculator"), path: AnchoredSystemPathBuf("apps\\calculator") }}))
+2025-03-11T02:03:58.574099Z  WARN turborepo_lib::package_changes_watcher: hashes are the same, no need to rerun
+2025-03-11T02:03:58.574124Z  WARN turborepo_lib::package_changes_watcher: hashes are the same, no need to rerun
