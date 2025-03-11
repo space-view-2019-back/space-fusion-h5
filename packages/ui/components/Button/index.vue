@@ -1,5 +1,6 @@
 <template>
   <el-button
+    v-bind="$attrs"
     :type="type"
     :size="size"
     :disabled="disabled"
