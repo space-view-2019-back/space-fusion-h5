@@ -1,9 +1,9 @@
 import { createApp } from 'vue'
 
+import '@monorepo/styles'
 import UI from '@monorepo/ui'
 
 import App from './App.vue'
-import './style.css'
 
 const app = createApp(App)
 app.use(UI)
