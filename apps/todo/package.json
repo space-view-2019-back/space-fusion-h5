@@ -11,11 +11,5 @@
   },
   "dependencies": {
     "@monorepo/ui": "workspace:*"
-  },
-  "devDependencies": {
-    "@vitejs/plugin-vue": "^5.0.4",
-    "typescript": "^5.3.3",
-    "vite": "^5.1.4",
-    "vue-tsc": "^1.8.27"
   }
 }
