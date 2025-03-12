@@ -16,9 +16,9 @@
           <Button size="small" @click="toggleTodo(todo)">
             {{ todo.completed ? 'Undo' : 'Complete' }}
           </Button>
-          <Button type="danger" size="small" @click="removeTodo(todo)"
-            >Delete</Button
-          >
+          <Button type="danger" size="small" @click="removeTodo(todo)">
+            Delete
+          </Button>
         </div>
       </li>
     </ul>
@@ -51,7 +51,7 @@ const addTodo = () => {
     todos.value.push({
       id: Date.now(),
       text: newTodo.value,
-      completed: false
+      completed: false,
     })
     newTodo.value = ''
   }
@@ -62,7 +62,7 @@ const toggleTodo = (todo: Todo) => {
 }
 
 const removeTodo = (todo: Todo) => {
-  todos.value = todos.value.filter(t => t.id !== todo.id)
+  todos.value = todos.value.filter((t) => t.id !== todo.id)
 }
 </script>
 

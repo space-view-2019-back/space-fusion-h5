@@ -8,7 +8,7 @@ export default defineConfig({
   resolve: {
     alias: {
       '@monorepo/ui': resolve(__dirname, '../../packages/ui/index.ts'),
-      '@monorepo/styles': resolve(__dirname, '../../styles/index.css')
-    }
-  }
+      '@monorepo/styles': resolve(__dirname, '../../styles/index.css'),
+    },
+  },
 })

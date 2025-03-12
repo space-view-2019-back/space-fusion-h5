@@ -1,8 +1,44 @@
 {
-  "extends": ["stylelint-config-standard"],
+  "plugins": ["stylelint-scss"],
+  "extends": [
+    "stylelint-config-standard",
+    "stylelint-config-recommended-scss",
+    "stylelint-config-recommended-vue/scss",
+    "stylelint-config-html/vue",
+    "stylelint-config-recess-order",
+    "stylelint-config-tailwindcss"
+  ],
   "rules": {
-    "no-empty-source": null,
+    "import-notation": "string",
     "selector-class-pattern": null,
-    "import-notation": null
+    "keyframes-name-pattern": null,
+    "no-descending-specificity": null,
+    "declaration-property-value-no-unknown": null,
+    "no-empty-source": null,
+    "font-family-no-missing-generic-family-keyword": null,
+    "selector-pseudo-class-no-unknown": [
+      true,
+      {
+        "ignorePseudoClasses": ["global", "export", "deep"]
+      }
+    ],
+    "property-no-unknown": [
+      true,
+      {
+        "ignoreProperties": []
+      }
+    ],
+    "at-rule-no-unknown": [
+      true,
+      {
+        "ignoreAtRules": ["tailwind", "apply", "use"]
+      }
+    ],
+    "scss/at-rule-no-unknown": [
+      true,
+      {
+        "ignoreAtRules": ["tailwind", "apply", "use"]
+      }
+    ]
   }
 }

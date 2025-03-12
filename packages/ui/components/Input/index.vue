@@ -34,7 +34,7 @@ const inputValue = ref(props.modelValue)
 
 watch(
   () => props.modelValue,
-  newVal => {
+  (newVal) => {
     inputValue.value = newVal
   }
 )

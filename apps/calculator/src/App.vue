@@ -32,7 +32,7 @@ const buttons = [
   'C',
   '0',
   '=',
-  '+'
+  '+',
 ]
 
 const handleClick = (value: string) => {
