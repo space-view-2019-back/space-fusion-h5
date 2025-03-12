@@ -25,6 +25,9 @@
     <h1 class="text-3xl font-bold text-(--text-primary) underline">
       Hello world!
     </h1>
+    <div class="ww">
+      <div class="bb">123</div>
+    </div>
   </div>
 </template>
 
@@ -60,7 +63,12 @@ const removeTodo = (todo: Todo) => {
 }
 </script>
 
-<style scoped>
+<style scoped lang="scss">
+.ww {
+  .bb {
+    color: red;
+  }
+}
 .todo {
   max-width: 500px;
   margin: 20px auto;
