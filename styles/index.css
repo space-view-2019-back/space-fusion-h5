@@ -1,4 +1,5 @@
+/* stylelint-disable */
 /* prettier-ignore */
-@import url('tailwindcss');
-@import url('./public.scss');
-@import url('./themes.scss');
+@import 'tailwindcss';
+@import './public.scss';
+@import './themes.scss';

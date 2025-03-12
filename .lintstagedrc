@@ -4,7 +4,7 @@
     "prettier --write"
   ],
   "*.{css,scss,less}": [
-    "stylelint --fix",
+    "stylelint --fix --allow-empty-input",
     "prettier --write"
   ]
 }
