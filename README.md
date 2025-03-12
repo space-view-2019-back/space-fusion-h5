@@ -1,11 +1,17 @@
 # Pnpm + Monorepo + Vue 3 + TypeScript + Vite
 
-## 运行项目
+## 安装依赖
+
+pnpm i -w
+
+## 运行全部项目
 
 pnpm run dev
 
-## 运行某个项目
+## 运行单个项目
+
+pnpm run dev:[项目名]
 
 ## 提交代码
 
-pnpm -w run commit
+pnpm run commit
