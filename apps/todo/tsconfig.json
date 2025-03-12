@@ -16,8 +16,10 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
     "paths": {
-      "@monorepo/ui": ["../../packages/ui/index.ts"]
-    }
+      "@monorepo/ui": ["../../packages/ui/index.ts"],
+      "@monorepo/ui/*": ["../../packages/ui/*"]
+    },
+    "types": ["../../packages/ui/global.d.ts"]
   },
   "include": ["src/**/*.ts", "src/**/*.d.ts", "src/**/*.tsx", "src/**/*.vue"],
   "references": [{ "path": "./tsconfig.node.json" }]

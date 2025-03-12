@@ -2,22 +2,22 @@
   <div class="todo">
     <h1>Todo List</h1>
     <div class="input-group">
-      <m-input
+      <Input
         v-model="newTodo"
         placeholder="Enter a new todo"
         @keyup.enter="addTodo"
       />
-      <m-button type="primary" @click="addTodo">Add</m-button>
+      <Button type="primary" @click="addTodo">Add</Button>
     </div>
     <ul class="todo-list">
       <li v-for="todo in todos" :key="todo.id">
         <span :class="{ completed: todo.completed }">{{ todo.text }}</span>
         <div class="actions">
-          <m-button size="small" @click="toggleTodo(todo)">
+          <Button size="small" @click="toggleTodo(todo)">
             {{ todo.completed ? 'Undo' : 'Complete' }}
-          </m-button>
-          <m-button type="danger" size="small" @click="removeTodo(todo)"
-            >Delete</m-button
+          </Button>
+          <Button type="danger" size="small" @click="removeTodo(todo)"
+            >Delete</Button
           >
         </div>
       </li>
@@ -33,6 +33,9 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
+
+// 导入组件，支持点击跳转到源代码
+import { Button, Input } from '@monorepo/ui'
 
 interface Todo {
   id: number

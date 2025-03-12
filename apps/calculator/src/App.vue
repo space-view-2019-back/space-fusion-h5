@@ -1,17 +1,19 @@
 <template>
   <div class="calculator">
     <h1>Calculator</h1>
-    <m-input v-model="display" disabled />
+    <Input v-model="display" disabled />
     <div class="buttons">
-      <m-button v-for="btn in buttons" :key="btn" @click="handleClick(btn)">
+      <Button v-for="btn in buttons" :key="btn" @click="handleClick(btn)">
         {{ btn }}
-      </m-button>
+      </Button>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref } from 'vue'
+
+import { Button, Input } from '@monorepo/ui'
 
 const display = ref('')
 const buttons = [
