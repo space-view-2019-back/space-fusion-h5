@@ -74,5 +74,16 @@
         "useTabs": false // 不使用制表符
       }
     ]
-  }
+  },
+  "overrides": [
+    {
+      "files": ["packages/svgIcon/**/*.ts", "packages/svgIcon/**/*.d.ts"],
+      "rules": {
+        "@typescript-eslint/no-explicit-any": "off"
+      },
+      "parserOptions": {
+        "project": null
+      }
+    }
+  ]
 }

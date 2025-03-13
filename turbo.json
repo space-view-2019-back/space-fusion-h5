@@ -5,6 +5,10 @@
       "dependsOn": ["^build"],
       "outputs": ["dist/**"]
     },
+    "@monorepo/oa#build": {
+      "dependsOn": [],
+      "outputs": ["dist/**"]
+    },
     "@monorepo/todo#build": {
       "dependsOn": [],
       "outputs": ["dist/**"]
