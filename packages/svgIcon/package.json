@@ -1,0 +1,10 @@
+{
+  "name": "@monorepo/svgIcon",
+  "version": "1.0.0",
+  "description": "共享 SVG 图标库",
+  "main": "index.ts",
+  "types": "index.d.ts",
+  "scripts": {
+    "build": "vite build"
+  }
+}
