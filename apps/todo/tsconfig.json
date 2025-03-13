@@ -16,8 +16,10 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
     "paths": {
+      "@/*": ["./src/*"],
       "@monorepo/ui": ["../../packages/ui/index.ts"],
-      "@monorepo/ui/*": ["../../packages/ui/*"]
+      "@monorepo/styles": ["../../styles/index.css"],
+      "@monorepo/utils": ["../../utils/index.ts"]
     },
     "types": ["../../packages/ui/global.d.ts"]
   },
