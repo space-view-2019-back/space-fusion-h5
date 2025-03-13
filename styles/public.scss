@@ -17,10 +17,20 @@
   height: 0;
 }
 
+/* 设置MiSans字体 */
+.MiSansB {
+  font-family: MiSansB;
+}
+
+.MiSans {
+  font-family: MiSans;
+}
+
 html {
   box-sizing: border-box;
   width: 100%;
   height: 100%;
+  font-family: MiSans;
   line-height: 1.5;
   tab-size: 4;
   text-size-adjust: 100%;
