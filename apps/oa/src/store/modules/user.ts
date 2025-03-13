@@ -1,0 +1,182 @@
+import { cloneDeep } from 'lodash-es'
+
+import { RouteRecordRaw } from 'vue-router'
+
+import { deptListRES } from '@/api/sat-basic/types/deptModel'
+import { userInfoRES } from '@/api/sat-basic/types/UserModelTypes'
+import { doLoginByMobile } from '@/api/sat-basic/UserModel'
+import { getInfo } from '@/api/sat-basic/UserModel'
+import {
+  ROUTES_KEY,
+  SYSTEM_ID_KEY,
+  TOKEN_KEY,
+  USER_INFO_KEY,
+} from '@/enums/CacheEnum'
+import { resetRouter } from '@/router'
+import router from '@/router'
+import { store, usePermissionStore } from '@/store'
+
+export const useUserStore = defineStore('user', () => {
+  const userInfo = ref<userInfoRES | null>(null)
+  const setUserInfo = (_userInfo: userInfoRES | null) => {
+    userInfo.value = cloneDeep(_userInfo)
+    localStorage.setItem(USER_INFO_KEY, JSON.stringify(userInfo.value))
+  }
+
+  /**
+   * 角色列表
+   */
+  const roleList = ref<{ label: string; value: string | number }[]>([])
+  const setRoleList = (
+    _roleList: { label: string; value: string | number }[]
+  ) => {
+    roleList.value = _roleList
+  }
+
+  /**
+   * 当前部门
+   */
+  const currentDept = ref<string>()
+  const setCurrentDept = (_currentDept: string) => {
+    currentDept.value = _currentDept
+  }
+
+  /**
+   * 用户来源列表
+   */
+  const sourceList = ref<{ label: string; value: string | number }[]>([])
+  const setSourceList = (
+    _sourceList: { label: string; value: string | number }[]
+  ) => {
+    sourceList.value = _sourceList
+  }
+
+  /**
+   * 部门列表
+   */
+  const deptList = ref<deptListRES[]>([])
+  const setDeptList = (_deptList: deptListRES[]) => {
+    deptList.value = _deptList
+  }
+  const gteDeptName = (ids: string[]) => {
+    const names: string[] = []
+    let nextNode: any = {}
+    if (Array.isArray(ids)) {
+      ids.forEach((id, index) => {
+        if (!index) {
+          nextNode = deptList.value.find((node) => node['id'] == id)
+          names.push(nextNode.deptName)
+        } else {
+          nextNode = nextNode.children.find(
+            (node: deptListRES) => node['id'] == id
+          )
+          names.push(nextNode.deptName)
+        }
+      })
+    }
+    return names
+  }
+
+  /**
+   * 登录
+   */
+  function login(mobile: string, smsCode: string, authCode: string) {
+    return new Promise<void>((resolve, reject) => {
+      doLoginByMobile(mobile, smsCode, authCode)
+        .then(async (res: any) => {
+          localStorage.setItem(TOKEN_KEY, res.info)
+          await getUserInfo()
+          // const permissionStore = usePermissionStore()
+          // const dynamicRoutes = await permissionStore.generateRoutes()
+          // dynamicRoutes.forEach((route: RouteRecordRaw) =>
+          //   router.addRoute(route)
+          // )
+          resolve()
+        })
+        .catch((err: any) => {
+          console.log(err)
+          reject(err)
+        })
+    })
+  }
+
+  // 获取信息
+  async function getUserInfo() {
+    return new Promise<userInfoRES | number>((resolve, reject) => {
+      getInfo()
+        .then((data: any) => {
+          if (!data) {
+            reject('验证失败，请重新登录')
+            return
+          }
+          if (data.code == 20011) {
+            // 需要重新登录
+            reject('验证失败，请重新登录')
+          } else if (data.code == 200) {
+            setUserInfo(data.info)
+            resolve(data.code)
+          } else {
+            setUserInfo(
+              JSON.parse(localStorage.getItem(USER_INFO_KEY) as string)
+            )
+            resolve(data.code)
+          }
+        })
+        .catch((error: any) => {
+          reject(error)
+        })
+    })
+  }
+
+  // user logout
+  function logout() {
+    return new Promise<void>((resolve) => {
+      localStorage.setItem(TOKEN_KEY, '')
+      localStorage.removeItem(ROUTES_KEY)
+      localStorage.removeItem(USER_INFO_KEY)
+      localStorage.removeItem(SYSTEM_ID_KEY)
+      location.reload() // 清空路由
+      resolve()
+    })
+  }
+
+  // remove token
+  function resetToken() {
+    console.log('resetToken')
+    return new Promise<void>((resolve) => {
+      localStorage.setItem(TOKEN_KEY, '')
+      localStorage.removeItem(ROUTES_KEY)
+      localStorage.removeItem(USER_INFO_KEY)
+      localStorage.removeItem(SYSTEM_ID_KEY)
+      resetRouter()
+      resolve()
+    })
+  }
+
+  return {
+    login,
+    logout,
+    resetToken,
+    userInfo,
+    setUserInfo,
+    getUserInfo,
+    setRoleList,
+    roleList,
+    setSourceList,
+    sourceList,
+    deptList,
+    setDeptList,
+    gteDeptName,
+    currentDept,
+    setCurrentDept,
+  }
+})
+
+/**
+ * 用于在组件外部（如在Pinia Store 中）使用 Pinia 提供的 store 实例。
+ * 官方文档解释了如何在组件外部使用 Pinia Store：
+ * https://pinia.vuejs.org/core-concepts/outside-component-usage.html#using-a-store-outside-of-a-component
+ */
+export function useUserStoreHook() {
+  return useUserStore(store)
+}

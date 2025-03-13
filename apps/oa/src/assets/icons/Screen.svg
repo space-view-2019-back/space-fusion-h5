@@ -1,0 +1,15 @@
+<svg width="56" height="56" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+<circle cx="28" cy="28" r="21.5" fill="url(#paint0_linear_12603_37849)"/>
+<circle cx="23.7" cy="28.616" r="17.2" fill="url(#paint1_radial_12603_37849)"/>
+<defs>
+<linearGradient id="paint0_linear_12603_37849" x1="5.93332" y1="-15.9404" x2="70.8773" y2="43.1231" gradientUnits="userSpaceOnUse">
+<stop stop-color="#7341FF"/>
+<stop offset="0.359" stop-color="#B487FF"/>
+<stop offset="1" stop-color="#FFC8FF"/>
+</linearGradient>
+<radialGradient id="paint1_radial_12603_37849" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(43.7806 -12.2168) scale(64.1898 71.2266)">
+<stop offset="0.556" stop-color="#6D4AFF"/>
+<stop offset="1" stop-color="#FF50C3"/>
+</radialGradient>
+</defs>
+</svg>

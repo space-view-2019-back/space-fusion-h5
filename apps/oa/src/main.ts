@@ -1,0 +1,30 @@
+import { autoAnimatePlugin } from '@formkit/auto-animate/vue'
+import 'animate.css'
+import 'virtual:svg-icons-register'
+import { VueReCaptcha } from 'vue-recaptcha-v3'
+import { VxeTooltip, VxeUI } from 'vxe-pc-ui'
+import 'vxe-table/lib/style.css'
+
+import { createApp } from 'vue'
+
+import '@monorepo/styles'
+import IconsPlugin from '@monorepo/svgIcon'
+
+import setupPlugins from '@/plugins'
+
+import App from './App.vue'
+
+VxeUI.component(VxeTooltip)
+const app = createApp(App)
+app
+  .use(setupPlugins)
+  .use(autoAnimatePlugin)
+  .use(VueReCaptcha, {
+    siteKey: '6LdNmkcqAAAAAEJJEx5e1331tfToVfi0A0nUJVTC',
+    loaderOptions: {
+      useRecaptchaNet: true,
+      autoHideBadge: true,
+    },
+  })
+  .use(IconsPlugin)
+app.mount('#app')
