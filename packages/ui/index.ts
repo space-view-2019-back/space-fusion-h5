@@ -1,16 +1,114 @@
 // import ElementPlus from 'element-plus'
-import 'element-plus/dist/index.css'
-
+// 移除全局导入的样式，改为按需导入
+// import 'element-plus/dist/index.css'
 // import { App } from 'vue'
-
+import Breadcrumb from './components/Breadcrumb/index.vue'
 import Button from './components/Button/index.vue'
+import Cascader from './components/Cascader/index.vue'
+import Checkbox from './components/Checkbox/index.vue'
+import DatePicker from './components/DatePicker/index.vue'
+import BaseDialog from './components/Dialog/BaseDialog.vue'
+import Dialog from './components/Dialog/index.vue'
+import DocxPreview from './components/DocxPreview/index.vue'
+import Drawer from './components/Drawer/index.vue'
+import EditableText from './components/EditableText/index.vue'
+import ExcelPreview from './components/ExcelPreview/index.vue'
+import Form from './components/Form/index.vue'
 import Input from './components/Input/index.vue'
+import InputNumber from './components/InputNumber/index.vue'
+import InputOtp from './components/InputOtp/index.vue'
+import Pagination from './components/Pagination/index.vue'
+import PdfPreview from './components/PdfPreview/index.vue'
+import Popconfirm from './components/Popconfirm/index.vue'
+import Popover from './components/Popover/index.vue'
+import Radio from './components/Radio/index.vue'
+import RadioGroup from './components/RadioGroup/index.vue'
+import Select from './components/Select/index.vue'
+import Slider from './components/Slider/index.vue'
+import SvgUpload from './components/SvgUpload/index.vue'
+import Switch from './components/Switch/index.vue'
+import TabPane from './components/TabPane/index.vue'
+import Tabs from './components/Tabs/index.vue'
+import Tag from './components/Tag/index.vue'
+import TimeLine from './components/TimeLine/index.vue'
+import Tooltip from './components/Tooltip/index.vue'
+import Tree from './components/Tree/index.vue'
+import TreeSelect from './components/TreeSelect/index.vue'
+import Upload from './components/Upload/UploadList.vue'
 
-export { Button, Input }
+export {
+  BaseDialog,
+  Button,
+  Input,
+  Breadcrumb,
+  Cascader,
+  Checkbox,
+  DatePicker,
+  Dialog,
+  DocxPreview,
+  Drawer,
+  EditableText,
+  ExcelPreview,
+  Form,
+  InputNumber,
+  InputOtp,
+  Pagination,
+  PdfPreview,
+  Popconfirm,
+  Popover,
+  Radio,
+  RadioGroup,
+  Select,
+  Slider,
+  SvgUpload,
+  Switch,
+  TabPane,
+  Tabs,
+  Tag,
+  TimeLine,
+  Tooltip,
+  Tree,
+  TreeSelect,
+  Upload,
+}
 
 // 导出组件类型
+export type MBaseDialogInstance = InstanceType<typeof BaseDialog>
 export type MButtonInstance = InstanceType<typeof Button>
 export type MInputInstance = InstanceType<typeof Input>
+export type MBreadcrumbInstance = InstanceType<typeof Breadcrumb>
+export type MCascaderInstance = InstanceType<typeof Cascader>
+export type MCheckboxInstance = InstanceType<typeof Checkbox>
+export type MDatePickerInstance = InstanceType<typeof DatePicker>
+export type MDialogInstance = InstanceType<typeof Dialog>
+export type MDocxPreviewInstance = InstanceType<typeof DocxPreview>
+export type MDrawerInstance = InstanceType<typeof Drawer>
+export type MEditableTextInstance = InstanceType<typeof EditableText>
+export type MExcelPreviewInstance = InstanceType<typeof ExcelPreview>
+export type MFormInstance = InstanceType<typeof Form>
+export type MInputNumberInstance = import('vue').ComponentPublicInstance & {
+  focus: () => void
+  blur: () => void
+}
+export type MInputOtpInstance = InstanceType<typeof InputOtp>
+export type MPaginationInstance = InstanceType<typeof Pagination>
+export type MPdfPreviewInstance = InstanceType<typeof PdfPreview>
+export type MPopconfirmInstance = InstanceType<typeof Popconfirm>
+export type MPopoverInstance = InstanceType<typeof Popover>
+export type MRadioInstance = InstanceType<typeof Radio>
+export type MRadioGroupInstance = InstanceType<typeof RadioGroup>
+export type MSelectInstance = InstanceType<typeof Select>
+export type MSliderInstance = InstanceType<typeof Slider>
+export type MSvgUploadInstance = InstanceType<typeof SvgUpload>
+export type MSwitchInstance = InstanceType<typeof Switch>
+export type MTabPaneInstance = InstanceType<typeof TabPane>
+export type MTabsInstance = InstanceType<typeof Tabs>
+export type MTagInstance = InstanceType<typeof Tag>
+export type MTimeLineInstance = InstanceType<typeof TimeLine>
+export type MTooltipInstance = InstanceType<typeof Tooltip>
+export type MTreeInstance = InstanceType<typeof Tree>
+export type MTreeSelectInstance = InstanceType<typeof TreeSelect>
+export type MUploadInstance = InstanceType<typeof Upload>
 
 /**
  * 全局注册组件
@@ -24,5 +122,35 @@ export type MInputInstance = InstanceType<typeof Input>
 
 //     app.component('MButton', Button)
 //     app.component('MInput', Input)
-//   }
+//     app.component('MBreadcrumb', Breadcrumb)
+//     app.component('MCascader', Cascader)
+//     app.component('MCheckbox', Checkbox)
+//     app.component('MDatePicker', DatePicker)
+//     app.component('MDialog', Dialog)
+//     app.component('MDocxPreview', DocxPreview)
+//     app.component('MDrawer', Drawer)
+//     app.component('MEditableText', EditableText)
+//     app.component('MExcelPreview', ExcelPreview)
+//     app.component('MForm', Form)
+//     app.component('MInputNumber', InputNumber)
+//     app.component('MInputOtp', InputOtp)
+//     app.component('MPagination', Pagination)
+//     app.component('MPdfPreview', PdfPreview)
+//     app.component('MPopconfirm', Popconfirm)
+//     app.component('MPopover', Popover)
+//     app.component('MRadio', Radio)
+//     app.component('MRadioGroup', RadioGroup)
+//     app.component('MSelect', Select)
+//     app.component('MSlider', Slider)
+//     app.component('MSvgUpload', SvgUpload)
+//     app.component('MSwitch', Switch)
+//     app.component('MTabPane', TabPane)
+//     app.component('MTabs', Tabs)
+//     app.component('MTag', Tag)
+//     app.component('MTimeLine', TimeLine)
+//     app.component('MTooltip', Tooltip)
+//     app.component('MTree', Tree)
+//     app.component('MTreeSelect', TreeSelect)
+//     app.component('MUpload', Upload)
+//   },
 // }

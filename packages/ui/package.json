@@ -5,11 +5,10 @@
   "main": "index.ts",
   "types": "index.ts",
   "scripts": {
-    "build": "tsc",
+    "build": "vite build",
     "lint": "eslint . --ext .vue,.js,.jsx,.cjs,.mjs,.ts,.tsx,.cts,.mts --fix"
   },
   "dependencies": {
-    "element-plus": "^2.5.3",
-    "vue": "^3.4.15"
+    "@monorepo/icons": "workspace:*"
   }
 }

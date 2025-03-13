@@ -1,0 +1,147 @@
+<template>
+  <el-upload
+    class="upload-list-container p-[10px]"
+    :file-list="fileList"
+    drag
+    multiple
+    :auto-upload="false"
+    :on-change="handleChange"
+  >
+    <el-icon class="el-icon--upload"><upload-filled /></el-icon>
+    <div class="el-upload__text">
+      将文件拖放到此处或
+      <em>点击上传</em>
+      <div class="el-upload__tip">
+        {{ props.tip }}
+      </div>
+    </div>
+    <template #tip>
+      <div
+        class="upload-list mt-[10px] max-h-[200px] min-h-[30px] overflow-y-auto"
+      >
+        <div v-for="item in uploadList" :key="item.uid" class="mb-[10px]">
+          <el-alert
+            :title="item.name"
+            effect="dark"
+            type="info"
+            @close="handleClose(item)"
+          />
+        </div>
+      </div>
+    </template>
+  </el-upload>
+</template>
+
+<script setup lang="ts">
+import { UploadFilled } from '@element-plus/icons-vue'
+
+import { ref, watch } from 'vue'
+
+import { ElMessage, ElUpload } from 'element-plus'
+import type { UploadUserFile } from 'element-plus'
+
+const props = withDefaults(
+  defineProps<{
+    fileList?: UploadUserFile[]
+    tip?: string
+    types?: string[]
+  }>(),
+  {
+    tip: 'jpg/png files with a size less than 500kb',
+    fileList: () => [],
+    types: () => ['.pdf', '.docx', '.excel', '.xlsx'],
+  }
+)
+
+const emit = defineEmits<{
+  (e: 'update:fileList', fileList: UploadUserFile[]): void
+  (
+    e: 'on-change',
+    { file, uploadList }: { file: UploadUserFile; uploadList: UploadUserFile[] }
+  ): void
+}>()
+
+const uploadList = ref<UploadUserFile[]>(props.fileList)
+
+watch(props.fileList, (newVal) => {
+  uploadList.value = newVal
+})
+
+function checkFileType(filename: string, types: string[]) {
+  // 提取最后一个点后的部分（含点）
+  const lastDotIndex = filename.lastIndexOf('.')
+  if (lastDotIndex === -1) return false // 无扩展名直接返回 false
+
+  // 获取扩展名并统一小写
+  const extension = filename.slice(lastDotIndex).toLowerCase()
+
+  // 检查是否在允许的类型列表中
+  return types.some((type) => type.toLowerCase() === extension)
+}
+
+const handleChange = (file: UploadUserFile) => {
+  console.log(file, 'file')
+
+  // 校验文件类型
+  // if (file.name && !checkFileType(file.name, props.types)) {
+  //   ElMessage.error('文件类型不支持')
+  //   return
+  // }
+
+  // 校验文件大小
+  if (file.size && file.size > 50 * 1024 * 1024) {
+    ElMessage.error('文件大小不能超过50MB')
+    return
+  }
+
+  uploadList.value.push(file)
+  emit('update:fileList', uploadList.value)
+  emit('on-change', { file, uploadList: uploadList.value })
+}
+
+const handleClose = (item: UploadUserFile) => {
+  uploadList.value = uploadList.value.filter((i) => i.uid !== item.uid)
+  emit('update:fileList', uploadList.value)
+}
+</script>
+
+<style lang="scss" scoped>
+.upload-list-container {
+  width: 100%;
+  height: 100%;
+
+  .el-upload {
+    width: 100%;
+    height: 100%;
+  }
+
+  :deep(.el-upload-dragger) {
+    padding: 20px 10px;
+  }
+
+  :deep(.el-upload-list) {
+    display: none;
+  }
+
+  // 展示滚动条
+  .upload-list {
+    padding: 0 10px;
+
+    &::-webkit-scrollbar {
+      width: 10px !important;
+      height: 10px !important;
+      background-color: #1c1e23;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background: #525252 !important;
+      border-radius: 10px;
+    }
+
+    &::-webkit-scrollbar-track {
+      border-radius: 10px;
+      // -webkit-box-shadow: inset 0 0 5px #f5f5f5 !important;
+    }
+  }
+}
+</style>

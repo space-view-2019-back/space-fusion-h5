@@ -1,0 +1,116 @@
+<template>
+  <el-date-picker
+    v-bind="$attrs"
+    v-model="dateValue"
+    :format="format"
+    :value-format="valueFormat"
+    :placeholder="placeholder"
+    @change="handleChange"
+    @blur="handleBlur"
+    @focus="handleFocus"
+    @calendar-change="handleCalendarChange"
+    @panel-change="handlePanelChange"
+    @visible-change="handleVisibleChange"
+  >
+    <template #default="scope">
+      <slot v-bind="scope"></slot>
+    </template>
+    <template #range-separator>
+      <slot name="range-separator"></slot>
+    </template>
+    <template #prev-month>
+      <slot name="prev-month"></slot>
+    </template>
+    <template #next-month>
+      <slot name="next-month"></slot>
+    </template>
+    <template #prev-year>
+      <slot name="prev-year "></slot>
+    </template>
+    <template #next-year>
+      <slot name="next-year "></slot>
+    </template>
+  </el-date-picker>
+</template>
+
+<script lang="ts" setup>
+import { computed } from 'vue'
+
+import type { DatePickerProps } from 'element-plus'
+
+type Props = DatePickerProps & {
+  modelValue?:
+    | string
+    | number
+    | Date
+    | Array<string | number | Date>
+    | null
+    | string[]
+  format?: string
+  valueFormat?: string
+  placeholder?: string
+}
+
+defineOptions({
+  name: 'CustomDatePicker',
+  inheritAttrs: false,
+})
+
+const props = withDefaults(defineProps<Props>(), {
+  modelValue: '',
+  format: 'YYYY-MM-DD',
+  valueFormat: 'YYYY-MM-DD',
+  placeholder: '请选择',
+})
+
+const emits = defineEmits<{
+  (
+    e: 'update:modelValue',
+    value: string | number | Date | Array<string | number | Date> | null
+  ): void
+  (
+    e: 'change',
+    value: string | number | Date | Array<string | number | Date> | null
+  ): void
+  (e: 'blur', instance: FocusEvent): void
+  (e: 'focus', instance: FocusEvent): void
+  (e: 'calendar-change', value: Date[]): void
+  (e: 'panel-change', date: Date, mode: string, view: string): void
+  (e: 'visible-change', visibility: boolean): void
+}>()
+
+const dateValue = computed({
+  get() {
+    return props.modelValue
+  },
+  set(val: string | number | Date | Array<string | number | Date> | null) {
+    emits('update:modelValue', val)
+  },
+})
+
+const handleChange = (
+  val: string | number | Date | Array<string | number | Date> | null
+) => {
+  emits('change', val)
+}
+
+const handleBlur = (e: FocusEvent) => {
+  emits('blur', e)
+}
+
+const handleFocus = (e: FocusEvent) => {
+  emits('focus', e)
+}
+
+const handleCalendarChange = (val: Date[]) => {
+  emits('calendar-change', val)
+}
+
+const handlePanelChange = (date: Date, mode: string, view: string) => {
+  emits('panel-change', date, mode, view)
+}
+
+const handleVisibleChange = (visibility: boolean) => {
+  emits('visible-change', visibility)
+}
+</script>
