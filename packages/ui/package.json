@@ -9,6 +9,6 @@
     "lint": "eslint . --ext .vue,.js,.jsx,.cjs,.mjs,.ts,.tsx,.cts,.mts --fix"
   },
   "dependencies": {
-    "@monorepo/icons": "workspace:*"
+    "@monorepo/svgIcon": "workspace:*"
   }
 }

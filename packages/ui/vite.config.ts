@@ -29,7 +29,7 @@ export default defineConfig({
   ],
   resolve: {
     alias: {
-      '@monorepo/icons': resolve(__dirname, '../icons'),
+      '@monorepo/svgIcon': resolve(__dirname, '../svgIcon'),
     },
   },
   build: {
@@ -39,12 +39,12 @@ export default defineConfig({
       fileName: 'monorepo-ui',
     },
     rollupOptions: {
-      external: ['vue', 'element-plus', '@monorepo/icons'],
+      external: ['vue', 'element-plus', '@monorepo/svgIcon'],
       output: {
         globals: {
           vue: 'Vue',
           'element-plus': 'ElementPlus',
-          '@monorepo/icons': 'MonorepoIcons',
+          '@monorepo/svgIcon': 'MonorepoIcons',
         },
       },
     },

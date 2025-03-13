@@ -68,7 +68,7 @@ import { computed, ref, watch } from 'vue'
 
 import { ElButton, ElDialog, ElPopconfirm } from 'element-plus'
 
-import { SvgIcon } from '@monorepo/icons'
+import { SvgIcon } from '@monorepo/svgIcon'
 
 interface TabItem {
   name: string

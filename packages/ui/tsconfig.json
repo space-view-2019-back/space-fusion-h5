@@ -16,8 +16,10 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
     "paths": {
-      "@/*": ["./components/*"]
-    }
+      "@/*": ["./components/*"],
+      "@monorepo/svgIcon": ["../../packages/svgIcon/index.ts"]
+    },
+    "types": ["../../packages/svgIcon/global.d.ts"]
   },
   "include": ["**/*.ts", "**/*.d.ts", "**/*.tsx", "**/*.vue"],
   "references": [{ "path": "./tsconfig.node.json" }]

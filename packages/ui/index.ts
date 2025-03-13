@@ -1,7 +1,8 @@
 // import ElementPlus from 'element-plus'
-// 移除全局导入的样式，改为按需导入
-// import 'element-plus/dist/index.css'
+import 'element-plus/dist/index.css'
+
 // import { App } from 'vue'
+
 import Breadcrumb from './components/Breadcrumb/index.vue'
 import Button from './components/Button/index.vue'
 import Cascader from './components/Cascader/index.vue'

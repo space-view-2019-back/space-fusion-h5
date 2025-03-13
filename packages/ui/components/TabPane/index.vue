@@ -38,7 +38,7 @@ import { computed, useAttrs } from 'vue'
 import type { TabPaneName } from 'element-plus'
 import { ElTabPane } from 'element-plus'
 
-import { SvgIcon } from '@monorepo/icons'
+import { SvgIcon } from '@monorepo/svgIcon'
 
 interface Props {
   /** 选项卡标题 */
