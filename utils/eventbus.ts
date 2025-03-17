@@ -27,4 +27,5 @@ class Bus {
     }
   }
 }
-export default new Bus()
+const eventbus = new Bus()
+export { eventbus }

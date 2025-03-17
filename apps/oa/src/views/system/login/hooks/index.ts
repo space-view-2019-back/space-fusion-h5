@@ -1,5 +1,6 @@
 // @ts-ignore
 import * as THREE from 'three'
+// @ts-ignore - 忽略gsap模块类型错误
 import { Power1, TweenMax } from 'gsap/all'
 
 // 定义接口和类型
@@ -139,9 +140,7 @@ export function initThreeScene(
         //transparent:true,
         //roughness: 0.3,
         //metalness: 1,
-        // @ts-ignore
-        shading: THREE.SmoothShading,
-        //shading:THREE.FlatShading,
+        flatShading: true, // 使用flatShading替代已弃用的shading属性
         side: THREE.DoubleSide,
       })
       const wmaterial = new THREE.MeshLambertMaterial({
@@ -149,8 +148,7 @@ export function initThreeScene(
         wireframe: true,
         transparent: true,
         opacity: 0.03,
-        side: THREE.DoubleSide /*,
-        shading:THREE.FlatShading*/,
+        side: THREE.DoubleSide,
       })
 
       const cube = new THREE.Mesh(geometry, material) as CustomMesh
@@ -210,9 +208,7 @@ export function initThreeScene(
     const pmaterial = new THREE.MeshPhongMaterial({
       color: themeConfig[currentTheme].buildingColor,
       side: THREE.DoubleSide,
-      // @ts-ignore
-      roughness: 10,
-      metalness: 0.6,
+      // 移除MeshPhongMaterial不支持的属性
       opacity: 0.9,
       transparent: true,
     })

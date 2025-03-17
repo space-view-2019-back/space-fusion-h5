@@ -1,6 +1,10 @@
 import { cloneDeep } from 'lodash-es'
 
+import { ref } from 'vue'
+
 import { RouteRecordRaw, RouteVO } from 'vue-router'
+
+import { defineStore } from 'pinia'
 
 import { LayoutTypeEnum } from '@/api/sat-basic/types/ResourceTypes'
 import { AuthMenuItem, Resource } from '@/api/sat-basic/types/UserModelTypes'
@@ -10,8 +14,7 @@ import router, { constantRoutes } from '@/router'
 import { store, useAppStore } from '@/store'
 
 const modules = import.meta.glob('../../views/**/**.vue')
-const Layout = () => {}
-// const Layout = () => import('@/layout/index.vue')
+const Layout = () => import('@/layout/index.vue')
 
 export const usePermissionStore = defineStore('permission', () => {
   /**

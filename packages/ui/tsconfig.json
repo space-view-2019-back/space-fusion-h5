@@ -15,9 +15,11 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
+    "allowSyntheticDefaultImports": true,
     "paths": {
       "@/*": ["./components/*"],
-      "@monorepo/svgIcon": ["../../packages/svgIcon/index.ts"]
+      "@monorepo/svgIcon": ["../../packages/svgIcon/index.ts"],
+      "@monorepo/utils": ["../../utils/index.ts"]
     },
     "types": ["../../packages/svgIcon/global.d.ts"]
   },

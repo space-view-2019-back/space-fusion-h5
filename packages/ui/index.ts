@@ -9,22 +9,28 @@ import Cascader from './components/Cascader/index.vue'
 import Checkbox from './components/Checkbox/index.vue'
 import DatePicker from './components/DatePicker/index.vue'
 import BaseDialog from './components/Dialog/BaseDialog.vue'
+import ConfirmDialog from './components/Dialog/ConfirmDialog.vue'
 import Dialog from './components/Dialog/index.vue'
 import DocxPreview from './components/DocxPreview/index.vue'
+import DocxPreviewPhone from './components/DocxPreview/Phone.vue'
 import Drawer from './components/Drawer/index.vue'
 import EditableText from './components/EditableText/index.vue'
 import ExcelPreview from './components/ExcelPreview/index.vue'
+import FormItem from './components/Form/FormItem.vue'
 import Form from './components/Form/index.vue'
 import Input from './components/Input/index.vue'
 import InputNumber from './components/InputNumber/index.vue'
 import InputOtp from './components/InputOtp/index.vue'
 import Pagination from './components/Pagination/index.vue'
 import PdfPreview from './components/PdfPreview/index.vue'
+import PDFPreview from './components/PdfPreview/index.vue'
 import Popconfirm from './components/Popconfirm/index.vue'
 import Popover from './components/Popover/index.vue'
 import Radio from './components/Radio/index.vue'
 import RadioGroup from './components/RadioGroup/index.vue'
 import Select from './components/Select/index.vue'
+import SelectOption from './components/Select/SelectOption.vue'
+import SelectV2 from './components/Select/SelectV2.vue'
 import Slider from './components/Slider/index.vue'
 import SvgUpload from './components/SvgUpload/index.vue'
 import Switch from './components/Switch/index.vue'
@@ -32,10 +38,12 @@ import TabPane from './components/TabPane/index.vue'
 import Tabs from './components/Tabs/index.vue'
 import Tag from './components/Tag/index.vue'
 import TimeLine from './components/TimeLine/index.vue'
+import TimerLineItem from './components/TimeLine/TimerLineItem.vue'
 import Tooltip from './components/Tooltip/index.vue'
 import Tree from './components/Tree/index.vue'
 import TreeSelect from './components/TreeSelect/index.vue'
 import Upload from './components/Upload/UploadList.vue'
+import WebSocket from './components/WebSocket/index.vue'
 
 export {
   BaseDialog,
@@ -46,11 +54,13 @@ export {
   Checkbox,
   DatePicker,
   Dialog,
+  ConfirmDialog,
   DocxPreview,
   Drawer,
   EditableText,
   ExcelPreview,
   Form,
+  FormItem,
   InputNumber,
   InputOtp,
   Pagination,
@@ -60,6 +70,8 @@ export {
   Radio,
   RadioGroup,
   Select,
+  SelectOption,
+  SelectV2,
   Slider,
   SvgUpload,
   Switch,
@@ -67,10 +79,14 @@ export {
   Tabs,
   Tag,
   TimeLine,
+  TimerLineItem,
+  WebSocket,
   Tooltip,
   Tree,
   TreeSelect,
   Upload,
+  DocxPreviewPhone,
+  PDFPreview,
 }
 
 // 导出组件类型
@@ -99,6 +115,7 @@ export type MPopoverInstance = InstanceType<typeof Popover>
 export type MRadioInstance = InstanceType<typeof Radio>
 export type MRadioGroupInstance = InstanceType<typeof RadioGroup>
 export type MSelectInstance = InstanceType<typeof Select>
+export type MSelectOptionInstance = InstanceType<typeof SelectOption>
 export type MSliderInstance = InstanceType<typeof Slider>
 export type MSvgUploadInstance = InstanceType<typeof SvgUpload>
 export type MSwitchInstance = InstanceType<typeof Switch>
@@ -110,7 +127,10 @@ export type MTooltipInstance = InstanceType<typeof Tooltip>
 export type MTreeInstance = InstanceType<typeof Tree>
 export type MTreeSelectInstance = InstanceType<typeof TreeSelect>
 export type MUploadInstance = InstanceType<typeof Upload>
-
+export type MTimerLineItemInstance = InstanceType<typeof TimerLineItem>
+export type MFormItemInstance = InstanceType<typeof FormItem>
+export type MDocxPreviewPhoneInstance = InstanceType<typeof DocxPreviewPhone>
+export type MSelectV2Instance = InstanceType<typeof SelectV2>
 /**
  * 全局注册组件
  * 其他项目的mian.ts引入：

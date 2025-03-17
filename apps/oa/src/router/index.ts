@@ -2,18 +2,50 @@ import type { App } from 'vue'
 
 import { createRouter, createWebHashHistory, RouteRecordRaw } from 'vue-router'
 
+export const Layout = () => import('@/layout/index.vue')
+
 // 静态路由
 export const constantRoutes: RouteRecordRaw[] = [
   {
     path: '/',
-    redirect: '/login',
+    component: Layout,
+    redirect: '/systemSelect',
+    children: [],
+  },
+  {
+    path: '/redirect',
+    component: Layout,
+    meta: { hidden: true },
+    children: [
+      {
+        path: '/redirect/:path(.*)',
+        component: () => import('@/views/system/redirect/index.vue'),
+      },
+    ],
+  },
+  // 预览文件
+  {
+    path: '/web/preview/file',
+    component: () => import('@/views/WebPreviewFile/index.vue'),
+    meta: { hidden: true },
+  },
+  {
+    path: '/phone/documentManage/:processId',
+    component: () => import('@/views/documentManage/h5Index.vue'),
+    meta: { hidden: true },
+    children: [],
   },
   {
     path: '/login',
     component: () => import('@/views/system/login/index.vue'),
+    // component: () => import('@/views/meetingSystem/index.vue'),
     meta: { hidden: true },
   },
-
+  {
+    path: '/systemSelect',
+    component: () => import('@/views/system/systemSelect/index.vue'),
+    meta: { hidden: true },
+  },
   {
     path: '/404',
     component: () => import('@/views/error-page/404.vue'),

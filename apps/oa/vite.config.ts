@@ -67,8 +67,6 @@ export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
         ],
         // 是否在 vue 模板中自动导入
         vueTemplate: true,
-        // 指定自动导入函数TS类型声明文件路径
-        dts: 'src/types/auto-imports.d.ts',
       }),
       Components({
         resolvers: [
@@ -238,13 +236,5 @@ export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
     define: {
       __APP_INFO__: JSON.stringify(__APP_INFO__),
     },
-    // css: {
-    //   preprocessorOptions: {
-    //     scss: {
-    //       javascriptEnabled: true,
-    //       additionalData: `@use "@/styles/scss/themes.scss" as *;`,
-    //     },
-    //   },
-    // },
   }
 })

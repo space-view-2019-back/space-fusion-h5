@@ -1,3 +1,7 @@
+import { ref } from 'vue'
+
+import { defineStore } from 'pinia'
+
 import { store } from '@/store'
 
 export const useDocumentManageStore = defineStore('documentManage', () => {

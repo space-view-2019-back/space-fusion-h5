@@ -11,6 +11,7 @@ import {
   MEditableTextInstance,
   MExcelPreviewInstance,
   MFormInstance,
+  MFormItemInstance,
   MInputInstance,
   MInputNumberInstance,
   MInputOtpInstance,
@@ -29,6 +30,7 @@ import {
   MTabsInstance,
   MTagInstance,
   MTimeLineInstance,
+  MTimerLineItemInstance,
   MTooltipInstance,
   MTreeInstance,
   MTreeSelectInstance,
@@ -70,5 +72,17 @@ declare module '@vue/runtime-core' {
     MTree: typeof MTreeInstance
     MTreeSelect: typeof MTreeSelectInstance
     MUpload: typeof MUploadInstance
+    MFormItem: typeof MFormItemInstance
+    MTimerLineItem: typeof MTimerLineItemInstance
   }
+}
+
+// 为 Vite 环境变量添加类型声明
+interface ImportMetaEnv {
+  VITE_APP_WEBSOCKET_URL: string
+  [key: string]: string
+}
+
+interface ImportMeta {
+  readonly env: ImportMetaEnv
 }

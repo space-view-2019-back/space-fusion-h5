@@ -58,7 +58,7 @@ const errorHandler = (e: any) => {
     &::-webkit-scrollbar {
       width: 10px !important;
       height: 10px !important;
-      // background-color: $baseBGCColor;
+      // background-color: var(--base-bg-color);
     }
 
     &::-webkit-scrollbar-thumb {

@@ -4,6 +4,8 @@ import {
   RouteRecordRaw,
 } from 'vue-router'
 
+import { ElMessage } from 'element-plus'
+
 import {
   isMobileDevice,
   NProgress,

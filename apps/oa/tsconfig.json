@@ -29,7 +29,6 @@
       "../../packages/ui/global.d.ts",
       "../../packages/svgIcon/global.d.ts",
       "vite/client",
-      "./src/types/auto-imports.d.ts",
       "./src/types/components.d.ts"
     ]
   },

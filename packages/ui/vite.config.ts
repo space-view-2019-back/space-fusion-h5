@@ -30,6 +30,7 @@ export default defineConfig({
   resolve: {
     alias: {
       '@monorepo/svgIcon': resolve(__dirname, '../svgIcon'),
+      '@monorepo/utils': resolve(__dirname, '../utils'),
     },
   },
   build: {

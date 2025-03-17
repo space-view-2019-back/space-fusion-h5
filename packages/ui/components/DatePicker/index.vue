@@ -38,7 +38,7 @@ import { computed } from 'vue'
 
 import type { DatePickerProps } from 'element-plus'
 
-type Props = DatePickerProps & {
+type Props = Partial<DatePickerProps> & {
   modelValue?:
     | string
     | number

@@ -2,6 +2,7 @@ import Tooltip from 'primevue/tooltip'
 
 import type { App } from 'vue'
 
+import { vAuth } from '@/directive/vAuth'
 import { setupRouter } from '@/router'
 import { setupStore } from '@/store'
 
@@ -20,5 +21,7 @@ export default {
 
     // v-ripple - 占位符
     app.directive('ripple', {})
+    // v-auth
+    app.directive('auth', vAuth)
   },
 }

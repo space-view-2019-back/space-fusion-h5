@@ -190,7 +190,6 @@ declare global {
   const useFullscreen: (typeof import('@vueuse/core'))['useFullscreen']
   const useGamepad: (typeof import('@vueuse/core'))['useGamepad']
   const useGeolocation: (typeof import('@vueuse/core'))['useGeolocation']
-  const useI18n: (typeof import('vue-i18n'))['useI18n']
   const useId: (typeof import('vue'))['useId']
   const useIdle: (typeof import('@vueuse/core'))['useIdle']
   const useImage: (typeof import('@vueuse/core'))['useImage']
@@ -331,9 +330,6 @@ declare module 'vue' {
   interface GlobalComponents {}
   interface ComponentCustomProperties {
     readonly EffectScope: UnwrapRef<(typeof import('vue'))['EffectScope']>
-    readonly ElMessage: UnwrapRef<
-      (typeof import('element-plus/es'))['ElMessage']
-    >
     readonly acceptHMRUpdate: UnwrapRef<
       (typeof import('pinia'))['acceptHMRUpdate']
     >
