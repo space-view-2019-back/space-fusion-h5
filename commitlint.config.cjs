@@ -15,9 +15,9 @@ module.exports = {
         'build',
         'ci',
         'chore',
-        'revert'
-      ]
-    ]
+        'revert',
+      ],
+    ],
   },
   prompt: {
     messages: {
@@ -32,7 +32,7 @@ module.exports = {
       footer: '列举关联issue (可选) 例如: #31, #I3244 :\n',
       generatingByAI: '正在通过 AI 生成你的提交简短描述...',
       generatedSelectByAI: '选择一个 AI 生成的简短描述:',
-      confirmCommit: '是否提交或修改commit ?'
+      confirmCommit: '是否提交或修改commit ?',
     },
     // prettier-ignore
     types: [
@@ -53,8 +53,13 @@ module.exports = {
     useAI: false,
     aiNumber: 1,
     themeColorCode: '',
-    scopes: [],
-    allowCustomScopes: true,
+    scopes: [
+      { value: 'oa', name: '【oa】' },
+      { value: 'todo', name: '【todo】' },
+      { value: 'calculator', name: '【计算器】' },
+      { value: 'global', name: '【全局】' },
+    ],
+    allowCustomScopes: false,
     allowEmptyScopes: true,
     customScopesAlign: 'bottom',
     customScopesAlias: 'custom',
@@ -66,7 +71,7 @@ module.exports = {
     breaklineChar: '|',
     skipQuestions: [],
     issuePrefixes: [
-      { value: 'closed', name: 'closed:   ISSUES has been processed' }
+      { value: 'closed', name: 'closed:   ISSUES has been processed' },
     ],
     customIssuePrefixAlign: 'top',
     emptyIssuePrefixAlias: 'skip',
@@ -81,6 +86,6 @@ module.exports = {
     defaultBody: '',
     defaultIssues: '',
     defaultScope: '',
-    defaultSubject: ''
-  }
+    defaultSubject: '',
+  },
 }
