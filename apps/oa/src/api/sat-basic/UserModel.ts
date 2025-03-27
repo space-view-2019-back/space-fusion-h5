@@ -56,7 +56,7 @@ export const reCaptcha = (mobile: string, googleResponse: string) => {
 }
 
 /**
- * 获取验证码
+ * 通过手机号和短信验证码登录
  * @param mobile 手机号
  * @param smsCode 验证码
  * @param authCode google校验码
@@ -72,6 +72,13 @@ export const doLoginByMobile = (
     smsCode,
     authCode,
   })
+}
+
+/**
+ * 注销当前登录用户
+ */
+export const doLogout = () => {
+  return axios.postJson<string>(`/space-fusion-basic/user/logout`, {})
 }
 
 /**

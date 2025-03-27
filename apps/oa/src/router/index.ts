@@ -9,7 +9,7 @@ export const constantRoutes: RouteRecordRaw[] = [
   {
     path: '/',
     component: Layout,
-    redirect: '/systemSelect',
+    redirect: '/dashboard',
     children: [],
   },
   {
@@ -35,17 +35,17 @@ export const constantRoutes: RouteRecordRaw[] = [
     meta: { hidden: true },
     children: [],
   },
-  {
-    path: '/login',
-    component: () => import('@/views/system/login/index.vue'),
-    // component: () => import('@/views/meetingSystem/index.vue'),
-    meta: { hidden: true },
-  },
-  {
-    path: '/systemSelect',
-    component: () => import('@/views/system/systemSelect/index.vue'),
-    meta: { hidden: true },
-  },
+  // {
+  //   path: '/login',
+  //   component: () => import('@/views/system/login/index.vue'),
+  //   // component: () => import('@/views/meetingSystem/index.vue'),
+  //   meta: { hidden: true },
+  // },
+  // {
+  //   path: '/systemSelect',
+  //   component: () => import('@/views/system/systemSelect/index.vue'),
+  //   meta: { hidden: true },
+  // },
   {
     path: '/404',
     component: () => import('@/views/error-page/404.vue'),

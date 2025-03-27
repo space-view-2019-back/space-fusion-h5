@@ -2,23 +2,17 @@ import { cloneDeep } from 'lodash-es'
 
 import { ref } from 'vue'
 
-import { RouteRecordRaw } from 'vue-router'
-
 import { defineStore } from 'pinia'
+
+import { clearToken, saveToken } from '@monorepo/auth'
 
 import { deptListRES } from '@/api/sat-basic/types/deptModel'
 import { userInfoRES } from '@/api/sat-basic/types/UserModelTypes'
-import { doLoginByMobile } from '@/api/sat-basic/UserModel'
+import { doLoginByMobile, doLogout } from '@/api/sat-basic/UserModel'
 import { getInfo } from '@/api/sat-basic/UserModel'
-import {
-  ROUTES_KEY,
-  SYSTEM_ID_KEY,
-  TOKEN_KEY,
-  USER_INFO_KEY,
-} from '@/enums/CacheEnum'
+import { ROUTES_KEY, SYSTEM_ID_KEY, USER_INFO_KEY } from '@/enums/CacheEnum'
 import { resetRouter } from '@/router'
-import router from '@/router'
-import { store, usePermissionStore } from '@/store'
+import { store } from '@/store'
 
 export const useUserStore = defineStore('user', () => {
   const userInfo = ref<userInfoRES | null>(null)
@@ -88,7 +82,7 @@ export const useUserStore = defineStore('user', () => {
     return new Promise<void>((resolve, reject) => {
       doLoginByMobile(mobile, smsCode, authCode)
         .then(async (res: any) => {
-          localStorage.setItem(TOKEN_KEY, res.info)
+          saveToken(res.info)
           await getUserInfo()
           // const permissionStore = usePermissionStore()
           // const dynamicRoutes = await permissionStore.generateRoutes()
@@ -135,12 +129,14 @@ export const useUserStore = defineStore('user', () => {
   // user logout
   function logout() {
     return new Promise<void>((resolve) => {
-      localStorage.setItem(TOKEN_KEY, '')
-      localStorage.removeItem(ROUTES_KEY)
-      localStorage.removeItem(USER_INFO_KEY)
-      localStorage.removeItem(SYSTEM_ID_KEY)
-      location.reload() // 清空路由
-      resolve()
+      doLogout().then(() => {
+        clearToken()
+        localStorage.removeItem(ROUTES_KEY)
+        localStorage.removeItem(USER_INFO_KEY)
+        localStorage.removeItem(SYSTEM_ID_KEY)
+        // location.reload() // 清空路由
+        resolve()
+      })
     })
   }
 
@@ -148,7 +144,7 @@ export const useUserStore = defineStore('user', () => {
   function resetToken() {
     console.log('resetToken')
     return new Promise<void>((resolve) => {
-      localStorage.setItem(TOKEN_KEY, '')
+      clearToken()
       localStorage.removeItem(ROUTES_KEY)
       localStorage.removeItem(USER_INFO_KEY)
       localStorage.removeItem(SYSTEM_ID_KEY)

@@ -5,7 +5,11 @@
       @click="visible = true"
     >
       <!-- <svg-icon icon-class="logo-mini2" size="32px" /> -->
-      <div v-html="system.svg" class="current-system-logo"></div>
+      <div
+        v-if="system?.svg"
+        v-html="system.svg"
+        class="current-system-logo"
+      ></div>
       <div
         class="text-base font-bold whitespace-nowrap text-[#e7eff9] transition-all duration-300"
         :class="{
@@ -13,7 +17,7 @@
           'ml-4 w-24': isExpand,
         }"
       >
-        {{ system.name }}
+        {{ system?.name }}
       </div>
     </div>
 
@@ -42,13 +46,13 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 
 import { useRouter } from 'vue-router'
 
 import { Dialog } from '@monorepo/ui'
 
-import { SystemVo } from '@/api/sat-basic/System'
+import { assignListApi, SystemVo } from '@/api/sat-basic/System'
 import { useAppStore, usePermissionStore } from '@/store'
 
 defineProps({
@@ -57,8 +61,23 @@ defineProps({
     default: false,
   },
 })
-
 const appStore = useAppStore()
+
+const getSystemList = async () => {
+  const { status, info } = await assignListApi()
+  if (status) {
+    const apps = info.map((item) => ({
+      ...item,
+      id: String(item.id),
+    }))
+    appStore.setSystemList(apps)
+  }
+}
+
+onMounted(() => {
+  getSystemList()
+})
+
 const systemList = computed(() => appStore.systemList)
 
 const system = computed(

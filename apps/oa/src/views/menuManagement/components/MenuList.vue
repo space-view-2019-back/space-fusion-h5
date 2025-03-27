@@ -66,7 +66,7 @@
             >
               <template #default="{ text }">
                 <div
-                  class="bg-opacity-[0.1] inline-block overflow-hidden rounded-lg bg-[#5bb1a6] px-[6px] py-[2px] leading-[14px] tracking-wider text-ellipsis whitespace-nowrap text-[#5bb1a6]"
+                  class="inline-block overflow-hidden rounded-lg bg-[#5bb1a6]/10 px-[6px] py-[2px] leading-[14px] tracking-wider text-ellipsis whitespace-nowrap text-[#5bb1a6]"
                 >
                   {{ text }}
                 </div>
@@ -76,87 +76,92 @@
               class="ml-auto inline-flex flex-nowrap items-center justify-end gap-0.5"
             >
               <!-- 拖动按钮 -->
-              <Button
-                text
-                class="menu-btn move-button"
-                v-tooltip.top="'拖动排序'"
-                :class="{
-                  'filter-item': !hasAuth('排序', useRoute()),
-                }"
-              >
-                <svg-icon icon-class="move" size="14px" />
-              </Button>
-              <Button
-                text
-                class="menu-btn"
+              <Tooltip content="拖动排序" placement="top">
+                <Button
+                  text
+                  class="menu-btn move-button"
+                  :class="{
+                    'filter-item': !hasAuth('排序', useRoute()),
+                  }"
+                >
+                  <svg-icon icon-class="move" size="14px" />
+                </Button>
+              </Tooltip>
+              <Tooltip
+                :content="'布局方式：' + layoutLabelMaps[item.layoutType]"
+                placement="top"
                 v-auth="['新增或更新菜单', useRoute()]"
-                @click.stop="handleLayout(item)"
-                v-tooltip.top="'布局方式：' + layoutLabelMaps[item.layoutType]"
               >
-                <svg-icon
-                  :icon-class="layoutTypeMaps[item.layoutType]"
-                  size="16px"
-                />
-              </Button>
-              <Button
-                text
-                class="menu-btn"
+                <Button text class="menu-btn" @click.stop="handleLayout(item)">
+                  <svg-icon
+                    :icon-class="layoutTypeMaps[item.layoutType]"
+                    size="16px"
+                  />
+                </Button>
+              </Tooltip>
+              <Tooltip
+                :content="'是否公用：' + (item.pubFlag ? '公用' : '非公用')"
+                placement="top"
                 v-auth="['新增或更新菜单', useRoute()]"
-                @click.stop="handlePubFlag(item)"
-                v-tooltip.top="
-                  '是否公用：' + (item.pubFlag ? '公用' : '非公用')
-                "
               >
-                <svg-icon
-                  :icon-class="item.pubFlag ? 'unlock' : 'lock'"
-                  size="16px"
-                />
-              </Button>
-              <Button
-                text
-                class="menu-btn"
+                <Button text class="menu-btn" @click.stop="handlePubFlag(item)">
+                  <svg-icon
+                    :icon-class="item.pubFlag ? 'unlock' : 'lock'"
+                    size="16px"
+                  />
+                </Button>
+              </Tooltip>
+              <Tooltip
+                :content="'菜单类型：' + funcTypeLabelMaps[item.funcType]"
+                placement="top"
                 v-auth="['新增或更新菜单', useRoute()]"
-                @click.stop="handlefuncType(item)"
-                v-tooltip.top="'菜单类型：' + funcTypeLabelMaps[item.funcType]"
               >
-                <svg-icon
-                  :icon-class="funcTypeTypeMaps[item.funcType]"
-                  size="16px"
-                />
-              </Button>
-              <Button
-                text
-                class="menu-btn"
+                <Button
+                  text
+                  class="menu-btn"
+                  @click.stop="handlefuncType(item)"
+                >
+                  <svg-icon
+                    :icon-class="funcTypeTypeMaps[item.funcType]"
+                    size="16px"
+                  />
+                </Button>
+              </Tooltip>
+              <Tooltip
+                :content="'与卫星相关性：' + relatedLabelMaps[item.relatedType]"
+                placement="top"
                 v-auth="['新增或更新菜单', useRoute()]"
-                @click.stop="handleRelatedSatellite(item)"
-                v-tooltip.top="
-                  '与卫星相关性：' + relatedLabelMaps[item.relatedType]
-                "
               >
-                <svg-icon
-                  :icon-class="relatedTypeMaps[item.relatedType]"
-                  size="16px"
-                />
-              </Button>
-              <Button
+                <Button
+                  text
+                  class="menu-btn"
+                  @click.stop="handleRelatedSatellite(item)"
+                >
+                  <svg-icon
+                    :icon-class="relatedTypeMaps[item.relatedType]"
+                    size="16px"
+                  />
+                </Button>
+              </Tooltip>
+              <Tooltip
+                :content="`当前状态：${item.status ? '启用' : '禁用'}`"
+                placement="top"
                 v-auth="['新增或更新菜单', useRoute()]"
-                v-tooltip.top="`当前状态：${item.status ? '启用' : '禁用'}`"
-                text
-                class="menu-btn"
-                @click.stop="handleStatus(item)"
               >
-                <svg-icon
-                  :icon-class="item.status ? 'open' : 'close2'"
-                  size="16px"
-                />
-              </Button>
+                <Button text class="menu-btn" @click.stop="handleStatus(item)">
+                  <svg-icon
+                    :icon-class="item.status ? 'open' : 'close2'"
+                    size="16px"
+                  />
+                </Button>
+              </Tooltip>
+
               <Popconfirm title="确认删除?" @confirm="delConfirm(item)">
                 <template #reference>
                   <Button
                     text
                     class="menu-btn"
                     v-auth="['删除', useRoute()]"
-                    v-tooltip.top="'删除菜单'"
                     @click.stop
                   >
                     <svg-icon icon-class="remove" size="18px" color="#ff7e78" />
@@ -175,7 +180,7 @@
           >
             <template #default="{ text }">
               <div
-                class="bg-opacity-[0.1] inline-block overflow-hidden rounded-lg bg-[#5bb1a6] px-[6px] py-[2px] leading-[14px] tracking-wider text-ellipsis whitespace-nowrap text-[#a9dfd8]"
+                class="inline-block overflow-hidden rounded-lg bg-[#5bb1a6]/10 px-[6px] py-[2px] leading-[14px] tracking-wider text-ellipsis whitespace-nowrap text-[#a9dfd8]"
               >
                 <span class="scale-90 text-[#5bb1a6]">{{ text }}</span>
               </div>
@@ -216,7 +221,13 @@ import { nextTick, onBeforeUnmount, onMounted, PropType, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { SvgIcon } from '@monorepo/svgIcon'
-import { Button, EditableText, Popconfirm, SvgUpload } from '@monorepo/ui'
+import {
+  Button,
+  EditableText,
+  Popconfirm,
+  SvgUpload,
+  Tooltip,
+} from '@monorepo/ui'
 import { eventbus } from '@monorepo/utils'
 
 import { MenuItem } from '@/api/sat-basic/types/ResourceTypes'

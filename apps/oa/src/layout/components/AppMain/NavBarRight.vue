@@ -97,12 +97,13 @@ import { useFullscreen } from '@vueuse/core'
 
 import { computed, onMounted, ref } from 'vue'
 
+import { clearToken, redirectToAuthCenter } from '@monorepo/auth'
 import { SvgIcon } from '@monorepo/svgIcon'
 import { Button, Popover } from '@monorepo/ui'
 
 import avatarUrl from '@/assets/images/avatar.png'
 import { ThemeEnum } from '@/enums/ThemeEnum'
-import { useThemeStore, useUserStore } from '@/store'
+import { useAppStore, useThemeStore, useUserStore } from '@/store'
 
 const userStore = useUserStore()
 const themeStore = useThemeStore()
@@ -136,7 +137,14 @@ const isHoveredBell = ref(false)
 
 const logout = () => {
   userStore.logout().then(() => {
-    // router.push(`/login?redirect=${route.fullPath}`)
+    console.log('退出系统，即将重定向到认证中心')
+    clearToken()
+    const systemId = useAppStore().systemId
+    redirectToAuthCenter(window.location.href, {
+      centerUrl: import.meta.env.VITE_AUTH_CENTER_URL,
+      isLogout: true,
+      systemId: systemId,
+    })
   })
 }
 </script>

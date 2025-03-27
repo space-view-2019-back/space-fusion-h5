@@ -10,8 +10,9 @@ import { useRoute, useRouter } from 'vue-router'
 
 import { ElMessage } from 'element-plus'
 
-import { TOKEN_KEY } from '@/enums/CacheEnum'
-import { useUserStoreHook } from '@/store'
+import { clearToken, getToken, redirectToAuthCenter } from '@monorepo/auth'
+
+import { useAppStore, useUserStoreHook } from '@/store'
 
 // 创建 axios 实例
 const service: AxiosInstance = axios.create({
@@ -23,7 +24,7 @@ const service: AxiosInstance = axios.create({
 // 请求拦截器
 service.interceptors.request.use(
   (config: InternalAxiosRequestConfig) => {
-    const accessToken = localStorage.getItem(TOKEN_KEY)
+    const accessToken = getToken()
     if (accessToken) {
       config.headers.Authorization = accessToken
     }
@@ -50,15 +51,17 @@ service.interceptors.response.use(
     return response.data
   },
   (error: any) => {
-    // token被顶时，走这里
+    // token被顶或注销时，走这里
     ElMessage.error('token失效，请重新登录')
-    useUserStoreHook()
-      .resetToken()
-      .then(() => {
-        const router = useRouter()
-        const route = useRoute()
-        router.replace(`/login?redirect=${route.fullPath}`)
-      })
+
+    clearToken()
+    const systemId = useAppStore().systemId
+    redirectToAuthCenter(window.location.href, {
+      centerUrl: import.meta.env.VITE_AUTH_CENTER_URL,
+      isLogout: true,
+      systemId: systemId,
+    })
+
     return Promise.reject(error.message)
   }
 )

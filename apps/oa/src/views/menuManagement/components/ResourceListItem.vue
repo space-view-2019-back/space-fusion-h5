@@ -165,37 +165,6 @@ const delConfirmItem = async (index: number) => {
   cloneListItem.path.splice(index, 1)
   EventBus.$emit('updateResource', cloneListItem)
 }
-
-/**
- * 右边或者下边可能被视口遮挡，只判断右和下的距离不小于628px和448px
- */
-const showCascade = () => {
-  const el = document.querySelector('.p-cascadeselect-overlay') as HTMLElement
-  if (!el) return
-
-  // 获取viewport的宽度和高度
-  const viewportWidth = window.innerWidth
-  const viewportHeight = window.innerHeight
-
-  // 获取元素的位置信息
-  const rect = el.getBoundingClientRect()
-
-  // 计算元素左边缘到视口右边的距离
-  const distanceToRight = viewportWidth - rect.x
-  // 计算元素上边缘到视口下边的距离
-  const distanceToBottom = viewportHeight - rect.y
-
-  // 如果右边距离小于618px，调整left值
-  if (distanceToRight < 628) {
-    el.style.left = `${viewportWidth - 628}px`
-  }
-
-  const height = maxSecondCount.value * 32 + 8 + 12
-  // 如果下边距离小于height，调整top值
-  if (distanceToBottom < height) {
-    el.style.top = `${viewportHeight - height}px`
-  }
-}
 </script>
 
 <style lang="scss" scoped>

@@ -117,7 +117,7 @@
                 link
                 class="breadcrumb-button breadcrumb-satellite-button"
               >
-                {{ breadcrumb[1].label }}
+                {{ breadcrumb[1]?.label }}
               </Button>
             </template>
           </Popover>
@@ -320,6 +320,9 @@ const setDefaultConstellation = () => {
   setCurrentConstellation(Object.keys(satelliteGroup.value)[0])
 
   const firstItem = app.satelliteGroup[currentConstellation.value.constellation]
+  if (!firstItem) {
+    return
+  }
   if (!firstItem.length) {
     return setTimeout(() => {
       setDefaultConstellation()

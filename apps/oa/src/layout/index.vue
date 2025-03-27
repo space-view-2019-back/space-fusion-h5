@@ -27,7 +27,7 @@ const appStore = useAppStore()
 
 const theme = useThemeStore()
 const sideBarVisible = computed(() => appStore.sideBarVisible)
-const size = computed(() => (theme.fontSize === '12px' ? 'small' : 'default'))
+const size = computed(() => (theme.fontSize === '12px' ? 'default' : 'large'))
 </script>
 <style lang="scss" scoped>
 .dark {

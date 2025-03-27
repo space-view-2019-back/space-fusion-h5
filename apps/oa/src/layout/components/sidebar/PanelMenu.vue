@@ -114,7 +114,7 @@ const setCurrent = (parent: AuthMenuItem, child: Resource, isJump: boolean) => {
           icon-class="arrow-top"
           size="1rem"
           class="mr-1 transition-all duration-300"
-          :class="[item.collapse ? 'rotate-0' : 'rotate-180']"
+          :class="[item.collapse ? 'rotate-180' : 'rotate-0']"
         />
       </div>
       <!-- 子菜单只有一个的情况，子节点作为一级菜单 -->

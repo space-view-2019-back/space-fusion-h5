@@ -91,7 +91,7 @@ import { debounce } from 'lodash-es'
 import { onMounted, ref, watch } from 'vue'
 
 import { SvgIcon } from '@monorepo/svgIcon'
-import { Form, FormItem, SelectV2 } from '@monorepo/ui'
+import { Cascader, Form, FormItem, SelectV2 } from '@monorepo/ui'
 
 import {
   docListApi,

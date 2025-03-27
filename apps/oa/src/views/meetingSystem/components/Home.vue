@@ -47,7 +47,7 @@
     <div
       class="meeting-list flex flex-wrap justify-around overflow-y-auto px-[8px] py-[15px]"
     >
-      <div class="meeting-card w-[23%]" v-for="item in 10" :key="item">
+      <div class="meeting-card w-[23%]" v-for="item in 15" :key="item">
         <div class="meeting-header">
           <div class="meeting-title">AIGC工具与应用场景解析</div>
           <div class="meeting-time">
@@ -126,9 +126,11 @@
       <Form :model="cancelForm" label-width="100px">
         <FormItem label="取消原因">
           <Select v-model="cancelForm.reason" placeholder="请选择取消原因">
-            <Option value="schedule_conflict">日程冲突</Option>
-            <Option value="participants_unavailable">参会人员无法参加</Option>
-            <Option value="other">其他原因</Option>
+            <SelectOption value="schedule_conflict">日程冲突</SelectOption>
+            <SelectOption value="participants_unavailable">
+              参会人员无法参加
+            </SelectOption>
+            <SelectOption value="other">其他原因</SelectOption>
           </Select>
         </FormItem>
         <FormItem label="备注" v-if="cancelForm.reason === 'other'">
@@ -160,7 +162,10 @@ import {
   Dialog,
   Form,
   FormItem,
+  Input,
+  Select,
   SelectOption,
+  Switch,
   Tag,
 } from '@monorepo/ui'
 

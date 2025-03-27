@@ -23,9 +23,12 @@ const pathSrc = resolve(__dirname, 'src')
 export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
   const env = loadEnv(mode, process.cwd())
   return {
+    // 添加基础路径配置
+    base: '/oa/',
     resolve: {
       alias: {
         '@': pathSrc,
+        '@monorepo/auth': resolve(__dirname, '../../packages/auth'),
         '@monorepo/utils': resolve(__dirname, '../../utils'),
         '@monorepo/ui': resolve(__dirname, '../../packages/ui'),
         '@monorepo/styles': resolve(__dirname, '../../styles/index.css'),

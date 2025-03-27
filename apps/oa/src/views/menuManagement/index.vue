@@ -66,9 +66,9 @@ import ResourceList from './components/ResourceList.vue'
 
 const appStore = useAppStore()
 
-appStore.getSatelliteGroup()
+// appStore.getSatelliteGroup()
 
-const systemId = computed(() => appStore.systemId)
+// const systemId = computed(() => appStore.systemId)
 
 const loadings = reactive({
   moduleLoading: false,

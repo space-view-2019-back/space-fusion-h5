@@ -427,14 +427,14 @@ const { userListSignInDialogVisible, showUserListSignInDialog } =
         margin-bottom: 12px;
         font-size: 22px;
         font-weight: 600;
-        color: $activeTextColor;
+        color: var(--active-text-color);
       }
 
       .meeting-time {
         display: flex;
         align-items: center;
         font-size: 15px;
-        color: $activeTextColor;
+        color: var(--active-text-color);
 
         i {
           margin-right: 8px;
@@ -470,7 +470,7 @@ const { userListSignInDialogVisible, showUserListSignInDialog } =
             width: 120px;
             padding-right: 12px;
             font-size: 14px;
-            color: $activeTextColor;
+            color: var(--active-text-color);
             text-align: right;
           }
 
@@ -479,7 +479,7 @@ const { userListSignInDialogVisible, showUserListSignInDialog } =
             flex: 1;
             font-size: 14px;
             font-weight: 500;
-            color: $activeTextColor;
+            color: var(--active-text-color);
           }
         }
       }
@@ -529,7 +529,7 @@ const { userListSignInDialogVisible, showUserListSignInDialog } =
 
           .group-label {
             margin-bottom: 12px;
-            color: $activeTextColor;
+            color: var(--active-text-color);
           }
 
           .avatars-list {

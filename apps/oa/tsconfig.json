@@ -20,6 +20,7 @@
     "jsxFragmentFactory": "Fragment",
     "paths": {
       "@/*": ["./src/*"],
+      "@monorepo/auth": ["../../packages/auth/index.ts"],
       "@monorepo/ui": ["../../packages/ui/index.ts"],
       "@monorepo/styles": ["../../styles/index.css"],
       "@monorepo/utils": ["../../utils/index.ts"],

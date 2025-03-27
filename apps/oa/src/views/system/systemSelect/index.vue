@@ -74,8 +74,6 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
 
-import { useRouter } from 'vue-router'
-
 import { SvgIcon } from '@monorepo/svgIcon'
 import { Button, Popover } from '@monorepo/ui'
 
@@ -93,8 +91,6 @@ const appStore = useAppStore()
 const handleSelectSystem = async (app: SystemVo) => {
   appStore.setSystemId(app.id as string)
   await permissionStore.updateRoutes()
-  console.log(app.url)
-  console.log(router.getRoutes())
 
   router.push(app.url as string)
 }

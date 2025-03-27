@@ -11,12 +11,15 @@ import 'vxe-table/lib/style.css'
 
 import { createApp } from 'vue'
 
+import { clearToken, getToken, redirectToAuthCenter } from '@monorepo/auth'
 import '@monorepo/styles'
 import IconsPlugin from '@monorepo/svgIcon'
 
 import setupPlugins from '@/plugins'
 
 import App from './App.vue'
+import router from './router'
+import { useAppStore, useUserStore } from './store'
 
 VxeUI.component(VxeTooltip)
 VxeTable.use(VXETablePluginExportXLSX, {
@@ -37,4 +40,24 @@ app
     },
   })
   .use(IconsPlugin)
+
+document.addEventListener('visibilitychange', async () => {
+  const userStore = useUserStore()
+  if (document.visibilityState === 'visible') {
+    if (getToken()) {
+      await userStore.getUserInfo()
+    } else {
+      userStore.logout().then(() => {
+        clearToken()
+        const systemId = useAppStore().systemId
+        redirectToAuthCenter(window.location.href, {
+          centerUrl: import.meta.env.VITE_AUTH_CENTER_URL,
+          isLogout: true,
+          systemId: systemId,
+        })
+      })
+    }
+  }
+})
+
 app.mount('#app')
