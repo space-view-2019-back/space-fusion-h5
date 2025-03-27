@@ -1,0 +1,225 @@
+<template>
+  <div class="ml-auto inline-flex h-full items-center gap-4">
+    <Button id="themeButton" text class="theme-button" @click="changeTheme">
+      <svg-icon :icon-class="isDark ? 'moon' : 'sun'" size="16" />
+    </Button>
+    <Button text class="full-screen-button" @click="toggle">
+      <svg-icon icon-class="fullScreen" size="14" v-show="!isFullscreen" />
+      <svg-icon
+        icon-class="exit-full-screen"
+        color="#f2f2f2"
+        size="14"
+        v-show="isFullscreen"
+      />
+    </Button>
+    <!-- 切换文字大小 -->
+
+    <Popover placement="bottom" :width="48" trigger="hover">
+      <template #default>
+        <div class="flex flex-col gap-4">
+          <div>
+            <ul class="m-0 flex list-none flex-col p-0">
+              <li
+                v-for="member in fontSizeList"
+                :key="member.value"
+                :class="{ 'text-[#a9dfd8]': member.value === currenFontSize }"
+                class="cursor-pointer rounded p-2 text-center hover:bg-[#2e3033]"
+                @click="selectFontSize(member)"
+              >
+                {{ member.name }}
+              </li>
+            </ul>
+          </div>
+        </div>
+      </template>
+      <template #reference>
+        <Button text class="full-screen-button">
+          <svg-icon icon-class="font-size" color="#f2f2f2" size="14" />
+        </Button>
+      </template>
+    </Popover>
+
+    <Button
+      text
+      class="bell-button"
+      @mouseover="isHoveredBell = true"
+      @mouseleave="isHoveredBell = false"
+    >
+      <svg-icon
+        icon-class="smallBell"
+        size="16"
+        :class="isHoveredBell ? 'animate__animated animate__swing' : ''"
+      />
+    </Button>
+
+    <Popover
+      popperClass="nav-logout-popover"
+      placement="bottom-end"
+      :width="200"
+      trigger="hover"
+    >
+      <template #default>
+        <div class="flex border-b border-[#36363a] pt-2 pb-3">
+          <img src="@/assets/images/avatar.png" class="inline-block h-9 w-9" />
+          <div
+            class="logout-right w-28 overflow-hidden transition-all duration-300"
+          >
+            <div class="mt-0 flex flex-1 flex-nowrap justify-between">
+              <span
+                class="ml-2 truncate text-xs whitespace-nowrap text-[#e7eff9]"
+              >
+                {{ userStore.userInfo?.username || '未知用户' }}
+              </span>
+            </div>
+            <div
+              class="ml-2 w-40 origin-left scale-[0.75] overflow-hidden leading-4 whitespace-nowrap text-[#8e8e8e]"
+            >
+              {{ userStore.userInfo?.position || '未知职位' }}
+            </div>
+          </div>
+        </div>
+        <div class="mt-3 h-8">
+          <Button class="exit-button" text @click="logout">
+            <svg-icon icon-class="logout" size="14px" />
+            <span>退出系统</span>
+          </Button>
+        </div>
+      </template>
+      <template #reference>
+        <img :src="avatarUrl" class="h-8 w-8 cursor-pointer rounded-full" />
+      </template>
+    </Popover>
+  </div>
+</template>
+
+<script lang="ts" setup>
+import { useFullscreen } from '@vueuse/core'
+
+import { computed, onMounted, ref } from 'vue'
+
+import { SvgIcon } from '@monorepo/svgIcon'
+import { Button, Popover } from '@monorepo/ui'
+
+import avatarUrl from '@/assets/images/avatar.png'
+import { ThemeEnum } from '@/enums/ThemeEnum'
+import { useThemeStore, useUserStore } from '@/store'
+
+const userStore = useUserStore()
+const themeStore = useThemeStore()
+const { isFullscreen, toggle } = useFullscreen()
+
+const isDark = computed(() => themeStore.theme === ThemeEnum.DARK)
+const changeTheme = () => {
+  themeStore.changeTheme(isDark.value ? ThemeEnum.LIGHT : ThemeEnum.DARK)
+}
+
+/**
+ * 切换文字大小
+ */
+const fontSizeList = [
+  { name: '默认', value: '12px' },
+  { name: '大', value: '14px' },
+]
+const currenFontSize = computed(() => themeStore.fontSize)
+const selectFontSize = (member: { name: string; value: string }) => {
+  document.documentElement.style.setProperty('--font-size', member.value)
+  themeStore.setFontSize(member.value)
+}
+onMounted(() => {
+  document.documentElement.style.setProperty(
+    '--font-size',
+    currenFontSize.value
+  )
+})
+
+const isHoveredBell = ref(false)
+
+const logout = () => {
+  userStore.logout().then(() => {
+    // router.push(`/login?redirect=${route.fullPath}`)
+  })
+}
+</script>
+
+<style lang="scss" scoped>
+.theme-button {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  margin: 0;
+  color: #f2f2f2 !important;
+  border-radius: 50%;
+
+  &:hover {
+    background-color: #2e3033 !important;
+  }
+
+  .svg-icon {
+    transition: all 0.8s ease-in-out;
+  }
+
+  &:hover .svg-icon {
+    transform: rotate(90deg);
+  }
+}
+
+.full-screen-button {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  margin: 0;
+  color: #f2f2f2 !important;
+  border-radius: 50%;
+
+  &:hover {
+    background-color: #2e3033 !important;
+  }
+
+  .svg-icon {
+    transition: all 0.3s ease;
+  }
+
+  &:hover .svg-icon {
+    transform: scale(1.1);
+  }
+}
+
+.bell-button {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  margin: 0;
+  color: #f2f2f2 !important;
+  border-radius: 50%;
+
+  &:hover {
+    background-color: #2e3033 !important;
+  }
+}
+</style>
+
+<style lang="scss">
+.nav-logout-popover {
+  .exit-button {
+    justify-content: flex-start;
+    width: 100% !important;
+    height: 100% !important;
+    color: #8e8e8e;
+    background-color: transparent !important;
+
+    .svg-icon {
+      margin-right: 6px;
+      fill: #8e8e8e;
+    }
+
+    &:hover {
+      color: var(--active-text-color) !important;
+      background-color: #3a3a3b !important;
+
+      .svg-icon {
+        fill: #e7eff9;
+      }
+    }
+  }
+}
+</style>
