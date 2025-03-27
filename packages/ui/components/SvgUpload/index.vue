@@ -1,16 +1,20 @@
 <template>
   <div>
-    <FileUpload
-      chooseIcon="pi pi-cloud-upload"
-      uploadIcon="pi pi-cloud-upload"
+    <el-upload
       ref="fileupload"
-      mode="basic"
-      url=""
-      v-tooltip.top="'请选择一个SVG文件, 大小不超过20KB'"
+      :auto-upload="false"
+      :show-file-list="false"
+      action=""
       accept=".svg"
-      :maxFileSize="1024 * 20"
-      @select="onFileSelect"
-    />
+      :limit="1"
+      :on-change="onFileSelect"
+      :multiple="false"
+      :on-exceed="() => {}"
+    >
+      <template #trigger>
+        <div style="display: none"></div>
+      </template>
+    </el-upload>
     <Button
       @click="handleUpload"
       :class="{
@@ -24,9 +28,9 @@
 </template>
 
 <script lang="ts" setup>
-import FileUpload from 'primevue/fileupload'
-
 import { ref, watchEffect } from 'vue'
+
+import { ElUpload } from 'element-plus'
 
 import Button from '../Button/index.vue'
 
@@ -59,22 +63,30 @@ watchEffect(() => {
 })
 
 const handleUpload = () => {
-  fileupload.value?.choose() // 调用选择文件的方法
+  // 获取el-upload组件内部的input元素并模拟点击
+  const uploadEl = fileupload.value?.$el.querySelector('input[type="file"]')
+  if (uploadEl) {
+    uploadEl.click()
+  }
 }
 
 // 处理文件选择
-const onFileSelect = (event: any) => {
-  const selectedFile = event.files[0]
-
+const onFileSelect = (file: any) => {
   // 检查文件类型
-  if (selectedFile && selectedFile.type === 'image/svg+xml') {
+  if (file && file.raw.type === 'image/svg+xml') {
+    // 检查文件大小（20KB限制）
+    if (file.size > 1024 * 20) {
+      console.error('文件大小不能超过20KB')
+      return
+    }
+
     const reader = new FileReader()
     reader.onload = (e) => {
       const rawSvg = e.target?.result as string // 获取文件内容
       svgContent.value = removeColors(rawSvg) // 删除颜色代码
       emit('selectIcon', svgContent.value) // 触发 selectIcon 事件
     }
-    reader.readAsText(selectedFile) // 读取文件内容为文本
+    reader.readAsText(file.raw) // 读取文件内容为文本
   } else {
     svgContent.value = '' // 清空内容
     console.error('请选择一个有效的 SVG 文件') // 输出错误信息
@@ -92,7 +104,7 @@ const removeColors = (svg: string): string => {
 </script>
 
 <style lang="scss" scoped>
-:deep(.p-fileupload) {
+:deep(.el-upload) {
   display: none;
 }
 

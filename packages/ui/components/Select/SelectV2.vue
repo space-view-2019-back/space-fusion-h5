@@ -300,3 +300,46 @@ defineExpose({
   scrollToOption: (option: any) => selectRef.value?.scrollToOption(option),
 })
 </script>
+
+<style lang="scss" scoped>
+.el-select--default {
+  :deep(.el-select__prefix) {
+    position: relative;
+    margin-right: 16px;
+    &::before {
+      content: '';
+      position: absolute;
+      top: -3px;
+      left: -11px;
+      width: calc(100% + 22px);
+      height: calc(100% + 6px);
+      border-radius: var(--el-border-radius-base);
+      border-top-right-radius: 0;
+      border-bottom-right-radius: 0;
+      border-right: 1px solid var(--el-border-color);
+      background-color: var(--el-fill-color-light);
+      z-index: -1;
+    }
+  }
+}
+.el-select--large {
+  :deep(.el-select__prefix) {
+    position: relative;
+    margin-right: 16px;
+    &::before {
+      content: '';
+      position: absolute;
+      top: -7px;
+      left: -15px;
+      width: calc(100% + 28px);
+      height: calc(100% + 14px);
+      border-radius: var(--el-border-radius-base);
+      border-top-right-radius: 0;
+      border-bottom-right-radius: 0;
+      border-right: 1px solid var(--el-border-color);
+      background-color: var(--el-fill-color-light);
+      z-index: -1;
+    }
+  }
+}
+</style>

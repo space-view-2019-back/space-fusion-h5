@@ -7,7 +7,7 @@ import pako from 'pako'
 
 import { onBeforeMount, onBeforeUnmount, ref, watch } from 'vue'
 
-import { getUUID, sleep } from '@monorepo/utils'
+import { getUUID, sleep } from '../../../../utils'
 
 // 扩展 ImportMeta 接口
 declare interface ImportMeta {

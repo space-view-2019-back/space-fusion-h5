@@ -101,9 +101,18 @@ defineOptions({
 :deep(.el-tabs__nav-wrap::after) {
   height: 1px !important;
 }
+:deep(.el-tabs__nav-scroll::after) {
+  background-color: var(--border-dark);
+}
 
 :deep(.el-tabs__active-bar) {
   display: none;
+}
+
+:deep(.el-tabs__nav) {
+  &.is-top {
+    margin-left: 4px;
+  }
 }
 
 :deep(.el-tabs__item) {
@@ -120,7 +129,7 @@ defineOptions({
       transition: all 0.3s;
 
       &:hover {
-        background-color: #2e3033;
+        background-color: var(--bg-page);
       }
     }
   }
@@ -133,7 +142,7 @@ defineOptions({
 :deep(.is-active) {
   .custom-tab-pane-label-text {
     span {
-      background-color: #2e3033;
+      background-color: var(--bg-page);
       border-radius: 0;
       border-top-left-radius: 8px;
       border-top-right-radius: 8px;
@@ -141,14 +150,14 @@ defineOptions({
     }
 
     .active-line {
-      background-color: #2e3033;
+      background-color: var(--bg-page);
       transition: all 0.3s;
     }
   }
 
   .svg-icon {
     use {
-      fill: #2e3033 !important;
+      fill: var(--bg-page) !important;
       transition: all 0.3s;
     }
   }

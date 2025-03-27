@@ -17,7 +17,6 @@
         />
         <div class="custom-tab-pane-label-text">
           <span>{{ label }}</span>
-          <div class="active-line"></div>
         </div>
         <svg-icon
           icon-class="三角"
@@ -84,7 +83,9 @@ defineOptions({
   position: relative;
   display: flex;
   align-items: end;
-  margin: 0 2px;
+  margin: 0px 2px;
+  padding-bottom: 1px;
+  height: 100%;
 
   .custom-tab-pane-label-text {
     position: relative;
