@@ -5,6 +5,12 @@
   --border-dark: #d4d7de;
   --icon-primary: #27272a;
   --fill-base: #f0f2f5;
+  --fill-dark: #f5f5f5;
+  --fill-blank: #fff;
+  --primary-color: #7ac8ef;
+  --text-secondary: #334155;
+  --success-color: #90c746;
+  --error-color: #fbaefe;
 }
 
 :root.dark {
@@ -14,4 +20,11 @@
   --border-dark: #232426;
   --icon-primary: #fdfeff;
   --fill-base: #1c1e23;
+  --fill-dark: #151618;
+  --fill-blank: #0e0f11;
+  --primary-color: #279bd8;
+  --text-secondary: #1f2020;
+  --icon-disabled: #6c6e72;
+  --success-color: #0fc177;
+  --error-color: #fa5279;
 }
