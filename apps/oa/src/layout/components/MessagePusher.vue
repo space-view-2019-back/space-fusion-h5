@@ -12,12 +12,11 @@ import { ref } from 'vue'
 
 import { ElMessage } from 'element-plus'
 
-import { eventbus } from '@monorepo/utils'
-
 import WebSocket from '@/components/WebSocket.vue'
 
 import { TOKEN_KEY } from '@/enums/CacheEnum'
 import { MessageType } from '@/enums/SocketEnum'
+import eventbus from '@/utils/eventbus'
 
 interface MessageObject {
   title: string

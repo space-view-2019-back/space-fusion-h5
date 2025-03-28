@@ -151,10 +151,10 @@ import { useRoute } from 'vue-router'
 
 import { SvgIcon } from '@monorepo/svgIcon'
 import { Button, EditableText, Popconfirm, SvgUpload } from '@monorepo/ui'
-import { eventbus } from '@monorepo/utils'
 
 import { DirItem, SystemTypeEnum } from '@/api/sat-basic/types/ResourceTypes'
 import { hasAuth } from '@/directive/vAuth'
+import eventbus from '@/utils/eventbus'
 
 const props = defineProps({
   currentModuleId: {

@@ -22,11 +22,10 @@
 <script lang="ts" setup>
 import { computed, onBeforeMount, onBeforeUnmount, ref } from 'vue'
 
-import { eventbus } from '@monorepo/utils'
-
 import TeamAPI from '@/api/sat-basic/TeamModel'
 import { PageTypeEnum, ProjectItem } from '@/api/sat-basic/types/TeamModelTypes'
 import { useAppStore, useProject } from '@/store'
+import eventbus from '@/utils/eventbus'
 
 import DetailsInfo from './components/DetailsInfo.vue'
 import ProjectHeader from './components/ProjectHeader.vue'

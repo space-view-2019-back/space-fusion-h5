@@ -121,7 +121,6 @@ import {
   SelectOption,
   Switch,
 } from '@monorepo/ui'
-import { eventbus as Bus } from '@monorepo/utils'
 
 import { deptListApi } from '@/api/sat-basic/dept'
 import { getDingInfoApi } from '@/api/sat-basic/ding'
@@ -132,6 +131,7 @@ import {
   getUserSelectList,
 } from '@/api/sat-basic/UserModel'
 import { useUserStore } from '@/store/modules/user'
+import Bus from '@/utils/eventbus'
 
 const User = useUserStore()
 

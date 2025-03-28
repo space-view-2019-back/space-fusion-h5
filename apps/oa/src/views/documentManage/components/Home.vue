@@ -99,14 +99,13 @@ import { Memo, Postcard, Tickets } from '@element-plus/icons-vue'
 
 import { onMounted, ref, watch } from 'vue'
 
-import { eventbus as Bus } from '@monorepo/utils'
-
 import {
   getCompleteCountApi,
   getWaitCountApi,
   handleCcCountApi,
 } from '@/api/oa-official-manage/documentManage'
 import { useAppStore, useUserStore } from '@/store'
+import Bus from '@/utils/eventbus'
 
 const props = withDefaults(
   defineProps<{

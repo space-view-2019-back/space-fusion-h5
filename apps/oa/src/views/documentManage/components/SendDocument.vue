@@ -117,12 +117,12 @@ import {
   RadioGroup,
   Upload as UploadList,
 } from '@monorepo/ui'
-import { eventbus as Bus } from '@monorepo/utils'
 
 import type { GetTemplateConfigRES } from '@/api/oa-official-manage/types/documentManageModel'
 import { uploadFileApi } from '@/api/sat-basic/file'
 import { useAppStore } from '@/store'
 import { useDocumentManageStoreHook } from '@/store/modules/documentManage'
+import Bus from '@/utils/eventbus'
 
 import { UrgencyMap } from '../enum'
 import { NodeType } from '../enum'

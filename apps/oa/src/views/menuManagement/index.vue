@@ -43,8 +43,6 @@ import {
 
 import { ElMessage } from 'element-plus'
 
-import { eventbus } from '@monorepo/utils'
-
 import ResourceAPI from '@/api/sat-basic/Resource'
 import {
   ChangeSort,
@@ -59,6 +57,7 @@ import {
 } from '@/api/sat-basic/types/ResourceTypes'
 import { MenuItem } from '@/api/sat-basic/types/ResourceTypes'
 import { useAppStore } from '@/store'
+import eventbus from '@/utils/eventbus'
 
 import MenuList from './components/MenuList.vue'
 import ModuleList from './components/ModuleList.vue'

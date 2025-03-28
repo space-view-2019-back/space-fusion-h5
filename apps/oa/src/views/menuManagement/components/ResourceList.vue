@@ -45,13 +45,13 @@ import { onMounted, PropType, ref } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { Button } from '@monorepo/ui'
-import { eventbus as EventBus } from '@monorepo/utils'
 
 import ResourceAPI from '@/api/sat-basic/Resource'
 import {
   ApiListItem,
   TransformResource,
 } from '@/api/sat-basic/types/ResourceTypes'
+import EventBus from '@/utils/eventbus'
 
 import ResourceListItem from '../components/ResourceListItem.vue'
 

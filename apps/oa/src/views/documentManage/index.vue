@@ -134,12 +134,12 @@ import {
   Tabs,
   TabPane as TabsPane,
 } from '@monorepo/ui'
-import { eventbus as Bus } from '@monorepo/utils'
 
 import { getTemplateConfigApi } from '@/api/oa-official-manage/documentManage'
 import { getUserSelectList } from '@/api/sat-basic/UserModel'
 import { useAppStore, useUserStore } from '@/store'
 import { useDocumentManageStoreHook } from '@/store/modules/documentManage'
+import Bus from '@/utils/eventbus'
 
 import ExamineProcess from './components/ExamineProcess.vue'
 import HistoryTreat from './components/HistoryTreat.vue'

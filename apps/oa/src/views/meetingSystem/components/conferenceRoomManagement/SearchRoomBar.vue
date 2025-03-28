@@ -14,13 +14,14 @@
     >
       <template #prefix>会议室类型</template>
     </SelectV2>
+    <Button type="info" class="ml-auto">新增会议室</Button>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref } from 'vue'
 
-import { Input, SelectV2 } from '@monorepo/ui'
+import { Button, Input, SelectV2 } from '@monorepo/ui'
 
 const form = ref({
   roomName: '',

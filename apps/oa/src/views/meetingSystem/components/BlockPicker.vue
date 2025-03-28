@@ -78,7 +78,13 @@
             @click="onTimeSlotClick(row, col)"
           >
             <div
-              v-if="isTimeSlotBeginning(row, col)"
+              v-if="isTimeSlotBeginning(row, col) && isTimeSlotEnding(row, col)"
+              class="absolute inset-0 flex items-center justify-center"
+            >
+              <span class="text-xs">开始/结束</span>
+            </div>
+            <div
+              v-else-if="isTimeSlotBeginning(row, col)"
               class="absolute inset-0 flex items-center justify-center"
             >
               <span class="text-xs">开始</span>
@@ -91,7 +97,7 @@
             </div>
             <div
               v-else-if="getStatus(row, col) === 'occupied'"
-              class="flex h-full w-full cursor-no-drop flex-col items-center justify-center gap-1"
+              class="flex h-full w-full cursor-no-drop flex-col items-center justify-center gap-0.5"
               style="font-size: var(--text-10)"
             >
               <span class="leading-none">
@@ -188,15 +194,19 @@ const updateMockData = () => {
   const currentHour = dayjs().hour() // 当前小时
   const currentMinute = dayjs().minute() // 当前分钟
   mockData.value = mockData.value.map((item) => {
-    if (
-      item.status === 'available' &&
+    if (item.status === 'occupied') {
+      return item
+    } else if (
       selectedDate.value === dayjs().format('YYYY-MM-DD') &&
       (item.hour < currentHour ||
         (item.hour === currentHour && item.minute < currentMinute))
     ) {
       item.status = 'disabled'
+      return item
+    } else {
+      item.status = 'available'
+      return item
     }
-    return item
   })
 }
 
@@ -232,6 +242,7 @@ const disabledDate = (time) => {
 const selectTab = (index) => {
   selectedTabIndex.value = index
   selectedDate.value = dateTabs[index].date
+  updateMockData()
   resetSelection()
 }
 
@@ -509,6 +520,52 @@ const updateModelValue = () => {
   emit('end-change', endDateTime)
 }
 
+// 检查时间范围内是否所有卡片都是可用的
+const checkTimeRangeAvailability = (startDate, endDate) => {
+  const startHour = startDate.hour()
+  const startMinute = startDate.minute()
+  const endHour = endDate.hour()
+  const endMinute = endDate.minute()
+
+  // 计算开始和结束时间槽
+  const startHourIndex = startHour - 8
+  const startRow = Math.floor(startMinute / 15) + 1
+  const endHourIndex = endHour - 8
+  const endRow = Math.floor(endMinute / 15) + 1
+
+  // 确保开始时间在结束时间之前
+  let minHourIndex = Math.min(startHourIndex, endHourIndex)
+  let maxHourIndex = Math.max(startHourIndex, endHourIndex)
+  let minRow =
+    startHourIndex <= endHourIndex
+      ? startHourIndex < endHourIndex
+        ? startRow
+        : Math.min(startRow, endRow)
+      : endRow
+  let maxRow =
+    startHourIndex <= endHourIndex
+      ? startHourIndex < endHourIndex
+        ? endRow
+        : Math.max(startRow, endRow)
+      : startRow
+
+  // 检查每个时间槽的状态
+  for (let h = minHourIndex; h <= maxHourIndex; h++) {
+    for (let r = 1; r <= 4; r++) {
+      // 对于开始小时，只检查开始行及之后的行
+      if (h === minHourIndex && r < minRow) continue
+      // 对于结束小时，只检查结束行及之前的行
+      if (h === maxHourIndex && r > maxRow) continue
+
+      const index = h * 4 + r - 1
+      if (mockData.value[index]?.status !== 'available') {
+        return false
+      }
+    }
+  }
+  return true
+}
+
 // 设置时间范围 (用于回显)
 const setTimeRange = (start, end) => {
   if (!start || !end) return
@@ -521,6 +578,19 @@ const setTimeRange = (start, end) => {
     // 确保日期相同
     if (!startDate.isSame(endDate, 'day')) {
       ElMessage.error('开始和结束时间必须在同一天')
+      return
+    }
+
+    // 确保开始日期必须是今天或者今天之后
+    if (startDate.isBefore(dayjs(), 'day')) {
+      ElMessage.error('时间必须在今天或者今天之后')
+      return
+    }
+
+    // 检查时间范围内是否所有卡片都是可用的
+    if (!checkTimeRangeAvailability(startDate, endDate)) {
+      ElMessage.error('所选时间范围内存在不可用的时间段，请重新选择')
+      resetSelection()
       return
     }
 
@@ -650,12 +720,12 @@ defineExpose({
 })
 
 // 初始化
-onMounted(() => {
-  // 如果有初始值则设置
-  if (props.modelValue && props.modelValue.start && props.modelValue.end) {
-    setTimeRange(props.modelValue.start, props.modelValue.end)
-  }
-})
+// onMounted(() => {
+//   // 如果有初始值则设置
+//   if (props.modelValue && props.modelValue.start && props.modelValue.end) {
+//     setTimeRange(props.modelValue.start, props.modelValue.end)
+//   }
+// })
 </script>
 
 <style lang="scss" scoped>

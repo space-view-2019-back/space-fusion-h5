@@ -10,8 +10,7 @@
           <span>会议室责任人：</span>
           {{ organizer }}
         </div>
-        <div class="meeting-ip">
-          <span>IP：</span>
+        <div class="meeting-ip text-(--text-placeholder)">
           {{ ip }}
         </div>
       </div>
@@ -36,7 +35,7 @@
       </div>
       <div class="mt-auto flex justify-between">
         <div class="meeting-capacity">
-          <Tag type="success">座位 {{ capacity }}人</Tag>
+          <Tag type="success" effect="plain">座位 {{ capacity }}人</Tag>
         </div>
         <div class="meeting-address">
           <span>地址：</span>
@@ -49,8 +48,8 @@
     <div class="time-slots">
       <BlockPicker
         :model-value="{
-          start: '2025-03-27 15:00',
-          end: '2025-03-27 19:45',
+          start: '2025-03-27 18:30',
+          end: '2025-03-27 20:00',
         }"
       />
     </div>
@@ -200,9 +199,8 @@ const getTimeSlotType = (row: number, slot: TimeSlot) => {
     .meeting-equipment,
     .meeting-capacity,
     .meeting-ip {
-      margin-bottom: 12px;
+      margin-bottom: 8px;
       font-size: 14px;
-      color: var(--text-regular);
     }
 
     .meeting-equipment {

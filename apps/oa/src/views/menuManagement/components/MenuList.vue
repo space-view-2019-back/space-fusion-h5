@@ -228,10 +228,10 @@ import {
   SvgUpload,
   Tooltip,
 } from '@monorepo/ui'
-import { eventbus } from '@monorepo/utils'
 
 import { MenuItem } from '@/api/sat-basic/types/ResourceTypes'
 import { hasAuth } from '@/directive/vAuth'
+import eventbus from '@/utils/eventbus'
 
 const emit = defineEmits([
   'handleClick',

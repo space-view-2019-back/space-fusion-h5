@@ -22,9 +22,8 @@ import 'vue-waterfall-plugin-next/dist/style.css'
 
 import { onMounted, ref } from 'vue'
 
-import { eventbus } from '@monorepo/utils'
-
 import { ProjectItem } from '@/api/sat-basic/types/TeamModelTypes'
+import eventbus from '@/utils/eventbus'
 
 import ProjectListItem from '../components/ProjectListItem.vue'
 

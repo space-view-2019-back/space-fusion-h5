@@ -101,13 +101,13 @@ import { computed, PropType } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { Button, Cascader, EditableText, Popconfirm } from '@monorepo/ui'
-import { eventbus as EventBus } from '@monorepo/utils'
 
 import {
   ApiListItem,
   TransformResource,
 } from '@/api/sat-basic/types/ResourceTypes'
 import { hasAuth } from '@/directive/vAuth'
+import EventBus from '@/utils/eventbus'
 
 const emit = defineEmits(['changePath', 'removeModule'])
 

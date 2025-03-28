@@ -163,7 +163,6 @@ import {
   SelectV2,
   Tag,
 } from '@monorepo/ui'
-import { eventbus as Bus } from '@monorepo/utils'
 
 import { getUserListRES } from '@/api/sat-basic/types/UserModelTypes'
 import {
@@ -173,6 +172,7 @@ import {
 } from '@/api/sat-basic/UserModel'
 import { useAppStore } from '@/store/modules/app'
 import { useUserStore } from '@/store/modules/user'
+import Bus from '@/utils/eventbus'
 
 const loading = ref(false)
 

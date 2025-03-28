@@ -7,6 +7,8 @@ export {}
 
 declare module 'vue' {
   export interface GlobalComponents {
+    AddOrUpdate: (typeof import('./../views/meetingSystem/components/conferenceRoomManagement/AddOrUpdate.vue'))['default']
+    AddOrUpdateConferenceRoom: (typeof import('./../views/meetingSystem/components/conferenceRoomManagement/AddOrUpdateConferenceRoom.vue'))['default']
     AppMain: (typeof import('./../layout/components/AppMain/index.vue'))['default']
     BlockPicker: (typeof import('./../views/meetingSystem/components/BlockPicker.vue'))['default']
     ConferenceRoomItem: (typeof import('./../views/meetingSystem/components/conferenceRoomManagement/ConferenceRoomItem.vue'))['default']
@@ -15,12 +17,9 @@ declare module 'vue' {
     ElAlert: (typeof import('element-plus/es'))['ElAlert']
     ElAvatar: (typeof import('element-plus/es'))['ElAvatar']
     ElBreadcrumbItem: (typeof import('element-plus/es'))['ElBreadcrumbItem']
-    ElButton: (typeof import('element-plus/es'))['ElButton']
-    ElCheckbox: (typeof import('element-plus/es'))['ElCheckbox']
     ElDatePicker: (typeof import('element-plus/es'))['ElDatePicker']
     ElDialog: (typeof import('element-plus/es'))['ElDialog']
     ElIcon: (typeof import('element-plus/es'))['ElIcon']
-    ElInput: (typeof import('element-plus/es'))['ElInput']
     ElRadio: (typeof import('element-plus/es'))['ElRadio']
     ElRadioGroup: (typeof import('element-plus/es'))['ElRadioGroup']
     ElTag: (typeof import('element-plus/es'))['ElTag']

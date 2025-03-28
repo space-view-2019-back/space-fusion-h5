@@ -68,7 +68,6 @@ import { useRoute } from 'vue-router'
 import { ElMessage } from 'element-plus'
 
 import { Button, Popconfirm, Tag } from '@monorepo/ui'
-import { eventbus } from '@monorepo/utils'
 
 import TeamAPI from '@/api/sat-basic/TeamModel'
 import {
@@ -80,6 +79,7 @@ import {
 } from '@/api/sat-basic/types/TeamModelTypes'
 import avater from '@/assets/images/avatar.png'
 import { useAppStore, useProject } from '@/store'
+import eventbus from '@/utils/eventbus'
 
 const props = defineProps({
   listItem: {

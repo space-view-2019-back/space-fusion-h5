@@ -2,8 +2,6 @@ import { ref } from 'vue'
 
 import { ElMessage } from 'element-plus'
 
-import { eventbus as Bus } from '@monorepo/utils'
-
 import {
   removeProcessApi,
   submitOfficialReleaseApi,
@@ -11,6 +9,7 @@ import {
 } from '@/api/oa-official-manage/documentManage'
 import { uploadFileApi } from '@/api/sat-basic/file'
 import { useAppStore } from '@/store'
+import Bus from '@/utils/eventbus'
 
 const app = useAppStore()
 export const useDocumentManage = () => {
