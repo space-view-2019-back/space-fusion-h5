@@ -24,12 +24,13 @@ export const useAppStore = defineStore('app', () => {
   /**
    * 系统id
    */
-  const systemId = useStorage<string>(SYSTEM_ID_KEY, '')
+  // const systemId = useStorage<string>(SYSTEM_ID_KEY, '')
+  const systemId = ref(import.meta.env.VITE_SYSTEM_ID)
   /**
    * 设置系统id
    */
   const setSystemId = (id: string) => {
-    systemId.value = id
+    // systemId.value = id
   }
 
   // 系统列表

@@ -37,7 +37,7 @@ const peg = () => {
 
 <template>
   <div
-    class="sidebar base-color flex h-screen flex-col border-r border-[#36363a] bg-[#1c1e23] px-[9px] transition-all duration-300 select-none"
+    class="sidebar base-color flex h-screen flex-col border-r border-(--border-dark) bg-(--fill-dark) px-[9px] transition-all duration-300 select-none"
     id="main-sidebar"
     :class="{ 'w-[61px]': !isExpand, 'w-[231px]': isExpand }"
     @mouseenter="handleMouseEnter"

@@ -193,8 +193,8 @@ onMounted(() => {
   padding: 1rem;
   overflow: hidden;
   font-family: 'PingFang SC', 'Helvetica Neue', Arial, sans-serif;
-  background-color: var(--base-bg-color);
-  border: 1px solid var(--border-color);
+  background-color: var(--fill-dark);
+  border: 1px solid var(--border-dark);
   border-bottom-right-radius: var(--tab-radius);
   // 下圆角
   border-bottom-left-radius: var(--tab-radius);
@@ -214,7 +214,7 @@ onMounted(() => {
     justify-content: space-between;
     padding: 1rem;
     cursor: pointer;
-    background-color: var(--border-color);
+    background-color: var(--fill-base);
     border-radius: 0.5rem;
     box-shadow: 0 2px 12px rgb(0 0 0 / 4%);
     transition: all 0.3s ease;
@@ -227,7 +227,7 @@ onMounted(() => {
     .status-label {
       margin-bottom: 0.25rem;
       font-size: var(--text-12);
-      color: var(--active-text-color);
+      color: var(--text-primary);
     }
 
     .status-count {
@@ -267,12 +267,12 @@ onMounted(() => {
   // Section container
   .section {
     margin-bottom: 1.5rem;
-    background-color: var(--base-bg-color);
+    background-color: var(--fill-dark);
     border-radius: 0.5rem;
 
     .section-header {
       padding: 1rem;
-      border-bottom: 1px solid var(--border-color);
+      border-bottom: 1px solid var(--border-dark);
 
       .section-title {
         font-size: 1.125rem;
@@ -295,19 +295,19 @@ onMounted(() => {
     padding: 2rem;
     margin-right: 2rem;
     cursor: pointer;
-    background-color: var(--base-bg-color);
-    border: 1px solid var(--border-color);
+    background-color: var(--fill-dark);
+    border: 1px solid var(--border-dark);
     border-radius: 0.5rem;
     transition: all 0.2s ease;
 
     &:hover {
-      background-color: var(--border-color);
+      background-color: var(--border-dark);
     }
 
     .menu-text {
       width: 100%;
       margin-top: 1.5rem;
-      color: var(--active-text-color);
+      color: var(--text-primary);
       text-align: center;
     }
   }

@@ -11,7 +11,7 @@
         >
           <div
             ref="mainContainerRef"
-            class="app-content w-full flex-1 overflow-hidden p-[8px]"
+            class="app-content w-full flex-1 overflow-hidden bg-(--bg-page) p-[8px]"
           >
             <component
               :is="Component"

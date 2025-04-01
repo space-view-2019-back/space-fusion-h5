@@ -186,11 +186,11 @@ const getIcon = (file: string) => {
     return 'pdf'
   }
 
-  if (file.includes('.docx')) {
+  if (file.includes('.docx') || file.includes('.doc')) {
     return 'docx'
   }
 
-  if (file.includes('.xlsx')) {
+  if (file.includes('.xlsx') || file.includes('.xls')) {
     return 'excel'
   }
 }
@@ -267,6 +267,6 @@ defineExpose({
   width: 100%;
   padding: 10px;
   margin-bottom: 20px;
-  border: 1px solid var(--border-color);
+  border: 1px solid var(--border-dark);
 }
 </style>

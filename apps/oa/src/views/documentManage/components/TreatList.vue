@@ -350,16 +350,16 @@ const transferRead = async (row: any) => {
 
 <style lang="scss" scoped>
 .treat-handle {
-  background-color: var(--base-bg-color);
-  border: 1px solid var(--border-color);
+  background-color: var(--fill-dark);
+  border: 1px solid var(--border-dark);
   border-bottom-right-radius: var(--tab-radius);
   // 下圆角
   border-bottom-left-radius: var(--tab-radius);
 
   .search-form {
     margin-bottom: 8px;
-    // background-color: var(--base-bg-color);
-    // border: 1px solid var(--border-color);
+    // background-color: var(--fill-dark);
+    // border: 1px solid var(--border-dark);
     // border-radius: var(--tab-radius);
 
     .search-form-item {
@@ -372,8 +372,8 @@ const transferRead = async (row: any) => {
 
   .table-container {
     overflow: hidden;
-    // background-color: var(--base-bg-color);
-    // border: 1px solid var(--border-color);
+    // background-color: var(--fill-dark);
+    // border: 1px solid var(--border-dark);
     // border-radius: var(--tab-radius);
   }
 }

@@ -4,27 +4,45 @@
     <img :src="meetingRoomUrl" class="h-full" alt="会议室" />
 
     <div class="meeting-info">
-      <div class="meeting-title">{{ meetingTitle }}</div>
+      <div class="mt-1 mb-3 flex items-center">
+        <div class="meeting-title">{{ roomDetails.roomName }}</div>
+        <Tag type="danger" class="ml-2">需审批</Tag>
+        <span
+          class="ml-auto text-xs text-(--text-regular)"
+          v-if="!showTimeSlots"
+        >
+          会议时间：{{ roomDetails.dateTime }}
+        </span>
+        <Tag type="primary" effect="plain" class="ml-2" v-if="!showTimeSlots">
+          时长：{{ roomDetails.duration }}
+        </Tag>
+      </div>
       <div class="flex justify-between">
-        <div class="meeting-organizer">
+        <div class="meeting-organizer flex items-center">
           <span>会议室责任人：</span>
-          {{ organizer }}
+          <span v-for="item in roomDetails.manager" :key="item" class="ml-1">
+            {{ item }}
+          </span>
         </div>
-        <div class="meeting-ip text-(--text-placeholder)">
-          {{ ip }}
+        <div class="meeting-ip text-(--text-placeholder) underline">
+          {{ roomDetails.ip }}
         </div>
       </div>
-      <div class="meeting-host">
+      <div class="meeting-host flex items-center">
         <span>会议室审批人：</span>
-        {{ host }}
+        <span v-for="item in roomDetails.approver" :key="item" class="ml-1">
+          {{ item }}
+        </span>
       </div>
-      <div class="meeting-participants">
+      <div class="meeting-participants flex items-center">
         <span>会议室默认抄送人：</span>
-        {{ participants }}
+        <span v-for="item in roomDetails.cc" :key="item" class="ml-1">
+          {{ item }}
+        </span>
       </div>
       <div class="meeting-equipment">
         <Tag
-          v-for="item in equipment"
+          v-for="item in roomDetails.equipment"
           :key="item"
           class="mr-2"
           type="primary"
@@ -35,148 +53,63 @@
       </div>
       <div class="mt-auto flex justify-between">
         <div class="meeting-capacity">
-          <Tag type="success" effect="plain">座位 {{ capacity }}人</Tag>
+          <Tag type="success" effect="plain">
+            座位 {{ roomDetails.capacity }}人
+          </Tag>
         </div>
         <div class="meeting-address">
           <span>地址：</span>
-          {{ address }}
+          {{ roomDetails.location }}
         </div>
       </div>
     </div>
 
     <!-- 右侧时间段展示 -->
-    <div class="time-slots">
-      <BlockPicker
-        :model-value="{
-          start: '2025-03-27 18:30',
-          end: '2025-03-27 20:00',
-        }"
-      />
+    <div class="time-slots" v-if="showTimeSlots">
+      <BlockPicker />
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { cloneDeep } from 'lodash-es'
+
 import { PropType } from 'vue'
 
-import { Tag } from '@monorepo/ui'
+import { Button, Tag } from '@monorepo/ui'
 
 import meetingRoomUrl from '@/assets/images-oa/meeting-room.png'
+import eventbus from '@/utils/eventbus'
 
-import BlockPicker from '../BlockPicker.vue'
+import BlockPicker from './BlockPicker.vue'
 
 // 定义组件属性
 const props = defineProps({
-  meetingTitle: {
-    type: String,
-    default: '第一会议室',
+  roomDetails: {
+    type: Object as PropType<any>,
+    default: () => ({}),
   },
-  organizer: {
-    type: String,
-    default: '张鑫 刘天',
-  },
-  host: {
-    type: String,
-    default: '王小明',
-  },
-  participants: {
-    type: String,
-    default: '张三 赵钱 刘天',
-  },
-  equipment: {
-    type: Array as PropType<string[]>,
-    default: () => ['投影仪', '外网视频会议', '局域网电话', '无纸化会议'],
-  },
-  capacity: {
-    type: Number,
-    default: 100,
-  },
-  address: {
-    type: String,
-    default: '卫星大厦 3楼 315室，318室',
-  },
-  ip: {
-    type: String,
-    default: '12.35.457.112',
+
+  showTimeSlots: {
+    type: Boolean,
+    default: false,
   },
 })
 
-interface TimeSlot {
-  time: string
-  status: 'available' | 'occupied' | 'disabled'
-  // 预订人
-  bookingUser: string
-}
-
-// 时间槽数据
-const timeSlots = computed(() => {
-  return Array.from(
-    { length: 16 },
-    (_, i) =>
-      ({
-        time: `${i + 8}:00`,
-        status: 'available',
-        bookingUser: '王小明',
-      }) as TimeSlot
-  )
-})
-
-const isTimeSlotPassed = (row: number, slot: TimeSlot) => {
-  return Math.random() > 0.8
-}
-
-// 选中的时间槽
-const selectedTimeSlots = ref(new Set<string>())
-
-// 获取时间槽状态
-const getTimeSlotStatus = (row: number, slot: TimeSlot) => {
-  // 这里可以根据实际业务逻辑判断时间槽状态
-  return {
-    'is-available': true,
-    'is-occupied': Math.random() > 0.8,
-    'is-disabled': Math.random() > 0.9,
-  }
-}
-
-// 判断时间槽是否被选中
-const isTimeSlotSelected = (row: number, slot: TimeSlot) => {
-  return selectedTimeSlots.value.has(`${row}-${slot.time}`)
-}
-
-// 处理时间槽点击
-const handleTimeSlotClick = (row: number, slot: TimeSlot) => {
-  const key = `${row}-${slot.time}`
-  if (selectedTimeSlots.value.has(key)) {
-    selectedTimeSlots.value.delete(key)
-  } else {
-    selectedTimeSlots.value.add(key)
-  }
-}
-
-// 获取时间槽标签
-const getTimeSlotLabel = (row: number, slot: TimeSlot) => {
-  if (Math.random() > 0.8) {
-    return '王小明'
-  }
-  return ''
-}
-
-// 获取时间槽类型
-const getTimeSlotType = (row: number, slot: TimeSlot) => {
-  return Math.random() > 0.5 ? 'warning' : 'danger'
+const handleDetailClick = () => {
+  eventbus.$emit('openAddOrUpdateConferenceRoom', cloneDeep(props.roomDetails))
 }
 </script>
 
 <style lang="scss" scoped>
 .conference-room-item {
   display: flex;
-  padding: 4px 12px;
-  border-radius: 8px;
-  gap: 2px;
+  border-radius: 8px !important;
+  overflow: hidden;
+  margin-bottom: 8px;
 
   .meeting-info {
-    width: 568px;
+    flex: 1;
     padding: 12px;
     padding-right: 20px;
     // height: 100%;
@@ -186,8 +119,6 @@ const getTimeSlotType = (row: number, slot: TimeSlot) => {
     background-color: var(--fill-blank);
 
     .meeting-title {
-      margin-top: 8px;
-      margin-bottom: 15px;
       font-size: 18px;
       font-weight: bold;
       color: var(--text-primary);
@@ -199,8 +130,8 @@ const getTimeSlotType = (row: number, slot: TimeSlot) => {
     .meeting-equipment,
     .meeting-capacity,
     .meeting-ip {
-      margin-bottom: 8px;
-      font-size: 14px;
+      line-height: 28px;
+      font-size: 12px;
     }
 
     .meeting-equipment {

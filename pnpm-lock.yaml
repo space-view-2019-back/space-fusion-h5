@@ -328,12 +328,6 @@ importers:
         specifier: workspace:*
         version: link:../../packages/ui
 
-  apps/satelliteGuardian:
-    dependencies:
-      '@monorepo/ui':
-        specifier: workspace:*
-        version: link:../../packages/ui
-
   apps/todo:
     dependencies:
       '@monorepo/ui':

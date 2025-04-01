@@ -297,8 +297,8 @@ onMounted(() => {
 
 <style lang="scss" scoped>
 .send-handle {
-  background-color: var(--base-bg-color);
-  border: 1px solid var(--border-color);
+  background-color: var(--fill-dark);
+  border: 1px solid var(--border-dark);
   border-bottom-right-radius: var(--tab-radius);
   // 下圆角
   border-bottom-left-radius: var(--tab-radius);

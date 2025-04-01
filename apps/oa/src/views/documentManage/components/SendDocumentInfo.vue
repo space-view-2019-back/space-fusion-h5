@@ -95,29 +95,29 @@ const loading = ref(false)
 <style lang="scss" scoped>
 .treat-info {
   .header-status {
-    border: 1px solid var(--border-color);
+    border: 1px solid var(--border-dark);
 
     .label {
       height: 40px;
       line-height: 40px;
-      color: var(--not-active-text-color);
-      border-right: 1px solid var(--border-color);
-      border-bottom: 1px solid var(--border-color);
+      color: var(--text-regular);
+      border-right: 1px solid var(--border-dark);
+      border-bottom: 1px solid var(--border-dark);
     }
 
     .value {
       height: 40px;
       line-height: 40px;
-      border-right: 1px solid var(--border-color);
+      border-right: 1px solid var(--border-dark);
     }
   }
 
   :deep(.el-drawer__header) {
     padding: 20px !important;
-    border-bottom: 1px solid var(--border-color);
+    border-bottom: 1px solid var(--border-dark);
 
     .el-drawer__title {
-      color: var(--active-text-color);
+      color: var(--text-primary);
     }
   }
 
@@ -159,6 +159,6 @@ const loading = ref(false)
 
 .examine {
   padding: 5px 10px;
-  background-color: var(--base-bg-color);
+  background-color: var(--fill-dark);
 }
 </style>

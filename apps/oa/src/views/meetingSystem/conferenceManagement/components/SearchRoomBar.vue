@@ -12,9 +12,8 @@
       collapse-tags
       collapse-tags-tooltip
     >
-      <template #prefix>会议室类型</template>
+      <template #prefix>设备配置</template>
     </SelectV2>
-    <Button type="info" class="ml-auto">新增会议室</Button>
   </div>
 </template>
 
@@ -22,6 +21,8 @@
 import { ref } from 'vue'
 
 import { Button, Input, SelectV2 } from '@monorepo/ui'
+
+import eventbus from '@/utils/eventbus'
 
 const form = ref({
   roomName: '',

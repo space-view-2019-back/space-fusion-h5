@@ -31,6 +31,6 @@ const size = computed(() => (theme.fontSize === '12px' ? 'default' : 'large'))
 </script>
 <style lang="scss" scoped>
 .dark {
-  background-color: #131519;
+  background-color: var(--fill-dark);
 }
 </style>

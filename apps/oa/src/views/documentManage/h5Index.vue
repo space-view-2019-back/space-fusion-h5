@@ -38,6 +38,8 @@ import { onBeforeMount, onMounted, ref } from 'vue'
 
 import { useRoute } from 'vue-router'
 
+import { saveToken } from '@monorepo/auth'
+
 import { getSendDetailApi } from '@/api/oa-official-manage/documentManage'
 import type { getSendDetailRES } from '@/api/oa-official-manage/types/documentManageModel'
 import { dingSnsAuthApi } from '@/api/sat-basic/ding'
@@ -64,7 +66,8 @@ async function initDD() {
           isLogin.value = true
           const res = await dingSnsAuthApi(ddRes.code)
           // @ts-ignore
-          localStorage.setItem(TOKEN_KEY, res.info)
+          // localStorage.setItem(TOKEN_KEY, res.info)
+          saveToken(res.info)
           await userStore.getUserInfo()
           // @ts-ignore
           handleApplyNodeSuccess()

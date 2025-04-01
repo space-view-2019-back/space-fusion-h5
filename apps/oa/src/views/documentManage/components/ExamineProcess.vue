@@ -11,8 +11,8 @@
     <div class="max-h-[300px] overflow-y-auto p-[10px]">
       <TimeLine class="p-[10px]">
         <TimerLineItem
-          v-for="item in templateList"
-          :key="item.templateId"
+          v-for="(item, index) in templateList"
+          :key="index"
           :activity="item"
         >
           <!-- 单人审批 -->
@@ -24,7 +24,7 @@
                 :src="item.handleInfos[0].key || item.handleInfos[0].avatar"
               />
               <div class="ml-[10px] flex-1">
-                <div class="text-gray-200">
+                <div class="text-(--text-regular)">
                   {{
                     item.handleInfos[0].nickname || item.handleInfos[0].label
                   }}
@@ -90,7 +90,7 @@
                 </div>
 
                 <div>
-                  <div class="text-gray-200">
+                  <div class="text-(--text-regular)">
                     {{ item.handleInfos.length }}位参与人
                   </div>
                   <div class="text-[12px] text-gray-500">
@@ -114,7 +114,7 @@
                     :src="user.key || user.avatar"
                   />
                   <div class="ml-[10px] flex-1">
-                    <div class="text-gray-200">
+                    <div class="text-(--text-regular)">
                       {{ user.nickname || user.label }}
                     </div>
                     <div class="text-[12px] text-gray-500">
@@ -131,7 +131,7 @@
             <div class="flex h-full items-center">
               <div class="h-[40px] w-[40px] rounded-[4px] bg-gray-200"></div>
               <div class="ml-[10px] flex-1">
-                <div class="text-gray-200">- -</div>
+                <div class="text-(--text-regular)">- -</div>
                 <div class="text-[12px] text-gray-500">
                   {{ item.nodeName }}
                 </div>
@@ -158,7 +158,14 @@
 <script lang="ts" setup>
 import { ref, watch } from 'vue'
 
-import { Button, Form, FormItem, TimeLine, TimerLineItem } from '@monorepo/ui'
+import {
+  Button,
+  Form,
+  FormItem,
+  Input,
+  TimeLine,
+  TimerLineItem,
+} from '@monorepo/ui'
 
 import { useUserStore } from '@/store'
 

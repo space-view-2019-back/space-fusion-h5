@@ -8,6 +8,7 @@
       <svg-icon
         :icon-class="isPeg ? 'orientation-left' : 'orientation-right'"
         size="16px"
+        color="var(--icon-primary)"
       />
     </Button>
   </div>
@@ -34,28 +35,28 @@ const peg = () => {
   height: 16px;
   padding: 0;
   margin-left: 13px;
-  background-color: #2e3033;
+  background-color: var(--fill-dark);
   border: none !important;
   border-radius: 2px;
 
   &:hover {
-    background-color: #3a3d40 !important;
+    background-color: var(--fill-dark) !important;
 
     .svg-icon {
-      color: #e7eff9 !important;
+      color: var(--text-primary) !important;
     }
   }
 
   &.active-peg-button {
-    background-color: #3a3d40 !important;
+    background-color: var(--fill-dark) !important;
 
     .svg-icon {
-      color: #e7eff9 !important;
+      color: var(--text-primary) !important;
     }
   }
 
   .svg-icon {
-    color: #8e8e8e !important;
+    color: var(--text-placeholder) !important;
   }
 }
 </style>

@@ -169,7 +169,7 @@ const setCurrent = (parent: AuthMenuItem, child: Resource, isJump: boolean) => {
     align-items: center;
     height: 42px;
     overflow: hidden;
-    color: var(--active-text-color);
+    color: var(--text-regular);
     cursor: pointer;
     border-radius: 6px;
 
@@ -187,19 +187,19 @@ const setCurrent = (parent: AuthMenuItem, child: Resource, isJump: boolean) => {
     }
 
     .svg-icon {
-      fill: #a9a9ab;
+      fill: var(--icon-regular);
     }
   }
 
   .module-active {
-    background-color: #a9dfd8 !important;
+    background-color: var(--fill-base) !important;
 
     .module-name {
-      color: var(--base-bg-color);
+      color: var(--text-primary);
     }
 
     .svg-icon {
-      fill: var(--base-bg-color);
+      fill: var(--icon-primary);
     }
   }
 
@@ -210,14 +210,14 @@ const setCurrent = (parent: AuthMenuItem, child: Resource, isJump: boolean) => {
     svg {
       width: 42px;
       height: 42px;
-      fill: var(--active-text-color);
+      fill: var(--icon-regular);
     }
   }
 
   :deep(.module-active) {
     .svg-icon-container {
       svg {
-        fill: var(--base-bg-color);
+        fill: var(--text-primary);
       }
     }
   }
@@ -237,8 +237,8 @@ const setCurrent = (parent: AuthMenuItem, child: Resource, isJump: boolean) => {
       border-radius: 4px;
 
       &:hover {
-        color: var(--active-text-color);
-        background-color: #8c8c8d;
+        color: var(--text-primary);
+        background-color: var(--fill-base);
       }
     }
 

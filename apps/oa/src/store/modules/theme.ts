@@ -1,4 +1,5 @@
 import { useStorage } from '@vueuse/core'
+import { VxeUI } from 'vxe-table'
 
 import { ref, watch } from 'vue'
 
@@ -16,7 +17,7 @@ export const useThemeStore = defineStore('theme', () => {
   }
 
   // 主题：light-亮色(默认) dark-暗色
-  const theme = useStorage<string>('theme', ThemeEnum.DARK)
+  const theme = useStorage<string>('theme', ThemeEnum.LIGHT)
 
   // 设置主要颜色
   const PrimaryColor = ref('')
@@ -30,7 +31,7 @@ export const useThemeStore = defineStore('theme', () => {
     PrimaryColor.value = colorMap[type as string] || colorMap.auto
   }
 
-  setPrimaryColor(ThemeEnum.DARK)
+  setPrimaryColor(ThemeEnum.LIGHT)
 
   watch(
     theme,
@@ -45,7 +46,7 @@ export const useThemeStore = defineStore('theme', () => {
           // 主动切换时，播放动画
           transitionTheme(isDarkTheme)
         }
-        setPrimaryColor(ThemeEnum.DARK)
+        setPrimaryColor(ThemeEnum.LIGHT)
       }
     },
     {
@@ -58,12 +59,15 @@ export const useThemeStore = defineStore('theme', () => {
    */
   function changeTheme(val: ThemeEnum) {
     theme.value = val
+    VxeUI.setTheme(val === ThemeEnum.DARK ? 'dark' : 'light')
   }
   function applyTheme(isDark: boolean) {
     if (isDark) {
       document.documentElement.classList.add('dark')
+      VxeUI.setTheme('dark')
     } else {
       document.documentElement.classList.remove('dark')
+      VxeUI.setTheme('light')
     }
   }
 

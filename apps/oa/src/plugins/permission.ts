@@ -54,11 +54,10 @@ export function setupPermission() {
     const token = searchParams.get('token')
     if (token) {
       saveToken(token)
-      const systemId = searchParams.get('systemId')
-      appStore.setSystemId(systemId as string)
+      // const systemId = searchParams.get('systemId')
+      // appStore.setSystemId(systemId as string)
       const cleanUrl =
         window.location.pathname + window.location.hash.split('?')[0]
-      console.log('cleanUrl', cleanUrl)
       window.history.replaceState({}, document.title, cleanUrl)
 
       // 使用replace模式并指定不带参数的目标路由

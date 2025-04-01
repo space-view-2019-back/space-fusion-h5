@@ -1,11 +1,12 @@
 import { cloneDeep } from 'lodash-es'
 
-import { ref } from 'vue'
+import { ref, shallowRef } from 'vue'
 
 import { defineStore } from 'pinia'
 
 import { clearToken, saveToken } from '@monorepo/auth'
 
+import { deptListApi } from '@/api/sat-basic/dept'
 import { deptListRES } from '@/api/sat-basic/types/deptModel'
 import { userInfoRES } from '@/api/sat-basic/types/UserModelTypes'
 import { doLoginByMobile, doLogout } from '@/api/sat-basic/UserModel'
@@ -52,7 +53,7 @@ export const useUserStore = defineStore('user', () => {
   /**
    * 部门列表
    */
-  const deptList = ref<deptListRES[]>([])
+  const deptList = shallowRef<deptListRES[]>([])
   const setDeptList = (_deptList: deptListRES[]) => {
     deptList.value = _deptList
   }
@@ -73,6 +74,40 @@ export const useUserStore = defineStore('user', () => {
       })
     }
     return names
+  }
+
+  /**
+   * 获取部门列表
+   */
+  const getDeptList = async () => {
+    const { status, info } = await deptListApi()
+    if (status) {
+      deptList.value = mapDeptList(info, 'init', 0, null)
+    }
+  }
+
+  /**
+   * tree列表
+   */
+  function mapDeptList(
+    deptArray: deptListRES[],
+    type: string = '',
+    level: number = 0,
+    parentId: number | null
+  ): any[] {
+    return deptArray.map((i, index) => ({
+      ...i,
+      label: i.deptName,
+      value: i.id,
+      key: i.id,
+      index: type == 'init' ? index + 1 : '',
+      type: type == 'init' ? '' : 'childrenNode',
+      level,
+      parentId,
+      children: i.children?.length
+        ? mapDeptList(i.children, '', level + 1, i.id) // 递归处理 children
+        : [],
+    }))
   }
 
   /**
@@ -166,6 +201,7 @@ export const useUserStore = defineStore('user', () => {
     sourceList,
     deptList,
     setDeptList,
+    getDeptList,
     gteDeptName,
     currentDept,
     setCurrentDept,

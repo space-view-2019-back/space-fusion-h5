@@ -343,6 +343,9 @@ onUnmounted(() => {
 
 <style lang="scss" scoped>
 .document-manage {
+  background-color: var(--fill-dark);
+  border-radius: 8px;
+  border: 1px solid var(--border-dark);
   .btns {
     display: flex;
     justify-content: flex-end;

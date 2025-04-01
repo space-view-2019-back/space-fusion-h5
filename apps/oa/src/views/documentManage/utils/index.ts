@@ -31,11 +31,11 @@ export const getIcon = (file: string) => {
     return 'pdf'
   }
 
-  if (file.includes('.docx')) {
+  if (file.includes('.docx') || file.includes('.doc')) {
     return 'docx'
   }
 
-  if (file.includes('.xlsx')) {
+  if (file.includes('.xlsx') || file.includes('.xls')) {
     return 'excel'
   }
 }

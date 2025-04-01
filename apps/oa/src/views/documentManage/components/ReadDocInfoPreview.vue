@@ -100,8 +100,8 @@
       <div class="p-[10px]">
         <TimeLine class="p-[10px]">
           <TimerLineItem
-            v-for="item in processInfo.processNodeList"
-            :key="item.templateId"
+            v-for="(item, index) in processInfo.processNodeList"
+            :key="index"
             :activity="item"
             :color="getColor(item.nodeStatus)"
           >
@@ -114,11 +114,11 @@
                   :src="item.handleInfos[0].key || item.handleInfos[0].avatar"
                 />
                 <div class="ml-[10px] flex-1">
-                  <div class="text-gray-200">
+                  <div class="text-(--text-regular)">
                     {{
                       item.handleInfos[0].nickname || item.handleInfos[0].label
                     }}
-                    <span class="handleTime ml-[5px] text-[#909399]">
+                    <span class="handleTime ml-[5px] text-(--text-placeholder)">
                       {{ item.handleInfos[0].handleTime }}
                     </span>
                   </div>
@@ -126,7 +126,7 @@
                     {{ item.nodeName }}
                   </div>
                   <div
-                    class="text-[12px] text-[#909399]"
+                    class="text-[12px] text-(--text-placeholder)"
                     v-if="item.nodeStatus === ProcessStatus.COMPLETED"
                   >
                     <span class="text-[#67c23a]">已同意</span>
@@ -135,7 +135,7 @@
                     </span>
                   </div>
                   <div
-                    class="text-[12px] text-[#909399]"
+                    class="text-[12px] text-(--text-placeholder)"
                     v-if="item.nodeStatus === ProcessStatus.REJECTED"
                   >
                     <span class="text-[#f56c6c]">已拒绝</span>
@@ -221,7 +221,7 @@
                   </div>
 
                   <div>
-                    <div class="text-gray-200">
+                    <div class="text-(--text-regular)">
                       {{ item.handleInfos.length }}位参与人
                     </div>
                     <div class="text-[12px] text-gray-500">
@@ -245,10 +245,12 @@
                       :src="user.key || user.avatar"
                     />
                     <div class="ml-[10px] flex-1">
-                      <div class="text-gray-200">
+                      <div class="text-(--text-regular)">
                         {{ user.nickname || user.label }}
 
-                        <span class="handleTime ml-[5px] text-[#909399]">
+                        <span
+                          class="handleTime ml-[5px] text-(--text-placeholder)"
+                        >
                           {{ user.handleTime }}
                         </span>
                       </div>
@@ -256,7 +258,7 @@
                         {{ user.nodeName }}
                       </div>
                       <div
-                        class="text-[12px] text-[#909399]"
+                        class="text-[12px] text-(--text-placeholder)"
                         v-if="user.nodeStatus === ProcessStatus.COMPLETED"
                       >
                         <span class="text-[#67c23a]">已同意</span>
@@ -265,7 +267,7 @@
                         </span>
                       </div>
                       <div
-                        class="text-[12px] text-[#909399]"
+                        class="text-[12px] text-(--text-placeholder)"
                         v-if="user.nodeStatus === ProcessStatus.REJECTED"
                       >
                         <span class="text-[#f56c6c]">已拒绝</span>
@@ -309,7 +311,7 @@
               <div class="flex h-full items-center">
                 <div class="h-[40px] w-[40px] rounded-[4px] bg-gray-200"></div>
                 <div class="ml-[10px] flex-1">
-                  <div class="text-gray-200">- -</div>
+                  <div class="text-(--text-regular)">- -</div>
                   <div class="text-[12px] text-gray-500">
                     {{ item.nodeName }}
                   </div>
@@ -587,11 +589,11 @@ const getIcon = (file: string) => {
     return 'pdf'
   }
 
-  if (file.includes('.docx')) {
+  if (file.includes('.docx') || file.includes('.doc')) {
     return 'docx'
   }
 
-  if (file.includes('.xlsx')) {
+  if (file.includes('.xlsx') || file.includes('.xls')) {
     return 'excel'
   }
 }
@@ -670,29 +672,29 @@ const getFileName = (file: string) => {
 <style lang="scss" scoped>
 .treat-info {
   .header-status {
-    border: 1px solid var(--border-color);
+    border: 1px solid var(--border-dark);
 
     .label {
       height: 40px;
       line-height: 40px;
-      color: var(--not-active-text-color);
-      border-right: 1px solid var(--border-color);
-      border-bottom: 1px solid var(--border-color);
+      color: var(--text-regular);
+      border-right: 1px solid var(--border-dark);
+      border-bottom: 1px solid var(--border-dark);
     }
 
     .value {
       height: 40px;
       line-height: 40px;
-      border-right: 1px solid var(--border-color);
+      border-right: 1px solid var(--border-dark);
     }
   }
 
   :deep(.el-drawer__header) {
     padding: 20px !important;
-    border-bottom: 1px solid var(--border-color);
+    border-bottom: 1px solid var(--border-dark);
 
     .el-drawer__title {
-      color: var(--active-text-color);
+      color: var(--text-primary);
     }
   }
 
@@ -735,6 +737,6 @@ const getFileName = (file: string) => {
 .examine {
   z-index: 99999999;
   padding: 5px 10px;
-  background-color: var(--base-bg-color);
+  background-color: var(--fill-dark);
 }
 </style>

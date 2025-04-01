@@ -1,17 +1,17 @@
 <template>
   <div
-    class="border-b border-[#36363a] bg-[#1c1e23]"
+    class="border-b border-(--border-dark) bg-(--fill-dark)"
     id="common-pager-header"
     v-auto-animate
   >
     <div
       class="relative flex h-[52px] items-center px-5"
       :class="{
-        'border-b border-[#36363a]': showPagerMain,
+        'border-b border-(--border-dark)': showPagerMain,
       }"
     >
       <Button text class="menu-button" @click="setSideBarVisible">
-        <svg-icon icon-class="menu3" size="18px" />
+        <svg-icon icon-class="menu3" color="var(--icon-primary)" size="18px" />
       </Button>
       <!-- 面包屑 -->
       <div
@@ -37,8 +37,8 @@
             v-if="constellationPageHeaderVisible"
             popperClass="constellation-page-header-constellation-popover"
           >
-            <div class="w-full rounded-lg text-[#8e8e8e]">
-              <div class="h-10 border-b border-[#36363a] px-4 leading-10">
+            <div class="w-full rounded-lg text-(--text-placeholder)">
+              <div class="h-10 border-b border-(--border-dark) px-4 leading-10">
                 请选择星座
               </div>
               <div class="my-2 max-h-72 overflow-y-auto px-4">
@@ -46,7 +46,7 @@
                   v-for="(item, index) in Object.keys(satelliteGroup)"
                   class="mb-2 flex h-9 cursor-pointer items-center justify-between rounded px-1 select-none hover:bg-[#2e3033] hover:text-[#e7eff9]"
                   :class="{
-                    'bg-[#2e3033] text-[#e7eff9]':
+                    'bg-(--fill-dark) text-(--text-primary)':
                       currentConstellation.constellation == item,
                     'mb-0': index === Object.keys(satelliteGroup).length - 1,
                   }"
@@ -71,7 +71,7 @@
             </template>
           </Popover>
 
-          <span class="mx-3 font-bold text-[#8e8e8e]">/</span>
+          <span class="mx-3 font-bold text-(--text-placeholder)">/</span>
           <!-- 卫星Popover -->
           <Popover
             v-if="constellationPageHeaderVisible"
@@ -82,8 +82,8 @@
             popperClass="constellation-page-header-satellite-popover"
             @hide="onHideSatellitePopover"
           >
-            <div class="w-full rounded-lg text-[#8e8e8e]">
-              <div class="h-10 border-b border-[#36363a] px-4 leading-10">
+            <div class="w-full rounded-lg text-(--text-placeholder)">
+              <div class="h-10 border-b border-(--border-dark) px-4 leading-10">
                 请选择卫星
               </div>
               <div class="my-2 max-h-72 overflow-y-auto px-4">
@@ -93,7 +93,7 @@
                   ]"
                   class="mb-2 flex h-9 cursor-pointer items-center justify-between rounded px-1 select-none hover:bg-[#2e3033] hover:text-[#e7eff9]"
                   :class="{
-                    'bg-[#2e3033] text-[#e7eff9]':
+                    'bg-(--fill-dark) text-(--text-primary)':
                       currentConstellation.satellite.id == item.id,
                     'mb-0': index === Object.keys(satelliteGroup).length - 1,
                   }"
@@ -106,6 +106,7 @@
                   <svg-icon
                     icon-class="back2"
                     size="16px"
+                    color="var(--icon-primary)"
                     v-if="currentConstellation.satellite.id == item.id"
                   />
                 </div>
@@ -346,13 +347,13 @@ watch(
 <style scoped lang="scss">
 .breadcrumb-button {
   padding: 8px 0 !important;
-  color: #8e8e8e;
+  color: var(--text-placeholder);
   background-color: transparent;
   border: none !important;
 
   &:hover {
-    color: #e7eff9 !important;
-    background-color: #2e3033 !important;
+    color: var(--text-primary) !important;
+    background-color: var(--fill-dark) !important;
   }
 }
 
@@ -361,11 +362,11 @@ watch(
   width: 32px;
   height: 32px;
   padding: 0 !important;
-  color: #f2f2f2 !important;
+  color: var(--icon-primary) !important;
   border-radius: 50%;
 
   &:hover {
-    background-color: #2e3033 !important;
+    background-color: var(--fill-dark) !important;
   }
 }
 
@@ -375,7 +376,7 @@ watch(
   left: 0;
   z-index: 9999;
   width: 100%;
-  background-color: #1c1e23;
+  background-color: var(--fill-dark);
   border-bottom-right-radius: 12px;
   border-bottom-left-radius: 12px;
   box-shadow: 0 4px 6px rgb(0 0 0 / 10%);
@@ -397,13 +398,13 @@ watch(
     padding: 14px 16px;
 
     &:hover {
-      background-color: #202020;
+      background-color: var(--fill-dark);
     }
   }
 
   .active-satellite {
-    color: #1c1e23;
-    background-color: var(--PrimaryColor) !important;
+    color: var(--text-primary);
+    background-color: var(--primary-color) !important;
   }
 }
 </style>
@@ -412,8 +413,8 @@ watch(
 .constellation-page-header-constellation-popover,
 .constellation-page-header-satellite-popover {
   width: 220px !important;
-  background-color: #1c1e23;
-  border-color: #36363a;
+  background-color: var(--fill-base);
+  border-color: var(--border-dark);
   border-radius: 8px;
 
   &::before,

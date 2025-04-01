@@ -2,20 +2,12 @@
   <div class="meeting-detail-container">
     <!-- 使用 Tabs 和 TabPane 组件替代自定义标签页 -->
     <Tabs v-model="activeTab" class="h-full">
-      <TabPane label="会议室管理" name="reserved" class="h-full">
+      <TabPane label="会议室管理" name="conferenceRoom" class="h-full">
         <ConferenceRoomManagement />
       </TabPane>
-      <TabPane label="预定" name="inProgress" class="h-full">
-        <div class="flex items-center justify-center">
-          <!-- <div class="h-4 w-12 bg-red-700"></div>
-          <div class="relative left-[-10px] h-4 w-4 bg-white"></div> -->
-        </div>
+      <TabPane label="会议管理" name="conference" class="h-full">
+        <ConferenceManagement />
       </TabPane>
-      <TabPane label="审核" name="completed" class="h-full">
-        <BlockPicker />
-      </TabPane>
-      <TabPane label="设置" name="upcoming" class="h-full" />
-      <TabPane label="统计" name="statistics" class="h-full" />
     </Tabs>
   </div>
 </template>
@@ -26,11 +18,12 @@ import { ref } from 'vue'
 import { BaseDialog, TabPane, Tabs } from '@monorepo/ui'
 
 import BlockPicker from './components/BlockPicker.vue'
+import ConferenceManagement from './conferenceManagement/index.vue'
 // import Home from './components/Home.vue'
-import ConferenceRoomManagement from './components/conferenceRoomManagement/index.vue'
+import ConferenceRoomManagement from './conferenceRoomManagement/index.vue'
 
 // 标签页激活状态
-const activeTab = ref('reserved')
+const activeTab = ref('conference')
 </script>
 
 <style lang="scss" scoped>

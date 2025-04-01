@@ -1,0 +1,755 @@
+<template>
+  <div class="w-full !min-w-[680px] rounded border border-gray-300 p-3">
+    <!-- 头部Tab -->
+    <div class="date-tabs flex gap-1 border-b border-gray-300">
+      <div
+        v-for="(tab, index) in dateTabs"
+        :key="index"
+        class="flex h-[32px] w-[140px] cursor-pointer items-center justify-center rounded-2xl bg-(--fill-dark) py-2 text-center text-(--text-regular) hover:bg-(--primary-color) hover:font-bold hover:text-(--text-secondary)"
+        :class="{
+          'bg-(--primary-color) font-bold text-(--text-secondary)':
+            selectedTabIndex === index,
+        }"
+        @click="selectTab(index)"
+      >
+        <span>{{ tab.label }}</span>
+        <!-- 日期，只显示年月日 -->
+        <span
+          class="!group-hover:text-(--text-secondary) ml-1 group-hover:bg-(--primary-color)"
+          :class="{
+            'bg-(--primary-color) font-bold text-(--text-secondary)':
+              selectedTabIndex === index,
+          }"
+        >
+          {{ tab.date.slice(-2) }}
+        </span>
+      </div>
+      <div class="flex-1 text-center">
+        <DatePicker
+          v-model="selectedDate"
+          type="date"
+          placeholder="选择日期"
+          format="YYYY-MM-DD"
+          value-format="YYYY-MM-DD"
+          :disabled-date="disabledDate"
+          @change="onDateSelected"
+          size="small"
+          :clearable="false"
+          class="!w-full"
+        />
+      </div>
+    </div>
+
+    <!-- 会议时间 -->
+    <div
+      class="my-1 flex h-[32px] w-full items-center gap-3 rounded-2xl bg-(--fill-dark) px-3"
+    >
+      <span class="text-(--text-regular)">
+        <span>会议时间：</span>
+        <span>{{ formatSelectedTimeRange || '请选择时间' }}</span>
+      </span>
+      <Tag type="primary" effect="plain">时长：{{ getDuration }}分钟</Tag>
+      <Button type="info" size="small" class="ml-auto" @click="resetTime">
+        <SvgIcon icon-class="重置" size="14" />
+        <span class="ml-1">重置</span>
+      </Button>
+      <Button
+        type="info"
+        size="small"
+        class="!ml-2"
+        :disabled="!formatSelectedTimeRange"
+        @click="startMeeting"
+      >
+        <SvgIcon icon-class="发起" size="14" />
+        <span class="ml-1">发起</span>
+      </Button>
+    </div>
+
+    <!-- 时间表格 -->
+    <div class="rounded-2xl bg-(--fill-dark)">
+      <!-- 时间槽格子 -->
+      <div class="time-slots">
+        <div v-for="row in 4" :key="row" class="grid grid-cols-16">
+          <div
+            v-for="col in 15"
+            :key="col"
+            class="relative m-1 h-[26px] cursor-pointer rounded"
+            :class="getTimeSlotClass(row, col)"
+            @click="onTimeSlotClick(row, col)"
+          >
+            <div
+              v-if="isTimeSlotBeginning(row, col) && isTimeSlotEnding(row, col)"
+              class="absolute inset-0 flex items-center justify-center"
+            >
+              <span class="text-xs">开始/结束</span>
+            </div>
+            <div
+              v-else-if="isTimeSlotBeginning(row, col)"
+              class="absolute inset-0 flex items-center justify-center"
+            >
+              <span class="text-xs">开始</span>
+            </div>
+            <div
+              v-else-if="isTimeSlotEnding(row, col)"
+              class="absolute inset-0 flex items-center justify-center"
+            >
+              <span class="text-xs">结束</span>
+            </div>
+            <div
+              v-else-if="getStatus(row, col) === 'occupied'"
+              class="flex h-full w-full cursor-no-drop flex-col items-center justify-center gap-0.5"
+              style="font-size: var(--text-10)"
+            >
+              <span class="leading-none">
+                {{ mockData[(col - 1) * 4 + row - 1]?.bookingUser }}
+              </span>
+              <span class="leading-none">预定</span>
+            </div>
+            <div
+              v-else-if="getStatus(row, col) === 'disabled'"
+              class="flex h-full w-full cursor-no-drop items-center justify-center"
+            >
+              <SvgIcon icon-class="禁止" size="16" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 底部小时标签 -->
+      <div class="grid grid-cols-16 pt-1">
+        <div
+          v-for="hour in hours"
+          :key="`bottom-${hour}`"
+          class="hour-cell text-center text-xs text-gray-600"
+        >
+          {{ hour + 1 }}:00
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup>
+import dayjs from 'dayjs'
+
+import { computed, onMounted, ref, watch } from 'vue'
+
+import { ElMessage } from 'element-plus'
+
+import { Button, DatePicker, Tag } from '@monorepo/ui'
+
+// 定义 props
+const props = defineProps({
+  modelValue: {
+    type: Object,
+    default: () => ({ start: '', end: '' }),
+  },
+  minTime: {
+    type: String,
+    default: '08:00',
+  },
+  maxTime: {
+    type: String,
+    default: '23:00',
+  },
+  timeStep: {
+    type: Number,
+    default: 15,
+  },
+})
+
+// 定义 emit
+const emit = defineEmits([
+  'update:modelValue',
+  'selection-change',
+  'start-change',
+  'end-change',
+])
+
+// 生成小时列表
+const hours = Array.from({ length: 15 }, (_, i) => i + 7) // 8:00 到 23:00
+
+const mockData = ref(
+  Array.from({ length: 60 }, (_, i) => {
+    if (i > 16 && i < 24) {
+      return {
+        status: 'occupied',
+        bookingUser: '王小明',
+        date: '2025-03-28',
+        hour: parseInt(i / 4) + 8,
+        minute: ((i % 4) + 1) * 15,
+      }
+    } else {
+      return {
+        status: 'available',
+        date: '2025-03-28',
+        hour: parseInt(i / 4) + 8,
+        minute: ((i % 4) + 1) * 15,
+      }
+    }
+  })
+)
+
+const updateMockData = () => {
+  const currentHour = dayjs().hour() // 当前小时
+  const currentMinute = dayjs().minute() // 当前分钟
+  mockData.value = mockData.value.map((item) => {
+    if (item.status === 'occupied') {
+      return item
+    } else if (
+      selectedDate.value === dayjs().format('YYYY-MM-DD') &&
+      (item.hour < currentHour ||
+        (item.hour === currentHour && item.minute < currentMinute))
+    ) {
+      item.status = 'disabled'
+      return item
+    } else {
+      item.status = 'available'
+      return item
+    }
+  })
+}
+
+onMounted(() => {
+  updateMockData()
+})
+
+// 生成时间列表
+
+// 日期选项卡
+const dateTabs = [
+  { label: '今天', date: dayjs().format('YYYY-MM-DD') },
+  { label: '明天', date: dayjs().add(1, 'day').format('YYYY-MM-DD') },
+  { label: '后天', date: dayjs().add(2, 'day').format('YYYY-MM-DD') },
+]
+
+// 当前选择的选项卡
+const selectedTabIndex = ref(0)
+const selectedDate = ref(dateTabs[0].date)
+
+// 时间选择状态
+const selectionState = ref('idle') // 'idle', 'selecting-start', 'selecting-end'
+const startSlot = ref(null)
+const endSlot = ref(null)
+const selectedTimeSlots = ref([])
+
+// 禁用过去的日期
+const disabledDate = (time) => {
+  return time.getTime() < dayjs().startOf('day').valueOf()
+}
+
+// 选择选项卡
+const selectTab = (index) => {
+  selectedTabIndex.value = index
+  selectedDate.value = dateTabs[index].date
+  updateMockData()
+  resetSelection()
+}
+
+// 日期选择事件
+const onDateSelected = () => {
+  selectedTabIndex.value = -1 // 自定义日期不在预设选项卡中
+  resetSelection()
+}
+
+// 检查时间槽是否已过期不可选择
+const isTimeSlotDisabled = (row, hourIndex) => {
+  const slotHour = hours[hourIndex] + 1
+  const slotMinute = (row - 1) * 15 // 每行间隔15分钟
+
+  // 如果是今天且时间已过，则禁用
+  if (selectedDate.value === dateTabs[0].date) {
+    const now = dayjs()
+    const slotTime = dayjs(
+      `${selectedDate.value} ${slotHour.toString().padStart(2, '0')}:${slotMinute.toString().padStart(2, '0')}`
+    )
+    return slotTime.diff(now, 'minute') <= -15
+  }
+
+  return false
+}
+
+// 获取时间槽的样式类
+const getTimeSlotClass = (row, col) => {
+  const index = (col - 1) * 4 + row - 1
+  const status = mockData.value[index].status
+  const slotKey = `${row}-${col - 1}`
+  const isSelected = selectedTimeSlots.value.includes(slotKey)
+
+  return {
+    'cursor-not-allowed bg-(--fill-base)': status === 'disabled',
+    'bg-(--success-color)': isSelected,
+    'bg-(--error-color)': status === 'occupied',
+    'bg-(--fill-base)': status === 'available',
+  }
+}
+
+// 检查是否是开始时间槽
+const isTimeSlotBeginning = (row, col) => {
+  return startSlot.value === `${row}-${col - 1}`
+}
+
+// 检查是否是结束时间槽
+const isTimeSlotEnding = (row, col) => {
+  return endSlot.value === `${row}-${col - 1}`
+}
+
+// 检查是否是当前时间之前的时间槽
+const getStatus = (row, col) => {
+  const index = (col - 1) * 4 + row - 1
+  return mockData.value[index].status
+}
+
+// 检查时间范围内是否包含已占用的时间槽
+const hasOccupiedSlots = (startRow, startHourIndex, endRow, endHourIndex) => {
+  // 确保开始时间在结束时间之前
+  let minHourIndex = Math.min(startHourIndex, endHourIndex)
+  let maxHourIndex = Math.max(startHourIndex, endHourIndex)
+  let minRow =
+    startHourIndex <= endHourIndex
+      ? startHourIndex < endHourIndex
+        ? startRow
+        : Math.min(startRow, endRow)
+      : endRow
+  let maxRow =
+    startHourIndex <= endHourIndex
+      ? startHourIndex < endHourIndex
+        ? endRow
+        : Math.max(startRow, endRow)
+      : startRow
+
+  for (let h = minHourIndex; h <= maxHourIndex; h++) {
+    for (let r = 1; r <= 4; r++) {
+      // 对于开始小时，只检查开始行及之后的行
+      if (h === minHourIndex && r < minRow) continue
+      // 对于结束小时，只检查结束行及之前的行
+      if (h === maxHourIndex && r > maxRow) continue
+
+      const index = h * 4 + r - 1
+      if (mockData.value[index]?.status === 'occupied') {
+        return true
+      }
+    }
+  }
+  return false
+}
+
+// 点击时间槽
+const onTimeSlotClick = (row, col) => {
+  const slotKey = `${row}-${col - 1}`
+
+  // 如果点击的时间槽已禁用，则不做任何操作
+  if (isTimeSlotDisabled(row, col - 1)) {
+    return
+  }
+
+  // 如果没有选择开始时间，则设置开始时间
+  if (selectionState.value === 'idle' || !startSlot.value) {
+    startSlot.value = slotKey
+    endSlot.value = null
+    selectedTimeSlots.value = [slotKey]
+    selectionState.value = 'selecting-start'
+
+    // 触发开始时间变更事件
+    const startTime = getTimeFromSlot(slotKey)
+    emit('start-change', `${selectedDate.value} ${startTime}`)
+  }
+  // 已有开始时间，现在设置结束时间
+  else if (selectionState.value === 'selecting-start') {
+    const startRow = parseInt(startSlot.value.split('-')[0])
+    const startHourIndex = parseInt(startSlot.value.split('-')[1])
+    const endRow = row
+    const endHourIndex = col - 1
+
+    // 如果点击时间早于开始时间，则将当前点击作为开始时间，原开始时间作为结束时间
+    if (
+      endHourIndex < startHourIndex ||
+      (endHourIndex === startHourIndex && endRow < startRow)
+    ) {
+      // 交换开始和结束时间
+      endSlot.value = startSlot.value
+      startSlot.value = slotKey
+    } else {
+      // 正常设置结束时间
+      endSlot.value = slotKey
+    }
+
+    // 检查选择的时间范围内是否包含已占用的时间槽
+    if (hasOccupiedSlots(startRow, startHourIndex, endRow, endHourIndex)) {
+      // 如果包含已占用的时间槽，清除结束时间，让用户重新选择
+      endSlot.value = null
+      selectedTimeSlots.value = [startSlot.value]
+      selectionState.value = 'selecting-start'
+      emit('update:modelValue', {
+        start: `${selectedDate.value} ${getTimeFromSlot(startSlot.value)}`,
+        end: '',
+      })
+      return
+    }
+
+    selectionState.value = 'selecting-end'
+
+    // 计算所有选中的时间槽
+    updateSelectedTimeSlots()
+
+    // 更新绑定值并触发事件
+    updateModelValue()
+  }
+  // 已有开始和结束时间
+  else if (selectionState.value === 'selecting-end') {
+    const startRow = parseInt(startSlot.value.split('-')[0])
+    const startHourIndex = parseInt(startSlot.value.split('-')[1])
+    const currentEndRow = parseInt(endSlot.value.split('-')[0])
+    const currentEndHourIndex = parseInt(endSlot.value.split('-')[1])
+    const newEndRow = row
+    const newEndHourIndex = col - 1
+
+    // 检查新点击的时间是否在已选择的时间范围内
+    const isInSelectedRange =
+      (newEndHourIndex > startHourIndex &&
+        newEndHourIndex < currentEndHourIndex) ||
+      (newEndHourIndex === startHourIndex &&
+        newEndRow > startRow &&
+        newEndRow < currentEndRow) ||
+      (newEndHourIndex === currentEndHourIndex && newEndRow < currentEndRow)
+
+    if (isInSelectedRange) {
+      // 如果点击时间在已选择范围内，检查是否包含已占用的时间槽
+      if (
+        hasOccupiedSlots(startRow, startHourIndex, newEndRow, newEndHourIndex)
+      ) {
+        // 如果包含已占用的时间槽，清除结束时间，让用户重新选择
+        endSlot.value = null
+        selectedTimeSlots.value = [startSlot.value]
+        selectionState.value = 'selecting-start'
+        emit('update:modelValue', {
+          start: `${selectedDate.value} ${getTimeFromSlot(startSlot.value)}`,
+          end: '',
+        })
+        return
+      }
+
+      // 如果点击时间在已选择范围内，只更新结束时间
+      endSlot.value = slotKey
+      updateSelectedTimeSlots()
+      updateModelValue()
+    } else {
+      // 如果点击时间不在已选择范围内，重新开始选择
+      startSlot.value = slotKey
+      endSlot.value = null
+      selectedTimeSlots.value = [slotKey]
+      selectionState.value = 'selecting-start'
+
+      // 触发开始时间变更事件
+      const startTime = getTimeFromSlot(slotKey)
+      emit('start-change', `${selectedDate.value} ${startTime}`)
+      // 清空结束时间
+      emit('update:modelValue', {
+        start: `${selectedDate.value} ${startTime}`,
+        end: '',
+      })
+    }
+  }
+}
+
+// 更新所有选中的时间槽
+const updateSelectedTimeSlots = () => {
+  if (!startSlot.value || !endSlot.value) return
+
+  const startRow = parseInt(startSlot.value.split('-')[0])
+  const startHourIndex = parseInt(startSlot.value.split('-')[1])
+  const endRow = parseInt(endSlot.value.split('-')[0])
+  const endHourIndex = parseInt(endSlot.value.split('-')[1])
+
+  // 确保开始时间在结束时间之前
+  let minHourIndex = Math.min(startHourIndex, endHourIndex)
+  let maxHourIndex = Math.max(startHourIndex, endHourIndex)
+  let minRow =
+    startHourIndex <= endHourIndex
+      ? startHourIndex < endHourIndex
+        ? startRow
+        : Math.min(startRow, endRow)
+      : endRow
+  let maxRow =
+    startHourIndex <= endHourIndex
+      ? startHourIndex < endHourIndex
+        ? endRow
+        : Math.max(startRow, endRow)
+      : startRow
+
+  selectedTimeSlots.value = []
+  for (let h = minHourIndex; h <= maxHourIndex; h++) {
+    for (let r = 1; r <= 4; r++) {
+      // 对于开始小时，只选择开始行及之后的行
+      if (h === minHourIndex && r < minRow) continue
+      // 对于结束小时，只选择结束行及之前的行
+      if (h === maxHourIndex && r > maxRow) continue
+      // 如果槽被禁用，则不选择
+      if (isTimeSlotDisabled(r, h)) continue
+
+      selectedTimeSlots.value.push(`${r}-${h}`)
+    }
+  }
+}
+
+// 从时间槽获取时间字符串 (格式：HH:mm)
+const getTimeFromSlot = (slotKey) => {
+  const [row, hourIndex] = slotKey.split('-').map(Number)
+  const hour = hours[hourIndex]
+  const minute = (row - 1) * 15
+
+  return `${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}`
+}
+
+// 更新模型值
+const updateModelValue = () => {
+  if (!startSlot.value || !endSlot.value) return
+
+  const startTime = getTimeFromSlot(startSlot.value)
+  const endTime = getTimeFromSlot(endSlot.value)
+
+  const startDateTime = `${selectedDate.value} ${startTime}`
+  const endDateTime = `${selectedDate.value} ${endTime}`
+
+  // 更新v-model
+  emit('update:modelValue', { start: startDateTime, end: endDateTime })
+
+  // 触发事件
+  emit('selection-change', formatSelectedTimeRange.value)
+  emit('start-change', startDateTime)
+  emit('end-change', endDateTime)
+}
+
+// 检查时间范围内是否所有卡片都是可用的
+const checkTimeRangeAvailability = (startDate, endDate) => {
+  const startHour = startDate.hour()
+  const startMinute = startDate.minute()
+  const endHour = endDate.hour()
+  const endMinute = endDate.minute()
+
+  // 计算开始和结束时间槽
+  const startHourIndex = startHour - 8
+  const startRow = Math.floor(startMinute / 15) + 1
+  const endHourIndex = endHour - 8
+  const endRow = Math.floor(endMinute / 15) + 1
+
+  // 确保开始时间在结束时间之前
+  let minHourIndex = Math.min(startHourIndex, endHourIndex)
+  let maxHourIndex = Math.max(startHourIndex, endHourIndex)
+  let minRow =
+    startHourIndex <= endHourIndex
+      ? startHourIndex < endHourIndex
+        ? startRow
+        : Math.min(startRow, endRow)
+      : endRow
+  let maxRow =
+    startHourIndex <= endHourIndex
+      ? startHourIndex < endHourIndex
+        ? endRow
+        : Math.max(startRow, endRow)
+      : startRow
+
+  // 检查每个时间槽的状态
+  for (let h = minHourIndex; h <= maxHourIndex; h++) {
+    for (let r = 1; r <= 4; r++) {
+      // 对于开始小时，只检查开始行及之后的行
+      if (h === minHourIndex && r < minRow) continue
+      // 对于结束小时，只检查结束行及之前的行
+      if (h === maxHourIndex && r > maxRow) continue
+
+      const index = h * 4 + r - 1
+      if (mockData.value[index]?.status !== 'available') {
+        return false
+      }
+    }
+  }
+  return true
+}
+
+// 设置时间范围 (用于回显)
+const setTimeRange = (start, end) => {
+  if (!start || !end) return
+
+  try {
+    // 解析开始和结束时间
+    const startDate = dayjs(start)
+    const endDate = dayjs(end)
+
+    // 确保日期相同
+    if (!startDate.isSame(endDate, 'day')) {
+      ElMessage.error('开始和结束时间必须在同一天')
+      return
+    }
+
+    // 确保开始日期必须是今天或者今天之后
+    if (startDate.isBefore(dayjs(), 'day')) {
+      ElMessage.error('时间必须在今天或者今天之后')
+      return
+    }
+
+    // 检查时间范围内是否所有卡片都是可用的
+    if (!checkTimeRangeAvailability(startDate, endDate)) {
+      ElMessage.error('所选时间范围内存在不可用的时间段，请重新选择')
+      resetSelection()
+      return
+    }
+
+    // 设置日期
+    const dateStr = startDate.format('YYYY-MM-DD')
+    selectedDate.value = dateStr
+
+    // 根据日期更新选项卡
+    const today = dayjs().format('YYYY-MM-DD')
+    const tomorrow = dayjs().add(1, 'day').format('YYYY-MM-DD')
+    const dayAfterTomorrow = dayjs().add(2, 'day').format('YYYY-MM-DD')
+
+    if (dateStr === today) {
+      selectedTabIndex.value = 0
+    } else if (dateStr === tomorrow) {
+      selectedTabIndex.value = 1
+    } else if (dateStr === dayAfterTomorrow) {
+      selectedTabIndex.value = 2
+    } else {
+      selectedTabIndex.value = -1 // 自定义日期
+    }
+
+    // 计算开始时间槽
+    const startHour = startDate.hour()
+    const startMinute = startDate.minute()
+    const startHourIndex = startHour - 8 // 8点对应索引0
+    const startRow = Math.floor(startMinute / 15) + 1 // 将分钟转换为行号
+
+    // 计算结束时间槽
+    const endHour = endDate.hour()
+    const endMinute = endDate.minute()
+    const endHourIndex = endHour - 8
+    const endRow = Math.floor(endMinute / 15) + 1
+
+    // 设置开始和结束时间槽
+    startSlot.value = `${startRow}-${startHourIndex}`
+    endSlot.value = `${endRow}-${endHourIndex}`
+    selectionState.value = 'selecting-end'
+
+    // 更新选中的所有时间槽
+    updateSelectedTimeSlots()
+  } catch (error) {
+    console.error('设置时间范围出错:', error)
+  }
+}
+
+// 监听 modelValue 变化，实现回显
+watch(
+  () => props.modelValue,
+  (newValue) => {
+    if (newValue && newValue.start && newValue.end) {
+      setTimeRange(newValue.start, newValue.end)
+    }
+  },
+  { deep: true, immediate: true }
+)
+
+// 重置选择
+const resetSelection = () => {
+  selectionState.value = 'idle'
+  startSlot.value = null
+  endSlot.value = null
+  selectedTimeSlots.value = []
+
+  // 清空v-model
+  emit('update:modelValue', { start: '', end: '' })
+}
+
+const formatSelectedTimeRange = computed(() => {
+  if (!startSlot.value || !endSlot.value) return ''
+
+  const startRow = parseInt(startSlot.value.split('-')[0])
+  const startHourIndex = parseInt(startSlot.value.split('-')[1])
+  const startHour = hours[startHourIndex] + 1
+  const startMinute = (startRow - 1) * 15
+
+  const endRow = parseInt(endSlot.value.split('-')[0])
+  const endHourIndex = parseInt(endSlot.value.split('-')[1])
+  let endHour = hours[endHourIndex] + 1
+  let endMinute = endRow * 15
+  if (endMinute === 60) {
+    endHour += 1
+    endMinute = 0
+  }
+
+  const formattedStart = `${selectedDate.value} ${startHour.toString().padStart(2, '0')}:${startMinute.toString().padStart(2, '0')}`
+  const formattedEnd = `${selectedDate.value} ${endHour.toString().padStart(2, '0')}:${endMinute.toString().padStart(2, '0')}`
+
+  return `${formattedStart} - ${formattedEnd}`
+})
+
+const getDuration = computed(() => {
+  if (!startSlot.value || !endSlot.value) return 0
+
+  const startRow = parseInt(startSlot.value.split('-')[0])
+  const startHourIndex = parseInt(startSlot.value.split('-')[1])
+  const endRow = parseInt(endSlot.value.split('-')[0])
+  const endHourIndex = parseInt(endSlot.value.split('-')[1])
+
+  const startHour = hours[startHourIndex] + 1
+  const startMinute = (startRow - 1) * 15
+
+  let endHour = hours[endHourIndex] + 1
+  let endMinute = endRow * 15
+
+  if (endMinute === 60) {
+    endHour += 1
+    endMinute = 0
+  }
+
+  return (endHour - startHour) * 60 + (endMinute - startMinute)
+})
+
+const resetTime = () => {
+  resetSelection()
+  emit('update:modelValue', { start: '', end: '' })
+}
+
+const startMeeting = () => {
+  console.log('startMeeting')
+}
+// 提供给父组件的方法和属性
+defineExpose({
+  getSelectedTimeRange: () => formatSelectedTimeRange.value,
+  resetSelection,
+  setTimeRange,
+})
+
+// 初始化
+// onMounted(() => {
+//   // 如果有初始值则设置
+//   if (props.modelValue && props.modelValue.start && props.modelValue.end) {
+//     setTimeRange(props.modelValue.start, props.modelValue.end)
+//   }
+// })
+</script>
+
+<style lang="scss" scoped>
+.grid-cols-16 {
+  display: grid;
+  grid-template-columns: repeat(15, minmax(0, 1fr));
+}
+
+.time-slot:hover:not(.cursor-not-allowed) {
+  background-color: var(--success-color);
+}
+
+:deep(.el-date-editor--date) {
+  border-radius: 12px;
+  background-color: var(--fill-dark);
+  .el-input__prefix,
+  .el-input__suffix {
+    display: none;
+  }
+  .el-input__wrapper {
+    box-shadow: none;
+    .el-input__inner {
+      text-align: center;
+    }
+  }
+}
+</style>

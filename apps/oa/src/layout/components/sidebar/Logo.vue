@@ -90,10 +90,10 @@ const router = useRouter()
 const visible = ref(false)
 
 const changeSystem = async (app: SystemVo) => {
-  appStore.setSystemId(app.id as string)
-  await permissionStore.updateRoutes()
-  router.push(app.url as string)
-  visible.value = false
+  // appStore.setSystemId(app.id as string)
+  // await permissionStore.updateRoutes()
+  // router.push(app.url as string)
+  // visible.value = false
 }
 </script>
 <style lang="scss" scoped>

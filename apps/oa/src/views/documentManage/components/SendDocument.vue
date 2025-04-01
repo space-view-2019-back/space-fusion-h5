@@ -61,7 +61,7 @@
         <Input v-model="form.department" />
       </FormItem> -->
 
-      <div v-for="(item, index) in templateList" :key="item.id">
+      <template v-for="(item, index) in templateList" :key="item.id">
         <FormItem
           :label="item.nodeName"
           :prop="item.required ? `templateList[${index}].leader` : ''"
@@ -99,7 +99,7 @@
             @change="handleChange($event, item)"
           />
         </FormItem>
-      </div>
+      </template>
     </Form>
   </div>
 </template>
@@ -158,7 +158,7 @@ watch(
 
 const rules = ref({
   title: [{ required: true, message: '请输入发文标题' }],
-  fileList: [{ required: true, message: '请输入附件' }],
+  fileList: [{ required: true, message: '请输入附件', trigger: 'change' }],
   urgency: [{ required: true, message: '请选择紧急程度' }],
   mainRecipient: [{ required: true, message: '请输入主送' }],
   ccRecipient: [{ required: true, message: '请输入抄送' }],
@@ -290,7 +290,7 @@ defineExpose({
         margin-left: 10px;
         font-size: 20px;
         line-height: 10px;
-        color: #f56c6c;
+        color: #fa5279;
         content: '*';
         transform: translateY(5px);
       }
@@ -302,10 +302,10 @@ defineExpose({
   position: relative;
   // border: 1px solid #ff0000;
 
-  :deep(.el-form-item) {
-    // border-bottom: 1px solid #ff0000;
-    margin-bottom: 0;
-  }
+  // :deep(.el-form-item) {
+  //   // border-bottom: 1px solid #ff0000;
+  //   margin-bottom: 0;
+  // }
 
   &::before {
     position: absolute;

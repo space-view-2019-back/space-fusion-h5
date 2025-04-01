@@ -1,13 +1,22 @@
 <template>
   <div class="ml-auto inline-flex h-full items-center gap-4">
     <Button id="themeButton" text class="theme-button" @click="changeTheme">
-      <svg-icon :icon-class="isDark ? 'moon' : 'sun'" size="16" />
+      <svg-icon
+        :icon-class="isDark ? 'moon' : 'sun'"
+        color="var(--icon-primary)"
+        size="16"
+      />
     </Button>
     <Button text class="full-screen-button" @click="toggle">
-      <svg-icon icon-class="fullScreen" size="14" v-show="!isFullscreen" />
+      <svg-icon
+        icon-class="fullScreen"
+        color="var(--icon-primary)"
+        size="14"
+        v-show="!isFullscreen"
+      />
       <svg-icon
         icon-class="exit-full-screen"
-        color="#f2f2f2"
+        color="var(--icon-primary)"
         size="14"
         v-show="isFullscreen"
       />
@@ -22,8 +31,10 @@
               <li
                 v-for="member in fontSizeList"
                 :key="member.value"
-                :class="{ 'text-[#a9dfd8]': member.value === currenFontSize }"
-                class="cursor-pointer rounded p-2 text-center hover:bg-[#2e3033]"
+                :class="{
+                  'text-(--primary-color)': member.value === currenFontSize,
+                }"
+                class="cursor-pointer rounded p-2 text-center hover:bg-(--fill-dark)"
                 @click="selectFontSize(member)"
               >
                 {{ member.name }}
@@ -34,7 +45,11 @@
       </template>
       <template #reference>
         <Button text class="full-screen-button">
-          <svg-icon icon-class="font-size" color="#f2f2f2" size="14" />
+          <svg-icon
+            icon-class="font-size"
+            color="var(--icon-primary)"
+            size="14"
+          />
         </Button>
       </template>
     </Popover>
@@ -47,6 +62,7 @@
     >
       <svg-icon
         icon-class="smallBell"
+        color="var(--icon-primary)"
         size="16"
         :class="isHoveredBell ? 'animate__animated animate__swing' : ''"
       />
@@ -59,20 +75,20 @@
       trigger="hover"
     >
       <template #default>
-        <div class="flex border-b border-[#36363a] pt-2 pb-3">
+        <div class="flex border-b border-(--border-dark) pt-2 pb-3">
           <img src="@/assets/images/avatar.png" class="inline-block h-9 w-9" />
           <div
             class="logout-right w-28 overflow-hidden transition-all duration-300"
           >
             <div class="mt-0 flex flex-1 flex-nowrap justify-between">
               <span
-                class="ml-2 truncate text-xs whitespace-nowrap text-[#e7eff9]"
+                class="ml-2 truncate text-xs whitespace-nowrap text-(--text-primary)"
               >
                 {{ userStore.userInfo?.username || '未知用户' }}
               </span>
             </div>
             <div
-              class="ml-2 w-40 origin-left scale-[0.75] overflow-hidden leading-4 whitespace-nowrap text-[#8e8e8e]"
+              class="ml-2 w-40 origin-left scale-[0.75] overflow-hidden leading-4 whitespace-nowrap text-(--text-placeholder)"
             >
               {{ userStore.userInfo?.position || '未知职位' }}
             </div>
@@ -80,7 +96,11 @@
         </div>
         <div class="mt-3 h-8">
           <Button class="exit-button" text @click="logout">
-            <svg-icon icon-class="logout" size="14px" />
+            <svg-icon
+              icon-class="logout"
+              color="var(--icon-primary)"
+              size="14px"
+            />
             <span>退出系统</span>
           </Button>
         </div>
@@ -155,11 +175,10 @@ const logout = () => {
   height: 32px;
   padding: 0;
   margin: 0;
-  color: #f2f2f2 !important;
   border-radius: 50%;
 
   &:hover {
-    background-color: #2e3033 !important;
+    background-color: var(--border-dark) !important;
   }
 
   .svg-icon {
@@ -176,11 +195,10 @@ const logout = () => {
   height: 32px;
   padding: 0;
   margin: 0;
-  color: #f2f2f2 !important;
   border-radius: 50%;
 
   &:hover {
-    background-color: #2e3033 !important;
+    background-color: var(--fill-dark) !important;
   }
 
   .svg-icon {
@@ -197,11 +215,10 @@ const logout = () => {
   height: 32px;
   padding: 0;
   margin: 0;
-  color: #f2f2f2 !important;
   border-radius: 50%;
 
   &:hover {
-    background-color: #2e3033 !important;
+    background-color: var(--fill-dark) !important;
   }
 }
 </style>
@@ -212,20 +229,20 @@ const logout = () => {
     justify-content: flex-start;
     width: 100% !important;
     height: 100% !important;
-    color: #8e8e8e;
+    color: var(--text-regular);
     background-color: transparent !important;
 
     .svg-icon {
       margin-right: 6px;
-      fill: #8e8e8e;
+      fill: var(--text-placeholder);
     }
 
     &:hover {
       color: var(--active-text-color) !important;
-      background-color: #3a3a3b !important;
+      background-color: var(--fill-dark) !important;
 
       .svg-icon {
-        fill: #e7eff9;
+        fill: var(--text-primary);
       }
     }
   }
