@@ -29,12 +29,12 @@ const props = defineProps({
     default: 3000,
   },
   controlsPosition: {
-    type: String as () => 'right' | '',
-    default: 'right',
+    type: String as () => '' | 'right',
+    default: '',
   },
   size: {
     type: String as () => 'large' | 'default' | 'small',
-    default: 'large',
+    default: '',
   },
 })
 

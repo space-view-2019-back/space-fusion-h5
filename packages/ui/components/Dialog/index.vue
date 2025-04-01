@@ -1,45 +1,47 @@
 <template>
-  <el-dialog
-    :model-value="visible"
-    :title="title"
-    :width="width"
-    :fullscreen="fullscreen"
-    :top="top"
-    :modal="modal"
-    :append-to-body="appendToBody"
-    :lock-scroll="lockScroll"
-    :open-delay="openDelay"
-    :close-delay="closeDelay"
-    :close-on-click-modal="closeOnClickModal"
-    :close-on-press-escape="closeOnPressEscape"
-    :show-close="showClose"
-    :modal-class="modalClass"
-    :header-class="headerClass"
-    :body-class="bodyClass"
-    :footer-class="footerClass"
-    :before-close="beforeClose"
-    :draggable="draggable"
-    :center="center"
-    :align-center="alignCenter"
-    :destroy-on-close="destroyOnClose"
-    :direction="direction"
-    :z-index="zIndex"
-    @update:model-value="updateVisible"
-    @close="handleClose"
-    @closed="handleClosed"
-    @open="handleOpen"
-    @opened="handleOpened"
-  >
-    <template #default>
-      <slot name="default"></slot>
-    </template>
-    <template #header>
-      <slot name="header"></slot>
-    </template>
-    <template #footer>
-      <slot name="footer"></slot>
-    </template>
-  </el-dialog>
+  <div>
+    <el-dialog
+      :model-value="visible"
+      :title="title"
+      :width="width"
+      :fullscreen="fullscreen"
+      :top="top"
+      :modal="modal"
+      :append-to-body="appendToBody"
+      :lock-scroll="lockScroll"
+      :open-delay="openDelay"
+      :close-delay="closeDelay"
+      :close-on-click-modal="closeOnClickModal"
+      :close-on-press-escape="closeOnPressEscape"
+      :show-close="showClose"
+      :modal-class="modalClass"
+      :header-class="headerClass"
+      :body-class="bodyClass"
+      :footer-class="footerClass"
+      :before-close="beforeClose"
+      :draggable="draggable"
+      :center="center"
+      :align-center="alignCenter"
+      :destroy-on-close="destroyOnClose"
+      :direction="direction"
+      :z-index="zIndex"
+      @update:model-value="updateVisible"
+      @close="handleClose"
+      @closed="handleClosed"
+      @open="handleOpen"
+      @opened="handleOpened"
+    >
+      <template #default>
+        <slot name="default"></slot>
+      </template>
+      <template #header>
+        <slot name="header"></slot>
+      </template>
+      <template #footer>
+        <slot name="footer"></slot>
+      </template>
+    </el-dialog>
+  </div>
 </template>
 
 <script lang="ts">
@@ -177,3 +179,9 @@ export default defineComponent({
   },
 })
 </script>
+
+<style lang="scss" scoped>
+:deep(.el-dialog) {
+  background-color: var(--bg-page) !important;
+}
+</style>

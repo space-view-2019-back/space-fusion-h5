@@ -55,8 +55,7 @@ module.exports = {
     themeColorCode: '',
     scopes: [
       { value: 'oa', name: '【oa】' },
-      { value: 'todo', name: '【todo】' },
-      { value: 'calculator', name: '【计算器】' },
+      { value: 'ui', name: '【ui】' },
       { value: 'global', name: '【全局】' },
     ],
     allowCustomScopes: false,

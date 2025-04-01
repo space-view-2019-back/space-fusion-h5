@@ -6,6 +6,7 @@
     :label="props.label"
     :label-width="props.labelWidth"
     :required="props.required"
+    :rules="props.rules"
     :error="props.error"
     :for="props.for"
     :inline-message="props.inlineMessage"
@@ -31,25 +32,8 @@
 <script lang="ts" setup>
 import { computed, ref } from 'vue'
 
-import type { FormItemInstance, FormItemProps } from 'element-plus'
+import type { FormItemInstance, FormItemRule } from 'element-plus'
 import { ElFormItem } from 'element-plus'
-
-// 继承 Element Plus FormItem 的所有属性
-interface Props extends Partial<FormItemProps> {
-  prop?: string
-  label?: string
-  labelWidth?: string | number
-  required?: any
-  rules?: object | object[]
-  error?: string
-  validateStatus?: '' | 'error' | 'validating' | 'success'
-  for?: string
-  inlineMessage?: boolean | string
-  showMessage?: boolean
-  size?: 'large' | 'default' | 'small' | ''
-
-  showType?: 'dialog' | '' | 'search' //  dialog 弹窗表单 |  '' 默认表单 | 'search' 搜索表单
-}
 
 const props = defineProps({
   prop: {
@@ -69,7 +53,7 @@ const props = defineProps({
     default: undefined,
   },
   rules: {
-    type: [Object, Array],
+    type: [Object, Array] as unknown as () => FormItemRule | FormItemRule[],
     default: () => [],
   },
   error: {
@@ -169,7 +153,7 @@ defineExpose({
       margin-left: 10px;
       font-size: 20px;
       line-height: 10px;
-      color: #f56c6c;
+      color: #fa5279;
       content: '*';
       transform: translateY(5px);
     }
@@ -177,35 +161,22 @@ defineExpose({
 }
 // 弹窗表单
 .dialog-form-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  height: 70px;
-  padding-right: 48px;
-  border-bottom: 1px solid #25272c;
-
-  :deep(.el-input__wrapper),
-  :deep(.el-select) {
-    background-color: #1c1e23;
+  position: relative;
+  padding-top: 12px;
+  margin-bottom: 24px;
+  &:last-child {
+    margin-bottom: 0;
+    &:after {
+      display: none;
+    }
   }
-
-  :deep(.el-input__inner),
-  :deep(.el-select__wrapper),
-  :deep(.el-select__input-wrapper),
-  :deep(.el-select__input),
-  :deep(.el-switch) {
-    height: 38px;
-  }
-
-  :deep(label) {
-    position: relative;
-    display: flex;
-    align-items: center;
-  }
-
-  // 上传文件
-  &.upload-file {
-    height: auto;
+  &:after {
+    content: '';
+    position: absolute;
+    bottom: -18px;
+    left: 0;
+    width: 100%;
+    border-bottom: 1px solid var(--border-dark);
   }
 }
 
@@ -214,7 +185,7 @@ defineExpose({
   :deep(.el-form-item__label-wrap) {
     min-width: 50px;
     margin-right: 0 !important;
-    background-color: #fff;
+    // background-color: #fff;
     // 右边圆角
     border-top-left-radius: 4px;
     border-bottom-left-radius: 4px;
@@ -226,16 +197,16 @@ defineExpose({
       padding: 6px;
       font-size: var(--text-12);
       line-height: var(--text-14);
-      color: #000;
+      // color: #000;
       text-align: center;
     }
   }
 
   // 下拉选择框
   :deep(.el-select__wrapper) {
-    height: 28px;
+    // height: 28px;
     min-height: 20px;
-    background-color: #2e3033;
+    // background-color: #2e3033;
     border-top-left-radius: 0 !important;
     border-bottom-left-radius: 0 !important;
     box-shadow: none !important;

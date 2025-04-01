@@ -74,7 +74,6 @@ interface Props {
   teleported?: boolean
   tagType?: 'success' | 'info' | 'warning' | 'danger'
   validateEvent?: boolean
-  multiple?: boolean
 }
 
 // 定义Emits类型
@@ -105,7 +104,6 @@ const props = withDefaults(defineProps<Props>(), {
   teleported: true,
   tagType: 'info',
   validateEvent: true,
-  multiple: false,
 })
 
 // 定义emits
@@ -116,7 +114,7 @@ const cascaderProps = computed(() => {
   if (!props.props) return undefined
   return {
     ...props.props,
-    multiple: props.multiple,
+    multiple: props.props.multiple ?? false,
   }
 })
 

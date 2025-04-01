@@ -13,7 +13,7 @@
           icon-class="三角"
           size="10px"
           color="transparent"
-          class="svg-icon absolute bottom-0 left-[-10px]"
+          class="svg-icon1"
         />
         <div class="custom-tab-pane-label-text">
           <span>{{ label }}</span>
@@ -22,7 +22,7 @@
           icon-class="三角"
           size="10px"
           color="transparent"
-          class="absolute right-[-10px] bottom-0 rotate-90"
+          class="svg-icon2 rotate-90"
         />
       </div>
     </template>
@@ -98,6 +98,18 @@ defineOptions({
       padding: 8px 18px;
       font-size: var(--text-12);
       border-radius: 8px;
+    }
+
+    .svg-icon1 {
+      position: absolute;
+      bottom: 0;
+      left: -10px;
+    }
+
+    .svg-icon2 {
+      position: absolute;
+      right: -10px;
+      bottom: 0;
     }
   }
 

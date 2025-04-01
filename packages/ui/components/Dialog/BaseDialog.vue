@@ -1,66 +1,76 @@
 <template>
-  <el-dialog
-    v-model="dialogVisible"
-    :modal="true"
-    :close-on-click-modal="false"
-    :modal-class="getModalClass"
-    :show-close="false"
-    v-bind="$attrs"
-  >
-    <!-- 左侧Tab区域 -->
-    <div class="left-container">
-      <div class="left-tabs-header">{{ title }}</div>
-      <div class="left-tabs-desc" v-show="description">{{ description }}</div>
-      <div class="left-tabs">
-        <div
-          v-for="(tab, index) in tabs"
-          :key="index"
-          class="tab-item"
-          :class="{ active: activeTabIndex === index }"
-          @click="activeTabIndex = index"
+  <div>
+    <el-dialog
+      v-model="dialogVisible"
+      :modal="true"
+      :close-on-click-modal="false"
+      :modal-class="getModalClass"
+      :show-close="false"
+      v-bind="$attrs"
+    >
+      <!-- 左侧Tab区域 -->
+      <div class="left-container">
+        <div class="left-tabs-header">{{ title }}</div>
+        <div class="left-tabs-desc" v-show="description">{{ description }}</div>
+        <div class="left-tabs">
+          <div
+            v-for="(tab, index) in tabs"
+            :key="index"
+            class="tab-item"
+            :class="{ active: activeTabIndex === index }"
+            @click="activeTabIndex = index"
+          >
+            <SvgIcon
+              :icon-class="tab.icon"
+              size="16"
+              class="mr-2"
+              :color="
+                activeTabIndex === index
+                  ? 'var(--icon-primary)'
+                  : 'var(--icon-regular)'
+              "
+            />
+            {{ tab.label }}
+          </div>
+        </div>
+        <el-popconfirm
+          v-if="showDelete"
+          title="确认删除?"
+          @confirm="confirmDel"
         >
-          <SvgIcon
-            :icon-class="tab.icon"
-            size="16"
-            class="mr-2"
-            :color="activeTabIndex === index ? '#e7eff9' : '#8e8e8e'"
-          />
-          {{ tab.label }}
+          <template #reference>
+            <el-button class="delete-btn" @click="confirmDel">删除</el-button>
+          </template>
+        </el-popconfirm>
+
+        <div class="left-tabs-footer">
+          Powered by
+          <span>Spaceview</span>
         </div>
       </div>
-      <el-popconfirm v-if="showDelete" title="确认删除?" @confirm="confirmDel">
-        <template #reference>
-          <el-button class="delete-btn" @click="confirmDel">删除</el-button>
-        </template>
-      </el-popconfirm>
 
-      <div class="left-tabs-footer">
-        Powered by
-        <span>Spaceview</span>
+      <!-- 右侧内容区域 -->
+      <div class="right-container">
+        <div class="right-header">
+          <el-button link @click="toggleScreen" v-if="showFullScreen">
+            <SvgIcon
+              :icon-class="localIsScreen ? 'shrink' : 'expand'"
+              size="16"
+            />
+          </el-button>
+          <el-button link @click="closeDialog">
+            <SvgIcon icon-class="close" size="16" />
+          </el-button>
+        </div>
+        <div class="right-content">
+          <slot :name="currentTab?.name || 'default'"></slot>
+        </div>
+        <div class="right-footer">
+          <el-button @click="handleConfirm">{{ submitText }}</el-button>
+        </div>
       </div>
-    </div>
-
-    <!-- 右侧内容区域 -->
-    <div class="right-container">
-      <div class="right-header">
-        <el-button link @click="toggleScreen" v-if="showFullScreen">
-          <SvgIcon
-            :icon-class="localIsScreen ? 'shrink' : 'expand'"
-            size="16"
-          />
-        </el-button>
-        <el-button link @click="closeDialog">
-          <SvgIcon icon-class="close" size="16" />
-        </el-button>
-      </div>
-      <div class="right-content">
-        <slot :name="currentTab?.name || 'default'"></slot>
-      </div>
-      <div class="right-footer">
-        <el-button @click="handleConfirm">{{ submitText }}</el-button>
-      </div>
-    </div>
-  </el-dialog>
+    </el-dialog>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -188,6 +198,7 @@ const confirmDel = () => {
     margin-top: 10vh !important;
     overflow: hidden !important;
     border-radius: 12px !important;
+    background-color: var(--bg-page) !important;
   }
 
   .el-dialog__header {
@@ -215,25 +226,25 @@ const confirmDel = () => {
       flex-direction: column;
       width: 330px;
       padding: 32px 16px 20px;
-      background-color: #1c1e23;
+      background-color: var(--fill-base);
 
       .left-tabs-header {
         font-family: MiSansB;
         font-size: 26px;
-        color: #e7eff9;
+        color: var(--text-primary);
       }
 
       .left-tabs-desc {
         margin-top: 4px;
         font-size: 14px;
-        color: #8e8e8e;
+        color: var(--text-placeholder);
       }
 
       .left-tabs {
         flex: 1;
         margin-top: 60px;
         overflow-y: auto;
-        background-color: #1c1e23;
+        background-color: var(--fill-base);
 
         .tab-item {
           display: flex;
@@ -241,17 +252,17 @@ const confirmDel = () => {
           height: 42px;
           padding: 0 16px;
           margin-bottom: 4px;
-          color: #8e8e8e;
+          color: var(--text-regular);
           cursor: pointer;
           border-radius: 6px;
 
           &:hover {
-            background-color: rgba($color: #2e3033, $alpha: 50%);
+            background-color: rgba($color: var(--fill-dark), $alpha: 50%);
           }
 
           &.active {
-            color: #e7eff9;
-            background-color: #2e3033;
+            color: var(--text-primary);
+            background-color: var(--fill-dark);
           }
         }
       }
@@ -260,15 +271,15 @@ const confirmDel = () => {
         margin: 16px 29px;
         font-family: MiSansB;
         font-size: 14px;
-        color: #1c1e23;
-        background-color: #e0727a;
+        color: var(--text-primary);
+        background-color: var(--error-color);
         border: none;
         border-radius: 4px;
       }
 
       .left-tabs-footer {
         font-size: 12px;
-        color: #8e8e8e;
+        color: var(--text-placeholder);
 
         span {
           font-family: MiSansB;
@@ -282,7 +293,7 @@ const confirmDel = () => {
       flex: 1;
       flex-direction: column;
       padding: 16px;
-      background-color: #131519;
+      background-color: var(--fill-dark);
 
       .right-header {
         display: flex;
@@ -294,11 +305,11 @@ const confirmDel = () => {
           width: 32px;
           height: 32px;
           padding: 0;
-          color: #f2f2f2;
+          color: var(--text-primary);
           border-radius: 50%;
 
           &:hover {
-            background-color: #2e3033;
+            background-color: var(--fill-dark);
           }
         }
       }
@@ -319,13 +330,13 @@ const confirmDel = () => {
           height: 30px;
           margin-right: 48px;
           font-size: 14px;
-          color: #e7eff9;
+          color: var(--text-primary);
           background-color: transparent;
-          border-color: #36363a;
+          border-color: var(--border-dark);
           border-radius: 4px;
 
           &:hover {
-            background-color: #2e3033 !important;
+            background-color: var(--fill-dark) !important;
           }
         }
       }

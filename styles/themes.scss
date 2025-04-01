@@ -4,13 +4,16 @@
   --bg-page: #f2f3f5;
   --border-dark: #d4d7de;
   --icon-primary: #27272a;
-  --fill-base: #f0f2f5;
+  --icon-regular: #7a7a7a;
+  --fill-base: #e1dfe1;
   --fill-dark: #f5f5f5;
   --fill-blank: #fff;
   --primary-color: #7ac8ef;
   --text-secondary: #334155;
   --success-color: #90c746;
   --error-color: #fbaefe;
+  --text-placeholder: #a8abb2;
+  --primary-color-9: #ecf5ff;
 }
 
 :root.dark {
@@ -19,6 +22,7 @@
   --bg-page: #0e0f11;
   --border-dark: #232426;
   --icon-primary: #fdfeff;
+  --icon-regular: #a7a8aa;
   --fill-base: #1c1e23;
   --fill-dark: #151618;
   --fill-blank: #0e0f11;
@@ -27,4 +31,6 @@
   --icon-disabled: #6c6e72;
   --success-color: #0fc177;
   --error-color: #fa5279;
+  --text-placeholder: #828282;
+  --primary-color-9: #1d2832;
 }

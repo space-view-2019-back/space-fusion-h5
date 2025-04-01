@@ -25,7 +25,14 @@ const props = withDefaults(
   defineProps<{
     activity?: ActivityType
     color?: string
-    type?: 'success' | 'rejected' | ''
+    type?:
+      | 'primary'
+      | 'success'
+      | 'warning'
+      | 'danger'
+      | 'info'
+      | 'rejected'
+      | ''
   }>(),
   {
     activity: () => ({

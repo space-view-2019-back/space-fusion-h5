@@ -3,8 +3,11 @@
     v-bind="$attrs"
     v-model="dateValue"
     :format="format"
+    :type="type"
     :value-format="valueFormat"
     :placeholder="placeholder"
+    :start-placeholder="startPlaceholder"
+    :end-placeholder="endPlaceholder"
     @change="handleChange"
     @blur="handleBlur"
     @focus="handleFocus"
@@ -46,13 +49,15 @@ type Props = Partial<DatePickerProps> & {
     | Array<string | number | Date>
     | null
     | string[]
+  type?: 'date' | 'datetime' | 'daterange' | 'datetimerange'
   format?: string
   valueFormat?: string
   placeholder?: string
+  startPlaceholder?: string
+  endPlaceholder?: string
 }
 
 defineOptions({
-  name: 'CustomDatePicker',
   inheritAttrs: false,
 })
 
@@ -61,6 +66,8 @@ const props = withDefaults(defineProps<Props>(), {
   format: 'YYYY-MM-DD',
   valueFormat: 'YYYY-MM-DD',
   placeholder: '请选择',
+  startPlaceholder: '开始时间',
+  endPlaceholder: '结束时间',
 })
 
 const emits = defineEmits<{

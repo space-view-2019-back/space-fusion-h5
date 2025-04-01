@@ -1,52 +1,34 @@
 <template>
   <el-checkbox
     v-bind="$attrs"
-    v-model="model"
-    :indeterminate="indeterminate"
-    :label="props.label"
-    @change="handleChange"
+    :model-value="modelValue"
+    :label="label"
+    @update:model-value="$emit('update:modelValue', $event)"
+    @change="$emit('change', $event)"
   >
-    <template v-if="$slots.default">
-      <slot></slot>
-    </template>
+    <slot>{{ label }}</slot>
   </el-checkbox>
 </template>
 
-<script lang="ts" setup>
-import { computed } from 'vue'
+<script lang="ts">
+import { defineComponent } from 'vue'
 
 import { ElCheckbox } from 'element-plus'
-import type { CheckboxProps } from 'element-plus'
 
-interface Props extends Omit<CheckboxProps, 'modelValue'> {
-  modelValue?: boolean
-  label?: string | number | boolean
-}
-
-defineOptions({
+export default defineComponent({
+  name: 'CustomCheckbox',
+  components: { ElCheckbox },
   inheritAttrs: false,
-})
-
-const props = withDefaults(defineProps<Props>(), {
-  modelValue: false,
-  label: '',
-})
-
-const emits = defineEmits<{
-  (e: 'update:modelValue', value: string | number | boolean): void
-  (e: 'change', value: string | number | boolean): void
-}>()
-
-const model = computed({
-  get() {
-    return props.modelValue
+  props: {
+    modelValue: {
+      type: Boolean,
+      default: false,
+    },
+    label: {
+      type: [String, Number, Boolean],
+      default: '',
+    },
   },
-  set(val: string | number | boolean) {
-    emits('update:modelValue', val)
-  },
+  emits: ['update:modelValue', 'change'],
 })
-
-const handleChange = (val: string | number | boolean) => {
-  emits('change', val)
-}
 </script>

@@ -1,24 +1,26 @@
 <template>
-  <Dialog
-    v-model:visible="_visible"
-    :title="title"
-    :width="width"
-    @confirm="handleConfirm"
-    :class="[{ 'vxe-loading': loading }]"
-  >
-    <template #footer>
-      <div class="dialog-footer mt-[20px]">
-        <Button @click="handleCancel">{{ cancelText }}</Button>
-        <Button
-          :type="confirmType"
-          @click="handleConfirm"
-          :class="confirmType === 'danger' ? 'bg-red-500' : ''"
-        >
-          {{ confirmText }}
-        </Button>
-      </div>
-    </template>
-  </Dialog>
+  <div>
+    <Dialog
+      v-model:visible="_visible"
+      :title="title"
+      :width="width"
+      @confirm="handleConfirm"
+      :class="[{ 'vxe-loading': loading }]"
+    >
+      <template #footer>
+        <div class="dialog-footer mt-[20px]">
+          <Button @click="handleCancel">{{ cancelText }}</Button>
+          <Button
+            :type="confirmType"
+            @click="handleConfirm"
+            :class="confirmType === 'danger' ? 'bg-red-500' : ''"
+          >
+            {{ confirmText }}
+          </Button>
+        </div>
+      </template>
+    </Dialog>
+  </div>
 </template>
 
 <script lang="ts" setup>
@@ -77,3 +79,8 @@ const handleCancel = () => {
   emit('update:visible', false)
 }
 </script>
+<style lang="scss" scoped>
+:deep(.el-dialog) {
+  background-color: var(--bg-page) !important;
+}
+</style>
