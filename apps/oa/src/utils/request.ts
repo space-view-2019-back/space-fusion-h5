@@ -38,7 +38,7 @@ service.interceptors.request.use(
 // 响应拦截器
 service.interceptors.response.use(
   (response) => {
-    const { code } = response.data
+    const { code, msg } = response.data
     if (code === 404) {
       ElMessage.error('资源不存在')
     } else if (code === 403) {
@@ -46,7 +46,7 @@ service.interceptors.response.use(
     } else if (code === 503) {
       ElMessage.error('服务器繁忙，请稍后再试')
     } else if (code !== 200) {
-      ElMessage.error('请求失败，状态码：' + code)
+      ElMessage.error('请求失败，' + (msg ? msg : `状态码：${code}`))
     }
     return response.data
   },

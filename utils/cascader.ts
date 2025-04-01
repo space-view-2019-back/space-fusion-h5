@@ -69,3 +69,40 @@ function findPath(
 
   return false
 }
+
+/**
+ * 根据value,递归tree，获取label值
+ */
+export function getLabelByValue(
+  options: CascadeOption[],
+  value: number | string
+): string | null {
+  for (const option of options) {
+    if (option.value === value) {
+      return option.label
+    }
+    if (option.children && option.children.length > 0) {
+      const result = getLabelByValue(option.children, value)
+      if (result) {
+        return result
+      }
+    }
+  }
+  return null
+}
+
+/**
+ * 无限递归tree,参数是callback
+ * 使用案例：
+ */
+export function recursiveTree(
+  options: CascadeOption[],
+  callback: (option: CascadeOption) => void
+) {
+  for (const option of options) {
+    callback(option)
+    if (option.children && option.children.length > 0) {
+      recursiveTree(option.children, callback)
+    }
+  }
+}

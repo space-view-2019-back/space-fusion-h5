@@ -1,11 +1,16 @@
 <template>
   <div class="conference-room-item" :style="{ width: '100%', height: '20rem' }">
     <!-- 左侧会议信息 -->
-    <img :src="meetingRoomUrl" class="h-full" alt="会议室" />
+    <img
+      v-if="roomDetails.pic"
+      :src="roomDetails.pic"
+      class="h-full w-[20rem] object-contain"
+      alt="会议室"
+    />
 
     <div class="meeting-info">
       <div class="flex items-center justify-between">
-        <div class="meeting-title">{{ roomDetails.roomName }}</div>
+        <div class="meeting-title">{{ roomDetails.name }}</div>
         <Button text @click="handleDetailClick">
           <SvgIcon icon-class="详情" size="16px" />
         </Button>
@@ -13,41 +18,49 @@
       <div class="flex justify-between">
         <div class="meeting-organizer flex items-center">
           <span>会议室责任人：</span>
-          <span v-for="item in roomDetails.manager" :key="item" class="ml-1">
-            {{ item }}
+          <span
+            v-for="item in roomDetails.responsibleUserIds"
+            :key="item"
+            class="ml-1"
+          >
+            {{ userMaps[item] }}
           </span>
         </div>
         <div class="meeting-ip text-(--text-placeholder) underline">
-          {{ roomDetails.ip }}
+          {{ roomDetails.internalIpAddress }}
         </div>
       </div>
       <div class="meeting-host flex items-center">
         <span>会议室审批人：</span>
-        <span v-for="item in roomDetails.approver" :key="item" class="ml-1">
-          {{ item }}
+        <span v-for="item in roomDetails.applyUserIds" :key="item" class="ml-1">
+          {{ userMaps[item] }}
         </span>
       </div>
       <div class="meeting-participants flex items-center">
         <span>会议室默认抄送人：</span>
-        <span v-for="item in roomDetails.cc" :key="item" class="ml-1">
-          {{ item }}
+        <span
+          v-for="item in roomDetails.applyCopyUserIds"
+          :key="item"
+          class="ml-1"
+        >
+          {{ userMaps[item] }}
         </span>
       </div>
       <div class="meeting-equipment">
         <Tag
-          v-for="item in roomDetails.equipment"
+          v-for="item in roomDetails.meetingRoomDeviceIds"
           :key="item"
           class="mr-2"
           type="primary"
           effect="plain"
         >
-          {{ item }}
+          {{ getDeviceName(meetingDeviceConfigList, item) }}
         </Tag>
       </div>
       <div class="mt-auto flex justify-between">
         <div class="meeting-capacity">
           <Tag type="success" effect="plain">
-            座位 {{ roomDetails.capacity }}人
+            座位 {{ roomDetails.chairNum }}人
           </Tag>
         </div>
         <div class="meeting-address">
@@ -67,11 +80,19 @@
 <script setup lang="ts">
 import { cloneDeep } from 'lodash-es'
 
-import { PropType } from 'vue'
+import { computed, PropType } from 'vue'
 
 import { Button, Tag } from '@monorepo/ui'
+import { getLabelByValue } from '@monorepo/utils'
 
+import { MeetingDeviceConfig } from '@/api/oa-official-manage/meetingCommom'
+import {
+  MeetingRoomItem,
+  MeetingRoomItemTransform,
+} from '@/api/oa-official-manage/types/meetingRoomType'
+import { selectUserListRES } from '@/api/sat-basic/types/UserModelTypes'
 import meetingRoomUrl from '@/assets/images-oa/meeting-room.png'
+import { useUserStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 
 import BlockPicker from './BlockPicker.vue'
@@ -79,10 +100,33 @@ import BlockPicker from './BlockPicker.vue'
 // 定义组件属性
 const props = defineProps({
   roomDetails: {
-    type: Object as PropType<any>,
+    type: Object as PropType<MeetingRoomItemTransform>,
     default: () => ({}),
   },
+  meetingDeviceConfigList: {
+    type: Array as PropType<MeetingDeviceConfig[]>,
+    default: () => [],
+  },
+  userMaps: {
+    type: Object as PropType<Record<string, string>>,
+    default: () => ({}),
+  },
+  userSelectList: {
+    type: Array as PropType<selectUserListRES>,
+    default: () => [],
+  },
 })
+
+const userStore = useUserStore()
+const deptList = computed(() => userStore.deptList)
+
+const getDeviceName = (
+  meetingDeviceConfigList: MeetingDeviceConfig[],
+  id: string
+) => {
+  const device = meetingDeviceConfigList.find((item) => item.id === id)
+  return device?.name
+}
 
 const handleDetailClick = () => {
   eventbus.$emit('openAddOrUpdateConferenceRoom', cloneDeep(props.roomDetails))

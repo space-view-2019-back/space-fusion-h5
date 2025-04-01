@@ -283,12 +283,14 @@ export interface getUserListRES {
   applyAt: number
   caretakerTime: string
   onLine: boolean
+  label: string
+  value: string
 }
 
 interface IChildren {
   label: string
   value: string
-  children: any[]
+  children: IChildren[]
 }
 
 export type selectUserListRES = {

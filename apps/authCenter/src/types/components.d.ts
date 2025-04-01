@@ -9,6 +9,7 @@ declare module 'vue' {
   export interface GlobalComponents {
     AppMain: (typeof import('./../layout/components/AppMain/index.vue'))['default']
     ElAlert: (typeof import('element-plus/es'))['ElAlert']
+    ElButton: (typeof import('element-plus/es'))['ElButton']
     ElCheckbox: (typeof import('element-plus/es'))['ElCheckbox']
     ElDatePicker: (typeof import('element-plus/es'))['ElDatePicker']
     ElDialog: (typeof import('element-plus/es'))['ElDialog']
@@ -16,6 +17,7 @@ declare module 'vue' {
     ElRadio: (typeof import('element-plus/es'))['ElRadio']
     ElRadioGroup: (typeof import('element-plus/es'))['ElRadioGroup']
     ElTag: (typeof import('element-plus/es'))['ElTag']
+    ElUpload: (typeof import('element-plus/es'))['ElUpload']
     Footer: (typeof import('./../layout/components/sidebar/Footer.vue'))['default']
     Logo: (typeof import('./../layout/components/sidebar/Logo.vue'))['default']
     MessagePusher: (typeof import('./../layout/components/MessagePusher.vue'))['default']

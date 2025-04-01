@@ -506,7 +506,7 @@ onUnmounted(() => {
     border-radius: 50%;
 
     .svg-icon {
-      color: #8e8e8e !important;
+      color: var(--icon-primary) !important;
     }
   }
 }

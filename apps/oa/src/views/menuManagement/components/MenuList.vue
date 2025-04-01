@@ -1,15 +1,16 @@
 <template>
   <div
-    class="-ml-2 flex w-[520px] flex-col gap-2 rounded-l-2xl bg-[#1c1e23] p-2"
+    class="-ml-2 flex w-[520px] flex-col gap-2 rounded-l-2xl bg-(--fill-base) p-2"
   >
     <div class="flex h-10 items-center">
-      <span class="text-base text-[#8e8e8e]">菜单</span>
+      <span class="text-base text-(--icon-primary)">菜单</span>
       <Button
-        class="round-button ml-2"
+        class="ml-2"
         @click="addMenu"
+        circle
         v-auth="['新增或更新菜单', useRoute()]"
       >
-        <svg-icon icon-class="plus" size="14px" color="#e7eff9" />
+        <svg-icon icon-class="plus" size="14px" color="var(--text-primary)" />
       </Button>
     </div>
     <div class="menu-list flex flex-1 flex-col gap-4 overflow-y-auto p-2">
@@ -17,9 +18,9 @@
         v-for="item in menuList"
         :key="item.id"
         :id="item.id"
-        class="flex flex-none cursor-pointer items-center rounded-2xl py-2 hover:bg-[#232227]"
+        class="flex flex-none cursor-pointer items-center rounded-2xl py-2 hover:bg-(--fill-dark)"
         :class="{
-          'bg-[#232227]': currentMemuId === item.id,
+          'bg-(--fill-dark)': currentMemuId === item.id,
         }"
         @click="handleClick(item)"
       >
@@ -30,7 +31,7 @@
           :disabled="!!!hasAuth('新增或更新菜单', useRoute())"
           @select-icon="selectIcon($event, item.id!)"
         />
-        <div class="flex flex-1 flex-col gap-[8px] px-4 text-[#8e8e8e]">
+        <div class="flex flex-1 flex-col gap-[8px] px-4 text-(--icon-regular)">
           <div class="flex h-[22px] items-center gap-1">
             <!-- 菜单名 -->
             <EditableText
@@ -47,8 +48,8 @@
                   class="MiSansB overflow-hidden tracking-wider text-ellipsis whitespace-nowrap"
                   :class="
                     item.id === currentMemuId
-                      ? 'text-[#e7eff9]'
-                      : 'text-[#8e8e8e]'
+                      ? 'text-(--text-primary)'
+                      : 'text-(--text-regular)'
                   "
                 >
                   {{ text }}
@@ -66,7 +67,7 @@
             >
               <template #default="{ text }">
                 <div
-                  class="inline-block overflow-hidden rounded-lg bg-[#5bb1a6]/10 px-[6px] py-[2px] leading-[14px] tracking-wider text-ellipsis whitespace-nowrap text-[#5bb1a6]"
+                  class="inline-block overflow-hidden rounded-lg bg-(--primary-color)/10 px-[6px] py-[2px] leading-[14px] tracking-wider text-ellipsis whitespace-nowrap text-(--primary-color)"
                 >
                   {{ text }}
                 </div>
@@ -96,6 +97,7 @@
                   <svg-icon
                     :icon-class="layoutTypeMaps[item.layoutType]"
                     size="16px"
+                    color="var(--icon-regular)"
                   />
                 </Button>
               </Tooltip>
@@ -180,9 +182,9 @@
           >
             <template #default="{ text }">
               <div
-                class="inline-block overflow-hidden rounded-lg bg-[#5bb1a6]/10 px-[6px] py-[2px] leading-[14px] tracking-wider text-ellipsis whitespace-nowrap text-[#a9dfd8]"
+                class="inline-block overflow-hidden rounded-lg bg-(--primary-color)/10 px-[6px] py-[2px] leading-[14px] tracking-wider text-ellipsis whitespace-nowrap text-(--primary-color)"
               >
-                <span class="scale-90 text-[#5bb1a6]">{{ text }}</span>
+                <span class="scale-90 text-(--primary-color)">{{ text }}</span>
               </div>
             </template>
           </EditableText>
@@ -196,11 +198,11 @@
           >
             <template #default="{ text }">
               <div
-                class="MiSans h-8 flex-1 overflow-auto text-xs text-[#8e8e8e]"
+                class="MiSans h-8 flex-1 overflow-auto text-xs text-(--icon-regular)"
                 :class="
                   item.id === currentMemuId
-                    ? 'text-[#e7eff9]'
-                    : 'text-[#8e8e8e]'
+                    ? 'text-(--fill-blank)'
+                    : 'text-(--icon-regular)'
                 "
               >
                 {{ text }}
@@ -406,12 +408,12 @@ const delConfirm = (item: MenuItem) => {
 <style lang="scss" scoped>
 :deep(.round-button) {
   padding: 5px;
-  background-color: #1c1e23 !important;
+  background-color: var(--fill-base) !important;
   border: none !important;
   border-radius: 50%;
 
   &:hover {
-    background-color: #232227 !important;
+    background-color: var(--fill-dark) !important;
   }
 }
 
@@ -421,7 +423,7 @@ const delConfirm = (item: MenuItem) => {
   border: none !important;
 
   &:hover {
-    background-color: #111 !important;
+    background-color: var(--fill-dark) !important;
   }
 }
 
@@ -430,11 +432,7 @@ const delConfirm = (item: MenuItem) => {
   margin: 0 2px;
 
   .svg-icon {
-    color: #8e8e8e;
-  }
-
-  &:hover .svg-icon {
-    color: #fff !important;
+    color: var(--icon-regular);
   }
 }
 </style>

@@ -1,15 +1,16 @@
 <template>
-  <div class="flex flex-1 rounded-r-2xl bg-[#1c1e23]">
-    <div class="my-2 h-[calc(100%-16px)] w-1 bg-[#232227]"></div>
+  <div class="flex flex-1 rounded-r-2xl bg-(--fill-base)">
+    <div class="my-2 h-[calc(100%-16px)] w-1 bg-(--fill-dark)"></div>
     <div class="flex-1 p-2">
       <div class="flex h-10 items-center">
-        <span class="text-base text-[#8e8e8e]">资源</span>
+        <span class="text-base text-(--icon-primary)">资源</span>
         <Button
-          class="round-button ml-2"
+          class="ml-2"
+          circle
           @click="addResource"
           v-auth="['新增或更新资源', useRoute()]"
         >
-          <svg-icon icon-class="plus" size="14px" color="#e7eff9" />
+          <svg-icon icon-class="plus" size="14px" color="var(--text-primary)" />
         </Button>
       </div>
       <div class="h-[calc(100%-40px)] overflow-auto">
@@ -133,17 +134,6 @@ const addResource = () => {
 </script>
 
 <style lang="scss" scoped>
-:deep(.round-button) {
-  padding: 5px;
-  background-color: #1c1e23;
-  border: none !important;
-  border-radius: 50%;
-
-  &:hover {
-    background-color: #232227 !important;
-  }
-}
-
 .waterfall-list {
   background: unset;
 }

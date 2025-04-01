@@ -111,7 +111,7 @@ export const getUserList = (data: getUserListQuery) => {
  * 获取用户下拉列表
  */
 export const getUserSelectList = () => {
-  return axios.post<selectUserListRES[]>(
+  return axios.post<selectUserListRES>(
     `/space-fusion-basic/user/selectList`,
     {}
   )
@@ -179,6 +179,16 @@ export const getLogoInfoApi = () => {
 export const loginByTokenApi = (authCode: string) => {
   return axios.postJson<string>(
     `/space-fusion-basic/user/loginByToken?authCode=${authCode}`,
+    {}
+  )
+}
+
+/**
+ * 获取所有用户映射
+ */
+export const getAllUserMapApi = () => {
+  return axios.get<Record<string, string>>(
+    `/space-fusion-basic/user/getBasicInfo`,
     {}
   )
 }

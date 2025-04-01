@@ -106,7 +106,6 @@ const handleKeydown = (event: Event | KeyboardEvent) => {
   padding: 2px 6px !important;
   font-size: 12px !important;
   resize: none;
-  border-color: #a9dfd8 !important;
   border-radius: 0 !important;
 }
 

@@ -42,7 +42,8 @@ import TimerLineItem from './components/TimeLine/TimerLineItem.vue'
 import Tooltip from './components/Tooltip/index.vue'
 import Tree from './components/Tree/index.vue'
 import TreeSelect from './components/TreeSelect/index.vue'
-import Upload from './components/Upload/UploadList.vue'
+import Upload from './components/Upload/index.vue'
+import UploadList from './components/Upload/UploadList.vue'
 import WebSocket from './components/WebSocket/index.vue'
 
 export {
@@ -85,6 +86,7 @@ export {
   Tree,
   TreeSelect,
   Upload,
+  UploadList,
   DocxPreviewPhone,
   PDFPreview,
 }
@@ -127,6 +129,7 @@ export type MTooltipInstance = InstanceType<typeof Tooltip>
 export type MTreeInstance = InstanceType<typeof Tree>
 export type MTreeSelectInstance = InstanceType<typeof TreeSelect>
 export type MUploadInstance = InstanceType<typeof Upload>
+export type MUploadListInstance = InstanceType<typeof UploadList>
 export type MTimerLineItemInstance = InstanceType<typeof TimerLineItem>
 export type MFormItemInstance = InstanceType<typeof FormItem>
 export type MDocxPreviewPhoneInstance = InstanceType<typeof DocxPreviewPhone>

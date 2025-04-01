@@ -7,17 +7,40 @@ export interface ListPageData {
 }
 
 export interface MeetingRoomItem {
-  id: string
+  id?: string
   name: string
   pic: string
   chairNum: number
   internalIpAddress: string
-  responsibleUserNames: string
-  applyUserNames: string
-  applyCopyUserNames: string
-  status: number
+  responsibleUserIds: string
+  applyUserIds: string
+  applyCopyUserIds: string
+  status: MeetingRoomStatusEnum
   needApply: boolean
   location: string
   remark: string
-  meetingRoomDeviceNames: string[]
+  meetingRoomDeviceIds: string
+  serviceStaffUserIds: string
+}
+
+export interface MeetingRoomItemTransform {
+  id?: string
+  name: string
+  pic: string
+  chairNum: number
+  internalIpAddress: string
+  responsibleUserIds: string[]
+  applyUserIds: string[]
+  applyCopyUserIds: string[]
+  status: MeetingRoomStatusEnum
+  needApply: boolean
+  location: string
+  remark: string
+  meetingRoomDeviceIds: string[]
+  serviceStaffUserIds: string[]
+}
+
+export enum MeetingRoomStatusEnum {
+  DISABLE = 0,
+  ENABLE = 1,
 }

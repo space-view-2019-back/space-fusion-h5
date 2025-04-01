@@ -34,6 +34,8 @@ export interface deptListRES {
   /**
    * 错误编码(404等...)，详见ErrorResponseEnum
    */
+  label: string
+  value: string
   code?: string
   /**
    * 返回数据

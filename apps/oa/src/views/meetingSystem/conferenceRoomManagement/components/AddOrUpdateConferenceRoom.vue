@@ -14,45 +14,44 @@
         class="p-6"
         label-position="left"
       >
-        <FormItem label="会议室名称" required prop="roomName" showType="dialog">
+        <FormItem label="会议室头像" required prop="pic" showType="dialog">
+          <!-- 格式限制为JPG/PNG/JPEG格式，大小不能超过2MB -->
+          <div class="flex h-[150px] w-full items-center justify-end">
+            <img
+              v-if="fileList.length == 0 && form.pic"
+              :src="form.pic"
+              class="h-[100px] w-[100px] rounded-md"
+            />
+            <Upload
+              ref="uploadRef"
+              class="ml-4 max-w-1/2"
+              v-model:file-list="fileList"
+              :multiple="false"
+              :accept="'.jpg,.png,.jpeg'"
+              list-type="picture-card"
+              :auto-upload="false"
+              buttonText="点击上传"
+              :limit="1"
+              @change="handleChange"
+              @remove="handleRemove"
+            />
+            <Button
+              type="primary"
+              @click="handleRemove"
+              v-if="fileList.length > 0"
+            >
+              清除
+            </Button>
+          </div>
+        </FormItem>
+        <FormItem label="会议室名称" required prop="name" showType="dialog">
           <Input
-            v-model="form.roomName"
+            v-model="form.name"
             class="ml-auto max-w-1/2"
             placeholder="请输入会议室名称"
           />
         </FormItem>
-        <FormItem label="座位人数" required prop="capacity" showType="dialog">
-          <InputNumber
-            class="ml-auto max-w-1/2"
-            v-model="form.capacity"
-            :min="1"
-            :max="1000"
-            placeholder="请输入座位人数"
-          />
-        </FormItem>
-        <FormItem label="设备配置" required prop="equipment" showType="dialog">
-          <Select
-            v-model="form.equipment"
-            multiple
-            placeholder="请选择设备配置"
-            class="ml-auto max-w-1/2"
-          >
-            <SelectOption
-              v-for="item in equipmentOptions"
-              :key="item.value"
-              :value="item.value"
-              :label="item.label"
-            />
-          </Select>
-        </FormItem>
-        <FormItem label="内网IP地址" showType="dialog">
-          <Input
-            class="ml-auto max-w-1/2"
-            v-model="form.ip"
-            placeholder="请输入内网IP地址"
-          />
-        </FormItem>
-        <FormItem label="所在位置" required prop="location" showType="dialog">
+        <FormItem label="会议室位置" required prop="location" showType="dialog">
           <Input
             class="ml-auto max-w-1/2"
             v-model="form.location"
@@ -60,94 +59,135 @@
           />
         </FormItem>
         <FormItem
-          label="会议室责任人"
+          label="坐席人数（人）"
           required
-          prop="manager"
+          prop="chairNum"
           showType="dialog"
         >
-          <!-- <Select
-            v-model="form.manager"
-            multiple
-            placeholder="请选择会议室责任人"
+          <InputNumber
             class="ml-auto max-w-1/2"
-          >
-            <SelectOption
-              v-for="item in userOptions"
-              :key="item.value"
-              :value="item.value"
-              :label="item.label"
-            />
-          </Select>
-           -->
+            v-model="form.chairNum"
+            :min="1"
+            :max="1000"
+            placeholder="请输入座位人数"
+          />
+        </FormItem>
+        <FormItem
+          label="设备配置"
+          required
+          prop="meetingRoomDeviceIds"
+          showType="dialog"
+        >
+          <SelectV2
+            v-model="form.meetingRoomDeviceIds"
+            class="ml-auto max-w-1/2"
+            :options="meetingDeviceConfigList"
+            multiple
+            clearable
+            :props="{
+              label: 'name',
+              value: 'id',
+            }"
+          />
+        </FormItem>
+        <FormItem label="内网IP地址" showType="dialog">
+          <Input
+            class="ml-auto max-w-1/2"
+            v-model="form.internalIpAddress"
+            placeholder="请输入内网IP地址"
+          />
+        </FormItem>
+        <FormItem
+          label="会议室责任人"
+          required
+          prop="responsibleUserIds"
+          showType="dialog"
+        >
           <Cascader
-            v-model="form.manager"
-            :options="deptList"
-            :props="props"
+            v-model="form.responsibleUserIds"
+            :options="userSelectList"
+            :props="cascaderProps"
             collapse-tags
             collapse-tags-tooltip
             :show-all-levels="false"
             :max-collapse-tags="2"
+            filterable
             class="ml-auto !w-1/2"
           />
         </FormItem>
         <FormItem
-          label="会议室审批人"
+          label="会议室默认抄送人"
           required
-          prop="approver"
+          prop="applyCopyUserIds"
           showType="dialog"
         >
-          <Select
-            v-model="form.approver"
-            multiple
-            placeholder="请选择会议室审批人"
-            class="ml-auto max-w-1/2"
-          >
-            <SelectOption
-              v-for="item in userOptions"
-              :key="item.value"
-              :value="item.value"
-              :label="item.label"
-            />
-          </Select>
+          <Cascader
+            v-model="form.applyCopyUserIds"
+            :options="userSelectList"
+            :props="cascaderProps"
+            collapse-tags
+            collapse-tags-tooltip
+            :show-all-levels="false"
+            :max-collapse-tags="2"
+            filterable
+            class="ml-auto !w-1/2"
+          />
         </FormItem>
-        <FormItem label="会议室默认抄送" required prop="cc" showType="dialog">
-          <Select
-            v-model="form.cc"
-            multiple
-            placeholder="请选择默认抄送人"
-            class="ml-auto max-w-1/2"
-          >
-            <SelectOption
-              v-for="item in userOptions"
-              :key="item.value"
-              :value="item.value"
-              :label="item.label"
-            />
-          </Select>
+        <FormItem
+          label="会议室服务人员"
+          prop="serviceStaffUserIds"
+          showType="dialog"
+        >
+          <Cascader
+            v-model="form.serviceStaffUserIds"
+            :options="userSelectList"
+            :props="cascaderProps"
+            collapse-tags
+            collapse-tags-tooltip
+            :show-all-levels="false"
+            :max-collapse-tags="2"
+            filterable
+            class="ml-auto !w-1/2"
+          />
         </FormItem>
-        <FormItem label="会议室状态" prop="status" showType="dialog">
+        <FormItem label="需要审批" prop="needApply" showType="dialog">
+          <Switch
+            class="ml-auto max-w-1/2"
+            v-model="form.needApply"
+            :active-value="true"
+            :inactive-value="false"
+            active-text="是"
+            inactive-text="否"
+          />
+        </FormItem>
+        <FormItem
+          v-if="form.needApply"
+          label="会议室审批人"
+          required
+          prop="applyUserIds"
+          showType="dialog"
+        >
+          <Cascader
+            v-model="form.applyUserIds"
+            :options="userSelectList"
+            :props="cascaderProps"
+            collapse-tags
+            collapse-tags-tooltip
+            :show-all-levels="false"
+            :max-collapse-tags="2"
+            filterable
+            class="ml-auto !w-1/2"
+          />
+        </FormItem>
+        <FormItem label="可用状态" prop="status" showType="dialog">
           <Switch
             class="ml-auto max-w-1/2"
             v-model="form.status"
+            :active-value="MeetingRoomStatusEnum.ENABLE"
+            :inactive-value="MeetingRoomStatusEnum.DISABLE"
             active-text="启用"
             inactive-text="禁用"
           />
-        </FormItem>
-        <!-- 会议室服务人员 -->
-        <FormItem label="会议室服务人员" prop="serviceStaff" showType="dialog">
-          <Select
-            v-model="form.serviceStaff"
-            multiple
-            placeholder="请选择会议室服务人员"
-            class="ml-auto max-w-1/2"
-          >
-            <SelectOption
-              v-for="item in userOptions"
-              :key="item.value"
-              :value="item.value"
-              :label="item.label"
-            />
-          </Select>
         </FormItem>
         <FormItem label="备注" prop="remark" showType="dialog">
           <Input
@@ -170,7 +210,9 @@
           </Popconfirm>
 
           <Button class="ml-auto" @click="visible = false">取消</Button>
-          <Button type="primary" @click="handleSubmit">确定</Button>
+          <Button type="primary" @click="handleSubmit" :loading="loading">
+            确定
+          </Button>
         </div>
       </template>
     </Dialog>
@@ -178,7 +220,19 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
+import { Plus } from '@element-plus/icons-vue'
+import { cloneDeep } from 'lodash-es'
+
+import {
+  computed,
+  onBeforeUnmount,
+  onMounted,
+  PropType,
+  reactive,
+  ref,
+} from 'vue'
+
+import { ElMessage, UploadProps } from 'element-plus'
 
 import {
   Button,
@@ -189,71 +243,135 @@ import {
   Input,
   InputNumber,
   Popconfirm,
-  Select,
-  SelectOption,
+  SelectV2,
   Switch,
+  Upload,
+  UploadList,
 } from '@monorepo/ui'
 
-import { useUserStore } from '@/store'
+import { MeetingDeviceConfig } from '@/api/oa-official-manage/meetingCommom'
+import { saveMeetingRoomApi } from '@/api/oa-official-manage/meetingRoom'
+import { MeetingRoomStatusEnum } from '@/api/oa-official-manage/types/meetingRoomType'
+import { uploadFileApi } from '@/api/sat-basic/file'
+import { selectUserListRES } from '@/api/sat-basic/types/UserModelTypes'
+import { useAppStore, useUserStore } from '@/store'
 import eventbus from '@/utils/eventbus'
+
+const props = defineProps({
+  meetingDeviceConfigList: {
+    type: Array as PropType<MeetingDeviceConfig[]>,
+    default: () => [],
+  },
+  userSelectList: {
+    type: Array as PropType<selectUserListRES>,
+    default: () => [],
+  },
+})
+const app = useAppStore()
+
+const emit = defineEmits(['refresh'])
 
 const visible = ref(false)
 
 const type = ref<'add' | 'update'>('add')
 
-const props = { multiple: true }
+const cascaderProps = { multiple: true }
 
 const deptList = computed(() => useUserStore().deptList)
 
 // 表单数据
 const form = reactive<any>({
-  roomName: '',
-  capacity: 0,
-  equipment: [],
-  ip: '',
+  name: '',
+  chairNum: 0,
+  meetingRoomDeviceIds: [],
+  internalIpAddress: '',
   location: '',
-  manager: [],
-  approver: [],
-  cc: [],
-  status: true,
-  serviceStaff: [],
+  responsibleUserIds: [],
+  applyUserIds: [],
+  applyCopyUserIds: [],
+  needApply: true,
+  status: MeetingRoomStatusEnum.ENABLE,
+  serviceStaffUserIds: [],
   remark: '',
+  pic: '',
 })
 
 const formRef = ref<any>(null)
 
 const rules = {
-  roomName: [{ required: true, message: '请输入会议室名称' }],
-  capacity: [{ required: true, message: '请输入座位人数' }],
-  equipment: [{ required: true, message: '请选择设备配置' }],
+  name: [{ required: true, message: '请输入会议室名称' }],
+  chairNum: [{ required: true, message: '请输入座位人数' }],
+  meetingRoomDeviceIds: [{ required: true, message: '请选择设备配置' }],
   location: [{ required: true, message: '请输入会议室位置' }],
-  manager: [{ required: true, message: '请选择会议室责任人' }],
-  approver: [{ required: true, message: '请选择会议室审批人' }],
-  cc: [{ required: true, message: '请选择默认抄送人' }],
+  responsibleUserIds: [{ required: true, message: '请选择会议室责任人' }],
+  applyUserIds: [{ required: true, message: '请选择会议室审批人' }],
+  applyCopyUserIds: [{ required: true, message: '请选择默认抄送人' }],
+  needApply: [{ required: true, message: '请选择是否需要审批' }],
   status: [{ required: true, message: '请选择会议室状态' }],
-  serviceStaff: [{ required: true, message: '请选择会议室服务人员' }],
+  serviceStaffUserIds: [{ required: true, message: '请选择会议室服务人员' }],
 }
 
-// 设备选项
-const equipmentOptions = [
-  { label: '投影仪', value: 'projector' },
-  { label: '外网视频会议', value: 'external_video' },
-  { label: '局域网电话', value: 'lan_phone' },
-  { label: '无纸化会议', value: 'paperless' },
-  { label: '电子白板', value: 'whiteboard' },
-]
+// 提交表单 加载中
+const loading = ref(false)
+const handleSubmit = async () => {
+  loading.value = true
+  if (fileList.value.length === 0 && !form.pic) {
+    ElMessage.error('请上传会议室头像')
+    return
+  }
+  if (fileList.value.length > 0) {
+    const promise = fileList.value.map(async (item: any) => {
+      return await uploadFileApi(app.systemId || '', item.raw)
+    })
+    const res = await Promise.all<any>(promise)
+    if (res[0].status) {
+      form.pic = res[0].info
+    } else {
+      ElMessage.error('会议室头像上传失败')
+      return
+    }
+  }
+  form.pic = 'https://loremflickr.com/400/400?lock=4740390091810500'
 
-// 用户选项（模拟数据）
-const userOptions = [
-  { label: '张三', value: 'zhangsan' },
-  { label: '李四', value: 'lisi' },
-  { label: '王五', value: 'wangwu' },
-]
-
-// 提交表单
-const handleSubmit = () => {
-  console.log('提交表单:', form)
-  visible.value = false
+  formRef.value?.validate(async (valid: boolean) => {
+    if (valid) {
+      const params = cloneDeep(form)
+      if (Array.isArray(params.responsibleUserIds[0])) {
+        // 取叶子节点的值
+        params.responsibleUserIds = params.responsibleUserIds.map(
+          (item: string[]) => item[item.length - 1]
+        )
+      }
+      if (!form.needApply) {
+        params.applyUserIds = []
+      } else if (Array.isArray(params.applyUserIds[0])) {
+        params.applyUserIds = params.applyUserIds.map(
+          (item: string[]) => item[item.length - 1]
+        )
+      }
+      if (Array.isArray(params.applyCopyUserIds[0])) {
+        params.applyCopyUserIds = params.applyCopyUserIds.map(
+          (item: string[]) => item[item.length - 1]
+        )
+      }
+      if (Array.isArray(params.serviceStaffUserIds[0])) {
+        params.serviceStaffUserIds = params.serviceStaffUserIds.map(
+          (item: string[]) => item[item.length - 1]
+        )
+      }
+      params.responsibleUserIds = JSON.stringify(params.responsibleUserIds)
+      params.applyUserIds = JSON.stringify(params.applyUserIds)
+      params.applyCopyUserIds = JSON.stringify(params.applyCopyUserIds)
+      params.serviceStaffUserIds = JSON.stringify(params.serviceStaffUserIds)
+      const { status, info } = await saveMeetingRoomApi(params)
+      if (status) {
+        ElMessage.success('操作成功')
+        visible.value = false
+        emit('refresh')
+      }
+    }
+    loading.value = false
+  })
 }
 
 const handleDelete = () => {
@@ -262,22 +380,23 @@ const handleDelete = () => {
 }
 
 const openAddOrUpdateConferenceRoom = (data?: any) => {
-  console.log('openAddOrUpdateConferenceRoom', data)
   visible.value = true
   if (data) {
     type.value = 'update'
     form.id = data.id
-    form.roomName = data.roomName
-    form.capacity = data.capacity
-    form.equipment = data.equipment
-    form.ip = data.ip
+    form.name = data.name
+    form.chairNum = data.chairNum
+    form.meetingRoomDeviceIds = data.meetingRoomDeviceIds
+    form.internalIpAddress = data.internalIpAddress
     form.location = data.location
-    form.manager = data.manager
-    form.approver = data.approver
-    form.cc = data.cc
+    form.responsibleUserIds = data.responsibleUserIds
+    form.applyUserIds = data.applyUserIds
+    form.applyCopyUserIds = data.applyCopyUserIds
     form.status = data.status
-    form.serviceStaff = data.serviceStaff
+    form.serviceStaffUserIds = data.serviceStaffUserIds
+    form.needApply = data.needApply
     form.remark = data.remark
+    form.pic = data.pic
   } else {
     type.value = 'add'
     // 重置数据和表单验证
@@ -289,21 +408,93 @@ const openAddOrUpdateConferenceRoom = (data?: any) => {
 
 const resetForm = () => {
   form.id = undefined
-  form.roomName = ''
-  form.capacity = 0
-  form.equipment = []
-  form.ip = ''
+  form.name = ''
+  form.chairNum = 0
+  form.meetingRoomDeviceIds = []
+  form.internalIpAddress = ''
   form.location = ''
-  form.manager = []
-  form.approver = []
-  form.cc = []
-  form.status = true
-  form.serviceStaff = []
+  form.responsibleUserIds = []
+  form.applyUserIds = []
+  form.applyCopyUserIds = []
+  form.status = MeetingRoomStatusEnum.ENABLE
+  form.needApply = true
+  form.serviceStaffUserIds = []
   form.remark = ''
-
+  form.pic = ''
   setTimeout(() => {
     formRef.value?.clearValidate()
   }, 50)
+}
+
+const fileList = ref<any[]>([])
+// const beforeUpload: UploadProps['beforeUpload'] = (rawFile) => {
+//   debugger
+//   if (
+//     rawFile.type !== 'image/jpeg' &&
+//     rawFile.type !== 'image/png' &&
+//     rawFile.type !== 'image/jpg'
+//   ) {
+//     ElMessage.error('会议室头像必须为JPG/PNG/JPEG格式!')
+//     return false
+//   } else if (rawFile.size / 1024 / 1024 > 2) {
+//     ElMessage.error('会议室头像大小不能超过2MB!')
+//     fileList.value = []
+//     return false
+//   }
+//   return true
+// }
+
+const uploadRef = ref<any>(null)
+const handleChange = (file: any) => {
+  if (
+    file.raw.type !== 'image/jpeg' &&
+    file.raw.type !== 'image/png' &&
+    file.raw.type !== 'image/jpg'
+  ) {
+    ElMessage.error('会议室头像必须为JPG/PNG/JPEG格式!')
+    setTimeout(() => {
+      uploadRef.value?.clearFiles()
+    }, 50)
+    return
+  }
+  if (file.size / 1024 / 1024 > 2) {
+    ElMessage.error('会议室头像大小不能超过2MB!')
+    fileList.value = []
+    setTimeout(() => {
+      uploadRef.value?.clearFiles()
+    }, 50)
+    return
+  }
+  fileList.value = []
+  fileList.value.push(file)
+}
+
+const handleRemove = () => {
+  fileList.value = []
+  setTimeout(() => {
+    uploadRef.value?.clearFiles()
+  }, 50)
+}
+
+const imageUrl = ref('')
+
+const handleAvatarSuccess: UploadProps['onSuccess'] = (
+  response,
+  uploadFile
+) => {
+  imageUrl.value = URL.createObjectURL(uploadFile.raw!)
+  console.log('上传成功:', imageUrl.value)
+}
+
+const beforeAvatarUpload: UploadProps['beforeUpload'] = (rawFile) => {
+  if (rawFile.type !== 'image/jpeg') {
+    ElMessage.error('Avatar picture must be JPG format!')
+    return false
+  } else if (rawFile.size / 1024 / 1024 > 2) {
+    ElMessage.error('Avatar picture size can not exceed 2MB!')
+    return false
+  }
+  return true
 }
 
 onMounted(() => {
@@ -326,5 +517,13 @@ defineExpose({
 :deep(.el-form) {
   max-height: calc(80vh - 100px);
   overflow-y: auto;
+}
+:deep(.custom-upload-container) {
+  .action-buttons {
+    display: none;
+  }
+  .el-upload-list__item-actions {
+    display: none !important;
+  }
 }
 </style>

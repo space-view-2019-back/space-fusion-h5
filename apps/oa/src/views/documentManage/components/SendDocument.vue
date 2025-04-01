@@ -115,7 +115,7 @@ import {
   InputNumber,
   Radio,
   RadioGroup,
-  Upload as UploadList,
+  UploadList,
 } from '@monorepo/ui'
 
 import type { GetTemplateConfigRES } from '@/api/oa-official-manage/types/documentManageModel'

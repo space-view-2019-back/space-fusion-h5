@@ -23,7 +23,7 @@ import ConferenceManagement from './conferenceManagement/index.vue'
 import ConferenceRoomManagement from './conferenceRoomManagement/index.vue'
 
 // 标签页激活状态
-const activeTab = ref('conference')
+const activeTab = ref('conferenceRoom')
 </script>
 
 <style lang="scss" scoped>

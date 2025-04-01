@@ -1,13 +1,14 @@
 <template>
   <div class="flex w-[440px] flex-col">
     <div class="my-2 flex h-10 items-center">
-      <span class="text-base text-[#8e8e8e]">模块</span>
+      <span class="text-base text-(--text-primary)">模块</span>
       <Button
-        class="round-button ml-2"
+        class="ml-2"
         @click="addModule"
+        link
         v-auth="['新增或更新模块', useRoute()]"
       >
-        <svg-icon icon-class="plus" size="14px" color="#e7eff9" />
+        <svg-icon icon-class="plus" size="14px" color="var(--icon-primary)" />
       </Button>
     </div>
     <div
@@ -17,7 +18,7 @@
         v-for="item in moduleList"
         :key="item.id"
         :id="item.id"
-        class="relative z-10 mr-2 flex h-[96px] flex-none cursor-pointer items-center rounded-2xl hover:bg-[#1c1e23]"
+        class="relative z-10 mr-2 flex h-[96px] flex-none cursor-pointer items-center rounded-2xl hover:bg-(--fill-base)"
         @click="handleClick(item)"
       >
         <SvgUpload
@@ -28,11 +29,14 @@
           @select-icon="selectIcon($event, item.id)"
         />
 
-        <div class="flex h-16 flex-1 flex-col gap-[10px] px-4 text-[#8e8e8e]">
+        <div
+          class="flex h-16 flex-1 flex-col gap-[10px] px-4 text-(--text-regular)"
+        >
           <div class="flex items-center">
             <!-- 拖动按钮 -->
             <Button
               class="move-button"
+              link
               :class="{
                 'filter-item': !hasAuth('排序', useRoute()),
               }"
@@ -40,7 +44,11 @@
               <svg-icon
                 icon-class="move"
                 size="14px"
-                :color="item.id === currentModuleId ? '#e7eff9' : '#8e8e8e'"
+                :color="
+                  item.id === currentModuleId
+                    ? 'var(--icon-primary)'
+                    : 'var(--icon-regular)'
+                "
               />
             </Button>
 
@@ -58,8 +66,8 @@
                   class="MiSansB overflow-hidden text-sm tracking-wider text-ellipsis whitespace-nowrap"
                   :class="
                     item.id === currentModuleId
-                      ? 'text-[#e7eff9]'
-                      : 'text-[#8e8e8e]'
+                      ? 'text-var(--text-primary)'
+                      : 'text-var(--text-regular)'
                   "
                 >
                   {{ text }}
@@ -67,8 +75,7 @@
               </template>
             </EditableText>
             <Button
-              text
-              class="menu-btn"
+              link
               v-auth="['新增或更新模块', useRoute()]"
               @click="handleSystemType(item)"
               v-tooltip.top="
@@ -97,7 +104,7 @@
                   v-tooltip.top="'删除模块'"
                   @click.stop
                 >
-                  <svg-icon icon-class="remove" size="18px" color="#ff7e78" />
+                  <svg-icon icon-class="remove" size="18px" color="#fa5279" />
                 </Button>
               </template>
             </Popconfirm>
@@ -115,8 +122,8 @@
                 class="MiSansB h-8 flex-1 overflow-auto text-xs"
                 :class="
                   item.id === currentModuleId
-                    ? 'text-[#e7eff9]'
-                    : 'text-[#8e8e8e]'
+                    ? 'text-var(--text-primary)'
+                    : 'text-var(--text-regular)'
                 "
               >
                 {{ text }}
@@ -126,7 +133,7 @@
         </div>
       </div>
       <div
-        class="absolute z-1 mr-2 flex h-[96px] w-[416px] rounded-2xl bg-[#1c1e23] transition-all duration-300"
+        class="absolute z-1 mr-2 flex h-[96px] w-[416px] rounded-2xl bg-(--fill-base) transition-all duration-300"
         :style="{ top: `${currentModuleIndex * 112 + 8}px` }"
       >
         <div class="relative h-full w-full">
@@ -134,7 +141,7 @@
             icon-class="waterDropletArrow"
             class="absolute top-1/2 -right-[14px] z-10 -translate-y-1/2"
             size="22px"
-            color="#8e8e8e"
+            color="var(--fill-base)"
           />
         </div>
       </div>
@@ -253,36 +260,7 @@ const delConfirm = (item: any) => {
 </script>
 
 <style lang="scss" scoped>
-:deep(.round-button) {
-  padding: 5px;
-  background-color: #1c1e23 !important;
-  border: none !important;
-  border-radius: 50%;
-
-  &:hover {
-    background-color: #39383d !important;
-  }
-}
-
-:deep(.move-button) {
-  padding: 2px;
-  background-color: transparent !important;
-  border: none !important;
-
-  &:hover {
-    background-color: #111 !important;
-  }
-}
-
 .menu-btn {
   padding: 2px;
-
-  .svg-icon {
-    color: #8e8e8e;
-  }
-
-  &:hover .svg-icon {
-    color: #fff !important;
-  }
 }
 </style>

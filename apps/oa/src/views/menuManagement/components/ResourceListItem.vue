@@ -1,10 +1,10 @@
 <template>
   <div
-    class="rounded-xl border border-transparent bg-[#232227] p-3 hover:bg-[#1f1f1f]"
+    class="rounded-xl border border-transparent bg-(--fill-blank) p-3 hover:bg-(--fill-dark)"
   >
     <!-- 头部 -->
-    <div class="mb-2 flex h-6 items-center">
-      <svg-icon icon-class="resource" size="12px" color="#e7eff9" />
+    <div class="mb-4 flex h-6 items-center">
+      <svg-icon icon-class="resource" size="12px" color="var(--icon-primary)" />
       <EditableText
         :disabled="
           !!!hasAuth('新增或更新资源', useRoute()) ||
@@ -19,7 +19,7 @@
       >
         <template #default="{ text }">
           <div
-            class="MiSans overflow-hidden text-sm tracking-wider text-ellipsis whitespace-nowrap text-[#e7eff9]"
+            class="MiSans overflow-hidden text-sm tracking-wider text-ellipsis whitespace-nowrap text-(--text-primary)"
           >
             {{ text }}
           </div>
@@ -37,11 +37,12 @@
         </template>
       </Popconfirm>
       <Button
-        class="round-button ml-2"
+        class="ml-2"
+        circle
         @click="addPath"
         v-auth="['新增或更新资源', useRoute()]"
       >
-        <svg-icon icon-class="plus" size="14px" color="#e7eff9" />
+        <svg-icon icon-class="plus" size="14px" color="var(--text-primary)" />
       </Button>
     </div>
     <!-- 内容 -->
@@ -49,7 +50,7 @@
       <div
         v-for="(item, index) in listItem.path"
         :key="index"
-        class="flex h-[58px] items-center rounded bg-[#1c1e23] p-2"
+        class="flex h-[58px] items-center rounded bg-(--fill-dark) p-2"
       >
         <div class="w-[calc(100%-32px)]">
           <div class="mb-2 flex h-4 items-center">
@@ -73,6 +74,7 @@
               children: 'detailList',
             }"
             :show-all-levels="false"
+            filterable
             @change="changePath($event, index)"
           />
         </div>
@@ -126,12 +128,6 @@ const props = defineProps({
   },
 })
 
-const maxSecondCount = computed(() =>
-  props.apiList
-    .map((item) => item.detailList.length)
-    .reduce((a, b) => Math.max(a, b), 0)
-)
-
 const updateName = (value: string, id: string) => {
   const cloneListItem = cloneDeep(props.listItem)
   if (cloneListItem.name === value) return
@@ -149,7 +145,6 @@ const delConfirm = () => {
 const changePath = (e: any, index: number) => {
   const cloneListItem = cloneDeep(props.listItem)
   cloneListItem.path[index] = e[e.length - 1]
-  console.log(cloneListItem)
   EventBus.$emit('updateResource', cloneListItem)
 }
 
@@ -179,7 +174,6 @@ const delConfirmItem = async (index: number) => {
   width: 100% !important;
   min-width: 96px;
   max-width: 100%;
-  background-color: rgba($color: #5bb1a6, $alpha: 10%);
   border: none !important;
   border-radius: 8px;
 
@@ -193,7 +187,7 @@ const delConfirmItem = async (index: number) => {
 
   .el-input__inner {
     line-height: 12px;
-    color: #5bb1a6 !important;
+    color: var(--primary-color) !important;
   }
 
   .el-input__suffix {
@@ -206,11 +200,11 @@ const delConfirmItem = async (index: number) => {
   padding: 2px !important;
 
   .svg-icon {
-    color: #8e8e8e;
+    color: var(--icon-regular);
   }
 
   &:hover .svg-icon {
-    color: #fff !important;
+    color: var(--fill-blank) !important;
   }
 }
 </style>

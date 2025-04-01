@@ -122,11 +122,11 @@ const removeColors = (svg: string): string => {
 }
 
 :deep(.active-button.el-button) {
-  background-color: #a9dfd8 !important;
-  border-color: #a9dfd8 !important;
+  background-color: var(--primary-color) !important;
+  border-color: var(--primary-color) !important;
 
   svg {
-    fill: #1c1e23;
+    fill: var(--fill-blank);
   }
 }
 </style>
