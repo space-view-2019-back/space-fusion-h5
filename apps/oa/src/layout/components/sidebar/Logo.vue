@@ -11,7 +11,7 @@
         class="current-system-logo"
       ></div>
       <div
-        class="text-base font-bold whitespace-nowrap text-[#e7eff9] transition-all duration-300"
+        class="text-base font-bold whitespace-nowrap text-(--text-primary) transition-all duration-300"
         :class="{
           'w-0 overflow-hidden opacity-0': !isExpand,
           'ml-4 w-24': isExpand,
@@ -30,16 +30,16 @@
       appendToBody
       modalClass="change-system-by-logo-dialog-mask"
     >
-      <div class="leading-6 text-[#8e8e8e]">切换系统</div>
+      <div class="leading-6 text-(--text-regular)">切换系统</div>
       <div
-        class="group flex h-14 cursor-pointer items-center gap-3 rounded-md px-2 hover:bg-[#1c1e23]"
+        class="group flex h-14 cursor-pointer items-center gap-3 rounded-md px-2 transition-all duration-300 hover:bg-(--fill-dark)"
         v-for="item in systemList"
         :key="item.id"
         @click="changeSystem(item)"
       >
         <div v-html="item.svg" class="system-logo"></div>
 
-        <span class="text-[#e7eff9]">{{ item.name }}</span>
+        <span class="text-(--text-primary)">{{ item.name }}</span>
       </div>
     </Dialog>
   </div>
@@ -111,7 +111,6 @@ const changeSystem = async (app: SystemVo) => {
     padding: 12px 24px !important;
     margin-top: 16px !important;
     margin-left: 64px !important;
-    background-color: #131519 !important;
     border: none !important;
 
     .el-dialog__header {
@@ -123,7 +122,6 @@ const changeSystem = async (app: SystemVo) => {
       flex-direction: column;
       gap: 12px;
       padding: 0;
-      background-color: #131519 !important;
 
       .system-logo svg {
         width: 28px;
