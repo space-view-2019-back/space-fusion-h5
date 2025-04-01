@@ -175,7 +175,7 @@ const setCurrent = (parent: AuthMenuItem, child: Resource, isJump: boolean) => {
     border-radius: 6px;
 
     &:hover {
-      background-color: #8c8c8d;
+      background-color: var(--fill-base);
     }
 
     .module-name {
@@ -245,7 +245,7 @@ const setCurrent = (parent: AuthMenuItem, child: Resource, isJump: boolean) => {
 
     .active-grouping-item {
       color: var(--base-bg-color) !important;
-      background-color: #a9dfd8 !important;
+      background-color: var(--fill-base) !important;
       border-radius: 4px;
     }
   }
