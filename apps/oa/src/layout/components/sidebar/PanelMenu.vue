@@ -163,6 +163,7 @@ const setCurrent = (parent: AuthMenuItem, child: Resource, isJump: boolean) => {
   flex: 1;
   flex-direction: column;
   justify-content: start;
+  transition: all 0.3s;
 
   .module-item {
     display: flex;
