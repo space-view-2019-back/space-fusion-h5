@@ -4,6 +4,8 @@
     v-model="dateValue"
     :format="format"
     :type="type"
+    :disabled-date="disabledDate"
+    :readonly="readonly"
     :value-format="valueFormat"
     :placeholder="placeholder"
     :start-placeholder="startPlaceholder"
@@ -55,6 +57,8 @@ type Props = Partial<DatePickerProps> & {
   placeholder?: string
   startPlaceholder?: string
   endPlaceholder?: string
+  disabledDate?: (date: Date) => boolean
+  readonly?: boolean
 }
 
 defineOptions({

@@ -15,12 +15,15 @@ export interface MeetingRoomItem {
   responsibleUserIds: string
   applyUserIds: string
   applyCopyUserIds: string
+  meetingVoList: MeetingVo[]
   status: MeetingRoomStatusEnum
   needApply: boolean
   location: string
   remark: string
   meetingRoomDeviceIds: string
   serviceStaffUserIds: string
+  // 临时
+  timeRange?: string[]
 }
 
 export interface MeetingRoomItemTransform {
@@ -33,14 +36,46 @@ export interface MeetingRoomItemTransform {
   applyUserIds: string[]
   applyCopyUserIds: string[]
   status: MeetingRoomStatusEnum
+  meetingVoList: MeetingVo[]
   needApply: boolean
   location: string
   remark: string
   meetingRoomDeviceIds: string[]
   serviceStaffUserIds: string[]
+  // 临时
+  timeRange?: string[]
+}
+
+export interface MeetingVo {
+  endTime: string
+  id: string
+  meetingRoomId: string
+  promoterUserId: string
+  startTime: string
 }
 
 export enum MeetingRoomStatusEnum {
   DISABLE = 0,
   ENABLE = 1,
+}
+
+export enum DoubleStreamTypeEnum {
+  NO_DOUBLE_STREAM = 0,
+  RECEIVE_DOUBLE_STREAM = 1,
+  SEND_DOUBLE_STREAM = 2,
+}
+
+export enum UnionDebugTypeEnum {
+  NO_RECORD = 0,
+  ACADEMY_INFO_CENTER_DOCKING_DEBUGGING = 1,
+  SHENZHEN_ACADEMY_DOCKING_DEBUGGING = 2,
+}
+
+export enum WarnWaysEnum {
+  BEFORE_FIFTEEN_MIN = 1,
+  BEFORE_THIRTY_MIN = 2,
+  BEFORE_ONE_HOUR = 3,
+  BEFORE_TWO_HOUR = 4,
+  BEFORE_ONE_DAY = 5,
+  BEFORE_TWO_DAY = 6,
 }

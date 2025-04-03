@@ -72,7 +72,7 @@ interface Props {
   beforeFilter?: (value: string) => boolean | Promise<any>
   popperClass?: string
   teleported?: boolean
-  tagType?: 'success' | 'info' | 'warning' | 'danger'
+  tagType?: 'success' | 'info' | 'warning' | 'danger' | 'primary'
   validateEvent?: boolean
 }
 

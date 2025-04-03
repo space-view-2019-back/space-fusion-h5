@@ -1,10 +1,13 @@
 <template>
   <!-- PC端版本 -->
   <template v-if="!isMobile">
-    <SearchRoomBar :meetingDeviceConfigList="meetingDeviceConfigList" />
+    <SearchRoomBar
+      :meetingDeviceConfigList="meetingDeviceConfigList"
+      v-model:searchForm="searchForm"
+    />
     <div class="h-[calc(100%-88px)] overflow-y-auto">
       <ConferenceRoomItem
-        v-for="item in roomList"
+        v-for="item in computedRoomList"
         :key="item.id"
         :roomDetails="item"
         :userMaps="userMaps"
@@ -17,6 +20,17 @@
       :userSelectList="userSelectList"
       :meetingDeviceConfigList="meetingDeviceConfigList"
       @refresh="getRoomList"
+    />
+    <InitiateConference
+      :userSelectList="userSelectList"
+      :meetingDeviceConfigList="meetingDeviceConfigList"
+      :userMaps="userMaps"
+    />
+    <ConferenceRoomItemList
+      :roomList="roomList"
+      :userMaps="userMaps"
+      :userSelectList="userSelectList"
+      :meetingDeviceConfigList="meetingDeviceConfigList"
     />
   </template>
 
@@ -36,7 +50,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, shallowRef } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
 
 import { isMobileDevice, recursiveTree } from '@monorepo/utils'
 
@@ -47,17 +61,15 @@ import {
 import { listPageApi } from '@/api/oa-official-manage/meetingRoom'
 import { MeetingRoomItemTransform } from '@/api/oa-official-manage/types/meetingRoomType'
 import { selectUserListRES } from '@/api/sat-basic/types/UserModelTypes'
-import {
-  getAllUserMapApi,
-  getUserList,
-  getUserSelectList,
-} from '@/api/sat-basic/UserModel'
-import { useUserStore } from '@/store'
+import { getUserSelectList } from '@/api/sat-basic/UserModel'
+import eventbus from '@/utils/eventbus'
 
 import AddOrUpdateConferenceRoom from './components/AddOrUpdateConferenceRoom.vue'
 import AddOrUpdateConferenceRoomMobile from './components/AddOrUpdateConferenceRoomMobile.vue'
 import ConferenceRoomItem from './components/ConferenceRoomItem.vue'
+import ConferenceRoomItemList from './components/ConferenceRoomItemList.vue'
 import ConferenceRoomItemMobile from './components/ConferenceRoomItemMobile.vue'
+import InitiateConference from './components/InitiateConference.vue'
 import SearchRoomBar from './components/SearchRoomBar.vue'
 import SearchRoomBarMobile from './components/SearchRoomBarMobile.vue'
 
@@ -84,6 +96,41 @@ const getRoomList = async () => {
   }
 }
 getRoomList()
+
+/**
+ * 搜索条件
+ */
+const searchForm = ref<{
+  name: string
+  meetingRoomDeviceIds: string[]
+}>({
+  name: '',
+  meetingRoomDeviceIds: [],
+})
+
+const computedRoomList = computed(() => {
+  return roomList.value.filter((item) => {
+    const isNameMatch = searchForm.value.name
+      ? item.name.includes(searchForm.value.name)
+      : true
+    const isDeviceMatch =
+      searchForm.value.meetingRoomDeviceIds.length === 0 ||
+      searchForm.value.meetingRoomDeviceIds.every((id) =>
+        item.meetingRoomDeviceIds.includes(id)
+      )
+    return isNameMatch && isDeviceMatch
+  })
+})
+
+onMounted(() => {
+  eventbus.$on('updateRoomList', () => {
+    console.log('updateRoomList')
+    getRoomList()
+  })
+})
+onBeforeUnmount(() => {
+  eventbus.$off('updateRoomList')
+})
 
 /**
  * 会议设备配置列表

@@ -14,8 +14,14 @@ export const listPageApi = (data: any) => {
 
 /**
  * 添加或更新会议室
-
  */
 export const saveMeetingRoomApi = (data: MeetingRoomItem) => {
   return axios.postJson('/oa-official-manage/meetingRoom/saveMeetingRoom', data)
+}
+
+/**
+ * 保存或更新会议室预约
+ */
+export const saveMeetingApi = (data: any) => {
+  return axios.postJson('/oa-official-manage/meeting/saveMeeting', data)
 }
