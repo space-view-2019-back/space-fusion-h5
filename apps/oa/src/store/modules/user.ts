@@ -188,6 +188,55 @@ export const useUserStore = defineStore('user', () => {
     })
   }
 
+  /**
+   * 根据value值查找节点路径
+   * @param {Object|Array} data - 数据源
+   * @param {String} targetValue - 要查找的目标value值
+   * @return {Array} - 从根节点到目标节点的路径（使用label属性）
+   */
+  function findPathByValue(data: any, targetValue: string) {
+    // 用于存储结果路径
+    const result: string[] = []
+
+    // 递归查找函数
+    function dfs(node: any, path: string[]) {
+      // 如果当前节点为空，直接返回false
+      if (!node) return false
+
+      // 如果是数组，遍历每个元素
+      if (Array.isArray(node)) {
+        for (let i = 0; i < node.length; i++) {
+          if (dfs(node[i], [...path])) return true
+        }
+        return false
+      }
+
+      // 将当前节点的label添加到路径中
+      const currentPath = [...path, node.value]
+
+      // 如果找到目标值，复制路径到结果中并返回true
+      if (node.value === targetValue) {
+        result.push(...currentPath)
+        return true
+      }
+
+      // 如果有children属性，递归查找
+      if (node.children && node.children.length > 0) {
+        for (let i = 0; i < node.children.length; i++) {
+          if (dfs(node.children[i], currentPath)) {
+            return true
+          }
+        }
+      }
+
+      return false
+    }
+
+    // 开始搜索
+    dfs(data, [])
+    return result
+  }
+
   return {
     login,
     logout,
@@ -205,6 +254,7 @@ export const useUserStore = defineStore('user', () => {
     gteDeptName,
     currentDept,
     setCurrentDept,
+    findPathByValue,
   }
 })
 

@@ -12,100 +12,93 @@
         v-for="item in roomList"
         :key="item.id"
         :roomDetails="item"
-        showTimeSlots
+        :userMaps="userMaps"
+        :userSelectList="userSelectList"
+        :meetingDeviceConfigList="meetingDeviceConfigList"
       />
     </div>
   </Dialog>
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
 
 import { ElMessage } from 'element-plus'
 
 import { Button, Dialog } from '@monorepo/ui'
 
+import {
+  listMeetingDeviceConfigApi,
+  MeetingDeviceConfig,
+} from '@/api/oa-official-manage/meetingCommom'
+import { listPageApi } from '@/api/oa-official-manage/meetingRoom'
+import { MeetingRoomItemTransform } from '@/api/oa-official-manage/types/meetingRoomType'
+import { selectUserListRES } from '@/api/sat-basic/types/UserModelTypes'
+import { useMeetingSystemStore } from '@/store/modules/meetingSystem'
 import eventbus from '@/utils/eventbus'
+import ConferenceRoomItem from '@/views/meetingSystem/conferenceRoomManagement/components/ConferenceRoomItem.vue'
 
-import ConferenceRoomItem from './ConferenceRoomItem.vue'
 import SearchRoomBar from './SearchRoomBar.vue'
 
 const visible = ref(false)
-const roomList = ref([
-  {
-    id: 1,
-    roomName: '第一会议室',
-    capacity: 100,
-    equipment: ['投影仪', '外网视频会议', '局域网电话', '无纸化会议'],
-    ip: '12.35.457.112',
-    location: '卫星大厦 3楼 315室，318室',
-    manager: ['张鑫', '刘天'],
-    approver: ['王小明'],
-    cc: ['张三', '赵钱', '刘天'],
-    serviceStaff: ['张三', '赵钱', '刘天'],
-    status: true,
-  },
-  {
-    id: 2,
-    roomName: '第二会议室',
-    capacity: 30,
-    equipment: ['局域网电话', '无纸化会议'],
-    ip: '12.35.457.113',
-    location: '卫星大厦 3楼 316室',
-    manager: ['张鑫', '刘天'],
-    approver: ['王小明'],
-    cc: ['张三', '赵钱', '刘天'],
-    serviceStaff: ['张三', '赵钱', '刘天'],
-    status: true,
-  },
-  {
-    id: 3,
-    roomName: '第三会议室',
-    capacity: 30,
-    equipment: ['局域网电话', '无纸化会议'],
-    ip: '12.35.457.113',
-    location: '卫星大厦 3楼 316室',
-    manager: ['张鑫', '刘天'],
-    approver: ['王小明'],
-    cc: ['张三', '赵钱', '刘天'],
-    serviceStaff: ['张三', '赵钱', '刘天'],
-    status: true,
-  },
-  {
-    id: 4,
-    roomName: '第四会议室',
-    capacity: 30,
-    equipment: ['局域网电话', '无纸化会议'],
-    ip: '12.35.457.113',
-    location: '卫星大厦 3楼 316室',
-    manager: ['张鑫', '刘天'],
-    approver: ['王小明'],
-    cc: ['张三', '赵钱', '刘天'],
-    status: true,
-  },
-  // {
-  //   id: 5,
-  //   roomName: '第五会议室',
-  //   capacity: 30,
-  //   equipment: ['局域网电话', '无纸化会议'],
-  //   ip: '12.35.457.113',
-  //   location: '卫星大厦 3楼 316室',
-  //   manager: ['张鑫', '刘天'],
-  //   approver: ['王小明'],
-  //   cc: ['张三', '赵钱', '刘天'],
-  //   status: true,
-  // },
-])
+const MSStore = useMeetingSystemStore()
+/**
+ * 会议室列表
+ */
+const roomList = ref<MeetingRoomItemTransform[]>([])
+const getRoomList = async () => {
+  const { status, info } = await listPageApi({
+    current: 1,
+    size: 100,
+  })
+  if (status) {
+    roomList.value = info.records.map((item) => ({
+      ...item,
+      responsibleUserIds: JSON.parse(item.responsibleUserIds || '[]'),
+      applyUserIds: JSON.parse(item.applyUserIds || '[]'),
+      applyCopyUserIds: JSON.parse(item.applyCopyUserIds || '[]'),
+      meetingRoomDeviceIds: JSON.parse(item.meetingRoomDeviceIds || '[]'),
+      serviceStaffUserIds: JSON.parse(item.serviceStaffUserIds || '[]'),
+    }))
+    MSStore.setMeetingList(roomList.value)
+  }
+}
+getRoomList()
+
+/**
+ * 所有用户映射
+ */
+const userMaps = shallowRef<Record<string, string>>({})
+/**
+ * 所有用户级联列表
+ */
+const userSelectList = shallowRef<selectUserListRES>([])
+/**
+ * 会议设备配置列表
+ */
+const meetingDeviceConfigList = ref<MeetingDeviceConfig[]>([])
+const getMeetingDeviceConfig = async () => {
+  const { status, info } = await listMeetingDeviceConfigApi()
+  if (status) {
+    meetingDeviceConfigList.value = info
+  }
+}
+getMeetingDeviceConfig()
 
 const openConferenceRoomItemList = () => {
   visible.value = true
 }
+
+eventbus.$on('backToConferenceManagement', (data: any) => {
+  visible.value = false
+})
 
 onMounted(() => {
   eventbus.$on('openConferenceRoomItemList', openConferenceRoomItemList)
 })
 onBeforeUnmount(() => {
   eventbus.$off('openConferenceRoomItemList')
+  eventbus.$off('backToConferenceManagement')
 })
 </script>
 

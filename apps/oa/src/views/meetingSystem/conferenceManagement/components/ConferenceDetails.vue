@@ -7,7 +7,13 @@
       title="详情"
     >
       <div class="flex">
-        <ConferenceForm class="w-1/2" ref="formRef" :form="form" />
+        <ConferenceForm
+          class="w-1/2"
+          ref="formRef"
+          :form="form"
+          :meetingTemplate="[]"
+          :roomdata="roomDetails"
+        />
         <div class="max-h-[calc(80vh-160px)] w-1/2 overflow-y-auto px-3">
           <FlowTimeLine />
         </div>
@@ -32,6 +38,16 @@ import { onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 
 import { Button, Dialog, Popconfirm } from '@monorepo/ui'
 
+import { getMeetingDetailApi } from '@/api/oa-official-manage/managementMeetings'
+import {
+  DoubleStreamType,
+  NotifyWay,
+  SaveMeetingData,
+  Status,
+  UnionDebugType,
+} from '@/api/oa-official-manage/managementMeetings/types'
+import { MeetingRoomItemTransform } from '@/api/oa-official-manage/types/meetingRoomType'
+import { useMeetingSystemStore } from '@/store/modules/meetingSystem'
 import eventbus from '@/utils/eventbus'
 
 import ConferenceForm from './ConferenceForm.vue'
@@ -40,27 +56,30 @@ import FlowTimeLine from './FlowTimeLine.vue'
 const visible = ref(false)
 const type = ref<'add' | 'update'>('add')
 
+const MSStore = useMeetingSystemStore()
+
 // 表单数据
 const form = reactive<any>({
-  externalMeeting: '否',
-  leaderApproval: '否',
-  meetingTitle: '',
-  meetingAgenda: '',
-  videoConference: '否',
-  contactTime: '',
-  paperless: '否',
-  confidential: '否',
-  bilingual: '否',
-  isSelected: false,
-  needReport: '否',
-  roomDetails: null,
-  department: '',
-  host: '',
-  participants: [],
-  cc: [],
-  notificationMethod: 'dingding',
-  reminder: '提前15分钟',
-  remark: '',
+  applyCopyUserIds: '', // 抄送人
+  endTime: '', // 会议结束时间
+  hostUserId: '', // 主持人
+  meetingJoinUserIdsList: [], // 参会人
+  meetingRoomId: '', // 会议室id
+  notifyWay: 0, // 提醒方式
+  startTime: '', // 会议开始时间
+  subject: '', // 会议主题
+  topic: '', // 会议议题
+  warnWays: '15', // 提醒时机
+  chargeDeptId: '', // 承办部门
+  whetherReportApply: false, // 是否需要报批
+  whetherInSecret: false, // 是否涉密会议
+  whetherNoPaper: false, // 是否无纸化会议
+  whetherSuperiorLeadersVisit: false, // 是否上级领导来访
+  collaboratorUserIds: '', // 协作人员
+  whetherVideo: false, // 是否内网视频会议
+  remark: '', // 备注
+  unionDebugType: UnionDebugType.NoRecord, // 联调类型
+  doubleStreamType: DoubleStreamType.ReceiveDoubleStream, // 视频双流类型
 })
 
 const formRef = ref<any>(null)
@@ -75,16 +94,36 @@ const handleSubmit = () => {
   })
 }
 
+const getMeetingDetail = async () => {}
+
+const roomDetails = ref<MeetingRoomItemTransform>()
 const openConferenceDetails = (data?: any) => {
   console.log('openConferenceDetails', data)
   visible.value = true
   if (data) {
     type.value = 'update'
+    roomDetails.value = MSStore.meetingList.find(
+      (item: any) => item.id == data.meetingRoomId
+    )
+
+    const parseDatas = [
+      'applyCopyUserIds',
+      'meetingJoinUserIdsList',
+      'collaboratorUserIds',
+    ]
+
     Object.keys(form).forEach((key) => {
-      if (data[key] !== undefined) {
+      if (key == 'meetingJoinUserIdsList') {
+        // 兼容后端字段
+        form[key] = JSON.parse(data['meetingJoinUserIds'])
+      } else if (parseDatas.includes(key)) {
+        form[key] = JSON.parse(data[key])
+      } else if (data[key] !== undefined) {
         form[key] = data[key]
       }
     })
+
+    console.log(form, 'form')
   } else {
     type.value = 'add'
     resetForm()

@@ -38,6 +38,8 @@ export interface MeetingRoomItemTransform {
   remark: string
   meetingRoomDeviceIds: string[]
   serviceStaffUserIds: string[]
+  startTime: string
+  endTime: string
 }
 
 export enum MeetingRoomStatusEnum {

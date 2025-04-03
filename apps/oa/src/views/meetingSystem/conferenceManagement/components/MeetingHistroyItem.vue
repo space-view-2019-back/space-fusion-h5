@@ -1,0 +1,215 @@
+<template>
+  <div
+    class="mb-[10px] h-[182px] overflow-hidden rounded-md bg-black p-[16px] text-white shadow-md"
+  >
+    <div class="inline-flex w-full items-center justify-center gap-3">
+      <div class="flex flex-1 items-center justify-start gap-3">
+        <div class="h-[150px] w-[150px] overflow-hidden rounded-(--tab-radius)">
+          <img
+            class="self-stretch rounded-xl object-cover"
+            :src="meeting.meetingRoomPic"
+          />
+        </div>
+        <div
+          class="flex flex-1 items-start justify-between overflow-hidden rounded-(--tab-radius) bg-(--bg-page) p-[8px]"
+        >
+          <div
+            class="inline-flex flex-1 flex-col items-start justify-start gap-1.5 self-stretch"
+          >
+            <div class="inline-flex items-center justify-center gap-4">
+              <div
+                class="text-Text-Primary justify-center font-['MiSans_VF'] text-base leading-normal font-bold"
+              >
+                {{ meeting.subject }}
+              </div>
+            </div>
+            <div class="inline-flex items-center justify-center gap-2">
+              <div
+                class="text-Text-Regular justify-center font-['MiSans_VF'] text-sm leading-snug text-(--text-regular)"
+              >
+                会议时间：
+              </div>
+              <div
+                class="text-Text-Regular justify-center font-['MiSans_VF'] text-sm leading-snug text-(--text-regular)"
+              >
+                {{ formatDateRange(meeting.startTime, meeting.endTime) }}
+              </div>
+            </div>
+            <div class="inline-flex items-center justify-center gap-2">
+              <div
+                class="text-Text-Regular justify-center font-['MiSans_VF'] text-sm leading-snug text-(--text-regular)"
+              >
+                会议地点：
+              </div>
+              <div
+                class="text-Text-Regular justify-center font-['MiSans_VF'] text-sm leading-snug text-(--text-regular)"
+              >
+                第五会议室 卫星大厦（科园路）3楼 317室
+              </div>
+            </div>
+            <div class="inline-flex items-start justify-start gap-3">
+              <div class="flex items-center justify-center gap-2">
+                <div
+                  class="text-Text-Regular justify-center font-['MiSans_VF'] text-sm leading-snug text-(--text-regular)"
+                >
+                  发起人：
+                </div>
+                <div
+                  class="text-Text-Regular justify-center font-['MiSans_VF'] text-sm leading-snug text-(--text-regular)"
+                  v-if="meeting.createUserId"
+                >
+                  {{ MSStore.userNicknameMap[meeting.createUserId] }}
+                </div>
+              </div>
+              <div class="flex items-center justify-center gap-2">
+                <div
+                  class="text-Text-Regular justify-center font-['MiSans_VF'] text-sm leading-snug text-(--text-regular)"
+                >
+                  主持人：
+                </div>
+                <div
+                  class="text-Text-Regular justify-center font-['MiSans_VF'] text-sm leading-snug text-(--text-regular)"
+                  v-if="meeting.hostUserId"
+                >
+                  {{ MSStore.userNicknameMap[meeting.hostUserId] }}
+                </div>
+              </div>
+              <div class="flex items-center justify-center gap-2">
+                <div
+                  class="text-Text-Regular justify-center font-['MiSans_VF'] text-sm leading-snug text-(--text-regular)"
+                >
+                  参会人：
+                </div>
+                <div
+                  class="text-Text-Regular justify-center font-['MiSans_VF'] text-sm leading-snug text-(--text-regular)"
+                >
+                  {{ getMeetingJoinUser() }}
+                </div>
+              </div>
+            </div>
+            <div class="inline-flex items-center justify-start gap-3">
+              <Tag effect="plain">投影仪</Tag>
+              <Tag effect="plain">外网视频会议</Tag>
+              <Tag effect="plain">商密网电脑</Tag>
+              <Tag effect="plain">无纸化会议</Tag>
+            </div>
+          </div>
+          <Tag effect="plain" type="info">未发起</Tag>
+        </div>
+      </div>
+      <div class="flex h-[120px] w-[212px] items-center justify-start gap-3">
+        <div
+          class="outline-Error-color status-button inline-flex h-[120px] flex-1 cursor-pointer flex-col items-center justify-center gap-3 overflow-hidden rounded-(--tab-radius) bg-(--bg-page) outline-offset-[-2px] hover:bg-(--fill-base)"
+        >
+          <div
+            class="inline-flex h-[48px] w-[48px] items-center justify-center rounded-full bg-(--fill-dark)"
+          >
+            <svg-icon
+              icon-class="会议取消"
+              size="28px"
+              color="var(--error-color)"
+            />
+          </div>
+          <div
+            class="text-Text-Primary justify-start font-['MiSans_VF'] text-sm leading-snug"
+          >
+            取消会议
+          </div>
+        </div>
+        <div
+          class="outline-Error-color status-button-info inline-flex h-[120px] flex-1 cursor-pointer flex-col items-center justify-center gap-3 overflow-hidden rounded-(--tab-radius) bg-(--bg-page) outline-offset-[-2px] hover:bg-(--fill-base)"
+          @click="handleDetail"
+        >
+          <div
+            class="inline-flex h-[48px] w-[48px] items-center justify-center rounded-full bg-(--fill-dark)"
+          >
+            <svg-icon
+              icon-class="查看详情"
+              size="28px"
+              color="var(--primary-color)"
+            />
+          </div>
+          <div
+            class="text-Text-Primary justify-start font-['MiSans_VF'] text-sm leading-snug"
+          >
+            详情
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { computed } from 'vue'
+
+import { SvgIcon } from '@monorepo/svgIcon'
+import { Button, Checkbox, Popconfirm, Tag } from '@monorepo/ui'
+
+import { useMeetingSystemStore } from '@/store/modules/meetingSystem'
+
+const props = defineProps({
+  meeting: {
+    type: Object,
+    required: true,
+  },
+  actions: {
+    type: Array,
+    default: () => [],
+  },
+})
+
+const MSStore = useMeetingSystemStore()
+
+const emit = defineEmits(['meetingDetail'])
+
+const formatDateRange = (startTime, endTime) => {
+  const startDate = new Date(startTime)
+  const endDate = new Date(endTime)
+
+  const formatDate = (date) => {
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+  }
+
+  const formatTime = (date) => {
+    return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`
+  }
+
+  const sameDay = formatDate(startDate) === formatDate(endDate)
+
+  // 判断结束时间是星期几
+  const endDay = endDate.getDay()
+  const weekdays = ['日', '一', '二', '三', '四', '五', '六']
+  const endDayName = weekdays[endDay]
+
+  if (sameDay) {
+    return `${formatDate(startDate)} ${formatTime(startDate)} 至 ${formatTime(endDate)} (周${endDayName})`
+  } else {
+    return `${formatDate(startDate)} ${formatTime(startDate)} 至 ${formatDate(endDate)} ${formatTime(endDate)} (周${endDayName})`
+  }
+}
+
+const getMeetingJoinUser = () => {
+  if (props.meeting.meetingJoinUserIds) {
+    const data = JSON.parse(props.meeting.meetingJoinUserIds)
+    return data.length + '人'
+  }
+  return '0人'
+}
+
+const handleDetail = () => {
+  console.log(111)
+
+  emit('meetingDetail', props.meeting)
+}
+</script>
+
+<style lang="scss" scoped>
+.status-button {
+  border: 2px solid var(--error-color);
+}
+
+.status-button-info {
+  border: 2px solid var(--primary-color);
+}
+</style>

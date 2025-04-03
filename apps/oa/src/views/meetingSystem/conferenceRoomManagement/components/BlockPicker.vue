@@ -164,6 +164,7 @@ const emit = defineEmits([
   'selection-change',
   'start-change',
   'end-change',
+  'startMeeting',
 ])
 
 // 生成小时列表
@@ -710,7 +711,10 @@ const resetTime = () => {
 }
 
 const startMeeting = () => {
-  console.log('startMeeting')
+  emit('startMeeting', {
+    start: `${selectedDate.value} ${getTimeFromSlot(startSlot.value)}`,
+    end: `${selectedDate.value} ${getTimeFromSlot(endSlot.value)}`,
+  })
 }
 // 提供给父组件的方法和属性
 defineExpose({

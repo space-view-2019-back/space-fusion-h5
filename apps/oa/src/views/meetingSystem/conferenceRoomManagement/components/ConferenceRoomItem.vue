@@ -8,7 +8,10 @@
       alt="会议室"
     />
 
-    <div class="meeting-info">
+    <div
+      class="meeting-info"
+      :class="[showType === 'dialogIngo' ? '!w-full' : '']"
+    >
       <div class="flex items-center justify-between">
         <div class="meeting-title">{{ roomDetails.name }}</div>
         <Button text @click="handleDetailClick">
@@ -71,8 +74,8 @@
     </div>
 
     <!-- 右侧时间段展示 -->
-    <div class="time-slots">
-      <BlockPicker />
+    <div class="time-slots" v-if="showType === 'default'">
+      <BlockPicker @start-meeting="handleStartMeeting" />
     </div>
   </div>
 </template>
@@ -115,6 +118,10 @@ const props = defineProps({
     type: Array as PropType<selectUserListRES>,
     default: () => [],
   },
+  showType: {
+    type: String as PropType<'default' | 'dialogIngo'>,
+    default: 'default',
+  },
 })
 
 const userStore = useUserStore()
@@ -130,6 +137,16 @@ const getDeviceName = (
 
 const handleDetailClick = () => {
   eventbus.$emit('openAddOrUpdateConferenceRoom', cloneDeep(props.roomDetails))
+}
+
+const handleStartMeeting = (data: { start: string; end: string }) => {
+  console.log(data)
+
+  eventbus.$emit('backToConferenceManagement', {
+    ...cloneDeep(props.roomDetails),
+    startTime: data.start,
+    endTime: data.end,
+  })
 }
 </script>
 

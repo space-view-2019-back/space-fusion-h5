@@ -1,44 +1,92 @@
 <template>
   <div class="flex h-14 w-full items-center gap-4 px-4">
     <div class="flex items-center">
+      <SelectV2
+        v-model="form.sender"
+        class="mr-[32px]"
+        placeholder="请选择"
+        style="width: 220px"
+        clearable
+        :options="senderOptions"
+      >
+        <template #prefix>承办部门</template>
+      </SelectV2>
+
       <DatePicker
         v-model="form.date"
         type="datetimerange"
         range-separator="至"
         start-placeholder="会议开始时间"
         end-placeholder="会议结束时间"
+        class="mr-[32px] w-[220px]"
         style="width: 300px"
+        clearable
       />
+
+      <Cascader
+        v-model="form.date"
+        filterable
+        :clearable="true"
+        :options="MSStore.userSelect"
+        :multiple="true"
+        :showAllLevels="false"
+        :collapseTags="true"
+        size="large"
+        placeholder="参会人员"
+        :max-collapse-tags="1"
+        class="mr-[32px] w-[260px]"
+        :props="{
+          multiple: true,
+        }"
+      />
+
+      <Input
+        v-model="form.topic"
+        class="mr-[32px]"
+        style="width: 220px"
+        clearable
+        placeholder="请输入"
+      >
+        <template #prepend>会议主题</template>
+      </Input>
+
+      <SelectV2
+        v-model="form.status"
+        class="mr-[32px]"
+        style="width: 220px"
+        placeholder="请选择"
+        clearable
+        :options="statusOptions"
+      >
+        <template #prefix>会议状态</template>
+      </SelectV2>
     </div>
-    <Input
-      v-model="form.topic"
-      style="width: 236px"
-      clearable
-      placeholder="请输入"
-    >
-      <template #prepend>会议主题</template>
-    </Input>
 
-    <SelectV2
-      v-model="form.status"
-      style="width: 236px"
-      placeholder="请选择"
-      :options="statusOptions"
-    >
-      <template #prefix>会议状态</template>
-    </SelectV2>
-
-    <SelectV2
+    <!-- <Cascader
       v-model="form.sender"
-      style="width: 236px"
-      placeholder="请选择"
-      :options="senderOptions"
-    >
-      <template #prefix>发送人</template>
-    </SelectV2>
+      filterable
+      placeholder="请选择参会人"
+      class="ml-auto w-full max-w-1/2"
+      :clearable="true"
+      :options="MSStore.userSelect"
+      :props="{
+        multiple: true,
+      }"
+      :showAllLevels="false"
+      :collapseTags="true"
+      size="large"
+      :max-collapse-tags="3"
+    /> -->
 
     <Button type="info" class="ml-auto">会表发送</Button>
-    <Button type="info" class="ml-1">一键锁会</Button>
+    <Button
+      :type="lockMeetingStatus ? 'success' : 'danger'"
+      class="ml-1"
+      :loading="lockLoading"
+      @click="lockMeeting"
+    >
+      {{ lockMeetingStatus ? '解锁会议室' : '一键锁会' }}
+    </Button>
     <Button type="info" class="ml-1" @click="openInitiateConference">
       发起会议
     </Button>
@@ -47,11 +95,18 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { onBeforeMount, ref, watch } from 'vue'
 
-import { Button, DatePicker, Input, SelectV2 } from '@monorepo/ui'
+import { ElMessage } from 'element-plus'
 
+import { Button, Cascader, DatePicker, Input, SelectV2 } from '@monorepo/ui'
+
+import { useMeetingSystemStoreHook } from '@/store/modules/meetingSystem'
 import eventbus from '@/utils/eventbus'
+
+import { useLockMeeting } from '../hooks/lockMeeting'
+
+const MSStore = useMeetingSystemStoreHook()
 
 const form = ref({
   date: '',
@@ -61,6 +116,17 @@ const form = ref({
   status: '',
   sender: '',
 })
+
+watch(
+  [() => form.value],
+  (newVal) => {
+    console.log(form.value, 'newVal')
+    eventbus.$emit('searchConference', form.value)
+  },
+  {
+    deep: true,
+  }
+)
 
 // 状态选项可能需要根据实际业务调整
 const statusOptions = ref([
@@ -80,6 +146,8 @@ const senderOptions = ref([
 const openInitiateConference = () => {
   eventbus.$emit('openInitiateConference')
 }
+
+const { lockMeeting, lockMeetingStatus, lockLoading } = useLockMeeting()
 </script>
 
 <style lang="scss" scoped></style>

@@ -11,7 +11,7 @@
     <div class="max-h-[300px] overflow-y-auto p-[10px]">
       <TimeLine class="p-[10px]">
         <TimerLineItem
-          v-for="(item, index) in templateList"
+          v-for="(item, index) in _templateList"
           :key="index"
           :activity="item"
         >
@@ -156,7 +156,7 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 
 import {
   Button,
@@ -179,6 +179,10 @@ const props = withDefaults(
     visible: false,
   }
 )
+
+const _templateList = computed(() => {
+  return props.templateList.filter((item) => item.handleInfos.length)
+})
 
 const emit = defineEmits(['cancel', 'confirm', 'changeNotice'])
 

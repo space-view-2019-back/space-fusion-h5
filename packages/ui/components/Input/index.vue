@@ -147,3 +147,9 @@ defineOptions({
   inheritAttrs: false,
 })
 </script>
+
+<style scoped>
+:deep(.el-input-group__prepend) {
+  padding: 0 6px;
+}
+</style>
