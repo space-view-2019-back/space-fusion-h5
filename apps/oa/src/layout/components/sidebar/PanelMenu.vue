@@ -244,7 +244,7 @@ const setCurrent = (parent: AuthMenuItem, child: Resource, isJump: boolean) => {
     }
 
     .active-grouping-item {
-      color: var(--base-bg-color) !important;
+      color: var(--text-primary) !important;
       background-color: var(--fill-base) !important;
       border-radius: 4px;
     }

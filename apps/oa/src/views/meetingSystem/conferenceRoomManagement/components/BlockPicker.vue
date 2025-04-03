@@ -25,13 +25,13 @@
         </span>
       </div>
       <div class="flex-1 text-center">
+        <!-- 禁止选择今天之前的时间 -->
         <DatePicker
           v-model="selectedDate"
           type="date"
           placeholder="选择日期"
           format="YYYY-MM-DD"
           value-format="YYYY-MM-DD"
-          :disabled-date="disabledDate"
           @change="onDateSelected"
           size="small"
           :clearable="false"
@@ -101,7 +101,13 @@
               style="font-size: var(--text-10)"
             >
               <span class="leading-none">
-                {{ mockData[(col - 1) * 4 + row - 1]?.bookingUser }}
+                {{
+                  timeCardList[(col - 1) * 4 + row - 1]?.promoterUserId
+                    ? userMaps[
+                        timeCardList[(col - 1) * 4 + row - 1]?.promoterUserId
+                      ]
+                    : ''
+                }}
               </span>
               <span class="leading-none">预定</span>
             </div>
@@ -132,11 +138,14 @@
 <script setup>
 import dayjs from 'dayjs'
 
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import { ElMessage } from 'element-plus'
 
 import { Button, DatePicker, Tag } from '@monorepo/ui'
+
+import { useMeetingSystemStore } from '@/store/modules/meetingSystem'
+import eventbus from '@/utils/eventbus'
 
 // 定义 props
 const props = defineProps({
@@ -156,6 +165,18 @@ const props = defineProps({
     type: Number,
     default: 15,
   },
+  roomDetails: {
+    type: Object,
+    default: () => ({}),
+  },
+  userMaps: {
+    type: Object,
+    default: () => {},
+  },
+  isReselect: {
+    type: Boolean,
+    default: false,
+  },
 })
 
 // 定义 emit
@@ -167,41 +188,77 @@ const emit = defineEmits([
   'startMeeting',
 ])
 
+const meetingSystemStore = useMeetingSystemStore()
+
+// 日期选项卡
+const dateTabs = [
+  { label: '今天', date: dayjs().format('YYYY-MM-DD') },
+  { label: '明天', date: dayjs().add(1, 'day').format('YYYY-MM-DD') },
+  { label: '后天', date: dayjs().add(2, 'day').format('YYYY-MM-DD') },
+]
+
+// 当前选择的选项卡
+const selectedTabIndex = ref(0)
+const selectedDate = ref(dateTabs[0].date)
+
 // 生成小时列表
 const hours = Array.from({ length: 15 }, (_, i) => i + 7) // 8:00 到 23:00
 
-const mockData = ref(
+const timeCardList = ref(
   Array.from({ length: 60 }, (_, i) => {
-    if (i > 16 && i < 24) {
-      return {
-        status: 'occupied',
-        bookingUser: '王小明',
-        date: '2025-03-28',
-        hour: parseInt(i / 4) + 8,
-        minute: ((i % 4) + 1) * 15,
-      }
-    } else {
-      return {
-        status: 'available',
-        date: '2025-03-28',
-        hour: parseInt(i / 4) + 8,
-        minute: ((i % 4) + 1) * 15,
-      }
+    return {
+      status: 'available',
+      date: dayjs().format('YYYY-MM-DD'),
+      hour: parseInt(i / 4) + 8,
+      minute: ((i % 4) + 1) * 15,
     }
   })
 )
 
 const updateMockData = () => {
+  const occupiedMaps = {}
+  props.roomDetails?.meetingVoList?.forEach((item) => {
+    // 如果日期是当前选择的日期
+    if (dayjs(item.startTime).isSame(dayjs(selectedDate.value), 'day')) {
+      const minutesDiff = dayjs(item.startTime).diff(
+        dayjs(item.startTime).hour(8).minute(0).second(0),
+        'minute'
+      )
+      const endMinutesDiff = dayjs(item.endTime).diff(
+        dayjs(item.endTime).hour(8).minute(0).second(0),
+        'minute'
+      )
+      const index = minutesDiff / 15 + 1
+      const endIndex = endMinutesDiff / 15
+      for (let i = index; i <= endIndex; i++) {
+        occupiedMaps[i] = item
+      }
+    }
+  })
+
   const currentHour = dayjs().hour() // 当前小时
   const currentMinute = dayjs().minute() // 当前分钟
-  mockData.value = mockData.value.map((item) => {
-    if (item.status === 'occupied') {
-      return item
+  timeCardList.value = timeCardList.value.map((item, i) => {
+    if (
+      occupiedMaps[i] &&
+      dayjs(occupiedMaps[i].startTime).isSame(dayjs(selectedDate.value), 'day')
+    ) {
+      return {
+        status: 'occupied',
+        promoterUserId: occupiedMaps[i].promoterUserId,
+        date: selectedDate.value,
+        hour: parseInt(i / 4) + 8,
+        minute: ((i % 4) + 1) * 15,
+      }
     } else if (
       selectedDate.value === dayjs().format('YYYY-MM-DD') &&
       (item.hour < currentHour ||
         (item.hour === currentHour && item.minute < currentMinute))
     ) {
+      item.status = 'disabled'
+      return item
+    } else if (dayjs(selectedDate.value).isBefore(dayjs(), 'day')) {
+      // 选择的日期是今天之前的日期
       item.status = 'disabled'
       return item
     } else {
@@ -217,63 +274,72 @@ onMounted(() => {
 
 // 生成时间列表
 
-// 日期选项卡
-const dateTabs = [
-  { label: '今天', date: dayjs().format('YYYY-MM-DD') },
-  { label: '明天', date: dayjs().add(1, 'day').format('YYYY-MM-DD') },
-  { label: '后天', date: dayjs().add(2, 'day').format('YYYY-MM-DD') },
-]
-
-// 当前选择的选项卡
-const selectedTabIndex = ref(0)
-const selectedDate = ref(dateTabs[0].date)
-
 // 时间选择状态
 const selectionState = ref('idle') // 'idle', 'selecting-start', 'selecting-end'
 const startSlot = ref(null)
 const endSlot = ref(null)
 const selectedTimeSlots = ref([])
 
-// 禁用过去的日期
-const disabledDate = (time) => {
-  return time.getTime() < dayjs().startOf('day').valueOf()
-}
-
 // 选择选项卡
 const selectTab = (index) => {
   selectedTabIndex.value = index
   selectedDate.value = dateTabs[index].date
+  const endTime = dayjs(currentMeetingRoomTimeRange.value[1]).subtract(
+    15,
+    'minutes'
+  )
+  // 获取当前日期（只要年月日，不要时间）
+  const currentDate = dayjs(endTime).format('YYYY-MM-DD')
   updateMockData()
-  resetSelection()
+  if (
+    currentDate === selectedDate.value &&
+    props.roomDetails.id === currentMeetingRoomId.value
+  ) {
+    updateSelectedTimeSlots()
+    setTimeRange(
+      currentMeetingRoomTimeRange.value[0],
+      endTime.format('YYYY-MM-DD HH:mm:ss')
+    )
+  } else {
+    resetSelection()
+  }
 }
 
 // 日期选择事件
 const onDateSelected = () => {
   selectedTabIndex.value = -1 // 自定义日期不在预设选项卡中
+  updateMockData()
   resetSelection()
 }
 
 // 检查时间槽是否已过期不可选择
 const isTimeSlotDisabled = (row, hourIndex) => {
-  const slotHour = hours[hourIndex] + 1
-  const slotMinute = (row - 1) * 15 // 每行间隔15分钟
+  const index = hourIndex * 4 + row - 1
+  // console.log(index)
+  // console.log(timeCardList.value[index])
+  return (
+    timeCardList.value[index].status === 'disabled' ||
+    timeCardList.value[index].status === 'occupied'
+  )
+  // const slotHour = hours[hourIndex] + 1
+  // const slotMinute = (row - 1) * 15 // 每行间隔15分钟
 
-  // 如果是今天且时间已过，则禁用
-  if (selectedDate.value === dateTabs[0].date) {
-    const now = dayjs()
-    const slotTime = dayjs(
-      `${selectedDate.value} ${slotHour.toString().padStart(2, '0')}:${slotMinute.toString().padStart(2, '0')}`
-    )
-    return slotTime.diff(now, 'minute') <= -15
-  }
+  // // 如果是今天且时间已过，则禁用
+  // if (selectedDate.value === dateTabs[0].date) {
+  //   const now = dayjs()
+  //   const slotTime = dayjs(
+  //     `${selectedDate.value} ${slotHour.toString().padStart(2, '0')}:${slotMinute.toString().padStart(2, '0')}`
+  //   )
+  //   return slotTime.diff(now, 'minute') <= -15
+  // }
 
-  return false
+  // return false
 }
 
 // 获取时间槽的样式类
 const getTimeSlotClass = (row, col) => {
   const index = (col - 1) * 4 + row - 1
-  const status = mockData.value[index].status
+  const status = timeCardList.value[index].status
   const slotKey = `${row}-${col - 1}`
   const isSelected = selectedTimeSlots.value.includes(slotKey)
 
@@ -298,7 +364,7 @@ const isTimeSlotEnding = (row, col) => {
 // 检查是否是当前时间之前的时间槽
 const getStatus = (row, col) => {
   const index = (col - 1) * 4 + row - 1
-  return mockData.value[index].status
+  return timeCardList.value[index].status
 }
 
 // 检查时间范围内是否包含已占用的时间槽
@@ -327,7 +393,7 @@ const hasOccupiedSlots = (startRow, startHourIndex, endRow, endHourIndex) => {
       if (h === maxHourIndex && r > maxRow) continue
 
       const index = h * 4 + r - 1
-      if (mockData.value[index]?.status === 'occupied') {
+      if (timeCardList.value[index]?.status === 'occupied') {
         return true
       }
     }
@@ -337,6 +403,7 @@ const hasOccupiedSlots = (startRow, startHourIndex, endRow, endHourIndex) => {
 
 // 点击时间槽
 const onTimeSlotClick = (row, col) => {
+  updateMockData()
   const slotKey = `${row}-${col - 1}`
 
   // 如果点击的时间槽已禁用，则不做任何操作
@@ -559,7 +626,7 @@ const checkTimeRangeAvailability = (startDate, endDate) => {
       if (h === maxHourIndex && r > maxRow) continue
 
       const index = h * 4 + r - 1
-      if (mockData.value[index]?.status !== 'available') {
+      if (timeCardList.value[index]?.status !== 'available') {
         return false
       }
     }
@@ -639,15 +706,64 @@ const setTimeRange = (start, end) => {
 }
 
 // 监听 modelValue 变化，实现回显
-watch(
-  () => props.modelValue,
-  (newValue) => {
-    if (newValue && newValue.start && newValue.end) {
-      setTimeRange(newValue.start, newValue.end)
+// watch(
+//   () => props.modelValue,
+//   (newValue) => {
+//     if (newValue && newValue.start && newValue.end) {
+//       setTimeRange(newValue.start, newValue.end)
+//     }
+//   },
+//   { deep: true, immediate: true }
+// )
+
+const currentMeetingRoomId = computed(() => {
+  return meetingSystemStore.currentMeetingRoomId
+})
+
+const currentMeetingRoomTimeRange = computed(() => {
+  return meetingSystemStore.currentMeetingRoomTimeRange
+})
+
+// watch(
+//   [() => currentMeetingRoomId.value, () => currentMeetingRoomTimeRange.value],
+//   (newValue) => {
+//     if (props.roomDetails.id === newValue[0] && newValue[1].length === 2) {
+//       debugger
+//       // newValue[1] 减去15分钟
+//       const endTime = dayjs(newValue[1][1]).subtract(15, 'minutes')
+//       setTimeRange(newValue[1][0], endTime.format('YYYY-MM-DD HH:mm:ss'))
+//     }
+//   },
+//   { deep: true, immediate: true }
+// )
+
+onMounted(() => {
+  eventbus.$on('setTimeRange', () => {
+    if (
+      props.roomDetails.id === currentMeetingRoomId.value &&
+      currentMeetingRoomTimeRange.value.length === 2
+    ) {
+      const endTime = dayjs(currentMeetingRoomTimeRange.value[1]).subtract(
+        15,
+        'minutes'
+      )
+      // 获取当前日期（只要年月日，不要时间）
+      const currentDate = dayjs(endTime).format('YYYY-MM-DD')
+      selectedDate.value = currentDate
+      updateMockData()
+      updateSelectedTimeSlots()
+      setTimeRange(
+        currentMeetingRoomTimeRange.value[0],
+        endTime.format('YYYY-MM-DD HH:mm:ss')
+      )
+    } else {
+      resetSelection()
     }
-  },
-  { deep: true, immediate: true }
-)
+  })
+})
+onBeforeUnmount(() => {
+  eventbus.$off('setTimeRange')
+})
 
 // 重置选择
 const resetSelection = () => {
@@ -680,7 +796,8 @@ const formatSelectedTimeRange = computed(() => {
   const formattedStart = `${selectedDate.value} ${startHour.toString().padStart(2, '0')}:${startMinute.toString().padStart(2, '0')}`
   const formattedEnd = `${selectedDate.value} ${endHour.toString().padStart(2, '0')}:${endMinute.toString().padStart(2, '0')}`
 
-  return `${formattedStart} - ${formattedEnd}`
+  // 格式化为YYYY-MM-DD HH:mm:ss
+  return `${dayjs(formattedStart).format('YYYY-MM-DD HH:mm:ss')} - ${dayjs(formattedEnd).format('YYYY-MM-DD HH:mm:ss')}`
 })
 
 const getDuration = computed(() => {
@@ -711,10 +828,32 @@ const resetTime = () => {
 }
 
 const startMeeting = () => {
+  if (!formatSelectedTimeRange.value) {
+    ElMessage.error('请选择会议时间')
+    return
+  }
+
   emit('startMeeting', {
     start: `${selectedDate.value} ${getTimeFromSlot(startSlot.value)}`,
     end: `${selectedDate.value} ${getTimeFromSlot(endSlot.value)}`,
   })
+  meetingSystemStore.setCurrentMeetingRoomTimeRange(
+    formatSelectedTimeRange.value.split(' - ')
+  )
+  meetingSystemStore.setCurrentMeetingRoomId(props.roomDetails.id)
+  if (props.isReselect) {
+    // 如果是重选, 则关闭会议室列表
+    eventbus.$emit('reselectConferenceRoom', {
+      timeRange: formatSelectedTimeRange.value,
+      roomDetails: props.roomDetails,
+    })
+    eventbus.$emit('openConferenceRoomItemList', false)
+  } else {
+    eventbus.$emit('openInitiateConference', {
+      timeRange: formatSelectedTimeRange.value,
+      roomDetails: props.roomDetails,
+    })
+  }
 }
 // 提供给父组件的方法和属性
 defineExpose({
@@ -722,14 +861,6 @@ defineExpose({
   resetSelection,
   setTimeRange,
 })
-
-// 初始化
-// onMounted(() => {
-//   // 如果有初始值则设置
-//   if (props.modelValue && props.modelValue.start && props.modelValue.end) {
-//     setTimeRange(props.modelValue.start, props.modelValue.end)
-//   }
-// })
 </script>
 
 <style lang="scss" scoped>

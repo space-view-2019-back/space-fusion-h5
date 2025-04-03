@@ -1,5 +1,12 @@
 <template>
-  <div class="conference-room-item" :style="{ width: '100%', height: '20rem' }">
+  <div
+    class="conference-room-item"
+    :style="{ width: '100%', height: '20rem' }"
+    :class="{
+      '!bg-(--fill-base)':
+        roomDetails.id === meetingSystemStore.currentMeetingRoomId,
+    }"
+  >
     <!-- 左侧会议信息 -->
     <img
       v-if="roomDetails.pic"
@@ -10,13 +17,35 @@
 
     <div
       class="meeting-info"
-      :class="[showType === 'dialogIngo' ? '!w-full' : '']"
+      :class="{
+        'w-[568px]': !isInitiateConference,
+        'flex-1 !bg-(--fill-base)': isInitiateConference,
+        'bg-(--fill-base)':
+          roomDetails.id === meetingSystemStore.currentMeetingRoomId,
+      }"
     >
-      <div class="flex items-center justify-between">
+      <div class="my-2 flex items-center gap-2">
         <div class="meeting-title">{{ roomDetails.name }}</div>
-        <Button text @click="handleDetailClick">
+        <Tag v-if="roomDetails.needApply" type="danger">需审批</Tag>
+        <Button
+          link
+          @click="handleDetailClick"
+          class="ml-auto"
+          v-if="!isInitiateConference && !isReselect"
+        >
           <SvgIcon icon-class="详情" size="16px" />
         </Button>
+        <!-- 会议时间 -->
+        <div
+          class="ml-auto flex items-center text-(--text-regular)"
+          v-if="roomDetails.timeRange && isReselect"
+        >
+          <span>会议时间：</span>
+          <span>{{ getTimeRange }}</span>
+          <Tag type="primary" class="ml-2" effect="plain">
+            时长：{{ getMinutes }}分钟
+          </Tag>
+        </div>
       </div>
       <div class="flex justify-between">
         <div class="meeting-organizer flex items-center">
@@ -33,7 +62,7 @@
           {{ roomDetails.internalIpAddress }}
         </div>
       </div>
-      <div class="meeting-host flex items-center">
+      <div class="meeting-host flex items-center" v-if="roomDetails.needApply">
         <span>会议室审批人：</span>
         <span v-for="item in roomDetails.applyUserIds" :key="item" class="ml-1">
           {{ userMaps[item] }}
@@ -74,8 +103,19 @@
     </div>
 
     <!-- 右侧时间段展示 -->
-    <div class="time-slots" v-if="showType === 'default'">
-      <BlockPicker @start-meeting="handleStartMeeting" />
+    <div
+      class="time-slots"
+      :class="{
+        '!bg-(--fill-base)':
+          roomDetails.id === meetingSystemStore.currentMeetingRoomId,
+      }"
+      v-if="!isInitiateConference"
+    >
+      <BlockPicker
+        :roomDetails="roomDetails"
+        :userMaps="userMaps"
+        :isReselect="isReselect"
+      />
     </div>
   </div>
 </template>
@@ -86,16 +126,11 @@ import { cloneDeep } from 'lodash-es'
 import { computed, PropType } from 'vue'
 
 import { Button, Tag } from '@monorepo/ui'
-import { getLabelByValue } from '@monorepo/utils'
 
 import { MeetingDeviceConfig } from '@/api/oa-official-manage/meetingCommom'
-import {
-  MeetingRoomItem,
-  MeetingRoomItemTransform,
-} from '@/api/oa-official-manage/types/meetingRoomType'
+import { MeetingRoomItemTransform } from '@/api/oa-official-manage/types/meetingRoomType'
 import { selectUserListRES } from '@/api/sat-basic/types/UserModelTypes'
-import meetingRoomUrl from '@/assets/images-oa/meeting-room.png'
-import { useUserStore } from '@/store'
+import { useMeetingSystemStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 
 import BlockPicker from './BlockPicker.vue'
@@ -118,14 +153,29 @@ const props = defineProps({
     type: Array as PropType<selectUserListRES>,
     default: () => [],
   },
-  showType: {
-    type: String as PropType<'default' | 'dialogIngo'>,
-    default: 'default',
+  isInitiateConference: {
+    type: Boolean,
+    default: false,
+  },
+  isReselect: {
+    type: Boolean,
+    default: false,
   },
 })
 
-const userStore = useUserStore()
-const deptList = computed(() => userStore.deptList)
+const meetingSystemStore = useMeetingSystemStore()
+
+const getTimeRange = computed(() => {
+  return meetingSystemStore.currentMeetingRoomTimeRange.join(' - ')
+})
+
+const getMinutes = computed(() => {
+  const timeRange = getTimeRange.value.split(' - ')
+  const start = new Date(timeRange[0])
+  const end = new Date(timeRange[1])
+  const diff = end.getTime() - start.getTime()
+  return Math.round(diff / (1000 * 60))
+})
 
 const getDeviceName = (
   meetingDeviceConfigList: MeetingDeviceConfig[],
@@ -158,18 +208,14 @@ const handleStartMeeting = (data: { start: string; end: string }) => {
   gap: 2px;
 
   .meeting-info {
-    width: 568px;
     padding: 12px;
     padding-right: 20px;
     // height: 100%;
     display: flex;
     flex-direction: column;
     overflow-y: auto;
-    background-color: var(--fill-blank);
 
     .meeting-title {
-      margin-top: 8px;
-      margin-bottom: 15px;
       font-size: 18px;
       font-weight: bold;
       color: var(--text-primary);
@@ -181,6 +227,7 @@ const handleStartMeeting = (data: { start: string; end: string }) => {
     .meeting-equipment,
     .meeting-capacity,
     .meeting-ip {
+      height: 24px;
       margin-bottom: 4px;
       font-size: 14px;
     }
@@ -189,13 +236,6 @@ const handleStartMeeting = (data: { start: string; end: string }) => {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-    }
-  }
-
-  &:hover {
-    .meeting-info,
-    .time-slots {
-      background-color: var(--fill-base);
     }
   }
 

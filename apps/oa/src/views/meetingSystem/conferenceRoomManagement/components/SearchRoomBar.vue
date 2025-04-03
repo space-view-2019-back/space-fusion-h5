@@ -1,10 +1,10 @@
 <template>
   <div class="flex h-14 w-full items-center gap-8 px-4">
-    <Input v-model="form.roomName" style="width: 280px" clearable>
+    <Input v-model="form.name" style="width: 280px" clearable>
       <template #prepend>会议室名称</template>
     </Input>
     <SelectV2
-      v-model="form.roomType"
+      v-model="form.meetingRoomDeviceIds"
       style="width: 280px"
       :options="meetingDeviceConfigList"
       multiple
@@ -25,20 +25,39 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, PropType, ref, watch } from 'vue'
 
 import { Button, Input, SelectV2 } from '@monorepo/ui'
 
 import { MeetingDeviceConfig } from '@/api/oa-official-manage/meetingCommom'
 import eventbus from '@/utils/eventbus'
 
-defineProps<{
-  meetingDeviceConfigList: MeetingDeviceConfig[]
-}>()
+const props = defineProps({
+  meetingDeviceConfigList: {
+    type: Array as PropType<MeetingDeviceConfig[]>,
+    default: () => [],
+  },
+  searchForm: {
+    type: Object as PropType<{
+      name: string
+      meetingRoomDeviceIds: string[]
+    }>,
+    default: () => ({
+      name: '',
+      meetingRoomDeviceIds: [],
+    }),
+  },
+})
 
-const form = ref({
-  roomName: '',
-  roomType: '',
+const emit = defineEmits(['update:searchForm'])
+
+const form = computed({
+  get() {
+    return props.searchForm
+  },
+  set(val) {
+    emit('update:searchForm', val)
+  },
 })
 
 const openAddOrUpdateConferenceRoom = () => {

@@ -201,11 +201,13 @@
       </Form>
       <template #footer>
         <div class="mt-4 flex w-full gap-2">
-          <Popconfirm title="确定删除会议室吗？" @confirm="handleDelete">
+          <Popconfirm
+            v-if="type === 'update'"
+            title="确定删除会议室吗？"
+            @confirm="handleDelete"
+          >
             <template #reference>
-              <Button v-if="type === 'update'" class="mr-auto" type="danger">
-                删除会议室
-              </Button>
+              <Button class="mr-auto" type="danger">删除会议室</Button>
             </template>
           </Popconfirm>
 
@@ -220,7 +222,6 @@
 </template>
 
 <script setup lang="ts">
-import { Plus } from '@element-plus/icons-vue'
 import { cloneDeep } from 'lodash-es'
 
 import {
@@ -276,8 +277,6 @@ const visible = ref(false)
 const type = ref<'add' | 'update'>('add')
 
 const cascaderProps = { multiple: true }
-
-const deptList = computed(() => useUserStore().deptList)
 
 // 表单数据
 const form = reactive<any>({

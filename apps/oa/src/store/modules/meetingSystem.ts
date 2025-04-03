@@ -39,6 +39,16 @@ export const useMeetingSystemStore = defineStore('meetingSystem', () => {
     meetingList.value = data
   }
 
+  const currentMeetingRoomId = ref<string>('')
+  const setCurrentMeetingRoomId = (data: string) => {
+    currentMeetingRoomId.value = data
+  }
+
+  const currentMeetingRoomTimeRange = ref<string[]>([])
+  const setCurrentMeetingRoomTimeRange = (data: string[]) => {
+    currentMeetingRoomTimeRange.value = data
+  }
+
   return {
     userSelect,
     setUserSelect,
@@ -48,6 +58,10 @@ export const useMeetingSystemStore = defineStore('meetingSystem', () => {
     setUserNicknameMap,
     meetingList,
     setMeetingList,
+    currentMeetingRoomId,
+    setCurrentMeetingRoomId,
+    currentMeetingRoomTimeRange,
+    setCurrentMeetingRoomTimeRange,
   }
 })
 
