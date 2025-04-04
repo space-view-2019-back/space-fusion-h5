@@ -33,11 +33,11 @@
     <FormItem
       label="参会人员"
       required
-      prop="meetingJoinUserIdsList"
+      prop="meetingJoinUserIds"
       showType="dialog"
     >
       <Cascader
-        v-model="form.meetingJoinUserIdsList"
+        v-model="form.meetingJoinUserIds"
         :options="userSelectList"
         :props="cascaderProps"
         tag-type="primary"
@@ -796,7 +796,7 @@ const rules: any = {
   subject: [{ required: true, message: '请输入会议主题' }],
   topic: [{ required: true, message: '请输入会议指引' }],
   hostUserId: [{ required: true, message: '请选择主持人' }],
-  meetingJoinUserIdsList: [{ required: true, message: '请选择参会人员' }],
+  meetingJoinUserIds: [{ required: true, message: '请选择参会人员' }],
   chargeDeptId: [{ required: true, message: '请选择承办部门' }],
   applyCopyUserIds: [{ required: true, message: '请选择抄送人员' }],
   notifyWay: [{ required: true, message: '请选择通知方式' }],

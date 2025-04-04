@@ -96,7 +96,7 @@ const form = reactive<any>({
   subject: '', // 会议主题
   topic: '', // 会议指引
   hostUserId: '', // 主持人
-  meetingJoinUserIdsList: [], // 参会人员
+  meetingJoinUserIds: [], // 参会人员
   collaboratorUserIds: [], // 协作人员
   chargeDeptId: '', // 承办部门
   applyCopyUserIds: [], // 抄送人员
@@ -291,7 +291,7 @@ const confirm = async () => {
     params.hostUserId = Array.isArray(params.hostUserId)
       ? params.hostUserId[params.hostUserId.length - 1]
       : params.hostUserId
-    params.meetingJoinUserIdsList = getLeafNodes(params.meetingJoinUserIdsList)
+    params.meetingJoinUserIdsList = getLeafNodes(params.meetingJoinUserIds)
     params.meetingRoomId = meetingSystemStore.currentMeetingRoomId
     params.startTime = form.roomDetails.timeRange[0]
     params.endTime = form.roomDetails.timeRange[1]
@@ -343,7 +343,7 @@ const resetForm = () => {
   form.subject = ''
   form.topic = ''
   form.hostUserId = ''
-  form.meetingJoinUserIdsList = []
+  form.meetingJoinUserIds = []
   form.collaboratorUserIds = []
   form.chargeDeptId = ''
   form.applyCopyUserIds = []

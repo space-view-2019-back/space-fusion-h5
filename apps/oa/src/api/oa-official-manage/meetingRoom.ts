@@ -45,3 +45,12 @@ export const removeMeetingRoomApi = (meetingRoomId: string) => {
     meetingRoomId,
   })
 }
+
+/**
+ * 删除会议室
+ */
+export const getMeetingRoomDetailApi = (meetingRoomId: string) => {
+  return axios.post<any>('/oa-official-manage/meetingRoom/detail', {
+    id: meetingRoomId,
+  })
+}
