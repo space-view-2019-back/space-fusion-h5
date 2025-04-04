@@ -790,10 +790,6 @@ const MSStore = useMeetingSystemStore()
 
 const cascaderProps = { multiple: true }
 
-setInterval(() => {
-  console.log(props.form)
-}, 5000)
-
 const formRef = ref<any>(null)
 
 const rules: any = {

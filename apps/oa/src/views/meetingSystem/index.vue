@@ -13,15 +13,36 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { onBeforeMount, onMounted, ref } from 'vue'
 
 import { TabPane, Tabs } from '@monorepo/ui'
 
-import { useMeetingSystemStoreHook } from '@/store/modules/meetingSystem'
+import { getSystemTimeApi } from '@/api/oa-official-manage/managementMeetings'
+import { useMeetingSystemStore } from '@/store/modules/meetingSystem'
 
 import BlockPicker from './components/BlockPicker.vue'
 import ConferenceManagement from './conferenceManagement/index.vue'
 import ConferenceRoomManagement from './conferenceRoomManagement/index.vue'
+
+const MSStore = useMeetingSystemStore()
+
+const getSystemTime = async () => {
+  // @ts-ignore
+  clearInterval(window.systemTime)
+  // @ts-ignore
+  window.systemTime = setInterval(() => {
+    getSystemTimeApi().then((res) => {
+      if (res.status) {
+        MSStore.setSystemTime(res.info)
+      }
+    })
+  }, 5000)
+}
+onMounted(() => {
+  // @ts-ignore
+  window.systemTime = ''
+  getSystemTime()
+})
 
 // 标签页激活状态
 const activeTab = ref('conferenceRoom')

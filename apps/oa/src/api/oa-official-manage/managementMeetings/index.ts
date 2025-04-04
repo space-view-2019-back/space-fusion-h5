@@ -20,7 +20,9 @@ export const getMeetingListApi = (data: GetMeetingListData) => {
  * 取消会议
  */
 export const cancelMeetingApi = (id: number | string) => {
-  return axios.post(`/oa-official-manage/meeting/cancelMeeting/${id}`, {})
+  return axios.post(`/oa-official-manage/meeting/cancelMeeting`, {
+    id,
+  })
 }
 
 /**
@@ -61,10 +63,10 @@ export const saveMeetingApi = (data: SaveMeetingData) => {
 }
 
 /**
- * 保存或更新会议，并发起流程
+ * 获取系统时间
  */
 export const getSystemTimeApi = () => {
-  return axios.get(`/oa-official-manage/meeting/getSystemTime`, {})
+  return axios.get<string>(`/oa-official-manage/meeting/getSystemTime`, {})
 }
 
 /**

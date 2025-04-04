@@ -6,16 +6,18 @@
       :close-on-click-modal="false"
       title="详情"
     >
-      <div class="flex" id="conference-details">
+      <div class="flex flex-wrap" id="conference-details">
         <ConferenceForm
-          class="w-1/2"
+          class="w-full md:w-1/2"
           ref="formRef"
           :form="form"
           :meetingTemplate="[]"
           :roomdata="roomDetails"
           conferenceRoomItemType="Details"
         />
-        <div class="max-h-[calc(80vh-160px)] w-1/2 overflow-y-auto px-3">
+        <div
+          class="max-h-[calc(80vh-160px)] w-full overflow-y-auto px-3 md:w-1/2"
+        >
           <FlowTimeLine
             :templateList="processNodeList"
             :visible="visible"
@@ -27,7 +29,7 @@
       <template #footer>
         <div class="mt-4 flex w-full gap-2">
           <Popconfirm
-            v-if="isEnd"
+            v-if="showRevoke"
             title="确定取消会议吗？"
             @confirm="handleCancelMeetingConfirm"
           >
@@ -35,15 +37,10 @@
               <Button class="mr-auto" type="danger">取消会议</Button>
             </template>
           </Popconfirm>
-          <Button class="ml-auto" @click="visible = false">关闭</Button>
-          <Button
-            v-if="isEnd"
-            class="ml-auto"
-            @click="handleSubmit"
-            type="primary"
-          >
-            确定
-          </Button>
+          <div class="flex justify-end" v-if="processInfo.nodeId">
+            <Button @click="handleApplyNode" type="success">同意</Button>
+            <Button @click="handleReject" type="danger">拒绝</Button>
+          </div>
         </div>
       </template>
     </Dialog>
@@ -59,6 +56,10 @@ import { ElMessage } from 'element-plus'
 import { Button, Dialog, Popconfirm } from '@monorepo/ui'
 
 import { getSendDetailApi } from '@/api/oa-official-manage/documentManage'
+import {
+  applyNodeApi,
+  sendDingApi,
+} from '@/api/oa-official-manage/documentManage'
 import {
   getMeetingDetailApi,
   removeProcessApi,
@@ -99,31 +100,19 @@ const isEnd = computed(() => {
   return getStatusTagType(form.value).status == 'end'
 })
 
-// 表单数据
-// const form = reactive<any>({
-//   id: '',
-//   applyCopyUserIds: '', // 抄送人
-//   endTime: '', // 会议结束时间
-//   hostUserId: '', // 主持人
-//   meetingJoinUserIdsList: [], // 参会人
-//   meetingRoomId: '', // 会议室id
-//   notifyWay: 0, // 提醒方式
-//   startTime: '', // 会议开始时间
-//   subject: '', // 会议主题
-//   topic: '', // 会议议题
-//   warnWays: '["15"]', // 提醒时机
-//   chargeDeptId: '', // 承办部门
-//   whetherReportApply: false, // 是否需要报批
-//   whetherInSecret: false, // 是否涉密会议
-//   whetherNoPaper: false, // 是否无纸化会议
-//   whetherSuperiorLeadersVisit: false, // 是否上级领导来访
-//   collaboratorUserIds: '', // 协作人员
-//   whetherVideo: false, // 是否内网视频会议
-//   remark: '', // 备注
-//   unionDebugType: UnionDebugType.NoRecord, // 联调类型
-//   doubleStreamType: DoubleStreamType.ReceiveDoubleStream, // 视频双流类型
-//   unionDebugTime: '', // 视频双流联调时间
-// })
+// 撤销按钮
+const showRevoke = computed(() => {
+  // 判断是否是本人创建
+  return (
+    processInfo.value.submitUser?.id == User.userInfo?.userId &&
+    // 不是撤销状态
+    processInfo.value.processStatus != ProcessStatus.REVOKED &&
+    // 不是拒绝状态
+    processInfo.value.processStatus != ProcessStatus.REJECTED &&
+    // 不是完成状态
+    processInfo.value.processStatus != ProcessStatus.COMPLETED
+  )
+})
 
 const formRef = ref<any>(null)
 
@@ -166,20 +155,6 @@ const getSendDetail = async () => {
   }
 }
 
-// 撤销按钮
-const showRevoke = computed(() => {
-  // 判断是否是本人创建
-  return (
-    processInfo.value.submitUser?.id == User.userInfo?.userId &&
-    // 不是撤销状态
-    processInfo.value.processStatus != ProcessStatus.REVOKED &&
-    // 不是拒绝状态
-    processInfo.value.processStatus != ProcessStatus.REJECTED &&
-    // 不是完成状态
-    processInfo.value.processStatus != ProcessStatus.COMPLETED
-  )
-})
-
 const roomDetails = ref<MeetingRoomItemTransform>()
 const openConferenceDetails = async (data?: any) => {
   visible.value = true
@@ -198,7 +173,11 @@ const openConferenceDetails = async (data?: any) => {
       'meetingJoinUserIdsList',
       'collaboratorUserIds',
       'warnWays',
+      'receptionInfo',
+      'unionDebugInfo',
     ]
+
+    const objData = ['receptionInfo']
 
     Object.keys(form.value).forEach((key) => {
       if (key == 'meetingJoinUserIdsList') {
@@ -213,10 +192,21 @@ const openConferenceDetails = async (data?: any) => {
       if (key == 'warnWays') {
         form.value['warnWayList'] = JSON.parse(data[key])
       }
+
+      if (key == 'unionDebugInfo') {
+        form.value['unionDebugMeetingRecordDTO'] = form.value[key]
+        delete form.value[key]
+      }
+
+      if (key == 'receptionInfo') {
+        form.value['meetingReceptionDTO'] = form.value[key]
+        delete form.value[key]
+      }
     })
 
     // @ts-ignore
     roomDetails.value.timeRange = [data.startTime, data.endTime]
+    form.value.roomDetails = roomDetails.value
     MSStore.setCurrentMeetingRoomTimeRange([data.startTime, data.endTime])
 
     console.log(form, 'form')
@@ -268,6 +258,47 @@ const handleCancelMeetingConfirm = async () => {
     ElMessage.error('取消会议失败')
   }
 }
+
+// 是否拒绝
+const isAgree = ref()
+
+const loading = ref(false)
+const handleApplyNode = async () => {
+  isAgree.value = ProcessStatus.COMPLETED
+  applyNode()
+}
+
+const handleReject = () => {
+  isAgree.value = ProcessStatus.REJECTED
+  applyNode()
+}
+
+const applyNode = async () => {
+  if (!User.userInfo?.userId) {
+    return
+  }
+  loading.value = true
+  try {
+    const res = await applyNodeApi({
+      nodeId: processInfo.value.nodeId,
+      processStatus: isAgree.value,
+      description: form.value.comment,
+      loginId: User.userInfo?.userId,
+    })
+    if (res.status) {
+      ElMessage.success('审批成功')
+      form.value.comment = ''
+      getSendDetail()
+    } else {
+      ElMessage.error(res.msg)
+    }
+  } catch (error) {
+    ElMessage.error('审批失败')
+  } finally {
+    loading.value = false
+  }
+}
+
 onMounted(() => {
   eventbus.$on('openConferenceDetails', openConferenceDetails)
 })

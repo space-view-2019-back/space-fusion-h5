@@ -158,7 +158,11 @@
                     </div>
                     <div
                       class="text-[12px] text-(--text-placeholder)"
-                      v-if="user.nodeStatus === ProcessStatus.COMPLETED"
+                      v-if="
+                        (user.nodeStatus === ProcessStatus.COMPLETED &&
+                          item.nodeStatus != ProcessStatus.COMPLETED) ||
+                        user.nodeStatus == ProcessStatus.COMPLETED
+                      "
                     >
                       <span class="text-[#67c23a]">已同意</span>
                       <span v-if="user.description">
@@ -167,14 +171,23 @@
                     </div>
                     <div
                       class="text-[12px] text-(--text-placeholder)"
-                      v-if="user.nodeStatus === ProcessStatus.REJECTED"
+                      v-if="
+                        (user.nodeStatus === ProcessStatus.REJECTED &&
+                          item.nodeStatus != ProcessStatus.COMPLETED) ||
+                        user.nodeStatus == ProcessStatus.REJECTED
+                      "
                     >
                       <span class="text-[#f56c6c]">已拒绝</span>
                       <span v-if="user.description">
                         ({{ user.description }})
                       </span>
                     </div>
-                    <div v-if="user.nodeStatus === ProcessStatus.IN_PROGRESS">
+                    <div
+                      v-if="
+                        user.nodeStatus === ProcessStatus.IN_PROGRESS &&
+                        item.nodeStatus != ProcessStatus.COMPLETED
+                      "
+                    >
                       <span class="text-[#e6a23c]">处理中</span>
                       <Button
                         @click="handleDing(user.id)"
@@ -183,7 +196,8 @@
                         class="mt-0 ml-[10px] !p-[0]"
                         v-if="
                           processInfo.processStatus != ProcessStatus.REVOKED &&
-                          user.id != User.userInfo?.userId
+                          user.id != User.userInfo?.userId &&
+                          item.nodeStatus != ProcessStatus.COMPLETED
                         "
                       >
                         <svg-icon
@@ -221,12 +235,6 @@
       <div>
         <Input v-model="form.comment" :rows="2" type="textarea" />
       </div>
-    </div>
-
-    <!-- 审批 -->
-    <div class="flex justify-end" v-if="processInfo.nodeId">
-      <Button @click="handleApplyNode" type="success">同意</Button>
-      <Button @click="handleReject" type="danger">拒绝</Button>
     </div>
   </div>
 </template>

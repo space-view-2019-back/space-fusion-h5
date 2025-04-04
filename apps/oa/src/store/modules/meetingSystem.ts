@@ -49,6 +49,11 @@ export const useMeetingSystemStore = defineStore('meetingSystem', () => {
     currentMeetingRoomTimeRange.value = data
   }
 
+  const systemTime = ref<string>('')
+  const setSystemTime = (data: string) => {
+    systemTime.value = data
+  }
+
   return {
     userSelect,
     setUserSelect,
@@ -62,6 +67,8 @@ export const useMeetingSystemStore = defineStore('meetingSystem', () => {
     setCurrentMeetingRoomId,
     currentMeetingRoomTimeRange,
     setCurrentMeetingRoomTimeRange,
+    systemTime,
+    setSystemTime,
   }
 })
 

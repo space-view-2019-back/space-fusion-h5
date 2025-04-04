@@ -9,13 +9,20 @@ import {
   getMeetingDetailApi,
   getMeetingListApi,
 } from '@/api/oa-official-manage/managementMeetings'
+import { useMeetingSystemStore } from '@/store/modules/meetingSystem'
 import eventbus from '@/utils/eventbus'
 
 export const useSearchConference = () => {
   const searchData = ref<any>({
     current: 1,
     size: 10,
+    startTime: '',
+    endTime: '',
+    topic: '',
+    statusShowEnum: '',
+    chargeDeptId: '',
     whetherAboutMe: true,
+    meetingJoinUserIdsList: [],
   })
 
   watch(
@@ -31,9 +38,40 @@ export const useSearchConference = () => {
   const total = ref(0)
 
   const loading = ref(false)
-
+  /**
+   * 叶子节点组成的数组
+   */
+  const getLeafNodes = (arr: string[][] | string[] = []) => {
+    if (Array.isArray(arr[0])) {
+      return arr.map((e) => {
+        if (Array.isArray(e)) {
+          return e[e.length - 1]
+        }
+        return e
+      })
+    } else {
+      return arr || []
+    }
+  }
   eventbus.$on('searchConference', (data: any) => {
-    searchData.value = { ...searchData.value, ...data }
+    searchData.value = {
+      ...searchData.value,
+      ...data,
+      startTime: '',
+      endTime: '',
+    }
+
+    if (data.date) {
+      searchData.value.startTime = data.date[0]
+      searchData.value.endTime = data.date[1]
+    }
+
+    if (data.meetingJoinUserIdsList) {
+      searchData.value.meetingJoinUserIdsList = getLeafNodes(
+        data.meetingJoinUserIdsList
+      )
+    }
+
     getList()
   })
 
@@ -48,6 +86,7 @@ export const useSearchConference = () => {
       current: searchData.value.current,
       size: searchData.value.size,
       whetherAboutMe: searchData.value.whetherAboutMe,
+      meetingJoinUserIdsList: searchData.value.meetingJoinUserIdsList,
     }
     const loadingInstance = ref()
 
@@ -133,13 +172,21 @@ const statusMap: { [key: string]: string } = {
   99: '撤销',
 }
 
+const MSStore = useMeetingSystemStore()
+
 export const getStatusTagType = (row: any) => {
   const lable = statusMap[row.status]
 
-  const sysTime = new Date(row.serverSystemTime).getTime()
+  let sysTime
+  if (row.serverSystemTime) {
+    sysTime = new Date(row.serverSystemTime).getTime()
+  } else {
+    sysTime = new Date(MSStore.systemTime).getTime()
+  }
 
   const endTime = new Date(row.endTime).getTime()
   const startTime = new Date(row.startTime).getTime()
+
   if (sysTime > endTime) {
     return {
       lable: '已结束',

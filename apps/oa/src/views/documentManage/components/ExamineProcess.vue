@@ -173,14 +173,22 @@ const props = withDefaults(
   defineProps<{
     templateList: any[]
     visible: boolean
+    hideType: number | undefined | string | boolean
   }>(),
   {
     templateList: () => [],
     visible: false,
+    hideType: 0,
   }
 )
 
 const _templateList = computed(() => {
+  if (props.hideType) {
+    return props.templateList.filter(
+      (item) => item.handleInfos.length && item.nodeType != props.hideType
+    )
+  }
+
   return props.templateList.filter((item) => item.handleInfos.length)
 })
 

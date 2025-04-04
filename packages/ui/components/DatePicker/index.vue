@@ -1,9 +1,48 @@
 <template>
+  <el-date-picker
+    v-if="!label"
+    v-bind="$attrs"
+    v-model="dateValue"
+    :format="format"
+    :type="type"
+    :disabled-date="disabledDate"
+    :readonly="readonly"
+    :value-format="valueFormat"
+    :placeholder="placeholder"
+    :start-placeholder="startPlaceholder"
+    :end-placeholder="endPlaceholder"
+    @change="handleChange"
+    @blur="handleBlur"
+    @focus="handleFocus"
+    @calendar-change="handleCalendarChange"
+    @panel-change="handlePanelChange"
+    @visible-change="handleVisibleChange"
+  >
+    <template #default="scope">
+      <slot v-bind="scope"></slot>
+    </template>
+    <template #range-separator>
+      <slot name="range-separator"></slot>
+    </template>
+    <template #prev-month>
+      <slot name="prev-month"></slot>
+    </template>
+    <template #next-month>
+      <slot name="next-month"></slot>
+    </template>
+    <template #prev-year>
+      <slot name="prev-year "></slot>
+    </template>
+    <template #next-year>
+      <slot name="next-year "></slot>
+    </template>
+  </el-date-picker>
+
   <div
     :class="{
       'picker-label': label,
     }"
-    v-if="label"
+    v-else
   >
     <div class="picker-label-text" v-if="label">{{ label }}</div>
     <el-date-picker
@@ -44,44 +83,6 @@
       </template>
     </el-date-picker>
   </div>
-  <el-date-picker
-    v-else
-    v-bind="$attrs"
-    v-model="dateValue"
-    :format="format"
-    :type="type"
-    :disabled-date="disabledDate"
-    :readonly="readonly"
-    :value-format="valueFormat"
-    :placeholder="placeholder"
-    :start-placeholder="startPlaceholder"
-    :end-placeholder="endPlaceholder"
-    @change="handleChange"
-    @blur="handleBlur"
-    @focus="handleFocus"
-    @calendar-change="handleCalendarChange"
-    @panel-change="handlePanelChange"
-    @visible-change="handleVisibleChange"
-  >
-    <template #default="scope">
-      <slot v-bind="scope"></slot>
-    </template>
-    <template #range-separator>
-      <slot name="range-separator"></slot>
-    </template>
-    <template #prev-month>
-      <slot name="prev-month"></slot>
-    </template>
-    <template #next-month>
-      <slot name="next-month"></slot>
-    </template>
-    <template #prev-year>
-      <slot name="prev-year "></slot>
-    </template>
-    <template #next-year>
-      <slot name="next-year "></slot>
-    </template>
-  </el-date-picker>
 </template>
 
 <script lang="ts" setup>

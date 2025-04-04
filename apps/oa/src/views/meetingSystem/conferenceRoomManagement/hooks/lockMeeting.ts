@@ -50,10 +50,6 @@ export const useLockMeeting = () => {
     }
   }
 
-  onBeforeMount(() => {
-    getLockMeeting()
-  })
-
   const lockMeetingStatus = ref(false)
   const getLockMeeting = async () => {
     try {

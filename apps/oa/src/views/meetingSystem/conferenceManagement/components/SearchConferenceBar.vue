@@ -3,7 +3,7 @@
     <div class="flex h-14 w-full items-center px-4">
       <div class="flex items-center">
         <SelectV2
-          v-model="form.sender"
+          v-model="form.chargeDeptId"
           class="mr-[32px]"
           placeholder="请选择"
           style="width: 220px"
@@ -28,7 +28,7 @@
         />
 
         <Cascader
-          v-model="form.date"
+          v-model="form.meetingJoinUserIdsList"
           filterable
           :clearable="true"
           :options="MSStore.userSelect"
@@ -54,7 +54,7 @@
         </Input>
 
         <SelectV2
-          v-model="form.status"
+          v-model="form.statusShowEnum"
           class="mr-[32px]"
           style="width: 220px"
           placeholder="请选择"
@@ -107,8 +107,9 @@ const form = ref({
   startTime: '',
   endTime: '',
   topic: '',
-  status: '',
-  sender: '',
+  meetingJoinUserIdsList: [],
+  statusShowEnum: '',
+  chargeDeptId: '',
   whetherAboutMe: true,
 })
 

@@ -31,6 +31,7 @@
     width="30%"
   >
     <ExamineProcess
+      :hideType="!meetingForm.whetherVideo && 5"
       :templateList="newMeetingTemplate"
       :visible="visibleExamineProcess"
       @cancel="visibleExamineProcess = false"
@@ -172,6 +173,12 @@ const handleSubmit = () => {
       }
     })
 
+    // newMeetingTemplate.value = newMeetingTemplate.value.filter((i: any) => {
+    //   if (!meetingForm.value.whetherVideo && i.nodeType == 5) {
+    //     return false
+    //   }
+    //   return true
+    // })
     // @ts-ignore
     meetingForm.value.processDTO.nodeVos = newMeetingTemplate
 
@@ -207,6 +214,7 @@ eventbus.$on(
   'reselectConferenceRoom',
   (data: { roomDetails: MeetingRoomItemTransform }) => {
     _roomDetails.value = cloneDeep(data.roomDetails)
+    console.log(_roomDetails.value, 'data.roomDetails')
   }
 )
 

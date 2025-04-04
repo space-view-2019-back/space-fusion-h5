@@ -15,7 +15,7 @@
         placeholder="请输入"
       />
     </FormItem>
-    <FormItem label="会议指引" required prop="topic" showType="dialog">
+    <FormItem label="会议指引" prop="topic" showType="dialog">
       <Input
         v-model="form.topic"
         class="ml-auto max-w-1/2"
@@ -52,6 +52,7 @@
         class="ml-auto w-full max-w-1/2"
         :clearable="true"
         :options="MSStore.userSelect"
+        tag-type="primary"
         :props="{
           multiple: true,
         }"
@@ -69,6 +70,7 @@
         class="ml-auto w-full max-w-1/2"
         :clearable="true"
         :options="MSStore.userSelect"
+        tag-type="primary"
         :props="{
           multiple: true,
         }"
@@ -103,6 +105,7 @@
         filterable
         placeholder="请选择抄送人员"
         class="ml-auto w-full max-w-1/2"
+        tag-type="primary"
         :clearable="true"
         :options="MSStore.userSelect"
         :props="{
@@ -144,6 +147,7 @@
           :multiple="true"
           :showAllLevels="false"
           :collapseTags="true"
+          tag-type="primary"
           size="large"
           :max-collapse-tags="3"
           :props="{
@@ -158,26 +162,34 @@
       <Select
         v-model="form.notifyWay"
         placeholder="请选择"
+        tag-type="primary"
         class="ml-auto max-w-1/2"
       >
         <SelectOption label="钉钉通知" :value="0" />
       </Select>
     </FormItem>
 
-    <FormItem label="通知时机" required prop="warnWayList" showType="dialog">
+    <FormItem label="通知时机" required prop="warnWays" showType="dialog">
       <Select
-        v-model="form.warnWayList"
+        v-model="form.warnWays"
         placeholder="请选择"
         collapse-tags
         multiple
+        tag-type="primary"
         class="ml-auto max-w-1/2"
       >
         <SelectOption
-          v-for="item in Object.keys(WarnWaysMap)"
-          :key="item"
-          :label="WarnWaysMap[item]"
-          :value="item"
+          label="提前15分钟"
+          :value="WarnWaysEnum.BEFORE_FIFTEEN_MIN"
         />
+        <SelectOption
+          label="提前30分钟"
+          :value="WarnWaysEnum.BEFORE_THIRTY_MIN"
+        />
+        <SelectOption label="提前1小时" :value="WarnWaysEnum.BEFORE_ONE_HOUR" />
+        <SelectOption label="提前2小时" :value="WarnWaysEnum.BEFORE_TWO_HOUR" />
+        <SelectOption label="提前1天" :value="WarnWaysEnum.BEFORE_ONE_DAY" />
+        <SelectOption label="提前2天" :value="WarnWaysEnum.BEFORE_TWO_DAY" />
       </Select>
     </FormItem>
 
@@ -217,39 +229,12 @@
       </RadioGroup>
     </FormItem>
 
-    <!--  联调记录 -->
-    <FormItem label="会议类型" required prop="unionDebugType" showType="dialog">
-      <RadioGroup v-model="form.unionDebugType" class="ml-auto">
-        <Radio label="无需记录" :value="UnionDebugType.NoRecord" border />
-        <Radio
-          label="院信息中心对接联调"
-          :value="UnionDebugType.AcademyInfoCenterDockingDebugging"
-          border
-        />
-        <Radio
-          label="深研院对接联调"
-          :value="UnionDebugType.ShenzhenAcademyDockingDebugging"
-          border
-        />
-      </RadioGroup>
-    </FormItem>
-
-    <!-- 视频会议联调 -->
-    <UniteForm :form="form" />
-
-    <FormItem label="视频会议" required prop="whetherVideo" showType="dialog">
-      <RadioGroup v-model="form.whetherVideo" class="ml-auto max-w-1/2">
-        <Radio label="否" :value="false" border />
-        <Radio label="是" :value="true" border />
-      </RadioGroup>
-    </FormItem>
-
     <FormItem
       label="视频双流联调类型"
       required
       prop="doubleStreamType"
       showType="dialog"
-      v-if="form.whetherVideo"
+      v-if="form.whetherVideo && form.whetherInSecret"
     >
       <RadioGroup v-model="form.doubleStreamType" class="ml-auto">
         <Radio label="无双流" :value="DoubleStreamType.NoDoubleStream" border />
@@ -264,22 +249,6 @@
           border
         />
       </RadioGroup>
-    </FormItem>
-
-    <FormItem
-      label="视频双流联调时间"
-      v-if="form.whetherVideo"
-      prop="unionDebugTime"
-      showType="dialog"
-    >
-      <DatePicker
-        class="ml-auto !w-1/2"
-        v-model="form.unionDebugTime"
-        type="datetime"
-        placeholder="请选择"
-        format="YYYY-MM-DD HH:mm:ss"
-        value-format="YYYY-MM-DD HH:mm:ss"
-      />
     </FormItem>
 
     <FormItem label="会议室" prop="meetingRoomId" required>
@@ -304,6 +273,42 @@
         :isReselect="true"
       />
     </FormItem>
+
+    <!--  联调记录 -->
+    <FormItem label="联调记录" required prop="unionDebugType" showType="dialog">
+      <RadioGroup v-model="form.unionDebugType" class="ml-auto">
+        <Radio label="无需记录" :value="UnionDebugType.NoRecord" border />
+        <Radio
+          label="院信息中心对接联调"
+          :value="UnionDebugType.AcademyInfoCenterDockingDebugging"
+          border
+        />
+        <Radio
+          label="深研院对接联调"
+          :value="UnionDebugType.ShenzhenAcademyDockingDebugging"
+          border
+        />
+      </RadioGroup>
+    </FormItem>
+    <!-- 联调 -->
+    <UniteForm :form="form" />
+
+    <FormItem
+      label="视频双流联调时间"
+      v-if="form.whetherVideo && form.whetherInSecret"
+      prop="unionDebugTime"
+      showType="dialog"
+    >
+      <DatePicker
+        class="ml-auto !w-1/2"
+        v-model="form.unionDebugTime"
+        type="datetime"
+        placeholder="请选择"
+        format="YYYY-MM-DD HH:mm:ss"
+        value-format="YYYY-MM-DD HH:mm:ss"
+      />
+    </FormItem>
+
     <FormItem
       label="上级领导来访"
       required
@@ -339,6 +344,7 @@
 import {
   computed,
   defineEmits,
+  nextTick,
   onBeforeUnmount,
   ref,
   shallowRef,
@@ -369,6 +375,11 @@ import {
 } from '@/api/oa-official-manage/meetingCommom'
 import type { GetTemplateConfigRES } from '@/api/oa-official-manage/types/documentManageModel'
 import { MeetingRoomItemTransform } from '@/api/oa-official-manage/types/meetingRoomType'
+import {
+  DoubleStreamTypeEnum,
+  UnionDebugTypeEnum,
+  WarnWaysEnum,
+} from '@/api/oa-official-manage/types/meetingRoomType'
 import { selectUserListRES } from '@/api/sat-basic/types/UserModelTypes'
 import { useMeetingSystemStoreHook } from '@/store/modules/meetingSystem'
 import eventbus from '@/utils/eventbus'
@@ -391,25 +402,58 @@ const emit = defineEmits<{
   (e: 'changeRoomDetails', data: MeetingRoomItemTransform): void
 }>()
 
-const rules = {
+const rules: any = {
+  meetingRoomId: [{ required: true, message: '请选择会议室' }],
   subject: [{ required: true, message: '请输入会议主题' }],
   topic: [{ required: true, message: '请输入会议指引' }],
   hostUserId: [{ required: true, message: '请选择主持人' }],
+  meetingJoinUserIdsList: [{ required: true, message: '请选择参会人员' }],
   chargeDeptId: [{ required: true, message: '请选择承办部门' }],
-  applyCopyUserIds: [{ required: true, message: '请选择抄送人' }],
-  needReport: [{ required: true, message: '请选择是否需要报批' }],
+  applyCopyUserIds: [{ required: true, message: '请选择抄送人员' }],
+  notifyWay: [{ required: true, message: '请选择通知方式' }],
+  warnWays: [{ required: true, message: '请选择提醒时间' }],
+  whetherInSecret: [{ required: true, message: '请选择是否为涉密会议' }],
+  whetherReportApply: [{ required: true, message: '请选择是否报批' }],
+  whetherVideo: [{ required: true, message: '请选择是否为视频会议' }],
+  whetherDoubleStream: [
+    { required: true, message: '请选择是否视频双流联调类型' },
+  ],
   roomDetails: [{ required: true, message: '请选择会议室' }],
-  department: [{ required: true, message: '请选择承办部门' }],
-  notificationMethod: [{ required: true, message: '请选择通知方式' }],
-  reminder: [{ required: true, message: '请选择提醒时间' }],
-  whetherInSecret: [{ required: true, message: '请选择是否涉密会议' }],
-  whetherReportApply: [{ required: true, message: '请选择是否需要报批' }],
-  whetherVideo: [{ required: true, message: '请选择是否内网视频会议' }],
-  doubleStreamType: [{ required: true, message: '请选择视频双流联调类型' }],
-  unionDebugTime: [{ required: true, message: '请选择视频双流联调时间' }],
   unionDebugType: [{ required: true, message: '请选择联调记录' }],
-  meetingRoomId: [{ required: true, message: '请选择会议室' }],
-
+  unionDebugMeetingRecordDTO: {
+    // timeRange: [{ required: true, message: '请选择开会时间' }],
+    subject: [{ required: true, message: '请输入会议名称' }],
+    secretLevel: [{ required: true, message: '请选择会议密级' }],
+    doubleStreamType: [{ required: true, message: '请选择双流情况' }],
+    roomCount: [{ required: true, message: '请输入会议室数量' }],
+    szLocationAndRoomName: [
+      { required: true, message: '请输入深圳会议室地点及名称' },
+    ],
+    szContactNameAndPhone: [
+      { required: true, message: '请输入深圳联系人及电话' },
+    ],
+    counterpartLocationAndRoomName: [
+      { required: true, message: '请输入对方会议室地点及名称' },
+    ],
+    counterpartContactAndPhone: [
+      { required: true, message: '请输入对方联系人及电话' },
+    ],
+    deviceConnection: [{ required: true, message: '请选择是否连参会人员设备' }],
+    participantNumber: [{ required: true, message: '请输入参会人数' }],
+    needDeskSign: [{ required: true, message: '请选择是否需要桌签' }],
+    szDongfanghongContactAndPhone: [
+      { required: true, message: '请输入深圳东方红联系人及电话' },
+    ],
+  },
+  meetingReceptionDTO: {
+    hostUnit: [{ required: true, message: '请输入接待单位' }],
+    receptionPerson: [{ required: true, message: '请输入接待人员' }],
+    visitReason: [{ required: true, message: '请输入来访事由' }],
+    visitorUnit: [{ required: true, message: '请输入来访单位' }],
+    visitorName: [{ required: true, message: '请输入来访人员' }],
+    visitTime: [{ required: true, message: '请输入来访时间' }],
+    receptionLocation: [{ required: true, message: '请输入接待地点' }],
+  },
   whetherSuperiorLeadersVisit: [
     { required: true, message: '请选择是否上级领导来访' },
   ],
@@ -492,6 +536,10 @@ const getMeetingDeviceConfig = async () => {
 getMeetingDeviceConfig()
 
 const roomDetails = ref<MeetingRoomItemTransform>()
+
+// 标记会议室携带的抄送人员
+const roomDetailsApplyCopyUserIds = ref<string[]>([])
+
 eventbus.$on(
   'reselectConferenceRoom',
   (data: { roomDetails: MeetingRoomItemTransform; timeRange: string }) => {
@@ -503,7 +551,34 @@ eventbus.$on(
       if (props.form.startTime && props.form.endTime) {
         props.form.timeRange = [props.form.startTime, props.form.endTime]
         roomDetails.value.timeRange = props.form.timeRange
-        console.log(props.form.timeRange, 'props.form.timeRange')
+        props.form.roomDetails = {
+          ...data.roomDetails,
+          timeRange: [props.form.startTime, props.form.endTime],
+        }
+
+        if (
+          Array.isArray(props.form.applyCopyUserIds) &&
+          roomDetailsApplyCopyUserIds.value.length
+        ) {
+          // @ts-ignore
+          props.form.applyCopyUserIds = props.form.applyCopyUserIds.filter(
+            (i: string) => !roomDetailsApplyCopyUserIds.value.includes(i)
+          )
+        }
+
+        // @ts-ignore
+        nextTick(() => {
+          if (
+            Array.isArray(data.roomDetails.applyCopyUserIds) &&
+            Array.isArray(props.form.applyCopyUserIds)
+          ) {
+            roomDetailsApplyCopyUserIds.value =
+              data.roomDetails.applyCopyUserIds
+            props.form.applyCopyUserIds.push(
+              ...data.roomDetails.applyCopyUserIds
+            )
+          }
+        })
       }
     }
   }

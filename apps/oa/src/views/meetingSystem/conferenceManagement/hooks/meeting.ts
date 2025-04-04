@@ -1,3 +1,5 @@
+import { cloneDeep } from 'lodash-es'
+
 import { onBeforeMount, ref, watch } from 'vue'
 
 import { ElMessage } from 'element-plus'
@@ -11,6 +13,11 @@ import {
   Status,
   UnionDebugType,
 } from '@/api/oa-official-manage/managementMeetings/types'
+import {
+  DoubleStreamTypeEnum,
+  UnionDebugTypeEnum,
+  WarnWaysEnum,
+} from '@/api/oa-official-manage/types/meetingRoomType'
 import { useAppStore, useUserStore } from '@/store'
 import { useMeetingSystemStoreHook } from '@/store/modules/meetingSystem'
 
@@ -19,62 +26,121 @@ export const useMeeting = () => {
   const user = useUserStore()
   const MSStore = useMeetingSystemStoreHook()
 
-  const meetingForm = ref<SaveMeetingData>({
+  const meetingForm = ref<any>({
     id: '',
-    applyCopyUserIds: '', // 抄送人
-    endTime: '2025-04-01 10:00:00', // 会议结束时间
-    hostUserId: user.userInfo?.userId || '', // 主持人
-    meetingJoinUserIdsList: user.userInfo?.userId
-      ? [user.userInfo?.userId]
-      : [], // 参会人
-    meetingRoomId: '', // 会议室id
-    notifyWay: 0, // 提醒方式
-    startTime: '2025-04-01 09:00:00', // 会议开始时间
     subject: '', // 会议主题
+    topic: '', // 会议指引
+    hostUserId: '', // 主持人
+    meetingJoinUserIdsList: [], // 参会人员
+    collaboratorUserIds: [], // 协作人员
     chargeDeptId: '', // 承办部门
+    applyCopyUserIds: [], // 抄送人员
+    notifyWay: 0, // 通知方式 - 钉钉通知
+    warnWays: [WarnWaysEnum.BEFORE_FIFTEEN_MIN], // 通知时机 - 提前15分钟
+    whetherInSecret: false, // 涉密会议
+    whetherReportApply: false, // 是否报批
+    whetherVideo: false, // 内网视频会议
+    doubleStreamType: DoubleStreamTypeEnum.NO_DOUBLE_STREAM, // 视频双流联调类型 - 无双流
+    unionDebugTime: '', // It should be a Date object ideally, but using empty string for init
+    roomDetails: {}, // 会议室
+    unionDebugInfo: {},
+    receptionInfo: {},
+    unionDebugType: UnionDebugTypeEnum.NO_RECORD, // 联调记录 - 无需记录
+    startTime: '', // 开始时间
+    endTime: '', // 结束时间
+    status: '',
+    /* 院信息中心对接联调, unionDebugType === ACADEMY_INFO_CENTER_DOCKING_DEBUGGING */
+    unionDebugMeetingRecordDTO: {
+      unionDebugTime: '', // 联调时间
+      startTime: '', // 开始时间
+      endTime: '', // 结束时间
+      subject: '', // 会议名称
+      secretLevel: '', // 会议密级
+      doubleStreamType: DoubleStreamTypeEnum.NO_DOUBLE_STREAM, // 双流情况
+      roomCount: 0, // 会议室数量
+      szLocationAndRoomName: '', // 深圳会议室地点及名称
+      szContactNameAndPhone: '', // 深圳联系人及电话
+      counterpartLocationAndRoomName: '', // 对方会议室地点及名称
+      counterpartContactAndPhone: '', // 对方联系人及电话
+      deviceConnection: false, // 是否连参会人员设备
+      participantNumber: 0, // 参会人数
+      needDeskSign: false, // 是否需要桌签
+      szDongfanghongContactAndPhone: '', // 深圳东方红联系人及电话
+    },
+    whetherSuperiorLeadersVisit: false, // 上级领导来访
+    meetingReceptionDTO: {
+      hostUnit: '五院深圳东方红',
+      receptionPerson: '',
+      visitReason: '',
+      visitorUnit: '',
+      visitorName: '',
+      visitTime: '',
+      receptionLocation: '',
+    },
     processDTO: {
       nodeVos: [],
     },
-    topic: '', // 会议议题
-    unionDebugTime: '', // 联调时间
-    warnWayList: ['1'], // 提醒时机
-    whetherReportApply: false, // 是否需要报批
-    whetherInSecret: false, // 是否涉密会议
-    whetherNoPaper: false, // 是否无纸化会议
-    whetherSuperiorLeadersVisit: false, // 是否上级领导来访
-    collaboratorUserIds: '', // 协作人员
-    whetherVideo: false, // 是否内网视频会议
-    unionDebugType: UnionDebugType.NoRecord, // 联调类型
-    doubleStreamType: DoubleStreamType.ReceiveDoubleStream, // 视频双流类型
+    remark: '', // 备注
   })
 
   const restMeetingForm = () => {
     meetingForm.value = {
       id: '',
-      applyCopyUserIds: '', // 抄送人
-      endTime: '', // 会议结束时间
+      subject: '', // 会议主题
+      topic: '', // 会议指引
       hostUserId: user.userInfo?.userId || '', // 主持人
       meetingJoinUserIdsList: user.userInfo?.userId
         ? [user.userInfo?.userId]
-        : [], // 参会人
-      meetingRoomId: '', // 会议室id
-      notifyWay: 0, // 提醒方式
-      startTime: '', // 会议开始时间
-      subject: '', // 会议主题
+        : [], // 参会人员
+      collaboratorUserIds: [], // 协作人员
+      chargeDeptId: '', // 承办部门
+      applyCopyUserIds: [], // 抄送人员
+      notifyWay: 0, // 通知方式 - 钉钉通知
+      warnWays: [WarnWaysEnum.BEFORE_FIFTEEN_MIN], // 通知时机 - 提前15分钟
+      whetherInSecret: false, // 涉密会议
+      whetherReportApply: false, // 是否报批
+      whetherVideo: false, // 内网视频会议
+      doubleStreamType: DoubleStreamTypeEnum.NO_DOUBLE_STREAM, // 视频双流联调类型 - 无双流
+      unionDebugTime: '', // It should be a Date object ideally, but using empty string for init
+      roomDetails: {}, // 会议室
+      unionDebugType: UnionDebugTypeEnum.NO_RECORD, // 联调记录 - 无需记录
+      startTime: '', // 开始时间
+      endTime: '', // 结束时间
+      status: '',
+      /* 院信息中心对接联调, unionDebugType === ACADEMY_INFO_CENTER_DOCKING_DEBUGGING */
+      unionDebugMeetingRecordDTO: {
+        unionDebugTime: '', // 联调时间
+        startTime: '', // 开始时间
+        endTime: '', // 结束时间
+        subject: '', // 会议名称
+        secretLevel: '', // 会议密级
+        doubleStreamType: DoubleStreamTypeEnum.NO_DOUBLE_STREAM, // 双流情况
+        roomCount: 0, // 会议室数量
+        szLocationAndRoomName: '', // 深圳会议室地点及名称
+        szContactNameAndPhone: '', // 深圳联系人及电话
+        counterpartLocationAndRoomName: '', // 对方会议室地点及名称
+        counterpartContactAndPhone: '', // 对方联系人及电话
+        deviceConnection: false, // 是否连参会人员设备
+        participantNumber: 0, // 参会人数
+        needDeskSign: false, // 是否需要桌签
+        szDongfanghongContactAndPhone: '', // 深圳东方红联系人及电话
+      },
+      unionDebugInfo: {},
+      receptionInfo: {},
+      whetherSuperiorLeadersVisit: false, // 上级领导来访
+      meetingReceptionDTO: {
+        hostUnit: '五院深圳东方红',
+        receptionPerson: '',
+        visitReason: '',
+        visitorUnit: '',
+        visitorName: '',
+        visitTime: '',
+        receptionLocation: '',
+      },
       processDTO: {
         nodeVos: [],
       },
-      topic: '', // 会议议题
-      unionDebugTime: '', // 联调时间
-      warnWayList: ['1'], // 提醒时机
-      whetherReportApply: false, // 是否需要报批
-      whetherInSecret: false, // 是否涉密会议
-      whetherNoPaper: false, // 是否无纸化会议
-      whetherSuperiorLeadersVisit: false, // 是否上级领导来访
-      collaboratorUserIds: '', // 协作人员
-      whetherVideo: false, // 是否内网视频会议
-      unionDebugType: UnionDebugType.NoRecord, // 联调类型
-      doubleStreamType: DoubleStreamType.ReceiveDoubleStream, // 视频双流类型
+      remark: '', // 备注
     }
   }
 
@@ -92,82 +158,72 @@ export const useMeeting = () => {
     meetingForm.value = data
   }
 
+  /**
+   * 叶子节点组成的数组
+   */
+  const getLeafNodes = (arr: string[][] | string[] = []) => {
+    if (Array.isArray(arr[0])) {
+      return arr.map((e) => {
+        if (Array.isArray(e)) {
+          return e[e.length - 1]
+        }
+        return e
+      })
+    } else {
+      return arr || []
+    }
+  }
+
   const saveMeeting = async (fun?: () => void) => {
+    saveMeetingLoading.value = true
+
     try {
-      saveMeetingLoading.value = true
-      console.log(meetingForm.value, 'meetingForm.value')
-      const query = {
-        ...meetingForm.value,
-      }
-
-      // 抄送人
+      const params = cloneDeep(meetingForm.value)
       if (
-        meetingForm.value.applyCopyUserIds &&
-        Array.isArray(meetingForm.value.applyCopyUserIds)
+        params.unionDebugType ===
+          UnionDebugTypeEnum.ACADEMY_INFO_CENTER_DOCKING_DEBUGGING ||
+        params.unionDebugType ===
+          UnionDebugTypeEnum.SHENZHEN_ACADEMY_DOCKING_DEBUGGING
       ) {
-        query.applyCopyUserIds = JSON.stringify(
-          meetingForm.value.applyCopyUserIds.map(
-            (item: any) => item[item.length - 1]
-          )
-        )
-      }
-      // 主持人
-      if (
-        meetingForm.value.hostUserId &&
-        Array.isArray(meetingForm.value.hostUserId)
-      ) {
-        query.hostUserId =
-          meetingForm.value.hostUserId[meetingForm.value.hostUserId.length - 1]
+        /* 院信息中心对接联调 || 深研院对接联调 */
+        params.unionDebugMeetingRecordDTO.unionDebugTime = params.unionDebugTime
+        params.unionDebugMeetingRecordDTO.startTime =
+          params.roomDetails.timeRange[0]
+        params.unionDebugMeetingRecordDTO.endTime =
+          params.roomDetails.timeRange[1]
+        params.unionDebugMeetingRecordDTO.subject = params.subject
+        params.unionDebugMeetingRecordDTO.doubleStreamType =
+          params.doubleStreamType
       }
 
-      console.log(meetingForm.value.meetingJoinUserIdsList, 'meetingForm.value')
-
-      // 参会人
-      if (
-        meetingForm.value.meetingJoinUserIdsList &&
-        Array.isArray(meetingForm.value.meetingJoinUserIdsList)
-      ) {
-        query.meetingJoinUserIdsList =
-          meetingForm.value.meetingJoinUserIdsList.map((item: any) => {
-            if (Array.isArray(item)) {
-              return item[item.length - 1]
-            }
-            return item
-          })
+      params.warnWayList = params.warnWays
+      const applyCopyUserIdList = getLeafNodes(
+        meetingForm.value.applyCopyUserIds
+      )
+      if (Array.isArray(applyCopyUserIdList) && applyCopyUserIdList.length) {
+        params.applyCopyUserIdList = [...new Set(applyCopyUserIdList)]
+        params.applyCopyUserIds = [...new Set(applyCopyUserIdList)]
       }
 
-      // 协作人员
-      if (
-        meetingForm.value.collaboratorUserIds &&
-        Array.isArray(meetingForm.value.collaboratorUserIds)
-      ) {
-        query.collaboratorUserIds = JSON.stringify(
-          meetingForm.value.collaboratorUserIds.map(
-            (item: any) => item[item.length - 1]
-          )
-        )
-      }
+      params.collaboratorUserIdList = getLeafNodes(params.collaboratorUserIds)
 
-      if (meetingForm.value.warnWayList) {
-        query.warnWays = JSON.stringify(meetingForm.value.warnWayList)
-      }
-
-      if (!meetingForm.value.collaboratorUserIds) {
-        query.collaboratorUserIds = JSON.stringify([])
-      }
-
-      query.startTime = addSeconds(query.startTime)
-      query.endTime = addSeconds(query.endTime)
-
-      const res = await saveMeetingApi(query)
-      if (res.status) {
+      params.hostUserId = Array.isArray(params.hostUserId)
+        ? params.hostUserId[params.hostUserId.length - 1]
+        : params.hostUserId
+      params.meetingJoinUserIdsList = getLeafNodes(
+        params.meetingJoinUserIdsList
+      )
+      params.meetingRoomId = MSStore.currentMeetingRoomId
+      params.startTime = meetingForm.value.roomDetails.timeRange[0]
+      params.endTime = meetingForm.value.roomDetails.timeRange[1]
+      delete params.roomDetails
+      const { status } = await saveMeetingApi(params)
+      if (status) {
         ElMessage.success('发起会议成功')
         fun?.()
-      } else {
-        ElMessage.error('发起会议失败')
       }
     } catch (error) {
-      ElMessage.error('发起会议失败')
+      console.error(error)
     } finally {
       saveMeetingLoading.value = false
     }
