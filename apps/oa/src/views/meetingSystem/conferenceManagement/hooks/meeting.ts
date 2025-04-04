@@ -20,6 +20,7 @@ export const useMeeting = () => {
   const MSStore = useMeetingSystemStoreHook()
 
   const meetingForm = ref<SaveMeetingData>({
+    id: '',
     applyCopyUserIds: '', // 抄送人
     endTime: '2025-04-01 10:00:00', // 会议结束时间
     hostUserId: user.userInfo?.userId || '', // 主持人
@@ -30,11 +31,13 @@ export const useMeeting = () => {
     notifyWay: 0, // 提醒方式
     startTime: '2025-04-01 09:00:00', // 会议开始时间
     subject: '', // 会议主题
+    chargeDeptId: '', // 承办部门
     processDTO: {
       nodeVos: [],
     },
     topic: '', // 会议议题
-    warnWays: '1', // 提醒时机
+    unionDebugTime: '', // 联调时间
+    warnWayList: ['1'], // 提醒时机
     whetherReportApply: false, // 是否需要报批
     whetherInSecret: false, // 是否涉密会议
     whetherNoPaper: false, // 是否无纸化会议
@@ -45,6 +48,36 @@ export const useMeeting = () => {
     doubleStreamType: DoubleStreamType.ReceiveDoubleStream, // 视频双流类型
   })
 
+  const restMeetingForm = () => {
+    meetingForm.value = {
+      id: '',
+      applyCopyUserIds: '', // 抄送人
+      endTime: '', // 会议结束时间
+      hostUserId: user.userInfo?.userId || '', // 主持人
+      meetingJoinUserIdsList: user.userInfo?.userId
+        ? [user.userInfo?.userId]
+        : [], // 参会人
+      meetingRoomId: '', // 会议室id
+      notifyWay: 0, // 提醒方式
+      startTime: '', // 会议开始时间
+      subject: '', // 会议主题
+      processDTO: {
+        nodeVos: [],
+      },
+      topic: '', // 会议议题
+      unionDebugTime: '', // 联调时间
+      warnWayList: ['1'], // 提醒时机
+      whetherReportApply: false, // 是否需要报批
+      whetherInSecret: false, // 是否涉密会议
+      whetherNoPaper: false, // 是否无纸化会议
+      whetherSuperiorLeadersVisit: false, // 是否上级领导来访
+      collaboratorUserIds: '', // 协作人员
+      whetherVideo: false, // 是否内网视频会议
+      unionDebugType: UnionDebugType.NoRecord, // 联调类型
+      doubleStreamType: DoubleStreamType.ReceiveDoubleStream, // 视频双流类型
+    }
+  }
+
   const saveMeetingLoading = ref(false)
   function addSeconds(timeStr: string) {
     return timeStr.replace(
@@ -54,6 +87,11 @@ export const useMeeting = () => {
       }
     )
   }
+
+  const setMeetingForm = (data: any) => {
+    meetingForm.value = data
+  }
+
   const saveMeeting = async (fun?: () => void) => {
     try {
       saveMeetingLoading.value = true
@@ -80,11 +118,6 @@ export const useMeeting = () => {
       ) {
         query.hostUserId =
           meetingForm.value.hostUserId[meetingForm.value.hostUserId.length - 1]
-      }
-
-      if (meetingForm.value.warnWays) {
-        // @ts-ignore
-        query.warnWays = JSON.stringify([meetingForm.value.warnWays])
       }
 
       console.log(meetingForm.value.meetingJoinUserIdsList, 'meetingForm.value')
@@ -114,6 +147,11 @@ export const useMeeting = () => {
           )
         )
       }
+
+      if (meetingForm.value.warnWayList) {
+        query.warnWays = JSON.stringify(meetingForm.value.warnWayList)
+      }
+
       if (!meetingForm.value.collaboratorUserIds) {
         query.collaboratorUserIds = JSON.stringify([])
       }
@@ -164,5 +202,7 @@ export const useMeeting = () => {
     saveMeetingLoading,
     meetingForm,
     meetingTemplate,
+    restMeetingForm,
+    setMeetingForm,
   }
 }

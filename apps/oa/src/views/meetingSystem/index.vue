@@ -17,7 +17,6 @@ import { onBeforeMount, ref } from 'vue'
 
 import { BaseDialog, TabPane, Tabs } from '@monorepo/ui'
 
-import { getUserSelectList } from '@/api/sat-basic/UserModel'
 import { useMeetingSystemStoreHook } from '@/store/modules/meetingSystem'
 
 import BlockPicker from './components/BlockPicker.vue'
@@ -25,23 +24,8 @@ import ConferenceManagement from './conferenceManagement/index.vue'
 // import Home from './components/Home.vue'
 import ConferenceRoomManagement from './conferenceRoomManagement/index.vue'
 
-const MSStore = useMeetingSystemStoreHook()
 // 标签页激活状态
 const activeTab = ref('conferenceRoom')
-
-/**
- * 获取用户下拉列表
- */
-const userSelectList = async () => {
-  const res = await getUserSelectList()
-  if (res.status) {
-    MSStore.setUserSelect(res.info)
-  }
-}
-
-onBeforeMount(() => {
-  userSelectList()
-})
 </script>
 
 <style lang="scss" scoped>

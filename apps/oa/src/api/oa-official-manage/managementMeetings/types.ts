@@ -250,7 +250,7 @@ export interface SaveMeetingData {
   /**
    * 提醒时机
    */
-  warnWays: string
+  warnWayList: string[] | number[]
   /**
    * 是否双流
    */

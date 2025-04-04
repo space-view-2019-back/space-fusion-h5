@@ -44,7 +44,16 @@ export const getSendListApi = (data: GetSendListData) => {
 /**
  * 流程详情
  */
-export const getSendDetailApi = (dataId: string | number) => {
+export const getSendDetailApi = (
+  dataId: string | number,
+  refId: string | number
+) => {
+  if (refId) {
+    return axios.postJson<getSendDetailRES>(
+      `/oa-official-manage/process/detail?refId=${refId}`,
+      {}
+    )
+  }
   return axios.postJson<getSendDetailRES>(
     `/oa-official-manage/process/detail?dataId=${dataId}`,
     {}

@@ -1,5 +1,51 @@
 <template>
+  <div
+    :class="{
+      'picker-label': label,
+    }"
+    v-if="label"
+  >
+    <div class="picker-label-text" v-if="label">{{ label }}</div>
+    <el-date-picker
+      v-bind="$attrs"
+      v-model="dateValue"
+      :format="format"
+      :type="type"
+      :disabled-date="disabledDate"
+      :readonly="readonly"
+      :value-format="valueFormat"
+      :placeholder="placeholder"
+      :start-placeholder="startPlaceholder"
+      :end-placeholder="endPlaceholder"
+      @change="handleChange"
+      @blur="handleBlur"
+      @focus="handleFocus"
+      @calendar-change="handleCalendarChange"
+      @panel-change="handlePanelChange"
+      @visible-change="handleVisibleChange"
+    >
+      <template #default="scope">
+        <slot v-bind="scope"></slot>
+      </template>
+      <template #range-separator>
+        <slot name="range-separator"></slot>
+      </template>
+      <template #prev-month>
+        <slot name="prev-month"></slot>
+      </template>
+      <template #next-month>
+        <slot name="next-month"></slot>
+      </template>
+      <template #prev-year>
+        <slot name="prev-year "></slot>
+      </template>
+      <template #next-year>
+        <slot name="next-year "></slot>
+      </template>
+    </el-date-picker>
+  </div>
   <el-date-picker
+    v-else
     v-bind="$attrs"
     v-model="dateValue"
     :format="format"
@@ -59,6 +105,7 @@ type Props = Partial<DatePickerProps> & {
   endPlaceholder?: string
   disabledDate?: (date: Date) => boolean
   readonly?: boolean
+  label?: string
 }
 
 defineOptions({
@@ -125,3 +172,31 @@ const handleVisibleChange = (visibility: boolean) => {
   emits('visible-change', visibility)
 }
 </script>
+
+<style lang="scss" scoped>
+.picker-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+
+  .picker-label-text {
+    padding: 0 6px;
+    height: var(--el-component-size);
+    text-align: center;
+    line-height: var(--el-component-size);
+    color: #000;
+    background-color: #ffffff;
+    border-top-left-radius: 4px;
+    border-bottom-left-radius: 4px;
+    border: 1px solid #ffffff;
+  }
+
+  :deep(.el-input__wrapper) {
+    box-shadow: none !important;
+    background-color: var(--fill-base);
+    border-top-left-radius: 0px;
+    border-bottom-left-radius: 0px;
+  }
+}
+</style>

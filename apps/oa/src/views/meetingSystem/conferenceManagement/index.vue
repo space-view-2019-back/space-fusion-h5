@@ -1,15 +1,36 @@
 <template>
-  <div class="flex h-full flex-col">
+  <div class="flex h-full flex-col overflow-hidden">
     <SearchConferenceBar />
-    <ConferenceTable />
+    <ConferenceTable class="h-full overflow-hidden" />
+
     <InitiateConference />
     <ConferenceRoomItemList />
   </div>
 </template>
 
 <script setup lang="ts">
+import { onBeforeMount, ref } from 'vue'
+
+import { getUserSelectList } from '@/api/sat-basic/UserModel'
+import { useMeetingSystemStore } from '@/store/modules/meetingSystem'
+
 import ConferenceRoomItemList from './components/ConferenceRoomItemList.vue'
 import ConferenceTable from './components/ConferenceTable.vue'
 import InitiateConference from './components/InitiateConference.vue'
 import SearchConferenceBar from './components/SearchConferenceBar.vue'
+
+const MSStore = useMeetingSystemStore()
+/**
+ * 获取用户下拉列表
+ */
+const userSelectList = async () => {
+  const res = await getUserSelectList()
+  if (res.status) {
+    MSStore.setUserSelect(res.info)
+  }
+}
+
+onBeforeMount(() => {
+  userSelectList()
+})
 </script>

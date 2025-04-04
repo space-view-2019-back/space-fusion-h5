@@ -152,6 +152,8 @@ const userSelectList = shallowRef<selectUserListRES>([])
  */
 const getAllUserMap = async () => {
   const { status, info } = await getUserSelectList()
+  console.log(info, 'info')
+
   if (status) {
     userSelectList.value = info
     const maps: Record<string, string> = {}
@@ -161,6 +163,7 @@ const getAllUserMap = async () => {
       }
     })
     userMaps.value = maps
+    console.log(userMaps.value, 'userMaps.value')
   }
 }
 getAllUserMap()

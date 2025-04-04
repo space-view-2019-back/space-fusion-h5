@@ -53,13 +53,19 @@
         <!-- 会议时间 -->
         <div
           class="ml-auto flex items-center text-(--text-regular)"
-          v-if="roomDetails.timeRange && isReselect"
+          v-if="roomDetails.timeRange && isReselect && !conferenceRoomItemType"
         >
           <span>会议时间：</span>
           <span>{{ getTimeRange }}</span>
           <Tag type="primary" class="ml-2" effect="plain">
             时长：{{ getMinutes }}分钟
           </Tag>
+        </div>
+
+        <div v-else class="ml-auto text-(--text-regular)">
+          <div>
+            <div>{{ getTimeRange }}</div>
+          </div>
         </div>
       </div>
       <div class="flex justify-between">
@@ -192,6 +198,10 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
+  conferenceRoomItemType: {
+    type: String as PropType<'Details' | 'Form' | ''>,
+    default: '',
+  },
 })
 
 const userStore = useUserStore()
@@ -252,16 +262,6 @@ const getDeviceName = (
 
 const handleDetailClick = () => {
   eventbus.$emit('openAddOrUpdateConferenceRoom', cloneDeep(props.roomDetails))
-}
-
-const handleStartMeeting = (data: { start: string; end: string }) => {
-  console.log(data)
-
-  eventbus.$emit('backToConferenceManagement', {
-    ...cloneDeep(props.roomDetails),
-    startTime: data.start,
-    endTime: data.end,
-  })
 }
 </script>
 

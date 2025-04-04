@@ -1,21 +1,33 @@
 <template>
-  <div class="flex w-full flex-1 flex-col bg-(--fill-dark)">
-    <div
-      class="flex h-[38px] w-full items-center rounded-t-2xl bg-(--fill-base) px-3"
-    >
-      <span>显示选项：</span>
-      <Checkbox class="ml-3" v-model="checked" label="与我相关" />
-      <span class="ml-auto">当前查询{{ tableData.length }}个数据</span>
-    </div>
-    <div class="w-full flex-1 overflow-y-auto" ref="tableRef">
-      <MeetingHistroyItem
-        v-for="item in tableData"
-        :key="item.id"
-        :meeting="item"
-        @meeting-detail="handleMeetingDetail"
-      />
+  <div class="relative w-full bg-(--fill-dark)" ref="tableRef">
+    <div class="w-full" id="table-container">
+      <div
+        class="w-full flex-1 overflow-y-auto"
+        :style="{ height: height - 38 + 'px' }"
+      >
+        <MeetingHistroyItem
+          v-for="item in tableData"
+          :key="item.id"
+          :meeting="item"
+          @meeting-detail="handleMeetingDetail"
+        />
+      </div>
     </div>
     <ConferenceDetails />
+
+    <div
+      class="absolute bottom-0 left-0 flex h-[36px] w-full justify-center bg-(--fill-dark)"
+    >
+      <Pagination
+        v-model:current-page="searchData.current"
+        :page-size="searchData.size"
+        size="small"
+        background
+        layout="total,prev, pager, next"
+        :total="total"
+        class="mb-3"
+      />
+    </div>
   </div>
 </template>
 
@@ -26,15 +38,18 @@ import { ref, shallowRef } from 'vue'
 
 import { ElMessageBox } from 'element-plus'
 
-import { Button, Checkbox, Popconfirm, Tag } from '@monorepo/ui'
+import { Button, Checkbox, Pagination, Popconfirm } from '@monorepo/ui'
 
+import { useMeetingSystemStore } from '@/store/modules/meetingSystem'
 import eventbus from '@/utils/eventbus'
 
 import { useSearchConference } from '../hooks/index'
 import ConferenceDetails from './ConferenceDetails.vue'
 import MeetingHistroyItem from './MeetingHistroyItem.vue'
 
-const { tableData, getMeetingDetail } = useSearchConference()
+const MSStore = useMeetingSystemStore()
+
+const { tableData, getMeetingDetail, searchData, total } = useSearchConference()
 
 const tableRef = shallowRef<HTMLDivElement>()
 const { height } = useElementSize(tableRef)

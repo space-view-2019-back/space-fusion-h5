@@ -1,6 +1,7 @@
 <template>
   <div
-    class="mb-[10px] h-[182px] overflow-hidden rounded-md bg-black p-[16px] text-white shadow-md"
+    class="relative mb-[10px] h-[182px] overflow-hidden rounded-md bg-(--bg-page) p-[16px] text-white shadow-md"
+    :class="{ 'itme-mark': getStatusTagType(meeting).status == 'end' }"
   >
     <div class="inline-flex w-full items-center justify-center gap-3">
       <div class="flex flex-1 items-center justify-start gap-3">
@@ -11,14 +12,14 @@
           />
         </div>
         <div
-          class="flex flex-1 items-start justify-between overflow-hidden rounded-(--tab-radius) bg-(--bg-page) p-[8px]"
+          class="flex flex-1 items-start justify-between overflow-hidden rounded-(--tab-radius) bg-(--fill-dark) p-[8px]"
         >
           <div
             class="inline-flex flex-1 flex-col items-start justify-start gap-1.5 self-stretch"
           >
             <div class="inline-flex items-center justify-center gap-4">
               <div
-                class="text-Text-Primary justify-center font-['MiSans_VF'] text-base leading-normal font-bold"
+                class="text-Text-Primary justify-center font-['MiSans_VF'] text-base leading-normal font-bold text-(--text-primary)"
               >
                 {{ meeting.subject }}
               </div>
@@ -94,12 +95,15 @@
               <Tag effect="plain">无纸化会议</Tag>
             </div>
           </div>
-          <Tag effect="plain" type="info">未发起</Tag>
+          <Tag effect="plain" :type="getStatusTagType(meeting).type">
+            {{ getStatusTagType(meeting).lable }}
+          </Tag>
         </div>
       </div>
       <div class="flex h-[120px] w-[212px] items-center justify-start gap-3">
         <div
           class="outline-Error-color status-button inline-flex h-[120px] flex-1 cursor-pointer flex-col items-center justify-center gap-3 overflow-hidden rounded-(--tab-radius) bg-(--bg-page) outline-offset-[-2px] hover:bg-(--fill-base)"
+          @click="handleCancelMeeting"
         >
           <div
             class="inline-flex h-[48px] w-[48px] items-center justify-center rounded-full bg-(--fill-dark)"
@@ -111,11 +115,12 @@
             />
           </div>
           <div
-            class="text-Text-Primary justify-start font-['MiSans_VF'] text-sm leading-snug"
+            class="text-Text-Primary justify-start font-['MiSans_VF'] text-sm leading-snug text-(--text-primary)"
           >
             取消会议
           </div>
         </div>
+
         <div
           class="outline-Error-color status-button-info inline-flex h-[120px] flex-1 cursor-pointer flex-col items-center justify-center gap-3 overflow-hidden rounded-(--tab-radius) bg-(--bg-page) outline-offset-[-2px] hover:bg-(--fill-base)"
           @click="handleDetail"
@@ -130,23 +135,38 @@
             />
           </div>
           <div
-            class="text-Text-Primary justify-start font-['MiSans_VF'] text-sm leading-snug"
+            class="text-Text-Primary justify-start font-['MiSans_VF'] text-sm leading-snug text-(--text-primary)"
           >
             详情
           </div>
         </div>
       </div>
     </div>
+
+    <ConfirmDialog
+      v-model:visible="confirmDialogVisible"
+      :title="`确定取消【${props.meeting.subject}】会议吗？`"
+      :confirm-text="`确定`"
+      :confirm-type="`danger`"
+      :loading="confirmDialogLoading"
+      @confirm="handleCancelMeetingConfirm"
+    />
   </div>
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, defineEmits, ref } from 'vue'
+
+import { ElMessage } from 'element-plus'
 
 import { SvgIcon } from '@monorepo/svgIcon'
-import { Button, Checkbox, Popconfirm, Tag } from '@monorepo/ui'
+import { Button, Checkbox, ConfirmDialog, Popconfirm, Tag } from '@monorepo/ui'
 
+import { cancelMeetingApi } from '@/api/oa-official-manage/managementMeetings'
 import { useMeetingSystemStore } from '@/store/modules/meetingSystem'
+import eventbus from '@/utils/eventbus'
+
+import { getStatusTagType } from '../hooks'
 
 const props = defineProps({
   meeting: {
@@ -162,6 +182,29 @@ const props = defineProps({
 const MSStore = useMeetingSystemStore()
 
 const emit = defineEmits(['meetingDetail'])
+
+const confirmDialogVisible = ref(false)
+const confirmDialogLoading = ref(false)
+const handleCancelMeeting = () => {
+  if (getStatusTagType(props.meeting).status == 'end') {
+    ElMessage.warning('会议已结束')
+    return
+  }
+  confirmDialogVisible.value = true
+}
+
+const handleCancelMeetingConfirm = async () => {
+  confirmDialogLoading.value = true
+  const res = await cancelMeetingApi(props.meeting.id)
+  if (res.status) {
+    ElMessage.success('取消会议成功')
+    confirmDialogVisible.value = false
+    confirmDialogLoading.value = false
+    eventbus.$emit('refreshConferenceList')
+  } else {
+    ElMessage.error('取消会议失败')
+  }
+}
 
 const formatDateRange = (startTime, endTime) => {
   const startDate = new Date(startTime)
@@ -211,5 +254,20 @@ const handleDetail = () => {
 
 .status-button-info {
   border: 2px solid var(--primary-color);
+}
+
+.itme-mark {
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: var(--border-dark);
+    opacity: 0.4;
+    z-index: 9;
+    pointer-events: none;
+  }
 }
 </style>

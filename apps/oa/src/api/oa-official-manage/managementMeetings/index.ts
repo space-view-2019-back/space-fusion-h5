@@ -59,3 +59,17 @@ export const getLockMeetingApi = () => {
 export const saveMeetingApi = (data: SaveMeetingData) => {
   return axios.postJson(`/oa-official-manage/meeting/saveMeeting`, data)
 }
+
+/**
+ * 保存或更新会议，并发起流程
+ */
+export const getSystemTimeApi = () => {
+  return axios.get(`/oa-official-manage/meeting/getSystemTime`, {})
+}
+
+/**
+ * 删除流程
+ */
+export const removeProcessApi = (dataId: string | number) => {
+  return axios.post(`/oa-official-manage/process/remove?dataId=${dataId}`, {})
+}

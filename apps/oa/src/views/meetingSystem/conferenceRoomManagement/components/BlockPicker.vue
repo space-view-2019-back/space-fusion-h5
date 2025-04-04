@@ -849,6 +849,8 @@ const startMeeting = () => {
     formatSelectedTimeRange.value.split(' - ')
   )
   meetingSystemStore.setCurrentMeetingRoomId(props.roomDetails.id)
+  console.log(props.isReselect, '----props.isReselect----')
+
   if (props.isReselect) {
     // 如果是重选, 则关闭会议室列表
     eventbus.$emit('reselectConferenceRoom', {
@@ -856,6 +858,7 @@ const startMeeting = () => {
       roomDetails: props.roomDetails,
     })
     eventbus.$emit('openConferenceRoomItemList', false)
+    eventbus.$emit('closeConferenceRoomItemList')
   } else {
     eventbus.$emit('openInitiateConference', {
       timeRange: formatSelectedTimeRange.value,

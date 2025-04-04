@@ -164,10 +164,12 @@
       </Select>
     </FormItem>
 
-    <FormItem label="通知时机" required prop="warnWays" showType="dialog">
+    <FormItem label="通知时机" required prop="warnWayList" showType="dialog">
       <Select
-        v-model="form.warnWays"
+        v-model="form.warnWayList"
         placeholder="请选择"
+        collapse-tags
+        multiple
         class="ml-auto max-w-1/2"
       >
         <SelectOption
@@ -292,10 +294,14 @@
     <FormItem label-width="0" showType="dialog">
       <ConferenceRoomItem
         v-if="roomDetails"
-        showType="dialogIngo"
+        :isInitiateConference="true"
         :room-details="roomDetails"
+        :time-range="form.timeRange"
+        :userMaps="MSStore.userNicknameMap"
         :userSelectList="userSelectList"
         :meetingDeviceConfigList="meetingDeviceConfigList"
+        :conferenceRoomItemType="conferenceRoomItemType"
+        :isReselect="true"
       />
     </FormItem>
     <FormItem
@@ -376,6 +382,7 @@ const props = defineProps<{
   form: SaveMeetingData
   meetingTemplate: GetTemplateConfigRES[] | []
   roomdata: any
+  conferenceRoomItemType?: 'Details' | 'Form' | ''
 }>()
 
 const MSStore = useMeetingSystemStoreHook()
@@ -401,6 +408,8 @@ const rules = {
   doubleStreamType: [{ required: true, message: '请选择视频双流联调类型' }],
   unionDebugTime: [{ required: true, message: '请选择视频双流联调时间' }],
   unionDebugType: [{ required: true, message: '请选择联调记录' }],
+  meetingRoomId: [{ required: true, message: '请选择会议室' }],
+
   whetherSuperiorLeadersVisit: [
     { required: true, message: '请选择是否上级领导来访' },
   ],
@@ -483,9 +492,23 @@ const getMeetingDeviceConfig = async () => {
 getMeetingDeviceConfig()
 
 const roomDetails = ref<MeetingRoomItemTransform>()
-eventbus.$on('backToConferenceManagement', (data: MeetingRoomItemTransform) => {
-  roomDetails.value = data
-})
+eventbus.$on(
+  'reselectConferenceRoom',
+  (data: { roomDetails: MeetingRoomItemTransform; timeRange: string }) => {
+    roomDetails.value = data.roomDetails
+    props.form.meetingRoomId = data.roomDetails.id || ''
+    if (data.timeRange) {
+      props.form.startTime = data.timeRange.split(' - ')[0] || ''
+      props.form.endTime = data.timeRange.split(' - ')[1] || ''
+      if (props.form.startTime && props.form.endTime) {
+        props.form.timeRange = [props.form.startTime, props.form.endTime]
+        roomDetails.value.timeRange = props.form.timeRange
+        console.log(props.form.timeRange, 'props.form.timeRange')
+      }
+    }
+  }
+)
+
 watch(
   [() => props.roomdata],
   (newVal) => {
@@ -498,7 +521,7 @@ watch(
 )
 
 onBeforeUnmount(() => {
-  eventbus.$off('backToConferenceManagement')
+  eventbus.$off('reselectConferenceRoom')
 })
 
 defineExpose({

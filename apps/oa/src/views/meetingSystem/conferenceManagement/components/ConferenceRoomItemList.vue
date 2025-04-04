@@ -4,7 +4,6 @@
     width="80vw"
     :close-on-click-modal="false"
     title="选择会议室"
-    style="margin-top: 10vh !important"
   >
     <SearchRoomBar />
     <div class="room-list">
@@ -12,20 +11,19 @@
         v-for="item in roomList"
         :key="item.id"
         :roomDetails="item"
-        :userMaps="userMaps"
+        :userMaps="MSStore.userNicknameMap"
         :userSelectList="userSelectList"
         :meetingDeviceConfigList="meetingDeviceConfigList"
+        :isReselect="true"
       />
     </div>
   </Dialog>
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
+import { nextTick, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
 
-import { ElMessage } from 'element-plus'
-
-import { Button, Dialog } from '@monorepo/ui'
+import { Dialog } from '@monorepo/ui'
 
 import {
   listMeetingDeviceConfigApi,
@@ -63,12 +61,7 @@ const getRoomList = async () => {
     MSStore.setMeetingList(roomList.value)
   }
 }
-getRoomList()
 
-/**
- * 所有用户映射
- */
-const userMaps = shallowRef<Record<string, string>>({})
 /**
  * 所有用户级联列表
  */
@@ -86,11 +79,14 @@ const getMeetingDeviceConfig = async () => {
 getMeetingDeviceConfig()
 
 const openConferenceRoomItemList = () => {
+  getRoomList()
   visible.value = true
 }
 
-eventbus.$on('backToConferenceManagement', (data: any) => {
-  visible.value = false
+eventbus.$on('closeConferenceRoomItemList', () => {
+  nextTick(() => {
+    visible.value = false
+  })
 })
 
 onMounted(() => {
@@ -98,7 +94,7 @@ onMounted(() => {
 })
 onBeforeUnmount(() => {
   eventbus.$off('openConferenceRoomItemList')
-  eventbus.$off('backToConferenceManagement')
+  eventbus.$off('closeConferenceRoomItemList')
 })
 </script>
 

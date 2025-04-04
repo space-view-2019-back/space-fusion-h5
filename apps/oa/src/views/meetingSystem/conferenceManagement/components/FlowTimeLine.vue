@@ -1,177 +1,343 @@
 <template>
   <div>
-    <div
-      class="node-item flex flex-col pb-8"
-      v-for="(activity, index) in activities"
-      :key="index"
-    >
-      <div class="flex gap-8">
-        <!-- 头像 -->
-        <div class="relative">
-          <img
-            v-if="activity.avatar"
-            :src="activity.avatar"
-            alt=""
-            class="h-[48px] w-[48px] rounded-2xl"
-          />
-          <div
-            v-else
-            class="flex h-[48px] w-[48px] items-center justify-center rounded-2xl bg-(--primary-color-9) text-lg text-(--primary-color)"
-          >
-            {{ activity.name.slice(-1) }}
-          </div>
-          <SvgIcon
-            class="absolute right-0 bottom-0"
-            :icon-class="
-              statusIconMap[activity.status as keyof typeof statusIconMap]
-            "
-            size="16"
-          />
-        </div>
-        <!-- 内容 -->
-        <div class="flex flex-1 flex-col">
-          <!-- 发起申请 -->
-          <div v-if="activity.status === 'initiate'">
-            <div class="text-(--text-primary)">发起申请</div>
-            <div class="text-(--text-regular)">{{ activity.name }}</div>
-          </div>
-          <!-- 添加评论 -->
-          <div v-else-if="activity.status === 'comment'">
-            <div class="text-(--text-regular)">
-              <span class="text-(--primary-color)">{{ activity.name }}</span>
-              <span class="ml-4 text-(--text-primary)">添加评论</span>
-            </div>
-            <div
-              class="mt-1 rounded bg-(--fill-base) p-2 text-(--text-regular)"
-            >
-              {{ activity.content }}
-            </div>
-          </div>
-          <!-- 抄送 -->
-          <div v-else-if="activity.status === 'cc'">
-            <div class="text-(--text-primary)">抄送人</div>
-            <div class="text-(--text-regular)">
-              抄送{{ activity.cc!.length }}人
-            </div>
-            <div class="mt-4 flex flex-wrap gap-6">
-              <img
-                v-for="(cc, index) in 20"
-                :src="avatarUrl"
-                :key="index"
-                alt=""
-                class="h-[36px] w-[36px] rounded-2xl"
+    <div class="p-[10px]">
+      <TimeLine class="p-[10px]">
+        <TimerLineItem
+          v-for="(item, index) in templateList"
+          :key="index"
+          :activity="item"
+          :color="getColor(item.nodeStatus)"
+        >
+          <!-- 单人审批 -->
+          <div v-if="item.handleInfos.length == 1" class="h-full">
+            <div class="flex h-full items-center">
+              <el-avatar
+                shape="square"
+                :size="40"
+                :src="item.handleInfos[0].key || item.handleInfos[0].avatar"
               />
+              <div class="ml-[10px] flex-1">
+                <div class="text-(--text-regular)">
+                  {{
+                    item.handleInfos[0].nickname || item.handleInfos[0].label
+                  }}
+                  <span class="handleTime ml-[5px] text-(--text-placeholder)">
+                    {{ item.handleInfos[0].handleTime }}
+                  </span>
+                </div>
+                <div class="text-[12px] text-gray-500">
+                  {{ item.nodeName }}
+                </div>
+                <div
+                  class="text-[12px] text-(--text-placeholder)"
+                  v-if="item.nodeStatus === ProcessStatus.COMPLETED"
+                >
+                  <span class="text-[#67c23a]">已同意</span>
+                  <span v-if="item.handleInfos[0].description">
+                    ({{ item.handleInfos[0].description }})
+                  </span>
+                </div>
+                <div
+                  class="text-[12px] text-(--text-placeholder)"
+                  v-if="item.nodeStatus === ProcessStatus.REJECTED"
+                >
+                  <span class="text-[#f56c6c]">已拒绝</span>
+                  <span v-if="item.handleInfos[0].description">
+                    ({{ item.handleInfos[0].description }})
+                  </span>
+                </div>
+                <div v-if="item.nodeStatus === ProcessStatus.IN_PROGRESS">
+                  <span class="text-[#e6a23c]">处理中</span>
+                  <Button
+                    @click="handleDing(item.id)"
+                    type="primary"
+                    :link="true"
+                    class="mt-0 ml-[10px] !p-[0]"
+                    v-if="
+                      processInfo.processStatus != ProcessStatus.REVOKED &&
+                      item.handleInfos[0].id != User.userInfo?.userId
+                    "
+                  >
+                    <svg-icon icon-class="DD" size="12px" color="transparent" />
+                    <span class="text-[12px]">催一催</span>
+                  </Button>
+                </div>
+              </div>
             </div>
           </div>
-          <!-- 其他情况 -->
-          <div v-else>
-            <div class="text-(--text-primary)">
-              {{ activity.position }}
+
+          <!-- 多人审批 -->
+          <div v-else-if="item.handleInfos.length > 1" class="h-full">
+            <div>
+              <!-- 表头 -->
+              <div class="flex items-center">
+                <div
+                  class="mr-[10px] flex h-[40px] w-[40px] flex-wrap justify-between rounded-[4px] p-[2px]"
+                  v-if="item.handleInfos.length < 5"
+                >
+                  <div v-for="user in item.handleInfos" :key="user.id">
+                    <el-avatar
+                      shape="square"
+                      :size="15"
+                      :src="user.key || user.avatar"
+                    />
+                  </div>
+                </div>
+
+                <div
+                  class="mr-[10px] flex h-[40px] w-[40px] flex-wrap justify-between rounded-[4px] p-[2px]"
+                  v-else
+                >
+                  <div>
+                    <el-avatar
+                      :size="15"
+                      :src="
+                        item.handleInfos[0].key || item.handleInfos[0].avatar
+                      "
+                    />
+                  </div>
+                  <div>
+                    <el-avatar
+                      :size="15"
+                      :src="
+                        item.handleInfos[1].key || item.handleInfos[1].avatar
+                      "
+                    />
+                  </div>
+                  <div>
+                    <el-avatar
+                      :size="15"
+                      :src="
+                        item.handleInfos[2].key || item.handleInfos[2].avatar
+                      "
+                    />
+                  </div>
+                  <div
+                    class="flex h-[10px] w-[15px] items-center justify-center"
+                  >
+                    ...
+                  </div>
+                </div>
+
+                <div>
+                  <div class="text-(--text-regular)">
+                    {{ item.handleInfos.length }}位参与人
+                  </div>
+                  <div class="text-[12px] text-gray-500">
+                    {{ item.nodeName }}
+                  </div>
+                </div>
+              </div>
             </div>
-            <div class="flex text-(--text-regular)">
-              <span>{{ activity.name }}</span>
-              <span>
-                （{{ statusMap[activity.status as keyof typeof statusMap] }}）
-              </span>
+
+            <!-- 表体 -->
+            <div class="mt-[20px] pl-[50px]">
+              <div
+                v-for="user in item.handleInfos"
+                :key="user.id"
+                class="mb-[20px] h-[40px]"
+              >
+                <div class="flex h-full items-center">
+                  <el-avatar
+                    shape="square"
+                    :size="40"
+                    :src="user.key || user.avatar"
+                  />
+                  <div class="ml-[10px] flex-1">
+                    <div class="text-(--text-regular)">
+                      {{ user.nickname || user.label }}
+
+                      <span
+                        class="handleTime ml-[5px] text-(--text-placeholder)"
+                      >
+                        {{ user.handleTime }}
+                      </span>
+                    </div>
+                    <div class="text-[12px] text-gray-500">
+                      {{ user.nodeName }}
+                    </div>
+                    <div
+                      class="text-[12px] text-(--text-placeholder)"
+                      v-if="user.nodeStatus === ProcessStatus.COMPLETED"
+                    >
+                      <span class="text-[#67c23a]">已同意</span>
+                      <span v-if="user.description">
+                        ({{ user.description }})
+                      </span>
+                    </div>
+                    <div
+                      class="text-[12px] text-(--text-placeholder)"
+                      v-if="user.nodeStatus === ProcessStatus.REJECTED"
+                    >
+                      <span class="text-[#f56c6c]">已拒绝</span>
+                      <span v-if="user.description">
+                        ({{ user.description }})
+                      </span>
+                    </div>
+                    <div v-if="user.nodeStatus === ProcessStatus.IN_PROGRESS">
+                      <span class="text-[#e6a23c]">处理中</span>
+                      <Button
+                        @click="handleDing(user.id)"
+                        type="primary"
+                        :link="true"
+                        class="mt-0 ml-[10px] !p-[0]"
+                        v-if="
+                          processInfo.processStatus != ProcessStatus.REVOKED &&
+                          user.id != User.userInfo?.userId
+                        "
+                      >
+                        <svg-icon
+                          icon-class="DD"
+                          size="12px"
+                          color="transparent"
+                        />
+                        <span class="text-[12px]">催一催</span>
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
-        </div>
-        <!-- 时间 -->
-        <div class="absolute top-0 right-0 text-(--text-regular)">
-          {{ activity.timestamp }}
-        </div>
+
+          <!-- 空审批 -->
+          <div v-else-if="!item.handleInfos.length" class="h-full">
+            <div class="flex h-full items-center">
+              <div class="h-[40px] w-[40px] rounded-[4px] bg-gray-200"></div>
+              <div class="ml-[10px] flex-1">
+                <div class="text-(--text-regular)">- -</div>
+                <div class="text-[12px] text-gray-500">
+                  {{ item.nodeName }}
+                </div>
+              </div>
+            </div>
+          </div>
+        </TimerLineItem>
+      </TimeLine>
+    </div>
+
+    <div v class="mb-[50px]" id="examine" v-if="processInfo.nodeId">
+      <div class="form-value mb-[10px] items-center">审批意见</div>
+      <div>
+        <Input v-model="form.comment" :rows="2" type="textarea" />
       </div>
+    </div>
+
+    <!-- 审批 -->
+    <div class="flex justify-end" v-if="processInfo.nodeId">
+      <Button @click="handleApplyNode" type="success">同意</Button>
+      <Button @click="handleReject" type="danger">拒绝</Button>
     </div>
   </div>
 </template>
 
 <script lang="ts" setup>
-import ccUrl from '@/assets/images-oa/cc.png'
-import avatarUrl from '@/assets/images/avatar.png'
+import { computed, defineEmits, nextTick, ref } from 'vue'
 
-const statusMap = {
-  initiate: '发起申请',
-  comment: '添加评论',
-  agree: '已同意',
-  reject: '已拒绝',
-  wait: '等待中',
+import { ElMessage } from 'element-plus'
+
+import { Button, Input, Tag, TimeLine, TimerLineItem } from '@monorepo/ui'
+
+import {
+  applyNodeApi,
+  sendDingApi,
+} from '@/api/oa-official-manage/documentManage'
+import { useUserStore } from '@/store'
+import { ProcessNodeColorMap, ProcessStatus } from '@/views/documentManage/enum'
+
+const User = useUserStore()
+
+const props = withDefaults(
+  defineProps<{
+    templateList: any[]
+    visible: boolean
+    processInfo: any
+  }>(),
+  {
+    templateList: () => [],
+    visible: false,
+    processInfo: () => ({}),
+  }
+)
+
+const emit = defineEmits(['applyNode'])
+
+const form = ref({
+  comment: '',
+})
+
+const getColor = (nodeStatus: number) => {
+  return ProcessNodeColorMap[nodeStatus as keyof typeof ProcessNodeColorMap]
 }
 
-const statusIconMap = {
-  initiate: 'initiate',
-  comment: 'comment',
-  agree: 'agree',
-  reject: 'reject2',
-  wait: 'wait',
+const handleDing = async (nodeId: string | number) => {
+  const res = await sendDingApi(nodeId)
+  if (res.status) {
+    ElMessage.success('已发送钉钉通知')
+  } else {
+    ElMessage.error(res.msg)
+  }
 }
 
-const activities = [
-  {
-    timestamp: `2025-03-24 20:46:00`,
-    avatar: avatarUrl,
-    name: '刘华',
-    position: '',
-    status: 'initiate',
-    content: '',
-  },
-  {
-    timestamp: `2025-03-24 20:46:00`,
-    avatar: avatarUrl,
-    name: '王小明',
-    position: '公司级培训授课人',
-    status: 'agree',
-    content: '',
-  },
-  {
-    timestamp: `2025-03-24 20:46:00`,
-    avatar: '',
-    name: '曾浩',
-    position: '公司级培训考核人',
-    status: 'agree',
-    content: '',
-  },
-  {
-    timestamp: `2025-03-24 20:46:00`,
-    avatar: avatarUrl,
-    name: '小王',
-    position: '',
-    status: 'comment',
-    content: '有事已请假',
-  },
-  {
-    timestamp: `2025-03-24 20:46:00`,
-    avatar: avatarUrl,
-    name: '小庄',
-    position: '部门级培训授课人考核人',
-    status: 'reject',
-    content: '',
-  },
-  {
-    timestamp: `2025-03-24 20:46:00`,
-    avatar: avatarUrl,
-    name: '小庄',
-    position: '部门级培训授课人考核人',
-    status: 'wait',
-    content: '',
-  },
-  {
-    timestamp: `2025-03-24 20:46:00`,
-    avatar: ccUrl,
-    name: '',
-    position: '部门级培训授课人考核人',
-    status: 'cc', // 抄送
-    cc: [avatarUrl, avatarUrl],
-    content: '',
-  },
-  {
-    timestamp: `2025-03-24 20:46:00`,
-    avatar: avatarUrl,
-    name: '小庄',
-    position: '部门级培训授课人考核人',
-    status: 'wait',
-    content: '',
-  },
-]
+const handleTagClick = (item: string) => {
+  form.value.comment += item
+}
+
+const examine = ref(false)
+const handleAgree = () => {
+  isAgree.value = ProcessStatus.COMPLETED
+  examine.value = true
+  // 滚动到审批进度
+  // scrollToExamine()
+}
+
+// 是否拒绝
+const isAgree = ref()
+
+const revokeDialogVisible = ref(false)
+const handleRevoke = () => {
+  isAgree.value = ProcessStatus.REVOKED
+  revokeDialogVisible.value = true
+}
+
+const handleReject = () => {
+  isAgree.value = ProcessStatus.REJECTED
+  examine.value = true
+  // 滚动到审批进度
+  // scrollToExamine()
+}
+
+const loading = ref(false)
+const handleApplyNode = async () => {
+  isAgree.value = ProcessStatus.COMPLETED
+  applyNode()
+}
+
+const applyNode = async () => {
+  if (!User.userInfo?.userId) {
+    return
+  }
+  loading.value = true
+  try {
+    const res = await applyNodeApi({
+      nodeId: props.processInfo.nodeId,
+      processStatus: isAgree.value,
+      description: form.value.comment,
+      loginId: User.userInfo?.userId,
+    })
+    if (res.status) {
+      ElMessage.success('审批成功')
+      form.value.comment = ''
+      emit('applyNode')
+    } else {
+      ElMessage.error(res.msg)
+    }
+  } catch (error) {
+    ElMessage.error('审批失败')
+  } finally {
+    loading.value = false
+  }
+}
 </script>
 
 <style lang="scss" scoped>
@@ -188,6 +354,24 @@ const activities = [
   }
   &:last-child::before {
     display: none;
+  }
+}
+
+:deep(.el-drawer__header) {
+  padding: 20px !important;
+  border-bottom: 1px solid var(--border-dark);
+
+  .el-drawer__title {
+    color: var(--text-primary);
+  }
+}
+
+:deep(.el-overlay) {
+  position: absolute !important;
+  background: none !important;
+
+  .el-drawer__header {
+    margin-bottom: 0;
   }
 }
 </style>
