@@ -73,7 +73,7 @@
           <div
             v-for="col in 15"
             :key="col"
-            class="relative m-1 h-[26px] cursor-pointer rounded"
+            class="relative m-1 h-[26px] cursor-pointer rounded select-none"
             :class="getTimeSlotClass(row, col)"
             @click="onTimeSlotClick(row, col)"
           >

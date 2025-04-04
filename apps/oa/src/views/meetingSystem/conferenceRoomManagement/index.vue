@@ -2,6 +2,8 @@
   <SearchRoomBar
     :meetingDeviceConfigList="meetingDeviceConfigList"
     v-model:searchForm="searchForm"
+    :hasLockBtnAuth="hasLockBtnAuth"
+    :isAllLock="isAllLock"
   />
   <div class="h-[calc(100%-88px)] overflow-y-auto">
     <ConferenceRoomItem
@@ -35,7 +37,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
 
-import { isMobileDevice, recursiveTree } from '@monorepo/utils'
+import { recursiveTree } from '@monorepo/utils'
 
 import {
   listMeetingDeviceConfigApi,
@@ -45,6 +47,7 @@ import { listPageApi } from '@/api/oa-official-manage/meetingRoom'
 import { MeetingRoomItemTransform } from '@/api/oa-official-manage/types/meetingRoomType'
 import { selectUserListRES } from '@/api/sat-basic/types/UserModelTypes'
 import { getUserSelectList } from '@/api/sat-basic/UserModel'
+import { useUserStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 
 import AddOrUpdateConferenceRoom from './components/AddOrUpdateConferenceRoom.vue'
@@ -53,6 +56,7 @@ import ConferenceRoomItemList from './components/ConferenceRoomItemList.vue'
 import InitiateConference from './components/InitiateConference.vue'
 import SearchRoomBar from './components/SearchRoomBar.vue'
 
+const userStore = useUserStore()
 /**
  * 会议室列表
  */
@@ -76,6 +80,32 @@ const getRoomList = async () => {
   }
 }
 getRoomList()
+
+/**
+ * 会议室是否被锁定
+ */
+const hasLockBtnAuth = computed(() => {
+  const userId = userStore.userInfo!.userId
+  return Boolean(
+    userId &&
+      roomList.value.some((e) => {
+        return e.applyUserIds.includes(userId)
+      })
+  )
+})
+
+/**
+ * 是否所有会议都是被锁定状态
+ */
+const isAllLock = computed(() => {
+  const userId = userStore.userInfo!.userId
+  return roomList.value.every((e) => {
+    if (e.applyUserIds.includes(userId)) {
+      return e.lockSign
+    }
+    return true
+  })
+})
 
 /**
  * 搜索条件
