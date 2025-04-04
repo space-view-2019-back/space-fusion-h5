@@ -54,8 +54,8 @@ export function setupPermission() {
     const token = searchParams.get('token')
     if (token) {
       saveToken(token)
-      // const systemId = searchParams.get('systemId')
-      // appStore.setSystemId(systemId as string)
+      const systemId = searchParams.get('systemId')
+      appStore.setSystemId(systemId as string)
       const cleanUrl =
         window.location.pathname + window.location.hash.split('?')[0]
       window.history.replaceState({}, document.title, cleanUrl)
@@ -70,7 +70,7 @@ export function setupPermission() {
       redirectToAuthCenter(window.location.href, {
         centerUrl: import.meta.env.VITE_AUTH_CENTER_URL,
         isLogout: false,
-        systemId: assignList.find((e) => e.name === 'OA系统')?.id,
+        systemId: appStore.systemId,
       })
       NProgress.done()
       return
@@ -87,7 +87,7 @@ export function setupPermission() {
       redirectToAuthCenter(window.location.href, {
         centerUrl: import.meta.env.VITE_AUTH_CENTER_URL,
         isLogout: false,
-        systemId: assignList.find((e) => e.name === 'OA系统')?.id,
+        systemId: appStore.systemId,
       })
       NProgress.done()
       return
@@ -122,7 +122,7 @@ export function setupPermission() {
             redirectToAuthCenter(window.location.href, {
               centerUrl: import.meta.env.VITE_AUTH_CENTER_URL,
               isLogout: false,
-              systemId: assignList.find((e) => e.name === 'OA系统')?.id,
+              systemId: appStore.systemId,
             })
             NProgress.done()
             ElMessage.error('您没有访问权限，请联系管理员')

@@ -19,9 +19,7 @@ interface ImportMetaEnv {
   VITE_APP_WEBSOCKET_URL: string
   /** 认证中心地址和子系统页面地址 */
   VITE_AUTH_CENTER_URL: string
-  VITE_TODO_URL: string
   VITE_TODO_PORT: string
-  VITE_OA_URL: string
   VITE_OA_PORT: string
 }
 

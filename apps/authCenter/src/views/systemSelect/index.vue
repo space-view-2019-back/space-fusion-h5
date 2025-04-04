@@ -72,24 +72,32 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted } from 'vue'
+import { onBeforeMount, ref } from 'vue'
 
-import { useRouter } from 'vue-router'
-
-import { assignList, getToken } from '@monorepo/auth'
+import { getToken } from '@monorepo/auth'
 import { SvgIcon } from '@monorepo/svgIcon'
 import { Button, Popover } from '@monorepo/ui'
 
-import { SystemVo } from '@/api/sat-basic/System'
+import { assignListApi, SystemVo } from '@/api/sat-basic/System'
 import avatarUrl from '@/assets/images/avatar.png'
 import logoUrl from '@/assets/images/logo.png'
 import { useUserStore } from '@/store'
 
 const userStore = useUserStore()
-const apps = assignList as SystemVo[]
+const apps = ref<SystemVo[]>([])
 
+async function getAssignList() {
+  const { status, info } = await assignListApi()
+  if (status) {
+    apps.value = info
+  }
+}
+
+onBeforeMount(async () => {
+  await getAssignList()
+})
 const handleSelectSystem = async (app: SystemVo) => {
-  const systemUrl = import.meta.env.VITE_OA_URL
+  const systemUrl = app.url
   const systemId = app.id as string
   const token = getToken()!
   window.open(

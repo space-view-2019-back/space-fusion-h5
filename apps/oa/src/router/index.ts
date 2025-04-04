@@ -9,7 +9,7 @@ export const constantRoutes: RouteRecordRaw[] = [
   {
     path: '/',
     component: Layout,
-    redirect: '/dashboard',
+    redirect: '/meetingSystem',
     children: [],
   },
   {

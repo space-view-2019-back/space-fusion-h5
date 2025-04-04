@@ -13,15 +13,14 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeMount, ref } from 'vue'
+import { ref } from 'vue'
 
-import { BaseDialog, TabPane, Tabs } from '@monorepo/ui'
+import { TabPane, Tabs } from '@monorepo/ui'
 
 import { useMeetingSystemStoreHook } from '@/store/modules/meetingSystem'
 
 import BlockPicker from './components/BlockPicker.vue'
 import ConferenceManagement from './conferenceManagement/index.vue'
-// import Home from './components/Home.vue'
 import ConferenceRoomManagement from './conferenceRoomManagement/index.vue'
 
 // 标签页激活状态

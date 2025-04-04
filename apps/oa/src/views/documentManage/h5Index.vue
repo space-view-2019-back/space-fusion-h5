@@ -1,19 +1,10 @@
 <template>
   <div class="treat-info h5-document-manage h-full w-full overflow-y-auto">
     <div class="h-full overflow-y-auto" v-if="isLogin && processInfo">
-      <SendDocumentPreview
-        v-if="sendInfoVisible"
-        :visible="sendInfoVisible"
-        :processInfo="processInfo"
-        :nodeId="nodeId"
-        @preview="handlePreview"
-        @apply-node-success="handleApplyNodeSuccess"
-        confirmDialogWidth="90%"
-      />
-
-      <ReadDocInfoPreview
-        v-if="treatInfoVisible"
-        :visible="treatInfoVisible"
+      <component
+        :is="currentComponent"
+        v-if="templateType !== -1"
+        :visible="true"
         :processInfo="processInfo"
         :nodeId="nodeId"
         @preview="handlePreview"
@@ -34,7 +25,13 @@
 <script lang="ts" setup>
 import * as DD from 'dingtalk-jsapi'
 
-import { onBeforeMount, onMounted, ref } from 'vue'
+import {
+  defineAsyncComponent,
+  onBeforeMount,
+  onMounted,
+  ref,
+  shallowRef,
+} from 'vue'
 
 import { useRoute } from 'vue-router'
 
@@ -48,8 +45,20 @@ import { ROUTES_KEY, SYSTEM_ID_KEY, USER_INFO_KEY } from '@/enums/CacheEnum'
 import { useUserStore } from '@/store'
 
 import Preview from './components/Preview.vue'
-import ReadDocInfoPreview from './components/ReadDocInfoPreview.vue'
-import SendDocumentPreview from './components/SendDocumentPreview.vue'
+
+// 动态导入组件
+const SendDocumentPreview = defineAsyncComponent(
+  () => import('./components/SendDocumentPreview.vue')
+)
+const ReadDocInfoPreview = defineAsyncComponent(
+  () => import('./components/ReadDocInfoPreview.vue')
+)
+const MeetingPreview = defineAsyncComponent(
+  () => import('./components/meeting/MeetingPreview.vue')
+)
+
+// 使用shallowRef优化性能
+const currentComponent = shallowRef()
 
 async function initDD() {
   const userStore = useUserStore()
@@ -112,8 +121,7 @@ const setRem = () => {
 const isLogin = ref(false)
 
 // 详情
-const treatInfoVisible = ref(false)
-const sendInfoVisible = ref(false)
+const templateType = ref(-1)
 // @ts-ignore
 const processInfo = ref<getSendDetailRES>({
   obj: {},
@@ -124,6 +132,7 @@ const processInfo = ref<getSendDetailRES>({
 const nodeId = ref('')
 const handleDetail = async (processId: string) => {
   const res = await getSendDetailApi(processId)
+  // ElMessage.info(JSON.stringify(res))
   nodeId.value = processId
   if (res.status) {
     if (res.info.obj.files) {
@@ -134,10 +143,21 @@ const handleDetail = async (processId: string) => {
     // @ts-ignore
     res.info.department = res.info.submitUser.department
     processInfo.value = res.info
-    if (processInfo.value.templateType == 0) {
-      sendInfoVisible.value = true
-    } else {
-      treatInfoVisible.value = true
+    templateType.value = res.info.templateType
+
+    // 根据模板类型设置当前组件
+    switch (templateType.value) {
+      case 0:
+        currentComponent.value = SendDocumentPreview
+        break
+      case 1:
+        currentComponent.value = ReadDocInfoPreview
+        break
+      case 2:
+        currentComponent.value = MeetingPreview
+        break
+      default:
+        currentComponent.value = null
     }
   }
 }

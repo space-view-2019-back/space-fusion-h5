@@ -109,13 +109,12 @@ document.addEventListener('visibilitychange', async () => {
   urlParams = new URLSearchParams(window.location.search)
   redirectUrl = urlParams.get('redirect')
   isLogout = urlParams.get('isLogout')
-  systemId =
-    assignList.find((item) => redirectUrl?.includes(item.devUrl))?.id || ''
+  systemId = urlParams.get('systemId') || ''
 
   if (isLogout) return
 
   if (document.visibilityState === 'visible') {
-    if (redirectUrl && getToken()) {
+    if (redirectUrl && systemId && getToken()) {
       redirectToTargetWithToken()
     } else {
       await handleUserRouting()

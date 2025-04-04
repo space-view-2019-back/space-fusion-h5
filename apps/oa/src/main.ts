@@ -41,23 +41,28 @@ app
   })
   .use(IconsPlugin)
 
-document.addEventListener('visibilitychange', async () => {
-  const userStore = useUserStore()
-  if (document.visibilityState === 'visible') {
-    if (getToken()) {
-      await userStore.getUserInfo()
-    } else {
-      userStore.logout().then(() => {
-        clearToken()
-        const systemId = useAppStore().systemId
-        redirectToAuthCenter(window.location.href, {
-          centerUrl: import.meta.env.VITE_AUTH_CENTER_URL,
-          isLogout: true,
-          systemId: systemId,
-        })
-      })
-    }
-  }
-})
+/**
+ * 监听页面可见性变化，如果页面可见，则获取用户信息，
+ * 获取失败时，跳转至登录页面
+ */
+
+// document.addEventListener('visibilitychange', async () => {
+//   const userStore = useUserStore()
+//   if (document.visibilityState === 'visible') {
+//     if (getToken()) {
+//       await userStore.getUserInfo()
+//     } else {
+//       userStore.logout().then(() => {
+//         clearToken()
+//         const systemId = useAppStore().systemId
+//         redirectToAuthCenter(window.location.href, {
+//           centerUrl: import.meta.env.VITE_AUTH_CENTER_URL,
+//           isLogout: true,
+//           systemId: systemId,
+//         })
+//       })
+//     }
+//   }
+// })
 
 app.mount('#app')
