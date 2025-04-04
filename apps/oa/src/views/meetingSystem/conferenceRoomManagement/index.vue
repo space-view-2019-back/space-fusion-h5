@@ -1,52 +1,35 @@
 <template>
-  <!-- PC端版本 -->
-  <template v-if="!isMobile">
-    <SearchRoomBar
-      :meetingDeviceConfigList="meetingDeviceConfigList"
-      v-model:searchForm="searchForm"
-    />
-    <div class="h-[calc(100%-88px)] overflow-y-auto">
-      <ConferenceRoomItem
-        v-for="item in computedRoomList"
-        :key="item.id"
-        :roomDetails="item"
-        :userMaps="userMaps"
-        :userSelectList="userSelectList"
-        :meetingDeviceConfigList="meetingDeviceConfigList"
-      />
-    </div>
-
-    <AddOrUpdateConferenceRoom
-      :userSelectList="userSelectList"
-      :meetingDeviceConfigList="meetingDeviceConfigList"
-      @refresh="getRoomList"
-    />
-    <InitiateConference
-      :userSelectList="userSelectList"
-      :meetingDeviceConfigList="meetingDeviceConfigList"
-      :userMaps="userMaps"
-    />
-    <ConferenceRoomItemList
-      :roomList="roomList"
+  <SearchRoomBar
+    :meetingDeviceConfigList="meetingDeviceConfigList"
+    v-model:searchForm="searchForm"
+  />
+  <div class="h-[calc(100%-88px)] overflow-y-auto">
+    <ConferenceRoomItem
+      v-for="item in computedRoomList"
+      :key="item.id"
+      :roomDetails="item"
       :userMaps="userMaps"
       :userSelectList="userSelectList"
       :meetingDeviceConfigList="meetingDeviceConfigList"
     />
-  </template>
+  </div>
 
-  <!-- 移动端版本 -->
-  <template v-else>
-    <SearchRoomBarMobile />
-    <div class="mobile-room-list">
-      <ConferenceRoomItemMobile
-        v-for="item in roomList"
-        :key="item.id"
-        :roomDetails="item"
-      />
-    </div>
-
-    <AddOrUpdateConferenceRoomMobile />
-  </template>
+  <AddOrUpdateConferenceRoom
+    :userSelectList="userSelectList"
+    :meetingDeviceConfigList="meetingDeviceConfigList"
+    @refresh="getRoomList"
+  />
+  <InitiateConference
+    :userSelectList="userSelectList"
+    :meetingDeviceConfigList="meetingDeviceConfigList"
+    :userMaps="userMaps"
+  />
+  <ConferenceRoomItemList
+    :roomList="roomList"
+    :userMaps="userMaps"
+    :userSelectList="userSelectList"
+    :meetingDeviceConfigList="meetingDeviceConfigList"
+  />
 </template>
 
 <script setup lang="ts">
@@ -65,15 +48,10 @@ import { getUserSelectList } from '@/api/sat-basic/UserModel'
 import eventbus from '@/utils/eventbus'
 
 import AddOrUpdateConferenceRoom from './components/AddOrUpdateConferenceRoom.vue'
-import AddOrUpdateConferenceRoomMobile from './components/AddOrUpdateConferenceRoomMobile.vue'
 import ConferenceRoomItem from './components/ConferenceRoomItem.vue'
 import ConferenceRoomItemList from './components/ConferenceRoomItemList.vue'
-import ConferenceRoomItemMobile from './components/ConferenceRoomItemMobile.vue'
 import InitiateConference from './components/InitiateConference.vue'
 import SearchRoomBar from './components/SearchRoomBar.vue'
-import SearchRoomBarMobile from './components/SearchRoomBarMobile.vue'
-
-const isMobile = isMobileDevice()
 
 /**
  * 会议室列表
@@ -87,6 +65,8 @@ const getRoomList = async () => {
   if (status) {
     roomList.value = info.records.map((item) => ({
       ...item,
+      startTime: '',
+      endTime: '',
       responsibleUserIds: JSON.parse(item.responsibleUserIds || '[]'),
       applyUserIds: JSON.parse(item.applyUserIds || '[]'),
       applyCopyUserIds: JSON.parse(item.applyCopyUserIds || '[]'),
@@ -121,15 +101,28 @@ const computedRoomList = computed(() => {
     return isNameMatch && isDeviceMatch
   })
 })
-
+// 添加一个ref来保存定时器ID
+const timer = shallowRef<number | null>(null)
 onMounted(() => {
   eventbus.$on('updateRoomList', () => {
-    console.log('updateRoomList')
     getRoomList()
   })
+
+  // 设置定时刷新，每10分钟刷新一次
+  timer.value = setInterval(
+    () => {
+      getRoomList()
+    },
+    10 * 60 * 1000
+  )
 })
 onBeforeUnmount(() => {
   eventbus.$off('updateRoomList')
+  // 组件销毁时清除定时器
+  if (timer.value) {
+    clearInterval(timer.value)
+    timer.value = null
+  }
 })
 
 /**
@@ -172,11 +165,3 @@ const getAllUserMap = async () => {
 }
 getAllUserMap()
 </script>
-
-<style lang="scss" scoped>
-.mobile-room-list {
-  height: calc(100% - 120px);
-  overflow-y: auto;
-  padding: 12px;
-}
-</style>

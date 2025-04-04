@@ -65,8 +65,8 @@ const getTeamList = async () => {
   }
 }
 
-const appStore = useAppStore()
-appStore.getSatelliteGroup()
+// const appStore = useAppStore()
+// appStore.getSatelliteGroup()
 
 async function init() {
   await getUserList()

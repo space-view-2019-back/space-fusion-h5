@@ -64,10 +64,9 @@
       />
     </FormItem>
     <FormItem label="承办部门" required prop="chargeDeptId" showType="dialog">
-      <Cascader
+      <SelectV2
         v-model="form.chargeDeptId"
         :options="deptList"
-        :show-all-levels="false"
         filterable
         class="ml-auto !w-1/2"
       />
@@ -91,19 +90,62 @@
         class="ml-auto !w-1/2"
       />
     </FormItem>
+
+    <template v-for="(item, index) in meetingTemplate" :key="item.id">
+      <FormItem
+        :label="item.nodeName"
+        :prop="item.required ? `templateList[${index}].leader` : ''"
+        show-type="dialog"
+        :rules="
+          item.required
+            ? [
+                {
+                  required: true,
+                  message: '请选择',
+                  validator: getValidator(item),
+                },
+              ]
+            : []
+        "
+        v-if="
+          item.nodeType == NodeType.APPROVER_SINGLE ||
+          item.nodeType == NodeType.APPROVER_MULTIPLE
+        "
+      >
+        <Cascader
+          v-model="item.leader"
+          filterable
+          class="w-full"
+          :clearable="true"
+          :options="MSStore.userSelect"
+          :multiple="true"
+          :showAllLevels="false"
+          :collapseTags="true"
+          size="large"
+          :max-collapse-tags="3"
+          :props="{
+            multiple: item.nodeType == NodeType.APPROVER_MULTIPLE,
+          }"
+          @change="handleChange($event, item)"
+        />
+      </FormItem>
+    </template>
+
     <FormItem label="通知方式" required prop="notifyWay" showType="dialog">
       <Select
         v-model="form.notifyWay"
         placeholder="请选择"
         class="ml-auto max-w-1/2"
       >
-        <SelectOption label="钉钉通知" :value="1" />
+        <SelectOption label="钉钉通知" :value="0" />
       </Select>
     </FormItem>
     <FormItem label="通知时机" required prop="warnWays" showType="dialog">
       <Select
         v-model="form.warnWays"
         placeholder="请选择"
+        tag-type="primary"
+        multiple
         class="ml-auto max-w-1/2"
       >
         <SelectOption
@@ -188,9 +230,8 @@
       v-if="form.whetherInSecret && form.whetherVideo"
     >
       <DatePicker
-        readonly
         class="ml-auto !w-1/2"
-        :model-value="form.unionDebugTime"
+        v-model="form.unionDebugTime"
         type="datetime"
         placeholder="请选择"
         format="YYYY-MM-DD HH:mm:ss"
@@ -242,19 +283,20 @@
         form.unionDebugType ===
         UnionDebugTypeEnum.ACADEMY_INFO_CENTER_DOCKING_DEBUGGING
       "
-      class="rounded-lg bg-(--fill-dark) p-4 pl-12"
+      class="rounded-lg bg-(--fill-base) p-4 pl-12"
       label=""
       label-width="0"
     >
       <FormItem
         label="联调时间"
-        prop="unionDebugMeetingRecordDTO.unionDebugTime"
+        prop="unionDebugTime"
         class="w-full"
         showType="dialog"
       >
         <DatePicker
           class="ml-auto !w-1/2"
-          v-model="form.unionDebugMeetingRecordDTO.unionDebugTime"
+          readonly
+          :model-value="form.unionDebugTime"
           type="datetime"
           placeholder="请选择"
           format="YYYY-MM-DD HH:mm:ss"
@@ -264,7 +306,7 @@
       <!-- 开会时间 -->
       <FormItem
         label="开会时间"
-        prop="unionDebugMeetingRecordDTO.timeRange"
+        prop="timeRange"
         class="w-full"
         showType="dialog"
       >
@@ -272,8 +314,8 @@
           <DatePicker
             readonly
             class="!w-full"
-            v-model="form.unionDebugMeetingRecordDTO.timeRange"
             type="datetimerange"
+            :model-value="form.roomDetails.timeRange"
             placeholder="请选择"
             format="YYYY-MM-DD HH:mm:ss"
             value-format="YYYY-MM-DD HH:mm:ss"
@@ -282,12 +324,12 @@
       </FormItem>
       <FormItem
         label="会议名称"
-        prop="unionDebugMeetingRecordDTO.subject"
+        prop="subject"
         class="w-full"
         showType="dialog"
       >
         <Input
-          v-model="form.unionDebugMeetingRecordDTO.subject"
+          :model-value="form.subject"
           class="ml-auto max-w-1/2"
           placeholder="请输入"
         />
@@ -312,11 +354,11 @@
         label="双流情况"
         required
         class="w-full"
-        prop="unionDebugMeetingRecordDTO.doubleStreamType"
+        prop="doubleStreamType"
         showType="dialog"
       >
         <RadioGroup
-          v-model="form.unionDebugMeetingRecordDTO.doubleStreamType"
+          :model-value="form.doubleStreamType"
           class="ml-auto max-w-1/2"
         >
           <Radio
@@ -419,19 +461,20 @@
         form.unionDebugType ===
         UnionDebugTypeEnum.SHENZHEN_ACADEMY_DOCKING_DEBUGGING
       "
-      class="rounded-lg bg-(--fill-dark) p-4 pl-12"
+      class="rounded-lg bg-(--fill-base) p-4 pl-12"
       label=""
       label-width="0"
     >
       <FormItem
         label="联调时间"
-        prop="unionDebugMeetingRecordDTO.unionDebugTime"
+        prop="unionDebugTime"
         class="w-full"
         showType="dialog"
       >
         <DatePicker
           class="ml-auto !w-1/2"
-          v-model="form.unionDebugMeetingRecordDTO.unionDebugTime"
+          readonly
+          :model-value="form.unionDebugTime"
           type="datetime"
           placeholder="请选择"
           format="YYYY-MM-DD HH:mm:ss"
@@ -440,27 +483,31 @@
       </FormItem>
       <FormItem
         label="开会时间"
-        prop="unionDebugMeetingRecordDTO.timeRange"
+        prop="timeRange"
         class="w-full"
         showType="dialog"
       >
-        <BlockPicker
-          readonly
-          class="ml-auto !w-1/2"
-          :model-value="form.unionDebugMeetingRecordDTO.timeRange"
-          placeholder="请选择"
-          format="YYYY-MM-DD HH:mm:ss"
-          value-format="YYYY-MM-DD HH:mm:ss"
-        />
+        <div class="ml-auto !w-1/2">
+          <DatePicker
+            readonly
+            class="!w-full"
+            type="datetimerange"
+            :model-value="form.roomDetails.timeRange"
+            placeholder="请选择"
+            format="YYYY-MM-DD HH:mm:ss"
+            value-format="YYYY-MM-DD HH:mm:ss"
+          />
+        </div>
       </FormItem>
       <FormItem
         label="会议名称"
-        prop="unionDebugMeetingRecordDTO.subject"
+        prop="subject"
         class="w-full"
         showType="dialog"
       >
         <Input
-          v-model="form.unionDebugMeetingRecordDTO.subject"
+          readonly
+          :model-value="form.subject"
           class="ml-auto max-w-1/2"
           placeholder="请输入"
         />
@@ -483,6 +530,7 @@
       </FormItem>
       <FormItem
         label="双流情况"
+        class="w-full"
         required
         prop="unionDebugMeetingRecordDTO.doubleStreamType"
         showType="dialog"
@@ -511,6 +559,7 @@
       <FormItem
         label="参会人数"
         required
+        class="w-full"
         prop="unionDebugMeetingRecordDTO.participantNumber"
         showType="dialog"
       >
@@ -522,6 +571,7 @@
       <FormItem
         label="是否需要桌签"
         required
+        class="w-full"
         prop="unionDebugMeetingRecordDTO.needDeskSign"
         showType="dialog"
       >
@@ -535,6 +585,7 @@
       <FormItem
         label="深圳东方红联系人及电话"
         required
+        class="w-full"
         prop="unionDebugMeetingRecordDTO.szDongfanghongContactAndPhone"
         showType="dialog"
       >
@@ -564,7 +615,7 @@
     </FormItem>
     <FormItem
       v-if="form.whetherSuperiorLeadersVisit"
-      class="rounded-lg bg-(--fill-base) p-4"
+      class="rounded-lg bg-(--fill-base) p-4 pl-12"
       label=""
       label-width="0"
     >
@@ -639,10 +690,13 @@
         prop="meetingReceptionDTO.visitTime"
         showType="dialog"
       >
-        <Input
+        <DatePicker
+          class="ml-auto !w-1/2"
           v-model="form.meetingReceptionDTO.visitTime"
-          class="ml-auto max-w-1/2"
-          placeholder="例如：2024年10月24日9:00"
+          type="datetime"
+          placeholder="请选择"
+          format="YYYY-MM-DD HH:mm:ss"
+          value-format="YYYY-MM-DD HH:mm:ss"
         />
       </FormItem>
       <FormItem
@@ -660,7 +714,6 @@
       </FormItem>
     </FormItem>
     <!-- 是否上级领导来访 end -->
-
     <FormItem label="备注" prop="remark" showType="dialog">
       <Input
         class="ml-auto max-w-1/2"
@@ -691,10 +744,12 @@ import {
   RadioGroup,
   Select,
   SelectOption,
+  SelectV2,
   Switch,
 } from '@monorepo/ui'
 
 import { MeetingDeviceConfig } from '@/api/oa-official-manage/meetingCommom'
+import { GetTemplateConfigRES } from '@/api/oa-official-manage/types/documentManageModel'
 import {
   DoubleStreamTypeEnum,
   UnionDebugTypeEnum,
@@ -702,8 +757,10 @@ import {
 } from '@/api/oa-official-manage/types/meetingRoomType'
 import { deptListApi } from '@/api/sat-basic/dept'
 import { selectUserListRES } from '@/api/sat-basic/types/UserModelTypes'
+import { useMeetingSystemStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 
+import { NodeType } from '../enum/index'
 import ConferenceRoomItem from './ConferenceRoomItem.vue'
 
 const props = defineProps({
@@ -723,7 +780,13 @@ const props = defineProps({
     type: Object,
     required: true,
   },
+  meetingTemplate: {
+    type: Array as PropType<GetTemplateConfigRES[]>,
+    default: () => [],
+  },
 })
+
+const MSStore = useMeetingSystemStore()
 
 const cascaderProps = { multiple: true }
 
@@ -731,6 +794,7 @@ const formRef = ref<any>(null)
 
 const rules: any = {
   subject: [{ required: true, message: '请输入会议主题' }],
+  topic: [{ required: true, message: '请输入会议指引' }],
   hostUserId: [{ required: true, message: '请选择主持人' }],
   meetingJoinUserIdsList: [{ required: true, message: '请选择参会人员' }],
   chargeDeptId: [{ required: true, message: '请选择承办部门' }],
@@ -746,7 +810,7 @@ const rules: any = {
   roomDetails: [{ required: true, message: '请选择会议室' }],
   unionDebugType: [{ required: true, message: '请选择联调记录' }],
   unionDebugMeetingRecordDTO: {
-    timeRange: [{ required: true, message: '请选择开会时间' }],
+    // timeRange: [{ required: true, message: '请选择开会时间' }],
     subject: [{ required: true, message: '请输入会议名称' }],
     secretLevel: [{ required: true, message: '请选择会议密级' }],
     doubleStreamType: [{ required: true, message: '请选择双流情况' }],
@@ -783,6 +847,19 @@ const rules: any = {
     { required: true, message: '请选择是否上级领导来访' },
   ],
 }
+
+// 在 script 部分
+const getValidator = (item: GetTemplateConfigRES) => {
+  return (rule: unknown, value: unknown, callback: (error?: Error) => void) => {
+    // @ts-ignore
+    if (Array.isArray(item.leader) && item.leader?.length) {
+      callback()
+    } else {
+      callback(new Error('请选择'))
+    }
+  }
+}
+
 const deptList = ref<CascaderProps[]>([])
 const getDeptList = async () => {
   const { status, info } = await deptListApi()
@@ -804,6 +881,46 @@ const openConferenceRoomItemList = () => {
   setTimeout(() => {
     eventbus.$emit('setTimeRange')
   }, 100)
+}
+
+function findUser(data: any, path: any) {
+  let currentLevel = data
+  let targetNode = null
+  for (const value of path) {
+    targetNode = currentLevel.find((node: any) => node.value === value)
+    if (!targetNode) {
+      return null
+    }
+    if (targetNode.children) {
+      currentLevel = targetNode.children
+    } else {
+      // 检查是否还有后续路径需要处理
+      if (value !== path[path.length - 1]) {
+        return null
+      }
+    }
+  }
+  return targetNode ? targetNode : null
+}
+
+const handleChange = (val: any, item: any) => {
+  if (item.nodeType == NodeType.APPROVER_SINGLE) {
+    if (val.length) {
+      const user = findUser(MSStore.userSelect, val)
+      item.handleInfos = [user]
+    } else {
+      item.handleInfos = []
+    }
+  }
+  if (item.nodeType == NodeType.APPROVER_MULTIPLE) {
+    if (val.length && Array.isArray(val[0])) {
+      item.handleInfos = val.map((item: any) =>
+        findUser(MSStore.userSelect, item)
+      )
+    } else {
+      item.handleInfos = []
+    }
+  }
 }
 
 defineExpose({

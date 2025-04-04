@@ -1,6 +1,10 @@
 import axios from '@/utils/request'
 
-import { ListPageData, MeetingRoomItem } from './types/meetingRoomType'
+import {
+  ListPageData,
+  LockMeetingType,
+  MeetingRoomItem,
+} from './types/meetingRoomType'
 
 /**
  * 分页查询会议室信息
@@ -24,4 +28,20 @@ export const saveMeetingRoomApi = (data: MeetingRoomItem) => {
  */
 export const saveMeetingApi = (data: any) => {
   return axios.postJson('/oa-official-manage/meeting/saveMeeting', data)
+}
+
+/**
+ * 一键锁会或者解锁
+ */
+export const lockMeetingApi = (data: LockMeetingType) => {
+  return axios.postJson('/oa-official-manage/meetingRoom/lockMeeting', data)
+}
+
+/**
+ * 删除会议室
+ */
+export const removeMeetingRoomApi = (meetingRoomId: string) => {
+  return axios.postJson('/oa-official-manage/meetingRoom/remove', {
+    meetingRoomId,
+  })
 }

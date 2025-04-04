@@ -13,6 +13,7 @@
     :disabled="props.disabled"
     :value-key="props.valueKey"
     :clearable="props.clearable"
+    :tag-type="props.tagType"
     :collapse-tags="props.collapseTags"
     :collapse-tags-tooltip="props.collapseTagsTooltip"
     :multi-line="props.multiLine"
@@ -106,7 +107,7 @@ interface Props {
   fitInputWidth?: boolean
   suffixIcon?: string | Component
   suffixTransition?: boolean
-  tagType?: string
+  tagType?: 'primary' | 'success' | 'warning' | 'danger' | 'info'
   validateEvent?: boolean
   placement?: string
 }

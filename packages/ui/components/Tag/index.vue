@@ -44,7 +44,7 @@ export default defineComponent({
     // 标签类型
     type: {
       type: String as () => TagProps['type'],
-      default: '',
+      default: 'primary',
     },
     // 是否可关闭
     closable: {

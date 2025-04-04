@@ -3,10 +3,10 @@
     <!-- 使用 Tabs 和 TabPane 组件替代自定义标签页 -->
     <Tabs v-model="activeTab" class="h-full">
       <TabPane label="会议室管理" name="conferenceRoom" class="h-full">
-        <ConferenceRoomManagement />
+        <ConferenceRoomManagement v-if="activeTab === 'conferenceRoom'" />
       </TabPane>
       <TabPane label="会议管理" name="conference" class="h-full">
-        <ConferenceManagement />
+        <ConferenceManagement v-if="activeTab === 'conference'" />
       </TabPane>
     </Tabs>
   </div>

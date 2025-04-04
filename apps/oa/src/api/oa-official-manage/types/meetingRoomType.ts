@@ -16,14 +16,15 @@ export interface MeetingRoomItem {
   applyUserIds: string
   applyCopyUserIds: string
   meetingVoList: MeetingVo[]
-  status: MeetingRoomStatusEnum
   needApply: boolean
   location: string
   remark: string
   meetingRoomDeviceIds: string
   serviceStaffUserIds: string
+  lockSign: boolean
   // 临时
   timeRange?: string[]
+  [key: string]: any
 }
 
 export interface MeetingRoomItemTransform {
@@ -35,7 +36,6 @@ export interface MeetingRoomItemTransform {
   responsibleUserIds: string[]
   applyUserIds: string[]
   applyCopyUserIds: string[]
-  status: MeetingRoomStatusEnum
   meetingVoList: MeetingVo[]
   needApply: boolean
   location: string
@@ -44,8 +44,10 @@ export interface MeetingRoomItemTransform {
   serviceStaffUserIds: string[]
   startTime: string
   endTime: string
+  lockSign: boolean
   // 临时
   timeRange?: string[]
+  [key: string]: any
 }
 
 export interface MeetingVo {
@@ -80,4 +82,15 @@ export enum WarnWaysEnum {
   BEFORE_TWO_HOUR = 4,
   BEFORE_ONE_DAY = 5,
   BEFORE_TWO_DAY = 6,
+}
+
+export interface LockMeetingType {
+  lockType: LockTypeEnum
+  meetingRoomIdList: string[]
+  lockSign: boolean
+}
+
+export enum LockTypeEnum {
+  LOCK_APPOINT_ROOM = 0,
+  LOCK_UNDER_NAME = 1,
 }

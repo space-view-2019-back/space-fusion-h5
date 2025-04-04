@@ -18,21 +18,33 @@
     >
       <template #prefix>设备配置</template>
     </SelectV2>
-    <Button type="info" class="ml-auto" @click="openAddOrUpdateConferenceRoom">
+    <Button
+      type="info"
+      class="ml-auto"
+      @click="openAddOrUpdateConferenceRoom"
+      v-if="hasAuth('编辑', useRoute()) && !hiddenAddBtn"
+    >
       添加会议室
     </Button>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, PropType, ref, watch } from 'vue'
+import { computed, PropType } from 'vue'
+
+import { useRoute } from 'vue-router'
 
 import { Button, Input, SelectV2 } from '@monorepo/ui'
 
 import { MeetingDeviceConfig } from '@/api/oa-official-manage/meetingCommom'
+import { hasAuth } from '@/directive/vAuth'
 import eventbus from '@/utils/eventbus'
 
 const props = defineProps({
+  hiddenAddBtn: {
+    type: Boolean,
+    default: false,
+  },
   meetingDeviceConfigList: {
     type: Array as PropType<MeetingDeviceConfig[]>,
     default: () => [],

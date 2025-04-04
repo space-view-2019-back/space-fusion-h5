@@ -228,9 +228,9 @@ const updateMockData = () => {
         dayjs(item.endTime).hour(8).minute(0).second(0),
         'minute'
       )
-      const index = minutesDiff / 15 + 1
-      const endIndex = endMinutesDiff / 15
-      for (let i = index; i <= endIndex; i++) {
+      const index = Math.floor(minutesDiff / 15)
+      const endIndex = Math.floor(endMinutesDiff / 15)
+      for (let i = index; i <= endIndex - 1; i++) {
         occupiedMaps[i] = item
       }
     }
@@ -465,12 +465,17 @@ const onTimeSlotClick = (row, col) => {
   }
   // 已有开始和结束时间
   else if (selectionState.value === 'selecting-end') {
-    const startRow = parseInt(startSlot.value.split('-')[0])
-    const startHourIndex = parseInt(startSlot.value.split('-')[1])
-    const currentEndRow = parseInt(endSlot.value.split('-')[0])
-    const currentEndHourIndex = parseInt(endSlot.value.split('-')[1])
-    const newEndRow = row
-    const newEndHourIndex = col - 1
+    // 如果点击时间早于开始时间，则将当前点击作为开始时间，原开始时间作为结束时间
+    // 点击的是2行13列，则slotKey = '2-12'
+    // startSlot.value = '3-12'
+    // endSlot.value = '4-12'
+    console.log(startSlot.value, endSlot.value, slotKey)
+    const startRow = parseInt(startSlot.value.split('-')[0]) // 3
+    const startHourIndex = parseInt(startSlot.value.split('-')[1]) // 12
+    const currentEndRow = parseInt(endSlot.value.split('-')[0]) // 4
+    const currentEndHourIndex = parseInt(endSlot.value.split('-')[1]) // 12
+    const newEndRow = row // 2
+    const newEndHourIndex = col - 1 // 12
 
     // 检查新点击的时间是否在已选择的时间范围内
     const isInSelectedRange =
@@ -478,8 +483,7 @@ const onTimeSlotClick = (row, col) => {
         newEndHourIndex < currentEndHourIndex) ||
       (newEndHourIndex === startHourIndex &&
         newEndRow > startRow &&
-        newEndRow < currentEndRow) ||
-      (newEndHourIndex === currentEndHourIndex && newEndRow < currentEndRow)
+        newEndRow < currentEndRow)
 
     if (isInSelectedRange) {
       // 如果点击时间在已选择范围内，检查是否包含已占用的时间槽
@@ -705,16 +709,15 @@ const setTimeRange = (start, end) => {
   }
 }
 
-// 监听 modelValue 变化，实现回显
-// watch(
-//   () => props.modelValue,
-//   (newValue) => {
-//     if (newValue && newValue.start && newValue.end) {
-//       setTimeRange(newValue.start, newValue.end)
-//     }
-//   },
-//   { deep: true, immediate: true }
-// )
+// 监听 meetingVoList 变化，实现回显
+watch(
+  () => props.roomDetails.meetingVoList,
+  () => {
+    updateMockData()
+    resetSelection()
+  },
+  { deep: true }
+)
 
 const currentMeetingRoomId = computed(() => {
   return meetingSystemStore.currentMeetingRoomId
@@ -760,9 +763,14 @@ onMounted(() => {
       resetSelection()
     }
   })
+  eventbus.$on('resetBlockPicker', () => {
+    updateMockData()
+    resetSelection()
+  })
 })
 onBeforeUnmount(() => {
   eventbus.$off('setTimeRange')
+  eventbus.$off('resetBlockPicker')
 })
 
 // 重置选择

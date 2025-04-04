@@ -23,6 +23,7 @@
               class="h-[100px] w-[100px] rounded-md"
             />
             <Upload
+              v-if="hasEditAuth"
               ref="uploadRef"
               class="ml-4 max-w-1/2"
               v-model:file-list="fileList"
@@ -46,6 +47,7 @@
         </FormItem>
         <FormItem label="会议室名称" required prop="name" showType="dialog">
           <Input
+            :disabled="!hasEditAuth"
             v-model="form.name"
             class="ml-auto max-w-1/2"
             placeholder="请输入会议室名称"
@@ -53,6 +55,7 @@
         </FormItem>
         <FormItem label="会议室位置" required prop="location" showType="dialog">
           <Input
+            :disabled="!hasEditAuth"
             class="ml-auto max-w-1/2"
             v-model="form.location"
             placeholder="请输入会议室位置"
@@ -65,6 +68,7 @@
           showType="dialog"
         >
           <InputNumber
+            :disabled="!hasEditAuth"
             class="ml-auto max-w-1/2"
             v-model="form.chairNum"
             :min="1"
@@ -79,6 +83,7 @@
           showType="dialog"
         >
           <SelectV2
+            :disabled="!hasEditAuth"
             v-model="form.meetingRoomDeviceIds"
             class="ml-auto max-w-1/2"
             :options="meetingDeviceConfigList"
@@ -92,6 +97,7 @@
         </FormItem>
         <FormItem label="内网IP地址" showType="dialog">
           <Input
+            :disabled="!hasEditAuth"
             class="ml-auto max-w-1/2"
             v-model="form.internalIpAddress"
             placeholder="请输入内网IP地址"
@@ -104,6 +110,7 @@
           showType="dialog"
         >
           <Cascader
+            :disabled="!hasEditAuth"
             v-model="form.responsibleUserIds"
             :options="userSelectList"
             :props="cascaderProps"
@@ -122,6 +129,7 @@
           showType="dialog"
         >
           <Cascader
+            :disabled="!hasEditAuth"
             v-model="form.applyCopyUserIds"
             :options="userSelectList"
             :props="cascaderProps"
@@ -139,6 +147,7 @@
           showType="dialog"
         >
           <Cascader
+            :disabled="!hasEditAuth"
             v-model="form.serviceStaffUserIds"
             :options="userSelectList"
             :props="cascaderProps"
@@ -152,6 +161,7 @@
         </FormItem>
         <FormItem label="需要审批" prop="needApply" showType="dialog">
           <Switch
+            :disabled="!hasEditAuth"
             class="ml-auto max-w-1/2"
             v-model="form.needApply"
             :active-value="true"
@@ -168,6 +178,7 @@
           showType="dialog"
         >
           <Cascader
+            :disabled="!hasEditAuth"
             v-model="form.applyUserIds"
             :options="userSelectList"
             :props="cascaderProps"
@@ -179,18 +190,9 @@
             class="ml-auto !w-1/2"
           />
         </FormItem>
-        <FormItem label="可用状态" prop="status" showType="dialog">
-          <Switch
-            class="ml-auto max-w-1/2"
-            v-model="form.status"
-            :active-value="MeetingRoomStatusEnum.ENABLE"
-            :inactive-value="MeetingRoomStatusEnum.DISABLE"
-            active-text="启用"
-            inactive-text="禁用"
-          />
-        </FormItem>
         <FormItem label="备注" prop="remark" showType="dialog">
           <Input
+            :disabled="!hasEditAuth"
             class="ml-auto max-w-1/2"
             v-model="form.remark"
             type="textarea"
@@ -207,12 +209,23 @@
             @confirm="handleDelete"
           >
             <template #reference>
-              <Button class="mr-auto" type="danger">删除会议室</Button>
+              <Button
+                class="mr-auto"
+                type="danger"
+                v-auth="['删除', useRoute()]"
+              >
+                删除会议室
+              </Button>
             </template>
           </Popconfirm>
 
           <Button class="ml-auto" @click="visible = false">取消</Button>
-          <Button type="primary" @click="handleSubmit" :loading="loading">
+          <Button
+            type="primary"
+            @click="handleSubmit"
+            :loading="loading"
+            :disabled="!hasEditAuth"
+          >
             确定
           </Button>
         </div>
@@ -233,7 +246,9 @@ import {
   ref,
 } from 'vue'
 
-import { ElMessage, UploadProps } from 'element-plus'
+import { useRoute } from 'vue-router'
+
+import { ElMessage } from 'element-plus'
 
 import {
   Button,
@@ -247,14 +262,17 @@ import {
   SelectV2,
   Switch,
   Upload,
-  UploadList,
 } from '@monorepo/ui'
 
 import { MeetingDeviceConfig } from '@/api/oa-official-manage/meetingCommom'
-import { saveMeetingRoomApi } from '@/api/oa-official-manage/meetingRoom'
+import {
+  removeMeetingRoomApi,
+  saveMeetingRoomApi,
+} from '@/api/oa-official-manage/meetingRoom'
 import { MeetingRoomStatusEnum } from '@/api/oa-official-manage/types/meetingRoomType'
 import { uploadFileApi } from '@/api/sat-basic/file'
 import { selectUserListRES } from '@/api/sat-basic/types/UserModelTypes'
+import { hasAuth } from '@/directive/vAuth'
 import { useAppStore, useUserStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 
@@ -278,6 +296,15 @@ const type = ref<'add' | 'update'>('add')
 
 const cascaderProps = { multiple: true }
 
+const userStore = useUserStore()
+
+/**
+ * 会议室是否被锁定
+ */
+const hasEditAuth = computed(() => {
+  return hasAuth('编辑', useRoute())
+})
+
 // 表单数据
 const form = reactive<any>({
   name: '',
@@ -289,7 +316,7 @@ const form = reactive<any>({
   applyUserIds: [],
   applyCopyUserIds: [],
   needApply: true,
-  status: MeetingRoomStatusEnum.ENABLE,
+  // lockSign: false,
   serviceStaffUserIds: [],
   remark: '',
   pic: '',
@@ -306,7 +333,7 @@ const rules = {
   applyUserIds: [{ required: true, message: '请选择会议室审批人' }],
   applyCopyUserIds: [{ required: true, message: '请选择默认抄送人' }],
   needApply: [{ required: true, message: '请选择是否需要审批' }],
-  status: [{ required: true, message: '请选择会议室状态' }],
+  // lockSign: [{ required: true, message: '请选择会议室状态' }],
   serviceStaffUserIds: [{ required: true, message: '请选择会议室服务人员' }],
 }
 
@@ -330,39 +357,42 @@ const handleSubmit = async () => {
       return
     }
   }
-  form.pic = 'https://loremflickr.com/400/400?lock=4740390091810500'
 
   formRef.value?.validate(async (valid: boolean) => {
     if (valid) {
       const params = cloneDeep(form)
       if (Array.isArray(params.responsibleUserIds[0])) {
         // 取叶子节点的值
-        params.responsibleUserIds = params.responsibleUserIds.map(
+        params.responsibleUserIdList = params.responsibleUserIds.map(
           (item: string[]) => item[item.length - 1]
         )
+      } else {
+        params.responsibleUserIdList = params.responsibleUserIds
       }
       if (!form.needApply) {
-        params.applyUserIds = []
+        params.applyUserIdList = []
       } else if (Array.isArray(params.applyUserIds[0])) {
-        params.applyUserIds = params.applyUserIds.map(
+        params.applyUserIdList = params.applyUserIds.map(
           (item: string[]) => item[item.length - 1]
         )
+      } else {
+        params.applyUserIdList = params.applyUserIds
       }
       if (Array.isArray(params.applyCopyUserIds[0])) {
-        params.applyCopyUserIds = params.applyCopyUserIds.map(
+        params.applyCopyUserIdList = params.applyCopyUserIds.map(
           (item: string[]) => item[item.length - 1]
         )
+      } else {
+        params.applyCopyUserIdList = params.applyCopyUserIds
       }
       if (Array.isArray(params.serviceStaffUserIds[0])) {
-        params.serviceStaffUserIds = params.serviceStaffUserIds.map(
+        params.serviceStaffUserIdList = params.serviceStaffUserIds.map(
           (item: string[]) => item[item.length - 1]
         )
+      } else {
+        params.serviceStaffUserIdList = params.serviceStaffUserIds
       }
-      params.responsibleUserIds = JSON.stringify(params.responsibleUserIds)
-      params.applyUserIds = JSON.stringify(params.applyUserIds)
-      params.applyCopyUserIds = JSON.stringify(params.applyCopyUserIds)
-      params.serviceStaffUserIds = JSON.stringify(params.serviceStaffUserIds)
-      const { status, info } = await saveMeetingRoomApi(params)
+      const { status } = await saveMeetingRoomApi(params)
       if (status) {
         ElMessage.success('操作成功')
         visible.value = false
@@ -373,9 +403,13 @@ const handleSubmit = async () => {
   })
 }
 
-const handleDelete = () => {
-  console.log('删除会议室:', form)
-  visible.value = false
+const handleDelete = async () => {
+  const { status } = await removeMeetingRoomApi(form.id)
+  if (status) {
+    ElMessage.success('删除成功')
+    visible.value = false
+    eventbus.$emit('updateRoomList')
+  }
 }
 
 const openAddOrUpdateConferenceRoom = (data?: any) => {
@@ -391,7 +425,7 @@ const openAddOrUpdateConferenceRoom = (data?: any) => {
     form.responsibleUserIds = data.responsibleUserIds
     form.applyUserIds = data.applyUserIds
     form.applyCopyUserIds = data.applyCopyUserIds
-    form.status = data.status
+    // form.lockSign = data.lockSign
     form.serviceStaffUserIds = data.serviceStaffUserIds
     form.needApply = data.needApply
     form.remark = data.remark
@@ -415,9 +449,8 @@ const resetForm = () => {
   form.responsibleUserIds = []
   form.applyUserIds = []
   form.applyCopyUserIds = []
-  form.status = MeetingRoomStatusEnum.ENABLE
-  form.needApply = true
-  form.serviceStaffUserIds = []
+  // form.lockSign = false
+  form.serviceStaffUserIdList = []
   form.remark = ''
   form.pic = ''
   setTimeout(() => {
@@ -475,27 +508,6 @@ const handleRemove = () => {
   }, 50)
 }
 
-const imageUrl = ref('')
-
-const handleAvatarSuccess: UploadProps['onSuccess'] = (
-  response,
-  uploadFile
-) => {
-  imageUrl.value = URL.createObjectURL(uploadFile.raw!)
-  console.log('上传成功:', imageUrl.value)
-}
-
-const beforeAvatarUpload: UploadProps['beforeUpload'] = (rawFile) => {
-  if (rawFile.type !== 'image/jpeg') {
-    ElMessage.error('Avatar picture must be JPG format!')
-    return false
-  } else if (rawFile.size / 1024 / 1024 > 2) {
-    ElMessage.error('Avatar picture size can not exceed 2MB!')
-    return false
-  }
-  return true
-}
-
 onMounted(() => {
   eventbus.$on('openAddOrUpdateConferenceRoom', openAddOrUpdateConferenceRoom)
 })
@@ -511,10 +523,10 @@ defineExpose({
 
 <style lang="scss" scoped>
 :deep(.el-dialog) {
-  margin-top: 10vh;
+  margin-top: 5vh;
 }
 :deep(.el-form) {
-  max-height: calc(80vh - 100px);
+  max-height: calc(90vh - 150px);
   overflow-y: auto;
 }
 :deep(.custom-upload-container) {

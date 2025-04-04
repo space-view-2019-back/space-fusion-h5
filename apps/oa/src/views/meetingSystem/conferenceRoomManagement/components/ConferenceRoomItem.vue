@@ -28,13 +28,28 @@
         <div class="meeting-title">{{ roomDetails.name }}</div>
         <Tag v-if="roomDetails.needApply" type="danger">需审批</Tag>
         <Button
-          link
-          @click="handleDetailClick"
-          class="ml-auto"
-          v-if="!isInitiateConference && !isReselect"
+          :type="props.roomDetails.lockSign ? 'danger' : 'primary'"
+          v-if="hasLockBtnAuth && !isReselect"
+          class="mr-2 ml-auto"
+          @click="handleLock"
+          :loading="loading"
         >
-          <SvgIcon icon-class="详情" size="16px" />
+          <SvgIcon
+            :icon-class="props.roomDetails.lockSign ? 'lock' : 'unlock'"
+            size="18px"
+            class="mr-1"
+          />
+          <span>{{ props.roomDetails.lockSign ? '已锁定' : '未锁定' }}</span>
         </Button>
+        <Tooltip
+          content="会议室详情"
+          v-if="!isInitiateConference && !isReselect"
+          :class="{ 'ml-auto': !hasLockBtnAuth }"
+        >
+          <Button link @click="handleDetailClick">
+            <SvgIcon icon-class="详情" size="18px" />
+          </Button>
+        </Tooltip>
         <!-- 会议时间 -->
         <div
           class="ml-auto flex items-center text-(--text-regular)"
@@ -111,6 +126,15 @@
       }"
       v-if="!isInitiateConference"
     >
+      <div
+        class="time-slots-modal"
+        :class="{
+          '!bg-(--fill-base)': hasNoAuth,
+        }"
+        v-if="hasNoAuth"
+      >
+        会议室已被锁定
+      </div>
       <BlockPicker
         :roomDetails="roomDetails"
         :userMaps="userMaps"
@@ -123,14 +147,21 @@
 <script setup lang="ts">
 import { cloneDeep } from 'lodash-es'
 
-import { computed, PropType } from 'vue'
+import { computed, PropType, ref } from 'vue'
 
-import { Button, Tag } from '@monorepo/ui'
+import { ElMessage } from 'element-plus'
+
+import { Button, Tag, Tooltip } from '@monorepo/ui'
 
 import { MeetingDeviceConfig } from '@/api/oa-official-manage/meetingCommom'
-import { MeetingRoomItemTransform } from '@/api/oa-official-manage/types/meetingRoomType'
+import { lockMeetingApi } from '@/api/oa-official-manage/meetingRoom'
+import {
+  LockTypeEnum,
+  MeetingRoomItemTransform,
+  MeetingRoomStatusEnum,
+} from '@/api/oa-official-manage/types/meetingRoomType'
 import { selectUserListRES } from '@/api/sat-basic/types/UserModelTypes'
-import { useMeetingSystemStore } from '@/store'
+import { useMeetingSystemStore, useUserStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 
 import BlockPicker from './BlockPicker.vue'
@@ -162,6 +193,40 @@ const props = defineProps({
     default: false,
   },
 })
+
+const userStore = useUserStore()
+
+/**
+ * 会议室是否被锁定
+ */
+const hasLockBtnAuth = computed(() => {
+  return props.roomDetails.applyUserIds.includes(userStore.userInfo!.userId)
+})
+
+/**
+ * 会议室是否被锁定
+ */
+const hasNoAuth = computed(() => {
+  return props.roomDetails.lockSign && !hasLockBtnAuth.value
+})
+
+const loading = ref(false)
+const handleLock = async () => {
+  loading.value = true
+  try {
+    const { status } = await lockMeetingApi({
+      lockType: LockTypeEnum.LOCK_APPOINT_ROOM,
+      meetingRoomIdList: [props.roomDetails.id!],
+      lockSign: !props.roomDetails.lockSign,
+    })
+    if (status) {
+      ElMessage.success(props.roomDetails.lockSign ? '解锁成功' : '锁定成功')
+      eventbus.$emit('updateRoomList')
+    }
+  } finally {
+    loading.value = false
+  }
+}
 
 const meetingSystemStore = useMeetingSystemStore()
 
@@ -240,61 +305,22 @@ const handleStartMeeting = (data: { start: string; end: string }) => {
   }
 
   .time-slots {
+    position: relative;
     flex: 1;
     background-color: var(--fill-blank);
-
-    .time-header {
-      display: grid;
-      grid-template-columns: repeat(16, 1fr);
-      margin-bottom: 10px;
-
-      .time-cell {
-        padding: 8px;
-        font-size: 12px;
-        text-align: center;
-        color: var(--text-color-secondary);
-      }
-    }
-
-    .time-content {
-      .time-row {
-        display: grid;
-        grid-template-columns: repeat(16, 1fr);
-        gap: 2px;
-        margin-bottom: 2px;
-
-        .time-cell {
-          height: 30px;
-          padding: 4px;
-          text-align: center;
-          background: var(--base-bg-color);
-          border: 1px solid var(--border-color);
-          border-radius: 4px;
-          cursor: pointer;
-          transition: all 0.3s;
-
-          &.is-available {
-            &:hover {
-              background: var(--hover-bg-color);
-            }
-          }
-
-          &.is-occupied {
-            background: #fef0f0;
-            cursor: not-allowed;
-          }
-
-          &.is-disabled {
-            background: #f5f7fa;
-            cursor: not-allowed;
-          }
-
-          &.is-selected {
-            background: #f0f9eb;
-            border-color: #67c23a;
-          }
-        }
-      }
+    .time-slots-modal {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: var(--text-16);
+      color: var(--text-primary);
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.75;
+      z-index: 1;
     }
   }
 }
