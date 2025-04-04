@@ -5,7 +5,7 @@
     :hasLockBtnAuth="hasLockBtnAuth"
     :isAllLock="isAllLock"
   />
-  <div class="h-[calc(100%-88px)] overflow-y-auto">
+  <div class="h-[calc(100%-60px)] overflow-y-auto">
     <ConferenceRoomItem
       v-for="item in computedRoomList"
       :key="item.id"
