@@ -26,11 +26,11 @@
       "
       width="240px"
       @confirm="handleLock"
+      v-if="hasLockBtnAuth && !isReselect"
     >
       <template #reference>
         <Button
           :type="isAllLock ? 'danger' : 'primary'"
-          v-if="hasLockBtnAuth && !isReselect"
           class="ml-auto"
           :loading="loading"
         >

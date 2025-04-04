@@ -47,7 +47,7 @@ import { listPageApi } from '@/api/oa-official-manage/meetingRoom'
 import { MeetingRoomItemTransform } from '@/api/oa-official-manage/types/meetingRoomType'
 import { selectUserListRES } from '@/api/sat-basic/types/UserModelTypes'
 import { getUserSelectList } from '@/api/sat-basic/UserModel'
-import { useUserStore } from '@/store'
+import { useMeetingSystemStore, useUserStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 
 import AddOrUpdateConferenceRoom from './components/AddOrUpdateConferenceRoom.vue'
@@ -57,6 +57,7 @@ import InitiateConference from './components/InitiateConference.vue'
 import SearchRoomBar from './components/SearchRoomBar.vue'
 
 const userStore = useUserStore()
+const MSStore = useMeetingSystemStore()
 /**
  * 会议室列表
  */
@@ -184,6 +185,7 @@ const getAllUserMap = async () => {
   const { status, info } = await getUserSelectList()
   if (status) {
     userSelectList.value = info
+    MSStore.setUserSelect(info)
     const maps: Record<string, string> = {}
     recursiveTree(info, (option) => {
       if (option.key) {
