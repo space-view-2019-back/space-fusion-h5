@@ -35,7 +35,7 @@
 <script setup lang="ts">
 import { useElementSize } from '@vueuse/core'
 
-import { ref, shallowRef } from 'vue'
+import { onBeforeUnmount, ref, shallowRef } from 'vue'
 
 import { ElMessageBox } from 'element-plus'
 
@@ -107,16 +107,16 @@ const formatParticipants = (participants: string[]) => {
 }
 
 // 处理查看
-const currentNode = ref<any>({})
+const currentNodeId = ref<any>({})
 const handleMeetingDetail = (row: any) => {
-  currentNode.value = row
+  currentNodeId.value = row.id
   // 实现查看逻辑
   getMeetingDetail(row.id)
 }
 
 const handleApplyNode = () => {
-  if (currentNode.value.id) {
-    handleMeetingDetail(currentNode.value)
+  if (currentNodeId.value) {
+    getMeetingDetail(currentNodeId.value)
   }
 }
 

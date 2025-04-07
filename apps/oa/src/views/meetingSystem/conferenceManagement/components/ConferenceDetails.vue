@@ -55,7 +55,14 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
+import {
+  computed,
+  defineEmits,
+  onBeforeUnmount,
+  onMounted,
+  reactive,
+  ref,
+} from 'vue'
 
 import { ElLoading } from 'element-plus'
 import { ElMessage } from 'element-plus'
@@ -96,6 +103,9 @@ const type = ref<'add' | 'update'>('add')
 
 const MSStore = useMeetingSystemStore()
 const User = useUserStore()
+
+const emit = defineEmits(['applyNode'])
+
 const {
   setMeetingForm,
   saveMeeting,
@@ -320,8 +330,8 @@ const applyNode = async () => {
       ElMessage.success('审批成功')
       form.value.comment = ''
       getSendDetail()
-
       eventbus.$emit('refreshConferenceList')
+      emit('applyNode')
     } else {
       ElMessage.error(res.msg)
     }
