@@ -104,7 +104,12 @@ export const useSearchConference = () => {
 
       if (res.status) {
         // @ts-ignore
-        tableData.value = res.info.records
+        tableData.value = res.info.records?.map((i) => ({
+          ...i,
+          meetingRoomDeviceIds: i.meetingRoomDeviceIds
+            ? JSON.parse(i.meetingRoomDeviceIds)
+            : [],
+        }))
         total.value = res.info.total || 0
       }
     } catch (error) {
@@ -185,7 +190,13 @@ const statusMap: { [key: string]: string } = {
 
 const MSStore = useMeetingSystemStore()
 
-export const getStatusTagType = (row: any) => {
+export const getStatusTagType = (
+  row: any
+): {
+  lable: string
+  type: string
+  status: string
+} => {
   const lable = statusMap[row.status]
 
   let sysTime

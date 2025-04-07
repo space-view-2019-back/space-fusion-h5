@@ -88,14 +88,22 @@
                 </div>
               </div>
             </div>
-            <div class="inline-flex items-center justify-start gap-3">
-              <Tag effect="plain">投影仪</Tag>
-              <Tag effect="plain">外网视频会议</Tag>
-              <Tag effect="plain">商密网电脑</Tag>
-              <Tag effect="plain">无纸化会议</Tag>
+            <div
+              class="inline-flex items-center justify-start gap-3"
+              :key="meeting.id"
+            >
+              <Tag
+                v-for="(item, index) in meeting.meetingRoomDeviceIds"
+                :key="index"
+                class="mr-2"
+                type="primary"
+                effect="plain"
+              >
+                {{ getDeviceName(item) }}
+              </Tag>
             </div>
           </div>
-          <Tag effect="plain" :type="getStatusTagType(meeting).type">
+          <Tag effect="plain" :type="getStatusTagType(meeting).type as any">
             {{ getStatusTagType(meeting).lable }}
           </Tag>
         </div>
@@ -154,7 +162,7 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { computed, defineEmits, ref } from 'vue'
 
 import { ElMessage } from 'element-plus'
@@ -163,6 +171,7 @@ import { SvgIcon } from '@monorepo/svgIcon'
 import { Button, Checkbox, ConfirmDialog, Popconfirm, Tag } from '@monorepo/ui'
 
 import { cancelMeetingApi } from '@/api/oa-official-manage/managementMeetings'
+import { MeetingDeviceConfig } from '@/api/oa-official-manage/meetingCommom'
 import { useUserStore } from '@/store'
 import { useMeetingSystemStore } from '@/store/modules/meetingSystem'
 import eventbus from '@/utils/eventbus'
@@ -177,6 +186,10 @@ const props = defineProps({
   actions: {
     type: Array,
     default: () => [],
+  },
+  meetingDeviceConfigList: {
+    type: Array,
+    required: true,
   },
 })
 
@@ -212,15 +225,23 @@ const handleCancelMeetingConfirm = async () => {
   }
 }
 
-const formatDateRange = (startTime, endTime) => {
+const getDeviceName = (id: string) => {
+  const device = props.meetingDeviceConfigList.find(
+    (item: any) => item.id == id
+  )
+  // @ts-ignore
+  return device?.name || ''
+}
+
+const formatDateRange = (startTime: string, endTime: string) => {
   const startDate = new Date(startTime)
   const endDate = new Date(endTime)
 
-  const formatDate = (date) => {
+  const formatDate = (date: Date) => {
     return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
   }
 
-  const formatTime = (date) => {
+  const formatTime = (date: Date) => {
     return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`
   }
 

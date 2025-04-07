@@ -8,6 +8,7 @@
         <MeetingHistroyItem
           v-for="(item, index) in tableData"
           :key="item.id + index"
+          :meetingDeviceConfigList="meetingDeviceConfigList"
           :meeting="item"
           @meeting-detail="handleMeetingDetail"
         />
@@ -40,6 +41,10 @@ import { ElMessageBox } from 'element-plus'
 
 import { Button, Checkbox, Pagination, Popconfirm } from '@monorepo/ui'
 
+import {
+  listMeetingDeviceConfigApi,
+  MeetingDeviceConfig,
+} from '@/api/oa-official-manage/meetingCommom'
 import { useMeetingSystemStore } from '@/store/modules/meetingSystem'
 import eventbus from '@/utils/eventbus'
 
@@ -55,6 +60,19 @@ const tableRef = shallowRef<HTMLDivElement>()
 const { height } = useElementSize(tableRef)
 
 const checked = ref(true)
+
+/**
+ * 会议设备配置列表
+ */
+const meetingDeviceConfigList = ref<MeetingDeviceConfig[]>([])
+const getMeetingDeviceConfig = async () => {
+  const { status, info } = await listMeetingDeviceConfigApi()
+  if (status) {
+    meetingDeviceConfigList.value = info
+  }
+}
+
+getMeetingDeviceConfig()
 
 // 获取周几
 const getWeekday = (dateTime: string) => {
