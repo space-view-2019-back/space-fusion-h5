@@ -13,24 +13,22 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeMount, onMounted, ref } from 'vue'
+import { onMounted, onUnmounted, ref } from 'vue'
 
 import { TabPane, Tabs } from '@monorepo/ui'
 
 import { getSystemTimeApi } from '@/api/oa-official-manage/managementMeetings'
 import { useMeetingSystemStore } from '@/store/modules/meetingSystem'
 
-import BlockPicker from './components/BlockPicker.vue'
 import ConferenceManagement from './conferenceManagement/index.vue'
 import ConferenceRoomManagement from './conferenceRoomManagement/index.vue'
 
 const MSStore = useMeetingSystemStore()
 
+let systemTimeInterval: number | null = null
 const getSystemTime = async () => {
-  // @ts-ignore
-  clearInterval(window.systemTime)
-  // @ts-ignore
-  window.systemTime = setInterval(() => {
+  systemTimeInterval && clearInterval(systemTimeInterval)
+  systemTimeInterval = setInterval(() => {
     getSystemTimeApi().then((res) => {
       if (res.status) {
         MSStore.setSystemTime(res.info)
@@ -39,9 +37,11 @@ const getSystemTime = async () => {
   }, 5000)
 }
 onMounted(() => {
-  // @ts-ignore
-  window.systemTime = ''
   getSystemTime()
+})
+
+onUnmounted(() => {
+  systemTimeInterval && clearInterval(systemTimeInterval)
 })
 
 // 标签页激活状态

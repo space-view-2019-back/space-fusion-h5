@@ -3,23 +3,11 @@
  * 这是最推荐的方法，因为它使用密码学安全的随机数生成器
  */
 export const getUUID = (): string => {
-  const randomValues = new Uint8Array(16)
-  crypto.getRandomValues(randomValues)
-
-  // 设置版本为 4 (0100)
-  randomValues[6] = (randomValues[6] & 0x0f) | 0x40
-  // 设置变体为 RFC4122 (10)
-  randomValues[8] = (randomValues[8] & 0x3f) | 0x80
-
-  let uuid = ''
-  for (let i = 0; i < 16; i++) {
-    uuid += randomValues[i].toString(16).padStart(2, '0')
-    if (i === 3 || i === 5 || i === 7 || i === 9) {
-      uuid += '-'
-    }
-  }
-
-  return uuid
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
+    const r = (Math.random() * 16) | 0
+    const v = c === 'x' ? r : (r & 0x3) | 0x8
+    return v.toString(16)
+  })
 }
 
 // 内容转化为文件下载

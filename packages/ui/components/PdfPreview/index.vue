@@ -1,7 +1,6 @@
 <template>
   <div class="pdf-container">
     <VuePdfApp
-      v-if="pdfComponentLoaded"
       :page-scale="pageScale"
       :theme="theme"
       :style="`width: ${viewerWidth}; height: ${viewerHeight};`"
@@ -11,29 +10,33 @@
       v-bind="$attrs"
       :config="config"
     />
-    <div v-else class="pdf-loading">加载PDF预览组件中...</div>
+    <!-- <div v-else class="pdf-loading">加载PDF预览组件中...</div> -->
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref, shallowRef } from 'vue'
+import VuePdfApp from 'vue3-pdf-app'
+import 'vue3-pdf-app/dist/icons/main.css'
 
+import { computed, ref } from 'vue'
+
+// 引入样式
 // 使用动态导入替代静态导入
-const VuePdfApp = shallowRef()
-const pdfComponentLoaded = ref(false)
+// const VuePdfApp = shallowRef()
+// const pdfComponentLoaded = ref(false)
 
 // 异步加载PDF组件
-onMounted(async () => {
-  try {
-    const module = await import('vue3-pdf-app')
-    VuePdfApp.value = module.default
-    // 加载样式
-    await import('vue3-pdf-app/dist/icons/main.css')
-    pdfComponentLoaded.value = true
-  } catch (error) {
-    console.error('Failed to load PDF component:', error)
-  }
-})
+// onMounted(async () => {
+//   try {
+//     // const module = await import('vue3-pdf-app')
+//     // VuePdfApp.value = module.default
+//     // 加载样式
+//     await import('vue3-pdf-app/dist/icons/main.css')
+//     pdfComponentLoaded.value = true
+//   } catch (error) {
+//     console.error('Failed to load PDF component:', error)
+//   }
+// })
 
 // 工具栏配置项
 const config = ref({

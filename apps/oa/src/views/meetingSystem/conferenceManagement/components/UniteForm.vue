@@ -1,6 +1,6 @@
 <template>
   <div
-    class="rounded-(--dialog-radius) bg-(--fill-base) p-[12px]"
+    class="rounded-lg bg-(--fill-base) p-4 pl-12"
     v-auto-animate
     v-if="
       form.unionDebugType == UnionDebugType.AcademyInfoCenterDockingDebugging ||
@@ -30,7 +30,7 @@
       >
         <div class="ml-auto !w-1/2">
           <DatePicker
-            class="datePicker-datetimerange"
+            class="!w-full"
             :model-value="form.roomDetails.timeRange"
             readonly
             type="datetimerange"
@@ -42,7 +42,7 @@
       </FormItem>
       <FormItem label="会议名称" prop="subject" showType="dialog">
         <Input
-          class="ml-auto !w-1/2"
+          class="ml-auto max-w-1/2"
           v-model="form.subject"
           placeholder="请输入会议名称"
         />
@@ -66,7 +66,7 @@
       <FormItem label="双流情况" prop="unionDebugTime" showType="dialog">
         <RadioGroup
           v-model="form.unionDebugMeetingRecordDTO.doubleStreamType"
-          class="ml-auto max-w-1/2 gap-y-2.5"
+          class="ml-auto max-w-1/2"
         >
           <Radio
             label="无双流"
@@ -105,7 +105,7 @@
         <Input
           v-model="form.unionDebugMeetingRecordDTO.szLocationAndRoomName"
           placeholder="请输入深圳会议室地点及名称"
-          class="ml-auto !w-1/2"
+          class="ml-auto max-w-1/2"
         />
       </FormItem>
       <FormItem
@@ -116,7 +116,7 @@
         <Input
           v-model="form.unionDebugMeetingRecordDTO.szContactNameAndPhone"
           placeholder="请输入深圳联系人及电话"
-          class="ml-auto !w-1/2"
+          class="ml-auto max-w-1/2"
         />
       </FormItem>
       <FormItem
@@ -129,7 +129,7 @@
             form.unionDebugMeetingRecordDTO.counterpartLocationAndRoomName
           "
           placeholder="请输入对方会议室地点及名称"
-          class="ml-auto !w-1/2"
+          class="ml-auto max-w-1/2"
         />
       </FormItem>
       <FormItem
@@ -140,7 +140,7 @@
         <Input
           v-model="form.unionDebugMeetingRecordDTO.counterpartContactAndPhone"
           placeholder="请输入对方联系人及电话"
-          class="ml-auto !w-1/2"
+          class="ml-auto max-w-1/2"
         />
       </FormItem>
       <FormItem
@@ -180,7 +180,7 @@
       >
         <div class="ml-auto !w-1/2">
           <DatePicker
-            class="datePicker-datetimerange"
+            class="!w-full"
             :model-value="form.roomDetails.timeRange"
             readonly
             type="datetimerange"
@@ -195,7 +195,7 @@
         <Input
           v-model="form.subject"
           placeholder="请输入会议名称"
-          class="ml-auto !w-1/2"
+          class="ml-auto max-w-1/2"
         />
       </FormItem>
       <FormItem
@@ -221,7 +221,7 @@
       >
         <RadioGroup
           v-model="form.unionDebugMeetingRecordDTO.doubleStreamType"
-          class="ml-auto max-w-1/2 gap-y-2.5"
+          class="ml-auto max-w-1/2"
         >
           <Radio
             label="无双流"
@@ -273,7 +273,7 @@
           v-model="
             form.unionDebugMeetingRecordDTO.szDongfanghongContactAndPhone
           "
-          class="ml-auto !w-1/2"
+          class="ml-auto max-w-1/2"
           placeholder="请输入深圳东方红联系人及电话"
         />
       </FormItem>
@@ -314,9 +314,3 @@ const props = defineProps<{
   form: any
 }>()
 </script>
-
-<style scoped lang="scss">
-:deep(.datePicker-datetimerange) {
-  width: 100%;
-}
-</style>

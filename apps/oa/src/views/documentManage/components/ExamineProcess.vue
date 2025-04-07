@@ -173,7 +173,7 @@ const props = withDefaults(
   defineProps<{
     templateList: any[]
     visible: boolean
-    hideType: number | undefined | string | boolean
+    hideType?: number | undefined | string | boolean
   }>(),
   {
     templateList: () => [],

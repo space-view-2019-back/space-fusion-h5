@@ -2,9 +2,9 @@
   <div>
     <Dialog
       v-model:visible="visible"
-      width="90%"
       :close-on-click-modal="false"
       title="详情"
+      fullscreen
     >
       <div class="flex flex-wrap" id="conference-details">
         <ConferenceForm
@@ -16,7 +16,7 @@
           conferenceRoomItemType="Details"
         />
         <div
-          class="max-h-[calc(80vh-160px)] w-full overflow-y-auto px-3 md:w-1/2"
+          class="max-h-[calc(100vh-140px)] w-full overflow-y-auto px-3 md:w-1/2"
         >
           <FlowTimeLine
             :templateList="processNodeList"
@@ -333,12 +333,12 @@ defineExpose({
 </script>
 
 <style lang="scss" scoped>
-:deep(.el-dialog) {
-  margin-top: 10vh;
-  // background-color: var(--bg-page);
-}
+// :deep(.el-dialog) {
+//   margin-top: 10vh;
+//   // background-color: var(--bg-page);
+// }
 :deep(.el-form) {
-  max-height: calc(80vh - 160px);
+  max-height: calc(100vh - 140px);
   overflow-y: auto;
 }
 </style>

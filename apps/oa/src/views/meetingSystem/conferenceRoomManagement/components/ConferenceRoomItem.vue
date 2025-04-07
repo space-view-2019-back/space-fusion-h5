@@ -62,7 +62,10 @@
           </Tag>
         </div>
 
-        <div v-else class="ml-auto text-(--text-regular)">
+        <div
+          v-else-if="conferenceRoomItemType"
+          class="ml-auto text-(--text-regular)"
+        >
           <div>
             <div>{{ getTimeRange }}</div>
           </div>
