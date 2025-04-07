@@ -22,6 +22,7 @@ export const useMeetingSystemStore = defineStore('meetingSystem', () => {
   const departmentList = ref<any>([])
   const setDepartmentList = (data: any) => {
     departmentList.value = data
+    console.log(data, '----data----111-----')
   }
 
   const userNicknameMap = ref<{ [key: string]: string }>({})

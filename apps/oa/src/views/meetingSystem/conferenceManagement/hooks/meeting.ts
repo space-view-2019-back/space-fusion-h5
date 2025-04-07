@@ -19,12 +19,12 @@ import {
   WarnWaysEnum,
 } from '@/api/oa-official-manage/types/meetingRoomType'
 import { useAppStore, useUserStore } from '@/store'
-import { useMeetingSystemStoreHook } from '@/store/modules/meetingSystem'
+import { useMeetingSystemStore } from '@/store/modules/meetingSystem'
 
 export const useMeeting = (type: 'details' | 'initiate' = 'initiate') => {
   const app = useAppStore()
   const user = useUserStore()
-  const MSStore = useMeetingSystemStoreHook()
+  const MSStore = useMeetingSystemStore()
 
   const meetingForm = ref<any>({
     id: '',
@@ -84,6 +84,10 @@ export const useMeeting = (type: 'details' | 'initiate' = 'initiate') => {
   })
 
   const restMeetingForm = () => {
+    const defaultChargeDeptId = MSStore.departmentList?.find(
+      (item: any) => item.label == user.userInfo?.department
+    )?.value
+
     meetingForm.value = {
       id: '',
       subject: '', // 会议主题
@@ -93,7 +97,7 @@ export const useMeeting = (type: 'details' | 'initiate' = 'initiate') => {
         ? [user.userInfo?.userId]
         : [], // 参会人员
       collaboratorUserIds: [], // 协作人员
-      chargeDeptId: '', // 承办部门
+      chargeDeptId: defaultChargeDeptId || '', // 承办部门
       applyCopyUserIds: [], // 抄送人员
       notifyWay: 0, // 通知方式 - 钉钉通知
       warnWays: [String(WarnWaysEnum.BEFORE_FIFTEEN_MIN)], // 通知时机 - 提前15分钟

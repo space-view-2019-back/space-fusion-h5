@@ -209,6 +209,19 @@ const handleCancelMeeting = () => {
     ElMessage.warning('会议已结束')
     return
   }
+  if (props.meeting.status == '20') {
+    ElMessage.warning('会议已审批完成无法取消')
+    return
+  }
+  if (props.meeting.status == '30') {
+    ElMessage.warning('会议已审批已拒绝')
+    return
+  }
+  if (props.meeting.status == '99') {
+    ElMessage.warning('会议已取消')
+    return
+  }
+
   confirmDialogVisible.value = true
 }
 
@@ -268,8 +281,6 @@ const getMeetingJoinUser = () => {
 }
 
 const handleDetail = () => {
-  console.log(111)
-
   emit('meetingDetail', props.meeting)
 }
 </script>

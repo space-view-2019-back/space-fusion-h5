@@ -557,6 +557,7 @@ eventbus.$on(
   (data: { roomDetails: MeetingRoomItemTransform; timeRange: string }) => {
     roomDetails.value = data.roomDetails
     props.form.meetingRoomId = data.roomDetails.id || ''
+
     if (data.timeRange) {
       props.form.startTime = data.timeRange.split(' - ')[0] || ''
       props.form.endTime = data.timeRange.split(' - ')[1] || ''

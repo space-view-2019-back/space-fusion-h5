@@ -97,7 +97,6 @@ export const useSearchConference = () => {
         target: document.getElementById('table-container') as HTMLElement,
       })
     }
-    console.log('getList', query)
     try {
       loading.value = true
       const res = await getMeetingListApi(query)

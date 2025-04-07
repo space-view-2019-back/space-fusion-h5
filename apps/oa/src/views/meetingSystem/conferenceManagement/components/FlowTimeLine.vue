@@ -30,7 +30,9 @@
                 </div>
                 <div
                   class="text-[12px] text-(--text-placeholder)"
-                  v-if="item.nodeStatus === ProcessStatus.COMPLETED"
+                  v-if="
+                    item.handleInfos[0].nodeStatus === ProcessStatus.COMPLETED
+                  "
                 >
                   <span class="text-[#67c23a]">已同意</span>
                   <span v-if="item.handleInfos[0].description">
@@ -39,14 +41,20 @@
                 </div>
                 <div
                   class="text-[12px] text-(--text-placeholder)"
-                  v-if="item.nodeStatus === ProcessStatus.REJECTED"
+                  v-if="
+                    item.handleInfos[0].nodeStatus === ProcessStatus.REJECTED
+                  "
                 >
                   <span class="text-[#f56c6c]">已拒绝</span>
                   <span v-if="item.handleInfos[0].description">
                     ({{ item.handleInfos[0].description }})
                   </span>
                 </div>
-                <div v-if="item.nodeStatus === ProcessStatus.IN_PROGRESS">
+                <div
+                  v-if="
+                    item.handleInfos[0].nodeStatus === ProcessStatus.IN_PROGRESS
+                  "
+                >
                   <span class="text-[#e6a23c]">处理中</span>
                   <Button
                     @click="handleDing(item.id)"

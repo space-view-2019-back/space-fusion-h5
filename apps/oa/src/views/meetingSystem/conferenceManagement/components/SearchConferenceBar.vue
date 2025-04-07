@@ -116,7 +116,6 @@ const form = ref({
 watch(
   [() => form.value],
   (newVal) => {
-    console.log(form.value, 'newVal')
     eventbus.$emit('searchConference', form.value)
   },
   {
