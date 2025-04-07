@@ -15,6 +15,9 @@ interface CustomMesh extends THREE.Mesh {
 // 定义主题类型
 export type ThemeType = 'dark' | 'light'
 
+// 定义性能模式
+export type PerformanceMode = 'high' | 'medium' | 'low'
+
 // 主题配置
 export const themeConfig = {
   dark: {
@@ -37,26 +40,160 @@ export const themeConfig = {
   },
 }
 
+// 性能配置
+const performanceConfig = {
+  high: {
+    particleCount: 300,
+    carCount: 60,
+    buildingCount: 100,
+    shadowsEnabled: true,
+    antialiasEnabled: true,
+    animationSpeed: 0.01,
+  },
+  medium: {
+    particleCount: 150,
+    carCount: 30,
+    buildingCount: 70,
+    shadowsEnabled: true,
+    antialiasEnabled: true,
+    animationSpeed: 0.008,
+  },
+  low: {
+    particleCount: 80,
+    carCount: 15,
+    buildingCount: 50,
+    shadowsEnabled: false,
+    antialiasEnabled: false,
+    animationSpeed: 0.005,
+  },
+}
+
 // Three JS Template
 //----------------------------------------------------------------- BASIC parameters
 export function initThreeScene(
   domId: string,
   initialTheme: ThemeType = 'dark'
 ) {
-  const renderer = new THREE.WebGLRenderer({ antialias: true })
+  // 自动检测性能模式
+  let performanceMode: PerformanceMode = 'medium'
+
+  // 检测是否为Chrome浏览器
+  const isChrome =
+    navigator.userAgent.indexOf('Chrome') > -1 &&
+    navigator.userAgent.indexOf('Edge') === -1 &&
+    navigator.userAgent.indexOf('Edg') === -1
+
+  // Chrome浏览器默认使用低性能模式
+  if (isChrome) {
+    performanceMode = 'low'
+
+    // 检查是否支持获取GPU信息
+    try {
+      // @ts-ignore - 访问Chrome特有的API
+      if (navigator.gpu || window.chrome?.gpuInfo) {
+        // 可能使用了强力GPU，测试WebGL性能
+        const canvas = document.createElement('canvas')
+        const gl =
+          (canvas.getContext('webgl') as WebGLRenderingContext) ||
+          (canvas.getContext('experimental-webgl') as WebGLRenderingContext)
+        if (gl) {
+          // 测试WebGL性能 - 创建大量纹理测试
+          const testStart = performance.now()
+          let textureCount = 0
+          try {
+            for (let i = 0; i < 20; i++) {
+              const texture = gl.createTexture()
+              gl.bindTexture(gl.TEXTURE_2D, texture)
+              const pixels = new Uint8Array(1024 * 1024 * 4) // 1MB的纹理数据
+              gl.texImage2D(
+                gl.TEXTURE_2D,
+                0,
+                gl.RGBA,
+                512,
+                512,
+                0,
+                gl.RGBA,
+                gl.UNSIGNED_BYTE,
+                pixels
+              )
+              textureCount++
+            }
+          } catch (e) {
+            console.log('WebGL性能测试中断:', e)
+          }
+          const testEnd = performance.now()
+          const testTime = testEnd - testStart
+
+          console.log(
+            `WebGL性能测试: 创建了${textureCount}个纹理，耗时${testTime.toFixed(2)}ms`
+          )
+
+          // 如果性能足够好，可以使用中等质量
+          if (testTime < 100) {
+            performanceMode = 'medium'
+            console.log('Chrome检测到较好的GPU性能，使用中等质量')
+          }
+        }
+      }
+    } catch (e) {
+      console.error('GPU检测失败:', e)
+    }
+  } else {
+    // 尝试通过WebGL信息判断GPU性能
+    try {
+      const canvas = document.createElement('canvas')
+      const gl =
+        (canvas.getContext('webgl') as WebGLRenderingContext) ||
+        (canvas.getContext('experimental-webgl') as WebGLRenderingContext)
+      if (gl) {
+        const debugInfo = gl.getExtension('WEBGL_debug_renderer_info')
+        if (debugInfo) {
+          const renderer = gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL)
+          // 如果是集成显卡，使用低性能模式
+          if (renderer.indexOf('Intel') >= 0) {
+            performanceMode = 'low'
+          } else {
+            performanceMode = 'medium'
+          }
+        }
+      }
+    } catch (e) {
+      console.error('无法检测GPU类型:', e)
+    }
+  }
+
+  console.log('当前性能模式:', performanceMode)
+
+  // 获取当前性能配置
+  const config = performanceConfig[performanceMode]
+
+  const renderer = new THREE.WebGLRenderer({
+    antialias: config.antialiasEnabled,
+    powerPreference: 'default', // 使用默认性能配置，避免强制使用高性能GPU
+  })
+
+  // 限制渲染分辨率，根据屏幕DPR自动调整，但不超过1.5
+  const pixelRatio = Math.min(window.devicePixelRatio, 1.5)
+  renderer.setPixelRatio(pixelRatio)
   renderer.setSize(window.innerWidth, window.innerHeight)
 
-  if (window.innerWidth > 800) {
+  if (window.innerWidth > 800 && config.shadowsEnabled) {
     renderer.shadowMap.enabled = true
     renderer.shadowMap.type = THREE.PCFSoftShadowMap
     renderer.shadowMap.needsUpdate = true
-    //renderer.toneMapping = THREE.ReinhardToneMapping;
-    //console.log(window.innerWidth);
+  } else {
+    renderer.shadowMap.enabled = false
   }
-  //---
+
   const container = document.getElementById(domId)
   container?.appendChild(renderer.domElement)
-  // document.body.appendChild(renderer.domElement)
+
+  // 添加性能监视器（仅在开发模式使用）
+  // let stats;
+  // if (process.env.NODE_ENV === 'development') {
+  //   stats = new Stats();
+  //   container?.appendChild(stats.dom);
+  // }
 
   window.addEventListener('resize', onWindowResize, false)
   function onWindowResize() {
@@ -100,7 +237,6 @@ export function initThreeScene(
   // 初始化背景色
   scene.background = new THREE.Color(setcolor)
   scene.fog = new THREE.Fog(setcolor, 10, 16)
-  //scene.fog = new THREE.FogExp2(setcolor, 0.05);
 
   //----------------------------------------------------------------- RANDOM Function
   function mathRandom(num = 8): number {
@@ -122,8 +258,8 @@ export function initThreeScene(
   //----------------------------------------------------------------- CREATE City
 
   function init() {
-    const segments = 2
-    for (let i = 1; i < 100; i++) {
+    const segments = performanceMode === 'low' ? 1 : 2
+    for (let i = 1; i < config.buildingCount; i++) {
       // @ts-ignore
       const geometry = new THREE.CubeGeometry(
         1,
@@ -136,11 +272,7 @@ export function initThreeScene(
       const material = new THREE.MeshStandardMaterial({
         color: setTintColor(),
         wireframe: false,
-        //opacity:0.9,
-        //transparent:true,
-        //roughness: 0.3,
-        //metalness: 1,
-        flatShading: true, // 使用flatShading替代已弃用的shading属性
+        flatShading: true,
         side: THREE.DoubleSide,
       })
       const wmaterial = new THREE.MeshLambertMaterial({
@@ -152,35 +284,31 @@ export function initThreeScene(
       })
 
       const cube = new THREE.Mesh(geometry, material) as CustomMesh
-      const wire = new THREE.Mesh(geometry, wmaterial)
       const floor = new THREE.Mesh(geometry, material)
       const wfloor = new THREE.Mesh(geometry, wmaterial)
 
-      cube.add(wfloor)
-      cube.castShadow = true
-      cube.receiveShadow = true
+      // 低性能模式跳过一些效果
+      if (performanceMode !== 'low') {
+        cube.add(wfloor)
+      }
+
+      // 只在中高性能模式开启阴影
+      if (performanceMode !== 'low' && config.shadowsEnabled) {
+        cube.castShadow = true
+        cube.receiveShadow = true
+      }
+
       cube.rotationValue = 0.1 + Math.abs(mathRandom(8))
 
-      //floor.scale.x = floor.scale.z = 1+mathRandom(0.33);
-      floor.scale.y = 0.05 //+mathRandom(0.5);
+      floor.scale.y = 0.05
       cube.scale.y = 0.1 + Math.abs(mathRandom(8))
-      //TweenMax.to(cube.scale, 1, {y:cube.rotationValue, repeat:-1, yoyo:true, delay:i*0.005, ease:Power1.easeInOut});
-      /*cube.setScale = 0.1+Math.abs(mathRandom());
-
-      TweenMax.to(cube.scale, 4, {y:cube.setScale, ease:Elastic.easeInOut, delay:0.2*i, yoyo:true, repeat:-1});
-      TweenMax.to(cube.position, 4, {y:cube.setScale / 2, ease:Elastic.easeInOut, delay:0.2*i, yoyo:true, repeat:-1});*/
 
       const cubeWidth = 0.9
       cube.scale.x = cube.scale.z = cubeWidth + mathRandom(1 - cubeWidth)
-      //cube.position.y = cube.scale.y / 2;
       cube.position.x = Math.round(mathRandom())
       cube.position.z = Math.round(mathRandom())
 
-      floor.position.set(
-        cube.position.x,
-        0 /*floor.scale.y / 2*/,
-        cube.position.z
-      )
+      floor.position.set(cube.position.x, 0, cube.position.z)
 
       town.add(floor)
       town.add(cube)
@@ -194,7 +322,8 @@ export function initThreeScene(
     const gparticular = new THREE.CircleGeometry(0.01, 3)
     const aparticular = 5
 
-    for (let h = 10; h < 300; h++) {
+    // 减少粒子数量
+    for (let h = 10; h < config.particleCount; h++) {
       const particular = new THREE.Mesh(gparticular, gmaterial)
       particular.position.set(
         mathRandom(aparticular),
@@ -208,7 +337,6 @@ export function initThreeScene(
     const pmaterial = new THREE.MeshPhongMaterial({
       color: themeConfig[currentTheme].buildingColor,
       side: THREE.DoubleSide,
-      // 移除MeshPhongMaterial不支持的属性
       opacity: 0.9,
       transparent: true,
     })
@@ -216,8 +344,10 @@ export function initThreeScene(
     const pelement = new THREE.Mesh(pgeometry, pmaterial)
     pelement.rotation.x = (-90 * Math.PI) / 180
     pelement.position.y = -0.001
-    pelement.receiveShadow = true
-    //pelement.material.emissive.setHex(0xFFFFFF + Math.random() * 100000);
+
+    if (config.shadowsEnabled) {
+      pelement.receiveShadow = true
+    }
 
     city.add(pelement)
   }
@@ -228,11 +358,28 @@ export function initThreeScene(
   const INTERSECTED: THREE.Mesh | null = null
   let intersected: THREE.Intersection[] | undefined
 
+  // 防抖实现，限制鼠标事件触发频率
+  let mouseMoveTimeout: number | null = null
+
   function onMouseMove(event: MouseEvent) {
     event.preventDefault()
-    mouse.x = (event.clientX / window.innerWidth) * 2 - 1
-    mouse.y = -(event.clientY / window.innerHeight) * 2 + 1
+
+    // 低性能模式使用防抖处理
+    if (performanceMode === 'low') {
+      if (mouseMoveTimeout) {
+        clearTimeout(mouseMoveTimeout)
+      }
+
+      mouseMoveTimeout = window.setTimeout(() => {
+        mouse.x = (event.clientX / window.innerWidth) * 2 - 1
+        mouse.y = -(event.clientY / window.innerHeight) * 2 + 1
+      }, 50) as unknown as number
+    } else {
+      mouse.x = (event.clientX / window.innerWidth) * 2 - 1
+      mouse.y = -(event.clientY / window.innerHeight) * 2 + 1
+    }
   }
+
   function onDocumentTouchStart(event: TouchEvent) {
     if (event.touches.length == 1) {
       event.preventDefault()
@@ -240,6 +387,7 @@ export function initThreeScene(
       mouse.y = event.touches[0].pageY - window.innerHeight / 2
     }
   }
+
   function onDocumentTouchMove(event: TouchEvent) {
     if (event.touches.length == 1) {
       event.preventDefault()
@@ -247,9 +395,12 @@ export function initThreeScene(
       mouse.y = event.touches[0].pageY - window.innerHeight / 2
     }
   }
-  window.addEventListener('mousemove', onMouseMove, false)
-  window.addEventListener('touchstart', onDocumentTouchStart, false)
-  window.addEventListener('touchmove', onDocumentTouchMove, false)
+
+  window.addEventListener('mousemove', onMouseMove, { passive: false })
+  window.addEventListener('touchstart', onDocumentTouchStart, {
+    passive: false,
+  })
+  window.addEventListener('touchmove', onDocumentTouchMove, { passive: false })
 
   //----------------------------------------------------------------- Lights
   const ambientLight = new THREE.AmbientLight(
@@ -266,15 +417,18 @@ export function initThreeScene(
     themeConfig[currentTheme].pointLightIntensity
   )
 
-  // const spotLightHelper = new THREE.SpotLightHelper(lightFront)
-  // scene.add(spotLightHelper)
-
   lightFront.rotation.x = (45 * Math.PI) / 180
   lightFront.rotation.z = (-45 * Math.PI) / 180
   lightFront.position.set(5, 5, 5)
-  lightFront.castShadow = true
-  lightFront.shadow.mapSize.width = 6000
-  lightFront.shadow.mapSize.height = lightFront.shadow.mapSize.width
+
+  if (config.shadowsEnabled) {
+    lightFront.castShadow = true
+    lightFront.shadow.mapSize.width = performanceMode === 'high' ? 6000 : 1024
+    lightFront.shadow.mapSize.height = lightFront.shadow.mapSize.width
+  } else {
+    lightFront.castShadow = false
+  }
+
   lightFront.penumbra = 0.1
   lightBack.position.set(0, 6, 0)
 
@@ -290,7 +444,7 @@ export function initThreeScene(
   //----------------------------------------------------------------- GRID Helper
   const gridHelper = new THREE.GridHelper(
     60,
-    120,
+    performanceMode === 'low' ? 60 : 120,
     themeConfig[currentTheme].gridColor,
     themeConfig[currentTheme].gridColor
   )
@@ -339,14 +493,18 @@ export function initThreeScene(
         ease: Power1.easeInOut,
       })
     }
-    cElem.receiveShadow = true
-    cElem.castShadow = true
+
+    if (config.shadowsEnabled) {
+      cElem.receiveShadow = true
+      cElem.castShadow = true
+    }
+
     cElem.position.y = Math.abs(mathRandom(5))
     city.add(cElem)
   }
 
   const generateLines = function () {
-    for (let i = 0; i < 60; i++) {
+    for (let i = 0; i < config.carCount; i++) {
       createCars(0.1, 20)
     }
   }
@@ -355,7 +513,6 @@ export function initThreeScene(
 
   const cameraSet = function () {
     createCars(0.1, 20, themeConfig[currentTheme].carColor)
-    //TweenMax.to(camera.position, 1, {y:1+Math.random()*4, ease:Expo.easeInOut})
   }
 
   cameraSet()
@@ -365,32 +522,40 @@ export function initThreeScene(
   // 添加一个标志来控制动画循环
   let isAnimating = true
 
-  const animate = function () {
+  // 添加帧控制
+  let lastFrameTime = 0
+  const targetFrameRate = performanceMode === 'low' ? 30 : 60
+  const frameInterval = 1000 / targetFrameRate
+
+  const animate = function (currentTime = 0) {
     // 如果不再动画，则退出循环
     if (!isAnimating) return
 
-    const time = Date.now() * 0.00005
+    // 帧率控制
+    const deltaTime = currentTime - lastFrameTime
+    if (deltaTime < frameInterval && performanceMode === 'low') {
+      requestAnimationFrame(animate)
+      return
+    }
+
+    lastFrameTime = currentTime - (deltaTime % frameInterval)
+
     requestAnimationFrame(animate)
 
+    // 更新性能监视器
+    // if (process.env.NODE_ENV === 'development' && stats) {
+    //   stats.update()
+    // }
+
+    // 减慢动画速度以降低GPU占用
     city.rotation.y -= (mouse.x * 8 - camera.rotation.y) * uSpeed
     city.rotation.x -= (-(mouse.y * 2) - camera.rotation.x) * uSpeed
     if (city.rotation.x < -0.05) city.rotation.x = -0.05
     else if (city.rotation.x > 1) city.rotation.x = 1
-    const cityRotation = Math.sin(Date.now() / 5000) * 13
-    //city.rotation.x = cityRotation * Math.PI / 180;
 
-    //console.log(city.rotation.x);
-    //camera.position.y -= (-(mouse.y * 20) - camera.rotation.y) * uSpeed;;
-
-    for (let i = 0, l = town.children.length; i < l; i++) {
-      const object = town.children[i]
-      //object.scale.y = Math.sin(time*50) * object.rotationValue;
-      //object.rotation.y = (Math.sin((time/object.rotationValue) * Math.PI / 180) * 180);
-      //object.rotation.z = (Math.cos((time/object.rotationValue) * Math.PI / 180) * 180);
-    }
-
-    smoke.rotation.y += 0.01
-    smoke.rotation.x += 0.01
+    // 使用更慢的动画速度
+    smoke.rotation.y += config.animationSpeed
+    smoke.rotation.x += config.animationSpeed
 
     camera.lookAt(city.position)
     renderer.render(scene, camera)
@@ -423,7 +588,7 @@ export function initThreeScene(
       city.remove(gridHelper)
       const newGridHelper = new THREE.GridHelper(
         60,
-        120,
+        performanceMode === 'low' ? 60 : 120,
         themeConfig[theme].gridColor,
         themeConfig[theme].gridColor
       )
@@ -440,6 +605,58 @@ export function initThreeScene(
     while (smoke.children.length > 0) {
       smoke.remove(smoke.children[0])
     }
+
+    // 重新初始化
+    init()
+    generateLines()
+  }
+
+  // 切换性能模式
+  function changePerformanceMode(mode: PerformanceMode) {
+    if (mode === performanceMode) return
+
+    // 更新当前性能模式
+    performanceMode = mode
+
+    // 获取新的配置
+    const newConfig = performanceConfig[mode]
+
+    console.log('切换到性能模式:', performanceMode)
+
+    // 重新初始化场景
+    while (town.children.length > 0) {
+      town.remove(town.children[0])
+    }
+
+    while (smoke.children.length > 0) {
+      smoke.remove(smoke.children[0])
+    }
+
+    // 更新阴影设置
+    if (newConfig.shadowsEnabled) {
+      renderer.shadowMap.enabled = true
+      // 高性能模式使用更高质量的阴影贴图
+      if (mode === 'high') {
+        lightFront.shadow.mapSize.width = 6000
+      } else {
+        lightFront.shadow.mapSize.width = 1024
+      }
+      lightFront.shadow.mapSize.height = lightFront.shadow.mapSize.width
+      lightFront.castShadow = true
+    } else {
+      renderer.shadowMap.enabled = false
+      lightFront.castShadow = false
+    }
+
+    // 刷新网格
+    city.remove(gridHelper)
+    const newGridHelper = new THREE.GridHelper(
+      60,
+      performanceMode === 'low' ? 60 : 120,
+      themeConfig[currentTheme].gridColor,
+      themeConfig[currentTheme].gridColor
+    )
+    city.add(newGridHelper)
 
     // 重新初始化
     init()
@@ -467,5 +684,7 @@ export function initThreeScene(
     updateBackgroundColor, // 暴露更新背景色的函数
     changeTheme, // 暴露主题切换函数
     getCurrentTheme: () => currentTheme, // 获取当前主题
+    changePerformanceMode, // 暴露切换性能模式的函数
+    getCurrentPerformanceMode: () => performanceMode, // 获取当前性能模式
   }
 }
