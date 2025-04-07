@@ -335,7 +335,12 @@ const openInitiateConference = (data: {
   form.roomDetails = data.roomDetails
 
   form.hostUserId = userStore.userInfo?.userId ?? '' // 默认使用当前登录用户
-  form.applyCopyUserIds = data.roomDetails.applyCopyUserIds
+  form.meetingJoinUserIds = form.hostUserId ? [form.hostUserId] : []
+  // 默认承办部门为发起人所在的部门
+  const findDept = props.userSelectList.find(
+    (item: any) => item.label === userStore.userInfo?.department
+  )
+  form.chargeDeptId = findDept?.value ?? ''
 
   visible.value = true
   form.roomDetails.timeRange = data.timeRange.split(' - ')

@@ -41,7 +41,7 @@ export const lockMeetingApi = (data: LockMeetingType) => {
  * 删除会议室
  */
 export const removeMeetingRoomApi = (meetingRoomId: string) => {
-  return axios.postJson('/oa-official-manage/meetingRoom/remove', {
+  return axios.post('/oa-official-manage/meetingRoom/remove', {
     meetingRoomId,
   })
 }

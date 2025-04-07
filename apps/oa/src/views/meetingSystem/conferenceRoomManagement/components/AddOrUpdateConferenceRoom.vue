@@ -340,21 +340,25 @@ const handleSubmit = async () => {
   loading.value = true
   if (fileList.value.length === 0 && !form.pic) {
     ElMessage.error('请上传会议室头像')
+    loading.value = false
     return
   }
   if (fileList.value.length > 0) {
-    const promise = fileList.value.map(async (item: any) => {
-      return await uploadFileApi(app.systemId || '', item.raw)
-    })
-    const res = await Promise.all<any>(promise)
-    if (res[0].status) {
-      form.pic = res[0].info
-    } else {
-      ElMessage.error('会议室头像上传失败')
-      return
+    try {
+      const promise = fileList.value.map(async (item: any) => {
+        return await uploadFileApi(app.systemId || '', item.raw)
+      })
+      const res = await Promise.all<any>(promise)
+      if (res[0].status) {
+        form.pic = res[0].info
+      } else {
+        ElMessage.error('会议室头像上传失败')
+        return
+      }
+    } catch (error) {
+      loading.value = false
     }
   }
-
   formRef.value?.validate(async (valid: boolean) => {
     if (valid) {
       const params = cloneDeep(form)
@@ -423,7 +427,7 @@ const openAddOrUpdateConferenceRoom = (data?: any) => {
     form.responsibleUserIds = data.responsibleUserIds
     form.applyUserIds = data.applyUserIds
     form.applyCopyUserIds = data.applyCopyUserIds
-    // form.lockSign = data.lockSign
+    form.lockSign = data.lockSign
     form.serviceStaffUserIds = data.serviceStaffUserIds
     form.needApply = data.needApply
     form.remark = data.remark
@@ -447,8 +451,10 @@ const resetForm = () => {
   form.responsibleUserIds = []
   form.applyUserIds = []
   form.applyCopyUserIds = []
-  // form.lockSign = false
-  form.serviceStaffUserIdList = []
+  form.lockSign = false
+  form.serviceStaffUserIds = []
+  form.needApply = false
+  form.applyCopyUserIds = []
   form.remark = ''
   form.pic = ''
   fileList.value = []

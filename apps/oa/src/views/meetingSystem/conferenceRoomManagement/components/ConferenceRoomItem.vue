@@ -11,7 +11,7 @@
     <img
       v-if="roomDetails.pic"
       :src="roomDetails.pic"
-      class="h-full w-[20rem] object-contain"
+      class="h-full w-[20rem] object-cover"
       alt="会议室"
     />
 
@@ -29,7 +29,7 @@
         <Tag v-if="roomDetails.needApply" type="danger">需审批</Tag>
         <Button
           :type="props.roomDetails.lockSign ? 'danger' : 'primary'"
-          v-if="hasLockBtnAuth && !isReselect"
+          v-if="hasLockBtnAuth && !isReselect && roomDetails.needApply"
           class="mr-2 ml-auto"
           @click="handleLock"
           :loading="loading"

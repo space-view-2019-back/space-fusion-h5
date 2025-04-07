@@ -36,6 +36,12 @@
       <Button id="themeButton" class="text-button" @click="changeTheme">
         <svg-icon :icon-class="isDark ? 'moon' : 'sun'" size="18" />
       </Button>
+      <!-- 性能模式切换按钮 -->
+      <Tooltip :content="`当前: ${performanceMode}模式`" placement="bottom">
+        <Button class="text-button" @click="togglePerformanceMode">
+          <svg-icon icon-class="cpu" size="16" />
+        </Button>
+      </Tooltip>
     </div>
     <!-- 左侧 -->
     <div
@@ -145,7 +151,14 @@
 import { useStorage } from '@vueuse/core'
 import { useReCaptcha } from 'vue-recaptcha-v3'
 
-import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
+import {
+  computed,
+  nextTick,
+  onMounted,
+  onUnmounted,
+  ref,
+  shallowRef,
+} from 'vue'
 
 import { LocationQuery, useRoute } from 'vue-router'
 import { RouteRecordRaw } from 'vue-router'
@@ -179,11 +192,13 @@ const changeTheme = () => {
  * 初始化三维场景
  */
 // 存储场景控制器
-const sceneController = ref<{
+const sceneController = shallowRef<{
   cleanup: () => void
   updateBackgroundColor: (color: number) => void
   changeTheme: (theme: ThemeType) => void
   getCurrentTheme: () => ThemeType
+  changePerformanceMode: (mode: 'high' | 'medium' | 'low') => void
+  getCurrentPerformanceMode: () => 'high' | 'medium' | 'low'
 } | null>(null)
 
 // 背景色选项
@@ -240,6 +255,10 @@ onMounted(() => {
   // 初始化场景并保存控制器，使用当前主题状态初始化
   const initialTheme: ThemeType = isDark.value ? 'dark' : 'light'
   sceneController.value = initThreeScene('login-container', initialTheme)
+
+  // 初始化性能模式显示文本
+  updatePerformanceModeText()
+
   // 组件卸载时清理资源
   onUnmounted(() => {
     sceneController.value?.cleanup()
@@ -455,6 +474,53 @@ const ddLogin = async () => {
   router.push('/systemSelect')
 
   ElMessage.success('登录成功')
+}
+
+// 性能模式切换
+const performanceMode = ref('标准')
+const togglePerformanceMode = () => {
+  if (!sceneController.value) return
+
+  const currentMode = sceneController.value.getCurrentPerformanceMode()
+  let newMode: 'high' | 'medium' | 'low'
+
+  // 循环切换性能模式
+  switch (currentMode) {
+    case 'high':
+      newMode = 'medium'
+      break
+    case 'medium':
+      newMode = 'low'
+      break
+    case 'low':
+      newMode = 'high'
+      break
+    default:
+      newMode = 'medium'
+  }
+
+  sceneController.value.changePerformanceMode(newMode)
+  updatePerformanceModeText()
+}
+
+// 更新性能模式显示文本
+const updatePerformanceModeText = () => {
+  if (!sceneController.value) return
+
+  const currentMode = sceneController.value.getCurrentPerformanceMode()
+  switch (currentMode) {
+    case 'high':
+      performanceMode.value = '高品质'
+      break
+    case 'medium':
+      performanceMode.value = '标准'
+      break
+    case 'low':
+      performanceMode.value = '性能优先'
+      break
+    default:
+      performanceMode.value = '标准'
+  }
 }
 </script>
 <style lang="css">
