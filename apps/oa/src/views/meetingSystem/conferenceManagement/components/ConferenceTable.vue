@@ -14,7 +14,7 @@
         />
       </div>
     </div>
-    <ConferenceDetails />
+    <ConferenceDetails @apply-node="handleApplyNode" />
 
     <div
       class="absolute bottom-0 left-0 flex h-[36px] w-full justify-center bg-(--fill-dark)"
@@ -107,10 +107,17 @@ const formatParticipants = (participants: string[]) => {
 }
 
 // 处理查看
+const currentNode = ref<any>({})
 const handleMeetingDetail = (row: any) => {
-  console.log('查看', row)
+  currentNode.value = row
   // 实现查看逻辑
   getMeetingDetail(row.id)
+}
+
+const handleApplyNode = () => {
+  if (currentNode.value.id) {
+    handleMeetingDetail(currentNode.value)
+  }
 }
 
 // 处理编辑

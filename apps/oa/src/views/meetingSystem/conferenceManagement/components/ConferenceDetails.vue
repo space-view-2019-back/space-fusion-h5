@@ -110,6 +110,7 @@ const showRevoke = computed(() => {
   // 判断是否是本人创建
   return (
     processInfo.value.submitUser?.id == User.userInfo?.userId &&
+    // 流程状态  -----------------
     // 不是撤销状态
     processInfo.value.processStatus != ProcessStatus.REVOKED &&
     // 不是拒绝状态
@@ -117,7 +118,11 @@ const showRevoke = computed(() => {
     // 不是完成状态
     processInfo.value.processStatus != ProcessStatus.COMPLETED &&
     // 未结束
-    !isEnd.value
+    !isEnd.value &&
+    // 会议状态  -----------------
+    form.value.status != '20' && // 20 - 审批完成
+    form.value.status != '30' && // 30 - 已拒绝
+    form.value.status != '99' // 99 - 已取消
   )
 })
 
@@ -230,6 +235,9 @@ const openConferenceDetails = async (data?: any) => {
     form.value.roomDetails = roomDetails.value
     form.value.meetingRoomId = roomDetails.value?.id
     MSStore.setCurrentMeetingRoomTimeRange([data.startTime, data.endTime])
+
+    console.log(form.value, 'form.value')
+
     getSendDetail()
   } else {
     type.value = 'add'
@@ -308,6 +316,7 @@ const applyNode = async () => {
       ElMessage.success('审批成功')
       form.value.comment = ''
       getSendDetail()
+
       eventbus.$emit('refreshConferenceList')
     } else {
       ElMessage.error(res.msg)

@@ -1,6 +1,6 @@
 <template>
   <div>
-    <div class="flex h-14 w-full items-center px-4">
+    <div class="flex h-16 w-full items-center px-4">
       <div class="flex items-center">
         <SelectV2
           v-model="form.chargeDeptId"
@@ -14,13 +14,13 @@
         </SelectV2>
 
         <DatePicker
-          label="查询时间"
+          label="会议时间"
           v-model="form.date"
           type="datetimerange"
           range-separator="至"
           start-placeholder="会议开始时间"
           end-placeholder="会议结束时间"
-          class="w-[220px]"
+          class="mr-[32px] w-[220px]"
           style="width: 300px"
           value-format="YYYY-MM-DD HH:mm:ss"
           format="YYYY-MM-DD HH:mm:ss"
@@ -28,6 +28,7 @@
         />
 
         <Cascader
+          label="参会人员"
           v-model="form.meetingJoinUserIdsList"
           filterable
           :clearable="true"
@@ -35,9 +36,11 @@
           :multiple="true"
           :showAllLevels="false"
           :collapseTags="true"
+          style="width: 250px"
+          size="default"
           placeholder="参会人员"
           :max-collapse-tags="1"
-          class="mx-[32px] w-[240px]"
+          class="mr-[32px] w-[240px]"
           :props="{
             multiple: true,
           }"
@@ -52,7 +55,6 @@
         >
           <template #prepend>会议主题</template>
         </Input>
-
         <SelectV2
           v-model="form.statusShowEnum"
           class="mr-[32px]"
@@ -116,7 +118,6 @@ const form = ref({
 watch(
   [() => form.value],
   (newVal) => {
-    console.log(form.value, 'newVal')
     eventbus.$emit('searchConference', form.value)
   },
   {

@@ -36,6 +36,7 @@
       :visible="visibleExamineProcess"
       @cancel="visibleExamineProcess = false"
       @confirm="submitConfirm"
+      class="dialog-examine-process"
     />
   </Dialog>
 </template>
@@ -181,6 +182,7 @@ const handleSubmit = () => {
     // })
     // @ts-ignore
     meetingForm.value.processDTO.nodeVos = newMeetingTemplate
+    meetingForm.value.meetingRoomId = _roomDetails.value?.id || ''
 
     formRef.value.validate((valid: boolean) => {
       if (valid) {
@@ -214,7 +216,6 @@ eventbus.$on(
   'reselectConferenceRoom',
   (data: { roomDetails: MeetingRoomItemTransform }) => {
     _roomDetails.value = cloneDeep(data.roomDetails)
-    console.log(_roomDetails.value, 'data.roomDetails')
   }
 )
 
@@ -246,5 +247,14 @@ defineExpose({
   width: 60%;
   margin-left: 20%;
   overflow-y: auto;
+}
+
+.dialog-examine-process {
+  :deep(.el-form) {
+    height: auto !important;
+    width: 60%;
+    margin-left: 0 !important;
+    overflow-y: auto;
+  }
 }
 </style>

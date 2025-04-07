@@ -1,5 +1,6 @@
 <template>
   <el-cascader
+    v-if="!label"
     :model-value="modelValue"
     v-bind="$attrs"
     :options="options"
@@ -37,6 +38,53 @@
       <slot name="empty"></slot>
     </template>
   </el-cascader>
+
+  <div
+    :class="{
+      'cascader-label': label,
+    }"
+    v-else
+  >
+    <div class="cascader-label-text" v-if="label">{{ label }}</div>
+    <el-cascader
+      :model-value="modelValue"
+      v-bind="$attrs"
+      :options="options"
+      :props="cascaderProps"
+      :size="size"
+      :placeholder="placeholder"
+      :disabled="disabled"
+      :clearable="clearable"
+      :show-all-levels="showAllLevels"
+      :collapse-tags="collapseTags"
+      :collapse-tags-tooltip="collapseTagsTooltip"
+      :separator="separator"
+      :filterable="filterable"
+      :filter-method="filterMethod"
+      :debounce="debounce"
+      :popper-class="popperClass"
+      :before-filter="beforeFilter"
+      :teleported="teleported"
+      :tag-type="tagType"
+      :validate-event="validateEvent"
+      @update:model-value="
+        (val: CascaderValue | CascaderValue[]) => emit('update:modelValue', val)
+      "
+      @change="handleChange"
+      @expand-change="handleExpandChange"
+      @blur="handleBlur"
+      @focus="handleFocus"
+      @visible-change="handleVisibleChange"
+      @remove-tag="handleRemoveTag"
+    >
+      <template v-if="$slots.default" #default="scope">
+        <slot v-bind="scope"></slot>
+      </template>
+      <template v-if="$slots.empty" #empty>
+        <slot name="empty"></slot>
+      </template>
+    </el-cascader>
+  </div>
 </template>
 
 <script lang="ts" setup>
@@ -74,6 +122,7 @@ interface Props {
   teleported?: boolean
   tagType?: 'success' | 'info' | 'warning' | 'danger' | 'primary'
   validateEvent?: boolean
+  label?: string
 }
 
 // 定义Emits类型
@@ -104,6 +153,7 @@ const props = withDefaults(defineProps<Props>(), {
   teleported: true,
   tagType: 'info',
   validateEvent: true,
+  label: '',
 })
 
 // 定义emits
@@ -150,4 +200,39 @@ defineOptions({
 })
 </script>
 
-<style lang="scss" scoped></style>
+<style lang="scss" scoped>
+.cascader-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+
+  .cascader-label-text {
+    padding: 0 6px;
+    height: var(--el-component-size);
+    text-align: center;
+    line-height: var(--el-component-size);
+    color: var(--icon-regular);
+    // background-color: #fff;
+    background-color: var(--form-label);
+    border-top-left-radius: 4px;
+    border-bottom-left-radius: 4px;
+    border: 1px solid var(--form-border);
+    border-right: none;
+  }
+
+  :deep(.el-input__wrapper) {
+    background: var(--fill-blank) !important;
+  }
+
+  :deep(.el-input__wrapper) {
+    box-shadow: none !important;
+    height: var(--el-component-size);
+    line-height: var(--el-component-size);
+    background-color: var(--fill-base);
+    border-top-left-radius: 0px;
+    border-bottom-left-radius: 0px;
+    border: 1px solid var(--form-border);
+  }
+}
+</style>
