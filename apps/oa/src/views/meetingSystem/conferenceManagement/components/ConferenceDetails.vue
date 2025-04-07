@@ -27,7 +27,7 @@
         </div>
       </div>
       <template #footer>
-        <div class="mt-4 flex w-full gap-2">
+        <div class="mt-4 flex w-full gap-2" v-if="canApply">
           <Popconfirm
             v-if="showRevoke"
             title="确定取消会议吗？"
@@ -37,6 +37,7 @@
               <Button class="mr-auto" type="danger">取消会议</Button>
             </template>
           </Popconfirm>
+          <div v-else class="flex-1"></div>
           <div class="flex justify-end" v-if="processInfo.nodeId">
             <Button @click="handleApplyNode" type="success">同意</Button>
             <Button @click="handleReject" type="danger">拒绝</Button>
@@ -94,7 +95,7 @@ const {
   saveMeeting,
   meetingForm: form,
   restMeetingForm,
-} = useMeeting()
+} = useMeeting('details')
 
 const isEnd = computed(() => {
   return getStatusTagType(form.value).status == 'end'
@@ -110,7 +111,23 @@ const showRevoke = computed(() => {
     // 不是拒绝状态
     processInfo.value.processStatus != ProcessStatus.REJECTED &&
     // 不是完成状态
-    processInfo.value.processStatus != ProcessStatus.COMPLETED
+    processInfo.value.processStatus != ProcessStatus.COMPLETED &&
+    // 未结束
+    !isEnd.value
+  )
+})
+
+// 是否可以审批
+const canApply = computed(() => {
+  return (
+    // 不是撤销状态
+    processInfo.value.processStatus != ProcessStatus.REVOKED &&
+    // 不是拒绝状态
+    processInfo.value.processStatus != ProcessStatus.REJECTED &&
+    // 不是完成状态
+    processInfo.value.processStatus != ProcessStatus.COMPLETED &&
+    // 未结束
+    !isEnd.value
   )
 })
 
@@ -194,12 +211,12 @@ const openConferenceDetails = async (data?: any) => {
       }
 
       if (key == 'unionDebugInfo') {
-        form.value['unionDebugMeetingRecordDTO'] = form.value[key]
+        form.value['unionDebugMeetingRecordDTO'] = JSON.parse(data[key])
         delete form.value[key]
       }
 
       if (key == 'receptionInfo') {
-        form.value['meetingReceptionDTO'] = form.value[key]
+        form.value['meetingReceptionDTO'] = JSON.parse(data[key])
         delete form.value[key]
       }
     })
@@ -289,6 +306,7 @@ const applyNode = async () => {
       ElMessage.success('审批成功')
       form.value.comment = ''
       getSendDetail()
+      eventbus.$emit('refreshConferenceList')
     } else {
       ElMessage.error(res.msg)
     }

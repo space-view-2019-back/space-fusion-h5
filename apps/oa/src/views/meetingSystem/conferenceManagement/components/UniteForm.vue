@@ -1,6 +1,6 @@
 <template>
   <div
-    class="rounded-(--dialog-radius) bg-(--border-dark) p-[12px]"
+    class="rounded-(--dialog-radius) bg-(--fill-base) p-[12px]"
     v-auto-animate
     v-if="
       form.unionDebugType == UnionDebugType.AcademyInfoCenterDockingDebugging ||
@@ -22,8 +22,13 @@
           value-format="YYYY-MM-DD HH:mm:ss"
         />
       </FormItem>
-      <FormItem label="开会时间" prop="timeRange" showType="dialog">
-        <div class="ml-auto !w-2/3">
+      <FormItem
+        label="开会时间"
+        prop="timeRange"
+        showType="dialog"
+        class="w-full"
+      >
+        <div class="ml-auto !w-1/2">
           <DatePicker
             class="datePicker-datetimerange"
             :model-value="form.roomDetails.timeRange"
@@ -152,7 +157,12 @@
 
     <!--  -->
     <div v-else>
-      <FormItem label="联调时间" prop="unionDebugTime" showType="dialog">
+      <FormItem
+        label="联调时间"
+        prop="unionDebugTime"
+        class="w-full"
+        showType="dialog"
+      >
         <DatePicker
           class="ml-auto !w-1/2"
           v-model="form.unionDebugTime"
@@ -162,8 +172,13 @@
           value-format="YYYY-MM-DD HH:mm:ss"
         />
       </FormItem>
-      <FormItem label="开会时间" prop="timeRange" showType="dialog">
-        <div class="ml-auto !w-2/3">
+      <FormItem
+        label="开会时间"
+        class="w-full"
+        prop="timeRange"
+        showType="dialog"
+      >
+        <div class="ml-auto !w-1/2">
           <DatePicker
             class="datePicker-datetimerange"
             :model-value="form.roomDetails.timeRange"

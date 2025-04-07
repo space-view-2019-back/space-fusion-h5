@@ -155,7 +155,7 @@ const handleSubmit = () => {
 
       if (item.applyKey == 'meeting_submit_user') {
         // @ts-ignore
-        let ids: any = _roomDetails.value?.meetingVoList[0]?.promoterUserId
+        let ids: any = UserStore.userInfo?.userId
         if (ids) {
           setHandleInfos(ids, item)
         }

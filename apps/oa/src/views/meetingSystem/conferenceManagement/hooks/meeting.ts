@@ -21,7 +21,7 @@ import {
 import { useAppStore, useUserStore } from '@/store'
 import { useMeetingSystemStoreHook } from '@/store/modules/meetingSystem'
 
-export const useMeeting = () => {
+export const useMeeting = (type: 'details' | 'initiate' = 'initiate') => {
   const app = useAppStore()
   const user = useUserStore()
   const MSStore = useMeetingSystemStoreHook()
@@ -250,7 +250,9 @@ export const useMeeting = () => {
   }
 
   onBeforeMount(() => {
-    getTemplateConfig()
+    if (type == 'initiate') {
+      getTemplateConfig()
+    }
   })
 
   return {

@@ -186,11 +186,13 @@ const handleVisibleChange = (visibility: boolean) => {
     height: var(--el-component-size);
     text-align: center;
     line-height: var(--el-component-size);
-    color: #000;
-    background-color: #ffffff;
+    color: var(--icon-regular);
+    // background-color: #fff;
+    background-color: var(--form-label);
     border-top-left-radius: 4px;
     border-bottom-left-radius: 4px;
-    border: 1px solid #ffffff;
+    border: 1px solid var(--form-border);
+    border-right: none;
   }
 
   :deep(.el-input__wrapper) {
@@ -198,6 +200,7 @@ const handleVisibleChange = (visibility: boolean) => {
     background-color: var(--fill-base);
     border-top-left-radius: 0px;
     border-bottom-left-radius: 0px;
+    border: 1px solid var(--form-border);
   }
 }
 </style>

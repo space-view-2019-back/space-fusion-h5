@@ -185,7 +185,8 @@
                     <div
                       v-if="
                         user.nodeStatus === ProcessStatus.IN_PROGRESS &&
-                        item.nodeStatus != ProcessStatus.COMPLETED
+                        item.nodeStatus != ProcessStatus.COMPLETED &&
+                        item.nodeStatus != ProcessStatus.REJECTED
                       "
                     >
                       <span class="text-[#e6a23c]">处理中</span>

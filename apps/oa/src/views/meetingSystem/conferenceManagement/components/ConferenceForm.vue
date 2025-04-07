@@ -251,6 +251,22 @@
       </RadioGroup>
     </FormItem>
 
+    <FormItem
+      label="视频双流联调时间"
+      v-if="form.whetherVideo && form.whetherInSecret"
+      prop="unionDebugTime"
+      showType="dialog"
+    >
+      <DatePicker
+        class="ml-auto !w-1/2"
+        v-model="form.unionDebugTime"
+        type="datetime"
+        placeholder="请选择"
+        format="YYYY-MM-DD HH:mm:ss"
+        value-format="YYYY-MM-DD HH:mm:ss"
+      />
+    </FormItem>
+
     <FormItem label="会议室" prop="meetingRoomId" required>
       <Button
         type="primary"
@@ -292,22 +308,6 @@
     </FormItem>
     <!-- 联调 -->
     <UniteForm :form="form" />
-
-    <FormItem
-      label="视频双流联调时间"
-      v-if="form.whetherVideo && form.whetherInSecret"
-      prop="unionDebugTime"
-      showType="dialog"
-    >
-      <DatePicker
-        class="ml-auto !w-1/2"
-        v-model="form.unionDebugTime"
-        type="datetime"
-        placeholder="请选择"
-        format="YYYY-MM-DD HH:mm:ss"
-        value-format="YYYY-MM-DD HH:mm:ss"
-      />
-    </FormItem>
 
     <FormItem
       label="上级领导来访"
