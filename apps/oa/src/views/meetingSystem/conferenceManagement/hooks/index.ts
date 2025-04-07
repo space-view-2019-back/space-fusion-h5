@@ -119,6 +119,15 @@ export const useSearchConference = () => {
 
   getList()
 
+  // 清除定时器
+  // @ts-ignore
+  clearInterval(window.getmeetingSystemListTimer)
+  // 定时刷新会议列表
+  // @ts-ignore
+  window.getmeetingSystemListTimer = setInterval(() => {
+    getList()
+  }, 15000)
+
   const cancelMeeting = async (id: number) => {
     try {
       loading.value = true
@@ -197,7 +206,7 @@ export const getStatusTagType = (row: any) => {
   if (row.status == 20) {
     if (sysTime < startTime) {
       return {
-        lable,
+        lable: '已预约',
         type: 'success',
         status: 'noStart',
       }
@@ -205,7 +214,7 @@ export const getStatusTagType = (row: any) => {
 
     if (sysTime > startTime && sysTime < endTime) {
       return {
-        lable: '已预约',
+        lable: '进行中',
         type: 'primary',
         status: 'primary',
       }

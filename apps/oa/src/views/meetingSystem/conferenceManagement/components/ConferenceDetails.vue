@@ -40,7 +40,11 @@
           <div v-else class="flex-1"></div>
           <div class="flex justify-end" v-if="processInfo.nodeId">
             <Button @click="handleApplyNode" type="success">同意</Button>
-            <Button @click="handleReject" type="danger">拒绝</Button>
+            <Popconfirm title="确定拒绝会议吗？" @confirm="handleReject">
+              <template #reference>
+                <Button class="mr-auto" type="danger">拒绝</Button>
+              </template>
+            </Popconfirm>
           </div>
         </div>
       </template>
