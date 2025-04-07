@@ -57,7 +57,7 @@
                 >
                   <span class="text-[#e6a23c]">处理中</span>
                   <Button
-                    @click="handleDing(item.id)"
+                    @click="handleDing(item.nodeId)"
                     type="primary"
                     :link="true"
                     class="mt-0 ml-[10px] !p-[0]"
@@ -199,7 +199,7 @@
                     >
                       <span class="text-[#e6a23c]">处理中</span>
                       <Button
-                        @click="handleDing(user.id)"
+                        @click="handleDing(user.nodeId)"
                         type="primary"
                         :link="true"
                         class="mt-0 ml-[10px] !p-[0]"

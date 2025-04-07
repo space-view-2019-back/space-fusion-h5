@@ -45,7 +45,7 @@
               <div
                 class="text-Text-Regular justify-center font-['MiSans_VF'] text-sm leading-snug text-(--text-regular)"
               >
-                第五会议室 卫星大厦（科园路）3楼 317室
+                {{ meeting.meetingLocation }}
               </div>
             </div>
             <div class="inline-flex items-start justify-start gap-3">
@@ -110,8 +110,9 @@
       </div>
       <div class="flex h-[120px] w-[212px] items-center justify-start gap-3">
         <div
-          class="outline-Error-color status-button inline-flex h-[120px] flex-1 cursor-pointer flex-col items-center justify-center gap-3 overflow-hidden rounded-(--tab-radius) bg-(--bg-page) outline-offset-[-2px] hover:bg-(--fill-base)"
+          class="outline-Error-color status-button relative inline-flex h-[120px] flex-1 cursor-pointer flex-col items-center justify-center gap-3 overflow-hidden rounded-(--tab-radius) bg-(--bg-page) outline-offset-[-2px] hover:bg-(--fill-base)"
           @click="handleCancelMeeting"
+          :class="{ 'itme-mark': isDisabledCancelMeeting }"
         >
           <div
             class="inline-flex h-[48px] w-[48px] items-center justify-center rounded-full bg-(--fill-dark)"
@@ -200,6 +201,27 @@ const emit = defineEmits(['meetingDetail'])
 
 const confirmDialogVisible = ref(false)
 const confirmDialogLoading = ref(false)
+
+const isDisabledCancelMeeting = computed(() => {
+  if (props.meeting.createUserId != User.userInfo?.userId) {
+    return true
+  }
+  if (getStatusTagType(props.meeting).status == 'end') {
+    return true
+  }
+  if (props.meeting.status == '20') {
+    return true
+  }
+  if (props.meeting.status == '30') {
+    return true
+  }
+  if (props.meeting.status == '99') {
+    return true
+  }
+
+  return false
+})
+
 const handleCancelMeeting = () => {
   if (props.meeting.createUserId != User.userInfo?.userId) {
     ElMessage.warning('非本人发起的会议不能取消')

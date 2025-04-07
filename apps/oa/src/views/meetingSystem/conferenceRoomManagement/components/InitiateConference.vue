@@ -39,6 +39,7 @@
         :visible="visibleExamineProcess"
         @cancel="visibleExamineProcess = false"
         @confirm="submitConfirm"
+        class="dialog-examine-process"
       />
     </Dialog>
   </div>
@@ -429,5 +430,14 @@ defineExpose({
   width: 60%;
   margin-left: 20%;
   overflow-y: auto;
+}
+
+.dialog-examine-process {
+  :deep(.el-form) {
+    height: auto !important;
+    width: 60%;
+    margin-left: 0 !important;
+    overflow-y: auto;
+  }
 }
 </style>
