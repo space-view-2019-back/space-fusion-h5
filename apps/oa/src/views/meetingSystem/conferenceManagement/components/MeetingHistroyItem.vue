@@ -163,6 +163,7 @@ import { SvgIcon } from '@monorepo/svgIcon'
 import { Button, Checkbox, ConfirmDialog, Popconfirm, Tag } from '@monorepo/ui'
 
 import { cancelMeetingApi } from '@/api/oa-official-manage/managementMeetings'
+import { useUserStore } from '@/store'
 import { useMeetingSystemStore } from '@/store/modules/meetingSystem'
 import eventbus from '@/utils/eventbus'
 
@@ -180,12 +181,17 @@ const props = defineProps({
 })
 
 const MSStore = useMeetingSystemStore()
+const User = useUserStore()
 
 const emit = defineEmits(['meetingDetail'])
 
 const confirmDialogVisible = ref(false)
 const confirmDialogLoading = ref(false)
 const handleCancelMeeting = () => {
+  if (props.meeting.createUserId != User.userInfo?.userId) {
+    ElMessage.warning('非本人发起的会议不能取消')
+    return
+  }
   if (getStatusTagType(props.meeting).status == 'end') {
     ElMessage.warning('会议已结束')
     return

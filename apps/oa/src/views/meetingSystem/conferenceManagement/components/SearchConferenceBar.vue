@@ -66,7 +66,7 @@
       </div>
 
       <Button type="info" class="ml-auto">会表发送</Button>
-      <Button type="info" class="ml-[8px]" @click="openInitiateConference">
+      <Button class="ml-[8px]" type="primary" @click="openInitiateConference">
         发起会议
       </Button>
       <Button type="info" class="ml-[8px]">数据导出</Button>

@@ -6,8 +6,8 @@
         :style="{ height: height - 38 + 'px' }"
       >
         <MeetingHistroyItem
-          v-for="item in tableData"
-          :key="item.id"
+          v-for="(item, index) in tableData"
+          :key="item.id + index"
           :meeting="item"
           @meeting-detail="handleMeetingDetail"
         />

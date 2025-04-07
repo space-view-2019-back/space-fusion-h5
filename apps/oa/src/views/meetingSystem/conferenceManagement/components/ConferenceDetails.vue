@@ -228,10 +228,8 @@ const openConferenceDetails = async (data?: any) => {
     // @ts-ignore
     roomDetails.value.timeRange = [data.startTime, data.endTime]
     form.value.roomDetails = roomDetails.value
+    form.value.meetingRoomId = roomDetails.value?.id
     MSStore.setCurrentMeetingRoomTimeRange([data.startTime, data.endTime])
-
-    console.log(form, 'form')
-    console.log(roomDetails.value, 'roomDetails.value')
     getSendDetail()
   } else {
     type.value = 'add'

@@ -88,6 +88,7 @@ export const useSearchConference = () => {
       whetherAboutMe: searchData.value.whetherAboutMe,
       statusShowEnum: searchData.value.statusShowEnum,
       meetingJoinUserIdsList: searchData.value.meetingJoinUserIdsList,
+      chargeDeptId: searchData.value.chargeDeptId,
     }
     const loadingInstance = ref()
 
