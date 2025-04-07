@@ -9,6 +9,7 @@
       <div class="flex flex-wrap" id="conference-details">
         <ConferenceForm
           class="w-full md:w-1/2"
+          :class="{ 'mx-auto': !processNodeList.length }"
           ref="formRef"
           :form="form"
           :meetingTemplate="[]"
@@ -17,6 +18,7 @@
         />
         <div
           class="max-h-[calc(100vh-140px)] w-full overflow-y-auto px-3 md:w-1/2"
+          v-if="processNodeList.length"
         >
           <FlowTimeLine
             :templateList="processNodeList"
@@ -167,8 +169,8 @@ const getSendDetail = async () => {
   try {
     const res = await getSendDetailApi('', form.value.id || '')
     if (res.status) {
-      processNodeList.value = res.info.processNodeList
-      processInfo.value = res.info
+      processNodeList.value = res.info?.processNodeList || []
+      processInfo.value = res.info || {}
     }
   } catch (error) {
     console.log(error)
@@ -230,8 +232,10 @@ const openConferenceDetails = async (data?: any) => {
       }
     })
 
+    if (roomDetails.value) {
+      roomDetails.value.timeRange = [data.startTime, data.endTime]
+    }
     // @ts-ignore
-    roomDetails.value.timeRange = [data.startTime, data.endTime]
     form.value.roomDetails = roomDetails.value
     form.value.meetingRoomId = roomDetails.value?.id
     MSStore.setCurrentMeetingRoomTimeRange([data.startTime, data.endTime])
@@ -329,9 +333,11 @@ const applyNode = async () => {
 }
 
 onMounted(() => {
+  console.log('监听事件')
   eventbus.$on('openConferenceDetails', openConferenceDetails)
 })
 onBeforeUnmount(() => {
+  console.log('关闭事件')
   eventbus.$off('openConferenceDetails')
 })
 

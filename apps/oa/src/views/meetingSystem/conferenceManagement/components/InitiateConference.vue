@@ -215,6 +215,7 @@ const _roomDetails = ref<MeetingRoomItemTransform>()
 eventbus.$on(
   'reselectConferenceRoom',
   (data: { roomDetails: MeetingRoomItemTransform }) => {
+    console.log(data.roomDetails)
     _roomDetails.value = cloneDeep(data.roomDetails)
   }
 )
