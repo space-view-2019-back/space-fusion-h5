@@ -234,11 +234,11 @@ const logout = () => {
 
     .svg-icon {
       margin-right: 6px;
-      fill: var(--text-placeholder);
+      fill: var(--text-regular);
     }
 
     &:hover {
-      color: var(--active-text-color) !important;
+      color: var(--text-primary) !important;
       background-color: var(--fill-dark) !important;
 
       .svg-icon {

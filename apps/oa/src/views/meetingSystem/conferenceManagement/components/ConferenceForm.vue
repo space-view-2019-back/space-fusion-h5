@@ -27,7 +27,7 @@
         v-model="form.hostUserId"
         filterable
         placeholder="请选择参会人"
-        class="ml-auto w-full max-w-1/2"
+        class="ml-auto !w-1/2"
         :clearable="true"
         :options="MSStore.userSelect"
         :props="{
@@ -35,7 +35,6 @@
         }"
         :showAllLevels="false"
         :collapseTags="true"
-        size="large"
       />
     </FormItem>
     <!-- 参会人员 -->
@@ -49,7 +48,7 @@
         v-model="form.meetingJoinUserIdsList"
         filterable
         placeholder="请选择参会人"
-        class="ml-auto w-full max-w-1/2"
+        class="ml-auto !w-1/2"
         :clearable="true"
         :options="MSStore.userSelect"
         tag-type="primary"
@@ -58,7 +57,6 @@
         }"
         :showAllLevels="false"
         :collapseTags="true"
-        size="large"
       />
     </FormItem>
     <!-- 协作人员 -->
@@ -67,7 +65,7 @@
         v-model="form.collaboratorUserIds"
         filterable
         placeholder="请选择协作人员"
-        class="ml-auto w-full max-w-1/2"
+        class="ml-auto !w-1/2"
         :clearable="true"
         :options="MSStore.userSelect"
         tag-type="primary"
@@ -76,14 +74,13 @@
         }"
         :showAllLevels="false"
         :collapseTags="true"
-        size="large"
       />
     </FormItem>
     <FormItem label="承办部门" required prop="chargeDeptId" showType="dialog">
       <Select
         v-model="form.chargeDeptId"
         placeholder="请选择或输入"
-        class="ml-auto max-w-1/2"
+        class="ml-auto !w-1/2"
       >
         <SelectOption
           v-for="item in departmentOptions"
@@ -103,8 +100,7 @@
       <Cascader
         v-model="form.applyCopyUserIds"
         filterable
-        placeholder="请选择抄送人员"
-        class="ml-auto w-full max-w-1/2"
+        class="ml-auto !w-1/2"
         tag-type="primary"
         :clearable="true"
         :options="MSStore.userSelect"
@@ -113,7 +109,6 @@
         }"
         :showAllLevels="false"
         :collapseTags="true"
-        size="large"
       />
     </FormItem>
 
@@ -148,7 +143,6 @@
           :showAllLevels="false"
           :collapseTags="true"
           tag-type="primary"
-          size="large"
           :max-collapse-tags="3"
           :props="{
             multiple: item.nodeType == NodeType.APPROVER_MULTIPLE,
@@ -218,7 +212,7 @@
     </FormItem>
 
     <FormItem
-      label="需要报批"
+      label="是否报批"
       prop="whetherReportApply"
       showType="dialog"
       v-if="form.whetherInSecret"
@@ -248,7 +242,7 @@
       showType="dialog"
       v-if="form.whetherVideo && form.whetherInSecret"
     >
-      <RadioGroup v-model="form.doubleStreamType" class="ml-auto">
+      <RadioGroup v-model="form.doubleStreamType" class="ml-auto max-w-1/2">
         <Radio label="无双流" :value="DoubleStreamType.NoDoubleStream" border />
         <Radio
           label="接收双流"
@@ -404,7 +398,7 @@ import UniteForm from './UniteForm.vue'
 const props = defineProps<{
   form: SaveMeetingData
   meetingTemplate: GetTemplateConfigRES[] | []
-  roomdata: any
+  roomdata?: any
   conferenceRoomItemType?: 'Details' | 'Form' | ''
 }>()
 

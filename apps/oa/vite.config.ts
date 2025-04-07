@@ -24,7 +24,7 @@ export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
   const env = loadEnv(mode, process.cwd())
   return {
     // 添加基础路径配置
-    base: '/oa/',
+    base: '/sf-oa/',
     resolve: {
       alias: {
         '@': pathSrc,
@@ -193,9 +193,9 @@ export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
             }
 
             // PDF相关分块
-            if (id.includes('node_modules/vue3-pdf-app/')) {
-              return 'pdf-lib'
-            }
+            // if (id.includes('node_modules/vue3-pdf-app/')) {
+            //   return 'pdf-lib'
+            // }
 
             // 其他常用工具库分块
             if (
@@ -217,9 +217,9 @@ export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
             // 其他第三方库分块
             if (id.includes('node_modules/')) {
               // 排除vue3-pdf-app，它会通过动态导入加载
-              if (id.includes('vue3-pdf-app')) {
-                return 'pdf-lib'
-              }
+              // if (id.includes('vue3-pdf-app')) {
+              //   return 'pdf-lib'
+              // }
 
               // 将大型库单独分块
               if (id.includes('three/')) {
@@ -234,6 +234,9 @@ export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
             }
           },
         },
+      },
+      commonjsOptions: {
+        transformMixedEsModules: true,
       },
     },
     define: {

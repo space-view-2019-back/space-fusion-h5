@@ -101,7 +101,7 @@ const handleSelectSystem = async (app: SystemVo) => {
   const systemId = app.id as string
   const token = getToken()!
   window.open(
-    `http://10.67.206.152:5173/oa/#/?token=${encodeURIComponent(token)}&systemId=${systemId}`,
+    `${systemUrl}/#/?token=${encodeURIComponent(token)}&systemId=${systemId}`,
     '_blank'
   )
 }

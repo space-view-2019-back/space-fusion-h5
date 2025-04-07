@@ -190,11 +190,21 @@ const emit = defineEmits([
 
 const meetingSystemStore = useMeetingSystemStore()
 
+const systemTime = computed(() => {
+  return meetingSystemStore.systemTime
+})
+
 // 日期选项卡
 const dateTabs = [
-  { label: '今天', date: dayjs().format('YYYY-MM-DD') },
-  { label: '明天', date: dayjs().add(1, 'day').format('YYYY-MM-DD') },
-  { label: '后天', date: dayjs().add(2, 'day').format('YYYY-MM-DD') },
+  { label: '今天', date: dayjs(systemTime.value).format('YYYY-MM-DD') },
+  {
+    label: '明天',
+    date: dayjs(systemTime.value).add(1, 'day').format('YYYY-MM-DD'),
+  },
+  {
+    label: '后天',
+    date: dayjs(systemTime.value).add(2, 'day').format('YYYY-MM-DD'),
+  },
 ]
 
 // 当前选择的选项卡
@@ -208,7 +218,7 @@ const timeCardList = ref(
   Array.from({ length: 60 }, (_, i) => {
     return {
       status: 'available',
-      date: dayjs().format('YYYY-MM-DD'),
+      date: dayjs(systemTime.value).format('YYYY-MM-DD'),
       hour: parseInt(i / 4) + 8,
       minute: ((i % 4) + 1) * 15,
     }
@@ -236,8 +246,8 @@ const updateMockData = () => {
     }
   })
 
-  const currentHour = dayjs().hour() // 当前小时
-  const currentMinute = dayjs().minute() // 当前分钟
+  const currentHour = dayjs(systemTime.value).hour() // 当前小时
+  const currentMinute = dayjs(systemTime.value).minute() // 当前分钟
   timeCardList.value = timeCardList.value.map((item, i) => {
     if (
       occupiedMaps[i] &&
@@ -251,13 +261,15 @@ const updateMockData = () => {
         minute: ((i % 4) + 1) * 15,
       }
     } else if (
-      selectedDate.value === dayjs().format('YYYY-MM-DD') &&
+      selectedDate.value === dayjs(systemTime.value).format('YYYY-MM-DD') &&
       (item.hour < currentHour ||
         (item.hour === currentHour && item.minute < currentMinute))
     ) {
       item.status = 'disabled'
       return item
-    } else if (dayjs(selectedDate.value).isBefore(dayjs(), 'day')) {
+    } else if (
+      dayjs(selectedDate.value).isBefore(dayjs(systemTime.value), 'day')
+    ) {
       // 选择的日期是今天之前的日期
       item.status = 'disabled'
       return item
@@ -326,7 +338,7 @@ const isTimeSlotDisabled = (row, hourIndex) => {
 
   // // 如果是今天且时间已过，则禁用
   // if (selectedDate.value === dateTabs[0].date) {
-  //   const now = dayjs()
+  //   const now = dayjs(systemTime.value)
   //   const slotTime = dayjs(
   //     `${selectedDate.value} ${slotHour.toString().padStart(2, '0')}:${slotMinute.toString().padStart(2, '0')}`
   //   )
@@ -654,7 +666,7 @@ const setTimeRange = (start, end) => {
     }
 
     // 确保开始日期必须是今天或者今天之后
-    if (startDate.isBefore(dayjs(), 'day')) {
+    if (startDate.isBefore(dayjs(systemTime.value), 'day')) {
       ElMessage.error('时间必须在今天或者今天之后')
       return
     }
@@ -671,9 +683,11 @@ const setTimeRange = (start, end) => {
     selectedDate.value = dateStr
 
     // 根据日期更新选项卡
-    const today = dayjs().format('YYYY-MM-DD')
-    const tomorrow = dayjs().add(1, 'day').format('YYYY-MM-DD')
-    const dayAfterTomorrow = dayjs().add(2, 'day').format('YYYY-MM-DD')
+    const today = dayjs(systemTime.value).format('YYYY-MM-DD')
+    const tomorrow = dayjs(systemTime.value).add(1, 'day').format('YYYY-MM-DD')
+    const dayAfterTomorrow = dayjs(systemTime.value)
+      .add(2, 'day')
+      .format('YYYY-MM-DD')
 
     if (dateStr === today) {
       selectedTabIndex.value = 0

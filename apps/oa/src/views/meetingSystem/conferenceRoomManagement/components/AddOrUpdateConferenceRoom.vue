@@ -2,7 +2,7 @@
   <div>
     <Dialog
       v-model:visible="visible"
-      width="844px"
+      fullscreen
       :close-on-click-modal="false"
       :title="type === 'add' ? '添加会议室' : '编辑会议室'"
     >
@@ -269,7 +269,6 @@ import {
   removeMeetingRoomApi,
   saveMeetingRoomApi,
 } from '@/api/oa-official-manage/meetingRoom'
-import { MeetingRoomStatusEnum } from '@/api/oa-official-manage/types/meetingRoomType'
 import { uploadFileApi } from '@/api/sat-basic/file'
 import { selectUserListRES } from '@/api/sat-basic/types/UserModelTypes'
 import { hasAuth } from '@/directive/vAuth'
@@ -295,8 +294,6 @@ const visible = ref(false)
 const type = ref<'add' | 'update'>('add')
 
 const cascaderProps = { multiple: true }
-
-const userStore = useUserStore()
 
 /**
  * 会议室是否被锁定
@@ -396,6 +393,7 @@ const handleSubmit = async () => {
       if (status) {
         ElMessage.success('操作成功')
         visible.value = false
+        resetForm()
         emit('refresh')
       }
     }
@@ -453,6 +451,7 @@ const resetForm = () => {
   form.serviceStaffUserIdList = []
   form.remark = ''
   form.pic = ''
+  fileList.value = []
   setTimeout(() => {
     formRef.value?.clearValidate()
   }, 50)
@@ -522,11 +521,13 @@ defineExpose({
 </script>
 
 <style lang="scss" scoped>
-:deep(.el-dialog) {
-  margin-top: 5vh;
-}
+// :deep(.el-dialog) {
+//   margin-top: 5vh;
+// }
 :deep(.el-form) {
-  max-height: calc(90vh - 150px);
+  height: calc(100vh - 150px);
+  width: 60%;
+  margin-left: 20%;
   overflow-y: auto;
 }
 :deep(.custom-upload-container) {

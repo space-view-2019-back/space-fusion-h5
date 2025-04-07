@@ -2,9 +2,10 @@
   <div>
     <Dialog
       v-model:visible="visible"
-      width="1200px"
       :close-on-click-modal="false"
       title="发起会议"
+      fullscreen
+      destroy-on-close
       @close="handleClose"
     >
       <ConferenceForm
@@ -63,6 +64,7 @@ import {
 import { selectUserListRES } from '@/api/sat-basic/types/UserModelTypes'
 import { useMeetingSystemStore, useUserStore } from '@/store'
 import eventbus from '@/utils/eventbus'
+import ExamineProcess from '@/views/documentManage/components/ExamineProcess.vue'
 
 import { useMeeting } from '../hooks/meeting'
 import ConferenceForm from './ConferenceForm.vue'
@@ -419,11 +421,13 @@ defineExpose({
 </script>
 
 <style lang="scss" scoped>
-:deep(.el-dialog) {
-  margin-top: 5vh;
-}
+// :deep(.el-dialog) {
+//   margin-top: 5vh;
+// }
 :deep(.el-form) {
-  max-height: calc(90vh - 160px);
+  max-height: calc(100vh - 140px);
+  width: 60%;
+  margin-left: 20%;
   overflow-y: auto;
 }
 </style>

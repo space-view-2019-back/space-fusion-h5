@@ -1,7 +1,7 @@
 <template>
   <Dialog
     v-model:visible="visible"
-    width="80vw"
+    fullscreen
     :close-on-click-modal="false"
     title="选择会议室"
     style="margin-top: 10vh !important"
@@ -103,7 +103,7 @@ onBeforeUnmount(() => {
 
 <style lang="scss" scoped>
 .room-list {
-  max-height: calc(80vh - 120px);
+  max-height: calc(100vh - 140px);
   overflow-y: auto;
 }
 </style>

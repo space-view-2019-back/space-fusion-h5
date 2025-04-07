@@ -121,7 +121,7 @@
           :multiple="true"
           :showAllLevels="false"
           :collapseTags="true"
-          size="large"
+          tag-type="primary"
           :max-collapse-tags="3"
           :props="{
             multiple: item.nodeType == NodeType.APPROVER_MULTIPLE,
@@ -387,7 +387,7 @@
       >
         <InputNumber
           v-model="form.unionDebugMeetingRecordDTO.roomCount"
-          class="ml-auto max-w-1/2"
+          class="ml-auto !w-1/2"
         />
       </FormItem>
       <FormItem
@@ -565,7 +565,7 @@
       >
         <InputNumber
           v-model="form.unionDebugMeetingRecordDTO.participantNumber"
-          class="ml-auto max-w-1/2"
+          class="ml-auto !w-1/2"
         />
       </FormItem>
       <FormItem

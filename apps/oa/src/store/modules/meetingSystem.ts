@@ -1,3 +1,5 @@
+import dayjs from 'dayjs'
+
 import { ref } from 'vue'
 
 import { defineStore } from 'pinia'
@@ -50,7 +52,7 @@ export const useMeetingSystemStore = defineStore('meetingSystem', () => {
     currentMeetingRoomTimeRange.value = data
   }
 
-  const systemTime = ref<string>('')
+  const systemTime = ref<string>(dayjs().format('YYYY-MM-DD HH:mm:ss'))
   const setSystemTime = (data: string) => {
     systemTime.value = data
   }

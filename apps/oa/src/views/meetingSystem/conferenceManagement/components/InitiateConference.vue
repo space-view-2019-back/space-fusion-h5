@@ -1,10 +1,10 @@
 <template>
   <Dialog
     v-model:visible="visible"
-    width="1200px"
     :close-on-click-modal="false"
     :title="type === 'add' ? '发起会议' : '编辑会议'"
     destroy-on-close
+    fullscreen
   >
     <ConferenceForm
       v-if="visible"
@@ -238,11 +238,13 @@ defineExpose({
 </script>
 
 <style lang="scss" scoped>
-:deep(.el-dialog) {
-  margin-top: 10vh;
-}
+// :deep(.el-dialog) {
+//   margin-top: 10vh;
+// }
 :deep(.el-form) {
-  max-height: calc(80vh - 160px);
+  height: calc(100vh - 140px);
+  width: 60%;
+  margin-left: 20%;
   overflow-y: auto;
 }
 </style>

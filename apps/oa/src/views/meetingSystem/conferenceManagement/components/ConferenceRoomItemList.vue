@@ -1,9 +1,9 @@
 <template>
   <Dialog
     v-model:visible="visible"
-    width="80vw"
     :close-on-click-modal="false"
     title="选择会议室"
+    fullscreen
   >
     <SearchRoomBar />
     <div class="room-list">
@@ -52,6 +52,8 @@ const getRoomList = async () => {
   if (status) {
     roomList.value = info.records.map((item) => ({
       ...item,
+      startTime: '',
+      endTime: '',
       responsibleUserIds: JSON.parse(item.responsibleUserIds || '[]'),
       applyUserIds: JSON.parse(item.applyUserIds || '[]'),
       applyCopyUserIds: JSON.parse(item.applyCopyUserIds || '[]'),
@@ -99,8 +101,11 @@ onBeforeUnmount(() => {
 </script>
 
 <style lang="scss" scoped>
+// :deep(.el-dialog) {
+//   margin-top: 10vh;
+// }
 .room-list {
-  max-height: calc(80vh - 120px);
+  max-height: calc(100vh - 140px);
   overflow-y: auto;
 }
 </style>
