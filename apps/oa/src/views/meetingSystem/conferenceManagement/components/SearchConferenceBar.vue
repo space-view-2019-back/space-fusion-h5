@@ -126,10 +126,13 @@ watch(
 
 // 状态选项可能需要根据实际业务调整
 const statusOptions = ref([
-  { label: '已完成', value: 'completed' },
-  { label: '进行中', value: 'inProgress' },
-  { label: '已取消', value: 'cancelled' },
-  { label: '待开始', value: 'pending' },
+  { label: '未发起', value: '0' },
+  { label: '审批中', value: '1' },
+  { label: '已拒绝', value: '30' },
+  { label: '已取消', value: '99' },
+  { label: '已预约', value: '201' },
+  { label: '进行中', value: '202' },
+  { label: '已完结', value: '203' },
 ])
 
 // 发送人选项可能需要从API获取

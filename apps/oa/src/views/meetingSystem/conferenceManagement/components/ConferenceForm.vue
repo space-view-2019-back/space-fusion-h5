@@ -180,16 +180,28 @@
       >
         <SelectOption
           label="提前15分钟"
-          :value="WarnWaysEnum.BEFORE_FIFTEEN_MIN"
+          :value="String(WarnWaysEnum.BEFORE_FIFTEEN_MIN)"
         />
         <SelectOption
           label="提前30分钟"
-          :value="WarnWaysEnum.BEFORE_THIRTY_MIN"
+          :value="String(WarnWaysEnum.BEFORE_THIRTY_MIN)"
         />
-        <SelectOption label="提前1小时" :value="WarnWaysEnum.BEFORE_ONE_HOUR" />
-        <SelectOption label="提前2小时" :value="WarnWaysEnum.BEFORE_TWO_HOUR" />
-        <SelectOption label="提前1天" :value="WarnWaysEnum.BEFORE_ONE_DAY" />
-        <SelectOption label="提前2天" :value="WarnWaysEnum.BEFORE_TWO_DAY" />
+        <SelectOption
+          label="提前1小时"
+          :value="String(WarnWaysEnum.BEFORE_ONE_HOUR)"
+        />
+        <SelectOption
+          label="提前2小时"
+          :value="String(WarnWaysEnum.BEFORE_TWO_HOUR)"
+        />
+        <SelectOption
+          label="提前1天"
+          :value="String(WarnWaysEnum.BEFORE_ONE_DAY)"
+        />
+        <SelectOption
+          label="提前2天"
+          :value="String(WarnWaysEnum.BEFORE_TWO_DAY)"
+        />
       </Select>
     </FormItem>
 

@@ -86,6 +86,7 @@ export const useSearchConference = () => {
       current: searchData.value.current,
       size: searchData.value.size,
       whetherAboutMe: searchData.value.whetherAboutMe,
+      statusShowEnum: searchData.value.statusShowEnum,
       meetingJoinUserIdsList: searchData.value.meetingJoinUserIdsList,
     }
     const loadingInstance = ref()
@@ -126,7 +127,7 @@ export const useSearchConference = () => {
   // @ts-ignore
   window.getmeetingSystemListTimer = setInterval(() => {
     getList()
-  }, 15000)
+  }, 1000 * 60)
 
   const cancelMeeting = async (id: number) => {
     try {

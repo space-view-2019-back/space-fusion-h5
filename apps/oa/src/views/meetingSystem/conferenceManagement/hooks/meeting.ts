@@ -36,7 +36,7 @@ export const useMeeting = (type: 'details' | 'initiate' = 'initiate') => {
     chargeDeptId: '', // 承办部门
     applyCopyUserIds: [], // 抄送人员
     notifyWay: 0, // 通知方式 - 钉钉通知
-    warnWays: [WarnWaysEnum.BEFORE_FIFTEEN_MIN], // 通知时机 - 提前15分钟
+    warnWays: [String(WarnWaysEnum.BEFORE_FIFTEEN_MIN)], // 通知时机 - 提前15分钟
     whetherInSecret: false, // 涉密会议
     whetherReportApply: false, // 是否报批
     whetherVideo: false, // 内网视频会议
