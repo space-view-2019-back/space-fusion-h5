@@ -105,7 +105,7 @@ const form = ref({
   endTime: '',
   topic: '',
   meetingJoinUserIdsList: [],
-  statusShowEnums: ['201', '202'],
+  statusShowEnums: ['1', '201', '202'],
   chargeDeptId: '',
   whetherAboutMe: true,
   boss: false,

@@ -37,11 +37,11 @@
         <svg-icon :icon-class="isDark ? 'moon' : 'sun'" size="18" />
       </Button>
       <!-- 性能模式切换按钮 -->
-      <Tooltip :content="`当前: ${performanceMode}模式`" placement="bottom">
+      <!-- <Tooltip :content="`当前: ${performanceMode}模式`" placement="bottom">
         <Button class="text-button" @click="togglePerformanceMode">
           <svg-icon icon-class="cpu" size="16" />
         </Button>
-      </Tooltip>
+      </Tooltip> -->
     </div>
     <!-- 左侧 -->
     <div
@@ -165,7 +165,7 @@ import { RouteRecordRaw } from 'vue-router'
 
 import { ElMessage } from 'element-plus'
 
-import { assignList, getToken } from '@monorepo/auth'
+import { getToken, saveToken } from '@monorepo/auth'
 import { Button, Input, InputOtp, Tooltip } from '@monorepo/ui'
 
 import { getDingLoginUrlApi } from '@/api/sat-basic/ding'
@@ -422,8 +422,7 @@ const login = async () => {
       const urlParams = new URLSearchParams(window.location.search)
       const redirectUrl = urlParams.get('redirect')
       const systemId = urlParams.get('systemId')
-      const validSystemId = assignList.find((item) => item.id === systemId)
-      if (redirectUrl && validSystemId) {
+      if (redirectUrl && systemId) {
         // 重定向回原始请求的页面,需要带上token和systemId
         window.location.href =
           decodeURIComponent(redirectUrl) +

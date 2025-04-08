@@ -17,7 +17,6 @@
     :collapse-tags-tooltip="props.collapseTagsTooltip"
     :max-collapse-tags="props.maxCollapseTags"
     :name="props.name"
-    :effect="props.effect"
     :placement="props.placement"
     :popper-class="props.popperClass"
     :popper-options="props.popperOptions"

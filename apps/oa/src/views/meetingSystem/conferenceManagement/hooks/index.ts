@@ -20,7 +20,7 @@ export const useSearchConference = () => {
     startTime: '',
     endTime: '',
     topic: '',
-    statusShowEnums: ['201', '202'],
+    statusShowEnums: ['1', '201', '202'],
     chargeDeptId: '',
     whetherAboutMe: true,
     meetingJoinUserIdsList: [],
