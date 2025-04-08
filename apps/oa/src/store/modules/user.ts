@@ -138,10 +138,10 @@ export const useUserStore = defineStore('user', () => {
     return new Promise<userInfoRES | number>((resolve, reject) => {
       getInfo()
         .then((data: any) => {
-          if (!data) {
-            reject('验证失败，请重新登录')
-            return
-          }
+          // if (!data) {
+          //   reject('验证失败，请重新登录')
+          //   return
+          // }
           if (data.code == 20011) {
             // 需要重新登录
             reject('验证失败，请重新登录')

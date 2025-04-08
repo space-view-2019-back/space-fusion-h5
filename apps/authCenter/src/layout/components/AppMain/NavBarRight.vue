@@ -62,7 +62,7 @@
         <div class="flex border-b border-[#36363a] pt-2 pb-3">
           <img src="@/assets/images/avatar.png" class="inline-block h-9 w-9" />
           <div
-            class="logout-right w-28 overflow-hidden transition-all duration-300"
+            class="logout-right w-full overflow-hidden transition-all duration-300"
           >
             <div class="mt-0 flex flex-1 flex-nowrap justify-between">
               <span

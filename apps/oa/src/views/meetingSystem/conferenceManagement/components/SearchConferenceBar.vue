@@ -37,7 +37,6 @@
           :showAllLevels="false"
           :collapseTags="true"
           style="width: 250px"
-          size="default"
           placeholder="参会人员"
           :max-collapse-tags="1"
           class="mr-[32px] w-[240px]"

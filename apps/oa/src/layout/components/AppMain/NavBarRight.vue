@@ -78,7 +78,7 @@
         <div class="flex border-b border-(--border-dark) pt-2 pb-3">
           <img src="@/assets/images/avatar.png" class="inline-block h-9 w-9" />
           <div
-            class="logout-right w-28 overflow-hidden transition-all duration-300"
+            class="logout-right w-full overflow-hidden transition-all duration-300"
           >
             <div class="mt-0 flex flex-1 flex-nowrap justify-between">
               <span
@@ -106,7 +106,7 @@
         </div>
       </template>
       <template #reference>
-        <img :src="avatarUrl" class="h-8 w-8 cursor-pointer rounded-full" />
+        <img :src="avatarUrl" class="h-9 w-9 cursor-pointer rounded-full" />
       </template>
     </Popover>
   </div>
@@ -156,12 +156,21 @@ onMounted(() => {
 const isHoveredBell = ref(false)
 
 const logout = () => {
+  /**
+   * 开发环境centerUrl为import.meta.env.VITE_AUTH_CENTER_URL
+   * 生产环境centerUrl为window.location.origin
+   */
+  const centerUrl =
+    import.meta.env.VITE_APP_ENV === 'production'
+      ? window.location.origin
+      : import.meta.env.VITE_AUTH_CENTER_URL
+
   userStore.logout().then(() => {
     console.log('退出系统，即将重定向到认证中心')
     clearToken()
     const systemId = useAppStore().systemId
     redirectToAuthCenter(window.location.href, {
-      centerUrl: import.meta.env.VITE_AUTH_CENTER_URL,
+      centerUrl,
       isLogout: true,
       systemId: systemId,
     })

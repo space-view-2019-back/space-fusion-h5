@@ -7,7 +7,6 @@ import {
 import { ElMessage } from 'element-plus'
 
 import {
-  assignList,
   isAuthenticated,
   redirectToAuthCenter,
   saveToken,
@@ -26,6 +25,15 @@ export function setupPermission() {
   const whiteList = ['/phone/documentManage', '/web/preview/file']
 
   const appStore = useAppStore()
+
+  /**
+   * 开发环境centerUrl为import.meta.env.VITE_AUTH_CENTER_URL
+   * 生产环境centerUrl为window.location.origin
+   */
+  const centerUrl =
+    import.meta.env.VITE_APP_ENV === 'production'
+      ? window.location.origin
+      : import.meta.env.VITE_AUTH_CENTER_URL
 
   router.beforeEach(async (to, from, next) => {
     NProgress.start()
@@ -68,7 +76,7 @@ export function setupPermission() {
     if (!isAuthenticated()) {
       // 重定向到认证中心，并传递当前URL作为重定向目标
       redirectToAuthCenter(window.location.href, {
-        centerUrl: import.meta.env.VITE_AUTH_CENTER_URL,
+        centerUrl,
         isLogout: false,
         systemId: appStore.systemId,
       })
@@ -85,7 +93,7 @@ export function setupPermission() {
     if (is404) {
       // 如果用户信息获取失败，重定向到认证中心
       redirectToAuthCenter(window.location.href, {
-        centerUrl: import.meta.env.VITE_AUTH_CENTER_URL,
+        centerUrl,
         isLogout: false,
         systemId: appStore.systemId,
       })
@@ -120,7 +128,7 @@ export function setupPermission() {
             // redirectToLogin(to, next)
             // next({ path: '/login' })
             redirectToAuthCenter(window.location.href, {
-              centerUrl: import.meta.env.VITE_AUTH_CENTER_URL,
+              centerUrl,
               isLogout: false,
               systemId: appStore.systemId,
             })
@@ -128,7 +136,7 @@ export function setupPermission() {
             ElMessage.error('您没有访问权限，请联系管理员')
             return
           } else {
-            next({ path: '/systemSelect' })
+            // next({ path: '/systemSelect' })
             NProgress.done()
             if (location.href.includes('/phone/documentManage')) {
               return
@@ -145,8 +153,11 @@ export function setupPermission() {
         // 情况一(情况一目前不会走catch这里了)：token不失效，后端服务关闭，状态码404时，不希望重定向到登录页；
         // 情况二：token失效时，需要清除 token，考虑在响应拦截里边去做
         await userStore.resetToken()
-        // redirectToLogin(to, next)
-        next({ path: '/login' })
+        redirectToAuthCenter(window.location.href, {
+          centerUrl,
+          isLogout: false,
+          systemId: appStore.systemId,
+        })
         NProgress.done()
       }
     }

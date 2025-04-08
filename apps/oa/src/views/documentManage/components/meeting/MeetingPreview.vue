@@ -1,6 +1,6 @@
 <template>
   <div>
-    <div v-if="processInfo.processNodeList[0]">
+    <div v-if="processInfo?.processNodeList">
       <!-- 标题 -->
       <div class="header-status flex h-[80px] justify-between leading-[40px]">
         <!-- 当前状态 -->

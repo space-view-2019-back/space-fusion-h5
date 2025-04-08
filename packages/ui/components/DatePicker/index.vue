@@ -200,6 +200,7 @@ const handleVisibleChange = (visibility: boolean) => {
   }
 
   :deep(.el-input__wrapper) {
+    height: var(--el-component-size);
     box-shadow: none !important;
     background-color: var(--fill-base);
     border-top-left-radius: 0px;

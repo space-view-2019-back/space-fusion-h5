@@ -12,7 +12,7 @@ import { ElMessage } from 'element-plus'
 
 import { clearToken, getToken, redirectToAuthCenter } from '@monorepo/auth'
 
-import { useAppStore, useUserStoreHook } from '@/store'
+import { useAppStore } from '@/store'
 
 // 创建 axios 实例
 const service: AxiosInstance = axios.create({
@@ -34,6 +34,10 @@ service.interceptors.request.use(
     return Promise.reject(error)
   }
 )
+const centerUrl =
+  import.meta.env.VITE_APP_ENV === 'production'
+    ? window.location.origin
+    : import.meta.env.VITE_AUTH_CENTER_URL
 
 // 响应拦截器
 service.interceptors.response.use(
@@ -45,22 +49,31 @@ service.interceptors.response.use(
       ElMessage.error('权限不足，请联系管理员')
     } else if (code === 503) {
       ElMessage.error('服务器繁忙，请稍后再试')
+    } else if (code === 20011) {
+      // 需要重新登录
+      clearToken()
+      const appStore = useAppStore()
+      redirectToAuthCenter(window.location.href, {
+        centerUrl,
+        isLogout: true,
+        systemId: appStore.systemId,
+      })
     } else if (code !== 200) {
       ElMessage.error('请求失败，' + (msg ? msg : `状态码：${code}`))
     }
     return response.data
   },
   (error: any) => {
-    // token被顶或注销时，走这里
-    ElMessage.error('token失效，请重新登录')
+    // 非200状态码，走这里，不做处理
+    // ElMessage.error('token失效，请重新登录')
 
-    clearToken()
-    const systemId = useAppStore().systemId
-    redirectToAuthCenter(window.location.href, {
-      centerUrl: import.meta.env.VITE_AUTH_CENTER_URL,
-      isLogout: true,
-      systemId: systemId,
-    })
+    // clearToken()
+    // const systemId = useAppStore().systemId
+    // redirectToAuthCenter(window.location.href, {
+    //   centerUrl: import.meta.env.VITE_AUTH_CENTER_URL,
+    //   isLogout: true,
+    //   systemId: systemId,
+    // })
 
     return Promise.reject(error.message)
   }

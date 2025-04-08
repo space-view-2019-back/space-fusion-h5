@@ -55,6 +55,7 @@
         :props="{
           multiple: true,
         }"
+        :max-collapse-tags="6"
         :showAllLevels="false"
         :collapseTags="true"
       />
@@ -72,6 +73,7 @@
         :props="{
           multiple: true,
         }"
+        :max-collapse-tags="6"
         :showAllLevels="false"
         :collapseTags="true"
       />
@@ -91,14 +93,10 @@
       </Select>
     </FormItem>
     <!-- 抄送人员 -->
-    <FormItem
-      label="抄送人员"
-      required
-      prop="applyCopyUserIds"
-      showType="dialog"
-    >
+    <FormItem label="抄送人员" prop="applyCopyUserIds" showType="dialog">
       <Cascader
-        v-model="form.applyCopyUserIds"
+        :model-value="form.applyCopyUserIds"
+        @change="changeApplyCopyUserIds"
         filterable
         class="ml-auto !w-1/2"
         tag-type="primary"
@@ -107,6 +105,7 @@
         :props="{
           multiple: true,
         }"
+        :max-collapse-tags="6"
         :showAllLevels="false"
         :collapseTags="true"
       />
@@ -143,7 +142,7 @@
           :showAllLevels="false"
           :collapseTags="true"
           tag-type="primary"
-          :max-collapse-tags="3"
+          :max-collapse-tags="6"
           :props="{
             multiple: item.nodeType == NodeType.APPROVER_MULTIPLE,
           }"
@@ -347,6 +346,8 @@
 </template>
 
 <script setup lang="ts">
+import { uniqBy } from 'lodash-es'
+
 import {
   computed,
   defineEmits,
@@ -354,8 +355,11 @@ import {
   onBeforeUnmount,
   ref,
   shallowRef,
+  toRaw,
   watch,
 } from 'vue'
+
+import { CascaderProps, CascaderValue } from 'element-plus'
 
 import {
   Button,
@@ -369,6 +373,7 @@ import {
   Select,
   SelectOption,
 } from '@monorepo/ui'
+import { findCascadePaths } from '@monorepo/utils'
 
 import {
   DoubleStreamType,
@@ -415,7 +420,7 @@ const rules: any = {
   hostUserId: [{ required: true, message: '请选择主持人' }],
   meetingJoinUserIdsList: [{ required: true, message: '请选择参会人员' }],
   chargeDeptId: [{ required: true, message: '请选择承办部门' }],
-  applyCopyUserIds: [{ required: true, message: '请选择抄送人员' }],
+  // applyCopyUserIds: [{ required: true, message: '请选择抄送人员' }],
   notifyWay: [{ required: true, message: '请选择通知方式' }],
   warnWays: [{ required: true, message: '请选择提醒时间' }],
   whetherInSecret: [{ required: true, message: '请选择是否为涉密会议' }],
@@ -463,6 +468,24 @@ const rules: any = {
   whetherSuperiorLeadersVisit: [
     { required: true, message: '请选择是否上级领导来访' },
   ],
+}
+
+const changeApplyCopyUserIds = (val: CascaderValue | CascaderValue[]) => {
+  const defaultApplyCopyUserIds = findCascadePaths(
+    MSStore.userSelect,
+    props.form.roomDetails.applyCopyUserIds
+  )
+
+  const newApplyCopyUserIds = [
+    ...defaultApplyCopyUserIds,
+    ...(val as CascaderValue[]),
+  ] as ArrayLike<CascaderValue[]>
+  const uniqueApplyCopyUserIds = uniqBy(
+    newApplyCopyUserIds,
+    (item: CascaderValue[]) => item[item.length - 1]
+  )
+  // @ts-ignore
+  props.form.applyCopyUserIds = uniqueApplyCopyUserIds.map((e) => toRaw(e))
 }
 
 // 部门选项（模拟数据）
@@ -544,7 +567,7 @@ getMeetingDeviceConfig()
 const roomDetails = ref<MeetingRoomItemTransform>()
 
 // 标记会议室携带的抄送人员
-const roomDetailsApplyCopyUserIds = ref<string[]>([])
+// const roomDetailsApplyCopyUserIds = ref<string[]>([])
 
 eventbus.$on(
   'reselectConferenceRoom',
@@ -564,30 +587,31 @@ eventbus.$on(
           ...data.roomDetails,
           timeRange: [props.form.startTime, props.form.endTime],
         }
+        changeApplyCopyUserIds([])
 
-        if (
-          Array.isArray(props.form.applyCopyUserIds) &&
-          roomDetailsApplyCopyUserIds.value.length
-        ) {
-          // @ts-ignore
-          props.form.applyCopyUserIds = props.form.applyCopyUserIds.filter(
-            (i: string) => !roomDetailsApplyCopyUserIds.value.includes(i)
-          )
-        }
+        // if (
+        //   Array.isArray(props.form.applyCopyUserIds) &&
+        //   roomDetailsApplyCopyUserIds.value.length
+        // ) {
+        //   // @ts-ignore
+        //   props.form.applyCopyUserIds = props.form.applyCopyUserIds.filter(
+        //     (i: string) => !roomDetailsApplyCopyUserIds.value.includes(i)
+        //   )
+        // }
 
         // @ts-ignore
-        nextTick(() => {
-          if (
-            Array.isArray(data.roomDetails.applyCopyUserIds) &&
-            Array.isArray(props.form.applyCopyUserIds)
-          ) {
-            roomDetailsApplyCopyUserIds.value =
-              data.roomDetails.applyCopyUserIds
-            props.form.applyCopyUserIds.push(
-              ...data.roomDetails.applyCopyUserIds
-            )
-          }
-        })
+        // nextTick(() => {
+        //   if (
+        //     Array.isArray(data.roomDetails.applyCopyUserIds) &&
+        //     Array.isArray(props.form.applyCopyUserIds)
+        //   ) {
+        //     roomDetailsApplyCopyUserIds.value =
+        //       data.roomDetails.applyCopyUserIds
+        //     props.form.applyCopyUserIds.push(
+        //       ...data.roomDetails.applyCopyUserIds
+        //     )
+        //   }
+        // })
       }
     }
   }

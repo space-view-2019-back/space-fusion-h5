@@ -92,7 +92,10 @@
           {{ userMaps[item] }}
         </span>
       </div>
-      <div class="meeting-participants flex items-center">
+      <div
+        class="meeting-participants flex items-center"
+        v-if="roomDetails.applyCopyUserIds.length > 0"
+      >
         <span>会议室默认抄送人：</span>
         <span
           v-for="item in roomDetails.applyCopyUserIds"

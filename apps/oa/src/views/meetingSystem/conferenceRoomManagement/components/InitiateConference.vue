@@ -342,6 +342,8 @@ const openInitiateConference = (data: {
     (item: any) => item.label === userStore.userInfo?.department
   )
   form.chargeDeptId = findDept?.value ?? ''
+  // 默认包含会议室默认抄送人
+  form.applyCopyUserIds = form.roomDetails.applyCopyUserIds ?? []
 
   visible.value = true
   form.roomDetails.timeRange = data.timeRange.split(' - ')
@@ -354,6 +356,7 @@ const resetForm = () => {
   form.meetingJoinUserIds = []
   form.collaboratorUserIds = []
   form.chargeDeptId = ''
+  // 默认包含会议室默认抄送人
   form.applyCopyUserIds = []
   form.notifyWay = 0
   form.warnWays = [WarnWaysEnum.BEFORE_FIFTEEN_MIN]

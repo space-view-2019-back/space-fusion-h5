@@ -124,7 +124,6 @@
         </FormItem>
         <FormItem
           label="会议室默认抄送人"
-          required
           prop="applyCopyUserIds"
           showType="dialog"
         >
@@ -328,7 +327,7 @@ const rules = {
   location: [{ required: true, message: '请输入会议室位置' }],
   responsibleUserIds: [{ required: true, message: '请选择会议室责任人' }],
   applyUserIds: [{ required: true, message: '请选择会议室审批人' }],
-  applyCopyUserIds: [{ required: true, message: '请选择默认抄送人' }],
+  // applyCopyUserIds: [{ required: true, message: '请选择默认抄送人' }],
   needApply: [{ required: true, message: '请选择是否需要审批' }],
   // lockSign: [{ required: true, message: '请选择会议室状态' }],
   serviceStaffUserIds: [{ required: true, message: '请选择会议室服务人员' }],

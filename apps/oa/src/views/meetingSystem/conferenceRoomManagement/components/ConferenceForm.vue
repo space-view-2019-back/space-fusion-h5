@@ -9,6 +9,8 @@
   >
     <FormItem label="会议主题" prop="subject" showType="dialog">
       <Input
+        :maxlength="30"
+        show-word-limit
         v-model="form.subject"
         class="ml-auto max-w-1/2"
         placeholder="请输入"
@@ -16,6 +18,10 @@
     </FormItem>
     <FormItem label="会议指引" prop="topic" showType="dialog">
       <Input
+        type="textarea"
+        :rows="2"
+        :maxlength="500"
+        show-word-limit
         v-model="form.topic"
         class="ml-auto max-w-1/2"
         placeholder="请输入"
@@ -44,7 +50,7 @@
         collapse-tags
         collapse-tags-tooltip
         :show-all-levels="false"
-        :max-collapse-tags="3"
+        :max-collapse-tags="6"
         filterable
         class="ml-auto !w-1/2"
       />
@@ -58,7 +64,7 @@
         collapse-tags
         collapse-tags-tooltip
         :show-all-levels="false"
-        :max-collapse-tags="3"
+        :max-collapse-tags="6"
         filterable
         class="ml-auto !w-1/2"
       />
@@ -71,21 +77,17 @@
         class="ml-auto !w-1/2"
       />
     </FormItem>
-    <FormItem
-      label="抄送人员"
-      required
-      prop="applyCopyUserIds"
-      showType="dialog"
-    >
+    <FormItem label="抄送人员" prop="applyCopyUserIds" showType="dialog">
       <Cascader
-        v-model="form.applyCopyUserIds"
+        :model-value="form.applyCopyUserIds"
+        @change="changeApplyCopyUserIds"
         :options="userSelectList"
         :props="cascaderProps"
         tag-type="primary"
         collapse-tags
         collapse-tags-tooltip
         :show-all-levels="false"
-        :max-collapse-tags="3"
+        :max-collapse-tags="6"
         filterable
         class="ml-auto !w-1/2"
       />
@@ -122,7 +124,7 @@
           :showAllLevels="false"
           :collapseTags="true"
           tag-type="primary"
-          :max-collapse-tags="3"
+          :max-collapse-tags="6"
           :props="{
             multiple: item.nodeType == NodeType.APPROVER_MULTIPLE,
           }"
@@ -728,9 +730,11 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, PropType, ref } from 'vue'
+import { uniqBy } from 'lodash-es'
 
-import { CascaderProps } from 'element-plus'
+import { onMounted, PropType, ref, toRaw, watch } from 'vue'
+
+import { CascaderProps, CascaderValue } from 'element-plus'
 
 import {
   Button,
@@ -747,6 +751,7 @@ import {
   SelectV2,
   Switch,
 } from '@monorepo/ui'
+import { findCascadePaths } from '@monorepo/utils'
 
 import { MeetingDeviceConfig } from '@/api/oa-official-manage/meetingCommom'
 import { GetTemplateConfigRES } from '@/api/oa-official-manage/types/documentManageModel'
@@ -798,7 +803,7 @@ const rules: any = {
   hostUserId: [{ required: true, message: '请选择主持人' }],
   meetingJoinUserIds: [{ required: true, message: '请选择参会人员' }],
   chargeDeptId: [{ required: true, message: '请选择承办部门' }],
-  applyCopyUserIds: [{ required: true, message: '请选择抄送人员' }],
+  // applyCopyUserIds: [{ required: true, message: '请选择抄送人员' }],
   notifyWay: [{ required: true, message: '请选择通知方式' }],
   warnWays: [{ required: true, message: '请选择提醒时间' }],
   whetherInSecret: [{ required: true, message: '请选择是否为涉密会议' }],
@@ -847,6 +852,31 @@ const rules: any = {
     { required: true, message: '请选择是否上级领导来访' },
   ],
 }
+
+const changeApplyCopyUserIds = (val: CascaderValue | CascaderValue[]) => {
+  const defaultApplyCopyUserIds = findCascadePaths(
+    props.userSelectList,
+    props.form.roomDetails.applyCopyUserIds
+  )
+
+  const newApplyCopyUserIds = [
+    ...defaultApplyCopyUserIds,
+    ...(val as CascaderValue[]),
+  ] as ArrayLike<CascaderValue[]>
+  const uniqueApplyCopyUserIds = uniqBy(
+    newApplyCopyUserIds,
+    (item: CascaderValue[]) => item[item.length - 1]
+  )
+  props.form.applyCopyUserIds = uniqueApplyCopyUserIds.map((e) => toRaw(e))
+}
+
+watch(
+  () => props.form.roomDetails.id,
+  () => {
+    // 会议室变化的时候，重置默认抄送人
+    changeApplyCopyUserIds([])
+  }
+)
 
 // 在 script 部分
 const getValidator = (item: GetTemplateConfigRES) => {
