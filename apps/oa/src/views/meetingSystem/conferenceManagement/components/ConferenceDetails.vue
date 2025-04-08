@@ -4,6 +4,7 @@
       v-model:visible="visible"
       :close-on-click-modal="false"
       title="详情"
+      destroy-on-close
       fullscreen
     >
       <div class="flex flex-wrap" id="conference-details">
@@ -25,6 +26,7 @@
             :visible="visible"
             :processInfo="processInfo"
             @apply-node="getSendDetail"
+            @change-txt="changeTxt"
           />
         </div>
       </div>
@@ -314,6 +316,10 @@ const handleReject = () => {
   applyNode()
 }
 
+const applyText = ref('')
+const changeTxt = (text: string) => {
+  applyText.value = text
+}
 const applyNode = async () => {
   if (!User.userInfo?.userId) {
     return
@@ -323,13 +329,13 @@ const applyNode = async () => {
     const res = await applyNodeApi({
       nodeId: processInfo.value.nodeId,
       processStatus: isAgree.value,
-      description: form.value.comment,
+      description: applyText.value,
       loginId: User.userInfo?.userId,
     })
     if (res.status) {
       ElMessage.success('审批成功')
-      form.value.comment = ''
       getSendDetail()
+      applyText.value = ''
       eventbus.$emit('refreshConferenceList')
       emit('applyNode')
     } else {

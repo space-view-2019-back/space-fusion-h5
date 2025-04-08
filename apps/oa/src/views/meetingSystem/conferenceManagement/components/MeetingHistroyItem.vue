@@ -1,13 +1,13 @@
 <template>
   <div
-    class="relative mb-[10px] h-[182px] overflow-hidden rounded-md bg-(--bg-page) p-[16px] text-white shadow-md"
+    class="relative mb-[10px] flex h-[182px] items-center overflow-hidden rounded-md bg-(--bg-page) p-[16px] text-white shadow-md"
     :class="{ 'itme-mark': getStatusTagType(meeting).status == 'end' }"
   >
     <div class="inline-flex w-full items-center justify-center gap-3">
       <div class="flex flex-1 items-center justify-start gap-3">
         <div class="h-[150px] w-[150px] overflow-hidden rounded-(--tab-radius)">
           <img
-            class="self-stretch rounded-xl object-cover"
+            class="h-full w-full self-stretch rounded-xl object-cover"
             :src="meeting.meetingRoomPic"
           />
         </div>
@@ -324,7 +324,7 @@ const handleDetail = () => {
     left: 0;
     width: 100%;
     height: 100%;
-    background-color: var(--border-dark);
+    background-color: var(--text-placeholder);
     opacity: 0.4;
     z-index: 9;
     pointer-events: none;

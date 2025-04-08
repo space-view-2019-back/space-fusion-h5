@@ -132,45 +132,33 @@ const handleSubmit = () => {
         setHandleInfos(ids, item)
       }
 
-      // if (item.applyKey == 'meeting_submit_user') {
-      //   // @ts-ignore
-      //   let ids: any = _roomDetails.value?.meetingVoList[0].collaboratorUserIds
-      //   if (ids.includes('[')) {
-      //     setHandleInfos(JSON.parse(ids), item, 'meeting_submit_user')
-      //   } else {
-      //     setHandleInfos(ids, item)
-      //   }
-      // }
-
       if (item.applyKey == 'meeting_device_complete') {
-        // @ts-ignore
-        let ids: any = _roomDetails.value?.serviceStaffUserIds
-        setHandleInfos(ids, item)
-      }
-
-      if (item.applyKey == 'meeting_cc') {
-        // @ts-ignore
-        let ids: any = _roomDetails.value?.applyCopyUserIds
-        setHandleInfos(ids, item)
+        if (meetingForm.value?.whetherVideo) {
+          // @ts-ignore
+          let ids: any = _roomDetails.value?.serviceStaffUserIds
+          setHandleInfos(ids, item)
+        }
       }
 
       if (item.applyKey == 'meeting_submit_user') {
-        // @ts-ignore
-        let ids: any = UserStore.userInfo?.userId
-        if (ids) {
-          setHandleInfos(ids, item)
-        }
+        if (meetingForm.value?.whetherVideo) {
+          // @ts-ignore
+          let ids: any = UserStore.userInfo?.userId
+          if (ids) {
+            setHandleInfos(ids, item)
+          }
 
-        // @ts-ignore
-        let ids2: any = _roomDetails.value?.collaboratorUserIds
-        if (ids2) {
-          setHandleInfos(ids2, item)
-        }
+          // @ts-ignore
+          let ids2: any = _roomDetails.value?.collaboratorUserIds
+          if (ids2) {
+            setHandleInfos(ids2, item)
+          }
 
-        item.handleInfos = item.handleInfos.filter(
-          (item: any, index: number, self: any) =>
-            index === self.findIndex((t: any) => t.id === item.id)
-        )
+          item.handleInfos = item.handleInfos.filter(
+            (item: any, index: number, self: any) =>
+              index === self.findIndex((t: any) => t.id === item.id)
+          )
+        }
       }
     })
 
@@ -183,11 +171,15 @@ const handleSubmit = () => {
     // @ts-ignore
     meetingForm.value.processDTO.nodeVos = newMeetingTemplate
     meetingForm.value.meetingRoomId = _roomDetails.value?.id || ''
+    console.log(_roomDetails.value, '----_roomDetails.value----')
 
     formRef.value.validate((valid: boolean) => {
       if (valid) {
-        // 不需要申请
-        visibleExamineProcess.value = true
+        if (meetingForm.value?.whetherVideo) {
+          visibleExamineProcess.value = true
+        } else {
+          submitConfirm()
+        }
       }
     })
   } else {
@@ -196,6 +188,8 @@ const handleSubmit = () => {
 }
 
 const submitConfirm = () => {
+  console.log(_roomDetails.value, '----_roomDetails.value----')
+
   // 会议室id
   meetingForm.value.meetingRoomId = _roomDetails.value?.id || ''
 
@@ -215,13 +209,13 @@ const _roomDetails = ref<MeetingRoomItemTransform>()
 eventbus.$on(
   'reselectConferenceRoom',
   (data: { roomDetails: MeetingRoomItemTransform }) => {
-    console.log(data.roomDetails)
     _roomDetails.value = cloneDeep(data.roomDetails)
   }
 )
 
 const openInitiateConference = (data?: any) => {
   visible.value = true
+  _roomDetails.value = undefined
   restMeetingForm()
 }
 

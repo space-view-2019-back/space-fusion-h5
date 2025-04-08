@@ -177,22 +177,26 @@ const handleVisibleChange = (visibility: boolean) => {
 <style lang="scss" scoped>
 .picker-label {
   display: flex;
-  align-items: center;
+  align-items: stretch;
   justify-content: center;
   border-radius: 4px;
 
   .picker-label-text {
+    display: flex;
+    align-items: center;
     padding: 0 6px;
-    height: var(--el-component-size);
     text-align: center;
-    line-height: var(--el-component-size);
     color: var(--icon-regular);
-    // background-color: #fff;
     background-color: var(--form-label);
     border-top-left-radius: 4px;
     border-bottom-left-radius: 4px;
     border: 1px solid var(--form-border);
     border-right: none;
+    font-size: var(--text-12);
+  }
+
+  :deep(.el-date-editor) {
+    box-sizing: border-box !important;
   }
 
   :deep(.el-input__wrapper) {

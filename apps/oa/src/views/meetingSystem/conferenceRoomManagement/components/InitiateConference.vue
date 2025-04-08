@@ -35,6 +35,7 @@
       width="30%"
     >
       <ExamineProcess
+        :hideType="!form.whetherVideo && 5"
         :templateList="newMeetingTemplate"
         :visible="visibleExamineProcess"
         @cancel="visibleExamineProcess = false"
@@ -213,25 +214,29 @@ const handleSubmit = async () => {
         let ids: any = _roomDetails.applyUserIds
         setHandleInfos(ids, item)
       } else if (item.applyKey == 'meeting_device_complete') {
-        let ids: any = _roomDetails.serviceStaffUserIds
-        setHandleInfos(ids, item)
-      } else if (item.applyKey == 'meeting_cc') {
-        let ids: any = _roomDetails.applyCopyUserIds
-        setHandleInfos(ids, item)
-      } else if (item.applyKey == 'meeting_submit_user') {
-        let ids: any = userStore.userInfo?.userId
-        if (ids) {
+        if (form.whetherVideo) {
+          let ids: any = _roomDetails.serviceStaffUserIds
           setHandleInfos(ids, item)
         }
-        let ids2 = form.collaboratorUserIds
-        if (ids) {
-          setHandleInfos(ids2, item)
-        }
+      } else if (item.applyKey == 'meeting_cc') {
+        // let ids: any = _roomDetails.applyCopyUserIds
+        // setHandleInfos(ids, item)
+      } else if (item.applyKey == 'meeting_submit_user') {
+        if (form.whetherVideo) {
+          let ids: any = userStore.userInfo?.userId
+          if (ids) {
+            setHandleInfos(ids, item)
+          }
+          let ids2 = form.collaboratorUserIds
+          if (ids) {
+            setHandleInfos(ids2, item)
+          }
 
-        item.handleInfos = item.handleInfos.filter(
-          (item: any, index: number, self: any) =>
-            index === self.findIndex((t: any) => t.id === item.id)
-        )
+          item.handleInfos = item.handleInfos.filter(
+            (item: any, index: number, self: any) =>
+              index === self.findIndex((t: any) => t.id === item.id)
+          )
+        }
       }
     })
     form.processDTO.nodeVos = newMeetingTemplate
@@ -241,7 +246,11 @@ const handleSubmit = async () => {
 
     formRef.value.validate((valid: boolean) => {
       if (valid) {
-        visibleExamineProcess.value = true
+        if (form.whetherVideo) {
+          visibleExamineProcess.value = true
+        } else {
+          submitConfirm()
+        }
       }
     })
   } else {
