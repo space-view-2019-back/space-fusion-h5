@@ -2,7 +2,7 @@
   <div class="relative w-full bg-(--fill-dark)" ref="tableRef">
     <div class="w-full" id="table-container">
       <div
-        class="w-full flex-1 overflow-y-auto"
+        class="w-full flex-1 overflow-y-auto bg-(--fill-dark)"
         :style="{ height: height - 38 + 'px' }"
       >
         <MeetingHistroyItem

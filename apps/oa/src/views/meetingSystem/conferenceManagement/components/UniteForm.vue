@@ -63,7 +63,11 @@
           <SelectOption label="秘密" value="秘密" />
         </Select>
       </FormItem>
-      <FormItem label="双流情况" prop="unionDebugTime" showType="dialog">
+      <FormItem
+        label="双流情况"
+        prop="unionDebugMeetingRecordDTO.doubleStreamType"
+        showType="dialog"
+      >
         <RadioGroup
           v-model="form.unionDebugMeetingRecordDTO.doubleStreamType"
           class="ml-auto max-w-1/2"

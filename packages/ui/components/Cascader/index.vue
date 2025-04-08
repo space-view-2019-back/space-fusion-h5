@@ -203,17 +203,16 @@ defineOptions({
 <style lang="scss" scoped>
 .cascader-label {
   display: flex;
-  align-items: center;
+  align-items: stretch;
   justify-content: center;
   border-radius: 4px;
 
   .cascader-label-text {
+    display: flex;
+    align-items: center;
     padding: 0 6px;
-    height: var(--el-component-size);
     text-align: center;
-    line-height: var(--el-component-size);
     color: var(--icon-regular);
-    // background-color: #fff;
     background-color: var(--form-label);
     border-top-left-radius: 4px;
     border-bottom-left-radius: 4px;
@@ -227,8 +226,6 @@ defineOptions({
 
   :deep(.el-input__wrapper) {
     box-shadow: none !important;
-    height: var(--el-component-size);
-    line-height: var(--el-component-size);
     background-color: var(--fill-base);
     border-top-left-radius: 0px;
     border-bottom-left-radius: 0px;

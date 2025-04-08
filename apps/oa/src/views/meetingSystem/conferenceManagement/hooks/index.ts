@@ -12,6 +12,7 @@ import {
 import { useMeetingSystemStore } from '@/store/modules/meetingSystem'
 import eventbus from '@/utils/eventbus'
 
+const MSStore = useMeetingSystemStore()
 export const useSearchConference = () => {
   const searchData = ref<any>({
     current: 1,
@@ -19,10 +20,11 @@ export const useSearchConference = () => {
     startTime: '',
     endTime: '',
     topic: '',
-    statusShowEnum: '',
+    statusShowEnums: ['201', '202'],
     chargeDeptId: '',
     whetherAboutMe: true,
     meetingJoinUserIdsList: [],
+    boss: false,
   })
 
   watch(
@@ -77,6 +79,12 @@ export const useSearchConference = () => {
 
   const tableData = ref<any[]>([])
   const getList = debounce(async () => {
+    let ids = []
+    if (searchData.value.boss) {
+      const leader = MSStore.userSelect.find((i: any) => i.value == '93998580')
+      ids = leader.children.map((i: any) => i.value)
+    }
+
     const query = {
       subject: searchData.value.topic,
       startTime: searchData.value.startTime,
@@ -86,10 +94,14 @@ export const useSearchConference = () => {
       current: searchData.value.current,
       size: searchData.value.size,
       whetherAboutMe: searchData.value.whetherAboutMe,
-      statusShowEnum: searchData.value.statusShowEnum,
-      meetingJoinUserIdsList: searchData.value.meetingJoinUserIdsList,
+      statusShowEnums: searchData.value.statusShowEnums,
+      meetingJoinUserIdsList: [
+        ...ids,
+        ...searchData.value.meetingJoinUserIdsList,
+      ],
       chargeDeptId: searchData.value.chargeDeptId,
     }
+
     const loadingInstance = ref()
 
     if (document.getElementById('table-container') as HTMLElement) {
@@ -187,8 +199,6 @@ const statusMap: { [key: string]: string } = {
   99: '撤销',
 }
 
-const MSStore = useMeetingSystemStore()
-
 export const getStatusTagType = (
   row: any
 ): {
@@ -208,13 +218,6 @@ export const getStatusTagType = (
   const endTime = new Date(row.endTime).getTime()
   const startTime = new Date(row.startTime).getTime()
 
-  if (sysTime > endTime) {
-    return {
-      lable: '已结束',
-      type: 'info',
-      status: 'end',
-    }
-  }
   if (row.status == 20) {
     if (sysTime < startTime) {
       return {
@@ -229,6 +232,14 @@ export const getStatusTagType = (
         lable: '进行中',
         type: 'primary',
         status: 'primary',
+      }
+    }
+
+    if (sysTime > endTime) {
+      return {
+        lable: '已结束',
+        type: 'info',
+        status: 'end',
       }
     }
   }

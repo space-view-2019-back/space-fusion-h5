@@ -2,17 +2,15 @@
   <div>
     <div class="flex h-16 w-full items-center px-4">
       <div class="flex items-center">
-        <SelectV2
-          v-model="form.chargeDeptId"
+        <Input
+          v-model="form.topic"
           class="mr-[32px]"
-          placeholder="请选择"
           style="width: 220px"
           clearable
-          :options="MSStore.departmentList"
+          placeholder="请输入"
         >
-          <template #prefix>承办部门</template>
-        </SelectV2>
-
+          <template #prepend>会议主题</template>
+        </Input>
         <DatePicker
           label="会议时间"
           v-model="form.date"
@@ -37,7 +35,6 @@
           :showAllLevels="false"
           :collapseTags="true"
           style="width: 250px"
-          size="default"
           placeholder="参会人员"
           :max-collapse-tags="1"
           class="mr-[32px] w-[240px]"
@@ -46,21 +43,17 @@
           }"
         />
 
-        <Input
-          v-model="form.topic"
-          class="mr-[32px]"
-          style="width: 220px"
-          clearable
-          placeholder="请输入"
-        >
-          <template #prepend>会议主题</template>
-        </Input>
         <SelectV2
-          v-model="form.statusShowEnum"
+          v-model="form.statusShowEnums"
           class="mr-[32px]"
-          style="width: 220px"
+          style="width: 270px"
           placeholder="请选择"
           clearable
+          effect="dark"
+          :max-collapse-tags="1"
+          collapse-tags
+          filterable
+          multiple
           :options="statusOptions"
         >
           <template #prefix>会议状态</template>
@@ -79,6 +72,8 @@
     >
       <span>显示选项：</span>
       <Checkbox class="ml-3" v-model="form.whetherAboutMe" label="与我相关" />
+
+      <Checkbox class="ml-3" v-model="form.boss" label="领导参会" />
     </div>
   </div>
 </template>
@@ -110,9 +105,10 @@ const form = ref({
   endTime: '',
   topic: '',
   meetingJoinUserIdsList: [],
-  statusShowEnum: '',
+  statusShowEnums: ['201', '202'],
   chargeDeptId: '',
   whetherAboutMe: true,
+  boss: false,
 })
 
 watch(

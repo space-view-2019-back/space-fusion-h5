@@ -1,6 +1,7 @@
 <template>
   <div>
     <div class="p-[10px]">
+      <div class="mb-[10px] text-(--text-14)">流程</div>
       <TimeLine class="p-[10px]">
         <TimerLineItem
           v-for="(item, index) in templateList"
@@ -76,8 +77,8 @@
 
           <!-- 多人审批 -->
           <div v-else-if="item.handleInfos.length > 1" class="h-full">
+            <!-- 表头 -->
             <div>
-              <!-- 表头 -->
               <div class="flex items-center">
                 <div
                   class="mr-[10px] flex h-[40px] w-[40px] flex-wrap justify-between rounded-[4px] p-[2px]"
@@ -139,19 +140,23 @@
             </div>
 
             <!-- 表体 -->
-            <div class="mt-[20px] pl-[50px]">
+            <div class="mt-[20px] flex flex-wrap pl-[50px]">
               <div
                 v-for="user in item.handleInfos"
                 :key="user.id"
-                class="mb-[20px] h-[40px]"
+                class="mb-[20px]"
               >
-                <div class="flex h-full items-center">
-                  <el-avatar
-                    shape="square"
-                    :size="40"
-                    :src="user.key || user.avatar"
-                  />
-                  <div class="ml-[10px] flex-1">
+                <div
+                  class="relative h-full min-w-[70px] items-center text-center"
+                >
+                  <div class="relative">
+                    <el-avatar
+                      shape="square"
+                      :size="40"
+                      :src="user.key || user.avatar"
+                    />
+                  </div>
+                  <div class="flex-1">
                     <div class="text-(--text-regular)">
                       {{ user.nickname || user.label }}
 
@@ -197,25 +202,28 @@
                         item.nodeStatus != ProcessStatus.REJECTED
                       "
                     >
-                      <span class="text-[#e6a23c]">处理中</span>
-                      <Button
-                        @click="handleDing(user.nodeId)"
-                        type="primary"
-                        :link="true"
-                        class="mt-0 ml-[10px] !p-[0]"
-                        v-if="
-                          processInfo.processStatus != ProcessStatus.REVOKED &&
-                          user.id != User.userInfo?.userId &&
-                          item.nodeStatus != ProcessStatus.COMPLETED
-                        "
-                      >
-                        <svg-icon
-                          icon-class="DD"
-                          size="12px"
-                          color="transparent"
-                        />
-                        <span class="text-[12px]">催一催</span>
-                      </Button>
+                      <div class="text-[#e6a23c]">处理中</div>
+                      <div class="flex justify-center">
+                        <Button
+                          @click="handleDing(user.nodeId)"
+                          type="primary"
+                          :link="true"
+                          class="mt-0 !p-[0]"
+                          v-if="
+                            processInfo.processStatus !=
+                              ProcessStatus.REVOKED &&
+                            user.id != User.userInfo?.userId &&
+                            item.nodeStatus != ProcessStatus.COMPLETED
+                          "
+                        >
+                          <svg-icon
+                            icon-class="DD"
+                            size="12px"
+                            color="transparent"
+                          />
+                          <span class="text-[12px]">催一催</span>
+                        </Button>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -249,10 +257,11 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, defineEmits, nextTick, ref } from 'vue'
+import { computed, defineEmits, nextTick, ref, watch } from 'vue'
 
 import { ElMessage } from 'element-plus'
 
+import { SvgIcon } from '@monorepo/svgIcon'
 import { Button, Input, Tag, TimeLine, TimerLineItem } from '@monorepo/ui'
 
 import {
@@ -277,10 +286,14 @@ const props = withDefaults(
   }
 )
 
-const emit = defineEmits(['applyNode'])
+const emit = defineEmits(['applyNode', 'changeTxt'])
 
 const form = ref({
   comment: '',
+})
+
+watch([() => form.value.comment], () => {
+  emit('changeTxt', form.value.comment)
 })
 
 const getColor = (nodeStatus: number) => {
@@ -293,66 +306,6 @@ const handleDing = async (nodeId: string | number) => {
     ElMessage.success('已发送钉钉通知')
   } else {
     ElMessage.error(res.msg)
-  }
-}
-
-const handleTagClick = (item: string) => {
-  form.value.comment += item
-}
-
-const examine = ref(false)
-const handleAgree = () => {
-  isAgree.value = ProcessStatus.COMPLETED
-  examine.value = true
-  // 滚动到审批进度
-  // scrollToExamine()
-}
-
-// 是否拒绝
-const isAgree = ref()
-
-const revokeDialogVisible = ref(false)
-const handleRevoke = () => {
-  isAgree.value = ProcessStatus.REVOKED
-  revokeDialogVisible.value = true
-}
-
-const handleReject = () => {
-  isAgree.value = ProcessStatus.REJECTED
-  examine.value = true
-  // 滚动到审批进度
-  // scrollToExamine()
-}
-
-const loading = ref(false)
-const handleApplyNode = async () => {
-  isAgree.value = ProcessStatus.COMPLETED
-  applyNode()
-}
-
-const applyNode = async () => {
-  if (!User.userInfo?.userId) {
-    return
-  }
-  loading.value = true
-  try {
-    const res = await applyNodeApi({
-      nodeId: props.processInfo.nodeId,
-      processStatus: isAgree.value,
-      description: form.value.comment,
-      loginId: User.userInfo?.userId,
-    })
-    if (res.status) {
-      ElMessage.success('审批成功')
-      form.value.comment = ''
-      emit('applyNode')
-    } else {
-      ElMessage.error(res.msg)
-    }
-  } catch (error) {
-    ElMessage.error('审批失败')
-  } finally {
-    loading.value = false
   }
 }
 </script>
