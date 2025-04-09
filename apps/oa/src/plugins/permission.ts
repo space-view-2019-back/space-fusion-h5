@@ -38,8 +38,8 @@ export function setupPermission() {
   router.beforeEach(async (to, from, next) => {
     NProgress.start()
     if (isMobileDevice()) {
+      removeRecaptchaScript() // 调用移除脚本函数
       if (to.path.includes('/phone/documentManage')) {
-        removeRecaptchaScript() // 调用移除脚本函数
         next()
         NProgress.done()
         return
@@ -110,10 +110,8 @@ export function setupPermission() {
         next(from.name ? { name: from.name } : '/404')
       } else {
         // 如果路由参数中有 title，覆盖路由元信息中的 title
-        const title = (to.params.title as string) || (to.query.title as string)
-        if (title) {
-          to.meta.title = title
-        }
+        to.meta.title = to.name as string
+        document.title = to.name as string
         next()
       }
     } else {
