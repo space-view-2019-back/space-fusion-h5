@@ -16,7 +16,7 @@
         placeholder="请输入"
       />
     </FormItem>
-    <FormItem label="会议指引" prop="topic" showType="dialog">
+    <FormItem label="会议议题" prop="topic" showType="dialog">
       <Input
         type="textarea"
         :rows="2"
@@ -307,8 +307,8 @@
       </FormItem>
       <!-- 开会时间 -->
       <FormItem
-        label="开会时间"
-        prop="timeRange"
+        label="会议开始时间"
+        prop="startTime"
         class="w-full"
         showType="dialog"
       >
@@ -316,8 +316,8 @@
           <DatePicker
             readonly
             class="!w-full"
-            type="datetimerange"
-            :model-value="form.roomDetails.timeRange"
+            type="datetime"
+            :model-value="form.roomDetails.startTime"
             placeholder="请选择"
             format="YYYY-MM-DD HH:mm:ss"
             value-format="YYYY-MM-DD HH:mm:ss"
@@ -393,18 +393,29 @@
         />
       </FormItem>
       <FormItem
-        label="深圳会议室地点及名称"
+        label="深圳会议室"
         required
-        class="w-full"
-        prop="unionDebugMeetingRecordDTO.szLocationAndRoomName"
+        class="relative w-full"
+        prop="unionDebugMeetingRecordDTO.szRoomInfo"
         showType="dialog"
       >
-        <Input
+        <!-- <Input
           v-model="form.unionDebugMeetingRecordDTO.szLocationAndRoomName"
+          class="ml-auto max-w-1/2"
+        /> -->
+
+        <span class="absolute top-[25px] translate-x-[-110%] text-[12px]">
+          会议室名称、地点及联系人、电话
+        </span>
+        <Input
+          v-model="form.unionDebugMeetingRecordDTO.szRoomInfo"
+          :autosize="{ minRows: 4, maxRows: 8 }"
+          type="textarea"
+          placeholder="请输入深圳会议室信息"
           class="ml-auto max-w-1/2"
         />
       </FormItem>
-      <FormItem
+      <!-- <FormItem
         label="深圳联系人及电话"
         required
         class="w-full"
@@ -415,22 +426,33 @@
           v-model="form.unionDebugMeetingRecordDTO.szContactNameAndPhone"
           class="ml-auto max-w-1/2"
         />
-      </FormItem>
+      </FormItem> -->
       <FormItem
-        label="对方会议室地点及名称"
+        label="对方会议室"
         required
-        class="w-full"
-        prop="unionDebugMeetingRecordDTO.counterpartLocationAndRoomName"
+        class="relative w-full"
+        prop="unionDebugMeetingRecordDTO.counterpartRoomInfo"
         showType="dialog"
       >
-        <Input
+        <!-- <Input
           v-model="
             form.unionDebugMeetingRecordDTO.counterpartLocationAndRoomName
           "
           class="ml-auto max-w-1/2"
+        /> -->
+
+        <span class="absolute top-[25px] translate-x-[-98%] text-[12px]">
+          对方会议室名称、地点及联系人、电话
+        </span>
+        <Input
+          v-model="form.unionDebugMeetingRecordDTO.counterpartRoomInfo"
+          :autosize="{ minRows: 4, maxRows: 8 }"
+          type="textarea"
+          placeholder="请输入对方会议室信息"
+          class="ml-auto max-w-1/2"
         />
       </FormItem>
-      <FormItem
+      <!-- <FormItem
         label="对方联系人及电话"
         required
         class="w-full"
@@ -441,7 +463,7 @@
           v-model="form.unionDebugMeetingRecordDTO.counterpartContactAndPhone"
           class="ml-auto max-w-1/2"
         />
-      </FormItem>
+      </FormItem> -->
       <!-- 是否连参会人员设备 -->
       <FormItem
         label="是否连参会人员设备"
@@ -484,8 +506,8 @@
         />
       </FormItem>
       <FormItem
-        label="开会时间"
-        prop="timeRange"
+        label="会议开始时间"
+        prop="startTime"
         class="w-full"
         showType="dialog"
       >
@@ -493,8 +515,8 @@
           <DatePicker
             readonly
             class="!w-full"
-            type="datetimerange"
-            :model-value="form.roomDetails.timeRange"
+            type="datetime"
+            :model-value="form.startTime"
             placeholder="请选择"
             format="YYYY-MM-DD HH:mm:ss"
             value-format="YYYY-MM-DD HH:mm:ss"
@@ -823,6 +845,8 @@ const rules: any = {
     szLocationAndRoomName: [
       { required: true, message: '请输入深圳会议室地点及名称' },
     ],
+    szRoomInfo: [{ required: true, message: '请输入深圳会议室信息' }],
+    counterpartRoomInfo: [{ required: true, message: '请输入对方会议室信息' }],
     szContactNameAndPhone: [
       { required: true, message: '请输入深圳联系人及电话' },
     ],
@@ -871,10 +895,12 @@ const changeApplyCopyUserIds = (val: CascaderValue | CascaderValue[]) => {
 }
 
 watch(
-  () => props.form.roomDetails.id,
+  () => props.form.roomDetails?.id,
   () => {
     // 会议室变化的时候，重置默认抄送人
-    changeApplyCopyUserIds([])
+    if (props.form.roomDetails?.id) {
+      changeApplyCopyUserIds([])
+    }
   }
 )
 

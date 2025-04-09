@@ -49,6 +49,14 @@
                 <Button class="mr-auto" type="danger">拒绝</Button>
               </template>
             </Popconfirm>
+
+            <Button
+              @click="handleApplyNode"
+              type="success"
+              v-auth="['编辑会议', useRoute()]"
+            >
+              保存
+            </Button>
           </div>
         </div>
       </template>
@@ -66,8 +74,9 @@ import {
   ref,
 } from 'vue'
 
-import { ElLoading } from 'element-plus'
-import { ElMessage } from 'element-plus'
+import { useRoute } from 'vue-router'
+
+import { ElLoading, ElMessage } from 'element-plus'
 
 import { Button, Dialog, Popconfirm } from '@monorepo/ui'
 
@@ -207,6 +216,15 @@ const openConferenceDetails = async (data?: any) => {
     roomDetails.value = MSStore.meetingList.find(
       (item: any) => item.id == data.meetingRoomId
     )
+
+    if (
+      roomDetails.value?.type == UnionDebugType.ShenzhenAcademyDockingDebugging
+    ) {
+      form.value.shenzhenAcademy =
+        UnionDebugType.ShenzhenAcademyDockingDebugging
+    }
+
+    console.log(roomDetails.value, '---roomDetails.value---')
 
     const parseDatas = [
       'applyCopyUserIds',

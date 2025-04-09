@@ -1,3 +1,4 @@
+import dayjs from 'dayjs'
 import { debounce } from 'lodash-es'
 
 import { onBeforeUnmount, ref, watch } from 'vue'
@@ -20,7 +21,7 @@ export const useSearchConference = () => {
     startTime: '',
     endTime: '',
     topic: '',
-    statusShowEnums: ['1', '201', '202'],
+    statusShowEnums: [],
     chargeDeptId: '',
     whetherAboutMe: true,
     meetingJoinUserIdsList: [],
@@ -64,8 +65,16 @@ export const useSearchConference = () => {
     }
 
     if (data.date) {
-      searchData.value.startTime = data.date[0]
-      searchData.value.endTime = data.date[1]
+      if (data.date[0]) {
+        searchData.value.startTime = dayjs(data.date[0]).format(
+          'YYYY-MM-DD HH:mm:ss'
+        )
+      }
+      if (data.date[1]) {
+        searchData.value.endTime = dayjs(data.date[1]).format(
+          'YYYY-MM-DD HH:mm:ss'
+        )
+      }
     }
 
     if (data.meetingJoinUserIdsList) {

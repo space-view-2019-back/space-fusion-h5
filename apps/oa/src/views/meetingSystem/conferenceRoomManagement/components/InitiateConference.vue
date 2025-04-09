@@ -246,11 +246,7 @@ const handleSubmit = async () => {
 
     formRef.value.validate((valid: boolean) => {
       if (valid) {
-        if (form.whetherVideo) {
-          visibleExamineProcess.value = true
-        } else {
-          submitConfirm()
-        }
+        visibleExamineProcess.value = true
       }
     })
   } else {
@@ -354,6 +350,15 @@ const openInitiateConference = (data: {
   // 默认包含会议室默认抄送人
   form.applyCopyUserIds = form.roomDetails.applyCopyUserIds ?? []
 
+  // 设置会议开始时间和结束时间
+  form.startTime = data.timeRange.split(' - ')[0] || ''
+  form.endTime = data.timeRange.split(' - ')[1] || ''
+
+  // 设置深圳会议室信息
+  if (form.unionDebugMeetingRecordDTO) {
+    form.unionDebugMeetingRecordDTO.szRoomInfo = data.roomDetails.name
+  }
+
   visible.value = true
   form.roomDetails.timeRange = data.timeRange.split(' - ')
 }
@@ -421,6 +426,15 @@ const reselectConferenceRoom = (data: {
   form.roomDetails = cloneDeep(data.roomDetails)
   form.roomDetails.timeRange = data.timeRange.split(' - ')
   form.unionDebugMeetingRecordDTO.timeRange = data.timeRange.split(' - ')
+
+  // 设置会议开始时间和结束时间
+  form.startTime = data.timeRange.split(' - ')[0] || ''
+  form.endTime = data.timeRange.split(' - ')[1] || ''
+
+  // 设置深圳会议室信息
+  if (form.unionDebugMeetingRecordDTO) {
+    form.unionDebugMeetingRecordDTO.szRoomInfo = data.roomDetails.name
+  }
 }
 
 onMounted(() => {

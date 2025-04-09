@@ -10,14 +10,20 @@
   >
     <FormItem label="会议主题" required prop="subject" showType="dialog">
       <Input
+        :maxlength="30"
         v-model="form.subject"
+        show-word-limit
         class="ml-auto max-w-1/2"
         placeholder="请输入"
       />
     </FormItem>
-    <FormItem label="会议指引" prop="topic" showType="dialog">
+    <FormItem label="会议议题" prop="topic" showType="dialog">
       <Input
+        type="textarea"
+        :rows="2"
+        :maxlength="500"
         v-model="form.topic"
+        show-word-limit
         class="ml-auto max-w-1/2"
         placeholder="请输入"
       />
@@ -241,7 +247,10 @@
       showType="dialog"
       v-if="form.whetherVideo && form.whetherInSecret"
     >
-      <RadioGroup v-model="form.doubleStreamType" class="ml-auto max-w-1/2">
+      <RadioGroup
+        v-model="form.doubleStreamType"
+        class="ml-auto max-w-1/2 gap-4"
+      >
         <Radio label="无双流" :value="DoubleStreamType.NoDoubleStream" border />
         <Radio
           label="接收双流"
@@ -437,17 +446,9 @@ const rules: any = {
     secretLevel: [{ required: true, message: '请选择会议密级' }],
     doubleStreamType: [{ required: true, message: '请选择双流情况' }],
     roomCount: [{ required: true, message: '请输入会议室数量' }],
-    szLocationAndRoomName: [
-      { required: true, message: '请输入深圳会议室地点及名称' },
-    ],
-    szContactNameAndPhone: [
-      { required: true, message: '请输入深圳联系人及电话' },
-    ],
-    counterpartLocationAndRoomName: [
+    szRoomInfo: [{ required: true, message: '请输入深圳会议室地点及名称' }],
+    counterpartRoomInfo: [
       { required: true, message: '请输入对方会议室地点及名称' },
-    ],
-    counterpartContactAndPhone: [
-      { required: true, message: '请输入对方联系人及电话' },
     ],
     deviceConnection: [{ required: true, message: '请选择是否连参会人员设备' }],
     participantNumber: [{ required: true, message: '请输入参会人数' }],
@@ -584,7 +585,15 @@ eventbus.$on(
           ...data.roomDetails,
           timeRange: [props.form.startTime, props.form.endTime],
         }
+        props.form.startTime = data.timeRange.split(' - ')[0] || ''
+        props.form.endTime = data.timeRange.split(' - ')[1] || ''
         changeApplyCopyUserIds([])
+
+        console.log(data.roomDetails, '---data.roomDetails---')
+        if (props.form.unionDebugMeetingRecordDTO) {
+          props.form.unionDebugMeetingRecordDTO.szRoomInfo =
+            data.roomDetails.name
+        }
 
         // if (
         //   Array.isArray(props.form.applyCopyUserIds) &&

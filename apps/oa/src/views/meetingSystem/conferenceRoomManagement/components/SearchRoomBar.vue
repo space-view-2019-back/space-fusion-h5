@@ -1,5 +1,7 @@
 <template>
-  <div class="flex h-16 w-full items-center gap-8 px-4">
+  <div
+    class="room-management-search-form flex h-16 w-full items-center gap-8 px-4"
+  >
     <Input v-model="form.name" style="width: 280px" clearable>
       <template #prepend>会议室名称</template>
     </Input>
@@ -135,4 +137,9 @@ const openAddOrUpdateConferenceRoom = () => {
 }
 </script>
 
-<style lang="scss" scoped></style>
+<style lang="scss" scoped>
+.room-management-search-form {
+  border-right: 1px solid var(--border-dark);
+  border-left: 1px solid var(--border-dark);
+}
+</style>

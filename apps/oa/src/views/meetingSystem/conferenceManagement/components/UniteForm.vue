@@ -23,18 +23,18 @@
         />
       </FormItem>
       <FormItem
-        label="开会时间"
-        prop="timeRange"
+        label="会议开始时间"
+        prop="startTime"
         showType="dialog"
         class="w-full"
       >
         <div class="ml-auto !w-1/2">
           <DatePicker
             class="!w-full"
-            :model-value="form.roomDetails.timeRange"
+            :model-value="form.startTime"
             readonly
-            type="datetimerange"
-            placeholder="请选择开会时间"
+            type="datetime"
+            placeholder="请选择会议开始时间"
             format="YYYY-MM-DD HH:mm:ss"
             value-format="YYYY-MM-DD HH:mm:ss"
           />
@@ -63,14 +63,10 @@
           <SelectOption label="秘密" value="秘密" />
         </Select>
       </FormItem>
-      <FormItem
-        label="双流情况"
-        prop="unionDebugMeetingRecordDTO.doubleStreamType"
-        showType="dialog"
-      >
+      <FormItem label="双流情况" prop="doubleStreamType" showType="dialog">
         <RadioGroup
-          v-model="form.unionDebugMeetingRecordDTO.doubleStreamType"
-          class="ml-auto max-w-1/2"
+          v-model="form.doubleStreamType"
+          class="ml-auto max-w-1/2 gap-4"
         >
           <Radio
             label="无双流"
@@ -102,51 +98,39 @@
         </div>
       </FormItem>
       <FormItem
-        label="深圳会议室地点及名称"
-        prop="unionDebugMeetingRecordDTO.szLocationAndRoomName"
+        label="深圳会议室"
+        prop="unionDebugMeetingRecordDTO.szRoomInfo"
         showType="dialog"
+        class="relative"
       >
+        <span class="absolute top-[25px] translate-x-[-110%] text-[12px]">
+          会议室名称、地点及联系人、电话
+        </span>
         <Input
-          v-model="form.unionDebugMeetingRecordDTO.szLocationAndRoomName"
-          placeholder="请输入深圳会议室地点及名称"
+          v-model="form.unionDebugMeetingRecordDTO.szRoomInfo"
+          :autosize="{ minRows: 4, maxRows: 8 }"
+          type="textarea"
+          placeholder="请输入深圳会议室信息"
           class="ml-auto max-w-1/2"
         />
       </FormItem>
       <FormItem
-        label="深圳联系人及电话"
-        prop="unionDebugMeetingRecordDTO.szContactNameAndPhone"
+        label="对方会议室"
+        prop="unionDebugMeetingRecordDTO.counterpartRoomInfo"
         showType="dialog"
       >
+        <span class="absolute top-[25px] translate-x-[-98%] text-[12px]">
+          对方会议室名称、地点及联系人、电话
+        </span>
         <Input
-          v-model="form.unionDebugMeetingRecordDTO.szContactNameAndPhone"
-          placeholder="请输入深圳联系人及电话"
+          v-model="form.unionDebugMeetingRecordDTO.counterpartRoomInfo"
+          :autosize="{ minRows: 4, maxRows: 8 }"
+          type="textarea"
+          placeholder="请输入对方会议室信息"
           class="ml-auto max-w-1/2"
         />
       </FormItem>
-      <FormItem
-        label="对方会议室地点及名称"
-        prop="unionDebugMeetingRecordDTO.counterpartLocationAndRoomName"
-        showType="dialog"
-      >
-        <Input
-          v-model="
-            form.unionDebugMeetingRecordDTO.counterpartLocationAndRoomName
-          "
-          placeholder="请输入对方会议室地点及名称"
-          class="ml-auto max-w-1/2"
-        />
-      </FormItem>
-      <FormItem
-        label="对方联系人及电话"
-        prop="unionDebugMeetingRecordDTO.counterpartContactAndPhone"
-        showType="dialog"
-      >
-        <Input
-          v-model="form.unionDebugMeetingRecordDTO.counterpartContactAndPhone"
-          placeholder="请输入对方联系人及电话"
-          class="ml-auto max-w-1/2"
-        />
-      </FormItem>
+
       <FormItem
         label="是否连参会人员设备"
         prop="unionDebugMeetingRecordDTO.deviceConnection"
@@ -177,18 +161,18 @@
         />
       </FormItem>
       <FormItem
-        label="开会时间"
+        label="会议开始时间"
         class="w-full"
-        prop="timeRange"
+        prop="startTime"
         showType="dialog"
       >
         <div class="ml-auto !w-1/2">
           <DatePicker
             class="!w-full"
-            :model-value="form.roomDetails.timeRange"
+            :model-value="form.startTime"
             readonly
-            type="datetimerange"
-            placeholder="请选择开会时间"
+            type="datetime"
+            placeholder="请选择会议开始时间"
             format="YYYY-MM-DD HH:mm:ss"
             value-format="YYYY-MM-DD HH:mm:ss"
           />
@@ -200,6 +184,7 @@
           v-model="form.subject"
           placeholder="请输入会议名称"
           class="ml-auto max-w-1/2"
+          readonly
         />
       </FormItem>
       <FormItem
@@ -225,7 +210,7 @@
       >
         <RadioGroup
           v-model="form.unionDebugMeetingRecordDTO.doubleStreamType"
-          class="ml-auto max-w-1/2"
+          class="ml-auto max-w-1/2 gap-4"
         >
           <Radio
             label="无双流"

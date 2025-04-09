@@ -218,6 +218,7 @@ defineOptions({
     border-bottom-left-radius: 4px;
     border: 1px solid var(--form-border);
     border-right: none;
+    font-size: var(--text-14);
   }
 
   :deep(.el-input__wrapper) {

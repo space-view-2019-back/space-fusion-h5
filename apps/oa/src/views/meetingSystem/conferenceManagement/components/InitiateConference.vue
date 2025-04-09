@@ -175,11 +175,7 @@ const handleSubmit = () => {
 
     formRef.value.validate((valid: boolean) => {
       if (valid) {
-        if (meetingForm.value?.whetherVideo) {
-          visibleExamineProcess.value = true
-        } else {
-          submitConfirm()
-        }
+        visibleExamineProcess.value = true
       }
     })
   } else {

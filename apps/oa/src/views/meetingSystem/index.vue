@@ -53,9 +53,16 @@ const activeTab = ref('conferenceRoom')
   display: flex;
   flex-direction: column;
   width: 100%;
-  border: 1px solid var(--border-dark);
   border-radius: 4px;
   background-color: var(--fill-dark);
+  border-radius: var(--tab-radius);
+}
+
+:deep(.el-tabs__nav-scroll) {
+  border-top-left-radius: var(--tab-radius);
+  border-top-right-radius: var(--tab-radius);
+  border: 1px solid var(--border-dark);
+  border-bottom: 0;
 }
 
 :deep(.el-tabs__header) {

@@ -200,3 +200,10 @@ const getAllUserMap = async () => {
 }
 getAllUserMap()
 </script>
+
+<style lang="scss" scoped>
+.room-management-search-table {
+  border: 1px solid var(--border-dark);
+  border-top: 0;
+}
+</style>

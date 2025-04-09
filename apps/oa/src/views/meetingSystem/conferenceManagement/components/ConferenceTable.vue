@@ -1,5 +1,5 @@
 <template>
-  <div class="relative w-full bg-(--fill-dark)" ref="tableRef">
+  <div class="conference-table relative w-full bg-(--fill-dark)" ref="tableRef">
     <div class="w-full" id="table-container">
       <div
         class="w-full flex-1 overflow-y-auto bg-(--fill-dark)"
@@ -17,7 +17,7 @@
     <ConferenceDetails @apply-node="handleApplyNode" />
 
     <div
-      class="absolute bottom-0 left-0 flex h-[36px] w-full justify-center bg-(--fill-dark)"
+      class="conference-pagination absolute bottom-0 left-0 flex h-[36px] w-full justify-center bg-(--fill-dark)"
     >
       <Pagination
         v-model:current-page="searchData.current"
@@ -132,4 +132,17 @@ const handleDelete = (row: any) => {
 }
 </script>
 
-<style lang="scss" scoped></style>
+<style lang="scss" scoped>
+.conference-table {
+  border-left: 1px solid var(--border-dark);
+  border-right: 1px solid var(--border-dark);
+  border-bottom-left-radius: var(--tab-radius);
+  border-bottom-right-radius: var(--tab-radius);
+}
+
+.conference-pagination {
+  border-bottom-left-radius: var(--tab-radius);
+  border-bottom-right-radius: var(--tab-radius);
+  border-bottom: 1px solid var(--border-dark);
+}
+</style>

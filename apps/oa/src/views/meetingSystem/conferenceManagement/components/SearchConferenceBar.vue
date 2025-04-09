@@ -1,6 +1,6 @@
 <template>
-  <div>
-    <div class="flex h-16 w-full items-center px-4">
+  <div class="bg-(--bg-page)">
+    <div class="conference-search-form flex h-16 w-full items-center px-4">
       <div class="flex items-center">
         <Input
           v-model="form.topic"
@@ -14,14 +14,14 @@
         <DatePicker
           label="会议时间"
           v-model="form.date"
-          type="datetimerange"
+          type="daterange"
           range-separator="至"
           start-placeholder="会议开始时间"
           end-placeholder="会议结束时间"
           class="mr-[32px] w-[220px]"
           style="width: 300px"
-          value-format="YYYY-MM-DD HH:mm:ss"
-          format="YYYY-MM-DD HH:mm:ss"
+          value-format="YYYY-MM-DD"
+          format="YYYY-MM-DD"
           clearable
         />
 
@@ -49,7 +49,6 @@
           style="width: 270px"
           placeholder="请选择"
           clearable
-          effect="dark"
           :max-collapse-tags="1"
           collapse-tags
           filterable
@@ -68,7 +67,7 @@
     </div>
 
     <div
-      class="flex h-[38px] w-full items-center rounded-t-2xl bg-(--fill-base) px-3"
+      class="conference-table-herder flex h-[38px] w-full items-center rounded-t-2xl bg-(--fill-base) px-3"
     >
       <span>显示选项：</span>
       <Checkbox class="ml-3" v-model="form.whetherAboutMe" label="与我相关" />
@@ -79,6 +78,8 @@
 </template>
 
 <script setup lang="ts">
+import dayjs from 'dayjs'
+
 import { onBeforeMount, ref, watch } from 'vue'
 
 import { ElMessage } from 'element-plus'
@@ -100,12 +101,16 @@ import { useLockMeeting } from '../hooks/lockMeeting'
 const MSStore = useMeetingSystemStore()
 
 const form = ref({
-  date: '',
+  // 一个月
+  date: [
+    dayjs().format('YYYY-MM-DD'),
+    dayjs().add(1, 'month').format('YYYY-MM-DD'),
+  ],
   startTime: '',
   endTime: '',
   topic: '',
   meetingJoinUserIdsList: [],
-  statusShowEnums: ['1', '201', '202'],
+  statusShowEnums: [],
   chargeDeptId: '',
   whetherAboutMe: true,
   boss: false,
@@ -113,7 +118,7 @@ const form = ref({
 
 watch(
   [() => form.value],
-  (newVal) => {
+  () => {
     eventbus.$emit('searchConference', form.value)
   },
   {
@@ -146,4 +151,22 @@ const openInitiateConference = () => {
 const { lockMeeting, lockMeetingStatus, lockLoading } = useLockMeeting()
 </script>
 
-<style lang="scss" scoped></style>
+<style lang="scss" scoped>
+.conference-search-form {
+  border-bottom-right-radius: var(--tab-radius);
+  border-bottom-left-radius: var(--tab-radius);
+  background-color: var(--fill-dark);
+  border: 1px solid var(--border-dark);
+  border-top: 0;
+}
+
+.conference-table-herder {
+  margin-top: 8px;
+  border-top-left-radius: var(--tab-radius);
+  border-top-right-radius: var(--tab-radius);
+  background-color: var(--fill-dark);
+
+  border: 1px solid var(--border-dark);
+  border-bottom: 0;
+}
+</style>

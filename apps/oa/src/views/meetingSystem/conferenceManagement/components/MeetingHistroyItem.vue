@@ -1,6 +1,6 @@
 <template>
   <div
-    class="relative mb-[10px] flex h-[182px] items-center overflow-hidden rounded-md bg-(--bg-page) p-[16px] text-white shadow-md"
+    class="meeting-histroy-item relative mb-[10px] flex h-[182px] items-center overflow-hidden bg-(--bg-page) px-[32px] py-[16px] text-white"
     :class="{ 'itme-mark': getStatusTagType(meeting).status == 'end' }"
   >
     <div class="inline-flex w-full items-center justify-center gap-3">
@@ -327,6 +327,38 @@ const handleDetail = () => {
     background-color: var(--text-placeholder);
     opacity: 0.4;
     z-index: 9;
+    pointer-events: none;
+  }
+}
+
+.meeting-histroy-item {
+  background-color: var(--el-bg-color-page);
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: -56px;
+    width: 80px;
+    height: 50%;
+    transform: translateY(-50%);
+    background-color: var(--fill-dark);
+    z-index: 9;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: -56px;
+    width: 80px;
+    height: 50%;
+    transform: translateY(-50%);
+    background-color: var(--fill-dark);
+    z-index: 9;
+    border-radius: 50%;
     pointer-events: none;
   }
 }

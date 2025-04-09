@@ -450,6 +450,12 @@ async function getDingLoginUrl() {
     const url =
       location.origin + '/#/login?redirect=' + route.query.redirect + '&token='
     const href = info + encodeURIComponent(url)
+    // const href = info + url
+    console.log(route.query.redirect, '---route.query.redirect---')
+    console.log(info, '---info---')
+    console.log(href, '---href---')
+    console.log(location.origin, 'location.origin')
+
     window.location.href = href
   }
 }
@@ -460,19 +466,28 @@ onMounted(() => {
 
 const ddLogin = async () => {
   const token = location.href.split('token=')[1]
+  console.log(token, '---token---')
+
   if (!token) return
-  localStorage.setItem(TOKEN_KEY, token)
+  // localStorage.setItem(TOKEN_KEY, token)
+  console.log(token, 'token---token')
 
-  userStore.getUserInfo()
-  const permissionStore = usePermissionStore()
-  const dynamicRoutes = await permissionStore.generateRoutes()
-  dynamicRoutes.forEach((route: RouteRecordRaw) => router.addRoute(route))
+  saveToken(token)
 
-  // const { path, queryParams } = parseRedirect()
-  // router.push({ path: path, query: queryParams })
-  router.push('/systemSelect')
+  await userStore.getUserInfo()
 
-  ElMessage.success('登录成功')
+  const urlParams = new URLSearchParams(window.location.search)
+  const redirectUrl = urlParams.get('redirect')
+  const systemId = urlParams.get('systemId')
+  if (redirectUrl && systemId) {
+    // 重定向回原始请求的页面,需要带上token和systemId
+    window.location.href =
+      decodeURIComponent(redirectUrl) +
+      `?token=${encodeURIComponent(getToken()!)}&systemId=${systemId}`
+  } else {
+    router.push('/systemSelect')
+    ElMessage.success('登录成功, 请选择系统')
+  }
 }
 
 // 性能模式切换

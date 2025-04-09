@@ -49,6 +49,7 @@ export const useMeeting = (type: 'details' | 'initiate' = 'initiate') => {
     startTime: '', // 开始时间
     endTime: '', // 结束时间
     status: '',
+    shenzhenAcademy: -1, // 深研院对接联调
     /* 院信息中心对接联调, unionDebugType === ACADEMY_INFO_CENTER_DOCKING_DEBUGGING */
     unionDebugMeetingRecordDTO: {
       unionDebugTime: '', // 联调时间
@@ -58,6 +59,8 @@ export const useMeeting = (type: 'details' | 'initiate' = 'initiate') => {
       secretLevel: '', // 会议密级
       doubleStreamType: DoubleStreamTypeEnum.NO_DOUBLE_STREAM, // 双流情况
       roomCount: 0, // 会议室数量
+      szRoomInfo: '', // 深圳会议室信息
+      counterpartRoomInfo: '', // 对方会议室信息
       szLocationAndRoomName: '', // 深圳会议室地点及名称
       szContactNameAndPhone: '', // 深圳联系人及电话
       counterpartLocationAndRoomName: '', // 对方会议室地点及名称
@@ -108,6 +111,7 @@ export const useMeeting = (type: 'details' | 'initiate' = 'initiate') => {
       unionDebugTime: '', // It should be a Date object ideally, but using empty string for init
       roomDetails: {}, // 会议室
       unionDebugType: UnionDebugTypeEnum.NO_RECORD, // 联调记录 - 无需记录
+      shenzhenAcademy: -1, // 深研院对接联调
       startTime: '', // 开始时间
       endTime: '', // 结束时间
       status: '',
@@ -120,6 +124,8 @@ export const useMeeting = (type: 'details' | 'initiate' = 'initiate') => {
         secretLevel: '', // 会议密级
         doubleStreamType: DoubleStreamTypeEnum.NO_DOUBLE_STREAM, // 双流情况
         roomCount: 0, // 会议室数量
+        szRoomInfo: '', // 深圳会议室信息
+        counterpartRoomInfo: '', // 对方会议室信息
         szLocationAndRoomName: '', // 深圳会议室地点及名称
         szContactNameAndPhone: '', // 深圳联系人及电话
         counterpartLocationAndRoomName: '', // 对方会议室地点及名称
