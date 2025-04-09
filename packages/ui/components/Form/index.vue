@@ -8,6 +8,7 @@
     :label-width="props.labelWidth"
     :label-position="props.labelPosition"
     :inline="props.inline"
+    :class="[{ 'mobile-form': isMobile && autoItemWidth }]"
   >
     <template #default>
       <slot></slot>
@@ -21,6 +22,8 @@ import { ref } from 'vue'
 import type { FormInstance, FormProps, FormRules } from 'element-plus'
 import { ElForm } from 'element-plus'
 
+import { isMobileDevice } from '@monorepo/utils'
+
 interface Props extends Partial<FormProps> {
   // 必须的属性单独声明，其他可选属性通过 Partial<FormProps> 继承
   model?: Record<string, any>
@@ -28,7 +31,13 @@ interface Props extends Partial<FormProps> {
   labelWidth?: string | number // 添加此行
   labelPosition?: 'left' | 'right'
   inline?: boolean
+  autoItemWidth?: boolean
 }
+
+const isMobile = ref(isMobileDevice())
+window.addEventListener('resize', () => {
+  isMobile.value = isMobileDevice()
+})
 
 const props = defineProps<Props>()
 
@@ -96,3 +105,55 @@ defineExpose({
   },
 })
 </script>
+
+<style lang="scss">
+/* 移动端适配 */
+@media screen and (max-width: 768px) {
+  .mobile-form {
+    flex-direction: column; /* 垂直排列 */
+    margin-bottom: 12px !important;
+    .el-form-item {
+      flex-direction: column; /* 垂直排列 */
+      margin-bottom: 12px !important;
+    }
+    .el-form-item__label {
+      text-align: left !important;
+      width: 100% !important;
+      padding: 0 0 8px 0 !important;
+    }
+
+    .el-form-item__content {
+      width: 100% !important;
+      margin-left: 0 !important;
+      max-width: 100%;
+      & > div {
+        width: 100% !important;
+        margin: 0 !important;
+        max-width: 100%;
+      }
+
+      // input适配
+      .el-input__wrapper {
+        width: 100% !important;
+      }
+
+      // el-cascader 适配
+      .el-cascader,
+      .el-select {
+        width: 100% !important;
+        max-width: 100%;
+        flex: 1;
+      }
+    }
+
+    .el-input,
+    .el-select {
+      width: 100% !important;
+    }
+
+    .el-form-item__label {
+      transition: all 0.3s;
+    }
+  }
+}
+</style>

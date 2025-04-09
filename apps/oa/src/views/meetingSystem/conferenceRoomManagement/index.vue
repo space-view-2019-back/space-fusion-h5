@@ -208,7 +208,7 @@ const getAllUserMap = async () => {
     MSStore.setUserSelect(info)
     const maps: Record<string, string> = {}
     recursiveTree(info, (option) => {
-      if (option.key) {
+      if (option.value) {
         maps[option.value] = option.label
       }
     })

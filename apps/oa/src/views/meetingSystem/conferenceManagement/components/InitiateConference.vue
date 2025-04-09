@@ -11,6 +11,8 @@
       ref="formRef"
       :form="meetingForm"
       :meetingTemplate="meetingTemplate"
+      class="conference-form"
+      :class="{ 'mobile-conference-form': appStore.isMobile }"
     />
     <template #footer>
       <div class="mt-4 flex w-full gap-2">
@@ -50,6 +52,7 @@ import { Button, Dialog } from '@monorepo/ui'
 
 import { MeetingRoomItemTransform } from '@/api/oa-official-manage/types/meetingRoomType'
 import { useUserStore } from '@/store'
+import { useAppStore } from '@/store'
 import { useMeetingSystemStore } from '@/store/modules/meetingSystem'
 import eventbus from '@/utils/eventbus'
 import ExamineProcess from '@/views/documentManage/components/ExamineProcess.vue'
@@ -61,6 +64,8 @@ import ConferenceForm from './ConferenceForm.vue'
 const visible = ref(false)
 const visibleExamineProcess = ref(false)
 const type = ref<'add' | 'update'>('add')
+
+const appStore = useAppStore()
 
 const {
   meetingForm,
@@ -233,11 +238,18 @@ defineExpose({
 // :deep(.el-dialog) {
 //   margin-top: 10vh;
 // }
-:deep(.el-form) {
+:deep(.conference-form) {
   height: calc(100vh - 140px);
   width: 60%;
   margin-left: 20%;
   overflow-y: auto;
+}
+
+:deep(.mobile-conference-form) {
+  height: calc(100vh - 140px);
+  width: 100% !important;
+  margin-left: 0 !important;
+  overflow-y: auto !important;
 }
 
 .dialog-examine-process {

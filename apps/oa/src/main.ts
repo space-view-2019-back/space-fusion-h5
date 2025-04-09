@@ -1,6 +1,7 @@
 import { autoAnimatePlugin } from '@formkit/auto-animate/vue'
 import 'animate.css'
 import 'element-plus/theme-chalk/dark/css-vars.css'
+import 'element-plus/theme-chalk/display.css'
 import ExcelJS from 'exceljs'
 import 'virtual:svg-icons-register'
 import { VueReCaptcha } from 'vue-recaptcha-v3'

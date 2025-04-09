@@ -1,18 +1,20 @@
 <template>
   <div
-    class="meeting-histroy-item relative mb-[10px] flex h-[182px] items-center overflow-hidden bg-(--bg-page) px-[32px] py-[16px] text-white"
+    class="meeting-histroy-item relative mb-[10px] flex min-h-[182px] items-center overflow-hidden bg-(--bg-page) px-[32px] py-[16px] text-white"
     :class="{ 'itme-mark': getStatusTagType(meeting).status == 'end' }"
   >
     <div class="inline-flex w-full items-center justify-center gap-3">
       <div class="flex flex-1 items-center justify-start gap-3">
-        <div class="h-[150px] w-[150px] overflow-hidden rounded-(--tab-radius)">
+        <div
+          class="hidden-xs-only h-[150px] w-[150px] overflow-hidden rounded-(--tab-radius)"
+        >
           <img
             class="h-full w-full self-stretch rounded-xl object-cover"
             :src="meeting.meetingRoomPic"
           />
         </div>
         <div
-          class="flex flex-1 items-start justify-between overflow-hidden rounded-(--tab-radius) bg-(--fill-dark) p-[8px]"
+          class="relative flex flex-1 items-start justify-between overflow-hidden rounded-(--tab-radius) bg-(--fill-dark) p-[8px]"
         >
           <div
             class="inline-flex flex-1 flex-col items-start justify-start gap-1.5 self-stretch"
@@ -26,19 +28,19 @@
             </div>
             <div class="inline-flex items-center justify-center gap-2">
               <div
-                class="text-Text-Regular justify-center font-['MiSans_VF'] text-sm leading-snug text-(--text-regular)"
+                class="text-Text-Regular justify-center font-['MiSans_VF'] text-sm leading-snug whitespace-nowrap text-(--text-regular)"
               >
                 会议时间：
               </div>
               <div
-                class="text-Text-Regular justify-center font-['MiSans_VF'] text-sm leading-snug text-(--text-regular)"
+                class="text-Text-Regular justify-center font-['MiSans_VF'] text-sm leading-snug break-all text-(--text-regular)"
               >
                 {{ formatDateRange(meeting.startTime, meeting.endTime) }}
               </div>
             </div>
             <div class="inline-flex items-center justify-center gap-2">
               <div
-                class="text-Text-Regular justify-center font-['MiSans_VF'] text-sm leading-snug text-(--text-regular)"
+                class="text-Text-Regular justify-center font-['MiSans_VF'] text-sm leading-snug whitespace-nowrap text-(--text-regular)"
               >
                 会议地点：
               </div>
@@ -48,15 +50,15 @@
                 {{ meeting.meetingLocation }}
               </div>
             </div>
-            <div class="inline-flex items-start justify-start gap-3">
+            <div class="inline-flex flex-wrap items-start justify-start gap-3">
               <div class="flex items-center justify-center gap-2">
                 <div
-                  class="text-Text-Regular justify-center font-['MiSans_VF'] text-sm leading-snug text-(--text-regular)"
+                  class="text-Text-Regular justify-center font-['MiSans_VF'] text-sm leading-snug whitespace-nowrap text-(--text-regular)"
                 >
                   发起人：
                 </div>
                 <div
-                  class="text-Text-Regular justify-center font-['MiSans_VF'] text-sm leading-snug text-(--text-regular)"
+                  class="text-Text-Regular justify-center font-['MiSans_VF'] text-sm leading-snug whitespace-nowrap text-(--text-regular)"
                   v-if="meeting.createUserId"
                 >
                   {{ MSStore.userNicknameMap[meeting.createUserId] }}
@@ -64,12 +66,12 @@
               </div>
               <div class="flex items-center justify-center gap-2">
                 <div
-                  class="text-Text-Regular justify-center font-['MiSans_VF'] text-sm leading-snug text-(--text-regular)"
+                  class="text-Text-Regular justify-center font-['MiSans_VF'] text-sm leading-snug whitespace-nowrap text-(--text-regular)"
                 >
                   主持人：
                 </div>
                 <div
-                  class="text-Text-Regular justify-center font-['MiSans_VF'] text-sm leading-snug text-(--text-regular)"
+                  class="text-Text-Regular justify-center font-['MiSans_VF'] text-sm leading-snug whitespace-nowrap text-(--text-regular)"
                   v-if="meeting.hostUserId"
                 >
                   {{ MSStore.userNicknameMap[meeting.hostUserId] }}
@@ -77,12 +79,12 @@
               </div>
               <div class="flex items-center justify-center gap-2">
                 <div
-                  class="text-Text-Regular justify-center font-['MiSans_VF'] text-sm leading-snug text-(--text-regular)"
+                  class="text-Text-Regular justify-center font-['MiSans_VF'] text-sm leading-snug whitespace-nowrap text-(--text-regular)"
                 >
                   参会人：
                 </div>
                 <div
-                  class="text-Text-Regular justify-center font-['MiSans_VF'] text-sm leading-snug text-(--text-regular)"
+                  class="text-Text-Regular justify-center font-['MiSans_VF'] text-sm leading-snug whitespace-nowrap text-(--text-regular)"
                 >
                   {{ getMeetingJoinUser() }}
                 </div>
@@ -103,12 +105,19 @@
               </Tag>
             </div>
           </div>
-          <Tag effect="plain" :type="getStatusTagType(meeting).type as any">
+          <Tag
+            effect="plain"
+            :type="getStatusTagType(meeting).type as any"
+            class="absolute top-2 right-2"
+          >
             {{ getStatusTagType(meeting).lable }}
           </Tag>
         </div>
       </div>
-      <div class="flex h-[120px] w-[212px] items-center justify-start gap-3">
+
+      <div
+        class="hidden-xs-only flex h-[120px] w-[212px] items-center justify-start gap-3"
+      >
         <div
           class="outline-Error-color status-button relative inline-flex h-[120px] flex-1 cursor-pointer flex-col items-center justify-center gap-3 overflow-hidden rounded-(--tab-radius) bg-(--bg-page) outline-offset-[-2px] hover:bg-(--fill-base)"
           @click="handleCancelMeeting"
@@ -346,6 +355,7 @@ const handleDetail = () => {
     z-index: 9;
     border-radius: 50%;
     pointer-events: none;
+    opacity: 1;
   }
 
   &::before {
@@ -360,6 +370,7 @@ const handleDetail = () => {
     z-index: 9;
     border-radius: 50%;
     pointer-events: none;
+    opacity: 1;
   }
 }
 </style>

@@ -17,6 +17,7 @@
           class="ml-auto !w-1/2"
           v-model="form.unionDebugTime"
           type="datetime"
+          :disabled="type === 'update'"
           placeholder="请选择联调时间"
           format="YYYY-MM-DD HH:mm:ss"
           value-format="YYYY-MM-DD HH:mm:ss"
@@ -33,6 +34,7 @@
             class="!w-full"
             :model-value="form.startTime"
             readonly
+            :disabled="type === 'update'"
             type="datetime"
             placeholder="请选择会议开始时间"
             format="YYYY-MM-DD HH:mm:ss"
@@ -43,6 +45,7 @@
       <FormItem label="会议名称" prop="subject" showType="dialog">
         <Input
           class="ml-auto max-w-1/2"
+          :disabled="type === 'update'"
           v-model="form.subject"
           placeholder="请输入会议名称"
         />
@@ -56,6 +59,7 @@
         <Select
           v-model="form.unionDebugMeetingRecordDTO.secretLevel"
           placeholder="请选择"
+          :disabled="type === 'update'"
           class="ml-auto max-w-1/2"
         >
           <SelectOption label="绝密" value="绝密" />
@@ -67,6 +71,7 @@
         <RadioGroup
           v-model="form.doubleStreamType"
           class="ml-auto max-w-1/2 gap-4"
+          :disabled="type === 'update'"
         >
           <Radio
             label="无双流"
@@ -94,6 +99,7 @@
           <InputNumber
             v-model="form.unionDebugMeetingRecordDTO.roomCount"
             class="ml-auto !w-1/2"
+            :disabled="type === 'update'"
           />
         </div>
       </FormItem>
@@ -112,6 +118,7 @@
           type="textarea"
           placeholder="请输入深圳会议室信息"
           class="ml-auto max-w-1/2"
+          :disabled="type === 'update'"
         />
       </FormItem>
       <FormItem
@@ -128,6 +135,7 @@
           type="textarea"
           placeholder="请输入对方会议室信息"
           class="ml-auto max-w-1/2"
+          :disabled="type === 'update'"
         />
       </FormItem>
 
@@ -139,6 +147,7 @@
         <Switch
           v-model="form.unionDebugMeetingRecordDTO.deviceConnection"
           class="ml-auto max-w-1/2"
+          :disabled="type === 'update'"
         />
       </FormItem>
     </div>
@@ -158,6 +167,7 @@
           placeholder="请选择联调时间"
           format="YYYY-MM-DD HH:mm:ss"
           value-format="YYYY-MM-DD HH:mm:ss"
+          :disabled="type === 'update'"
         />
       </FormItem>
       <FormItem
@@ -175,6 +185,7 @@
             placeholder="请选择会议开始时间"
             format="YYYY-MM-DD HH:mm:ss"
             value-format="YYYY-MM-DD HH:mm:ss"
+            :disabled="type === 'update'"
           />
         </div>
       </FormItem>
@@ -185,6 +196,7 @@
           placeholder="请输入会议名称"
           class="ml-auto max-w-1/2"
           readonly
+          :disabled="type === 'update'"
         />
       </FormItem>
       <FormItem
@@ -197,6 +209,7 @@
           v-model="form.unionDebugMeetingRecordDTO.secretLevel"
           placeholder="请选择"
           class="ml-auto max-w-1/2"
+          :disabled="type === 'update'"
         >
           <SelectOption label="绝密" value="绝密" />
           <SelectOption label="机密" value="机密" />
@@ -211,6 +224,7 @@
         <RadioGroup
           v-model="form.unionDebugMeetingRecordDTO.doubleStreamType"
           class="ml-auto max-w-1/2 gap-4"
+          :disabled="type === 'update'"
         >
           <Radio
             label="无双流"
@@ -239,6 +253,7 @@
           <InputNumber
             v-model="form.unionDebugMeetingRecordDTO.participantNumber"
             class="ml-auto !w-1/2"
+            :disabled="type === 'update'"
           />
         </div>
       </FormItem>
@@ -249,7 +264,10 @@
         showType="dialog"
       >
         <div class="ml-auto flex !w-1/2 justify-end">
-          <Switch v-model="form.unionDebugMeetingRecordDTO.needDeskSign" />
+          <Switch
+            v-model="form.unionDebugMeetingRecordDTO.needDeskSign"
+            :disabled="type === 'update'"
+          />
         </div>
       </FormItem>
 
@@ -264,6 +282,7 @@
           "
           class="ml-auto max-w-1/2"
           placeholder="请输入深圳东方红联系人及电话"
+          :disabled="type === 'update'"
         />
       </FormItem>
     </div>
@@ -301,5 +320,6 @@ import {
 
 const props = defineProps<{
   form: any
+  type?: 'update' | 'add'
 }>()
 </script>

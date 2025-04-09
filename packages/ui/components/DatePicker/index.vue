@@ -193,6 +193,8 @@ const handleVisibleChange = (visibility: boolean) => {
     border: 1px solid var(--form-border);
     border-right: none;
     font-size: var(--text-14);
+    // 禁止换行
+    white-space: nowrap;
   }
 
   :deep(.el-date-editor) {

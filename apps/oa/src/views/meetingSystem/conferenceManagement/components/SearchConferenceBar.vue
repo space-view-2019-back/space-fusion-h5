@@ -1,7 +1,9 @@
 <template>
   <div class="bg-(--bg-page)">
-    <div class="conference-search-form flex h-16 w-full items-center px-4">
-      <div class="flex items-center">
+    <div
+      class="conference-search-form flex min-h-16 w-full flex-wrap items-center gap-4 px-4 py-[7px]"
+    >
+      <div class="flex flex-wrap items-center gap-4">
         <Input
           v-model="form.topic"
           class="mr-[32px]"
@@ -69,10 +71,10 @@
     <div
       class="conference-table-herder flex h-[38px] w-full items-center rounded-t-2xl bg-(--fill-base) px-3"
     >
-      <span>显示选项：</span>
-      <Checkbox class="ml-3" v-model="form.whetherAboutMe" label="与我相关" />
+      <span class="whitespace-nowrap">显示选项：</span>
+      <Checkbox class="ml-2" v-model="form.whetherAboutMe" label="与我相关" />
 
-      <Checkbox class="ml-3" v-model="form.boss" label="领导参会" />
+      <Checkbox class="" v-model="form.boss" label="领导参会" />
     </div>
   </div>
 </template>

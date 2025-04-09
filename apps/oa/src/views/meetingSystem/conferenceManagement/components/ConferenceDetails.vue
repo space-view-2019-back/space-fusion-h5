@@ -15,6 +15,7 @@
           :form="form"
           :meetingTemplate="[]"
           :roomdata="roomDetails"
+          :type="type"
           conferenceRoomItemType="Details"
         />
         <div

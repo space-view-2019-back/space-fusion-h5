@@ -38,6 +38,12 @@ export const useAppStore = defineStore('app', () => {
     systemList.value = list
   }
 
+  // 判断是否是手机端
+  const isMobile = ref(false)
+  const setIsMobile = (value: boolean) => {
+    isMobile.value = value
+  }
+
   // 侧边栏是否可见
   const sideBarVisible = ref(true)
   const toggleSideBarVisible = () => {
@@ -201,5 +207,7 @@ export const useAppStore = defineStore('app', () => {
     satelliteGroupCascader,
     satelliteIdNameMap,
     satelliteParamList,
+    isMobile,
+    setIsMobile,
   }
 })

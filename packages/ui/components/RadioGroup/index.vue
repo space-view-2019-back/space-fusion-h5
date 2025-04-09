@@ -1,5 +1,10 @@
 <template>
-  <el-radio-group v-model="innerValue" v-bind="$attrs" @change="handleChange">
+  <el-radio-group
+    v-model="innerValue"
+    v-bind="$attrs"
+    @change="handleChange"
+    :disabled="disabled"
+  >
     <slot></slot>
   </el-radio-group>
 </template>

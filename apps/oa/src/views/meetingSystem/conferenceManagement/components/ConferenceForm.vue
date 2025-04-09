@@ -7,6 +7,7 @@
     class="p-6"
     label-position="left"
     v-auto-animate
+    :autoItemWidth="true"
   >
     <FormItem label="会议主题" required prop="subject" showType="dialog">
       <Input
@@ -15,6 +16,7 @@
         show-word-limit
         class="ml-auto max-w-1/2"
         placeholder="请输入"
+        :disabled="type === 'update'"
       />
     </FormItem>
     <FormItem label="会议议题" prop="topic" showType="dialog">
@@ -26,6 +28,7 @@
         show-word-limit
         class="ml-auto max-w-1/2"
         placeholder="请输入"
+        :disabled="type === 'update'"
       />
     </FormItem>
     <FormItem label="主持人" required prop="hostUserId" showType="dialog">
@@ -40,6 +43,7 @@
         :props="{
           multiple: false,
         }"
+        :disabled="type === 'update'"
         :showAllLevels="false"
         :collapseTags="true"
       />
@@ -59,6 +63,7 @@
         class="ml-auto !w-1/2"
         :clearable="true"
         :options="MSStore.userSelect"
+        :disabled="type === 'update'"
         tag-type="primary"
         :props="{
           multiple: true,
@@ -77,6 +82,7 @@
         class="ml-auto !w-1/2"
         :clearable="true"
         :options="MSStore.userSelect"
+        :disabled="type === 'update'"
         tag-type="primary"
         :props="{
           multiple: true,
@@ -91,6 +97,7 @@
         v-model="form.chargeDeptId"
         placeholder="请选择或输入"
         class="ml-auto !w-1/2"
+        :disabled="type === 'update'"
       >
         <SelectOption
           v-for="item in departmentOptions"
@@ -110,6 +117,7 @@
         tag-type="primary"
         :clearable="true"
         :options="MSStore.userSelect"
+        :disabled="type === 'update'"
         :props="{
           multiple: true,
         }"
@@ -151,6 +159,7 @@
           :collapseTags="true"
           tag-type="primary"
           :max-collapse-tags="6"
+          :disabled="type === 'update'"
           :props="{
             multiple: item.nodeType == NodeType.APPROVER_MULTIPLE,
           }"
@@ -165,6 +174,7 @@
         placeholder="请选择"
         tag-type="primary"
         class="ml-auto max-w-1/2"
+        :disabled="type === 'update'"
       >
         <SelectOption label="钉钉通知" :value="0" />
       </Select>
@@ -178,6 +188,7 @@
         multiple
         tag-type="primary"
         class="ml-auto max-w-1/2"
+        :disabled="type === 'update'"
       >
         <SelectOption
           label="提前15分钟"
@@ -212,7 +223,11 @@
       prop="whetherInSecret"
       showType="dialog"
     >
-      <RadioGroup v-model="form.whetherInSecret" class="ml-auto max-w-1/2">
+      <RadioGroup
+        v-model="form.whetherInSecret"
+        class="ml-auto max-w-1/2"
+        :disabled="type === 'update'"
+      >
         <Radio label="否" :value="false" border />
         <Radio label="是" :value="true" border />
       </RadioGroup>
@@ -224,7 +239,11 @@
       showType="dialog"
       v-if="form.whetherInSecret"
     >
-      <RadioGroup v-model="form.whetherReportApply" class="ml-auto max-w-1/2">
+      <RadioGroup
+        v-model="form.whetherReportApply"
+        class="ml-auto max-w-1/2"
+        :disabled="type === 'update'"
+      >
         <Radio label="否" :value="false" border />
         <Radio label="是" :value="true" border />
       </RadioGroup>
@@ -236,7 +255,11 @@
       v-if="form.whetherInSecret"
       showType="dialog"
     >
-      <RadioGroup v-model="form.whetherVideo" class="ml-auto max-w-1/2">
+      <RadioGroup
+        v-model="form.whetherVideo"
+        class="ml-auto max-w-1/2"
+        :disabled="type === 'update'"
+      >
         <Radio label="否" :value="false" border />
         <Radio label="是" :value="true" border />
       </RadioGroup>
@@ -252,6 +275,7 @@
       <RadioGroup
         v-model="form.doubleStreamType"
         class="ml-auto max-w-1/2 gap-4"
+        :disabled="type === 'update'"
       >
         <Radio label="无双流" :value="DoubleStreamType.NoDoubleStream" border />
         <Radio
@@ -277,6 +301,7 @@
         class="ml-auto !w-1/2"
         v-model="form.unionDebugTime"
         type="datetime"
+        :disabled="type === 'update'"
         placeholder="请选择"
         format="YYYY-MM-DD HH:mm:ss"
         value-format="YYYY-MM-DD HH:mm:ss"
@@ -288,6 +313,7 @@
         type="primary"
         class="ml-auto"
         @click="openConferenceRoomItemList"
+        :disabled="type === 'update'"
       >
         {{ form.meetingRoomId ? '点击重选' : '请选择' }}
       </Button>
@@ -308,7 +334,11 @@
 
     <!--  联调记录 -->
     <FormItem label="联调记录" required prop="unionDebugType" showType="dialog">
-      <RadioGroup v-model="form.unionDebugType" class="ml-auto">
+      <RadioGroup
+        v-model="form.unionDebugType"
+        class="ml-auto gap-4"
+        :disabled="type === 'update'"
+      >
         <Radio label="无需记录" :value="UnionDebugType.NoRecord" border />
         <Radio
           label="院信息中心对接联调"
@@ -323,7 +353,7 @@
       </RadioGroup>
     </FormItem>
     <!-- 联调 -->
-    <UniteForm :form="form" />
+    <UniteForm :form="form" :type="type" />
 
     <FormItem
       label="上级领导来访"
@@ -334,6 +364,7 @@
       <RadioGroup
         v-model="form.whetherSuperiorLeadersVisit"
         class="ml-auto max-w-1/2"
+        :disabled="type === 'update'"
       >
         <Radio label="否" :value="false" border />
         <Radio label="是" :value="true" border />
@@ -350,6 +381,7 @@
         v-model="form.remark"
         type="textarea"
         :rows="2"
+        :disabled="type === 'update'"
         placeholder="请输入备注信息"
       />
     </FormItem>
@@ -407,6 +439,7 @@ const props = defineProps<{
   meetingTemplate: GetTemplateConfigRES[] | []
   roomdata?: any
   conferenceRoomItemType?: 'Details' | 'Form' | ''
+  type?: 'update' | 'add'
 }>()
 
 const MSStore = useMeetingSystemStoreHook()

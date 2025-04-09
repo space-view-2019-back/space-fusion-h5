@@ -219,6 +219,7 @@ defineOptions({
     border: 1px solid var(--form-border);
     border-right: none;
     font-size: var(--text-14);
+    white-space: nowrap;
   }
 
   :deep(.el-input__wrapper) {
