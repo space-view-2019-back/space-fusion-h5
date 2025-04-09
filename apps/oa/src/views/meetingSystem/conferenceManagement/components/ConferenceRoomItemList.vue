@@ -5,10 +5,14 @@
     title="选择会议室"
     fullscreen
   >
-    <SearchRoomBar />
+    <SearchRoomBar
+      :meetingDeviceConfigList="meetingDeviceConfigList"
+      v-model:searchForm="searchForm"
+      hiddenAddBtn
+    />
     <div class="room-list">
       <ConferenceRoomItem
-        v-for="item in roomList"
+        v-for="item in computedRoomList"
         :key="item.id"
         :roomDetails="item"
         :userMaps="MSStore.userNicknameMap"
@@ -21,7 +25,14 @@
 </template>
 
 <script setup lang="ts">
-import { nextTick, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
+import {
+  computed,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  shallowRef,
+} from 'vue'
 
 import { Dialog } from '@monorepo/ui'
 
@@ -35,11 +46,33 @@ import { selectUserListRES } from '@/api/sat-basic/types/UserModelTypes'
 import { useMeetingSystemStore } from '@/store/modules/meetingSystem'
 import eventbus from '@/utils/eventbus'
 import ConferenceRoomItem from '@/views/meetingSystem/conferenceRoomManagement/components/ConferenceRoomItem.vue'
-
-import SearchRoomBar from './SearchRoomBar.vue'
+import SearchRoomBar from '@/views/meetingSystem/conferenceRoomManagement/components/SearchRoomBar.vue'
 
 const visible = ref(false)
 const MSStore = useMeetingSystemStore()
+
+const searchForm = ref<{
+  name: string
+  meetingRoomDeviceIds: string[]
+}>({
+  name: '',
+  meetingRoomDeviceIds: [],
+})
+
+const computedRoomList = computed(() => {
+  return roomList.value.filter((item) => {
+    const isNameMatch = searchForm.value.name
+      ? item.name.includes(searchForm.value.name)
+      : true
+    const isDeviceMatch =
+      searchForm.value.meetingRoomDeviceIds.length === 0 ||
+      searchForm.value.meetingRoomDeviceIds.every((id) =>
+        item.meetingRoomDeviceIds.includes(id)
+      )
+    return isNameMatch && isDeviceMatch
+  })
+})
+
 /**
  * 会议室列表
  */
