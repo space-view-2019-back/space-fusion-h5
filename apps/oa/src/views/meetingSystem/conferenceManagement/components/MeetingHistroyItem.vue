@@ -3,7 +3,10 @@
     class="meeting-histroy-item relative mb-[10px] flex min-h-[182px] items-center overflow-hidden bg-(--bg-page) px-[32px] py-[16px] text-white"
     :class="{ 'itme-mark': getStatusTagType(meeting).status == 'end' }"
   >
-    <div class="inline-flex w-full items-center justify-center gap-3">
+    <div
+      class="inline-flex w-full items-center justify-center gap-3"
+      @click="handleMobileDetail"
+    >
       <div class="flex flex-1 items-center justify-start gap-3">
         <div
           class="hidden-xs-only h-[150px] w-[150px] overflow-hidden rounded-(--tab-radius)"
@@ -182,7 +185,7 @@ import { Button, Checkbox, ConfirmDialog, Popconfirm, Tag } from '@monorepo/ui'
 
 import { cancelMeetingApi } from '@/api/oa-official-manage/managementMeetings'
 import { MeetingDeviceConfig } from '@/api/oa-official-manage/meetingCommom'
-import { useUserStore } from '@/store'
+import { useAppStore, useUserStore } from '@/store'
 import { useMeetingSystemStore } from '@/store/modules/meetingSystem'
 import eventbus from '@/utils/eventbus'
 
@@ -313,6 +316,13 @@ const getMeetingJoinUser = () => {
 
 const handleDetail = () => {
   emit('meetingDetail', props.meeting)
+}
+
+const appStore = useAppStore()
+const handleMobileDetail = () => {
+  if (appStore.isMobile) {
+    handleDetail()
+  }
 }
 </script>
 

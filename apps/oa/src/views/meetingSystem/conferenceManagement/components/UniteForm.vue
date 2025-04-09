@@ -109,7 +109,9 @@
         showType="dialog"
         class="relative"
       >
-        <span class="absolute top-[25px] translate-x-[-110%] text-[12px]">
+        <span
+          class="hidden-xs-only absolute top-[25px] translate-x-[-110%] text-[12px]"
+        >
           会议室名称、地点及联系人、电话
         </span>
         <Input
@@ -126,7 +128,9 @@
         prop="unionDebugMeetingRecordDTO.counterpartRoomInfo"
         showType="dialog"
       >
-        <span class="absolute top-[25px] translate-x-[-98%] text-[12px]">
+        <span
+          class="hidden-xs-only absolute top-[25px] translate-x-[-98%] text-[12px]"
+        >
           对方会议室名称、地点及联系人、电话
         </span>
         <Input

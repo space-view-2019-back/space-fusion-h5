@@ -19,5 +19,6 @@ window.addEventListener('resize', () => {
 
 onMounted(() => {
   useThemeStore()
+  appStore.setIsMobile(isMobileDevice())
 })
 </script>

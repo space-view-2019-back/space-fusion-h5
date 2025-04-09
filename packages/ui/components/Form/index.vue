@@ -130,6 +130,7 @@ defineExpose({
         width: 100% !important;
         margin: 0 !important;
         max-width: 100%;
+        flex: 1;
       }
 
       // input适配
@@ -139,6 +140,7 @@ defineExpose({
 
       // el-cascader 适配
       .el-cascader,
+      .el-input-number,
       .el-select {
         width: 100% !important;
         max-width: 100%;
@@ -149,6 +151,7 @@ defineExpose({
     .el-input,
     .el-select {
       width: 100% !important;
+      flex: 1;
     }
 
     .el-form-item__label {

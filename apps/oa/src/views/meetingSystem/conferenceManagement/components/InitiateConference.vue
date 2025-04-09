@@ -5,19 +5,29 @@
     :title="type === 'add' ? '发起会议' : '编辑会议'"
     destroy-on-close
     fullscreen
+    class="reative"
   >
     <ConferenceForm
       v-if="visible"
       ref="formRef"
       :form="meetingForm"
       :meetingTemplate="meetingTemplate"
+      :class="{
+        'mobile-conference-form max-h-[90vh] overflow-scroll':
+          appStore.isMobile,
+      }"
       class="conference-form"
-      :class="{ 'mobile-conference-form': appStore.isMobile }"
     />
     <template #footer>
-      <div class="mt-4 flex w-full gap-2">
+      <div
+        class="mt-4 flex w-full gap-2"
+        :class="{
+          'fixed right-0 bottom-0 left-0 bg-(--bg-page) p-[8px]':
+            appStore.isMobile,
+        }"
+      >
         <Button class="ml-auto" @click="visible = false">取消</Button>
-        <Button type="primary" @click="handleSubmit">确定</Button>
+        <Button type="primary" @click="handleSubmit">发起</Button>
       </div>
     </template>
   </Dialog>
@@ -246,10 +256,11 @@ defineExpose({
 }
 
 :deep(.mobile-conference-form) {
-  height: calc(100vh - 140px);
+  // height: calc(100vh - 140px);
+  height: auto !important;
   width: 100% !important;
   margin-left: 0 !important;
-  overflow-y: auto !important;
+  overflow-y: visible !important;
 }
 
 .dialog-examine-process {

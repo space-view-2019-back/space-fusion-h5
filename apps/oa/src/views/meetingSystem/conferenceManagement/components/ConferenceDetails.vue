@@ -7,10 +7,17 @@
       destroy-on-close
       fullscreen
     >
-      <div class="flex flex-wrap" id="conference-details">
+      <div
+        class="flex flex-wrap"
+        id="conference-details"
+        :class="{ 'max-h-[90vh] overflow-scroll': appStore.isMobile }"
+      >
         <ConferenceForm
           class="w-full md:w-1/2"
-          :class="{ 'mx-auto': !processNodeList.length }"
+          :class="{
+            'mx-auto': !processNodeList.length,
+            'mobile-conference-details': appStore.isMobile,
+          }"
           ref="formRef"
           :form="form"
           :meetingTemplate="[]"
@@ -21,6 +28,7 @@
         <div
           class="max-h-[calc(100vh-140px)] w-full overflow-y-auto px-3 md:w-1/2"
           v-if="processNodeList.length"
+          :class="{ '!max-h-none': appStore.isMobile }"
         >
           <FlowTimeLine
             :templateList="processNodeList"
@@ -32,7 +40,14 @@
         </div>
       </div>
       <template #footer>
-        <div class="mt-4 flex w-full gap-2" v-if="canApply">
+        <div
+          class="mt-4 flex w-full gap-2"
+          v-if="canApply"
+          :class="{
+            'fixed right-0 bottom-0 left-0 z-9999999 bg-(--bg-page) p-[8px]':
+              appStore.isMobile,
+          }"
+        >
           <Popconfirm
             v-if="showRevoke"
             title="确定取消会议吗？"
@@ -59,6 +74,15 @@
               保存
             </Button>
           </div>
+        </div>
+        <div
+          v-else-if="appStore.isMobile"
+          :class="{
+            'fixed right-0 bottom-0 left-0 z-9999999 bg-(--bg-page) p-[8px]':
+              appStore.isMobile,
+          }"
+        >
+          <Button class="ml-auto" @click="visible = false">关闭</Button>
         </div>
       </template>
     </Dialog>
@@ -100,7 +124,7 @@ import {
 } from '@/api/oa-official-manage/managementMeetings/types'
 import { listPageApi } from '@/api/oa-official-manage/meetingRoom'
 import { MeetingRoomItemTransform } from '@/api/oa-official-manage/types/meetingRoomType'
-import { useUserStore } from '@/store'
+import { useAppStore, useUserStore } from '@/store'
 import { useMeetingSystemStore } from '@/store/modules/meetingSystem'
 import eventbus from '@/utils/eventbus'
 import { ProcessStatus } from '@/views/documentManage/enum'
@@ -109,6 +133,8 @@ import { getStatusTagType } from '../hooks'
 import { useMeeting } from '../hooks/meeting'
 import ConferenceForm from './ConferenceForm.vue'
 import FlowTimeLine from './FlowTimeLine.vue'
+
+const appStore = useAppStore()
 
 const visible = ref(false)
 const type = ref<'add' | 'update'>('add')
@@ -390,5 +416,14 @@ defineExpose({
 :deep(.el-form) {
   max-height: calc(100vh - 140px);
   overflow-y: auto;
+}
+
+:deep(.mobile-conference-details) {
+  // height: calc(100vh - 140px);
+  height: auto !important;
+  width: 100% !important;
+  margin-left: 0 !important;
+  max-height: none !important;
+  overflow-y: visible !important;
 }
 </style>
