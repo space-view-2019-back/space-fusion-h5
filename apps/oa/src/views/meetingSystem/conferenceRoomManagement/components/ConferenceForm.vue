@@ -29,9 +29,10 @@
     </FormItem>
     <FormItem label="主持人" prop="hostUserId" showType="dialog">
       <Cascader
-        v-model="form.hostUserId"
+        :model-value="form.hostUserId"
         :options="userSelectList"
         :show-all-levels="false"
+        @change="changeHostUserId"
         filterable
         class="ml-auto !w-1/2"
       />
@@ -43,7 +44,8 @@
       showType="dialog"
     >
       <Cascader
-        v-model="form.meetingJoinUserIds"
+        :model-value="form.meetingJoinUserIds"
+        @change="changeMeetingJoinUserIds"
         :options="userSelectList"
         :props="cascaderProps"
         tag-type="primary"
@@ -756,7 +758,7 @@ import { uniqBy } from 'lodash-es'
 
 import { onMounted, PropType, ref, toRaw, watch } from 'vue'
 
-import { CascaderProps, CascaderValue } from 'element-plus'
+import { CascaderProps, CascaderValue, ElMessage } from 'element-plus'
 
 import {
   Button,
@@ -877,6 +879,38 @@ const rules: any = {
   ],
 }
 
+const changeHostUserId = (val: CascaderValue | CascaderValue[]) => {
+  props.form.hostUserId = val
+  props.form.meetingJoinUserIds = val
+}
+
+/**
+ * 主持人一定是参会人员，不允许删除
+ */
+const changeMeetingJoinUserIds = (val: CascaderValue | CascaderValue[]) => {
+  let defaultHostUserId = []
+  if (Array.isArray(props.form.hostUserId)) {
+    defaultHostUserId = props.form.hostUserId
+  } else {
+    defaultHostUserId = findCascadePaths(props.userSelectList, [
+      props.form.hostUserId,
+    ])
+  }
+
+  const newMeetingJoinUserIds = [
+    ...defaultHostUserId,
+    ...(val as CascaderValue[]),
+  ] as ArrayLike<CascaderValue[]>
+  const uniqueMeetingJoinUserIds = uniqBy(
+    newMeetingJoinUserIds,
+    (item: CascaderValue[]) => item[item.length - 1]
+  )
+  props.form.meetingJoinUserIds = uniqueMeetingJoinUserIds.map((e) => toRaw(e))
+}
+
+/**
+ * 抄送人员不允许删除
+ */
 const changeApplyCopyUserIds = (val: CascaderValue | CascaderValue[]) => {
   const defaultApplyCopyUserIds = findCascadePaths(
     props.userSelectList,

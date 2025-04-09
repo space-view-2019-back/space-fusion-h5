@@ -305,6 +305,7 @@ defineExpose({
   :deep(.el-select__prefix) {
     position: relative;
     margin-right: 16px;
+    user-select: none;
     &::before {
       content: '';
       position: absolute;
@@ -325,6 +326,7 @@ defineExpose({
   :deep(.el-select__prefix) {
     position: relative;
     margin-right: 16px;
+    user-select: none;
     &::before {
       content: '';
       position: absolute;

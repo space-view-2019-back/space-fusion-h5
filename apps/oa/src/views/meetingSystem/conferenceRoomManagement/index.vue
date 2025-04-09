@@ -4,6 +4,7 @@
     v-model:searchForm="searchForm"
     :hasLockBtnAuth="hasLockBtnAuth"
     :isAllLock="isAllLock"
+    :lockRoomListStr="lockRoomListStr"
   />
   <div class="h-[calc(100%-60px)] overflow-y-auto">
     <ConferenceRoomItem
@@ -58,6 +59,8 @@ import SearchRoomBar from './components/SearchRoomBar.vue'
 
 const userStore = useUserStore()
 const MSStore = useMeetingSystemStore()
+const userId = computed(() => userStore.userInfo!.userId)
+
 /**
  * 会议室列表
  */
@@ -86,11 +89,10 @@ getRoomList()
  * 会议室是否被锁定
  */
 const hasLockBtnAuth = computed(() => {
-  const userId = userStore.userInfo!.userId
   return Boolean(
-    userId &&
+    userId.value &&
       roomList.value.some((e) => {
-        return e.applyUserIds.includes(userId)
+        return e.applyUserIds.includes(userId.value)
       })
   )
 })
@@ -99,13 +101,29 @@ const hasLockBtnAuth = computed(() => {
  * 是否所有会议都是被锁定状态
  */
 const isAllLock = computed(() => {
-  const userId = userStore.userInfo!.userId
   return roomList.value.every((e) => {
-    if (e.applyUserIds.includes(userId)) {
+    if (e.applyUserIds.includes(userId.value)) {
       return e.lockSign
     }
     return true
   })
+})
+
+// 获取所有被锁定或未锁定的会议室
+const lockRoomListStr = computed(() => {
+  const list = roomList.value.filter((e) => {
+    return (
+      e.needApply &&
+      e.lockSign === isAllLock.value &&
+      e.applyUserIds.includes(userId.value)
+    )
+  })
+  if (list.length === 0) {
+    return ''
+  }
+  return list.reduce((acc, cur, index) => {
+    return acc + `[${cur.name}]${index === list.length - 1 ? ' ' : '、'}`
+  }, '')
 })
 
 /**

@@ -151,5 +151,6 @@ defineOptions({
 <style scoped>
 :deep(.el-input-group__prepend) {
   padding: 0 6px;
+  user-select: none;
 }
 </style>

@@ -63,19 +63,19 @@
                   :src="item.handleInfos[0].key || item.handleInfos[0].avatar"
                 />
                 <div class="ml-[10px] flex-1">
-                  <div class="text-(--text-regular)">
+                  <div class="text-[#3f3f46]">
                     {{
                       item.handleInfos[0].nickname || item.handleInfos[0].label
                     }}
-                    <span class="handleTime ml-[5px] text-(--text-placeholder)">
+                    <span class="handleTime ml-[5px] text-[#a8abb2]">
                       {{ item.handleInfos[0].handleTime }}
                     </span>
                   </div>
-                  <div class="text-[12px] text-gray-500">
+                  <div class="text-[12px] text-[#3f3f46]">
                     {{ item.nodeName }}
                   </div>
                   <div
-                    class="text-[12px] text-(--text-placeholder)"
+                    class="text-[12px] text-[#a8abb2]"
                     v-if="item.nodeStatus === ProcessStatus.COMPLETED"
                   >
                     <span class="text-[#67c23a]">已同意</span>
@@ -84,7 +84,7 @@
                     </span>
                   </div>
                   <div
-                    class="text-[12px] text-(--text-placeholder)"
+                    class="text-[12px] text-[#a8abb2]"
                     v-if="item.nodeStatus === ProcessStatus.REJECTED"
                   >
                     <span class="text-[#f56c6c]">已拒绝</span>
@@ -170,10 +170,10 @@
                   </div>
 
                   <div>
-                    <div class="text-(--text-regular)">
+                    <div class="text-[#3f3f46]">
                       {{ item.handleInfos.length }}位参与人
                     </div>
-                    <div class="text-[12px] text-gray-500">
+                    <div class="text-[12px] text-[#3f3f46]">
                       {{ item.nodeName }}
                     </div>
                   </div>
@@ -194,20 +194,18 @@
                       :src="user.key || user.avatar"
                     />
                     <div class="ml-[10px] flex-1">
-                      <div class="text-(--text-regular)">
+                      <div class="text-[#3f3f46]">
                         {{ user.nickname || user.label }}
 
-                        <span
-                          class="handleTime ml-[5px] text-(--text-placeholder)"
-                        >
+                        <span class="handleTime ml-[5px] text-[#a8abb2]">
                           {{ user.handleTime }}
                         </span>
                       </div>
-                      <div class="text-[12px] text-gray-500">
+                      <div class="text-[12px] text-[#3f3f46]">
                         {{ user.nodeName }}
                       </div>
                       <div
-                        class="text-[12px] text-(--text-placeholder)"
+                        class="text-[12px] text-[#a8abb2]"
                         v-if="user.nodeStatus === ProcessStatus.COMPLETED"
                       >
                         <span class="text-[#67c23a]">已同意</span>
@@ -216,7 +214,7 @@
                         </span>
                       </div>
                       <div
-                        class="text-[12px] text-(--text-placeholder)"
+                        class="text-[12px] text-[#a8abb2]"
                         v-if="user.nodeStatus === ProcessStatus.REJECTED"
                       >
                         <span class="text-[#f56c6c]">已拒绝</span>
@@ -260,8 +258,8 @@
               <div class="flex h-full items-center">
                 <div class="h-[40px] w-[40px] rounded-[4px] bg-gray-200"></div>
                 <div class="ml-[10px] flex-1">
-                  <div class="text-(--text-regular)">- -</div>
-                  <div class="text-[12px] text-gray-500">
+                  <div class="text-[#3f3f46]">- -</div>
+                  <div class="text-[12px] text-[#3f3f46]">
                     {{ item.nodeName }}
                   </div>
                 </div>
@@ -626,29 +624,30 @@ const getFileName = (file: string) => {
 <style lang="scss" scoped>
 .treat-info {
   .header-status {
-    border: 1px solid var(--border-dark);
+    border: 1px solid #d4d7de;
 
     .label {
       height: 40px;
       line-height: 40px;
-      color: var(--text-regular);
-      border-right: 1px solid var(--border-dark);
-      border-bottom: 1px solid var(--border-dark);
+      color: #3f3f46;
+      border-right: 1px solid #d4d7de;
+      border-bottom: 1px solid #d4d7de;
     }
 
     .value {
+      color: #27272a;
       height: 40px;
       line-height: 40px;
-      border-right: 1px solid var(--border-dark);
+      border-right: 1px solid #d4d7de;
     }
   }
 
   :deep(.el-drawer__header) {
     padding: 20px !important;
-    border-bottom: 1px solid var(--border-dark);
+    border-bottom: 1px solid #d4d7de;
 
     .el-drawer__title {
-      color: var(--text-primary);
+      color: #27272a;
     }
   }
 
@@ -691,6 +690,6 @@ const getFileName = (file: string) => {
 .examine {
   z-index: 99999999;
   padding: 5px 10px;
-  background-color: var(--fill-dark);
+  background-color: #fff;
 }
 </style>

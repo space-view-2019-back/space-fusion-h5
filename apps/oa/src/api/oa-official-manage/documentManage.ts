@@ -46,7 +46,7 @@ export const getSendListApi = (data: GetSendListData) => {
  */
 export const getSendDetailApi = (
   dataId: string | number,
-  refId: string | number
+  refId?: string | number
 ) => {
   if (refId) {
     return axios.postJson<getSendDetailRES>(

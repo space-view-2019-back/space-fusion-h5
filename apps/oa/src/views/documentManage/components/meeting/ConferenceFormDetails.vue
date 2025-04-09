@@ -1,97 +1,107 @@
 <template>
-  <div class="flex flex-col gap-8">
+  <div class="flex flex-col gap-8 !text-[#27272a]">
     <div class="mt-8 flex flex-wrap gap-2">
-      <span class="font-bold text-nowrap">会议主题：</span>
-      <span>{{ form.subject }}</span>
+      <span class="label font-bold text-nowrap">会议主题：</span>
+      <span class="value">{{ form.subject }}</span>
     </div>
     <div class="flex flex-wrap gap-2">
-      <span class="font-bold text-nowrap">会议指引：</span>
-      <span>{{ form.topic }}</span>
+      <span class="label font-bold text-nowrap">会议指引：</span>
+      <span class="value">{{ form.topic }}</span>
     </div>
     <div class="flex flex-wrap gap-2">
-      <span class="font-bold text-nowrap">主持人：</span>
-      <span>{{ userMaps[form.hostUserId] }}</span>
+      <span class="label font-bold text-nowrap">主持人：</span>
+      <span class="value">{{ userMaps[form.hostUserId] }}</span>
     </div>
     <div class="flex flex-wrap gap-2">
-      <span class="font-bold text-nowrap">参会人员：</span>
-      <span v-for="(id, index) in getMeetingJoinUserIds" :key="id">
+      <span class="label font-bold text-nowrap">参会人员：</span>
+      <span
+        class="value"
+        v-for="(id, index) in getMeetingJoinUserIds"
+        :key="id"
+      >
         {{ userMaps[id] }}
         <span v-if="index !== getMeetingJoinUserIds.length - 1">、</span>
       </span>
     </div>
     <div class="flex flex-wrap gap-2" v-if="form.collaboratorUserIds">
-      <span class="font-bold text-nowrap">协作人员：</span>
-      <span v-for="(id, index) in getCollaboratorUserIds" :key="id">
+      <span class="label font-bold text-nowrap">协作人员：</span>
+      <span
+        class="value"
+        v-for="(id, index) in getCollaboratorUserIds"
+        :key="id"
+      >
         {{ userMaps[id] }}
         <span v-if="index !== getCollaboratorUserIds.length - 1">、</span>
       </span>
     </div>
     <!-- 承办部门 -->
     <div class="flex flex-wrap gap-2">
-      <span class="font-bold text-nowrap">承办部门：</span>
-      <span>{{ deptMaps[form.chargeDeptId] }}</span>
+      <span class="label font-bold text-nowrap">承办部门：</span>
+      <span class="value">{{ deptMaps[form.chargeDeptId] }}</span>
     </div>
     <!-- 抄送人员 -->
     <div class="flex flex-wrap gap-2">
-      <span class="font-bold text-nowrap">抄送人员：</span>
-      <span v-for="(id, index) in getApplyCopyUserIds" :key="id">
+      <span class="label font-bold text-nowrap">抄送人员：</span>
+      <span class="value" v-for="(id, index) in getApplyCopyUserIds" :key="id">
         {{ userMaps[id] }}
         <span v-if="index !== getApplyCopyUserIds.length - 1">、</span>
       </span>
     </div>
     <!-- 通知方式 -->
     <div class="flex flex-wrap gap-2">
-      <span class="font-bold text-nowrap">通知方式：</span>
-      <span>{{ notifyWayMaps[form.notifyWay] }}</span>
+      <span class="label font-bold text-nowrap">通知方式：</span>
+      <span class="value">{{ notifyWayMaps[form.notifyWay] }}</span>
     </div>
     <!-- 通知时机 -->
     <div class="flex flex-wrap gap-2">
-      <span class="font-bold text-nowrap">通知时机：</span>
-      <span v-for="(id, index) in getWarnWays" :key="id">
+      <span class="label font-bold text-nowrap">通知时机：</span>
+      <span class="value" v-for="(id, index) in getWarnWays" :key="id">
         {{ warnWayMaps[id] }}
         <span v-if="index !== getWarnWays.length - 1">、</span>
       </span>
     </div>
     <!-- 涉密会议 -->
     <div class="flex flex-wrap gap-2">
-      <span class="font-bold text-nowrap">涉密会议：</span>
-      <span>{{ form.whetherInSecret ? '是' : '否' }}</span>
+      <span class="label font-bold text-nowrap">涉密会议：</span>
+      <span class="value">{{ form.whetherInSecret ? '是' : '否' }}</span>
     </div>
     <!-- 是否报批 -->
     <div class="flex flex-wrap gap-2" v-if="form.whetherInSecret">
-      <span class="font-bold text-nowrap">是否报批：</span>
-      <span>{{ form.whetherReportApply ? '是' : '否' }}</span>
+      <span class="label font-bold text-nowrap">是否报批：</span>
+      <span class="value">{{ form.whetherReportApply ? '是' : '否' }}</span>
     </div>
     <!-- 内网视频会议 -->
     <div class="flex flex-wrap gap-2" v-if="form.whetherInSecret">
-      <span class="font-bold text-nowrap">内网视频会议：</span>
-      <span>{{ form.whetherVideo ? '是' : '否' }}</span>
+      <span class="label font-bold text-nowrap">内网视频会议：</span>
+      <span class="value">{{ form.whetherVideo ? '是' : '否' }}</span>
     </div>
     <!-- 视频双流联调类型 -->
     <div
       class="flex flex-wrap gap-2"
       v-if="form.whetherInSecret && form.whetherVideo"
     >
-      <span class="font-bold text-nowrap">视频双流联调类型：</span>
-      <span>{{ doubleStreamTypeMaps[form.doubleStreamType] }}</span>
+      <span class="label font-bold text-nowrap">视频双流联调类型：</span>
+      <span class="value">
+        {{ doubleStreamTypeMaps[form.doubleStreamType] }}
+      </span>
     </div>
     <!-- 视频双流联调时间 -->
     <div
       class="flex flex-wrap gap-2"
       v-if="form.whetherInSecret && form.whetherVideo"
     >
-      <span class="font-bold text-nowrap">视频双流联调时间：</span>
-      <span>{{ form.unionDebugTime }}</span>
+      <span class="label font-bold text-nowrap">视频双流联调时间：</span>
+      <span class="value">{{ form.unionDebugTime }}</span>
     </div>
     <!-- 会议室信息 -->
     <div class="flex flex-wrap gap-2">
-      <span class="font-bold text-nowrap">会议室名称：</span>
-      <span>{{ roomDetail?.bmeetingRoom?.name }}</span>
+      <span class="label font-bold text-nowrap">会议室名称：</span>
+      <span class="value">{{ roomDetail?.bmeetingRoom?.name }}</span>
     </div>
     <!-- 联调记录 -->
     <div class="flex flex-wrap gap-2">
-      <span class="font-bold text-nowrap">联调记录：</span>
-      <span>{{ unionDebugTypeMaps[form.unionDebugType] }}</span>
+      <span class="label font-bold text-nowrap">联调记录：</span>
+      <span class="value">{{ unionDebugTypeMaps[form.unionDebugType] }}</span>
     </div>
     <!-- 院信息中心对接联调 start -->
     <div
@@ -100,58 +110,66 @@
     >
       <!-- 联调时间 -->
       <div class="flex flex-wrap gap-2">
-        <span class="font-bold text-nowrap">联调时间：</span>
-        <span>{{ form.unionDebugTime }}</span>
+        <span class="label font-bold text-nowrap">联调时间：</span>
+        <span class="value">{{ form.unionDebugTime }}</span>
       </div>
       <!-- 开会时间 -->
       <div class="flex flex-wrap gap-2">
-        <span class="font-bold text-nowrap">开会时间：</span>
-        <span>{{ form.startTime }} - {{ form.endTime }}</span>
+        <span class="label font-bold text-nowrap">开会时间：</span>
+        <span class="value">{{ form.startTime }} - {{ form.endTime }}</span>
       </div>
       <!-- 会议名称 -->
       <div class="flex flex-wrap gap-2">
-        <span class="font-bold text-nowrap">会议名称：</span>
-        <span>{{ form.subject }}</span>
+        <span class="label font-bold text-nowrap">会议名称：</span>
+        <span class="value">{{ form.subject }}</span>
       </div>
       <!-- 会议密级 -->
       <div class="flex flex-wrap gap-2">
-        <span class="font-bold text-nowrap">会议密级1：</span>
-        <span>{{ unionDebugInfo.secretLevel }}</span>
+        <span class="label font-bold text-nowrap">会议密级：</span>
+        <span class="value">{{ unionDebugInfo.secretLevel }}</span>
       </div>
       <!-- 双流情况 -->
       <div class="flex flex-wrap gap-2">
-        <span class="font-bold text-nowrap">双流情况：</span>
-        <span>{{ doubleStreamTypeMaps[unionDebugInfo.doubleStreamType] }}</span>
+        <span class="label font-bold text-nowrap">双流情况：</span>
+        <span class="value">
+          {{ doubleStreamTypeMaps[unionDebugInfo.doubleStreamType] }}
+        </span>
       </div>
       <!-- 会议室（数量） -->
       <div class="flex flex-wrap gap-2">
-        <span class="font-bold text-nowrap">会议室（数量）：</span>
-        <span>{{ unionDebugInfo.roomCount }}</span>
+        <span class="label font-bold text-nowrap">会议室（数量）：</span>
+        <span class="value">{{ unionDebugInfo.roomCount }}</span>
       </div>
       <!-- 深圳会议室地点及名称 -->
       <div class="flex flex-wrap gap-2">
-        <span class="font-bold text-nowrap">深圳会议室地点及名称：</span>
-        <span>{{ unionDebugInfo.szLocationAndRoomName }}</span>
+        <span class="label font-bold text-nowrap">深圳会议室地点及名称：</span>
+        <span class="value">{{ unionDebugInfo.szLocationAndRoomName }}</span>
       </div>
       <!-- 深圳联系人及电话 -->
       <div class="flex flex-wrap gap-2">
-        <span class="font-bold text-nowrap">深圳联系人及电话：</span>
-        <span>{{ unionDebugInfo.szContactNameAndPhone }}</span>
+        <span class="label font-bold text-nowrap">深圳联系人及电话：</span>
+        <span class="value">{{ unionDebugInfo.szContactNameAndPhone }}</span>
       </div>
       <!-- 对方会议室地点及名称 -->
       <div class="flex flex-wrap gap-2">
-        <span class="font-bold text-nowrap">深圳东发联系人及电话：</span>
-        <span>{{ unionDebugInfo.counterpartLocationAndRoomName }}</span>
+        <span class="label font-bold text-nowrap">深圳东发联系人及电话：</span>
+        <span class="value">
+          {{ unionDebugInfo.counterpartLocationAndRoomName }}
+        </span>
       </div>
       <!-- 对方联系人及电话 -->
       <div class="flex flex-wrap gap-2">
-        <span class="font-bold text-nowrap">对方联系人及电话：</span>
-        <span>{{ unionDebugInfo.counterpartContactAndPhone }}</span>
+        <span class="label font-bold text-nowrap">对方联系人及电话：</span>
+        <span class="value">
+          {{ unionDebugInfo.counterpartContactAndPhone }}
+        </span>
       </div>
       <!-- 是否连参会人员设备 -->
       <div class="flex flex-wrap gap-2">
-        <span class="font-bold text-nowrap">是否连参会人员设备：</span>
-        <span>{{ unionDebugInfo.deviceConnection ? '是' : '否' }}</span>
+        <span class="label font-bold text-nowrap">是否连参会人员设备：</span>
+        <span class="value">
+          {{ unionDebugInfo.deviceConnection ? '是' : '否' }}
+        </span>
       </div>
     </div>
     <!-- 院信息中心对接联调 end -->
@@ -161,50 +179,58 @@
       v-if="form.unionDebugType === 2"
     >
       <div class="flex flex-wrap gap-2">
-        <span class="font-bold text-nowrap">联调时间：</span>
-        <span>{{ form.unionDebugTime }}</span>
+        <span class="label font-bold text-nowrap">联调时间：</span>
+        <span class="value">{{ form.unionDebugTime }}</span>
       </div>
       <!-- 开会时间 -->
       <div class="flex flex-wrap gap-2">
-        <span class="font-bold text-nowrap">开会时间：</span>
-        <span>{{ form.startTime }} - {{ form.endTime }}</span>
+        <span class="label font-bold text-nowrap">开会时间：</span>
+        <span class="value">{{ form.startTime }} - {{ form.endTime }}</span>
       </div>
       <!-- 会议名称 -->
       <div class="flex flex-wrap gap-2">
-        <span class="font-bold text-nowrap">会议名称：</span>
-        <span>{{ form.subject }}</span>
+        <span class="label font-bold text-nowrap">会议名称：</span>
+        <span class="value">{{ form.subject }}</span>
       </div>
       <!-- 会议密级 -->
       <div class="flex flex-wrap gap-2">
-        <span class="font-bold text-nowrap">会议密级：</span>
-        <span>{{ unionDebugInfo.secretLevel }}</span>
+        <span class="label font-bold text-nowrap">会议密级：</span>
+        <span class="value">{{ unionDebugInfo.secretLevel }}</span>
       </div>
       <!-- 双流情况 -->
       <div class="flex flex-wrap gap-2">
-        <span class="font-bold text-nowrap">双流情况：</span>
-        <span>{{ doubleStreamTypeMaps[unionDebugInfo.doubleStreamType] }}</span>
+        <span class="label font-bold text-nowrap">双流情况：</span>
+        <span class="value">
+          {{ doubleStreamTypeMaps[unionDebugInfo.doubleStreamType] }}
+        </span>
       </div>
       <!-- 参会人数 -->
       <div class="flex flex-wrap gap-2">
-        <span class="font-bold text-nowrap">参会人数：</span>
-        <span>{{ unionDebugInfo.participantNumber }}</span>
+        <span class="label font-bold text-nowrap">参会人数：</span>
+        <span class="value">{{ unionDebugInfo.participantNumber }}</span>
       </div>
       <!-- 是否需要桌签 -->
       <div class="flex flex-wrap gap-2">
-        <span class="font-bold text-nowrap">是否需要桌签：</span>
-        <span>{{ unionDebugInfo.needDeskSign ? '是' : '否' }}</span>
+        <span class="label font-bold text-nowrap">是否需要桌签：</span>
+        <span class="value">
+          {{ unionDebugInfo.needDeskSign ? '是' : '否' }}
+        </span>
       </div>
       <!-- 深圳东方红联系人及电话 -->
       <div class="flex flex-wrap gap-2">
-        <span class="font-bold text-nowrap">深圳东方红联系人及电话：</span>
-        <span>{{ unionDebugInfo.szContactNameAndPhone }}</span>
+        <span class="label font-bold text-nowrap">
+          深圳东方红联系人及电话：
+        </span>
+        <span class="value">{{ unionDebugInfo.szContactNameAndPhone }}</span>
       </div>
     </div>
     <!-- 深研院对接联调 end -->
     <!-- 是否上级领导来访 start -->
     <div class="flex flex-wrap gap-2">
-      <span class="font-bold text-nowrap">是否上级领导来访：</span>
-      <span>{{ form.whetherSuperiorLeadersVisit ? '是' : '否' }}</span>
+      <span class="label font-bold text-nowrap">是否上级领导来访：</span>
+      <span class="value">
+        {{ form.whetherSuperiorLeadersVisit ? '是' : '否' }}
+      </span>
     </div>
     <div
       class="rounded-lg bg-(--fill-base) p-4 pl-12"
@@ -212,45 +238,45 @@
     >
       <!-- 接待单位 -->
       <div class="flex flex-wrap gap-2">
-        <span class="font-bold text-nowrap">接待单位：</span>
-        <span>{{ receptionInfo.hostUnit }}</span>
+        <span class="label font-bold text-nowrap">接待单位：</span>
+        <span class="value">{{ receptionInfo.hostUnit }}</span>
       </div>
       <!-- 接待人员 -->
       <div class="flex flex-wrap gap-2">
-        <span class="font-bold text-nowrap">接待人员：</span>
-        <span>{{ receptionInfo.receptionPerson }}</span>
+        <span class="label font-bold text-nowrap">接待人员：</span>
+        <span class="value">{{ receptionInfo.receptionPerson }}</span>
       </div>
       <!-- 来访事由 -->
       <div class="flex flex-wrap gap-2">
-        <span class="font-bold text-nowrap">来访事由：</span>
-        <span>{{ receptionInfo.visitReason }}</span>
+        <span class="label font-bold text-nowrap">来访事由：</span>
+        <span class="value">{{ receptionInfo.visitReason }}</span>
       </div>
       <!-- 来访单位 -->
       <div class="flex flex-wrap gap-2">
-        <span class="font-bold text-nowrap">来访单位：</span>
-        <span>{{ receptionInfo.visitorUnit }}</span>
+        <span class="label font-bold text-nowrap">来访单位：</span>
+        <span class="value">{{ receptionInfo.visitorUnit }}</span>
       </div>
       <!-- 来访人员 -->
       <div class="flex flex-wrap gap-2">
-        <span class="font-bold text-nowrap">来访人员：</span>
-        <span>{{ receptionInfo.visitorName }}</span>
+        <span class="label font-bold text-nowrap">来访人员：</span>
+        <span class="value">{{ receptionInfo.visitorName }}</span>
       </div>
       <!-- 来访时间 -->
       <div class="flex flex-wrap gap-2">
-        <span class="font-bold text-nowrap">来访时间：</span>
-        <span>{{ receptionInfo.visitTime }}</span>
+        <span class="label font-bold text-nowrap">来访时间：</span>
+        <span class="value">{{ receptionInfo.visitTime }}</span>
       </div>
       <!-- 接待地点 -->
       <div class="flex flex-wrap gap-2">
-        <span class="font-bold text-nowrap">接待地点：</span>
-        <span>{{ receptionInfo.receptionLocation }}</span>
+        <span class="label font-bold text-nowrap">接待地点：</span>
+        <span class="value">{{ receptionInfo.receptionLocation }}</span>
       </div>
     </div>
     <!-- 是否上级领导来访 end -->
     <!-- 备注 -->
     <div class="flex flex-wrap gap-2">
-      <span class="font-bold text-nowrap">备注：</span>
-      <span>{{ form.remark }}</span>
+      <span class="label font-bold text-nowrap">备注：</span>
+      <span class="value">{{ form.remark }}</span>
     </div>
   </div>
 </template>

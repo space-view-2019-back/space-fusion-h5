@@ -20,7 +20,7 @@
     >
       <template #prefix>设备配置</template>
     </SelectV2>
-    <Popconfirm
+    <!-- <Popconfirm
       :title="
         isAllLock
           ? '一键解锁后，所有会议室将被解锁，是否继续？'
@@ -44,7 +44,22 @@
           <span>{{ isAllLock ? '一键解锁' : '一键锁会' }}</span>
         </Button>
       </template>
-    </Popconfirm>
+    </Popconfirm> -->
+    <template v-if="hasLockBtnAuth && !isReselect">
+      <Button
+        :type="isAllLock ? 'danger' : 'primary'"
+        class="ml-auto"
+        :loading="loading"
+        @click="handleLock"
+      >
+        <SvgIcon
+          :icon-class="isAllLock ? 'lock' : 'unlock'"
+          size="18px"
+          class="mr-1"
+        />
+        <span>{{ isAllLock ? '一键解锁' : '一键锁会' }}</span>
+      </Button>
+    </template>
 
     <Button
       type="info"
@@ -54,6 +69,55 @@
     >
       添加会议室
     </Button>
+    <Dialog
+      v-model:visible="lockForm.visible"
+      destroy-on-close
+      title="通知设置"
+      width="30vw"
+    >
+      <Form
+        ref="formRef"
+        :model="lockForm"
+        label-width="140px"
+        class="p-6"
+        :rules="rules"
+        label-position="left"
+      >
+        <FormItem label="是否通知" prop="isNotice" showType="dialog">
+          <Switch v-model="lockForm.isNotice" />
+        </FormItem>
+        <FormItem
+          v-if="lockForm.isNotice"
+          label="通知标题"
+          prop="title"
+          showType="dialog"
+        >
+          <Input
+            type="textarea"
+            maxlength="100"
+            show-word-limit
+            v-model="lockForm.title"
+          />
+        </FormItem>
+        <FormItem
+          v-if="lockForm.isNotice"
+          label="通知内容"
+          prop="content"
+          showType="dialog"
+        >
+          <Input
+            type="textarea"
+            :rows="3"
+            maxlength="300"
+            show-word-limit
+            v-model="lockForm.content"
+          />
+        </FormItem>
+      </Form>
+      <template #footer>
+        <Button type="primary" @click="confirmLock">确定</Button>
+      </template>
+    </Dialog>
   </div>
 </template>
 
@@ -64,15 +128,28 @@ import { useRoute } from 'vue-router'
 
 import { ElMessage } from 'element-plus'
 
-import { Button, Input, Popconfirm, SelectV2 } from '@monorepo/ui'
+import {
+  Button,
+  Dialog,
+  Form,
+  FormItem,
+  Input,
+  SelectV2,
+  Switch,
+} from '@monorepo/ui'
 
 import { MeetingDeviceConfig } from '@/api/oa-official-manage/meetingCommom'
 import { lockMeetingApi } from '@/api/oa-official-manage/meetingRoom'
 import { LockTypeEnum } from '@/api/oa-official-manage/types/meetingRoomType'
 import { hasAuth } from '@/directive/vAuth'
+import { useUserStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 
 const props = defineProps({
+  lockRoomListStr: {
+    type: String,
+    default: '',
+  },
   hiddenAddBtn: {
     type: Boolean,
     default: false,
@@ -105,22 +182,61 @@ const isReselect = ref(false)
 
 const emit = defineEmits(['update:searchForm'])
 
+const lockForm = ref({
+  visible: false,
+  isNotice: true,
+  title: '',
+  content: '',
+})
+
+const formRef = ref()
+const rules = ref({
+  content: [{ required: true, message: '请输入通知内容' }],
+  title: [{ required: true, message: '请输入通知标题' }],
+})
+
 const loading = ref(false)
-const handleLock = async () => {
-  loading.value = true
-  try {
-    const { status } = await lockMeetingApi({
-      lockType: LockTypeEnum.LOCK_UNDER_NAME,
-      meetingRoomIdList: [],
-      lockSign: !props.isAllLock,
-    })
-    if (status) {
-      ElMessage.success(props.isAllLock ? '一键解锁成功' : '一键锁会成功')
-      eventbus.$emit('updateRoomList')
-    }
-  } finally {
-    loading.value = false
+const handleLock = () => {
+  eventbus.$emit('updateRoomList')
+
+  lockForm.value.visible = true
+  const userStore = useUserStore()
+  if (props.isAllLock) {
+    lockForm.value.title = '解除会议限制通知'
+    lockForm.value.content = `管理员 ${userStore.userInfo!.username} 已成功解锁 ${props.lockRoomListStr} 会议发起功能，大家现在可以开始发起会议。 请按需操作，感谢大家的配合！`
+  } else {
+    lockForm.value.title = '会议限制通知'
+    lockForm.value.content = `管理员 ${userStore.userInfo!.username} 已成功锁定 ${props.lockRoomListStr} 会议发起功能，大家现在无法发起会议。 请按需操作，感谢大家的配合！`
   }
+}
+const confirmLock = async () => {
+  formRef.value.validate(async (valid: boolean) => {
+    if (valid) {
+      try {
+        loading.value = true
+        let title = ''
+        let content = ''
+        if (lockForm.value.isNotice) {
+          title = lockForm.value.title
+          content = lockForm.value.content
+        }
+        const { status } = await lockMeetingApi({
+          lockType: LockTypeEnum.LOCK_UNDER_NAME,
+          meetingRoomIdList: [],
+          lockSign: !props.isAllLock,
+          title,
+          content,
+        })
+        if (status) {
+          ElMessage.success(props.isAllLock ? '一键解锁成功' : '一键锁会成功')
+          eventbus.$emit('updateRoomList')
+          lockForm.value.visible = false
+        }
+      } finally {
+        loading.value = false
+      }
+    }
+  })
 }
 
 const form = computed({

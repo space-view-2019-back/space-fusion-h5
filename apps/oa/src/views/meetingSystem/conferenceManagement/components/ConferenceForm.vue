@@ -30,7 +30,8 @@
     </FormItem>
     <FormItem label="主持人" required prop="hostUserId" showType="dialog">
       <Cascader
-        v-model="form.hostUserId"
+        :model-value="form.hostUserId"
+        @change="changeHostUserId"
         filterable
         placeholder="请选择参会人"
         class="ml-auto !w-1/2"
@@ -51,7 +52,8 @@
       showType="dialog"
     >
       <Cascader
-        v-model="form.meetingJoinUserIdsList"
+        :model-value="form.meetingJoinUserIdsList"
+        @change="changeMeetingJoinUserIds"
         filterable
         placeholder="请选择参会人"
         class="ml-auto !w-1/2"
@@ -357,18 +359,9 @@
 <script setup lang="ts">
 import { uniqBy } from 'lodash-es'
 
-import {
-  computed,
-  defineEmits,
-  nextTick,
-  onBeforeUnmount,
-  ref,
-  shallowRef,
-  toRaw,
-  watch,
-} from 'vue'
+import { computed, defineEmits, ref, shallowRef, toRaw, watch } from 'vue'
 
-import { CascaderProps, CascaderValue } from 'element-plus'
+import { CascaderValue, ElMessage } from 'element-plus'
 
 import {
   Button,
@@ -469,6 +462,38 @@ const rules: any = {
   whetherSuperiorLeadersVisit: [
     { required: true, message: '请选择是否上级领导来访' },
   ],
+}
+
+const changeHostUserId = (val: any) => {
+  props.form.hostUserId = val
+  props.form.meetingJoinUserIdsList = val
+}
+
+/**
+ * 主持人一定是参会人员，不允许删除
+ */
+const changeMeetingJoinUserIds = (val: CascaderValue | CascaderValue[]) => {
+  let defaultHostUserId = []
+  if (Array.isArray(props.form.hostUserId)) {
+    defaultHostUserId = props.form.hostUserId
+  } else {
+    defaultHostUserId = findCascadePaths(MSStore.userSelect, [
+      props.form.hostUserId as string,
+    ])
+  }
+
+  const newMeetingJoinUserIds = [
+    ...defaultHostUserId,
+    ...(val as CascaderValue[]),
+  ] as ArrayLike<CascaderValue[]>
+  const uniqueMeetingJoinUserIds = uniqBy(
+    newMeetingJoinUserIds,
+    (item: CascaderValue[]) => item[item.length - 1]
+  )
+  // @ts-ignore
+  props.form.meetingJoinUserIdsList = uniqueMeetingJoinUserIds.map((e) =>
+    toRaw(e)
+  )
 }
 
 const changeApplyCopyUserIds = (val: CascaderValue | CascaderValue[]) => {
@@ -588,6 +613,7 @@ eventbus.$on(
         props.form.startTime = data.timeRange.split(' - ')[0] || ''
         props.form.endTime = data.timeRange.split(' - ')[1] || ''
         changeApplyCopyUserIds([])
+        ElMessage.success('会议发生变化，默认抄送人院已重置')
 
         console.log(data.roomDetails, '---data.roomDetails---')
         if (props.form.unionDebugMeetingRecordDTO) {

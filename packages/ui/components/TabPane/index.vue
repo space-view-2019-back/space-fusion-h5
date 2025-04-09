@@ -8,7 +8,7 @@
     @close="handleClose"
   >
     <template #label>
-      <div class="custom-tab-pane-label">
+      <div class="custom-tab-pane-label select-none">
         <svg-icon
           icon-class="三角"
           size="10px"

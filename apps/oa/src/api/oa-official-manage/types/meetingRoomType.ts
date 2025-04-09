@@ -88,6 +88,8 @@ export interface LockMeetingType {
   lockType: LockTypeEnum
   meetingRoomIdList: string[]
   lockSign: boolean
+  title?: string
+  content?: string
 }
 
 export enum LockTypeEnum {
