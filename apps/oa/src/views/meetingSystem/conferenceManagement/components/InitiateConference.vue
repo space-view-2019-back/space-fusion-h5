@@ -58,6 +58,8 @@ import { cloneDeep } from 'lodash-es'
 
 import { nextTick, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 
+import { ElLoading, ElMessage } from 'element-plus'
+
 import { Button, Dialog } from '@monorepo/ui'
 
 import { MeetingRoomItemTransform } from '@/api/oa-official-manage/types/meetingRoomType'
@@ -221,6 +223,7 @@ eventbus.$on(
   'reselectConferenceRoom',
   (data: { roomDetails: MeetingRoomItemTransform }) => {
     _roomDetails.value = cloneDeep(data.roomDetails)
+    ElMessage.success('会议发生变化，默认抄送人院已重置')
   }
 )
 

@@ -389,7 +389,7 @@
 </template>
 
 <script setup lang="ts">
-import { uniqBy } from 'lodash-es'
+import { debounce, uniqBy } from 'lodash-es'
 
 import { computed, defineEmits, ref, shallowRef, toRaw, watch } from 'vue'
 
@@ -628,57 +628,35 @@ const roomDetails = ref<MeetingRoomItemTransform>()
 // 标记会议室携带的抄送人员
 // const roomDetailsApplyCopyUserIds = ref<string[]>([])
 
+const reselectConferenceRoom = (data: {
+  roomDetails: MeetingRoomItemTransform
+  timeRange: string
+}) => {
+  if (data.timeRange) {
+    roomDetails.value = data.roomDetails
+    props.form.startTime = data.timeRange.split(' - ')[0] || ''
+    props.form.endTime = data.timeRange.split(' - ')[1] || ''
+    if (props.form.startTime && props.form.endTime) {
+      props.form.timeRange = [props.form.startTime, props.form.endTime]
+      roomDetails.value.timeRange = props.form.timeRange
+      props.form.roomDetails = {
+        ...data.roomDetails,
+        timeRange: [props.form.startTime, props.form.endTime],
+      }
+      props.form.startTime = data.timeRange.split(' - ')[0] || ''
+      props.form.endTime = data.timeRange.split(' - ')[1] || ''
+      changeApplyCopyUserIds([])
+      if (props.form.unionDebugMeetingRecordDTO) {
+        props.form.unionDebugMeetingRecordDTO.szRoomInfo = data.roomDetails.name
+      }
+    }
+  }
+}
+
 eventbus.$on(
   'reselectConferenceRoom',
   (data: { roomDetails: MeetingRoomItemTransform; timeRange: string }) => {
-    roomDetails.value = data.roomDetails
-
-    if (data.timeRange) {
-      props.form.startTime = data.timeRange.split(' - ')[0] || ''
-      props.form.endTime = data.timeRange.split(' - ')[1] || ''
-      if (props.form.startTime && props.form.endTime) {
-        props.form.timeRange = [props.form.startTime, props.form.endTime]
-        roomDetails.value.timeRange = props.form.timeRange
-        props.form.roomDetails = {
-          ...data.roomDetails,
-          timeRange: [props.form.startTime, props.form.endTime],
-        }
-        props.form.startTime = data.timeRange.split(' - ')[0] || ''
-        props.form.endTime = data.timeRange.split(' - ')[1] || ''
-        changeApplyCopyUserIds([])
-        ElMessage.success('会议发生变化，默认抄送人院已重置')
-
-        console.log(data.roomDetails, '---data.roomDetails---')
-        if (props.form.unionDebugMeetingRecordDTO) {
-          props.form.unionDebugMeetingRecordDTO.szRoomInfo =
-            data.roomDetails.name
-        }
-
-        // if (
-        //   Array.isArray(props.form.applyCopyUserIds) &&
-        //   roomDetailsApplyCopyUserIds.value.length
-        // ) {
-        //   // @ts-ignore
-        //   props.form.applyCopyUserIds = props.form.applyCopyUserIds.filter(
-        //     (i: string) => !roomDetailsApplyCopyUserIds.value.includes(i)
-        //   )
-        // }
-
-        // @ts-ignore
-        // nextTick(() => {
-        //   if (
-        //     Array.isArray(data.roomDetails.applyCopyUserIds) &&
-        //     Array.isArray(props.form.applyCopyUserIds)
-        //   ) {
-        //     roomDetailsApplyCopyUserIds.value =
-        //       data.roomDetails.applyCopyUserIds
-        //     props.form.applyCopyUserIds.push(
-        //       ...data.roomDetails.applyCopyUserIds
-        //     )
-        //   }
-        // })
-      }
-    }
+    reselectConferenceRoom(data)
   }
 )
 
