@@ -5,7 +5,7 @@ import { VueReCaptcha } from 'vue-recaptcha-v3'
 
 import { createApp } from 'vue'
 
-import { assignList, clearToken, getToken } from '@monorepo/auth'
+import { clearToken, getToken } from '@monorepo/auth'
 import '@monorepo/styles'
 import IconsPlugin from '@monorepo/svgIcon'
 
@@ -68,7 +68,7 @@ async function handleUserRouting() {
       await userStore.resetToken()
       router.push({ path: '/login' })
     } else {
-      router.push({ path: '/systemSelect' })
+      router.push({ path: '/launcher' })
     }
   } else {
     router.push({ path: '/login' })

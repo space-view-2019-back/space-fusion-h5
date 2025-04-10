@@ -1,5 +1,5 @@
 <template>
-  <div class="relative flex h-screen w-screen items-stretch bg-[#000]">
+  <div class="relative flex h-screen w-screen items-stretch bg-(--bg-page)">
     <img
       :src="logoUrl"
       alt="千星视界"
@@ -9,11 +9,11 @@
       class="absolute top-4 right-2 z-10 ml-auto inline-flex h-[37px] items-center justify-start gap-3"
     >
       <div class="flex flex-1 flex-col items-start justify-start gap-0.5">
-        <div class="self-stretch text-sm tracking-wide text-[#e7eff9]">
+        <div class="self-stretch text-sm tracking-wide text-(--text-primary)">
           {{ userStore.userInfo?.username || '未知用户' }}
         </div>
         <div
-          class="min-w-14 self-stretch text-xs tracking-wide whitespace-nowrap text-[#8e8e8e]"
+          class="min-w-14 self-stretch text-xs tracking-wide whitespace-nowrap text-(--text-regular)"
         >
           {{ userStore.userInfo?.position || '未知职位' }}
         </div>
@@ -33,12 +33,14 @@
     >
       <div class="login-background absolute top-0 left-0 size-full"></div>
       <div
-        class="absolute top-1/2 left-1/2 z-10 inline-flex h-3/4 w-[485px] -translate-x-1/2 -translate-y-1/2 flex-col items-start justify-start gap-12 rounded-2xl bg-gradient-to-b from-[#131519] to-[#131519] p-[46px] shadow-[0px_0px_8px_0px_rgba(11,23,39,1.00)]"
+        class="absolute top-1/2 left-1/2 z-10 inline-flex h-3/4 w-[485px] -translate-x-1/2 -translate-y-1/2 flex-col items-start justify-start gap-12 rounded-2xl bg-gradient-to-b from-[var(--fill-base)] to-[var(--fill-base)] px-[23px] py-[46px] shadow-[0px_0px_8px_0px_rgba(11,23,39,1.00)]"
       >
-        <div class="flex flex-col items-start justify-center gap-2">
-          <div class="text-4xl tracking-wide text-[#e7eff9]">欢迎</div>
-          <div class="text-sm tracking-wide text-[#8e8e8e]">
-            选择一个应用程序开始
+        <div class="mx-[23px] flex flex-col items-start justify-center gap-2">
+          <div class="text-4xl font-bold tracking-wide text-(--text-primary)">
+            欢迎
+          </div>
+          <div class="text-sm tracking-wide text-(--text-regular)">
+            选择一个平台开始
           </div>
         </div>
         <div
@@ -47,23 +49,23 @@
           <div
             v-for="app in apps"
             :key="app.id"
-            class="inline-flex h-[76px] cursor-pointer items-center justify-between self-stretch rounded-lg border-b border-[#333539] transition-colors duration-200 hover:bg-[#1c1e23]"
+            class="inline-flex h-[76px] cursor-pointer items-center justify-between self-stretch rounded-lg border-b border-(--border-dark) px-[23px] transition-colors duration-200 hover:bg-(--fill-dark)"
             @click="handleSelectSystem(app)"
           >
             <div class="flex items-center justify-start gap-4">
               <div v-html="app.svg" class="size-20"></div>
               <div
-                class="inline-flex h-[58px] flex-col items-start justify-center gap-1 py-2.5 select-none"
+                class="inline-flex h-[58px] flex-col items-start justify-center gap-1 px-4 py-2.5 select-none"
               >
-                <div class="text-sm tracking-wide text-[#e7eff9]">
+                <div class="text-sm tracking-wide text-(--text-primary)">
                   {{ app.name }}
                 </div>
-                <div class="text-xs tracking-wide text-[#8e8e8e]">
+                <div class="text-xs tracking-wide text-(--text-regular)">
                   {{ app.description }}
                 </div>
               </div>
             </div>
-            <SvgIcon class="mr-3" icon-class="arrow-right" size="24" />
+            <SvgIcon icon-class="arrow-right" size="48px" />
           </div>
         </div>
       </div>

@@ -442,4 +442,14 @@ onMounted(() => {
   getRoomDetail(props.form.meetingRoomId)
 })
 </script>
-<style lang="scss" scoped></style>
+<style lang="scss" scoped>
+.label {
+  color: #3f3f46;
+  font-size: 12rem !important;
+}
+
+.value {
+  color: #27272a;
+  font-size: 12rem !important;
+}
+</style>

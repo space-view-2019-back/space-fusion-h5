@@ -934,6 +934,7 @@ watch(
     // 会议室变化的时候，重置默认抄送人
     if (props.form.roomDetails?.id) {
       changeApplyCopyUserIds([])
+      ElMessage.success('会议发生变化，默认抄送人院已重置')
     }
   }
 )

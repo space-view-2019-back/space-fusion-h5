@@ -123,16 +123,22 @@ export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
     },
     // 构建配置
     build: {
-      chunkSizeWarningLimit: 2000, // 消除打包大小超过500kb警告
-      minify: 'terser', // Vite 2.6.x 以上需要配置 minify: "terser", terserOptions 才能生效
+      chunkSizeWarningLimit: 2000,
+      minify: 'terser',
       terserOptions: {
         compress: {
-          keep_infinity: true, // 防止 Infinity 被压缩成 1/0，这可能会导致 Chrome 上的性能问题
-          drop_console: true, // 生产环境去除 console
-          drop_debugger: true, // 生产环境去除 debugger
+          keep_infinity: true,
+          drop_console: true,
+          drop_debugger: true,
+          pure_funcs: [
+            'console.log',
+            'console.info',
+            'console.debug',
+            'console.warn',
+          ], // 移除所有console
         },
         format: {
-          comments: false, // 删除注释
+          comments: false,
         },
       },
       rollupOptions: {
@@ -169,7 +175,7 @@ export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
               return 'vue-vendor'
             }
 
-            // Element Plus相关分块
+            // Element Plus相关分块 - 按需加载
             if (
               id.includes('node_modules/element-plus/') ||
               id.includes('node_modules/@element-plus/')
@@ -177,7 +183,7 @@ export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
               return 'element-plus'
             }
 
-            // VXE相关分块
+            // VXE相关分块 - 按需加载
             if (
               id.includes('node_modules/vxe-table/') ||
               id.includes('node_modules/vxe-pc-ui/')
@@ -188,11 +194,6 @@ export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
             // VueUse相关分块
             if (id.includes('node_modules/@vueuse/')) {
               return 'vue-use'
-            }
-
-            // PDF相关分块
-            if (id.includes('node_modules/vue3-pdf-app/')) {
-              return 'pdf-lib'
             }
 
             // 其他常用工具库分块
@@ -214,11 +215,6 @@ export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
 
             // 其他第三方库分块
             if (id.includes('node_modules/')) {
-              // 排除vue3-pdf-app，它会通过动态导入加载
-              if (id.includes('vue3-pdf-app')) {
-                return 'pdf-lib'
-              }
-
               // 将大型库单独分块
               if (id.includes('three/')) {
                 return 'three-lib'
@@ -233,6 +229,12 @@ export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
           },
         },
       },
+      // 启用/禁用 CSS 代码拆分
+      cssCodeSplit: true,
+      // 构建后是否生成 source map 文件
+      sourcemap: false,
+      // 启用/禁用 gzip 压缩大小报告
+      reportCompressedSize: false,
     },
     define: {
       __APP_INFO__: JSON.stringify(__APP_INFO__),

@@ -2,19 +2,15 @@ import type { App } from 'vue'
 
 import { createRouter, createWebHashHistory, RouteRecordRaw } from 'vue-router'
 
-export const Layout = () => import('@/layout/index.vue')
-
 // 静态路由
 export const constantRoutes: RouteRecordRaw[] = [
   {
     path: '/',
-    component: Layout,
     redirect: '/login',
     children: [],
   },
   {
     path: '/redirect',
-    component: Layout,
     meta: { hidden: true },
     children: [
       {
@@ -29,7 +25,7 @@ export const constantRoutes: RouteRecordRaw[] = [
     meta: { hidden: true },
   },
   {
-    path: '/systemSelect',
+    path: '/launcher',
     component: () => import('@/views/systemSelect/index.vue'),
     meta: { hidden: true },
   },

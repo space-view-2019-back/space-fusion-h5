@@ -161,7 +161,6 @@ import {
 } from 'vue'
 
 import { LocationQuery, useRoute } from 'vue-router'
-import { RouteRecordRaw } from 'vue-router'
 
 import { ElMessage } from 'element-plus'
 
@@ -171,10 +170,9 @@ import { Button, Input, InputOtp, Tooltip } from '@monorepo/ui'
 import { getDingLoginUrlApi } from '@/api/sat-basic/ding'
 import { reCaptcha } from '@/api/sat-basic/UserModel'
 import logoUrl from '@/assets/images/logo.png'
-import { TOKEN_KEY } from '@/enums/CacheEnum'
 import { ThemeEnum } from '@/enums/ThemeEnum'
 import router from '@/router'
-import { usePermissionStore, useThemeStore, useUserStore } from '@/store'
+import { useThemeStore, useUserStore } from '@/store'
 
 import { initThreeScene, ThemeType } from './hooks/index'
 
@@ -428,8 +426,8 @@ const login = async () => {
           decodeURIComponent(redirectUrl) +
           `?token=${encodeURIComponent(getToken()!)}&systemId=${systemId}`
       } else {
-        router.push('/systemSelect')
-        ElMessage.success('登录成功, 请选择系统')
+        router.push('/launcher')
+        ElMessage.success('登录成功')
       }
     })
     .catch(() => {
@@ -485,8 +483,8 @@ const ddLogin = async () => {
       decodeURIComponent(redirectUrl) +
       `?token=${encodeURIComponent(getToken()!)}&systemId=${systemId}`
   } else {
-    router.push('/systemSelect')
-    ElMessage.success('登录成功, 请选择系统')
+    router.push('/launcher')
+    ElMessage.success('登录成功')
   }
 }
 

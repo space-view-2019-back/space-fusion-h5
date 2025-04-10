@@ -20,11 +20,11 @@ export function setupPermission() {
     if (hasToken) {
       if (to.path === '/login') {
         // 如果已登录，跳转到系统选择页
-        next({ path: '/systemSelect' })
+        next({ path: '/launcher' })
         NProgress.done()
       } else {
         const userStore = useUserStore()
-        if (userStore.userInfo && to.path === '/systemSelect') {
+        if (userStore.userInfo && to.path === '/launcher') {
           next()
           NProgress.done()
         } else {
@@ -41,9 +41,9 @@ export function setupPermission() {
               ElMessage.error('您没有访问权限，请联系管理员')
               return
             } else {
-              next({ path: '/systemSelect' })
+              next({ path: '/launcher' })
               NProgress.done()
-              ElMessage.info('请选择系统')
+              ElMessage.info('请选择平台')
               return
             }
           } catch (error) {
