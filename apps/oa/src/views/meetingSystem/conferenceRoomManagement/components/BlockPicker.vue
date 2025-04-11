@@ -138,7 +138,7 @@
 <script setup>
 import dayjs from 'dayjs'
 
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import { ElMessage } from 'element-plus'
 
@@ -854,29 +854,28 @@ const startMeeting = () => {
     ElMessage.error('请选择会议时间')
     return
   }
-
-  emit('startMeeting', {
-    start: `${selectedDate.value} ${getTimeFromSlot(startSlot.value)}`,
-    end: `${selectedDate.value} ${getTimeFromSlot(endSlot.value)}`,
-  })
+  meetingSystemStore.setCurrentMeetingRoomId(props.roomDetails.id)
   meetingSystemStore.setCurrentMeetingRoomTimeRange(
     formatSelectedTimeRange.value.split(' - ')
   )
-  meetingSystemStore.setCurrentMeetingRoomId(props.roomDetails.id)
-  console.log(props.isReselect, '----props.isReselect----')
 
   if (props.isReselect) {
     // 如果是重选, 则关闭会议室列表
     eventbus.$emit('reselectConferenceRoom', {
       timeRange: formatSelectedTimeRange.value,
       roomDetails: props.roomDetails,
+      isNotice: true,
     })
     eventbus.$emit('openConferenceRoomItemList', false)
     eventbus.$emit('closeConferenceRoomItemList')
   } else {
-    eventbus.$emit('openInitiateConference', {
-      timeRange: formatSelectedTimeRange.value,
-      roomDetails: props.roomDetails,
+    eventbus.$emit('showInitiateConference')
+    nextTick(() => {
+      eventbus.$emit('reselectConferenceRoom', {
+        timeRange: formatSelectedTimeRange.value,
+        roomDetails: props.roomDetails,
+        isNotice: false,
+      })
     })
   }
 }

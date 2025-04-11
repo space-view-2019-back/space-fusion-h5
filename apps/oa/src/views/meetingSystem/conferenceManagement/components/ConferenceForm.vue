@@ -554,6 +554,9 @@ const departmentOptions = computed(() => {
 
 const openConferenceRoomItemList = () => {
   eventbus.$emit('openConferenceRoomItemList')
+  setTimeout(() => {
+    eventbus.$emit('setTimeRange')
+  }, 100)
 }
 
 // 在 script 部分
@@ -636,6 +639,7 @@ const reselectConferenceRoom = (data: {
     roomDetails.value = data.roomDetails
     props.form.startTime = data.timeRange.split(' - ')[0] || ''
     props.form.endTime = data.timeRange.split(' - ')[1] || ''
+    props.form.meetingRoomId = data.roomDetails.id || ''
     if (props.form.startTime && props.form.endTime) {
       props.form.timeRange = [props.form.startTime, props.form.endTime]
       roomDetails.value.timeRange = props.form.timeRange

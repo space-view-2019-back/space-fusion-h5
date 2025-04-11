@@ -13,8 +13,9 @@ import { onBeforeMount, ref } from 'vue'
 
 import { getUserSelectList } from '@/api/sat-basic/UserModel'
 import { useMeetingSystemStore } from '@/store/modules/meetingSystem'
+// import ConferenceRoomItemList from '@/views/meetingSystem/conferenceRoomManagement/components/ConferenceRoomItemList.vue'
+import ConferenceRoomItemList from '@/views/meetingSystem/conferenceManagement/components/ConferenceRoomItemList.vue'
 
-import ConferenceRoomItemList from './components/ConferenceRoomItemList.vue'
 import ConferenceTable from './components/ConferenceTable.vue'
 import InitiateConference from './components/InitiateConference.vue'
 import SearchConferenceBar from './components/SearchConferenceBar.vue'

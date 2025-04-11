@@ -221,9 +221,11 @@ const submitConfirm = () => {
 const _roomDetails = ref<MeetingRoomItemTransform>()
 eventbus.$on(
   'reselectConferenceRoom',
-  (data: { roomDetails: MeetingRoomItemTransform }) => {
+  (data: { roomDetails: MeetingRoomItemTransform; isNotice: boolean }) => {
     _roomDetails.value = cloneDeep(data.roomDetails)
-    ElMessage.success('会议发生变化，默认抄送人院已重置')
+    if (data.isNotice) {
+      ElMessage.success('会议发生变化，默认抄送人院已重置')
+    }
   }
 )
 

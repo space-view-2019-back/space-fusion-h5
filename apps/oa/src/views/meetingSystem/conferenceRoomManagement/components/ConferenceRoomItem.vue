@@ -113,7 +113,7 @@
           type="primary"
           effect="plain"
         >
-          {{ getDeviceName(meetingDeviceConfigList, item) }}
+          {{ getDeviceName(item) }}
         </Tag>
       </div>
       <div class="mt-auto flex justify-between">
@@ -184,18 +184,6 @@ const props = defineProps({
     type: Object as PropType<MeetingRoomItemTransform>,
     default: () => ({}),
   },
-  meetingDeviceConfigList: {
-    type: Array as PropType<MeetingDeviceConfig[]>,
-    default: () => [],
-  },
-  userMaps: {
-    type: Object as PropType<Record<string, string>>,
-    default: () => ({}),
-  },
-  userSelectList: {
-    type: Array as PropType<selectUserListRES>,
-    default: () => [],
-  },
   isInitiateConference: {
     type: Boolean,
     default: false,
@@ -211,6 +199,15 @@ const props = defineProps({
 })
 
 const userStore = useUserStore()
+const MSStore = useMeetingSystemStore()
+
+const meetingDeviceConfigList = computed(() => {
+  return MSStore.meetingDeviceConfigList
+})
+
+const userMaps = computed(() => {
+  return MSStore.userNicknameMap
+})
 
 /**
  * 会议室是否被锁定
@@ -258,11 +255,8 @@ const getMinutes = computed(() => {
   return Math.round(diff / (1000 * 60))
 })
 
-const getDeviceName = (
-  meetingDeviceConfigList: MeetingDeviceConfig[],
-  id: string
-) => {
-  const device = meetingDeviceConfigList.find((item) => item.id === id)
+const getDeviceName = (id: string) => {
+  const device = meetingDeviceConfigList.value.find((item) => item.id === id)
   return device?.name
 }
 

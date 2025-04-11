@@ -102,10 +102,7 @@ const handleSelectSystem = async (app: SystemVo) => {
   const systemUrl = app.url
   const systemId = app.id as string
   const token = getToken()!
-  window.open(
-    `${systemUrl}/#/?token=${encodeURIComponent(token)}&systemId=${systemId}`,
-    '_blank'
-  )
+  window.location.href = `${systemUrl}/#/?token=${encodeURIComponent(token)}&systemId=${systemId}`
 }
 
 const handleLogout = () => {

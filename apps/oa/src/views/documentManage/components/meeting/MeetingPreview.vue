@@ -536,19 +536,6 @@ const getStatus = (status: number) => {
   // @ts-ignore
   return ProcessStatusMap[status] || status
 }
-const getIcon = (file: string) => {
-  if (file.includes('.pdf')) {
-    return 'pdf'
-  }
-
-  if (file.includes('.docx') || file.includes('.doc')) {
-    return 'docx'
-  }
-
-  if (file.includes('.xlsx') || file.includes('.xls')) {
-    return 'excel'
-  }
-}
 
 const revokeLoading = ref(false)
 const handleRevokeConfirm = async () => {
@@ -614,10 +601,6 @@ const handleDing = async (nodeId: string | number) => {
   } else {
     ElMessage.error(res.msg)
   }
-}
-
-const getFileName = (file: string) => {
-  return file.split('/').pop()
 }
 </script>
 

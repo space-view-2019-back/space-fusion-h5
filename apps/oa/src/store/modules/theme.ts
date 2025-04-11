@@ -17,7 +17,7 @@ export const useThemeStore = defineStore('theme', () => {
   }
 
   // 主题：light-亮色(默认) dark-暗色
-  const theme = useStorage<string>('theme', ThemeEnum.LIGHT)
+  const theme = useStorage<string>('theme', ThemeEnum.DARK)
 
   // 设置主要颜色
   const PrimaryColor = ref('')

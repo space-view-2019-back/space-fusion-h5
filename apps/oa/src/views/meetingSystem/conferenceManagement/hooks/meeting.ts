@@ -1,18 +1,11 @@
 import { cloneDeep } from 'lodash-es'
 
-import { onBeforeMount, ref, watch } from 'vue'
+import { onBeforeMount, ref } from 'vue'
 
 import { ElMessage } from 'element-plus'
 
 import { getTemplateConfigApi } from '@/api/oa-official-manage/documentManage'
 import { saveMeetingApi } from '@/api/oa-official-manage/managementMeetings'
-import {
-  DoubleStreamType,
-  NotifyWay,
-  SaveMeetingData,
-  Status,
-  UnionDebugType,
-} from '@/api/oa-official-manage/managementMeetings/types'
 import {
   DoubleStreamTypeEnum,
   UnionDebugTypeEnum,
@@ -20,6 +13,7 @@ import {
 } from '@/api/oa-official-manage/types/meetingRoomType'
 import { useAppStore, useUserStore } from '@/store'
 import { useMeetingSystemStore } from '@/store/modules/meetingSystem'
+import eventbus from '@/utils/eventbus'
 
 export const useMeeting = (type: 'details' | 'initiate' = 'initiate') => {
   const app = useAppStore()
@@ -155,14 +149,6 @@ export const useMeeting = (type: 'details' | 'initiate' = 'initiate') => {
   }
 
   const saveMeetingLoading = ref(false)
-  function addSeconds(timeStr: string) {
-    return timeStr.replace(
-      /^(\d{4}-\d{2}-\d{2} \d{2}:\d{2})(?::\d{2})?$/,
-      (match: string, p1: string) => {
-        return p1.includes(':') ? p1 + ':00' : match
-      }
-    )
-  }
 
   const setMeetingForm = (data: any) => {
     meetingForm.value = data
@@ -207,13 +193,8 @@ export const useMeeting = (type: 'details' | 'initiate' = 'initiate') => {
       }
 
       params.warnWayList = params.warnWays
-      const applyCopyUserIdList = getLeafNodes(
-        meetingForm.value.applyCopyUserIds
-      )
-      if (Array.isArray(applyCopyUserIdList) && applyCopyUserIdList.length) {
-        params.applyCopyUserIdList = [...new Set(applyCopyUserIdList)]
-        params.applyCopyUserIds = [...new Set(applyCopyUserIdList)]
-      }
+      params.applyCopyUserIdList = getLeafNodes(params.applyCopyUserIds)
+      params.applyCopyUserIds = getLeafNodes(params.applyCopyUserIds)
 
       params.collaboratorUserIdList = getLeafNodes(params.collaboratorUserIds)
 
@@ -230,6 +211,8 @@ export const useMeeting = (type: 'details' | 'initiate' = 'initiate') => {
       const { status } = await saveMeetingApi(params)
       if (status) {
         ElMessage.success('发起会议成功')
+        eventbus.$emit('updateRoomList')
+        eventbus.$emit('resetBlockPicker')
         fun?.()
       }
     } catch (error) {
