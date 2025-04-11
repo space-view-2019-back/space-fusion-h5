@@ -88,6 +88,11 @@
             :value="DoubleStreamTypeEnum.SEND_DOUBLE_STREAM"
             border
           />
+          <Radio
+            label="收发双流"
+            :value="DoubleStreamType.ReceiveSendDoubleStream"
+            border
+          />
         </RadioGroup>
       </FormItem>
       <FormItem
@@ -245,6 +250,11 @@
             :value="DoubleStreamTypeEnum.SEND_DOUBLE_STREAM"
             border
           />
+          <Radio
+            label="收发双流"
+            :value="DoubleStreamType.ReceiveSendDoubleStream"
+            border
+          />
         </RadioGroup>
       </FormItem>
 
@@ -297,7 +307,6 @@
 import { ref } from 'vue'
 
 import {
-  Cascader,
   DatePicker,
   FormItem,
   Input,
@@ -311,16 +320,9 @@ import {
 
 import {
   DoubleStreamType,
-  SaveMeetingData,
   UnionDebugType,
 } from '@/api/oa-official-manage/managementMeetings/types'
-import type { GetTemplateConfigRES } from '@/api/oa-official-manage/types/documentManageModel'
-import {
-  DoubleStreamTypeEnum,
-  MeetingRoomItemTransform,
-  UnionDebugTypeEnum,
-  WarnWaysEnum,
-} from '@/api/oa-official-manage/types/meetingRoomType'
+import { DoubleStreamTypeEnum } from '@/api/oa-official-manage/types/meetingRoomType'
 
 const props = defineProps<{
   form: any

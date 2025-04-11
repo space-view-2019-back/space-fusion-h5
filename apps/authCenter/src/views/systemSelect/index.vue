@@ -1,5 +1,8 @@
 <template>
-  <div class="relative flex h-screen w-screen items-stretch bg-(--bg-page)">
+  <div
+    class="relative flex h-screen w-screen items-stretch bg-(--bg-page)"
+    v-if="!sysCode"
+  >
     <img
       :src="logoUrl"
       alt="千星视界"
@@ -74,7 +77,9 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeMount, ref } from 'vue'
+import { onBeforeMount, onMounted, ref } from 'vue'
+
+import { useRoute } from 'vue-router'
 
 import { getToken } from '@monorepo/auth'
 import { SvgIcon } from '@monorepo/svgIcon'
@@ -92,10 +97,28 @@ async function getAssignList() {
   const { status, info } = await assignListApi()
   if (status) {
     apps.value = info
+
+    try {
+      if (sysCode.value) {
+        const target = apps.value.filter(
+          (item) => item.sysCode == sysCode.value
+        )
+        if (target[0]) {
+          handleSelectSystem(target[0])
+        }
+      }
+    } catch (error) {
+      alert('error: ' + JSON.stringify(error))
+    }
   }
 }
 
+const sysCode = ref('')
 onBeforeMount(async () => {
+  const route = useRoute()
+  if (route?.params?.sysCode) {
+    sysCode.value = route.params.sysCode as string
+  }
   await getAssignList()
 })
 const handleSelectSystem = async (app: SystemVo) => {

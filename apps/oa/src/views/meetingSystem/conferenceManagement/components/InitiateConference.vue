@@ -13,7 +13,7 @@
       :form="meetingForm"
       :meetingTemplate="meetingTemplate"
       :class="{
-        'mobile-conference-form max-h-[90vh] overflow-scroll':
+        'mobile-conference-form max-h-[84vh] overflow-scroll':
           appStore.isMobile,
       }"
       class="conference-form"

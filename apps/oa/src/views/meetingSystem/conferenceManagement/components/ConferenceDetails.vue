@@ -10,7 +10,9 @@
       <div
         class="flex flex-wrap"
         id="conference-details"
-        :class="{ 'max-h-[90vh] overflow-scroll': appStore.isMobile }"
+        :class="{
+          'max-h-[84vh] overflow-scroll': appStore.isMobile,
+        }"
       >
         <ConferenceForm
           class="w-full md:w-1/2"
@@ -32,6 +34,7 @@
         >
           <FlowTimeLine
             :templateList="processNodeList"
+            :agreeType="agreeType"
             :visible="visible"
             :processInfo="processInfo"
             @apply-node="getSendDetail"
@@ -59,19 +62,34 @@
           </Popconfirm>
           <div v-else class="flex-1"></div>
           <div class="flex justify-end" v-if="processInfo.nodeId">
-            <Button @click="handleApplyNode" type="success">同意</Button>
+            <!-- <Button @click="handleApplyNode" type="success">同意</Button>
             <Popconfirm title="确定拒绝会议吗？" @confirm="handleReject">
               <template #reference>
                 <Button class="mr-auto" type="danger">拒绝</Button>
               </template>
-            </Popconfirm>
+            </Popconfirm> -->
 
             <Button
-              @click="handleApplyNode"
+              @click="handleApply"
               type="success"
-              v-auth="['编辑会议', useRoute()]"
+              v-if="agreeType != ProcessStatus.COMPLETED || !agreeType"
             >
-              保存
+              同意
+            </Button>
+            <Button
+              @click="handleReject"
+              type="danger"
+              v-if="agreeType != ProcessStatus.REJECTED || !agreeType"
+            >
+              拒绝
+            </Button>
+            <Button
+              @click="handleApplyNode"
+              type="primary"
+              :disabled="!agreeType"
+              v-if="agreeType"
+            >
+              提交
             </Button>
           </div>
         </div>
@@ -93,6 +111,7 @@
 import {
   computed,
   defineEmits,
+  nextTick,
   onBeforeUnmount,
   onMounted,
   reactive,
@@ -184,9 +203,7 @@ const canApply = computed(() => {
     // 不是拒绝状态
     processInfo.value.processStatus != ProcessStatus.REJECTED &&
     // 不是完成状态
-    processInfo.value.processStatus != ProcessStatus.COMPLETED &&
-    // 未结束
-    !isEnd.value
+    processInfo.value.processStatus != ProcessStatus.COMPLETED
   )
 })
 
@@ -232,8 +249,11 @@ const getSendDetail = async () => {
 }
 
 const roomDetails = ref<MeetingRoomItemTransform>()
+
 const openConferenceDetails = async (data?: any) => {
   visible.value = true
+  agreeType.value = ''
+  examine.value = false
   if (!MSStore.meetingList.length) {
     await getRoomList()
   }
@@ -262,30 +282,42 @@ const openConferenceDetails = async (data?: any) => {
       'unionDebugInfo',
     ]
 
-    const objData = ['receptionInfo']
-
+    // 兼容后端字段
     Object.keys(form.value).forEach((key) => {
       if (key == 'meetingJoinUserIdsList') {
-        // 兼容后端字段
-        form.value[key] = JSON.parse(data['meetingJoinUserIds'])
+        if (data['meetingJoinUserIds']) {
+          form.value[key] = JSON.parse(data['meetingJoinUserIds'])
+        } else {
+          form.value[key] = []
+        }
       } else if (parseDatas.includes(key)) {
-        form.value[key] = JSON.parse(data[key])
+        if (key == 'warnWays' && data[key] && !data[key].includes('\\')) {
+          form.value[key] = data[key]
+        } else if (data[key]) {
+          form.value[key] = JSON.parse(data[key])
+        }
       } else if (data[key] !== undefined) {
-        form.value[key] = data[key]
-      }
-
-      if (key == 'warnWays') {
-        form.value['warnWayList'] = JSON.parse(data[key])
+        if (data[key]) {
+          form.value[key] = data[key]
+        } else if (key == 'chargeDeptId') {
+          form.value[key] = ''
+        } else if (key == 'hostUserId') {
+          form.value[key] = ''
+        }
       }
 
       if (key == 'unionDebugInfo') {
-        form.value['unionDebugMeetingRecordDTO'] = JSON.parse(data[key])
-        delete form.value[key]
+        if (data[key]) {
+          form.value['unionDebugMeetingRecordDTO'] = JSON.parse(data[key])
+          delete form.value[key]
+        }
       }
 
       if (key == 'receptionInfo') {
-        form.value['meetingReceptionDTO'] = JSON.parse(data[key])
-        delete form.value[key]
+        if (data[key]) {
+          form.value['meetingReceptionDTO'] = JSON.parse(data[key])
+          delete form.value[key]
+        }
       }
     })
 
@@ -348,16 +380,35 @@ const handleCancelMeetingConfirm = async () => {
 }
 
 // 是否拒绝
-const isAgree = ref()
+const agreeType = ref()
 
 const loading = ref(false)
-const handleApplyNode = async () => {
-  isAgree.value = ProcessStatus.COMPLETED
-  applyNode()
+
+const examine = ref(false)
+const handleApply = () => {
+  agreeType.value = ProcessStatus.COMPLETED
+  examine.value = true
+  // 滚动到审批进度
+  nextTick(() => {
+    const scrollElement = document.querySelector('#examine')
+    if (scrollElement) {
+      scrollElement.scrollIntoView({ behavior: 'smooth' })
+    }
+  })
 }
 
 const handleReject = () => {
-  isAgree.value = ProcessStatus.REJECTED
+  agreeType.value = ProcessStatus.REJECTED
+  examine.value = true
+  nextTick(() => {
+    const scrollElement = document.querySelector('#examine')
+    if (scrollElement) {
+      scrollElement.scrollIntoView({ behavior: 'smooth' })
+    }
+  })
+}
+
+const handleApplyNode = async () => {
   applyNode()
 }
 
@@ -373,7 +424,7 @@ const applyNode = async () => {
   try {
     const res = await applyNodeApi({
       nodeId: processInfo.value.nodeId,
-      processStatus: isAgree.value,
+      processStatus: agreeType.value,
       description: applyText.value,
       loginId: User.userInfo?.userId,
     })

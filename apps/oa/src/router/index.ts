@@ -30,7 +30,7 @@ export const constantRoutes: RouteRecordRaw[] = [
     meta: { hidden: true },
   },
   {
-    path: '/phone/documentManage/:processId',
+    path: '/phone/documentManage/:processId/:sysId?',
     component: () => import('@/views/documentManage/h5Index.vue'),
     meta: { hidden: true },
     children: [],
