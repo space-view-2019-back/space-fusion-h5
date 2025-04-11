@@ -122,6 +122,7 @@ const isLogin = ref(false)
 
 // 详情
 const templateType = ref(-1)
+
 // @ts-ignore
 const processInfo = ref<getSendDetailRES>({
   obj: {},
@@ -131,8 +132,7 @@ const processInfo = ref<getSendDetailRES>({
 } as getSendDetailRES)
 const nodeId = ref('')
 const handleDetail = async (processId: string) => {
-  const res = await getSendDetailApi(processId)
-  // ElMessage.info(JSON.stringify(res))
+  const res = await getSendDetailApi('', processId)
   nodeId.value = processId
   if (res.status) {
     if (res.info.obj.files) {
