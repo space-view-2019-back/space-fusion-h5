@@ -240,6 +240,7 @@ const openInitiateConference = (data?: any) => {
 const close = () => {
   MSStore.setCurrentMeetingRoomId('')
   MSStore.setCurrentMeetingRoomTimeRange([])
+  eventbus.$off('reselectConferenceRoom')
 }
 
 onMounted(() => {
