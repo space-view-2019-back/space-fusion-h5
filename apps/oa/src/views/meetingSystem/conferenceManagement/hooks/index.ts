@@ -7,6 +7,7 @@ import { ElLoading } from 'element-plus'
 
 import {
   cancelMeetingApi,
+  excelExportApi,
   getMeetingDetailApi,
   getMeetingListApi,
 } from '@/api/oa-official-manage/managementMeetings'
@@ -18,8 +19,8 @@ export const useSearchConference = () => {
   const searchData = ref<any>({
     current: 1,
     size: 10,
-    startTime: '',
-    endTime: '',
+    startTime: dayjs().add(-1, 'month').format('YYYY-MM-DD HH:mm:ss'),
+    endTime: dayjs().add(1, 'month').format('YYYY-MM-DD HH:mm:ss'),
     topic: '',
     statusShowEnums: [],
     chargeDeptId: '',
@@ -180,12 +181,40 @@ export const useSearchConference = () => {
     }
   }
 
+  const exportMeetingList = async (fun?: () => {}) => {
+    try {
+      console.log(searchData.value)
+
+      const res = await excelExportApi(searchData.value)
+      console.log(res, '---res---')
+      if (res) {
+        const url = window.URL.createObjectURL(new Blob([res]))
+        const link = document.createElement('a')
+        link.style.display = 'none'
+        link.href = url
+        link.setAttribute('download', '会议列表.xlsx')
+        document.body.appendChild(link)
+        link.click()
+        if (fun) {
+          fun()
+        }
+      }
+    } catch (error) {
+      console.log('exportMeetingList', error)
+    }
+  }
+
   eventbus.$on('refreshConferenceList', () => {
     getList()
   })
 
+  eventbus.$on('exportMeeting', (fun?: any) => {
+    exportMeetingList(fun)
+  })
+
   onBeforeUnmount(() => {
     eventbus.$off('searchConference')
+    eventbus.$off('exportMeeting')
     eventbus.$off('refreshConferenceList')
   })
 

@@ -1,6 +1,7 @@
 import axios from '@/utils/request'
 
 import type {
+  excelExportData,
   GetMeetingListData,
   GetMeetingListRES,
   SaveMeetingData,
@@ -74,4 +75,13 @@ export const getSystemTimeApi = () => {
  */
 export const removeProcessApi = (dataId: string | number) => {
   return axios.post(`/oa-official-manage/process/remove?dataId=${dataId}`, {})
+}
+
+/**
+ * 导出会议
+ */
+export const excelExportApi = (data: excelExportData) => {
+  return axios.postJson(`/oa-official-manage/meeting/excelExport`, data, {
+    responseType: 'blob',
+  })
 }

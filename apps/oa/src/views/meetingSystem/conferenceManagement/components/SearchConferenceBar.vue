@@ -70,7 +70,6 @@
         </SelectV2>
       </div>
 
-      <!-- <Button type="info" class="ml-auto">会表发送</Button> -->
       <div class="flex flex-1 justify-end">
         <!-- <Button class="ml-[8px]" @click="toggleExpand" v-if="appStore.isMobile">
           {{ isExpand ? '展开' : '收起' }}
@@ -85,6 +84,14 @@
           </span>
         </div>
 
+        <Button
+          type="success"
+          class="ml-auto"
+          @click="exportMeeting"
+          :loading="exportMeetingLoading"
+        >
+          会表发送
+        </Button>
         <Button class="ml-[8px]" type="primary" @click="openInitiateConference">
           发起会议
         </Button>
@@ -126,8 +133,6 @@ import {
 import { useAppStore } from '@/store'
 import { useMeetingSystemStore } from '@/store/modules/meetingSystem'
 import eventbus from '@/utils/eventbus'
-
-import { useLockMeeting } from '../hooks/lockMeeting'
 
 const MSStore = useMeetingSystemStore()
 const appStore = useAppStore()
@@ -175,18 +180,17 @@ const statusOptions = ref([
   { label: '已完结', value: '203' },
 ])
 
-// 发送人选项可能需要从API获取
-const senderOptions = ref([
-  { label: '张三', value: 'zhangsan' },
-  { label: '李四', value: 'lisi' },
-  { label: '王五', value: 'wangwu' },
-])
-
 const openInitiateConference = () => {
   eventbus.$emit('showInitiateConference')
 }
 
-const { lockMeeting, lockMeetingStatus, lockLoading } = useLockMeeting()
+const exportMeetingLoading = ref(false)
+const exportMeeting = () => {
+  exportMeetingLoading.value = true
+  eventbus.$emit('exportMeeting', () => {
+    exportMeetingLoading.value = false
+  })
+}
 </script>
 
 <style lang="scss" scoped>

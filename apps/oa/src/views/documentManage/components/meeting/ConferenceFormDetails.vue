@@ -8,6 +8,12 @@
       <span class="label font-bold text-nowrap">会议指引：</span>
       <span class="value">{{ form.topic }}</span>
     </div>
+
+    <div class="flex flex-wrap gap-2">
+      <span class="label font-bold text-nowrap">会议时间：</span>
+      <span class="value">{{ form.startTime }} - {{ form.endTime }}</span>
+    </div>
+
     <div class="flex flex-wrap gap-2">
       <span class="label font-bold text-nowrap">主持人：</span>
       <span class="value">{{ userMaps[form.hostUserId] }}</span>
@@ -104,20 +110,13 @@
       <span class="value">{{ unionDebugTypeMaps[form.unionDebugType] }}</span>
     </div>
     <!-- 院信息中心对接联调 start -->
-    <div
-      class="rounded-lg bg-(--fill-base) p-4 pl-12"
-      v-if="form.unionDebugType === 1"
-    >
+    <div class="rounded-lg p-4 pl-12" v-if="form.unionDebugType === 1">
       <!-- 联调时间 -->
       <div class="flex flex-wrap gap-2">
         <span class="label font-bold text-nowrap">联调时间：</span>
         <span class="value">{{ form.unionDebugTime }}</span>
       </div>
-      <!-- 开会时间 -->
-      <div class="flex flex-wrap gap-2">
-        <span class="label font-bold text-nowrap">开会时间：</span>
-        <span class="value">{{ form.startTime }} - {{ form.endTime }}</span>
-      </div>
+
       <!-- 会议名称 -->
       <div class="flex flex-wrap gap-2">
         <span class="label font-bold text-nowrap">会议名称：</span>
@@ -132,7 +131,7 @@
       <div class="flex flex-wrap gap-2">
         <span class="label font-bold text-nowrap">双流情况：</span>
         <span class="value">
-          {{ doubleStreamTypeMaps[unionDebugInfo.doubleStreamType] }}
+          {{ doubleStreamTypeMaps[unionDebugInfo.doubleStreamType] || '-' }}
         </span>
       </div>
       <!-- 会议室（数量） -->
@@ -174,19 +173,12 @@
     </div>
     <!-- 院信息中心对接联调 end -->
     <!-- 深研院对接联调 start -->
-    <div
-      class="rounded-lg bg-(--fill-base) p-4 pl-12"
-      v-if="form.unionDebugType === 2"
-    >
+    <div class="rounded-lg p-4 pl-12" v-if="form.unionDebugType === 2">
       <div class="flex flex-wrap gap-2">
         <span class="label font-bold text-nowrap">联调时间：</span>
         <span class="value">{{ form.unionDebugTime }}</span>
       </div>
-      <!-- 开会时间 -->
-      <div class="flex flex-wrap gap-2">
-        <span class="label font-bold text-nowrap">开会时间：</span>
-        <span class="value">{{ form.startTime }} - {{ form.endTime }}</span>
-      </div>
+
       <!-- 会议名称 -->
       <div class="flex flex-wrap gap-2">
         <span class="label font-bold text-nowrap">会议名称：</span>
@@ -201,7 +193,7 @@
       <div class="flex flex-wrap gap-2">
         <span class="label font-bold text-nowrap">双流情况：</span>
         <span class="value">
-          {{ doubleStreamTypeMaps[unionDebugInfo.doubleStreamType] }}
+          {{ doubleStreamTypeMaps[unionDebugInfo.doubleStreamType] || '-' }}
         </span>
       </div>
       <!-- 参会人数 -->
@@ -232,10 +224,7 @@
         {{ form.whetherSuperiorLeadersVisit ? '是' : '否' }}
       </span>
     </div>
-    <div
-      class="rounded-lg bg-(--fill-base) p-4 pl-12"
-      v-if="form.whetherSuperiorLeadersVisit"
-    >
+    <div class="rounded-lg p-4 pl-12" v-if="form.whetherSuperiorLeadersVisit">
       <!-- 接待单位 -->
       <div class="flex flex-wrap gap-2">
         <span class="label font-bold text-nowrap">接待单位：</span>
