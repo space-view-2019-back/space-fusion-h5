@@ -145,7 +145,21 @@
         }"
         v-if="hasNoAuth"
       >
-        会议室已被锁定
+        <div>会议室已被锁定</div>
+        <div class="flex items-center">
+          <span>请联系</span>
+          <span
+            v-for="(item, index) in roomDetails.applyUserIds"
+            :key="item"
+            class="mx-1"
+          >
+            <span class="text-(--primary-color)">
+              {{ userMaps[item] }}
+            </span>
+            <span v-if="index !== roomDetails.applyUserIds.length - 1">、</span>
+          </span>
+          <span>解锁</span>
+        </div>
       </div>
       <BlockPicker
         :roomDetails="roomDetails"
@@ -170,7 +184,6 @@ import { lockMeetingApi } from '@/api/oa-official-manage/meetingRoom'
 import {
   LockTypeEnum,
   MeetingRoomItemTransform,
-  MeetingRoomStatusEnum,
 } from '@/api/oa-official-manage/types/meetingRoomType'
 import { selectUserListRES } from '@/api/sat-basic/types/UserModelTypes'
 import { useMeetingSystemStore, useUserStore } from '@/store'
@@ -317,6 +330,7 @@ const handleDetailClick = () => {
     .time-slots-modal {
       position: absolute;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
       font-size: var(--text-16);

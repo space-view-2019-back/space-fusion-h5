@@ -123,6 +123,7 @@ const isLogin = ref(false)
 
 // 详情
 const templateType = ref(-1)
+
 // @ts-ignore
 const processInfo = ref<getSendDetailRES>({
   obj: {},
@@ -134,7 +135,6 @@ const nodeId = ref('')
 const showExamine = ref(true)
 const handleDetail = async (processId: string) => {
   const res = await getSendDetailApi(processId)
-  // ElMessage.info(JSON.stringify(res))
   nodeId.value = processId
   if (res.status) {
     if (!res.info) {

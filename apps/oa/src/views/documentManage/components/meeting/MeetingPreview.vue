@@ -31,16 +31,16 @@
         </div>
 
         <!-- 发起人部门 -->
-        <div class="flex-1 text-center">
+        <div class="flex-1.5 text-center">
           <div class="label">发起人部门</div>
-          <div class="value">{{ processInfo.department }}</div>
+          <div class="value !px-14">{{ processInfo.department }}</div>
         </div>
 
         <!-- 流程版本号 -->
-        <div class="flex-1 text-center">
+        <!-- <div class="flex-1 text-center">
           <div class="label">流程版本号</div>
           <div class="value">--</div>
-        </div>
+        </div> -->
       </div>
 
       <!-- 会议室详情 -->
@@ -627,6 +627,7 @@ const getFileName = (file: string) => {
 .treat-info {
   .header-status {
     border: 1px solid #d4d7de;
+    border-right: none;
 
     .label {
       height: 40px;
