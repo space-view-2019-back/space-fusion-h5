@@ -142,7 +142,7 @@ import { MeetingDeviceConfig } from '@/api/oa-official-manage/meetingCommom'
 import { lockMeetingApi } from '@/api/oa-official-manage/meetingRoom'
 import { LockTypeEnum } from '@/api/oa-official-manage/types/meetingRoomType'
 import { hasAuth } from '@/directive/vAuth'
-import { useUserStore } from '@/store'
+import { useMeetingSystemStore, useUserStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 
 const props = defineProps({
@@ -153,10 +153,6 @@ const props = defineProps({
   hiddenAddBtn: {
     type: Boolean,
     default: false,
-  },
-  meetingDeviceConfigList: {
-    type: Array as PropType<MeetingDeviceConfig[]>,
-    default: () => [],
   },
   searchForm: {
     type: Object as PropType<{
@@ -181,6 +177,12 @@ const props = defineProps({
 const isReselect = ref(false)
 
 const emit = defineEmits(['update:searchForm'])
+
+const MSStore = useMeetingSystemStore()
+
+const meetingDeviceConfigList = computed(() => {
+  return MSStore.meetingDeviceConfigList
+})
 
 const lockForm = ref({
   visible: false,

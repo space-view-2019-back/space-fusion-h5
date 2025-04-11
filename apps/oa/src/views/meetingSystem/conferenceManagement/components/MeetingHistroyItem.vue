@@ -368,7 +368,7 @@ const handleMobileDetail = () => {
 }
 
 .meeting-histroy-item {
-  background-color: var(--el-bg-color-page);
+  background-color: var(--bg-page);
 
   &::after {
     content: '';

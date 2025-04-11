@@ -271,20 +271,11 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, PropType, ref, shallowRef } from 'vue'
-
-import { ElMessage } from 'element-plus'
+import { computed, onBeforeMount, ref, shallowRef } from 'vue'
 
 import { recursiveTree } from '@monorepo/utils'
 
-import {
-  getMeetingRoomDetailApi,
-  listPageApi,
-} from '@/api/oa-official-manage/meetingRoom'
-import {
-  MeetingRoomItem,
-  MeetingRoomItemTransform,
-} from '@/api/oa-official-manage/types/meetingRoomType'
+import { getMeetingRoomDetailApi } from '@/api/oa-official-manage/meetingRoom'
 import { deptListApi } from '@/api/sat-basic/dept'
 import { selectUserListRES } from '@/api/sat-basic/types/UserModelTypes'
 import { getUserSelectList } from '@/api/sat-basic/UserModel'
@@ -397,27 +388,6 @@ const unionDebugTypeMaps: Record<number, string> = {
   2: '深研院对接联调',
 }
 
-const roomList = ref<MeetingRoomItemTransform[]>([])
-const getRoomList = async () => {
-  const { status, info } = await listPageApi({
-    current: 1,
-    size: 100,
-  })
-  if (status) {
-    roomList.value = info.records.map((item) => ({
-      ...item,
-      startTime: '',
-      endTime: '',
-      responsibleUserIds: JSON.parse(item.responsibleUserIds || '[]'),
-      applyUserIds: JSON.parse(item.applyUserIds || '[]'),
-      applyCopyUserIds: JSON.parse(item.applyCopyUserIds || '[]'),
-      meetingRoomDeviceIds: JSON.parse(item.meetingRoomDeviceIds || '[]'),
-      serviceStaffUserIds: JSON.parse(item.serviceStaffUserIds || '[]'),
-    }))
-  }
-}
-getRoomList()
-
 const roomDetail = ref<any>()
 
 const getRoomDetail = async (meetingRoomId: string) => {
@@ -427,7 +397,7 @@ const getRoomDetail = async (meetingRoomId: string) => {
   }
 }
 
-onMounted(() => {
+onBeforeMount(() => {
   getRoomDetail(props.form.meetingRoomId)
 })
 </script>

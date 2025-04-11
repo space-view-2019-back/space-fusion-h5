@@ -285,8 +285,8 @@ export const getStatusTagType = (
   if (row.status == 30) {
     return {
       lable: '已拒绝',
-      type: 'error',
-      status: 'error',
+      type: 'danger',
+      status: 'danger',
     }
   }
 

@@ -7,19 +7,12 @@
     style="margin-top: 10vh !important"
     @close="close"
   >
-    <SearchRoomBar
-      :meetingDeviceConfigList="meetingDeviceConfigList"
-      v-model:searchForm="searchForm"
-      hiddenAddBtn
-    />
+    <SearchRoomBar v-model:searchForm="searchForm" hiddenAddBtn />
     <div class="room-list">
       <ConferenceRoomItem
         v-for="item in computedRoomList"
         :key="item.id"
         :roomDetails="item"
-        :userMaps="userMaps"
-        :userSelectList="userSelectList"
-        :meetingDeviceConfigList="meetingDeviceConfigList"
         isReselect
       />
     </div>
@@ -27,35 +20,75 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, PropType, ref } from 'vue'
+import {
+  computed,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  shallowRef,
+} from 'vue'
 
 import { Dialog } from '@monorepo/ui'
 
-import { MeetingDeviceConfig } from '@/api/oa-official-manage/meetingCommom'
-import { MeetingRoomItemTransform } from '@/api/oa-official-manage/types/meetingRoomType'
-import { selectUserListRES } from '@/api/sat-basic/types/UserModelTypes'
+import { listPageApi } from '@/api/oa-official-manage/meetingRoom'
+import { useMeetingSystemStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 
 import ConferenceRoomItem from './ConferenceRoomItem.vue'
 import SearchRoomBar from './SearchRoomBar.vue'
 
-const props = defineProps({
-  meetingDeviceConfigList: {
-    type: Array as PropType<MeetingDeviceConfig[]>,
-    default: () => [],
-  },
-  roomList: {
-    type: Array as PropType<MeetingRoomItemTransform[]>,
-    default: () => [],
-  },
-  userMaps: {
-    type: Object as PropType<Record<string, string>>,
-    default: () => {},
-  },
-  userSelectList: {
-    type: Array as PropType<selectUserListRES>,
-    default: () => [],
-  },
+const MSStore = useMeetingSystemStore()
+
+const roomList = computed(() => {
+  return MSStore.meetingList
+})
+
+const getRoomList = async () => {
+  const { status, info } = await listPageApi({
+    current: 1,
+    size: 100,
+  })
+  if (status) {
+    const list = info.records.map((item) => ({
+      ...item,
+      startTime: '',
+      endTime: '',
+      responsibleUserIds: JSON.parse(item.responsibleUserIds || '[]'),
+      applyUserIds: JSON.parse(item.applyUserIds || '[]'),
+      applyCopyUserIds: JSON.parse(item.applyCopyUserIds || '[]'),
+      meetingRoomDeviceIds: JSON.parse(item.meetingRoomDeviceIds || '[]'),
+      serviceStaffUserIds: JSON.parse(item.serviceStaffUserIds || '[]'),
+    }))
+    MSStore.setMeetingList(list)
+  }
+}
+getRoomList()
+
+onMounted(() => {
+  eventbus.$on('updateRoomList', () => {
+    getRoomList()
+  })
+
+  // 设置定时刷新，每10分钟刷新一次
+  timer.value = setInterval(
+    () => {
+      getRoomList()
+    },
+    10 * 60 * 1000
+  )
+})
+
+// 添加一个ref来保存定时器ID
+const timer = shallowRef<number | null>(null)
+
+onBeforeUnmount(() => {
+  eventbus.$off('updateRoomList')
+  // 组件销毁时清除定时器
+  if (timer.value) {
+    clearInterval(timer.value)
+    timer.value = null
+  }
 })
 
 const visible = ref(false)
@@ -73,7 +106,7 @@ const searchForm = ref<{
 })
 
 const computedRoomList = computed(() => {
-  return props.roomList.filter((item) => {
+  return roomList.value.filter((item) => {
     const isNameMatch = searchForm.value.name
       ? item.name.includes(searchForm.value.name)
       : true
@@ -95,9 +128,15 @@ const close = () => {
 
 onMounted(() => {
   eventbus.$on('openConferenceRoomItemList', openConferenceRoomItemList)
+  eventbus.$on('closeConferenceRoomItemList', () => {
+    nextTick(() => {
+      visible.value = false
+    })
+  })
 })
 onBeforeUnmount(() => {
   eventbus.$off('openConferenceRoomItemList')
+  eventbus.$off('closeConferenceRoomItemList')
 })
 </script>
 

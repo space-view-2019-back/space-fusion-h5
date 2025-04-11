@@ -271,22 +271,19 @@ import {
 import { uploadFileApi } from '@/api/sat-basic/file'
 import { selectUserListRES } from '@/api/sat-basic/types/UserModelTypes'
 import { hasAuth } from '@/directive/vAuth'
-import { useAppStore, useUserStore } from '@/store'
+import { useAppStore, useMeetingSystemStore, useUserStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 
-const props = defineProps({
-  meetingDeviceConfigList: {
-    type: Array as PropType<MeetingDeviceConfig[]>,
-    default: () => [],
-  },
-  userSelectList: {
-    type: Array as PropType<selectUserListRES>,
-    default: () => [],
-  },
-})
 const app = useAppStore()
+const MSStore = useMeetingSystemStore()
 
-const emit = defineEmits(['refresh'])
+const meetingDeviceConfigList = computed(() => {
+  return MSStore.meetingDeviceConfigList
+})
+
+const userSelectList = computed(() => {
+  return MSStore.userSelect
+})
 
 const visible = ref(false)
 
@@ -397,7 +394,7 @@ const handleSubmit = async () => {
         ElMessage.success('操作成功')
         visible.value = false
         resetForm()
-        emit('refresh')
+        eventbus.$emit('updateRoomList')
       }
     }
     loading.value = false

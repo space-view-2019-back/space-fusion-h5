@@ -1,13 +1,15 @@
 import dayjs from 'dayjs'
 
-import { ref } from 'vue'
+import { ref, shallowRef } from 'vue'
 
 import { defineStore } from 'pinia'
 
+import { MeetingDeviceConfig } from '@/api/oa-official-manage/meetingCommom'
+import { MeetingRoomItemTransform } from '@/api/oa-official-manage/types/meetingRoomType'
 import { store } from '@/store'
 
 export const useMeetingSystemStore = defineStore('meetingSystem', () => {
-  const userSelect = ref<any>([])
+  const userSelect = shallowRef<any>([])
   const setUserSelect = (data: any) => {
     userSelect.value = data
     setDepartmentList(
@@ -21,10 +23,9 @@ export const useMeetingSystemStore = defineStore('meetingSystem', () => {
     setUserNicknameMap(data)
   }
 
-  const departmentList = ref<any>([])
+  const departmentList = shallowRef<any>([])
   const setDepartmentList = (data: any) => {
     departmentList.value = data
-    console.log(data, '----data----111-----')
   }
 
   const userNicknameMap = ref<{ [key: string]: string }>({})
@@ -37,8 +38,8 @@ export const useMeetingSystemStore = defineStore('meetingSystem', () => {
     })
   }
 
-  const meetingList = ref<any>([])
-  const setMeetingList = (data: any) => {
+  const meetingList = ref<MeetingRoomItemTransform[]>([])
+  const setMeetingList = (data: MeetingRoomItemTransform[]) => {
     meetingList.value = data
   }
 
@@ -57,6 +58,11 @@ export const useMeetingSystemStore = defineStore('meetingSystem', () => {
     systemTime.value = data
   }
 
+  const meetingDeviceConfigList = shallowRef<MeetingDeviceConfig[]>([])
+  const setMeetingDeviceConfigList = (data: MeetingDeviceConfig[]) => {
+    meetingDeviceConfigList.value = data
+  }
+
   return {
     userSelect,
     setUserSelect,
@@ -72,6 +78,8 @@ export const useMeetingSystemStore = defineStore('meetingSystem', () => {
     setCurrentMeetingRoomTimeRange,
     systemTime,
     setSystemTime,
+    meetingDeviceConfigList,
+    setMeetingDeviceConfigList,
   }
 })
 
