@@ -132,7 +132,7 @@ const processInfo = ref<getSendDetailRES>({
 } as getSendDetailRES)
 const nodeId = ref('')
 const handleDetail = async (processId: string) => {
-  const res = await getSendDetailApi('', processId)
+  const res = await getSendDetailApi(processId)
   nodeId.value = processId
   if (res.status) {
     if (res.info.obj.files) {
