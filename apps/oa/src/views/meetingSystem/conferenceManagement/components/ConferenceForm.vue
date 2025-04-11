@@ -520,6 +520,7 @@ const rules: any = {
 
 const changeHostUserId = (val: any) => {
   props.form.hostUserId = val
+  console.log(val)
   props.form.meetingJoinUserIdsList = val
 }
 

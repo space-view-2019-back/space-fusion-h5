@@ -505,3 +505,26 @@ export enum UnionDebugType {
   NoRecord = 0, // 无记录
   ShenzhenAcademyDockingDebugging = 2, // 深研院对接联调
 }
+
+/**
+ * QueryMeetingExportToSendDTO
+ */
+export interface excelExportData {
+  /**
+   * 会议结束时间
+   */
+  endTime?: string
+  meetingStatusEnum?: MeetingStatusEnum
+  /**
+   * 会议开始时间
+   */
+  startTime?: string
+}
+
+export enum MeetingStatusEnum {
+  Cancel = 0,
+  ProcessCompleted = 1,
+  Processing = 20,
+  Reject = 30,
+  Submit = 99,
+}

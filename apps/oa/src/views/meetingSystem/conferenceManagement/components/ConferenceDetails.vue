@@ -251,6 +251,7 @@ const getSendDetail = async () => {
 const roomDetails = ref<MeetingRoomItemTransform>()
 
 const openConferenceDetails = async (data?: any) => {
+  resetForm()
   visible.value = true
   agreeType.value = ''
   examine.value = false

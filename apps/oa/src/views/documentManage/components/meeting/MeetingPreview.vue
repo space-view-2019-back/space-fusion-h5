@@ -46,6 +46,9 @@
       <!-- 会议室详情 -->
       <ConferenceFormDetails :form="processInfo.obj" />
       <!-- 审批进度 -->
+      <div class="item-title">
+        <div class="form-label">审批进度</div>
+      </div>
       <div class="p-[10px]" v-if="showExamine">
         <TimeLine class="p-[10px]">
           <TimerLineItem
@@ -670,6 +673,15 @@ const handleDing = async (nodeId: string | number) => {
       color: #f04631;
       border-bottom: 1px solid #f04631;
     }
+  }
+}
+
+.item-title {
+  margin-top: 10rem;
+  .form-label {
+    color: #27272a;
+    font-weight: bold;
+    font-size: var(--text-14);
   }
 }
 

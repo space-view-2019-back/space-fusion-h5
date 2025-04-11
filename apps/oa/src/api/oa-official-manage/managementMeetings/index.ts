@@ -2,6 +2,7 @@ import axios from '@/utils/request'
 
 import { MeetingVo } from '../types/meetingRoomType'
 import type {
+  excelExportData,
   GetMeetingListData,
   GetMeetingListRES,
   SaveMeetingData,
@@ -91,4 +92,13 @@ export const listAppointDateMeetingApi = (
       meetingRoomId,
     }
   )
+}
+
+/*
+ * 导出会议
+ */
+export const excelExportApi = (data: excelExportData) => {
+  return axios.postJson(`/oa-official-manage/meeting/excelExport`, data, {
+    responseType: 'blob',
+  })
 }

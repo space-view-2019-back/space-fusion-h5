@@ -51,7 +51,7 @@ export const useMeeting = (type: 'details' | 'initiate' = 'initiate') => {
       startTime: '', // 开始时间
       endTime: '', // 结束时间
       subject: '', // 会议名称
-      secretLevel: '', // 会议密级
+      secretLevel: '公开', // 会议密级
       doubleStreamType: DoubleStreamTypeEnum.NO_DOUBLE_STREAM, // 双流情况
       roomCount: 0, // 会议室数量
       szRoomInfo: '', // 深圳会议室信息
@@ -116,7 +116,7 @@ export const useMeeting = (type: 'details' | 'initiate' = 'initiate') => {
         startTime: '', // 开始时间
         endTime: '', // 结束时间
         subject: '', // 会议名称
-        secretLevel: '', // 会议密级
+        secretLevel: '公开', // 会议密级
         doubleStreamType: DoubleStreamTypeEnum.NO_DOUBLE_STREAM, // 双流情况
         roomCount: 0, // 会议室数量
         szRoomInfo: '', // 深圳会议室信息
@@ -202,9 +202,12 @@ export const useMeeting = (type: 'details' | 'initiate' = 'initiate') => {
       params.hostUserId = Array.isArray(params.hostUserId)
         ? params.hostUserId[params.hostUserId.length - 1]
         : params.hostUserId
-      params.meetingJoinUserIdsList = getLeafNodes(
-        params.meetingJoinUserIdsList
-      )
+
+      const list = getLeafNodes(params.meetingJoinUserIdsList)
+        .flat()
+        .filter((e) => e.length > 13)
+      params.meetingJoinUserIdsList = list
+
       params.meetingRoomId = MSStore.currentMeetingRoomId
       params.startTime = meetingForm.value.roomDetails.timeRange[0]
       params.endTime = meetingForm.value.roomDetails.timeRange[1]

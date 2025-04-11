@@ -62,9 +62,10 @@
           :disabled="type === 'update'"
           class="ml-auto max-w-1/2"
         >
-          <SelectOption label="绝密" value="绝密" />
-          <SelectOption label="机密" value="机密" />
+          <SelectOption label="公开" value="公开" />
+          <SelectOption label="内部" value="内部" />
           <SelectOption label="秘密" value="秘密" />
+          <SelectOption label="机密" value="机密" />
         </Select>
       </FormItem>
       <FormItem label="双流情况" prop="doubleStreamType" showType="dialog">
