@@ -63,7 +63,7 @@
         class="ml-auto !w-1/2"
         :clearable="true"
         :options="MSStore.userSelect"
-        :disabled="type === 'update'"
+        v-if="type != 'update'"
         tag-type="primary"
         :props="{
           multiple: true,
@@ -72,6 +72,15 @@
         :showAllLevels="false"
         :collapseTags="true"
       />
+      <div v-else class="ml-auto flex !w-1/2 flex-wrap justify-end gap-1">
+        <Tag
+          v-for="item in form.meetingJoinUserIdsList"
+          :key="item"
+          class="mr-2"
+        >
+          {{ MSStore.userNicknameMap[item] }}
+        </Tag>
+      </div>
     </FormItem>
     <!-- 协作人员 -->
     <FormItem label="协作人员" prop="collaboratorUserIds" showType="dialog">
@@ -124,7 +133,13 @@
         :max-collapse-tags="6"
         :showAllLevels="false"
         :collapseTags="true"
+        v-if="type != 'update'"
       />
+      <div v-else class="ml-auto flex !w-1/2 flex-wrap justify-end gap-1">
+        <Tag v-for="item in form.applyCopyUserIds" :key="item" class="mr-2">
+          {{ MSStore.userNicknameMap[item] }}
+        </Tag>
+      </div>
     </FormItem>
 
     <template v-for="(item, index) in meetingTemplate" :key="item.id">
@@ -288,6 +303,11 @@
           :value="DoubleStreamType.SendDoubleStream"
           border
         />
+        <Radio
+          label="收发双流"
+          :value="DoubleStreamType.ReceiveSendDoubleStream"
+          border
+        />
       </RadioGroup>
     </FormItem>
 
@@ -372,7 +392,7 @@
     </FormItem>
 
     <div v-if="form.whetherSuperiorLeadersVisit">
-      <ReceptionForm :form="form" />
+      <ReceptionForm :form="form" :type="type" />
     </div>
 
     <FormItem label="备注" prop="remark" showType="dialog">
@@ -406,6 +426,7 @@ import {
   RadioGroup,
   Select,
   SelectOption,
+  Tag,
 } from '@monorepo/ui'
 import { findCascadePaths } from '@monorepo/utils'
 
@@ -426,7 +447,7 @@ import {
   WarnWaysEnum,
 } from '@/api/oa-official-manage/types/meetingRoomType'
 import { selectUserListRES } from '@/api/sat-basic/types/UserModelTypes'
-import { useMeetingSystemStoreHook } from '@/store/modules/meetingSystem'
+import { useMeetingSystemStore } from '@/store/modules/meetingSystem'
 import eventbus from '@/utils/eventbus'
 import ConferenceRoomItem from '@/views/meetingSystem/conferenceRoomManagement/components/ConferenceRoomItem.vue'
 
@@ -442,7 +463,7 @@ const props = defineProps<{
   type?: 'update' | 'add'
 }>()
 
-const MSStore = useMeetingSystemStoreHook()
+const MSStore = useMeetingSystemStore()
 const formRef = ref<any>(null)
 const emit = defineEmits<{
   (e: 'changeRoomDetails', data: MeetingRoomItemTransform): void

@@ -40,9 +40,12 @@
   </el-cascader>
 
   <div
-    :class="{
-      'cascader-label': label,
-    }"
+    :class="[
+      {
+        'cascader-label': label,
+      },
+      containerClass,
+    ]"
     v-else
   >
     <div class="cascader-label-text" v-if="label">{{ label }}</div>
@@ -123,6 +126,7 @@ interface Props {
   tagType?: 'success' | 'info' | 'warning' | 'danger' | 'primary'
   validateEvent?: boolean
   label?: string
+  containerClass?: string
 }
 
 // 定义Emits类型
@@ -154,6 +158,7 @@ const props = withDefaults(defineProps<Props>(), {
   tagType: 'info',
   validateEvent: true,
   label: '',
+  containerClass: '',
 })
 
 // 定义emits

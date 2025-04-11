@@ -1,3 +1,5 @@
+import * as DD from 'dingtalk-jsapi'
+
 import { NavigationGuardNext, RouteLocationNormalized } from 'vue-router'
 
 import { ElMessage } from 'element-plus'
@@ -6,17 +8,25 @@ import { getToken } from '@monorepo/auth'
 import { NProgress } from '@monorepo/utils'
 
 import router from '@/router'
-import { useUserStore } from '@/store'
+import { useAppStore, useUserStore } from '@/store'
 
 export function setupPermission() {
   // 白名单路由
   const whiteList = ['/login']
-
   router.beforeEach(async (to, _, next) => {
     NProgress.start()
 
-    const hasToken = getToken()
+    let hasToken = getToken()
+    if (!hasToken) {
+      if (DD.env.platform !== 'notInDingTalk') {
+        // 如果在钉钉内 直接登录
+        const appStore = useAppStore()
+        console.log(1)
 
+        await appStore.DDLogin()
+        hasToken = getToken()
+      }
+    }
     if (hasToken) {
       if (to.path === '/login') {
         // 如果已登录，跳转到系统选择页
@@ -24,7 +34,7 @@ export function setupPermission() {
         NProgress.done()
       } else {
         const userStore = useUserStore()
-        if (userStore.userInfo && to.path === '/launcher') {
+        if (userStore.userInfo && to.path.includes('launcher')) {
           next()
           NProgress.done()
         } else {
@@ -41,9 +51,14 @@ export function setupPermission() {
               ElMessage.error('您没有访问权限，请联系管理员')
               return
             } else {
-              next({ path: '/launcher' })
+              next({
+                path: to.path.includes('launcher') ? to.path : '/launcher',
+              })
               NProgress.done()
-              ElMessage.info('请选择平台')
+              if (!to.path.includes('launcher/oa')) {
+                ElMessage.info('请选择平台')
+              }
+
               return
             }
           } catch (error) {

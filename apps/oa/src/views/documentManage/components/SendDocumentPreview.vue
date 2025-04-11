@@ -150,7 +150,7 @@
     </div>
 
     <!-- 审批进度 -->
-    <div class="p-[10px]">
+    <div class="p-[10px]" v-if="showExamine">
       <TimeLine class="p-[10px]">
         <TimerLineItem
           v-for="(item, index) in processInfo.processNodeList"
@@ -483,12 +483,14 @@ const props = withDefaults(
     processInfo: any
     nodeId: number | string
     confirmDialogWidth?: string
+    showExamine: boolean
   }>(),
   {
     visible: false,
     processInfo: () => ({ obj: {}, processNodeList: [] }),
     confirmDialogWidth: '30%',
     nodeId: '',
+    showExamine: true,
   }
 )
 const _visible = ref(false)

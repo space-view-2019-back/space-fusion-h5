@@ -1,3 +1,4 @@
+import * as DD from 'dingtalk-jsapi'
 import { cloneDeep } from 'lodash-es'
 
 import { ref, shallowRef } from 'vue'
@@ -7,6 +8,7 @@ import { defineStore } from 'pinia'
 import { clearToken, saveToken } from '@monorepo/auth'
 
 import { deptListApi } from '@/api/sat-basic/dept'
+import { dingSnsAuthApi } from '@/api/sat-basic/ding'
 import { deptListRES } from '@/api/sat-basic/types/deptModel'
 import { userInfoRES } from '@/api/sat-basic/types/UserModelTypes'
 import { doLoginByMobile, doLogout } from '@/api/sat-basic/UserModel'
@@ -133,6 +135,33 @@ export const useUserStore = defineStore('user', () => {
     })
   }
 
+  /**
+   * 钉钉登录
+   */
+  function DDLogin() {
+    return new Promise<void>((resolve, reject) => {
+      //进行钉钉登录操作
+      DD.ready(() => {
+        //获取登录一次性凭证
+        DD.runtime.permission
+          .requestAuthCode({
+            corpId: 'ding04fe3fbe9375715235c2f4657eb6378f', // 企业id
+          })
+          .then(async (ddRes) => {
+            const res = await dingSnsAuthApi(ddRes.code)
+            // @ts-ignore
+            // localStorage.setItem(TOKEN_KEY, res.info)
+            saveToken(res.info)
+            await getUserInfo()
+            resolve()
+          })
+          .catch((err) => {
+            reject()
+          })
+      })
+    })
+  }
+
   // 获取信息
   async function getUserInfo() {
     return new Promise<userInfoRES | number>((resolve, reject) => {
@@ -239,6 +268,7 @@ export const useUserStore = defineStore('user', () => {
 
   return {
     login,
+    DDLogin,
     logout,
     resetToken,
     userInfo,

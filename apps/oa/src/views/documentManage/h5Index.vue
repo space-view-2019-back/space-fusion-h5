@@ -7,6 +7,7 @@
         :visible="true"
         :processInfo="processInfo"
         :nodeId="nodeId"
+        :showExamine="showExamine"
         @preview="handlePreview"
         @apply-node-success="handleApplyNodeSuccess"
         confirmDialogWidth="90%"
@@ -122,6 +123,7 @@ const isLogin = ref(false)
 
 // 详情
 const templateType = ref(-1)
+
 // @ts-ignore
 const processInfo = ref<getSendDetailRES>({
   obj: {},
@@ -130,11 +132,14 @@ const processInfo = ref<getSendDetailRES>({
   templateType: 0,
 } as getSendDetailRES)
 const nodeId = ref('')
+const showExamine = ref(true)
 const handleDetail = async (processId: string) => {
   const res = await getSendDetailApi(processId)
-  // ElMessage.info(JSON.stringify(res))
   nodeId.value = processId
   if (res.status) {
+    if (!res.info) {
+      return
+    }
     if (res.info.obj.files) {
       if (typeof res.info.obj.files === 'string') {
         res.info.obj.files = JSON.parse(res.info.obj.files)
@@ -169,6 +174,12 @@ onBeforeMount(() => {
   const route = useRoute()
   const params = route.params
   nodeId.value = params.processId as string
+
+  if (params.sysId == '0') {
+    showExamine.value = false
+  } else {
+    showExamine.value = true
+  }
 })
 
 const handleApplyNodeSuccess = () => {

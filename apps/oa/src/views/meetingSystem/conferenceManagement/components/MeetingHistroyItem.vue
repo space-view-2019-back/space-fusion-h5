@@ -1,8 +1,19 @@
 <template>
   <div
-    class="meeting-histroy-item relative mb-[10px] flex min-h-[182px] items-center overflow-hidden bg-(--bg-page) px-[32px] py-[16px] text-white"
-    :class="{ 'itme-mark': getStatusTagType(meeting).status == 'end' }"
+    class="relative mb-[10px] flex min-h-[182px] items-center overflow-hidden bg-(--bg-page) px-[32px] py-[16px] text-white"
+    :class="{
+      'meeting-histroy-item': !appStore.isMobile,
+      '!min-h-0 !px-[8px] !py-[6px]': appStore.isMobile,
+    }"
   >
+    <div
+      class="itme-mark"
+      v-if="
+        getStatusTagType(meeting).status == 'end' ||
+        getStatusTagType(meeting).status == 'warning'
+      "
+    ></div>
+
     <div
       class="inline-flex w-full items-center justify-center gap-3"
       @click="handleMobileDetail"
@@ -27,9 +38,15 @@
                 class="text-Text-Primary justify-center font-['MiSans_VF'] text-base leading-normal font-bold text-(--text-primary)"
               >
                 {{ meeting.subject }}
+                <span class="align-top">
+                  {{ meeting.whetherInSecret ? '▲' : '' }}
+                </span>
+                <span class="align-top">
+                  {{ meeting.whetherVideo ? '★' : '' }}
+                </span>
               </div>
             </div>
-            <div class="inline-flex items-center justify-center gap-2">
+            <div class="justify-left inline-flex flex-wrap items-center gap-2">
               <div
                 class="text-Text-Regular justify-center font-['MiSans_VF'] text-sm leading-snug whitespace-nowrap text-(--text-regular)"
               >
@@ -50,7 +67,7 @@
               <div
                 class="text-Text-Regular justify-center font-['MiSans_VF'] text-sm leading-snug text-(--text-regular)"
               >
-                {{ meeting.meetingLocation }}
+                {{ meeting.meetingRoomName }} ({{ meeting.meetingLocation }})
               </div>
             </div>
             <div class="inline-flex flex-wrap items-start justify-start gap-3">
@@ -94,7 +111,7 @@
               </div>
             </div>
             <div
-              class="inline-flex items-center justify-start gap-3"
+              class="hidden-xs-only inline-flex flex-wrap items-center justify-start gap-3"
               :key="meeting.id"
             >
               <Tag
@@ -344,8 +361,8 @@ const handleMobileDetail = () => {
     width: 100%;
     height: 100%;
     background-color: var(--text-placeholder);
-    opacity: 0.4;
-    z-index: 9;
+    opacity: 0.2;
+    z-index: 2;
     pointer-events: none;
   }
 }
@@ -357,12 +374,12 @@ const handleMobileDetail = () => {
     content: '';
     position: absolute;
     top: 50%;
-    left: -56px;
-    width: 80px;
+    left: -20px;
+    width: 40px;
     height: 50%;
     transform: translateY(-50%);
     background-color: var(--fill-dark);
-    z-index: 9;
+    z-index: 1;
     border-radius: 50%;
     pointer-events: none;
     opacity: 1;
@@ -372,12 +389,12 @@ const handleMobileDetail = () => {
     content: '';
     position: absolute;
     top: 50%;
-    right: -56px;
-    width: 80px;
+    right: -20px;
+    width: 40px;
     height: 50%;
     transform: translateY(-50%);
     background-color: var(--fill-dark);
-    z-index: 9;
+    z-index: 1;
     border-radius: 50%;
     pointer-events: none;
     opacity: 1;

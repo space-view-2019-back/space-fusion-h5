@@ -25,7 +25,7 @@ export const constantRoutes: RouteRecordRaw[] = [
     meta: { hidden: true },
   },
   {
-    path: '/launcher',
+    path: '/launcher/:sysCode?',
     component: () => import('@/views/systemSelect/index.vue'),
     meta: { hidden: true },
   },

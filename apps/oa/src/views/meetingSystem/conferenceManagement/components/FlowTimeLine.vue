@@ -247,8 +247,24 @@
       </TimeLine>
     </div>
 
-    <div v class="mb-[50px]" id="examine" v-if="processInfo.nodeId">
-      <div class="form-value mb-[10px] items-center">审批意见</div>
+    <div
+      v
+      class="mb-[50px]"
+      id="examine"
+      v-if="processInfo.nodeId && agreeType"
+    >
+      <div class="form-value mb-[10px] items-center">
+        <span class="text-[#f04631]" v-if="agreeType == ProcessStatus.REJECTED">
+          拒绝
+        </span>
+        <span
+          class="text-[#3cff00]"
+          v-if="agreeType == ProcessStatus.COMPLETED"
+        >
+          同意
+        </span>
+        审批意见
+      </div>
       <div>
         <Input v-model="form.comment" :rows="2" type="textarea" />
       </div>
@@ -278,6 +294,7 @@ const props = withDefaults(
     templateList: any[]
     visible: boolean
     processInfo: any
+    agreeType: number
   }>(),
   {
     templateList: () => [],

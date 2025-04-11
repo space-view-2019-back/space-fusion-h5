@@ -2,17 +2,20 @@
   <div class="bg-(--bg-page)">
     <div
       class="conference-search-form flex min-h-16 w-full flex-wrap items-center gap-4 px-4 py-[7px]"
+      v-auto-animate
     >
-      <div class="flex flex-wrap items-center gap-4">
+      <div class="flex flex-wrap items-center gap-4" v-if="!isExpand">
         <Input
           v-model="form.topic"
           class="mr-[32px]"
-          style="width: 220px"
+          :class="{ '!mr-0 !w-full': appStore.isMobile }"
           clearable
+          style="width: 220px"
           placeholder="请输入"
         >
           <template #prepend>会议主题</template>
         </Input>
+
         <DatePicker
           label="会议时间"
           v-model="form.date"
@@ -22,6 +25,7 @@
           end-placeholder="会议结束时间"
           class="mr-[32px] w-[220px]"
           style="width: 300px"
+          :class="{ '!mr-0 !w-full': appStore.isMobile }"
           value-format="YYYY-MM-DD"
           format="YYYY-MM-DD"
           clearable
@@ -40,6 +44,10 @@
           placeholder="参会人员"
           :max-collapse-tags="1"
           class="mr-[32px] w-[240px]"
+          :class="{ '!mr-0 !w-full': appStore.isMobile }"
+          :containerClass="
+            appStore.isMobile ? '!mr-0 !w-full overflow-hidden' : ''
+          "
           :props="{
             multiple: true,
           }"
@@ -55,31 +63,51 @@
           collapse-tags
           filterable
           multiple
+          :class="{ '!mr-0 !w-full': appStore.isMobile }"
           :options="statusOptions"
         >
           <template #prefix>会议状态</template>
         </SelectV2>
       </div>
 
-      <Button type="info" class="ml-auto">会表发送</Button>
-      <Button class="ml-[8px]" type="primary" @click="openInitiateConference">
-        发起会议
-      </Button>
-      <Button type="info" class="ml-[8px]">数据导出</Button>
+      <!-- <Button type="info" class="ml-auto">会表发送</Button> -->
+      <div class="flex flex-1 justify-end">
+        <!-- <Button class="ml-[8px]" @click="toggleExpand" v-if="appStore.isMobile">
+          {{ isExpand ? '展开' : '收起' }}
+        </Button> -->
+        <div
+          class="mr-[20px] flex w-[100px] items-center justify-center"
+          v-if="appStore.isMobile"
+          @click="toggleExpand"
+        >
+          <span :class="{ 'rotate-180': isExpand }" class="transition-all">
+            <el-icon size="15"><ArrowDownBold size="40" /></el-icon>
+          </span>
+        </div>
+
+        <Button class="ml-[8px]" type="primary" @click="openInitiateConference">
+          发起会议
+        </Button>
+      </div>
+      <!-- <Button type="info" class="ml-[8px]">数据导出</Button> -->
     </div>
 
     <div
-      class="conference-table-herder flex h-[38px] w-full items-center rounded-t-2xl bg-(--fill-base) px-3"
+      class="conference-table-herder flex h-[38px] w-full items-center justify-between rounded-t-2xl bg-(--fill-base) px-3"
     >
-      <span class="whitespace-nowrap">显示选项：</span>
-      <Checkbox class="ml-2" v-model="form.whetherAboutMe" label="与我相关" />
+      <div class="flex items-center">
+        <span class="whitespace-nowrap">显示选项：</span>
+        <Checkbox class="ml-2" v-model="form.whetherAboutMe" label="与我相关" />
+        <Checkbox class="" v-model="form.boss" label="领导参会" />
+      </div>
 
-      <Checkbox class="" v-model="form.boss" label="领导参会" />
+      <div>会议涉密 ▲，视频会议 ★</div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
+import { ArrowDownBold } from '@element-plus/icons-vue'
 import dayjs from 'dayjs'
 
 import { onBeforeMount, ref, watch } from 'vue'
@@ -95,12 +123,20 @@ import {
   SelectV2,
 } from '@monorepo/ui'
 
+import { useAppStore } from '@/store'
 import { useMeetingSystemStore } from '@/store/modules/meetingSystem'
 import eventbus from '@/utils/eventbus'
 
 import { useLockMeeting } from '../hooks/lockMeeting'
 
 const MSStore = useMeetingSystemStore()
+const appStore = useAppStore()
+
+// 展开收起
+const isExpand = ref(false)
+const toggleExpand = () => {
+  isExpand.value = !isExpand.value
+}
 
 const form = ref({
   // 一个月
@@ -112,7 +148,7 @@ const form = ref({
   endTime: '',
   topic: '',
   meetingJoinUserIdsList: [],
-  statusShowEnums: [],
+  statusShowEnums: ['0', '1', '30', '201', '202', '203'],
   chargeDeptId: '',
   whetherAboutMe: true,
   boss: false,

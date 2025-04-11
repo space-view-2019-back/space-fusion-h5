@@ -9,6 +9,7 @@
         <Input
           v-model="form.meetingReceptionDTO.hostUnit"
           placeholder="请输入接待单位"
+          :disabled="type === 'update'"
           class="ml-auto !w-1/2"
         />
       </FormItem>
@@ -21,6 +22,7 @@
           v-model="form.meetingReceptionDTO.receptionPerson"
           placeholder="请输入接待人员"
           class="ml-auto !w-1/2"
+          :disabled="type === 'update'"
         />
       </FormItem>
       <FormItem
@@ -33,6 +35,7 @@
           v-model="form.meetingReceptionDTO.visitReason"
           placeholder="请输入来访事由"
           class="ml-auto !w-1/2"
+          :disabled="type === 'update'"
         />
       </FormItem>
       <FormItem
@@ -45,6 +48,7 @@
           v-model="form.meetingReceptionDTO.visitorUnit"
           placeholder="请输入来访单位"
           class="ml-auto !w-1/2"
+          :disabled="type === 'update'"
         />
       </FormItem>
       <FormItem
@@ -57,6 +61,7 @@
           v-model="form.meetingReceptionDTO.visitorName"
           placeholder="请输入来访人员"
           class="ml-auto !w-1/2"
+          :disabled="type === 'update'"
         />
       </FormItem>
 
@@ -73,6 +78,7 @@
           placeholder="请选择来访时间"
           format="YYYY-MM-DD HH:mm:ss"
           value-format="YYYY-MM-DD HH:mm:ss"
+          :disabled="type === 'update'"
         />
       </FormItem>
       <FormItem
@@ -85,6 +91,7 @@
           v-model="form.meetingReceptionDTO.receptionLocation"
           placeholder="例如：深圳卫星大厦二楼展厅、三楼第一会议室"
           class="ml-auto !w-1/2"
+          :disabled="type === 'update'"
         />
       </FormItem>
     </div>
@@ -114,6 +121,7 @@ const MSStore = useMeetingSystemStoreHook()
 
 const props = defineProps<{
   form: SaveMeetingData
+  type?: 'update' | 'add'
 }>()
 </script>
 

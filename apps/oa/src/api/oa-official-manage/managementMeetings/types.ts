@@ -285,6 +285,7 @@ export enum DoubleStreamType {
   NoDoubleStream = 0, // 不双流
   ReceiveDoubleStream = 1, // 接收双流
   SendDoubleStream = 2, // 发送双流
+  ReceiveSendDoubleStream = 3, // 发送双流
 }
 
 /**

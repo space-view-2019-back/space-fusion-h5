@@ -6,6 +6,7 @@
     :format="format"
     :type="type"
     :disabled-date="disabledDate"
+    :disabled="disabled"
     :readonly="readonly"
     :value-format="valueFormat"
     :placeholder="placeholder"
@@ -51,6 +52,7 @@
       :format="format"
       :type="type"
       :disabled-date="disabledDate"
+      :disabled="disabled"
       :readonly="readonly"
       :value-format="valueFormat"
       :placeholder="placeholder"
@@ -101,6 +103,7 @@ type Props = Partial<DatePickerProps> & {
   type?: 'date' | 'datetime' | 'daterange' | 'datetimerange'
   format?: string
   valueFormat?: string
+  disabled?: boolean
   placeholder?: string
   startPlaceholder?: string
   endPlaceholder?: string

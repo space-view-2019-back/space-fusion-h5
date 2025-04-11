@@ -31,22 +31,22 @@
         </div>
 
         <!-- 发起人部门 -->
-        <div class="flex-1 text-center">
+        <div class="flex-1.5 text-center">
           <div class="label">发起人部门</div>
-          <div class="value">{{ processInfo.department }}</div>
+          <div class="value !px-14">{{ processInfo.department }}</div>
         </div>
 
         <!-- 流程版本号 -->
-        <div class="flex-1 text-center">
+        <!-- <div class="flex-1 text-center">
           <div class="label">流程版本号</div>
           <div class="value">--</div>
-        </div>
+        </div> -->
       </div>
 
       <!-- 会议室详情 -->
       <ConferenceFormDetails :form="processInfo.obj" />
       <!-- 审批进度 -->
-      <div class="p-[10px]">
+      <div class="p-[10px]" v-if="showExamine">
         <TimeLine class="p-[10px]">
           <TimerLineItem
             v-for="(item, index) in processInfo.processNodeList"
@@ -296,7 +296,7 @@
           <Button
             @click="handleApplyNode"
             type="primary"
-            :disabled="!form.comment"
+            :disabled="!isAgree"
             v-if="isAgree"
           >
             提交
@@ -382,12 +382,14 @@ const props = withDefaults(
     processInfo: any
     nodeId: string | number
     confirmDialogWidth?: string
+    showExamine: boolean
   }>(),
   {
     visible: false,
     processInfo: () => ({ obj: {}, processNodeList: [] }),
     nodeId: '',
     confirmDialogWidth: '30%',
+    showExamine: true,
   }
 )
 
@@ -608,6 +610,7 @@ const handleDing = async (nodeId: string | number) => {
 .treat-info {
   .header-status {
     border: 1px solid #d4d7de;
+    border-right: none;
 
     .label {
       height: 40px;
