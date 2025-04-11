@@ -1,11 +1,15 @@
 import dayjs from 'dayjs'
+import { uniqBy } from 'lodash-es'
 
 import { ref, shallowRef } from 'vue'
 
 import { defineStore } from 'pinia'
 
 import { MeetingDeviceConfig } from '@/api/oa-official-manage/meetingCommom'
-import { MeetingRoomItemTransform } from '@/api/oa-official-manage/types/meetingRoomType'
+import {
+  MeetingRoomItemTransform,
+  MeetingVo,
+} from '@/api/oa-official-manage/types/meetingRoomType'
 import { store } from '@/store'
 
 export const useMeetingSystemStore = defineStore('meetingSystem', () => {
@@ -43,6 +47,21 @@ export const useMeetingSystemStore = defineStore('meetingSystem', () => {
     meetingList.value = data
   }
 
+  const updateMeetingVoList = (list: MeetingVo[]) => {
+    list.forEach((item) => {
+      const findRoom = meetingList.value.find(
+        (i) => i.id === item.meetingRoomId
+      )
+      if (findRoom) {
+        const newMeetingVoList: MeetingVo[] = [
+          ...findRoom.meetingVoList,
+          ...list,
+        ]
+        findRoom.meetingVoList = uniqBy(newMeetingVoList, 'id')
+      }
+    })
+  }
+
   const currentMeetingRoomId = ref<string>('')
   const setCurrentMeetingRoomId = (data: string) => {
     currentMeetingRoomId.value = data
@@ -72,6 +91,7 @@ export const useMeetingSystemStore = defineStore('meetingSystem', () => {
     setUserNicknameMap,
     meetingList,
     setMeetingList,
+    updateMeetingVoList,
     currentMeetingRoomId,
     setCurrentMeetingRoomId,
     currentMeetingRoomTimeRange,

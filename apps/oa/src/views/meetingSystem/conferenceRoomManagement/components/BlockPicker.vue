@@ -144,6 +144,7 @@ import { ElMessage } from 'element-plus'
 
 import { Button, DatePicker, Tag } from '@monorepo/ui'
 
+import { listAppointDateMeetingApi } from '@/api/oa-official-manage/managementMeetings'
 import { useMeetingSystemStore } from '@/store/modules/meetingSystem'
 import eventbus from '@/utils/eventbus'
 
@@ -318,10 +319,21 @@ const selectTab = (index) => {
 }
 
 // 日期选择事件
-const onDateSelected = () => {
+const onDateSelected = async () => {
   selectedTabIndex.value = -1 // 自定义日期不在预设选项卡中
+  await listAppointDateMeeting(selectedDate.value, props.roomDetails.id)
   updateMockData()
   resetSelection()
+}
+
+const listAppointDateMeeting = async (appointDate, meetingRoomId) => {
+  const { status, info } = await listAppointDateMeetingApi(
+    appointDate,
+    meetingRoomId
+  )
+  if (status) {
+    meetingSystemStore.updateMeetingVoList(info)
+  }
 }
 
 // 检查时间槽是否已过期不可选择

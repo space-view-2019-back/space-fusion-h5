@@ -58,7 +58,7 @@
                 >
                   <span class="text-[#e6a23c]">处理中</span>
                   <Button
-                    @click="handleDing(item.nodeId)"
+                    @click="handleDing(item)"
                     type="primary"
                     :link="true"
                     class="mt-0 ml-[10px] !p-[0]"
@@ -205,7 +205,7 @@
                       <div class="text-[#e6a23c]">处理中</div>
                       <div class="flex justify-center">
                         <Button
-                          @click="handleDing(user.nodeId)"
+                          @click="handleDing(user)"
                           type="primary"
                           :link="true"
                           class="mt-0 !p-[0]"
@@ -317,7 +317,13 @@ const getColor = (nodeStatus: number) => {
   return ProcessNodeColorMap[nodeStatus as keyof typeof ProcessNodeColorMap]
 }
 
-const handleDing = async (nodeId: string | number) => {
+const handleDing = async (node: any) => {
+  let nodeId = ''
+  if (node.handleInfos) {
+    nodeId = node.handleInfos[0].nodeId
+  } else {
+    nodeId = node.id
+  }
   const res = await sendDingApi(nodeId)
   if (res.status) {
     ElMessage.success('已发送钉钉通知')

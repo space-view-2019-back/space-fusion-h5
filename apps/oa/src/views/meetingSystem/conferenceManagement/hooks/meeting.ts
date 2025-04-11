@@ -1,3 +1,4 @@
+import dayjs from 'dayjs'
 import { cloneDeep } from 'lodash-es'
 
 import { onBeforeMount, ref } from 'vue'
@@ -211,8 +212,14 @@ export const useMeeting = (type: 'details' | 'initiate' = 'initiate') => {
       const { status } = await saveMeetingApi(params)
       if (status) {
         ElMessage.success('发起会议成功')
-        eventbus.$emit('updateRoomList')
+        // eventbus.$emit('updateRoomList')
+        eventbus.$emit('updateRoomList', {
+          appointDate: dayjs(params.startTime).format('YYYY-MM-DD'),
+          meetingRoomId: params.meetingRoomId,
+        })
         eventbus.$emit('resetBlockPicker')
+        MSStore.setCurrentMeetingRoomId('')
+        MSStore.setCurrentMeetingRoomTimeRange([])
         fun?.()
       }
     } catch (error) {

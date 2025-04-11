@@ -23,7 +23,18 @@
       </div>
       <Popover placement="bottom-end" trigger="hover">
         <template #reference>
-          <img class="h-full w-[37px] p-1" :src="avatarUrl" />
+          <!-- <img class="h-full w-[37px] p-1" :src="avatarUrl" /> -->
+          <img
+            v-if="userStore.userInfo?.avatar"
+            :src="userStore.userInfo?.avatar"
+            class="h-[37px] w-[37px] cursor-pointer rounded-full"
+          />
+          <div
+            v-else
+            class="flex h-[37px] w-[37px] cursor-pointer items-center justify-center rounded-full bg-(--primary-color) text-sm font-bold text-(--text-primary)"
+          >
+            {{ userStore.userInfo?.username?.slice(0, 1) }}
+          </div>
         </template>
         <template #default>
           <Button text @click="handleLogout">退出系统</Button>
@@ -68,7 +79,7 @@
                 </div>
               </div>
             </div>
-            <SvgIcon icon-class="arrow-right" size="48px" />
+            <SvgIcon icon-class="arrow-right" size="42px" />
           </div>
         </div>
       </div>

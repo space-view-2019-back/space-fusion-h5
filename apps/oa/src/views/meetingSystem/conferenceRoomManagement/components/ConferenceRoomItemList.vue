@@ -31,6 +31,7 @@ import {
 
 import { Dialog } from '@monorepo/ui'
 
+import { listAppointDateMeetingApi } from '@/api/oa-official-manage/managementMeetings'
 import { listPageApi } from '@/api/oa-official-manage/meetingRoom'
 import { useMeetingSystemStore } from '@/store'
 import eventbus from '@/utils/eventbus'
@@ -66,9 +67,15 @@ const getRoomList = async () => {
 getRoomList()
 
 onMounted(() => {
-  eventbus.$on('updateRoomList', () => {
-    getRoomList()
-  })
+  eventbus.$on(
+    'updateRoomList',
+    async (data?: { appointDate: string; meetingRoomId: string }) => {
+      await getRoomList()
+      if (data) {
+        listAppointDateMeeting(data.appointDate, data.meetingRoomId)
+      }
+    }
+  )
 
   // 设置定时刷新，每10分钟刷新一次
   timer.value = setInterval(
@@ -78,6 +85,19 @@ onMounted(() => {
     10 * 60 * 1000
   )
 })
+
+const listAppointDateMeeting = async (
+  appointDate: string,
+  meetingRoomId: string
+) => {
+  const { status, info } = await listAppointDateMeetingApi(
+    appointDate,
+    meetingRoomId
+  )
+  if (status) {
+    MSStore.updateMeetingVoList(info)
+  }
+}
 
 // 添加一个ref来保存定时器ID
 const timer = shallowRef<number | null>(null)

@@ -76,10 +76,19 @@
     >
       <template #default>
         <div class="flex border-b border-(--border-dark) pt-2 pb-3">
-          <img src="@/assets/images/avatar.png" class="inline-block h-9 w-9" />
+          <!-- <img src="@/assets/images/avatar.png" class="inline-block h-9 w-9" /> -->
+          <img
+            v-if="userStore.userInfo?.avatar"
+            :src="userStore.userInfo?.avatar"
+            class="h-9 w-9 cursor-pointer rounded-full"
+          />
           <div
-            class="logout-right w-full overflow-hidden transition-all duration-300"
+            v-else
+            class="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-(--primary-color) font-bold text-(--text-primary)"
           >
+            {{ userStore.userInfo?.username?.slice(0, 1) }}
+          </div>
+          <div class="logout-right overflow-hidden transition-all duration-300">
             <div class="mt-0 flex flex-1 flex-nowrap justify-between">
               <span
                 class="ml-2 truncate text-xs whitespace-nowrap text-(--text-primary)"
@@ -106,7 +115,18 @@
         </div>
       </template>
       <template #reference>
-        <img :src="avatarUrl" class="h-9 w-9 cursor-pointer rounded-full" />
+        <!-- <img :src="avatarUrl" class="h-9 w-9 cursor-pointer rounded-full" /> -->
+        <img
+          v-if="userStore.userInfo?.avatar"
+          :src="userStore.userInfo?.avatar"
+          class="h-9 w-9 cursor-pointer rounded-full"
+        />
+        <div
+          v-else
+          class="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-(--primary-color) font-bold text-(--text-primary)"
+        >
+          {{ userStore.userInfo?.username?.slice(0, 1) }}
+        </div>
       </template>
     </Popover>
   </div>

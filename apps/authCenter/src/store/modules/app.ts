@@ -41,7 +41,6 @@ export const useAppStore = defineStore('app', () => {
           })
           .then(async (ddRes) => {
             const res = await dingSnsAuthApi(ddRes.code)
-            alert(res.info)
             // @ts-ignore
             saveToken(res.info)
             resolve()

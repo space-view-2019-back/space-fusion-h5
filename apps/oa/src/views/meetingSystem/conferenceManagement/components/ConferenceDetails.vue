@@ -291,10 +291,12 @@ const openConferenceDetails = async (data?: any) => {
           form.value[key] = []
         }
       } else if (parseDatas.includes(key)) {
-        if (key == 'warnWays' && data[key] && !data[key].includes('\\')) {
-          form.value[key] = data[key]
-        } else if (data[key]) {
-          form.value[key] = JSON.parse(data[key])
+        if (data[key]) {
+          try {
+            form.value[key] = JSON.parse(data[key])
+          } catch (error) {
+            form.value[key] = data[key]
+          }
         }
       } else if (data[key] !== undefined) {
         if (data[key]) {

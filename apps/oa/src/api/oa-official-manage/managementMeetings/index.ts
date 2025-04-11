@@ -1,5 +1,6 @@
 import axios from '@/utils/request'
 
+import { MeetingVo } from '../types/meetingRoomType'
 import type {
   GetMeetingListData,
   GetMeetingListRES,
@@ -74,4 +75,20 @@ export const getSystemTimeApi = () => {
  */
 export const removeProcessApi = (dataId: string | number) => {
   return axios.post(`/oa-official-manage/process/remove?dataId=${dataId}`, {})
+}
+
+/**
+ * 删除流程
+ */
+export const listAppointDateMeetingApi = (
+  appointDate: string,
+  meetingRoomId: string
+) => {
+  return axios.postJson<MeetingVo[]>(
+    `/oa-official-manage/meeting/listAppointDateMeeting`,
+    {
+      appointDate,
+      meetingRoomId,
+    }
+  )
 }

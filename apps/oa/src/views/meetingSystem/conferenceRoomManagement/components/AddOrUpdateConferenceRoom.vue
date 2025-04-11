@@ -16,7 +16,9 @@
       >
         <FormItem label="会议室头像" required prop="pic" showType="dialog">
           <!-- 格式限制为JPG/PNG/JPEG格式，大小不能超过2MB -->
-          <div class="flex h-[150px] w-full items-center justify-end">
+          <div
+            class="ml-auto flex h-[150px] w-[300px] items-center justify-end"
+          >
             <img
               v-if="fileList.length == 0 && form.pic"
               :src="form.pic"
@@ -25,23 +27,29 @@
             <Upload
               v-if="hasEditAuth"
               ref="uploadRef"
-              class="ml-4 max-w-1/2"
+              class="ml-4 !w-1/2"
+              :class="{
+                'custom-upload-container-active': fileList.length > 0,
+                'custom-upload-container': fileList.length === 0,
+              }"
               v-model:file-list="fileList"
               :multiple="false"
               :accept="'.jpg,.png,.jpeg'"
               list-type="picture-card"
               :auto-upload="false"
               buttonText="点击上传"
-              :limit="1"
+              :limit="2"
               @change="handleChange"
               @remove="handleRemove"
             />
             <Button
-              type="primary"
+              link
+              type="danger"
+              class="remove-btn"
               @click="handleRemove"
               v-if="fileList.length > 0"
             >
-              清除
+              <SvgIcon icon-class="remove" size="20px" />
             </Button>
           </div>
         </FormItem>
@@ -492,14 +500,15 @@ const handleChange = (file: any) => {
   }
   if (file.size / 1024 / 1024 > 2) {
     ElMessage.error('会议室头像大小不能超过2MB!')
-    fileList.value = []
-    setTimeout(() => {
-      uploadRef.value?.clearFiles()
-    }, 50)
+    handleRemove()
     return
   }
-  fileList.value = []
-  fileList.value.push(file)
+  handleRemove()
+
+  setTimeout(() => {
+    fileList.value = []
+    fileList.value.push(file)
+  }, 300)
 }
 
 const handleRemove = () => {
@@ -539,5 +548,37 @@ defineExpose({
   .el-upload-list__item-actions {
     display: none !important;
   }
+}
+:deep(.custom-upload-container) {
+  position: relative;
+  padding-left: 60px;
+  padding-top: 10px;
+}
+:deep(.custom-upload-container-active) {
+  position: relative;
+  padding-left: 60px;
+  padding-top: 10px;
+  .el-upload--picture-card {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    &:hover {
+      opacity: 1;
+      transition: opacity 0.3s ease;
+    }
+  }
+}
+.remove-btn {
+  transition: all 0.3s ease;
+  position: absolute;
+  top: 26px;
+  right: -10px;
+  z-index: 1;
+  padding: 0px !important;
+  background-color: #fff !important;
 }
 </style>
