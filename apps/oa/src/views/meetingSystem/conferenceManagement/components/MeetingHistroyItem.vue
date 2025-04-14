@@ -235,12 +235,6 @@ const isDisabledCancelMeeting = computed(() => {
   if (props.meeting.createUserId != User.userInfo?.userId) {
     return true
   }
-  if (getStatusTagType(props.meeting).status == 'end') {
-    return true
-  }
-  if (props.meeting.status == '20') {
-    return true
-  }
   if (props.meeting.status == '30') {
     return true
   }
@@ -256,14 +250,14 @@ const handleCancelMeeting = () => {
     ElMessage.warning('非本人发起的会议不能取消')
     return
   }
-  if (getStatusTagType(props.meeting).status == 'end') {
-    ElMessage.warning('会议已结束')
-    return
-  }
-  if (props.meeting.status == '20') {
-    ElMessage.warning('会议已审批完成无法取消')
-    return
-  }
+  // if (getStatusTagType(props.meeting).status == 'end') {
+  //   ElMessage.warning('会议已结束')
+  //   return
+  // }
+  // if (props.meeting.status == '20') {
+  //   ElMessage.warning('会议已审批完成无法取消')
+  //   return
+  // }
   if (props.meeting.status == '30') {
     ElMessage.warning('会议已审批已拒绝')
     return

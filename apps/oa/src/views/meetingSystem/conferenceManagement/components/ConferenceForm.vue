@@ -31,11 +31,25 @@
         :disabled="type === 'update'"
       />
     </FormItem>
+    <FormItem
+      v-if="showType === 'h5'"
+      label="会议状态"
+      required
+      prop="meetingJoinUserIdsList"
+      showType="dialog"
+    >
+      <div class="ml-auto flex !w-1/2 flex-wrap justify-end gap-1">
+        <Tag effect="plain" :type="getStatusTagType(form).type as any">
+          {{ getStatusTagType(form).lable }}
+        </Tag>
+      </div>
+    </FormItem>
     <FormItem label="主持人" required prop="hostUserId" showType="dialog">
       <Cascader
         :model-value="form.hostUserId"
         @change="changeHostUserId"
         filterable
+        v-if="type != 'update'"
         placeholder="请选择参会人"
         class="ml-auto !w-1/2"
         :clearable="true"
@@ -47,6 +61,12 @@
         :showAllLevels="false"
         :collapseTags="true"
       />
+
+      <div v-else class="ml-auto flex !w-1/2 flex-wrap justify-end gap-1">
+        <Tag class="mr-2">
+          {{ MSStore.userNicknameMap[form.hostUserId] }}
+        </Tag>
+      </div>
     </FormItem>
     <!-- 参会人员 -->
     <FormItem
@@ -85,6 +105,7 @@
     <!-- 协作人员 -->
     <FormItem label="协作人员" prop="collaboratorUserIds" showType="dialog">
       <Cascader
+        v-if="type != 'update'"
         v-model="form.collaboratorUserIds"
         filterable
         placeholder="请选择协作人员"
@@ -100,9 +121,17 @@
         :showAllLevels="false"
         :collapseTags="true"
       />
+
+      <div v-else class="ml-auto flex !w-1/2 flex-wrap justify-end gap-1">
+        <Tag v-for="item in form.collaboratorUserIds" :key="item" class="mr-2">
+          {{ MSStore.userNicknameMap[item] }}
+        </Tag>
+        <span v-if="!form.collaboratorUserIds?.length">无</span>
+      </div>
     </FormItem>
     <FormItem label="承办部门" required prop="chargeDeptId" showType="dialog">
       <Select
+        v-if="type != 'update'"
         v-model="form.chargeDeptId"
         placeholder="请选择或输入"
         class="ml-auto !w-1/2"
@@ -115,6 +144,16 @@
           :label="item.label"
         />
       </Select>
+
+      <div v-else class="ml-auto flex !w-1/2 flex-wrap justify-end gap-1">
+        <Tag class="mr-2">
+          {{
+            MSStore.departmentList.find(
+              (item: any) => item.value == form.chargeDeptId
+            )?.label
+          }}
+        </Tag>
+      </div>
     </FormItem>
     <!-- 抄送人员 -->
     <FormItem label="抄送人员" prop="applyCopyUserIds" showType="dialog">
@@ -328,12 +367,16 @@
       />
     </FormItem>
 
-    <FormItem label="会议室" prop="meetingRoomId" required>
+    <FormItem
+      label="会议室"
+      prop="meetingRoomId"
+      required
+      v-if="!type || type == 'add'"
+    >
       <Button
         type="primary"
         class="ml-auto"
         @click="openConferenceRoomItemList"
-        :disabled="type === 'update'"
       >
         {{ form.meetingRoomId ? '点击重选' : '请选择' }}
       </Button>
@@ -452,6 +495,7 @@ import eventbus from '@/utils/eventbus'
 import ConferenceRoomItem from '@/views/meetingSystem/conferenceRoomManagement/components/ConferenceRoomItem.vue'
 
 import { NodeType, WarnWaysMap } from '../enum/index'
+import { getStatusTagType } from '../hooks'
 import ReceptionForm from './ReceptionForm.vue'
 import UniteForm from './UniteForm.vue'
 
@@ -461,6 +505,7 @@ const props = defineProps<{
   roomdata?: any
   conferenceRoomItemType?: 'Details' | 'Form' | ''
   type?: 'update' | 'add'
+  showType?: 'h5' | ''
 }>()
 
 const MSStore = useMeetingSystemStore()

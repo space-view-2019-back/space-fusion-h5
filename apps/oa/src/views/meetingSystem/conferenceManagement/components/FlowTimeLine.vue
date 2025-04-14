@@ -322,7 +322,7 @@ const handleDing = async (node: any) => {
   if (node.handleInfos) {
     nodeId = node.handleInfos[0].nodeId
   } else {
-    nodeId = node.id
+    nodeId = node.nodeId
   }
   const res = await sendDingApi(nodeId)
   if (res.status) {

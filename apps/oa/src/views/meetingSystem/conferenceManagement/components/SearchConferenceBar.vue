@@ -100,7 +100,8 @@
     </div>
 
     <div
-      class="conference-table-herder flex h-[38px] w-full items-center justify-between rounded-t-2xl bg-(--fill-base) px-3"
+      class="conference-table-herder flex min-h-[38px] w-full flex-wrap items-center justify-between rounded-t-2xl !border bg-(--fill-base) px-3"
+      :class="{ 'py-3': appStore.isMobile }"
     >
       <div class="flex items-center">
         <span class="whitespace-nowrap">显示选项：</span>
@@ -108,7 +109,9 @@
         <Checkbox class="" v-model="form.boss" label="领导参会" />
       </div>
 
-      <div>会议涉密 ▲，视频会议 ★</div>
+      <div class="text-[12px]" :class="{ '!text-[10px]': appStore.isMobile }">
+        会议涉密 ▲，视频会议 ★
+      </div>
     </div>
   </div>
 </template>

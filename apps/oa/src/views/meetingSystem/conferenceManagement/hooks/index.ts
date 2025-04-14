@@ -19,10 +19,10 @@ export const useSearchConference = () => {
   const searchData = ref<any>({
     current: 1,
     size: 10,
-    startTime: dayjs().add(-1, 'month').format('YYYY-MM-DD HH:mm:ss'),
+    startTime: dayjs().format('YYYY-MM-DD HH:mm:ss'),
     endTime: dayjs().add(1, 'month').format('YYYY-MM-DD HH:mm:ss'),
     topic: '',
-    statusShowEnums: [],
+    statusShowEnums: ['0', '1', '30', '201', '202', '203'],
     chargeDeptId: '',
     whetherAboutMe: true,
     meetingJoinUserIdsList: [],
@@ -168,7 +168,7 @@ export const useSearchConference = () => {
     }
   }
 
-  const getMeetingDetail = async (id: number) => {
+  const getMeetingDetail = async (id: number | string) => {
     try {
       loading.value = true
       const res = await getMeetingDetailApi(id)
@@ -234,7 +234,7 @@ const statusMap: { [key: string]: string } = {
   1: '审批中',
   20: '审批完成',
   30: '已拒绝',
-  99: '撤销',
+  99: '取消',
 }
 
 export const getStatusTagType = (
@@ -292,7 +292,7 @@ export const getStatusTagType = (
 
   if (row.status == 99) {
     return {
-      lable: '撤销',
+      lable: '取消',
       type: 'warning',
       status: 'warning',
     }

@@ -6,6 +6,7 @@
       title="详情"
       destroy-on-close
       fullscreen
+      :show-close="showType != 'h5'"
     >
       <div
         class="flex flex-wrap"
@@ -25,6 +26,7 @@
           :meetingTemplate="[]"
           :roomdata="roomDetails"
           :type="type"
+          :showType="showType"
           conferenceRoomItemType="Details"
         />
         <div
@@ -62,13 +64,6 @@
           </Popconfirm>
           <div v-else class="flex-1"></div>
           <div class="flex justify-end" v-if="processInfo.nodeId">
-            <!-- <Button @click="handleApplyNode" type="success">同意</Button>
-            <Popconfirm title="确定拒绝会议吗？" @confirm="handleReject">
-              <template #reference>
-                <Button class="mr-auto" type="danger">拒绝</Button>
-              </template>
-            </Popconfirm> -->
-
             <Button
               @click="handleApply"
               type="success"
@@ -94,7 +89,7 @@
           </div>
         </div>
         <div
-          v-else-if="appStore.isMobile"
+          v-else-if="appStore.isMobile && showType != 'h5'"
           :class="{
             'fixed right-0 bottom-0 left-0 z-9999999 bg-(--bg-page) p-[8px]':
               appStore.isMobile,
@@ -163,12 +158,14 @@ const User = useUserStore()
 
 const emit = defineEmits(['applyNode'])
 
-const {
-  setMeetingForm,
-  saveMeeting,
-  meetingForm: form,
-  restMeetingForm,
-} = useMeeting('details')
+const props = defineProps({
+  showType: {
+    type: String,
+    default: '',
+  },
+})
+
+const { meetingForm: form, restMeetingForm } = useMeeting('details')
 
 const isEnd = computed(() => {
   return getStatusTagType(form.value).status == 'end'
@@ -184,12 +181,7 @@ const showRevoke = computed(() => {
     processInfo.value.processStatus != ProcessStatus.REVOKED &&
     // 不是拒绝状态
     processInfo.value.processStatus != ProcessStatus.REJECTED &&
-    // 不是完成状态
-    processInfo.value.processStatus != ProcessStatus.COMPLETED &&
-    // 未结束
-    !isEnd.value &&
     // 会议状态  -----------------
-    form.value.status != '20' && // 20 - 审批完成
     form.value.status != '30' && // 30 - 已拒绝
     form.value.status != '99' // 99 - 已取消
   )
@@ -197,6 +189,10 @@ const showRevoke = computed(() => {
 
 // 是否可以审批
 const canApply = computed(() => {
+  if (!processInfo.value.processStatus) {
+    return false
+  }
+
   return (
     // 不是撤销状态
     processInfo.value.processStatus != ProcessStatus.REVOKED &&
@@ -377,6 +373,7 @@ const handleCancelMeetingConfirm = async () => {
     confirmDialogLoading.value = false
     visible.value = false
     eventbus.$emit('refreshConferenceList')
+    emit('applyNode')
   } else {
     ElMessage.error('取消会议失败')
   }

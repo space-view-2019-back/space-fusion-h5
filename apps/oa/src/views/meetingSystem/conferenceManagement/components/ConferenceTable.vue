@@ -14,6 +14,7 @@
         />
       </div>
     </div>
+
     <ConferenceDetails @apply-node="handleApplyNode" />
 
     <div
