@@ -1152,7 +1152,6 @@ const getList = (
 <style lang="scss" scoped>
 .save-button {
   margin-left: auto;
-  font-family: MiSansB;
   color: #1c1e23 !important;
   background-color: #a9dfd8 !important;
   border-color: #dcdfe6 !important;

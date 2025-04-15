@@ -45,7 +45,7 @@
             >
               <template #default="{ text }">
                 <div
-                  class="MiSansB overflow-hidden tracking-wider text-ellipsis whitespace-nowrap"
+                  class="overflow-hidden tracking-wider text-ellipsis whitespace-nowrap"
                   :class="
                     item.id === currentMemuId
                       ? 'text-(--text-primary)'
@@ -198,7 +198,7 @@
           >
             <template #default="{ text }">
               <div
-                class="MiSans h-8 flex-1 overflow-auto text-xs text-(--icon-regular)"
+                class="h-8 flex-1 overflow-auto text-xs text-(--icon-regular)"
                 :class="
                   item.id === currentMemuId
                     ? 'text-(--fill-blank)'

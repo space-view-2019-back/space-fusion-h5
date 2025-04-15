@@ -129,7 +129,7 @@
     </div>
 
     <div
-      class="conference-table-herder flex min-h-[38px] w-full flex-wrap items-center justify-between rounded-t-2xl !border bg-(--fill-base) px-3"
+      class="conference-table-herder flex min-h-[38px] w-full flex-wrap items-center justify-between rounded-t-2xl bg-(--fill-base) px-3"
       :class="{ 'py-3': appStore.isMobile }"
     >
       <div class="flex items-center">
