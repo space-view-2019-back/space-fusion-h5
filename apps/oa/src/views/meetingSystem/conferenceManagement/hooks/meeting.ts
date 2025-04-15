@@ -25,7 +25,7 @@ export const useMeeting = (type: 'details' | 'initiate' = 'initiate') => {
     id: '',
     subject: '', // 会议主题
     topic: '', // 会议指引
-    hostUserId: user.userInfo?.userId ? [user.userInfo?.userId] : '', // 主持人
+    hostUserId: app.isMobile ? [user.userInfo?.userId] : user.userInfo?.userId, // 主持人
     createUserId: '', // 创建人
     meetingJoinUserIdsList: [], // 参会人员
     collaboratorUserIds: [], // 协作人员
@@ -91,7 +91,9 @@ export const useMeeting = (type: 'details' | 'initiate' = 'initiate') => {
       id: '',
       subject: '', // 会议主题
       topic: '', // 会议指引
-      hostUserId: user.userInfo?.userId ? [user.userInfo?.userId] : '', // 主持人
+      hostUserId: app.isMobile
+        ? [user.userInfo?.userId]
+        : user.userInfo?.userId, // 主持人
       meetingJoinUserIdsList: user.userInfo?.userId
         ? [user.userInfo?.userId]
         : [], // 参会人员
@@ -196,8 +198,17 @@ export const useMeeting = (type: 'details' | 'initiate' = 'initiate') => {
       }
 
       params.warnWayList = params.warnWays
-      params.applyCopyUserIdList = getLeafNodes(params.applyCopyUserIds)
-      params.applyCopyUserIds = getLeafNodes(params.applyCopyUserIds)
+
+      /**
+       * 会议室的默认抄送人一定是抄送人
+       */
+      const _applyCopyUserIds = getLeafNodes(params.applyCopyUserIds)
+      const _roomApplyCopyUserIds = getLeafNodes(
+        meetingForm.value.roomDetails.applyCopyUserIds
+      )
+      params.applyCopyUserIdList = [
+        ...new Set([..._applyCopyUserIds, ..._roomApplyCopyUserIds]),
+      ]
 
       params.collaboratorUserIdList = getLeafNodes(params.collaboratorUserIds)
 
@@ -205,10 +216,17 @@ export const useMeeting = (type: 'details' | 'initiate' = 'initiate') => {
         ? params.hostUserId[params.hostUserId.length - 1]
         : params.hostUserId
 
-      const list = getLeafNodes(params.meetingJoinUserIdsList)
+      /**
+       * 主持人一定是参会人员
+       */
+      const _meetingJoinUserIdsList = getLeafNodes(
+        params.meetingJoinUserIdsList
+      )
         .flat()
         .filter((e) => e.length > 13)
-      params.meetingJoinUserIdsList = [...new Set(list)]
+      params.meetingJoinUserIdsList = [
+        ...new Set([..._meetingJoinUserIdsList, params.hostUserId]),
+      ]
 
       params.meetingRoomId = MSStore.currentMeetingRoomId
       params.startTime = meetingForm.value.roomDetails.timeRange[0]

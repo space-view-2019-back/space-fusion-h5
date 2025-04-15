@@ -17,9 +17,30 @@ window.addEventListener('resize', () => {
   appStore.setIsMobile(isMobileDevice())
 })
 
+// 禁止双指缩放
+const preventZoom = (e: TouchEvent) => {
+  if (e.touches.length > 1) {
+    e.preventDefault()
+  }
+}
+
 onMounted(() => {
   useThemeStore()
   appStore.setIsMobile(isMobileDevice())
+
+  // 阻止双击放大
+  document.addEventListener(
+    'touchstart',
+    (e: TouchEvent) => {
+      if (e.touches.length > 1) {
+        e.preventDefault()
+      }
+    },
+    { passive: false }
+  )
+
+  // 阻止双指缩放
+  document.addEventListener('touchmove', preventZoom, { passive: false })
 })
 </script>
 

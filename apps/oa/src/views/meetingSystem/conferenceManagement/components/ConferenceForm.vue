@@ -60,8 +60,7 @@
         :max-collapse-tags="1"
       />
       <Cascader
-        :model-value="form.hostUserId"
-        @change="changeHostUserId"
+        v-model="form.hostUserId"
         filterable
         v-if="type != 'update' && !appStore.isMobile"
         placeholder="请选择参会人"
@@ -106,8 +105,7 @@
         :max-collapse-tags="1"
       />
       <Cascader
-        :model-value="form.meetingJoinUserIdsList"
-        @change="changeMeetingJoinUserIds"
+        v-model="form.meetingJoinUserIdsList"
         filterable
         placeholder="请选择参会人"
         class="ml-auto !w-1/2"
@@ -220,8 +218,7 @@
         :max-collapse-tags="1"
       />
       <Cascader
-        :model-value="form.applyCopyUserIds"
-        @change="changeApplyCopyUserIds"
+        v-model="form.applyCopyUserIds"
         filterable
         class="ml-auto !w-1/2"
         v-if="type != 'update' && !appStore.isMobile"
@@ -713,23 +710,24 @@ const changeMeetingJoinUserIds = (val: CascaderValue | CascaderValue[]) => {
   )
 }
 
-const changeApplyCopyUserIds = (val: CascaderValue | CascaderValue[]) => {
-  const defaultApplyCopyUserIds = findCascadePaths(
-    MSStore.userSelect,
-    props.form.roomDetails.applyCopyUserIds
-  )
+// const changeApplyCopyUserIds = (val: CascaderValue | CascaderValue[]) => {
+//   const defaultApplyCopyUserIds = findCascadePaths(
+//     MSStore.userSelect,
+//     props.form.roomDetails.applyCopyUserIds
+//   )
 
-  const newApplyCopyUserIds = [
-    ...defaultApplyCopyUserIds,
-    ...(val as CascaderValue[]),
-  ] as ArrayLike<CascaderValue[]>
-  const uniqueApplyCopyUserIds = uniqBy(
-    newApplyCopyUserIds,
-    (item: CascaderValue[]) => item[item.length - 1]
-  )
-  // @ts-ignore
-  props.form.applyCopyUserIds = uniqueApplyCopyUserIds.map((e) => toRaw(e))
-}
+//   const newApplyCopyUserIds = [
+//     ...defaultApplyCopyUserIds,
+//     ...(val as CascaderValue[]),
+//   ] as ArrayLike<CascaderValue[]>
+//   const uniqueApplyCopyUserIds = uniqBy(
+//     newApplyCopyUserIds,
+//     (item: CascaderValue[]) => item[item.length - 1]
+//   )
+//   // @ts-ignore
+//   props.form.applyCopyUserIds = uniqueApplyCopyUserIds.map((e) => toRaw(e))
+//   console.log(props.form.applyCopyUserIds)
+// }
 
 // 部门选项（模拟数据）
 const departmentOptions = computed(() => {
@@ -833,7 +831,9 @@ const reselectConferenceRoom = (data: {
       }
       props.form.startTime = data.timeRange.split(' - ')[0] || ''
       props.form.endTime = data.timeRange.split(' - ')[1] || ''
-      changeApplyCopyUserIds([])
+      // changeApplyCopyUserIds([])
+      // @ts-ignore
+      props.form.applyCopyUserIds = roomDetails.value.applyCopyUserIds
       if (props.form.unionDebugMeetingRecordDTO) {
         props.form.unionDebugMeetingRecordDTO.szRoomInfo = data.roomDetails.name
       }

@@ -475,15 +475,12 @@ const openAddOrUpdateConferenceRoom = (data?: any) => {
     form.needApply = data.needApply
     form.remark = data.remark
     form.pic = data.pic
+    setTimeout(() => {
+      uploadRef.value?.clearFiles()
+    }, 50)
   } else {
     type.value = 'add'
-    setTimeout(() => {
-      formRef.value?.clearValidate()
-    }, 50)
-    // 重置数据和表单验证
-    if (form.id) {
-      resetForm()
-    }
+    resetForm()
   }
 }
 
@@ -506,6 +503,7 @@ const resetForm = () => {
   fileList.value = []
   setTimeout(() => {
     formRef.value?.clearValidate()
+    uploadRef.value?.clearFiles()
   }, 50)
 }
 
