@@ -82,16 +82,6 @@
       class="relative flex w-full flex-col items-center justify-between bg-right px-2 py-4"
       :class="[isMobile ? 'mobile-bg w-full px-8' : 'lg:w-[34%]']"
     >
-      <!-- 移动端顶部标语 -->
-      <div v-if="isMobile" class="bg-text mt-24 w-full text-center">
-        <div class="text-lg font-bold text-(--text-primary) select-none">
-          "星联融合"商业卫星全链协同中枢
-        </div>
-        <div class="mt-2 text-xs text-(--text-primary) select-none">
-          智造·运管·服务 全流程一站式解决方案
-        </div>
-      </div>
-
       <div
         class="my-4 flex w-full flex-1 flex-col justify-center px-3 sm:mx-auto md:max-w-md"
         :class="{
@@ -649,15 +639,6 @@ const updatePerformanceModeText = () => {
     background: none !important;
     border: none !important;
   }
-}
-
-.mobile-bg {
-  background: linear-gradient(
-    154deg,
-    #07070915 30%,
-    hsl(212deg 100% 45% / 20%) 48%,
-    #07070915 64%
-  );
 }
 
 // 移动端适配样式

@@ -47,20 +47,15 @@
     >
       <div class="login-background absolute top-0 left-0 size-full"></div>
       <div
-        class="absolute top-1/2 left-1/2 z-10 inline-flex h-3/4 -translate-x-1/2 -translate-y-1/2 flex-col items-start justify-start gap-12 rounded-2xl bg-gradient-to-b from-[var(--fill-base)] to-[var(--fill-base)] shadow-[0px_0px_8px_0px_rgba(11,23,39,1.00)]"
+        class="absolute inline-flex flex-col items-start justify-start gap-12 bg-gradient-to-b from-[var(--fill-base)] to-[var(--fill-base)] shadow-[0px_0px_8px_0px_rgba(11,23,39,1.00)]"
         :class="{
-          'w-[calc(100%-2rem)] px-[1rem] py-[2rem]': isMobile,
-          'w-[485px] px-[23px] py-[46px]': !isMobile,
+          'top-0 z-0 h-full w-full px-[1rem] py-[8rem]': isMobile,
+          'top-1/2 left-1/2 z-10 h-3/4 w-[485px] -translate-x-1/2 -translate-y-1/2 rounded-2xl px-[23px] py-[46px]':
+            !isMobile,
         }"
       >
         <div class="mx-[23px] flex flex-col items-start justify-center gap-2">
-          <div
-            class="font-bold tracking-wide text-(--text-primary)"
-            :class="{
-              'text-xl': isMobile,
-              'text-4xl': !isMobile,
-            }"
-          >
+          <div class="text-4xl font-bold tracking-wide text-(--text-primary)">
             欢迎
           </div>
           <div
@@ -74,12 +69,12 @@
           </div>
         </div>
         <div
-          class="flex shrink grow basis-0 flex-col items-center justify-start gap-5 self-stretch overflow-y-auto"
+          class="flex shrink grow basis-0 flex-col items-center justify-start gap-4 self-stretch overflow-y-auto"
         >
           <div
-            v-for="app in apps"
-            :key="app.id"
-            class="inline-flex h-[76px] cursor-pointer items-center justify-between self-stretch rounded-lg border-b border-(--border-dark) px-[23px] transition-colors duration-200 hover:bg-(--fill-dark)"
+            v-for="(app, index) in apps"
+            :key="index"
+            class="relative inline-flex h-[76px] cursor-pointer items-center justify-between self-stretch rounded-lg border-b border-(--border-dark) px-[23px] transition-colors duration-200 hover:bg-(--fill-dark)"
             @click="handleSelectSystem(app)"
           >
             <div
@@ -116,6 +111,10 @@
                 'scale-100': !isMobile,
               }"
             />
+            <div
+              class="absolute -bottom-2 left-[14px] h-px w-[calc(100%-28px)] bg-(--form-border) opacity-50"
+              v-if="isMobile && index < apps.length - 1"
+            ></div>
           </div>
         </div>
       </div>
@@ -178,9 +177,14 @@ const handleSelectSystem = async (app: SystemVo) => {
   const systemUrl = app.url
   const systemId = app.id as string
   const token = getToken()!
-  window.location.href = `${systemUrl}/#/?token=${encodeURIComponent(token)}&systemId=${systemId}`
-  // const fakeUrl = `http://10.67.206.153:5173/sf-oa/#/?token=${encodeURIComponent(token)}&systemId=${systemId}`
-  // window.location.href = fakeUrl
+  const appEnv = import.meta.env.VITE_APP_ENV
+  if (appEnv === 'development') {
+    const href = `${import.meta.env.VITE_OA_URL}/sf-oa/#/?token=${encodeURIComponent(token)}&systemId=${systemId}`
+    console.log('href', href)
+    window.location.href = href
+  } else {
+    window.location.href = `${systemUrl}/#/?token=${encodeURIComponent(token)}&systemId=${systemId}`
+  }
 }
 
 const handleLogout = () => {

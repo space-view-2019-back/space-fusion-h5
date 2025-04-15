@@ -85,6 +85,7 @@ export interface queryAuthedParamGroupItem {
 
 export interface userInfoRES {
   id: string
+  avatar: string
   userId: string
   username: string
   nickname: string

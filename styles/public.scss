@@ -60,6 +60,12 @@ body {
   }
 }
 
+@media screen and (width <= 768px) {
+  body::after {
+    font-size: 10px;
+  }
+}
+
 :root {
   /* 默认亮主题 */
   --bg-color: #fff;

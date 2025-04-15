@@ -4,7 +4,7 @@
     :style="{ width: 'calc(100% - 8px)' }"
     :class="{
       '!my-2 h-[21rem] overflow-hidden': !appStore.isMobile,
-      '!border-2 !border-(--border-dark)': appStore.isMobile,
+      'flex-wrap !border-2 !border-(--border-dark)': appStore.isMobile,
     }"
   >
     <!-- 左侧会议信息 -->
@@ -83,12 +83,12 @@
         </span>
       </div>
       <div class="flex justify-between">
-        <div class="meeting-organizer flex items-center">
-          <span>会议室责任人：</span>
+        <div class="meeting-organizer flex flex-wrap items-center">
+          <span class="whitespace-nowrap">会议室责任人：</span>
           <span
             v-for="item in roomDetails.responsibleUserIds"
             :key="item"
-            class="ml-1"
+            class="ml-1 whitespace-nowrap"
           >
             {{ userMaps[item] }}
           </span>
@@ -100,7 +100,10 @@
           {{ roomDetails.internalIpAddress }}
         </div>
       </div>
-      <div class="meeting-host flex items-center" v-if="roomDetails.needApply">
+      <div
+        class="meeting-host flex flex-wrap items-center whitespace-nowrap"
+        v-if="roomDetails.needApply"
+      >
         <span>会议室审批人：</span>
         <span v-for="item in roomDetails.applyUserIds" :key="item" class="ml-1">
           {{ userMaps[item] }}
@@ -297,7 +300,6 @@ const handleDetailClick = () => {
 <style lang="scss" scoped>
 .conference-room-item {
   display: flex;
-  flex-wrap: wrap;
   // padding: 4px 12px;
   margin: 4px;
   border-radius: 8px;
@@ -324,7 +326,6 @@ const handleDetailClick = () => {
     .meeting-equipment,
     .meeting-capacity,
     .meeting-ip {
-      height: 24px;
       margin-bottom: 4px;
       font-size: 14px;
     }

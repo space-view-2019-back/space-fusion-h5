@@ -1,5 +1,11 @@
 <template>
-  <div class="w-full !min-w-[680px] rounded p-3">
+  <div
+    class="rounded p-3"
+    :class="{
+      'w-full': appStore.isMobile,
+      '!min-w-[680px]': !appStore.isMobile,
+    }"
+  >
     <!-- 头部Tab -->
     <div class="date-tabs flex gap-1">
       <div
@@ -104,9 +110,14 @@
     </div>
 
     <!-- 时间表格 -->
-    <div class="rounded-2xl bg-(--fill-dark)">
+    <div
+      class="rounded-2xl bg-(--fill-dark)"
+      :class="{
+        '!overflow-x-auto': appStore.isMobile,
+      }"
+    >
       <!-- 顶部小时标签 -->
-      <div class="grid grid-cols-16 pt-1">
+      <div class="grid min-w-[680px] grid-cols-16 pt-1">
         <div
           v-for="hour in hours"
           :key="`bottom-${hour}`"
@@ -116,7 +127,7 @@
         </div>
       </div>
       <!-- 时间槽格子 -->
-      <div class="time-slots">
+      <div class="time-slots min-w-[680px]">
         <div v-for="row in 4" :key="row" class="grid grid-cols-16">
           <div
             v-for="col in 15"
@@ -130,7 +141,7 @@
               class="absolute inset-0 flex items-center justify-center"
             >
               <span
-                class="text-xs whitespace-nowrap"
+                class="scale-90 text-xs whitespace-nowrap"
                 :class="{ 'scale-65': appStore.isMobile }"
               >
                 开始/结束
@@ -159,15 +170,19 @@
               @mouseenter="onMouseEnter(row, col)"
               @mouseleave="onMouseLeave(row, col)"
             >
-              <Popover :width="280" trigger="hover">
+              <Popover
+                :width="280"
+                trigger="hover"
+                popper-class="meeting-card-popover"
+              >
                 <template #reference>
                   <div
                     class="flex h-full w-full flex-col items-center justify-center"
                   >
-                    <span class="leading-none">
+                    <div class="leading-none">
                       {{ getPromoterName(col, row) }}
-                    </span>
-                    <span class="leading-none">预定</span>
+                    </div>
+                    <div class="leading-none">预定</div>
                   </div>
                 </template>
                 <div>
@@ -199,7 +214,7 @@
       </div>
 
       <!-- 底部小时标签 -->
-      <div class="grid grid-cols-16 pt-1">
+      <div class="grid min-w-[680px] grid-cols-16 pt-1">
         <div
           v-for="hour in hours"
           :key="`bottom-${hour}`"
@@ -1091,5 +1106,10 @@ defineExpose({
       text-align: center;
     }
   }
+}
+</style>
+<style>
+.meeting-card-popover {
+  pointer-events: none !important;
 }
 </style>
