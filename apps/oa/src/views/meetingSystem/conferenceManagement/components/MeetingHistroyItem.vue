@@ -6,13 +6,13 @@
       '!min-h-0 !px-[8px] !py-[6px]': appStore.isMobile,
     }"
   >
-    <div
+    <!-- <div
       class="itme-mark"
       v-if="
         getStatusTagType(meeting).status == 'end' ||
         getStatusTagType(meeting).status == 'warning'
       "
-    ></div>
+    ></div> -->
 
     <div
       class="inline-flex w-full items-center justify-center gap-3"
