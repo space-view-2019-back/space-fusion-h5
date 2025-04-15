@@ -142,23 +142,6 @@ defineExpose({
   // min-height: 38px !important;
 }
 
-.is-required {
-  :deep(label.el-form-item__label) {
-    &::before {
-      display: none;
-    }
-
-    &::after {
-      display: inline-block;
-      margin-left: 10px;
-      font-size: 20px;
-      line-height: 10px;
-      color: #fa5279;
-      content: '*';
-      transform: translateY(5px);
-    }
-  }
-}
 // 弹窗表单
 .dialog-form-item {
   position: relative;
@@ -177,6 +160,18 @@ defineExpose({
     left: 0;
     width: 100%;
     border-bottom: 1px solid var(--border-dark);
+  }
+
+  :deep(.el-form-item__label) {
+    position: relative;
+
+    &::before {
+      position: absolute;
+      top: 50%;
+      left: -10px;
+      transform: translateY(-50%);
+      font-size: var(--text-12);
+    }
   }
 }
 

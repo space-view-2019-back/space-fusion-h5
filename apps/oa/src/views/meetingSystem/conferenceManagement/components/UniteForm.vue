@@ -1,6 +1,6 @@
 <template>
   <div
-    class="rounded-lg bg-(--fill-base) p-4 pl-12"
+    class="rounded-lg bg-(--fill-base) p-4 px-[12px]"
     v-auto-animate
     v-if="
       form.unionDebugType == UnionDebugType.AcademyInfoCenterDockingDebugging ||
@@ -71,26 +71,30 @@
       <FormItem label="双流情况" prop="doubleStreamType" showType="dialog">
         <RadioGroup
           v-model="form.doubleStreamType"
-          class="ml-auto max-w-1/2 gap-4"
+          class="ml-auto flex max-w-1/2 justify-end gap-4"
           :disabled="type === 'update'"
         >
           <Radio
             label="无双流"
+            class="!mr-0 !ml-[10px]"
             :value="DoubleStreamTypeEnum.NO_DOUBLE_STREAM"
             border
           />
           <Radio
             label="接收双流"
+            class="!mr-0 !ml-[10px]"
             :value="DoubleStreamTypeEnum.RECEIVE_DOUBLE_STREAM"
             border
           />
           <Radio
             label="发送双流"
+            class="!mr-0 !ml-[10px]"
             :value="DoubleStreamTypeEnum.SEND_DOUBLE_STREAM"
             border
           />
           <Radio
             label="收发双流"
+            class="!mr-0 !ml-[10px]"
             :value="DoubleStreamType.ReceiveSendDoubleStream"
             border
           />

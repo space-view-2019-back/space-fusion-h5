@@ -11,18 +11,20 @@ import {
   getMeetingDetailApi,
   getMeetingListApi,
 } from '@/api/oa-official-manage/managementMeetings'
+import { useAppStore } from '@/store/modules/app'
 import { useMeetingSystemStore } from '@/store/modules/meetingSystem'
 import eventbus from '@/utils/eventbus'
 
 const MSStore = useMeetingSystemStore()
+const appStore = useAppStore()
 export const useSearchConference = () => {
   const searchData = ref<any>({
     current: 1,
     size: 10,
-    startTime: dayjs().add(-1, 'month').format('YYYY-MM-DD HH:mm:ss'),
-    endTime: dayjs().add(1, 'month').format('YYYY-MM-DD HH:mm:ss'),
+    startTime: dayjs().format('YYYY-MM-DD 00:00:00'),
+    endTime: dayjs().add(1, 'month').format('YYYY-MM-DD 23:59:59'),
     topic: '',
-    statusShowEnums: [],
+    statusShowEnums: ['0', '1', '30', '201', '202', '203'],
     chargeDeptId: '',
     whetherAboutMe: true,
     meetingJoinUserIdsList: [],
@@ -73,7 +75,20 @@ export const useSearchConference = () => {
       }
       if (data.date[1]) {
         searchData.value.endTime = dayjs(data.date[1]).format(
+          'YYYY-MM-DD 23:59:59'
+        )
+      }
+    }
+
+    if (appStore.isMobile) {
+      if (data.startTime) {
+        searchData.value.startTime = dayjs(data.startTime).format(
           'YYYY-MM-DD HH:mm:ss'
+        )
+      }
+      if (data.endTime) {
+        searchData.value.endTime = dayjs(data.endTime).format(
+          'YYYY-MM-DD 23:59:59'
         )
       }
     }
@@ -168,7 +183,7 @@ export const useSearchConference = () => {
     }
   }
 
-  const getMeetingDetail = async (id: number) => {
+  const getMeetingDetail = async (id: number | string) => {
     try {
       loading.value = true
       const res = await getMeetingDetailApi(id)
@@ -186,13 +201,13 @@ export const useSearchConference = () => {
       console.log(searchData.value)
 
       const res = await excelExportApi(searchData.value)
-      console.log(res, '---res---')
       if (res) {
         const url = window.URL.createObjectURL(new Blob([res]))
         const link = document.createElement('a')
         link.style.display = 'none'
         link.href = url
-        link.setAttribute('download', '会议列表.xlsx')
+        // @ts-ignore
+        link.setAttribute('download', decodeURI(res?.headers['file-name']))
         document.body.appendChild(link)
         link.click()
         if (fun) {
@@ -234,7 +249,7 @@ const statusMap: { [key: string]: string } = {
   1: '审批中',
   20: '审批完成',
   30: '已拒绝',
-  99: '撤销',
+  99: '取消',
 }
 
 export const getStatusTagType = (
@@ -292,7 +307,7 @@ export const getStatusTagType = (
 
   if (row.status == 99) {
     return {
-      lable: '撤销',
+      lable: '取消',
       type: 'warning',
       status: 'warning',
     }

@@ -33,9 +33,9 @@
           <div
             class="inline-flex flex-1 flex-col items-start justify-start gap-1.5 self-stretch"
           >
-            <div class="inline-flex items-center justify-center gap-4">
+            <div class="inline-flex w-full items-center gap-4">
               <div
-                class="text-Text-Primary justify-center font-['MiSans_VF'] text-base leading-normal font-bold text-(--text-primary)"
+                class="text-Text-Primary line-clamp-1 w-[calc(100%-55px)] max-w-[calc(100%-55px)] justify-center font-['MiSans_VF'] text-sm leading-normal font-bold text-(--text-primary)"
               >
                 {{ meeting.subject }}
                 <span class="align-top">
@@ -48,12 +48,12 @@
             </div>
             <div class="justify-left inline-flex flex-wrap items-center gap-2">
               <div
-                class="text-Text-Regular justify-center font-['MiSans_VF'] text-sm leading-snug whitespace-nowrap text-(--text-regular)"
+                class="text-Text-Regular justify-center font-['MiSans_VF'] text-sm text-xs leading-snug whitespace-nowrap text-(--text-regular)"
               >
                 会议时间：
               </div>
               <div
-                class="text-Text-Regular justify-center font-['MiSans_VF'] text-sm leading-snug break-all text-(--text-regular)"
+                class="text-Text-Regular justify-center font-['MiSans_VF'] text-sm text-xs leading-snug break-all text-(--text-regular)"
               >
                 {{ formatDateRange(meeting.startTime, meeting.endTime) }}
               </div>
@@ -235,12 +235,6 @@ const isDisabledCancelMeeting = computed(() => {
   if (props.meeting.createUserId != User.userInfo?.userId) {
     return true
   }
-  if (getStatusTagType(props.meeting).status == 'end') {
-    return true
-  }
-  if (props.meeting.status == '20') {
-    return true
-  }
   if (props.meeting.status == '30') {
     return true
   }
@@ -256,14 +250,14 @@ const handleCancelMeeting = () => {
     ElMessage.warning('非本人发起的会议不能取消')
     return
   }
-  if (getStatusTagType(props.meeting).status == 'end') {
-    ElMessage.warning('会议已结束')
-    return
-  }
-  if (props.meeting.status == '20') {
-    ElMessage.warning('会议已审批完成无法取消')
-    return
-  }
+  // if (getStatusTagType(props.meeting).status == 'end') {
+  //   ElMessage.warning('会议已结束')
+  //   return
+  // }
+  // if (props.meeting.status == '20') {
+  //   ElMessage.warning('会议已审批完成无法取消')
+  //   return
+  // }
   if (props.meeting.status == '30') {
     ElMessage.warning('会议已审批已拒绝')
     return

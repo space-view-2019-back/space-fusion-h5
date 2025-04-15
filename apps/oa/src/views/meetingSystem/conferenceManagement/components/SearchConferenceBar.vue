@@ -17,6 +17,7 @@
         </Input>
 
         <DatePicker
+          v-if="!appStore.isMobile"
           label="会议时间"
           v-model="form.date"
           type="daterange"
@@ -28,6 +29,34 @@
           :class="{ '!mr-0 !w-full': appStore.isMobile }"
           value-format="YYYY-MM-DD"
           format="YYYY-MM-DD"
+          clearable
+        />
+
+        <DatePicker
+          v-if="appStore.isMobile"
+          label="开始时间"
+          v-model="form.startTime"
+          type="date"
+          class="mr-[32px] w-[220px]"
+          style="width: 300px"
+          :class="{ '!mr-0 !w-full': appStore.isMobile }"
+          value-format="YYYY-MM-DD"
+          format="YYYY-MM-DD"
+          clearable
+          pickerLabelClass="w-full"
+        />
+
+        <DatePicker
+          v-if="appStore.isMobile"
+          label="结束时间"
+          v-model="form.endTime"
+          type="date"
+          class="mr-[32px] w-[220px]"
+          style="width: 300px"
+          :class="{ '!mr-0 !w-full': appStore.isMobile }"
+          value-format="YYYY-MM-DD"
+          format="YYYY-MM-DD"
+          pickerLabelClass="w-full"
           clearable
         />
 
@@ -90,17 +119,18 @@
           @click="exportMeeting"
           :loading="exportMeetingLoading"
         >
-          会表发送
+          <span>会表发送</span>
         </Button>
         <Button class="ml-[8px]" type="primary" @click="openInitiateConference">
-          发起会议
+          <span>新增会议</span>
         </Button>
       </div>
       <!-- <Button type="info" class="ml-[8px]">数据导出</Button> -->
     </div>
 
     <div
-      class="conference-table-herder flex h-[38px] w-full items-center justify-between rounded-t-2xl bg-(--fill-base) px-3"
+      class="conference-table-herder flex min-h-[38px] w-full flex-wrap items-center justify-between rounded-t-2xl !border bg-(--fill-base) px-3"
+      :class="{ 'py-3': appStore.isMobile }"
     >
       <div class="flex items-center">
         <span class="whitespace-nowrap">显示选项：</span>
@@ -108,7 +138,9 @@
         <Checkbox class="" v-model="form.boss" label="领导参会" />
       </div>
 
-      <div>会议涉密 ▲，视频会议 ★</div>
+      <div class="text-[12px]" :class="{ '!text-[10px]': appStore.isMobile }">
+        会议涉密 ▲，视频会议 ★
+      </div>
     </div>
   </div>
 </template>
@@ -149,8 +181,8 @@ const form = ref({
     dayjs().format('YYYY-MM-DD'),
     dayjs().add(1, 'month').format('YYYY-MM-DD'),
   ],
-  startTime: '',
-  endTime: '',
+  startTime: dayjs().format('YYYY-MM-DD'),
+  endTime: dayjs().add(1, 'month').format('YYYY-MM-DD'),
   topic: '',
   meetingJoinUserIdsList: [],
   statusShowEnums: ['0', '1', '30', '201', '202', '203'],

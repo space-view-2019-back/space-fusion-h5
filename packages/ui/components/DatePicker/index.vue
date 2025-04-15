@@ -40,9 +40,12 @@
   </el-date-picker>
 
   <div
-    :class="{
-      'picker-label': label,
-    }"
+    :class="[
+      {
+        'picker-label': label,
+      },
+      pickerLabelClass,
+    ]"
     v-else
   >
     <div class="picker-label-text" v-if="label">{{ label }}</div>
@@ -110,6 +113,7 @@ type Props = Partial<DatePickerProps> & {
   disabledDate?: (date: Date) => boolean
   readonly?: boolean
   label?: string
+  pickerLabelClass?: string
 }
 
 defineOptions({

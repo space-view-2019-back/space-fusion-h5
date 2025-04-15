@@ -44,7 +44,7 @@ const exportUrl = ['/oa-official-manage/meeting/excelExport']
 service.interceptors.response.use(
   (response) => {
     if (exportUrl.includes(response.config.url || '')) {
-      return response.data
+      return response
     }
 
     const { code, msg } = response.data

@@ -8,6 +8,7 @@
     label-position="left"
     v-auto-animate
     :autoItemWidth="true"
+    require-asterisk-position="left"
   >
     <FormItem label="会议主题" required prop="subject" showType="dialog">
       <Input
@@ -31,11 +32,25 @@
         :disabled="type === 'update'"
       />
     </FormItem>
+    <FormItem
+      v-if="showType === 'h5'"
+      label="会议状态"
+      required
+      prop="meetingJoinUserIdsList"
+      showType="dialog"
+    >
+      <div class="ml-auto flex !w-1/2 flex-wrap justify-end gap-1">
+        <Tag effect="plain" :type="getStatusTagType(form).type as any">
+          {{ getStatusTagType(form).lable }}
+        </Tag>
+      </div>
+    </FormItem>
     <FormItem label="主持人" required prop="hostUserId" showType="dialog">
       <Cascader
         :model-value="form.hostUserId"
         @change="changeHostUserId"
         filterable
+        v-if="type != 'update'"
         placeholder="请选择参会人"
         class="ml-auto !w-1/2"
         :clearable="true"
@@ -47,6 +62,12 @@
         :showAllLevels="false"
         :collapseTags="true"
       />
+
+      <div v-else class="ml-auto flex !w-1/2 flex-wrap justify-end gap-1">
+        <Tag class="mr-2">
+          {{ MSStore.userNicknameMap[form.hostUserId] }}
+        </Tag>
+      </div>
     </FormItem>
     <!-- 参会人员 -->
     <FormItem
@@ -85,6 +106,7 @@
     <!-- 协作人员 -->
     <FormItem label="协作人员" prop="collaboratorUserIds" showType="dialog">
       <Cascader
+        v-if="type != 'update'"
         v-model="form.collaboratorUserIds"
         filterable
         placeholder="请选择协作人员"
@@ -100,9 +122,17 @@
         :showAllLevels="false"
         :collapseTags="true"
       />
+
+      <div v-else class="ml-auto flex !w-1/2 flex-wrap justify-end gap-1">
+        <Tag v-for="item in form.collaboratorUserIds" :key="item" class="mr-2">
+          {{ MSStore.userNicknameMap[item] }}
+        </Tag>
+        <span v-if="!form.collaboratorUserIds?.length">无</span>
+      </div>
     </FormItem>
     <FormItem label="承办部门" required prop="chargeDeptId" showType="dialog">
       <Select
+        v-if="type != 'update'"
         v-model="form.chargeDeptId"
         placeholder="请选择或输入"
         class="ml-auto !w-1/2"
@@ -115,6 +145,16 @@
           :label="item.label"
         />
       </Select>
+
+      <div v-else class="ml-auto flex !w-1/2 flex-wrap justify-end gap-1">
+        <Tag class="mr-2">
+          {{
+            MSStore.departmentList.find(
+              (item: any) => item.value == form.chargeDeptId
+            )?.label
+          }}
+        </Tag>
+      </div>
     </FormItem>
     <!-- 抄送人员 -->
     <FormItem label="抄送人员" prop="applyCopyUserIds" showType="dialog">
@@ -289,22 +329,30 @@
     >
       <RadioGroup
         v-model="form.doubleStreamType"
-        class="ml-auto max-w-1/2 gap-4"
+        class="ml-auto flex max-w-1/2 justify-end gap-4"
         :disabled="type === 'update'"
       >
-        <Radio label="无双流" :value="DoubleStreamType.NoDoubleStream" border />
+        <Radio
+          label="无双流"
+          class="!mr-0 !ml-[10px]"
+          :value="DoubleStreamType.NoDoubleStream"
+          border
+        />
         <Radio
           label="接收双流"
+          class="!mr-0 !ml-[10px]"
           :value="DoubleStreamType.ReceiveDoubleStream"
           border
         />
         <Radio
           label="发送双流"
+          class="!mr-0 !ml-[10px]"
           :value="DoubleStreamType.SendDoubleStream"
           border
         />
         <Radio
           label="收发双流"
+          class="!mr-0 !ml-[10px]"
           :value="DoubleStreamType.ReceiveSendDoubleStream"
           border
         />
@@ -328,12 +376,16 @@
       />
     </FormItem>
 
-    <FormItem label="会议室" prop="meetingRoomId" required>
+    <FormItem
+      label="会议室"
+      prop="meetingRoomId"
+      required
+      v-if="!type || type == 'add'"
+    >
       <Button
         type="primary"
         class="ml-auto"
         @click="openConferenceRoomItemList"
-        :disabled="type === 'update'"
       >
         {{ form.meetingRoomId ? '点击重选' : '请选择' }}
       </Button>
@@ -356,16 +408,23 @@
     <FormItem label="联调记录" required prop="unionDebugType" showType="dialog">
       <RadioGroup
         v-model="form.unionDebugType"
-        class="ml-auto gap-4"
+        class="ml-auto flex justify-end gap-4"
         :disabled="type === 'update'"
       >
-        <Radio label="无需记录" :value="UnionDebugType.NoRecord" border />
         <Radio
+          label="无需记录"
+          class="!mr-0 !ml-[10px]"
+          :value="UnionDebugType.NoRecord"
+          border
+        />
+        <Radio
+          class="!mr-0 !ml-[10px]"
           label="院信息中心对接联调"
           :value="UnionDebugType.AcademyInfoCenterDockingDebugging"
           border
         />
         <Radio
+          class="!mr-0 !ml-[10px]"
           label="深研院对接联调"
           :value="UnionDebugType.ShenzhenAcademyDockingDebugging"
           border
@@ -383,7 +442,7 @@
     >
       <RadioGroup
         v-model="form.whetherSuperiorLeadersVisit"
-        class="ml-auto max-w-1/2"
+        class="ml-auto flex max-w-1/2 justify-end"
         :disabled="type === 'update'"
       >
         <Radio label="否" :value="false" border />
@@ -452,6 +511,7 @@ import eventbus from '@/utils/eventbus'
 import ConferenceRoomItem from '@/views/meetingSystem/conferenceRoomManagement/components/ConferenceRoomItem.vue'
 
 import { NodeType, WarnWaysMap } from '../enum/index'
+import { getStatusTagType } from '../hooks'
 import ReceptionForm from './ReceptionForm.vue'
 import UniteForm from './UniteForm.vue'
 
@@ -461,6 +521,7 @@ const props = defineProps<{
   roomdata?: any
   conferenceRoomItemType?: 'Details' | 'Form' | ''
   type?: 'update' | 'add'
+  showType?: 'h5' | ''
 }>()
 
 const MSStore = useMeetingSystemStore()
@@ -520,8 +581,14 @@ const rules: any = {
 
 const changeHostUserId = (val: any) => {
   props.form.hostUserId = val
-  console.log(val)
   props.form.meetingJoinUserIdsList = val
+
+  if (Array.isArray(val) && val.length) {
+    const defaultChargeDeptId = MSStore.departmentList?.find(
+      (item: any) => item.value == val[0]
+    )?.value
+    props.form.chargeDeptId = defaultChargeDeptId
+  }
 }
 
 /**
