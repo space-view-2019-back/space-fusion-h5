@@ -180,6 +180,7 @@
         <Tag v-for="item in form.applyCopyUserIds" :key="item" class="mr-2">
           {{ MSStore.userNicknameMap[item] }}
         </Tag>
+        <span v-if="!form.applyCopyUserIds?.length">无</span>
       </div>
 
       <span
@@ -311,12 +312,7 @@
       </RadioGroup>
     </FormItem>
 
-    <FormItem
-      label="内网视频会议"
-      prop="whetherVideo"
-      v-if="form.whetherInSecret"
-      showType="dialog"
-    >
+    <FormItem label="内网视频会议" prop="whetherVideo" showType="dialog">
       <RadioGroup
         v-model="form.whetherVideo"
         class="ml-auto max-w-1/2"
@@ -332,12 +328,13 @@
       required
       prop="doubleStreamType"
       showType="dialog"
-      v-if="form.whetherVideo && form.whetherInSecret"
+      v-if="form.whetherVideo"
     >
       <RadioGroup
         v-model="form.doubleStreamType"
-        class="ml-auto flex max-w-1/2 justify-end gap-4"
+        class="ml-auto flex max-w-[65%] justify-end gap-4"
         :disabled="type === 'update'"
+        @change="handleDoubleStreamTypeChange"
       >
         <Radio
           label="无双流"
@@ -368,7 +365,7 @@
 
     <FormItem
       label="视频双流联调时间"
-      v-if="form.whetherVideo && form.whetherInSecret"
+      v-if="form.whetherVideo"
       prop="unionDebugTime"
       showType="dialog"
     >
@@ -383,40 +380,18 @@
       />
     </FormItem>
 
-    <FormItem
-      label="会议室"
-      prop="meetingRoomId"
-      required
-      v-if="!type || type == 'add'"
-    >
-      <Button
-        type="primary"
-        class="ml-auto"
-        @click="openConferenceRoomItemList"
-      >
-        {{ form.meetingRoomId ? '点击重选' : '请选择' }}
-      </Button>
-    </FormItem>
-    <FormItem label-width="0" showType="dialog">
-      <ConferenceRoomItem
-        v-if="roomDetails"
-        :isInitiateConference="true"
-        :room-details="roomDetails"
-        :time-range="form.timeRange"
-        :userMaps="MSStore.userNicknameMap"
-        :userSelectList="userSelectList"
-        :meetingDeviceConfigList="meetingDeviceConfigList"
-        :conferenceRoomItemType="conferenceRoomItemType"
-        :isReselect="true"
-      />
-    </FormItem>
-
     <!--  联调记录 -->
-    <FormItem label="联调记录" required prop="unionDebugType" showType="dialog">
+    <FormItem
+      label="联调记录"
+      v-if="form.whetherVideo"
+      required
+      prop="unionDebugType"
+      showType="dialog"
+    >
       <span
         class="hidden-xs-only absolute top-[25px] left-0 translate-x-[-200px] text-[10px]"
       >
-        与外单位联调时填报此项
+        主动与外单位联调时填报此项
       </span>
       <RadioGroup
         v-model="form.unionDebugType"
@@ -444,7 +419,36 @@
       </RadioGroup>
     </FormItem>
     <!-- 联调 -->
-    <UniteForm :form="form" :type="type" />
+    <UniteForm :form="form" :type="type" v-if="form.whetherVideo" />
+
+    <FormItem
+      label="会议室"
+      prop="meetingRoomId"
+      required
+      v-if="!type || type == 'add'"
+      showType="dialog"
+    >
+      <Button
+        type="primary"
+        class="ml-auto"
+        @click="openConferenceRoomItemList"
+      >
+        {{ form.meetingRoomId ? '点击重选' : '请选择' }}
+      </Button>
+    </FormItem>
+    <FormItem label-width="0" showType="dialog">
+      <ConferenceRoomItem
+        v-if="roomDetails"
+        :isInitiateConference="true"
+        :room-details="roomDetails"
+        :time-range="form.timeRange"
+        :userMaps="MSStore.userNicknameMap"
+        :userSelectList="userSelectList"
+        :meetingDeviceConfigList="meetingDeviceConfigList"
+        :conferenceRoomItemType="conferenceRoomItemType"
+        :isReselect="true"
+      />
+    </FormItem>
 
     <FormItem
       label="上级领导来访"
@@ -460,6 +464,12 @@
         <Radio label="否" :value="false" border />
         <Radio label="是" :value="true" border />
       </RadioGroup>
+
+      <span
+        class="hidden-xs-only absolute top-[25px] left-0 translate-x-[-200px] text-[10px]"
+      >
+        中央和国家机关、地方政府、企事业单位司局级以上、军队师级以上领导出席公司组织的会议和活动的填报此项
+      </span>
     </FormItem>
 
     <div v-if="form.whetherSuperiorLeadersVisit">
@@ -600,6 +610,12 @@ const changeHostUserId = (val: any) => {
       (item: any) => item.value == val[0]
     )?.value
     props.form.chargeDeptId = defaultChargeDeptId
+  }
+}
+
+const handleDoubleStreamTypeChange = (val: DoubleStreamTypeEnum) => {
+  if (props.form?.unionDebugMeetingRecordDTO?.doubleStreamType) {
+    props.form.unionDebugMeetingRecordDTO.doubleStreamType = val
   }
 }
 

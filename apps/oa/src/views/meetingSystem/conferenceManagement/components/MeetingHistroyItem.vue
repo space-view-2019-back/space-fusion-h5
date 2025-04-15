@@ -233,6 +233,28 @@ const confirmDialogLoading = ref(false)
 
 const isDisabledCancelMeeting = computed(() => {
   if (props.meeting.createUserId != User.userInfo?.userId) {
+    if (props.meeting.meetingRoomApplyUserIds) {
+      if (typeof props.meeting.meetingRoomApplyUserIds == 'string') {
+        const meetingRoomApplyUserIds = JSON.parse(
+          props.meeting.meetingRoomApplyUserIds
+        )
+        if (meetingRoomApplyUserIds.includes(User.userInfo?.userId)) {
+          return false
+        }
+      }
+    }
+
+    if (props.meeting.collaboratorUserIds) {
+      if (typeof props.meeting.collaboratorUserIds == 'string') {
+        const collaboratorUserIds = JSON.parse(
+          props.meeting.collaboratorUserIds
+        )
+        if (collaboratorUserIds.includes(User.userInfo?.userId)) {
+          return false
+        }
+      }
+    }
+
     return true
   }
   if (props.meeting.status == '30') {
@@ -249,24 +271,45 @@ const isDisabledCancelMeeting = computed(() => {
 })
 
 const handleCancelMeeting = () => {
-  if (props.meeting.createUserId != User.userInfo?.userId) {
-    ElMessage.warning('非本人发起的会议不能取消')
-    return
-  }
   if (isEnd(props.meeting)) {
     ElMessage.warning('会议已结束')
     return
   }
-  // if (props.meeting.status == '20') {
-  //   ElMessage.warning('会议已审批完成无法取消')
-  //   return
-  // }
+
   if (props.meeting.status == '30') {
     ElMessage.warning('会议已审批已拒绝')
     return
   }
   if (props.meeting.status == '99') {
     ElMessage.warning('会议已取消')
+    return
+  }
+
+  if (props.meeting.createUserId != User.userInfo?.userId) {
+    // 审批人可以取消会议
+    if (props.meeting.meetingRoomApplyUserIds) {
+      if (typeof props.meeting.meetingRoomApplyUserIds == 'string') {
+        const meetingRoomApplyUserIds = JSON.parse(
+          props.meeting.meetingRoomApplyUserIds
+        )
+        if (meetingRoomApplyUserIds.includes(User.userInfo?.userId)) {
+          confirmDialogVisible.value = true
+          return
+        }
+      }
+    }
+    if (props.meeting.collaboratorUserIds) {
+      if (typeof props.meeting.collaboratorUserIds == 'string') {
+        const collaboratorUserIds = JSON.parse(
+          props.meeting.collaboratorUserIds
+        )
+        if (collaboratorUserIds.includes(User.userInfo?.userId)) {
+          confirmDialogVisible.value = true
+          return
+        }
+      }
+    }
+    ElMessage.warning('请联系发起人、审批人、协作人取消会议')
     return
   }
 
@@ -281,8 +324,6 @@ const handleCancelMeetingConfirm = async () => {
     confirmDialogVisible.value = false
     confirmDialogLoading.value = false
     eventbus.$emit('refreshConferenceList')
-  } else {
-    ElMessage.error('取消会议失败')
   }
 }
 

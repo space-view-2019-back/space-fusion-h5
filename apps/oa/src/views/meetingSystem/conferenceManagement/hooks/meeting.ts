@@ -26,6 +26,7 @@ export const useMeeting = (type: 'details' | 'initiate' = 'initiate') => {
     subject: '', // 会议主题
     topic: '', // 会议指引
     hostUserId: '', // 主持人
+    createUserId: '', // 创建人
     meetingJoinUserIdsList: [], // 参会人员
     collaboratorUserIds: [], // 协作人员
     chargeDeptId: '', // 承办部门
@@ -95,6 +96,7 @@ export const useMeeting = (type: 'details' | 'initiate' = 'initiate') => {
         ? [user.userInfo?.userId]
         : [], // 参会人员
       collaboratorUserIds: [], // 协作人员
+      createUserId: '', // 创建人
       chargeDeptId: defaultChargeDeptId || '', // 承办部门
       applyCopyUserIds: [], // 抄送人员
       notifyWay: 0, // 通知方式 - 钉钉通知
