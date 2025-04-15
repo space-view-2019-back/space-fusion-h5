@@ -480,13 +480,7 @@ const openAddOrUpdateConferenceRoom = (data?: any) => {
     }, 50)
   } else {
     type.value = 'add'
-    setTimeout(() => {
-      formRef.value?.clearValidate()
-    }, 50)
-    // 重置数据和表单验证
-    if (form.id) {
-      resetForm()
-    }
+    resetForm()
   }
 }
 
