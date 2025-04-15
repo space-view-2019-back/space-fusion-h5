@@ -340,7 +340,7 @@
     <!-- 撤销弹窗 -->
     <ConfirmDialog
       v-model:visible="revokeDialogVisible"
-      :title="`确定撤销【${processInfo.obj.releaseTitle}】吗？`"
+      :title="`确定撤销【${processInfo.obj.subject}】吗？`"
       :confirm-text="`撤销`"
       :confirm-type="`warning`"
       :loading="revokeLoading"
@@ -351,7 +351,7 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeMount, ref, watch } from 'vue'
 
 import { ElMessage } from 'element-plus'
 
@@ -413,6 +413,9 @@ watch(
 )
 
 const User = useUserStore()
+onBeforeMount(() => {
+  User.getUserInfo()
+})
 // 确认tags
 const tags = ref(['确认', '收到', '已合适', '情况属实', '辛苦了'])
 // 拒绝Tabs
@@ -575,16 +578,31 @@ const handleRevoke = () => {
 
 // 撤销按钮
 const showRevoke = computed(() => {
-  // 判断是否是本人创建
-  return (
-    props.processInfo.submitUser?.id == User.userInfo?.userId &&
+  // 判断流程状态
+  if (
     // 不是撤销状态
     props.processInfo.processStatus != ProcessStatus.REVOKED &&
     // 不是拒绝状态
-    props.processInfo.processStatus != ProcessStatus.REJECTED &&
-    // 不是完成状态
-    props.processInfo.processStatus != ProcessStatus.COMPLETED
-  )
+    props.processInfo.processStatus != ProcessStatus.REJECTED
+  ) {
+    // 判断是否是提交人
+    if (props.processInfo.submitUser?.id == User.userInfo?.userId) {
+      return true
+    }
+
+    // 判断是否是协同人
+    if (props.processInfo.obj?.collaboratorUserIds) {
+      if (typeof props.processInfo.obj?.collaboratorUserIds == 'string') {
+        const collaboratorUserIds = JSON.parse(
+          props.processInfo.obj?.collaboratorUserIds
+        )
+        if (collaboratorUserIds.includes(User.userInfo?.userId)) {
+          return true
+        }
+      }
+    }
+  }
+  return false
 })
 
 // 同意按钮
@@ -689,5 +707,10 @@ const handleDing = async (nodeId: string | number) => {
   z-index: 99999999;
   padding: 5px 10px;
   background-color: #fff;
+}
+:deep(.el-dialog) {
+  .el-dialog__title {
+    font-size: 14rem !important;
+  }
 }
 </style>
