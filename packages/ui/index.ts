@@ -17,6 +17,7 @@ import Drawer from './components/Drawer/index.vue'
 import EditableText from './components/EditableText/index.vue'
 import ExcelPreview from './components/ExcelPreview/index.vue'
 import FormItem from './components/Form/FormItem.vue'
+import FormLabel from './components/Form/FormLabel.vue'
 import Form from './components/Form/index.vue'
 import Input from './components/Input/index.vue'
 import InputNumber from './components/InputNumber/index.vue'
@@ -89,6 +90,7 @@ export {
   UploadList,
   DocxPreviewPhone,
   PDFPreview,
+  FormLabel,
 }
 
 // 导出组件类型
@@ -112,6 +114,7 @@ export type MInputNumberInstance = import('vue').ComponentPublicInstance & {
 export type MInputOtpInstance = InstanceType<typeof InputOtp>
 export type MPaginationInstance = InstanceType<typeof Pagination>
 export type MPdfPreviewInstance = InstanceType<typeof PdfPreview>
+export type MFormLabelInstance = InstanceType<typeof FormLabel>
 export type MPopconfirmInstance = InstanceType<typeof Popconfirm>
 export type MPopoverInstance = InstanceType<typeof Popover>
 export type MRadioInstance = InstanceType<typeof Radio>

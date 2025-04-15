@@ -206,7 +206,7 @@ import { useAppStore, useUserStore } from '@/store'
 import { useMeetingSystemStore } from '@/store/modules/meetingSystem'
 import eventbus from '@/utils/eventbus'
 
-import { getStatusTagType } from '../hooks'
+import { getStatusTagType, isEnd } from '../hooks'
 
 const props = defineProps({
   meeting: {
@@ -242,6 +242,9 @@ const isDisabledCancelMeeting = computed(() => {
     return true
   }
 
+  if (isEnd(props.meeting)) {
+    return true
+  }
   return false
 })
 
@@ -250,10 +253,10 @@ const handleCancelMeeting = () => {
     ElMessage.warning('非本人发起的会议不能取消')
     return
   }
-  // if (getStatusTagType(props.meeting).status == 'end') {
-  //   ElMessage.warning('会议已结束')
-  //   return
-  // }
+  if (isEnd(props.meeting)) {
+    ElMessage.warning('会议已结束')
+    return
+  }
   // if (props.meeting.status == '20') {
   //   ElMessage.warning('会议已审批完成无法取消')
   //   return

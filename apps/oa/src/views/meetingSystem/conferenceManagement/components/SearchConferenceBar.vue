@@ -62,6 +62,7 @@
 
         <Cascader
           label="参会人员"
+          v-if="!appStore.isMobile"
           v-model="form.meetingJoinUserIdsList"
           filterable
           :clearable="true"
@@ -81,6 +82,20 @@
             multiple: true,
           }"
         />
+        <FormLabel v-else label="参会人员" pickerLabelClass="w-full">
+          <TreeSelect
+            v-model="form.meetingJoinUserIdsList"
+            :data="MSStore.userSelect"
+            filterable
+            :show-all-levels="false"
+            show-checkbox
+            collapse-tags
+            tag-type="primary"
+            multiple
+            clearable
+            :max-collapse-tags="1"
+          />
+        </FormLabel>
 
         <SelectV2
           v-model="form.statusShowEnums"
@@ -89,6 +104,7 @@
           placeholder="请选择"
           clearable
           :max-collapse-tags="1"
+          tag-type="primary"
           collapse-tags
           filterable
           multiple
@@ -129,7 +145,7 @@
     </div>
 
     <div
-      class="conference-table-herder flex min-h-[38px] w-full flex-wrap items-center justify-between rounded-t-2xl !border bg-(--fill-base) px-3"
+      class="conference-table-herder flex min-h-[38px] w-full flex-wrap items-center justify-between rounded-t-2xl bg-(--fill-base) px-3"
       :class="{ 'py-3': appStore.isMobile }"
     >
       <div class="flex items-center">
@@ -158,8 +174,10 @@ import {
   Cascader,
   Checkbox,
   DatePicker,
+  FormLabel,
   Input,
   SelectV2,
+  TreeSelect,
 } from '@monorepo/ui'
 
 import { useAppStore } from '@/store'

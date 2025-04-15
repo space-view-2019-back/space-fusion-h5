@@ -143,7 +143,7 @@ import { useMeetingSystemStore } from '@/store/modules/meetingSystem'
 import eventbus from '@/utils/eventbus'
 import { ProcessStatus } from '@/views/documentManage/enum'
 
-import { getStatusTagType } from '../hooks'
+import { isEnd } from '../hooks'
 import { useMeeting } from '../hooks/meeting'
 import ConferenceForm from './ConferenceForm.vue'
 import FlowTimeLine from './FlowTimeLine.vue'
@@ -167,28 +167,36 @@ const props = defineProps({
 
 const { meetingForm: form, restMeetingForm } = useMeeting('details')
 
-const isEnd = computed(() => {
-  return getStatusTagType(form.value).status == 'end'
-})
-
 // 撤销按钮
 const showRevoke = computed(() => {
-  // 判断是否是本人创建
+  if (processInfo.value?.submitUser) {
+    // 判断是否是本人创建
+    return (
+      processInfo.value.submitUser?.id == User.userInfo?.userId &&
+      // 流程状态  -----------------
+      // 不是撤销状态
+      processInfo.value.processStatus != ProcessStatus.REVOKED &&
+      // 不是拒绝状态
+      processInfo.value.processStatus != ProcessStatus.REJECTED &&
+      // 会议状态  -----------------
+      form.value.status != '30' && // 30 - 已拒绝
+      form.value.status != '99' && // 99 - 已取消
+      !isEnd(form.value) // 已结束
+    )
+  }
+
   return (
-    processInfo.value.submitUser?.id == User.userInfo?.userId &&
-    // 流程状态  -----------------
-    // 不是撤销状态
-    processInfo.value.processStatus != ProcessStatus.REVOKED &&
-    // 不是拒绝状态
-    processInfo.value.processStatus != ProcessStatus.REJECTED &&
-    // 会议状态  -----------------
     form.value.status != '30' && // 30 - 已拒绝
-    form.value.status != '99' // 99 - 已取消
+    form.value.status != '99' && // 99 - 已取消
+    !isEnd(form.value) // 已结束
   )
 })
 
 // 是否可以审批
 const canApply = computed(() => {
+  if (showRevoke.value) {
+    return true
+  }
   if (!processInfo.value.processStatus) {
     return false
   }
@@ -371,7 +379,6 @@ const handleCancelMeetingConfirm = async () => {
     ElMessage.success('取消会议成功')
     confirmDialogVisible.value = false
     confirmDialogLoading.value = false
-    visible.value = false
     eventbus.$emit('refreshConferenceList')
     emit('applyNode')
   } else {

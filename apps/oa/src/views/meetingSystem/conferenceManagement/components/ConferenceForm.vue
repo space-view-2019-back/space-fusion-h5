@@ -175,11 +175,18 @@
         :collapseTags="true"
         v-if="type != 'update'"
       />
+
       <div v-else class="ml-auto flex !w-1/2 flex-wrap justify-end gap-1">
         <Tag v-for="item in form.applyCopyUserIds" :key="item" class="mr-2">
           {{ MSStore.userNicknameMap[item] }}
         </Tag>
       </div>
+
+      <span
+        class="hidden-xs-only absolute top-[25px] left-0 translate-x-[-200px] text-[10px]"
+      >
+        填写非参会的相关人员，用于信息同步。参会人将自动收到通知，请勿重复添加
+      </span>
     </FormItem>
 
     <template v-for="(item, index) in meetingTemplate" :key="item.id">
@@ -406,6 +413,11 @@
 
     <!--  联调记录 -->
     <FormItem label="联调记录" required prop="unionDebugType" showType="dialog">
+      <span
+        class="hidden-xs-only absolute top-[25px] left-0 translate-x-[-200px] text-[10px]"
+      >
+        与外单位联调时填报此项
+      </span>
       <RadioGroup
         v-model="form.unionDebugType"
         class="ml-auto flex justify-end gap-4"
