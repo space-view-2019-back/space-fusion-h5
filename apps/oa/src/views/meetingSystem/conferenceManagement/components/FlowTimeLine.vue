@@ -294,7 +294,7 @@ const props = withDefaults(
     templateList: any[]
     visible: boolean
     processInfo: any
-    agreeType?: number
+    agreeType?: number | string
   }>(),
   {
     templateList: () => [],

@@ -52,12 +52,8 @@
         :data="MSStore.userSelect"
         filterable
         :show-all-levels="false"
-        show-checkbox
-        collapse-tags
         tag-type="primary"
-        multiple
         clearable
-        :max-collapse-tags="1"
       />
       <Cascader
         v-model="form.hostUserId"
