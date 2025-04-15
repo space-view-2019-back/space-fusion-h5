@@ -10,6 +10,7 @@
       class="absolute top-6 left-6 z-10 w-24"
     />
     <div
+      v-if="!isMobile"
       class="bg-fill-base absolute top-4 right-2 z-10 ml-auto inline-flex h-[42px] items-center justify-around gap-3 rounded-[32px] px-3 transition-all duration-300"
     >
       <div class="group flex h-full items-center">
@@ -43,8 +44,18 @@
         </Button>
       </Tooltip> -->
     </div>
+    <!-- 简化版移动端主题切换按钮 -->
+    <div
+      v-if="isMobile"
+      class="bg-fill-base absolute top-4 right-4 z-10 flex h-[42px] w-[42px] items-center justify-center rounded-full"
+    >
+      <Button id="themeButton" class="text-button" @click="changeTheme">
+        <svg-icon :icon-class="isDark ? 'moon' : 'sun'" size="18" />
+      </Button>
+    </div>
     <!-- 左侧 -->
     <div
+      v-if="!isMobile"
       class="relative hidden flex-col items-center justify-center overflow-hidden bg-left lg:flex lg:flex-1"
     >
       <div class="login-background absolute top-0 left-0 size-full"></div>
@@ -68,8 +79,19 @@
     </div>
     <!-- 右侧 -->
     <div
-      class="relative flex w-full flex-col items-center justify-between bg-right px-2 py-4 lg:w-[34%]"
+      class="relative flex w-full flex-col items-center justify-between bg-right px-2 py-4"
+      :class="[isMobile ? 'mobile-bg w-full px-8' : 'lg:w-[34%]']"
     >
+      <!-- 移动端顶部标语 -->
+      <div v-if="isMobile" class="mt-24 w-full text-center">
+        <div class="text-lg font-bold text-(--text-primary) select-none">
+          "星联融合"商业卫星全链协同中枢
+        </div>
+        <div class="mt-2 text-xs text-(--text-primary) select-none">
+          智造·运管·服务 全流程一站式解决方案
+        </div>
+      </div>
+
       <div
         class="my-4 flex w-full flex-1 flex-col justify-center px-3 sm:mx-auto md:max-w-md"
         :class="{
@@ -80,12 +102,16 @@
           class="inline-flex h-[73px] flex-col items-start justify-start gap-1.5 select-none"
         >
           <div
-            class="self-stretch font-['MiSansB'] text-4xl text-(--text-primary)"
+            class="self-stretch font-['MiSansB'] text-(--text-primary)"
+            :class="{
+              'text-4xl': !isMobile,
+              'text-lg': isMobile,
+            }"
           >
             欢迎回来
           </div>
           <div class="text-sm text-[#8e8e8e]">
-            请输入您的手机号码以开始管理您的项目
+            请输入手机号码，开启一站式数智化之旅
           </div>
         </div>
         <Input
@@ -166,6 +192,7 @@ import { ElMessage } from 'element-plus'
 
 import { getToken, saveToken } from '@monorepo/auth'
 import { Button, Input, InputOtp, Tooltip } from '@monorepo/ui'
+import { isMobileDevice } from '@monorepo/utils'
 
 import { getDingLoginUrlApi } from '@/api/sat-basic/ding'
 import { reCaptcha } from '@/api/sat-basic/UserModel'
@@ -178,12 +205,21 @@ import { initThreeScene, ThemeType } from './hooks/index'
 
 const themeStore = useThemeStore()
 const isDark = computed(() => themeStore.theme === ThemeEnum.DARK)
+const isMobile = ref(false)
+
+// 检测是否是移动设备
+const checkIsMobile = () => {
+  isMobile.value = isMobileDevice()
+}
+
 const changeTheme = () => {
   themeStore.changeTheme(isDark.value ? ThemeEnum.LIGHT : ThemeEnum.DARK)
 
-  // 同时切换Three.js场景的主题
-  const newTheme: ThemeType = isDark.value ? 'dark' : 'light'
-  sceneController.value?.changeTheme(newTheme)
+  // 只在非移动设备上切换Three.js场景的主题
+  if (!isMobile.value) {
+    const newTheme: ThemeType = isDark.value ? 'dark' : 'light'
+    sceneController.value?.changeTheme(newTheme)
+  }
 }
 
 /**
@@ -250,17 +286,29 @@ const colorPickerValue = ref(
 // }
 
 onMounted(() => {
-  // 初始化场景并保存控制器，使用当前主题状态初始化
-  const initialTheme: ThemeType = isDark.value ? 'dark' : 'light'
-  sceneController.value = initThreeScene('login-container', initialTheme)
+  // 检测是否为移动设备
+  checkIsMobile()
 
-  // 初始化性能模式显示文本
-  updatePerformanceModeText()
+  // 监听窗口大小变化，更新移动设备状态
+  window.addEventListener('resize', checkIsMobile)
+
+  // 只在非移动设备上初始化3D场景
+  if (!isMobile.value) {
+    // 初始化场景并保存控制器，使用当前主题状态初始化
+    const initialTheme: ThemeType = isDark.value ? 'dark' : 'light'
+    sceneController.value = initThreeScene('login-container', initialTheme)
+
+    // 初始化性能模式显示文本
+    updatePerformanceModeText()
+  }
 
   // 组件卸载时清理资源
   onUnmounted(() => {
+    window.removeEventListener('resize', checkIsMobile)
     sceneController.value?.cleanup()
   })
+
+  ddLogin()
 })
 
 const route = useRoute()
@@ -458,10 +506,6 @@ async function getDingLoginUrl() {
   }
 }
 
-onMounted(() => {
-  ddLogin()
-})
-
 const ddLogin = async () => {
   const token = location.href.split('token=')[1]
   console.log(token, '---token---')
@@ -535,24 +579,7 @@ const updatePerformanceModeText = () => {
   }
 }
 </script>
-<style lang="css">
-.slide-verify-popover {
-  left: 8% !important;
-  width: 460px !important;
-  transform: translateY(8px);
-}
 
-.color-picker-popover {
-  background-color: rgb(0 0 0 / 70%) !important;
-  backdrop-filter: blur(10px);
-  border: 1px solid rgb(255 255 255 / 10%) !important;
-}
-
-.color-picker-popover .el-color-picker__panel {
-  background-color: transparent !important;
-  border: none !important;
-}
-</style>
 <style lang="scss" scoped>
 #login-container {
   :deep(canvas) {
@@ -578,18 +605,6 @@ const updatePerformanceModeText = () => {
 .animate-float {
   animation: float 5s linear 0s infinite !important;
 }
-
-// .bg-left {
-//   .login-background {
-//     background: linear-gradient(
-//       154deg,
-//       #07070915 30%,
-//       hsl(212deg 100% 45% / 20%) 48%,
-//       #07070915 64%
-//     );
-//     filter: blur(100px);
-//   }
-// }
 
 .text-button {
   padding: 0 !important;
@@ -626,6 +641,33 @@ const updatePerformanceModeText = () => {
     color: var(--icon-primary);
     background: none !important;
     border: none !important;
+  }
+}
+
+.mobile-bg {
+  background: linear-gradient(
+    154deg,
+    #07070915 30%,
+    hsl(212deg 100% 45% / 20%) 48%,
+    #07070915 64%
+  );
+}
+
+// 移动端适配样式
+@media (max-width: 768px) {
+  .bg-right {
+    background-color: var(--bg-page);
+    background-size: cover;
+    background-position: center;
+  }
+
+  .sms-button {
+    flex: none !important;
+    width: 90px;
+  }
+
+  .login-input-otp {
+    flex: 1;
   }
 }
 </style>

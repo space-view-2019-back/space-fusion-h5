@@ -15,6 +15,10 @@ interface ImportMetaEnv {
   VITE_APP_BASE_API: string
   /** API 地址 */
   VITE_APP_API_URL: string
+  /** 应用环境 */
+  VITE_APP_ENV: 'development' | 'production'
+  /** 认证中心地址 */
+  VITE_AUTH_CENTER_URL: string
 }
 
 interface ImportMeta {

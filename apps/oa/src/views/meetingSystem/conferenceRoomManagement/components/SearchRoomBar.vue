@@ -1,13 +1,27 @@
 <template>
   <div
-    class="room-management-search-form flex h-16 w-full items-center gap-8 px-4"
+    class="room-management-search-form flex w-full flex-wrap items-center px-4"
+    :class="{
+      'h-16 gap-8': !isMobile,
+      'gap-2 py-2': isMobile,
+    }"
   >
-    <Input v-model="form.name" style="width: 280px" clearable>
+    <Input
+      v-model="form.name"
+      :class="{
+        'w-full': isMobile,
+        '!w-[280px]': !isMobile,
+      }"
+      clearable
+    >
       <template #prepend>会议室名称</template>
     </Input>
     <SelectV2
       v-model="form.meetingRoomDeviceIds"
-      style="width: 280px"
+      :class="{
+        'w-full': isMobile,
+        '!w-[280px]': !isMobile,
+      }"
       :options="meetingDeviceConfigList"
       multiple
       clearable
@@ -20,35 +34,10 @@
     >
       <template #prefix>设备配置</template>
     </SelectV2>
-    <!-- <Popconfirm
-      :title="
-        isAllLock
-          ? '一键解锁后，所有会议室将被解锁，是否继续？'
-          : '一键锁会后，所有会议室将被锁定，无法进行预约，是否继续？'
-      "
-      width="240px"
-      @confirm="handleLock"
-      v-if="hasLockBtnAuth && !isReselect"
-    >
-      <template #reference>
-        <Button
-          :type="isAllLock ? 'danger' : 'primary'"
-          class="ml-auto"
-          :loading="loading"
-        >
-          <SvgIcon
-            :icon-class="isAllLock ? 'lock' : 'unlock'"
-            size="18px"
-            class="mr-1"
-          />
-          <span>{{ isAllLock ? '一键解锁' : '一键锁会' }}</span>
-        </Button>
-      </template>
-    </Popconfirm> -->
     <template v-if="hasLockBtnAuth && !isReselect">
       <Button
         :type="isAllLock ? 'danger' : 'primary'"
-        class="ml-auto"
+        :class="{ 'ml-auto': !isMobile }"
         :loading="loading"
         @click="handleLock"
       >
@@ -142,9 +131,10 @@ import { MeetingDeviceConfig } from '@/api/oa-official-manage/meetingCommom'
 import { lockMeetingApi } from '@/api/oa-official-manage/meetingRoom'
 import { LockTypeEnum } from '@/api/oa-official-manage/types/meetingRoomType'
 import { hasAuth } from '@/directive/vAuth'
-import { useMeetingSystemStore, useUserStore } from '@/store'
+import { useAppStore, useMeetingSystemStore, useUserStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 
+const appStore = useAppStore()
 const props = defineProps({
   lockRoomListStr: {
     type: String,
@@ -173,7 +163,7 @@ const props = defineProps({
     default: false,
   },
 })
-
+const isMobile = computed(() => appStore.isMobile)
 const isReselect = ref(false)
 
 const emit = defineEmits(['update:searchForm'])

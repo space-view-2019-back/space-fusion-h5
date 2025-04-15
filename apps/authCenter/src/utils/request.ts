@@ -15,11 +15,18 @@ import { getToken } from '@monorepo/auth'
 import { useUserStoreHook } from '@/store'
 
 // 创建 axios 实例
+// 获取网页url
+// const host = window.location.host
+// console.log('host', host)
+// const newHost = '192.168.1.100:8080'
 const service: AxiosInstance = axios.create({
   baseURL: import.meta.env.VITE_APP_BASE_API,
   timeout: 50000,
   headers: { 'Content-Type': 'application/json;charset=utf-8' },
 })
+
+//  修改service的baseURL
+// service.defaults.baseURL = `http://${newHost}`
 
 // 请求拦截器
 service.interceptors.request.use(

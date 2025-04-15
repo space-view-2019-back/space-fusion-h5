@@ -11,8 +11,12 @@
         :model="form"
         :rules="rules"
         label-width="200px"
-        class="p-6"
+        :class="{
+          'mobile-conference-form': app.isMobile,
+          'conference-form': !app.isMobile,
+        }"
         label-position="left"
+        :autoItemWidth="true"
       >
         <FormItem label="会议室头像" required prop="pic" showType="dialog">
           <!-- 格式限制为JPG/PNG/JPEG格式，大小不能超过2MB -->
@@ -31,6 +35,7 @@
               :class="{
                 'custom-upload-container-active': fileList.length > 0,
                 'custom-upload-container': fileList.length === 0,
+                'edit-upload-container': type === 'add',
               }"
               v-model:file-list="fileList"
               :multiple="false"
@@ -118,16 +123,25 @@
           showType="dialog"
         >
           <Cascader
+            v-if="!app.isMobile"
             :disabled="!hasEditAuth"
             v-model="form.responsibleUserIds"
             :options="userSelectList"
             :props="cascaderProps"
-            collapse-tags
-            collapse-tags-tooltip
             :show-all-levels="false"
-            :max-collapse-tags="2"
             filterable
             class="ml-auto !w-1/2"
+          />
+          <TreeSelect
+            v-else
+            :disabled="!hasEditAuth"
+            v-model="form.responsibleUserIds"
+            :data="userSelectList"
+            filterable
+            :show-all-levels="false"
+            show-checkbox
+            multiple
+            clearable
           />
         </FormItem>
         <FormItem
@@ -136,16 +150,25 @@
           showType="dialog"
         >
           <Cascader
+            v-if="!app.isMobile"
             :disabled="!hasEditAuth"
             v-model="form.applyCopyUserIds"
             :options="userSelectList"
             :props="cascaderProps"
-            collapse-tags
-            collapse-tags-tooltip
             :show-all-levels="false"
-            :max-collapse-tags="2"
             filterable
             class="ml-auto !w-1/2"
+          />
+          <TreeSelect
+            v-else
+            :disabled="!hasEditAuth"
+            v-model="form.applyCopyUserIds"
+            :data="userSelectList"
+            filterable
+            :show-all-levels="false"
+            show-checkbox
+            multiple
+            clearable
           />
         </FormItem>
         <FormItem
@@ -154,16 +177,25 @@
           showType="dialog"
         >
           <Cascader
+            v-if="!app.isMobile"
             :disabled="!hasEditAuth"
             v-model="form.serviceStaffUserIds"
             :options="userSelectList"
             :props="cascaderProps"
-            collapse-tags
-            collapse-tags-tooltip
             :show-all-levels="false"
-            :max-collapse-tags="2"
             filterable
             class="ml-auto !w-1/2"
+          />
+          <TreeSelect
+            v-else
+            :disabled="!hasEditAuth"
+            v-model="form.serviceStaffUserIds"
+            :data="userSelectList"
+            filterable
+            :show-all-levels="false"
+            show-checkbox
+            multiple
+            clearable
           />
         </FormItem>
         <FormItem label="需要审批" prop="needApply" showType="dialog">
@@ -185,16 +217,25 @@
           showType="dialog"
         >
           <Cascader
+            v-if="!app.isMobile"
             :disabled="!hasEditAuth"
             v-model="form.applyUserIds"
             :options="userSelectList"
             :props="cascaderProps"
-            collapse-tags
-            collapse-tags-tooltip
             :show-all-levels="false"
-            :max-collapse-tags="2"
             filterable
             class="ml-auto !w-1/2"
+          />
+          <TreeSelect
+            v-else
+            :disabled="!hasEditAuth"
+            v-model="form.applyUserIds"
+            :data="userSelectList"
+            filterable
+            :show-all-levels="false"
+            show-checkbox
+            multiple
+            clearable
           />
         </FormItem>
         <FormItem label="备注" prop="remark" showType="dialog">
@@ -209,7 +250,13 @@
         </FormItem>
       </Form>
       <template #footer>
-        <div class="mt-4 flex w-full gap-2">
+        <div
+          class="mt-4 flex w-full gap-2"
+          :class="{
+            'fixed right-0 bottom-4 left-0 bg-(--bg-page) p-[8px]':
+              app.isMobile,
+          }"
+        >
           <Popconfirm
             v-if="type === 'update'"
             title="确定删除会议室吗？"
@@ -244,14 +291,7 @@
 <script setup lang="ts">
 import { cloneDeep } from 'lodash-es'
 
-import {
-  computed,
-  onBeforeUnmount,
-  onMounted,
-  PropType,
-  reactive,
-  ref,
-} from 'vue'
+import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 
 import { useRoute } from 'vue-router'
 
@@ -268,18 +308,17 @@ import {
   Popconfirm,
   SelectV2,
   Switch,
+  TreeSelect,
   Upload,
 } from '@monorepo/ui'
 
-import { MeetingDeviceConfig } from '@/api/oa-official-manage/meetingCommom'
 import {
   removeMeetingRoomApi,
   saveMeetingRoomApi,
 } from '@/api/oa-official-manage/meetingRoom'
 import { uploadFileApi } from '@/api/sat-basic/file'
-import { selectUserListRES } from '@/api/sat-basic/types/UserModelTypes'
 import { hasAuth } from '@/directive/vAuth'
-import { useAppStore, useMeetingSystemStore, useUserStore } from '@/store'
+import { useAppStore, useMeetingSystemStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 
 const app = useAppStore()
@@ -438,6 +477,9 @@ const openAddOrUpdateConferenceRoom = (data?: any) => {
     form.pic = data.pic
   } else {
     type.value = 'add'
+    setTimeout(() => {
+      formRef.value?.clearValidate()
+    }, 50)
     // 重置数据和表单验证
     if (form.id) {
       resetForm()
@@ -535,12 +577,19 @@ defineExpose({
 // :deep(.el-dialog) {
 //   margin-top: 5vh;
 // }
-:deep(.el-form) {
+:deep(.conference-form) {
   height: calc(100vh - 150px);
-  width: 60%;
-  margin-left: 20%;
+  padding: 12px 20%;
   overflow-y: auto;
 }
+
+:deep(.mobile-conference-form) {
+  height: calc(100vh - 150px);
+  width: 100% !important;
+  padding: 12px;
+  overflow-y: auto;
+}
+
 :deep(.custom-upload-container) {
   .action-buttons {
     display: none;
@@ -552,12 +601,10 @@ defineExpose({
 :deep(.custom-upload-container) {
   position: relative;
   padding-left: 60px;
-  padding-top: 10px;
 }
 :deep(.custom-upload-container-active) {
   position: relative;
   padding-left: 60px;
-  padding-top: 10px;
   .el-upload--picture-card {
     position: absolute;
     top: 0;
@@ -571,6 +618,9 @@ defineExpose({
       transition: opacity 0.3s ease;
     }
   }
+}
+:deep(.edit-upload-container) {
+  opacity: 0.5 !important;
 }
 .remove-btn {
   transition: all 0.3s ease;

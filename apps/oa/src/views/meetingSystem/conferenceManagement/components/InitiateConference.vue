@@ -16,14 +16,14 @@
       :class="{
         'mobile-conference-form max-h-[84vh] overflow-scroll':
           appStore.isMobile,
+        'conference-form': !appStore.isMobile,
       }"
-      class="conference-form"
     />
     <template #footer>
       <div
         class="mt-4 flex w-full gap-2"
         :class="{
-          'fixed right-0 bottom-0 left-0 bg-(--bg-page) p-[8px]':
+          'fixed right-0 bottom-4 left-0 bg-(--bg-page) p-[8px]':
             appStore.isMobile,
         }"
       >
@@ -258,13 +258,10 @@ defineExpose({
 </script>
 
 <style lang="scss" scoped>
-// :deep(.el-dialog) {
-//   margin-top: 10vh;
-// }
 :deep(.conference-form) {
   height: calc(100vh - 140px);
-  width: 60%;
-  margin-left: 20%;
+  width: 100%;
+  padding: 12px 20%;
   overflow-y: auto;
 }
 

@@ -472,7 +472,7 @@ const emit = defineEmits<{
 const rules: any = {
   meetingRoomId: [{ required: true, message: '请选择会议室' }],
   subject: [{ required: true, message: '请输入会议主题' }],
-  topic: [{ required: true, message: '请输入会议指引' }],
+  // topic: [{ required: true, message: '请输入会议指引' }],
   hostUserId: [{ required: true, message: '请选择主持人' }],
   meetingJoinUserIdsList: [{ required: true, message: '请选择参会人员' }],
   chargeDeptId: [{ required: true, message: '请选择承办部门' }],

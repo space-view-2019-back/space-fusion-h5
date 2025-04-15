@@ -47,13 +47,29 @@
     >
       <div class="login-background absolute top-0 left-0 size-full"></div>
       <div
-        class="absolute top-1/2 left-1/2 z-10 inline-flex h-3/4 w-[485px] -translate-x-1/2 -translate-y-1/2 flex-col items-start justify-start gap-12 rounded-2xl bg-gradient-to-b from-[var(--fill-base)] to-[var(--fill-base)] px-[23px] py-[46px] shadow-[0px_0px_8px_0px_rgba(11,23,39,1.00)]"
+        class="absolute top-1/2 left-1/2 z-10 inline-flex h-3/4 -translate-x-1/2 -translate-y-1/2 flex-col items-start justify-start gap-12 rounded-2xl bg-gradient-to-b from-[var(--fill-base)] to-[var(--fill-base)] shadow-[0px_0px_8px_0px_rgba(11,23,39,1.00)]"
+        :class="{
+          'w-[calc(100%-2rem)] px-[1rem] py-[2rem]': isMobile,
+          'w-[485px] px-[23px] py-[46px]': !isMobile,
+        }"
       >
         <div class="mx-[23px] flex flex-col items-start justify-center gap-2">
-          <div class="text-4xl font-bold tracking-wide text-(--text-primary)">
+          <div
+            class="font-bold tracking-wide text-(--text-primary)"
+            :class="{
+              'text-xl': isMobile,
+              'text-4xl': !isMobile,
+            }"
+          >
             欢迎
           </div>
-          <div class="text-sm tracking-wide text-(--text-regular)">
+          <div
+            class="tracking-wide text-(--text-regular)"
+            :class="{
+              'text-xs': isMobile,
+              'text-sm': !isMobile,
+            }"
+          >
             选择一个平台开始
           </div>
         </div>
@@ -66,8 +82,21 @@
             class="inline-flex h-[76px] cursor-pointer items-center justify-between self-stretch rounded-lg border-b border-(--border-dark) px-[23px] transition-colors duration-200 hover:bg-(--fill-dark)"
             @click="handleSelectSystem(app)"
           >
-            <div class="flex items-center justify-start gap-4">
-              <div v-html="app.svg" class="size-20"></div>
+            <div
+              class="flex items-center justify-start"
+              :class="{
+                'gap-2': isMobile,
+                'gap-4': !isMobile,
+              }"
+            >
+              <div
+                v-html="app.svg"
+                class="size-20"
+                :class="{
+                  'scale-75': isMobile,
+                  'scale-100': !isMobile,
+                }"
+              ></div>
               <div
                 class="inline-flex h-[58px] flex-col items-start justify-center gap-1 px-4 py-2.5 select-none"
               >
@@ -79,7 +108,14 @@
                 </div>
               </div>
             </div>
-            <SvgIcon icon-class="arrow-right" size="42px" />
+            <SvgIcon
+              icon-class="arrow-right"
+              size="42px"
+              :class="{
+                'scale-75': isMobile,
+                'scale-100': !isMobile,
+              }"
+            />
           </div>
         </div>
       </div>
@@ -95,6 +131,7 @@ import { useRoute } from 'vue-router'
 import { getToken } from '@monorepo/auth'
 import { SvgIcon } from '@monorepo/svgIcon'
 import { Button, Popover } from '@monorepo/ui'
+import { isMobileDevice } from '@monorepo/utils'
 
 import { assignListApi, SystemVo } from '@/api/sat-basic/System'
 import avatarUrl from '@/assets/images/avatar.png'
@@ -103,6 +140,11 @@ import { useUserStore } from '@/store'
 
 const userStore = useUserStore()
 const apps = ref<SystemVo[]>([])
+const isMobile = ref(isMobileDevice())
+
+window.addEventListener('resize', () => {
+  isMobile.value = isMobileDevice()
+})
 
 async function getAssignList() {
   const { status, info } = await assignListApi()
@@ -137,6 +179,8 @@ const handleSelectSystem = async (app: SystemVo) => {
   const systemId = app.id as string
   const token = getToken()!
   window.location.href = `${systemUrl}/#/?token=${encodeURIComponent(token)}&systemId=${systemId}`
+  // const fakeUrl = `http://10.67.206.153:5173/sf-oa/#/?token=${encodeURIComponent(token)}&systemId=${systemId}`
+  // window.location.href = fakeUrl
 }
 
 const handleLogout = () => {

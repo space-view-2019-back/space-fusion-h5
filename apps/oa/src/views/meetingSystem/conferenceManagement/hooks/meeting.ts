@@ -206,7 +206,7 @@ export const useMeeting = (type: 'details' | 'initiate' = 'initiate') => {
       const list = getLeafNodes(params.meetingJoinUserIdsList)
         .flat()
         .filter((e) => e.length > 13)
-      params.meetingJoinUserIdsList = list
+      params.meetingJoinUserIdsList = [...new Set(list)]
 
       params.meetingRoomId = MSStore.currentMeetingRoomId
       params.startTime = meetingForm.value.roomDetails.timeRange[0]

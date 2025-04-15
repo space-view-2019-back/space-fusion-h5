@@ -1,16 +1,18 @@
 <template>
-  <SearchRoomBar
-    v-model:searchForm="searchForm"
-    :hasLockBtnAuth="hasLockBtnAuth"
-    :isAllLock="isAllLock"
-    :lockRoomListStr="lockRoomListStr"
-  />
-  <div class="h-[calc(100%-60px)] overflow-y-auto">
-    <ConferenceRoomItem
-      v-for="item in computedRoomList"
-      :key="item.id"
-      :roomDetails="item"
+  <div class="flex h-full flex-col overflow-hidden">
+    <SearchRoomBar
+      v-model:searchForm="searchForm"
+      :hasLockBtnAuth="hasLockBtnAuth"
+      :isAllLock="isAllLock"
+      :lockRoomListStr="lockRoomListStr"
     />
+    <div class="flex-1 overflow-y-auto" :class="{ 'mb-4': appStore.isMobile }">
+      <ConferenceRoomItem
+        v-for="item in computedRoomList"
+        :key="item.id"
+        :roomDetails="item"
+      />
+    </div>
   </div>
 
   <AddOrUpdateConferenceRoom />
@@ -19,14 +21,11 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
+import { computed, ref } from 'vue'
 
 import { listMeetingDeviceConfigApi } from '@/api/oa-official-manage/meetingCommom'
-import { listPageApi } from '@/api/oa-official-manage/meetingRoom'
-import { MeetingRoomItemTransform } from '@/api/oa-official-manage/types/meetingRoomType'
 import { getUserSelectList } from '@/api/sat-basic/UserModel'
-import { useMeetingSystemStore, useUserStore } from '@/store'
-import eventbus from '@/utils/eventbus'
+import { useAppStore, useMeetingSystemStore, useUserStore } from '@/store'
 import InitiateConference from '@/views/meetingSystem/conferenceManagement/components/InitiateConference.vue'
 
 import AddOrUpdateConferenceRoom from './components/AddOrUpdateConferenceRoom.vue'
@@ -37,6 +36,7 @@ import SearchRoomBar from './components/SearchRoomBar.vue'
 const userStore = useUserStore()
 const MSStore = useMeetingSystemStore()
 const userId = computed(() => userStore.userInfo!.userId)
+const appStore = useAppStore()
 
 /**
  * 会议室列表

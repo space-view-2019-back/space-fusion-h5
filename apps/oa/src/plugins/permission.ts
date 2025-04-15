@@ -11,11 +11,7 @@ import {
   redirectToAuthCenter,
   saveToken,
 } from '@monorepo/auth'
-import {
-  isMobileDevice,
-  NProgress,
-  removeRecaptchaScript,
-} from '@monorepo/utils'
+import { isMobileDevice, NProgress } from '@monorepo/utils'
 
 import router from '@/router'
 import { useAppStore, usePermissionStore, useUserStore } from '@/store'
@@ -38,7 +34,6 @@ export function setupPermission() {
   router.beforeEach(async (to, from, next) => {
     NProgress.start()
     if (isMobileDevice()) {
-      removeRecaptchaScript() // 调用移除脚本函数
       if (to.path.includes('/phone/documentManage')) {
         next()
         NProgress.done()

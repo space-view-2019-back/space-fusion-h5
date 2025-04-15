@@ -151,7 +151,9 @@
       </div>
       <!-- 对方会议室地点及名称 -->
       <div class="flex flex-wrap gap-2">
-        <span class="label font-bold text-nowrap">深圳东发联系人及电话：</span>
+        <span class="label font-bold text-nowrap">
+          深圳东方红联系人及电话：
+        </span>
         <span class="value">
           {{ unionDebugInfo.counterpartLocationAndRoomName }}
         </span>

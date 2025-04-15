@@ -79,8 +79,7 @@ export const removeProcessApi = (dataId: string | number) => {
 }
 
 /**
-<<<<<<< HEAD
- * 删除流程
+ * 获取预约日期会议
  */
 export const listAppointDateMeetingApi = (
   appointDate: string,
@@ -96,8 +95,6 @@ export const listAppointDateMeetingApi = (
 }
 
 /*
-=======
->>>>>>> b0fce6870c2e3135c60677ffaa2010daa5a1b918
  * 导出会议
  */
 export const excelExportApi = (data: excelExportData) => {

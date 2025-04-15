@@ -13,7 +13,7 @@
 <script setup lang="ts">
 import zhCn from 'element-plus/es/locale/lang/zh-cn'
 
-import { computed } from 'vue'
+import { computed, onBeforeMount } from 'vue'
 
 import { ElConfigProvider } from 'element-plus'
 
@@ -27,6 +27,10 @@ const appStore = useAppStore()
 
 const theme = useThemeStore()
 const sideBarVisible = computed(() => appStore.sideBarVisible)
+onBeforeMount(() => {
+  appStore.sideBarVisible = appStore.isMobile ? false : true
+})
+
 const size = computed(() => (theme.fontSize === '12px' ? 'default' : 'large'))
 </script>
 <style lang="scss" scoped>

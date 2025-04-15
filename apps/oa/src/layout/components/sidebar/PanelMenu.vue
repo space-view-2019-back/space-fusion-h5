@@ -6,11 +6,14 @@ import { useRoute, useRouter } from 'vue-router'
 import { SvgIcon } from '@monorepo/svgIcon'
 
 import { AuthMenuItem, Resource } from '@/api/sat-basic/types/UserModelTypes'
-import { usePermissionStore } from '@/store'
+import { useAppStore, usePermissionStore } from '@/store'
 
 const permissionStore = usePermissionStore()
 const route = useRoute()
 const router = useRouter()
+const appStore = useAppStore()
+
+const isMobile = computed(() => appStore.isMobile)
 
 withDefaults(
   defineProps<{
@@ -84,6 +87,9 @@ const setCurrent = (parent: AuthMenuItem, child: Resource, isJump: boolean) => {
     router.push({
       path: child.path,
     })
+    if (isMobile.value) {
+      appStore.sideBarVisible = false
+    }
   }
 }
 </script>

@@ -7,7 +7,12 @@
         size="16"
       />
     </Button>
-    <Button text class="full-screen-button" @click="toggle">
+    <Button
+      text
+      class="full-screen-button"
+      @click="toggle"
+      v-if="!appStore.isMobile"
+    >
       <svg-icon
         icon-class="fullScreen"
         color="var(--icon-primary)"
@@ -55,6 +60,7 @@
     </Popover>
 
     <Button
+      v-if="false"
       text
       class="bell-button"
       @mouseover="isHoveredBell = true"
@@ -115,7 +121,6 @@
         </div>
       </template>
       <template #reference>
-        <!-- <img :src="avatarUrl" class="h-9 w-9 cursor-pointer rounded-full" /> -->
         <img
           v-if="userStore.userInfo?.avatar"
           :src="userStore.userInfo?.avatar"
@@ -141,12 +146,12 @@ import { clearToken, redirectToAuthCenter } from '@monorepo/auth'
 import { SvgIcon } from '@monorepo/svgIcon'
 import { Button, Popover } from '@monorepo/ui'
 
-import avatarUrl from '@/assets/images/avatar.png'
 import { ThemeEnum } from '@/enums/ThemeEnum'
 import { useAppStore, useThemeStore, useUserStore } from '@/store'
 
 const userStore = useUserStore()
 const themeStore = useThemeStore()
+const appStore = useAppStore()
 const { isFullscreen, toggle } = useFullscreen()
 
 const isDark = computed(() => themeStore.theme === ThemeEnum.DARK)
@@ -188,7 +193,7 @@ const logout = () => {
   userStore.logout().then(() => {
     console.log('退出系统，即将重定向到认证中心')
     clearToken()
-    const systemId = useAppStore().systemId
+    const systemId = appStore.systemId
     redirectToAuthCenter(window.location.href, {
       centerUrl,
       isLogout: true,

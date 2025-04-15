@@ -1,15 +1,15 @@
 <template>
   <div
     class="conference-room-item"
-    :style="{ width: '100%', height: '20rem' }"
+    :style="{ width: 'calc(100% - 8px)' }"
     :class="{
-      '!bg-(--fill-base)':
-        roomDetails.id === meetingSystemStore.currentMeetingRoomId,
+      '!my-2 h-[21rem] overflow-hidden': !appStore.isMobile,
+      '!border-2 !border-(--border-dark)': appStore.isMobile,
     }"
   >
     <!-- 左侧会议信息 -->
     <img
-      v-if="roomDetails.pic"
+      v-if="roomDetails.pic && !appStore.isMobile"
       :src="roomDetails.pic"
       class="h-full w-[20rem] object-cover"
       alt="会议室"
@@ -19,12 +19,11 @@
       class="meeting-info"
       :class="{
         'w-[568px]': !isInitiateConference,
+        'w-full': appStore.isMobile,
         'flex-1 !bg-(--fill-base)': isInitiateConference,
-        'bg-(--fill-base)':
-          roomDetails.id === meetingSystemStore.currentMeetingRoomId,
       }"
     >
-      <div class="my-2 flex items-center gap-2">
+      <div class="my-2 flex flex-wrap items-center gap-2">
         <div class="meeting-title">{{ roomDetails.name }}</div>
         <Tag v-if="roomDetails.needApply" type="danger">需审批</Tag>
         <Button
@@ -52,7 +51,7 @@
         </Tooltip>
         <!-- 会议时间 -->
         <div
-          class="ml-auto flex items-center text-(--text-regular)"
+          class="ml-auto flex flex-wrap items-center text-(--text-regular)"
           v-if="roomDetails.timeRange && isReselect && !conferenceRoomItemType"
         >
           <span>会议时间：</span>
@@ -64,12 +63,24 @@
 
         <div
           v-else-if="conferenceRoomItemType"
-          class="ml-auto text-(--text-regular)"
+          class="text-(--text-regular)"
+          :class="{
+            'ml-auto': !appStore.isMobile,
+          }"
         >
           <div>
             <div>{{ getTimeRange }}</div>
           </div>
         </div>
+      </div>
+      <div
+        class="meeting-participants flex items-center"
+        v-if="appStore.isMobile"
+      >
+        <span>会议室IP：</span>
+        <span class="ml-1">
+          {{ roomDetails.internalIpAddress }}
+        </span>
       </div>
       <div class="flex justify-between">
         <div class="meeting-organizer flex items-center">
@@ -82,7 +93,10 @@
             {{ userMaps[item] }}
           </span>
         </div>
-        <div class="meeting-ip text-(--text-placeholder) underline">
+        <div
+          v-if="!appStore.isMobile"
+          class="leading-3 text-(--text-placeholder) underline"
+        >
           {{ roomDetails.internalIpAddress }}
         </div>
       </div>
@@ -133,8 +147,7 @@
     <div
       class="time-slots"
       :class="{
-        '!bg-(--fill-base)':
-          roomDetails.id === meetingSystemStore.currentMeetingRoomId,
+        'overflow-x-auto': appStore.isMobile,
       }"
       v-if="!isInitiateConference"
     >
@@ -171,25 +184,26 @@
 </template>
 
 <script setup lang="ts">
+import dayjs from 'dayjs'
 import { cloneDeep } from 'lodash-es'
 
-import { computed, onMounted, PropType, ref } from 'vue'
+import { computed, PropType, ref } from 'vue'
 
 import { ElMessage } from 'element-plus'
 
 import { Button, Tag, Tooltip } from '@monorepo/ui'
 
-import { MeetingDeviceConfig } from '@/api/oa-official-manage/meetingCommom'
 import { lockMeetingApi } from '@/api/oa-official-manage/meetingRoom'
 import {
   LockTypeEnum,
   MeetingRoomItemTransform,
 } from '@/api/oa-official-manage/types/meetingRoomType'
-import { selectUserListRES } from '@/api/sat-basic/types/UserModelTypes'
-import { useMeetingSystemStore, useUserStore } from '@/store'
+import { useAppStore, useMeetingSystemStore, useUserStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 
 import BlockPicker from './BlockPicker.vue'
+
+const appStore = useAppStore()
 
 // 定义组件属性
 const props = defineProps({
@@ -257,7 +271,9 @@ const handleLock = async () => {
 const meetingSystemStore = useMeetingSystemStore()
 
 const getTimeRange = computed(() => {
-  return meetingSystemStore.currentMeetingRoomTimeRange.join(' - ')
+  return meetingSystemStore.currentMeetingRoomTimeRange
+    .map((e) => dayjs(e).format('YYYY-MM-DD HH:mm'))
+    .join(' - ')
 })
 
 const getMinutes = computed(() => {
@@ -281,9 +297,12 @@ const handleDetailClick = () => {
 <style lang="scss" scoped>
 .conference-room-item {
   display: flex;
-  padding: 4px 12px;
+  flex-wrap: wrap;
+  // padding: 4px 12px;
+  margin: 4px;
   border-radius: 8px;
   gap: 2px;
+  background-color: var(--bg-page);
 
   .meeting-info {
     padding: 12px;
@@ -320,7 +339,6 @@ const handleDetailClick = () => {
   .time-slots {
     position: relative;
     flex: 1;
-    background-color: var(--fill-blank);
     .time-slots-modal {
       position: absolute;
       display: flex;
