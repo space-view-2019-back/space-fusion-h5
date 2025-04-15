@@ -252,6 +252,18 @@ const statusMap: { [key: string]: string } = {
   99: '取消',
 }
 
+export const isEnd = (row: any): boolean => {
+  let sysTime
+  if (row.serverSystemTime) {
+    sysTime = new Date(row.serverSystemTime).getTime()
+  } else {
+    sysTime = new Date(MSStore.systemTime).getTime()
+  }
+
+  const endTime = new Date(row.endTime).getTime()
+  return sysTime > endTime
+}
+
 export const getStatusTagType = (
   row: any
 ): {
