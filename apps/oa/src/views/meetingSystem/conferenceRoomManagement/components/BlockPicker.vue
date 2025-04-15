@@ -142,7 +142,7 @@
             >
               <span
                 class="scale-90 text-xs whitespace-nowrap"
-                :class="{ 'scale-65': appStore.isMobile }"
+                :class="{ '!scale-75': appStore.isMobile }"
               >
                 开始/结束
               </span>
