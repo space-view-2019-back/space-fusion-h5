@@ -132,12 +132,24 @@
         <Button
           type="success"
           class="ml-auto"
+          :class="{
+            '!h-[25px] !p-[4px] !text-[12px] !leading-[25px]':
+              appStore.isMobile,
+          }"
           @click="exportMeeting"
           :loading="exportMeetingLoading"
         >
           <span>会表发送</span>
         </Button>
-        <Button class="ml-[8px]" type="primary" @click="openInitiateConference">
+        <Button
+          class="ml-[8px]"
+          type="primary"
+          @click="openInitiateConference"
+          :class="{
+            '!h-[25px] !p-[4px] !text-[12px] !leading-[25px]':
+              appStore.isMobile,
+          }"
+        >
           <span>新增会议</span>
         </Button>
       </div>

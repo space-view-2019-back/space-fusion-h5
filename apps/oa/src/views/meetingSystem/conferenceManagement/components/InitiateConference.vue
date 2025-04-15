@@ -41,7 +41,7 @@
     description=" "
     submit-text="确认"
     :class="[saveMeetingLoading ? 'vxe-loading' : '']"
-    width="30%"
+    :width="appStore.isMobile ? '90%' : '30%'"
   >
     <ExamineProcess
       :hideType="!meetingForm.whetherVideo && 5"

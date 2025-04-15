@@ -173,6 +173,12 @@ defineExpose({
       font-size: var(--text-12);
     }
   }
+
+  :deep(.el-form-item__error) {
+    width: 50%;
+    margin-left: 50%;
+    max-width: calc(1 / 2 * 100%);
+  }
 }
 
 // 搜索表单

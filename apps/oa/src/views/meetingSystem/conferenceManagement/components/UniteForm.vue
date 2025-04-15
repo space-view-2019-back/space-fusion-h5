@@ -52,7 +52,7 @@
       </FormItem>
       <FormItem
         label="会议密级"
-        prop="bugMeetingRecordDTO.secretLevel"
+        prop="unionDebugMeetingRecordDTO.secretLevel"
         showType="dialog"
         class="w-full"
       >
@@ -71,7 +71,7 @@
       <FormItem label="双流情况" prop="doubleStreamType" showType="dialog">
         <RadioGroup
           v-model="form.doubleStreamType"
-          class="ml-auto flex max-w-1/2 justify-end gap-4"
+          class="ml-auto flex max-w-[70%] justify-end gap-4"
           :disabled="type === 'update'"
         >
           <Radio
@@ -230,33 +230,33 @@
           <SelectOption label="秘密" value="秘密" />
         </Select>
       </FormItem>
-      <FormItem
-        label="双流情况"
-        prop="unionDebugMeetingRecordDTO.doubleStreamType"
-        showType="dialog"
-      >
+      <FormItem label="双流情况" prop="doubleStreamType" showType="dialog">
         <RadioGroup
-          v-model="form.unionDebugMeetingRecordDTO.doubleStreamType"
-          class="ml-auto max-w-1/2 gap-4"
+          v-model="form.doubleStreamType"
+          class="ml-auto flex max-w-[70%] justify-end gap-4"
           :disabled="type === 'update'"
         >
           <Radio
             label="无双流"
+            class="!mr-0 !ml-[10px]"
             :value="DoubleStreamTypeEnum.NO_DOUBLE_STREAM"
             border
           />
           <Radio
             label="接收双流"
+            class="!mr-0 !ml-[10px]"
             :value="DoubleStreamTypeEnum.RECEIVE_DOUBLE_STREAM"
             border
           />
           <Radio
             label="发送双流"
+            class="!mr-0 !ml-[10px]"
             :value="DoubleStreamTypeEnum.SEND_DOUBLE_STREAM"
             border
           />
           <Radio
             label="收发双流"
+            class="!mr-0 !ml-[10px]"
             :value="DoubleStreamType.ReceiveSendDoubleStream"
             border
           />

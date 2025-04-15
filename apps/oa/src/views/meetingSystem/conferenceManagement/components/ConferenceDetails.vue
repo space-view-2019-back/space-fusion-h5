@@ -170,9 +170,11 @@ const { meetingForm: form, restMeetingForm } = useMeeting('details')
 // 撤销按钮
 const showRevoke = computed(() => {
   if (processInfo.value?.submitUser) {
-    // 判断是否是本人创建
     return (
-      processInfo.value.submitUser?.id == User.userInfo?.userId &&
+      (processInfo.value.submitUser?.id == User.userInfo?.userId ||
+        form.value.meetingRoomApplyUserIds?.includes(User.userInfo?.userId) ||
+        form.value.collaboratorUserIds.includes(User.userInfo?.userId) ||
+        form.value.createUserId == User.userInfo?.userId) &&
       // 流程状态  -----------------
       // 不是撤销状态
       processInfo.value.processStatus != ProcessStatus.REVOKED &&
@@ -186,6 +188,12 @@ const showRevoke = computed(() => {
   }
 
   return (
+    // 会议审批人
+    (form.value.meetingRoomApplyUserIds?.includes(User.userInfo?.userId) ||
+      // 会议协办人
+      form.value.collaboratorUserIds.includes(User.userInfo?.userId) ||
+      // 会议创建人
+      form.value.createUserId == User.userInfo?.userId) &&
     form.value.status != '30' && // 30 - 已拒绝
     form.value.status != '99' && // 99 - 已取消
     !isEnd(form.value) // 已结束
@@ -381,8 +389,6 @@ const handleCancelMeetingConfirm = async () => {
     confirmDialogLoading.value = false
     eventbus.$emit('refreshConferenceList')
     emit('applyNode')
-  } else {
-    ElMessage.error('取消会议失败')
   }
 }
 

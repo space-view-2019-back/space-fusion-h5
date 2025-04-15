@@ -1,7 +1,18 @@
 <template>
   <div>
-    <Form :model="form" :rules="rules" label-width="auto" label-position="left">
-      <FormItem label="发起人部门" prop="department" show-type="dialog">
+    <Form
+      :model="form"
+      :rules="rules"
+      label-width="auto"
+      label-position="left"
+      :class="{ '!w-full': app.isMobile }"
+    >
+      <FormItem
+        label="发起人部门"
+        prop="department"
+        show-type="dialog"
+        :class="{ '!w-full': app.isMobile }"
+      >
         <Input v-model="form.department" disabled />
       </FormItem>
     </Form>
@@ -167,7 +178,7 @@ import {
   TimerLineItem,
 } from '@monorepo/ui'
 
-import { useUserStore } from '@/store'
+import { useAppStore, useUserStore } from '@/store'
 
 const props = withDefaults(
   defineProps<{
@@ -181,6 +192,8 @@ const props = withDefaults(
     hideType: 0,
   }
 )
+
+const app = useAppStore()
 
 const _templateList = computed(() => {
   if (props.hideType) {
