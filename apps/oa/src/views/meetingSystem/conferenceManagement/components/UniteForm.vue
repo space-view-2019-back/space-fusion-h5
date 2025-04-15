@@ -12,7 +12,7 @@
         form.unionDebugType == UnionDebugType.AcademyInfoCenterDockingDebugging
       "
     >
-      <FormItem label="联调时间" prop="unionDebugTime" showType="dialog">
+      <!-- <FormItem label="联调时间" prop="unionDebugTime" showType="dialog">
         <DatePicker
           class="ml-auto !w-1/2"
           v-model="form.unionDebugTime"
@@ -22,7 +22,7 @@
           format="YYYY-MM-DD HH:mm:ss"
           value-format="YYYY-MM-DD HH:mm:ss"
         />
-      </FormItem>
+      </FormItem> -->
       <FormItem
         label="会议开始时间"
         prop="startTime"
@@ -71,7 +71,7 @@
       <FormItem label="双流情况" prop="doubleStreamType" showType="dialog">
         <RadioGroup
           v-model="form.doubleStreamType"
-          class="ml-auto flex max-w-[70%] justify-end gap-4"
+          class="justify-left ml-auto flex max-w-[70%] gap-4"
           :disabled="type === 'update'"
         >
           <Radio
@@ -168,7 +168,7 @@
 
     <!--  -->
     <div v-else>
-      <FormItem
+      <!-- <FormItem
         label="联调时间"
         prop="unionDebugTime"
         class="w-full"
@@ -183,7 +183,7 @@
           value-format="YYYY-MM-DD HH:mm:ss"
           :disabled="type === 'update'"
         />
-      </FormItem>
+      </FormItem> -->
       <FormItem
         label="会议开始时间"
         class="w-full"
@@ -233,7 +233,7 @@
       <FormItem label="双流情况" prop="doubleStreamType" showType="dialog">
         <RadioGroup
           v-model="form.doubleStreamType"
-          class="ml-auto flex max-w-[70%] justify-end gap-4"
+          class="justify-left ml-auto flex max-w-[70%] gap-4"
           :disabled="type === 'update'"
         >
           <Radio

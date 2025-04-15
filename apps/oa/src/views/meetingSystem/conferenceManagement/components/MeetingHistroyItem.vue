@@ -48,12 +48,12 @@
             </div>
             <div class="justify-left inline-flex flex-wrap items-center gap-2">
               <div
-                class="text-Text-Regular justify-center text-sm text-xs leading-snug whitespace-nowrap text-(--text-regular)"
+                class="text-Text-Regular justify-center text-sm leading-snug whitespace-nowrap text-(--text-regular)"
               >
                 会议时间：
               </div>
               <div
-                class="text-Text-Regular justify-center text-sm text-xs leading-snug break-all text-(--text-regular)"
+                class="text-Text-Regular justify-center text-sm leading-snug break-all text-(--text-regular)"
               >
                 {{ formatDateRange(meeting.startTime, meeting.endTime) }}
               </div>
