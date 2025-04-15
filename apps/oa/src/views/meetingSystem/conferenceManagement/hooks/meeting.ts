@@ -25,7 +25,7 @@ export const useMeeting = (type: 'details' | 'initiate' = 'initiate') => {
     id: '',
     subject: '', // 会议主题
     topic: '', // 会议指引
-    hostUserId: '', // 主持人
+    hostUserId: user.userInfo?.userId ? [user.userInfo?.userId] : '', // 主持人
     createUserId: '', // 创建人
     meetingJoinUserIdsList: [], // 参会人员
     collaboratorUserIds: [], // 协作人员
@@ -91,7 +91,7 @@ export const useMeeting = (type: 'details' | 'initiate' = 'initiate') => {
       id: '',
       subject: '', // 会议主题
       topic: '', // 会议指引
-      hostUserId: user.userInfo?.userId || '', // 主持人
+      hostUserId: user.userInfo?.userId ? [user.userInfo?.userId] : '', // 主持人
       meetingJoinUserIdsList: user.userInfo?.userId
         ? [user.userInfo?.userId]
         : [], // 参会人员
@@ -185,7 +185,7 @@ export const useMeeting = (type: 'details' | 'initiate' = 'initiate') => {
           UnionDebugTypeEnum.SHENZHEN_ACADEMY_DOCKING_DEBUGGING
       ) {
         /* 院信息中心对接联调 || 深研院对接联调 */
-        params.unionDebugMeetingRecordDTO.unionDebugTime = params.unionDebugTime
+        // params.unionDebugMeetingRecordDTO.unionDebugTime = params.unionDebugTime
         params.unionDebugMeetingRecordDTO.startTime =
           params.roomDetails.timeRange[0]
         params.unionDebugMeetingRecordDTO.endTime =

@@ -39,18 +39,31 @@
       prop="meetingJoinUserIdsList"
       showType="dialog"
     >
-      <div class="ml-auto flex !w-1/2 flex-wrap justify-end gap-1">
+      <div class="justify-left ml-auto flex !w-1/2 flex-wrap gap-1">
         <Tag effect="plain" :type="getStatusTagType(form).type as any">
           {{ getStatusTagType(form).lable }}
         </Tag>
       </div>
     </FormItem>
     <FormItem label="主持人" required prop="hostUserId" showType="dialog">
+      <TreeSelect
+        v-model="form.hostUserId"
+        v-if="type != 'update' && appStore.isMobile"
+        :data="MSStore.userSelect"
+        filterable
+        :show-all-levels="false"
+        show-checkbox
+        collapse-tags
+        tag-type="primary"
+        multiple
+        clearable
+        :max-collapse-tags="1"
+      />
       <Cascader
         :model-value="form.hostUserId"
         @change="changeHostUserId"
         filterable
-        v-if="type != 'update'"
+        v-if="type != 'update' && !appStore.isMobile"
         placeholder="请选择参会人"
         class="ml-auto !w-1/2"
         :clearable="true"
@@ -63,7 +76,10 @@
         :collapseTags="true"
       />
 
-      <div v-else class="ml-auto flex !w-1/2 flex-wrap justify-end gap-1">
+      <div
+        v-else-if="type == 'update'"
+        class="ml-auto flex !w-1/2 flex-wrap justify-end gap-1"
+      >
         <Tag class="mr-2">
           {{ MSStore.userNicknameMap[form.hostUserId] }}
         </Tag>
@@ -76,6 +92,19 @@
       prop="meetingJoinUserIdsList"
       showType="dialog"
     >
+      <TreeSelect
+        v-model="form.meetingJoinUserIdsList"
+        v-if="appStore.isMobile && type != 'update'"
+        :data="MSStore.userSelect"
+        filterable
+        :show-all-levels="false"
+        show-checkbox
+        collapse-tags
+        tag-type="primary"
+        multiple
+        clearable
+        :max-collapse-tags="1"
+      />
       <Cascader
         :model-value="form.meetingJoinUserIdsList"
         @change="changeMeetingJoinUserIds"
@@ -84,7 +113,7 @@
         class="ml-auto !w-1/2"
         :clearable="true"
         :options="MSStore.userSelect"
-        v-if="type != 'update'"
+        v-if="type != 'update' && !appStore.isMobile"
         tag-type="primary"
         :props="{
           multiple: true,
@@ -93,7 +122,10 @@
         :showAllLevels="false"
         :collapseTags="true"
       />
-      <div v-else class="ml-auto flex !w-1/2 flex-wrap justify-end gap-1">
+      <div
+        v-else-if="type == 'update'"
+        class="ml-auto flex !w-1/2 flex-wrap justify-end gap-1"
+      >
         <Tag
           v-for="item in form.meetingJoinUserIdsList"
           :key="item"
@@ -105,8 +137,21 @@
     </FormItem>
     <!-- 协作人员 -->
     <FormItem label="协作人员" prop="collaboratorUserIds" showType="dialog">
+      <TreeSelect
+        v-model="form.collaboratorUserIds"
+        v-if="appStore.isMobile && type != 'update'"
+        :data="MSStore.userSelect"
+        filterable
+        :show-all-levels="false"
+        show-checkbox
+        collapse-tags
+        tag-type="primary"
+        multiple
+        clearable
+        :max-collapse-tags="1"
+      />
       <Cascader
-        v-if="type != 'update'"
+        v-if="type != 'update' && !appStore.isMobile"
         v-model="form.collaboratorUserIds"
         filterable
         placeholder="请选择协作人员"
@@ -123,7 +168,10 @@
         :collapseTags="true"
       />
 
-      <div v-else class="ml-auto flex !w-1/2 flex-wrap justify-end gap-1">
+      <div
+        v-else-if="type == 'update'"
+        class="ml-auto flex !w-1/2 flex-wrap justify-end gap-1"
+      >
         <Tag v-for="item in form.collaboratorUserIds" :key="item" class="mr-2">
           {{ MSStore.userNicknameMap[item] }}
         </Tag>
@@ -158,11 +206,25 @@
     </FormItem>
     <!-- 抄送人员 -->
     <FormItem label="抄送人员" prop="applyCopyUserIds" showType="dialog">
+      <TreeSelect
+        v-model="form.applyCopyUserIds"
+        v-if="appStore.isMobile && type != 'update'"
+        :data="MSStore.userSelect"
+        filterable
+        :show-all-levels="false"
+        show-checkbox
+        collapse-tags
+        tag-type="primary"
+        multiple
+        clearable
+        :max-collapse-tags="1"
+      />
       <Cascader
         :model-value="form.applyCopyUserIds"
         @change="changeApplyCopyUserIds"
         filterable
         class="ml-auto !w-1/2"
+        v-if="type != 'update' && !appStore.isMobile"
         tag-type="primary"
         :clearable="true"
         :options="MSStore.userSelect"
@@ -173,10 +235,12 @@
         :max-collapse-tags="6"
         :showAllLevels="false"
         :collapseTags="true"
-        v-if="type != 'update'"
       />
 
-      <div v-else class="ml-auto flex !w-1/2 flex-wrap justify-end gap-1">
+      <div
+        v-else-if="type == 'update'"
+        class="ml-auto flex !w-1/2 flex-wrap justify-end gap-1"
+      >
         <Tag v-for="item in form.applyCopyUserIds" :key="item" class="mr-2">
           {{ MSStore.userNicknameMap[item] }}
         </Tag>
@@ -288,11 +352,11 @@
     >
       <RadioGroup
         v-model="form.whetherInSecret"
-        class="ml-auto max-w-1/2"
+        class="ml-auto max-w-1/2 gap-4"
         :disabled="type === 'update'"
       >
-        <Radio label="否" :value="false" border />
-        <Radio label="是" :value="true" border />
+        <Radio label="否" class="!mr-0" :value="false" border />
+        <Radio label="是" class="!mr-0" :value="true" border />
       </RadioGroup>
     </FormItem>
 
@@ -304,22 +368,22 @@
     >
       <RadioGroup
         v-model="form.whetherReportApply"
-        class="ml-auto max-w-1/2"
+        class="ml-auto max-w-1/2 gap-4"
         :disabled="type === 'update'"
       >
-        <Radio label="否" :value="false" border />
-        <Radio label="是" :value="true" border />
+        <Radio label="否" class="!mr-0" :value="false" border />
+        <Radio label="是" class="!mr-0" :value="true" border />
       </RadioGroup>
     </FormItem>
 
     <FormItem label="内网视频会议" prop="whetherVideo" showType="dialog">
       <RadioGroup
         v-model="form.whetherVideo"
-        class="ml-auto max-w-1/2"
+        class="ml-auto max-w-1/2 gap-4"
         :disabled="type === 'update'"
       >
-        <Radio label="否" :value="false" border />
-        <Radio label="是" :value="true" border />
+        <Radio label="否" class="!mr-0" :value="false" border />
+        <Radio label="是" class="!mr-0" :value="true" border />
       </RadioGroup>
     </FormItem>
 
@@ -332,38 +396,38 @@
     >
       <RadioGroup
         v-model="form.doubleStreamType"
-        class="ml-auto flex max-w-[65%] justify-end gap-4"
+        class="justify-left ml-auto flex max-w-[65%] gap-4"
         :disabled="type === 'update'"
         @change="handleDoubleStreamTypeChange"
       >
         <Radio
           label="无双流"
-          class="!mr-0 !ml-[10px]"
+          class="!mr-0"
           :value="DoubleStreamType.NoDoubleStream"
           border
         />
         <Radio
           label="接收双流"
-          class="!mr-0 !ml-[10px]"
+          class="!mr-0"
           :value="DoubleStreamType.ReceiveDoubleStream"
           border
         />
         <Radio
           label="发送双流"
-          class="!mr-0 !ml-[10px]"
+          class="!mr-0"
           :value="DoubleStreamType.SendDoubleStream"
           border
         />
         <Radio
           label="收发双流"
-          class="!mr-0 !ml-[10px]"
+          class="!mr-0"
           :value="DoubleStreamType.ReceiveSendDoubleStream"
           border
         />
       </RadioGroup>
     </FormItem>
 
-    <FormItem
+    <!-- <FormItem
       label="视频双流联调时间"
       v-if="form.whetherVideo"
       prop="unionDebugTime"
@@ -378,7 +442,7 @@
         format="YYYY-MM-DD HH:mm:ss"
         value-format="YYYY-MM-DD HH:mm:ss"
       />
-    </FormItem>
+    </FormItem> -->
 
     <!--  联调记录 -->
     <FormItem
@@ -395,23 +459,23 @@
       </span>
       <RadioGroup
         v-model="form.unionDebugType"
-        class="ml-auto flex justify-end gap-4"
+        class="justify-left ml-auto flex gap-4"
         :disabled="type === 'update'"
       >
         <Radio
           label="无需记录"
-          class="!mr-0 !ml-[10px]"
+          class="!mr-0"
           :value="UnionDebugType.NoRecord"
           border
         />
         <Radio
-          class="!mr-0 !ml-[10px]"
+          class="!mr-0"
           label="院信息中心对接联调"
           :value="UnionDebugType.AcademyInfoCenterDockingDebugging"
           border
         />
         <Radio
-          class="!mr-0 !ml-[10px]"
+          class="!mr-0"
           label="深研院对接联调"
           :value="UnionDebugType.ShenzhenAcademyDockingDebugging"
           border
@@ -458,11 +522,11 @@
     >
       <RadioGroup
         v-model="form.whetherSuperiorLeadersVisit"
-        class="ml-auto flex max-w-1/2 justify-end"
+        class="justify-left ml-auto flex max-w-1/2 gap-4"
         :disabled="type === 'update'"
       >
-        <Radio label="否" :value="false" border />
-        <Radio label="是" :value="true" border />
+        <Radio label="否" class="!mr-0" :value="false" border />
+        <Radio label="是" class="!mr-0" :value="true" border />
       </RadioGroup>
 
       <span
@@ -508,6 +572,7 @@ import {
   Select,
   SelectOption,
   Tag,
+  TreeSelect,
 } from '@monorepo/ui'
 import { findCascadePaths } from '@monorepo/utils'
 
@@ -528,6 +593,7 @@ import {
   WarnWaysEnum,
 } from '@/api/oa-official-manage/types/meetingRoomType'
 import { selectUserListRES } from '@/api/sat-basic/types/UserModelTypes'
+import { useAppStore } from '@/store'
 import { useMeetingSystemStore } from '@/store/modules/meetingSystem'
 import eventbus from '@/utils/eventbus'
 import ConferenceRoomItem from '@/views/meetingSystem/conferenceRoomManagement/components/ConferenceRoomItem.vue'
@@ -547,6 +613,7 @@ const props = defineProps<{
 }>()
 
 const MSStore = useMeetingSystemStore()
+const appStore = useAppStore()
 const formRef = ref<any>(null)
 const emit = defineEmits<{
   (e: 'changeRoomDetails', data: MeetingRoomItemTransform): void

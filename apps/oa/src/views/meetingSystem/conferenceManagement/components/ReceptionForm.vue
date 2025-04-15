@@ -1,5 +1,5 @@
 <template>
-  <div class="rounded-(--dialog-radius) bg-(--fill-base) p-[12px]">
+  <div class="rounded-(--dialog-radius) bg-(--fill-base) p-[12px] pl-[20px]">
     <div>
       <FormItem
         label="接待单位"
