@@ -19,7 +19,7 @@
       >
         <template #default="{ text }">
           <div
-            class="MiSans overflow-hidden text-sm tracking-wider text-ellipsis whitespace-nowrap text-(--text-primary)"
+            class="overflow-hidden text-sm tracking-wider text-ellipsis whitespace-nowrap text-(--text-primary)"
           >
             {{ text }}
           </div>

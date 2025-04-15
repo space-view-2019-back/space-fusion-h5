@@ -83,7 +83,7 @@
       :class="[isMobile ? 'mobile-bg w-full px-8' : 'lg:w-[34%]']"
     >
       <!-- 移动端顶部标语 -->
-      <div v-if="isMobile" class="mt-24 w-full text-center">
+      <div v-if="isMobile" class="bg-text mt-24 w-full text-center">
         <div class="text-lg font-bold text-(--text-primary) select-none">
           "星联融合"商业卫星全链协同中枢
         </div>
@@ -102,7 +102,7 @@
           class="inline-flex h-[73px] flex-col items-start justify-start gap-1.5 select-none"
         >
           <div
-            class="self-stretch font-['MiSansB'] text-(--text-primary)"
+            class="self-stretch text-(--text-primary)"
             :class="{
               'text-4xl': !isMobile,
               'text-lg': isMobile,
@@ -586,6 +586,13 @@ const updatePerformanceModeText = () => {
     position: absolute !important;
     z-index: -1 !important;
   }
+}
+
+.bg-text {
+  background: -webkit-linear-gradient(120deg, #bd34fe 30%, #41d1ff);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 
 @keyframes float {

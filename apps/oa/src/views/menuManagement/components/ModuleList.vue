@@ -63,7 +63,7 @@
             >
               <template #default="{ text }">
                 <div
-                  class="MiSansB overflow-hidden text-sm tracking-wider text-ellipsis whitespace-nowrap"
+                  class="overflow-hidden text-sm tracking-wider text-ellipsis whitespace-nowrap"
                   :class="
                     item.id === currentModuleId
                       ? 'text-var(--text-primary)'
@@ -119,7 +119,7 @@
           >
             <template #default="{ text }">
               <div
-                class="MiSansB h-8 flex-1 overflow-auto text-xs"
+                class="h-8 flex-1 overflow-auto text-xs"
                 :class="
                   item.id === currentModuleId
                     ? 'text-var(--text-primary)'

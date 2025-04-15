@@ -229,7 +229,6 @@ const confirmDel = () => {
       background-color: var(--fill-base);
 
       .left-tabs-header {
-        font-family: MiSansB;
         font-size: 26px;
         color: var(--text-primary);
       }
@@ -269,7 +268,7 @@ const confirmDel = () => {
 
       .delete-btn {
         margin: 16px 29px;
-        font-family: MiSansB;
+
         font-size: 14px;
         color: var(--text-primary);
         background-color: var(--error-color);
@@ -282,7 +281,6 @@ const confirmDel = () => {
         color: var(--text-placeholder);
 
         span {
-          font-family: MiSansB;
           font-size: 14px;
         }
       }

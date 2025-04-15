@@ -92,7 +92,7 @@
               <div v-if="row.avatar" class="h-8 w-8"></div>
               <div
                 v-else
-                class="MiSansB h-8 w-8 rounded-full bg-[#a9dfd8] text-center text-sm leading-8 text-[#1c1e23]"
+                class="h-8 w-8 rounded-full bg-[#a9dfd8] text-center text-sm leading-8 text-[#1c1e23]"
               >
                 {{ row.name?.slice(-1) }}
               </div>

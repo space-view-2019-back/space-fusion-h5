@@ -35,7 +35,7 @@
           >
             <div class="inline-flex w-full items-center gap-4">
               <div
-                class="text-Text-Primary line-clamp-1 w-[calc(100%-55px)] max-w-[calc(100%-55px)] justify-center font-['MiSans_VF'] text-sm leading-normal font-bold text-(--text-primary)"
+                class="text-Text-Primary line-clamp-1 w-[calc(100%-55px)] max-w-[calc(100%-55px)] justify-center text-sm leading-normal font-bold text-(--text-primary)"
               >
                 {{ meeting.subject }}
                 <span class="align-top">
@@ -48,24 +48,24 @@
             </div>
             <div class="justify-left inline-flex flex-wrap items-center gap-2">
               <div
-                class="text-Text-Regular justify-center font-['MiSans_VF'] text-sm text-xs leading-snug whitespace-nowrap text-(--text-regular)"
+                class="text-Text-Regular justify-center text-sm text-xs leading-snug whitespace-nowrap text-(--text-regular)"
               >
                 会议时间：
               </div>
               <div
-                class="text-Text-Regular justify-center font-['MiSans_VF'] text-sm text-xs leading-snug break-all text-(--text-regular)"
+                class="text-Text-Regular justify-center text-sm text-xs leading-snug break-all text-(--text-regular)"
               >
                 {{ formatDateRange(meeting.startTime, meeting.endTime) }}
               </div>
             </div>
             <div class="inline-flex items-center justify-center gap-2">
               <div
-                class="text-Text-Regular justify-center font-['MiSans_VF'] text-sm leading-snug whitespace-nowrap text-(--text-regular)"
+                class="text-Text-Regular justify-center text-sm leading-snug whitespace-nowrap text-(--text-regular)"
               >
                 会议地点：
               </div>
               <div
-                class="text-Text-Regular justify-center font-['MiSans_VF'] text-sm leading-snug text-(--text-regular)"
+                class="text-Text-Regular justify-center text-sm leading-snug text-(--text-regular)"
               >
                 {{ meeting.meetingRoomName }} ({{ meeting.meetingLocation }})
               </div>
@@ -73,12 +73,12 @@
             <div class="inline-flex flex-wrap items-start justify-start gap-3">
               <div class="flex items-center justify-center gap-2">
                 <div
-                  class="text-Text-Regular justify-center font-['MiSans_VF'] text-sm leading-snug whitespace-nowrap text-(--text-regular)"
+                  class="text-Text-Regular justify-center text-sm leading-snug whitespace-nowrap text-(--text-regular)"
                 >
                   发起人：
                 </div>
                 <div
-                  class="text-Text-Regular justify-center font-['MiSans_VF'] text-sm leading-snug whitespace-nowrap text-(--text-regular)"
+                  class="text-Text-Regular justify-center text-sm leading-snug whitespace-nowrap text-(--text-regular)"
                   v-if="meeting.createUserId"
                 >
                   {{ MSStore.userNicknameMap[meeting.createUserId] }}
@@ -86,12 +86,12 @@
               </div>
               <div class="flex items-center justify-center gap-2">
                 <div
-                  class="text-Text-Regular justify-center font-['MiSans_VF'] text-sm leading-snug whitespace-nowrap text-(--text-regular)"
+                  class="text-Text-Regular justify-center text-sm leading-snug whitespace-nowrap text-(--text-regular)"
                 >
                   主持人：
                 </div>
                 <div
-                  class="text-Text-Regular justify-center font-['MiSans_VF'] text-sm leading-snug whitespace-nowrap text-(--text-regular)"
+                  class="text-Text-Regular justify-center text-sm leading-snug whitespace-nowrap text-(--text-regular)"
                   v-if="meeting.hostUserId"
                 >
                   {{ MSStore.userNicknameMap[meeting.hostUserId] }}
@@ -99,12 +99,12 @@
               </div>
               <div class="flex items-center justify-center gap-2">
                 <div
-                  class="text-Text-Regular justify-center font-['MiSans_VF'] text-sm leading-snug whitespace-nowrap text-(--text-regular)"
+                  class="text-Text-Regular justify-center text-sm leading-snug whitespace-nowrap text-(--text-regular)"
                 >
                   参会人：
                 </div>
                 <div
-                  class="text-Text-Regular justify-center font-['MiSans_VF'] text-sm leading-snug whitespace-nowrap text-(--text-regular)"
+                  class="text-Text-Regular justify-center text-sm leading-snug whitespace-nowrap text-(--text-regular)"
                 >
                   {{ getMeetingJoinUser() }}
                 </div>
@@ -153,7 +153,7 @@
             />
           </div>
           <div
-            class="text-Text-Primary justify-start font-['MiSans_VF'] text-sm leading-snug text-(--text-primary)"
+            class="text-Text-Primary justify-start text-sm leading-snug text-(--text-primary)"
           >
             取消会议
           </div>
@@ -173,7 +173,7 @@
             />
           </div>
           <div
-            class="text-Text-Primary justify-start font-['MiSans_VF'] text-sm leading-snug text-(--text-primary)"
+            class="text-Text-Primary justify-start text-sm leading-snug text-(--text-primary)"
           >
             详情
           </div>
