@@ -118,6 +118,7 @@ import {
   Input,
   Radio,
   RadioGroup,
+  Select,
   SelectOption,
   Switch,
 } from '@monorepo/ui'
