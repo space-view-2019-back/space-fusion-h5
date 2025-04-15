@@ -33,9 +33,9 @@
           <div
             class="inline-flex flex-1 flex-col items-start justify-start gap-1.5 self-stretch"
           >
-            <div class="inline-flex items-center justify-center gap-4">
+            <div class="inline-flex w-full items-center gap-4">
               <div
-                class="text-Text-Primary justify-center font-['MiSans_VF'] text-base leading-normal font-bold text-(--text-primary)"
+                class="text-Text-Primary line-clamp-1 w-[calc(100%-55px)] max-w-[calc(100%-55px)] justify-center font-['MiSans_VF'] text-sm leading-normal font-bold text-(--text-primary)"
               >
                 {{ meeting.subject }}
                 <span class="align-top">
@@ -48,12 +48,12 @@
             </div>
             <div class="justify-left inline-flex flex-wrap items-center gap-2">
               <div
-                class="text-Text-Regular justify-center font-['MiSans_VF'] text-sm leading-snug whitespace-nowrap text-(--text-regular)"
+                class="text-Text-Regular justify-center font-['MiSans_VF'] text-sm text-xs leading-snug whitespace-nowrap text-(--text-regular)"
               >
                 会议时间：
               </div>
               <div
-                class="text-Text-Regular justify-center font-['MiSans_VF'] text-sm leading-snug break-all text-(--text-regular)"
+                class="text-Text-Regular justify-center font-['MiSans_VF'] text-sm text-xs leading-snug break-all text-(--text-regular)"
               >
                 {{ formatDateRange(meeting.startTime, meeting.endTime) }}
               </div>

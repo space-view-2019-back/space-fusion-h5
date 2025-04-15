@@ -476,5 +476,14 @@ defineExpose({
   margin-left: 0 !important;
   max-height: none !important;
   overflow-y: visible !important;
+
+  .el-form-item {
+    padding-top: 8px !important;
+    margin-bottom: 8px !important;
+  }
+
+  .el-form-item__label {
+    padding-bottom: 4px !important;
+  }
 }
 </style>

@@ -8,6 +8,7 @@
     label-position="left"
     v-auto-animate
     :autoItemWidth="true"
+    require-asterisk-position="left"
   >
     <FormItem label="会议主题" required prop="subject" showType="dialog">
       <Input
@@ -328,22 +329,30 @@
     >
       <RadioGroup
         v-model="form.doubleStreamType"
-        class="ml-auto max-w-1/2 gap-4"
+        class="ml-auto flex max-w-1/2 justify-end gap-4"
         :disabled="type === 'update'"
       >
-        <Radio label="无双流" :value="DoubleStreamType.NoDoubleStream" border />
+        <Radio
+          label="无双流"
+          class="!mr-0 !ml-[10px]"
+          :value="DoubleStreamType.NoDoubleStream"
+          border
+        />
         <Radio
           label="接收双流"
+          class="!mr-0 !ml-[10px]"
           :value="DoubleStreamType.ReceiveDoubleStream"
           border
         />
         <Radio
           label="发送双流"
+          class="!mr-0 !ml-[10px]"
           :value="DoubleStreamType.SendDoubleStream"
           border
         />
         <Radio
           label="收发双流"
+          class="!mr-0 !ml-[10px]"
           :value="DoubleStreamType.ReceiveSendDoubleStream"
           border
         />
@@ -399,16 +408,23 @@
     <FormItem label="联调记录" required prop="unionDebugType" showType="dialog">
       <RadioGroup
         v-model="form.unionDebugType"
-        class="ml-auto gap-4"
+        class="ml-auto flex justify-end gap-4"
         :disabled="type === 'update'"
       >
-        <Radio label="无需记录" :value="UnionDebugType.NoRecord" border />
         <Radio
+          label="无需记录"
+          class="!mr-0 !ml-[10px]"
+          :value="UnionDebugType.NoRecord"
+          border
+        />
+        <Radio
+          class="!mr-0 !ml-[10px]"
           label="院信息中心对接联调"
           :value="UnionDebugType.AcademyInfoCenterDockingDebugging"
           border
         />
         <Radio
+          class="!mr-0 !ml-[10px]"
           label="深研院对接联调"
           :value="UnionDebugType.ShenzhenAcademyDockingDebugging"
           border
@@ -426,7 +442,7 @@
     >
       <RadioGroup
         v-model="form.whetherSuperiorLeadersVisit"
-        class="ml-auto max-w-1/2"
+        class="ml-auto flex max-w-1/2 justify-end"
         :disabled="type === 'update'"
       >
         <Radio label="否" :value="false" border />
@@ -565,8 +581,14 @@ const rules: any = {
 
 const changeHostUserId = (val: any) => {
   props.form.hostUserId = val
-  console.log(val)
   props.form.meetingJoinUserIdsList = val
+
+  if (Array.isArray(val) && val.length) {
+    const defaultChargeDeptId = MSStore.departmentList?.find(
+      (item: any) => item.value == val[0]
+    )?.value
+    props.form.chargeDeptId = defaultChargeDeptId
+  }
 }
 
 /**
