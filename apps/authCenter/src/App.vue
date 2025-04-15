@@ -9,7 +9,27 @@ import { useThemeStore } from '@/store/modules/theme'
 
 onMounted(() => {
   useThemeStore()
+  // 阻止双击放大
+  document.addEventListener(
+    'touchstart',
+    (e: TouchEvent) => {
+      if (e.touches.length > 1) {
+        e.preventDefault()
+      }
+    },
+    { passive: false }
+  )
+
+  // 阻止双指缩放
+  document.addEventListener('touchmove', preventZoom, { passive: false })
 })
+
+// 禁止双指缩放
+const preventZoom = (e: TouchEvent) => {
+  if (e.touches.length > 1) {
+    e.preventDefault()
+  }
+}
 </script>
 <style lang="scss">
 @import url('https://cdn.jsdmirror.com/npm/misans-webfont/misans-style.css');

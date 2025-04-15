@@ -475,6 +475,9 @@ const openAddOrUpdateConferenceRoom = (data?: any) => {
     form.needApply = data.needApply
     form.remark = data.remark
     form.pic = data.pic
+    setTimeout(() => {
+      uploadRef.value?.clearFiles()
+    }, 50)
   } else {
     type.value = 'add'
     setTimeout(() => {
@@ -506,6 +509,7 @@ const resetForm = () => {
   fileList.value = []
   setTimeout(() => {
     formRef.value?.clearValidate()
+    uploadRef.value?.clearFiles()
   }, 50)
 }
 
