@@ -31,9 +31,12 @@ export const cancelMeetingApi = (id: number | string) => {
  * 获取会议详情
  */
 export const getMeetingDetailApi = (id: number | string) => {
-  return axios.post(`/oa-official-manage/meeting/detail`, {
-    id,
-  })
+  return axios.post<{ bmeeting: any; bmeetingRoom: any }>(
+    `/oa-official-manage/meeting/detail`,
+    {
+      id,
+    }
+  )
 }
 
 /**

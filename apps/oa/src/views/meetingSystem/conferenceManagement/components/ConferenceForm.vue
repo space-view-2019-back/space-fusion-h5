@@ -393,12 +393,6 @@
         @change="handleDoubleStreamTypeChange"
       >
         <Radio
-          label="无双流"
-          class="!mr-0"
-          :value="DoubleStreamType.NoDoubleStream"
-          border
-        />
-        <Radio
           label="接收双流"
           class="!mr-0"
           :value="DoubleStreamType.ReceiveDoubleStream"
@@ -827,7 +821,7 @@ const reselectConferenceRoom = (data: {
       props.form.endTime = data.timeRange.split(' - ')[1] || ''
       // changeApplyCopyUserIds([])
       // @ts-ignore
-      props.form.applyCopyUserIds = roomDetails.value.applyCopyUserIds
+      // props.form.applyCopyUserIds = roomDetails.value.applyCopyUserIds
       if (props.form.unionDebugMeetingRecordDTO) {
         props.form.unionDebugMeetingRecordDTO.szRoomInfo = data.roomDetails.name
       }

@@ -61,13 +61,13 @@
                     @click="handleDing(item)"
                     type="primary"
                     :link="true"
-                    class="mt-0 ml-[10px] !p-[0]"
+                    class="dd-send mt-0 ml-[10px] !p-[0]"
                     v-if="
                       processInfo.processStatus != ProcessStatus.REVOKED &&
                       item.handleInfos[0].id != User.userInfo?.userId
                     "
                   >
-                    <svg-icon icon-class="DD" size="12px" color="transparent" />
+                    <svg-icon icon-class="DD" size="12px" color="#409eff" />
                     <span class="text-[12px]">催一催</span>
                   </Button>
                 </div>
@@ -140,15 +140,13 @@
             </div>
 
             <!-- 表体 -->
-            <div class="mt-[20px] flex flex-wrap pl-[50px]">
+            <div class="mt-[20px] flex flex-wrap gap-4 pl-[50px]">
               <div
                 v-for="user in item.handleInfos"
                 :key="user.id"
                 class="mb-[20px]"
               >
-                <div
-                  class="relative h-full min-w-[70px] items-center text-center"
-                >
+                <div class="relative h-full items-center text-center">
                   <div class="relative">
                     <el-avatar
                       shape="square"
@@ -202,13 +200,15 @@
                         item.nodeStatus != ProcessStatus.REJECTED
                       "
                     >
-                      <div class="text-[#e6a23c]">处理中</div>
+                      <div
+                        class="absolute top-[-5px] right-0 z-[1] h-[10px] w-[10px] rounded-[50%] bg-[#e6a23c]"
+                      ></div>
                       <div class="flex justify-center">
                         <Button
                           @click="handleDing(user)"
                           type="primary"
                           :link="true"
-                          class="mt-0 !p-[0]"
+                          class="dd-send mt-0 !p-[0]"
                           v-if="
                             processInfo.processStatus !=
                               ProcessStatus.REVOKED &&
@@ -219,7 +219,7 @@
                           <svg-icon
                             icon-class="DD"
                             size="12px"
-                            color="transparent"
+                            color="#409eff"
                           />
                           <span class="text-[12px]">催一催</span>
                         </Button>
@@ -365,6 +365,14 @@ const handleDing = async (node: any) => {
 
   .el-drawer__header {
     margin-bottom: 0;
+  }
+}
+
+.dd-send {
+  &:hover {
+    :deep(use) {
+      fill: #285381;
+    }
   }
 }
 </style>

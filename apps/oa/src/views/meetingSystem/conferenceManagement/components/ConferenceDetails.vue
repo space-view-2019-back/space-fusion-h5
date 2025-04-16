@@ -53,15 +53,14 @@
               appStore.isMobile,
           }"
         >
-          <Popconfirm
+          <Button
+            class="mr-auto"
             v-if="showRevoke"
-            title="确定取消会议吗？"
-            @confirm="handleCancelMeetingConfirm"
+            type="danger"
+            @click="confirmDialogVisible = true"
           >
-            <template #reference>
-              <Button class="mr-auto" type="danger">取消会议</Button>
-            </template>
-          </Popconfirm>
+            取消会议
+          </Button>
           <div v-else class="flex-1"></div>
           <div class="flex justify-end" v-if="processInfo.nodeId">
             <Button
@@ -99,6 +98,16 @@
         </div>
       </template>
     </Dialog>
+
+    <ConfirmDialog
+      v-model:visible="confirmDialogVisible"
+      :title="`确定取消会议吗？`"
+      :confirm-text="`确定`"
+      :confirm-type="`danger`"
+      :loading="confirmDialogLoading"
+      @confirm="handleCancelMeetingConfirm"
+      :width="appStore.isMobile ? '90%' : '30%'"
+    />
   </div>
 </template>
 
@@ -117,7 +126,7 @@ import { useRoute } from 'vue-router'
 
 import { ElLoading, ElMessage } from 'element-plus'
 
-import { Button, Dialog, Popconfirm } from '@monorepo/ui'
+import { Button, ConfirmDialog, Dialog, Popconfirm } from '@monorepo/ui'
 
 import { getSendDetailApi } from '@/api/oa-official-manage/documentManage'
 import {
@@ -182,8 +191,7 @@ const showRevoke = computed(() => {
       processInfo.value.processStatus != ProcessStatus.REJECTED &&
       // 会议状态  -----------------
       form.value.status != '30' && // 30 - 已拒绝
-      form.value.status != '99' && // 99 - 已取消
-      !isEnd(form.value) // 已结束
+      form.value.status != '99' // 99 - 已取消
     )
   }
 
@@ -195,8 +203,7 @@ const showRevoke = computed(() => {
       // 会议创建人
       form.value.createUserId == User.userInfo?.userId) &&
     form.value.status != '30' && // 30 - 已拒绝
-    form.value.status != '99' && // 99 - 已取消
-    !isEnd(form.value) // 已结束
+    form.value.status != '99' // 99 - 已取消
   )
 })
 

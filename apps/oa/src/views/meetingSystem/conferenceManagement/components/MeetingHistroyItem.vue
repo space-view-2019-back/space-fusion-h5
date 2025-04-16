@@ -264,18 +264,10 @@ const isDisabledCancelMeeting = computed(() => {
     return true
   }
 
-  if (isEnd(props.meeting)) {
-    return true
-  }
   return false
 })
 
 const handleCancelMeeting = () => {
-  if (isEnd(props.meeting)) {
-    ElMessage.warning('会议已结束')
-    return
-  }
-
   if (props.meeting.status == '30') {
     ElMessage.warning('会议已审批已拒绝')
     return
