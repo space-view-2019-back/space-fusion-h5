@@ -33,6 +33,7 @@ export const useMeeting = (type: 'details' | 'initiate' = 'initiate') => {
     applyCopyUserIds: [], // 抄送人员
     notifyWay: 0, // 通知方式 - 钉钉通知
     warnWays: [String(WarnWaysEnum.BEFORE_FIFTEEN_MIN)], // 通知时机 - 提前15分钟
+    meetingRoomApplyUserIds: [], // 会议室审批人
     whetherInSecret: false, // 涉密会议
     whetherReportApply: false, // 是否报批
     whetherVideo: false, // 内网视频会议
@@ -99,6 +100,7 @@ export const useMeeting = (type: 'details' | 'initiate' = 'initiate') => {
       createUserId: '', // 创建人
       chargeDeptId: defaultChargeDeptId || '', // 承办部门
       applyCopyUserIds: [], // 抄送人员
+      meetingRoomApplyUserIds: [], // 会议室审批人
       notifyWay: 0, // 通知方式 - 钉钉通知
       warnWays: [String(WarnWaysEnum.BEFORE_FIFTEEN_MIN)], // 通知时机 - 提前15分钟
       whetherInSecret: false, // 涉密会议

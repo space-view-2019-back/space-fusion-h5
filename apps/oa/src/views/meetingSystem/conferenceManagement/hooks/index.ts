@@ -189,7 +189,16 @@ export const useSearchConference = () => {
       loading.value = true
       const res = await getMeetingDetailApi(id)
       // @ts-ignore
-      eventbus.$emit('openConferenceDetails', res.info.bmeeting)
+      if (res.status) {
+        let applyUserIds = res.info.bmeetingRoom?.applyUserIds
+        if (applyUserIds) {
+          applyUserIds = JSON.parse(applyUserIds)
+        }
+        eventbus.$emit('openConferenceDetails', {
+          ...res.info.bmeeting,
+          meetingRoomApplyUserIds: applyUserIds || [],
+        })
+      }
     } catch (error) {
       console.log('getMeetingDetail', error)
     } finally {

@@ -191,8 +191,7 @@ const showRevoke = computed(() => {
       processInfo.value.processStatus != ProcessStatus.REJECTED &&
       // 会议状态  -----------------
       form.value.status != '30' && // 30 - 已拒绝
-      form.value.status != '99' && // 99 - 已取消
-      !isEnd(form.value) // 已结束
+      form.value.status != '99' // 99 - 已取消
     )
   }
 
@@ -204,8 +203,7 @@ const showRevoke = computed(() => {
       // 会议创建人
       form.value.createUserId == User.userInfo?.userId) &&
     form.value.status != '30' && // 30 - 已拒绝
-    form.value.status != '99' && // 99 - 已取消
-    !isEnd(form.value) // 已结束
+    form.value.status != '99' // 99 - 已取消
   )
 })
 
