@@ -36,7 +36,7 @@ export const useMeeting = (type: 'details' | 'initiate' = 'initiate') => {
     whetherInSecret: false, // 涉密会议
     whetherReportApply: false, // 是否报批
     whetherVideo: false, // 内网视频会议
-    doubleStreamType: DoubleStreamTypeEnum.NO_DOUBLE_STREAM, // 视频双流联调类型 - 无双流
+    doubleStreamType: DoubleStreamTypeEnum.RECEIVE_DOUBLE_STREAM, // 视频双流联调类型 - 无双流
     unionDebugTime: '', // It should be a Date object ideally, but using empty string for init
     roomDetails: {}, // 会议室
     unionDebugInfo: {},
@@ -53,7 +53,7 @@ export const useMeeting = (type: 'details' | 'initiate' = 'initiate') => {
       endTime: '', // 结束时间
       subject: '', // 会议名称
       secretLevel: '公开', // 会议密级
-      doubleStreamType: DoubleStreamTypeEnum.NO_DOUBLE_STREAM, // 双流情况
+      doubleStreamType: DoubleStreamTypeEnum.RECEIVE_DOUBLE_STREAM, // 双流情况
       roomCount: 0, // 会议室数量
       szRoomInfo: '', // 深圳会议室信息
       counterpartRoomInfo: '', // 对方会议室信息
@@ -104,7 +104,7 @@ export const useMeeting = (type: 'details' | 'initiate' = 'initiate') => {
       whetherInSecret: false, // 涉密会议
       whetherReportApply: false, // 是否报批
       whetherVideo: false, // 内网视频会议
-      doubleStreamType: DoubleStreamTypeEnum.NO_DOUBLE_STREAM, // 视频双流联调类型 - 无双流
+      doubleStreamType: DoubleStreamTypeEnum.RECEIVE_DOUBLE_STREAM, // 视频双流联调类型 - 无双流
       unionDebugTime: '', // It should be a Date object ideally, but using empty string for init
       roomDetails: {}, // 会议室
       unionDebugType: UnionDebugTypeEnum.NO_RECORD, // 联调记录 - 无需记录
@@ -119,7 +119,7 @@ export const useMeeting = (type: 'details' | 'initiate' = 'initiate') => {
         endTime: '', // 结束时间
         subject: '', // 会议名称
         secretLevel: '公开', // 会议密级
-        doubleStreamType: DoubleStreamTypeEnum.NO_DOUBLE_STREAM, // 双流情况
+        doubleStreamType: DoubleStreamTypeEnum.RECEIVE_DOUBLE_STREAM, // 双流情况
         roomCount: 0, // 会议室数量
         szRoomInfo: '', // 深圳会议室信息
         counterpartRoomInfo: '', // 对方会议室信息

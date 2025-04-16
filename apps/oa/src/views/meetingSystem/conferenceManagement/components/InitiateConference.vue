@@ -140,70 +140,64 @@ const setHandleInfos = (ids: string[], item: any, key?: string) => {
 // 提交表单
 const newMeetingTemplate = ref<any>([])
 const handleSubmit = () => {
-  if (_roomDetails.value?.needApply) {
-    newMeetingTemplate.value = cloneDeep(meetingTemplate.value)
-    // 需要申请
-    newMeetingTemplate.value.forEach((item: any) => {
-      if (item.applyKey == 'meeting_apply') {
+  newMeetingTemplate.value = cloneDeep(meetingTemplate.value)
+  // 需要申请
+  newMeetingTemplate.value.forEach((item: any) => {
+    if (item.applyKey == 'meeting_apply') {
+      // @ts-ignore
+      let ids: any = _roomDetails.value?.applyUserIds
+      setHandleInfos(ids, item)
+    }
+
+    if (item.applyKey == 'meeting_device_complete') {
+      if (meetingForm.value?.whetherVideo) {
         // @ts-ignore
-        let ids: any = _roomDetails.value?.applyUserIds
+        let ids: any = _roomDetails.value?.serviceStaffUserIds
         setHandleInfos(ids, item)
       }
+    }
 
-      if (item.applyKey == 'meeting_device_complete') {
-        if (meetingForm.value?.whetherVideo) {
-          // @ts-ignore
-          let ids: any = _roomDetails.value?.serviceStaffUserIds
+    if (item.applyKey == 'meeting_submit_user') {
+      if (meetingForm.value?.whetherVideo) {
+        // @ts-ignore
+        let ids: any = UserStore.userInfo?.userId
+        if (ids) {
           setHandleInfos(ids, item)
         }
-      }
 
-      if (item.applyKey == 'meeting_submit_user') {
-        if (meetingForm.value?.whetherVideo) {
-          // @ts-ignore
-          let ids: any = UserStore.userInfo?.userId
-          if (ids) {
-            setHandleInfos(ids, item)
-          }
-
-          // @ts-ignore
-          let ids2: any = _roomDetails.value?.collaboratorUserIds
-          if (ids2) {
-            setHandleInfos(ids2, item)
-          }
-
-          item.handleInfos = item.handleInfos.filter(
-            (item: any, index: number, self: any) =>
-              index === self.findIndex((t: any) => t.id === item.id)
-          )
+        // @ts-ignore
+        let ids2: any = _roomDetails.value?.collaboratorUserIds
+        if (ids2) {
+          setHandleInfos(ids2, item)
         }
-      }
-    })
 
-    // newMeetingTemplate.value = newMeetingTemplate.value.filter((i: any) => {
-    //   if (!meetingForm.value.whetherVideo && i.nodeType == 5) {
-    //     return false
-    //   }
-    //   return true
-    // })
-    // @ts-ignore
-    meetingForm.value.processDTO.nodeVos = newMeetingTemplate
-    meetingForm.value.meetingRoomId = _roomDetails.value?.id || ''
-    console.log(_roomDetails.value, '----_roomDetails.value----')
-
-    formRef.value.validate((valid: boolean) => {
-      if (valid) {
-        visibleExamineProcess.value = true
+        item.handleInfos = item.handleInfos.filter(
+          (item: any, index: number, self: any) =>
+            index === self.findIndex((t: any) => t.id === item.id)
+        )
       }
-    })
-  } else {
-    submitConfirm()
-  }
+    }
+  })
+
+  // newMeetingTemplate.value = newMeetingTemplate.value.filter((i: any) => {
+  //   if (!meetingForm.value.whetherVideo && i.nodeType == 5) {
+  //     return false
+  //   }
+  //   return true
+  // })
+  // @ts-ignore
+  meetingForm.value.processDTO.nodeVos = newMeetingTemplate
+  meetingForm.value.meetingRoomId = _roomDetails.value?.id || ''
+
+  formRef.value.validate((valid: boolean) => {
+    if (valid) {
+      visibleExamineProcess.value = true
+    }
+  })
 }
 
 const submitConfirm = () => {
   console.log(_roomDetails.value, '----_roomDetails.value----')
-
   // 会议室id
   meetingForm.value.meetingRoomId = _roomDetails.value?.id || ''
 
@@ -230,9 +224,9 @@ const openInitiateConference = (data?: any) => {
     'reselectConferenceRoom',
     (data: { roomDetails: MeetingRoomItemTransform; isNotice: boolean }) => {
       _roomDetails.value = cloneDeep(data.roomDetails)
-      if (data.isNotice) {
-        ElMessage.success('会议发生变化，默认抄送人院已重置')
-      }
+      // if (data.isNotice) {
+      //   ElMessage.success('会议发生变化，默认抄送人院已重置')
+      // }
     }
   )
 }

@@ -31,7 +31,7 @@
         </div>
 
         <!-- 发起人部门 -->
-        <div class="flex-1.5 text-center">
+        <div class="flex-1 text-center">
           <div class="label">发起人部门</div>
           <div class="value !px-14">{{ processInfo.department }}</div>
         </div>
@@ -98,20 +98,16 @@
                   <div v-if="item.nodeStatus === ProcessStatus.IN_PROGRESS">
                     <span class="text-[#e6a23c]">处理中</span>
                     <Button
-                      @click="handleDing(item.nodeId)"
+                      @click="handleDing(item.handleInfos[0].nodeId)"
                       type="primary"
                       :link="true"
-                      class="mt-0 ml-[10px] !p-[0]"
+                      class="dd-send mt-0 ml-[10px] !p-[0]"
                       v-if="
                         processInfo.processStatus != ProcessStatus.REVOKED &&
                         item.handleInfos[0].id != User.userInfo?.userId
                       "
                     >
-                      <svg-icon
-                        icon-class="DD"
-                        size="12px"
-                        color="transparent"
-                      />
+                      <svg-icon icon-class="DD" size="12px" color="#409eff" />
                       <span class="text-[12px]">催一催</span>
                     </Button>
                   </div>
@@ -184,19 +180,19 @@
               </div>
 
               <!-- 表体 -->
-              <div class="mt-[20px] pl-[50px]">
+              <div class="mt-[20px] flex flex-wrap gap-40 pl-[50px]">
                 <div
                   v-for="user in item.handleInfos"
                   :key="user.id"
-                  class="mb-[20px] h-[40px]"
+                  class="mb-[20px]"
                 >
-                  <div class="flex h-full items-center">
+                  <div class="relative h-full items-center text-center">
                     <el-avatar
                       shape="square"
                       :size="40"
                       :src="user.key || user.avatar"
                     />
-                    <div class="ml-[10px] flex-1">
+                    <div class="flex-1">
                       <div class="text-[#3f3f46]">
                         {{ user.nickname || user.label }}
 
@@ -230,12 +226,14 @@
                         v-if="user.nodeStatus === ProcessStatus.IN_PROGRESS"
                         class="flex items-center"
                       >
-                        <span class="text-[#e6a23c]">处理中</span>
+                        <div
+                          class="absolute top-[-5px] right-0 z-[1] h-[10px] w-[10px] rounded-[50%] bg-[#e6a23c]"
+                        ></div>
                         <Button
                           @click="handleDing(user.nodeId)"
                           type="primary"
                           :link="true"
-                          class="mt-0 ml-[10px] !p-[0]"
+                          class="dd-send mt-0 !p-[0]"
                           v-if="
                             processInfo.processStatus !=
                               ProcessStatus.REVOKED &&
@@ -245,7 +243,7 @@
                           <svg-icon
                             icon-class="DD"
                             size="12px"
-                            color="transparent"
+                            color="#409eff"
                           />
                           <span class="text-[12px]">催一催</span>
                         </Button>
@@ -311,13 +309,13 @@
       <div v-if="examine && processInfo.nodeId" class="mb-[50px]" id="examine">
         <div class="form-value mb-[10px]">
           <span
-            class="form-value text-[#a9dfd8]"
+            class="form-value text-[#67c23a]"
             v-if="isAgree === ProcessStatus.COMPLETED"
           >
             【同意】
           </span>
           <span class="form-value text-[#f04631]" v-else>【拒绝】</span>
-          审批意见
+          <span class="text-[#000]">审批意见</span>
         </div>
         <div>
           <Input v-model="form.comment" :rows="2" type="textarea" />
@@ -712,5 +710,17 @@ const handleDing = async (nodeId: string | number) => {
   .el-dialog__title {
     font-size: 14rem !important;
   }
+}
+
+.dd-send {
+  &:hover {
+    :deep(use) {
+      fill: #285381;
+    }
+  }
+}
+
+:deep(.el-textarea__inner) {
+  color: #000 !important;
 }
 </style>

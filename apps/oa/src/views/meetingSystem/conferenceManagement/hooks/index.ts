@@ -1,9 +1,10 @@
+import * as DD from 'dingtalk-jsapi'
 import dayjs from 'dayjs'
 import { debounce } from 'lodash-es'
 
 import { onBeforeUnmount, ref, watch } from 'vue'
 
-import { ElLoading } from 'element-plus'
+import { ElLoading, ElMessage } from 'element-plus'
 
 import {
   cancelMeetingApi,
@@ -196,13 +197,29 @@ export const useSearchConference = () => {
     }
   }
 
+  const DDDowloadFile = async () => {
+    try {
+      ElMessage.warning('当前浏览器环境不支持下载')
+    } catch (err) {
+      console.log(err)
+    }
+  }
+  function isMobile() {
+    return /(iPhone|iPad|iPod|iOS|Android|Mobile)/i.test(navigator.userAgent)
+  }
   const exportMeetingList = async (fun?: () => {}) => {
     try {
-      console.log(searchData.value)
+      // 钉钉移动端不支持下载
+      if (DD.env.platform !== 'notInDingTalk' && isMobile()) {
+        DDDowloadFile()
+        return
+      }
 
       const res = await excelExportApi(searchData.value)
       if (res) {
-        const url = window.URL.createObjectURL(new Blob([res]))
+        // @ts-ignore
+        const url = window.URL.createObjectURL(new Blob([res.data]))
+
         const link = document.createElement('a')
         link.style.display = 'none'
         link.href = url
@@ -210,12 +227,13 @@ export const useSearchConference = () => {
         link.setAttribute('download', decodeURI(res?.headers['file-name']))
         document.body.appendChild(link)
         link.click()
-        if (fun) {
-          fun()
-        }
       }
     } catch (error) {
       console.log('exportMeetingList', error)
+    } finally {
+      if (fun) {
+        fun()
+      }
     }
   }
 
@@ -319,7 +337,7 @@ export const getStatusTagType = (
 
   if (row.status == 99) {
     return {
-      lable: '取消',
+      lable: '已取消',
       type: 'warning',
       status: 'warning',
     }

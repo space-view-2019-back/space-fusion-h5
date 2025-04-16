@@ -112,24 +112,21 @@
             </div>
 
             <!-- 表体 -->
-            <div class="mt-[20px] pl-[50px]">
+            <div class="mt-[20px] flex flex-wrap gap-4 pl-[50px]">
               <div
                 v-for="user in item.handleInfos"
                 :key="user.id"
                 class="mb-[20px] h-[40px]"
               >
-                <div class="flex h-full items-center">
+                <div class="h-full items-center">
                   <el-avatar
                     shape="square"
                     :size="40"
                     :src="user.key || user.avatar"
                   />
-                  <div class="ml-[10px] flex-1">
+                  <div class="flex-1 text-center">
                     <div class="text-(--text-regular)">
                       {{ user.nickname || user.label }}
-                    </div>
-                    <div class="text-[12px] text-gray-500">
-                      {{ item.nodeName }}
                     </div>
                   </div>
                 </div>

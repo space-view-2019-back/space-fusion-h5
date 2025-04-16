@@ -239,7 +239,7 @@ const statusOptions = ref([
   { label: '已取消', value: '99' },
   { label: '已预约', value: '201' },
   { label: '进行中', value: '202' },
-  { label: '已完结', value: '203' },
+  { label: '已结束', value: '203' },
 ])
 
 const openInitiateConference = () => {
