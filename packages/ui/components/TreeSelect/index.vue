@@ -1,5 +1,6 @@
 <template>
   <el-tree-select
+    ref="treeSelectRef"
     :model-value="modelValue"
     v-bind="$attrs"
     :data="data"
@@ -74,7 +75,8 @@
 <script lang="ts" setup>
 import { TreeProps } from 'element-plus/es/components/table/src/table/defaults'
 
-import { Component } from 'vue'
+import { Component, ref } from 'vue'
+import { nextTick } from 'vue'
 
 import type { TreeNode } from 'element-plus'
 import { ElTreeSelect } from 'element-plus'
@@ -198,6 +200,8 @@ type Emits = {
   (e: 'clear'): void
 }
 
+const treeSelectRef = ref<InstanceType<typeof ElTreeSelect>>()
+
 // 定义Props默认值
 const props = withDefaults(defineProps<Props>(), {
   renderAfterExpand: true,
@@ -243,6 +247,12 @@ const handleNodeCollapse = (data: { [key: string]: any }, node: TreeNode) => {
 
 const handleCheck = (data: { [key: string]: any }, checkedInfo: any) => {
   emit('check', data, checkedInfo)
+  nextTick(() => {
+    treeSelectRef.value?.blur()
+    nextTick(() => {
+      treeSelectRef.value?.focus()
+    })
+  })
 }
 
 const handleCheckChange = (

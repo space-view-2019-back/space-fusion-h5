@@ -103,14 +103,9 @@
                 </div>
               </div>
             </div>
-            <SvgIcon
-              icon-class="arrow-right"
-              size="42px"
-              :class="{
-                'scale-75': isMobile,
-                'scale-100': !isMobile,
-              }"
-            />
+            <el-icon size="24px">
+              <Right />
+            </el-icon>
             <div
               class="absolute -bottom-2 left-[14px] h-px w-[calc(100%-28px)] bg-(--form-border) opacity-50"
               v-if="isMobile && index < apps.length - 1"
@@ -123,17 +118,19 @@
 </template>
 
 <script setup lang="ts">
+import { Right } from '@element-plus/icons-vue'
+
 import { onBeforeMount, onMounted, ref } from 'vue'
 
 import { useRoute } from 'vue-router'
 
+import { ElIcon } from 'element-plus'
+
 import { getToken } from '@monorepo/auth'
-import { SvgIcon } from '@monorepo/svgIcon'
 import { Button, Popover } from '@monorepo/ui'
 import { isMobileDevice } from '@monorepo/utils'
 
 import { assignListApi, SystemVo } from '@/api/sat-basic/System'
-import avatarUrl from '@/assets/images/avatar.png'
 import logoUrl from '@/assets/images/logo.png'
 import { useUserStore } from '@/store'
 

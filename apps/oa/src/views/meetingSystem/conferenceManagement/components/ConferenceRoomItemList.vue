@@ -4,6 +4,7 @@
     :close-on-click-modal="false"
     title="选择会议室"
     fullscreen
+    destroy-on-close
   >
     <SearchRoomBar
       :meetingDeviceConfigList="meetingDeviceConfigList"
@@ -138,7 +139,7 @@ onBeforeUnmount(() => {
 //   margin-top: 10vh;
 // }
 .room-list {
-  max-height: calc(100vh - 140px);
+  max-height: calc(100vh - 190px);
   overflow-y: auto;
 }
 </style>

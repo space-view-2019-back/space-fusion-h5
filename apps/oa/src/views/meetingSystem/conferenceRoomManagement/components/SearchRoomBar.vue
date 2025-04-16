@@ -2,7 +2,7 @@
   <div
     class="room-management-search-form flex w-full flex-wrap items-center px-4"
     :class="{
-      'h-16 gap-8': !isMobile,
+      'h-16': !isMobile,
       'gap-2 py-2': isMobile,
     }"
   >
@@ -20,7 +20,7 @@
       v-model="form.meetingRoomDeviceIds"
       :class="{
         'w-full': isMobile,
-        '!w-[280px]': !isMobile,
+        'ml-4 !w-[280px]': !isMobile,
       }"
       :options="meetingDeviceConfigList"
       multiple
@@ -36,8 +36,9 @@
     </SelectV2>
     <template v-if="hasLockBtnAuth && !isReselect">
       <Button
+        :size="isMobile ? 'small' : undefined"
         :type="isAllLock ? 'danger' : 'primary'"
-        :class="{ 'ml-auto': !isMobile }"
+        class="ml-auto"
         :loading="loading"
         @click="handleLock"
       >
@@ -52,7 +53,8 @@
 
     <Button
       type="info"
-      :class="{ 'ml-auto': !hasLockBtnAuth }"
+      :size="isMobile ? 'small' : undefined"
+      :class="{ 'ml-auto': !hasLockBtnAuth, '!ml-2': isMobile }"
       @click="openAddOrUpdateConferenceRoom"
       v-if="hasAuth('编辑', useRoute()) && !hiddenAddBtn"
     >
@@ -62,15 +64,20 @@
       v-model:visible="lockForm.visible"
       destroy-on-close
       title="通知设置"
-      width="30vw"
+      :width="appStore.isMobile ? '100vw' : '30vw'"
+      :fullscreen="appStore.isMobile"
     >
       <Form
         ref="formRef"
         :model="lockForm"
         label-width="140px"
-        class="p-6"
+        :class="{
+          'p-6': !appStore.isMobile,
+          'h-[calc(80vh-150px)]': appStore.isMobile,
+        }"
         :rules="rules"
         label-position="left"
+        :autoItemWidth="true"
       >
         <FormItem label="是否通知" prop="isNotice" showType="dialog">
           <Switch v-model="lockForm.isNotice" />
@@ -96,7 +103,7 @@
         >
           <Input
             type="textarea"
-            :rows="3"
+            :rows="5"
             maxlength="300"
             show-word-limit
             v-model="lockForm.content"
@@ -127,7 +134,6 @@ import {
   Switch,
 } from '@monorepo/ui'
 
-import { MeetingDeviceConfig } from '@/api/oa-official-manage/meetingCommom'
 import { lockMeetingApi } from '@/api/oa-official-manage/meetingRoom'
 import { LockTypeEnum } from '@/api/oa-official-manage/types/meetingRoomType'
 import { hasAuth } from '@/directive/vAuth'

@@ -584,7 +584,7 @@ defineExpose({
 :deep(.mobile-conference-form) {
   height: calc(100vh - 150px);
   width: 100% !important;
-  padding: 12px;
+  padding: 0 12px;
   overflow-y: auto;
 }
 

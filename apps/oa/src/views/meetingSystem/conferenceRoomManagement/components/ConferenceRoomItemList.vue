@@ -4,7 +4,7 @@
     fullscreen
     :close-on-click-modal="false"
     title="选择会议室"
-    style="margin-top: 10vh !important"
+    destroy-on-close
     @close="close"
   >
     <SearchRoomBar v-model:searchForm="searchForm" hiddenAddBtn />
@@ -162,7 +162,7 @@ onBeforeUnmount(() => {
 
 <style lang="scss" scoped>
 .room-list {
-  max-height: calc(100vh - 140px);
+  max-height: calc(100vh - 190px);
   overflow-y: auto;
 }
 </style>

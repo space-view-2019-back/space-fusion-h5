@@ -36,7 +36,6 @@ html {
   tab-size: 4;
   touch-action: manipulation;
   text-size-adjust: 100%;
-  text-size-adjust: 100%;
 }
 
 body {
@@ -47,6 +46,7 @@ body {
   -moz-osx-font-smoothing: grayscale;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizelegibility;
+  color: var(--text-primary);
 
   &::after {
     position: fixed;

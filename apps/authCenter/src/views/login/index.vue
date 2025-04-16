@@ -100,7 +100,7 @@
           >
             欢迎回来
           </div>
-          <div class="text-sm text-[#8e8e8e]">
+          <div class="text-sm text-(--text-placeholder)">
             请输入手机号码，开启一站式数智化之旅
           </div>
         </div>

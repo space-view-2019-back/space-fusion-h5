@@ -270,6 +270,7 @@ defineExpose({
   height: auto !important;
   width: 100% !important;
   margin-left: 0 !important;
+  padding: 0 12px;
   overflow-y: visible !important;
 }
 

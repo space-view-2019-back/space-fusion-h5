@@ -3,7 +3,7 @@
     class="rounded p-3"
     :class="{
       'w-full': appStore.isMobile,
-      '!min-w-[680px]': !appStore.isMobile,
+      '!min-w-[720px]': !appStore.isMobile,
     }"
   >
     <!-- 头部Tab -->
@@ -13,7 +13,7 @@
         :key="index"
         class="flex h-[32px] cursor-pointer items-center justify-center bg-(--fill-dark) py-2 text-center text-(--text-regular) hover:bg-(--primary-color) hover:font-bold hover:text-(--text-secondary)"
         :class="{
-          'bg-(--primary-color) font-bold text-(--text-secondary)':
+          'bg-(--primary-color) text-(--text-secondary)':
             selectedTabIndex === index,
           'w-[140px] rounded-2xl': !appStore.isMobile,
           'rounded px-2': appStore.isMobile,
@@ -25,7 +25,7 @@
         <span
           class="!group-hover:text-(--text-secondary) ml-1 group-hover:bg-(--primary-color)"
           :class="{
-            'bg-(--primary-color) font-bold text-(--text-secondary)':
+            'bg-(--primary-color) text-(--text-secondary)':
               selectedTabIndex === index,
           }"
         >
@@ -43,14 +43,14 @@
           v-model="selectedDate"
           type="date"
           placeholder="选择日期"
-          format="YYYY-MM-DD"
+          :format="appStore.isMobile ? 'YY-MM-DD' : 'YYYY-MM-DD'"
           value-format="YYYY-MM-DD"
           @change="onDateSelected"
           size="small"
           :clearable="false"
           :class="{
             '!w-full': !appStore.isMobile,
-            '!w-[120px]': appStore.isMobile,
+            '!w-[90px]': appStore.isMobile,
           }"
         />
       </div>
@@ -117,17 +117,17 @@
       }"
     >
       <!-- 顶部小时标签 -->
-      <div class="grid min-w-[680px] grid-cols-16 pt-1">
+      <div class="grid min-w-[720px] grid-cols-16 pt-1">
         <div
           v-for="hour in hours"
           :key="`bottom-${hour}`"
-          class="hour-cell text-center text-xs text-(--text-regular)"
+          class="hour-cell text-center text-[12px] text-(--text-regular)"
         >
           {{ hour + 1 }}:00
         </div>
       </div>
       <!-- 时间槽格子 -->
-      <div class="time-slots min-w-[680px]">
+      <div class="time-slots min-w-[720px]">
         <div v-for="row in 4" :key="row" class="grid grid-cols-16">
           <div
             v-for="col in 15"
@@ -140,11 +140,8 @@
               v-if="isTimeSlotBeginning(row, col) && isTimeSlotEnding(row, col)"
               class="absolute inset-0 flex items-center justify-center"
             >
-              <span
-                class="scale-90 text-xs whitespace-nowrap"
-                :class="{ '!scale-75': appStore.isMobile }"
-              >
-                开始/结束
+              <span class="scale-85 text-xs whitespace-nowrap">
+                {{ appStore.isMobile ? '始/末' : '开始/结束' }}
               </span>
             </div>
             <div
@@ -214,11 +211,11 @@
       </div>
 
       <!-- 底部小时标签 -->
-      <div class="grid min-w-[680px] grid-cols-16 pt-1">
+      <div class="grid min-w-[720px] grid-cols-16 pt-1">
         <div
           v-for="hour in hours"
           :key="`bottom-${hour}`"
-          class="hour-cell text-center text-xs text-(--text-regular)"
+          class="hour-cell text-center text-[12px] text-(--text-regular)"
         >
           {{ hour + 2 }}:00
         </div>

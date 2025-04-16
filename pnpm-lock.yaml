@@ -134,9 +134,6 @@ importers:
       three:
         specifier: 0.89.0
         version: 0.89.0
-      vant:
-        specifier: ^4.9.19
-        version: 4.9.19(vue@3.5.13)
       vue:
         specifier: ^3.4.15
         version: 3.5.13(typescript@5.8.3)
@@ -155,6 +152,9 @@ importers:
       vue3-pdf-app:
         specifier: ^1.0.3
         version: 1.0.3(vue@3.5.13)
+      vue3-virtual-scroller:
+        specifier: ^0.2.3
+        version: 0.2.3(rollup@2.79.2)(vue@3.5.13)
       vxe-pc-ui:
         specifier: ^4.3.80
         version: 4.5.22(vue@3.5.13)
@@ -287,19 +287,19 @@ importers:
         version: 5.8.3
       unplugin-auto-import:
         specifier: ^0.17.8
-        version: 0.17.8(@vueuse/core@10.11.1)
+        version: 0.17.8(@vueuse/core@10.11.1)(rollup@2.79.2)
       unplugin-icons:
         specifier: ^0.18.5
         version: 0.18.5(@vue/compiler-sfc@3.5.13)
       unplugin-vue-components:
         specifier: ^0.26.0
-        version: 0.26.0(vue@3.5.13)
+        version: 0.26.0(rollup@2.79.2)(vue@3.5.13)
       vite:
         specifier: ^5.1.4
         version: 5.4.18(@types/node@22.14.1)(sass@1.50.1)(terser@5.39.0)
       vite-plugin-dts:
         specifier: ^4.5.3
-        version: 4.5.3(@types/node@22.14.1)(typescript@5.8.3)(vite@5.4.18)
+        version: 4.5.3(@types/node@22.14.1)(rollup@2.79.2)(typescript@5.8.3)(vite@5.4.18)
       vite-plugin-lazy-import:
         specifier: ^1.0.7
         version: 1.0.7
@@ -308,7 +308,7 @@ importers:
         version: 2.0.1(vite@5.4.18)
       vite-plugin-vue-devtools:
         specifier: ^7.7.1
-        version: 7.7.2(vite@5.4.18)(vue@3.5.13)
+        version: 7.7.2(rollup@2.79.2)(vite@5.4.18)(vue@3.5.13)
       vue-tsc:
         specifier: ^1.8.27
         version: 1.8.27(typescript@5.8.3)
@@ -1448,6 +1448,42 @@ packages:
     transitivePeerDependencies:
       - vue
     dev: false
+
+  /@rollup/plugin-json@4.1.0(rollup@2.79.2):
+    resolution: {integrity: sha512-yfLbTdNS6amI/2OpmbiBoW12vngr5NW2jCJVZSBEz+H5KfUJZ2M7sDjk0U6GOOdCWFVScShte29o9NezJ53TPw==}
+    peerDependencies:
+      rollup: ^1.20.0 || ^2.0.0
+    dependencies:
+      '@rollup/pluginutils': 3.1.0(rollup@2.79.2)
+      rollup: 2.79.2
+    dev: false
+
+  /@rollup/pluginutils@3.1.0(rollup@2.79.2):
+    resolution: {integrity: sha512-GksZ6pr6TpIjHm8h9lSQ8pi8BE9VeubNT0OMJ3B5uZJ8pz73NPiqOtCog/x2/QzM1ENChPKxMDhiQuRHsqc+lg==}
+    engines: {node: '>= 8.0.0'}
+    peerDependencies:
+      rollup: ^1.20.0||^2.0.0
+    dependencies:
+      '@types/estree': 0.0.39
+      estree-walker: 1.0.1
+      picomatch: 2.3.1
+      rollup: 2.79.2
+    dev: false
+
+  /@rollup/pluginutils@5.1.4(rollup@2.79.2):
+    resolution: {integrity: sha512-USm05zrsFxYLPdWWq+K3STlWiT/3ELn3RcV5hJMghpeAIhxfsUIg6mt12CBJBInWMV4VneoV7SfGv8xIwo2qNQ==}
+    engines: {node: '>=14.0.0'}
+    peerDependencies:
+      rollup: ^1.20.0||^2.0.0||^3.0.0||^4.0.0
+    peerDependenciesMeta:
+      rollup:
+        optional: true
+    dependencies:
+      '@types/estree': 1.0.7
+      estree-walker: 2.0.2
+      picomatch: 4.0.2
+      rollup: 2.79.2
+    dev: true
 
   /@rollup/pluginutils@5.1.4(rollup@4.40.0):
     resolution: {integrity: sha512-USm05zrsFxYLPdWWq+K3STlWiT/3ELn3RcV5hJMghpeAIhxfsUIg6mt12CBJBInWMV4VneoV7SfGv8xIwo2qNQ==}
@@ -3370,6 +3406,10 @@ packages:
     resolution: {integrity: sha512-DauBl25PKZZ0WVJr42a6CNvI6efsdzofl9sajqZr2Gf5Gu733WkDdUGiPkUHXiUvYGzNNlFQde2wdZdfQPG+yw==}
     dev: false
 
+  /@types/estree@0.0.39:
+    resolution: {integrity: sha512-EYNwp3bU+98cpU4lAWYYL7Zz+2gryWH1qbdDTidVd6hkiR6weksdbMadyXKXNPEkQFhXM+hVO9ZygomHXp+AIw==}
+    dev: false
+
   /@types/estree@1.0.7:
     resolution: {integrity: sha512-w28IoSUCJpidD/TGviZwwMJckNESJZXFu7NBZ5YJ4mEUnNraUn9Pm8HSZm/jDF1pDWYKspWE7oVphigUPRakIQ==}
     dev: true
@@ -3605,18 +3645,6 @@ packages:
   /@ungap/structured-clone@1.3.0:
     resolution: {integrity: sha512-WmoN8qaIAo7WTYWbAZuG8PYEhn5fkz7dZrqTBZ7dtt//lL2Gwms1IcnQ5yHqjDfX8Ft5j4YzDM23f87zBfDe9g==}
     dev: true
-
-  /@vant/popperjs@1.3.0:
-    resolution: {integrity: sha512-hB+czUG+aHtjhaEmCJDuXOep0YTZjdlRR+4MSmIFnkCQIxJaXLQdSsR90XWvAI2yvKUI7TCGqR8pQg2RtvkMHw==}
-    dev: false
-
-  /@vant/use@1.6.0(vue@3.5.13):
-    resolution: {integrity: sha512-PHHxeAASgiOpSmMjceweIrv2AxDZIkWXyaczksMoWvKV2YAYEhoizRuk/xFnKF+emUIi46TsQ+rvlm/t2BBCfA==}
-    peerDependencies:
-      vue: ^3.0.0
-    dependencies:
-      vue: 3.5.13(typescript@5.8.3)
-    dev: false
 
   /@vitejs/plugin-vue-jsx@4.1.2(vite@5.4.18)(vue@3.5.13):
     resolution: {integrity: sha512-4Rk0GdE0QCdsIkuMmWeg11gmM4x8UmTnZR/LWPm7QJ7+BsK4tq08udrN0isrrWqz5heFy9HLV/7bOLgFS8hUjA==}
@@ -6191,6 +6219,10 @@ packages:
     engines: {node: '>=4.0'}
     dev: true
 
+  /estree-walker@1.0.1:
+    resolution: {integrity: sha512-1fMXF3YP4pZZVozF8j/ZLfvnR8NSIljt56UhbZ5PeeDmmGHpgpdwQt7ITlGvYaQukCvuBRMLEiKiYC+oeIg4cg==}
+    dev: false
+
   /estree-walker@2.0.2:
     resolution: {integrity: sha512-Rfkk/Mp/DL7JVje3u18FxFujQlTNR2q6QfMSMB7AvCBx91NGj/ba3kCfza0f6dVDbw7YlRf/nDrn7pQrCCyQ/w==}
 
@@ -6642,7 +6674,6 @@ packages:
     engines: {node: ^8.16.0 || ^10.6.0 || >=11.0.0}
     os: [darwin]
     requiresBuild: true
-    dev: true
     optional: true
 
   /fstream@1.0.12:
@@ -8979,7 +9010,6 @@ packages:
   /picomatch@2.3.1:
     resolution: {integrity: sha512-JU3teHTNjmE2VCGFzuY8EXzCDVwEqB2a8fsIvwaStHhAWJEeVd1o1QD80CU6+ZdEXXSLbSsuLwJjkCBWqRQUVA==}
     engines: {node: '>=8.6'}
-    dev: true
 
   /picomatch@4.0.2:
     resolution: {integrity: sha512-M7BAV6Rlcy5u+m6oPhAPFgJTzAioX/6B0DxyvDlo9l8+T3nLKbrczg2WLUyzd45L8RqfUMyGPzekbMvX2Ldkwg==}
@@ -9697,6 +9727,13 @@ packages:
     resolution: {integrity: sha512-IXgzBWvWQwE6PrDI05OvmXUIruQTcoMDzRsOd5CDvHCVLcLHMTSYvOK5Cm46kWqlV3yAbuSpBZdJ5oP5OUoStg==}
     dev: false
 
+  /rollup@2.79.2:
+    resolution: {integrity: sha512-fS6iqSPZDs3dr/y7Od6y5nha8dW1YnbgtsyotCVvoFGKbERG++CVRFv1meyGDE1SNItQA8BrnCw7ScdAhRJ3XQ==}
+    engines: {node: '>=10.0.0'}
+    hasBin: true
+    optionalDependencies:
+      fsevents: 2.3.3
+
   /rollup@4.40.0:
     resolution: {integrity: sha512-Noe455xmA96nnqH5piFtLobsGbCij7Tu+tb3c1vYjNbTkfzGqXqQXG3wJaYXkRZuQ0vEYN4bhwg7QnIrqB5B+w==}
     engines: {node: '>=18.0.0', npm: '>=8.0.0'}
@@ -9808,6 +9845,10 @@ packages:
     engines: {node: '>=10'}
     dependencies:
       xmlchars: 2.2.0
+    dev: false
+
+  /scrollparent@2.1.0:
+    resolution: {integrity: sha512-bnnvJL28/Rtz/kz2+4wpBjHzWoEzXhVg/TE8BeVGJHUqE8THNIRnDxDWMktwM+qahvlRdvlLdsQfYe+cuqfZeA==}
     dev: false
 
   /scule@1.3.0:
@@ -11059,10 +11100,10 @@ packages:
     engines: {node: '>=18'}
     dev: true
 
-  /unimport@3.14.6:
+  /unimport@3.14.6(rollup@2.79.2):
     resolution: {integrity: sha512-CYvbDaTT04Rh8bmD8jz3WPmHYZRG/NnvYVzwD6V1YAlvvKROlAeNDUBhkBGzNav2RKaeuXvlWYaa1V4Lfi/O0g==}
     dependencies:
-      '@rollup/pluginutils': 5.1.4(rollup@4.40.0)
+      '@rollup/pluginutils': 5.1.4(rollup@2.79.2)
       acorn: 8.14.1
       escape-string-regexp: 5.0.0
       estree-walker: 3.0.3
@@ -11095,7 +11136,7 @@ packages:
     engines: {node: '>= 10.0.0'}
     dev: true
 
-  /unplugin-auto-import@0.17.8(@vueuse/core@10.11.1):
+  /unplugin-auto-import@0.17.8(@vueuse/core@10.11.1)(rollup@2.79.2):
     resolution: {integrity: sha512-CHryj6HzJ+n4ASjzwHruD8arhbdl+UXvhuAIlHDs15Y/IMecG3wrf7FVg4pVH/DIysbq/n0phIjNHAjl7TG7Iw==}
     engines: {node: '>=14'}
     peerDependencies:
@@ -11108,13 +11149,13 @@ packages:
         optional: true
     dependencies:
       '@antfu/utils': 0.7.10
-      '@rollup/pluginutils': 5.1.4(rollup@4.40.0)
+      '@rollup/pluginutils': 5.1.4(rollup@2.79.2)
       '@vueuse/core': 10.11.1(vue@3.5.13)
       fast-glob: 3.3.3
       local-pkg: 0.5.1
       magic-string: 0.30.17
       minimatch: 9.0.5
-      unimport: 3.14.6
+      unimport: 3.14.6(rollup@2.79.2)
       unplugin: 1.16.1
     transitivePeerDependencies:
       - rollup
@@ -11152,7 +11193,7 @@ packages:
       - supports-color
     dev: true
 
-  /unplugin-vue-components@0.26.0(vue@3.5.13):
+  /unplugin-vue-components@0.26.0(rollup@2.79.2)(vue@3.5.13):
     resolution: {integrity: sha512-s7IdPDlnOvPamjunVxw8kNgKNK8A5KM1YpK5j/p97jEKTjlPNrA0nZBiSfAKKlK1gWZuyWXlKL5dk3EDw874LQ==}
     engines: {node: '>=14'}
     peerDependencies:
@@ -11166,7 +11207,7 @@ packages:
         optional: true
     dependencies:
       '@antfu/utils': 0.7.10
-      '@rollup/pluginutils': 5.1.4(rollup@4.40.0)
+      '@rollup/pluginutils': 5.1.4(rollup@2.79.2)
       chokidar: 3.6.0
       debug: 4.4.0
       fast-glob: 3.3.3
@@ -11298,17 +11339,6 @@ packages:
       spdx-expression-parse: 3.0.1
     dev: true
 
-  /vant@4.9.19(vue@3.5.13):
-    resolution: {integrity: sha512-fRt32XI0fO0vB3/YGhZOpTnHKjplUiNuA05yZy8rPZntmbQE5GA57Y7iC7jmMDxSOaLebovynhgCvWnyk9zmDw==}
-    peerDependencies:
-      vue: ^3.0.0
-    dependencies:
-      '@vant/popperjs': 1.3.0
-      '@vant/use': 1.6.0(vue@3.5.13)
-      '@vue/shared': 3.5.13
-      vue: 3.5.13(typescript@5.8.3)
-    dev: false
-
   /vary@1.1.2:
     resolution: {integrity: sha512-BNGbWLfd0eUPabhkXUVm0j8uuvREyTh5ovRa/dyow/BqAbZJyC+5fU+IzQOzmAKzYqYRAISoRhdQr3eIZ/PXqg==}
     engines: {node: '>= 0.8'}
@@ -11322,7 +11352,7 @@ packages:
       vite: 5.4.18(@types/node@22.14.1)(sass@1.50.1)(terser@5.39.0)
     dev: true
 
-  /vite-plugin-dts@4.5.3(@types/node@22.14.1)(typescript@5.8.3)(vite@5.4.18):
+  /vite-plugin-dts@4.5.3(@types/node@22.14.1)(rollup@2.79.2)(typescript@5.8.3)(vite@5.4.18):
     resolution: {integrity: sha512-P64VnD00dR+e8S26ESoFELqc17+w7pKkwlBpgXteOljFyT0zDwD8hH4zXp49M/kciy//7ZbVXIwQCekBJjfWzA==}
     peerDependencies:
       typescript: '*'
@@ -11332,7 +11362,7 @@ packages:
         optional: true
     dependencies:
       '@microsoft/api-extractor': 7.52.3(@types/node@22.14.1)
-      '@rollup/pluginutils': 5.1.4(rollup@4.40.0)
+      '@rollup/pluginutils': 5.1.4(rollup@2.79.2)
       '@volar/typescript': 2.4.12
       '@vue/language-core': 2.2.0(typescript@5.8.3)
       compare-versions: 6.1.1
@@ -11348,7 +11378,7 @@ packages:
       - supports-color
     dev: true
 
-  /vite-plugin-inspect@0.8.9(vite@5.4.18):
+  /vite-plugin-inspect@0.8.9(rollup@2.79.2)(vite@5.4.18):
     resolution: {integrity: sha512-22/8qn+LYonzibb1VeFZmISdVao5kC22jmEKm24vfFE8siEn47EpVcCLYMv6iKOYMJfjSvSJfueOwcFCkUnV3A==}
     engines: {node: '>=14'}
     peerDependencies:
@@ -11359,7 +11389,7 @@ packages:
         optional: true
     dependencies:
       '@antfu/utils': 0.7.10
-      '@rollup/pluginutils': 5.1.4(rollup@4.40.0)
+      '@rollup/pluginutils': 5.1.4(rollup@2.79.2)
       debug: 4.4.0
       error-stack-parser-es: 0.1.5
       fs-extra: 11.3.0
@@ -11400,7 +11430,7 @@ packages:
       - supports-color
     dev: true
 
-  /vite-plugin-vue-devtools@7.7.2(vite@5.4.18)(vue@3.5.13):
+  /vite-plugin-vue-devtools@7.7.2(rollup@2.79.2)(vite@5.4.18)(vue@3.5.13):
     resolution: {integrity: sha512-5V0UijQWiSBj32blkyPEqIbzc6HO9c1bwnBhx+ay2dzU0FakH+qMdNUT8nF9BvDE+i6I1U8CqCuJiO20vKEdQw==}
     engines: {node: '>=v14.21.3'}
     peerDependencies:
@@ -11412,7 +11442,7 @@ packages:
       execa: 9.5.2
       sirv: 3.0.1
       vite: 5.4.18(@types/node@22.14.1)(sass@1.50.1)(terser@5.39.0)
-      vite-plugin-inspect: 0.8.9(vite@5.4.18)
+      vite-plugin-inspect: 0.8.9(rollup@2.79.2)(vite@5.4.18)
       vite-plugin-vue-inspector: 5.3.1(vite@5.4.18)
     transitivePeerDependencies:
       - '@nuxt/kit'
@@ -11585,12 +11615,42 @@ packages:
     resolution: {integrity: sha512-8ACGbdjoyKLiJfnKXB8h8f9eE14lhyzfI1N1nrfVAIRczSpNY1KRwGOnVXN5OHqheLl3V1C0uVVRPtjTJkHkhw==}
     dev: false
 
+  /vue3-observe-visibility2@0.0.3(vue@3.5.13):
+    resolution: {integrity: sha512-yJL0G5RrI/uXdDrs+0fdlk/dYKhKBRZtkwJO0ar44NTIX+Rnw63iHgTz+p00M+yp6Avm1Q+o6y82h0hkTzmpHg==}
+    peerDependencies:
+      vue: ^3.0.0
+    dependencies:
+      vue: 3.5.13(typescript@5.8.3)
+    dev: false
+
   /vue3-pdf-app@1.0.3(vue@3.5.13):
     resolution: {integrity: sha512-qegWTIF4wYKiocZ3KreB70wRXhqSdXWbdERDyyKzT7d5PbjKbS9tD6vaKkCqh3PzTM84NyKPYrQ3iuwJb60YPQ==}
     peerDependencies:
       vue: ^3.0.0
     dependencies:
       vue: 3.5.13(typescript@5.8.3)
+    dev: false
+
+  /vue3-resize@0.2.0(vue@3.5.13):
+    resolution: {integrity: sha512-vZkbEv4PjMEWFV0igAxCvdSIH9hrIJjXyJ9XPTxH0cS/L2/VW1dLVORMWJKU0VXHpHiYKwskB62ju7aBQMVpOQ==}
+    peerDependencies:
+      vue: ^3.0.0
+    dependencies:
+      vue: 3.5.13(typescript@5.8.3)
+    dev: false
+
+  /vue3-virtual-scroller@0.2.3(rollup@2.79.2)(vue@3.5.13):
+    resolution: {integrity: sha512-iPBi0FocZGxVar46iLYzLMfdTMe/O3X8h1iTc21aPhAaGRyMMAZ64AN7Dn6FA+qYFam5f3wHIUktAnpgCFtNuw==}
+    peerDependencies:
+      vue: ^3.0.0
+    dependencies:
+      '@rollup/plugin-json': 4.1.0(rollup@2.79.2)
+      scrollparent: 2.1.0
+      vue: 3.5.13(typescript@5.8.3)
+      vue3-observe-visibility2: 0.0.3(vue@3.5.13)
+      vue3-resize: 0.2.0(vue@3.5.13)
+    transitivePeerDependencies:
+      - rollup
     dev: false
 
   /vue@3.5.13(typescript@5.8.3):

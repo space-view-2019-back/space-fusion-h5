@@ -91,7 +91,7 @@
 </template>
 
 <script lang="ts" setup>
-import { computed } from 'vue'
+import { computed, nextTick } from 'vue'
 
 import type {
   CascaderNode,
@@ -172,10 +172,27 @@ const cascaderProps = computed(() => {
     multiple: props.props.multiple ?? false,
   }
 })
-
 // 事件处理函数
 const handleChange = (value: CascaderValue | CascaderValue[]) => {
   emit('change', value)
+  // 如果是单选，直接return
+  if (!props.props || !props.props.multiple) return
+  const elements = document.querySelectorAll('.el-cascader__search-input')
+  for (let i = 0; i < elements.length; i++) {
+    const element = elements[i]
+    // @ts-ignore
+    if (element.value) {
+      setTimeout(() => {
+        nextTick(() => {
+          // @ts-ignore
+          element.value = ''
+          // @ts-ignore
+          element.focus()
+        })
+      }, 0)
+      break // 找到后立即终止循环
+    }
+  }
 }
 
 const handleExpandChange = (value: CascaderValue) => {

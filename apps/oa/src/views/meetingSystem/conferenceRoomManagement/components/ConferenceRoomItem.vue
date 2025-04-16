@@ -3,7 +3,7 @@
     class="conference-room-item"
     :style="{ width: 'calc(100% - 8px)' }"
     :class="{
-      '!my-2 h-[21rem] overflow-hidden': !appStore.isMobile,
+      '!my-2 h-[260px] overflow-hidden': !appStore.isMobile,
       'flex-wrap !border-2 !border-(--border-dark)': appStore.isMobile,
     }"
   >
@@ -19,8 +19,8 @@
       class="meeting-info"
       :class="{
         'w-[568px]': !isInitiateConference,
-        'w-full': appStore.isMobile,
-        'flex-1 !bg-(--fill-base)': isInitiateConference,
+        'h-[250px] w-full overflow-y-auto': appStore.isMobile,
+        '!h-auto flex-1 !bg-(--fill-base)': isInitiateConference,
       }"
     >
       <div class="my-2 flex flex-wrap items-center gap-2">
@@ -40,15 +40,29 @@
           />
           <span>{{ props.roomDetails.lockSign ? '已锁定' : '未锁定' }}</span>
         </Button>
-        <Tooltip
-          content="会议室详情"
-          v-if="!isInitiateConference && !isReselect"
-          :class="{ 'ml-auto': !hasLockBtnAuth }"
-        >
-          <Button link @click="handleDetailClick">
-            <SvgIcon icon-class="详情" size="18px" />
+        <template v-if="appStore.isMobile">
+          <Button
+            type="primary"
+            size="small"
+            class="ml-auto"
+            v-if="!isInitiateConference && !isReselect"
+            @click="handleDetailClick"
+          >
+            详情
           </Button>
-        </Tooltip>
+        </template>
+        <template v-if="!appStore.isMobile">
+          <Tooltip
+            content="会议室详情"
+            v-if="!isInitiateConference && !isReselect"
+            :class="{ 'ml-auto': !hasLockBtnAuth }"
+          >
+            <Button link @click="handleDetailClick">
+              <SvgIcon icon-class="详情" size="18px" />
+            </Button>
+          </Tooltip>
+        </template>
+
         <!-- 会议时间 -->
         <div
           class="ml-auto flex flex-wrap items-center text-(--text-regular)"
@@ -204,6 +218,7 @@ import {
 import { useAppStore, useMeetingSystemStore, useUserStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 
+import InitiateConference from '../../conferenceManagement/components/InitiateConference.vue'
 import BlockPicker from './BlockPicker.vue'
 
 const appStore = useAppStore()

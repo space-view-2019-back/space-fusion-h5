@@ -4,7 +4,6 @@
     :model="form"
     :rules="rules"
     label-width="200px"
-    class="p-6"
     label-position="left"
     v-auto-animate
     :autoItemWidth="true"
@@ -23,7 +22,7 @@
     <FormItem label="会议议题" prop="topic" showType="dialog">
       <Input
         type="textarea"
-        :rows="2"
+        autosize
         :maxlength="500"
         v-model="form.topic"
         show-word-limit
@@ -59,7 +58,7 @@
         v-model="form.hostUserId"
         filterable
         v-if="type != 'update' && !appStore.isMobile"
-        placeholder="请选择参会人"
+        placeholder="请选择主持人"
         class="ml-auto !w-1/2"
         :clearable="true"
         :options="MSStore.userSelect"
@@ -537,8 +536,7 @@
       <Input
         class="ml-auto max-w-1/2"
         v-model="form.remark"
-        type="textarea"
-        :rows="2"
+        autosize
         :disabled="type === 'update'"
         placeholder="请输入备注信息"
       />

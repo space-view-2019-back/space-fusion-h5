@@ -8,6 +8,7 @@
     :disabled-date="disabledDate"
     :disabled="disabled"
     :readonly="readonly"
+    :editable="editable"
     :value-format="valueFormat"
     :placeholder="placeholder"
     :start-placeholder="startPlaceholder"
@@ -112,6 +113,7 @@ type Props = Partial<DatePickerProps> & {
   endPlaceholder?: string
   disabledDate?: (date: Date) => boolean
   readonly?: boolean
+  editable?: boolean
   label?: string
   pickerLabelClass?: string
 }
@@ -127,6 +129,7 @@ const props = withDefaults(defineProps<Props>(), {
   placeholder: '请选择',
   startPlaceholder: '开始时间',
   endPlaceholder: '结束时间',
+  editable: false,
 })
 
 const emits = defineEmits<{
