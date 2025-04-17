@@ -28,7 +28,11 @@
     </Button>
     <!-- 切换文字大小 -->
 
-    <Popover placement="bottom" :width="48" trigger="hover">
+    <Popover
+      placement="bottom"
+      :width="48"
+      :trigger="appStore.isMobile ? 'click' : 'hover'"
+    >
       <template #default>
         <div class="flex flex-col gap-4">
           <div>
@@ -78,7 +82,7 @@
       popperClass="nav-logout-popover"
       placement="bottom-end"
       :width="200"
-      trigger="hover"
+      :trigger="appStore.isMobile ? 'click' : 'hover'"
     >
       <template #default>
         <div class="flex border-b border-(--border-dark) pt-2 pb-3">
@@ -90,7 +94,7 @@
           />
           <div
             v-else
-            class="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-(--primary-color) font-bold text-(--text-primary)"
+            class="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-(--primary-color) font-bold text-(--text-white)"
           >
             {{ userStore.userInfo?.username?.slice(0, 1) }}
           </div>
@@ -128,7 +132,7 @@
         />
         <div
           v-else
-          class="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-(--primary-color) font-bold text-(--text-primary)"
+          class="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-(--primary-color) font-bold text-(--text-white)"
         >
           {{ userStore.userInfo?.username?.slice(0, 1) }}
         </div>

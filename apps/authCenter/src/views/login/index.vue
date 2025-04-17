@@ -5,7 +5,7 @@
     :class="[position === 'right' ? '' : 'flex-row-reverse']"
   >
     <img
-      :src="logoUrl"
+      :src="isDark ? logoUrl : logoDarkUrl"
       alt="千星视界"
       class="absolute top-6 left-6 z-10 w-24"
     />
@@ -186,6 +186,7 @@ import { isMobileDevice } from '@monorepo/utils'
 
 import { getDingLoginUrlApi } from '@/api/sat-basic/ding'
 import { reCaptcha } from '@/api/sat-basic/UserModel'
+import logoDarkUrl from '@/assets/images/logo-dark.png'
 import logoUrl from '@/assets/images/logo.png'
 import { ThemeEnum } from '@/enums/ThemeEnum'
 import router from '@/router'

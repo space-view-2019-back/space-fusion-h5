@@ -247,12 +247,31 @@ const handleNodeCollapse = (data: { [key: string]: any }, node: TreeNode) => {
 
 const handleCheck = (data: { [key: string]: any }, checkedInfo: any) => {
   emit('check', data, checkedInfo)
-  nextTick(() => {
-    treeSelectRef.value?.blur()
-    nextTick(() => {
-      treeSelectRef.value?.focus()
-    })
-  })
+  /* 不注释掉会导致选一个项目后，选择面板会自动关闭 */
+  // nextTick(() => {
+  //   treeSelectRef.value?.blur()
+  //   nextTick(() => {
+  //     treeSelectRef.value?.focus()
+  //     // treeSelectRef.value?.visibleChange(true)
+  //   })
+  // })
+
+  const elements = document.querySelectorAll('.el-select__input')
+  for (let i = 0; i < elements.length; i++) {
+    const element = elements[i]
+    // @ts-ignore
+    if (element.value) {
+      setTimeout(() => {
+        nextTick(() => {
+          // @ts-ignore
+          element.value = ''
+          // @ts-ignore
+          element.focus()
+        })
+      }, 0)
+      break // 找到后立即终止循环
+    }
+  }
 }
 
 const handleCheckChange = (

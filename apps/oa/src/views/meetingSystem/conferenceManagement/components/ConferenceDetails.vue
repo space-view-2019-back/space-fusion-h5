@@ -46,7 +46,7 @@
       </div>
       <template #footer>
         <div
-          class="mt-4 flex w-full gap-2"
+          class="my-4 flex w-full gap-2"
           v-if="canApply"
           :class="{
             'fixed right-0 bottom-0 left-0 z-9999999 bg-(--bg-page) p-[8px]':
@@ -129,22 +129,9 @@ import { ElLoading, ElMessage } from 'element-plus'
 import { Button, ConfirmDialog, Dialog, Popconfirm } from '@monorepo/ui'
 
 import { getSendDetailApi } from '@/api/oa-official-manage/documentManage'
-import {
-  applyNodeApi,
-  sendDingApi,
-} from '@/api/oa-official-manage/documentManage'
-import {
-  getMeetingDetailApi,
-  removeProcessApi,
-} from '@/api/oa-official-manage/managementMeetings'
+import { applyNodeApi } from '@/api/oa-official-manage/documentManage'
 import { cancelMeetingApi } from '@/api/oa-official-manage/managementMeetings'
-import {
-  DoubleStreamType,
-  NotifyWay,
-  SaveMeetingData,
-  Status,
-  UnionDebugType,
-} from '@/api/oa-official-manage/managementMeetings/types'
+import { UnionDebugType } from '@/api/oa-official-manage/managementMeetings/types'
 import { listPageApi } from '@/api/oa-official-manage/meetingRoom'
 import { MeetingRoomItemTransform } from '@/api/oa-official-manage/types/meetingRoomType'
 import { useAppStore, useUserStore } from '@/store'
@@ -152,7 +139,6 @@ import { useMeetingSystemStore } from '@/store/modules/meetingSystem'
 import eventbus from '@/utils/eventbus'
 import { ProcessStatus } from '@/views/documentManage/enum'
 
-import { isEnd } from '../hooks'
 import { useMeeting } from '../hooks/meeting'
 import ConferenceForm from './ConferenceForm.vue'
 import FlowTimeLine from './FlowTimeLine.vue'
@@ -171,6 +157,11 @@ const props = defineProps({
   showType: {
     type: String,
     default: '',
+  },
+  // 是否从会议室管理页面进入
+  fromMeetingRoom: {
+    type: Boolean,
+    default: false,
   },
 })
 
@@ -394,8 +385,14 @@ const handleCancelMeetingConfirm = async () => {
     ElMessage.success('取消会议成功')
     confirmDialogVisible.value = false
     confirmDialogLoading.value = false
-    eventbus.$emit('refreshConferenceList')
-    emit('applyNode')
+    if (props.fromMeetingRoom) {
+      // 如果详情来自会议室管理
+      eventbus.$emit('updateRoomList')
+      visible.value = false
+    } else {
+      eventbus.$emit('refreshConferenceList')
+      emit('applyNode')
+    }
   }
 }
 
@@ -485,7 +482,7 @@ defineExpose({
 //   // background-color: var(--bg-page);
 // }
 :deep(.el-form) {
-  max-height: calc(100vh - 140px);
+  max-height: calc(100vh - 148px);
   overflow-y: auto;
 }
 

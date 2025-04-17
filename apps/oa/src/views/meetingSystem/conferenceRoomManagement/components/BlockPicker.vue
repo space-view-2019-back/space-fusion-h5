@@ -11,9 +11,9 @@
       <div
         v-for="(tab, index) in dateTabs"
         :key="index"
-        class="flex h-[32px] cursor-pointer items-center justify-center bg-(--fill-dark) py-2 text-center text-(--text-regular) hover:bg-(--primary-color) hover:font-bold hover:text-(--text-secondary)"
+        class="flex h-[32px] cursor-pointer items-center justify-center bg-(--fill-dark) py-2 text-center text-(--text-regular) hover:bg-(--primary-color) hover:font-bold hover:text-(--text-white)"
         :class="{
-          'bg-(--primary-color) text-(--text-secondary)':
+          'bg-(--primary-color) text-(--text-white)':
             selectedTabIndex === index,
           'w-[140px] rounded-2xl': !appStore.isMobile,
           'rounded px-2': appStore.isMobile,
@@ -23,9 +23,9 @@
         <span>{{ tab.label }}</span>
         <!-- 日期，只显示年月日 -->
         <span
-          class="!group-hover:text-(--text-secondary) ml-1 group-hover:bg-(--primary-color)"
+          class="!group-hover:text-(--text-white) ml-1 group-hover:bg-(--primary-color)"
           :class="{
-            'bg-(--primary-color) text-(--text-secondary)':
+            'bg-(--primary-color) text-(--text-white)':
               selectedTabIndex === index,
           }"
         >
@@ -140,19 +140,21 @@
               v-if="isTimeSlotBeginning(row, col) && isTimeSlotEnding(row, col)"
               class="absolute inset-0 flex items-center justify-center"
             >
-              <span class="scale-85 text-xs whitespace-nowrap">
+              <span
+                class="scale-85 text-xs whitespace-nowrap text-(--text-white)"
+              >
                 {{ appStore.isMobile ? '始/末' : '开始/结束' }}
               </span>
             </div>
             <div
               v-else-if="isTimeSlotBeginning(row, col)"
-              class="absolute inset-0 flex items-center justify-center"
+              class="absolute inset-0 flex items-center justify-center text-(--text-white)"
             >
               <span class="text-xs">开始</span>
             </div>
             <div
               v-else-if="isTimeSlotEnding(row, col)"
-              class="absolute inset-0 flex items-center justify-center"
+              class="absolute inset-0 flex items-center justify-center text-(--text-white)"
             >
               <span class="text-xs">结束</span>
             </div>
@@ -168,13 +170,13 @@
               @mouseleave="onMouseLeave(row, col)"
             >
               <Popover
-                :width="280"
-                trigger="hover"
+                :width="320"
+                :trigger="appStore.isMobile ? 'click' : 'hover'"
                 popper-class="meeting-card-popover"
               >
                 <template #reference>
                   <div
-                    class="flex h-full w-full flex-col items-center justify-center"
+                    class="flex h-full w-full flex-col items-center justify-center text-(--text-white)"
                   >
                     <div class="leading-none">
                       {{ getPromoterName(col, row) }}
@@ -183,19 +185,56 @@
                   </div>
                 </template>
                 <div>
-                  <div class="mb-2 text-center font-bold">
-                    {{ getItem(col, row)?.subject }}
-                  </div>
-                  <div class="mb-1 flex items-center">
-                    <el-icon :size="16" class="mr-1"><Timer /></el-icon>
-                    <span>
-                      {{ getTimeRange(col, row) }}
+                  <div class="flex items-center">
+                    <SvgIcon
+                      icon-class="meeting"
+                      size="16"
+                      color="var(--icon-primary)"
+                    />
+                    <!-- 文字内容最大宽度220px,超出显示省略号 -->
+                    <span class="ml-3 max-w-[220px] truncate">
+                      {{ getItem(col, row)?.subject }}
                     </span>
+                    <Button
+                      type="info"
+                      plain
+                      size="small"
+                      class="ml-auto"
+                      :loading="loading"
+                      @click="onDetailClick(col, row)"
+                    >
+                      <el-icon color="var(--icon-primary)"><Right /></el-icon>
+                    </Button>
                   </div>
-                  <div class="mb-1 flex items-center gap-2">
-                    <el-icon :size="16"><Avatar /></el-icon>
-                    <span>{{ getPromoterName(col, row) }}</span>
-                    <Tag type="primary" effect="plain" size="small">发起人</Tag>
+                  <div class="mt-3 bg-(--bg-page) p-4">
+                    <div class="mb-3 flex items-center">
+                      <div
+                        class="flex items-center gap-2 rounded-lg bg-(--fill-base) px-2 py-1"
+                      >
+                        <el-icon :size="16" el-icon color="var(--icon-primary)">
+                          <Timer />
+                        </el-icon>
+                        <span class="flex-1">
+                          {{ getTimeRange(col, row) }}
+                        </span>
+                      </div>
+                      <div
+                        class="ml-2 rounded-lg bg-(--fill-base) px-2 py-1 whitespace-nowrap"
+                      >
+                        {{ getEndDayName(col, row) }}
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <div
+                        class="flex items-center gap-2 rounded-lg bg-(--fill-base) px-2 py-1"
+                      >
+                        <el-icon :size="16" el-icon color="var(--icon-primary)">
+                          <Avatar />
+                        </el-icon>
+                        <span>{{ getPromoterName(col, row) }}</span>
+                      </div>
+                      <Tag type="primary">发起人</Tag>
+                    </div>
                   </div>
                 </div>
               </Popover>
@@ -225,7 +264,7 @@
 </template>
 
 <script setup>
-import { Avatar, Timer } from '@element-plus/icons-vue'
+import { Avatar, Right, Timer } from '@element-plus/icons-vue'
 import dayjs from 'dayjs'
 
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
@@ -234,7 +273,10 @@ import { ElIcon, ElMessage } from 'element-plus'
 
 import { Button, DatePicker, Popover, Tag } from '@monorepo/ui'
 
-import { listAppointDateMeetingApi } from '@/api/oa-official-manage/managementMeetings'
+import {
+  getMeetingDetailApi,
+  listAppointDateMeetingApi,
+} from '@/api/oa-official-manage/managementMeetings'
 import { useAppStore, useMeetingSystemStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 
@@ -340,16 +382,40 @@ const getTimeRange = (col, row) => {
   }
 
   const sameDay = formatDate(startDate) === formatDate(endDate)
-
-  // 判断结束时间是星期几
-  const endDay = endDate.getDay()
-  const weekdays = ['日', '一', '二', '三', '四', '五', '六']
-  const endDayName = weekdays[endDay]
-
   if (sameDay) {
-    return `${formatDate(startDate)} ${formatTime(startDate)} 至 ${formatTime(endDate)} (周${endDayName})`
+    return `${formatDate(startDate)} ${formatTime(startDate)} 至 ${formatTime(endDate)}`
   } else {
-    return `${formatDate(startDate)} ${formatTime(startDate)} 至 ${formatDate(endDate)} ${formatTime(endDate)} (周${endDayName})`
+    return `${formatDate(startDate)} ${formatTime(startDate)} 至 ${formatDate(endDate)} ${formatTime(endDate)}`
+  }
+}
+
+const getEndDayName = (col, row) => {
+  const index = (col - 1) * 4 + row - 1
+  const endDate = new Date(timeCardList.value[index].endTime)
+  const weekdays = ['日', '一', '二', '三', '四', '五', '六']
+  const endDay = endDate.getDay()
+  return `周(${weekdays[endDay]})`
+}
+
+const loading = ref(false)
+const onDetailClick = async (col, row) => {
+  const index = (col - 1) * 4 + row - 1
+  const item = timeCardList.value[index]
+  loading.value = true
+  try {
+    const res = await getMeetingDetailApi(item.cardId)
+    if (res.status) {
+      let applyUserIds = res.info.bmeetingRoom?.applyUserIds
+      if (applyUserIds) {
+        applyUserIds = JSON.parse(applyUserIds)
+      }
+      eventbus.$emit('openConferenceDetails', {
+        ...res.info.bmeeting,
+        meetingRoomApplyUserIds: applyUserIds || [],
+      })
+    }
+  } finally {
+    loading.value = false
   }
 }
 
@@ -504,10 +570,10 @@ const getTimeSlotClass = (row, col) => {
   const isSelected = selectedTimeSlots.value.includes(slotKey)
 
   return {
-    'cursor-not-allowed bg-(--fill-base)': status === 'disabled',
+    'cursor-not-allowed bg-(--fill-light)': status === 'disabled',
     'bg-(--success-color)': isSelected,
     'bg-(--error-color)': status === 'occupied',
-    'bg-(--fill-base)': status === 'available',
+    'bg-(--fill-light)': status === 'available',
     '!m-0.5': appStore.isMobile,
     'opacity-25':
       hoverCardId.value && hoverCardId.value !== getItem(col, row).cardId,
@@ -1107,6 +1173,7 @@ defineExpose({
 </style>
 <style>
 .meeting-card-popover {
-  pointer-events: none !important;
+  /* pointer-events: none !important; */
+  background-color: var(--fill-dark) !important;
 }
 </style>

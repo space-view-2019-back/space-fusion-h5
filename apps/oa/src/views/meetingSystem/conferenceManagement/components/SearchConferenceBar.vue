@@ -106,7 +106,6 @@
           :max-collapse-tags="1"
           tag-type="primary"
           collapse-tags
-          filterable
           multiple
           :class="{ '!mr-0 !w-full': appStore.isMobile }"
           :options="statusOptions"
@@ -124,7 +123,7 @@
           v-if="appStore.isMobile"
           @click="toggleExpand"
         >
-          <span :class="{ 'rotate-180': isExpand }" class="transition-all">
+          <span :class="{ 'rotate-180': !isExpand }" class="transition-all">
             <el-icon size="15"><ArrowDownBold size="40" /></el-icon>
           </span>
         </div>
@@ -177,7 +176,7 @@
 import { ArrowDownBold } from '@element-plus/icons-vue'
 import dayjs from 'dayjs'
 
-import { onBeforeMount, ref, watch } from 'vue'
+import { onBeforeMount, onMounted, ref, watch } from 'vue'
 
 import { ElMessage } from 'element-plus'
 
@@ -201,6 +200,12 @@ const appStore = useAppStore()
 
 // 展开收起
 const isExpand = ref(false)
+onMounted(() => {
+  if (appStore.isMobile) {
+    isExpand.value = true
+  }
+})
+
 const toggleExpand = () => {
   isExpand.value = !isExpand.value
 }

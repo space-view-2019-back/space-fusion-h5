@@ -24,6 +24,7 @@
   <AddOrUpdateConferenceRoom />
   <InitiateConference />
   <ConferenceRoomItemList />
+  <ConferenceDetails fromMeetingRoom />
 </template>
 
 <script setup lang="ts">
@@ -40,6 +41,7 @@ import {
   useThemeStore,
   useUserStore,
 } from '@/store'
+import ConferenceDetails from '@/views/meetingSystem/conferenceManagement/components/ConferenceDetails.vue'
 import InitiateConference from '@/views/meetingSystem/conferenceManagement/components/InitiateConference.vue'
 
 import AddOrUpdateConferenceRoom from './components/AddOrUpdateConferenceRoom.vue'

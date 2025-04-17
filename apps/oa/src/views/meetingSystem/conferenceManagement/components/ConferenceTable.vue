@@ -36,11 +36,9 @@
 <script setup lang="ts">
 import { useElementSize } from '@vueuse/core'
 
-import { onBeforeUnmount, ref, shallowRef } from 'vue'
+import { ref, shallowRef } from 'vue'
 
-import { ElMessageBox } from 'element-plus'
-
-import { Button, Checkbox, Pagination, Popconfirm } from '@monorepo/ui'
+import { Pagination } from '@monorepo/ui'
 
 import {
   listMeetingDeviceConfigApi,

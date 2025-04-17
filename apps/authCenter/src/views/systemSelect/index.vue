@@ -4,7 +4,7 @@
     v-if="!sysCode"
   >
     <img
-      :src="logoUrl"
+      :src="isDark ? logoUrl : logoDarkUrl"
       alt="千星视界"
       class="absolute top-6 left-6 z-10 w-20"
     />
@@ -21,7 +21,7 @@
           {{ userStore.userInfo?.position || '未知职位' }}
         </div>
       </div>
-      <Popover placement="bottom-end" trigger="hover">
+      <Popover placement="bottom-end" :trigger="isMobile ? 'click' : 'hover'">
         <template #reference>
           <!-- <img class="h-full w-[37px] p-1" :src="avatarUrl" /> -->
           <img
@@ -120,7 +120,7 @@
 <script setup lang="ts">
 import { Right } from '@element-plus/icons-vue'
 
-import { onBeforeMount, onMounted, ref } from 'vue'
+import { computed, onBeforeMount, ref } from 'vue'
 
 import { useRoute } from 'vue-router'
 
@@ -131,11 +131,14 @@ import { Button, Popover } from '@monorepo/ui'
 import { isMobileDevice } from '@monorepo/utils'
 
 import { assignListApi, SystemVo } from '@/api/sat-basic/System'
+import logoDarkUrl from '@/assets/images/logo-dark.png'
 import logoUrl from '@/assets/images/logo.png'
-import { useUserStore } from '@/store'
+import { ThemeEnum } from '@/enums/ThemeEnum'
+import { useThemeStore, useUserStore } from '@/store'
 
 const userStore = useUserStore()
 const apps = ref<SystemVo[]>([])
+const isDark = computed(() => useThemeStore().theme === ThemeEnum.DARK)
 const isMobile = ref(isMobileDevice())
 
 window.addEventListener('resize', () => {
