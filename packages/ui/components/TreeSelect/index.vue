@@ -14,7 +14,9 @@
     :check-strictly="checkStrictly"
     :default-checked-keys="defaultCheckedKeys"
     :current-node-key="currentNodeKey"
-    :filter-node-method="filterNodeMethod"
+    :filter-node-method="
+      isPinyinMatch ? pinyinFilterNodeMethod : filterNodeMethod
+    "
     :accordion="accordion"
     :indent="indent"
     :icon="icon"
@@ -74,6 +76,7 @@
 
 <script lang="ts" setup>
 import { TreeProps } from 'element-plus/es/components/table/src/table/defaults'
+import PinyinMatch from 'pinyin-match'
 
 import { Component, ref } from 'vue'
 import { nextTick } from 'vue'
@@ -134,6 +137,7 @@ interface Props {
   collapseTags?: boolean
   collapseTagsTooltip?: boolean
   cacheData?: Array<{ [key: string]: any }>
+  isPinyinMatch?: boolean
 }
 
 // 定义Emits类型
@@ -222,6 +226,7 @@ const props = withDefaults(defineProps<Props>(), {
   clearable: false,
   collapseTags: false,
   collapseTagsTooltip: false,
+  isPinyinMatch: true,
 })
 
 // 定义emits
@@ -235,6 +240,12 @@ const handleNodeClick = (
 ) => {
   // @ts-ignore
   emit('node-click', data, node, e)
+}
+
+const pinyinFilterNodeMethod = (keyword: string, data: any) => {
+  if (!keyword) return true
+  const match = PinyinMatch.match(data.label, keyword)
+  return !!match // 将可能的 [number, number] 结果转换为布尔值
 }
 
 const handleNodeExpand = (data: { [key: string]: any }, node: TreeNode) => {
