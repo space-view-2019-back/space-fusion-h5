@@ -40,13 +40,12 @@ const props = withDefaults(defineProps<Props>(), {})
     align-items: center;
     padding: 0 6px;
     text-align: center;
-    color: var(--icon-regular);
+    color: var(--el-color-info);
     background-color: var(--form-label);
     border-top-left-radius: 4px;
     border-bottom-left-radius: 4px;
     border: 1px solid var(--form-border);
     border-right: none;
-    font-size: var(--text-14);
     // 禁止换行
     white-space: nowrap;
   }
@@ -61,7 +60,6 @@ const props = withDefaults(defineProps<Props>(), {})
 
   :deep(.el-input__wrapper),
   :deep(.el-select__wrapper) {
-    height: var(--el-component-size);
     box-shadow: none !important;
     // background-color: var(--fill-base);
     border-top-left-radius: 0px;

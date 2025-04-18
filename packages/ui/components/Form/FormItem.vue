@@ -179,6 +179,36 @@ defineExpose({
     margin-left: 50%;
     max-width: calc(1 / 2 * 100%);
   }
+
+  &.use-requierd.is-required {
+    :deep(.el-form-item__label) {
+      height: auto !important;
+
+      &::before {
+        display: none;
+      }
+
+      .label {
+        position: relative;
+        &::before {
+          color: var(--el-color-danger);
+          content: '*';
+          margin-right: 4px;
+          position: absolute;
+          top: 50%;
+          left: -10px;
+          transform: translateY(-50%);
+          font-size: var(--text-12);
+        }
+      }
+    }
+  }
+
+  &.use-lable {
+    :deep(.el-form-item__label) {
+      height: auto !important;
+    }
+  }
 }
 
 // 搜索表单
