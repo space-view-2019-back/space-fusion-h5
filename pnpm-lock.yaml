@@ -104,6 +104,9 @@ importers:
       pinia:
         specifier: ^2.3.1
         version: 2.3.1(typescript@5.8.3)(vue@3.5.13)
+      pinyin-match:
+        specifier: ^1.2.6
+        version: 1.2.6
       prettier-plugin-tailwindcss:
         specifier: ^0.6.11
         version: 0.6.11(@trivago/prettier-plugin-sort-imports@5.2.2)(prettier@3.5.3)
@@ -9037,6 +9040,10 @@ packages:
       vue-demi: 0.14.10(vue@3.5.13)
     transitivePeerDependencies:
       - '@vue/composition-api'
+    dev: false
+
+  /pinyin-match@1.2.6:
+    resolution: {integrity: sha512-d9fMSwZujH7UlMu+FO8MGXrgUYv0CwJtzpf3fQ8xgLJy1qfXlzOZsnQuL7Ej7msAiEtt37U7bE4dkVmyWaFfwA==}
     dev: false
 
   /pkg-types@1.3.1:

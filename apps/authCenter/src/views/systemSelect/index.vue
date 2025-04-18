@@ -4,7 +4,7 @@
     v-if="!sysCode"
   >
     <img
-      :src="logoUrl"
+      :src="isDark ? logoUrl : logoDarkUrl"
       alt="千星视界"
       class="absolute top-6 left-6 z-10 w-20"
     />
@@ -21,7 +21,7 @@
           {{ userStore.userInfo?.position || '未知职位' }}
         </div>
       </div>
-      <Popover placement="bottom-end" trigger="hover">
+      <Popover placement="bottom-end" :trigger="isMobile ? 'click' : 'hover'">
         <template #reference>
           <!-- <img class="h-full w-[37px] p-1" :src="avatarUrl" /> -->
           <img
@@ -47,7 +47,7 @@
     >
       <div class="login-background absolute top-0 left-0 size-full"></div>
       <div
-        class="absolute inline-flex flex-col items-start justify-start gap-12 bg-gradient-to-b from-[var(--fill-base)] to-[var(--fill-base)] shadow-[0px_0px_8px_0px_rgba(11,23,39,1.00)]"
+        class="absolute inline-flex flex-col items-start justify-start gap-12 bg-gradient-to-b from-[var(--fill-base)] to-[var(--fill-base)] shadow-[0px_0px_8px_0px_rgba(11,23,39,0.5)]"
         :class="{
           'top-0 z-0 h-full w-full px-[1rem] py-[8rem]': isMobile,
           'top-1/2 left-1/2 z-10 h-3/4 w-[485px] -translate-x-1/2 -translate-y-1/2 rounded-2xl px-[23px] py-[46px]':
@@ -120,7 +120,7 @@
 <script setup lang="ts">
 import { Right } from '@element-plus/icons-vue'
 
-import { onBeforeMount, onMounted, ref } from 'vue'
+import { computed, onBeforeMount, ref } from 'vue'
 
 import { useRoute } from 'vue-router'
 
@@ -131,11 +131,14 @@ import { Button, Popover } from '@monorepo/ui'
 import { isMobileDevice } from '@monorepo/utils'
 
 import { assignListApi, SystemVo } from '@/api/sat-basic/System'
+import logoDarkUrl from '@/assets/images/logo-dark.png'
 import logoUrl from '@/assets/images/logo.png'
-import { useUserStore } from '@/store'
+import { ThemeEnum } from '@/enums/ThemeEnum'
+import { useThemeStore, useUserStore } from '@/store'
 
 const userStore = useUserStore()
 const apps = ref<SystemVo[]>([])
+const isDark = computed(() => useThemeStore().theme === ThemeEnum.DARK)
 const isMobile = ref(isMobileDevice())
 
 window.addEventListener('resize', () => {

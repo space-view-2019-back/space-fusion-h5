@@ -14,7 +14,7 @@
     :collapse-tags-tooltip="collapseTagsTooltip"
     :separator="separator"
     :filterable="filterable"
-    :filter-method="filterMethod"
+    :filter-method="isPinyinMatch ? pinyinFilterMethod : filterMethod"
     :debounce="debounce"
     :popper-class="popperClass"
     :before-filter="beforeFilter"
@@ -63,7 +63,7 @@
       :collapse-tags-tooltip="collapseTagsTooltip"
       :separator="separator"
       :filterable="filterable"
-      :filter-method="filterMethod"
+      :filter-method="isPinyinMatch ? pinyinFilterMethod : filterMethod"
       :debounce="debounce"
       :popper-class="popperClass"
       :before-filter="beforeFilter"
@@ -91,6 +91,8 @@
 </template>
 
 <script lang="ts" setup>
+import PinyinMatch from 'pinyin-match'
+
 import { computed, nextTick } from 'vue'
 
 import type {
@@ -127,6 +129,8 @@ interface Props {
   validateEvent?: boolean
   label?: string
   containerClass?: string
+  // 是否拼音搜索
+  isPinyinMatch?: boolean
 }
 
 // 定义Emits类型
@@ -159,6 +163,7 @@ const props = withDefaults(defineProps<Props>(), {
   validateEvent: true,
   label: '',
   containerClass: '',
+  isPinyinMatch: true,
 })
 
 // 定义emits
@@ -172,6 +177,13 @@ const cascaderProps = computed(() => {
     multiple: props.props.multiple ?? false,
   }
 })
+
+// 拼音匹配过滤方法
+const pinyinFilterMethod = (node: CascaderNode, keyword: string) => {
+  const match = PinyinMatch.match(node.label, keyword)
+  return !!match // 将可能的 [number, number] 结果转换为布尔值
+}
+
 // 事件处理函数
 const handleChange = (value: CascaderValue | CascaderValue[]) => {
   emit('change', value)
@@ -234,7 +246,7 @@ defineOptions({
     align-items: center;
     padding: 0 6px;
     text-align: center;
-    color: var(--icon-regular);
+    color: var(--el-text-color-placeholder);
     background-color: var(--form-label);
     border-top-left-radius: 4px;
     border-bottom-left-radius: 4px;

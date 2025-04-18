@@ -89,6 +89,7 @@ export const useThemeStore = defineStore('theme', () => {
     if (!transition) return
     const themeButton = document.getElementById('themeButton')
     // 获取themeButton的坐标
+    if (!themeButton?.getBoundingClientRect) return
     const { x, y } = themeButton!.getBoundingClientRect()
 
     transition.ready.then(() => {

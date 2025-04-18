@@ -40,7 +40,7 @@ const props = withDefaults(defineProps<Props>(), {})
     align-items: center;
     padding: 0 6px;
     text-align: center;
-    color: var(--el-color-info);
+    color: var(--el-text-color-placeholder);
     background-color: var(--form-label);
     border-top-left-radius: 4px;
     border-bottom-left-radius: 4px;

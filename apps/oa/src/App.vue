@@ -9,6 +9,7 @@ import { isMobileDevice } from '@monorepo/utils'
 
 import { useThemeStore } from '@/store/modules/theme'
 
+import { ThemeEnum } from './enums/ThemeEnum'
 import { useAppStore } from './store'
 
 const appStore = useAppStore()
@@ -25,7 +26,10 @@ const preventZoom = (e: TouchEvent) => {
 }
 
 onMounted(() => {
-  useThemeStore()
+  const themeStore = useThemeStore()
+  if (isMobileDevice()) {
+    themeStore.theme = ThemeEnum.LIGHT
+  }
   appStore.setIsMobile(isMobileDevice())
 
   // 阻止双击放大

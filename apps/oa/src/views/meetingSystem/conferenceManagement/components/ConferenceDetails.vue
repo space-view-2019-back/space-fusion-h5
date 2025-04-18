@@ -201,6 +201,11 @@ const props = defineProps({
     type: String,
     default: '',
   },
+  // 是否从会议室管理页面进入
+  fromMeetingRoom: {
+    type: Boolean,
+    default: false,
+  },
 })
 
 const {
@@ -601,8 +606,14 @@ const handleCancelMeetingConfirm = async () => {
     ElMessage.success('取消会议成功')
     confirmDialogVisible.value = false
     confirmDialogLoading.value = false
-    eventbus.$emit('refreshConferenceList')
-    emit('applyNode')
+    if (props.fromMeetingRoom) {
+      // 如果详情来自会议室管理
+      eventbus.$emit('updateRoomList')
+      visible.value = false
+    } else {
+      eventbus.$emit('refreshConferenceList')
+      emit('applyNode')
+    }
   }
 }
 
@@ -706,7 +717,7 @@ defineExpose({
 //   // background-color: var(--bg-page);
 // }
 :deep(.el-form) {
-  max-height: calc(100vh - 140px);
+  max-height: calc(100vh - 148px);
   overflow-y: auto;
 }
 

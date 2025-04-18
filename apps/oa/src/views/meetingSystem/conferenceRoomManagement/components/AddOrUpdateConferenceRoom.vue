@@ -129,6 +129,8 @@
             :options="userSelectList"
             :props="cascaderProps"
             :show-all-levels="false"
+            collapse-tags
+            :max-collapse-tags="10"
             filterable
             class="ml-auto !w-1/2"
           />
@@ -139,6 +141,8 @@
             :data="userSelectList"
             filterable
             :show-all-levels="false"
+            collapse-tags
+            :max-collapse-tags="10"
             show-checkbox
             multiple
             clearable
@@ -156,7 +160,10 @@
             :options="userSelectList"
             :props="cascaderProps"
             :show-all-levels="false"
+            collapse-tags
+            :max-collapse-tags="10"
             filterable
+            isPinyinMatch
             class="ml-auto !w-1/2"
           />
           <TreeSelect
@@ -166,6 +173,8 @@
             :data="userSelectList"
             filterable
             :show-all-levels="false"
+            collapse-tags
+            :max-collapse-tags="10"
             show-checkbox
             multiple
             clearable
@@ -183,6 +192,8 @@
             :options="userSelectList"
             :props="cascaderProps"
             :show-all-levels="false"
+            collapse-tags
+            :max-collapse-tags="10"
             filterable
             class="ml-auto !w-1/2"
           />
@@ -193,6 +204,8 @@
             :data="userSelectList"
             filterable
             :show-all-levels="false"
+            collapse-tags
+            :max-collapse-tags="10"
             show-checkbox
             multiple
             clearable
@@ -223,7 +236,10 @@
             :options="userSelectList"
             :props="cascaderProps"
             :show-all-levels="false"
+            collapse-tags
+            :max-collapse-tags="10"
             filterable
+            isPinyinMatch
             class="ml-auto !w-1/2"
           />
           <TreeSelect
@@ -233,6 +249,8 @@
             :data="userSelectList"
             filterable
             :show-all-levels="false"
+            collapse-tags
+            :max-collapse-tags="10"
             show-checkbox
             multiple
             clearable

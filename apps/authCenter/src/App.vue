@@ -5,10 +5,19 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
 
+import { isMobileDevice } from '@monorepo/utils'
+
 import { useThemeStore } from '@/store/modules/theme'
 
+import { ThemeEnum } from './enums/ThemeEnum'
+
 onMounted(() => {
-  useThemeStore()
+  const themeStore = useThemeStore()
+
+  if (isMobileDevice()) {
+    themeStore.theme = ThemeEnum.LIGHT
+  }
+
   // 阻止双击放大
   document.addEventListener(
     'touchstart',

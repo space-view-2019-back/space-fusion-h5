@@ -11,9 +11,9 @@
       <div
         v-for="(tab, index) in dateTabs"
         :key="index"
-        class="flex h-[32px] cursor-pointer items-center justify-center bg-(--fill-dark) py-2 text-center text-(--text-regular) hover:bg-(--primary-color) hover:font-bold hover:text-(--text-secondary)"
+        class="flex h-[32px] cursor-pointer items-center justify-center bg-(--fill-dark) py-2 text-center text-(--text-regular) hover:bg-(--primary-color) hover:font-bold hover:text-(--text-white)"
         :class="{
-          'bg-(--primary-color) text-(--text-secondary)':
+          'bg-(--primary-color) text-(--text-white)':
             selectedTabIndex === index,
           'w-[140px] rounded-2xl': !appStore.isMobile,
           'rounded px-2': appStore.isMobile,
@@ -23,9 +23,9 @@
         <span>{{ tab.label }}</span>
         <!-- 日期，只显示年月日 -->
         <span
-          class="!group-hover:text-(--text-secondary) ml-1 group-hover:bg-(--primary-color)"
+          class="!group-hover:text-(--text-white) ml-1 group-hover:bg-(--primary-color)"
           :class="{
-            'bg-(--primary-color) text-(--text-secondary)':
+            'bg-(--primary-color) text-(--text-white)':
               selectedTabIndex === index,
           }"
         >
@@ -140,19 +140,21 @@
               v-if="isTimeSlotBeginning(row, col) && isTimeSlotEnding(row, col)"
               class="absolute inset-0 flex items-center justify-center"
             >
-              <span class="scale-85 text-xs whitespace-nowrap">
+              <span
+                class="scale-85 text-xs whitespace-nowrap text-(--text-white)"
+              >
                 {{ appStore.isMobile ? '始/末' : '开始/结束' }}
               </span>
             </div>
             <div
               v-else-if="isTimeSlotBeginning(row, col)"
-              class="absolute inset-0 flex items-center justify-center"
+              class="absolute inset-0 flex items-center justify-center text-(--text-white)"
             >
               <span class="text-xs">开始</span>
             </div>
             <div
               v-else-if="isTimeSlotEnding(row, col)"
-              class="absolute inset-0 flex items-center justify-center"
+              class="absolute inset-0 flex items-center justify-center text-(--text-white)"
             >
               <span class="text-xs">结束</span>
             </div>
@@ -168,13 +170,13 @@
               @mouseleave="onMouseLeave(row, col)"
             >
               <Popover
-                :width="280"
-                trigger="hover"
+                :width="320"
+                :trigger="appStore.isMobile ? 'click' : 'hover'"
                 popper-class="meeting-card-popover"
               >
                 <template #reference>
                   <div
-                    class="flex h-full w-full flex-col items-center justify-center"
+                    class="flex h-full w-full flex-col items-center justify-center text-(--text-white)"
                   >
                     <div class="leading-none">
                       {{ getPromoterName(col, row) }}
@@ -183,19 +185,56 @@
                   </div>
                 </template>
                 <div>
-                  <div class="mb-2 text-center font-bold">
-                    {{ getItem(col, row)?.subject }}
-                  </div>
-                  <div class="mb-1 flex items-center">
-                    <el-icon :size="16" class="mr-1"><Timer /></el-icon>
-                    <span>
-                      {{ getTimeRange(col, row) }}
+                  <div class="flex items-center">
+                    <SvgIcon
+                      icon-class="meeting"
+                      size="16"
+                      color="var(--icon-primary)"
+                    />
+                    <!-- 文字内容最大宽度220px,超出显示省略号 -->
+                    <span class="ml-3 max-w-[220px] truncate">
+                      {{ getItem(col, row)?.subject }}
                     </span>
+                    <Button
+                      type="info"
+                      plain
+                      size="small"
+                      class="ml-auto"
+                      :loading="loading"
+                      @click="onDetailClick(col, row)"
+                    >
+                      <el-icon color="var(--icon-primary)"><Right /></el-icon>
+                    </Button>
                   </div>
-                  <div class="mb-1 flex items-center gap-2">
-                    <el-icon :size="16"><Avatar /></el-icon>
-                    <span>{{ getPromoterName(col, row) }}</span>
-                    <Tag type="primary" effect="plain" size="small">发起人</Tag>
+                  <div class="mt-3 bg-(--bg-page) p-4">
+                    <div class="mb-3 flex items-center">
+                      <div
+                        class="flex items-center gap-2 rounded-lg bg-(--fill-base) px-2 py-1"
+                      >
+                        <el-icon :size="16" el-icon color="var(--icon-primary)">
+                          <Timer />
+                        </el-icon>
+                        <span class="flex-1">
+                          {{ getTimeRange(col, row) }}
+                        </span>
+                      </div>
+                      <div
+                        class="ml-2 rounded-lg bg-(--fill-base) px-2 py-1 whitespace-nowrap"
+                      >
+                        {{ getEndDayName(col, row) }}
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <div
+                        class="flex items-center gap-2 rounded-lg bg-(--fill-base) px-2 py-1"
+                      >
+                        <el-icon :size="16" el-icon color="var(--icon-primary)">
+                          <Avatar />
+                        </el-icon>
+                        <span>{{ getPromoterName(col, row) }}</span>
+                      </div>
+                      <Tag type="primary">发起人</Tag>
+                    </div>
                   </div>
                 </div>
               </Popover>
@@ -225,7 +264,7 @@
 </template>
 
 <script setup>
-import { Avatar, Timer } from '@element-plus/icons-vue'
+import { Avatar, Right, Timer } from '@element-plus/icons-vue'
 import dayjs from 'dayjs'
 
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
@@ -234,7 +273,10 @@ import { ElIcon, ElMessage } from 'element-plus'
 
 import { Button, DatePicker, Popover, Tag } from '@monorepo/ui'
 
-import { listAppointDateMeetingApi } from '@/api/oa-official-manage/managementMeetings'
+import {
+  getMeetingDetailApi,
+  listAppointDateMeetingApi,
+} from '@/api/oa-official-manage/managementMeetings'
 import { useAppStore, useMeetingSystemStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 
@@ -303,19 +345,31 @@ const selectedTabIndex = ref(0)
 const selectedDate = ref(dateTabs[0].date)
 
 // 生成小时列表
-const hours = Array.from({ length: 15 }, (_, i) => i + 7) // 8:00 到 23:00
+const hours = Array.from({ length: 15 }, (_, i) => i + 7) // 值从7-11
 
+/**
+ * 初始化60个卡片
+ */
 const timeCardList = ref(
   Array.from({ length: 60 }, (_, i) => {
     return {
       status: 'available',
       date: dayjs(systemTime.value).format('YYYY-MM-DD'),
-      hour: parseInt(i / 4) + 8,
-      minute: ((i % 4) + 1) * 15,
+      midDateTime: dayjs(systemTime.value)
+        .hour(8)
+        .minute(7)
+        .second(0)
+        .add(i * 15, 'minute')
+        .format('YYYY-MM-DD HH:mm:ss'), // 从8:07开始，每15分钟一个时间点
+      hour: parseInt(i / 4) + 8, // 8-22
+      minute: ((i % 4) + 1) * 15, // 15-30-45-60
     }
   })
 )
 
+/**
+ * 获取发起人名称
+ */
 const getPromoterName = (col, row) => {
   const index = (col - 1) * 4 + row - 1
   return timeCardList.value[index]?.promoterUserId
@@ -323,10 +377,13 @@ const getPromoterName = (col, row) => {
     : ''
 }
 
+/**
+ * 获取时间范围
+ * 如果开始日期和结束日期相同，则结束日期只显示小时和分钟，如2025-04-15 18:15 至 18:45 (周二)
+ * 否则显示开始日期和结束日期，如2025-04-15 18:15 至 2025-04-16 18:45（周三）
+ */
 const getTimeRange = (col, row) => {
   const index = (col - 1) * 4 + row - 1
-  // 如果开始日期和结束日期相同，则结束日期只显示小时和分钟，如2025-04-15 18:15 至 18:45 (周二)
-  // 否则显示开始日期和结束日期，如2025-04-15 18:15（周二） 至 2025-04-16 18:45（周三）
 
   const startDate = new Date(timeCardList.value[index].startTime)
   const endDate = new Date(timeCardList.value[index].endTime)
@@ -340,25 +397,63 @@ const getTimeRange = (col, row) => {
   }
 
   const sameDay = formatDate(startDate) === formatDate(endDate)
-
-  // 判断结束时间是星期几
-  const endDay = endDate.getDay()
-  const weekdays = ['日', '一', '二', '三', '四', '五', '六']
-  const endDayName = weekdays[endDay]
-
   if (sameDay) {
-    return `${formatDate(startDate)} ${formatTime(startDate)} 至 ${formatTime(endDate)} (周${endDayName})`
+    return `${formatDate(startDate)} ${formatTime(startDate)} 至 ${formatTime(endDate)}`
   } else {
-    return `${formatDate(startDate)} ${formatTime(startDate)} 至 ${formatDate(endDate)} ${formatTime(endDate)} (周${endDayName})`
+    return `${formatDate(startDate)} ${formatTime(startDate)} 至 ${formatDate(endDate)} ${formatTime(endDate)}`
   }
 }
 
+/**
+ * 根据行列，获取星期几
+ */
+const getEndDayName = (col, row) => {
+  const index = (col - 1) * 4 + row - 1
+  const endDate = new Date(timeCardList.value[index].endTime)
+  const weekdays = ['日', '一', '二', '三', '四', '五', '六']
+  const endDay = endDate.getDay()
+  return `周(${weekdays[endDay]})`
+}
+
+/**
+ * 点击会议卡片，获取详情
+ */
+const loading = ref(false)
+const onDetailClick = async (col, row) => {
+  const index = (col - 1) * 4 + row - 1
+  const item = timeCardList.value[index]
+  loading.value = true
+  try {
+    const res = await getMeetingDetailApi(item.cardId)
+    if (res.status) {
+      let applyUserIds = res.info.bmeetingRoom?.applyUserIds
+      if (applyUserIds) {
+        applyUserIds = JSON.parse(applyUserIds)
+      }
+      eventbus.$emit('openConferenceDetails', {
+        ...res.info.bmeeting,
+        meetingRoomApplyUserIds: applyUserIds || [],
+      })
+    }
+  } finally {
+    loading.value = false
+  }
+}
+
+/**
+ * 根据行列，获取卡片
+ */
 const getItem = (col, row) => {
   const index = (col - 1) * 4 + row - 1
   return timeCardList.value[index]
 }
 
-const updateMockData = () => {
+/**
+ * 当时间选择器发生变化时
+ * 或者meetingVoList变化的时候，
+ * 都会导致timeCardList.value发生变化
+ */
+const updateTimeCardList0 = () => {
   const occupiedMaps = {}
   props.roomDetails?.meetingVoList?.forEach((item) => {
     // 如果日期是当前选择的日期
@@ -417,16 +512,76 @@ const updateMockData = () => {
   })
 }
 
-onMounted(() => {
-  updateMockData()
-})
+/**
+ * 【新版】
+ * 当时间选择器发生变化时
+ * 或者meetingVoList变化的时候，
+ * 都会导致timeCardList.value发生变化
+ */
 
-// 生成时间列表
+const updateTimeCardList = () => {
+  const currentHour = dayjs(systemTime.value).hour() // 当前小时
+  const currentMinute = dayjs(systemTime.value).minute() // 当前分钟
+  timeCardList.value = timeCardList.value.map((item, i) => {
+    // 先根据当前选择的时间重置timeCardList的date和midDateTime
+    item.date = selectedDate.value
+    item.midDateTime = dayjs(selectedDate.value)
+      .hour(8)
+      .minute(7)
+      .second(0)
+      .add(i * 15, 'minute')
+      .format('YYYY-MM-DD HH:mm:ss')
+
+    // 如果item.midDateTime在会议的开始时间和结束时间之间，则返回true
+    const findOccupied = props.roomDetails?.meetingVoList.find((e) => {
+      return (
+        dayjs(item.midDateTime).isAfter(dayjs(e.startTime)) &&
+        dayjs(item.midDateTime).isBefore(dayjs(e.endTime))
+      )
+    })
+    if (findOccupied) {
+      // 存在预订人的情况
+      return {
+        ...item,
+        cardId: findOccupied.id,
+        promoterUserId: findOccupied.promoterUserId,
+        subject: findOccupied.subject,
+        startTime: findOccupied.startTime,
+        endTime: findOccupied.endTime,
+        date: selectedDate.value,
+        hour: parseInt(i / 4) + 8,
+        minute: ((i % 4) + 1) * 15,
+        status: 'occupied',
+      }
+    } else if (
+      selectedDate.value === dayjs(systemTime.value).format('YYYY-MM-DD') &&
+      (item.hour < currentHour ||
+        (item.hour === currentHour && item.minute < currentMinute))
+    ) {
+      // 当前时间之前的时间槽
+      item.status = 'disabled'
+      return item
+    } else if (
+      dayjs(selectedDate.value).isBefore(dayjs(systemTime.value), 'day')
+    ) {
+      // 选择的日期是今天之前的日期
+      item.status = 'disabled'
+      return item
+    } else {
+      item.status = 'available'
+      return item
+    }
+  })
+}
+
+onMounted(() => {
+  updateTimeCardList()
+})
 
 // 时间选择状态
 const selectionState = ref('idle') // 'idle', 'selecting-start', 'selecting-end'
-const startSlot = ref(null)
-const endSlot = ref(null)
+const startSlot = ref(null) // 行-列，1-0 到 4-14 的范围
+const endSlot = ref(null) // 行-列，1-0 到 4-14 的范围
 const selectedTimeSlots = ref([])
 
 // 选择选项卡
@@ -439,7 +594,7 @@ const selectTab = (index) => {
   )
   // 获取当前日期（只要年月日，不要时间）
   const currentDate = dayjs(endTime).format('YYYY-MM-DD')
-  updateMockData()
+  updateTimeCardList()
   if (
     currentDate === selectedDate.value &&
     props.roomDetails.id === currentMeetingRoomId.value
@@ -458,7 +613,7 @@ const selectTab = (index) => {
 const onDateSelected = async () => {
   selectedTabIndex.value = -1 // 自定义日期不在预设选项卡中
   await listAppointDateMeeting(selectedDate.value, props.roomDetails.id)
-  updateMockData()
+  updateTimeCardList()
   resetSelection()
 }
 
@@ -472,28 +627,17 @@ const listAppointDateMeeting = async (appointDate, meetingRoomId) => {
   }
 }
 
-// 检查时间槽是否已过期不可选择
+/**
+ * 检查时间槽是否已过期不可选择
+ * row: 1-2-3-4
+ * hourIndex: 0-1-2-3-4-5-6-7-8-9-10-11-12-13-14
+ */
 const isTimeSlotDisabled = (row, hourIndex) => {
   const index = hourIndex * 4 + row - 1
-  // console.log(index)
-  // console.log(timeCardList.value[index])
   return (
     timeCardList.value[index].status === 'disabled' ||
     timeCardList.value[index].status === 'occupied'
   )
-  // const slotHour = hours[hourIndex] + 1
-  // const slotMinute = (row - 1) * 15 // 每行间隔15分钟
-
-  // // 如果是今天且时间已过，则禁用
-  // if (selectedDate.value === dateTabs[0].date) {
-  //   const now = dayjs(systemTime.value)
-  //   const slotTime = dayjs(
-  //     `${selectedDate.value} ${slotHour.toString().padStart(2, '0')}:${slotMinute.toString().padStart(2, '0')}`
-  //   )
-  //   return slotTime.diff(now, 'minute') <= -15
-  // }
-
-  // return false
 }
 
 // 获取时间槽的样式类
@@ -504,10 +648,10 @@ const getTimeSlotClass = (row, col) => {
   const isSelected = selectedTimeSlots.value.includes(slotKey)
 
   return {
-    'cursor-not-allowed bg-(--fill-base)': status === 'disabled',
+    'cursor-not-allowed bg-(--fill-light)': status === 'disabled',
     'bg-(--success-color)': isSelected,
     'bg-(--error-color)': status === 'occupied',
-    'bg-(--fill-base)': status === 'available',
+    'bg-(--fill-light)': status === 'available',
     '!m-0.5': appStore.isMobile,
     'opacity-25':
       hoverCardId.value && hoverCardId.value !== getItem(col, row).cardId,
@@ -564,15 +708,19 @@ const hasOccupiedSlots = (startRow, startHourIndex, endRow, endHourIndex) => {
   return false
 }
 
-// 点击时间槽
+/**
+ * 点击时间槽
+ * row:1-2-3-4
+ * col:1-15
+ */
 const onTimeSlotClick = (row, col) => {
-  updateMockData()
-  const slotKey = `${row}-${col - 1}`
+  updateTimeCardList()
 
   // 如果点击的时间槽已禁用，则不做任何操作
   if (isTimeSlotDisabled(row, col - 1)) {
     return
   }
+  const slotKey = `${row}-${col - 1}`
 
   // 如果没有选择开始时间，则设置开始时间
   if (selectionState.value === 'idle' || !startSlot.value) {
@@ -582,8 +730,8 @@ const onTimeSlotClick = (row, col) => {
     selectionState.value = 'selecting-start'
 
     // 触发开始时间变更事件
-    const startTime = getTimeFromSlot(slotKey)
-    emit('start-change', `${selectedDate.value} ${startTime}`)
+    // const startTime = getTimeFromSlot(slotKey)
+    // emit('start-change', `${selectedDate.value} ${startTime}`)
   }
   // 已有开始时间，现在设置结束时间
   else if (selectionState.value === 'selecting-start') {
@@ -878,7 +1026,7 @@ const setTimeRange = (start, end) => {
 watch(
   () => props.roomDetails.meetingVoList,
   () => {
-    updateMockData()
+    updateTimeCardList()
     resetSelection()
   },
   { deep: true }
@@ -918,7 +1066,7 @@ onMounted(() => {
       // 获取当前日期（只要年月日，不要时间）
       const currentDate = dayjs(endTime).format('YYYY-MM-DD')
       selectedDate.value = currentDate
-      updateMockData()
+      updateTimeCardList()
       updateSelectedTimeSlots()
       setTimeRange(
         currentMeetingRoomTimeRange.value[0],
@@ -929,7 +1077,7 @@ onMounted(() => {
     }
   })
   eventbus.$on('resetBlockPicker', () => {
-    updateMockData()
+    updateTimeCardList()
     resetSelection()
   })
 })
@@ -1107,6 +1255,7 @@ defineExpose({
 </style>
 <style>
 .meeting-card-popover {
-  pointer-events: none !important;
+  /* pointer-events: none !important; */
+  background-color: var(--fill-dark) !important;
 }
 </style>

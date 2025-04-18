@@ -93,7 +93,7 @@
       >
         <span>会议室IP：</span>
         <span class="ml-1">
-          {{ roomDetails.internalIpAddress }}
+          {{ roomDetails.internalIpAddress || '无' }}
         </span>
       </div>
       <div class="flex justify-between">
@@ -111,17 +111,23 @@
           v-if="!appStore.isMobile"
           class="leading-3 text-(--text-placeholder) underline"
         >
-          {{ roomDetails.internalIpAddress }}
+          {{ roomDetails.internalIpAddress || '无' }}
         </div>
       </div>
       <div
         class="meeting-host flex flex-wrap items-center whitespace-nowrap"
-        v-if="roomDetails.needApply"
+        v-if="roomDetails.applyUserIds.length > 0"
       >
         <span>会议室审批人：</span>
         <span v-for="item in roomDetails.applyUserIds" :key="item" class="ml-1">
           {{ userMaps[item] }}
         </span>
+      </div>
+      <div
+        class="meeting-host flex flex-wrap items-center whitespace-nowrap"
+        v-else-if="appStore.isMobile"
+      >
+        会议室审批人：无
       </div>
       <div
         class="meeting-participants flex items-center"
@@ -135,6 +141,12 @@
         >
           {{ userMaps[item] }}
         </span>
+      </div>
+      <div
+        class="meeting-participants flex items-center"
+        v-else-if="appStore.isMobile"
+      >
+        <span>会议室默认抄送人：无</span>
       </div>
       <div class="meeting-equipment">
         <Tag
@@ -218,7 +230,6 @@ import {
 import { useAppStore, useMeetingSystemStore, useUserStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 
-import InitiateConference from '../../conferenceManagement/components/InitiateConference.vue'
 import BlockPicker from './BlockPicker.vue'
 
 const appStore = useAppStore()
@@ -319,7 +330,7 @@ const handleDetailClick = () => {
   margin: 4px;
   border-radius: 8px;
   gap: 2px;
-  background-color: var(--bg-page);
+  // background-color: var(--bg-page);
 
   .meeting-info {
     padding: 12px;
@@ -328,6 +339,7 @@ const handleDetailClick = () => {
     display: flex;
     flex-direction: column;
     overflow-y: auto;
+    background-color: var(--bg-page);
 
     .meeting-title {
       font-size: 18px;
@@ -355,6 +367,7 @@ const handleDetailClick = () => {
   .time-slots {
     position: relative;
     flex: 1;
+    background-color: var(--bg-page);
     .time-slots-modal {
       position: absolute;
       display: flex;
