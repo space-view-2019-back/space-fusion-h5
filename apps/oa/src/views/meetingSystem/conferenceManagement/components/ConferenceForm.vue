@@ -97,7 +97,7 @@
         tag-type="primary"
         multiple
         clearable
-        :max-collapse-tags="1"
+        :max-collapse-tags="999"
       />
       <Cascader
         v-model="form.meetingJoinUserIdsList"
@@ -111,7 +111,7 @@
         :props="{
           multiple: true,
         }"
-        :max-collapse-tags="6"
+        :max-collapse-tags="999"
         :showAllLevels="false"
         :collapseTags="true"
       />
@@ -141,7 +141,7 @@
         tag-type="primary"
         multiple
         clearable
-        :max-collapse-tags="1"
+        :max-collapse-tags="999"
       />
       <Cascader
         v-if="type != 'update' && !appStore.isMobile"
@@ -156,7 +156,7 @@
         :props="{
           multiple: true,
         }"
-        :max-collapse-tags="6"
+        :max-collapse-tags="999"
         :showAllLevels="false"
         :collapseTags="true"
       />
@@ -198,7 +198,24 @@
       </div>
     </FormItem>
     <!-- 抄送人员 -->
-    <FormItem label="抄送人员" prop="applyCopyUserIds" showType="dialog">
+    <FormItem
+      label="抄送人员"
+      prop="applyCopyUserIds"
+      showType="dialog"
+      class="use-requierd use-lable"
+    >
+      <template #label>
+        <div>
+          <div class="label">抄送人员</div>
+          <div
+            class="text-xs leading-[15px] whitespace-nowrap text-(--text-placeholder)"
+            :class="{ '!whitespace-normal': appStore.isMobile }"
+          >
+            填写非参会的相关人员，用于信息同步。参会人将自动收到通知，请勿重复添加
+          </div>
+        </div>
+      </template>
+
       <TreeSelect
         v-model="form.applyCopyUserIds"
         v-if="appStore.isMobile && type != 'update'"
@@ -210,7 +227,7 @@
         tag-type="primary"
         multiple
         clearable
-        :max-collapse-tags="1"
+        :max-collapse-tags="999"
       />
       <Cascader
         v-model="form.applyCopyUserIds"
@@ -224,7 +241,7 @@
         :props="{
           multiple: true,
         }"
-        :max-collapse-tags="6"
+        :max-collapse-tags="999"
         :showAllLevels="false"
         :collapseTags="true"
       />
@@ -238,12 +255,6 @@
         </Tag>
         <span v-if="!form.applyCopyUserIds?.length">无</span>
       </div>
-
-      <span
-        class="hidden-xs-only absolute top-[25px] left-0 translate-x-[-200px] text-[10px]"
-      >
-        填写非参会的相关人员，用于信息同步。参会人将自动收到通知，请勿重复添加
-      </span>
     </FormItem>
 
     <template v-for="(item, index) in meetingTemplate" :key="item.id">
@@ -437,12 +448,17 @@
       required
       prop="unionDebugType"
       showType="dialog"
+      class="use-requierd"
     >
-      <span
-        class="hidden-xs-only absolute top-[25px] left-0 translate-x-[-200px] text-[10px]"
-      >
-        主动与外单位联调时填报此项
-      </span>
+      <template #label>
+        <div>
+          <div class="label">联调记录</div>
+          <div class="w-[300px] text-xs text-(--text-placeholder)">
+            主动与外单位联调时填报此项
+          </div>
+        </div>
+      </template>
+
       <RadioGroup
         v-model="form.unionDebugType"
         class="justify-left ml-auto flex gap-4"
@@ -505,7 +521,20 @@
       required
       prop="whetherSuperiorLeadersVisit"
       showType="dialog"
+      class="use-requierd"
     >
+      <template #label>
+        <div>
+          <div class="label">上级领导来访</div>
+          <div
+            class="text-xs whitespace-nowrap text-(--text-placeholder)"
+            :class="{ '!whitespace-normal': appStore.isMobile }"
+          >
+            中央和国家机关、地方政府、企事业单位司局级以上、军队师级以上领导出席公司组织的会议和活动的填报此项
+          </div>
+        </div>
+      </template>
+
       <RadioGroup
         v-model="form.whetherSuperiorLeadersVisit"
         class="justify-left ml-auto flex max-w-1/2 gap-4"
@@ -514,12 +543,6 @@
         <Radio label="否" class="!mr-0" :value="false" border />
         <Radio label="是" class="!mr-0" :value="true" border />
       </RadioGroup>
-
-      <span
-        class="hidden-xs-only absolute top-[25px] left-0 translate-x-[-200px] text-[10px]"
-      >
-        中央和国家机关、地方政府、企事业单位司局级以上、军队师级以上领导出席公司组织的会议和活动的填报此项
-      </span>
     </FormItem>
 
     <div v-if="form.whetherSuperiorLeadersVisit">
@@ -593,7 +616,7 @@ const props = defineProps<{
   meetingTemplate: GetTemplateConfigRES[] | []
   roomdata?: any
   conferenceRoomItemType?: 'Details' | 'Form' | ''
-  type?: 'update' | 'add'
+  type?: string
   showType?: 'h5' | ''
 }>()
 
@@ -789,6 +812,11 @@ const userSelectList = shallowRef<selectUserListRES>([])
  */
 const meetingDeviceConfigList = ref<MeetingDeviceConfig[]>([])
 const getMeetingDeviceConfig = async () => {
+  if (MSStore.meetingDeviceConfigList.length) {
+    meetingDeviceConfigList.value = MSStore.meetingDeviceConfigList
+    return
+  }
+
   const { status, info } = await listMeetingDeviceConfigApi()
   if (status) {
     meetingDeviceConfigList.value = info

@@ -117,13 +117,17 @@
         label="深圳会议室"
         prop="unionDebugMeetingRecordDTO.szRoomInfo"
         showType="dialog"
-        class="relative"
+        class="use-requierd"
       >
-        <span
-          class="hidden-xs-only absolute top-[25px] translate-x-[-200px] text-[12px]"
-        >
-          会议室名称、地点及联系人、电话
-        </span>
+        <template #label>
+          <div>
+            <div class="label">深圳会议室</div>
+            <div class="w-[300px] text-xs text-(--text-placeholder)">
+              会议室名称、地点及联系人、电话
+            </div>
+          </div>
+        </template>
+
         <Input
           v-model="form.unionDebugMeetingRecordDTO.szRoomInfo"
           :autosize="{ minRows: 4, maxRows: 8 }"
@@ -137,12 +141,17 @@
         label="对方会议室"
         prop="unionDebugMeetingRecordDTO.counterpartRoomInfo"
         showType="dialog"
+        class="use-requierd"
       >
-        <span
-          class="hidden-xs-only absolute top-[25px] translate-x-[-200px] text-[12px]"
-        >
-          对方会议室名称、地点及联系人、电话
-        </span>
+        <template #label>
+          <div>
+            <div class="label">对方会议室</div>
+            <div class="w-[300px] text-xs text-(--text-placeholder)">
+              对方会议室名称、地点及联系人、电话
+            </div>
+          </div>
+        </template>
+
         <Input
           v-model="form.unionDebugMeetingRecordDTO.counterpartRoomInfo"
           :autosize="{ minRows: 4, maxRows: 8 }"

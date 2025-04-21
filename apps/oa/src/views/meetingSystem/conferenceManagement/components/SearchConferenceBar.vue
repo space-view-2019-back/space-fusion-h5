@@ -16,49 +16,58 @@
           <template #prepend>会议主题</template>
         </Input>
 
-        <DatePicker
-          v-if="!appStore.isMobile"
-          label="会议时间"
-          v-model="form.date"
-          type="daterange"
-          range-separator="至"
-          start-placeholder="会议开始时间"
-          end-placeholder="会议结束时间"
-          class="mr-[32px] w-[220px]"
-          style="width: 300px"
-          :class="{ '!mr-0 !w-full': appStore.isMobile }"
-          value-format="YYYY-MM-DD"
-          format="YYYY-MM-DD"
-          clearable
-        />
+        <FormLabel v-if="!appStore.isMobile" label="开始时间">
+          <DatePicker
+            v-if="!appStore.isMobile"
+            v-model="form.date"
+            type="daterange"
+            range-separator="至"
+            start-placeholder="会议开始时间"
+            end-placeholder="会议结束时间"
+            class="mr-[32px] w-[220px]"
+            style="width: 300px"
+            :class="{ '!mr-0 !w-full': appStore.isMobile }"
+            value-format="YYYY-MM-DD"
+            format="YYYY-MM-DD"
+            clearable
+          />
+        </FormLabel>
 
-        <DatePicker
+        <FormLabel
           v-if="appStore.isMobile"
           label="开始时间"
-          v-model="form.startTime"
-          type="date"
-          class="mr-[32px] w-[220px]"
-          style="width: 300px"
-          :class="{ '!mr-0 !w-full': appStore.isMobile }"
-          value-format="YYYY-MM-DD"
-          format="YYYY-MM-DD"
-          clearable
           pickerLabelClass="w-full"
-        />
+        >
+          <DatePicker
+            v-model="form.startTime"
+            type="date"
+            class="mr-[32px] w-[220px]"
+            style="width: 300px"
+            :class="{ '!mr-0 !w-full': appStore.isMobile }"
+            value-format="YYYY-MM-DD"
+            format="YYYY-MM-DD"
+            clearable
+            pickerLabelClass="w-full"
+          />
+        </FormLabel>
 
-        <DatePicker
+        <FormLabel
           v-if="appStore.isMobile"
-          label="结束时间"
-          v-model="form.endTime"
-          type="date"
-          class="mr-[32px] w-[220px]"
-          style="width: 300px"
-          :class="{ '!mr-0 !w-full': appStore.isMobile }"
-          value-format="YYYY-MM-DD"
-          format="YYYY-MM-DD"
+          label="开始时间"
           pickerLabelClass="w-full"
-          clearable
-        />
+        >
+          <DatePicker
+            v-model="form.endTime"
+            type="date"
+            class="mr-[32px] w-[220px]"
+            style="width: 300px"
+            :class="{ '!mr-0 !w-full': appStore.isMobile }"
+            value-format="YYYY-MM-DD"
+            format="YYYY-MM-DD"
+            pickerLabelClass="w-full"
+            clearable
+          />
+        </FormLabel>
 
         <Cascader
           label="参会人员"
@@ -97,21 +106,22 @@
           />
         </FormLabel>
 
-        <SelectV2
-          v-model="form.statusShowEnums"
-          class="mr-[32px]"
-          style="width: 270px"
-          placeholder="请选择"
-          clearable
-          :max-collapse-tags="1"
-          tag-type="primary"
-          collapse-tags
-          multiple
-          :class="{ '!mr-0 !w-full': appStore.isMobile }"
-          :options="statusOptions"
-        >
-          <template #prefix>会议状态</template>
-        </SelectV2>
+        <FormLabel label="会议状态">
+          <SelectV2
+            v-model="form.statusShowEnums"
+            class="mr-[32px]"
+            style="width: 270px"
+            placeholder="请选择"
+            clearable
+            :max-collapse-tags="1"
+            tag-type="primary"
+            collapse-tags
+            filterable
+            multiple
+            :class="{ '!mr-0 !w-full': appStore.isMobile }"
+            :options="statusOptions"
+          />
+        </FormLabel>
       </div>
 
       <div class="flex flex-1 justify-end">
@@ -166,7 +176,7 @@
       </div>
 
       <div class="text-[12px]" :class="{ '!text-[10px]': appStore.isMobile }">
-        会议涉密 ▲，视频会议 ★
+        会议sm ▲，视频会议 ★
       </div>
     </div>
   </div>

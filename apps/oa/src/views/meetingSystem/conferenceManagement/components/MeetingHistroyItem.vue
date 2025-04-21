@@ -28,7 +28,7 @@
           />
         </div>
         <div
-          class="relative flex flex-1 items-start justify-between overflow-hidden rounded-(--tab-radius) bg-(--fill-dark) p-[8px]"
+          class="relative flex h-[150px] flex-1 items-start justify-between overflow-hidden rounded-(--tab-radius) bg-(--fill-dark) p-[8px]"
         >
           <div
             class="inline-flex flex-1 flex-col items-start justify-start gap-1.5 self-stretch"
@@ -37,13 +37,13 @@
               <div
                 class="text-Text-Primary line-clamp-1 w-[calc(100%-55px)] max-w-[calc(100%-55px)] justify-center text-sm leading-normal font-bold text-(--text-primary)"
               >
-                {{ meeting.subject }}
                 <span class="align-top">
                   {{ meeting.whetherInSecret ? '▲' : '' }}
                 </span>
                 <span class="align-top">
                   {{ meeting.whetherVideo ? '★' : '' }}
                 </span>
+                {{ meeting.subject }}
               </div>
             </div>
             <div class="justify-left inline-flex flex-wrap items-center gap-2">
@@ -119,6 +119,7 @@
                 :key="index"
                 class="mr-2"
                 type="primary"
+                size="small"
                 effect="plain"
               >
                 {{ getDeviceName(item) }}
@@ -129,6 +130,7 @@
             effect="plain"
             :type="getStatusTagType(meeting).type as any"
             class="absolute top-2 right-2"
+            size="small"
           >
             {{ getStatusTagType(meeting).lable }}
           </Tag>
@@ -136,15 +138,15 @@
       </div>
 
       <div
-        class="hidden-xs-only flex h-[120px] w-[212px] items-center justify-start gap-3"
+        class="hidden-xs-only flex h-[150px] w-[212px] items-center justify-start gap-3"
       >
         <div
-          class="outline-Error-color status-button relative inline-flex h-[120px] flex-1 cursor-pointer flex-col items-center justify-center gap-3 overflow-hidden rounded-(--tab-radius) bg-(--bg-page) outline-offset-[-2px] hover:bg-(--fill-base)"
+          class="outline-Error-color status-button relative inline-flex h-[150px] flex-1 cursor-pointer flex-col items-center justify-center gap-3 overflow-hidden rounded-(--tab-radius) bg-(--fill-dark) outline-offset-[-2px] hover:bg-(--fill-base)"
           @click="handleCancelMeeting"
           :class="{ 'itme-mark': isDisabledCancelMeeting }"
         >
           <div
-            class="inline-flex h-[48px] w-[48px] items-center justify-center rounded-full bg-(--fill-dark)"
+            class="inline-flex h-[48px] w-[48px] items-center justify-center rounded-full bg-(--fill-light)"
           >
             <svg-icon
               icon-class="会议取消"
@@ -160,11 +162,11 @@
         </div>
 
         <div
-          class="outline-Error-color status-button-info inline-flex h-[120px] flex-1 cursor-pointer flex-col items-center justify-center gap-3 overflow-hidden rounded-(--tab-radius) bg-(--bg-page) outline-offset-[-2px] hover:bg-(--fill-base)"
+          class="outline-Error-color status-button-info inline-flex h-[150px] flex-1 cursor-pointer flex-col items-center justify-center gap-3 overflow-hidden rounded-(--tab-radius) bg-(--fill-dark) outline-offset-[-2px] hover:bg-(--fill-base)"
           @click="handleDetail"
         >
           <div
-            class="inline-flex h-[48px] w-[48px] items-center justify-center rounded-full bg-(--fill-dark)"
+            class="inline-flex h-[48px] w-[48px] items-center justify-center rounded-full bg-(--fill-light)"
           >
             <svg-icon
               icon-class="查看详情"

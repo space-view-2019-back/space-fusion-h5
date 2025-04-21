@@ -30,6 +30,7 @@ export const useMeeting = (type: 'details' | 'initiate' = 'initiate') => {
     meetingJoinUserIdsList: [], // 参会人员
     collaboratorUserIds: [], // 协作人员
     chargeDeptId: '', // 承办部门
+    processId: '', // 流程ID
     applyCopyUserIds: [], // 抄送人员
     notifyWay: 0, // 通知方式 - 钉钉通知
     warnWays: [String(WarnWaysEnum.BEFORE_FIFTEEN_MIN)], // 通知时机 - 提前15分钟
@@ -41,6 +42,7 @@ export const useMeeting = (type: 'details' | 'initiate' = 'initiate') => {
     unionDebugTime: '', // It should be a Date object ideally, but using empty string for init
     roomDetails: {}, // 会议室
     unionDebugInfo: {},
+    meetingRoomId: '', // 会议室ID
     receptionInfo: {},
     unionDebugType: UnionDebugTypeEnum.NO_RECORD, // 联调记录 - 无需记录
     startTime: '', // 开始时间
@@ -93,6 +95,7 @@ export const useMeeting = (type: 'details' | 'initiate' = 'initiate') => {
       subject: '', // 会议主题
       topic: '', // 会议指引
       hostUserId: user.userInfo?.userId, // 主持人
+      meetingRoomId: '', // 会议室Id
       meetingJoinUserIdsList: user.userInfo?.userId
         ? [user.userInfo?.userId]
         : [], // 参会人员
@@ -103,6 +106,7 @@ export const useMeeting = (type: 'details' | 'initiate' = 'initiate') => {
       meetingRoomApplyUserIds: [], // 会议室审批人
       notifyWay: 0, // 通知方式 - 钉钉通知
       warnWays: [String(WarnWaysEnum.BEFORE_FIFTEEN_MIN)], // 通知时机 - 提前15分钟
+      processId: '', // 流程ID
       whetherInSecret: false, // 涉密会议
       whetherReportApply: false, // 是否报批
       whetherVideo: false, // 内网视频会议
@@ -175,7 +179,7 @@ export const useMeeting = (type: 'details' | 'initiate' = 'initiate') => {
     }
   }
 
-  const saveMeeting = async (fun?: () => void) => {
+  const saveMeeting = async (fun?: () => void, type?: 'update' | '') => {
     saveMeetingLoading.value = true
 
     try {
@@ -228,19 +232,24 @@ export const useMeeting = (type: 'details' | 'initiate' = 'initiate') => {
         ...new Set([..._meetingJoinUserIdsList, params.hostUserId]),
       ]
 
-      params.meetingRoomId = MSStore.currentMeetingRoomId
+      // 兼容保存逻辑
+      if (type != 'update') {
+        params.meetingRoomId = MSStore.currentMeetingRoomId
+      }
+
       params.startTime = meetingForm.value.roomDetails.timeRange[0]
       params.endTime = meetingForm.value.roomDetails.timeRange[1]
       delete params.roomDetails
       const { status } = await saveMeetingApi(params)
       if (status) {
-        ElMessage.success('发起会议成功')
+        ElMessage.success(type == 'update' ? '修改会议成功' : '发起会议成功')
         // eventbus.$emit('updateRoomList')
         eventbus.$emit('updateRoomList', {
           appointDate: dayjs(params.startTime).format('YYYY-MM-DD'),
           meetingRoomId: params.meetingRoomId,
         })
         eventbus.$emit('resetBlockPicker')
+        eventbus.$emit('refreshConferenceList')
         MSStore.setCurrentMeetingRoomId('')
         MSStore.setCurrentMeetingRoomTimeRange([])
         fun?.()
@@ -250,6 +259,10 @@ export const useMeeting = (type: 'details' | 'initiate' = 'initiate') => {
     } finally {
       saveMeetingLoading.value = false
     }
+  }
+
+  const updateMeeting = async (fun?: () => void) => {
+    saveMeeting(fun, 'update')
   }
 
   // 会议模板
@@ -285,5 +298,7 @@ export const useMeeting = (type: 'details' | 'initiate' = 'initiate') => {
     meetingTemplate,
     restMeetingForm,
     setMeetingForm,
+    updateMeeting,
+    getTemplateConfig,
   }
 }

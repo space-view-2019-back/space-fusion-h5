@@ -7,6 +7,7 @@
       destroy-on-close
       fullscreen
       :show-close="showType != 'h5'"
+      @close="dialogClose"
     >
       <div
         class="flex flex-wrap"
@@ -46,8 +47,8 @@
       </div>
       <template #footer>
         <div
-          class="my-4 flex w-full gap-2"
-          v-if="canApply"
+          class="mt-4 flex w-full gap-2"
+          v-if="canApply || showEdit"
           :class="{
             'fixed right-0 bottom-0 left-0 z-9999999 bg-(--bg-page) p-[8px]':
               appStore.isMobile,
@@ -62,28 +63,47 @@
             取消会议
           </Button>
           <div v-else class="flex-1"></div>
-          <div class="flex justify-end" v-if="processInfo.nodeId">
+          <div class="flex justify-end">
+            <div v-if="processInfo.nodeId">
+              <Button
+                @click="handleApply"
+                type="success"
+                v-if="agreeType != ProcessStatus.COMPLETED || !agreeType"
+              >
+                同意
+              </Button>
+              <Button
+                @click="handleReject"
+                type="danger"
+                v-if="agreeType != ProcessStatus.REJECTED || !agreeType"
+              >
+                拒绝
+              </Button>
+              <Button
+                @click="handleApplyNode"
+                type="primary"
+                :disabled="!agreeType"
+                v-if="agreeType"
+              >
+                提交
+              </Button>
+            </div>
+
             <Button
-              @click="handleApply"
-              type="success"
-              v-if="agreeType != ProcessStatus.COMPLETED || !agreeType"
-            >
-              同意
-            </Button>
-            <Button
-              @click="handleReject"
-              type="danger"
-              v-if="agreeType != ProcessStatus.REJECTED || !agreeType"
-            >
-              拒绝
-            </Button>
-            <Button
-              @click="handleApplyNode"
+              class="ml-[12px]"
+              @click="handleUpdate"
               type="primary"
-              :disabled="!agreeType"
-              v-if="agreeType"
+              v-if="!isUpdate && showEdit"
             >
-              提交
+              编辑
+            </Button>
+            <Button
+              v-else-if="showEdit"
+              class="ml-[12px]"
+              @click="handleUpdateMeeting"
+              type="success"
+            >
+              保存
             </Button>
           </div>
         </div>
@@ -99,6 +119,26 @@
       </template>
     </Dialog>
 
+    <!-- 提交流程确认 -->
+    <Dialog
+      v-model:visible="visibleExamineProcess"
+      modal
+      title="提交"
+      description=" "
+      submit-text="确认"
+      :class="[saveMeetingLoading ? 'vxe-loading' : '']"
+      :width="appStore.isMobile ? '90%' : '30%'"
+    >
+      <ExamineProcess
+        :hideType="!form.whetherVideo && 5"
+        :templateList="newMeetingTemplate"
+        :visible="visibleExamineProcess"
+        @cancel="visibleExamineProcess = false"
+        @confirm="submitConfirm"
+        class="dialog-examine-process"
+      />
+    </Dialog>
+
     <ConfirmDialog
       v-model:visible="confirmDialogVisible"
       :title="`确定取消会议吗？`"
@@ -112,26 +152,30 @@
 </template>
 
 <script setup lang="ts">
+import { cloneDeep } from 'lodash-es'
+
 import {
   computed,
   defineEmits,
   nextTick,
   onBeforeUnmount,
   onMounted,
-  reactive,
   ref,
 } from 'vue'
-
-import { useRoute } from 'vue-router'
 
 import { ElLoading, ElMessage } from 'element-plus'
 
 import { Button, ConfirmDialog, Dialog, Popconfirm } from '@monorepo/ui'
 
+import FlowTimeLine from '@/components/FlowTimeLine.vue'
+
 import { getSendDetailApi } from '@/api/oa-official-manage/documentManage'
 import { applyNodeApi } from '@/api/oa-official-manage/documentManage'
 import { cancelMeetingApi } from '@/api/oa-official-manage/managementMeetings'
-import { UnionDebugType } from '@/api/oa-official-manage/managementMeetings/types'
+import {
+  SaveMeetingData,
+  UnionDebugType,
+} from '@/api/oa-official-manage/managementMeetings/types'
 import { listPageApi } from '@/api/oa-official-manage/meetingRoom'
 import { MeetingRoomItemTransform } from '@/api/oa-official-manage/types/meetingRoomType'
 import { useAppStore, useUserStore } from '@/store'
@@ -141,12 +185,11 @@ import { ProcessStatus } from '@/views/documentManage/enum'
 
 import { useMeeting } from '../hooks/meeting'
 import ConferenceForm from './ConferenceForm.vue'
-import FlowTimeLine from './FlowTimeLine.vue'
 
 const appStore = useAppStore()
 
 const visible = ref(false)
-const type = ref<'add' | 'update'>('add')
+const type = ref<'add' | 'update' | 'disable'>('add')
 
 const MSStore = useMeetingSystemStore()
 const User = useUserStore()
@@ -165,15 +208,195 @@ const props = defineProps({
   },
 })
 
-const { meetingForm: form, restMeetingForm } = useMeeting('details')
+const {
+  meetingForm: form,
+  restMeetingForm,
+  updateMeeting,
+  meetingTemplate, // 会议模板
+  saveMeetingLoading,
+  getTemplateConfig, // 获取会议模板
+} = useMeeting('details')
+
+const isUpdate = ref(false)
+const handleUpdate = () => {
+  isUpdate.value = true
+  type.value = 'add'
+}
+
+const visibleExamineProcess = ref(false)
+const newMeetingTemplate = ref<any>([])
+const handleUpdateMeeting = () => {
+  console.log('历史数据: ', oldForm.value)
+  console.log('新数据: ', form.value)
+  if (oldForm.value) {
+    if (
+      oldForm.value.meetingRoomId != form.value.meetingRoomId ||
+      oldForm.value.startTime != form.value.startTime ||
+      oldForm.value.endTime != form.value.endTime ||
+      oldForm.value.whetherVideo != form.value.whetherVideo
+    ) {
+      console.log('需要重新提交流程')
+
+      const { handleSubmit } = useHandleSubmit()
+      handleSubmit()
+      return
+    }
+  }
+
+  submitConfirm() // 更新会议
+}
+
+const useHandleSubmit = () => {
+  const handleSubmit = () => {
+    newMeetingTemplate.value = cloneDeep(meetingTemplate.value)
+
+    console.log('会议模板: ', newMeetingTemplate.value)
+
+    // 需要申请
+    newMeetingTemplate.value.forEach((item: any) => {
+      if (item.applyKey == 'meeting_apply') {
+        // @ts-ignore
+        let ids: any = roomDetails.value?.applyUserIds
+        setHandleInfos(ids, item)
+      }
+
+      if (item.applyKey == 'meeting_device_complete') {
+        if (form.value?.whetherVideo) {
+          // @ts-ignore
+          let ids: any = roomDetails.value?.serviceStaffUserIds
+          setHandleInfos(ids, item)
+        }
+      }
+
+      if (item.applyKey == 'meeting_submit_user') {
+        if (form.value?.whetherVideo) {
+          // @ts-ignore
+          let ids: any = User.userInfo?.userId
+          if (ids) {
+            setHandleInfos(ids, item)
+          }
+
+          // @ts-ignore
+          let ids2: any = roomDetails.value?.collaboratorUserIds
+          if (ids2) {
+            setHandleInfos(ids2, item)
+          }
+
+          item.handleInfos = item.handleInfos.filter(
+            (item: any, index: number, self: any) =>
+              index === self.findIndex((t: any) => t.id === item.id)
+          )
+        }
+      }
+    })
+    // @ts-ignore
+    form.value.processDTO.nodeVos = newMeetingTemplate
+    form.value.meetingRoomId = roomDetails.value?.id || ''
+
+    formRef.value.validate((valid: boolean) => {
+      if (valid) {
+        visibleExamineProcess.value = true
+      }
+    })
+  }
+
+  const setHandleInfos = (ids: string[], item: any, key?: string) => {
+    if (Array.isArray(ids)) {
+      ids.forEach((id: string) => {
+        let _key = User.findPathByValue(MSStore.userSelect, id)
+        handleChange(_key, item)
+      })
+    } else {
+      let _key = User.findPathByValue(MSStore.userSelect, ids)
+      handleChange(_key, item)
+    }
+  }
+
+  const handleChange = (val: any, item: any) => {
+    if (val.length) {
+      const user = findUser(MSStore.userSelect, val)
+      if (Array.isArray(item.handleInfos)) {
+        item.handleInfos.push({
+          ...user,
+          id: user.value,
+        })
+      }
+    }
+  }
+
+  function findUser(data: any, path: any) {
+    let currentLevel = data
+    let targetNode = null
+    for (const value of path) {
+      targetNode = currentLevel.find((node: any) => node.value === value)
+      if (!targetNode) {
+        return null
+      }
+      if (targetNode.children) {
+        currentLevel = targetNode.children
+      } else {
+        // 检查是否还有后续路径需要处理
+        if (value !== path[path.length - 1]) {
+          return null
+        }
+      }
+    }
+    return targetNode ? targetNode : null
+  }
+
+  return {
+    handleSubmit,
+  }
+}
+
+const submitConfirm = () => {
+  updateMeeting(() => {
+    visibleExamineProcess.value = false
+    visible.value = false
+    isUpdate.value = false
+  })
+}
+
+const dialogClose = () => {
+  isUpdate.value = false
+}
+
+// 编辑权限
+const showEdit = computed(() => {
+  if (!oldForm.value) return
+
+  if (
+    // 不是撤销状态
+    processInfo.value.processStatus != ProcessStatus.REVOKED &&
+    // 不是拒绝状态
+    processInfo.value.processStatus != ProcessStatus.REJECTED
+  ) {
+    // 判断是否是创建人
+    if (form.value.createUserId == User.userInfo?.userId) {
+      return true
+    }
+
+    // 判断是否是会议协作人
+    if (
+      oldForm.value.collaboratorUserIds?.includes(User.userInfo?.userId || '')
+    ) {
+      return true
+    }
+  }
+
+  return false
+})
 
 // 撤销按钮
 const showRevoke = computed(() => {
+  if (!oldForm.value) return
   if (processInfo.value?.submitUser) {
     return (
       (processInfo.value.submitUser?.id == User.userInfo?.userId ||
         form.value.meetingRoomApplyUserIds?.includes(User.userInfo?.userId) ||
-        form.value.collaboratorUserIds.includes(User.userInfo?.userId) ||
+        oldForm.value.collaboratorUserIds?.includes(
+          User.userInfo?.userId || ''
+        ) ||
         form.value.createUserId == User.userInfo?.userId) &&
       // 流程状态  -----------------
       // 不是撤销状态
@@ -190,7 +413,9 @@ const showRevoke = computed(() => {
     // 会议审批人
     (form.value.meetingRoomApplyUserIds?.includes(User.userInfo?.userId) ||
       // 会议协办人
-      form.value.collaboratorUserIds.includes(User.userInfo?.userId) ||
+      oldForm.value.collaboratorUserIds?.includes(
+        User.userInfo?.userId || ''
+      ) ||
       // 会议创建人
       form.value.createUserId == User.userInfo?.userId) &&
     form.value.status != '30' && // 30 - 已拒绝
@@ -219,18 +444,6 @@ const canApply = computed(() => {
 
 const formRef = ref<any>(null)
 
-// 提交表单
-const handleSubmit = () => {
-  formRef.value.validate((valid: boolean) => {
-    console.log(valid, 'valid')
-
-    if (valid) {
-      console.log('提交表单:', form)
-      visible.value = false
-    }
-  })
-}
-
 const processNodeList = ref<any[]>([])
 const processInfo = ref<any>({})
 const getSendDetail = async () => {
@@ -242,7 +455,7 @@ const getSendDetail = async () => {
     })
   }
   try {
-    const res = await getSendDetailApi('', form.value.id || '')
+    const res = await getSendDetailApi(form.value.processId || '')
     if (res.status) {
       processNodeList.value = res.info?.processNodeList || []
       processInfo.value = res.info || {}
@@ -260,7 +473,11 @@ const getSendDetail = async () => {
 
 const roomDetails = ref<MeetingRoomItemTransform>()
 
+// 原始数据
+const oldForm = ref<SaveMeetingData>()
+
 const openConferenceDetails = async (data?: any) => {
+  onEvents()
   resetForm()
   visible.value = true
   agreeType.value = ''
@@ -343,12 +560,16 @@ const openConferenceDetails = async (data?: any) => {
     MSStore.setCurrentMeetingRoomTimeRange([data.startTime, data.endTime])
 
     console.log(form.value, 'form.value')
-
+    oldForm.value = cloneDeep(form.value)
     getSendDetail()
   } else {
     type.value = 'add'
     resetForm()
   }
+
+  nextTick(() => {
+    getTemplateConfig()
+  })
 }
 
 const resetForm = () => {
@@ -461,6 +682,20 @@ const applyNode = async () => {
   }
 }
 
+const close = () => {
+  MSStore.setCurrentMeetingRoomId('')
+  MSStore.setCurrentMeetingRoomTimeRange([])
+  eventbus.$off('reselectConferenceRoom')
+}
+
+const onEvents = () => {
+  eventbus.$on(
+    'reselectConferenceRoom',
+    (data: { roomDetails: MeetingRoomItemTransform; isNotice: boolean }) => {
+      roomDetails.value = cloneDeep(data.roomDetails)
+    }
+  )
+}
 onMounted(() => {
   console.log('监听事件')
   eventbus.$on('openConferenceDetails', openConferenceDetails)

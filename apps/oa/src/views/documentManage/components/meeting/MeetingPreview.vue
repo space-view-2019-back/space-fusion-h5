@@ -20,11 +20,10 @@
             class="value flex items-center justify-center"
             v-if="processInfo.submitUser?.nickname"
           >
-            <el-avatar
-              class="mr-[5px]"
-              shape="square"
+            <Avatar
               :size="20"
               :src="processInfo.submitUser.avatar"
+              :lable="processInfo.submitUser.nickname"
             />
             {{ processInfo.submitUser.nickname }}
           </div>
@@ -60,11 +59,13 @@
             <!-- 单人审批 -->
             <div v-if="item.handleInfos.length == 1" class="h-full">
               <div class="flex h-full items-center">
-                <el-avatar
-                  shape="square"
-                  :size="40"
+                <Avatar
                   :src="item.handleInfos[0].key || item.handleInfos[0].avatar"
+                  :lable="
+                    item.handleInfos[0].nickname || item.handleInfos[0].label
+                  "
                 />
+
                 <div class="ml-[10px] flex-1">
                   <div class="text-[#3f3f46]">
                     {{
@@ -125,10 +126,10 @@
                     v-if="item.handleInfos.length < 5"
                   >
                     <div v-for="user in item.handleInfos" :key="user.id">
-                      <el-avatar
-                        shape="square"
+                      <Avatar
                         :size="15"
                         :src="user.key || user.avatar"
+                        :lable="user.nickname || user.label"
                       />
                     </div>
                   </div>
@@ -138,27 +139,39 @@
                     v-else
                   >
                     <div>
-                      <el-avatar
-                        :size="15"
+                      <Avatar
                         :src="
                           item.handleInfos[0].key || item.handleInfos[0].avatar
                         "
+                        :lable="
+                          item.handleInfos[0].nickname ||
+                          item.handleInfos[0].label
+                        "
+                        :size="15"
                       />
                     </div>
                     <div>
-                      <el-avatar
-                        :size="15"
+                      <Avatar
                         :src="
                           item.handleInfos[1].key || item.handleInfos[1].avatar
                         "
+                        :lable="
+                          item.handleInfos[1].nickname ||
+                          item.handleInfos[1].label
+                        "
+                        :size="15"
                       />
                     </div>
                     <div>
-                      <el-avatar
-                        :size="15"
+                      <Avatar
                         :src="
                           item.handleInfos[2].key || item.handleInfos[2].avatar
                         "
+                        :lable="
+                          item.handleInfos[2].nickname ||
+                          item.handleInfos[2].label
+                        "
+                        :size="15"
                       />
                     </div>
                     <div
@@ -187,13 +200,12 @@
                   class="mb-[20px]"
                 >
                   <div class="relative h-full items-center text-center">
-                    <el-avatar
-                      shape="square"
-                      :size="40"
+                    <Avatar
                       :src="user.key || user.avatar"
+                      :lable="user.nickname || user.label"
                     />
                     <div class="flex-1">
-                      <div class="text-[#3f3f46]">
+                      <div class="text-center text-[#3f3f46]">
                         {{ user.nickname || user.label }}
 
                         <span class="handleTime ml-[5px] text-[#a8abb2]">
@@ -362,6 +374,8 @@ import {
   TimeLine,
   TimerLineItem,
 } from '@monorepo/ui'
+
+import Avatar from '@/components/Avatar.vue'
 
 import {
   applyNodeApi,

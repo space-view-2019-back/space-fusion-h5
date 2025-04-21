@@ -65,6 +65,11 @@ const checked = ref(true)
  */
 const meetingDeviceConfigList = ref<MeetingDeviceConfig[]>([])
 const getMeetingDeviceConfig = async () => {
+  if (MSStore.meetingDeviceConfigList.length) {
+    meetingDeviceConfigList.value = MSStore.meetingDeviceConfigList
+    return
+  }
+
   const { status, info } = await listMeetingDeviceConfigApi()
   if (status) {
     meetingDeviceConfigList.value = info

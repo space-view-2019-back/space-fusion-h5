@@ -202,7 +202,6 @@ const handleVisibleChange = (visibility: boolean) => {
     border-bottom-left-radius: 4px;
     border: 1px solid var(--form-border);
     border-right: none;
-    font-size: var(--text-14);
     // 禁止换行
     white-space: nowrap;
   }

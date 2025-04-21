@@ -29,10 +29,11 @@
           <!-- 单人审批 -->
           <div v-if="item.handleInfos.length == 1" class="h-full">
             <div class="flex h-full items-center">
-              <el-avatar
-                shape="square"
-                :size="40"
+              <Avatar
                 :src="item.handleInfos[0].key || item.handleInfos[0].avatar"
+                :lable="
+                  item.handleInfos[0].nickname || item.handleInfos[0].label
+                "
               />
               <div class="ml-[10px] flex-1">
                 <div class="text-(--text-regular)">
@@ -57,10 +58,10 @@
                   v-if="item.handleInfos.length < 5"
                 >
                   <div v-for="user in item.handleInfos" :key="user.id">
-                    <el-avatar
-                      shape="square"
-                      :size="15"
+                    <Avatar
                       :src="user.key || user.avatar"
+                      :lable="user.nickname || user.label"
+                      :size="15"
                     />
                   </div>
                 </div>
@@ -70,27 +71,39 @@
                   v-else
                 >
                   <div>
-                    <el-avatar
-                      :size="15"
+                    <Avatar
                       :src="
                         item.handleInfos[0].key || item.handleInfos[0].avatar
                       "
+                      :lable="
+                        item.handleInfos[0].nickname ||
+                        item.handleInfos[0].label
+                      "
+                      :size="15"
                     />
                   </div>
                   <div>
-                    <el-avatar
-                      :size="15"
+                    <Avatar
                       :src="
                         item.handleInfos[1].key || item.handleInfos[1].avatar
                       "
+                      :lable="
+                        item.handleInfos[1].nickname ||
+                        item.handleInfos[1].label
+                      "
+                      :size="15"
                     />
                   </div>
                   <div>
-                    <el-avatar
-                      :size="15"
+                    <Avatar
                       :src="
                         item.handleInfos[2].key || item.handleInfos[2].avatar
                       "
+                      :lable="
+                        item.handleInfos[2].nickname ||
+                        item.handleInfos[2].label
+                      "
+                      :size="15"
                     />
                   </div>
                   <div
@@ -119,10 +132,9 @@
                 class="mb-[20px] h-[40px]"
               >
                 <div class="h-full items-center">
-                  <el-avatar
-                    shape="square"
-                    :size="40"
+                  <Avatar
                     :src="user.key || user.avatar"
+                    :lable="user.nickname || user.label"
                   />
                   <div class="flex-1 text-center">
                     <div class="text-(--text-regular)">
@@ -176,6 +188,8 @@ import {
 } from '@monorepo/ui'
 
 import { useAppStore, useUserStore } from '@/store'
+
+import Avatar from './Avatar.vue'
 
 const props = withDefaults(
   defineProps<{

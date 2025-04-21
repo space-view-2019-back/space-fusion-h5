@@ -14,6 +14,7 @@
           size="10px"
           color="transparent"
           class="svg-icon1"
+          v-if="!hideTriangle"
         />
         <div class="custom-tab-pane-label-text">
           <span>{{ label }}</span>
@@ -23,6 +24,7 @@
           size="10px"
           color="transparent"
           class="svg-icon2 rotate-90"
+          v-if="!hideTriangle"
         />
       </div>
     </template>
@@ -48,6 +50,8 @@ interface Props {
   disabled?: boolean
   /** 是否延迟渲染 */
   lazy?: boolean
+  // 不展示三角
+  hideTriangle?: boolean
 }
 
 const props = defineProps<Props>()
