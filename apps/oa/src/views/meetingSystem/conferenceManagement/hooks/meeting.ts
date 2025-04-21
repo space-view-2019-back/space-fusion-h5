@@ -48,6 +48,8 @@ export const useMeeting = (type: 'details' | 'initiate' = 'initiate') => {
     startTime: '', // 开始时间
     endTime: '', // 结束时间
     status: '',
+    externalHostUserName: '', // 外部主持人
+    externalMeetingJoinUserNameList: [], // 外部参会人
     shenzhenAcademy: -1, // 深研院对接联调
     /* 院信息中心对接联调, unionDebugType === ACADEMY_INFO_CENTER_DOCKING_DEBUGGING */
     unionDebugMeetingRecordDTO: {
@@ -114,6 +116,8 @@ export const useMeeting = (type: 'details' | 'initiate' = 'initiate') => {
       unionDebugTime: '', // It should be a Date object ideally, but using empty string for init
       roomDetails: {}, // 会议室
       unionDebugType: UnionDebugTypeEnum.NO_RECORD, // 联调记录 - 无需记录
+      externalHostUserName: '', // 外部主持人
+      externalMeetingJoinUserNameList: [], // 外部参会人
       shenzhenAcademy: -1, // 深研院对接联调
       startTime: '', // 开始时间
       endTime: '', // 结束时间

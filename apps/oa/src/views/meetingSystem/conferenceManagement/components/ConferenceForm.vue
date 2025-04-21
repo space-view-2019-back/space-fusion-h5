@@ -39,12 +39,14 @@
       showType="dialog"
     >
       <div class="justify-left ml-auto flex !w-1/2 flex-wrap gap-1">
-        <Tag effect="plain" :type="getStatusTagType(form).type as any">
+        <Tag effect="plain" :type="getStatusTagType(form).type">
           {{ getStatusTagType(form).lable }}
         </Tag>
       </div>
     </FormItem>
-    <FormItem label="主持人" required prop="hostUserId" showType="dialog">
+
+    <!-- 公司内部 -->
+    <FormItem label="公司内部" required prop="hostUserId" showType="dialog">
       <TreeSelect
         v-model="form.hostUserId"
         v-if="type != 'update' && appStore.isMobile"
@@ -79,9 +81,27 @@
         </Tag>
       </div>
     </FormItem>
-    <!-- 参会人员 -->
+
+    <!-- 外部主体 -->
+    <FormItem label="外部主体" prop="externalHostUserName" showType="dialog">
+      <Input
+        v-if="type != 'update'"
+        class="ml-auto !w-1/2"
+        v-model="form.externalHostUserName"
+      />
+
+      <div
+        v-else-if="type == 'update'"
+        class="ml-auto flex !w-1/2 flex-wrap justify-end gap-1"
+      >
+        <Tag class="mr-2" type="warning">
+          {{ form.externalHostUserName }}
+        </Tag>
+      </div>
+    </FormItem>
+    <!-- 内部参会人员 -->
     <FormItem
-      label="参会人员"
+      label="内部参会人员"
       required
       prop="meetingJoinUserIdsList"
       showType="dialog"
@@ -102,7 +122,7 @@
       <Cascader
         v-model="form.meetingJoinUserIdsList"
         filterable
-        placeholder="请选择参会人"
+        placeholder="请选择内部参会人员"
         class="ml-auto !w-1/2"
         :clearable="true"
         :options="MSStore.userSelect"
@@ -128,6 +148,47 @@
         </Tag>
       </div>
     </FormItem>
+
+    <!-- 外部参会人员 -->
+    <FormItem
+      label="外部参会人员"
+      prop="externalMeetingJoinUserNameList"
+      showType="dialog"
+    >
+      <Select
+        v-model="form.externalMeetingJoinUserNameList"
+        multiple
+        v-if="type != 'update'"
+        filterable
+        allow-create
+        default-first-option
+        tag-type="primary"
+        :reserve-keyword="false"
+        class="ml-auto !w-1/2"
+        placeholder="请选择外部参会人员"
+      >
+        <SelectOption
+          v-for="item in externalMeetingJoinUserNameListOptions"
+          :key="item.value"
+          :label="item.label"
+          :value="item.value"
+        />
+      </Select>
+      <div
+        v-else-if="type == 'update'"
+        class="ml-auto flex !w-1/2 flex-wrap justify-end gap-1"
+      >
+        <Tag
+          v-for="item in form.externalMeetingJoinUserNameList"
+          :key="item"
+          class="mr-2"
+          type="warning"
+        >
+          {{ item }}
+        </Tag>
+      </div>
+    </FormItem>
+
     <!-- 协作人员 -->
     <FormItem label="协作人员" prop="collaboratorUserIds" showType="dialog">
       <TreeSelect
@@ -208,7 +269,7 @@
         <div>
           <div class="label">抄送人员</div>
           <div
-            class="text-xs leading-[15px] whitespace-nowrap text-(--text-placeholder)"
+            class="form-label-info text-xs leading-[15px] whitespace-nowrap text-(--text-placeholder)"
             :class="{ '!whitespace-normal': appStore.isMobile }"
           >
             填写非参会的相关人员，用于信息同步。参会人将自动收到通知，请勿重复添加
@@ -453,7 +514,9 @@
       <template #label>
         <div>
           <div class="label">联调记录</div>
-          <div class="w-[300px] text-xs text-(--text-placeholder)">
+          <div
+            class="form-label-info w-[300px] text-xs text-(--text-placeholder)"
+          >
             主动与外单位联调时填报此项
           </div>
         </div>
@@ -527,7 +590,7 @@
         <div>
           <div class="label">上级领导来访</div>
           <div
-            class="text-xs whitespace-nowrap text-(--text-placeholder)"
+            class="form-label-info text-xs whitespace-nowrap text-(--text-placeholder)"
             :class="{ '!whitespace-normal': appStore.isMobile }"
           >
             中央和国家机关、地方政府、企事业单位司局级以上、军队师级以上领导出席公司组织的会议和活动的填报此项
@@ -617,7 +680,7 @@ const props = defineProps<{
   roomdata?: any
   conferenceRoomItemType?: 'Details' | 'Form' | ''
   type?: string
-  showType?: 'h5' | ''
+  showType?: string
 }>()
 
 const MSStore = useMeetingSystemStore()
@@ -721,24 +784,22 @@ const changeMeetingJoinUserIds = (val: CascaderValue | CascaderValue[]) => {
   )
 }
 
-// const changeApplyCopyUserIds = (val: CascaderValue | CascaderValue[]) => {
-//   const defaultApplyCopyUserIds = findCascadePaths(
-//     MSStore.userSelect,
-//     props.form.roomDetails.applyCopyUserIds
-//   )
-
-//   const newApplyCopyUserIds = [
-//     ...defaultApplyCopyUserIds,
-//     ...(val as CascaderValue[]),
-//   ] as ArrayLike<CascaderValue[]>
-//   const uniqueApplyCopyUserIds = uniqBy(
-//     newApplyCopyUserIds,
-//     (item: CascaderValue[]) => item[item.length - 1]
-//   )
-//   // @ts-ignore
-//   props.form.applyCopyUserIds = uniqueApplyCopyUserIds.map((e) => toRaw(e))
-//   console.log(props.form.applyCopyUserIds)
-// }
+const externalMeetingJoinUserNameListOptions = ref()
+watch(
+  [() => props.form?.id],
+  () => {
+    if (Array.isArray(props.form.externalMeetingJoinUserNameList)) {
+      externalMeetingJoinUserNameListOptions.value =
+        props.form.externalMeetingJoinUserNameList.map((item: string) => ({
+          label: item,
+          value: item,
+        }))
+    }
+  },
+  {
+    immediate: true,
+  }
+)
 
 // 部门选项（模拟数据）
 const departmentOptions = computed(() => {
@@ -746,6 +807,11 @@ const departmentOptions = computed(() => {
 })
 
 const openConferenceRoomItemList = () => {
+  if (props.showType == 'h5') {
+    ElMessage.warning('流程页面中暂不支持更改')
+    return
+  }
+
   eventbus.$emit('openConferenceRoomItemList')
   setTimeout(() => {
     eventbus.$emit('setTimeRange')
