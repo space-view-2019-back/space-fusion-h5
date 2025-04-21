@@ -71,7 +71,7 @@
           <span>会议时间：</span>
           <span>{{ getTimeRange }}</span>
           <Tag type="primary" class="ml-2" effect="plain">
-            时长：{{ getMinutes }}分钟
+            时长：{{ getDuration }}
           </Tag>
         </div>
 
@@ -305,13 +305,83 @@ const getTimeRange = computed(() => {
     .join(' - ')
 })
 
-const getMinutes = computed(() => {
-  const timeRange = getTimeRange.value.split(' - ')
-  const start = new Date(timeRange[0])
-  const end = new Date(timeRange[1])
-  const diff = end.getTime() - start.getTime()
-  return Math.round(diff / (1000 * 60))
+/**
+ * 计算会议时长，移除掉23:00-8:00的时间
+ */
+const getDuration = computed(() => {
+  const [startTime, endTime] = getTimeRange.value.split(' - ')
+  // 解析开始和结束时间
+  const start = dayjs(startTime)
+  const end = dayjs(endTime)
+
+  // 如果同一天，直接计算有效时间差
+  if (start.isSame(end, 'day')) {
+    const startHour = start.hour() + start.minute() / 60
+    const endHour = end.hour() + end.minute() / 60
+
+    // 如果都在有效时间内（8:00-23:00）
+    if (startHour >= 8 && endHour <= 23) {
+      const minutes = end.diff(start, 'minute')
+      return formatDuration(minutes)
+    }
+
+    // 调整有效开始时间和结束时间
+    const validStart = startHour < 8 ? start.hour(8).minute(0) : start
+    const validEnd = endHour > 23 ? end.hour(23).minute(0) : end
+    const minutes = validEnd.diff(validStart, 'minute')
+    return formatDuration(minutes)
+  }
+
+  // 跨天情况
+  let totalMinutes = 0
+
+  // 计算开始日期的有效分钟数（从开始时间到23:00）
+  const startHour = start.hour() + start.minute() / 60
+  if (startHour < 23 && startHour >= 8) {
+    const validEndTime = start.hour(23).minute(0)
+    totalMinutes += validEndTime.diff(start, 'minute')
+  } else if (startHour < 8) {
+    // 如果开始时间早于8:00，只计算8:00到23:00
+    totalMinutes += 15 * 60 // 15小时 (23-8)
+  } else {
+    // 开始时间晚于23:00，今天不计算时间
+    totalMinutes += 0
+  }
+
+  // 计算中间天数的有效分钟数（每天8:00-23:00, 即15小时）
+  const startDate = start.add(1, 'day').startOf('day')
+  const endDate = end.startOf('day')
+  const daysDiff = endDate.diff(startDate, 'day')
+  if (daysDiff > 0) {
+    totalMinutes += daysDiff * 15 * 60 // 每天15小时
+  }
+
+  // 计算结束日期的有效分钟数（从8:00到结束时间）
+  const endHour = end.hour() + end.minute() / 60
+  if (endHour > 8 && endHour <= 23) {
+    const validStartTime = end.hour(8).minute(0)
+    totalMinutes += end.diff(validStartTime, 'minute')
+  } else if (endHour > 23) {
+    // 如果结束时间晚于23:00，只计算8:00到23:00
+    totalMinutes += 15 * 60 // 15小时
+  } else {
+    // 结束时间早于8:00，今天不计算时间
+    totalMinutes += 0
+  }
+
+  return formatDuration(totalMinutes)
 })
+
+// 格式化持续时间
+const formatDuration = (minutes: number) => {
+  if (minutes > 60) {
+    const hours = Math.floor(minutes / 60)
+    const mins = (minutes % 60).toString().padStart(2, '0')
+    return `${hours}小时${mins}分钟`
+  } else {
+    return `${minutes}分钟`
+  }
+}
 
 const getDeviceName = (id: string) => {
   const device = meetingDeviceConfigList.value.find((item) => item.id === id)

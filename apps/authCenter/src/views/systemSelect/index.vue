@@ -47,7 +47,7 @@
     >
       <div class="login-background absolute top-0 left-0 size-full"></div>
       <div
-        class="absolute inline-flex flex-col items-start justify-start gap-12 bg-gradient-to-b from-[var(--fill-base)] to-[var(--fill-base)] shadow-[0px_0px_8px_0px_rgba(11,23,39,0.5)]"
+        class="absolute inline-flex flex-col items-start justify-start gap-12 bg-gradient-to-b from-[var(--fill-base)] to-[var(--fill-base)] shadow-[0px_0px_8px_0px_rgba(127,160,238,0.6)]"
         :class="{
           'top-0 z-0 h-full w-full px-[1rem] py-[8rem]': isMobile,
           'top-1/2 left-1/2 z-10 h-3/4 w-[485px] -translate-x-1/2 -translate-y-1/2 rounded-2xl px-[23px] py-[46px]':
