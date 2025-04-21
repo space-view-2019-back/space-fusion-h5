@@ -105,3 +105,25 @@ export const excelExportApi = (data: excelExportData) => {
     responseType: 'blob',
   })
 }
+
+/**
+ * 查询会议室占用情况
+ * @param meetingRoomId 会议室ID
+ * @param startTime 开始时间
+ * @param endTime 结束时间
+ * @param meetingId 会议ID, 编辑的时候传，用于排除自己
+ * @returns 会议室占用情况
+ */
+export const queryMeetingRoomUseApi = (
+  meetingRoomId: string,
+  startTime: string,
+  endTime: string,
+  meetingId?: string
+) => {
+  return axios.postJson(`/oa-official-manage/meeting/queryMeetingRoomUse`, {
+    meetingRoomId,
+    startTime,
+    endTime,
+    meetingId,
+  })
+}
