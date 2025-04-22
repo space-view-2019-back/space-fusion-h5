@@ -314,6 +314,7 @@
 <script setup>
 import { Avatar, Right, Timer } from '@element-plus/icons-vue'
 import dayjs from 'dayjs'
+import { debounce } from 'lodash-es'
 
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
@@ -902,31 +903,33 @@ const onTimeSlotClick = async (row, col) => {
  * endTime: 结束时间
  */
 const occupiedList = ref([])
-const queryMeetingRoomUse = async (startTime, endTime, isShowDialog) => {
-  occupiedList.value = []
-  const isEditMeetingId = meetingSystemStore.isEditMeetingId ?? void 0
-  const { status, info } = await queryMeetingRoomUseApi(
-    props.roomDetails.id,
-    startTime,
-    endTime,
-    isEditMeetingId
-  )
-  if (status) {
-    if (info.length > 0) {
-      // 如果存在被占的情况
-      occupiedList.value = info
-      // 如果开始时间和结束时间在同一天，则不显示弹窗
-      if (dayjs(startTime).isSame(endTime, 'day')) {
-        dialogVisible.value = isShowDialog ?? false
-      } else {
-        dialogVisible.value = isShowDialog ?? true
+const queryMeetingRoomUse = debounce(
+  async (startTime, endTime, isShowDialog) => {
+    occupiedList.value = []
+    const isEditMeetingId = meetingSystemStore.isEditMeetingId ?? void 0
+    const { status, info } = await queryMeetingRoomUseApi(
+      props.roomDetails.id,
+      startTime,
+      endTime,
+      isEditMeetingId
+    )
+    if (status) {
+      if (info.length > 0) {
+        // 如果存在被占的情况
+        occupiedList.value = info
+        // 如果开始时间和结束时间在同一天，则不显示弹窗
+        if (dayjs(startTime).isSame(endTime, 'day')) {
+          dialogVisible.value = isShowDialog ?? false
+        } else {
+          dialogVisible.value = isShowDialog ?? true
+        }
+        return true
       }
-      return true
+      return false
     }
     return false
   }
-  return false
-}
+)
 
 const dialogVisible = ref(false)
 const handleClose = () => {
