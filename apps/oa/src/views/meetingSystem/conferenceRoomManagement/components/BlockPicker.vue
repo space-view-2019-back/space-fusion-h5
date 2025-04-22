@@ -1024,13 +1024,10 @@ onMounted(() => {
     }
   })
   eventbus.$on('resetBlockPicker', () => {
-    updateTimeCardList()
+    console.log('resetBlockPicker')
     resetSelection()
+    updateTimeCardList()
   })
-})
-onBeforeUnmount(() => {
-  eventbus.$off('setTimeRange')
-  eventbus.$off('resetBlockPicker')
 })
 
 /**

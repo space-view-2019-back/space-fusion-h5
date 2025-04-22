@@ -152,10 +152,6 @@ onMounted(() => {
     })
   })
 })
-onBeforeUnmount(() => {
-  eventbus.$off('openConferenceRoomItemList')
-  eventbus.$off('closeConferenceRoomItemList')
-})
 </script>
 
 <style lang="scss" scoped>
