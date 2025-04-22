@@ -13,11 +13,11 @@
         class="flex flex-wrap"
         id="conference-details"
         :class="{
-          'max-h-[84vh] overflow-scroll': appStore.isMobile,
+          'max-h-[84vh] overflow-auto': appStore.isMobile,
         }"
       >
         <ConferenceForm
-          class="w-full md:w-1/2"
+          class="w-full px-[10px] md:w-1/2"
           :class="{
             'mx-auto': !processNodeList.length,
             'mobile-conference-details': appStore.isMobile,
@@ -93,12 +93,12 @@
               class="ml-[12px]"
               @click="handleUpdate"
               type="primary"
-              v-if="!isUpdate && showEdit"
+              v-if="!isUpdate && showEdit && showType != 'h5'"
             >
               编辑
             </Button>
             <Button
-              v-else-if="showEdit"
+              v-else-if="showEdit && showType != 'h5'"
               class="ml-[12px]"
               @click="handleUpdateMeeting"
               type="success"
@@ -158,14 +158,16 @@ import {
   computed,
   defineEmits,
   nextTick,
+  onBeforeMount,
   onBeforeUnmount,
   onMounted,
   ref,
+  watch,
 } from 'vue'
 
 import { ElLoading, ElMessage } from 'element-plus'
 
-import { Button, ConfirmDialog, Dialog, Popconfirm } from '@monorepo/ui'
+import { Button, ConfirmDialog, Dialog } from '@monorepo/ui'
 
 import FlowTimeLine from '@/components/FlowTimeLine.vue'
 
@@ -188,13 +190,12 @@ import ConferenceForm from './ConferenceForm.vue'
 
 const appStore = useAppStore()
 
-const visible = ref(false)
 const type = ref<'add' | 'update' | 'disable'>('add')
 
 const MSStore = useMeetingSystemStore()
 const User = useUserStore()
 
-const emit = defineEmits(['applyNode'])
+const emit = defineEmits(['applyNode', 'onBeforeMount'])
 
 const props = defineProps({
   showType: {
@@ -207,6 +208,20 @@ const props = defineProps({
     default: false,
   },
 })
+
+const visible = ref()
+
+watch(
+  [() => props.showType],
+  () => {
+    if (props.showType == 'h5') {
+      visible.value = true
+    }
+  },
+  {
+    immediate: true,
+  }
+)
 
 const {
   meetingForm: form,
@@ -228,8 +243,6 @@ const handleUpdate = () => {
 const visibleExamineProcess = ref(false)
 const newMeetingTemplate = ref<any>([])
 const handleUpdateMeeting = () => {
-  console.log('历史数据: ', oldForm.value)
-  console.log('新数据: ', form.value)
   if (oldForm.value) {
     if (
       oldForm.value.meetingRoomId != form.value.meetingRoomId ||
@@ -237,8 +250,6 @@ const handleUpdateMeeting = () => {
       oldForm.value.endTime != form.value.endTime ||
       oldForm.value.whetherVideo != form.value.whetherVideo
     ) {
-      console.log('需要重新提交流程')
-
       const { handleSubmit } = useHandleSubmit()
       handleSubmit()
       return
@@ -354,7 +365,11 @@ const useHandleSubmit = () => {
 const submitConfirm = () => {
   updateMeeting(() => {
     visibleExamineProcess.value = false
-    visible.value = false
+    if (props.showType != 'h5') {
+      visible.value = false
+    } else {
+      type.value = 'update'
+    }
     isUpdate.value = false
   })
 }
@@ -552,6 +567,16 @@ const openConferenceDetails = async (data?: any) => {
           delete form.value[key]
         }
       }
+
+      if (key == 'externalMeetingJoinUserNameList') {
+        if (data['externalMeetingJoinUserNames']) {
+          try {
+            form.value[key] = JSON.parse(data['externalMeetingJoinUserNames'])
+          } catch (error) {
+            console.log(error)
+          }
+        }
+      }
     })
 
     if (roomDetails.value) {
@@ -571,7 +596,9 @@ const openConferenceDetails = async (data?: any) => {
   }
 
   nextTick(() => {
-    getTemplateConfig()
+    if (props.showType != 'h5') {
+      getTemplateConfig()
+    }
   })
 }
 
@@ -611,6 +638,7 @@ const handleCancelMeetingConfirm = async () => {
     confirmDialogLoading.value = false
     if (props.fromMeetingRoom) {
       // 如果详情来自会议室管理
+      emit('applyNode')
       eventbus.$emit('updateRoomList')
       visible.value = false
     } else {
@@ -699,9 +727,11 @@ const onEvents = () => {
     }
   )
 }
-onMounted(() => {
-  console.log('监听事件')
+onBeforeMount(() => {
   eventbus.$on('openConferenceDetails', openConferenceDetails)
+  nextTick(() => {
+    emit('onBeforeMount')
+  })
 })
 onBeforeUnmount(() => {
   console.log('关闭事件')

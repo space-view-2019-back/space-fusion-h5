@@ -13,6 +13,7 @@
           <Button
             :type="confirmType"
             @click="handleConfirm"
+            :loading="loading"
             :class="confirmType === 'danger' ? 'bg-red-500' : ''"
           >
             {{ confirmText }}
@@ -38,7 +39,13 @@ const props = withDefaults(
     width?: string
     confirmText?: string
     cancelText?: string
-    confirmType?: 'danger' | 'warning' | 'success' | 'info' | 'default'
+    confirmType?:
+      | 'danger'
+      | 'warning'
+      | 'success'
+      | 'info'
+      | 'default'
+      | 'primary'
     loading?: boolean
   }>(),
   {

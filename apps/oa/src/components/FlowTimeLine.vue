@@ -272,7 +272,7 @@
           拒绝
         </span>
         <span
-          class="text-[#3cff00]"
+          class="text-[#67c23a]"
           v-if="agreeType == ProcessStatus.COMPLETED"
         >
           同意

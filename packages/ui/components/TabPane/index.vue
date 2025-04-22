@@ -23,7 +23,7 @@
           icon-class="三角"
           size="10px"
           color="transparent"
-          class="svg-icon2 rotate-90"
+          class="svg-icon2"
           v-if="!hideTriangle"
         />
       </div>
@@ -103,18 +103,19 @@ defineOptions({
       font-size: var(--text-12);
       border-radius: 8px;
     }
+  }
 
-    .svg-icon1 {
-      position: absolute;
-      bottom: 0;
-      left: -10px;
-    }
+  .svg-icon1 {
+    position: absolute;
+    bottom: 0;
+    left: -9px;
+  }
 
-    .svg-icon2 {
-      position: absolute;
-      right: -10px;
-      bottom: 0;
-    }
+  .svg-icon2 {
+    position: absolute;
+    right: -10px;
+    bottom: 0;
+    transform: rotate(90deg);
   }
 
   .active-line {

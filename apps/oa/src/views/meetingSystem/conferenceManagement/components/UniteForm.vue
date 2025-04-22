@@ -1,6 +1,6 @@
 <template>
   <div
-    class="rounded-lg bg-(--fill-base) p-4 px-[12px]"
+    class="rounded-lg bg-(--fill-base) p-4 px-[12px] pl-[20px]"
     v-auto-animate
     v-if="
       form.unionDebugType == UnionDebugType.AcademyInfoCenterDockingDebugging ||
@@ -122,7 +122,9 @@
         <template #label>
           <div>
             <div class="label">深圳会议室</div>
-            <div class="w-[300px] text-xs text-(--text-placeholder)">
+            <div
+              class="form-label-info w-[300px] text-xs text-(--text-placeholder)"
+            >
               会议室名称、地点及联系人、电话
             </div>
           </div>
@@ -146,7 +148,9 @@
         <template #label>
           <div>
             <div class="label">对方会议室</div>
-            <div class="w-[300px] text-xs text-(--text-placeholder)">
+            <div
+              class="form-label-info w-[300px] text-xs text-(--text-placeholder)"
+            >
               对方会议室名称、地点及联系人、电话
             </div>
           </div>

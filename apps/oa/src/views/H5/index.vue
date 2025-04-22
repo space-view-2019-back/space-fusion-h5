@@ -5,11 +5,14 @@
         :is="currentComponent"
         v-if="templateType !== -1"
         :visible="true"
+        showType="h5"
         :processInfo="processInfo"
         :nodeId="nodeId"
         :showExamine="showExamine"
         @preview="handlePreview"
         @apply-node-success="handleApplyNodeSuccess"
+        @apply-node="handleApplyNodeSuccess"
+        @on-before-mount="openConferenceDetails"
         confirmDialogWidth="90%"
       />
     </div>
@@ -39,12 +42,15 @@ import { useRoute } from 'vue-router'
 import { saveToken } from '@monorepo/auth'
 
 import { getSendDetailApi } from '@/api/oa-official-manage/documentManage'
+import { getMeetingDetailApi } from '@/api/oa-official-manage/managementMeetings'
 import type { getSendDetailRES } from '@/api/oa-official-manage/types/documentManageModel'
 import { dingSnsAuthApi } from '@/api/sat-basic/ding'
 import { TOKEN_KEY } from '@/enums/CacheEnum'
-import { ROUTES_KEY, SYSTEM_ID_KEY, USER_INFO_KEY } from '@/enums/CacheEnum'
 import { useUserStore } from '@/store'
+import eventbus from '@/utils/eventbus'
 import Preview from '@/views/documentManage/components/Preview.vue'
+
+import { useInit } from './hooks/index'
 
 // 动态导入组件
 const SendDocumentPreview = defineAsyncComponent(
@@ -61,11 +67,13 @@ const MeetingPreview = defineAsyncComponent(
     )
 )
 
+const { userSelectList, getMeetingDeviceConfig } = useInit()
+
 // 使用shallowRef优化性能
 const currentComponent = shallowRef()
+const userStore = useUserStore()
 
 async function initDD() {
-  const userStore = useUserStore()
   //判断是不是通过钉钉内打开的应用
   if (DD.env.platform !== 'notInDingTalk') {
     //进行钉钉登录操作
@@ -136,6 +144,7 @@ const processInfo = ref<getSendDetailRES>({
 } as getSendDetailRES)
 const nodeId = ref('')
 const showExamine = ref(true)
+const details = ref()
 const handleDetail = async (processId: string) => {
   const res = await getSendDetailApi(processId)
   nodeId.value = processId
@@ -161,13 +170,41 @@ const handleDetail = async (processId: string) => {
       case 1:
         currentComponent.value = ReadDocInfoPreview
         break
-      case 2:
+      case 2: {
         currentComponent.value = MeetingPreview
+        const res2 = await getMeetingDetailApi(res.info.obj.id)
+        if (res2.status) {
+          details.value = res2.info
+          if (isOpenDetail.value) {
+            openConferenceDetails()
+          }
+        }
         break
+      }
       default:
         currentComponent.value = null
     }
   }
+}
+
+const isOpenDetail = ref(false)
+const openConferenceDetails = async () => {
+  isOpenDetail.value = true
+  await userSelectList()
+  await getMeetingDeviceConfig()
+  if (!userStore.userInfo?.userId) {
+    await userStore.getUserInfo()
+  }
+
+  let applyUserIds = details.value.bmeetingRoom?.applyUserIds
+  if (applyUserIds) {
+    applyUserIds = JSON.parse(applyUserIds)
+  }
+
+  eventbus.$emit('openConferenceDetails', {
+    ...details.value.bmeeting,
+    meetingRoomApplyUserIds: applyUserIds || [],
+  })
 }
 
 const handleApplyNodeSuccess = () => {
@@ -176,9 +213,6 @@ const handleApplyNodeSuccess = () => {
 
 onBeforeMount(() => {
   localStorage.setItem(TOKEN_KEY, '')
-  localStorage.removeItem(ROUTES_KEY)
-  localStorage.removeItem(USER_INFO_KEY)
-  localStorage.removeItem(SYSTEM_ID_KEY)
   const route = useRoute()
   const params = route.params
   nodeId.value = params.processId as string
@@ -197,9 +231,7 @@ onMounted(() => {
     '<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0;" name="viewport" />'
   // 监听屏幕尺寸变化
   window.addEventListener('resize', setRem)
-  // initDD()
-  isLogin.value = true
-  handleDetail(nodeId.value)
+  initDD()
 })
 
 // 预览
@@ -300,6 +332,28 @@ const handlePreview = (row: any) => {
     word-break: break-all;
     word-wrap: break-word;
     white-space: pre-wrap;
+  }
+}
+
+.form-label-info {
+  font-size: 10rem !important;
+  line-height: 10rem !important;
+}
+
+.gap-4 {
+  gap: 4rem !important;
+}
+
+.el-dialog__title {
+  font-size: 12rem;
+}
+
+.el-message {
+  width: 90%;
+  .el-icon {
+    font-size: 12rem;
+    width: 10rem !important;
+    height: 10rem !important;
   }
 }
 </style>
