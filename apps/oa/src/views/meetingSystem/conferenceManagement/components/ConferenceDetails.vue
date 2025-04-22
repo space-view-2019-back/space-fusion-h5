@@ -221,6 +221,8 @@ const isUpdate = ref(false)
 const handleUpdate = () => {
   isUpdate.value = true
   type.value = 'add'
+  // 设置编辑会议ID
+  MSStore.setIsEditMeetingId(form.value.id || '')
 }
 
 const visibleExamineProcess = ref(false)
@@ -359,6 +361,7 @@ const submitConfirm = () => {
 
 const dialogClose = () => {
   isUpdate.value = false
+  MSStore.setIsEditMeetingId('')
 }
 
 // 编辑权限

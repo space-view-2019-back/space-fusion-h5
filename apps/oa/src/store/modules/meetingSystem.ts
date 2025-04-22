@@ -82,6 +82,11 @@ export const useMeetingSystemStore = defineStore('meetingSystem', () => {
     meetingDeviceConfigList.value = data
   }
 
+  const isEditMeetingId = ref<string>('')
+  const setIsEditMeetingId = (data: string) => {
+    isEditMeetingId.value = data
+  }
+
   return {
     userSelect,
     setUserSelect,
@@ -100,6 +105,8 @@ export const useMeetingSystemStore = defineStore('meetingSystem', () => {
     setSystemTime,
     meetingDeviceConfigList,
     setMeetingDeviceConfigList,
+    isEditMeetingId,
+    setIsEditMeetingId,
   }
 })
 

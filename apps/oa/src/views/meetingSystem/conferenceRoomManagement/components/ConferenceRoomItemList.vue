@@ -76,7 +76,6 @@ onMounted(() => {
       }
     }
   )
-
   // 设置定时刷新，每10分钟刷新一次
   timer.value = setInterval(
     () => {
@@ -84,6 +83,14 @@ onMounted(() => {
     },
     10 * 60 * 1000
   )
+})
+
+onBeforeUnmount(() => {
+  // 组件销毁时清除定时器
+  if (timer.value) {
+    clearInterval(timer.value)
+    timer.value = null
+  }
 })
 
 const listAppointDateMeeting = async (
@@ -101,15 +108,6 @@ const listAppointDateMeeting = async (
 
 // 添加一个ref来保存定时器ID
 const timer = shallowRef<number | null>(null)
-
-onBeforeUnmount(() => {
-  eventbus.$off('updateRoomList')
-  // 组件销毁时清除定时器
-  if (timer.value) {
-    clearInterval(timer.value)
-    timer.value = null
-  }
-})
 
 const visible = ref(false)
 

@@ -13,12 +13,13 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref } from 'vue'
+import { onBeforeUnmount, onMounted, onUnmounted, ref } from 'vue'
 
 import { TabPane, Tabs } from '@monorepo/ui'
 
 import { getSystemTimeApi } from '@/api/oa-official-manage/managementMeetings'
 import { useMeetingSystemStore } from '@/store/modules/meetingSystem'
+import eventbus from '@/utils/eventbus'
 
 import ConferenceManagement from './conferenceManagement/index.vue'
 import ConferenceRoomManagement from './conferenceRoomManagement/index.vue'
@@ -42,6 +43,10 @@ onMounted(() => {
 
 onUnmounted(() => {
   systemTimeInterval && clearInterval(systemTimeInterval)
+})
+
+onBeforeUnmount(() => {
+  eventbus.$off('updateRoomList')
 })
 
 // 标签页激活状态

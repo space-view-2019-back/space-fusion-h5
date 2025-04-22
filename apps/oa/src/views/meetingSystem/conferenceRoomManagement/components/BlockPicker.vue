@@ -65,7 +65,7 @@
         <span>{{ formatSelectedTimeRange2 || '请选择时间' }}</span>
       </span>
       <Tag type="primary" effect="plain">时长：{{ getDuration }}</Tag>
-      <Button type="info" size="small" class="ml-auto" @click="resetTime">
+      <Button type="info" size="small" class="ml-auto" @click="resetSelection">
         <SvgIcon icon-class="重置" size="14" />
         <span class="ml-1">重置</span>
       </Button>
@@ -92,7 +92,7 @@
       </span>
       <div class="flex items-center gap-2">
         <Tag type="primary" effect="plain">时长：{{ getDuration }}</Tag>
-        <Button type="info" size="small" class="ml-4" @click="resetTime">
+        <Button type="info" size="small" class="ml-4" @click="resetSelection">
           <SvgIcon icon-class="重置" size="14" />
           <span class="ml-1">重置</span>
         </Button>
@@ -181,7 +181,10 @@
                     <div class="leading-none">
                       {{ getPromoterName(col, row) }}
                     </div>
-                    <div class="leading-none">预定</div>
+                    <div class="leading-none">
+                      <span v-if="isEditable(col, row)">(可编辑)</span>
+                      <span v-else>预定</span>
+                    </div>
                   </div>
                 </template>
                 <div>
@@ -201,6 +204,7 @@
                       size="small"
                       class="ml-auto"
                       :loading="loading"
+                      v-if="!isReselect"
                       @click="onDetailClick(col, row)"
                     >
                       <el-icon color="var(--icon-primary)"><Right /></el-icon>
@@ -394,8 +398,8 @@ const hours = Array.from({ length: 15 }, (_, i) => i + 7) // 值从7-11
 /**
  * 初始化60个卡片
  */
-const timeCardList = ref(
-  Array.from({ length: 60 }, (_, i) => {
+const initTimeCardList = () => {
+  return Array.from({ length: 60 }, (_, i) => {
     return {
       status: 'available',
       date: dayjs(systemTime.value).format('YYYY-MM-DD'),
@@ -409,7 +413,8 @@ const timeCardList = ref(
       minute: ((i % 4) + 1) * 15, // 15-30-45-60
     }
   })
-)
+}
+const timeCardList = ref(initTimeCardList())
 
 /**
  * 获取发起人名称
@@ -420,6 +425,46 @@ const getPromoterName = (col, row) => {
     ? props.userMaps[timeCardList.value[index].promoterUserId]
     : ''
 }
+
+/**
+ * 根据行列，获取卡片是否可编辑
+ */
+const isEditable = (col, row) => {
+  const index = (col - 1) * 4 + row - 1
+  const item = timeCardList.value[index]
+  const cardEndTime = dayjs(item.date)
+    .hour(8)
+    .minute(0)
+    .second(0)
+    .add((index + 1) * 15, 'minute')
+
+  return (
+    meetingSystemStore.isEditMeetingId &&
+    item.cardId === meetingSystemStore.isEditMeetingId &&
+    cardEndTime.isAfter(dayjs(systemTime.value)) &&
+    item.cardId
+  )
+}
+
+/**
+ * 监听系统时间，如果时间在凌晨01:00-01:01之间，且selectedDate不是当前日期，
+ * 则更新selectedDate、resetSelection、updateTimeCardList
+ */
+watch(
+  () => systemTime.value,
+  (newValue) => {
+    if (
+      dayjs(newValue).hour() === 1 &&
+      dayjs(newValue).minute() >= 0 &&
+      dayjs(newValue).minute() <= 1 &&
+      selectedDate.value !== dayjs(newValue).format('YYYY-MM-DD')
+    ) {
+      selectedDate.value = dayjs(newValue).format('YYYY-MM-DD')
+      updateTimeCardList()
+      resetSelection()
+    }
+  }
+)
 
 /**
  * 根据索引获取时间范围
@@ -506,8 +551,8 @@ const updateTimeCardList = () => {
   const currentHour = dayjs(systemTime.value).hour() // 当前小时
   const currentMinute = dayjs(systemTime.value).minute() // 当前分钟
   let hasOccupied = false
-  timeCardList.value = timeCardList.value.map((item, i) => {
-    // 先根据当前选择的时间重置timeCardList的date和midDateTime
+
+  timeCardList.value = initTimeCardList().map((item, i) => {
     item.date = selectedDate.value
     item.midDateTime = dayjs(selectedDate.value)
       .hour(8)
@@ -519,8 +564,11 @@ const updateTimeCardList = () => {
     // 如果item.midDateTime在会议的开始时间和结束时间之间，则返回true
     const findOccupied = isOccupied(item.midDateTime)
     if (findOccupied) {
-      // 如果当前时间在开始时间和结束时间之间
-      if (isInSelectedRange(item.midDateTime)) {
+      if (findOccupied.id === meetingSystemStore.isEditMeetingId) {
+        // 编辑状态下，可以编辑自己占用的会议
+        hasOccupied = false
+      } else if (isInSelectedRange(item.midDateTime)) {
+        // 如果当前时间在开始时间和结束时间之间
         hasOccupied = true
       }
       // 存在预订人的情况
@@ -580,6 +628,26 @@ const isOccupied = (midDateTime) => {
       dayjs(midDateTime).isBefore(dayjs(e.endTime))
     )
   })
+}
+
+/**
+ * 检查timeCardList.value中是否存在被占据的情况
+ */
+const checkOccupied = (startTime, endTime) => {
+  const startTimeIndex = getTimeIndex(startTime)
+  const endTimeIndex = getTimeIndex(endTime)
+  for (let i = startTimeIndex; i < endTimeIndex; i++) {
+    if (
+      meetingSystemStore.isEditMeetingId &&
+      timeCardList.value[i].cardId === meetingSystemStore.isEditMeetingId
+    ) {
+      // 编辑状态下，可以编辑自己占用的会议
+      continue
+    } else if (timeCardList.value[i].status === 'occupied') {
+      return true
+    }
+  }
+  return false
 }
 
 onMounted(() => {
@@ -650,10 +718,21 @@ const listAppointDateMeeting = async (appointDate, meetingRoomId) => {
  */
 const isTimeCardDisabled = (row, col) => {
   const index = (col - 1) * 4 + row - 1
-  return (
-    timeCardList.value[index].status === 'disabled' ||
-    timeCardList.value[index].status === 'occupied'
-  )
+  const item = timeCardList.value[index]
+  if (
+    meetingSystemStore.isEditMeetingId &&
+    item.cardId === meetingSystemStore.isEditMeetingId
+  ) {
+    // 如果是编辑模式下，可以选择被自己占用的会议室,且当前时间必须在系统时间之后
+    const cardTime = dayjs(item.date)
+      .hour(8)
+      .minute(0)
+      .second(0)
+      .add((index + 1) * 15, 'minute')
+    return !cardTime.isAfter(dayjs(systemTime.value))
+  } else {
+    return item.status === 'disabled' || item.status === 'occupied'
+  }
 }
 
 // 获取时间槽的样式类
@@ -709,6 +788,12 @@ const getTimeSlotClass = (row, col) => {
   ) {
     isSelected = true
   }
+  // 如果是编辑模式下
+  if (isEditable(col, row)) {
+    console.log('isEditable', col, row)
+    isSelected = true
+  }
+
   return {
     'cursor-not-allowed bg-(--fill-light)': status === 'disabled',
     'bg-(--success-color)': isSelected,
@@ -743,6 +828,7 @@ const getStatus = (row, col) => {
  */
 const onTimeSlotClick = async (row, col) => {
   updateTimeCardList()
+  hoverCardId.value = null
 
   // 如果点击的时间槽已禁用，则不做任何操作
   if (isTimeCardDisabled(row, col)) {
@@ -772,7 +858,15 @@ const onTimeSlotClick = async (row, col) => {
       endIndex.value = index
       endDate.value = selectedDate.value
     }
-
+    // 监测本地是否存在被占据的情况,本地本占据，则不查询数据库
+    const isLoaclOccupied = checkOccupied(startTime.value, endTime.value)
+    if (isLoaclOccupied) {
+      // 如果存在被占的情况，则清除结束时间，让用户重新选择
+      endIndex.value = null
+      endDate.value = null
+      return
+    }
+    // 检查数据库是否存在被占的情况
     const isOccupied = await queryMeetingRoomUse(startTime.value, endTime.value)
     if (isOccupied) {
       // 如果存在被占的情况，则清除结束时间，让用户重新选择
@@ -810,10 +904,12 @@ const onTimeSlotClick = async (row, col) => {
 const occupiedList = ref([])
 const queryMeetingRoomUse = async (startTime, endTime, isShowDialog) => {
   occupiedList.value = []
+  const isEditMeetingId = meetingSystemStore.isEditMeetingId ?? void 0
   const { status, info } = await queryMeetingRoomUseApi(
     props.roomDetails.id,
     startTime,
-    endTime
+    endTime,
+    isEditMeetingId
   )
   if (status) {
     if (info.length > 0) {
@@ -1053,11 +1149,6 @@ const formatDuration = (minutes) => {
   } else {
     return `${minutes}分钟`
   }
-}
-
-const resetTime = () => {
-  resetSelection()
-  emit('update:modelValue', { start: '', end: '' })
 }
 
 /**
