@@ -1,9 +1,11 @@
+import * as DD from 'dingtalk-jsapi'
 import 'animate.css'
 import 'element-plus/theme-chalk/dark/css-vars.css'
 import 'virtual:svg-icons-register'
-import { VueReCaptcha } from 'vue-recaptcha-v3'
 
 import { createApp } from 'vue'
+
+import { ElMessage } from 'element-plus'
 
 import { clearToken, getToken } from '@monorepo/auth'
 import '@monorepo/styles'
@@ -16,16 +18,38 @@ import router from './router'
 import { useUserStore } from './store'
 
 const app = createApp(App)
-app
-  .use(setupPlugins)
-  .use(VueReCaptcha, {
-    siteKey: '6LdNmkcqAAAAAEJJEx5e1331tfToVfi0A0nUJVTC',
-    loaderOptions: {
-      useRecaptchaNet: true,
-      autoHideBadge: true,
-    },
+app.use(setupPlugins).use(IconsPlugin)
+
+// 判断是否在钉钉环境中
+const isInDingTalk = DD.env.platform !== 'notInDingTalk'
+
+// 如果不在钉钉环境中，动态加载reCAPTCHA并注册VueReCaptcha插件
+if (!isInDingTalk) {
+  // 动态加载reCAPTCHA脚本
+  const loadReCaptcha = () => {
+    return new Promise<void>((resolve) => {
+      const script = document.createElement('script')
+      script.src =
+        'https://www.recaptcha.net/recaptcha/api.js?render=6LdNmkcqAAAAAEJJEx5e1331tfToVfi0A0nUJVTC'
+      script.async = true
+      script.defer = true
+      script.onload = () => resolve()
+      document.head.appendChild(script)
+    })
+  }
+
+  // 加载reCAPTCHA并注册VueReCaptcha插件
+  loadReCaptcha().then(async () => {
+    const { VueReCaptcha } = await import('vue-recaptcha-v3')
+    app.use(VueReCaptcha, {
+      siteKey: '6LdNmkcqAAAAAEJJEx5e1331tfToVfi0A0nUJVTC',
+      loaderOptions: {
+        useRecaptchaNet: true,
+        autoHideBadge: true,
+      },
+    })
   })
-  .use(IconsPlugin)
+}
 
 /**
  * 处理URL参数

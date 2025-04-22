@@ -55,9 +55,6 @@ export function setupPermission() {
                 path: to.path.includes('launcher') ? to.path : '/launcher',
               })
               NProgress.done()
-              if (!to.path.includes('launcher/oa')) {
-                ElMessage.info('请选择平台')
-              }
 
               return
             }

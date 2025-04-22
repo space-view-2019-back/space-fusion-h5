@@ -134,7 +134,6 @@ export function setupPermission() {
             if (location.href.includes('/phone/documentManage')) {
               return
             }
-            ElMessage.info('请选择系统')
             return
           }
         }
