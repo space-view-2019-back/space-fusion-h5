@@ -4,7 +4,6 @@
     fullscreen
     :close-on-click-modal="false"
     title="选择会议室"
-    destroy-on-close
     @close="close"
   >
     <SearchRoomBar v-model:searchForm="searchForm" hiddenAddBtn />
@@ -83,6 +82,12 @@ onMounted(() => {
     },
     10 * 60 * 1000
   )
+})
+
+onBeforeUnmount(() => {
+  eventbus.$off('updateRoomList')
+  eventbus.$off('openConferenceRoomItemList')
+  eventbus.$off('closeConferenceRoomItemList')
 })
 
 onBeforeUnmount(() => {

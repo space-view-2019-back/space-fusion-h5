@@ -45,14 +45,6 @@ onUnmounted(() => {
   systemTimeInterval && clearInterval(systemTimeInterval)
 })
 
-onBeforeUnmount(() => {
-  eventbus.$off('updateRoomList')
-  eventbus.$off('setTimeRange')
-  eventbus.$off('resetBlockPicker')
-  eventbus.$off('openConferenceRoomItemList')
-  eventbus.$off('closeConferenceRoomItemList')
-})
-
 // 标签页激活状态
 const activeTab = ref('conferenceRoom')
 </script>
