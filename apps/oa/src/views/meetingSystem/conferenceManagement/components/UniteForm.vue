@@ -1,6 +1,6 @@
 <template>
   <div
-    class="rounded-lg bg-(--fill-base) p-4 px-[12px]"
+    class="rounded-lg bg-(--fill-base) p-4 px-[12px] pl-[20px]"
     v-auto-animate
     v-if="
       form.unionDebugType == UnionDebugType.AcademyInfoCenterDockingDebugging ||

@@ -173,12 +173,23 @@
         <span class="whitespace-nowrap">显示选项：</span>
         <Checkbox class="ml-2" v-model="form.whetherAboutMe" label="与我相关" />
         <Checkbox class="" v-model="form.boss" label="领导参会" />
+        <Checkbox v-model="form.whetherVideo" label="内网视频会议" />
       </div>
 
       <div class="text-[12px]" :class="{ '!text-[10px]': appStore.isMobile }">
-        会议sm ▲，视频会议 ★
+        SM会议 ▲，视频会议 ★
       </div>
     </div>
+
+    <ConfirmDialog
+      v-model:visible="confirmDialogVisible"
+      :title="`确定导出会议？`"
+      :confirm-text="`确定`"
+      :confirm-type="`primary`"
+      :loading="confirmDialogLoading"
+      @confirm="handleCancelMeetingConfirm"
+      :width="appStore.isMobile ? '90%' : '30%'"
+    />
   </div>
 </template>
 
@@ -194,6 +205,7 @@ import {
   Button,
   Cascader,
   Checkbox,
+  ConfirmDialog,
   DatePicker,
   FormLabel,
   Input,
@@ -234,6 +246,7 @@ const form = ref({
   chargeDeptId: '',
   whetherAboutMe: true,
   boss: false,
+  whetherVideo: false, // 是否是视频会议
 })
 
 watch(
@@ -263,9 +276,16 @@ const openInitiateConference = () => {
 
 const exportMeetingLoading = ref(false)
 const exportMeeting = () => {
-  exportMeetingLoading.value = true
+  confirmDialogVisible.value = true
+}
+
+const confirmDialogVisible = ref(false)
+const confirmDialogLoading = ref(false)
+const handleCancelMeetingConfirm = async () => {
+  confirmDialogLoading.value = true
   eventbus.$emit('exportMeeting', () => {
-    exportMeetingLoading.value = false
+    confirmDialogLoading.value = false
+    confirmDialogVisible.value = false
   })
 }
 </script>

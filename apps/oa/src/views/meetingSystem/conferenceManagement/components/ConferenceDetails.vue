@@ -98,7 +98,7 @@
               编辑
             </Button>
             <Button
-              v-else-if="showEdit"
+              v-else-if="showEdit && showType != 'h5'"
               class="ml-[12px]"
               @click="handleUpdateMeeting"
               type="success"
@@ -167,7 +167,7 @@ import {
 
 import { ElLoading, ElMessage } from 'element-plus'
 
-import { Button, ConfirmDialog, Dialog, Popconfirm } from '@monorepo/ui'
+import { Button, ConfirmDialog, Dialog } from '@monorepo/ui'
 
 import FlowTimeLine from '@/components/FlowTimeLine.vue'
 
@@ -566,7 +566,13 @@ const openConferenceDetails = async (data?: any) => {
       }
 
       if (key == 'externalMeetingJoinUserNameList') {
-        form.value[key] = JSON.parse(data['externalMeetingJoinUserNames'])
+        if (data['externalMeetingJoinUserNames']) {
+          try {
+            form.value[key] = JSON.parse(data['externalMeetingJoinUserNames'])
+          } catch (error) {
+            console.log(error)
+          }
+        }
       }
     })
 

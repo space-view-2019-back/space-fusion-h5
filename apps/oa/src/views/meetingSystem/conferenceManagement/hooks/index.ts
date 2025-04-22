@@ -30,6 +30,7 @@ export const useSearchConference = () => {
     whetherAboutMe: true,
     meetingJoinUserIdsList: [],
     boss: false,
+    whetherVideo: false,
   })
 
   watch(
@@ -121,6 +122,7 @@ export const useSearchConference = () => {
       size: searchData.value.size,
       whetherAboutMe: searchData.value.whetherAboutMe,
       statusShowEnums: searchData.value.statusShowEnums,
+      whetherVideo: searchData.value.whetherVideo,
       meetingJoinUserIdsList: [
         ...ids,
         ...searchData.value.meetingJoinUserIdsList,
@@ -241,7 +243,9 @@ export const useSearchConference = () => {
       console.log('exportMeetingList', error)
     } finally {
       if (fun) {
-        fun()
+        setTimeout(() => {
+          fun()
+        }, 500)
       }
     }
   }

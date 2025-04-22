@@ -94,9 +94,10 @@
         v-else-if="type == 'update'"
         class="ml-auto flex !w-1/2 flex-wrap justify-end gap-1"
       >
-        <Tag class="mr-2" type="warning">
+        <Tag class="mr-2" type="warning" v-if="form.externalHostUserName">
           {{ form.externalHostUserName }}
         </Tag>
+        <span v-if="!form.externalHostUserName">无</span>
       </div>
     </FormItem>
     <!-- 内部参会人员 -->
@@ -186,6 +187,7 @@
         >
           {{ item }}
         </Tag>
+        <span v-if="!form.externalMeetingJoinUserNameList?.length">无</span>
       </div>
     </FormItem>
 
