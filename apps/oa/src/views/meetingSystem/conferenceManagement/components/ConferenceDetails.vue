@@ -10,10 +10,11 @@
       @close="dialogClose"
     >
       <div
-        class="flex flex-wrap"
+        class="flex"
         id="conference-details"
         :class="{
-          'max-h-[84vh] overflow-auto': appStore.isMobile,
+          'max-h-[84vh] flex-wrap overflow-auto': appStore.isMobile,
+          'gap-x-[40px] px-[40px]': !appStore.isMobile,
         }"
       >
         <ConferenceForm
@@ -66,18 +67,18 @@
           <div class="flex justify-end">
             <div v-if="processInfo.nodeId">
               <Button
-                @click="handleApply"
-                type="success"
-                v-if="agreeType != ProcessStatus.COMPLETED || !agreeType"
-              >
-                同意
-              </Button>
-              <Button
                 @click="handleReject"
                 type="danger"
                 v-if="agreeType != ProcessStatus.REJECTED || !agreeType"
               >
                 拒绝
+              </Button>
+              <Button
+                @click="handleApply"
+                type="success"
+                v-if="agreeType != ProcessStatus.COMPLETED || !agreeType"
+              >
+                同意
               </Button>
               <Button
                 @click="handleApplyNode"

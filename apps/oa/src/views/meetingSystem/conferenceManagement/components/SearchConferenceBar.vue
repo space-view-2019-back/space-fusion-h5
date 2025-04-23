@@ -124,43 +124,59 @@
         </FormLabel>
       </div>
 
-      <div class="flex flex-1 justify-end">
+      <div
+        class="flex flex-1"
+        :class="{
+          'justify-between': appStore.isMobile,
+          'justify-end': !appStore.isMobile,
+        }"
+      >
         <!-- <Button class="ml-[8px]" @click="toggleExpand" v-if="appStore.isMobile">
-          {{ isExpand ? '展开' : '收起' }}
+          {{ isExpand ? '展开' : '收起' }} :class="{ 'rotate-180': !isExpand }"
         </Button> -->
         <div
-          class="mr-[20px] flex w-[100px] items-center justify-center"
+          class="mr-[20px] flex items-center justify-center"
           v-if="appStore.isMobile"
           @click="toggleExpand"
         >
-          <span :class="{ 'rotate-180': !isExpand }" class="transition-all">
-            <el-icon size="15"><ArrowDownBold size="40" /></el-icon>
+          <span class="transition-all">
+            <!-- <el-icon size="15"><ArrowDownBold size="40" /></el-icon> -->
+            <Button
+              :type="!isExpand ? 'success' : ''"
+              :class="{
+                '!h-[25px] !p-[4px] !text-[12px] !leading-[25px]':
+                  appStore.isMobile,
+              }"
+              :icon="Search"
+            >
+              会议筛选
+            </Button>
           </span>
         </div>
 
-        <Button
-          type="success"
-          class="ml-auto"
-          :class="{
-            '!h-[25px] !p-[4px] !text-[12px] !leading-[25px]':
-              appStore.isMobile,
-          }"
-          @click="exportMeeting"
-          :loading="exportMeetingLoading"
-        >
-          <span>会表发送</span>
-        </Button>
-        <Button
-          class="ml-[8px]"
-          type="primary"
-          @click="openInitiateConference"
-          :class="{
-            '!h-[25px] !p-[4px] !text-[12px] !leading-[25px]':
-              appStore.isMobile,
-          }"
-        >
-          <span>新增会议</span>
-        </Button>
+        <div>
+          <Button
+            class="ml-auto"
+            :class="{
+              '!h-[25px] !p-[4px] !text-[12px] !leading-[25px]':
+                appStore.isMobile,
+            }"
+            @click="exportMeeting"
+            :loading="exportMeetingLoading"
+          >
+            <span>会表发送</span>
+          </Button>
+          <Button
+            class="ml-[8px]"
+            @click="openInitiateConference"
+            :class="{
+              '!h-[25px] !p-[4px] !text-[12px] !leading-[25px]':
+                appStore.isMobile,
+            }"
+          >
+            <span>新增会议</span>
+          </Button>
+        </div>
       </div>
       <!-- <Button type="info" class="ml-[8px]">数据导出</Button> -->
     </div>
@@ -170,14 +186,14 @@
       :class="{ 'py-3': appStore.isMobile }"
     >
       <div class="flex flex-wrap items-center">
-        <span class="whitespace-nowrap">显示选项：</span>
+        <span class="hidden-xs-only whitespace-nowrap">显示选项：</span>
         <Checkbox class="ml-2" v-model="form.whetherAboutMe" label="与我相关" />
         <Checkbox class="" v-model="form.boss" label="领导参会" />
-        <Checkbox v-model="form.whetherVideo" label="内网视频会议" />
+        <Checkbox v-model="form.whetherVideo" label="内网视频" />
       </div>
 
-      <div class="text-[12px]" :class="{ '!text-[10px]': appStore.isMobile }">
-        SM会议 ▲，视频会议 ★
+      <div class="text-[14px]" :class="{ 'ml-[4px]': appStore.isMobile }">
+        SM会议 ▲，内网视频 ★
       </div>
     </div>
 
@@ -194,7 +210,7 @@
 </template>
 
 <script setup lang="ts">
-import { ArrowDownBold } from '@element-plus/icons-vue'
+import { ArrowDownBold, Search } from '@element-plus/icons-vue'
 import dayjs from 'dayjs'
 
 import { onBeforeMount, onMounted, ref, watch } from 'vue'

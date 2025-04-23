@@ -79,7 +79,8 @@
 
       <div
         v-else-if="type == 'update'"
-        class="ml-auto flex !w-1/2 flex-wrap justify-end gap-1"
+        class="ml-auto flex !w-1/2 flex-wrap gap-2"
+        :class="{ 'justify-end': !appStore.isMobile }"
       >
         <Tag class="mr-2">
           {{ MSStore.userNicknameMap[form.hostUserId] }}
@@ -101,7 +102,8 @@
 
       <div
         v-else-if="type == 'update'"
-        class="ml-auto flex !w-1/2 flex-wrap justify-end gap-1"
+        class="ml-auto flex !w-1/2 flex-wrap gap-2"
+        :class="{ 'justify-end': !appStore.isMobile }"
       >
         <Tag class="mr-2" type="warning" v-if="form.externalHostUserName">
           {{ form.externalHostUserName }}
@@ -149,7 +151,8 @@
       />
       <div
         v-else-if="type == 'update'"
-        class="ml-auto flex !w-1/2 flex-wrap justify-end gap-1"
+        class="ml-auto flex !w-1/2 flex-wrap gap-2"
+        :class="{ 'justify-end': !appStore.isMobile }"
       >
         <Tag
           v-for="item in form.meetingJoinUserIdsList"
@@ -188,7 +191,8 @@
       </Select>
       <div
         v-else-if="type == 'update'"
-        class="ml-auto flex !w-1/2 flex-wrap justify-end gap-1"
+        class="ml-auto flex !w-1/2 flex-wrap gap-2"
+        :class="{ 'justify-end': !appStore.isMobile }"
       >
         <Tag
           v-for="item in form.externalMeetingJoinUserNameList"
@@ -237,7 +241,8 @@
 
       <div
         v-else-if="type == 'update'"
-        class="ml-auto flex !w-1/2 flex-wrap justify-end gap-1"
+        class="ml-auto flex !w-1/2 flex-wrap gap-2"
+        :class="{ 'justify-end': !appStore.isMobile }"
       >
         <Tag v-for="item in form.collaboratorUserIds" :key="item" class="mr-2">
           {{ MSStore.userNicknameMap[item] }}
@@ -261,7 +266,11 @@
         />
       </Select>
 
-      <div v-else class="ml-auto flex !w-1/2 flex-wrap justify-end gap-1">
+      <div
+        v-else
+        class="ml-auto flex !w-1/2 flex-wrap gap-2"
+        :class="{ 'justify-end': !appStore.isMobile }"
+      >
         <Tag class="mr-2">
           {{
             MSStore.departmentList.find(
@@ -322,7 +331,8 @@
 
       <div
         v-else-if="type == 'update'"
-        class="ml-auto flex !w-1/2 flex-wrap justify-end gap-1"
+        class="ml-auto flex !w-1/2 flex-wrap gap-2"
+        :class="{ 'justify-end': !appStore.isMobile }"
       >
         <Tag v-for="item in form.applyCopyUserIds" :key="item" class="mr-2">
           {{ MSStore.userNicknameMap[item] }}

@@ -28,7 +28,7 @@
           />
         </div>
         <div
-          class="relative flex h-[150px] flex-1 items-start justify-between overflow-hidden rounded-(--tab-radius) bg-(--fill-dark) p-[8px]"
+          class="relative flex flex-1 items-start justify-between overflow-hidden rounded-(--tab-radius) bg-(--fill-dark) p-[8px]"
         >
           <div
             class="inline-flex flex-1 flex-col items-start justify-start gap-1.5 self-stretch"
