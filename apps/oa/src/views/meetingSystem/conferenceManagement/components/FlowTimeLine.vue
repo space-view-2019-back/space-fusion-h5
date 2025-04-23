@@ -294,14 +294,14 @@ import { ElMessage } from 'element-plus'
 import { SvgIcon } from '@monorepo/svgIcon'
 import { Button, Input, Tag, TimeLine, TimerLineItem } from '@monorepo/ui'
 
+import Avatar from '@/components/Avatar.vue'
+
 import {
   applyNodeApi,
   sendDingApi,
 } from '@/api/oa-official-manage/documentManage'
 import { useUserStore } from '@/store'
 import { ProcessNodeColorMap, ProcessStatus } from '@/views/documentManage/enum'
-
-import Avatar from './Avatar.vue'
 
 const User = useUserStore()
 
