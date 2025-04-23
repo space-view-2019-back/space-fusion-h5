@@ -344,6 +344,17 @@ const handlePreview = (row: any) => {
   gap: 4rem !important;
 }
 
+.gap-2 {
+  gap: 2rem !important;
+}
+.avatar-name-big {
+  font-size: 20rem !important;
+}
+
+.avatar-name-small {
+  font-size: 10rem !important;
+}
+
 .el-dialog__title {
   font-size: 12rem;
 }

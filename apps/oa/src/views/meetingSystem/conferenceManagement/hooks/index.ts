@@ -295,6 +295,7 @@ export const isEnd = (row: any): boolean => {
   return sysTime > endTime
 }
 
+// 获取会议状态 标签类型
 export const getStatusTagType = (
   row: any
 ): {

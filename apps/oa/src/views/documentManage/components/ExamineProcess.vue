@@ -187,9 +187,9 @@ import {
   TimerLineItem,
 } from '@monorepo/ui'
 
-import { useAppStore, useUserStore } from '@/store'
+import Avatar from '@/components/Avatar.vue'
 
-import Avatar from './Avatar.vue'
+import { useAppStore, useUserStore } from '@/store'
 
 const props = withDefaults(
   defineProps<{

@@ -169,7 +169,7 @@
       class="conference-table-herder flex min-h-[38px] w-full flex-wrap items-center justify-between rounded-t-2xl bg-(--fill-base) px-3"
       :class="{ 'py-3': appStore.isMobile }"
     >
-      <div class="flex flex-wrap items-center gap-1">
+      <div class="flex flex-wrap items-center">
         <span class="whitespace-nowrap">显示选项：</span>
         <Checkbox class="ml-2" v-model="form.whetherAboutMe" label="与我相关" />
         <Checkbox class="" v-model="form.boss" label="领导参会" />

@@ -2,7 +2,8 @@
   <el-avatar v-if="src" shape="square" :size="size" :src="src" />
   <div
     v-else
-    class="flex h-[37px] w-[37px] cursor-pointer items-center justify-center rounded-[4px] bg-(--primary-color) text-sm font-bold text-(--text-primary)"
+    class="mb-[4px] flex cursor-pointer items-center justify-center rounded-[4px] bg-(--primary-color) text-(--text-primary)"
+    :class="`h-[${size}px] w-[${size}px] ${size > 30 ? 'text-sm font-bold' : 'text-xs'} ${size > 30 ? 'avatar-name-big' : 'avatar-name-small'}`"
   >
     {{ lable?.slice(0, 1) }}
   </div>
