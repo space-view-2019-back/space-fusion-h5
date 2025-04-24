@@ -41,27 +41,27 @@
       </SelectV2>
     </div>
 
-    <template v-if="hasLockBtnAuth && !isReselect">
-      <div
-        class="mr-[20px] flex items-center justify-center"
-        v-if="appStore.isMobile"
-        @click="toggleExpand"
-      >
-        <span class="transition-all">
-          <!-- <el-icon size="15"><ArrowDownBold size="40" /></el-icon> -->
-          <Button
-            :type="!isExpand ? 'success' : ''"
-            :class="{
-              '!h-[25px] !p-[4px] !text-[12px] !leading-[25px]':
-                appStore.isMobile,
-            }"
-            :icon="Search"
-          >
-            会议筛选
-          </Button>
-        </span>
-      </div>
+    <div
+      class="mr-[20px] flex items-center justify-center"
+      v-if="appStore.isMobile && showType != 'dialog'"
+      @click="toggleExpand"
+    >
+      <span class="transition-all">
+        <!-- <el-icon size="15"><ArrowDownBold size="40" /></el-icon> -->
+        <Button
+          :type="!isExpand ? 'success' : ''"
+          :class="{
+            '!h-[25px] !p-[4px] !text-[12px] !leading-[25px]':
+              appStore.isMobile,
+          }"
+          :icon="Search"
+        >
+          会议筛选
+        </Button>
+      </span>
+    </div>
 
+    <template v-if="hasLockBtnAuth && !isReselect">
       <Button
         :type="isAllLock ? 'danger' : ''"
         class="ml-auto"

@@ -921,13 +921,21 @@ const mobileHandleChangeJoinUser = async (data: any) => {
   }
   clearTimeout(timer)
   timer = setTimeout(async () => {
-    const res = await joinUserConflictApi({
+    const query = {
       endTime: props.form.endTime,
       startTime: props.form.startTime,
       meetingJoinUserIdList: [data.value],
-    })
+    }
+
+    if (props.form.id) {
+      // @ts-ignore
+      query['meetingId'] = props.form.id
+    }
+
+    const res = await joinUserConflictApi(query)
+
     if (res.status) {
-      if (res.info.length) {
+      if (res.info?.length) {
         conflictTxt.value = res.info[0].meetingJoinUserName + '会议冲突'
       }
 
