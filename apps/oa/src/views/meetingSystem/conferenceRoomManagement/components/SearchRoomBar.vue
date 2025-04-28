@@ -5,40 +5,69 @@
       'h-16': !isMobile,
       'gap-2 py-2': isMobile,
     }"
+    v-auto-animate
   >
-    <Input
-      v-model="form.name"
-      :class="{
-        'w-full': isMobile,
-        '!w-[280px]': !isMobile,
-      }"
-      clearable
+    <div
+      class="flex flex-wrap items-center gap-2"
+      v-if="!isExpand || showType == 'dialog'"
     >
-      <template #prepend>会议室名称</template>
-    </Input>
-    <SelectV2
-      v-model="form.meetingRoomDeviceIds"
-      :class="{
-        'w-full': isMobile,
-        'ml-4 !w-[280px]': !isMobile,
-      }"
-      :options="meetingDeviceConfigList"
-      multiple
-      clearable
-      collapse-tags
-      collapse-tags-tooltip
-      :props="{
-        label: 'name',
-        value: 'id',
-      }"
+      <Input
+        v-model="form.name"
+        :class="{
+          'w-full': isMobile,
+          '!w-[280px]': !isMobile,
+        }"
+        clearable
+      >
+        <template #prepend>会议室名称</template>
+      </Input>
+      <SelectV2
+        v-model="form.meetingRoomDeviceIds"
+        :class="{
+          'w-full': isMobile,
+          'ml-4 !w-[280px]': !isMobile,
+        }"
+        :options="meetingDeviceConfigList"
+        multiple
+        clearable
+        collapse-tags
+        collapse-tags-tooltip
+        :props="{
+          label: 'name',
+          value: 'id',
+        }"
+      >
+        <template #prefix>设备配置</template>
+      </SelectV2>
+    </div>
+
+    <div
+      class="mr-[20px] flex items-center justify-center"
+      v-if="appStore.isMobile && showType != 'dialog'"
+      @click="toggleExpand"
     >
-      <template #prefix>设备配置</template>
-    </SelectV2>
+      <span class="transition-all">
+        <!-- <el-icon size="15"><ArrowDownBold size="40" /></el-icon> -->
+        <Button
+          :type="!isExpand ? 'success' : ''"
+          :class="{
+            '!h-[25px] !p-[4px] !text-[12px] !leading-[25px]':
+              appStore.isMobile,
+          }"
+          :icon="Search"
+        >
+          会议筛选
+        </Button>
+      </span>
+    </div>
+
     <template v-if="hasLockBtnAuth && !isReselect">
       <Button
-        :size="isMobile ? 'small' : undefined"
-        :type="isAllLock ? 'danger' : 'primary'"
+        :type="isAllLock ? 'danger' : ''"
         class="ml-auto"
+        :class="{
+          '!h-[25px] !p-[4px] !text-[12px] !leading-[25px]': appStore.isMobile,
+        }"
         :loading="loading"
         @click="handleLock"
       >
@@ -52,9 +81,11 @@
     </template>
 
     <Button
-      type="info"
-      :size="isMobile ? 'small' : undefined"
-      :class="{ 'ml-auto': !hasLockBtnAuth, '!ml-2': isMobile }"
+      :class="{
+        '!h-[25px] !p-[4px] !text-[12px] !leading-[25px]': appStore.isMobile,
+        'ml-auto': !hasLockBtnAuth,
+        '!ml-2': isMobile,
+      }"
       @click="openAddOrUpdateConferenceRoom"
       v-if="hasAuth('编辑', useRoute()) && !hiddenAddBtn"
     >
@@ -118,7 +149,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed, PropType, ref } from 'vue'
+import { ArrowDownBold, Search } from '@element-plus/icons-vue'
+
+import { computed, onMounted, PropType, ref } from 'vue'
 
 import { useRoute } from 'vue-router'
 
@@ -168,6 +201,10 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
+  showType: {
+    type: String,
+    default: '',
+  },
 })
 const isMobile = computed(() => appStore.isMobile)
 const isReselect = ref(false)
@@ -207,6 +244,19 @@ const handleLock = () => {
     lockForm.value.content = `管理员 ${userStore.userInfo!.username} 已成功锁定 ${props.lockRoomListStr} 会议发起功能，大家现在无法发起会议。 请按需操作，感谢大家的配合！`
   }
 }
+
+// 展开收起
+const isExpand = ref(false)
+onMounted(() => {
+  if (appStore.isMobile) {
+    isExpand.value = true
+  }
+})
+
+const toggleExpand = () => {
+  isExpand.value = !isExpand.value
+}
+
 const confirmLock = async () => {
   formRef.value.validate(async (valid: boolean) => {
     if (valid) {

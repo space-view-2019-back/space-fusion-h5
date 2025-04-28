@@ -46,7 +46,12 @@
     </FormItem>
 
     <!-- 公司内部 -->
-    <FormItem label="公司内部" required prop="hostUserId" showType="dialog">
+    <FormItem
+      label="主持人（内部）"
+      required
+      prop="hostUserId"
+      showType="dialog"
+    >
       <TreeSelect
         v-model="form.hostUserId"
         v-if="type != 'update' && appStore.isMobile"
@@ -74,7 +79,8 @@
 
       <div
         v-else-if="type == 'update'"
-        class="ml-auto flex !w-1/2 flex-wrap justify-end gap-1"
+        class="ml-auto flex !w-1/2 flex-wrap gap-2"
+        :class="{ 'justify-end': !appStore.isMobile }"
       >
         <Tag class="mr-2">
           {{ MSStore.userNicknameMap[form.hostUserId] }}
@@ -83,7 +89,11 @@
     </FormItem>
 
     <!-- 外部主体 -->
-    <FormItem label="外部主体" prop="externalHostUserName" showType="dialog">
+    <FormItem
+      label="主持人（外部）"
+      prop="externalHostUserName"
+      showType="dialog"
+    >
       <Input
         v-if="type != 'update'"
         class="ml-auto !w-1/2"
@@ -92,7 +102,8 @@
 
       <div
         v-else-if="type == 'update'"
-        class="ml-auto flex !w-1/2 flex-wrap justify-end gap-1"
+        class="ml-auto flex !w-1/2 flex-wrap gap-2"
+        :class="{ 'justify-end': !appStore.isMobile }"
       >
         <Tag class="mr-2" type="warning" v-if="form.externalHostUserName">
           {{ form.externalHostUserName }}
@@ -102,7 +113,7 @@
     </FormItem>
     <!-- 内部参会人员 -->
     <FormItem
-      label="内部参会人员"
+      label="参会人员（内部）"
       required
       prop="meetingJoinUserIdsList"
       showType="dialog"
@@ -119,6 +130,7 @@
         multiple
         clearable
         :max-collapse-tags="999"
+        @check-change="mobileHandleChangeJoinUser"
       />
       <Cascader
         v-model="form.meetingJoinUserIdsList"
@@ -135,10 +147,12 @@
         :max-collapse-tags="999"
         :showAllLevels="false"
         :collapseTags="true"
+        @change="handleChangeJoinUser"
       />
       <div
         v-else-if="type == 'update'"
-        class="ml-auto flex !w-1/2 flex-wrap justify-end gap-1"
+        class="ml-auto flex !w-1/2 flex-wrap gap-2"
+        :class="{ 'justify-end': !appStore.isMobile }"
       >
         <Tag
           v-for="item in form.meetingJoinUserIdsList"
@@ -152,7 +166,7 @@
 
     <!-- 外部参会人员 -->
     <FormItem
-      label="外部参会人员"
+      label="参会人员（外部）"
       prop="externalMeetingJoinUserNameList"
       showType="dialog"
     >
@@ -177,7 +191,8 @@
       </Select>
       <div
         v-else-if="type == 'update'"
-        class="ml-auto flex !w-1/2 flex-wrap justify-end gap-1"
+        class="ml-auto flex !w-1/2 flex-wrap gap-2"
+        :class="{ 'justify-end': !appStore.isMobile }"
       >
         <Tag
           v-for="item in form.externalMeetingJoinUserNameList"
@@ -226,7 +241,8 @@
 
       <div
         v-else-if="type == 'update'"
-        class="ml-auto flex !w-1/2 flex-wrap justify-end gap-1"
+        class="ml-auto flex !w-1/2 flex-wrap gap-2"
+        :class="{ 'justify-end': !appStore.isMobile }"
       >
         <Tag v-for="item in form.collaboratorUserIds" :key="item" class="mr-2">
           {{ MSStore.userNicknameMap[item] }}
@@ -250,7 +266,11 @@
         />
       </Select>
 
-      <div v-else class="ml-auto flex !w-1/2 flex-wrap justify-end gap-1">
+      <div
+        v-else
+        class="ml-auto flex !w-1/2 flex-wrap gap-2"
+        :class="{ 'justify-end': !appStore.isMobile }"
+      >
         <Tag class="mr-2">
           {{
             MSStore.departmentList.find(
@@ -311,7 +331,8 @@
 
       <div
         v-else-if="type == 'update'"
-        class="ml-auto flex !w-1/2 flex-wrap justify-end gap-1"
+        class="ml-auto flex !w-1/2 flex-wrap gap-2"
+        :class="{ 'justify-end': !appStore.isMobile }"
       >
         <Tag v-for="item in form.applyCopyUserIds" :key="item" class="mr-2">
           {{ MSStore.userNicknameMap[item] }}
@@ -623,15 +644,22 @@
         placeholder="请输入备注信息"
       />
     </FormItem>
+
+    <el-alert
+      v-if="conflictTxt"
+      :title="conflictTxt"
+      class="lfet-0 !fixed top-[20px] !w-[90%]"
+      type="warning"
+    />
   </Form>
 </template>
 
 <script setup lang="ts">
-import { debounce, uniqBy } from 'lodash-es'
+import { uniqBy } from 'lodash-es'
 
-import { computed, ref, shallowRef, toRaw, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, shallowRef, toRaw, watch } from 'vue'
 
-import { CascaderValue, ElMessage } from 'element-plus'
+import { CascaderValue, ElMessage, ElNotification } from 'element-plus'
 
 import {
   Button,
@@ -649,6 +677,7 @@ import {
 } from '@monorepo/ui'
 import { findCascadePaths } from '@monorepo/utils'
 
+import { joinUserConflictApi } from '@/api/oa-official-manage/managementMeetings/index'
 import {
   DoubleStreamType,
   SaveMeetingData,
@@ -872,6 +901,131 @@ const handleChange = (val: any, item: any) => {
 }
 
 /**
+ * 参会人冲突检测
+ *
+ */
+const notification = ref()
+const conflictTxt = ref()
+let timer: any
+const mobileHandleChangeJoinUser = async (data: any) => {
+  if (!data.value) {
+    return
+  }
+  clearTimeout(timer)
+  timer = setTimeout(async () => {
+    const query = {
+      endTime: props.form.endTime,
+      startTime: props.form.startTime,
+      meetingJoinUserIdList: [data.value],
+    }
+
+    if (props.form.id) {
+      // @ts-ignore
+      query['meetingId'] = props.form.id
+    }
+
+    const res = await joinUserConflictApi(query)
+
+    if (res.status) {
+      if (res.info?.length) {
+        conflictTxt.value = res.info[0].meetingJoinUserName + '会议冲突'
+      }
+
+      setTimeout(() => {
+        conflictTxt.value = ''
+      }, 5000)
+    }
+  }, 200)
+}
+
+const handleChangeJoinUser = async () => {
+  if (appStore.isMobile) {
+    return
+  }
+  clearTimeout(timer)
+  timer = setTimeout(async () => {
+    if (
+      props.form.startTime &&
+      props.form.endTime &&
+      props.form.meetingJoinUserIdsList.length
+    ) {
+      const query = {
+        endTime: props.form.endTime,
+        startTime: props.form.startTime,
+        meetingJoinUserIdList: props.form.meetingJoinUserIdsList.map((i) =>
+          Array.isArray(i) ? i[i.length - 1] : i
+        ),
+      }
+
+      if (props.form.id) {
+        // @ts-ignore
+        query['meetingId'] = props.form.id
+      }
+      const res = await joinUserConflictApi(query)
+      if (notification.value) {
+        notification.value?.close()
+      }
+      if (res.status) {
+        let html = ''
+        res.info.forEach((item) => {
+          html += `<div class="conflict-user">
+          <div class="user-name">
+            <span class="user-name-label">参会人:</span>
+            <span>${item.meetingJoinUserName}</span>
+          </div>
+          <div class="conflict-meetings ${appStore.isMobile ? 'mobile' : ''}">`
+          // 遍历该参会人的冲突会议
+          item.meetingJoinUserConflictDetailVoList.forEach((meeting) => {
+            html += `<div class="conflict-meeting">
+            <div class="meeting-subject">
+              <span class="meeting-label meeting-name">会议名称:</span>
+              <span class="meeting-value">${meeting.subject}</span>
+            </div>
+            <div class="meeting-time">
+              <div class="meeting-label">会议时间:</div>
+              <div class="meeting-value">
+                <div>${meeting.startTime} - </div>
+                <div>${meeting.endTime}</div>
+              </div>
+            </div>
+          </div>`
+          })
+          html += `</div></div>`
+        })
+        notification.value = ElNotification({
+          title: `${res.info.length}位参会人会议冲突`,
+          dangerouslyUseHTMLString: true,
+          duration: 0,
+          type: 'warning',
+          customClass: appStore.isMobile ? 'w-[90%]' : '!w-[370px]',
+          message: `
+          <div class="use-conflict-container">
+            <div class="conflict-content" id="conflictContent">
+              ${html}
+            </div>
+          </div>
+          `,
+        })
+      }
+    } else {
+      if (notification.value) {
+        notification.value?.close()
+      }
+    }
+  }, 200)
+}
+
+watch([() => props.form.startTime, () => props.form.endTime], () => {
+  // @ts-ignore
+  handleChangeJoinUser(props.form.meetingJoinUserIdsList)
+})
+onBeforeUnmount(() => {
+  if (notification.value) {
+    notification.value?.close()
+  }
+})
+
+/**
  * 所有用户级联列表
  */
 const userSelectList = shallowRef<selectUserListRES>([])
@@ -950,6 +1104,7 @@ defineExpose({
   clearValidate: () => {
     formRef.value?.clearValidate()
   },
+  notification,
 })
 </script>
 
@@ -957,5 +1112,109 @@ defineExpose({
 :deep(.el-form) {
   max-height: calc(80vh - 160px);
   overflow-y: auto;
+}
+</style>
+
+<style lang="scss">
+.use-conflict-container {
+  font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  max-width: 450px;
+  border-radius: 8px;
+  background-color: var(--el-bg-color-overlay);
+  overflow: hidden;
+  color: #333;
+
+  .conflict-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    background-color: #f9f9f9;
+    border-bottom: 1px solid #eaeaea;
+  }
+
+  .conflict-header h3 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 500;
+  }
+
+  .close-icon {
+    cursor: pointer;
+    font-size: 18px;
+    color: #999;
+  }
+
+  .conflict-content {
+    max-height: 40vh;
+    overflow-y: scroll;
+  }
+
+  .conflict-user {
+    margin-bottom: 10px;
+  }
+
+  .conflict-user:last-child {
+    margin-bottom: 0;
+  }
+
+  .meeting-name {
+  }
+
+  .user-name {
+    margin-bottom: 8px;
+    font-weight: 500;
+    font-size: 14px;
+    background-color: var(--el-bg-color-overlay);
+    color: var(--icon-primary);
+    display: flex;
+    align-items: center;
+  }
+
+  .user-name-label {
+    color: var(--icon-primary);
+    margin-right: 8px;
+  }
+
+  .conflict-meetings {
+    padding-left: 20px;
+    &.mobile {
+      padding-left: 0;
+    }
+  }
+
+  .conflict-meeting {
+    background-color: var(--border-dark);
+    border-radius: 6px;
+    padding: 12px;
+    margin-bottom: 10px;
+    border-left: 3px solid #ff5752;
+  }
+
+  .meeting-subject,
+  .meeting-time {
+    margin-bottom: 6px;
+    display: flex;
+    align-items: flex-start;
+  }
+
+  .meeting-subject:last-child,
+  .meeting-time:last-child {
+    margin-bottom: 0;
+  }
+
+  .meeting-label {
+    width: 70px;
+    color: var(--icon-primary);
+    font-size: 13px;
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+
+  .meeting-value {
+    font-size: 13px;
+    color: var(--icon-primary);
+    flex-grow: 1;
+  }
 }
 </style>

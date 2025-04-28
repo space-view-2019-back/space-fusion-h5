@@ -5,6 +5,7 @@ import type {
   excelExportData,
   GetMeetingListData,
   GetMeetingListRES,
+  JoinUserConflictRES,
   SaveMeetingData,
 } from './types'
 
@@ -97,7 +98,7 @@ export const listAppointDateMeetingApi = (
   )
 }
 
-/*
+/**
  * 导出会议
  */
 export const excelExportApi = (data: excelExportData) => {
@@ -126,4 +127,22 @@ export const queryMeetingRoomUseApi = (
     endTime,
     meetingId,
   })
+}
+
+/**
+ * 参会人同时间参会冲突检测
+ * @param startTime 会议开始时间
+ * @param endTime 会议结束时间
+ * @param meetingJoinUserIdList 参会人ID
+ * @returns 会议室占用情况
+ */
+export const joinUserConflictApi = (data: {
+  startTime: string
+  endTime: string
+  meetingJoinUserIdList: number[] | string[]
+}) => {
+  return axios.postJson<JoinUserConflictRES[]>(
+    `/oa-official-manage/meeting/joinUserConflict`,
+    data
+  )
 }

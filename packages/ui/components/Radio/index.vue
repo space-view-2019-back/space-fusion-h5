@@ -67,6 +67,21 @@ export default defineComponent({
 })
 </script>
 
-<style scoped>
+<style lang="scss">
 /* 如果有自定义样式可以在这里添加 */
+.el-radio.is-checked.is-disabled {
+  opacity: 0.8;
+  border-color: var(--primary-color) !important;
+
+  .el-radio__label {
+    color: var(--primary-color) !important;
+  }
+  .el-radio__inner {
+    background-color: var(--primary-color);
+
+    &::after {
+      background-color: var(--fill-base);
+    }
+  }
+}
 </style>

@@ -9,6 +9,7 @@
     <SearchRoomBar
       :meetingDeviceConfigList="meetingDeviceConfigList"
       v-model:searchForm="searchForm"
+      :showType="`dialog`"
       hiddenAddBtn
     />
     <div class="room-list">

@@ -6,8 +6,17 @@
     title="选择会议室"
     @close="close"
   >
-    <SearchRoomBar v-model:searchForm="searchForm" hiddenAddBtn />
-    <div class="room-list">
+    <SearchRoomBar
+      v-model:searchForm="searchForm"
+      hiddenAddBtn
+      showType="dialog"
+    />
+    <div
+      class="room-list"
+      :class="{
+        'mobile-room-list': appStore.isMobile,
+      }"
+    >
       <ConferenceRoomItem
         v-for="item in computedRoomList"
         :key="item.id"
@@ -32,11 +41,13 @@ import { Dialog } from '@monorepo/ui'
 
 import { listAppointDateMeetingApi } from '@/api/oa-official-manage/managementMeetings'
 import { listPageApi } from '@/api/oa-official-manage/meetingRoom'
-import { useMeetingSystemStore } from '@/store'
+import { useAppStore, useMeetingSystemStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 
 import ConferenceRoomItem from './ConferenceRoomItem.vue'
 import SearchRoomBar from './SearchRoomBar.vue'
+
+const appStore = useAppStore()
 
 const MSStore = useMeetingSystemStore()
 
@@ -161,7 +172,11 @@ onMounted(() => {
 
 <style lang="scss" scoped>
 .room-list {
-  max-height: calc(100vh - 190px);
+  max-height: calc(100vh - 150px);
   overflow-y: auto;
+}
+
+.mobile-room-list {
+  max-height: calc(100vh - 180px);
 }
 </style>

@@ -197,7 +197,6 @@ const handleSubmit = () => {
 }
 
 const submitConfirm = () => {
-  console.log(_roomDetails.value, '----_roomDetails.value----')
   // 会议室id
   meetingForm.value.meetingRoomId = _roomDetails.value?.id || ''
 
@@ -235,6 +234,9 @@ const close = () => {
   MSStore.setCurrentMeetingRoomId('')
   MSStore.setCurrentMeetingRoomTimeRange([])
   eventbus.$off('reselectConferenceRoom')
+  if (formRef.value?.notification) {
+    formRef.value.notification.value?.close()
+  }
 }
 
 onMounted(() => {

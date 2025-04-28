@@ -107,14 +107,14 @@ defineOptions({
 
   .svg-icon1 {
     position: absolute;
-    bottom: 0;
+    bottom: 1px;
     left: -9px;
   }
 
   .svg-icon2 {
     position: absolute;
     right: -10px;
-    bottom: 0;
+    bottom: 1px;
     transform: rotate(90deg);
   }
 

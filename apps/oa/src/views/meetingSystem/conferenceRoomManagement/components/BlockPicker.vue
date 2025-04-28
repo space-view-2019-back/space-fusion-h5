@@ -65,12 +65,11 @@
         <span>{{ formatSelectedTimeRange2 || '请选择时间' }}</span>
       </span>
       <Tag type="primary" effect="plain">时长：{{ getDuration }}</Tag>
-      <Button type="info" size="small" class="ml-auto" @click="resetSelection">
+      <Button size="small" class="ml-auto" @click="resetSelection">
         <SvgIcon icon-class="重置" size="14" />
         <span class="ml-1">重置</span>
       </Button>
       <Button
-        type="info"
         size="small"
         class="!ml-2"
         :disabled="!formatSelectedTimeRange"
@@ -92,12 +91,11 @@
       </span>
       <div class="flex items-center gap-2">
         <Tag type="primary" effect="plain">时长：{{ getDuration }}</Tag>
-        <Button type="info" size="small" class="ml-4" @click="resetSelection">
+        <Button size="small" class="ml-4" @click="resetSelection">
           <SvgIcon icon-class="重置" size="14" />
           <span class="ml-1">重置</span>
         </Button>
         <Button
-          type="info"
           size="small"
           :disabled="!formatSelectedTimeRange"
           :loading="startMeetingLoading"

@@ -528,3 +528,15 @@ export enum MeetingStatusEnum {
   Reject = 30,
   Submit = 99,
 }
+
+export interface MeetingJoinUserConflictDetailVoList {
+  subject: string
+  startTime: string
+  endTime: string
+}
+
+export interface JoinUserConflictRES {
+  meetingJoinUserId: string
+  meetingJoinUserName: string
+  meetingJoinUserConflictDetailVoList: MeetingJoinUserConflictDetailVoList[]
+}

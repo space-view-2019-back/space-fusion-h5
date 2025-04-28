@@ -10,10 +10,11 @@
       @close="dialogClose"
     >
       <div
-        class="flex flex-wrap"
+        class="flex"
         id="conference-details"
         :class="{
-          'max-h-[84vh] overflow-auto': appStore.isMobile,
+          'max-h-[84vh] flex-wrap overflow-auto': appStore.isMobile,
+          'gap-x-[40px] px-[40px]': !appStore.isMobile,
         }"
       >
         <ConferenceForm
@@ -66,18 +67,18 @@
           <div class="flex justify-end">
             <div v-if="processInfo.nodeId">
               <Button
-                @click="handleApply"
-                type="success"
-                v-if="agreeType != ProcessStatus.COMPLETED || !agreeType"
-              >
-                同意
-              </Button>
-              <Button
                 @click="handleReject"
                 type="danger"
                 v-if="agreeType != ProcessStatus.REJECTED || !agreeType"
               >
                 拒绝
+              </Button>
+              <Button
+                @click="handleApply"
+                type="success"
+                v-if="agreeType != ProcessStatus.COMPLETED || !agreeType"
+              >
+                同意
               </Button>
               <Button
                 @click="handleApplyNode"
@@ -154,14 +155,7 @@
 <script setup lang="ts">
 import { cloneDeep } from 'lodash-es'
 
-import {
-  computed,
-  nextTick,
-  onBeforeMount,
-  onBeforeUnmount,
-  ref,
-  watch,
-} from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import { ElLoading, ElMessage } from 'element-plus'
 
@@ -247,7 +241,13 @@ const handleUpdateMeeting = () => {
       oldForm.value.meetingRoomId != form.value.meetingRoomId ||
       oldForm.value.startTime != form.value.startTime ||
       oldForm.value.endTime != form.value.endTime ||
-      oldForm.value.whetherVideo != form.value.whetherVideo
+      oldForm.value.whetherVideo != form.value.whetherVideo ||
+      // 会议是取消状态
+      // @ts-ignore
+      oldForm.value.status == '99' ||
+      // 会议是拒绝状态
+      // @ts-ignore
+      oldForm.value.status == '30'
     ) {
       const { handleSubmit } = useHandleSubmit()
       handleSubmit()
@@ -382,23 +382,16 @@ const dialogClose = () => {
 const showEdit = computed(() => {
   if (!oldForm.value) return
 
-  if (
-    // 不是撤销状态
-    processInfo.value.processStatus != ProcessStatus.REVOKED &&
-    // 不是拒绝状态
-    processInfo.value.processStatus != ProcessStatus.REJECTED
-  ) {
-    // 判断是否是创建人
-    if (form.value.createUserId == User.userInfo?.userId) {
-      return true
-    }
+  // 判断是否是创建人
+  if (form.value.createUserId == User.userInfo?.userId) {
+    return true
+  }
 
-    // 判断是否是会议协作人
-    if (
-      oldForm.value.collaboratorUserIds?.includes(User.userInfo?.userId || '')
-    ) {
-      return true
-    }
+  // 判断是否是会议协作人
+  if (
+    oldForm.value.collaboratorUserIds?.includes(User.userInfo?.userId || '')
+  ) {
+    return true
   }
 
   return false
@@ -728,7 +721,8 @@ const onEvents = () => {
     }
   )
 }
-onBeforeMount(() => {
+
+onMounted(() => {
   eventbus.$on('openConferenceDetails', openConferenceDetails)
   nextTick(() => {
     emit('onBeforeMount')
