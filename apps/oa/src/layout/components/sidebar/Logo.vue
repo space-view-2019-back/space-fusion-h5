@@ -48,12 +48,11 @@
 <script lang="ts" setup>
 import { computed, onMounted, ref } from 'vue'
 
-import { useRouter } from 'vue-router'
-
+import { getToken } from '@monorepo/auth'
 import { Dialog } from '@monorepo/ui'
 
 import { assignListApi, SystemVo } from '@/api/sat-basic/System'
-import { useAppStore, usePermissionStore } from '@/store'
+import { useAppStore } from '@/store'
 
 defineProps({
   isExpand: {
@@ -83,17 +82,30 @@ const systemList = computed(() => appStore.systemList)
 const system = computed(
   () => appStore.systemList.find((item) => item.id === appStore.systemId)!
 )
-const permissionStore = usePermissionStore()
-
-const router = useRouter()
 
 const visible = ref(false)
 
 const changeSystem = async (app: SystemVo) => {
-  // appStore.setSystemId(app.id as string)
-  // await permissionStore.updateRoutes()
-  // router.push(app.url as string)
-  // visible.value = false
+  if (app.id === appStore.systemId) {
+    visible.value = false
+    return
+  }
+  const systemUrl = app.url
+  const systemId = app.id as string
+  const token = getToken()!
+  const appEnv = import.meta.env.VITE_APP_ENV
+  if (appEnv === 'development') {
+    let href = ''
+    if (app.sysCode === 'oa') {
+      href = `${import.meta.env.VITE_OA_URL}/sf-oa/#/?token=${encodeURIComponent(token)}&systemId=${systemId}`
+    } else if (app.sysCode === 'insight') {
+      href = `${import.meta.env.VITE_INSIGHT_URL}/sf-insight/#/?token=${encodeURIComponent(token)}&systemId=${systemId}`
+    }
+    window.location.href = href
+  } else {
+    window.location.href = `${systemUrl}/#/?token=${encodeURIComponent(token)}&systemId=${systemId}`
+  }
+  visible.value = false
 }
 </script>
 <style lang="scss" scoped>

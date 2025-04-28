@@ -57,24 +57,36 @@
           collapse-tags-tooltip
         />
       </div>
-      <Button class="save-button" :loading="loading" @click="createProject">
+      <Button
+        class="ml-auto"
+        type="primary"
+        :loading="loading"
+        @click="createProject"
+      >
         保存
       </Button>
     </div>
     <!-- body -->
     <div class="flex h-[calc(100%-56px)] items-stretch">
       <!-- 卫星选择 -->
-      <div class="flex h-full w-[360px] flex-col" v-if="relatedSatellite">
-        <div class="h-10 rounded-tl-lg bg-[#3d3c40] text-center leading-10">
+      <div
+        class="flex h-full w-[360px] flex-col rounded-tl-lg bg-(--bg-page)"
+        v-if="relatedSatellite"
+      >
+        <div
+          class="h-10 rounded-tl-lg bg-(--bg-page) text-center text-sm leading-10"
+        >
           卫星选择
         </div>
-        <div class="flex-1 overflow-y-auto bg-[#232227] px-2 py-4">
+        <div
+          class="flex-1 overflow-y-auto bg-(--vxe-ui-layout-background-color) px-2 py-4"
+        >
           <div
             v-for="item in satellitesValue"
             :key="item"
-            class="mb-2 h-10 cursor-pointer rounded-lg border text-center leading-10 tracking-wider text-[#e7eff9]"
+            class="mb-2 h-10 cursor-pointer rounded-lg border text-center leading-10 tracking-wider"
             :class="{
-              'border-[#a9dfd8]': item === currentSatelliteKey,
+              'border-(--primary-color)': item === currentSatelliteKey,
               'border-transparent': item !== currentSatelliteKey,
             }"
             @click="changeCurrentSatellite(item)"
@@ -84,30 +96,32 @@
         </div>
       </div>
       <!-- 遥测权限 -->
-      <div class="flex flex-1 flex-col bg-[#1c1e23]" v-if="relatedSatellite">
-        <div class="h-10 bg-[#38373b] text-center leading-10">遥测权限</div>
+      <div class="flex flex-1 flex-col bg-(--bg-page)" v-if="relatedSatellite">
+        <div class="h-10 bg-(--bg-page) text-center text-sm leading-10">
+          遥测权限
+        </div>
         <div class="pt-2 pl-8">
           <Button
             class="mr-[10px]"
-            rounded
-            type="info"
+            type="primary"
+            plain
             @click="selectAllTelemetry('telemetry', true)"
           >
             全选
           </Button>
           <Button
-            rounded
+            plain
             type="info"
             @click="selectAllTelemetry('telemetry', false)"
           >
             取消
           </Button>
         </div>
-        <div class="flex h-[calc(100%-72px)] flex-1 bg-[#1c1e23]">
+        <div class="flex h-[calc(100%-72px)] flex-1 bg-(--bg-page)">
           <div class="project-table-container my-2 flex-1 overflow-y-auto">
             <vxe-table
               ref="telemetryRef"
-              class="px-4"
+              class="px-3"
               :height="height"
               show-overflow
               border="none"
@@ -133,36 +147,41 @@
           </div>
           <!-- 分割线 -->
           <div
-            class="relative top-[38px] h-[calc(100%-76px)] w-1 rounded-lg bg-[#29282d]"
+            class="relative top-[38px] h-[calc(100%-76px)] w-1 rounded-lg bg-(--fill-dark)"
           ></div>
         </div>
       </div>
       <!-- 遥控权限 -->
-      <div class="flex flex-1 flex-col bg-[#1c1e23]" v-if="relatedSatellite">
-        <div class="h-10 rounded-tr-lg bg-[#38373b] text-center leading-10">
+      <div
+        class="flex flex-1 flex-col rounded-tr-lg bg-(--bg-page)"
+        v-if="relatedSatellite"
+      >
+        <div
+          class="h-10 rounded-tr-lg bg-(--bg-page) text-center text-sm leading-10"
+        >
           遥控权限
         </div>
         <div class="pt-2 pl-8">
           <Button
             class="mr-[10px]"
-            rounded
-            type="info"
+            type="primary"
+            plain
             @click="selectAllTelemetry('command', true)"
           >
             全选
           </Button>
           <Button
-            rounded
+            plain
             type="info"
             @click="selectAllTelemetry('command', false)"
           >
             取消
           </Button>
         </div>
-        <div class="my-2 flex-1 overflow-y-auto bg-[#1c1e23]">
+        <div class="my-2 flex-1 overflow-y-auto bg-(--bg-page)">
           <vxe-table
             ref="commandRef"
-            class="px-4"
+            class="px-3"
             :height="height"
             show-overflow
             border="none"
@@ -189,33 +208,35 @@
       </div>
       <!-- 菜单资源权限 -->
       <div
-        class="ml-2 flex flex-col bg-[#1c1e23]"
+        class="ml-2 flex flex-col rounded-lg bg-(--bg-page)"
         :class="{ 'w-full': !relatedSatellite, 'flex-[1.3]': relatedSatellite }"
       >
-        <div class="h-10 rounded-lg bg-[#38373b] text-center leading-10">
+        <div
+          class="h-10 rounded-lg bg-(--bg-page) text-center text-sm leading-10"
+        >
           菜单资源权限
         </div>
         <div class="pt-2 pl-8">
           <Button
             class="mr-[10px]"
-            rounded
-            type="info"
+            type="primary"
+            plain
             @click="selectAllTelemetry('resource', true)"
           >
             全选
           </Button>
           <Button
-            rounded
+            plain
             type="info"
             @click="selectAllTelemetry('resource', false)"
           >
             取消
           </Button>
         </div>
-        <div class="my-2 mr-8 flex-1 overflow-y-auto">
+        <div class="my-2 mr-8 flex-1 overflow-y-auto bg-(--bg-page)">
           <vxe-table
             ref="resourceRef"
-            class="px-4"
+            class="px-3"
             :height="height"
             show-overflow
             border="none"
@@ -242,9 +263,11 @@
       </div>
     </div>
     <!-- 返回按钮 -->
-    <div class="absolute right-4 bottom-8 inline-block">
-      <Button class="round-button" text @click="backToProjectList">
-        <svg-icon icon-class="back" size="16px" color="#e7eff9" />
+    <div
+      class="absolute right-2 bottom-8 inline-block transition-all duration-300 hover:scale-110"
+    >
+      <Button circle class="" type="primary" @click="backToProjectList">
+        <svg-icon icon-class="back" size="16px" />
       </Button>
     </div>
   </div>
@@ -290,7 +313,7 @@ const projectStore = useProject()
  * 1-相关，0-不相关，2-卫星分系统
  */
 const relatedSatellite = computed(() => {
-  return (
+  return !(
     appStore.systemList.find((i) => i.id === appStore.systemId)?.relatedType ===
     1
   )
@@ -947,20 +970,8 @@ const getList = (
 </script>
 
 <style lang="scss" scoped>
-.save-button {
-  margin-left: auto;
-  color: #1c1e23 !important;
-  background-color: #a9dfd8 !important;
-  border-color: #dcdfe6 !important;
-
-  &:hover {
-    background-color: #c9fff8 !important;
-  }
-}
-
 :deep(.vxe-table) {
   background-color: transparent !important;
-  border-color: 1px solid #f00 !important;
 
   .vxe-header--row {
     background-color: transparent !important;

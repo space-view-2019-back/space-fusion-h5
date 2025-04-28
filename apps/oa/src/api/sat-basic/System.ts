@@ -46,3 +46,10 @@ export interface SystemVo {
 export const assignListApi = () => {
   return axios.get<SystemVo[]>(`/space-fusion-basic/system/assignList`, {})
 }
+
+/**
+ * 获取系统选择列表
+ */
+export const selectListApi = () => {
+  return axios.get<SystemVo[]>(`/space-fusion-basic/system/selectList`, {})
+}

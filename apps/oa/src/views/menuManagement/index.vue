@@ -1,30 +1,33 @@
 <template>
-  <div class="flex py-4">
-    <ModuleList
-      v-loading="loadings.moduleLoading"
-      :moduleList="dirList"
-      @handle-click="clickModule"
-      @add-module="addModule"
-      @remove-module="removeModule"
-      @update-module="updateModule"
-      @change-sort="changeSortModule"
-      :current-module-id="currentModuleId"
-    />
-    <MenuList
-      v-loading="loadings.menuLoading"
-      :menu-list="menuList"
-      @handle-click="clickMenu"
-      @add-menu="addMenu"
-      @remove-menu="removeMenu"
-      @update-menu="updateMenu"
-      @change-sort="changeSortMenu"
-      :current-memu-id="currentMemuId"
-    />
-    <ResourceList
-      v-loading="loadings.resourceLoading"
-      :resourceList="resourceList"
-      @add-resource="addResource"
-    />
+  <div class="h-full">
+    <SystemSelect @change="handleChangeSystem" />
+    <div class="flex h-[calc(100%-48px)] py-4">
+      <ModuleList
+        v-loading="loadings.moduleLoading"
+        :moduleList="dirList"
+        @handle-click="clickModule"
+        @add-module="addModule"
+        @remove-module="removeModule"
+        @update-module="updateModule"
+        @change-sort="changeSortModule"
+        :current-module-id="currentModuleId"
+      />
+      <MenuList
+        v-loading="loadings.menuLoading"
+        :menu-list="menuList"
+        @handle-click="clickMenu"
+        @add-menu="addMenu"
+        @remove-menu="removeMenu"
+        @update-menu="updateMenu"
+        @change-sort="changeSortMenu"
+        :current-memu-id="currentMemuId"
+      />
+      <ResourceList
+        v-loading="loadings.resourceLoading"
+        :resourceList="resourceList"
+        @add-resource="addResource"
+      />
+    </div>
   </div>
 </template>
 
@@ -32,7 +35,6 @@
 import { cloneDeep, uniqBy } from 'lodash-es'
 
 import {
-  computed,
   onBeforeMount,
   onMounted,
   onUnmounted,
@@ -62,18 +64,27 @@ import eventbus from '@/utils/eventbus'
 import MenuList from './components/MenuList.vue'
 import ModuleList from './components/ModuleList.vue'
 import ResourceList from './components/ResourceList.vue'
+import SystemSelect from './components/SystemSelect.vue'
 
 const appStore = useAppStore()
-
-// appStore.getSatelliteGroup()
-
-// const systemId = computed(() => appStore.systemId)
 
 const loadings = reactive({
   moduleLoading: false,
   menuLoading: false,
   resourceLoading: false,
 })
+/**
+ * 当前用户选择的系统，可能不是当前登录系统
+ */
+const selectSystemId = ref<string>('')
+const handleChangeSystem = async (value: string) => {
+  selectSystemId.value = value
+  await getDirList()
+  setDefaultModuleId()
+  await getMenuList()
+  setDefaultMenuId()
+  await getResourceList()
+}
 
 /**
  * 模块列表索引
@@ -93,7 +104,7 @@ const dirList = ref<DirItem[]>([])
 const getDirList = async () => {
   loadings.moduleLoading = true
   try {
-    const syetemId = appStore.systemId
+    const syetemId = selectSystemId.value || appStore.systemId
     const { status, info } = await ResourceAPI.getDirList(syetemId)
     if (status) {
       dirList.value = info
@@ -155,7 +166,7 @@ const addModule = async () => {
   const sort = getSort(dirList.value)
   const newModule = {
     parentId: null,
-    systemId: appStore.systemId,
+    systemId: selectSystemId.value || appStore.systemId,
     name: '模块' + sort,
     description: '模块描述（双击可编辑）',
     sort: sort,
@@ -274,7 +285,7 @@ const addMenu = async () => {
   const sort = getSort(menuList.value)
   const newMenu = {
     parentId: currentModuleId.value,
-    systemId: appStore.systemId,
+    systemId: selectSystemId.value || appStore.systemId,
     name: getMenuName('菜单'),
     relatedType: RelatedTypeEnum.SATELLITE,
     icon: defaultIcon,
@@ -402,7 +413,7 @@ const addResource = async () => {
   }
   const sort = getSort(resourceList.value)
   const newResource = {
-    systemId: appStore.systemId,
+    systemId: selectSystemId.value || appStore.systemId,
     parentId: currentMemuId.value,
     name: '页面访问' + sort,
     apiList: [],
@@ -433,7 +444,7 @@ const updateResource = async (e: TransformResource) => {
   }
   const newResource = {
     id: e.id,
-    systemId: appStore.systemId,
+    systemId: selectSystemId.value || appStore.systemId,
     parentId: e.parentId,
     name: e.name,
     apiList: e.path,

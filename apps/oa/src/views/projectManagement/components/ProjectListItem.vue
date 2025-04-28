@@ -1,6 +1,6 @@
 <template>
   <div
-    class="relative cursor-pointer rounded-xl border border-[#232227] bg-[#232227] p-3 hover:border-[#565656]"
+    class="relative cursor-pointer rounded-xl border border-(--fill-base) bg-(--fill-base) p-3 hover:border-(--border-dark)"
   >
     <!-- 蒙版 -->
     <div
@@ -10,10 +10,10 @@
     <!--头部 -->
     <div class="flex h-8 items-center justify-between">
       <div class="inline-flex h-full items-center">
-        <svg-icon icon-class="project" size="12px" color="#e7eff9" />
-        <span class="ml-2 text-[#e7eff9]">{{ listItem.name }}</span>
+        <svg-icon icon-class="project" size="12px" />
+        <span class="ml-2">{{ listItem.name }}</span>
       </div>
-      <div class="inline-flex h-full items-center gap-0.5">
+      <div class="inline-flex h-full items-center">
         <Button
           v-auth="['编辑', useRoute()]"
           class="relative z-20 !p-1"
@@ -21,7 +21,7 @@
           size="small"
           @click="edit"
         >
-          <svg-icon icon-class="edit" size="14px" color="#e7eff9" />
+          <svg-icon icon-class="edit" size="16px" />
         </Button>
         <!-- 右上角删除 -->
         <Popconfirm title="确认删除?" @confirm="removeProject">
@@ -32,7 +32,7 @@
               text
               size="small"
             >
-              <svg-icon icon-class="remove" size="14px" color="#ff7e78" />
+              <svg-icon icon-class="remove" size="18px" color="#fa5279" />
             </Button>
           </template>
         </Popconfirm>
@@ -51,10 +51,10 @@
       </Tag>
     </div>
     <!-- 分割线 -->
-    <div class="divide h-px bg-[#414141]"></div>
+    <div class="h-px bg-(--text-regular)"></div>
     <!-- 底部 -->
-    <div class="mt-1 flex h-6 items-center justify-between">
-      <span class="text-[#8e8e8e]">管理员</span>
+    <div class="mt-2 flex h-6 items-center justify-between">
+      <span class="text-(--text-placeholder)">管理员</span>
       <img :src="avater" class="h-6 w-6" alt="" />
     </div>
   </div>
@@ -144,11 +144,3 @@ const remove = () => {
   console.log('remove')
 }
 </script>
-
-<style lang="scss" scoped>
-.divide {
-  box-shadow:
-    0 4px 4px rgb(0 0 0 / 25%),
-    0 -0.5px 0.7px #130d0d;
-}
-</style>

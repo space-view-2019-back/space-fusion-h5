@@ -18,9 +18,9 @@
         v-for="item in menuList"
         :key="item.id"
         :id="item.id"
-        class="flex flex-none cursor-pointer items-center rounded-2xl py-2 hover:bg-(--fill-dark)"
+        class="flex flex-none cursor-pointer items-center rounded-2xl py-2 hover:bg-(--bg-page)"
         :class="{
-          'bg-(--fill-dark)': currentMemuId === item.id,
+          'bg-(--bg-page)': currentMemuId === item.id,
         }"
         @click="handleClick(item)"
       >

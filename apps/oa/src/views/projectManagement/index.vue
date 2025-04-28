@@ -4,7 +4,7 @@
     <div
       v-loading="loading"
       v-if="pageType === PageTypeEnum.LIST"
-      class="h-full rounded-xl border border-[#565656] bg-[#1c1e23]"
+      class="h-full rounded-xl border border-(--border-dark) bg-(--bg-page)"
     >
       <ProjectHeader :listCount="listCount" />
       <ProjectList :list="list" />

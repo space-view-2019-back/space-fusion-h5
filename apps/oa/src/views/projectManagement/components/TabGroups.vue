@@ -64,18 +64,6 @@ const getTabLabel = computed(() => {
 </script>
 
 <style lang="scss" scoped>
-:deep(.round-button) {
-  padding: 7px;
-  background-color: #1c1e23 !important;
-  border: 1px solid #1c1e23 !important;
-  border-radius: 50%;
-  transition: all 0.3s;
-
-  &:hover {
-    transform: scale(1.3);
-  }
-}
-
 .project-auth-tabs {
   height: 100%;
 
@@ -92,8 +80,8 @@ const getTabLabel = computed(() => {
   :deep(.el-tabs__content) {
     height: calc(100% - 36px) !important;
     padding: 12px !important;
-    background-color: #232227;
-    border: 1px solid #565656 !important;
+    background-color: var(--fill-dark);
+    border: 1px solid var(--border-dark) !important;
     border-top: unset !important;
     border-top-right-radius: 12px;
     border-bottom-right-radius: 12px;
@@ -109,20 +97,20 @@ const getTabLabel = computed(() => {
   :deep(.el-tabs__item) {
     padding: 8px 16px !important;
     margin-right: 8px;
-    color: #8e8e8e;
-    background: #1c1e23;
-    border: 1px solid #565656 !important;
+    color: var(--text-placeholder);
+    background: var(--fill-dark);
+    border: 1px solid var(--border-dark) !important;
     border-bottom: 1px solid transparent !important;
     border-radius: 12px 12px 0 0;
 
     &:hover {
-      color: var(--PrimaryTextColor) !important;
+      color: var(--primary-color) !important;
     }
   }
 
   :deep(.el-tabs__item.is-active) {
     position: relative;
-    color: var(--PrimaryTextColor);
+    color: var(--primary-color);
     border-bottom: 1px solid transparent;
 
     &::after {
@@ -133,7 +121,11 @@ const getTabLabel = computed(() => {
       height: 2px;
       content: '';
       // 渐变
-      background: linear-gradient(to right, #a9dfd8, #5c7975) !important;
+      background: linear-gradient(
+        to right,
+        var(--primary-color),
+        #5c7975
+      ) !important;
     }
   }
 

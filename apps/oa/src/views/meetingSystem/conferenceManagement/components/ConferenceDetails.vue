@@ -617,6 +617,8 @@ const getRoomList = async () => {
   if (status) {
     const data = info.records.map((item) => ({
       ...item,
+      startTime: '',
+      endTime: '',
       responsibleUserIds: JSON.parse(item.responsibleUserIds || '[]'),
       applyUserIds: JSON.parse(item.applyUserIds || '[]'),
       applyCopyUserIds: JSON.parse(item.applyCopyUserIds || '[]'),

@@ -74,27 +74,6 @@
                 </div>
               </template>
             </EditableText>
-            <Button
-              link
-              v-auth="['新增或更新模块', useRoute()]"
-              @click="handleSystemType(item)"
-              v-tooltip.top="
-                item.systemType === SystemTypeEnum.SAT_MANGER
-                  ? '运管系统'
-                  : '数据平台'
-              "
-            >
-              <svg-icon
-                :icon-class="
-                  item.systemType === SystemTypeEnum.SAT_MANGER ? 'tv' : 'boat'
-                "
-                :size="
-                  item.systemType === SystemTypeEnum.SAT_MANGER
-                    ? '14px'
-                    : '18px'
-                "
-              />
-            </Button>
             <Popconfirm title="确认删除?" @confirm="delConfirm(item)">
               <template #reference>
                 <Button

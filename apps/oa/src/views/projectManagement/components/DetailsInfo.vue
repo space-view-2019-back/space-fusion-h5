@@ -1,13 +1,17 @@
 <template>
-  <div class="relative h-full rounded-xl border border-[#565656] bg-[#1c1e23]">
+  <div
+    class="relative h-full rounded-xl border border-(--border-dark) bg-(--fill-dark)"
+  >
     <!-- 头部 -->
-    <div class="flex h-[56px] items-center border-b border-[#565656] px-4">
+    <div
+      class="flex h-[56px] items-center border-b border-(--border-dark) px-4"
+    >
       <div class="mr-auto flex items-center gap-2">
         <div
           class="flex flex-nowrap items-center gap-2"
           :class="{
-            'text-[#8e8e8e]': index < breadcrumb.length - 1,
-            'text-[#e7eff9]': index === breadcrumb.length - 1,
+            'text-(--text-placeholder)': index < breadcrumb.length - 1,
+            'text-(--text-primary)': index === breadcrumb.length - 1,
           }"
           v-for="(item, index) in breadcrumb"
           :key="index"
@@ -16,18 +20,17 @@
           <i
             class="pi pi-angle-right"
             :class="{
-              'text-[#8e8e8e]': index < breadcrumb.length - 2,
-              'text-[#e7eff9]': index === breadcrumb.length - 2,
+              'text-(--text-placeholder)': index < breadcrumb.length - 2,
+              'text-(--text-regular)': index === breadcrumb.length - 2,
             }"
             v-if="index < breadcrumb.length - 1"
           ></i>
         </div>
       </div>
       <div class="flex items-center gap-3">
-        <div class="relative h-8 w-[200px]">
+        <div class="relative w-[200px]">
           <Input
-            class="h-8 w-full"
-            size="small"
+            class="w-full"
             type="text"
             placeholder="请输入搜索内容"
             v-model="value"
@@ -36,26 +39,22 @@
           />
         </div>
 
-        <Button
-          class="header-button"
-          v-if="hasCreateAuth"
-          @click="createSubGroup"
-        >
+        <Button type="primary" v-if="hasCreateAuth" @click="createSubGroup">
           <template #icon>
             <svg-icon size="16px" icon-class="subGroup" />
           </template>
-          创建子组
+          <span class="ml-1">创建子组</span>
         </Button>
         <!-- <Button label="申请子组" class="header-button">
           <template #icon>
             <svg-icon size="16px" icon-class="apply" />
           </template>
         </Button> -->
-        <Button v-if="hasCreateAuth" class="header-button" @click="addMember">
+        <Button v-if="hasCreateAuth" type="success" @click="addMember">
           <template #icon>
             <svg-icon size="16px" icon-class="addUser" />
           </template>
-          添加成员
+          <span class="ml-1">添加成员</span>
         </Button>
       </div>
     </div>
@@ -84,15 +83,15 @@
               v-if="row.subjectType === SubjectTypeEnum.Team"
               class="inline-flex items-center gap-2"
             >
-              <img class="h-8 w-8" :src="groupUrl" alt="" />
+              <img class="h-9 w-9" :src="groupUrl" alt="" />
               <span>{{ row.name }}</span>
             </div>
             <div v-else class="inline-flex items-center gap-2">
               <!-- 图片头像 -->
-              <div v-if="row.avatar" class="h-8 w-8"></div>
+              <div v-if="row.avatar" class="h-9 w-9"></div>
               <div
                 v-else
-                class="h-8 w-8 rounded-full bg-[#a9dfd8] text-center text-sm leading-8 text-[#1c1e23]"
+                class="flex h-9 w-9 items-center justify-center rounded-full bg-(--primary-color) text-center text-sm leading-9 text-(--text-white)"
               >
                 {{ row.name?.slice(-1) }}
               </div>
@@ -140,8 +139,8 @@
 
               <Button
                 v-if="row.editFlag"
-                text
-                class="add-tag-button"
+                type="info"
+                size="small"
                 @click="addTag(row)"
               >
                 <template #icon>
@@ -155,14 +154,14 @@
           <template #default="{ row }">
             <Button
               v-if="row.queryFlag"
-              class="yellow-button"
+              type="primary"
               @click.stop="queryDetail(row)"
             >
               权限查看
             </Button>
             <Button
               v-if="row.assignFlag"
-              class="yellow-button"
+              type="primary"
               @click.stop="queryDetail(row)"
             >
               权限分配
@@ -174,7 +173,7 @@
               @confirm="delConfirm(row)"
             >
               <template #reference>
-                <Button class="pink-button" :loading="row.loading" @click.stop>
+                <Button type="danger" :loading="row.loading" @click.stop>
                   移除
                 </Button>
               </template>
@@ -184,9 +183,11 @@
       </vxe-table>
     </div>
     <!-- 返回按钮 -->
-    <div class="absolute right-8 bottom-8 inline-block">
-      <Button class="round-button" text @click="backToProjectList">
-        <svg-icon icon-class="back" size="16px" color="#e7eff9" />
+    <div
+      class="absolute right-2 bottom-8 inline-block transition-all duration-300 hover:scale-110"
+    >
+      <Button circle class="" type="primary" @click="backToProjectList">
+        <svg-icon icon-class="back" size="16px" />
       </Button>
     </div>
   </div>
@@ -466,58 +467,22 @@ const backToProjectList = async () => {
 </script>
 
 <style lang="scss" scoped>
-.header-button {
-  min-width: 106px;
-  color: #e7eff9;
-  background-color: #3d3c40;
-  border-color: #3d3c40;
-  border-radius: 24px;
-
-  &:hover {
-    color: #e7eff9 !important;
-    background-color: #565656 !important;
-    border-color: #565656 !important;
-  }
-}
-
 :deep(.vxe-table) {
-  --vxe-ui-layout-background-color: #232227;
-  --vxe-ui-table-header-background-color: #232227 !important;
-
   .vxe-table--render-wrapper {
     overflow: hidden;
     border-radius: 12px !important;
   }
 
   .vxe-table--header-wrapper {
-    border-bottom: 1px solid #565656 !important;
-  }
-
-  .vxe-header--row {
-    background-color: var(--vxe-ui-layout-background-color) !important;
+    border-bottom: 1px solid var(--border-dark) !important;
   }
 
   .vxe-body--row {
     cursor: pointer;
 
     &:hover {
-      background-color: #1c1e23 !important;
+      background-color: var(--bg-page) !important;
     }
-  }
-}
-
-.add-tag-button {
-  width: 32px;
-  height: 20px;
-  color: #e7eff9;
-  background-color: #3d3c40;
-  border-color: #3d3c40;
-  border-radius: 24px;
-
-  &:hover {
-    color: #e7eff9 !important;
-    background-color: #565656 !important;
-    border-color: #565656 !important;
   }
 }
 
@@ -528,46 +493,5 @@ const backToProjectList = async () => {
 :deep(.input-tag) {
   height: 26px;
   border-radius: 4px !important;
-}
-
-.yellow-button {
-  padding: 0 6px !important;
-  margin-right: 8px;
-  font-size: var(--text-12);
-  color: #232227;
-  background-color: #e9ff90;
-  border-color: #e9ff90;
-  border-radius: 4px;
-
-  &:hover {
-    background-color: #ffffb0 !important;
-    border-color: #ffffb0 !important;
-  }
-}
-
-.pink-button {
-  padding: 0 6px !important;
-  font-size: var(--text-12);
-  color: #232227;
-  background-color: #ffb4db;
-  border-color: #ffb4db;
-  border-radius: 4px;
-
-  &:hover {
-    background-color: #ffd4fb !important;
-    border-color: #ffd4fb !important;
-  }
-}
-
-:deep(.round-button) {
-  padding: 7px;
-  background-color: #1c1e23 !important;
-  border: 1px solid #1c1e23 !important;
-  border-radius: 50%;
-  transition: all 0.3s;
-
-  &:hover {
-    transform: scale(1.3);
-  }
 }
 </style>

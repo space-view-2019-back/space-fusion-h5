@@ -1,19 +1,20 @@
 <template>
   <div class="mt-1 flex h-[56px] items-center justify-between px-2">
-    <div class="inline-flex text-[#e7eff9]">
+    <div class="inline-flex">
       <span class="leading-4">团队管理</span>
       <span
-        class="ml-2 inline-block h-4 bg-[#3d3c40] px-1 text-center leading-4"
+        class="ml-2 inline-block h-4 bg-(--fill-base) px-1 text-center leading-4"
       >
         {{ listCount }}
       </span>
     </div>
     <Button
-      class="round-button"
+      type="primary"
+      circle
       @click="addProject"
       v-auth="['创建', useRoute()]"
     >
-      <svg-icon icon-class="plus" size="16px" color="#e7eff9" />
+      <svg-icon icon-class="plus" size="16px" />
     </Button>
   </div>
 </template>
@@ -41,13 +42,3 @@ const addProject = () => {
   project.setCurrentTab('0')
 }
 </script>
-
-<style lang="scss" scoped>
-:deep(.round-button) {
-  padding: 8px;
-  background-color: #232227 !important;
-  border: 1px solid #232227 !important;
-  border-radius: 50%;
-  transform: scale(0.9);
-}
-</style>

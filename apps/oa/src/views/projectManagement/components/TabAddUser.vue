@@ -168,9 +168,11 @@
       </div>
     </div>
     <!-- 返回按钮 -->
-    <div class="absolute right-8 bottom-8 inline-block">
-      <Button class="round-button" text @click="backToProjectList">
-        <svg-icon icon-class="back" size="16px" color="#e7eff9" />
+    <div
+      class="absolute right-8 bottom-8 inline-block transition-all duration-300 hover:scale-110"
+    >
+      <Button circle class="" type="primary" @click="backToProjectList">
+        <svg-icon icon-class="back" size="16px" />
       </Button>
     </div>
   </div>
