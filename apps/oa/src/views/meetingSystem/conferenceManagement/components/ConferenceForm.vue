@@ -957,13 +957,19 @@ const handleChangeJoinUser = async () => {
       props.form.endTime &&
       props.form.meetingJoinUserIdsList.length
     ) {
-      const res = await joinUserConflictApi({
+      const query = {
         endTime: props.form.endTime,
         startTime: props.form.startTime,
         meetingJoinUserIdList: props.form.meetingJoinUserIdsList.map((i) =>
           Array.isArray(i) ? i[i.length - 1] : i
         ),
-      })
+      }
+
+      if (props.form.id) {
+        // @ts-ignore
+        query['meetingId'] = props.form.id
+      }
+      const res = await joinUserConflictApi(query)
       if (notification.value) {
         notification.value?.close()
       }

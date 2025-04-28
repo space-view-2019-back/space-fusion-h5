@@ -249,7 +249,11 @@ const handleUpdateMeeting = () => {
       oldForm.value.meetingRoomId != form.value.meetingRoomId ||
       oldForm.value.startTime != form.value.startTime ||
       oldForm.value.endTime != form.value.endTime ||
-      oldForm.value.whetherVideo != form.value.whetherVideo
+      oldForm.value.whetherVideo != form.value.whetherVideo ||
+      // 会议是取消状态
+      oldForm.value.status == '99' ||
+      // 会议是拒绝状态
+      oldForm.value.status == '30'
     ) {
       const { handleSubmit } = useHandleSubmit()
       handleSubmit()
@@ -384,23 +388,16 @@ const dialogClose = () => {
 const showEdit = computed(() => {
   if (!oldForm.value) return
 
-  if (
-    // 不是撤销状态
-    processInfo.value.processStatus != ProcessStatus.REVOKED &&
-    // 不是拒绝状态
-    processInfo.value.processStatus != ProcessStatus.REJECTED
-  ) {
-    // 判断是否是创建人
-    if (form.value.createUserId == User.userInfo?.userId) {
-      return true
-    }
+  // 判断是否是创建人
+  if (form.value.createUserId == User.userInfo?.userId) {
+    return true
+  }
 
-    // 判断是否是会议协作人
-    if (
-      oldForm.value.collaboratorUserIds?.includes(User.userInfo?.userId || '')
-    ) {
-      return true
-    }
+  // 判断是否是会议协作人
+  if (
+    oldForm.value.collaboratorUserIds?.includes(User.userInfo?.userId || '')
+  ) {
+    return true
   }
 
   return false
@@ -728,7 +725,8 @@ const onEvents = () => {
     }
   )
 }
-onBeforeMount(() => {
+
+onMounted(() => {
   eventbus.$on('openConferenceDetails', openConferenceDetails)
   nextTick(() => {
     emit('onBeforeMount')
