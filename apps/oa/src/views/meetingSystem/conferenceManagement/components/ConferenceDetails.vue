@@ -156,11 +156,9 @@ import { cloneDeep } from 'lodash-es'
 
 import {
   computed,
-  defineEmits,
   nextTick,
   onBeforeMount,
   onBeforeUnmount,
-  onMounted,
   ref,
   watch,
 } from 'vue'
@@ -183,6 +181,7 @@ import { MeetingRoomItemTransform } from '@/api/oa-official-manage/types/meeting
 import { useAppStore, useUserStore } from '@/store'
 import { useMeetingSystemStore } from '@/store/modules/meetingSystem'
 import eventbus from '@/utils/eventbus'
+import ExamineProcess from '@/views/documentManage/components/ExamineProcess.vue'
 import { ProcessStatus } from '@/views/documentManage/enum'
 
 import { useMeeting } from '../hooks/meeting'

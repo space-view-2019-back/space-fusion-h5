@@ -13,8 +13,6 @@
 </template>
 
 <script lang="ts" setup>
-import { defineOptions } from 'vue'
-
 import type { DatePickerProps } from 'element-plus'
 
 type Props = Partial<DatePickerProps> & {

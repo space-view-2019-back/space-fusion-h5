@@ -430,7 +430,7 @@ const props = withDefaults(
     processInfo: any
     nodeId: string | number
     confirmDialogWidth?: string
-    showExamine: boolean
+    showExamine?: boolean
   }>(),
   {
     visible: false,

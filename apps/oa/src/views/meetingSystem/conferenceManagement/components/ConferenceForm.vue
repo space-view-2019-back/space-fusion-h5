@@ -629,7 +629,7 @@
 <script setup lang="ts">
 import { debounce, uniqBy } from 'lodash-es'
 
-import { computed, defineEmits, ref, shallowRef, toRaw, watch } from 'vue'
+import { computed, ref, shallowRef, toRaw, watch } from 'vue'
 
 import { CascaderValue, ElMessage } from 'element-plus'
 
