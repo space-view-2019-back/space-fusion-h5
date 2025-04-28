@@ -72,6 +72,8 @@ export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
           }),
           ElementPlusResolver(),
         ],
+        // 避免组件名称冲突
+        directoryAsNamespace: true,
       }),
       Icons({
         // 自动安装图标库
