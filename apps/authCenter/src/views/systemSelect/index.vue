@@ -179,9 +179,14 @@ const handleSelectSystem = async (app: SystemVo) => {
   const token = getToken()!
   const appEnv = import.meta.env.VITE_APP_ENV
   if (appEnv === 'development') {
-    const href = `${import.meta.env.VITE_OA_URL}/sf-oa/#/?token=${encodeURIComponent(token)}&systemId=${systemId}`
-    console.log('href', href)
+    let href = ''
+    if (app.sysCode === 'oa') {
+      href = `${import.meta.env.VITE_OA_URL}/sf-oa/#/?token=${encodeURIComponent(token)}&systemId=${systemId}`
+    } else if (app.sysCode === 'insight') {
+      href = `${import.meta.env.VITE_INSIGHT_URL}/sf-insight/#/?token=${encodeURIComponent(token)}&systemId=${systemId}`
+    }
     window.location.href = href
+    console.log('href', href)
   } else {
     window.location.href = `${systemUrl}/#/?token=${encodeURIComponent(token)}&systemId=${systemId}`
   }

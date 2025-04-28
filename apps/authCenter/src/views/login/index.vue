@@ -11,7 +11,7 @@
     />
     <div
       v-if="!isMobile"
-      class="bg-fill-base absolute top-4 right-2 z-10 ml-auto inline-flex h-[42px] items-center justify-around gap-3 rounded-[32px] px-3 transition-all duration-300"
+      class="absolute top-4 right-2 z-10 ml-auto inline-flex h-[42px] items-center justify-around gap-3 rounded-[32px] bg-(--fill-base) px-3 transition-all duration-300"
     >
       <div class="group flex h-full items-center">
         <div
@@ -47,7 +47,7 @@
     <!-- 简化版移动端主题切换按钮 -->
     <div
       v-if="isMobile"
-      class="bg-fill-base absolute top-4 right-4 z-10 flex h-[42px] w-[42px] items-center justify-center rounded-full"
+      class="absolute top-4 right-4 z-10 flex h-[42px] w-[42px] items-center justify-center rounded-full bg-(--fill-base)"
     >
       <Button id="themeButton" class="text-button" @click="changeTheme">
         <svg-icon :icon-class="isDark ? 'moon' : 'sun'" size="18" />
@@ -614,7 +614,7 @@ const updatePerformanceModeText = () => {
 }
 
 .bg-right {
-  background-color: var(--bg-page);
+  background-color: var(--fill-base);
   backdrop-filter: blur(20px);
 
   .phone-input {

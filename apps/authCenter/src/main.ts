@@ -5,8 +5,6 @@ import 'virtual:svg-icons-register'
 
 import { createApp } from 'vue'
 
-import { ElMessage } from 'element-plus'
-
 import { clearToken, getToken } from '@monorepo/auth'
 import '@monorepo/styles'
 import IconsPlugin from '@monorepo/svgIcon'
