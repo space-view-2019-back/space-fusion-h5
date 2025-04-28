@@ -1,5 +1,5 @@
 <template>
-  <el-radio
+  <ElRadio
     v-bind="$attrs"
     :modelValue="modelValue"
     :label="label"
@@ -11,7 +11,7 @@
     @change="handleChange"
   >
     <slot></slot>
-  </el-radio>
+  </ElRadio>
 </template>
 
 <script lang="ts">

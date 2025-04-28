@@ -28,6 +28,7 @@ import PDFPreview from './components/PdfPreview/index.vue'
 import Popconfirm from './components/Popconfirm/index.vue'
 import Popover from './components/Popover/index.vue'
 import Radio from './components/Radio/index.vue'
+import RadioButton from './components/Radio/RadioButton.vue'
 import RadioGroup from './components/RadioGroup/index.vue'
 import Select from './components/Select/index.vue'
 import SelectOption from './components/Select/SelectOption.vue'
@@ -91,6 +92,7 @@ export {
   DocxPreviewPhone,
   PDFPreview,
   FormLabel,
+  RadioButton,
 }
 
 // 导出组件类型

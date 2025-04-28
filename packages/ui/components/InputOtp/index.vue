@@ -9,15 +9,8 @@
     <el-input
       v-for="(_, index) in inputList"
       :key="index"
-      :ref="
-        (el) => {
-          if (el) inputRefs[index] = el
-        }
-      "
-      :class="[
-        'el-input-otp-item',
-        { 'el-input-otp-item-filled': values[index] },
-      ]"
+      :ref="(el) => (inputRefs[index] = el)"
+      :class="['el-input-otp-item']"
       v-model="values[index]"
       :type="inputType"
       :placeholder="placeholder"
@@ -34,7 +27,7 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 
 import { ElInput } from 'element-plus'
 
@@ -111,11 +104,11 @@ watch(combinedValue, (value) => {
 const handleInput = (index: number) => {
   // 如果当前输入框有值，并且不是最后一个，则自动聚焦到下一个输入框
   if (values.value[index] && index < props.length - 1) {
-    nextTick(() => {
+    setTimeout(() => {
       if (inputRefs.value[index + 1]) {
         inputRefs.value[index + 1].focus()
       }
-    })
+    }, 50)
   }
 }
 
@@ -130,33 +123,33 @@ const handleKeyDown = (event: KeyboardEvent | Event, index: number) => {
       // 如果当前输入框没有值且不是第一个输入框，聚焦到前一个输入框
       else if (index > 0) {
         values.value[index - 1] = ''
-        nextTick(() => {
+        setTimeout(() => {
           if (inputRefs.value[index - 1]) {
             inputRefs.value[index - 1].focus()
           }
-        })
+        }, 50)
       }
       break
     case 'ArrowLeft':
       // 左箭头键聚焦到前一个输入框
       if (index > 0) {
         event.preventDefault()
-        nextTick(() => {
+        setTimeout(() => {
           if (inputRefs.value[index - 1]) {
             inputRefs.value[index - 1].focus()
           }
-        })
+        }, 50)
       }
       break
     case 'ArrowRight':
       // 右箭头键聚焦到后一个输入框
       if (index < props.length - 1) {
         event.preventDefault()
-        nextTick(() => {
+        setTimeout(() => {
           if (inputRefs.value[index + 1]) {
             inputRefs.value[index + 1].focus()
           }
-        })
+        }, 50)
       }
       break
     default:
@@ -167,11 +160,11 @@ const handleKeyDown = (event: KeyboardEvent | Event, index: number) => {
 // 聚焦处理
 const handleFocus = (index: number) => {
   // 当聚焦到一个输入框时，选中其内容
-  nextTick(() => {
+  setTimeout(() => {
     if (inputRefs.value[index]) {
       inputRefs.value[index].select()
     }
-  })
+  }, 50)
 }
 
 // 粘贴处理
@@ -200,21 +193,13 @@ const handlePaste = (event: ClipboardEvent) => {
 
   // 聚焦到最后一个填入的输入框后面的一个
   const focusIndex = Math.min(props.length - 1, chars.length)
-  nextTick(() => {
+  setTimeout(() => {
     if (inputRefs.value[focusIndex]) {
       inputRefs.value[focusIndex].focus()
+      inputRefs.value[focusIndex].select()
     }
-  })
+  }, 50)
 }
-
-// 自动聚焦到第一个输入框
-onMounted(() => {
-  if (props.autoFocus && inputRefs.value[0]) {
-    nextTick(() => {
-      inputRefs.value[0].focus()
-    })
-  }
-})
 </script>
 
 <style scoped lang="scss">
@@ -224,50 +209,14 @@ onMounted(() => {
 }
 
 .el-input-otp-item {
-  &:nth-child(1) :deep(.el-input__inner) {
-    overflow: hidden;
-    border-top-left-radius: 4px !important;
-    border-bottom-left-radius: 4px !important;
-  }
-
-  &:last-child :deep(.el-input__inner) {
-    overflow: hidden;
-    border-top-right-radius: 4px !important;
-    border-bottom-right-radius: 4px !important;
-  }
-
-  :deep(.el-input__wrapper) {
-    padding: 0;
-    // box-shadow: none;
-  }
-
   :deep(.el-input__inner) {
     font-size: var(--text-14);
     text-align: center;
-    // background-color: #1c1e23;
-    // border: 1px solid #3f3f46;
-    transition: all 0.5s;
-  }
-
-  :deep(.is-focus) {
-    .el-input__inner {
-      font-size: var(--text-14);
-      text-align: center;
-      // background-color: #3f3f46;
-      // border: 1px solid var(--PrimaryColor);
-      transform: scale(1.05);
-    }
   }
 }
 
 .el-input-otp-container.is-disabled {
   cursor: not-allowed;
   opacity: 0.7;
-}
-
-.el-input-otp-container.is-invalid :deep(.el-input__wrapper) {
-  .el-input__inner {
-    // border: 1px solid var(--el-color-danger) !important;
-  }
 }
 </style>
