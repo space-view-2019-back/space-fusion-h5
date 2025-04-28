@@ -3,10 +3,9 @@
   "private": true,
   "version": "1.0.0",
   "scripts": {
-    "dev": "turbo run dev",
-    "dev:oa": "turbo run dev --filter=oa",
-    "build": "turbo run build",
-    "preview:oa": "turbo run preview --filter=oa",
+    "dev": "turbo run dev --filter=auth-center --filter=oa --filter=insight",
+    "build": "turbo run build --filter=auth-center --filter=oa --filter=insight",
+    "preview:oa": "turbo run preview --filter=auth-center --filter=oa --filter=insight",
     "lint": "turbo run lint",
     "format": "prettier --write \"**/*.{ts,tsx,vue,md}\"",
     "prepare": "husky install",

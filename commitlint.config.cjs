@@ -55,7 +55,9 @@ module.exports = {
     themeColorCode: '',
     scopes: [
       { value: 'oa', name: '【oa】' },
+      { value: 'insight', name: '【insight】' },
       { value: 'ui', name: '【ui】' },
+      { value: 'other', name: '【其他】' },
       { value: 'global', name: '【全局】' },
     ],
     allowCustomScopes: false,
