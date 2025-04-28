@@ -5,16 +5,9 @@
   "scripts": {
     "dev": "turbo run dev",
     "dev:oa": "turbo run dev --filter=oa",
-    "dev:todo": "turbo run dev --filter=todo",
-    "dev:calculator": "turbo run dev --filter=calculator",
     "build": "turbo run build",
-    "build:todo": "turbo run build --filter=todo",
-    "build:calculator": "turbo run build --filter=calculator",
-    "preview:todo": "turbo run preview --filter=todo",
-    "preview:calculator": "turbo run preview --filter=calculator",
+    "preview:oa": "turbo run preview --filter=oa",
     "lint": "turbo run lint",
-    "lint:todo": "turbo run lint --filter=todo",
-    "lint:calculator": "turbo run lint --filter=calculator",
     "format": "prettier --write \"**/*.{ts,tsx,vue,md}\"",
     "prepare": "husky install",
     "commit": "git-cz"
