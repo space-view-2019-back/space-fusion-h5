@@ -5,7 +5,15 @@
       "dependsOn": ["^build"],
       "outputs": ["dist/**"]
     },
+    "@monorepo/auth-center#build": {
+      "dependsOn": [],
+      "outputs": ["dist/**"]
+    },
     "@monorepo/oa#build": {
+      "dependsOn": [],
+      "outputs": ["dist/**"]
+    },
+    "@monorepo/insight#build": {
       "dependsOn": [],
       "outputs": ["dist/**"]
     },
