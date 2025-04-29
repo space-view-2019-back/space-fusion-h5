@@ -1,5 +1,5 @@
 <template>
-  <el-avatar v-if="src && false" shape="square" :size="size" :src="src" />
+  <el-avatar v-if="src" shape="square" :size="size" :src="src" />
   <div
     v-else
     class="acatar-user-name mb-[4px] flex cursor-pointer items-center justify-center rounded-[4px] bg-(--primary-color) text-(--text-primary)"
