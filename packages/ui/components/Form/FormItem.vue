@@ -180,7 +180,7 @@ defineExpose({
     max-width: calc(1 / 2 * 100%);
   }
 
-  &.use-requierd.is-required {
+  &.use-required.is-required {
     :deep(.el-form-item__label) {
       height: auto !important;
 
@@ -204,7 +204,7 @@ defineExpose({
     }
   }
 
-  &.use-lable {
+  &.use-label {
     :deep(.el-form-item__label) {
       height: auto !important;
     }

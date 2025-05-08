@@ -1,12 +1,12 @@
 <template>
   <el-avatar v-if="src" shape="square" :size="size" :src="src" />
-  <div
+  <span
     v-else
-    class="acatar-user-name mb-[4px] flex cursor-pointer items-center justify-center rounded-[4px] bg-(--primary-color) text-(--text-primary)"
-    :class="`h-[${size}px] w-[${size}px] ${size > 30 ? 'text-sm' : 'text-xs'} ${size > 30 ? 'avatar-name-big' : 'avatar-name-small'}`"
+    class="avatar-user-name mb-[4px] cursor-pointer rounded-[4px] bg-(--primary-color) text-(--text-primary)"
+    :class="`h-[${size}px] leading-[${size}px] w-[${size}px] ${size > 30 ? 'text-sm' : 'text-xs'} ${size > 30 ? 'avatar-name-big' : 'avatar-name-small'}`"
   >
-    {{ getLable }}
-  </div>
+    {{ getLabel }}
+  </span>
 </template>
 
 <script lang="ts" setup>
@@ -17,7 +17,7 @@ const props = defineProps({
     type: String,
     default: '',
   },
-  lable: {
+  label: {
     type: String,
     default: '',
   },
@@ -27,19 +27,18 @@ const props = defineProps({
   },
 })
 
-const getLable = computed(() => {
-  if (props.size > 30) {
-    return (
-      props.lable?.split('')[props.lable.length - 2] +
-      props.lable?.split('')[props.lable.length - 1]
-    )
+const getLabel = computed(() => {
+  if (props.size > 30 && typeof props.label == 'string') {
+    return props.label?.slice(-2)
   }
-  return props.lable?.slice(0, 1)
+  return props.label?.slice(0, 1)
 })
 </script>
 
 <style lang="scss" scoped>
-.acatar-user-name {
+.avatar-user-name {
+  display: inline-block;
+  text-align: center;
   // color: var(--fill-blank);
   color: #fff;
 }

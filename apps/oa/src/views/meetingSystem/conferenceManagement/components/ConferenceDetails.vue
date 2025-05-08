@@ -721,7 +721,6 @@ const onEvents = () => {
     }
   )
 }
-
 onMounted(() => {
   eventbus.$on('openConferenceDetails', openConferenceDetails)
   nextTick(() => {

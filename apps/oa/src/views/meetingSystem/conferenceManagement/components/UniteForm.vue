@@ -117,7 +117,7 @@
         label="深圳会议室"
         prop="unionDebugMeetingRecordDTO.szRoomInfo"
         showType="dialog"
-        class="use-requierd"
+        class="use-required"
       >
         <template #label>
           <div>
@@ -143,7 +143,7 @@
         label="对方会议室"
         prop="unionDebugMeetingRecordDTO.counterpartRoomInfo"
         showType="dialog"
-        class="use-requierd"
+        class="use-required"
       >
         <template #label>
           <div>
