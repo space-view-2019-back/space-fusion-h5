@@ -16,6 +16,7 @@
     <Input
       v-bind="$attrs"
       :model-value="modelValue"
+      :disabled="disabled"
       class="ml-auto max-w-1/2"
       v-if="formType === 'input'"
       @update:model-value="$emit('update:modelValue', $event)"
@@ -42,6 +43,7 @@
         :visible="visible"
         :options="options"
         :is-mobile="isMobile"
+        :disable="disable"
         @update:visible="visible = $event"
         @update:model-value="$emit('update:modelValue', $event)"
       />
@@ -83,14 +85,14 @@
         </div>
         <div v-else>
           <Tag
-            v-if="type != 'disabled'"
+            v-if="!disable"
             class="mr-2 cursor-pointer"
             @click="handleClick"
             effect="plain"
           >
             请选择
           </Tag>
-          <span v-if="type == 'disabled'">{{ emptyText }}</span>
+          <span v-if="disable">{{ emptyText }}</span>
         </div>
       </div>
 
@@ -112,7 +114,7 @@
     <!-- 下拉选择器 -->
     <div class="ml-auto !w-1/2" v-if="formType === 'select'">
       <Select
-        v-if="type != 'disabled'"
+        v-if="!disable"
         v-bind="$attrs"
         class="w-full"
         :model-value="modelValue"
@@ -142,7 +144,7 @@
     <RadioGroup
       v-if="formType === 'radio'"
       class="justify-left ml-auto flex gap-4"
-      :disabled="type === 'disabled'"
+      :disabled="disable"
       :model-value="modelValue"
       @update:model-value="$emit('update:modelValue', $event)"
     >
@@ -172,7 +174,7 @@ import FormItem from './FormItem.vue'
 
 const props = withDefaults(
   defineProps<{
-    type?: 'create' | 'disabled'
+    disable?: boolean
     formType: 'input' | 'tag' | 'userSelect' | 'select' | 'radio'
     label?: string
     labelInfo?: string
@@ -185,7 +187,6 @@ const props = withDefaults(
   }>(),
   {
     formType: 'input',
-    type: 'create',
     tagLabel: '',
     label: '',
     labelInfo: '',
@@ -193,6 +194,7 @@ const props = withDefaults(
     isMobile: false,
     userNicknameMap: () => ({}),
     emptyText: '无',
+    disable: false,
   }
 )
 

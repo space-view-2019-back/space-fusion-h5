@@ -52,7 +52,10 @@
               class="options-grid search-results"
               ref="searchResultsRef"
             >
-              <el-checkbox-group v-model="selectedValues">
+              <el-checkbox-group
+                v-model="selectedValues"
+                :disabled="Boolean(disable)"
+              >
                 <div
                   v-for="(item, index) in searchResults"
                   :key="index"
@@ -100,7 +103,10 @@
             :class="{ 'main-options-grid': breadcrumbs.length < 1 }"
             ref="mainOptionsRef"
           >
-            <el-checkbox-group v-model="selectedValues">
+            <el-checkbox-group
+              v-model="selectedValues"
+              :disabled="Boolean(disable)"
+            >
               <div
                 v-for="(item, index) in currentLevel"
                 :key="index"
@@ -165,11 +171,11 @@
       <!-- 已选用户 -->
       <div class="w-1/2" v-if="!isMobile">
         <div class="selected-items" v-if="selectedItems.length > 0">
-          <h4 class="mb-[10px]">已选择项目：</h4>
+          <h4 class="mb-[10px]">已选择用户：</h4>
           <div class="tags-container">
             <span v-for="(item, index) in selectedItems" :key="index">
               <Tag
-                closable
+                :closable="!disable"
                 @close="removeSelected(item)"
                 v-if="!item.children"
                 class="selected-tag"
@@ -230,7 +236,7 @@
             <Button
               size="small"
               @click="removeSelected(item)"
-              v-if="!item.children"
+              v-if="!item.children && !disable"
             >
               移除
             </Button>
@@ -266,6 +272,7 @@ const props = defineProps<{
   // 是否是手机端
   isMobile: boolean
   modelValue: any
+  disable?: boolean
 }>()
 
 const emit = defineEmits<{
