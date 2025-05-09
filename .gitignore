@@ -29,3 +29,8 @@ dist-ssr
 # Auto-generated files
 **/auto-imports.d.ts
 **/components.d.ts
+
+# Environment files
+.env.development
+**/.env.development
+
