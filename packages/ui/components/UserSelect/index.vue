@@ -15,7 +15,7 @@
         <div class="search-input-container">
           <Input
             v-model="searchValue"
-            placeholder="搜索名字、拼音、手机号..."
+            placeholder="搜索用户"
             clearable
             @input="handleSearch"
             prefix-icon="el-icon-search"
@@ -25,7 +25,7 @@
 
         <!-- 面包屑导航 -->
         <div class="breadcrumb-container" v-if="breadcrumbs.length > 0">
-          <el-breadcrumb separator="/">
+          <el-breadcrumb :separator-icon="ArrowRight">
             <el-breadcrumb-item
               v-for="(crumb, index) in breadcrumbs"
               :key="index"
@@ -36,7 +36,7 @@
           </el-breadcrumb>
         </div>
         <div v-if="breadcrumbs.length < 1">
-          <el-breadcrumb separator="/">
+          <el-breadcrumb :separator-icon="ArrowRight">
             <el-breadcrumb-item @click="handleBreadcrumbClick(0)">
               公司
             </el-breadcrumb-item>
@@ -170,8 +170,10 @@
 
       <!-- 已选用户 -->
       <div class="w-1/2" v-if="!isMobile">
-        <div class="selected-items" v-if="selectedItems.length > 0">
-          <h4 class="mb-[10px]">已选择用户：</h4>
+        <div class="selected-items">
+          <h4 class="mb-[10px]">
+            已选择用户 {{ getUserLength ? `(${getUserLength})` : '' }}：
+          </h4>
           <div class="tags-container">
             <span v-for="(item, index) in selectedItems" :key="index">
               <Tag
@@ -254,6 +256,9 @@
 </template>
 
 <script setup lang="ts">
+import { ArrowRight } from '@element-plus/icons-vue'
+import PinyinMatch from 'pinyin-match'
+
 import { computed, defineEmits, onMounted, ref, watch } from 'vue'
 
 import { SvgIcon } from '@monorepo/svgIcon'
@@ -529,7 +534,8 @@ const searchInOptions = (items: any, term: any): any => {
 
   for (const item of items) {
     if (
-      item.label.toLowerCase().includes(term.toLowerCase()) &&
+      // item.label.toLowerCase().includes(term.toLowerCase()) &&
+      PinyinMatch.match(item.label, term) &&
       !item.children
     ) {
       results.push(item)
@@ -816,7 +822,8 @@ onMounted(() => {
     .tags-container {
       overflow-y: auto;
       padding: 10px;
-      height: calc(100% - 40px);
+      height: calc(100% - 45px);
+      border-radius: 4px;
       background-color: var(--fill-dark);
     }
 
@@ -837,14 +844,17 @@ onMounted(() => {
 
   .options-container {
     background-color: var(--bg-page);
-    border-radius: 4px;
     padding: 15px 0;
+    overflow: hidden;
   }
 
   .options-grid {
     grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    background-color: var(--fill-dark);
+    border-radius: 4px;
 
-    height: 32vh;
+    height: 31vh;
+    padding-bottom: 5px;
     overflow-y: auto;
     user-select: none;
 
@@ -863,7 +873,7 @@ onMounted(() => {
 
     &.search-results {
       width: 100%;
-      height: 30vh;
+      height: 26.7vh;
 
       .el-checkbox-group {
         gap: 1px;
@@ -911,6 +921,13 @@ onMounted(() => {
     }
 
     &.user-option {
+      &:hover {
+        background-color: color-mix(
+          in srgb,
+          var(--primary-color) 10%,
+          transparent
+        );
+      }
       .el-checkbox {
         flex: 1;
       }
@@ -1045,5 +1062,75 @@ onMounted(() => {
 :deep(.el-checkbox-group) {
   border-radius: 4px;
   overflow: hidden;
+}
+
+/* 面包屑外层容器 - 极简设计 */
+:deep(.el-breadcrumb) {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 20px;
+
+  .el-breadcrumb__item {
+    position: relative;
+    height: 20px;
+    background-color: var(--border-dark);
+    margin-right: 15px;
+    padding: 0 15px;
+    font-size: 12px;
+    cursor: pointer;
+    border-top-left-radius: 4px;
+    border-bottom-left-radius: 4px;
+
+    &:hover {
+      background-color: color-mix(
+        in srgb,
+        var(--primary-color) 20%,
+        transparent
+      );
+      .el-breadcrumb__inner {
+        color: var(--text-primary);
+      }
+      &::after {
+        border-left: 8px solid
+          color-mix(in srgb, var(--primary-color) 20%, transparent);
+      }
+    }
+
+    &::after {
+      content: '';
+      position: absolute;
+      right: -8px;
+      top: 0;
+      width: 0;
+      height: 20px;
+      border-top: 9px solid transparent;
+      border-bottom: 9px solid transparent;
+      border-left: 8px solid var(--border-dark);
+      z-index: 1;
+    }
+
+    &:last-child {
+      background-color: color-mix(
+        in srgb,
+        var(--primary-color) 20%,
+        transparent
+      );
+
+      border-top-right-radius: 4px;
+      border-bottom-right-radius: 4px;
+      .el-breadcrumb__inner {
+        color: var(--text-primary);
+      }
+
+      &::after {
+        display: none;
+      }
+    }
+  }
+
+  .el-breadcrumb__separator {
+    display: none;
+  }
 }
 </style>
