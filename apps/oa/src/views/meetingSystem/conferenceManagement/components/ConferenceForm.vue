@@ -11,12 +11,14 @@
   >
     <FormItem label="会议主题" required prop="subject" showType="dialog">
       <Input
-        :maxlength="30"
+        type="textarea"
         v-model="form.subject"
         show-word-limit
         class="ml-auto max-w-1/2"
         placeholder="请输入"
         :disabled="type === 'update'"
+        autosize
+        :maxlength="30"
       />
     </FormItem>
 
