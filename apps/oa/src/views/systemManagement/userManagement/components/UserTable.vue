@@ -3,7 +3,12 @@
     <div class="user-search flex h-[56px] items-center">
       <Form inline label-position="left" label-width="40px">
         <FormItem label="昵称">
-          <Input v-model="search.name" class="!w-56" clearable />
+          <Input
+            v-model="search.name"
+            class="!w-56"
+            clearable
+            placeholder="请输入昵称"
+          />
         </FormItem>
         <FormItem label="角色">
           <SelectV2
@@ -29,13 +34,15 @@
         @click="addUserDialog"
         v-auth="['用户编辑', useRoute()]"
       >
-        <span class="icon-text-button text-[10px]">
+        <span
+          class="icon-text-button flex cursor-pointer items-center text-[10px]"
+        >
           <span>
             <svg-icon
               class="add-user-icon"
               icon-class="add-user"
               size="16px"
-              color="#fff"
+              color="var(--icon-primary)"
             />
           </span>
           添加用户
@@ -46,6 +53,7 @@
       :data="tableData"
       :height="tableHeight"
       :class="{ 'vxe-loading': loading }"
+      :scroll-y="{ enabled: true, gt: 0 }"
       :auto-resize="false"
       ref="Table"
       align="center"
@@ -105,11 +113,12 @@
               type="primary"
               @click="editUser(row)"
               v-auth="['用户编辑', useRoute()]"
+              size="small"
             >
               编辑
             </Button>
             <div
-              class="min-w-24"
+              class="w-[75px]"
               :class="{
                 normal: row.status === 1,
                 disable: row.status === 0,
@@ -119,9 +128,12 @@
               <SelectV2
                 v-model="row.status"
                 class="status"
+                popper-class="status-popper"
+                popper-append-to-body
                 v-auth="['状态修改', useRoute()]"
                 :options="statusTypes"
                 @change="setStatus(row)"
+                size="small"
               />
             </div>
             <Popconfirm
@@ -132,7 +144,11 @@
               @confirm="logoutUser(row)"
             >
               <template #reference>
-                <Button type="danger" v-auth="['注销用户', useRoute()]">
+                <Button
+                  type="danger"
+                  v-auth="['注销用户', useRoute()]"
+                  size="small"
+                >
                   注销
                 </Button>
               </template>
@@ -334,12 +350,11 @@ const tableData = ref<getUserListRES[]>([])
 }
 
 :deep(.vxe-table--main-wrapper) {
-  padding: 0 5px;
 }
 
 :deep(.vxe-header--row) {
   .vxe-header--column {
-    border-bottom: 1px solid #565656;
+    border-bottom: 1px solid var(--border-dark);
   }
 }
 
@@ -351,8 +366,9 @@ const tableData = ref<getUserListRES[]>([])
   position: relative;
   z-index: 999;
   padding: 12px;
-  background-color: #1c1e23;
-  box-shadow: 0 2px 4px 0 rgb(0 0 0 / 12%);
+  background-color: var(--fill-dark);
+  border-top-left-radius: 12px;
+  border-top-right-radius: 12px;
 }
 
 :deep(.user-name-input) {
@@ -440,6 +456,32 @@ const tableData = ref<getUserListRES[]>([])
       .el-select__selected-item {
         color: #fff;
       }
+    }
+  }
+}
+
+:deep(.vxe-body--column) {
+  overflow: visible !important;
+  .vxe-cell {
+    overflow: visible !important;
+  }
+}
+
+:deep(.status) {
+  .el-popper {
+    width: 100px;
+  }
+}
+
+:deep(.status-popper) {
+  .el-select-dropdown,
+  .el-select-dropdown__list {
+    width: 98px !important;
+  }
+  .el-select-dropdown__item {
+    width: 100px !important;
+    &:hover {
+      background-color: var(--form-label) !important;
     }
   }
 }
