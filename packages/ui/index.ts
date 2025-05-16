@@ -45,12 +45,14 @@ import TimerLineItem from './components/TimeLine/TimerLineItem.vue'
 import Tooltip from './components/Tooltip/index.vue'
 import Tree from './components/Tree/index.vue'
 import TreeSelect from './components/TreeSelect/index.vue'
+import TreeV2 from './components/TreeV2/index.vue'
 import Upload from './components/Upload/index.vue'
 import UploadList from './components/Upload/UploadList.vue'
 import UserSelect from './components/UserSelect/index.vue'
 import WebSocket from './components/WebSocket/index.vue'
 
 export {
+  TreeV2,
   UserSelect,
   BaseDialog,
   Button,
@@ -100,6 +102,7 @@ export {
 }
 
 // 导出组件类型
+export type MTreeV2Instance = InstanceType<typeof TreeV2>
 export type MCCustomFormItem = InstanceType<typeof CustomFormItem>
 export type MBaseDialogInstance = InstanceType<typeof BaseDialog>
 export type MButtonInstance = InstanceType<typeof Button>

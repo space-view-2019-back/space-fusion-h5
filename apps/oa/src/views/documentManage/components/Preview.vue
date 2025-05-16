@@ -62,6 +62,10 @@ const props = defineProps({
     type: String,
     default: '',
   },
+  defaultType: {
+    type: String,
+    default: 'docx',
+  },
 })
 
 const _visible = ref(props.visible)
@@ -112,7 +116,7 @@ const showType = computed(() => {
     return 'excel'
   }
 
-  return 'pdf'
+  return props.defaultType
 })
 
 const loading = ref(true) // loading效果

@@ -3,7 +3,12 @@
   <span
     v-else
     class="avatar-user-name mb-[4px] cursor-pointer rounded-[4px] bg-(--primary-color) text-(--text-primary)"
-    :class="`h-[${size}px] leading-[${size}px] w-[${size}px] ${size > 30 ? 'text-sm' : 'text-xs'} ${size > 30 ? 'avatar-name-big' : 'avatar-name-small'}`"
+    :class="`${size > 30 ? 'text-sm' : 'text-xs'} ${size > 30 ? 'avatar-name-big' : 'avatar-name-small'}`"
+    :style="{
+      lineHeight: `${size}px`,
+      width: `${size}px`,
+      height: `${size}px`,
+    }"
   >
     {{ getLabel }}
   </span>

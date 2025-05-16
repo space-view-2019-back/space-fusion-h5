@@ -4,27 +4,32 @@
     title="选择用户"
     :width="isMobile ? '100%' : '40%'"
     :fullscreen="isMobile"
+    append-to-body
+    modal-class="user-select-modal"
   >
     <div
-      class="user-select-container flex gap-4"
-      :class="{ 'user-select-container-mobile flex-col': isMobile }"
+      class="user-select-container"
+      :class="{ 'user-select-container-mobile': isMobile }"
     >
       <!-- 组织架构 -->
-      <div class="user-select-component w-1/2" :class="{ 'w-full': isMobile }">
+      <div class="user-select-component" :class="{ 'w-full': isMobile }">
         <!-- 搜索栏 -->
         <div class="search-input-container">
           <Input
             v-model="searchValue"
             placeholder="搜索用户"
+            :prefix-icon="Search"
             clearable
             @input="handleSearch"
-            prefix-icon="el-icon-search"
             class="search-input"
           />
         </div>
 
         <!-- 面包屑导航 -->
-        <div class="breadcrumb-container" v-if="breadcrumbs.length > 0">
+        <div
+          class="breadcrumb-container user-select-modal-breadcrumb"
+          v-if="breadcrumbs.length > 0"
+        >
           <el-breadcrumb :separator-icon="ArrowRight">
             <el-breadcrumb-item
               v-for="(crumb, index) in breadcrumbs"
@@ -35,7 +40,7 @@
             </el-breadcrumb-item>
           </el-breadcrumb>
         </div>
-        <div v-if="breadcrumbs.length < 1">
+        <div v-if="breadcrumbs.length < 1" class="user-select-modal-breadcrumb">
           <el-breadcrumb :separator-icon="ArrowRight">
             <el-breadcrumb-item @click="handleBreadcrumbClick(0)">
               公司
@@ -46,7 +51,7 @@
         <!-- 搜索结果或当前级别的项目 -->
         <div class="options-container">
           <div v-if="isSearching">
-            <h4 class="mb-[10px]">搜索结果：</h4>
+            <h4 class="search-title">搜索结果：</h4>
             <div
               v-if="searchResults.length > 0"
               class="options-grid search-results"
@@ -169,9 +174,9 @@
       </div>
 
       <!-- 已选用户 -->
-      <div class="w-1/2" v-if="!isMobile">
+      <div class="selected-users-container" v-if="!isMobile">
         <div class="selected-items">
-          <h4 class="mb-[10px]">
+          <h4 class="selected-title">
             已选择用户 {{ getUserLength ? `(${getUserLength})` : '' }}：
           </h4>
           <div class="tags-container">
@@ -190,7 +195,7 @@
       </div>
 
       <!-- 手机端 底部 -->
-      <div class="user-select-check-footer w-full" v-if="isMobile">
+      <div class="user-select-check-footer" v-if="isMobile">
         <div class="select-check" @click="showDrawer = true">
           <div class="select-check-info">
             已选择:
@@ -257,6 +262,7 @@
 
 <script setup lang="ts">
 import { ArrowRight } from '@element-plus/icons-vue'
+import { Search } from '@element-plus/icons-vue'
 import PinyinMatch from 'pinyin-match'
 
 import { computed, defineEmits, onMounted, ref, watch } from 'vue'
@@ -296,6 +302,7 @@ watch([() => props.visible], () => {
   if (props.visible) {
     selectedItems.value = []
     selectedValues.value = []
+    searchValue.value = ''
     initSelectedItems()
   }
 
@@ -771,366 +778,392 @@ onMounted(() => {
 })
 </script>
 
-<style scoped lang="scss">
-.user-select-container {
-  position: relative;
-  height: 40vh;
-  overflow: hidden;
+<style lang="scss">
+.user-select-modal {
+  .el-dialog {
+    padding: 15px !important;
+  }
+  .el-dialog__header {
+    display: block !important;
+  }
+  .el-dialog__body {
+    height: 40vh !important;
 
-  &.user-select-container-mobile {
-    height: calc(100vh - 100px - 70px);
+    .el-input__wrapper {
+      box-shadow: none !important;
+      border: 1px solid var(--border-dark) !important;
+    }
+  }
+
+  .user-select-container {
+    position: relative;
+    height: 40vh;
+    overflow: hidden;
+    display: flex;
+    width: 100%;
+    gap: 1rem;
+
+    &.user-select-container-mobile {
+      flex-direction: column;
+      height: calc(100vh - 100px - 70px);
+
+      .user-select-component {
+        height: 100%;
+        width: 100%;
+
+        .options-container,
+        .options-grid,
+        .main-options-grid {
+          height: 100%;
+        }
+
+        .options-grid {
+          padding-bottom: 50px;
+        }
+      }
+    }
 
     .user-select-component {
+      width: 50%;
+    }
+
+    :deep(.el-select) {
       height: 100%;
-
-      .options-container,
-      .options-grid,
-      .main-options-grid {
-        height: 100%;
-      }
-
-      .options-grid {
-        padding-bottom: 50px;
-      }
     }
-  }
 
-  :deep(.el-select) {
-    height: 100%;
-  }
+    .breadcrumb-container {
+      line-height: 1;
+    }
 
-  .breadcrumb-container {
-    line-height: 1;
-  }
-
-  .cascader-container {
-    max-width: 800px;
-    margin: 0 auto;
-    padding: 20px;
-    box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
-    border-radius: 4px;
-  }
-
-  .search-input {
-    margin-bottom: 15px;
-  }
-
-  .selected-items {
-    margin-bottom: 15px;
-    height: 40vh;
-    user-select: none;
-    .tags-container {
-      overflow-y: auto;
-      padding: 10px;
-      height: calc(100% - 45px);
+    .cascader-container {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 20px;
+      box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
       border-radius: 4px;
-      background-color: var(--fill-dark);
     }
 
-    // // 展示滚动条
-    // &::-webkit-scrollbar {
-    //   width: 10px;
-    // }
-
-    // &::-webkit-scrollbar-thumb {
-    //   background-color: #ccc;
-    // }
-  }
-
-  .selected-tag {
-    margin-right: 5px;
-    margin-bottom: 5px;
-  }
-
-  .options-container {
-    background-color: var(--bg-page);
-    padding: 15px 0;
-    overflow: hidden;
-  }
-
-  .options-grid {
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-    background-color: var(--fill-dark);
-    border-radius: 4px;
-
-    height: 31vh;
-    padding-bottom: 5px;
-    overflow-y: auto;
-    user-select: none;
-
-    // 展示滚动条
-    &::-webkit-scrollbar {
-      //  width: 10px;
+    .search-input {
+      margin-bottom: 15px;
     }
 
-    &::-webkit-scrollbar-thumb {
-      background-color: transparent;
+    .selected-users-container {
+      width: 50%;
     }
 
-    &.main-options-grid {
-      height: 33vh;
-    }
+    .selected-items {
+      margin-bottom: 15px;
+      height: 40vh;
+      user-select: none;
 
-    &.search-results {
-      width: 100%;
-      height: 26.7vh;
-
-      .el-checkbox-group {
-        gap: 1px;
+      .selected-title {
+        margin-bottom: 10px;
       }
 
-      .el-checkbox-group {
+      .tags-container {
+        overflow-y: auto;
+        padding: 10px;
+        height: calc(100% - 34px);
+        border-radius: 8px;
+        background-color: var(--fill-light);
+      }
+    }
+
+    .selected-tag {
+      margin-right: 5px;
+      margin-bottom: 5px;
+    }
+
+    .options-container {
+      padding: 15px 0;
+      overflow: hidden;
+    }
+
+    .search-title {
+      margin-bottom: 10px;
+    }
+
+    .options-grid {
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      background-color: var(--fill-dark);
+      border-radius: 4px;
+      height: 31vh;
+      padding-bottom: 5px;
+      overflow-y: auto;
+      user-select: none;
+
+      &::-webkit-scrollbar {
+        width: 10px;
+      }
+
+      &::-webkit-scrollbar-thumb {
+        background-color: transparent;
+      }
+
+      &.main-options-grid {
+        height: 33vh;
+      }
+
+      &.search-results {
         width: 100%;
-        .el-checkbox {
-          flex: 1;
+        height: 26.7vh;
+
+        .el-checkbox-group {
+          gap: 1px;
           width: 100%;
+
+          .el-checkbox {
+            flex: 1;
+            width: 100%;
+          }
+        }
+
+        .option-item {
+          height: auto !important;
+        }
+      }
+    }
+
+    .option-item {
+      width: 100%;
+      background-color: var(--fill-light);
+      margin-bottom: 1px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    .option-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 48px;
+      padding: 0 8px;
+
+      :deep(.el-checkbox) {
+        height: 48px;
+
+        .el-checkbox__label {
+          height: 48px;
+        }
+
+        .dept {
+          height: 48px;
+          line-height: 48px;
         }
       }
 
-      .option-item {
-        height: auto !important;
+      &.user-option {
+        &:hover {
+          background-color: color-mix(
+            in srgb,
+            var(--primary-color) 10%,
+            transparent
+          );
+        }
+        .el-checkbox {
+          flex: 1;
+        }
+        .user-info {
+          display: flex;
+          align-items: center;
+          gap: 5px;
+          height: 48px;
+
+          .user-picture {
+            height: 36px;
+          }
+
+          .user-name {
+            margin-left: 8px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: 34px;
+
+            .name {
+              font-size: 14px;
+            }
+            .position {
+              font-size: 12px;
+              color: var(--text-placeholder);
+            }
+          }
+        }
       }
+
+      .level-btn {
+        margin-left: 20px;
+        display: flex;
+        justify-content: end;
+        align-items: center;
+      }
+    }
+
+    .next-level-btn {
+      margin-left: 5px;
+    }
+
+    .no-results {
+      text-align: center;
+      padding: 20px;
+      color: #909399;
+    }
+
+    .current-path {
+      margin-top: 15px;
+      font-size: 12px;
+      color: #909399;
+    }
+
+    /* 使元素可点击 */
+    .el-breadcrumb__item {
+      cursor: pointer;
     }
   }
 
-  .option-item {
+  .user-select-check-footer {
+    position: fixed;
+    bottom: 0;
+    left: 0;
     width: 100%;
+    height: 70px;
     background-color: var(--fill-dark);
-    margin-bottom: 1px;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-  }
-
-  .option-content {
+    z-index: 1000;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    height: 48px;
-    padding: 0 8px;
+    padding: 10px;
+    padding-top: 0;
 
-    :deep(.el-checkbox) {
-      height: 48px;
-
-      .el-checkbox__label {
-        height: 48px;
-      }
-
-      .dept {
-        height: 48px;
-        line-height: 48px;
-      }
+    .select-check {
+      padding: 10px;
+      flex: 1;
     }
 
-    &.user-option {
+    .select-check-info {
+      color: var(--primary-color);
+    }
+
+    .user-name-info {
+      color: var(--text-placeholder);
+      font-size: var(--text-12);
+    }
+  }
+
+  .drawer-user-select {
+    .el-drawer__header {
+      margin-bottom: 0;
+      padding-bottom: 16px;
+    }
+    .drawer-user-list {
+      .user-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid var(--form-label);
+
+        .user-info {
+          display: flex;
+          align-items: center;
+          gap: 5px;
+          height: 48px;
+
+          .user-name {
+            margin-left: 8px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: 40px;
+            line-height: 20px;
+
+            .name {
+              font-size: 14px;
+            }
+            .position {
+              font-size: 12px;
+              color: var(--text-placeholder);
+            }
+          }
+        }
+      }
+    }
+  }
+
+  .el-checkbox-group {
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  /* 面包屑外层容器 - 极简设计 */
+}
+
+.user-select-modal-breadcrumb {
+  .el-breadcrumb {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 20px;
+
+    .el-breadcrumb__item {
+      position: relative;
+      height: 20px;
+      background-color: var(--border-dark);
+      margin-right: 15px;
+      padding: 0 15px;
+      font-size: 12px;
+      cursor: pointer;
+      border-top-left-radius: 4px;
+      border-bottom-left-radius: 4px;
+
       &:hover {
         background-color: color-mix(
           in srgb,
-          var(--primary-color) 10%,
+          var(--primary-color) 20%,
           transparent
         );
-      }
-      .el-checkbox {
-        flex: 1;
-      }
-      .user-info {
-        display: flex;
-        align-items: center;
-        gap: 5px;
-        height: 48px;
-
-        .user-picture {
-          height: 36px;
+        .el-breadcrumb__inner {
+          color: var(--text-primary);
         }
-
-        .user-name {
-          margin-left: 8px;
-          display: flex;
-          flex-direction: column;
-          justify-content: space-between;
-          height: 34px;
-
-          .name {
-            font-size: 14px;
-          }
-          .position {
-            font-size: 12px;
-            color: var(--text-placeholder);
-          }
+        &::after {
+          border-left: 8px solid
+            color-mix(in srgb, var(--primary-color) 20%, transparent);
         }
-      }
-    }
-
-    .level-btn {
-      margin-left: 20px;
-      display: flex;
-      justify-content: end;
-      align-items: center;
-    }
-  }
-
-  .next-level-btn {
-    margin-left: 5px;
-  }
-
-  .no-results {
-    text-align: center;
-    padding: 20px;
-    color: #909399;
-  }
-
-  .current-path {
-    margin-top: 15px;
-    font-size: 12px;
-    color: #909399;
-  }
-
-  /* 使元素可点击 */
-  .el-breadcrumb__item {
-    cursor: pointer;
-  }
-}
-
-.user-select-check-footer {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  height: 70px;
-  background-color: var(--fill-dark);
-  z-index: 1000;
-
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-
-  padding: 10px;
-  padding-top: 0;
-
-  .select-check {
-    padding: 10px;
-    flex: 1;
-  }
-
-  .select-check-info {
-    color: var(--primary-color);
-  }
-
-  .user-name-info {
-    color: var(--text-placeholder);
-    font-size: var(--text-12);
-  }
-}
-
-:deep(.drawer-user-select) {
-  .el-drawer__header {
-    margin-bottom: 0;
-    padding-bottom: 16px;
-  }
-  .drawer-user-list {
-    .user-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-bottom: 1px solid var(--form-label);
-
-      .user-info {
-        display: flex;
-        align-items: center;
-        gap: 5px;
-        height: 48px;
-
-        .user-name {
-          margin-left: 8px;
-          display: flex;
-          flex-direction: column;
-          justify-content: space-between;
-          height: 40px;
-          line-height: 20px;
-
-          .name {
-            font-size: 14px;
-          }
-          .position {
-            font-size: 12px;
-            color: var(--text-placeholder);
-          }
-        }
-      }
-    }
-  }
-}
-
-:deep(.el-checkbox-group) {
-  border-radius: 4px;
-  overflow: hidden;
-}
-
-/* 面包屑外层容器 - 极简设计 */
-:deep(.el-breadcrumb) {
-  position: relative;
-  display: flex;
-  align-items: center;
-  height: 20px;
-
-  .el-breadcrumb__item {
-    position: relative;
-    height: 20px;
-    background-color: var(--border-dark);
-    margin-right: 15px;
-    padding: 0 15px;
-    font-size: 12px;
-    cursor: pointer;
-    border-top-left-radius: 4px;
-    border-bottom-left-radius: 4px;
-
-    &:hover {
-      background-color: color-mix(
-        in srgb,
-        var(--primary-color) 20%,
-        transparent
-      );
-      .el-breadcrumb__inner {
-        color: var(--text-primary);
-      }
-      &::after {
-        border-left: 8px solid
-          color-mix(in srgb, var(--primary-color) 20%, transparent);
-      }
-    }
-
-    &::after {
-      content: '';
-      position: absolute;
-      right: -8px;
-      top: 0;
-      width: 0;
-      height: 20px;
-      border-top: 9px solid transparent;
-      border-bottom: 9px solid transparent;
-      border-left: 8px solid var(--border-dark);
-      z-index: 1;
-    }
-
-    &:last-child {
-      background-color: color-mix(
-        in srgb,
-        var(--primary-color) 20%,
-        transparent
-      );
-
-      border-top-right-radius: 4px;
-      border-bottom-right-radius: 4px;
-      .el-breadcrumb__inner {
-        color: var(--text-primary);
       }
 
       &::after {
-        display: none;
+        content: '';
+        position: absolute;
+        right: -8px;
+        top: 0;
+        width: 0;
+        height: 20px;
+        border-top: 9px solid transparent;
+        border-bottom: 9px solid transparent;
+        border-left: 8px solid var(--border-dark);
+        z-index: 1;
+      }
+
+      &:last-child {
+        background-color: color-mix(
+          in srgb,
+          var(--primary-color) 20%,
+          transparent
+        );
+
+        border-top-right-radius: 4px;
+        border-bottom-right-radius: 4px;
+        .el-breadcrumb__inner {
+          color: var(--text-primary);
+        }
+
+        &::after {
+          display: none;
+        }
       }
     }
-  }
 
-  .el-breadcrumb__separator {
-    display: none;
+    .el-breadcrumb__separator {
+      display: none;
+    }
   }
 }
 </style>

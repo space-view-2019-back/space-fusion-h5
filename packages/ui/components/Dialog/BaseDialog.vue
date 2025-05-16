@@ -52,6 +52,7 @@
       <!-- 右侧内容区域 -->
       <div class="right-container">
         <div class="right-header">
+          <slot name="right-header"></slot>
           <el-button link @click="toggleScreen" v-if="showFullScreen">
             <SvgIcon
               :icon-class="localIsScreen ? 'shrink' : 'expand'"

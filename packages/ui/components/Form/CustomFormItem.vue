@@ -16,7 +16,7 @@
     <Input
       v-bind="$attrs"
       :model-value="modelValue"
-      :disabled="disabled"
+      :disabled="disable"
       class="ml-auto max-w-1/2"
       v-if="formType === 'input'"
       @update:model-value="$emit('update:modelValue', $event)"
@@ -49,6 +49,15 @@
       />
       <div v-if="Array.isArray(modelValue)">
         <div
+          v-if="modelValue?.length"
+          @click="handleClick"
+          class="flex cursor-pointer flex-wrap items-center gap-[8px]"
+          :class="{ 'justify-end': !isMobile, 'justify-left': isMobile }"
+        >
+          <Tag effect="dark" v-for="item in modelValue" :key="item">
+            {{ userNicknameMap[item] }}
+          </Tag>
+          <!-- <div
           v-if="modelValue?.length > 6"
           class="justify-left flex cursor-pointer flex-wrap items-center gap-1"
           @click="handleClick"
@@ -81,12 +90,12 @@
         >
           <Tag effect="plain" v-for="item in modelValue" :key="item">
             {{ userNicknameMap[item] }}
-          </Tag>
+          </Tag> -->
         </div>
         <div v-else>
           <Tag
             v-if="!disable"
-            class="mr-2 cursor-pointer"
+            class="cursor-pointer"
             @click="handleClick"
             effect="plain"
           >
