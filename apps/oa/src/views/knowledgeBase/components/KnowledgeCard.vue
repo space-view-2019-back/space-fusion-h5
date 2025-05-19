@@ -35,7 +35,7 @@
         <div
           class="flex h-[40px] w-[40px] items-center justify-center rounded-[4px] bg-(--bg-page)"
         >
-          <svg-icon icon-class="叶子" size="26" color="var(--icon-primary)" />
+          <svg-icon icon-class="叶子" size="26" color="var(--icon-regular)" />
         </div>
       </div>
 
@@ -51,7 +51,7 @@
         <div
           class="flex h-[40px] w-[40px] items-center justify-center rounded-[4px] bg-(--bg-page)"
         >
-          <svg-icon icon-class="时间" size="26" color="var(--icon-primary)" />
+          <svg-icon icon-class="时间" size="26" color="var(--icon-regular)" />
         </div>
       </div>
       <div

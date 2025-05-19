@@ -179,7 +179,7 @@
 
       <Input
         v-model="input"
-        @keyup.enter="sendMessage"
+        @keydown="handleKeyUp"
         type="textarea"
         show-word-limit
         :autosize="{ minRows: 1, maxRows: 10 }"
@@ -526,6 +526,20 @@ function handleUpload() {
 
 function handleClear() {
   input.value = ''
+}
+
+function handleKeyUp(e: KeyboardEvent) {
+  // Shift + Enter 换行
+  if (e.key === 'Enter' && e.shiftKey) {
+    e.preventDefault()
+    input.value += '\n'
+    return
+  }
+  // Enter 发送消息
+  if (e.key === 'Enter') {
+    e.preventDefault()
+    sendMessage()
+  }
 }
 
 defineExpose({

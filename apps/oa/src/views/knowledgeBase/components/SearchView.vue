@@ -11,7 +11,7 @@
           >
             <Input
               v-model="input"
-              @keyup.enter="handleSearch"
+              @keydown="handleKeyUp"
               type="textarea"
               show-word-limit
               :autosize="{ minRows: 1, maxRows: 10 }"
@@ -166,10 +166,18 @@ const getContent = (content: string) => {
   return marked(content)
 }
 
-function sendMessage() {
-  const content = input.value.trim()
-  if (!content) return
-  input.value = ''
+function handleKeyUp(e: KeyboardEvent) {
+  // Shift + Enter 换行
+  if (e.key === 'Enter' && e.shiftKey) {
+    e.preventDefault()
+    input.value += '\n'
+    return
+  }
+  // Enter 发送消息
+  if (e.key === 'Enter') {
+    e.preventDefault()
+    handleSearch()
+  }
 }
 
 const dataBaseList = computed(() => {
