@@ -35,6 +35,7 @@
               required
               showType="dialog"
               prop="name"
+              :isMobile="AppStore.isMobile"
             />
 
             <CustomFormItem
@@ -72,6 +73,7 @@
               showType="dialog"
               prop="remark"
               autosize
+              :isMobile="AppStore.isMobile"
             />
           </Form>
         </div>
@@ -84,17 +86,12 @@
 import { Key, Setting, User } from '@element-plus/icons-vue'
 import { cloneDeep } from 'lodash-es'
 
-import { computed, defineEmits, onMounted, ref, watch } from 'vue'
+import { defineEmits, nextTick, onMounted, ref, watch } from 'vue'
 
-import type { FormInstance, FormRules } from 'element-plus'
-
-import { SvgIcon } from '@monorepo/svgIcon'
-import { BaseDialog, Button, CustomFormItem, Form } from '@monorepo/ui'
-
-import Avatar from '@/components/Avatar.vue'
+import { BaseDialog, CustomFormItem, Form } from '@monorepo/ui'
 
 import type { DatasetRecord } from '@/api/reg-dataset/types'
-import { useAppStore, useDataBaseStore } from '@/store'
+import { useAppStore, useDataBaseStore, useUserStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 
 import { useDataBase } from '../hooks/dataBase'
@@ -112,7 +109,9 @@ const emit = defineEmits<{
 
 const DBStore = useDataBaseStore()
 const AppStore = useAppStore()
-const { form, rules, formRef, submitTreatHandle, saveLoading } = useDataBase()
+const UserStore = useUserStore()
+const { form, rules, formRef, submitTreatHandle, saveLoading, resetForm } =
+  useDataBase()
 
 const _visible = ref(props.visible)
 watch(_visible, (newVal) => {
@@ -142,7 +141,6 @@ function onAdd() {
 
 onMounted(() => {
   eventbus.$on('knowledgeBaseEdit', (data: DatasetRecord) => {
-    console.log('knowledgeBaseEdit', data)
     if (data && data.id) {
       try {
         const _data = cloneDeep(data)
@@ -154,6 +152,14 @@ onMounted(() => {
       } catch (error) {
         console.log(error, 'error')
       }
+    } else {
+      resetForm()
+      // 默认登录人
+      nextTick(() => {
+        if (UserStore.userInfo && UserStore.userInfo.userId) {
+          form.value.collaboratorIdList = [UserStore.userInfo.userId]
+        }
+      })
     }
     _visible.value = true
   })

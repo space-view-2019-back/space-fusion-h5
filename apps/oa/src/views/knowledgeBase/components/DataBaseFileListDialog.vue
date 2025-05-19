@@ -25,7 +25,7 @@
               <Input v-model="name" size="small" />
             </FormLabel>
           </div>
-          <div>
+          <div v-if="dataBase.canEdit">
             <!-- <Button type="info" size="small">批量操作</Button> -->
             <Button type="info" size="small" @click="handleUploadFile">
               上传文件
@@ -112,6 +112,19 @@
                 </div>
               </template>
             </vxe-column>
+
+            <!-- 创建用户 -->
+            <vxe-column field="create_user" title="上传用户">
+              <template #default="{ row }">
+                <div class="text-sm text-(--text-primary)">
+                  {{
+                    DataBaseStore.userMap[row.createUserId]?.label ||
+                    row.create_user
+                  }}
+                </div>
+              </template>
+            </vxe-column>
+
             <vxe-column field="operation" title="操作">
               <template #default="{ row }">
                 <div class="btns">
@@ -141,6 +154,7 @@
                     size="small"
                     text
                     @click="handleDelete(row)"
+                    v-if="dataBase.canEdit"
                   >
                     <svg-icon
                       icon-class="remove"
@@ -232,6 +246,7 @@ import {
   parseRegDatasetFile,
 } from '@/api/reg-dataset'
 import { Doc } from '@/api/reg-dataset/types'
+import { useDataBaseStore } from '@/store/modules/DataBase'
 import eventbus from '@/utils/eventbus'
 
 import UploadFileDialog from './UploadFileDialog.vue'
@@ -246,6 +261,8 @@ const props = withDefaults(
 const emit = defineEmits<{
   (e: 'update:visible', visible: boolean): void
 }>()
+
+const DataBaseStore = useDataBaseStore()
 
 const _visible = ref(props.visible)
 watch(_visible, (newVal) => {
@@ -306,6 +323,7 @@ const dataBase = ref({
   id: '',
   name: '',
   datasetOutId: '',
+  canEdit: false,
 })
 onMounted(() => {
   eventbus.$on('knowledgeBaseFileListDialog', (data: any) => {
@@ -426,9 +444,6 @@ const handleDownload = async (row: Doc) => {
   }
 }
 
-:deep(.data-base-file-list-dialog) {
-  background-color: var(--fill-dark) !important;
-}
 :deep(.btns) {
   button {
     margin-left: 0;

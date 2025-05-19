@@ -238,16 +238,14 @@ export default {
       method: 'POST',
       url,
       data,
+      timeout: 1000 * 60 * 30, // 30分钟
       headers: {
         Accept: 'text/event-stream',
         'Cache-Control': 'no-cache',
         'X-Requested-With': 'XMLHttpRequest',
       },
-      responseType: 'stream',
       signal: controller.signal,
       onDownloadProgress: (progressEvent: any) => {
-        console.log(progressEvent, 'progressEvent')
-
         // 获取响应的文本数据
         const responseText = progressEvent.event.currentTarget.response || ''
 
@@ -291,9 +289,6 @@ export default {
                 origin: window.location.origin,
                 ports: [],
               }
-
-              console.log()
-
               // 触发消息回调
               if (onMessage) {
                 // @ts-ignore

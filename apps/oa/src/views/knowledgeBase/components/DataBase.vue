@@ -84,8 +84,11 @@ const getList = async () => {
     size: 10000,
   })
   if (res.status) {
-    tableList.value = res.info.records
-    DataBaseStore.setDataBaseList(res.info.records)
+    tableList.value = res.info.records.map((item) => ({
+      ...item,
+      _collaboratorIds: JSON.parse(item.collaboratorIds),
+    }))
+    DataBaseStore.setDataBaseList(tableList.value)
   }
   setTimeout(() => {
     loading.value = false
@@ -107,7 +110,7 @@ const { width, height } = useElementSize(container)
 
 const visible = ref(false)
 const addDataBase = () => {
-  visible.value = true
+  eventbus.$emit('knowledgeBaseEdit', {})
 }
 
 const isDataBaseFileListDialog = ref(false)

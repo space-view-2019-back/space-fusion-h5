@@ -11,7 +11,7 @@
         />
         <span class="ml-[8px] text-base">{{ data.name }}</span>
       </div>
-      <div class="btns">
+      <div class="btns" v-if="data.canEdit">
         <Button type="info" text @click.stop="handleEdit">
           <svg-icon icon-class="edit" size="20" color="var(--success-color)" />
         </Button>
@@ -61,12 +61,28 @@
 
     <div class="mt-[10px] flex h-[24px] items-center justify-between">
       <div class="h-[16px] text-xs">管理员</div>
-      <div v-if="data.createUserId">
-        <Avatar
-          :label="DataBaseStore.userNicknameMap[data.createUserId]"
-          :src="DataBaseStore.userMap[data.createUserId]?.key"
-          :size="24"
-        />
+      <div v-if="data.createUserId" class="flex items-center">
+        <div
+          v-for="(item, index) in data._collaboratorIds"
+          :key="item"
+          :class="{ hidden: index > 5 }"
+          class="h-[24px]"
+        >
+          <Avatar
+            :label="DataBaseStore.userNicknameMap[item]"
+            :src="DataBaseStore.userMap[item]?.key"
+            :size="24"
+            class="mr-[4px]"
+            v-if="index < 5"
+          />
+          <div
+            v-else
+            class="flex h-[24px] w-[24px] cursor-pointer items-center justify-center rounded-[4px] bg-(--fill-base) hover:bg-(--fill-dark)"
+            @click="handleEdit"
+          >
+            +{{ data._collaboratorIds.length - 5 }}
+          </div>
+        </div>
       </div>
     </div>
 
@@ -82,9 +98,7 @@
   </div>
 </template>
 <script setup lang="ts">
-import dayjs from 'dayjs'
-
-import { onMounted, ref } from 'vue'
+import { ref } from 'vue'
 
 import { ElMessage } from 'element-plus'
 
@@ -98,7 +112,6 @@ import { useDataBaseStore } from '@/store/modules/DataBase'
 import eventbus from '@/utils/eventbus'
 
 const DataBaseStore = useDataBaseStore()
-
 const props = defineProps<{ data: any }>()
 
 const handleEdit = () => {

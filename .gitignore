@@ -31,8 +31,6 @@ dist-ssr
 **/components.d.ts
 
 # Environment files
-.env.development
-**/.env.development
 
 # Package manager files
 pnpm-lock.yaml

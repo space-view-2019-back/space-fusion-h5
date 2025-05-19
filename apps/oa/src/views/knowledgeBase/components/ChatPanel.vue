@@ -216,10 +216,11 @@ async function handleSendMessage(content: string) {
           if (response.data) {
             const { code, data } = response.data
 
+            console.log(data, 'data')
+
             if (code === 0 && typeof data === 'object') {
               // 获取回答内容，去除 <think> 标签
               const answer = data.answer
-              console.log('AI 回答:', answer)
               // 判断最后一个消息是否结束
               const lastMessage =
                 sessionChat.messages[sessionChat.messages.length - 1]

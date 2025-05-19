@@ -5,7 +5,7 @@ export interface SaveRagDatasetDTO {
   /**
    * 协作人idList
    */
-  collaboratorIdList?: number[]
+  collaboratorIdList?: number[] | string[]
   /**
    * 协作人ids，不需要传
    */
@@ -25,7 +25,7 @@ export interface SaveRagDatasetDTO {
   /**
    * 查看人idList
    */
-  viewerIdList?: number[]
+  viewerIdList?: number[] | string[]
   /**
    * 查看人ids，不需要传
    */
@@ -134,6 +134,7 @@ export interface getRegDatasetListRes {
   optimizeJoinOfCountSql: boolean
   maxLimit: number
   countId: string
+  isCanEdit: boolean
 }
 
 export interface DatasetRecord {
