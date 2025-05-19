@@ -30,7 +30,11 @@ export const useDataBase = () => {
         saveLoading.value = true
         saveRegDataset(form.value).then((res) => {
           if (res.code === 200) {
-            ElMessage.success('创建成功')
+            if (form.value.id) {
+              ElMessage.success('保存成功')
+            } else {
+              ElMessage.success('创建成功')
+            }
             fun?.()
             resetForm()
             eventbus.$emit('getRegDatasetList')

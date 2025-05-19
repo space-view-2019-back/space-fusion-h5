@@ -2,7 +2,7 @@
   <div class="flex h-full w-[240px] flex-col rounded-[12px] bg-(--fill-light)">
     <!-- 顶部：标题和新增按钮 -->
     <div class="flex items-center justify-between p-4">
-      <span class="text-sm font-bold">会话列表</span>
+      <span class="text-base font-bold">会话列表</span>
       <button
         @click="addConversation"
         class="flex h-8 w-8 items-center justify-center rounded-full"

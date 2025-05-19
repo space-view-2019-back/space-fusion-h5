@@ -1,10 +1,6 @@
 <template>
   <div class="preview-container">
-    <Drawer
-      :title="previewData + ' 在线预览'"
-      v-model="_visible"
-      class="preview-file !w-[100%]"
-    >
+    <Drawer :title="_title" v-model="_visible" class="preview-file !w-[100%]">
       <div class="h-full w-full" v-if="!isMobileDevice()">
         <div class="h-full" v-if="showType === 'pdf'">
           <PDFPreview
@@ -66,6 +62,10 @@ const props = defineProps({
     type: String,
     default: 'docx',
   },
+  title: {
+    type: String,
+    default: '',
+  },
 })
 
 const _visible = ref(props.visible)
@@ -119,6 +119,18 @@ const showType = computed(() => {
   return props.defaultType
 })
 
+const _title = computed(() => {
+  if (props.title) {
+    return props.title
+  }
+
+  if (props.previewData.includes('blob')) {
+    return props.defaultType + ' 在线预览'
+  }
+
+  return props.previewData + ' 在线预览'
+})
+
 const loading = ref(true) // loading效果
 
 const previewPDF = async (url: string) => {
@@ -145,6 +157,7 @@ const onLoaded = (pdfApp: any) => {
 <style lang="scss">
 .preview-file {
   .el-drawer__header {
+    padding: 10px;
     margin-bottom: 0;
     word-break: break-all;
     word-wrap: break-word;

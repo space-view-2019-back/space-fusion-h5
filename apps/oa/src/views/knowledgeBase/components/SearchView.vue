@@ -53,7 +53,7 @@
           </div>
 
           <div
-            class="mt-[10px] max-h-[calc(100%-70px)] overflow-y-auto"
+            class="mt-[10px] max-h-[calc(100%-85px)] overflow-y-auto"
             v-if="searchList"
           >
             <div
@@ -69,11 +69,12 @@
                 >
                   <div
                     v-html="getContent(item.content)"
+                    class="text-sm text-(--text-primary)"
                     style="white-space: pre-wrap"
                   ></div>
                   <template #reference>
                     <div
-                      class="content-item line-clamp-2 inline-block overflow-hidden text-ellipsis"
+                      class="content-item line-clamp-2 inline-block overflow-hidden text-sm text-ellipsis text-(--text-primary)"
                       v-html="item.highlight"
                     ></div>
                   </template>
@@ -82,7 +83,7 @@
 
               <div
                 class="mt-[10px] inline-flex cursor-pointer items-center rounded-[8px] bg-(--fill-dark) p-[12px] text-gray-500"
-                @click="handleDownload(item)"
+                @click="handlePreview(item)"
               >
                 <svg-icon
                   :icon-class="getIcon(item.document_keyword)"
@@ -90,9 +91,20 @@
                   color="var(--icon-primary)"
                 />
                 <div class="ml-[12px]">
-                  <div>
+                  <div class="text-sm text-(--text-primary)">
                     {{ item.document_keyword }}
                   </div>
+                </div>
+
+                <div class="ml-[12px]">
+                  <Button
+                    class="rounded-lg text-center"
+                    @click.stop="handleDownload(item)"
+                    circle
+                    text
+                  >
+                    <el-icon><Download /></el-icon>
+                  </Button>
                 </div>
               </div>
             </div>
@@ -101,7 +113,7 @@
               class="mt-[10px] flex justify-center"
               v-if="!searchList.chunks.length && !loading"
             >
-              <span class="text-gray-500">
+              <span class="text-sm text-(--text-primary)">
                 没有找到相关内容，请重新输入或选择其他知识库
               </span>
             </div>
@@ -114,12 +126,13 @@
       v-model:visible="previewVisible"
       :previewData="previewUrl"
       :defaultType="previewType"
+      :title="previewTitle"
     />
   </div>
 </template>
 
 <script setup lang="ts">
-import { Close, Loading } from '@element-plus/icons-vue'
+import { Close, Download, Loading } from '@element-plus/icons-vue'
 import { marked } from 'marked'
 
 import { computed, defineEmits, defineExpose, nextTick, ref, watch } from 'vue'
@@ -212,7 +225,8 @@ const getIcon = (type: string) => {
 const previewUrl = ref('')
 const previewVisible = ref(false)
 const previewType = ref('pdf')
-const handleDownload = async (item: any) => {
+const previewTitle = ref('')
+const handlePreview = async (item: any) => {
   const res: any = await downloadRegDatasetFile({
     fileOutId: item.document_id,
   })
@@ -223,6 +237,18 @@ const handleDownload = async (item: any) => {
 
   const type = getIcon(item.document_keyword)
   previewType.value = type
+  previewTitle.value = item.document_keyword
+}
+
+const handleDownload = async (item: any) => {
+  const res: any = await downloadRegDatasetFile({
+    fileOutId: item.document_id,
+  })
+  const url = window.URL.createObjectURL(new Blob([res.data]))
+  const a = document.createElement('a')
+  a.href = url
+  a.download = item.document_keyword
+  a.click()
 }
 </script>
 

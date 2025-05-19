@@ -1,5 +1,5 @@
 <template>
-  <div class="knowledge-base-container">
+  <div class="knowledge-base-container text-sm">
     <Tabs v-model="activeTab" class="h-full">
       <TabPane label="知识库" name="knowledgeBase" class="h-full">
         <DataBase class="p-[8px]" />

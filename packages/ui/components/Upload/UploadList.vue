@@ -137,11 +137,11 @@ const handleClose = (item: UploadUserFile) => {
     &::-webkit-scrollbar {
       width: 10px !important;
       height: 10px !important;
-      background-color: #1c1e23;
+      background-color: var(--form-label);
     }
 
     &::-webkit-scrollbar-thumb {
-      background: #525252 !important;
+      background: var(--form-border) !important;
       border-radius: 10px;
     }
 

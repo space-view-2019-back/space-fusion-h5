@@ -444,6 +444,14 @@ const handleDownload = async (row: Doc) => {
   }
 }
 
+:deep(.data-base-file-list-dialog) {
+  &.custom-dialog-full-screen {
+    .el-dialog {
+      border-radius: 0 !important;
+    }
+  }
+}
+
 :deep(.btns) {
   button {
     margin-left: 0;

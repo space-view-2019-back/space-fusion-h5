@@ -141,19 +141,22 @@ function onAdd() {
 
 onMounted(() => {
   eventbus.$on('knowledgeBaseEdit', (data: DatasetRecord) => {
+    resetForm()
+    _visible.value = true
     if (data && data.id) {
-      try {
-        const _data = cloneDeep(data)
-        // @ts-ignore
-        _data.collaboratorIdList = JSON.parse(_data.collaboratorIds)
-        // @ts-ignore
-        _data.viewerIdList = JSON.parse(_data.viewerIds)
-        form.value = _data
-      } catch (error) {
-        console.log(error, 'error')
-      }
+      nextTick(() => {
+        try {
+          const _data = cloneDeep(data)
+          // @ts-ignore
+          _data.collaboratorIdList = JSON.parse(_data.collaboratorIds)
+          // @ts-ignore
+          _data.viewerIdList = JSON.parse(_data.viewerIds)
+          form.value = _data
+        } catch (error) {
+          console.log(error, 'error')
+        }
+      })
     } else {
-      resetForm()
       // 默认登录人
       nextTick(() => {
         if (UserStore.userInfo && UserStore.userInfo.userId) {
@@ -161,7 +164,6 @@ onMounted(() => {
         }
       })
     }
-    _visible.value = true
   })
 })
 </script>
@@ -173,6 +175,14 @@ onMounted(() => {
 }
 .permission-dialog {
   color: var(--text-primary);
+}
+
+:deep(.add-or-update-data-base-dialog) {
+  &.custom-dialog-full-screen {
+    .el-dialog {
+      border-radius: 0 !important;
+    }
+  }
 }
 
 #add-or-update-data-base-dialog {

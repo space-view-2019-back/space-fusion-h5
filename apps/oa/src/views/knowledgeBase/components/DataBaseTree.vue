@@ -3,7 +3,7 @@
     class="flex h-full w-[240px] flex-col rounded-[12px] bg-(--fill-light)"
     ref="dataBaseTreeRef"
   >
-    <div class="h-[48px] p-[12px] text-sm font-bold">知识库列表</div>
+    <div class="h-[48px] p-[12px] text-base font-bold">知识库列表</div>
     <TreeV2
       style="max-width: 600px"
       :data="DataBaseStore.dataBaseList"

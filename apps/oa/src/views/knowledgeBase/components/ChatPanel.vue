@@ -213,10 +213,9 @@ async function handleSendMessage(content: string) {
       onMessage: (response) => {
         if (!sessionChat) return
         try {
+          console.log(response.data, 'response.data')
           if (response.data) {
             const { code, data } = response.data
-
-            console.log(data, 'data')
 
             if (code === 0 && typeof data === 'object') {
               // 获取回答内容，去除 <think> 标签

@@ -2,7 +2,7 @@
   <div class="h-full" ref="container">
     <div class="">
       <div class="mb-[8px] flex h-[56px] items-center">
-        <span class="title flex-1 font-bold">知识库管理</span>
+        <span class="title flex-1 text-base font-bold">知识库管理</span>
         <Button class="font-bold" circle @click="addDataBase">
           <el-icon><Plus /></el-icon>
         </Button>
@@ -118,7 +118,7 @@ const isDataBaseFileListDialog = ref(false)
 
 <style scoped lang="scss">
 .title {
-  font-size: var(--text-14);
+  font-size: var(--text-16);
   line-height: 56px;
 }
 

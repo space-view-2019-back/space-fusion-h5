@@ -35,14 +35,16 @@
           <div>
             <div
               v-if="getThink(msg.content)"
-              class="rounded-lg px-[10px] py-[6px]"
+              class="rounded-t-lg bg-(--reply-color) px-[10px] py-[6px]"
             >
-              <span class="text-(--text-placeholder)">
+              <div
+                class="border-l-[2px] border-(--form-border) pl-[10px] text-(--text-placeholder)"
+              >
                 {{ getThink(msg.content) }}
-              </span>
+              </div>
             </div>
             <div
-              class="rounded-lg bg-(--reply-color) px-[10px] py-[6px]"
+              class="rounded-b-lg bg-(--reply-color) px-[10px] py-[6px]"
               v-if="getContent(msg.content)"
               :id="`content-${msg.id}`"
               style="white-space: pre-wrap"
@@ -280,8 +282,6 @@ watch([() => messages.value], () => {
 const copyText = ref('')
 
 const loading = computed(() => {
-  console.log(props.msgs, 'props.msgs')
-
   if (props.msgs.length > 0) {
     const _msg = props.msgs[props.msgs.length - 1]
     if (_msg.role === 'ai' && !_msg?.isEnd) {
@@ -382,120 +382,118 @@ function removeReferences(text: string): string {
   // // 替换为 <span>数字</span>
   // return text.replace(
   //   regex,
-  //   // '<span id="chat-popover-$1" class="chat-popover-btn" onclick="handlePopover($1)">$1</span>'
-  //   '<span  ref="testRef"  v-click-outside="onClickOutside">$1</span>'
+  //   '<span  class="chat-popover-btn" onclick="handlePopover($1)">$1</span>'
   // )
 }
 
-// // @ts-ignore
-// window.handlePopover = function (id, event) {
-//   // 阻止事件冒泡
-//   if (event) {
-//     event.preventDefault()
-//     event.stopPropagation()
-//   }
+// @ts-ignore
+window.handlePopover = function (id, event) {
+  console.log(id, '--event--')
+  console.log(event, '--event--')
 
-//   // 移除之前可能存在的弹窗
-//   const existingPopover = document.getElementById('chat-popover')
-//   if (existingPopover) {
-//     document.body.removeChild(existingPopover)
-//     return // 如果点击同一个元素，则只是关闭弹窗
-//   }
+  // 阻止事件冒泡
+  if (event) {
+    event.preventDefault()
+    event.stopPropagation()
+  }
 
-//   const target = document.getElementById(`chat-popover-${id}`)
-//   if (!target) return
+  // 移除之前可能存在的弹窗
+  const existingPopover = document.getElementById('chat-popover')
+  if (existingPopover) {
+    document.body.removeChild(existingPopover)
+    return // 如果点击同一个元素，则只是关闭弹窗
+  }
 
-//   // 创建弹窗元素
-//   const popover = document.createElement('div')
-//   popover.id = 'chat-popover'
-//   popover.style.position = 'absolute'
-//   popover.style.backgroundColor = 'white'
-//   popover.style.border = '1px solid #ddd'
-//   popover.style.borderRadius = '12px'
-//   popover.style.padding = '8px'
-//   popover.style.boxShadow = '0 2px 10px rgba(0,0,0,0.2)'
-//   popover.style.zIndex = '1000'
-//   popover.style.minWidth = '150px'
-//   popover.style.maxWidth = '300px'
-//   popover.style.textAlign = 'center'
-//   popover.innerHTML = `<div>ID: ${id} 的弹窗内容</div>`
+  const target = document.getElementById(`chat-popover-${id}`)
+  if (!target) return
 
-//   // 添加到body
-//   document.body.appendChild(popover)
+  // 创建弹窗元素
+  const popover = document.createElement('div')
+  popover.id = 'chat-popover'
+  popover.style.position = 'absolute'
+  popover.style.backgroundColor = 'white'
+  popover.style.border = '1px solid #ddd'
+  popover.style.borderRadius = '12px'
+  popover.style.padding = '8px'
+  popover.style.boxShadow = '0 2px 10px rgba(0,0,0,0.2)'
+  popover.style.zIndex = '1000'
+  popover.style.minWidth = '150px'
+  popover.style.maxWidth = '300px'
+  popover.style.textAlign = 'center'
+  popover.innerHTML = `<div>ID: ${id} 的弹窗内容</div>`
 
-//   // 计算位置 - 在元素的中上方
-//   const rect = target.getBoundingClientRect()
+  // 添加到body
+  document.body.appendChild(popover)
 
-//   // 先添加到DOM，这样才能获取其实际宽度
-//   document.body.appendChild(popover)
-//   const popoverWidth = popover.offsetWidth
-//   const popoverHeight = popover.offsetHeight
+  // 计算位置 - 在元素的中上方
+  const rect = target.getBoundingClientRect()
 
-//   // 计算居中位置
-//   let leftPos = rect.left + rect.width / 2 - popoverWidth / 2
-//   let topPos = rect.top - popoverHeight - 10 // 在元素上方10px
+  // 先添加到DOM，这样才能获取其实际宽度
+  document.body.appendChild(popover)
+  const popoverWidth = popover.offsetWidth
+  const popoverHeight = popover.offsetHeight
 
-//   // 确保弹窗不会超出视口边界
-//   if (leftPos < 10) leftPos = 10
-//   if (leftPos + popoverWidth > window.innerWidth - 10) {
-//     leftPos = window.innerWidth - popoverWidth - 10
-//   }
+  // 计算居中位置
+  let leftPos = rect.left + rect.width / 2 - popoverWidth / 2
+  let topPos = rect.top - popoverHeight - 10 // 在元素上方10px
 
-//   // 如果上方空间不足，则显示在元素下方
-//   if (topPos < 10) {
-//     topPos = rect.bottom + 10
-//   }
+  // 确保弹窗不会超出视口边界
+  if (leftPos < 10) leftPos = 10
+  if (leftPos + popoverWidth > window.innerWidth - 10) {
+    leftPos = window.innerWidth - popoverWidth - 10
+  }
 
-//   popover.style.left = `${leftPos}px`
-//   popover.style.top = `${topPos}px`
+  // 如果上方空间不足，则显示在元素下方
+  if (topPos < 10) {
+    topPos = rect.bottom + 10
+  }
 
-//   // 添加小箭头指向目标元素
-//   const arrow = document.createElement('div')
-//   arrow.style.position = 'absolute'
-//   arrow.style.width = '12px'
-//   arrow.style.height = '12px'
-//   arrow.style.backgroundColor = 'white'
-//   arrow.style.transform = 'rotate(45deg)'
-//   arrow.style.boxShadow = '1px 1px 1px rgba(0,0,0,0.1)'
+  popover.style.left = `${leftPos}px`
+  popover.style.top = `${topPos}px`
 
-//   // 箭头位置根据弹窗在元素上方还是下方决定
-//   if (topPos <= rect.top) {
-//     // 弹窗在上方，箭头在下方
-//     arrow.style.bottom = '-6px'
-//     arrow.style.left = `${popoverWidth / 2 - 6}px`
-//     arrow.style.boxShadow = '1px 1px 1px rgba(0,0,0,0.1)'
-//   } else {
-//     // 弹窗在下方，箭头在上方
-//     arrow.style.top = '-6px'
-//     arrow.style.left = `${popoverWidth / 2 - 6}px`
-//     arrow.style.boxShadow = '-1px -1px 1px rgba(0,0,0,0.1)'
-//   }
+  // 添加小箭头指向目标元素
+  const arrow = document.createElement('div')
+  arrow.style.position = 'absolute'
+  arrow.style.width = '12px'
+  arrow.style.height = '12px'
+  arrow.style.backgroundColor = 'white'
+  arrow.style.transform = 'rotate(45deg)'
+  arrow.style.boxShadow = '1px 1px 1px rgba(0,0,0,0.1)'
 
-//   popover.appendChild(arrow)
+  // 箭头位置根据弹窗在元素上方还是下方决定
+  if (topPos <= rect.top) {
+    // 弹窗在上方，箭头在下方
+    arrow.style.bottom = '-6px'
+    arrow.style.left = `${popoverWidth / 2 - 6}px`
+    arrow.style.boxShadow = '1px 1px 1px rgba(0,0,0,0.1)'
+  } else {
+    // 弹窗在下方，箭头在上方
+    arrow.style.top = '-6px'
+    arrow.style.left = `${popoverWidth / 2 - 6}px`
+    arrow.style.boxShadow = '-1px -1px 1px rgba(0,0,0,0.1)'
+  }
 
-//   // 点击其他地方关闭弹窗
-//   const closePopover = function (e: any) {
-//     const popoverElement = document.getElementById('chat-popover')
-//     if (
-//       popoverElement &&
-//       !popoverElement.contains(e.target) &&
-//       e.target.id !== `chat-popover-${id}`
-//     ) {
-//       document.body.removeChild(popoverElement)
-//       document.removeEventListener('click', closePopover)
-//     }
-//   }
+  popover.appendChild(arrow)
 
-//   // 延迟添加事件监听，以防止立即触发
-//   setTimeout(() => {
-//     document.addEventListener('click', closePopover)
-//   }, 1000)
-// }
+  // 点击其他地方关闭弹窗
+  const closePopover = function (e: any) {
+    const popoverElement = document.getElementById('chat-popover')
+    if (
+      popoverElement &&
+      !popoverElement.contains(e.target) &&
+      e.target.id !== `chat-popover-${id}`
+    ) {
+      document.body.removeChild(popoverElement)
+      document.removeEventListener('click', closePopover)
+    }
+  }
 
-// const str = cleanedText.replace(
-//   /##0\$\$/g,
-//   "[component:Popover data={id:123, name:'高级笔记本', price:9999, features:['8GB内存','512GB存储']} inStock=true]"
-// )
+  // 延迟添加事件监听，以防止立即触发
+  setTimeout(() => {
+    document.addEventListener('click', closePopover)
+  }, 1000)
+}
+
 const getContent = (content: string) => {
   const cleanedText = content.replace(/<think>[\s\S]*?<\/think>/g, '')
   if (cleanedText) {

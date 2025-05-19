@@ -5,7 +5,8 @@
       v-model:visible="_visible"
       :showFullScreen="true"
       :isFullScreen="false"
-      customClass="upload-file-dialog "
+      customClass="upload-file-dialog"
+      append-to-body
       @confirm="handleUploadFile"
       @close="handleClose"
     >
@@ -117,64 +118,34 @@ const handleClose = () => {
 }
 </script>
 
-<style scoped lang="scss">
-:deep(.custom-dialog) {
-  .right-footer {
-    display: none !important;
-  }
-  .right-container {
-    padding: 31px 64px;
-
-    background: var(--form-label);
-  }
-  .left-container {
-    display: none;
-  }
-}
-
-:deep(.btns) {
-  button {
-    margin-left: 0;
-  }
-}
-
-:deep(.upload-file-dialog) {
-  width: 50%;
-  height: 70%;
-  right: auto;
-  bottom: auto;
-  transform: translate(50%, 20%);
-  background: var(--fill-dark);
-
-  .right-container,
-  .el-dialog,
-  .el-overlay-dialog,
-  .el-dialog__body {
-    width: 100% !important;
-    height: 100% !important;
-  }
-
+<style lang="scss">
+.upload-file-dialog {
   &.custom-dialog-full-screen {
-    width: 100% !important;
-    height: 100% !important;
-    right: 0;
-    bottom: 0;
-    transform: translate(0, 0);
-  }
-  &.custom-dialog {
-    .right-footer {
-      display: flex !important;
+    .el-dialog {
+      border-radius: 0 !important;
+    }
 
-      button {
-        margin-right: 0 !important;
-        background: var(--fill-base) !important;
-      }
+    .upload-list {
+      max-height: 50vh;
     }
   }
-}
-:deep(.el-overlay-dialog) {
-  height: 100%;
-  right: auto;
-  bottom: auto;
+  &.custom-dialog {
+    .upload-list {
+      max-height: 30vh;
+    }
+    .right-footer {
+      // display: none !important;
+      button {
+        margin-right: 0 !important;
+      }
+    }
+    .right-container {
+      padding: 31px 64px;
+      background: var(--form-label);
+    }
+    .left-container {
+      display: none;
+    }
+  }
 }
 </style>
