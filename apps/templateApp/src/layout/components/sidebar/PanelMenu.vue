@@ -199,7 +199,7 @@ const setCurrent = (parent: AuthMenuItem, child: Resource, isJump: boolean) => {
   }
 
   .module-active {
-    background-color: var(--fill-base) !important;
+    background-color: var(--form-border) !important;
 
     .module-name {
       color: var(--text-primary);
@@ -251,7 +251,7 @@ const setCurrent = (parent: AuthMenuItem, child: Resource, isJump: boolean) => {
 
     .active-grouping-item {
       color: var(--text-primary) !important;
-      background-color: var(--fill-base) !important;
+      background-color: var(--form-border) !important;
       border-radius: 4px;
     }
   }
