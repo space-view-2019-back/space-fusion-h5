@@ -28,8 +28,8 @@
         />
       </div>
       <Button
+        class="ml-auto"
         type="primary"
-        class="save-button"
         :loading="loading"
         @click="updateProject"
       >
@@ -39,8 +39,8 @@
     <!-- body -->
     <div class="flex h-[calc(100%-56px)] items-stretch">
       <!-- 卫星选择 -->
-      <div class="flex h-full w-[260px] flex-col">
-        <div class="h-10 rounded-tl-lg bg-[#3d3c40] text-center leading-10">
+      <div class="flex h-full w-[360px] flex-col">
+        <div class="h-10 rounded-tl-lg bg-(--bg-page) text-center leading-10">
           卫星选择
         </div>
         <div class="flex-1 overflow-y-auto px-2 py-4">
@@ -49,7 +49,7 @@
             :key="item.key"
             class="mb-2 h-10 cursor-pointer rounded-lg border text-center leading-10 tracking-wider text-[#e7eff9]"
             :class="{
-              'border-[#a9dfd8]': item.key === currentSatelliteKey,
+              'border-(--primary-color)': item.key === currentSatelliteKey,
               'border-transparent': item.key !== currentSatelliteKey,
             }"
             @click="changeCurrentSatellite(item.key)"
@@ -59,9 +59,9 @@
         </div>
       </div>
       <!-- 遥测权限 -->
-      <div class="flex flex-1 flex-col bg-[#1c1e23]">
-        <div class="h-10 bg-[#38373b] text-center leading-10">遥测权限</div>
-        <div class="flex h-[calc(100%-40px)] flex-1 bg-[#232227]">
+      <div class="flex flex-1 flex-col bg-(--bg-page)">
+        <div class="h-10 bg-(--bg-page) text-center leading-10">遥测权限</div>
+        <div class="flex h-[calc(100%-40px)] flex-1">
           <div
             class="project-table-container my-2 flex-1 overflow-y-auto"
             v-loading="telemetryLoading"
@@ -93,19 +93,16 @@
           </div>
           <!-- 分割线 -->
           <div
-            class="relative top-[38px] h-[calc(100%-76px)] w-1 rounded-lg bg-[#1c1e23]"
+            class="relative top-[38px] h-[calc(100%-76px)] w-1 rounded-lg bg-(--fill-dark)"
           ></div>
         </div>
       </div>
       <!-- 遥控权限 -->
-      <div class="flex flex-1 flex-col bg-[#232227]">
-        <div class="h-10 rounded-tr-lg bg-[#38373b] text-center leading-10">
+      <div class="flex flex-1 flex-col bg-(--bg-page)">
+        <div class="h-10 rounded-tr-lg bg-(--bg-page) text-center leading-10">
           遥控权限
         </div>
-        <div
-          class="my-2 flex-1 overflow-y-auto bg-[#232227]"
-          v-loading="commandLoading"
-        >
+        <div class="my-2 flex-1 overflow-y-auto" v-loading="commandLoading">
           <vxe-table
             ref="commandRef"
             class="px-4"
@@ -133,12 +130,12 @@
         </div>
       </div>
       <!-- 菜单资源权限 -->
-      <div class="ml-2 flex flex-[1.5] flex-col bg-[#232227]">
-        <div class="h-10 rounded-lg bg-[#38373b] text-center leading-10">
+      <div class="ml-2 flex flex-[1.5] flex-col bg-(--bg-page)">
+        <div class="h-10 rounded-lg bg-(--bg-page) text-center leading-10">
           菜单资源权限
         </div>
         <div
-          class="my-2 flex-1 overflow-y-auto bg-[#232227]"
+          class="my-2 flex-1 overflow-y-auto bg-(--bg-page)"
           v-loading="resourceLoading"
         >
           <vxe-table
@@ -220,6 +217,7 @@ const selectedSatellites = ref<Item[]>([])
 
 const appStore = useAppStore()
 const projectStore = useProject()
+const systemId = computed(() => appStore.selectSystemId || appStore.systemId)
 
 const loading = ref(false)
 const groupId = computed(() => projectStore.currentGroup!.id)
@@ -272,7 +270,7 @@ const changeGroup = async (e: string) => {
   // 回显卫星选择框和项目名
   showSelectedSatellites()
   // 设置当前卫星，并设置回显
-  const satelliteId = selectedSatellites.value[0]!.key
+  const satelliteId = selectedSatellites.value[0]?.key
   await changeCurrentSatellite(satelliteId)
 }
 /**
@@ -374,7 +372,7 @@ onMounted(async () => {
   }
 
   const query = {
-    systemId: appStore.systemId,
+    systemId: systemId.value,
     teamId,
     satelliteIds,
     satelliteId,
@@ -755,17 +753,8 @@ const getList = (
 </script>
 
 <style lang="scss" scoped>
-.save-button {
-  padding: 2px;
-  margin-left: auto;
-  color: #1c1e23 !important;
-  background-color: #a9dfd8 !important;
-  border-color: #dcdfe6 !important;
-}
-
 :deep(.vxe-table) {
   background-color: transparent !important;
-  border-color: 1px solid #f00 !important;
 
   .vxe-header--row {
     background-color: transparent !important;

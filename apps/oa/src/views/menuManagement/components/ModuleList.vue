@@ -1,12 +1,12 @@
 <template>
   <div class="flex w-[440px] flex-col">
-    <div class="my-2 flex h-10 items-center">
+    <div class="mx-3 my-2 flex h-10 items-center">
       <span class="text-base text-(--text-primary)">模块</span>
       <Button
         class="ml-2"
         @click="addModule"
         link
-        v-auth="['新增或更新模块', useRoute()]"
+        v-auth="['新增或更新模块', route]"
       >
         <svg-icon icon-class="plus" size="14px" color="var(--icon-primary)" />
       </Button>
@@ -25,7 +25,7 @@
           class="ml-4"
           :icon="item.icon"
           :active="item.id === currentModuleId"
-          :disabled="!!!hasAuth('新增或更新模块', useRoute())"
+          :disabled="!!!hasAuth('新增或更新模块', route)"
           @select-icon="selectIcon($event, item.id)"
         />
 
@@ -53,7 +53,7 @@
             </Button>
 
             <EditableText
-              :disabled="!!!hasAuth('新增或更新模块', useRoute())"
+              :disabled="!!!hasAuth('新增或更新模块', route)"
               :isTextarea="false"
               v-model="item.name"
               :id="item.id"
@@ -74,12 +74,15 @@
                 </div>
               </template>
             </EditableText>
-            <Popconfirm title="确认删除?" @confirm="delConfirm(item)">
+            <Popconfirm
+              title="确认删除?"
+              v-auth="['删除', route]"
+              @confirm="delConfirm(item)"
+            >
               <template #reference>
                 <Button
                   link
                   class="menu-btn"
-                  v-auth="['删除', useRoute()]"
                   v-tooltip.top="'删除模块'"
                   @click.stop
                 >
@@ -91,7 +94,7 @@
           <EditableText
             :isTextarea="true"
             v-model="item.description"
-            :disabled="!!!hasAuth('新增或更新模块', useRoute())"
+            :disabled="!!!hasAuth('新增或更新模块', route)"
             :id="item.id"
             field="description"
             @save="save"
@@ -138,7 +141,7 @@ import { useRoute } from 'vue-router'
 import { SvgIcon } from '@monorepo/svgIcon'
 import { Button, EditableText, Popconfirm, SvgUpload } from '@monorepo/ui'
 
-import { DirItem, SystemTypeEnum } from '@/api/sat-basic/types/ResourceTypes'
+import { DirItem } from '@/api/sat-basic/types/ResourceTypes'
 import { hasAuth } from '@/directive/vAuth'
 import eventbus from '@/utils/eventbus'
 
@@ -160,6 +163,8 @@ const emit = defineEmits([
   'updateModule',
   'changeSort',
 ])
+
+const route = useRoute()
 
 /**
  * 节点拖拽
@@ -218,19 +223,6 @@ const handleClick = (item: any) => {
 
 const addModule = () => {
   emit('addModule')
-}
-
-const handleSystemType = (item: DirItem) => {
-  if (item.systemType === SystemTypeEnum.SAT_MANGER) {
-    item.systemType = SystemTypeEnum.DATA_PLATFORM
-  } else {
-    item.systemType = SystemTypeEnum.SAT_MANGER
-  }
-  emit('updateModule', {
-    id: item.id,
-    field: 'systemType',
-    value: item.systemType,
-  })
 }
 
 const delConfirm = (item: any) => {

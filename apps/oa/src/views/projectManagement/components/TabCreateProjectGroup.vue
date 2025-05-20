@@ -308,14 +308,15 @@ interface Node {
 const appStore = useAppStore()
 const projectStore = useProject()
 
+const systemId = computed(() => appStore.selectSystemId || appStore.systemId)
+
 /**
  * 是否与卫星相关
  * 1-相关，0-不相关，2-卫星分系统
  */
 const relatedSatellite = computed(() => {
   return !(
-    appStore.systemList.find((i) => i.id === appStore.systemId)?.relatedType ===
-    1
+    appStore.systemList.find((i) => i.id === systemId.value)?.relatedType === 1
   )
 })
 
@@ -430,7 +431,7 @@ const getResourceList = async () => {
     assignType = AssignTypeEnum.TEAM_QUERY
   }
   const query = {
-    systemId: appStore.systemId,
+    systemId: systemId.value,
     teamId: teamId,
     satelliteIds,
     satelliteId,
@@ -577,7 +578,7 @@ const getPermission = async (permissionType: PermissionTypeEnum) => {
 
   const query = {
     teamId,
-    systemId: appStore.systemId,
+    systemId: systemId.value,
     satelliteIds,
     satelliteId, // satelliteIds的第一项
     assignType,
@@ -873,7 +874,7 @@ const createProject = async () => {
       satelliteId: '',
     }))
   const data = {
-    systemId: appStore.systemId,
+    systemId: systemId.value,
     paramMap,
     insMap,
     resourceList,

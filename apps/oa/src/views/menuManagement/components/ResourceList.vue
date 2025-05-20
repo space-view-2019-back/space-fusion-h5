@@ -1,14 +1,14 @@
 <template>
   <div class="flex flex-1 rounded-r-2xl bg-(--fill-base)">
-    <div class="my-2 h-[calc(100%-16px)] w-1 bg-(--fill-dark)"></div>
+    <div class="my-2 h-[calc(100%-16px)] w-1 bg-(--bg-page)"></div>
     <div class="flex-1 p-2">
-      <div class="flex h-10 items-center">
+      <div class="mx-3 flex h-10 items-center">
         <span class="text-base text-(--icon-primary)">资源</span>
         <Button
           class="ml-2"
           circle
           @click="addResource"
-          v-auth="['新增或更新资源', useRoute()]"
+          v-auth="['新增或更新资源', route]"
         >
           <svg-icon icon-class="plus" size="14px" color="var(--text-primary)" />
         </Button>
@@ -66,6 +66,8 @@ defineProps({
   },
 })
 
+const route = useRoute()
+
 onMounted(() => {
   EventBus.$on('updateWaterfall', () => {
     waterfall.value?.renderer()
@@ -81,7 +83,6 @@ const getApiList = async () => {
     })
     pathDescMap.value = generateLeafNodeMap(info)
     apiList.value = info
-    console.log(apiList.value)
   }
 }
 getApiList()

@@ -32,6 +32,20 @@ export const useAppStore = defineStore('app', () => {
     systemId.value = id
   }
 
+  /**
+   * 选择系统id,
+   * 用于在菜单管理、团队管理等页面中，临时切换系统
+   */
+  const selectSystemId = ref('')
+  const setSelectSystemId = (id: string) => {
+    if (id === systemId.value) {
+      // 切换到当前系统，则清空选择系统id
+      selectSystemId.value = ''
+      return
+    }
+    selectSystemId.value = id
+  }
+
   // 系统列表
   const systemList = useStorage<SystemVo[]>(SYSTEM_LIST_KEY, [])
   const setSystemList = (list: SystemVo[]) => {
@@ -187,6 +201,8 @@ export const useAppStore = defineStore('app', () => {
   return {
     systemId,
     setSystemId,
+    selectSystemId,
+    setSelectSystemId,
     systemList,
     setSystemList,
     sideBarVisible,
