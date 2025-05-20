@@ -423,10 +423,6 @@
           :value="String(WarnWaysEnum.BEFORE_ONE_HOUR)"
         />
         <SelectOption
-          label="提前2小时"
-          :value="String(WarnWaysEnum.BEFORE_TWO_HOUR)"
-        />
-        <SelectOption
           label="提前1天"
           :value="String(WarnWaysEnum.BEFORE_ONE_DAY)"
         />
