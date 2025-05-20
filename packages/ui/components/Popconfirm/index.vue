@@ -1,31 +1,33 @@
 <template>
-  <el-popconfirm
-    ref="popconfirmRef"
-    v-bind="$attrs"
-    :title="props.title"
-    :confirm-button-text="props.confirmButtonText"
-    :cancel-button-text="props.cancelButtonText"
-    :confirm-button-type="props.confirmButtonType"
-    :cancel-button-type="props.cancelButtonType"
-    :icon="props.icon"
-    :icon-color="props.iconColor"
-    :hide-icon="props.hideIcon"
-    :hide-after="props.hideAfter"
-    :teleported="props.teleported"
-    :persistent="props.persistent"
-    :width="props.width"
-    @confirm="handleConfirm"
-    @cancel="handleCancel"
-    @show="handleShow"
-    @hide="handleHide"
-  >
-    <template #default>
-      <slot></slot>
-    </template>
-    <template #reference v-if="$slots.reference">
-      <slot name="reference"></slot>
-    </template>
-  </el-popconfirm>
+  <div>
+    <el-popconfirm
+      ref="popconfirmRef"
+      v-bind="$attrs"
+      :title="props.title"
+      :confirm-button-text="props.confirmButtonText"
+      :cancel-button-text="props.cancelButtonText"
+      :confirm-button-type="props.confirmButtonType"
+      :cancel-button-type="props.cancelButtonType"
+      :icon="props.icon"
+      :icon-color="props.iconColor"
+      :hide-icon="props.hideIcon"
+      :hide-after="props.hideAfter"
+      :teleported="props.teleported"
+      :persistent="props.persistent"
+      :width="props.width"
+      @confirm="handleConfirm"
+      @cancel="handleCancel"
+      @show="handleShow"
+      @hide="handleHide"
+    >
+      <template #default>
+        <slot></slot>
+      </template>
+      <template #reference v-if="$slots.reference">
+        <slot name="reference"></slot>
+      </template>
+    </el-popconfirm>
+  </div>
 </template>
 
 <script lang="ts" setup>
