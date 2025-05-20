@@ -1,13 +1,16 @@
 <template>
   <div>
     <!-- 团队列表 -->
-    <div
-      v-loading="loading"
-      v-if="pageType === PageTypeEnum.LIST"
-      class="h-full rounded-xl border border-(--border-dark) bg-(--bg-page)"
-    >
-      <ProjectHeader :listCount="listCount" />
-      <ProjectList :list="list" />
+    <div class="h-full" v-if="pageType === PageTypeEnum.LIST">
+      <SystemSelect @change="handleChangeSystem" />
+
+      <div
+        v-loading="loading"
+        class="h-[calc(100%-48px)] rounded-2xl rounded-t-none border border-t-0 border-(--border-dark) bg-(--bg-page)"
+      >
+        <ProjectHeader :listCount="listCount" />
+        <ProjectList :list="list" />
+      </div>
     </div>
     <!-- 创建团队、子团队、申请子团队、添加成员、权限分配、权限查看 -->
     <TabGroups
@@ -30,13 +33,22 @@ import eventbus from '@/utils/eventbus'
 import DetailsInfo from './components/DetailsInfo.vue'
 import ProjectHeader from './components/ProjectHeader.vue'
 import ProjectList from './components/ProjectList.vue'
+import SystemSelect from './components/SystemSelect.vue'
 import TabGroups from './components/TabGroups.vue'
 
 const project = useProject()
 const app = useAppStore()
 const pageType = computed(() => project.pageType)
 const currentTab = computed(() => project.currentTab)
-const systemId = computed(() => app.systemId)
+const systemId = computed(() => app.selectSystemId || app.systemId)
+
+/**
+ * 当前用户选择的系统，可能不是当前登录系统
+ */
+const handleChangeSystem = async (value: string) => {
+  app.setSelectSystemId(value)
+  await getTeamList()
+}
 
 const loading = ref<boolean>(false)
 
