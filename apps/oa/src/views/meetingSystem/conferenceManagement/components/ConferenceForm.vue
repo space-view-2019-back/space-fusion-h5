@@ -11,14 +11,17 @@
   >
     <FormItem label="会议主题" required prop="subject" showType="dialog">
       <Input
-        :maxlength="30"
+        type="textarea"
         v-model="form.subject"
         show-word-limit
         class="ml-auto max-w-1/2"
         placeholder="请输入"
         :disabled="type === 'update'"
+        autosize
+        :maxlength="30"
       />
     </FormItem>
+
     <FormItem label="会议议题" prop="topic" showType="dialog">
       <Input
         type="textarea"
@@ -46,6 +49,7 @@
     </FormItem>
 
     <!-- 公司内部 -->
+
     <FormItem
       label="主持人（内部）"
       required
@@ -111,6 +115,7 @@
         <span v-if="!form.externalHostUserName">无</span>
       </div>
     </FormItem>
+
     <!-- 内部参会人员 -->
     <FormItem
       label="参会人员（内部）"
@@ -250,6 +255,7 @@
         <span v-if="!form.collaboratorUserIds?.length">无</span>
       </div>
     </FormItem>
+
     <FormItem label="承办部门" required prop="chargeDeptId" showType="dialog">
       <Select
         v-if="type != 'update'"
@@ -280,12 +286,12 @@
         </Tag>
       </div>
     </FormItem>
-    <!-- 抄送人员 -->
+
     <FormItem
       label="抄送人员"
       prop="applyCopyUserIds"
       showType="dialog"
-      class="use-requierd use-lable"
+      class="use-required use-label"
     >
       <template #label>
         <div>
@@ -417,10 +423,6 @@
           :value="String(WarnWaysEnum.BEFORE_ONE_HOUR)"
         />
         <SelectOption
-          label="提前2小时"
-          :value="String(WarnWaysEnum.BEFORE_TWO_HOUR)"
-        />
-        <SelectOption
           label="提前1天"
           :value="String(WarnWaysEnum.BEFORE_ONE_DAY)"
         />
@@ -532,7 +534,7 @@
       required
       prop="unionDebugType"
       showType="dialog"
-      class="use-requierd"
+      class="use-required"
     >
       <template #label>
         <div>
@@ -607,7 +609,7 @@
       required
       prop="whetherSuperiorLeadersVisit"
       showType="dialog"
-      class="use-requierd"
+      class="use-required"
     >
       <template #label>
         <div>
@@ -664,6 +666,7 @@ import { CascaderValue, ElMessage, ElNotification } from 'element-plus'
 import {
   Button,
   Cascader,
+  CustomFormItem,
   DatePicker,
   Form,
   FormItem,

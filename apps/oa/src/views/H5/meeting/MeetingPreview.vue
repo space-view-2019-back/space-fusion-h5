@@ -23,7 +23,7 @@
             <Avatar
               :size="20"
               :src="processInfo.submitUser.avatar"
-              :lable="processInfo.submitUser.nickname"
+              :label="processInfo.submitUser.nickname"
             />
             {{ processInfo.submitUser.nickname }}
           </div>
@@ -61,7 +61,7 @@
               <div class="flex h-full items-center">
                 <Avatar
                   :src="item.handleInfos[0].key || item.handleInfos[0].avatar"
-                  :lable="
+                  :label="
                     item.handleInfos[0].nickname || item.handleInfos[0].label
                   "
                 />
@@ -129,7 +129,7 @@
                       <Avatar
                         :size="15"
                         :src="user.key || user.avatar"
-                        :lable="user.nickname || user.label"
+                        :label="user.nickname || user.label"
                       />
                     </div>
                   </div>
@@ -143,7 +143,7 @@
                         :src="
                           item.handleInfos[0].key || item.handleInfos[0].avatar
                         "
-                        :lable="
+                        :label="
                           item.handleInfos[0].nickname ||
                           item.handleInfos[0].label
                         "
@@ -155,7 +155,7 @@
                         :src="
                           item.handleInfos[1].key || item.handleInfos[1].avatar
                         "
-                        :lable="
+                        :label="
                           item.handleInfos[1].nickname ||
                           item.handleInfos[1].label
                         "
@@ -167,7 +167,7 @@
                         :src="
                           item.handleInfos[2].key || item.handleInfos[2].avatar
                         "
-                        :lable="
+                        :label="
                           item.handleInfos[2].nickname ||
                           item.handleInfos[2].label
                         "
@@ -202,7 +202,7 @@
                   <div class="relative h-full items-center text-center">
                     <Avatar
                       :src="user.key || user.avatar"
-                      :lable="user.nickname || user.label"
+                      :label="user.nickname || user.label"
                     />
                     <div class="flex-1">
                       <div class="text-center text-[#3f3f46]">

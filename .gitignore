@@ -9,6 +9,7 @@ lerna-debug.log*
 
 node_modules
 dist
+dist_oa
 dist-ssr
 *.local
 
@@ -29,3 +30,9 @@ dist-ssr
 # Auto-generated files
 **/auto-imports.d.ts
 **/components.d.ts
+
+# Environment files
+
+# Package manager files
+pnpm-lock.yaml
+

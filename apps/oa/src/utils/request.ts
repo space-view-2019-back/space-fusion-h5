@@ -39,11 +39,16 @@ const centerUrl =
     ? window.location.origin
     : import.meta.env.VITE_AUTH_CENTER_URL
 
-const exportUrl = ['/oa-official-manage/meeting/excelExport']
+const exportUrl = [
+  '/oa-official-manage/meeting/excelExport',
+  '/oa-official-manage/ragDatasetFile/downloadWithOriginalName',
+  '/oa-official-manage/ragSession/chats/completionStream',
+]
 // 响应拦截器
 service.interceptors.response.use(
   (response) => {
-    if (exportUrl.includes(response.config.url || '')) {
+    const url = response.config.url?.split('?')[0] || ''
+    if (exportUrl.includes(url)) {
       return response
     }
 
@@ -86,6 +91,22 @@ service.interceptors.response.use(
 
 // 导出 axios 实例
 // export default service
+
+// EventSource 事件类型接口
+interface EventSourceOptions {
+  url: string
+  onMessage?: (event: MessageEvent) => void
+  onOpen?: (event: Event) => void
+  onError?: (event: Event) => void
+  withCredentials?: boolean
+  headers?: Record<string, string>
+}
+
+// EventSource 返回类型接口
+interface EventSourceInstance {
+  eventSource: EventSource
+  close: () => void
+}
 
 export default {
   service,
@@ -195,5 +216,110 @@ export default {
           reject(err)
         })
     })
+  },
+  /**
+   * 创建 EventSource 连接
+   * @param {Object} options [EventSource配置项]
+   * @returns {Object} [EventSource实例和关闭方法]
+   */
+  createEventSource({
+    url,
+    data = {},
+    onMessage,
+    onOpen,
+    onError,
+  }: EventSourceOptions & { data: any }) {
+    // 创建一个 AbortController 用于取消请求
+    const controller = new AbortController()
+    let buffer = ''
+
+    // 使用 service 实例发送 POST 请求
+    service({
+      method: 'POST',
+      url,
+      data,
+      timeout: 1000 * 60 * 30, // 30分钟
+      headers: {
+        Accept: 'text/event-stream',
+        'Cache-Control': 'no-cache',
+        'X-Requested-With': 'XMLHttpRequest',
+      },
+      signal: controller.signal,
+      onDownloadProgress: (progressEvent: any) => {
+        // 获取响应的文本数据
+        const responseText = progressEvent.event.currentTarget.response || ''
+
+        // 如果没有任何新数据，直接返回
+        if (!responseText || responseText === buffer) return
+        // 获取新增的部分
+        const newText = responseText.substring(buffer.length)
+        buffer = responseText
+        // 尝试查找事件分隔符
+        const lines = newText.split('\n')
+
+        lines.forEach((line: any) => {
+          if (!line.trim()) return
+
+          try {
+            // 检查是否符合 SSE 格式
+            if (line.startsWith('data:')) {
+              // 提取数据部分
+              const jsonStr = line.substring(5).trim()
+
+              // 解析 JSON 数据
+              const responseData = JSON.parse(jsonStr)
+
+              // 如果数据包含嵌套的 JSON 字符串，进一步解析
+              if (responseData.data && typeof responseData.data === 'string') {
+                try {
+                  const nestedData = JSON.parse(responseData.data)
+                  // 将解析后的嵌套数据合并到响应中
+                  responseData.parsedData = nestedData
+                } catch (e) {
+                  // 无法解析嵌套 JSON，保持原样
+                  console.warn('无法解析嵌套 JSON 数据', e)
+                }
+              }
+
+              // 创建类似 MessageEvent 的对象
+              const messageEvent = {
+                data: responseData,
+                type: 'message',
+                lastEventId: '',
+                origin: window.location.origin,
+                ports: [],
+              }
+              // 触发消息回调
+              if (onMessage) {
+                // @ts-ignore
+                onMessage(messageEvent)
+              }
+            } else if (line.includes(':')) {
+              // 其他 SSE 字段，如 event:, id:, retry: 等
+              const [field, value] = line.split(':', 2)
+              console.log(`SSE ${field} 字段:`, value.trim())
+            }
+          } catch (error) {
+            console.error('解析 SSE 数据出错:', error, line)
+          }
+        })
+      },
+    })
+      .then(() => {
+        // 连接成功建立
+        // @ts-ignore
+        if (onOpen) onOpen()
+      })
+      .catch((error) => {
+        // 处理错误
+        if (onError) onError(error)
+      })
+
+    // 返回一个控制接口
+    return {
+      close: () => {
+        controller.abort()
+      },
+    }
   },
 }

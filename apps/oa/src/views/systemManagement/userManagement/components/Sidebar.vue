@@ -1,15 +1,15 @@
 <template>
   <div class="dept-bar flex h-full flex-col">
     <div
-      class="flex h-[40px] items-center justify-between rounded-t-[12px] bg-[#3d3c40] px-[16px] py-[4px]"
+      class="flex h-[40px] items-center justify-between rounded-t-[12px] bg-(--border-dark) px-[16px] py-[4px]"
     >
-      <div class="text select-none">组织架构</div>
+      <div class="text text-(--text-primary) select-none">组织架构</div>
       <div
-        class="add h-[24px] w-[24px] cursor-pointer rounded-full bg-[#232227] text-center leading-[22px]"
+        class="add h-[24px] w-[24px] cursor-pointer rounded-full bg-(--fill-dark) text-center leading-[22px]"
         @click="addDept"
         v-auth="['部门编辑', useRoute()]"
       >
-        <svg-icon icon-class="plus" size="12px" color="#e7eff9" />
+        <svg-icon icon-class="plus" size="12px" color="var(--icon-primary)" />
       </div>
     </div>
     <!-- 部门树 -->
@@ -40,7 +40,6 @@
             class="relative w-full select-none"
             :id="`dept-${slotProps.node.id}`"
             :style="{
-              color: '#fff',
               'padding-left': `${slotProps.node.level * 28}px`,
             }"
           >
@@ -91,7 +90,6 @@
             class="relative w-full select-none"
             :style="{
               'padding-left': `${slotProps.node.level * 28}px`,
-              color: '#8E8E8E',
             }"
           >
             <span class="label">{{ slotProps.node.label }}</span>
@@ -557,7 +555,7 @@ function mapDeptList(
   width: 120px;
   height: 108px;
   padding: 12px 0;
-  background: rgb(27 27 27 / 70%);
+  background: var(--fill-dark) !important;
   backdrop-filter: blur(4px);
   // overflow: hidden;
   border: 1px solid var(--border-color) !important;
@@ -567,11 +565,11 @@ function mapDeptList(
     height: 28px;
     padding: 0 12px;
     line-height: 28px;
-    color: #fff;
+    background: var(--fill-dark) !important;
     cursor: pointer;
 
     &:hover {
-      background: rgb(140 140 141 / 20%);
+      background: var(--fill-light) !important;
     }
   }
 }
@@ -579,10 +577,12 @@ function mapDeptList(
 .tree-container {
   height: 100%;
   padding-top: 12px;
-  // padding: 16px 20px;
+  // padding-right: 0;
   padding-right: 0;
   overflow: auto;
-  background: #1c1e23;
+  background: var(--border-dark);
+  border-bottom-left-radius: 12px;
+  border-bottom-right-radius: 12px;
 
   --p-tree-transition-duration: 0.2s;
 
@@ -605,11 +605,12 @@ function mapDeptList(
     overflow: hidden; /* 超出部分隐藏 */
     text-overflow: ellipsis; /* 超出部分显示省略号 */
     white-space: nowrap; /* 禁止换行 */
+    color: var(--text-primary);
   }
 
   :deep(.p-tree) {
     padding: 0 !important;
-    background: #1c1e23 !important;
+    background: var(--border-dark);
   }
 
   :deep(.p-tree-root) {
@@ -632,6 +633,7 @@ function mapDeptList(
     flex-direction: row-reverse;
     height: 40px;
     padding: 0 !important;
+    padding-right: 10px !important;
 
     .p-tree-node-label {
       display: inline-block;
@@ -668,7 +670,7 @@ function mapDeptList(
   width: 100%;
   height: 100%;
   padding: 0 10px;
-  color: #fff;
+  color: var(--text-primary);
   background: transparent;
   border: none;
   outline: none;

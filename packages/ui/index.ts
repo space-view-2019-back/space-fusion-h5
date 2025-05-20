@@ -16,6 +16,7 @@ import DocxPreviewPhone from './components/DocxPreview/Phone.vue'
 import Drawer from './components/Drawer/index.vue'
 import EditableText from './components/EditableText/index.vue'
 import ExcelPreview from './components/ExcelPreview/index.vue'
+import CustomFormItem from './components/Form/CustomFormItem.vue'
 import FormItem from './components/Form/FormItem.vue'
 import FormLabel from './components/Form/FormLabel.vue'
 import Form from './components/Form/index.vue'
@@ -44,11 +45,15 @@ import TimerLineItem from './components/TimeLine/TimerLineItem.vue'
 import Tooltip from './components/Tooltip/index.vue'
 import Tree from './components/Tree/index.vue'
 import TreeSelect from './components/TreeSelect/index.vue'
+import TreeV2 from './components/TreeV2/index.vue'
 import Upload from './components/Upload/index.vue'
 import UploadList from './components/Upload/UploadList.vue'
+import UserSelect from './components/UserSelect/index.vue'
 import WebSocket from './components/WebSocket/index.vue'
 
 export {
+  TreeV2,
+  UserSelect,
   BaseDialog,
   Button,
   Input,
@@ -93,9 +98,12 @@ export {
   PDFPreview,
   FormLabel,
   RadioButton,
+  CustomFormItem,
 }
 
 // 导出组件类型
+export type MTreeV2Instance = InstanceType<typeof TreeV2>
+export type MCCustomFormItem = InstanceType<typeof CustomFormItem>
 export type MBaseDialogInstance = InstanceType<typeof BaseDialog>
 export type MButtonInstance = InstanceType<typeof Button>
 export type MInputInstance = InstanceType<typeof Input>
@@ -114,6 +122,7 @@ export type MInputNumberInstance = import('vue').ComponentPublicInstance & {
   blur: () => void
 }
 export type MInputOtpInstance = InstanceType<typeof InputOtp>
+export type MUserSelectInstance = InstanceType<typeof UserSelect>
 export type MPaginationInstance = InstanceType<typeof Pagination>
 export type MPdfPreviewInstance = InstanceType<typeof PdfPreview>
 export type MFormLabelInstance = InstanceType<typeof FormLabel>

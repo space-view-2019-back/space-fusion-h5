@@ -31,7 +31,7 @@
             <div class="flex h-full items-center">
               <Avatar
                 :src="item.handleInfos[0].key || item.handleInfos[0].avatar"
-                :lable="
+                :label="
                   item.handleInfos[0].nickname || item.handleInfos[0].label
                 "
               />
@@ -60,7 +60,7 @@
                   <div v-for="user in item.handleInfos" :key="user.id">
                     <Avatar
                       :src="user.key || user.avatar"
-                      :lable="user.nickname || user.label"
+                      :label="user.nickname || user.label"
                       :size="15"
                     />
                   </div>
@@ -75,7 +75,7 @@
                       :src="
                         item.handleInfos[0].key || item.handleInfos[0].avatar
                       "
-                      :lable="
+                      :label="
                         item.handleInfos[0].nickname ||
                         item.handleInfos[0].label
                       "
@@ -87,7 +87,7 @@
                       :src="
                         item.handleInfos[1].key || item.handleInfos[1].avatar
                       "
-                      :lable="
+                      :label="
                         item.handleInfos[1].nickname ||
                         item.handleInfos[1].label
                       "
@@ -99,7 +99,7 @@
                       :src="
                         item.handleInfos[2].key || item.handleInfos[2].avatar
                       "
-                      :lable="
+                      :label="
                         item.handleInfos[2].nickname ||
                         item.handleInfos[2].label
                       "
@@ -134,7 +134,7 @@
                 <div class="h-full items-center">
                   <Avatar
                     :src="user.key || user.avatar"
-                    :lable="user.nickname || user.label"
+                    :label="user.nickname || user.label"
                   />
                   <div class="flex-1 text-center">
                     <div class="text-(--text-regular)">

@@ -1,0 +1,327 @@
+<template>
+  <div class="flex h-full">
+    <!-- 会话列表 -->
+    <ConversationList
+      :conversations="conversations"
+      :selected-id="selectedId"
+      @add="handleAdd"
+      @select="handleSelect"
+      @delete="chatAssistantSessionList"
+    />
+    <!-- 聊天窗口 -->
+    <div class="h-full flex-1">
+      <Chat
+        v-if="selectedId"
+        :selectedId="selectedId"
+        :msgs="currentChat?.messages || []"
+        @send-message="handleSendMessage"
+        @refresh="handleRefresh"
+        ref="chatRef"
+      />
+      <div v-else class="flex h-full items-center justify-center text-gray-400">
+        请选择一个会话
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { nextTick, onMounted, ref } from 'vue'
+
+import { ElMessage } from 'element-plus'
+
+import {
+  chatAssistantCompletionStream,
+  createChatAssistantSession,
+  getChatAssistantSessionList,
+  updateChatAssistantSession,
+} from '@/api/reg-dataset'
+import type { createChatAssistantSessionRES } from '@/api/reg-dataset/types'
+import { useDataBaseStore, useUserStore } from '@/store'
+
+import Chat from './Chat.vue'
+import ConversationList from './ConversationList.vue'
+
+interface Conversation {
+  id: string
+  title: string
+  messages: createChatAssistantSessionRES[]
+}
+
+const DBStore = useDataBaseStore()
+const User = useUserStore()
+
+const conversations = ref<Conversation[]>([])
+const selectedId = ref(conversations.value[0]?.id || '')
+
+async function handleAdd() {
+  if (!DBStore.chatId || !User.userInfo?.userId) {
+    return
+  }
+
+  // 如果当前新创建的会话则不创建
+  if (conversations.value.length) {
+    const firstChat = conversations.value[0]
+    if (firstChat?.messages.length == 1) {
+      // @ts-ignore
+      setCurrentChat(firstChat)
+      return
+    }
+  }
+
+  const res = await createChatAssistantSession(DBStore.chatId, {
+    name: '新会话',
+    user_id: User.userInfo?.userId,
+  })
+  if (res.status) {
+    selectedId.value = ''
+  }
+
+  await chatAssistantSessionList()
+}
+
+const currentChat = ref<createChatAssistantSessionRES>()
+async function chatAssistantSessionList() {
+  if (!User.userInfo?.userId || !DBStore.chatId)
+    return setTimeout(() => {
+      chatAssistantSessionList()
+    }, 100)
+  const res = await getChatAssistantSessionList({
+    page: 1,
+    pageSize: 10000,
+    userId: User.userInfo?.userId,
+    chatId: DBStore.chatId,
+  })
+  if (res.status) {
+    // @ts-ignore
+    conversations.value = res.info.map((item) => ({
+      title: item.name,
+      ...item,
+    }))
+
+    if (!conversations.value.length) {
+      selectedId.value = ''
+      return
+    }
+
+    if (!selectedId.value) {
+      selectedId.value = conversations.value[0]?.id || ''
+      if (selectedId.value) {
+        setCurrentChat(res.info[0])
+      }
+    }
+  }
+}
+
+const setCurrentChat = (chat: createChatAssistantSessionRES) => {
+  chat.messages = chat.messages.map((item) => ({
+    id: Date.now() + Math.ceil(Math.random() * 100000) + '',
+    role: item.role,
+    content: item.content,
+    isHover: false,
+    isEnd: typeof item.isEnd === 'boolean' ? item.isEnd : true,
+  }))
+  currentChat.value = chat
+  selectedId.value = chat.id
+  const scrollToBottom = () => {
+    if (chatRef.value) {
+      chatRef.value?.scrollToBottom()
+    } else {
+      return nextTick(() => {
+        scrollToBottom()
+      })
+    }
+  }
+  scrollToBottom()
+}
+
+onMounted(() => {
+  chatAssistantSessionList()
+})
+
+function handleSelect(id: string) {
+  setCurrentChat(
+    conversations.value.find(
+      (item) => item.id === id
+    ) as unknown as createChatAssistantSessionRES
+  )
+}
+
+const chatRef = ref<InstanceType<typeof Chat>>()
+
+const __session_id = ref('')
+const getSessionChat = (): createChatAssistantSessionRES | undefined => {
+  if (!__session_id.value) return
+  const index = conversations.value.findIndex(
+    (item) => item.id === __session_id.value
+  )
+  return conversations.value[index] as unknown as createChatAssistantSessionRES
+}
+
+async function handleSendMessage(content: string) {
+  if (!selectedId.value || !User.userInfo?.userId) return
+  chatRef.value?.scrollToBottom()
+
+  // 如果是第一次提问更改会话标题
+  if (currentChat.value?.messages.length === 1) {
+    const res = await updateChatAssistantSession(
+      DBStore.chatId,
+      selectedId.value,
+      {
+        name: content,
+        user_id: User.userInfo?.userId,
+      }
+    )
+
+    if (res.status) {
+      // 更新列表
+      await chatAssistantSessionList()
+    }
+  }
+
+  // 添加用户消息
+  currentChat.value?.messages.push({
+    id: Date.now() + Math.ceil(Math.random() * 100000) + '',
+    role: 'user',
+    content: content,
+    isHover: false,
+    isEnd: true,
+  })
+
+  // 新增空信息
+  currentChat.value?.messages.push({
+    id: Date.now() + Math.ceil(Math.random() * 100000) + '',
+    role: 'ai',
+    content: '',
+    isHover: false,
+    isEnd: false,
+  })
+
+  __session_id.value = selectedId.value
+  const sessionChat = getSessionChat()
+  if (!sessionChat || !currentChat.value) return
+  sessionChat.messages = [...currentChat.value.messages]
+  const res = await chatAssistantCompletionStream(
+    DBStore.chatId,
+    {
+      question: content,
+      stream: true,
+      session_id: selectedId.value,
+      user_id: User.userInfo?.userId,
+    },
+    {
+      onMessage: (response) => {
+        if (!sessionChat) return
+        try {
+          console.log(response.data, 'response.data')
+          if (response.data) {
+            const { code, data } = response.data
+
+            if (code === 0 && typeof data === 'object') {
+              // 获取回答内容，去除 <think> 标签
+              const answer = data.answer
+              // 判断最后一个消息是否结束
+              const lastMessage =
+                sessionChat.messages[sessionChat.messages.length - 1]
+              if (lastMessage?.isEnd) {
+                sessionChat?.messages.push({
+                  id: Date.now() + Math.ceil(Math.random() * 100000) + '',
+                  role: 'ai',
+                  content: answer,
+                  isHover: false,
+                  isEnd: false,
+                })
+              } else if (lastMessage && sessionChat) {
+                lastMessage.content = answer
+                sessionChat.messages[sessionChat.messages.length - 1] =
+                  lastMessage
+                // 触发响应式
+                if (currentChat.value?.id === sessionChat.id) {
+                  currentChat.value.messages = [...sessionChat.messages]
+                }
+                chatRef.value?.scrollToBottom()
+              }
+
+              // 处理参考资料
+              if (data.reference && data.reference.chunks) {
+                console.log('参考资料:', data.reference.chunks)
+              }
+            } else if (typeof data === 'boolean' && sessionChat) {
+              __session_id.value = ''
+              sessionChat.messages[sessionChat.messages.length - 1].isEnd = true
+              // 触发响应式
+              // 触发响应式
+              if (currentChat.value?.id === sessionChat.id) {
+                currentChat.value.messages = [...sessionChat.messages]
+              }
+              chatRef.value?.scrollToBottom()
+            }
+          }
+        } catch (error) {
+          __session_id.value = ''
+          if (currentChat.value) {
+            sessionChat.messages[sessionChat.messages.length - 1].isEnd = true
+
+            // 触发响应式
+            if (currentChat.value?.id === sessionChat.id) {
+              currentChat.value.messages = [...sessionChat.messages]
+            }
+            chatRef.value?.scrollToBottom()
+          }
+        } finally {
+          const index = conversations.value.findIndex(
+            (item) => item.id === selectedId.value
+          )
+          if (sessionChat) {
+            const index = conversations.value.findIndex(
+              (item) => item.id === sessionChat.id
+            )
+            if (index !== -1) {
+              // @ts-ignore
+              conversations.value[index] = {
+                ...sessionChat,
+                title: conversations.value[index].title,
+              }
+            }
+          }
+        }
+      },
+      onOpen: () => {
+        console.log('连接已成功建立')
+      },
+      onError: (error) => {
+        console.error('连接错误:', error)
+      },
+    }
+  )
+
+  console.log(res, 'res')
+}
+
+function handleRefresh({
+  msg,
+  index,
+}: {
+  msg: createChatAssistantSessionRES
+  index: number
+}) {
+  if (!index || !currentChat.value) return
+
+  if (
+    !currentChat.value.messages[currentChat.value.messages.length - 1].isEnd
+  ) {
+    return
+  }
+
+  if (msg.role == 'user') {
+    // @ts-ignore
+    handleSendMessage(msg.content)
+    return
+  }
+
+  const content = currentChat.value?.messages[index - 1].content
+  handleSendMessage(content)
+}
+</script>
+
+<style scoped></style>

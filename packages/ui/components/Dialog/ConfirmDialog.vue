@@ -6,6 +6,7 @@
       :width="width"
       @confirm="handleConfirm"
       :class="[{ 'vxe-loading': loading }]"
+      append-to-body
     >
       <template #footer>
         <div class="dialog-footer mt-[20px]">

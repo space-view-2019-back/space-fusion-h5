@@ -63,9 +63,15 @@ const emit = defineEmits<{
 
 const uploadList = ref<UploadUserFile[]>(props.fileList)
 
-watch(props.fileList, (newVal) => {
-  uploadList.value = newVal
-})
+watch(
+  [() => props.fileList],
+  () => {
+    uploadList.value = props.fileList
+  },
+  {
+    deep: true,
+  }
+)
 
 function checkFileType(filename: string, types: string[]) {
   // 提取最后一个点后的部分（含点）
@@ -126,15 +132,16 @@ const handleClose = (item: UploadUserFile) => {
   // 展示滚动条
   .upload-list {
     padding: 0 10px;
+    max-height: 200px;
 
     &::-webkit-scrollbar {
       width: 10px !important;
       height: 10px !important;
-      background-color: #1c1e23;
+      background-color: var(--form-label);
     }
 
     &::-webkit-scrollbar-thumb {
-      background: #525252 !important;
+      background: var(--form-border) !important;
       border-radius: 10px;
     }
 
