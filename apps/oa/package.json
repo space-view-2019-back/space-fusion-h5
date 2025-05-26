@@ -11,6 +11,8 @@
     "lint": "eslint . --ext .vue,.js,.jsx,.cjs,.mjs,.ts,.tsx,.cts,.mts --fix"
   },
   "dependencies": {
-    "@monorepo/ui": "workspace:*"
+    "@monorepo/ui": "workspace:*",
+    "recorder-core": "^1.3.25011100",
+    "siriwave": "^2.4.0"
   }
 }

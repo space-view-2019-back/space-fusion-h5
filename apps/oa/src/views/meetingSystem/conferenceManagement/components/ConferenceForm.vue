@@ -42,7 +42,7 @@
       showType="dialog"
     >
       <div class="justify-left ml-auto flex !w-1/2 flex-wrap gap-1">
-        <Tag effect="plain" :type="getStatusTagType(form).type">
+        <Tag effect="plain" :type="getStatusTagType(form).type as any">
           {{ getStatusTagType(form).lable }}
         </Tag>
       </div>
@@ -713,7 +713,7 @@ const props = defineProps<{
   meetingTemplate: GetTemplateConfigRES[] | []
   roomdata?: any
   conferenceRoomItemType?: 'Details' | 'Form' | ''
-  type?: string
+  type?: 'add' | 'update' | any
   showType?: string
 }>()
 

@@ -2,7 +2,7 @@
 import 'element-plus/dist/index.css'
 
 // import { App } from 'vue'
-
+import AudioPlayer from './components/AudioPlayer/index.vue'
 import Breadcrumb from './components/Breadcrumb/index.vue'
 import Button from './components/Button/index.vue'
 import Cascader from './components/Cascader/index.vue'
@@ -99,6 +99,7 @@ export {
   FormLabel,
   RadioButton,
   CustomFormItem,
+  AudioPlayer,
 }
 
 // 导出组件类型
@@ -148,6 +149,7 @@ export type MTimerLineItemInstance = InstanceType<typeof TimerLineItem>
 export type MFormItemInstance = InstanceType<typeof FormItem>
 export type MDocxPreviewPhoneInstance = InstanceType<typeof DocxPreviewPhone>
 export type MSelectV2Instance = InstanceType<typeof SelectV2>
+export type MAudioPlayerInstance = InstanceType<typeof AudioPlayer>
 /**
  * 全局注册组件
  * 其他项目的mian.ts引入：
