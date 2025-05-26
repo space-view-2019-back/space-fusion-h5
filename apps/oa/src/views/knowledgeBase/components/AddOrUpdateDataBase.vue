@@ -4,6 +4,7 @@
       width="50%"
       v-model:visible="_visible"
       :showFullScreen="true"
+      destroy-on-close
       @confirm="onSubmitTreatHandle"
       customClass="add-or-update-data-base-dialog"
       id="add-or-update-data-base-dialog"
@@ -36,8 +37,8 @@
               showType="dialog"
               prop="name"
               :isMobile="AppStore.isMobile"
+              clearable
             />
-
             <CustomFormItem
               v-model="form.collaboratorIdList"
               form-type="userSelect"
@@ -48,6 +49,7 @@
               :isMobile="AppStore.isMobile"
               prop="collaboratorIdList"
               :options="DBStore.userSelect"
+              :defaultUser="defaultUser"
               :userNicknameMap="DBStore.userNicknameMap"
             />
 
@@ -61,6 +63,7 @@
               :isMobile="AppStore.isMobile"
               prop="viewerIdList"
               :options="DBStore.userSelect"
+              :defaultUser="defaultViewerIdList"
               :userNicknameMap="DBStore.userNicknameMap"
             />
 
@@ -86,7 +89,7 @@
 import { Key, Setting, User } from '@element-plus/icons-vue'
 import { cloneDeep } from 'lodash-es'
 
-import { defineEmits, nextTick, onMounted, ref, watch } from 'vue'
+import { computed, defineEmits, nextTick, onMounted, ref, watch } from 'vue'
 
 import { BaseDialog, CustomFormItem, Form } from '@monorepo/ui'
 
@@ -127,17 +130,22 @@ const onSubmitTreatHandle = () => {
   })
 }
 
-function close() {
-  // 关闭弹窗逻辑
-}
+const defaultUser = computed(() => {
+  if (form.value.id) {
+    return []
+  }
+  if (UserStore.userInfo?.userId) {
+    return [UserStore.userInfo?.userId]
+  }
+  return []
+})
 
-function onManage() {
-  // 实现管理功能
-}
-
-function onAdd() {
-  // 实现添加功能
-}
+const defaultViewerIdList = ref<any[]>([])
+watch([() => form.value.collaboratorIdList], () => {
+  if (form.value.collaboratorIdList) {
+    defaultViewerIdList.value = [...form.value.collaboratorIdList]
+  }
+})
 
 onMounted(() => {
   eventbus.$on('knowledgeBaseEdit', (data: DatasetRecord) => {
@@ -154,13 +162,6 @@ onMounted(() => {
           form.value = _data
         } catch (error) {
           console.log(error, 'error')
-        }
-      })
-    } else {
-      // 默认登录人
-      nextTick(() => {
-        if (UserStore.userInfo && UserStore.userInfo.userId) {
-          form.value.collaboratorIdList = [UserStore.userInfo.userId]
         }
       })
     }
@@ -191,11 +192,13 @@ onMounted(() => {
       display: none;
     }
     .right-container {
+      background-color: var(--bg-page) !important;
       padding: 31px 64px;
     }
     .right-footer {
       button {
         margin-right: 0 !important;
+        background-color: var(--info-color) !important;
         &:hover {
           background-color: var(--form-border) !important;
           color: var(--text-primary) !important;

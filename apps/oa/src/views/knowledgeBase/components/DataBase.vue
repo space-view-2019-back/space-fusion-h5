@@ -1,35 +1,36 @@
 <template>
   <div class="h-full" ref="container">
-    <div class="">
+    <div class="px-[12px]">
       <div class="mb-[8px] flex h-[56px] items-center">
-        <span class="title flex-1 text-base font-bold">知识库管理</span>
-        <Button class="font-bold" circle @click="addDataBase">
-          <el-icon><Plus /></el-icon>
+        <span class="title flex-1 text-base">知识库管理</span>
+        <Button
+          class="!border-none !bg-(--info-color) font-bold"
+          circle
+          @click="addDataBase"
+        >
+          <span class="text-2xl">+</span>
         </Button>
       </div>
     </div>
     <div
-      class="flex flex-wrap gap-8"
+      class="flex flex-wrap gap-[10px]"
       :style="{ height: height - 82 + 'px' }"
       :class="{ 'vxe-loading': loading }"
     >
       <RecycleScroller
         class="scroller"
         :items="filteredList"
-        :item-size="150"
+        :item-size="208"
         :prerender="10"
         key-field="id"
       >
         <template #default="{ item }">
-          <div class="flex flex-wrap justify-between gap-[10px]">
+          <div class="mx-[12px] flex gap-[10px]">
             <KnowledgeCard
               v-for="obj in item.items"
               :key="obj.id"
               :data="obj"
             />
-            <div class="w-[calc(25%-10px)]"></div>
-            <div class="w-[calc(25%-10px)]"></div>
-            <div class="w-[calc(25%-10px)]"></div>
           </div>
         </template>
       </RecycleScroller>
@@ -44,7 +45,7 @@ import { Plus } from '@element-plus/icons-vue'
 import { useElementSize } from '@vueuse/core'
 import { RecycleScroller } from 'vue3-virtual-scroller'
 
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import { Button } from '@monorepo/ui'
 
@@ -59,10 +60,34 @@ import KnowledgeCard from './KnowledgeCard.vue'
 
 const DataBaseStore = useDataBaseStore()
 
+const container = ref<HTMLElement>()
+const { width, height } = useElementSize(container)
+
+const domWidth = ref(320)
+const getDomWidth = () => {
+  if (document.querySelector('.knowledge-card')) {
+    domWidth.value =
+      (document.querySelector('.knowledge-card') as HTMLElement).offsetWidth ||
+      320
+  } else {
+    setTimeout(() => {
+      getDomWidth()
+    }, 100)
+  }
+}
+watch([() => width.value], () => {
+  getDomWidth()
+})
+
+onMounted(() => {
+  getDomWidth()
+})
+
+const lineSize = computed(() => Math.floor(width.value / domWidth.value))
+
 const filteredList = computed(() => {
-  const lineSize = Math.floor(width.value / (width.value / 4))
   const list = tableList.value.reduce((acc, item: DatasetRecord, index) => {
-    const lineIndex = Math.floor(index / lineSize)
+    const lineIndex = Math.floor(index / lineSize.value)
     if (!acc[lineIndex]) {
       acc[lineIndex] = {
         id: lineIndex,
@@ -75,10 +100,13 @@ const filteredList = computed(() => {
 
   return list
 })
+
 const tableList = ref<any[]>([])
 const loading = ref(false)
-const getList = async () => {
-  loading.value = true
+const getList = async (showLoading = false) => {
+  if (showLoading) {
+    loading.value = true
+  }
   const res = await getRegDatasetList({
     current: 1,
     size: 10000,
@@ -93,9 +121,16 @@ const getList = async () => {
   setTimeout(() => {
     loading.value = false
   }, 300)
+
+  const isInit = res.info.records.find((item) => item.initStatus == 0)
+  if (isInit) {
+    return setTimeout(() => {
+      getList()
+    }, 3000)
+  }
 }
 onMounted(() => {
-  getList()
+  getList(true)
   eventbus.$on('getRegDatasetList', () => {
     getList()
   })
@@ -104,9 +139,6 @@ onMounted(() => {
 onBeforeUnmount(() => {
   eventbus.$off('getRegDatasetList')
 })
-
-const container = ref<HTMLElement>()
-const { width, height } = useElementSize(container)
 
 const visible = ref(false)
 const addDataBase = () => {

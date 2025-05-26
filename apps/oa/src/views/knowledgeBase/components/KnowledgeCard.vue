@@ -1,66 +1,64 @@
 <template>
   <div
-    class="knowledge-card flex w-[calc(25%-10px)] flex-col rounded-xl bg-white p-[8px] shadow-sm transition-all duration-300"
+    class="knowledge-card h-[198px] w-[calc(20%-10px)] max-w-[400px] cursor-pointer rounded-[8px] bg-(--bg-page) px-[20px] py-[4px]"
+    @click="handleDocLength"
   >
-    <div class="flex h-[32px] w-full items-center justify-between">
-      <div class="flex items-center">
-        <svg-icon
-          icon-class="知识库名称"
-          size="16"
-          color="var(--icon-primary)"
-        />
-        <span class="ml-[8px] text-base">{{ data.name }}</span>
-      </div>
-      <div class="btns" v-if="data.canEdit">
-        <Button type="info" text @click.stop="handleEdit">
-          <svg-icon icon-class="edit" size="20" color="var(--success-color)" />
-        </Button>
+    <div class="flex h-[40px] w-full items-center justify-between py-[8px]">
+      <span class="text-base">{{ data.name }}</span>
 
-        <Button type="info" text @click.stop="handleDelete">
-          <svg-icon icon-class="remove" size="20" color="var(--error-color)" />
-        </Button>
-      </div>
-    </div>
-    <div
-      class="relative mb-[6px] flex h-[52px] items-center text-sm text-gray-500"
-    >
-      <div
-        class="doc-length flex w-[40%] cursor-pointer rounded-[4px] bg-(--fill-base) px-[8px] py-[4px] hover:bg-(--fill-dark)"
-        @click.stop="handleDocLength"
+      <Popover
+        placement="right"
+        trigger="hover"
+        :offset="20"
+        popper-class="!py-[8px] !px-0"
+        v-model:visible="popoverVisible"
       >
-        <div class="flex-1">
-          <div class="text-base text-(--text-primary)">{{ data.fileNum }}</div>
-          <div class="text-xs text-(--text-placeholder)">文档数量</div>
-        </div>
-        <div
-          class="flex h-[40px] w-[40px] items-center justify-center rounded-[4px] bg-(--bg-page)"
-        >
-          <svg-icon icon-class="叶子" size="26" color="var(--icon-regular)" />
-        </div>
-      </div>
-
-      <div
-        class="update-time ml-[8px] flex w-[60%] rounded-[4px] bg-(--fill-base) px-[8px] py-[4px]"
-      >
-        <div class="flex-1">
-          <div class="text-base text-(--text-primary)">
-            {{ data.updateTime }}
+        <div class="px-[20px]">
+          <div
+            class="h-[32px] cursor-pointer py-[4px] leading-[22px] hover:text-(--primary-color)"
+            v-if="data.canEdit"
+            @click.stop="handleEdit"
+          >
+            编辑
           </div>
-          <div class="text-xs text-(--text-placeholder)">更新时间</div>
+          <div
+            class="h-[32px] cursor-pointer py-[4px] leading-[22px] hover:text-(--error-color)"
+            v-if="data.canEdit"
+            @click.stop="handleDelete"
+          >
+            删除
+          </div>
         </div>
-        <div
-          class="flex h-[40px] w-[40px] items-center justify-center rounded-[4px] bg-(--bg-page)"
+        <template #reference>
+          <svg-icon
+            v-if="data.canEdit"
+            icon-class="more"
+            size="16"
+            color="var(--icon-regular)"
+            class="cursor-pointer"
+            @click.stop
+          />
+        </template>
+      </Popover>
+    </div>
+    <div class="h-[110px] w-full py-[8px]">
+      <div class="time h-[22px]">
+        <Tag
+          type="primary"
+          size="small"
+          class="mr-[8px] !h-[22px]"
+          effect="light"
         >
-          <svg-icon icon-class="时间" size="26" color="var(--icon-regular)" />
-        </div>
+          <span class="text-sm">{{ getTime(data.updateTime) }}</span>
+        </Tag>
       </div>
       <div
-        class="absolute bottom-[-8px] left-[-12px] h-[2px] w-[calc(100%+22px)] bg-(--fill-dark)"
-      ></div>
+        class="mt-[12px] line-clamp-3 overflow-hidden text-xs leading-[20px] text-(--text-placeholder)"
+      >
+        {{ data.remark }}
+      </div>
     </div>
-
-    <div class="mt-[10px] flex h-[24px] items-center justify-between">
-      <div class="h-[16px] text-xs">管理员</div>
+    <div class="flex h-[40px] w-full items-center justify-between py-[8px]">
       <div v-if="data.createUserId" class="flex items-center">
         <div
           v-for="(item, index) in data._collaboratorIds"
@@ -72,20 +70,33 @@
             :label="DataBaseStore.userNicknameMap[item]"
             :src="DataBaseStore.userMap[item]?.key"
             :size="24"
-            class="mr-[4px]"
+            class="overflow-hidden !rounded-full border-[1px] border-(--border-dark)"
+            :style="{
+              transform: `translateX(-${index * 30}%)`,
+            }"
             v-if="index < 5"
           />
           <div
             v-else
-            class="flex h-[24px] w-[24px] cursor-pointer items-center justify-center rounded-[4px] bg-(--fill-base) hover:bg-(--fill-dark)"
+            class="flex h-[24px] w-[24px] cursor-pointer items-center justify-center rounded-full bg-(--form-label) text-xs hover:bg-(--fill-dark)"
+            :style="{
+              transform: `translateX(-${index * 30}%)`,
+            }"
             @click="handleEdit"
           >
             +{{ data._collaboratorIds.length - 5 }}
           </div>
         </div>
       </div>
-    </div>
 
+      <!-- 文件数量 -->
+      <div class="flex cursor-pointer items-center">
+        <svg-icon icon-class="文件数量" size="18" color="var(--icon-regular)" />
+        <span class="ml-[8px] text-xs text-(--text-regular)">
+          {{ data.fileNum }}
+        </span>
+      </div>
+    </div>
     <ConfirmDialog
       v-model:visible="confirmDialogVisible"
       :title="`确定删除【${data?.name}】吗？`"
@@ -103,7 +114,7 @@ import { ref } from 'vue'
 import { ElMessage } from 'element-plus'
 
 import { SvgIcon } from '@monorepo/svgIcon'
-import { Button, ConfirmDialog } from '@monorepo/ui'
+import { Button, ConfirmDialog, Popover, Tag } from '@monorepo/ui'
 
 import Avatar from '@/components/Avatar.vue'
 
@@ -115,12 +126,16 @@ const DataBaseStore = useDataBaseStore()
 const props = defineProps<{ data: any }>()
 
 const handleEdit = () => {
+  popoverVisible.value = false
   eventbus.$emit('knowledgeBaseEdit', props?.data)
 }
+
+const popoverVisible = ref(false)
 
 const confirmDialogVisible = ref(false)
 
 const handleDelete = () => {
+  popoverVisible.value = false
   confirmDialogVisible.value = true
 }
 
@@ -132,12 +147,17 @@ const DeleteDataBase = async () => {
   if (res.status) {
     ElMessage.success('删除成功')
     eventbus.$emit('getRegDatasetList')
+    eventbus.$emit('updateDataBaseList')
   }
   confirmDialogVisible.value = false
   deleteLoading.value = false
 }
 
 const handleDocLength = () => {
+  if (props.data.initStatus == 0) {
+    ElMessage.warning('知识库初始化中，请稍后再试')
+    return
+  }
   localStorage.setItem(
     'knowledgeBaseFileListDialog',
     JSON.stringify(props.data)
@@ -146,7 +166,7 @@ const handleDocLength = () => {
 }
 
 // 返回时间
-const formatTime = (time: string) => {
+const getTime = (time: string) => {
   if (!time) return ''
   return time.replace(/-/g, '/')
 }
@@ -154,11 +174,7 @@ const formatTime = (time: string) => {
 
 <style scoped lang="scss">
 .knowledge-card {
-  background-color: var(--bg-page);
-
-  &:hover {
-    // background-color: var(--border-dark);
-  }
+  box-shadow: 0px 4px 4px 0px rgba(0, 0, 0, 0.25);
 }
 
 .btns {

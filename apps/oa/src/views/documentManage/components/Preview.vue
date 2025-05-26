@@ -85,7 +85,7 @@ watch(
     // 判断是否在PC端钉钉
     const isPcDingTalk =
       /DingTalk/i.test(userAgent) && /Windows/i.test(userAgent)
-    if (isPcDingTalk) {
+    if (isPcDingTalk && !props.title) {
       previewPDF(props.previewData)
       return
     }

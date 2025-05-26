@@ -44,8 +44,9 @@
         :options="options"
         :is-mobile="isMobile"
         :disable="disable"
+        :default-user="defaultUser"
         @update:visible="visible = $event"
-        @update:model-value="$emit('update:modelValue', $event)"
+        @update:model-value="handleUpdateModelValue"
       />
       <div v-if="Array.isArray(modelValue)">
         <div
@@ -57,40 +58,6 @@
           <Tag effect="dark" v-for="item in modelValue" :key="item">
             {{ userNicknameMap[item] }}
           </Tag>
-          <!-- <div
-          v-if="modelValue?.length > 6"
-          class="justify-left flex cursor-pointer flex-wrap items-center gap-1"
-          @click="handleClick"
-        >
-          <Tag effect="plain">
-            {{ userNicknameMap[modelValue[0]] }}
-          </Tag>
-          <Tag effect="plain">
-            {{ userNicknameMap[modelValue[1]] }}
-          </Tag>
-          <Tag effect="plain">
-            {{ userNicknameMap[modelValue[2]] }}
-          </Tag>
-          <Tag effect="plain">
-            {{ userNicknameMap[modelValue[3]] }}
-          </Tag>
-          <Tag effect="plain">
-            {{ userNicknameMap[modelValue[4]] }}
-          </Tag>
-          <Tag effect="plain">
-            {{ userNicknameMap[modelValue[5]] }}
-          </Tag>
-
-          <span>等{{ modelValue?.length }}人</span>
-        </div>
-        <div
-          v-else-if="modelValue && modelValue.length"
-          @click="handleClick"
-          class="flex cursor-pointer flex-wrap items-center gap-1"
-        >
-          <Tag effect="plain" v-for="item in modelValue" :key="item">
-            {{ userNicknameMap[item] }}
-          </Tag> -->
         </div>
         <div v-else>
           <Tag
@@ -170,7 +137,7 @@
 </template>
 
 <script setup lang="ts">
-import { defineEmits, ref, watch } from 'vue'
+import { defineEmits, onMounted, ref, watch } from 'vue'
 
 import Input from '../Input/index.vue'
 import Radio from '../Radio/index.vue'
@@ -193,6 +160,7 @@ const props = withDefaults(
     modelValue?: any
     userNicknameMap?: Record<string, string> // 用户昵称映射 必传
     emptyText?: string
+    defaultUser?: string[]
   }>(),
   {
     formType: 'input',
@@ -204,6 +172,7 @@ const props = withDefaults(
     userNicknameMap: () => ({}),
     emptyText: '无',
     disable: false,
+    defaultUser: () => [],
   }
 )
 
@@ -218,8 +187,39 @@ watch([() => props.modelValue], () => {
   emit('update:modelValue', props.modelValue)
 })
 
+onMounted(() => {
+  if (props.formType === 'userSelect') {
+    emit('update:modelValue', [
+      ...new Set([...props.modelValue, ...props.defaultUser]),
+    ])
+  }
+})
+
+watch([() => props.defaultUser], () => {
+  if (props.formType === 'userSelect') {
+    emit('update:modelValue', [
+      ...new Set([...props.modelValue, ...props.defaultUser]),
+    ])
+  }
+})
+
 const handleClick = () => {
   visible.value = true
+}
+
+const handleUpdateModelValue = (modelValue: any) => {
+  if (
+    props.defaultUser &&
+    Array.isArray(props.defaultUser) &&
+    props.defaultUser.length
+  ) {
+    // 去重
+    emit('update:modelValue', [
+      ...new Set([...modelValue, ...props.defaultUser]),
+    ])
+  } else {
+    emit('update:modelValue', modelValue)
+  }
 }
 </script>
 

@@ -127,6 +127,7 @@
                     :label="item.value"
                     :value="item.value"
                     :indeterminate="isIndeterminate(item)"
+                    :disabled="defaultUser && defaultUser.includes(item.value)"
                     @change="(val: any) => handleCheckboxChange(val, item)"
                   >
                     <div class="user-info">
@@ -182,7 +183,9 @@
           <div class="tags-container">
             <span v-for="(item, index) in selectedItems" :key="index">
               <Tag
-                :closable="!disable"
+                :closable="
+                  !disable && defaultUser && !defaultUser.includes(item.value)
+                "
                 @close="removeSelected(item)"
                 v-if="!item.children"
                 class="selected-tag"
@@ -243,7 +246,12 @@
             <Button
               size="small"
               @click="removeSelected(item)"
-              v-if="!item.children && !disable"
+              v-if="
+                !item.children &&
+                !disable &&
+                defaultUser &&
+                !defaultUser.includes(item.value)
+              "
             >
               移除
             </Button>
@@ -284,6 +292,7 @@ const props = defineProps<{
   isMobile: boolean
   modelValue: any
   disable?: boolean
+  defaultUser?: string[]
 }>()
 
 const emit = defineEmits<{
@@ -782,10 +791,12 @@ onMounted(() => {
 .user-select-modal {
   .el-dialog {
     padding: 15px !important;
+    background-color: var(--bg-page);
   }
   .el-dialog__header {
     display: block !important;
   }
+
   .el-dialog__body {
     height: 40vh !important;
 
@@ -865,7 +876,7 @@ onMounted(() => {
         padding: 10px;
         height: calc(100% - 34px);
         border-radius: 8px;
-        background-color: var(--fill-light);
+        background-color: var(--bg-page);
       }
     }
 
@@ -875,7 +886,8 @@ onMounted(() => {
     }
 
     .options-container {
-      padding: 15px 0;
+      margin-top: 15px;
+      border-radius: 4px;
       overflow: hidden;
     }
 
@@ -885,23 +897,13 @@ onMounted(() => {
 
     .options-grid {
       grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-      background-color: var(--fill-dark);
       border-radius: 4px;
       height: 31vh;
-      padding-bottom: 5px;
       overflow-y: auto;
       user-select: none;
 
-      &::-webkit-scrollbar {
-        width: 10px;
-      }
-
-      &::-webkit-scrollbar-thumb {
-        background-color: transparent;
-      }
-
       &.main-options-grid {
-        height: 33vh;
+        height: 31vh;
       }
 
       &.search-results {
@@ -926,9 +928,9 @@ onMounted(() => {
 
     .option-item {
       width: 100%;
-      background-color: var(--fill-light);
       margin-bottom: 1px;
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+      background-color: transparent !important;
+      box-shadow: 0 1px 1px rgba(0, 0, 0, 0.05);
     }
 
     .option-content {
@@ -961,6 +963,7 @@ onMounted(() => {
         }
         .el-checkbox {
           flex: 1;
+          height: 100%;
         }
         .user-info {
           display: flex;

@@ -97,4 +97,8 @@ export default defineComponent({
 })
 </script>
 
-<style lang="scss" scoped></style>
+<style lang="scss" scoped>
+.el-tag--primary.el-tag--dark {
+  color: var(--text-secondary);
+}
+</style>

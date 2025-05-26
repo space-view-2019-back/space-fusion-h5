@@ -3,6 +3,7 @@ import { getToken } from '@monorepo/auth'
 import request from '@/utils/request'
 
 import type {
+  ChatAssistantDatasetRES,
   ChunkRetrievalRequest,
   createChatAssistantSessionRES,
   Doc,
@@ -221,5 +222,44 @@ export const downloadRegDatasetFile = (data: {
     {
       responseType: 'blob',
     }
+  )
+}
+
+// 更新聊天助手关联的知识库
+export const updateChatAssistantDataset = (data: {
+  chatOutId: string
+  datasetOutIds: string[]
+}) => {
+  return request.postJson(
+    `/oa-official-manage/ragUserChatAssistant/updateChatAssistantDatasets`,
+    data
+  )
+}
+
+// 获取聊天助手关联的知识库
+export const getChatAssistantDataset = (id: string) => {
+  return request.postJson<ChatAssistantDatasetRES>(
+    `/oa-official-manage/ragUserChatAssistant/listChatAssistants?id=${id}`,
+    {}
+  )
+}
+
+// 更新知识库文件名称
+export const updateRegDatasetFileName = (data: {
+  datasetOutId: string
+  fileOutId: string
+  name: string
+}) => {
+  return request.postJson(
+    `/oa-official-manage/ragDatasetFile/updateDocumentName?datasetOutId=${data.datasetOutId}&fileOutId=${data.fileOutId}&name=${data.name}`,
+    {}
+  )
+}
+
+// 获取可用的知识库列表
+export const getAvailableRegDatasetList = () => {
+  return request.postJson<getRegDatasetListRes>(
+    '/oa-official-manage/ragDataset/listAvailableDatasets?page=1&pageSize=10000',
+    {}
   )
 }
