@@ -86,6 +86,8 @@ onBeforeMount(() => {
 
 onBeforeUnmount(() => {
   eventbus.$off('updateDataBaseList')
+  eventbus.$off('tab-change')
+  eventbus.$off('knowledgeBaseEdit')
 })
 </script>
 
