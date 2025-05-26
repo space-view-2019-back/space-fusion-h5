@@ -53,3 +53,19 @@ export const assignListApi = () => {
 export const selectListApi = () => {
   return axios.get<SystemVo[]>(`/space-fusion-basic/system/selectList`, {})
 }
+
+/**
+ * 获取系统更新日志
+ */
+export const getLogsApi = () => {
+  return axios.get<string>(`/space-fusion-basic/system/logs`, {})
+}
+
+/**
+ * 保存系统更新日志
+ */
+export const saveLogsUpdateApi = (logData: string) => {
+  return axios.postJson<string>(`/space-fusion-basic/system/logsUpdate`, {
+    logData,
+  })
+}

@@ -418,12 +418,10 @@ const formatPhone = (e: undefined | string) => {
     rawPhone.value = ''
     return
   }
-  if (e.replace(/\s+/g, '').length > 11) {
-    ElMessage.error('手机号格式不正确')
-    return
+  let cleaned = e.replace(/\s+/g, '')
+  if (cleaned.length > 11) {
+    cleaned = cleaned.slice(0, 11)
   }
-  // 删除所有的非数字字符
-  const cleaned = e.replace(/\D/g, '')
 
   // 分割成不同的块
   const match = cleaned.match(/^(\d{0,3})(\d{0,4})(\d{0,4})$/)

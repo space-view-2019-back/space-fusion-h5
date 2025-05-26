@@ -2,13 +2,13 @@
   <div
     class="-ml-2 flex w-[520px] flex-col gap-2 rounded-l-2xl bg-(--fill-base) p-2"
   >
-    <div class="flex h-10 items-center">
+    <div class="mx-3 flex h-10 items-center">
       <span class="text-base text-(--icon-primary)">菜单</span>
       <Button
         class="ml-2"
         @click="addMenu"
         circle
-        v-auth="['新增或更新菜单', useRoute()]"
+        v-auth="['新增或更新菜单', route]"
       >
         <svg-icon icon-class="plus" size="14px" color="var(--text-primary)" />
       </Button>
@@ -28,14 +28,14 @@
           class="ml-4"
           :icon="item.icon"
           :active="item.id === currentMemuId"
-          :disabled="!!!hasAuth('新增或更新菜单', useRoute())"
+          :disabled="!!!hasAuth('新增或更新菜单', route)"
           @select-icon="selectIcon($event, item.id!)"
         />
         <div class="flex flex-1 flex-col gap-[8px] px-4 text-(--icon-regular)">
           <div class="flex h-[22px] items-center gap-1">
             <!-- 菜单名 -->
             <EditableText
-              :disabled="!!!hasAuth('新增或更新菜单', useRoute())"
+              :disabled="!!!hasAuth('新增或更新菜单', route)"
               :isTextarea="false"
               v-model="item.name"
               :id="item.id"
@@ -58,7 +58,7 @@
             </EditableText>
             <!-- 地址 -->
             <EditableText
-              :disabled="!!!hasAuth('新增或更新菜单', useRoute())"
+              :disabled="!!!hasAuth('新增或更新菜单', route)"
               v-model="item.path"
               :id="item.id"
               field="path"
@@ -77,7 +77,11 @@
               class="ml-auto inline-flex flex-nowrap items-center justify-end gap-0.5"
             >
               <!-- 拖动按钮 -->
-              <Tooltip content="拖动排序" placement="top">
+              <Tooltip
+                content="拖动排序"
+                placement="top"
+                v-auth="['排序', route]"
+              >
                 <Button
                   text
                   class="menu-btn move-button"
@@ -91,7 +95,7 @@
               <Tooltip
                 :content="'布局方式：' + layoutLabelMaps[item.layoutType]"
                 placement="top"
-                v-auth="['新增或更新菜单', useRoute()]"
+                v-auth="['新增或更新菜单', route]"
               >
                 <Button text class="menu-btn" @click.stop="handleLayout(item)">
                   <svg-icon
@@ -104,7 +108,7 @@
               <Tooltip
                 :content="'是否公用：' + (item.pubFlag ? '公用' : '非公用')"
                 placement="top"
-                v-auth="['新增或更新菜单', useRoute()]"
+                v-auth="['新增或更新菜单', route]"
               >
                 <Button text class="menu-btn" @click.stop="handlePubFlag(item)">
                   <svg-icon
@@ -116,7 +120,7 @@
               <Tooltip
                 :content="'菜单类型：' + funcTypeLabelMaps[item.funcType]"
                 placement="top"
-                v-auth="['新增或更新菜单', useRoute()]"
+                v-auth="['新增或更新菜单', route]"
               >
                 <Button
                   text
@@ -132,7 +136,7 @@
               <Tooltip
                 :content="'与卫星相关性：' + relatedLabelMaps[item.relatedType]"
                 placement="top"
-                v-auth="['新增或更新菜单', useRoute()]"
+                v-auth="['新增或更新菜单', route]"
               >
                 <Button
                   text
@@ -148,7 +152,7 @@
               <Tooltip
                 :content="`当前状态：${item.status ? '启用' : '禁用'}`"
                 placement="top"
-                v-auth="['新增或更新菜单', useRoute()]"
+                v-auth="['新增或更新菜单', route]"
               >
                 <Button text class="menu-btn" @click.stop="handleStatus(item)">
                   <svg-icon
@@ -158,14 +162,13 @@
                 </Button>
               </Tooltip>
 
-              <Popconfirm title="确认删除?" @confirm="delConfirm(item)">
+              <Popconfirm
+                v-auth="['删除', route]"
+                title="确认删除?"
+                @confirm="delConfirm(item)"
+              >
                 <template #reference>
-                  <Button
-                    text
-                    class="menu-btn"
-                    v-auth="['删除', useRoute()]"
-                    @click.stop
-                  >
+                  <Button text class="menu-btn" @click.stop>
                     <svg-icon icon-class="remove" size="18px" color="#ff7e78" />
                   </Button>
                 </template>
@@ -174,7 +177,7 @@
           </div>
           <!-- 组件 -->
           <EditableText
-            :disabled="!!!hasAuth('新增或更新菜单', useRoute())"
+            :disabled="!!!hasAuth('新增或更新菜单', route)"
             v-model="item.component"
             :id="item.id"
             field="component"
@@ -189,7 +192,7 @@
             </template>
           </EditableText>
           <EditableText
-            :disabled="!!!hasAuth('新增或更新菜单', useRoute())"
+            :disabled="!!!hasAuth('新增或更新菜单', route)"
             :isTextarea="true"
             v-model="item.description"
             :id="item.id"
@@ -262,6 +265,8 @@ watch(
     })
   }
 )
+
+const route = useRoute()
 
 /**
  * 节点拖拽

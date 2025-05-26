@@ -8,19 +8,22 @@
       <TabPane label="会议管理" name="conference" class="h-full">
         <ConferenceManagement v-if="activeTab === 'conference'" />
       </TabPane>
+      <TabPane label="AI记录" name="aiRecord" class="h-full">
+        <AIRecording v-if="activeTab === 'aiRecord'" />
+      </TabPane>
     </Tabs>
   </div>
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, onUnmounted, ref } from 'vue'
+import { onMounted, onUnmounted, ref } from 'vue'
 
 import { TabPane, Tabs } from '@monorepo/ui'
 
 import { getSystemTimeApi } from '@/api/oa-official-manage/managementMeetings'
 import { useMeetingSystemStore } from '@/store/modules/meetingSystem'
-import eventbus from '@/utils/eventbus'
 
+import AIRecording from './AIRecording/index.vue'
 import ConferenceManagement from './conferenceManagement/index.vue'
 import ConferenceRoomManagement from './conferenceRoomManagement/index.vue'
 
@@ -30,6 +33,7 @@ let systemTimeInterval: number | null = null
 const getSystemTime = async () => {
   systemTimeInterval && clearInterval(systemTimeInterval)
   systemTimeInterval = setInterval(() => {
+    if (activeTab.value === 'aiRecord') return
     getSystemTimeApi().then((res) => {
       if (res.status) {
         MSStore.setSystemTime(res.info)

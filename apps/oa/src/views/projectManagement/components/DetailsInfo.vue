@@ -152,32 +152,34 @@
         </vxe-column>
         <vxe-column title="操作" min-width="180">
           <template #default="{ row }">
-            <Button
-              v-if="row.queryFlag"
-              type="primary"
-              @click.stop="queryDetail(row)"
-            >
-              权限查看
-            </Button>
-            <Button
-              v-if="row.assignFlag"
-              type="primary"
-              @click.stop="queryDetail(row)"
-            >
-              权限分配
-            </Button>
+            <div class="flex items-center justify-center gap-2">
+              <Button
+                v-if="row.queryFlag"
+                type="primary"
+                @click.stop="queryDetail(row)"
+              >
+                权限查看
+              </Button>
+              <Button
+                v-if="row.assignFlag"
+                type="primary"
+                @click.stop="queryDetail(row)"
+              >
+                权限分配
+              </Button>
 
-            <Popconfirm
-              v-if="row.removeFlag"
-              title="确认删除?"
-              @confirm="delConfirm(row)"
-            >
-              <template #reference>
-                <Button type="danger" :loading="row.loading" @click.stop>
-                  移除
-                </Button>
-              </template>
-            </Popconfirm>
+              <Popconfirm
+                v-if="row.removeFlag"
+                title="确认删除?"
+                @confirm="delConfirm(row)"
+              >
+                <template #reference>
+                  <Button type="danger" :loading="row.loading" @click.stop>
+                    移除
+                  </Button>
+                </template>
+              </Popconfirm>
+            </div>
           </template>
         </vxe-column>
       </vxe-table>

@@ -1,7 +1,12 @@
 <template>
   <div class="h-full">
-    <SystemSelect @change="handleChangeSystem" />
-    <div class="flex h-[calc(100%-48px)] py-4">
+    <SystemSelect
+      v-loading="selectSystemLoading"
+      @change="handleChangeSystem"
+    />
+    <div
+      class="flex h-[calc(100%-48px)] rounded-b-2xl border-(--form-border) py-3"
+    >
       <ModuleList
         v-loading="loadings.moduleLoading"
         :moduleList="dirList"
@@ -35,7 +40,9 @@
 import { cloneDeep, uniqBy } from 'lodash-es'
 
 import {
+  computed,
   onBeforeMount,
+  onBeforeUnmount,
   onMounted,
   onUnmounted,
   reactive,
@@ -76,15 +83,24 @@ const loadings = reactive({
 /**
  * 当前用户选择的系统，可能不是当前登录系统
  */
-const selectSystemId = ref<string>('')
+const selectSystemId = computed(() => appStore.selectSystemId)
+const selectSystemLoading = ref(false)
 const handleChangeSystem = async (value: string) => {
-  selectSystemId.value = value
-  await getDirList()
-  setDefaultModuleId()
-  await getMenuList()
-  setDefaultMenuId()
-  await getResourceList()
+  selectSystemLoading.value = true
+  try {
+    await appStore.setSelectSystemId(value)
+    await getDirList()
+    setDefaultModuleId()
+    await getMenuList()
+    setDefaultMenuId()
+    await getResourceList()
+  } finally {
+    selectSystemLoading.value = false
+  }
 }
+onBeforeUnmount(() => {
+  appStore.setSelectSystemId('')
+})
 
 /**
  * 模块列表索引

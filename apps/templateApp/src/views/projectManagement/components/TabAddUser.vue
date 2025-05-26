@@ -220,6 +220,7 @@ const selectedSatellites = ref<Item[]>([])
 
 const appStore = useAppStore()
 const projectStore = useProject()
+const systemId = computed(() => appStore.selectSystemId || appStore.systemId)
 
 const loading = ref(false)
 const groupId = computed(() => projectStore.currentGroup!.id)
@@ -374,7 +375,7 @@ onMounted(async () => {
   }
 
   const query = {
-    systemId: appStore.systemId,
+    systemId: systemId.value,
     teamId,
     satelliteIds,
     satelliteId,

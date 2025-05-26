@@ -65,7 +65,7 @@ const appStore = useAppStore()
 const getSystemList = async () => {
   const { status, info } = await assignListApi()
   if (status) {
-    const apps = info.map((item: any) => ({
+    const apps = info.map((item) => ({
       ...item,
       id: String(item.id),
     }))

@@ -175,7 +175,7 @@ export default {
     params: any,
     cancelCallback?: (cancel: () => void) => void,
     config = { headers: { 'content-type': 'multipart/form-data' } }
-  ): Promise<T> {
+  ): Promise<ResponseData<string>> {
     const source = axios.CancelToken.source()
 
     if (cancelCallback) {

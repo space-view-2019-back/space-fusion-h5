@@ -1,7 +1,7 @@
 <template>
-  <div class="mt-1 flex h-[56px] items-center justify-between px-2">
+  <div class="flex h-[56px] items-center justify-between px-2">
     <div class="inline-flex">
-      <span class="leading-4">团队管理</span>
+      <span class="ml-3 leading-4">团队管理</span>
       <span
         class="ml-2 inline-block h-4 bg-(--fill-base) px-1 text-center leading-4"
       >

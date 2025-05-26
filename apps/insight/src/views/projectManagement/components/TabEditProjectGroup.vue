@@ -324,6 +324,7 @@ interface Node {
 
 const appStore = useAppStore()
 const projectStore = useProject()
+const systemId = computed(() => appStore.selectSystemId || appStore.systemId)
 
 /**
  * 是否与卫星相关
@@ -331,8 +332,7 @@ const projectStore = useProject()
  */
 const relatedSatellite = computed(() => {
   return (
-    appStore.systemList.find((i) => i.id === appStore.systemId)?.relatedType ===
-    1
+    appStore.systemList.find((i) => i.id === systemId.value)?.relatedType === 1
   )
 })
 
@@ -491,7 +491,7 @@ onMounted(async () => {
 
   const { teamId, assignType } = getTeamIdAndAssignType.value
   const query = {
-    systemId: appStore.systemId,
+    systemId: systemId.value,
     teamId,
     satelliteIds,
     satelliteId,
@@ -1008,7 +1008,7 @@ const updateProject = async () => {
       if (currentSubGroup.value.subjectType === SubjectTypeEnum.Team) {
         // 编辑子团队
         const data = {
-          systemId: appStore.systemId,
+          systemId: systemId.value,
           id: currentSubGroup.value.teamId,
           parentId: projectStore.teamIdList[projectStore.teamIdList.length - 1],
           paramMap,
@@ -1026,7 +1026,7 @@ const updateProject = async () => {
       } else {
         // 编辑人的权限
         const data = {
-          systemId: appStore.systemId,
+          systemId: systemId.value,
           paramMap,
           insMap,
           resourceList,
@@ -1043,7 +1043,7 @@ const updateProject = async () => {
     } else {
       // 编辑根团队
       const data = {
-        systemId: appStore.systemId,
+        systemId: systemId.value,
         id: projectStore.currentGroup!.id,
         paramMap,
         insMap,
@@ -1076,7 +1076,7 @@ const getAsyncList = async (
 
   const satelliteIds = satellitesValue.value
   const query = {
-    systemId: appStore.systemId,
+    systemId: systemId.value,
     teamId,
     satelliteIds,
     satelliteId, // satelliteIds的第一项

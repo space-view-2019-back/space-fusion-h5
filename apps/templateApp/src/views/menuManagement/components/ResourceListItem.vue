@@ -7,8 +7,7 @@
       <svg-icon icon-class="resource" size="12px" color="var(--icon-primary)" />
       <EditableText
         :disabled="
-          !!!hasAuth('新增或更新资源', useRoute()) ||
-          listItem.name === '页面访问'
+          !!!hasAuth('新增或更新资源', route) || listItem.name === '页面访问'
         "
         :isTextarea="false"
         :modelValue="listItem.name"
@@ -27,11 +26,11 @@
       </EditableText>
       <Popconfirm
         title="确认删除?"
-        v-if="listItem.name !== '页面访问'"
+        v-if="listItem.name !== '页面访问' && hasAuth('删除', route)"
         @confirm="delConfirm"
       >
         <template #reference>
-          <Button link class="round-button" v-auth="['删除', useRoute()]">
+          <Button link>
             <svg-icon icon-class="remove" size="18px" color="#ff7e78" />
           </Button>
         </template>
@@ -40,7 +39,7 @@
         class="ml-2"
         circle
         @click="addPath"
-        v-auth="['新增或更新资源', useRoute()]"
+        v-auth="['新增或更新资源', route]"
       >
         <svg-icon icon-class="plus" size="14px" color="var(--text-primary)" />
       </Button>
@@ -65,7 +64,7 @@
           </div>
           <Cascader
             class="resource-list-item-cascade"
-            :disabled="!!!hasAuth('新增或更新资源', useRoute())"
+            :disabled="!!!hasAuth('新增或更新资源', route)"
             :model-value="item"
             :options="apiList"
             :props="{
@@ -79,13 +78,13 @@
           />
         </div>
 
-        <Popconfirm title="确认删除?" @confirm="delConfirmItem(index)">
+        <Popconfirm
+          title="确认删除?"
+          v-auth="['删除', route]"
+          @confirm="delConfirmItem(index)"
+        >
           <template #reference>
-            <Button
-              link
-              class="menu-btn ml-auto"
-              v-auth="['新增或更新资源', useRoute()]"
-            >
+            <Button link class="menu-btn ml-auto">
               <svg-icon icon-class="remove" size="18px" color="#ff7e78" />
             </Button>
           </template>
@@ -98,7 +97,7 @@
 <script lang="ts" setup>
 import { cloneDeep } from 'lodash-es'
 
-import { computed, PropType } from 'vue'
+import { PropType } from 'vue'
 
 import { useRoute } from 'vue-router'
 
@@ -127,6 +126,8 @@ const props = defineProps({
     default: () => ({}),
   },
 })
+
+const route = useRoute()
 
 const updateName = (value: string, id: string) => {
   const cloneListItem = cloneDeep(props.listItem)
