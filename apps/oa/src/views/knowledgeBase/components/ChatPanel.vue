@@ -19,7 +19,7 @@
         ref="chatRef"
       />
       <div v-else class="flex h-full items-center justify-center text-gray-400">
-        请选择一个会话
+        请新增一个会话
       </div>
     </div>
   </div>
@@ -39,6 +39,7 @@ import {
 import type { createChatAssistantSessionRES } from '@/api/reg-dataset/types'
 import { useDataBaseStore, useUserStore } from '@/store'
 
+import { getRelativeDay } from '../utils/index'
 import Chat from './Chat.vue'
 import ConversationList from './ConversationList.vue'
 
@@ -58,14 +59,17 @@ async function handleAdd() {
   if (!DBStore.chatId || !User.userInfo?.userId) {
     return
   }
-
   // 如果当前新创建的会话则不创建
   if (conversations.value.length) {
     const firstChat = conversations.value[0]
     if (firstChat?.messages.length == 1) {
       // @ts-ignore
-      setCurrentChat(firstChat)
-      return
+      const day = getRelativeDay(conversations.value[0].create_time)
+      if (day == '今天') {
+        // @ts-ignore
+        setCurrentChat(firstChat)
+        return
+      }
     }
   }
 
@@ -115,11 +119,26 @@ async function chatAssistantSessionList() {
 
 const setCurrentChat = (chat: createChatAssistantSessionRES) => {
   chat.messages = chat.messages.map((item) => ({
+    ...item,
     id: Date.now() + Math.ceil(Math.random() * 100000) + '',
-    role: item.role,
-    content: item.content,
-    isHover: false,
     isEnd: typeof item.isEnd === 'boolean' ? item.isEnd : true,
+    reference: Array.isArray(item.reference)
+      ? {
+          // @ts-ignore
+          chunks: item.reference.map((item) => item),
+          // @ts-ignore
+          doc_aggs: item.reference
+            .filter(
+              (ref, index, self) =>
+                index ===
+                self.findIndex((r) => r.document_name === ref.document_name)
+            )
+            .map((ref) => ({
+              doc_name: ref.document_name,
+              doc_id: ref.document_id,
+            })),
+        }
+      : item.reference,
   }))
   currentChat.value = chat
   selectedId.value = chat.id
@@ -213,7 +232,6 @@ async function handleSendMessage(content: string) {
       onMessage: (response) => {
         if (!sessionChat) return
         try {
-          console.log(response.data, 'response.data')
           if (response.data) {
             const { code, data } = response.data
 
@@ -230,11 +248,18 @@ async function handleSendMessage(content: string) {
                   content: answer,
                   isHover: false,
                   isEnd: false,
+                  ...data,
                 })
               } else if (lastMessage && sessionChat) {
-                lastMessage.content = answer
-                sessionChat.messages[sessionChat.messages.length - 1] =
-                  lastMessage
+                // lastMessage.content = answer
+                // sessionChat.messages[sessionChat.messages.length - 1] =
+                //   lastMessage
+                sessionChat.messages[sessionChat.messages.length - 1] = {
+                  ...lastMessage,
+                  content: answer,
+                  ...data,
+                }
+
                 // 触发响应式
                 if (currentChat.value?.id === sessionChat.id) {
                   currentChat.value.messages = [...sessionChat.messages]

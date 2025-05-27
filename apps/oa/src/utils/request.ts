@@ -232,6 +232,7 @@ export default {
     // 创建一个 AbortController 用于取消请求
     const controller = new AbortController()
     let buffer = ''
+    let incompleteLine = ''
 
     // 使用 service 实例发送 POST 请求
     service({
@@ -245,43 +246,41 @@ export default {
         'X-Requested-With': 'XMLHttpRequest',
       },
       signal: controller.signal,
-      onDownloadProgress: (progressEvent: any) => {
-        // 获取响应的文本数据
-        const responseText = progressEvent.event.currentTarget.response || ''
 
-        // 如果没有任何新数据，直接返回
+      onDownloadProgress: (progressEvent: any) => {
+        const responseText = progressEvent.event.currentTarget.response || ''
         if (!responseText || responseText === buffer) return
-        // 获取新增的部分
+
         const newText = responseText.substring(buffer.length)
         buffer = responseText
-        // 尝试查找事件分隔符
-        const lines = newText.split('\n')
 
-        lines.forEach((line: any) => {
+        const lines = (incompleteLine + newText).split('\n')
+        incompleteLine = '' // 重置
+
+        lines.forEach((line: string, index: number) => {
+          // 如果是最后一行且可能未完成，则缓存
+          if (index === lines.length - 1 && !line.trim().endsWith('}')) {
+            incompleteLine = line
+            return
+          }
+
           if (!line.trim()) return
 
           try {
-            // 检查是否符合 SSE 格式
             if (line.startsWith('data:')) {
-              // 提取数据部分
               const jsonStr = line.substring(5).trim()
 
-              // 解析 JSON 数据
               const responseData = JSON.parse(jsonStr)
 
-              // 如果数据包含嵌套的 JSON 字符串，进一步解析
               if (responseData.data && typeof responseData.data === 'string') {
                 try {
                   const nestedData = JSON.parse(responseData.data)
-                  // 将解析后的嵌套数据合并到响应中
                   responseData.parsedData = nestedData
                 } catch (e) {
-                  // 无法解析嵌套 JSON，保持原样
                   console.warn('无法解析嵌套 JSON 数据', e)
                 }
               }
 
-              // 创建类似 MessageEvent 的对象
               const messageEvent = {
                 data: responseData,
                 type: 'message',
@@ -289,13 +288,12 @@ export default {
                 origin: window.location.origin,
                 ports: [],
               }
-              // 触发消息回调
+
               if (onMessage) {
                 // @ts-ignore
                 onMessage(messageEvent)
               }
             } else if (line.includes(':')) {
-              // 其他 SSE 字段，如 event:, id:, retry: 等
               const [field, value] = line.split(':', 2)
               console.log(`SSE ${field} 字段:`, value.trim())
             }

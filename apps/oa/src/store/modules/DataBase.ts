@@ -48,6 +48,18 @@ export const useDataBaseStore = defineStore('dataBase', () => {
     dataBaseList.value = data
   }
 
+  // 可用的知识库列表
+  const availableDataBaseList = ref<any[]>([])
+  const setAvailableDataBaseList = (data: any[]) => {
+    availableDataBaseList.value = data
+  }
+
+  // 勾选的知识库列表
+  const checkedDataIdList = ref<any[]>([])
+  const setCheckedDataIdList = (data: any[]) => {
+    checkedDataIdList.value = data
+  }
+
   return {
     userSelect,
     setUserSelect,
@@ -60,6 +72,10 @@ export const useDataBaseStore = defineStore('dataBase', () => {
     setChatId,
     dataBaseList,
     setDataBaseList,
+    availableDataBaseList,
+    setAvailableDataBaseList,
+    checkedDataIdList,
+    setCheckedDataIdList,
   }
 })
 

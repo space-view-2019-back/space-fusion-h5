@@ -149,6 +149,7 @@ export interface DatasetRecord {
   collaboratorIds: string
   viewerIds: string
   fileNum: number
+  initStatus: number
 }
 
 interface OrderOption {
@@ -228,6 +229,7 @@ export interface Message {
   isEnd?: boolean
   id?: string
   isHover: boolean
+  reference?: any
 }
 
 export interface createChatAssistantSessionRES {
@@ -330,4 +332,95 @@ export interface searchRegDatasetFileRES {
   chunks: Chunk[]
   doc_aggs: Doc_agg[]
   total: number
+}
+
+export interface Graphrag {
+  use_graphrag: boolean
+}
+
+export interface Raptor {
+  use_raptor: boolean
+}
+
+export interface Parser_config {
+  auto_keywords: number
+  auto_questions: number
+  chunk_token_num: number
+  delimiter: string
+  graphrag: Graphrag
+  html4excel: boolean
+  layout_recognize: string
+  raptor: Raptor
+  task_page_size: number
+}
+
+export interface Dataset {
+  id: string
+  name: string
+  chunk_num: number
+  create_date: string
+  create_time: string
+  created_by: string
+  description: string
+  doc_num: number
+  embd_id: string
+  language: string
+  pagerank: number
+  parser_config: Parser_config
+  parser_id: string
+  permission: string
+  similarity_threshold: number
+  status: string
+  tenant_id: string
+  token_num: number
+  update_date: string
+  update_time: string
+  vector_similarity_weight: number
+}
+
+export interface Llm {
+  model_name: string
+  temperature: number
+  top_p: number
+  presence_penalty: number
+  frequency_penalty: number
+}
+
+export interface Variable {
+  key: string
+  optional: boolean
+}
+
+export interface Prompt {
+  empty_response: string
+  keywords_similarity_weight: number
+  opener: string
+  prompt: string
+  refine_multiturn: boolean
+  rerank_model: string
+  show_quote: boolean
+  similarity_threshold: number
+  top_n: number
+  tts: boolean
+  variables: Variable[]
+}
+
+export interface ChatAssistantDatasetRES {
+  id: string
+  name: string
+  avatar: string
+  description: string
+  datasets: Dataset[]
+  do_refer: string
+  language: string
+  llm: Llm
+  prompt: Prompt
+  prompt_type: string
+  status: string
+  tenant_id: string
+  top_k: number
+  create_date: string
+  create_time: string
+  update_date: string
+  update_time: string
 }

@@ -27,8 +27,13 @@
           </div>
           <div v-if="dataBase.canEdit">
             <!-- <Button type="info" size="small">批量操作</Button> -->
-            <Button type="info" size="small" @click="handleUploadFile">
-              上传文件
+            <Button
+              type="info"
+              class="!border-none !bg-(--border-dark)"
+              size="small"
+              @click="handleUploadFile"
+            >
+              <span class="text-(--text-primary)">上传文件</span>
             </Button>
           </div>
         </div>
@@ -38,53 +43,100 @@
           <vxe-table
             :data="tableData"
             :checkbox-config="{ trigger: 'cell' }"
+            :scroll-y="{ enabled: true, gt: 100 }"
+            :scroll-x="{ enabled: true, gt: 100 }"
             border="none"
             align="center"
-            :height="height - 130"
+            :height="height - 100"
+            show-overflow
             ref="Table"
+            :row-config="{ useKey: true, keyField: 'id' }"
           >
-            <!-- <vxe-column type="checkbox" width="60"></vxe-column> -->
-            <vxe-column field="name" title="名称">
+            <vxe-column field="name" title="名称" min-width="200">
               <template #default="{ row }">
-                <div>
+                <div
+                  class="data-base-file-name flex items-center justify-center"
+                >
                   <Tag type="success" size="small" effect="plain">
-                    {{ row.name }}
+                    <div
+                      class="max-w-[calc(15vw-40px)] overflow-hidden leading-[19px] text-ellipsis whitespace-nowrap"
+                    >
+                      <EditableText
+                        v-if="dataBase.canEdit"
+                        :model-value="row._name"
+                        :is-edit="row.isEdit"
+                        @save="handleSaveName($event, row)"
+                      >
+                        <span class="text-sm">
+                          {{ row._name }}
+                        </span>
+                      </EditableText>
+                      <span v-else class="text-sm">
+                        {{ row._name }}
+                      </span>
+                    </div>
                   </Tag>
+                  <Button
+                    v-if="dataBase.canEdit"
+                    type="info"
+                    size="small"
+                    text
+                    class="ml-[5px] !p-[5px] !px-0"
+                    @click="row.isEdit = !row.isEdit"
+                  >
+                    <svg-icon
+                      icon-class="edit"
+                      size="26"
+                      color="var(--icon-primary)"
+                      class="translate-y-[1px] cursor-pointer"
+                    />
+                  </Button>
                 </div>
               </template>
             </vxe-column>
-            <vxe-column field="chunk_count" title="分块数">
+            <vxe-column field="chunk_count" title="分块数" width="100">
               <template #default="{ row }">
                 <div class="text-sm text-(--text-primary)">
                   {{ row.chunk_count }}
                 </div>
               </template>
             </vxe-column>
-            <vxe-column field="create_time" title="上传时间">
+            <vxe-column field="create_time" title="上传时间" min-width="200">
               <template #default="{ row }">
                 <div class="text-sm text-(--text-primary)">
                   {{ formatTime(row.create_time) }}
                 </div>
               </template>
             </vxe-column>
-            <vxe-column field="chunk_method" title="切片方法">
+            <vxe-column field="chunk_method" title="切片方法" width="150">
               <template #default="{ row }">
                 <div class="text-sm text-(--text-primary)">
                   {{ row.chunk_method }}
                 </div>
               </template>
             </vxe-column>
-            <vxe-column field="progress" title="解析状态">
+            <vxe-column field="progress" title="解析状态" width="150">
               <template #default="{ row }">
-                <div>
-                  <Tag
-                    type="success"
-                    size="small"
-                    effect="plain"
-                    v-if="row.progress == 1"
-                  >
-                    解析完成
-                  </Tag>
+                <div class="flex items-center justify-center">
+                  <div v-if="row.progress == 1">
+                    <Tag type="success" size="small" effect="plain">
+                      解析成功
+                    </Tag>
+                    <Button
+                      v-if="dataBase.canEdit"
+                      type="info"
+                      size="small"
+                      text
+                      class="ml-[5px] !p-[5px]"
+                      @click="handleAnalyze(row)"
+                    >
+                      <svg-icon
+                        icon-class="refresh"
+                        size="20"
+                        color="var(--success-color)"
+                      />
+                    </Button>
+                  </div>
                   <Tag
                     type="primary"
                     size="small"
@@ -95,6 +147,7 @@
                     <div class="flex cursor-pointer items-center">
                       待解析
                       <svg-icon
+                        v-if="dataBase.canEdit"
                         icon-class="分析"
                         size="14"
                         color="var(--primary-color)"
@@ -102,19 +155,42 @@
                       />
                     </div>
                   </Tag>
-                  <div v-if="row.progress > 0 && row.progress < 1">
+                  <div
+                    v-if="row.progress > 0 && row.progress < 1"
+                    class="flex-1"
+                  >
                     <el-progress
                       :text-inside="true"
                       :stroke-width="26"
-                      :percentage="row.progress * 100"
+                      :percentage="Number(row.progress * 100).toFixed(2)"
                     />
+                  </div>
+                  <div v-if="row.progress < 0">
+                    <Tag type="danger" size="small" effect="plain">
+                      解析失败
+                    </Tag>
+
+                    <Button
+                      v-if="dataBase.canEdit"
+                      type="info"
+                      size="small"
+                      text
+                      class="ml-[5px] !p-[5px]"
+                      @click="handleAnalyze(row)"
+                    >
+                      <svg-icon
+                        icon-class="refresh"
+                        size="16"
+                        color="var(--success-color)"
+                      />
+                    </Button>
                   </div>
                 </div>
               </template>
             </vxe-column>
 
             <!-- 创建用户 -->
-            <vxe-column field="create_user" title="上传用户">
+            <vxe-column field="create_user" title="上传用户" min-width="100">
               <template #default="{ row }">
                 <div class="text-sm text-(--text-primary)">
                   {{
@@ -125,40 +201,25 @@
               </template>
             </vxe-column>
 
-            <vxe-column field="operation" title="操作">
+            <vxe-column
+              field="operation"
+              title="操作"
+              width="150"
+              fixed="right"
+            >
               <template #default="{ row }">
-                <div class="btns">
-                  <!-- <Button type="info" size="small" text>
-                    <svg-icon
-                      icon-class="refresh"
-                      size="16"
-                      color="var(--success-color)"
-                    />
-                  </Button>
-                  <Button type="info" size="small" text>
-                    <svg-icon
-                      icon-class="wrench"
-                      size="16"
-                      color="var(--icon-primary)"
-                    />
-                  </Button>
-                  <Button type="info" size="small" text>
-                    <svg-icon
-                      icon-class="edit"
-                      size="16"
-                      color="var(--icon-primary)"
-                    />
-                  </Button> -->
+                <div class="btns flex items-center justify-center">
                   <Button
                     type="info"
                     size="small"
                     text
                     @click="handleDelete(row)"
+                    class="!p-[5px]"
                     v-if="dataBase.canEdit"
                   >
                     <svg-icon
                       icon-class="remove"
-                      size="16"
+                      size="20"
                       color="var(--error-color)"
                     />
                   </Button>
@@ -167,11 +228,12 @@
                     type="info"
                     size="small"
                     text
+                    class="!ml-[10px] !p-[5px]"
                     @click="handleDownload(row)"
                   >
                     <svg-icon
                       icon-class="down"
-                      size="12"
+                      size="15"
                       color="var(--icon-primary)"
                     />
                   </Button>
@@ -179,19 +241,6 @@
               </template>
             </vxe-column>
           </vxe-table>
-        </div>
-
-        <div class="pagination-container mt-[10px] justify-center">
-          <Pagination
-            :total="total"
-            :page-size="form.pageSize"
-            :current-page="form.page"
-            :page-sizes="pageSizes"
-            class="justify-center"
-            size="small"
-            @size-change="handleSizeChange"
-            @current-change="handleCurrentChange"
-          />
         </div>
       </div>
       <!-- 文件上传 -->
@@ -231,6 +280,7 @@ import { SvgIcon } from '@monorepo/svgIcon'
 import {
   Button,
   ConfirmDialog,
+  EditableText,
   FormLabel,
   Input,
   Pagination,
@@ -244,6 +294,7 @@ import {
   downloadRegDatasetFile,
   getRegDatasetFileList,
   parseRegDatasetFile,
+  updateRegDatasetFileName,
 } from '@/api/reg-dataset'
 import { Doc } from '@/api/reg-dataset/types'
 import { useDataBaseStore } from '@/store/modules/DataBase'
@@ -298,7 +349,7 @@ const total = ref(10)
 const pageSizes = ref([10, 20, 30, 40])
 const form = ref({
   page: 1,
-  pageSize: 10,
+  pageSize: 10000,
 })
 const handleSizeChange = (size: number) => {
   form.value.pageSize = size
@@ -354,7 +405,12 @@ const getFileList = async () => {
     })
     console.log(res)
     if (res.status) {
-      tableData.value = res.info.records
+      tableData.value = res.info.records.map((i) => ({
+        ...i,
+        isEdit: false,
+        // @ts-ignore
+        _name: i.name?.split('.')[0],
+      }))
     }
   } catch (error) {
     console.log(error)
@@ -384,6 +440,8 @@ const deleteFileConfirm = async () => {
   })
   if (res.status) {
     getFileList()
+    eventbus.$emit('getRegDatasetList')
+    eventbus.$emit('updateDataBaseList')
   }
   deleteDialogVisible.value = false
   deleteLoading.value = false
@@ -426,10 +484,23 @@ const handleDownload = async (row: Doc) => {
     link.click()
   }
 }
+
+const handleSaveName = async (txt: string, row: Doc) => {
+  // @ts-ignore
+  row._name = txt
+  await updateRegDatasetFileName({
+    datasetOutId: dataBase.value.datasetOutId,
+    fileOutId: row.id,
+    name: txt + '.' + row.name?.split('.')[1],
+  })
+}
 </script>
 
 <style scoped lang="scss">
 :deep(.custom-dialog) {
+  .vxe-table--scroll-y-top-corner {
+    display: none !important;
+  }
   .right-footer {
     display: none !important;
   }
@@ -438,6 +509,24 @@ const handleDownload = async (row: Doc) => {
     width: 100%;
     overflow: hidden;
     border-radius: 0 !important;
+    background-color: var(--bg-page) !important;
+    .vxe-table--header {
+      border-bottom: 1px solid var(--border-dark) !important;
+    }
+
+    .vxe-table--body-inner-wrapper {
+      background-color: var(--bg-page) !important;
+    }
+    .vxe-header--row {
+      background-color: var(--bg-page) !important;
+    }
+
+    .vxe-cell {
+      .el-tag--success {
+        color: var(--success-color) !important;
+        border: 1px solid var(--tag-border-success) !important;
+      }
+    }
   }
   .left-container {
     display: none;
@@ -452,9 +541,28 @@ const handleDownload = async (row: Doc) => {
   }
 }
 
+:deep(.vxe-table--scroll-x-handle) {
+  &::-webkit-scrollbar {
+    width: 10px !important;
+    height: 10px !important;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: var(--form-border) !important;
+    border-radius: 10px;
+  }
+}
+
 :deep(.btns) {
   button {
     margin-left: 0;
+  }
+}
+
+:deep(.data-base-file-name) {
+  .el-input__wrapper {
+    border: 0 !important;
+    box-shadow: none !important;
   }
 }
 </style>

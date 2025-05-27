@@ -1,84 +1,40 @@
 <template>
-  <div class="flex h-full flex-col bg-(--fill-dark) px-[8px]">
+  <div class="flex h-full flex-col bg-(--fill-dark) px-[8px] pt-[12px]">
     <!-- 消息显示区 -->
     <div
-      class="messages-container mb-4 flex-1 space-y-2 overflow-y-auto rounded-lg bg-(--fill-blank) p-[44px]"
+      class="messages-container mb-4 flex-1 space-y-2 overflow-y-auto rounded-lg bg-(--fill-blank) p-[32px]"
       ref="chatContainer"
     >
       <div
         v-for="(msg, idx) in messages"
-        class="pb-[30px]"
+        class="mb-[16px]"
         :key="msg.id + '-' + idx"
-        :class="
-          msg.role === 'user'
-            ? 'relative flex justify-end'
-            : 'relative flex justify-start'
-        "
-        @mouseenter="handleMouseEnter(msg, idx)"
-        @mouseleave="handleMouseLeave(msg, idx)"
+        :class="{
+          'text-right': msg.role == 'user',
+        }"
       >
-        <Avatar
-          label="AI"
-          :size="30"
-          v-if="msg.role === 'ai' || msg.role == 'assistant'"
-          class="absolute top-0 left-0"
-        />
+        <!-- 头像 复制 刷新 -->
         <div
-          class="relative"
-          :class="[
-            'group flex min-h-[30px] min-w-[50px] items-center px-[10px] py-[6px]',
-            msg.role === 'user' ? 'mr-[38px]' : 'ml-[38px]',
-
-            appStore.isMobile ? 'max-w-[90%]' : 'max-w-[60%]',
-          ]"
+          class="flex items-center"
+          :class="
+            msg.role === 'user'
+              ? 'relative justify-end'
+              : 'relative flex-wrap justify-start'
+          "
         >
-          <div>
-            <div
-              v-if="getThink(msg.content)"
-              class="rounded-t-lg bg-(--reply-color) px-[10px] py-[6px]"
-            >
-              <div
-                class="border-l-[2px] border-(--form-border) pl-[10px] text-(--text-placeholder)"
-              >
-                {{ getThink(msg.content) }}
-              </div>
-            </div>
-            <div
-              class="rounded-b-lg bg-(--reply-color) px-[10px] py-[6px]"
-              v-if="getContent(msg.content)"
-              :id="`content-${msg.id}`"
-              style="white-space: pre-wrap"
-              :style="{
-                'white-space': msg.role == 'user' ? 'normal' : 'pre-line',
-              }"
-              v-html="getContent(msg.content)"
-              :components="componentMap"
-            ></div>
-
-            <div
-              v-if="
-                (msg.role == 'ai' || msg.role == 'assistant') &&
-                !getThink(msg.content) &&
-                !getContent(msg.content)
-              "
-            >
-              <el-icon class="animate-spin"><Loading /></el-icon>
-            </div>
-          </div>
-
-          <div
-            v-if="msg.isHover"
-            class="btns absolute bottom-[-30px] w-full min-w-[100px]"
-            :class="{
-              'right-0 flex justify-end': msg.role == 'user',
-              'left-0': msg.role == 'ai',
-            }"
-          >
+          <svg-icon
+            icon-class="ai_avatar"
+            size="36"
+            color="var(--icon-primary)"
+            class="mr-[12px]"
+            v-if="msg.role === 'ai' || msg.role == 'assistant'"
+          />
+          <div class="flex items-center">
             <Button
               type="info"
-              size="small"
               text
               @click="handleRefresh(msg, idx)"
+              class="!p-[8px]"
               v-if="msg.role == 'ai' || msg.role == 'assistant'"
             >
               <svg-icon
@@ -88,7 +44,13 @@
               />
             </Button>
 
-            <Button type="info" size="small" text @click="copyToClipboard(msg)">
+            <Button
+              type="info"
+              size="small"
+              text
+              @click="copyToClipboard(msg)"
+              class="!ml-0 !p-[8px]"
+            >
               <svg-icon
                 icon-class="copy3"
                 size="14"
@@ -99,6 +61,7 @@
             <Button
               type="info"
               size="small"
+              class="!ml-0 !p-[8px]"
               text
               v-if="msg.role == 'user'"
               @click="handleRefresh(msg, idx)"
@@ -110,14 +73,102 @@
               />
             </Button>
           </div>
+          <Avatar
+            :label="User.userInfo?.nickname"
+            :size="36"
+            :src="User.userInfo?.avatar"
+            v-if="msg.role === 'user'"
+            class="ml-[12px] overflow-hidden !rounded-full"
+          />
         </div>
-        <Avatar
-          :label="User.userInfo?.nickname"
-          :size="30"
-          :src="User.userInfo?.avatar"
-          v-if="msg.role === 'user'"
-          class="absolute top-0 right-0"
-        />
+
+        <!-- 内容 -->
+        <div
+          class="mt-[4px] inline-block"
+          :class="[
+            { 'ml-[48px]': msg.role === 'ai' || msg.role === 'assistant' },
+            { 'mr-[48px] text-right': msg.role === 'user' },
+          ]"
+        >
+          <div
+            v-if="getThink(msg.content)"
+            class="bg-(--fill-light) px-[10px]"
+            :class="
+              getContent(msg)
+                ? 'rounded-t-lg pt-[12px]'
+                : 'rounded-lg py-[12px]'
+            "
+          >
+            <div
+              class="border-l-[2px] border-(--border-lighter) pl-[10px] text-xs leading-[20px] text-(--text-regular)"
+            >
+              {{ getThink(msg.content) }}
+            </div>
+          </div>
+          <div
+            v-if="getContent(msg)"
+            class="bg-(--fill-light) leading-[22px]"
+            :class="[
+              msg.role == 'user'
+                ? 'rounded-lg px-[16px] py-[12px]'
+                : 'rounded-b-lg p-[12px]',
+              getThink(msg.content) ? 'chat-content' : 'rounded-lg',
+              { 'pt-[12px]': msg.role != 'user' && !getThink(msg.content) },
+            ]"
+            :id="`content-${msg.id}`"
+            v-html="getContent(msg, idx)"
+          ></div>
+
+          <div
+            class="flex items-center justify-center rounded-lg bg-(--fill-light) px-[10px] py-[6px]"
+            v-if="
+              (msg.role == 'ai' || msg.role == 'assistant') &&
+              !getThink(msg.content) &&
+              !getContent(msg)
+            "
+          >
+            <el-icon class="animate-spin"><Loading /></el-icon>
+            <span class="ml-[6px]">知识库搜索中...</span>
+          </div>
+        </div>
+
+        <!-- 文件列表 -->
+        <div
+          v-if="msg.role == 'ai' || msg.role == 'assistant'"
+          class="mt-[12px] w-full pl-[48px]"
+        >
+          <div v-if="msg.reference && msg.reference.doc_aggs">
+            <div
+              class="mb-[12px] flex h-[56px] w-full items-center justify-between rounded-[8px] border border-(--border-dark) px-[16px] hover:text-(--primary-color)"
+              v-for="(item, index) in msg.reference.doc_aggs"
+              @click="handlePreview(item)"
+              :key="item.doc_name + '-' + index"
+            >
+              <div class="flex items-center">
+                <svg-icon
+                  :icon-class="getIcon(item.doc_name)"
+                  size="20"
+                  color="var(--el-color-primary)"
+                />
+                <span
+                  class="ml-[8px] cursor-pointer hover:text-(--primary-color)"
+                >
+                  {{ item.doc_name }}
+                </span>
+              </div>
+              <div>
+                <Button
+                  class="rounded-lg text-center"
+                  @click.stop="handleDownload(item)"
+                  circle
+                  text
+                >
+                  <el-icon><Download /></el-icon>
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
     <!-- 输入区 -->
@@ -166,7 +217,7 @@
       </div>
 
       <Button
-        class="absolute top-1/2 left-[10px] z-50 -translate-y-1/2 rounded-lg bg-blue-500 text-center text-white transition hover:bg-blue-600"
+        class="absolute top-1/2 left-[10px] z-50 -translate-y-1/2 rounded-lg text-center transition"
         @click="handleUpload"
         link
       >
@@ -183,14 +234,14 @@
         type="textarea"
         show-word-limit
         :autosize="{ minRows: 1, maxRows: 10 }"
-        placeholder="用户输入内容..."
+        placeholder="输入内容..."
         size="large"
         class="flex-1 rounded-lg"
         :class="{ 'show-upload': uploadVisible }"
       />
 
       <Button
-        class="absolute top-1/2 right-[60px] -translate-y-1/2 rounded-lg bg-blue-500 text-center text-white transition hover:bg-blue-600"
+        class="!hover:bg-(--bg-page) absolute top-1/2 right-[60px] -translate-y-1/2 rounded-lg !border-none text-center transition"
         @click="handleClear"
         circle
       >
@@ -198,18 +249,44 @@
       </Button>
 
       <Button
-        class="absolute top-1/2 right-[20px] -translate-y-1/2 rounded-lg bg-blue-500 text-center text-white transition hover:bg-blue-600"
+        class="!hover:bg-(--bg-page) absolute top-1/2 right-[20px] -translate-y-1/2 rounded-lg !border-none !bg-(--bg-page) text-center transition"
         @click="sendMessage"
         circle
+        :disabled="!DataBaseStore.checkedDataIdList.length"
       >
         <svg-icon
           icon-class="top"
           size="16"
-          color="var(--icon-primary)"
+          :color="
+            !DataBaseStore.checkedDataIdList.length
+              ? 'var(--text-placeholder)'
+              : 'var(--icon-primary)'
+          "
           v-if="!loading"
         />
         <el-icon class="animate-spin" v-else><Loading /></el-icon>
       </Button>
+    </div>
+
+    <div class="chat-popover" id="chat-popover" v-if="showPopover" @click.stop>
+      <div v-html="popoverHtml"></div>
+      <div class="flex items-center">
+        <div
+          class="mb-[12px] h-[56px] w-full rounded-[8px] border border-(--border-dark)"
+        >
+          <div
+            class="ml-[8px] flex h-full flex-1 cursor-pointer items-center px-[16px] hover:text-(--primary-color)"
+            @click="handlePreview(popoverData)"
+          >
+            <svg-icon
+              :icon-class="getIcon(popoverData.document_name)"
+              size="20"
+              color="var(--el-color-primary)"
+            />
+            {{ popoverData.document_name }}
+          </div>
+        </div>
+      </div>
     </div>
 
     <textarea
@@ -219,11 +296,20 @@
       ref="copyTextarea"
       class="fixed top-9999 left-9999"
     ></textarea>
+
+    <!-- 预览 -->
+    <Preview
+      v-if="isChat"
+      v-model:visible="previewVisible"
+      :previewData="previewUrl"
+      :defaultType="previewType"
+      :title="previewTitle"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
-import { Close, Loading } from '@element-plus/icons-vue'
+import { Close, Download, Loading } from '@element-plus/icons-vue'
 import { marked } from 'marked'
 
 import {
@@ -231,6 +317,7 @@ import {
   defineEmits,
   defineExpose,
   nextTick,
+  onMounted,
   ref,
   unref,
   watch,
@@ -244,9 +331,12 @@ import { Form, FormItem, UploadList } from '@monorepo/ui'
 
 import Avatar from '@/components/Avatar.vue'
 
-import { useAppStore, useUserStore } from '@/store'
+import { downloadRegDatasetFile } from '@/api/reg-dataset'
+import { useAppStore, useDataBaseStore, useUserStore } from '@/store'
+import eventbus from '@/utils/eventbus'
 
-import Popover from './Popover.vue'
+import Preview from '../../documentManage/components/Preview.vue'
+import { getImageUrl } from '../utils'
 
 interface Message {
   id: string
@@ -254,6 +344,10 @@ interface Message {
   content: string
   isHover: boolean
   isEnd?: boolean
+  reference?: {
+    doc_aggs?: any[]
+    chunks?: any[]
+  }
 }
 
 const props = defineProps<{
@@ -270,13 +364,28 @@ const emit = defineEmits<{
 
 const appStore = useAppStore()
 const User = useUserStore()
+const DataBaseStore = useDataBaseStore()
+
 const input = ref('')
 const messages = ref<Message[]>(props.msgs)
 watch([() => props.msgs], () => {
   messages.value = props.msgs
+  console.log(messages.value, 'messages')
 })
 watch([() => messages.value], () => {
   emit('update:msgs', messages.value)
+})
+
+const isChat = ref(true)
+onMounted(() => {
+  eventbus.$on('tab-change', (tab: string) => {
+    console.log(tab, 'tab')
+    if (tab === 'chat') {
+      isChat.value = true
+    } else {
+      isChat.value = false
+    }
+  })
 })
 
 const copyText = ref('')
@@ -300,6 +409,23 @@ const uploadVisible = ref(false)
 const form = ref({
   fileList: [],
 })
+
+const getIcon = (str: string) => {
+  if (!str) return ''
+  if (str.includes('.pdf')) {
+    return 'pdf'
+  }
+
+  if (str.includes('.docx')) {
+    return 'docx'
+  }
+
+  if (str.includes('.xlsx')) {
+    return 'excel'
+  }
+
+  return 'pdf'
+}
 
 function scrollToBottom() {
   nextTick(() => {
@@ -339,6 +465,10 @@ function copyToClipboard(text: Message) {
 
 function sendMessage() {
   const content = input.value.trim()
+  if (!DataBaseStore.checkedDataIdList.length) {
+    ElMessage.warning('请先选择知识库')
+    return
+  }
   if (!content || loading.value) return
   emit('sendMessage', content)
   input.value = ''
@@ -359,160 +489,186 @@ const getThink = (text: string) => {
   return null
 }
 
-// 组件映射表
-const componentMap = {
-  Popover: Popover,
-}
-
 /**
  * 移除字符串中所有以 ## 开头、以 $$ 结尾的引用标记
  * @param text 需要处理的字符串
  * @returns 移除了引用标记的字符串
  */
-function removeReferences(text: string): string {
+function removeReferences(text: string, index?: number): string {
   // 正则表达式匹配 ##数字$$ 模式
-  const referencePattern = /##\d+\$\$/g
+  // const referencePattern = /##\d+\$\$/g
 
-  // 使用空字符串替换所有匹配项
-  return text.replace(referencePattern, '')
+  // // 使用空字符串替换所有匹配项
+  // return text.replace(referencePattern, '')
 
   // 使用正则表达式匹配 ##数字$$ 模式
-  // const regex = /##(\d+)\$\$/g
+  const regex = /##(\d+)\$\$/g
 
-  // // 替换为 <span>数字</span>
-  // return text.replace(
-  //   regex,
-  //   '<span  class="chat-popover-btn" onclick="handlePopover($1)">$1</span>'
-  // )
+  // 替换为 <span>数字</span>
+  return text.replace(
+    regex,
+    `<span  class="chat-popover-btn" onclick="handlePopover($1, ${index}, event)">$1</span>`
+  )
 }
 
+const popoverHtml = ref('')
+const popoverData = ref<any>({})
+const showPopover = ref(false)
 // @ts-ignore
-window.handlePopover = function (id, event) {
-  console.log(id, '--event--')
-  console.log(event, '--event--')
+window.handlePopover = async (id, index, event, options = {}) => {
+  const msg = props.msgs[index]
+  if (!msg || loading.value) return
+  showPopover.value = true
+  // 文章上下文
+  let content: any = ''
 
-  // 阻止事件冒泡
-  if (event) {
-    event.preventDefault()
-    event.stopPropagation()
-  }
-
-  // 移除之前可能存在的弹窗
-  const existingPopover = document.getElementById('chat-popover')
-  if (existingPopover) {
-    document.body.removeChild(existingPopover)
-    return // 如果点击同一个元素，则只是关闭弹窗
-  }
-
-  const target = document.getElementById(`chat-popover-${id}`)
-  if (!target) return
-
-  // 创建弹窗元素
-  const popover = document.createElement('div')
-  popover.id = 'chat-popover'
-  popover.style.position = 'absolute'
-  popover.style.backgroundColor = 'white'
-  popover.style.border = '1px solid #ddd'
-  popover.style.borderRadius = '12px'
-  popover.style.padding = '8px'
-  popover.style.boxShadow = '0 2px 10px rgba(0,0,0,0.2)'
-  popover.style.zIndex = '1000'
-  popover.style.minWidth = '150px'
-  popover.style.maxWidth = '300px'
-  popover.style.textAlign = 'center'
-  popover.innerHTML = `<div>ID: ${id} 的弹窗内容</div>`
-
-  // 添加到body
-  document.body.appendChild(popover)
-
-  // 计算位置 - 在元素的中上方
-  const rect = target.getBoundingClientRect()
-
-  // 先添加到DOM，这样才能获取其实际宽度
-  document.body.appendChild(popover)
-  const popoverWidth = popover.offsetWidth
-  const popoverHeight = popover.offsetHeight
-
-  // 计算居中位置
-  let leftPos = rect.left + rect.width / 2 - popoverWidth / 2
-  let topPos = rect.top - popoverHeight - 10 // 在元素上方10px
-
-  // 确保弹窗不会超出视口边界
-  if (leftPos < 10) leftPos = 10
-  if (leftPos + popoverWidth > window.innerWidth - 10) {
-    leftPos = window.innerWidth - popoverWidth - 10
-  }
-
-  // 如果上方空间不足，则显示在元素下方
-  if (topPos < 10) {
-    topPos = rect.bottom + 10
-  }
-
-  popover.style.left = `${leftPos}px`
-  popover.style.top = `${topPos}px`
-
-  // 添加小箭头指向目标元素
-  const arrow = document.createElement('div')
-  arrow.style.position = 'absolute'
-  arrow.style.width = '12px'
-  arrow.style.height = '12px'
-  arrow.style.backgroundColor = 'white'
-  arrow.style.transform = 'rotate(45deg)'
-  arrow.style.boxShadow = '1px 1px 1px rgba(0,0,0,0.1)'
-
-  // 箭头位置根据弹窗在元素上方还是下方决定
-  if (topPos <= rect.top) {
-    // 弹窗在上方，箭头在下方
-    arrow.style.bottom = '-6px'
-    arrow.style.left = `${popoverWidth / 2 - 6}px`
-    arrow.style.boxShadow = '1px 1px 1px rgba(0,0,0,0.1)'
-  } else {
-    // 弹窗在下方，箭头在上方
-    arrow.style.top = '-6px'
-    arrow.style.left = `${popoverWidth / 2 - 6}px`
-    arrow.style.boxShadow = '-1px -1px 1px rgba(0,0,0,0.1)'
-  }
-
-  popover.appendChild(arrow)
-
-  // 点击其他地方关闭弹窗
-  const closePopover = function (e: any) {
-    const popoverElement = document.getElementById('chat-popover')
-    if (
-      popoverElement &&
-      !popoverElement.contains(e.target) &&
-      e.target.id !== `chat-popover-${id}`
-    ) {
-      document.body.removeChild(popoverElement)
-      document.removeEventListener('click', closePopover)
+  try {
+    if (Array.isArray(msg.reference)) {
+      popoverData.value = msg.reference[id]
+      content = marked(msg.reference[id].content)
+    } else {
+      if (msg.reference?.chunks) {
+        const chunks: any = msg.reference.chunks[id]
+        popoverData.value = chunks
+        content = marked(chunks.content)
+      }
     }
-  }
+    nextTick(() => {
+      // @ts-ignore
 
-  // 延迟添加事件监听，以防止立即触发
-  setTimeout(() => {
-    document.addEventListener('click', closePopover)
-  }, 1000)
+      // 阻止默认行为和冒泡
+      event.preventDefault()
+      event.stopPropagation()
+
+      // 获取触发元素
+      const targetElement = event.target
+
+      // 获取元素位置信息
+      const rect = targetElement.getBoundingClientRect()
+
+      // 1. 创建弹窗元素
+      const popover = document.getElementById('chat-popover') as HTMLElement
+      // @ts-ignore
+
+      popoverHtml.value = `<pre>${content}</pre>`
+
+      // 3. 添加默认样式
+      Object.assign(popover.style, {
+        position: 'fixed',
+        backgroundColor: 'var(--fill-dark)',
+        boxShadow: '0 2px 10px rgba(0, 0, 0, 0.2)',
+        borderRadius: '4px',
+        padding: '10px 15px',
+        zIndex: '9999',
+        maxWidth: '40%',
+        maxHeight: '40%',
+        whiteSpace: 'pre-wrap',
+        overflowY: 'auto',
+        color: 'var(--text-regular)',
+        minWidth: '100px',
+        transition: 'opacity 0.2s ease-in-out',
+        opacity: '0',
+        visibility: 'hidden',
+      })
+
+      // 5. 添加到body
+      document.body.appendChild(popover)
+
+      // 6. 计算并设置位置（居中在元素上方）
+      const setPosition = () => {
+        const popoverRect = popover.getBoundingClientRect()
+        const top = rect.top - popoverRect.height - 10 // 距离元素顶部10px
+        const left = rect.left + rect.width / 2 - popoverRect.width / 2
+
+        // 确保弹窗不会超出视口边界
+        const adjustedTop = Math.max(10, top)
+        const adjustedLeft = Math.max(
+          10,
+          Math.min(left, window.innerWidth - popoverRect.width - 10)
+        )
+
+        popover.style.top = `${adjustedTop}px`
+        popover.style.left = `${adjustedLeft}px`
+      }
+      setPosition()
+
+      setTimeout(() => {
+        setPosition()
+      }, 10)
+
+      // 添加小三角形指示
+      const arrow = document.createElement('div')
+      arrow.className = 'chat-popover-arrow'
+      Object.assign(arrow.style, {
+        position: 'absolute',
+        bottom: '-6px',
+        left: '50%',
+        transform: 'translateX(-50%)',
+        width: '0',
+        height: '0',
+        borderLeft: '6px solid transparent',
+        borderRight: '6px solid transparent',
+        borderTop: '6px solid var(--fill-dark)',
+      })
+      popover.appendChild(arrow)
+
+      // 7. 显示弹窗（使用延迟以确保过渡效果）
+      setTimeout(() => {
+        popover.style.visibility = 'visible'
+        popover.style.opacity = '1'
+      }, 10)
+
+      // 8. 点击外部关闭弹窗
+      const closePopover = (e: any) => {
+        if (!popover.contains(e.target) && e.target !== targetElement) {
+          popover.style.opacity = '0'
+
+          // 等待过渡动画完成后移除元素
+          setTimeout(() => {
+            showPopover.value = false
+          }, 200)
+        }
+      }
+
+      // 延迟添加事件，避免立即触发
+      setTimeout(() => {
+        document.addEventListener('click', closePopover)
+      }, 100)
+
+      // 9. 添加关闭方法
+      // @ts-ignore
+      popover.close = () => {
+        popover.style.opacity = '0'
+        setTimeout(() => {
+          showPopover.value = false
+        }, 200)
+      }
+    })
+  } catch (error) {
+    console.log(error, 'error')
+  }
 }
 
-const getContent = (content: string) => {
-  const cleanedText = content.replace(/<think>[\s\S]*?<\/think>/g, '')
+const getContent = (msg: Message, index?: number) => {
+  if (msg.role == 'user') {
+    return msg.content
+  }
+
+  const cleanedText = msg.content.replace(/<think>[\s\S]*?<\/think>/g, '')
   if (cleanedText) {
-    return marked(removeReferences(cleanedText))
-  } else if (content.includes('<think>')) {
+    return marked(removeReferences(cleanedText, index))
+  } else if (msg.content.includes('<think>')) {
     return ''
   }
 
-  return marked(content)
-}
-function handleMouseEnter(msg: Message, idx: number) {
-  msg.isHover = true
-}
-
-function handleMouseLeave(msg: Message, idx: number) {
-  msg.isHover = false
+  return marked(msg.content)
 }
 
 function handleRefresh(msg: Message, index: number) {
+  if (!DataBaseStore.checkedDataIdList.length) {
+    ElMessage.warning('请先选择知识库')
+    return
+  }
   emit('refresh', {
     msg,
     index,
@@ -542,6 +698,35 @@ function handleKeyUp(e: KeyboardEvent) {
   }
 }
 
+const handleDownload = async (item: any) => {
+  const res: any = await downloadRegDatasetFile({
+    fileOutId: item.doc_id,
+  })
+  const url = window.URL.createObjectURL(new Blob([res.data]))
+  const a = document.createElement('a')
+  a.href = url
+  a.download = item.doc_name
+  a.click()
+}
+
+const previewUrl = ref('')
+const previewVisible = ref(false)
+const previewType = ref('pdf')
+const previewTitle = ref('')
+const handlePreview = async (item: any) => {
+  const res: any = await downloadRegDatasetFile({
+    fileOutId: item.doc_id || item.document_id,
+  })
+  // @ts-ignore
+  const url = window.URL.createObjectURL(new Blob([res.data]))
+  previewUrl.value = url
+  previewVisible.value = true
+
+  const type = getIcon(item.doc_name || item.document_name)
+  previewType.value = type
+  previewTitle.value = item.doc_name || item.document_name
+}
+
 defineExpose({
   scrollToBottom,
 })
@@ -566,6 +751,8 @@ defineExpose({
     padding-left: 35px;
     box-shadow: none !important;
     border: 1px solid var(--border-dark);
+    border-radius: 8px;
+    background-color: var(--fill-base);
   }
 }
 
@@ -577,6 +764,35 @@ defineExpose({
   .el-textarea__inner {
     border-top-right-radius: 0 !important;
     border-top-left-radius: 0 !important;
+  }
+}
+
+:deep(.chat-popover-btn) {
+  display: inline-block;
+  border: 1px solid var(--text-primary);
+  border-radius: 50%;
+  font-size: 10px;
+  padding-right: 1px;
+  width: 16px;
+  height: 16px;
+  line-height: 13px;
+  text-align: center;
+  vertical-align: text-top;
+  cursor: pointer;
+  margin-left: 5px;
+  &:hover {
+    background-color: var(--fill-light);
+  }
+}
+</style>
+
+<style lang="scss">
+.chat-popover {
+  * {
+    white-space: pre-wrap;
+    word-break: break-all;
+    font-size: 12px;
+    line-height: 1.5;
   }
 }
 </style>

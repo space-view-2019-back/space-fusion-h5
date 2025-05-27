@@ -32,7 +32,15 @@
         class="ml-auto max-w-1/2"
         placeholder="请输入"
         :disabled="type === 'update'"
+        v-if="type != 'update'"
       />
+      <div
+        v-else
+        class="ml-auto flex !w-1/2 flex-wrap gap-2 text-(--text-placeholder)"
+        :class="{ 'justify-end': !appStore.isMobile }"
+      >
+        {{ form.topic || '无' }}
+      </div>
     </FormItem>
     <FormItem
       v-if="showType === 'h5'"
@@ -639,12 +647,23 @@
 
     <FormItem label="备注" prop="remark" showType="dialog">
       <Input
+        type="textarea"
         class="ml-auto max-w-1/2"
         v-model="form.remark"
+        show-word-limit
         autosize
         :disabled="type === 'update'"
         placeholder="请输入备注信息"
+        v-if="type != 'update'"
+        :maxlength="300"
       />
+      <div
+        v-else
+        class="ml-auto flex !w-1/2 flex-wrap gap-2 text-(--text-placeholder)"
+        :class="{ 'justify-end': !appStore.isMobile }"
+      >
+        {{ form.remark || '无' }}
+      </div>
     </FormItem>
 
     <el-alert

@@ -1,9 +1,9 @@
 <template>
   <div class="flex h-full items-center">
     <DataBaseTree class="p-[8px]" @check-nodes="handleCheckNodes" />
-    <div class="flex h-full flex-1 px-[8px]">
+    <div class="ml-[12px] flex h-full flex-1 px-[8px] pt-[12px]">
       <div
-        class="h-full w-full rounded-[12px] border border-(--border-dark) bg-(--fill-dark) p-[8px]"
+        class="h-full w-full rounded-[8px] border border-(--border-dark) bg-(--fill-dark) p-[8px] pt-[32px]"
       >
         <div class="m-auto h-full w-full">
           <div
@@ -15,13 +15,13 @@
               type="textarea"
               show-word-limit
               :autosize="{ minRows: 1, maxRows: 10 }"
-              placeholder="用户输入内容..."
+              placeholder="输入内容..."
               size="large"
-              class="flex-1 rounded-lg"
+              class="flex-1"
             />
 
             <Button
-              class="absolute top-1/2 right-[60px] -translate-y-1/2 rounded-lg text-center"
+              class="!hover:bg-(--bg-page) absolute top-1/2 right-[60px] -translate-y-1/2 rounded-lg !border-none text-center transition"
               @click="handleClear"
               circle
             >
@@ -33,13 +33,13 @@
             </Button>
 
             <Button
-              class="absolute top-1/2 right-[20px] -translate-y-1/2 rounded-lg text-center"
+              class="!hover:bg-(--bg-page) absolute top-1/2 right-[20px] -translate-y-1/2 rounded-lg !border-none !bg-(--bg-page) text-center transition"
               @click="handleSearch"
               circle
               :disabled="!dataBaseList.length"
             >
               <svg-icon
-                icon-class="search-2"
+                icon-class="ArrowUpOutlined"
                 size="16"
                 :color="
                   !dataBaseList.length
@@ -53,7 +53,7 @@
           </div>
 
           <div
-            class="mt-[10px] max-h-[calc(100%-85px)] overflow-y-auto"
+            class="mt-[10px] max-h-[calc(100%-60px)] overflow-y-auto"
             v-if="searchList"
           >
             <div
@@ -62,27 +62,28 @@
               class="mx-auto mb-[12px] w-[70%] rounded-[8px] bg-(--fill-light) p-[16px]"
             >
               <div>
-                <Popover
-                  popper-class="content-item-popover"
+                <div
+                  class="content-item line-clamp-2 inline-block overflow-hidden text-sm text-ellipsis text-(--text-primary)"
+                  v-html="item.content"
+                ></div>
+                <!-- <Popover
+                  popper-class="content-item-popover chat-content search-content-popover"
                   trigger="hover"
                   placement="top"
                 >
                   <div
                     v-html="getContent(item.content)"
-                    class="text-sm text-(--text-primary)"
+                    class="text-sm text-(--text-regular)"
                     style="white-space: pre-wrap"
                   ></div>
                   <template #reference>
-                    <div
-                      class="content-item line-clamp-2 inline-block overflow-hidden text-sm text-ellipsis text-(--text-primary)"
-                      v-html="item.highlight"
-                    ></div>
+                 
                   </template>
-                </Popover>
+                </Popover> -->
               </div>
 
               <div
-                class="mt-[10px] inline-flex cursor-pointer items-center rounded-[8px] bg-(--fill-dark) p-[12px] text-gray-500"
+                class="mt-[10px] inline-flex cursor-pointer items-center rounded-[8px] bg-(--fill-base) p-[12px] text-gray-500"
                 @click="handlePreview(item)"
               >
                 <svg-icon
@@ -113,7 +114,7 @@
               class="mt-[10px] flex justify-center"
               v-if="!searchList.chunks.length && !loading"
             >
-              <span class="text-sm text-(--text-primary)">
+              <span class="text-sm text-(--text-placeholder)">
                 没有找到相关内容，请重新输入或选择其他知识库
               </span>
             </div>
@@ -123,6 +124,7 @@
     </div>
     <!-- 预览 -->
     <Preview
+      v-if="isSearch"
       v-model:visible="previewVisible"
       :previewData="previewUrl"
       :defaultType="previewType"
@@ -135,7 +137,9 @@
 import { Close, Download, Loading } from '@element-plus/icons-vue'
 import { marked } from 'marked'
 
-import { computed, defineEmits, defineExpose, nextTick, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
+
+import { ElMessage } from 'element-plus'
 
 import { SvgIcon } from '@monorepo/svgIcon'
 import { Button, Input, Popover } from '@monorepo/ui'
@@ -143,6 +147,7 @@ import { Button, Input, Popover } from '@monorepo/ui'
 import { downloadRegDatasetFile, searchRegDatasetFile } from '@/api/reg-dataset'
 import { searchRegDatasetFileRES } from '@/api/reg-dataset/types'
 import { useDataBaseStore } from '@/store/modules/DataBase'
+import eventbus from '@/utils/eventbus'
 
 import Preview from '../../documentManage/components/Preview.vue'
 import DataBaseTree from './DataBaseTree.vue'
@@ -154,6 +159,18 @@ const input = ref('')
 const handleClear = () => {
   input.value = ''
 }
+
+const isSearch = ref(true)
+onMounted(() => {
+  eventbus.$on('tab-change', (tab: string) => {
+    console.log(tab, 'tab')
+    if (tab === 'chat') {
+      isSearch.value = false
+    } else {
+      isSearch.value = true
+    }
+  })
+})
 
 const checkedNodes = ref<any[]>([])
 const handleCheckNodes = (nodes: any) => {
@@ -181,26 +198,29 @@ function handleKeyUp(e: KeyboardEvent) {
 }
 
 const dataBaseList = computed(() => {
-  const ids = checkedNodes.value.map((item) => item.datasetOutId)
-  return DataBaseStore.dataBaseList.filter((item) =>
-    ids.includes(item.datasetOutId)
+  const ids = checkedNodes.value.map((item) => item.id)
+  return DataBaseStore.availableDataBaseList.filter((item) =>
+    ids.includes(item.id)
   )
 })
 
 const loading = ref(false)
 const searchList = ref<searchRegDatasetFileRES>()
 const handleSearch = async () => {
+  if (!dataBaseList.value.length) {
+    ElMessage.warning('请先选择知识库')
+    return
+  }
+
   if (loading.value) return
   try {
     const content = input.value.trim()
     if (!content || !checkedNodes.value.length) return
 
-    if (!dataBaseList.value.length) return
-
     loading.value = true
     const res = await searchRegDatasetFile({
       question: content,
-      dataset_ids: dataBaseList.value.map((item) => item.datasetOutId),
+      dataset_ids: dataBaseList.value.map((item) => item.id),
       page: 1,
       page_size: 100,
     })
@@ -214,16 +234,17 @@ const handleSearch = async () => {
   }
 }
 
-const getIcon = (type: string) => {
-  if (type.includes('.pdf')) {
+const getIcon = (str: string) => {
+  if (!str) return ''
+  if (str.includes('.pdf')) {
     return 'pdf'
   }
 
-  if (type.includes('.docx')) {
+  if (str.includes('.docx')) {
     return 'docx'
   }
 
-  if (type.includes('.xlsx')) {
+  if (str.includes('.xlsx')) {
     return 'excel'
   }
 
@@ -263,11 +284,14 @@ const handleDownload = async (item: any) => {
 <style scoped lang="scss">
 :deep(.send-bar) {
   .el-textarea__inner {
-    padding: 15px;
+    padding: 12px;
     min-height: 50px !important;
-    padding-left: 35px;
+    padding-left: 16px;
+    padding-right: 100px;
     box-shadow: none !important;
     border: 1px solid var(--border-dark);
+    border-radius: 8px;
+    background-color: var(--fill-base);
   }
 }
 
@@ -281,9 +305,16 @@ const handleDownload = async (item: any) => {
 
 <style>
 .content-item-popover {
-  max-width: 30% !important;
+  max-width: 40% !important;
   width: auto !important;
   max-height: 40% !important;
   overflow-y: auto !important;
+}
+
+.search-content-popover {
+  em {
+    color: var(--error-color);
+    font-style: normal !important;
+  }
 }
 </style>

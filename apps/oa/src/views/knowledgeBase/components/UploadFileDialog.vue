@@ -13,12 +13,13 @@
       <template #right-header>
         <div class="flex-1">
           <div class="text-xl font-bold text-(--text-primary)">
-            知识库文件上传
+            数据集文件上传
           </div>
         </div>
       </template>
 
       <div :class="{ 'vx-loading': uploadLoading }">
+        <div class="mb-[15px] text-(--text-regular)">上传知识库的数据集</div>
         <Form
           :model="form"
           :rules="rules"
@@ -105,6 +106,7 @@ const handleUploadFile = () => {
         ElMessage.success('上传成功')
         eventbus.$emit('autoAnalysis', res.info)
         eventbus.$emit('getRegDatasetList')
+        eventbus.$emit('updateDataBaseList')
         form.value.fileList = []
         uploadLoading.value = false
         _visible.value = false
@@ -137,11 +139,19 @@ const handleClose = () => {
       // display: none !important;
       button {
         margin-right: 0 !important;
+        background-color: var(--info-color) !important;
+        &:hover {
+          background-color: var(--form-border) !important;
+          color: var(--text-primary) !important;
+          span {
+            color: var(--text-primary) !important;
+          }
+        }
       }
     }
     .right-container {
       padding: 31px 64px;
-      background: var(--form-label);
+      background-color: var(--fill-dark) !important;
     }
     .left-container {
       display: none;

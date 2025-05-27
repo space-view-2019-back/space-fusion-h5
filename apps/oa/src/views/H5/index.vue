@@ -348,7 +348,7 @@ const handlePreview = (row: any) => {
   gap: 2rem !important;
 }
 .avatar-name-big {
-  font-size: 20rem !important;
+  font-size: 12rem !important;
 }
 
 .avatar-name-small {
