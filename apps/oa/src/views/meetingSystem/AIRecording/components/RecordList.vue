@@ -54,6 +54,12 @@
           title="创建时间"
           width="200"
         />
+        <vxe-column align="center" title="转写状态" width="160">
+          <template #default="{ row }">
+            <Tag v-if="row.handleEndAt" type="success">转写完成</Tag>
+            <Tag v-else type="info">转写中...</Tag>
+          </template>
+        </vxe-column>
       </vxe-table>
     </div>
     <div
@@ -83,7 +89,6 @@ import {
   onMounted,
   PropType,
   ref,
-  watch,
 } from 'vue'
 
 import { Pagination, Tag } from '@monorepo/ui'
@@ -96,14 +101,6 @@ import {
 } from '@/api/oa-official-manage/aiMeeting'
 import imgPath from '@/assets/images-oa/audio.png'
 import eventbus from '@/utils/eventbus'
-
-// 定义音频记录的接口
-interface AudioRecord {
-  id: string
-  fileName: string
-  filePath: string
-  createAt: string
-}
 
 const props = defineProps({
   searchForm: {
@@ -187,17 +184,6 @@ const fetchData = async () => {
     tableLoading.value = false
   }
 }
-
-// 监听搜索条件变化
-// watch(
-//   () => props.searchForm,
-//   () => {
-//     // 搜索条件变化时，重置到第一页并重新获取数据
-//     page.value.currentPage = 1
-//     fetchData()
-//   },
-//   { deep: true }
-// )
 
 const cellClickEvent: VxeTableEvents.CellClick<BAiMeetingAudio> = async ({
   row,

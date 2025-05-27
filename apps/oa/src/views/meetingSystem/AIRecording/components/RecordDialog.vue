@@ -66,7 +66,14 @@
                 <div class="time-marker">{{ point.TIME }}</div>
                 <div
                   class="timeline-content"
-                  @click.stop="(event) => handleScrollTo(point.TIME, event)"
+                  :class="{
+                    active:
+                      activeSectionContentId === point.tidx &&
+                      activeSectionContentIndex === index,
+                  }"
+                  @click.stop="
+                    (event) => handleScrollTo(event, index, point.tidx)
+                  "
                 >
                   <div class="timeline-title">{{ point.TOPIC }}</div>
                   <div class="timeline-description">
@@ -108,11 +115,18 @@
                   .IMPORTANT_INSIGHTS"
                 :key="index"
                 class="insight-item"
-                @click.stop="(event) => handleScrollTo(insight.TIME, event)"
+                :class="{
+                  active:
+                    activeSectionContentId === insight.tidx &&
+                    activeSectionContentIndex === index,
+                }"
+                @click.stop="
+                  (event) => handleScrollTo(event, index, insight.tidx)
+                "
               >
                 <div class="flex gap-4">
                   <div
-                    class="h-[24px] w-[52px] rounded bg-(--fill-blank) text-center leading-[24px] text-(--primary-color) italic"
+                    class="h-[24px] min-w-[48px] rounded bg-(--fill-blank) text-center leading-[24px] text-(--primary-color) italic"
                   >
                     要点
                   </div>
@@ -139,6 +153,14 @@
                 v-for="(action, index) in record.extractResultObj.ACTION_ITEMS"
                 :key="index"
                 class="action-item"
+                :class="{
+                  active:
+                    activeSectionContentId === action.tidx &&
+                    activeSectionContentIndex === index,
+                }"
+                @click.stop="
+                  (event) => handleScrollTo(event, index, action.tidx)
+                "
               >
                 {{ action.ITEM }}
               </div>
@@ -153,8 +175,8 @@
           </div>
           <div class="section-content">
             <div
-              v-for="item in contentList"
-              :key="item.time"
+              v-for="(item, index) in contentList"
+              :key="index"
               :class="'tidx_' + item.tidx"
             >
               <div class="flex h-12 items-center gap-2">
@@ -165,9 +187,8 @@
                 class="rounded-lg px-[12px] py-[16px]"
                 :class="{
                   'bg-(--primary-color) text-(--text-white)':
-                    activeSectionContentId == item.tidx.toString(),
-                  'bg-(--fill-base)':
-                    activeSectionContentId != item.tidx.toString(),
+                    activeSectionContentId == item.tidx,
+                  'bg-(--fill-base)': activeSectionContentId != item.tidx,
                 }"
               >
                 {{ item.content }}
@@ -188,9 +209,7 @@
 <script setup lang="ts">
 import { Refresh } from '@element-plus/icons-vue'
 
-import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
-
-import { useRoute } from 'vue-router'
+import { onBeforeUnmount, onMounted, ref } from 'vue'
 
 import { ElMessage } from 'element-plus'
 
@@ -201,7 +220,6 @@ import {
   AudioContent,
   BAiMeetingAudio,
   extractContentApi,
-  getAudioContentApi,
   reExtractApi,
 } from '@/api/oa-official-manage/aiMeeting'
 import aiUrl from '@/assets/images-oa/Ai-icon.png'
@@ -231,7 +249,8 @@ const contentList = ref<AudioContent[]>([])
 const handleClose = () => {
   visible.value = false
   activeTab.value = 0
-  activeSectionContentId.value = ''
+  activeSectionContentId.value = null
+  activeSectionContentIndex.value = null
   clearExtractTimer()
 }
 
@@ -290,40 +309,42 @@ const getExtractContent = async () => {
   }
 }
 
-const activeSectionContentId = ref('')
+const activeSectionContentId = ref<number | null>(null)
+const activeSectionContentIndex = ref<number | null>(null)
 
 // 全局点击事件处理器，用于清除activeSectionContentId
 const handleGlobalClick = () => {
-  activeSectionContentId.value = ''
+  activeSectionContentId.value = null
 }
 
-const handleScrollTo = (time?: string, event?: Event) => {
-  if (!time) return
-  const tidx = timeToTidx(time)
+const handleScrollTo = (event: Event, index: number, tidx?: number) => {
+  if (tidx === void 0 || tidx === null) {
+    return
+  }
+  activeSectionContentIndex.value = index
   // 在contentList中找到最接近tidx的item
   for (let i = 0; i < contentList.value.length; i++) {
     if (contentList.value[i].tidx === tidx) {
-      activeSectionContentId.value = contentList.value[i].tidx.toString()
+      activeSectionContentId.value = contentList.value[i].tidx
       break
     } else if (contentList.value[i].tidx > tidx) {
       if (i === 0) {
-        activeSectionContentId.value = contentList.value[i].tidx.toString()
+        activeSectionContentId.value = contentList.value[i].tidx
       } else {
         const prevTidx = contentList.value[i - 1].tidx
         const lastTidx = contentList.value[i].tidx
-        const pointTidx = tidx
-        // 判断pointTidx最接近prevTidx还是lastTidx
-        if (pointTidx - prevTidx < lastTidx - pointTidx) {
-          activeSectionContentId.value = prevTidx.toString()
+        // 判断tidx最接近prevTidx还是lastTidx
+        if (tidx - prevTidx < lastTidx - tidx) {
+          activeSectionContentId.value = prevTidx
         } else {
-          activeSectionContentId.value = lastTidx.toString()
+          activeSectionContentId.value = lastTidx
         }
       }
       break
     }
 
     if (i === contentList.value.length - 1 && !activeSectionContentId.value) {
-      activeSectionContentId.value = contentList.value[i].tidx.toString()
+      activeSectionContentId.value = contentList.value[i].tidx
     }
   }
 
@@ -337,19 +358,6 @@ const handleScrollTo = (time?: string, event?: Event) => {
       item.scrollIntoView({ behavior: 'smooth', block: 'center' })
     }
   }
-}
-
-/**
- * time转tidx
- * 如果时间是00:00，则tidx为0
- * 如果时间是00:19，则tidx为19
- * 如果时间是01:06，则tidx为106
- */
-const timeToTidx = (time: string) => {
-  const parts = time.split(':')
-  const minutes = parseInt(parts[0], 10)
-  const seconds = parseInt(parts[1], 10)
-  return minutes * 100 + seconds
 }
 
 onMounted(() => {
@@ -471,7 +479,7 @@ onBeforeUnmount(() => {
     bottom: -1px;
     left: 0;
     width: 100%;
-    height: 2px;
+    height: 1px;
     background-color: var(--border-dark);
   }
 }
@@ -509,7 +517,7 @@ onBeforeUnmount(() => {
 .timeline-item::before {
   content: '';
   position: absolute;
-  left: 56px;
+  left: 72px;
   top: 32px;
   bottom: -10px;
   width: 1px;
@@ -523,7 +531,7 @@ onBeforeUnmount(() => {
 
 .time-marker {
   position: relative;
-  min-width: 60px;
+  min-width: 76px;
   font-size: 14px;
   font-weight: 600;
   padding-top: 8px;
@@ -551,6 +559,9 @@ onBeforeUnmount(() => {
   &:hover {
     border: 1px solid var(--primary-color);
   }
+  &.active {
+    border: 1px solid var(--primary-color);
+  }
 }
 
 .timeline-title {
@@ -573,7 +584,6 @@ onBeforeUnmount(() => {
   overflow-y: auto;
 }
 
-.discussion-item,
 .insight-item {
   margin-bottom: 8px;
   padding: 16px;
@@ -590,6 +600,18 @@ onBeforeUnmount(() => {
     line-height: 1.6;
     color: var(--text-regular);
   }
+}
+
+.discussion-item {
+  margin-bottom: 8px;
+  padding: 16px;
+  border-radius: 8px;
+  background-color: var(--primary-color-9);
+  border: 1px solid transparent;
+}
+
+.insight-item.active {
+  border: 1px solid var(--primary-color);
 }
 
 .discussion-item:last-child,
@@ -631,6 +653,17 @@ onBeforeUnmount(() => {
   border-left: 4px solid var(--primary-color);
   border-radius: 4px;
   margin-bottom: 8px;
+  border-bottom: 1px solid transparent;
+  border-top: 1px solid transparent;
+  cursor: pointer;
+  &:hover {
+    border: 1px solid var(--primary-color);
+    border-left: 4px solid var(--primary-color);
+  }
+  &.active {
+    border: 1px solid var(--primary-color);
+    border-left: 4px solid var(--primary-color);
+  }
 }
 
 @media (max-width: 768px) {
