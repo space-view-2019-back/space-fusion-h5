@@ -1,6 +1,6 @@
 <template>
   <div
-    class="knowledge-card h-[198px] w-[calc(20%-10px)] max-w-[400px] cursor-pointer rounded-[8px] bg-(--bg-page) px-[20px] py-[4px]"
+    class="knowledge-card h-[198px] flex-1 cursor-pointer rounded-[8px] bg-(--bg-page) px-[20px] py-[4px]"
     @click="handleDocLength"
   >
     <div class="flex h-[40px] w-full items-center justify-between py-[8px]">

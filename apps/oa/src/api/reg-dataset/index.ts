@@ -4,6 +4,7 @@ import request from '@/utils/request'
 
 import type {
   ChatAssistantDatasetRES,
+  ChatAssistantSessionListAndLocalChatRecordRES,
   ChunkRetrievalRequest,
   createChatAssistantSessionRES,
   Doc,
@@ -260,6 +261,19 @@ export const updateRegDatasetFileName = (data: {
 export const getAvailableRegDatasetList = () => {
   return request.postJson<getRegDatasetListRes>(
     '/oa-official-manage/ragDataset/listAvailableDatasets?page=1&pageSize=10000',
+    {}
+  )
+}
+
+// 获取聊天助手会话列表和本地聊天记录
+export const getChatAssistantSessionListAndLocalChatRecord = (data: {
+  page: number
+  pageSize: number
+  userId: string
+  chatId: string
+}) => {
+  return request.postJson<createChatAssistantSessionRES[]>(
+    `/oa-official-manage/ragSession/chats/listSessionsLocalConversion?page=${data.page}&pageSize=${data.pageSize}&userId=${data.userId}&chatId=${data.chatId}`,
     {}
   )
 }

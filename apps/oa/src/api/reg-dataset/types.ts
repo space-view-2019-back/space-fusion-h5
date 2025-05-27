@@ -230,6 +230,8 @@ export interface Message {
   id?: string
   isHover: boolean
   reference?: any
+  answer?: string
+  questionContent?: string
 }
 
 export interface createChatAssistantSessionRES {
@@ -244,6 +246,7 @@ export interface createChatAssistantSessionRES {
   user_id: string
   isHover: boolean
   role: string
+  messagesList: MessagesList[]
 }
 
 /**
@@ -423,4 +426,26 @@ export interface ChatAssistantDatasetRES {
   create_time: string
   update_date: string
   update_time: string
+}
+
+export interface MessagesList {
+  id: string
+  createUserId: string
+  createTime: string
+  chatOutId: string
+  sessionOutId: string
+  answerJson: string
+  questionContent?: string
+}
+
+export interface ChatAssistantSessionListAndLocalChatRecordRES {
+  chat_id: string
+  id: string
+  name: string
+  messagesList: MessagesList[]
+  create_time: string
+  create_date: string
+  update_time: string
+  update_date: string
+  user_id: string
 }
