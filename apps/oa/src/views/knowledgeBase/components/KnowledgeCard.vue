@@ -111,7 +111,7 @@
 
   <div
     v-else
-    class="knowledge-card h-[198px] flex-1 cursor-pointer rounded-[8px] bg-(--bg-page) px-[20px] py-[4px] opacity-0"
+    class="knowledge-card h-[198px] flex-1 rounded-[8px] bg-(--bg-page) px-[20px] py-[4px] opacity-0"
   ></div>
 </template>
 <script setup lang="ts">
