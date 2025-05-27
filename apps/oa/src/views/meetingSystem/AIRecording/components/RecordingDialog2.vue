@@ -19,25 +19,28 @@
           开始记录
         </Button>
       </div>
-      <div v-else class="flex h-full w-full flex-col overflow-auto p-4">
-        <!-- 显示录音文字 -->
-        <div class="mb-4 text-base">
-          {{ text }}
+      <div v-else class="flex h-full w-full flex-col gap-6 overflow-y-auto p-4">
+        <!-- 显示录音文字 recordLivst -->
+        <div v-for="(item, index) in recordList" :key="index" :id="item.time">
+          <div class="mb-2 flex items-center gap-2">
+            <span>发言人</span>
+            <span>{{ item.time }}</span>
+          </div>
+          <div class="rounded-lg bg-(--primary-color-9) p-4 text-base">
+            {{ item.text }}
+          </div>
         </div>
       </div>
       <template #footer>
-        <div
-          class="flex items-center gap-4"
-          v-show="status === 'recording' || status === 'pause'"
-        >
+        <div class="flex items-center gap-4">
           <RecordingIcon class="mr-3" :is-recording="status === 'recording'" />
           <div class="mr-auto flex flex-col items-start gap-1">
             <div v-if="status === 'recording'">录音中…</div>
-            <div v-if="status === 'pause'">录音已暂停</div>
+            <div v-else-if="status === 'pause'">录音已暂停</div>
             <div>{{ recordTime }}</div>
           </div>
           <Tooltip placement="top" content="结束录音">
-            <Button @click="handleStop">
+            <Button @click="handleStop" :disabled="status === 'stop'">
               <SvgIcon icon-class="stop" color="var(--error-color)" size="16" />
             </Button>
           </Tooltip>
@@ -66,37 +69,28 @@
 </template>
 
 <script setup lang="ts">
-import { VideoPause } from '@element-plus/icons-vue'
 import dayjs from 'dayjs'
-import { cloneDeep } from 'lodash-es'
 
-import {
-  computed,
-  onBeforeMount,
-  onBeforeUnmount,
-  onMounted,
-  reactive,
-  ref,
-  watch,
-} from 'vue'
-
-import { useRoute } from 'vue-router'
+import { nextTick, onBeforeMount, onBeforeUnmount, onMounted, ref } from 'vue'
 
 import { ElMessage, ElMessageBox } from 'element-plus'
 
 import { getToken } from '@monorepo/auth'
 import { Button, Dialog, Tooltip } from '@monorepo/ui'
 
-import { useAppStore } from '@/store'
-import { useRecordingStore } from '@/store/modules/recording'
-import { useUserStore } from '@/store/modules/user'
 import eventbus from '@/utils/eventbus'
 import { jsRecorder } from '@/utils/record2'
 
 import RecordingIcon from './RecordingIcon.vue'
 
-const text = ref('')
-// const isRecording = ref(false)
+const recordList = ref<
+  {
+    id: string
+    text: string
+    time: string
+  }[]
+>([])
+
 const status = ref<'recording' | 'pause' | 'stop'>('stop')
 const websocket = ref<WebSocket | null>(null)
 const recStart = ref<any>(null)
@@ -171,6 +165,7 @@ const handleBeforeClose = (done: () => void) => {
 const openRecordingDialog = (r: any) => {
   visible.value = true
   status.value = 'stop'
+  recordTime.value = '00:00'
   // isRecording.value = false
 }
 
@@ -238,30 +233,16 @@ const asrWebSocket = () => {
     if (evt.data) {
       const obj = JSON.parse(evt.data)
       console.log('websocket-asr返回的数据：', obj)
-      //返回的数据看后端返回的是怎么样的，这是我的一些举例
-      if (obj.type == 'server_error') {
-        if (obj.error_msg.code == '10002') {
-          //参数缺失
-        } else if (obj.error_msg.code == '10003') {
-          //鉴权失败，包括非法的appkey，余额不足等情况
-        }
-      } else if (obj.type == 'partial_result') {
-        //实时结果返回 转成文字
-        text.value = obj.content + ' '
-      } else if (obj.type == 'onebox_header') {
-        // 服务端发送对话结果前，会发送onebox_header通知消息。收到消息后，客户端需要准备对后续收到的websocket binary数据进行gzip解压得到字符串，并解析为json，为本轮对话结果
-      } else if (obj.type == 'slience') {
-        // slience server端监测到静音后
-      } else if (obj.type == 'speech_end') {
-        //服务端在解码结束后，会发送speech_end，并将最终结果存放在content字段。
-        //监测到end后调用停止方法
-        closeWebsocket()
-      } else if (obj.type == 'result_end') {
-        // 服务端在本轮结束时，会发送result_end通知消息，客户端close websocket连接
-        // 非连续对话在这返回 continuous_decoding
-      } else {
-        // 当发生异常或输入不合法时，服务器会发送server error消息
-      }
+      // 将返回的数据添加到 recordList 中
+      recordList.value.push(obj)
+      setTimeout(() => {
+        nextTick(() => {
+          const item = document.getElementById(obj.time)
+          if (item) {
+            item.scrollIntoView({ behavior: 'smooth', block: 'center' })
+          }
+        })
+      }, 1000)
     }
   }
   websocket.value.onerror = (evt) => {
@@ -292,8 +273,9 @@ const handleStop = () => {
   if (status.value === 'stop') {
     return
   }
-  closeWebsocket()
   visible.value = false
+  recordList.value = []
+  closeWebsocket()
   setTimeout(() => {
     eventbus.$emit('refreshAudioList')
   }, 500)
@@ -355,8 +337,9 @@ onBeforeUnmount(() => {
 
 <style lang="scss" scoped>
 :deep(.el-dialog__body) {
-  height: calc(100vh - 132px);
-  overflow: auto;
-  // background-color: var(--fill-base);
+  height: calc(100vh - 152px);
+  overflow: hidden;
+  background-color: var(--fill-base);
+  border-radius: 16px;
 }
 </style>

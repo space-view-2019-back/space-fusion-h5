@@ -233,6 +233,10 @@ export interface ExtractActionItemDTO {
    * 时间，格式为 `HH:MM:SS`
    */
   TIME?: string
+  /**
+   * 时间索引
+   */
+  tidx?: number
   [property: string]: any
 }
 
