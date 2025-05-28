@@ -169,7 +169,7 @@
         </div>
         <!-- 语音原文 -->
         <div class="record-content">
-          <div class="flex h-[24px] items-center gap-3">
+          <div class="flex h-[24px] items-center gap-3 pl-4">
             <img :src="articleUrl" class="h-[20px] w-[20px]" />
             <div class="text-xl font-bold">原文</div>
           </div>
@@ -197,11 +197,6 @@
           </div>
         </div>
       </div>
-      <template #footer>
-        <div class="flex justify-end">
-          <Button type="primary" @click="visible = false">关闭</Button>
-        </div>
-      </template>
     </Dialog>
   </div>
 </template>
@@ -371,14 +366,20 @@ onBeforeUnmount(() => {
 })
 </script>
 <style lang="scss" scoped>
+:deep(.el-dialog__header) {
+  padding: 16px 32px;
+}
+:deep(.el-dialog__footer) {
+  display: none;
+}
 .record-details-container {
   display: flex;
   gap: 24px;
-  height: calc(100vh - 128px);
+  height: calc(100vh - 88px);
   overflow: hidden;
   width: 100%;
   background-color: var(--bg-page);
-  padding: 20px;
+  padding: 8px 24px;
   box-sizing: border-box;
 }
 

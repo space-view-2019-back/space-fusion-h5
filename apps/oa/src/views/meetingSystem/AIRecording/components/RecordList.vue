@@ -8,8 +8,6 @@
         :row-config="{
           isHover: true,
         }"
-        show-overflow
-        :cell-config="{ height: 88 }"
         header-align="center"
         @cell-click="cellClickEvent"
       >
@@ -29,7 +27,7 @@
         />
         <vxe-column title="关键词" min-width="300">
           <template #default="{ row }">
-            <div class="flex h-[78px] flex-wrap gap-2 overflow-y-auto p-3">
+            <div class="flex flex-wrap gap-2 overflow-y-auto p-3">
               <Tag
                 type="primary"
                 effect="plain"
@@ -69,9 +67,10 @@
         v-model:current-page="page.currentPage"
         :page-size="page.pageSize"
         background
-        layout="total,prev,pager,next"
+        layout="total,prev,pager,next,sizes"
         :total="page.total"
         @change="pageChange"
+        @size-change="pageSizeChange"
       />
     </div>
   </div>
@@ -161,7 +160,13 @@ const filteredTableData = computed(() => {
   })
 })
 
-const pageChange = () => {
+const pageChange = (val: number) => {
+  page.value.pageSize = val
+  fetchData()
+}
+
+const pageSizeChange = (val: number) => {
+  page.value.pageSize = val
   fetchData()
 }
 

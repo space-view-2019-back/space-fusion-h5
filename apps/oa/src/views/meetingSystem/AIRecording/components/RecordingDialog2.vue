@@ -21,7 +21,12 @@
       </div>
       <div v-else class="flex h-full w-full flex-col gap-6 overflow-y-auto p-4">
         <!-- 显示录音文字 recordLivst -->
-        <div v-for="(item, index) in recordList" :key="index" :id="item.time">
+        <!-- <div
+          v-for="(item, index) in recordList"
+          v-auto-animate
+          :key="index"
+          :id="item.time"
+        >
           <div class="mb-2 flex items-center gap-2">
             <span>发言人</span>
             <span>{{ item.time }}</span>
@@ -29,7 +34,8 @@
           <div class="rounded-lg bg-(--primary-color-9) p-4 text-base">
             {{ item.text }}
           </div>
-        </div>
+        </div> -->
+        <Bubble.List :items="messages" />
       </div>
       <template #footer>
         <div class="flex items-center gap-4">
@@ -69,9 +75,11 @@
 </template>
 
 <script setup lang="ts">
+import { User } from '@element-plus/icons-vue'
+import { Bubble, BubbleProps } from 'ant-design-x-vue'
 import dayjs from 'dayjs'
 
-import { nextTick, onBeforeMount, onBeforeUnmount, onMounted, ref } from 'vue'
+import { h, onBeforeMount, onBeforeUnmount, onMounted, ref } from 'vue'
 
 import { ElMessage, ElMessageBox } from 'element-plus'
 
@@ -82,14 +90,6 @@ import eventbus from '@/utils/eventbus'
 import { jsRecorder } from '@/utils/record2'
 
 import RecordingIcon from './RecordingIcon.vue'
-
-const recordList = ref<
-  {
-    id: string
-    text: string
-    time: string
-  }[]
->([])
 
 const status = ref<'recording' | 'pause' | 'stop'>('stop')
 const websocket = ref<WebSocket | null>(null)
@@ -104,11 +104,27 @@ const recordTime = ref('00:00')
 const seconds = ref(0)
 const timer = ref<number | null>(null)
 
+const messages = ref<BubbleProps[]>([
+  {
+    loading: true,
+    content: '',
+    avatar: {
+      icon: h(User),
+      style: {
+        width: '24px',
+        height: '24px',
+        color: 'var(--text-regular)',
+      },
+    },
+  },
+])
+
 onBeforeMount(() => {
   // 使用 jsRecorder 创建一个对象并进行解构操作
   const callback = (blob: any, encTime: any) => {
     //发送音频blob
     if (websocket.value && status.value === 'recording') {
+      console.log('blob', new Date().getTime())
       websocket.value.send(blob)
     }
   }
@@ -195,23 +211,7 @@ const handleRecording = () => {
       clearTimer()
       ElMessage.error('麦克风未打开！')
       // 麦克风未打开
-      switch (error.message || error.name) {
-        case 'PERMISSION_DENIED':
-        case 'PermissionDeniedError':
-          console.info('用户拒绝提供信息。')
-          break
-        case 'NOT_SUPPORTED_ERROR':
-        case 'NotSupportedError':
-          console.info('浏览器不支持硬件设备。')
-          break
-        case 'MANDATORY_UNSATISFIED_ERROR':
-        case 'MandatoryUnsatisfiedError':
-          console.info('无法发现指定的硬件设备。')
-          break
-        default:
-          console.info('无法打开麦克风。异常信息:' + (error.code || error.name))
-          break
-      }
+      console.info('无法打开麦克风。异常信息:' + (error.code || error.name))
     })
 }
 
@@ -222,7 +222,6 @@ const asrWebSocket = () => {
 
   //new 一个websocket
   websocket.value = new WebSocket(url)
-  console.log(websocket.value, 'new websocket')
   websocket.value.onopen = () => {
     console.log('连接成功')
     //链接成功之后发送websocket请求参数
@@ -232,17 +231,24 @@ const asrWebSocket = () => {
   websocket.value.onmessage = (evt) => {
     if (evt.data) {
       const obj = JSON.parse(evt.data)
-      console.log('websocket-asr返回的数据：', obj)
+      // console.log('websocket-asr返回的数据：', obj)
       // 将返回的数据添加到 recordList 中
-      recordList.value.push(obj)
-      setTimeout(() => {
-        nextTick(() => {
-          const item = document.getElementById(obj.time)
-          if (item) {
-            item.scrollIntoView({ behavior: 'smooth', block: 'center' })
-          }
-        })
-      }, 1000)
+      messages.value.splice(-1, 0, {
+        content: obj?.text + new Date().getTime(),
+        header: obj?.time,
+        avatar: {
+          icon: h(User),
+          style: {
+            width: '24px',
+            height: '24px',
+            color: 'var(--text-regular)',
+          },
+        },
+        typing: {
+          step: 2,
+          interval: 50,
+        },
+      })
     }
   }
   websocket.value.onerror = (evt) => {
@@ -274,7 +280,20 @@ const handleStop = () => {
     return
   }
   visible.value = false
-  recordList.value = []
+  messages.value = [
+    {
+      loading: true,
+      content: '',
+      avatar: {
+        icon: h(User),
+        style: {
+          width: '24px',
+          height: '24px',
+          color: 'var(--text-regular)',
+        },
+      },
+    },
+  ]
   closeWebsocket()
   setTimeout(() => {
     eventbus.$emit('refreshAudioList')
@@ -301,6 +320,7 @@ const closeWebsocket = () => {
 const handlePause = () => {
   recPause.value()
   status.value = 'pause'
+  messages.value.pop()
   clearTimer()
   websocket.value?.send(
     JSON.stringify({
@@ -315,6 +335,18 @@ const handlePause = () => {
 const handleResume = () => {
   recResume.value()
   status.value = 'recording'
+  messages.value.push({
+    loading: true,
+    content: '',
+    avatar: {
+      icon: h(User),
+      style: {
+        width: '24px',
+        height: '24px',
+        color: 'var(--text-regular)',
+      },
+    },
+  })
   startTimer()
   websocket.value?.send(
     JSON.stringify({
@@ -341,5 +373,14 @@ onBeforeUnmount(() => {
   overflow: hidden;
   background-color: var(--fill-base);
   border-radius: 16px;
+  .ant-bubble-header {
+    color: var(--text-regular);
+  }
+  .ant-bubble-content {
+    color: var(--text-primary);
+  }
+  .ant-bubble-content-filled {
+    background-color: var(--primary-color-9);
+  }
 }
 </style>

@@ -8,7 +8,7 @@ import 'recorder-core/src/extensions/wavesurfer.view.js'
 export const jsRecorder = (cb) => {
   var testSampleRate = 16000
   var testBitRate = 16
-  var SendFrameSize = 1280
+  var SendFrameSize = 6400
   //  去掉console
   Recorder.CLog = () => {}
 
