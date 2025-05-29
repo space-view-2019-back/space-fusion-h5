@@ -64,24 +64,6 @@ const container = ref<HTMLElement>()
 const { width, height } = useElementSize(container)
 
 const domWidth = ref(320)
-const getDomWidth = () => {
-  if (document.querySelector('.knowledge-card')) {
-    domWidth.value =
-      (document.querySelector('.knowledge-card') as HTMLElement).offsetWidth ||
-      320
-  } else {
-    setTimeout(() => {
-      getDomWidth()
-    }, 100)
-  }
-}
-watch([() => width.value], () => {
-  getDomWidth()
-})
-
-onMounted(() => {
-  getDomWidth()
-})
 
 const lineSize = computed(() => Math.floor(width.value / domWidth.value))
 
@@ -95,8 +77,21 @@ const filteredList = computed(() => {
       }
     }
     acc[lineIndex].items.push(item)
+
     return acc
   }, [])
+
+  if (list.length && list[list.length - 1].items.length < lineSize.value) {
+    const len = lineSize.value - list[list.length - 1].items.length
+    for (let i = 0; i < len; i++) {
+      list[list.length - 1].items.push({
+        id: '',
+        name: '',
+        canEdit: false,
+        docLength: 0,
+      })
+    }
+  }
 
   return list
 })

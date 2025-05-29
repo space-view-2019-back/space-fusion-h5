@@ -34,25 +34,23 @@ import {
   chatAssistantCompletionStream,
   createChatAssistantSession,
   getChatAssistantSessionList,
+  getChatAssistantSessionListAndLocalChatRecord,
   updateChatAssistantSession,
 } from '@/api/reg-dataset'
-import type { createChatAssistantSessionRES } from '@/api/reg-dataset/types'
+import type {
+  createChatAssistantSessionRES,
+  MessagesList,
+} from '@/api/reg-dataset/types'
 import { useDataBaseStore, useUserStore } from '@/store'
 
 import { getRelativeDay } from '../utils/index'
 import Chat from './Chat.vue'
 import ConversationList from './ConversationList.vue'
 
-interface Conversation {
-  id: string
-  title: string
-  messages: createChatAssistantSessionRES[]
-}
-
 const DBStore = useDataBaseStore()
 const User = useUserStore()
 
-const conversations = ref<Conversation[]>([])
+const conversations = ref<createChatAssistantSessionRES[]>([])
 const selectedId = ref(conversations.value[0]?.id || '')
 
 async function handleAdd() {
@@ -90,7 +88,7 @@ async function chatAssistantSessionList() {
     return setTimeout(() => {
       chatAssistantSessionList()
     }, 100)
-  const res = await getChatAssistantSessionList({
+  const res = await getChatAssistantSessionListAndLocalChatRecord({
     page: 1,
     pageSize: 10000,
     userId: User.userInfo?.userId,
@@ -98,9 +96,43 @@ async function chatAssistantSessionList() {
   })
   if (res.status) {
     // @ts-ignore
+    res.info.forEach((item) => {
+      const result: any = []
+      item.messagesList.forEach((j) => {
+        if (j.questionContent) {
+          result.push({
+            content: j.questionContent,
+            createTime: j.createTime,
+            id: j.id,
+            isEnd: true,
+            isHover: false,
+            chatOutId: j.chatOutId,
+            sessionOutId: j.sessionOutId,
+            role: 'user',
+          })
+        }
+        result.push({ ...j, role: 'ai' })
+      })
+      item.messagesList = result
+    })
+
     conversations.value = res.info.map((item) => ({
       title: item.name,
       ...item,
+      messages:
+        item.messagesList?.map((item: any) => {
+          try {
+            if (item.answerJson) {
+              return {
+                ...JSON.parse(item.answerJson),
+                ...item,
+              }
+            }
+            return item
+          } catch (error) {
+            console.log(error)
+          }
+        }) || [],
     }))
 
     if (!conversations.value.length) {
@@ -110,18 +142,19 @@ async function chatAssistantSessionList() {
 
     if (!selectedId.value) {
       selectedId.value = conversations.value[0]?.id || ''
-      if (selectedId.value) {
-        setCurrentChat(res.info[0])
+      if (selectedId.value && conversations.value[0]) {
+        setCurrentChat(conversations.value[0])
       }
     }
   }
 }
 
 const setCurrentChat = (chat: createChatAssistantSessionRES) => {
-  chat.messages = chat.messages.map((item) => ({
+  chat.messages = chat.messages?.map((item) => ({
     ...item,
     id: Date.now() + Math.ceil(Math.random() * 100000) + '',
     isEnd: typeof item.isEnd === 'boolean' ? item.isEnd : true,
+    content: item.answer || item.content || '',
     reference: Array.isArray(item.reference)
       ? {
           // @ts-ignore
@@ -140,6 +173,7 @@ const setCurrentChat = (chat: createChatAssistantSessionRES) => {
         }
       : item.reference,
   }))
+
   currentChat.value = chat
   selectedId.value = chat.id
   const scrollToBottom = () => {

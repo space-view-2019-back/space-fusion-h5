@@ -1,6 +1,7 @@
 <template>
   <div
-    class="knowledge-card h-[198px] w-[calc(20%-10px)] max-w-[400px] cursor-pointer rounded-[8px] bg-(--bg-page) px-[20px] py-[4px]"
+    v-if="data.id"
+    class="knowledge-card h-[198px] flex-1 cursor-pointer rounded-[8px] bg-(--bg-page) px-[20px] py-[4px]"
     @click="handleDocLength"
   >
     <div class="flex h-[40px] w-full items-center justify-between py-[8px]">
@@ -107,6 +108,11 @@
       append-to-body
     />
   </div>
+
+  <div
+    v-else
+    class="knowledge-card h-[198px] flex-1 rounded-[8px] bg-(--bg-page) px-[20px] py-[4px] opacity-0"
+  ></div>
 </template>
 <script setup lang="ts">
 import { ref } from 'vue'
