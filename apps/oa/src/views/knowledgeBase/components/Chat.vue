@@ -312,16 +312,7 @@
 import { Close, Download, Loading } from '@element-plus/icons-vue'
 import { marked } from 'marked'
 
-import {
-  computed,
-  defineEmits,
-  defineExpose,
-  nextTick,
-  onMounted,
-  ref,
-  unref,
-  watch,
-} from 'vue'
+import { computed, defineExpose, nextTick, onMounted, ref, watch } from 'vue'
 
 import { ElMessage } from 'element-plus'
 

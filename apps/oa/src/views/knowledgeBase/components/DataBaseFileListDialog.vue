@@ -267,14 +267,7 @@ import { useElementSize } from '@vueuse/core'
 import dayjs from 'dayjs'
 import { debounce } from 'lodash-es'
 
-import {
-  computed,
-  defineEmits,
-  onBeforeUnmount,
-  onMounted,
-  ref,
-  watch,
-} from 'vue'
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import { SvgIcon } from '@monorepo/svgIcon'
 import {
@@ -283,8 +276,6 @@ import {
   EditableText,
   FormLabel,
   Input,
-  Pagination,
-  Switch,
   Tag,
 } from '@monorepo/ui'
 import { BaseDialog } from '@monorepo/ui'

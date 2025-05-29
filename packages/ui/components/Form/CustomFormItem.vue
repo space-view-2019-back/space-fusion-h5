@@ -137,7 +137,7 @@
 </template>
 
 <script setup lang="ts">
-import { defineEmits, onMounted, ref, watch } from 'vue'
+import { onMounted, ref, watch } from 'vue'
 
 import Input from '../Input/index.vue'
 import Radio from '../Radio/index.vue'

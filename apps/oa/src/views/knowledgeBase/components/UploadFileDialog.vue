@@ -46,17 +46,13 @@
 </template>
 
 <script setup lang="ts">
-import { computed, defineEmits, onMounted, ref, watch } from 'vue'
+import { ref, watch } from 'vue'
 
-import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
+import { ElMessage, type FormInstance } from 'element-plus'
 
 import { BaseDialog, Form, FormItem, UploadList } from '@monorepo/ui'
 
-import {
-  regDatasetFile,
-  uploadLegacyFile,
-  uploadRegDatasetFile,
-} from '@/api/reg-dataset'
+import { uploadLegacyFile } from '@/api/reg-dataset'
 import eventbus from '@/utils/eventbus'
 
 const props = withDefaults(

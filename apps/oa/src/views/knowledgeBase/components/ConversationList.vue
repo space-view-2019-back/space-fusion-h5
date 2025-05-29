@@ -79,7 +79,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, defineEmits, onMounted, ref, watch } from 'vue'
+import { computed, ref } from 'vue'
 
 import { SvgIcon } from '@monorepo/svgIcon'
 import { Button } from '@monorepo/ui'

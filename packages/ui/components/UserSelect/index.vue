@@ -273,7 +273,7 @@ import { ArrowRight } from '@element-plus/icons-vue'
 import { Search } from '@element-plus/icons-vue'
 import PinyinMatch from 'pinyin-match'
 
-import { computed, defineEmits, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 
 import { SvgIcon } from '@monorepo/svgIcon'
 
