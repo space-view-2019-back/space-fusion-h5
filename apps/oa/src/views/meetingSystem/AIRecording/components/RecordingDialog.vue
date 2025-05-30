@@ -124,7 +124,6 @@ onBeforeMount(() => {
   const callback = (blob: any, encTime: any) => {
     //发送音频blob
     if (websocket.value && status.value === 'recording') {
-      console.log('blob', new Date().getTime())
       websocket.value.send(blob)
     }
   }
@@ -218,7 +217,9 @@ const handleRecording = () => {
 const asrWebSocket = () => {
   //使用后端提供的地址
   const token = getToken()!
-  const url = `ws://${import.meta.env.VITE_APP_WEBSOCKET_URL}/socket/office-audio?auth=${encodeURIComponent(token)}`
+  // 开发环境ws,生产环境wss
+  const protocol = import.meta.env.VITE_APP_ENV === 'development' ? 'ws' : 'wss'
+  const url = `${protocol}://${import.meta.env.VITE_APP_WEBSOCKET_URL}/sf-api/socket/office-audio?auth=${encodeURIComponent(token)}`
 
   //new 一个websocket
   websocket.value = new WebSocket(url)
@@ -234,7 +235,7 @@ const asrWebSocket = () => {
       // console.log('websocket-asr返回的数据：', obj)
       // 将返回的数据添加到 recordList 中
       messages.value.splice(-1, 0, {
-        content: obj?.text + new Date().getTime(),
+        content: obj?.text,
         header: obj?.time,
         avatar: {
           icon: h(User),
