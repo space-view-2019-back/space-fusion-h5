@@ -3,17 +3,18 @@
     <SearchRecordBar v-model:searchForm="searchForm" />
     <RecordList :search-form="searchForm" />
     <RecordDialog />
-    <!-- <RecordingDialog /> -->
-    <RecordingDialog2 />
+    <RecordingDialog />
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { onMounted, ref } from 'vue'
+
+import { getUserSelectList } from '@/api/sat-basic/UserModel'
+import { useMeetingSystemStore } from '@/store'
 
 import RecordDialog from './components/RecordDialog.vue'
-import RecordingDialog2 from './components/RecordingDialog2.vue'
-// import RecordingDialog from './components/RecordingDialog.vue'
+import RecordingDialog from './components/RecordingDialog.vue'
 import RecordList from './components/RecordList.vue'
 import SearchRecordBar from './components/SearchRecordBar.vue'
 
@@ -26,6 +27,19 @@ const searchForm = ref<{
 }>({
   name: '',
   date: [],
+})
+
+/**
+ * 获取所有用户
+ */
+const getAllUser = async () => {
+  const { status, info } = await getUserSelectList()
+  if (status) {
+    useMeetingSystemStore().setUserSelect(info)
+  }
+}
+onMounted(() => {
+  getAllUser()
 })
 </script>
 

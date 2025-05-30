@@ -19,9 +19,9 @@
         </vxe-column>
 
         <vxe-column
-          field="fileName"
+          field="subject"
           :show-overflow="false"
-          title="文件名"
+          title="主题"
           align="left"
           width="300"
         />
@@ -161,7 +161,7 @@ const filteredTableData = computed(() => {
 })
 
 const pageChange = (val: number) => {
-  page.value.pageSize = val
+  page.value.currentPage = val
   fetchData()
 }
 
@@ -219,8 +219,10 @@ onBeforeMount(() => {
 })
 onMounted(() => {
   // 监听刷新列表事件
-  eventbus.$on('refreshAudioList', async () => {
-    page.value.currentPage = 1
+  eventbus.$on('refreshAudioList', async (resetCurrentPage = true) => {
+    if (resetCurrentPage) {
+      page.value.currentPage = 1
+    }
     await fetchData()
   })
 
