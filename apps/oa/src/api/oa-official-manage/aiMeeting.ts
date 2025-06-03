@@ -62,14 +62,49 @@ export const extractContentApi = (dataId: string) => {
 }
 
 /**
+ * 更新会议内容
+ */
+export const updateContentApi = (data: UpdateContentDTO) => {
+  return axios.postJson('/oa-official-manage/aiMeeting/updateContent', data)
+}
+
+/**
+ * 更新会议主题
+ */
+export const updateSubjectApi = (audioId: string, subject: string) => {
+  return axios.postJson('/oa-official-manage/aiMeeting/updateSubject', {
+    audioId,
+    subject,
+  })
+}
+
+export interface UpdateContentDTO {
+  id: string
+  audioId?: string
+  srcData?: string
+  tarData: string
+  type?: UpdateContentTypeEnum
+}
+
+export enum UpdateContentTypeEnum {
+  REPLACE_USER, // 单用户替换
+  REPLACE_ALL_USER, // 所有用户替换
+  REPLACE_LINE_CONTENT, // 单行内容替换
+  REPLACE_ALL_CONTENT, // 批量替换
+}
+
+/**
  * 返回数据
  * AudioContent
  */
 export interface AudioContent {
-  content: string
-  name: string
-  tidx: number
+  id?: string
+  speaker: string
   time: string
+  timeIdx: number
+  content: string
+  audioId: string
+  [property: string]: any
 }
 
 /**
@@ -182,6 +217,10 @@ export interface BAiMeetingAudio {
    */
   id?: string
   /**
+   * 会议主题
+   */
+  subject?: string
+  /**
    * 更新时间
    */
   updateAt?: string
@@ -208,6 +247,10 @@ export interface MeetingContentExtractDTO {
    * 发言总结
    */
   DISCUSSION_POINTS?: ExtractDiscussionPointDTO[]
+  /**
+   * 重要洞察
+   */
+  IMPORTANT_INSIGHTS?: ExtractImportantInsightDTO[]
   /**
    * 关键词提取
    */
@@ -273,6 +316,31 @@ export interface ExtractDiscussionPointDTO {
   CONTENT?: string
   /**
    * 表示发言人的标识。
+   */
+  USER?: string
+  [property: string]: any
+}
+
+/**
+ * com.ht.cloud.model.dto.meeting.extract.ExtractImportantInsightDTO
+ *
+ * ExtractImportantInsightDTO
+ */
+export interface ExtractImportantInsightDTO {
+  /**
+   * 问题内容
+   */
+  PROBLEM?: string
+  /**
+   * 问题回复
+   */
+  PROBLEM_REPLY?: string
+  /**
+   * 时间索引
+   */
+  timeIdx?: number
+  /**
+   * 发言用户
    */
   USER?: string
   [property: string]: any

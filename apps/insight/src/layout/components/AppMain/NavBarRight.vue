@@ -82,7 +82,7 @@
       popperClass="nav-logout-popover"
       placement="bottom-end"
       :width="200"
-      :trigger="appStore.isMobile ? 'click' : 'hover'"
+      trigger="click"
     >
       <template #default>
         <div class="flex border-b border-(--border-dark) pt-2 pb-3">
@@ -113,16 +113,14 @@
             </div>
           </div>
         </div>
-        <div class="mt-3 h-8">
-          <Button class="exit-button" text @click="logout">
-            <svg-icon
-              icon-class="logout"
-              color="var(--icon-primary)"
-              size="14px"
-            />
-            <span>退出系统</span>
-          </Button>
-        </div>
+        <Button class="w-full" text @click="logout">
+          <svg-icon
+            icon-class="logout"
+            color="var(--icon-primary)"
+            size="14px"
+          />
+          <span>退出系统</span>
+        </Button>
       </template>
       <template #reference>
         <img

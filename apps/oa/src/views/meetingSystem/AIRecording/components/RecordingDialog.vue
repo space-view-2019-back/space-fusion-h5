@@ -5,7 +5,7 @@
       fullscreen
       :close-on-click-modal="false"
       :title="title"
-      @close="handleClose"
+      :before-close="handleBeforeClose"
     >
       <div
         class="flex h-full w-full items-center justify-center"
@@ -15,43 +15,38 @@
           class="!h-[48px] !w-[200px]"
           type="primary"
           @click="handleRecording"
-          :loading="recordingStore.isConnecting"
-          :disabled="recordingStore.isConnecting"
         >
-          {{ recordingStore.isConnecting ? '连接中...' : '开始记录' }}
+          开始记录
         </Button>
       </div>
-      <div v-else class="flex h-full w-full flex-col overflow-auto p-4">
-        <!-- 连接错误提示 -->
-        <div
-          v-if="recordingStore.connectionError"
-          class="mb-4 rounded bg-red-50 p-3 text-red-600"
-        >
-          连接错误: {{ recordingStore.connectionError }}
-        </div>
-
-        <!-- 显示录音文字 -->
-        <div
-          v-for="(text, index) in recordingStore.recordingTexts"
+      <div v-else class="flex h-full w-full flex-col gap-6 overflow-y-auto p-4">
+        <!-- 显示录音文字 recordLivst -->
+        <!-- <div
+          v-for="(item, index) in recordList"
+          v-auto-animate
           :key="index"
-          class="mb-4 text-base"
+          :id="item.time"
         >
-          {{ text.content || text.text || '' }}
-        </div>
+          <div class="mb-2 flex items-center gap-2">
+            <span>发言人</span>
+            <span>{{ item.time }}</span>
+          </div>
+          <div class="rounded-lg bg-(--primary-color-9) p-4 text-base">
+            {{ item.text }}
+          </div>
+        </div> -->
+        <Bubble.List :items="messages" />
       </div>
       <template #footer>
-        <div
-          class="flex items-center gap-4"
-          v-show="status === 'recording' || status === 'pause'"
-        >
+        <div class="flex items-center gap-4">
           <RecordingIcon class="mr-3" :is-recording="status === 'recording'" />
           <div class="mr-auto flex flex-col items-start gap-1">
             <div v-if="status === 'recording'">录音中…</div>
-            <div v-if="status === 'pause'">录音已暂停</div>
+            <div v-else-if="status === 'pause'">录音已暂停</div>
             <div>{{ recordTime }}</div>
           </div>
           <Tooltip placement="top" content="结束录音">
-            <Button @click="handleStop">
+            <Button @click="handleStop" :disabled="status === 'stop'">
               <SvgIcon icon-class="stop" color="var(--error-color)" size="16" />
             </Button>
           </Tooltip>
@@ -80,34 +75,28 @@
 </template>
 
 <script setup lang="ts">
-import { VideoPause } from '@element-plus/icons-vue'
+import { User } from '@element-plus/icons-vue'
+import { Bubble, BubbleProps } from 'ant-design-x-vue'
 import dayjs from 'dayjs'
-import { cloneDeep } from 'lodash-es'
 
-import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
+import { h, onBeforeMount, onBeforeUnmount, onMounted, ref } from 'vue'
 
-import { useRoute } from 'vue-router'
-
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
 
 import { getToken } from '@monorepo/auth'
 import { Button, Dialog, Tooltip } from '@monorepo/ui'
 
-import { useAppStore } from '@/store'
-import { useRecordingStore } from '@/store/modules/recording'
-import { useUserStore } from '@/store/modules/user'
 import eventbus from '@/utils/eventbus'
-import record from '@/utils/record'
+import { jsRecorder } from '@/utils/record.js'
 
 import RecordingIcon from './RecordingIcon.vue'
 
 const status = ref<'recording' | 'pause' | 'stop'>('stop')
-// 添加标志位，标记是否在进行连接和录音
-const isProcessing = ref(false)
-
-const app = useAppStore()
-const recordingStore = useRecordingStore()
-const userStore = useUserStore()
+const websocket = ref<WebSocket | null>(null)
+const recStart = ref<any>(null)
+const recStop = ref<any>(null)
+const recPause = ref<any>(null)
+const recResume = ref<any>(null)
 
 const visible = ref(false)
 
@@ -115,18 +104,36 @@ const recordTime = ref('00:00')
 const seconds = ref(0)
 const timer = ref<number | null>(null)
 
-// 监听connectionError，当有错误时，确保状态为stop
-watch(
-  () => recordingStore.connectionError,
-  (newError) => {
-    if (newError) {
-      // 如果有连接错误，确保录音停止
-      status.value = 'stop'
-      isProcessing.value = false
-      clearTimer()
+const messages = ref<BubbleProps[]>([
+  {
+    loading: true,
+    content: '',
+    avatar: {
+      icon: h(User),
+      style: {
+        width: '24px',
+        height: '24px',
+        color: 'var(--text-regular)',
+      },
+    },
+  },
+])
+
+onBeforeMount(() => {
+  // 使用 jsRecorder 创建一个对象并进行解构操作
+  const callback = (blob: any, encTime: any) => {
+    //发送音频blob
+    if (websocket.value && status.value === 'recording') {
+      websocket.value.send(blob)
     }
   }
-)
+  const recorder = jsRecorder(callback)
+  // 开始录音、结束录音方法
+  recStart.value = recorder.recStart
+  recStop.value = recorder.recStop
+  recPause.value = recorder.recPause
+  recResume.value = recorder.recResume
+})
 
 // 更新录音时间显示
 const updateRecordTime = () => {
@@ -159,136 +166,194 @@ const resetTimer = () => {
   updateRecordTime()
 }
 
-const handleClose = () => {
-  visible.value = false
+const handleBeforeClose = (done: () => void) => {
   if (status.value !== 'stop') {
-    handleStop()
+    ElMessageBox.confirm('确定要关闭吗？').then(() => {
+      handleStop()
+      done()
+    })
+  } else {
+    done()
   }
 }
 
 const openRecordingDialog = (r: any) => {
   visible.value = true
-  // 确保每次打开对话框时重置状态
   status.value = 'stop'
-  isProcessing.value = false
-  recordingStore.setConnectionStatus(false, false, null)
-  recordingStore.clearRecordingTexts()
-
-  // 设置会话信息，如果有的话
-  if (r && typeof r === 'object') {
-    const userId = r.userId || userStore.userInfo?.id || 'anonymous'
-    const meetingId = r.meetingId || ''
-    recordingStore.setSessionInfo(userId, meetingId)
-
-    // 如果提供了自定义标题，使用它
-    if (r.title) {
-      title.value = r.title
-    } else {
-      title.value = dayjs().format('YYYY-MM-DD HH:mm') + ' 记录'
-    }
-  } else {
-    // 使用默认值
-    const userId = userStore.userInfo?.id || 'anonymous'
-    recordingStore.setSessionInfo(userId, '')
-    title.value = dayjs().format('YYYY-MM-DD HH:mm') + ' 记录'
-  }
+  recordTime.value = '00:00'
+  // isRecording.value = false
 }
 
 const handleRecording = () => {
-  // 防止重复点击或处理中再次触发
-  if (isProcessing.value) {
+  if (status.value === 'recording') {
     console.log('录音处理中，请稍候...')
     return
   }
 
-  isProcessing.value = true
-  // 确保开始前状态是stop
   status.value = 'stop'
   resetTimer()
 
-  record.getPermission(function (permiss: any) {
-    if (permiss.status == 'fail') {
-      ElMessage.warning(permiss.data)
+  // 判断麦克风是否打开
+  navigator.mediaDevices
+    .getUserMedia({ audio: true })
+    .then((stream) => {
+      //调用websocket方法
+      // 如果需要加一些图片验证或者其他验证在这里加一些逻辑，成功之后调用websocket
+      status.value = 'recording'
+      // 调用录音方法
+      recStart.value()
+      asrWebSocket()
+      startTimer()
+    })
+    .catch((error) => {
       status.value = 'stop'
-      isProcessing.value = false
       clearTimer()
-    } else {
-      // 尝试建立WebSocket连接
-      record
-        .startRecorder()
-        .then(() => {
-          // 只有在没有连接错误时才设置为recording状态
-          if (!recordingStore.connectionError) {
-            status.value = 'recording'
-            startTimer()
-          } else {
-            // 如果有连接错误，确保状态为stop
-            status.value = 'stop'
-            clearTimer()
-          }
-          isProcessing.value = false
-        })
-        .catch((error: Error) => {
-          // WebSocket连接失败
-          console.error('WebSocket连接或录音启动失败:', error)
-          status.value = 'stop'
-          isProcessing.value = false
-          clearTimer()
-          ElMessage.error('连接服务器失败，请稍后再试')
-        })
+      ElMessage.error('麦克风未打开！')
+      // 麦克风未打开
+      console.info('无法打开麦克风。异常信息:' + (error.code || error.name))
+    })
+}
+
+const asrWebSocket = () => {
+  //使用后端提供的地址
+  const token = getToken()!
+  // 开发环境ws,生产环境wss
+  const protocol = import.meta.env.VITE_APP_ENV === 'development' ? 'ws' : 'wss'
+  const url = `${protocol}://${import.meta.env.VITE_APP_WEBSOCKET_URL}/sf-api/socket/office-audio?auth=${encodeURIComponent(token)}`
+
+  //new 一个websocket
+  websocket.value = new WebSocket(url)
+  websocket.value.onopen = () => {
+    console.log('连接成功')
+    //链接成功之后发送websocket请求参数
+    sendStart()
+  }
+  // 客户端接收服务端返回的数据
+  websocket.value.onmessage = (evt) => {
+    if (evt.data) {
+      const obj = JSON.parse(evt.data)
+      // console.log('websocket-asr返回的数据：', obj)
+      // 将返回的数据添加到 recordList 中
+      messages.value.splice(-1, 0, {
+        content: obj?.text,
+        header: obj?.time,
+        avatar: {
+          icon: h(User),
+          style: {
+            width: '24px',
+            height: '24px',
+            color: 'var(--text-regular)',
+          },
+        },
+        typing: {
+          step: 2,
+          interval: 50,
+        },
+      })
     }
-  })
+  }
+  websocket.value.onerror = (evt) => {
+    console.error('websocket-asr错误：', evt)
+    // todo 重连机制触发
+  }
+  // 关闭连接
+  websocket.value.onclose = (evt) => {
+    console.log('websocket-asr关闭：', evt)
+  }
 }
 
+const sendStart = () => {
+  websocket.value?.send(
+    JSON.stringify({
+      signal: 'start',
+      contentType: 'audio/x-wav;codec=pcm;bit=16;rate=16000', //音频格式,支持pcm、wav
+      partial_result: 'enable', //是否需要解码中间结果，通常只在实时语音识别场景中使用。
+      silence_detection: 'disable', //是否开启服务端静音监测，一般建议开启。
+    })
+  )
+}
+
+/**
+ * 结束录音
+ */
 const handleStop = () => {
-  if (isProcessing.value) return
+  if (status.value === 'stop') {
+    return
+  }
+  visible.value = false
+  messages.value = [
+    {
+      loading: true,
+      content: '',
+      avatar: {
+        icon: h(User),
+        style: {
+          width: '24px',
+          height: '24px',
+          color: 'var(--text-regular)',
+        },
+      },
+    },
+  ]
+  closeWebsocket()
+  setTimeout(() => {
+    eventbus.$emit('refreshAudioList')
+  }, 500)
+}
 
+const closeWebsocket = () => {
+  //关闭录音
+  recStop.value()
   status.value = 'stop'
-  isProcessing.value = true
   clearTimer()
-
-  try {
-    record.stopRecorder(null)
-    ElMessage.success('录音已结束')
-  } catch (error: unknown) {
-    console.error('停止录音时出错:', error)
-    ElMessage.error('停止录音时出错')
-  } finally {
-    visible.value = false
-    isProcessing.value = false
-  }
+  // websocket关闭参数
+  websocket.value?.send(
+    JSON.stringify({
+      signal: 'end',
+    })
+  )
+  websocket.value?.close(1000, '用户主动关闭连接')
 }
 
+/**
+ * 暂停录音
+ */
 const handlePause = () => {
-  if (isProcessing.value) return
-  isProcessing.value = true
-
-  try {
-    status.value = 'pause'
-    clearTimer()
-    record.pauseRecorder()
-  } catch (error: unknown) {
-    console.error('暂停录音时出错:', error)
-    ElMessage.error('暂停录音时出错')
-  } finally {
-    isProcessing.value = false
-  }
+  recPause.value()
+  status.value = 'pause'
+  messages.value.pop()
+  clearTimer()
+  websocket.value?.send(
+    JSON.stringify({
+      signal: 'end',
+    })
+  )
 }
 
+/**
+ * 继续录音
+ */
 const handleResume = () => {
-  if (isProcessing.value) return
-  isProcessing.value = true
-
-  try {
-    status.value = 'recording'
-    startTimer()
-    record.resumeRecorder()
-  } catch (error: unknown) {
-    console.error('恢复录音时出错:', error)
-    ElMessage.error('恢复录音时出错')
-  } finally {
-    isProcessing.value = false
-  }
+  recResume.value()
+  status.value = 'recording'
+  messages.value.push({
+    loading: true,
+    content: '',
+    avatar: {
+      icon: h(User),
+      style: {
+        width: '24px',
+        height: '24px',
+        color: 'var(--text-regular)',
+      },
+    },
+  })
+  startTimer()
+  websocket.value?.send(
+    JSON.stringify({
+      signal: 'start',
+    })
+  )
 }
 
 const title = ref('')
@@ -305,8 +370,18 @@ onBeforeUnmount(() => {
 
 <style lang="scss" scoped>
 :deep(.el-dialog__body) {
-  height: calc(100vh - 132px);
-  overflow: auto;
-  // background-color: var(--fill-base);
+  height: calc(100vh - 152px);
+  overflow: hidden;
+  background-color: var(--fill-base);
+  border-radius: 16px;
+  .ant-bubble-header {
+    color: var(--text-regular);
+  }
+  .ant-bubble-content {
+    color: var(--text-primary);
+  }
+  .ant-bubble-content-filled {
+    background-color: var(--primary-color-9);
+  }
 }
 </style>

@@ -80,6 +80,7 @@
     "@vue/compiler-sfc": "^3.5.13",
     "@vueuse/core": "^10.11.1",
     "animate.css": "^4.1.1",
+    "ant-design-x-vue": "^1.2.4",
     "axios": "^1.7.9",
     "dayjs": "^1.11.13",
     "dingtalk-jsapi": "^3.0.46",

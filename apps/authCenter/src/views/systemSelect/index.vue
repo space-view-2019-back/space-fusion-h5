@@ -37,7 +37,7 @@
           </div>
         </template>
         <template #default>
-          <Button text @click="handleLogout">退出系统</Button>
+          <Button class="w-full" text @click="handleLogout">退出系统</Button>
         </template>
       </Popover>
     </div>
@@ -181,7 +181,8 @@ const handleSelectSystem = async (app: SystemVo) => {
   if (appEnv === 'development') {
     let href = ''
     if (app.sysCode === 'oa') {
-      href = `${import.meta.env.VITE_OA_URL}/sf-oa/#/?token=${encodeURIComponent(token)}&systemId=${systemId}`
+      href = `http://localhost:5173/sf-oa/#/?token=${encodeURIComponent(token)}&systemId=${systemId}`
+      // href = `${import.meta.env.VITE_OA_URL}/sf-oa/#/?token=${encodeURIComponent(token)}&systemId=${systemId}`
     } else if (app.sysCode === 'insight') {
       href = `${import.meta.env.VITE_INSIGHT_URL}/sf-insight/#/?token=${encodeURIComponent(token)}&systemId=${systemId}`
     }

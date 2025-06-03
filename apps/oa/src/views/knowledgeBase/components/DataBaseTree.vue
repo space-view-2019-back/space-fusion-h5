@@ -21,14 +21,7 @@
 <script setup lang="ts">
 import { useElementSize } from '@vueuse/core'
 
-import {
-  computed,
-  defineEmits,
-  onBeforeUnmount,
-  onMounted,
-  ref,
-  watch,
-} from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import { TreeV2 } from '@monorepo/ui'
 

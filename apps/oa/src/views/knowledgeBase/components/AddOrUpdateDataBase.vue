@@ -86,10 +86,9 @@
 </template>
 
 <script setup lang="ts">
-import { Key, Setting, User } from '@element-plus/icons-vue'
 import { cloneDeep } from 'lodash-es'
 
-import { computed, defineEmits, nextTick, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 
 import { BaseDialog, CustomFormItem, Form } from '@monorepo/ui'
 
