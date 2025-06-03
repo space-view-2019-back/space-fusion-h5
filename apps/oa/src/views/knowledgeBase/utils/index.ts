@@ -66,3 +66,20 @@ export const getImageUrl = async (imgId: string) => {
   const url = window.URL.createObjectURL(new Blob([res.data]))
   return url
 }
+
+export const getIcon = (str: string) => {
+  if (!str) return ''
+  if (str.includes('.pdf')) {
+    return 'pdf'
+  }
+
+  if (str.includes('.docx')) {
+    return 'docx'
+  }
+
+  if (str.includes('.xlsx')) {
+    return 'excel'
+  }
+
+  return ''
+}

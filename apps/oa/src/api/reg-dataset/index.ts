@@ -59,10 +59,11 @@ export const regDatasetFile = (
 // 上传知识库文件
 export const uploadLegacyFile = (
   datasetOutId: string | number,
+  folderId: string,
   fils: FormData
 ) => {
   return request.postFile<{ info: Doc[]; status: boolean }>(
-    `/oa-official-manage/ragDatasetFile/uploads/legacy?datasetOutId=${datasetOutId}`,
+    `/oa-official-manage/ragDatasetFile/uploads/legacy?datasetOutId=${datasetOutId}&folderId=${folderId}`,
     fils
   )
 }

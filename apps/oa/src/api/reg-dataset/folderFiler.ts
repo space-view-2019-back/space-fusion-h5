@@ -1,0 +1,46 @@
+import request from '@/utils/request'
+
+import { FileItem, FolderItem } from './types'
+
+// 创建文件夹
+type CreateFolderData = {
+  parentId?: string // 父级id
+  datasetId: string // 内部知识库id
+  name: string // 文件夹名称
+}
+export const createFolderApi = (data: CreateFolderData) => {
+  return request.postJson(
+    '/oa-official-manage/ragDatasetFolderFile/create',
+    data
+  )
+}
+
+// 获取文件夹树
+export const getFolderTreeApi = (datasetId: string) => {
+  return request.post<FolderItem[]>(
+    `/oa-official-manage/ragDatasetFolderFile/tree?datasetId=${datasetId}`,
+    {}
+  )
+}
+
+// 重命名文件夹
+export const renameFolderApi = (data: {
+  folderId: string
+  newName: string
+}) => {
+  return request.post(
+    `/oa-official-manage/ragDatasetFolderFile/rename?folderId=${data.folderId}&newName=${data.newName}`,
+    {}
+  )
+}
+
+// 删除文件夹
+export const deleteFolderApi = (data: {
+  folderId: string
+  datasetId: string
+}) => {
+  return request.post(
+    `/oa-official-manage/ragDatasetFolderFile/delete?folderId=${data.folderId}&datasetId=${data.datasetId}`,
+    {}
+  )
+}

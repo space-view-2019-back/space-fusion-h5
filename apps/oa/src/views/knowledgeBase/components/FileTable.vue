@@ -1,0 +1,877 @@
+<template>
+  <div class="file-manager h-full" ref="fileTableRef">
+    <div class="breadcrumb-container mb-4 flex items-center">
+      <Button @click="createFolder" size="small" v-if="dataBase.canEdit">
+        <el-icon><FolderAdd /></el-icon>
+      </Button>
+      <el-breadcrumb separator="/" class="ml-[20px] flex-1">
+        <el-breadcrumb-item
+          v-for="(path, index) in currentPath"
+          :key="index"
+          @click="navigateTo(index)"
+        >
+          {{ path.name }}
+        </el-breadcrumb-item>
+      </el-breadcrumb>
+      <Button v-if="currentPath.length > 1" @click="goBack" size="small">
+        <el-icon class="mr-[10px]"><Back /></el-icon>
+        返回上一层
+      </Button>
+    </div>
+
+    <vxe-table
+      :data="list"
+      :scroll-y="{ enabled: true, gt: 100 }"
+      show-overflow
+      ref="fileTable"
+      :height="fileTableHeight - 70"
+      align="center"
+      border="none"
+      :row-config="{ isHover: true }"
+      class="data-base-file-list-table"
+      @cell-dblclick="handleCellDblClick"
+    >
+      <vxe-column field="name" title="名称" min-width="200" align="left">
+        <template #default="{ row }">
+          <div class="flex items-center">
+            <div
+              class="flex h-[32px] w-[32px] items-center justify-center rounded-[4px] border border-(--border-dark)"
+            >
+              <svg-icon
+                v-if="row.type === 'folder'"
+                icon-class="folder"
+                size="14"
+                color="var(--icon-primary)"
+              />
+
+              <svg-icon
+                v-if="row.type === 'file'"
+                icon-class="document"
+                size="14"
+                color="var(--icon-primary)"
+              />
+            </div>
+            <!-- <div
+              class="flex items-center"
+              draggable="true"
+              @dragstart="handleDragStart(row)"
+              @dragend="handleDragEnd"
+              @dragover="handleDragOver"
+              @drop="handleDrop(row)"
+              :class="{ 'cursor-move': row.type === 'folder' }"
+            >
+              <div
+                class="flex h-[32px] w-[32px] items-center justify-center rounded-[4px] border border-(--border-dark)"
+              >
+                <svg-icon
+                  v-if="row.type === 'folder'"
+                  icon-class="folder"
+                  size="14"
+                  color="var(--icon-primary)"
+                />
+
+                <svg-icon
+                  v-if="row.type === 'file'"
+                  icon-class="document"
+                  size="14"
+                  color="var(--icon-primary)"
+                />
+              </div>
+            </div> -->
+            <div class="ml-[16px] flex-1 text-left">
+              <div
+                class="data-base-file-name flex w-full items-center"
+                ref="fileNameRef"
+              >
+                <EditableText
+                  v-if="(dataBase.canEdit && editMap[row.id]) || !row.id"
+                  :model-value="row._name"
+                  :is-edit="editMap[row.id] || !row.id"
+                  :is-textarea="true"
+                  class="h-full w-full"
+                  slotClass="w-full"
+                  :rows="1"
+                  @save="handleSaveName($event, row)"
+                  @click.stop="() => {}"
+                  @dblclick.stop="() => {}"
+                />
+                <div
+                  v-else
+                  :style="{ maxWidth: fileNameWidth - 40 + 'px' }"
+                  style="
+                    word-wrap: break-word;
+                    word-break: break-all;
+                    white-space: normal;
+                  "
+                  class="break-spaces px-[10px] text-xs leading-[19px] text-(--text-primary)"
+                >
+                  <div class="flex items-center select-none">
+                    {{ row.name }}
+
+                    <Button
+                      v-if="dataBase.canEdit"
+                      type="info"
+                      size="small"
+                      text
+                      class="ml-[5px] !p-[5px] !px-0"
+                      @click="handleEdit(row)"
+                    >
+                      <svg-icon
+                        icon-class="edit2"
+                        size="14"
+                        color="var(--icon-primary)"
+                        class="translate-y-[1px] cursor-pointer"
+                      />
+                    </Button>
+                  </div>
+                  <div class="text-(--text-regular)">
+                    {{ row.type === 'folder' ? '' : getFileSize(row.size) }}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </template>
+      </vxe-column>
+
+      <vxe-column field="createTime" title="创建时间" width="220">
+        <template #default="{ row }">
+          {{ formatDate(row.createTime) }}
+        </template>
+      </vxe-column>
+
+      <vxe-column field="updateTime" title="更新时间" width="220">
+        <template #default="{ row }">
+          {{ formatDate(row.updateTime) }}
+        </template>
+      </vxe-column>
+      <vxe-column field="updateUserId" title="更新用户" width="150">
+        <template #default="{ row }">
+          <div class="flex items-center justify-center" v-if="row.id">
+            <Avatar
+              :src="DataBaseStore.userMap[row.updateUserId]?.key"
+              :size="24"
+              class="mr-[5px] overflow-hidden !rounded-full border-[1px] border-(--border-dark)"
+              :label="DataBaseStore.userMap[row.updateUserId]?.key"
+            />
+            <div>
+              <div>
+                <Tag type="primary" size="small" effect="plain">
+                  {{
+                    DataBaseStore.userMap[row.updateUserId]?.label ||
+                    row.updateUserId
+                  }}
+                </Tag>
+              </div>
+              <div></div>
+            </div>
+          </div>
+        </template>
+      </vxe-column>
+
+      <vxe-column field="progress" title="解析状态" width="150">
+        <template #default="{ row }">
+          <div
+            class="flex items-center justify-center"
+            v-if="row.type == 'file'"
+          >
+            <div v-if="row.progress == 1">
+              <Tag type="success" size="small" effect="plain">解析成功</Tag>
+            </div>
+            <Tag
+              type="primary"
+              size="small"
+              effect="plain"
+              v-if="row.progress == 0"
+              @click="handleAnalyze(row)"
+            >
+              <div class="flex cursor-pointer items-center">
+                待解析
+                <svg-icon
+                  v-if="dataBase.canEdit"
+                  icon-class="分析"
+                  size="14"
+                  color="var(--primary-color)"
+                  class="ml-[8px]"
+                />
+              </div>
+            </Tag>
+            <div v-if="row.progress > 0 && row.progress < 1" class="flex-1">
+              <el-progress
+                :text-inside="true"
+                :stroke-width="26"
+                :percentage="Number(Number(row.progress * 100).toFixed(2))"
+              />
+            </div>
+            <div v-if="row.progress < 0">
+              <Tag type="danger" size="small" effect="plain">解析失败</Tag>
+            </div>
+          </div>
+        </template>
+      </vxe-column>
+
+      <vxe-column title="操作" width="200" fixed="right">
+        <template #default="{ row }">
+          <div class="btns flex items-center justify-center">
+            <Button
+              type="info"
+              size="small"
+              text
+              @click="handlePreview(row)"
+              class="!p-[5px]"
+            >
+              <el-icon size="18" color="var(--icon-primary)">
+                <View />
+              </el-icon>
+            </Button>
+
+            <Button
+              v-if="dataBase.canEdit"
+              type="info"
+              size="small"
+              text
+              class="!ml-[5px] !p-[6px]"
+              @click="handleAnalyze(row)"
+            >
+              <svg-icon
+                icon-class="refresh"
+                size="16"
+                color="var(--icon-primary)"
+              />
+            </Button>
+
+            <Button
+              type="info"
+              size="small"
+              text
+              class="!ml-[5px] !p-[6px]"
+              @click="handleDownload(row)"
+              v-if="row.type === 'file'"
+            >
+              <svg-icon
+                icon-class="down"
+                size="14"
+                color="var(--icon-primary)"
+              />
+            </Button>
+
+            <Button
+              v-if="dataBase.canEdit"
+              type="info"
+              size="small"
+              text
+              @click="handleDelete(row)"
+              class="!p-[5px]"
+            >
+              <svg-icon
+                icon-class="remove"
+                size="22"
+                color="var(--error-color)"
+              />
+            </Button>
+          </div>
+        </template>
+      </vxe-column>
+    </vxe-table>
+  </div>
+</template>
+
+<script setup lang="ts">
+import {
+  Back,
+  Folder,
+  FolderAdd,
+  FolderOpened,
+  Upload,
+  UploadFilled,
+} from '@element-plus/icons-vue'
+import { View } from '@element-plus/icons-vue'
+import { useElementSize } from '@vueuse/core'
+import dayjs from 'dayjs'
+import { debounce } from 'lodash-es'
+import XEUtils from 'xe-utils'
+
+import { computed, defineEmits, onMounted, ref, watch, withDefaults } from 'vue'
+
+import { ElMessage, ElMessageBox, rowProps } from 'element-plus'
+
+import { SvgIcon } from '@monorepo/svgIcon'
+import {
+  Button,
+  ConfirmDialog,
+  EditableText,
+  FormLabel,
+  Input,
+  Pagination,
+  Switch,
+  Tag,
+} from '@monorepo/ui'
+
+import {
+  parseRegDatasetFile,
+  updateRegDatasetFileName,
+} from '@/api/reg-dataset'
+import {
+  createFolderApi,
+  getFolderTreeApi,
+  renameFolderApi,
+} from '@/api/reg-dataset/folderFiler'
+import { FileItem, FolderItem } from '@/api/reg-dataset/types'
+import { Doc } from '@/api/reg-dataset/types'
+import { useDataBaseStore } from '@/store'
+import eventbus from '@/utils/eventbus'
+
+const props = withDefaults(
+  defineProps<{
+    dataBase: any
+    visible: boolean
+    name: string
+  }>(),
+  {
+    dataBase: () => ({}),
+    visible: false,
+    name: '',
+  }
+)
+
+const fileTableRef = ref<HTMLElement>()
+const { height: fileTableHeight } = useElementSize(fileTableRef)
+
+// 表格数据
+const tableData = ref<any[]>([])
+const fileTable = ref()
+const tableHeight = ref(600)
+
+const DataBaseStore = useDataBaseStore()
+
+// 当前路径
+interface PathItem {
+  id: string
+  name: string
+}
+
+const fileNameRef = ref<HTMLElement>()
+const { width: fileNameWidth } = useElementSize(fileNameRef)
+
+const currentPath = ref<PathItem[]>([{ id: '0', name: '根目录' }]) // 使用对象数组存储路径信息
+
+const emit = defineEmits<{
+  (e: 'handleDownload', file: Doc): void
+  (e: 'handlePreview', file: Doc): void
+  (e: 'handleDelete', file: Doc): void
+  (e: 'handleUpload'): void
+  (e: 'handleSaveName', data: any): void
+}>()
+
+// 模拟数据
+const Data = ref<FolderItem[]>([])
+
+let timer: any
+// 加载当前目录内容
+const loadCurrentDirectory = async (repeatRequest?: boolean) => {
+  if (!props.dataBase.id) {
+    return
+  }
+  if (tableData.value[0] && !tableData.value[0]?.id && repeatRequest) {
+    return setTimeout(() => {
+      loadCurrentDirectory(true)
+    }, 3000)
+  }
+  try {
+    loading.value = true
+    // 模拟加载延迟
+    // await new Promise((resolve) => setTimeout(resolve, 500))
+
+    const res = await getFolderTreeApi(props.dataBase.id)
+    if (res.status) {
+      // const data = res.info.filter((i: FolderItem) => i.name != '根目录')
+      Data.value = res.info
+    }
+
+    // 根据当前路径ID获取文件夹内容
+    const currentFolderId = currentPath.value[currentPath.value.length - 1].id
+    eventbus.$emit('handleCurrentFolderId', currentFolderId)
+    const currentFolder = findFolderById(Data.value, currentFolderId)
+
+    if (currentFolder) {
+      // 合并文件夹和文件
+      const folderItems = currentFolder.children.map((folder) => ({
+        ...folder,
+        _name: folder.name,
+        type: 'folder',
+      }))
+      const fileItems = currentFolder.files.map((file) => ({
+        ...file,
+        _name: file.name?.split('.')[0],
+        type: 'file',
+      }))
+
+      const isLoadDone = fileItems.every(
+        (item) => item.progress == 1 || item.progress < 0
+      )
+
+      if (!isLoadDone) {
+        clearTimeout(timer)
+        timer = setTimeout(() => {
+          loadCurrentDirectory(true)
+        }, 3000)
+      }
+
+      tableData.value = [...folderItems, ...fileItems]
+      searchEvent()
+    } else {
+      tableData.value = []
+      searchEvent()
+    }
+  } catch (error) {
+    ElMessage.error('加载目录失败')
+  } finally {
+    loading.value = false
+  }
+}
+
+// 根据ID查找文件夹
+const findFolderById = (
+  folders: FolderItem[],
+  id: string | number
+): FolderItem | null => {
+  for (const folder of folders) {
+    if (folder.id === id) {
+      return folder
+    }
+    if (folder.children.length > 0) {
+      const found = findFolderById(folder.children, id)
+      if (found) return found
+    }
+  }
+  return null
+}
+
+// 获取文件夹路径名称
+const getFolderPath = (id: string): string => {
+  const folder = findFolderById(Data.value, id)
+  return folder ? folder.name : ''
+}
+
+// 导航到指定路径
+const navigateTo = (index: number) => {
+  currentPath.value = currentPath.value.slice(0, index + 1)
+  loadCurrentDirectory()
+}
+
+// 进入文件夹
+const enterFolder = (row: any) => {
+  loading.value = true
+  currentPath.value.push({ id: row.id, name: row.name })
+  loadCurrentDirectory()
+}
+
+// 处理单元格双击
+const loading = ref(false)
+const handleCellDblClick = ({ row }: { row: any }) => {
+  if (!row.id) {
+    return
+  }
+  if (row.type === 'folder') {
+    loading.value = true
+    enterFolder(row)
+    setTimeout(() => {
+      loading.value = false
+    }, 500)
+  } else {
+    emit('handlePreview', row)
+  }
+}
+
+// 创建文件夹
+const createFolder = async () => {
+  if (!tableData.value[0]?.id && tableData.value.length > 0) {
+    ElMessage.info('有文件夹待命名')
+    return
+  }
+
+  // 判断是否在根目录
+  tableData.value.unshift({
+    id: '',
+    name: '',
+    parentId: '',
+    datasetId: '',
+    createUserId: '',
+    createTime: '',
+    children: [],
+    files: [],
+    _name: '',
+    type: 'folder',
+  })
+}
+
+// 获取文件类型
+const getFileType = (filename: string) => {
+  const ext = filename.split('.').pop()?.toLowerCase()
+  const typeMap: Record<string, string> = {
+    txt: '文本文档',
+    doc: 'Word文档',
+    docx: 'Word文档',
+    xls: 'Excel表格',
+    xlsx: 'Excel表格',
+    pdf: 'PDF文档',
+    jpg: '图片',
+    jpeg: '图片',
+    png: '图片',
+    gif: '图片',
+    pptx: '演示文稿',
+  }
+  return typeMap[ext || ''] || '未知类型'
+}
+
+/**
+ * 简化版本的文件大小格式化函数
+ * @param bytes - 文件大小（字节）
+ * @returns 格式化后的文件大小字符串
+ */
+function getFileSize(bytes: number | string): string {
+  const units: string[] = ['B', 'KB', 'MB', 'GB', 'TB']
+  let size: number = typeof bytes === 'string' ? parseFloat(bytes) : bytes
+  let unitIndex: number = 0
+
+  while (size >= 1024 && unitIndex < units.length - 1) {
+    size /= 1024
+    unitIndex++
+  }
+
+  // 根据单位调整小数位数
+  const decimals = unitIndex === 0 ? 0 : 2
+  return `${size.toFixed(decimals)} ${units[unitIndex]}`
+}
+
+// 格式化日期
+const formatDate = (date: string) => {
+  if (!date) {
+    return ''
+  }
+
+  return dayjs(date).format('YYYY-MM-DD HH:mm:ss')
+}
+
+// 返回上一层
+const goBack = () => {
+  if (currentPath.value.length > 1) {
+    currentPath.value.pop()
+    loadCurrentDirectory()
+  }
+}
+
+const editMap = ref<Record<string, boolean>>({})
+const handleEdit = (row: Doc) => {
+  editMap.value[row.id] = !editMap.value[row.id]
+}
+const handleBlur = (row: Doc) => {
+  editMap.value[row.id] = false
+}
+
+// 拖拽相关
+const dragItem = ref<any>(null)
+
+// 开始拖拽
+const handleDragStart = (row: any) => {
+  dragItem.value = row
+}
+
+// 拖拽结束
+const handleDragEnd = () => {
+  dragItem.value = null
+}
+
+// 拖拽放置
+const handleDrop = async (targetRow: any) => {
+  if (!dragItem.value || dragItem.value.id === targetRow.id) return
+
+  try {
+    loading.value = true
+    // 模拟移动延迟
+    await new Promise((resolve) => setTimeout(resolve, 500))
+
+    const currentFolderId = currentPath.value[currentPath.value.length - 1].id
+    const currentFolder = findFolderById(Data.value, currentFolderId)
+    const targetFolder = findFolderById(Data.value, targetRow.id)
+
+    if (currentFolder && targetFolder) {
+      if (dragItem.value.type === 'folder') {
+        // 移动文件夹
+        const folderIndex = currentFolder.children.findIndex(
+          (item) => item.id === dragItem.value.id
+        )
+        if (folderIndex !== -1) {
+          const [movedFolder] = currentFolder.children.splice(folderIndex, 1)
+          targetFolder.children.push(movedFolder)
+        }
+      } else {
+        // 移动文件
+        const fileIndex = currentFolder.files.findIndex(
+          (item) => item.id === dragItem.value.id
+        )
+        if (fileIndex !== -1) {
+          const [movedFile] = currentFolder.files.splice(fileIndex, 1)
+          targetFolder.files.push(movedFile)
+        }
+      }
+
+      ElMessage.success('移动成功')
+      loadCurrentDirectory()
+    }
+  } catch (error) {
+    ElMessage.error('移动失败')
+  } finally {
+    loading.value = false
+  }
+}
+
+// 允许放置
+const handleDragOver = (e: DragEvent) => {
+  e.preventDefault()
+}
+
+// 解析
+const handleAnalyze = async (row: Doc) => {
+  row.progress = 0.01
+  Analyze([row.id])
+}
+
+const Analyze = async (ids: string[]) => {
+  const res = await parseRegDatasetFile({
+    datasetOutId: props.dataBase.datasetOutId,
+    fileOutIds: ids,
+  })
+  if (res.status) {
+    loadCurrentDirectory()
+  }
+}
+
+const handleDelete = async (row: Doc) => {
+  emit('handleDelete', row)
+}
+
+const handleDownload = async (row: Doc) => {
+  emit('handleDownload', row)
+}
+
+const handlePreview = async (item: Doc) => {
+  console.log(item, '---item---')
+
+  if (item.type === 'file') {
+    emit('handlePreview', item)
+  } else {
+    handleCellDblClick({ row: item })
+  }
+}
+
+const handleUpload = async () => {
+  emit('handleUpload')
+}
+
+const saveFolder = async (name: string) => {
+  const query = {
+    name,
+    datasetId: props.dataBase.id,
+    parentId: '0',
+  }
+
+  if (currentPath.value.length > 1) {
+    query.parentId = String(currentPath.value[currentPath.value.length - 1].id)
+  }
+
+  const res = await createFolderApi(query)
+  if (res.code === 200) {
+    ElMessage.success('创建成功')
+    loadCurrentDirectory()
+  }
+}
+
+const handleSaveName = (name: string, row: Doc) => {
+  if (!name) {
+    if (!row.id) {
+      tableData.value.shift()
+    }
+    return
+  }
+  // @ts-ignore
+  row._name = name
+  if (!row.id) {
+    saveFolder(name)
+    return
+  }
+  saveName({ name, row })
+}
+
+const saveName = async ({ name, row }: { name: string; row: Doc }) => {
+  if (row.type === 'folder') {
+    await renameFolderApi({
+      folderId: row.id,
+      newName: name,
+    })
+  } else {
+    const query = {
+      datasetOutId: props.dataBase.datasetOutId,
+      name: name + '.' + row.name?.split('.')[1],
+      fileOutId: row.id,
+    }
+    await updateRegDatasetFileName(query)
+  }
+
+  editMap.value[row.id] = false
+  loadCurrentDirectory()
+}
+
+watch(
+  [() => props.name],
+  debounce(() => {
+    searchEvent()
+  }, 100)
+)
+// 节流函数,间隔500毫秒触发搜索
+const searchEvent = XEUtils.throttle(
+  function () {
+    handleSearch()
+  },
+  500,
+  { trailing: true, leading: true }
+)
+
+const searchProps = ['name', 'updateUserId', 'progress', 'createTime']
+const list = ref<any[]>([])
+const handleSearch = () => {
+  const filterVal = String(props.name).trim().toLowerCase()
+  if (filterVal) {
+    const rest = tableData.value.filter((item) =>
+      searchProps.some(
+        (key) => String(item[key]).toLowerCase().indexOf(filterVal) > -1
+      )
+    )
+    list.value = rest.map((row) => {
+      // 搜索为克隆数据，不会污染源数据
+      const item = XEUtils.clone(row)
+      searchProps.forEach((key) => {
+        item[key] = String(item[key])
+      })
+      return item
+    })
+  } else {
+    list.value = tableData.value
+  }
+}
+
+watch(
+  [() => props.visible],
+  () => {
+    if (props.visible) {
+      loadCurrentDirectory()
+    }
+  },
+  {
+    deep: true,
+    immediate: true,
+  }
+)
+
+onMounted(() => {
+  eventbus.$on('autoAnalysis', (fileList: Doc[]) => {
+    if (fileList && Array.isArray(fileList)) {
+      Analyze(fileList.map((item) => item.id))
+    }
+  })
+  eventbus.$on('autoAnalysis', () => {
+    loadCurrentDirectory()
+  })
+})
+</script>
+
+<style scoped lang="scss">
+.file-manager {
+  height: 100%;
+  background-color: var(--bg-page);
+}
+
+:deep(.vxe-table--render-wrapper) {
+  border: 1px solid var(--border-dark);
+  .vxe-table--header-inner-wrapper {
+    background-color: var(--bg-page);
+  }
+  .vxe-table--scroll-y-virtual {
+    display: none;
+  }
+}
+
+.breadcrumb-container {
+  padding: 10px;
+  background-color: var(--fill-dark);
+  border-radius: 4px;
+
+  :deep(.el-breadcrumb__item) {
+    cursor: pointer;
+
+    &:hover {
+      color: var(--primary-color);
+    }
+  }
+}
+
+.action-buttons {
+  display: flex;
+  gap: 10px;
+}
+
+:deep(.vxe-table) {
+  background-color: transparent !important;
+
+  .vxe-header--row {
+    background-color: transparent !important;
+  }
+
+  .vxe-table--border-line {
+    border-color: transparent !important;
+  }
+
+  .vxe-table--render-wrapper {
+    background-color: transparent !important;
+    border-color: transparent !important;
+
+    .vxe-table--body {
+      background-color: transparent !important;
+      border-color: transparent !important;
+    }
+  }
+}
+
+.upload-demo {
+  width: 100%;
+}
+
+// 拖拽相关样式
+.cursor-move {
+  cursor: move;
+}
+
+:deep(.vxe-table--body-wrapper) {
+  .vxe-body--row {
+    &.dragging {
+      opacity: 0.5;
+    }
+
+    &.drop-target {
+      background-color: var(--primary-color-light);
+    }
+  }
+}
+
+.data-base-file-list-table {
+  :deep(.vxe-cell) {
+    height: auto !important;
+  }
+}
+
+:deep(.btns) {
+  button {
+    margin-left: 0;
+  }
+}
+</style>

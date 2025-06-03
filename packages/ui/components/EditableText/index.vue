@@ -1,6 +1,10 @@
 <template>
   <div>
-    <div v-if="!isEditing || disabled" @dblclick="startEditing">
+    <div
+      v-if="!isEditing || disabled"
+      @dblclick="startEditing"
+      :slotClass="slotClass"
+    >
       <slot :text="displayText">
         {{ displayText }}
       </slot>
@@ -12,7 +16,7 @@
       type="textarea"
       @blur="saveChanges"
       @keydown="handleKeydown"
-      :rows="2"
+      :rows="rows"
       class="w-full"
     />
     <el-input
@@ -39,6 +43,8 @@ interface Props {
   field?: string
   isTextarea?: boolean
   isEdit?: boolean
+  slotClass?: string
+  rows?: number
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -48,6 +54,8 @@ const props = withDefaults(defineProps<Props>(), {
   field: '',
   isTextarea: false,
   isEdit: false,
+  slotClass: '',
+  rows: 2,
 })
 
 const emit = defineEmits<{

@@ -134,6 +134,10 @@ const handleClose = (item: UploadUserFile) => {
     padding: 0 10px;
     max-height: 200px;
 
+    :deep(.el-alert__title) {
+      padding-right: 20px;
+    }
+
     &::-webkit-scrollbar {
       width: 10px !important;
       height: 10px !important;

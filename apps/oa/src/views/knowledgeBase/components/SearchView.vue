@@ -248,7 +248,7 @@ const getIcon = (str: string) => {
     return 'excel'
   }
 
-  return 'pdf'
+  return ''
 }
 
 const previewUrl = ref('')
@@ -256,6 +256,13 @@ const previewVisible = ref(false)
 const previewType = ref('pdf')
 const previewTitle = ref('')
 const handlePreview = async (item: any) => {
+  const type = getIcon(item.document_keyword)
+  if (!type) {
+    ElMessage.info('该类型文件暂不支持预览')
+    handleDownload(item)
+    return
+  }
+
   const res: any = await downloadRegDatasetFile({
     fileOutId: item.document_id,
   })
@@ -264,7 +271,6 @@ const handlePreview = async (item: any) => {
   previewUrl.value = url
   previewVisible.value = true
 
-  const type = getIcon(item.document_keyword)
   previewType.value = type
   previewTitle.value = item.document_keyword
 }

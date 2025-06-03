@@ -2,8 +2,9 @@
   <div>
     <BaseDialog
       v-model:visible="_visible"
-      :showFullScreen="true"
+      :showFullScreen="false"
       :isFullScreen="true"
+      destroy-on-close
       customClass="data-base-file-list-dialog"
     >
       <template #right-header>
@@ -39,208 +40,19 @@
         </div>
 
         <!-- 表格 -->
-        <div class="mt-[30px] text-(-text-primary)">
-          <vxe-table
-            :data="tableData"
-            :checkbox-config="{ trigger: 'cell' }"
-            :scroll-y="{ enabled: true, gt: 100 }"
-            :scroll-x="{ enabled: true, gt: 100 }"
-            border="none"
-            align="center"
-            :height="height - 100"
-            show-overflow
-            ref="Table"
-            :row-config="{ useKey: true, keyField: 'id' }"
-          >
-            <vxe-column field="name" title="名称" min-width="200">
-              <template #default="{ row }">
-                <div
-                  class="data-base-file-name flex items-center justify-center"
-                >
-                  <Tag type="success" size="small" effect="plain">
-                    <div
-                      class="max-w-[calc(15vw-40px)] overflow-hidden leading-[19px] text-ellipsis whitespace-nowrap"
-                    >
-                      <EditableText
-                        v-if="dataBase.canEdit"
-                        :model-value="row._name"
-                        :is-edit="row.isEdit"
-                        @save="handleSaveName($event, row)"
-                      >
-                        <span class="text-sm">
-                          {{ row._name }}
-                        </span>
-                      </EditableText>
-                      <span v-else class="text-sm">
-                        {{ row._name }}
-                      </span>
-                    </div>
-                  </Tag>
-                  <Button
-                    v-if="dataBase.canEdit"
-                    type="info"
-                    size="small"
-                    text
-                    class="ml-[5px] !p-[5px] !px-0"
-                    @click="row.isEdit = !row.isEdit"
-                  >
-                    <svg-icon
-                      icon-class="edit"
-                      size="26"
-                      color="var(--icon-primary)"
-                      class="translate-y-[1px] cursor-pointer"
-                    />
-                  </Button>
-                </div>
-              </template>
-            </vxe-column>
-            <vxe-column field="chunk_count" title="分块数" width="100">
-              <template #default="{ row }">
-                <div class="text-sm text-(--text-primary)">
-                  {{ row.chunk_count }}
-                </div>
-              </template>
-            </vxe-column>
-            <vxe-column field="create_time" title="上传时间" min-width="200">
-              <template #default="{ row }">
-                <div class="text-sm text-(--text-primary)">
-                  {{ formatTime(row.create_time) }}
-                </div>
-              </template>
-            </vxe-column>
-            <vxe-column field="chunk_method" title="切片方法" width="150">
-              <template #default="{ row }">
-                <div class="text-sm text-(--text-primary)">
-                  {{ row.chunk_method }}
-                </div>
-              </template>
-            </vxe-column>
-            <vxe-column field="progress" title="解析状态" width="150">
-              <template #default="{ row }">
-                <div class="flex items-center justify-center">
-                  <div v-if="row.progress == 1">
-                    <Tag type="success" size="small" effect="plain">
-                      解析成功
-                    </Tag>
-                    <Button
-                      v-if="dataBase.canEdit"
-                      type="info"
-                      size="small"
-                      text
-                      class="ml-[5px] !p-[5px]"
-                      @click="handleAnalyze(row)"
-                    >
-                      <svg-icon
-                        icon-class="refresh"
-                        size="20"
-                        color="var(--success-color)"
-                      />
-                    </Button>
-                  </div>
-                  <Tag
-                    type="primary"
-                    size="small"
-                    effect="plain"
-                    v-if="row.progress == 0"
-                    @click="handleAnalyze(row)"
-                  >
-                    <div class="flex cursor-pointer items-center">
-                      待解析
-                      <svg-icon
-                        v-if="dataBase.canEdit"
-                        icon-class="分析"
-                        size="14"
-                        color="var(--primary-color)"
-                        class="ml-[8px]"
-                      />
-                    </div>
-                  </Tag>
-                  <div
-                    v-if="row.progress > 0 && row.progress < 1"
-                    class="flex-1"
-                  >
-                    <el-progress
-                      :text-inside="true"
-                      :stroke-width="26"
-                      :percentage="Number(row.progress * 100).toFixed(2)"
-                    />
-                  </div>
-                  <div v-if="row.progress < 0">
-                    <Tag type="danger" size="small" effect="plain">
-                      解析失败
-                    </Tag>
-
-                    <Button
-                      v-if="dataBase.canEdit"
-                      type="info"
-                      size="small"
-                      text
-                      class="ml-[5px] !p-[5px]"
-                      @click="handleAnalyze(row)"
-                    >
-                      <svg-icon
-                        icon-class="refresh"
-                        size="16"
-                        color="var(--success-color)"
-                      />
-                    </Button>
-                  </div>
-                </div>
-              </template>
-            </vxe-column>
-
-            <!-- 创建用户 -->
-            <vxe-column field="create_user" title="上传用户" min-width="100">
-              <template #default="{ row }">
-                <div class="text-sm text-(--text-primary)">
-                  {{
-                    DataBaseStore.userMap[row.createUserId]?.label ||
-                    row.create_user
-                  }}
-                </div>
-              </template>
-            </vxe-column>
-
-            <vxe-column
-              field="operation"
-              title="操作"
-              width="150"
-              fixed="right"
-            >
-              <template #default="{ row }">
-                <div class="btns flex items-center justify-center">
-                  <Button
-                    type="info"
-                    size="small"
-                    text
-                    @click="handleDelete(row)"
-                    class="!p-[5px]"
-                    v-if="dataBase.canEdit"
-                  >
-                    <svg-icon
-                      icon-class="remove"
-                      size="20"
-                      color="var(--error-color)"
-                    />
-                  </Button>
-
-                  <Button
-                    type="info"
-                    size="small"
-                    text
-                    class="!ml-[10px] !p-[5px]"
-                    @click="handleDownload(row)"
-                  >
-                    <svg-icon
-                      icon-class="down"
-                      size="15"
-                      color="var(--icon-primary)"
-                    />
-                  </Button>
-                </div>
-              </template>
-            </vxe-column>
-          </vxe-table>
+        <div class="mt-[30px] h-[calc(100%-100px)] text-(-text-primary)">
+          <FileTable
+            :dataBase="dataBase"
+            :name="name"
+            :visible="visible"
+            @handle-upload="handleUploadFile"
+            @handle-preview="handlePreview"
+            @handle-delete="handleDelete"
+            @handle-download="handleDownload"
+            @handle-save-name="handleSaveName"
+            @handle-edit="handleEdit"
+            @handle-analyze="handleAnalyze"
+          />
         </div>
       </div>
       <!-- 文件上传 -->
@@ -258,15 +70,20 @@
         :loading="deleteLoading"
         append-to-body
       />
+
+      <!-- 预览 -->
+      <Preview
+        v-if="isDataBase"
+        v-model:visible="previewVisible"
+        :previewData="previewUrl"
+        :defaultType="previewType"
+        :title="previewTitle"
+      />
     </BaseDialog>
   </div>
 </template>
 
 <script setup lang="ts">
-import { useElementSize } from '@vueuse/core'
-import dayjs from 'dayjs'
-import { debounce } from 'lodash-es'
-
 import {
   computed,
   defineEmits,
@@ -276,16 +93,14 @@ import {
   watch,
 } from 'vue'
 
-import { SvgIcon } from '@monorepo/svgIcon'
+import { ElMessage } from 'element-plus'
+
 import {
   Button,
   ConfirmDialog,
   EditableText,
   FormLabel,
   Input,
-  Pagination,
-  Switch,
-  Tag,
 } from '@monorepo/ui'
 import { BaseDialog } from '@monorepo/ui'
 
@@ -296,10 +111,14 @@ import {
   parseRegDatasetFile,
   updateRegDatasetFileName,
 } from '@/api/reg-dataset'
+import { deleteFolderApi } from '@/api/reg-dataset/folderFiler'
 import { Doc } from '@/api/reg-dataset/types'
 import { useDataBaseStore } from '@/store/modules/DataBase'
 import eventbus from '@/utils/eventbus'
 
+import Preview from '../../documentManage/components/Preview.vue'
+import { getIcon } from '../utils'
+import FileTable from './FileTable.vue'
 import UploadFileDialog from './UploadFileDialog.vue'
 
 const props = withDefaults(
@@ -313,62 +132,16 @@ const emit = defineEmits<{
   (e: 'update:visible', visible: boolean): void
 }>()
 
-const DataBaseStore = useDataBaseStore()
-
 const _visible = ref(props.visible)
 watch(_visible, (newVal) => {
   emit('update:visible', newVal)
 })
 
-const timer = ref()
-watch([() => props.visible], (newVal) => {
+watch([() => props.visible], () => {
   _visible.value = props.visible
-  if (_visible.value) {
-    getFileList()
-    timer.value = setInterval(() => {
-      getFileList()
-    }, 3000)
-  } else {
-    clearInterval(timer.value)
-  }
 })
-
-const container = ref<HTMLElement>()
-const { width, height } = useElementSize(container)
-
-const Table = ref()
-watch(
-  [() => width.value],
-  debounce(() => {
-    Table.value?.recalculate(true)
-  }, 100)
-)
 
 const name = ref('')
-const total = ref(10)
-const pageSizes = ref([10, 20, 30, 40])
-const form = ref({
-  page: 1,
-  pageSize: 10000,
-})
-const handleSizeChange = (size: number) => {
-  form.value.pageSize = size
-  form.value.page = 1
-  getFileList()
-}
-
-// 分页
-const handleCurrentChange = (current: number) => {
-  form.value.page = current
-  getFileList()
-}
-
-watch(
-  [() => name.value],
-  debounce(() => {
-    getFileList()
-  }, 100)
-)
 
 const dataBase = ref({
   id: '',
@@ -381,43 +154,12 @@ onMounted(() => {
     _visible.value = true
     dataBase.value = data
   })
-  eventbus.$on('autoAnalysis', (fileList: Doc[]) => {
-    Analyze(fileList.map((item) => item.id))
-  })
 })
 
 onBeforeUnmount(() => {
   eventbus.$off('knowledgeBaseFileListDialog')
   eventbus.$off('autoAnalysis')
 })
-
-const tableData = ref<Doc[]>([])
-
-const loading = ref(false)
-const getFileList = async () => {
-  loading.value = true
-  try {
-    const res = await getRegDatasetFileList({
-      datasetOutId: dataBase.value.datasetOutId,
-      keywords: name.value,
-      page: form.value.page,
-      pageSize: form.value.pageSize,
-    })
-    console.log(res)
-    if (res.status) {
-      tableData.value = res.info.records.map((i) => ({
-        ...i,
-        isEdit: false,
-        // @ts-ignore
-        _name: i.name?.split('.')[0],
-      }))
-    }
-  } catch (error) {
-    console.log(error)
-  } finally {
-    loading.value = false
-  }
-}
 
 const uploadFileVisible = ref(false)
 
@@ -434,22 +176,27 @@ const handleDelete = async (row: Doc) => {
 }
 const deleteFileConfirm = async () => {
   deleteLoading.value = true
-  const res = await deleteRegDatasetFile({
-    datasetOutId: dataBase.value.datasetOutId,
-    fileOutId: deleteFile.value?.id || '',
-  })
+
+  let res: any
+  if (deleteFile.value?.type === 'file') {
+    res = await deleteRegDatasetFile({
+      datasetOutId: dataBase.value.datasetOutId,
+      fileOutId: deleteFile.value?.id || '',
+    })
+  } else {
+    res = await deleteFolderApi({
+      folderId: deleteFile.value?.id || '',
+      // @ts-ignore
+      datasetId: deleteFile.value?.datasetId || '',
+    })
+  }
   if (res.status) {
-    getFileList()
+    eventbus.$emit('autoAnalysis')
     eventbus.$emit('getRegDatasetList')
     eventbus.$emit('updateDataBaseList')
   }
   deleteDialogVisible.value = false
   deleteLoading.value = false
-}
-
-// 返回时间
-const formatTime = (time: string) => {
-  return dayjs(Number(time)).format('YYYY-MM-DD HH:mm:ss')
 }
 
 // 解析
@@ -463,9 +210,6 @@ const Analyze = async (ids: string[]) => {
     datasetOutId: dataBase.value.datasetOutId,
     fileOutIds: ids,
   })
-  if (res.status) {
-    getFileList()
-  }
 }
 
 const handleDownload = async (row: Doc) => {
@@ -485,15 +229,53 @@ const handleDownload = async (row: Doc) => {
   }
 }
 
-const handleSaveName = async (txt: string, row: Doc) => {
+const handleSaveName = async ({ name, row }: { name: string; row: Doc }) => {
   // @ts-ignore
-  row._name = txt
   await updateRegDatasetFileName({
     datasetOutId: dataBase.value.datasetOutId,
     fileOutId: row.id,
-    name: txt + '.' + row.name?.split('.')[1],
+    name: name + '.' + row.name?.split('.')[1],
   })
 }
+
+const editMap = ref<Record<string, boolean>>({})
+const handleEdit = (row: Doc) => {
+  editMap.value[row.id] = !editMap.value[row.id]
+}
+
+const previewUrl = ref('')
+const previewVisible = ref(false)
+const previewType = ref('pdf')
+const previewTitle = ref('')
+const handlePreview = async (item: any) => {
+  const type = getIcon(item.name)
+  if (!type) {
+    ElMessage.info('该类型文件暂不支持预览')
+    handleDownload(item)
+    return
+  }
+
+  const res: any = await downloadRegDatasetFile({
+    fileOutId: item.id,
+  })
+  // @ts-ignore
+  const url = window.URL.createObjectURL(new Blob([res.data]))
+  previewUrl.value = url
+  previewVisible.value = true
+
+  previewType.value = type
+  previewTitle.value = item.name
+}
+const isDataBase = ref(true)
+onMounted(() => {
+  eventbus.$on('tab-change', (tab: string) => {
+    if (tab === 'knowledgeBase') {
+      isDataBase.value = true
+    } else {
+      isDataBase.value = false
+    }
+  })
+})
 </script>
 
 <style scoped lang="scss">

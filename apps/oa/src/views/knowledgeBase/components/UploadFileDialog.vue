@@ -100,7 +100,14 @@ const handleUploadFile = () => {
       form.value.fileList.forEach(async (file: any) => {
         formData.append('files', file.raw)
       })
-      const res = await uploadLegacyFile(props.datasetOutId as string, formData)
+
+      console.log(currentFolderId.value, 'currentFolderId')
+
+      const res = await uploadLegacyFile(
+        props.datasetOutId as string,
+        currentFolderId.value,
+        formData
+      )
       console.log(res, 'res')
       if (res.status) {
         ElMessage.success('上传成功')
@@ -118,6 +125,12 @@ const handleUploadFile = () => {
 const handleClose = () => {
   form.value.fileList = []
 }
+
+const currentFolderId = ref('')
+eventbus.$on('handleCurrentFolderId', (folderId: string) => {
+  currentFolderId.value = folderId
+  console.log(currentFolderId.value, 'currentFolderId')
+})
 </script>
 
 <style lang="scss">

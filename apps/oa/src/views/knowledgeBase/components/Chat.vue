@@ -268,7 +268,12 @@
       </Button>
     </div>
 
-    <div class="chat-popover" id="chat-popover" v-if="showPopover" @click.stop>
+    <div
+      class="chat-popover chat-content"
+      id="chat-popover"
+      v-if="showPopover"
+      @click.stop
+    >
       <div v-html="popoverHtml"></div>
       <div class="flex items-center">
         <div
@@ -279,7 +284,7 @@
             @click="handlePreview(popoverData)"
           >
             <svg-icon
-              :icon-class="getIcon(popoverData.document_name)"
+              :icon-class="getIcon(popoverData?.document_name)"
               size="20"
               color="var(--el-color-primary)"
             />
@@ -337,6 +342,7 @@ import eventbus from '@/utils/eventbus'
 
 import Preview from '../../documentManage/components/Preview.vue'
 import { getImageUrl } from '../utils'
+import { getIcon } from '../utils'
 
 interface Message {
   id: string
@@ -409,23 +415,6 @@ const uploadVisible = ref(false)
 const form = ref({
   fileList: [],
 })
-
-const getIcon = (str: string) => {
-  if (!str) return ''
-  if (str.includes('.pdf')) {
-    return 'pdf'
-  }
-
-  if (str.includes('.docx')) {
-    return 'docx'
-  }
-
-  if (str.includes('.xlsx')) {
-    return 'excel'
-  }
-
-  return 'pdf'
-}
 
 function scrollToBottom() {
   nextTick(() => {
@@ -524,13 +513,19 @@ window.handlePopover = async (id, index, event, options = {}) => {
 
   try {
     if (Array.isArray(msg.reference)) {
-      popoverData.value = msg.reference[id]
+      popoverData.value = msg.reference[id] || {}
       content = marked(msg.reference[id].content)
     } else {
       if (msg.reference?.chunks) {
         const chunks: any = msg.reference.chunks[id]
-        popoverData.value = chunks
-        content = marked(chunks.content)
+        popoverData.value = chunks || {}
+        if (chunks?.content) {
+          content = marked(chunks.content)
+        } else {
+          showPopover.value = false
+          content = ''
+          return
+        }
       }
     }
     nextTick(() => {
@@ -714,6 +709,12 @@ const previewVisible = ref(false)
 const previewType = ref('pdf')
 const previewTitle = ref('')
 const handlePreview = async (item: any) => {
+  const type = getIcon(item.doc_name || item.document_name)
+  if (!type) {
+    ElMessage.info('该类型文件暂不支持预览')
+    handleDownload(item)
+    return
+  }
   const res: any = await downloadRegDatasetFile({
     fileOutId: item.doc_id || item.document_id,
   })
@@ -722,7 +723,6 @@ const handlePreview = async (item: any) => {
   previewUrl.value = url
   previewVisible.value = true
 
-  const type = getIcon(item.doc_name || item.document_name)
   previewType.value = type
   previewTitle.value = item.doc_name || item.document_name
 }

@@ -449,3 +449,58 @@ export interface ChatAssistantSessionListAndLocalChatRecordRES {
   update_date: string
   user_id: string
 }
+
+// 定义文件类型
+export interface FileItem {
+  id: string
+  name: string
+  type: string
+  size: number
+  location: string
+  thumbnail: string
+  knowledgebase_id: string
+  created_by: string
+  chunk_method: string
+  run: string
+  parser_config: {
+    chunk_token_num: number
+    delimiter: string
+    html4excel: boolean
+    layout_recognize: string
+    raptor: {
+      use_raptor: boolean
+    }
+  }
+  chunk_count: number
+  token_count: number
+  process_begin_at: string
+  process_duation: number
+  progress: number
+  progress_msg: string
+  source_type: string
+  status: string
+  create_time: number
+  create_date: string
+  update_time: number
+  update_date: string
+  createUserId: number
+  createTime: string
+  updateUserId: number
+  updateTime: string
+  localType: string
+  folderId: number
+}
+
+// 定义文件夹类型
+export interface FolderItem {
+  id: number
+  name: string
+  parentId: number
+  datasetId: number
+  createUserId: number
+  createTime: string
+  updateUserId: number
+  updateTime: string
+  children: FolderItem[]
+  files: FileItem[]
+}

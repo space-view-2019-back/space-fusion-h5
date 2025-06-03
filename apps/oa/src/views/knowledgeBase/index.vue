@@ -88,6 +88,7 @@ onBeforeUnmount(() => {
   eventbus.$off('updateDataBaseList')
   eventbus.$off('tab-change')
   eventbus.$off('knowledgeBaseEdit')
+  eventbus.$off('handleCurrentFolderId')
 })
 </script>
 
@@ -190,11 +191,8 @@ onBeforeUnmount(() => {
   }
 
   pre {
-    padding: 16px;
     overflow: auto;
-    background: var(--fill-light);
     border-radius: 6px;
-    margin: 1em 0;
 
     code {
       padding: 0;

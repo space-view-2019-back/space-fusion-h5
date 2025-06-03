@@ -351,6 +351,9 @@ importers:
       siriwave:
         specifier: ^2.4.0
         version: 2.4.0
+      xe-utils:
+        specifier: ^3.7.4
+        version: 3.7.4
 
   apps/templateApp:
     dependencies:

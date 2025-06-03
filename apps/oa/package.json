@@ -13,6 +13,7 @@
   "dependencies": {
     "@monorepo/ui": "workspace:*",
     "recorder-core": "^1.3.25011100",
-    "siriwave": "^2.4.0"
+    "siriwave": "^2.4.0",
+    "xe-utils": "^3.7.4"
   }
 }
