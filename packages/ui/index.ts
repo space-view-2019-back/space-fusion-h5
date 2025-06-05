@@ -28,6 +28,7 @@ import PdfPreview from './components/PdfPreview/index.vue'
 import PDFPreview from './components/PdfPreview/index.vue'
 import Popconfirm from './components/Popconfirm/index.vue'
 import Popover from './components/Popover/index.vue'
+import Progress from './components/Progress/index.vue'
 import Radio from './components/Radio/index.vue'
 import RadioButton from './components/Radio/RadioButton.vue'
 import RadioGroup from './components/RadioGroup/index.vue'
@@ -52,6 +53,7 @@ import UserSelect from './components/UserSelect/index.vue'
 import WebSocket from './components/WebSocket/index.vue'
 
 export {
+  Progress,
   TreeV2,
   UserSelect,
   BaseDialog,
@@ -103,6 +105,8 @@ export {
 }
 
 // 导出组件类型
+export type MProgress = InstanceType<typeof Progress>
+
 export type MTreeV2Instance = InstanceType<typeof TreeV2>
 export type MCCustomFormItem = InstanceType<typeof CustomFormItem>
 export type MBaseDialogInstance = InstanceType<typeof BaseDialog>

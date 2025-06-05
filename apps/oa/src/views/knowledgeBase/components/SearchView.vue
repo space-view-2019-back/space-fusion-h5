@@ -87,12 +87,14 @@
                 @click="handlePreview(item)"
               >
                 <svg-icon
-                  :icon-class="getIcon(item.document_keyword)"
+                  :icon-class="getIcon(item.document_keyword) || 'file'"
                   size="16"
-                  color="var(--icon-primary)"
+                  color="var(--el-color-primary)"
                 />
                 <div class="ml-[12px]">
-                  <div class="text-sm text-(--text-primary)">
+                  <div
+                    class="text-sm text-(--text-primary) hover:text-(--primary-color)"
+                  >
                     {{ item.document_keyword }}
                   </div>
                 </div>

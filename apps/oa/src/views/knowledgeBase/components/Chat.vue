@@ -33,6 +33,7 @@
             <Button
               type="info"
               text
+              size="small"
               @click="handleRefresh(msg, idx)"
               class="!p-[8px]"
               v-if="msg.role == 'ai' || msg.role == 'assistant'"
@@ -146,7 +147,7 @@
             >
               <div class="flex items-center">
                 <svg-icon
-                  :icon-class="getIcon(item.doc_name)"
+                  :icon-class="getIcon(item.doc_name) || 'file'"
                   size="20"
                   color="var(--el-color-primary)"
                 />
@@ -284,7 +285,7 @@
             @click="handlePreview(popoverData)"
           >
             <svg-icon
-              :icon-class="getIcon(popoverData?.document_name)"
+              :icon-class="getIcon(popoverData?.document_name) || 'file'"
               size="20"
               color="var(--el-color-primary)"
             />

@@ -46,7 +46,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { nextTick, ref, watch } from 'vue'
 
 import { ElMessage, type FormInstance } from 'element-plus'
 
@@ -87,7 +87,7 @@ const rules = ref({
 const uploadFileRef = ref<FormInstance>()
 const uploadLoading = ref(false)
 const handleUploadFile = () => {
-  if (!uploadFileRef.value || !props.datasetOutId) return
+  if (!uploadFileRef.value || !props.datasetOutId || uploadLoading.value) return
   uploadFileRef.value.validate(async (valid: boolean) => {
     if (valid) {
       uploadLoading.value = true
@@ -96,19 +96,14 @@ const handleUploadFile = () => {
       form.value.fileList.forEach(async (file: any) => {
         formData.append('files', file.raw)
       })
-
-      console.log(currentFolderId.value, 'currentFolderId')
-
       const res = await uploadLegacyFile(
         props.datasetOutId as string,
         currentFolderId.value,
         formData
       )
-      console.log(res, 'res')
       if (res.status) {
         ElMessage.success('上传成功')
         eventbus.$emit('autoAnalysis', res.info)
-        eventbus.$emit('getRegDatasetList')
         eventbus.$emit('updateDataBaseList')
         form.value.fileList = []
         uploadLoading.value = false
@@ -125,7 +120,6 @@ const handleClose = () => {
 const currentFolderId = ref('')
 eventbus.$on('handleCurrentFolderId', (folderId: string) => {
   currentFolderId.value = folderId
-  console.log(currentFolderId.value, 'currentFolderId')
 })
 </script>
 

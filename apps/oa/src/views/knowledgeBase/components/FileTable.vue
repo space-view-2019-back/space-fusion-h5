@@ -105,8 +105,8 @@
                   "
                   class="break-spaces px-[10px] text-xs leading-[19px] text-(--text-primary)"
                 >
-                  <div class="flex items-center select-none">
-                    {{ row.name }}
+                  <div class="flex items-center">
+                    {{ row._name }}
 
                     <Button
                       v-if="dataBase.canEdit"
@@ -171,10 +171,7 @@
 
       <vxe-column field="progress" title="解析状态" width="150">
         <template #default="{ row }">
-          <div
-            class="flex items-center justify-center"
-            v-if="row.type == 'file'"
-          >
+          <div class="flex items-center justify-center">
             <div v-if="row.progress == 1">
               <Tag type="success" size="small" effect="plain">解析成功</Tag>
             </div>
@@ -185,15 +182,15 @@
               v-if="row.progress == 0"
               @click="handleAnalyze(row)"
             >
-              <div class="flex cursor-pointer items-center">
+              <div
+                class="flex cursor-pointer items-center"
+                v-if="row.type === 'file'"
+              >
                 待解析
-                <svg-icon
-                  v-if="dataBase.canEdit"
-                  icon-class="分析"
-                  size="14"
-                  color="var(--primary-color)"
-                  class="ml-[8px]"
-                />
+              </div>
+              <div v-else>
+                <div v-if="row.files.length">待解析</div>
+                <div v-else>待上传</div>
               </div>
             </Tag>
             <div v-if="row.progress > 0 && row.progress < 1" class="flex-1">
@@ -226,7 +223,7 @@
             </Button>
 
             <Button
-              v-if="dataBase.canEdit"
+              v-if="dataBase.canEdit && row.type === 'file'"
               type="info"
               size="small"
               text
@@ -291,7 +288,15 @@ import dayjs from 'dayjs'
 import { debounce } from 'lodash-es'
 import XEUtils from 'xe-utils'
 
-import { computed, defineEmits, onMounted, ref, watch, withDefaults } from 'vue'
+import {
+  computed,
+  defineEmits,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  watch,
+  withDefaults,
+} from 'vue'
 
 import { ElMessage, ElMessageBox, rowProps } from 'element-plus'
 
@@ -309,6 +314,7 @@ import {
 
 import {
   parseRegDatasetFile,
+  stopBatchParseRegDatasetFile,
   updateRegDatasetFileName,
 } from '@/api/reg-dataset'
 import {
@@ -379,12 +385,8 @@ const loadCurrentDirectory = async (repeatRequest?: boolean) => {
   }
   try {
     loading.value = true
-    // 模拟加载延迟
-    // await new Promise((resolve) => setTimeout(resolve, 500))
-
     const res = await getFolderTreeApi(props.dataBase.id)
     if (res.status) {
-      // const data = res.info.filter((i: FolderItem) => i.name != '根目录')
       Data.value = res.info
     }
 
@@ -400,11 +402,14 @@ const loadCurrentDirectory = async (repeatRequest?: boolean) => {
         _name: folder.name,
         type: 'folder',
       }))
-      const fileItems = currentFolder.files.map((file) => ({
-        ...file,
-        _name: file.name?.split('.')[0],
-        type: 'file',
-      }))
+      const fileItems = currentFolder.files.map((file) => {
+        const txt = file.fileName?.split('.')[0]
+        return {
+          ...file,
+          _name: txt,
+          type: 'file',
+        }
+      })
 
       const isLoadDone = fileItems.every(
         (item) => item.progress == 1 || item.progress < 0
@@ -429,6 +434,10 @@ const loadCurrentDirectory = async (repeatRequest?: boolean) => {
     loading.value = false
   }
 }
+
+onBeforeUnmount(() => {
+  clearTimeout(timer)
+})
 
 // 根据ID查找文件夹
 const findFolderById = (
@@ -485,13 +494,13 @@ const handleCellDblClick = ({ row }: { row: any }) => {
 
 // 创建文件夹
 const createFolder = async () => {
-  if (!tableData.value[0]?.id && tableData.value.length > 0) {
+  if (!list.value[0]?.id && list.value.length > 0) {
     ElMessage.info('有文件夹待命名')
     return
   }
 
   // 判断是否在根目录
-  tableData.value.unshift({
+  list.value.unshift({
     id: '',
     name: '',
     parentId: '',
@@ -505,25 +514,6 @@ const createFolder = async () => {
   })
 }
 
-// 获取文件类型
-const getFileType = (filename: string) => {
-  const ext = filename.split('.').pop()?.toLowerCase()
-  const typeMap: Record<string, string> = {
-    txt: '文本文档',
-    doc: 'Word文档',
-    docx: 'Word文档',
-    xls: 'Excel表格',
-    xlsx: 'Excel表格',
-    pdf: 'PDF文档',
-    jpg: '图片',
-    jpeg: '图片',
-    png: '图片',
-    gif: '图片',
-    pptx: '演示文稿',
-  }
-  return typeMap[ext || ''] || '未知类型'
-}
-
 /**
  * 简化版本的文件大小格式化函数
  * @param bytes - 文件大小（字节）
@@ -532,6 +522,7 @@ const getFileType = (filename: string) => {
 function getFileSize(bytes: number | string): string {
   const units: string[] = ['B', 'KB', 'MB', 'GB', 'TB']
   let size: number = typeof bytes === 'string' ? parseFloat(bytes) : bytes
+  if (!size) return ''
   let unitIndex: number = 0
 
   while (size >= 1024 && unitIndex < units.length - 1) {
@@ -633,6 +624,19 @@ const handleDragOver = (e: DragEvent) => {
 
 // 解析
 const handleAnalyze = async (row: Doc) => {
+  if (row.type != 'file') {
+    return
+  }
+
+  // 判断是否在解析中
+  if (row.progress > 0 && row.progress < 1) {
+    // 文件在解析中，停止解析
+    await stopBatchParseRegDatasetFile({
+      datasetOutId: props.dataBase.datasetOutId,
+      fileOutIds: [row.id],
+    })
+  }
+
   row.progress = 0.01
   Analyze([row.id])
 }
@@ -656,8 +660,6 @@ const handleDownload = async (row: Doc) => {
 }
 
 const handlePreview = async (item: Doc) => {
-  console.log(item, '---item---')
-
   if (item.type === 'file') {
     emit('handlePreview', item)
   } else {
@@ -690,7 +692,7 @@ const saveFolder = async (name: string) => {
 const handleSaveName = (name: string, row: Doc) => {
   if (!name) {
     if (!row.id) {
-      tableData.value.shift()
+      list.value.shift()
     }
     return
   }
@@ -737,7 +739,7 @@ const searchEvent = XEUtils.throttle(
   { trailing: true, leading: true }
 )
 
-const searchProps = ['name', 'updateUserId', 'progress', 'createTime']
+const searchProps = ['name']
 const list = ref<any[]>([])
 const handleSearch = () => {
   const filterVal = String(props.name).trim().toLowerCase()
@@ -782,6 +784,10 @@ onMounted(() => {
   eventbus.$on('autoAnalysis', () => {
     loadCurrentDirectory()
   })
+})
+
+onBeforeUnmount(() => {
+  eventbus.$off('autoAnalysis')
 })
 </script>
 
