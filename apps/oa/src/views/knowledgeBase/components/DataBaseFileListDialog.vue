@@ -184,7 +184,7 @@ const deleteFileConfirm = async () => {
   if (deleteFile.value?.type === 'file') {
     res = await deleteRegDatasetFile({
       datasetOutId: dataBase.value.datasetOutId,
-      fileOutId: deleteFile.value?.id || '',
+      fileOutId: deleteFile.value?.fileOutId || '',
     })
   } else {
     res = await deleteFolderApi({
@@ -267,7 +267,7 @@ const handlePreview = async (item: any) => {
   previewVisible.value = true
 
   previewType.value = type
-  previewTitle.value = item.name
+  previewTitle.value = item.fileName
 }
 const isDataBase = ref(true)
 onMounted(() => {

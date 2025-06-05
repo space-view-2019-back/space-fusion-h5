@@ -633,12 +633,12 @@ const handleAnalyze = async (row: Doc) => {
     // 文件在解析中，停止解析
     await stopBatchParseRegDatasetFile({
       datasetOutId: props.dataBase.datasetOutId,
-      fileOutIds: [row.id],
+      fileOutIds: [row.fileOutId],
     })
   }
 
   row.progress = 0.01
-  Analyze([row.id])
+  Analyze([row.fileOutId])
 }
 
 const Analyze = async (ids: string[]) => {
