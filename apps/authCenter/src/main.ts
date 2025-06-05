@@ -37,16 +37,20 @@ if (!isInDingTalk) {
   }
 
   // 加载reCAPTCHA并注册VueReCaptcha插件
-  loadReCaptcha().then(async () => {
-    const { VueReCaptcha } = await import('vue-recaptcha-v3')
-    app.use(VueReCaptcha, {
-      siteKey: '6LdNmkcqAAAAAEJJEx5e1331tfToVfi0A0nUJVTC',
-      loaderOptions: {
-        useRecaptchaNet: true,
-        autoHideBadge: true,
-      },
+  try {
+    loadReCaptcha().then(async () => {
+      const { VueReCaptcha } = await import('vue-recaptcha-v3')
+      app.use(VueReCaptcha, {
+        siteKey: '6LdNmkcqAAAAAEJJEx5e1331tfToVfi0A0nUJVTC',
+        loaderOptions: {
+          useRecaptchaNet: true,
+          autoHideBadge: true,
+        },
+      })
     })
-  })
+  } catch (error) {
+    console.error('reCAPTCHA加载失败:', error)
+  }
 }
 
 /**
