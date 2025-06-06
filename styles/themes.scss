@@ -10,6 +10,7 @@
   --fill-dark: #fff;
   --fill-blank: #fff;
   --fill-light: #f5f7fa;
+  --fill-darker: #e6e8eb;
   --primary-color: #006fee;
   --text-secondary: #27272a;
   --success-color: #078a5a;
@@ -23,6 +24,7 @@
   --info-color: #f5f7fa;
   --reply-color: #e6f4ff;
   --border-lighter: #ebeef5;
+  --knowledge-card-bg: antiquewhite;
 }
 
 :root.dark {
@@ -37,6 +39,7 @@
   --fill-dark: #151618;
   --fill-blank: #0e0f11;
   --fill-light: #28282b;
+  --fill-darker: #424243;
   --primary-color: #279bd8;
   --text-secondary: #1f2020;
   --icon-disabled: #6c6e72;
@@ -51,4 +54,5 @@
   --info-color: #292d30;
   --reply-color: #232323;
   --border-lighter: #363637;
+  --knowledge-card-bg: darkslategrey;
 }

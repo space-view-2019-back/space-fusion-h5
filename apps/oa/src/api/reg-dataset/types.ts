@@ -80,6 +80,11 @@ export interface BRagDatasetPageVo {
    * 协作人ids
    */
   collaboratorIds?: string
+
+  /**
+   * 进度
+   */
+  progress?: number
   /**
    * 添加时间
    */
@@ -134,6 +139,7 @@ export interface getRegDatasetListRes {
   optimizeJoinOfCountSql: boolean
   maxLimit: number
   countId: string
+
   isCanEdit: boolean
 }
 
@@ -150,6 +156,7 @@ export interface DatasetRecord {
   viewerIds: string
   fileNum: number
   initStatus: number
+  progress: number
 }
 
 interface OrderOption {
@@ -212,6 +219,9 @@ export interface Doc {
   create_date: string
   update_time: number
   update_date: string
+  fileName: string
+  fileOutId: string
+  _name: string
 }
 
 export interface getRegDatasetFileListRes {
@@ -489,6 +499,14 @@ export interface FileItem {
   updateTime: string
   localType: string
   folderId: number
+
+  datasetId: string
+  datasetOutId: string
+  fileName: string
+  fileOutId: string
+  fileSize: number
+  pullProgressStatus: number
+  pullVersion: string
 }
 
 // 定义文件夹类型

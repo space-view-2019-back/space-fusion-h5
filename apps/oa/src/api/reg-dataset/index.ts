@@ -278,3 +278,14 @@ export const getChatAssistantSessionListAndLocalChatRecord = (data: {
     {}
   )
 }
+
+// 批量停止解析文档
+export const stopBatchParseRegDatasetFile = (data: {
+  datasetOutId: string
+  fileOutIds: string[]
+}) => {
+  return request.postJson(
+    `/oa-official-manage/ragDatasetFile/batchStopParse?datasetOutId=${data.datasetOutId}`,
+    data.fileOutIds
+  )
+}

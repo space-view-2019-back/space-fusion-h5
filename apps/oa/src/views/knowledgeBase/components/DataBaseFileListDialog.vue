@@ -63,7 +63,7 @@
 
       <ConfirmDialog
         v-model:visible="deleteDialogVisible"
-        :title="`确定删除【${deleteFile?.name}】吗？`"
+        :title="`确定删除【${deleteFile?._name}】吗？`"
         :confirm-text="`确定`"
         :confirm-type="`danger`"
         @confirm="deleteFileConfirm"
@@ -135,6 +135,9 @@ const emit = defineEmits<{
 const _visible = ref(props.visible)
 watch(_visible, (newVal) => {
   emit('update:visible', newVal)
+  if (!_visible.value) {
+    eventbus.$emit('getRegDatasetList')
+  }
 })
 
 watch([() => props.visible], () => {
@@ -181,7 +184,7 @@ const deleteFileConfirm = async () => {
   if (deleteFile.value?.type === 'file') {
     res = await deleteRegDatasetFile({
       datasetOutId: dataBase.value.datasetOutId,
-      fileOutId: deleteFile.value?.id || '',
+      fileOutId: deleteFile.value?.fileOutId || '',
     })
   } else {
     res = await deleteFolderApi({
@@ -194,6 +197,7 @@ const deleteFileConfirm = async () => {
     eventbus.$emit('autoAnalysis')
     eventbus.$emit('getRegDatasetList')
     eventbus.$emit('updateDataBaseList')
+    ElMessage.success('删除成功')
   }
   deleteDialogVisible.value = false
   deleteLoading.value = false
@@ -215,7 +219,7 @@ const Analyze = async (ids: string[]) => {
 const handleDownload = async (row: Doc) => {
   const res = await downloadRegDatasetFile({
     datasetOutId: dataBase.value.datasetOutId,
-    fileOutId: row.id,
+    fileOutId: row.fileOutId,
   })
   if (res) {
     // @ts-ignore
@@ -223,7 +227,7 @@ const handleDownload = async (row: Doc) => {
     const link = document.createElement('a')
     link.style.display = 'none'
     link.href = url
-    link.setAttribute('download', row.name)
+    link.setAttribute('download', row.fileName)
     document.body.appendChild(link)
     link.click()
   }
@@ -248,7 +252,7 @@ const previewVisible = ref(false)
 const previewType = ref('pdf')
 const previewTitle = ref('')
 const handlePreview = async (item: any) => {
-  const type = getIcon(item.name)
+  const type = getIcon(item.fileName)
   if (!type) {
     ElMessage.info('该类型文件暂不支持预览')
     handleDownload(item)
@@ -256,7 +260,7 @@ const handlePreview = async (item: any) => {
   }
 
   const res: any = await downloadRegDatasetFile({
-    fileOutId: item.id,
+    fileOutId: item.fileOutId,
   })
   // @ts-ignore
   const url = window.URL.createObjectURL(new Blob([res.data]))
@@ -264,7 +268,7 @@ const handlePreview = async (item: any) => {
   previewVisible.value = true
 
   previewType.value = type
-  previewTitle.value = item.name
+  previewTitle.value = item.fileName
 }
 const isDataBase = ref(true)
 onMounted(() => {

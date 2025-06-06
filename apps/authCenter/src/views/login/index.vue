@@ -482,43 +482,44 @@ const login = async () => {
 async function getDingLoginUrl() {
   const { status, info } = await getDingLoginUrlApi()
   if (status) {
-    const url =
-      location.origin + '/#/login?redirect=' + route.query.redirect + '&token='
-    const href = info + encodeURIComponent(url)
-    // const href = info + url
-    console.log(route.query.redirect, '---route.query.redirect---')
-    console.log(info, '---info---')
-    console.log(href, '---href---')
-    console.log(location.origin, 'location.origin')
+    let url = ''
+    const urlParams = new URLSearchParams(window.location.search)
+    const redirectUrl = urlParams.get('redirect')
+    const systemId = urlParams.get('systemId')
+    if (redirectUrl && systemId) {
+      url = redirectUrl + '?systemId=' + systemId + '&token='
+    } else {
+      url = location.origin + '/#/login?token='
+    }
 
+    const href = info + encodeURIComponent(url)
     window.location.href = href
   }
 }
 
 const ddLogin = async () => {
   const token = location.href.split('token=')[1]
-  console.log(token, '---token---')
-
   if (!token) return
-  // localStorage.setItem(TOKEN_KEY, token)
-  console.log(token, 'token---token')
-
   saveToken(token)
 
   await userStore.getUserInfo()
 
-  const urlParams = new URLSearchParams(window.location.search)
-  const redirectUrl = urlParams.get('redirect')
-  const systemId = urlParams.get('systemId')
-  if (redirectUrl && systemId) {
-    // 重定向回原始请求的页面,需要带上token和systemId
-    window.location.href =
-      decodeURIComponent(redirectUrl) +
-      `?token=${encodeURIComponent(getToken()!)}&systemId=${systemId}`
-  } else {
-    router.push('/launcher')
-    ElMessage.success('登录成功')
+  const hash = window.location.hash
+  const hashParams = hash.split('?')[1]
+  if (hashParams) {
+    const urlParams = new URLSearchParams(hashParams)
+    const redirectUrl = urlParams.get('redirect')
+    const systemId = urlParams.get('systemId')
+    if (redirectUrl && systemId) {
+      window.location.href =
+        decodeURIComponent(redirectUrl) +
+        `?token=${encodeURIComponent(getToken()!)}&systemId=${systemId}`
+      return
+    }
   }
+
+  router.push('/launcher')
+  ElMessage.success('登录成功')
 }
 
 // 性能模式切换
