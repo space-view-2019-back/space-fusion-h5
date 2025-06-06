@@ -63,7 +63,7 @@
 
       <ConfirmDialog
         v-model:visible="deleteDialogVisible"
-        :title="`确定删除【${deleteFile?.name}】吗？`"
+        :title="`确定删除【${deleteFile?._name}】吗？`"
         :confirm-text="`确定`"
         :confirm-type="`danger`"
         @confirm="deleteFileConfirm"
@@ -197,6 +197,7 @@ const deleteFileConfirm = async () => {
     eventbus.$emit('autoAnalysis')
     eventbus.$emit('getRegDatasetList')
     eventbus.$emit('updateDataBaseList')
+    ElMessage.success('删除成功')
   }
   deleteDialogVisible.value = false
   deleteLoading.value = false

@@ -9,8 +9,8 @@
   >
     <!-- 自定义右键菜单 -->
     <div :id="'customMenu' + data.id" class="custom-menu">
-      <div class="menuItem" @click.stop="handleEdit">编辑</div>
-      <div class="menuItem" @click.stop="handleDelete">删除</div>
+      <div class="menuItem select-none" @click.stop="handleEdit">编辑</div>
+      <div class="menuItem select-none" @click.stop="handleDelete">删除</div>
     </div>
 
     <div class="w-full">
@@ -158,7 +158,6 @@
     <!-- <div class="flex h-[40px] w-full items-center justify-between py-[8px]">
       <span class="text-base">{{ data.name }}</span>
     </div> -->
-
     <ConfirmDialog
       v-model:visible="confirmDialogVisible"
       :title="`确定删除【${data?.name}】吗？`"
@@ -210,7 +209,6 @@ const hideCustomMenu = () => {
 const popoverVisible = ref(false)
 
 const confirmDialogVisible = ref(false)
-
 const handleDelete = () => {
   popoverVisible.value = false
   confirmDialogVisible.value = true

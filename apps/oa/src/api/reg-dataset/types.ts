@@ -221,6 +221,7 @@ export interface Doc {
   update_date: string
   fileName: string
   fileOutId: string
+  _name: string
 }
 
 export interface getRegDatasetFileListRes {

@@ -51,7 +51,7 @@
           <div class="mx-[12px] flex gap-[10px]">
             <KnowledgeCard
               v-for="obj in item.items"
-              :key="obj.id + '_' + Date.now() + '_' + Math.random()"
+              :key="obj.id"
               :data="obj"
             />
           </div>
@@ -119,6 +119,7 @@ const filteredList = computed(() => {
     }
   }
 
+  console.log(list, '--------list----------')
   return list
 })
 
