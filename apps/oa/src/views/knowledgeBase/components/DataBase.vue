@@ -36,27 +36,35 @@
       </div>
     </div>
     <div
-      class="flex flex-wrap gap-[10px]"
+      ref="scrollContainer"
+      class="overflow-auto pr-[24px]"
       :style="{ height: height - 82 + 'px' }"
       :class="{ 'vxe-loading': loading }"
     >
-      <RecycleScroller
-        class="scroller"
-        :items="filteredList"
-        :item-size="198"
-        :prerender="10"
-        key-field="id"
+      <div
+        :style="{ height: `${virtualizer?.getTotalSize()}px` }"
+        class="relative"
       >
-        <template #default="{ item }">
-          <div class="mx-[12px] flex gap-[10px]">
-            <KnowledgeCard
-              v-for="obj in item.items"
-              :key="obj.id"
-              :data="obj"
-            />
-          </div>
-        </template>
-      </RecycleScroller>
+        <div
+          v-for="virtualRow in virtualItems"
+          :key="String(virtualRow.key)"
+          :style="{
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            width: '100%',
+            height: `${virtualRow.size}px`,
+            transform: `translateY(${virtualRow.start}px)`,
+          }"
+          class="mx-[12px] flex gap-[10px]"
+        >
+          <KnowledgeCard
+            v-for="obj in filteredList[virtualRow.index]?.items || []"
+            :key="obj.id || `empty-${Math.random()}`"
+            :data="obj"
+          />
+        </div>
+      </div>
     </div>
     <AddOrUpdateDataBase v-model:visible="visible" />
     <DataBaseFileListDialog v-model:visible="isDataBaseFileListDialog" />
@@ -64,11 +72,10 @@
 </template>
 
 <script setup lang="ts">
-import { Plus } from '@element-plus/icons-vue'
+import { useVirtualizer } from '@tanstack/vue-virtual'
 import { useElementSize } from '@vueuse/core'
-import { RecycleScroller } from 'vue3-virtual-scroller'
 
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
 import { SvgIcon } from '@monorepo/svgIcon'
 import { Button, Input } from '@monorepo/ui'
@@ -87,11 +94,20 @@ const DataBaseStore = useDataBaseStore()
 const container = ref<HTMLElement>()
 const { width, height } = useElementSize(container)
 
+const scrollContainer = ref<HTMLElement>()
+
 const domWidth = ref(534)
 
 const lineSize = computed(() => Math.floor(width.value / domWidth.value))
 
 const search = ref('')
+
+// 先定义基础数据
+const tableList = ref<any[]>([])
+
+const searchList = computed(() => {
+  return tableList.value.filter((item) => item.name.includes(search.value))
+})
 
 const filteredList = computed(() => {
   const list = searchList.value.reduce((acc, item: DatasetRecord, index) => {
@@ -123,11 +139,19 @@ const filteredList = computed(() => {
   return list
 })
 
-const tableList = ref<any[]>([])
+// 虚拟滚动配置
+const virtualizerOptions = computed(() => ({
+  count: filteredList.value.length,
+  getScrollElement: () => scrollContainer.value || null,
+  estimateSize: () => 198, // 每行的高度
+  overscan: 5, // 预渲染的行数
+}))
 
-const searchList = computed(() => {
-  return tableList.value.filter((item) => item.name.includes(search.value))
-})
+// 创建虚拟滚动实例
+const virtualizer = useVirtualizer(virtualizerOptions)
+
+// 获取虚拟项目
+const virtualItems = computed(() => virtualizer.value?.getVirtualItems() || [])
 
 const loading = ref(false)
 const getList = async (showLoading = false) => {
@@ -191,12 +215,6 @@ const isDataBaseFileListDialog = ref(false)
 .title {
   font-size: var(--text-16);
   line-height: 56px;
-}
-
-.scroller {
-  height: 100%;
-  width: 100%;
-  overflow-y: auto;
 }
 
 .search-input {

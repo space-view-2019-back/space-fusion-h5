@@ -90,12 +90,12 @@
         <!-- 进度条 -->
         <div class="mb-[20px] h-[8px] w-full">
           <Progress
-            :percentage="Number(Number(data.progress * 100).toFixed(2))"
+            :percentage="Number(Number(data.progress || 0 * 100).toFixed(2))"
             status="success"
             class="file-progress-bar"
           >
             <div class="text-right text-xs">
-              {{ Number(Number(data.progress * 100).toFixed(2)) }}%
+              {{ Number(Number(data.progress || 0 * 100).toFixed(2)) }}%
             </div>
           </Progress>
         </div>
@@ -122,7 +122,7 @@
                 class="cursor-pointer"
               />
               <div class="ml-[8px]">创建时间</div>
-              <div class="ml-[16px] w-[160px] text-base">
+              <div class="ml-[16px] w-[170px] text-base">
                 {{ data.createTime }}
               </div>
             </div>
@@ -146,7 +146,7 @@
                 class="cursor-pointer"
               />
               <div class="ml-[8px]">更新时间</div>
-              <div class="ml-[16px] w-[160px] text-base">
+              <div class="ml-[16px] w-[170px] text-base">
                 {{ data.updateTime }}
               </div>
             </div>
