@@ -19,24 +19,9 @@
           开始记录
         </Button>
       </div>
-      <template v-else>
-        <div
-          class="flex h-[calc(100%-280px)] w-full flex-col gap-6 overflow-y-auto p-4"
-        >
-          <Bubble.List :items="messages" />
-        </div>
-        <div
-          class="mb-[20px] h-[260px] w-[480px] overflow-y-auto rounded border border-(--border-color)"
-        >
-          <div class="mb-2 text-center text-base text-(--error-color)">
-            blob日志（开发功能测试）
-          </div>
-          <div v-for="item in logList" :key="item" class="mb-2 text-center">
-            {{ item }}
-          </div>
-        </div>
-      </template>
-
+      <div v-else class="flex h-full w-full flex-col gap-6 overflow-y-auto p-4">
+        <Bubble.List :items="messages" />
+      </div>
       <template #footer>
         <div class="flex items-center gap-4">
           <RecordingIcon class="mr-3" :is-recording="status === 'recording'" />
@@ -47,7 +32,7 @@
           </div>
           <!-- 移动端 -->
           <template v-if="isMobile">
-            <Button @click="handleStop" :disabled="status === 'stop'">
+            <Button @click="confirmStop" :disabled="status === 'stop'">
               <SvgIcon icon-class="stop" color="var(--error-color)" size="16" />
             </Button>
             <Button
@@ -76,7 +61,7 @@
           <!-- PC -->
           <template v-else>
             <Tooltip placement="top" content="结束录音">
-              <Button @click="handleStop" :disabled="status === 'stop'">
+              <Button @click="confirmStop" :disabled="status === 'stop'">
                 <SvgIcon
                   icon-class="stop"
                   color="var(--error-color)"
@@ -171,17 +156,18 @@ const messages = ref<BubbleProps[]>([
   },
 ])
 
-const logList = ref<string[]>([])
+// 测试功能
+// const logList = ref<string[]>([])
 
 onBeforeMount(() => {
   // 使用 jsRecorder 创建一个对象并进行解构操作
   const callback = (blob: any, encTime: any) => {
     //发送音频blob
     if (websocket.value && status.value === 'recording') {
-      if (logList.value.length > 5) {
-        logList.value.shift()
-      }
-      logList.value.push(dayjs().format('HH:mm:ss.SSS'))
+      // if (logList.value.length > 5) {
+      //   logList.value.shift()
+      // }
+      // logList.value.push(dayjs().format('HH:mm:ss.SSS'))
       websocket.value.send(blob)
     }
   }
@@ -334,6 +320,33 @@ const sendStart = () => {
       silence_detection: 'disable', //是否开启服务端静音监测，一般建议开启。
     })
   )
+}
+
+/**
+ * 确认结束录音
+ */
+const confirmStop = () => {
+  if (status.value === 'stop') {
+    return
+  }
+
+  ElMessageBox.confirm(
+    '确定要结束当前录音吗？结束后将保存录音内容。',
+    '结束录音确认',
+    {
+      confirmButtonText: '确定结束',
+      cancelButtonText: '取消',
+      type: 'warning',
+    }
+  )
+    .then(() => {
+      handleStop()
+      ElMessage({
+        type: 'success',
+        message: '录音已结束并保存',
+      })
+    })
+    .catch(() => {})
 }
 
 /**
