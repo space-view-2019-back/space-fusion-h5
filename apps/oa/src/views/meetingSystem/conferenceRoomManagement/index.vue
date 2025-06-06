@@ -6,19 +6,7 @@
       :isAllLock="isAllLock"
       :lockRoomListStr="lockRoomListStr"
     />
-    <div class="flex-1 overflow-hidden" :class="{ 'mb-4': appStore.isMobile }">
-      <RecycleScroller
-        class="scroller"
-        :items="computedRoomList"
-        :item-size="roomItemHeight"
-        :buffer="200"
-        key-field="id"
-      >
-        <template #default="{ item }">
-          <ConferenceRoomItem :roomDetails="item" />
-        </template>
-      </RecycleScroller>
-    </div>
+    <VirtualConferenceRoomList :roomList="computedRoomList" />
   </div>
 
   <AddOrUpdateConferenceRoom />
@@ -28,41 +16,23 @@
 </template>
 
 <script setup lang="ts">
-import { RecycleScroller } from 'vue3-virtual-scroller'
-import 'vue3-virtual-scroller/dist/vue3-virtual-scroller.css'
-
 import { computed, ref } from 'vue'
 
 import { listMeetingDeviceConfigApi } from '@/api/oa-official-manage/meetingCommom'
 import { getUserSelectList } from '@/api/sat-basic/UserModel'
-import {
-  useAppStore,
-  useMeetingSystemStore,
-  useThemeStore,
-  useUserStore,
-} from '@/store'
+import { useAppStore, useMeetingSystemStore, useUserStore } from '@/store'
 import ConferenceDetails from '@/views/meetingSystem/conferenceManagement/components/ConferenceDetails.vue'
 import InitiateConference from '@/views/meetingSystem/conferenceManagement/components/InitiateConference.vue'
 
 import AddOrUpdateConferenceRoom from './components/AddOrUpdateConferenceRoom.vue'
-import ConferenceRoomItem from './components/ConferenceRoomItem.vue'
 import ConferenceRoomItemList from './components/ConferenceRoomItemList.vue'
 import SearchRoomBar from './components/SearchRoomBar.vue'
+import VirtualConferenceRoomList from './components/VirtualConferenceRoomList.vue'
 
 const userStore = useUserStore()
-const themeStore = useThemeStore()
 const MSStore = useMeetingSystemStore()
 const userId = computed(() => userStore.userInfo!.userId)
 const appStore = useAppStore()
-
-// 会议室条目高度，根据实际情况调整
-const roomItemHeight = computed(() => {
-  if (themeStore.fontSize === '12px') {
-    return appStore.isMobile ? 534 : 268
-  } else {
-    return appStore.isMobile ? 562 : 268
-  }
-})
 
 /**
  * 会议室列表
@@ -164,10 +134,5 @@ getAllUserMap()
 .room-management-search-table {
   border: 1px solid var(--border-dark);
   border-top: 0;
-}
-
-.scroller {
-  height: 100%;
-  width: 100%;
 }
 </style>

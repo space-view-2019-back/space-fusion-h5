@@ -3,9 +3,15 @@
     class="room-management-search-form flex w-full flex-wrap items-center px-4"
     :class="{
       'h-16': !isMobile,
+      'gap-2 py-2': isMobile,
     }"
+    v-auto-animate
   >
-    <div class="flex w-full flex-wrap items-center">
+    <div
+      class="flex flex-wrap items-center"
+      :class="{ 'gap-2': appStore.isMobile }"
+      v-if="!isExpand"
+    >
       <Input
         v-model="form.name"
         :class="{
@@ -16,36 +22,93 @@
       >
         <template #prepend>记录名称</template>
       </Input>
-
-      <FormLabel label="录制时间">
+      <FormLabel label="录制时间" v-if="!isMobile">
+        <!-- 桌面端：使用日期范围选择器 -->
         <DatePicker
           v-model="form.date"
           type="daterange"
           range-separator="至"
           start-placeholder="开始时间"
           end-placeholder="结束时间"
-          class="mr-[32px] w-[220px]"
-          style="width: 300px"
+          :style="{ width: '300px' }"
           value-format="YYYY-MM-DD"
           format="YYYY-MM-DD"
           clearable
         />
       </FormLabel>
-      <Button class="ml-auto" @click="handleRecording">实时记录</Button>
-      <Button @click="handleUploadClick">上传音频</Button>
-      <input
-        ref="fileInputRef"
-        type="file"
-        accept="audio/*"
-        class="hidden"
-        @change="handleFileChange"
-      />
+      <!-- 移动端：拆分成两个独立的日期选择器 -->
+      <FormLabel
+        v-if="appStore.isMobile"
+        label="开始时间"
+        pickerLabelClass="w-full"
+      >
+        <DatePicker
+          v-model="startDate"
+          type="date"
+          placeholder="开始时间"
+          :style="{ width: '100%' }"
+          value-format="YYYY-MM-DD"
+          format="YYYY-MM-DD"
+          clearable
+        />
+      </FormLabel>
+      <FormLabel
+        v-if="appStore.isMobile"
+        label="结束时间"
+        pickerLabelClass="w-full"
+      >
+        <DatePicker
+          v-model="endDate"
+          type="date"
+          placeholder="结束时间"
+          class="!w-full"
+          value-format="YYYY-MM-DD"
+          format="YYYY-MM-DD"
+          clearable
+        />
+      </FormLabel>
     </div>
+    <div
+      class="mr-[20px] flex items-center justify-center"
+      v-if="appStore.isMobile"
+      @click="isExpand = !isExpand"
+    >
+      <Button
+        :type="isExpand ? '' : 'success'"
+        :size="appStore.isMobile ? 'small' : undefined"
+        :icon="Search"
+      >
+        记录筛选
+      </Button>
+    </div>
+
+    <Button
+      class="ml-auto"
+      @click="handleRecording"
+      :size="appStore.isMobile ? 'small' : undefined"
+    >
+      实时记录
+    </Button>
+    <Button
+      @click="handleUploadClick"
+      :size="appStore.isMobile ? 'small' : undefined"
+    >
+      上传音频
+    </Button>
+    <input
+      ref="fileInputRef"
+      type="file"
+      accept="audio/*"
+      class="hidden"
+      @change="handleFileChange"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeMount, PropType, ref, shallowRef } from 'vue'
+import { Search } from '@element-plus/icons-vue'
+
+import { computed, onBeforeMount, PropType, ref } from 'vue'
 
 import { ElLoading, ElMessage } from 'element-plus'
 
@@ -53,11 +116,9 @@ import { Button, DatePicker, FormLabel, Input } from '@monorepo/ui'
 
 import { addRemoteFileApi } from '@/api/oa-official-manage/aiMeeting'
 import { useAppStore } from '@/store'
-import { useUserStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 
 const appStore = useAppStore()
-const userStore = useUserStore()
 const props = defineProps({
   searchForm: {
     type: Object as PropType<{
@@ -72,6 +133,13 @@ const props = defineProps({
 })
 const isMobile = computed(() => appStore.isMobile)
 
+const isExpand = ref(false)
+onBeforeMount(() => {
+  if (appStore.isMobile) {
+    isExpand.value = true
+  }
+})
+
 const emit = defineEmits(['update:searchForm'])
 
 const form = computed({
@@ -80,6 +148,36 @@ const form = computed({
   },
   set(val) {
     emit('update:searchForm', val)
+  },
+})
+
+// 移动端开始时间计算属性
+const startDate = computed({
+  get() {
+    return form.value.date?.[0] || ''
+  },
+  set(val) {
+    const newDate = [...(form.value.date || [])]
+    newDate[0] = val
+    form.value = {
+      ...form.value,
+      date: newDate,
+    }
+  },
+})
+
+// 移动端结束时间计算属性
+const endDate = computed({
+  get() {
+    return form.value.date?.[1] || ''
+  },
+  set(val) {
+    const newDate = [...(form.value.date || [])]
+    newDate[1] = val
+    form.value = {
+      ...form.value,
+      date: newDate,
+    }
   },
 })
 

@@ -35,7 +35,7 @@
 
         <FormLabel
           v-if="appStore.isMobile"
-          label="开始时间"
+          label="结束时间"
           pickerLabelClass="w-full"
         >
           <DatePicker

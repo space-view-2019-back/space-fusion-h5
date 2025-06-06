@@ -27,30 +27,18 @@ export const addRemoteFileApi = (systemId: string, file: File) => {
 }
 
 /**
- * 获取语音原文内容
- */
-export const getAudioContentApi = (dataId: string) => {
-  return axios.get<AudioContent[]>(
-    '/oa-official-manage/aiMeeting/audioContent',
-    {
-      dataId,
-    }
-  )
-}
-
-/**
  * 文案重提取
- * 点击文案重提取按钮后，定时刷新（2s）extractContentApi接口，
+ * 点击文案重提取按钮后，定时刷新（3s）extractContentApi接口，
  * 当返回数据跟前一次不一样的时候，停止定时刷新
  */
 export const reExtractApi = (dataId: string) => {
-  return axios.get<AudioContent[]>('/oa-official-manage/aiMeeting/reExtract', {
+  return axios.get('/oa-official-manage/aiMeeting/reExtract', {
     dataId,
   })
 }
 
 /**
- * 原文提取展示
+ * 原文提取展示（左侧）
  */
 export const extractContentApi = (dataId: string) => {
   return axios.get<MeetingContentExtractDTO>(
@@ -76,6 +64,41 @@ export const updateSubjectApi = (audioId: string, subject: string) => {
     audioId,
     subject,
   })
+}
+
+/**
+ * 语音记录删除
+ */
+export const deleteAudioApi = (dataId: string) => {
+  return axios.get('/oa-official-manage/aiMeeting/delete', {
+    dataId,
+  })
+}
+
+/**
+ * 语音提取
+ * 语音重提取点击后，定时刷新（3s）getAudioContentApi接口，
+ * 当返回数据跟前一次不一样的时候，停止定时刷新
+ */
+export const extractAudioApi = (dataId: string) => {
+  return axios.get<AudioContent[]>(
+    '/oa-official-manage/aiMeeting/extractAudio',
+    {
+      dataId,
+    }
+  )
+}
+
+/**
+ * 获取语音原文内容
+ */
+export const getAudioContentApi = (dataId: string) => {
+  return axios.get<AudioContent[]>(
+    '/oa-official-manage/aiMeeting/audioContent',
+    {
+      dataId,
+    }
+  )
 }
 
 export interface UpdateContentDTO {

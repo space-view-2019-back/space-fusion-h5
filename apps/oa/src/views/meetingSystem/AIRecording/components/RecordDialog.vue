@@ -25,25 +25,28 @@
             <div class="title-gradient mr-auto text-xl font-bold">智能速览</div>
             <Button
               type="primary"
-              :icon="Refresh"
               @click="handleExtract"
               plain
-              :loading="isExtracting"
               :disabled="!record?.handleEndAt"
             >
-              文案重提取
+              <el-icon :class="{ 'is-loading': isExtracting }">
+                <Refresh />
+              </el-icon>
+              <span>文案重提取</span>
             </Button>
           </div>
           <div>
             <div class="section-title">关键词</div>
             <div class="keywords-content">
-              <span
-                class="keyword-tag"
-                v-for="(keyword, index) in record?.extractResultObj?.KEYWORDS"
-                :key="index"
-              >
-                {{ keyword }}
-              </span>
+              <template v-if="record?.extractResultObj?.KEYWORDS?.length">
+                <span
+                  class="keyword-tag"
+                  v-for="(keyword, index) in record?.extractResultObj?.KEYWORDS"
+                  :key="index"
+                >
+                  {{ keyword }}
+                </span>
+              </template>
             </div>
           </div>
 
@@ -68,47 +71,53 @@
           <div class="tab-content" v-if="activeTab === 0">
             <!-- 章节速览内容 -->
             <div class="timeline-container">
-              <div
-                class="timeline-item"
-                v-for="(point, index) in record?.extractResultObj
-                  ?.CHAPTER_OVERVIEWS"
-                :key="index"
+              <template
+                v-if="record?.extractResultObj?.CHAPTER_OVERVIEWS?.length"
               >
-                <div class="time-marker">{{ point.TIME }}</div>
                 <div
-                  class="timeline-content"
-                  :class="{
-                    active:
-                      activeSectionContentId === point.timeIdx &&
-                      activeSectionContentIndex === index,
-                  }"
-                  @click.stop="
-                    (event) => handleScrollTo(event, index, point.timeIdx)
-                  "
+                  class="timeline-item"
+                  v-for="(point, index) in record?.extractResultObj
+                    ?.CHAPTER_OVERVIEWS"
+                  :key="index"
                 >
-                  <div class="timeline-title">{{ point.TOPIC }}</div>
-                  <div class="timeline-description">
-                    {{ point.CONTENT }}
+                  <div class="time-marker">{{ point.TIME }}</div>
+                  <div
+                    class="timeline-content"
+                    :class="{
+                      active: leftIndex === index,
+                    }"
+                    @click.stop="
+                      (event) => handleScrollTo(event, index, point.timeIdx)
+                    "
+                  >
+                    <div class="timeline-title">{{ point.TOPIC }}</div>
+                    <div class="timeline-description">
+                      {{ point.CONTENT }}
+                    </div>
                   </div>
                 </div>
-              </div>
+              </template>
             </div>
           </div>
 
           <div class="tab-content" v-else-if="activeTab === 1">
             <!-- 发言总结内容 -->
             <div class="discussion-section">
-              <div
-                v-for="(point, index) in record?.extractResultObj
-                  ?.DISCUSSION_POINTS"
-                :key="index"
-                class="discussion-item"
+              <template
+                v-if="record?.extractResultObj?.DISCUSSION_POINTS?.length"
               >
-                <div class="flex items-center gap-4">
-                  <div class="discussion-user">{{ point.USER }}</div>
-                  <div class="discussion-content">{{ point.CONTENT }}</div>
+                <div
+                  v-for="(point, index) in record?.extractResultObj
+                    ?.DISCUSSION_POINTS"
+                  :key="index"
+                  class="discussion-item"
+                >
+                  <div class="flex items-center gap-4">
+                    <div class="discussion-user">{{ point.USER }}</div>
+                    <div class="discussion-content">{{ point.CONTENT }}</div>
+                  </div>
                 </div>
-              </div>
+              </template>
             </div>
           </div>
 
@@ -124,9 +133,7 @@
                 :key="index"
                 class="insight-item"
                 :class="{
-                  active:
-                    activeSectionContentId === insight.timeIdx &&
-                    activeSectionContentIndex === index,
+                  active: leftIndex === index,
                 }"
                 @click.stop="
                   (event) => handleScrollTo(event, index, insight.timeIdx)
@@ -163,9 +170,7 @@
                 :key="index"
                 class="action-item"
                 :class="{
-                  active:
-                    activeSectionContentId === action.timeIdx &&
-                    activeSectionContentIndex === index,
+                  active: leftIndex === index,
                 }"
                 @click.stop="
                   (event) => handleScrollTo(event, index, action.timeIdx)
@@ -181,7 +186,18 @@
           <div class="flex h-[24px] items-center gap-3 pl-4">
             <img :src="articleUrl" class="h-[20px] w-[20px]" />
             <div class="text-xl font-bold">原文</div>
-            <Tooltip content="下载原文" style="margin-left: auto">
+            <Button
+              type="primary"
+              plain
+              style="margin-left: auto"
+              @click="handleExtractAudio"
+            >
+              <el-icon :class="{ 'is-loading': extractAudioLoading }">
+                <Refresh />
+              </el-icon>
+              <span>语音重提取</span>
+            </Button>
+            <Tooltip content="下载原文">
               <Button link :icon="Download" @click="handleDownload" />
             </Tooltip>
             <Popover placement="bottom-end" trigger="hover" width="380">
@@ -222,7 +238,11 @@
                 </FormItem>
                 <!-- 替换为 -->
                 <FormItem label="替换为" prop="replace">
-                  <Input v-model="form.replace" placeholder="请输入替换内容" />
+                  <Input
+                    v-model="form.replace"
+                    clearable
+                    placeholder="请输入替换内容"
+                  />
                 </FormItem>
                 <div class="flex w-full justify-end">
                   <Button type="info" plain @click="handleReplaceAll">
@@ -233,63 +253,111 @@
               </Form>
             </Popover>
           </div>
-          <div class="section-content" v-loading="contentListLoading">
+          <div
+            class="section-content"
+            v-loading="contentListLoading"
+            v-if="contentList.length"
+          >
             <div
-              v-for="(item, index) in contentList"
-              :key="index"
-              :class="'tidx_' + item.timeIdx"
+              ref="containerRef"
+              class="virtual-container"
+              style="height: 100%; overflow: auto"
             >
-              <div class="flex h-12 items-center">
-                <!-- <span>{{ item.name }}</span> -->
-                <Cascader
-                  class="record-cascader"
-                  :model-value="item.speaker"
-                  :options="MSStore.userSelect"
-                  :placeholder="item.speaker || ''"
-                  :show-all-levels="false"
-                  filterable
-                  :props="{
-                    value: 'label',
-                    label: 'label',
-                  }"
-                  @change="
-                    (e) => handleCascaderChange(e as CascaderValue[], item)
-                  "
-                  @visible-change="(e) => handleCascaderVisibleChange(e, item)"
-                />
-                <div
-                  class="mr-4 flex items-center transition-all duration-300"
-                  :class="{
-                    'w-0 overflow-hidden': !item.isEditing,
-                    'w-auto overflow-visible': item.isEditing,
-                  }"
-                >
-                  <Button
-                    type="primary"
-                    size="small"
-                    @click="handleReplaceUser(item)"
-                  >
-                    单个
-                  </Button>
-                  <Button size="small" @click="handleReplaceAllUser(item)">
-                    全局
-                  </Button>
-                </div>
-                <span>{{ item.time }}</span>
-              </div>
               <div
-                contenteditable="true"
-                class="rounded-lg border border-transparent px-[12px] py-[16px]"
-                :class="{
-                  'bg-(--primary-color) text-(--text-white)':
-                    activeSectionContentId == item.timeIdx,
-                  'bg-(--fill-base)': activeSectionContentId != item.timeIdx,
+                :style="{
+                  height: `${virtualizerInstance.getTotalSize()}px`,
+                  width: '100%',
+                  position: 'relative',
                 }"
-                @blur="(e) => handleContentBlur(e, item)"
-                @focus="(e) => handleFocus(e)"
-                @blur.capture="(e) => handleBlur(e)"
-                v-html="item.content"
-              ></div>
+              >
+                <div
+                  v-for="virtualRow in virtualRows"
+                  :key="String(virtualRow.key)"
+                  :data-index="virtualRow.index"
+                  :ref="(el) => measureElement(el)"
+                  :style="{
+                    position: 'absolute',
+                    top: 0,
+                    left: 0,
+                    width: '100%',
+                    transform: `translateY(${virtualRow.start}px)`,
+                  }"
+                  class="scroller-item"
+                  :class="'tidx_' + contentList[virtualRow.index].timeIdx"
+                >
+                  <div class="flex h-12 items-center">
+                    <Cascader
+                      class="record-cascader"
+                      :model-value="contentList[virtualRow.index].speaker"
+                      :options="MSStore.userSelect"
+                      :placeholder="contentList[virtualRow.index].speaker || ''"
+                      :show-all-levels="false"
+                      filterable
+                      :props="{
+                        value: 'label',
+                        label: 'label',
+                      }"
+                      @change="
+                        (e) =>
+                          handleCascaderChange(
+                            e as CascaderValue[],
+                            contentList[virtualRow.index]
+                          )
+                      "
+                      @visible-change="
+                        (e) =>
+                          handleCascaderVisibleChange(
+                            e,
+                            contentList[virtualRow.index]
+                          )
+                      "
+                    />
+                    <div
+                      class="mr-4 flex items-center transition-all duration-300"
+                      :class="{
+                        'w-0 overflow-hidden':
+                          !contentList[virtualRow.index].isEditing,
+                        'w-auto overflow-visible':
+                          contentList[virtualRow.index].isEditing,
+                      }"
+                    >
+                      <Button
+                        type="primary"
+                        size="small"
+                        @click="
+                          handleReplaceUser(contentList[virtualRow.index])
+                        "
+                      >
+                        单个
+                      </Button>
+                      <Button
+                        size="small"
+                        @click="
+                          handleReplaceAllUser(contentList[virtualRow.index])
+                        "
+                      >
+                        全局
+                      </Button>
+                    </div>
+                    <span>{{ contentList[virtualRow.index].time }}</span>
+                  </div>
+                  <div
+                    contenteditable="true"
+                    class="rounded-lg border border-transparent px-[12px] py-[16px]"
+                    :class="{
+                      'bg-(--primary-color) text-(--text-white)':
+                        rightIndex == virtualRow.index,
+                      'bg-(--fill-base)': rightIndex != virtualRow.index,
+                    }"
+                    @blur="
+                      (e) => handleContentBlur(e, contentList[virtualRow.index])
+                    "
+                    @focus="(e) => handleFocus(e)"
+                    @blur.capture="(e) => handleBlur(e)"
+                    v-html="contentList[virtualRow.index].content"
+                  ></div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -306,8 +374,16 @@ import {
   Refresh,
   Switch,
 } from '@element-plus/icons-vue'
+import { useVirtualizer } from '@tanstack/vue-virtual'
 
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import {
+  computed,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  shallowRef,
+  watch,
+} from 'vue'
 
 import { CascaderValue, ElMessage, FormInstance } from 'element-plus'
 
@@ -325,6 +401,7 @@ import {
 import {
   AudioContent,
   BAiMeetingAudio,
+  extractAudioApi,
   extractContentApi,
   ExtractImportantInsightDTO,
   getAudioContentApi,
@@ -361,7 +438,43 @@ const tabs = ref([
 /**
  * 语音原文内容
  */
-const contentList = ref<AudioContent[]>([])
+const contentList = shallowRef<AudioContent[]>([])
+
+// TanStack Virtual 相关配置
+const containerRef = ref<HTMLElement>()
+
+// 创建虚拟化器实例
+const virtualizerInstance = useVirtualizer({
+  get count() {
+    return contentList.value.length
+  },
+  getScrollElement: () => containerRef.value || null,
+  estimateSize: () => 120, // 估算高度，会根据实际内容动态调整
+  overscan: 5,
+})
+
+const virtualRows = computed(() => {
+  return virtualizerInstance.value.getVirtualItems()
+})
+
+// 测量元素函数
+const measureElement = (el: unknown) => {
+  if (!el || typeof el !== 'object') {
+    return
+  }
+
+  // 处理 Vue 组件实例或 DOM 元素
+  let element: Element | null = null
+  if ('$el' in el) {
+    element = (el as any).$el
+  } else if (el instanceof Element) {
+    element = el
+  }
+
+  if (element) {
+    virtualizerInstance.value.measureElement(element)
+  }
+}
 
 const form = ref({
   search: '',
@@ -679,10 +792,11 @@ const handleClose = () => {
   activeTab.value = 0
   record.value = null
   contentList.value = []
-  activeSectionContentId.value = null
-  activeSectionContentIndex.value = null
+  leftIndex.value = null
+  rightIndex.value = null
   clearExtractTimer()
   clearExtractTimer2()
+  clearExtractAudioTimer()
   eventbus.$emit('refreshAudioList', false)
 }
 
@@ -754,14 +868,24 @@ const clearExtractTimer2 = () => {
 let extractTimer: number | null = null
 
 const clearExtractTimer = () => {
+  isExtracting.value = false
   if (extractTimer) {
     clearInterval(extractTimer)
     extractTimer = null
-    isExtracting.value = false
   }
 }
 
+/**
+ * 文案重提取(左侧内容)
+ */
 const handleExtract = async () => {
+  // 如果正在提取中，再次点击则停止
+  if (isExtracting.value) {
+    clearExtractTimer()
+    ElMessage.success('已停止文案重提取')
+    return
+  }
+
   const { status } = await reExtractApi(record.value!.id!)
   if (status) {
     ElMessage.info('文案重提取中...')
@@ -772,7 +896,7 @@ const handleExtract = async () => {
 }
 
 /**
- * 获取文案重提取内容
+ * 获取文案重提取内容（左侧）
  */
 const getExtractContent = async () => {
   if (!record.value || !record.value.id) {
@@ -782,9 +906,13 @@ const getExtractContent = async () => {
 
   try {
     const { status, info } = await extractContentApi(record.value.id)
-    if (status && info && record.value.extractResultObj) {
+    if (status) {
       ElMessage.info('文案重提取中...')
-      if (info.SUMMARY !== record.value.extractResultObj.SUMMARY) {
+      if (
+        info &&
+        info.SUMMARY &&
+        info.SUMMARY !== record.value.extractResultObj?.SUMMARY
+      ) {
         record.value.extractResultObj = info
         clearExtractTimer()
         ElMessage.success('文案重提取完成')
@@ -793,58 +921,114 @@ const getExtractContent = async () => {
   } catch (error) {
     console.error('获取提取内容失败', error)
     clearExtractTimer()
-    ElMessage.error('文案重提取失败')
   }
 }
 
-const activeSectionContentId = ref<number | null>(null)
-const activeSectionContentIndex = ref<number | null>(null)
+/**
+ * 语音重提取(右侧内容)
+ */
+let extractAudioTimer: number | null = null
+const extractAudioLoading = ref(false)
+const handleExtractAudio = async () => {
+  if (!record.value || !record.value.id) {
+    return
+  }
+
+  // 如果正在提取中，再次点击则停止
+  if (extractAudioLoading.value) {
+    clearExtractAudioTimer()
+    ElMessage.success('已停止语音重提取')
+    return
+  }
+
+  const { status } = await extractAudioApi(record.value.id)
+  if (!status) {
+    return
+  }
+  ElMessage.info('语音重提取中...')
+  clearExtractAudioTimer()
+  extractAudioLoading.value = true
+  extractAudioTimer = setInterval(fn, 3000)
+
+  async function fn() {
+    try {
+      const { status, info } = await getAudioContentApi(record.value!.id!)
+      if (status) {
+        ElMessage.info('语音重提取中...')
+        if (info && info.length && info[0].id !== contentList.value[0]?.id) {
+          ElMessage.success('语音重提取完成')
+          clearExtractAudioTimer()
+          contentList.value = info.map((item: AudioContent) => ({
+            ...item,
+            tempSpeaker: item.speaker,
+            isEditing: false,
+          }))
+        }
+      }
+    } catch (error) {
+      console.error('语音重提取失败', error)
+      clearExtractAudioTimer()
+    }
+  }
+}
+
+const clearExtractAudioTimer = () => {
+  if (extractAudioTimer) {
+    clearInterval(extractAudioTimer)
+    extractAudioTimer = null
+  }
+  extractAudioLoading.value = false
+}
+
+const leftIndex = ref<number | null>(null)
+const rightIndex = ref<number | null>(null)
 
 // 全局点击事件处理器，用于清除activeSectionContentId
 const handleGlobalClick = () => {
-  activeSectionContentId.value = null
+  leftIndex.value = null
+  rightIndex.value = null
 }
 
 const handleScrollTo = (event: Event, index: number, timeIdx?: number) => {
   if (timeIdx === void 0 || timeIdx === null) {
     return
   }
-  activeSectionContentIndex.value = index
+  leftIndex.value = index
   // 在contentList中找到最接近tidx的item
   for (let i = 0; i < contentList.value.length; i++) {
     if (contentList.value[i].timeIdx === timeIdx) {
-      activeSectionContentId.value = contentList.value[i].timeIdx
+      rightIndex.value = i
       break
     } else if (contentList.value[i].timeIdx > timeIdx) {
       if (i === 0) {
-        activeSectionContentId.value = contentList.value[i].timeIdx
+        rightIndex.value = i
       } else {
         const prevTidx = contentList.value[i - 1].timeIdx
         const lastTidx = contentList.value[i].timeIdx
         // 判断tidx最接近prevTidx还是lastTidx
         if (timeIdx - prevTidx < lastTidx - timeIdx) {
-          activeSectionContentId.value = prevTidx
+          rightIndex.value = i - 1
         } else {
-          activeSectionContentId.value = lastTidx
+          rightIndex.value = i + 1
         }
       }
       break
     }
 
-    if (i === contentList.value.length - 1 && !activeSectionContentId.value) {
-      activeSectionContentId.value = contentList.value[i].timeIdx
+    if (i === contentList.value.length - 1 && rightIndex.value == null) {
+      rightIndex.value = i
     }
   }
 
   // 阻止全局点击事件
   event?.stopPropagation()
 
-  if (activeSectionContentId.value) {
-    // 滚动到activeSectionContentId.value对应的item
-    const item = document.querySelector(`.tidx_${activeSectionContentId.value}`)
-    if (item) {
-      item.scrollIntoView({ behavior: 'smooth', block: 'center' })
-    }
+  if (rightIndex.value !== null) {
+    // 滚动到rightIndex.value对应的item
+    virtualizerInstance.value.scrollToIndex(rightIndex.value, {
+      align: 'center',
+      behavior: 'smooth',
+    })
   }
 }
 
@@ -1013,6 +1197,8 @@ onBeforeUnmount(() => {
   eventbus.$off('openRecordDialog')
   document.removeEventListener('click', handleGlobalClick)
   clearExtractTimer()
+  clearExtractTimer2()
+  clearExtractAudioTimer()
 })
 </script>
 <style lang="scss" scoped>
@@ -1021,6 +1207,13 @@ onBeforeUnmount(() => {
 }
 :deep(.el-dialog__footer) {
   display: none;
+}
+.scroller {
+  height: 100%;
+  overflow-y: auto;
+}
+.scroller-item {
+  padding: 8px 0;
 }
 .record-details-container {
   display: flex;
@@ -1063,7 +1256,7 @@ onBeforeUnmount(() => {
   .section-content {
     margin-top: 8px;
     height: calc(100% - 56px);
-    overflow-y: auto;
+    overflow: hidden;
   }
 }
 :deep(.record-cascader) {

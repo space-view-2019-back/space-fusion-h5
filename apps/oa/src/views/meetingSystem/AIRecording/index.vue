@@ -2,21 +2,31 @@
   <div class="flex h-full flex-col overflow-hidden">
     <SearchRecordBar v-model:searchForm="searchForm" />
     <RecordList :search-form="searchForm" />
-    <RecordDialog />
+
+    <!-- 使用 v-if 条件渲染 -->
+    <RecordDialog v-if="!isMobile" />
+    <RecordDialogMobile v-else />
+
     <RecordingDialog />
   </div>
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 
 import { getUserSelectList } from '@/api/sat-basic/UserModel'
 import { useMeetingSystemStore } from '@/store'
+import { useAppStore } from '@/store'
 
 import RecordDialog from './components/RecordDialog.vue'
+import RecordDialogMobile from './components/RecordDialogMobile.vue'
 import RecordingDialog from './components/RecordingDialog.vue'
 import RecordList from './components/RecordList.vue'
 import SearchRecordBar from './components/SearchRecordBar.vue'
+
+const appStore = useAppStore()
+
+const isMobile = computed(() => appStore.isMobile)
 
 /**
  * 搜索条件

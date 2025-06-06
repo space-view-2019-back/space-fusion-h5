@@ -988,6 +988,7 @@ const handleChangeJoinUser = async () => {
         notification.value?.close()
       }
       if (res.status) {
+        if (!res.info) return
         let html = ''
         res.info.forEach((item) => {
           html += `<div class="conflict-user">

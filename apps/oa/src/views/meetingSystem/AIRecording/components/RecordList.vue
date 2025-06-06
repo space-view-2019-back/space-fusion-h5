@@ -1,6 +1,11 @@
 <template>
-  <div class="flex flex-1 flex-col overflow-hidden" v-loading="tableLoading">
-    <div class="flex-1 overflow-hidden">
+  <div class="flex flex-1 flex-col overflow-hidden" v-loading="false">
+    <div
+      class="flex-1 overflow-hidden"
+      :class="{
+        'vxe-loading': tableLoading,
+      }"
+    >
       <vxe-table
         :data="filteredTableData"
         height="100%"
@@ -11,8 +16,13 @@
         header-align="center"
         @cell-click="cellClickEvent"
       >
-        <vxe-column align="center" type="seq" width="70" />
-        <vxe-column width="70">
+        <vxe-column
+          align="center"
+          v-if="!appStore.isMobile"
+          type="seq"
+          width="70"
+        />
+        <vxe-column width="70" v-if="!appStore.isMobile">
           <template #default>
             <img :src="imgPath" />
           </template>
@@ -23,9 +33,9 @@
           :show-overflow="false"
           title="主题"
           align="left"
-          width="300"
+          :minWidth="appStore.isMobile ? 120 : 300"
         />
-        <vxe-column title="关键词" min-width="300">
+        <vxe-column title="关键词" min-width="300" v-if="!appStore.isMobile">
           <template #default="{ row }">
             <div class="flex flex-wrap gap-2 overflow-y-auto p-3">
               <Tag
@@ -45,17 +55,39 @@
           title="摘要"
           align="left"
           min-width="300"
+          v-if="!appStore.isMobile"
         />
         <vxe-column
           field="createAt"
           align="center"
           title="创建时间"
           width="200"
+          v-if="!appStore.isMobile"
         />
-        <vxe-column align="center" title="转写状态" width="160">
+        <vxe-column
+          align="center"
+          title="转写状态"
+          :width="appStore.isMobile ? 100 : 160"
+        >
           <template #default="{ row }">
             <Tag v-if="row.handleEndAt" type="success">转写完成</Tag>
             <Tag v-else type="info">转写中...</Tag>
+          </template>
+        </vxe-column>
+        <vxe-column align="center" title="操作" width="100">
+          <template #default="{ row }">
+            <Popconfirm
+              title="确定删除该语音记录吗？"
+              :icon="Warning"
+              icon-color="var(--error-color)"
+              @confirm="deleteAudio(row.id)"
+            >
+              <template #reference>
+                <Button link type="danger" @click="(e) => e.stopPropagation()">
+                  删除
+                </Button>
+              </template>
+            </Popconfirm>
           </template>
         </vxe-column>
       </vxe-table>
@@ -66,8 +98,12 @@
       <Pagination
         v-model:current-page="page.currentPage"
         :page-size="page.pageSize"
+        :pager-count="appStore.isMobile ? 5 : 7"
         background
-        layout="total,prev,pager,next,sizes"
+        :size="appStore.isMobile ? 'small' : undefined"
+        :layout="
+          appStore.isMobile ? 'total,pager' : 'total,prev,pager,next,sizes'
+        "
         :total="page.total"
         @change="pageChange"
         @size-change="pageSizeChange"
@@ -77,6 +113,7 @@
 </template>
 
 <script setup lang="ts">
+import { Warning } from '@element-plus/icons-vue'
 import dayjs from 'dayjs'
 import { cloneDeep } from 'lodash-es'
 import { VxeTableEvents } from 'vxe-table'
@@ -90,15 +127,19 @@ import {
   ref,
 } from 'vue'
 
-import { Pagination, Tag } from '@monorepo/ui'
+import { ElMessage } from 'element-plus'
+
+import { Button, Pagination, Popconfirm, Tag } from '@monorepo/ui'
 
 import {
   BAiMeetingAudio,
+  deleteAudioApi,
   extractContentApi,
   getAiMeetingListApi,
   getAudioContentApi,
 } from '@/api/oa-official-manage/aiMeeting'
 import imgPath from '@/assets/images-oa/audio.png'
+import { useAppStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 
 const props = defineProps({
@@ -113,7 +154,7 @@ const props = defineProps({
     }),
   },
 })
-
+const appStore = useAppStore()
 const tableData = ref<BAiMeetingAudio[]>([])
 const tableLoading = ref(false)
 const refreshTimer = ref<number | null>(null)
@@ -132,30 +173,43 @@ const filteredTableData = computed(() => {
     // 名称过滤
     const nameMatch =
       !props.searchForm.name ||
-      (item.fileName &&
-        item.fileName
+      (item.subject &&
+        item.subject
           .toLowerCase()
           .includes(props.searchForm.name.toLowerCase()))
 
     // 日期过滤
     const startDate =
-      props.searchForm.date && props.searchForm.date.length === 2
+      props.searchForm.date && props.searchForm.date[0]
         ? dayjs(props.searchForm.date[0]).startOf('day')
         : null
     const endDate =
-      props.searchForm.date && props.searchForm.date.length === 2
+      props.searchForm.date && props.searchForm.date[1]
         ? dayjs(props.searchForm.date[1]).endOf('day')
         : null
 
-    const dateMatch =
-      !startDate ||
-      !endDate ||
-      (item.createAt &&
-        (dayjs(item.createAt).isAfter(startDate) ||
-          dayjs(item.createAt).isSame(startDate, 'day')) &&
-        (dayjs(item.createAt).isBefore(endDate) ||
-          dayjs(item.createAt).isSame(endDate, 'day')))
+    let dateMatch = true
 
+    // 如果开始日期和结束日期都为空，则不进行日期过滤
+    if (!startDate && !endDate) {
+      dateMatch = true
+    }
+    // 如果开始日期为空，则根据结束日期过滤
+    else if (!startDate) {
+      dateMatch = dayjs(item.createAt).isBefore(endDate)
+    }
+    // 如果结束日期为空，则根据开始日期过滤
+    else if (!endDate) {
+      dateMatch = dayjs(item.createAt).isAfter(startDate)
+    }
+    // 如果开始日期和结束日期都不为空，则根据开始日期和结束日期过滤
+    else {
+      dateMatch =
+        dayjs(item.createAt).isAfter(startDate) &&
+        dayjs(item.createAt).isBefore(endDate)
+    }
+
+    // 同时满足名称匹配和日期匹配条件
     return nameMatch && dateMatch
   })
 })
@@ -190,9 +244,21 @@ const fetchData = async () => {
   }
 }
 
+const deleteAudio = async (id: string) => {
+  const { status } = await deleteAudioApi(id)
+  if (status) {
+    ElMessage.success('删除成功')
+    await fetchData()
+  }
+}
+
 const cellClickEvent: VxeTableEvents.CellClick<BAiMeetingAudio> = async ({
   row,
+  column,
 }) => {
+  if (column.title === '操作') {
+    return
+  }
   tableLoading.value = true
   try {
     // 获取语音原文内容

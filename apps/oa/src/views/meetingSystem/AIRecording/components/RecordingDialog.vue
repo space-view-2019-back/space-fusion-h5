@@ -19,24 +19,24 @@
           开始记录
         </Button>
       </div>
-      <div v-else class="flex h-full w-full flex-col gap-6 overflow-y-auto p-4">
-        <!-- 显示录音文字 recordLivst -->
-        <!-- <div
-          v-for="(item, index) in recordList"
-          v-auto-animate
-          :key="index"
-          :id="item.time"
+      <template v-else>
+        <div
+          class="flex h-[calc(100%-280px)] w-full flex-col gap-6 overflow-y-auto p-4"
         >
-          <div class="mb-2 flex items-center gap-2">
-            <span>发言人</span>
-            <span>{{ item.time }}</span>
+          <Bubble.List :items="messages" />
+        </div>
+        <div
+          class="mb-[20px] h-[260px] w-[480px] overflow-y-auto rounded border border-(--border-color)"
+        >
+          <div class="mb-2 text-center text-base text-(--error-color)">
+            blob日志（开发功能测试）
           </div>
-          <div class="rounded-lg bg-(--primary-color-9) p-4 text-base">
-            {{ item.text }}
+          <div v-for="item in logList" :key="item" class="mb-2 text-center">
+            {{ item }}
           </div>
-        </div> -->
-        <Bubble.List :items="messages" />
-      </div>
+        </div>
+      </template>
+
       <template #footer>
         <div class="flex items-center gap-4">
           <RecordingIcon class="mr-3" :is-recording="status === 'recording'" />
@@ -45,29 +45,71 @@
             <div v-else-if="status === 'pause'">录音已暂停</div>
             <div>{{ recordTime }}</div>
           </div>
-          <Tooltip placement="top" content="结束录音">
+          <!-- 移动端 -->
+          <template v-if="isMobile">
             <Button @click="handleStop" :disabled="status === 'stop'">
               <SvgIcon icon-class="stop" color="var(--error-color)" size="16" />
             </Button>
-          </Tooltip>
-          <Tooltip placement="top" content="继续录音" v-if="status === 'pause'">
-            <Button class="!w-[48px]" @click="handleResume">
+            <Button
+              v-if="status === 'pause'"
+              class="!w-[48px]"
+              @click="handleResume"
+            >
               <SvgIcon
                 icon-class="record"
                 color="var(--primary-color)"
                 size="16"
               />
             </Button>
-          </Tooltip>
-          <Tooltip
-            placement="top"
-            content="暂停录音"
-            v-if="status === 'recording'"
-          >
-            <Button class="!w-[48px]" @click="handlePause">
-              <SvgIcon icon-class="pause-screen" color="var(--primary-color)" />
+            <Button
+              v-if="status === 'recording'"
+              class="!w-[48px]"
+              @click="handlePause"
+            >
+              <SvgIcon
+                icon-class="pause-screen"
+                size="16"
+                color="var(--primary-color)"
+              />
             </Button>
-          </Tooltip>
+          </template>
+          <!-- PC -->
+          <template v-else>
+            <Tooltip placement="top" content="结束录音">
+              <Button @click="handleStop" :disabled="status === 'stop'">
+                <SvgIcon
+                  icon-class="stop"
+                  color="var(--error-color)"
+                  size="16"
+                />
+              </Button>
+            </Tooltip>
+            <Tooltip
+              placement="top"
+              content="继续录音"
+              v-if="status === 'pause'"
+            >
+              <Button class="!w-[48px]" @click="handleResume">
+                <SvgIcon
+                  icon-class="record"
+                  color="var(--primary-color)"
+                  size="16"
+                />
+              </Button>
+            </Tooltip>
+            <Tooltip
+              placement="top"
+              content="暂停录音"
+              v-if="status === 'recording'"
+            >
+              <Button class="!w-[48px]" @click="handlePause">
+                <SvgIcon
+                  icon-class="pause-screen"
+                  color="var(--primary-color)"
+                />
+              </Button>
+            </Tooltip>
+          </template>
         </div>
       </template>
     </Dialog>
@@ -79,18 +121,28 @@ import { User } from '@element-plus/icons-vue'
 import { Bubble, BubbleProps } from 'ant-design-x-vue'
 import dayjs from 'dayjs'
 
-import { h, onBeforeMount, onBeforeUnmount, onMounted, ref } from 'vue'
+import {
+  computed,
+  h,
+  onBeforeMount,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+} from 'vue'
 
 import { ElMessage, ElMessageBox } from 'element-plus'
 
 import { getToken } from '@monorepo/auth'
 import { Button, Dialog, Tooltip } from '@monorepo/ui'
 
+import { useAppStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 import { jsRecorder } from '@/utils/record.js'
 
 import RecordingIcon from './RecordingIcon.vue'
 
+const appStore = useAppStore()
+const isMobile = computed(() => appStore.isMobile)
 const status = ref<'recording' | 'pause' | 'stop'>('stop')
 const websocket = ref<WebSocket | null>(null)
 const recStart = ref<any>(null)
@@ -119,11 +171,17 @@ const messages = ref<BubbleProps[]>([
   },
 ])
 
+const logList = ref<string[]>([])
+
 onBeforeMount(() => {
   // 使用 jsRecorder 创建一个对象并进行解构操作
   const callback = (blob: any, encTime: any) => {
     //发送音频blob
     if (websocket.value && status.value === 'recording') {
+      if (logList.value.length > 5) {
+        logList.value.shift()
+      }
+      logList.value.push(dayjs().format('HH:mm:ss.SSS'))
       websocket.value.send(blob)
     }
   }
@@ -208,6 +266,7 @@ const handleRecording = () => {
     .catch((error) => {
       status.value = 'stop'
       clearTimer()
+      console.log(error)
       ElMessage.error('麦克风未打开！')
       // 麦克风未打开
       console.info('无法打开麦克风。异常信息:' + (error.code || error.name))
@@ -218,8 +277,9 @@ const asrWebSocket = () => {
   //使用后端提供的地址
   const token = getToken()!
   // 开发环境ws,生产环境wss
-  const protocol = import.meta.env.VITE_APP_ENV === 'development' ? 'ws' : 'wss'
-  const url = `${protocol}://${import.meta.env.VITE_APP_WEBSOCKET_URL}/sf-api/socket/office-audio?auth=${encodeURIComponent(token)}`
+  const isDev = import.meta.env.VITE_APP_ENV === 'development'
+  const protocol = isDev ? 'ws' : 'wss'
+  const url = `${protocol}://${import.meta.env.VITE_APP_WEBSOCKET_URL}${isDev ? '' : '/sf-api'}/socket/office-audio?auth=${encodeURIComponent(token)}`
 
   //new 一个websocket
   websocket.value = new WebSocket(url)
@@ -230,6 +290,7 @@ const asrWebSocket = () => {
   }
   // 客户端接收服务端返回的数据
   websocket.value.onmessage = (evt) => {
+    console.log('接收消息', evt)
     if (evt.data) {
       const obj = JSON.parse(evt.data)
       // console.log('websocket-asr返回的数据：', obj)
@@ -254,7 +315,9 @@ const asrWebSocket = () => {
   }
   websocket.value.onerror = (evt) => {
     console.error('websocket-asr错误：', evt)
-    // todo 重连机制触发
+    ElMessage.error('websocket连接错误，请刷新页面重试')
+    // 关闭录音
+    closeWebsocket()
   }
   // 关闭连接
   websocket.value.onclose = (evt) => {
