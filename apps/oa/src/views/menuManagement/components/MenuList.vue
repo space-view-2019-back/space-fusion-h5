@@ -97,7 +97,7 @@
                 placement="top"
                 v-auth="['新增或更新菜单', route]"
               >
-                <Button text class="menu-btn" @click.stop="handleLayout(item)">
+                <Button link class="menu-btn" @click.stop="handleLayout(item)">
                   <svg-icon
                     :icon-class="layoutTypeMaps[item.layoutType]"
                     size="16px"
@@ -110,7 +110,7 @@
                 placement="top"
                 v-auth="['新增或更新菜单', route]"
               >
-                <Button text class="menu-btn" @click.stop="handlePubFlag(item)">
+                <Button link class="menu-btn" @click.stop="handlePubFlag(item)">
                   <svg-icon
                     :icon-class="item.pubFlag ? 'unlock' : 'lock'"
                     size="16px"
@@ -123,7 +123,7 @@
                 v-auth="['新增或更新菜单', route]"
               >
                 <Button
-                  text
+                  link
                   class="menu-btn"
                   @click.stop="handlefuncType(item)"
                 >

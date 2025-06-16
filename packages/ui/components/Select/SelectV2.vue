@@ -224,7 +224,7 @@ interface Props {
   /**
    * 标签类型
    */
-  tagType?: 'success' | 'info' | 'warning' | 'danger'
+  tagType?: 'success' | 'info' | 'warning' | 'danger' | 'primary'
   /**
    * 是否触发表单验证
    */

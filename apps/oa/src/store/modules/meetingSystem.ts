@@ -42,14 +42,14 @@ export const useMeetingSystemStore = defineStore('meetingSystem', () => {
     })
   }
 
-  const meetingList = ref<MeetingRoomItemTransform[]>([])
-  const setMeetingList = (data: MeetingRoomItemTransform[]) => {
-    meetingList.value = data
+  const meetingRoomList = ref<MeetingRoomItemTransform[]>([])
+  const setMeetingRoomList = (data: MeetingRoomItemTransform[]) => {
+    meetingRoomList.value = data
   }
 
   const updateMeetingVoList = (list: MeetingVo[]) => {
     list.forEach((item) => {
-      const findRoom = meetingList.value.find(
+      const findRoom = meetingRoomList.value.find(
         (i) => i.id === item.meetingRoomId
       )
       if (findRoom) {
@@ -94,8 +94,8 @@ export const useMeetingSystemStore = defineStore('meetingSystem', () => {
     setDepartmentList,
     userNicknameMap,
     setUserNicknameMap,
-    meetingList,
-    setMeetingList,
+    meetingRoomList,
+    setMeetingRoomList,
     updateMeetingVoList,
     currentMeetingRoomId,
     setCurrentMeetingRoomId,

@@ -84,28 +84,13 @@ export interface queryAuthedParamGroupItem {
 }
 
 export interface userInfoRES {
-  id: string
-  userId: string
   avatar: string
-  username: string
-  nickname: string
-  password: string
-  gender: number
-  source: string
-  mobile: string
-  telephone: string
-  email: string
+  commonUser: boolean
   department: string
   position: string
-  createTime: string
-  lastLoginTime: string
-  status: number
-  satellites: string
-  roleIds: string[]
-  menuTrees: MenuTree[]
-  menuResources: MenuResource[]
-  routers: Router[]
-  onLine: boolean
+  systems: string[]
+  userId: string
+  username: string
 }
 
 interface Router {

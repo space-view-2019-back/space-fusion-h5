@@ -13,7 +13,13 @@
     >
       <div class="flex flex-1 flex-col items-start justify-start gap-0.5">
         <div class="self-stretch text-sm tracking-wide text-(--text-primary)">
-          {{ userStore.userInfo?.username || '未知用户' }}
+          <span>{{ userStore.userInfo?.username || '未知用户' }}</span>
+          <span
+            v-if="!userStore.userInfo?.commonUser"
+            class="text-xs text-(--primary-color)"
+          >
+            （管理员）
+          </span>
         </div>
         <div
           class="min-w-14 self-stretch text-xs tracking-wide whitespace-nowrap text-(--text-regular)"

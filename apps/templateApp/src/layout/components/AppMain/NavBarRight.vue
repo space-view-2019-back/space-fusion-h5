@@ -103,7 +103,13 @@
               <span
                 class="ml-2 truncate text-xs whitespace-nowrap text-(--text-primary)"
               >
-                {{ userStore.userInfo?.username || '未知用户' }}
+                <span>{{ userStore.userInfo?.username || '未知用户' }}</span>
+                <span
+                  v-if="!userStore.userInfo?.commonUser"
+                  class="text-(--primary-color)"
+                >
+                  （管理员）
+                </span>
               </span>
             </div>
             <div
@@ -119,20 +125,29 @@
             color="var(--icon-primary)"
             size="14px"
           />
-          <span>退出系统</span>
+          <span class="ml-2">退出系统</span>
         </Button>
       </template>
       <template #reference>
-        <img
-          v-if="userStore.userInfo?.avatar"
-          :src="userStore.userInfo?.avatar"
-          class="h-9 w-9 cursor-pointer rounded-full"
-        />
-        <div
-          v-else
-          class="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-(--primary-color) font-bold text-(--text-white)"
-        >
-          {{ userStore.userInfo?.username?.slice(0, 1) }}
+        <div class="relative">
+          <img
+            v-if="userStore.userInfo?.avatar"
+            :src="userStore.userInfo?.avatar"
+            class="h-9 w-9 cursor-pointer rounded-full"
+          />
+          <div
+            v-else
+            class="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-(--primary-color) font-bold text-(--text-white)"
+          >
+            {{ userStore.userInfo?.username?.slice(0, 1) }}
+          </div>
+          <div
+            v-if="!userStore.userInfo?.commonUser"
+            class="absolute -right-[2px] -bottom-[2px] h-3 w-3 rounded-full"
+            :class="{
+              'bg-[#279bd8]': !userStore.userInfo?.commonUser,
+            }"
+          ></div>
         </div>
       </template>
     </Popover>

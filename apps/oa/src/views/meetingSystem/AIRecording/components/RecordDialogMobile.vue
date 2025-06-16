@@ -5,6 +5,7 @@
       fullscreen
       :close-on-click-modal="false"
       @close="handleClose"
+      destroy-on-close
     >
       <template #header>
         <div
@@ -39,7 +40,6 @@
             plain
             size="small"
             class="ml-auto"
-            :disabled="!record?.handleEndAt"
             v-if="activeTab === 0"
           >
             <el-icon :class="{ 'is-loading': isExtracting }">
@@ -108,9 +108,7 @@
                   :class="{
                     active: leftIndex === index,
                   }"
-                  @click.stop="
-                    (event) => handleScrollTo(event, index, point.timeIdx)
-                  "
+                  @click.stop="(event) => handleScrollTo(event, index, point)"
                 >
                   <div class="text-xs text-(--text-regular)">
                     {{ point.TIME }}
@@ -155,9 +153,7 @@
                 :class="{
                   active: leftIndex === index,
                 }"
-                @click.stop="
-                  (event) => handleScrollTo(event, index, insight.timeIdx)
-                "
+                @click.stop="(event) => handleScrollTo(event, index, insight)"
               >
                 <div>
                   <span class="insight-user">{{ insight.USER }}</span>
@@ -190,9 +186,7 @@
                 :class="{
                   active: leftIndex === index,
                 }"
-                @click.stop="
-                  (event) => handleScrollTo(event, index, action.timeIdx)
-                "
+                @click.stop="(event) => handleScrollTo(event, index, action)"
               >
                 {{ action.ITEM }}
               </div>
@@ -206,6 +200,7 @@
               ref="containerRef"
               class="virtual-container"
               style="height: 100%; overflow: auto"
+              @scroll="handleManualScroll"
             >
               <div
                 :style="{
@@ -269,6 +264,10 @@
                       <Button
                         type="primary"
                         size="small"
+                        :disabled="
+                          contentList[virtualRow.index].speaker ===
+                          contentList[virtualRow.index].tempSpeaker
+                        "
                         @click="
                           handleReplaceUser(contentList[virtualRow.index])
                         "
@@ -277,6 +276,10 @@
                       </Button>
                       <Button
                         size="small"
+                        :disabled="
+                          contentList[virtualRow.index].speaker ===
+                          contentList[virtualRow.index].tempSpeaker
+                        "
                         @click="
                           handleReplaceAllUser(contentList[virtualRow.index])
                         "
@@ -303,6 +306,7 @@
                     @focus="(e) => handleFocus(e)"
                     @blur.capture="(e) => handleBlur(e)"
                     v-html="contentList[virtualRow.index]?.content"
+                    @click="setAudioTime(contentList[virtualRow.index].time)"
                   ></div>
                 </div>
               </div>
@@ -310,6 +314,27 @@
           </div>
         </div>
       </div>
+      <template #footer>
+        <!-- 底部播放条，用来播放音频流 -->
+        <div class="-mx-4 flex h-[32px] items-center rounded-lg px-4">
+          <audio
+            ref="audioRef"
+            controls
+            v-if="record?.filePath"
+            :autoplay="false"
+            name="media"
+            class="w-full"
+            style="height: 32px"
+            @timeupdate="handleTimeUpdate"
+          >
+            <source :src="record?.filePath" />
+            您的浏览器不支持audio元素，推荐使用Chrome浏览器。
+          </audio>
+          <div v-else class="flex h-full w-full items-center justify-center">
+            <div class="text-(--text-regular)">暂无音频文件</div>
+          </div>
+        </div>
+      </template>
     </Dialog>
   </div>
 </template>
@@ -318,16 +343,9 @@
 import { Download, Refresh } from '@element-plus/icons-vue'
 import { useVirtualizer } from '@tanstack/vue-virtual'
 
-import {
-  computed,
-  onBeforeUnmount,
-  onMounted,
-  ref,
-  shallowRef,
-  watch,
-} from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
-import { CascaderValue, ElMessage, FormInstance } from 'element-plus'
+import { CascaderValue, ElMessage } from 'element-plus'
 
 import { Button, Cascader, Dialog } from '@monorepo/ui'
 import { sleep } from '@monorepo/utils'
@@ -335,8 +353,11 @@ import { sleep } from '@monorepo/utils'
 import {
   AudioContent,
   BAiMeetingAudio,
+  ExtractActionItemDTO,
   extractAudioApi,
+  ExtractChapterOverviewDTO,
   extractContentApi,
+  ExtractImportantInsightDTO,
   getAudioContentApi,
   reExtractApi,
   updateContentApi,
@@ -351,6 +372,7 @@ const MSStore = useMeetingSystemStore()
 
 const visible = ref(false)
 const isExtracting = ref(false)
+const audioRef = ref<HTMLAudioElement>()
 
 /**
  * 会议记录，总结性的
@@ -363,7 +385,13 @@ const activeTab = ref(0)
 /**
  * 语音原文内容
  */
-const contentList = shallowRef<AudioContent[]>([])
+const contentList = ref<AudioContent[]>([])
+
+// 是否手动滚动原文
+const isManualScroll = ref(false)
+
+// 手动滚动定时器
+let manualScrollTimer: number | null = null
 
 const form = ref({
   search: '',
@@ -528,6 +556,7 @@ const handleClose = () => {
   clearExtractTimer()
   clearExtractTimer2()
   clearExtractAudioTimer()
+  clearManualScrollTimer()
   eventbus.$emit('refreshAudioList', false)
 }
 
@@ -539,12 +568,23 @@ const openRecordDialog = async (r: {
 }) => {
   visible.value = true
   record.value = r.row
-  contentList.value = r.audioContent.map((item: AudioContent) => ({
-    ...item,
-    tempSpeaker: item.speaker,
-    isEditing: false,
-  }))
-  if (!record.value.extractResultObj?.SUMMARY) {
+  contentList.value = r.audioContent.map((item: AudioContent) => {
+    // 正则匹配如果是S0、S1等S加数字开头的，则把S替换为发言人
+    const processedSpeaker =
+      item.speaker?.replace(/^S(\d+)$/, '发言人$1') || item.speaker
+    return {
+      ...item,
+      speaker: processedSpeaker,
+      tempSpeaker: processedSpeaker,
+      isEditing: false,
+    }
+  })
+  nextTick(() => {
+    virtualizerInstance.value.scrollToIndex(0, {
+      align: 'start',
+    })
+  })
+  if (!record.value.aiExtractAt) {
     // 如果没有转写完成
     clearExtractTimer2()
     ElMessage.info('语音转写中...')
@@ -661,10 +701,19 @@ const handleGlobalClick = () => {
 const handleScrollTo = async (
   event: Event,
   index: number,
-  timeIdx?: number
+  item:
+    | ExtractChapterOverviewDTO
+    | ExtractImportantInsightDTO
+    | ExtractActionItemDTO
 ) => {
+  const { timeIdx, TIME: time } = item
+
   if (timeIdx === void 0 || timeIdx === null) {
     return
+  }
+  isManualScroll.value = false
+  if (time) {
+    setAudioTime(time)
   }
 
   activeTab.value = 1
@@ -702,7 +751,7 @@ const handleScrollTo = async (
   if (rightIndex.value !== null) {
     // 滚动到rightIndex.value对应的item
     virtualizerInstance.value.scrollToIndex(rightIndex.value, {
-      align: 'center',
+      align: 'start',
       behavior: 'smooth',
     })
   }
@@ -771,6 +820,9 @@ const handleCascaderChange = (e: CascaderValue[], item: AudioContent) => {
 }
 
 const handleReplaceUser = async (item: AudioContent) => {
+  if (item.speaker === item.tempSpeaker) {
+    return
+  }
   const params = {
     id: item.id!,
     audioId: item.audioId,
@@ -787,12 +839,16 @@ const handleReplaceUser = async (item: AudioContent) => {
 
 const contentListLoading = ref(false)
 const handleReplaceAllUser = async (item: AudioContent) => {
+  if (item.speaker === item.tempSpeaker) {
+    return
+  }
   contentListLoading.value = true
   try {
+    const srcData = item.tempSpeaker.replace('发言人', 'S')
     const params = {
       id: item.id!,
       audioId: item.audioId,
-      srcData: item.tempSpeaker,
+      srcData: srcData,
       tarData: item.speaker,
       type: UpdateContentTypeEnum.REPLACE_ALL_USER,
     } as UpdateContentDTO
@@ -957,6 +1013,93 @@ const clearExtractAudioTimer = () => {
   extractAudioLoading.value = false
 }
 
+/**
+ * 清除手动滚动定时器
+ */
+const clearManualScrollTimer = () => {
+  if (manualScrollTimer) {
+    clearTimeout(manualScrollTimer)
+    manualScrollTimer = null
+  }
+}
+
+/**
+ * 处理手动滚动事件
+ */
+const handleManualScroll = () => {
+  // 设置手动滚动标志为true
+  isManualScroll.value = true
+
+  // 清除之前的定时器
+  clearManualScrollTimer()
+
+  // 8秒后设置为false
+  manualScrollTimer = setTimeout(() => {
+    isManualScroll.value = false
+    manualScrollTimer = null
+  }, 8 * 1000)
+}
+
+/**
+ * 音频时间更新事件处理器
+ * @param event 时间更新事件
+ */
+const handleTimeUpdate = (event: Event) => {
+  const audio = event.target as HTMLAudioElement
+  if (!audio) return
+
+  const currentPlayTime = Math.floor(audio.currentTime)
+  // 获取时分秒
+  const seconds = currentPlayTime % 60
+  const minutes = Math.floor(currentPlayTime / 60) % 60
+  const hours = Math.floor(currentPlayTime / 3600)
+  const timeIdx = hours * 10000 + minutes * 100 + seconds
+
+  let findIndex = -1
+  contentList.value.find((e, index) => {
+    if (index < contentList.value.length - 1) {
+      if (
+        e.timeIdx <= timeIdx &&
+        contentList.value[index + 1].timeIdx > timeIdx
+      ) {
+        findIndex = index
+        return true
+      }
+    } else {
+      findIndex = index
+      return true
+    }
+    return false
+  })
+
+  // 查找匹配的原文条目
+
+  if (findIndex !== -1) {
+    // 更新高亮的条目
+    rightIndex.value = findIndex
+
+    if (isManualScroll.value) {
+      return
+    }
+    // 滚动到对应位置
+    virtualizerInstance.value.scrollToIndex(findIndex, {
+      align: 'start',
+      behavior: 'smooth',
+    })
+  }
+}
+
+const setAudioTime = (time: string) => {
+  if (audioRef.value) {
+    audioRef.value.currentTime = timeStrToSeconds(time)
+  }
+}
+
+const timeStrToSeconds = (timeStr: string): number => {
+  const [hours, minutes, seconds] = timeStr.split(':').map(Number)
+  return hours * 3600 + minutes * 60 + seconds
+}
+
 onMounted(() => {
   eventbus.$on('openRecordDialog', openRecordDialog)
   document.addEventListener('click', handleGlobalClick)
@@ -967,6 +1110,7 @@ onBeforeUnmount(() => {
   clearExtractTimer()
   clearExtractTimer2()
   clearExtractAudioTimer()
+  clearManualScrollTimer()
 })
 </script>
 <style lang="scss" scoped>
@@ -974,14 +1118,11 @@ onBeforeUnmount(() => {
   padding: 4px 16px;
 }
 :deep(.el-dialog__footer) {
-  display: none;
+  padding-top: 4px;
 }
-.scroller {
-  height: 100%;
-  width: 100%;
-}
+
 .record-details-container {
-  height: calc(100vh - 78px);
+  height: calc(100vh - 108px);
   overflow: hidden;
   width: 100%;
   background-color: var(--bg-page);
@@ -1020,11 +1161,13 @@ onBeforeUnmount(() => {
 }
 :deep(.record-cascader) {
   .el-input {
-    width: 72px;
+    width: 76px;
     --el-input-placeholder-color: var(--primary-color);
     .el-input__wrapper {
       border: none;
       box-shadow: none;
+      background-color: transparent;
+      padding: 0 2px;
       .el-input__inner {
         color: var(--primary-color);
       }
@@ -1059,13 +1202,13 @@ onBeforeUnmount(() => {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
-  padding: 16px 0;
+  padding: 8px 0 0;
 }
 
 .keyword-tag {
   background-color: var(--primary-color-9);
   color: var(--primary-color);
-  padding: 4px 6px;
+  padding: 4px;
   border-radius: 2px;
   font-size: var(--text-12);
 }
@@ -1075,7 +1218,7 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 0;
   border-bottom: 1px solid var(--border-light);
-  margin-bottom: 20px;
+  margin-bottom: 8px;
 }
 
 .nav-tab {

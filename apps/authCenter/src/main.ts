@@ -15,70 +15,144 @@ import App from './App.vue'
 import router from './router'
 import { useUserStore } from './store'
 
+// 创建应用实例
 const app = createApp(App)
-app.use(setupPlugins).use(IconsPlugin)
 
-// 判断是否在钉钉环境中
-const isInDingTalk = DD.env.platform !== 'notInDingTalk'
-
-// 如果不在钉钉环境中，动态加载reCAPTCHA并注册VueReCaptcha插件
-if (!isInDingTalk) {
-  // 动态加载reCAPTCHA脚本
-  const loadReCaptcha = () => {
-    return new Promise<void>((resolve) => {
-      const script = document.createElement('script')
-      script.src =
-        'https://www.recaptcha.net/recaptcha/api.js?render=6LdNmkcqAAAAAEJJEx5e1331tfToVfi0A0nUJVTC'
-      script.async = true
-      script.defer = true
-      script.onload = () => resolve()
-      document.head.appendChild(script)
-    })
-  }
-
-  // 加载reCAPTCHA并注册VueReCaptcha插件
+/**
+ * 异步初始化应用
+ */
+async function initializeApp() {
   try {
-    loadReCaptcha().then(async () => {
-      const { VueReCaptcha } = await import('vue-recaptcha-v3')
-      app.use(VueReCaptcha, {
-        siteKey: '6LdNmkcqAAAAAEJJEx5e1331tfToVfi0A0nUJVTC',
-        loaderOptions: {
-          useRecaptchaNet: true,
-          autoHideBadge: true,
-        },
-      })
-    })
+    // 判断是否在钉钉环境中
+    const isInDingTalk = DD.env.platform !== 'notInDingTalk'
+
+    // 如果不在钉钉环境中，异步加载reCAPTCHA
+    if (!isInDingTalk) {
+      await loadReCaptchaPlugin()
+    }
+
+    // 安装基础插件
+    app.use(setupPlugins).use(IconsPlugin)
+
+    // 处理URL参数
+    handleUrlParams()
+
+    // 挂载应用
+    app.mount('#app')
   } catch (error) {
-    console.error('reCAPTCHA加载失败:', error)
+    console.error('应用初始化失败:', error)
+    // 即使reCAPTCHA加载失败，也要挂载应用
+    app.use(setupPlugins).use(IconsPlugin)
+    handleUrlParams()
+    app.mount('#app')
   }
 }
 
 /**
- * 处理URL参数
+ * 加载reCAPTCHA插件
  */
-let urlParams = new URLSearchParams(window.location.search)
-let redirectUrl = urlParams.get('redirect')
-let isLogout = urlParams.get('isLogout')
-let systemId = ''
+async function loadReCaptchaPlugin() {
+  try {
+    // 加载reCAPTCHA脚本
+    await loadReCaptchaScript()
+
+    // 动态导入并注册VueReCaptcha插件
+    const { VueReCaptcha } = await import('vue-recaptcha-v3')
+    app.use(VueReCaptcha, {
+      siteKey: '6LdNmkcqAAAAAEJJEx5e1331tfToVfi0A0nUJVTC',
+      loaderOptions: {
+        useRecaptchaNet: true,
+        autoHideBadge: true,
+      },
+    })
+  } catch (error) {
+    console.warn('reCAPTCHA加载失败，将跳过验证码功能:', error)
+  }
+}
+
+/**
+ * 加载reCAPTCHA脚本
+ */
+function loadReCaptchaScript(): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const script = document.createElement('script')
+    script.src =
+      'https://www.recaptcha.net/recaptcha/api.js?render=6LdNmkcqAAAAAEJJEx5e1331tfToVfi0A0nUJVTC'
+    script.async = true
+    script.defer = true
+    script.onload = () => resolve()
+    script.onerror = () => reject(new Error('reCAPTCHA脚本加载失败'))
+    document.head.appendChild(script)
+  })
+}
+
+/**
+ * 处理URL参数和登出逻辑
+ */
+function handleUrlParams() {
+  const urlParams = new URLSearchParams(window.location.search)
+  const redirectUrl = urlParams.get('redirect')
+  const isLogout = urlParams.get('isLogout')
+  const systemId = urlParams.get('systemId') || ''
+
+  // 处理登出逻辑
+  if (isLogout) {
+    clearToken()
+    // 移除URL中的isLogout参数
+    urlParams.delete('isLogout')
+    const newUrl =
+      window.location.pathname +
+      (urlParams.toString() ? `?${urlParams.toString()}` : '')
+    window.history.replaceState({}, document.title, newUrl)
+  }
+
+  // 处理重定向逻辑
+  if (redirectUrl && getToken()) {
+    handleRedirect(redirectUrl, systemId)
+  }
+
+  // 监听页面可见性变化
+  setupVisibilityListener()
+}
 
 /**
  * 处理重定向到目标URL
  */
-function redirectToTargetWithToken() {
+function handleRedirect(redirectUrl: string, systemId: string) {
   const token = getToken()
-  if (!token || !redirectUrl) return false
+  if (!token) return
 
   try {
     const targetUrl = new URL(decodeURIComponent(redirectUrl))
     const separator = targetUrl.href.includes('?') ? '&' : '?'
-    window.location.href =
+    const redirectTarget =
       `${targetUrl.href}${separator}token=${encodeURIComponent(token)}` +
       (systemId ? `&systemId=${systemId}` : '')
-    return true
+
+    window.location.href = redirectTarget
   } catch (error) {
     console.error('重定向URL无效:', error)
-    return false
   }
+}
+
+/**
+ * 设置页面可见性监听器
+ */
+function setupVisibilityListener() {
+  document.addEventListener('visibilitychange', async () => {
+    const urlParams = new URLSearchParams(window.location.search)
+    const redirectUrl = urlParams.get('redirect')
+    const isLogout = urlParams.get('isLogout')
+    const systemId = urlParams.get('systemId') || ''
+
+    if (isLogout || document.visibilityState !== 'visible') return
+
+    if (redirectUrl && systemId && getToken()) {
+      handleRedirect(redirectUrl, systemId)
+    } else {
+      await handleUserRouting()
+    }
+  })
 }
 
 /**
@@ -101,52 +175,5 @@ async function handleUserRouting() {
   }
 }
 
-/**
- * 处理应用初始化
- */
-function initializeApp() {
-  // 如果存在重定向URL且用户已登录，尝试重定向
-  if (redirectUrl && getToken()) {
-    if (!redirectToTargetWithToken()) {
-      // 如果token无效或重定向失败，正常挂载应用
-      app.mount('#app')
-    }
-  } else {
-    // 正常启动应用
-    app.mount('#app')
-  }
-}
-
-// 处理登出逻辑
-if (isLogout) {
-  clearToken()
-  // 移除URL中的isLogout参数
-  urlParams.delete('isLogout')
-  window.history.replaceState(
-    {},
-    document.title,
-    window.location.pathname +
-      (urlParams.toString() ? `?${urlParams.toString()}` : '')
-  )
-}
-
-// 监听页面可见性变化
-document.addEventListener('visibilitychange', async () => {
-  urlParams = new URLSearchParams(window.location.search)
-  redirectUrl = urlParams.get('redirect')
-  isLogout = urlParams.get('isLogout')
-  systemId = urlParams.get('systemId') || ''
-
-  if (isLogout) return
-
-  if (document.visibilityState === 'visible') {
-    if (redirectUrl && systemId && getToken()) {
-      redirectToTargetWithToken()
-    } else {
-      await handleUserRouting()
-    }
-  }
-})
-
-// 初始化应用
+// 启动应用
 initializeApp()

@@ -52,7 +52,7 @@ const appStore = useAppStore()
 const MSStore = useMeetingSystemStore()
 
 const roomList = computed(() => {
-  return MSStore.meetingList
+  return MSStore.meetingRoomList
 })
 
 const getRoomList = async () => {
@@ -71,7 +71,7 @@ const getRoomList = async () => {
       meetingRoomDeviceIds: JSON.parse(item.meetingRoomDeviceIds || '[]'),
       serviceStaffUserIds: JSON.parse(item.serviceStaffUserIds || '[]'),
     }))
-    MSStore.setMeetingList(list)
+    MSStore.setMeetingRoomList(list)
   }
 }
 getRoomList()

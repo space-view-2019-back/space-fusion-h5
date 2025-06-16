@@ -90,12 +90,12 @@
         <!-- 进度条 -->
         <div class="mb-[20px] h-[8px] w-full">
           <Progress
-            :percentage="Number(Number(data.progress || 0 * 100).toFixed(2))"
+            :percentage="Number(Number((data.progress || 0) * 100).toFixed(2))"
             status="success"
             class="file-progress-bar"
           >
             <div class="text-right text-xs">
-              {{ Number(Number(data.progress || 0 * 100).toFixed(2)) }}%
+              {{ Number(Number((data.progress || 0) * 100).toFixed(2)) }}%
             </div>
           </Progress>
         </div>

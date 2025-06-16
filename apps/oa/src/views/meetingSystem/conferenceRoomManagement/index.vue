@@ -20,7 +20,7 @@ import { computed, ref } from 'vue'
 
 import { listMeetingDeviceConfigApi } from '@/api/oa-official-manage/meetingCommom'
 import { getUserSelectList } from '@/api/sat-basic/UserModel'
-import { useAppStore, useMeetingSystemStore, useUserStore } from '@/store'
+import { useMeetingSystemStore, useUserStore } from '@/store'
 import ConferenceDetails from '@/views/meetingSystem/conferenceManagement/components/ConferenceDetails.vue'
 import InitiateConference from '@/views/meetingSystem/conferenceManagement/components/InitiateConference.vue'
 
@@ -32,13 +32,12 @@ import VirtualConferenceRoomList from './components/VirtualConferenceRoomList.vu
 const userStore = useUserStore()
 const MSStore = useMeetingSystemStore()
 const userId = computed(() => userStore.userInfo!.userId)
-const appStore = useAppStore()
 
 /**
  * 会议室列表
  */
 const roomList = computed(() => {
-  return MSStore.meetingList
+  return MSStore.meetingRoomList
 })
 
 /**

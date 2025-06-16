@@ -187,7 +187,7 @@
           >
             <span>上传文件</span>
 
-            <Button size="small" text circle @click="uploadVisible = false">
+            <Button size="small" link circle @click="uploadVisible = false">
               <el-icon><Close /></el-icon>
             </Button>
           </div>

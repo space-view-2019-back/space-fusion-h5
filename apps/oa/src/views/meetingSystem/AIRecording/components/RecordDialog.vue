@@ -5,30 +5,22 @@
       fullscreen
       :close-on-click-modal="false"
       @close="handleClose"
+      destroy-on-close
     >
-      <template #header>
-        <div
-          class="max-w-[1000px] rounded p-2 text-base"
-          contenteditable="true"
-          @blur="handleSubjectBlur"
-          @focus="handleSubjectFocus"
-          @keydown="handleSubjectKeydown"
-        >
-          {{ record?.subject || '无会议主题，请点击修改' }}
-        </div>
-      </template>
       <div class="record-details-container">
         <!-- 左侧 -->
         <div class="record-main">
           <div class="flex items-center">
-            <img :src="aiUrl" alt="ai" class="h-[20px] w-[20px]" />
-            <div class="title-gradient mr-auto text-xl font-bold">智能速览</div>
-            <Button
-              type="primary"
-              @click="handleExtract"
-              plain
-              :disabled="!record?.handleEndAt"
+            <div
+              class="relative mr-2 -ml-4 flex-1 px-4 py-1 text-xl font-bold"
+              contenteditable="true"
+              @blur="handleSubjectBlur"
+              @focus="handleSubjectFocus"
+              @keydown="handleSubjectKeydown"
             >
+              {{ record?.subject || '无会议主题，请点击修改' }}
+            </div>
+            <Button type="primary" @click="handleExtract" plain>
               <el-icon :class="{ 'is-loading': isExtracting }">
                 <Refresh />
               </el-icon>
@@ -36,13 +28,17 @@
             </Button>
           </div>
           <div>
-            <div class="section-title">关键词</div>
+            <div class="flex items-center gap-1">
+              <img :src="aiUrl" alt="ai" class="h-[20px] w-[20px]" />
+              <div class="section-title title-gradient">关键词</div>
+            </div>
             <div class="keywords-content">
               <template v-if="record?.extractResultObj?.KEYWORDS?.length">
                 <span
                   class="keyword-tag"
                   v-for="(keyword, index) in record?.extractResultObj?.KEYWORDS"
                   :key="index"
+                  @click="handleKeywordClick(keyword)"
                 >
                   {{ keyword }}
                 </span>
@@ -51,7 +47,10 @@
           </div>
 
           <div class="summary-section">
-            <div class="section-title mb-[8px]">全文概要</div>
+            <div class="mb-2 flex items-center gap-1">
+              <img :src="aiUrl" alt="ai" class="h-[20px] w-[20px]" />
+              <div class="section-title title-gradient">全文概要</div>
+            </div>
             <div class="summary-content">
               {{ record?.extractResultObj?.SUMMARY }}
             </div>
@@ -64,12 +63,12 @@
               :class="['nav-tab', { active: activeTab === index }]"
               @click="activeTab = index"
             >
-              {{ tab.name }}
+              {{ tab }}
             </div>
           </div>
 
+          <!-- 章节速览 -->
           <div class="tab-content" v-if="activeTab === 0">
-            <!-- 章节速览内容 -->
             <div class="timeline-container">
               <template
                 v-if="record?.extractResultObj?.CHAPTER_OVERVIEWS?.length"
@@ -86,9 +85,7 @@
                     :class="{
                       active: leftIndex === index,
                     }"
-                    @click.stop="
-                      (event) => handleScrollTo(event, index, point.timeIdx)
-                    "
+                    @click.stop="(event) => handleScrollTo(event, index, point)"
                   >
                     <div class="timeline-title">{{ point.TOPIC }}</div>
                     <div class="timeline-description">
@@ -100,8 +97,8 @@
             </div>
           </div>
 
+          <!-- 发言总结 -->
           <div class="tab-content" v-else-if="activeTab === 1">
-            <!-- 发言总结内容 -->
             <div class="discussion-section">
               <template
                 v-if="record?.extractResultObj?.DISCUSSION_POINTS?.length"
@@ -121,8 +118,8 @@
             </div>
           </div>
 
+          <!-- 要点回顾 -->
           <div class="tab-content" v-else-if="activeTab === 2">
-            <!-- 要点回顾内容 -->
             <div
               class="insights-section"
               v-if="record?.extractResultObj?.IMPORTANT_INSIGHTS?.length"
@@ -135,9 +132,7 @@
                 :class="{
                   active: leftIndex === index,
                 }"
-                @click.stop="
-                  (event) => handleScrollTo(event, index, insight.timeIdx)
-                "
+                @click.stop="(event) => handleScrollTo(event, index, insight)"
               >
                 <div class="flex gap-4">
                   <div
@@ -147,7 +142,9 @@
                   </div>
                   <div>
                     <div class="insight-problem">{{ insight.PROBLEM }}</div>
-                    <div class="insight-reply">{{ insight.PROBLEM_REPLY }}</div>
+                    <div class="insight-reply">
+                      {{ insight.PROBLEM_REPLY }}
+                    </div>
                     <span class="insight-user">{{ insight.USER }}</span>
                   </div>
                 </div>
@@ -155,8 +152,8 @@
             </div>
           </div>
 
+          <!-- 待办事项内容 -->
           <div class="tab-content" v-else-if="activeTab === 3">
-            <!-- 待办事项内容 -->
             <div
               class="actions-section"
               v-if="
@@ -172,25 +169,29 @@
                 :class="{
                   active: leftIndex === index,
                 }"
-                @click.stop="
-                  (event) => handleScrollTo(event, index, action.timeIdx)
-                "
+                @click.stop="(event) => handleScrollTo(event, index, action)"
               >
                 {{ action.ITEM }}
               </div>
             </div>
           </div>
+
+          <!-- 会议纪要 -->
+          <div class="tab-content" v-else-if="activeTab === 4">
+            <MeetingMinutes :meeting-summary-md="meetingSummaryMd" />
+          </div>
         </div>
+
         <!-- 语音原文 -->
         <div class="record-content">
           <div class="flex h-[24px] items-center gap-3 pl-4">
             <img :src="articleUrl" class="h-[20px] w-[20px]" />
-            <div class="text-xl font-bold">原文</div>
+            <div class="title-gradient text-xl font-bold">原文</div>
             <Button
               type="primary"
               plain
               style="margin-left: auto"
-              @click="handleExtractAudio"
+              @click.stop="handleExtractAudio"
             >
               <el-icon :class="{ 'is-loading': extractAudioLoading }">
                 <Refresh />
@@ -198,11 +199,20 @@
               <span>语音重提取</span>
             </Button>
             <Tooltip content="下载原文">
-              <Button link :icon="Download" @click="handleDownload" />
+              <Button link :icon="Download" @click.stop="handleDownload" />
             </Tooltip>
-            <Popover placement="bottom-end" trigger="hover" width="380">
+            <Popover
+              placement="bottom-end"
+              :visible="popoverVisible"
+              width="380"
+              @hide="hiddenPopover"
+            >
               <template #reference>
-                <Button link :icon="Switch" />
+                <Button
+                  link
+                  :icon="Switch"
+                  @click.stop="popoverVisible = !popoverVisible"
+                />
               </template>
               <Form
                 :model="form"
@@ -262,6 +272,7 @@
               ref="containerRef"
               class="virtual-container"
               style="height: 100%; overflow: auto"
+              @scroll="handleManualScroll"
             >
               <div
                 :style="{
@@ -313,7 +324,7 @@
                       "
                     />
                     <div
-                      class="mr-4 flex items-center transition-all duration-300"
+                      class="mr-2 flex items-center transition-all duration-300"
                       :class="{
                         'w-0 overflow-hidden':
                           !contentList[virtualRow.index].isEditing,
@@ -324,6 +335,10 @@
                       <Button
                         type="primary"
                         size="small"
+                        :disabled="
+                          contentList[virtualRow.index].speaker ===
+                          contentList[virtualRow.index].tempSpeaker
+                        "
                         @click="
                           handleReplaceUser(contentList[virtualRow.index])
                         "
@@ -332,6 +347,10 @@
                       </Button>
                       <Button
                         size="small"
+                        :disabled="
+                          contentList[virtualRow.index].speaker ===
+                          contentList[virtualRow.index].tempSpeaker
+                        "
                         @click="
                           handleReplaceAllUser(contentList[virtualRow.index])
                         "
@@ -346,7 +365,7 @@
                     class="rounded-lg border border-transparent px-[12px] py-[16px]"
                     :class="{
                       'bg-(--primary-color) text-(--text-white)':
-                        rightIndex == virtualRow.index,
+                        rightIndex == virtualRow.index && allCount === 0,
                       'bg-(--fill-base)': rightIndex != virtualRow.index,
                     }"
                     @blur="
@@ -354,7 +373,13 @@
                     "
                     @focus="(e) => handleFocus(e)"
                     @blur.capture="(e) => handleBlur(e)"
-                    v-html="contentList[virtualRow.index].content"
+                    v-html="
+                      getHighlightedContent(
+                        contentList[virtualRow.index].content,
+                        virtualRow.index
+                      )
+                    "
+                    @click="setAudioTime(contentList[virtualRow.index].time)"
                   ></div>
                 </div>
               </div>
@@ -362,6 +387,27 @@
           </div>
         </div>
       </div>
+      <template #footer>
+        <!-- 底部播放条，用来播放音频流 -->
+        <div class="mx-[52px] flex h-[48px] items-center rounded-lg px-4">
+          <audio
+            ref="audioRef"
+            controls
+            v-if="record?.filePath"
+            :autoplay="false"
+            name="media"
+            class="w-full"
+            style="height: 48px"
+            @timeupdate="handleTimeUpdate"
+          >
+            <source :src="record?.filePath" />
+            您的浏览器不支持audio元素，推荐使用Chrome浏览器。
+          </audio>
+          <div v-else class="flex h-full w-full items-center justify-center">
+            <div class="text-(--text-regular)">暂无音频文件</div>
+          </div>
+        </div>
+      </template>
     </Dialog>
   </div>
 </template>
@@ -376,14 +422,7 @@ import {
 } from '@element-plus/icons-vue'
 import { useVirtualizer } from '@tanstack/vue-virtual'
 
-import {
-  computed,
-  onBeforeUnmount,
-  onMounted,
-  ref,
-  shallowRef,
-  watch,
-} from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import { CascaderValue, ElMessage, FormInstance } from 'element-plus'
 
@@ -401,10 +440,13 @@ import {
 import {
   AudioContent,
   BAiMeetingAudio,
+  ExtractActionItemDTO,
   extractAudioApi,
+  ExtractChapterOverviewDTO,
   extractContentApi,
   ExtractImportantInsightDTO,
   getAudioContentApi,
+  meetingSummaryMdApi,
   reExtractApi,
   updateContentApi,
   UpdateContentDTO,
@@ -416,10 +458,13 @@ import articleUrl from '@/assets/images-oa/article.png'
 import { useMeetingSystemStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 
+import MeetingMinutes from './MeetingMinutes.vue'
+
 const MSStore = useMeetingSystemStore()
 
 const visible = ref(false)
 const isExtracting = ref(false)
+const audioRef = ref<HTMLAudioElement>()
 
 /**
  * 会议记录，总结性的
@@ -428,17 +473,65 @@ const record = ref<BAiMeetingAudio | null>(null)
 
 // 添加新的变量用于标签页和时间线
 const activeTab = ref(0)
-const tabs = ref([
-  { name: '章节速览' },
-  { name: '发言总结' },
-  { name: '要点回顾' },
-  { name: '待办事项' },
-])
+const tabs = ref(['章节速览', '发言总结', '要点回顾', '待办事项', '会议纪要'])
+
+const meetingSummaryMd = ref('')
+
+const getMeetingSummaryMd = async () => {
+  if (!record.value?.id) {
+    meetingSummaryMd.value = ''
+    return
+  }
+  const { status, info } = await meetingSummaryMdApi(record.value.id!)
+  if (status) {
+    meetingSummaryMd.value = info
+  }
+}
+
+watch(
+  () => activeTab.value,
+  () => {
+    if (activeTab.value === 4) {
+      getMeetingSummaryMd()
+    }
+  }
+)
+
+const meetingMinutes = JSON.stringify({
+  meetingName: 'AI技术应用工作专班周例会（第一期）',
+  time: '2025年3月25日9:00-10:30',
+  meetingRoom: '第三会议室',
+  hostUser: '周胜波',
+  joinUser: ['周胜波', '周胜波'],
+  recordUser: 'AIXX',
+  agenda: ['会议议题1', '会议议题2'],
+  content: '会议内容纪要',
+  action_items: [
+    {
+      item: '成立ai技术应用工作组',
+      form: '文件',
+      responsible_department: '办公室',
+      deadline: '2021-01-02',
+    },
+    {
+      item: '成立ai技术应用工作组',
+      form: '文件',
+      responsible_department: '办公室',
+      deadline: '2021-01-02',
+    },
+  ],
+})
 
 /**
  * 语音原文内容
  */
-const contentList = shallowRef<AudioContent[]>([])
+const contentList = ref<AudioContent[]>([])
+
+// 是否手动滚动原文
+const isManualScroll = ref(false)
+
+// 手动滚动定时器
+let manualScrollTimer: number | null = null
 
 // TanStack Virtual 相关配置
 const containerRef = ref<HTMLElement>()
@@ -483,8 +576,12 @@ const form = ref({
 
 const currentIndex = ref(0)
 const allCount = ref(0)
-const searchResults = ref<{ element: HTMLElement; index: number }[]>([])
+// 搜索结果：记录匹配的内容项索引和匹配位置
+const searchResults = ref<
+  { contentIndex: number; matches: { start: number; end: number }[] }[]
+>([])
 const searchTimeout = ref<number | null>(null)
+const popoverVisible = ref(false)
 
 // 监听搜索关键词变化
 watch(
@@ -505,43 +602,54 @@ watch(
   { immediate: true }
 )
 
-// 执行搜索
+const hiddenPopover = () => {
+  popoverVisible.value = false
+  form.value.replace = ''
+  form.value.search = ''
+}
+
+// 执行搜索 - 在数据层面搜索
 const performSearch = () => {
   clearSearch()
 
   if (!form.value.search.trim()) return
 
-  // 在所有内容中查找匹配项
-  const contentElements = document.querySelectorAll(
-    '.record-content .section-content [contenteditable="true"]'
-  )
-  let resultIndex = 0
+  const searchTerm = form.value.search
+  const regex = new RegExp(escapeRegExp(searchTerm), 'gi')
 
-  contentElements.forEach((element) => {
-    const content = element.innerHTML
-    const regex = new RegExp(escapeRegExp(form.value.search), 'gi')
+  // 在 contentList 数据中搜索
+  contentList.value.forEach((item, contentIndex) => {
+    const matches: { start: number; end: number }[] = []
+    let match
 
-    // 使用正则表达式匹配并高亮内容
-    if (regex.test(content)) {
-      const highlightedContent = content.replace(
-        regex,
-        (match) => `<span class="search-highlight">${match}</span>`
-      )
-      element.innerHTML = highlightedContent
+    // 重置正则表达式的lastIndex
+    regex.lastIndex = 0
 
-      // 收集所有高亮元素
-      const highlights = element.querySelectorAll('.search-highlight')
-      highlights.forEach((highlight) => {
-        resultIndex++
-        searchResults.value.push({
-          element: highlight as HTMLElement,
-          index: resultIndex,
-        })
+    while ((match = regex.exec(item.content)) !== null) {
+      matches.push({
+        start: match.index,
+        end: match.index + match[0].length,
+      })
+
+      // 防止无限循环
+      if (regex.lastIndex === match.index) {
+        regex.lastIndex++
+      }
+    }
+
+    if (matches.length > 0) {
+      searchResults.value.push({
+        contentIndex,
+        matches,
       })
     }
   })
 
-  allCount.value = searchResults.value.length
+  // 计算总匹配数
+  allCount.value = searchResults.value.reduce(
+    (total, result) => total + result.matches.length,
+    0
+  )
   currentIndex.value = allCount.value > 0 ? 1 : 0
 
   // 滚动到第一个结果
@@ -552,18 +660,10 @@ const performSearch = () => {
 
 // 清除搜索结果
 const clearSearch = () => {
-  // 移除所有高亮
-  const highlights = document.querySelectorAll('.search-highlight')
-  highlights.forEach((highlight) => {
-    const parent = highlight.parentNode
-    if (parent) {
-      const text = document.createTextNode(highlight.textContent || '')
-      parent.replaceChild(text, highlight)
-    }
-  })
   searchResults.value = []
   allCount.value = 0
   currentIndex.value = 0
+  rightIndex.value = null
 }
 
 // 转义正则表达式特殊字符
@@ -572,16 +672,33 @@ const escapeRegExp = (string: string) => {
 }
 
 // 滚动到指定索引的结果
-const scrollToResult = (index: number) => {
-  const result = searchResults.value.find((r) => r.index === index)
-  if (result) {
-    result.element.scrollIntoView({ behavior: 'smooth', block: 'center' })
+const scrollToResult = (targetIndex: number) => {
+  let currentCount = 0
+  let targetContentIndex = -1
+  let targetMatchIndex = -1
 
-    // 添加当前选中样式
-    searchResults.value.forEach((r) => {
-      r.element.classList.remove('search-current')
+  // 找到目标索引对应的内容项和匹配项
+  for (const result of searchResults.value) {
+    for (let i = 0; i < result.matches.length; i++) {
+      currentCount++
+      if (currentCount === targetIndex) {
+        targetContentIndex = result.contentIndex
+        targetMatchIndex = i
+        break
+      }
+    }
+    if (targetContentIndex !== -1) break
+  }
+
+  if (targetContentIndex !== -1) {
+    // 使用虚拟滚动滚动到目标内容项
+    virtualizerInstance.value.scrollToIndex(targetContentIndex, {
+      align: 'center',
+      behavior: 'smooth',
     })
-    result.element.classList.add('search-current')
+
+    // 设置右侧高亮索引
+    rightIndex.value = targetContentIndex
   }
 }
 
@@ -647,26 +764,62 @@ const handleSearchNext = () => {
 }
 
 // 替换当前匹配项
-const handleReplace = () => {
+const handleReplace = async () => {
   if (allCount.value === 0 || !form.value.replace) return
 
-  const result = searchResults.value.find((r) => r.index === currentIndex.value)
-  if (result) {
-    result.element.textContent = form.value.replace
+  let currentCount = 0
+  let targetContentIndex = -1
+  let targetMatchIndex = -1
 
-    // 触发内容变更
-    const contentElement = findContentElementParent(result.element)
-    if (contentElement) {
-      // 找到对应的contentList项并更新
-      const item = findContentItemByElement(contentElement)
-      if (item) {
-        // 保存更新的内容
-        saveContentUpdate(contentElement, item)
-        // 先清除搜索，再重新执行搜索，以确保没有残留的HTML标签
-        setTimeout(() => {
-          clearSearch()
-          performSearch()
-        }, 100)
+  // 找到目标索引对应的内容项和匹配项
+  for (const result of searchResults.value) {
+    for (let i = 0; i < result.matches.length; i++) {
+      currentCount++
+      if (currentCount === currentIndex.value) {
+        targetContentIndex = result.contentIndex
+        targetMatchIndex = i
+        break
+      }
+    }
+    if (targetContentIndex !== -1) break
+  }
+
+  if (targetContentIndex !== -1 && targetMatchIndex !== -1) {
+    const item = contentList.value[targetContentIndex]
+    const match = searchResults.value.find(
+      (r) => r.contentIndex === targetContentIndex
+    )?.matches[targetMatchIndex]
+
+    if (item && match) {
+      // 替换内容
+      const newContent =
+        item.content.substring(0, match.start) +
+        form.value.replace +
+        item.content.substring(match.end)
+
+      // 更新数据库
+      const params = {
+        id: item.id!,
+        audioId: item.audioId,
+        tarData: newContent,
+        type: UpdateContentTypeEnum.REPLACE_LINE_CONTENT,
+      } as UpdateContentDTO
+
+      try {
+        const { status } = await updateContentApi(params)
+        if (status) {
+          ElMessage.success('内容替换成功')
+          // 更新本地内容
+          item.content = newContent
+
+          // 重新执行搜索以更新结果
+          setTimeout(() => {
+            performSearch()
+          }, 100)
+        }
+      } catch (error) {
+        ElMessage.error('内容替换失败')
+        console.error('替换内容失败', error)
       }
     }
   }
@@ -674,120 +827,100 @@ const handleReplace = () => {
 
 // 替换所有匹配项
 const handleReplaceAll = async () => {
-  if (allCount.value === 0 || !form.value.replace) return
+  if (allCount.value === 0 || !form.value.replace || !record.value?.id) return
 
-  // 如果存在搜索结果，获取第一个匹配项对应的item
-  if (searchResults.value.length > 0) {
-    const firstElement = findContentElementParent(
-      searchResults.value[0].element
-    )
-    const item = firstElement ? findContentItemByElement(firstElement) : null
+  const params = {
+    audioId: record.value.id,
+    srcData: form.value.search,
+    tarData: form.value.replace,
+    type: UpdateContentTypeEnum.REPLACE_ALL_CONTENT,
+  } as UpdateContentDTO
 
-    if (item) {
-      const params = {
-        audioId: item.audioId,
-        srcData: form.value.search,
-        tarData: form.value.replace,
-        type: UpdateContentTypeEnum.REPLACE_ALL_CONTENT,
-      } as UpdateContentDTO
+  try {
+    const { status } = await updateContentApi(params)
+    if (status) {
+      ElMessage.success('替换所有内容成功')
+      // 重新获取更新后的内容
+      await getAudioContent()
 
-      try {
-        const { status } = await updateContentApi(params)
-        if (status) {
-          ElMessage.success('替换所有内容成功')
-          // 重新获取更新后的内容
-          await getAudioContent()
-
-          // 先清除搜索，再重新执行搜索，以确保没有残留的HTML标签
-          setTimeout(() => {
-            clearSearch()
-            performSearch()
-          }, 100)
-        }
-      } catch (error) {
-        console.error('替换所有内容失败', error)
-      }
+      // 重新执行搜索以更新结果
+      setTimeout(() => {
+        performSearch()
+      }, 100)
     }
+  } catch (error) {
+    ElMessage.error('替换所有内容失败')
+    console.error('替换所有内容失败', error)
   }
 }
 
-// 保存更新的内容
-const saveContentUpdate = async (
-  contentElement: HTMLElement,
-  item: AudioContent
-) => {
-  // 使用textContent获取纯文本内容，不包含HTML标签
-  const newContent =
-    contentElement.textContent || contentElement.innerText || ''
+// 获取带高亮的内容
+const getHighlightedContent = (content: string, contentIndex: number) => {
+  if (!form.value.search.trim()) return content
 
-  if (newContent !== item.content) {
-    const params = {
-      id: item.id!,
-      audioId: item.audioId,
-      tarData: newContent,
-      type: UpdateContentTypeEnum.REPLACE_LINE_CONTENT,
-    } as UpdateContentDTO
+  const result = searchResults.value.find(
+    (r) => r.contentIndex === contentIndex
+  )
+  if (!result || result.matches.length === 0) return content
 
-    try {
-      const { status } = await updateContentApi(params)
-      if (status) {
-        ElMessage.success('内容更新成功')
-        // 更新本地内容为纯文本
-        item.content = newContent
-      }
-    } catch (error) {
-      ElMessage.error('内容更新失败')
-      console.error('更新内容失败', error)
-    }
-  }
-}
+  // 按倒序排序匹配项，从后往前替换，避免索引偏移
+  const sortedMatches = [...result.matches].sort((a, b) => b.start - a.start)
+  let highlightedContent = content
 
-// 查找包含元素的内容元素
-const findContentElementParent = (element: HTMLElement): HTMLElement | null => {
-  let current: HTMLElement | null = element
+  // 计算当前高亮项的索引
+  let currentCount = 0
 
-  while (current && !current.hasAttribute('contenteditable')) {
-    current = current.parentElement
-  }
-
-  return current
-}
-
-// 根据内容元素查找对应的contentList项
-const findContentItemByElement = (
-  element: HTMLElement
-): AudioContent | null => {
-  // 从element向上查找，直到找到包含tidx_xxx类的元素
-  let current: HTMLElement | null = element
-  let tidxClass = ''
-
-  while (current) {
-    const classes = current.className.split(' ')
-    const tidxClassFound = classes.find((cls) => cls.startsWith('tidx_'))
-
-    if (tidxClassFound) {
-      tidxClass = tidxClassFound
+  for (const searchResult of searchResults.value) {
+    if (searchResult.contentIndex === contentIndex) {
       break
     }
-
-    current = current.parentElement
+    currentCount += searchResult.matches.length
   }
 
-  if (!tidxClass) return null
+  sortedMatches.forEach((match, index) => {
+    const matchIndex = result.matches.length - 1 - index // 因为是倒序处理
+    const globalMatchIndex = currentCount + matchIndex + 1
 
-  // 从类名中提取timeIdx
-  const timeIdx = parseInt(tidxClass.replace('tidx_', ''), 10)
+    const before = highlightedContent.substring(0, match.start)
+    const matchText = highlightedContent.substring(match.start, match.end)
+    const after = highlightedContent.substring(match.end)
 
-  // 查找对应的contentList项
-  return contentList.value.find((item) => item.timeIdx === timeIdx) || null
+    const isCurrentMatch = globalMatchIndex === currentIndex.value
+    const className = isCurrentMatch
+      ? 'search-highlight search-current'
+      : 'search-highlight'
+
+    highlightedContent =
+      before + `<span class="${className}">${matchText}</span>` + after
+  })
+
+  return highlightedContent
 }
 
 const formRef = ref<FormInstance>()
 
+/**
+ * 处理关键词点击事件
+ * @param keyword 点击的关键词
+ */
+const handleKeywordClick = (keyword: string) => {
+  // 设置搜索值
+  form.value.search = keyword
+  // 显示Popover
+  popoverVisible.value = true
+}
+
 const handleClose = () => {
+  // 停止音频播放
+  if (audioRef.value) {
+    audioRef.value.pause()
+    audioRef.value.currentTime = 0
+  }
+
   clearSearch()
   form.value.search = ''
   form.value.replace = ''
+  popoverVisible.value = false
   visible.value = false
   activeTab.value = 0
   record.value = null
@@ -797,6 +930,8 @@ const handleClose = () => {
   clearExtractTimer()
   clearExtractTimer2()
   clearExtractAudioTimer()
+  clearManualScrollTimer()
+
   eventbus.$emit('refreshAudioList', false)
 }
 
@@ -806,14 +941,28 @@ const openRecordDialog = async (r: {
   row: BAiMeetingAudio
   audioContent: AudioContent[]
 }) => {
+  console.log('打开对话框，开始初始化')
+
   visible.value = true
   record.value = r.row
-  contentList.value = r.audioContent.map((item: AudioContent) => ({
-    ...item,
-    tempSpeaker: item.speaker,
-    isEditing: false,
-  }))
-  if (!record.value.extractResultObj?.SUMMARY) {
+  contentList.value = r.audioContent.map((item: AudioContent) => {
+    // 正则匹配如果是S0、S1等S加数字开头的，则把S替换为发言人
+    const processedSpeaker =
+      item.speaker?.replace(/^S(\d+)$/, '发言人$1') || item.speaker
+    return {
+      ...item,
+      speaker: processedSpeaker,
+      tempSpeaker: processedSpeaker,
+      isEditing: false,
+    }
+  })
+  nextTick(() => {
+    virtualizerInstance.value.scrollToIndex(0, {
+      align: 'start',
+    })
+  })
+
+  if (!record.value.aiExtractAt) {
     // 如果没有转写完成
     clearExtractTimer2()
     ElMessage.info('语音转写中...')
@@ -830,11 +979,16 @@ const handleExtract2 = async () => {
   )
   if (status && status2) {
     ElMessage.info('语音转写中...')
-    contentList.value = info.map((item: AudioContent) => ({
-      ...item,
-      tempSpeaker: item.speaker,
-      isEditing: false,
-    }))
+    contentList.value = info.map((item: AudioContent) => {
+      const processedSpeaker =
+        item.speaker?.replace(/^S(\d+)$/, '发言人$1') || item.speaker
+      return {
+        ...item,
+        speaker: processedSpeaker,
+        tempSpeaker: processedSpeaker,
+        isEditing: false,
+      }
+    })
     if (info2?.SUMMARY) {
       // 转写完成
       ElMessage.success('语音转写完成')
@@ -850,11 +1004,16 @@ const handleExtract2 = async () => {
 const getAudioContent = async () => {
   const { status, info } = await getAudioContentApi(record.value!.id!)
   if (status) {
-    contentList.value = info.map((item: AudioContent) => ({
-      ...item,
-      tempSpeaker: item.speaker,
-      isEditing: false,
-    }))
+    contentList.value = info.map((item: AudioContent) => {
+      const processedSpeaker =
+        item.speaker?.replace(/^S(\d+)$/, '发言人$1') || item.speaker
+      return {
+        ...item,
+        speaker: processedSpeaker,
+        tempSpeaker: processedSpeaker,
+        isEditing: false,
+      }
+    })
   }
 }
 
@@ -958,11 +1117,16 @@ const handleExtractAudio = async () => {
         if (info && info.length && info[0].id !== contentList.value[0]?.id) {
           ElMessage.success('语音重提取完成')
           clearExtractAudioTimer()
-          contentList.value = info.map((item: AudioContent) => ({
-            ...item,
-            tempSpeaker: item.speaker,
-            isEditing: false,
-          }))
+          contentList.value = info.map((item: AudioContent) => {
+            const processedSpeaker =
+              item.speaker?.replace(/^S(\d+)$/, '发言人$1') || item.speaker
+            return {
+              ...item,
+              speaker: processedSpeaker,
+              tempSpeaker: processedSpeaker,
+              isEditing: false,
+            }
+          })
         }
       }
     } catch (error) {
@@ -980,6 +1144,33 @@ const clearExtractAudioTimer = () => {
   extractAudioLoading.value = false
 }
 
+/**
+ * 清除手动滚动定时器
+ */
+const clearManualScrollTimer = () => {
+  if (manualScrollTimer) {
+    clearTimeout(manualScrollTimer)
+    manualScrollTimer = null
+  }
+}
+
+/**
+ * 处理手动滚动事件
+ */
+const handleManualScroll = () => {
+  // 设置手动滚动标志为true
+  isManualScroll.value = true
+
+  // 清除之前的定时器
+  clearManualScrollTimer()
+
+  // 8秒后设置为false
+  manualScrollTimer = setTimeout(() => {
+    isManualScroll.value = false
+    manualScrollTimer = null
+  }, 8 * 1000)
+}
+
 const leftIndex = ref<number | null>(null)
 const rightIndex = ref<number | null>(null)
 
@@ -989,9 +1180,21 @@ const handleGlobalClick = () => {
   rightIndex.value = null
 }
 
-const handleScrollTo = (event: Event, index: number, timeIdx?: number) => {
+const handleScrollTo = (
+  event: Event,
+  index: number,
+  item:
+    | ExtractChapterOverviewDTO
+    | ExtractImportantInsightDTO
+    | ExtractActionItemDTO
+) => {
+  const { timeIdx, TIME: time } = item
   if (timeIdx === void 0 || timeIdx === null) {
     return
+  }
+  isManualScroll.value = false
+  if (time) {
+    setAudioTime(time)
   }
   leftIndex.value = index
   // 在contentList中找到最接近tidx的item
@@ -1095,6 +1298,9 @@ const handleCascaderChange = (e: CascaderValue[], item: AudioContent) => {
 }
 
 const handleReplaceUser = async (item: AudioContent) => {
+  if (item.speaker === item.tempSpeaker) {
+    return
+  }
   const params = {
     id: item.id!,
     audioId: item.audioId,
@@ -1111,12 +1317,16 @@ const handleReplaceUser = async (item: AudioContent) => {
 
 const contentListLoading = ref(false)
 const handleReplaceAllUser = async (item: AudioContent) => {
+  if (item.speaker === item.tempSpeaker) {
+    return
+  }
   contentListLoading.value = true
   try {
+    const srcData = item.tempSpeaker.replace('发言人', 'S')
     const params = {
       id: item.id!,
       audioId: item.audioId,
-      srcData: item.tempSpeaker,
+      srcData,
       tarData: item.speaker,
       type: UpdateContentTypeEnum.REPLACE_ALL_USER,
     } as UpdateContentDTO
@@ -1189,6 +1399,66 @@ const handleSubjectFocus = (e: FocusEvent) => {
   }
 }
 
+/**
+ * 音频时间更新事件处理器
+ * @param event 时间更新事件
+ */
+const handleTimeUpdate = (event: Event) => {
+  const audio = event.target as HTMLAudioElement
+  if (!audio) return
+
+  const currentPlayTime = Math.floor(audio.currentTime)
+  // 获取时分秒
+  const seconds = currentPlayTime % 60
+  const minutes = Math.floor(currentPlayTime / 60) % 60
+  const hours = Math.floor(currentPlayTime / 3600)
+  const timeIdx = hours * 10000 + minutes * 100 + seconds
+
+  let findIndex = -1
+  contentList.value.find((e, index) => {
+    if (index < contentList.value.length - 1) {
+      if (
+        e.timeIdx <= timeIdx &&
+        contentList.value[index + 1].timeIdx > timeIdx
+      ) {
+        findIndex = index
+        return true
+      }
+    } else {
+      findIndex = index
+      return true
+    }
+    return false
+  })
+
+  // 查找匹配的原文条目
+
+  if (findIndex !== -1) {
+    // 更新高亮的条目
+    rightIndex.value = findIndex
+
+    if (isManualScroll.value) {
+      return
+    }
+    // 滚动到对应位置
+    virtualizerInstance.value.scrollToIndex(findIndex, {
+      align: 'start',
+      behavior: 'smooth',
+    })
+  }
+}
+
+const setAudioTime = (time: string) => {
+  if (audioRef.value) {
+    audioRef.value.currentTime = timeStrToSeconds(time)
+  }
+}
+
+const timeStrToSeconds = (timeStr: string): number => {
+  const [hours, minutes, seconds] = timeStr.split(':').map(Number)
+  return hours * 3600 + minutes * 60 + seconds
+}
+
 onMounted(() => {
   eventbus.$on('openRecordDialog', openRecordDialog)
   document.addEventListener('click', handleGlobalClick)
@@ -1199,14 +1469,15 @@ onBeforeUnmount(() => {
   clearExtractTimer()
   clearExtractTimer2()
   clearExtractAudioTimer()
+  clearManualScrollTimer()
 })
 </script>
 <style lang="scss" scoped>
 :deep(.el-dialog__header) {
-  padding: 16px 32px;
+  padding: 8px 0;
 }
 :deep(.el-dialog__footer) {
-  display: none;
+  padding-top: 0;
 }
 .scroller {
   height: 100%;
@@ -1218,16 +1489,17 @@ onBeforeUnmount(() => {
 .record-details-container {
   display: flex;
   gap: 24px;
-  height: calc(100vh - 108px);
+  height: calc(100vh - 98px);
   overflow: hidden;
   width: 100%;
   background-color: var(--bg-page);
   padding: 8px 24px;
   box-sizing: border-box;
+  color: var(--text-primary);
 }
 
 .title-gradient {
-  width: 96px;
+  width: fit-content;
   text-align: center;
   background-image: linear-gradient(to right top, #57b8fb, #2f25e7);
   -webkit-background-clip: text;
@@ -1255,17 +1527,19 @@ onBeforeUnmount(() => {
 
   .section-content {
     margin-top: 8px;
-    height: calc(100% - 56px);
+    height: calc(100% - 32px);
     overflow: hidden;
   }
 }
 :deep(.record-cascader) {
   .el-input {
-    width: 72px;
+    width: 76px;
     --el-input-placeholder-color: var(--primary-color);
     .el-input__wrapper {
       border: none;
       box-shadow: none;
+      background-color: transparent;
+      padding: 0 2px;
       .el-input__inner {
         color: var(--primary-color);
       }
@@ -1294,14 +1568,13 @@ onBeforeUnmount(() => {
 }
 
 .section-content {
-  padding: 16px;
+  padding: 12px 16px 4px;
 }
 
 .summary-content {
   line-height: 1.8;
   font-size: 15px;
   text-indent: 2em;
-  color: var(--text-regular);
 }
 
 .keywords-content {
@@ -1314,9 +1587,10 @@ onBeforeUnmount(() => {
 .keyword-tag {
   background-color: var(--primary-color-9);
   color: var(--primary-color);
-  padding: 8px;
+  padding: 4px 8px;
   border-radius: 6px;
   font-size: 14px;
+  cursor: pointer;
 }
 
 .navigation-tabs {
@@ -1358,7 +1632,7 @@ onBeforeUnmount(() => {
   flex: 1;
   overflow: hidden;
   border-radius: 8px;
-  padding: 16px;
+  padding: 4px 16px;
 }
 
 .timeline-container {
@@ -1432,7 +1706,6 @@ onBeforeUnmount(() => {
 }
 
 .timeline-description {
-  color: var(--text-regular);
   line-height: 1.6;
   font-size: 14px;
 }
@@ -1458,7 +1731,6 @@ onBeforeUnmount(() => {
     padding: 4px 0;
     border-radius: 4px;
     line-height: 1.6;
-    color: var(--text-regular);
   }
 }
 
@@ -1482,11 +1754,11 @@ onBeforeUnmount(() => {
 .discussion-user {
   font-weight: 600;
   margin-bottom: 6px;
+  white-space: nowrap;
   color: var(--primary-color);
 }
 
 .discussion-content {
-  color: var(--text-regular);
   line-height: 1.6;
 }
 
@@ -1530,12 +1802,47 @@ onBeforeUnmount(() => {
 :deep(.search-highlight) {
   background-color: rgba(255, 255, 0, 0.4);
   border-radius: 2px;
+  padding: 1px 2px;
 }
 
 :deep(.search-current) {
-  background-color: var(--primary-color);
-  color: white;
+  background-color: var(--primary-color) !important;
+  color: white !important;
   border-radius: 2px;
+  padding: 1px 2px;
+}
+
+/* 音频播放器自定义样式 */
+:deep(audio) {
+  outline: none;
+  height: 32px;
+
+  &::-webkit-media-controls-panel {
+    background-color: transparent;
+  }
+
+  &::-webkit-media-controls-play-button,
+  &::-webkit-media-controls-pause-button {
+    background-color: var(--primary-color);
+    border-radius: 50%;
+  }
+
+  &::-webkit-media-controls-timeline {
+    background-color: var(--border-light);
+    border-radius: 2px;
+    margin: 0 8px;
+  }
+
+  &::-webkit-media-controls-current-time-display,
+  &::-webkit-media-controls-time-remaining-display {
+    color: var(--text-primary);
+    font-size: 12px;
+  }
+
+  &::-webkit-media-controls-volume-slider {
+    background-color: var(--border-light);
+    border-radius: 2px;
+  }
 }
 
 @media (max-width: 768px) {

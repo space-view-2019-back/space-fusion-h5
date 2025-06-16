@@ -223,6 +223,7 @@ export const downloadRegDatasetFile = (data: {
     {},
     {
       responseType: 'blob',
+      responseRaw: true, // 标记为返回原始响应
     }
   )
 }

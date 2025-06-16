@@ -11,17 +11,74 @@
         class="flex h-full w-full items-center justify-center"
         v-if="status === 'stop'"
       >
-        <Button
-          class="!h-[48px] !w-[200px]"
-          type="primary"
-          @click="handleRecording"
-        >
-          开始记录
-        </Button>
+        <div class="flex flex-col items-center space-y-4">
+          <!-- 选择的会议信息 -->
+          <div
+            v-if="selectedMeeting"
+            class="mb-4 w-[280px] rounded-lg bg-(--primary-color-9) p-4"
+          >
+            <div class="mb-3 flex items-center justify-between">
+              <h4>已选择会议：</h4>
+              <Button link :icon="Close" @click="clearSelectedMeeting" />
+            </div>
+            <div class="space-y-1 px-3 text-sm">
+              <div>{{ selectedMeeting.subject }}</div>
+              <div>
+                {{
+                  formatMeetingTime(
+                    selectedMeeting.startTime,
+                    selectedMeeting.endTime
+                  )
+                }}
+              </div>
+              <div>{{ selectedMeeting.meetingRoomName }}</div>
+            </div>
+            <div class="mt-2 flex justify-end gap-2">
+              <Button
+                type="primary"
+                size="small"
+                link
+                class="mt-2"
+                @click="openMeetingSelect"
+              >
+                重新选择
+              </Button>
+            </div>
+          </div>
+
+          <!-- 按钮组 -->
+          <div class="flex flex-col items-end gap-4">
+            <Button
+              class="!h-[48px] !w-[200px]"
+              type="primary"
+              @click="openMeetingSelect"
+              v-if="!selectedMeeting"
+            >
+              选择会议
+            </Button>
+            <Button
+              class="!h-[48px] !w-[200px]"
+              type="primary"
+              @click="handleRecording"
+              v-if="selectedMeeting"
+            >
+              开始记录
+            </Button>
+            <Button
+              class="!h-[48px] !w-[200px]"
+              @click="handleRecordingWithoutMeeting"
+              v-else
+            >
+              直接开始记录
+            </Button>
+          </div>
+        </div>
       </div>
-      <div v-else class="flex h-full w-full flex-col gap-6 overflow-y-auto p-4">
-        <Bubble.List :items="messages" />
-      </div>
+      <template v-else>
+        <div class="flex h-full w-full flex-col gap-6 overflow-y-auto p-4">
+          <Bubble.List :items="messages" />
+        </div>
+      </template>
       <template #footer>
         <div class="flex items-center gap-4">
           <RecordingIcon class="mr-3" :is-recording="status === 'recording'" />
@@ -102,7 +159,7 @@
 </template>
 
 <script setup lang="ts">
-import { User } from '@element-plus/icons-vue'
+import { Close, User } from '@element-plus/icons-vue'
 import { Bubble, BubbleProps } from 'ant-design-x-vue'
 import dayjs from 'dayjs'
 
@@ -118,8 +175,10 @@ import {
 import { ElMessage, ElMessageBox } from 'element-plus'
 
 import { getToken } from '@monorepo/auth'
+import { SvgIcon } from '@monorepo/svgIcon'
 import { Button, Dialog, Tooltip } from '@monorepo/ui'
 
+import { MeetingRoomVo } from '@/api/oa-official-manage/managementMeetings/types'
 import { useAppStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 import { jsRecorder } from '@/utils/record.js'
@@ -140,6 +199,9 @@ const visible = ref(false)
 const recordTime = ref('00:00')
 const seconds = ref(0)
 const timer = ref<number | null>(null)
+
+// 选中的会议
+const selectedMeeting = ref<MeetingRoomVo | null>(null)
 
 const messages = ref<BubbleProps[]>([
   {
@@ -217,6 +279,8 @@ const handleBeforeClose = (done: () => void) => {
       done()
     })
   } else {
+    // 清除已选择的会议信息
+    selectedMeeting.value = null
     done()
   }
 }
@@ -265,8 +329,8 @@ const asrWebSocket = () => {
   // 开发环境ws,生产环境wss
   const isDev = import.meta.env.VITE_APP_ENV === 'development'
   const protocol = isDev ? 'ws' : 'wss'
-  const url = `${protocol}://${import.meta.env.VITE_APP_WEBSOCKET_URL}${isDev ? '' : '/sf-api'}/socket/office-audio?auth=${encodeURIComponent(token)}`
-
+  const url = `${protocol}://${import.meta.env.VITE_APP_WEBSOCKET_URL}${isDev ? '' : '/sf-api'}/socket/office-audio?auth=${encodeURIComponent(token)}&meetingRecordId=${selectedMeeting.value?.id}`
+  console.log(url)
   //new 一个websocket
   websocket.value = new WebSocket(url)
   websocket.value.onopen = () => {
@@ -357,6 +421,8 @@ const handleStop = () => {
     return
   }
   visible.value = false
+  // 清除已选择的会议信息
+  selectedMeeting.value = null
   messages.value = [
     {
       loading: true,
@@ -432,14 +498,49 @@ const handleResume = () => {
   )
 }
 
-const title = ref('')
-title.value = dayjs().format('YYYY-MM-DD HH:mm') + ' 记录'
+const title = ref('会议记录')
+
+// 格式化会议时间
+const formatMeetingTime = (startTime: string, endTime: string) => {
+  const start = dayjs(startTime)
+  const end = dayjs(endTime)
+
+  if (start.isSame(end, 'day')) {
+    return `${start.format('YYYY-MM-DD')} ${start.format('HH:mm')}-${end.format('HH:mm')}`
+  } else {
+    return `${start.format('YYYY-MM-DD HH:mm')} 至 ${end.format('YYYY-MM-DD HH:mm')}`
+  }
+}
+
+// 打开会议选择对话框
+const openMeetingSelect = () => {
+  eventbus.$emit('openMeetingSelectDialog')
+}
+
+// 清除选中的会议
+const clearSelectedMeeting = () => {
+  selectedMeeting.value = null
+}
+
+// 不选择会议直接开始记录
+const handleRecordingWithoutMeeting = () => {
+  selectedMeeting.value = null
+  handleRecording()
+}
+
+// 处理会议选择
+const handleMeetingSelected = (meeting: MeetingRoomVo) => {
+  selectedMeeting.value = meeting
+  console.log(selectedMeeting.value)
+}
 
 onMounted(() => {
   eventbus.$on('openRecordingDialog', openRecordingDialog)
+  eventbus.$on('meetingSelected', handleMeetingSelected)
 })
 onBeforeUnmount(() => {
   eventbus.$off('openRecordingDialog')
+  eventbus.$off('meetingSelected')
   clearTimer()
 })
 </script>

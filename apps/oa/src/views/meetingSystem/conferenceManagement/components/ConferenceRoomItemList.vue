@@ -95,7 +95,7 @@ const getRoomList = async () => {
       meetingRoomDeviceIds: JSON.parse(item.meetingRoomDeviceIds || '[]'),
       serviceStaffUserIds: JSON.parse(item.serviceStaffUserIds || '[]'),
     }))
-    MSStore.setMeetingList(roomList.value)
+    MSStore.setMeetingRoomList(roomList.value)
   }
 }
 

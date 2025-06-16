@@ -1,11 +1,6 @@
 <template>
-  <div class="flex flex-1 flex-col overflow-hidden" v-loading="false">
-    <div
-      class="flex-1 overflow-hidden"
-      :class="{
-        'vxe-loading': tableLoading,
-      }"
-    >
+  <div class="flex flex-1 flex-col overflow-hidden">
+    <div class="flex-1 overflow-hidden">
       <vxe-table
         :data="filteredTableData"
         height="100%"
@@ -16,80 +11,274 @@
         header-align="center"
         @cell-click="cellClickEvent"
       >
-        <vxe-column
-          align="center"
-          v-if="!appStore.isMobile"
-          type="seq"
-          width="70"
-        />
-        <vxe-column width="70" v-if="!appStore.isMobile">
-          <template #default>
-            <img :src="imgPath" />
-          </template>
-        </vxe-column>
+        <template v-if="!appStore.isMobile">
+          <vxe-column align="center" type="seq" width="70" />
+          <vxe-column width="70">
+            <template #default>
+              <img :src="imgPath" />
+            </template>
+          </vxe-column>
+          <vxe-column
+            field="subject"
+            :show-overflow="false"
+            title="主题"
+            align="left"
+            :minWidth="appStore.isMobile ? 120 : 300"
+          />
+          <vxe-column title="关键词" min-width="300">
+            <template #default="{ row }">
+              <div class="flex flex-wrap gap-2 overflow-y-auto p-3">
+                <Tag
+                  type="primary"
+                  effect="plain"
+                  v-for="(keyword, index) in row?.extractResultObj?.KEYWORDS"
+                  :key="index"
+                >
+                  {{ keyword }}
+                </Tag>
+              </div>
+            </template>
+          </vxe-column>
 
-        <vxe-column
-          field="subject"
-          :show-overflow="false"
-          title="主题"
-          align="left"
-          :minWidth="appStore.isMobile ? 120 : 300"
-        />
-        <vxe-column title="关键词" min-width="300" v-if="!appStore.isMobile">
-          <template #default="{ row }">
-            <div class="flex flex-wrap gap-2 overflow-y-auto p-3">
-              <Tag
-                type="primary"
-                effect="plain"
-                v-for="(keyword, index) in row?.extractResultObj?.KEYWORDS"
-                :key="index"
-              >
-                {{ keyword }}
+          <vxe-column
+            field="extractResultObj.SUMMARY"
+            title="摘要"
+            align="left"
+            min-width="300"
+          />
+          <vxe-column
+            align="center"
+            title="创建信息"
+            v-if="!appStore.isMobile"
+            width="200"
+          >
+            <template #default="{ row }">
+              <Popover placement="top-start" :width="200" trigger="hover">
+                <template #reference>
+                  <div>
+                    <div class="mb-1 flex items-center justify-center gap-2">
+                      <img
+                        :src="row.creatInfo?.avatar"
+                        class="h-8 w-8 rounded-full"
+                      />
+                      <span>{{ row.creatInfo?.nickname }}</span>
+                    </div>
+                    <div>{{ row.createAt }}</div>
+                  </div>
+                </template>
+                <div class="flex flex-col gap-2">
+                  <div class="flex items-center gap-2">
+                    <span>部门：{{ row.creatInfo?.department }}</span>
+                  </div>
+                </div>
+              </Popover>
+            </template>
+          </vxe-column>
+          <vxe-column align="center" title="语音提取状态" width="160">
+            <template #default="{ row }">
+              <Tag v-if="row.aiExtractAt" type="success">提取完成</Tag>
+              <Tag v-else type="info">
+                <div class="flex items-center gap-1">
+                  <span>提取中</span>
+                  <div class="flex h-full items-center">
+                    <span class="animate-pulse-dot animate-pulse-delay-0">
+                      .
+                    </span>
+                    <span class="animate-pulse-dot animate-pulse-delay-1">
+                      .
+                    </span>
+                    <span class="animate-pulse-dot animate-pulse-delay-2">
+                      .
+                    </span>
+                  </div>
+                </div>
               </Tag>
-            </div>
-          </template>
-        </vxe-column>
-
-        <vxe-column
-          field="extractResultObj.SUMMARY"
-          title="摘要"
-          align="left"
-          min-width="300"
-          v-if="!appStore.isMobile"
-        />
-        <vxe-column
-          field="createAt"
-          align="center"
-          title="创建时间"
-          width="200"
-          v-if="!appStore.isMobile"
-        />
-        <vxe-column
-          align="center"
-          title="转写状态"
-          :width="appStore.isMobile ? 100 : 160"
-        >
-          <template #default="{ row }">
-            <Tag v-if="row.handleEndAt" type="success">转写完成</Tag>
-            <Tag v-else type="info">转写中...</Tag>
-          </template>
-        </vxe-column>
-        <vxe-column align="center" title="操作" width="100">
-          <template #default="{ row }">
-            <Popconfirm
-              title="确定删除该语音记录吗？"
-              :icon="Warning"
-              icon-color="var(--error-color)"
-              @confirm="deleteAudio(row.id)"
-            >
-              <template #reference>
-                <Button link type="danger" @click="(e) => e.stopPropagation()">
-                  删除
-                </Button>
+            </template>
+          </vxe-column>
+          <vxe-column align="center" title="文案提取状态" width="160">
+            <template #default="{ row }">
+              <Tag v-if="row.handleEndAt" type="success">提取完成</Tag>
+              <Tag v-else type="info">
+                <div class="flex items-center gap-1">
+                  <span>提取中</span>
+                  <div class="flex h-full items-center">
+                    <span class="animate-pulse-dot animate-pulse-delay-0">
+                      .
+                    </span>
+                    <span class="animate-pulse-dot animate-pulse-delay-1">
+                      .
+                    </span>
+                    <span class="animate-pulse-dot animate-pulse-delay-2">
+                      .
+                    </span>
+                  </div>
+                </div>
+              </Tag>
+            </template>
+          </vxe-column>
+          <vxe-column align="center" title="关联会议" width="120" show-overflow>
+            <template #default="{ row }">
+              <Button
+                :type="row.meetingInfo ? 'success' : 'primary'"
+                :link="!!row.meetingInfo"
+                @click.stop="openMeetingSelect(row)"
+              >
+                {{ row.meetingInfo || '选择' }}
+              </Button>
+            </template>
+          </vxe-column>
+          <vxe-column align="center" title="操作" width="120">
+            <template #default="{ row }">
+              <template v-if="!row.delFlag">
+                <Button disabled link>删除</Button>
               </template>
-            </Popconfirm>
-          </template>
-        </vxe-column>
+              <Popconfirm
+                v-else
+                title="确定删除该语音记录吗？"
+                :icon="Warning"
+                icon-color="var(--error-color)"
+                @confirm="deleteAudio(row.id)"
+              >
+                <template #reference>
+                  <Button
+                    link
+                    type="danger"
+                    @click="(e) => e.stopPropagation()"
+                  >
+                    删除
+                  </Button>
+                </template>
+              </Popconfirm>
+            </template>
+          </vxe-column>
+        </template>
+        <!-- 手机端 -->
+        <template v-else>
+          <vxe-column
+            field="subject"
+            :show-overflow="false"
+            title="主题"
+            align="left"
+            fixed="left"
+            min-width="120"
+          />
+
+          <vxe-column align="center" title="提取状态" width="80">
+            <template #default="{ row }">
+              <div>
+                <Tag
+                  effect="plain"
+                  size="small"
+                  v-if="row.aiExtractAt"
+                  type="success"
+                >
+                  <div class="flex items-center gap-1">
+                    <span>语音</span>
+                    <el-icon size="16"><SuccessFilled /></el-icon>
+                  </div>
+                </Tag>
+
+                <Tag size="small" effect="plain" v-else type="info">
+                  <div class="flex items-center gap-1">
+                    <span>语音</span>
+                    <div class="flex h-full items-center">
+                      <span class="animate-pulse-dot animate-pulse-delay-0">
+                        .
+                      </span>
+                      <span class="animate-pulse-dot animate-pulse-delay-1">
+                        .
+                      </span>
+                      <span class="animate-pulse-dot animate-pulse-delay-2">
+                        .
+                      </span>
+                    </div>
+                  </div>
+                </Tag>
+              </div>
+              <div>
+                <Tag
+                  effect="plain"
+                  size="small"
+                  v-if="row.handleEndAt"
+                  type="success"
+                >
+                  <div class="flex items-center gap-1">
+                    <span>文案</span>
+                    <el-icon size="16"><SuccessFilled /></el-icon>
+                  </div>
+                </Tag>
+                <Tag size="small" effect="plain" v-else type="info">
+                  <div class="flex items-center gap-1">
+                    <span>文案</span>
+                    <div class="flex items-center">
+                      <span class="animate-pulse-dot animate-pulse-delay-0">
+                        .
+                      </span>
+                      <span class="animate-pulse-dot animate-pulse-delay-1">
+                        .
+                      </span>
+                      <span class="animate-pulse-dot animate-pulse-delay-2">
+                        .
+                      </span>
+                    </div>
+                  </div>
+                </Tag>
+              </div>
+            </template>
+          </vxe-column>
+          <vxe-column
+            align="center"
+            title="创建人"
+            v-if="appStore.isMobile"
+            width="70"
+          >
+            <template #default="{ row }">
+              <div class="flex flex-col items-center justify-center gap-1">
+                <img
+                  :src="row.creatInfo?.avatar"
+                  class="h-8 w-8 rounded-full"
+                />
+                <span class="text-xs">{{ row.creatInfo?.nickname }}</span>
+              </div>
+            </template>
+          </vxe-column>
+          <vxe-column align="center" title="关联会议" width="120" show-overflow>
+            <template #default="{ row }">
+              <Button
+                :type="row.meetingInfo ? 'success' : 'primary'"
+                :link="!!row.meetingInfo"
+                @click.stop="openMeetingSelect(row)"
+              >
+                {{ row.meetingInfo || '选择' }}
+              </Button>
+            </template>
+          </vxe-column>
+          <vxe-column align="center" title="操作" width="70">
+            <template #default="{ row }">
+              <template v-if="!row.delFlag">
+                <Button size="small" disabled link>删除</Button>
+              </template>
+              <Popconfirm
+                v-else
+                title="确定删除该语音记录吗？"
+                :icon="Warning"
+                icon-color="var(--error-color)"
+                @confirm="deleteAudio(row.id)"
+              >
+                <template #reference>
+                  <Button
+                    size="small"
+                    link
+                    type="danger"
+                    @click="(e) => e.stopPropagation()"
+                  >
+                    删除
+                  </Button>
+                </template>
+              </Popconfirm>
+            </template>
+          </vxe-column>
+        </template>
       </vxe-table>
     </div>
     <div
@@ -104,6 +293,7 @@
         :layout="
           appStore.isMobile ? 'total,pager' : 'total,prev,pager,next,sizes'
         "
+        :page-sizes="[10, 20, 30]"
         :total="page.total"
         @change="pageChange"
         @size-change="pageSizeChange"
@@ -113,7 +303,7 @@
 </template>
 
 <script setup lang="ts">
-import { Warning } from '@element-plus/icons-vue'
+import { SuccessFilled, Warning } from '@element-plus/icons-vue'
 import dayjs from 'dayjs'
 import { cloneDeep } from 'lodash-es'
 import { VxeTableEvents } from 'vxe-table'
@@ -129,7 +319,7 @@ import {
 
 import { ElMessage } from 'element-plus'
 
-import { Button, Pagination, Popconfirm, Tag } from '@monorepo/ui'
+import { Button, Pagination, Popconfirm, Popover, Tag } from '@monorepo/ui'
 
 import {
   BAiMeetingAudio,
@@ -252,6 +442,10 @@ const deleteAudio = async (id: string) => {
   }
 }
 
+const openMeetingSelect = (row: BAiMeetingAudio) => {
+  eventbus.$emit('openMeetingSelectDialog', row.id!)
+}
+
 const cellClickEvent: VxeTableEvents.CellClick<BAiMeetingAudio> = async ({
   row,
   column,
@@ -295,7 +489,7 @@ onMounted(() => {
   // 设置一分钟刷新一次数据的定时器
   refreshTimer.value = window.setInterval(() => {
     fetchData()
-  }, 60 * 1000) // 60000毫秒 = 1分钟
+  }, 10 * 1000) // 60000毫秒 = 1分钟
 })
 
 onBeforeUnmount(() => {
@@ -314,6 +508,37 @@ onBeforeUnmount(() => {
 :deep(.vxe-table) {
   .vxe-body--row {
     cursor: pointer;
+  }
+}
+
+// 自定义的从左到右依次闪烁动画
+.animate-pulse-dot {
+  font-weight: 700;
+  font-size: 16px;
+  animation: pulse 1.5s ease-in-out infinite;
+  opacity: 0.3;
+  margin-top: -4px;
+}
+
+.animate-pulse-delay-0 {
+  animation-delay: 0s;
+}
+
+.animate-pulse-delay-1 {
+  animation-delay: 0.3s;
+}
+
+.animate-pulse-delay-2 {
+  animation-delay: 0.6s;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 0.2;
+  }
+  50% {
+    opacity: 1;
   }
 }
 </style>

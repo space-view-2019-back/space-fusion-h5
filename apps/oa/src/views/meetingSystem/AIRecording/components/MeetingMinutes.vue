@@ -1,0 +1,454 @@
+<template>
+  <div class="meeting-minutes" ref="meetingMinutesRef">
+    <!-- 导出按钮 -->
+    <div class="export-actions">
+      <Button
+        type="primary"
+        size="small"
+        :disabled="!meetingSummaryMd"
+        :loading="exportLoading"
+        @click="exportToWord"
+      >
+        <el-icon><Document /></el-icon>
+        导出Word
+      </Button>
+    </div>
+    <div id="vditor"></div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { Document } from '@element-plus/icons-vue'
+import { useElementSize } from '@vueuse/core'
+import Vditor from 'vditor'
+import 'vditor/dist/index.css'
+
+import { computed, nextTick, onMounted, ref, shallowRef, watch } from 'vue'
+
+import { ElIcon, ElMessage } from 'element-plus'
+
+import { Button } from '@monorepo/ui'
+
+import { uploadFileApi } from '@/api/sat-basic/file'
+import { useAppStore, useThemeStore } from '@/store'
+
+const meetingMinutesRef = ref<HTMLDivElement>()
+// 获取父容器的高度，而不是当前元素的高度
+const parentElement = computed(() => meetingMinutesRef.value?.parentElement)
+const { height } = useElementSize(parentElement)
+
+const props = defineProps<{
+  meetingSummaryMd: string
+}>()
+
+const theme = useThemeStore()
+const appstore = useAppStore()
+
+const vditor = shallowRef<any>(null)
+const isDark = computed(() => theme.theme === 'dark')
+const exportLoading = ref(false)
+
+// 导出Word（使用简化版本，避免依赖问题）
+const exportToWord = async () => {
+  if (!vditor.value) {
+    ElMessage.warning('编辑器未初始化')
+    return
+  }
+
+  exportLoading.value = true
+
+  try {
+    const markdownText = vditor.value.getValue()
+
+    if (!markdownText.trim()) {
+      ElMessage.warning('内容为空，无法导出')
+      return
+    }
+    // 获取渲染后的HTML内容
+    const htmlContent = vditor.value.getHTML()
+
+    // 创建完整的HTML文档用作Word导出
+    const fullHtml = `
+<!DOCTYPE html>
+<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+<head>
+    <meta charset="UTF-8">
+    <meta name="ProgId" content="Word.Document">
+    <meta name="Generator" content="Microsoft Word 15">
+    <meta name="Originator" content="Microsoft Word 15">
+    <title>会议纪要</title>
+    <!--[if gte mso 9]>
+    <xml>
+        <w:WordDocument>
+            <w:View>Print</w:View>
+            <w:Zoom>90</w:Zoom>
+            <w:DoNotPromptForConvert/>
+            <w:DoNotShowRevisions/>
+            <w:DoNotPrintRevisions/>
+            <w:DoNotShowMarkup/>
+            <w:DoNotShowComments/>
+            <w:DoNotShowInsertionsAndDeletions/>
+            <w:DoNotShowPropertyChanges/>
+            <w:ValidateAgainstSchemas/>
+            <w:SaveIfXMLInvalid>false</w:SaveIfXMLInvalid>
+            <w:IgnoreMixedContent>false</w:IgnoreMixedContent>
+            <w:AlwaysShowPlaceholderText>false</w:AlwaysShowPlaceholderText>
+            <w:DoNotUnderlineInvalidXML/>
+            <w:DoNotPromoteQF/>
+            <w:LidThemeOther>EN-US</w:LidThemeOther>
+            <w:LidThemeAsian>ZH-CN</w:LidThemeAsian>
+            <w:LidThemeComplexScript>X-NONE</w:LidThemeComplexScript>
+            <w:Compatibility>
+                <w:BreakWrappedTables/>
+                <w:SnapToGridInCell/>
+                <w:WrapTextWithPunct/>
+                <w:UseAsianBreakRules/>
+                <w:DontGrowAutofit/>
+                <w:SplitPgBreakAndParaMark/>
+                <w:DontVertAlignCellWithSp/>
+                <w:DontBreakConstrainedForcedTables/>
+                <w:DontVertAlignInTxbx/>
+                <w:Word11KerningPairs/>
+                <w:CachedColBalance/>
+                <w:UseFELayout/>
+            </w:Compatibility>
+        </w:WordDocument>
+    </xml>
+    <![endif]-->
+    <style>
+        @page {
+            margin: 1in;
+            mso-header-margin: 0.5in;
+            mso-footer-margin: 0.5in;
+        }
+        body {
+            font-family: "Microsoft YaHei", "宋体", Arial, sans-serif;
+            font-size: 12pt;
+            line-height: 1.5;
+            margin: 0;
+            padding: 15pt;
+            color: #333;
+            mso-line-height-rule: auto;
+            letter-spacing: normal;
+            word-spacing: normal;
+        }
+        h1, h2, h3, h4, h5, h6 {
+            color: #2c3e50;
+            margin-top: 18pt;
+            margin-bottom: 12pt;
+            font-weight: bold;
+            page-break-after: avoid;
+            line-height: 1.3;
+            letter-spacing: normal;
+        }
+        h1 { font-size: 18pt; }
+        h2 { font-size: 16pt; }
+        h3 { font-size: 14pt; }
+        h4 { font-size: 13pt; }
+        h5 { font-size: 12pt; }
+        h6 { font-size: 11pt; }
+        p {
+            margin: 8pt 0;
+            text-align: justify;
+            text-justify: inter-ideograph;
+            line-height: 1.5;
+            text-indent: 2em;
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin: 12pt 0;
+            border: 1pt solid #000;
+            mso-table-layout-alt: fixed;
+            mso-border-alt: solid #000 0.5pt;
+        }
+        th, td {
+            border: 1pt solid #000;
+            padding: 6pt 10pt;
+            text-align: left;
+            vertical-align: top;
+            mso-border-alt: solid #000 0.5pt;
+            line-height: 1.4;
+        }
+        th {
+            background-color: #f5f5f5;
+            font-weight: bold;
+            mso-shading: white;
+            mso-pattern: gray-5 auto;
+        }
+        blockquote {
+            border-left: 3pt solid #3498db;
+            margin: 10pt 0;
+            padding: 8pt 12pt;
+            color: #555;
+            font-style: italic;
+            line-height: 1.4;
+            background-color: #f8f9fa;
+        }
+        code {
+            background-color: #f1f2f6;
+            padding: 2pt 4pt;
+            font-family: "Consolas", "Courier New", monospace;
+            color: #e74c3c;
+            font-size: 11pt;
+        }
+        pre {
+            background-color: #f8f9fa;
+            padding: 8pt;
+            margin: 10pt 0;
+            border: 1pt solid #e9ecef;
+            font-family: "Consolas", "Courier New", monospace;
+            font-size: 10pt;
+            overflow: visible;
+            white-space: pre-wrap;
+            line-height: 1.3;
+        }
+        ul, ol {
+            margin: 10pt 0;
+            padding-left: 24pt;
+            line-height: 1.5;
+        }
+        li {
+            margin: 3pt 0;
+            line-height: 1.4;
+        }
+        strong {
+            font-weight: bold;
+        }
+        em {
+            font-style: italic;
+        }
+        img {
+            max-width: 100%;
+            height: auto;
+        }
+    </style>
+</head>
+<body>
+    <div style="mso-element:para-border-div;border:none;border-bottom:solid windowtext 1.0pt;mso-border-bottom-alt:solid windowtext .5pt;padding:0in 0in 1.0pt 0in;">
+        <h1 style="text-align:center;border:none;mso-border-bottom-alt:solid windowtext .5pt;padding:0in;mso-padding-alt:0in 0in 1.0pt 0in;">会议纪要</h1>
+    </div>
+    <p style="text-align:right;margin-bottom:24pt;"><span style="font-size:10pt;color:#666;">生成时间: ${new Date().toLocaleDateString(
+      'zh-CN',
+      {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      }
+    )}</span></p>
+    ${htmlContent}
+</body>
+</html>`
+
+    // 创建Blob并下载
+    const blob = new Blob([fullHtml], {
+      type: 'application/msword;charset=utf-8',
+    })
+
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `会议纪要_${new Date().toISOString().split('T')[0]}.doc`
+
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+
+    URL.revokeObjectURL(url)
+    ElMessage.success('Word文档导出成功')
+  } catch (error) {
+    console.error('Word导出失败:', error)
+    ElMessage.error('导出失败，请重试')
+  } finally {
+    exportLoading.value = false
+  }
+}
+
+// 监听高度变化，当高度大于0时初始化编辑器
+watch(height, (newHeight) => {
+  if (newHeight > 0 && !vditor.value) {
+    nextTick(() => {
+      initVditor()
+    })
+  }
+})
+
+// 监听主题变化，重新初始化编辑器
+watch(isDark, () => {
+  if (vditor.value && height.value > 0) {
+    // 销毁当前编辑器
+    vditor.value.destroy()
+    vditor.value = null
+
+    // 重新初始化
+    nextTick(() => {
+      initVditor()
+    })
+  }
+})
+
+const initVditor = () => {
+  if (vditor.value) return
+
+  vditor.value = new Vditor('vditor', {
+    height: height.value + 'px',
+    width: '100%',
+    theme: isDark.value ? 'dark' : 'classic',
+    mode: 'ir', // 使用即时渲染模式，只显示渲染后的内容
+    // 工具栏配置 - 隐藏工具栏，因为是只读模式
+    toolbarConfig: {
+      hide: true,
+    },
+    // 编辑器配置
+    preview: {
+      markdown: {
+        toc: true, // 启用目录
+      },
+    },
+    // 禁用上传功能
+    upload: {
+      handler: () => {
+        return ''
+      },
+    },
+    // 禁用部分功能
+    counter: {
+      enable: false,
+    },
+    // 编辑器准备就绪后的回调
+    after: () => {
+      // 设置编辑器为只读模式
+      if (vditor.value) {
+        vditor.value.disabled()
+        // 设置初始内容
+        if (props.meetingSummaryMd) {
+          setValue(props.meetingSummaryMd)
+        }
+      }
+    },
+  })
+}
+
+onMounted(async () => {
+  // 延迟初始化，等待DOM完全渲染
+  await nextTick()
+  if (height.value > 0) {
+    initVditor()
+  }
+})
+
+watch(
+  () => props.meetingSummaryMd,
+  (newVal) => {
+    console.log(newVal)
+    if (newVal && vditor.value) {
+      setTimeout(() => {
+        setValue(newVal)
+      }, 100)
+    }
+  }
+)
+
+const setValue = (value: string) => {
+  // 确保vditor实例已经完全初始化
+  if (vditor.value && typeof vditor.value.setValue === 'function') {
+    nextTick(() => {
+      try {
+        vditor.value.setValue(value)
+      } catch (error) {
+        console.log('报错了 ， ----------------------------')
+        initVditor()
+        return setTimeout(() => {
+          setValue(value)
+        }, 100)
+      }
+    })
+  }
+}
+</script>
+
+<style scoped lang="scss">
+.meeting-minutes {
+  height: 100%;
+  overflow: hidden;
+  position: relative;
+}
+
+.export-actions {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 1000;
+}
+
+#vditor {
+  height: 100%;
+}
+
+:deep(.vditor-reset) {
+  color: var(--text-primary);
+  &[contenteditable='false'] {
+    opacity: 1 !important;
+    cursor: default !important;
+  }
+
+  // 修复黑暗模式下表格显示问题
+  table {
+    border-collapse: collapse;
+    margin: 1em 0;
+    width: 100%;
+    background-color: transparent;
+
+    th,
+    td {
+      padding: 8px 12px;
+      text-align: left;
+      border: 1px solid var(--border-dark);
+      background-color: transparent;
+      color: var(--text-primary);
+    }
+
+    th {
+      font-weight: 600;
+      background-color: var(--fill-light);
+      color: var(--text-primary);
+    }
+
+    tbody tr:nth-child(even) td {
+      background-color: var(--fill-light);
+    }
+
+    tbody tr:nth-child(odd) td {
+      background-color: transparent;
+    }
+  }
+}
+
+// 确保在黑暗主题下表格样式正确应用
+:root.dark {
+  .meeting-minutes :deep(.vditor-reset) {
+    table {
+      th {
+        background-color: var(--fill-dark);
+        color: var(--text-primary);
+        border-color: var(--border-dark);
+      }
+
+      td {
+        color: var(--text-primary);
+        border-color: var(--border-dark);
+      }
+
+      tbody tr:nth-child(even) td {
+        background-color: var(--fill-dark);
+      }
+
+      tbody tr:nth-child(odd) td {
+        background-color: var(--fill-blank);
+      }
+    }
+  }
+}
+</style>

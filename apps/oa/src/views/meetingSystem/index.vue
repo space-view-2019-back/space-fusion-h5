@@ -16,7 +16,9 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref } from 'vue'
+import { onMounted, onUnmounted, ref, watch } from 'vue'
+
+import { useRoute, useRouter } from 'vue-router'
 
 import { TabPane, Tabs } from '@monorepo/ui'
 
@@ -28,6 +30,8 @@ import ConferenceManagement from './conferenceManagement/index.vue'
 import ConferenceRoomManagement from './conferenceRoomManagement/index.vue'
 
 const MSStore = useMeetingSystemStore()
+const route = useRoute()
+const router = useRouter()
 
 let systemTimeInterval: number | null = null
 const getSystemTime = async () => {
@@ -41,6 +45,28 @@ const getSystemTime = async () => {
     })
   }, 5000)
 }
+
+// 从URL query参数获取初始标签页状态，如果没有则默认为'conferenceRoom'
+const getInitialTab = () => {
+  const tabFromQuery = route.query.tab as string
+  const validTabs = ['conferenceRoom', 'conference', 'aiRecord']
+  return validTabs.includes(tabFromQuery) ? tabFromQuery : 'conferenceRoom'
+}
+
+// 标签页激活状态
+const activeTab = ref(getInitialTab())
+
+// 监听标签页变化，更新URL query参数
+watch(activeTab, (newTab) => {
+  // 更新URL，但不触发页面跳转
+  router.replace({
+    query: {
+      ...route.query,
+      tab: newTab,
+    },
+  })
+})
+
 onMounted(() => {
   getSystemTime()
 })
@@ -48,9 +74,6 @@ onMounted(() => {
 onUnmounted(() => {
   systemTimeInterval && clearInterval(systemTimeInterval)
 })
-
-// 标签页激活状态
-const activeTab = ref('conferenceRoom')
 </script>
 
 <style lang="scss" scoped>

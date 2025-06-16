@@ -101,6 +101,28 @@ export const getAudioContentApi = (dataId: string) => {
   )
 }
 
+/**
+ * 获取语音原文内容
+ */
+export const joinMeetingRecordApi = (
+  audioId: string,
+  meetingRecordId: string
+) => {
+  return axios.postJson('/oa-official-manage/aiMeeting/joinMeetingRecord', {
+    audioId,
+    meetingRecordId,
+  })
+}
+
+/**
+ * 会议纪要内容回显(md)
+ */
+export const meetingSummaryMdApi = (audioId: string) => {
+  return axios.get<string>('/oa-official-manage/aiMeeting/meetingSummaryMd', {
+    audioId,
+  })
+}
+
 export interface UpdateContentDTO {
   id: string
   audioId?: string
@@ -222,7 +244,7 @@ export interface BAiMeetingAudio {
   /**
    * 文件路径
    */
-  filePath?: string
+  filePath: string
   /**
    * 录音处理时间
    */
@@ -251,7 +273,21 @@ export interface BAiMeetingAudio {
    * 更新人
    */
   updateBy?: number
+  aiExtractAt?: string
+  creatInfo: CreatInfoDTO
+  delFlag?: boolean
+  fileLength: string
   [property: string]: any
+}
+
+export interface CreatInfoDTO {
+  id: string
+  nickname: string
+  avatar: string
+  department: string
+  rootDeptId: string
+  dingId: string
+  dingUnionId: string
 }
 
 /**
@@ -271,7 +307,7 @@ export interface MeetingContentExtractDTO {
    */
   DISCUSSION_POINTS?: ExtractDiscussionPointDTO[]
   /**
-   * 重要洞察
+   * 要点回顾
    */
   IMPORTANT_INSIGHTS?: ExtractImportantInsightDTO[]
   /**
@@ -302,7 +338,7 @@ export interface ExtractActionItemDTO {
   /**
    * 时间索引
    */
-  tidx?: number
+  timeIdx?: number
   [property: string]: any
 }
 

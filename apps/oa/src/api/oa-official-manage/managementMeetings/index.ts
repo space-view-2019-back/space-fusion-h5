@@ -104,6 +104,7 @@ export const listAppointDateMeetingApi = (
 export const excelExportApi = (data: excelExportData) => {
   return axios.postJson(`/oa-official-manage/meeting/excelExport`, data, {
     responseType: 'blob',
+    responseRaw: true, // 标记为返回原始响应
   })
 }
 

@@ -6,13 +6,16 @@ import axios, {
 } from 'axios'
 import qs from 'qs'
 
-import { useRoute, useRouter } from 'vue-router'
-
 import { ElMessage } from 'element-plus'
 
 import { clearToken, getToken, redirectToAuthCenter } from '@monorepo/auth'
 
 import { useAppStore } from '@/store'
+
+// 扩展 AxiosRequestConfig 接口，添加自定义配置
+interface CustomAxiosRequestConfig extends AxiosRequestConfig {
+  responseRaw?: boolean // 是否返回原始响应，不进行统一处理
+}
 
 // 创建 axios 实例
 const service: AxiosInstance = axios.create({
@@ -34,21 +37,20 @@ service.interceptors.request.use(
     return Promise.reject(error)
   }
 )
+
 const centerUrl =
   import.meta.env.VITE_APP_ENV === 'production'
     ? window.location.origin
     : import.meta.env.VITE_AUTH_CENTER_URL
 
-const exportUrl = [
-  '/oa-official-manage/meeting/excelExport',
-  '/oa-official-manage/ragDatasetFile/downloadWithOriginalName',
-  '/oa-official-manage/ragSession/chats/completionStream',
-]
+const exportUrl = ['/oa-official-manage/ragSession/chats/completionStream']
 // 响应拦截器
 service.interceptors.response.use(
   (response) => {
+    // 检查是否配置了 responseRaw: true，如果是则直接返回原始响应
     const url = response.config.url?.split('?')[0] || ''
-    if (exportUrl.includes(url)) {
+    // @ts-ignore - 访问自定义配置属性
+    if (response.config.responseRaw || exportUrl.includes(url)) {
       return response
     }
 
@@ -114,12 +116,18 @@ export default {
    * get方法，对应get请求
    * @param {String} url [请求的url地址]
    * @param {Object} params [请求时携带的参数]
+   * @param {Object} config [请求时携带的配置]
    */
-  get<T>(url: string, params: any): Promise<ResponseData<T>> {
+  get<T>(
+    url: string,
+    params: any,
+    config?: CustomAxiosRequestConfig
+  ): Promise<ResponseData<T>> {
     return new Promise((resolve, reject) => {
       service
         .get(url, {
           params,
+          ...config,
         })
         .then((res) => {
           resolve(res as unknown as ResponseData<T>)
@@ -138,7 +146,7 @@ export default {
   post<T>(
     url: string,
     params: any,
-    config: AxiosRequestConfig = {
+    config: CustomAxiosRequestConfig = {
       headers: {
         'content-type': 'application/x-www-form-urlencoded;charset=UTF-8',
       },
@@ -170,7 +178,7 @@ export default {
   postJson<T>(
     url: string,
     params: any,
-    config: AxiosRequestConfig = {
+    config: CustomAxiosRequestConfig = {
       headers: { 'content-type': 'application/json;charset=UTF-8' },
     }
   ): Promise<ResponseData<T>> {
@@ -195,7 +203,9 @@ export default {
     url: string,
     params: any,
     cancelCallback?: (cancel: () => void) => void,
-    config = { headers: { 'content-type': 'multipart/form-data' } }
+    config: CustomAxiosRequestConfig = {
+      headers: { 'content-type': 'multipart/form-data' },
+    }
   ): Promise<T> {
     const source = axios.CancelToken.source()
 

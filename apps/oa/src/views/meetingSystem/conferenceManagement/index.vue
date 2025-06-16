@@ -11,6 +11,7 @@
 <script setup lang="ts">
 import { onBeforeMount, ref } from 'vue'
 
+import { listMeetingDeviceConfigApi } from '@/api/oa-official-manage/meetingCommom'
 import { getUserSelectList } from '@/api/sat-basic/UserModel'
 import { useMeetingSystemStore } from '@/store/modules/meetingSystem'
 // import ConferenceRoomItemList from '@/views/meetingSystem/conferenceRoomManagement/components/ConferenceRoomItemList.vue'
@@ -31,7 +32,18 @@ const userSelectList = async () => {
   }
 }
 
+/**
+ * 会议设备配置列表
+ */
+const getMeetingDeviceConfig = async () => {
+  const { status, info } = await listMeetingDeviceConfigApi()
+  if (status) {
+    MSStore.setMeetingDeviceConfigList(info)
+  }
+}
+
 onBeforeMount(() => {
   userSelectList()
+  getMeetingDeviceConfig()
 })
 </script>

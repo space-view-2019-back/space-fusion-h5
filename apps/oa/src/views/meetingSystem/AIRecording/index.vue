@@ -8,6 +8,9 @@
     <RecordDialogMobile v-else />
 
     <RecordingDialog />
+
+    <!-- 会议选择对话框 -->
+    <MeetingSelectDialog />
   </div>
 </template>
 
@@ -18,6 +21,7 @@ import { getUserSelectList } from '@/api/sat-basic/UserModel'
 import { useMeetingSystemStore } from '@/store'
 import { useAppStore } from '@/store'
 
+import MeetingSelectDialog from './components/MeetingSelectDialog.vue'
 import RecordDialog from './components/RecordDialog.vue'
 import RecordDialogMobile from './components/RecordDialogMobile.vue'
 import RecordingDialog from './components/RecordingDialog.vue'

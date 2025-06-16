@@ -6,6 +6,7 @@ export interface GetMeetingListData {
   currentUserId?: number | string
   current?: number | string
   size?: number | string
+  audioMeeting?: boolean // 是否是AI语音会议
 }
 
 /**
@@ -76,7 +77,7 @@ export interface MeetingRoomVo {
   /**
    * ID
    */
-  id?: number
+  id?: string
   /**
    * 内网ip地址
    */
@@ -250,7 +251,7 @@ export interface SaveMeetingData {
   /**
    * 提醒时机
    */
-  warnWayList: string[] | number[]
+  warnWayList?: string[] | number[]
   /**
    * 是否双流
    */

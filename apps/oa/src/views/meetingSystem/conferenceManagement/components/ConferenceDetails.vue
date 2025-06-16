@@ -492,13 +492,13 @@ const openConferenceDetails = async (data?: any) => {
   visible.value = true
   agreeType.value = ''
   examine.value = false
-  if (!MSStore.meetingList.length) {
+  if (!MSStore.meetingRoomList.length) {
     await getRoomList()
   }
   if (data) {
     type.value = 'update'
 
-    roomDetails.value = MSStore.meetingList.find(
+    roomDetails.value = MSStore.meetingRoomList.find(
       (item: any) => item.id == data.meetingRoomId
     )
 
@@ -604,7 +604,7 @@ const resetForm = () => {
 const getRoomList = async () => {
   const { status, info } = await listPageApi({
     current: 1,
-    size: 100,
+    size: 500,
   })
   if (status) {
     const data = info.records.map((item) => ({
@@ -617,7 +617,7 @@ const getRoomList = async () => {
       meetingRoomDeviceIds: JSON.parse(item.meetingRoomDeviceIds || '[]'),
       serviceStaffUserIds: JSON.parse(item.serviceStaffUserIds || '[]'),
     }))
-    MSStore.setMeetingList(data)
+    MSStore.setMeetingRoomList(data)
   }
 }
 

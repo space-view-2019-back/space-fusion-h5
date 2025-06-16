@@ -13,68 +13,72 @@ import { useAppStore, useUserStore } from '@/store'
 export function setupPermission() {
   // 白名单路由
   const whiteList = ['/login']
+
   router.beforeEach(async (to, _, next) => {
     NProgress.start()
 
     let hasToken = getToken()
-    if (!hasToken) {
-      if (DD.env.platform !== 'notInDingTalk') {
-        // 如果在钉钉内 直接登录
-        const appStore = useAppStore()
-        console.log(1)
 
+    // 处理钉钉环境下的自动登录
+    if (!hasToken && DD.env.platform !== 'notInDingTalk') {
+      try {
+        const appStore = useAppStore()
         await appStore.DDLogin()
         hasToken = getToken()
+      } catch (error) {
+        console.error('钉钉自动登录失败:', error)
+        // 如果钉钉登录失败，继续走正常流程
       }
     }
+
     if (hasToken) {
+      // 已登录用户访问登录页，重定向到启动器
       if (to.path === '/login') {
-        // 如果已登录，跳转到系统选择页
         next({ path: '/launcher' })
         NProgress.done()
-      } else {
-        const userStore = useUserStore()
-        if (userStore.userInfo && to.path.includes('launcher')) {
-          next()
-          NProgress.done()
-        } else {
-          // 页面刷新时，走这里
-          try {
-            // 获取用户信息
-            const code = await userStore.getUserInfo()
-            const is404 = code == 404
-            if (is404) {
-              // 如果没有任何权限路由，清除token并重定向到登录页
-              await userStore.resetToken()
-              next({ path: '/login' })
-              NProgress.done()
-              ElMessage.error('您没有访问权限，请联系管理员')
-              return
-            } else {
-              next({
-                path: to.path.includes('launcher') ? to.path : '/launcher',
-              })
-              NProgress.done()
+        return
+      }
 
-              return
-            }
-          } catch (error) {
-            // 移除 token 并重定向到登录页，携带当前页面路由作为跳转参数
-            // 情况一(情况一目前不会走catch这里了)：token不失效，后端服务关闭，状态码404时，不希望重定向到登录页；
-            // 情况二：token失效时，需要清除 token，考虑在响应拦截里边去做
-            await userStore.resetToken()
-            next({ path: '/login' })
-            NProgress.done()
-          }
+      const userStore = useUserStore()
+
+      // 如果已有用户信息且访问启动器，直接通过
+      if (userStore.userInfo && to.path.includes('launcher')) {
+        next()
+        NProgress.done()
+        return
+      }
+
+      // 获取用户信息
+      try {
+        const code = await userStore.getUserInfo()
+
+        if (code === 404) {
+          // 没有权限，清除token并跳转登录
+          await userStore.resetToken()
+          next({ path: '/login' })
+          NProgress.done()
+          ElMessage.error('您没有访问权限，请联系管理员')
+          return
         }
+
+        // 成功获取用户信息，跳转到启动器或目标页面
+        const targetPath = to.path.includes('launcher') ? to.path : '/launcher'
+        next({ path: targetPath })
+        NProgress.done()
+      } catch (error) {
+        console.error('获取用户信息失败:', error)
+        // 获取用户信息失败，清除token并跳转登录
+        await userStore.resetToken()
+        next({ path: '/login' })
+        NProgress.done()
       }
     } else {
-      // 未登录
+      // 未登录状态
       if (whiteList.includes(to.path)) {
-        next() // 在白名单，直接进入
+        // 在白名单中，直接通过
+        next()
       } else {
-        // 不在白名单，重定向到登录页
-        // redirectToLogin(to, next)
+        // 不在白名单，跳转到登录页
         next({ path: '/login' })
         NProgress.done()
       }

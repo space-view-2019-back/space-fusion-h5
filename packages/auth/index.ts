@@ -30,9 +30,19 @@ export const redirectToAuthCenter = (
     systemId?: string
   }
 ) => {
-  const encodedReturnUrl = encodeURIComponent(returnUrl || window.location.href)
-  window.location.href =
-    `${options.centerUrl}/?redirect=${encodedReturnUrl}` +
-    (options.isLogout ? '&isLogout=true' : '') +
-    (options.systemId ? `&systemId=${options.systemId}` : '')
+  try {
+    const encodedReturnUrl = encodeURIComponent(
+      returnUrl || window.location.href
+    )
+    const finalUrl =
+      `${options.centerUrl}/?redirect=${encodedReturnUrl}` +
+      (options.isLogout ? '&isLogout=true' : '') +
+      (options.systemId ? `&systemId=${options.systemId}` : '')
+
+    window.location.href = finalUrl
+  } catch (error) {
+    console.error('重定向到认证中心失败:', error)
+    // 如果重定向失败，尝试基本重定向
+    window.location.href = `${options.centerUrl}/`
+  }
 }
