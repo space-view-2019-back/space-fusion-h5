@@ -23,14 +23,23 @@ import { useElementSize } from '@vueuse/core'
 import Vditor from 'vditor'
 import 'vditor/dist/index.css'
 
-import { computed, nextTick, onMounted, ref, shallowRef, watch } from 'vue'
+import {
+  computed,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  shallowRef,
+  watch,
+} from 'vue'
 
 import { ElIcon, ElMessage } from 'element-plus'
 
 import { Button } from '@monorepo/ui'
 
+import { saveMeetingSummaryMdApi } from '@/api/oa-official-manage/aiMeeting'
 import { uploadFileApi } from '@/api/sat-basic/file'
-import { useAppStore, useThemeStore } from '@/store'
+import { useAppStore, useThemeStore, useUserStore } from '@/store'
 
 const meetingMinutesRef = ref<HTMLDivElement>()
 // 获取父容器的高度，而不是当前元素的高度
@@ -39,10 +48,12 @@ const { height } = useElementSize(parentElement)
 
 const props = defineProps<{
   meetingSummaryMd: string
+  record: any
 }>()
 
 const theme = useThemeStore()
 const appstore = useAppStore()
+const userStore = useUserStore()
 
 const vditor = shallowRef<any>(null)
 const isDark = computed(() => theme.theme === 'dark')
@@ -289,6 +300,10 @@ watch(isDark, () => {
   }
 })
 
+const isEdit = computed(() => {
+  return props.record.createBy == userStore.userInfo?.userId
+})
+
 const initVditor = () => {
   if (vditor.value) return
 
@@ -299,7 +314,7 @@ const initVditor = () => {
     mode: 'ir', // 使用即时渲染模式，只显示渲染后的内容
     // 工具栏配置 - 隐藏工具栏，因为是只读模式
     toolbarConfig: {
-      hide: true,
+      hide: !isEdit.value,
     },
     // 编辑器配置
     preview: {
@@ -319,53 +334,81 @@ const initVditor = () => {
     },
     // 编辑器准备就绪后的回调
     after: () => {
-      // 设置编辑器为只读模式
-      if (vditor.value) {
-        vditor.value.disabled()
-        // 设置初始内容
-        if (props.meetingSummaryMd) {
-          setValue(props.meetingSummaryMd)
+      nextTick(() => {
+        // 检查实例是否仍然有效
+        if (vditor.value && typeof vditor.value.disabled === 'function') {
+          try {
+            // 非创建者 设置编辑器为只读模式
+            if (!isEdit.value) {
+              vditor.value.disabled()
+            }
+
+            if (props.meetingSummaryMd && vditor.value) {
+              setValue(props.meetingSummaryMd)
+            }
+          } catch (error) {
+            console.warn('设置编辑器只读模式失败:', error)
+          }
         }
-      }
+      })
+    },
+    blur(md) {
+      saveMeetingSummaryMdApi(props.record.id, md).then((res) => {
+        console.log(res)
+      })
     },
   })
 }
 
 onMounted(async () => {
-  // 延迟初始化，等待DOM完全渲染
   await nextTick()
   if (height.value > 0) {
     initVditor()
   }
 })
 
+// 内容监听
 watch(
-  () => props.meetingSummaryMd,
-  (newVal) => {
-    console.log(newVal)
-    if (newVal && vditor.value) {
-      setTimeout(() => {
-        setValue(newVal)
-      }, 100)
+  [() => props.meetingSummaryMd, () => props.record.id],
+  () => {
+    if (props.meetingSummaryMd) {
+      // 检查编辑器是否就绪
+      if (
+        vditor.value &&
+        vditor.value.vditor &&
+        vditor.value.vditor.currentMode
+      ) {
+        setValue(props.meetingSummaryMd)
+      }
     }
-  }
+  },
+  { immediate: true }
 )
 
-const setValue = (value: string) => {
-  // 确保vditor实例已经完全初始化
-  if (vditor.value && typeof vditor.value.setValue === 'function') {
-    nextTick(() => {
-      try {
-        vditor.value.setValue(value)
-      } catch (error) {
-        console.log('报错了 ， ----------------------------')
+const setValue = (value: string, retryCount = 0) => {
+  // 更严格的实例检查
+  if (
+    !vditor.value ||
+    typeof vditor.value.setValue !== 'function' ||
+    !vditor.value.vditor ||
+    !vditor.value.vditor.currentMode
+  ) {
+    if (retryCount === 0) {
+      if (height.value > 0) {
         initVditor()
-        return setTimeout(() => {
-          setValue(value)
-        }, 100)
+        setTimeout(() => setValue(value, retryCount + 1), 200)
       }
-    })
+    }
+    return
   }
+
+  nextTick(() => {
+    try {
+      vditor.value.setValue(value, true)
+    } catch (error) {
+      console.log(error)
+    }
+  })
 }
 </script>
 

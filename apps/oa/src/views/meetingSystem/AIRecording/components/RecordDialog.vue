@@ -178,7 +178,11 @@
 
           <!-- 会议纪要 -->
           <div class="tab-content" v-else-if="activeTab === 4">
-            <MeetingMinutes :meeting-summary-md="meetingSummaryMd" />
+            <MeetingMinutes
+              :meeting-summary-md="meetingSummaryMd"
+              :record="record"
+              :key="record?.id"
+            />
           </div>
         </div>
 
@@ -484,7 +488,7 @@ const getMeetingSummaryMd = async () => {
   }
   const { status, info } = await meetingSummaryMdApi(record.value.id!)
   if (status) {
-    meetingSummaryMd.value = info
+    meetingSummaryMd.value = info || '暂无会议纪要'
   }
 }
 

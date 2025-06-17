@@ -1,6 +1,7 @@
 <template>
   <div>
     <el-dialog
+      v-bind="$attrs"
       :model-value="visible"
       :title="title"
       :width="width"

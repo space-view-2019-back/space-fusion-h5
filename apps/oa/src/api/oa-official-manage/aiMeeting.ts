@@ -123,6 +123,19 @@ export const meetingSummaryMdApi = (audioId: string) => {
   })
 }
 
+/**
+ * 保存会议纪要内容(md)
+ */
+export const saveMeetingSummaryMdApi = (
+  audioId: string,
+  meetingSummaryMd: string
+) => {
+  return axios.postJson('/oa-official-manage/aiMeeting/saveMeetingSummaryMd', {
+    audioId,
+    meetingSummaryMd,
+  })
+}
+
 export interface UpdateContentDTO {
   id: string
   audioId?: string
