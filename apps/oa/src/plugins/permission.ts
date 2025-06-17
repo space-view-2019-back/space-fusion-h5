@@ -18,7 +18,11 @@ import { useAppStore, usePermissionStore, useUserStore } from '@/store'
 
 export function setupPermission() {
   // 白名单路由
-  const whiteList = ['/phone/documentManage', '/web/preview/file']
+  const whiteList = [
+    '/phone/documentManage',
+    '/web/preview/file',
+    '/meetingSystem/aiMeetingDetail',
+  ]
 
   const appStore = useAppStore()
 

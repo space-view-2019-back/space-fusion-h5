@@ -29,11 +29,19 @@ export const constantRoutes: RouteRecordRaw[] = [
     component: () => import('@/views/WebPreviewFile/index.vue'),
     meta: { hidden: true },
   },
+  // 手机H5中转页面
   {
     path: '/phone/documentManage/:processId/:sysId?',
     component: () => import('@/views/H5/index.vue'),
     meta: { hidden: true },
     children: [],
+  },
+  // 白名单Ai会议详情
+  {
+    name: 'Ai会议详情',
+    path: '/meetingSystem/aiMeetingDetail',
+    component: () => import('@/views/meetingSystem/aiMeetingDetail.vue'),
+    meta: { hidden: true },
   },
   // {
   //   path: '/login',

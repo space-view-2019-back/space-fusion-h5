@@ -8,6 +8,7 @@
         :disabled="!meetingSummaryMd"
         :loading="exportLoading"
         @click="exportToWord"
+        v-if="!isShare"
       >
         <el-icon><Document /></el-icon>
         导出Word
@@ -49,6 +50,7 @@ const { height } = useElementSize(parentElement)
 const props = defineProps<{
   meetingSummaryMd: string
   record: any
+  isShare?: boolean
 }>()
 
 const theme = useThemeStore()
@@ -338,8 +340,8 @@ const initVditor = () => {
         // 检查实例是否仍然有效
         if (vditor.value && typeof vditor.value.disabled === 'function') {
           try {
-            // 非创建者 设置编辑器为只读模式
-            if (!isEdit.value) {
+            // 非创建者 或者 分享页面 设置编辑器为只读模式
+            if (!isEdit.value || props.isShare) {
               vditor.value.disabled()
             }
 

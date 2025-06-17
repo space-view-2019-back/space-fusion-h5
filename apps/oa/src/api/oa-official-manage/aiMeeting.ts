@@ -136,6 +136,16 @@ export const saveMeetingSummaryMdApi = (
   })
 }
 
+/**
+ * 分享参数形成
+ */
+export const generateShareParamsApi = (dataId: string) => {
+  return axios.get(
+    `/oa-official-manage/aiMeeting/generateShareParams?dataId=${dataId}`,
+    {}
+  )
+}
+
 export interface UpdateContentDTO {
   id: string
   audioId?: string

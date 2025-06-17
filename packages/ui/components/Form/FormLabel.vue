@@ -7,7 +7,9 @@
       pickerLabelClass,
     ]"
   >
-    <div class="picker-label-text" v-if="label">{{ label }}</div>
+    <div class="picker-label-text" :class="pickerLabelTextClass" v-if="label">
+      {{ label }}
+    </div>
     <slot v-bind="$attrs"></slot>
   </div>
 </template>
@@ -18,6 +20,7 @@ import type { DatePickerProps } from 'element-plus'
 type Props = Partial<DatePickerProps> & {
   label?: string
   pickerLabelClass?: string
+  pickerLabelTextClass?: string
 }
 
 // 禁用根元素自动继承属性
@@ -38,6 +41,7 @@ const props = withDefaults(defineProps<Props>(), {})
     align-items: center;
     padding: 0 6px;
     text-align: center;
+    justify-content: center;
     color: var(--el-text-color-placeholder);
     background-color: var(--form-label);
     border-top-left-radius: 4px;

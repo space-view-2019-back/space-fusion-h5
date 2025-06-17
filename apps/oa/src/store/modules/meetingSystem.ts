@@ -47,6 +47,11 @@ export const useMeetingSystemStore = defineStore('meetingSystem', () => {
     meetingRoomList.value = data
   }
 
+  const meetingRoomListOptions = ref<any[]>([])
+  const setMeetingRoomListOptions = (data: any[]) => {
+    meetingRoomListOptions.value = data
+  }
+
   const updateMeetingVoList = (list: MeetingVo[]) => {
     list.forEach((item) => {
       const findRoom = meetingRoomList.value.find(
@@ -107,6 +112,8 @@ export const useMeetingSystemStore = defineStore('meetingSystem', () => {
     setMeetingDeviceConfigList,
     isEditMeetingId,
     setIsEditMeetingId,
+    meetingRoomListOptions,
+    setMeetingRoomListOptions,
   }
 })
 

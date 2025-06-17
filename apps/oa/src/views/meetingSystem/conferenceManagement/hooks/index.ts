@@ -123,6 +123,7 @@ export const useSearchConference = () => {
       whetherAboutMe: searchData.value.whetherAboutMe,
       statusShowEnums: searchData.value.statusShowEnums,
       whetherVideo: searchData.value.whetherVideo,
+      meetingRoomIdList: searchData.value.meetingRoomIdList,
       meetingJoinUserIdsList: [
         ...ids,
         ...searchData.value.meetingJoinUserIdsList,

@@ -5,16 +5,21 @@
       v-auto-animate
     >
       <div class="flex flex-wrap items-center gap-4" v-if="!isExpand">
-        <Input
-          v-model="form.topic"
-          class="mr-[32px]"
-          :class="{ '!mr-0 !w-full': appStore.isMobile }"
-          clearable
-          style="width: 220px"
-          placeholder="请输入"
+        <FormLabel
+          v-if="appStore.isMobile"
+          label="会议主题"
+          pickerLabelClass="w-full"
+          :pickerLabelTextClass="appStore.isMobile ? 'w-[100px]' : ''"
         >
-          <template #prepend>会议主题</template>
-        </Input>
+          <Input
+            v-model="form.topic"
+            class="mr-[10px]"
+            :class="{ '!mr-0 !w-full': appStore.isMobile }"
+            clearable
+            style="width: 220px"
+            placeholder="请输入"
+          />
+        </FormLabel>
 
         <FormLabel v-if="!appStore.isMobile" label="开始时间">
           <DatePicker
@@ -24,8 +29,8 @@
             range-separator="至"
             start-placeholder="会议开始时间"
             end-placeholder="会议结束时间"
-            class="mr-[32px] w-[220px]"
-            style="width: 300px"
+            class="mr-[10px] w-[220px]"
+            style="width: 230px"
             :class="{ '!mr-0 !w-full': appStore.isMobile }"
             value-format="YYYY-MM-DD"
             format="YYYY-MM-DD"
@@ -35,13 +40,14 @@
 
         <FormLabel
           v-if="appStore.isMobile"
-          label="结束时间"
+          label="开始时间"
           pickerLabelClass="w-full"
+          :pickerLabelTextClass="appStore.isMobile ? 'w-[100px]' : ''"
         >
           <DatePicker
             v-model="form.startTime"
             type="date"
-            class="mr-[32px] w-[220px]"
+            class="mr-[10px] w-[220px]"
             style="width: 300px"
             :class="{ '!mr-0 !w-full': appStore.isMobile }"
             value-format="YYYY-MM-DD"
@@ -53,8 +59,9 @@
 
         <FormLabel
           v-if="appStore.isMobile"
-          label="开始时间"
+          label="结束时间"
           pickerLabelClass="w-full"
+          :pickerLabelTextClass="appStore.isMobile ? 'w-[100px]' : ''"
         >
           <DatePicker
             v-model="form.endTime"
@@ -69,6 +76,27 @@
           />
         </FormLabel>
 
+        <FormLabel
+          label="会议室筛选"
+          :pickerLabelClass="appStore.isMobile ? 'w-full' : ''"
+          :pickerLabelTextClass="appStore.isMobile ? 'w-[100px]' : ''"
+        >
+          <SelectV2
+            v-model="form.meetingRoomIdList"
+            class="mr-[10px]"
+            style="width: 200px"
+            placeholder="请选择"
+            clearable
+            :max-collapse-tags="1"
+            tag-type="primary"
+            collapse-tags
+            filterable
+            multiple
+            :class="{ '!mr-0 !w-full': appStore.isMobile }"
+            :options="MSStore.meetingRoomListOptions"
+          />
+        </FormLabel>
+
         <Cascader
           label="参会人员"
           v-if="!appStore.isMobile"
@@ -79,10 +107,10 @@
           :multiple="true"
           :showAllLevels="false"
           :collapseTags="true"
-          style="width: 250px"
+          style="width: 230px"
           placeholder="参会人员"
           :max-collapse-tags="1"
-          class="mr-[32px] w-[240px]"
+          class="mr-[10px] w-[240px]"
           :class="{ '!mr-0 !w-full': appStore.isMobile }"
           :containerClass="
             appStore.isMobile ? '!mr-0 !w-full overflow-hidden' : ''
@@ -91,7 +119,13 @@
             multiple: true,
           }"
         />
-        <FormLabel v-else label="参会人员" pickerLabelClass="w-full">
+
+        <FormLabel
+          v-else
+          label="参会人员"
+          pickerLabelClass="w-full"
+          :pickerLabelTextClass="appStore.isMobile ? 'w-[100px]' : ''"
+        >
           <TreeSelect
             v-model="form.meetingJoinUserIdsList"
             :data="MSStore.userSelect"
@@ -106,11 +140,14 @@
           />
         </FormLabel>
 
-        <FormLabel label="会议状态">
+        <FormLabel
+          label="会议状态"
+          :pickerLabelTextClass="appStore.isMobile ? 'w-[100px]' : ''"
+        >
           <SelectV2
             v-model="form.statusShowEnums"
-            class="mr-[32px]"
-            style="width: 270px"
+            class="mr-[10px]"
+            style="width: 200px"
             placeholder="请选择"
             clearable
             :max-collapse-tags="1"
@@ -263,6 +300,7 @@ const form = ref({
   whetherAboutMe: true,
   boss: false,
   whetherVideo: false, // 是否是视频会议
+  meetingRoomIdList: [],
 })
 
 watch(

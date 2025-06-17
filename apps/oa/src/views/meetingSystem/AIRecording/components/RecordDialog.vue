@@ -6,6 +6,8 @@
       :close-on-click-modal="false"
       @close="handleClose"
       destroy-on-close
+      :close-on-press-escape="!isShare"
+      :show-close="!isShare"
     >
       <div class="record-details-container">
         <!-- 左侧 -->
@@ -13,14 +15,14 @@
           <div class="flex items-center">
             <div
               class="relative mr-2 -ml-4 flex-1 px-4 py-1 text-xl font-bold"
-              contenteditable="true"
+              :contenteditable="!isShare"
               @blur="handleSubjectBlur"
               @focus="handleSubjectFocus"
               @keydown="handleSubjectKeydown"
             >
               {{ record?.subject || '无会议主题，请点击修改' }}
             </div>
-            <Button type="primary" @click="handleExtract" plain>
+            <Button type="primary" @click="handleExtract" plain v-if="!isShare">
               <el-icon :class="{ 'is-loading': isExtracting }">
                 <Refresh />
               </el-icon>
@@ -181,6 +183,7 @@
             <MeetingMinutes
               :meeting-summary-md="meetingSummaryMd"
               :record="record"
+              :is-share="isShare"
               :key="record?.id"
             />
           </div>
@@ -191,17 +194,22 @@
           <div class="flex h-[24px] items-center gap-3 pl-4">
             <img :src="articleUrl" class="h-[20px] w-[20px]" />
             <div class="title-gradient text-xl font-bold">原文</div>
-            <Button
-              type="primary"
-              plain
-              style="margin-left: auto"
-              @click.stop="handleExtractAudio"
-            >
-              <el-icon :class="{ 'is-loading': extractAudioLoading }">
-                <Refresh />
-              </el-icon>
-              <span>语音重提取</span>
-            </Button>
+            <div style="margin-left: auto">
+              <Button
+                type="primary"
+                plain
+                @click.stop="handleExtractAudio"
+                v-if="!isShare"
+              >
+                <el-icon :class="{ 'is-loading': extractAudioLoading }">
+                  <Refresh />
+                </el-icon>
+                <span>语音重提取</span>
+              </Button>
+            </div>
+            <Tooltip content="分享" v-if="!isShare">
+              <Button link :icon="Share" @click.stop="handShare" />
+            </Tooltip>
             <Tooltip content="下载原文">
               <Button link :icon="Download" @click.stop="handleDownload" />
             </Tooltip>
@@ -365,7 +373,7 @@
                     <span>{{ contentList[virtualRow.index].time }}</span>
                   </div>
                   <div
-                    contenteditable="true"
+                    :contenteditable="!isShare"
                     class="rounded-lg border border-transparent px-[12px] py-[16px]"
                     :class="{
                       'bg-(--primary-color) text-(--text-white)':
@@ -422,6 +430,7 @@ import {
   ArrowRightBold,
   Download,
   Refresh,
+  Share,
   Switch,
 } from '@element-plus/icons-vue'
 import { useVirtualizer } from '@tanstack/vue-virtual'
@@ -449,6 +458,7 @@ import {
   ExtractChapterOverviewDTO,
   extractContentApi,
   ExtractImportantInsightDTO,
+  generateShareParamsApi,
   getAudioContentApi,
   meetingSummaryMdApi,
   reExtractApi,
@@ -940,15 +950,19 @@ const handleClose = () => {
 }
 
 let extractTimer2: number | null = null
-
+const isShare = ref(false)
 const openRecordDialog = async (r: {
   row: BAiMeetingAudio
   audioContent: AudioContent[]
+  isShare?: boolean // 是否是分享页面使用
 }) => {
   console.log('打开对话框，开始初始化')
 
+  console.log(r.row, r.audioContent, '-------')
+
   visible.value = true
   record.value = r.row
+  isShare.value = r.isShare || false
   contentList.value = r.audioContent.map((item: AudioContent) => {
     // 正则匹配如果是S0、S1等S加数字开头的，则把S替换为发言人
     const processedSpeaker =
@@ -966,7 +980,7 @@ const openRecordDialog = async (r: {
     })
   })
 
-  if (!record.value.aiExtractAt) {
+  if (!record.value.aiExtractAt && !isShare.value) {
     // 如果没有转写完成
     clearExtractTimer2()
     ElMessage.info('语音转写中...')
@@ -1461,6 +1475,18 @@ const setAudioTime = (time: string) => {
 const timeStrToSeconds = (timeStr: string): number => {
   const [hours, minutes, seconds] = timeStr.split(':').map(Number)
   return hours * 3600 + minutes * 60 + seconds
+}
+
+const handShare = async () => {
+  if (!record.value?.id) return
+  const res = await generateShareParamsApi(record.value.id)
+  // 拼接分享链接
+  const shareUrl = `${window.location.origin}/sf-oa/#/meetingSystem/aiMeetingDetail?shareKey=${encodeURIComponent(
+    (res.info as string) || ''
+  )}`
+  // 复制到剪贴板
+  navigator.clipboard.writeText(shareUrl)
+  ElMessage.success('分享链接已复制到剪贴板')
 }
 
 onMounted(() => {
