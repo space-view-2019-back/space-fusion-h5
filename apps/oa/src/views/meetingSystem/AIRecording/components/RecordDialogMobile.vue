@@ -10,7 +10,7 @@
       <template #header>
         <div
           class="w-full rounded py-2 text-sm not-focus:overflow-hidden not-focus:text-ellipsis not-focus:whitespace-nowrap"
-          contenteditable="true"
+          :contenteditable="!isShare"
           @blur="handleSubjectBlur"
           @focus="handleSubjectFocus"
           @keydown="handleSubjectKeydown"
@@ -40,7 +40,7 @@
             plain
             size="small"
             class="ml-auto"
-            v-if="activeTab === 0"
+            v-if="activeTab === 0 && !isShare"
           >
             <el-icon :class="{ 'is-loading': isExtracting }">
               <Refresh />
@@ -51,7 +51,7 @@
             type="primary"
             plain
             size="small"
-            v-if="activeTab === 1"
+            v-if="activeTab === 1 && !isShare"
             style="margin-left: auto"
             @click="handleExtractAudio"
           >
@@ -62,7 +62,7 @@
           </Button>
           <Button
             size="small"
-            v-if="activeTab === 1"
+            v-if="activeTab === 1 && !isShare"
             link
             :icon="Download"
             @click="handleDownload"
@@ -292,7 +292,7 @@
                     </span>
                   </div>
                   <div
-                    contenteditable="true"
+                    :contenteditable="!isShare"
                     class="rounded-lg border border-transparent p-[8px]"
                     :class="{
                       'bg-(--primary-color) text-(--text-white)':
