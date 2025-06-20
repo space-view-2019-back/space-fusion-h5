@@ -6,6 +6,8 @@
       :close-on-click-modal="false"
       @close="handleClose"
       destroy-on-close
+      :close-on-press-escape="!isShare"
+      :show-close="!isShare"
     >
       <template #header>
         <div

@@ -1,7 +1,7 @@
 <template>
   <div class="ai-meeting-detail">
-    <RecordDialog />
-    <RecordDialogMobile v-if="appStore.isMobile" />
+    <RecordDialog v-if="!appStore.isMobile" />
+    <RecordDialogMobile v-else />
   </div>
 </template>
 
