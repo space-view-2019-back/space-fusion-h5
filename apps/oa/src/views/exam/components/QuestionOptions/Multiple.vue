@@ -412,14 +412,14 @@ const isCorrect = (row: any) => {
       Array.isArray(props.question.correctAnswer) &&
       Array.isArray(props.question.answer)
     ) {
-      if (props.question.answer.includes(row.key)) {
-        if (props.question.correctAnswer.includes(row.key)) {
-          return true
-        }
+      // if (props.question.answer.includes(row.key)) {
+      if (props.question.correctAnswer.includes(row.key)) {
+        return true
       }
+      // }
       return false
     }
-    return row.false
+    return false
   }
 }
 
@@ -433,12 +433,14 @@ const isError = (row: any) => {
         if (!props.question.correctAnswer.includes(row.key)) {
           return true
         }
-      } else if (props.question.correctAnswer.includes(row.key)) {
-        return true
       }
+
+      // else if (props.question.correctAnswer.includes(row.key)) {
+      //   return true
+      // }
       return false
     }
-    return row.false
+    return false
   }
 }
 </script>
