@@ -21,13 +21,13 @@ import { useAppStore, usePermissionStore, useUserStore } from '@/store'
 
 // 动态参数独特的获取方式
 const setExamParams = (url: string) => {
-  if (!url.includes('/exam/index/')) {
+  if (!url.includes('/exam/')) {
     return {}
   }
 
   const appStore = useAppStore()
   const params = url.split('?')[0].split('/')
-  if (params.length > 4) {
+  if (params.length > 3) {
     const data = {
       systemId: params[params.length - 2],
       taskId: params[params.length - 1],
