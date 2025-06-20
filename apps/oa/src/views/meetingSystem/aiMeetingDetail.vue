@@ -1,6 +1,7 @@
 <template>
   <div class="ai-meeting-detail">
     <RecordDialog />
+    <RecordDialogMobile v-if="appStore.isMobile" />
   </div>
 </template>
 
@@ -20,11 +21,15 @@ import {
   getAiMeetingListApi,
   getAudioContentApi,
 } from '@/api/oa-official-manage/aiMeeting'
+import { useAppStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 
 import RecordDialog from './AIRecording/components/RecordDialog.vue'
+import RecordDialogMobile from './AIRecording/components/RecordDialogMobile.vue'
 
 let shareKey = ''
+
+const appStore = useAppStore()
 
 const tableLoading = ref(false)
 const cellClickEvent = async () => {

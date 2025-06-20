@@ -561,13 +561,16 @@ const handleClose = () => {
 }
 
 let extractTimer2: number | null = null
+const isShare = ref(false)
 
 const openRecordDialog = async (r: {
   row: BAiMeetingAudio
   audioContent: AudioContent[]
+  isShare?: boolean // 是否是分享页面使用
 }) => {
   visible.value = true
   record.value = r.row
+  isShare.value = r.isShare || false
   contentList.value = r.audioContent.map((item: AudioContent) => {
     // 正则匹配如果是S0、S1等S加数字开头的，则把S替换为发言人
     const processedSpeaker =
@@ -584,7 +587,7 @@ const openRecordDialog = async (r: {
       align: 'start',
     })
   })
-  if (!record.value.aiExtractAt) {
+  if (!record.value.aiExtractAt && !isShare.value) {
     // 如果没有转写完成
     clearExtractTimer2()
     ElMessage.info('语音转写中...')
