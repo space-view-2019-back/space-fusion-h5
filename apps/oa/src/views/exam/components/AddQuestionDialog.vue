@@ -22,7 +22,13 @@
                 class="ml-auto flex !w-1/2"
                 :class="{ 'justify-end': !appStore.isMobile }"
               >
-                <Button size="small" type="primary">下载模版</Button>
+                <Button
+                  size="small"
+                  type="primary"
+                  @click="handleDownloadTemplate"
+                >
+                  下载模版
+                </Button>
               </div>
             </FormItem>
           </div>
@@ -421,6 +427,13 @@ const resetIndexMap = () => {
 const handleDelete = (index: number) => {
   questionList.value.splice(index, 1)
   resetIndexMap()
+}
+
+const handleDownloadTemplate = () => {
+  const a = document.createElement('a')
+  a.href = 'https://fusion.qxsjcloud.com:9988/file/题库导入题目模板.xlsx?v=001'
+  a.download = '题库导入题目模板.xlsx'
+  a.click()
 }
 </script>
 
