@@ -90,24 +90,30 @@ const handleUploadFile = () => {
   if (!uploadFileRef.value || !props.datasetOutId || uploadLoading.value) return
   uploadFileRef.value.validate(async (valid: boolean) => {
     if (valid) {
-      uploadLoading.value = true
+      try {
+        uploadLoading.value = true
 
-      const formData = new FormData()
-      form.value.fileList.forEach(async (file: any) => {
-        formData.append('files', file.raw)
-      })
-      const res = await uploadLegacyFile(
-        props.datasetOutId as string,
-        currentFolderId.value,
-        formData
-      )
-      if (res.status) {
-        ElMessage.success('上传成功')
-        eventbus.$emit('autoAnalysis', res.info)
-        eventbus.$emit('updateDataBaseList')
-        form.value.fileList = []
+        const formData = new FormData()
+        form.value.fileList.forEach(async (file: any) => {
+          formData.append('files', file.raw)
+        })
+        const res = await uploadLegacyFile(
+          props.datasetOutId as string,
+          currentFolderId.value,
+          formData
+        )
+        if (res.status) {
+          ElMessage.success('上传成功')
+          eventbus.$emit('autoAnalysis', res.info)
+          eventbus.$emit('updateDataBaseList')
+          form.value.fileList = []
+          uploadLoading.value = false
+          _visible.value = false
+        }
+      } catch (error) {
+        console.log(error)
+      } finally {
         uploadLoading.value = false
-        _visible.value = false
       }
     }
   })

@@ -715,8 +715,8 @@ const saveName = async ({ name, row }: { name: string; row: Doc }) => {
   } else {
     const query = {
       datasetOutId: props.dataBase.datasetOutId,
-      name: name + '.' + row.name?.split('.')[1],
-      fileOutId: row.id,
+      name: name + '.' + row.fileName?.split('.')[1],
+      fileOutId: row.fileOutId,
     }
     await updateRegDatasetFileName(query)
   }
@@ -747,7 +747,9 @@ const handleSearch = () => {
   if (filterVal) {
     const rest = tableData.value.filter((item) =>
       searchProps.some(
-        (key) => String(item[key]).toLowerCase().indexOf(filterVal) > -1
+        (key) =>
+          String(item[key]).toLowerCase().indexOf(filterVal) > -1 ||
+          String(item._name).toLowerCase().indexOf(filterVal) > -1
       )
     )
     list.value = rest.map((row) => {
