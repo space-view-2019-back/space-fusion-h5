@@ -1,5 +1,5 @@
 <template>
-  <div class="treat-info" :class="{ 'vxe-loading': loading }">
+  <div class="treat-info" :class="{ 'use-vxe-loading': loading }">
     <Drawer
       :title="processInfo.obj.title"
       v-model="_visible"

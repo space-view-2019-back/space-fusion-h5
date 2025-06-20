@@ -125,7 +125,7 @@
               :height="height"
               show-overflow
               border="none"
-              :class="{ 'vxe-loading': telemetryLoading }"
+              :class="{ 'use-vxe-loading': telemetryLoading }"
               :row-config="{ useKey: true, keyField: 'v' }"
               :column-config="{ resizable: true }"
               :checkbox-config="{
@@ -185,7 +185,7 @@
             :height="height"
             show-overflow
             border="none"
-            :class="{ 'vxe-loading': commandLoading }"
+            :class="{ 'use-vxe-loading': commandLoading }"
             :row-config="{ useKey: true, keyField: 'v' }"
             :column-config="{ resizable: true }"
             :checkbox-config="{
@@ -240,7 +240,7 @@
             :height="height"
             show-overflow
             border="none"
-            :class="{ 'vxe-loading': resourceLoading }"
+            :class="{ 'use-vxe-loading': resourceLoading }"
             :row-config="{ useKey: true, keyField: 'v' }"
             :column-config="{ resizable: true }"
             :checkbox-config="{

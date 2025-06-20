@@ -16,10 +16,20 @@
     <Input
       v-bind="$attrs"
       :model-value="modelValue"
-      :disabled="disable"
+      :disabled="disabled"
       class="ml-auto max-w-1/2"
       v-if="formType === 'input'"
       @update:model-value="$emit('update:modelValue', $event)"
+    />
+
+    <!-- 数字输入 -->
+    <InputNumber
+      v-bind="$attrs"
+      :model-value="modelValue"
+      :disabled="disabled"
+      class="ml-auto max-w-1/2"
+      @update:model-value="$emit('update:modelValue', $event)"
+      v-if="formType === 'inputNumber'"
     />
 
     <!-- 单个标签 -->
@@ -43,7 +53,7 @@
         :visible="visible"
         :options="options"
         :is-mobile="isMobile"
-        :disable="disable"
+        :disabled="disabled"
         :default-user="defaultUser"
         @update:visible="visible = $event"
         @update:model-value="handleUpdateModelValue"
@@ -61,14 +71,14 @@
         </div>
         <div v-else>
           <Tag
-            v-if="!disable"
+            v-if="!disabled"
             class="cursor-pointer"
             @click="handleClick"
             effect="plain"
           >
             请选择
           </Tag>
-          <span v-if="disable">{{ emptyText }}</span>
+          <span v-if="disabled">{{ emptyText }}</span>
         </div>
       </div>
 
@@ -90,7 +100,7 @@
     <!-- 下拉选择器 -->
     <div class="ml-auto !w-1/2" v-if="formType === 'select'">
       <Select
-        v-if="!disable"
+        v-if="!disabled"
         v-bind="$attrs"
         class="w-full"
         :model-value="modelValue"
@@ -120,26 +130,68 @@
     <RadioGroup
       v-if="formType === 'radio'"
       class="justify-left ml-auto flex gap-4"
-      :disabled="disable"
+      :disabled="disabled"
       :model-value="modelValue"
       @update:model-value="$emit('update:modelValue', $event)"
     >
       <Radio
         border
         class="!mr-0"
+        size="small"
         :label="item.label"
         :value="item.value"
         v-for="item in options"
         :key="item.value"
       />
     </RadioGroup>
+
+    <!-- 级联选择器 -->
+    <div
+      class="ml-auto flex !w-1/2"
+      v-if="formType === 'cascader'"
+      :class="{ 'justify-end': !isMobile, 'justify-left': isMobile }"
+    >
+      <Cascader
+        v-bind="$attrs"
+        class="w-full"
+        :options="options"
+        :model-value="modelValue"
+        :disabled="disabled"
+        @update:model-value="$emit('update:modelValue', $event)"
+      />
+    </div>
+
+    <!-- 日期选择器 -->
+    <div class="ml-auto !w-1/2" v-if="formType === 'datePicker'">
+      <DatePicker
+        v-bind="$attrs"
+        :model-value="modelValue"
+        :disabled="disabled"
+        class="!w-full"
+        @update:model-value="$emit('update:modelValue', $event)"
+      />
+    </div>
+
+    <!-- 默认插槽 -->
+    <div
+      v-if="!formType"
+      :class="[
+        { 'justify-end': !isMobile, 'justify-left': isMobile },
+        className,
+      ]"
+    >
+      <slot></slot>
+    </div>
   </FormItem>
 </template>
 
 <script setup lang="ts">
 import { onMounted, ref, watch } from 'vue'
 
+import Cascader from '../Cascader/index.vue'
+import DatePicker from '../DatePicker/index.vue'
 import Input from '../Input/index.vue'
+import InputNumber from '../InputNumber/index.vue'
 import Radio from '../Radio/index.vue'
 import RadioGroup from '../RadioGroup/index.vue'
 import Select from '../Select/index.vue'
@@ -150,8 +202,17 @@ import FormItem from './FormItem.vue'
 
 const props = withDefaults(
   defineProps<{
-    disable?: boolean
-    formType: 'input' | 'tag' | 'userSelect' | 'select' | 'radio'
+    disabled?: boolean
+    formType:
+      | 'input'
+      | 'tag'
+      | 'userSelect'
+      | 'select'
+      | 'radio'
+      | 'cascader'
+      | 'datePicker'
+      | 'inputNumber'
+      | ''
     label?: string
     labelInfo?: string
     tagLabel?: string
@@ -161,6 +222,7 @@ const props = withDefaults(
     userNicknameMap?: Record<string, string> // 用户昵称映射 必传
     emptyText?: string
     defaultUser?: string[]
+    className?: string
   }>(),
   {
     formType: 'input',
@@ -171,8 +233,9 @@ const props = withDefaults(
     isMobile: false,
     userNicknameMap: () => ({}),
     emptyText: '无',
-    disable: false,
+    disabled: false,
     defaultUser: () => [],
+    className: 'ml-auto flex !w-1/2',
   }
 )
 

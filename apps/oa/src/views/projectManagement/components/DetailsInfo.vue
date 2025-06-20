@@ -65,7 +65,7 @@
         ref="tableRef"
         class="px-4"
         :height="height"
-        :class="{ 'vxe-loading': tableLoading }"
+        :class="{ 'use-vxe-loading': tableLoading }"
         show-overflow
         border="none"
         :row-config="{ useKey: true, keyField: 'id' }"

@@ -13,7 +13,7 @@
         },
       ]"
       @confirm="submit"
-      :class="[loading ? 'vxe-loading' : '']"
+      :class="[loading ? 'use-vxe-loading' : '']"
     >
       <Form
         ref="formRef"

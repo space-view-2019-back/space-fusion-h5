@@ -1,3 +1,4 @@
+import * as DD from 'dingtalk-jsapi'
 import { useStorage } from '@vueuse/core'
 
 import { Ref, ref, shallowRef } from 'vue'
@@ -6,10 +7,13 @@ import { useRoute } from 'vue-router'
 
 import { defineStore } from 'pinia'
 
+import { saveToken } from '@monorepo/auth'
+
 import {
   getParamAssignInfoApi,
   ParamAssignInfo,
 } from '@/api/sat-basic/constellation'
+import { dingSnsAuthApi } from '@/api/sat-basic/ding'
 import { SystemVo } from '@/api/sat-basic/System'
 import { SystemTypeEnum } from '@/api/sat-basic/types/ResourceTypes'
 import {
@@ -198,6 +202,32 @@ export const useAppStore = defineStore('app', () => {
     }
   }
 
+  /**
+   * 钉钉登录
+   */
+  function DDLogin() {
+    return new Promise<void>((resolve, reject) => {
+      //进行钉钉登录操作
+      DD.ready(() => {
+        //获取登录一次性凭证
+        DD.runtime.permission
+          .requestAuthCode({
+            corpId: 'ding04fe3fbe9375715235c2f4657eb6378f', // 企业id
+          })
+          .then(async (ddRes) => {
+            const res = await dingSnsAuthApi(ddRes.code)
+            // @ts-ignore
+            saveToken(res.info)
+            resolve()
+          })
+          .catch((err) => {
+            alert('钉钉登录失败')
+            reject()
+          })
+      })
+    })
+  }
+
   return {
     systemId,
     setSystemId,
@@ -225,5 +255,6 @@ export const useAppStore = defineStore('app', () => {
     satelliteParamList,
     isMobile,
     setIsMobile,
+    DDLogin,
   }
 })

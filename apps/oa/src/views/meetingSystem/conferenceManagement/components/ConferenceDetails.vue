@@ -127,7 +127,7 @@
       title="提交"
       description=" "
       submit-text="确认"
-      :class="[saveMeetingLoading ? 'vxe-loading' : '']"
+      :class="[saveMeetingLoading ? 'use-vxe-loading' : '']"
       :width="appStore.isMobile ? '90%' : '30%'"
     >
       <ExamineProcess

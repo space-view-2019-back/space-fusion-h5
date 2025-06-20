@@ -169,13 +169,13 @@ importers:
         version: 1.0.3(vue@3.5.13(typescript@5.8.3))
       vxe-pc-ui:
         specifier: ^4.3.80
-        version: 4.5.36(vue@3.5.13(typescript@5.8.3))
+        version: 4.6.21(vue@3.5.13(typescript@5.8.3))
       vxe-table:
-        specifier: ^4.10.5
-        version: 4.13.39(vue@3.5.13(typescript@5.8.3))
+        specifier: ~4.6.21
+        version: 4.6.25(vue@3.5.13(typescript@5.8.3))
       vxe-table-plugin-export-xlsx:
-        specifier: 4.0.6
-        version: 4.0.6(vxe-table@4.13.39(vue@3.5.13(typescript@5.8.3)))
+        specifier: 4.0.1
+        version: 4.0.1(vxe-table@4.6.25(vue@3.5.13(typescript@5.8.3)))
     devDependencies:
       '@commitlint/cli':
         specifier: ^18.6.1
@@ -356,7 +356,7 @@ importers:
         version: 2.4.0
       xe-utils:
         specifier: ^3.7.4
-        version: 3.7.4
+        version: 3.7.5
 
   apps/templateApp:
     dependencies:
@@ -1904,11 +1904,6 @@ packages:
 
   '@vueuse/shared@9.13.0':
     resolution: {integrity: sha512-UrnhU+Cnufu4S6JLCPZnkWh0WwZGUp72ktOF2DFptMlOs3TOdVv8xJN53zhHGARmVOsz5KqOls09+J1NR6sBKw==}
-
-  '@vxe-ui/core@4.1.2':
-    resolution: {integrity: sha512-eOWm/PuSgdfqvJvMQJ154H3CE8R91hRUGOG6LFGLCgydiL53LZlCwa+yMadMh30L6rkCAO+FZm3y21BDirRn+g==}
-    peerDependencies:
-      vue: ^3.2.0
 
   '@vxe-ui/core@4.1.5':
     resolution: {integrity: sha512-IgRwVueejOGC5t+bVmBAUkoUplvp1R77pfYX6bb4fcLEPUdBGOdm4I0LCKTDWQ24Mj3Bki7wNpt3sdtEZEzdoA==}
@@ -6140,19 +6135,18 @@ packages:
       typescript:
         optional: true
 
-  vxe-pc-ui@4.5.36:
-    resolution: {integrity: sha512-NwMH0l87+7XBnvjn4tClWSqaGUa1jRdm7rJPgpUjPtLmgfBiR3WxPb3oe/zK9MdcQEvUQzCfw29Tdk4hNsEENw==}
-
   vxe-pc-ui@4.6.21:
     resolution: {integrity: sha512-48uQIrn3vLCDClUklE9iBp9g951qoDo5UvUsGVQ5ij1vIz0TUA5770+q4KmjYDAQRK+USNuGphH06boqH2CXCQ==}
 
-  vxe-table-plugin-export-xlsx@4.0.6:
-    resolution: {integrity: sha512-SNZsEgFQbO5nPj5SuPw2l0pPj6pIZKQkdtsr1yTMAjLAbXqhROinSMoZcN9RWJwarsvhiFg9tfcFahOoTLWy3A==}
+  vxe-table-plugin-export-xlsx@4.0.1:
+    resolution: {integrity: sha512-puUOUfptu5ciEiFqTlVni3twLICSbkl87uXOsjZzrEyXJHJS9dYu7ZTD7/DRMqyuWyU3Idg7AekfcdcslP4Y/A==}
     peerDependencies:
       vxe-table: ^4.5.0
 
-  vxe-table@4.13.39:
-    resolution: {integrity: sha512-XJJ5E0zGBmjkMJriv4q/zJYubT7kFGaSNlYtkWvPYCVv8kEoCt7BeC+ay/pqXyAqbB+n+lus0O80Ds9vg2YpLQ==}
+  vxe-table@4.6.25:
+    resolution: {integrity: sha512-rFhGh8w+420cdnIasQKisiKagz9F/iNieB/z6v0j4GcsMfGHEmSJ72YrHcXogQh4wNlCzKVfb7rl7nREL5eIOg==}
+    peerDependencies:
+      vue: ^3.2.28
 
   warning@4.0.3:
     resolution: {integrity: sha512-rpJyN222KWIvHJ/F53XSZv0Zl/accqHR8et1kpaMTD/fLCRxtV8iX8czMzY7sVZupTI3zcUTg8eycS2kNF9l6w==}
@@ -8766,12 +8760,6 @@ snapshots:
     transitivePeerDependencies:
       - '@vue/composition-api'
       - vue
-
-  '@vxe-ui/core@4.1.2(vue@3.5.13(typescript@5.8.3))':
-    dependencies:
-      dom-zindex: 1.0.6
-      vue: 3.5.13(typescript@5.8.3)
-      xe-utils: 3.7.4
 
   '@vxe-ui/core@4.1.5(vue@3.5.13(typescript@5.8.3))':
     dependencies:
@@ -13473,27 +13461,21 @@ snapshots:
     optionalDependencies:
       typescript: 5.8.3
 
-  vxe-pc-ui@4.5.36(vue@3.5.13(typescript@5.8.3)):
-    dependencies:
-      '@vxe-ui/core': 4.1.2(vue@3.5.13(typescript@5.8.3))
-    transitivePeerDependencies:
-      - vue
-
   vxe-pc-ui@4.6.21(vue@3.5.13(typescript@5.8.3)):
     dependencies:
       '@vxe-ui/core': 4.1.5(vue@3.5.13(typescript@5.8.3))
     transitivePeerDependencies:
       - vue
 
-  vxe-table-plugin-export-xlsx@4.0.6(vxe-table@4.13.39(vue@3.5.13(typescript@5.8.3))):
+  vxe-table-plugin-export-xlsx@4.0.1(vxe-table@4.6.25(vue@3.5.13(typescript@5.8.3))):
     dependencies:
-      vxe-table: 4.13.39(vue@3.5.13(typescript@5.8.3))
+      vxe-table: 4.6.25(vue@3.5.13(typescript@5.8.3))
 
-  vxe-table@4.13.39(vue@3.5.13(typescript@5.8.3)):
+  vxe-table@4.6.25(vue@3.5.13(typescript@5.8.3)):
     dependencies:
-      vxe-pc-ui: 4.6.21(vue@3.5.13(typescript@5.8.3))
-    transitivePeerDependencies:
-      - vue
+      dom-zindex: 1.0.6
+      vue: 3.5.13(typescript@5.8.3)
+      xe-utils: 3.7.5
 
   warning@4.0.3:
     dependencies:

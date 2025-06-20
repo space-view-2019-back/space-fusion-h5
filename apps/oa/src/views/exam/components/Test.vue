@@ -1,0 +1,377 @@
+<template>
+  <div ref="examPanelContainer" class="h-full">
+    <div class="flex items-center justify-between">
+      <div class="flex items-center gap-[10px]">
+        <Button size="small" @click="pushTestPaperDialogVisible = true">
+          <el-icon class="rotate-[48deg]"><CloseBold /></el-icon>
+          <span class="ml-[4px]">新增考试</span>
+        </Button>
+        <div>
+          <Input
+            v-model="search"
+            placeholder="输入考试名称"
+            size="small"
+            :prefix-icon="Search"
+          />
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-[12px]">
+      <vxe-table
+        :data="list"
+        :height="height - 40"
+        :scroll-y="{ enabled: true, gt: 100 }"
+        align="center"
+        border="none"
+        :row-config="{ isHover: true, height: 60 }"
+        show-overflow
+        :loading="loading"
+      >
+        <vxe-column field="seq" type="seq" width="70" />
+        <vxe-column field="title" title="考试名称" />
+        <vxe-column field="type" title="考试人员">
+          <template #default="{ row }">
+            <Button size="small" type="text">
+              {{ row.joinUserIds.length }}
+            </Button>
+          </template>
+        </vxe-column>
+
+        <vxe-column field="duration" title="考试开放时间">
+          <template #default="{ row }">
+            <div>
+              <div>
+                {{ row.startTime }}
+              </div>
+              <div class="leading-[1px]">~</div>
+              <div>
+                {{ row.endTime }}
+              </div>
+            </div>
+          </template>
+        </vxe-column>
+        <vxe-column field="status" title="状态">
+          <template #default="{ row }">
+            <div>
+              <div class="flex items-center justify-center gap-[10px]">
+                <Tag :type="getStatus(row).type">
+                  {{ getStatus(row).text }}
+                </Tag>
+              </div>
+            </div>
+          </template>
+        </vxe-column>
+
+        <vxe-column field="type" title="类型">
+          <template #default="{ row }">
+            <div>
+              {{ row.type == ExamType.ONLINE ? '线上' : '线下' }}
+            </div>
+          </template>
+        </vxe-column>
+
+        <vxe-column field="testPaper" title="所用试卷">
+          <template #default="{ row }">
+            <div>
+              {{ row.testPaper || '-' }}
+            </div>
+          </template>
+        </vxe-column>
+
+        <vxe-column field="totalQuestion" title="考试分类">
+          <template #default="{ row }">
+            <div>
+              {{ Exam.examClassifyMap[row.categoryId]?.name || '-' }}
+            </div>
+          </template>
+        </vxe-column>
+
+        <vxe-column title="操作" width="200" fixed="right">
+          <template #default="{ row }">
+            <div class="btns">
+              <Button
+                type="info"
+                size="small"
+                text
+                class="!p-[5px]"
+                @click="handlePush(row)"
+              >
+                <el-icon size="18" color="var(--icon-primary)">
+                  <Promotion />
+                </el-icon>
+              </Button>
+
+              <Button
+                type="info"
+                size="small"
+                text
+                class="!p-[5px]"
+                @click="handleEdit(row)"
+              >
+                <svg-icon
+                  icon-class="edit"
+                  size="22"
+                  color="var(--icon-primary)"
+                />
+              </Button>
+
+              <!-- <Switch
+                size="small"
+                v-model="row.status"
+                class="!ml-[10px]"
+                :active-value="1"
+                :inactive-value="0"
+                @change="handleStatus(row)"
+              /> -->
+
+              <Button
+                type="info"
+                size="small"
+                text
+                class="!p-[5px]"
+                @click="handleDelete(row)"
+              >
+                <svg-icon
+                  icon-class="remove"
+                  size="22"
+                  color="var(--error-color)"
+                />
+              </Button>
+            </div>
+          </template>
+        </vxe-column>
+      </vxe-table>
+    </div>
+
+    <PushTestPaperDialog
+      v-model:visible="pushTestPaperDialogVisible"
+      @refresh="getTestList"
+    />
+
+    <ConfirmDialog
+      v-model:visible="confirmDialogVisible"
+      :confirm-text="`确定`"
+      :title="`确定删除【${deleteData?.title}】吗？`"
+      :confirm-type="`danger`"
+      @confirm="deleteTestPaper"
+      :loading="deleteLoading"
+      append-to-body
+    />
+
+    <ConfirmDialog
+      v-model:visible="pushTestDialogVisible"
+      :confirm-text="`确定`"
+      :title="`确定发布【${pushTestData?.title}】吗？`"
+      :confirm-type="`primary`"
+      @confirm="handlePushTest"
+      :loading="deleteLoading"
+      append-to-body
+    />
+  </div>
+</template>
+
+<script setup lang="ts">
+import {
+  CloseBold,
+  Plus,
+  Promotion,
+  Search,
+  Setting,
+} from '@element-plus/icons-vue'
+import { useElementSize } from '@vueuse/core'
+import PinyinMatch from 'pinyin-match'
+
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+
+import { ElMessage } from 'element-plus'
+
+import {
+  Button,
+  Cascader,
+  ConfirmDialog,
+  Input,
+  Select,
+  SelectOption,
+  Switch,
+  Tag,
+} from '@monorepo/ui'
+
+import {
+  deleteExamTaskApi,
+  getExamTaskListApi,
+  getTestListApi,
+  pushExamApi,
+} from '@/api/exam'
+import { TestListRecord } from '@/api/exam/types'
+import { useExamStore } from '@/store/modules/exam'
+import eventbus from '@/utils/eventbus'
+
+import { ExamType, TestPaperType } from '../enum'
+import PushTestPaperDialog from './PushTestPaperDialog.vue'
+
+const Exam = useExamStore()
+
+const addTestPaperDialogVisible = ref(false)
+
+const examPanelContainer = ref<any>(null)
+const { height } = useElementSize(examPanelContainer)
+
+const search = ref('')
+const loading = ref(false)
+
+const list = computed(() => {
+  return tableData.value.filter((item: any) => {
+    if (!search.value) {
+      return item
+    }
+    if (PinyinMatch.match(item.title, search.value)) {
+      return item
+    }
+  })
+})
+
+const testPaperList = ref<any[]>([])
+const getTestPaperList = async () => {
+  const res = await getTestListApi(search.value)
+  if (res.status) {
+    testPaperList.value = res.info.records
+    tableData.value.forEach((item: any) => {
+      const testPaper = testPaperList.value.find(
+        (test) => test.id == item.paperId
+      )
+
+      if (testPaper) {
+        item.testPaper = testPaper.name || '-'
+        item.testPaperId = testPaper.id
+
+        item.duration = testPaper.duration
+      }
+    })
+  }
+}
+
+const getTestList = async () => {
+  loading.value = true
+  const res = await getExamTaskListApi(search.value)
+  if (res.status) {
+    tableData.value = res.info.records.map((item: any) => ({
+      ...item,
+      joinUserIds: JSON.parse(item.joinUserIds),
+      testPaper: '-',
+      testPaperId: '',
+      duration: 0,
+    }))
+  }
+  loading.value = false
+  getTestPaperList()
+}
+
+onMounted(() => {
+  getTestList()
+})
+
+const tableData = ref<TestListRecord[]>([])
+
+const confirmDialogVisible = ref(false)
+const deleteData = ref()
+const handleDelete = (row: any) => {
+  deleteData.value = row
+  confirmDialogVisible.value = true
+}
+
+const deleteLoading = ref(false)
+const deleteTestPaper = async () => {
+  deleteLoading.value = true
+  const res = await deleteExamTaskApi(deleteData.value.id)
+  if (res.status) {
+    ElMessage.success('删除成功')
+    confirmDialogVisible.value = false
+    getTestList()
+  }
+  deleteLoading.value = false
+}
+
+const handleEdit = (row: any) => {
+  eventbus.$emit('editTest', row)
+}
+
+onBeforeUnmount(() => {
+  eventbus.$off('editTest')
+  eventbus.$off('pushTestPaper')
+})
+
+const pushTestPaperDialogVisible = ref(false)
+const pushTestData = ref()
+const handlePush = (row: any) => {
+  if (row.status == 1) {
+    ElMessage.warning('试卷已发布')
+    return
+  }
+  pushTestData.value = row
+  pushTestDialogVisible.value = true
+}
+
+// const handleStatus = async (row: any) => {
+//   const res = await updateExamTaskStatusApi({
+//     id: row.id,
+//     status: row.status,
+//   })
+//   if (res.status) {
+//     ElMessage.success('操作成功')
+//     getTestList()
+//   }
+// }
+
+const getStatus = (row: any) => {
+  const status: any = {
+    0: {
+      text: '未发布',
+      type: 'info',
+    },
+    1: {
+      text: '已发布',
+      type: 'primary',
+    },
+    2: {
+      text: '已结束',
+      type: 'danger',
+    },
+  }
+  return status[row.status] || ''
+}
+
+const pushTestDialogVisible = ref(false)
+const handlePushTest = async () => {
+  const res = await pushExamApi(pushTestData.value.id)
+  if (res.status) {
+    ElMessage.success('发布成功')
+    pushTestDialogVisible.value = false
+    getTestList()
+  }
+}
+</script>
+
+<style scoped lang="scss">
+:deep(.btns) {
+  button {
+    margin-left: 5px;
+  }
+}
+
+:deep(.vxe-table--render-wrapper) {
+  background-color: var(--fill-dark);
+  .vxe-header--column {
+    background-color: var(--info-color);
+  }
+  .vxe-table--header-inner-wrapper {
+    background-color: var(--fill-dark);
+  }
+  .vxe-table--body-inner-wrapper {
+    background-color: var(--fill-dark);
+  }
+  .vxe-table--scroll-y-virtual {
+    display: none;
+  }
+}
+</style>

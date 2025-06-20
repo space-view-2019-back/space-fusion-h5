@@ -59,7 +59,7 @@
             >
               <el-checkbox-group
                 v-model="selectedValues"
-                :disabled="Boolean(disable)"
+                :disabled="Boolean(disabled)"
               >
                 <div
                   v-for="(item, index) in searchResults"
@@ -110,7 +110,7 @@
           >
             <el-checkbox-group
               v-model="selectedValues"
-              :disabled="Boolean(disable)"
+              :disabled="Boolean(disabled)"
             >
               <div
                 v-for="(item, index) in currentLevel"
@@ -184,7 +184,7 @@
             <span v-for="(item, index) in selectedItems" :key="index">
               <Tag
                 :closable="
-                  !disable && defaultUser && !defaultUser.includes(item.value)
+                  !disabled && defaultUser && !defaultUser.includes(item.value)
                 "
                 @close="removeSelected(item)"
                 v-if="!item.children"
@@ -248,7 +248,7 @@
               @click="removeSelected(item)"
               v-if="
                 !item.children &&
-                !disable &&
+                !disabled &&
                 defaultUser &&
                 !defaultUser.includes(item.value)
               "
@@ -291,7 +291,7 @@ const props = defineProps<{
   // 是否是手机端
   isMobile: boolean
   modelValue: any
-  disable?: boolean
+  disabled?: boolean
   defaultUser?: string[]
 }>()
 

@@ -16,7 +16,6 @@ export function setupPermission() {
 
   router.beforeEach(async (to, _, next) => {
     NProgress.start()
-
     let hasToken = getToken()
 
     // 处理钉钉环境下的自动登录

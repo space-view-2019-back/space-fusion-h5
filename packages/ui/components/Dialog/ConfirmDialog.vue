@@ -3,18 +3,21 @@
     <Dialog
       v-model:visible="_visible"
       :title="title"
-      :width="width"
+      :width="isMobile ? '94%' : width"
       @confirm="handleConfirm"
-      :class="[{ 'vxe-loading': loading }]"
+      :loading="loading"
+      :class="{ 'mobile-dialog': isMobile }"
       append-to-body
     >
       <template #footer>
         <div class="dialog-footer mt-[20px]">
-          <Button @click="handleCancel">{{ cancelText }}</Button>
+          <Button @click="handleCancel" size="small">{{ cancelText }}</Button>
           <Button
             :type="confirmType"
             @click="handleConfirm"
             :loading="loading"
+            :disabled="loading"
+            size="small"
             :class="confirmType === 'danger' ? 'bg-red-500' : ''"
           >
             {{ confirmText }}
@@ -48,6 +51,7 @@ const props = withDefaults(
       | 'default'
       | 'primary'
     loading?: boolean
+    isMobile?: boolean
   }>(),
   {
     title: '删除',
@@ -57,6 +61,7 @@ const props = withDefaults(
     cancelText: '取消',
     confirmType: 'danger',
     loading: false,
+    isMobile: false,
   }
 )
 
@@ -80,6 +85,7 @@ const emit = defineEmits<{
 }>()
 
 const handleConfirm = () => {
+  if (props.loading) return
   emit('confirm')
 }
 

@@ -130,7 +130,7 @@
               ref="telemetryRef"
               class="px-3"
               :height="height"
-              :class="{ 'vxe-loading': telemetryLoading }"
+              :class="{ 'use-vxe-loading': telemetryLoading }"
               show-overflow
               border="none"
               :row-config="{ useKey: true, keyField: 'v' }"
@@ -193,7 +193,7 @@
             ref="commandRef"
             class="px-3"
             :height="height"
-            :class="{ 'vxe-loading': commandLoading }"
+            :class="{ 'use-vxe-loading': commandLoading }"
             show-overflow
             border="none"
             :row-config="{ useKey: true, keyField: 'v' }"
@@ -249,7 +249,7 @@
         <div class="my-2 mr-8 flex-1 overflow-y-auto bg-(--bg-page)">
           <vxe-table
             ref="resourceRef"
-            :class="{ 'vxe-loading': resourceLoading }"
+            :class="{ 'use-vxe-loading': resourceLoading }"
             class="px-3"
             :height="height"
             show-overflow

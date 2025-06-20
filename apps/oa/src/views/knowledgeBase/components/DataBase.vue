@@ -39,7 +39,7 @@
       ref="scrollContainer"
       class="overflow-auto pr-[24px]"
       :style="{ height: height - 82 + 'px' }"
-      :class="{ 'vxe-loading': loading }"
+      :class="{ 'use-vxe-loading': loading }"
     >
       <div
         :style="{ height: `${virtualizer?.getTotalSize()}px` }"
@@ -135,7 +135,6 @@ const filteredList = computed(() => {
     }
   }
 
-  console.log(list, '--------list----------')
   return list
 })
 

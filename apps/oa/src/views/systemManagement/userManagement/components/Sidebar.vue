@@ -19,7 +19,7 @@
         class="w-full"
         v-model:expandedKeys="expandedKeys"
         id="treeRef"
-        :class="{ 'vxe-loading': loading }"
+        :class="{ 'use-vxe-loading': loading }"
       >
         <template #default="slotProps">
           <div

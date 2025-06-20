@@ -52,7 +52,7 @@
     <vxe-table
       :data="tableData"
       :height="tableHeight"
-      :class="{ 'vxe-loading': loading }"
+      :class="{ 'use-vxe-loading': loading }"
       :scroll-y="{ enabled: true, gt: 0 }"
       :auto-resize="false"
       ref="Table"

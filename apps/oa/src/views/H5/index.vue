@@ -18,7 +18,7 @@
     </div>
     <div
       v-else
-      :class="[{ 'vxe-loading': !isLogin }]"
+      :class="[{ 'use-vxe-loading': !isLogin }]"
       class="h-full w-full"
     ></div>
 

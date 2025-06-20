@@ -59,7 +59,7 @@
               size="16"
             />
           </el-button>
-          <el-button link @click="closeDialog">
+          <el-button link @click="closeDialog" v-if="isShowRightClose">
             <SvgIcon icon-class="close" size="16" />
           </el-button>
         </div>
@@ -99,6 +99,7 @@ interface Props {
   isFullScreen?: boolean
   submitText?: string
   defaultTabIndex?: number
+  isShowRightClose?: boolean
 }
 
 const getModalClass = computed(() => {
@@ -119,6 +120,7 @@ const props = withDefaults(defineProps<Props>(), {
   isFullScreen: false,
   submitText: '确定',
   defaultTabIndex: 0,
+  isShowRightClose: true,
   tabs: () => [
     {
       name: 'default',
@@ -145,6 +147,12 @@ watch(
 )
 
 const localIsScreen = ref(props.isFullScreen)
+watch(
+  () => props.isFullScreen,
+  () => {
+    localIsScreen.value = props.isFullScreen
+  }
+)
 
 const emit = defineEmits([
   'update:visible',

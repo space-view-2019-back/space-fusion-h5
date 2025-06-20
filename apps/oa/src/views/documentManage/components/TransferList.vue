@@ -113,7 +113,7 @@
       v-model:visible="removeDialogVisible"
       :title="`确定删除【${removeData?.handleNode}】吗？`"
       @confirm="removeConfirm"
-      :class="[{ 'vxe-loading': removeLoading }]"
+      :class="[{ 'use-vxe-loading': removeLoading }]"
     />
   </div>
 </template>

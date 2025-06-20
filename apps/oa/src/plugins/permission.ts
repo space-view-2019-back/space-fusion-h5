@@ -1,3 +1,5 @@
+import * as DD from 'dingtalk-jsapi'
+
 import {
   NavigationGuardNext,
   RouteLocationNormalized,
@@ -11,10 +13,29 @@ import {
   redirectToAuthCenter,
   saveToken,
 } from '@monorepo/auth'
+import { getToken } from '@monorepo/auth'
 import { isMobileDevice, NProgress } from '@monorepo/utils'
 
 import router from '@/router'
 import { useAppStore, usePermissionStore, useUserStore } from '@/store'
+
+// 动态参数独特的获取方式
+const setExamParams = (url: string) => {
+  if (!url.includes('/exam/index/')) {
+    return {}
+  }
+
+  const appStore = useAppStore()
+  const params = url.split('?')[0].split('/')
+  if (params.length > 4) {
+    const data = {
+      systemId: params[params.length - 2],
+      taskId: params[params.length - 1],
+    }
+    appStore.setSystemId(data.systemId as string)
+  }
+  return {}
+}
 
 export function setupPermission() {
   // 白名单路由
@@ -37,6 +58,22 @@ export function setupPermission() {
 
   router.beforeEach(async (to, from, next) => {
     NProgress.start()
+    let hasToken = getToken()
+
+    // alert(1)
+    // 处理钉钉环境下的自动登录
+    const isDingTalk = DD.env.platform !== 'notInDingTalk'
+    if (!hasToken && isDingTalk) {
+      try {
+        await appStore.DDLogin()
+        hasToken = getToken()
+        setExamParams(to.path)
+      } catch (error) {
+        console.error('钉钉自动登录失败:', error)
+        // 如果钉钉登录失败，继续走正常流程
+      }
+    }
+
     if (isMobileDevice()) {
       if (to.path.includes('/phone/documentManage')) {
         next()

@@ -49,7 +49,7 @@
         },
       ]"
       @confirm="documentManageSubmit"
-      :class="[loading ? 'vxe-loading' : '']"
+      :class="[loading ? 'use-vxe-loading' : '']"
     >
       <template #SendDocument>
         <div v-if="dialogVisible">
@@ -92,7 +92,7 @@
         },
       ]"
       @confirm="submitTreatHandle"
-      :class="[loadingTreatHandle ? 'vxe-loading' : '']"
+      :class="[loadingTreatHandle ? 'use-vxe-loading' : '']"
     >
       <template #TreatList>
         <div><TreatList /></div>
@@ -109,7 +109,7 @@
       title="提交"
       description=" "
       submit-text="确认"
-      :class="[loadingConfirm ? 'vxe-loading' : '']"
+      :class="[loadingConfirm ? 'use-vxe-loading' : '']"
       width="30%"
     >
       <ExamineProcess

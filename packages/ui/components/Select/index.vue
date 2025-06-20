@@ -77,7 +77,6 @@ interface Props {
   multiple?: boolean
   disabled?: boolean
   valueKey?: string
-  size?: string
   clearable?: boolean
   collapseTags?: boolean
   collapseTagsTooltip?: boolean

@@ -84,8 +84,13 @@ const setCurrent = (parent: AuthMenuItem, child: Resource, isJump: boolean) => {
   updateCurrentItem(parent.name, child?.name || '')
 
   if (isJump) {
+    let path = child.path
+    // 处理动态路由参数
+    if (path.includes(':')) {
+      path = path.split('/:')[0]
+    }
     router.push({
-      path: child.path,
+      path: path,
     })
     if (isMobile.value) {
       appStore.sideBarVisible = false

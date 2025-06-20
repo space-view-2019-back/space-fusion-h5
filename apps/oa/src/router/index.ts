@@ -36,6 +36,13 @@ export const constantRoutes: RouteRecordRaw[] = [
     meta: { hidden: true },
     children: [],
   },
+  // 手机H5考试
+  {
+    path: '/phone/exam',
+    component: () => import('@/views/exam/H5.vue'),
+    meta: { hidden: true },
+    children: [],
+  },
   // 白名单Ai会议详情
   {
     name: 'Ai会议详情',
@@ -43,6 +50,19 @@ export const constantRoutes: RouteRecordRaw[] = [
     component: () => import('@/views/meetingSystem/aiMeetingDetail.vue'),
     meta: { hidden: true },
   },
+  // {
+  //   name: '考试',
+  //   path: '/exam',
+  //   component: Layout,
+  //   redirect: '/exam/index/:systemId?/:taskId?',
+  //   meta: { hidden: true },
+  //   children: [
+  //     {
+  //       path: 'index/:systemId?/:taskId?',
+  //       component: () => import('@/views/exam/index.vue'),
+  //     },
+  //   ],
+  // },
   // {
   //   path: '/login',
   //   component: () => import('@/views/system/login/index.vue'),

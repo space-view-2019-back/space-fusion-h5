@@ -1,5 +1,5 @@
 import { useStorage } from '@vueuse/core'
-import { VxeUI } from 'vxe-table'
+import { VXETable } from 'vxe-table'
 
 import { ref, watch } from 'vue'
 
@@ -59,15 +59,15 @@ export const useThemeStore = defineStore('theme', () => {
    */
   function changeTheme(val: ThemeEnum) {
     theme.value = val
-    VxeUI.setTheme(val === ThemeEnum.DARK ? 'dark' : 'light')
+    VXETable.setTheme(val === ThemeEnum.DARK ? 'dark' : 'light')
   }
   function applyTheme(isDark: boolean) {
     if (isDark) {
       document.documentElement.classList.add('dark')
-      VxeUI.setTheme('dark')
+      VXETable.setTheme('dark')
     } else {
       document.documentElement.classList.remove('dark')
-      VxeUI.setTheme('light')
+      VXETable.setTheme('light')
     }
   }
 

@@ -178,6 +178,9 @@ const handleDelete = async (row: Doc) => {
   deleteFile.value = row
 }
 const deleteFileConfirm = async () => {
+  if (deleteLoading.value) {
+    return
+  }
   deleteLoading.value = true
 
   let res: any
