@@ -44,6 +44,7 @@ const cellClickEvent = async () => {
         row: {
           extractResultObj: info2,
           id: shareKey,
+          subject: info2?.subject,
         },
         audioContent: info,
         isShare: true,

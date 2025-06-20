@@ -2,7 +2,7 @@
   <div class="file-manager h-full" ref="fileTableRef">
     <div class="breadcrumb-container mb-4 flex items-center">
       <Button @click="createFolder" size="small" v-if="dataBase.canEdit">
-        <el-icon><FolderAdd /></el-icon>
+        <svg-icon icon-class="cnd-folder-add" size="16" color="#e7b260" />
       </Button>
       <el-breadcrumb separator="/" class="ml-[20px] flex-1">
         <el-breadcrumb-item
@@ -35,20 +35,21 @@
         <template #default="{ row }">
           <div class="flex items-center">
             <div
-              class="flex h-[32px] w-[32px] items-center justify-center rounded-[4px] border border-(--border-dark)"
+              class="flex h-[32px] w-[32px] items-center justify-center rounded-[4px]"
+              :class="{ '!border-none': row.type === 'folder' }"
             >
               <svg-icon
                 v-if="row.type === 'folder'"
-                icon-class="folder"
-                size="14"
-                color="var(--icon-primary)"
+                icon-class="cnd-folder"
+                size="16"
+                color="#e7b260"
               />
 
               <svg-icon
                 v-if="row.type === 'file'"
-                icon-class="document"
-                size="14"
-                color="var(--icon-primary)"
+                icon-class="文件"
+                size="16"
+                color="#66A4FB"
               />
             </div>
             <!-- <div
@@ -78,7 +79,7 @@
                 />
               </div>
             </div> -->
-            <div class="ml-[16px] flex-1 text-left">
+            <div class="ml-[0px] flex-1 text-left">
               <div
                 class="data-base-file-name flex w-full items-center"
                 ref="fileNameRef"
