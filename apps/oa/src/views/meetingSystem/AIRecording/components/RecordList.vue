@@ -5,6 +5,8 @@
         :data="filteredTableData"
         height="100%"
         border="none"
+        ref="Table"
+        :auto-resize="false"
         :row-config="{
           isHover: true,
         }"
@@ -305,8 +307,8 @@
 <script setup lang="ts">
 import { SuccessFilled, Warning } from '@element-plus/icons-vue'
 import dayjs from 'dayjs'
-import { cloneDeep } from 'lodash-es'
-import { VxeTableEvents } from 'vxe-table'
+import { cloneDeep, debounce } from 'lodash-es'
+import { VxeTableEvents, VxeTableInstance } from 'vxe-table'
 
 import {
   computed,
@@ -315,6 +317,7 @@ import {
   onMounted,
   PropType,
   ref,
+  watch,
 } from 'vue'
 
 import { ElMessage } from 'element-plus'
@@ -348,6 +351,13 @@ const appStore = useAppStore()
 const tableData = ref<BAiMeetingAudio[]>([])
 const tableLoading = ref(false)
 const refreshTimer = ref<number | null>(null)
+const Table = ref<VxeTableInstance>()
+watch(
+  [() => appStore.containerSize.width],
+  debounce(() => {
+    Table.value?.recalculate(true)
+  }, 100)
+)
 
 const page = ref({
   currentPage: 1,

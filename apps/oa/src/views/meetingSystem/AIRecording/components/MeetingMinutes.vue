@@ -14,33 +14,45 @@
         导出Word
       </Button>
     </div>
-    <div id="vditor"></div>
+
+    <!-- Vditor加载中状态 -->
+    <div v-if="vditorLoading" class="vditor-loading">
+      <div class="loading-content">
+        <el-icon class="loading-icon"><Loading /></el-icon>
+        <p>编辑器加载中...</p>
+      </div>
+    </div>
+
+    <!-- Vditor加载失败状态 -->
+    <div v-else-if="vditorLoadError" class="vditor-error">
+      <div class="error-content">
+        <el-icon class="error-icon"><Warning /></el-icon>
+        <p>编辑器加载失败</p>
+        <Button type="primary" size="small" @click="retryLoadVditor">
+          重新加载
+        </Button>
+      </div>
+    </div>
+
+    <div id="vditor" v-show="!vditorLoading && !vditorLoadError"></div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { Document } from '@element-plus/icons-vue'
+import { Document, Loading, Warning } from '@element-plus/icons-vue'
 import { useElementSize } from '@vueuse/core'
 import Vditor from 'vditor'
 import 'vditor/dist/index.css'
 
-import {
-  computed,
-  nextTick,
-  onBeforeUnmount,
-  onMounted,
-  ref,
-  shallowRef,
-  watch,
-} from 'vue'
+import { computed, nextTick, onMounted, ref, shallowRef, watch } from 'vue'
 
 import { ElIcon, ElMessage } from 'element-plus'
 
 import { Button } from '@monorepo/ui'
 
 import { saveMeetingSummaryMdApi } from '@/api/oa-official-manage/aiMeeting'
-import { uploadFileApi } from '@/api/sat-basic/file'
-import { useAppStore, useThemeStore, useUserStore } from '@/store'
+// 引入本地国际化文件
+import { useThemeStore, useUserStore } from '@/store'
 
 const meetingMinutesRef = ref<HTMLDivElement>()
 // 获取父容器的高度，而不是当前元素的高度
@@ -54,12 +66,14 @@ const props = defineProps<{
 }>()
 
 const theme = useThemeStore()
-const appstore = useAppStore()
 const userStore = useUserStore()
 
 const vditor = shallowRef<any>(null)
 const isDark = computed(() => theme.theme === 'dark')
 const exportLoading = ref(false)
+const vditorLoading = ref(false)
+const vditorLoadError = ref(false)
+let vditorInitTimer: number | null = null
 
 // 导出Word（使用简化版本，避免依赖问题）
 const exportToWord = async () => {
@@ -309,57 +323,97 @@ const isEdit = computed(() => {
 const initVditor = () => {
   if (vditor.value) return
 
-  vditor.value = new Vditor('vditor', {
-    height: height.value + 'px',
-    width: '100%',
-    theme: isDark.value ? 'dark' : 'classic',
-    mode: 'ir', // 使用即时渲染模式，只显示渲染后的内容
-    // 工具栏配置 - 隐藏工具栏，因为是只读模式
-    toolbarConfig: {
-      hide: !isEdit.value,
-    },
-    // 编辑器配置
-    preview: {
-      markdown: {
-        toc: true, // 启用目录
-      },
-    },
-    // 禁用上传功能
-    upload: {
-      handler: () => {
-        return ''
-      },
-    },
-    // 禁用部分功能
-    counter: {
-      enable: false,
-    },
-    // 编辑器准备就绪后的回调
-    after: () => {
-      nextTick(() => {
-        // 检查实例是否仍然有效
-        if (vditor.value && typeof vditor.value.disabled === 'function') {
-          try {
-            // 非创建者 或者 分享页面 设置编辑器为只读模式
-            if (!isEdit.value || props.isShare) {
-              vditor.value.disabled()
-            }
+  vditorLoading.value = true
+  vditorLoadError.value = false
 
-            if (props.meetingSummaryMd && vditor.value) {
-              setValue(props.meetingSummaryMd)
-            }
-          } catch (error) {
-            console.warn('设置编辑器只读模式失败:', error)
-          }
+  // 设置超时处理，如果15秒内编辑器没有初始化完成，显示错误
+  if (vditorInitTimer) {
+    clearTimeout(vditorInitTimer)
+  }
+
+  vditorInitTimer = window.setTimeout(() => {
+    if (vditorLoading.value) {
+      vditorLoading.value = false
+      vditorLoadError.value = true
+      ElMessage.error('编辑器加载超时，请检查网络连接')
+    }
+  }, 15000)
+
+  try {
+    vditor.value = new Vditor('vditor', {
+      height: height.value + 'px',
+      width: '100%',
+      theme: isDark.value ? 'dark' : 'classic',
+      mode: 'ir', // 使用即时渲染模式，只显示渲染后的内容
+      // CDN配置 - 禁用CDN，使用本地资源
+      cdn: 'https://cdn.jsdelivr.net/npm/vditor@3.11.0',
+      // 工具栏配置 - 隐藏工具栏，因为是只读模式
+      toolbarConfig: {
+        hide: !isEdit.value,
+      },
+      // 编辑器配置
+      preview: {
+        markdown: {
+          toc: true, // 启用目录
+        },
+      },
+      // 禁用上传功能
+      upload: {
+        handler: () => {
+          return ''
+        },
+      },
+      // 禁用部分功能
+      counter: {
+        enable: false,
+      },
+      // 编辑器准备就绪后的回调
+      after: () => {
+        // 清除超时定时器
+        if (vditorInitTimer) {
+          clearTimeout(vditorInitTimer)
+          vditorInitTimer = null
         }
-      })
-    },
-    blur(md) {
-      saveMeetingSummaryMdApi(props.record.id, md).then((res) => {
-        console.log(res)
-      })
-    },
-  })
+
+        // 隐藏加载状态
+        vditorLoading.value = false
+
+        nextTick(() => {
+          // 检查实例是否仍然有效
+          if (vditor.value && typeof vditor.value.disabled === 'function') {
+            try {
+              // 非创建者 或者 分享页面 设置编辑器为只读模式
+              if (!isEdit.value || props.isShare) {
+                vditor.value.disabled()
+              }
+
+              if (props.meetingSummaryMd && vditor.value) {
+                setValue(props.meetingSummaryMd)
+              }
+            } catch (error) {
+              console.warn('设置编辑器只读模式失败:', error)
+            }
+          }
+        })
+      },
+      blur(md) {
+        saveMeetingSummaryMdApi(props.record.id, md).then((res) => {
+          console.log(res)
+        })
+      },
+    })
+  } catch (error) {
+    // 清除超时定时器
+    if (vditorInitTimer) {
+      clearTimeout(vditorInitTimer)
+      vditorInitTimer = null
+    }
+
+    console.error('Vditor初始化失败:', error)
+    vditorLoading.value = false
+    vditorLoadError.value = true
+    ElMessage.error('编辑器初始化失败')
+  }
 }
 
 onMounted(async () => {
@@ -410,6 +464,32 @@ const setValue = (value: string, retryCount = 0) => {
     } catch (error) {
       console.log(error)
     }
+  })
+}
+
+const retryLoadVditor = () => {
+  // 清理之前的编辑器实例
+  if (vditor.value) {
+    try {
+      vditor.value.destroy()
+    } catch (error) {
+      console.warn('销毁编辑器失败:', error)
+    }
+    vditor.value = null
+  }
+
+  // 清除定时器
+  if (vditorInitTimer) {
+    clearTimeout(vditorInitTimer)
+    vditorInitTimer = null
+  }
+
+  // 重置状态并重新初始化
+  vditorLoadError.value = false
+  vditorLoading.value = false
+
+  nextTick(() => {
+    initVditor()
   })
 }
 </script>
@@ -494,6 +574,65 @@ const setValue = (value: string, retryCount = 0) => {
         background-color: var(--fill-blank);
       }
     }
+  }
+}
+
+.vditor-loading,
+.vditor-error {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: var(--bg-color-overlay, rgba(255, 255, 255, 0.8));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1001;
+
+  .loading-content,
+  .error-content {
+    text-align: center;
+    padding: 20px;
+    border-radius: 8px;
+    background-color: var(--bg-color-page);
+    box-shadow: var(--shadow-3);
+
+    .loading-icon {
+      font-size: 24px;
+      margin-bottom: 10px;
+      color: var(--color-primary);
+      animation: rotate 1s linear infinite;
+    }
+
+    .error-icon {
+      font-size: 24px;
+      margin-bottom: 10px;
+      color: var(--color-danger);
+    }
+
+    p {
+      margin: 0 0 15px 0;
+      color: var(--text-color-primary);
+      font-size: 14px;
+    }
+  }
+}
+
+@keyframes rotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+// 暗黑模式适配
+:root.dark {
+  .vditor-loading,
+  .vditor-error {
+    background-color: rgba(0, 0, 0, 0.7);
   }
 }
 </style>

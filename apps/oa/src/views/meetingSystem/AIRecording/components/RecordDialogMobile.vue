@@ -328,6 +328,7 @@
             class="w-full"
             style="height: 32px"
             @timeupdate="handleTimeUpdate"
+            @seeked="handleAudioClick"
           >
             <source :src="record?.filePath" />
             您的浏览器不支持audio元素，推荐使用Chrome浏览器。
@@ -1092,6 +1093,12 @@ const handleTimeUpdate = (event: Event) => {
       behavior: 'smooth',
     })
   }
+}
+
+const handleAudioClick = (event: Event) => {
+  clearManualScrollTimer()
+  isManualScroll.value = false
+  handleTimeUpdate(event)
 }
 
 const setAudioTime = (time: string) => {
