@@ -258,7 +258,6 @@ const handlePreview = async (item: any) => {
   const type = getIcon(item.fileName)
   if (!type) {
     ElMessage.info('该类型文件暂不支持预览')
-    handleDownload(item)
     return
   }
 

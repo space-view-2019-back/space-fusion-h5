@@ -155,17 +155,12 @@
               class="mr-[5px] overflow-hidden !rounded-full border-[1px] border-(--border-dark)"
               :label="DataBaseStore.userMap[row.updateUserId]?.key"
             />
-            <div>
-              <div>
-                <Tag type="primary" size="small" effect="plain">
-                  {{
-                    DataBaseStore.userMap[row.updateUserId]?.label ||
-                    row.updateUserId
-                  }}
-                </Tag>
-              </div>
-              <div></div>
-            </div>
+            <Tag type="primary" size="small" effect="plain">
+              {{
+                DataBaseStore.userMap[row.updateUserId]?.label ||
+                row.updateUserId
+              }}
+            </Tag>
           </div>
         </template>
       </vxe-column>
@@ -212,6 +207,7 @@
         <template #default="{ row }">
           <div class="btns flex items-center justify-center">
             <Button
+              v-if="row.type === 'file'"
               type="info"
               size="small"
               text
@@ -239,12 +235,12 @@
             </Button>
 
             <Button
+              v-if="dataBase.canEdit && row.type === 'file'"
               type="info"
               size="small"
               text
               class="!ml-[5px] !p-[6px]"
               @click="handleDownload(row)"
-              v-if="row.type === 'file'"
             >
               <svg-icon
                 icon-class="down"

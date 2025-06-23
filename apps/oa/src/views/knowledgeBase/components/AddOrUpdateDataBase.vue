@@ -11,7 +11,9 @@
     >
       <template #right-header>
         <div class="flex-1">
-          <div class="text-xl font-bold text-(--text-primary)">创建知识库</div>
+          <div class="text-xl font-bold text-(--text-primary)">
+            {{ form.id ? '编辑知识库' : '创建知识库' }}
+          </div>
         </div>
       </template>
       <div class="permission-dialog" :class="{ 'vx-loading': saveLoading }">
