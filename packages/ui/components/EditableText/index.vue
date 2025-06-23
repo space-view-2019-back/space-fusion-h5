@@ -45,6 +45,7 @@ interface Props {
   isEdit?: boolean
   slotClass?: string
   rows?: number
+  enterSave?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -56,6 +57,7 @@ const props = withDefaults(defineProps<Props>(), {
   isEdit: false,
   slotClass: '',
   rows: 2,
+  enterSave: false,
 })
 
 const emit = defineEmits<{
@@ -100,6 +102,14 @@ const saveChanges = () => {
 }
 
 const handleKeydown = (event: Event | KeyboardEvent) => {
+  if (props.enterSave) {
+    if ((event as KeyboardEvent).key === 'Enter') {
+      saveChanges()
+      isEditing.value = false
+      localValue.value = props.modelValue
+    }
+  }
+
   if ((event as KeyboardEvent).key === 'Enter' && !props.isTextarea) {
     saveChanges()
   } else if ((event as KeyboardEvent).key === 'Escape') {

@@ -92,6 +92,7 @@
                   class="h-full w-full"
                   slotClass="w-full"
                   :rows="1"
+                  :enter-save="true"
                   @save="handleSaveName($event, row)"
                   @click.stop="() => {}"
                   @dblclick.stop="() => {}"
