@@ -47,7 +47,7 @@
             <el-icon :class="{ 'is-loading': isExtracting }">
               <Refresh />
             </el-icon>
-            <span>文案重提取</span>
+            <span>AI总结</span>
           </Button>
           <Button
             type="primary"
@@ -60,7 +60,7 @@
             <el-icon :class="{ 'is-loading': extractAudioLoading }">
               <Refresh />
             </el-icon>
-            <span>语音重提取</span>
+            <span>语音转写</span>
           </Button>
           <Button
             size="small"

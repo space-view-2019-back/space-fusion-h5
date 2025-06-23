@@ -26,37 +26,44 @@
               <el-icon :class="{ 'is-loading': isExtracting }">
                 <Refresh />
               </el-icon>
-              <span>文案重提取</span>
+              <span>AI总结</span>
             </Button>
           </div>
-          <div>
-            <div class="flex items-center gap-1">
-              <img :src="aiUrl" alt="ai" class="h-[20px] w-[20px]" />
-              <div class="section-title title-gradient">关键词</div>
-            </div>
-            <div class="keywords-content">
-              <template v-if="record?.extractResultObj?.KEYWORDS?.length">
-                <span
-                  class="keyword-tag"
-                  v-for="(keyword, index) in record?.extractResultObj?.KEYWORDS"
-                  :key="index"
-                  @click="handleKeywordClick(keyword)"
-                >
-                  {{ keyword }}
-                </span>
+          <ElCollapse v-model="activeCollapseNames" class="ai-content-collapse">
+            <ElCollapseItem name="keywords">
+              <template #title>
+                <div class="flex items-center gap-1">
+                  <img :src="aiUrl" alt="ai" class="h-[20px] w-[20px]" />
+                  <div class="section-title title-gradient">关键词</div>
+                </div>
               </template>
-            </div>
-          </div>
+              <div class="keywords-content">
+                <template v-if="record?.extractResultObj?.KEYWORDS?.length">
+                  <span
+                    class="keyword-tag"
+                    v-for="(keyword, index) in record?.extractResultObj
+                      ?.KEYWORDS"
+                    :key="index"
+                    @click="handleKeywordClick(keyword)"
+                  >
+                    {{ keyword }}
+                  </span>
+                </template>
+              </div>
+            </ElCollapseItem>
 
-          <div class="summary-section">
-            <div class="mb-2 flex items-center gap-1">
-              <img :src="aiUrl" alt="ai" class="h-[20px] w-[20px]" />
-              <div class="section-title title-gradient">全文概要</div>
-            </div>
-            <div class="summary-content">
-              {{ record?.extractResultObj?.SUMMARY }}
-            </div>
-          </div>
+            <ElCollapseItem name="summary">
+              <template #title>
+                <div class="flex items-center gap-1">
+                  <img :src="aiUrl" alt="ai" class="h-[20px] w-[20px]" />
+                  <div class="section-title title-gradient">全文概要</div>
+                </div>
+              </template>
+              <div class="summary-content">
+                {{ record?.extractResultObj?.SUMMARY }}
+              </div>
+            </ElCollapseItem>
+          </ElCollapse>
 
           <div class="navigation-tabs">
             <div
@@ -204,7 +211,7 @@
                 <el-icon :class="{ 'is-loading': extractAudioLoading }">
                   <Refresh />
                 </el-icon>
-                <span>语音重提取</span>
+                <span>录音转写</span>
               </Button>
             </div>
             <Tooltip content="分享" v-if="!isShare">
@@ -427,7 +434,9 @@
 
 <script setup lang="ts">
 import {
+  ArrowDown,
   ArrowLeftBold,
+  ArrowRight,
   ArrowRightBold,
   Download,
   Refresh,
@@ -438,7 +447,13 @@ import { useVirtualizer } from '@tanstack/vue-virtual'
 
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
-import { CascaderValue, ElMessage, FormInstance } from 'element-plus'
+import {
+  CascaderValue,
+  ElCollapse,
+  ElCollapseItem,
+  ElMessage,
+  FormInstance,
+} from 'element-plus'
 
 import {
   Button,
@@ -489,6 +504,9 @@ const record = ref<BAiMeetingAudio | null>(null)
 // 添加新的变量用于标签页和时间线
 const activeTab = ref(0)
 const tabs = ref(['章节速览', '发言总结', '要点回顾', '待办事项', '会议纪要'])
+
+// 折叠展开状态控制
+const activeCollapseNames = ref(['keywords', 'summary'])
 
 const meetingSummaryMd = ref('')
 
@@ -946,6 +964,9 @@ const handleClose = () => {
   clearExtractTimer2()
   clearExtractAudioTimer()
   clearManualScrollTimer()
+
+  // 重置折叠展开状态
+  activeCollapseNames.value = ['keywords', 'summary']
 
   eventbus.$emit('refreshAudioList', false)
 }
@@ -1634,7 +1655,7 @@ onBeforeUnmount(() => {
   display: flex;
   gap: 0;
   border-bottom: 1px solid var(--border-light);
-  margin-bottom: 20px;
+  margin-bottom: 0px;
 }
 
 .nav-tab {
@@ -1882,6 +1903,34 @@ onBeforeUnmount(() => {
   }
 }
 
+/* AI内容折叠面板样式 */
+:deep(.ai-content-collapse) {
+  .el-collapse-item__header {
+    border: none;
+    background-color: transparent;
+    padding: 8px 0;
+    height: auto;
+    line-height: 1;
+  }
+
+  .el-collapse-item__arrow {
+    margin-right: 8px;
+  }
+
+  .el-collapse-item__content {
+    padding-bottom: 16px;
+    border: none;
+  }
+
+  .el-collapse-item {
+    border: none;
+  }
+
+  .el-collapse-item:last-child {
+    margin-bottom: 0;
+  }
+}
+
 @media (max-width: 768px) {
   .record-main {
     gap: 16px;
@@ -1900,5 +1949,17 @@ onBeforeUnmount(() => {
     padding: 4px 8px;
     font-size: 12px;
   }
+}
+:deep(.el-collapse) {
+  border: none;
+  .el-collapse-item__arrow {
+    color: var(--primary-color);
+  }
+}
+:deep(.el-collapse-item__wrap) {
+  border: none;
+}
+:deep(.el-collapse-item__content) {
+  padding: 0 !important;
 }
 </style>
