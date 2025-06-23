@@ -988,7 +988,10 @@ const setTimeRange = async (start, end) => {
 watch(
   () => props.roomDetails.meetingVoList,
   () => {
-    updateTimeCardList()
+    resetSelection()
+    setTimeout(() => {
+      updateTimeCardList()
+    }, 100)
   },
   { deep: true }
 )
