@@ -1958,6 +1958,7 @@ onBeforeUnmount(() => {
 }
 :deep(.el-collapse-item__wrap) {
   border: none;
+  background-color: transparent;
 }
 :deep(.el-collapse-item__content) {
   padding: 0 !important;
