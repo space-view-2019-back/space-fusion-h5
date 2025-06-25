@@ -289,8 +289,21 @@
           </div>
 
           <!-- 会议纪要 -->
-          <div class="tab-content" v-else-if="activeTab === 4">
+          <div class="tab-content -mt-[16px]" v-else-if="activeTab === 4">
+            <div class="flex justify-end">
+              <Button
+                type="primary"
+                size="small"
+                :disabled="!meetingSummaryMd"
+                v-if="!isShare"
+                @click="handleExportWord"
+              >
+                <el-icon><Document /></el-icon>
+                导出Word
+              </Button>
+            </div>
             <MeetingMinutes
+              ref="meetingMinutesRef"
               :meeting-summary-md="meetingSummaryMd"
               :record="record"
               :is-share="isShare"
@@ -540,11 +553,9 @@
 
 <script setup lang="ts">
 import {
-  ArrowDown,
   ArrowLeftBold,
-  ArrowRight,
   ArrowRightBold,
-  Close,
+  Document,
   Download,
   Refresh,
   Share,
@@ -1075,6 +1086,25 @@ const handleClose = () => {
   activeCollapseNames.value = ['keywords', 'summary']
 
   eventbus.$emit('refreshAudioList', false)
+}
+
+/**
+ * 处理导出Word文档
+ */
+const meetingMinutesRef = ref<InstanceType<typeof MeetingMinutes>>()
+
+const handleExportWord = async () => {
+  if (!meetingMinutesRef.value) {
+    ElMessage.error('会议纪要组件未加载完成')
+    return
+  }
+
+  try {
+    await meetingMinutesRef.value.exportToWord()
+  } catch (error) {
+    console.error('导出Word文档失败', error)
+    ElMessage.error('导出Word文档失败')
+  }
 }
 
 let extractTimer2: number | null = null

@@ -304,9 +304,9 @@ import { useVirtualizer } from '@tanstack/vue-virtual'
 
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
-import { CascaderValue, ElMessage } from 'element-plus'
+import { ElMessage } from 'element-plus'
 
-import { Button, Cascader, Dialog } from '@monorepo/ui'
+import { Button, Dialog } from '@monorepo/ui'
 import { sleep } from '@monorepo/utils'
 
 import {
@@ -320,17 +320,10 @@ import {
   getAudioContentApi,
   meetingSummaryMdApi,
   reExtractApi,
-  updateContentApi,
-  UpdateContentDTO,
-  UpdateContentTypeEnum,
-  updateSubjectApi,
 } from '@/api/oa-official-manage/aiMeeting'
-import { useMeetingSystemStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 
 import MeetingMinutes from './MeetingMinutes.vue'
-
-const MSStore = useMeetingSystemStore()
 
 const visible = ref(false)
 const isExtracting = ref(false)
@@ -582,20 +575,6 @@ const handleExtract2 = async () => {
   }
 }
 
-/**
- * 获取语音原文内容
- */
-const getAudioContent = async () => {
-  const { status, info } = await getAudioContentApi(record.value!.id!)
-  if (status) {
-    contentList.value = info.map((item: AudioContent) => ({
-      ...item,
-      tempSpeaker: item.speaker,
-      isEditing: false,
-    }))
-  }
-}
-
 const clearExtractTimer2 = () => {
   if (extractTimer2) {
     clearInterval(extractTimer2)
@@ -724,169 +703,7 @@ const handleScrollTo = async (
   }
 }
 
-/**
- * 处理内容编辑的input事件
- */
-const handleFocus = (e: FocusEvent) => {
-  if (e.target) {
-    ;(e.target as HTMLElement).style.border = '1px solid var(--primary-color)'
-  }
-}
-
-const handleBlur = (e: FocusEvent) => {
-  if (e.target) {
-    ;(e.target as HTMLElement).style.border = '1px solid transparent'
-  }
-}
-
-/**
- * 处理内容编辑的blur事件（失去焦点时）
- */
-const handleContentBlur = async (e: Event, item: AudioContent) => {
-  const target = e.target as HTMLElement
-  // 使用textContent获取纯文本内容，不包含HTML标签
-  const newContent = target.textContent || target.innerText || ''
-  // 只在失去焦点时更新contentList
-  if (newContent !== item.content) {
-    const params = {
-      id: item.id!,
-      audioId: item.audioId,
-      tarData: newContent,
-      type: UpdateContentTypeEnum.REPLACE_LINE_CONTENT,
-    } as UpdateContentDTO
-    const { status } = await updateContentApi(params)
-    if (status) {
-      ElMessage.success('内容更新成功')
-      // 更新本地内容为纯文本
-      item.content = newContent
-    }
-  }
-}
-
-const handleCascaderVisibleChange = (e: boolean, item: AudioContent) => {
-  if (e) {
-    // 取消之前的编辑
-    contentList.value.forEach((v) => {
-      if (v.timeIdx !== item.timeIdx && v.isEditing) {
-        v.speaker = v.tempSpeaker
-        v.isEditing = false
-      }
-    })
-    // 开始编辑
-    item.isEditing = true
-  } else {
-    if (item.tempSpeaker === item.speaker) {
-      item.isEditing = false
-    }
-  }
-}
-
-const handleCascaderChange = (e: CascaderValue[], item: AudioContent) => {
-  item.speaker = (e[e.length - 1] as string) || ''
-  item.isEditing = true
-}
-
-const handleReplaceUser = async (item: AudioContent) => {
-  if (item.speaker === item.tempSpeaker) {
-    return
-  }
-  const params = {
-    id: item.id!,
-    audioId: item.audioId,
-    tarData: item.speaker,
-    type: UpdateContentTypeEnum.REPLACE_USER,
-  } as UpdateContentDTO
-  const { status } = await updateContentApi(params)
-  if (status) {
-    ElMessage.success('单用户替换成功')
-    item.tempSpeaker = item.speaker
-    item.isEditing = false
-  }
-}
-
 const contentListLoading = ref(false)
-const handleReplaceAllUser = async (item: AudioContent) => {
-  if (item.speaker === item.tempSpeaker) {
-    return
-  }
-  contentListLoading.value = true
-  try {
-    const srcData = item.tempSpeaker.replace('发言人', 'S')
-    const params = {
-      id: item.id!,
-      audioId: item.audioId,
-      srcData: srcData,
-      tarData: item.speaker,
-      type: UpdateContentTypeEnum.REPLACE_ALL_USER,
-    } as UpdateContentDTO
-    const { status } = await updateContentApi(params)
-    if (status) {
-      ElMessage.success('所有用户替换成功')
-      await getAudioContent()
-    }
-  } catch (error) {
-    item.speaker = item.tempSpeaker
-  } finally {
-    contentListLoading.value = false
-  }
-}
-
-/**
- * 处理会议主题修改的键盘事件
- */
-const handleSubjectKeydown = (e: KeyboardEvent) => {
-  if (e.key === 'Enter') {
-    e.preventDefault()
-    ;(e.target as HTMLElement).blur()
-  }
-}
-
-/**
- * 处理会议主题失去焦点事件
- */
-const handleSubjectBlur = async (e: Event) => {
-  const target = e.target as HTMLElement
-  if (target) {
-    ;(target as HTMLElement).style.border = '1px solid transparent'
-  }
-  const newSubject = target.textContent?.trim() || ''
-
-  // 验证长度
-  if (newSubject.length > 100) {
-    ElMessage.error('会议主题长度不能超过100字')
-    // 恢复原来的主题
-    target.textContent = record.value?.subject || '无会议主题，请点击修改'
-    return
-  }
-
-  // 如果主题没有变化，不调用接口
-  const originalSubject = record.value?.subject || ''
-  if (newSubject === originalSubject) {
-    return
-  }
-
-  // 调用更新接口
-  if (record.value?.id) {
-    try {
-      const { status } = await updateSubjectApi(record.value.id, newSubject)
-      if (status) {
-        ElMessage.success('会议主题更新成功')
-        // 更新本地数据
-        if (record.value) {
-          record.value.subject = newSubject
-        }
-      }
-    } catch (error) {
-      console.error('更新会议主题失败', error)
-    }
-  }
-}
-
-const handleSubjectFocus = (e: FocusEvent) => {
-  if (e.target) {
-    ;(e.target as HTMLElement).style.border = '1px solid var(--primary-color)'
-  }
-}
 
 // TanStack Virtual 相关配置
 const containerRef = ref<HTMLElement>()

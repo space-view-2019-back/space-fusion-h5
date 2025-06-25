@@ -1,20 +1,5 @@
 <template>
   <div class="meeting-minutes" ref="meetingMinutesRef">
-    <!-- 导出按钮 -->
-    <div class="export-actions" v-if="!isMobile">
-      <Button
-        type="primary"
-        size="small"
-        :disabled="!meetingSummaryMd"
-        :loading="exportLoading"
-        @click="exportToWord"
-        v-if="!isShare"
-      >
-        <el-icon><Document /></el-icon>
-        导出Word
-      </Button>
-    </div>
-
     <!-- Vditor加载中状态 -->
     <div v-if="vditorLoading" class="vditor-loading">
       <div class="loading-content">
@@ -39,12 +24,20 @@
 </template>
 
 <script setup lang="ts">
-import { Document, Loading, Warning } from '@element-plus/icons-vue'
+import { Loading, Warning } from '@element-plus/icons-vue'
 import { useElementSize } from '@vueuse/core'
 import Vditor from 'vditor'
 import 'vditor/dist/index.css'
 
-import { computed, nextTick, onMounted, ref, shallowRef, watch } from 'vue'
+import {
+  computed,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  shallowRef,
+  watch,
+} from 'vue'
 
 import { ElIcon, ElMessage } from 'element-plus'
 
@@ -52,11 +45,7 @@ import { Button } from '@monorepo/ui'
 
 import { saveMeetingSummaryMdApi } from '@/api/oa-official-manage/aiMeeting'
 // 引入本地国际化文件
-import { useAppStore, useThemeStore, useUserStore } from '@/store'
-
-const appStore = useAppStore()
-
-const isMobile = computed(() => appStore.isMobile)
+import { useThemeStore, useUserStore } from '@/store'
 
 const meetingMinutesRef = ref<HTMLDivElement>()
 // 获取父容器的高度，而不是当前元素的高度
@@ -321,7 +310,7 @@ watch(isDark, () => {
 })
 
 const isEdit = computed(() => {
-  return props.record.createBy == userStore.userInfo?.userId
+  return props.record?.createBy == userStore.userInfo?.userId
 })
 
 const initVditor = () => {
@@ -345,12 +334,12 @@ const initVditor = () => {
 
   try {
     vditor.value = new Vditor('vditor', {
-      height: height.value + 'px',
+      height: height.value - 24 + 'px',
       width: '100%',
       theme: isDark.value ? 'dark' : 'classic',
       mode: 'ir', // 使用即时渲染模式，只显示渲染后的内容
       // CDN配置 - 禁用CDN，使用本地资源
-      cdn: 'https://cdn.jsdelivr.net/npm/vditor@3.11.0',
+      cdn: 'https://cdn.jsdmirror.com/npm/vditor@3.11.0',
       // 工具栏配置 - 隐藏工具栏，因为是只读模式
       toolbarConfig: {
         hide: !isEdit.value,
@@ -401,9 +390,15 @@ const initVditor = () => {
         })
       },
       blur(md) {
-        saveMeetingSummaryMdApi(props.record.id, md).then((res) => {
-          console.log(res)
-        })
+        if (props.record?.id) {
+          saveMeetingSummaryMdApi(props.record.id, md)
+            .then((res) => {
+              console.log(res)
+            })
+            .catch((error) => {
+              console.warn('保存会议纪要失败:', error)
+            })
+        }
       },
     })
   } catch (error) {
@@ -427,11 +422,11 @@ onMounted(async () => {
   }
 })
 
-// 内容监听
+// 内容监听 - 添加 null 检查
 watch(
-  [() => props.meetingSummaryMd, () => props.record.id],
+  [() => props.meetingSummaryMd, () => props.record?.id],
   () => {
-    if (props.meetingSummaryMd) {
+    if (props.meetingSummaryMd && props.record?.id) {
       // 检查编辑器是否就绪
       if (
         vditor.value &&
@@ -446,14 +441,15 @@ watch(
 )
 
 const setValue = (value: string, retryCount = 0) => {
-  // 更严格的实例检查
+  // 更严格的实例检查，添加 props.record 的检查
   if (
+    !props.record?.id ||
     !vditor.value ||
     typeof vditor.value.setValue !== 'function' ||
     !vditor.value.vditor ||
     !vditor.value.vditor.currentMode
   ) {
-    if (retryCount === 0) {
+    if (retryCount === 0 && props.record?.id) {
       if (height.value > 0) {
         initVditor()
         setTimeout(() => setValue(value, retryCount + 1), 200)
@@ -464,9 +460,12 @@ const setValue = (value: string, retryCount = 0) => {
 
   nextTick(() => {
     try {
-      vditor.value.setValue(value, true)
+      // 再次检查实例是否仍然有效
+      if (vditor.value && typeof vditor.value.setValue === 'function') {
+        vditor.value.setValue(value, true)
+      }
     } catch (error) {
-      console.log(error)
+      console.warn('设置编辑器内容失败:', error)
     }
   })
 }
@@ -496,6 +495,25 @@ const retryLoadVditor = () => {
     initVditor()
   })
 }
+
+// 组件卸载时的清理工作
+onBeforeUnmount(() => {
+  // 清理 Vditor 编辑器实例
+  if (vditor.value) {
+    try {
+      vditor.value.destroy()
+    } catch (error) {
+      console.warn('销毁 Vditor 编辑器失败:', error)
+    }
+    vditor.value = null
+  }
+
+  // 清理初始化定时器
+  if (vditorInitTimer) {
+    clearTimeout(vditorInitTimer)
+    vditorInitTimer = null
+  }
+})
 
 // 暴露方法给父组件使用
 defineExpose({
