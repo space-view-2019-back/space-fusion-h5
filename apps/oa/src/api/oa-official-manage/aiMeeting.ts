@@ -146,6 +146,16 @@ export const generateShareParamsApi = (dataId: string) => {
   )
 }
 
+/**
+ * AI总结更新
+ */
+export const updateExtractContentApi = (data: MeetingContentExtractDTO) => {
+  return axios.postJson(
+    '/oa-official-manage/aiMeeting/updateExtractContent',
+    data
+  )
+}
+
 export interface UpdateContentDTO {
   id: string
   audioId?: string

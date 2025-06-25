@@ -12,10 +12,6 @@
       <template #header>
         <div
           class="w-full rounded py-2 text-sm not-focus:overflow-hidden not-focus:text-ellipsis not-focus:whitespace-nowrap"
-          :contenteditable="!isShare"
-          @blur="handleSubjectBlur"
-          @focus="handleSubjectFocus"
-          @keydown="handleSubjectKeydown"
         >
           {{ record?.subject || '无会议主题，请点击修改' }}
         </div>
@@ -194,6 +190,32 @@
               </div>
             </div>
           </div>
+
+          <div class="tab-content">
+            <div class="flex items-center justify-between">
+              <div class="section-title mb-[8px]">会议纪要</div>
+              <Button
+                type="primary"
+                size="small"
+                :disabled="!meetingSummaryMd"
+                v-if="!isShare"
+                @click="handleExportWord"
+              >
+                <el-icon><Document /></el-icon>
+                导出Word
+              </Button>
+            </div>
+            <!-- 待办事项内容 -->
+            <div class="h-[calc(100vh-100px)] overflow-y-auto">
+              <MeetingMinutes
+                ref="meetingMinutesRef"
+                :meeting-summary-md="meetingSummaryMd"
+                :record="record"
+                :is-share="isShare"
+                :key="record?.id"
+              />
+            </div>
+          </div>
         </div>
         <!-- 右侧语音原文 -->
         <div class="record-content" v-show="activeTab === 1">
@@ -225,76 +247,15 @@
                   }"
                 >
                   <div class="mt-3 flex h-12 items-center">
-                    <Cascader
-                      size="small"
-                      class="record-cascader"
-                      :model-value="contentList[virtualRow.index]?.speaker"
-                      :options="MSStore.userSelect"
-                      :placeholder="
-                        contentList[virtualRow.index]?.speaker || ''
-                      "
-                      :show-all-levels="false"
-                      filterable
-                      :props="{
-                        value: 'label',
-                        label: 'label',
-                      }"
-                      @change="
-                        (e) =>
-                          handleCascaderChange(
-                            e as CascaderValue[],
-                            contentList[virtualRow.index]
-                          )
-                      "
-                      @visible-change="
-                        (e) =>
-                          handleCascaderVisibleChange(
-                            e,
-                            contentList[virtualRow.index]
-                          )
-                      "
-                    />
-                    <div
-                      class="mr-2 flex items-center transition-all duration-300"
-                      :class="{
-                        'w-0 overflow-hidden':
-                          !contentList[virtualRow.index]?.isEditing,
-                        'w-auto overflow-visible':
-                          contentList[virtualRow.index]?.isEditing,
-                      }"
-                    >
-                      <Button
-                        type="primary"
-                        size="small"
-                        :disabled="
-                          contentList[virtualRow.index].speaker ===
-                          contentList[virtualRow.index].tempSpeaker
-                        "
-                        @click="
-                          handleReplaceUser(contentList[virtualRow.index])
-                        "
-                      >
-                        单个
-                      </Button>
-                      <Button
-                        size="small"
-                        :disabled="
-                          contentList[virtualRow.index].speaker ===
-                          contentList[virtualRow.index].tempSpeaker
-                        "
-                        @click="
-                          handleReplaceAllUser(contentList[virtualRow.index])
-                        "
-                      >
-                        全局
-                      </Button>
+                    <div class="mr-2 whitespace-nowrap text-(--primary-color)">
+                      {{ contentList[virtualRow.index]?.speaker }}
                     </div>
+
                     <span class="text-xs">
                       {{ contentList[virtualRow.index]?.time }}
                     </span>
                   </div>
                   <div
-                    :contenteditable="!isShare"
                     class="rounded-lg border border-transparent p-[8px]"
                     :class="{
                       'bg-(--primary-color) text-(--text-white)':
@@ -302,11 +263,6 @@
 
                       'bg-(--fill-base)': rightIndex != virtualRow.index,
                     }"
-                    @blur="
-                      (e) => handleContentBlur(e, contentList[virtualRow.index])
-                    "
-                    @focus="(e) => handleFocus(e)"
-                    @blur.capture="(e) => handleBlur(e)"
                     v-html="contentList[virtualRow.index]?.content"
                     @click="setAudioTime(contentList[virtualRow.index].time)"
                   ></div>
@@ -343,7 +299,7 @@
 </template>
 
 <script setup lang="ts">
-import { Download, Refresh } from '@element-plus/icons-vue'
+import { Document, Download, Refresh } from '@element-plus/icons-vue'
 import { useVirtualizer } from '@tanstack/vue-virtual'
 
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
@@ -362,6 +318,7 @@ import {
   extractContentApi,
   ExtractImportantInsightDTO,
   getAudioContentApi,
+  meetingSummaryMdApi,
   reExtractApi,
   updateContentApi,
   UpdateContentDTO,
@@ -371,11 +328,14 @@ import {
 import { useMeetingSystemStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 
+import MeetingMinutes from './MeetingMinutes.vue'
+
 const MSStore = useMeetingSystemStore()
 
 const visible = ref(false)
 const isExtracting = ref(false)
 const audioRef = ref<HTMLAudioElement>()
+const meetingMinutesRef = ref<InstanceType<typeof MeetingMinutes>>()
 
 /**
  * 会议记录，总结性的
@@ -590,6 +550,7 @@ const openRecordDialog = async (r: {
       align: 'start',
     })
   })
+  getMeetingSummaryMd()
   if (!record.value.aiExtractAt && !isShare.value) {
     // 如果没有转写完成
     clearExtractTimer2()
@@ -1112,6 +1073,36 @@ const timeStrToSeconds = (timeStr: string): number => {
   return hours * 3600 + minutes * 60 + seconds
 }
 
+const meetingSummaryMd = ref('')
+
+const getMeetingSummaryMd = async () => {
+  if (!record.value?.id) {
+    meetingSummaryMd.value = ''
+    return
+  }
+  const { status, info } = await meetingSummaryMdApi(record.value.id!)
+  if (status) {
+    meetingSummaryMd.value = info || '暂无会议纪要'
+  }
+}
+
+/**
+ * 处理导出Word文档
+ */
+const handleExportWord = async () => {
+  if (!meetingMinutesRef.value) {
+    ElMessage.error('会议纪要组件未加载完成')
+    return
+  }
+
+  try {
+    await meetingMinutesRef.value.exportToWord()
+  } catch (error) {
+    console.error('导出Word文档失败', error)
+    ElMessage.error('导出Word文档失败')
+  }
+}
+
 onMounted(() => {
   eventbus.$on('openRecordDialog', openRecordDialog)
   document.addEventListener('click', handleGlobalClick)
@@ -1154,16 +1145,16 @@ onBeforeUnmount(() => {
 
 .record-main {
   flex: 1;
-  height: calc(100vh - 138px);
+  height: calc(100vh - 148px);
   display: flex;
   flex-direction: column;
   gap: 12px;
   overflow-y: auto;
   background-color: var(--bg-page);
-  padding: 0 16px 8px;
+  padding: 0 0 8px;
 }
 .record-content {
-  height: calc(100vh - 138px);
+  height: calc(100vh - 148px);
   padding: 0 16px 8px;
   overflow: hidden;
   .section-content {
@@ -1201,7 +1192,6 @@ onBeforeUnmount(() => {
 
 .section-title {
   font-size: var(--text-16);
-  margin-left: -8px;
   font-weight: 600;
   color: var(--text-primary);
 }

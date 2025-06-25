@@ -1,7 +1,7 @@
 <template>
   <div class="meeting-minutes" ref="meetingMinutesRef">
     <!-- 导出按钮 -->
-    <div class="export-actions">
+    <div class="export-actions" v-if="!isMobile">
       <Button
         type="primary"
         size="small"
@@ -52,7 +52,11 @@ import { Button } from '@monorepo/ui'
 
 import { saveMeetingSummaryMdApi } from '@/api/oa-official-manage/aiMeeting'
 // 引入本地国际化文件
-import { useThemeStore, useUserStore } from '@/store'
+import { useAppStore, useThemeStore, useUserStore } from '@/store'
+
+const appStore = useAppStore()
+
+const isMobile = computed(() => appStore.isMobile)
 
 const meetingMinutesRef = ref<HTMLDivElement>()
 // 获取父容器的高度，而不是当前元素的高度
@@ -492,6 +496,11 @@ const retryLoadVditor = () => {
     initVditor()
   })
 }
+
+// 暴露方法给父组件使用
+defineExpose({
+  exportToWord,
+})
 </script>
 
 <style scoped lang="scss">
