@@ -1,6 +1,6 @@
 <template>
   <div class="ai-meeting-detail">
-    <RecordDialog v-if="!appStore.isMobile" />
+    <RecordDialog v-if="!isMobile" />
     <RecordDialogMobile v-else />
   </div>
 </template>
@@ -15,6 +15,8 @@ import {
   ref,
 } from 'vue'
 
+import { isMobileDevice } from '@monorepo/utils'
+
 import {
   BAiMeetingAudio,
   extractContentApi,
@@ -26,6 +28,11 @@ import eventbus from '@/utils/eventbus'
 
 import RecordDialog from './AIRecording/components/RecordDialog.vue'
 import RecordDialogMobile from './AIRecording/components/RecordDialogMobile.vue'
+
+const isMobile = ref(false)
+onMounted(() => {
+  isMobile.value = isMobileDevice()
+})
 
 let shareKey = ''
 

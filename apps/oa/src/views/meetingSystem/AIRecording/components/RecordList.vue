@@ -5,6 +5,8 @@
         :data="filteredTableData"
         height="100%"
         border="none"
+        ref="Table"
+        :auto-resize="false"
         :row-config="{
           isHover: true,
         }"
@@ -23,7 +25,7 @@
             :show-overflow="false"
             title="主题"
             align="left"
-            :minWidth="appStore.isMobile ? 120 : 300"
+            minWidth="250"
           />
           <vxe-column title="关键词" min-width="300">
             <template #default="{ row }">
@@ -50,7 +52,7 @@
             align="center"
             title="创建信息"
             v-if="!appStore.isMobile"
-            width="200"
+            width="220"
           >
             <template #default="{ row }">
               <Popover placement="top-start" :width="200" trigger="hover">
@@ -74,60 +76,79 @@
               </Popover>
             </template>
           </vxe-column>
-          <vxe-column align="center" title="语音提取状态" width="160">
+          <vxe-column align="center" title="提取状态" width="140">
             <template #default="{ row }">
-              <Tag v-if="row.aiExtractAt" type="success">提取完成</Tag>
-              <Tag v-else type="info">
-                <div class="flex items-center gap-1">
-                  <span>提取中</span>
-                  <div class="flex h-full items-center">
-                    <span class="animate-pulse-dot animate-pulse-delay-0">
-                      .
-                    </span>
-                    <span class="animate-pulse-dot animate-pulse-delay-1">
-                      .
-                    </span>
-                    <span class="animate-pulse-dot animate-pulse-delay-2">
-                      .
-                    </span>
+              <div class="mb-1">
+                <Tag effect="plain" v-if="row.handleEndAt" type="success">
+                  <div class="flex items-center gap-1">
+                    <span>录音转写</span>
+                    <el-icon size="16"><SuccessFilled /></el-icon>
                   </div>
-                </div>
-              </Tag>
+                </Tag>
+                <Tag effect="plain" v-else type="info">
+                  <div class="flex items-center gap-1">
+                    <span>录音转写</span>
+                    <div class="flex items-center">
+                      <span class="animate-pulse-dot animate-pulse-delay-0">
+                        .
+                      </span>
+                      <span class="animate-pulse-dot animate-pulse-delay-1">
+                        .
+                      </span>
+                      <span class="animate-pulse-dot animate-pulse-delay-2">
+                        .
+                      </span>
+                    </div>
+                  </div>
+                </Tag>
+              </div>
+              <div>
+                <Tag effect="plain" v-if="row.aiExtractAt" type="success">
+                  <div class="flex items-center gap-1">
+                    <span>AI 总结</span>
+                    <el-icon size="16"><SuccessFilled /></el-icon>
+                  </div>
+                </Tag>
+
+                <Tag effect="plain" v-else type="info">
+                  <div class="flex items-center gap-1">
+                    <span>AI总结</span>
+                    <div class="flex h-full items-center">
+                      <span class="animate-pulse-dot animate-pulse-delay-0">
+                        .
+                      </span>
+                      <span class="animate-pulse-dot animate-pulse-delay-1">
+                        .
+                      </span>
+                      <span class="animate-pulse-dot animate-pulse-delay-2">
+                        .
+                      </span>
+                    </div>
+                  </div>
+                </Tag>
+              </div>
             </template>
           </vxe-column>
-          <vxe-column align="center" title="文案提取状态" width="160">
+          <vxe-column align="center" title="关联会议" width="140">
             <template #default="{ row }">
-              <Tag v-if="row.handleEndAt" type="success">提取完成</Tag>
-              <Tag v-else type="info">
-                <div class="flex items-center gap-1">
-                  <span>提取中</span>
-                  <div class="flex h-full items-center">
-                    <span class="animate-pulse-dot animate-pulse-delay-0">
-                      .
-                    </span>
-                    <span class="animate-pulse-dot animate-pulse-delay-1">
-                      .
-                    </span>
-                    <span class="animate-pulse-dot animate-pulse-delay-2">
-                      .
-                    </span>
-                  </div>
-                </div>
-              </Tag>
-            </template>
-          </vxe-column>
-          <vxe-column align="center" title="关联会议" width="120" show-overflow>
-            <template #default="{ row }">
-              <Button
-                :type="row.meetingInfo ? 'success' : 'primary'"
-                :link="!!row.meetingInfo"
+              <div
+                class="text-(--el-color-success)"
+                v-if="row.meetingInfo"
                 @click.stop="openMeetingSelect(row)"
               >
-                {{ row.meetingInfo || '选择' }}
+                {{ row.meetingInfo }}
+              </div>
+              <Button
+                v-else
+                type="primary"
+                link
+                @click.stop="openMeetingSelect(row)"
+              >
+                选择
               </Button>
             </template>
           </vxe-column>
-          <vxe-column align="center" title="操作" width="120">
+          <vxe-column align="center" title="操作" width="140">
             <template #default="{ row }">
               <template v-if="!row.delFlag">
                 <Button disabled link>删除</Button>
@@ -169,19 +190,18 @@
                 <Tag
                   effect="plain"
                   size="small"
-                  v-if="row.aiExtractAt"
+                  v-if="row.handleEndAt"
                   type="success"
                 >
                   <div class="flex items-center gap-1">
-                    <span>语音</span>
+                    <span>转写</span>
                     <el-icon size="16"><SuccessFilled /></el-icon>
                   </div>
                 </Tag>
-
                 <Tag size="small" effect="plain" v-else type="info">
                   <div class="flex items-center gap-1">
-                    <span>语音</span>
-                    <div class="flex h-full items-center">
+                    <span>转写</span>
+                    <div class="flex items-center">
                       <span class="animate-pulse-dot animate-pulse-delay-0">
                         .
                       </span>
@@ -199,18 +219,19 @@
                 <Tag
                   effect="plain"
                   size="small"
-                  v-if="row.handleEndAt"
+                  v-if="row.aiExtractAt"
                   type="success"
                 >
                   <div class="flex items-center gap-1">
-                    <span>文案</span>
+                    <span>总结</span>
                     <el-icon size="16"><SuccessFilled /></el-icon>
                   </div>
                 </Tag>
+
                 <Tag size="small" effect="plain" v-else type="info">
                   <div class="flex items-center gap-1">
-                    <span>文案</span>
-                    <div class="flex items-center">
+                    <span>总结</span>
+                    <div class="flex h-full items-center">
                       <span class="animate-pulse-dot animate-pulse-delay-0">
                         .
                       </span>
@@ -244,12 +265,20 @@
           </vxe-column>
           <vxe-column align="center" title="关联会议" width="120" show-overflow>
             <template #default="{ row }">
-              <Button
-                :type="row.meetingInfo ? 'success' : 'primary'"
-                :link="!!row.meetingInfo"
+              <div
+                class="text-(--el-color-success)"
+                v-if="row.meetingInfo"
                 @click.stop="openMeetingSelect(row)"
               >
-                {{ row.meetingInfo || '选择' }}
+                {{ row.meetingInfo }}
+              </div>
+              <Button
+                v-else
+                type="primary"
+                link
+                @click.stop="openMeetingSelect(row)"
+              >
+                选择
               </Button>
             </template>
           </vxe-column>
@@ -305,8 +334,8 @@
 <script setup lang="ts">
 import { SuccessFilled, Warning } from '@element-plus/icons-vue'
 import dayjs from 'dayjs'
-import { cloneDeep } from 'lodash-es'
-import { VxeTableEvents } from 'vxe-table'
+import { cloneDeep, debounce } from 'lodash-es'
+import { VxeTableEvents, VxeTableInstance } from 'vxe-table'
 
 import {
   computed,
@@ -315,6 +344,7 @@ import {
   onMounted,
   PropType,
   ref,
+  watch,
 } from 'vue'
 
 import { ElMessage } from 'element-plus'
@@ -322,11 +352,13 @@ import { ElMessage } from 'element-plus'
 import { Button, Pagination, Popconfirm, Popover, Tag } from '@monorepo/ui'
 
 import {
+  AudioContent,
   BAiMeetingAudio,
   deleteAudioApi,
   extractContentApi,
   getAiMeetingListApi,
   getAudioContentApi,
+  MeetingContentExtractDTO,
 } from '@/api/oa-official-manage/aiMeeting'
 import imgPath from '@/assets/images-oa/audio.png'
 import { useAppStore } from '@/store'
@@ -348,6 +380,13 @@ const appStore = useAppStore()
 const tableData = ref<BAiMeetingAudio[]>([])
 const tableLoading = ref(false)
 const refreshTimer = ref<number | null>(null)
+const Table = ref<VxeTableInstance>()
+watch(
+  [() => appStore.containerSize.width],
+  debounce(() => {
+    Table.value?.recalculate(true)
+  }, 100)
+)
 
 const page = ref({
   currentPage: 1,
@@ -454,24 +493,36 @@ const cellClickEvent: VxeTableEvents.CellClick<BAiMeetingAudio> = async ({
     return
   }
   tableLoading.value = true
+
+  let info1: AudioContent[] = []
   try {
-    // 获取语音原文内容
     const { status, info } = await getAudioContentApi(row.id!)
-    // 获取文案重提取内容
-    const { status: status2, info: info2 } = await extractContentApi(row.id!)
-    if (status && status2) {
-      const record = {
-        row: {
-          ...row,
-          extractResultObj: info2,
-        },
-        audioContent: info,
-      }
-      eventbus.$emit('openRecordDialog', cloneDeep(record))
+    if (status && info) {
+      info1 = info
     }
-  } finally {
-    tableLoading.value = false
+  } catch (error) {
+    console.error('获取语音原文内容失败:', error)
   }
+
+  let info2: MeetingContentExtractDTO = {}
+  try {
+    const { status, info } = await extractContentApi(row.id!)
+    if (status && info) {
+      info2 = info
+    }
+  } catch (error) {
+    console.error('获取语音原文内容失败:', error)
+  }
+
+  const record = {
+    row: {
+      ...row,
+      extractResultObj: info2,
+    },
+    audioContent: info1,
+  }
+  eventbus.$emit('openRecordDialog', cloneDeep(record))
+  tableLoading.value = false
 }
 
 onBeforeMount(() => {
@@ -486,10 +537,10 @@ onMounted(() => {
     await fetchData()
   })
 
-  // 设置一分钟刷新一次数据的定时器
+  // 设置10s刷新一次数据的定时器
   refreshTimer.value = window.setInterval(() => {
     fetchData()
-  }, 10 * 1000) // 60000毫秒 = 1分钟
+  }, 10 * 1000)
 })
 
 onBeforeUnmount(() => {

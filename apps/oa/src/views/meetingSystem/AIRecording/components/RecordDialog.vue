@@ -9,7 +9,12 @@
       :close-on-press-escape="!isShare"
       :show-close="!isShare"
     >
-      <div class="record-details-container">
+      <div
+        class="record-details-container"
+        :class="{
+          '!h-[calc(100vh-48px)]': isShare,
+        }"
+      >
         <!-- 左侧 -->
         <div class="record-main">
           <div class="flex items-center">
@@ -26,37 +31,60 @@
               <el-icon :class="{ 'is-loading': isExtracting }">
                 <Refresh />
               </el-icon>
-              <span>文案重提取</span>
+              <span>AI总结</span>
             </Button>
           </div>
-          <div>
-            <div class="flex items-center gap-1">
-              <img :src="aiUrl" alt="ai" class="h-[20px] w-[20px]" />
-              <div class="section-title title-gradient">关键词</div>
-            </div>
-            <div class="keywords-content">
-              <template v-if="record?.extractResultObj?.KEYWORDS?.length">
-                <span
-                  class="keyword-tag"
-                  v-for="(keyword, index) in record?.extractResultObj?.KEYWORDS"
-                  :key="index"
-                  @click="handleKeywordClick(keyword)"
-                >
-                  {{ keyword }}
-                </span>
+          <ElCollapse v-model="activeCollapseNames" class="ai-content-collapse">
+            <ElCollapseItem name="keywords">
+              <template #title>
+                <div class="flex items-center gap-1">
+                  <img :src="aiUrl" alt="ai" class="h-[20px] w-[20px]" />
+                  <div class="section-title title-gradient">关键词</div>
+                </div>
               </template>
-            </div>
-          </div>
+              <div class="keywords-content">
+                <template v-if="record?.extractResultObj?.KEYWORDS?.length">
+                  <span
+                    class="keyword-tag"
+                    v-for="(keyword, index) in record?.extractResultObj
+                      ?.KEYWORDS"
+                    :key="index"
+                    @click.stop="handleKeywordClick(keyword)"
+                    :contenteditable="!isShare"
+                    @blur="
+                      (e) =>
+                        handleSummaryBlur(
+                          e,
+                          record!.extractResultObj!.KEYWORDS!,
+                          index
+                        )
+                    "
+                  >
+                    {{ keyword }}
+                  </span>
+                </template>
+              </div>
+            </ElCollapseItem>
 
-          <div class="summary-section">
-            <div class="mb-2 flex items-center gap-1">
-              <img :src="aiUrl" alt="ai" class="h-[20px] w-[20px]" />
-              <div class="section-title title-gradient">全文概要</div>
-            </div>
-            <div class="summary-content">
-              {{ record?.extractResultObj?.SUMMARY }}
-            </div>
-          </div>
+            <ElCollapseItem name="summary">
+              <template #title>
+                <div class="flex items-center gap-1">
+                  <img :src="aiUrl" alt="ai" class="h-[20px] w-[20px]" />
+                  <div class="section-title title-gradient">全文概要</div>
+                </div>
+              </template>
+              <div
+                class="summary-content"
+                :contenteditable="!isShare"
+                @blur="
+                  (e) =>
+                    handleSummaryBlur(e, record!.extractResultObj!, 'SUMMARY')
+                "
+              >
+                {{ record?.extractResultObj?.SUMMARY }}
+              </div>
+            </ElCollapseItem>
+          </ElCollapse>
 
           <div class="navigation-tabs">
             <div
@@ -89,8 +117,18 @@
                     }"
                     @click.stop="(event) => handleScrollTo(event, index, point)"
                   >
-                    <div class="timeline-title">{{ point.TOPIC }}</div>
-                    <div class="timeline-description">
+                    <div
+                      class="timeline-title"
+                      :contenteditable="!isShare"
+                      @blur="(e) => handleSummaryBlur(e, point, 'TOPIC')"
+                    >
+                      {{ point.TOPIC }}
+                    </div>
+                    <div
+                      class="timeline-description"
+                      :contenteditable="!isShare"
+                      @blur="(e) => handleSummaryBlur(e, point, 'CONTENT')"
+                    >
                       {{ point.CONTENT }}
                     </div>
                   </div>
@@ -112,8 +150,31 @@
                   class="discussion-item"
                 >
                   <div class="flex items-center gap-4">
-                    <div class="discussion-user">{{ point.USER }}</div>
-                    <div class="discussion-content">{{ point.CONTENT }}</div>
+                    <div class="discussion-user" v-if="isShare">
+                      {{ point.USER }}
+                    </div>
+                    <Cascader
+                      v-else
+                      class="record-summary-cascader"
+                      :model-value="point.USER"
+                      :options="MSStore.userSelect"
+                      :placeholder="point.USER || ''"
+                      :show-all-levels="false"
+                      filterable
+                      :props="{
+                        value: 'label',
+                        label: 'label',
+                      }"
+                      @change="(e) => changeUser(e as CascaderValue[], point)"
+                    />
+
+                    <div
+                      class="discussion-content"
+                      :contenteditable="!isShare"
+                      @blur="(e) => handleSummaryBlur(e, point, 'CONTENT')"
+                    >
+                      {{ point.CONTENT }}
+                    </div>
                   </div>
                 </div>
               </template>
@@ -143,11 +204,58 @@
                     要点
                   </div>
                   <div>
-                    <div class="insight-problem">{{ insight.PROBLEM }}</div>
-                    <div class="insight-reply">
+                    <div
+                      class="insight-problem"
+                      :contenteditable="!isShare"
+                      @blur="(e) => handleSummaryBlur(e, insight, 'PROBLEM')"
+                    >
+                      {{ insight.PROBLEM }}
+                    </div>
+                    <div
+                      class="insight-reply"
+                      :contenteditable="!isShare"
+                      @blur="
+                        (e) => handleSummaryBlur(e, insight, 'PROBLEM_REPLY')
+                      "
+                    >
                       {{ insight.PROBLEM_REPLY }}
                     </div>
-                    <span class="insight-user">{{ insight.USER }}</span>
+                    <div class="flex">
+                      <div
+                        v-for="(user, i) in insight.USER?.split(',')"
+                        :key="i"
+                      >
+                        <div
+                          class="discussion-user mr-2 !w-auto"
+                          v-if="isShare"
+                        >
+                          {{ user }}
+                        </div>
+                        <Cascader
+                          v-else
+                          class="record-summary-cascader"
+                          :class="{
+                            '!w-[36px]': user.length === 2,
+                            '!w-[48px]': user.length === 3,
+                            '!w-[58px]': user.length === 4,
+                            '!w-[68px]': user.length === 5,
+                          }"
+                          :model-value="user"
+                          :options="MSStore.userSelect"
+                          :placeholder="user || ''"
+                          :show-all-levels="false"
+                          filterable
+                          :props="{
+                            value: 'label',
+                            label: 'label',
+                          }"
+                          @change="
+                            (e) =>
+                              changeMultiUser(e as CascaderValue[], insight, i)
+                          "
+                        />
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -172,6 +280,8 @@
                   active: leftIndex === index,
                 }"
                 @click.stop="(event) => handleScrollTo(event, index, action)"
+                :contenteditable="!isShare"
+                @blur="(e) => handleSummaryBlur(e, action, 'ITEM')"
               >
                 {{ action.ITEM }}
               </div>
@@ -179,8 +289,21 @@
           </div>
 
           <!-- 会议纪要 -->
-          <div class="tab-content" v-else-if="activeTab === 4">
+          <div class="tab-content -mt-[16px]" v-else-if="activeTab === 4">
+            <div class="flex justify-end">
+              <Button
+                type="primary"
+                size="small"
+                :disabled="!meetingSummaryMd"
+                v-if="!isShare"
+                @click="handleExportWord"
+              >
+                <el-icon><Document /></el-icon>
+                导出Word
+              </Button>
+            </div>
             <MeetingMinutes
+              ref="meetingMinutesRef"
               :meeting-summary-md="meetingSummaryMd"
               :record="record"
               :is-share="isShare"
@@ -204,7 +327,7 @@
                 <el-icon :class="{ 'is-loading': extractAudioLoading }">
                   <Refresh />
                 </el-icon>
-                <span>语音重提取</span>
+                <span>录音转写</span>
               </Button>
             </div>
             <Tooltip content="分享" v-if="!isShare">
@@ -215,16 +338,12 @@
             </Tooltip>
             <Popover
               placement="bottom-end"
-              :visible="popoverVisible"
               width="380"
-              @hide="hiddenPopover"
+              trigger="hover"
+              v-model:visible="popoverVisible"
             >
               <template #reference>
-                <Button
-                  link
-                  :icon="Switch"
-                  @click.stop="popoverVisible = !popoverVisible"
-                />
+                <Button link :icon="Switch" @click.stop />
               </template>
               <Form
                 :model="form"
@@ -259,14 +378,14 @@
                   </div>
                 </FormItem>
                 <!-- 替换为 -->
-                <FormItem label="替换为" prop="replace">
+                <FormItem label="替换为" prop="replace" v-if="!isShare">
                   <Input
                     v-model="form.replace"
                     clearable
                     placeholder="请输入替换内容"
                   />
                 </FormItem>
-                <div class="flex w-full justify-end">
+                <div class="flex w-full justify-end" v-if="!isShare">
                   <Button type="info" plain @click="handleReplaceAll">
                     全部替换
                   </Button>
@@ -309,7 +428,14 @@
                   :class="'tidx_' + contentList[virtualRow.index].timeIdx"
                 >
                   <div class="flex h-12 items-center">
+                    <div
+                      class="discussion-user mr-2 !mb-0 !w-auto"
+                      v-if="isShare"
+                    >
+                      {{ contentList[virtualRow.index].speaker }}
+                    </div>
                     <Cascader
+                      v-else
                       class="record-cascader"
                       :model-value="contentList[virtualRow.index].speaker"
                       :options="MSStore.userSelect"
@@ -374,7 +500,7 @@
                   </div>
                   <div
                     :contenteditable="!isShare"
-                    class="rounded-lg border border-transparent px-[12px] py-[16px]"
+                    class="rounded-lg border border-transparent bg-(--fill-base) px-[12px] py-[16px]"
                     :class="{
                       'bg-(--primary-color) text-(--text-white)':
                         rightIndex == virtualRow.index && allCount === 0,
@@ -399,7 +525,7 @@
           </div>
         </div>
       </div>
-      <template #footer>
+      <template #footer v-if="!isShare">
         <!-- 底部播放条，用来播放音频流 -->
         <div class="mx-[52px] flex h-[48px] items-center rounded-lg px-4">
           <audio
@@ -411,6 +537,7 @@
             class="w-full"
             style="height: 48px"
             @timeupdate="handleTimeUpdate"
+            @seeked="handleAudioClick"
           >
             <source :src="record?.filePath" />
             您的浏览器不支持audio元素，推荐使用Chrome浏览器。
@@ -428,16 +555,24 @@
 import {
   ArrowLeftBold,
   ArrowRightBold,
+  Document,
   Download,
   Refresh,
   Share,
   Switch,
 } from '@element-plus/icons-vue'
 import { useVirtualizer } from '@tanstack/vue-virtual'
+import { cloneDeep } from 'lodash-es'
 
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
-import { CascaderValue, ElMessage, FormInstance } from 'element-plus'
+import {
+  CascaderValue,
+  ElCollapse,
+  ElCollapseItem,
+  ElMessage,
+  FormInstance,
+} from 'element-plus'
 
 import {
   Button,
@@ -457,6 +592,7 @@ import {
   extractAudioApi,
   ExtractChapterOverviewDTO,
   extractContentApi,
+  ExtractDiscussionPointDTO,
   ExtractImportantInsightDTO,
   generateShareParamsApi,
   getAudioContentApi,
@@ -465,6 +601,7 @@ import {
   updateContentApi,
   UpdateContentDTO,
   UpdateContentTypeEnum,
+  updateExtractContentApi,
   updateSubjectApi,
 } from '@/api/oa-official-manage/aiMeeting'
 import aiUrl from '@/assets/images-oa/Ai-icon.png'
@@ -488,6 +625,9 @@ const record = ref<BAiMeetingAudio | null>(null)
 // 添加新的变量用于标签页和时间线
 const activeTab = ref(0)
 const tabs = ref(['章节速览', '发言总结', '要点回顾', '待办事项', '会议纪要'])
+
+// 折叠展开状态控制
+const activeCollapseNames = ref(['keywords', 'summary'])
 
 const meetingSummaryMd = ref('')
 
@@ -615,12 +755,6 @@ watch(
   },
   { immediate: true }
 )
-
-const hiddenPopover = () => {
-  popoverVisible.value = false
-  form.value.replace = ''
-  form.value.search = ''
-}
 
 // 执行搜索 - 在数据层面搜索
 const performSearch = () => {
@@ -925,6 +1059,8 @@ const handleKeywordClick = (keyword: string) => {
 }
 
 const handleClose = () => {
+  document.removeEventListener('click', handleGlobalClick)
+
   // 停止音频播放
   if (audioRef.value) {
     audioRef.value.pause()
@@ -946,7 +1082,29 @@ const handleClose = () => {
   clearExtractAudioTimer()
   clearManualScrollTimer()
 
+  // 重置折叠展开状态
+  activeCollapseNames.value = ['keywords', 'summary']
+
   eventbus.$emit('refreshAudioList', false)
+}
+
+/**
+ * 处理导出Word文档
+ */
+const meetingMinutesRef = ref<InstanceType<typeof MeetingMinutes>>()
+
+const handleExportWord = async () => {
+  if (!meetingMinutesRef.value) {
+    ElMessage.error('会议纪要组件未加载完成')
+    return
+  }
+
+  try {
+    await meetingMinutesRef.value.exportToWord()
+  } catch (error) {
+    console.error('导出Word文档失败', error)
+    ElMessage.error('导出Word文档失败')
+  }
 }
 
 let extractTimer2: number | null = null
@@ -956,10 +1114,7 @@ const openRecordDialog = async (r: {
   audioContent: AudioContent[]
   isShare?: boolean // 是否是分享页面使用
 }) => {
-  console.log('打开对话框，开始初始化')
-
-  console.log(r.row, r.audioContent, '-------')
-
+  document.addEventListener('click', handleGlobalClick)
   visible.value = true
   record.value = r.row
   isShare.value = r.isShare || false
@@ -974,6 +1129,13 @@ const openRecordDialog = async (r: {
       isEditing: false,
     }
   })
+  record.value?.extractResultObj?.DISCUSSION_POINTS?.forEach((item) => {
+    item.USER = item.USER?.replace(/S(\d+)/g, '发言人$1') || item.USER
+  })
+  record.value?.extractResultObj?.IMPORTANT_INSIGHTS?.forEach((item) => {
+    item.USER = item.USER?.replace(/S(\d+)/g, '发言人$1') || item.USER
+  })
+
   nextTick(() => {
     virtualizerInstance.value.scrollToIndex(0, {
       align: 'start',
@@ -1192,8 +1354,16 @@ const handleManualScroll = () => {
 const leftIndex = ref<number | null>(null)
 const rightIndex = ref<number | null>(null)
 
-// 全局点击事件处理器，用于清除activeSectionContentId
-const handleGlobalClick = () => {
+// 全局点击事件处理器
+const handleGlobalClick = (e: MouseEvent) => {
+  const target = e.target as HTMLElement
+  // 检查点击的元素是否在Popover内部
+  const popoverElement = target?.closest('.el-popover, .el-popper')
+  // 如果点击的元素不属于Popover内部的元素，那么将popoverVisible设置为false
+  if (!popoverElement) {
+    popoverVisible.value = false
+  }
+
   leftIndex.value = null
   rightIndex.value = null
 }
@@ -1292,6 +1462,38 @@ const handleContentBlur = async (e: Event, item: AudioContent) => {
   }
 }
 
+const handleSummaryBlur = async (
+  e: Event,
+  item: ExtractChapterOverviewDTO,
+  key:
+    | 'CONTENT'
+    | 'TOPIC'
+    | 'PROBLEM'
+    | 'PROBLEM_REPLY'
+    | 'ITEM'
+    | 'SUMMARY'
+    | number
+) => {
+  const target = e.target as HTMLElement
+  const newContent = target.textContent || target.innerText || ''
+  if (item[key] === newContent) return
+  const _extractResultObj = cloneDeep(record.value?.extractResultObj)
+  try {
+    item[key] = newContent
+    const { status } = await updateExtractContentApi({
+      ...record.value!.extractResultObj!,
+      dataId: record.value!.id!,
+    })
+    if (status) {
+      ElMessage.success('更新成功')
+    } else {
+      record.value!.extractResultObj = _extractResultObj
+    }
+  } catch {
+    record.value!.extractResultObj = _extractResultObj
+  }
+}
+
 const handleCascaderVisibleChange = (e: boolean, item: AudioContent) => {
   if (e) {
     // 取消之前的编辑
@@ -1313,6 +1515,51 @@ const handleCascaderVisibleChange = (e: boolean, item: AudioContent) => {
 const handleCascaderChange = (e: CascaderValue[], item: AudioContent) => {
   item.speaker = (e[e.length - 1] as string) || ''
   item.isEditing = true
+}
+
+const changeUser = async (
+  e: CascaderValue[],
+  item: ExtractDiscussionPointDTO
+) => {
+  const oldUSER = item.USER
+  item.USER = (e[e.length - 1] as string) || ''
+  try {
+    const { status } = await updateExtractContentApi({
+      ...record.value!.extractResultObj!,
+      dataId: record.value!.id!,
+    })
+    if (status) {
+      ElMessage.success('更新成功')
+    } else {
+      item.USER = oldUSER
+    }
+  } catch (error) {
+    item.USER = oldUSER
+  }
+}
+
+const changeMultiUser = async (
+  e: CascaderValue[],
+  item: ExtractImportantInsightDTO,
+  i: number
+) => {
+  const oldUSER = item.USER
+  const userList = item.USER!.split(',')
+  userList[i] = (e[e.length - 1] as string) || ''
+  item.USER = userList.join(',')
+  try {
+    const { status } = await updateExtractContentApi({
+      ...record.value!.extractResultObj!,
+      dataId: record.value!.id!,
+    })
+    if (status) {
+      ElMessage.success('更新成功')
+    } else {
+      item.USER = oldUSER
+    }
+  } catch (error) {
+    item.USER = oldUSER
+  }
 }
 
 const handleReplaceUser = async (item: AudioContent) => {
@@ -1466,6 +1713,12 @@ const handleTimeUpdate = (event: Event) => {
   }
 }
 
+const handleAudioClick = (event: Event) => {
+  clearManualScrollTimer()
+  isManualScroll.value = false
+  handleTimeUpdate(event)
+}
+
 const setAudioTime = (time: string) => {
   if (audioRef.value) {
     audioRef.value.currentTime = timeStrToSeconds(time)
@@ -1491,11 +1744,11 @@ const handShare = async () => {
 
 onMounted(() => {
   eventbus.$on('openRecordDialog', openRecordDialog)
-  document.addEventListener('click', handleGlobalClick)
+  // document.addEventListener('click', handleGlobalClick)
 })
 onBeforeUnmount(() => {
   eventbus.$off('openRecordDialog')
-  document.removeEventListener('click', handleGlobalClick)
+  // document.removeEventListener('click', handleGlobalClick)
   clearExtractTimer()
   clearExtractTimer2()
   clearExtractAudioTimer()
@@ -1579,6 +1832,24 @@ onBeforeUnmount(() => {
     }
   }
 }
+:deep(.record-summary-cascader) {
+  .el-input {
+    width: 58px;
+    --el-input-placeholder-color: var(--primary-color);
+    .el-input__wrapper {
+      border: none;
+      box-shadow: none;
+      background-color: transparent;
+      padding: 0 2px;
+      .el-input__inner {
+        color: var(--primary-color);
+      }
+      .el-input__suffix {
+        display: none;
+      }
+    }
+  }
+}
 
 .section-header {
   background-color: var(--primary-color);
@@ -1627,7 +1898,7 @@ onBeforeUnmount(() => {
   display: flex;
   gap: 0;
   border-bottom: 1px solid var(--border-light);
-  margin-bottom: 20px;
+  margin-bottom: 0px;
 }
 
 .nav-tab {
@@ -1782,7 +2053,7 @@ onBeforeUnmount(() => {
 }
 
 .discussion-user {
-  font-weight: 600;
+  width: 64px;
   margin-bottom: 6px;
   white-space: nowrap;
   color: var(--primary-color);
@@ -1875,6 +2146,34 @@ onBeforeUnmount(() => {
   }
 }
 
+/* AI内容折叠面板样式 */
+:deep(.ai-content-collapse) {
+  .el-collapse-item__header {
+    border: none;
+    background-color: transparent;
+    padding: 8px 0;
+    height: auto;
+    line-height: 1;
+  }
+
+  .el-collapse-item__arrow {
+    margin-right: 8px;
+  }
+
+  .el-collapse-item__content {
+    padding-bottom: 16px;
+    border: none;
+  }
+
+  .el-collapse-item {
+    border: none;
+  }
+
+  .el-collapse-item:last-child {
+    margin-bottom: 0;
+  }
+}
+
 @media (max-width: 768px) {
   .record-main {
     gap: 16px;
@@ -1893,5 +2192,18 @@ onBeforeUnmount(() => {
     padding: 4px 8px;
     font-size: 12px;
   }
+}
+:deep(.el-collapse) {
+  border: none;
+  .el-collapse-item__arrow {
+    color: var(--primary-color);
+  }
+}
+:deep(.el-collapse-item__wrap) {
+  border: none;
+  background-color: transparent;
+}
+:deep(.el-collapse-item__content) {
+  padding: 0 !important;
 }
 </style>

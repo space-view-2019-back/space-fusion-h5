@@ -12,10 +12,6 @@
       <template #header>
         <div
           class="w-full rounded py-2 text-sm not-focus:overflow-hidden not-focus:text-ellipsis not-focus:whitespace-nowrap"
-          :contenteditable="!isShare"
-          @blur="handleSubjectBlur"
-          @focus="handleSubjectFocus"
-          @keydown="handleSubjectKeydown"
         >
           {{ record?.subject || '无会议主题，请点击修改' }}
         </div>
@@ -47,7 +43,7 @@
             <el-icon :class="{ 'is-loading': isExtracting }">
               <Refresh />
             </el-icon>
-            <span>文案重提取</span>
+            <span>AI总结</span>
           </Button>
           <Button
             type="primary"
@@ -60,7 +56,7 @@
             <el-icon :class="{ 'is-loading': extractAudioLoading }">
               <Refresh />
             </el-icon>
-            <span>语音重提取</span>
+            <span>语音转写</span>
           </Button>
           <Button
             size="small"
@@ -194,6 +190,32 @@
               </div>
             </div>
           </div>
+
+          <div class="tab-content">
+            <div class="flex items-center justify-between">
+              <div class="section-title mb-[8px]">会议纪要</div>
+              <Button
+                type="primary"
+                size="small"
+                :disabled="!meetingSummaryMd"
+                v-if="!isShare"
+                @click="handleExportWord"
+              >
+                <el-icon><Document /></el-icon>
+                导出Word
+              </Button>
+            </div>
+            <!-- 待办事项内容 -->
+            <div class="h-[calc(100vh-100px)] overflow-y-auto">
+              <MeetingMinutes
+                ref="meetingMinutesRef"
+                :meeting-summary-md="meetingSummaryMd"
+                :record="record"
+                :is-share="isShare"
+                :key="record?.id"
+              />
+            </div>
+          </div>
         </div>
         <!-- 右侧语音原文 -->
         <div class="record-content" v-show="activeTab === 1">
@@ -225,76 +247,15 @@
                   }"
                 >
                   <div class="mt-3 flex h-12 items-center">
-                    <Cascader
-                      size="small"
-                      class="record-cascader"
-                      :model-value="contentList[virtualRow.index]?.speaker"
-                      :options="MSStore.userSelect"
-                      :placeholder="
-                        contentList[virtualRow.index]?.speaker || ''
-                      "
-                      :show-all-levels="false"
-                      filterable
-                      :props="{
-                        value: 'label',
-                        label: 'label',
-                      }"
-                      @change="
-                        (e) =>
-                          handleCascaderChange(
-                            e as CascaderValue[],
-                            contentList[virtualRow.index]
-                          )
-                      "
-                      @visible-change="
-                        (e) =>
-                          handleCascaderVisibleChange(
-                            e,
-                            contentList[virtualRow.index]
-                          )
-                      "
-                    />
-                    <div
-                      class="mr-2 flex items-center transition-all duration-300"
-                      :class="{
-                        'w-0 overflow-hidden':
-                          !contentList[virtualRow.index]?.isEditing,
-                        'w-auto overflow-visible':
-                          contentList[virtualRow.index]?.isEditing,
-                      }"
-                    >
-                      <Button
-                        type="primary"
-                        size="small"
-                        :disabled="
-                          contentList[virtualRow.index].speaker ===
-                          contentList[virtualRow.index].tempSpeaker
-                        "
-                        @click="
-                          handleReplaceUser(contentList[virtualRow.index])
-                        "
-                      >
-                        单个
-                      </Button>
-                      <Button
-                        size="small"
-                        :disabled="
-                          contentList[virtualRow.index].speaker ===
-                          contentList[virtualRow.index].tempSpeaker
-                        "
-                        @click="
-                          handleReplaceAllUser(contentList[virtualRow.index])
-                        "
-                      >
-                        全局
-                      </Button>
+                    <div class="mr-2 whitespace-nowrap text-(--primary-color)">
+                      {{ contentList[virtualRow.index]?.speaker }}
                     </div>
+
                     <span class="text-xs">
                       {{ contentList[virtualRow.index]?.time }}
                     </span>
                   </div>
                   <div
-                    :contenteditable="!isShare"
                     class="rounded-lg border border-transparent p-[8px]"
                     :class="{
                       'bg-(--primary-color) text-(--text-white)':
@@ -302,11 +263,6 @@
 
                       'bg-(--fill-base)': rightIndex != virtualRow.index,
                     }"
-                    @blur="
-                      (e) => handleContentBlur(e, contentList[virtualRow.index])
-                    "
-                    @focus="(e) => handleFocus(e)"
-                    @blur.capture="(e) => handleBlur(e)"
                     v-html="contentList[virtualRow.index]?.content"
                     @click="setAudioTime(contentList[virtualRow.index].time)"
                   ></div>
@@ -328,6 +284,7 @@
             class="w-full"
             style="height: 32px"
             @timeupdate="handleTimeUpdate"
+            @seeked="handleAudioClick"
           >
             <source :src="record?.filePath" />
             您的浏览器不支持audio元素，推荐使用Chrome浏览器。
@@ -342,14 +299,14 @@
 </template>
 
 <script setup lang="ts">
-import { Download, Refresh } from '@element-plus/icons-vue'
+import { Document, Download, Refresh } from '@element-plus/icons-vue'
 import { useVirtualizer } from '@tanstack/vue-virtual'
 
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
-import { CascaderValue, ElMessage } from 'element-plus'
+import { ElMessage } from 'element-plus'
 
-import { Button, Cascader, Dialog } from '@monorepo/ui'
+import { Button, Dialog } from '@monorepo/ui'
 import { sleep } from '@monorepo/utils'
 
 import {
@@ -361,20 +318,17 @@ import {
   extractContentApi,
   ExtractImportantInsightDTO,
   getAudioContentApi,
+  meetingSummaryMdApi,
   reExtractApi,
-  updateContentApi,
-  UpdateContentDTO,
-  UpdateContentTypeEnum,
-  updateSubjectApi,
 } from '@/api/oa-official-manage/aiMeeting'
-import { useMeetingSystemStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 
-const MSStore = useMeetingSystemStore()
+import MeetingMinutes from './MeetingMinutes.vue'
 
 const visible = ref(false)
 const isExtracting = ref(false)
 const audioRef = ref<HTMLAudioElement>()
+const meetingMinutesRef = ref<InstanceType<typeof MeetingMinutes>>()
 
 /**
  * 会议记录，总结性的
@@ -589,6 +543,7 @@ const openRecordDialog = async (r: {
       align: 'start',
     })
   })
+  getMeetingSummaryMd()
   if (!record.value.aiExtractAt && !isShare.value) {
     // 如果没有转写完成
     clearExtractTimer2()
@@ -617,20 +572,6 @@ const handleExtract2 = async () => {
       clearExtractTimer2()
       record.value!.extractResultObj = info2
     }
-  }
-}
-
-/**
- * 获取语音原文内容
- */
-const getAudioContent = async () => {
-  const { status, info } = await getAudioContentApi(record.value!.id!)
-  if (status) {
-    contentList.value = info.map((item: AudioContent) => ({
-      ...item,
-      tempSpeaker: item.speaker,
-      isEditing: false,
-    }))
   }
 }
 
@@ -762,169 +703,7 @@ const handleScrollTo = async (
   }
 }
 
-/**
- * 处理内容编辑的input事件
- */
-const handleFocus = (e: FocusEvent) => {
-  if (e.target) {
-    ;(e.target as HTMLElement).style.border = '1px solid var(--primary-color)'
-  }
-}
-
-const handleBlur = (e: FocusEvent) => {
-  if (e.target) {
-    ;(e.target as HTMLElement).style.border = '1px solid transparent'
-  }
-}
-
-/**
- * 处理内容编辑的blur事件（失去焦点时）
- */
-const handleContentBlur = async (e: Event, item: AudioContent) => {
-  const target = e.target as HTMLElement
-  // 使用textContent获取纯文本内容，不包含HTML标签
-  const newContent = target.textContent || target.innerText || ''
-  // 只在失去焦点时更新contentList
-  if (newContent !== item.content) {
-    const params = {
-      id: item.id!,
-      audioId: item.audioId,
-      tarData: newContent,
-      type: UpdateContentTypeEnum.REPLACE_LINE_CONTENT,
-    } as UpdateContentDTO
-    const { status } = await updateContentApi(params)
-    if (status) {
-      ElMessage.success('内容更新成功')
-      // 更新本地内容为纯文本
-      item.content = newContent
-    }
-  }
-}
-
-const handleCascaderVisibleChange = (e: boolean, item: AudioContent) => {
-  if (e) {
-    // 取消之前的编辑
-    contentList.value.forEach((v) => {
-      if (v.timeIdx !== item.timeIdx && v.isEditing) {
-        v.speaker = v.tempSpeaker
-        v.isEditing = false
-      }
-    })
-    // 开始编辑
-    item.isEditing = true
-  } else {
-    if (item.tempSpeaker === item.speaker) {
-      item.isEditing = false
-    }
-  }
-}
-
-const handleCascaderChange = (e: CascaderValue[], item: AudioContent) => {
-  item.speaker = (e[e.length - 1] as string) || ''
-  item.isEditing = true
-}
-
-const handleReplaceUser = async (item: AudioContent) => {
-  if (item.speaker === item.tempSpeaker) {
-    return
-  }
-  const params = {
-    id: item.id!,
-    audioId: item.audioId,
-    tarData: item.speaker,
-    type: UpdateContentTypeEnum.REPLACE_USER,
-  } as UpdateContentDTO
-  const { status } = await updateContentApi(params)
-  if (status) {
-    ElMessage.success('单用户替换成功')
-    item.tempSpeaker = item.speaker
-    item.isEditing = false
-  }
-}
-
 const contentListLoading = ref(false)
-const handleReplaceAllUser = async (item: AudioContent) => {
-  if (item.speaker === item.tempSpeaker) {
-    return
-  }
-  contentListLoading.value = true
-  try {
-    const srcData = item.tempSpeaker.replace('发言人', 'S')
-    const params = {
-      id: item.id!,
-      audioId: item.audioId,
-      srcData: srcData,
-      tarData: item.speaker,
-      type: UpdateContentTypeEnum.REPLACE_ALL_USER,
-    } as UpdateContentDTO
-    const { status } = await updateContentApi(params)
-    if (status) {
-      ElMessage.success('所有用户替换成功')
-      await getAudioContent()
-    }
-  } catch (error) {
-    item.speaker = item.tempSpeaker
-  } finally {
-    contentListLoading.value = false
-  }
-}
-
-/**
- * 处理会议主题修改的键盘事件
- */
-const handleSubjectKeydown = (e: KeyboardEvent) => {
-  if (e.key === 'Enter') {
-    e.preventDefault()
-    ;(e.target as HTMLElement).blur()
-  }
-}
-
-/**
- * 处理会议主题失去焦点事件
- */
-const handleSubjectBlur = async (e: Event) => {
-  const target = e.target as HTMLElement
-  if (target) {
-    ;(target as HTMLElement).style.border = '1px solid transparent'
-  }
-  const newSubject = target.textContent?.trim() || ''
-
-  // 验证长度
-  if (newSubject.length > 100) {
-    ElMessage.error('会议主题长度不能超过100字')
-    // 恢复原来的主题
-    target.textContent = record.value?.subject || '无会议主题，请点击修改'
-    return
-  }
-
-  // 如果主题没有变化，不调用接口
-  const originalSubject = record.value?.subject || ''
-  if (newSubject === originalSubject) {
-    return
-  }
-
-  // 调用更新接口
-  if (record.value?.id) {
-    try {
-      const { status } = await updateSubjectApi(record.value.id, newSubject)
-      if (status) {
-        ElMessage.success('会议主题更新成功')
-        // 更新本地数据
-        if (record.value) {
-          record.value.subject = newSubject
-        }
-      }
-    } catch (error) {
-      console.error('更新会议主题失败', error)
-    }
-  }
-}
-
-const handleSubjectFocus = (e: FocusEvent) => {
-  if (e.target) {
-    ;(e.target as HTMLElement).style.border = '1px solid var(--primary-color)'
-  }
-}
 
 // TanStack Virtual 相关配置
 const containerRef = ref<HTMLElement>()
@@ -1094,6 +873,12 @@ const handleTimeUpdate = (event: Event) => {
   }
 }
 
+const handleAudioClick = (event: Event) => {
+  clearManualScrollTimer()
+  isManualScroll.value = false
+  handleTimeUpdate(event)
+}
+
 const setAudioTime = (time: string) => {
   if (audioRef.value) {
     audioRef.value.currentTime = timeStrToSeconds(time)
@@ -1103,6 +888,36 @@ const setAudioTime = (time: string) => {
 const timeStrToSeconds = (timeStr: string): number => {
   const [hours, minutes, seconds] = timeStr.split(':').map(Number)
   return hours * 3600 + minutes * 60 + seconds
+}
+
+const meetingSummaryMd = ref('')
+
+const getMeetingSummaryMd = async () => {
+  if (!record.value?.id) {
+    meetingSummaryMd.value = ''
+    return
+  }
+  const { status, info } = await meetingSummaryMdApi(record.value.id!)
+  if (status) {
+    meetingSummaryMd.value = info || '暂无会议纪要'
+  }
+}
+
+/**
+ * 处理导出Word文档
+ */
+const handleExportWord = async () => {
+  if (!meetingMinutesRef.value) {
+    ElMessage.error('会议纪要组件未加载完成')
+    return
+  }
+
+  try {
+    await meetingMinutesRef.value.exportToWord()
+  } catch (error) {
+    console.error('导出Word文档失败', error)
+    ElMessage.error('导出Word文档失败')
+  }
 }
 
 onMounted(() => {
@@ -1147,16 +962,16 @@ onBeforeUnmount(() => {
 
 .record-main {
   flex: 1;
-  height: calc(100vh - 138px);
+  height: calc(100vh - 148px);
   display: flex;
   flex-direction: column;
   gap: 12px;
   overflow-y: auto;
   background-color: var(--bg-page);
-  padding: 0 16px 8px;
+  padding: 0 0 8px;
 }
 .record-content {
-  height: calc(100vh - 138px);
+  height: calc(100vh - 148px);
   padding: 0 16px 8px;
   overflow: hidden;
   .section-content {
@@ -1194,7 +1009,6 @@ onBeforeUnmount(() => {
 
 .section-title {
   font-size: var(--text-16);
-  margin-left: -8px;
   font-weight: 600;
   color: var(--text-primary);
 }
