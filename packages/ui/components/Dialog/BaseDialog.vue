@@ -67,7 +67,9 @@
           <slot :name="currentTab?.name || 'default'"></slot>
         </div>
         <div class="right-footer">
-          <el-button @click="handleConfirm">{{ submitText }}</el-button>
+          <el-button @click="handleConfirm" :loading="submitLoading">
+            {{ submitText }}
+          </el-button>
         </div>
       </div>
     </el-dialog>
@@ -100,6 +102,7 @@ interface Props {
   submitText?: string
   defaultTabIndex?: number
   isShowRightClose?: boolean
+  submitLoading?: boolean
 }
 
 const getModalClass = computed(() => {
@@ -121,6 +124,7 @@ const props = withDefaults(defineProps<Props>(), {
   submitText: '确定',
   defaultTabIndex: 0,
   isShowRightClose: true,
+  submitLoading: false,
   tabs: () => [
     {
       name: 'default',

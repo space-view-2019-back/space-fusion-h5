@@ -7,6 +7,7 @@
       :isFullScreen="false"
       customClass="upload-file-dialog"
       append-to-body
+      :submitLoading="uploadLoading"
       @confirm="handleUploadFile"
       @close="handleClose"
     >
@@ -18,7 +19,7 @@
         </div>
       </template>
 
-      <div :class="{ 'vx-loading': uploadLoading }">
+      <div>
         <div class="mb-[15px] text-(--text-regular)">上传知识库的数据集</div>
         <Form
           :model="form"
@@ -49,6 +50,7 @@
 import { nextTick, ref, watch } from 'vue'
 
 import { ElMessage, type FormInstance } from 'element-plus'
+import { ElLoading } from 'element-plus'
 
 import { BaseDialog, Form, FormItem, UploadList } from '@monorepo/ui'
 
@@ -90,6 +92,12 @@ const handleUploadFile = () => {
   if (!uploadFileRef.value || !props.datasetOutId || uploadLoading.value) return
   uploadFileRef.value.validate(async (valid: boolean) => {
     if (valid) {
+      const loadingInstance = ElLoading.service({
+        target: '.upload-file-dialog .el-dialog__body',
+        lock: true,
+        text: '上传中...',
+        background: 'rgba(0, 0, 0, 0.7)',
+      })
       try {
         uploadLoading.value = true
 
@@ -114,6 +122,7 @@ const handleUploadFile = () => {
         console.log(error)
       } finally {
         uploadLoading.value = false
+        loadingInstance?.close()
       }
     }
   })
