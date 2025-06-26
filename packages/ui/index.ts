@@ -36,6 +36,8 @@ import Select from './components/Select/index.vue'
 import SelectOption from './components/Select/SelectOption.vue'
 import SelectV2 from './components/Select/SelectV2.vue'
 import Slider from './components/Slider/index.vue'
+import Steps from './components/Steps/index.vue'
+import Step from './components/Steps/Step.vue'
 import SvgUpload from './components/SvgUpload/index.vue'
 import Switch from './components/Switch/index.vue'
 import TabPane from './components/TabPane/index.vue'
@@ -53,6 +55,8 @@ import UserSelect from './components/UserSelect/index.vue'
 import WebSocket from './components/WebSocket/index.vue'
 
 export {
+  Steps,
+  Step,
   Progress,
   TreeV2,
   UserSelect,
@@ -106,6 +110,8 @@ export {
 
 // 导出组件类型
 export type MProgress = InstanceType<typeof Progress>
+export type MSteps = typeof Steps
+export type MStep = typeof Step
 
 export type MTreeV2Instance = InstanceType<typeof TreeV2>
 export type MCCustomFormItem = InstanceType<typeof CustomFormItem>

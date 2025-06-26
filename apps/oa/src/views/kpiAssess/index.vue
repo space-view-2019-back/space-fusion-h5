@@ -1,0 +1,148 @@
+<template>
+  <div class="exam-container text-sm">
+    <Tabs v-model="activeTab" class="h-full" @tab-change="handleTabChange">
+      <TabPane label="指标库" name="normList" class="h-full">
+        <IndicatorLibrary
+          class="h-full p-[12px]"
+          v-if="activeTab === 'normList'"
+        />
+      </TabPane>
+      <TabPane label="绩效库" name="performance" class="h-full">
+        <Performance
+          class="h-full p-[12px]"
+          v-if="activeTab === 'performance'"
+        />
+      </TabPane>
+      <TabPane label="考核计划" name="plan" class="h-full">
+        <ExaminePlan class="h-full p-[12px]" v-if="activeTab === 'plan'" />
+      </TabPane>
+    </Tabs>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { onBeforeMount, ref } from 'vue'
+
+import { useRoute } from 'vue-router'
+
+import { TabPane, Tabs } from '@monorepo/ui'
+
+import { getLevelDictListApi } from '@/api/exam'
+import { deptListApi } from '@/api/sat-basic/dept'
+import { getUserSelectList } from '@/api/sat-basic/UserModel'
+import { useKpiIndStore } from '@/store/modules/kpiInd'
+
+import ExaminePlan from './components/ExaminePlan.vue'
+import IndicatorLibrary from './components/IndicatorLibrary.vue'
+import Performance from './components/Performance.vue'
+
+const KpiInd = useKpiIndStore()
+
+const activeTab = ref('performance')
+
+const handleTabChange = () => {
+  // TODO: Handle tab change if needed
+}
+
+/**
+ * 将树形数据转换为以ID为键的对象映射
+ * @param data 树形数据数组
+ * @returns 以ID为键的对象映射
+ */
+function convertTreeToMap(data: any[]): any {
+  const map: any = {}
+
+  /**
+   * 递归遍历树形结构，将所有节点添加到映射中
+   * @param nodes 当前层级的节点数组
+   */
+  function traverse(nodes: any[]): void {
+    for (const node of nodes) {
+      // 将当前节点添加到映射中
+      map[node.id] = node
+
+      // 如果有子节点，递归处理
+      if (node.children && node.children.length > 0) {
+        traverse(node.children)
+      }
+    }
+  }
+
+  traverse(data)
+  return map
+}
+
+// 获取题库分类
+const getCategory = async () => {
+  const res = await getLevelDictListApi(0)
+  if (!res.info) {
+    return
+  }
+  KpiInd.setClassifyList(res.info)
+  const map = convertTreeToMap(res.info)
+  KpiInd.setClassifyMap(map)
+}
+// 获取KPI分类
+const getKpiCategory = async () => {
+  const res = await getLevelDictListApi(2)
+  if (!res.info) {
+    return
+  }
+  KpiInd.setKpiClassifyList(res.info)
+  const map = convertTreeToMap(res.info)
+  KpiInd.setKpiClassifyMap(map)
+}
+
+/**
+ * 获取用户下拉列表
+ */
+const userSelectList = async () => {
+  const res = await getUserSelectList()
+  if (res.status) {
+    KpiInd.setUserSelect(res.info)
+  }
+}
+
+/**
+ * 获取部门列表
+ */
+const getDeptList = async () => {
+  const res = await deptListApi()
+  if (res.status) {
+    KpiInd.setDeptList(res.info)
+  }
+}
+
+onBeforeMount(() => {
+  getKpiCategory()
+  userSelectList()
+  getDeptList()
+  // const route = useRoute()
+  // if (route.params?.taskId) {
+  //   Exam.setTaskId(route.params.taskId as string)
+  //   activeTab.value = 'task'
+  //   setTimeout(() => {
+  //     getCategory()
+  //     getDeptList()
+  //     userSelectList()
+  //   }, 1000)
+  // } else {
+
+  // }
+})
+</script>
+
+<style scoped lang="scss">
+.exam-container {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  border-radius: 4px;
+  background-color: var(--fill-dark);
+  border-radius: var(--tab-radius);
+}
+
+:deep(.el-tabs__header) {
+  margin-bottom: 0;
+}
+</style>

@@ -104,13 +104,15 @@
         v-bind="$attrs"
         class="w-full"
         :model-value="modelValue"
+        append-to="body"
+        :teleported="true"
         @update:model-value="$emit('update:modelValue', $event)"
       >
         <SelectOption
           v-for="item in options"
           :key="item.value"
-          :value="item.value"
-          :label="item.label"
+          :value="item.value || getSelectValue(item)"
+          :label="item.label || getSelectLabel(item)"
         />
       </Select>
 
@@ -172,6 +174,18 @@
       />
     </div>
 
+    <!-- 开关 -->
+    <div class="ml-auto flex !w-1/2" v-if="formType === 'switch'">
+      <Switch
+        v-bind="$attrs"
+        class="!w-full"
+        :class="{ 'justify-end': !isMobile }"
+        :disabled="disabled"
+        :model-value="modelValue"
+        @update:model-value="$emit('update:modelValue', $event)"
+      />
+    </div>
+
     <!-- 默认插槽 -->
     <div
       v-if="!formType"
@@ -196,6 +210,7 @@ import Radio from '../Radio/index.vue'
 import RadioGroup from '../RadioGroup/index.vue'
 import Select from '../Select/index.vue'
 import SelectOption from '../Select/SelectOption.vue'
+import Switch from '../Switch/index.vue'
 import Tag from '../Tag/index.vue'
 import UserSelect from '../UserSelect/index.vue'
 import FormItem from './FormItem.vue'
@@ -212,6 +227,7 @@ const props = withDefaults(
       | 'cascader'
       | 'datePicker'
       | 'inputNumber'
+      | 'switch'
       | ''
     label?: string
     labelInfo?: string
@@ -223,6 +239,10 @@ const props = withDefaults(
     emptyText?: string
     defaultUser?: string[]
     className?: string
+    selectProps?: {
+      value?: string
+      label?: string
+    }
   }>(),
   {
     formType: 'input',
@@ -236,6 +256,10 @@ const props = withDefaults(
     disabled: false,
     defaultUser: () => [],
     className: 'ml-auto flex !w-1/2',
+    selectProps: () => ({
+      value: 'value',
+      label: 'label',
+    }),
   }
 )
 
@@ -283,6 +307,20 @@ const handleUpdateModelValue = (modelValue: any) => {
   } else {
     emit('update:modelValue', modelValue)
   }
+}
+
+const getSelectValue = (item: any) => {
+  return (
+    item.value ||
+    (item && props.selectProps && item[props.selectProps.value as string])
+  )
+}
+
+const getSelectLabel = (item: any) => {
+  return (
+    item.label ||
+    (item && props.selectProps && item[props.selectProps.label as string])
+  )
 }
 </script>
 

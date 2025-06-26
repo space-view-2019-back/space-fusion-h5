@@ -22,7 +22,7 @@ export const saveLevelDictApi = (data: SaveLevelDictDTO) => {
 }
 
 // 获取列表
-export const getLevelDictListApi = (dictType: 0 | 1) => {
+export const getLevelDictListApi = (dictType: 0 | 1 | 2) => {
   return axios.postJson<List[]>('/oa-official-manage/levelDict/list', {
     dictType,
   })
@@ -44,7 +44,11 @@ export const deleteLevelDictApi = (id: number) => {
 }
 
 // 更新字典
-export const updateLevelDictApi = (data: { id: number; name: string }) => {
+export const updateLevelDictApi = (data: {
+  id: number
+  name: string
+  description?: string
+}) => {
   return axios.postJson('/oa-official-manage/levelDict/update', data)
 }
 

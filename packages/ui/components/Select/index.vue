@@ -108,7 +108,6 @@ interface Props {
   suffixTransition?: boolean
   tagType?: 'primary' | 'success' | 'warning' | 'danger' | 'info'
   validateEvent?: boolean
-  placement?: string
 }
 
 const props = withDefaults(defineProps<Props>(), {

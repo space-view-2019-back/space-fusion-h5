@@ -153,8 +153,11 @@ const virtualizer = useVirtualizer(virtualizerOptions)
 const virtualItems = computed(() => virtualizer.value?.getVirtualItems() || [])
 
 const loading = ref(false)
+// 页面已关闭
+const isPageClosed = ref(false)
+
 const getList = async (showLoading = false) => {
-  if (isDataBaseFileListDialog.value) {
+  if (isDataBaseFileListDialog.value || isPageClosed.value) {
     return
   }
   if (showLoading) {
@@ -192,6 +195,7 @@ const getList = async (showLoading = false) => {
   }
 }
 onMounted(() => {
+  isPageClosed.value = false
   getList(true)
   eventbus.$on('getRegDatasetList', () => {
     getList()
@@ -200,6 +204,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   eventbus.$off('getRegDatasetList')
+  isPageClosed.value = true
 })
 
 const visible = ref(false)

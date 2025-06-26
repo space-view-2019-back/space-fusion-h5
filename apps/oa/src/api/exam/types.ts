@@ -37,7 +37,7 @@ export interface SaveLevelDictDTO {
   /**
    * 字典类型
    */
-  dictType: 0 | 1 // 0 - 题库 ; 1 - 考试
+  dictType: 0 | 1 | 2 // 0 - 题库 ; 1 - 考试 ; 2 - 绩效
   /**
    * ID（传值为修改）
    */
@@ -50,6 +50,10 @@ export interface SaveLevelDictDTO {
    * 父节点
    */
   parentId?: number
+  /**
+   * 描述
+   */
+  description?: string
 }
 
 export interface Children {
