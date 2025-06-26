@@ -192,7 +192,7 @@ import {
 import { useExamStore } from '@/store/modules/exam'
 import { useUserStore } from '@/store/modules/user'
 import eventbus from '@/utils/eventbus'
-import { QuestionType } from '@/views/exam/enum'
+import { QuestionType } from '@/views/HumanResources/exam/enum'
 
 import { useClassify } from '../hooks/classify'
 import { useQuestion, useQuestionBank } from '../hooks/question'

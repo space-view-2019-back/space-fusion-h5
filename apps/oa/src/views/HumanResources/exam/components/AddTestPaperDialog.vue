@@ -437,7 +437,7 @@ import {
 import { getTestPaperListApi, saveTestPaperApi } from '@/api/exam'
 import { DetailVoList, TestPaperListBankData } from '@/api/exam/types'
 import eventbus from '@/utils/eventbus'
-import { QuestionType, TestPaperType } from '@/views/exam/enum'
+import { QuestionType, TestPaperType } from '@/views/HumanResources/exam/enum'
 
 import SelectQuestionDialog from './SelectQuestionDialog.vue'
 

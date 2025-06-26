@@ -168,7 +168,7 @@ import { Button, ConfirmDialog } from '@monorepo/ui'
 
 import { submitExamApi } from '@/api/exam'
 import { useAppStore } from '@/store/modules/app'
-import { QuestionType } from '@/views/exam/enum'
+import { QuestionType } from '@/views/HumanResources/exam/enum'
 
 import QuestionItem from './QuestionItem.vue'
 

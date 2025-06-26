@@ -187,12 +187,13 @@ import { Button, ConfirmDialog, Popover, Progress, Tag } from '@monorepo/ui'
 import Avatar from '@/components/Avatar.vue'
 
 import { deleteRegDataset } from '@/api/reg-dataset'
+import { useAppStore } from '@/store/modules/app'
 import { useDataBaseStore } from '@/store/modules/DataBase'
 import eventbus from '@/utils/eventbus'
 
 const DataBaseStore = useDataBaseStore()
 const props = defineProps<{ data: any }>()
-
+const AppStore = useAppStore()
 const handleEdit = () => {
   popoverVisible.value = false
   eventbus.$emit('knowledgeBaseEdit', props?.data)

@@ -1,11 +1,24 @@
 <template>
   <div class="h-full" ref="container">
     <div class="px-[12px]">
-      <div class="mb-[8px] flex h-[56px] items-center">
-        <span class="title flex-1 text-base">知识库管理</span>
-        <div class="flex items-center">
-          <div class="relative">
-            <Input v-model="search" placeholder="搜索" class="search-input" />
+      <div
+        class="mb-[8px] flex h-[56px] items-center"
+        :class="{ 'flex-wrap': AppStore.isMobile }"
+      >
+        <span
+          class="title flex-1 text-base"
+          :class="{ '!leading-[18px]': AppStore.isMobile }"
+        >
+          知识库管理
+        </span>
+        <div class="flex items-center" :class="{ 'w-full': AppStore.isMobile }">
+          <div class="relative" :class="{ 'w-full': AppStore.isMobile }">
+            <Input
+              v-model="search"
+              placeholder="搜索"
+              class="search-input"
+              :class="{ '!mr-[10px] !w-[calc(100%-10px)]': AppStore.isMobile }"
+            />
             <svg-icon
               v-if="!search"
               icon-class="search-2"
@@ -82,6 +95,7 @@ import { Button, Input } from '@monorepo/ui'
 
 import { getRegDatasetList } from '@/api/reg-dataset'
 import type { DatasetRecord } from '@/api/reg-dataset/types'
+import { useAppStore } from '@/store/modules/app'
 import { useDataBaseStore } from '@/store/modules/DataBase'
 import eventbus from '@/utils/eventbus'
 
@@ -90,6 +104,7 @@ import DataBaseFileListDialog from './DataBaseFileListDialog.vue'
 import KnowledgeCard from './KnowledgeCard.vue'
 
 const DataBaseStore = useDataBaseStore()
+const AppStore = useAppStore()
 
 const container = ref<HTMLElement>()
 const { width, height } = useElementSize(container)

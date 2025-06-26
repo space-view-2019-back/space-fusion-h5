@@ -15,6 +15,7 @@ import {
   updateLevelDictApi,
 } from '@/api/exam'
 import { SaveLevelDictDTO } from '@/api/exam/types'
+import eventbus from '@/utils/eventbus'
 
 export const useClassify = () => {
   const classifyDialogVisible = ref(false)
@@ -90,6 +91,7 @@ export const useClassifyList = (dictType: 0 | 1 = 0) => {
           title = '新增成功'
         }
         ElMessage.success(title)
+        eventbus.$emit('refreshClassifyList')
       }
     } catch (error) {
       console.log(error)

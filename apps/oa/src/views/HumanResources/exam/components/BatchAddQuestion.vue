@@ -26,7 +26,7 @@ import { defineEmits, ref } from 'vue'
 import { Upload } from '@monorepo/ui'
 
 import { uploadExcelApi } from '@/api/exam'
-import { QuestionType } from '@/views/exam/enum'
+import { QuestionType } from '@/views/HumanResources/exam/enum'
 
 const emit = defineEmits(['showLoading', 'showQuestionList'])
 

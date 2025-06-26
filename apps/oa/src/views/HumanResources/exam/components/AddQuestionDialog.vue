@@ -178,7 +178,7 @@ import {
 import { addQuestionApi } from '@/api/exam'
 import { useAppStore } from '@/store'
 import eventbus from '@/utils/eventbus'
-import { QuestionType } from '@/views/exam/enum'
+import { QuestionType } from '@/views/HumanResources/exam/enum'
 
 import BatchAddQuestion from './BatchAddQuestion.vue'
 import QuestionItem from './QuestionItem.vue'

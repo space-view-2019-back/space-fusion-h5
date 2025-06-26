@@ -21,7 +21,7 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeMount, ref } from 'vue'
+import { onBeforeMount, onBeforeUnmount, ref } from 'vue'
 
 import { useRoute } from 'vue-router'
 
@@ -32,6 +32,7 @@ import { deptListApi } from '@/api/sat-basic/dept'
 import { getUserSelectList } from '@/api/sat-basic/UserModel'
 import { useExamStore } from '@/store/modules/exam'
 import { useUserStore } from '@/store/modules/user'
+import eventbus from '@/utils/eventbus'
 
 import ExamPanel from './components/ExamPanel.vue'
 import QuestionBank from './components/QuestionBank.vue'
@@ -120,6 +121,7 @@ const taskId = ref<any>('')
 
 onBeforeMount(() => {
   const route = useRoute()
+
   if (route.params?.taskId) {
     Exam.setTaskId(route.params.taskId as string)
     activeTab.value = 'task'
@@ -135,6 +137,15 @@ onBeforeMount(() => {
     userSelectList()
     getDeptList()
   }
+
+  eventbus.$on('refreshClassifyList', () => {
+    getCategory()
+    getExamCategory()
+  })
+})
+
+onBeforeUnmount(() => {
+  eventbus.$off('refreshClassifyList')
 })
 </script>
 

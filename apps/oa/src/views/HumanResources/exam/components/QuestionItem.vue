@@ -75,7 +75,7 @@ import { ElMessage } from 'element-plus'
 import { Button, ConfirmDialog } from '@monorepo/ui'
 
 import { deleteQuestionApi } from '@/api/exam'
-import { QuestionType } from '@/views/exam/enum'
+import { QuestionType } from '@/views/HumanResources/exam/enum'
 
 import QuestionFill from './QuestionOptions/Fill.vue'
 import QuestionJudge from './QuestionOptions/Judge.vue'

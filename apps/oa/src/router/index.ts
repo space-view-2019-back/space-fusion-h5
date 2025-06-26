@@ -39,7 +39,7 @@ export const constantRoutes: RouteRecordRaw[] = [
   // 手机H5考试
   {
     path: '/phone/exam',
-    component: () => import('@/views/exam/H5.vue'),
+    component: () => import('@/views/HumanResources/exam/H5.vue'),
     meta: { hidden: true },
     children: [],
   },

@@ -204,7 +204,7 @@ import {
 
 import { answerApi } from '@/api/exam'
 import { useAppStore } from '@/store/modules/app'
-import { QuestionType } from '@/views/exam/enum'
+import { QuestionType } from '@/views/HumanResources/exam/enum'
 
 const props = withDefaults(
   defineProps<{
