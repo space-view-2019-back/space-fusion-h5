@@ -14,21 +14,6 @@
             :prefix-icon="Search"
           />
         </div>
-        <div class="w-[100px]">
-          <Cascader
-            v-model="select"
-            size="small"
-            clearable
-            placeholder="分类选择"
-            :options="Exam.classifyList"
-            :show-all-levels="false"
-            :props="{
-              value: 'id',
-              label: 'name',
-              children: 'children',
-            }"
-          />
-        </div>
       </div>
     </div>
 
@@ -46,10 +31,10 @@
       >
         <vxe-column type="seq" width="80" title="序号" />
         <vxe-column field="name" title="模板名称" />
-        <vxe-column field="createUserId" title="指标计分方式">
+        <vxe-column field="createUserId" title="指标计分方式" width="300">
           <template #default="{ row }">
             <div>
-              <Tag type="info" size="small">
+              <Tag type="primary" size="small">
                 {{ getScoringMethod(row) }}
               </Tag>
             </div>
@@ -58,41 +43,32 @@
         <vxe-column field="categoryWeight" title="指标分类权重">
           <template #default="{ row }">
             <div>
-              <Tag :type="row.categoryWeight ? 'info' : 'danger'" size="small">
+              <Tag
+                :type="row.categoryWeight ? 'success' : 'danger'"
+                size="small"
+              >
                 {{ row.categoryWeight ? '是' : '否' }}
               </Tag>
             </div>
           </template>
         </vxe-column>
-        <vxe-column field="conversionFactor" title="换算系数" />
-        <vxe-column field="totalIndicatorWeight" title="总计指标权重" />
+        <vxe-column field="conversionFactor" title="换算系数">
+          <template #default="{ row }">
+            <div>
+              {{ row.conversionFactor || '-' }}
+            </div>
+          </template>
+        </vxe-column>
+        <vxe-column field="totalIndicatorWeight" title="总计指标权重">
+          <template #default="{ row }">
+            <div>
+              {{ row.totalIndicatorWeight || '-' }}
+            </div>
+          </template>
+        </vxe-column>
         <vxe-column title="操作" width="200" fixed="right">
           <template #default="{ row }">
             <div class="btns">
-              <Button
-                type="info"
-                size="small"
-                text
-                class="!p-[5px]"
-                @click="handlePreview(row)"
-              >
-                <el-icon size="18" color="var(--icon-primary)">
-                  <View />
-                </el-icon>
-              </Button>
-
-              <Button
-                type="info"
-                size="small"
-                text
-                class="!p-[5px]"
-                @click="handleAddQuestion(row)"
-              >
-                <el-icon size="18" color="var(--icon-primary)">
-                  <Plus />
-                </el-icon>
-              </Button>
-
               <Button
                 type="info"
                 size="small"
@@ -106,15 +82,6 @@
                   color="var(--icon-primary)"
                 />
               </Button>
-
-              <Switch
-                size="small"
-                v-model="row.status"
-                class="!ml-[10px]"
-                :active-value="1"
-                :inactive-value="0"
-                @change="handleSwitchStatus(row)"
-              />
 
               <Button
                 type="info"
@@ -209,7 +176,7 @@ const list = computed(() => {
 
 const getScoringMethod = (row: any) => {
   return (
-    scoringMethodEnum.find((item) => item.value === row.scoringMethod)?.label ||
+    scoringMethodEnum.find((item) => item.value == row.scoringMethod)?.label ||
     '-'
   )
 }
@@ -241,8 +208,8 @@ const handlePreview = async (row: any) => {
 }
 
 const handleEdit = (row: any) => {
-  addIndicatorDialogVisible.value = true
-  eventbus.$emit('editQuestionBank', row)
+  // addIndicatorDialogVisible.value = true
+  eventbus.$emit('editPerformance', row)
 }
 
 const questionBank = ref()

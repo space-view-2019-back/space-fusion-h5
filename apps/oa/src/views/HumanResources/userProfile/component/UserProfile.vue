@@ -1,0 +1,311 @@
+<template>
+  <div class="h-full" ref="userProfileContainer">
+    <div class="flex items-center justify-between">
+      <div class="flex w-full items-center justify-between gap-[10px]">
+        <div class="flex items-center gap-[10px]">
+          <Input
+            v-model="search.name"
+            placeholder="输入用户名称"
+            size="small"
+            class="!w-[200px]"
+            :prefix-icon="Search"
+          />
+
+          <SelectV2
+            v-model="search.role"
+            class="!w-56"
+            size="small"
+            clearable
+            :options="User.roleList"
+          />
+
+          <SelectV2
+            placeholder="所有用户"
+            v-model="search.status"
+            :options="statusTypes"
+            class="!w-56"
+            size="small"
+            clearable
+          />
+        </div>
+
+        <Button size="small" @click="handleAddUserProfile">
+          <svg-icon icon-class="add" size="12" color="var(--icon-primary)" />
+          <span class="ml-[5px]">新增</span>
+        </Button>
+      </div>
+    </div>
+
+    <div class="mt-[12px] flex">
+      <DeptSelect :height="height - 40" class="w-[250px]" :disabled="true" />
+
+      <vxe-table
+        :data="tableData"
+        :height="height - 40"
+        :class="{ 'use-vxe-loading': loading }"
+        :scroll-y="{ enabled: true, gt: 0 }"
+        :auto-resize="false"
+        ref="Table"
+        align="center"
+        border="none"
+        class="w-[calc(100%-250px)]"
+      >
+        <vxe-column type="seq" width="50" />
+        <vxe-column field="avatar" title="头像" width="80">
+          <template #default="{ row }">
+            <div class="avatar">
+              <Avatar :src="row.avatar" :label="row.nickname" :size="30" />
+            </div>
+          </template>
+        </vxe-column>
+        <vxe-column field="mobile" title="手机号" />
+        <vxe-column field="nickname" title="昵称" width="100" />
+        <vxe-column field="deptId" title="部门">
+          <template #default="{ row }">
+            <div class="text-center">
+              <div>{{ getDeptName(row) }}</div>
+            </div>
+          </template>
+        </vxe-column>
+        <vxe-column field="position" title="职位">
+          <template #default="{ row }">
+            <div class="text-center" v-if="row.position">
+              <Tag type="success">轨道工程师</Tag>
+            </div>
+            <div v-else class="text-center">-</div>
+          </template>
+        </vxe-column>
+        <vxe-column field="idNumber" title="身份证号" />
+        <vxe-column field="hireDate" title="入职时间" />
+        <vxe-column field="_contractType" title="合同类型" />
+        <vxe-column field="employeeType" title="员工类型">
+          <template #default="{ row }">
+            <div class="text-center">
+              <Tag
+                :type="row._employeeType == '全职' ? 'primary' : 'warning'"
+                v-if="row._employeeType"
+              >
+                {{ row._employeeType }}
+              </Tag>
+              <span v-else>-</span>
+            </div>
+          </template>
+        </vxe-column>
+        <vxe-column field="action" title="操作" width="100">
+          <template #default="{ row }">
+            <div class="text-center">
+              <Button
+                size="small"
+                type="info"
+                text
+                class="!p-[5px]"
+                @click="handleEdit(row)"
+              >
+                <svg-icon
+                  icon-class="edit"
+                  size="22"
+                  color="var(--icon-primary)"
+                />
+              </Button>
+            </div>
+          </template>
+        </vxe-column>
+      </vxe-table>
+    </div>
+
+    <AddUserProfileDialog
+      v-model:visible="addUserProfileDialogVisible"
+      @refresh="getList"
+    />
+  </div>
+</template>
+
+<script setup lang="ts">
+import { CloseBold, Plus, Search, Setting } from '@element-plus/icons-vue'
+import { useElementSize } from '@vueuse/core'
+import { debounce } from 'lodash-es'
+
+import { onMounted, reactive, ref, watch } from 'vue'
+
+import { SvgIcon } from '@monorepo/svgIcon'
+import {
+  Button,
+  Cascader,
+  ConfirmDialog,
+  Input,
+  Select,
+  SelectOption,
+  SelectV2,
+  Switch,
+  Tag,
+} from '@monorepo/ui'
+
+import Avatar from '@/components/Avatar.vue'
+
+import { getUserListRES } from '@/api/sat-basic/types/UserModelTypes'
+import {
+  changeUserStatusApi,
+  forceLogoutApi,
+  getUserList,
+} from '@/api/sat-basic/UserModel'
+import { useAppStore } from '@/store/modules/app'
+import { useUserStore } from '@/store/modules/user'
+import eventbus from '@/utils/eventbus'
+
+import { ContractTypeOptions, EmployeeTypeOptions } from '../enum'
+import AddUserProfileDialog from './AddUserProfileDialog.vue'
+import DeptSelect from './DeptSelect.vue'
+
+const loading = ref(false)
+const search = reactive({
+  name: '',
+  role: '',
+  status: '',
+})
+
+const addUserProfileDialogVisible = ref(false)
+
+const userProfileContainer = ref<any>(null)
+const { height } = useElementSize(userProfileContainer)
+
+const app = useAppStore()
+const User = useUserStore()
+
+const handleAddUserProfile = () => {
+  addUserProfileDialogVisible.value = true
+}
+
+const handleEdit = (row: any) => {
+  eventbus.$emit('editUserProfile', row.userExt || { userId: row.id })
+}
+
+const list = ref([{}])
+let timer = 0
+watch(
+  [() => search],
+  () => {
+    clearTimeout(timer)
+    timer = setTimeout(async () => {
+      getList()
+    }, 300)
+  },
+  {
+    deep: true,
+  }
+)
+
+watch([() => User.currentDept], () => {
+  getList()
+})
+
+const statusTypes = ref([
+  {
+    label: '禁用',
+    value: 0,
+  },
+  {
+    label: '正常',
+    value: 1,
+  },
+
+  {
+    label: '风险',
+    value: 2,
+  },
+])
+
+const Table = ref()
+
+watch(
+  [() => app.containerSize.width],
+  debounce(() => {
+    Table.value?.recalculate(true)
+  }, 100)
+)
+
+const tableData = ref<getUserListRES[]>([])
+const getList = async () => {
+  if (loading.value) {
+    return
+  }
+
+  loading.value = true
+
+  try {
+    const res = await getUserList({
+      // @ts-ignore
+      role: search.role || null,
+      // @ts-ignore
+      status: search.status,
+      queryKey: search.name,
+      deptId: User.currentDept,
+    })
+
+    tableData.value = res.info.map((item) => {
+      const data: any = {
+        ...item,
+      }
+
+      if (item.userExt && typeof item.userExt === 'object') {
+        Object.keys(item.userExt).forEach((key) => {
+          // @ts-ignore
+          data[key] = item.userExt[key]
+
+          if (key === 'contractType') {
+            // @ts-ignore
+            data['_contractType'] = getContractType(item.userExt[key])
+          }
+          if (key === 'employeeType') {
+            // @ts-ignore
+            data['_employeeType'] = getEmployeeType(item.userExt[key])
+          }
+        })
+      }
+
+      return data
+    })
+  } catch (error) {
+    console.log(error)
+  } finally {
+    loading.value = false
+  }
+}
+
+/**
+ * 获取部门名称
+ */
+const getDeptName = (row: any) => {
+  // const names = User.gteDeptName(row.deptPathList)
+  // return names[names.length - 1] || '-'
+}
+
+const getContractType = (contractType: string) => {
+  return ContractTypeOptions.find((i) => i.value == contractType)?.label || '-'
+}
+
+const getEmployeeType = (employeeType: string) => {
+  return EmployeeTypeOptions.find((i) => i.value == employeeType)?.label || '-'
+}
+
+onMounted(() => {
+  getList()
+})
+</script>
+
+<style scoped lang="scss">
+:deep(.vxe-table--render-wrapper) {
+  background-color: var(--fill-dark);
+  .vxe-header--column {
+    background-color: var(--info-color);
+  }
+  .vxe-table--header-inner-wrapper {
+    background-color: var(--info-color);
+  }
+  .vxe-table--body-inner-wrapper {
+    background-color: var(--fill-dark);
+  }
+  .vxe-table--scroll-y-virtual {
+    display: none;
+  }
+}
+</style>

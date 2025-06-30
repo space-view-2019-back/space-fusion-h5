@@ -16,12 +16,15 @@
       <TabPane label="考核计划" name="plan" class="h-full">
         <ExaminePlan class="h-full p-[12px]" v-if="activeTab === 'plan'" />
       </TabPane>
+      <TabPane label="考核评估" name="assess" class="h-full">
+        <ExamineAssess class="h-full p-[12px]" v-if="activeTab === 'assess'" />
+      </TabPane>
     </Tabs>
   </div>
 </template>
 
 <script setup lang="ts">
-import { onBeforeMount, ref } from 'vue'
+import { onBeforeMount, onBeforeUnmount, ref } from 'vue'
 
 import { useRoute } from 'vue-router'
 
@@ -31,14 +34,16 @@ import { getLevelDictListApi } from '@/api/exam'
 import { deptListApi } from '@/api/sat-basic/dept'
 import { getUserSelectList } from '@/api/sat-basic/UserModel'
 import { useKpiIndStore } from '@/store/modules/kpiInd'
+import eventBus from '@/utils/eventBus'
 
+import ExamineAssess from './components/ExamineAssess.vue'
 import ExaminePlan from './components/ExaminePlan.vue'
 import IndicatorLibrary from './components/IndicatorLibrary.vue'
 import Performance from './components/Performance.vue'
 
 const KpiInd = useKpiIndStore()
 
-const activeTab = ref('performance')
+const activeTab = ref('plan')
 
 const handleTabChange = () => {
   // TODO: Handle tab change if needed
@@ -72,16 +77,6 @@ function convertTreeToMap(data: any[]): any {
   return map
 }
 
-// 获取题库分类
-const getCategory = async () => {
-  const res = await getLevelDictListApi(0)
-  if (!res.info) {
-    return
-  }
-  KpiInd.setClassifyList(res.info)
-  const map = convertTreeToMap(res.info)
-  KpiInd.setClassifyMap(map)
-}
 // 获取KPI分类
 const getKpiCategory = async () => {
   const res = await getLevelDictListApi(2)
@@ -129,6 +124,13 @@ onBeforeMount(() => {
   // } else {
 
   // }
+  eventBus.$on('refreshClassify', () => {
+    getKpiCategory()
+  })
+})
+
+onBeforeUnmount(() => {
+  eventBus.$off('refreshClassify')
 })
 </script>
 

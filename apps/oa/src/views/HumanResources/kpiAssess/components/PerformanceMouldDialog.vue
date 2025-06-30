@@ -12,7 +12,7 @@
       <template #right-header>
         <div class="flex-1">
           <div class="text-xl font-bold text-(--text-primary)">
-            新增绩效模版
+            {{ form.id ? '编辑绩效模版' : '新增绩效模版' }}
           </div>
         </div>
       </template>
@@ -157,11 +157,13 @@ import {
   Switch,
 } from '@monorepo/ui'
 
+import { getLevelDictListApi } from '@/api/exam'
 import { saveTemplateApi } from '@/api/kpiInd'
+import { listIndicatorTemplatePageApi } from '@/api/kpiInd'
 import { useAppStore } from '@/store/modules/app'
+import { useKpiIndStore } from '@/store/modules/kpiInd'
 import eventbus from '@/utils/eventbus'
 
-import { usePerformanceMouldList } from '../hooks/PerformanceMould'
 import PerformanceTable from './PerformanceTable.vue'
 
 const container = ref<HTMLDivElement>()
@@ -188,6 +190,9 @@ watch(_visible, (newVal) => {
 
 watch([() => props.visible], () => {
   _visible.value = props.visible
+  if (!props.visible) {
+    resetForm()
+  }
 })
 
 const form = ref({
@@ -198,7 +203,7 @@ const form = ref({
   categoryWeight: false, // 是否显示指标分类权重设置
   categoryWeightMustBe100: false, // 是否显示所有分类权重之和为100%
   perCategoryWeightMustBe100: false, // 是否显示每个分类下的指标权重之和为100%
-  conversionFactor: '',
+  conversionFactor: '', // 换算系数
   _conversionFactor: false,
   scoringMethod: '0',
   weightList: [],
@@ -317,10 +322,22 @@ const rowStyle: VxeTablePropTypes.RowStyle<any> = ({ rowIndex }) => {
 
 const getWeight = (row: any) => {
   if (!row.children && Array.isArray(row)) {
-    return Number(row.reduce((acc: number, curr: any) => acc + curr.weight, 0))
+    return Number(
+      row.reduce((acc: number, curr: any) => {
+        if (curr.delFlag == 1) {
+          return 0
+        }
+        return acc + curr.weight
+      }, 0)
+    )
   }
   return Number(
-    row.children.reduce((acc: number, curr: any) => acc + curr.weight, 0)
+    row.children.reduce((acc: number, curr: any) => {
+      if (curr.delFlag == 1) {
+        return 0
+      }
+      return acc + curr.weight
+    }, 0)
   )
 }
 const performanceTableRef = ref<any>()
@@ -345,6 +362,11 @@ const handleConfirm = async () => {
     }
   }
 
+  console.log(
+    performanceTableRef.value.classifyList,
+    'performanceTableRef.value.classifyList'
+  )
+
   // 单个分类指标权重之和为100%
   const weightList = performanceTableRef.value.classifyList.map((item: any) => {
     const weight = getWeight(item)
@@ -354,18 +376,34 @@ const handleConfirm = async () => {
       }
     }
 
-    return {
-      refId: item.id,
+    const _item = {
+      id: item.id,
+      refId: item.refId || item.id,
       weight: item.weight,
-      delFlag: 0,
+      delFlag: item.delFlag || 0,
       detailList: item.children.map((child: any) => {
-        return {
-          refId: child.id,
+        const _child = {
+          id: child.id,
+          refId: child.refId || child.id,
           weight: child.weight,
-          delFlag: 0,
+          delFlag: child.delFlag || 0,
         }
+
+        if (!_child.id) {
+          // @ts-ignore
+          delete _child.id
+        }
+
+        return _child
       }),
     }
+
+    if (!_item.id) {
+      // @ts-ignore
+      delete _item.id
+    }
+
+    return _item
   })
 
   if (errorList.length > 0) {
@@ -389,6 +427,7 @@ const handleConfirm = async () => {
     ElMessage.success('新增模版成功')
     resetForm()
     emit('refresh')
+    _visible.value = false
   }
 }
 
@@ -406,7 +445,56 @@ const resetForm = () => {
     scoringMethod: '0',
     weightList: [],
   }
+
+  if (performanceTableRef.value) {
+    performanceTableRef.value.setClassifyList([])
+  }
 }
+
+const setSyncData = (data: any) => {
+  const _data = {
+    ...data,
+    _conversionFactor: data.conversionFactor ? true : false,
+    scoringMethod: String(data.scoringMethod),
+  }
+  form.value = _data
+
+  _visible.value = true
+
+  nextTick(() => {
+    if (performanceTableRef.value) {
+      const _classifyList = data.indicatorTemplatesWeightVoList?.map(
+        (item: any) => {
+          return {
+            ...item,
+            level: 1,
+            weight: item.weightValue,
+            children: item.indicatorTemplatesWeightVoList.map((child: any) => {
+              return {
+                ...child,
+                level: 2,
+                weight: child.weightValue,
+              }
+            }),
+          }
+        }
+      )
+      console.log(_classifyList, '_classifyList---')
+
+      performanceTableRef.value.setClassifyList(_classifyList)
+    }
+  })
+}
+
+const __data = ref<any>({})
+onMounted(() => {
+  eventbus.$on('editPerformance', (data: any) => {
+    setSyncData(data)
+  })
+})
+onBeforeUnmount(() => {
+  eventbus.$off('editPerformance')
+})
 </script>
 
 <style scoped lang="scss">

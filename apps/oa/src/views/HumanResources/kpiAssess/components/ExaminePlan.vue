@@ -24,48 +24,38 @@
         :height="height - 40"
         :scroll-y="{ enabled: true, gt: 100 }"
         align="center"
-        :row-config="{ isHover: true }"
+        :row-config="{ isHover: true, height: 60 }"
         show-overflow
         :loading="loading"
         border="none"
       >
         <vxe-column type="seq" width="80" title="序号" />
         <vxe-column field="name" title="计划名称" />
-        <vxe-column field="categoryId" title="考核期" />
-        <vxe-column field="createUserId" title="所属阶段" />
-        <vxe-column field="createTime" title="考核计划类型" />
-        <vxe-column field="updateTime" title="计划负责人" />
-        <vxe-column field="updateTime" title="目标设定起止日期" />
-        <vxe-column field="updateTime" title="评估起止日期" />
-        <vxe-column field="updateTime" title="结果确认截止日期" />
-        <vxe-column field="updateTime" title="申述截止日期" />
+        <vxe-column field="period" title="考核期" />
+        <vxe-column field="ownerNames" title="计划负责人" />
+        <vxe-column field="updateTime" title="评估起止日期">
+          <template #default="{ row }">
+            <div class="leading-[18px]">
+              <div>{{ row.examStartDate }}</div>
+              <div class="leading-[10px]">~</div>
+              <div>{{ row.examEndDate }}</div>
+            </div>
+          </template>
+        </vxe-column>
+        <vxe-column field="pushStatus" title="计划状态">
+          <template #default="{ row }">
+            <Tag
+              class="leading-[18px]"
+              :type="row.pushStatus == 0 ? 'info' : 'success'"
+            >
+              {{ row.pushStatus == 0 ? '未发布' : '已发布' }}
+            </Tag>
+          </template>
+        </vxe-column>
+
         <vxe-column title="操作" width="200" fixed="right">
           <template #default="{ row }">
             <div class="btns">
-              <Button
-                type="info"
-                size="small"
-                text
-                class="!p-[5px]"
-                @click="handlePreview(row)"
-              >
-                <el-icon size="18" color="var(--icon-primary)">
-                  <View />
-                </el-icon>
-              </Button>
-
-              <Button
-                type="info"
-                size="small"
-                text
-                class="!p-[5px]"
-                @click="handleAddQuestion(row)"
-              >
-                <el-icon size="18" color="var(--icon-primary)">
-                  <Plus />
-                </el-icon>
-              </Button>
-
               <Button
                 type="info"
                 size="small"
@@ -80,14 +70,20 @@
                 />
               </Button>
 
-              <Switch
+              <!-- 撤回 -->
+              <Button
+                type="info"
                 size="small"
-                v-model="row.status"
-                class="!ml-[10px]"
-                :active-value="1"
-                :inactive-value="0"
-                @change="handleSwitchStatus(row)"
-              />
+                text
+                class="!p-[5px]"
+                @click="handleWithdraw(row)"
+              >
+                <svg-icon
+                  icon-class="撤回"
+                  size="14"
+                  color="var(--icon-primary)"
+                />
+              </Button>
 
               <Button
                 type="info"
@@ -110,7 +106,10 @@
 
     <ClassifyDialog v-model:visible="classifyDialogVisible" :dict-type="0" />
 
-    <AddExaminePlanDialog v-model:visible="addExaminePlanDialogVisible" />
+    <AddExaminePlanDialog
+      v-model:visible="addExaminePlanDialogVisible"
+      @refresh="getList"
+    />
 
     <ConfirmDialog
       v-model:visible="confirmDialogVisible"
@@ -118,6 +117,16 @@
       :title="`确定删除【${deleteData?.name}】吗？`"
       :confirm-type="`danger`"
       @confirm="QuestionBankDelete"
+      :loading="deleteLoading"
+      append-to-body
+    />
+
+    <ConfirmDialog
+      v-model:visible="withdrawDialogVisible"
+      :confirm-text="`确定`"
+      :title="`确定撤回【${withdrawData?.name}】吗？`"
+      :confirm-type="`warning`"
+      @confirm="withdraw"
       :loading="deleteLoading"
       append-to-body
     />
@@ -153,7 +162,9 @@ import {
   getLevelDictListApi,
   updateExamQuestionBankStatusApi,
 } from '@/api/exam'
+import { examPlanListPageApi, examPlanWithdrawApi } from '@/api/kpiInd'
 import { useExamStore } from '@/store/modules/exam'
+import { useKpiIndStore } from '@/store/modules/kpiInd'
 import { useUserStore } from '@/store/modules/user'
 import eventbus from '@/utils/eventbus'
 
@@ -162,6 +173,7 @@ import ClassifyDialog from './ClassifyDialog.vue'
 
 const Exam = useExamStore()
 const User = useUserStore()
+const KpiInd = useKpiIndStore()
 
 const search = ref('')
 const select = ref('')
@@ -190,22 +202,61 @@ const addIndicatorDialogVisible = ref(false)
 // 新增考核计划
 const addExaminePlanDialogVisible = ref(false)
 
+const withdrawDialogVisible = ref(false)
+
+const withdrawLoading = ref(false)
+const withdrawData = ref()
+const handleWithdraw = (row: any) => {
+  withdrawData.value = row
+  withdrawDialogVisible.value = true
+}
+
+const withdraw = async () => {
+  withdrawLoading.value = true
+  try {
+    const res = await examPlanWithdrawApi(withdrawData.value.id)
+    withdrawLoading.value = false
+    withdrawDialogVisible.value = false
+    if (res.status) {
+      ElMessage.success('撤回成功')
+    }
+    getList()
+  } catch (error) {
+    withdrawLoading.value = false
+  } finally {
+    withdrawLoading.value = false
+  }
+}
+
 const loading = ref(false)
 
 const tableData = ref<any[]>([])
 
+const getOwnerNames = (ownerIds: any) => {
+  if (Array.isArray(ownerIds)) {
+    return ownerIds.map((id: number) => KpiInd.userNicknameMap[id])
+  }
+  if (typeof ownerIds === 'string' && ownerIds.includes(']')) {
+    return JSON.parse(ownerIds).map((id: number) => KpiInd.userNicknameMap[id])
+  }
+
+  return ''
+}
+
 const getList = async () => {
   loading.value = true
-  // const res = await getExamQuestionBankListApi({
-  //   categoryId: Array.isArray(select.value)
-  //     ? select.value[select.value.length - 1]
-  //     : select.value,
-  //   keywords: search.value,
-  // })
+  const res = await examPlanListPageApi({
+    keywords: search.value,
+  })
 
-  // if (res.status) {
-  //   tableData.value = res.info.records
-  // }
+  if (res.status) {
+    tableData.value = res.info.records.map((item: any) => {
+      return {
+        ...item,
+        ownerNames: getOwnerNames(item.ownerIds),
+      }
+    })
+  }
   loading.value = false
 }
 
@@ -215,9 +266,11 @@ const handlePreview = async (row: any) => {
 }
 
 const handleEdit = (row: any) => {
-  addExaminePlanDialogVisible.value = true
-  eventbus.$emit('editQuestionBank', row)
+  eventbus.$emit('editExaminePlan', row)
 }
+onBeforeUnmount(() => {
+  eventbus.$off('editExaminePlan')
+})
 
 const questionBank = ref()
 const handleAddQuestion = (row: any) => {
@@ -243,16 +296,16 @@ const QuestionBankDelete = async () => {
 }
 
 const handleSwitchStatus = async (row: any) => {
-  const res = await updateExamQuestionBankStatusApi({
-    id: row.id,
-    status: row.status,
-  })
-  if (res.status) {
-    ElMessage.success(row.status ? '启用成功' : '禁用成功')
-    getList()
-  } else {
-    ElMessage.error('操作失败')
-  }
+  // const res = await updateExamQuestionBankStatusApi({
+  //   id: row.id,
+  //   status: row.status,
+  // })
+  // if (res.status) {
+  //   ElMessage.success(row.status ? '启用成功' : '禁用成功')
+  //   getList()
+  // } else {
+  //   ElMessage.error('操作失败')
+  // }
 }
 
 watch(
@@ -262,13 +315,6 @@ watch(
   },
   { immediate: true }
 )
-onMounted(() => {
-  getList()
-})
-onBeforeUnmount(() => {
-  eventbus.$off('editQuestionBank')
-  eventbus.$off('previewQuestionBank')
-})
 </script>
 
 <style scoped lang="scss">

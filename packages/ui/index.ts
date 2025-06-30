@@ -45,6 +45,7 @@ import Tabs from './components/Tabs/index.vue'
 import Tag from './components/Tag/index.vue'
 import TimeLine from './components/TimeLine/index.vue'
 import TimerLineItem from './components/TimeLine/TimerLineItem.vue'
+import TimePicker from './components/TimePicker/index.vue'
 import Tooltip from './components/Tooltip/index.vue'
 import Tree from './components/Tree/index.vue'
 import TreeSelect from './components/TreeSelect/index.vue'
@@ -55,6 +56,7 @@ import UserSelect from './components/UserSelect/index.vue'
 import WebSocket from './components/WebSocket/index.vue'
 
 export {
+  TimePicker,
   Steps,
   Step,
   Progress,
@@ -109,6 +111,8 @@ export {
 }
 
 // 导出组件类型
+
+export type MTimePickerInstance = InstanceType<typeof TimePicker>
 export type MProgress = InstanceType<typeof Progress>
 export type MSteps = typeof Steps
 export type MStep = typeof Step

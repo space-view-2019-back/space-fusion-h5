@@ -186,6 +186,17 @@
       />
     </div>
 
+    <!-- 时间选择器 -->
+    <div class="ml-auto !w-1/2" v-if="formType === 'timePicker'">
+      <TimePicker
+        class="!w-full"
+        v-bind="$attrs"
+        :model-value="modelValue"
+        :disabled="disabled"
+        @update:model-value="$emit('update:modelValue', $event)"
+      />
+    </div>
+
     <!-- 默认插槽 -->
     <div
       v-if="!formType"
@@ -212,6 +223,7 @@ import Select from '../Select/index.vue'
 import SelectOption from '../Select/SelectOption.vue'
 import Switch from '../Switch/index.vue'
 import Tag from '../Tag/index.vue'
+import TimePicker from '../TimePicker/index.vue'
 import UserSelect from '../UserSelect/index.vue'
 import FormItem from './FormItem.vue'
 
@@ -228,6 +240,7 @@ const props = withDefaults(
       | 'datePicker'
       | 'inputNumber'
       | 'switch'
+      | 'timePicker'
       | ''
     label?: string
     labelInfo?: string
@@ -276,17 +289,27 @@ watch([() => props.modelValue], () => {
 
 onMounted(() => {
   if (props.formType === 'userSelect') {
-    emit('update:modelValue', [
-      ...new Set([...props.modelValue, ...props.defaultUser]),
-    ])
+    if (
+      typeof props.modelValue == 'object' &&
+      Array.isArray(props.modelValue)
+    ) {
+      emit('update:modelValue', [
+        ...new Set([...props.modelValue, ...props.defaultUser]),
+      ])
+    }
   }
 })
 
 watch([() => props.defaultUser], () => {
   if (props.formType === 'userSelect') {
-    emit('update:modelValue', [
-      ...new Set([...props.modelValue, ...props.defaultUser]),
-    ])
+    if (
+      typeof props.modelValue == 'object' &&
+      Array.isArray(props.modelValue)
+    ) {
+      emit('update:modelValue', [
+        ...new Set([...props.modelValue, ...props.defaultUser]),
+      ])
+    }
   }
 })
 
