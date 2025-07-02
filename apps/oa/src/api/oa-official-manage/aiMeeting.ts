@@ -31,9 +31,10 @@ export const addRemoteFileApi = (systemId: string, file: File) => {
  * 点击文案重提取按钮后，定时刷新（3s）extractContentApi接口，
  * 当返回数据跟前一次不一样的时候，停止定时刷新
  */
-export const reExtractApi = (dataId: string) => {
-  return axios.get('/oa-official-manage/aiMeeting/reExtract', {
+export const reExtractApi = (dataId: string, type?: ReExtractTypeEnum) => {
+  return axios.postJson('/oa-official-manage/aiMeeting/reExtract', {
     dataId,
+    type,
   })
 }
 
@@ -154,6 +155,16 @@ export const updateExtractContentApi = (data: MeetingContentExtractDTO) => {
     '/oa-official-manage/aiMeeting/updateExtractContent',
     data
   )
+}
+
+export enum ReExtractTypeEnum {
+  MEETING_SUMMARY = 'MEETING_SUMMARY',
+  SUMMARY = 'SUMMARY',
+  KEYWORDS = 'KEYWORDS',
+  CHAPTER_OVERVIEWS = 'CHAPTER_OVERVIEWS',
+  DISCUSSION_POINTS = 'DISCUSSION_POINTS',
+  ACTION_ITEMS = 'ACTION_ITEMS',
+  IMPORTANT_INSIGHTS = 'IMPORTANT_INSIGHTS',
 }
 
 export interface UpdateContentDTO {
@@ -351,6 +362,10 @@ export interface MeetingContentExtractDTO {
    * 全文概要
    */
   SUMMARY?: string
+  /**
+   * 会议纪要
+   */
+  meetingSummaryMd?: string
   [property: string]: any
 }
 

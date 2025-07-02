@@ -23,6 +23,7 @@ import Form from './components/Form/index.vue'
 import Input from './components/Input/index.vue'
 import InputNumber from './components/InputNumber/index.vue'
 import InputOtp from './components/InputOtp/index.vue'
+import LoadingSkeleton from './components/LoadingSkeleton/index.vue'
 import Pagination from './components/Pagination/index.vue'
 import PdfPreview from './components/PdfPreview/index.vue'
 import PDFPreview from './components/PdfPreview/index.vue'
@@ -106,6 +107,7 @@ export {
   RadioButton,
   CustomFormItem,
   AudioPlayer,
+  LoadingSkeleton,
 }
 
 // 导出组件类型

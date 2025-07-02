@@ -27,7 +27,12 @@
             >
               {{ record?.subject || '无会议主题，请点击修改' }}
             </div>
-            <Button type="primary" @click="handleExtract" plain v-if="!isShare">
+            <Button
+              type="primary"
+              @click="handleExtract()"
+              plain
+              v-if="!isShare"
+            >
               <el-icon :class="{ 'is-loading': isExtracting }">
                 <Refresh />
               </el-icon>
@@ -39,7 +44,19 @@
               <template #title>
                 <div class="flex items-center gap-1">
                   <img :src="aiUrl" alt="ai" class="h-[20px] w-[20px]" />
-                  <div class="section-title title-gradient">关键词</div>
+                  <div class="section-title title-gradient">
+                    <span class="mr-2">关键词</span>
+                    <Button
+                      type="primary"
+                      @click.stop="handleExtract(ReExtractTypeEnum.KEYWORDS)"
+                      link
+                      v-if="!isShare"
+                    >
+                      <el-icon :class="{ 'is-loading': loadings['KEYWORDS'] }">
+                        <Refresh />
+                      </el-icon>
+                    </Button>
+                  </div>
                 </div>
               </template>
               <div class="keywords-content">
@@ -63,6 +80,9 @@
                     {{ keyword }}
                   </span>
                 </template>
+                <LoadingSkeleton v-else-if="!record?.aiExtractAt" :height="56">
+                  关键词生成中...
+                </LoadingSkeleton>
               </div>
             </ElCollapseItem>
 
@@ -71,9 +91,20 @@
                 <div class="flex items-center gap-1">
                   <img :src="aiUrl" alt="ai" class="h-[20px] w-[20px]" />
                   <div class="section-title title-gradient">全文概要</div>
+                  <Button
+                    type="primary"
+                    @click.stop="handleExtract(ReExtractTypeEnum.SUMMARY)"
+                    link
+                    v-if="!isShare"
+                  >
+                    <el-icon :class="{ 'is-loading': loadings['SUMMARY'] }">
+                      <Refresh />
+                    </el-icon>
+                  </Button>
                 </div>
               </template>
               <div
+                v-if="record?.extractResultObj?.SUMMARY"
                 class="summary-content"
                 :contenteditable="!isShare"
                 @blur="
@@ -83,6 +114,9 @@
               >
                 {{ record?.extractResultObj?.SUMMARY }}
               </div>
+              <LoadingSkeleton v-else-if="!record?.aiExtractAt" :height="80">
+                概要生成中...
+              </LoadingSkeleton>
             </ElCollapseItem>
           </ElCollapse>
 
@@ -93,7 +127,25 @@
               :class="['nav-tab', { active: activeTab === index }]"
               @click="activeTab = index"
             >
-              {{ tab }}
+              <span class="mr-2">{{ tab.name }}</span>
+              <Button
+                type="primary"
+                @click.stop="handleExtract(tab.type)"
+                link
+                v-if="!isShare"
+                :disabled="
+                  tab.type === ReExtractTypeEnum.MEETING_SUMMARY &&
+                  activeTab !== 4
+                "
+              >
+                <el-icon
+                  :class="{
+                    'is-loading': loadings[tab.type],
+                  }"
+                >
+                  <Refresh />
+                </el-icon>
+              </Button>
             </div>
           </div>
 
@@ -134,6 +186,9 @@
                   </div>
                 </div>
               </template>
+              <LoadingSkeleton v-else-if="!record?.aiExtractAt" class="!h-full">
+                章节速览生成中...
+              </LoadingSkeleton>
             </div>
           </div>
 
@@ -178,6 +233,9 @@
                   </div>
                 </div>
               </template>
+              <LoadingSkeleton v-else-if="!record?.aiExtractAt" class="!h-full">
+                发言总结生成中...
+              </LoadingSkeleton>
             </div>
           </div>
 
@@ -260,6 +318,9 @@
                 </div>
               </div>
             </div>
+            <LoadingSkeleton v-else-if="!record?.aiExtractAt" class="!h-full">
+              要点回顾生成中...
+            </LoadingSkeleton>
           </div>
 
           <!-- 待办事项内容 -->
@@ -286,6 +347,9 @@
                 {{ action.ITEM }}
               </div>
             </div>
+            <LoadingSkeleton v-else-if="!record?.aiExtractAt" class="!h-full">
+              待办事项生成中...
+            </LoadingSkeleton>
           </div>
 
           <!-- 会议纪要 -->
@@ -523,6 +587,12 @@
               </div>
             </div>
           </div>
+          <LoadingSkeleton
+            v-else-if="!record?.handleEndAt"
+            class="mt-[8px] !h-[calc(100%-32px)]"
+          >
+            原文生成中...
+          </LoadingSkeleton>
         </div>
       </div>
       <template #footer v-if="!isShare">
@@ -581,6 +651,7 @@ import {
   Form,
   FormItem,
   Input,
+  LoadingSkeleton,
   Popover,
   Tooltip,
 } from '@monorepo/ui'
@@ -598,6 +669,7 @@ import {
   getAudioContentApi,
   meetingSummaryMdApi,
   reExtractApi,
+  ReExtractTypeEnum,
   updateContentApi,
   UpdateContentDTO,
   UpdateContentTypeEnum,
@@ -616,6 +688,17 @@ const MSStore = useMeetingSystemStore()
 const visible = ref(false)
 const isExtracting = ref(false)
 const audioRef = ref<HTMLAudioElement>()
+const loadings = ref<{
+  [key in ReExtractTypeEnum]: boolean
+}>({
+  KEYWORDS: false, // 关键词
+  SUMMARY: false, // 全文概要
+  CHAPTER_OVERVIEWS: false, // 章节速览
+  DISCUSSION_POINTS: false, // 发言总结
+  IMPORTANT_INSIGHTS: false, // 要点回顾
+  ACTION_ITEMS: false, // 待办事项
+  MEETING_SUMMARY: false, // 会议纪要
+})
 
 /**
  * 会议记录，总结性的
@@ -624,21 +707,72 @@ const record = ref<BAiMeetingAudio | null>(null)
 
 // 添加新的变量用于标签页和时间线
 const activeTab = ref(0)
-const tabs = ref(['章节速览', '发言总结', '要点回顾', '待办事项', '会议纪要'])
+const tabs = ref([
+  {
+    name: '章节速览',
+    type: ReExtractTypeEnum.CHAPTER_OVERVIEWS,
+  },
+  {
+    name: '发言总结',
+    type: ReExtractTypeEnum.DISCUSSION_POINTS,
+  },
+  {
+    name: '要点回顾',
+    type: ReExtractTypeEnum.IMPORTANT_INSIGHTS,
+  },
+  {
+    name: '待办事项',
+    type: ReExtractTypeEnum.ACTION_ITEMS,
+  },
+  {
+    name: '会议纪要',
+    type: ReExtractTypeEnum.MEETING_SUMMARY,
+  },
+])
+
+// 根据currentExtractType.value值，获取name
+const getName = (type?: ReExtractTypeEnum) => {
+  if (!type) return 'AI总结'
+  const maps = {
+    [ReExtractTypeEnum.KEYWORDS]: '关键词',
+    [ReExtractTypeEnum.SUMMARY]: '全文概要',
+    [ReExtractTypeEnum.CHAPTER_OVERVIEWS]: '章节速览',
+    [ReExtractTypeEnum.DISCUSSION_POINTS]: '发言总结',
+    [ReExtractTypeEnum.IMPORTANT_INSIGHTS]: '要点回顾',
+    [ReExtractTypeEnum.ACTION_ITEMS]: '待办事项',
+    [ReExtractTypeEnum.MEETING_SUMMARY]: '会议纪要',
+  }
+  return maps[type] || ''
+}
 
 // 折叠展开状态控制
 const activeCollapseNames = ref(['keywords', 'summary'])
 
 const meetingSummaryMd = ref('')
-
-const getMeetingSummaryMd = async () => {
+const meetingSummaryMdLoading = ref(false)
+const getMeetingSummaryMd = async (isUpdate?: boolean) => {
   if (!record.value?.id) {
     meetingSummaryMd.value = ''
     return
   }
-  const { status, info } = await meetingSummaryMdApi(record.value.id!)
-  if (status) {
-    meetingSummaryMd.value = info || '暂无会议纪要'
+  if (isUpdate) {
+    ElMessage.info('会议纪要重提取中...')
+  }
+  meetingSummaryMdLoading.value = true
+  try {
+    const { status, info } = await meetingSummaryMdApi(record.value.id!)
+    if (status) {
+      meetingSummaryMd.value = info || ''
+      if (isUpdate && info) {
+        clearExtractTimer()
+        ElMessage.success('会议纪要更新成功')
+      }
+    }
+  } catch (error) {
+    console.error('获取提取内容失败', error)
+    clearExtractTimer()
+  } finally {
+    meetingSummaryMdLoading.value = false
   }
 }
 
@@ -650,31 +784,6 @@ watch(
     }
   }
 )
-
-const meetingMinutes = JSON.stringify({
-  meetingName: 'AI技术应用工作专班周例会（第一期）',
-  time: '2025年3月25日9:00-10:30',
-  meetingRoom: '第三会议室',
-  hostUser: '周胜波',
-  joinUser: ['周胜波', '周胜波'],
-  recordUser: 'AIXX',
-  agenda: ['会议议题1', '会议议题2'],
-  content: '会议内容纪要',
-  action_items: [
-    {
-      item: '成立ai技术应用工作组',
-      form: '文件',
-      responsible_department: '办公室',
-      deadline: '2021-01-02',
-    },
-    {
-      item: '成立ai技术应用工作组',
-      form: '文件',
-      responsible_department: '办公室',
-      deadline: '2021-01-02',
-    },
-  ],
-})
 
 /**
  * 语音原文内容
@@ -1077,6 +1186,8 @@ const handleClose = () => {
   contentList.value = []
   leftIndex.value = null
   rightIndex.value = null
+  meetingSummaryMd.value = ''
+  popoverVisible.value = false
   clearExtractTimer()
   clearExtractTimer2()
   clearExtractAudioTimer()
@@ -1208,6 +1319,15 @@ let extractTimer: number | null = null
 
 const clearExtractTimer = () => {
   isExtracting.value = false
+  loadings.value = {
+    KEYWORDS: false,
+    SUMMARY: false,
+    CHAPTER_OVERVIEWS: false,
+    DISCUSSION_POINTS: false,
+    IMPORTANT_INSIGHTS: false,
+    ACTION_ITEMS: false,
+    MEETING_SUMMARY: false,
+  }
   if (extractTimer) {
     clearInterval(extractTimer)
     extractTimer = null
@@ -1217,20 +1337,43 @@ const clearExtractTimer = () => {
 /**
  * 文案重提取(左侧内容)
  */
-const handleExtract = async () => {
-  // 如果正在提取中，再次点击则停止
-  if (isExtracting.value) {
+const currentExtractType = ref<ReExtractTypeEnum>()
+const handleExtract = async (type?: ReExtractTypeEnum) => {
+  currentExtractType.value = type
+  // 如果再次点击AI总结，则停止
+  if (isExtracting.value && !type) {
     clearExtractTimer()
-    ElMessage.success('已停止文案重提取')
+    ElMessage.success(`已停止提取AI总结`)
+    return
+  }
+  // 如果再次点击上一次的提取，则停止
+  if (type && loadings.value[type]) {
+    clearExtractTimer()
+    ElMessage.success(`已停止提取${getName(type)}`)
     return
   }
 
-  const { status } = await reExtractApi(record.value!.id!)
+  clearExtractTimer()
+
+  const { status } = await reExtractApi(record.value!.id!, type)
   if (status) {
-    ElMessage.info('文案重提取中...')
     clearExtractTimer()
-    isExtracting.value = true
-    extractTimer = setInterval(getExtractContent, 3000)
+
+    if (type) {
+      loadings.value[type] = true
+    } else {
+      isExtracting.value = true
+    }
+
+    if (type === ReExtractTypeEnum.MEETING_SUMMARY) {
+      getMeetingSummaryMd(true)
+      extractTimer = setInterval(() => {
+        getMeetingSummaryMd(true)
+      }, 3000)
+    } else {
+      getExtractContent()
+      extractTimer = setInterval(getExtractContent, 3000)
+    }
   }
 }
 
@@ -1246,15 +1389,28 @@ const getExtractContent = async () => {
   try {
     const { status, info } = await extractContentApi(record.value.id)
     if (status) {
-      ElMessage.info('文案重提取中...')
-      if (
-        info &&
-        info.SUMMARY &&
-        info.SUMMARY !== record.value.extractResultObj?.SUMMARY
-      ) {
-        record.value.extractResultObj = info
-        clearExtractTimer()
-        ElMessage.success('文案重提取完成')
+      ElMessage.info(`${getName(currentExtractType.value)}重提取中...`)
+      // AI总结
+      if (!currentExtractType.value) {
+        record.value.extractResultObj = info || {}
+        meetingSummaryMd.value = info?.meetingSummaryMd || ''
+        if (info && info.SUMMARY) {
+          clearExtractTimer()
+          ElMessage.success(`${getName(currentExtractType.value)}重提取完成`)
+        }
+      } else {
+        // 单个刷新
+        record.value.extractResultObj = Object.assign(
+          {},
+          record.value.extractResultObj,
+          {
+            [currentExtractType.value]: info[currentExtractType.value],
+          }
+        )
+        if (info && info[currentExtractType.value]) {
+          clearExtractTimer()
+          ElMessage.success(`${getName(currentExtractType.value)}重提取完成`)
+        }
       }
     }
   } catch (error) {
@@ -1811,7 +1967,29 @@ onBeforeUnmount(() => {
   .section-content {
     margin-top: 8px;
     height: calc(100% - 32px);
-    overflow: hidden;
+    /* 移除 overflow: hidden 以显示滚动条 */
+  }
+
+  .virtual-container {
+    /* 确保滚动条正常显示 */
+    overflow-y: auto !important;
+    overflow-x: hidden;
+    padding-right: 16px;
+    /* 自定义滚动条样式 */
+    &::-webkit-scrollbar {
+      width: 6px;
+    }
+    &::-webkit-scrollbar-track {
+      background: var(--fill-blank);
+      border-radius: 3px;
+    }
+    &::-webkit-scrollbar-thumb {
+      background: var(--border-dark);
+      border-radius: 3px;
+    }
+    &::-webkit-scrollbar-thumb:hover {
+      background: var(--text-regular);
+    }
   }
 }
 :deep(.record-cascader) {
@@ -1869,7 +2047,7 @@ onBeforeUnmount(() => {
 }
 
 .section-content {
-  padding: 12px 16px 4px;
+  padding: 12px 0 4px 16px;
 }
 
 .summary-content {
@@ -1908,6 +2086,8 @@ onBeforeUnmount(() => {
   position: relative;
   transition: all 0.3s;
   text-align: center;
+  display: flex;
+  align-items: center;
   &::after {
     content: '';
     position: absolute;

@@ -26,6 +26,7 @@
 <script setup lang="ts">
 import { Loading, Warning } from '@element-plus/icons-vue'
 import { useElementSize } from '@vueuse/core'
+import { debounce } from 'lodash-es'
 import Vditor from 'vditor'
 import 'vditor/dist/index.css'
 
@@ -144,7 +145,7 @@ const exportToWord = async () => {
         body {
             font-family: "Microsoft YaHei", "宋体", Arial, sans-serif;
             font-size: 12pt;
-            line-height: 1.5;
+            line-height: 1;
             margin: 0;
             padding: 15pt;
             color: #333;
@@ -158,7 +159,7 @@ const exportToWord = async () => {
             margin-bottom: 12pt;
             font-weight: bold;
             page-break-after: avoid;
-            line-height: 1.3;
+            line-height: 1;
             letter-spacing: normal;
         }
         h1 { font-size: 18pt; }
@@ -171,7 +172,7 @@ const exportToWord = async () => {
             margin: 8pt 0;
             text-align: justify;
             text-justify: inter-ideograph;
-            line-height: 1.5;
+            line-height: 1;
             text-indent: 2em;
         }
         table {
@@ -188,7 +189,7 @@ const exportToWord = async () => {
             text-align: left;
             vertical-align: top;
             mso-border-alt: solid #000 0.5pt;
-            line-height: 1.4;
+            line-height: 1;
         }
         th {
             background-color: #f5f5f5;
@@ -202,7 +203,7 @@ const exportToWord = async () => {
             padding: 8pt 12pt;
             color: #555;
             font-style: italic;
-            line-height: 1.4;
+            line-height: 1;
             background-color: #f8f9fa;
         }
         code {
@@ -221,16 +222,16 @@ const exportToWord = async () => {
             font-size: 10pt;
             overflow: visible;
             white-space: pre-wrap;
-            line-height: 1.3;
+            line-height: 1;
         }
         ul, ol {
             margin: 10pt 0;
             padding-left: 24pt;
-            line-height: 1.5;
+            line-height: 1;
         }
         li {
             margin: 3pt 0;
-            line-height: 1.4;
+            line-height: 1;
         }
         strong {
             font-weight: bold;
@@ -286,13 +287,21 @@ const exportToWord = async () => {
   }
 }
 
-// 监听高度变化，当高度大于0时初始化编辑器
-watch(height, (newHeight) => {
+// 创建防抖函数，避免频繁重新初始化编辑器
+const debouncedInitVditor = debounce((newHeight: number) => {
+  // 销毁当前编辑器
+  vditor.value?.destroy()
+  vditor.value = null
   if (newHeight > 0 && !vditor.value) {
     nextTick(() => {
       initVditor()
     })
   }
+}, 300) // 300ms 防抖延迟
+
+// 监听高度变化，当高度大于0时初始化编辑器
+watch(height, (newHeight) => {
+  debouncedInitVditor(newHeight)
 })
 
 // 监听主题变化，重新初始化编辑器
@@ -338,9 +347,10 @@ const initVditor = () => {
       width: '100%',
       theme: isDark.value ? 'dark' : 'classic',
       mode: 'ir', // 使用即时渲染模式，只显示渲染后的内容
-      // CDN配置 - 禁用CDN，使用本地资源
-      cdn: 'https://cdn.jsdmirror.com/npm/vditor@3.11.0',
-      // 工具栏配置 - 隐藏工具栏，因为是只读模式
+      cdn:
+        window.location.origin + window.location.pathname
+          ? window.location.pathname.slice(0, -1)
+          : '',
       toolbarConfig: {
         hide: !isEdit.value,
       },
@@ -426,7 +436,7 @@ onMounted(async () => {
 watch(
   [() => props.meetingSummaryMd, () => props.record?.id],
   () => {
-    if (props.meetingSummaryMd && props.record?.id) {
+    if (props.record?.id) {
       // 检查编辑器是否就绪
       if (
         vditor.value &&
@@ -544,6 +554,32 @@ defineExpose({
   &[contenteditable='false'] {
     opacity: 1 !important;
     cursor: default !important;
+  }
+
+  // 修复列表样式问题 - 确保有序列表和无序列表正常显示
+  ol,
+  ul {
+    margin: 1em 0;
+    padding-left: 2em;
+    list-style: revert; // 恢复默认的列表样式
+  }
+
+  ol {
+    list-style-type: decimal; // 确保有序列表显示数字序号
+  }
+
+  ul {
+    list-style-type: disc; // 确保无序列表显示圆点
+  }
+
+  li {
+    margin: 0.5em 0;
+    padding: 0;
+    list-style: inherit; // 继承父元素的列表样式
+  }
+  p {
+    text-indent: 2em;
+    line-height: 30px;
   }
 
   // 修复黑暗模式下表格显示问题
