@@ -1,0 +1,241 @@
+<template>
+  <div class="h-full" ref="userProfileContainer">
+    <div class="flex items-center justify-between">
+      <div class="flex items-center gap-[10px]">
+        <div class="flex items-center gap-[10px]">
+          <Button size="small" @click="addHonorDialogVisible = true">
+            <el-icon class="rotate-[48deg]"><CloseBold /></el-icon>
+            <span class="ml-[4px]">新增荣誉</span>
+          </Button>
+          <Input
+            v-model="search.name"
+            placeholder="输入用户名称"
+            size="small"
+            class="!w-[200px]"
+            :prefix-icon="Search"
+          />
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-[12px]">
+      <vxe-table
+        :data="tableData"
+        :height="height - 40"
+        :scroll-y="{ enabled: true, gt: 10 }"
+        ref="Table"
+        align="center"
+        border="none"
+        class="w-full"
+      >
+        <vxe-column type="seq" width="50" />
+        <vxe-column field="awardName" title="荣誉名称" />
+        <vxe-column field="awardType" title="荣誉类别" />
+        <vxe-column field="awardDate" title="获得荣誉时间" />
+        <vxe-column field="issueOrg" title="颁发机构" />
+        <vxe-column field="description" title="荣誉描述" />
+        <vxe-column field="nickname" title="获奖人" />
+        <vxe-column field="mobile" title="获奖人手机号" />
+        <vxe-column field="department" title="获奖人部门" />
+        <vxe-column field="position" title="获奖人职位" />
+        <!-- 操作 -->
+        <vxe-column field="operate" title="操作" width="100">
+          <template #default="{ row }">
+            <div>
+              <Button
+                type="info"
+                size="small"
+                text
+                class="!p-[5px]"
+                @click="handleEdit(row)"
+              >
+                <svg-icon
+                  icon-class="edit"
+                  size="22"
+                  color="var(--icon-primary)"
+                />
+              </Button>
+
+              <Button
+                type="info"
+                size="small"
+                text
+                class="!ml-[5px] !p-[5px]"
+                @click="handleDelete(row)"
+              >
+                <svg-icon
+                  icon-class="remove"
+                  size="22"
+                  color="var(--error-color)"
+                />
+              </Button>
+            </div>
+          </template>
+        </vxe-column>
+      </vxe-table>
+    </div>
+
+    <AddHonorDialog
+      v-model:visible="addHonorDialogVisible"
+      @refresh="getList"
+    />
+
+    <ConfirmDialog
+      v-model:visible="confirmDialogVisible"
+      :confirm-text="`确定`"
+      :title="`确定删除【${deleteData?.awardName}】吗？`"
+      :confirm-type="`danger`"
+      @confirm="ConfirmDelete"
+      :loading="deleteLoading"
+      append-to-body
+    />
+  </div>
+</template>
+
+<script setup lang="ts">
+import { CloseBold, Plus, Search, Setting } from '@element-plus/icons-vue'
+import { useElementSize } from '@vueuse/core'
+import { debounce } from 'lodash-es'
+
+import { onMounted, reactive, ref, watch } from 'vue'
+
+import { ElMessage } from 'element-plus'
+
+import { SvgIcon } from '@monorepo/svgIcon'
+import {
+  Button,
+  Cascader,
+  ConfirmDialog,
+  Input,
+  Select,
+  SelectOption,
+  SelectV2,
+  Switch,
+  Tag,
+} from '@monorepo/ui'
+
+import Avatar from '@/components/Avatar.vue'
+
+import { getUserListRES } from '@/api/sat-basic/types/UserModelTypes'
+import {
+  changeUserStatusApi,
+  forceLogoutApi,
+  getUserList,
+} from '@/api/sat-basic/UserModel'
+import {
+  userAwardDeleteApi,
+  userAwardListPageApi,
+  UserAwardListPageApiRecord,
+} from '@/api/userProfile'
+import { useAppStore } from '@/store/modules/app'
+import { useUserStore } from '@/store/modules/user'
+import eventbus from '@/utils/eventbus'
+
+import AddHonorDialog from './AddHonorDialog.vue'
+
+const loading = ref(false)
+const search = reactive({
+  name: '',
+  role: '',
+  status: '',
+})
+
+const addHonorDialogVisible = ref(false)
+
+const userProfileContainer = ref<any>(null)
+const { height } = useElementSize(userProfileContainer)
+
+const app = useAppStore()
+const User = useUserStore()
+
+const list = ref([{}])
+let timer = 0
+watch(
+  [() => search],
+  () => {
+    clearTimeout(timer)
+    timer = setTimeout(async () => {
+      getList()
+    }, 300)
+  },
+  {
+    deep: true,
+  }
+)
+const handleEdit = (row: any) => {
+  eventbus.$emit('editHonor', row)
+}
+
+const Table = ref()
+
+watch(
+  [() => app.containerSize.width],
+  debounce(() => {
+    Table.value?.recalculate(true)
+  }, 100)
+)
+
+const tableData = ref<UserAwardListPageApiRecord[]>([])
+const getList = async () => {
+  if (loading.value) {
+    return
+  }
+
+  loading.value = true
+
+  try {
+    const res = await userAwardListPageApi({})
+    tableData.value = res.info.records || []
+    console.log(tableData.value, 'tableData.value -------------')
+  } catch (error) {
+    console.log(error)
+  } finally {
+    loading.value = false
+  }
+}
+
+const confirmDialogVisible = ref(false)
+const deleteData = ref()
+const handleDelete = (row: any) => {
+  deleteData.value = row
+  confirmDialogVisible.value = true
+}
+
+const deleteLoading = ref(false)
+const ConfirmDelete = async () => {
+  deleteLoading.value = true
+  const res = await userAwardDeleteApi(deleteData.value.id)
+  if (res.status) {
+    deleteLoading.value = false
+    confirmDialogVisible.value = false
+    ElMessage.success('删除成功')
+    getList()
+  }
+}
+
+const getRole = (role: string) => {
+  return User.roleList.find((i) => i.value == role)?.label || '--'
+}
+
+onMounted(() => {
+  getList()
+})
+</script>
+
+<style scoped lang="scss">
+:deep(.vxe-table--render-wrapper) {
+  background-color: var(--fill-dark);
+  .vxe-header--column {
+    background-color: var(--info-color);
+  }
+  .vxe-table--header-inner-wrapper {
+    background-color: var(--info-color);
+  }
+  .vxe-table--body-inner-wrapper {
+    background-color: var(--fill-dark);
+  }
+  .vxe-table--scroll-y-virtual {
+    display: none;
+  }
+}
+</style>

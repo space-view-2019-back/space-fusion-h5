@@ -271,6 +271,15 @@ export interface getUserListRES {
   onLine: boolean
   label: string
   value: string
+  userExt?: UserExt
+}
+
+export interface UserExt {
+  id: number
+  idNumber: string
+  hireDate: string
+  contractType: string
+  employeeType: string
 }
 
 interface IChildren {

@@ -48,8 +48,6 @@ export const usePerformanceMouldList = (dictType: 0 | 1 = 0) => {
    * 保存数据
    */
   const saveAddData = async (row: any, title?: string) => {
-    console.log(row, 'row', title, 'title')
-
     if (!row.name) return
     try {
       const data: SaveLevelDictDTO = {
@@ -102,7 +100,7 @@ export const usePerformanceMouldList = (dictType: 0 | 1 = 0) => {
    * 关闭编辑状态
    */
   const cloneEdit = (row: any) => {
-    saveAddData(row)
+    // saveAddData(row)
     xTableRef.value?.clearEdit()
   }
 
@@ -230,7 +228,6 @@ export const usePerformanceMouldList = (dictType: 0 | 1 = 0) => {
             rest.push(tentative)
           }
         }
-        console.log(list.value, '-----list.value---------')
 
         list.value = rest
 
@@ -242,8 +239,6 @@ export const usePerformanceMouldList = (dictType: 0 | 1 = 0) => {
           }
         })
       } else {
-        console.log(classifyList.value, '-----classifyList.value---------')
-
         list.value = classifyList.value
       }
     }, 300)
@@ -326,7 +321,6 @@ export const usePerformanceMouldList = (dictType: 0 | 1 = 0) => {
           const selfNode = XEUtils.findTree(
             tableTreeData,
             (row) => {
-              console.log(row, 'row', selfRow, 'selfRow')
               return row.id == selfRow.id
             },
             options
@@ -386,13 +380,13 @@ export const usePerformanceMouldList = (dictType: 0 | 1 = 0) => {
                 prevRow[options.children].splice(0, 0, currRow)
                 if (currRow.parentId != prevRow.id) {
                   currRow.parentId = prevRow.id
-                  saveAddData({ ...currRow, parentId: prevRow.id }, '更新')
+                  // saveAddData({ ...currRow, parentId: prevRow.id }, '更新')
                 } else {
-                  const res = await setWorkTypeSwap(currRow, prevRowNode)
-                  if (res) {
-                    resetTree(newArray)
-                    return
-                  }
+                  // const res = await setWorkTypeSwap(currRow, prevRowNode)
+                  // if (res) {
+                  //   resetTree(newArray)
+                  //   return
+                  // }
                 }
               }
             } else {
@@ -410,13 +404,13 @@ export const usePerformanceMouldList = (dictType: 0 | 1 = 0) => {
 
               if (currRow.parentId != prevRow.parentId) {
                 currRow.parentId = prevRow.parentId
-                saveAddData({ ...currRow, parentId: prevRow.parentId }, '更新')
+                // saveAddData({ ...currRow, parentId: prevRow.parentId }, '更新')
               } else {
-                const res = await setWorkTypeSwap(currRow, prevRowNode)
-                if (res) {
-                  resetTree(newArray)
-                  return
-                }
+                // const res = await setWorkTypeSwap(currRow, prevRowNode)
+                // if (res) {
+                //   resetTree(newArray)
+                //   return
+                // }
               }
             }
 
@@ -427,11 +421,11 @@ export const usePerformanceMouldList = (dictType: 0 | 1 = 0) => {
             tableTreeData.unshift(currRow)
             xTableRef.value?.setTreeExpand(currRow, false)
             //
-            const res = await setWorkTypeSwap(currRow, { item: { id: null } })
-            if (res) {
-              resetTree(newArray)
-              return
-            }
+            // const res = await setWorkTypeSwap(currRow, { item: { id: null } })
+            // if (res) {
+            //   resetTree(newArray)
+            //   return
+            // }
           }
 
           // 如果变动了树层级，需要刷新数据

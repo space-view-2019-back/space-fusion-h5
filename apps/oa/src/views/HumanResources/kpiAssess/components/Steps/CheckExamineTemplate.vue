@@ -26,12 +26,37 @@
             <vxe-column type="seq" width="70" />
             <vxe-column field="name" title="考核范围">
               <template #default="{ row }">
-                <div class="flex items-center">
+                <div class="flex items-center" v-if="row.range">
                   <div class="text-sm font-bold text-(--text-primary)">
                     部门:
                   </div>
                   <div class="ml-[10px] text-sm text-(--text-primary)">
-                    xxxxx 部门
+                    <Tag type="primary" size="small">
+                      {{ KpiIndStore.getDepartmentName(row.range.deptId) }}
+                    </Tag>
+                  </div>
+
+                  <div
+                    class="ml-[10px] text-sm font-bold text-(--text-primary)"
+                  >
+                    成员:
+                  </div>
+                  <div
+                    class="ml-[10px] flex gap-[5px] text-sm text-(--text-primary)"
+                  >
+                    <div
+                      v-for="(item, index) in row.range.assignInfo[0].dataIds"
+                      :key="index"
+                    >
+                      <Tag
+                        :key="item"
+                        type="primary"
+                        size="small"
+                        v-if="index < 2"
+                      >
+                        {{ KpiIndStore.userNicknameMap[item] }}
+                      </Tag>
+                    </div>
                   </div>
                   <div class="ml-[10px] text-sm text-(--text-primary)">
                     <Button
@@ -43,20 +68,43 @@
                     </Button>
                   </div>
                 </div>
+
+                <div v-else>
+                  <Button
+                    size="small"
+                    type="primary"
+                    text
+                    @click="handleAddExamineRange(row)"
+                  >
+                    新增范围
+                  </Button>
+                </div>
               </template>
             </vxe-column>
             <vxe-column field="sex" title="考核模板">
               <template #default="{ row }">
                 <!-- 下拉框 -->
-                <Select
-                  v-model="row.templateId"
-                  class="!w-[200px]"
+                <Button
                   size="small"
-                  :options="[
-                    { label: '模板1', value: '模板1' },
-                    { label: '模板2', value: '模板2' },
-                  ]"
-                />
+                  type="text"
+                  v-if="!row.templateId"
+                  @click="handleTemplateDetail(row)"
+                >
+                  选择模板
+                </Button>
+                <div v-else>
+                  <Tag
+                    type="primary"
+                    size="small"
+                    class="cursor-pointer"
+                    @click="handleTemplateDetail(row)"
+                  >
+                    {{
+                      kpiTemplateList.find((item) => item.id == row.templateId)
+                        ?.name
+                    }}
+                  </Tag>
+                </div>
               </template>
             </vxe-column>
             <vxe-column field="age" title="操作">
@@ -65,95 +113,294 @@
                   <Button
                     size="small"
                     type="text"
-                    @click="handleTemplateDetail(row)"
+                    v-if="row.templateId"
+                    @click="showTemplateDetail(row)"
                   >
                     模板详情
                   </Button>
-                  <Button size="small" type="danger" text>删除</Button>
+                  <Button
+                    size="small"
+                    type="danger"
+                    text
+                    @click="handleDelete(row)"
+                  >
+                    删除
+                  </Button>
                 </div>
               </template>
             </vxe-column>
           </vxe-table>
 
           <div class="mt-[12px]">
-            <Button>新增</Button>
+            <Button size="small" @click="handleAddRowData">新增</Button>
           </div>
         </div>
       </CustomFormItem>
     </Form>
 
+    <!-- 新增考核范围 -->
     <Dialog
       v-model:visible="examineRangeVisible"
       title="新增考核范围"
-      width="500px"
+      width="50%"
       append-to-body
     >
       <Form
-        ref="formRef"
-        :model="form"
-        :rules="rules"
+        ref="rangeFormRef"
+        :model="rangeForm"
+        :rules="rangeRules"
         label-width="100px"
         label-position="left"
         v-auto-animate
         :autoItemWidth="true"
         require-asterisk-position="left"
-        class="h-full pl-[20px]"
+        class="max-h-[70vh] min-h-[30vh] overflow-y-auto pb-[50px] pl-[20px]"
       >
         <CustomFormItem
-          v-model="form.userList"
+          v-model="rangeForm.department"
+          form-type="select"
+          label="部门"
+          placeholder="请选择"
+          prop="department"
+          required
+          showType="dialog"
+          :options="KpiIndStore.departmentList"
+        />
+        <CustomFormItem
+          v-model="rangeForm.userList"
           form-type="userSelect"
           label="在职人员"
           placeholder="请选择"
           required
           showType="dialog"
           :isMobile="AppStore.isMobile"
-          prop="viewerIdList"
-          :options="[]"
-          :userNicknameMap="{}"
-        />
-
-        <CustomFormItem
-          v-model="form.department"
-          form-type="select"
-          label="部门"
-          placeholder="请选择"
-          required
-          showType="dialog"
-          :options="[
-            { label: '部门1', value: '部门1' },
-            { label: '部门2', value: '部门2' },
-          ]"
+          prop="userList"
+          :options="KpiIndStore.userSelect"
+          :userNicknameMap="KpiIndStore.userNicknameMap"
         />
       </Form>
-    </Dialog>
-
-    <Dialog
-      v-model:visible="templateDetailVisible"
-      title="模板详情"
-      width="1200px"
-      append-to-body
-    >
-      <PerformanceTable
-        :tableData="tableData"
-        :height="800"
-        type="templateInfo"
-      />
 
       <template #footer>
         <span class="dialog-footer flex justify-end">
-          <Button @click="templateDetailVisible = false" size="small">
+          <Button @click="examineRangeVisible = false" size="small">
+            关 闭
+          </Button>
+          <Button @click="handleSubmitRange" size="small">确定</Button>
+        </span>
+      </template>
+    </Dialog>
+
+    <!-- 选择模板 -->
+    <Dialog
+      v-model:visible="showSelectTemplateDialog"
+      title="选择模板"
+      width="1200px"
+      append-to-body
+    >
+      <div class="mt-[12px]">
+        <vxe-table
+          class="question-bank-container-table"
+          :data="kpiTemplateList"
+          height="500px"
+          :scroll-y="{ enabled: true, gt: 100 }"
+          align="center"
+          :row-config="{ isHover: true }"
+          show-overflow
+          :loading="loading"
+          border="none"
+        >
+          <vxe-column type="seq" width="80" title="序号" />
+          <vxe-column field="name" title="模板名称" />
+          <vxe-column field="createUserId" title="指标计分方式" width="300">
+            <template #default="{ row }">
+              <div>
+                <Tag type="primary" size="small">
+                  {{ getScoringMethod(row) }}
+                </Tag>
+              </div>
+            </template>
+          </vxe-column>
+          <vxe-column field="categoryWeight" title="指标分类权重">
+            <template #default="{ row }">
+              <div>
+                <Tag size="small">
+                  {{ row.categoryWeight ? '是' : '否' }}
+                </Tag>
+              </div>
+            </template>
+          </vxe-column>
+          <vxe-column field="conversionFactor" title="换算系数">
+            <template #default="{ row }">
+              <div>
+                {{ row.conversionFactor || '-' }}
+              </div>
+            </template>
+          </vxe-column>
+          <vxe-column field="totalIndicatorWeight" title="总计指标权重">
+            <template #default="{ row }">
+              <div>
+                {{ row.totalIndicatorWeight || '-' }}
+              </div>
+            </template>
+          </vxe-column>
+          <vxe-column title="操作" width="200" fixed="right">
+            <template #default="{ row }">
+              <div class="btns">
+                <Button
+                  size="small"
+                  type="primary"
+                  text
+                  class="!p-[5px]"
+                  @click="handleSelectTemplate(row)"
+                  v-if="currentRow.templateId != row.id"
+                >
+                  选择
+                </Button>
+                <Button
+                  size="small"
+                  type="success"
+                  text
+                  class="!p-[5px]"
+                  v-if="currentRow.templateId == row.id"
+                >
+                  已选择
+                </Button>
+              </div>
+            </template>
+          </vxe-column>
+        </vxe-table>
+      </div>
+
+      <template #footer>
+        <span class="dialog-footer flex justify-end">
+          <Button @click="showSelectTemplateDialog = false" size="small">
             关 闭
           </Button>
         </span>
       </template>
+    </Dialog>
+
+    <!-- 模板详情 -->
+    <Dialog
+      v-model:visible="templateDetailDialogVisible"
+      title="模板详情"
+      width="70%"
+      append-to-body
+    >
+      <vxe-table
+        ref="xTableRef"
+        show-overflow
+        :height="height - 400"
+        :data="classifyList"
+        border="none"
+        align="center"
+        :tree-config="{
+          children: 'children',
+          showLine: true,
+        }"
+        :row-config="{ keyField: 'id', isCurrent: true, isHover: true }"
+        :edit-config="{ trigger: 'click', mode: 'row' }"
+        :scroll-y="{ enabled: true }"
+        :row-style="rowStyle"
+      >
+        <vxe-column
+          field="name"
+          title="指标名称"
+          align="left"
+          tree-node
+          width="300"
+        >
+          <template #default="{ row }">
+            <div
+              class="flex items-center text-(--text-primary)"
+              v-if="row.level < 2"
+            >
+              <div class="font-bold" v-if="row.name">{{ row.name }}</div>
+            </div>
+
+            <div v-else>
+              <div>{{ row.name }}</div>
+            </div>
+          </template>
+        </vxe-column>
+
+        <vxe-column field="desc" title="指标性质" align="left">
+          <template #default="{ row }">
+            <div v-if="row.level > 1">
+              <Tag type="primary" size="small">
+                {{ row.type == 0 ? '定性' : '定量' }}
+              </Tag>
+            </div>
+          </template>
+        </vxe-column>
+
+        <vxe-column field="desc" title="分值范围" align="left">
+          <template #default="{ row }">
+            <div v-if="row.level > 1">
+              {{ row.scoreMin }} - {{ row.scoreMax }}
+            </div>
+          </template>
+        </vxe-column>
+
+        <vxe-column field="description" title="指标说明" align="left" />
+
+        <vxe-column field="weight" title="指标权重%" align="left">
+          <template #default="{ row }">
+            <div v-if="row.level > 1">
+              <InputNumber
+                v-model="row.weight"
+                size="small"
+                style="width: 100px"
+                :min="0"
+                :max="100"
+                :controls="false"
+                :disabled="true"
+              />
+            </div>
+          </template>
+        </vxe-column>
+
+        <vxe-column title="操作" width="400" align="left">
+          <template #default="{ row }">
+            <div class="flex items-center justify-end">
+              <div class="flex items-center" v-if="row.level < 2">
+                分类权重
+                <InputNumber
+                  v-model="row.weight"
+                  size="small"
+                  style="width: 70px"
+                  :min="0"
+                  :controls="false"
+                  class="ml-[10px] text-right"
+                  :disabled="true"
+                />
+              </div>
+
+              <div class="ml-[20px] flex items-center" v-if="row.level < 2">
+                包含的指标权重
+
+                <Tag
+                  type="primary"
+                  size="small"
+                  effect="plain"
+                  class="ml-[10px]"
+                >
+                  {{ getWeight(row) }} %
+                </Tag>
+              </div>
+            </div>
+          </template>
+        </vxe-column>
+      </vxe-table>
     </Dialog>
   </div>
 </template>
 
 <script setup lang="ts">
 import { useElementSize } from '@vueuse/core'
+import type { VxeTablePropTypes } from 'vxe-table'
 
-import { ref } from 'vue'
+import { defineEmits, defineExpose, defineProps, nextTick, ref } from 'vue'
 
 import {
   BaseDialog,
@@ -163,63 +410,64 @@ import {
   Dialog,
   Form,
   Input,
+  InputNumber,
   Select,
+  Tag,
 } from '@monorepo/ui'
 
+import { examPlanRangeApi } from '@/api/kpiInd'
+import {
+  getTemplateDetailApi,
+  listIndicatorTemplatePageApi,
+} from '@/api/kpiInd'
 import { useAppStore } from '@/store'
+import { useKpiIndStore } from '@/store/modules/kpiInd'
 
+import { scoringMethodEnum } from '../../hooks/enum'
 import PerformanceTable from '../PerformanceTable.vue'
 
+const emit = defineEmits(['submit', 'loading'])
+
 const AppStore = useAppStore()
+const KpiIndStore = useKpiIndStore()
+
+const props = defineProps<{
+  baseId: string
+}>()
 
 const form = ref({
   name: '',
+  examPlanId: 0,
+  examPlanDetails: [],
+})
+
+const rangeForm = ref({
   userList: [],
   department: '',
 })
 
 const examineRangeVisible = ref(false)
 const templateDetailVisible = ref(false)
+const showSelectTemplateDialog = ref(false)
 
 const container = ref<HTMLDivElement>()
 const { height } = useElementSize(container)
 
 const rules = ref({
-  name: [{ required: true, message: '请输入指标名称', trigger: 'blur' }],
+  userList: [{ required: true, message: '请输入指标名称', trigger: 'blur' }],
+})
+
+const rangeRules = ref({
+  userList: [{ required: true, message: '请选择在职人员', trigger: 'blur' }],
+  department: [{ required: true, message: '请选择部门', trigger: 'blur' }],
 })
 
 const tableData = ref<any[]>([
   {
-    id: 10001,
+    id: 1,
     name: 'Test1',
-    role: 'Develop',
-    sex: 'Man',
-    age: 28,
-    address: 'test abc',
-  },
-  {
-    id: 10002,
-    name: 'Test2',
-    role: 'Test',
-    sex: 'Women',
-    age: 22,
-    address: 'Guangzhou',
-  },
-  {
-    id: 10003,
-    name: 'Test3',
-    role: 'PM',
-    sex: 'Man',
-    age: 32,
-    address: 'Shanghai',
-  },
-  {
-    id: 10004,
-    name: 'Test4',
-    role: 'Designer',
-    sex: 'Women',
-    age: 24,
-    address: 'Shanghai',
+    templateId: '',
+    range: '',
   },
 ])
 
@@ -229,9 +477,181 @@ const handleEditExamineRange = (row: any) => {
 }
 
 const handleTemplateDetail = (row: any) => {
-  console.log(row)
-  templateDetailVisible.value = true
+  currentRow.value = row
+  showSelectTemplateDialog.value = true
+  nextTick(() => {
+    getKpiTemplateList()
+  })
 }
+
+const rowStyle: VxeTablePropTypes.RowStyle<any> = ({ row }) => {
+  if (!row.level || row.level < 2) {
+    return {
+      backgroundColor: 'var(--fill-darker)',
+      color: 'var(--text-primary)',
+    }
+  }
+}
+
+const templateDetailDialogVisible = ref(false)
+const classifyList = ref<any[]>([])
+const showTemplateDetail = async (data: any) => {
+  console.log(data)
+  templateDetailDialogVisible.value = true
+  const res = await getTemplateDetailApi(data.templateId)
+
+  if (res.status) {
+    nextTick(() => {
+      const _classifyList =
+        res.info.records[0].indicatorTemplatesWeightVoList?.map((item: any) => {
+          return {
+            ...item,
+            level: 1,
+            weight: item.weightValue,
+            children: item.indicatorTemplatesWeightVoList.map((child: any) => {
+              return {
+                ...child,
+                level: 2,
+                weight: child.weightValue,
+              }
+            }),
+          }
+        })
+      classifyList.value = _classifyList
+    })
+  }
+}
+
+const handleDelete = (row: any) => {
+  tableData.value = tableData.value.filter((item) => item.id !== row.id)
+}
+
+const handleAddRowData = () => {
+  tableData.value.push({
+    id: 10005,
+    name: 'Test5',
+    role: {},
+    sex: 'Women',
+    age: 24,
+  })
+}
+
+const currentRow = ref<any>({
+  templateId: '',
+})
+const handleAddExamineRange = (row: any) => {
+  console.log(row)
+  currentRow.value = row
+  examineRangeVisible.value = true
+}
+
+const getWeight = (row: any) => {
+  if (!row || !row.children) {
+    return 0
+  }
+
+  return Number(
+    row.children.reduce((acc: number, curr: any) => acc + curr.weight, 0)
+  )
+}
+
+const rangeFormRef = ref<InstanceType<typeof Form>>()
+const handleSubmitRange = () => {
+  rangeFormRef.value?.validate((valid) => {
+    if (valid) {
+      examineRangeVisible.value = false
+      form.value.examPlanId = props.baseId
+      currentRow.value.range = {
+        deptId: rangeForm.value.department,
+        assignInfo: [
+          {
+            dataIds: rangeForm.value.userList,
+            user: true,
+          },
+          {
+            dataIds: [rangeForm.value.department],
+            user: false,
+          },
+        ],
+      }
+    }
+  })
+}
+
+const kpiTemplateList = ref<any[]>([])
+const loading = ref(false)
+const getKpiTemplateList = async () => {
+  loading.value = true
+  try {
+    const res = await listIndicatorTemplatePageApi({
+      name: '',
+    })
+    if (res.status) {
+      kpiTemplateList.value = res.info.records
+    }
+  } catch (error) {
+    console.log(error)
+  } finally {
+    loading.value = false
+  }
+}
+
+const getScoringMethod = (row: any) => {
+  return (
+    scoringMethodEnum.find((item) => item.value == row.scoringMethod)?.label ||
+    '-'
+  )
+}
+
+const handleSelectTemplate = (row: any) => {
+  console.log(row)
+  currentRow.value.templateId = row.id
+  showSelectTemplateDialog.value = false
+}
+
+const handleSubmit = async () => {
+  emit('loading', true)
+  try {
+    const data = {
+      examPlanId: props.baseId,
+      examPlanDetails: tableData.value.map((item, index) => {
+        return {
+          id: item.range.id,
+          assignInfo: item.range.assignInfo,
+          indicatorTemplateId: item.templateId,
+          sort: index,
+        }
+      }),
+    }
+
+    await examPlanRangeApi(data)
+    emit('submit')
+  } catch (error) {
+    console.log(error)
+  } finally {
+    emit('loading', false)
+  }
+}
+
+const initForm = (data: any) => {
+  form.value = {
+    ...data,
+  }
+}
+
+const initRangeList = (data: any) => {
+  if (!data?.length) {
+    return
+  }
+  getKpiTemplateList()
+  tableData.value = data
+}
+
+defineExpose({
+  handleSubmit,
+  initForm,
+  initRangeList,
+})
 </script>
 
 <style scoped lang="scss"></style>

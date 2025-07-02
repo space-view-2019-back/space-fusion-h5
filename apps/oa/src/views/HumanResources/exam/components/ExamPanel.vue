@@ -148,6 +148,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
 import { ElMessage } from 'element-plus'
 
+import { SvgIcon } from '@monorepo/svgIcon'
 import {
   Button,
   Cascader,

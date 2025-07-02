@@ -40,6 +40,10 @@ export const useKpiIndStore = defineStore('kpiInd', () => {
     departmentList.value = data
   }
 
+  const getDepartmentName = (id: string) => {
+    return departmentList.value.find((i: any) => i.value == id)?.label
+  }
+
   const userNicknameMap = ref<{ [key: string]: string }>({})
   const userMap = ref<{ [key: string]: any }>({})
   const setUserNicknameMap = (data: any) => {
@@ -56,7 +60,6 @@ export const useKpiIndStore = defineStore('kpiInd', () => {
   const kpiClassifyMap = ref<any>({})
   const setKpiClassifyMap = (data: any) => {
     kpiClassifyMap.value = data
-    console.log(data, ' data ----')
   }
 
   /**
@@ -112,6 +115,7 @@ export const useKpiIndStore = defineStore('kpiInd', () => {
     setKpiClassifyList,
     setDeptList,
     deptList,
+    getDepartmentName,
   }
 })
 

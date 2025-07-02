@@ -127,6 +127,7 @@
             <input
               type="text"
               class="add-input"
+              autofocus
               ref="addDeptInput"
               v-model="slotProps.node.label"
               @blur="handleSave(slotProps.node)"
@@ -147,6 +148,7 @@
               type="text"
               class="add-input"
               ref="editDeptInput"
+              autofocus
               v-model="slotProps.node.label"
               @blur="handleEditSave(slotProps.node)"
               @keydown.enter="inputEnter"

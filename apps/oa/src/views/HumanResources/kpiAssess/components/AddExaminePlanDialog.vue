@@ -61,13 +61,27 @@
           v-auto-animate
         >
           <div v-if="stepsActive == 0" class="h-full w-full">
-            <BaseForm />
+            <BaseForm
+              ref="baseFormRef"
+              @submit="handleSubmitInfo"
+              @loading="handleLoading"
+            />
           </div>
           <div v-if="stepsActive == 1" class="h-full w-full">
-            <CheckExamineTemplate />
+            <CheckExamineTemplate
+              :baseId="baseId"
+              ref="checkExamineTemplateRef"
+              @submit="handleSubmitInfo"
+              @loading="handleLoading"
+            />
           </div>
           <div v-if="stepsActive == 2" class="h-full w-full">
-            <AssessmentProcess />
+            <AssessmentProcess
+              :baseId="baseId"
+              ref="assessmentProcessRef"
+              @submit="handleSubmitInfo"
+              @loading="handleLoading"
+            />
           </div>
         </div>
       </div>
@@ -82,6 +96,7 @@ import { useElementSize } from '@vueuse/core'
 import {
   computed,
   defineEmits,
+  nextTick,
   onBeforeUnmount,
   onMounted,
   ref,
@@ -89,6 +104,7 @@ import {
 } from 'vue'
 
 import { ElMessage } from 'element-plus'
+import { ElLoading } from 'element-plus'
 
 import { BaseDialog, Button, Input, Step, Steps } from '@monorepo/ui'
 
@@ -110,11 +126,15 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   (e: 'update:visible', visible: boolean): void
+  (e: 'refresh'): void
 }>()
 
 const _visible = ref(props.visible)
 watch(_visible, (newVal) => {
   emit('update:visible', newVal)
+  if (!newVal) {
+    emit('refresh')
+  }
 })
 
 watch([() => props.visible], () => {
@@ -129,8 +149,56 @@ const submitText = computed(() => {
   return '下一步'
 })
 
-const handleSubmit = () => {
+const handleSubmitInfo = (id?: string) => {
+  if (id) {
+    baseId.value = id
+  }
+
   stepsActive.value = stepsActive.value + 1
+
+  if (stepsActive.value == 3) {
+    _visible.value = false
+    nextTick(() => {
+      stepsActive.value = 0
+    })
+  }
+}
+watch([() => stepsActive.value], () => {
+  if (syncData.value) {
+    initForm(syncData.value)
+  }
+})
+
+const loadingInstance = ref<InstanceType<any>>()
+const handleLoading = (loading: boolean) => {
+  if (loading) {
+    loadingInstance.value = ElLoading.service({
+      target: '.classify-dialog .el-dialog__body',
+      lock: true,
+      text: '上传中...',
+      background: 'rgba(0, 0, 0, 0.7)',
+    })
+  } else {
+    loadingInstance.value?.close()
+  }
+}
+
+const baseId = ref('1938499083469283329')
+const handleSubmit = () => {
+  if (stepsActive.value == 0) {
+    baseFormRef.value?.handleSubmit()
+    return
+  }
+
+  if (stepsActive.value == 1) {
+    checkExamineTemplateRef.value?.handleSubmit()
+    return
+  }
+
+  if (stepsActive.value == 2) {
+    handleAssessmentProcessSubmit()
+    return
+  }
 }
 
 const handleStepClick = (index: number) => {
@@ -139,6 +207,87 @@ const handleStepClick = (index: number) => {
     return
   }
 }
+
+const baseFormRef = ref<InstanceType<typeof BaseForm>>()
+const checkExamineTemplateRef = ref<InstanceType<typeof CheckExamineTemplate>>()
+
+const handleCheckExamineTemplateSubmit = () => {
+  checkExamineTemplateRef.value?.handleSubmit()
+}
+
+const assessmentProcessRef = ref<InstanceType<typeof AssessmentProcess>>()
+const handleAssessmentProcessSubmit = () => {
+  assessmentProcessRef.value?.handleSubmit()
+}
+
+const syncData = ref()
+const getCheckPeriod = (period: string) => {
+  if (period.includes('月')) {
+    return period.split('-')[1].split('月')[0]
+  }
+  return period.split('-')[1].split('季度')[0]
+}
+
+const initForm = (row: any) => {
+  nextTick(() => {
+    if (stepsActive.value == 0) {
+      baseFormRef.value?.initForm({
+        id: row.id, // 主键ID
+        name: row.name, // 计划名称
+        period: row.period, // 考核期
+        examStartDate: row.examStartDate, // 考核开始时间
+        examEndDate: row.examEndDate, // 考核结束时间
+        ownerIds: JSON.parse(row.ownerIds), // 计划负责人
+        time: [row.examStartDate, row.examEndDate], // 考核期时间
+        year: row.period.split('年')[0], // 考核期年份 默认今年
+        checkType: row.period.includes('月') ? '1' : '2', // 考核类型
+        checkPeriod: getCheckPeriod(row.period), // 考核期限
+      })
+    }
+
+    if (stepsActive.value == 1) {
+      checkExamineTemplateRef.value?.initRangeList(
+        row.rangeList?.map((item: any) => {
+          const assignInfo = JSON.parse(item.assignInfo)
+          return {
+            range: {
+              ...item,
+              assignInfo,
+              deptId: assignInfo.find((item: any) => !item.user)?.dataIds[0],
+            },
+            templateId: item.indicatorTemplateId,
+          }
+        })
+      )
+    }
+
+    if (stepsActive.value == 2) {
+      assessmentProcessRef.value?.initClassifyList(
+        row.processList?.map((item: any) => {
+          return {
+            ...item,
+            nodeType: String(item.nodeType),
+          }
+        })
+      )
+      assessmentProcessRef.value?.initForm({
+        time: [row.commentStartDate, row.commentEndDate],
+        pushTime: row.pushTime,
+      })
+    }
+  })
+}
+
+onMounted(() => {
+  eventbus.$on('editExaminePlan', (row: any) => {
+    syncData.value = row
+    console.log(syncData.value, 'syncData')
+    _visible.value = true
+    baseId.value = syncData.value.id
+    initForm(syncData.value)
+    stepsActive.value = 0
+  })
+})
 </script>
 
 <style scoped lang="scss">
@@ -216,5 +365,9 @@ const handleStepClick = (index: number) => {
   .vxe-table--scroll-y-virtual {
     display: none;
   }
+}
+
+:deep(.el-steps--simple) {
+  background-color: var(--form-border) !important;
 }
 </style>

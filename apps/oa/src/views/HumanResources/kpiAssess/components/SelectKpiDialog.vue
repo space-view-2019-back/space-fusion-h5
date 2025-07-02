@@ -171,7 +171,7 @@ const getList = async () => {
   console.log(props.selectKpi, ' props.selectKpi ----')
 
   const res = await getKpiIndListApi({
-    categoryId: props.selectKpi.id,
+    categoryId: props.selectKpi.refId || props.selectKpi.id,
     name: name.value,
     pageNum: 1,
     pageSize: 10000,
@@ -182,16 +182,6 @@ const getList = async () => {
     tableData.value = res.info.records
   }
   loading.value = false
-  getKpiCategory()
-}
-
-// 获取KPI分类
-const getKpiCategory = async () => {
-  const res = await getLevelDictListApi(2)
-  if (!res.info) {
-    return
-  }
-  KpiInd.setKpiClassifyList(res.info)
 }
 
 watch(

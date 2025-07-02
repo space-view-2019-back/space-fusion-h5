@@ -28,7 +28,7 @@
             class="flex items-center text-(--text-primary)"
             v-if="row.level < 2"
           >
-            <div class="font-bold">{{ row.name }}</div>
+            <div class="font-bold" v-if="row.name">{{ row.name }}</div>
           </div>
 
           <div v-else>
@@ -115,7 +115,7 @@
               >
                 关联指标
               </Button>
-              <Button type="danger" link @click="handleRemove(row)">
+              <Button type="danger" link @click="setPendingEvent(row)">
                 删除
               </Button>
             </div>
@@ -163,6 +163,8 @@ import { ElMessage } from 'element-plus'
 
 import { Button, Input, InputNumber, Switch, Tag } from '@monorepo/ui'
 
+import { useKpiIndStore } from '@/store/modules/kpiInd'
+
 import { usePerformanceMouldList } from '../hooks/PerformanceMould'
 import SelectClassifyDialog from './SelectClassifyDialog.vue'
 import SelectKpiDialog from './SelectKpiDialog.vue'
@@ -179,6 +181,9 @@ const props = withDefaults(
     form: () => ({}),
   }
 )
+
+const KpiInd = useKpiIndStore()
+
 const addKpiTemplate = () => {
   selectClassifyDialogVisible.value = true
 }
@@ -263,7 +268,7 @@ const selectKpiDialogVisible = ref(false)
 // 关联指标
 const handleIds = ref<any[]>([])
 const handleAddRef = (row: any) => {
-  handleIds.value = row.children.map((item: any) => item.id)
+  handleIds.value = row.children.map((item: any) => item.refId || item.id)
   selectKpi.value = row
   selectKpiDialogVisible.value = true
 }
@@ -289,6 +294,8 @@ const handleKpiSelect = (rows: any) => {
   selectKpiDialogVisible.value = false
 }
 
+// 获取分类列表
+
 onMounted(() => {
   rowDrop()
 })
@@ -305,14 +312,42 @@ const handleRemove = (row: any) => {
   }
 }
 
+const setPendingEvent = (row: any) => {
+  if (row.id && row.refId) {
+    const grid = xTableRef.value
+    if (row.delFlag == 1) {
+      row.delFlag = 0
+    } else {
+      row.delFlag = 1
+    }
+
+    if (grid) {
+      const data = grid.getData()
+      grid.setPendingRow(row, row.delFlag == 1)
+    }
+  } else {
+    handleRemove(row)
+  }
+}
+
 const getWeight = (row: any) => {
+  if (!row || !row.children) {
+    return 0
+  }
+
   return Number(
     row.children.reduce((acc: number, curr: any) => acc + curr.weight, 0)
   )
 }
 
+const setClassifyList = (data: any) => {
+  classifyList.value = data
+  list.value = data
+}
+
 defineExpose({
   classifyList,
+  setClassifyList,
 })
 </script>
 

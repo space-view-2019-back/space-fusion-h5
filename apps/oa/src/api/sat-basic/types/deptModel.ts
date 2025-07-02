@@ -79,5 +79,5 @@ export interface DeptVo {
    * 自定义属性
    */
   label: string
-  type: string
+  type?: string
 }
