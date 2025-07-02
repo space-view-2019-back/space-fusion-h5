@@ -423,7 +423,7 @@ export function initThreeScene(
 
   if (config.shadowsEnabled) {
     lightFront.castShadow = true
-    lightFront.shadow.mapSize.width = performanceMode === 'high' ? 6000 : 1024
+    lightFront.shadow.mapSize.width = performanceMode === 'low' ? 1024 : 6000
     lightFront.shadow.mapSize.height = lightFront.shadow.mapSize.width
   } else {
     lightFront.castShadow = false
