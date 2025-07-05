@@ -97,6 +97,12 @@ export const useKpiIndStore = defineStore('kpiInd', () => {
     setKpiClassifyMap(map)
   }
 
+  // 任务id
+  const taskId = ref<any>('')
+  const setTaskId = (data: any) => {
+    taskId.value = data
+  }
+
   return {
     classifyMap,
     setClassifyMap,
@@ -116,6 +122,8 @@ export const useKpiIndStore = defineStore('kpiInd', () => {
     setDeptList,
     deptList,
     getDepartmentName,
+    taskId,
+    setTaskId,
   }
 })
 

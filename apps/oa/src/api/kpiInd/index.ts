@@ -123,3 +123,199 @@ export const examPlanWithdrawApi = (id: number | string) => {
     {}
   )
 }
+
+//  ------------------------------- KPI用户绩效考核控制器 -------------------------------
+export interface KpiUserListPageApiResRecord {
+  id: string
+  userKpiId: string
+  kpiProcessId: string
+  kpiProcessNodeType: number
+  kpiProcessNodeSort: number
+  examUserId: string
+  createdAt: string
+  assigneeUserId: string
+  status: number
+  indicatorTemplateId: string
+  planName: string
+  period: string
+  commentStartDate: string
+  commentEndDate: string
+}
+
+export interface KpiUserListPageApiRes {
+  records: KpiUserListPageApiResRecord[]
+  total: number
+  size: number
+  current: number
+  whetherCommentSelf: boolean
+  whetherCommentOthers: boolean
+  userId: string
+  pages: number
+}
+export const kpiUserListPageApi = (data: {
+  whetherCommentSelf?: boolean
+  whetherCommentOthers?: boolean
+  userId?: string
+}) => {
+  return axios.postJson<KpiUserListPageApiRes>(
+    `/oa-official-manage/kpiUser/listPage`,
+    {
+      ...data,
+      current: 1,
+      size: 10000,
+    }
+  )
+}
+
+// 评分详情（去评分）
+export interface UserDetailVo {
+  nickname: string
+  position: string
+  department: string
+}
+
+export interface ExaminePlanVo {
+  id: string
+  name: string
+  period: string
+  examStartDate: string
+  examEndDate: string
+  ownerIds: string
+  createdAt: string
+  createdBy: string
+  updatedAt: string
+  updatedBy: string
+  commentStartDate: string
+  commentEndDate: string
+  pushTime: string
+  pushStatus: number
+  systemRemark: string
+}
+
+export interface UserKpiDetailVo {
+  id: string
+  userKpiId: string
+  kpiProcessId: string
+  kpiProcessNodeType: number
+  kpiProcessNodeSort: number
+  examUserId: string
+  createdAt: string
+  status: number
+  indicatorTemplateId: string
+}
+
+export interface UserKpiDetailHistoryVoList {
+  id: string
+  userKpiId: string
+  kpiProcessId: string
+  kpiProcessNodeType: number
+  kpiProcessNodeSort: number
+  examUserId: string
+  createdAt: string
+  assigneeUserId: string
+  status: number
+  indicatorTemplateId: string
+}
+
+export interface IndicatorTemplatesWeightVoList {
+  id: string
+  templateId: string
+  weightType: number
+  weightValue: number
+  refId: string
+  categoryId: string
+  name: string
+  description: string
+}
+
+export interface IndicatorTemplatesWeightVoList {
+  id: string
+  templateId: string
+  weightType: number
+  weightValue: number
+  refId: string
+  indicatorTemplatesWeightVoList: IndicatorTemplatesWeightVoList[]
+  name: string
+  description: string
+}
+
+export interface KpiUserDetailApiRes {
+  userDetailVo: UserDetailVo
+  examinePlanVo: ExaminePlanVo
+  userKpiDetailVo: UserKpiDetailVo
+  userKpiDetailHistoryVoList: UserKpiDetailHistoryVoList[]
+  indicatorTemplatesWeightVoList: IndicatorTemplatesWeightVoList[]
+}
+export const kpiUserDetailApi = (id: string) => {
+  return axios.postJson<KpiUserDetailApiRes>(
+    `/oa-official-manage/kpiUser/detail?id=${id}`,
+    {}
+  )
+}
+
+// 提交评分或者提交草稿
+export interface CommentWeightList {
+  id: number
+  templatesWeightId: number
+  score: number
+  attachmentList?: string[]
+  completeDescription: string
+  weightType: 0 | 1 // 0: 指标分类 | 1: 详细指标
+}
+
+export interface SubmitKpiUserApiData {
+  id: number
+  comment: string
+  attachmentList?: string[]
+  commentWeightList: CommentWeightList[]
+  status: '0' | '1' | '2' | '3' // 0: 初始化 1: 草稿 2: 已评分 3: 撤回
+}
+export const submitKpiUserApi = (data: SubmitKpiUserApiData) => {
+  return axios.postJson<any>(`/oa-official-manage/kpiUser/submit`, data)
+}
+
+// 撤回评分
+export const withdrawKpiUserApi = (id: number | string) => {
+  return axios.postJson<any>(
+    `/oa-official-manage/kpiUser/withdraw?id=${id}`,
+    {}
+  )
+}
+
+// 领导提交评分
+/**
+ * KpiUserCommentParentDTO
+ */
+export interface LeaderSubmitKpiUserModel {
+  /**
+   * 附件列表List
+   */
+  attachmentList?: string[]
+  /**
+   * 评语
+   */
+  comment: string
+  /**
+   * 明细记录ID
+   */
+  id: number | string
+  /**
+   * 分数
+   */
+  score: number | string
+  /**
+   * 评分状态 只能传 1: 草稿 或 2: 已评估
+   */
+  status: '0' | '1' | '2' | '3' // 0: 初始化 1: 草稿 2: 已评分 3: 撤回
+}
+export const leaderSubmitKpiUserApi = (data: LeaderSubmitKpiUserModel) => {
+  return axios.postJson<any>(`/oa-official-manage/kpiUser/submitParent`, data)
+}
+
+// 归档考核计划
+export const archiveKpiExaminePlanApi = (id: number | string) => {
+  return axios.postJson<any>(
+    `/oa-official-manage/kpiExaminePlan/archive?id=${id}`,
+    {}
+  )
+}

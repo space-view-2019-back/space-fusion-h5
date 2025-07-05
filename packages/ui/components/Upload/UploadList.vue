@@ -6,6 +6,7 @@
     multiple
     :auto-upload="false"
     :on-change="handleChange"
+    :disabled="disabled"
   >
     <el-icon class="el-icon--upload"><upload-filled /></el-icon>
     <div class="el-upload__text">
@@ -24,6 +25,7 @@
             :title="item.name"
             effect="dark"
             type="info"
+            :closable="!props.disabled"
             @close="handleClose(item)"
           />
         </div>
@@ -45,11 +47,13 @@ const props = withDefaults(
     fileList?: UploadUserFile[]
     tip?: string
     types?: string[]
+    disabled?: boolean
   }>(),
   {
     tip: 'jpg/png files with a size less than 500kb',
     fileList: () => [],
     types: () => ['.pdf', '.docx', '.excel', '.xlsx'],
+    disabled: false,
   }
 )
 

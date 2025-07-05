@@ -43,7 +43,7 @@ import Performance from './components/Performance.vue'
 
 const KpiInd = useKpiIndStore()
 
-const activeTab = ref('plan')
+const activeTab = ref('assess')
 
 const handleTabChange = () => {
   // TODO: Handle tab change if needed
@@ -109,21 +109,22 @@ const getDeptList = async () => {
 }
 
 onBeforeMount(() => {
-  getKpiCategory()
-  userSelectList()
-  getDeptList()
-  // const route = useRoute()
-  // if (route.params?.taskId) {
-  //   Exam.setTaskId(route.params.taskId as string)
-  //   activeTab.value = 'task'
-  //   setTimeout(() => {
-  //     getCategory()
-  //     getDeptList()
-  //     userSelectList()
-  //   }, 1000)
-  // } else {
+  const route = useRoute()
+  if (route.params?.taskId) {
+    activeTab.value = 'assess'
+    KpiInd.setTaskId(route.params.taskId as string)
 
-  // }
+    setTimeout(() => {
+      getKpiCategory()
+      userSelectList()
+      getDeptList()
+    }, 1000)
+  } else {
+    getKpiCategory()
+    userSelectList()
+    getDeptList()
+    KpiInd.setTaskId('')
+  }
   eventBus.$on('refreshClassify', () => {
     getKpiCategory()
   })

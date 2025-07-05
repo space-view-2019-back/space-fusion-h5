@@ -14,7 +14,7 @@
             :prefix-icon="Search"
           />
         </div>
-        <div class="w-[100px]">
+        <div class="w-[200px]">
           <Cascader
             v-model="select"
             size="small"

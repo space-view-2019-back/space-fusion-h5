@@ -9,7 +9,7 @@
         <div>
           <Input
             v-model="search"
-            placeholder="输入题库名称"
+            placeholder="输入计划名称"
             size="small"
             :prefix-icon="Search"
           />
@@ -32,7 +32,26 @@
         <vxe-column type="seq" width="80" title="序号" />
         <vxe-column field="name" title="计划名称" />
         <vxe-column field="period" title="考核期" />
-        <vxe-column field="ownerNames" title="计划负责人" />
+        <vxe-column field="ownerNames" title="计划负责人">
+          <template #default="{ row }">
+            <ScrollBox
+              v-if="row.ownerNames && row.ownerNames.length"
+              center="center"
+              :max-height="50"
+            >
+              <Tag
+                v-for="item in row.ownerNames"
+                :key="item"
+                type="primary"
+                size="small"
+                effect="plain"
+              >
+                {{ item }}
+              </Tag>
+            </ScrollBox>
+          </template>
+        </vxe-column>
+        <vxe-column field="pushTime" title="发布时间" sortable />
         <vxe-column field="updateTime" title="评估起止日期">
           <template #default="{ row }">
             <div class="leading-[18px]">
@@ -46,9 +65,9 @@
           <template #default="{ row }">
             <Tag
               class="leading-[18px]"
-              :type="row.pushStatus == 0 ? 'info' : 'success'"
+              :type="getPushStatus(row.pushStatus).type"
             >
-              {{ row.pushStatus == 0 ? '未发布' : '已发布' }}
+              {{ getPushStatus(row.pushStatus).text }}
             </Tag>
           </template>
         </vxe-column>
@@ -82,20 +101,6 @@
                   icon-class="撤回"
                   size="14"
                   color="var(--icon-primary)"
-                />
-              </Button>
-
-              <Button
-                type="info"
-                size="small"
-                text
-                class="!p-[5px]"
-                @click="handleDelete(row)"
-              >
-                <svg-icon
-                  icon-class="remove"
-                  size="22"
-                  color="var(--error-color)"
                 />
               </Button>
             </div>
@@ -170,6 +175,7 @@ import eventbus from '@/utils/eventbus'
 
 import AddExaminePlanDialog from './AddExaminePlanDialog.vue'
 import ClassifyDialog from './ClassifyDialog.vue'
+import ScrollBox from './ScrollBox.vue'
 
 const Exam = useExamStore()
 const User = useUserStore()
@@ -192,6 +198,41 @@ const list = computed(() => {
     }
   })
 })
+
+const getPushStatus = (status: number): any => {
+  if (status == 0) {
+    return {
+      type: 'info',
+      text: '未发布',
+    }
+  }
+  if (status == 1) {
+    return {
+      type: 'primary',
+      text: '已发布',
+    }
+  }
+  if (status == 2) {
+    return {
+      type: 'warning',
+      text: '已撤回',
+    }
+  }
+
+  if (status == 3) {
+    return {
+      type: 'success',
+      text: '发布中',
+    }
+  }
+
+  if (status == 4) {
+    return {
+      type: 'danger',
+      text: '发布失败',
+    }
+  }
+}
 
 // 题库分类设置
 const classifyDialogVisible = ref(false)
@@ -315,6 +356,17 @@ watch(
   },
   { immediate: true }
 )
+
+let timer: any
+onMounted(() => {
+  timer = setInterval(() => {
+    getList()
+  }, 60 * 1000)
+})
+
+onBeforeUnmount(() => {
+  clearInterval(timer)
+})
 </script>
 
 <style scoped lang="scss">

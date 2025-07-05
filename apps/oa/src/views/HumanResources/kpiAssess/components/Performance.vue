@@ -4,7 +4,9 @@
       <div class="flex items-center gap-[10px]">
         <Button size="small" @click="addIndicatorDialogVisible = true">
           <el-icon class="rotate-[48deg]"><CloseBold /></el-icon>
-          <span class="ml-[4px]">新增绩效模版</span>
+          <span class="ml-[4px]">
+            {{ addIndicatorDialogVisible ? '新增绩效模版' : '编辑绩效模版' }}
+          </span>
         </Button>
         <div>
           <Input
@@ -141,11 +143,8 @@ import {
   Tag,
 } from '@monorepo/ui'
 
-import {
-  deleteExamQuestionBankApi,
-  updateExamQuestionBankStatusApi,
-} from '@/api/exam'
-import { listIndicatorTemplatePageApi } from '@/api/kpiInd'
+import { updateExamQuestionBankStatusApi } from '@/api/exam'
+import { deleteTemplateApi, listIndicatorTemplatePageApi } from '@/api/kpiInd'
 import { useExamStore } from '@/store/modules/exam'
 import { useUserStore } from '@/store/modules/user'
 import eventbus from '@/utils/eventbus'
@@ -228,24 +227,11 @@ const handleDelete = (row: any) => {
 const deleteLoading = ref(false)
 const QuestionBankDelete = async () => {
   deleteLoading.value = true
-  await deleteExamQuestionBankApi(deleteData.value.id)
+  await deleteTemplateApi(deleteData.value.id)
   deleteLoading.value = false
   confirmDialogVisible.value = false
   ElMessage.success('删除成功')
   getList()
-}
-
-const handleSwitchStatus = async (row: any) => {
-  const res = await updateExamQuestionBankStatusApi({
-    id: row.id,
-    status: row.status,
-  })
-  if (res.status) {
-    ElMessage.success(row.status ? '启用成功' : '禁用成功')
-    getList()
-  } else {
-    ElMessage.error('操作失败')
-  }
 }
 
 watch(

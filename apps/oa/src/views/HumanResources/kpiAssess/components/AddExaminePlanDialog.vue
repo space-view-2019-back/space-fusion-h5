@@ -60,27 +60,30 @@
           class="mt-[12px] flex h-[calc(100%-70px)] justify-center"
           v-auto-animate
         >
-          <div v-if="stepsActive == 0" class="h-full w-full">
+          <div v-show="stepsActive == 0" class="h-full w-full">
             <BaseForm
               ref="baseFormRef"
               @submit="handleSubmitInfo"
               @loading="handleLoading"
+              :isPush="isPush"
             />
           </div>
-          <div v-if="stepsActive == 1" class="h-full w-full">
+          <div v-show="stepsActive == 1" class="h-full w-full">
             <CheckExamineTemplate
               :baseId="baseId"
               ref="checkExamineTemplateRef"
               @submit="handleSubmitInfo"
               @loading="handleLoading"
+              :isPush="isPush"
             />
           </div>
-          <div v-if="stepsActive == 2" class="h-full w-full">
+          <div v-show="stepsActive == 2" class="h-full w-full">
             <AssessmentProcess
               :baseId="baseId"
               ref="assessmentProcessRef"
               @submit="handleSubmitInfo"
               @loading="handleLoading"
+              :isPush="isPush"
             />
           </div>
         </div>
@@ -143,6 +146,10 @@ watch([() => props.visible], () => {
 
 const stepsActive = ref(0)
 const submitText = computed(() => {
+  if (syncData.value?.pushStatus == 1 && stepsActive.value == 2) {
+    return '关闭'
+  }
+
   if (stepsActive.value == 2) {
     return '提交'
   }
@@ -185,6 +192,20 @@ const handleLoading = (loading: boolean) => {
 
 const baseId = ref('1938499083469283329')
 const handleSubmit = () => {
+  if (submitText.value == '关闭') {
+    _visible.value = false
+    nextTick(() => {
+      stepsActive.value = 0
+    })
+    return
+  }
+
+  // 已发布节点直接下一步
+  if (syncData.value?.pushStatus == 1) {
+    stepsActive.value = stepsActive.value + 1
+    return
+  }
+
   if (stepsActive.value == 0) {
     baseFormRef.value?.handleSubmit()
     return
@@ -277,6 +298,10 @@ const initForm = (row: any) => {
     }
   })
 }
+
+const isPush = computed(() => {
+  return syncData.value?.pushStatus == 1
+})
 
 onMounted(() => {
   eventbus.$on('editExaminePlan', (row: any) => {

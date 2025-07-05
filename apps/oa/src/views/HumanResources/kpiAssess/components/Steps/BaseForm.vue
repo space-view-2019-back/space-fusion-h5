@@ -19,6 +19,7 @@
         label="计划名称"
         placeholder="请输入计划名称"
         required
+        :disabled="isPush"
       />
       <CustomFormItem
         v-model="form.checkPeriod"
@@ -28,6 +29,7 @@
         label="考核期"
         required
         className="w-full"
+        :disabled="isPush"
       >
         <div class="flex items-center justify-end gap-[10px]" v-auto-animate>
           <DatePicker
@@ -38,6 +40,7 @@
             style="width: 200px"
             value-format="YYYY"
             format="YYYY"
+            :disabled="isPush"
           />
 
           <Select
@@ -46,6 +49,7 @@
             append-to="body"
             :teleported="true"
             placeholder="请选择考核类型"
+            :disabled="isPush"
           >
             <SelectOption
               v-for="item in checkTypeList"
@@ -61,6 +65,7 @@
             append-to="body"
             :teleported="true"
             placeholder="请选择考核期限"
+            :disabled="isPush"
           >
             <SelectOption
               v-for="item in checkPeriodList"
@@ -88,6 +93,7 @@
         date-format="YYYY-MM-DD"
         time-format="HH:mm"
         clearable
+        :disabled="isPush"
       />
 
       <CustomFormItem
@@ -101,6 +107,7 @@
         prop="ownerIds"
         :options="KpiIndStore.userSelect"
         :userNicknameMap="KpiIndStore.userNicknameMap"
+        :disabled="isPush"
       />
     </Form>
   </div>
@@ -129,6 +136,10 @@ import { useAppStore } from '@/store'
 import { useKpiIndStore } from '@/store/modules/kpiInd'
 
 const emit = defineEmits(['submit', 'loading'])
+
+const props = defineProps<{
+  isPush: boolean
+}>()
 
 const AppStore = useAppStore()
 const KpiIndStore = useKpiIndStore()

@@ -20,7 +20,7 @@
 
     <div class="mt-[12px]">
       <vxe-table
-        :data="tableData"
+        :data="list"
         :height="height - 40"
         :scroll-y="{ enabled: true, gt: 10 }"
         ref="Table"
@@ -96,8 +96,9 @@
 import { CloseBold, Plus, Search, Setting } from '@element-plus/icons-vue'
 import { useElementSize } from '@vueuse/core'
 import { debounce } from 'lodash-es'
+import PinyinMatch from 'pinyin-match'
 
-import { onMounted, reactive, ref, watch } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
 
 import { ElMessage } from 'element-plus'
 
@@ -148,7 +149,22 @@ const { height } = useElementSize(userProfileContainer)
 const app = useAppStore()
 const User = useUserStore()
 
-const list = ref([{}])
+const list = computed(() => {
+  return tableData.value.filter((item: any) => {
+    if (!search.name) {
+      return item
+    }
+
+    if (PinyinMatch.match(item.nickname, search.name)) {
+      return item
+    }
+
+    if (PinyinMatch.match(item.awardName, search.name)) {
+      return item
+    }
+  })
+})
+
 let timer = 0
 watch(
   [() => search],

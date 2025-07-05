@@ -263,6 +263,9 @@
     <template #footer>
       <div v-if="!isMobile">
         <Button @click="_visible = false" size="small">关闭</Button>
+        <Button type="primary" @click="confirm" size="small" v-if="showConfirm">
+          确定
+        </Button>
       </div>
     </template>
   </Dialog>
@@ -293,11 +296,13 @@ const props = defineProps<{
   modelValue: any
   disabled?: boolean
   defaultUser?: string[]
+  showConfirm?: boolean
 }>()
 
 const emit = defineEmits<{
   (e: 'update:visible', visible: boolean): void
   (e: 'update:modelValue', modelValue: any): void
+  (e: 'confirm', modelValue: any): void
 }>()
 
 const _visible = ref(props.visible)
@@ -317,6 +322,22 @@ watch([() => props.visible], () => {
 
   _visible.value = props.visible
 })
+
+const confirm = () => {
+  if (Array.isArray(props.modelValue)) {
+    emit(
+      'confirm',
+      selectedItems.value
+        .filter((item) => !item.children)
+        .map((item) => item.value)
+    )
+  } else if (typeof props.modelValue === 'string' || !props.modelValue) {
+    emit('confirm', selectedItems.value[0]?.value)
+  } else {
+    emit('confirm', selectedItems.value)
+  }
+  _visible.value = false
+}
 
 const getUserLength = computed(() => {
   return selectedItems.value.filter((item) => !item.children).length
@@ -784,6 +805,12 @@ function findPathByValue(data: any, targetValue: string) {
 
 onMounted(() => {
   loadOptions()
+})
+
+watch([() => props.options], () => {
+  if (props.options) {
+    loadOptions()
+  }
 })
 </script>
 

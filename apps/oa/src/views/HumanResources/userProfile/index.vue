@@ -93,9 +93,9 @@ const userSelectList = async () => {
 }
 
 onMounted(() => {
+  userSelectList()
   getRoleList()
   getSourceList()
-  userSelectList()
 })
 </script>
 

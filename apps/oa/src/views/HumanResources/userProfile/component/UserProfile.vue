@@ -67,6 +67,44 @@
             </div>
           </template>
         </vxe-column>
+        <vxe-column field="leaderName" title="上级领导">
+          <template #default="{ row }">
+            <div class="text-center" v-if="row.leaderName">
+              <div>{{ row.leaderName || '-' }}</div>
+            </div>
+            <div class="text-center" v-else>
+              <Tag
+                type="info"
+                size="small"
+                effect="plain"
+                class="cursor-pointer"
+                @click="handleLeader(row, '1')"
+              >
+                -
+              </Tag>
+            </div>
+          </template>
+        </vxe-column>
+
+        <vxe-column field="leaderName" title="业务领导">
+          <template #default="{ row }">
+            <div class="text-center" v-if="row.buLeaderName">
+              <div>{{ row.buLeaderName || '-' }}</div>
+            </div>
+            <div class="text-center" v-else>
+              <Tag
+                type="info"
+                size="small"
+                effect="plain"
+                class="cursor-pointer"
+                @click="handleLeader(row, '2')"
+              >
+                -
+              </Tag>
+            </div>
+          </template>
+        </vxe-column>
+
         <vxe-column field="position" title="职位">
           <template #default="{ row }">
             <div class="text-center" v-if="row.position">
@@ -113,6 +151,17 @@
       </vxe-table>
     </div>
 
+    <UserSelect
+      v-model:visible="showLeaderSelect"
+      :height="height - 40"
+      class="w-[250px]"
+      :options="Profile.userSelect"
+      :is-mobile="false"
+      :model-value="leaderId"
+      :show-confirm="true"
+      @confirm="handleLeaderConfirm"
+    />
+
     <AddUserProfileDialog
       v-model:visible="addUserProfileDialogVisible"
       @refresh="getList"
@@ -127,6 +176,8 @@ import { debounce } from 'lodash-es'
 
 import { onMounted, reactive, ref, watch } from 'vue'
 
+import { ElMessage } from 'element-plus'
+
 import { SvgIcon } from '@monorepo/svgIcon'
 import {
   Button,
@@ -138,6 +189,7 @@ import {
   SelectV2,
   Switch,
   Tag,
+  UserSelect,
 } from '@monorepo/ui'
 
 import Avatar from '@/components/Avatar.vue'
@@ -148,7 +200,9 @@ import {
   forceLogoutApi,
   getUserList,
 } from '@/api/sat-basic/UserModel'
+import { userLeaderIdApi } from '@/api/userProfile'
 import { useAppStore } from '@/store/modules/app'
+import { useProfileStore } from '@/store/modules/profile'
 import { useUserStore } from '@/store/modules/user'
 import eventbus from '@/utils/eventbus'
 
@@ -164,6 +218,8 @@ const search = reactive({
 })
 
 const addUserProfileDialogVisible = ref(false)
+const showLeaderSelect = ref(false)
+const Profile = useProfileStore()
 
 const userProfileContainer = ref<any>(null)
 const { height } = useElementSize(userProfileContainer)
@@ -244,12 +300,16 @@ const getList = async () => {
     tableData.value = res.info.map((item) => {
       const data: any = {
         ...item,
+        parentId: '',
+        buParentId: '',
       }
 
       if (item.userExt && typeof item.userExt === 'object') {
         Object.keys(item.userExt).forEach((key) => {
-          // @ts-ignore
-          data[key] = item.userExt[key]
+          if (key != 'id') {
+            // @ts-ignore
+            data[key] = item.userExt[key]
+          }
 
           if (key === 'contractType') {
             // @ts-ignore
@@ -285,6 +345,45 @@ const getContractType = (contractType: string) => {
 
 const getEmployeeType = (employeeType: string) => {
   return EmployeeTypeOptions.find((i) => i.value == employeeType)?.label || '-'
+}
+
+const currentUserId = ref('')
+const setParenType = ref<'1' | '2'>('1')
+const handleLeader = (row: any, type: '1' | '2') => {
+  setParenType.value = type
+  currentUserId.value = row.id
+  leaderId.value = row.leaderId
+  showLeaderSelect.value = true
+}
+
+const leaderId = ref('')
+
+const handleLeaderConfirm = async (value: any) => {
+  if (!value) {
+    return
+  }
+
+  try {
+    const data = {
+      userId: currentUserId.value,
+    }
+
+    if (setParenType.value === '1') {
+      // @ts-ignore
+      data.parentId = value
+    } else {
+      // @ts-ignore
+      data.buParentId = value
+    }
+
+    const res = await userLeaderIdApi(data)
+    if (res.status) {
+      ElMessage.success('设置成功')
+      getList()
+    }
+  } catch (error) {
+    console.log(error)
+  }
 }
 
 onMounted(() => {

@@ -20,7 +20,7 @@
 
     <div class="mt-[12px]">
       <vxe-table
-        :data="tableData"
+        :data="list"
         :height="height - 40"
         :scroll-y="{ enabled: true, gt: 10 }"
         ref="Table"
@@ -36,8 +36,6 @@
         <vxe-column field="description" title="证书描述" />
         <vxe-column field="nickname" title="获奖人" />
         <vxe-column field="mobile" title="获奖人手机号" />
-        <vxe-column field="department" title="获奖人部门" />
-        <vxe-column field="position" title="获奖人职位" />
         <!-- 操作 -->
         <vxe-column field="operate" title="操作" width="100">
           <template #default="{ row }">
@@ -96,8 +94,9 @@
 import { CloseBold, Plus, Search, Setting } from '@element-plus/icons-vue'
 import { useElementSize } from '@vueuse/core'
 import { debounce } from 'lodash-es'
+import PinyinMatch from 'pinyin-match'
 
-import { onMounted, reactive, ref, watch } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
 
 import { ElMessage } from 'element-plus'
 
@@ -148,7 +147,6 @@ const { height } = useElementSize(userProfileContainer)
 const app = useAppStore()
 const User = useUserStore()
 
-const list = ref([{}])
 let timer = 0
 watch(
   [() => search],
@@ -176,6 +174,23 @@ watch(
 )
 
 const tableData = ref<UserCertificateListApiRecord[]>([])
+
+const list = computed(() => {
+  return tableData.value.filter((item: any) => {
+    if (!search.name) {
+      return item
+    }
+
+    if (PinyinMatch.match(item.nickname, search.name)) {
+      return item
+    }
+
+    if (PinyinMatch.match(item.certificateName, search.name)) {
+      return item
+    }
+  })
+})
+
 const getList = async () => {
   if (loading.value) {
     return

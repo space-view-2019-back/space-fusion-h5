@@ -4,7 +4,7 @@
       ref="xTableRef"
       show-overflow
       :height="height - 400"
-      :data="classifyList"
+      :data="list"
       border="none"
       align="center"
       :tree-config="{
@@ -205,7 +205,7 @@ const handleAddKpiTemplate = (rows: any) => {
     addData(row)
   })
 
-  console.log(classifyList.value, ' classifyList.value ----')
+  console.log(list.value, ' list.value ----')
   console.log(rows, ' rows.value ----')
 }
 
@@ -213,7 +213,7 @@ const {
   classifyList,
   searchText,
   treeConfig,
-  rowConfig,
+  setDataLevel,
   cloneEdit,
   saveAddData,
   list,
@@ -230,14 +230,14 @@ watch(
   [
     () => props.form.indicatorWeightMustBe100,
     () => props.form.perCategoryWeightMustBe100,
-    () => classifyList.value.length,
+    () => list.value.length,
   ],
   () => {
     if (
       props.form.indicatorWeightMustBe100 &&
       props.form.perCategoryWeightMustBe100
     ) {
-      if (classifyList.value.length > 1) {
+      if (list.value.length > 1) {
         ElMessage.warning(
           '当前模板有多个分类, 不支持[每个分类下的指标权重之和为100%]和[所有分类权重之和为100%]同时勾选'
         )
@@ -276,10 +276,14 @@ const handleAddRef = (row: any) => {
 // 选择指标
 const handleKpiSelect = (rows: any) => {
   const setData = (row: any) => {
-    if (selectKpi.value.children) {
-      selectKpi.value.children.push({ ...row, level: 2, weight: 0, delFlag: 0 })
+    const target = classifyList.value.find(
+      (item: any) => item.id == selectKpi.value.id
+    )
+
+    if (target.children) {
+      target.children.push({ ...row, level: 2, weight: 0, delFlag: 0 })
     } else {
-      selectKpi.value.children = [{ ...row, level: 2, weight: 0, delFlag: 0 }]
+      target.children = [{ ...row, level: 2, weight: 0, delFlag: 0 }]
     }
   }
 
@@ -287,6 +291,7 @@ const handleKpiSelect = (rows: any) => {
     setData(row)
   })
 
+  setClassifyList([...classifyList.value])
   nextTick(() => {
     xTableRef.value?.setTreeExpand(selectKpi.value, true)
   })
@@ -302,12 +307,10 @@ onMounted(() => {
 
 const handleRemove = (row: any) => {
   if (row.level < 2) {
-    classifyList.value = list.value.filter((item: any) => item.id !== row.id)
+    list.value = list.value.filter((item: any) => item.id !== row.id)
     searchEvent()
   } else {
-    const parent = classifyList.value.find(
-      (item: any) => item.id == row.categoryId
-    )
+    const parent = list.value.find((item: any) => item.id == row.categoryId)
     parent.children = parent.children.filter((item: any) => item.id !== row.id)
   }
 }
@@ -342,11 +345,12 @@ const getWeight = (row: any) => {
 
 const setClassifyList = (data: any) => {
   classifyList.value = data
-  list.value = data
+  setDataLevel(classifyList.value, 1)
+  searchEvent()
 }
 
 defineExpose({
-  classifyList,
+  classifyList: list,
   setClassifyList,
 })
 </script>

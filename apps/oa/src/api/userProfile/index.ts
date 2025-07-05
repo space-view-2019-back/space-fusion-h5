@@ -167,3 +167,12 @@ export interface UserProfileSaveApi {
 export const userProfileSaveApi = (data: UserProfileSaveApi) => {
   return axios.postJson('/space-fusion-basic/userExt/saveOrUpdate', data)
 }
+
+// 指定用户上级id
+export const userLeaderIdApi = (data: {
+  userId: string
+  parentId?: string
+  buParentId?: string
+}) => {
+  return axios.postJson('/space-fusion-basic/userExt/updateParentId', data)
+}

@@ -61,8 +61,9 @@
                   <div class="ml-[10px] text-sm text-(--text-primary)">
                     <Button
                       size="small"
-                      type="text"
+                      text
                       @click="handleEditExamineRange(row)"
+                      v-if="!isPush"
                     >
                       编辑
                     </Button>
@@ -75,6 +76,7 @@
                     type="primary"
                     text
                     @click="handleAddExamineRange(row)"
+                    v-if="!isPush"
                   >
                     新增范围
                   </Button>
@@ -86,7 +88,8 @@
                 <!-- 下拉框 -->
                 <Button
                   size="small"
-                  type="text"
+                  text
+                  type="primary"
                   v-if="!row.templateId"
                   @click="handleTemplateDetail(row)"
                 >
@@ -112,7 +115,8 @@
                 <div class="flex items-center">
                   <Button
                     size="small"
-                    type="text"
+                    type="primary"
+                    text
                     v-if="row.templateId"
                     @click="showTemplateDetail(row)"
                   >
@@ -123,6 +127,7 @@
                     type="danger"
                     text
                     @click="handleDelete(row)"
+                    v-if="!isPush"
                   >
                     删除
                   </Button>
@@ -131,7 +136,7 @@
             </vxe-column>
           </vxe-table>
 
-          <div class="mt-[12px]">
+          <div class="mt-[12px]" v-if="!isPush">
             <Button size="small" @click="handleAddRowData">新增</Button>
           </div>
         </div>
@@ -400,7 +405,16 @@
 import { useElementSize } from '@vueuse/core'
 import type { VxeTablePropTypes } from 'vxe-table'
 
-import { defineEmits, defineExpose, defineProps, nextTick, ref } from 'vue'
+import {
+  defineEmits,
+  defineExpose,
+  defineProps,
+  nextTick,
+  ref,
+  watch,
+} from 'vue'
+
+import { ElMessage } from 'element-plus'
 
 import {
   BaseDialog,
@@ -433,6 +447,7 @@ const KpiIndStore = useKpiIndStore()
 
 const props = defineProps<{
   baseId: string
+  isPush: boolean
 }>()
 
 const form = ref({
@@ -477,11 +492,25 @@ const handleEditExamineRange = (row: any) => {
 }
 
 const handleTemplateDetail = (row: any) => {
+  if (props.isPush) {
+    return
+  }
+
   currentRow.value = row
   showSelectTemplateDialog.value = true
   nextTick(() => {
     getKpiTemplateList()
   })
+}
+
+watch([() => examineRangeVisible.value], () => {
+  if (!examineRangeVisible.value) {
+    rangeFormRef.value?.resetFields()
+  }
+})
+
+const handleCloseRange = () => {
+  rangeFormRef.value?.resetFields()
 }
 
 const rowStyle: VxeTablePropTypes.RowStyle<any> = ({ row }) => {
@@ -610,6 +639,18 @@ const handleSelectTemplate = (row: any) => {
 }
 
 const handleSubmit = async () => {
+  const error = tableData.value.find((item) => !item.range)
+  if (error) {
+    ElMessage.warning('请选择考核范围')
+    return
+  }
+
+  const error2 = tableData.value.find((item) => !item.templateId)
+  if (error2) {
+    ElMessage.warning('请选择考核模板')
+    return
+  }
+
   emit('loading', true)
   try {
     const data = {
@@ -619,13 +660,17 @@ const handleSubmit = async () => {
           id: item.range.id,
           assignInfo: item.range.assignInfo,
           indicatorTemplateId: item.templateId,
-          sort: index,
+          sort: index + 1,
         }
       }),
     }
 
-    await examPlanRangeApi(data)
-    emit('submit')
+    const res = await examPlanRangeApi(data)
+    if (res.status) {
+      emit('submit')
+    } else {
+      emit('loading', false)
+    }
   } catch (error) {
     console.log(error)
   } finally {

@@ -20,8 +20,9 @@ import router from '@/router'
 import { useAppStore, usePermissionStore, useUserStore } from '@/store'
 
 // 动态参数独特的获取方式
+const dynamicsPaths = ['/exam/', '/kpiAssess/']
 const setExamParams = (url: string) => {
-  if (!url.includes('/exam/')) {
+  if (!dynamicsPaths.some((path) => url.includes(path))) {
     return {}
   }
 
@@ -60,7 +61,6 @@ export function setupPermission() {
     NProgress.start()
     let hasToken = getToken()
 
-    // alert(1)
     // 处理钉钉环境下的自动登录
     const isDingTalk = DD.env.platform !== 'notInDingTalk'
     if (!hasToken && isDingTalk) {
