@@ -399,7 +399,7 @@ const _options = computed(() => {
 })
 
 // 原始数据
-const testOptions = ref([])
+const testOptions = ref<any[]>([])
 // 当前显示的级别数据
 const currentLevel = ref<any[]>([])
 // 面包屑导航
