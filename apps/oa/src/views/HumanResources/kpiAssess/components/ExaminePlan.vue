@@ -31,8 +31,8 @@
       >
         <vxe-column type="seq" width="80" title="序号" />
         <vxe-column field="name" title="计划名称" />
-        <vxe-column field="period" title="考核期" />
-        <vxe-column field="ownerNames" title="计划负责人">
+        <vxe-column field="period" title="考核期" width="100" />
+        <vxe-column field="ownerNames" title="计划负责人" width="350">
           <template #default="{ row }">
             <ScrollBox
               v-if="row.ownerNames && row.ownerNames.length"
@@ -51,17 +51,17 @@
             </ScrollBox>
           </template>
         </vxe-column>
-        <vxe-column field="pushTime" title="发布时间" sortable />
-        <vxe-column field="updateTime" title="评估起止日期">
+        <vxe-column field="pushTime" title="发布时间" sortable width="150" />
+        <vxe-column field="updateTime" title="评估起止日期" width="300">
           <template #default="{ row }">
-            <div class="leading-[18px]">
+            <div class="flex items-center justify-center leading-[18px]">
               <div>{{ row.examStartDate }}</div>
-              <div class="leading-[10px]">~</div>
+              <div class="mx-[5px]">~</div>
               <div>{{ row.examEndDate }}</div>
             </div>
           </template>
         </vxe-column>
-        <vxe-column field="pushStatus" title="计划状态">
+        <vxe-column field="pushStatus" title="计划状态" width="100">
           <template #default="{ row }">
             <Tag
               class="leading-[18px]"
@@ -85,8 +85,12 @@
                 <svg-icon
                   icon-class="edit"
                   size="22"
+                  v-if="!isPush(row.pushStatus)"
                   color="var(--icon-primary)"
                 />
+                <el-icon size="18" color="var(--icon-primary)" v-else>
+                  <View />
+                </el-icon>
               </Button>
 
               <!-- 撤回 -->
@@ -199,6 +203,10 @@ const list = computed(() => {
   })
 })
 
+const isPush = (status: number) => {
+  return status == 1 || status == 5 || status == 4
+}
+
 const getPushStatus = (status: number): any => {
   if (status == 0) {
     return {
@@ -231,6 +239,18 @@ const getPushStatus = (status: number): any => {
       type: 'danger',
       text: '发布失败',
     }
+  }
+
+  if (status == 5) {
+    return {
+      type: 'danger',
+      text: '已归档',
+    }
+  }
+
+  return {
+    type: 'info',
+    text: '-',
   }
 }
 

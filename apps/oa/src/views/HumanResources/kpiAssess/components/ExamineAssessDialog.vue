@@ -19,7 +19,7 @@
         ref="container"
         v-if="detail && detail.userDetailVo"
       >
-        <div class="mt-[12px]">
+        <div class="mt-[12px] rounded-[10px] bg-(--fill-base) p-[20px]">
           <div class="flex flex-wrap items-center gap-[12px]">
             <div class="flex w-[30%] items-center">
               <div
@@ -73,14 +73,15 @@
           </div>
         </div>
 
-        <div class="mt-[12px] w-full">
+        <div class="mt-[12px] w-full overflow-hidden rounded-[10px]">
           <PerformanceFillingTable
             class="w-full"
             :rawData="tableData"
-            :status="status"
+            :status="Number(status)"
             ref="performanceFillingTableRef"
+            @score-change="handleScoreChangeCount"
           />
-          <!-- <div class="flex justify-end bg-(--fill-dark) p-[10px]">
+          <div class="flex justify-end bg-(--fill-dark) p-[10px]">
             <div>
               得分：
               <InputNumber
@@ -92,7 +93,7 @@
                 :disabled="true"
               />
             </div>
-          </div> -->
+          </div>
         </div>
 
         <!-- 评估列表 -->
@@ -103,7 +104,7 @@
         >
           <!-- 评分 -->
           <div class="flex w-full justify-between">
-            <div class="w-[100px] text-base font-bold text-(--text-primary)">
+            <div class="w-[100px] font-bold text-(--text-primary)">
               {{ leaderCommentEnum[item.kpiProcessNodeType] }}
             </div>
           </div>
@@ -364,66 +365,6 @@ const xTableRef = ref()
 
 const userScore = ref(0)
 
-// 计算总评分
-const handleScoreChange = () => {
-  let total = 0
-  classifyList.value.forEach((item: any) => {
-    if (item.children && Array.isArray(item.children)) {
-      // 分类权重
-      const weight = item.weight
-      // 分类总分
-      let classifyScore = 0
-
-      // 子节点评分
-      item.children.forEach((i: any) => {
-        if (i.weight) {
-          classifyScore += i.weight * 0.01 * i.score
-        } else {
-          classifyScore += i.score / item.children.length
-        }
-      })
-
-      if (weight) {
-        total += weight * 0.01 * classifyScore
-      }
-    }
-  })
-
-  const totalWeight = classifyList.value.reduce((acc: number, item: any) => {
-    return acc + item.weight
-  }, 0)
-
-  userScore.value = Math.round((total / totalWeight) * 100)
-}
-
-const setClassifyList = (data: any) => {
-  const _classifyList = data.map((item: any) => {
-    return {
-      ...item,
-      level: 1,
-      weight: item.weightValue,
-      children: item.indicatorTemplatesWeightVoList?.map((child: any) => {
-        let score = 0
-        let completeDescription = ''
-        if (status.value == '1') {
-          score = child.userKpiDetailIndicatorCommentVo?.score
-          completeDescription =
-            child.userKpiDetailIndicatorCommentVo?.completeDescription
-        }
-
-        return {
-          ...child,
-          level: 2,
-          weight: child.weightValue,
-          score,
-          completeDescription,
-        }
-      }),
-    }
-  })
-  classifyList.value = _classifyList
-}
-
 const setSnapshotList = (data: any) => {
   const _classifyList = data.map((item: any) => {
     return {
@@ -505,7 +446,6 @@ const selfComment = (data: any) => {
         },
       ]
     }
-
     if (
       data.userKpiDetailVo.status == '1' ||
       data.userKpiDetailVo.status == '2'
@@ -513,13 +453,24 @@ const selfComment = (data: any) => {
       detail.value['userKpiDetailPreviousList'] = [
         {
           comment: data.userKpiDetailVo.comment,
-          attachments: JSON.parse(data.userKpiDetailVo.attachments),
+          attachments: data.userKpiDetailVo.attachments
+            ? JSON.parse(data.userKpiDetailVo.attachments)
+            : [],
           kpiProcessNodeType: '0',
           kpiProcessNodeSort: data.userKpiDetailVo.kpiProcessNodeSort,
           assigneeUserId: data.userKpiDetailVo.assigneeUserId,
           fileList: getFileList(data.userKpiDetailVo.attachments),
         },
       ]
+
+      if (status.value == '1') {
+        setTimeout(() => {
+          handleScoreChangeCount()
+        }, 300)
+      }
+      if (status.value == '2') {
+        userScore.value = data.userKpiDetailVo.score
+      }
     }
 
     setTimeout(() => {
@@ -564,7 +515,9 @@ const superiorComment = (data: any) => {
 
         {
           comment: data.userKpiDetailVo.comment,
-          attachments: JSON.parse(data.userKpiDetailVo.attachments),
+          attachments: data.userKpiDetailVo.attachments
+            ? JSON.parse(data.userKpiDetailVo.attachments)
+            : [],
           kpiProcessNodeType: '1',
           kpiProcessNodeSort: data.userKpiDetailVo.kpiProcessNodeSort,
           assigneeUserId: data.userKpiDetailVo.assigneeUserId,
@@ -623,22 +576,14 @@ const leaderEditScore = () => {
 
 const loading = ref(false)
 const performanceFillingTableRef = ref()
-const handleSubmit = async (_status: '1' | '2') => {
-  // if (detail.value.userKpiDetailVo.kpiProcessNodeType != '0') {
-  //   handleLeaderSubmit(_status)
-  //   return
-  // }
-
+const handleSubmit = async (_status: '1' | '2', submitType?: 0 | 1) => {
   if (loading.value) return
   loading.value = true
   try {
     let commentWeightList: any[] = []
-    const isLeader = detail.value.userKpiDetailVo.kpiProcessNodeType == '1'
 
     // 员工提交
-    if (status.value == '0' || status.value == '1') {
-      console.log(tableData.value, 'tableData.value----')
-
+    if (status.value == '0' || status.value == '1' || status.value == '2') {
       const editKeys = tableData.value.titleList
         .map((item: any) => {
           if (item.children && !item.dataIndex) {
@@ -663,7 +608,7 @@ const handleSubmit = async (_status: '1' | '2') => {
           if (item[key]) {
             const _key = key.split('editable_')[1]
             if (key.includes('score')) {
-              editItem.score = item[`${_key}`]
+              editItem.score = item[`${_key}`] || 0
             }
 
             if (key.includes('desc')) {
@@ -689,31 +634,7 @@ const handleSubmit = async (_status: '1' | '2') => {
           }
         }
       })
-
-      console.log(commentWeightList, 'commentWeightList----121')
-      console.log(editKeys, 'editKeys----121')
     }
-
-    // if (status.value == '1' || status.value == '2') {
-    //   commentWeightList = classifyList.value
-    //     .map((item: any) => {
-    //       if (item.children && Array.isArray(item.children)) {
-    //         return item.children
-    //           .map((i: any) => ({
-    //             id: i.userKpiDetailIndicatorCommentVo.id,
-    //             templatesWeightId: i.id,
-    //             score: isLeader ? i.leaderScore : i.score,
-    //             completeDescription: i.completeDescription,
-    //             weightType: 1,
-    //           }))
-    //           .concat({
-    //             templatesWeightId: item.id,
-    //             weightType: 0,
-    //           })
-    //       }
-    //     })
-    //     .flat()
-    // }
 
     const currentDetailPreviousList =
       detail.value.userKpiDetailPreviousList[
@@ -740,22 +661,32 @@ const handleSubmit = async (_status: '1' | '2') => {
 
     query.attachmentList = [
       ...urls.map((i: any) => i.info),
-      ...currentDetailPreviousList.fileList
+      ...(currentDetailPreviousList?.fileList || [])
         .filter((i: any) => i.url)
         .map((i: any) => i.url),
     ]
 
+    if (submitType == 1) {
+      query.submitType = '1'
+    }
+
     const res = await submitKpiUserApi(query)
-    if (res.status) {
+    if (res.status && submitType != 1) {
       ElMessage.success(_status === '1' ? '保存成功' : '提交成功')
       emit('refresh')
       _visible.value = false
+    } else if (submitType == 1 && res.status) {
+      userScore.value = res.info
     }
   } catch (error) {
     console.log(error)
   } finally {
     loading.value = false
   }
+}
+
+const handleScoreChangeCount = () => {
+  handleSubmit('2', 1)
 }
 
 const tableData = ref({
@@ -771,13 +702,13 @@ onMounted(() => {
     }
 
     tableData.value = data.scoreTableVoByPerson
+    status.value = data.userKpiDetailVo.status
 
     // 员工编辑节点
     if (data.userKpiDetailVo.kpiProcessNodeType == '0') {
       selfComment(data)
     }
 
-    status.value = data.userKpiDetailVo.status
     _visible.value = true
 
     // 上级评估
@@ -786,9 +717,16 @@ onMounted(() => {
       data.userKpiDetailVo.kpiProcessNodeType == '2'
     ) {
       superiorComment(data)
+      if (status.value == '1') {
+        setTimeout(() => {
+          handleScoreChangeCount()
+        }, 300)
+      }
+      if (status.value == '2') {
+        userScore.value = data.userKpiDetailVo.score
+      }
     }
 
-    handleScoreChange()
     console.log(classifyList.value, 'classifyList----')
   })
 })
@@ -811,9 +749,6 @@ onMounted(() => {
     overflow: hidden;
     border-radius: 0 !important;
     background-color: var(--bg-page) !important;
-    .vxe-table--header {
-      border-bottom: 1px solid var(--border-dark) !important;
-    }
 
     .vxe-table--body-inner-wrapper {
       background-color: var(--bg-page) !important;
@@ -862,9 +797,9 @@ onMounted(() => {
 
 :deep(.vxe-table--render-wrapper) {
   .vxe-header--column {
-    background-color: var(--icon-regular) !important;
+    background-color: var(--fill-base) !important;
     .vxe-cell--title {
-      color: var(--fill-base) !important;
+      color: var(--text-primary) !important;
     }
   }
   .vxe-table--header-inner-wrapper {
@@ -876,6 +811,9 @@ onMounted(() => {
   .vxe-table--scroll-y-virtual {
     display: none;
   }
+}
+:deep(.vxe-table--border-line) {
+  display: none !important;
 }
 
 :deep(.vxe-cell) {

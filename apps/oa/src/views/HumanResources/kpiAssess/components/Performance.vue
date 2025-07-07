@@ -42,7 +42,7 @@
             </div>
           </template>
         </vxe-column>
-        <vxe-column field="categoryWeight" title="指标分类权重">
+        <vxe-column field="categoryWeight" title="指标分类权重" width="150">
           <template #default="{ row }">
             <div>
               <Tag
@@ -54,14 +54,18 @@
             </div>
           </template>
         </vxe-column>
-        <vxe-column field="conversionFactor" title="换算系数">
+        <vxe-column field="conversionFactor" title="换算系数" width="150">
           <template #default="{ row }">
             <div>
               {{ row.conversionFactor || '-' }}
             </div>
           </template>
         </vxe-column>
-        <vxe-column field="totalIndicatorWeight" title="总计指标权重">
+        <vxe-column
+          field="totalIndicatorWeight"
+          title="总计指标权重"
+          width="150"
+        >
           <template #default="{ row }">
             <div>
               {{ row.totalIndicatorWeight || '-' }}

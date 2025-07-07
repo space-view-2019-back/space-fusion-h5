@@ -37,7 +37,7 @@
         </template>
       </vxe-column>
 
-      <vxe-column field="desc" title="指标性质" align="left">
+      <vxe-column field="desc" title="指标性质" align="left" width="100">
         <template #default="{ row }">
           <div v-if="row.level > 1">
             <Tag type="primary" size="small">
@@ -47,7 +47,7 @@
         </template>
       </vxe-column>
 
-      <vxe-column field="desc" title="分值范围" align="left">
+      <vxe-column field="desc" title="分值范围" align="left" width="100">
         <template #default="{ row }">
           <div v-if="row.level > 1">
             {{ row.scoreMin }} - {{ row.scoreMax }}
@@ -57,7 +57,7 @@
 
       <vxe-column field="description" title="指标说明" align="left" />
 
-      <vxe-column field="weight" title="指标权重%" align="left">
+      <vxe-column field="weight" title="指标权重%" align="left" width="200">
         <template #default="{ row }">
           <div v-if="form.indicatorWeight && row.level > 1">
             <InputNumber
@@ -204,9 +204,6 @@ const handleAddKpiTemplate = (rows: any) => {
   rows.forEach((row: any) => {
     addData(row)
   })
-
-  console.log(list.value, ' list.value ----')
-  console.log(rows, ' rows.value ----')
 }
 
 const {
@@ -300,14 +297,15 @@ const handleKpiSelect = (rows: any) => {
 }
 
 // 获取分类列表
-
 onMounted(() => {
   rowDrop()
 })
 
 const handleRemove = (row: any) => {
   if (row.level < 2) {
-    list.value = list.value.filter((item: any) => item.id !== row.id)
+    classifyList.value = classifyList.value.filter(
+      (item: any) => item.id !== row.id
+    )
     searchEvent()
   } else {
     const parent = list.value.find((item: any) => item.id == row.categoryId)
@@ -325,7 +323,6 @@ const setPendingEvent = (row: any) => {
     }
 
     if (grid) {
-      const data = grid.getData()
       grid.setPendingRow(row, row.delFlag == 1)
     }
   } else {
@@ -347,6 +344,9 @@ const setClassifyList = (data: any) => {
   classifyList.value = data
   setDataLevel(classifyList.value, 1)
   searchEvent()
+  setTimeout(() => {
+    xTableRef.value?.setTreeExpand(classifyList.value, true)
+  }, 300)
 }
 
 defineExpose({

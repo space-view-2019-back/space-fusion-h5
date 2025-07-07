@@ -1,29 +1,37 @@
 <template>
   <div class="w-full">
     <vxe-grid ref="gridRef" v-bind="gridOptions">
+      <template #category="{ row }">
+        <div class="">
+          {{ row.categoryName }}
+          {{ row.categoryWeightValue ? `(${row.categoryWeightValue})` : '' }}
+        </div>
+      </template>
       <template #score="data">
         <div class="flex w-full items-center justify-center">
           <InputNumber
             v-model="data.row[`${data.column.params.userKey}`]"
-            v-if="data.row.editable_score_1"
             size="small"
             :min="data.row.scoreMin"
             :max="data.row.scoreMax"
             :controls="false"
-            :disabled="!data.row[data.column.params.userIndex] || status == '2'"
-            @change="handleScoreChange(data, $event)"
+            :disabled="
+              !data.row[data.column.params.userIndex] || String(status) == '2'
+            "
+            @change="handleScoreChange"
           />
         </div>
       </template>
       <template #desc="data">
         <div>
           <Input
-            v-if="data.row.editable_desc_1"
             v-model="data.row[`${data.column.params.userKey}`]"
             size="small"
             type="textarea"
             :autosize="{ minRows: 1, maxRows: 10 }"
-            :disabled="!data.row[data.column.params.userIndex] || status == '2'"
+            :disabled="
+              !data.row[data.column.params.userIndex] || String(status) == '2'
+            "
           />
         </div>
       </template>
@@ -49,8 +57,8 @@ import {
 
 const props = defineProps({
   status: {
-    type: String,
-    default: '0',
+    type: Number,
+    default: 0,
   },
   rawData: {
     type: Object,
@@ -63,8 +71,9 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['scoreChange'])
-const handleScoreChange = (data: any, value: any) => {
-  console.log(data, 'data----111', value)
+const handleScoreChange = () => {
+  // 提交试算
+  emit('scoreChange')
 }
 
 const gridRef = ref()
@@ -80,6 +89,12 @@ const tableData = computed(() => {
   }))
 })
 
+const titleMap = ref({
+  SELF_EVALUATION: '自评',
+  SUPERVISOR_EVALUATION: '上级评价(行政)',
+  BUS_SUPERVISOR_EVALUATION: '上级评价(业务)',
+  ASSESS_USER_ID: '指定人',
+})
 // 动态生成列配置
 const generateColumns = (titleList: any) => {
   const columns: any[] = []
@@ -87,9 +102,15 @@ const generateColumns = (titleList: any) => {
   let userIndex = 0
   titleList.forEach((title: any) => {
     if (title.children && title.children.length > 0) {
+      let _title = title.title
+      if (_title.includes('(')) {
+        let key = _title.split('(')[0]
+        // @ts-ignore
+        _title = titleMap.value[key] + ' ' + _title.split(key)[1]
+      }
       // 父级列
       const parentColumn: any = {
-        title: title.title,
+        title: _title,
         children: [],
       }
 
@@ -162,6 +183,8 @@ const generateColumns = (titleList: any) => {
       if (title.title == '指标分类') {
         // @ts-ignore
         column.width = 150
+        // @ts-ignore
+        column.slots = { default: 'category' }
       }
 
       if (!title.title.includes('附件') && !title.title.includes('权重ID')) {
@@ -170,7 +193,7 @@ const generateColumns = (titleList: any) => {
     }
   })
 
-  console.log(columns, 'columns--')
+  console.log(columns, '-------------1--------------------')
 
   return columns
 }
@@ -230,7 +253,7 @@ const gridOptions = computed(() => {
     columns: generateColumns(props.rawData.titleList),
     border: true,
     stripe: true,
-    height: 600,
+    height: tableData.value.length > 1 ? 600 : 350,
     Align: 'center',
     mergeCells: mergeCells.value,
     rowConfig: {

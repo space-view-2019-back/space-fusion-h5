@@ -67,10 +67,17 @@
             </div>
           </template>
         </vxe-column>
-        <vxe-column field="leaderName" title="上级领导">
+        <vxe-column field="parentId" title="上级领导">
           <template #default="{ row }">
-            <div class="text-center" v-if="row.leaderName">
-              <div>{{ row.leaderName || '-' }}</div>
+            <div class="text-center" v-if="row.parentId">
+              <Tag
+                type="primary"
+                size="small"
+                effect="plain"
+                class="cursor-pointer"
+              >
+                {{ Profile.userNicknameMap[row.parentId] || '-' }}
+              </Tag>
             </div>
             <div class="text-center" v-else>
               <Tag
@@ -86,10 +93,17 @@
           </template>
         </vxe-column>
 
-        <vxe-column field="leaderName" title="业务领导">
+        <vxe-column field="buParentId" title="业务领导">
           <template #default="{ row }">
-            <div class="text-center" v-if="row.buLeaderName">
-              <div>{{ row.buLeaderName || '-' }}</div>
+            <div class="text-center" v-if="row.buParentId">
+              <Tag
+                type="primary"
+                size="small"
+                effect="plain"
+                class="cursor-pointer"
+              >
+                {{ Profile.userNicknameMap[row.buParentId] || '-' }}
+              </Tag>
             </div>
             <div class="text-center" v-else>
               <Tag
@@ -300,8 +314,8 @@ const getList = async () => {
     tableData.value = res.info.map((item) => {
       const data: any = {
         ...item,
-        parentId: '',
-        buParentId: '',
+        parentId: item.parentId || '',
+        buParentId: item.buParentId || '',
       }
 
       if (item.userExt && typeof item.userExt === 'object') {

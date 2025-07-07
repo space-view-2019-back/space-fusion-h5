@@ -46,12 +46,21 @@ export const listIndicatorTemplatePageApi = (data: { name?: string }) => {
 }
 
 // 获取模板详情
-export const getTemplateDetailApi = (id: string | number) => {
+export const getTemplateDetailApi = (
+  id: string | number,
+  needAllData?: boolean
+) => {
+  const data: any = {
+    id,
+  }
+
+  if (needAllData) {
+    data.needAllData = true
+  }
+
   return axios.postJson<any>(
     `/oa-official-manage/kpiInd/listIndicatorTemplatePageAllVisit`,
-    {
-      id,
-    }
+    data
   )
 }
 
@@ -269,6 +278,7 @@ export interface SubmitKpiUserApiData {
   attachmentList?: string[]
   commentWeightList: CommentWeightList[]
   status: '0' | '1' | '2' | '3' // 0: 初始化 1: 草稿 2: 已评分 3: 撤回
+  submitType?: '0' | '1' // 0: 评分 1: 试算
 }
 export const submitKpiUserApi = (data: SubmitKpiUserApiData) => {
   return axios.postJson<any>(`/oa-official-manage/kpiUser/submit`, data)

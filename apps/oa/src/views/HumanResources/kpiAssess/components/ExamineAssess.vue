@@ -38,14 +38,14 @@
       >
         <vxe-column type="seq" width="80" title="序号" />
         <vxe-column field="planName" title="考核名称" />
-        <vxe-column field="examUserId" title="考核人">
+        <vxe-column field="examUserId" title="考核人" width="250">
           <template #default="{ row }">
             <Tag type="primary" size="small" effect="plain">
               {{ KpiInd.userNicknameMap[row.examUserId] || '-' }}
             </Tag>
           </template>
         </vxe-column>
-        <vxe-column field="kpiProcessNodeType" title="考核节点">
+        <vxe-column field="kpiProcessNodeType" title="考核节点" width="100">
           <template #default="{ row }">
             <Tag type="primary" size="small" effect="plain">
               {{ getKpiProcessNodeType(row) }}
@@ -53,8 +53,8 @@
           </template>
         </vxe-column>
 
-        <vxe-column field="period" title="考核期" />
-        <vxe-column field="score" title="得分">
+        <vxe-column field="period" title="考核期" width="100" />
+        <vxe-column field="score" title="得分" width="100">
           <template #default="{ row }">
             <Tag type="primary" size="small" effect="plain" v-if="row.score">
               {{ row.score }}
@@ -62,7 +62,7 @@
             <span v-else>-</span>
           </template>
         </vxe-column>
-        <vxe-column field="deptList" title="评估时间">
+        <vxe-column field="deptList" title="评估时间" width="300">
           <template #default="{ row }">
             <div class="flex items-center justify-center gap-[10px]">
               <div class="leading-[12px]">{{ row.commentStartDate }}</div>
@@ -72,7 +72,7 @@
           </template>
         </vxe-column>
 
-        <vxe-column field="deptList" title="评估状态">
+        <vxe-column field="deptList" title="评估状态" width="100">
           <template #default="{ row }">
             <div class="flex items-center justify-center gap-[10px]">
               <Tag

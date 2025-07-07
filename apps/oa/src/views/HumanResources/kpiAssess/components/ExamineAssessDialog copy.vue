@@ -710,7 +710,9 @@ const superiorComment = (data: any) => {
 
         {
           comment: data.userKpiDetailVo.comment,
-          attachments: JSON.parse(data.userKpiDetailVo.attachments),
+          attachments: data.userKpiDetailVo.attachments
+            ? JSON.parse(data.userKpiDetailVo.attachments)
+            : [],
           kpiProcessNodeType: '1',
           kpiProcessNodeSort: data.userKpiDetailVo.kpiProcessNodeSort,
           assigneeUserId: data.userKpiDetailVo.assigneeUserId,

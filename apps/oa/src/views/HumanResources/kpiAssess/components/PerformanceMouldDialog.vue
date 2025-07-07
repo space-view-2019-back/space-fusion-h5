@@ -159,7 +159,6 @@ import {
 
 import { getLevelDictListApi } from '@/api/exam'
 import { saveTemplateApi } from '@/api/kpiInd'
-import { listIndicatorTemplatePageApi } from '@/api/kpiInd'
 import { useAppStore } from '@/store/modules/app'
 import { useKpiIndStore } from '@/store/modules/kpiInd'
 import eventbus from '@/utils/eventbus'
@@ -362,11 +361,6 @@ const handleConfirm = async () => {
     }
   }
 
-  console.log(
-    performanceTableRef.value.classifyList,
-    'performanceTableRef.value.classifyList'
-  )
-
   // 单个分类指标权重之和为100%
   const weightList = performanceTableRef.value.classifyList.map((item: any) => {
     const weight = getWeight(item)
@@ -481,7 +475,6 @@ const setSyncData = (data: any) => {
           }
         }
       )
-      console.log(_classifyList, '_classifyList---')
 
       performanceTableRef.value.setClassifyList(_classifyList)
     }

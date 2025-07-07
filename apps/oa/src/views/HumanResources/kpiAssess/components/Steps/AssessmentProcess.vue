@@ -297,6 +297,13 @@ const handleSubmit = () => {
           }),
         }
 
+        // 权重任意一个不能为空
+        const weight = data.examPlanDetails.some((item) => !item.weight)
+        if (weight) {
+          ElMessage.warning('权重不能为空')
+          return
+        }
+
         // @ts-ignore
         if (!data.id) {
           // @ts-ignore

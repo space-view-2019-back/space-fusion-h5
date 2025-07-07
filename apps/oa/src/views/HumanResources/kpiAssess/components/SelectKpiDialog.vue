@@ -173,8 +173,8 @@ const getList = async () => {
   const res = await getKpiIndListApi({
     categoryId: props.selectKpi.refId || props.selectKpi.id,
     name: name.value,
-    pageNum: 1,
-    pageSize: 10000,
+    current: 1,
+    size: 10000,
   })
 
   console.log(res, ' res ----')

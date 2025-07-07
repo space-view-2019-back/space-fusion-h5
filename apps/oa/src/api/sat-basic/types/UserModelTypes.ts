@@ -272,6 +272,8 @@ export interface getUserListRES {
   label: string
   value: string
   userExt?: UserExt
+  parentId?: string
+  buParentId?: string
 }
 
 export interface UserExt {

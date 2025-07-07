@@ -310,6 +310,10 @@ const showDrawer = ref(false)
 
 watch(_visible, (newVal) => {
   emit('update:visible', newVal)
+  if (!newVal) {
+    isSearching.value = false
+    searchResults.value = []
+  }
 })
 
 watch([() => props.visible], () => {

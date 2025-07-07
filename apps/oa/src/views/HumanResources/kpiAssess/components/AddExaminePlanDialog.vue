@@ -25,9 +25,7 @@
                   class="flex cursor-pointer items-center select-none"
                   @click="handleStepClick(0)"
                 >
-                  <div class="text-sm text-(--text-primary)">
-                    填写基本信息1111
-                  </div>
+                  <div class="text-sm text-(--text-primary)">填写基本信息</div>
                 </div>
               </template>
             </Step>
@@ -136,6 +134,8 @@ const _visible = ref(props.visible)
 watch(_visible, (newVal) => {
   emit('update:visible', newVal)
   if (!newVal) {
+    syncData.value = {}
+    stepsActive.value = 0
     emit('refresh')
   }
 })
@@ -146,7 +146,7 @@ watch([() => props.visible], () => {
 
 const stepsActive = ref(0)
 const submitText = computed(() => {
-  if (syncData.value?.pushStatus == 1 && stepsActive.value == 2) {
+  if (isPush.value && stepsActive.value == 2) {
     return '关闭'
   }
 
@@ -201,7 +201,7 @@ const handleSubmit = () => {
   }
 
   // 已发布节点直接下一步
-  if (syncData.value?.pushStatus == 1) {
+  if (isPush.value) {
     stepsActive.value = stepsActive.value + 1
     return
   }
@@ -243,8 +243,10 @@ const handleAssessmentProcessSubmit = () => {
 
 const syncData = ref()
 const getCheckPeriod = (period: string) => {
-  if (period.includes('月')) {
+  if (period.includes('月') && period.includes('-')) {
     return period.split('-')[1].split('月')[0]
+  } else if (period.includes('月')) {
+    return period.split('年')[1].split('月')[0]
   }
   return period.split('-')[1].split('季度')[0]
 }
@@ -258,11 +260,11 @@ const initForm = (row: any) => {
         period: row.period, // 考核期
         examStartDate: row.examStartDate, // 考核开始时间
         examEndDate: row.examEndDate, // 考核结束时间
-        ownerIds: JSON.parse(row.ownerIds), // 计划负责人
+        ownerIds: row.ownerIds ? JSON.parse(row.ownerIds) : [], // 计划负责人
         time: [row.examStartDate, row.examEndDate], // 考核期时间
-        year: row.period.split('年')[0], // 考核期年份 默认今年
-        checkType: row.period.includes('月') ? '1' : '2', // 考核类型
-        checkPeriod: getCheckPeriod(row.period), // 考核期限
+        year: row.period?.split('年')[0] || '', // 考核期年份 默认今年
+        checkType: row.period?.includes('月') ? '1' : '2', // 考核类型
+        checkPeriod: getCheckPeriod(row.period) || '', // 考核期限
       })
     }
 
@@ -300,7 +302,11 @@ const initForm = (row: any) => {
 }
 
 const isPush = computed(() => {
-  return syncData.value?.pushStatus == 1
+  return (
+    syncData.value?.pushStatus == 1 ||
+    syncData.value?.pushStatus == 5 ||
+    syncData.value?.pushStatus == 4
+  )
 })
 
 onMounted(() => {
