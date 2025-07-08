@@ -383,7 +383,7 @@ const handleConfirm = async () => {
           delFlag: child.delFlag || 0,
         }
 
-        if (!_child.id) {
+        if (!_child.id || _child.id == _child.refId) {
           // @ts-ignore
           delete _child.id
         }
@@ -392,7 +392,7 @@ const handleConfirm = async () => {
       }),
     }
 
-    if (!_item.id) {
+    if (!_item.id || _item.id == _item.refId) {
       // @ts-ignore
       delete _item.id
     }

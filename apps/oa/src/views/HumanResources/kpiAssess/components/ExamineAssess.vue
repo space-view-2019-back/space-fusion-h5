@@ -90,23 +90,24 @@
           <template #default="{ row }">
             <div class="btns">
               <Button
+                type="success"
+                size="small"
+                text
+                class="!p-[5px]"
+                v-if="getKpiType(row.status) == '已评估'"
+                @click="handleEdit(row)"
+              >
+                <span>查看</span>
+              </Button>
+              <Button
                 type="primary"
                 size="small"
                 text
                 class="!p-[5px]"
+                v-else
                 @click="handleEdit(row)"
               >
-                编辑
-              </Button>
-
-              <Button
-                type="warning"
-                size="small"
-                text
-                class="!p-[5px]"
-                @click="handleArchive(row)"
-              >
-                归档
+                <span>编辑</span>
               </Button>
             </div>
           </template>
@@ -117,16 +118,6 @@
     <ExamineAssessDialog
       v-model:visible="addIndicatorDialogVisible"
       @refresh="getList"
-    />
-
-    <ConfirmDialog
-      v-model:visible="confirmDialogVisible"
-      :confirm-text="`确定`"
-      :title="`确定归档【${deleteData?.planName}】吗？`"
-      :confirm-type="`danger`"
-      @confirm="archive"
-      :loading="deleteLoading"
-      append-to-body
     />
   </div>
 </template>

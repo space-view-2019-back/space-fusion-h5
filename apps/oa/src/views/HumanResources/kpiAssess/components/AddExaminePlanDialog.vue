@@ -243,6 +243,10 @@ const handleAssessmentProcessSubmit = () => {
 
 const syncData = ref()
 const getCheckPeriod = (period: string) => {
+  if (!period) {
+    return ''
+  }
+
   if (period.includes('月') && period.includes('-')) {
     return period.split('-')[1].split('月')[0]
   } else if (period.includes('月')) {

@@ -76,36 +76,48 @@
           <template #default="{ row }">
             <div class="btns">
               <Button
-                type="info"
+                type="primary"
                 size="small"
                 text
                 class="!p-[5px]"
+                v-if="!isPush(row.pushStatus)"
                 @click="handleEdit(row)"
               >
-                <svg-icon
-                  icon-class="edit"
-                  size="22"
-                  v-if="!isPush(row.pushStatus)"
-                  color="var(--icon-primary)"
-                />
-                <el-icon size="18" color="var(--icon-primary)" v-else>
-                  <View />
-                </el-icon>
+                <span>编辑</span>
+              </Button>
+
+              <Button
+                type="success"
+                size="small"
+                text
+                class="!p-[5px]"
+                v-else
+                @click="handleEdit(row)"
+              >
+                <span>查看</span>
               </Button>
 
               <!-- 撤回 -->
               <Button
-                type="info"
+                type="danger"
                 size="small"
+                v-if="row.pushStatus == 1"
                 text
                 class="!p-[5px]"
                 @click="handleWithdraw(row)"
               >
-                <svg-icon
-                  icon-class="撤回"
-                  size="14"
-                  color="var(--icon-primary)"
-                />
+                撤回
+              </Button>
+
+              <Button
+                type="warning"
+                size="small"
+                text
+                class="!p-[5px]"
+                v-if="row.pushStatus != 5"
+                @click="handleArchive(row)"
+              >
+                归档
               </Button>
             </div>
           </template>
@@ -121,21 +133,21 @@
     />
 
     <ConfirmDialog
-      v-model:visible="confirmDialogVisible"
-      :confirm-text="`确定`"
-      :title="`确定删除【${deleteData?.name}】吗？`"
-      :confirm-type="`danger`"
-      @confirm="QuestionBankDelete"
-      :loading="deleteLoading"
-      append-to-body
-    />
-
-    <ConfirmDialog
       v-model:visible="withdrawDialogVisible"
       :confirm-text="`确定`"
       :title="`确定撤回【${withdrawData?.name}】吗？`"
       :confirm-type="`warning`"
       @confirm="withdraw"
+      :loading="deleteLoading"
+      append-to-body
+    />
+
+    <ConfirmDialog
+      v-model:visible="confirmDialogVisible"
+      :confirm-text="`确定`"
+      :title="`确定归档【${deleteData?.name}】吗？`"
+      :confirm-type="`danger`"
+      @confirm="archive"
       :loading="deleteLoading"
       append-to-body
     />
@@ -171,7 +183,11 @@ import {
   getLevelDictListApi,
   updateExamQuestionBankStatusApi,
 } from '@/api/exam'
-import { examPlanListPageApi, examPlanWithdrawApi } from '@/api/kpiInd'
+import {
+  archiveKpiExaminePlanApi,
+  examPlanListPageApi,
+  examPlanWithdrawApi,
+} from '@/api/kpiInd'
 import { useExamStore } from '@/store/modules/exam'
 import { useKpiIndStore } from '@/store/modules/kpiInd'
 import { useUserStore } from '@/store/modules/user'
@@ -202,6 +218,24 @@ const list = computed(() => {
     }
   })
 })
+
+const deleteData = ref()
+const deleteLoading = ref(false)
+const handleArchive = (row: any) => {
+  deleteData.value = row
+  confirmDialogVisible.value = true
+}
+
+const archive = async () => {
+  deleteLoading.value = true
+  const res = await archiveKpiExaminePlanApi(deleteData.value.id)
+  if (res.status) {
+    confirmDialogVisible.value = false
+    ElMessage.success('归档成功')
+    getList()
+  }
+  deleteLoading.value = false
+}
 
 const isPush = (status: number) => {
   return status == 1 || status == 5 || status == 4
@@ -243,7 +277,7 @@ const getPushStatus = (status: number): any => {
 
   if (status == 5) {
     return {
-      type: 'danger',
+      type: 'success',
       text: '已归档',
     }
   }
@@ -340,34 +374,6 @@ const handleAddQuestion = (row: any) => {
 }
 
 const confirmDialogVisible = ref(false)
-const deleteData = ref()
-const handleDelete = (row: any) => {
-  deleteData.value = row
-  confirmDialogVisible.value = true
-}
-
-const deleteLoading = ref(false)
-const QuestionBankDelete = async () => {
-  deleteLoading.value = true
-  await deleteExamQuestionBankApi(deleteData.value.id)
-  deleteLoading.value = false
-  confirmDialogVisible.value = false
-  ElMessage.success('删除成功')
-  getList()
-}
-
-const handleSwitchStatus = async (row: any) => {
-  // const res = await updateExamQuestionBankStatusApi({
-  //   id: row.id,
-  //   status: row.status,
-  // })
-  // if (res.status) {
-  //   ElMessage.success(row.status ? '启用成功' : '禁用成功')
-  //   getList()
-  // } else {
-  //   ElMessage.error('操作失败')
-  // }
-}
 
 watch(
   [() => select.value, () => search.value],

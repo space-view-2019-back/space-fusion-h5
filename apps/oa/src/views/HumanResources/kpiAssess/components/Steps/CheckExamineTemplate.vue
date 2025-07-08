@@ -324,7 +324,7 @@
       <vxe-table
         ref="xTableRef"
         show-overflow
-        :height="height - 400"
+        :height="height - 200"
         :data="classifyList"
         border="none"
         align="center"
@@ -533,7 +533,7 @@ const handleTemplateDetail = (row: any) => {
   currentRow.value = row
   showSelectTemplateDialog.value = true
   nextTick(() => {
-    getKpiTemplateList()
+    getKpiTemplateList('detail')
   })
 }
 
@@ -558,6 +558,8 @@ const rowStyle: VxeTablePropTypes.RowStyle<any> = ({ row }) => {
 
 const templateDetailDialogVisible = ref(false)
 const classifyList = ref<any[]>([])
+const xTableRef = ref<any>()
+
 const showTemplateDetail = async (data: any) => {
   console.log(data)
   templateDetailDialogVisible.value = true
@@ -581,6 +583,10 @@ const showTemplateDetail = async (data: any) => {
           }
         })
       classifyList.value = _classifyList
+
+      setTimeout(() => {
+        xTableRef.value?.setAllTreeExpand(true)
+      }, 200)
     })
   }
 }
@@ -660,12 +666,12 @@ const handleSubmitRange = () => {
 
 const kpiTemplateList = ref<any[]>([])
 const loading = ref(false)
-const getKpiTemplateList = async () => {
+const getKpiTemplateList = async (type?: string) => {
   loading.value = true
   try {
     const res = await listIndicatorTemplatePageApi({
       name: '',
-      needAllData: true,
+      needAllData: type ? false : true,
     })
     if (res.status) {
       kpiTemplateList.value = res.info.records

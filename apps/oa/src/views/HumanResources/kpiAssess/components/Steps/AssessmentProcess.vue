@@ -276,7 +276,7 @@ const handleSubmit = () => {
               id: item.id,
               sort: index + 1,
               nodeType: item.nodeType,
-              weight: item.weight,
+              weight: item.weight || 0,
             }
 
             if (!_data.id || String(_data.id).includes('row')) {
@@ -298,12 +298,13 @@ const handleSubmit = () => {
         }
 
         // 权重任意一个不能为空
-        const weight = data.examPlanDetails.some((item) => !item.weight)
+        const weight = data.examPlanDetails.some(
+          (item) => !item.weight && item.nodeType != '0'
+        )
         if (weight) {
           ElMessage.warning('权重不能为空')
           return
         }
-
         // @ts-ignore
         if (!data.id) {
           // @ts-ignore

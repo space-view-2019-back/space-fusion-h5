@@ -75,6 +75,7 @@
                 size="small"
                 effect="plain"
                 class="cursor-pointer"
+                @click="handleLeader(row, '1')"
               >
                 {{ Profile.userNicknameMap[row.parentId] || '-' }}
               </Tag>
@@ -101,6 +102,7 @@
                 size="small"
                 effect="plain"
                 class="cursor-pointer"
+                @click="handleLeader(row, '2')"
               >
                 {{ Profile.userNicknameMap[row.buParentId] || '-' }}
               </Tag>
@@ -366,7 +368,11 @@ const setParenType = ref<'1' | '2'>('1')
 const handleLeader = (row: any, type: '1' | '2') => {
   setParenType.value = type
   currentUserId.value = row.id
-  leaderId.value = row.leaderId
+  if (type === '1') {
+    leaderId.value = row.parentId
+  } else {
+    leaderId.value = row.buParentId
+  }
   showLeaderSelect.value = true
 }
 
