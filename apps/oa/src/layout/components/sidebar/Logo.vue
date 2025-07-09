@@ -93,8 +93,7 @@ const changeSystem = async (app: SystemVo) => {
   const systemUrl = app.url
   const systemId = app.id as string
   const token = getToken()!
-  const appEnv = import.meta.env.VITE_APP_ENV
-  if (appEnv === 'development') {
+  if (import.meta.env.DEV) {
     let href = ''
     if (app.sysCode === 'oa') {
       href = `${import.meta.env.VITE_OA_URL}/sf-oa/#/?token=${encodeURIComponent(token)}&systemId=${systemId}`

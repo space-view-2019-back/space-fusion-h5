@@ -51,10 +51,9 @@ export function setupPermission() {
    * 开发环境centerUrl为import.meta.env.VITE_AUTH_CENTER_URL
    * 生产环境centerUrl为window.location.origin
    */
-  const centerUrl =
-    import.meta.env.VITE_APP_ENV === 'production'
-      ? window.location.origin
-      : import.meta.env.VITE_AUTH_CENTER_URL
+  const centerUrl = import.meta.env.PROD
+    ? window.location.origin
+    : import.meta.env.VITE_AUTH_CENTER_URL
 
   router.beforeEach(async (to, from, next) => {
     NProgress.start()

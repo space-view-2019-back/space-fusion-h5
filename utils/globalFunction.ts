@@ -76,3 +76,12 @@ export function isMobileDevice(): boolean {
   }
   return false
 }
+
+/**
+ * 判断是否为IP地址
+ */
+export const isIPAddress = (hostname?: string): boolean => {
+  const ipv4Regex = /^(\d{1,3}\.){3}\d{1,3}$/
+
+  return ipv4Regex.test(hostname || window.location.hostname)
+}
