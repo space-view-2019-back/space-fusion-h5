@@ -68,6 +68,7 @@ const emit = defineEmits<{
 const isEditing = ref(false)
 const inputRef = ref<any>(null)
 const localValue = ref(props.modelValue)
+const originalValue = ref(props.modelValue)
 
 watchEffect(() => {
   localValue.value = props.modelValue
@@ -78,6 +79,7 @@ const displayText = computed(() => localValue.value || props.placeholder)
 const startEditing = () => {
   isEditing.value = true
   localValue.value = props.modelValue
+  originalValue.value = props.modelValue
   setTimeout(() => {
     inputRef.value?.focus()
   })
@@ -97,8 +99,10 @@ watch(
 
 const saveChanges = () => {
   isEditing.value = false
-  emit('update:modelValue', localValue.value)
-  emit('save', localValue.value, props.id, props.field)
+  if (localValue.value !== originalValue.value) {
+    emit('update:modelValue', localValue.value)
+    emit('save', localValue.value, props.id, props.field)
+  }
 }
 
 const handleKeydown = (event: Event | KeyboardEvent) => {

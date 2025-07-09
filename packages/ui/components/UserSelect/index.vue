@@ -181,13 +181,12 @@
             已选择用户 {{ getUserLength ? `(${getUserLength})` : '' }}：
           </h4>
           <div class="tags-container">
-            <span v-for="(item, index) in selectedItems" :key="index">
+            <span v-for="(item, index) in displayedSelectedItems" :key="index">
               <Tag
                 :closable="
                   !disabled && defaultUser && !defaultUser.includes(item.value)
                 "
                 @close="removeSelected(item)"
-                v-if="!item.children"
                 class="selected-tag"
               >
                 {{ item.label }}
@@ -225,11 +224,11 @@
         </template>
         <div class="drawer-user-list">
           <div
-            v-for="(item, index) in selectedItems"
+            v-for="(item, index) in displayedSelectedItems"
             :key="index"
             class="user-item"
           >
-            <div class="user-info" v-if="!item.children">
+            <div class="user-info">
               <Avatar
                 :size="36"
                 :src="item.key"
@@ -247,10 +246,7 @@
               size="small"
               @click="removeSelected(item)"
               v-if="
-                !item.children &&
-                !disabled &&
-                defaultUser &&
-                !defaultUser.includes(item.value)
+                !disabled && defaultUser && !defaultUser.includes(item.value)
               "
             >
               移除
@@ -293,11 +289,27 @@ const props = defineProps<{
   modelValue: any
   disabled?: boolean
   defaultUser?: string[]
+  /**
+   * 如果为true，
+   * 则在勾选部门的时候，如果当前部门是全选状态，不再显示已选择用户（selectedItems）的具体人名，只显示部门名称；
+   * 如果部门是半选状态，则不显示该部门，只显示已选择的当前部门下的用户的具体人名；
+   * 如果部门是未选状态，则既不显示该部门，也不显示已选择的当前部门下的用户的具体人名；
+   * eg: 如果部门1是全选，部门2是半选，部门3是未选，则显示部门1的部门名称+部门2的已选用户（不显示部门2名称）
+   */
+  showDepartment?: boolean
 }>()
 
 const emit = defineEmits<{
   (e: 'update:visible', visible: boolean): void
   (e: 'update:modelValue', modelValue: any): void
+  (
+    e: 'get-selected-items',
+    items: {
+      userIds: string[]
+      departmentIds: string[]
+      sum: number
+    }
+  ): void
 }>()
 
 const _visible = ref(props.visible)
@@ -305,6 +317,10 @@ const showDrawer = ref(false)
 
 watch(_visible, (newVal) => {
   emit('update:visible', newVal)
+})
+
+onMounted(() => {
+  initSelectedItems()
 })
 
 watch([() => props.visible], () => {
@@ -319,7 +335,99 @@ watch([() => props.visible], () => {
 })
 
 const getUserLength = computed(() => {
+  // 始终返回实际选择的用户数量（不包括部门）
   return selectedItems.value.filter((item) => !item.children).length
+})
+
+defineExpose({
+  getUserLength,
+})
+
+// 判断部门是否全选状态
+const isDepartmentFullySelected = (department: any) => {
+  if (!department.children || department.children.length === 0) return false
+
+  const allChildValues = getAllChildValues(department).filter(
+    (val) => val !== department.value
+  )
+  return allChildValues.every((val) => selectedValues.value?.includes(val))
+}
+
+// 判断部门是否半选状态
+const isDepartmentPartiallySelected = (department: any) => {
+  if (!department.children || department.children.length === 0) return false
+
+  const allChildValues = getAllChildValues(department).filter(
+    (val) => val !== department.value
+  )
+  const selectedChildCount = allChildValues.filter((val) =>
+    selectedValues.value?.includes(val)
+  ).length
+
+  return selectedChildCount > 0 && selectedChildCount < allChildValues.length
+}
+
+// 获取部门下已选择的用户
+const getSelectedUsersInDepartment = (department: any) => {
+  if (!department.children || department.children.length === 0) return []
+
+  const allChildItems = getAllChildItems(department).filter(
+    (item) => item.value !== department.value
+  )
+  return allChildItems.filter((item) =>
+    selectedValues.value?.includes(item.value)
+  )
+}
+
+// 根据showDepartment属性计算要显示的已选择项
+const displayedSelectedItems = computed(() => {
+  if (!props.showDepartment) {
+    // 如果showDepartment为false或undefined，只显示用户，不显示部门
+    return selectedItems.value.filter((item) => !item.children)
+  }
+
+  // 如果showDepartment为true，按照特殊规则显示
+  const result: any[] = []
+  const processedDepartments = new Set<string>()
+  const processedUsers = new Set<string>()
+
+  // 首先处理所有部门
+  const departments = selectedItems.value.filter(
+    (item) => item.children && item.children.length > 0
+  )
+
+  for (const department of departments) {
+    if (processedDepartments.has(department.value)) continue
+
+    if (isDepartmentFullySelected(department)) {
+      // 全选状态：只显示部门名称
+      result.push(department)
+      processedDepartments.add(department.value)
+
+      // 标记该部门下的所有用户为已处理
+      const allChildItems = getAllChildItems(department).filter(
+        (item) => item.value !== department.value
+      )
+      allChildItems.forEach((item) => processedUsers.add(item.value))
+    } else if (isDepartmentPartiallySelected(department)) {
+      // 半选状态：只显示该部门下已选择的用户
+      const selectedUsers = getSelectedUsersInDepartment(department)
+      result.push(...selectedUsers)
+      processedDepartments.add(department.value)
+
+      // 标记这些用户为已处理
+      selectedUsers.forEach((user) => processedUsers.add(user.value))
+    }
+    // 未选状态：什么都不显示
+  }
+
+  // 然后处理剩余的用户（不属于任何已处理部门的用户）
+  const remainingUsers = selectedItems.value.filter(
+    (item) => !item.children && !processedUsers.has(item.value)
+  )
+  result.push(...remainingUsers)
+
+  return result
 })
 
 const initSelectedItems = () => {
@@ -397,17 +505,42 @@ const selectedItems = ref<any[]>([])
 watch(
   [() => selectedItems.value],
   () => {
+    const _selectedItems = displayedSelectedItems.value
     if (Array.isArray(props.modelValue)) {
-      emit(
-        'update:modelValue',
-        selectedItems.value
-          .filter((item) => !item.children)
-          .map((item) => item.value)
-      )
+      if (props.showDepartment) {
+        emit(
+          'update:modelValue',
+          _selectedItems.map((item) => item.value)
+        )
+      } else {
+        emit(
+          'update:modelValue',
+          _selectedItems
+            .filter((item) => !item.children)
+            .map((item) => item.value)
+        )
+      }
     } else if (typeof props.modelValue === 'string' || !props.modelValue) {
-      emit('update:modelValue', selectedItems.value[0]?.value)
+      emit('update:modelValue', _selectedItems[0]?.value)
     } else {
-      emit('update:modelValue', selectedItems.value)
+      emit('update:modelValue', _selectedItems)
+    }
+    // 如果showDepartment为true，则获取部门和用户列表
+    if (props.showDepartment) {
+      const userIds: string[] = []
+      const departmentIds: string[] = []
+      _selectedItems.forEach((item) => {
+        if (item.children) {
+          departmentIds.push(item.value)
+        } else {
+          userIds.push(item.value)
+        }
+      })
+      emit('get-selected-items', {
+        userIds: userIds,
+        departmentIds: departmentIds,
+        sum: getUserLength.value,
+      })
     }
   },
   {
@@ -724,7 +857,7 @@ const loadOptions = async () => {
 }
 
 const getSelectedInfo = () => {
-  const names = selectedItems.value.map((item) => item.label).join(',')
+  const names = displayedSelectedItems.value.map((item) => item.label).join(',')
 
   if (names.length > 20) {
     return names.slice(0, 20) + '...'
