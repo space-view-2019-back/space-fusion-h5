@@ -183,8 +183,7 @@ const handleSelectSystem = async (app: SystemVo) => {
   const systemUrl = app.url
   const systemId = app.id as string
   const token = getToken()!
-  const appEnv = import.meta.env.VITE_APP_ENV
-  if (appEnv === 'development') {
+  if (import.meta.env.DEV) {
     let href = ''
     if (app.sysCode === 'oa') {
       // href = `http://localhost:5173/sf-oa/#/?token=${encodeURIComponent(token)}&systemId=${systemId}`
@@ -193,7 +192,6 @@ const handleSelectSystem = async (app: SystemVo) => {
       href = `${import.meta.env.VITE_INSIGHT_URL}/sf-insight/#/?token=${encodeURIComponent(token)}&systemId=${systemId}`
     }
     window.location.href = href
-    console.log('href', href)
   } else {
     window.location.href = `${systemUrl}/#/?token=${encodeURIComponent(token)}&systemId=${systemId}`
   }

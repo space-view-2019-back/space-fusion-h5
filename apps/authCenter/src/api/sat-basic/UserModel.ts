@@ -182,3 +182,16 @@ export const loginByTokenApi = (authCode: string) => {
     {}
   )
 }
+
+/**
+ * 人机校验
+ * @param mobile 手机号
+ * @param googleResponse 人机校验码，传入任意长度为6的字符串即可
+ * @returns
+ */
+export const reCaptchaSmApi = (mobile: string, googleResponse: string) => {
+  return axios.postJson<string>(`/space-fusion-basic/user/reCaptchaSm`, {
+    mobile,
+    googleResponse,
+  })
+}
