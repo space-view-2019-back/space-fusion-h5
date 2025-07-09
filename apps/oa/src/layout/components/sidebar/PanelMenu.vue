@@ -160,7 +160,7 @@ const setCurrent = (parent: AuthMenuItem, child: Resource, isJump: boolean) => {
           @click="setCurrent(item, child, true)"
           :class="{ 'active-grouping-item': currentItem.name == child.name }"
         >
-          <div class="ml-[38px] text-xs tracking-wider">
+          <div class="ml-[48px] text-xs tracking-wider">
             {{ child.name }}
           </div>
         </div>

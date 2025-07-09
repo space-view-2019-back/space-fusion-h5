@@ -16,12 +16,7 @@
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-[10px]">
             <Button size="small" @click="addEvent">
-              <svg-icon
-                icon-class="add"
-                size="12"
-                color="var(--icon-regular)"
-                class="cursor-pointer"
-              />
+              <svg-icon icon-class="add" size="12" />
               <span class="ml-[4px]">新增分类</span>
             </Button>
             <div>
@@ -301,8 +296,11 @@ const handleTableLoaded = () => {
 }
 
 :deep(.vxe-table--render-wrapper) {
-  .vxe-header--column {
+  .vxe-table--header-wrapper {
     background-color: transparent !important;
+    .vxe-header--column {
+      background-color: var(--bg-page) !important;
+    }
   }
   .vxe-table--scroll-y-virtual {
     display: none;

@@ -1,0 +1,116 @@
+<template>
+  <div
+    v-if="data.id"
+    class="course-card group relative flex h-[180px] w-full cursor-pointer flex-col rounded-[8px] border border-(--border-dark) bg-(--fill-dark) p-[16px] shadow-sm transition-all duration-200 hover:shadow-md"
+    :class="{ 'readonly-hover mt-[4px]': readonly }"
+  >
+    <!-- 课程标题 -->
+    <div class="mb-[12px] line-clamp-2 overflow-hidden text-base">
+      {{ data.title }}
+    </div>
+
+    <!-- 分类信息 -->
+    <div class="mt-[8px] mb-[8px] flex items-center gap-[8px] text-sm">
+      <span>分类：</span>
+      <Tag type="primary" size="small" effect="plain">
+        {{ categoryName }}
+      </Tag>
+    </div>
+
+    <!-- 创建者信息 -->
+    <div class="mb-[12px] flex items-center gap-[8px] text-sm">
+      <span>创建者：</span>
+      <div class="flex items-center gap-[6px]">
+        <img
+          v-if="data.creatInfo?.avatar"
+          :src="data.creatInfo?.avatar"
+          class="h-[20px] w-[20px] rounded-full"
+        />
+        <span>{{ data?.creatInfo?.nickname }}</span>
+      </div>
+    </div>
+
+    <!-- 时间信息 -->
+    <div class="mt-auto flex items-center justify-between">
+      <div>时间：{{ data.createdAt }}</div>
+      <div
+        class="inline-flex items-center justify-end opacity-0 transition-opacity group-hover:opacity-100"
+        v-if="!readonly"
+      >
+        <Button
+          type="info"
+          size="small"
+          link
+          @click.stop="$emit('edit', data)"
+          :loading="data.loading"
+        >
+          <svg-icon icon-class="edit" size="16" color="var(--icon-primary)" />
+        </Button>
+
+        <Popconfirm
+          :title="`确认删除【${data.title}】吗？`"
+          @confirm="delConfirm"
+        >
+          <template #reference>
+            <Button type="info" size="small" link>
+              <svg-icon
+                icon-class="remove"
+                size="16"
+                color="var(--error-color)"
+              />
+            </Button>
+          </template>
+        </Popconfirm>
+      </div>
+    </div>
+
+    <!-- 操作按钮 -->
+  </div>
+  <!-- 空占位卡片 -->
+  <div v-else class="h-[180px] w-full p-[16px]"></div>
+</template>
+
+<script setup lang="ts">
+import { computed, PropType } from 'vue'
+
+import { SvgIcon } from '@monorepo/svgIcon'
+import { Button, Popconfirm, Tag } from '@monorepo/ui'
+
+import type { BCourse } from '@/api/course'
+import { useExamStore } from '@/store/modules/exam'
+
+const props = defineProps({
+  data: {
+    type: Object as PropType<BCourse & { loading?: boolean }>,
+    required: true,
+  },
+  readonly: {
+    type: Boolean,
+    default: false,
+  },
+})
+
+const Exam = useExamStore()
+
+// 计算分类名称
+const categoryName = computed(() => {
+  return Exam.classifyMap[props.data.categoryId!]?.name || '-'
+})
+
+// 定义事件
+const emit = defineEmits<{
+  edit: [data: BCourse]
+  delete: [data: BCourse]
+}>()
+
+const delConfirm = () => {
+  emit('delete', props.data)
+}
+</script>
+
+<style scoped lang="scss">
+.readonly-hover:hover {
+  transform: translateY(-4px);
+  background-color: var(--fill-darker);
+}
+</style>

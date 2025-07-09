@@ -2,6 +2,7 @@ import axios from '@/utils/request'
 
 import {
   AnswerDTOData,
+  DictTypeEnum,
   ExamQuestionBankList,
   ExamTaskPushDTO,
   ExamUserList,
@@ -22,7 +23,7 @@ export const saveLevelDictApi = (data: SaveLevelDictDTO) => {
 }
 
 // 获取列表
-export const getLevelDictListApi = (dictType: 0 | 1 | 2) => {
+export const getLevelDictListApi = (dictType: DictTypeEnum) => {
   return axios.postJson<List[]>('/oa-official-manage/levelDict/list', {
     dictType,
   })
@@ -78,6 +79,43 @@ export const getExamQuestionBankListApi = (data: {
     {}
   )
 }
+
+/**
+ * 获取题库列表 - 使用Alova实例，优化缓存
+ */
+// export const getExamQuestionBankListApi2 = (data: {
+//   categoryId?: number | string
+//   keywords?: string
+// }) => {
+//   // 使用函数式方法动态创建method实例，确保缓存key的唯一性
+//   const createMethod = () => {
+//     const params = new URLSearchParams()
+//     params.append('current', '1')
+//     params.append('size', '100000')
+
+//     if (data.categoryId) {
+//       params.append('categoryId', String(data.categoryId))
+//     }
+//     params.append('keywords', data.keywords || '')
+
+//     return axios.alova.Post(
+//       `/oa-official-manage/examQuestionBank/listPage?${params.toString()}`,
+//       {},
+//       {
+//         cacheFor: {
+//           // 设置缓存模式为内存模式
+//           mode: 'memory',
+//           // 缓存5分钟，减少缓存时间避免数据过期
+//           expire: -1,
+//         },
+//         // 设置自定义缓存key，包含参数信息
+//         name: `questionBankList_${data.categoryId || 'all'}_${data.keywords || 'noKeyword'}`,
+//       }
+//     )
+//   }
+
+//   return createMethod()
+// }
 
 // 删除
 export const deleteExamQuestionBankApi = (id: number) => {

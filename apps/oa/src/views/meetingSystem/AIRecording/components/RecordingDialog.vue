@@ -327,7 +327,7 @@ const asrWebSocket = () => {
   //使用后端提供的地址
   const token = getToken()!
   // 开发环境ws,生产环境wss
-  const isDev = import.meta.env.VITE_APP_ENV === 'development'
+  const isDev = import.meta.env.DEV
   const protocol = isDev ? 'ws' : 'wss'
   const url = `${protocol}://${import.meta.env.VITE_APP_WEBSOCKET_URL}${isDev ? '' : '/sf-api'}/socket/office-audio?auth=${encodeURIComponent(token)}&meetingRecordId=${selectedMeeting.value?.id}`
   console.log(url)

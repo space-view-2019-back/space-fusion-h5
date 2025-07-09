@@ -29,9 +29,9 @@ defineProps({
   width: 100%;
   background: linear-gradient(
     90deg,
-    var(--fill-light) 70%,
-    var(--fill-light) 75%,
-    var(--fill-light) 80%
+    var(--fill-light) 25%,
+    var(--fill-base) 50%,
+    var(--fill-light) 75%
   );
   background-size: 200% 100%;
   border-radius: 4px;

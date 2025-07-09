@@ -11,16 +11,17 @@ import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 
 import { getToken } from '@monorepo/auth'
+import { isIPAddress } from '@monorepo/utils'
 
 import { useUserStoreHook } from '@/store'
 
 // 创建 axios 实例
-// 获取网页url
-// const host = window.location.host
-// console.log('host', host)
-// const newHost = '192.168.1.100:8080'
+const baseURL =
+  import.meta.env.PROD && isIPAddress()
+    ? import.meta.env.VITE_APP_API_SM_URL
+    : import.meta.env.VITE_APP_API_URL
 const service: AxiosInstance = axios.create({
-  baseURL: import.meta.env.VITE_APP_BASE_API,
+  baseURL: baseURL,
   timeout: 50000,
   headers: { 'Content-Type': 'application/json;charset=utf-8' },
 })

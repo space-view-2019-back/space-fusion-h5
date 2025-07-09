@@ -70,6 +70,7 @@
     }
   },
   "dependencies": {
+    "@alova/adapter-axios": "^2.0.16",
     "@element-plus/icons-vue": "^2.3.1",
     "@formkit/auto-animate": "^0.8.2",
     "@geoman-io/leaflet-geoman-free": "^2.18.3",
@@ -80,6 +81,7 @@
     "@vue-office/excel": "^1.7.14",
     "@vue/compiler-sfc": "^3.5.13",
     "@vueuse/core": "^10.11.1",
+    "alova": "^3.3.4",
     "animate.css": "^4.1.1",
     "ant-design-x-vue": "^1.2.4",
     "axios": "^1.7.9",

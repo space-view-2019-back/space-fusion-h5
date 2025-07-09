@@ -164,7 +164,7 @@
       />
       <div
         v-else-if="type == 'update'"
-        class="ml-auto flex !w-1/2 flex-wrap gap-2"
+        class="ml-auto flex !w-4/5 flex-wrap gap-2"
         :class="{ 'justify-end': !appStore.isMobile }"
       >
         <Tag

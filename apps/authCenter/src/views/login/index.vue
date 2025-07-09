@@ -176,16 +176,16 @@ import {
   shallowRef,
 } from 'vue'
 
-import { LocationQuery, useRoute } from 'vue-router'
+import { useRoute } from 'vue-router'
 
 import { ElMessage } from 'element-plus'
 
 import { getToken, saveToken } from '@monorepo/auth'
 import { Button, Input, InputOtp, Tooltip } from '@monorepo/ui'
-import { isMobileDevice } from '@monorepo/utils'
+import { getUUID, isIPAddress, isMobileDevice } from '@monorepo/utils'
 
 import { getDingLoginUrlApi } from '@/api/sat-basic/ding'
-import { reCaptcha } from '@/api/sat-basic/UserModel'
+import { reCaptcha, reCaptchaSmApi } from '@/api/sat-basic/UserModel'
 import logoDarkUrl from '@/assets/images/logo-dark.png'
 import logoUrl from '@/assets/images/logo.png'
 import { ThemeEnum } from '@/enums/ThemeEnum'
@@ -227,24 +227,24 @@ const sceneController = shallowRef<{
 } | null>(null)
 
 // 背景色选项
-const backgroundColors = [
-  { label: '蓝色', value: 0x136fd5 },
-  { label: '红色', value: 0xf02050 },
-  { label: '黄色', value: 0xf2f111 },
-  { label: '橙色', value: 0xff6347 },
-  { label: '绿色', value: 0x008000 },
-  { label: '紫色', value: 0x800080 },
-  { label: '黑色', value: 0x000000 },
-  { label: '白色', value: 0xffffff },
-]
+// const backgroundColors = [
+//   { label: '蓝色', value: 0x136fd5 },
+//   { label: '红色', value: 0xf02050 },
+//   { label: '黄色', value: 0xf2f111 },
+//   { label: '橙色', value: 0xff6347 },
+//   { label: '绿色', value: 0x008000 },
+//   { label: '紫色', value: 0x800080 },
+//   { label: '黑色', value: 0x000000 },
+//   { label: '白色', value: 0xffffff },
+// ]
 
 // 当前选中的背景色
-const currentBgColor = ref(backgroundColors[0].value)
+// const currentBgColor = ref(backgroundColors[0].value)
 
 // 颜色选择器的值
-const colorPickerValue = ref(
-  '#' + currentBgColor.value.toString(16).padStart(6, '0')
-)
+// const colorPickerValue = ref(
+//   '#' + currentBgColor.value.toString(16).padStart(6, '0')
+// )
 
 // 处理颜色变化
 // const handleColorChange = (color: string) => {
@@ -307,25 +307,6 @@ const userStore = useUserStore()
 // @ts-ignore
 const { executeRecaptcha, recaptchaLoaded } = useReCaptcha()
 
-/** 解析 redirect 字符串 为 path 和  queryParams */
-function parseRedirect(): {
-  path: string
-  queryParams: Record<string, string>
-} {
-  const query: LocationQuery = route.query
-  const redirect = (query.redirect as string) ?? '/'
-
-  const url = new URL(redirect, window.location.origin)
-  const path = url.pathname
-  const queryParams: Record<string, string> = {}
-
-  url.searchParams.forEach((value, key) => {
-    queryParams[key] = value
-  })
-
-  return { path, queryParams }
-}
-
 /**
  * 当前布局
  */
@@ -359,6 +340,22 @@ const isCodeSent = ref(false)
 const count = ref(60)
 const sendLoading = ref(false)
 const getVerificationCode = async () => {
+  if (mobileValid()) {
+    ElMessage.error('请输入正确的手机号')
+    return
+  }
+  const phone = mobile.value.replace(/\s+/g, '')
+  if (isIPAddress()) {
+    await getVerificationByIpAddress(phone)
+  } else {
+    await getVerificationByDomainName(phone)
+  }
+}
+
+/**
+ * 非IP地址
+ */
+const getVerificationByDomainName = async (phone: string) => {
   try {
     sendLoading.value = true
     await recaptchaLoaded()
@@ -367,12 +364,6 @@ const getVerificationCode = async () => {
       ElMessage.error('请先完成人机验证')
       return
     }
-    if (mobileValid()) {
-      ElMessage.error('请输入正确的手机号')
-      return
-    }
-
-    const phone = mobile.value.replace(/\s+/g, '')
     const { status, info } = await reCaptcha(phone, token)
     if (status) {
       smsCodeDisabled.value = false
@@ -383,7 +374,30 @@ const getVerificationCode = async () => {
       startCountdown()
     }
   } catch (error) {
-    console.error('reCAPTCHA 错误:', error)
+    console.error('错误:', error)
+  } finally {
+    sendLoading.value = false
+  }
+}
+
+/**
+ * 如果当前是IP地址，则不进行人机校验
+ */
+const getVerificationByIpAddress = async (phone: string) => {
+  try {
+    sendLoading.value = true
+    const googleResponse = getUUID().slice(0, 6)
+    const { status, info } = await reCaptchaSmApi(phone, googleResponse)
+    if (status) {
+      smsCodeDisabled.value = false
+      authCode.value = info
+      ElMessage.success('验证码发送成功')
+      handleFoucus()
+      isCodeSent.value = true
+      startCountdown()
+    }
+  } catch (error) {
+    console.error('错误:', error)
   } finally {
     sendLoading.value = false
   }

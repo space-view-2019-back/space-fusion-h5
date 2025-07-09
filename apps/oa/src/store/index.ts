@@ -17,4 +17,5 @@ export * from './modules/project'
 export * from './modules/meetingSystem'
 export * from './modules/DataBase'
 export * from './modules/recording'
+export * from './modules/exam'
 export { store }

@@ -202,10 +202,9 @@ const logout = () => {
    * 开发环境centerUrl为import.meta.env.VITE_AUTH_CENTER_URL
    * 生产环境centerUrl为window.location.origin
    */
-  const centerUrl =
-    import.meta.env.VITE_APP_ENV === 'production'
-      ? window.location.origin
-      : import.meta.env.VITE_AUTH_CENTER_URL
+  const centerUrl = import.meta.env.PROD
+    ? window.location.origin
+    : import.meta.env.VITE_AUTH_CENTER_URL
 
   userStore.logout().then(() => {
     console.log('退出系统，即将重定向到认证中心')

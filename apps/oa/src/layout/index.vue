@@ -11,6 +11,7 @@
 </template>
 
 <script setup lang="ts">
+import 'dayjs/locale/zh-cn'
 import zhCn from 'element-plus/es/locale/lang/zh-cn'
 
 import { computed, onBeforeMount } from 'vue'
