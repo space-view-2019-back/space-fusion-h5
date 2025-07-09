@@ -55,7 +55,7 @@
       :class="{ 'use-vxe-loading': loading }"
     >
       <div
-        :style="{ height: `${virtualizer?.getTotalSize()}px` }"
+        :style="{ height: `${virtualizer?.getTotalSize() || 0}px` }"
         class="relative"
       >
         <div
@@ -158,14 +158,27 @@ const virtualizerOptions = computed(() => ({
   count: filteredList.value.length,
   getScrollElement: () => scrollContainer.value || null,
   estimateSize: () => 198, // 每行的高度
-  overscan: 5, // 预渲染的行数
+  overscan: 2, // 减少预渲染行数，从5改为2
 }))
 
-// 创建虚拟滚动实例
-const virtualizer = useVirtualizer(virtualizerOptions)
+// 添加延迟初始化标志
+const isVirtualizerReady = ref(false)
 
-// 获取虚拟项目
-const virtualItems = computed(() => virtualizer.value?.getVirtualItems() || [])
+// 创建虚拟滚动实例，添加条件判断
+const virtualizer = computed(() => {
+  if (!isVirtualizerReady.value || loading.value || !scrollContainer.value) {
+    return null
+  }
+  return useVirtualizer(virtualizerOptions.value).value
+})
+
+// 获取虚拟项目，添加安全检查
+const virtualItems = computed(() => {
+  if (!virtualizer.value || loading.value) {
+    return []
+  }
+  return virtualizer.value.getVirtualItems() || []
+})
 
 const loading = ref(false)
 // 页面已关闭
@@ -191,6 +204,10 @@ const getList = async (showLoading = false) => {
   }
   setTimeout(() => {
     loading.value = false
+    // 延迟启用虚拟滚动
+    setTimeout(() => {
+      isVirtualizerReady.value = true
+    }, 100)
   }, 300)
 
   const isInit = res.info.records.find((item) => item.initStatus == 0)

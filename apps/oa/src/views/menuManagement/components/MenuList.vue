@@ -40,7 +40,7 @@
               v-model="item.name"
               :id="item.id"
               field="name"
-              class="max-w-24"
+              class="max-w-28"
               @save="save"
             >
               <template #default="{ text }">
@@ -67,7 +67,7 @@
             >
               <template #default="{ text }">
                 <div
-                  class="inline-block overflow-hidden rounded-lg bg-(--primary-color)/10 px-[6px] py-[2px] leading-[14px] tracking-wider text-ellipsis whitespace-nowrap text-(--primary-color)"
+                  class="inline-block overflow-hidden rounded-lg bg-(--primary-color-9) px-[6px] py-[2px] leading-[14px] tracking-wider text-ellipsis whitespace-nowrap text-(--primary-color)"
                 >
                   {{ text }}
                 </div>
@@ -185,7 +185,7 @@
           >
             <template #default="{ text }">
               <div
-                class="inline-block overflow-hidden rounded-lg bg-(--primary-color)/10 px-[6px] py-[2px] leading-[14px] tracking-wider text-ellipsis whitespace-nowrap text-(--primary-color)"
+                class="inline-block overflow-hidden rounded-lg bg-(--primary-color-9) px-[6px] py-[2px] leading-[14px] tracking-wider text-ellipsis whitespace-nowrap text-(--primary-color)"
               >
                 <span class="scale-90 text-(--primary-color)">{{ text }}</span>
               </div>
