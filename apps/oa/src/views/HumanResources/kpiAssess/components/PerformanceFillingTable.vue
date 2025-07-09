@@ -18,7 +18,8 @@
             :disabled="
               !data.row[data.column.params.userIndex] ||
               String(status) == '2' ||
-              String(status) == '5'
+              String(status) == '5' ||
+              props.showType == 'view'
             "
             @change="handleScoreChange"
           />
@@ -34,7 +35,8 @@
             :disabled="
               !data.row[data.column.params.userIndex] ||
               String(status) == '2' ||
-              String(status) == '5'
+              String(status) == '5' ||
+              props.showType == 'view'
             "
           />
         </div>
@@ -71,6 +73,10 @@ const props = defineProps({
       detailList: [],
       footList: [],
     }),
+  },
+  showType: {
+    type: String,
+    default: 'edit',
   },
 })
 

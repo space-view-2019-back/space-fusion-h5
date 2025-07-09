@@ -11,7 +11,7 @@
       <template #right-header>
         <div class="flex-1">
           <div class="text-xl font-bold text-(--text-primary)">
-            编辑员工档案
+            {{ type == 'edit' ? '编辑' : '新增' }}员工档案
           </div>
         </div>
       </template>
@@ -132,6 +132,7 @@ watch(_visible, (newVal) => {
   emit('update:visible', newVal)
   if (!newVal) {
     resetForm()
+    type.value = 'add'
   }
 })
 
@@ -222,8 +223,10 @@ const handleSubmit = () => {
   })
 }
 
+const type = ref<'add' | 'edit'>('add')
 onMounted(() => {
   eventbus.$on('editUserProfile', (row: any) => {
+    type.value = 'edit'
     form.value = {
       ...row,
       contractType: row.contractType ? String(row.contractType) : '',

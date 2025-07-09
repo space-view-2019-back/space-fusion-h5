@@ -78,6 +78,7 @@
             class="w-full"
             :rawData="tableData"
             :status="Number(status)"
+            :showType="props.showType"
             ref="performanceFillingTableRef"
             @score-change="handleScoreChangeCount"
           />
@@ -239,7 +240,10 @@
         </div>
 
         <!-- 按钮 -->
-        <div class="absolute right-[10px] bottom-[10px] mt-[20px]">
+        <div
+          class="absolute right-[10px] bottom-[10px] mt-[20px]"
+          v-if="props.showType != 'view'"
+        >
           <div class="flex justify-end" v-if="status != '2' && status != '5'">
             <Button type="warning" size="small" @click="handleSubmit('1')">
               存为草稿
@@ -333,8 +337,11 @@ const { height } = useElementSize(container)
 const props = withDefaults(
   defineProps<{
     visible: boolean
+    showType?: 'view' | 'edit'
   }>(),
-  {}
+  {
+    showType: 'edit',
+  }
 )
 
 const emit = defineEmits<{
@@ -457,40 +464,6 @@ const detail = ref<any>()
 const xTableRef = ref()
 
 const userScore = ref(0)
-
-const setSnapshotList = (data: any) => {
-  const _classifyList = data.map((item: any) => {
-    return {
-      ...item,
-      level: 1,
-      weight: item.weightValue,
-      name: item.busWeightName,
-      description: item.busWeightDescription,
-      children: item.indicatorTemplatesWeightSnapshotVoList?.map(
-        (child: any) => {
-          let score = 0
-          let completeDescription = ''
-          if (status.value == '2') {
-            score = child.userKpiDetailIndicatorCommentVo?.score
-            completeDescription =
-              child.userKpiDetailIndicatorCommentVo?.completeDescription
-          }
-
-          return {
-            ...child,
-            level: 2,
-            name: child.busWeightName,
-            description: child.busWeightDescription,
-            weight: child.weightValue,
-            score,
-            completeDescription,
-          }
-        }
-      ),
-    }
-  })
-  classifyList.value = _classifyList
-}
 
 // 绩效状态 0: 初始化 1: 草稿 2: 已评分 3: 撤回
 const status = ref('0')
@@ -632,18 +605,9 @@ const superiorComment = (data: any) => {
   }
 }
 
-// 员工部分禁止编辑
-const isDisabled = computed(() => {
-  return (
-    detail.value.userKpiDetailVo.status == '2' ||
-    detail.value.userKpiDetailVo.kpiProcessNodeType == '1' ||
-    detail.value.userKpiDetailVo.kpiProcessNodeType == '2'
-  )
-})
-
 // 直属上级评估禁止编辑
 const isLeaderEdit = (data: any) => {
-  if (!detail.value) {
+  if (!detail.value || props.showType == 'view') {
     return true
   }
 

@@ -44,8 +44,23 @@ export const useKpiIndStore = defineStore('kpiInd', () => {
 
   // 部门列表
   const deptList = ref([])
+  const deptListMap = ref<{ [key: string]: any }>({})
   const setDeptList = (data: any) => {
     deptList.value = data
+
+    function flattenTree(data: any, result: any = []) {
+      for (const node of data) {
+        result.push(node) // 添加当前节点
+        if (node.children && node.children.length > 0) {
+          flattenTree(node.children, result) // 递归处理子节点
+        }
+      }
+      return result
+    }
+
+    flattenTree(data).forEach((i: any) => {
+      deptListMap.value[i.id] = i
+    })
   }
 
   const departmentList = shallowRef<any>([])
@@ -134,6 +149,7 @@ export const useKpiIndStore = defineStore('kpiInd', () => {
     setKpiClassifyList,
     setDeptList,
     deptList,
+    deptListMap,
     getDepartmentName,
     taskId,
     setTaskId,
