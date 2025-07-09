@@ -11,12 +11,17 @@ import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 
 import { clearToken, getToken, redirectToAuthCenter } from '@monorepo/auth'
+import { isIPAddress } from '@monorepo/utils'
 
 import { useAppStore } from '@/store'
 
 // 创建 axios 实例
+const baseURL =
+  import.meta.env.PROD && isIPAddress()
+    ? import.meta.env.VITE_APP_API_SM_URL
+    : import.meta.env.VITE_APP_API_URL
 const service: AxiosInstance = axios.create({
-  baseURL: import.meta.env.VITE_APP_BASE_API,
+  baseURL: baseURL,
   timeout: 50000,
   headers: { 'Content-Type': 'application/json;charset=utf-8' },
 })
@@ -34,10 +39,9 @@ service.interceptors.request.use(
     return Promise.reject(error)
   }
 )
-const centerUrl =
-  import.meta.env.VITE_APP_ENV === 'production'
-    ? window.location.origin
-    : import.meta.env.VITE_AUTH_CENTER_URL
+const centerUrl = import.meta.env.PROD
+  ? window.location.origin
+  : import.meta.env.VITE_AUTH_CENTER_URL
 
 const exportUrl = ['/oa-official-manage/meeting/excelExport']
 // 响应拦截器
