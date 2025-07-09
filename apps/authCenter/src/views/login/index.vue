@@ -4,6 +4,7 @@
     id="login-container"
     :class="[position === 'right' ? '' : 'flex-row-reverse']"
   >
+    <div class="login-background2 absolute top-0 left-0 size-full"></div>
     <img
       :src="isDark ? logoUrl : logoDarkUrl"
       alt="千星视界"
@@ -56,8 +57,9 @@
     <!-- 左侧 -->
     <div
       v-if="!isMobile"
-      class="relative hidden flex-col items-center justify-center overflow-hidden bg-left lg:flex lg:flex-1"
+      class="animate-float relative hidden flex-col items-center justify-center overflow-hidden bg-left lg:flex lg:flex-1"
     >
+      <div class="login-background1 absolute top-0 left-0 size-full"></div>
       <div class="login-background absolute top-0 left-0 size-full"></div>
       <div class="animate__animated animate__fadeInLeft animate__faster">
         <!-- <img
@@ -286,11 +288,10 @@ onMounted(() => {
   // 只在非移动设备上初始化3D场景
   if (!isMobile.value) {
     // 初始化场景并保存控制器，使用当前主题状态初始化
-    const initialTheme: ThemeType = isDark.value ? 'dark' : 'light'
-    sceneController.value = initThreeScene('login-container', initialTheme)
-
+    // const initialTheme: ThemeType = isDark.value ? 'dark' : 'light'
+    // sceneController.value = initThreeScene('login-container', initialTheme)
     // 初始化性能模式显示文本
-    updatePerformanceModeText()
+    // updatePerformanceModeText()
   }
 
   // 组件卸载时清理资源
@@ -586,11 +587,26 @@ const updatePerformanceModeText = () => {
 
 <style lang="scss" scoped>
 #login-container {
-  :deep(canvas) {
-    position: absolute !important;
-    z-index: -1 !important;
-  }
+  background: linear-gradient(
+    154deg,
+    #07070915 30%,
+    hsl(212deg 100% 45% / 20%) 48%,
+    #07070915 64%
+  );
 }
+.login-background2 {
+  background-color: var(--bg-page);
+  z-index: -1;
+}
+// .login-background {
+//   background: linear-gradient(
+//     154deg,
+//     #07070915 30%,
+//     hsl(212deg 100% 45% / 20%) 48%,
+//     #07070915 64%
+//   );
+//   filter: blur(100px);
+// }
 
 .bg-text {
   background: -webkit-linear-gradient(120deg, #bd34fe 30%, #41d1ff);
@@ -605,7 +621,7 @@ const updatePerformanceModeText = () => {
   }
 
   50% {
-    transform: translateY(-20px);
+    transform: translateY(-10px);
   }
 
   100% {
@@ -614,7 +630,7 @@ const updatePerformanceModeText = () => {
 }
 
 .animate-float {
-  animation: float 5s linear 0s infinite !important;
+  animation: float 3s ease-in-out infinite;
 }
 
 .text-button {
@@ -627,8 +643,21 @@ const updatePerformanceModeText = () => {
 }
 
 .bg-right {
-  background-color: var(--fill-base);
-  backdrop-filter: blur(20px);
+  position: relative;
+  background: none;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: var(--fill-base);
+    backdrop-filter: blur(20px);
+    opacity: 0.5;
+    z-index: -1;
+  }
 
   .phone-input {
     font-size: var(--text-14);
