@@ -215,7 +215,7 @@ const handleSubmit = () => {
       try {
         const data = {
           ...form.value,
-          period: `${form.value.year}年-${form.value.checkPeriod}${form.value.checkType == '1' ? '月' : '季'}`,
+          period: `${form.value.year}年${form.value.checkPeriod}${form.value.checkType == '1' ? '月' : '季度'}`,
           examStartDate: form.value.time[0],
           examEndDate: form.value.time[1],
         }

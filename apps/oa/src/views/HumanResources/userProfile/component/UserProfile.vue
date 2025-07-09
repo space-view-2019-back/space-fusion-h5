@@ -286,11 +286,11 @@ watch([() => User.currentDept], () => {
 
 const statusTypes = ref([
   {
-    label: '在职',
+    label: '在职状态',
     value: 0,
   },
   {
-    label: '离职',
+    label: '离职状态',
     value: 2,
   },
 ])

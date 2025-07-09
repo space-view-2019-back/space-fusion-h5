@@ -192,13 +192,6 @@ import {
 } from '@monorepo/ui'
 
 import {
-  deleteExamQuestionBankApi,
-  getExamQuestionBankListApi,
-  getExamQuestionListApi,
-  getLevelDictListApi,
-  updateExamQuestionBankStatusApi,
-} from '@/api/exam'
-import {
   changeStatusApi,
   deleteKpiIndApi,
   getKpiIndListApi,
@@ -208,7 +201,6 @@ import eventbus from '@/utils/eventbus'
 
 import ClassifyDialog from './ClassifyDialog.vue'
 import IndicatorDialog from './IndicatorDialog.vue'
-import ScrollBox from './ScrollBox.vue'
 
 const KpiInd = useKpiIndStore()
 
