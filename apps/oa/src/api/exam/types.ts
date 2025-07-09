@@ -30,6 +30,14 @@ export enum DifficultyLevel {
   Simple = '0', // 简单
 }
 
+export enum DictTypeEnum {
+  QUESTION_BANK = 0, // 题库
+  EXAM = 1, // 考试
+  PERFORMANCE = 2, // 绩效
+  COURSE_TYPE = 3, // 课程
+  TRAINING_TYPE = 4, // 培训
+}
+
 /**
  * 保存字典
  */
@@ -37,7 +45,7 @@ export interface SaveLevelDictDTO {
   /**
    * 字典类型
    */
-  dictType: 0 | 1 | 2 // 0 - 题库 ; 1 - 考试 ; 2 - 绩效
+  dictType: DictTypeEnum
   /**
    * ID（传值为修改）
    */
