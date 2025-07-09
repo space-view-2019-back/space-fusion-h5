@@ -42,11 +42,11 @@
               <Tag
                 v-for="item in row.ownerNames"
                 :key="item"
-                type="primary"
+                :type="item.type"
                 size="small"
                 effect="plain"
               >
-                {{ item }}
+                {{ item.name }}
               </Tag>
             </ScrollBox>
           </template>
@@ -81,7 +81,7 @@
                 text
                 class="!p-[5px]"
                 v-if="!isPush(row.pushStatus)"
-                @click="handleEdit(row)"
+                @click="handleEdit(row, 'edit')"
               >
                 <span>编辑</span>
               </Button>
@@ -92,7 +92,7 @@
                 text
                 class="!p-[5px]"
                 v-else
-                @click="handleEdit(row)"
+                @click="handleEdit(row, 'view')"
               >
                 <span>查看</span>
               </Button>
@@ -114,10 +114,21 @@
                 size="small"
                 text
                 class="!p-[5px]"
-                v-if="row.pushStatus != 5"
+                v-if="row.pushStatus == 1"
                 @click="handleArchive(row)"
               >
                 归档
+              </Button>
+
+              <Button
+                type="primary"
+                size="small"
+                text
+                class="!p-[5px]"
+                v-if="row.pushStatus != 5"
+                @click="handleCopy(row)"
+              >
+                复制
               </Button>
             </div>
           </template>
@@ -125,7 +136,7 @@
       </vxe-table>
     </div>
 
-    <ClassifyDialog v-model:visible="classifyDialogVisible" :dict-type="0" />
+    <!-- <ClassifyDialog v-model:visible="classifyDialogVisible" :dict-type="0" /> -->
 
     <AddExaminePlanDialog
       v-model:visible="addExaminePlanDialogVisible"
@@ -139,6 +150,16 @@
       :confirm-type="`warning`"
       @confirm="withdraw"
       :loading="deleteLoading"
+      append-to-body
+    />
+
+    <ConfirmDialog
+      v-model:visible="copyPlanDialogVisible"
+      :confirm-text="`确定`"
+      :title="`确定复制【${copyPlanData?.name}】吗？`"
+      :confirm-type="`primary`"
+      @confirm="copyPlan"
+      :loading="copyPlanLoading"
       append-to-body
     />
 
@@ -177,14 +198,8 @@ import {
 } from '@monorepo/ui'
 
 import {
-  deleteExamQuestionBankApi,
-  getExamQuestionBankListApi,
-  getExamQuestionListApi,
-  getLevelDictListApi,
-  updateExamQuestionBankStatusApi,
-} from '@/api/exam'
-import {
   archiveKpiExaminePlanApi,
+  examPlanCopyApi,
   examPlanListPageApi,
   examPlanWithdrawApi,
 } from '@/api/kpiInd'
@@ -323,19 +338,77 @@ const withdraw = async () => {
   }
 }
 
+const copyPlanData = ref()
+const handleCopy = (row: any) => {
+  copyPlanData.value = row
+  copyPlanDialogVisible.value = true
+}
+
+const copyPlanDialogVisible = ref(false)
+const copyPlanLoading = ref(false)
+const copyPlan = async () => {
+  copyPlanLoading.value = true
+  const res = await examPlanCopyApi(copyPlanData.value.id)
+  copyPlanLoading.value = false
+  copyPlanDialogVisible.value = false
+  if (res.status) {
+    ElMessage.success('复制成功')
+    getList()
+  }
+}
+
 const loading = ref(false)
 
 const tableData = ref<any[]>([])
 
 const getOwnerNames = (ownerIds: any) => {
   if (Array.isArray(ownerIds)) {
-    return ownerIds.map((id: number) => KpiInd.userNicknameMap[id])
+    return ownerIds.map((id: string) => {
+      if (KpiInd.userNicknameMap[id]) {
+        return {
+          name: KpiInd.userNicknameMap[id],
+          type: 'primary',
+        }
+      }
+
+      if (KpiInd.userListAllMap[id]) {
+        return {
+          name: KpiInd.userListAllMap[id].nickname,
+          type: 'warning',
+        }
+      }
+      return {
+        name: '',
+        type: '',
+      }
+    })
   }
   if (typeof ownerIds === 'string' && ownerIds.includes(']')) {
-    return JSON.parse(ownerIds).map((id: number) => KpiInd.userNicknameMap[id])
+    return JSON.parse(ownerIds).map((id: string) => {
+      if (KpiInd.userNicknameMap[id]) {
+        return {
+          name: KpiInd.userNicknameMap[id],
+          type: 'primary',
+          id,
+        }
+      }
+
+      if (KpiInd.userListAllMap[id]) {
+        return {
+          name: KpiInd.userListAllMap[id].nickname,
+          type: 'warning',
+          id,
+        }
+      }
+      return {
+        name: '',
+        type: '',
+        id,
+      }
+    })
   }
 
-  return ''
+  return []
 }
 
 const getList = async () => {
@@ -360,8 +433,16 @@ const handlePreview = async (row: any) => {
   questionBank.value = row
 }
 
-const handleEdit = (row: any) => {
-  eventbus.$emit('editExaminePlan', row)
+const handleEdit = (row: any, type: 'add' | 'edit' | 'view') => {
+  const ownerIds = row.ownerNames
+    .filter((item: any) => item.type == 'primary')
+    .map((item: any) => item.id)
+
+  eventbus.$emit('editExaminePlan', {
+    ...row,
+    type,
+    ownerIds: JSON.stringify(ownerIds),
+  })
 }
 onBeforeUnmount(() => {
   eventbus.$off('editExaminePlan')
@@ -375,16 +456,9 @@ const handleAddQuestion = (row: any) => {
 
 const confirmDialogVisible = ref(false)
 
-watch(
-  [() => select.value, () => search.value],
-  () => {
-    getList()
-  },
-  { immediate: true }
-)
-
 let timer: any
 onMounted(() => {
+  getList()
   timer = setInterval(() => {
     getList()
   }, 60 * 1000)

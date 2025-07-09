@@ -133,6 +133,14 @@ export const examPlanWithdrawApi = (id: number | string) => {
   )
 }
 
+// 复制计划
+export const examPlanCopyApi = (id: number | string) => {
+  return axios.postJson<any>(
+    `/oa-official-manage/kpiExaminePlan/copyPlan?id=${id}`,
+    {}
+  )
+}
+
 //  ------------------------------- KPI用户绩效考核控制器 -------------------------------
 export interface KpiUserListPageApiResRecord {
   id: string
@@ -326,6 +334,20 @@ export const leaderSubmitKpiUserApi = (data: LeaderSubmitKpiUserModel) => {
 export const archiveKpiExaminePlanApi = (id: number | string) => {
   return axios.postJson<any>(
     `/oa-official-manage/kpiExaminePlan/archive?id=${id}`,
+    {}
+  )
+}
+
+// 查看评分标准
+export interface getScoreStandardRES {
+  gradeName: string
+  minScore: number
+  maxScore: number
+  description: string
+}
+export const getScoreStandardApi = (id: number | string) => {
+  return axios.postJson<getScoreStandardRES[]>(
+    `/oa-official-manage/kpiUser/getScoreStandard?id=${id}`,
     {}
   )
 }

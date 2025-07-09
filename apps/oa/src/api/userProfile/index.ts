@@ -176,3 +176,25 @@ export const userLeaderIdApi = (data: {
 }) => {
   return axios.postJson('/space-fusion-basic/userExt/updateParentId', data)
 }
+
+/**
+ * 获取带离职用户下拉列表
+ */
+interface IChildren {
+  label: string
+  value: string
+  children: IChildren[]
+}
+
+export type selectUserListRES = {
+  label: string
+  value: string
+  children: IChildren[]
+}[]
+
+export const getUserListAllApi = () => {
+  return axios.post<selectUserListRES>(
+    `/space-fusion-basic/user/userListAll`,
+    {}
+  )
+}

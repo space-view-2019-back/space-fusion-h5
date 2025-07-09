@@ -28,7 +28,9 @@
               <template #default="{ row }">
                 <div class="flex items-center">
                   <div class="flex items-center">
-                    <div class="text-sm font-bold text-(--text-primary)">
+                    <div
+                      class="w-[50px] text-sm font-bold whitespace-nowrap text-(--text-primary)"
+                    >
                       部门:
                     </div>
                     <div
@@ -62,15 +64,15 @@
 
                   <div class="flex items-center">
                     <div
-                      class="ml-[10px] text-sm font-bold text-(--text-primary)"
+                      class="ml-[10px] text-sm font-bold whitespace-nowrap text-(--text-primary)"
                     >
                       成员:
                     </div>
                     <div
-                      class="ml-[10px] flex gap-[5px] text-sm text-(--text-primary)"
+                      class="ml-[10px] text-sm text-(--text-primary)"
                       v-if="getUserList(row)?.length"
                     >
-                      <div>
+                      <div class="flex flex-wrap gap-[5px]">
                         <span
                           v-for="(item, index) in getUserList(row)"
                           :key="item + index"
@@ -80,13 +82,12 @@
                             type="primary"
                             size="small"
                             class="mr-[5px] cursor-pointer"
-                            v-if="index < 2"
                             @click="handleAddExamineRange(row)"
                           >
                             {{ KpiIndStore.userNicknameMap[item] }}
                           </Tag>
                         </span>
-                        <Tag
+                        <!-- <Tag
                           type="primary"
                           size="small"
                           class="mr-[5px] cursor-pointer"
@@ -94,7 +95,7 @@
                           @click="handleAddExamineRange(row)"
                         >
                           +{{ getUserList(row).length - 2 }}
-                        </Tag>
+                        </Tag> -->
                       </div>
                     </div>
                     <div v-else-if="!isPush">
@@ -754,6 +755,7 @@ defineExpose({
   handleSubmit,
   initForm,
   initRangeList,
+  form,
 })
 </script>
 

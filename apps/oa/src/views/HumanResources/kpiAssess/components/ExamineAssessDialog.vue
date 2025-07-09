@@ -82,13 +82,47 @@
             @score-change="handleScoreChangeCount"
           />
           <div class="flex justify-end bg-(--fill-dark) p-[10px]">
-            <div>
-              得分：
+            <div
+              class="flex items-center"
+              v-if="detail.userKpiVo && detail.userKpiVo.score"
+            >
+              <span>得分：</span>
+              <el-popover
+                class="box-item"
+                title=""
+                content=""
+                placement="left"
+                width="800"
+              >
+                <template #default>
+                  <vxe-table border :data="scoreStandard" align="center">
+                    <vxe-column field="gradeName" title="考核等级名称" />
+                    <vxe-column field="minScore" title="分值范围">
+                      <template #default="{ row }">
+                        <div class="flex items-center justify-center">
+                          <div>{{ row.minScore }}</div>
+                          <div>-</div>
+                          <div>{{ row.maxScore }}</div>
+                        </div>
+                      </template>
+                    </vxe-column>
+                    <vxe-column field="description" title="说明" />
+                  </vxe-table>
+                </template>
+                <template #reference>
+                  <span
+                    class="flex h-[15px] w-[15px] items-center justify-center rounded-full border text-xs"
+                  >
+                    ?
+                  </span>
+                </template>
+              </el-popover>
               <InputNumber
-                v-model="userScore"
+                v-model="detail.userKpiVo.score"
                 size="small"
-                style="width: 100px"
+                style="width: 50px"
                 :min="0"
+                class="mx-[10px]"
                 :controls="false"
                 :disabled="true"
               />
@@ -99,13 +133,34 @@
         <!-- 评估列表 -->
         <div
           class="mt-[20px] rounded-[10px] bg-(--fill-base) p-[20px]"
-          v-for="item in detail.userKpiDetailPreviousList"
+          v-for="(item, index) in detail.userKpiDetailPreviousList"
           :key="item.id"
         >
           <!-- 评分 -->
           <div class="flex w-full justify-between">
             <div class="w-[100px] font-bold text-(--text-primary)">
               {{ leaderCommentEnum[item.kpiProcessNodeType] }}
+            </div>
+
+            <div class="w-[100px] font-bold text-(--text-primary)">
+              <InputNumber
+                v-if="index == 0"
+                v-model="userScore"
+                size="small"
+                style="width: 100px"
+                :min="0"
+                :controls="false"
+                :disabled="true"
+              />
+              <InputNumber
+                v-else
+                v-model="item.score"
+                size="small"
+                style="width: 100px"
+                :min="0"
+                :controls="false"
+                :disabled="true"
+              />
             </div>
           </div>
 
@@ -180,7 +235,7 @@
 
         <!-- 按钮 -->
         <div class="absolute right-[10px] bottom-[10px] mt-[20px]">
-          <div class="flex justify-end" v-if="status != '2'">
+          <div class="flex justify-end" v-if="status != '2' && status != '5'">
             <Button type="warning" size="small" @click="handleSubmit('1')">
               存为草稿
             </Button>
@@ -188,7 +243,10 @@
               提交
             </Button>
           </div>
-          <div class="flex justify-end" v-else>
+          <div
+            class="flex justify-end"
+            v-if="status != '5' && status != '0' && status != '1'"
+          >
             <Button type="danger" size="small" @click="handleWithdraw">
               撤回
             </Button>
@@ -247,6 +305,7 @@ import type {
   SubmitKpiUserApiData,
 } from '@/api/kpiInd'
 import {
+  getScoreStandardApi,
   leaderSubmitKpiUserApi,
   submitKpiUserApi,
   withdrawKpiUserApi,
@@ -257,6 +316,7 @@ import { useKpiIndStore } from '@/store/modules/kpiInd'
 import { useUserStore } from '@/store/modules/user'
 import eventbus from '@/utils/eventbus'
 
+// import { scoreConfig, scoreMergeCells } from '../config/index'
 import PerformanceFillingTable from './PerformanceFillingTable.vue'
 
 const app = useAppStore()
@@ -279,7 +339,7 @@ const emit = defineEmits<{
 
 // 领导评估
 const leaderCommentEnum = ref<{ [key: string]: string }>({
-  '0': '自评',
+  '0': '员工自评',
   '1': '上级领导评估',
   '2': '部门领导评估',
 })
@@ -312,6 +372,34 @@ const resetForm = () => {
     totalComment: '',
     fileList: [],
   }
+}
+
+const scoreStandard = ref([])
+const getScoreStandard = async () => {
+  const res = await getScoreStandardApi(detail.value.id)
+  if (res.status) {
+    scoreStandard.value = res.info
+  }
+}
+
+const getTagType = (score: number) => {
+  const type = getScoreStandardName(score)
+  if (type == '优秀') {
+    return 'success'
+  }
+  if (type == '良好') {
+    return 'success'
+  }
+  if (type == '合格') {
+    return 'info'
+  }
+  return 'danger'
+}
+
+const getScoreStandardName = (score: number) => {
+  return scoreStandard.value.find(
+    (item: any) => score >= item.minScore && score <= item.maxScore
+  )?.gradeName
 }
 
 const downloadFile = (item: any) => {
@@ -460,6 +548,7 @@ const selfComment = (data: any) => {
           kpiProcessNodeSort: data.userKpiDetailVo.kpiProcessNodeSort,
           assigneeUserId: data.userKpiDetailVo.assigneeUserId,
           fileList: getFileList(data.userKpiDetailVo.attachments),
+          score: data.userKpiDetailVo.score,
         },
       ]
 
@@ -468,7 +557,7 @@ const selfComment = (data: any) => {
           handleScoreChangeCount()
         }, 300)
       }
-      if (status.value == '2') {
+      if (status.value == '2' || status.value == '5') {
         userScore.value = data.userKpiDetailVo.score
       }
     }
@@ -493,26 +582,23 @@ const superiorComment = (data: any) => {
     if (status.value == '0') {
       detail.value['userKpiDetailPreviousList'] = [
         {
-          ...userComment,
-          fileList: getFileList(userComment.attachments),
-        },
-        {
           comment: '',
           attachments: [],
           kpiProcessNodeType: '1',
           kpiProcessNodeSort: data.userKpiDetailVo.kpiProcessNodeSort,
           assigneeUserId: data.userKpiDetailVo.assigneeUserId,
         },
+        ...data.userKpiDetailHistoryVoList.map((i: any) => {
+          return {
+            ...i,
+            fileList: getFileList(i.attachments),
+          }
+        }),
       ]
     }
 
-    if (status.value == '1' || status.value == '2') {
+    if (status.value == '1' || status.value == '2' || status.value == '5') {
       detail.value['userKpiDetailPreviousList'] = [
-        {
-          ...userComment,
-          fileList: getFileList(userComment.attachments),
-        },
-
         {
           comment: data.userKpiDetailVo.comment,
           attachments: data.userKpiDetailVo.attachments
@@ -522,7 +608,14 @@ const superiorComment = (data: any) => {
           kpiProcessNodeSort: data.userKpiDetailVo.kpiProcessNodeSort,
           assigneeUserId: data.userKpiDetailVo.assigneeUserId,
           fileList: getFileList(data.userKpiDetailVo.attachments),
+          score: data.userKpiDetailVo.score,
         },
+        ...data.userKpiDetailHistoryVoList.map((i: any) => {
+          return {
+            ...i,
+            fileList: getFileList(i.attachments),
+          }
+        }),
       ]
     }
 
@@ -557,7 +650,8 @@ const isLeaderEdit = (data: any) => {
     return !(
       user.userInfo?.userId == data.assigneeUserId &&
       status.value != '2' &&
-      status.value != '3'
+      status.value != '3' &&
+      status.value != '5'
     )
   }
 
@@ -722,10 +816,12 @@ onMounted(() => {
           handleScoreChangeCount()
         }, 300)
       }
-      if (status.value == '2') {
+      if (status.value == '2' || status.value == '5') {
         userScore.value = data.userKpiDetailVo.score
       }
     }
+
+    getScoreStandard()
 
     console.log(classifyList.value, 'classifyList----')
   })

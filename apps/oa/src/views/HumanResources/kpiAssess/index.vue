@@ -7,7 +7,7 @@
           v-if="activeTab === 'normList'"
         />
       </TabPane>
-      <TabPane label="绩效库" name="performance" class="h-full">
+      <TabPane label="指标模版" name="performance" class="h-full">
         <Performance
           class="h-full p-[12px]"
           v-if="activeTab === 'performance'"
@@ -33,6 +33,7 @@ import { TabPane, Tabs } from '@monorepo/ui'
 import { getLevelDictListApi } from '@/api/exam'
 import { deptListApi } from '@/api/sat-basic/dept'
 import { getUserSelectList } from '@/api/sat-basic/UserModel'
+import { getUserListAllApi } from '@/api/userProfile'
 import { useKpiIndStore } from '@/store/modules/kpiInd'
 import eventBus from '@/utils/eventBus'
 
@@ -108,6 +109,14 @@ const getDeptList = async () => {
   }
 }
 
+const getUserListAll = async () => {
+  const res = await getUserListAllApi()
+  if (res.status) {
+    // @ts-ignore
+    KpiInd.setUserListAll(res.info)
+  }
+}
+
 onBeforeMount(() => {
   const route = useRoute()
   if (route.params?.taskId) {
@@ -118,11 +127,13 @@ onBeforeMount(() => {
       getKpiCategory()
       userSelectList()
       getDeptList()
+      getUserListAll()
     }, 1000)
   } else {
     getKpiCategory()
     userSelectList()
     getDeptList()
+    getUserListAll()
     KpiInd.setTaskId('')
   }
   eventBus.$on('refreshClassify', () => {

@@ -16,7 +16,9 @@
             :max="data.row.scoreMax"
             :controls="false"
             :disabled="
-              !data.row[data.column.params.userIndex] || String(status) == '2'
+              !data.row[data.column.params.userIndex] ||
+              String(status) == '2' ||
+              String(status) == '5'
             "
             @change="handleScoreChange"
           />
@@ -30,7 +32,9 @@
             type="textarea"
             :autosize="{ minRows: 1, maxRows: 10 }"
             :disabled="
-              !data.row[data.column.params.userIndex] || String(status) == '2'
+              !data.row[data.column.params.userIndex] ||
+              String(status) == '2' ||
+              String(status) == '5'
             "
           />
         </div>

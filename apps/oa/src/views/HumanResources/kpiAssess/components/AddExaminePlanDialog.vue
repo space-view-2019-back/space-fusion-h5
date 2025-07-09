@@ -6,13 +6,18 @@
       :isFullScreen="true"
       destroy-on-close
       :submitText="submitText"
+      :showCloseBtn="isShowUpStepBtn"
+      closeBtnText="上一步"
+      :closeBtn="handleUpStep"
       customClass="classify-dialog"
       @confirm="handleSubmit"
     >
       <template #right-header>
         <div class="flex-1">
           <div class="text-xl font-bold text-(--text-primary)">
-            新增考核计划
+            <span v-if="type == 'add'">新增考核计划</span>
+            <span v-else-if="type == 'edit'">编辑考核计划</span>
+            <span v-else>查看考核计划</span>
           </div>
         </div>
       </template>
@@ -134,6 +139,7 @@ const _visible = ref(props.visible)
 watch(_visible, (newVal) => {
   emit('update:visible', newVal)
   if (!newVal) {
+    type.value = 'add'
     syncData.value = {}
     stepsActive.value = 0
     emit('refresh')
@@ -190,7 +196,14 @@ const handleLoading = (loading: boolean) => {
   }
 }
 
-const baseId = ref('1938499083469283329')
+const baseId = ref('')
+
+const baseData = ref<any>({})
+
+const checkExamineTemplateData = ref<any>({})
+
+const assessmentProcessData = ref<any>({})
+
 const handleSubmit = () => {
   if (submitText.value == '关闭') {
     _visible.value = false
@@ -207,17 +220,62 @@ const handleSubmit = () => {
   }
 
   if (stepsActive.value == 0) {
+    if (type.value == 'add') {
+      baseData.value = baseFormRef.value?.form
+    }
     baseFormRef.value?.handleSubmit()
     return
   }
 
   if (stepsActive.value == 1) {
+    if (type.value == 'add') {
+      checkExamineTemplateData.value = checkExamineTemplateRef.value?.form
+    }
     checkExamineTemplateRef.value?.handleSubmit()
     return
   }
 
   if (stepsActive.value == 2) {
+    if (type.value == 'add') {
+      assessmentProcessData.value = assessmentProcessRef.value?.form
+    }
     handleAssessmentProcessSubmit()
+    return
+  }
+}
+
+const isShowUpStepBtn = computed(() => {
+  return stepsActive.value > 0
+})
+
+const handleUpStep = () => {
+  if (stepsActive.value == 0) {
+    stepsActive.value = 0
+    return
+  }
+  if (stepsActive.value > 0) {
+    stepsActive.value = stepsActive.value - 1
+    if (stepsActive.value == 0 && type.value == 'add') {
+      setTimeout(() => {
+        baseFormRef.value?.initForm(baseData.value)
+      }, 100)
+    }
+    if (stepsActive.value == 1 && type.value == 'add') {
+      checkExamineTemplateRef.value?.initRangeList(
+        setTimeout(() => {
+          checkExamineTemplateRef.value?.initRangeList(
+            checkExamineTemplateData.value
+          )
+        }, 100)
+      )
+    }
+    if (stepsActive.value == 2 && type.value == 'add') {
+      setTimeout(() => {
+        assessmentProcessRef.value?.initClassifyList(
+          assessmentProcessData.value
+        )
+      }, 100)
+    }
     return
   }
 }
@@ -313,8 +371,10 @@ const isPush = computed(() => {
   )
 })
 
+const type = ref<'add' | 'edit' | 'view'>('add')
 onMounted(() => {
   eventbus.$on('editExaminePlan', (row: any) => {
+    type.value = row.type
     syncData.value = row
     console.log(syncData.value, 'syncData')
     _visible.value = true
@@ -331,6 +391,9 @@ onMounted(() => {
     display: none !important;
   }
   .right-footer {
+    .el-button {
+      margin-right: 0 !important;
+    }
   }
   .right-container {
     padding: 31px 64px;

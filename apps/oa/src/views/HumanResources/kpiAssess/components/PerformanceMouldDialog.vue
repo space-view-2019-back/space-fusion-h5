@@ -12,7 +12,7 @@
       <template #right-header>
         <div class="flex-1">
           <div class="text-xl font-bold text-(--text-primary)">
-            {{ form.id ? '编辑绩效模版' : '新增绩效模版' }}
+            {{ form.id ? '编辑指标模版' : '新增指标模版' }}
           </div>
         </div>
       </template>

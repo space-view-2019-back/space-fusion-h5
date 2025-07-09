@@ -82,7 +82,7 @@
         showType="dialog"
         prop="time"
         form-type="datePicker"
-        type="datetimerange"
+        type="daterange"
         label="考核期时间"
         required
         range-separator="至"
@@ -90,8 +90,6 @@
         end-placeholder="考核结束时间"
         value-format="YYYY-MM-DD"
         format="YYYY-MM-DD"
-        date-format="YYYY-MM-DD"
-        time-format="HH:mm"
         clearable
         :disabled="isPush"
       />

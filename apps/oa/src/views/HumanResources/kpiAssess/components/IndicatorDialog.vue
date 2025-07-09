@@ -111,18 +111,22 @@
               v-model="form.deptIdList"
               showType="dialog"
               prop="deptIdList"
-              form-type="select"
+              form-type="cascader"
               label="适用范围"
               multiple
               collapse-tags
               collapse-tags-tooltip
+              :show-all-levels="false"
               :max-collapse-tags="2"
               placeholder="请输入适用范围"
               required
               :options="KpiInd.deptList"
-              :selectProps="{
+              :props="{
                 value: 'id',
                 label: 'deptName',
+                children: 'children',
+                multiple: true,
+                checkStrictly: true,
               }"
             />
 
@@ -277,8 +281,16 @@ const handleSubmit = () => {
           delete query.id
         }
 
-        // @ts-ignore
-        const res = await saveKpiIndApi(query)
+        const deptIdList = query.deptIdList
+          .map((i: any) => {
+            return i[i.length - 1]
+          })
+          .flat()
+        const res = await saveKpiIndApi({
+          ...query,
+          // @ts-ignore
+          deptIdList,
+        })
         if (res.status) {
           ElMessage.success(form.value.id ? '编辑指标成功' : '新增指标成功')
           resetForm()

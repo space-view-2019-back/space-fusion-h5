@@ -163,7 +163,7 @@ const user = useUserStore()
 const form = ref({
   id: 0, // 主键ID
   userId: user?.userInfo?.userId || '', // 用户ID 默认自己
-  companyName: '', // 公司名称
+  companyName: '深圳航天东方红卫星有限公司', // 公司名称
   contractType: ContractType.CONTRACT_LABOR, // 合同类型
   startDate: '', // 开始时间
   endDate: '', // 结束时间
@@ -187,7 +187,7 @@ const resetForm = () => {
   form.value = {
     id: 0, // 主键ID
     userId: user?.userInfo?.userId || '', // 用户ID 默认自己
-    companyName: '', // 公司名称
+    companyName: '深圳航天东方红卫星有限公司', // 公司名称
     contractType: ContractType.CONTRACT_LABOR, // 合同类型
     startDate: '', // 开始时间
     endDate: '', // 结束时间

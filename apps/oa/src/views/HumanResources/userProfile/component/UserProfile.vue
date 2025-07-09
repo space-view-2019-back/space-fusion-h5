@@ -5,7 +5,7 @@
         <div class="flex items-center gap-[10px]">
           <Input
             v-model="search.name"
-            placeholder="输入用户名称"
+            placeholder="输入员工名称"
             size="small"
             class="!w-[200px]"
             :prefix-icon="Search"
@@ -20,7 +20,7 @@
           />
 
           <SelectV2
-            placeholder="所有用户"
+            placeholder="所有员工"
             v-model="search.status"
             :options="statusTypes"
             class="!w-56"
@@ -124,7 +124,7 @@
         <vxe-column field="position" title="职位">
           <template #default="{ row }">
             <div class="text-center" v-if="row.position">
-              <Tag type="success">轨道工程师</Tag>
+              <Tag type="success" size="small">轨道工程师</Tag>
             </div>
             <div v-else class="text-center">-</div>
           </template>
@@ -138,6 +138,7 @@
               <Tag
                 :type="row._employeeType == '全职' ? 'primary' : 'warning'"
                 v-if="row._employeeType"
+                size="small"
               >
                 {{ row._employeeType }}
               </Tag>
@@ -145,6 +146,18 @@
             </div>
           </template>
         </vxe-column>
+
+        <vxe-column field="officeStatus" title="在职状态">
+          <template #default="{ row }">
+            <div class="text-center">
+              <Tag type="danger" v-if="row.officeStatus == 2" size="small">
+                离职
+              </Tag>
+              <Tag type="success" v-else size="small">在职</Tag>
+            </div>
+          </template>
+        </vxe-column>
+
         <vxe-column field="action" title="操作" width="100">
           <template #default="{ row }">
             <div class="text-center">
@@ -272,16 +285,11 @@ watch([() => User.currentDept], () => {
 
 const statusTypes = ref([
   {
-    label: '禁用',
+    label: '在职',
     value: 0,
   },
   {
-    label: '正常',
-    value: 1,
-  },
-
-  {
-    label: '风险',
+    label: '离职',
     value: 2,
   },
 ])
@@ -308,7 +316,7 @@ const getList = async () => {
       // @ts-ignore
       role: search.role || null,
       // @ts-ignore
-      status: search.status,
+      officeStatus: search.status,
       queryKey: search.name,
       deptId: User.currentDept,
     })
@@ -351,8 +359,8 @@ const getList = async () => {
  * 获取部门名称
  */
 const getDeptName = (row: any) => {
-  // const names = User.gteDeptName(row.deptPathList)
-  // return names[names.length - 1] || '-'
+  const names = User.gteDeptName(row.deptPathList)
+  return names[names.length - 1] || '-'
 }
 
 const getContractType = (contractType: string) => {

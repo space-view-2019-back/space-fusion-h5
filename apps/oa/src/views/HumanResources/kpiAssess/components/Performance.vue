@@ -4,14 +4,12 @@
       <div class="flex items-center gap-[10px]">
         <Button size="small" @click="addIndicatorDialogVisible = true">
           <el-icon class="rotate-[48deg]"><CloseBold /></el-icon>
-          <span class="ml-[4px]">
-            {{ addIndicatorDialogVisible ? '新增绩效模版' : '编辑绩效模版' }}
-          </span>
+          <span class="ml-[4px]">新增指标模版</span>
         </Button>
         <div>
           <Input
             v-model="search"
-            placeholder="输入题库名称"
+            placeholder="输入指标模版名称"
             size="small"
             :prefix-icon="Search"
           />

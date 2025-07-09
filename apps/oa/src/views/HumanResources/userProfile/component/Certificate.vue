@@ -9,7 +9,7 @@
           </Button>
           <Input
             v-model="search.name"
-            placeholder="输入用户名称"
+            placeholder="筛选员工、证书名称"
             size="small"
             class="!w-[200px]"
             :prefix-icon="Search"
@@ -130,6 +130,7 @@ import { useAppStore } from '@/store/modules/app'
 import { useUserStore } from '@/store/modules/user'
 import eventbus from '@/utils/eventbus'
 
+import { CertificateTypeMap, CertificateTypeOptions } from '../enum/index'
 import AddCertificateDialog from './AddCertificateDialog.vue'
 
 const loading = ref(false)
@@ -200,7 +201,12 @@ const getList = async () => {
 
   try {
     const res = await userCertificateListApi({})
-    tableData.value = res.info.records || []
+    tableData.value = res.info.records.map((i: any) => {
+      return {
+        ...i,
+        type: CertificateTypeMap[i.type] || '-',
+      }
+    })
   } catch (error) {
     console.log(error)
   } finally {

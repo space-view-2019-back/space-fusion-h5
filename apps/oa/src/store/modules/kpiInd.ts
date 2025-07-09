@@ -24,9 +24,22 @@ export const useKpiIndStore = defineStore('kpiInd', () => {
         value: i.value,
       }))
     )
-
+    console.log(data, 'data ------------')
     // 递归设置用户昵称
     setUserNicknameMap(data)
+  }
+
+  const userListAllMap = ref<{ [key: string]: any }>({})
+  const setUserListAll = (
+    data: {
+      id: string
+      nickname: string
+      avatar: string
+    }[]
+  ) => {
+    data.forEach((i: any) => {
+      userListAllMap.value[i.id] = i
+    })
   }
 
   // 部门列表
@@ -124,6 +137,8 @@ export const useKpiIndStore = defineStore('kpiInd', () => {
     getDepartmentName,
     taskId,
     setTaskId,
+    setUserListAll,
+    userListAllMap,
   }
 })
 

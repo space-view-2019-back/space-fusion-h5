@@ -9,7 +9,7 @@
           </Button>
           <Input
             v-model="search.name"
-            placeholder="输入用户名称"
+            placeholder="筛选员工、公司名称"
             size="small"
             class="!w-[200px]"
             :prefix-icon="Search"

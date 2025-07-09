@@ -79,8 +79,12 @@
                 :type="row.status ? 'primary' : 'warning'"
                 size="small"
                 effect="plain"
+                v-if="row.status != 5"
               >
                 {{ getKpiType(row.status) }}
+              </Tag>
+              <Tag type="success" size="small" effect="plain" v-else>
+                已归档
               </Tag>
             </div>
           </template>
@@ -204,6 +208,7 @@ const getKpiType = (status: number) => {
     1: '草稿',
     2: '已评估',
     3: '撤回',
+    5: '已归档',
   }
   return kpiEnum[status as keyof typeof kpiEnum] || '-'
 }
