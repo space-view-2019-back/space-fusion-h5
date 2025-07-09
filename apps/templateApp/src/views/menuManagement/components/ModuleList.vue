@@ -74,18 +74,26 @@
                 </div>
               </template>
             </EditableText>
+            <Tooltip
+              :content="'布局方式：' + layoutLabelMaps[item.layoutType]"
+              placement="top"
+              v-auth="['新增或更新菜单', route]"
+            >
+              <Button link class="menu-btn" @click.stop="handleLayout(item)">
+                <svg-icon
+                  :icon-class="item.layoutType == 0 ? 'folder' : 'tab'"
+                  size="16px"
+                  color="var(--icon-regular)"
+                />
+              </Button>
+            </Tooltip>
             <Popconfirm
               title="确认删除?"
               v-auth="['删除', route]"
               @confirm="delConfirm(item)"
             >
               <template #reference>
-                <Button
-                  link
-                  class="menu-btn"
-                  v-tooltip.top="'删除模块'"
-                  @click.stop
-                >
+                <Button link class="menu-btn" @click.stop>
                   <svg-icon icon-class="remove" size="18px" color="#fa5279" />
                 </Button>
               </template>
@@ -139,7 +147,13 @@ import { computed, onBeforeUnmount, onMounted, PropType, ref } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { SvgIcon } from '@monorepo/svgIcon'
-import { Button, EditableText, Popconfirm, SvgUpload } from '@monorepo/ui'
+import {
+  Button,
+  EditableText,
+  Popconfirm,
+  SvgUpload,
+  Tooltip,
+} from '@monorepo/ui'
 
 import { DirItem } from '@/api/sat-basic/types/ResourceTypes'
 import { hasAuth } from '@/directive/vAuth'
@@ -165,6 +179,11 @@ const emit = defineEmits([
 ])
 
 const route = useRoute()
+
+const layoutLabelMaps = {
+  0: '一级菜单',
+  1: 'Tab布局',
+}
 
 /**
  * 节点拖拽
@@ -208,6 +227,15 @@ onBeforeUnmount(() => {
 const currentModuleIndex = computed(() => {
   return props.moduleList.findIndex((item) => item.id === props.currentModuleId)
 })
+
+const handleLayout = (item: DirItem) => {
+  item.layoutType = item.layoutType == 0 ? 1 : 0
+  emit('updateModule', {
+    id: item.id,
+    field: 'layoutType',
+    value: item.layoutType,
+  })
+}
 
 const selectIcon = (svg: string, id: string) => {
   emit('updateModule', { id, field: 'icon', value: svg })

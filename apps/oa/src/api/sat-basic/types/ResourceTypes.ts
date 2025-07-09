@@ -11,6 +11,7 @@ export interface DirItem {
   permissionCode: string
   sort: number
   layoutFlag: boolean
+  layoutType: 0 | 1 // 0: 一级菜单, 1: Tab布局
   status: boolean
   description: string
   systemType: SystemTypeEnum

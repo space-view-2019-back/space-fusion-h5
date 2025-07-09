@@ -40,7 +40,7 @@
               v-model="item.name"
               :id="item.id"
               field="name"
-              class="max-w-24"
+              class="max-w-28"
               @save="save"
             >
               <template #default="{ text }">
@@ -67,7 +67,7 @@
             >
               <template #default="{ text }">
                 <div
-                  class="inline-block overflow-hidden rounded-lg bg-(--primary-color)/10 px-[6px] py-[2px] leading-[14px] tracking-wider text-ellipsis whitespace-nowrap text-(--primary-color)"
+                  class="inline-block overflow-hidden rounded-lg bg-(--primary-color-9) px-[6px] py-[2px] leading-[14px] tracking-wider text-ellipsis whitespace-nowrap text-(--primary-color)"
                 >
                   {{ text }}
                 </div>
@@ -97,7 +97,7 @@
                 placement="top"
                 v-auth="['新增或更新菜单', route]"
               >
-                <Button text class="menu-btn" @click.stop="handleLayout(item)">
+                <Button link class="menu-btn" @click.stop="handleLayout(item)">
                   <svg-icon
                     :icon-class="layoutTypeMaps[item.layoutType]"
                     size="16px"
@@ -110,7 +110,7 @@
                 placement="top"
                 v-auth="['新增或更新菜单', route]"
               >
-                <Button text class="menu-btn" @click.stop="handlePubFlag(item)">
+                <Button link class="menu-btn" @click.stop="handlePubFlag(item)">
                   <svg-icon
                     :icon-class="item.pubFlag ? 'unlock' : 'lock'"
                     size="16px"
@@ -123,7 +123,7 @@
                 v-auth="['新增或更新菜单', route]"
               >
                 <Button
-                  text
+                  link
                   class="menu-btn"
                   @click.stop="handlefuncType(item)"
                 >
@@ -185,7 +185,7 @@
           >
             <template #default="{ text }">
               <div
-                class="inline-block overflow-hidden rounded-lg bg-(--primary-color)/10 px-[6px] py-[2px] leading-[14px] tracking-wider text-ellipsis whitespace-nowrap text-(--primary-color)"
+                class="inline-block overflow-hidden rounded-lg bg-(--primary-color-9) px-[6px] py-[2px] leading-[14px] tracking-wider text-ellipsis whitespace-nowrap text-(--primary-color)"
               >
                 <span class="scale-90 text-(--primary-color)">{{ text }}</span>
               </div>

@@ -193,7 +193,9 @@ const handleSelectSystem = async (app: SystemVo) => {
     }
     window.location.href = href
   } else {
-    window.location.href = `${systemUrl}/#/?token=${encodeURIComponent(token)}&systemId=${systemId}`
+    window.location.href =
+      window.location.origin +
+      `${systemUrl}/#/?token=${encodeURIComponent(token)}&systemId=${systemId}`
   }
 }
 
