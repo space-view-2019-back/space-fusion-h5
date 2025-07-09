@@ -98,7 +98,7 @@
                 size="small"
                 text
                 class="!p-[5px]"
-                v-if="getKpiType(row.status) == '已评估'"
+                v-if="row.status == 2 || row.status == 5"
                 @click="handleEdit(row)"
               >
                 <span>查看</span>

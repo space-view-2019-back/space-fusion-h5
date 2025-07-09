@@ -126,6 +126,11 @@
                 :controls="false"
                 :disabled="true"
               />
+
+              <span>评级：</span>
+              <Tag :type="getTagType(detail.userKpiVo.score)">
+                {{ detail.userKpiVo.level }}
+              </Tag>
             </div>
           </div>
         </div>
@@ -378,19 +383,19 @@ const scoreStandard = ref([])
 const getScoreStandard = async () => {
   const res = await getScoreStandardApi(detail.value.id)
   if (res.status) {
+    // @ts-ignore
     scoreStandard.value = res.info
   }
 }
 
-const getTagType = (score: number) => {
-  const type = getScoreStandardName(score)
-  if (type == '优秀') {
+const getTagType = (level: string) => {
+  if (level == 'A') {
     return 'success'
   }
-  if (type == '良好') {
+  if (level == 'B') {
     return 'success'
   }
-  if (type == '合格') {
+  if (level == 'C') {
     return 'info'
   }
   return 'danger'
@@ -791,6 +796,7 @@ const tableData = ref({
 
 onMounted(() => {
   eventbus.$on('editIndicator', (data: any) => {
+    userScore.value = 0
     detail.value = {
       ...data,
     }
