@@ -4,6 +4,7 @@
       <div
         class="w-full flex-1 overflow-y-auto bg-(--fill-dark)"
         :style="{ height: height - 38 + 'px' }"
+        ref="tableContainerRef"
       >
         <MeetingHistroyItem
           v-for="(item, index) in tableData"
@@ -53,7 +54,8 @@ import MeetingHistroyItem from './MeetingHistroyItem.vue'
 
 const MSStore = useMeetingSystemStore()
 
-const { tableData, getMeetingDetail, searchData, total } = useSearchConference()
+const { tableData, getMeetingDetail, searchData, total, tableContainerRef } =
+  useSearchConference()
 
 const tableRef = shallowRef<HTMLDivElement>()
 const { height } = useElementSize(tableRef)

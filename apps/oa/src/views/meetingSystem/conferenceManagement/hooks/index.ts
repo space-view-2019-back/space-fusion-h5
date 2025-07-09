@@ -2,7 +2,7 @@ import * as DD from 'dingtalk-jsapi'
 import dayjs from 'dayjs'
 import { debounce } from 'lodash-es'
 
-import { onBeforeUnmount, ref, watch } from 'vue'
+import { nextTick, onBeforeUnmount, ref, watch } from 'vue'
 
 import { ElLoading, ElMessage } from 'element-plus'
 
@@ -105,6 +105,7 @@ export const useSearchConference = () => {
   })
 
   const tableData = ref<any[]>([])
+  const tableContainerRef = ref<HTMLDivElement>()
   const getList = debounce(async () => {
     let ids = []
     if (searchData.value.boss) {
@@ -151,6 +152,12 @@ export const useSearchConference = () => {
             : [],
         }))
         total.value = res.info.total || 0
+        // 滚动到顶部
+        nextTick(() => {
+          if (tableContainerRef.value) {
+            tableContainerRef.value.scrollTop = 0
+          }
+        })
       }
     } catch (error) {
       console.log('getList', error)
@@ -273,6 +280,7 @@ export const useSearchConference = () => {
     searchData,
     total,
     loading,
+    tableContainerRef,
   }
 }
 
