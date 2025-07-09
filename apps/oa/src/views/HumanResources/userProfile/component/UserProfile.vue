@@ -44,6 +44,7 @@
         :height="height - 40"
         :class="{ 'use-vxe-loading': loading }"
         :scroll-y="{ enabled: true, gt: 0 }"
+        :row-config="{ isHover: true }"
         :auto-resize="false"
         ref="Table"
         align="center"

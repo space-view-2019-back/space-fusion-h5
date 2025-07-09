@@ -23,6 +23,7 @@
         :data="list"
         :height="height - 40"
         :scroll-y="{ enabled: true, gt: 10 }"
+        :row-config="{ isHover: true }"
         ref="Table"
         align="center"
         border="none"
@@ -167,19 +168,19 @@ const list = computed(() => {
     }
   })
 })
-let timer = 0
-watch(
-  [() => search],
-  () => {
-    clearTimeout(timer)
-    timer = setTimeout(async () => {
-      getList()
-    }, 300)
-  },
-  {
-    deep: true,
-  }
-)
+// let timer = 0
+// watch(
+//   [() => search],
+//   () => {
+//     clearTimeout(timer)
+//     timer = setTimeout(async () => {
+//       getList()
+//     }, 300)
+//   },
+//   {
+//     deep: true,
+//   }
+// )
 const handleEdit = (row: any) => {
   eventbus.$emit('editContract', row)
 }

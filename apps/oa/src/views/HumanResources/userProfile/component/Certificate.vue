@@ -23,18 +23,19 @@
         :data="list"
         :height="height - 40"
         :scroll-y="{ enabled: true, gt: 10 }"
+        :row-config="{ isHover: true }"
         ref="Table"
         align="center"
         border="none"
         class="w-full"
       >
         <vxe-column type="seq" width="50" />
-        <vxe-column field="certificateName" title="证书名称" />
-        <vxe-column field="type" title="证书类别" />
-        <vxe-column field="issueDate" title="获得证书时间" />
-        <vxe-column field="issueOrg" title="颁发机构" />
-        <vxe-column field="description" title="证书描述" />
         <vxe-column field="nickname" title="获奖人" />
+        <vxe-column field="certificateName" title="证书名称" />
+        <vxe-column field="issueOrg" title="颁发机构" />
+        <vxe-column field="issueDate" title="获得证书时间" />
+        <vxe-column field="type" title="证书类别" />
+        <vxe-column field="description" title="证书描述" />
         <vxe-column field="mobile" title="获奖人手机号" />
         <!-- 操作 -->
         <vxe-column field="operate" title="操作" width="100">

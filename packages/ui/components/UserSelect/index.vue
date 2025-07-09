@@ -738,6 +738,9 @@ const handleSearch = () => {
 
 // 处理复选框变化
 const handleCheckboxChange = (val: any, item: any) => {
+  if (!item) {
+    return
+  }
   // 如果modelValue是字符串或者没有modelValue，则默认单选
   if (typeof props.modelValue === 'string' || !props.modelValue) {
     selectedItems.value = [item]

@@ -23,18 +23,19 @@
         :data="list"
         :height="height - 40"
         :scroll-y="{ enabled: true, gt: 10 }"
+        :row-config="{ isHover: true }"
         ref="Table"
         align="center"
         border="none"
         class="w-full"
       >
         <vxe-column type="seq" width="50" />
-        <vxe-column field="awardName" title="荣誉名称" />
-        <vxe-column field="awardType" title="荣誉类别" />
-        <vxe-column field="awardDate" title="获得荣誉时间" />
-        <vxe-column field="issueOrg" title="颁发机构" />
-        <vxe-column field="description" title="荣誉描述" />
         <vxe-column field="nickname" title="获奖人" />
+        <vxe-column field="awardName" title="荣誉名称" />
+        <vxe-column field="issueOrg" title="颁发机构" />
+        <vxe-column field="awardDate" title="获得荣誉时间" />
+        <vxe-column field="awardType" title="荣誉类别" />
+        <vxe-column field="description" title="荣誉描述" />
         <vxe-column field="mobile" title="获奖人手机号" />
         <vxe-column field="department" title="获奖人部门">
           <template #default="{ row }">
