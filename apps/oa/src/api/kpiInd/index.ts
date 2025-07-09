@@ -141,6 +141,15 @@ export const examPlanCopyApi = (id: number | string) => {
   )
 }
 
+// 计划统计
+export const examPlanStatisticsApi = (data: any) => {
+  return axios.postJson<any>(`/oa-official-manage/kpiReport/reportPlan`, {
+    ...data,
+    current: 1,
+    size: 10000,
+  })
+}
+
 //  ------------------------------- KPI用户绩效考核控制器 -------------------------------
 export interface KpiUserListPageApiResRecord {
   id: string

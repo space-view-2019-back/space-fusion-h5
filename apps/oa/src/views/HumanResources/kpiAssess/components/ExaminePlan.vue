@@ -31,7 +31,7 @@
       >
         <vxe-column type="seq" width="80" title="序号" />
         <vxe-column field="name" title="计划名称" />
-        <vxe-column field="period" title="考核期" width="100" />
+        <vxe-column field="period" title="考核期" width="120" />
         <vxe-column field="ownerNames" title="计划负责人" width="350">
           <template #default="{ row }">
             <ScrollBox
@@ -72,7 +72,7 @@
           </template>
         </vxe-column>
 
-        <vxe-column title="操作" width="200" fixed="right">
+        <vxe-column title="操作" width="250" fixed="right">
           <template #default="{ row }">
             <div class="btns">
               <Button
@@ -125,10 +125,20 @@
                 size="small"
                 text
                 class="!p-[5px]"
-                v-if="row.pushStatus != 5"
                 @click="handleCopy(row)"
               >
                 复制
+              </Button>
+
+              <Button
+                type="primary"
+                size="small"
+                text
+                class="!p-[5px]"
+                @click="handleStatistics(row)"
+                v-if="row.pushStatus != 0 && row.pushStatus != 4"
+              >
+                统计
               </Button>
             </div>
           </template>
@@ -172,6 +182,11 @@
       :loading="deleteLoading"
       append-to-body
     />
+
+    <StatisticsDialog
+      v-model:visible="statisticsDialogVisible"
+      :data="statisticsData"
+    />
   </div>
 </template>
 
@@ -211,6 +226,7 @@ import eventbus from '@/utils/eventbus'
 import AddExaminePlanDialog from './AddExaminePlanDialog.vue'
 import ClassifyDialog from './ClassifyDialog.vue'
 import ScrollBox from './ScrollBox.vue'
+import StatisticsDialog from './StatisticsDialog.vue'
 
 const Exam = useExamStore()
 const User = useUserStore()
@@ -357,6 +373,13 @@ const copyPlan = async () => {
   }
 }
 
+const statisticsDialogVisible = ref(false)
+const statisticsData = ref()
+const handleStatistics = (row: any) => {
+  console.log(row, 'row----')
+  eventbus.$emit('statisticsDialog', row)
+}
+
 const loading = ref(false)
 
 const tableData = ref<any[]>([])
@@ -446,6 +469,7 @@ const handleEdit = (row: any, type: 'add' | 'edit' | 'view') => {
 }
 onBeforeUnmount(() => {
   eventbus.$off('editExaminePlan')
+  eventbus.$off('statisticsDialog')
 })
 
 const questionBank = ref()
