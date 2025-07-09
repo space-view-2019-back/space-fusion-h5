@@ -7,7 +7,7 @@
           v-if="activeTab === 'normList'"
         />
       </TabPane>
-      <TabPane label="绩效库" name="performance" class="h-full">
+      <TabPane label="指标模版" name="performance" class="h-full">
         <Performance
           class="h-full p-[12px]"
           v-if="activeTab === 'performance'"
@@ -33,6 +33,7 @@ import { TabPane, Tabs } from '@monorepo/ui'
 import { getLevelDictListApi } from '@/api/exam'
 import { deptListApi } from '@/api/sat-basic/dept'
 import { getUserSelectList } from '@/api/sat-basic/UserModel'
+import { getUserListAllApi } from '@/api/userProfile'
 import { useKpiIndStore } from '@/store/modules/kpiInd'
 import eventBus from '@/utils/eventBus'
 
@@ -43,7 +44,7 @@ import Performance from './components/Performance.vue'
 
 const KpiInd = useKpiIndStore()
 
-const activeTab = ref('plan')
+const activeTab = ref('assess')
 
 const handleTabChange = () => {
   // TODO: Handle tab change if needed
@@ -108,22 +109,33 @@ const getDeptList = async () => {
   }
 }
 
-onBeforeMount(() => {
-  getKpiCategory()
-  userSelectList()
-  getDeptList()
-  // const route = useRoute()
-  // if (route.params?.taskId) {
-  //   Exam.setTaskId(route.params.taskId as string)
-  //   activeTab.value = 'task'
-  //   setTimeout(() => {
-  //     getCategory()
-  //     getDeptList()
-  //     userSelectList()
-  //   }, 1000)
-  // } else {
+const getUserListAll = async () => {
+  const res = await getUserListAllApi()
+  if (res.status) {
+    // @ts-ignore
+    KpiInd.setUserListAll(res.info)
+  }
+}
 
-  // }
+onBeforeMount(() => {
+  const route = useRoute()
+  if (route.params?.taskId) {
+    activeTab.value = 'assess'
+    KpiInd.setTaskId(route.params.taskId as string)
+
+    setTimeout(() => {
+      getKpiCategory()
+      userSelectList()
+      getDeptList()
+      getUserListAll()
+    }, 1000)
+  } else {
+    getKpiCategory()
+    userSelectList()
+    getDeptList()
+    getUserListAll()
+    KpiInd.setTaskId('')
+  }
   eventBus.$on('refreshClassify', () => {
     getKpiCategory()
   })

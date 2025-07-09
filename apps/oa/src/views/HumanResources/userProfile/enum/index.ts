@@ -87,6 +87,14 @@ const CertificateTypeOptions = [
   { label: '离婚证', value: CertificateType.DIVORCE_CERTIFICATE },
 ]
 
+export const CertificateTypeMap = CertificateTypeOptions.reduce(
+  (acc: any, item: any) => {
+    acc[item.value] = item.label
+    return acc
+  },
+  {}
+)
+
 const enum ContractType {
   'CONTRACT_LABOR' = '1', // 劳动合同
   'CONTRACT_LABOR_SERVICE' = '2', // 劳动合同协议

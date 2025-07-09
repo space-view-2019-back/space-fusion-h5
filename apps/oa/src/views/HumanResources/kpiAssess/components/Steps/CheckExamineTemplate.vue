@@ -26,58 +26,89 @@
             <vxe-column type="seq" width="70" />
             <vxe-column field="name" title="考核范围">
               <template #default="{ row }">
-                <div class="flex items-center" v-if="row.range">
-                  <div class="text-sm font-bold text-(--text-primary)">
-                    部门:
-                  </div>
-                  <div class="ml-[10px] text-sm text-(--text-primary)">
-                    <Tag type="primary" size="small">
-                      {{ KpiIndStore.getDepartmentName(row.range.deptId) }}
-                    </Tag>
-                  </div>
-
-                  <div
-                    class="ml-[10px] text-sm font-bold text-(--text-primary)"
-                  >
-                    成员:
-                  </div>
-                  <div
-                    class="ml-[10px] flex gap-[5px] text-sm text-(--text-primary)"
-                  >
+                <div class="flex items-center">
+                  <div class="flex items-center">
                     <div
-                      v-for="(item, index) in row.range.assignInfo[0].dataIds"
-                      :key="index"
+                      class="w-[50px] text-sm font-bold whitespace-nowrap text-(--text-primary)"
+                    >
+                      部门:
+                    </div>
+                    <div
+                      class="ml-[10px] text-sm text-(--text-primary)"
+                      v-if="row.range && row.range.deptId"
                     >
                       <Tag
-                        :key="item"
                         type="primary"
                         size="small"
-                        v-if="index < 2"
+                        class="cursor-pointer"
+                        @click="handleAddExamineRange(row)"
                       >
-                        {{ KpiIndStore.userNicknameMap[item] }}
+                        {{ KpiIndStore.getDepartmentName(row.range.deptId) }}
                       </Tag>
                     </div>
-                  </div>
-                  <div class="ml-[10px] text-sm text-(--text-primary)">
-                    <Button
-                      size="small"
-                      type="text"
-                      @click="handleEditExamineRange(row)"
-                    >
-                      编辑
-                    </Button>
-                  </div>
-                </div>
 
-                <div v-else>
-                  <Button
-                    size="small"
-                    type="primary"
-                    text
-                    @click="handleAddExamineRange(row)"
-                  >
-                    新增范围
-                  </Button>
+                    <div v-else-if="!isPush">
+                      <Button
+                        size="small"
+                        type="primary"
+                        text
+                        @click="handleAddExamineRange(row)"
+                      >
+                        新增部门
+                      </Button>
+                    </div>
+                    <div v-else class="ml-[10px]">
+                      <Button size="small" type="info" text>-</Button>
+                    </div>
+                  </div>
+
+                  <div class="flex items-center">
+                    <div
+                      class="ml-[10px] text-sm font-bold whitespace-nowrap text-(--text-primary)"
+                    >
+                      成员:
+                    </div>
+                    <div
+                      class="ml-[10px] text-sm text-(--text-primary)"
+                      v-if="getUserList(row)?.length"
+                    >
+                      <div class="flex flex-wrap gap-[5px]">
+                        <span
+                          v-for="(item, index) in getUserList(row)"
+                          :key="item + index"
+                        >
+                          <Tag
+                            :key="item"
+                            type="primary"
+                            size="small"
+                            class="mr-[5px] cursor-pointer"
+                            @click="handleAddExamineRange(row)"
+                          >
+                            {{ KpiIndStore.userNicknameMap[item] }}
+                          </Tag>
+                        </span>
+                        <!-- <Tag
+                          type="primary"
+                          size="small"
+                          class="mr-[5px] cursor-pointer"
+                          v-if="getUserList(row).length > 2"
+                          @click="handleAddExamineRange(row)"
+                        >
+                          +{{ getUserList(row).length - 2 }}
+                        </Tag> -->
+                      </div>
+                    </div>
+                    <div v-else-if="!isPush">
+                      <Button
+                        size="small"
+                        type="primary"
+                        text
+                        @click="handleAddExamineRange(row)"
+                      >
+                        添加成员
+                      </Button>
+                    </div>
+                  </div>
                 </div>
               </template>
             </vxe-column>
@@ -86,7 +117,8 @@
                 <!-- 下拉框 -->
                 <Button
                   size="small"
-                  type="text"
+                  text
+                  type="primary"
                   v-if="!row.templateId"
                   @click="handleTemplateDetail(row)"
                 >
@@ -112,7 +144,8 @@
                 <div class="flex items-center">
                   <Button
                     size="small"
-                    type="text"
+                    type="primary"
+                    text
                     v-if="row.templateId"
                     @click="showTemplateDetail(row)"
                   >
@@ -123,6 +156,7 @@
                     type="danger"
                     text
                     @click="handleDelete(row)"
+                    v-if="!isPush"
                   >
                     删除
                   </Button>
@@ -131,7 +165,7 @@
             </vxe-column>
           </vxe-table>
 
-          <div class="mt-[12px]">
+          <div class="mt-[12px]" v-if="!isPush">
             <Button size="small" @click="handleAddRowData">新增</Button>
           </div>
         </div>
@@ -160,18 +194,17 @@
           v-model="rangeForm.department"
           form-type="select"
           label="部门"
-          placeholder="请选择"
+          placeholder="选择部门"
           prop="department"
-          required
           showType="dialog"
+          clearable
           :options="KpiIndStore.departmentList"
         />
         <CustomFormItem
           v-model="rangeForm.userList"
           form-type="userSelect"
           label="在职人员"
-          placeholder="请选择"
-          required
+          placeholder="选择在职人员"
           showType="dialog"
           :isMobile="AppStore.isMobile"
           prop="userList"
@@ -185,7 +218,9 @@
           <Button @click="examineRangeVisible = false" size="small">
             关 闭
           </Button>
-          <Button @click="handleSubmitRange" size="small">确定</Button>
+          <Button @click="handleSubmitRange" size="small" v-if="!isPush">
+            确定
+          </Button>
         </span>
       </template>
     </Dialog>
@@ -290,7 +325,7 @@
       <vxe-table
         ref="xTableRef"
         show-overflow
-        :height="height - 400"
+        :height="height - 200"
         :data="classifyList"
         border="none"
         align="center"
@@ -400,7 +435,16 @@
 import { useElementSize } from '@vueuse/core'
 import type { VxeTablePropTypes } from 'vxe-table'
 
-import { defineEmits, defineExpose, defineProps, nextTick, ref } from 'vue'
+import {
+  defineEmits,
+  defineExpose,
+  defineProps,
+  nextTick,
+  ref,
+  watch,
+} from 'vue'
+
+import { ElMessage } from 'element-plus'
 
 import {
   BaseDialog,
@@ -433,6 +477,7 @@ const KpiIndStore = useKpiIndStore()
 
 const props = defineProps<{
   baseId: string
+  isPush: boolean
 }>()
 
 const form = ref({
@@ -457,19 +502,24 @@ const rules = ref({
   userList: [{ required: true, message: '请输入指标名称', trigger: 'blur' }],
 })
 
-const rangeRules = ref({
-  userList: [{ required: true, message: '请选择在职人员', trigger: 'blur' }],
-  department: [{ required: true, message: '请选择部门', trigger: 'blur' }],
-})
+const rangeRules = ref({})
 
 const tableData = ref<any[]>([
   {
     id: 1,
     name: 'Test1',
     templateId: '',
-    range: '',
+    range: {},
   },
 ])
+
+const getUserList = (row: any) => {
+  if (!row.range?.assignInfo) {
+    return []
+  }
+
+  return row.range.assignInfo.find((i: any) => i.user)?.dataIds || []
+}
 
 const handleEditExamineRange = (row: any) => {
   console.log(row)
@@ -477,11 +527,25 @@ const handleEditExamineRange = (row: any) => {
 }
 
 const handleTemplateDetail = (row: any) => {
+  if (props.isPush) {
+    return
+  }
+
   currentRow.value = row
   showSelectTemplateDialog.value = true
   nextTick(() => {
-    getKpiTemplateList()
+    getKpiTemplateList('detail')
   })
+}
+
+watch([() => examineRangeVisible.value], () => {
+  if (!examineRangeVisible.value) {
+    rangeFormRef.value?.resetFields()
+  }
+})
+
+const handleCloseRange = () => {
+  rangeFormRef.value?.resetFields()
 }
 
 const rowStyle: VxeTablePropTypes.RowStyle<any> = ({ row }) => {
@@ -495,10 +559,12 @@ const rowStyle: VxeTablePropTypes.RowStyle<any> = ({ row }) => {
 
 const templateDetailDialogVisible = ref(false)
 const classifyList = ref<any[]>([])
+const xTableRef = ref<any>()
+
 const showTemplateDetail = async (data: any) => {
   console.log(data)
   templateDetailDialogVisible.value = true
-  const res = await getTemplateDetailApi(data.templateId)
+  const res = await getTemplateDetailApi(data.templateId, true)
 
   if (res.status) {
     nextTick(() => {
@@ -518,6 +584,10 @@ const showTemplateDetail = async (data: any) => {
           }
         })
       classifyList.value = _classifyList
+
+      setTimeout(() => {
+        xTableRef.value?.setAllTreeExpand(true)
+      }, 200)
     })
   }
 }
@@ -528,11 +598,10 @@ const handleDelete = (row: any) => {
 
 const handleAddRowData = () => {
   tableData.value.push({
-    id: 10005,
-    name: 'Test5',
-    role: {},
-    sex: 'Women',
-    age: 24,
+    id: Date.now(),
+    name: 'Test1',
+    templateId: '',
+    range: {},
   })
 }
 
@@ -540,7 +609,13 @@ const currentRow = ref<any>({
   templateId: '',
 })
 const handleAddExamineRange = (row: any) => {
-  console.log(row)
+  if (row.range.assignInfo) {
+    rangeForm.value.userList =
+      row.range.assignInfo.find((i: any) => i.user)?.dataIds || []
+    rangeForm.value.department =
+      row.range.assignInfo.find((i: any) => !i.user)?.dataIds[0] || ''
+  }
+
   currentRow.value = row
   examineRangeVisible.value = true
 }
@@ -559,32 +634,45 @@ const rangeFormRef = ref<InstanceType<typeof Form>>()
 const handleSubmitRange = () => {
   rangeFormRef.value?.validate((valid) => {
     if (valid) {
-      examineRangeVisible.value = false
+      // @ts-ignore
       form.value.examPlanId = props.baseId
       currentRow.value.range = {
         deptId: rangeForm.value.department,
-        assignInfo: [
-          {
-            dataIds: rangeForm.value.userList,
-            user: true,
-          },
-          {
-            dataIds: [rangeForm.value.department],
-            user: false,
-          },
-        ],
+        assignInfo: [],
       }
+
+      if (rangeForm.value.userList.length) {
+        currentRow.value.range.assignInfo.push({
+          dataIds: rangeForm.value.userList,
+          user: true,
+        })
+      }
+
+      if (rangeForm.value.department) {
+        currentRow.value.range.assignInfo.push({
+          dataIds: [rangeForm.value.department],
+          user: false,
+        })
+      }
+
+      if (!currentRow.value.range.assignInfo.length) {
+        currentRow.value.range.assignInfo = []
+        ElMessage.warning('请选择考核范围')
+        return
+      }
+      examineRangeVisible.value = false
     }
   })
 }
 
 const kpiTemplateList = ref<any[]>([])
 const loading = ref(false)
-const getKpiTemplateList = async () => {
+const getKpiTemplateList = async (type?: string) => {
   loading.value = true
   try {
     const res = await listIndicatorTemplatePageApi({
       name: '',
+      needAllData: type ? false : true,
     })
     if (res.status) {
       kpiTemplateList.value = res.info.records
@@ -610,6 +698,18 @@ const handleSelectTemplate = (row: any) => {
 }
 
 const handleSubmit = async () => {
+  const error = tableData.value.find((item) => !item.range)
+  if (error) {
+    ElMessage.warning('请选择考核范围')
+    return
+  }
+
+  const error2 = tableData.value.find((item) => !item.templateId)
+  if (error2) {
+    ElMessage.warning('请选择考核模板')
+    return
+  }
+
   emit('loading', true)
   try {
     const data = {
@@ -619,13 +719,17 @@ const handleSubmit = async () => {
           id: item.range.id,
           assignInfo: item.range.assignInfo,
           indicatorTemplateId: item.templateId,
-          sort: index,
+          sort: index + 1,
         }
       }),
     }
 
-    await examPlanRangeApi(data)
-    emit('submit')
+    const res = await examPlanRangeApi(data)
+    if (res.status) {
+      emit('submit')
+    } else {
+      emit('loading', false)
+    }
   } catch (error) {
     console.log(error)
   } finally {
@@ -651,6 +755,7 @@ defineExpose({
   handleSubmit,
   initForm,
   initRangeList,
+  form,
 })
 </script>
 

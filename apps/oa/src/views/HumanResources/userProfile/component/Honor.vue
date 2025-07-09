@@ -9,7 +9,7 @@
           </Button>
           <Input
             v-model="search.name"
-            placeholder="输入用户名称"
+            placeholder="筛选员工、荣誉名称"
             size="small"
             class="!w-[200px]"
             :prefix-icon="Search"
@@ -20,7 +20,7 @@
 
     <div class="mt-[12px]">
       <vxe-table
-        :data="tableData"
+        :data="list"
         :height="height - 40"
         :scroll-y="{ enabled: true, gt: 10 }"
         ref="Table"
@@ -36,7 +36,13 @@
         <vxe-column field="description" title="荣誉描述" />
         <vxe-column field="nickname" title="获奖人" />
         <vxe-column field="mobile" title="获奖人手机号" />
-        <vxe-column field="department" title="获奖人部门" />
+        <vxe-column field="department" title="获奖人部门">
+          <template #default="{ row }">
+            <div>
+              {{ Profile.deptListMap[row.deptId]?.deptName }}
+            </div>
+          </template>
+        </vxe-column>
         <vxe-column field="position" title="获奖人职位" />
         <!-- 操作 -->
         <vxe-column field="operate" title="操作" width="100">
@@ -96,8 +102,9 @@
 import { CloseBold, Plus, Search, Setting } from '@element-plus/icons-vue'
 import { useElementSize } from '@vueuse/core'
 import { debounce } from 'lodash-es'
+import PinyinMatch from 'pinyin-match'
 
-import { onMounted, reactive, ref, watch } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
 
 import { ElMessage } from 'element-plus'
 
@@ -128,6 +135,7 @@ import {
   UserAwardListPageApiRecord,
 } from '@/api/userProfile'
 import { useAppStore } from '@/store/modules/app'
+import { useProfileStore } from '@/store/modules/profile'
 import { useUserStore } from '@/store/modules/user'
 import eventbus from '@/utils/eventbus'
 
@@ -147,8 +155,24 @@ const { height } = useElementSize(userProfileContainer)
 
 const app = useAppStore()
 const User = useUserStore()
+const Profile = useProfileStore()
 
-const list = ref([{}])
+const list = computed(() => {
+  return tableData.value.filter((item: any) => {
+    if (!search.name) {
+      return item
+    }
+
+    if (PinyinMatch.match(item.nickname, search.name)) {
+      return item
+    }
+
+    if (PinyinMatch.match(item.awardName, search.name)) {
+      return item
+    }
+  })
+})
+
 let timer = 0
 watch(
   [() => search],

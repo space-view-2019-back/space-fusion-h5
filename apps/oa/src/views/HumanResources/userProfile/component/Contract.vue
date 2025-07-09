@@ -9,7 +9,7 @@
           </Button>
           <Input
             v-model="search.name"
-            placeholder="输入用户名称"
+            placeholder="筛选员工、公司名称"
             size="small"
             class="!w-[200px]"
             :prefix-icon="Search"
@@ -20,7 +20,7 @@
 
     <div class="mt-[12px]">
       <vxe-table
-        :data="tableData"
+        :data="list"
         :height="height - 40"
         :scroll-y="{ enabled: true, gt: 10 }"
         ref="Table"
@@ -29,6 +29,7 @@
         class="w-full"
       >
         <vxe-column type="seq" width="50" />
+        <vxe-column field="nickname" title="员工名称" />
         <vxe-column field="companyName" title="公司名称" />
         <vxe-column field="contractType" title="合同类型">
           <template #default="{ row }">
@@ -38,11 +39,11 @@
             }}
           </template>
         </vxe-column>
+        <vxe-column field="contractNo" title="合同编号" />
         <vxe-column field="startDate" title="开始时间" />
         <vxe-column field="endDate" title="结束时间" />
         <vxe-column field="signDate" title="签订时间" />
         <vxe-column field="terminationDate" title="终止时间" />
-        <vxe-column field="contractNo" title="合同编号" />
         <!-- 操作 -->
         <vxe-column field="operate" title="操作" width="100">
           <template #default="{ row }">
@@ -101,8 +102,9 @@
 import { CloseBold, Plus, Search, Setting } from '@element-plus/icons-vue'
 import { useElementSize } from '@vueuse/core'
 import { debounce } from 'lodash-es'
+import PinyinMatch from 'pinyin-match'
 
-import { onMounted, reactive, ref, watch } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
 
 import { ElMessage } from 'element-plus'
 
@@ -150,7 +152,21 @@ const { height } = useElementSize(userProfileContainer)
 const app = useAppStore()
 const User = useUserStore()
 
-const list = ref([{}])
+const list = computed(() => {
+  return tableData.value.filter((item: any) => {
+    if (!search.name) {
+      return item
+    }
+
+    if (PinyinMatch.match(item.nickname, search.name)) {
+      return item
+    }
+
+    if (PinyinMatch.match(item.companyName, search.name)) {
+      return item
+    }
+  })
+})
 let timer = 0
 watch(
   [() => search],

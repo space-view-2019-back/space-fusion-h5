@@ -92,10 +92,21 @@ const userSelectList = async () => {
   }
 }
 
+/**
+ * 获取部门列表
+ */
+const getDeptList = async () => {
+  const res = await deptListApi()
+  if (res.status) {
+    Profile.setDeptList(res.info)
+  }
+}
+
 onMounted(() => {
+  userSelectList()
   getRoleList()
   getSourceList()
-  userSelectList()
+  getDeptList()
 })
 </script>
 

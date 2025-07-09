@@ -6,13 +6,18 @@
       :isFullScreen="true"
       destroy-on-close
       :submitText="submitText"
+      :showCloseBtn="isShowUpStepBtn"
+      closeBtnText="上一步"
+      :closeBtn="handleUpStep"
       customClass="classify-dialog"
       @confirm="handleSubmit"
     >
       <template #right-header>
         <div class="flex-1">
           <div class="text-xl font-bold text-(--text-primary)">
-            新增考核计划
+            <span v-if="type == 'add'">新增考核计划</span>
+            <span v-else-if="type == 'edit'">编辑考核计划</span>
+            <span v-else>查看考核计划</span>
           </div>
         </div>
       </template>
@@ -25,9 +30,7 @@
                   class="flex cursor-pointer items-center select-none"
                   @click="handleStepClick(0)"
                 >
-                  <div class="text-sm text-(--text-primary)">
-                    填写基本信息1111
-                  </div>
+                  <div class="text-sm text-(--text-primary)">填写基本信息</div>
                 </div>
               </template>
             </Step>
@@ -60,27 +63,30 @@
           class="mt-[12px] flex h-[calc(100%-70px)] justify-center"
           v-auto-animate
         >
-          <div v-if="stepsActive == 0" class="h-full w-full">
+          <div v-show="stepsActive == 0" class="h-full w-full">
             <BaseForm
               ref="baseFormRef"
               @submit="handleSubmitInfo"
               @loading="handleLoading"
+              :isPush="isPush"
             />
           </div>
-          <div v-if="stepsActive == 1" class="h-full w-full">
+          <div v-show="stepsActive == 1" class="h-full w-full">
             <CheckExamineTemplate
               :baseId="baseId"
               ref="checkExamineTemplateRef"
               @submit="handleSubmitInfo"
               @loading="handleLoading"
+              :isPush="isPush"
             />
           </div>
-          <div v-if="stepsActive == 2" class="h-full w-full">
+          <div v-show="stepsActive == 2" class="h-full w-full">
             <AssessmentProcess
               :baseId="baseId"
               ref="assessmentProcessRef"
               @submit="handleSubmitInfo"
               @loading="handleLoading"
+              :isPush="isPush"
             />
           </div>
         </div>
@@ -133,6 +139,9 @@ const _visible = ref(props.visible)
 watch(_visible, (newVal) => {
   emit('update:visible', newVal)
   if (!newVal) {
+    type.value = 'add'
+    syncData.value = {}
+    stepsActive.value = 0
     emit('refresh')
   }
 })
@@ -143,6 +152,10 @@ watch([() => props.visible], () => {
 
 const stepsActive = ref(0)
 const submitText = computed(() => {
+  if (isPush.value && stepsActive.value == 2) {
+    return '关闭'
+  }
+
   if (stepsActive.value == 2) {
     return '提交'
   }
@@ -183,20 +196,86 @@ const handleLoading = (loading: boolean) => {
   }
 }
 
-const baseId = ref('1938499083469283329')
+const baseId = ref('')
+
+const baseData = ref<any>({})
+
+const checkExamineTemplateData = ref<any>({})
+
+const assessmentProcessData = ref<any>({})
+
 const handleSubmit = () => {
+  if (submitText.value == '关闭') {
+    _visible.value = false
+    nextTick(() => {
+      stepsActive.value = 0
+    })
+    return
+  }
+
+  // 已发布节点直接下一步
+  if (isPush.value) {
+    stepsActive.value = stepsActive.value + 1
+    return
+  }
+
   if (stepsActive.value == 0) {
+    if (type.value == 'add') {
+      baseData.value = baseFormRef.value?.form
+    }
     baseFormRef.value?.handleSubmit()
     return
   }
 
   if (stepsActive.value == 1) {
+    if (type.value == 'add') {
+      checkExamineTemplateData.value = checkExamineTemplateRef.value?.form
+    }
     checkExamineTemplateRef.value?.handleSubmit()
     return
   }
 
   if (stepsActive.value == 2) {
+    if (type.value == 'add') {
+      assessmentProcessData.value = assessmentProcessRef.value?.form
+    }
     handleAssessmentProcessSubmit()
+    return
+  }
+}
+
+const isShowUpStepBtn = computed(() => {
+  return stepsActive.value > 0
+})
+
+const handleUpStep = () => {
+  if (stepsActive.value == 0) {
+    stepsActive.value = 0
+    return
+  }
+  if (stepsActive.value > 0) {
+    stepsActive.value = stepsActive.value - 1
+    if (stepsActive.value == 0 && type.value == 'add') {
+      setTimeout(() => {
+        baseFormRef.value?.initForm(baseData.value)
+      }, 100)
+    }
+    if (stepsActive.value == 1 && type.value == 'add') {
+      checkExamineTemplateRef.value?.initRangeList(
+        setTimeout(() => {
+          checkExamineTemplateRef.value?.initRangeList(
+            checkExamineTemplateData.value
+          )
+        }, 100)
+      )
+    }
+    if (stepsActive.value == 2 && type.value == 'add') {
+      setTimeout(() => {
+        assessmentProcessRef.value?.initClassifyList(
+          assessmentProcessData.value
+        )
+      }, 100)
+    }
     return
   }
 }
@@ -222,8 +301,14 @@ const handleAssessmentProcessSubmit = () => {
 
 const syncData = ref()
 const getCheckPeriod = (period: string) => {
-  if (period.includes('月')) {
+  if (!period) {
+    return ''
+  }
+
+  if (period.includes('月') && period.includes('-')) {
     return period.split('-')[1].split('月')[0]
+  } else if (period.includes('月')) {
+    return period.split('年')[1].split('月')[0]
   }
   return period.split('-')[1].split('季度')[0]
 }
@@ -237,11 +322,11 @@ const initForm = (row: any) => {
         period: row.period, // 考核期
         examStartDate: row.examStartDate, // 考核开始时间
         examEndDate: row.examEndDate, // 考核结束时间
-        ownerIds: JSON.parse(row.ownerIds), // 计划负责人
+        ownerIds: row.ownerIds ? JSON.parse(row.ownerIds) : [], // 计划负责人
         time: [row.examStartDate, row.examEndDate], // 考核期时间
-        year: row.period.split('年')[0], // 考核期年份 默认今年
-        checkType: row.period.includes('月') ? '1' : '2', // 考核类型
-        checkPeriod: getCheckPeriod(row.period), // 考核期限
+        year: row.period?.split('年')[0] || '', // 考核期年份 默认今年
+        checkType: row.period?.includes('月') ? '1' : '2', // 考核类型
+        checkPeriod: getCheckPeriod(row.period) || '', // 考核期限
       })
     }
 
@@ -278,8 +363,18 @@ const initForm = (row: any) => {
   })
 }
 
+const isPush = computed(() => {
+  return (
+    syncData.value?.pushStatus == 1 ||
+    syncData.value?.pushStatus == 5 ||
+    syncData.value?.pushStatus == 4
+  )
+})
+
+const type = ref<'add' | 'edit' | 'view'>('add')
 onMounted(() => {
   eventbus.$on('editExaminePlan', (row: any) => {
+    type.value = row.type
     syncData.value = row
     console.log(syncData.value, 'syncData')
     _visible.value = true
@@ -296,6 +391,9 @@ onMounted(() => {
     display: none !important;
   }
   .right-footer {
+    .el-button {
+      margin-right: 0 !important;
+    }
   }
   .right-container {
     padding: 31px 64px;

@@ -133,6 +133,7 @@ export const usePerformanceMouldList = (dictType: 0 | 1 = 0) => {
     xTableRef.value?.clearTreeExpand()
     nextTick(() => {
       classifyList.value = newArray
+      setDataLevel(classifyList.value, 1)
       searchEvent()
     })
   }
@@ -332,18 +333,21 @@ export const usePerformanceMouldList = (dictType: 0 | 1 = 0) => {
             ElMessage.warning('移动不可改变层级')
             return
           }
+
           if (prevTrElem) {
             // 移动到节点
             const prevRowNode = xTable.getRowNode(prevTrElem)
             if (!prevRowNode) {
               return
             }
+
             const prevRow = prevRowNode.item
             const prevNode = XEUtils.findTree(
               tableTreeData,
               (row) => row.id == prevRow.id,
               options
             )
+
             if (
               XEUtils.findTree(
                 selfRow[options.children],
@@ -361,11 +365,13 @@ export const usePerformanceMouldList = (dictType: 0 | 1 = 0) => {
                 status: 'error',
               })
             }
+
             const currRow = selfNode.items.splice(selfNode.index, 1)[0]
             if (xTable.isTreeExpandByRow(prevRow)) {
               // 当前节点展开且数据为空同级别
               if (!prevRow.children.length && prevRow.level == selfRow.level) {
                 // 移动到节点下方
+                console.log(prevNode, '移动到相邻节点 prevNode0----')
                 prevNode.items.splice(
                   prevNode.index + (selfNode.index < prevNode.index ? 0 : 1),
                   0,
@@ -376,17 +382,20 @@ export const usePerformanceMouldList = (dictType: 0 | 1 = 0) => {
                 ElMessage.warning('移动不可改变层级')
                 return
               } else {
+                console.log(
+                  prevNode,
+                  prevRow[options.children],
+                  '移动到相邻节点 prevNode1----'
+                )
+
+                if (currRow.parentId != prevRow.parentId) {
+                  ElMessage.warning('移动不可改变父节点')
+                  resetTree(newArray)
+                }
                 // 移动到当前的子节点
                 prevRow[options.children].splice(0, 0, currRow)
                 if (currRow.parentId != prevRow.id) {
                   currRow.parentId = prevRow.id
-                  // saveAddData({ ...currRow, parentId: prevRow.id }, '更新')
-                } else {
-                  // const res = await setWorkTypeSwap(currRow, prevRowNode)
-                  // if (res) {
-                  //   resetTree(newArray)
-                  //   return
-                  // }
                 }
               }
             } else {
@@ -395,6 +404,16 @@ export const usePerformanceMouldList = (dictType: 0 | 1 = 0) => {
                 ElMessage.warning('移动不可改变层级')
                 return
               }
+
+              if (currRow.parentId != prevRow.parentId) {
+                ElMessage.warning('移动不可改变父节点')
+                resetTree(newArray)
+                return
+              }
+
+              console.log(prevNode, '移动到相邻节点 prevNode2----')
+              console.log(selfRow, prevRow, '移动到相邻节点 prevNode2----')
+
               // 移动到相邻节点
               prevNode.items.splice(
                 prevNode.index + (selfNode.index < prevNode.index ? 0 : 1),
@@ -404,13 +423,6 @@ export const usePerformanceMouldList = (dictType: 0 | 1 = 0) => {
 
               if (currRow.parentId != prevRow.parentId) {
                 currRow.parentId = prevRow.parentId
-                // saveAddData({ ...currRow, parentId: prevRow.parentId }, '更新')
-              } else {
-                // const res = await setWorkTypeSwap(currRow, prevRowNode)
-                // if (res) {
-                //   resetTree(newArray)
-                //   return
-                // }
               }
             }
 
@@ -420,16 +432,11 @@ export const usePerformanceMouldList = (dictType: 0 | 1 = 0) => {
             const currRow = selfNode.items.splice(selfNode.index, 1)[0]
             tableTreeData.unshift(currRow)
             xTableRef.value?.setTreeExpand(currRow, false)
-            //
-            // const res = await setWorkTypeSwap(currRow, { item: { id: null } })
-            // if (res) {
-            //   resetTree(newArray)
-            //   return
-            // }
           }
 
           // 如果变动了树层级，需要刷新数据
           list.value = [...tableTreeData]
+          console.log(list.value, ' tableTreeData1123213list.value ----')
         }, 10)
       },
     })
@@ -452,5 +459,6 @@ export const usePerformanceMouldList = (dictType: 0 | 1 = 0) => {
     autoFocusRef,
     rowDrop,
     autoDescFocusRef,
+    setDataLevel,
   }
 }

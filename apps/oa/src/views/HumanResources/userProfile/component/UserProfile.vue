@@ -5,7 +5,7 @@
         <div class="flex items-center gap-[10px]">
           <Input
             v-model="search.name"
-            placeholder="输入用户名称"
+            placeholder="输入员工名称"
             size="small"
             class="!w-[200px]"
             :prefix-icon="Search"
@@ -20,7 +20,7 @@
           />
 
           <SelectV2
-            placeholder="所有用户"
+            placeholder="所有员工"
             v-model="search.status"
             :options="statusTypes"
             class="!w-56"
@@ -67,10 +67,64 @@
             </div>
           </template>
         </vxe-column>
+        <vxe-column field="parentId" title="上级领导">
+          <template #default="{ row }">
+            <div class="text-center" v-if="row.parentId">
+              <Tag
+                type="primary"
+                size="small"
+                effect="plain"
+                class="cursor-pointer"
+                @click="handleLeader(row, '1')"
+              >
+                {{ Profile.userNicknameMap[row.parentId] || '-' }}
+              </Tag>
+            </div>
+            <div class="text-center" v-else>
+              <Tag
+                type="info"
+                size="small"
+                effect="plain"
+                class="cursor-pointer"
+                @click="handleLeader(row, '1')"
+              >
+                -
+              </Tag>
+            </div>
+          </template>
+        </vxe-column>
+
+        <vxe-column field="buParentId" title="业务领导">
+          <template #default="{ row }">
+            <div class="text-center" v-if="row.buParentId">
+              <Tag
+                type="primary"
+                size="small"
+                effect="plain"
+                class="cursor-pointer"
+                @click="handleLeader(row, '2')"
+              >
+                {{ Profile.userNicknameMap[row.buParentId] || '-' }}
+              </Tag>
+            </div>
+            <div class="text-center" v-else>
+              <Tag
+                type="info"
+                size="small"
+                effect="plain"
+                class="cursor-pointer"
+                @click="handleLeader(row, '2')"
+              >
+                -
+              </Tag>
+            </div>
+          </template>
+        </vxe-column>
+
         <vxe-column field="position" title="职位">
           <template #default="{ row }">
             <div class="text-center" v-if="row.position">
-              <Tag type="success">轨道工程师</Tag>
+              <Tag type="success" size="small">轨道工程师</Tag>
             </div>
             <div v-else class="text-center">-</div>
           </template>
@@ -84,6 +138,7 @@
               <Tag
                 :type="row._employeeType == '全职' ? 'primary' : 'warning'"
                 v-if="row._employeeType"
+                size="small"
               >
                 {{ row._employeeType }}
               </Tag>
@@ -91,6 +146,18 @@
             </div>
           </template>
         </vxe-column>
+
+        <vxe-column field="officeStatus" title="在职状态">
+          <template #default="{ row }">
+            <div class="text-center">
+              <Tag type="danger" v-if="row.officeStatus == 2" size="small">
+                离职
+              </Tag>
+              <Tag type="success" v-else size="small">在职</Tag>
+            </div>
+          </template>
+        </vxe-column>
+
         <vxe-column field="action" title="操作" width="100">
           <template #default="{ row }">
             <div class="text-center">
@@ -113,6 +180,17 @@
       </vxe-table>
     </div>
 
+    <UserSelect
+      v-model:visible="showLeaderSelect"
+      :height="height - 40"
+      class="w-[250px]"
+      :options="Profile.userSelect"
+      :is-mobile="false"
+      :model-value="leaderId"
+      :show-confirm="true"
+      @confirm="handleLeaderConfirm"
+    />
+
     <AddUserProfileDialog
       v-model:visible="addUserProfileDialogVisible"
       @refresh="getList"
@@ -127,6 +205,8 @@ import { debounce } from 'lodash-es'
 
 import { onMounted, reactive, ref, watch } from 'vue'
 
+import { ElMessage } from 'element-plus'
+
 import { SvgIcon } from '@monorepo/svgIcon'
 import {
   Button,
@@ -138,6 +218,7 @@ import {
   SelectV2,
   Switch,
   Tag,
+  UserSelect,
 } from '@monorepo/ui'
 
 import Avatar from '@/components/Avatar.vue'
@@ -148,7 +229,9 @@ import {
   forceLogoutApi,
   getUserList,
 } from '@/api/sat-basic/UserModel'
+import { userLeaderIdApi } from '@/api/userProfile'
 import { useAppStore } from '@/store/modules/app'
+import { useProfileStore } from '@/store/modules/profile'
 import { useUserStore } from '@/store/modules/user'
 import eventbus from '@/utils/eventbus'
 
@@ -164,6 +247,8 @@ const search = reactive({
 })
 
 const addUserProfileDialogVisible = ref(false)
+const showLeaderSelect = ref(false)
+const Profile = useProfileStore()
 
 const userProfileContainer = ref<any>(null)
 const { height } = useElementSize(userProfileContainer)
@@ -200,16 +285,11 @@ watch([() => User.currentDept], () => {
 
 const statusTypes = ref([
   {
-    label: '禁用',
+    label: '在职',
     value: 0,
   },
   {
-    label: '正常',
-    value: 1,
-  },
-
-  {
-    label: '风险',
+    label: '离职',
     value: 2,
   },
 ])
@@ -236,7 +316,7 @@ const getList = async () => {
       // @ts-ignore
       role: search.role || null,
       // @ts-ignore
-      status: search.status,
+      officeStatus: search.status,
       queryKey: search.name,
       deptId: User.currentDept,
     })
@@ -244,12 +324,16 @@ const getList = async () => {
     tableData.value = res.info.map((item) => {
       const data: any = {
         ...item,
+        parentId: item.parentId || '',
+        buParentId: item.buParentId || '',
       }
 
       if (item.userExt && typeof item.userExt === 'object') {
         Object.keys(item.userExt).forEach((key) => {
-          // @ts-ignore
-          data[key] = item.userExt[key]
+          if (key != 'id') {
+            // @ts-ignore
+            data[key] = item.userExt[key]
+          }
 
           if (key === 'contractType') {
             // @ts-ignore
@@ -275,8 +359,8 @@ const getList = async () => {
  * 获取部门名称
  */
 const getDeptName = (row: any) => {
-  // const names = User.gteDeptName(row.deptPathList)
-  // return names[names.length - 1] || '-'
+  const names = User.gteDeptName(row.deptPathList)
+  return names[names.length - 1] || '-'
 }
 
 const getContractType = (contractType: string) => {
@@ -285,6 +369,49 @@ const getContractType = (contractType: string) => {
 
 const getEmployeeType = (employeeType: string) => {
   return EmployeeTypeOptions.find((i) => i.value == employeeType)?.label || '-'
+}
+
+const currentUserId = ref('')
+const setParenType = ref<'1' | '2'>('1')
+const handleLeader = (row: any, type: '1' | '2') => {
+  setParenType.value = type
+  currentUserId.value = row.id
+  if (type === '1') {
+    leaderId.value = row.parentId
+  } else {
+    leaderId.value = row.buParentId
+  }
+  showLeaderSelect.value = true
+}
+
+const leaderId = ref('')
+
+const handleLeaderConfirm = async (value: any) => {
+  if (!value) {
+    return
+  }
+
+  try {
+    const data = {
+      userId: currentUserId.value,
+    }
+
+    if (setParenType.value === '1') {
+      // @ts-ignore
+      data.parentId = value
+    } else {
+      // @ts-ignore
+      data.buParentId = value
+    }
+
+    const res = await userLeaderIdApi(data)
+    if (res.status) {
+      ElMessage.success('设置成功')
+      getList()
+    }
+  } catch (error) {
+    console.log(error)
+  }
 }
 
 onMounted(() => {

@@ -4,7 +4,7 @@
       ref="xTableRef"
       show-overflow
       :height="height - 400"
-      :data="classifyList"
+      :data="list"
       border="none"
       align="center"
       :tree-config="{
@@ -37,7 +37,7 @@
         </template>
       </vxe-column>
 
-      <vxe-column field="desc" title="指标性质" align="left">
+      <vxe-column field="desc" title="指标性质" align="left" width="100">
         <template #default="{ row }">
           <div v-if="row.level > 1">
             <Tag type="primary" size="small">
@@ -47,7 +47,7 @@
         </template>
       </vxe-column>
 
-      <vxe-column field="desc" title="分值范围" align="left">
+      <vxe-column field="desc" title="分值范围" align="left" width="100">
         <template #default="{ row }">
           <div v-if="row.level > 1">
             {{ row.scoreMin }} - {{ row.scoreMax }}
@@ -57,7 +57,7 @@
 
       <vxe-column field="description" title="指标说明" align="left" />
 
-      <vxe-column field="weight" title="指标权重%" align="left">
+      <vxe-column field="weight" title="指标权重%" align="left" width="200">
         <template #default="{ row }">
           <div v-if="form.indicatorWeight && row.level > 1">
             <InputNumber
@@ -204,16 +204,13 @@ const handleAddKpiTemplate = (rows: any) => {
   rows.forEach((row: any) => {
     addData(row)
   })
-
-  console.log(classifyList.value, ' classifyList.value ----')
-  console.log(rows, ' rows.value ----')
 }
 
 const {
   classifyList,
   searchText,
   treeConfig,
-  rowConfig,
+  setDataLevel,
   cloneEdit,
   saveAddData,
   list,
@@ -230,14 +227,14 @@ watch(
   [
     () => props.form.indicatorWeightMustBe100,
     () => props.form.perCategoryWeightMustBe100,
-    () => classifyList.value.length,
+    () => list.value.length,
   ],
   () => {
     if (
       props.form.indicatorWeightMustBe100 &&
       props.form.perCategoryWeightMustBe100
     ) {
-      if (classifyList.value.length > 1) {
+      if (list.value.length > 1) {
         ElMessage.warning(
           '当前模板有多个分类, 不支持[每个分类下的指标权重之和为100%]和[所有分类权重之和为100%]同时勾选'
         )
@@ -276,10 +273,14 @@ const handleAddRef = (row: any) => {
 // 选择指标
 const handleKpiSelect = (rows: any) => {
   const setData = (row: any) => {
-    if (selectKpi.value.children) {
-      selectKpi.value.children.push({ ...row, level: 2, weight: 0, delFlag: 0 })
+    const target = classifyList.value.find(
+      (item: any) => item.id == selectKpi.value.id
+    )
+
+    if (target.children) {
+      target.children.push({ ...row, level: 2, weight: 0, delFlag: 0 })
     } else {
-      selectKpi.value.children = [{ ...row, level: 2, weight: 0, delFlag: 0 }]
+      target.children = [{ ...row, level: 2, weight: 0, delFlag: 0 }]
     }
   }
 
@@ -287,6 +288,7 @@ const handleKpiSelect = (rows: any) => {
     setData(row)
   })
 
+  setClassifyList([...classifyList.value])
   nextTick(() => {
     xTableRef.value?.setTreeExpand(selectKpi.value, true)
   })
@@ -295,19 +297,18 @@ const handleKpiSelect = (rows: any) => {
 }
 
 // 获取分类列表
-
 onMounted(() => {
   rowDrop()
 })
 
 const handleRemove = (row: any) => {
   if (row.level < 2) {
-    classifyList.value = list.value.filter((item: any) => item.id !== row.id)
+    classifyList.value = classifyList.value.filter(
+      (item: any) => item.id !== row.id
+    )
     searchEvent()
   } else {
-    const parent = classifyList.value.find(
-      (item: any) => item.id == row.categoryId
-    )
+    const parent = list.value.find((item: any) => item.id == row.categoryId)
     parent.children = parent.children.filter((item: any) => item.id !== row.id)
   }
 }
@@ -322,7 +323,6 @@ const setPendingEvent = (row: any) => {
     }
 
     if (grid) {
-      const data = grid.getData()
       grid.setPendingRow(row, row.delFlag == 1)
     }
   } else {
@@ -342,11 +342,15 @@ const getWeight = (row: any) => {
 
 const setClassifyList = (data: any) => {
   classifyList.value = data
-  list.value = data
+  setDataLevel(classifyList.value, 1)
+  searchEvent()
+  setTimeout(() => {
+    xTableRef.value?.setTreeExpand(classifyList.value, true)
+  }, 300)
 }
 
 defineExpose({
-  classifyList,
+  classifyList: list,
   setClassifyList,
 })
 </script>

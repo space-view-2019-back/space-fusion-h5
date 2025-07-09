@@ -14,7 +14,7 @@
             :prefix-icon="Search"
           />
         </div>
-        <div class="w-[100px]">
+        <div class="w-[200px]">
           <Cascader
             v-model="select"
             size="small"
@@ -45,22 +45,34 @@
         :height="height - 40"
         :scroll-y="{ enabled: true, gt: 100 }"
         align="center"
-        :row-config="{ isHover: true }"
+        :row-config="{ isHover: true, height: 40 }"
         show-overflow
         :loading="loading"
         border="none"
       >
         <vxe-column type="seq" width="80" title="序号" />
-        <vxe-column field="code" title="指标编号" />
-        <vxe-column field="name" title="指标名称" />
-        <vxe-column field="createUserId" title="指标分类">
+        <vxe-column field="code" title="指标编号" width="200">
+          <template #default="{ row }">
+            <div class="flex items-center justify-center">
+              <span
+                class="text-(--text-primary)"
+                v-if="row.code && row.code != 'null'"
+              >
+                {{ row.code }}
+              </span>
+              <span v-else>-</span>
+            </div>
+          </template>
+        </vxe-column>
+        <vxe-column field="name" title="指标名称" width="200" />
+        <vxe-column field="createUserId" title="指标分类" width="200">
           <template #default="{ row }">
             <Tag type="primary" size="small" effect="plain">
               {{ KpiInd.kpiClassifyMap[row.categoryId]?.name || '-' }}
             </Tag>
           </template>
         </vxe-column>
-        <vxe-column field="type" title="指标性质">
+        <vxe-column field="type" title="指标性质" width="100">
           <template #default="{ row }">
             <Tag type="primary" size="small">
               {{ row.type == 0 ? '定性' : '定量' }}
@@ -68,14 +80,31 @@
           </template>
         </vxe-column>
         <vxe-column field="description" title="指标说明" />
-        <vxe-column field="scoreMin" title="分值范围">
+        <vxe-column field="scoreMin" title="分值范围" width="100">
           <template #default="{ row }">
             <Tag type="primary" size="small" effect="plain">
               {{ row.scoreMin }} - {{ row.scoreMax }}
             </Tag>
           </template>
         </vxe-column>
-        <vxe-column field="deptList" title="适用范围" />
+        <vxe-column field="deptList" title="适用范围" width="200" />
+        <!-- <template #default="{ row }">
+            <ScrollBox
+              v-if="row.deptList && row.deptList.length"
+              :max-height="60"
+            >
+              <Tag
+                v-for="item in row.deptList"
+                :key="item"
+                type="primary"
+                size="small"
+                effect="plain"
+              >
+                {{ item }}
+              </Tag>
+            </ScrollBox>
+            <span v-else>-</span>
+          </template> -->
         <vxe-column title="操作" width="200" fixed="right">
           <template #default="{ row }">
             <div class="btns">
@@ -179,6 +208,7 @@ import eventbus from '@/utils/eventbus'
 
 import ClassifyDialog from './ClassifyDialog.vue'
 import IndicatorDialog from './IndicatorDialog.vue'
+import ScrollBox from './ScrollBox.vue'
 
 const KpiInd = useKpiIndStore()
 
@@ -217,8 +247,8 @@ const getList = async () => {
       ? select.value[select.value.length - 1]
       : select.value,
     name: name.value,
-    pageNum: 1,
-    pageSize: 10000,
+    current: 1,
+    size: 10000,
   })
 
   console.log(res, ' res ----')
@@ -276,9 +306,7 @@ watch(
   },
   { immediate: true }
 )
-onMounted(() => {
-  getList()
-})
+
 onBeforeUnmount(() => {
   eventbus.$off('editIndicator')
 })

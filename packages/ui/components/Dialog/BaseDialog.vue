@@ -67,6 +67,9 @@
           <slot :name="currentTab?.name || 'default'"></slot>
         </div>
         <div class="right-footer">
+          <el-button v-if="showCloseBtn" @click="closeBtn">
+            {{ closeBtnText }}
+          </el-button>
           <el-button @click="handleConfirm" :loading="submitLoading">
             {{ submitText }}
           </el-button>
@@ -103,6 +106,9 @@ interface Props {
   defaultTabIndex?: number
   isShowRightClose?: boolean
   submitLoading?: boolean
+  showCloseBtn?: boolean
+  closeBtnText?: string
+  closeBtn?: () => void
 }
 
 const getModalClass = computed(() => {
@@ -132,6 +138,9 @@ const props = withDefaults(defineProps<Props>(), {
       icon: 'file-circle',
     },
   ],
+  showCloseBtn: false,
+  closeBtnText: '关闭',
+  closeBtn: () => {},
 })
 
 const dialogVisible = computed({
@@ -164,6 +173,7 @@ const emit = defineEmits([
   'confirm',
   'delete',
   'change-tab',
+  'close',
 ])
 
 const closeDialog = () => {

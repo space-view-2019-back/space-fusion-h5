@@ -10,7 +10,9 @@
     >
       <template #right-header>
         <div class="flex-1">
-          <div class="text-xl font-bold text-(--text-primary)">新增指标</div>
+          <div class="text-xl font-bold text-(--text-primary)">
+            {{ form.id ? '编辑指标' : '新增指标' }}
+          </div>
         </div>
       </template>
       <div class="mt-[12px] h-[calc(100%-20px)]" ref="container">
@@ -109,32 +111,42 @@
               v-model="form.deptIdList"
               showType="dialog"
               prop="deptIdList"
-              form-type="select"
+              form-type="cascader"
               label="适用范围"
               multiple
               collapse-tags
               collapse-tags-tooltip
+              :show-all-levels="false"
               :max-collapse-tags="2"
               placeholder="请输入适用范围"
               required
               :options="KpiInd.deptList"
-              :selectProps="{
+              :props="{
                 value: 'id',
                 label: 'deptName',
+                children: 'children',
+                multiple: true,
+                checkStrictly: true,
               }"
             />
 
             <CustomFormItem
               v-model="form.description"
               showType="dialog"
-              form-type="input"
+              form-type=""
               label="指标说明"
-              type="textarea"
-              show-word-limit
-              :maxlength="600"
-              autosize
               className="w-full"
-            />
+            >
+              <div class="w-full">
+                <Input
+                  v-model="form.description"
+                  type="textarea"
+                  :maxlength="600"
+                  :autosize="{ minRows: 6, maxRows: 12 }"
+                  show-word-limit
+                />
+              </div>
+            </CustomFormItem>
           </Form>
         </div>
       </div>
@@ -260,14 +272,27 @@ const handleSubmit = () => {
             form.value.categoryId[form.value.categoryId.length - 1]
         }
 
+        if (form.value.categoryId && typeof form.value.categoryId == 'string') {
+          query.categoryId = form.value.categoryId
+        }
+
         if (!query.id) {
           // @ts-ignore
           delete query.id
         }
 
-        const res = await saveKpiIndApi(query)
+        const deptIdList = query.deptIdList
+          .map((i: any) => {
+            return i[i.length - 1]
+          })
+          .flat()
+        const res = await saveKpiIndApi({
+          ...query,
+          // @ts-ignore
+          deptIdList,
+        })
         if (res.status) {
-          ElMessage.success('新增指标成功')
+          ElMessage.success(form.value.id ? '编辑指标成功' : '新增指标成功')
           resetForm()
           _visible.value = false
           emit('refresh')

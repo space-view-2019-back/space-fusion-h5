@@ -10,6 +10,17 @@
             :prefix-icon="Search"
           />
         </div>
+
+        <div>
+          <Select
+            v-model="whetherCommentSelf"
+            size="small"
+            style="width: 200px"
+          >
+            <SelectOption label="评估自己" value="1" />
+            <SelectOption label="评估他人" value="2" />
+          </Select>
+        </div>
       </div>
     </div>
 
@@ -20,52 +31,87 @@
         :height="height - 40"
         :scroll-y="{ enabled: true, gt: 100 }"
         align="center"
-        :row-config="{ isHover: true }"
+        :row-config="{ isHover: true, height: 54 }"
         show-overflow
         :loading="loading"
         border="none"
       >
         <vxe-column type="seq" width="80" title="序号" />
-        <vxe-column field="code" title="指标编号" />
-        <vxe-column field="name" title="指标名称" />
-        <vxe-column field="createUserId" title="指标分类">
+        <vxe-column field="planName" title="考核名称" />
+        <vxe-column field="examUserId" title="考核人" width="250">
           <template #default="{ row }">
             <Tag type="primary" size="small" effect="plain">
-              {{ KpiInd.kpiClassifyMap[row.categoryId]?.name || '-' }}
+              {{ KpiInd.userNicknameMap[row.examUserId] || '-' }}
             </Tag>
           </template>
         </vxe-column>
-        <vxe-column field="type" title="指标性质">
-          <template #default="{ row }">
-            <Tag type="primary" size="small">
-              {{ row.type == 0 ? '定性' : '定量' }}
-            </Tag>
-          </template>
-        </vxe-column>
-        <vxe-column field="description" title="指标说明" />
-        <vxe-column field="scoreMin" title="分值范围">
+        <vxe-column field="kpiProcessNodeType" title="考核节点" width="100">
           <template #default="{ row }">
             <Tag type="primary" size="small" effect="plain">
-              {{ row.scoreMin }} - {{ row.scoreMax }}
+              {{ getKpiProcessNodeType(row) }}
             </Tag>
           </template>
         </vxe-column>
-        <vxe-column field="deptList" title="适用范围" />
+
+        <vxe-column field="period" title="考核期" width="100" />
+        <vxe-column field="score" title="得分" width="100">
+          <template #default="{ row }">
+            <Tag type="primary" size="small" effect="plain" v-if="row.score">
+              {{ row.score }}
+            </Tag>
+            <span v-else>-</span>
+          </template>
+        </vxe-column>
+        <vxe-column field="deptList" title="评估时间" width="300">
+          <template #default="{ row }">
+            <div class="flex items-center justify-center gap-[10px]">
+              <div class="leading-[12px]">{{ row.commentStartDate }}</div>
+              <div class="leading-[12px]">-</div>
+              <div class="leading-[12px]">{{ row.commentEndDate }}</div>
+            </div>
+          </template>
+        </vxe-column>
+
+        <vxe-column field="deptList" title="评估状态" width="100">
+          <template #default="{ row }">
+            <div class="flex items-center justify-center gap-[10px]">
+              <Tag
+                :type="row.status ? 'primary' : 'warning'"
+                size="small"
+                effect="plain"
+                v-if="row.status != 5"
+              >
+                {{ getKpiType(row.status) }}
+              </Tag>
+              <Tag type="success" size="small" effect="plain" v-else>
+                已归档
+              </Tag>
+            </div>
+          </template>
+        </vxe-column>
+
         <vxe-column title="操作" width="200" fixed="right">
           <template #default="{ row }">
             <div class="btns">
               <Button
-                type="info"
+                type="success"
                 size="small"
                 text
                 class="!p-[5px]"
+                v-if="getKpiType(row.status) == '已评估'"
                 @click="handleEdit(row)"
               >
-                <svg-icon
-                  icon-class="edit"
-                  size="22"
-                  color="var(--icon-primary)"
-                />
+                <span>查看</span>
+              </Button>
+              <Button
+                type="primary"
+                size="small"
+                text
+                class="!p-[5px]"
+                v-else
+                @click="handleEdit(row)"
+              >
+                <span>编辑</span>
               </Button>
             </div>
           </template>
@@ -94,6 +140,7 @@ import { SvgIcon } from '@monorepo/svgIcon'
 import {
   Button,
   Cascader,
+  Checkbox,
   ConfirmDialog,
   Input,
   Select,
@@ -103,9 +150,12 @@ import {
 } from '@monorepo/ui'
 
 import {
+  archiveKpiExaminePlanApi,
   changeStatusApi,
   deleteKpiIndApi,
   getKpiIndListApi,
+  kpiUserDetailApi,
+  kpiUserListPageApi,
 } from '@/api/kpiInd'
 import { useKpiIndStore } from '@/store/modules/kpiInd'
 import eventbus from '@/utils/eventbus'
@@ -116,6 +166,8 @@ const KpiInd = useKpiIndStore()
 
 const name = ref('')
 const select = ref('')
+// 评估自己 | 评估他人
+const whetherCommentSelf = ref('1')
 
 const questionBankContainer = ref<HTMLDivElement>()
 
@@ -126,7 +178,7 @@ const list = computed(() => {
     if (!name.value) {
       return item
     }
-    if (PinyinMatch.match(item.name, name.value)) {
+    if (PinyinMatch.match(item.planName, name.value)) {
       return item
     }
   })
@@ -134,6 +186,39 @@ const list = computed(() => {
 
 // 题库分类设置
 const classifyDialogVisible = ref(false)
+
+const kpiProcessNodeTypeEnum = [
+  {
+    label: '自评',
+    value: 0,
+  },
+  {
+    label: '上级评价',
+    value: 1,
+  },
+  {
+    label: '部门负责人',
+    value: 2,
+  },
+]
+
+const getKpiType = (status: number) => {
+  const kpiEnum = {
+    0: '待评估',
+    1: '草稿',
+    2: '已评估',
+    3: '撤回',
+    5: '已归档',
+  }
+  return kpiEnum[status as keyof typeof kpiEnum] || '-'
+}
+
+const getKpiProcessNodeType = (row: any) => {
+  return (
+    kpiProcessNodeTypeEnum.find((item) => item.value == row.kpiProcessNodeType)
+      ?.label || '-'
+  )
+}
 
 // 新增指标
 const addIndicatorDialogVisible = ref(false)
@@ -144,30 +229,65 @@ const tableData = ref<any[]>([])
 
 const getList = async () => {
   loading.value = true
-  const res = await getKpiIndListApi({
-    categoryId: Array.isArray(select.value)
-      ? select.value[select.value.length - 1]
-      : select.value,
-    name: name.value,
-    pageNum: 1,
-    pageSize: 10000,
+  const res = await kpiUserListPageApi({
+    whetherCommentSelf: whetherCommentSelf.value === '1',
+    whetherCommentOthers: whetherCommentSelf.value === '2',
   })
 
-  console.log(res, ' res ----')
   if (res.status) {
     tableData.value = res.info.records
   }
   loading.value = false
 }
 
+watch(
+  () => whetherCommentSelf.value,
+  () => {
+    getList()
+  },
+  { deep: true }
+)
+
 const questionList = ref<any[]>([])
 const handlePreview = async (row: any) => {
   questionBank.value = row
 }
 
-const handleEdit = (row: any) => {
-  eventbus.$emit('editIndicator', row)
+const handleEdit = async (row: any) => {
+  const res = await kpiUserDetailApi(row.id)
+  console.log(res, ' res ----')
+  if (res.status) {
+    eventbus.$emit('editIndicator', { ...res.info, id: row.id })
+  }
 }
+
+const handleArchive = (row: any) => {
+  deleteData.value = row
+  confirmDialogVisible.value = true
+}
+
+const archive = async () => {
+  deleteLoading.value = true
+  const res = await archiveKpiExaminePlanApi(deleteData.value.id)
+  if (res.status) {
+    confirmDialogVisible.value = false
+    ElMessage.success('归档成功')
+    getList()
+  }
+  deleteLoading.value = false
+}
+
+onMounted(() => {
+  if (KpiInd.taskId) {
+    handleEdit({ id: KpiInd.taskId })
+    KpiInd.setTaskId('')
+    setTimeout(() => {
+      getList()
+    }, 2000)
+  } else {
+    getList()
+  }
+})
 
 const questionBank = ref()
 
@@ -201,16 +321,10 @@ const handleSwitchStatus = async (row: any) => {
   }
 }
 
-watch(
-  [() => select.value, () => name.value],
-  () => {
-    getList()
-  },
-  { immediate: true }
-)
-onMounted(() => {
+watch([() => select.value, () => name.value], () => {
   getList()
 })
+
 onBeforeUnmount(() => {
   eventbus.$off('editIndicator')
 })

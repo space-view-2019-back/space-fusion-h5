@@ -9,7 +9,7 @@
         <div>
           <Input
             v-model="search"
-            placeholder="输入题库名称"
+            placeholder="输入计划名称"
             size="small"
             :prefix-icon="Search"
           />
@@ -31,24 +31,43 @@
       >
         <vxe-column type="seq" width="80" title="序号" />
         <vxe-column field="name" title="计划名称" />
-        <vxe-column field="period" title="考核期" />
-        <vxe-column field="ownerNames" title="计划负责人" />
-        <vxe-column field="updateTime" title="评估起止日期">
+        <vxe-column field="period" title="考核期" width="100" />
+        <vxe-column field="ownerNames" title="计划负责人" width="350">
           <template #default="{ row }">
-            <div class="leading-[18px]">
+            <ScrollBox
+              v-if="row.ownerNames && row.ownerNames.length"
+              center="center"
+              :max-height="50"
+            >
+              <Tag
+                v-for="item in row.ownerNames"
+                :key="item"
+                :type="item.type"
+                size="small"
+                effect="plain"
+              >
+                {{ item.name }}
+              </Tag>
+            </ScrollBox>
+          </template>
+        </vxe-column>
+        <vxe-column field="pushTime" title="发布时间" sortable width="150" />
+        <vxe-column field="updateTime" title="评估起止日期" width="300">
+          <template #default="{ row }">
+            <div class="flex items-center justify-center leading-[18px]">
               <div>{{ row.examStartDate }}</div>
-              <div class="leading-[10px]">~</div>
+              <div class="mx-[5px]">~</div>
               <div>{{ row.examEndDate }}</div>
             </div>
           </template>
         </vxe-column>
-        <vxe-column field="pushStatus" title="计划状态">
+        <vxe-column field="pushStatus" title="计划状态" width="100">
           <template #default="{ row }">
             <Tag
               class="leading-[18px]"
-              :type="row.pushStatus == 0 ? 'info' : 'success'"
+              :type="getPushStatus(row.pushStatus).type"
             >
-              {{ row.pushStatus == 0 ? '未发布' : '已发布' }}
+              {{ getPushStatus(row.pushStatus).text }}
             </Tag>
           </template>
         </vxe-column>
@@ -57,46 +76,59 @@
           <template #default="{ row }">
             <div class="btns">
               <Button
-                type="info"
+                type="primary"
                 size="small"
                 text
                 class="!p-[5px]"
-                @click="handleEdit(row)"
+                v-if="!isPush(row.pushStatus)"
+                @click="handleEdit(row, 'edit')"
               >
-                <svg-icon
-                  icon-class="edit"
-                  size="22"
-                  color="var(--icon-primary)"
-                />
+                <span>编辑</span>
+              </Button>
+
+              <Button
+                type="success"
+                size="small"
+                text
+                class="!p-[5px]"
+                v-else
+                @click="handleEdit(row, 'view')"
+              >
+                <span>查看</span>
               </Button>
 
               <!-- 撤回 -->
               <Button
-                type="info"
+                type="danger"
                 size="small"
+                v-if="row.pushStatus == 1"
                 text
                 class="!p-[5px]"
                 @click="handleWithdraw(row)"
               >
-                <svg-icon
-                  icon-class="撤回"
-                  size="14"
-                  color="var(--icon-primary)"
-                />
+                撤回
               </Button>
 
               <Button
-                type="info"
+                type="warning"
                 size="small"
                 text
                 class="!p-[5px]"
-                @click="handleDelete(row)"
+                v-if="row.pushStatus == 1"
+                @click="handleArchive(row)"
               >
-                <svg-icon
-                  icon-class="remove"
-                  size="22"
-                  color="var(--error-color)"
-                />
+                归档
+              </Button>
+
+              <Button
+                type="primary"
+                size="small"
+                text
+                class="!p-[5px]"
+                v-if="row.pushStatus != 5"
+                @click="handleCopy(row)"
+              >
+                复制
               </Button>
             </div>
           </template>
@@ -104,21 +136,11 @@
       </vxe-table>
     </div>
 
-    <ClassifyDialog v-model:visible="classifyDialogVisible" :dict-type="0" />
+    <!-- <ClassifyDialog v-model:visible="classifyDialogVisible" :dict-type="0" /> -->
 
     <AddExaminePlanDialog
       v-model:visible="addExaminePlanDialogVisible"
       @refresh="getList"
-    />
-
-    <ConfirmDialog
-      v-model:visible="confirmDialogVisible"
-      :confirm-text="`确定`"
-      :title="`确定删除【${deleteData?.name}】吗？`"
-      :confirm-type="`danger`"
-      @confirm="QuestionBankDelete"
-      :loading="deleteLoading"
-      append-to-body
     />
 
     <ConfirmDialog
@@ -127,6 +149,26 @@
       :title="`确定撤回【${withdrawData?.name}】吗？`"
       :confirm-type="`warning`"
       @confirm="withdraw"
+      :loading="deleteLoading"
+      append-to-body
+    />
+
+    <ConfirmDialog
+      v-model:visible="copyPlanDialogVisible"
+      :confirm-text="`确定`"
+      :title="`确定复制【${copyPlanData?.name}】吗？`"
+      :confirm-type="`primary`"
+      @confirm="copyPlan"
+      :loading="copyPlanLoading"
+      append-to-body
+    />
+
+    <ConfirmDialog
+      v-model:visible="confirmDialogVisible"
+      :confirm-text="`确定`"
+      :title="`确定归档【${deleteData?.name}】吗？`"
+      :confirm-type="`danger`"
+      @confirm="archive"
       :loading="deleteLoading"
       append-to-body
     />
@@ -156,13 +198,11 @@ import {
 } from '@monorepo/ui'
 
 import {
-  deleteExamQuestionBankApi,
-  getExamQuestionBankListApi,
-  getExamQuestionListApi,
-  getLevelDictListApi,
-  updateExamQuestionBankStatusApi,
-} from '@/api/exam'
-import { examPlanListPageApi, examPlanWithdrawApi } from '@/api/kpiInd'
+  archiveKpiExaminePlanApi,
+  examPlanCopyApi,
+  examPlanListPageApi,
+  examPlanWithdrawApi,
+} from '@/api/kpiInd'
 import { useExamStore } from '@/store/modules/exam'
 import { useKpiIndStore } from '@/store/modules/kpiInd'
 import { useUserStore } from '@/store/modules/user'
@@ -170,6 +210,7 @@ import eventbus from '@/utils/eventbus'
 
 import AddExaminePlanDialog from './AddExaminePlanDialog.vue'
 import ClassifyDialog from './ClassifyDialog.vue'
+import ScrollBox from './ScrollBox.vue'
 
 const Exam = useExamStore()
 const User = useUserStore()
@@ -192,6 +233,75 @@ const list = computed(() => {
     }
   })
 })
+
+const deleteData = ref()
+const deleteLoading = ref(false)
+const handleArchive = (row: any) => {
+  deleteData.value = row
+  confirmDialogVisible.value = true
+}
+
+const archive = async () => {
+  deleteLoading.value = true
+  const res = await archiveKpiExaminePlanApi(deleteData.value.id)
+  if (res.status) {
+    confirmDialogVisible.value = false
+    ElMessage.success('归档成功')
+    getList()
+  }
+  deleteLoading.value = false
+}
+
+const isPush = (status: number) => {
+  return status == 1 || status == 5 || status == 4
+}
+
+const getPushStatus = (status: number): any => {
+  if (status == 0) {
+    return {
+      type: 'info',
+      text: '未发布',
+    }
+  }
+  if (status == 1) {
+    return {
+      type: 'primary',
+      text: '已发布',
+    }
+  }
+  if (status == 2) {
+    return {
+      type: 'warning',
+      text: '已撤回',
+    }
+  }
+
+  if (status == 3) {
+    return {
+      type: 'success',
+      text: '发布中',
+    }
+  }
+
+  if (status == 4) {
+    return {
+      type: 'danger',
+      text: '发布失败',
+    }
+  }
+
+  if (status == 5) {
+    return {
+      type: 'success',
+      text: '已归档',
+    }
+  }
+
+  return {
+    type: 'info',
+    text: '-',
+  }
+}
 
 // 题库分类设置
 const classifyDialogVisible = ref(false)
@@ -228,19 +338,77 @@ const withdraw = async () => {
   }
 }
 
+const copyPlanData = ref()
+const handleCopy = (row: any) => {
+  copyPlanData.value = row
+  copyPlanDialogVisible.value = true
+}
+
+const copyPlanDialogVisible = ref(false)
+const copyPlanLoading = ref(false)
+const copyPlan = async () => {
+  copyPlanLoading.value = true
+  const res = await examPlanCopyApi(copyPlanData.value.id)
+  copyPlanLoading.value = false
+  copyPlanDialogVisible.value = false
+  if (res.status) {
+    ElMessage.success('复制成功')
+    getList()
+  }
+}
+
 const loading = ref(false)
 
 const tableData = ref<any[]>([])
 
 const getOwnerNames = (ownerIds: any) => {
   if (Array.isArray(ownerIds)) {
-    return ownerIds.map((id: number) => KpiInd.userNicknameMap[id])
+    return ownerIds.map((id: string) => {
+      if (KpiInd.userNicknameMap[id]) {
+        return {
+          name: KpiInd.userNicknameMap[id],
+          type: 'primary',
+        }
+      }
+
+      if (KpiInd.userListAllMap[id]) {
+        return {
+          name: KpiInd.userListAllMap[id].nickname,
+          type: 'warning',
+        }
+      }
+      return {
+        name: '',
+        type: '',
+      }
+    })
   }
   if (typeof ownerIds === 'string' && ownerIds.includes(']')) {
-    return JSON.parse(ownerIds).map((id: number) => KpiInd.userNicknameMap[id])
+    return JSON.parse(ownerIds).map((id: string) => {
+      if (KpiInd.userNicknameMap[id]) {
+        return {
+          name: KpiInd.userNicknameMap[id],
+          type: 'primary',
+          id,
+        }
+      }
+
+      if (KpiInd.userListAllMap[id]) {
+        return {
+          name: KpiInd.userListAllMap[id].nickname,
+          type: 'warning',
+          id,
+        }
+      }
+      return {
+        name: '',
+        type: '',
+        id,
+      }
+    })
   }
 
-  return ''
+  return []
 }
 
 const getList = async () => {
@@ -265,8 +433,16 @@ const handlePreview = async (row: any) => {
   questionBank.value = row
 }
 
-const handleEdit = (row: any) => {
-  eventbus.$emit('editExaminePlan', row)
+const handleEdit = (row: any, type: 'add' | 'edit' | 'view') => {
+  const ownerIds = row.ownerNames
+    .filter((item: any) => item.type == 'primary')
+    .map((item: any) => item.id)
+
+  eventbus.$emit('editExaminePlan', {
+    ...row,
+    type,
+    ownerIds: JSON.stringify(ownerIds),
+  })
 }
 onBeforeUnmount(() => {
   eventbus.$off('editExaminePlan')
@@ -279,42 +455,18 @@ const handleAddQuestion = (row: any) => {
 }
 
 const confirmDialogVisible = ref(false)
-const deleteData = ref()
-const handleDelete = (row: any) => {
-  deleteData.value = row
-  confirmDialogVisible.value = true
-}
 
-const deleteLoading = ref(false)
-const QuestionBankDelete = async () => {
-  deleteLoading.value = true
-  await deleteExamQuestionBankApi(deleteData.value.id)
-  deleteLoading.value = false
-  confirmDialogVisible.value = false
-  ElMessage.success('删除成功')
+let timer: any
+onMounted(() => {
   getList()
-}
-
-const handleSwitchStatus = async (row: any) => {
-  // const res = await updateExamQuestionBankStatusApi({
-  //   id: row.id,
-  //   status: row.status,
-  // })
-  // if (res.status) {
-  //   ElMessage.success(row.status ? '启用成功' : '禁用成功')
-  //   getList()
-  // } else {
-  //   ElMessage.error('操作失败')
-  // }
-}
-
-watch(
-  [() => select.value, () => search.value],
-  () => {
+  timer = setInterval(() => {
     getList()
-  },
-  { immediate: true }
-)
+  }, 60 * 1000)
+})
+
+onBeforeUnmount(() => {
+  clearInterval(timer)
+})
 </script>
 
 <style scoped lang="scss">

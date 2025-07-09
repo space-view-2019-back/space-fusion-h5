@@ -27,6 +27,7 @@
         date-format="YYYY-MM-DD"
         time-format="HH:mm"
         clearable
+        :disabled="isPush"
       />
       <CustomFormItem
         v-model="form.pushTime"
@@ -42,6 +43,7 @@
         value-format="YYYY-MM-DD HH:mm:ss"
         format="YYYY-MM-DD HH:mm:ss"
         clearable
+        :disabled="isPush"
       />
 
       <CustomFormItem
@@ -68,7 +70,7 @@
           >
             <vxe-column type="seq" width="100" title="评价节点" tree-node />
             <vxe-column field="name" title="评价关系" align="left">
-              <template #default="{ row }">
+              <template #default="{ row, rowIndex }">
                 <div class="flex items-center" v-auto-animate>
                   <div class="flex items-center">
                     <span>评价关系:</span>
@@ -78,13 +80,10 @@
                       size="small"
                       append-to="body"
                       :teleported="true"
+                      :disabled="!rowIndex || isPush"
                     >
                       <SelectOption
-                        v-for="item in [
-                          { label: '员工自评', value: '0' },
-                          { label: '上级评价', value: '1' },
-                          { label: '部门负责人', value: '2' },
-                        ]"
+                        v-for="item in assessmentProcessEnum"
                         :key="item.value"
                         :label="item.label"
                         :value="item.value"
@@ -94,37 +93,61 @@
 
                   <div
                     class="ml-[20px] flex items-center"
-                    v-if="row.nodeType === '2'"
+                    v-if="row.nodeType === '3'"
                   >
-                    <span>指定:</span>
-                    <Select
-                      v-model="row.nodeType"
-                      class="ml-[10px] !w-[200px]"
+                    <Button
                       size="small"
-                      append-to="body"
-                      :teleported="true"
+                      type="primary"
+                      class="!p-[5px]"
+                      @click="showLeaderSelectDialog(row)"
+                      :disabled="isPush"
                     >
-                      <SelectOption
-                        v-for="item in [
-                          { label: '直接部门负责人', value: '2' },
-                        ]"
-                        :key="item.value"
-                        :label="item.label"
-                        :value="item.value"
-                      />
-                    </Select>
+                      {{
+                        row.assessUserId
+                          ? KpiStore.userNicknameMap[row.assessUserId]
+                          : '选择负责人'
+                      }}
+                    </Button>
+
+                    <UserSelect
+                      v-model:visible="showLeaderSelect"
+                      :height="height - 40"
+                      class="w-[250px]"
+                      :options="KpiStore.userSelect"
+                      :is-mobile="false"
+                      :model-value="row.assessUserId"
+                      @update:model-value="handleLeaderSelect(row, $event)"
+                    />
                   </div>
                 </div>
               </template>
             </vxe-column>
-            <vxe-column field="age" title="操作" width="100" align="center">
+
+            <vxe-column field="weight" title="权重" align="center">
               <template #default="{ row }">
+                <div class="flex items-center justify-center">
+                  <InputNumber
+                    v-model="row.weight"
+                    size="small"
+                    style="width: 100px"
+                    :min="0"
+                    :max="100"
+                    :controls="false"
+                    :disabled="isPush"
+                  />
+                </div>
+              </template>
+            </vxe-column>
+
+            <vxe-column field="age" title="操作" width="100" align="center">
+              <template #default="{ row, rowIndex }">
                 <div class="flex items-center justify-center">
                   <Button
                     size="small"
                     type="danger"
                     text
                     @click="handleRemove(row)"
+                    v-if="rowIndex != 0 && !isPush"
                   >
                     删除
                   </Button>
@@ -133,7 +156,7 @@
             </vxe-column>
           </vxe-table>
 
-          <div class="mt-[10px] flex justify-between">
+          <div class="mt-[10px] flex justify-between" v-if="!isPush">
             <Button size="small" @click="addProcess">新增</Button>
             <!-- <div>
               总计权重:
@@ -153,6 +176,7 @@ import { useElementSize } from '@vueuse/core'
 import { defineEmits, defineExpose, defineProps, onMounted, ref } from 'vue'
 
 import type { FormInstance } from 'element-plus'
+import { ElMessage } from 'element-plus'
 
 import {
   BaseDialog,
@@ -161,25 +185,31 @@ import {
   CustomFormItem,
   Form,
   Input,
+  InputNumber,
   Radio,
   Select,
   SelectOption,
   TimePicker,
+  UserSelect,
 } from '@monorepo/ui'
 
 import { examPlanProcessApi } from '@/api/kpiInd'
 import { useAppStore } from '@/store'
+import { useKpiIndStore } from '@/store/modules/kpiInd'
 
 import { useAssessmentProcessList } from '../../hooks/AssessmentProcess'
+import { assessmentProcessEnum } from '../../hooks/enum'
 
 const props = defineProps<{
   baseId: string
+  isPush: boolean
 }>()
 
 const container = ref<HTMLDivElement>()
 const { height } = useElementSize(container)
 
 const AppStore = useAppStore()
+const KpiStore = useKpiIndStore()
 
 const emit = defineEmits(['submit', 'loading'])
 
@@ -189,10 +219,8 @@ const form = ref({
 })
 
 const rules = ref({
-  name: [{ required: true, message: '请输入指标名称', trigger: 'blur' }],
-  desc: [{ required: true, message: '请输入指标描述', trigger: 'blur' }],
-  code: [{ required: true, message: '请输入指标编号', trigger: 'blur' }],
-  category: [{ required: true, message: '请输入指标分类', trigger: 'blur' }],
+  time: [{ required: true, message: '请选择评估起止日期', trigger: 'blur' }],
+  pushTime: [{ required: true, message: '请选择发布时间', trigger: 'blur' }],
 })
 
 const addProcess = () => {
@@ -203,13 +231,37 @@ const addProcess = () => {
   searchEvent()
 }
 
+const currentRow = ref({})
+const showLeaderSelectDialog = (row: any) => {
+  showLeaderSelect.value = true
+  currentRow.value = row
+}
+
+const showLeaderSelect = ref(false)
+const handleLeaderSelect = (row: any, value: string) => {
+  // @ts-ignore
+  currentRow.value['assessUserId'] = value
+  showLeaderSelect.value = false
+}
+
 const handleRemove = (row: any) => {
-  classifyList.value = classifyList.value.filter((item) => item._id !== row._id)
+  if (row._id) {
+    classifyList.value = classifyList.value.filter(
+      (item) => item._id !== row._id
+    )
+  } else {
+    classifyList.value = classifyList.value.filter((item) => item.id !== row.id)
+  }
   searchEvent()
 }
 
 const formRef = ref<FormInstance>()
 const handleSubmit = () => {
+  if (classifyList.value.length == 1) {
+    ElMessage.warning('请先添加流程')
+    return
+  }
+
   formRef.value?.validate(async (valid) => {
     if (valid) {
       emit('loading', true)
@@ -222,23 +274,37 @@ const handleSubmit = () => {
           examPlanDetails: classifyList.value.map((item, index) => {
             const _data = {
               id: item.id,
-              sort: index,
+              sort: index + 1,
               nodeType: item.nodeType,
+              weight: item.weight || 0,
             }
 
             if (!_data.id || String(_data.id).includes('row')) {
               delete _data.id
             }
 
-            if (_data.nodeType == '2') {
+            // if (_data.nodeType == '2') {
+            //   // @ts-ignore
+            //   _data.nodeCfg = '1'
+            // }
+
+            if (_data.nodeType == '3') {
               // @ts-ignore
-              _data.nodeCfg = '1'
+              _data.assessUserId = item.assessUserId
             }
 
             return _data
           }),
         }
 
+        // 权重任意一个不能为空
+        const weight = data.examPlanDetails.some(
+          (item) => !item.weight && item.nodeType != '0'
+        )
+        if (weight) {
+          ElMessage.warning('权重不能为空')
+          return
+        }
         // @ts-ignore
         if (!data.id) {
           // @ts-ignore
@@ -264,9 +330,12 @@ onMounted(() => {
       _id: 1,
       nodeType: '0',
     },
+    {
+      _id: 2,
+      nodeType: '1',
+    },
   ]
   searchEvent()
-  rowDrop()
 })
 
 const {

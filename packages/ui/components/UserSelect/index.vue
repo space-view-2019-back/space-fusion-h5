@@ -259,6 +259,9 @@
     <template #footer>
       <div v-if="!isMobile">
         <Button @click="_visible = false" size="small">关闭</Button>
+        <Button type="primary" @click="confirm" size="small" v-if="showConfirm">
+          确定
+        </Button>
       </div>
     </template>
   </Dialog>
@@ -297,6 +300,7 @@ const props = defineProps<{
    * eg: 如果部门1是全选，部门2是半选，部门3是未选，则显示部门1的部门名称+部门2的已选用户（不显示部门2名称）
    */
   showDepartment?: boolean
+  showConfirm?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -310,6 +314,7 @@ const emit = defineEmits<{
       sum: number
     }
   ): void
+  (e: 'confirm', modelValue: any): void
 }>()
 
 const _visible = ref(props.visible)
@@ -317,6 +322,10 @@ const showDrawer = ref(false)
 
 watch(_visible, (newVal) => {
   emit('update:visible', newVal)
+  if (!newVal) {
+    isSearching.value = false
+    searchResults.value = []
+  }
 })
 
 onMounted(() => {
@@ -333,6 +342,22 @@ watch([() => props.visible], () => {
 
   _visible.value = props.visible
 })
+
+const confirm = () => {
+  if (Array.isArray(props.modelValue)) {
+    emit(
+      'confirm',
+      selectedItems.value
+        .filter((item) => !item.children)
+        .map((item) => item.value)
+    )
+  } else if (typeof props.modelValue === 'string' || !props.modelValue) {
+    emit('confirm', selectedItems.value[0]?.value)
+  } else {
+    emit('confirm', selectedItems.value)
+  }
+  _visible.value = false
+}
 
 const getUserLength = computed(() => {
   // 始终返回实际选择的用户数量（不包括部门）
@@ -917,6 +942,12 @@ function findPathByValue(data: any, targetValue: string) {
 
 onMounted(() => {
   loadOptions()
+})
+
+watch([() => props.options], () => {
+  if (props.options) {
+    loadOptions()
+  }
 })
 </script>
 

@@ -12,7 +12,7 @@
       <template #right-header>
         <div class="flex-1">
           <div class="text-xl font-bold text-(--text-primary)">
-            {{ form.id ? '编辑绩效模版' : '新增绩效模版' }}
+            {{ form.id ? '编辑指标模版' : '新增指标模版' }}
           </div>
         </div>
       </template>
@@ -159,7 +159,6 @@ import {
 
 import { getLevelDictListApi } from '@/api/exam'
 import { saveTemplateApi } from '@/api/kpiInd'
-import { listIndicatorTemplatePageApi } from '@/api/kpiInd'
 import { useAppStore } from '@/store/modules/app'
 import { useKpiIndStore } from '@/store/modules/kpiInd'
 import eventbus from '@/utils/eventbus'
@@ -213,7 +212,7 @@ const scoringMethodOptions = computed(() => {
   if (!form.value.indicatorWeight && !form.value.categoryWeight) {
     return [
       {
-        label: '0: Sum(指标分数)，默认方式，不显示权重设置',
+        label: 'Sum(指标分数)',
         value: '0',
       },
     ]
@@ -222,11 +221,11 @@ const scoringMethodOptions = computed(() => {
   if (form.value.indicatorWeight && !form.value.categoryWeight) {
     return [
       {
-        label: '0: Sum(指标分数)，默认方式，不显示权重设置',
+        label: 'Sum(指标分数)',
         value: '0',
       },
       {
-        label: 'Sum(指标分数 * 指标权重)，显示指标权重设置',
+        label: 'Sum(指标分数 * 指标权重)',
         value: '1',
       },
     ]
@@ -235,11 +234,11 @@ const scoringMethodOptions = computed(() => {
   if (!form.value.indicatorWeight && form.value.categoryWeight) {
     return [
       {
-        label: '0: Sum(指标分数)，默认方式，不显示权重设置',
+        label: 'Sum(指标分数)',
         value: '0',
       },
       {
-        label: 'Sum(指标分数 * 指标所在分类权重)，显示分类权重设置',
+        label: 'Sum(指标分数 * 指标所在分类权重)',
         value: '2',
       },
     ]
@@ -248,19 +247,19 @@ const scoringMethodOptions = computed(() => {
   if (form.value.indicatorWeight && form.value.categoryWeight) {
     return [
       {
-        label: '0: Sum(指标分数)，默认方式，不显示权重设置',
+        label: 'Sum(指标分数)',
         value: '0',
       },
       {
-        label: 'Sum(指标分数 * 指标权重)，显示指标权重设置',
+        label: 'Sum(指标分数 * 指标权重)',
         value: '1',
       },
       {
-        label: 'Sum(指标分数 * 指标所在分类权重)，显示分类权重设置',
+        label: 'Sum(指标分数 * 指标所在分类权重)',
         value: '2',
       },
       {
-        label: 'Sum(指标分数 * 指标权重 * 指标所在分类权重)，显示分类权重设置',
+        label: 'Sum(指标分数 * 指标权重 * 指标所在分类权重)',
         value: '3',
       },
     ]
@@ -268,7 +267,7 @@ const scoringMethodOptions = computed(() => {
 
   return [
     {
-      label: '0: Sum(指标分数)，默认方式，不显示权重设置',
+      label: 'Sum(指标分数)',
       value: '0',
     },
   ]
@@ -362,11 +361,6 @@ const handleConfirm = async () => {
     }
   }
 
-  console.log(
-    performanceTableRef.value.classifyList,
-    'performanceTableRef.value.classifyList'
-  )
-
   // 单个分类指标权重之和为100%
   const weightList = performanceTableRef.value.classifyList.map((item: any) => {
     const weight = getWeight(item)
@@ -389,7 +383,7 @@ const handleConfirm = async () => {
           delFlag: child.delFlag || 0,
         }
 
-        if (!_child.id) {
+        if (!_child.id || _child.id == _child.refId) {
           // @ts-ignore
           delete _child.id
         }
@@ -398,7 +392,7 @@ const handleConfirm = async () => {
       }),
     }
 
-    if (!_item.id) {
+    if (!_item.id || _item.id == _item.refId) {
       // @ts-ignore
       delete _item.id
     }
@@ -469,17 +463,18 @@ const setSyncData = (data: any) => {
             ...item,
             level: 1,
             weight: item.weightValue,
+            parentId: item.id,
             children: item.indicatorTemplatesWeightVoList.map((child: any) => {
               return {
                 ...child,
                 level: 2,
                 weight: child.weightValue,
+                parentId: item.id,
               }
             }),
           }
         }
       )
-      console.log(_classifyList, '_classifyList---')
 
       performanceTableRef.value.setClassifyList(_classifyList)
     }
