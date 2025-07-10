@@ -117,7 +117,7 @@
               collapse-tags
               collapse-tags-tooltip
               :show-all-levels="false"
-              :max-collapse-tags="2"
+              :max-collapse-tags="999"
               placeholder="请输入适用范围"
               required
               :options="KpiInd.deptList"

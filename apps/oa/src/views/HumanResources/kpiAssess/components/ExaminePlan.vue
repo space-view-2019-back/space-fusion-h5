@@ -401,8 +401,9 @@ const getOwnerNames = (ownerIds: any) => {
         }
       }
       return {
-        name: '',
-        type: '',
+        name: '--',
+        type: 'info',
+        id,
       }
     })
   }
@@ -424,8 +425,8 @@ const getOwnerNames = (ownerIds: any) => {
         }
       }
       return {
-        name: '',
-        type: '',
+        name: '-',
+        type: 'info',
         id,
       }
     })

@@ -305,12 +305,10 @@ const getCheckPeriod = (period: string) => {
     return ''
   }
 
-  if (period.includes('月') && period.includes('-')) {
-    return period.split('-')[1].split('月')[0]
-  } else if (period.includes('月')) {
-    return period.split('年')[1].split('月')[0]
-  }
-  return period.split('-')[1].split('季度')[0]
+  // 匹配字符串中的所有数字
+  const numbers = period.match(/\d+/g)
+  // 如果找到数字，返回它们（转换为数字类型），否则返回空数组
+  return numbers ? numbers.map(Number)[1] : []
 }
 
 const initForm = (row: any) => {
@@ -326,7 +324,7 @@ const initForm = (row: any) => {
         time: [row.examStartDate, row.examEndDate], // 考核期时间
         year: row.period?.split('年')[0] || '', // 考核期年份 默认今年
         checkType: row.period?.includes('月') ? '1' : '2', // 考核类型
-        checkPeriod: getCheckPeriod(row.period) || '', // 考核期限
+        checkPeriod: String(getCheckPeriod(row.period)) || '', // 考核期限
       })
     }
 
