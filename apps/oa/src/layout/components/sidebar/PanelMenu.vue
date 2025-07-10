@@ -114,7 +114,9 @@ const setCurrent = (parent: AuthMenuItem, child: Resource, isJump: boolean) => {
             (item.name == currentItem.pName && item.collapse) ||
             (item.name == currentItem.pName && !isExpand),
         }"
-        v-if="item.resources && item.resources.length > 1"
+        v-if="
+          item.resources && item.resources.length > 1 && item.layoutType == 0
+        "
         @click="handleCollapse(item)"
       >
         <div v-html="item.icon" class="svg-icon-container"></div>
@@ -142,9 +144,27 @@ const setCurrent = (parent: AuthMenuItem, child: Resource, isJump: boolean) => {
           {{ item.resources[0].name }}
         </span>
       </div>
+      <!-- 子菜单大于1个且菜单类型为Tab类型 -->
+      <div
+        v-if="
+          item.resources && item.resources.length > 1 && item.layoutType == 1
+        "
+        :class="{
+          'module-active': item.resources[0].name == currentItem.name,
+        }"
+        class="module-item"
+        @click="setCurrent(item, item.resources[0], true)"
+      >
+        <div v-html="item.resources[0].icon" class="svg-icon-container"></div>
+        <span class="module-name">
+          {{ item.resources[0].name }}
+        </span>
+      </div>
       <!-- 子菜单大于一个时显示 -->
       <div
-        v-if="item.resources && item.resources.length > 1"
+        v-if="
+          item.resources && item.resources.length > 1 && item.layoutType == 0
+        "
         class="grouping-children"
         :class="{
           'retract-grouping-children': item.collapse,

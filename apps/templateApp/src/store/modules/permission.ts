@@ -112,13 +112,20 @@ export const usePermissionStore = defineStore('permission', () => {
 
           const allResources: Resource[] = []
           routes.forEach((e) => {
-            e.resources.forEach((v) => {
-              if (!v.pubFlag) {
-                // pubFlag为true时，不是菜单，只是临时跳转
-                v.systemType = e.systemType
-                allResources.push(v)
-              }
-            })
+            if (e.layoutType == 1 && e.resources.length > 0) {
+              // Tab类型，只保留第一个子菜单，其他子菜单不加入到路由里面
+              const firstChild = e.resources[0]
+              firstChild.systemType = e.systemType
+              allResources.push(firstChild)
+            } else {
+              e.resources.forEach((v) => {
+                if (!v.pubFlag) {
+                  // pubFlag为true时，不是菜单，只是临时跳转
+                  v.systemType = e.systemType
+                  allResources.push(v)
+                }
+              })
+            }
           })
           const transformRoutes = transformToRoutes(allResources)
           resolve(transformRoutes)
