@@ -300,7 +300,10 @@ const getTagType = (level: string) => {
 }
 
 const handleEdit = async (row: any) => {
-  const res = await kpiUserDetailApi(row.id)
+  const res = await kpiUserDetailApi({
+    id: row.id,
+    queryType: '1',
+  })
   console.log(res, ' res ----')
   if (res.status) {
     eventbus.$emit('editIndicator', { ...res.info, id: row.id })

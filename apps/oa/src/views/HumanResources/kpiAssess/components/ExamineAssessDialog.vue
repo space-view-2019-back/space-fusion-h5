@@ -524,7 +524,8 @@ const selfComment = (data: any) => {
     }
     if (
       data.userKpiDetailVo.status == '1' ||
-      data.userKpiDetailVo.status == '2'
+      data.userKpiDetailVo.status == '2' ||
+      data.userKpiDetailVo.status == '5'
     ) {
       detail.value['userKpiDetailPreviousList'] = [
         {

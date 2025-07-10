@@ -241,7 +241,10 @@ const getList = async () => {
 }
 
 const handleDetail = async (row: any) => {
-  const res = await kpiUserDetailApi(row.userKpiDetailLastId)
+  const res = await kpiUserDetailApi({
+    id: row.userKpiDetailLastId,
+    queryType: '2',
+  })
   if (res.status) {
     eventbus.$emit('editIndicator', { ...res.info, id: row.id })
   }

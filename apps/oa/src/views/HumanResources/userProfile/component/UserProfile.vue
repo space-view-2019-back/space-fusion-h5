@@ -319,7 +319,7 @@ const getList = async () => {
       // @ts-ignore
       officeStatus: search.status,
       queryKey: search.name,
-      deptId: User.currentDept,
+      deptId: search.name ? '' : User.currentDept,
     })
 
     tableData.value = res.info.map((item) => {

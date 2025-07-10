@@ -272,10 +272,13 @@ export interface KpiUserDetailApiRes {
   userKpiDetailHistoryVoList: UserKpiDetailHistoryVoList[]
   indicatorTemplatesWeightVoList: IndicatorTemplatesWeightVoList[]
 }
-export const kpiUserDetailApi = (id: string) => {
+export const kpiUserDetailApi = (data: {
+  id: string
+  queryType?: '1' | '2'
+}) => {
   return axios.postJson<KpiUserDetailApiRes>(
-    `/oa-official-manage/kpiUser/detail?id=${id}`,
-    {}
+    `/oa-official-manage/kpiUser/detail`,
+    { ...data }
   )
 }
 
