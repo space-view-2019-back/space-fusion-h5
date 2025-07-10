@@ -65,8 +65,27 @@
         <vxe-column field="period" title="考核期" width="100" />
         <vxe-column field="score" title="得分" width="100">
           <template #default="{ row }">
-            <Tag type="primary" size="small" effect="plain" v-if="row.score">
-              {{ row.score }}
+            <Tag
+              type="primary"
+              size="small"
+              effect="plain"
+              v-if="row.userKpiScore || row.score"
+            >
+              {{ row.userKpiScore || row.score }}
+            </Tag>
+            <span v-else>-</span>
+          </template>
+        </vxe-column>
+
+        <vxe-column field="score" title="评级" width="100">
+          <template #default="{ row }">
+            <Tag
+              :type="getTagType(row.userKpiLevel)"
+              size="small"
+              effect="plain"
+              v-if="row.userKpiLevel"
+            >
+              {{ row.userKpiLevel }}
             </Tag>
             <span v-else>-</span>
           </template>
@@ -265,6 +284,19 @@ watch(
 const questionList = ref<any[]>([])
 const handlePreview = async (row: any) => {
   questionBank.value = row
+}
+
+const getTagType = (level: string) => {
+  if (level == 'A') {
+    return 'success'
+  }
+  if (level == 'B') {
+    return 'primary'
+  }
+  if (level == 'C') {
+    return 'info'
+  }
+  return 'danger'
 }
 
 const handleEdit = async (row: any) => {

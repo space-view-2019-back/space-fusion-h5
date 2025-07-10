@@ -140,7 +140,7 @@
               />
 
               <span>评级：</span>
-              <Tag :type="getTagType(detail.userKpiVo.score)">
+              <Tag :type="getTagType(detail.userKpiVo.level)">
                 {{ detail.userKpiVo.level }}
               </Tag>
             </div>
@@ -411,14 +411,13 @@ const getTagType = (level: string) => {
     return 'success'
   }
   if (level == 'B') {
-    return 'success'
+    return 'primary'
   }
   if (level == 'C') {
     return 'info'
   }
   return 'danger'
 }
-
 const getScoreStandardName = (score: number) => {
   return scoreStandard.value.find(
     (item: any) => score >= item.minScore && score <= item.maxScore
@@ -541,7 +540,7 @@ const selfComment = (data: any) => {
         },
       ]
 
-      if (status.value == '1') {
+      if (status.value == '1' && props.showType != 'view') {
         setTimeout(() => {
           handleScoreChangeCount()
         }, 300)
@@ -792,7 +791,7 @@ onMounted(() => {
       data.userKpiDetailVo.kpiProcessNodeType == '2'
     ) {
       superiorComment(data)
-      if (status.value == '1') {
+      if (status.value == '1' && props.showType != 'view') {
         setTimeout(() => {
           handleScoreChangeCount()
         }, 300)

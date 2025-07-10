@@ -194,7 +194,7 @@ const getTagType = (level: string) => {
     return 'success'
   }
   if (level == 'B') {
-    return 'success'
+    return 'primary'
   }
   if (level == 'C') {
     return 'info'
