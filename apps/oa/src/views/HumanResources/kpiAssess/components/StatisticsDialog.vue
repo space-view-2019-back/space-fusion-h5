@@ -9,7 +9,9 @@
     >
       <template #right-header>
         <div class="flex-1">
-          <div class="text-xl font-bold text-(--text-primary)">计划统计</div>
+          <div class="text-xl font-bold text-(--text-primary)">
+            {{ currentKpi.name }}
+          </div>
         </div>
       </template>
       <div class="mt-[12px] h-[calc(100%-20px)]" ref="container">

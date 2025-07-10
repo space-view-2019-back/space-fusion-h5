@@ -74,9 +74,6 @@ const route = useRoute()
 
 const commentList = ref<string[]>([])
 const getMenuList = async () => {
-  console.log(route.meta, 'route.meta-----')
-  console.log(permissionStore.menus, 'route.meta-----')
-
   permissionStore.menus.forEach((e) => {
     if (e.layoutType == 1 && e.resources[0].id == route.meta.id) {
       menuList.value = e.resources.slice(1)

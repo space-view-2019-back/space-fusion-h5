@@ -1,7 +1,7 @@
 <template>
   <div ref="questionBankContainer">
     <div class="flex items-center justify-between">
-      <div class="flex items-center gap-[10px]">
+      <div class="flex w-full items-center gap-[10px]">
         <div>
           <Input
             v-model="name"
@@ -25,6 +25,16 @@
             :active-value="1"
             :inactive-value="2"
           />
+        </div>
+
+        <div class="flex flex-1 items-center justify-end">
+          <Button size="small" @click="getList">
+            <svg-icon
+              icon-class="refresh"
+              size="12"
+              color="var(--icon-primary)"
+            />
+          </Button>
         </div>
       </div>
     </div>

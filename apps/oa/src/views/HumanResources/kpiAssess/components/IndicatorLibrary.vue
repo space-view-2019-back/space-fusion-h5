@@ -14,6 +14,7 @@
             :prefix-icon="Search"
           />
         </div>
+
         <div class="w-[200px]">
           <Cascader
             v-model="select"
@@ -28,6 +29,15 @@
               children: 'children',
             }"
           />
+        </div>
+        <div>
+          <Button size="small" @click="getList">
+            <svg-icon
+              icon-class="refresh"
+              size="12"
+              color="var(--icon-primary)"
+            />
+          </Button>
         </div>
       </div>
       <div>

@@ -1,7 +1,7 @@
 <template>
   <div ref="questionBankContainer">
     <div class="flex items-center justify-between">
-      <div class="flex items-center gap-[10px]">
+      <div class="flex w-full items-center gap-[10px]">
         <Button size="small" @click="addIndicatorDialogVisible = true">
           <el-icon class="rotate-[48deg]"><CloseBold /></el-icon>
           <span class="ml-[4px]">新增指标模版</span>
@@ -13,6 +13,16 @@
             size="small"
             :prefix-icon="Search"
           />
+        </div>
+
+        <div class="flex flex-1 items-center justify-end">
+          <Button size="small" @click="getList">
+            <svg-icon
+              icon-class="refresh"
+              size="12"
+              color="var(--icon-primary)"
+            />
+          </Button>
         </div>
       </div>
     </div>

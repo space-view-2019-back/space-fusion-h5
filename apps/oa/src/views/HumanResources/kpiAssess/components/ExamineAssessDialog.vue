@@ -562,12 +562,6 @@ const selfComment = (data: any) => {
 // 上级评估
 const superiorComment = (data: any) => {
   try {
-    // 员工自评信息
-    let userComment =
-      data.userKpiDetailHistoryVoList[
-        data.userKpiDetailHistoryVoList.length - 1
-      ]
-
     if (status.value == '0') {
       detail.value['userKpiDetailPreviousList'] = [
         {
@@ -789,7 +783,8 @@ onMounted(() => {
     // 上级评估
     if (
       data.userKpiDetailVo.kpiProcessNodeType == '1' ||
-      data.userKpiDetailVo.kpiProcessNodeType == '2'
+      data.userKpiDetailVo.kpiProcessNodeType == '2' ||
+      data.userKpiDetailVo.kpiProcessNodeType == '3'
     ) {
       superiorComment(data)
       if (status.value == '1' && props.showType != 'view') {

@@ -1,8 +1,8 @@
 <template>
-  <div class="h-full" ref="container">
-    <div class="px-[12px]">
+  <div class="database-container" ref="container">
+    <div class="header px-[12px]">
       <div
-        class="mb-[8px] flex h-[56px] items-center"
+        class="mb-[8px] flex h-[50px] items-center"
         :class="{ 'flex-wrap': AppStore.isMobile }"
       >
         <span
@@ -41,7 +41,6 @@
                   color="var(--fill-darker)"
                 />
               </div>
-
               <div class="ml-[8px] text-xs">添加</div>
             </div>
           </Button>
@@ -50,8 +49,7 @@
     </div>
     <div
       ref="scrollContainer"
-      class="overflow-auto pr-[24px]"
-      :style="{ height: height - 82 + 'px' }"
+      class="scroll-content overflow-auto pr-[24px]"
       :class="{ 'use-vxe-loading': loading }"
     >
       <div
@@ -59,7 +57,7 @@
         class="relative"
       >
         <div
-          v-for="virtualRow in virtualItems"
+          v-for="virtualRow in virtualizer?.getVirtualItems() || []"
           :key="String(virtualRow.key)"
           :style="{
             position: 'absolute',
@@ -88,7 +86,7 @@
 import { useVirtualizer } from '@tanstack/vue-virtual'
 import { useElementSize } from '@vueuse/core'
 
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import { SvgIcon } from '@monorepo/svgIcon'
 import { Button, Input } from '@monorepo/ui'
@@ -113,7 +111,9 @@ const scrollContainer = ref<HTMLElement>()
 
 const domWidth = ref(534)
 
-const lineSize = computed(() => Math.floor(width.value / domWidth.value))
+const lineSize = computed(() =>
+  Math.max(1, Math.floor(width.value / domWidth.value))
+)
 
 const search = ref('')
 
@@ -126,7 +126,7 @@ const searchList = computed(() => {
 
 const filteredList = computed(() => {
   const list = searchList.value.reduce((acc, item: DatasetRecord, index) => {
-    const lineIndex = Math.floor(index / (lineSize.value || 1))
+    const lineIndex = Math.floor(index / lineSize.value)
     if (!acc[lineIndex]) {
       acc[lineIndex] = {
         id: lineIndex,
@@ -153,34 +153,18 @@ const filteredList = computed(() => {
   return list
 })
 
-// 虚拟滚动配置
-const virtualizerOptions = computed(() => ({
-  count: filteredList.value.length,
-  getScrollElement: () => scrollContainer.value || null,
-  estimateSize: () => 198, // 每行的高度
-  overscan: 2, // 减少预渲染行数，从5改为2
-}))
-
-// 添加延迟初始化标志
-const isVirtualizerReady = ref(false)
-
-// 创建虚拟滚动实例，添加条件判断
-const virtualizer = computed(() => {
-  if (!isVirtualizerReady.value || loading.value || !scrollContainer.value) {
-    return null
-  }
-  return useVirtualizer(virtualizerOptions.value).value
-})
-
-// 获取虚拟项目，添加安全检查
-const virtualItems = computed(() => {
-  if (!virtualizer.value || loading.value) {
-    return []
-  }
-  return virtualizer.value.getVirtualItems() || []
-})
-
 const loading = ref(false)
+
+// 直接使用 useVirtualizer，不需要包装在 computed 中
+const virtualizer = useVirtualizer({
+  get count() {
+    return filteredList.value.length
+  },
+  getScrollElement: () => scrollContainer.value || null,
+  estimateSize: () => 198,
+  overscan: 2,
+})
+
 // 页面已关闭
 const isPageClosed = ref(false)
 
@@ -191,43 +175,61 @@ const getList = async (showLoading = false) => {
   if (showLoading) {
     loading.value = true
   }
-  const res = await getRegDatasetList({
-    current: 1,
-    size: 10000,
-  })
-  if (res.status) {
-    tableList.value = res.info.records.map((item) => ({
-      ...item,
-      _collaboratorIds: JSON.parse(item.collaboratorIds),
-    }))
-    DataBaseStore.setDataBaseList(tableList.value)
-  }
-  setTimeout(() => {
+
+  try {
+    const res = await getRegDatasetList({
+      current: 1,
+      size: 10000,
+    })
+
+    if (res.status) {
+      tableList.value = res.info.records.map((item) => ({
+        ...item,
+        _collaboratorIds: JSON.parse(item.collaboratorIds),
+      }))
+      DataBaseStore.setDataBaseList(tableList.value)
+    }
+
+    // 检查是否需要继续轮询
+    const isInit = res.info.records.find((item) => item.initStatus == 0)
+    const isProgress = res.info.records.find(
+      (item) => item.progress > 0 && item.progress < 1
+    )
+
+    if (isInit || isProgress) {
+      setTimeout(() => {
+        getList()
+      }, 3000)
+    }
+  } catch (error) {
+    console.error('获取数据失败:', error)
+  } finally {
     loading.value = false
-    // 延迟启用虚拟滚动
-    setTimeout(() => {
-      isVirtualizerReady.value = true
-    }, 100)
-  }, 300)
-
-  const isInit = res.info.records.find((item) => item.initStatus == 0)
-  if (isInit) {
-    return setTimeout(() => {
-      getList()
-    }, 3000)
-  }
-
-  const isProgress = res.info.records.find(
-    (item) => item.progress > 0 && item.progress < 1
-  )
-  if (isProgress) {
-    return setTimeout(() => {
-      getList()
-    }, 3000)
   }
 }
-onMounted(() => {
+
+onMounted(async () => {
   isPageClosed.value = false
+
+  // 等待 DOM 渲染完成
+  await nextTick()
+
+  // 等待容器有实际尺寸
+  const waitForContainer = () => {
+    return new Promise((resolve) => {
+      const check = () => {
+        if (container.value && height.value > 0) {
+          resolve(true)
+        } else {
+          setTimeout(check, 50)
+        }
+      }
+      check()
+    })
+  }
+
+  await waitForContainer()
+
   getList(true)
   eventbus.$on('getRegDatasetList', () => {
     getList()
@@ -248,6 +250,21 @@ const isDataBaseFileListDialog = ref(false)
 </script>
 
 <style scoped lang="scss">
+.database-container {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.header {
+  flex-shrink: 0;
+}
+
+.scroll-content {
+  flex: 1;
+  min-height: 0; // 确保 flex item 可以缩小
+}
+
 .title {
   font-size: var(--text-16);
   line-height: 56px;

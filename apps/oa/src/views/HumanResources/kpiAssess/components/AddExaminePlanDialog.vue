@@ -336,7 +336,7 @@ const initForm = (row: any) => {
             range: {
               ...item,
               assignInfo,
-              deptId: assignInfo.find((item: any) => !item.user)?.dataIds[0],
+              deptId: assignInfo.find((item: any) => !item.user)?.dataIds,
             },
             templateId: item.indicatorTemplateId,
           }

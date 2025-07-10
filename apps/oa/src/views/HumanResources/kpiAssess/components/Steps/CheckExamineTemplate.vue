@@ -34,16 +34,23 @@
                       部门:
                     </div>
                     <div
-                      class="ml-[10px] text-sm text-(--text-primary)"
-                      v-if="row.range && row.range.deptId"
+                      class="ml-[10px] flex flex-wrap gap-[5px] text-sm text-(--text-primary)"
+                      v-if="
+                        row.range && row.range.deptId && row.range.deptId.length
+                      "
                     >
                       <Tag
                         type="primary"
                         size="small"
                         class="cursor-pointer"
                         @click="handleAddExamineRange(row)"
+                        v-for="(item, index) in getDeptList(row.range.deptId)"
+                        :key="index"
                       >
-                        {{ KpiIndStore.getDepartmentName(row.range.deptId) }}
+                        {{
+                          KpiIndStore.deptListMap[item[item.length - 1]]
+                            ?.deptName
+                        }}
                       </Tag>
                     </div>
 
@@ -112,7 +119,7 @@
                 </div>
               </template>
             </vxe-column>
-            <vxe-column field="sex" title="考核模板">
+            <vxe-column field="sex" title="考核模板" width="400">
               <template #default="{ row }">
                 <!-- 下拉框 -->
                 <Button
@@ -139,7 +146,7 @@
                 </div>
               </template>
             </vxe-column>
-            <vxe-column field="age" title="操作">
+            <vxe-column field="age" title="操作" width="200">
               <template #default="{ row }">
                 <div class="flex items-center">
                   <Button
@@ -192,13 +199,24 @@
       >
         <CustomFormItem
           v-model="rangeForm.department"
-          form-type="select"
+          form-type="cascader"
           label="部门"
           placeholder="选择部门"
-          prop="department"
           showType="dialog"
           clearable
-          :options="KpiIndStore.departmentList"
+          multiple
+          collapse-tags
+          collapse-tags-tooltip
+          :show-all-levels="false"
+          :max-collapse-tags="999"
+          :options="KpiIndStore.deptList"
+          :props="{
+            value: 'id',
+            label: 'deptName',
+            children: 'children',
+            multiple: true,
+            checkStrictly: true,
+          }"
         />
         <CustomFormItem
           v-model="rangeForm.userList"
@@ -489,7 +507,7 @@ const form = ref({
 
 const rangeForm = ref({
   userList: [],
-  department: '',
+  department: [],
 })
 
 const examineRangeVisible = ref(false)
@@ -520,11 +538,6 @@ const getUserList = (row: any) => {
   }
 
   return row.range.assignInfo.find((i: any) => i.user)?.dataIds || []
-}
-
-const handleEditExamineRange = (row: any) => {
-  console.log(row)
-  examineRangeVisible.value = true
 }
 
 const handleTemplateDetail = (row: any) => {
@@ -606,15 +619,29 @@ const handleAddRowData = () => {
   })
 }
 
+const getDeptList = (deptId: string | string[]) => {
+  if (Array.isArray(deptId)) {
+    if (Array.isArray(deptId[0])) {
+      return deptId
+    }
+
+    return deptId.map((item) => [item])
+  }
+
+  return [[deptId]]
+}
+
 const currentRow = ref<any>({
   templateId: '',
 })
 const handleAddExamineRange = (row: any) => {
+  console.log(row, '----1-----')
+
   if (row.range.assignInfo) {
     rangeForm.value.userList =
       row.range.assignInfo.find((i: any) => i.user)?.dataIds || []
     rangeForm.value.department =
-      row.range.assignInfo.find((i: any) => !i.user)?.dataIds[0] || ''
+      row.range.assignInfo.find((i: any) => !i.user)?.dataIds || ''
   }
 
   currentRow.value = row
@@ -651,7 +678,7 @@ const handleSubmitRange = () => {
 
       if (rangeForm.value.department) {
         currentRow.value.range.assignInfo.push({
-          dataIds: [rangeForm.value.department],
+          dataIds: rangeForm.value.department,
           user: false,
         })
       }
@@ -718,7 +745,22 @@ const handleSubmit = async () => {
       examPlanDetails: tableData.value.map((item, index) => {
         return {
           id: item.range.id,
-          assignInfo: item.range.assignInfo,
+          assignInfo: item.range.assignInfo.map((i: any) => {
+            if (i.user) {
+              return i
+            }
+
+            if (i.dataIds.length) {
+              const _ids = getDeptList(i.dataIds)
+              return {
+                ...i,
+                // @ts-ignore
+                dataIds: _ids.map((item: string[]) => item[item.length - 1]),
+              }
+            }
+
+            return i
+          }),
           indicatorTemplateId: item.templateId,
           sort: index + 1,
         }

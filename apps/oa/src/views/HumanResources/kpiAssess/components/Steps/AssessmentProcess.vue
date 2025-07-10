@@ -37,6 +37,7 @@
         form-type="datePicker"
         type="datetime"
         required
+        :shortcuts="shortcuts"
         range-separator="至"
         start-placeholder="评估开始时间"
         end-placeholder="评估结束时间"
@@ -243,6 +244,41 @@ const handleLeaderSelect = (row: any, value: string) => {
   currentRow.value['assessUserId'] = value
   showLeaderSelect.value = false
 }
+
+const shortcuts = [
+  {
+    text: '五分钟后',
+    value: () => {
+      const date = new Date()
+      date.setMinutes(date.getMinutes() + 5)
+      return date
+    },
+  },
+  {
+    text: '一小时后',
+    value: () => {
+      const date = new Date()
+      date.setMinutes(date.getMinutes() + 60)
+      return date
+    },
+  },
+  {
+    text: '一小时后',
+    value: () => {
+      const date = new Date()
+      date.setMinutes(date.getMinutes() + 60 * 24)
+      return date
+    },
+  },
+  {
+    text: '一天后',
+    value: () => {
+      const date = new Date()
+      date.setDate(date.getDate() + 1)
+      return date
+    },
+  },
+]
 
 const handleRemove = (row: any) => {
   if (row._id) {

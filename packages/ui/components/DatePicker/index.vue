@@ -5,6 +5,7 @@
     v-model="dateValue"
     :format="format"
     :type="type"
+    :shortcuts="shortcuts"
     :disabled-date="disabledDate"
     :disabled="disabled"
     :readonly="readonly"
@@ -111,6 +112,7 @@ type Props = Partial<DatePickerProps> & {
   placeholder?: string
   startPlaceholder?: string
   endPlaceholder?: string
+  shortcuts?: any[]
   disabledDate?: (date: Date) => boolean
   readonly?: boolean
   editable?: boolean
