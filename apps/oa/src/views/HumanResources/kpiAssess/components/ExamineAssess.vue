@@ -12,14 +12,19 @@
         </div>
 
         <div>
-          <Select
+          <Switch
             v-model="whetherCommentSelf"
-            size="small"
-            style="width: 200px"
-          >
-            <SelectOption label="评估自己" value="1" />
-            <SelectOption label="评估他人" value="2" />
-          </Select>
+            inline-prompt
+            :width="60"
+            style="
+              --el-switch-on-color: var(--primary-color);
+              --el-switch-off-color: var(--success-color);
+            "
+            active-text="自评"
+            inactive-text="评他"
+            :active-value="1"
+            :inactive-value="2"
+          />
         </div>
       </div>
     </div>
@@ -40,8 +45,12 @@
         <vxe-column field="planName" title="考核名称" />
         <vxe-column field="examUserId" title="考核人" width="250">
           <template #default="{ row }">
-            <Tag type="primary" size="small" effect="plain">
-              {{ KpiInd.userNicknameMap[row.examUserId] || '-' }}
+            <Tag
+              :type="getTagUserList([row.examUserId])[0]?.type"
+              size="small"
+              effect="plain"
+            >
+              {{ getTagUserList([row.examUserId])[0]?.name }}
             </Tag>
           </template>
         </vxe-column>
@@ -160,6 +169,7 @@ import {
 import { useKpiIndStore } from '@/store/modules/kpiInd'
 import eventbus from '@/utils/eventbus'
 
+import { getTagUserList } from '../hooks'
 import ExamineAssessDialog from './ExamineAssessDialog.vue'
 
 const KpiInd = useKpiIndStore()
@@ -167,7 +177,7 @@ const KpiInd = useKpiIndStore()
 const name = ref('')
 const select = ref('')
 // 评估自己 | 评估他人
-const whetherCommentSelf = ref('1')
+const whetherCommentSelf = ref(1)
 
 const questionBankContainer = ref<HTMLDivElement>()
 
@@ -230,8 +240,8 @@ const tableData = ref<any[]>([])
 const getList = async () => {
   loading.value = true
   const res = await kpiUserListPageApi({
-    whetherCommentSelf: whetherCommentSelf.value === '1',
-    whetherCommentOthers: whetherCommentSelf.value === '2',
+    whetherCommentSelf: whetherCommentSelf.value == 1,
+    whetherCommentOthers: whetherCommentSelf.value == 2,
   })
 
   if (res.status) {
@@ -240,10 +250,14 @@ const getList = async () => {
   loading.value = false
 }
 
+let timer: any
 watch(
   () => whetherCommentSelf.value,
   () => {
-    getList()
+    clearTimeout(timer)
+    timer = setTimeout(() => {
+      getList()
+    }, 200)
   },
   { deep: true }
 )

@@ -1,5 +1,6 @@
 <template>
   <el-switch
+    v-bind="$attrs"
     v-model="model"
     :disabled="disabled"
     :width="width"
@@ -39,7 +40,6 @@ interface Props {
   name?: string
   validateEvent?: boolean
   loading?: boolean
-  inlinePrompt?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {

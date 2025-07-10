@@ -1,22 +1,42 @@
 <template>
   <div class="exam-container text-sm">
     <Tabs v-model="activeTab" class="h-full" @tab-change="handleTabChange">
-      <TabPane label="指标库" name="normList" class="h-full">
+      <TabPane
+        label="指标库"
+        name="normList"
+        class="h-full"
+        v-if="commentList.includes('normList')"
+      >
         <IndicatorLibrary
           class="h-full p-[12px]"
           v-if="activeTab === 'normList'"
         />
       </TabPane>
-      <TabPane label="指标模版" name="performance" class="h-full">
+      <TabPane
+        label="指标模版"
+        name="performance"
+        class="h-full"
+        v-if="commentList.includes('performance')"
+      >
         <Performance
           class="h-full p-[12px]"
           v-if="activeTab === 'performance'"
         />
       </TabPane>
-      <TabPane label="考核计划" name="plan" class="h-full">
+      <TabPane
+        label="考核计划"
+        name="plan"
+        class="h-full"
+        v-if="commentList.includes('plan')"
+      >
         <ExaminePlan class="h-full p-[12px]" v-if="activeTab === 'plan'" />
       </TabPane>
-      <TabPane label="考核评估" name="assess" class="h-full">
+      <TabPane
+        label="考核评估"
+        name="assess"
+        class="h-full"
+        v-if="commentList.includes('assess')"
+      >
         <ExamineAssess class="h-full p-[12px]" v-if="activeTab === 'assess'" />
       </TabPane>
     </Tabs>
@@ -32,9 +52,11 @@ import { TabPane, Tabs } from '@monorepo/ui'
 
 import { getLevelDictListApi } from '@/api/exam'
 import { deptListApi } from '@/api/sat-basic/dept'
+import { Resource } from '@/api/sat-basic/types/UserModelTypes'
 import { getUserSelectList } from '@/api/sat-basic/UserModel'
 import { getUserListAllApi } from '@/api/userProfile'
 import { useKpiIndStore } from '@/store/modules/kpiInd'
+import { usePermissionStore } from '@/store/modules/permission'
 import eventBus from '@/utils/eventBus'
 
 import ExamineAssess from './components/ExamineAssess.vue'
@@ -43,8 +65,27 @@ import IndicatorLibrary from './components/IndicatorLibrary.vue'
 import Performance from './components/Performance.vue'
 
 const KpiInd = useKpiIndStore()
+const permissionStore = usePermissionStore()
 
 const activeTab = ref('assess')
+
+const menuList = ref<Resource[]>([])
+const route = useRoute()
+
+const commentList = ref<string[]>([])
+const getMenuList = async () => {
+  console.log(route.meta, 'route.meta-----')
+  console.log(permissionStore.menus, 'route.meta-----')
+
+  permissionStore.menus.forEach((e) => {
+    if (e.layoutType == 1 && e.resources[0].id == route.meta.id) {
+      menuList.value = e.resources.slice(1)
+    }
+  })
+  console.log(menuList.value, 'menuList.value')
+
+  commentList.value = menuList.value.map((i) => i.path)
+}
 
 const handleTabChange = () => {
   // TODO: Handle tab change if needed
@@ -118,6 +159,7 @@ const getUserListAll = async () => {
 }
 
 onBeforeMount(() => {
+  getMenuList()
   const route = useRoute()
   if (route.params?.taskId) {
     activeTab.value = 'assess'

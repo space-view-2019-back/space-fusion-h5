@@ -25,6 +25,17 @@
               <div
                 class="flex w-[100px] items-center text-sm font-bold text-(--text-primary)"
               >
+                被考核人：
+              </div>
+              <div class="text-sm text-(--text-primary)">
+                {{ detail.userDetailVo.nickname }}
+              </div>
+            </div>
+
+            <div class="flex w-[30%] items-center">
+              <div
+                class="flex w-[100px] items-center text-sm font-bold text-(--text-primary)"
+              >
                 职位：
               </div>
               <div class="text-sm text-(--text-primary)">
@@ -39,7 +50,7 @@
                 部门：
               </div>
               <div class="text-sm text-(--text-primary)">
-                {{ detail.userDetailVo.department }}
+                {{ KpiInd.deptListMap[detail.userDetailVo.deptId]?.deptName }}
               </div>
             </div>
 
