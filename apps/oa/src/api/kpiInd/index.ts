@@ -150,6 +150,14 @@ export const examPlanStatisticsApi = (data: any) => {
   })
 }
 
+// 删除考核计划
+export const deleteExamPlanApi = (id: number | string) => {
+  return axios.postJson<any>(
+    `/oa-official-manage/kpiExaminePlan/delete?id=${id}`,
+    {}
+  )
+}
+
 //  ------------------------------- KPI用户绩效考核控制器 -------------------------------
 export interface KpiUserListPageApiResRecord {
   id: string

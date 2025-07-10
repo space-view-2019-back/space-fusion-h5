@@ -79,12 +79,12 @@
                         >
                           <Tag
                             :key="item"
-                            type="primary"
                             size="small"
                             class="mr-[5px] cursor-pointer"
+                            :type="getTagUserList([item])[0]?.type"
                             @click="handleAddExamineRange(row)"
                           >
-                            {{ KpiIndStore.userNicknameMap[item] }}
+                            {{ getTagUserList([item])[0]?.name }}
                           </Tag>
                         </span>
                         <!-- <Tag
@@ -467,6 +467,7 @@ import {
 import { useAppStore } from '@/store'
 import { useKpiIndStore } from '@/store/modules/kpiInd'
 
+import { getTagUserList } from '../../hooks'
 import { scoringMethodEnum } from '../../hooks/enum'
 import PerformanceTable from '../PerformanceTable.vue'
 

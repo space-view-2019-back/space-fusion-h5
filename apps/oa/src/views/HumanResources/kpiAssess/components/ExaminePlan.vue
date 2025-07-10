@@ -140,6 +140,17 @@
               >
                 统计
               </Button>
+
+              <Button
+                type="danger"
+                size="small"
+                text
+                class="!p-[5px]"
+                v-if="row.pushStatus != 5"
+                @click="handleDelete(row)"
+              >
+                删除
+              </Button>
             </div>
           </template>
         </vxe-column>
@@ -183,6 +194,16 @@
       append-to-body
     />
 
+    <ConfirmDialog
+      v-model:visible="deleteDialogVisible"
+      :confirm-text="`确定`"
+      :title="`确定删除【${deleteData?.name}】吗？`"
+      :confirm-type="`danger`"
+      :loading="deleteLoading"
+      @confirm="deleteConfirm"
+      append-to-body
+    />
+
     <StatisticsDialog
       v-model:visible="statisticsDialogVisible"
       :data="statisticsData"
@@ -196,7 +217,7 @@ import { View } from '@element-plus/icons-vue'
 import { useElementSize } from '@vueuse/core'
 import PinyinMatch from 'pinyin-match'
 
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import { ElMessage } from 'element-plus'
 
@@ -214,6 +235,7 @@ import {
 
 import {
   archiveKpiExaminePlanApi,
+  deleteExamPlanApi,
   examPlanCopyApi,
   examPlanListPageApi,
   examPlanWithdrawApi,
@@ -252,6 +274,29 @@ const list = computed(() => {
 
 const deleteData = ref()
 const deleteLoading = ref(false)
+const deleteDialogVisible = ref(false)
+const handleDelete = (row: any) => {
+  deleteData.value = row
+  deleteDialogVisible.value = true
+}
+
+const deleteConfirm = async () => {
+  if (deleteLoading.value) return
+  deleteLoading.value = true
+
+  const res = await deleteExamPlanApi(deleteData.value.id)
+  deleteDialogVisible.value = false
+  if (res.status) {
+    ElMessage.success('删除成功')
+    getList()
+  }
+  nextTick(() => {
+    setTimeout(() => {
+      deleteLoading.value = false
+    }, 500)
+  })
+}
+
 const handleArchive = (row: any) => {
   deleteData.value = row
   confirmDialogVisible.value = true

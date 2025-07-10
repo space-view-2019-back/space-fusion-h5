@@ -62,7 +62,7 @@
           </template>
         </vxe-column>
 
-        <vxe-column field="period" title="考核期" width="100" />
+        <vxe-column field="period" title="考核期" width="140" />
         <vxe-column field="score" title="得分" width="100">
           <template #default="{ row }">
             <Tag
