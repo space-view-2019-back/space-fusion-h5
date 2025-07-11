@@ -68,7 +68,7 @@
             </div>
           </template>
         </vxe-column>
-        <vxe-column field="parentId" title="上级领导">
+        <vxe-column field="parentId" title="上级领导(行政)" width="120">
           <template #default="{ row }">
             <div class="text-center" v-if="row.parentId">
               <Tag
@@ -95,7 +95,7 @@
           </template>
         </vxe-column>
 
-        <vxe-column field="buParentId" title="业务领导">
+        <vxe-column field="buParentId" title="上级领导(业务)" width="120">
           <template #default="{ row }">
             <div class="text-center" v-if="row.buParentId">
               <Tag

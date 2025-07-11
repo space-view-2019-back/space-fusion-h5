@@ -64,7 +64,7 @@
             </Tag>
           </template>
         </vxe-column>
-        <vxe-column field="kpiProcessNodeType" title="考核节点" width="100">
+        <vxe-column field="kpiProcessNodeType" title="考核节点" width="120">
           <template #default="{ row }">
             <Tag type="primary" size="small" effect="plain">
               {{ getKpiProcessNodeType(row) }}
@@ -232,12 +232,16 @@ const kpiProcessNodeTypeEnum = [
     value: 0,
   },
   {
-    label: '上级评价',
+    label: '上级评价(行政)',
     value: 1,
   },
   {
-    label: '部门负责人',
+    label: '上级评价(业务)',
     value: 2,
+  },
+  {
+    label: '指定负责人',
+    value: 3,
   },
 ]
 

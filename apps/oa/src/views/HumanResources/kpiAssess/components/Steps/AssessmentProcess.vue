@@ -262,14 +262,7 @@ const shortcuts = [
       return date
     },
   },
-  {
-    text: '一小时后',
-    value: () => {
-      const date = new Date()
-      date.setMinutes(date.getMinutes() + 60 * 24)
-      return date
-    },
-  },
+
   {
     text: '一天后',
     value: () => {
