@@ -30,7 +30,7 @@
       >
         <vxe-column field="seq" type="seq" width="70" />
         <vxe-column field="title" title="考试名称" />
-        <vxe-column field="type" title="考试人员">
+        <vxe-column field="type" title="考试人员" width="100">
           <template #default="{ row }">
             <Button size="small" type="text">
               {{ row.joinUserIds.length }}
@@ -38,7 +38,13 @@
           </template>
         </vxe-column>
 
-        <vxe-column field="duration" title="考试开放时间">
+        <vxe-column field="duration" title="考试时长" width="120">
+          <template #default="{ row }">
+            <div>{{ row.duration / 60 }}分钟</div>
+          </template>
+        </vxe-column>
+
+        <vxe-column field="duration" title="考试开放时间" width="240">
           <template #default="{ row }">
             <div>
               <div>
@@ -51,11 +57,11 @@
             </div>
           </template>
         </vxe-column>
-        <vxe-column field="status" title="状态">
+        <vxe-column field="status" title="状态" width="100">
           <template #default="{ row }">
             <div>
               <div class="flex items-center justify-center gap-[10px]">
-                <Tag :type="getStatus(row).type">
+                <Tag :type="getStatus(row).type" size="small">
                   {{ getStatus(row).text }}
                 </Tag>
               </div>
@@ -63,7 +69,7 @@
           </template>
         </vxe-column>
 
-        <vxe-column field="type" title="类型">
+        <vxe-column field="type" title="类型" width="100">
           <template #default="{ row }">
             <div>
               {{ row.type == ExamType.ONLINE ? '线上' : '线下' }}
@@ -79,7 +85,7 @@
           </template>
         </vxe-column>
 
-        <vxe-column field="totalQuestion" title="考试分类">
+        <vxe-column field="totalQuestion" title="考试分类" width="200">
           <template #default="{ row }">
             <div>
               {{ Exam.examClassifyMap[row.categoryId]?.name || '-' }}

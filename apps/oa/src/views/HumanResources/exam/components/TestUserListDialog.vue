@@ -52,7 +52,7 @@
 
             <vxe-column field="nickname" title="姓名">
               <template #default="{ row }">
-                <Tag>
+                <Tag size="small">
                   {{ row.nickname }}
                 </Tag>
               </template>
@@ -78,7 +78,10 @@
               <template #default="{ row }">
                 <div>
                   <div class="flex items-center justify-center gap-[10px]">
-                    <Tag :type="row.whetherPass ? 'success' : 'danger'">
+                    <Tag
+                      :type="row.whetherPass ? 'success' : 'danger'"
+                      size="small"
+                    >
                       {{ row.whetherPass ? '已通过' : '未通过' }}
                     </Tag>
                   </div>

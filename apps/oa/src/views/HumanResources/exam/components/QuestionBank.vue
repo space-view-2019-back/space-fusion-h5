@@ -55,20 +55,25 @@
       >
         <vxe-column type="seq" width="80" title="序号" />
         <vxe-column field="name" title="名称" />
-        <vxe-column field="categoryId" title="分类">
+        <vxe-column field="categoryId" title="分类" width="200">
           <template #default="{ row }">
             {{ Exam.classifyMap[row.categoryId]?.name || '-' }}
           </template>
         </vxe-column>
-        <vxe-column field="createUserId" title="创建用户">
+
+        <vxe-column field="questionNum" title="题目数量" width="100" />
+
+        <vxe-column field="paperNum" title="试卷数量" width="100" />
+
+        <vxe-column field="createUserId" title="创建用户" width="120">
           <template #default="{ row }">
             <Tag type="primary" size="small" effect="plain">
               {{ Exam.userNicknameMap[row.createUserId] || '-' }}
             </Tag>
           </template>
         </vxe-column>
-        <vxe-column field="createTime" title="创建时间" />
-        <vxe-column field="updateTime" title="更新时间" />
+        <vxe-column field="createTime" title="创建时间" width="240" />
+        <vxe-column field="updateTime" title="更新时间" width="240" />
         <vxe-column title="操作" width="200" fixed="right">
           <template #default="{ row }">
             <div class="btns">
@@ -146,6 +151,7 @@
     <AddQuestionDialog
       v-model:visible="addOrUpdateQuestionDialogVisible"
       :question-bank="questionBank"
+      :type="type"
     />
 
     <ConfirmDialog
@@ -307,7 +313,10 @@ const handlePreview = async (row: any) => {
         })
       }
     })
-    eventbus.$emit('previewQuestionBank', questionList.value)
+    eventbus.$emit('previewQuestionBank', {
+      list: questionList.value,
+      type: 'preview',
+    })
   }
 }
 

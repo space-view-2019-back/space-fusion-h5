@@ -27,7 +27,7 @@
         <vxe-column field="seq" type="seq" width="70" />
         <vxe-column field="title" title="考试标题" width="200" />
 
-        <vxe-column field="type" title="考试人员">
+        <vxe-column field="type" title="考试人员" width="100">
           <template #default="{ row }">
             <Button size="small" type="text" @click="handleTestUserList(row)">
               {{ row.joinUserIds.length }}
@@ -49,15 +49,15 @@
           </template>
         </vxe-column>
 
-        <vxe-column field="duration" title="考试时长">
+        <vxe-column field="duration" title="考试时长" width="100">
           <template #default="{ row }">{{ row.duration / 60 }}分钟</template>
         </vxe-column>
 
-        <vxe-column field="status" title="状态">
+        <vxe-column field="status" title="状态" width="100">
           <template #default="{ row }">
             <div>
               <div class="flex items-center justify-center gap-[10px]">
-                <Tag :type="getStatus(row).type">
+                <Tag :type="getStatus(row).type" size="small">
                   {{ getStatus(row).text }}
                 </Tag>
               </div>
@@ -72,7 +72,7 @@
             </div>
           </template>
         </vxe-column>
-        <vxe-column field="totalScore" title="满分分数">
+        <vxe-column field="totalScore" title="满分分数" width="100">
           <template #default="{ row }">
             <div>
               {{ row.totalScore || '-' }}
@@ -80,7 +80,7 @@
           </template>
         </vxe-column>
 
-        <vxe-column field="lastExamScore" title="得分">
+        <vxe-column field="lastExamScore" title="得分" width="100">
           <template #default="{ row }">
             <div>
               {{ row.lastExamScore || '-' }}
@@ -89,7 +89,7 @@
         </vxe-column>
 
         <!-- maxRepeatExamCount -->
-        <vxe-column field="maxRepeatExamCount" title="最多补考次数">
+        <vxe-column field="maxRepeatExamCount" title="最多补考次数" width="140">
           <template #default="{ row }">
             <div>
               {{ row.maxRepeatExamCount || '-' }}
@@ -97,13 +97,14 @@
           </template>
         </vxe-column>
 
-        <vxe-column field="userNeedRepeatExam" title="考试通过">
+        <vxe-column field="userNeedRepeatExam" title="考试通过" width="100">
           <template #default="{ row }">
             <div>
               <Tag
                 :type="
                   row.hadExam && !row.userNeedRepeatExam ? 'success' : 'warning'
                 "
+                size="small"
               >
                 {{ row.hadExam && !row.userNeedRepeatExam ? '是' : '否' }}
               </Tag>
@@ -111,10 +112,10 @@
           </template>
         </vxe-column>
 
-        <vxe-column field="hadExam" title="是否已考试">
+        <vxe-column field="hadExam" title="是否已考试" width="100">
           <template #default="{ row }">
             <div>
-              <Tag :type="row.hadExam ? 'primary' : 'info'">
+              <Tag :type="row.hadExam ? 'primary' : 'info'" size="small">
                 {{ row.hadExam ? '是' : '否' }}
               </Tag>
             </div>

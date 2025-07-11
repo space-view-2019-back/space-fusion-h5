@@ -21,7 +21,7 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeMount, onBeforeUnmount, ref } from 'vue'
+import { onBeforeMount, onBeforeUnmount, onMounted, ref } from 'vue'
 
 import { useRoute } from 'vue-router'
 
@@ -119,7 +119,7 @@ const getDeptList = async () => {
 
 const taskId = ref<any>('')
 
-onBeforeMount(() => {
+onMounted(() => {
   const route = useRoute()
 
   if (route.params?.taskId) {

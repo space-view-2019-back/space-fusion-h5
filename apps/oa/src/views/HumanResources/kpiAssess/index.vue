@@ -44,7 +44,7 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeMount, onBeforeUnmount, ref } from 'vue'
+import { onBeforeMount, onBeforeUnmount, onMounted, ref } from 'vue'
 
 import { useRoute } from 'vue-router'
 
@@ -155,7 +155,7 @@ const getUserListAll = async () => {
   }
 }
 
-onBeforeMount(() => {
+onMounted(() => {
   getMenuList()
   const route = useRoute()
   if (route.params?.taskId) {

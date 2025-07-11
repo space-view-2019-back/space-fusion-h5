@@ -36,20 +36,25 @@
       >
         <vxe-column field="seq" type="seq" width="70" />
         <vxe-column field="name" title="试卷名称" />
-        <vxe-column field="type" title="试卷类型">
+        <vxe-column field="type" title="试卷类型" width="200">
           <template #default="{ row }">
-            {{ row.type == TestPaperType.FIXED ? '固定试卷' : '随机试卷' }}
+            <Tag
+              :type="row.type == TestPaperType.FIXED ? 'success' : 'warning'"
+              size="small"
+            >
+              {{ row.type == TestPaperType.FIXED ? '固定试卷' : '随机试卷' }}
+            </Tag>
           </template>
         </vxe-column>
-        <vxe-column field="totalQuestion" title="总题数" />
-        <vxe-column field="duration" title="考试时长">
+        <vxe-column field="totalQuestion" title="总题数" width="100" />
+        <vxe-column field="duration" title="考试时长" width="100">
           <template #default="{ row }">{{ row.duration / 60 }}分钟</template>
         </vxe-column>
-        <vxe-column field="totalScore" title="总分数" />
-        <vxe-column field="passScore" title="及格分数" />
+        <vxe-column field="totalScore" title="总分数" width="100" />
+        <vxe-column field="passScore" title="及格分数" width="100" />
         <!-- <vxe-column field="status" title="状态"></vxe-column> -->
-        <vxe-column field="createTime" title="创建时间" />
-        <vxe-column field="updateTime" title="更新时间" />
+        <vxe-column field="createTime" title="创建时间" width="240" />
+        <vxe-column field="updateTime" title="更新时间" width="240" />
 
         <vxe-column title="操作" width="200" fixed="right">
           <template #default="{ row }">

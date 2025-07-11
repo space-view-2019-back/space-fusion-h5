@@ -2,8 +2,8 @@
   <div class="h-full">
     <div class="title flex items-center">
       <div class="flex w-full">
-        <div class="mr-[10px] font-bold">{{ index }} .</div>
-        <div class="flex w-[100px] items-center" v-if="type == 'add'">
+        <div class="mr-[10px] w-[40px] font-bold">{{ index }} .</div>
+        <div class="flex w-[100px]" v-if="type == 'add'">
           <Select v-model="question.type" placeholder="请选择题型" size="small">
             <SelectOption :value="QuestionType.SINGLE_CHOICE" label="单选题" />
             <SelectOption
@@ -24,7 +24,7 @@
           }"
         >
           <div class="flex flex-1 font-bold">
-            <div class="flex items-center">
+            <div class="">
               <template v-if="appStore.isMobile">[判断题]</template>
               {{ question.title }}
             </div>

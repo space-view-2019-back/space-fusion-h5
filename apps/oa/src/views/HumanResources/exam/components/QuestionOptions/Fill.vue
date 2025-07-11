@@ -3,7 +3,7 @@
     <div class="title flex items-center">
       <div class="flex w-full">
         <div class="mr-[10px] font-bold">{{ index }} .</div>
-        <div class="flex w-[100px] items-center" v-if="type == 'add'">
+        <div class="flex w-[100px]" v-if="type == 'add'">
           <Select v-model="question.type" placeholder="请选择题型" size="small">
             <SelectOption :value="QuestionType.SINGLE_CHOICE" label="单选题" />
             <SelectOption

@@ -11,7 +11,9 @@
     >
       <template #right-header>
         <div class="flex-1">
-          <div class="text-xl font-bold text-(--text-primary)">添加题目</div>
+          <div class="text-xl font-bold text-(--text-primary)">
+            {{ type === 'add' ? '添加题目' : '题目预览' }}
+          </div>
         </div>
       </template>
       <div class="mt-[40px] h-[calc(100%-50px)]" ref="container">
@@ -213,6 +215,7 @@ watch([() => props.visible], () => {
   _visible.value = props.visible
   if (!props.visible) {
     setTimeout(() => {
+      type.value = 'add'
       isFullScreen.value = false
       questionList.value = []
       indexMap.value = {
@@ -393,9 +396,11 @@ const showQuestionList = (_questionList: any[]) => {
   resetIndexMap()
 }
 
+const type = ref<'add' | 'preview'>('add')
 onMounted(() => {
   eventbus.$on('previewQuestionBank', (data: any) => {
-    showQuestionList(data)
+    showQuestionList(data.list)
+    type.value = data.type
     _visible.value = true
   })
 })
