@@ -4,6 +4,8 @@
       :type="type"
       :question="question"
       :index="index"
+      :id="`question-item-${index - 1}`"
+      class="relative"
       v-if="question.type === QuestionType.SINGLE_CHOICE"
       :class="{
         'w-[calc(100%-300px)]': props.type != 'test',
@@ -14,6 +16,8 @@
       :type="type"
       :question="question"
       :index="index"
+      :id="`question-item-${index - 1}`"
+      class="relative"
       v-if="question.type === QuestionType.MULTIPLE_CHOICE"
       :class="{
         'w-[calc(100%-300px)]': props.type != 'test',
@@ -24,6 +28,8 @@
       :type="type"
       :question="question"
       :index="index"
+      :id="`question-item-${index - 1}`"
+      class="relative"
       v-if="question.type === QuestionType.FILL_BLANK"
       :class="{
         'w-[calc(100%-300px)]': props.type != 'test',
@@ -34,6 +40,8 @@
       :type="type"
       :question="question"
       :index="index"
+      :id="`question-item-${index - 1}`"
+      class="relative"
       v-if="question.type === QuestionType.JUDGMENT"
       :class="{
         'w-[calc(100%-300px)]': props.type != 'test',

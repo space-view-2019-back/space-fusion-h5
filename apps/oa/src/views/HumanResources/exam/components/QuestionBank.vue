@@ -151,7 +151,6 @@
     <AddQuestionDialog
       v-model:visible="addOrUpdateQuestionDialogVisible"
       :question-bank="questionBank"
-      :type="type"
     />
 
     <ConfirmDialog

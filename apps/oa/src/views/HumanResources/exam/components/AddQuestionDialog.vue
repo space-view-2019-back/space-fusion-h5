@@ -12,11 +12,11 @@
       <template #right-header>
         <div class="flex-1">
           <div class="text-xl font-bold text-(--text-primary)">
-            {{ type === 'add' ? '添加题目' : '题目预览' }}
+            {{ type === 'add' ? '添加题目' : '题目总览' }}
           </div>
         </div>
       </template>
-      <div class="mt-[40px] h-[calc(100%-50px)]" ref="container">
+      <div class="mt-[20px] h-[calc(100%-30px)]" ref="container">
         <div class="h-full w-full" v-if="!questionList.length">
           <div>
             <FormItem v-if="form.addType === 'multiple'" label="批量添加模板">
@@ -52,7 +52,10 @@
         </div>
 
         <div v-else class="flex h-full w-full">
-          <div class="!h-auto w-[300px] items-start">
+          <!-- 左侧题目导航 -->
+          <div
+            class="!h-full w-[300px] items-start overflow-y-auto select-none"
+          >
             <div
               class="mt-[20px]"
               v-if="indexMap[QuestionType.SINGLE_CHOICE].length"
@@ -135,17 +138,27 @@
             </div>
           </div>
 
-          <div class="ml-[100px] h-full flex-1 overflow-y-auto p-[20px]">
-            <QuestionItem
-              class="relative mb-[100px]"
-              type="add"
-              :question="item"
-              v-for="(item, index) in questionList"
-              :key="index"
-              :index="index + 1"
-              :id="`question-item-${index}`"
-              @delete="handleDelete(index)"
-            />
+          <!-- 右侧题目列表 - 使用虚拟滚动 -->
+          <div class="ml-[100px] h-full flex-1">
+            <ScrollBox
+              ref="virtualScrollerRef"
+              :items="questionList"
+              :container-height="height - 40"
+              :estimated-item-height="200"
+              :overscan="3"
+              class="p-[20px]"
+            >
+              <template #default="{ item: question, index }">
+                <div class="relative mb-[100px]">
+                  <QuestionItem
+                    type="add"
+                    :question="question"
+                    :index="index + 1"
+                    @delete="handleDelete(index)"
+                  />
+                </div>
+              </template>
+            </ScrollBox>
           </div>
         </div>
       </div>
@@ -160,6 +173,7 @@ import { useElementSize } from '@vueuse/core'
 import {
   computed,
   defineEmits,
+  nextTick,
   onBeforeUnmount,
   onMounted,
   ref,
@@ -184,8 +198,12 @@ import { QuestionType } from '@/views/HumanResources/exam/enum'
 
 import BatchAddQuestion from './BatchAddQuestion.vue'
 import QuestionItem from './QuestionItem.vue'
+import ScrollBox from './ScrollBox.vue'
+
+// 引入虚拟滚动组件
 
 const container = ref<HTMLDivElement>()
+const virtualScrollerRef = ref()
 const { height } = useElementSize(container)
 
 const props = withDefaults(
@@ -324,6 +342,7 @@ const checkQuestion = (): number => {
 
   return errorIndex
 }
+
 const handleUploadFile = async () => {
   if (!questionList.value.length) {
     return
@@ -405,16 +424,35 @@ onMounted(() => {
   })
 })
 
-const handleQuestionItemClick = (index: number) => {
-  const questionItem = document.getElementById(`question-item-${index}`)
-  questionItem?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+// 简化的跳转到指定题目函数
+const handleQuestionItemClick = async (index: number) => {
+  if (virtualScrollerRef.value) {
+    // 直接滚动，不需要过多等待
+    await virtualScrollerRef.value.scrollToItem(index, 'smooth')
+
+    // 短暂等待后添加动画
+    setTimeout(() => {
+      addAnimate(index)
+    }, 300)
+  }
 }
 
 const addAnimate = (index: number) => {
   const questionItem = document.getElementById(`question-item-${index}`)
-  questionItem?.classList.add('blinking-container')
+  if (!questionItem) return
+
+  console.log('questionItem', questionItem)
+  // 清理旧动画并添加新动画
+  questionItem.classList.remove('blinking-container')
+
+  // 下一帧添加动画类
+  requestAnimationFrame(() => {
+    questionItem.classList.add('blinking-container')
+  })
+
+  // 2秒后清理
   setTimeout(() => {
-    questionItem?.classList.remove('blinking-container')
+    questionItem.classList.remove('blinking-container')
   }, 2000)
 }
 
@@ -429,6 +467,7 @@ const resetIndexMap = () => {
     indexMap.value[item.type].push(index)
   })
 }
+
 const handleDelete = (index: number) => {
   questionList.value.splice(index, 1)
   resetIndexMap()
@@ -441,7 +480,6 @@ const handleDownloadTemplate = () => {
   a.click()
 }
 </script>
-
 <style scoped lang="scss">
 :deep(.custom-dialog) {
   .vxe-table--scroll-y-top-corner {
@@ -521,7 +559,9 @@ const handleDownloadTemplate = () => {
     display: none;
   }
 }
+</style>
 
+<style lang="scss">
 /* 闪烁动画 */
 .blinking-container {
   &::after {
@@ -534,7 +574,7 @@ const handleDownloadTemplate = () => {
     background: transparent;
     border: 3px solid #ff6b6b;
     border-radius: 15px;
-    animation: blink-smooth-v1 2.5s ease-in-out infinite;
+    animation: blink-smooth-v1 2s ease-in-out infinite;
     pointer-events: none;
   }
 }

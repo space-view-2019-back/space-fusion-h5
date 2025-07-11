@@ -2,9 +2,14 @@
   <div class="h-full">
     <div class="title flex items-center">
       <div class="flex w-full">
-        <div class="mr-[10px] font-bold">{{ index }} .</div>
-        <div class="flex w-[100px]" v-if="type == 'add'">
-          <Select v-model="question.type" placeholder="请选择题型" size="small">
+        <div class="mr-[10px] font-bold whitespace-nowrap">{{ index }} .</div>
+        <div class="flex" v-if="type == 'add'">
+          <Select
+            v-model="question.type"
+            placeholder="请选择题型"
+            size="small"
+            style="width: 80px"
+          >
             <SelectOption :value="QuestionType.SINGLE_CHOICE" label="单选题" />
             <SelectOption
               :value="QuestionType.MULTIPLE_CHOICE"
