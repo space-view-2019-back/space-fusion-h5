@@ -1,0 +1,219 @@
+import { computed, onBeforeMount, onBeforeUnmount, ref, watch } from 'vue'
+
+import { ParamAssignInfo } from '@/api/sat-basic/constellation'
+import {
+  getAuthRangeParamApi,
+  getErrorParamApi,
+} from '@/api/sat-telemetry/TelemetryFrameModel'
+import { useAppStore } from '@/store/modules/app'
+import { useRealTimeTelemetryStore } from '@/store/modules/realTimeTelemetry'
+import Emits from '@/utils/eventbus'
+
+const RTTStore = useRealTimeTelemetryStore()
+
+const app = useAppStore()
+
+/**
+ * 获取收藏参数
+ */
+export const useQueryAuthedParamGroup = () => {
+  watch([() => app.satellite?.id], () => {
+    getErrorParam()
+    getParamAssignInfo()
+  })
+
+  // 获取当前卫星错误参数
+  const getErrorParam = async () => {
+    if (!app.satellite?.id) {
+      return
+    }
+    try {
+      RTTStore.setErrorParam([])
+      const res = await getErrorParamApi(app.satellite.id)
+      RTTStore.setErrorParam(res.info)
+    } catch (error) {
+      console.log(error)
+    }
+  }
+
+  // 获取用户收藏的参数
+  const getParamAssignInfo = async () => {
+    if (!app.satellite?.id) {
+      return
+    }
+    try {
+      const res = await getAuthRangeParamApi(app.satellite.id)
+      if (res.status) {
+        RTTStore.setAuthParam(res.info)
+        // 判断收藏参数是否已选
+        res.info.forEach((i) => {
+          if (RTTStore.packNodes[i.v]) {
+            RTTStore.packNodes[i.v].c = i.c
+          }
+        })
+      }
+    } catch (error) {
+      console.log(error)
+    }
+  }
+
+  onBeforeMount(() => {
+    getErrorParam()
+    getParamAssignInfo()
+    app.getSatelliteGroup()
+    Emits.$on('saveAuthedParamInfo', () => {
+      getParamAssignInfo()
+    })
+  })
+
+  onBeforeUnmount(() => {
+    Emits.$off('saveAuthedParamInfo')
+  })
+}
+
+/**
+ * 当前卫星参数
+ */
+export interface SatelliteParam extends ParamAssignInfo {
+  label: string
+  value: string
+  check: boolean
+  type?: 'user' | 'error' | 'system'
+}
+
+/**
+ * 当前卫星参数
+ */
+export const useSatelliteParam = () => {
+  // 卫星参数
+  const satelliteParam = ref()
+  // 卫星复选框参数
+  const satelliteParamList = ref<SatelliteParam[]>([])
+
+  // 初始化用户选择参数
+  onBeforeMount(() => {
+    RTTStore.initUserSelectParam()
+    setPackNodes()
+  })
+  const setPackNodes = () => {
+    const ids = Object.keys(RTTStore.localParamsId)
+    const packType = RTTStore.packType
+    satelliteParamList.value.forEach((item: any) => {
+      if (ids.includes(item.value)) {
+        RTTStore.setPackNodes(item.v, item)
+        RTTStore.setPackType(packType)
+      }
+    })
+  }
+
+  const getParamData = async () => {
+    satelliteParamList.value = [
+      {
+        label: '本圈报警',
+        value: '-1000',
+        check: true,
+        l: '本圈报警',
+        v: '-1000',
+        k: '-1000',
+        atv: 0,
+        type: 'error',
+        c: RTTStore.errorParam,
+      },
+      // @ts-ignore
+      ...app.satelliteParamList.map((i) => ({
+        ...i,
+        label: i.l,
+        value: i.v,
+        type: 'system',
+        check:
+          RTTStore.localParamsId[i.v] || paramGroup.value[i.v]?.check || false,
+      })),
+      // @ts-ignore
+      ...RTTStore.authParam.map((i) => ({
+        ...i,
+        label: i.l,
+        value: i.v,
+        check:
+          RTTStore.localParamsId[i.v] || paramGroup.value[i.v]?.check || false,
+        type: 'user',
+      })),
+    ]
+    RTTStore.setPackNodes(
+      satelliteParamList.value[0].v,
+      satelliteParamList.value[0]
+    )
+    RTTStore.setSatelliteParamList(satelliteParamList.value)
+
+    if (!RTTStore.currentTab) {
+      defaultCheck()
+    }
+
+    setPackNodes()
+  }
+
+  // 默认选中本圈报警
+  const defaultCheck = () => {
+    if (!satelliteParamList.value[0]) {
+      return
+    }
+    const item = satelliteParamList.value[0]
+    item.check = true
+    RTTStore.currentTab = item.v
+    RTTStore.setPackNodes(item.v, item)
+    RTTStore.setPackType(item.type)
+  }
+
+  // 删除参数
+  const removeParam = (data: any) => {
+    const target = satelliteParamList.value.find((i) => i.value == data.value)
+    if (target) {
+      target.check = false
+    }
+  }
+
+  // 已选参数
+  const paramGroup = computed(() => {
+    return RTTStore.packNodes
+  })
+
+  // 全选
+  const setCheckAll = (check: boolean) => {
+    RTTStore.removeParamAll()
+    satelliteParamList.value.forEach((i) => {
+      i.check = check
+      if (check) {
+        // @ts-ignore
+        RTTStore.setPackNodes(i.v, i)
+      }
+    })
+  }
+
+  let timer = 0
+  watch(
+    [
+      () => app.satelliteParamList,
+      () => RTTStore.errorParam,
+      () => RTTStore.authParam,
+    ],
+    () => {
+      clearTimeout(timer)
+      timer = setTimeout(async () => {
+        getParamData()
+      }, 100)
+    }
+  )
+
+  // 切换卫星删除所有已选参数
+  watch([() => app.satellite?.id], () => {
+    RTTStore.removeParamAll()
+    RTTStore.initUserSelectParam()
+    setPackNodes()
+  })
+
+  return {
+    satelliteParam,
+    satelliteParamList,
+    removeParam,
+    setCheckAll,
+  }
+}

@@ -190,7 +190,10 @@ const handleSelectSystem = async (app: SystemVo) => {
       href = `${import.meta.env.VITE_OA_URL}/sf-oa/#/?token=${encodeURIComponent(token)}&systemId=${systemId}`
     } else if (app.sysCode === 'insight') {
       href = `${import.meta.env.VITE_INSIGHT_URL}/sf-insight/#/?token=${encodeURIComponent(token)}&systemId=${systemId}`
+    } else if (app.sysCode === 'sat') {
+      href = `${import.meta.env.VITE_SAT_MANAGER_URL}/sf-sat-manager/#/?token=${encodeURIComponent(token)}&systemId=${systemId}`
     }
+
     window.location.href = href
   } else {
     window.location.href =
