@@ -1,19 +1,39 @@
 <template>
   <div class="exam-container text-sm">
     <Tabs v-model="activeTab" class="h-full" @tab-change="handleTabChange">
-      <TabPane label="题库中心" name="questionBank" class="h-full">
+      <TabPane
+        label="题库中心"
+        name="questionBank"
+        class="h-full"
+        v-if="commentList.includes('questionBank')"
+      >
         <QuestionBank
           class="h-full p-[12px]"
           v-if="activeTab === 'questionBank'"
         />
       </TabPane>
-      <TabPane label="试卷管理" name="exam" class="h-full">
+      <TabPane
+        label="试卷管理"
+        name="exam"
+        class="h-full"
+        v-if="commentList.includes('exam')"
+      >
         <ExamPanel class="p-[12px]" v-if="activeTab === 'exam'" />
       </TabPane>
-      <TabPane label="考试管理" name="test" class="h-full">
+      <TabPane
+        label="考试管理"
+        name="test"
+        class="h-full"
+        v-if="commentList.includes('test')"
+      >
         <Test class="p-[12px]" v-if="activeTab === 'test'" />
       </TabPane>
-      <TabPane label="考试任务" name="task" class="h-full">
+      <TabPane
+        label="考试任务"
+        name="task"
+        class="h-full"
+        v-if="commentList.includes('task')"
+      >
         <Task class="p-[12px]" v-if="activeTab === 'task'" />
       </TabPane>
     </Tabs>
@@ -29,8 +49,10 @@ import { TabPane, Tabs } from '@monorepo/ui'
 
 import { getLevelDictListApi } from '@/api/exam'
 import { deptListApi } from '@/api/sat-basic/dept'
+import { Resource } from '@/api/sat-basic/types/UserModelTypes'
 import { getUserSelectList } from '@/api/sat-basic/UserModel'
 import { useExamStore } from '@/store/modules/exam'
+import { usePermissionStore } from '@/store/modules/permission'
 import { useUserStore } from '@/store/modules/user'
 import eventbus from '@/utils/eventbus'
 
@@ -41,11 +63,26 @@ import Test from './components/Test.vue'
 
 const Exam = useExamStore()
 const User = useUserStore()
+const permissionStore = usePermissionStore()
+const route = useRoute()
 
 const activeTab = ref('task')
 
 const handleTabChange = () => {
   // TODO: Handle tab change if needed
+}
+
+const menuList = ref<Resource[]>([])
+const commentList = ref<string[]>([])
+const getMenuList = async () => {
+  permissionStore.menus.forEach((e) => {
+    if (e.layoutType == 1 && e.resources[0].id == route.meta.id) {
+      menuList.value = e.resources.slice(1)
+    }
+  })
+
+  commentList.value = menuList.value.map((i) => i.path)
+  console.log(commentList.value, 'commentList.value')
 }
 
 /**
@@ -121,6 +158,7 @@ const taskId = ref<any>('')
 
 onMounted(() => {
   const route = useRoute()
+  getMenuList()
 
   if (route.params?.taskId) {
     Exam.setTaskId(route.params.taskId as string)
