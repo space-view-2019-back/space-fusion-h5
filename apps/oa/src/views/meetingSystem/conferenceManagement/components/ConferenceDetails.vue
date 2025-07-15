@@ -84,6 +84,7 @@
                 @click="handleApplyNode"
                 type="primary"
                 :disabled="!agreeType"
+                :loading="loading"
                 v-if="agreeType"
               >
                 提交

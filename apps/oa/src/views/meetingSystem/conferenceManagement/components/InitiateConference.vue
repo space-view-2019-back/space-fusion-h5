@@ -40,7 +40,6 @@
     title="提交"
     description=" "
     submit-text="确认"
-    :class="[saveMeetingLoading ? 'use-vxe-loading' : '']"
     :width="appStore.isMobile ? '90%' : '30%'"
   >
     <ExamineProcess
@@ -50,6 +49,7 @@
       @cancel="visibleExamineProcess = false"
       @confirm="submitConfirm"
       class="dialog-examine-process"
+      :class="[saveMeetingLoading ? 'use-vxe-loading' : '']"
     />
   </Dialog>
 </template>
