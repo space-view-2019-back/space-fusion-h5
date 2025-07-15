@@ -127,7 +127,10 @@
                     :label="item.value"
                     :value="item.value"
                     :indeterminate="isIndeterminate(item)"
-                    :disabled="defaultUser && defaultUser.includes(item.value)"
+                    :disabled="
+                      (defaultUser && defaultUser.includes(item.value)) ||
+                      isParentDisabled(item)
+                    "
                     @change="(val: any) => handleCheckboxChange(val, item)"
                   >
                     <div class="user-info">
@@ -183,9 +186,7 @@
           <div class="tags-container">
             <span v-for="(item, index) in displayedSelectedItems" :key="index">
               <Tag
-                :closable="
-                  !disabled && defaultUser && !defaultUser.includes(item.value)
-                "
+                :closable="showClose(item)"
                 @close="removeSelected(item)"
                 class="selected-tag"
               >
@@ -343,6 +344,18 @@ watch([() => props.visible], () => {
   _visible.value = props.visible
 })
 
+const showClose = (item: any) => {
+  if (props.disabled) {
+    return false
+  }
+
+  if (props.defaultUser) {
+    return !props.defaultUser.includes(item.value)
+  }
+
+  return true
+}
+
 const confirm = () => {
   if (Array.isArray(props.modelValue)) {
     emit(
@@ -492,6 +505,13 @@ const initSelectedItems = () => {
       throw new Error('用户 类型错误')
     }
   }
+}
+
+const isParentDisabled = (item: any): boolean => {
+  if (typeof props.modelValue === 'string') {
+    return item.children && item.children.length > 0
+  }
+  return false
 }
 
 const deepUser = (data: any[], userList: any[]) => {

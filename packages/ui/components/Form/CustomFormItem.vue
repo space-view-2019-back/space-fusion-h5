@@ -102,7 +102,7 @@
       <Select
         v-if="!disabled"
         v-bind="$attrs"
-        class="w-full"
+        class="!w-full"
         :model-value="modelValue"
         append-to="body"
         :teleported="true"
