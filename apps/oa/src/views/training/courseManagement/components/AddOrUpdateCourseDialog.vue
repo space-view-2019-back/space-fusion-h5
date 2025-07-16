@@ -85,10 +85,35 @@
               required
             >
               <div class="flex w-full flex-col items-start">
-                <Button type="primary" link @click="userSelectVisible = true">
-                  {{ form._assignInfo?.length ? `重新选择` : '请选择培训人员' }}
-                </Button>
-                <span v-if="form.sum">已选择{{ form.sum }}个用户</span>
+                <div v-if="Array.isArray(form._assignInfo)">
+                  <div
+                    v-if="form._assignInfo?.length"
+                    @click="userSelectVisible = true"
+                    class="flex cursor-pointer flex-wrap items-center gap-[8px]"
+                    :class="{
+                      'justify-end': !isMobile,
+                      'justify-left': isMobile,
+                    }"
+                  >
+                    <Tag
+                      effect="dark"
+                      v-for="item in form._assignInfo"
+                      :key="item"
+                    >
+                      {{ examStore.userNicknameMap[item] }}
+                    </Tag>
+                  </div>
+                  <div v-else>
+                    <Tag
+                      class="cursor-pointer"
+                      @click="userSelectVisible = true"
+                      effect="plain"
+                    >
+                      请选择
+                    </Tag>
+                  </div>
+                </div>
+
                 <UserSelect
                   ref="userSelectRef"
                   v-model:visible="userSelectVisible"
@@ -194,6 +219,7 @@ import {
   Button,
   CustomFormItem,
   Form,
+  Tag,
   UserSelect,
 } from '@monorepo/ui'
 
@@ -285,13 +311,6 @@ const handleSelectedItems = (items: {
   form.value.sum = items.sum
   formRef.value?.validateField('_assignInfo')
 }
-// watch(
-//   () => form.value._assignInfo,
-//   () => {
-//     console.log('form.value._assignInfo', form.value._assignInfo)
-//     formRef.value?.validateField('_assignInfo')
-//   }
-// )
 
 const userSelectVisible = ref(false)
 

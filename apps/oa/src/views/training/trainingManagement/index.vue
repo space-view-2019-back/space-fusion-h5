@@ -54,7 +54,7 @@
         border="none"
       >
         <vxe-column type="seq" width="80" title="序号" />
-        <vxe-column field="name" title="名称" />
+        <vxe-column field="title" title="名称" />
         <vxe-column field="categoryId" title="分类">
           <template #default="{ row }">
             {{ Exam.classifyMap[row.categoryId]?.name || '-' }}
@@ -63,64 +63,44 @@
         <vxe-column field="createUserId" title="创建用户">
           <template #default="{ row }">
             <Tag type="primary" size="small" effect="plain">
-              {{ Exam.userNicknameMap[row.createUserId] || '-' }}
+              {{ Exam.userNicknameMap[row.createdBy] || '-' }}
             </Tag>
           </template>
         </vxe-column>
-        <vxe-column field="createTime" title="创建时间" />
-        <vxe-column field="updateTime" title="更新时间" />
+        <vxe-column field="createdAt" title="创建时间" />
+        <vxe-column field="trainStartTime" title="培训开始时间" />
+        <vxe-column field="trainEndTime" title="培训结束时间" />
+        <vxe-column title="状态" width="200" fixed="right">
+          <template #default="{ row }">
+            <el-dropdown placement="bottom">
+              <Button type="primary">
+                <span class="mr-2">{{ getStatusName(row.status) }}</span>
+                <el-icon><ArrowDown /></el-icon>
+              </Button>
+              <template #dropdown>
+                <el-dropdown-menu>
+                  <el-dropdown-item
+                    @click="handleStatus(row, PublicStatusEnum.PUBLISHED)"
+                    v-if="
+                      row.status === PublicStatusEnum.UNPUBLISHED ||
+                      row.status === PublicStatusEnum.CANCEL
+                    "
+                  >
+                    发布
+                  </el-dropdown-item>
+                  <el-dropdown-item
+                    @click="handleStatus(row, PublicStatusEnum.CANCEL)"
+                    v-if="row.status === PublicStatusEnum.PUBLISHED"
+                  >
+                    撤销
+                  </el-dropdown-item>
+                </el-dropdown-menu>
+              </template>
+            </el-dropdown>
+          </template>
+        </vxe-column>
         <vxe-column title="操作" width="200" fixed="right">
           <template #default="{ row }">
-            <!-- <div class="btns">
-              <Button
-                type="info"
-                size="small"
-                text
-                class="!p-[5px]"
-                @click="handlePreview(row)"
-              >
-                <el-icon size="18" color="var(--icon-primary)">
-                  <View />
-                </el-icon>
-              </Button>
-
-              <Button
-                type="info"
-                size="small"
-                text
-                class="!p-[5px]"
-                @click="handleEdit(row)"
-              >
-                <svg-icon
-                  icon-class="edit"
-                  size="22"
-                  color="var(--icon-primary)"
-                />
-              </Button>
-
-              <Switch
-                size="small"
-                v-model="row.status"
-                class="!ml-[10px]"
-                :active-value="1"
-                :inactive-value="0"
-                @change="handleSwitchStatus(row)"
-              />
-
-              <Button
-                type="info"
-                size="small"
-                text
-                class="!p-[5px]"
-                @click="handleDelete(row)"
-              >
-                <svg-icon
-                  icon-class="remove"
-                  size="22"
-                  color="var(--error-color)"
-                />
-              </Button>
-            </div> -->
             <el-dropdown placement="left">
               <Button link>
                 <svg-icon icon-class="more" size="22" />
@@ -133,7 +113,7 @@
                   <el-dropdown-item @click="handleEdit(row)">
                     编辑
                   </el-dropdown-item>
-                  <el-dropdown-item @click="handleDelete(row)">
+                  <el-dropdown-item @click="deleteTraining(row)">
                     删除
                   </el-dropdown-item>
                   <el-dropdown-item @click="handleStatistics(row)">
@@ -151,76 +131,68 @@
       v-model:visible="classifyDialogVisible"
       :dict-type="DictTypeEnum.TRAINING_TYPE"
     />
-    <AddOrUpdateTrainBankDialog
+    <AddOrUpdateTrainingDialog
       v-model:visible="addOrUpdateQuestionBankDialogVisible"
       @refresh="getList"
-    />
-
-    <ConfirmDialog
-      v-model:visible="confirmDialogVisible"
-      :confirm-text="`确定`"
-      :title="`确定删除【${deleteData?.name}】吗？`"
-      :confirm-type="`danger`"
-      @confirm="QuestionBankDelete"
-      :loading="deleteLoading"
-      append-to-body
     />
 
     <StatisticsSummary
       v-model:modelValue="statisticsSummaryVisible"
       :data="currentTrainingData"
     />
+    <UserSelect
+      ref="userSelectRef"
+      v-model:visible="userSelectVisible"
+      v-model:model-value="assignInfo"
+      :isMobile="isMobile"
+      :options="Exam.userSelect"
+      disabled
+    />
   </div>
 </template>
 
 <script setup lang="ts">
-import { CloseBold, Plus, Search, Setting } from '@element-plus/icons-vue'
-import { View } from '@element-plus/icons-vue'
+import { ArrowDown, CloseBold, Search, Setting } from '@element-plus/icons-vue'
 import { useElementSize } from '@vueuse/core'
+import { cloneDeep } from 'lodash-es'
 import PinyinMatch from 'pinyin-match'
 
-import {
-  computed,
-  onBeforeMount,
-  onBeforeUnmount,
-  onMounted,
-  ref,
-  watch,
-} from 'vue'
+import { computed, onBeforeMount, onBeforeUnmount, ref, watch } from 'vue'
 
 import { useRoute } from 'vue-router'
 
-import { ElDropdown, ElDropdownItem, ElDropdownMenu } from 'element-plus'
-import { ElMessage } from 'element-plus'
+import {
+  ElDropdown,
+  ElDropdownItem,
+  ElDropdownMenu,
+  ElMessage,
+  ElMessageBox,
+} from 'element-plus'
 
 import { SvgIcon } from '@monorepo/svgIcon'
-import {
-  Button,
-  Cascader,
-  ConfirmDialog,
-  Input,
-  Switch,
-  Tag,
-} from '@monorepo/ui'
+import { Button, Cascader, Input, Tag, UserSelect } from '@monorepo/ui'
 
-import {
-  deleteExamQuestionBankApi,
-  getExamQuestionBankListApi,
-  getExamQuestionListApi,
-  getLevelDictListApi,
-  updateExamQuestionBankStatusApi,
-} from '@/api/exam'
+import { BCourse, getCourseListApi } from '@/api/course'
+import { getLevelDictListApi } from '@/api/exam'
 import { DictTypeEnum } from '@/api/exam/types'
 import { getUserSelectList } from '@/api/sat-basic/UserModel'
-import { useExamStore } from '@/store/modules/exam'
+import {
+  BTraining,
+  getTrainingListApi,
+  KpiExamPlanRangeInfoDTO,
+  PublicStatusEnum,
+  pushTrainingApi,
+} from '@/api/training'
+import { useAppStore, useExamStore } from '@/store'
 import eventbus from '@/utils/eventbus'
-import { QuestionType } from '@/views/HumanResources/exam/enum'
 
-import AddOrUpdateTrainBankDialog from './components/AddOrUpdateTrainBankDialog.vue'
+import AddOrUpdateTrainingDialog from './components/AddOrUpdateTrainingDialog.vue'
 import ClassifyDialog from './components/ClassifyDialog.vue'
 import StatisticsSummary from './components/StatisticsSummary.vue'
 
 const Exam = useExamStore()
+const appStore = useAppStore()
+const isMobile = computed(() => appStore.isMobile)
 
 const search = ref('')
 const select = ref('')
@@ -234,157 +206,144 @@ const list = computed(() => {
     if (!search.value) {
       return item
     }
-    if (PinyinMatch.match(item.name, search.value)) {
+    if (PinyinMatch.match(item.title, search.value)) {
       return item
     }
   })
 })
 
+const userSelectVisible = ref(false)
+const userSelectRef = ref<InstanceType<typeof UserSelect>>()
+const assignInfo = ref<string[]>([])
+
 // 题库分类设置
 const classifyDialogVisible = ref(false)
+
+const getStatusName = (status: PublicStatusEnum) => {
+  if (status === PublicStatusEnum.UNPUBLISHED) {
+    return '未发布'
+  }
+  if (status === PublicStatusEnum.PUBLISHED) {
+    return '已发布'
+  }
+  if (status === PublicStatusEnum.END) {
+    return '已结束'
+  }
+  if (status === PublicStatusEnum.CANCEL) {
+    return '已取消'
+  }
+  return '-'
+}
+
+const handleStatus = (row: BTraining, status: PublicStatusEnum) => {
+  let message = ''
+  if (status === PublicStatusEnum.PUBLISHED) {
+    message = `确定将发布【${row.title}】培训？`
+  } else if (status === PublicStatusEnum.CANCEL) {
+    message = `确定将撤销【${row.title}】培训？`
+  }
+  ElMessageBox.confirm(message, '提示', {
+    confirmButtonText: '确定',
+    showCancelButton: true,
+    showConfirmButton: true,
+  }).then(async () => {
+    const { status: resStatus } = await pushTrainingApi(row.id!, status)
+    if (resStatus) {
+      ElMessage.success('操作成功')
+      getList()
+    }
+  })
+}
 
 // 新增题库
 const addOrUpdateQuestionBankDialogVisible = ref(false)
 
 const loading = ref(false)
 
-const tableData = ref<any[]>([])
+const tableData = ref<BTraining[]>([])
 
 const getList = async () => {
   loading.value = true
-  const res: any = await getExamQuestionBankListApi({
-    categoryId: Array.isArray(select.value)
-      ? select.value[select.value.length - 1]
-      : select.value,
-    keywords: search.value,
-  })
+  const categoryId: string = Array.isArray(select.value)
+    ? select.value[select.value.length - 1]
+    : select.value
+  const { status, info } = await getTrainingListApi(categoryId, false)
 
-  if (res.status) {
-    tableData.value = res.info.records
+  if (status) {
+    tableData.value = info.records || []
   }
   loading.value = false
 }
 
-const questionList = ref<any[]>([])
-const handlePreview = async (row: any) => {
-  questionBank.value = row
-  const res = await getExamQuestionListApi(row.id)
-  if (res.status) {
-    questionList.value = []
-    res.info.forEach((item) => {
-      // 单选
-      if (item.type === QuestionType.SINGLE_CHOICE) {
-        let options = item.options
-        if (item.options.includes('[')) {
-          options = JSON.parse(item.options)
-        }
-        questionList.value.push({
-          ...item,
-          options: options,
-        })
-      }
-      // 多选
-      if (item.type === QuestionType.MULTIPLE_CHOICE) {
-        let options = item.options
-        let answer = item.answer
-        if (item.options.includes('[')) {
-          options = JSON.parse(item.options)
-        }
+const courseList = ref<BCourse[]>([])
+const getCourseList = async () => {
+  const { status, info } = await getCourseListApi('', false)
+  if (status) {
+    courseList.value = info.records || []
+  }
+}
+getCourseList()
 
-        if (item.answer.includes('[')) {
-          answer = JSON.parse(item.answer)
-        }
-        questionList.value.push({
-          ...item,
-          options: options,
-          answer: answer,
-        })
-      }
-      // 判断
-      if (item.type === QuestionType.JUDGMENT) {
-        let options = item.options
-        if (item.options.includes('[')) {
-          options = JSON.parse(item.options)
-        }
-        questionList.value.push({
-          ...item,
-          options: options,
-        })
-      }
-      // 填空
-      if (item.type === QuestionType.FILL_BLANK) {
-        let answer = item.answer
-        if (item.answer.includes('[')) {
-          answer = JSON.parse(item.answer)
-        }
-        questionList.value.push({
-          ...item,
-          answer: answer,
-        })
-      }
+const handlePreview = async (row: BTraining) => {
+  if (row.assignAll) {
+    ElMessageBox.alert('该培训分配给全体员工', '提示', {
+      confirmButtonText: '确定',
+      showCancelButton: false,
+      showConfirmButton: true,
     })
-    eventbus.$emit('previewQuestionBank', questionList.value)
+    return
+  } else {
+    userSelectVisible.value = true
+    const _assignInfo = JSON.parse(row.assignInfo || '[]')
+    assignInfo.value = _assignInfo.reduce(
+      (acc: string[], e: KpiExamPlanRangeInfoDTO) => {
+        return [...acc, ...e.dataIds]
+      },
+      []
+    )
   }
 }
 
-const handleEdit = (row: any) => {
+const handleEdit = async (row: BTraining) => {
   addOrUpdateQuestionBankDialogVisible.value = true
-  eventbus.$emit('editQuestionBank', row)
+  const _row = cloneDeep(row)
+  _row.assignInfo = JSON.parse(_row.assignInfo || '[]')
+  _row.dateRange = [_row.trainStartTime, _row.trainEndTime]
+  if (_row.courseList?.length && courseList.value.length === 0) {
+    await getCourseList()
+  }
+  _row.courseContentList = courseList.value.filter((item) =>
+    _row.courseList?.includes(item.id!)
+  )
+  eventbus.$emit('editTraining', _row)
 }
 
-const questionBank = ref()
-
-const confirmDialogVisible = ref(false)
-const deleteData = ref()
-const handleDelete = (row: any) => {
-  deleteData.value = row
-  confirmDialogVisible.value = true
+const deleteTraining = async (row: BTraining) => {
+  console.log(row)
+  ElMessageBox.confirm(`确定删除培训【${row.title}】吗？`, '提示', {
+    confirmButtonText: '确定',
+    showCancelButton: true,
+    showConfirmButton: true,
+  }).then(async () => {
+    console.log('确定')
+  })
 }
 
 const handleStatistics = (row: any) => {
+  ElMessage.warning('敬请期待')
   console.log(row)
   // 打开统计总结页面
-  currentTrainingData.value = row
-  statisticsSummaryVisible.value = true
-}
-
-const deleteLoading = ref(false)
-const QuestionBankDelete = async () => {
-  deleteLoading.value = true
-  await deleteExamQuestionBankApi(deleteData.value.id)
-  deleteLoading.value = false
-  confirmDialogVisible.value = false
-  ElMessage.success('删除成功')
-  getList()
-}
-
-const handleSwitchStatus = async (row: any) => {
-  const res = await updateExamQuestionBankStatusApi({
-    id: row.id,
-    status: row.status,
-  })
-  if (res.status) {
-    ElMessage.success(row.status ? '启用成功' : '禁用成功')
-    getList()
-  } else {
-    ElMessage.error('操作失败')
-  }
+  // currentTrainingData.value = row
+  // statisticsSummaryVisible.value = true
 }
 
 watch(
-  [() => select.value, () => search.value],
+  () => select.value,
   () => {
     getList()
   },
   { immediate: true }
 )
-onMounted(() => {
-  getList()
-})
-onBeforeUnmount(() => {
-  eventbus.$off('editQuestionBank')
-  eventbus.$off('previewQuestionBank')
-})
 
 // 获取培训分类
 const getCategory = async () => {
@@ -444,6 +403,9 @@ onBeforeMount(() => {
   eventbus.$on('refreshClassifyList', () => {
     getCategory()
   })
+})
+onBeforeUnmount(() => {
+  eventbus.$off('refreshClassifyList')
 })
 
 // 统计总结相关

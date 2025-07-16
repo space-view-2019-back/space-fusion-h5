@@ -70,7 +70,8 @@
             v-for="obj in filteredList[virtualRow.index]?.items || []"
             :key="obj.id || `empty-${Math.random()}`"
             :data="obj"
-            readonly
+            type="courseCenter"
+            v-loading="obj.loading"
             @click="toLearning(obj)"
           />
         </div>
@@ -88,7 +89,14 @@ import { cloneDeep } from 'lodash-es'
 import { debounce } from 'lodash-es'
 import PinyinMatch from 'pinyin-match'
 
-import { computed, onBeforeMount, onMounted, ref, watch } from 'vue'
+import {
+  computed,
+  onBeforeMount,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  watch,
+} from 'vue'
 
 import { useRoute } from 'vue-router'
 
@@ -96,7 +104,11 @@ import { ElMessage } from 'element-plus'
 
 import { Button, Cascader, Input, LoadingSkeleton } from '@monorepo/ui'
 
-import { BCourse, getCourseListApi, showCourseDetailApi } from '@/api/course'
+import {
+  BCourse,
+  getCourseListApi,
+  showCoursePlayDetailApi,
+} from '@/api/course'
 import { getLevelDictListApi } from '@/api/exam'
 import { DictTypeEnum } from '@/api/exam/types'
 import { getUserSelectList } from '@/api/sat-basic/UserModel'
@@ -206,40 +218,13 @@ const virtualItems = computed(() => {
 
 const getList = async () => {
   loading.value = true
-  const { status, info } = await getCourseListApi({
-    categoryId: Array.isArray(select.value)
-      ? select.value[select.value.length - 1]
-      : select.value,
-    keywords: search.value,
-  })
+  const categoryId = Array.isArray(select.value)
+    ? select.value[select.value.length - 1]
+    : select.value
+  const { status, info } = await getCourseListApi(categoryId, true)
 
   if (status) {
-    // tableData.value = info.records || []
-    tableData.value = Array.from({ length: 35 }).map((e, index) => {
-      return {
-        id: '1942501910520455168' + index,
-        title: '新员工入职培训',
-        status: 1,
-        categoryId: '1940950122610356225',
-        createdBy: '1555462090354814978',
-        createdAt: '2025-07-08 16:32:00',
-        delFlag: 0,
-        creatInfo: {
-          id: '1555462090354814978',
-          nickname: '王森',
-          avatar:
-            'https://static-legacy.dingtalk.com/media/lADPD4PvXJOL6ZjNAZDNAZA_400_400.jpg',
-          department: '综合管理部',
-          rootDeptId: '368145429',
-          dingId: '1345655251943811',
-          dingUnionId: 'MpF0WE604nBbAsrHVvU3FwiEiE',
-          deptId: '93956579',
-          position: '软件工程师',
-          parentId: '1896395930899443729',
-          buParentId: '1896395930899443729',
-        },
-      }
-    })
+    tableData.value = info.records || []
   }
   loading.value = false
 
@@ -249,7 +234,7 @@ const getList = async () => {
   }, 100)
 }
 
-watch([() => select.value, () => search.value], () => {
+watch([() => select.value], () => {
   getList()
 })
 onMounted(() => {
@@ -315,12 +300,31 @@ onBeforeMount(() => {
     getCategory()
   })
 })
+onBeforeUnmount(() => {
+  eventbus.$off('refreshClassifyList')
+})
 
 const emit = defineEmits(['toLearning'])
 
-const toLearning = (obj: BCourse) => {
-  if (obj.id) {
-    emit('toLearning', obj)
+const toLearning = async (obj: BCourse) => {
+  // 如果有课程正在加载，则不进行加载
+  if (obj.loading || !obj.id) {
+    return
+  }
+
+  obj.loading = true
+  try {
+    const { status, info } = await showCoursePlayDetailApi(obj.id)
+    if (status) {
+      obj.loading = false
+      if (info.courseContents && info.courseContents.length === 0) {
+        ElMessage.warning('该课程暂无章节')
+        return
+      }
+      emit('toLearning', info)
+    }
+  } finally {
+    obj.loading = false
   }
 }
 </script>

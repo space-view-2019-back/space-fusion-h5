@@ -128,7 +128,6 @@ import {
 import { BaseDialog, Button, Input } from '@monorepo/ui'
 
 import { DictTypeEnum } from '@/api/exam/types'
-import eventbus from '@/utils/eventbus'
 
 import { useClassifyList } from '../hooks/classify'
 

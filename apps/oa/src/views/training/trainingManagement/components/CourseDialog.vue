@@ -66,21 +66,25 @@
           >
             <vxe-column type="checkbox" width="50" />
             <vxe-column type="seq" width="80" title="序号" />
-            <vxe-column field="name" title="课程名称" />
+            <vxe-column field="title" title="课程名称" />
             <vxe-column field="categoryId" title="分类">
               <template #default="{ row }">
-                {{ Exam.classifyMap[row.categoryId]?.name || '-' }}
+                {{ courseClassifyMap[row.categoryId] || '-' }}
               </template>
             </vxe-column>
             <vxe-column field="createUserId" title="创建用户">
               <template #default="{ row }">
-                <Tag type="primary" size="small" effect="plain">
-                  {{ Exam.userNicknameMap[row.createUserId] || '-' }}
-                </Tag>
+                <div class="flex items-center justify-center gap-[6px]">
+                  <img
+                    v-if="row.creatInfo?.avatar"
+                    :src="row.creatInfo?.avatar"
+                    class="h-[20px] w-[20px] rounded-full"
+                  />
+                  <span>{{ row?.creatInfo?.nickname }}</span>
+                </div>
               </template>
             </vxe-column>
-            <vxe-column field="createTime" title="创建时间" />
-            <vxe-column field="updateTime" title="更新时间" />
+            <vxe-column field="createdAt" title="创建时间" />
           </vxe-table>
         </div>
       </div>
@@ -93,12 +97,13 @@ import { Search } from '@element-plus/icons-vue'
 import { useElementSize } from '@vueuse/core'
 import PinyinMatch from 'pinyin-match'
 
-import { computed, onBeforeMount, ref, watch } from 'vue'
+import { computed, onBeforeMount, ref, shallowRef, watch } from 'vue'
 
-import { BaseDialog, Button, Cascader, Input, Tag } from '@monorepo/ui'
+import { BaseDialog, Cascader, Input } from '@monorepo/ui'
 
-import { getExamQuestionBankListApi, getLevelDictListApi } from '@/api/exam'
-import { DictTypeEnum } from '@/api/exam/types'
+import { BCourse, getCourseListApi } from '@/api/course'
+import { getLevelDictListApi } from '@/api/exam'
+import { DictTypeEnum, List } from '@/api/exam/types'
 import { getUserSelectList } from '@/api/sat-basic/UserModel'
 import { useExamStore } from '@/store/modules/exam'
 
@@ -117,18 +122,20 @@ const tableRef = ref()
 
 // 表格数据
 const loading = ref(false)
-const tableData = ref<any[]>([])
-const selectedCourses = ref<any[]>([])
+const tableData = ref<BCourse[]>([])
+const selectedCourses = ref<BCourse[]>([])
 
 const props = withDefaults(
   defineProps<{
     visible: boolean
     selectedIds?: string[] // 已选中的课程ID
     multiple?: boolean // 是否多选
+    courseClassifyMap: Record<string, string>
   }>(),
   {
     selectedIds: () => [],
     multiple: true,
+    courseClassifyMap: () => ({}),
   }
 )
 
@@ -148,7 +155,7 @@ const _visible = computed({
 
 // 过滤后的列表
 const filteredList = computed(() => {
-  return tableData.value.filter((item: any) => {
+  return tableData.value.filter((item: BCourse) => {
     // 状态筛选 - 只显示启用的课程
     if (item.status !== 1) {
       return false
@@ -177,19 +184,16 @@ const filteredList = computed(() => {
 const getList = async () => {
   loading.value = true
   try {
-    const res: any = await getExamQuestionBankListApi({
-      categoryId: Array.isArray(select.value)
-        ? select.value[select.value.length - 1]
-        : select.value,
-      keywords: search.value,
-    })
-
-    if (res.status) {
-      tableData.value = res.info.records || []
+    const categoryId: string = Array.isArray(select.value)
+      ? select.value[select.value.length - 1]
+      : select.value
+    const { status, info } = await getCourseListApi(categoryId)
+    if (status) {
+      tableData.value = info.records || []
       // 恢复已选中状态
       if (props.selectedIds.length > 0) {
         selectedCourses.value = tableData.value.filter((item) =>
-          props.selectedIds.includes(item.id)
+          props.selectedIds.includes(item.id!)
         )
         // 设置表格选中状态
         setTimeout(() => {
@@ -228,10 +232,10 @@ const handleConfirm = () => {
   _visible.value = false
 }
 
-// 获取课程分类
+// 获取培训分类
 const getCategory = async () => {
   try {
-    const res = await getLevelDictListApi(DictTypeEnum.COURSE_TYPE)
+    const res = await getLevelDictListApi(DictTypeEnum.TRAINING_TYPE)
     if (res.info) {
       Exam.setClassifyList(res.info)
       const map = convertTreeToMap(res.info)

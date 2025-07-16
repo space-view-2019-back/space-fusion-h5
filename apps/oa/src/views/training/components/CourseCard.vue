@@ -1,11 +1,25 @@
 <template>
   <div
     v-if="data.id"
-    class="course-card group relative flex h-[180px] w-full cursor-pointer flex-col rounded-[8px] border border-(--border-dark) bg-(--fill-dark) p-[16px] shadow-sm transition-all duration-200 hover:shadow-md"
-    :class="{ 'readonly-hover mt-[4px]': readonly }"
+    class="course-card group relative flex h-[180px] w-full flex-col rounded-[8px] border border-(--border-dark) bg-(--fill-dark) p-[16px] shadow-sm transition-all duration-200 hover:shadow-md"
+    :class="{
+      'readonly-hover mt-[4px] cursor-pointer': type === 'trainingCenter',
+      'mt-[4px]': type === 'courseManagement',
+    }"
   >
+    <div class="absolute top-0 right-0" v-if="type === 'courseCenter'">
+      <svg-icon
+        :icon-class="data.studyStatus === 0 ? 'ing' : 'end'"
+        size="48"
+        :color="
+          data.studyStatus === 0
+            ? 'var(--icon-primary)'
+            : 'var(--success-color)'
+        "
+      />
+    </div>
     <!-- 课程标题 -->
-    <div class="mb-[12px] line-clamp-2 overflow-hidden text-base">
+    <div class="relative mb-[12px] line-clamp-2 overflow-hidden text-base">
       {{ data.title }}
     </div>
 
@@ -34,8 +48,8 @@
     <div class="mt-auto flex items-center justify-between">
       <div>时间：{{ data.createdAt }}</div>
       <div
-        class="inline-flex items-center justify-end opacity-0 transition-opacity group-hover:opacity-100"
-        v-if="!readonly"
+        class="inline-flex items-center justify-end gap-1 opacity-0 transition-opacity group-hover:opacity-100"
+        v-if="type === 'courseManagement'"
       >
         <Button
           type="info"
@@ -43,6 +57,7 @@
           link
           @click.stop="$emit('edit', data)"
           :loading="data.loading"
+          v-auth="['编辑课程', route]"
         >
           <svg-icon icon-class="edit" size="16" color="var(--icon-primary)" />
         </Button>
@@ -50,6 +65,7 @@
         <Popconfirm
           :title="`确认删除【${data.title}】吗？`"
           @confirm="delConfirm"
+          v-auth="['删除课程', route]"
         >
           <template #reference>
             <Button type="info" size="small" link>
@@ -73,6 +89,8 @@
 <script setup lang="ts">
 import { computed, PropType } from 'vue'
 
+import { useRoute } from 'vue-router'
+
 import { SvgIcon } from '@monorepo/svgIcon'
 import { Button, Popconfirm, Tag } from '@monorepo/ui'
 
@@ -84,13 +102,16 @@ const props = defineProps({
     type: Object as PropType<BCourse & { loading?: boolean }>,
     required: true,
   },
-  readonly: {
-    type: Boolean,
-    default: false,
+  type: {
+    type: String as PropType<
+      'trainingCenter' | 'courseManagement' | 'courseCenter'
+    >,
+    default: 'trainingCenter',
   },
 })
 
 const Exam = useExamStore()
+const route = useRoute()
 
 // 计算分类名称
 const categoryName = computed(() => {

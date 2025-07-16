@@ -1,0 +1,621 @@
+<template>
+  <div class="learning-container">
+    <div class="play-container">
+      <!-- 顶部控制栏 -->
+      <div class="mb-4 flex items-center justify-between">
+        <Button type="primary" @click="handleBack" :icon="ArrowLeft">
+          返回
+        </Button>
+        <div class="flex items-center">
+          <!-- <el-icon><Clock /></el-icon>
+          <span class="ml-2 text-sm text-(--text-regular)">累计观看时长：</span>
+          <span class="text-sm text-(--primary-color)">
+            {{ formatTime(currentChapter?.accumulatedSeconds ?? 0) }}
+          </span>
+          <span class="mr-14 text-sm text-(--text-regular)">
+            （要求时长：
+            {{ formatTime(currentChapter?.requiredViewSeconds ?? 0) }}）
+          </span> -->
+          <Tag
+            :type="
+              currentChapter?.contentStatus == ContentStatusEnum.ING
+                ? 'primary'
+                : 'success'
+            "
+          >
+            <span>
+              {{
+                currentChapter?.contentStatus == ContentStatusEnum.ING
+                  ? '进行中'
+                  : '已完成'
+              }}
+            </span>
+          </Tag>
+          <div class="ml-14" v-if="currentChapter?.contentType == 0">
+            <span class="text-sm">
+              {{ (currentPngIndex ?? 0) + 1 }}
+            </span>
+            <span class="text-sm text-(--text-regular)">
+              / {{ currentChapter.durationSeconds }} 页
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 视频播放器 -->
+      <video
+        v-if="isVideo"
+        ref="videoPlayer"
+        class="video-player"
+        controls
+        controlsList="nodownload noplaybackrate"
+        disablePictureInPicture
+        :src="currentMediaUrl"
+        @timeupdate="onTimeUpdate"
+      ></video>
+
+      <!-- 添加自定义进度条 -->
+      <div v-if="isVideo" class="video-progress">
+        <div class="time-display">
+          <span class="current-time">{{ formatVideoTime(currentTime) }}</span>
+          <span class="separator">/</span>
+          <span class="total-time">{{ formatVideoTime(duration) }}</span>
+        </div>
+        <el-slider
+          v-model="currentTime"
+          :max="duration"
+          :format-tooltip="formatVideoTime"
+          :disabled="true"
+          class="progress-slider"
+        />
+      </div>
+
+      <!-- 图片垂直滚动列表 -->
+      <div v-else class="image-scroll-container" ref="scrollContainer">
+        <div class="image-scroll-content">
+          <div
+            v-for="(img, index) in currentCourse.courseContents[
+              currentContentIndex
+            ].filePath"
+            :key="index"
+            class="image-item"
+          >
+            <img :src="img" class="scroll-image" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 课程章节列表 -->
+    <div class="course-info">
+      <h2>{{ currentCourse.courseTitle }}</h2>
+      <div class="chapter-list">
+        <div
+          v-for="(content, index) in currentCourse.courseContents"
+          :key="content.contentId"
+          :class="['chapter-item', { active: currentContentIndex === index }]"
+          @click="switchChapter(index)"
+        >
+          <div class="chapter-title">
+            <span class="chapter-index">{{ index + 1 }}</span>
+            <span
+              class="flex-1 overflow-hidden text-sm text-ellipsis whitespace-nowrap"
+            >
+              {{ content.contentTitle }}
+            </span>
+          </div>
+          <div class="mr-4 ml-auto w-10">
+            {{ formatTime(content.durationSeconds, content.contentType) }}
+          </div>
+          <div
+            class="absolute top-1/2 right-[6px] h-[14px] w-[14px] -translate-y-1/2"
+          >
+            <el-icon
+              size="14"
+              v-if="content.contentStatus === ContentStatusEnum.END"
+              color="var(--success-color)"
+            >
+              <SuccessFilled />
+            </el-icon>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import {
+  ArrowLeft,
+  Clock,
+  Loading,
+  SuccessFilled,
+} from '@element-plus/icons-vue'
+import { debounce, throttle } from 'lodash-es'
+
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+
+import { ElMessage } from 'element-plus'
+
+import { getToken } from '@monorepo/auth'
+import { Button, Tag } from '@monorepo/ui'
+import { sleep } from '@monorepo/utils'
+
+import {
+  ContentStatusEnum,
+  ContentTypeEnum,
+  PlayCourseContentVO,
+  PlayCourseVO,
+  TransCodingStatusEnum,
+} from '@/api/course'
+
+const props = defineProps({
+  currentCourse: {
+    type: Object as () => PlayCourseVO,
+    required: true,
+  },
+})
+
+const emit = defineEmits(['toCourse'])
+
+// 当前播放内容的索引
+const currentContentIndex = ref(0)
+// 当前正在播放的章节
+const currentChapter = computed(() => {
+  if (props.currentCourse.courseContents.length === 0) return {} as any
+  return props.currentCourse.courseContents[currentContentIndex.value]
+})
+
+// 初始化章节数据
+const initChapterData = async () => {
+  // 初始化文档的相关数据
+  await initDocumentData()
+  // 初始化视频的相关数据
+  await initVideoData()
+}
+
+/**
+ * 初始化文档数据
+ */
+const initDocumentData = async () => {
+  if (isVideo.value) return
+  await sleep(600)
+  const lastPositionSeconds = currentChapter.value?.lastPositionSeconds ?? 0
+  if (
+    lastPositionSeconds &&
+    currentChapter.value?.contentStatus === ContentStatusEnum.ING
+  ) {
+    currentPngIndex.value = Math.max(lastPositionSeconds - 1, 0)
+    // 等待DOM更新完成
+    // 获取对应索引的图片元素
+    const images = scrollContainer.value?.getElementsByClassName('image-item')
+    if (images && images[currentPngIndex.value]) {
+      const targetImage = images[currentPngIndex.value] as HTMLElement
+      // 滚动到图片顶部位置
+      scrollContainer.value?.scrollTo({
+        top: targetImage.offsetTop,
+        behavior: 'instant',
+      })
+      ElMessage.success('已自动滚动到上次观看位置')
+    }
+  }
+}
+
+/**
+ * 初始化视频数据
+ */
+const initVideoData = async () => {
+  if (!isVideo.value) return
+  if (!videoPlayer.value) {
+    await sleep(100)
+  }
+  const lastPositionSeconds = currentChapter.value?.lastPositionSeconds ?? 0
+  console.log('lastPositionSeconds', lastPositionSeconds)
+  if (
+    lastPositionSeconds &&
+    currentChapter.value?.contentStatus === ContentStatusEnum.ING
+  ) {
+    videoPlayer.value!.currentTime = Math.max(lastPositionSeconds - 2, 0)
+    ElMessage.success('视频已自动播放到上次观看位置')
+  }
+  currentTime.value = videoPlayer.value!.currentTime ?? 0
+}
+
+// 判断当前内容是否为视频
+const isVideo = computed(() => {
+  return currentChapter.value?.contentType === ContentTypeEnum.VIDEO
+})
+
+// 获取当前媒体URL
+const currentMediaUrl = computed(() => {
+  if (
+    !props.currentCourse?.courseContents?.[currentContentIndex.value]?.filePath
+      ?.length
+  ) {
+    return ''
+  }
+  return props.currentCourse.courseContents[currentContentIndex.value]
+    ?.filePath?.[0]
+})
+
+// 视频播放器引用
+const videoPlayer = ref<HTMLVideoElement | null>(null)
+
+const currentTime = ref(0)
+const duration = ref(0)
+
+/**
+ * 格式化视频时间显示
+ */
+const formatVideoTime = (time: number) => {
+  const minutes = Math.floor(time / 60)
+  const seconds = Math.floor(time % 60)
+  return `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`
+}
+
+/**
+ * 视频时间更新事件
+ */
+const onTimeUpdate = () => {
+  if (!videoPlayer.value) return
+  const _currentTime = Math.floor(videoPlayer.value.currentTime)
+  if (_currentTime !== currentTime.value && websocket.value) {
+    // 发送消息给后端
+    console.log('发送消息给后端', _currentTime)
+    websocket.value.send(JSON.stringify({ type: 'data', data: _currentTime }))
+  }
+  currentTime.value = _currentTime
+  duration.value = Math.floor(videoPlayer.value.duration)
+}
+
+const scrollContainer = ref<HTMLElement | null>(null)
+const currentPngIndex = ref<null | number>(null)
+
+/**
+ * 监听滚动事件，更新currentPngIndex
+ */
+const onScroll = () => {
+  if (currentChapter.value?.transCodingStatus === TransCodingStatusEnum.ING) {
+    debounceMessage('当前章节正在转码中，请稍后再试', 'warning')
+    return
+  } else if (
+    currentChapter.value?.transCodingStatus === TransCodingStatusEnum.FAIL
+  ) {
+    debounceMessage('当前章节转码失败，请刷新页面重试', 'warning')
+    return
+  }
+
+  if (!websocket.value || websocket.value.readyState !== WebSocket.OPEN) {
+    ElMessage.error('WebSocket连接失败，请刷新页面重试')
+    return
+  }
+  if (!scrollContainer.value || !currentChapter.value?.filePath?.length) return
+
+  const container = scrollContainer.value
+  const scrollTop = container.scrollTop
+  const containerHeight = container.clientHeight
+
+  const images = container.getElementsByClassName('image-item')
+  if (!images.length) return
+
+  for (let i = 0; i < images.length; i++) {
+    const image = images[i] as HTMLElement
+    const imageTop = image.offsetTop
+    const imageBottom = imageTop + image.offsetHeight
+
+    if (
+      imageTop <= scrollTop + containerHeight / 2 &&
+      imageBottom >= scrollTop
+    ) {
+      currentPngIndex.value = i
+      break
+    }
+  }
+}
+
+watch(
+  () => currentPngIndex.value,
+  (val) => {
+    if (!websocket.value || val === null) return
+    console.log('发送消息给后端', val + 1)
+    websocket.value?.send(
+      JSON.stringify({
+        type: 'data',
+        data: val + 1,
+      })
+    )
+  }
+)
+
+const websocket = ref<WebSocket | null>(null)
+const isDestroy = ref(false)
+
+/**
+ * 消息防抖函数
+ */
+const debounceMessage = debounce(
+  (message: string, type: 'success' | 'warning' | 'info' | 'error') => {
+    ElMessage[type](message)
+  },
+  1000,
+  {
+    leading: true,
+    trailing: false,
+  }
+)
+
+// WebSocket连接初始化
+const asrWebSocket = () => {
+  const token = getToken()!
+  const isDev = import.meta.env.DEV
+  const protocol = isDev ? 'ws' : 'wss'
+  const dataId =
+    props.currentCourse.courseContents[currentContentIndex.value].contentId
+  const url = `${protocol}://${import.meta.env.VITE_APP_WEBSOCKET_URL}${isDev ? '' : '/sf-api'}/socket/course-study?auth=${encodeURIComponent(token)}&dataId=${dataId}&training=false`
+
+  websocket.value = new WebSocket(url)
+
+  websocket.value.onopen = () => {
+    console.log('WebSocket连接成功')
+  }
+
+  websocket.value.onmessage = (evt) => {
+    console.log('接收WebSocket消息', evt)
+    const { type, data } = JSON.parse(evt.data)
+    if (type === 'error') {
+      ElMessage.error(data)
+    } else if (type === 'data') {
+      props.currentCourse.courseContents[
+        currentContentIndex.value
+      ].lastPositionSeconds = Number(data)
+    } else if (type === 'end') {
+      props.currentCourse.courseContents[
+        currentContentIndex.value
+      ].contentStatus = ContentStatusEnum.END
+      ElMessage.success('当前章节已播放完毕')
+    }
+  }
+
+  websocket.value.onerror = (evt) => {
+    console.error('WebSocket错误：', evt)
+    ElMessage.error('WebSocket连接错误，请刷新页面重试')
+  }
+
+  websocket.value.onclose = (evt) => {
+    console.log('WebSocket关闭：', evt)
+  }
+}
+
+/**
+ * WebSocket心跳检测
+ */
+const keepAlive = async () => {
+  if (isDestroy.value) return
+
+  try {
+    if (websocket.value && websocket.value.readyState === WebSocket.OPEN) {
+      websocket.value.send(JSON.stringify({ type: 'heart', data: '1' }))
+    } else if (
+      websocket.value &&
+      websocket.value.readyState === WebSocket.CONNECTING
+    ) {
+      // WebSocket正在连接中，等待
+    } else {
+      asrWebSocket()
+    }
+    await sleep(1000)
+    keepAlive()
+  } catch (error) {
+    console.log(error)
+  }
+}
+keepAlive()
+
+/**
+ * 返回按钮处理
+ */
+const handleBack = () => {
+  emit('toCourse')
+}
+
+/**
+ * 切换章节
+ */
+const switchChapter = async (index: number) => {
+  if (index === currentContentIndex.value) return
+  currentContentIndex.value = index
+  await initChapterData()
+  // 因为每个章节的dataId不一样，所以需要重新初始化WebSocket连接
+  websocket.value?.close()
+  websocket.value = null
+  asrWebSocket()
+}
+
+/**
+ * 格式化时间显示
+ */
+const formatTime = (durationSeconds: number, contentType?: number) => {
+  if (contentType === 0) {
+    return `${durationSeconds}页`
+  }
+
+  const mins = Math.floor(durationSeconds / 60)
+  const secs = durationSeconds % 60
+  return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`
+}
+
+onMounted(async () => {
+  // 初始化章节数据
+  await initChapterData()
+
+  if (isVideo.value) {
+    // 如果是视频
+  } else if (scrollContainer.value) {
+    // 如果是文档
+    scrollContainer.value.style.cursor = 'grab'
+    scrollContainer.value.addEventListener('scroll', onScroll)
+  }
+})
+
+onBeforeUnmount(() => {
+  isDestroy.value = true
+
+  // 移除事件监听
+  if (scrollContainer.value) {
+    scrollContainer.value.removeEventListener('scroll', onScroll)
+  }
+
+  // 关闭WebSocket连接
+  websocket.value?.close()
+  websocket.value = null
+})
+</script>
+
+<style lang="scss" scoped>
+.learning-container {
+  display: flex;
+  height: 100%;
+
+  .play-container {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    background-color: var(--fill-dark);
+    position: relative;
+    height: 100%;
+    padding: 16px;
+    overflow: hidden;
+
+    .video-player {
+      width: 100%;
+      flex: 1;
+      object-fit: contain;
+
+      /* 隐藏视频原生进度条 */
+      &::-webkit-media-controls-timeline,
+      &::-webkit-media-controls-current-time-display,
+      &::-webkit-media-controls-time-remaining-display,
+      &::-webkit-media-controls-progress-bar {
+        display: none !important;
+      }
+    }
+
+    .video-progress {
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      width: 100%;
+      padding: 0 16px 16px;
+      z-index: 10;
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.5), transparent);
+      pointer-events: none;
+
+      .time-display {
+        margin-bottom: 12px;
+        margin-left: 16px;
+        color: #fff;
+        font-size: 12px;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+
+        .separator {
+          opacity: 0.7;
+        }
+      }
+
+      .progress-slider {
+        :deep(.el-slider__runway) {
+          height: 4px;
+          background-color: rgba(255, 255, 255, 0.3);
+          margin: 0;
+        }
+        :deep(.el-slider__bar) {
+          height: 4px;
+          background-color: var(--primary-color);
+        }
+        :deep(.el-slider__button) {
+          display: none;
+        }
+      }
+    }
+
+    .image-scroll-container {
+      flex: 1;
+      overflow-y: auto;
+      user-select: none; /* 防止拖动时选中文本 */
+
+      .image-scroll-content {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+
+        .image-item {
+          margin-bottom: 10px;
+
+          .scroll-image {
+            max-width: 100%;
+            height: auto;
+            object-fit: contain;
+            pointer-events: none; /* 防止图片干扰拖动事件 */
+          }
+        }
+      }
+    }
+  }
+
+  .course-info {
+    width: 480px;
+    padding: 16px;
+    overflow-y: auto;
+    border-left: 1px solid var(--border-light);
+
+    h2 {
+      margin-top: 0;
+      margin-bottom: 16px;
+      font-size: 18px;
+      color: var(--text-primary);
+    }
+
+    .chapter-list {
+      .chapter-item {
+        position: relative;
+        display: flex;
+        align-items: center;
+        padding: 12px;
+        margin-bottom: 8px;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: all 0.3s;
+
+        &:hover {
+          background-color: var(--fill-base);
+        }
+
+        &.active {
+          background-color: var(--primary-color-9) !important;
+          color: var(--primary);
+        }
+
+        .chapter-title {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          overflow: hidden;
+
+          .chapter-index {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background-color: var(--fill-base);
+            font-size: 12px;
+          }
+        }
+      }
+    }
+  }
+}
+</style>

@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
 
 import { saveExamQuestionBankApi } from '@/api/exam'
+import { saveTrainingApi } from '@/api/training'
 
 // 题库
 export const useQuestionBank = () => {
@@ -14,56 +15,62 @@ export const useQuestionBank = () => {
 
   const form = ref<any>({
     id: '',
-    name: '',
+    title: '',
     categoryId: '',
+    assignAll: false,
+    _assignInfo: [],
+    assignInfo: [],
     courseList: [],
     dateRange: [],
-    trainType: '1',
-    trainUserIds: [],
     beforeNotifyMinute: 15,
   })
 
   const formRef = ref<FormInstance>()
 
   const rules = ref({
-    name: [
+    title: [
       {
         required: true,
-        message: '请输入培训主题',
+        message: '请输入题库名称',
         trigger: ['blur', 'change'],
       },
+    ],
+    assignAll: [
+      { required: true, message: '请选择是否分配给全体员工', trigger: 'blur' },
     ],
     categoryId: [
       {
         required: true,
         message: '请选择所属分类',
-        trigger: 'change',
+        trigger: ['change'],
       },
     ],
-    courseList: [
-      {
-        required: true,
-        message: '请选择培训内容',
-        trigger: 'change',
-      },
+    _assignInfo: [
+      { required: true, message: '请选择培训人员', trigger: 'change' },
     ],
+    courseList: [{ required: true, message: '请选择课程', trigger: 'change' }],
     dateRange: [
       { required: true, message: '请选择培训时间段', trigger: 'change' },
     ],
-    trainUserIds: [
-      { required: true, message: '请选择培训人员', trigger: 'change' },
+    beforeNotifyMinute: [
+      {
+        required: true,
+        message: '请输入提前通知时间（分钟）',
+        trigger: 'blur',
+      },
     ],
   })
 
   const resetForm = () => {
     form.value = {
       id: '',
-      name: '',
+      title: '',
       categoryId: '',
+      assignAll: false,
+      _assignInfo: [],
+      assignInfo: [],
       courseList: [],
       dateRange: [],
-      trainType: '1',
-      trainUserIds: [],
       beforeNotifyMinute: 15,
     }
   }
@@ -75,20 +82,35 @@ export const useQuestionBank = () => {
     await formRef.value?.validate(async (valid, fields) => {
       if (valid) {
         console.log(form.value)
-        return
         saveLoading.value = true
 
-        const { categoryId, name, id } = form.value
-
-        const res = await saveExamQuestionBankApi({
-          name,
+        const {
           id,
-          // @ts-ignore
-          categoryId: Array.isArray(categoryId)
-            ? categoryId[categoryId.length - 1]
-            : categoryId,
-        } as any)
-        if (res.status) {
+          title,
+          categoryId,
+          assignAll,
+          assignInfo,
+          dateRange,
+          beforeNotifyMinute,
+          courseList,
+        } = form.value
+
+        const _categoryId = Array.isArray(categoryId)
+          ? categoryId[categoryId.length - 1]
+          : categoryId
+
+        const { status } = await saveTrainingApi({
+          id: id || void 0,
+          title: title,
+          categoryId: _categoryId,
+          trainStartTime: dateRange[0],
+          trainEndTime: dateRange[1],
+          beforeNotifyMinute,
+          assignInfo: assignAll ? [] : assignInfo,
+          courseList: courseList.map((item: any) => item.id),
+          assignAll: assignAll,
+        })
+        if (status) {
           ElMessage.success('保存成功')
           fun?.()
         }

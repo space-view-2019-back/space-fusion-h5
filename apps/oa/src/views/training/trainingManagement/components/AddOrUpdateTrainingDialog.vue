@@ -7,10 +7,13 @@
       destroy-on-close
       customClass="classify-dialog"
       @confirm="handleSubmit"
+      :submitLoading="saveLoading"
     >
       <template #right-header>
         <div class="flex-1">
-          <div class="text-xl font-bold text-(--text-primary)">新增培训</div>
+          <div class="text-xl font-bold text-(--text-primary)">
+            {{ form.id ? '编辑培训' : '新增培训' }}
+          </div>
         </div>
       </template>
       <div class="mt-[12px] h-[calc(100%-20px)]" ref="container">
@@ -29,10 +32,10 @@
             require-asterisk-position="left"
           >
             <CustomFormItem
-              v-model="form.name"
+              v-model="form.title"
               showType="dialog"
               form-type="input"
-              prop="name"
+              prop="title"
               label="培训主题"
               placeholder="请输入培训主题"
               required
@@ -65,7 +68,7 @@
             >
               <div class="ml-auto flex w-1/2 items-center">
                 <Button type="primary" link @click="openCourseDialog">
-                  选择课程
+                  {{ form.courseList.length ? '重新选择' : '选择课程' }}
                 </Button>
                 <span class="ml-auto text-sm text-(--text-primary)">
                   已选课程{{ form.courseList.length }} 个
@@ -82,25 +85,30 @@
                 border="none"
               >
                 <vxe-column type="seq" width="80" title="序号" />
-                <vxe-column field="name" title="课程名称">
+                <vxe-column field="title" title="课程名称">
                   <template #default="{ row }">
-                    <Input v-model="row.name" />
+                    <!-- <Input v-model="row.title" /> -->
+                    {{ row.title }}
                   </template>
                 </vxe-column>
                 <vxe-column field="categoryId" title="分类">
                   <template #default="{ row }">
-                    {{ examStore.classifyMap[row.categoryId]?.name || '-' }}
+                    {{ courseClassifyMap[row.categoryId] || '-' }}
                   </template>
                 </vxe-column>
                 <vxe-column field="createUserId" title="创建用户">
                   <template #default="{ row }">
-                    <Tag type="primary" size="small" effect="plain">
-                      {{ examStore.userNicknameMap[row.createUserId] || '-' }}
-                    </Tag>
+                    <div class="flex items-center justify-center gap-[6px]">
+                      <img
+                        v-if="row.creatInfo?.avatar"
+                        :src="row.creatInfo?.avatar"
+                        class="h-[20px] w-[20px] rounded-full"
+                      />
+                      <span>{{ row?.creatInfo?.nickname }}</span>
+                    </div>
                   </template>
                 </vxe-column>
-                <vxe-column field="createTime" title="创建时间" />
-                <vxe-column field="updateTime" title="更新时间" />
+                <vxe-column field="createdAt" title="创建时间" />
               </vxe-table>
             </CustomFormItem>
             <CustomFormItem
@@ -119,47 +127,69 @@
               end-placeholder="结束日期"
             />
             <CustomFormItem
+              v-model="form.assignAll"
+              showType="dialog"
+              form-type="radio"
+              prop="assignAll"
+              label="分配给全体员工"
+              :options="[
+                {
+                  label: '是',
+                  value: true,
+                },
+                {
+                  label: '否',
+                  value: false,
+                },
+              ]"
+              required
+            />
+            <CustomFormItem
+              v-if="!form.assignAll"
               form-type=""
               label="培训人员"
-              prop="trainUserIds"
+              prop="_assignInfo"
               showType="dialog"
-              v-model="form.trainUserIds"
-              @update:model-value="handleTrainUserIdsChange"
-              :required="form.trainType === '1'"
+              v-model="form._assignInfo"
+              required
             >
               <div class="flex w-full flex-col items-start">
-                <RadioGroup v-model="form.trainType" class="flex-1">
-                  <Radio value="1" label="指定人员" />
-                  <Radio value="2" label="无" />
-                </RadioGroup>
-                <div v-if="form.trainType === '1'">
+                <div v-if="Array.isArray(form._assignInfo)">
                   <div
-                    class="flex w-full flex-wrap gap-[10px]"
-                    v-if="form.trainUserIds.length > 0"
+                    v-if="form._assignInfo?.length"
+                    @click="userSelectVisible = true"
+                    class="flex cursor-pointer flex-wrap items-center gap-[8px]"
+                    :class="{
+                      'justify-end': !isMobile,
+                      'justify-left': isMobile,
+                    }"
                   >
-                    <div
-                      v-for="item in form.trainUserIds"
+                    <Tag
+                      effect="dark"
+                      v-for="item in form._assignInfo"
                       :key="item"
-                      class="flex items-center gap-[10px]"
                     >
-                      <Tag type="success" size="small" effect="plain">
-                        {{ examStore.userNicknameMap[item] }}
-                      </Tag>
-                    </div>
+                      {{ examStore.userNicknameMap[item] }}
+                    </Tag>
                   </div>
-                  <Button type="primary" link @click="userSelectVisible = true">
-                    {{
-                      form.trainUserIds.length > 0
-                        ? '重新选择'
-                        : '请选择培训人员'
-                    }}
-                  </Button>
+                  <div v-else>
+                    <Tag
+                      class="cursor-pointer"
+                      @click="userSelectVisible = true"
+                      effect="plain"
+                    >
+                      请选择
+                    </Tag>
+                  </div>
                 </div>
                 <UserSelect
+                  ref="userSelectRef"
                   v-model:visible="userSelectVisible"
-                  v-model:model-value="form.trainUserIds"
+                  v-model:model-value="form._assignInfo"
                   :isMobile="isMobile"
                   :options="examStore.userSelect"
+                  :showDepartment="true"
+                  @get-selected-items="handleSelectedItems"
                 />
               </div>
             </CustomFormItem>
@@ -178,6 +208,7 @@
     <CourseDialog
       v-model:visible="courseDialogVisible"
       :selectedIds="form.courseList.map((item: any) => item.id)"
+      :course-classify-map="courseClassifyMap"
       @confirm="handleCourseConfirm"
     />
   </div>
@@ -187,7 +218,16 @@
 import { cloneDeep } from 'lodash-es'
 import { VXETable, type VxeTablePropTypes } from 'vxe-table'
 
-import { computed, defineEmits, onMounted, ref, watch } from 'vue'
+import {
+  computed,
+  defineEmits,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  shallowRef,
+  watch,
+} from 'vue'
 
 import { ElMessage } from 'element-plus'
 
@@ -202,8 +242,11 @@ import {
   Tag,
   UserSelect,
 } from '@monorepo/ui'
+import { recursiveTree } from '@monorepo/utils'
 
+import { BCourse, KpiExamPlanRangeInfoDTO } from '@/api/course'
 import { getLevelDictListApi } from '@/api/exam'
+import { DictTypeEnum } from '@/api/exam/types'
 import { useAppStore, useExamStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 
@@ -257,20 +300,38 @@ const openCourseDialog = () => {
   courseDialogVisible.value = true
 }
 
-const handleCourseConfirm = (courses: any[]) => {
+const handleCourseConfirm = (courses: BCourse[]) => {
   form.value.courseList = cloneDeep(courses)
   formRef.value?.validateField('courseList')
 }
 
-const handleTrainUserIdsChange = () => {
-  formRef.value?.validateField('trainUserIds')
+const handleSelectedItems = (items: {
+  userIds: string[]
+  departmentIds: string[]
+  sum: number
+}) => {
+  form.value.assignInfo = []
+  if (items.userIds.length > 0) {
+    form.value.assignInfo.push({
+      user: true,
+      dataIds: items.userIds,
+    })
+  }
+  if (items.departmentIds.length > 0) {
+    form.value.assignInfo.push({
+      user: false,
+      dataIds: items.departmentIds,
+    })
+  }
+  form.value.sum = items.sum
+  formRef.value?.validateField('_assignInfo')
 }
 
 const classifyList = ref<any[]>([])
 const loading = ref(false)
 const getList = async () => {
   loading.value = true
-  const res = await getLevelDictListApi(0)
+  const res = await getLevelDictListApi(DictTypeEnum.TRAINING_TYPE)
   if (!res.info) {
     loading.value = false
     return
@@ -294,37 +355,55 @@ watch(
   (visible) => {
     if (visible) {
       getList()
+      nextTick(() => {
+        setTimeout(() => {
+          formRef.value?.clearValidate()
+        }, 100)
+      })
     } else {
       form.value.courseList = []
-      // 清理验证状态
-      formRef.value?.clearValidate('courseList')
-      formRef.value?.clearValidate('trainUserIds')
     }
   },
   {
     immediate: true,
   }
 )
+const userSelectRef = ref<InstanceType<typeof UserSelect>>()
+
+/**
+ * 获取课程分类
+ */
+const courseClassifyMap = shallowRef<Record<string, string>>({})
+const getCourseCategory = async () => {
+  const res = await getLevelDictListApi(DictTypeEnum.COURSE_TYPE)
+  if (!res.info) {
+    return
+  }
+  courseClassifyMap.value = {}
+  recursiveTree(res.info as any, (item: any) => {
+    courseClassifyMap.value[item.id] = item.name
+  })
+}
+getCourseCategory()
 
 onMounted(() => {
-  eventbus.$on('editQuestionBank', (row: any) => {
+  eventbus.$on('editTraining', (row: any) => {
     if (row) {
-      form.value = {
-        ...row,
-      }
+      form.value = cloneDeep(row)
+      form.value.courseList = form.value.courseContentList
+      form.value._assignInfo = row.assignInfo.reduce(
+        (acc: string[], e: KpiExamPlanRangeInfoDTO) => {
+          return [...acc, ...e.dataIds]
+        },
+        []
+      )
+      form.value.sum = userSelectRef.value?.getUserLength || 0
     }
   })
 })
-
-const mockCourseList = ref<any[]>(
-  Array.from({ length: 6 }, (_, index) => ({
-    id: index + 1,
-    index: index + 1,
-    title: `避险逃生技能培训`,
-    content: `数智化时代，企业面临的安全风险日益复杂，如何有效提升员工的安全意识和应急能力。`,
-    time: '2021-01-01 12:00:00',
-  }))
-)
+onBeforeUnmount(() => {
+  eventbus.$off('editTraining')
+})
 </script>
 
 <style scoped lang="scss">

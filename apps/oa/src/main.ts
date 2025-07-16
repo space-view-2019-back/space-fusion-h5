@@ -18,12 +18,12 @@ import setupPlugins from '@/plugins'
 
 import App from './App.vue'
 
+// 注册插件
 VxeUI.component(VxeTooltip)
 VxeTable.use(VXETablePluginExportXLSX, {
   ExcelJS,
 })
 
-VxeUI.component(VxeTooltip)
 const app = createApp(App)
 app.use(setupPlugins).use(autoAnimatePlugin).use(VxeTable).use(IconsPlugin)
 

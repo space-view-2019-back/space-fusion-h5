@@ -3,7 +3,11 @@
     <div class="px-[12px]">
       <div class="mb-[12px] flex items-center justify-between">
         <div class="flex items-center gap-[10px]">
-          <Button size="small" @click="addOrUpdateCourseDialogVisible = true">
+          <Button
+            v-auth="['新增课程', route]"
+            size="small"
+            @click="addOrUpdateCourseDialogVisible = true"
+          >
             <el-icon class="rotate-[48deg]"><CloseBold /></el-icon>
             <span class="ml-[4px]">新增课程</span>
           </Button>
@@ -32,7 +36,7 @@
             />
           </div>
         </div>
-        <div>
+        <div v-auth="['课程分类设置', route]">
           <Button size="small" @click="classifyDialogVisible = true">
             <el-icon><Setting /></el-icon>
             <span class="ml-[4px]">课程分类设置</span>
@@ -68,6 +72,7 @@
             v-for="obj in filteredList[virtualRow.index]?.items || []"
             :key="obj.id || `empty-${Math.random()}`"
             :data="obj"
+            type="courseManagement"
             @edit="handleEdit"
             @delete="handleDelete"
           />
@@ -93,7 +98,14 @@ import { useElementSize } from '@vueuse/core'
 import { cloneDeep } from 'lodash-es'
 import PinyinMatch from 'pinyin-match'
 
-import { computed, onBeforeMount, onMounted, ref, watch } from 'vue'
+import {
+  computed,
+  onBeforeMount,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  watch,
+} from 'vue'
 
 import { useRoute } from 'vue-router'
 
@@ -113,6 +125,7 @@ import AddOrUpdateCourseDialog from './components/AddOrUpdateCourseDialog.vue'
 import ClassifyDialog from './components/ClassifyDialog.vue'
 
 const Exam = useExamStore()
+const route = useRoute()
 
 const search = ref('')
 const select = ref('')
@@ -202,12 +215,10 @@ const loading = ref(false)
 
 const getList = async () => {
   loading.value = true
-  const { status, info } = await getCourseListApi({
-    categoryId: Array.isArray(select.value)
-      ? select.value[select.value.length - 1]
-      : select.value,
-    keywords: search.value,
-  })
+  const categoryId: string = Array.isArray(select.value)
+    ? select.value[select.value.length - 1]
+    : select.value
+  const { status, info } = await getCourseListApi(categoryId, false)
 
   if (status) {
     tableData.value = info.records || []
@@ -266,9 +277,12 @@ const handleDelete = async (row: BCourse) => {
   await getList()
 }
 
-watch([() => select.value, () => search.value], () => {
-  getList()
-})
+watch(
+  () => select.value,
+  () => {
+    getList()
+  }
+)
 onMounted(() => {
   getList()
 })
@@ -323,13 +337,14 @@ const userSelectList = async () => {
 }
 
 onBeforeMount(() => {
-  const route = useRoute()
-
   getCategory()
   userSelectList()
 
   eventbus.$on('refreshClassifyList', () => {
     getCategory()
   })
+})
+onBeforeUnmount(() => {
+  eventbus.$off('refreshClassifyList')
 })
 </script>

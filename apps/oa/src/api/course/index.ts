@@ -2,21 +2,16 @@ import axios from '@/utils/request'
 
 /**
  * 分页查询课程
+ * @param categoryId 分类ID
+ * @param user 课程中心：true，课程管理：false
  */
-export const getCourseListApi = (data: {
-  categoryId?: number | string
-  keywords?: string
-}) => {
-  let url = ''
-  if (data.categoryId) {
-    url += `&categoryId=${data.categoryId}`
-  }
-  url += `&keywords=${data.keywords || ''}`
-
-  return axios.postJson<QueryCourseDTO>(
-    `/oa-official-manage/course/listPage?current=1&size=100000${url}`,
-    {}
-  )
+export const getCourseListApi = (categoryId: string, user?: boolean) => {
+  return axios.postJson<QueryCourseDTO>(`/oa-official-manage/course/listPage`, {
+    current: 1,
+    size: 100000,
+    categoryId,
+    user,
+  })
 }
 
 /**
@@ -42,12 +37,108 @@ export const saveCourseApi = (data: SaveCourse) => {
  * 显示详情
  */
 export const showCourseDetailApi = (dataId: string) => {
-  return axios.get<ResponseData<SaveCourse>>(
-    `/oa-official-manage/course/showDetail`,
-    {
-      dataId,
-    }
-  )
+  return axios.get<SaveCourse>(`/oa-official-manage/course/showDetail`, {
+    dataId,
+  })
+}
+
+/**
+ * 显示播放详情
+ */
+export const showCoursePlayDetailApi = (dataId: string) => {
+  return axios.get<PlayCourseVO>(`/oa-official-manage/course/showPlayDetail`, {
+    dataId,
+  })
+}
+
+export interface PlayCourseVO {
+  /**
+   * 课程内容列表
+   */
+  courseContents: PlayCourseContentVO[]
+  /**
+   * 课程ID
+   */
+  courseId: string
+  /**
+   * 课程学习状态 0 - 进行中 1 - 已结束
+   */
+  courseStatus: number
+  /**
+   * 课程标题
+   */
+  courseTitle: string
+  [property: string]: any
+}
+
+export interface PlayCourseContentVO {
+  /**
+   * 累积观看时长（秒）
+   */
+  accumulatedSeconds: number
+  /**
+   * 课程内容ID
+   */
+  contentId: string
+  /**
+   * 课程内容学习状态 0 - 进行中 1 - 已结束
+   */
+  contentStatus: ContentStatusEnum
+  /**
+   * 课程内容标题
+   */
+  contentTitle: string
+  /**
+   * '模块类型 (''1: VIDEO'', ''0: PPT'')'
+   */
+  contentType: ContentTypeEnum
+  /**
+   * 模块时长（VIDEO为总时长，PPT 为页码）
+   */
+  durationSeconds: number
+  /**
+   * 访问地址
+   */
+  filePath?: string[]
+  /**
+   * 上次观看结束的位置（秒）
+   */
+  lastPositionSeconds: number
+  /**
+   * 要求的最短观看时长（秒），VIDEO 为具体秒，PPT为页码X5
+   */
+  requiredViewSeconds: number
+  /**
+   * 学习ID
+   */
+  studyId?: string
+  /**
+   * 转码状态
+   */
+  transCodingStatus?: TransCodingStatusEnum
+  [property: string]: any
+}
+
+export enum ContentTypeEnum {
+  PPT = 0, //文档
+  VIDEO = 1, //视频
+}
+
+export enum ContentStatusEnum {
+  /**
+   * 进行中
+   */
+  ING = 0,
+  /**
+   * 已结束
+   */
+  END = 1,
+}
+
+export enum TransCodingStatusEnum {
+  ING = 0,
+  FAIL = 1,
+  SUCCESS = 2,
 }
 
 /**
@@ -171,7 +262,7 @@ export interface BCourse {
   /**
    * 状态
    */
-  status?: number
+  status?: 0 | 1 // 0: 未完成 1: 已完成
   /**
    * 标题
    */

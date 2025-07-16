@@ -1,10 +1,14 @@
 <template>
-  <div>
-    <CourseList v-if="currentMode === 'course'" @to-learning="toLearning" />
-    <LearningList
-      v-if="currentMode === 'learning'"
-      @to-course="toCourse"
-      :current-course="currentCourse"
+  <div class="h-full w-full">
+    <!-- 根据当前页面显示不同组件 -->
+    <CourseList
+      v-if="currentPage === 'course'"
+      @to-learning="handleToLearning"
+    />
+    <TrainingList
+      v-else
+      :current-course="currentCourse!"
+      @to-course="handleToCourse"
     />
   </div>
 </template>
@@ -12,21 +16,21 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 
-import { BCourse } from '@/api/course'
+import { PlayCourseVO } from '@/api/course'
 
 import CourseList from './components/CourseList.vue'
-import LearningList from './components/LearningList.vue'
+import TrainingList from './components/TrainingList.vue'
 
-const currentMode = ref<'course' | 'learning'>('course')
+const currentPage = ref<'course' | 'learning'>('course')
+const currentCourse = ref<PlayCourseVO>()
 
-const toCourse = () => {
-  currentMode.value = 'course'
+const handleToLearning = (course: PlayCourseVO) => {
+  currentCourse.value = course
+  currentPage.value = 'learning'
 }
 
-const currentCourse = ref<BCourse>()
-
-const toLearning = (obj: BCourse) => {
-  currentCourse.value = obj
-  currentMode.value = 'learning'
+const handleToCourse = () => {
+  currentPage.value = 'course'
+  currentCourse.value = void 0
 }
 </script>
