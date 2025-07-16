@@ -18,12 +18,16 @@ export function setupPermission() {
     NProgress.start()
     let hasToken = getToken()
 
+    const userStore = useUserStore()
     // 处理钉钉环境下的自动登录
-    if (!hasToken && DD.env.platform !== 'notInDingTalk') {
+    if (!userStore.isDDLogin && DD.env.platform !== 'notInDingTalk') {
       try {
         const appStore = useAppStore()
         await appStore.DDLogin()
         hasToken = getToken()
+        if (hasToken) {
+          userStore.setIsDDLogin(true)
+        }
       } catch (error) {
         console.error('钉钉自动登录失败:', error)
         // 如果钉钉登录失败，继续走正常流程
@@ -37,8 +41,6 @@ export function setupPermission() {
         NProgress.done()
         return
       }
-
-      const userStore = useUserStore()
 
       // 如果已有用户信息且访问启动器，直接通过
       if (userStore.userInfo && to.path.includes('launcher')) {

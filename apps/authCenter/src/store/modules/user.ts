@@ -20,6 +20,11 @@ export const useUserStore = defineStore('user', () => {
     localStorage.setItem(USER_INFO_KEY, JSON.stringify(userInfo.value))
   }
 
+  const isDDLogin = ref(false)
+  const setIsDDLogin = (_isDDLogin: boolean) => {
+    isDDLogin.value = _isDDLogin
+  }
+
   /**
    * 登录
    */
@@ -96,6 +101,8 @@ export const useUserStore = defineStore('user', () => {
     userInfo,
     setUserInfo,
     getUserInfo,
+    isDDLogin,
+    setIsDDLogin,
   }
 })
 

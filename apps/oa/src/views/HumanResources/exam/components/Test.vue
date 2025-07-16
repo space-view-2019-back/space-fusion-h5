@@ -15,6 +15,12 @@
           />
         </div>
       </div>
+      <div>
+        <Button size="small" @click="classifyDialogVisible = true">
+          <el-icon><Setting /></el-icon>
+          <span class="ml-[4px]">考试分类设置</span>
+        </Button>
+      </div>
     </div>
 
     <div class="mt-[12px]">
@@ -150,6 +156,8 @@
       </vxe-table>
     </div>
 
+    <ClassifyDialog v-model:visible="classifyDialogVisible" :dictType="1" />
+
     <PushTestPaperDialog
       v-model:visible="pushTestPaperDialogVisible"
       @refresh="getTestList"
@@ -214,11 +222,13 @@ import { useExamStore } from '@/store/modules/exam'
 import eventbus from '@/utils/eventbus'
 
 import { ExamType, TestPaperType } from '../enum'
+import ClassifyDialog from './ClassifyDialog.vue'
 import PushTestPaperDialog from './PushTestPaperDialog.vue'
 
 const Exam = useExamStore()
 
 const addTestPaperDialogVisible = ref(false)
+const classifyDialogVisible = ref(false)
 
 const examPanelContainer = ref<any>(null)
 const { height } = useElementSize(examPanelContainer)
