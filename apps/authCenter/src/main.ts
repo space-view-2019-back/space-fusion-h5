@@ -8,6 +8,7 @@ import { createApp } from 'vue'
 import { clearToken, getToken } from '@monorepo/auth'
 import '@monorepo/styles'
 import IconsPlugin from '@monorepo/svgIcon'
+import { isIPAddress } from '@monorepo/utils'
 
 import setupPlugins from '@/plugins'
 
@@ -28,7 +29,10 @@ async function initializeApp() {
 
     // 如果不在钉钉环境中，异步加载reCAPTCHA
     if (!isInDingTalk) {
-      await loadReCaptchaPlugin()
+      // 如果是生产环境且非Ip域名，则加载reCAPTCHA，（商密网和开发环境都不需要加载reCAPTCHA）
+      if (import.meta.env.PROD && !isIPAddress()) {
+        await loadReCaptchaPlugin()
+      }
     }
 
     // 安装基础插件
@@ -53,11 +57,10 @@ async function initializeApp() {
  */
 async function loadReCaptchaPlugin() {
   try {
-    // 加载reCAPTCHA脚本
-    await loadReCaptchaScript()
-
-    // 动态导入并注册VueReCaptcha插件
+    console.log('开始初始化 reCAPTCHA...')
     const { VueReCaptcha } = await import('vue-recaptcha-v3')
+
+    // 先注册插件
     app.use(VueReCaptcha, {
       siteKey: '6LdNmkcqAAAAAEJJEx5e1331tfToVfi0A0nUJVTC',
       loaderOptions: {
@@ -65,8 +68,29 @@ async function loadReCaptchaPlugin() {
         autoHideBadge: true,
       },
     })
+
+    // 然后再加载脚本
+    await new Promise((resolve, reject) => {
+      const script = document.createElement('script')
+      script.src =
+        'https://recaptcha.net/recaptcha/api.js?render=6LdNmkcqAAAAAEJJEx5e1331tfToVfi0A0nUJVTC'
+      script.async = true
+      script.defer = true
+      script.onload = () => {
+        console.log('reCAPTCHA 脚本加载成功')
+        resolve(true)
+      }
+      script.onerror = () => {
+        console.error('reCAPTCHA 脚本加载失败')
+        reject(new Error('reCAPTCHA 脚本加载失败'))
+      }
+      document.head.appendChild(script)
+    })
+
+    console.log('reCAPTCHA 初始化完成')
   } catch (error) {
-    console.warn('reCAPTCHA加载失败，将跳过验证码功能:', error)
+    console.error('reCAPTCHA 初始化失败:', error)
+    throw error
   }
 }
 

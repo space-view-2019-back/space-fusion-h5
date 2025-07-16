@@ -172,6 +172,7 @@ import { useReCaptcha } from 'vue-recaptcha-v3'
 import {
   computed,
   nextTick,
+  onBeforeMount,
   onMounted,
   onUnmounted,
   ref,
@@ -184,7 +185,7 @@ import { ElMessage } from 'element-plus'
 
 import { getToken, saveToken } from '@monorepo/auth'
 import { Button, Input, InputOtp, Tooltip } from '@monorepo/ui'
-import { getUUID, isIPAddress, isMobileDevice } from '@monorepo/utils'
+import { getUUID, isIPAddress, isMobileDevice, sleep } from '@monorepo/utils'
 
 import { getDingLoginUrlApi } from '@/api/sat-basic/ding'
 import { reCaptcha, reCaptchaSmApi } from '@/api/sat-basic/UserModel'
@@ -305,8 +306,6 @@ onMounted(() => {
 
 const route = useRoute()
 const userStore = useUserStore()
-// @ts-ignore
-const { executeRecaptcha, recaptchaLoaded } = useReCaptcha()
 
 /**
  * 当前布局
@@ -353,14 +352,32 @@ const getVerificationCode = async () => {
   }
 }
 
+let _executeRecaptcha: any
+let _recaptchaLoaded: any
+
+onBeforeMount(() => {
+  if (isIPAddress()) return
+  // @ts-ignore
+  const { executeRecaptcha: temp1, recaptchaLoaded: temp2 } = useReCaptcha()
+  _executeRecaptcha = temp1
+  _recaptchaLoaded = temp2
+})
+
 /**
  * 非IP地址
  */
 const getVerificationByDomainName = async (phone: string) => {
   try {
     sendLoading.value = true
-    await recaptchaLoaded()
-    const token = await executeRecaptcha('login')
+    // @ts-ignore
+    console.log('_executeRecaptcha', _executeRecaptcha)
+    console.log('_recaptchaLoaded', _recaptchaLoaded)
+    if (!_executeRecaptcha || !_recaptchaLoaded) {
+      ElMessage.error('验证码服务加载失败，请刷新页面重试')
+      return
+    }
+    await _recaptchaLoaded()
+    const token = await _executeRecaptcha('login')
     if (!token) {
       ElMessage.error('请先完成人机验证')
       return
