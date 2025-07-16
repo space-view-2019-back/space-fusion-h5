@@ -128,8 +128,8 @@
               required
               :options="[
                 { label: '仅不合格可补考', value: 1 },
-                { label: '不合格及未参加均可补考', value: 2 },
-                { label: '仅未参加可补考', value: 3 },
+                // { label: '不合格及未参加均可补考', value: 2 },
+                // { label: '仅未参加可补考', value: 3 },
               ]"
               :disabled="isDisabled"
             />
