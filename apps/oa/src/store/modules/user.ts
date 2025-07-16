@@ -22,12 +22,6 @@ export const useUserStore = defineStore('user', () => {
   const setUserInfo = (_userInfo: userInfoRES | null) => {
     userInfo.value = cloneDeep(_userInfo)
     localStorage.setItem(USER_INFO_KEY, JSON.stringify(userInfo.value))
-    setIsDDLogin(true)
-  }
-
-  const isDDLogin = ref(false)
-  const setIsDDLogin = (_isDDLogin: boolean) => {
-    isDDLogin.value = _isDDLogin
   }
 
   /**
@@ -291,8 +285,6 @@ export const useUserStore = defineStore('user', () => {
     currentDept,
     setCurrentDept,
     findPathByValue,
-    isDDLogin,
-    setIsDDLogin,
   }
 })
 

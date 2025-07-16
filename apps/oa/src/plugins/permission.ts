@@ -59,10 +59,9 @@ export function setupPermission() {
   router.beforeEach(async (to, from, next) => {
     NProgress.start()
     let hasToken = getToken()
-    const userStore = useUserStore()
     // 处理钉钉环境下的自动登录
     const isDingTalk = DD.env.platform !== 'notInDingTalk'
-    if (!userStore.isDDLogin && isDingTalk) {
+    if (!hasToken && isDingTalk) {
       try {
         await appStore.DDLogin()
         hasToken = getToken()
@@ -119,6 +118,7 @@ export function setupPermission() {
       return
     }
     let is404 = false
+    const userStore = useUserStore()
     if (!userStore.userInfo) {
       const code = await userStore.getUserInfo()
       is404 = code == 404
