@@ -38,7 +38,7 @@
         <vxe-column field="title" title="考试名称" />
         <vxe-column field="type" title="考试人员" width="100">
           <template #default="{ row }">
-            <Button size="small" type="text">
+            <Button size="small" type="text" @click="handleTestUserList(row)">
               {{ row.joinUserIds.length }}
             </Button>
           </template>
@@ -173,6 +173,8 @@
       append-to-body
     />
 
+    <TestUserListDialog v-model:visible="testUserListDialogVisible" />
+
     <ConfirmDialog
       v-model:visible="pushTestDialogVisible"
       :confirm-text="`确定`"
@@ -224,6 +226,7 @@ import eventbus from '@/utils/eventbus'
 import { ExamType, TestPaperType } from '../enum'
 import ClassifyDialog from './ClassifyDialog.vue'
 import PushTestPaperDialog from './PushTestPaperDialog.vue'
+import TestUserListDialog from './TestUserListDialog.vue'
 
 const Exam = useExamStore()
 
@@ -314,6 +317,7 @@ const handleEdit = (row: any) => {
 
 onBeforeUnmount(() => {
   eventbus.$off('editTest')
+  eventbus.$off('showExamUserList')
   eventbus.$off('pushTestPaper')
 })
 
@@ -326,6 +330,15 @@ const handlePush = (row: any) => {
   }
   pushTestData.value = row
   pushTestDialogVisible.value = true
+}
+
+// 考试人员列表
+const testUserListDialogVisible = ref(false)
+const testUserListDialogData = ref()
+const handleTestUserList = async (row: any) => {
+  testUserListDialogVisible.value = true
+  testUserListDialogData.value = row
+  eventbus.$emit('showExamUserList', row)
 }
 
 // const handleStatus = async (row: any) => {

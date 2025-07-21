@@ -25,17 +25,9 @@
         border="none"
       >
         <vxe-column field="seq" type="seq" width="70" />
-        <vxe-column field="title" title="考试标题" width="200" />
+        <vxe-column field="title" title="考试标题" min-width="200" />
 
-        <vxe-column field="type" title="考试人员" width="100">
-          <template #default="{ row }">
-            <Button size="small" type="text" @click="handleTestUserList(row)">
-              {{ row.joinUserIds.length }}
-            </Button>
-          </template>
-        </vxe-column>
-
-        <vxe-column field="duration" title="考试开放时间" width="200">
+        <vxe-column field="duration" title="考试开放时间" width="300">
           <template #default="{ row }">
             <div>
               <div>
@@ -65,13 +57,6 @@
           </template>
         </vxe-column>
 
-        <vxe-column field="testPaper" title="所用试卷">
-          <template #default="{ row }">
-            <div>
-              {{ row.testPaper || '-' }}
-            </div>
-          </template>
-        </vxe-column>
         <vxe-column field="totalScore" title="满分分数" width="100">
           <template #default="{ row }">
             <div>
@@ -87,16 +72,6 @@
             </div>
           </template>
         </vxe-column>
-
-        <!-- maxRepeatExamCount -->
-        <vxe-column field="maxRepeatExamCount" title="最多补考次数" width="140">
-          <template #default="{ row }">
-            <div>
-              {{ row.maxRepeatExamCount || '-' }}
-            </div>
-          </template>
-        </vxe-column>
-
         <vxe-column field="userNeedRepeatExam" title="考试通过" width="100">
           <template #default="{ row }">
             <div>
@@ -107,16 +82,6 @@
                 size="small"
               >
                 {{ row.hadExam && !row.userNeedRepeatExam ? '是' : '否' }}
-              </Tag>
-            </div>
-          </template>
-        </vxe-column>
-
-        <vxe-column field="hadExam" title="是否已考试" width="100">
-          <template #default="{ row }">
-            <div>
-              <Tag :type="row.hadExam ? 'primary' : 'info'" size="small">
-                {{ row.hadExam ? '是' : '否' }}
               </Tag>
             </div>
           </template>
@@ -136,21 +101,6 @@
                   <Promotion />
                 </el-icon>
               </Button>
-
-              <!-- <Button
-                type="info"
-                size="small"
-                text
-                class="!p-[5px]"
-                @click="handlePreview(row)"
-                v-else
-              >
-                <svg-icon
-                  icon-class="file"
-                  size="16"
-                  color="var(--icon-primary)"
-                />
-              </Button> -->
             </div>
           </template>
         </vxe-column>
