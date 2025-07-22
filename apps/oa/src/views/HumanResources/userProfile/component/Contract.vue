@@ -90,7 +90,7 @@
     <ConfirmDialog
       v-model:visible="confirmDialogVisible"
       :confirm-text="`确定`"
-      :title="`确定删除【${deleteData?.certificateName}】吗？`"
+      :title="`确定删除【${deleteData?.nickname}】合同吗？`"
       :confirm-type="`danger`"
       @confirm="ConfirmDelete"
       :loading="deleteLoading"
