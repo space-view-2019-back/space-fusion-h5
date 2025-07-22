@@ -18,7 +18,7 @@
               size="small"
               clearable
               placeholder="分类选择"
-              :options="Exam.classifyList"
+              :options="trainingClassifyList"
               :show-all-levels="false"
               :props="{
                 value: 'id',
@@ -70,6 +70,7 @@
             v-for="obj in filteredList[virtualRow.index]?.items || []"
             :key="obj.id || `empty-${Math.random()}`"
             :data="obj"
+            :course-classify-map="trainingClassifyMap"
             type="trainingCenter"
             v-loading="obj.loading"
             @click="toLearning(obj)"
@@ -81,12 +82,9 @@
 </template>
 
 <script setup lang="ts">
-import { CloseBold, Search, Setting } from '@element-plus/icons-vue'
+import { Search } from '@element-plus/icons-vue'
 import { useVirtualizer } from '@tanstack/vue-virtual'
 import { useElementSize } from '@vueuse/core'
-import { cloneDeep } from 'lodash-es'
-// 使用防抖优化布局计算
-import { debounce } from 'lodash-es'
 import PinyinMatch from 'pinyin-match'
 
 import {
@@ -100,22 +98,19 @@ import {
 
 import { useRoute } from 'vue-router'
 
+import { ElMessage } from 'element-plus'
+
 import { Cascader, Input, LoadingSkeleton } from '@monorepo/ui'
 
-import { getLevelDictListApi } from '@/api/exam'
-import { DictTypeEnum } from '@/api/exam/types'
-import { getUserSelectList } from '@/api/sat-basic/UserModel'
 import {
   BTraining,
   getTrainingListApi,
   showTrainingPlayDetailApi,
 } from '@/api/training'
-import { useExamStore } from '@/store/modules/exam'
 import eventbus from '@/utils/eventbus'
 
 import CourseCard from '../../components/CourseCard.vue'
-
-const Exam = useExamStore()
+import { useHooks } from '../../hooks'
 
 const search = ref('')
 const select = ref('')
@@ -239,63 +234,14 @@ onMounted(() => {
   getList()
 })
 
-// 获取课程分类
-const getCategory = async () => {
-  const res = await getLevelDictListApi(DictTypeEnum.COURSE_TYPE)
-  if (!res.info) {
-    return
-  }
-  Exam.setClassifyList(res.info)
-  const map = convertTreeToMap(res.info)
-  Exam.setClassifyMap(map)
-}
-
-/**
- * 将树形数据转换为以ID为键的对象映射
- * @param data 树形数据数组
- * @returns 以ID为键的对象映射
- */
-function convertTreeToMap(data: any[]): any {
-  const map: any = {}
-
-  /**
-   * 递归遍历树形结构，将所有节点添加到映射中
-   * @param nodes 当前层级的节点数组
-   */
-  function traverse(nodes: any[]): void {
-    for (const node of nodes) {
-      // 将当前节点添加到映射中
-      map[node.id] = node
-
-      // 如果有子节点，递归处理
-      if (node.children && node.children.length > 0) {
-        traverse(node.children)
-      }
-    }
-  }
-
-  traverse(data)
-  return map
-}
-
-/**
- * 获取用户下拉列表
- */
-const userSelectList = async () => {
-  const res = await getUserSelectList()
-  if (res.status) {
-    Exam.setUserSelect(res.info)
-  }
-}
+const { trainingClassifyList, trainingClassifyMap, getTrainingClassifyList } =
+  useHooks()
 
 onBeforeMount(() => {
-  const route = useRoute()
-
-  getCategory()
-  userSelectList()
+  getTrainingClassifyList()
 
   eventbus.$on('refreshClassifyList', () => {
-    getCategory()
+    getTrainingClassifyList()
   })
 })
 onBeforeUnmount(() => {
@@ -314,18 +260,25 @@ const toLearning = async (obj: BTraining) => {
   try {
     const { status, info } = await showTrainingPlayDetailApi(obj.id)
     if (status) {
-      console.log(info)
-      // obj.loading = false
-      // if (info.courseContents && info.courseContents.length === 0) {
-      //   ElMessage.warning('该课程暂无章节')
-      //   return
-      // }
-      // emit('toLearning', info)
+      emit('toLearning', info)
     }
   } finally {
     obj.loading = false
   }
 }
+
+onMounted(async () => {
+  const { path } = useRoute()
+  const pathList = path.split('/')
+  const trainingId = pathList[pathList.length - 1]
+  if (pathList.length > 2 && trainingId && trainingId !== 'trainingCenter') {
+    const { status, info } = await showTrainingPlayDetailApi(trainingId!)
+    if (status) {
+      info.isFromDingtalk = true
+      emit('toLearning', info)
+    }
+  }
+})
 </script>
 
 <style lang="scss" scoped>

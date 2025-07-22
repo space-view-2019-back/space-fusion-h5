@@ -32,7 +32,7 @@
                 size="small"
                 clearable
                 placeholder="分类选择"
-                :options="Exam.classifyList"
+                :options="courseList"
                 :show-all-levels="false"
                 :props="{
                   value: 'id',
@@ -97,17 +97,11 @@ import { Search } from '@element-plus/icons-vue'
 import { useElementSize } from '@vueuse/core'
 import PinyinMatch from 'pinyin-match'
 
-import { computed, onBeforeMount, ref, shallowRef, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 
 import { BaseDialog, Cascader, Input } from '@monorepo/ui'
 
 import { BCourse, getCourseListApi } from '@/api/course'
-import { getLevelDictListApi } from '@/api/exam'
-import { DictTypeEnum, List } from '@/api/exam/types'
-import { getUserSelectList } from '@/api/sat-basic/UserModel'
-import { useExamStore } from '@/store/modules/exam'
-
-const Exam = useExamStore()
 
 // 搜索和筛选
 const search = ref('')
@@ -131,11 +125,13 @@ const props = withDefaults(
     selectedIds?: string[] // 已选中的课程ID
     multiple?: boolean // 是否多选
     courseClassifyMap: Record<string, string>
+    courseList: any[]
   }>(),
   {
     selectedIds: () => [],
     multiple: true,
     courseClassifyMap: () => ({}),
+    courseList: () => [],
   }
 )
 
@@ -232,53 +228,6 @@ const handleConfirm = () => {
   _visible.value = false
 }
 
-// 获取培训分类
-const getCategory = async () => {
-  try {
-    const res = await getLevelDictListApi(DictTypeEnum.TRAINING_TYPE)
-    if (res.info) {
-      Exam.setClassifyList(res.info)
-      const map = convertTreeToMap(res.info)
-      Exam.setClassifyMap(map)
-    }
-  } catch (error) {
-    console.error('获取课程分类失败:', error)
-  }
-}
-
-/**
- * 将树形数据转换为以ID为键的对象映射
- */
-function convertTreeToMap(data: any[]): any {
-  const map: any = {}
-
-  function traverse(nodes: any[]): void {
-    for (const node of nodes) {
-      map[node.id] = node
-      if (node.children && node.children.length > 0) {
-        traverse(node.children)
-      }
-    }
-  }
-
-  traverse(data)
-  return map
-}
-
-/**
- * 获取用户下拉列表
- */
-const userSelectList = async () => {
-  try {
-    const res = await getUserSelectList()
-    if (res.status) {
-      Exam.setUserSelect(res.info)
-    }
-  } catch (error) {
-    console.error('获取用户列表失败:', error)
-  }
-}
-
 // 监听搜索和筛选变化
 watch([() => select.value, () => search.value], () => {
   getList()
@@ -297,11 +246,6 @@ watch(
     }
   }
 )
-
-onBeforeMount(() => {
-  getCategory()
-  userSelectList()
-})
 </script>
 
 <style scoped lang="scss">

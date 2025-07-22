@@ -20,7 +20,7 @@ import router from '@/router'
 import { useAppStore, usePermissionStore, useUserStore } from '@/store'
 
 // 动态参数独特的获取方式
-const dynamicsPaths = ['/exam/', '/kpiAssess/']
+const dynamicsPaths = ['/exam/', '/kpiAssess/', '/trainingCenter']
 const setExamParams = (url: string) => {
   if (!dynamicsPaths.some((path) => url.includes(path))) {
     return {}

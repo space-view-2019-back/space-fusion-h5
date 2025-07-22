@@ -51,6 +51,15 @@ export const showCoursePlayDetailApi = (dataId: string) => {
   })
 }
 
+/**
+ * 删除课程
+ */
+export const deleteCourseApi = (id: string) => {
+  return axios.post('/oa-official-manage/course/delete', {
+    id,
+  })
+}
+
 export interface PlayCourseVO {
   /**
    * 课程内容列表

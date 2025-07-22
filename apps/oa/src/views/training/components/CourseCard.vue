@@ -3,11 +3,15 @@
     v-if="data.id"
     class="course-card group relative flex h-[180px] w-full flex-col rounded-[8px] border border-(--border-dark) bg-(--fill-dark) p-[16px] shadow-sm transition-all duration-200 hover:shadow-md"
     :class="{
-      'readonly-hover mt-[4px] cursor-pointer': type === 'trainingCenter',
+      'readonly-hover mt-[4px] cursor-pointer':
+        type === 'trainingCenter' || type === 'courseCenter',
       'mt-[4px]': type === 'courseManagement',
     }"
   >
-    <div class="absolute top-0 right-0" v-if="type === 'courseCenter'">
+    <div
+      class="absolute top-0 right-0"
+      v-if="type === 'courseCenter' || type === 'trainingCenter'"
+    >
       <svg-icon
         :icon-class="data.studyStatus === 0 ? 'ing' : 'end'"
         size="48"
@@ -95,7 +99,6 @@ import { SvgIcon } from '@monorepo/svgIcon'
 import { Button, Popconfirm, Tag } from '@monorepo/ui'
 
 import type { BCourse } from '@/api/course'
-import { useExamStore } from '@/store/modules/exam'
 
 const props = defineProps({
   data: {
@@ -108,14 +111,17 @@ const props = defineProps({
     >,
     default: 'trainingCenter',
   },
+  courseClassifyMap: {
+    type: Object as PropType<Record<string, string>>,
+    default: () => ({}),
+  },
 })
 
-const Exam = useExamStore()
 const route = useRoute()
 
 // 计算分类名称
 const categoryName = computed(() => {
-  return Exam.classifyMap[props.data.categoryId!]?.name || '-'
+  return props.courseClassifyMap[props.data.categoryId!] || '-'
 })
 
 // 定义事件

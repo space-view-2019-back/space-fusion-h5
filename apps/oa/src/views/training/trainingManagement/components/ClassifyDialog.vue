@@ -112,18 +112,9 @@
 <script setup lang="ts">
 import { Search } from '@element-plus/icons-vue'
 import { useElementSize } from '@vueuse/core'
-import { VXETable, VxeTableInstance } from 'vxe-table'
 
 import { defineProps, withDefaults } from 'vue'
-import {
-  computed,
-  defineEmits,
-  nextTick,
-  onBeforeUnmount,
-  onMounted,
-  ref,
-  watch,
-} from 'vue'
+import { defineEmits, nextTick, onMounted, ref, watch } from 'vue'
 
 import { BaseDialog, Button, Input } from '@monorepo/ui'
 

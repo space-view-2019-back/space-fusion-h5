@@ -169,7 +169,7 @@
                       v-for="item in form._assignInfo"
                       :key="item"
                     >
-                      {{ examStore.userNicknameMap[item] }}
+                      {{ userSelectMap[item] }}
                     </Tag>
                   </div>
                   <div v-else>
@@ -187,7 +187,7 @@
                   v-model:visible="userSelectVisible"
                   v-model:model-value="form._assignInfo"
                   :isMobile="isMobile"
-                  :options="examStore.userSelect"
+                  :options="userSelect"
                   :showDepartment="true"
                   @get-selected-items="handleSelectedItems"
                 />
@@ -209,6 +209,7 @@
       v-model:visible="courseDialogVisible"
       :selectedIds="form.courseList.map((item: any) => item.id)"
       :course-classify-map="courseClassifyMap"
+      :course-list="courseList"
       @confirm="handleCourseConfirm"
     />
   </div>
@@ -236,9 +237,6 @@ import {
   Button,
   CustomFormItem,
   Form,
-  Input,
-  Radio,
-  RadioGroup,
   Tag,
   UserSelect,
 } from '@monorepo/ui'
@@ -247,13 +245,12 @@ import { recursiveTree } from '@monorepo/utils'
 import { BCourse, KpiExamPlanRangeInfoDTO } from '@/api/course'
 import { getLevelDictListApi } from '@/api/exam'
 import { DictTypeEnum } from '@/api/exam/types'
-import { useAppStore, useExamStore } from '@/store'
+import { useAppStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 
 import { useQuestionBank } from '../hooks/question'
 import CourseDialog from './CourseDialog.vue'
 
-const examStore = useExamStore()
 const appStore = useAppStore()
 
 const isMobile = computed(() => appStore.isMobile)
@@ -272,8 +269,14 @@ const { form, rules, formRef, submit, saveLoading, resetForm } =
 const props = withDefaults(
   defineProps<{
     visible: boolean
+    userSelect: any[]
+    userSelectMap: Record<string, string>
   }>(),
-  {}
+  {
+    visible: false,
+    userSelect: () => [],
+    userSelectMap: () => ({}),
+  }
 )
 
 const emit = defineEmits<{
@@ -327,6 +330,9 @@ const handleSelectedItems = (items: {
   formRef.value?.validateField('_assignInfo')
 }
 
+/**
+ * 培训分类
+ */
 const classifyList = ref<any[]>([])
 const loading = ref(false)
 const getList = async () => {
@@ -373,12 +379,14 @@ const userSelectRef = ref<InstanceType<typeof UserSelect>>()
 /**
  * 获取课程分类
  */
+const courseList = ref<any[]>([])
 const courseClassifyMap = shallowRef<Record<string, string>>({})
 const getCourseCategory = async () => {
   const res = await getLevelDictListApi(DictTypeEnum.COURSE_TYPE)
   if (!res.info) {
     return
   }
+  courseList.value = res.info
   courseClassifyMap.value = {}
   recursiveTree(res.info as any, (item: any) => {
     courseClassifyMap.value[item.id] = item.name

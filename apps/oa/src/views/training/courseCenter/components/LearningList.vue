@@ -125,17 +125,12 @@
 </template>
 
 <script setup lang="ts">
-import {
-  ArrowLeft,
-  Clock,
-  Loading,
-  SuccessFilled,
-} from '@element-plus/icons-vue'
-import { debounce, throttle } from 'lodash-es'
+import { ArrowLeft, SuccessFilled } from '@element-plus/icons-vue'
+import { debounce } from 'lodash-es'
 
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
 
 import { getToken } from '@monorepo/auth'
 import { Button, Tag } from '@monorepo/ui'
@@ -144,7 +139,6 @@ import { sleep } from '@monorepo/utils'
 import {
   ContentStatusEnum,
   ContentTypeEnum,
-  PlayCourseContentVO,
   PlayCourseVO,
   TransCodingStatusEnum,
 } from '@/api/course'
@@ -351,7 +345,7 @@ const asrWebSocket = () => {
   const protocol = isDev ? 'ws' : 'wss'
   const dataId =
     props.currentCourse.courseContents[currentContentIndex.value].contentId
-  const url = `${protocol}://${import.meta.env.VITE_APP_WEBSOCKET_URL}${isDev ? '' : '/sf-api'}/socket/course-study?auth=${encodeURIComponent(token)}&dataId=${dataId}&training=false`
+  const url = `${protocol}://${import.meta.env.VITE_APP_WEBSOCKET_URL}${isDev ? '' : '/sf-api'}/socket/course-study?auth=${encodeURIComponent(token)}&dataId=${dataId}`
 
   websocket.value = new WebSocket(url)
 
@@ -364,6 +358,11 @@ const asrWebSocket = () => {
     const { type, data } = JSON.parse(evt.data)
     if (type === 'error') {
       ElMessage.error(data)
+    } else if (type === 'close') {
+      ElMessageBox.confirm(`${data}`, '提示', {
+        confirmButtonText: '确定',
+        showConfirmButton: true,
+      }).then(async () => {})
     } else if (type === 'data') {
       props.currentCourse.courseContents[
         currentContentIndex.value
