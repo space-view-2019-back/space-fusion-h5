@@ -14,6 +14,8 @@ export interface DirItem {
   status: boolean
   description: string
   systemType: SystemTypeEnum
+  layoutType: LayoutTypeEnum
+  [key: string]: any
 }
 
 export interface ManageDir {

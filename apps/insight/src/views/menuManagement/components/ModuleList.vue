@@ -180,7 +180,7 @@ const emit = defineEmits([
 
 const route = useRoute()
 
-const layoutLabelMaps = {
+const layoutLabelMaps: any = {
   0: '一级菜单',
   1: 'Tab布局',
 }

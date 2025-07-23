@@ -1,138 +1,217 @@
 <template>
-  <div class="flex w-[440px] flex-col">
-    <div class="mx-3 my-2 flex h-10 items-center">
-      <span class="text-base text-(--text-primary)">模块</span>
+  <div
+    class="-ml-2 flex w-[580px] flex-col gap-2 rounded-l-2xl bg-(--fill-base) p-2"
+  >
+    <div class="mx-3 flex h-10 items-center">
+      <span class="text-base text-(--icon-primary)">菜单</span>
       <Button
         class="ml-2"
-        @click="addModule"
-        link
-        v-auth="['新增或更新模块', route]"
+        @click="addMenu"
+        circle
+        v-auth="['新增或更新菜单', route]"
       >
-        <svg-icon icon-class="plus" size="14px" color="var(--icon-primary)" />
+        <svg-icon icon-class="plus" size="14px" color="var(--text-primary)" />
       </Button>
     </div>
-    <div
-      class="module-list relative flex flex-1 flex-col gap-[16px] overflow-y-auto p-2"
-    >
+    <div class="menu-list flex flex-1 flex-col gap-4 overflow-y-auto p-2">
       <div
-        v-for="item in moduleList"
+        v-for="item in menuList"
         :key="item.id"
         :id="item.id"
-        class="relative z-10 mr-2 flex h-[96px] flex-none cursor-pointer items-center rounded-2xl hover:bg-(--fill-base)"
+        class="flex flex-none cursor-pointer items-center rounded-2xl py-2 hover:bg-(--bg-page)"
+        :class="{
+          'bg-(--bg-page)': currentMemuId === item.id,
+        }"
         @click="handleClick(item)"
       >
         <SvgUpload
           class="ml-4"
           :icon="item.icon"
-          :active="item.id === currentModuleId"
-          :disabled="!!!hasAuth('新增或更新模块', route)"
-          @select-icon="selectIcon($event, item.id)"
+          :active="item.id === currentMemuId"
+          :disabled="!!!hasAuth('新增或更新菜单', route)"
+          @select-icon="selectIcon($event, item.id!)"
         />
-
-        <div
-          class="flex h-16 flex-1 flex-col gap-[10px] px-4 text-(--text-regular)"
-        >
-          <div class="flex items-center">
-            <!-- 拖动按钮 -->
-            <Button
-              class="move-button"
-              link
-              :class="{
-                'filter-item': !hasAuth('排序', useRoute()),
-              }"
-            >
-              <svg-icon
-                icon-class="move"
-                size="14px"
-                :color="
-                  item.id === currentModuleId
-                    ? 'var(--icon-primary)'
-                    : 'var(--icon-regular)'
-                "
-              />
-            </Button>
-
+        <div class="flex flex-1 flex-col gap-[8px] px-4 text-(--icon-regular)">
+          <div class="flex h-[22px] items-center gap-1">
+            <!-- 菜单名 -->
             <EditableText
-              :disabled="!!!hasAuth('新增或更新模块', route)"
+              :disabled="!!!hasAuth('新增或更新菜单', route)"
               :isTextarea="false"
               v-model="item.name"
               :id="item.id"
               field="name"
-              class="mr-auto ml-1 w-1/2"
+              class="max-w-28"
               @save="save"
             >
               <template #default="{ text }">
                 <div
-                  class="overflow-hidden text-sm tracking-wider text-ellipsis whitespace-nowrap"
+                  class="overflow-hidden tracking-wider text-ellipsis whitespace-nowrap"
                   :class="
-                    item.id === currentModuleId
-                      ? 'text-var(--text-primary)'
-                      : 'text-var(--text-regular)'
+                    item.id === currentMemuId
+                      ? 'text-(--text-primary)'
+                      : 'text-(--text-regular)'
                   "
                 >
                   {{ text }}
                 </div>
               </template>
             </EditableText>
-            <Tooltip
-              :content="'布局方式：' + layoutLabelMaps[item.layoutType]"
-              placement="top"
-              v-auth="['新增或更新菜单', route]"
+            <!-- 地址 -->
+            <EditableText
+              :disabled="!!!hasAuth('新增或更新菜单', route)"
+              v-model="item.path"
+              :id="item.id"
+              field="path"
+              @save="save"
+              class="max-w-48"
             >
-              <Button link class="menu-btn" @click.stop="handleLayout(item)">
-                <svg-icon
-                  :icon-class="item.layoutType == 0 ? 'folder' : 'tab'"
-                  size="16px"
-                  color="var(--icon-regular)"
-                />
-              </Button>
-            </Tooltip>
-            <Popconfirm
-              title="确认删除?"
-              v-auth="['删除', route]"
-              @confirm="delConfirm(item)"
-            >
-              <template #reference>
-                <Button link class="menu-btn" @click.stop>
-                  <svg-icon icon-class="remove" size="18px" color="#fa5279" />
-                </Button>
+              <template #default="{ text }">
+                <div
+                  class="inline-block overflow-hidden rounded-lg bg-(--primary-color-9) px-[6px] py-[2px] leading-[14px] tracking-wider text-ellipsis whitespace-nowrap text-(--primary-color)"
+                >
+                  {{ text }}
+                </div>
               </template>
-            </Popconfirm>
+            </EditableText>
+            <div
+              class="ml-auto inline-flex flex-nowrap items-center justify-end gap-0.5"
+            >
+              <!-- 拖动按钮 -->
+              <Tooltip
+                content="拖动排序"
+                placement="top"
+                v-auth="['排序', route]"
+              >
+                <Button
+                  text
+                  class="menu-btn move-button"
+                  :class="{
+                    'filter-item': !hasAuth('排序', useRoute()),
+                  }"
+                >
+                  <svg-icon icon-class="move" size="14px" />
+                </Button>
+              </Tooltip>
+              <Tooltip
+                :content="'布局方式：' + layoutLabelMaps[item.layoutType]"
+                placement="top"
+                v-auth="['新增或更新菜单', route]"
+              >
+                <Button link class="menu-btn" @click.stop="handleLayout(item)">
+                  <svg-icon
+                    :icon-class="layoutTypeMaps[item.layoutType]"
+                    size="16px"
+                    color="var(--icon-regular)"
+                  />
+                </Button>
+              </Tooltip>
+              <Tooltip
+                :content="'是否公用：' + (item.pubFlag ? '公用' : '非公用')"
+                placement="top"
+                v-auth="['新增或更新菜单', route]"
+              >
+                <Button link class="menu-btn" @click.stop="handlePubFlag(item)">
+                  <svg-icon
+                    :icon-class="item.pubFlag ? 'unlock' : 'lock'"
+                    size="16px"
+                  />
+                </Button>
+              </Tooltip>
+              <Tooltip
+                :content="'菜单类型：' + funcTypeLabelMaps[item.funcType]"
+                placement="top"
+                v-auth="['新增或更新菜单', route]"
+              >
+                <Button
+                  link
+                  class="menu-btn"
+                  @click.stop="handlefuncType(item)"
+                >
+                  <svg-icon
+                    :icon-class="funcTypeTypeMaps[item.funcType]"
+                    size="16px"
+                  />
+                </Button>
+              </Tooltip>
+              <Tooltip
+                :content="'与卫星相关性：' + relatedLabelMaps[item.relatedType]"
+                placement="top"
+                v-auth="['新增或更新菜单', route]"
+              >
+                <Button
+                  text
+                  class="menu-btn"
+                  @click.stop="handleRelatedSatellite(item)"
+                >
+                  <svg-icon
+                    :icon-class="relatedTypeMaps[item.relatedType]"
+                    size="16px"
+                  />
+                </Button>
+              </Tooltip>
+              <Tooltip
+                :content="`当前状态：${item.status ? '启用' : '禁用'}`"
+                placement="top"
+                v-auth="['新增或更新菜单', route]"
+              >
+                <Button text class="menu-btn" @click.stop="handleStatus(item)">
+                  <svg-icon
+                    :icon-class="item.status ? 'open' : 'close2'"
+                    size="16px"
+                  />
+                </Button>
+              </Tooltip>
+
+              <Popconfirm
+                v-auth="['删除', route]"
+                title="确认删除?"
+                @confirm="delConfirm(item)"
+              >
+                <template #reference>
+                  <Button text class="menu-btn" @click.stop>
+                    <svg-icon icon-class="remove" size="18px" color="#ff7e78" />
+                  </Button>
+                </template>
+              </Popconfirm>
+            </div>
           </div>
+          <!-- 组件 -->
           <EditableText
+            :disabled="!!!hasAuth('新增或更新菜单', route)"
+            v-model="item.component"
+            :id="item.id"
+            field="component"
+            @save="save"
+          >
+            <template #default="{ text }">
+              <div
+                class="inline-block overflow-hidden rounded-lg bg-(--primary-color-9) px-[6px] py-[2px] leading-[14px] tracking-wider text-ellipsis whitespace-nowrap text-(--primary-color)"
+              >
+                <span class="scale-90 text-(--primary-color)">{{ text }}</span>
+              </div>
+            </template>
+          </EditableText>
+          <EditableText
+            :disabled="!!!hasAuth('新增或更新菜单', route)"
             :isTextarea="true"
             v-model="item.description"
-            :disabled="!!!hasAuth('新增或更新模块', route)"
             :id="item.id"
             field="description"
             @save="save"
           >
             <template #default="{ text }">
               <div
-                class="h-8 flex-1 overflow-auto text-xs"
+                class="h-8 flex-1 overflow-auto text-xs text-(--icon-regular)"
                 :class="
-                  item.id === currentModuleId
-                    ? 'text-var(--text-primary)'
-                    : 'text-var(--text-regular)'
+                  item.id === currentMemuId
+                    ? 'text-(--fill-blank)'
+                    : 'text-(--icon-regular)'
                 "
               >
                 {{ text }}
               </div>
             </template>
           </EditableText>
-        </div>
-      </div>
-      <div
-        class="absolute z-1 mr-2 flex h-[96px] w-[416px] rounded-2xl bg-(--fill-base) transition-all duration-300"
-        :style="{ top: `${currentModuleIndex * 112 + 8}px` }"
-      >
-        <div class="relative h-full w-full">
-          <svg-icon
-            icon-class="waterDropletArrow"
-            class="absolute top-1/2 -right-[14px] z-10 -translate-y-1/2"
-            size="22px"
-            color="var(--fill-base)"
-          />
         </div>
       </div>
     </div>
@@ -142,7 +221,7 @@
 <script lang="ts" setup>
 import Sortable from 'sortablejs'
 
-import { computed, onBeforeUnmount, onMounted, PropType, ref } from 'vue'
+import { nextTick, onBeforeUnmount, onMounted, PropType, ref, watch } from 'vue'
 
 import { useRoute } from 'vue-router'
 
@@ -155,35 +234,39 @@ import {
   Tooltip,
 } from '@monorepo/ui'
 
-import { DirItem } from '@/api/sat-basic/types/ResourceTypes'
+import { MenuItem } from '@/api/sat-basic/types/ResourceTypes'
 import { hasAuth } from '@/directive/vAuth'
 import eventbus from '@/utils/eventbus'
 
+const emit = defineEmits([
+  'handleClick',
+  'removeMenu',
+  'addMenu',
+  'updateMenu',
+  'changeSort',
+])
+
 const props = defineProps({
-  currentModuleId: {
+  currentMemuId: {
     type: String,
     default: '',
   },
-  moduleList: {
-    type: Array as PropType<DirItem[]>,
+  menuList: {
+    type: Array as PropType<MenuItem[]>,
     default: () => [],
   },
 })
 
-const emit = defineEmits([
-  'handleClick',
-  'addModule',
-  'removeModule',
-  'updateModule',
-  'changeSort',
-])
+watch(
+  () => props.menuList,
+  () => {
+    nextTick(() => {
+      initSortable()
+    })
+  }
+)
 
 const route = useRoute()
-
-const layoutLabelMaps = {
-  0: '一级菜单',
-  1: 'Tab布局',
-}
 
 /**
  * 节点拖拽
@@ -191,23 +274,21 @@ const layoutLabelMaps = {
 const sortable = ref<Sortable | null>(null)
 const initSortable = () => {
   sortable.value = Sortable.create(
-    document.querySelector('.module-list') as HTMLElement,
+    document.querySelector('.menu-list') as HTMLElement,
     {
       animation: 150,
       handle: '.move-button',
-      filter: '.filter-item',
       onEnd: (e) => {
-        console.log(e)
         // 1.位置没变化时，证明没有交换成功
         const { oldIndex, newIndex } = e
         if (oldIndex === newIndex && newIndex !== void 0) {
           return
         }
         let tarId = ''
-        if (newIndex === props.moduleList.length) {
-          tarId = props.moduleList[newIndex - 1].id
+        if (newIndex === props.menuList.length) {
+          tarId = props.menuList[newIndex - 1].id!
         } else {
-          tarId = props.moduleList[newIndex!].id
+          tarId = props.menuList[newIndex!].id!
         }
         const moveDown = e.oldIndex! < e.newIndex!
         const srcId = e.item.id
@@ -216,50 +297,147 @@ const initSortable = () => {
     }
   )
 }
+
 onMounted(() => {
   initSortable()
-  eventbus.$on('initSortableModule', initSortable)
+  eventbus.$on('initSortableMenu', initSortable)
 })
 onBeforeUnmount(() => {
-  eventbus.$off('initSortableModule')
+  eventbus.$off('initSortableMenu')
 })
 
-const currentModuleIndex = computed(() => {
-  return props.moduleList.findIndex((item) => item.id === props.currentModuleId)
-})
+const selectIcon = (svg: string, id: string) => {
+  console.log(svg, id)
+  emit('updateMenu', { id, field: 'icon', value: svg })
+}
+const addMenu = () => {
+  emit('addMenu')
+}
 
-const handleLayout = (item: DirItem) => {
-  item.layoutType = item.layoutType == 0 ? 1 : 0
-  emit('updateModule', {
+const relatedTypeMaps = {
+  0: 'forbid', // 未关联
+  1: 'satellite-related', // 卫星
+  2: 'sub-system', // 子系统
+}
+
+const relatedLabelMaps = {
+  0: '未关联',
+  1: '关联卫星',
+  2: '分系统',
+}
+
+const funcTypeLabelMaps = {
+  0: '常规菜单',
+  1: '遥测参数菜单',
+  2: '遥控指令菜单',
+  3: 'AIS菜单',
+}
+
+const funcTypeTypeMaps = {
+  0: 'normal',
+  1: 'telemetry',
+  2: 'display2',
+  3: 'boat',
+}
+
+const layoutTypeMaps = {
+  0: 'layout',
+  1: 'link',
+  2: 'menu',
+}
+
+const layoutLabelMaps = {
+  0: '布局内',
+  1: '外链',
+  2: '定制布局',
+}
+
+const save = (value: string, id: string, field?: string) => {
+  emit('updateMenu', { id, field, value })
+}
+
+const handleClick = (item: MenuItem) => {
+  emit('handleClick', item.id)
+}
+
+const handleLayout = (item: MenuItem) => {
+  item.layoutType = item.layoutType < 2 ? item.layoutType + 1 : 0
+  emit('updateMenu', {
     id: item.id,
     field: 'layoutType',
     value: item.layoutType,
   })
 }
 
-const selectIcon = (svg: string, id: string) => {
-  emit('updateModule', { id, field: 'icon', value: svg })
+const handlePubFlag = (item: MenuItem) => {
+  item.pubFlag = !item.pubFlag
+  emit('updateMenu', {
+    id: item.id,
+    field: 'pubFlag',
+    value: item.pubFlag,
+  })
 }
 
-const save = (value: string, id: string, field?: string) => {
-  emit('updateModule', { id, field, value })
+const handlefuncType = (item: MenuItem) => {
+  item.funcType = item.funcType < 3 ? item.funcType + 1 : 0
+  emit('updateMenu', {
+    id: item.id,
+    field: 'funcType',
+    value: item.funcType,
+  })
 }
 
-const handleClick = (item: any) => {
-  emit('handleClick', item.id)
+const handleRelatedSatellite = (item: MenuItem) => {
+  item.relatedType = item.relatedType < 2 ? item.relatedType + 1 : 0
+  emit('updateMenu', {
+    id: item.id,
+    field: 'relatedTypeMaps',
+    value: item.relatedType,
+  })
 }
 
-const addModule = () => {
-  emit('addModule')
+const handleStatus = (item: MenuItem) => {
+  item.status = !item.status
+  emit('updateMenu', {
+    id: item.id,
+    field: 'status',
+    value: item.status,
+  })
 }
 
-const delConfirm = (item: any) => {
-  emit('removeModule', item.id)
+const delConfirm = (item: MenuItem) => {
+  emit('removeMenu', item.id)
 }
 </script>
 
 <style lang="scss" scoped>
+:deep(.round-button) {
+  padding: 5px;
+  background-color: var(--fill-base) !important;
+  border: none !important;
+  border-radius: 50%;
+
+  &:hover {
+    background-color: var(--fill-dark) !important;
+  }
+}
+
+:deep(.move-button) {
+  padding: 2px;
+  background-color: transparent !important;
+  border: none !important;
+
+  &:hover {
+    background-color: var(--fill-dark) !important;
+  }
+}
+
 .menu-btn {
   padding: 2px;
+  margin: 0 2px;
+
+  .svg-icon {
+    color: var(--icon-regular);
+  }
 }
 </style>
