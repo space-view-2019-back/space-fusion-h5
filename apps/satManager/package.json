@@ -10,6 +10,8 @@
     "lint": "eslint . --ext .vue,.js,.jsx,.cjs,.mjs,.ts,.tsx,.cts,.mts --fix"
   },
   "dependencies": {
-    "@monorepo/ui": "workspace:*"
+    "@monorepo/ui": "workspace:*",
+    "@primeuix/themes": "^1.2.1",
+    "primevue": "^4.3.4"
   }
 }

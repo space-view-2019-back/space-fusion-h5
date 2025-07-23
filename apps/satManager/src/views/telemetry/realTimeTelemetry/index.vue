@@ -20,21 +20,21 @@
       <SplitterPanel :size="chartGroupSize" id="chart-grouping">
         <div class="h-full">
           <!-- 图表分组 -->
-          <!-- <ChartGrouping
+          <ChartGrouping
             :tableHeight="800"
             v-show="isShowCurveGroup"
             class="overflow-hidden"
             @curve-group-length="curveGroupLength"
-          /> -->
+          />
         </div>
       </SplitterPanel>
     </Splitter>
 
     <!-- 收藏 -->
-    <!-- <CollectDialog /> -->
+    <CollectDialog />
 
     <!-- 设置收藏分组弹窗 -->
-    <!-- <SetCurveGroupDialog /> -->
+    <SetCurveGroupDialog />
   </div>
 </template>
 
@@ -47,10 +47,10 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useAppStore } from '@/store/modules/app'
 import { useRealTimeTelemetryStore } from '@/store/modules/realTimeTelemetry'
 
-// import ChartGrouping from './components/ChartGrouping.vue'
-// import CollectDialog from './components/CollectDialog.vue'
+import ChartGrouping from './components/ChartGrouping.vue'
+import CollectDialog from './components/CollectDialog.vue'
 // import ConstellationParam from './components/ConstellationParam.vue'
-// import SetCurveGroupDialog from './components/SetCurveGroupDialog.vue'
+import SetCurveGroupDialog from './components/SetCurveGroupDialog.vue'
 import TelemetryFrame from './components/TelemetryFrame.vue'
 import TelemetryParameter from './components/TelemetryParameter.vue'
 import { useQueryAuthedParamGroup } from './hooks/index'
@@ -88,9 +88,6 @@ const RTTStore = useRealTimeTelemetryStore()
 
 onMounted(() => {
   app.setConstellationPageHeaderVisible(true)
-  setTimeout(() => {
-    console.log('RTTStore.currentTab: ', RTTStore.currentTab)
-  }, 1000)
 })
 onBeforeUnmount(() => {
   app.setConstellationPageHeaderVisible(false)

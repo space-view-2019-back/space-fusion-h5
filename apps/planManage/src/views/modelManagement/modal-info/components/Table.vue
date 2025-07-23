@@ -11,7 +11,13 @@
       show-overflow
     >
       <vxe-column type="seq" width="50" title="序号" />
-      <vxe-column field="code" title="型号代号" />
+      <vxe-column field="code" title="型号代号">
+        <template #default="{ row }">
+          <Tag type="success" size="small" class="model-code">
+            {{ row.code }}
+          </Tag>
+        </template>
+      </vxe-column>
       <vxe-column field="name" title="型号名称" />
       <vxe-column field="type" title="型号类别" />
       <vxe-column field="satelliteCount" title="卫星数量" />
@@ -22,6 +28,7 @@
               v-for="item in getTagUserList([row.useAccount])"
               :key="item.name"
               :type="item.type"
+              effect="plain"
             >
               {{ item.name }}
             </Tag>
@@ -35,6 +42,7 @@
               v-for="item in getTagUserList([row.projectUserId])"
               :key="item.name"
               :type="item.type"
+              effect="plain"
             >
               {{ item.name }}
             </Tag>
@@ -47,10 +55,20 @@
       <vxe-column field="5" title="操作">
         <template #default="{ row }">
           <div class="flex items-center justify-center">
-            <Button type="primary" size="small" @click="showInfo(row)">
-              详情
+            <Button
+              type="primary"
+              size="small"
+              @click="showInfo(row)"
+              class="!px-[7px]"
+            >
+              编辑
             </Button>
-            <Button type="danger" size="small" @click="deleteRow(row)">
+            <Button
+              type="danger"
+              size="small"
+              @click="deleteRow(row)"
+              class="!px-[7px]"
+            >
               删除
             </Button>
           </div>
@@ -177,7 +195,7 @@ const deleteConfirm = async () => {
 
 const showInfo = (row: getModelListApiRES) => {
   console.log(row, 'row----')
-  eventBus.$emit('baseInfoDialog', row)
+  eventBus.$emit('baseInfoDialog', { ...row })
 }
 onBeforeUnmount(() => {
   eventBus.$off('showAddBaseInfoDialog')
@@ -189,10 +207,18 @@ onBeforeUnmount(() => {
 .list {
   margin-top: 15px;
   padding: 0 16px;
+  border-radius: 12px !important;
+  border: 1px solid var(--border-dark);
   background-color: var(--fill-dark);
 
   :deep(.vxe-table--border-line) {
     border: none;
+  }
+
+  :deep(.model-code) {
+    border: 1px solid var(--tag-bg-success-8);
+    color: var(--success-color);
+    background-color: var(--tag-bg-success-9);
   }
 }
 
@@ -217,6 +243,10 @@ onBeforeUnmount(() => {
   }
   .vxe-table--scroll-y-virtual {
     display: none;
+  }
+
+  .vxe-table--body-wrapper {
+    color: var(--text-primary);
   }
 }
 </style>

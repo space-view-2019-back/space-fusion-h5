@@ -1,6 +1,6 @@
 <template>
   <div
-    class="flex h-[50px] items-center justify-between rounded-[12px] border border-(--border-dark) px-[12px] select-none"
+    class="flex h-[50px] items-center justify-between rounded-[12px] border border-(--border-dark) bg-(--fill-dark) px-[12px] select-none"
   >
     <div class="flex items-center gap-4">
       <FormLabel
@@ -9,7 +9,7 @@
         pickerLabelClass="mr-[32px]"
       >
         <Input
-          v-model="searchForm.name"
+          v-model="searchForm.code"
           style="width: 160px"
           size="small"
           clearable
@@ -37,7 +37,7 @@
         pickerLabelClass="mr-[32px]"
       >
         <SelectV2
-          v-model="searchForm.area"
+          v-model="searchForm.type"
           style="width: 160px"
           placeholder="请选择型号类别"
           clearable
@@ -45,11 +45,11 @@
           :options="[
             {
               label: '宇航',
-              value: '1',
+              value: '宇航',
             },
             {
               label: '研发',
-              value: '2',
+              value: '研发',
             },
           ]"
           size="small"
@@ -62,7 +62,7 @@
         pickerLabelClass="mr-[32px]"
       >
         <div
-          class="user-select-input !bg-(--fill-base)"
+          class="user-select-input user relative !bg-(--fill-base)"
           @click="showUserSelectFun"
         >
           <span v-if="searchForm.user">
@@ -77,6 +77,18 @@
             </Tag>
           </span>
           <span v-else class="text-(--text-placeholder)">请选择用户</span>
+
+          <div
+            class="cancel-icon absolute top-[50%] right-[10px] -translate-y-1/2 cursor-pointer"
+            @click.stop="clearUser"
+          >
+            <svg-icon
+              class="top-1 scale-[1.3]"
+              icon-class="cancel"
+              size="11px"
+              color="#8e8e8e"
+            />
+          </div>
         </div>
       </FormLabel>
 
@@ -86,7 +98,7 @@
         pickerLabelClass="mr-[32px]"
       >
         <div
-          class="user-select-input !bg-(--fill-base)"
+          class="user-select-input leader relative !bg-(--fill-base)"
           @click="showLeaderSelectFun"
         >
           <span
@@ -110,11 +122,27 @@
             </span>
           </span>
           <span v-else class="text-(--text-placeholder)">请选择项目经理</span>
+
+          <div
+            class="cancel-icon absolute top-[50%] right-[10px] -translate-y-1/2 cursor-pointer"
+            @click.stop="clearLeader"
+          >
+            <svg-icon
+              class="top-1 scale-[1.3]"
+              icon-class="cancel"
+              size="11px"
+              color="#8e8e8e"
+            />
+          </div>
         </div>
       </FormLabel>
     </div>
     <div class="flex h-[50px] items-center gap-4">
-      <Button size="small" class="w-[64px]" @click="showAddBaseInfoDialog">
+      <Button
+        size="small"
+        class="w-[64px] !rounded-[4px]"
+        @click="showAddBaseInfoDialog"
+      >
         添加
       </Button>
     </div>
@@ -174,16 +202,33 @@ const Base = useBaseStore()
 const searchForm = ref<any>({
   name: '',
   code: '',
-  area: '',
+  type: '',
   status: '',
   user: '',
   leader: '',
 })
 
+const userId = ref('')
+const leaderId = ref('')
 watch(
-  [() => searchForm.value],
+  [() => searchForm.value, () => userId.value, () => leaderId.value],
   () => {
-    eventbus.$emit('searchModel', searchForm.value)
+    console.log(userId.value, leaderId.value, 'userId.value, leaderId.value')
+
+    const data = {
+      ...searchForm.value,
+      useAccount: userId.value,
+      projectUserId: leaderId.value,
+    }
+
+    if (searchForm.value.user) {
+      delete data.user
+    }
+    if (searchForm.value.leader) {
+      delete data.leader
+    }
+
+    eventbus.$emit('searchModel', data)
   },
   {
     deep: true,
@@ -199,17 +244,20 @@ onBeforeUnmount(() => {
 })
 
 const showLeaderSelect = ref(false)
-const leaderId = ref([])
-const userId = ref('')
 const showUserSelect = ref(false)
 const selectType = ref<'user' | 'leader'>('user')
 
 const handleLeaderConfirm = (value: string) => {
   if (selectType.value === 'user') {
-    searchForm.value.user = getTagUserList([value])
+    searchForm.value.user = getTagUserList([value]).filter(
+      (item: any) => item.id
+    )
+    userId.value = value
   } else {
-    searchForm.value.leader = getTagUserList([value])
-    // searchForm.value.leader = getTagUserList(value)
+    searchForm.value.leader = getTagUserList([value]).filter(
+      (item: any) => item.id
+    )
+    leaderId.value = value
   }
   showLeaderSelect.value = false
 }
@@ -240,6 +288,16 @@ const showAddBaseInfoDialog = () => {
 onBeforeUnmount(() => {
   eventbus.$off('showAddBaseInfoDialog')
 })
+
+const clearLeader = () => {
+  searchForm.value.leader = ''
+  leaderId.value = ''
+}
+
+const clearUser = () => {
+  searchForm.value.user = ''
+  userId.value = ''
+}
 </script>
 
 <style scoped lang="scss">
@@ -259,5 +317,41 @@ onBeforeUnmount(() => {
   padding: 0 6px;
   display: flex;
   align-items: center;
+
+  &.user {
+    .cancel-icon {
+      display: none;
+    }
+
+    &:hover {
+      .cancel-icon {
+        display: block;
+
+        &:hover {
+          :deep(use) {
+            fill: var(--text-primary);
+          }
+        }
+      }
+    }
+  }
+
+  &.leader {
+    .cancel-icon {
+      display: none;
+    }
+
+    &:hover {
+      .cancel-icon {
+        display: block;
+
+        &:hover {
+          :deep(use) {
+            fill: var(--text-primary);
+          }
+        }
+      }
+    }
+  }
 }
 </style>

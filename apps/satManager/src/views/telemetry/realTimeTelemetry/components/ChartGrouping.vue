@@ -1,82 +1,73 @@
 <template>
   <div
-    class="chart-grouping rounded-xl"
+    class="chart-grouping rounded-xl bg-(--fill-base)"
     :style="{ height: height + 33 + 'px' }"
   >
     <Tabs
-      :value="currentTab"
-      @update:value="updateValue"
+      v-model="currentTab"
       scrollable
       v-if="curveGroupTab && curveGroupTab.length"
+      @tab-change="updateValue"
+      @tab-remove="removeCurve"
     >
-      <TabList>
-        <Tab :value="item.v" v-for="item in curveGroupTab" :key="item.v">
-          <span class="font-normal text-white">
-            {{ item.l || item.paraName }}
+      <TabPane
+        v-for="item in curveGroupTab"
+        :key="item.v"
+        :label="item.l || item.paraName"
+        :name="item.l || item.paraName"
+      ></TabPane>
+    </Tabs>
+    <div
+      class="chart-list overflow-auto bg-(--bg-page)"
+      id="chart-list"
+      :style="{ height: height + 'px' }"
+    >
+      <div
+        v-for="param in curveGroup"
+        :key="param.id"
+        class="base-border chart-item relative rounded-xl"
+        @mousemove="mousemove(param)"
+      >
+        <div class="tool flex items-center select-none">
+          <span class="drag flex items-center justify-center py-[2px]">
+            <svg-icon
+              class="top-1"
+              icon-class="drag-2"
+              size="11px"
+              color="#8e8e8e"
+            />
           </span>
           <span
-            class="clear ml-2 cursor-pointer text-white"
-            @click.stop="removeCurve(item)"
+            @click="downloadChart(param)"
+            class="flex items-center justify-center py-[2px]"
           >
-            ×
+            <svg-icon
+              class="top-1 scale-75"
+              icon-class="down"
+              size="11px"
+              color="#8e8e8e"
+            />
           </span>
-        </Tab>
-      </TabList>
-      <TabPanels class="rounded-b-xl">
-        <div
-          class="chart-list overflow-auto"
-          id="chart-list"
-          :style="{ height: height + 'px' }"
-        >
-          <div
-            v-for="param in curveGroup"
-            :key="param.id"
-            class="base-border chart-item relative rounded-xl"
-            @mousemove="mousemove(param)"
+          <span
+            class="flex items-center justify-center py-[2px]"
+            @click="removeChart(param)"
           >
-            <div class="tool flex items-center select-none">
-              <span class="drag flex items-center justify-center py-[2px]">
-                <svg-icon
-                  class="top-1"
-                  icon-class="drag-2"
-                  size="11px"
-                  color="#8e8e8e"
-                />
-              </span>
-              <span
-                @click="downloadChart(param)"
-                class="flex items-center justify-center py-[2px]"
-              >
-                <svg-icon
-                  class="top-1 scale-75"
-                  icon-class="down"
-                  size="11px"
-                  color="#8e8e8e"
-                />
-              </span>
-              <span
-                class="flex items-center justify-center py-[2px]"
-                @click="removeChart(param)"
-              >
-                <svg-icon
-                  class="top-1 scale-[1.3]"
-                  icon-class="cancel"
-                  size="11px"
-                  color="#8e8e8e"
-                />
-              </span>
-            </div>
-            <div :id="param.id" style="height: 224px" class="chart"></div>
-          </div>
+            <svg-icon
+              class="top-1 scale-[1.3]"
+              icon-class="cancel"
+              size="11px"
+              color="#8e8e8e"
+            />
+          </span>
         </div>
-      </TabPanels>
-    </Tabs>
+        <div :id="param.id" style="height: 224px" class="chart"></div>
+      </div>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import * as echarts from 'echarts'
-import { Tab, TabList, TabPanels, Tabs } from 'primevue'
 
 import {
   computed,
@@ -89,6 +80,15 @@ import {
 } from 'vue'
 
 import { SvgIcon } from '@monorepo/svgIcon'
+import {
+  Button,
+  Cascader,
+  Checkbox,
+  Dialog,
+  Input,
+  TabPane,
+  Tabs,
+} from '@monorepo/ui'
 
 import { queryHistoryTelemetryApi } from '@/api/sat-telemetry/TelemetryFrameModel'
 import { useAppStore } from '@/store/modules/app'
@@ -134,7 +134,7 @@ const removeChart = (param: any) => {
  * 重绘
  */
 let timer = 0
-const changeChartList = (type: string) => {
+const changeChartList = () => {
   disposeChart()
   clearTimeout(timer)
   timer = setTimeout(() => {
@@ -156,7 +156,7 @@ const lastTelemetryPlanId = computed(() => {
 })
 
 watch([() => lastTelemetryPlanId.value], () => {
-  changeChartList('lastTelemetryPlanId.value')
+  changeChartList()
 })
 
 const getChartDataMap = async () => {
@@ -193,7 +193,7 @@ const getChartDataMap = async () => {
 }
 
 watch([() => currentTab.value], () => {
-  changeChartList('currentTab.value')
+  changeChartList()
   setSortable()
 })
 
@@ -215,7 +215,7 @@ const initChart = async (param: any) => {
       const base = title.length < 15 ? 2 : 1.5
       chartsMap.value[domId] = markRaw(echarts.init(dom))
       const option = {
-        backgroundColor: '#1c1e23',
+        backgroundColor: 'var(--fill-dark)',
         color: [
           '#fac858',
           '#91cc75',
@@ -542,7 +542,7 @@ watch(
     if (!currentTab.value) {
       currentTab.value = curveGroupTab.value[0]?.v
     }
-    changeChartList('curveGroupTab.value')
+    changeChartList()
     Emits('curveGroupLength', curveGroupTab.value.length)
   },
   { deep: true }
@@ -604,7 +604,7 @@ onMounted(() => {
   }
   containerChanges()
   EventBus.$on('changeGroupLength', () => {
-    changeChartList('changeGroupLength')
+    changeChartList()
   })
 })
 onBeforeUnmount(() => {
@@ -624,6 +624,7 @@ onBeforeUnmount(() => {
 .chart-grouping {
   width: 100%;
   border-top: 0;
+  border: 1px solid var(--border-dark);
 
   .p-tabpanels {
     padding: 0;

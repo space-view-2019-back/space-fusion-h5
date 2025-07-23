@@ -14,6 +14,7 @@
     :placeholder="placeholder"
     :start-placeholder="startPlaceholder"
     :end-placeholder="endPlaceholder"
+    :size="size"
     @change="handleChange"
     @blur="handleBlur"
     @focus="handleFocus"
@@ -117,6 +118,7 @@ type Props = Partial<DatePickerProps> & {
   readonly?: boolean
   editable?: boolean
   label?: string
+  size?: 'default' | 'small'
   pickerLabelClass?: string
 }
 
@@ -132,6 +134,7 @@ const props = withDefaults(defineProps<Props>(), {
   startPlaceholder: '开始时间',
   endPlaceholder: '结束时间',
   editable: false,
+  size: 'default',
 })
 
 const emits = defineEmits<{

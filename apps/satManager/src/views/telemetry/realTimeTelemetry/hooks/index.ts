@@ -164,8 +164,8 @@ export const useSatelliteParam = () => {
   }
 
   // 删除参数
-  const removeParam = (data: any) => {
-    const target = satelliteParamList.value.find((i) => i.value == data.value)
+  const removeParam = (targetKey: any) => {
+    const target = satelliteParamList.value.find((i) => i.value == targetKey)
     if (target) {
       target.check = false
     }
@@ -206,8 +206,8 @@ export const useSatelliteParam = () => {
   // 切换卫星删除所有已选参数
   watch([() => app.satellite?.id], () => {
     RTTStore.removeParamAll()
-    RTTStore.initUserSelectParam()
-    setPackNodes()
+    // RTTStore.initUserSelectParam()
+    // setPackNodes()
   })
 
   return {

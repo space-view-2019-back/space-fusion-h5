@@ -16,4 +16,5 @@ export * from './modules/permission'
 export * from './modules/project'
 export * from './modules/dataQuery'
 export * from './modules/realTimeTelemetry'
+export * from './modules/paramQuery'
 export { store }

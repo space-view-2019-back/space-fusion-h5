@@ -5,7 +5,14 @@
     "module": "ESNext",
     "lib": ["ES2020", "DOM", "DOM.Iterable"],
     "skipLibCheck": true,
-
+    "paths": {
+      "@monorepo/auth": ["packages/auth"],
+      "@monorepo/utils": ["utils"],
+      "@monorepo/ui": ["packages/ui"],
+      "@monorepo/svgIcon": ["packages/svgIcon"],
+      "@oa/*": ["apps/oa/src/*"],
+      "@planManage/*": ["apps/planManage/src/*"]
+    },
     /* Bundler mode */
     "moduleResolution": "bundler",
     "allowImportingTsExtensions": true,

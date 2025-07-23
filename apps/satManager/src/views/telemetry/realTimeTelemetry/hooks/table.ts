@@ -101,8 +101,12 @@ export const useTableSocket = () => {
     return RTTStore.packNodes[RTTStore.currentTab]
   })
 
+  let timer: any = 0
   watch([() => RTTStore.currentTab], () => {
-    reconnectSocket()
+    clearTimeout(timer)
+    timer = setTimeout(() => {
+      reconnectSocket()
+    }, 300)
   })
 
   // 重连socket
@@ -123,7 +127,6 @@ export const useTableSocket = () => {
         data.type = MessageType.Parameter
       }
 
-      console.log('连接数据推送: ', data)
       webSocket.value?.sendMessage(data)
     }
   }
@@ -134,6 +137,7 @@ export const useTableSocket = () => {
       return
     }
     console.log(data, '数据接收')
+
     switch (RTTStore.packType) {
       case 'user':
         RTTStore.setWebSocketData({

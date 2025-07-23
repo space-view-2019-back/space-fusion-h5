@@ -1,6 +1,6 @@
 <template>
   <div>
-    <CustomDialog
+    <BaseDialog
       v-model:visible="visible"
       modal
       title="曲线分组 "
@@ -14,64 +14,32 @@
       ]"
       @confirm="submit"
     >
-      <div class="from p-3 px-10">
-        <div
-          class="h-[80px] border-b-[1px] border-[#36363A] text-[18px] leading-[80px] text-[#E7EFF9] text-[520]"
-        >
-          分组条件
-        </div>
+      <div class="from px-[48px] pt-[20px] pb-[30px]">
+        <CustomFormItem
+          v-model="collect"
+          label="组名"
+          :required="true"
+          form-type="select"
+          filterable
+          allow-create
+          showType="dialog"
+          :options="options"
+        />
 
-        <div
-          class="h-[80px] border-b-[1px] border-[#36363A] text-[18px] leading-[80px]"
-        >
-          <FormItem
-            width="70px"
-            offset="8"
-            label="组名"
-            :required="true"
-            formType="select"
-            inputWidth="288px"
-            labelClassName="label"
-            formTypeClassName="h-[36px] "
-            class="add-group-name mb-[12px]"
-            containerClass="justify-between"
-            :addTag="true"
-            :rounded="true"
-            :options="options"
-            v-model="collect"
-            :ref="(el) => setSelectComponent(el, '组名')"
-          />
-        </div>
-
-        <div
-          class="visible-type flex h-[80px] items-center border-b-[1px] border-[#36363A] text-[18px]"
-        >
-          <FormItem
-            label="可见范围"
-            offset="8"
-            width="60px"
-            labelClassName="label"
-            form-type="RadioButton"
-            containerClass="justify-between w-full"
-            v-model="visibleType"
-            :radioButton="[
-              {
-                label: '私人可见',
-                value: '0',
-              },
-              // {
-              //   label: '公开可见',
-              //   value: '1',
-              // },
-              // {
-              //   label: '指定人可见',
-              //   value: '2',
-              // },
-            ]"
-          />
-        </div>
+        <CustomFormItem
+          v-model="visibleType"
+          label="可见范围"
+          form-type="radio"
+          showType="dialog"
+          :options="[
+            {
+              label: '私人可见',
+              value: '0',
+            },
+          ]"
+        />
       </div>
-    </CustomDialog>
+    </BaseDialog>
   </div>
 </template>
 
@@ -79,7 +47,9 @@
 // import CustomSelect from '@/components/CustomSelect/index.vue'
 import { computed, onBeforeMount, onBeforeUnmount, ref, watch } from 'vue'
 
-import { useFormItem } from '@/hooks/FormItem'
+import { BaseDialog, Button, CustomFormItem, Form, Input } from '@monorepo/ui'
+
+// import { useFormItem } from '@/hooks/FormItem'
 import { useAppStore } from '@/store/modules/app'
 import { useRealTimeTelemetryStore } from '@/store/modules/realTimeTelemetry'
 import Bus from '@/utils/eventbus'
@@ -90,11 +60,11 @@ const app = useAppStore()
 const visible = ref(false)
 watch([() => visible.value], () => {
   if (!visible.value) {
-    collect.value = { label: '默认当前分组', id: 'default' }
+    collect.value = 'default'
   }
 })
 
-const collect = ref({ label: '默认当前分组', id: 'default' })
+const collect = ref('default')
 const visibleType = ref('0')
 
 const options = computed(() => {
@@ -102,18 +72,16 @@ const options = computed(() => {
   return [
     {
       label: '默认当前分组',
-      id: 'default',
+      value: 'default',
     },
     ...localParams.map((item: any) => {
       return {
         label: item.l,
-        id: item.v,
+        value: item.v,
       }
     }),
   ]
 })
-
-const { setSelectComponent, validateForm } = useFormItem()
 
 const currentRow = ref<any>()
 onBeforeMount(() => {
@@ -133,9 +101,14 @@ const clone = () => {
 
 const submit = () => {
   if (!app.satellite?.id) return
-  let label = collect.value
+  let label = options.value.find((i) => i.value == collect.value)?.label || ''
 
-  if (collect.value.id == 'default') {
+  // 新增时，label为空，则使用value
+  if (!label && collect.value) {
+    label = collect.value
+  }
+
+  if (collect.value == 'default') {
     if (RTTStore.packType != 'system') {
       const pack = app.satelliteParamList.find(
         (i) => i.v == (currentRow.value.packageId || currentRow.value.k)
@@ -168,6 +141,13 @@ const submit = () => {
     .p-dialog-title {
       font-size: 16px;
     }
+  }
+}
+
+:deep(.left-container) {
+  background-color: var(--fill-light) !important;
+  .left-tabs {
+    background-color: var(--fill-light) !important;
   }
 }
 </style>

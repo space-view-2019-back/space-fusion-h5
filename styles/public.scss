@@ -158,14 +158,19 @@ div:focus {
     font-size: 20px;
     color: #fff;
     content: ' ';
-    background-color: #fff;
-    border: 1px solid red !important;
-    mask-image: url('../apps/oa/src/assets/icons/loading.svg');
-    mask-repeat: no-repeat;
-    mask-position: center;
-    mask-size: contain;
+    background-image: url('../apps/oa/src/assets/icons/loading2.svg');
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
     transform: translate(-50%, -50%);
     animation: spin3 1s linear infinite;
+  }
+}
+.dark {
+  .use-vxe-loading {
+    &::before {
+      background-image: url('../apps/oa/src/assets/icons/loading.svg') !important;
+    }
   }
 }
 

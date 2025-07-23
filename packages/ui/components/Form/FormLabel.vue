@@ -64,6 +64,7 @@ const props = withDefaults(defineProps<Props>(), {})
   :deep(.el-select__wrapper) {
     box-shadow: none !important;
     // background-color: var(--fill-base);
+    height: 100%;
     border-top-left-radius: 0px;
     border-bottom-left-radius: 0px;
     border: 1px solid var(--form-border);

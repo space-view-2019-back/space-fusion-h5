@@ -22,6 +22,8 @@ export interface ParamAssignInfo {
   atv: number
   paraName?: string
   label?: string
+  data?: any
+  checked?: boolean
 }
 export interface PackParam {
   l: string

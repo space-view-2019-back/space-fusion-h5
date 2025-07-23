@@ -12,83 +12,107 @@
     >
       <vxe-column type="seq" width="50" title="序号" />
 
-      <vxe-column field="code" title="型号代号" sortable min-width="160">
-        <template #default="scope">
-          <span>{{ scope.row.code }}</span>
-        </template>
-      </vxe-column>
-      <vxe-column field="name" title="型号名称" sortable min-width="160">
-        <template #default="scope">
-          <span>{{ scope.row.name }}</span>
-        </template>
-      </vxe-column>
-      <vxe-column field="satelliteCount" title="数量" sortable min-width="80" />
-      <vxe-column field="useAccount" title="用户" min-width="120" />
-      <vxe-column title="所属领域" min-width="120">
-        <template #default="scope">
-          <span>{{ getAreaName(scope.row.area) }}</span>
-        </template>
-      </vxe-column>
+      <vxe-column field="planContent" title="计划内容" min-width="120" />
       <vxe-column
-        field="launchOutFactoryTime"
-        title="计划出厂时间"
-        sortable
-        min-width="180"
-      />
-      <vxe-column
-        field="launchPlanTime"
-        sortable
-        title="发射时间"
-        min-width="180"
-      />
-      <vxe-column
-        field="applyStatus"
-        title="校审状态"
+        title="完成形式"
+        field="completionFormat"
         min-width="100"
-        fixed="right"
-      >
+      ></vxe-column>
+      <vxe-column field="createdBy" title="创建人" width="100">
         <template #default="{ row }">
-          <div>
-            <Tag :label="getApplyStatus(row.applyStatus)" />
+          <div class="flex items-center justify-center">
+            <Tag
+              v-for="item in getTagUserList([row.createdBy])"
+              :key="item.id"
+              :type="item.type"
+              effect="plain"
+              size="small"
+            >
+              {{ item.name }}
+            </Tag>
           </div>
         </template>
       </vxe-column>
+      <vxe-column field="responsiblePersonId" title="责任人" width="100">
+        <template #default="{ row }">
+          <div class="flex items-center justify-center">
+            <Tag
+              v-for="item in getTagUserList([row.responsiblePersonId])"
+              :key="item.id"
+              :type="item.type"
+              effect="plain"
+            >
+              {{ item.name }}
+            </Tag>
+          </div>
+        </template>
+      </vxe-column>
+      <vxe-column field="status" title="计划状态" width="100">
+        <template #default="scope">
+          <div class="flex items-center justify-center">
+            <Tag
+              :type="
+                CompletionFormatTag[scope.row.status as keyof CompletionFormat]
+                  .type
+              "
+            >
+              {{
+                CompletionFormatTag[scope.row.status as keyof CompletionFormat]
+                  .text
+              }}
+            </Tag>
+          </div>
+        </template>
+      </vxe-column>
+      <vxe-column field="startDate" sortable title="计划开始时间" width="140" />
+      <vxe-column
+        field="endDate"
+        title="计划结束时间"
+        width="140"
+        fixed="right"
+      ></vxe-column>
+
       <vxe-column
         field="applyInfoList"
-        title="校审责任人"
-        min-width="220"
+        title="完成校对人"
+        width="220"
         fixed="right"
       >
         <template #default="{ row }">
-          <ScrollBox
-            center="center"
-            v-if="row.applyInfoList && row.applyInfoList.length"
-          >
+          <div class="flex items-center justify-center">
             <Tag
-              v-for="item in row.applyInfoList"
+              v-for="item in getTagUserList([row.completionApproveId])"
               :key="item.id"
-              :label="getUserName(item.userId)"
-              :color-value="item.handleApplyStatus"
-              style="margin-bottom: 5px"
-            />
-          </ScrollBox>
-          <div v-else style="width: 100%">-</div>
+              :type="item.type"
+              effect="plain"
+              size="small"
+            >
+              {{ item.name }}
+            </Tag>
+          </div>
         </template>
       </vxe-column>
-      <vxe-column field="operate" title="操作" min-width="100" fixed="right">
+      <vxe-column field="operate" title="操作" width="180" fixed="right">
         <template #default="{ row }">
           <div>
-            <el-button type="primary" link @click="showInfo(row)">
-              <b>详情</b>
-            </el-button>
+            <Button type="primary" link @click="showInfo(row)">详情</Button>
           </div>
         </template>
       </vxe-column>
     </vxe-table>
+
+    <CompleteDialog v-model:visible="showCompleteDialog" />
+    <ContractDialog
+      v-model:visible="showContractDialog"
+      showType="add"
+      :FormComponent="ContractForm"
+      :planType="PlanTypeNode.CONTRACT"
+    ></ContractDialog>
   </div>
 </template>
 
 <script lang="ts" setup>
+import eventbus from '@planManage/utils/eventbus'
 import { useElementSize } from '@vueuse/core'
 import { VxeTablePropTypes } from 'vxe-table'
 import { VxeTableInstance, VxeToolbarInstance } from 'vxe-table'
@@ -110,17 +134,26 @@ import {
   UserSelect,
 } from '@monorepo/ui'
 
+import CompleteDialog from '@/components/CompleteDialog.vue'
 import ScrollBox from '@/components/ScrollBox.vue'
 
+import { getPlanListApi, GetPlanListApiData } from '@/api/contract'
 import { showApplyDetailApi } from '@/api/model/index'
+import { getTagUserList } from '@/hooks'
 import { useBaseData } from '@/store/modules/base'
 import EventBus from '@/utils/eventbus'
+
+import { CompletionFormat, CompletionFormatTag, PlanTypeNode } from '../../enum'
+import ContractDialog from './ContractDialog.vue'
+import ContractForm from './ContractForm.vue'
 
 const emit = defineEmits(['showInfo'])
 const { options } = useBaseData()
 const loading = ref(false)
 const tableRef = ref<HTMLElement>()
 const { height } = useElementSize(tableRef)
+const showCompleteDialog = ref(false)
+const showContractDialog = ref(false)
 
 interface RowVO {
   id: number
@@ -132,11 +165,6 @@ interface RowVO {
   applyInfoList: any
 }
 
-const getApplyStatus = (status: number) => {
-  return options.applyStatusOptions.find((item) => item.value == String(status))
-    ?.label
-}
-
 /**
  * 表格对齐方式
  */
@@ -146,71 +174,45 @@ const allAlign = ref<VxeTablePropTypes.Align>('center')
  * 表格
  */
 const modelInfoTable = ref<VxeTableInstance>()
-/**
- * 获取高度
- */
-
-/**
- * 展示详情
- */
-const showInfo = async (row: RowVO) => {
-  const res = await showApplyDetailApi(String(row.id))
-  if (res.success) {
-    // Object.keys(res.info).forEach((key: string) => {
-    //   res.info[key] = res.info[key]
-    // })
-    //   if (row.applyInfoList) {
-    //     emit('showInfo', {
-    //       ...row,
-    //       applyInfoList: res.info,
-    //       modelApplyList: row.applyInfoList,
-    //       applyCode: row.applyInfoList[0]?.applyCode,
-    //       handleApplyStatus: row.applyInfoList[0]?.handleApplyStatus,
-    //     })
-    //     return
-    //   }
-    //   emit('showInfo', {
-    //     ...row,
-    //     applyInfoList: res.info,
-    //   })
-  }
-}
-
-/**
- * 获取领域名称
- */
-const getAreaName = (area: number) => {
-  return options.areaOptions.find((item) => item.value == String(area))?.label
-}
-
-/**
- * 获取用户名称
- */
-const getUserName = (userId: number) => {
-  return options.userList.find((item) => item.value == String(userId))?.label
-}
 
 /**
  * 表格数据
  */
-const tableData = ref<RowVO[]>([])
+const tableData = ref<any[]>([])
 EventBus.$on('modelList', async (data: RowVO[]) => {
   tableData.value = data
 })
 
-/**
- * 表格loading
- */
-EventBus.$on('loading', (flag: boolean) => (loading.value = flag))
+const getTableData = async () => {
+  const res = await getPlanListApi(searchModel.value)
+
+  tableData.value = res.info.records as any[]
+
+  console.log(tableData.value, 'tableData')
+}
+
+const showInfo = (row: any) => {
+  console.log(row, 'row')
+  eventbus.$emit('showContractInfo', row)
+}
+
+const searchModel = ref<GetPlanListApiData>({})
+EventBus.$on('searchModel', (data: GetPlanListApiData) => {
+  searchModel.value = data
+  getTableData()
+})
 onBeforeUnmount(() => {
+  EventBus.$off('searchModel')
   EventBus.$off('modelList')
-  EventBus.$off('loading')
 })
 </script>
 
 <style scoped lang="scss">
 .list {
   margin-top: 15px;
+  padding: 0 16px;
+  border-radius: 12px !important;
+  background-color: var(--fill-dark);
 
   :deep(.vxe-table--border-line) {
     border: none;
@@ -256,7 +258,7 @@ onBeforeUnmount(() => {
 
   .vxe-table--header-wrapper {
     margin: 0 auto;
-    width: calc(100% - 32px);
+    // width: calc(100% - 32px);
     border-top-left-radius: 12px !important;
     border-top-right-radius: 12px !important;
   }

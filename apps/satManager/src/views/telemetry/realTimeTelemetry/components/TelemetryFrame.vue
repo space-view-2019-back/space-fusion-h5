@@ -1,10 +1,10 @@
 <template>
   <div
-    class="chart telemetry-frame rounded-[12px] p-3 pb-0"
+    class="chart telemetry-frame rounded-[12px] p-[10px] pb-0"
     id="telemetry-frame"
     ref="telemetryFrameRef"
   >
-    <div class="telemetry-frame-info mb-[8px] flex justify-between">
+    <div class="telemetry-frame-info mb-[4px] flex justify-between">
       <div>
         <Button
           labelClassName="text-[10px]"
@@ -16,14 +16,16 @@
       </div>
       <div>
         <Button
-          :label="timeDesc"
           labelClassName="text-[10px]"
           class="plan"
           size="small"
-        />
+          :type="timeDesc === '正在过境' ? 'success' : ''"
+        >
+          {{ timeDesc }}
+        </Button>
       </div>
       <div>
-        <Button labelClassName="text-[10px]" size="small">TCP管理</Button>
+        <!-- <Button labelClassName="text-[10px]" size="small">TCP管理</Button> -->
         <Button labelClassName="text-[10px]" size="small">
           寰宇喀什7.3米站
         </Button>
@@ -31,7 +33,7 @@
     </div>
 
     <div
-      class="header mt-[8px] flex items-center justify-between"
+      class="header mt-[4px] flex items-center justify-between"
       v-if="lastTelemetryPlan"
     >
       <div class="time time-start text-xxxs">
@@ -41,11 +43,14 @@
         {{ lastTelemetryPlan.scheduledEndTime }}
       </div>
     </div>
-    <ProgressBar
+    <Progress
       class="progress-bar"
-      :value="getPercentage"
-      :showValue="false"
-    />
+      :percentage="getPercentage"
+      :format="formatPercentage"
+      :status="timeDesc === '正在过境' ? 'success' : ''"
+    >
+      <div class="text-xs">{{ getPercentage }}%</div>
+    </Progress>
 
     <div class="relative h-full">
       <div id="chart"></div>
@@ -62,12 +67,12 @@
       </div>
     </div>
 
-    <!-- <WebSocket
+    <WebSocket
       ref="webSocket"
       :pageName="'[实时遥测帧]'"
       @reconnect="reconnectSocket"
       @on-w-s-message="onWSMessage"
-    /> -->
+    />
   </div>
 </template>
 
@@ -92,6 +97,7 @@ import {
   Button,
   EditableText,
   Popconfirm,
+  Progress,
   SvgUpload,
   Tooltip,
 } from '@monorepo/ui'
@@ -572,6 +578,10 @@ const getLastTelemetryPlan = async () => {
   }
 }
 
+const formatPercentage = (percentage: number) => {
+  return `${percentage}%`
+}
+
 /**
  * 移动dataZoom
  */
@@ -771,8 +781,8 @@ function minutesFromNow(dateTimeString: string) {
   }
 
   #chart {
-    height: calc(100% - 58px);
-    margin-top: 10px;
+    height: calc(100% - 65px);
+    margin-top: 4px;
   }
 
   .down-img {
