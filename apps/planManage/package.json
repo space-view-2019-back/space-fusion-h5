@@ -1,5 +1,5 @@
 {
-  "name": "@monorepo/template-app",
+  "name": "@monorepo/plan-manage",
   "private": true,
   "version": "1.0.0",
   "type": "module",
