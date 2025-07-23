@@ -2,20 +2,18 @@ import Sortable from 'sortablejs'
 
 import {
   computed,
+  nextTick,
   onBeforeMount,
   onBeforeUnmount,
   onMounted,
   ref,
   watch,
-  nextTick,
 } from 'vue'
 
 import { useAppStore } from '@/store/modules/app'
 import { useRealTimeTelemetryStore } from '@/store/modules/realTimeTelemetry'
 import Bus from '@/utils/eventbus'
 import { getUUID } from '@/utils/globalFunction'
-
-import { getElementByText } from '../../hooks/index'
 
 export const useChartGrouping = () => {
   const RTTStore = useRealTimeTelemetryStore()
@@ -52,21 +50,7 @@ export const useChartGrouping = () => {
     restActiveTab()
   }
 
-  const restActiveTab = () => {
-    // 修复组件-tags删除后前标签后滑块不滚动的异常
-    setTimeout(() => {
-      const activeDom: any = getElementByText(
-        '.chart-grouping .p-tablist-tab-list button span',
-        currentTab.value
-      )
-      const activeSpan: any = document.querySelector(
-        '.chart-grouping .p-tablist-tab-list .p-tablist-active-bar'
-      )
-      if (activeSpan) {
-        activeSpan.style.left = activeDom?.parentNode?.offsetLeft + 'px'
-      }
-    }, 1)
-  }
+  const restActiveTab = () => {}
   onBeforeMount(() => {
     Bus.$on('restActiveTab', () => {
       // 移除后，选中第一个
