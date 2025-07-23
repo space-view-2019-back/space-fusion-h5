@@ -139,13 +139,13 @@
       <div class="px-3" v-if="showPagerMain">
         <div class="ConstellationPageHeader-satellite-list flex">
           <div class="left-label">
-            <span class="base-text-color text-base">星座</span>
+            <span class="text-sm">星座</span>
           </div>
           <div
             class="right-choices ml-3 flex flex-auto flex-wrap items-center px-3"
           >
             <p
-              class="satellite base-text-color my-3 mr-6 h-7 cursor-pointer rounded text-center text-xs leading-7 select-none"
+              class="satellite my-3 mr-6 h-7 cursor-pointer rounded text-center text-xs leading-7 select-none"
               v-for="item in Object.keys(satelliteGroup)"
               :key="item"
               @click="setCurrentConstellation(item)"
@@ -162,14 +162,14 @@
       <div class="px-3" v-if="showPagerMain">
         <div class="ConstellationPageHeader-satellite-list flex">
           <div class="left-label select-none">
-            <span class="base-text-color text-base">卫星</span>
+            <span class="text-sm">卫星</span>
           </div>
           <div
             class="right-choices ml-3 flex flex-auto flex-wrap items-center px-3"
             v-auto-animate
           >
             <p
-              class="satellite base-text-color my-3 mr-6 h-7 cursor-pointer rounded text-center text-xs leading-7 select-none"
+              class="satellite my-3 mr-6 h-7 cursor-pointer rounded text-center text-xs leading-7 select-none"
               v-for="item in satelliteGroup[currentConstellation.constellation]"
               :key="item.id"
               :class="{
@@ -388,6 +388,7 @@ watch(
     min-width: 91px;
     padding-top: 18px;
     padding-bottom: 18px;
+    text-align: center;
   }
 
   .satellite {
@@ -398,12 +399,12 @@ watch(
     padding: 14px 16px;
 
     &:hover {
-      background-color: var(--fill-dark);
+      background-color: var(--primary-color-9);
     }
   }
 
   .active-satellite {
-    color: var(--text-primary);
+    color: var(--text-white);
     background-color: var(--primary-color) !important;
   }
 }
