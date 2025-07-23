@@ -252,6 +252,9 @@ onMounted(() => {
     _visible.value = true
   })
 })
+onBeforeUnmount(() => {
+  eventbus.$off('editContract')
+})
 </script>
 
 <style scoped lang="scss">

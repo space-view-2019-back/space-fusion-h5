@@ -65,6 +65,7 @@
                 text
                 class="!p-[5px]"
                 @click="handlePush(row)"
+                v-tippy="'添加考试'"
               >
                 <el-icon
                   class="rotate-[44deg]"
@@ -81,6 +82,7 @@
                 text
                 class="!p-[5px]"
                 @click="handleEdit(row)"
+                v-tippy="'编辑'"
               >
                 <svg-icon
                   icon-class="edit"
@@ -96,6 +98,7 @@
                 :active-value="1"
                 :inactive-value="0"
                 @change="handleStatus(row)"
+                v-tippy="'状态'"
               />
 
               <Button
@@ -104,6 +107,7 @@
                 text
                 class="!p-[5px]"
                 @click="handleDelete(row)"
+                v-tippy="'删除'"
               >
                 <svg-icon
                   icon-class="remove"
@@ -230,11 +234,6 @@ const deleteTestPaper = async () => {
 const handleEdit = (row: any) => {
   eventbus.$emit('editTestPaper', row)
 }
-
-onBeforeUnmount(() => {
-  eventbus.$off('editTestPaper')
-  eventbus.$off('pushTestPaper')
-})
 
 const pushTestPaperDialogVisible = ref(false)
 const handlePush = (row: any) => {

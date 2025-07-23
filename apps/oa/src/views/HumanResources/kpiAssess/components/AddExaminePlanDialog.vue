@@ -381,6 +381,9 @@ onMounted(() => {
     stepsActive.value = 0
   })
 })
+onBeforeUnmount(() => {
+  eventbus.$off('editExaminePlan')
+})
 </script>
 
 <style scoped lang="scss">

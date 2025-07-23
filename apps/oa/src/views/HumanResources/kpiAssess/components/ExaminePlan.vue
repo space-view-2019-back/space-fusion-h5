@@ -523,10 +523,6 @@ const handleEdit = (row: any, type: 'add' | 'edit' | 'view') => {
     ownerIds: JSON.stringify(ownerIds),
   })
 }
-onBeforeUnmount(() => {
-  eventbus.$off('editExaminePlan')
-  eventbus.$off('statisticsDialog')
-})
 
 const questionBank = ref()
 const handleAddQuestion = (row: any) => {

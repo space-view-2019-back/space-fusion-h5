@@ -802,6 +802,9 @@ onMounted(() => {
     console.log(classifyList.value, 'classifyList----')
   })
 })
+onBeforeUnmount(() => {
+  eventbus.$off('editIndicator')
+})
 </script>
 
 <style scoped lang="scss">

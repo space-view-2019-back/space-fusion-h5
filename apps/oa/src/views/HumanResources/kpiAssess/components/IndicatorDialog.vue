@@ -330,6 +330,9 @@ onMounted(() => {
     _visible.value = true
   })
 })
+onBeforeUnmount(() => {
+  eventbus.$off('editIndicator')
+})
 </script>
 
 <style scoped lang="scss">

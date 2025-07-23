@@ -262,7 +262,7 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
-  eventbus.$off('editIndicator')
+  eventbus.$off('statisticsDialog')
 })
 </script>
 

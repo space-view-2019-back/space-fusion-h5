@@ -36,9 +36,14 @@
       >
         <vxe-column field="seq" type="seq" width="70" />
         <vxe-column field="title" title="考试名称" />
-        <vxe-column field="type" title="考试人员" width="100">
+        <vxe-column title="考试人员" width="100">
           <template #default="{ row }">
-            <Button size="small" type="text" @click="handleTestUserList(row)">
+            <Button
+              size="small"
+              type="primary"
+              link
+              @click="handleTestUserList(row)"
+            >
               {{ row.joinUserIds.length }}
             </Button>
           </template>
@@ -75,7 +80,7 @@
           </template>
         </vxe-column>
 
-        <vxe-column field="type" title="类型" width="100">
+        <vxe-column title="类型" width="100">
           <template #default="{ row }">
             <div>
               {{ row.type == ExamType.ONLINE ? '线上' : '线下' }}
@@ -105,9 +110,10 @@
               <Button
                 type="info"
                 size="small"
-                text
+                link
                 class="!p-[5px]"
                 @click="handlePush(row)"
+                v-tippy="'发布'"
               >
                 <el-icon size="18" color="var(--icon-primary)">
                   <Promotion />
@@ -117,13 +123,30 @@
               <Button
                 type="info"
                 size="small"
-                text
+                link
                 class="!p-[5px]"
                 @click="handleEdit(row)"
+                v-tippy="'编辑'"
               >
                 <svg-icon
                   icon-class="edit"
                   size="22"
+                  color="var(--icon-primary)"
+                />
+              </Button>
+
+              <Button
+                type="info"
+                size="small"
+                link
+                class="!p-[5px]"
+                :loading="row.statisticsLoading"
+                @click="handleViewStat(row)"
+                v-tippy="'视图统计'"
+              >
+                <svg-icon
+                  icon-class="chart2"
+                  size="18"
                   color="var(--icon-primary)"
                 />
               </Button>
@@ -140,9 +163,10 @@
               <Button
                 type="info"
                 size="small"
-                text
+                link
                 class="!p-[5px]"
                 @click="handleDelete(row)"
+                v-tippy="'删除'"
               >
                 <svg-icon
                   icon-class="remove"
@@ -162,6 +186,8 @@
       v-model:visible="pushTestPaperDialogVisible"
       @refresh="getTestList"
     />
+
+    <ViewStatisticsDialog v-model:visible="viewStatisticsDialogVisible" />
 
     <ConfirmDialog
       v-model:visible="confirmDialogVisible"
@@ -202,22 +228,14 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
 import { ElMessage } from 'element-plus'
 
-import {
-  Button,
-  Cascader,
-  ConfirmDialog,
-  Input,
-  Select,
-  SelectOption,
-  Switch,
-  Tag,
-} from '@monorepo/ui'
+import { Button, ConfirmDialog, Input, Tag } from '@monorepo/ui'
 
 import {
   deleteExamTaskApi,
   getExamTaskListApi,
   getTestListApi,
   pushExamApi,
+  questionAnalysisReportApi,
 } from '@/api/exam'
 import { TestListRecord } from '@/api/exam/types'
 import { useExamStore } from '@/store/modules/exam'
@@ -227,6 +245,7 @@ import { ExamType, TestPaperType } from '../enum'
 import ClassifyDialog from './ClassifyDialog.vue'
 import PushTestPaperDialog from './PushTestPaperDialog.vue'
 import TestUserListDialog from './TestUserListDialog.vue'
+import ViewStatisticsDialog from './ViewStatisticsDialog.vue'
 
 const Exam = useExamStore()
 
@@ -272,7 +291,7 @@ const getTestPaperList = async () => {
 
 const getTestList = async () => {
   loading.value = true
-  const res = await getExamTaskListApi(search.value)
+  const res: any = await getExamTaskListApi(search.value)
   if (res.status) {
     tableData.value = res.info.records.map((item: any) => ({
       ...item,
@@ -315,11 +334,19 @@ const handleEdit = (row: any) => {
   eventbus.$emit('editTest', row)
 }
 
-onBeforeUnmount(() => {
-  eventbus.$off('editTest')
-  eventbus.$off('showExamUserList')
-  eventbus.$off('pushTestPaper')
-})
+const viewStatisticsDialogVisible = ref(false)
+const handleViewStat = async (row: any) => {
+  try {
+    row.statisticsLoading = true
+    const { status, info } = await questionAnalysisReportApi(row.id!)
+    if (status) {
+      viewStatisticsDialogVisible.value = true
+      eventbus.$emit('viewStatistics', info)
+    }
+  } finally {
+    row.statisticsLoading = false
+  }
+}
 
 const pushTestPaperDialogVisible = ref(false)
 const pushTestData = ref()

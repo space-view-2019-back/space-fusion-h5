@@ -186,6 +186,9 @@ onMounted(() => {
     }
   })
 })
+onBeforeUnmount(() => {
+  eventbus.$off('editQuestionBank')
+})
 </script>
 
 <style scoped lang="scss">

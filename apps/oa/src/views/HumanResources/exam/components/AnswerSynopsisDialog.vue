@@ -246,6 +246,9 @@ onMounted(() => {
     _visible.value = true
   })
 })
+onBeforeUnmount(() => {
+  eventbus.$off('answerSynopsis')
+})
 
 const getTime = (row: any) => {
   return getDuration(row.startTime, row.endTime)

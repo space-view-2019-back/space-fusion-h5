@@ -7,6 +7,7 @@
       :modal-class="getModalClass"
       :show-close="false"
       v-bind="$attrs"
+      @close="close"
     >
       <!-- 左侧Tab区域 -->
       <div class="left-container">
@@ -178,6 +179,10 @@ const emit = defineEmits([
 
 const closeDialog = () => {
   dialogVisible.value = false
+}
+
+const close = () => {
+  emit('close')
 }
 
 const toggleScreen = () => {

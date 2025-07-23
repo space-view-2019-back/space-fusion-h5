@@ -114,7 +114,7 @@
       >
         <!-- 计时 -->
         <div class="rounded-[12px] bg-(--fill-base) p-[20px]">
-          <div class="time-container py-[5px] text-(-text-regular)">
+          <div class="time-container py-[5px] text-(--text-regular)">
             <span>剩余时间：</span>
             <span>{{ h }}</span>
             <span class="mx-[10px]">:</span>

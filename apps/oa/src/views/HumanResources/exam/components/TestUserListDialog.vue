@@ -73,7 +73,7 @@
                 {{ getDuration(row.startTime, row.submitTime) }}
               </template>
             </vxe-column>
-
+            <vxe-column field="repeatExamCount" title="补考次数" />
             <vxe-column field="status" title="状态">
               <template #default="{ row }">
                 <div>
@@ -162,7 +162,7 @@ import {
 } from '@monorepo/ui'
 
 import { getExamUserListApi, sendDDApi } from '@/api/exam'
-import { ExamUserListRecord } from '@/api/exam/types'
+import { ExamUserListRecord, QueryTypeEnum } from '@/api/exam/types'
 import { useAppStore } from '@/store/modules/app'
 import { useExamStore } from '@/store/modules/exam'
 import eventbus from '@/utils/eventbus'
@@ -223,8 +223,8 @@ const handleSendDDConfirm = () => {
   showDDConfirmDialog.value = true
 }
 
-const getExamUserList = async (examTaskId: number | string) => {
-  const res = await getExamUserListApi(examTaskId)
+const getExamUserList = async (row: any) => {
+  const res = await getExamUserListApi(row)
   if (res.status) {
     tableData.value = res.info.records
   }
@@ -257,8 +257,11 @@ const examTask = ref()
 onMounted(() => {
   eventbus.$on('showExamUserList', (data: any) => {
     examTask.value = data
-    getExamUserList(data.id)
+    getExamUserList(data)
   })
+})
+onBeforeUnmount(() => {
+  eventbus.$off('showExamUserList')
 })
 </script>
 

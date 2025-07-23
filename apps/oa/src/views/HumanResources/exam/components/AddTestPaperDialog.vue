@@ -731,6 +731,9 @@ onMounted(() => {
     }
   })
 })
+onBeforeUnmount(() => {
+  eventbus.$off('editTestPaper')
+})
 </script>
 
 <style scoped lang="scss">

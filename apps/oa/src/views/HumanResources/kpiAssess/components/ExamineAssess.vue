@@ -387,10 +387,6 @@ const handleSwitchStatus = async (row: any) => {
 watch([() => select.value, () => name.value], () => {
   getList()
 })
-
-onBeforeUnmount(() => {
-  eventbus.$off('editIndicator')
-})
 </script>
 
 <style scoped lang="scss">

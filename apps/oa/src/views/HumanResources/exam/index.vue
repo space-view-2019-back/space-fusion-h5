@@ -36,14 +36,22 @@
       >
         <Task class="p-[12px]" v-if="activeTab === 'task'" />
       </TabPane>
+      <TabPane
+        label="考试统计"
+        name="statistics"
+        class="h-full"
+        v-if="commentList.includes('statistics')"
+      >
+        <Statistics class="p-[12px]" v-if="activeTab === 'statistics'" />
+      </TabPane>
     </Tabs>
   </div>
 </template>
 
 <script setup lang="ts">
-import { onBeforeMount, onBeforeUnmount, onMounted, ref } from 'vue'
+import { onBeforeMount, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 
 import { TabPane, Tabs } from '@monorepo/ui'
 
@@ -58,6 +66,7 @@ import eventbus from '@/utils/eventbus'
 
 import ExamPanel from './components/ExamPanel.vue'
 import QuestionBank from './components/QuestionBank.vue'
+import Statistics from './components/Statistics.vue'
 import Task from './components/Task.vue'
 import Test from './components/Test.vue'
 
@@ -65,8 +74,24 @@ const Exam = useExamStore()
 const User = useUserStore()
 const permissionStore = usePermissionStore()
 const route = useRoute()
+const router = useRouter()
 
 const activeTab = ref('task')
+
+const getInitialTab = () => {
+  const tabFromQuery = route.query.tab as string
+  const validTabs = commentList.value
+  return validTabs.includes(tabFromQuery) ? tabFromQuery : 'task'
+}
+
+watch(activeTab, (newTab) => {
+  router.replace({
+    query: {
+      ...route.query,
+      tab: newTab,
+    },
+  })
+})
 
 const handleTabChange = () => {
   // TODO: Handle tab change if needed
@@ -157,8 +182,8 @@ const getDeptList = async () => {
 const taskId = ref<any>('')
 
 onMounted(() => {
-  const route = useRoute()
   getMenuList()
+  activeTab.value = getInitialTab()
 
   if (route.params?.taskId) {
     Exam.setTaskId(route.params.taskId as string)

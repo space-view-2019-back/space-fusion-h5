@@ -343,6 +343,9 @@ onMounted(() => {
     _visible.value = true
   })
 })
+onBeforeUnmount(() => {
+  eventbus.$off('answerStat')
+})
 
 const getTime = (row: any) => {
   return getDuration(row.startTime, row.submitTime)
