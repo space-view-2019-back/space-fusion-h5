@@ -101,6 +101,7 @@
             @click="handleOptionClick(option, subIndex)"
           >
             <Checkbox
+              @click.stop
               label=""
               :value="option.key"
               :disabled="type == 'answer'"
