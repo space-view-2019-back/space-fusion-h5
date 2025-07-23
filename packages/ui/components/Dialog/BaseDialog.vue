@@ -70,7 +70,11 @@
           <el-button v-if="showCloseBtn" @click="closeBtn">
             {{ closeBtnText }}
           </el-button>
-          <el-button @click="handleConfirm" :loading="submitLoading">
+          <el-button
+            @click="handleConfirm"
+            :loading="submitLoading"
+            v-if="showSubmitBtn"
+          >
             {{ submitText }}
           </el-button>
         </div>
@@ -109,6 +113,7 @@ interface Props {
   showCloseBtn?: boolean
   closeBtnText?: string
   closeBtn?: () => void
+  showSubmitBtn?: boolean
 }
 
 const getModalClass = computed(() => {
@@ -141,6 +146,7 @@ const props = withDefaults(defineProps<Props>(), {
   showCloseBtn: false,
   closeBtnText: '关闭',
   closeBtn: () => {},
+  showSubmitBtn: true,
 })
 
 const dialogVisible = computed({

@@ -34,8 +34,9 @@
             <div class="mb-[12px] font-bold">基本信息</div>
             <div class="flex w-full flex-wrap gap-[12px]">
               <div
-                class="max-w-full flex-1"
+                class="flex-1"
                 :style="{ minWidth: `${minWidth}px` }"
+                :class="appStore.isMobile ? '!max-w-full' : '!max-w-1/2'"
               >
                 <CustomFormItem
                   v-model="form.name"
@@ -44,14 +45,15 @@
                   form-type="input"
                   label-position="top"
                   label="型号名称"
-                  labelInfo=""
                   placeholder="请输入型号名称"
                   required
+                  :inputFullWidth="true"
                 />
               </div>
               <div
-                class="max-w-full flex-1"
+                class="flex-1"
                 :style="{ minWidth: `${minWidth}px` }"
+                :class="appStore.isMobile ? '!max-w-full' : '!max-w-1/2'"
               >
                 <CustomFormItem
                   v-model="form.code"
@@ -60,15 +62,16 @@
                   form-type="input"
                   label-position="top"
                   label="型号代号"
-                  labelInfo=""
                   placeholder="请输入型号代号"
                   required
+                  :inputFullWidth="true"
                 />
               </div>
 
               <div
-                class="max-w-full flex-1"
+                class="flex-1"
                 :style="{ minWidth: `${minWidth}px` }"
+                :class="appStore.isMobile ? '!max-w-full' : '!max-w-1/2'"
               >
                 <CustomFormItem
                   v-model="form.type"
@@ -77,6 +80,7 @@
                   form-type="select"
                   label-position="top"
                   label="型号类别"
+                  :inputFullWidth="true"
                   :options="[
                     {
                       label: '宇航',
@@ -93,8 +97,9 @@
               </div>
 
               <div
-                class="max-w-full flex-1"
+                class="flex-1"
                 :style="{ minWidth: `${minWidth}px` }"
+                :class="appStore.isMobile ? '!max-w-full' : '!max-w-1/2'"
               >
                 <CustomFormItem
                   v-model="form.satelliteCount"
@@ -103,17 +108,18 @@
                   form-type="inputNumber"
                   label-position="top"
                   label="卫星数量"
-                  labelInfo=""
                   :min="0"
                   :max="999"
                   placeholder="请输入卫星数量"
                   required
+                  :inputFullWidth="true"
                 />
               </div>
 
               <div
-                class="max-w-full flex-1"
+                class="flex-1"
                 :style="{ minWidth: `${minWidth}px` }"
+                :class="appStore.isMobile ? '!max-w-full' : '!max-w-1/2'"
               >
                 <CustomFormItem
                   v-model="form.useAccount"
@@ -121,17 +127,19 @@
                   prop="useAccount"
                   form-type="userSelect"
                   label-position="top"
-                  label="使用用户"
+                  label="责任人"
                   :options="Base.userSelect"
-                  placeholder="请选择使用用户"
+                  placeholder="请选择责任人"
                   :user-nickname-map="Base.userNicknameMap"
                   required
+                  :inputFullWidth="true"
                 />
               </div>
 
               <div
-                class="max-w-full flex-1"
+                class="flex-1"
                 :style="{ minWidth: `${minWidth}px` }"
+                :class="appStore.isMobile ? '!max-w-full' : '!max-w-1/2'"
               >
                 <CustomFormItem
                   v-model="form.projectUserId"
@@ -144,12 +152,14 @@
                   placeholder="请选择项目经理"
                   :user-nickname-map="Base.userNicknameMap"
                   required
+                  :inputFullWidth="true"
                 />
               </div>
 
               <div
-                class="max-w-full flex-1"
+                class="flex-1"
                 :style="{ minWidth: `${minWidth}px` }"
+                :class="appStore.isMobile ? '!max-w-full' : '!max-w-1/2'"
               >
                 <CustomFormItem
                   v-model="form.runDate"
@@ -162,12 +172,14 @@
                   format="YYYY-MM-DD"
                   placeholder="请选择启动时间"
                   required
+                  :inputFullWidth="true"
                 />
               </div>
 
               <div
-                class="max-w-full flex-1"
+                class="flex-1"
                 :style="{ minWidth: `${minWidth}px` }"
+                :class="appStore.isMobile ? '!max-w-full' : '!max-w-1/2'"
               >
                 <CustomFormItem
                   v-model="form.outFactoryDate"
@@ -180,12 +192,14 @@
                   format="YYYY-MM-DD"
                   placeholder="请选择计划出厂时间"
                   required
+                  :inputFullWidth="true"
                 />
               </div>
 
               <div
-                class="max-w-full flex-1"
+                class="flex-1"
                 :style="{ minWidth: `${minWidth}px` }"
+                :class="appStore.isMobile ? '!max-w-full' : '!max-w-1/2'"
               >
                 <CustomFormItem
                   v-model="form.spaceWeight"
@@ -198,6 +212,7 @@
                   :min="0"
                   :max="999999999"
                   required
+                  :inputFullWidth="true"
                 />
               </div>
             </div>
@@ -228,6 +243,7 @@ import { BaseDialog, Button, CustomFormItem, Form, Input } from '@monorepo/ui'
 
 import { saveBasicInfoApi, SaveBasicInfoApiData } from '@/api/model/index2'
 import { getModelListApiRES } from '@/api/model/index2'
+import { useAppStore } from '@/store/modules/app'
 import { useBaseStore } from '@/store/modules/baseManage'
 import eventbus from '@/utils/eventbus'
 
@@ -255,6 +271,7 @@ const form = ref<SaveBasicInfoApiData>({
 
 const minWidth = 400
 const Base = useBaseStore()
+const appStore = useAppStore()
 
 const rules = ref({
   name: [{ required: true, message: '请输入型号名称', trigger: 'blur' }],

@@ -100,6 +100,7 @@ defineOptions({
 <style scoped lang="scss">
 :deep(.el-tabs__nav-wrap::after) {
   height: 1px !important;
+  background-color: var(--border-dark);
 }
 :deep(.el-tabs__nav-scroll::after) {
   background-color: var(--border-dark);

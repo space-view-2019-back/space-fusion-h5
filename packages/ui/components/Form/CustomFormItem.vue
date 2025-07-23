@@ -1,12 +1,15 @@
 <template>
-  <FormItem v-bind="$attrs" :class="{ 'use-required use-label': labelInfo }">
+  <FormItem
+    v-bind="$attrs"
+    :class="{
+      'use-required use-label': labelInfo,
+      'input-full-width': inputFullWidth,
+    }"
+  >
     <template #label>
       <div>
         <div class="label">{{ label }}</div>
-        <div
-          class="form-label-info text-xs leading-[15px] whitespace-nowrap text-(--text-placeholder)"
-          :class="{ '!whitespace-normal': isMobile }"
-        >
+        <div class="form-label-info" :class="{ 'mobile-whitespace': isMobile }">
           {{ labelInfo }}
         </div>
       </div>
@@ -17,7 +20,7 @@
       v-bind="$attrs"
       :model-value="modelValue"
       :disabled="disabled"
-      class="ml-auto max-w-1/2"
+      class="input-container"
       v-if="formType === 'input'"
       @update:model-value="$emit('update:modelValue', $event)"
     />
@@ -27,16 +30,13 @@
       v-bind="$attrs"
       :model-value="modelValue"
       :disabled="disabled"
-      class="ml-auto max-w-1/2"
+      class="input-container"
       @update:model-value="$emit('update:modelValue', $event)"
       v-if="formType === 'inputNumber'"
     />
 
     <!-- 单个标签 -->
-    <div
-      class="justify-left ml-auto flex !w-1/2 flex-wrap gap-1"
-      v-if="formType === 'tag'"
-    >
+    <div class="tag-container" v-if="formType === 'tag'">
       <Tag effect="plain" v-bind="$attrs">
         {{ tagLabel }}
       </Tag>
@@ -45,7 +45,7 @@
     <!-- 组织架构选择器 -->
     <div
       v-if="formType === 'userSelect'"
-      class="ml-auto flex !w-1/2 flex-wrap gap-2"
+      class="user-select-container"
       :class="{ 'justify-end': !isMobile }"
     >
       <UserSelect
@@ -62,7 +62,7 @@
         <div
           v-if="modelValue?.length"
           @click="handleClick"
-          class="flex cursor-pointer flex-wrap items-center gap-[8px]"
+          class="user-tags-container"
           :class="{ 'justify-end': !isMobile, 'justify-left': isMobile }"
         >
           <Tag effect="dark" v-for="item in modelValue" :key="item">
@@ -72,7 +72,7 @@
         <div v-else>
           <Tag
             v-if="!disabled"
-            class="cursor-pointer"
+            class="clickable-tag"
             @click="handleClick"
             effect="plain"
           >
@@ -83,26 +83,21 @@
       </div>
 
       <div v-else>
-        <Tag class="mr-2 cursor-pointer" @click="handleClick" v-if="modelValue">
+        <Tag class="user-tag" @click="handleClick" v-if="modelValue">
           {{ userNicknameMap[modelValue] }}
         </Tag>
-        <Tag
-          class="mr-2 cursor-pointer"
-          @click="handleClick"
-          v-else
-          effect="plain"
-        >
+        <Tag class="user-tag" @click="handleClick" v-else effect="plain">
           请选择
         </Tag>
       </div>
     </div>
 
     <!-- 下拉选择器 -->
-    <div class="ml-auto !w-1/2" v-if="formType === 'select'">
+    <div class="select-container" v-if="formType === 'select'">
       <Select
         v-if="!disabled"
         v-bind="$attrs"
-        class="!w-full"
+        class="select-full-width"
         :model-value="modelValue"
         append-to="body"
         :teleported="true"
@@ -118,10 +113,13 @@
 
       <div
         v-else
-        class="ml-auto flex !w-1/2 flex-wrap gap-2"
-        :class="{ 'justify-end': !isMobile }"
+        class="select-disabled-container"
+        :class="{
+          'justify-end': !isMobile,
+          'mobile-select-container': isMobile,
+        }"
       >
-        <Tag class="mr-2">
+        <Tag class="select-tag">
           {{ options.find((item: any) => item.value == modelValue)?.label }}
         </Tag>
         <span v-if="!modelValue?.length">{{ emptyText }}</span>
@@ -131,14 +129,14 @@
     <!-- 单选 -->
     <RadioGroup
       v-if="formType === 'radio'"
-      class="justify-left ml-auto flex gap-4"
+      class="radio-container"
       :disabled="disabled"
       :model-value="modelValue"
       @update:model-value="$emit('update:modelValue', $event)"
     >
       <Radio
         border
-        class="!mr-0"
+        class="radio-item"
         size="small"
         :label="item.label"
         :value="item.value"
@@ -149,13 +147,13 @@
 
     <!-- 级联选择器 -->
     <div
-      class="ml-auto flex !w-1/2"
+      class="cascader-container"
       v-if="formType === 'cascader'"
       :class="{ 'justify-end': !isMobile, 'justify-left': isMobile }"
     >
       <Cascader
         v-bind="$attrs"
-        class="w-full"
+        class="cascader-full-width"
         :options="options"
         :model-value="modelValue"
         :disabled="disabled"
@@ -164,21 +162,21 @@
     </div>
 
     <!-- 日期选择器 -->
-    <div class="ml-auto !w-1/2" v-if="formType === 'datePicker'">
+    <div class="date-picker-container" v-if="formType === 'datePicker'">
       <DatePicker
         v-bind="$attrs"
         :model-value="modelValue"
         :disabled="disabled"
-        class="!w-full"
+        class="date-picker-full-width"
         @update:model-value="$emit('update:modelValue', $event)"
       />
     </div>
 
     <!-- 开关 -->
-    <div class="ml-auto flex !w-1/2" v-if="formType === 'switch'">
+    <div class="switch-container" v-if="formType === 'switch'">
       <Switch
         v-bind="$attrs"
-        class="!w-full"
+        class="switch-full-width"
         :class="{ 'justify-end': !isMobile }"
         :disabled="disabled"
         :model-value="modelValue"
@@ -187,9 +185,9 @@
     </div>
 
     <!-- 时间选择器 -->
-    <div class="ml-auto !w-1/2" v-if="formType === 'timePicker'">
+    <div class="time-picker-container" v-if="formType === 'timePicker'">
       <TimePicker
-        class="!w-full"
+        class="time-picker-full-width"
         v-bind="$attrs"
         :model-value="modelValue"
         :disabled="disabled"
@@ -252,6 +250,7 @@ const props = withDefaults(
     emptyText?: string
     defaultUser?: string[]
     className?: string
+    inputFullWidth?: boolean
     selectProps?: {
       value?: string
       label?: string
@@ -268,7 +267,8 @@ const props = withDefaults(
     emptyText: '无',
     disabled: false,
     defaultUser: () => [],
-    className: 'ml-auto flex !w-1/2',
+    className: 'default-slot-container',
+    inputFullWidth: false,
     selectProps: () => ({
       value: 'value',
       label: 'label',
@@ -347,4 +347,177 @@ const getSelectLabel = (item: any) => {
 }
 </script>
 
-<style scoped lang="scss"></style>
+<style scoped lang="scss">
+/* 表单标签信息样式 */
+.form-label-info {
+  font-size: 0.75rem;
+  line-height: 15px;
+  white-space: nowrap;
+  color: var(--text-placeholder);
+}
+
+.mobile-whitespace {
+  white-space: normal !important;
+}
+
+/* 输入框容器样式 */
+.input-container {
+  margin-left: auto;
+  max-width: 50%;
+}
+
+/* 标签容器样式 */
+.tag-container {
+  justify-content: flex-start;
+  margin-left: auto;
+  display: flex;
+  width: 50% !important;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+/* 用户选择容器样式 */
+.user-select-container {
+  margin-left: auto;
+  display: flex;
+  width: 50% !important;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.user-tags-container {
+  display: flex;
+  cursor: pointer;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.clickable-tag {
+  cursor: pointer;
+}
+
+.user-tag {
+  margin-right: 0.5rem;
+  cursor: pointer;
+}
+
+/* 选择器容器样式 */
+.select-container {
+  margin-left: auto;
+  width: 50% !important;
+}
+
+.select-full-width {
+  width: 100% !important;
+}
+
+.select-disabled-container {
+  margin-left: auto;
+  display: flex;
+  width: 50% !important;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+
+  &.mobile-select-container {
+    width: 100% !important;
+    margin-left: 0 !important;
+  }
+}
+
+.select-tag {
+  margin-right: 0.5rem;
+}
+
+/* 单选容器样式 */
+.radio-container {
+  justify-content: flex-start;
+  margin-left: auto;
+  display: flex;
+  gap: 1rem;
+}
+
+.radio-item {
+  margin-right: 0 !important;
+}
+
+/* 级联选择器样式 */
+.cascader-container {
+  margin-left: auto;
+  display: flex;
+  width: 50% !important;
+
+  :deep(.el-cascader) {
+    width: 100% !important;
+  }
+}
+
+.cascader-full-width {
+  width: 100%;
+}
+
+/* 日期选择器样式 */
+.date-picker-container {
+  margin-left: auto;
+  width: 50% !important;
+  :deep(.el-input) {
+    width: 100%;
+  }
+}
+
+.date-picker-full-width {
+  width: 100% !important;
+}
+
+/* 开关样式 */
+.switch-container {
+  margin-left: auto;
+  display: flex;
+  width: 50% !important;
+}
+
+.switch-full-width {
+  width: 100% !important;
+}
+
+/* 时间选择器样式 */
+.time-picker-container {
+  margin-left: auto;
+  width: 50% !important;
+}
+
+.time-picker-full-width {
+  width: 100% !important;
+}
+
+/* 默认插槽容器样式 */
+.default-slot-container {
+  margin-left: auto;
+  display: flex;
+  width: 50% !important;
+}
+
+/* 公共样式 */
+.justify-end {
+  justify-content: flex-end;
+}
+
+.justify-left {
+  justify-content: flex-start;
+}
+
+.input-full-width {
+  :deep(.el-form-item__content) {
+    & > div {
+      width: 100% !important;
+      max-width: 100% !important;
+
+      .el-date-editor,
+      .el-cascader,
+      .el-cascader {
+        width: 100% !important;
+      }
+    }
+  }
+}
+</style>

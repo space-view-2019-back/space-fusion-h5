@@ -2,6 +2,8 @@ import dayjs from 'dayjs'
 
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
+import { getToken } from '@monorepo/auth'
+
 import { useAppStore } from '@/store/modules/app'
 import { useRealTimeTelemetryStore } from '@/store/modules/realTimeTelemetry'
 

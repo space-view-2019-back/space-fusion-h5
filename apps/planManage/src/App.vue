@@ -5,8 +5,10 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
 
+import { getToken } from '@monorepo/auth'
 import { isMobileDevice } from '@monorepo/utils'
 
+import { getModelListApi } from '@/api/contract'
 import { deptListApi } from '@/api/sat-basic/dept'
 import { getUserListAllApi, getUserSelectList } from '@/api/sat-basic/UserModel'
 import { useBaseStore } from '@/store/modules/baseManage'
@@ -62,11 +64,23 @@ const getUserListAll = async () => {
   }
 }
 
-onMounted(() => {
+const getModelList = async () => {
+  const res = await getModelListApi()
+  if (res.status) {
+    Base.setModelList(res.info)
+  }
+}
+const init = async () => {
+  const token = getToken()
+  if (!token) {
+    return setTimeout(() => {
+      init()
+    }, 300)
+  }
   userSelectList()
   getUserListAll()
   getDeptList()
-
+  getModelList()
   const themeStore = useThemeStore()
   if (isMobileDevice()) {
     themeStore.theme = ThemeEnum.LIGHT
@@ -86,6 +100,9 @@ onMounted(() => {
 
   // 阻止双指缩放
   document.addEventListener('touchmove', preventZoom, { passive: false })
+}
+onMounted(() => {
+  init()
 })
 </script>
 

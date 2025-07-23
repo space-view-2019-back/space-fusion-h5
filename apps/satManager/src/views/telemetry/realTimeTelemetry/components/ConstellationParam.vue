@@ -14,21 +14,15 @@
               :binary="true"
               :indeterminate="indeterminate"
               @change="changeAll"
+              label="全选按钮"
               v-if="checkboxArray.length"
             />
-            <label
-              for="ingredient1"
-              class="ml-2 flex items-center whitespace-nowrap"
-              v-if="checkboxArray.length"
-            >
-              全选按钮
-            </label>
           </div>
           <div class="flex flex-wrap items-center" v-auto-animate>
             <div
               v-for="(item, index) in checkboxArray"
               :key="index"
-              class="mb-[12px] flex w-[250px] items-center"
+              class="flex w-[250px] items-center"
             >
               <Checkbox
                 v-model="item.check"
@@ -36,14 +30,9 @@
                 :name="item.label"
                 :binary="true"
                 @change="changeNode(item)"
-              />
-              <label
-                :for="item.value"
-                class="ml-[12px] cursor-pointer whitespace-nowrap"
+                :label="item.label"
                 :class="{ 'text-[#E0727A]': item.label == '本圈报警' }"
-              >
-                {{ item.label }}
-              </label>
+              />
             </div>
           </div>
         </div>
@@ -57,6 +46,8 @@ import { useElementSize } from '@vueuse/core'
 import { debounce } from 'lodash-es'
 
 import { computed, onBeforeMount, onBeforeUnmount, ref, watch } from 'vue'
+
+import { Button, Cascader, Checkbox, Dialog, Input, Tree } from '@monorepo/ui'
 
 import { useAppStore } from '@/store/modules/app'
 import { useRealTimeTelemetryStore } from '@/store/modules/realTimeTelemetry'
@@ -137,3 +128,9 @@ watch(
   { deep: true, immediate: true }
 )
 </script>
+
+<style scoped lang="scss">
+:deep(.el-checkbox__label) {
+  font-size: var(--text-12);
+}
+</style>

@@ -7,6 +7,7 @@ import {
   onMounted,
   ref,
   watch,
+  nextTick,
 } from 'vue'
 
 import { useAppStore } from '@/store/modules/app'

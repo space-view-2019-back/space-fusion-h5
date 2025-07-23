@@ -30,34 +30,13 @@
               <span class="ml-[2px] text-[10px]">K</span>
             </div>
           </div>
-
-          <!-- <div
-            class="base-border ml-[12px] flex h-[32px] w-[32px] cursor-pointer items-center justify-center rounded-full"
-          >
-            <svg-icon
-              class="top-1 scale-[1.3]"
-              icon-class="down"
-              size="8px"
-              color="#fff"
-            />
-          </div>
-          <div
-            class="base-border ml-[12px] flex h-[32px] w-[32px] cursor-pointer items-center justify-center rounded-full"
-          >
-            <svg-icon
-              class="top-1 scale-[1.3]"
-              icon-class="放大"
-              size="11px"
-              color="#fff"
-            />
-          </div> -->
         </div>
       </div>
     </div>
 
     <div
       ref="tableContainerRef"
-      class="mt-[12px]"
+      class="mt-[12px] select-none"
       :style="{ width: props.tableWidth + 'px' }"
     >
       <vxe-table
@@ -79,7 +58,7 @@
       >
         <vxe-column type="seq" width="70" min-width="50" />
         <vxe-column field="paraCode" title="参数代号" min-width="70">
-          <!-- <template #default="{ row }">
+          <template #default="{ row }">
             <div v-if="row.l" class="flex w-full items-center justify-center">
               <div
                 class="icon h-[21px]"
@@ -91,17 +70,17 @@
               </div>
               {{ row.paraCode || row.l.split('_')[0] }}
             </div>
-          </template> -->
+          </template>
         </vxe-column>
 
         <vxe-column field="paraName" title="参数名" min-width="100">
-          <!-- <template #default="{ row }">
+          <template #default="{ row }">
             <div class="flex w-full items-center justify-center">
               <div class="paraName" v-if="row.l">
                 {{ row.paraName || row.l.split('_')[1] }}
               </div>
             </div>
-          </template> -->
+          </template>
         </vxe-column>
         <vxe-column field="rawValue" title="源码值" min-width="70" />
         <vxe-column field="paramValue" title="工程值" min-width="70" />
@@ -118,7 +97,7 @@
           min-width="70"
         />
         <vxe-column field="address" title="操作" min-width="100" fixed="right">
-          <!-- <template #default="{ row }">
+          <template #default="{ row }">
             <div
               class="operate flex items-center justify-center"
               v-if="app.satellite"
@@ -134,7 +113,6 @@
                 class="icon ml-[12px]"
                 :class="{ active: row.id == '1788051403579875332' }"
                 @click="addCollect(row)"
-                v-auth="['收藏参数', useRoute(), app.satellite.id]"
                 v-if="RTTStore.packType != 'user'"
               >
                 <svg-icon icon-class="collect" size="12px" color="#8e8e8e" />
@@ -145,7 +123,6 @@
                 class="icon ml-[12px]"
                 :class="{ active: row.id == '1788051403579875332' }"
                 @click="removeCollectConfirmation($event, row)"
-                v-auth="['收藏参数', useRoute(), app.satellite.id]"
               >
                 <svg-icon icon-class="collect" size="12px" color="#fff" />
               </span>
@@ -154,7 +131,7 @@
                 <svg-icon icon-class="view" size="14px" color="#8e8e8e" />
               </span>
             </div>
-          </template> -->
+          </template>
         </vxe-column>
       </vxe-table>
     </div>
@@ -168,47 +145,19 @@
 
     <SearchDialog v-model="showParamModel" @select="selectParam" />
 
-    <ConfirmPopup group="headless" class="monitor-info">
-      <template #container>
-        <div class="rounded p-4">
-          <div class="header">判读公式</div>
-          <div class="monitor-rule">
-            <div v-for="item in confirmContent" :key="item" class="text-[10px]">
-              {{ item }}
-            </div>
-          </div>
-        </div>
-      </template>
-    </ConfirmPopup>
-
-    <ConfirmPopup group="removeCollectCon" class="monitor-info">
-      <template #container="{ acceptCallback, rejectCallback }">
-        <div class="w-[150px] p-[10px]">
-          <div class="">取消收藏？</div>
-
-          <div class="mt-4 flex items-center justify-end">
-            <CustomButton
-              label="取消"
-              :text="true"
-              class="mr-[10px]"
-              severity="info"
-              @click="rejectCallback"
-            />
-            <CustomButton
-              label="确定"
-              severity="danger"
-              size="small"
-              @click="acceptCallback"
-            />
-          </div>
-        </div>
-      </template>
-    </ConfirmPopup>
+    <ConfirmDialog
+      v-model:visible="confirmDialogVisible"
+      :confirm-text="`确定`"
+      :title="`确定取消收藏【${deleteData?.l}】吗？`"
+      :confirm-type="`danger`"
+      @confirm="deleteTestPaper"
+      :loading="deleteLoading"
+      append-to-body
+    />
   </div>
 </template>
 
 <script lang="ts" setup>
-import { useElementSize } from '@vueuse/core'
 import { debounce } from 'lodash-es'
 import { useConfirm } from 'primevue/useconfirm'
 import { VXETable } from 'vxe-table'
@@ -224,6 +173,16 @@ import {
 } from 'vue'
 
 import { SvgIcon } from '@monorepo/svgIcon'
+import {
+  Button,
+  Cascader,
+  ConfirmDialog,
+  Input,
+  Select,
+  SelectOption,
+  Switch,
+  Tag,
+} from '@monorepo/ui'
 
 import WebSocket from '@/components/WebSocket.vue'
 
@@ -240,7 +199,7 @@ import { SatelliteParam } from '@/views/telemetry/realTimeTelemetry/hooks/index'
 import { useCollect } from '../hooks/collect'
 import { useSearchInput } from '../hooks/search'
 // 表格hooks
-import { useTableHeight, useTableSocket } from '../hooks/table'
+import { useTableSocket } from '../hooks/table'
 import SearchDialog from './SearchDialog.vue'
 
 type PropsType = {
@@ -259,39 +218,23 @@ watch(
     Table.value?.recalculate(true)
   }, 100)
 )
-const height = computed(() => {
-  return props.tableHeight - 115
-})
 
 onBeforeMount(() => {
   VXETable.setTheme('dark')
 })
 
-const {
-  text,
-  showParamModel,
-  searchFocus,
-  searchBlur,
-  isModelMousemove,
-  modelMousemove,
-  modelMouseleave,
-  search,
-  searchTable,
-} = useSearchInput()
+const { text, showParamModel, searchFocus } = useSearchInput()
 
 const { addCollect, removeCollect, addViews } = useCollect()
 
 const { reconnectSocket, onWSMessage, webSocket } = useTableSocket()
 
-const tableContainerWidth = ref(1500)
 const tableContainerRef = ref()
-
-let propsWidthTimer: any = null
 
 const RTTStore = useRealTimeTelemetryStore()
 const app = useAppStore()
 
-const tableLoading = ref(true)
+const tableLoading = ref(false)
 
 /**
  *   滚动定位参数
@@ -357,7 +300,7 @@ const tableData = computed(() => {
     dataMap[item.v] = item
   })
 
-  RTTStore.webSocketData?.paramDataList?.forEach((i) => {
+  RTTStore.webSocketData?.paramDataList?.forEach((i: any) => {
     const item = dataMap[i.paramId]
     /**
      * 工程值 paramValue
@@ -484,15 +427,27 @@ const requireConfirmation = (event: any, row: any) => {
 /**
  * 删除收藏
  */
+const confirmDialogVisible = ref(false)
+const deleteData = ref()
 const removeCollectConfirmation = (event: any, row: any) => {
-  confirm.require({
-    target: event.currentTarget,
-    group: 'removeCollectCon',
-    accept: () => {
-      removeCollect(row)
-    },
-    reject: () => {},
-  })
+  confirmDialogVisible.value = true
+  deleteData.value = row
+  // confirm.require({
+  //   target: event.currentTarget,
+  //   group: 'removeCollectCon',
+  //   accept: () => {
+  //     removeCollect(row)
+  //   },
+  //   reject: () => {},
+  // })
+}
+
+const deleteLoading = ref(false)
+const deleteTestPaper = () => {
+  deleteLoading.value = true
+  removeCollect(deleteData.value)
+  deleteLoading.value = false
+  confirmDialogVisible.value = false
 }
 
 /**

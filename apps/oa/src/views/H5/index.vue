@@ -1,5 +1,7 @@
 <template>
-  <div class="treat-info h5-document-manage h-full w-full overflow-y-auto">
+  <div
+    class="treat-info h5-document-manage h-full w-full overflow-y-auto bg-(--bg-page) text-(--text-primary)"
+  >
     <div class="h-full overflow-y-auto" v-if="isLogin && processInfo">
       <component
         :is="currentComponent"
@@ -9,11 +11,15 @@
         :processInfo="processInfo"
         :nodeId="nodeId"
         :showExamine="showExamine"
+        :User="userStore"
         @preview="handlePreview"
         @apply-node-success="handleApplyNodeSuccess"
         @apply-node="handleApplyNodeSuccess"
         @on-before-mount="openConferenceDetails"
         confirmDialogWidth="90%"
+        :planType="planType"
+        :FormComponent="planTypeComponent"
+        ref="currentComponentRef"
       />
     </div>
     <div
@@ -28,6 +34,18 @@
 
 <script lang="ts" setup>
 import * as DD from 'dingtalk-jsapi'
+// 宇航能力建设计划
+import CapacityConstructForm from '@planManage/views/plan/capacityConstruct/components/CapacityConstructForm.vue'
+import ContractDialog from '@planManage/views/plan/contract/components/ContractDialog.vue'
+// 合同
+import ContractForm from '@planManage/views/plan/contract/components/ContractForm.vue'
+// 部门管理专用
+import DepartmentForm from '@planManage/views/plan/department/components/DepartmentForm.vue'
+import { PlanTypeNode } from '@planManage/views/plan/enum'
+// 月度计划
+import MonthlyForm from '@planManage/views/plan/monthly/components/MonthlyForm.vue'
+// 年度计划
+import YearForm from   '@planManage/views/plan/year/components/YearForm.vue'
 
 import {
   defineAsyncComponent,
@@ -72,6 +90,7 @@ const { userSelectList, getMeetingDeviceConfig } = useInit()
 // 使用shallowRef优化性能
 const currentComponent = shallowRef()
 const userStore = useUserStore()
+const currentComponentRef = ref()
 
 async function initDD() {
   //判断是不是通过钉钉内打开的应用
@@ -135,6 +154,20 @@ const isLogin = ref(false)
 // 详情
 const templateType = ref(-1)
 
+// 模板类型组件映射 科研计划管理项目
+const planTypeComponentMap = ref<Record<string, any>>({
+  '3': ContractForm,
+  '4': YearForm,
+  '5': MonthlyForm,
+  '6': CapacityConstructForm,
+  '7': DepartmentForm,
+})
+
+const planType = ref('1')
+const planTypeComponent = ref(
+  planTypeComponentMap.value[planTypeComponentMap.value['0']]
+)
+
 // @ts-ignore
 const processInfo = ref<getSendDetailRES>({
   obj: {},
@@ -181,6 +214,20 @@ const handleDetail = async (processId: string) => {
         }
         break
       }
+
+      case 3: {
+        currentComponent.value = ContractDialog
+        planTypeComponent.value =
+          planTypeComponentMap.value[res.info.templateType]
+
+        planType.value =
+          PlanTypeNode[res.info.obj.planType as keyof typeof PlanTypeNode]
+        setTimeout(() => {
+          currentComponentRef.value.setEventInfo(res.info)
+        }, 1)
+        break
+      }
+
       default:
         currentComponent.value = null
     }
@@ -224,7 +271,7 @@ onBeforeMount(() => {
   }
 })
 onMounted(() => {
-  setRem()
+  // setRem()
   var targetElement = document.head
   // 禁止用户缩放
   targetElement.innerHTML +=
@@ -244,16 +291,19 @@ const handlePreview = (row: any) => {
 </script>
 
 <style lang="scss" scoped>
+.treat-info {
+  font-size: 12px;
+}
 .h5-document-manage {
-  padding: 10rem;
+  padding: 10px;
 
   :deep(.header-status) {
     .label {
-      font-size: 12rem;
+      font-size: 12px;
     }
 
     .value {
-      font-size: 12rem;
+      font-size: 12px;
     }
   }
 }
@@ -265,68 +315,68 @@ const handlePreview = (row: any) => {
 }
 
 .el-button {
-  height: 20rem !important;
-  padding: 2rem 12rem !important;
-  line-height: 10rem !important;
+  height: 20px !important;
+  padding: 2px 12px !important;
+  line-height: 10px !important;
 
   span {
-    font-size: 10rem !important;
-    line-height: 10rem !important;
+    font-size: 10px !important;
+    line-height: 10px !important;
   }
 }
 
 .h5-document-manage {
-  padding: 10rem;
+  padding: 10px;
 
   .header-status {
-    height: 80rem !important;
+    height: 80px !important;
 
     .value,
     .label {
-      height: 40rem !important;
-      font-size: 12rem;
-      line-height: 40rem !important;
+      height: 40px !important;
+      font-size: 12px;
+      line-height: 40px !important;
     }
   }
 
   .form-item {
-    min-height: 60rem !important;
+    min-height: 60px !important;
   }
 
   .treat-info-container {
     .info-title {
-      font-size: 18rem !important;
+      font-size: 18px !important;
     }
   }
 
   .form-label {
-    font-size: 14rem !important;
+    font-size: 14px !important;
   }
 
   .form-value {
-    font-size: 10rem !important;
-    line-height: 18rem;
+    font-size: 10px !important;
+    line-height: 18px;
     word-break: break-all;
     word-wrap: break-word;
     white-space: pre-wrap;
   }
 
   .form-text {
-    font-size: 10rem !important;
+    font-size: 10px !important;
   }
 
   .header-title {
-    font-size: 14rem !important;
+    font-size: 14px !important;
   }
 
   .info-title {
-    height: 80rem !important;
-    line-height: 80rem !important;
+    height: 80px !important;
+    line-height: 80px !important;
   }
 }
 
 .el-drawer__header {
-  font-size: 20rem;
+  font-size: 20px;
 
   .el-drawer__title {
     word-break: break-all;
@@ -336,35 +386,35 @@ const handlePreview = (row: any) => {
 }
 
 .form-label-info {
-  font-size: 10rem !important;
-  line-height: 10rem !important;
+  font-size: 10px !important;
+  line-height: 10px !important;
 }
 
 .gap-4 {
-  gap: 4rem !important;
+  gap: 4px !important;
 }
 
 .gap-2 {
-  gap: 2rem !important;
+  gap: 2px !important;
 }
 .avatar-name-big {
-  font-size: 12rem !important;
+  font-size: 12px !important;
 }
 
 .avatar-name-small {
-  font-size: 10rem !important;
+  font-size: 10px !important;
 }
 
 .el-dialog__title {
-  font-size: 12rem;
+  font-size: 12px;
 }
 
 .el-message {
   width: 90%;
   .el-icon {
-    font-size: 12rem;
-    width: 10rem !important;
-    height: 10rem !important;
+    font-size: 12px;
+    width: 10px !important;
+    height: 10px !important;
   }
 }
 </style>

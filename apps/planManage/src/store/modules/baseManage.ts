@@ -101,6 +101,11 @@ export const useBaseStore = defineStore('base', () => {
     return map
   }
 
+  const modelList = ref([])
+  const setModelList = (data: any) => {
+    modelList.value = data
+  }
+
   return {
     userSelect,
     setUserSelect,
@@ -115,6 +120,8 @@ export const useBaseStore = defineStore('base', () => {
     getDepartmentName,
     setUserListAll,
     userListAllMap,
+    modelList,
+    setModelList,
   }
 })
 

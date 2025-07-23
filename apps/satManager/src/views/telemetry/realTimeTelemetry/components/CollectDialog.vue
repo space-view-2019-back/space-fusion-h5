@@ -1,9 +1,9 @@
 <template>
   <div>
-    <CustomDialog
+    <BaseDialog
       v-model:visible="visible"
       modal
-      title="参数分组"
+      title="添加分组"
       description="分组信息设置与可见范围控制"
       :tabs="[
         {
@@ -14,76 +14,47 @@
       ]"
       @confirm="submit"
     >
-      <div class="from px-[48px]">
-        <div
-          class="h-[80px] border-b-[1px] border-[#36363A] text-[18px] leading-[80px] text-[#E7EFF9] text-[520]"
-        >
-          分组条件
-        </div>
+      <div class="from px-[48px] pt-[20px] pb-[30px]">
+        <CustomFormItem
+          v-model="form.collect"
+          label="组名"
+          :required="true"
+          form-type="select"
+          filterable
+          allow-create
+          showType="dialog"
+          :options="groupList"
+        />
 
-        <div
-          class="h-[80px] border-b-[1px] border-[#36363A] text-[18px] leading-[80px]"
-        >
-          <FormItem
-            width="60px"
-            offset="8"
-            label="组名"
-            :required="true"
-            formType="select"
-            inputWidth="288px"
-            labelClassName="label"
-            class="add-group-name mb-[12px]"
-            formTypeClassName="h-[36px] "
-            containerClass="justify-between"
-            :addTag="true"
-            :rounded="true"
-            :options="groupList"
-            v-model="form.collect"
-            :ref="(el) => setSelectComponent(el, '组名')"
-          />
-        </div>
-
-        <div
-          class="visible-type flex h-[80px] items-center border-b-[1px] border-[#36363A] text-[18px]"
-        >
-          <FormItem
-            label="可见范围"
-            offset="8"
-            width="60px"
-            labelClassName="label"
-            form-type="RadioButton"
-            containerClass="justify-between w-full"
-            v-model="form.visibleType"
-            :radioButton="[
-              {
-                label: '私人可见',
-                value: '0',
-              },
-              // {
-              //   label: '公开可见',
-              //   value: '1',
-              // },
-              // {
-              //   label: '指定人可见',
-              //   value: '2',
-              // },
-            ]"
-          />
-        </div>
+        <CustomFormItem
+          v-model="form.visibleType"
+          label="可见范围"
+          form-type="radio"
+          showType="dialog"
+          :options="[
+            {
+              label: '私人可见',
+              value: '0',
+            },
+          ]"
+        />
       </div>
-    </CustomDialog>
+    </BaseDialog>
   </div>
 </template>
 
 <script setup lang="ts">
-// import ToastUtil from '@/utils/toastUtil'
 import { onBeforeMount, onBeforeUnmount, reactive, ref, watch } from 'vue'
+
+import { ElMessage } from 'element-plus'
+
+import { BaseDialog, Button, CustomFormItem, Form, Input } from '@monorepo/ui'
 
 import {
   querySubscribeGroup,
   saveAuthRange,
 } from '@/api/sat-telemetry/TelemetryFrameModel'
-// import CustomDialog from '@/components/CustomDialog.vue'
+
 // import FormItem from '@/components/CustomForm/FormItem.vue'
 // import { useFormItem } from '@/hooks/FormItem'
 import { useAppStore } from '@/store/modules/app'
@@ -124,7 +95,7 @@ const getSubscribeParamGroup = async () => {
     })
     if (res.status) {
       groupList.value = res.info
-      console.log(groupList.value, ' --- --11 -----')
+      console.log(groupList.value, ' --- --querySubscribeGroup -----')
     }
   } catch (error) {
     console.log(error, ' --- --11 -----')
@@ -138,9 +109,10 @@ onBeforeUnmount(() => {
 // 保存分组
 const saveLoading = ref(false)
 const submit = async () => {
-  // if (!validateForm()) {
-  //   return
-  // }
+  if (!form.collect) {
+    ElMessage.warning('请输入组名')
+    return
+  }
   saveLoading.value = true
   try {
     const query = {
@@ -149,18 +121,18 @@ const submit = async () => {
       authType: '0',
       authRange: 0,
       refId: _data.value.v || _data.value?.paramId,
-      authName: form.collect,
+      authName: groupList.value.find((i: any) => i.value == form.collect)
+        ?.label || form.collect,
     }
-    console.log('🚀 ~ submit ~ query._data:', _data)
 
-    const id = groupList.value.find((i: any) => i.label == form.collect)?.value
-    if (id) {
+    if (query.authName != form.collect) {
       // @ts-ignore
-      query['id'] = id
+      query['id'] = form.collect
     }
     const res = await saveAuthRange(query)
     if (res.status) {
       // ToastUtil.success('保存成功')
+      ElMessage.success('保存成功')
       Emits.$emit('saveAuthedParamInfo')
     }
   } catch (error) {
@@ -182,10 +154,10 @@ const submit = async () => {
     margin-right: 0;
     margin-left: 24px;
     font-size: 14px;
-    background-color: #1c1e23;
+    background-color: var(--fill-dark);
 
     .active {
-      color: $primaryColor;
+      color: var(--primary-color);
     }
 
     label {
@@ -210,13 +182,7 @@ const submit = async () => {
   }
 }
 
-.y-data-select {
-  z-index: 99999999 !important;
-}
-
 .p-dialog-mask {
-  z-index: 9999999 !important;
-
   .p-dialog-header {
     padding: 16px;
 

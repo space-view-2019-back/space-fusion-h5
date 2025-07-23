@@ -192,11 +192,12 @@ const handleSelectSystem = async (app: SystemVo) => {
       href = `${import.meta.env.VITE_INSIGHT_URL}/sf-insight/#/?token=${encodeURIComponent(token)}&systemId=${systemId}`
     } else if (app.sysCode === 'sat') {
       href = `${import.meta.env.VITE_SAT_MANAGER_URL}/sf-sat-manager/#/?token=${encodeURIComponent(token)}&systemId=${systemId}`
-    } else if (app.sysCode === 'prod-plan') {
+    } else if (app.sysCode === 'prod_plan') {
       href = `${import.meta.env.VITE_PLAN_MANAGE_URL}/sf-plan/#/?token=${encodeURIComponent(token)}&systemId=${systemId}`
     }
 
     window.location.href = href
+    console.log(href, 'href')
   } else {
     window.location.href =
       window.location.origin +

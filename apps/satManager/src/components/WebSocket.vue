@@ -7,6 +7,8 @@ import pako from 'pako'
 
 import { onBeforeMount, onBeforeUnmount, ref, watch } from 'vue'
 
+import { getToken } from '@monorepo/auth'
+
 import { TOKEN_KEY } from '@/enums/CacheEnum'
 import { MessageType, WebSocketMessage } from '@/enums/SocketEnum'
 import { getUUID } from '@/utils/globalFunction'
@@ -25,6 +27,10 @@ const props = defineProps({
   pageName: {
     type: String,
     default: '',
+  },
+  url: {
+    type: String,
+    default: 'socket/sat-info',
   },
 })
 
@@ -57,9 +63,10 @@ const init = async () => {
   )
     ? 'wss'
     : 'ws'
-  const token = localStorage.getItem(TOKEN_KEY)
-  const url = `${Secure}://${import.meta.env.VITE_APP_WEBSOCKET_URL}/infoWebSocket/${getUUID()}/${token}`
+  const token = getToken()
+  const url = `${Secure}://${import.meta.env.VITE_APP_WEBSOCKET_URL}/${props.url}/${getUUID()}?auth=${token}`
 
+  console.log(url, 'infoWebSocket url')
   try {
     wsObj.value = new WebSocket(url)
     wsObj.value.onmessage = onMessage
@@ -152,9 +159,12 @@ const sendMessage = async (message: WebSocketMessage) => {
       handleReconnect()
     }
   } else if (readyState === WebSocket.CONNECTING) {
+    console.log('延时等待 ....')
+
     await sleep(400)
     await sendMessage(message)
   } else {
+    console.log('重连 ....')
     handleReconnect()
   }
 }

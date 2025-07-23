@@ -55,6 +55,10 @@ import Upload from './components/Upload/index.vue'
 import UploadList from './components/Upload/UploadList.vue'
 import UserSelect from './components/UserSelect/index.vue'
 import WebSocket from './components/WebSocket/index.vue'
+import ExamineProcess from './components/ExamineProcess/index.vue'
+import Avatar from './components/ExamineProcess/Avatar.vue'
+import Examine from './components/ExamineProcess/Examine.vue'
+
 
 export {
   TimePicker,
@@ -110,9 +114,15 @@ export {
   CustomFormItem,
   AudioPlayer,
   LoadingSkeleton,
+  ExamineProcess,
+  Avatar,
+  Examine,
 }
 
 // 导出组件类型
+export type MExamineProcessInstance = InstanceType<typeof ExamineProcess>
+export type MAvatarInstance = InstanceType<typeof Avatar>
+export type MExamineInstance = InstanceType<typeof Examine>
 
 export type MTimePickerInstance = InstanceType<typeof TimePicker>
 export type MProgress = InstanceType<typeof Progress>

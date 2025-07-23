@@ -9,10 +9,10 @@ export const constantRoutes: RouteRecordRaw[] = [
   {
     path: '/',
     component: Layout,
-    redirect: '/modelManagement',
+    redirect: '/modalInfo',
     children: [
       {
-        path: '/modelManagement',
+        path: '/modalInfo',
         component: () => import('@/views/modelManagement/modal-info/index.vue'),
       },
     ],

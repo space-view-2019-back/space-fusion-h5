@@ -87,7 +87,8 @@ export const useAppStore = defineStore('app', () => {
   const satellite = ref<Satellite>()
   const setSatellite = (_satellite: Satellite) => {
     satellite.value = _satellite
-    // getParamAssignInfo()
+    console.log(_satellite, ' --_satellite-- ')
+    getParamAssignInfo()
   }
 
   // 当前星座
@@ -196,6 +197,8 @@ export const useAppStore = defineStore('app', () => {
         processBatch(res)
       }
     }
+
+    console.log(satelliteParamList.value, ' --satelliteParamList-- ')
   }
 
   return {
