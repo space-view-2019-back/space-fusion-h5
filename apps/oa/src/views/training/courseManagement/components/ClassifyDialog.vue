@@ -112,18 +112,9 @@
 <script setup lang="ts">
 import { Search } from '@element-plus/icons-vue'
 import { useElementSize } from '@vueuse/core'
-import { VXETable, VxeTableInstance } from 'vxe-table'
 
 import { defineProps, withDefaults } from 'vue'
-import {
-  computed,
-  defineEmits,
-  nextTick,
-  onBeforeUnmount,
-  onMounted,
-  ref,
-  watch,
-} from 'vue'
+import { defineEmits, nextTick, onMounted, ref, watch } from 'vue'
 
 import { BaseDialog, Button, Input } from '@monorepo/ui'
 
@@ -146,10 +137,7 @@ const props = withDefaults(
 )
 
 const {
-  classifyList,
   searchText,
-  treeConfig,
-  rowConfig,
   cloneEdit,
   saveAddData,
   list,
@@ -224,11 +212,6 @@ const insertEvent = async (row: any) => {
       autoFocusRef.value?.focus()
     }, 10)
   }, 100)
-}
-
-// 添加表格加载完成事件处理
-const handleTableLoaded = () => {
-  console.log('表格加载完成')
 }
 </script>
 

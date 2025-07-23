@@ -2,7 +2,6 @@
   <ElRadio
     v-bind="$attrs"
     :modelValue="modelValue"
-    :label="label"
     :disabled="disabled"
     :size="size"
     :border="border"
@@ -10,7 +9,7 @@
     @update:model-value="updateValue"
     @change="handleChange"
   >
-    <slot></slot>
+    <slot>{{ label }}</slot>
   </ElRadio>
 </template>
 

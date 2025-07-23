@@ -3,19 +3,15 @@
     <div class="play-container">
       <!-- 顶部控制栏 -->
       <div class="mb-4 flex items-center justify-between">
-        <Button type="primary" @click="handleBack" :icon="ArrowLeft">
+        <Button
+          v-if="!currentTraining.isFromDingtalk"
+          type="primary"
+          @click="handleBack"
+          :icon="ArrowLeft"
+        >
           返回
         </Button>
-        <div class="flex items-center">
-          <!-- <el-icon><Clock /></el-icon>
-          <span class="ml-2 text-sm text-(--text-regular)">累计观看时长：</span>
-          <span class="text-sm text-(--primary-color)">
-            {{ formatTime(currentChapter?.accumulatedSeconds ?? 0) }}
-          </span>
-          <span class="mr-14 text-sm text-(--text-regular)">
-            （要求时长：
-            {{ formatTime(currentChapter?.requiredViewSeconds ?? 0) }}）
-          </span> -->
+        <div class="ml-auto flex items-center">
           <Tag
             :type="
               currentChapter?.contentStatus == ContentStatusEnum.ING
@@ -31,7 +27,10 @@
               }}
             </span>
           </Tag>
-          <div class="ml-14" v-if="currentChapter?.contentType == 0">
+          <div
+            class="ml-2 min-w-[100px] text-center"
+            v-if="currentChapter?.contentType == 0"
+          >
             <span class="text-sm">
               {{ (currentPngIndex ?? 0) + 1 }}
             </span>
@@ -74,9 +73,7 @@
       <div v-else class="image-scroll-container" ref="scrollContainer">
         <div class="image-scroll-content">
           <div
-            v-for="(img, index) in currentCourse.courseContents[
-              currentContentIndex
-            ].filePath"
+            v-for="(img, index) in currentChapter?.filePath"
             :key="index"
             class="image-item"
           >
@@ -88,35 +85,60 @@
 
     <!-- 课程章节列表 -->
     <div class="course-info">
-      <h2>{{ currentCourse.courseTitle }}</h2>
       <div class="chapter-list">
         <div
-          v-for="(content, index) in currentCourse.courseContents"
-          :key="content.contentId"
-          :class="['chapter-item', { active: currentContentIndex === index }]"
-          @click="switchChapter(index)"
+          v-for="(course, i) in currentTraining.courseVOS"
+          :key="course.courseId"
+          :class="[
+            'chapter-item',
+            { active: currentContentId === getActiveCourse(course) },
+          ]"
         >
-          <div class="chapter-title">
-            <span class="chapter-index">{{ index + 1 }}</span>
-            <span
-              class="flex-1 overflow-hidden text-sm text-ellipsis whitespace-nowrap"
+          <!-- 章节标题 -->
+          <div class="flex h-[28px] items-center justify-between gap-4 text-sm">
+            <div>第 {{ i + 1 }} 章</div>
+            <div class="flex-1 overflow-hidden text-ellipsis whitespace-nowrap">
+              {{ course.courseTitle }}
+            </div>
+            <div
+              class="relative flex h-full translate-y-[-2px] items-center"
+              v-if="course.courseStatus === ContentStatusEnum.END"
             >
-              {{ content.contentTitle }}
-            </span>
+              <svg-icon
+                icon-class="end"
+                size="32"
+                color="var(--success-color)"
+              />
+            </div>
           </div>
-          <div class="mr-4 ml-auto w-10">
-            {{ formatTime(content.durationSeconds, content.contentType) }}
-          </div>
+          <!-- 课程标题 -->
           <div
-            class="absolute top-1/2 right-[6px] h-[14px] w-[14px] -translate-y-1/2"
+            v-for="(content, j) in course.courseContents"
+            :key="content.contentId"
+            class="relative ml-6 flex cursor-pointer items-center gap-2 pt-1"
           >
-            <el-icon
-              size="14"
-              v-if="content.contentStatus !== ContentStatusEnum.END"
-              color="var(--success-color)"
+            <div
+              class="flex-1 overflow-hidden text-sm text-ellipsis whitespace-nowrap transition-all duration-300 hover:scale-[1.01]"
+              :class="{
+                'text-(--primary-color)':
+                  currentContentId === content.contentId,
+              }"
+              @click="switchChapter(content.contentId)"
             >
-              <SuccessFilled />
-            </el-icon>
+              {{ j + 1 }}. {{ content.contentTitle }}
+            </div>
+            <div class="mr-8 ml-auto whitespace-nowrap">
+              {{ formatTime(content.durationSeconds, content.contentType) }}
+            </div>
+            <div class="absolute top-1/2 right-2 h-[14px] -translate-y-1/2">
+              <el-icon
+                size="14"
+                v-if="content.contentStatus === ContentStatusEnum.END"
+                color="var(--success-color)"
+              >
+                <SuccessFilled />
+              </el-icon>
+            </div>
           </div>
         </div>
       </div>
@@ -128,9 +150,14 @@
 import { ArrowLeft, SuccessFilled } from '@element-plus/icons-vue'
 import { debounce } from 'lodash-es'
 
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
-import { ElMessage } from 'element-plus'
+import {
+  ElCollapse,
+  ElCollapseItem,
+  ElMessage,
+  ElMessageBox,
+} from 'element-plus'
 
 import { getToken } from '@monorepo/auth'
 import { Button, Tag } from '@monorepo/ui'
@@ -143,10 +170,11 @@ import {
   PlayCourseVO,
   TransCodingStatusEnum,
 } from '@/api/course'
+import { PlayTrainingVO } from '@/api/training'
 
 const props = defineProps({
-  currentCourse: {
-    type: Object as () => PlayCourseVO,
+  currentTraining: {
+    type: Object as () => PlayTrainingVO,
     required: true,
   },
 })
@@ -154,26 +182,55 @@ const props = defineProps({
 const emit = defineEmits(['toCourse'])
 
 // 当前播放内容的索引
-const currentContentIndex = ref(0)
+const currentContentId = ref('')
+currentContentId.value =
+  props.currentTraining.courseVOS?.[0]?.courseContents?.[0]?.contentId || ''
+const collapseValue = ref<string[]>([
+  props.currentTraining.courseVOS?.[0]?.courseId || '',
+])
 // 当前正在播放的章节
 const currentChapter = ref<PlayCourseContentVO | null>(null)
 
+const getActiveCourse = (course: PlayCourseVO) => {
+  return course.courseContents.find(
+    (e) => e.contentId === currentContentId.value
+  )?.contentId
+}
+
 // 初始化章节数据
 const initChapterData = async () => {
-  currentChapter.value =
-    props.currentCourse.courseContents[currentContentIndex.value]
-  // 初始化文档的相关数据
-  await initDocumentData()
-  // 初始化视频的相关数据
-  await initVideoData()
+  updateCurrentChapter()
+  if (isVideo.value) {
+    nextTick(() => {
+      initVideoData()
+    })
+  } else {
+    await initDocumentData()
+  }
+}
+
+const updateCurrentChapter = () => {
+  props.currentTraining.courseVOS?.find((item) => {
+    if (item.courseContents.length > 0) {
+      currentChapter.value =
+        item.courseContents.find(
+          (e) => e.contentId === currentContentId.value
+        ) || null
+    }
+    return currentChapter.value
+  })
 }
 
 /**
  * 初始化文档数据
  */
 const initDocumentData = async () => {
-  if (isVideo.value) return
   await sleep(600)
+  // 初始化文档滚动事件
+  scrollContainer.value?.removeEventListener('scroll', onScroll)
+  scrollContainer.value?.addEventListener('scroll', onScroll)
+
+  currentPngIndex.value = null
   const lastPositionSeconds = currentChapter.value?.lastPositionSeconds ?? 0
   if (
     lastPositionSeconds &&
@@ -192,6 +249,12 @@ const initDocumentData = async () => {
       })
       ElMessage.success('已自动滚动到上次观看位置')
     }
+  } else {
+    // 如果当前章节没有上次观看位置，则滚动到顶部
+    scrollContainer.value?.scrollTo({
+      top: 0,
+      behavior: 'instant',
+    })
   }
 }
 
@@ -199,10 +262,12 @@ const initDocumentData = async () => {
  * 初始化视频数据
  */
 const initVideoData = async () => {
-  if (!isVideo.value) return
   if (!videoPlayer.value) {
-    await sleep(100)
+    return
   }
+  setTimeout(() => {
+    duration.value = Math.floor(videoPlayer.value?.duration ?? 0)
+  }, 300)
   const lastPositionSeconds = currentChapter.value?.lastPositionSeconds ?? 0
   if (
     lastPositionSeconds &&
@@ -220,14 +285,10 @@ const isVideo = computed(() => {
 
 // 获取当前媒体URL
 const currentMediaUrl = computed(() => {
-  if (
-    !props.currentCourse?.courseContents?.[currentContentIndex.value]?.filePath
-      ?.length
-  ) {
+  if (currentChapter.value?.contentType === ContentTypeEnum.PPT) {
     return ''
   }
-  return props.currentCourse.courseContents[currentContentIndex.value]
-    ?.filePath?.[0]
+  return currentChapter.value?.filePath?.[0]
 })
 
 // 视频播放器引用
@@ -249,9 +310,15 @@ const formatVideoTime = (time: number) => {
  * 视频时间更新事件
  */
 const onTimeUpdate = () => {
-  if (!videoPlayer.value) return
+  if (!videoPlayer.value) {
+    return
+  }
   const _currentTime = Math.floor(videoPlayer.value.currentTime)
-  if (_currentTime !== currentTime.value && websocket.value) {
+  if (
+    _currentTime !== currentTime.value &&
+    websocket.value &&
+    currentChapter.value?.contentStatus === ContentStatusEnum.ING
+  ) {
     // 发送消息给后端
     websocket.value.send(JSON.stringify({ type: 'data', data: _currentTime }))
   }
@@ -276,8 +343,7 @@ const onScroll = () => {
     return
   }
 
-  if (!websocket.value || websocket.value.readyState !== WebSocket.OPEN) {
-    ElMessage.error('WebSocket连接失败，请刷新页面重试')
+  if (!websocket.value) {
     return
   }
   if (!scrollContainer.value || !currentChapter.value?.filePath?.length) return
@@ -307,7 +373,13 @@ const onScroll = () => {
 watch(
   () => currentPngIndex.value,
   (val) => {
-    if (!websocket.value || val === null) return
+    if (
+      !websocket.value ||
+      val === null ||
+      currentChapter.value?.contentStatus === ContentStatusEnum.END
+    ) {
+      return
+    }
     console.log('发送消息给后端', val + 1)
     websocket.value?.send(
       JSON.stringify({
@@ -340,10 +412,9 @@ const asrWebSocket = () => {
   const token = getToken()!
   const isDev = import.meta.env.DEV
   const protocol = isDev ? 'ws' : 'wss'
-  const dataId =
-    props.currentCourse.courseContents[currentContentIndex.value].contentId
-  const url = `${protocol}://${import.meta.env.VITE_APP_WEBSOCKET_URL}${isDev ? '' : '/sf-api'}/socket/course-study?auth=${encodeURIComponent(token)}&dataId=${dataId}&training=false`
-
+  const dataId = currentChapter.value?.contentId
+  const url = `${protocol}://${import.meta.env.VITE_APP_WEBSOCKET_URL}${isDev ? '' : '/sf-api'}/socket/course-study?auth=${encodeURIComponent(token)}&dataId=${dataId}&trainingId=${props.currentTraining.trainingId}`
+  console.log(url)
   websocket.value = new WebSocket(url)
 
   websocket.value.onopen = () => {
@@ -355,10 +426,16 @@ const asrWebSocket = () => {
     const { type, data } = JSON.parse(evt.data)
     if (type === 'error') {
       ElMessage.error(data)
+    } else if (type === 'close') {
+      ElMessageBox.confirm(`${data}`, '提示', {
+        confirmButtonText: '确定',
+        showConfirmButton: true,
+      }).then(async () => {})
     } else if (type === 'data') {
       currentChapter.value!.accumulatedSeconds = Number(data)
     } else if (type === 'end') {
       currentChapter.value!.contentStatus = ContentStatusEnum.END
+      updateCourseStatus()
       ElMessage.success('当前章节已播放完毕')
     }
   }
@@ -371,6 +448,21 @@ const asrWebSocket = () => {
   websocket.value.onclose = (evt) => {
     console.log('WebSocket关闭：', evt)
   }
+}
+
+/**
+ * 根据章节的状态更新课程的状态，如果章节状态全部为ContentStatusEnum.END，那么课程状态为ContentStatusEnum.END
+ */
+const updateCourseStatus = () => {
+  props.currentTraining.courseVOS?.forEach((course) => {
+    if (
+      course.courseContents.every(
+        (content) => content.contentStatus === ContentStatusEnum.END
+      )
+    ) {
+      course.courseStatus = ContentStatusEnum.END
+    }
+  })
 }
 
 /**
@@ -396,7 +488,12 @@ const keepAlive = async () => {
     console.log(error)
   }
 }
-keepAlive()
+onMounted(async () => {
+  // 初始化章节数据
+  await initChapterData()
+  // 初始化WebSocket连接
+  keepAlive()
+})
 
 /**
  * 返回按钮处理
@@ -408,9 +505,10 @@ const handleBack = () => {
 /**
  * 切换章节
  */
-const switchChapter = async (index: number) => {
-  if (index === currentContentIndex.value) return
-  currentContentIndex.value = index
+const switchChapter = async (id: string) => {
+  if (id === currentContentId.value) return
+  currentContentId.value = id
+  updateCurrentChapter()
   await initChapterData()
   // 因为每个章节的dataId不一样，所以需要重新初始化WebSocket连接
   websocket.value?.close()
@@ -430,19 +528,6 @@ const formatTime = (durationSeconds: number, contentType?: number) => {
   const secs = durationSeconds % 60
   return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`
 }
-
-onMounted(async () => {
-  // 初始化章节数据
-  await initChapterData()
-
-  if (isVideo.value) {
-    // 如果是视频
-  } else if (scrollContainer.value) {
-    // 如果是文档
-    scrollContainer.value.style.cursor = 'grab'
-    scrollContainer.value.addEventListener('scroll', onScroll)
-  }
-})
 
 onBeforeUnmount(() => {
   isDestroy.value = true
@@ -567,21 +652,13 @@ onBeforeUnmount(() => {
     .chapter-list {
       .chapter-item {
         position: relative;
-        display: flex;
-        align-items: center;
-        padding: 12px;
-        margin-bottom: 8px;
         border-radius: 4px;
+        padding: 8px 12px;
         cursor: pointer;
         transition: all 0.3s;
 
-        &:hover {
-          background-color: var(--fill-base);
-        }
-
         &.active {
           background-color: var(--primary-color-9) !important;
-          color: var(--primary);
         }
 
         .chapter-title {

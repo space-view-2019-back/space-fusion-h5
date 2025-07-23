@@ -26,7 +26,7 @@
               size="small"
               clearable
               placeholder="分类选择"
-              :options="Exam.classifyList"
+              :options="courseClassifyList"
               :show-all-levels="false"
               :props="{
                 value: 'id',
@@ -72,6 +72,7 @@
             v-for="obj in filteredList[virtualRow.index]?.items || []"
             :key="obj.id || `empty-${Math.random()}`"
             :data="obj"
+            :course-classify-map="courseClassifyMap"
             type="courseManagement"
             @edit="handleEdit"
             @delete="handleDelete"
@@ -85,6 +86,8 @@
       :dict-type="DictTypeEnum.COURSE_TYPE"
     />
     <AddOrUpdateCourseDialog
+      :user-select="userSelect"
+      :user-select-map="userSelectMap"
       v-model:visible="addOrUpdateCourseDialogVisible"
       @refresh="getList"
     />
@@ -113,18 +116,20 @@ import { ElMessage } from 'element-plus'
 
 import { Button, Cascader, Input } from '@monorepo/ui'
 
-import { BCourse, getCourseListApi, showCourseDetailApi } from '@/api/course'
-import { getLevelDictListApi } from '@/api/exam'
+import {
+  BCourse,
+  deleteCourseApi,
+  getCourseListApi,
+  showCourseDetailApi,
+} from '@/api/course'
 import { DictTypeEnum } from '@/api/exam/types'
-import { getUserSelectList } from '@/api/sat-basic/UserModel'
-import { useExamStore } from '@/store/modules/exam'
 import eventbus from '@/utils/eventbus'
 
 import CourseCard from '../components/CourseCard.vue'
+import { useHooks } from '../hooks'
 import AddOrUpdateCourseDialog from './components/AddOrUpdateCourseDialog.vue'
 import ClassifyDialog from './components/ClassifyDialog.vue'
 
-const Exam = useExamStore()
 const route = useRoute()
 
 const search = ref('')
@@ -222,31 +227,6 @@ const getList = async () => {
 
   if (status) {
     tableData.value = info.records || []
-    // tableData.value = Array.from({ length: 35 }).map((e, index) => {
-    //   return {
-    //     id: '1942501910520455168' + index,
-    //     title: '新员工入职培训',
-    //     status: 1,
-    //     categoryId: '1940950122610356225',
-    //     createdBy: '1555462090354814978',
-    //     createdAt: '2025-07-08 16:32:00',
-    //     delFlag: 0,
-    //     creatInfo: {
-    //       id: '1555462090354814978',
-    //       nickname: '王森',
-    //       avatar:
-    //         'https://static-legacy.dingtalk.com/media/lADPD4PvXJOL6ZjNAZDNAZA_400_400.jpg',
-    //       department: '综合管理部',
-    //       rootDeptId: '368145429',
-    //       dingId: '1345655251943811',
-    //       dingUnionId: 'MpF0WE604nBbAsrHVvU3FwiEiE',
-    //       deptId: '93956579',
-    //       position: '软件工程师',
-    //       parentId: '1896395930899443729',
-    //       buParentId: '1896395930899443729',
-    //     },
-    //   }
-    // })
   }
   loading.value = false
 }
@@ -272,10 +252,21 @@ const handleEdit = async (row: any) => {
 }
 
 const handleDelete = async (row: BCourse) => {
-  console.log(row)
-  ElMessage.success('测试删除成功')
-  await getList()
+  const { status } = await deleteCourseApi(row.id!)
+  if (status) {
+    ElMessage.success('删除成功')
+    await getList()
+  }
 }
+
+const {
+  userSelect,
+  userSelectMap,
+  courseClassifyList,
+  courseClassifyMap,
+  userSelectList,
+  getCourseClassifyList,
+} = useHooks()
 
 watch(
   () => select.value,
@@ -285,63 +276,14 @@ watch(
 )
 onMounted(() => {
   getList()
+  userSelectList()
 })
 
-// 获取课程分类
-const getCategory = async () => {
-  const res = await getLevelDictListApi(DictTypeEnum.COURSE_TYPE)
-  if (!res.info) {
-    return
-  }
-  Exam.setClassifyList(res.info)
-  const map = convertTreeToMap(res.info)
-  Exam.setClassifyMap(map)
-}
-
-/**
- * 将树形数据转换为以ID为键的对象映射
- * @param data 树形数据数组
- * @returns 以ID为键的对象映射
- */
-function convertTreeToMap(data: any[]): any {
-  const map: any = {}
-
-  /**
-   * 递归遍历树形结构，将所有节点添加到映射中
-   * @param nodes 当前层级的节点数组
-   */
-  function traverse(nodes: any[]): void {
-    for (const node of nodes) {
-      // 将当前节点添加到映射中
-      map[node.id] = node
-
-      // 如果有子节点，递归处理
-      if (node.children && node.children.length > 0) {
-        traverse(node.children)
-      }
-    }
-  }
-
-  traverse(data)
-  return map
-}
-
-/**
- * 获取用户下拉列表
- */
-const userSelectList = async () => {
-  const res = await getUserSelectList()
-  if (res.status) {
-    Exam.setUserSelect(res.info)
-  }
-}
-
 onBeforeMount(() => {
-  getCategory()
-  userSelectList()
+  getCourseClassifyList()
 
   eventbus.$on('refreshClassifyList', () => {
-    getCategory()
+    getCourseClassifyList()
   })
 })
 onBeforeUnmount(() => {

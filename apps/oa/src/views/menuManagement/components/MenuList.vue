@@ -1,6 +1,6 @@
 <template>
   <div
-    class="-ml-2 flex w-[520px] flex-col gap-2 rounded-l-2xl bg-(--fill-base) p-2"
+    class="-ml-2 flex w-[580px] flex-col gap-2 rounded-l-2xl bg-(--fill-base) p-2"
   >
     <div class="mx-3 flex h-10 items-center">
       <span class="text-base text-(--icon-primary)">菜单</span>

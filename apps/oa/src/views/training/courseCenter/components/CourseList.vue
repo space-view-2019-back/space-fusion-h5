@@ -18,7 +18,7 @@
               size="small"
               clearable
               placeholder="分类选择"
-              :options="Exam.classifyList"
+              :options="courseClassifyList"
               :show-all-levels="false"
               :props="{
                 value: 'id',
@@ -71,6 +71,7 @@
             :key="obj.id || `empty-${Math.random()}`"
             :data="obj"
             type="courseCenter"
+            :course-classify-map="courseClassifyMap"
             v-loading="obj.loading"
             @click="toLearning(obj)"
           />
@@ -81,12 +82,9 @@
 </template>
 
 <script setup lang="ts">
-import { CloseBold, Search, Setting } from '@element-plus/icons-vue'
+import { Search } from '@element-plus/icons-vue'
 import { useVirtualizer } from '@tanstack/vue-virtual'
 import { useElementSize } from '@vueuse/core'
-import { cloneDeep } from 'lodash-es'
-// 使用防抖优化布局计算
-import { debounce } from 'lodash-es'
 import PinyinMatch from 'pinyin-match'
 
 import {
@@ -102,22 +100,17 @@ import { useRoute } from 'vue-router'
 
 import { ElMessage } from 'element-plus'
 
-import { Button, Cascader, Input, LoadingSkeleton } from '@monorepo/ui'
+import { Cascader, Input, LoadingSkeleton } from '@monorepo/ui'
 
 import {
   BCourse,
   getCourseListApi,
   showCoursePlayDetailApi,
 } from '@/api/course'
-import { getLevelDictListApi } from '@/api/exam'
-import { DictTypeEnum } from '@/api/exam/types'
-import { getUserSelectList } from '@/api/sat-basic/UserModel'
-import { useExamStore } from '@/store/modules/exam'
 import eventbus from '@/utils/eventbus'
 
 import CourseCard from '../../components/CourseCard.vue'
-
-const Exam = useExamStore()
+import { useHooks } from '../../hooks'
 
 const search = ref('')
 const select = ref('')
@@ -241,63 +234,19 @@ onMounted(() => {
   getList()
 })
 
-// 获取课程分类
-const getCategory = async () => {
-  const res = await getLevelDictListApi(DictTypeEnum.COURSE_TYPE)
-  if (!res.info) {
-    return
-  }
-  Exam.setClassifyList(res.info)
-  const map = convertTreeToMap(res.info)
-  Exam.setClassifyMap(map)
-}
-
-/**
- * 将树形数据转换为以ID为键的对象映射
- * @param data 树形数据数组
- * @returns 以ID为键的对象映射
- */
-function convertTreeToMap(data: any[]): any {
-  const map: any = {}
-
-  /**
-   * 递归遍历树形结构，将所有节点添加到映射中
-   * @param nodes 当前层级的节点数组
-   */
-  function traverse(nodes: any[]): void {
-    for (const node of nodes) {
-      // 将当前节点添加到映射中
-      map[node.id] = node
-
-      // 如果有子节点，递归处理
-      if (node.children && node.children.length > 0) {
-        traverse(node.children)
-      }
-    }
-  }
-
-  traverse(data)
-  return map
-}
-
-/**
- * 获取用户下拉列表
- */
-const userSelectList = async () => {
-  const res = await getUserSelectList()
-  if (res.status) {
-    Exam.setUserSelect(res.info)
-  }
-}
+const {
+  courseClassifyList,
+  courseClassifyMap,
+  getCourseClassifyList,
+  userSelectList,
+} = useHooks()
 
 onBeforeMount(() => {
-  const route = useRoute()
-
-  getCategory()
+  getCourseClassifyList()
   userSelectList()
 
-  eventbus.$on('refreshClassifyList', () => {
-    getCategory()
+  eventbus.$on('refreshCourseClassifyList', () => {
+    getCourseClassifyList()
   })
 })
 onBeforeUnmount(() => {

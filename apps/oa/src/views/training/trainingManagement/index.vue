@@ -23,7 +23,7 @@
             size="small"
             clearable
             placeholder="分类选择"
-            :options="Exam.classifyList"
+            :options="trainingClassifyList"
             :show-all-levels="false"
             :props="{
               value: 'id',
@@ -57,13 +57,13 @@
         <vxe-column field="title" title="名称" />
         <vxe-column field="categoryId" title="分类">
           <template #default="{ row }">
-            {{ Exam.classifyMap[row.categoryId]?.name || '-' }}
+            {{ trainingClassifyMap[row.categoryId] || '-' }}
           </template>
         </vxe-column>
         <vxe-column field="createUserId" title="创建用户">
           <template #default="{ row }">
             <Tag type="primary" size="small" effect="plain">
-              {{ Exam.userNicknameMap[row.createdBy] || '-' }}
+              {{ userSelectMap[row.createdBy] || '-' }}
             </Tag>
           </template>
         </vxe-column>
@@ -73,7 +73,11 @@
         <vxe-column title="状态" width="200" fixed="right">
           <template #default="{ row }">
             <el-dropdown placement="bottom">
-              <Button type="primary">
+              <Button
+                :type="
+                  row.status === PublicStatusEnum.PUBLISHED ? 'primary' : 'info'
+                "
+              >
                 <span class="mr-2">{{ getStatusName(row.status) }}</span>
                 <el-icon><ArrowDown /></el-icon>
               </Button>
@@ -86,13 +90,13 @@
                       row.status === PublicStatusEnum.CANCEL
                     "
                   >
-                    发布
+                    发布培训
                   </el-dropdown-item>
                   <el-dropdown-item
                     @click="handleStatus(row, PublicStatusEnum.CANCEL)"
                     v-if="row.status === PublicStatusEnum.PUBLISHED"
                   >
-                    撤销
+                    撤销培训
                   </el-dropdown-item>
                 </el-dropdown-menu>
               </template>
@@ -133,6 +137,8 @@
     />
     <AddOrUpdateTrainingDialog
       v-model:visible="addOrUpdateQuestionBankDialogVisible"
+      :user-select="userSelect"
+      :user-select-map="userSelectMap"
       @refresh="getList"
     />
 
@@ -145,7 +151,7 @@
       v-model:visible="userSelectVisible"
       v-model:model-value="assignInfo"
       :isMobile="isMobile"
-      :options="Exam.userSelect"
+      :options="userSelect"
       disabled
     />
   </div>
@@ -159,8 +165,6 @@ import PinyinMatch from 'pinyin-match'
 
 import { computed, onBeforeMount, onBeforeUnmount, ref, watch } from 'vue'
 
-import { useRoute } from 'vue-router'
-
 import {
   ElDropdown,
   ElDropdownItem,
@@ -173,24 +177,23 @@ import { SvgIcon } from '@monorepo/svgIcon'
 import { Button, Cascader, Input, Tag, UserSelect } from '@monorepo/ui'
 
 import { BCourse, getCourseListApi } from '@/api/course'
-import { getLevelDictListApi } from '@/api/exam'
 import { DictTypeEnum } from '@/api/exam/types'
-import { getUserSelectList } from '@/api/sat-basic/UserModel'
 import {
   BTraining,
+  deleteTrainingApi,
   getTrainingListApi,
   KpiExamPlanRangeInfoDTO,
   PublicStatusEnum,
   pushTrainingApi,
 } from '@/api/training'
-import { useAppStore, useExamStore } from '@/store'
+import { useAppStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 
+import { useHooks } from '../hooks'
 import AddOrUpdateTrainingDialog from './components/AddOrUpdateTrainingDialog.vue'
 import ClassifyDialog from './components/ClassifyDialog.vue'
 import StatisticsSummary from './components/StatisticsSummary.vue'
 
-const Exam = useExamStore()
 const appStore = useAppStore()
 const isMobile = computed(() => appStore.isMobile)
 
@@ -326,6 +329,11 @@ const deleteTraining = async (row: BTraining) => {
     showConfirmButton: true,
   }).then(async () => {
     console.log('确定')
+    const { status } = await deleteTrainingApi(row.id!)
+    if (status) {
+      ElMessage.success('删除成功')
+      getList()
+    }
   })
 }
 
@@ -345,63 +353,21 @@ watch(
   { immediate: true }
 )
 
-// 获取培训分类
-const getCategory = async () => {
-  const res = await getLevelDictListApi(DictTypeEnum.TRAINING_TYPE)
-  if (!res.info) {
-    return
-  }
-  Exam.setClassifyList(res.info)
-  const map = convertTreeToMap(res.info)
-  Exam.setClassifyMap(map)
-}
-
-/**
- * 将树形数据转换为以ID为键的对象映射
- * @param data 树形数据数组
- * @returns 以ID为键的对象映射
- */
-function convertTreeToMap(data: any[]): any {
-  const map: any = {}
-
-  /**
-   * 递归遍历树形结构，将所有节点添加到映射中
-   * @param nodes 当前层级的节点数组
-   */
-  function traverse(nodes: any[]): void {
-    for (const node of nodes) {
-      // 将当前节点添加到映射中
-      map[node.id] = node
-
-      // 如果有子节点，递归处理
-      if (node.children && node.children.length > 0) {
-        traverse(node.children)
-      }
-    }
-  }
-
-  traverse(data)
-  return map
-}
-
-/**
- * 获取用户下拉列表
- */
-const userSelectList = async () => {
-  const res = await getUserSelectList()
-  if (res.status) {
-    Exam.setUserSelect(res.info)
-  }
-}
+const {
+  userSelect,
+  userSelectMap,
+  trainingClassifyList,
+  trainingClassifyMap,
+  userSelectList,
+  getTrainingClassifyList,
+} = useHooks()
 
 onBeforeMount(() => {
-  const route = useRoute()
-
-  getCategory()
+  getTrainingClassifyList()
   userSelectList()
 
   eventbus.$on('refreshClassifyList', () => {
-    getCategory()
+    getTrainingClassifyList()
   })
 })
 onBeforeUnmount(() => {

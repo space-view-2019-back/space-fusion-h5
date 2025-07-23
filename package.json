@@ -124,6 +124,7 @@
     "vue-cesium": "3.2.9",
     "vue-recaptcha-v3": "^2.0.1",
     "vue-router": "^4.5.0",
+    "vue-tippy": "v6",
     "vue-waterfall-plugin-next": "^2.6.5",
     "vue3-pdf-app": "^1.0.3",
     "vxe-pc-ui": "^4.3.80",

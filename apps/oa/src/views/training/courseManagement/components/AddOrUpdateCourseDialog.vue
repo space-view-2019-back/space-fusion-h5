@@ -100,7 +100,7 @@
                       v-for="item in form._assignInfo"
                       :key="item"
                     >
-                      {{ examStore.userNicknameMap[item] }}
+                      {{ userSelectMap[item] }}
                     </Tag>
                   </div>
                   <div v-else>
@@ -119,7 +119,7 @@
                   v-model:visible="userSelectVisible"
                   v-model:model-value="form._assignInfo"
                   :isMobile="isMobile"
-                  :options="examStore.userSelect"
+                  :options="userSelect"
                   :showDepartment="true"
                   @get-selected-items="handleSelectedItems"
                 />
@@ -151,29 +151,8 @@
               <div>提示:</div>
               <div>
                 本地上传音视频最大支持3GB（文档最大支持200M），mp4
-                <a
-                  class="!text-(--success-color)"
-                  href="https://www.moxueyuan.com/help/detail/162.html"
-                  target="_blank"
-                >
-                  H.264格式
-                </a>
-                、ppt、pptx、pdf、doc、docx、xls、xlsx格式文件；
+                H.264格式、ppt、pptx、pdf、doc、docx、xls、xlsx格式文件；
               </div>
-              <div>
-                <a
-                  class="!text-(--success-color)"
-                  href="https://www.moxueyuan.com/backend/index/"
-                  target="_blank"
-                >
-                  开通视频转码功能后可支持更多视频格式上传；
-                </a>
-              </div>
-              <div>
-                部分PPT文件可能因为字体和版本原因导致乱码，请转换为PDF格式后再上传；
-              </div>
-              <div>修改本地上传的文件时，只能修改同类型的文件；</div>
-              <div>仅文档和图文类型的支持关联音频；</div>
             </div>
             <div class="mt-4 flex-1 overflow-hidden">
               <div
@@ -231,14 +210,13 @@ import {
 } from '@/api/course'
 import { getLevelDictListApi } from '@/api/exam'
 import { DictTypeEnum } from '@/api/exam/types'
-import { useAppStore, useExamStore } from '@/store'
+import { useAppStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 
 import { useQuestionBank } from '../hooks/question'
 import CourseInfoItem from './CourseInfoItem.vue'
 
 const appStore = useAppStore()
-const examStore = useExamStore()
 
 const container = ref<HTMLDivElement>()
 const courseListContainer = ref<HTMLDivElement | null>(null)
@@ -253,8 +231,14 @@ const { form, rules, formRef, submit, saveLoading, resetForm } =
 const props = withDefaults(
   defineProps<{
     visible: boolean
+    userSelect: any[]
+    userSelectMap: Record<string, string>
   }>(),
-  {}
+  {
+    visible: false,
+    userSelect: () => [],
+    userSelectMap: () => ({}),
+  }
 )
 
 const emit = defineEmits<{
