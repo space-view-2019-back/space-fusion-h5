@@ -33,12 +33,9 @@ defineProps({
 
 <style scoped lang="scss">
 .el-breadcrumb {
-  background-color: #1c1e23;
-
   :deep(.el-breadcrumb__item) {
     .el-breadcrumb__inner {
-      font-size: var(--text-12);
-      color: #8e8e8e;
+      color: var(--text-primary);
     }
   }
 }

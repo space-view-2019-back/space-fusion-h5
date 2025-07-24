@@ -9,17 +9,9 @@ export const constantRoutes: RouteRecordRaw[] = [
   {
     path: '/',
     component: Layout,
-    redirect: '/changelog',
-    children: [
-      {
-        path: '/changelog',
-        component: () =>
-          import('@/views/telemetry/realTimeTelemetry/index.vue'),
-        meta: { hidden: true },
-      },
-    ],
+    redirect: '/telemetry',
+    children: [],
   },
-
   {
     path: '/redirect',
     meta: { hidden: true },
