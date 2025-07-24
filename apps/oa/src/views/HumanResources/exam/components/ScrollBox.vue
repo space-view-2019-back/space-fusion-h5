@@ -260,7 +260,6 @@ const scrollToItem = async (
       await performScroll(attempt + 1)
     } else {
       console.log('滚动完成')
-      eventbus.$emit('scroll-end')
     }
   }
 
@@ -290,9 +289,6 @@ onUpdated(() => {
 onMounted(() => {
   calculateOffsets()
   measureItemHeights()
-})
-onBeforeUnmount(() => {
-  eventbus.$off('scroll-end')
 })
 </script>
 

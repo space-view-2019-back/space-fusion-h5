@@ -460,3 +460,58 @@ export interface ExamUserList {
   examTaskId: string
   pages: number
 }
+
+export enum QueryTypeEnum {
+  ALL = 0, // 所有考试人员，默认
+  VISIBLE_SCOPE = 1, // 可见范围
+  PARTICIPATE = 2, // 参加考试
+  PASS = 3, // 合格
+  FAIL = 4, // 不合格
+  UNFINISHED = 5, // 未完成
+}
+
+export interface QueryExamUserDTO {
+  countId?: string
+  current?: number
+  /**
+   * 部门id，按部门统计时候必传
+   */
+  deptId?: string
+  /**
+   * 考试任务id
+   */
+  examTaskId?: string
+  /**
+   * 关键字
+   */
+  keywords?: string
+  maxLimit?: number
+  optimizeCountSql?: boolean
+  optimizeJoinOfCountSql?: boolean
+  orders?: OrderItem[]
+  /**
+   * 查询类型
+   */
+  queryType?: QueryTypeEnum
+  records?: { [key: string]: any }[]
+  searchCount?: boolean
+  size?: number
+  total?: number
+  /**
+   * 用户idList 前端不传
+   */
+  userIdList?: string[]
+  [property: string]: any
+}
+
+export interface OrderItem {
+  /**
+   * 是否正序排列，默认 true
+   */
+  asc?: boolean
+  /**
+   * 需要进行排序的字段
+   */
+  column?: string
+  [property: string]: any
+}

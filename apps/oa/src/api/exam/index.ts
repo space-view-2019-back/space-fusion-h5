@@ -7,6 +7,7 @@ import {
   ExamTaskPushDTO,
   ExamUserList,
   List,
+  QueryExamUserDTO,
   SaveExamQuestionBankDTO,
   SaveExamQuestionDTO,
   SaveLevelDictDTO,
@@ -316,12 +317,12 @@ export const getExamDetailApi = (id: number | string) => {
   )
 }
 
-// 查看全部考试人员 examTaskId 考试任务id
-export const getExamUserListApi = (examTaskId: number | string) => {
+// 查看全部考试人员
+export const getExamUserListApi = (queryExamUserDTO: QueryExamUserDTO) => {
   return axios.postJson<ExamUserList>(
     `/oa-official-manage/examTask/listAllExamUser`,
     {
-      examTaskId,
+      ...queryExamUserDTO,
       current: 1,
       total: 10000,
     }
@@ -344,4 +345,29 @@ export const examTaskDetail = (id: string) => {
 // 进行中任务编辑
 export const updateIngExamTaskDetail = (data: any) => {
   return axios.postJson<any>(`/oa-official-manage/examTask/updateIng`, data)
+}
+
+// 获取考试统计列表
+export const getListShowPageApi = () => {
+  return axios.postJson(`/oa-official-manage/examReport/taskAnalysisReport`, {
+    current: 1,
+    size: 100000,
+  })
+}
+
+// 任务问题分析
+export const questionAnalysisReportApi = (taskId: string) => {
+  return axios.post(`/oa-official-manage/examReport/questionAnalysisReport`, {
+    taskId,
+  })
+}
+
+/**
+ * 对某个考试按部门统计
+ */
+export const taskAnalysisReportByDeptApi = (data: any) => {
+  return axios.postJson(
+    `/oa-official-manage/examReport/taskAnalysisReportByDept`,
+    data
+  )
 }

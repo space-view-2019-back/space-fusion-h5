@@ -370,10 +370,6 @@ watch(
 onMounted(() => {
   getList()
 })
-onBeforeUnmount(() => {
-  eventbus.$off('editQuestionBank')
-  eventbus.$off('previewQuestionBank')
-})
 </script>
 
 <style scoped lang="scss">

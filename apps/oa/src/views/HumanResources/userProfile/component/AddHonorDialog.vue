@@ -228,6 +228,9 @@ onMounted(() => {
     _visible.value = true
   })
 })
+onBeforeUnmount(() => {
+  eventbus.$off('editHonor')
+})
 </script>
 
 <style scoped lang="scss">

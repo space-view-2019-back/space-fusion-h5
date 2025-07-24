@@ -158,6 +158,9 @@ onMounted(() => {
     _visible.value = true
   })
 })
+onBeforeUnmount(() => {
+  eventbus.$off('startTest')
+})
 
 const h = ref()
 const m = ref()

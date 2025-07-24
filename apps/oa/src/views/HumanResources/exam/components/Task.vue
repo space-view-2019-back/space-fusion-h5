@@ -27,7 +27,7 @@
         <vxe-column field="seq" type="seq" width="70" />
         <vxe-column field="title" title="考试标题" min-width="200" />
 
-        <vxe-column field="duration" title="考试开放时间" width="300">
+        <vxe-column title="考试开放时间" width="300">
           <template #default="{ row }">
             <div>
               <div>
@@ -261,13 +261,6 @@ const showAnswerSynopsis = async (taskId: string) => {
 }
 
 const tableData = ref<TestListRecord[]>([])
-
-onBeforeUnmount(() => {
-  eventbus.$off('editTest')
-  eventbus.$off('startTest')
-  eventbus.$off('showExamUserList')
-  eventbus.$off('answerSynopsis')
-})
 
 const pushTestPaperDialogVisible = ref(false)
 const pushTestData = ref()

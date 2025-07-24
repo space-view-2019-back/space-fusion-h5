@@ -400,6 +400,10 @@ onMounted(() => {
     _visible.value = true
   })
 })
+onBeforeUnmount(() => {
+  eventbus.$off('pushTestPaper')
+  eventbus.$off('editTest')
+})
 
 const formRef = ref<FormInstance>()
 const handleSubmit = async () => {

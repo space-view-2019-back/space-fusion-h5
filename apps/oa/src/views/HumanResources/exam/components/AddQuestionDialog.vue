@@ -423,6 +423,9 @@ onMounted(() => {
     _visible.value = true
   })
 })
+onBeforeUnmount(() => {
+  eventbus.$off('previewQuestionBank')
+})
 
 // 简化的跳转到指定题目函数
 const handleQuestionItemClick = async (index: number) => {

@@ -236,6 +236,9 @@ onMounted(() => {
     _visible.value = true
   })
 })
+onBeforeUnmount(() => {
+  eventbus.$off('editUserProfile')
+})
 </script>
 
 <style scoped lang="scss">
