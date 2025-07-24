@@ -16,7 +16,7 @@
           :name="item.v"
           :customClose="item.l != '本圈报警'"
           @remove="removeParamFun"
-        ></TabPane>
+        />
 
         <!-- 全部遥测包 -->
         <div class="mt-[12px] px-[12px]">
@@ -39,7 +39,7 @@
         >
           <svg-icon
             icon-class="向下1"
-            size="14px"
+            size="12px"
             color="var(--icon-regular)"
           />
         </span>
@@ -52,18 +52,9 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
-import {
-  Button,
-  Cascader,
-  Checkbox,
-  Dialog,
-  Input,
-  TabPane,
-  Tabs,
-} from '@monorepo/ui'
+import { TabPane, Tabs } from '@monorepo/ui'
 
 import { useRealTimeTelemetryStore } from '@/store/modules/realTimeTelemetry'
-import { SatelliteParam } from '@/views/telemetry/realTimeTelemetry/hooks/index'
 
 import { useSatelliteParam } from '../hooks/index'
 import ConstellationParam from './ConstellationParam.vue'
@@ -83,19 +74,13 @@ const props = defineProps({
 const RTTStore = useRealTimeTelemetryStore()
 
 // 遥测包-参数
-const { satelliteParam, satelliteParamList, removeParam, setCheckAll } =
-  useSatelliteParam()
+const { satelliteParamList, removeParam, setCheckAll } = useSatelliteParam()
 
-let timer: any = 0
 const updateValue = (tab: any) => {
-  clearTimeout(timer)
-  timer = setTimeout(() => {
-    RTTStore.setCurrentTab(tab)
-    const currentItem = paramGroup.value.find((i) => i.value == tab)
-    if (currentItem) {
-      RTTStore.setPackType(currentItem.type)
-    }
-  }, 1000)
+  const currentItem = paramGroup.value.find((i) => i.v == tab)
+  if (currentItem) {
+    RTTStore.setPackType(currentItem.type)
+  }
 }
 
 // 已选参数
@@ -105,13 +90,13 @@ const paramGroup = computed(() => {
 
 // 删除参数
 const removeParamFun = (key: any) => {
-  const item = RTTStore.packNodeItems.find((i) => i.v == key)
+  const item = RTTStore.packNodeItems.find((i) => i.l == key)
   if (!item) {
     return
   }
 
   RTTStore.removeSelectParam(item.v)
-  if (item.label.indexOf(RTTStore.paramTitle) > -1) {
+  if (item.l.indexOf(RTTStore.paramTitle) > -1) {
     RTTStore.setSpanParamsName('')
     RTTStore.setSpanParams([])
     return

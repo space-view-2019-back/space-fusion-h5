@@ -53,6 +53,7 @@ export const useThemeStore = defineStore('theme', () => {
       immediate: true, // 立即执行，确保在侦听器创建时执行一次
     }
   )
+
   // actions
   /**
    * 切换主题

@@ -163,10 +163,17 @@ export const useRealTimeTelemetryStore = defineStore(
 
     const packNodeItems = ref<SatelliteParam[]>([])
 
+    /**
+     * 设置参数节点（packNodes）和参数节点列表（packNodeItems）
+     * @param label 参数唯一标识（如参数ID）
+     * @param nodes 参数对象，包含参数的详细信息
+     */
     const setPackNodes = (label: string, nodes: SatelliteParam) => {
+      // 查找当前参数在已选参数列表中的索引
       const deleteIndex = packNodeItems.value.findIndex(
         (i: SatelliteParam) => i.v == label
       )
+      // 如果 packNodes 已存在该参数，先删除旧的节点和列表项
       if (packNodes.value[label]) {
         delete packNodes.value[label]
 
@@ -174,12 +181,16 @@ export const useRealTimeTelemetryStore = defineStore(
           packNodeItems.value.splice(deleteIndex, 1)
         }
       }
+      // 添加/更新 packNodes 映射
       packNodes.value[label] = nodes
+      // 设置当前参数类型
       setPackType(nodes.type)
 
+      // 如果是“本圈报警”参数，始终插入到列表最前面
       if (nodes.label == '本圈报警') {
         packNodeItems.value.unshift(nodes)
       } else {
+        // 其他类型参数，插入到第一个“user”类型参数前面（如有），否则追加到末尾
         const index = packNodeItems.value.findIndex(
           (i: SatelliteParam) => i.type == 'user'
         )

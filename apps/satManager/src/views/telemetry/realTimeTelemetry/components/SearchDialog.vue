@@ -125,7 +125,11 @@
                       'opacity-100': currentIndex === startIndex + index,
                     }"
                   >
-                    <svg-icon icon-class="回车" size="22px" color="#8e8e8e" />
+                    <svg-icon
+                      icon-class="回车"
+                      size="14px"
+                      color="var(--text-white)"
+                    />
                   </div>
                 </div>
               </div>
@@ -138,9 +142,13 @@
           >
             <div class="flex items-center justify-start gap-1">
               <div
-                class="relative flex h-3 w-3 items-center justify-center overflow-hidden rounded-sm"
+                class="relative flex h-[10px] w-[10px] items-center justify-center overflow-hidden rounded-sm bg-(--border-dark)"
               >
-                <svg-icon icon-class="回车键" size="10px" color="#ffff" />
+                <svg-icon
+                  icon-class="回车"
+                  size="6px"
+                  color="var(--text-primary)"
+                />
               </div>
               <div class="font-['MiSans VF'] text-[10px] text-[#e7eff9]">
                 选择
@@ -148,14 +156,22 @@
             </div>
             <div class="flex items-center justify-start gap-1">
               <div
-                class="relative flex h-3 w-3 items-center justify-center overflow-hidden rounded-sm"
+                class="relative flex h-[10px] w-[10px] items-center justify-center overflow-hidden rounded-sm"
               >
-                <svg-icon icon-class="上键" size="10px" color="#ffff" />
+                <svg-icon
+                  icon-class="上键"
+                  size="10px"
+                  color="var(--border-dark)"
+                />
               </div>
               <div
-                class="relative flex h-3 w-3 items-center justify-center overflow-hidden rounded-sm"
+                class="relative flex h-[10px] w-[10px] items-center justify-center overflow-hidden rounded-sm"
               >
-                <svg-icon icon-class="下键" size="10px" color="#ffff" />
+                <svg-icon
+                  icon-class="下键"
+                  size="10px"
+                  color="var(--border-dark)"
+                />
               </div>
               <div class="font-['MiSans VF'] text-[10px] text-[#e7eff9]">
                 导航
@@ -163,9 +179,11 @@
             </div>
             <div class="flex items-center justify-start gap-1">
               <div
-                class="relative flex h-3 w-3 items-center justify-center overflow-hidden rounded-sm"
+                class="relative flex h-[12px] w-[14px] items-center justify-center overflow-hidden rounded-sm bg-(--border-dark)"
               >
-                <svg-icon icon-class="esc键" size="10px" color="#ffff" />
+                <span style="font-size: 8px" class="text-(--text-primary)">
+                  esc
+                </span>
               </div>
               <div class="font-['MiSans VF'] text-[10px] text-[#e7eff9]">
                 关闭

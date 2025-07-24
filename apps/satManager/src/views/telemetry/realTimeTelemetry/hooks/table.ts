@@ -10,52 +10,10 @@ import {
 import { useAppStore } from '@/store/modules/app'
 import { useRealTimeTelemetryStore } from '@/store/modules/realTimeTelemetry'
 
-const app = useAppStore()
 /**
  * 获取表格数据
  */
 export const useGetTableData = () => {}
-
-/**
- * 获取参数模块高度
- */
-export const useParamModelHeight = (): ComputedRef<number> => {
-  const appHeight = ref(0)
-  const chartHeight = ref(0)
-  const getChartHeight = () => {
-    const height = document.querySelector('.telemetry-frame')?.clientHeight || 0
-    document.querySelector('.telemetry-frame')?.clientHeight || 0
-    if (!height) {
-      return setTimeout(() => {
-        getChartHeight()
-      }, 10)
-    }
-    chartHeight.value = height
-  }
-  onMounted(() => {
-    getChartHeight()
-
-    appHeight.value = document.querySelector('.app-main')?.clientHeight || 0
-  })
-  return computed(() => {
-    return (
-      appHeight.value - (app.constellationPageHeight + chartHeight.value) - 30
-    )
-  })
-}
-
-/**
- * 获取曲线分组高度
- */
-export const useChartGroupHeight = (): ComputedRef<number> => {
-  const appHeight = ref(0)
-  onMounted(() => {
-    appHeight.value = document.querySelector('.app-main')?.clientHeight || 0
-  })
-  return computed(() => {
-    return appHeight.value - app.constellationPageHeight - 30
-  })
-}
 
 /**
  * Websocket 数据
@@ -136,7 +94,6 @@ export const useTableSocket = () => {
     if (!data) {
       return
     }
-    console.log(data, '数据接收')
 
     switch (RTTStore.packType) {
       case 'user':

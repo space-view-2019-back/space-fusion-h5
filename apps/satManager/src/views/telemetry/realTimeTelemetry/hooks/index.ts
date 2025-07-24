@@ -1,4 +1,11 @@
-import { computed, onBeforeMount, onBeforeUnmount, ref, watch } from 'vue'
+import {
+  computed,
+  nextTick,
+  onBeforeMount,
+  onBeforeUnmount,
+  ref,
+  watch,
+} from 'vue'
 
 import { ParamAssignInfo } from '@/api/sat-basic/constellation'
 import {
@@ -98,11 +105,14 @@ export const useSatelliteParam = () => {
   const setPackNodes = () => {
     const ids = Object.keys(RTTStore.localParamsId)
     const packType = RTTStore.packType
-    satelliteParamList.value.forEach((item: any) => {
-      if (ids.includes(item.value)) {
-        RTTStore.setPackNodes(item.v, item)
-        RTTStore.setPackType(packType)
-      }
+
+    nextTick(() => {
+      satelliteParamList.value.forEach((item: any) => {
+        if (ids.includes(item.value)) {
+          RTTStore.setPackNodes(item.v, item)
+          RTTStore.setPackType(packType)
+        }
+      })
     })
   }
 

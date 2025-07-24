@@ -1,5 +1,4 @@
 import { autoAnimatePlugin } from '@formkit/auto-animate/vue'
-import '@/styles/primevue.scss'
 import 'animate.css'
 import 'element-plus/theme-chalk/dark/css-vars.css'
 import 'element-plus/theme-chalk/display.css'
@@ -10,7 +9,6 @@ import 'virtual:svg-icons-register'
 import { VxeTooltip, VxeUI } from 'vxe-pc-ui'
 import VxeTable from 'vxe-table'
 import 'vxe-table/lib/style.css'
-import Aura from '@primeuix/themes/aura';
 
 import { createApp } from 'vue'
 
@@ -18,6 +16,7 @@ import '@monorepo/styles'
 import IconsPlugin from '@monorepo/svgIcon'
 
 import setupPlugins from '@/plugins'
+import '@/styles/primevue.scss'
 
 import App from './App.vue'
 

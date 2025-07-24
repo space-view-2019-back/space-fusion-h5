@@ -54,7 +54,6 @@ import {
   querySubscribeGroup,
   saveAuthRange,
 } from '@/api/sat-telemetry/TelemetryFrameModel'
-
 // import FormItem from '@/components/CustomForm/FormItem.vue'
 // import { useFormItem } from '@/hooks/FormItem'
 import { useAppStore } from '@/store/modules/app'
@@ -121,8 +120,9 @@ const submit = async () => {
       authType: '0',
       authRange: 0,
       refId: _data.value.v || _data.value?.paramId,
-      authName: groupList.value.find((i: any) => i.value == form.collect)
-        ?.label || form.collect,
+      authName:
+        groupList.value.find((i: any) => i.value == form.collect)?.label ||
+        form.collect,
     }
 
     if (query.authName != form.collect) {
@@ -147,6 +147,13 @@ const submit = async () => {
 <style lang="scss" scoped>
 :deep(.form-label) {
   font-size: 14px;
+}
+
+:deep(.left-container) {
+  background-color: var(--fill-light) !important;
+  .left-tabs {
+    background-color: var(--fill-light) !important;
+  }
 }
 
 :deep(.visible-type) {

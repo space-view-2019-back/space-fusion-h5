@@ -35,55 +35,6 @@ export const useTabs = () => {
             RTTStore.setCurrentTab(paramGroup.value[0].v)
             RTTStore.setPackType(paramGroup.value[0].type)
           }
-          nextTick(() => {
-            if (
-              document.querySelector('.p-tablist-tab-list')?.parentElement
-                ?.scrollLeft
-            ) {
-              // @ts-ignore
-              document.querySelector(
-                '.p-tablist-tab-list'
-              ).parentElement.scrollLeft = 0
-            }
-          })
-        } else {
-          // 修复组件-tags删除后前标签后滑块不滚动的异常
-          try {
-            setTimeout(() => {
-              let activeDom: any = getElementByText(
-                '.telemetry-parameter .p-tablist-tab-list button span',
-                RTTStore.packNodes[RTTStore.currentTab].label
-              )?.parentNode?.parentNode
-
-              /**
-               * 兼容IE
-               */
-              if (
-                activeDom?.parentNode &&
-                activeDom?.parentNode?.nodeName == 'FONT'
-              ) {
-                activeDom = activeDom?.parentNode
-              }
-
-              const offsetLeft = activeDom?.parentNode?.offsetLeft || 0
-              const activeSpan: any = document.querySelector(
-                '.telemetry-parameter  .p-tablist-tab-list .p-tablist-active-bar'
-              )
-              if (activeSpan) {
-                activeSpan.style.left = offsetLeft + 'px'
-                // @ts-ignore
-                const parentElement = document.querySelector(
-                  '.p-tablist-tab-list'
-                )?.parentElement
-
-                if (parentElement) {
-                  parentElement.scrollLeft = offsetLeft ? offsetLeft - 500 : 0
-                }
-              }
-            }, 1)
-          } catch (error) {
-            console.log(error)
-          }
         }
       }
     },
