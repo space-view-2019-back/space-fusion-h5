@@ -6,7 +6,7 @@
         <div class="flex items-center rounded-lg">
           <!-- 搜索框部分 -->
           <div
-            class="relative flex w-[160px] items-center rounded-[12px] bg-[#2e3033] px-[8px] py-[5px]"
+            class="relative flex w-[160px] items-center rounded-[12px] bg-(--fill-darker) px-[8px] py-[5px]"
             @click="searchFocus"
           >
             <span class="mr-[8px] text-gray-400">
@@ -24,10 +24,11 @@
 
             <!-- 快捷键部分 -->
             <div
-              class="flex h-[21px] w-[40px] items-center rounded-r-full bg-[#1c1e23] px-[4px] text-[10px] leading-[10px] text-[#8E8E8E] select-none"
+              class="flex h-[21px] w-[40px] items-center rounded-r-full bg-(--text-secondary) px-[4px] text-[10px] leading-[10px] text-[#8E8E8E] select-none"
+              style="font-size: 10px"
             >
               Ctrl
-              <span class="ml-[2px] text-[10px]">K</span>
+              <span class="ml-[2px]" style="font-size: 10px">K</span>
             </div>
           </div>
         </div>
@@ -35,24 +36,22 @@
     </div>
 
     <div
-      ref="tableContainerRef"
       class="mt-[12px] select-none"
       :style="{ width: props.tableWidth + 'px' }"
     >
       <vxe-table
         ref="Table"
-        :height="tableHeight - 115"
         border="none"
         align="center"
+        :height="tableHeight - 115"
         :data="tableData"
-        :auto-resize="false"
         show-overflow
-        :scroll-y="{ enabled: true, gt: 0 }"
+        :scroll-y="{ enabled: true, gt: 100 }"
         :loading="tableLoading"
         :row-config="{
           height: 48,
           isHover: true,
-          keyField: '_id',
+          keyField: 'v',
         }"
         :row-class-name="scrollClass"
       >
@@ -60,15 +59,39 @@
         <vxe-column field="paraCode" title="参数代号" min-width="70">
           <template #default="{ row }">
             <div v-if="row.l" class="flex w-full items-center justify-center">
-              <div
-                class="icon h-[21px]"
-                @click="requireConfirmation($event, row)"
-                label="Save"
+              <el-popconfirm
+                class="box-item"
+                :placement="RTTStore.ruleParams[row.v]"
                 v-if="RTTStore.ruleParams[row.v]"
               >
-                <svg-icon icon-class="monitor-3" size="20px" color="#a9dfd8" />
-              </div>
-              {{ row.paraCode || row.l.split('_')[0] }}
+                <template #reference>
+                  <div class="">
+                    <Tag
+                      @click="requireConfirmation($event, row)"
+                      effect="light"
+                      size="small"
+                    >
+                      <span class="flex cursor-pointer items-center">
+                        <svg-icon
+                          icon-class="monitor-3"
+                          size="20px"
+                          color="#a9dfd8"
+                        />
+                        <span>{{ row.paraCode || row.l.split('_')[0] }}</span>
+                      </span>
+                    </Tag>
+                  </div>
+                </template>
+              </el-popconfirm>
+
+              <Tag
+                @click="requireConfirmation($event, row)"
+                effect="light"
+                size="small"
+                v-else
+              >
+                {{ row.paraCode || row.l.split('_')[0] }}
+              </Tag>
             </div>
           </template>
         </vxe-column>
@@ -107,7 +130,11 @@
                 v-if="RTTStore.packType != 'system'"
                 @click="locateParam(row)"
               >
-                <svg-icon icon-class="locate" size="14px" color="#8e8e8e" />
+                <svg-icon
+                  icon-class="locate"
+                  size="14px"
+                  color="var(--text-primary)"
+                />
               </span>
               <span
                 class="icon ml-[12px]"
@@ -115,7 +142,11 @@
                 @click="addCollect(row)"
                 v-if="RTTStore.packType != 'user'"
               >
-                <svg-icon icon-class="collect" size="12px" color="#8e8e8e" />
+                <svg-icon
+                  icon-class="collect"
+                  size="12px"
+                  color="var(--text-primary)"
+                />
               </span>
 
               <span
@@ -128,7 +159,11 @@
               </span>
 
               <span class="icon ml-[12px]" @click="addViews(row)">
-                <svg-icon icon-class="view" size="14px" color="#8e8e8e" />
+                <svg-icon
+                  icon-class="view"
+                  size="14px"
+                  color="var(--text-primary)"
+                />
               </span>
             </div>
           </template>
@@ -219,17 +254,11 @@ watch(
   }, 100)
 )
 
-onBeforeMount(() => {
-  VXETable.setTheme('dark')
-})
-
 const { text, showParamModel, searchFocus } = useSearchInput()
 
 const { addCollect, removeCollect, addViews } = useCollect()
 
 const { reconnectSocket, onWSMessage, webSocket } = useTableSocket()
-
-const tableContainerRef = ref()
 
 const RTTStore = useRealTimeTelemetryStore()
 const app = useAppStore()
@@ -315,6 +344,9 @@ const tableData = computed(() => {
       item.paraName = item.l?.split('_')[1]
     }
   })
+
+  // return data
+  console.log(RTTStore.packNodes, '--RTTStore.packNodes[RTTStore.currentTab]--')
 
   return data
 })
@@ -483,19 +515,13 @@ onMounted(() => {
       width: 30px;
       height: 18px;
       cursor: pointer;
-      background-color: #3d3c40;
+      background-color: var(--fill-darker);
       border-radius: 12px;
-
-      &:hover {
-        use {
-          fill: #fff !important;
-        }
-      }
     }
 
     .active {
       use {
-        fill: #fff !important;
+        fill: var(--primary-color) !important;
       }
     }
   }

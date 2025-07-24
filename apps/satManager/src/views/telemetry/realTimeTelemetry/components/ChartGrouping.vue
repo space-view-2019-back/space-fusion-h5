@@ -15,7 +15,7 @@
         :key="item.v"
         :label="item.l || item.paraName"
         :name="item.l || item.paraName"
-      ></TabPane>
+      />
     </Tabs>
     <div
       class="chart-list overflow-auto bg-(--bg-page)"
@@ -615,10 +615,8 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped lang="scss">
-.p-tablist {
-  width: 100% !important;
-  height: 34px !important;
-  transform: none !important;
+:deep(.el-tabs__header) {
+  margin-bottom: 0;
 }
 
 .chart-grouping {
@@ -669,73 +667,6 @@ onBeforeUnmount(() => {
         }
       }
     }
-  }
-}
-
-:deep(.p-tabs) {
-  .p-tab,
-  .telemetry-parameter-table {
-    position: relative;
-    background-color: var(--fill-base) !important;
-    border-top: 0 !important;
-  }
-
-  .p-tabpanels {
-    padding: 0 !important;
-    overflow: hidden;
-  }
-
-  .p-tablist {
-    width: calc(100% + 2px);
-    min-height: 34px !important;
-    background-color: var(--bg-page) !important;
-    transform: translateX(-1px);
-  }
-
-  .telemetry-parameter-body {
-    background-color: var(--fill-base) !important;
-    border-bottom-right-radius: 12px;
-    border-bottom-left-radius: 12px;
-
-    .telemetry-parameter-body {
-      border-top: 1px solid var(--border-dark);
-    }
-  }
-
-  .p-tablist-tab-list {
-    background-color: var(--bg-page) !important;
-    border-bottom: 0 !important;
-
-    .p-tab {
-      padding: 8px 16px;
-      margin-right: 8px;
-      cursor: auto;
-      background-color: var(--fill-base) !important;
-      border: 1px solid var(--border-dark) !important;
-      border-bottom: 0 !important;
-      border-top-left-radius: 12px;
-      border-top-right-radius: 12px;
-
-      span {
-        color: var(--error-color) !important;
-      }
-
-      .clear {
-        &:hover {
-          color: #fff !important;
-        }
-      }
-    }
-
-    .p-tab-active {
-      span {
-        color: var(--icon-primary) !important;
-      }
-    }
-  }
-
-  .p-inputgroup {
-    align-items: center !important;
   }
 }
 </style>

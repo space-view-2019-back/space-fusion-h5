@@ -6,29 +6,30 @@
   >
     <div class="telemetry-frame-info mb-[4px] flex justify-between">
       <div>
-        <Button
+        <Tag
           labelClassName="text-[10px]"
           class="plan min-w-[130px]"
           size="small"
+          effect="light"
         >
           {{ RTTStore.lastTelemetryPlan?.code }}
-        </Button>
+        </Tag>
       </div>
       <div>
-        <Button
+        <Tag
           labelClassName="text-[10px]"
           class="plan"
           size="small"
-          :type="timeDesc === '正在过境' ? 'success' : ''"
+          :type="timeDesc === '正在过境' ? 'success' : 'info'"
+          effect="light"
         >
           {{ timeDesc }}
-        </Button>
+        </Tag>
       </div>
       <div>
         <!-- <Button labelClassName="text-[10px]" size="small">TCP管理</Button> -->
-        <Button labelClassName="text-[10px]" size="small">
-          寰宇喀什7.3米站
-        </Button>
+        <!-- 寰宇喀什7.3米站 -->
+        <!-- <Tag labelClassName="text-[10px]" size="small" effect="light"></Tag> -->
       </div>
     </div>
 
@@ -99,6 +100,7 @@ import {
   Popconfirm,
   Progress,
   SvgUpload,
+  Tag,
   Tooltip,
 } from '@monorepo/ui'
 
