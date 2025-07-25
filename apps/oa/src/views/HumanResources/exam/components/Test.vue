@@ -237,7 +237,7 @@ import {
   pushExamApi,
   questionAnalysisReportApi,
 } from '@/api/exam'
-import { TestListRecord } from '@/api/exam/types'
+import { QueryTypeEnum, TestListRecord } from '@/api/exam/types'
 import { useExamStore } from '@/store/modules/exam'
 import eventbus from '@/utils/eventbus'
 
@@ -363,6 +363,8 @@ const handlePush = (row: any) => {
 const testUserListDialogVisible = ref(false)
 const testUserListDialogData = ref()
 const handleTestUserList = async (row: any) => {
+  row.examTaskId = row.id
+  row.queryType = QueryTypeEnum.ALL
   testUserListDialogVisible.value = true
   testUserListDialogData.value = row
   eventbus.$emit('showExamUserList', row)

@@ -22,11 +22,11 @@
           :key="index"
           class="mb-8 bg-(--bg-page) p-4 shadow"
         >
-          <h3 class="text-lg font-bold">
+          <div class="text-base font-bold">
             {{
               `${index + 1}. ${item.title}(${getQuestionType(item.questionType)})`
             }}
-          </h3>
+          </div>
           <p>正确答案: {{ item.correctAnswer }}</p>
           <p>
             正确率: {{ item.correctRate * 100 }}% ({{ item.correctUserCount }}
