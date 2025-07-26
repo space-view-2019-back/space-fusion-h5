@@ -283,6 +283,9 @@ const filteredItems = computed<Array<any>>(() => {
   const packs = filterPacks()
   const params = filterParams()
   // @ts-ignore
+  console.log(packs.concat(params), 'packs.concat(params)')
+
+  // @ts-ignore
   return packs.concat(params)
 })
 

@@ -12,7 +12,7 @@
           size="small"
           effect="light"
         >
-          {{ RTTStore.lastTelemetryPlan?.code }}
+          {{ RTTStore.lastTelemetryPlan?.code || '未匹配到圈次' }}
         </Tag>
       </div>
       <div>
@@ -23,7 +23,7 @@
           :type="timeDesc === '正在过境' ? 'success' : 'info'"
           effect="light"
         >
-          {{ timeDesc }}
+          {{ timeDesc || '未过境' }}
         </Tag>
       </div>
       <div>

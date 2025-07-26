@@ -1,132 +1,115 @@
 <template>
   <div>
-    <Dialog
-      v-model:visible="visible"
-      modal
-      :style="{ width: '590px' }"
-      :showHeader="false"
-      class="save-param-dialog"
-      :class="{ 'vxe-loading': saveLoading }"
+    <BaseDialog
+      v-model:visible="_visible"
+      :showFullScreen="true"
+      :isFullScreen="false"
+      destroy-on-close
+      customClass="classify-dialog"
+      :submitLoading="saveLoading"
+      @confirm="submitCheck"
     >
-      <div class="upload-dialog">
-        <div
-          class="upload-dialog-title flex cursor-pointer items-center justify-between"
-        >
-          <span>保存配置</span>
-          <span class="upload-dialog-close" @click="visible = false">
-            <svg-icon icon-class="cancel" size="20px" color="#8e8e8e" />
-          </span>
+      <template #right-header>
+        <div class="flex-1">
+          <div class="text-xl font-bold text-(--text-primary)">保存配置</div>
         </div>
+      </template>
+      <div class="upload-dialog mt-[12px]">
         <div class="save-param-content" v-auto-animate>
           <Form
-            v-slot="$form"
-            ref="FormRef"
-            :resolver="resolver"
-            :initialValues="fromData"
-            :validateOnValueUpdate="false"
-            @submit="submit"
+            ref="formRef"
+            :model="fromData"
+            :rules="rules"
+            label-width="200px"
+            label-position="left"
             v-auto-animate
+            :autoItemWidth="true"
+            require-asterisk-position="left"
+            class="h-full pb-[30px] pl-[20px]"
           >
-            <FormItem
-              label="分系统"
-              class="mb-[12px] pl-[4px]"
-              offset="22"
-              width="80px"
-              :required="true"
-              formType="select"
-              :options="majorOptions"
-              formName="majorGroup"
+            <CustomFormItem
               v-model="fromData.majorGroup"
-              :form="$form"
+              label="分系统"
+              :required="true"
+              :options="majorOptions"
+              form-type="select"
+              showType="dialog"
             />
 
-            <FormItem
+            <CustomFormItem
               label="配置名称"
-              class="mb-[12px] pl-[4px]"
-              offset="22"
-              width="80px"
               :required="true"
-              formType="input"
+              form-type="input"
               v-model="fromData.projectName"
               placeholder="请输入"
-              formName="projectName"
-              :form="$form"
+              showType="dialog"
             />
 
-            <FormItem
+            <CustomFormItem
               v-model="fromData.saveContent"
               label="保存内容"
-              class="mb-[12px] pl-[4px]"
-              offset="22"
-              width="80px"
               :required="true"
-              formType="RadioButton"
-              formName="saveContent"
-              :form="$form"
-              :radioButton="[
+              form-type="radio"
+              showType="dialog"
+              :options="[
                 { label: '参数设置', value: '0' },
                 { label: '查询条件', value: '1' },
               ]"
             />
 
-            <FormItem
+            <CustomFormItem
               v-model="fromData.saveType"
               label="配置保存"
-              class="mb-[12px] pl-[4px]"
-              offset="22"
-              width="80px"
               :required="true"
-              formType="RadioButton"
-              formName="saveType"
-              :form="$form"
-              :radioButton="saveTypeList"
+              form-type="radio"
+              showType="dialog"
+              :options="saveTypeList"
             />
 
-            <FormItem
+            <CustomFormItem
               label="可见范围"
-              class="mb-[12px] pl-[4px]"
-              offset="22"
-              width="80px"
               :required="true"
               v-model="fromData.authRange"
-              formType="RadioButton"
-              formName="authRange"
-              :form="$form"
-              :radioButton="authRangeList"
+              form-type="radio"
+              showType="dialog"
+              :options="authRangeList"
             />
 
-            <FormItem
+            <CustomFormItem
               label="项目组"
-              class="mb-[12px] pl-[4px]"
-              offset="22"
-              width="80px"
               :required="true"
-              formName="paramGroup"
-              formType="select"
-              :form="$form"
+              form-type="select"
+              showType="dialog"
               v-model="fromData.paramGroup"
               v-if="fromData.authRange === '2'"
               :options="paramGroup"
             />
           </Form>
         </div>
-        <div class="footer flex w-full justify-end">
-          <div class="export-btn">
-            <Button class="cancel" @click="visible = false">取消</Button>
-            <Button class="export" @click="submitCheck">确定</Button>
-          </div>
-        </div>
       </div>
-    </Dialog>
+    </BaseDialog>
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { reactive } from 'vue'
 
 import { ElMessage } from 'element-plus'
+import { type FormInstance, type FormRules } from 'element-plus'
 
 import { SvgIcon } from '@monorepo/svgIcon'
+import {
+  BaseDialog,
+  Button,
+  CustomFormItem,
+  Dialog,
+  Form,
+  Input,
+  Select,
+  SelectOption,
+  Tag,
+} from '@monorepo/ui'
 
 import FormItem from '@/components/CustomForm/FormItem.vue'
 
@@ -137,7 +120,6 @@ import { useParamQueryStore } from '@/store'
 import { useAppStore, useUserStore } from '@/store/index'
 import { formatByDefault } from '@/utils/dateUtils'
 import Bus from '@/utils/eventbus'
-import { reactive } from 'vue'
 
 import { authRangeList } from '../config'
 
@@ -146,12 +128,28 @@ const props = defineProps({
     type: Function,
     default: () => true,
   },
+  visible: {
+    type: Boolean,
+    default: false,
+  },
+})
+
+const emit = defineEmits<{
+  (e: 'update:visible', visible: boolean): void
+}>()
+
+const _visible = ref(props.visible)
+
+watch(_visible, (newVal) => {
+  emit('update:visible', newVal)
+})
+
+watch([() => props.visible], () => {
+  _visible.value = props.visible
 })
 
 const PQStore = useParamQueryStore()
 const User = useUserStore()
-
-const visible = ref(false)
 
 // 保存配置选项
 const saveTypeList = computed(() => {
@@ -187,16 +185,13 @@ onMounted(() => {
   // 接受查询参数
   Bus.$on('saveParam', (query: any) => {
     searchParams.value = query
-    visible.value = true
+    _visible.value = true
 
     if (PQStore.currentConfig) {
       fromData.projectName = PQStore.currentConfig.authName
       fromData.authRange = String(PQStore.currentConfig.authRange)
       // @ts-ignore
-      fromData.majorGroup = {
-        label: PQStore.currentConfig.groupName,
-        value: PQStore.currentConfig.groupName,
-      }
+      fromData.majorGroup = PQStore.currentConfig.groupName
     }
     nextTick(() => {
       memberList()
@@ -214,8 +209,8 @@ const fromData = reactive({
   saveType: '0',
 })
 
-watch([() => visible.value], () => {
-  if (!visible.value) {
+watch([() => _visible.value], () => {
+  if (!_visible.value) {
     fromData.authRange = '0'
     fromData.projectName = ''
     fromData.saveContent = '0'
@@ -250,9 +245,14 @@ const resolver = (data: any) => {
   return { errors }
 }
 
-const FormRef = ref()
+const formRef = ref<FormInstance>()
 const submitCheck = () => {
-  FormRef.value.onSubmit()
+  if (!formRef.value) return
+  formRef.value.validate(async (valid, fields) => {
+    if (valid) {
+      saveParams()
+    }
+  })
 }
 
 /**
@@ -282,11 +282,13 @@ const saveParams = async () => {
     })
 
     const paramTree = searchParams.value.paramTree
+
     const query: AuthRequest = {
       satelliteId: searchParams.value.satelliteId,
       authName: fromData.projectName,
       // @ts-ignore
-      groupName: fromData.majorGroup?.value,
+      groupName: majorOptions.find((i) => i.label == fromData.majorGroup)
+        ?.label,
       // @ts-ignore
       authRange: fromData.authRange,
       refIds: searchParams.value.params.map((i: { v: string }) => i.v),
@@ -296,6 +298,8 @@ const saveParams = async () => {
         paramGroup: selectedParam,
         paramTree,
         saveType: 1, // 保存对象为1 时 仅仅保存弹窗汇中的参数
+        // 保存分组信息
+        tableData: PQStore.tableData,
       }),
     }
 
@@ -312,7 +316,7 @@ const saveParams = async () => {
     if (res.status) {
       ElMessage.success('保存成功')
       Bus.$emit('refreshConfigList')
-      visible.value = false
+      _visible.value = false
     } else {
       ElMessage.error('保存失败')
     }
@@ -327,93 +331,6 @@ const saveParams = async () => {
  * 提交
  */
 const saveLoading = ref(false)
-const submit = async ({ valid }: { valid: boolean }) => {
-  if (valid) {
-    if (fromData.saveContent == '1') {
-      // 参数查询条件校验
-      if (!props.validate()) return
-    } else {
-      // 仅仅保存参数
-      return saveParams()
-    }
-    saveLoading.value = true
-    try {
-      const selectedParam: any = {}
-
-      // 参数简化
-      Object.keys(searchParams.value.selectedParam).forEach((key) => {
-        searchParams.value.selectedParam[key].forEach((i: any) => {
-          if (selectedParam[key]) {
-            selectedParam[key].push({
-              l: i.l,
-              v: i.v,
-            })
-          } else {
-            selectedParam[key] = [
-              {
-                l: i.l,
-                v: i.v,
-              },
-            ]
-          }
-        })
-      })
-
-      // 曲线表格数据
-      const tableData = PQStore.tableData
-
-      const query: AuthRequest = {
-        satelliteId: searchParams.value.satelliteId,
-        authName: fromData.projectName,
-        // @ts-ignore
-        groupName: fromData.majorGroup?.value,
-        // @ts-ignore
-        authRange: fromData.authRange,
-        refIds: searchParams.value.params.map((i: { v: string }) => i.v),
-        // JSON串
-        authDetail: JSON.stringify({
-          paramGroup: selectedParam,
-          time: [
-            formatByDefault(searchParams.value.time[0]),
-            formatByDefault(searchParams.value.time[1]),
-          ],
-          paramTypes: searchParams.value.paramTypes,
-          timeType: searchParams.value.timeType,
-          showTypes: searchParams.value.showTypes,
-          paramTree: searchParams.value.paramTree,
-          tableData,
-          saveType: 2, // 保存对象为2 时 则保存包括图表曲线颜色 | 分组
-        }),
-        authType: 1, // 默认
-      }
-
-      // 覆盖
-      if (fromData.saveType == '1') {
-        if (!PQStore.currentConfig?.id) {
-          return ElMessage.error('没有选择配置，无法覆盖')
-        }
-        query.id = PQStore.currentConfig?.id
-      }
-
-      const res = await authRangeApi(query)
-
-      if (res.status) {
-        ElMessage.success('保存成功')
-        Bus.$emit('refreshConfigList')
-        visible.value = false
-      } else {
-        ElMessage.error('保存失败')
-      }
-    } catch (error) {
-      console.log(error)
-    } finally {
-      saveLoading.value = false
-    }
-  } else {
-    console.log('验证失败')
-  }
-  // console.log('🚀 ~ file: SaveDialog.vue:105 ~ submit ~ res:', res)
-}
 
 const paramGroup = [
   {
@@ -447,7 +364,7 @@ const memberList = async () => {
   if (!app.satellite?.id) {
     return
   }
-  const res = await TeamAPI.memberList(app.satellite?.id)
+  const res = await TeamAPI.memberList(app.satellite?.id, app.systemId)
   if (res.info) {
     projectGroup.value = res.info.map((i: any) => {
       return {
@@ -458,6 +375,27 @@ const memberList = async () => {
   }
 }
 
+const rules = ref({
+  title: [{ required: true, message: '请输入试卷名称', trigger: 'blur' }],
+  time: [{ required: true, message: '请选择考试时间', trigger: 'blur' }],
+  needRepeatExam: [
+    { required: true, message: '请选择是否需要补考', trigger: 'blur' },
+  ],
+  repeatExamScopeType: [
+    { required: true, message: '请选择补考范围', trigger: 'blur' },
+  ],
+  joinUserIdList: [
+    { required: true, message: '请选择考试人员', trigger: 'blur' },
+  ],
+  maxRepeatExamCount: [
+    { required: true, message: '请输入补考次数', trigger: 'blur' },
+  ],
+  categoryId: [{ required: true, message: '请选择考试分类', trigger: 'blur' }],
+  beforeNotifyMinute: [
+    { required: true, message: '请输入提前通知时间', trigger: 'blur' },
+  ],
+})
+
 onBeforeUnmount(() => {
   // 移除事件监听器
   Bus.$off('saveParam')
@@ -465,6 +403,40 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped lang="scss">
+:deep(.custom-dialog) {
+  .vxe-table--scroll-y-top-corner {
+    display: none !important;
+  }
+  .right-footer {
+    button {
+      margin-right: 0 !important;
+    }
+  }
+  .right-container {
+    padding: 31px 64px;
+    width: 100%;
+    overflow: hidden;
+    border-radius: 0 !important;
+    background-color: var(--bg-page) !important;
+
+    .vxe-table--body-inner-wrapper {
+      background-color: transparent !important;
+    }
+    .vxe-header--row {
+      background-color: transparent !important;
+    }
+
+    .vxe-cell {
+      .el-tag--success {
+        color: var(--success-color) !important;
+        border: 1px solid var(--tag-border-success) !important;
+      }
+    }
+  }
+  .left-container {
+    display: none;
+  }
+}
 .form-item {
   :deep(label) {
     color: #8e8e8e;

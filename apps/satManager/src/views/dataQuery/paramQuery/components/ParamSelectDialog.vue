@@ -67,12 +67,12 @@
       <!-- 遥测参数 -->
       <div class="realTimeTelemetry-param w-[400px]">
         <div class="constellation-satellite-title flex items-center">
-          <Checkbox
+          <!-- <Checkbox
             v-model="checkedParamsAll"
             :binary="true"
             :indeterminate="Boolean(selectedParamCunt) && !checkedParamsAll"
             @change="setCheckedParamsAll"
-          />
+          /> -->
           <div class="satellite-name flex-1">遥测参数</div>
           <div class="length">
             <span>{{ selectedParamCunt }}</span>
@@ -183,8 +183,8 @@
         </div>
 
         <div class="param-list tree flex w-full">
-          <el-tree
-            style="max-width: 600px; min-width: 200px"
+          <Tree
+            style="min-width: 200px; width: 100%"
             :data="_selectedParamTree"
             show-checkbox
             @check="checkNode"
@@ -192,7 +192,7 @@
           >
             <template #default="row">
               <div class="children-node flex w-full items-center">
-                <div class="mr-[10px] flex items-center">
+                <div class="mr-[10px] flex flex-1 items-center">
                   <div
                     class="checked-param-label label w-[200px] overflow-hidden text-ellipsis whitespace-nowrap"
                     :class="{ 'node-label': row.data.l }"
@@ -205,54 +205,16 @@
                     {{ row.data.label || row.data.l }}
                   </div>
                 </div>
-                <div
-                  v-if="row.data.l && !row.data.c && !row.data.children"
-                  @click.stop
-                  class="w-[190px]"
-                >
+                <div v-if="row.data.p" @click.stop class="w-[130px]">
                   <AddMultiSelect
+                    :optionList="groupOptions"
                     v-model="row.data.group"
-                    :option-list="groupOptions"
                     @change="changeGroup($event, row)"
                   />
                 </div>
               </div>
             </template>
-          </el-tree>
-          <!-- <Tree
-            v-model:selectionKeys="selectedKey"
-            :value="_selectedParamTree"
-            selectionMode="checkbox"
-          >
-            <template #default="row">
-              <div class="children-node flex w-full items-center">
-                <div class="mr-[10px] flex items-center">
-                  <div
-                    class="checked-param-label label w-[150px]"
-                    :class="{ 'node-label': row.node.l }"
-                    v-tooltip="
-                      (row.node.label || row.node.l || '').length > 14
-                        ? row.node.label || row.node.l
-                        : ''
-                    "
-                  >
-                    {{ row.node.label || row.node.l }}
-                  </div>
-                </div>
-                <div
-                  v-if="row.node.l && !row.node.c && !row.node.children"
-                  @click.stop
-                  class="w-[190px]"
-                >
-                  <AddMultiSelect
-                    v-model="row.node.group"
-                    :option-list="groupOptions"
-                    @change="changeGroup($event, row)"
-                  />
-                </div>
-              </div>
-            </template>
-          </Tree> -->
+          </Tree>
         </div>
 
         <div class="footer">
@@ -263,31 +225,57 @@
         </div>
       </div>
       <!-- 分组预览 -->
-      <div class="grouping-view w-[2 20px]">
-        <div class="header flex w-full items-center">
+      <div class="grouping-view !min-w-[320px] flex-1">
+        <div class="header flex w-full items-center justify-between">
           <div class="label flex-1">分组预览</div>
+
+          <div>
+            <Button size="small" @click="addGroup">添加分组</Button>
+          </div>
         </div>
         <div class="tree overflow-hidden">
           <Tree
-            :value="groupTree"
+            :data="groupTree"
             class="w-full md:w-[30rem]"
             id="groupingTree"
+            default-expand-all
+            @node-drag-enter="nodeDragEnter"
+            :props="{
+              label: 'l',
+              value: 'v',
+              children: 'children',
+            }"
             @node-expand="nodeExpand"
-            v-model:expandedKeys="expandedKeys"
           >
             <template #default="row">
               <div>
                 <div
-                  class="label"
-                  :nodekey="row.node.v"
-                  v-tooltip="
-                    `${row.node.satelliteName ? `${row.node.satelliteName}_${row.node.label || row.node.l}` : ``}`
+                  v-if="
+                    !row.data.p && row.data.children && row.data.children.length
                   "
+                  @dblclick.stop
                 >
-                  <span v-if="row.node.satelliteName">
-                    {{ row.node.satelliteName }} _
-                  </span>
-                  {{ row.node.label || row.node.l }}
+                  <EditableText
+                    :isTextarea="false"
+                    v-model="row.data.l"
+                    :id="row.data.v"
+                    field="l"
+                    class="mr-auto ml-1 w-full"
+                    @save="saveGroupName($event, row.data)"
+                    @click.stop
+                  >
+                    <template #default="{ text }">
+                      <div
+                        class="overflow-hidden text-sm tracking-wider text-ellipsis whitespace-nowrap"
+                      >
+                        {{ text }}
+                      </div>
+                    </template>
+                  </EditableText>
+                </div>
+
+                <div v-else class="label">
+                  {{ row.data.label || row.data.l }}
                 </div>
               </div>
             </template>
@@ -305,7 +293,17 @@ import ListBox from 'primevue/listbox'
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import { SvgIcon } from '@monorepo/svgIcon'
-import { Button, Cascader, Checkbox, Dialog, Input, Tree } from '@monorepo/ui'
+import {
+  Button,
+  Cascader,
+  Checkbox,
+  Dialog,
+  EditableText,
+  Input,
+  Select,
+  SelectOption,
+  Tree,
+} from '@monorepo/ui'
 
 import AddMultiSelect from '@/components/CustomForm/AddMultiSelect.vue'
 import FormTree from '@/components/CustomForm/FormTree.vue'
@@ -353,7 +351,7 @@ const {
   nodeExpand,
 } = useSelectDialog()
 
-const groupOptions = ref([])
+const groupOptions = ref<{ id: number; label: string }[]>([])
 
 type GroupOption = {
   id: number
@@ -386,6 +384,8 @@ const setGroupOptions = () => {
 }
 // 更改分组
 const changeGroup = (option: any, row: any) => {
+  console.log(option, row, ' --changeGroup-- ')
+
   // 设置分组多选参数
   setGroupOptions()
 
@@ -415,25 +415,26 @@ const addParamToGroup = (option: any, row: any) => {
   )
   // 判断是否是已有分组
   if (group) {
-    group.tableData.push({ ...row.node })
+    group.tableData.push({ ...row.node.data })
   } else {
     PQStore.tableData.push({
       label: option.Option.label,
       value: option.Option.label,
-      tableData: [{ ...row.node }],
+      tableData: [{ ...row.node.data }],
     })
   }
 }
 
 // 删除 分组中 单个参数
-const deleteGroupParam = (option: any, row: any) => {
+const deleteGroupParam = (option: string, row: any) => {
   const group = PQStore.tableData.find(
+    // @ts-ignore
     (item) => item.value == option.Option.label
   )
   // 删除参数
   if (group) {
     group.tableData = group.tableData.filter((item: any) => {
-      return item.v !== row.node.v
+      return item.v !== row.data.v
     })
   }
 
@@ -460,6 +461,7 @@ const initTableData = () => {
         return deepParm(item.children)
       } else {
         item.color = randomWarmColor()
+        item.visible = true
         tableData.push(item)
       }
     })
@@ -496,8 +498,6 @@ watch(
     if (!_selectedParamTree.value) {
       return
     }
-
-    console.log(_selectedParamTree.value, ' --_selectedParamTree-- ')
     // 设置选中状态
     setCheckedParamsStatus()
 
@@ -529,6 +529,8 @@ watch(
     if (!PQStore.tableData.length) {
       initTableData()
     }
+
+    console.log(PQStore.tableData, 'PQStore.tableData ----------')
   },
   {
     immediate: true,
@@ -560,6 +562,51 @@ const {
 } = useConfigList()
 
 const groupTree = ref()
+
+const addGroup = () => {
+  const params: any = []
+  Object.keys(selectedParam.value).forEach((key) => {
+    params.push(...selectedParam.value[key])
+  })
+
+  _selectedParamTree.value.forEach((item: any) => {
+    if (item.children) {
+      item.children.forEach((i: any) => {
+        if (i.group) {
+          i.group.push({
+            id: `新分组${PQStore.tableData.length}`,
+            label: `新分组${PQStore.tableData.length}`,
+          })
+        }
+      })
+    }
+  })
+
+  PQStore.tableData.push({
+    label: `新分组${PQStore.tableData.length}`,
+    value: `新分组${PQStore.tableData.length}`,
+    tableData: params,
+  })
+
+  nextTick(() => {
+    setGroupOptions()
+  })
+}
+
+const saveGroupName = (newText: any, node: any) => {
+  const index = PQStore.tableData.findIndex((item) => item.label == node.label)
+  if (index) {
+    PQStore.tableData.splice(index, 1, {
+      ...PQStore.tableData[index],
+      label: newText,
+    })
+  }
+}
+
+const nodeDragEnter = (node: any, target: any) => {
+  console.log(node, target, '--nodeDragEnter node---')
+}
+
 watch(
   [() => PQStore.tableData],
   () => {
@@ -569,6 +616,8 @@ watch(
           return {
             label: item.label,
             key: item.value,
+            l: item.label,
+            v: item.value,
             children: item.tableData,
           }
         })
@@ -701,7 +750,22 @@ watch(
   }
 )
 
+const removeTableDataParam = (key: string[]) => {
+  PQStore.tableData = PQStore.tableData.filter((item) => {
+    item.tableData = item.tableData.filter((i: any) => {
+      return !key.includes(i.v)
+    })
+    if (!item.tableData.length) {
+      return false
+    }
+    return true
+  })
+}
+
 const removeParam = () => {
+  // 删除tableData 下所有分组中 对应的参数
+  removeTableDataParam(selectedKeys.value)
+
   delSelectedParam(selectedKeys.value)
   nextTick(() => {
     const _selectedKeys = Object.keys(selectedKey.value)
@@ -714,9 +778,21 @@ const removeParam = () => {
   })
 }
 const _removeParamAll = () => {
-  removeParamAll()
+  let ids: string[] = []
+  Object.keys(selectedParam.value).forEach((key) => {
+    ids = [...ids, ...selectedParam.value[key].map((i: any) => i.v)]
+  })
+
+  removeTableDataParam(ids)
+  delSelectedParam(ids)
   nextTick(() => {
-    selectedKey.value = {}
+    const _selectedKeys = Object.keys(selectedKey.value)
+    _selectedKeys.forEach((key) => {
+      if (selectedKey.value[key]) {
+        delete selectedKey.value[key]
+        selectedKeys.value = []
+      }
+    })
   })
 }
 
@@ -759,6 +835,16 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped lang="scss">
+:deep(.el-tree-node) {
+  .el-tree-node__children {
+    .el-tree-node {
+      .el-tree-node__content {
+        height: auto !important;
+      }
+    }
+  }
+}
+
 .param-select {
   height: 384px;
   :deep(.el-input__wrapper) {
@@ -859,12 +945,7 @@ onBeforeUnmount(() => {
 
     .constellation-satellite-title {
       height: 40px;
-      padding: 0 8px;
       line-height: 40px;
-
-      .satellite-name {
-        margin-left: 12px;
-      }
     }
 
     .filter-satellite {
@@ -1016,10 +1097,6 @@ onBeforeUnmount(() => {
       }
 
       .children-node {
-        .label {
-          width: 150px;
-          max-width: 150px;
-        }
       }
     }
 

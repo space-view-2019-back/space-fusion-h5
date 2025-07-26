@@ -61,8 +61,8 @@ const handleClick = () => {
       position: absolute;
       top: 50%;
       left: 50%;
-      width: 5px;
-      height: 5px;
+      width: 10px;
+      height: 10px;
       content: '';
       background: var(--primary-color);
       border-radius: 50%;

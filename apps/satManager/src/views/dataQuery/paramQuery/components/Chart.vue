@@ -4,10 +4,8 @@
       <div class="header absolute left-0 flex w-full justify-between p-[8px]">
         <div class="left">
           <div class="grouping-name flex items-center">
-            <span class="mr-1">
-              <svg-icon icon-class="drag-2" size="14px" color="#e7eff9" />
-            </span>
-            <span>{{ groupName }}</span>
+            <svg-icon icon-class="drag-2" size="14px" color="#e7eff9" />
+            <span class="ml-1">{{ groupName }}</span>
           </div>
         </div>
         <div class="right">
@@ -19,16 +17,27 @@
           </div>
         </div>
       </div>
-      <div :id="groupName" class="chart"></div>
+      <div :id="groupName" class="chart" ref="chartRef"></div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import * as echarts from 'echarts'
+import { useElementSize } from '@vueuse/core'
 import { throttle } from 'lodash-es'
+import Sortable from 'sortablejs'
 
-import { computed, markRaw, onMounted, ref, watch, watchEffect } from 'vue'
+import {
+  computed,
+  markRaw,
+  onBeforeUnmount,
+  onMounted,
+  PropType,
+  ref,
+  watch,
+  watchEffect,
+} from 'vue'
 
 import { SvgIcon } from '@monorepo/svgIcon'
 
@@ -36,6 +45,7 @@ import { SvgIcon } from '@monorepo/svgIcon'
 import { useAppStore } from '@/store/modules/app'
 import { useDataQueryStore } from '@/store/modules/dataQuery'
 import { useParamQueryHook } from '@/store/modules/paramQuery'
+import Bus from '@/utils/eventbus'
 import { urlDownload } from '@/utils/globalFunction'
 
 const props = defineProps({
@@ -51,10 +61,18 @@ const props = defineProps({
     type: Number,
     default: 240,
   },
+  // 最大最小值
+  interval: {
+    type: Array as PropType<number[]>,
+    default: () => [],
+  },
 })
 
 const PQStore = useParamQueryHook()
 const AppStore = useAppStore()
+
+const chartRef = ref()
+const { width } = useElementSize(chartRef)
 
 const chart = ref()
 watchEffect(() => {
@@ -67,18 +85,36 @@ watchEffect(() => {
   }
 })
 
+/**
+ * 拖拽排序功能
+ * 仅在“全部”分组下，允许用户拖动各个分组的曲线图表进行排序。
+ */
+const setSortable = () => {
+  // 等待 chart-container 渲染完成
+  if (!document.querySelector('.chart-content .chart-container')) {
+    return setTimeout(() => {
+      setSortable()
+    }, 100)
+  }
+  // 初始化 Sortable 实例，绑定到 chart-container
+  var sortable = new Sortable(
+    document.querySelector('.chart-content .chart-container') as HTMLElement,
+    {
+      animation: 400, // 拖拽动画时长
+      handle: '.grouping-name', // 仅允许通过分组名拖拽
+    }
+  )
+}
+
 watch(
   [
     () => PQStore.contentHeight,
     () => AppStore.containerSize.width,
     () => props.height,
+    () => width.value,
   ],
   () => {
-    if (PQStore.currentGroup.value == '全部') {
-      requestAnimationFrame(chart.value.resize)
-    } else {
-      requestAnimationFrame(chart.value.resize)
-    }
+    requestAnimationFrame(chart.value.resize)
   }
 )
 
@@ -95,9 +131,21 @@ const init = () => {
 
 onMounted(() => {
   init()
+  Bus.$on('refresh', () => {
+    requestAnimationFrame(chart.value.resize)
+  })
 })
+
+onBeforeUnmount(() => {
+  Bus.$off('refresh')
+  // 销毁
+  chart.value?.dispose()
+})
+
 const scrollDataIndex = ref<number>(0)
 const initChart = () => {
+  console.log('initChart', PQStore.tableData)
+
   chart.value?.clear()
   setTimeout(() => {
     option.value.legend.scrollDataIndex = scrollDataIndex.value
@@ -119,6 +167,7 @@ const setEchartsEvents = () => {
 watch(
   [() => PQStore.tableData],
   () => {
+    console.log('watch', PQStore.tableData)
     if (chart.value) {
       chart.value.setOption(option.value)
       setEchartsEvents()
@@ -126,6 +175,12 @@ watch(
   },
   { deep: true }
 )
+
+onMounted(() => {
+  Bus.$on('refresh', () => {
+    chart.value.setOption(option.value)
+  })
+})
 
 /**
  * 下载图片
@@ -139,13 +194,32 @@ const downloadChart = () => {
 }
 
 const tableData = computed(() => {
-  return (
-    PQStore.tableData.find((item) => item.value == props.groupName)
-      ?.tableData || []
-  )
+  if (PQStore.showDataQueryType == 'chart') {
+    return (
+      PQStore.tableData.find((item) => item.value == props.groupName)
+        ?.tableData || []
+    )
+  }
+
+  if (PQStore.showDataQueryType == 'interval') {
+    return (
+      PQStore.tableData.find((item) => item.value == '全部')?.tableData || []
+    )
+  }
+
+  return []
 })
 
 const option = computed(() => {
+  const selectedObj: any = {}
+  tableData.value.forEach((item: any) => {
+    if (item.visible === false) {
+      selectedObj[item.l] = false
+    } else {
+      selectedObj[item.l] = true
+    }
+  })
+
   const Base = {
     backgroundColor: '#1c1e23',
     title: {
@@ -172,7 +246,7 @@ const option = computed(() => {
       icon: 'circle',
       shadowBlur: 0, // 移除阴影效果
       backgroundColor: 'transparent',
-      selected: {},
+      selected: selectedObj,
       scrollDataIndex: 0,
       pageIconColor: '#aaaaaa',
       pageIconInactiveColor: '#2f4554',
@@ -217,7 +291,7 @@ const option = computed(() => {
             total += i.data
             return `<div class="flex items-center"> 
                     <div style="color: #e7eff9" class="text-right; "> ${i.marker} ${i.seriesName} :</div>
-                    <div style="color: #e7eff9" class="text-right flex-1">${i.data}</div>
+                    <div style="color: #e7eff9" class="text-right flex-1 min-w-[100px]">${i.data[2]}</div>
                   </div>`
           })
           .toString()
@@ -225,31 +299,16 @@ const option = computed(() => {
 
         return `<div style="min-width: 200px; backdrop-filter: blur(10px);padding: 10px" class="text-white"> 
         <div class="flex items-center mb-1">
-          <div class="">  2024-10-10 09:01:20 </div>
+          <div class="">  ${params[0].axisValueLabel} </div>
         </div>
 
         <div> ${tab} </div>
-        <br />
-        <div class="flex items-center">
-          <div style="padding-left: 19px" class="text-right"> 总数 :</div>
-          <div class="flex-1 text-right" >${total}</div> 
-        </div>
       </div>`
       },
     },
     xAxis: {
-      type: 'category',
+      type: 'time',
       boundaryGap: false,
-      data: [
-        'Email',
-        'Direct',
-        'Union',
-        'Search',
-        'Ad',
-        'Video',
-        'Mail',
-        'Test',
-      ],
       axisLine: {
         show: false,
         lineStyle: {
@@ -285,12 +344,19 @@ const option = computed(() => {
     },
     grid: {
       top: '60px',
-      left: '2%',
+      left: '1%',
       right: '2%',
       bottom: '1%',
       containLabel: true,
     },
     series: [],
+  }
+
+  if (PQStore.showDataQueryType == 'interval') {
+    getSeriesInterval()
+  }
+  if (PQStore.showDataQueryType == 'chart') {
+    getSeries()
   }
 
   Base.series = seriesData.value
@@ -299,19 +365,22 @@ const option = computed(() => {
 
 watch([() => props.groupName], () => {
   getSeries()
+  initChart()
 })
 
 const seriesData = ref()
 const getSeries = () => {
+  console.log(props.groupName, tableData.value, '-----------------')
+
+  // 当前分组的数据
   seriesData.value = tableData.value.map((item: any) => {
     let color = ''
 
     if (item.color) {
-      const { r, g, b } = item.color
-      color = `rgb(${r},${g},${b})`
+      color = item.color
     }
     return {
-      name: item.name,
+      name: item.l,
       type: 'line',
       // @ts-ignore
       symbol: 'none',
@@ -326,6 +395,61 @@ const getSeries = () => {
     }
   })
 }
+
+const getSeriesInterval = () => {
+  const currentParam = tableData.value.find(
+    (item: any) => item.l == props.groupName
+  )
+  if (currentParam) {
+    seriesData.value = [
+      {
+        name: currentParam.l,
+        type: 'line',
+        // @ts-ignore
+        symbol: 'none',
+        showSymbol: false,
+        data: currentParam.data,
+        itemStyle: {
+          color: currentParam.color, //改变折线点的颜色
+          lineStyle: {
+            color: currentParam.color, //改变折线颜色
+          },
+        },
+      },
+    ]
+
+    if (props.interval.length > 0) {
+      seriesData.value.push({
+        name: '范围区域',
+        type: 'line',
+        data: [],
+        markArea: {
+          silent: true,
+          itemStyle: {
+            color: 'rgba(64, 158, 255, 0.1)',
+            borderWidth: 0,
+          },
+          data: [
+            [
+              {
+                name: '正常范围',
+                yAxis: props.interval[0],
+              },
+              {
+                yAxis: props.interval[1],
+              },
+            ],
+          ],
+        },
+        tooltip: {
+          show: false,
+        },
+      })
+    }
+
+    console.log(seriesData.value, 'seriesData.value')
+  }
+}
 </script>
 
 <style scoped lang="scss">
@@ -333,7 +457,7 @@ const getSeries = () => {
   width: 100%;
   height: 100%;
   padding: 8px;
-  background-color: var(--bg-page);
+  background-color: var(--fill-base);
   border: 1px solid var(--border-dark) !important;
   border-radius: 12px;
 

@@ -128,11 +128,12 @@ export default class TeamAPI {
   /**
    * 根据卫星获取项目组人员清单
    */
-  static memberList(satelliteId: string) {
+  static memberList(satelliteId: string, systemId: string) {
     return axios.postJson<MemberListModel[]>(
       `/space-fusion-basic/team/memberList`,
       {
         satelliteId,
+        systemId,
       }
     )
   }

@@ -1,6 +1,6 @@
 <template>
   <div class="telemetry-parameter relative">
-    <div class="w-[calc(100%-28px)]">
+    <div class="w-[calc(100%-60px)]">
       <Tabs
         v-model="RTTStore.currentTab"
         @tab-change="updateValue"
@@ -28,21 +28,13 @@
       </Tabs>
 
       <div
-        class="show-pack-list-icon absolute top-0 right-0 z-[999] flex h-[40px] w-[28px] cursor-pointer items-center justify-center border-b border-(--border-dark) transition-all"
+        class="show-pack-list-icon absolute top-0 right-[20px] z-[999] flex h-[40px] w-[28px] cursor-pointer items-center justify-center border-b border-(--border-dark) transition-all"
         @click="expandPackList"
+        v-if="paramGroup.length > 0"
       >
-        <span
-          class="transition-all"
-          :class="{
-            'rotate-180': RTTStore.expandPackList,
-          }"
-        >
-          <svg-icon
-            icon-class="向下1"
-            size="12px"
-            color="var(--icon-regular)"
-          />
-        </span>
+        <Button size="small">
+          <span>{{ RTTStore.expandPackList ? '收起' : '展开' }}</span>
+        </Button>
       </div>
     </div>
     <Table :tableHeight="tableHeight" :tableWidth="tableWidth" />
@@ -52,7 +44,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
-import { TabPane, Tabs } from '@monorepo/ui'
+import { Button, TabPane, Tabs } from '@monorepo/ui'
 
 import { useRealTimeTelemetryStore } from '@/store/modules/realTimeTelemetry'
 

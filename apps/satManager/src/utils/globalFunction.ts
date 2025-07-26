@@ -68,9 +68,5 @@ export function randomWarmColor() {
   const r = getRandomNum(200, 230)
   const g = getRandomNum(0, 230)
   const b = getRandomNum(0, 200)
-  return {
-    r,
-    g,
-    b,
-  }
+  return `rgb(${r},${g},${b})`
 }

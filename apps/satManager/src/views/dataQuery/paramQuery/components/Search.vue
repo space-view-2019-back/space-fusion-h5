@@ -1,24 +1,36 @@
 <template>
   <div class="data-query-search flex items-center p-[12px]">
     <FormLabel
-      label="参数选择"
+      label="查询条件"
       pickerLabelTextClass="w-[70px] !bg-(--text-white) !text-(--text-secondary)"
       pickerLabelClass="mr-[32px]"
     >
       <div
-        class="icon-text-button flex h-[26px] cursor-pointer items-center justify-center rounded-l-none rounded-r-[4px] bg-(--fill-darker) px-[8px] select-none"
+        class="icon-text-button flex h-[26px] min-w-[90px] cursor-pointer items-center justify-center rounded-l-none border border-r-0 border-(--form-border) bg-(--bg-page) px-[8px] select-none"
         @click="openParamSelectDialog"
       >
         参数选择
-        <span v-if="paramLength" class="ml-[2px]">({{ paramLength }})</span>
+        <span v-if="paramLength" class="ml-[2px] whitespace-nowrap">
+          ({{ paramLength }})
+        </span>
       </div>
-    </FormLabel>
 
-    <FormLabel
-      label="查询时间"
-      pickerLabelTextClass="w-[70px] !bg-(--text-white) !text-(--text-secondary)"
-      pickerLabelClass="mr-[32px]"
-    >
+      <Select
+        v-model="form.paramTypes"
+        size="small"
+        class="!h-[26px] !w-[200px] rounded-none"
+        :multiple="true"
+        :showAllLevels="false"
+        :collapseTags="true"
+      >
+        <SelectOption
+          :value="item.code"
+          :label="item.label"
+          v-for="item in telemetryTypes"
+          :key="item.code"
+        />
+      </Select>
+
       <Select
         v-model="form.timeType"
         :options="typeList"
@@ -39,14 +51,22 @@
         range-separator="至"
         start-placeholder="开始时间"
         end-placeholder="结束时间"
-        value-format="YYYY-MM-DD"
-        format="YYYY-MM-DD"
-        date-format="YYYY-MM-DD"
-        time-format="HH:mm"
+        value-format="YYYY-MM-DD HH:mm:ss"
+        format="YYYY-MM-DD HH:mm:ss"
+        date-format="YYYY-MM-DD HH:mm:ss"
+        time-format="HH:mm:ss"
         size="small"
-        style="width: 240px"
+        style="width: 330px"
         clearable
       />
+    </FormLabel>
+
+    <!-- <FormLabel
+      label="查询时间"
+      pickerLabelTextClass="w-[70px] !bg-(--text-white) !text-(--text-secondary)"
+      pickerLabelClass="mr-[32px]"
+    >
+
     </FormLabel>
 
     <FormLabel
@@ -54,22 +74,8 @@
       pickerLabelTextClass="w-[70px] !bg-(--text-white) !text-(--text-secondary)"
       pickerLabelClass="mr-[32px]"
     >
-      <Select
-        v-model="form.paramTypes"
-        size="small"
-        class="!h-[26px] !w-[200px] rounded-none"
-        :multiple="true"
-        :showAllLevels="false"
-        :collapseTags="true"
-      >
-        <SelectOption
-          :value="item.code"
-          :label="item.label"
-          v-for="item in telemetryTypes"
-          :key="item.code"
-        />
-      </Select>
-    </FormLabel>
+    
+    </FormLabel> -->
 
     <FormItem
       label="查询选择"
@@ -98,7 +104,7 @@
 
     <div class="btns flex flex-1 items-center justify-end">
       <div class="mr-[12px]" @click="saveParam">
-        <Button size="small">
+        <Button size="small" class="!px-[5px]">
           <template #icon>
             <SvgIcon icon-class="save" size="18px" />
           </template>
@@ -107,7 +113,7 @@
       </div>
 
       <div class="mr-[12px]" @click="showTable">
-        <Button size="small">
+        <Button size="small" class="!px-[5px]">
           <template #icon>
             <SvgIcon icon-class="search-2" size="12px" />
           </template>
@@ -116,7 +122,7 @@
       </div>
 
       <div class="mr-[12px]" @click="showCharts">
-        <Button size="small">
+        <Button size="small" class="!px-[5px]">
           <template #icon>
             <SvgIcon icon-class="display" size="10px" />
           </template>
@@ -124,8 +130,17 @@
         </Button>
       </div>
 
-      <div class="mr-[12px]" @click="openExportDialog">
-        <Button size="small">
+      <div class="mr-[12px]" @click="showChartsInterval">
+        <Button size="small" class="!px-[5px]">
+          <template #icon>
+            <SvgIcon icon-class="范围" size="10px" />
+          </template>
+          <span class="ml-[4px]">区间查询</span>
+        </Button>
+      </div>
+
+      <div @click="openExportDialog">
+        <Button size="small" class="!px-[5px]">
           <template #icon>
             <SvgIcon icon-class="export" size="16px" />
           </template>
@@ -194,6 +209,29 @@ const PQStore = useParamQueryStore()
 const { form, typeList, queryTypeList, showTypes, setQueryType, validate } =
   useSearch()
 
+const showChartsInterval = () => {
+  if (validate()) {
+    PQStore.setShowDataQueryType('interval')
+    // 查询选择
+    queryTypeList.forEach((item) => {
+      if (showTypes.value.includes(item.code)) {
+        // @ts-ignore
+        form.value[item.code] = true
+      } else {
+        // @ts-ignore
+        form.value[item.code] = false
+      }
+    })
+
+    nextTick(() => {
+      Bus.$emit('queryHistoryTelemetryChartInterval', {
+        ...form.value,
+        timeType: Boolean(Number(form.value.timeType.code)) ? 1 : 0, // 0星上时间 1入库时间
+      })
+    })
+  }
+}
+
 const showCharts = () => {
   if (validate()) {
     PQStore.setShowDataQueryType('chart')
@@ -246,11 +284,13 @@ const showTable = () => {
     })
   }
 
-  Bus.$emit('queryHistoryTelemetryTable', {
-    ...form.value,
-    paramLength: paramLength.value,
-    timeType: Boolean(Number(form.value.timeType.code)) ? 1 : 0, // 0星上时间 1入库时间
-  })
+  setTimeout(() => {
+    Bus.$emit('queryHistoryTelemetryTable', {
+      ...form.value,
+      paramLength: paramLength.value,
+      timeType: Boolean(Number(form.value.timeType.code)) ? 1 : 0, // 0星上时间 1入库时间
+    })
+  }, 10)
 }
 
 const openParamSelectDialog = () => {
@@ -336,6 +376,12 @@ onBeforeUnmount(() => {
       border-bottom-right-radius: 0;
       border-right: 0;
     }
+  }
+
+  :deep(.el-select__wrapper) {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+    border-right: 0;
   }
 
   .clock {

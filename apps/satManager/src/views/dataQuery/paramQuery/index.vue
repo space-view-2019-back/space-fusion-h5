@@ -8,7 +8,10 @@
       <Table class="h-full" />
     </div>
     <!-- 曲线图表 -->
-    <div class="mt-[8px] flex flex-1 flex-col overflow-hidden" v-else>
+    <div
+      class="mt-[8px] flex flex-1 flex-col overflow-hidden"
+      v-else-if="queryType == 'chart'"
+    >
       <div class="flex-1 overflow-hidden">
         <CurveCharts />
       </div>
@@ -21,7 +24,7 @@
           'h-[0]': !PQStore.tableExpand,
         }"
       >
-        <div class="flex items-center pt-[8px]">
+        <div class="flex pt-[8px]">
           <ConfigContent class="h-full w-[635px]" :height="228" />
           <paramControlTable class="h-full flex-1" :height="228" />
         </div>
@@ -30,7 +33,7 @@
 
     <!-- 数据查询配置曲线分组弹起 -->
     <div
-      v-if="!PQStore.tableExpand"
+      v-if="!PQStore.tableExpand && queryType == 'chart'"
       class="expand-btn absolute right-[50%] bottom-0 z-10 flex -translate-x-1/2 cursor-pointer items-center justify-center"
       @click="PQStore.setTableExpand"
     >
@@ -43,11 +46,18 @@
         />
       </div>
     </div>
+
+    <!-- 区间查询 -->
+    <div v-else-if="queryType == 'interval'" class="h-[calc(100%-60px)]">
+      <ChartsInterval />
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
 // import { SvgIcon } from '@monorepo/svgIcon'
+import { computed, onBeforeUnmount, onMounted, watchEffect } from 'vue'
+
 import { SvgIcon } from '@monorepo/svgIcon'
 
 import ConstellationPageHeader from '@/components/ConstellationPageHeader/index.vue'
@@ -55,13 +65,13 @@ import ConstellationPageHeader from '@/components/ConstellationPageHeader/index.
 import { useAppStore } from '@/store/modules/app'
 import { useParamQueryHook } from '@/store/modules/paramQuery'
 
+import ChartsInterval from './components/ChartsInterval.vue'
 import ConfigContent from './components/ConfigContent.vue'
 import CurveCharts from './components/CurveCharts.vue'
 import paramControlTable from './components/ParamControlTable.vue'
 import DataQuerySearch from './components/Search.vue'
 import Table from './components/Table.vue'
 import { deepGetHeight } from './hooks/index'
-import { computed, onMounted, watchEffect } from 'vue'
 
 const PQStore = useParamQueryHook()
 const app = useAppStore()
@@ -82,6 +92,12 @@ watchEffect(() => {
   if (PQStore.showDataQueryType) {
     deepGetHeight('data-query-charts')
   }
+})
+
+onBeforeUnmount(() => {
+  // 清空
+  PQStore.setShowDataQueryType('table')
+  PQStore.setTableData([])
 })
 </script>
 
@@ -115,13 +131,13 @@ watchEffect(() => {
       border-bottom: 0 !important;
 
       .p-tab {
-        background-color: var(--bg-page)!important;
+        background-color: var(--bg-page) !important;
         border: 1px solid #555 !important;
       }
 
       .p-tab-active {
         span {
-          color:var(--primary-color) !important;
+          color: var(--primary-color) !important;
         }
       }
     }
@@ -137,7 +153,7 @@ watchEffect(() => {
   }
 
   :deep(.p-tablist-tab-list) {
-    background-color: var(--bg-page)!important;
+    background-color: var(--bg-page) !important;
     border-bottom: 0 !important;
 
     .p-tab {
@@ -146,7 +162,7 @@ watchEffect(() => {
       margin-right: 8px;
       cursor: auto;
       cursor: pointer;
-      background-color: var(--bg-page)!important;
+      background-color: var(--bg-page) !important;
       // border: 1px solid #555 !important;
       // border-bottom: 1px solid #555 !important;
       border-top-left-radius: 12px;
@@ -165,7 +181,7 @@ watchEffect(() => {
 
     .p-tab-active {
       span {
-        color:var(--primary-color) !important;
+        color: var(--primary-color) !important;
       }
     }
   }

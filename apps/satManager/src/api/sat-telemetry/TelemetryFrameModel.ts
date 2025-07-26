@@ -280,7 +280,7 @@ export const queryHistoryTelemetryTableApi = (
   data: QueryHistoryTelemetryTable
 ) => {
   return axios.postJson<ParamDataQueryRES[]>(
-    `/sat-telemetry/paramData/queryForTable`,
+    `/sat-telemetry-statistics/paramData/queryForTable`,
     data
   )
 }

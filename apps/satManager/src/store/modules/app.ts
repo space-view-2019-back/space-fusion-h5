@@ -197,8 +197,6 @@ export const useAppStore = defineStore('app', () => {
         processBatch(res)
       }
     }
-
-    console.log(satelliteParamList.value, ' --satelliteParamList-- ')
   }
 
   return {

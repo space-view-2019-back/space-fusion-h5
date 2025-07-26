@@ -24,7 +24,7 @@ export interface AuthRequest {
  * @returns 返回一个 Promise，类型为 deptRES
  */
 export const authRangeApi = (data?: AuthRequest) => {
-  return axios.postJson<deptRES>(`${baseUrl}/authRange/save`, data)
+  return axios.postJson<deptRES>(`/sat-basic/authRange/save`, data)
 }
 
 /**
@@ -59,5 +59,5 @@ export const authRangeRemoveApi = (data: {
   satelliteId: number | string // 必需: 卫星ID
   id: number | string // 必需: ID
 }) => {
-  return axios.postJson<deptRES>(`${baseUrl}/authRange/moveAuth`, data)
+  return axios.postJson<deptRES>(`/sat-basic/authRange/moveAuth`, data)
 }

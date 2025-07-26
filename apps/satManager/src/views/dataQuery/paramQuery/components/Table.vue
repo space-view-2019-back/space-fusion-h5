@@ -39,35 +39,33 @@
       />
 
       <!-- 分页 -->
-      <div class="paginator flex items-center justify-center">
-        <span>共{{ tablePage.pageCount }}条</span>
-        <Select
-          v-model="pageSize"
-          :options="tablePage.pageSizes"
-          optionLabel="label"
-          optionValue="value"
-          class="ml-[10px] !w-[80px]"
+
+      <div class="mt-[5px] flex items-center justify-center">
+        <div>共 {{ tablePage.totalResult }} 条</div>
+        <div class="mx-[10px]">
+          <Select v-model="pageSize" size="small" style="width: 100px">
+            <SelectOption
+              v-for="size in tablePage.pageSizes"
+              :key="size.value"
+              :label="size.label"
+              :value="size.value"
+            >
+              {{ size.value }}
+            </SelectOption>
+          </Select>
+        </div>
+        <el-pagination
+          v-model:current-page="current"
+          :page-sizes="tablePage.pageSizes"
           size="small"
-          @change="changePageSize"
-        />
-        <Paginator
-          :key="paginatorKey"
-          ref="paginatorRef"
-          :first="(current - 1) * 1"
-          v-model:rows="pageSize"
-          :totalRecords="tablePage.pageCount"
-          :template="{
-            default:
-              ' FirstPageLink PrevPageLink PageLinks NextPageLink LastPageLink ',
-          }"
-          @page="onPageChange"
-        />
-        <span>前往</span>
-        <InputText type="text" v-model="current" @keyup.enter="changePage" />
-        <span>页</span>
+          :background="true"
+          layout="prev, pager, next, jumper"
+          :total="0"
+          @size-change="handleSizeChange"
+          @current-change="handleCurrentChange"
+        ></el-pagination>
       </div>
     </div>
-    <!-- </Tabs> -->
     <canvas v-show="false"></canvas>
   </div>
 </template>
@@ -80,6 +78,7 @@ import type { VxeGridProps } from 'vxe-table'
 
 import {
   computed,
+  h,
   nextTick,
   onBeforeUnmount,
   onMounted,
@@ -99,6 +98,7 @@ import {
   DatePicker,
   FormLabel,
   Input,
+  Pagination,
   Select,
   SelectOption,
   SelectV2,
@@ -194,6 +194,13 @@ const getList = async () => {
   }
 }
 
+const handleSizeChange = (val: number) => {
+  console.log(`${val} items per page`)
+}
+const handleCurrentChange = (val: number) => {
+  console.log(`current page: ${val}`)
+}
+
 // @ts-nocheck
 /* eslint-disable no-unused-vars */
 const produceColumns = () => {
@@ -250,6 +257,7 @@ const produceColumns = () => {
     })
   }
   const { showTypes } = searchQuery
+  console.log(searchQuery, 'searchQuery=----')
   if (!query.value.params) {
     return
   }
@@ -497,6 +505,11 @@ const getColumnWidth = (paraName: string) => {
   if (paraName === '指令上注信息') {
     return 400
   }
+
+  if (paraName.includes('星上时间') || paraName.includes('入库时间')) {
+    return 200
+  }
+
   const font =
     '700 13px -apple-system,BlinkMacSystemFont,Segoe UI,PingFang SC,Hiragino Sans GB,Microsoft YaHei,Helvetica Neue,Helvetica,Arial,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol'
   // 计算出的长度 + table cell padding 20px + 1px余量

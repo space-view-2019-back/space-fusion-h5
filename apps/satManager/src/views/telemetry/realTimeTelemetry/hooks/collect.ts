@@ -31,6 +31,7 @@ export const useCollect = () => {
   }
 
   const addViews = (row: any) => {
+    console.log(row, '--row---')
     Emits.$emit('showCurveGroupDialog', row)
   }
 

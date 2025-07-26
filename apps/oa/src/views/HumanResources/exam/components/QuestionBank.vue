@@ -83,6 +83,7 @@
                 text
                 class="!p-[5px]"
                 @click="handlePreview(row)"
+                v-tippy="'题目总览'"
               >
                 <el-icon size="18" color="var(--icon-primary)">
                   <View />
@@ -95,6 +96,7 @@
                 text
                 class="!p-[5px]"
                 @click="handleAddQuestion(row)"
+                v-tippy="'添加题目'"
               >
                 <el-icon size="18" color="var(--icon-primary)">
                   <Plus />
@@ -107,6 +109,7 @@
                 text
                 class="!p-[5px]"
                 @click="handleEdit(row)"
+                v-tippy="'编辑题库'"
               >
                 <svg-icon
                   icon-class="edit"
@@ -122,6 +125,7 @@
                 :active-value="1"
                 :inactive-value="0"
                 @change="handleSwitchStatus(row)"
+                v-tippy="'启用/禁用'"
               />
 
               <Button
@@ -130,6 +134,7 @@
                 text
                 class="!p-[5px]"
                 @click="handleDelete(row)"
+                v-tippy="'删除题库'"
               >
                 <svg-icon
                   icon-class="remove"

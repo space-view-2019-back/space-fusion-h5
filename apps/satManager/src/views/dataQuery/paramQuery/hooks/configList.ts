@@ -1,8 +1,9 @@
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+
+import { queryAuthRangeList } from '@/api/data-query'
 import { authQueryListApi, authQueryListRES } from '@/api/sat-basic/authRange'
 import { useAppStore, useParamQueryStore } from '@/store'
 import Bus from '@/utils/eventbus'
-import { ref, watch, onMounted, onBeforeUnmount } from 'vue'
-import { queryAuthRangeList } from '@/api/data-query'
 
 export const useConfigList = () => {
   const app = useAppStore()
@@ -27,7 +28,6 @@ export const useConfigList = () => {
         satelliteId: app.satellite?.id,
         authType: 1,
       })
-      // console.log(res, ' --res-- ')
       // @ts-ignore
       PQStore.setConfigList(res.info)
     } catch (error) {
@@ -43,11 +43,16 @@ export const useConfigList = () => {
     }
     PQStore.setCurrentConfig(row)
     const config = JSON.parse(row.authDetail)
-    console.log(config, ' --config.paramTree-- ')
+
+    // 如果有TableData 则设置
+    if (config.tableData) {
+      PQStore.setTableData(config.tableData)
+    }
 
     Bus.$emit('configChange', config.paramTree)
     Bus.$emit('searchParamsChange', config)
   }
+
   const instructRowClick = ({ row }: { row: authQueryListRES }) => {
     radioInstructChangeEvent(row)
   }

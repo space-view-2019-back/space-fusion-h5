@@ -1,7 +1,18 @@
 <template>
   <div class="mt-[8px] table h-full w-full overflow-hidden px-[12px]">
     <div class="header flex items-center">
-      <div class="title flex-1 truncate text-[16px] select-none">数据列表</div>
+      <div
+        class="title flex flex-1 items-center truncate text-[16px] select-none"
+      >
+        <div class="ml-[12px] flex items-center text-sm" v-if="RTTStore.packType == 'system'">
+          <span class="mr-[4px] text-(--text-placeholder)">星上时间：</span>
+          <span>{{ RTTStore.webSocketData?.satelliteTime || '-- : -- : --' }}</span>
+          <span class="mx-[4px] ml-[12px] text-(--text-placeholder)">
+            更新时间：
+          </span>
+          <span>{{ RTTStore.webSocketData?.insertTime || '-- : -- : --' }}</span>
+        </div>
+      </div>
       <div class="search">
         <div class="flex items-center rounded-lg">
           <!-- 搜索框部分 -->
@@ -58,31 +69,27 @@
         <vxe-column type="seq" width="70" min-width="50" />
         <vxe-column field="paraCode" title="参数代号" min-width="70">
           <template #default="{ row }">
-            <div v-if="row.l" class="flex w-full items-center justify-center">
-              <el-popconfirm
-                class="box-item"
-                :placement="RTTStore.ruleParams[row.v]"
-                v-if="RTTStore.ruleParams[row.v]"
-              >
-                <template #reference>
-                  <div class="">
-                    <Tag
-                      @click="requireConfirmation($event, row)"
-                      effect="light"
-                      size="small"
-                    >
-                      <span class="flex cursor-pointer items-center">
-                        <svg-icon
-                          icon-class="monitor-3"
-                          size="20px"
-                          color="#a9dfd8"
-                        />
-                        <span>{{ row.paraCode || row.l.split('_')[0] }}</span>
-                      </span>
-                    </Tag>
-                  </div>
-                </template>
-              </el-popconfirm>
+            <div
+              v-if="row.l || row.paraCode"
+              class="flex w-full items-center justify-center"
+            >
+              <div v-if="RTTStore.ruleParams[row.v]">
+                <el-tooltip placement="top">
+                  <template #content>
+                    <span>{{ RTTStore.ruleParams[row.v] }}</span>
+                  </template>
+                  <Tag effect="light" size="small">
+                    <span class="flex cursor-pointer items-center">
+                      <svg-icon
+                        icon-class="monitor-3"
+                        size="20px"
+                        color="#a9dfd8"
+                      />
+                      <span>{{ row.paraCode || row.l.split('_')[0] }}</span>
+                    </span>
+                  </Tag>
+                </el-tooltip>
+              </div>
 
               <Tag
                 @click="requireConfirmation($event, row)"
@@ -99,7 +106,7 @@
         <vxe-column field="paraName" title="参数名" min-width="100">
           <template #default="{ row }">
             <div class="flex w-full items-center justify-center">
-              <div class="paraName" v-if="row.l">
+              <div class="paraName" v-if="row.l || row.paraName">
                 {{ row.paraName || row.l.split('_')[1] }}
               </div>
             </div>
@@ -111,13 +118,13 @@
           v-if="RTTStore.packType != 'system'"
           field="satelliteTime"
           title="星上时间"
-          min-width="70"
+          min-width="140"
         />
         <vxe-column
           v-if="RTTStore.packType != 'system'"
           field="insertTime"
           title="更新时间"
-          min-width="70"
+          min-width="140"
         />
         <vxe-column field="address" title="操作" min-width="100" fixed="right">
           <template #default="{ row }">
@@ -176,6 +183,7 @@
       :pageName="'[实时遥测参数]'"
       @reconnect="reconnectSocket"
       @on-w-s-message="onWSMessage"
+      @on-ws-open="reconnectSocket"
     />
 
     <SearchDialog v-model="showParamModel" @select="selectParam" />
@@ -281,12 +289,12 @@ watch(
                 RTTStore.scrollParam.paramId ||
                 RTTStore.scrollParam.k)
           )
+          if (!scrollIndex) {
+            return
+          }
+
           if (scrollIndex) {
-            // @ts-ignore
-            if (!scrollIndex) {
-              return
-            }
-            nextTick(() => {
+            setTimeout(() => {
               let maxLimit = 10
               const deepScroll = () => {
                 maxLimit -= 1
@@ -304,7 +312,7 @@ watch(
                 })
               }
               deepScroll()
-            })
+            }, 100)
           }
         }
       })
@@ -328,6 +336,7 @@ const tableData = computed(() => {
   data.forEach((item) => {
     dataMap[item.v] = item
   })
+  
 
   RTTStore.webSocketData?.paramDataList?.forEach((i: any) => {
     const item = dataMap[i.paramId]
@@ -342,11 +351,12 @@ const tableData = computed(() => {
       item.satelliteTime = i.satelliteTime
       item.paraCode = item.l?.split('_')[0]
       item.paraName = item.l?.split('_')[1]
+      item.packageId = i.packageId
+      item.k = i.packageId
     }
   })
 
-  // return data
-  console.log(RTTStore.packNodes, '--RTTStore.packNodes[RTTStore.currentTab]--')
+  console.log('data: ', data)
 
   return data
 })
@@ -372,7 +382,7 @@ const getSpanParams = async () => {
 }
 
 const selectParam = (row: SatelliteParam) => {
-  if (row.c) {
+  if (row.c && !row.p) {
     if (RTTStore.packNodeItems.find((i) => i.l == row.l)) {
       RTTStore.setCurrentTab(row.v)
     } else {
@@ -464,14 +474,6 @@ const deleteData = ref()
 const removeCollectConfirmation = (event: any, row: any) => {
   confirmDialogVisible.value = true
   deleteData.value = row
-  // confirm.require({
-  //   target: event.currentTarget,
-  //   group: 'removeCollectCon',
-  //   accept: () => {
-  //     removeCollect(row)
-  //   },
-  //   reject: () => {},
-  // })
 }
 
 const deleteLoading = ref(false)

@@ -86,6 +86,7 @@ export interface SatelliteParam extends ParamAssignInfo {
   value: string
   check: boolean
   type?: 'user' | 'error' | 'system'
+  p?: string
 }
 
 /**

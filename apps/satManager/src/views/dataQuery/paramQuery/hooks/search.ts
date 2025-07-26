@@ -15,9 +15,10 @@ import { ElMessage } from 'element-plus'
 
 import { ParamAssignInfo } from '@/api/sat-basic/constellation'
 import TeamAPI from '@/api/sat-basic/TeamModel'
-import { useProject } from '@/store'
+import { useParamQueryStore, useProject } from '@/store'
 import { useAppStore } from '@/store/modules/app'
 import Bus from '@/utils/eventbus'
+import { randomWarmColor } from '@/utils/globalFunction'
 import { getUUID } from '@/utils/globalFunction'
 
 export const useSearch = () => {
@@ -81,7 +82,7 @@ export const useSearch = () => {
    */
   const getTeamList = async () => {
     try {
-      const { status, info } = await TeamAPI.getTeamList()
+      const { status, info } = await TeamAPI.getTeamList(AppStore.systemId)
       if (status) {
         project.setProjectList(info)
       }
@@ -158,7 +159,7 @@ export const useSearch = () => {
 
 export const useSelectDialog = (satelliteMultiple: boolean = false) => {
   const AppStore = useAppStore()
-
+  const PQStore = useParamQueryStore()
   /**
    * 星座
    */
@@ -417,6 +418,8 @@ export const useSelectDialog = (satelliteMultiple: boolean = false) => {
       satelliteName: satellite.value?.label,
       satelliteId: satelliteId.value,
       constellation: constellation.value?.key,
+      visible: true,
+      color: randomWarmColor(),
     }
     if (selectedParam.value[satellitePackage.value.v]) {
       selectedParam.value[satellitePackage.value.v].push(_param)
@@ -446,6 +449,21 @@ export const useSelectDialog = (satelliteMultiple: boolean = false) => {
     }
 
     delSelectedParamTree(param)
+
+    // 删除tableData 下所有分组中 对应的参数
+    removeTableDataParam(param)
+  }
+
+  const removeTableDataParam = (param: Param) => {
+    PQStore.tableData = PQStore.tableData.filter((item) => {
+      item.tableData = item.tableData.filter((i: any) => {
+        return i.v != param.v
+      })
+      if (!item.tableData.length) {
+        return false
+      }
+      return true
+    })
   }
 
   /**
@@ -756,6 +774,15 @@ export const useSelectDialog = (satelliteMultiple: boolean = false) => {
     selectedParamTree.value = result
 
     setSatellitePackage(satellitePackage.value)
+
+    if (searchParamText.value) {
+      paramList.value.forEach((item) => {
+        if (keys.includes(item.v)) {
+          // @ts-ignore
+          item.checked = false
+        }
+      })
+    }
   }
   // 移除组内所有参数
   const removeParamAll = () => {
@@ -764,6 +791,14 @@ export const useSelectDialog = (satelliteMultiple: boolean = false) => {
       ids.push(...selectedParam.value[i].map((param) => param.v))
     })
     delSelectedParam(ids)
+
+    // 判断是否筛选了参数
+    if (searchParamText.value) {
+      paramList.value.forEach((item) => {
+        // @ts-ignore
+        item.checked = false
+      })
+    }
   }
 
   /**
@@ -796,7 +831,6 @@ export const useSelectDialog = (satelliteMultiple: boolean = false) => {
     }
 
     paramCunt.value = info.reduce((total, item) => total + item.c.length, 0)
-    console.log(satelliteParamList.value, ' --satelliteParamList 22222222-- ')
   }
 
   // 分组预览

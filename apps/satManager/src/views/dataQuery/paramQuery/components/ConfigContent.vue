@@ -6,27 +6,29 @@
     :class="{ height: height + 'px' }"
   >
     <Tabs scrollable value="配置内容" class="">
-      <TabList>
-        <Tab :value="item.value" v-for="item in paramGroup" :key="item.value">
-          <span class="font-normal text-white">{{ item.label }}</span>
-        </Tab>
-      </TabList>
-      <div
+      <TabPane
+        v-for="item in paramGroup"
+        :key="item.value"
+        :name="item.label"
+        :label="item.label"
+      ></TabPane>
+      <!-- <div
         class="search flex items-center"
         v-if="PQStore.showDataQueryType == 'table'"
       >
         <div class="label">搜索 :</div>
-        <div class="ipt relative">
-          <span class="icon absolute">
+        <div class="item flex w-full items-center">
+          <span class="mx-[8px]">
             <svg-icon class="clock" icon-class="search-2" size="14px" />
           </span>
-          <InputText
+          <Input
             type="text"
             v-model="searchTxt"
             placeholder="请输入搜索内容"
+            class="!h-[26px] !w-[calc(100%-40px)] rounded-none"
           />
         </div>
-      </div>
+      </div> -->
       <div class="table">
         <vxe-table
           :data="PQStore.configList"
@@ -76,7 +78,6 @@
                   class="btn-danger btn-sm flex cursor-pointer items-center"
                   :class="{ active: row.check }"
                   @click="deleteConfig(row)"
-                  v-auth="['删除配置', useRoute(), App.satellite.id]"
                 >
                   <svg-icon icon-class="remove" size="15px" />
                 </div>
@@ -87,10 +88,14 @@
       </div>
     </Tabs>
 
-    <DeleteConfirm
-      v-model:visible="showDeleteConfirm"
-      @confirm="confirmDelete"
-      :label="currentRow?.authName"
+    <ConfirmDialog
+      v-model:visible="deleteDialogVisible"
+      :confirm-text="`确定`"
+      :title="`确定删除参数配置【${currentRow?.authName}】吗？`"
+      :confirm-type="`danger`"
+      @confirm="deleteConfirm"
+      :loading="deleteLoading"
+      append-to-body
     />
   </div>
 </template>
@@ -100,9 +105,10 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import { ElMessage } from 'element-plus'
 
+import { ConfirmDialog, Input, TabPane, Tabs } from '@monorepo/ui'
+
 import Radio from '@/components/CustomForm/Radio.vue'
 import CustomTag from '@/components/CustomTag.vue'
-import DeleteConfirm from '@/components/DeleteConfirm/index.vue'
 
 import { authRangeRemoveApi } from '@/api/sat-basic/authRange'
 import type { authQueryListRES } from '@/api/sat-basic/authRange'
@@ -127,7 +133,7 @@ const App = useAppStore()
 const PQStore = useParamQueryHook()
 
 const tableHeight = computed(() => {
-  return props.height - 30
+  return props.height - 40
 })
 
 const paramGroup = [
@@ -286,27 +292,37 @@ const rowStyle = ({ row }: any) => {
   }
 }
 
-const showDeleteConfirm = ref(false)
+const deleteDialogVisible = ref(false)
 const currentRow = ref<authQueryListRES>()
 const deleteConfig = (row: authQueryListRES) => {
-  showDeleteConfirm.value = true
+  deleteDialogVisible.value = true
   currentRow.value = row
 }
-const confirmDelete = async () => {
+
+const deleteLoading = ref(false)
+
+const deleteConfirm = async () => {
   if (!currentRow.value || !App.satellite?.id) {
     return
   }
+  deleteLoading.value = true
   const res = await authRangeRemoveApi({
     id: currentRow.value.id,
     satelliteId: App.satellite?.id,
   })
   if (res.status) {
+    deleteDialogVisible.value = false
     ElMessage.success('删除成功')
     Bus.$emit('refreshConfigList')
   }
+  deleteLoading.value = false
 }
 </script>
 <style scoped lang="scss">
+:deep(.el-tabs__header) {
+  margin-bottom: 0 !important;
+}
+
 #app {
   .config-content {
     background-color: var(--bg-page) !important;
@@ -355,9 +371,11 @@ const confirmDelete = async () => {
         transform: translateY(-50%);
       }
 
+      :deep(.el-input__wrapper) {
+        box-shadow: none !important;
+      }
       :deep(input) {
         width: 100%;
-        padding-left: 45px;
         font-size: var(--text-12);
         background-color: #3d3c40;
         border: 0;

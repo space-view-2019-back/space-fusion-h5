@@ -2,19 +2,20 @@
   <div class="relative w-full" ref="dropdownRef">
     <!-- 输入框区域 -->
     <div
-      class="cursor-text rounded-[4px] border border-gray-700 bg-[#1b1b1bb3] px-[12px] py-[7px]"
+      class="cursor-text rounded-[4px] border border-gray-700 bg-[#1b1b1bb3] px-[12px] py-[2px]"
       id="test"
       @click="toggleDropdown(true)"
     >
       <div
-        class="flex flex-wrap gap-2"
+        class="flex flex-wrap gap-2 input-box"
         :class="{ 'justify-center': !isFocused }"
       >
         <!-- 已选择的标签 -->
         <div
           v-for="item in selectedItems"
           :key="item.id"
-          class="flex h-[17px] items-center rounded-[4px] bg-[#37373a] px-[6px] text-[10px] leading-[1px]"
+          class="flex h-[14px] items-center rounded-[4px] bg-[#37373a] px-[6px] text-[10px] leading-[2px]"
+          style="font-size: 8px"
         >
           {{ item.label }}
           <button
@@ -34,13 +35,13 @@
           v-if="isFocused || !selectedItems.length"
           class=""
           :class="[
-            'h-[16px] bg-transparent text-center text-white outline-none transition-all duration-200',
+            'h-[16px] bg-transparent text-center text-white transition-all duration-200 outline-none',
             !selectedItems.length && !isFocused ? 'min-w-20' : 'w-16',
           ]"
           :placeholder="
             !selectedItems.length && !isFocused
               ? placeholder || '请选择'
-              : '请输入'
+              : '输入'
           "
         />
       </div>
@@ -89,8 +90,10 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, watch, nextTick, onUnmounted } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+
 import SvgIcon from '@/components/SvgIcon/index.vue'
+
 interface Option {
   id: number
   label: string
@@ -129,17 +132,17 @@ const selectedItems = computed({
 
 // 选项列表
 const options = ref<Option[]>(
-  props.optionList || [{ id: 1, label: '默认分组' }]
+  props.optionList || [{ id: 1, label: '新分组' }]
 )
 
 watch(
   [() => props.optionList],
   () => {
     if (!props.optionList?.length) {
-      options.value = [{ id: 1, label: '默认分组' }]
+      options.value = [{ id: 1, label: '新分组' }]
       return
     }
-    options.value = props.optionList || [{ id: 1, label: '默认分组' }]
+    options.value = props.optionList || [{ id: 1, label: '新分组' }]
   },
   {
     immediate: true,

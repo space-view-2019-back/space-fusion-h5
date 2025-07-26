@@ -16,36 +16,31 @@
         <svg-icon icon-class="arrowtriangle" size="12px" color="#e7eff9" />
       </div>
     </div>
-    <Tabs
-      scrollable
-      :value="PQStore.currentGroup.value"
-      @update:value="updateValue"
-    >
-      <TabList :key="groupKey">
-        <Tab
-          :value="item.value"
-          v-for="item in PQStore.tableData"
-          :key="item.value"
-        >
-          <div class="flex items-center font-normal text-white">
-            <EditableText
-              v-model="item.label"
-              @save="editGroupName(item, $event)"
-              :isEdit="editGroup == item.value"
-              v-if="editGroup == item.value"
-              @click.stop=""
-            />
-            <span class="tab-item-label" v-if="editGroup != item.value">
-              {{ item.label }}
-            </span>
-            <i
-              class="pi pi-pen-to-square ml-[8px] hover:text-[#a9dfd8]"
-              @click.stop="editGroup = item.value"
-              v-if="item.value != '全部'"
-            ></i>
-          </div>
-        </Tab>
-      </TabList>
+    <Tabs v-model="PQStore.currentGroup" @tab-change="updateValue">
+      <TabPane
+        :key="index"
+        v-for="(item, index) in PQStore.tableData"
+        :label="item.label"
+        :name="item.value"
+      >
+        <!-- <div class="flex items-center font-normal text-white">
+          <EditableText
+            v-model="item.label"
+            @save="editGroupName(item, $event)"
+            :isEdit="editGroup == item.value"
+            v-if="editGroup == item.value"
+            @click.stop=""
+          />
+          <span class="tab-item-label" v-if="editGroup != item.value">
+            {{ item.label }}
+          </span>
+          <i
+            class="pi pi-pen-to-square ml-[8px] hover:text-[#a9dfd8]"
+            @click.stop="editGroup = item.value"
+            v-if="item.value != '全部'"
+          ></i>
+        </div> -->
+      </TabPane>
       <div class="body relative">
         <vxe-table
           :data="tableData"
@@ -57,18 +52,34 @@
           ref="Table"
           :scroll-y="{ enabled: true, gt: 0 }"
         >
+          <vxe-column field="sex" title="显隐" width="70">
+            <template #default="{ row }">
+              <Switch
+                v-model="row.visible"
+                size="small"
+                @change="changeVisible(row)"
+              />
+            </template>
+          </vxe-column>
+
           <vxe-column field="sex" title="颜色" width="50">
             <template #default="{ row }">
               <div>
-                <ColorPicker format="rgb" v-model="row.color" />
+                <el-color-picker
+                  color-format="rgb"
+                  v-model="row.color"
+                  show-alpha
+                  size="small"
+                  @change="changeColor(row)"
+                />
               </div>
             </template>
           </vxe-column>
           <vxe-column field="satelliteName" title="所属卫星" />
           <vxe-column field="l" title="参数名" />
           <vxe-column field="data-query-search1" title="当前值">
-            <template #default>
-              <div class="">---</div>
+            <template #default="{ row }">
+              <div class="">{{ getCurrentValue(row) }}</div>
             </template>
           </vxe-column>
 
@@ -81,7 +92,7 @@
             field="data-query-search2"
             title="分组"
             width="300"
-            v-if="PQStore.currentGroup.value == '全部'"
+            v-if="PQStore.currentGroup == '全部'"
           >
             <template #default="{ row }">
               <div class="group-edit relative">
@@ -114,6 +125,7 @@ import {
 } from 'vue'
 
 import { SvgIcon } from '@monorepo/svgIcon'
+import { Switch, TabPane, Tabs } from '@monorepo/ui'
 
 import AddMultiSelect from '@/components/CustomForm/AddMultiSelect.vue'
 import EditableText from '@/components/CustomForm/EditableText.vue'
@@ -140,7 +152,7 @@ const dataQueryContent = ref()
 const { width } = useElementSize(dataQueryContent)
 
 const tableHeight = computed(() => {
-  return props.height - 30
+  return props.height - 40
 })
 
 const editGroup = ref('')
@@ -179,9 +191,9 @@ const editGroupName = (data: any, newText: string) => {
     })
   })
 
-  console.log(data.value, PQStore.currentGroup.value)
+  console.log(data.value, PQStore.currentGroup)
 
-  if (data.value == PQStore.currentGroup.value) {
+  if (data.value == PQStore.currentGroup) {
     data.value = newText
     PQStore.setCurrentGroup({
       label: newText,
@@ -193,7 +205,7 @@ const editGroupName = (data: any, newText: string) => {
 
 const tableData = computed(() => {
   return (
-    PQStore.tableData.find((item) => item.value == PQStore.currentGroup.value)
+    PQStore.tableData.find((item) => item.value == PQStore.currentGroup)
       ?.tableData || []
   )
 })
@@ -228,18 +240,9 @@ const setTableExpand = () => {
 }
 
 // 切换分组
-const updateValue = (value: number) => {
+const updateValue = (value: any) => {
   if (PQStore.tableData.find((i) => i.value == value)) {
-    PQStore.setCurrentGroup({
-      label: value,
-      value,
-    })
-  } else {
-    document.querySelectorAll('.tab-item-label').forEach((item: any) => {
-      if (item.innerText == PQStore.currentGroup.value) {
-        item.click()
-      }
-    })
+    PQStore.setCurrentGroup(value)
   }
 }
 
@@ -252,12 +255,10 @@ const updateTreeGroup = (row: any) => {
  * 更新分组
  */
 const changeGroup = (option: any, row: any) => {
-  updateTreeGroup(row)
   if (option.checked) {
     addParamToGroup(option, row)
     return
   }
-
   deleteGroupParam(option, row)
 }
 
@@ -276,7 +277,6 @@ const addParamToGroup = (option: any, row: any) => {
       tableData: [{ ...row }],
     })
   }
-  updateTreeGroup(row)
 }
 
 // 删除 分组中 单个参数
@@ -298,9 +298,49 @@ const deleteGroupParam = (option: any, row: any) => {
     })
   }
 }
+
+const changeVisible = (row: any) => {
+  console.log(row, '-------------row')
+}
+
+const getCurrentValue = (row: any) => {
+  if (row.data && row.data.length > 0 && row.data[PQStore.dataIndex]) {
+    return row.data[PQStore.dataIndex][2]
+  }
+}
+
+const changeColor = (row: any) => {
+  if (PQStore.currentGroup != '全部') {
+    return
+  }
+
+  row.group.forEach((gItem: { id: string; label: string }) => {
+    PQStore.tableData.forEach((item: any) => {
+      // 对应的分组
+      if (item.label == gItem.label) {
+        // 对应的分组下的参数
+        item.tableData.forEach((tItem: any) => {
+          // 对应的Id 更改颜色
+
+          if (tItem.v == row.v) {
+            tItem.color = row.color
+          }
+        })
+      }
+    })
+  })
+}
 </script>
 
 <style scoped lang="scss">
+:deep(.el-tabs__header) {
+  margin-bottom: 0 !important;
+}
+
+:deep(.vxe-table--header-wrapper) {
+  background-color: transparent !important;
+}
+
 .param-control-table {
   flex: 1;
   overflow: hidden;
@@ -332,17 +372,6 @@ const deleteGroupParam = (option: any, row: any) => {
     }
   }
 
-  .p-tablist {
-    // border: 1px solid var(--border-dark);
-    border-bottom: 0;
-    border-top-left-radius: 12px;
-    border-top-right-radius: 12px;
-
-    button {
-      border: 0 !important;
-    }
-  }
-
   .body {
     overflow: hidden;
     background-color: var(--bg-page);
@@ -351,10 +380,6 @@ const deleteGroupParam = (option: any, row: any) => {
     border-bottom-right-radius: 12px;
     border-bottom-left-radius: 12px;
     transform: translateY(-1px);
-
-    :deep(.vxe-table--header) {
-      background-color: #3d3c40;
-    }
   }
 }
 
@@ -374,6 +399,15 @@ const deleteGroupParam = (option: any, row: any) => {
 
 :deep(.vxe-cell) {
   max-height: none !important;
+}
+
+.group-edit {
+  :deep(input) {
+    min-height: 28px !important;
+  }
+  :deep(.input-box) {
+    min-height: 28px !important;
+  }
 }
 </style>
 

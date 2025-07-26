@@ -37,8 +37,12 @@ export const useParamQueryStore = defineStore('paramQuery', () => {
     packageList.value = list
   }
 
-  const showDataQueryType = ref<'table' | 'chart' | 'chartList'>('table')
-  const setShowDataQueryType = (type: 'table' | 'chart' | 'chartList') => {
+  const showDataQueryType = ref<'table' | 'chart' | 'chartList' | 'interval'>(
+    'table'
+  )
+  const setShowDataQueryType = (
+    type: 'table' | 'chart' | 'chartList' | 'interval'
+  ) => {
     showDataQueryType.value = type
     if (type == 'table') {
       tableExpand.value = true
@@ -77,10 +81,7 @@ export const useParamQueryStore = defineStore('paramQuery', () => {
   // 表格数据
   const tableData = ref<any[]>([])
   // 当前分组
-  const currentGroup = ref<any>({
-    label: '全部',
-    value: '全部',
-  })
+  const currentGroup = ref<any>('全部')
   // 设置当前分组
   const setCurrentGroup = (group: any) => {
     currentGroup.value = group

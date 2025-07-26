@@ -100,7 +100,7 @@ const clone = () => {
 }
 
 const submit = () => {
-  if (!app.satellite?.id) return
+
   let label = options.value.find((i) => i.value == collect.value)?.label || ''
 
   // 新增时，label为空，则使用value

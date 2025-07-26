@@ -86,11 +86,16 @@ export const useTableSocket = () => {
       }
 
       webSocket.value?.sendMessage(data)
+    } else {
+      return setTimeout(() => {
+        reconnectSocket()
+      }, 300)
     }
   }
 
   // 数据接收
   const onWSMessage = (data: any) => {
+    console.log(data, '------------')
     if (!data) {
       return
     }
@@ -122,13 +127,13 @@ export const useTableSocket = () => {
         break
 
       case 'system':
-        // @ts-ignore
-        if (data && data.insertTime) {
-          // @ts-ignore
-          data.insertTime = data.insertTime.split('.')[0]
-          // @ts-ignore
-          data.satelliteTime = data.satelliteTime.split('.')[0]
-        }
+        // // @ts-ignore
+        // if (data && data.insertTime) {
+        //   // @ts-ignore
+        //   data.insertTime = data.insertTime.split('.')[0]
+        //   // @ts-ignore
+        //   data.satelliteTime = data.satelliteTime.split('.')[0]
+        // }
         RTTStore.setWebSocketData(data)
         break
     }
