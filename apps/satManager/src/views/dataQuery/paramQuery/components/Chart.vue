@@ -3,8 +3,16 @@
     <div class="h-full w-full overflow-hidden">
       <div class="header absolute left-0 flex w-full justify-between p-[8px]">
         <div class="left">
-          <div class="grouping-name flex items-center">
-            <svg-icon icon-class="drag-2" size="14px" color="#e7eff9" />
+          <div
+            class="grouping-name flex items-center"
+            :class="{ 'cursor-move': PQStore.showDataQueryType == 'chart' }"
+          >
+            <svg-icon
+              icon-class="drag-2"
+              size="14px"
+              :color="themeColors.iconColor"
+              v-if="PQStore.showDataQueryType == 'chart'"
+            />
             <span class="ml-1">{{ groupName }}</span>
           </div>
         </div>
@@ -13,7 +21,11 @@
             class="down-icon flex cursor-pointer justify-center"
             @click="downloadChart"
           >
-            <svg-icon icon-class="down" size="12px" color="#e7eff9" />
+            <svg-icon
+              icon-class="down"
+              size="12px"
+              :color="themeColors.iconColor"
+            />
           </div>
         </div>
       </div>
@@ -45,6 +57,7 @@ import { SvgIcon } from '@monorepo/svgIcon'
 import { useAppStore } from '@/store/modules/app'
 import { useDataQueryStore } from '@/store/modules/dataQuery'
 import { useParamQueryHook } from '@/store/modules/paramQuery'
+import { useThemeStore } from '@/store/modules/theme'
 import Bus from '@/utils/eventbus'
 import { urlDownload } from '@/utils/globalFunction'
 
@@ -70,11 +83,55 @@ const props = defineProps({
 
 const PQStore = useParamQueryHook()
 const AppStore = useAppStore()
+const themeStore = useThemeStore()
 
 const chartRef = ref()
 const { width } = useElementSize(chartRef)
 
 const chart = ref()
+
+// 主题颜色配置
+const themeColors = computed(() => {
+  const isDark = themeStore.theme === 'dark' // 根据实际的主题枚举值调整
+
+  return {
+    // 背景色
+    backgroundColor: isDark ? '#1c1e23' : '#ffffff',
+
+    // 文字颜色
+    textColor: isDark ? '#ffffff' : '#333333',
+    subtextColor: isDark ? '#b8c0cc' : '#666666',
+    labelColor: isDark ? '#8E8E8E' : '#666666',
+    legendTextColor: isDark ? '#e7eff9' : '#333333',
+
+    // 图标颜色
+    iconColor: isDark ? '#e7eff9' : '#666666',
+
+    // 图表线条颜色（保持不变，或者也可以根据主题调整）
+    chartColors: [
+      '#28aef3',
+      '#fcb859',
+      '#41c382',
+      '#626874',
+      '#f56c6c',
+      '#7265e6',
+    ],
+
+    // 工具提示背景
+    tooltipBg: isDark ? 'rgba(0,0,0,0.8)' : 'rgba(255,255,255,0.95)',
+
+    // 分组名背景
+    groupBg: isDark ? '#3d3c40' : '#f5f5f5',
+
+    // 页面图标颜色
+    pageIconColor: isDark ? '#aaaaaa' : '#666666',
+    pageIconInactiveColor: isDark ? '#2f4554' : '#cccccc',
+
+    // 选择器背景
+    selectorBg: isDark ? '#3d3c40' : '#e6e6e6',
+  }
+})
+
 watchEffect(() => {
   if (PQStore.showDataQueryType == 'chart') {
     if (chart.value && chart.value) {
@@ -85,9 +142,19 @@ watchEffect(() => {
   }
 })
 
+// 监听主题变化，重新渲染图表
+watch(
+  () => themeStore.theme,
+  () => {
+    if (chart.value) {
+      initChart()
+    }
+  }
+)
+
 /**
  * 拖拽排序功能
- * 仅在“全部”分组下，允许用户拖动各个分组的曲线图表进行排序。
+ * 仅在"全部"分组下，允许用户拖动各个分组的曲线图表进行排序。
  */
 const setSortable = () => {
   // 等待 chart-container 渲染完成
@@ -188,7 +255,7 @@ onMounted(() => {
 const downloadChart = () => {
   const src = chart.value.getDataURL({
     pixelRatio: 2,
-    backgroundColor: '#1c1e23',
+    backgroundColor: themeColors.value.backgroundColor,
   })
   urlDownload(src, props.groupName)
 }
@@ -221,22 +288,22 @@ const option = computed(() => {
   })
 
   const Base = {
-    backgroundColor: '#1c1e23',
+    backgroundColor: themeColors.value.backgroundColor,
     title: {
       text: '',
       subtext: '',
       top: '44px',
       left: -2,
       textStyle: {
-        color: '#ffffff',
+        color: themeColors.value.textColor,
         fontSize: 12,
       },
       subtextStyle: {
-        color: '#b8c0cc',
+        color: themeColors.value.subtextColor,
         fontSize: 12,
       },
     },
-    color: ['#28aef3', '#fcb859', '#41c382', '#626874', '#f56c6c', '#7265e6'],
+    color: themeColors.value.chartColors,
     legend: {
       top: 10,
       type: 'scroll',
@@ -248,8 +315,8 @@ const option = computed(() => {
       backgroundColor: 'transparent',
       selected: selectedObj,
       scrollDataIndex: 0,
-      pageIconColor: '#aaaaaa',
-      pageIconInactiveColor: '#2f4554',
+      pageIconColor: themeColors.value.pageIconColor,
+      pageIconInactiveColor: themeColors.value.pageIconInactiveColor,
       selector: [
         {
           type: 'all',
@@ -262,17 +329,17 @@ const option = computed(() => {
       ],
 
       selectorLabel: {
-        color: '#fff',
+        color: themeColors.value.textColor,
         fontSize: 10,
         padding: [2, 9, 2, 9],
-        backgroundColor: '#3d3c40',
+        backgroundColor: themeColors.value.selectorBg,
       },
       itemStyle: {
         shadowBlur: 0,
         shadowOffsetY: 0,
       },
       textStyle: {
-        color: '#e7eff9',
+        color: themeColors.value.legendTextColor,
       },
     },
     tooltip: {
@@ -280,7 +347,7 @@ const option = computed(() => {
       confine: true,
       padding: 0,
       borderColor: 'rgba(000,000,000,0.3)',
-      backgroundColor: 'rgba(000,000,000,0.3)',
+      backgroundColor: themeColors.value.tooltipBg,
       formatter: function (params: any) {
         const dataIndex = params[0].dataIndex
         PQStore.setDataIndex(dataIndex)
@@ -290,14 +357,14 @@ const option = computed(() => {
           .map((i: any) => {
             total += i.data
             return `<div class="flex items-center"> 
-                    <div style="color: #e7eff9" class="text-right; "> ${i.marker} ${i.seriesName} :</div>
-                    <div style="color: #e7eff9" class="text-right flex-1 min-w-[100px]">${i.data[2]}</div>
+                    <div style="color: ${themeColors.value.textColor}" class="text-right; "> ${i.marker} ${i.seriesName} :</div>
+                    <div style="color: ${themeColors.value.textColor}" class="text-right flex-1 min-w-[100px]">${i.data[2]}</div>
                   </div>`
           })
           .toString()
           .replaceAll('>,', '>')
 
-        return `<div style="min-width: 200px; backdrop-filter: blur(10px);padding: 10px" class="text-white"> 
+        return `<div style="min-width: 200px; backdrop-filter: blur(10px);padding: 10px; color: ${themeColors.value.textColor}"> 
         <div class="flex items-center mb-1">
           <div class="">  ${params[0].axisValueLabel} </div>
         </div>
@@ -312,7 +379,7 @@ const option = computed(() => {
       axisLine: {
         show: false,
         lineStyle: {
-          color: '#e7eff9',
+          color: themeColors.value.labelColor,
         },
       },
       axisTick: {
@@ -323,7 +390,7 @@ const option = computed(() => {
       axisLabel: {
         show: true,
         fontSize: 12,
-        color: '#8E8E8E',
+        color: themeColors.value.labelColor,
       },
     },
     yAxis: {
@@ -335,11 +402,11 @@ const option = computed(() => {
       axisLine: {
         show: false,
         lineStyle: {
-          color: '#e7eff9',
+          color: themeColors.value.labelColor,
         },
       },
       axisLabel: {
-        color: '#8E8E8E',
+        color: themeColors.value.labelColor,
       },
     },
     grid: {
@@ -477,10 +544,10 @@ const getSeriesInterval = () => {
       font-size: var(--text-10);
       line-height: 20px;
       pointer-events: auto;
-      cursor: move;
       user-select: none;
-      background-color: #3d3c40;
+      background-color: v-bind('themeColors.groupBg');
       border-radius: 24px;
+      color: v-bind('themeColors.textColor');
     }
 
     .down-icon {
@@ -489,7 +556,7 @@ const getSeriesInterval = () => {
       padding-top: 3px;
       pointer-events: auto;
       cursor: pointer;
-      background-color: #3d3c40;
+      background-color: v-bind('themeColors.groupBg');
       border-radius: 24px;
     }
   }

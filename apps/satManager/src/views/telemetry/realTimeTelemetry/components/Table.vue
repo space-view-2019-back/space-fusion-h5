@@ -355,9 +355,6 @@ const tableData = computed(() => {
       item.k = i.packageId
     }
   })
-
-  console.log('data: ', data)
-
   return data
 })
 

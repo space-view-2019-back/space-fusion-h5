@@ -34,7 +34,7 @@
               class="top-1"
               icon-class="drag-2"
               size="11px"
-              color="#8e8e8e"
+              :color="themeColors.iconColor"
             />
           </span>
           <span
@@ -45,7 +45,7 @@
               class="top-1 scale-75"
               icon-class="down"
               size="11px"
-              color="#8e8e8e"
+              :color="themeColors.iconColor"
             />
           </span>
           <span
@@ -56,7 +56,7 @@
               class="top-1 scale-[1.3]"
               icon-class="cancel"
               size="11px"
-              color="#8e8e8e"
+              :color="themeColors.iconColor"
             />
           </span>
         </div>
@@ -92,6 +92,7 @@ import {
 
 import { queryHistoryTelemetryApi } from '@/api/sat-telemetry/TelemetryFrameModel'
 import { useAppStore } from '@/store/modules/app'
+import { useThemeStore } from '@/store/modules/theme'
 import { useRealTimeTelemetryStore } from '@/store/modules/realTimeTelemetry'
 import { format, plusDay } from '@/utils/dateUtils'
 import { duration } from '@/utils/dateUtils'
@@ -111,6 +112,52 @@ const Emits = defineEmits(['curveGroupLength'])
 
 const RTTStore = useRealTimeTelemetryStore()
 const app = useAppStore()
+const themeStore = useThemeStore()
+
+// 主题颜色配置
+const themeColors = computed(() => {
+  const isDark = themeStore.theme === 'dark' // 根据实际的主题枚举值调整
+  
+  return {
+    // 背景色
+    backgroundColor: isDark ? '#1c1e23' : '#ffffff',
+    fillDark: isDark ? 'var(--fill-dark)' : '#fff',
+    
+    // 文字颜色
+    textColor: isDark ? '#ffffff' : '#333333',
+    subtextColor: isDark ? '#8e8e8e' : '#666666',
+    
+    // 图标颜色
+    iconColor: isDark ? '#8e8e8e' : '#666666',
+    
+    // 图例背景和文字
+    legendBg: isDark ? '#a9dfd8' : '#e1f5fe',
+    legendTextColor: isDark ? '#47464b' : '#1976d2',
+    
+    // 线条和区域颜色
+    lineColor: isDark ? '#a9dfd8' : '#42a5f5',
+    areaStartColor: isDark ? '#9cccc6' : '#81c784',
+    areaEndColor: isDark ? '#1c1e23' : '#ffffff',
+    
+    // 工具提示
+    tooltipBg: isDark ? '#1f1f2175' : 'rgba(255,255,255,0.95)',
+    tooltipBorderColor: isDark ? '#565656' : '#e0e0e0',
+    tooltipTextColor: isDark ? '#ffffff' : '#333333',
+    axisPointerColor: isDark ? '#565656' : '#bdbdbd',
+    
+    // 数据缩放
+    dataZoomBg: isDark ? '#242424' : '#f0f0f0',
+    
+    // 工具按钮背景
+    toolBg: isDark ? '#3d3c40' : '#f5f5f5',
+    
+    // 图表颜色方案
+    chartColors: [
+      '#fac858', '#91cc75', '#5470c6', '#ee6666', 
+      '#73c0de', '#3ba272', '#fc8452', '#9a60b4', '#ea7ccc'
+    ],
+  }
+})
 
 const { removeCurve, currentTab, updateValue, curveGroupTab, curveGroup } =
   useChartGrouping()
@@ -150,6 +197,14 @@ const changeChartList = () => {
     }
   }, 300)
 }
+
+// 监听主题变化，重新渲染图表
+watch(
+  () => themeStore.theme,
+  () => {
+    changeChartList()
+  }
+)
 
 const lastTelemetryPlanId = computed(() => {
   return RTTStore.lastTelemetryPlan?.id
@@ -215,24 +270,14 @@ const initChart = async (param: any) => {
       const base = title.length < 15 ? 2 : 1.5
       chartsMap.value[domId] = markRaw(echarts.init(dom))
       const option = {
-        backgroundColor: 'var(--fill-dark)',
-        color: [
-          '#fac858',
-          '#91cc75',
-          '#5470c6',
-          '#ee6666',
-          '#73c0de',
-          '#3ba272',
-          '#fc8452',
-          '#9a60b4',
-          '#ea7ccc',
-        ],
+        backgroundColor: themeColors.value.fillDark,
+        color: themeColors.value.chartColors,
         legend: {
           left: '12',
           top: '5%',
           itemWidth: 6,
           itemHeight: 6,
-          backgroundColor: '#a9dfd8',
+          backgroundColor: themeColors.value.legendBg,
           padding: [3, title.length * base, 2, 10],
           borderRadius: 4,
           textStyle: {
@@ -245,7 +290,7 @@ const initChart = async (param: any) => {
               icon: 'circle',
               textStyle: {
                 fontSize: 10,
-                color: '#47464b',
+                color: themeColors.value.legendTextColor,
               },
               itemStyle: {
                 color: '#fcb859',
@@ -255,8 +300,8 @@ const initChart = async (param: any) => {
         },
         tooltip: {
           trigger: 'axis',
-          borderColor: '#565656',
-          backgroundColor: '#1f1f2175',
+          borderColor: themeColors.value.tooltipBorderColor,
+          backgroundColor: themeColors.value.tooltipBg,
           confine: true,
           padding: 0,
           top: 10,
@@ -278,33 +323,30 @@ const initChart = async (param: any) => {
           axisPointer: {
             type: 'line',
             lineStyle: {
-              color: '#565656',
+              color: themeColors.value.axisPointerColor,
             },
           },
           textStyle: {
-            color: '#fff',
+            color: themeColors.value.tooltipTextColor,
           },
           formatter: (param: any[]) => {
             const data = param[0]
             const font8 = 'font-size: 8px;'
             const font10 = 'font-size: var(--text-10);'
-            const color = 'color: #8e8e8e;'
+            const color = `color: ${themeColors.value.subtextColor};`
             const tag = `background: #303737; border: 1px solid #799a96; border-radius: 4px; height: 22px;`
             const text = '1111111111'
-            // <div class="mt-3 font-bold" style="${font10}${color}"> 遥测参数 </div>
 
             const paramHtml = `
                               <div class="flex w-full" style="${font10}; ">
-                             <span class="text-[#8e8e8e]"> 星上时间：</span> ${data.axisValueLabel} </div>
+                             <span style="color: ${themeColors.value.subtextColor}"> 星上时间：</span> ${data.axisValueLabel} </div>
 
                               <div class="flex pt-3 pb-2 justify-between w-full " >  
-                                <div class="flex-1 flex items-center text-[10px] text-[#8e8e8e]">${data.marker} ${data.seriesName}</div>
-                                <div class="flex-1  text-[10px] text-center" style="">${data.value[1]}</div>
+                                <div class="flex-1 flex items-center text-[10px]" style="color: ${themeColors.value.subtextColor}">${data.marker} ${data.seriesName}</div>
+                                <div class="flex-1  text-[10px] text-center" style="color: ${themeColors.value.textColor}">${data.value[1]}</div>
                               </div>
-
                               `
-            // style="border-bottom: 1px solid #fff"
-            // const logHtml = ''
+
             const logHtml = `
                             <div>
                               <div style="${font10} ${color}" class="mt-3 font-bold">指令上注日志</div>
@@ -330,7 +372,6 @@ const initChart = async (param: any) => {
               .toString()
               .replaceAll(',', '')
 
-            // const footer = ''
             const footer = `
                           <div class="flex mt-[4px]">
                             <div class="">
@@ -345,10 +386,8 @@ const initChart = async (param: any) => {
                           </div>
                         `
 
-            // 生成tooltip内容，包括复制图标和滚动区域 onclick="copyToClipboard(${param.value})"
-
             return `
-                <div style="backdrop-filter: blur(10px);border-radius: 12px; overflow-handle" class="p-[10px] min-w-[270px] h-[80px]  overflow-auto">
+                <div style="backdrop-filter: blur(10px);border-radius: 12px; overflow-handle; color: ${themeColors.value.textColor}" class="p-[10px] min-w-[270px] h-[80px] overflow-auto">
                   ${paramHtml}
                 </div>
               `
@@ -379,7 +418,6 @@ const initChart = async (param: any) => {
           top: '20%',
           left: '12px',
           right: '2%',
-          // bottom: '15%',
           bottom: '20%',
           containLabel: true,
         },
@@ -387,36 +425,21 @@ const initChart = async (param: any) => {
           {
             name: title,
             data: [],
-            // markLine: {
-            //   data: [
-            //     {
-            //       name: 'Y 轴值为 100 的水平线',
-            //       yAxis: 50,
-            //     },
-            //     {
-            //       name: 'Y 轴值为 100 的水平线',
-            //       yAxis: 150,
-            //       lineStyle: {
-            //         color: 'red',
-            //       },
-            //     },
-            //   ],
-            // },
             type: 'line',
             showSymbol: false,
             lineStyle: {
               width: 2,
-              color: '#a9dfd8',
+              color: themeColors.value.lineColor,
             },
             areaStyle: {
               color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
                 {
                   offset: 0,
-                  color: '#9cccc6 ',
+                  color: themeColors.value.areaStartColor,
                 },
                 {
                   offset: 1,
-                  color: '#1c1e23',
+                  color: themeColors.value.areaEndColor,
                 },
               ]),
             },
@@ -428,16 +451,11 @@ const initChart = async (param: any) => {
             xAxisIndex: 0,
             height: 20,
             bottom: '5%',
-            end: 100, // 数据窗口范围的结束百分比
-            // zoomLock: true,
-            // 样式相关的属性
-            // fillerColor: '#e7efff', // 选中区域的填充颜色
+            end: 100,
             borderColor: 'transparent',
-            backgroundColor: '#242424', // 深色背景
-
+            backgroundColor: themeColors.value.dataZoomBg,
             brushSelect: false,
-            // showDetail: false, // 隐藏数值显示
-            showDataShadow: false, // 隐藏数据阴影
+            showDataShadow: false,
           },
           {
             type: 'inside',
@@ -455,10 +473,9 @@ const initChart = async (param: any) => {
         }
         const options = chartsMap.value[domId].getOption()
         options.tooltip[0].position = function () {
-          return [mousePosition.x, '10'] // 将 tooltip 固定在顶部
+          return [mousePosition.x, '10']
         }
         chartsMap.value[domId].setOption(options)
-        // 监听hideTip事件
         chartsMap.value[domId].on('hideTip', function () {
           const options = chartsMap.value[domId].getOption()
           options.tooltip[0].position = function (
@@ -489,7 +506,6 @@ const autoUpdate = () => {
   clearTimeout(autoUpdateTimer)
   autoUpdateTimer = setInterval(() => {
     if (RTTStore.lastTelemetryPlan && RTTStore.lastTelemetryPlan.id) {
-      /* 如果 当前时间-预计结束时间>10分钟不再更新 */
       if (
         RTTStore.lastTelemetryPlan.actualEndTime &&
         duration(
@@ -511,8 +527,6 @@ const autoUpdate = () => {
  */
 const appendDataToChart = (domId: string) => {
   if (!chartsMap.value[domId]) return
-  // let currentSeries = chartsMap.value[domId].getOption().series[0].data
-  // currentSeries = currentSeries.concat(tableData.value[domId])
 
   chartsMap.value[domId].setOption({
     series: [
@@ -538,7 +552,6 @@ const disposeChart = () => {
 watch(
   [() => curveGroupTab.value],
   () => {
-    // 默认就给第一个
     if (!currentTab.value) {
       currentTab.value = curveGroupTab.value[0]?.v
     }
@@ -556,7 +569,7 @@ const downloadChart = (data: any) => {
   const chart = chartsMap.value[keyId]
   const src = chart.getDataURL({
     pixelRatio: 2,
-    backgroundColor: '#1c1e23',
+    backgroundColor: themeColors.value.backgroundColor,
   })
   urlDownload(src, data.paraName)
 }
@@ -593,11 +606,9 @@ onMounted(() => {
   window.copyToClipboard = (text: string) => {
     navigator.clipboard.writeText(text).then(
       function () {
-        // ToastUtil.success('复制成功')
         // 可以在这里添加复制成功的提示
       },
       function (err) {
-        // ToastUtil.success('复制失败')
         console.error('复制失败: ', err)
       }
     )
@@ -657,12 +668,12 @@ onBeforeUnmount(() => {
         margin-left: 8px;
         text-align: center;
         cursor: pointer;
-        background-color: #3d3c40;
+        background-color: v-bind('themeColors.toolBg');
         border-radius: 24px;
 
         &:hover {
           :deep(use) {
-            fill: #fff !important;
+            fill: v-bind('themeColors.textColor') !important;
           }
         }
       }

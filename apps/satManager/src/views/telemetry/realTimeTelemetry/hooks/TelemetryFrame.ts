@@ -139,7 +139,6 @@ export const useTelemetryFrameWebsocket = () => {
     if (!data) {
       return
     }
-    console.log(data, '数据接收')
     if (data.emptyList.length || data.rightList.length) {
       data.emptyList.push(...[0, 0])
       data.rightList.push(...[0, 0])

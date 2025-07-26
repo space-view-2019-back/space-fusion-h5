@@ -85,7 +85,7 @@
       width="60px"
     >
       <div
-        class="query-type-list flex h-[26px] items-center rounded-r-[4px] bg-[#2e3033] px-[4px]"
+        class="query-type-list flex h-[26px] items-center rounded-r-[4px] bg-(--fill-darker) px-[4px]"
       >
         <div
           v-for="(item, index) in queryTypeList"
@@ -93,7 +93,7 @@
           class="h-[20px] cursor-pointer rounded-[4px] px-[8px] leading-[20px] select-none"
           @click="setQueryType(item.code)"
           :class="{
-            'bg-(--primary-color)': showTypes.includes(item.code),
+            'bg-(--el-color-primary) text-(--text-white)': showTypes.includes(item.code),
             'mr-[8px]': index != queryTypeList.length - 1,
           }"
         >

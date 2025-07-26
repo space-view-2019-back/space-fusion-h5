@@ -53,6 +53,9 @@ export const useChartGrouping = () => {
   const restActiveTab = () => {}
   onBeforeMount(() => {
     Bus.$on('restActiveTab', () => {
+      if (!curveGroupTab.value.length) {
+        return
+      }
       // 移除后，选中第一个
       currentTab.value = curveGroupTab.value[0].v
       restActiveTab()

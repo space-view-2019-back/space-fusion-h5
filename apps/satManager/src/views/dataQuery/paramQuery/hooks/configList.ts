@@ -50,6 +50,8 @@ export const useConfigList = () => {
     }
 
     Bus.$emit('configChange', config.paramTree)
+    console.log(config, 'config')
+
     Bus.$emit('searchParamsChange', config)
   }
 

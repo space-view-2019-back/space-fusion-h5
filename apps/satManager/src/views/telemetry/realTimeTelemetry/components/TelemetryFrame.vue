@@ -63,7 +63,7 @@
           class="top-1 scale-75"
           icon-class="down"
           size="11px"
-          color="#8e8e8e"
+          :color="themeColors.iconColor"
         />
       </div>
     </div>
@@ -113,6 +113,7 @@ import {
 import { queryTelemetryFrameQualityDataApi } from '@/api/sat-telemetry/TelemetryFrameModel'
 import { queryTelemetryFrameQualityData } from '@/api/sat-telemetry/types/TelemetryFrameModelTypes'
 import { useAppStore } from '@/store/modules/app'
+import { useThemeStore } from '@/store/modules/theme'
 import { useRealTimeTelemetryStore } from '@/store/modules/realTimeTelemetry'
 import { duration } from '@/utils/dateUtils'
 import { urlDownload } from '@/utils/globalFunction'
@@ -136,7 +137,39 @@ const props = withDefaults(defineProps<PropsType>(), {
 // const { MData } = useMockTelemetryFrameWebsocket()
 
 const app = useAppStore()
+const themeStore = useThemeStore()
 const RTTStore = useRealTimeTelemetryStore()
+
+// 主题颜色配置
+const themeColors = computed(() => {
+  const isDark = themeStore.theme === 'dark' // 根据实际的主题枚举值调整
+  
+  return {
+    // 背景色
+    backgroundColor: isDark ? '#1c1e23' : '#ffffff',
+    
+    // 文字颜色
+    textColor: isDark ? '#ffffff' : '#333333',
+    legendTextColor: isDark ? '#e7eff9' : '#333333',
+    
+    // 图标颜色
+    iconColor: isDark ? '#8e8e8e' : '#666666',
+    
+    // 工具提示背景
+    tooltipBg: isDark ? 'rgba(0,0,0,0.8)' : 'rgba(255,255,255,0.95)',
+    
+    // 下载按钮背景
+    downloadBg: isDark ? '#3d3c40' : '#f5f5f5',
+    
+    // 数据缩放背景
+    dataZoomBg: isDark ? '#242424' : '#f0f0f0',
+    
+    // 图表颜色保持不变（这些颜色在深浅主题下都有良好的对比度）
+    normalFrameColor: '#5bb1a6',
+    errorFrameColor: '#f56c6c', 
+    abnormalFrameColor: '#e0b83e',
+  }
+})
 
 const barWidth = 10 + 2
 const borderRadius = 2
@@ -201,7 +234,7 @@ const initChart = () => {
       itemHeight: 10,
 
       textStyle: {
-        color: '#e7eff9',
+        color: themeColors.value.legendTextColor,
         fontSize: 10,
       },
     },
@@ -213,27 +246,21 @@ const initChart = () => {
       },
       padding: 0,
       borderColor: 'rgba(000,000,000,0.3)',
-      backgroundColor: 'rgba(000,000,000,0.3)',
+      backgroundColor: themeColors.value.tooltipBg,
       formatter: (param: any[]) => {
         const item = param.find((i) => i.data)
-        // <div> 11111 </div>
-        // <br />
-        // <div class="flex items-center">
-        //   <div style="padding-left: 19px" class="text-right"> 总数 :</div>
-        //   <div class="flex-1 text-right" >1111</div>
-        // </div>
         const mapColor: any = {
-          正常帧: '#5bb1a6',
-          错误帧: '#f56c6c',
-          异常帧: '#e0b83e',
+          正常帧: themeColors.value.normalFrameColor,
+          错误帧: themeColors.value.errorFrameColor,
+          异常帧: themeColors.value.abnormalFrameColor,
         }
-        return `<div style="min-width: 200px; backdrop-filter: blur(10px);padding: 10px" class="text-white"> 
+        return `<div style="min-width: 200px; backdrop-filter: blur(10px);padding: 10px; color: ${themeColors.value.textColor}"> 
         <div class="flex">${param[0].axisValue}</div>
           <div> <span style="display:inline-block;margin-right:4px;border-radius:2px;width:10px;height:10px;background-color:${mapColor[item?.seriesName]};"></span>  ${item?.seriesName} </div>
       </div>`
       },
     },
-    backgroundColor: '#1c1e23',
+    backgroundColor: themeColors.value.backgroundColor,
     // toolbox: {
     //   top: '-3%',
     //   feature: {
@@ -297,8 +324,8 @@ const initChart = () => {
           borderColor: 'transparent',
           borderWidth: 1,
           color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-            { offset: 0, color: '#5bb1a6' }, //开始的颜色
-            { offset: 1, color: '#5bb1a6' }, //结束的颜色
+            { offset: 0, color: themeColors.value.normalFrameColor }, //开始的颜色
+            { offset: 1, color: themeColors.value.normalFrameColor }, //结束的颜色
           ]), //中间可以设置多个数值，0 为百分之0 所以可以按照自己的想法，百分之10一个颜色变化都可。
         },
         data: chartData.value.rightList.map((i) => (i ? barWidth : 0)),
@@ -358,8 +385,8 @@ const initChart = () => {
           borderColor: 'transparent',
           borderWidth: 1,
           color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-            { offset: 0, color: '#e0b83e' }, //开始的颜色
-            { offset: 1, color: '#e0b83e' }, //结束的颜色
+            { offset: 0, color: themeColors.value.abnormalFrameColor }, //开始的颜色
+            { offset: 1, color: themeColors.value.abnormalFrameColor }, //结束的颜色
           ]),
           // borderRadius: 20, // 这里设置圆角的大小
         },
@@ -383,7 +410,7 @@ const initChart = () => {
       zoomLock: true,
       // 样式相关的属性
       borderColor: 'transparent',
-      backgroundColor: '#242424', // 深色背景
+      backgroundColor: themeColors.value.dataZoomBg, // 根据主题调整背景
       brushSelect: false,
       showDataShadow: false, // 隐藏数据阴影
     },
@@ -407,6 +434,16 @@ const initChart = () => {
   chart.value.setOption(options, true)
   autoUpdateChart()
 }
+
+// 监听主题变化，重新渲染图表
+watch(
+  () => themeStore.theme,
+  () => {
+    if (chart.value) {
+      initChart()
+    }
+  }
+)
 
 /**
  * 获取数据更新图表
@@ -662,7 +699,7 @@ const resizeChart = () => {
 const downloadChart = (data: any) => {
   const src = chart.value.getDataURL({
     pixelRatio: 2,
-    backgroundColor: '#1c1e23',
+    backgroundColor: themeColors.value.backgroundColor,
   })
   urlDownload(src, data.paraName)
 }
@@ -794,12 +831,12 @@ function minutesFromNow(dateTimeString: string) {
     line-height: 16px;
     text-align: center;
     cursor: pointer;
-    background-color: #3d3c40;
+    background-color: v-bind('themeColors.downloadBg');
     border-radius: 24px;
 
     &:hover {
       :deep(use) {
-        fill: #fff !important;
+        fill: v-bind('themeColors.textColor') !important;
       }
     }
   }
