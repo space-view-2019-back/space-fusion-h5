@@ -109,24 +109,10 @@ const initChart = () => {
   const maxValue = maxNum.value
   const range = maxValue - minValue
 
-  // 如果数据变化很小，扩大显示范围以增强可视化效果
-  let yAxisMin, yAxisMax
-  if (range === 0) {
-    // 如果所有值都相同，设置一个小的显示范围
-    yAxisMin = minValue - Math.abs(minValue * 0.02) || minValue - 1
-    yAxisMax = maxValue + Math.abs(maxValue * 0.02) || maxValue + 1
-  } else if (range < Math.abs(minValue * 0.01)) {
-    // 如果变化范围很小（小于均值的1%），适当扩大显示范围
-    const center = (minValue + maxValue) / 2
-    const expandedRange = Math.max(range * 5, Math.abs(center * 0.01))
-    yAxisMin = center - expandedRange / 2
-    yAxisMax = center + expandedRange / 2
-  } else {
-    // 正常情况，添加一些边距
-    const margin = range * 0.1
-    yAxisMin = minValue - margin
-    yAxisMax = maxValue + margin
-  }
+  // 加点边界
+  const yAxisMin = minValue - range * 0.01
+  const yAxisMax = maxValue + range * 0.01
+  console.log(yAxisMin, yAxisMax)
 
   const option = {
     tooltip: {
@@ -140,24 +126,17 @@ const initChart = () => {
       formatter: function (params: any) {
         const dataIndex = params[0].dataIndex
         const originalData = chartData.value[dataIndex]
-        const value = originalData[1]
+        let value = originalData[1]
 
-        // 格式化数值显示，保持足够的精度
-        let formattedValue
-        if (Math.abs(value) >= 1000000000) {
-          formattedValue = `${value.toLocaleString()} (${(value / 1000000000).toFixed(3)}B)`
-        } else if (Math.abs(value) >= 1000000) {
-          formattedValue = `${value.toLocaleString()} (${(value / 1000000).toFixed(3)}M)`
-        } else if (Math.abs(value) >= 1000) {
-          formattedValue = `${value.toLocaleString()} (${(value / 1000).toFixed(3)}K)`
-        } else {
-          formattedValue = value.toLocaleString()
+        // 如果数据被放大了，显示时需要缩小回真实值
+        if (isDataScaled.value) {
+          value = value / SCALE_FACTOR
         }
 
         return `
           <div>
             <div><strong>时间:</strong> ${originalData[0]}</div>
-            <div><strong>数值:</strong> ${formattedValue}</div>
+            <div><strong>数值:</strong> ${value}</div>
             <div><strong>描述:</strong> ${originalData[2]}</div>
           </div>
         `
@@ -202,6 +181,12 @@ const initChart = () => {
       axisLabel: {
         color: isDark.value ? '#e7eff9' : '#202d40',
         formatter: function (value: number) {
+          // 如果数据被放大了，Y轴标签需要显示真实值
+          if (isDataScaled.value) {
+            const realValue = value / SCALE_FACTOR
+            // 对于小数值，显示更多精度
+            return realValue.toString()
+          }
           return value.toString()
         },
       },
@@ -250,7 +235,9 @@ const initChart = () => {
               label: {
                 show: true,
                 position: 'insideEndTop',
-                formatter: `最小值: ${minNum.value.toFixed(2)}`,
+                formatter: isDataScaled.value
+                  ? `最小值: ${minNum.value / SCALE_FACTOR}`
+                  : `最小值: ${minNum.value}`,
                 color: isDark.value ? '#f56c6c' : '#202d40',
                 fontSize: 12,
                 backgroundColor: 'rgba(245, 108, 108, 0.1)',
@@ -269,7 +256,9 @@ const initChart = () => {
               label: {
                 show: true,
                 position: 'insideEndTop',
-                formatter: `最大值: ${maxNum.value.toFixed(2)}`,
+                formatter: isDataScaled.value
+                  ? `最大值: ${maxNum.value / SCALE_FACTOR}`
+                  : `最大值: ${maxNum.value}`,
                 color: isDark.value ? '#67c23a' : '#202d40',
                 fontSize: 12,
                 backgroundColor: 'rgba(103, 194, 58, 0.1)',
@@ -312,10 +301,19 @@ const handleDateChange = async () => {
   qyeryParams.value.searchTimeRange = [...date.value]
   const { status, info } = await queryHistoryTelemetryApi(qyeryParams.value)
   if (status) {
-    // 重置minNum和maxNum，让它们根据新数据重新计算
-    minNum.value = 0
-    maxNum.value = 0
-    chartData.value = Object.values(info)[0]
+    const list: any = Object.values(info)[0]
+    if (isDataScaled.value) {
+      chartData.value = list.map((e: any) => {
+        e[1] = e[1] * SCALE_FACTOR
+        return e
+      })
+      minNum.value = cacheLowerBound.value * SCALE_FACTOR
+      maxNum.value = cacheUpperBound.value * SCALE_FACTOR
+    } else {
+      chartData.value = list
+      minNum.value = cacheLowerBound.value
+      maxNum.value = cacheUpperBound.value
+    }
     initChart()
   }
 }
@@ -400,10 +398,10 @@ const addDragFunctionality = () => {
 
     if (dragTarget.value === 'min') {
       // 确保minNum不超过maxNum
-      minNum.value = Math.min(yValue, maxNum.value - 1)
+      minNum.value = Math.min(yValue, maxNum.value)
     } else if (dragTarget.value === 'max') {
       // 确保maxNum不小于minNum
-      maxNum.value = Math.max(yValue, minNum.value + 1)
+      maxNum.value = Math.max(yValue, minNum.value)
     }
 
     // 实时更新图表
@@ -446,7 +444,9 @@ const updateMarkLines = debounce(() => {
       label: {
         show: true,
         position: 'insideEndTop',
-        formatter: `最小值: ${minNum.value.toFixed(2)}`,
+        formatter: isDataScaled.value
+          ? `最小值: ${minNum.value / SCALE_FACTOR}`
+          : `最小值: ${minNum.value}`,
         color: isDark.value ? '#f56c6c' : '#202d40',
         fontSize: 12,
         backgroundColor: 'rgba(245, 108, 108, 0.1)',
@@ -465,7 +465,9 @@ const updateMarkLines = debounce(() => {
       label: {
         show: true,
         position: 'insideEndTop',
-        formatter: `最大值: ${maxNum.value.toFixed(2)}`,
+        formatter: isDataScaled.value
+          ? `最大值: ${maxNum.value / SCALE_FACTOR}`
+          : `最大值: ${maxNum.value}`,
         color: isDark.value ? '#67c23a' : '#202d40',
         fontSize: 12,
         backgroundColor: 'rgba(103, 194, 58, 0.1)',
@@ -501,6 +503,12 @@ const updateMarkLines = debounce(() => {
 
 const anomalyResultParams = ref<any>({})
 
+/**
+ * 缓存lower_bound, upper_bound用于时间变化时，重新计算minNum, maxNum
+ */
+const cacheLowerBound = ref(0)
+const cacheUpperBound = ref(0)
+
 onMounted(() => {
   // 添加窗口大小变化监听器
   window.addEventListener('resize', resizeHandler)
@@ -508,6 +516,9 @@ onMounted(() => {
   eventbus.$on('backtrackDialog', ({ info, row }: any) => {
     const { typeId, ruleTitle } = Object.values(row.watchMap)[0] as any
     const { lower_bound, upper_bound } = row.anomalyResult.normal_range
+
+    cacheLowerBound.value = lower_bound
+    cacheUpperBound.value = upper_bound
 
     date.value = [row.anomalyResult.startTime, row.anomalyResult.endTime]
     qyeryParams.value = {
@@ -518,10 +529,24 @@ onMounted(() => {
       searchTimeRange: [row.anomalyResult.startTime, row.anomalyResult.endTime],
     }
     title.value = ruleTitle
-    chartData.value = info
+
+    // 检查是否需要放大数据
+    if (upper_bound - lower_bound < 1 && upper_bound + lower_bound < 1) {
+      isDataScaled.value = true
+      chartData.value = info.map((e: any) => {
+        e[1] = e[1] * SCALE_FACTOR
+        return e
+      })
+      minNum.value = lower_bound * SCALE_FACTOR
+      maxNum.value = upper_bound * SCALE_FACTOR
+    } else {
+      isDataScaled.value = false
+      chartData.value = info
+      minNum.value = lower_bound
+      maxNum.value = upper_bound
+    }
+
     visible.value = true
-    minNum.value = lower_bound
-    maxNum.value = upper_bound
 
     anomalyResultParams.value = {
       watchRuleId: row.watchRuleId,
@@ -560,12 +585,23 @@ onBeforeUnmount(() => {
 const minNum = ref(0)
 const maxNum = ref(0)
 const submitLoading = ref(false)
+// 添加标记记录数据是否被放大了10000倍
+const isDataScaled = ref(false)
+const SCALE_FACTOR = 10000
+
 const confirm = async () => {
-  console.log(minNum.value, maxNum.value)
   submitLoading.value = true
   try {
-    anomalyResultParams.value.normalRange.lower_bound = minNum.value
-    anomalyResultParams.value.normalRange.upper_bound = maxNum.value
+    // 如果数据被放大了，提交时需要缩小回真实值
+    if (isDataScaled.value) {
+      anomalyResultParams.value.normalRange.lower_bound =
+        minNum.value / SCALE_FACTOR
+      anomalyResultParams.value.normalRange.upper_bound =
+        maxNum.value / SCALE_FACTOR
+    } else {
+      anomalyResultParams.value.normalRange.lower_bound = minNum.value
+      anomalyResultParams.value.normalRange.upper_bound = maxNum.value
+    }
     const { status } = await useAnomalyResultApi(anomalyResultParams.value)
     if (status) {
       ElMessage.success('应用成功')

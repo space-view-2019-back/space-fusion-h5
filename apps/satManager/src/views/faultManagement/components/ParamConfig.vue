@@ -89,7 +89,7 @@
                   </span>
                 </div>
                 <div class="info-item">
-                  <span class="label">是否正常:</span>
+                  <span class="label">正态分布:</span>
                   <span
                     class="value"
                     :class="
@@ -99,9 +99,7 @@
                     "
                   >
                     {{
-                      row.anomalyResult.recommendation?.is_normal
-                        ? '正常'
-                        : '异常'
+                      row.anomalyResult.recommendation?.is_normal ? '是' : '否'
                     }}
                   </span>
                 </div>
@@ -262,6 +260,7 @@
               >
                 回溯
               </Button>
+
               <Button
                 link
                 type="primary"
@@ -276,8 +275,9 @@
                   )
                 "
               >
-                编辑
+                {{ [1, 3].includes(row.applyStatus) ? '查看' : '编辑' }}
               </Button>
+
               <Popconfirm title="是否确认删除？" @confirm="deleteConfig(row)">
                 <template #reference>
                   <Button link type="danger" :disabled="getDisabled(row)">

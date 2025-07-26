@@ -54,6 +54,11 @@
             </div>
           </template>
         </vxe-column>
+        <vxe-column title="操作类型" width="120">
+          <template #default="{ row }">
+            {{ getOperationType(row.operateType) }}
+          </template>
+        </vxe-column>
         <vxe-column title="触发时机">
           <template #default="{ row }">
             {{ row.formulaResult ? '满足' : '不满足' }}
@@ -320,6 +325,29 @@ const getDataType = (dataType: number) => {
       return '故障'
     case 3:
       return '参数'
+  }
+}
+
+const getOperationType = (operateType: number) => {
+  switch (operateType) {
+    case 1:
+      return '添加'
+    case 2:
+      return '修改'
+    case 3:
+      return '删除'
+    case 4:
+      return '禁用'
+    case 5:
+      return '启用'
+    case 6:
+      return '撤销'
+    case 7:
+      return '审批转交'
+    case 8:
+      return '校验'
+    case 9:
+      return '审核'
   }
 }
 
