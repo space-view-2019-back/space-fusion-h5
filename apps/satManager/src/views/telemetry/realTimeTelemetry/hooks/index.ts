@@ -104,6 +104,7 @@ export const useSatelliteParam = () => {
     setPackNodes()
   })
   const setPackNodes = () => {
+    RTTStore.initUserSelectParam()
     const ids = Object.keys(RTTStore.localParamsId)
     const packType = RTTStore.packType
 
@@ -217,8 +218,6 @@ export const useSatelliteParam = () => {
   // 切换卫星删除所有已选参数
   watch([() => app.satellite?.id], () => {
     RTTStore.removeParamAll()
-    // RTTStore.initUserSelectParam()
-    // setPackNodes()
   })
 
   return {
