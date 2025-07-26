@@ -117,6 +117,7 @@ export const useSearch = () => {
 
   onMounted(() => {
     Bus.$on('searchParamsChange', (data: any) => {
+
       if (typeof data.paramGroup == 'object') {
         if (Array.isArray(data.paramGroup)) {
           form.value.params = data.paramGroup
@@ -136,7 +137,7 @@ export const useSearch = () => {
       }
       if (data.time) {
         // @ts-ignore
-        form.value.time = [new Date(data.time[0]), new Date(data.time[1])]
+        form.value.time = data.time
       }
       if (data.timeType) {
         form.value.timeType = data.timeType

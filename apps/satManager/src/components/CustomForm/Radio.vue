@@ -29,7 +29,7 @@ const handleClick = () => {
 .radio {
   height: 18px;
   padding: 2px 10px;
-  background: var(--label-switch-background);
+  background: var(--fill-darker);
   border-radius: 12px;
   transition: all 0.2s;
 

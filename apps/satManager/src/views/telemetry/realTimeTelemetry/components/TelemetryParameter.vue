@@ -1,6 +1,6 @@
 <template>
   <div class="telemetry-parameter relative">
-    <div class="w-[calc(100%-60px)]">
+    <div class="w-[calc(100%-70px)]">
       <Tabs
         v-model="RTTStore.currentTab"
         @tab-change="updateValue"
@@ -28,7 +28,7 @@
       </Tabs>
 
       <div
-        class="show-pack-list-icon absolute top-0 right-[20px] z-[999] flex h-[40px] w-[28px] cursor-pointer items-center justify-center border-b border-(--border-dark) transition-all"
+        class="show-pack-list-icon absolute top-0 right-[20px] z-[999] flex h-[40px] w-[55px] cursor-pointer items-center justify-end border-b border-(--border-dark) transition-all"
         @click="expandPackList"
         v-if="paramGroup.length > 0"
       >

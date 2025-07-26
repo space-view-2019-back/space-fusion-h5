@@ -2,19 +2,19 @@
   <div class="relative w-full" ref="dropdownRef">
     <!-- 输入框区域 -->
     <div
-      class="cursor-text rounded-[4px] border border-gray-700 bg-[#1b1b1bb3] px-[12px] py-[2px]"
+      class="cursor-text rounded-[4px] border border-(--border-dark) bg-(--fill-dark) px-[12px] py-[2px]"
       id="test"
       @click="toggleDropdown(true)"
     >
       <div
-        class="flex flex-wrap gap-2 input-box"
+        class="input-box flex flex-wrap gap-2"
         :class="{ 'justify-center': !isFocused }"
       >
         <!-- 已选择的标签 -->
         <div
           v-for="item in selectedItems"
           :key="item.id"
-          class="flex h-[14px] items-center rounded-[4px] bg-[#37373a] px-[6px] text-[10px] leading-[2px]"
+          class="flex h-[14px] items-center rounded-[4px] bg-(--fill-darker) px-[6px] text-[10px] leading-[2px] text-(--text-secondary)"
           style="font-size: 8px"
         >
           {{ item.label }}
@@ -52,18 +52,18 @@
       <div
         v-show="isOpen"
         :style="dropdownStyle"
-        class="fixed z-[999999] overflow-auto rounded-lg border border-gray-700 bg-[#1b1b1bb3] shadow-lg"
+        class="fixed z-[999999] overflow-auto rounded-lg border border-(--border-dark) bg-(--fill-dark) shadow-lg"
       >
         <div class="py-2">
           <!-- 选项列表 -->
           <div
             v-for="option in filteredOptions"
             :key="option.id"
-            class="group flex cursor-pointer items-center justify-between px-4 py-2 hover:bg-[#27272a]"
+            class="group flex cursor-pointer items-center justify-between px-4 py-2 hover:bg-(--fill-darker)"
             @click.stop="selectItem(option)"
-            :class="{ 'bg-[#37373a]': isSelected(option) }"
+            :class="{ 'bg-(--fill-darker)': isSelected(option) }"
           >
-            <span :class="['transition-colors']">
+            <span :class="['transition-colors']" class="text-(--text-secondary)">
               {{ option.label }}
             </span>
             <span v-if="isSelected(option)" class="text-[#e0957c]">
@@ -78,7 +78,7 @@
           <!-- 创建新选项 -->
           <div
             v-if="searchText && !hasExactMatch"
-            class="cursor-pointer px-4 py-2 text-gray-400 hover:bg-[#27272a]"
+            class="cursor-pointer px-4 py-2 text-(--text-secondary) hover:bg-(--fill-darker)"
             @click="handleAddNew"
           >
             创建 "{{ searchText }}"
@@ -131,9 +131,7 @@ const selectedItems = computed({
 })
 
 // 选项列表
-const options = ref<Option[]>(
-  props.optionList || [{ id: 1, label: '新分组' }]
-)
+const options = ref<Option[]>(props.optionList || [{ id: 1, label: '新分组' }])
 
 watch(
   [() => props.optionList],

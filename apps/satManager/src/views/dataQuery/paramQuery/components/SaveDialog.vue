@@ -7,7 +7,7 @@
       destroy-on-close
       customClass="classify-dialog"
       :submitLoading="saveLoading"
-      @confirm="submitCheck"
+      @confirm="submit"
     >
       <template #right-header>
         <div class="flex-1">
@@ -300,7 +300,95 @@ const saveParams = async () => {
         saveType: 1, // 保存对象为1 时 仅仅保存弹窗汇中的参数
         // 保存分组信息
         tableData: PQStore.tableData,
+        paramTypes: searchParams.value.paramTypes,
+        time: searchParams.value.time,
+        timeType: searchParams.value.timeType,
+        showTypes: searchParams.value.showTypes,
       }),
+    }
+
+    // 覆盖
+    if (fromData.saveType == '1') {
+      if (!PQStore.currentConfig?.id) {
+        return ElMessage.error('没有选择配置，无法覆盖')
+      }
+      query.id = PQStore.currentConfig?.id
+    }
+
+    const res = await authRangeApi(query)
+
+    if (res.status) {
+      ElMessage.success('保存成功')
+      Bus.$emit('refreshConfigList')
+      _visible.value = false
+    } else {
+      ElMessage.error('保存失败')
+    }
+  } catch (error) {
+    console.log(error)
+  } finally {
+    saveLoading.value = false
+  }
+}
+
+/**
+ * 提交
+ */
+const submit = async () => {
+  if (fromData.saveContent == '1') {
+    // 参数查询条件校验
+    if (!props.validate()) return
+  } else {
+    // 仅仅保存参数
+    return saveParams()
+  }
+  saveLoading.value = true
+  try {
+    const selectedParam: any = {}
+
+    // 参数简化
+    Object.keys(searchParams.value.selectedParam).forEach((key) => {
+      searchParams.value.selectedParam[key].forEach((i: any) => {
+        if (selectedParam[key]) {
+          selectedParam[key].push({
+            l: i.l,
+            v: i.v,
+          })
+        } else {
+          selectedParam[key] = [
+            {
+              l: i.l,
+              v: i.v,
+            },
+          ]
+        }
+      })
+    })
+
+    // 曲线表格数据
+    const tableData = PQStore.tableData
+
+    const query: AuthRequest = {
+      satelliteId: searchParams.value.satelliteId,
+      authName: fromData.projectName,
+      // @ts-ignore
+      groupName: majorOptions.find((i) => i.label == fromData.majorGroup)
+        ?.label,
+      // @ts-ignore
+      authRange: fromData.authRange,
+      refIds: searchParams.value.params.map((i: { v: string }) => i.v),
+      // JSON串
+      authDetail: JSON.stringify({
+        paramGroup: selectedParam,
+        paramTypes: searchParams.value.paramTypes,
+        time: searchParams.value.time,
+        timeType: searchParams.value.timeType,
+        showTypes: searchParams.value.showTypes,
+        paramTree: searchParams.value.paramTree, // 参数树
+        tableData,
+        saveType: 2, // 保存对象为2 时 则保存包括图表曲线颜色 | 分组
+      }),
+      authType: 1, // 默认
     }
 
     // 覆盖

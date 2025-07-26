@@ -148,12 +148,13 @@
             >
               <template #option="slotProps">
                 <div class="param flex items-center">
-                  <div class="flex w-full items-center">
+                  <div class="flex w-full items-center flex-1">
                     <Checkbox
                       v-model="slotProps.option.checked"
                       :binary="true"
                       :inputId="slotProps.option.l"
                       @change="changeParams(slotProps.option)"
+                      style="flex: 1"
                     >
                       <div class="ml-2 flex flex-1">
                         <div class="code cursor-pointer">
@@ -835,6 +836,10 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped lang="scss">
+:deep(.param-select-dialog) {
+  background: var(--fill-dark) !important;
+}
+
 :deep(.el-tree-node) {
   .el-tree-node__children {
     .el-tree-node {
@@ -847,6 +852,7 @@ onBeforeUnmount(() => {
 
 .param-select {
   height: 384px;
+  background: var(--fill-dark);
   :deep(.el-input__wrapper) {
     border: 0 !important;
     box-shadow: none !important;
@@ -942,6 +948,7 @@ onBeforeUnmount(() => {
 
   .realTimeTelemetry-param {
     padding: 0 8px;
+    background: var(--fill-dark);
 
     .constellation-satellite-title {
       height: 40px;
@@ -1043,8 +1050,8 @@ onBeforeUnmount(() => {
               }
 
               .name {
-                width: 110px;
-                max-width: 110px;
+                width: 130px;
+                max-width: 130px;
                 overflow: hidden; // 超出隐藏
                 text-overflow: ellipsis; // 省略号
                 white-space: nowrap; // 强制一行显示
@@ -1219,7 +1226,6 @@ onBeforeUnmount(() => {
 <style lang="scss">
 .param-select-dialog {
   padding: 8px !important;
-  background: var(--fill-base) !important;
 
   --vxe-table-column-padding-default: 5px 0;
 

@@ -55,12 +55,12 @@
           </Select>
         </div>
         <el-pagination
-          v-model:current-page="current"
-          :page-sizes="tablePage.pageSizes"
+          v-model:current-page="tablePage.currentPage"
+          v-model:page-size="pageSize"
           size="small"
           :background="true"
           layout="prev, pager, next, jumper"
-          :total="0"
+          :total="tablePage.pageCount"
           @size-change="handleSizeChange"
           @current-change="handleCurrentChange"
         ></el-pagination>
@@ -198,7 +198,7 @@ const handleSizeChange = (val: number) => {
   console.log(`${val} items per page`)
 }
 const handleCurrentChange = (val: number) => {
-  console.log(`current page: ${val}`)
+  getList()
 }
 
 // @ts-nocheck
@@ -369,13 +369,9 @@ onMounted(() => {
       }
       query.value = _query
 
-      const timeRange = [
-        // @ts-ignore
-        dayjs(_query.time[0]).format('YYYY-MM-DD HH:mm:ss'),
-        // @ts-ignore
-        dayjs(_query.time[1]).format('YYYY-MM-DD HH:mm:ss'),
-      ]
+      console.log(query.value, '--query.value--')
 
+      const timeRange = query.value.time
       const timeType = _query.timeType
       if (timeType == '1') {
         if (!searchQuery.showTypes.includes('入库时间')) {

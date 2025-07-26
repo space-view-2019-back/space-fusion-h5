@@ -106,7 +106,7 @@ export const useTableSocket = () => {
           packageId: '',
           insertTime: '',
           satelliteTime: '',
-          paramDataList: [data],
+          paramDataList: [JSON.parse(data)],
         })
         break
 
