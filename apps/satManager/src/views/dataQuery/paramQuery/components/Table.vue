@@ -554,11 +554,11 @@ const getTextWidth = (text: string, font: string) => {
   &::-webkit-scrollbar {
     width: 10px !important;
     height: 10px !important;
-    background-color: #29282d !important;
+    background-color: var(--fill-dark) !important;
   }
 
   &::-webkit-scrollbar-thumb {
-    background: #525252 !important;
+    background: var(--fill-darker) !important;
     border-radius: 10px;
   }
 
