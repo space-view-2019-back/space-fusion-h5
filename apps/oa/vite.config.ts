@@ -18,10 +18,24 @@ const __APP_INFO__ = {
   pkg: { name, version, dependencies },
 }
 
+/** 自动生成环境变量映射的函数 */
+function generateEnvDefines(env: Record<string, string>) {
+  const defines: Record<string, string> = {}
+
+  // 遍历环境变量，自动生成 import.meta.env.XXX 的映射
+  Object.keys(env).forEach((key) => {
+    if (key.startsWith('VITE_')) {
+      defines[`import.meta.env.${key}`] = JSON.stringify(env[key])
+    }
+  })
+
+  return defines
+}
+
 const pathSrc = resolve(__dirname, 'src')
 //  https://cn.vitejs.dev/config
 export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
-  const env = loadEnv(mode, process.cwd())
+  const env = loadEnv(mode, '../../')
   return {
     // 添加基础路径配置
     base: '/sf-oa/',
@@ -41,7 +55,7 @@ export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
       // 允许IP访问
       host: '0.0.0.0',
       // 应用端口 (默认:3000)
-      port: Number(env.VITE_APP_PORT),
+      port: Number(env.VITE_APP_OA_PORT),
       // 运行是否自动打开浏览器
       open: false,
       // proxy: {
@@ -242,6 +256,7 @@ export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
     },
     define: {
       __APP_INFO__: JSON.stringify(__APP_INFO__),
+      ...generateEnvDefines(env),
     },
   }
 })
