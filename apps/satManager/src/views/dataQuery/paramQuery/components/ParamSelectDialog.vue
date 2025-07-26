@@ -148,7 +148,7 @@
             >
               <template #option="slotProps">
                 <div class="param flex items-center">
-                  <div class="flex w-full items-center flex-1">
+                  <div class="flex w-full flex-1 items-center">
                     <Checkbox
                       v-model="slotProps.option.checked"
                       :binary="true"
@@ -828,6 +828,7 @@ onMounted(() => {
   })
 })
 onBeforeUnmount(() => {
+  _removeParamAll()
   // 移除事件监听器
   Bus.$off('openDataQueryParamSelectDialog')
   Bus.$off('configChange')
