@@ -14,7 +14,7 @@
         <div
           v-for="item in selectedItems"
           :key="item.id"
-          class="flex h-[14px] items-center rounded-[4px] bg-(--fill-darker) px-[6px] text-[10px] leading-[2px] text-(--text-secondary)"
+          class="flex h-[14px] items-center rounded-[4px] bg-(--fill-darker) px-[6px] text-[10px] leading-[2px] text-(--icon-primary)"
           style="font-size: 8px"
         >
           {{ item.label }}
@@ -63,7 +63,7 @@
             @click.stop="selectItem(option)"
             :class="{ 'bg-(--fill-darker)': isSelected(option) }"
           >
-            <span :class="['transition-colors']" class="text-(--text-secondary)">
+            <span :class="['transition-colors']" class="text-(--icon-primary)">
               {{ option.label }}
             </span>
             <span v-if="isSelected(option)" class="text-[#e0957c]">

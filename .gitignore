@@ -12,6 +12,7 @@ dist
 dist_oa
 dist_auth
 dist-ssr
+dist_sat
 *.local
 
 # Editor directories and files
