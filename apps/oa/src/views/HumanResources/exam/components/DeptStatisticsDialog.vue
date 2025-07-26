@@ -126,8 +126,18 @@
               <vxe-column field="lowestScore" title="最低分" />
               <vxe-column field="highestScore" title="最高分" />
               <vxe-column field="averageScore" title="平均分" />
-              <vxe-column field="joinRate" title="参加率" />
-              <vxe-column field="passRate" title="合格率" />
+              <vxe-column field="joinRate" title="参加率">
+                <template #default="{ row }">
+                  <span v-if="isNaN(row.joinRate)">--</span>
+                  <span v-else>{{ row.joinRate * 100 }}%</span>
+                </template>
+              </vxe-column>
+              <vxe-column field="passRate" title="合格率">
+                <template #default="{ row }">
+                  <span v-if="isNaN(row.passRate)">--</span>
+                  <span v-else>{{ row.passRate * 100 }}%</span>
+                </template>
+              </vxe-column>
             </vxe-table>
           </div>
           <div

@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div class="inline-flex items-center justify-center">
     <el-popconfirm
       ref="popconfirmRef"
       v-bind="$attrs"

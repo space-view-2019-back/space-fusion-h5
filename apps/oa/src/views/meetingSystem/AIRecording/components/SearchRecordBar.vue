@@ -98,7 +98,7 @@
     <input
       ref="fileInputRef"
       type="file"
-      accept="audio/*"
+      accept="audio/*,video/mp4"
       class="hidden"
       @change="handleFileChange"
     />
@@ -196,13 +196,13 @@ const handleFileChange = async (event: Event) => {
   if (!target.files || target.files.length === 0) return
 
   const file = target.files[0]
-  if (!file.type.startsWith('audio/')) {
-    ElMessage.error('请上传音频文件')
+  if (!file.type.startsWith('audio/') && file.type !== 'video/mp4') {
+    ElMessage.error('请上传音频文件或MP4文件')
     return
   }
 
   const loadingInstance = ElLoading.service({
-    text: '正在上传音频文件...',
+    text: '正在上传文件...',
     background: 'rgba(0, 0, 0, 0.7)',
   })
 
@@ -212,7 +212,7 @@ const handleFileChange = async (event: Event) => {
     console.log('file', file)
     const res: any = await addRemoteFileApi(systemId, file)
     if (res.status) {
-      ElMessage.success('音频上传成功')
+      ElMessage.success('文件上传成功')
       // 刷新列表或执行其他后续操作
       eventbus.$emit('refreshAudioList')
     }

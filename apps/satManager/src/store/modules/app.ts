@@ -176,13 +176,16 @@ export const useAppStore = defineStore('app', () => {
    * 获取当前卫星参数
    */
   const satelliteParamList = ref<ParamAssignInfo[]>([])
+  const packageIdNameMaps = shallowRef<Record<string, string>>({})
   const getParamAssignInfo = async () => {
+    const _packageIdNameMaps: Record<string, string> = {}
     const processBatch = (res: any) => {
       const batchProcess = () => {
         res.info.forEach((i: any) => {
           i.c.forEach((obj: any) => {
             obj.k = i.v // 异步给每个对象添加自定义属性
             obj.p = i.l
+            _packageIdNameMaps[obj.v] = obj.l
           })
           satelliteParamList.value.push(i)
         })
@@ -195,6 +198,7 @@ export const useAppStore = defineStore('app', () => {
       const res = await getParamAssignInfoApi(satellite.value.id)
       if (res.status) {
         processBatch(res)
+        packageIdNameMaps.value = _packageIdNameMaps
       }
     }
   }
@@ -224,6 +228,7 @@ export const useAppStore = defineStore('app', () => {
     satelliteGroupCascader,
     satelliteIdNameMap,
     satelliteParamList,
+    packageIdNameMaps,
     isMobile,
     setIsMobile,
   }

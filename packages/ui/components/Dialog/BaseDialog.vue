@@ -368,7 +368,7 @@ const confirmDel = () => {
           border-radius: 4px;
 
           &:hover {
-            background-color: var(--fill-dark) !important;
+            background-color: var(--fill-light) !important;
           }
         }
       }

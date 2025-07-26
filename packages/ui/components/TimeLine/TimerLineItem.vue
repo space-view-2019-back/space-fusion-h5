@@ -8,6 +8,9 @@
     :timestamp="activity.timestamp"
   >
     <slot></slot>
+    <template #dot>
+      <slot name="dot"></slot>
+    </template>
   </el-timeline-item>
 </template>
 

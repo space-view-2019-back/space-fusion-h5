@@ -15,6 +15,9 @@ import DocxPreview from './components/DocxPreview/index.vue'
 import DocxPreviewPhone from './components/DocxPreview/Phone.vue'
 import Drawer from './components/Drawer/index.vue'
 import EditableText from './components/EditableText/index.vue'
+import Avatar from './components/ExamineProcess/Avatar.vue'
+import Examine from './components/ExamineProcess/Examine.vue'
+import ExamineProcess from './components/ExamineProcess/index.vue'
 import ExcelPreview from './components/ExcelPreview/index.vue'
 import CustomFormItem from './components/Form/CustomFormItem.vue'
 import FormItem from './components/Form/FormItem.vue'
@@ -55,10 +58,6 @@ import Upload from './components/Upload/index.vue'
 import UploadList from './components/Upload/UploadList.vue'
 import UserSelect from './components/UserSelect/index.vue'
 import WebSocket from './components/WebSocket/index.vue'
-import ExamineProcess from './components/ExamineProcess/index.vue'
-import Avatar from './components/ExamineProcess/Avatar.vue'
-import Examine from './components/ExamineProcess/Examine.vue'
-
 
 export {
   TimePicker,
