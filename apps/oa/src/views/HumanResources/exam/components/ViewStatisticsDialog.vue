@@ -17,27 +17,37 @@
         </div>
       </template>
       <div class="mt-[12px] h-[calc(100%-20px)] overflow-y-auto">
-        <div
-          v-for="(item, index) in data.analysisQuestionVoList"
-          :key="index"
-          class="mb-8 bg-(--bg-page) p-4 shadow"
-        >
-          <div class="text-base font-bold">
-            {{
-              `${index + 1}. ${item.title}(${getQuestionType(item.questionType)})`
-            }}
+        <template v-if="data.analysisQuestionVoList.length > 0">
+          <div
+            v-for="(item, index) in data.analysisQuestionVoList"
+            :key="index"
+            class="mb-8 bg-(--bg-page) p-4 shadow"
+          >
+            <div class="text-base font-bold">
+              {{
+                `${index + 1}. ${item.title}(${getQuestionType(item.questionType)})`
+              }}
+            </div>
+            <p>正确答案: {{ item.correctAnswer }}</p>
+            <p>
+              正确率: {{ item.correctRate * 100 }}% ({{ item.correctUserCount }}
+              人)
+            </p>
+            <p>
+              错误率: {{ item.errorRate * 100 }}% ({{ item.errorUserCount }} 人)
+            </p>
+            <p>解析: {{ item.analysis }}</p>
+            <div
+              :ref="chartRef(index)"
+              style="height: 300px; width: 100%"
+            ></div>
           </div>
-          <p>正确答案: {{ item.correctAnswer }}</p>
-          <p>
-            正确率: {{ item.correctRate * 100 }}% ({{ item.correctUserCount }}
-            人)
-          </p>
-          <p>
-            错误率: {{ item.errorRate * 100 }}% ({{ item.errorUserCount }} 人)
-          </p>
-          <p>解析: {{ item.analysis }}</p>
-          <div :ref="chartRef(index)" style="height: 300px; width: 100%"></div>
-        </div>
+        </template>
+        <template v-else>
+          <div class="flex h-full items-center justify-center">
+            <div class="text-center text-lg font-bold">暂无数据</div>
+          </div>
+        </template>
       </div>
     </BaseDialog>
   </div>
@@ -109,6 +119,11 @@ const initCharts = () => {
       tooltip: {
         trigger: 'axis',
         axisPointer: { type: 'shadow' },
+        formatter: (params: any) => {
+          const param = params[0]
+          const opt = item.analysisOptionVoList[param.dataIndex]
+          return `${param.axisValue}<br/>${param.marker}${param.seriesName}: ${(opt.percentage * 100).toFixed(1)}% (${opt.count}人)`
+        },
       },
       xAxis: {
         type: 'category',
@@ -119,6 +134,9 @@ const initCharts = () => {
       yAxis: {
         type: 'value',
         name: '百分比 (%)',
+        axisLabel: {
+          formatter: (value: number) => `${(value * 100).toFixed(0)}%`,
+        },
       },
       series: [
         {
@@ -130,7 +148,7 @@ const initCharts = () => {
             position: 'top',
             formatter: (params: any) => {
               const opt = item.analysisOptionVoList[params.dataIndex]
-              return `${opt.percentage}% (${opt.count})`
+              return `${opt.percentage * 100}% (${opt.count})`
             },
           },
         },

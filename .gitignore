@@ -9,10 +9,7 @@ lerna-debug.log*
 
 node_modules
 dist
-dist_oa
-dist_auth
-dist-ssr
-dist_sat
+dist_*
 *.local
 
 # Editor directories and files
