@@ -67,7 +67,7 @@ import { Button, InputNumber } from '@monorepo/ui'
 import { useFaultManagementStore } from '@/store'
 
 import { createBranchCondition } from '../../hooks/useCreateData'
-import Branch from './Branch.vue'
+import Branch from '../configDrawer/Branch.vue'
 
 const props = withDefaults(
   defineProps<{

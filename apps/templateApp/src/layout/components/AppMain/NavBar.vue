@@ -127,7 +127,7 @@
           <svg-icon
             :icon-class="isLocked ? 'lock2' : 'unlock2'"
             size="16px"
-            color="#f2f2f2"
+            color="var(--icon-primary)"
           />
         </Button>
       </div>

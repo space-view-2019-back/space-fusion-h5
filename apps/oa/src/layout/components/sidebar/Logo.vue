@@ -102,7 +102,7 @@ const changeSystem = async (app: SystemVo) => {
     } else if (app.sysCode === 'prod-plan') {
       href = `${import.meta.env.VITE_PLAN_MANAGE_URL}/sf-plan/#/?token=${encodeURIComponent(token)}&systemId=${systemId}`
     } else if (app.sysCode === 'sat') {
-      href = `${import.meta.env.VITE_SAT_MANAGER_URL}/sf-sat-manager/#/?token=${encodeURIComponent(token)}&systemId=${systemId}`
+      href = `${import.meta.env.VITE_SAT_MANAGER_URL}/sf-sat/#/?token=${encodeURIComponent(token)}&systemId=${systemId}`
     }
     window.location.href = href
   } else {

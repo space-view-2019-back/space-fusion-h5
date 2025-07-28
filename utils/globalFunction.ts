@@ -78,10 +78,13 @@ export function isMobileDevice(): boolean {
 }
 
 /**
- * 判断是否为IP地址
+ * 判断是否为IP地址或localhost
  */
 export const isIPAddress = (hostname?: string): boolean => {
   const ipv4Regex = /^(\d{1,3}\.){3}\d{1,3}$/
-
-  return ipv4Regex.test(hostname || window.location.hostname)
+  const localhostRegex = /^localhost$/
+  return (
+    ipv4Regex.test(hostname || window.location.hostname) ||
+    localhostRegex.test(hostname || window.location.hostname)
+  )
 }

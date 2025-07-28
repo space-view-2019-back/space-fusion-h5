@@ -57,14 +57,11 @@ const init = async () => {
     isDestroy.value = true
     return
   }
+  const isDev = import.meta.env.DEV
 
-  const Secure = (import.meta.env.VITE_APP_WEBSOCKET_URL || '').includes(
-    'qxsjcloud'
-  )
-    ? 'wss'
-    : 'ws'
+  const protocol = isDev ? 'ws' : 'wss'
   const token = getToken()
-  const url = `${Secure}://${import.meta.env.VITE_APP_WEBSOCKET_URL}/${props.url}/${getUUID()}?auth=${token}`
+  const url = `${protocol}://${import.meta.env.VITE_APP_WEBSOCKET_URL}${isDev ? '' : '/sf-api'}/${props.url}/${getUUID()}?auth=${token}`
 
   console.log(url, 'infoWebSocket url')
   try {
