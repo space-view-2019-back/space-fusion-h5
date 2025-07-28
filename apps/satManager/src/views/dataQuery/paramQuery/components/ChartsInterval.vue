@@ -211,6 +211,11 @@ const getChartData = async () => {
 
     if (paramAll) {
       const ids = paramAll.tableData.map((i: { v: string }) => i.v)
+
+      if (!ids.length) {
+        return
+      }
+
       const start = new Date(query.value.time[0])
       const end = new Date(query.value.time[1])
 

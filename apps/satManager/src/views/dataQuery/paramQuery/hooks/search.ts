@@ -27,10 +27,7 @@ export const useSearch = () => {
 
   const form = ref({
     satelliteId: AppStore.satellite?.id,
-    timeType: {
-      name: '星上时间',
-      code: '0',
-    },
+    timeType: '0',
     selectedParam: {},
     paramTree: [],
     time: [],
@@ -117,7 +114,6 @@ export const useSearch = () => {
 
   onMounted(() => {
     Bus.$on('searchParamsChange', (data: any) => {
-
       if (typeof data.paramGroup == 'object') {
         if (Array.isArray(data.paramGroup)) {
           form.value.params = data.paramGroup
