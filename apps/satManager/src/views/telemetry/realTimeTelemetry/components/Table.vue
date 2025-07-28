@@ -90,7 +90,7 @@
                       <svg-icon
                         icon-class="monitor-3"
                         size="20px"
-                        color="#a9dfd8"
+                        color="var(--primary-color)"
                       />
                       <span>{{ row.paraCode || row.l.split('_')[0] }}</span>
                     </span>
