@@ -94,10 +94,9 @@ const getSubscribeParamGroup = async () => {
     })
     if (res.status) {
       groupList.value = res.info
-      console.log(groupList.value, ' --- --querySubscribeGroup -----')
     }
   } catch (error) {
-    console.log(error, ' --- --11 -----')
+    console.log(error)
   }
 }
 

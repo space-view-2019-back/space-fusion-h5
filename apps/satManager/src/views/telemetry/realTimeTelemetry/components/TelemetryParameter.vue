@@ -72,6 +72,7 @@ const updateValue = (tab: any) => {
   const currentItem = paramGroup.value.find((i) => i.v == tab)
   if (currentItem) {
     RTTStore.setPackType(currentItem.type)
+    RTTStore.setCurrentTab(tab)
   }
 }
 

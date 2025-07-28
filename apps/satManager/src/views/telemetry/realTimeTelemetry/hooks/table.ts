@@ -95,29 +95,43 @@ export const useTableSocket = () => {
 
   // 数据接收
   const onWSMessage = (data: any) => {
-    console.log(data, '------------')
     if (!data) {
       return
     }
 
     switch (RTTStore.packType) {
       case 'user':
-        RTTStore.setWebSocketData({
-          packageId: '',
-          insertTime: '',
-          satelliteTime: '',
-          paramDataList: [JSON.parse(data)],
-        })
+        if (!data) {
+          return
+        }
+
+        if (typeof data == 'string') {
+          RTTStore.setWebSocketData({
+            packageId: '',
+            insertTime: '',
+            satelliteTime: '',
+            paramDataList: [JSON.parse(data)],
+          })
+        } else {
+          RTTStore.setWebSocketData(data)
+        }
+
         break
 
-      case 'error':
+      case 'error': {
         if (!RTTStore.packNodes[RTTStore.currentTab]) {
           break
         }
-        RTTStore.packNodes[RTTStore.currentTab].c = data.paramDataList.map(
-          (i: any) => ({ ...i, l: `${i.paraCode}_${i.paraName}` })
-        )
-        RTTStore.setErrorParam(data.paramDataList)
+
+        const errorParam = data.paramDataList.map((i: any) => ({
+          ...i,
+          l: `${i.paraCode}_${i.paraName}`,
+          v: i.paramId,
+          K: i.packageId,
+        }))
+
+        RTTStore.packNodes[RTTStore.currentTab].c = errorParam
+        RTTStore.setErrorParam(errorParam)
         RTTStore.setWebSocketData({
           packageId: '',
           insertTime: '',
@@ -125,15 +139,9 @@ export const useTableSocket = () => {
           paramDataList: [],
         })
         break
+      }
 
       case 'system':
-        // // @ts-ignore
-        // if (data && data.insertTime) {
-        //   // @ts-ignore
-        //   data.insertTime = data.insertTime.split('.')[0]
-        //   // @ts-ignore
-        //   data.satelliteTime = data.satelliteTime.split('.')[0]
-        // }
         RTTStore.setWebSocketData(data)
         break
     }
