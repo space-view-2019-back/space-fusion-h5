@@ -29,7 +29,11 @@
               <SelectOption value="2" label="未通过" />
             </Select>
           </div>
-          <div>
+          <div class="flex items-center gap-2">
+            <Button size="small" @click="handleExportExcel">
+              <svg-icon icon-class="excel" size="12px" />
+              <span class="ml-[5px]">导出</span>
+            </Button>
             <Button size="small" @click="handleSendDDConfirm">
               <svg-icon icon-class="DD" size="12px" color="#409eff" />
               <span class="ml-[5px]">一键发送DD通知</span>
@@ -39,6 +43,7 @@
 
         <div class="mt-[12px]">
           <vxe-table
+            ref="tableRef"
             :data="list"
             :height="height - 40"
             :scroll-y="{ enabled: true, gt: 100 }"
@@ -67,7 +72,6 @@
             <vxe-column field="totalScore" title="试卷总分" />
             <vxe-column field="passScore" title="合格分数" />
             <vxe-column field="score" title="成绩" sortable />
-
             <vxe-column field="duration" title="用时">
               <template #default="{ row }">
                 {{ getDuration(row.startTime, row.submitTime) }}
@@ -138,6 +142,7 @@
 import { Search } from '@element-plus/icons-vue'
 import { useElementSize } from '@vueuse/core'
 import PinyinMatch from 'pinyin-match'
+import { VxeTableInstance } from 'vxe-table'
 
 import {
   computed,
@@ -217,6 +222,16 @@ const list = computed(() => {
 
 // 补考用户列表
 const ddUserList = ref<ExamUserListRecord[]>([])
+
+const tableRef = ref<VxeTableInstance>()
+const handleExportExcel = () => {
+  tableRef.value?.exportData({
+    columns: tableRef.value
+      ?.getColumns()
+      .filter((item) => item.type !== 'checkbox' && item.title !== '操作'),
+    filename: '考试人员列表',
+  })
+}
 
 const handleSendDDConfirm = () => {
   ddUserList.value = list.value.filter((item) => !item.whetherPass)

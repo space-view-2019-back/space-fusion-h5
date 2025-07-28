@@ -324,7 +324,7 @@ export const getExamUserListApi = (queryExamUserDTO: QueryExamUserDTO) => {
     {
       ...queryExamUserDTO,
       current: 1,
-      total: 10000,
+      size: 100000,
     }
   )
 }

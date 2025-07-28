@@ -2,12 +2,10 @@ import { autoAnimatePlugin } from '@formkit/auto-animate/vue'
 import 'animate.css'
 import 'element-plus/theme-chalk/dark/css-vars.css'
 import 'element-plus/theme-chalk/display.css'
-import ExcelJS from 'exceljs'
 import 'virtual:svg-icons-register'
 import VueTippy from 'vue-tippy'
 import { VxeTooltip, VxeUI } from 'vxe-pc-ui'
 import VxeTable from 'vxe-table'
-import VXETablePluginExportXLSX from 'vxe-table-plugin-export-xlsx'
 import 'vxe-table/lib/style.css'
 
 import { createApp } from 'vue'
@@ -21,9 +19,6 @@ import App from './App.vue'
 
 // 注册插件
 VxeUI.component(VxeTooltip)
-VxeTable.use(VXETablePluginExportXLSX, {
-  ExcelJS,
-})
 
 const app = createApp(App)
 app
