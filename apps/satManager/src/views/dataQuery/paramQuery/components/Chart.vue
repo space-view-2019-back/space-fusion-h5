@@ -277,6 +277,77 @@ const tableData = computed(() => {
   return []
 })
 
+/**
+ * 计算Y轴范围的函数
+ * 解决interval范围区域显示不全的问题
+ */
+const calculateYAxisRange = () => {
+  // 如果不是interval模式或者没有interval数据，使用默认值
+  if (PQStore.showDataQueryType !== 'interval' || props.interval.length === 0) {
+    return {
+      min: undefined,
+      max: undefined,
+    }
+  }
+
+  let dataMax = -Infinity
+  let dataMin = Infinity
+
+  // 获取当前数据的最大最小值
+  const currentParam = tableData.value.find(
+    (item: any) => item.l == props.groupName
+  )
+
+  if (currentParam && currentParam.data && currentParam.data.length > 0) {
+    currentParam.data.forEach((item: any) => {
+      const value = Array.isArray(item) ? item[1] : item
+      if (typeof value === 'number' && !isNaN(value)) {
+        dataMax = Math.max(dataMax, value)
+        dataMin = Math.min(dataMin, value)
+      }
+    })
+  }
+
+  // 如果没有有效数据，使用interval作为基准
+  if (dataMax === -Infinity || dataMin === Infinity) {
+    dataMax = Math.max(...props.interval)
+    dataMin = Math.min(...props.interval)
+  }
+
+  // 获取interval的范围
+  const intervalMin = Math.min(...props.interval)
+  const intervalMax = Math.max(...props.interval)
+
+  // 计算需要显示的范围
+  const displayMin = Math.min(dataMin, intervalMin)
+  const displayMax = Math.max(dataMax, intervalMax)
+
+  // 计算最终的最小值和最大值
+  let finalMin = displayMin
+  let finalMax = displayMax
+
+  // 处理最小值：确保不大于0，如果原始最小值大于0则设为0
+  if (finalMin > 0) {
+    finalMin = 0
+  } else if (finalMin < 0) {
+    // 如果最小值为负数，给负数区域也留一点边距（5%）
+    finalMin = finalMin * 1.05
+  }
+
+  // 处理最大值：在最大值基础上增加10%的边距，使图表更美观
+  if (finalMax > 0) {
+    finalMax = finalMax * 1.1
+  } else {
+    // 如果最大值为0或负数，至少显示到0以上一点
+    finalMax = Math.max(finalMax * 0.9, 1)
+  }
+
+  return {
+    min: Math.floor(finalMin),
+    max: Math.ceil(finalMax),
+  }
+}
+
 const option = computed(() => {
   const selectedObj: any = {}
   tableData.value.forEach((item: any) => {
@@ -286,6 +357,9 @@ const option = computed(() => {
       selectedObj[item.l] = true
     }
   })
+
+  // 计算Y轴范围
+  const yAxisRange = calculateYAxisRange()
 
   const Base = {
     backgroundColor: themeColors.value.backgroundColor,
@@ -396,6 +470,8 @@ const option = computed(() => {
     yAxis: {
       type: 'value',
       boundaryGap: false,
+      min: yAxisRange.min, // 动态设置最小值
+      max: yAxisRange.max, // 动态设置最大值
       splitLine: {
         show: false,
       },
@@ -487,7 +563,7 @@ const getSeriesInterval = () => {
 
     if (props.interval.length > 0) {
       seriesData.value.push({
-        name: '范围区域',
+        name: '正常范围',
         type: 'line',
         data: [],
         markArea: {
