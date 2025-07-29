@@ -90,9 +90,11 @@
                 ]"
               >
                 {{
-                  (answerStat.answerRecordVoList.correctCount /
-                    answerStat.answerRecordVoList.totalQuestion) *
-                  100
+                  (
+                    (answerStat.answerRecordVoList.correctCount /
+                      answerStat.answerRecordVoList.totalQuestion) *
+                    100
+                  ).toFixed(1)
                 }}%
               </div>
             </div>
