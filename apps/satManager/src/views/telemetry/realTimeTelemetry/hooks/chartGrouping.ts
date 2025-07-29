@@ -68,10 +68,7 @@ export const useChartGrouping = () => {
   // 曲线分组
   const curveGroupTab = computed(() => {
     const data = RTTStore.userChartParam[app.satellite?.id || '']
-    if (!data) {
-      return []
-    }
-    return RTTStore.userChartParam[app.satellite?.id || '']
+    return data || []
   })
   // 默认就给第一个
   onMounted(() => {

@@ -113,7 +113,7 @@ onBeforeUnmount(() => {
     &::after {
       display: block;
       height: 40px;
-      // content: url('@/assets/images/splitter.png');
+      content: url('@/assets/images/splitter.png');
       transform: scale(0.7);
     }
   }

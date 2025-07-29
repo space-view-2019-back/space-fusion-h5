@@ -33,15 +33,18 @@
 
       <Select
         v-model="form.timeType"
-        :options="typeList"
         optionLabel="name"
         optionValue="code"
         placeholder=" "
         size="small"
         class="time-type-select !h-[26px] !w-[100px] rounded-none"
       >
-        <SelectOption value="1" label="星上时间" />
-        <SelectOption value="2" label="入库时间" />
+        <SelectOption
+          :value="item.code"
+          :label="item.name"
+          v-for="item in typeList"
+          :key="item.code"
+        />
       </Select>
 
       <DatePicker
@@ -93,7 +96,9 @@
           class="h-[20px] cursor-pointer rounded-[4px] px-[8px] leading-[20px] select-none"
           @click="setQueryType(item.code)"
           :class="{
-            'bg-(--el-color-primary) text-(--text-white)': showTypes.includes(item.code),
+            'bg-(--el-color-primary) text-(--text-white)': showTypes.includes(
+              item.code
+            ),
             'mr-[8px]': index != queryTypeList.length - 1,
           }"
         >
@@ -226,7 +231,7 @@ const showChartsInterval = () => {
     nextTick(() => {
       Bus.$emit('queryHistoryTelemetryChartInterval', {
         ...form.value,
-        timeType: Boolean(Number(form.value.timeType.code)) ? 1 : 0, // 0星上时间 1入库时间
+        timeType: Number(form.value.timeType) ? 1 : 0, // 0星上时间 1入库时间
       })
     })
   }
@@ -249,7 +254,7 @@ const showCharts = () => {
     nextTick(() => {
       Bus.$emit('queryHistoryTelemetryChart', {
         ...form.value,
-        timeType: Boolean(Number(form.value.timeType.code)) ? 1 : 0, // 0星上时间 1入库时间
+        timeType: Number(form.value.timeType) ? 1 : 0, // 0星上时间 1入库时间
       })
     })
   }
@@ -288,7 +293,7 @@ const showTable = () => {
     Bus.$emit('queryHistoryTelemetryTable', {
       ...form.value,
       paramLength: paramLength.value,
-      timeType: Boolean(Number(form.value.timeType.code)) ? 1 : 0, // 0星上时间 1入库时间
+      timeType: Number(form.value.timeType) ? 1 : 0, // 0星上时间 1入库时间
     })
   }, 10)
 }

@@ -4,13 +4,20 @@
       <div
         class="title flex flex-1 items-center truncate text-[16px] select-none"
       >
-        <div class="ml-[12px] flex items-center text-sm" v-if="RTTStore.packType == 'system'">
+        <div
+          class="ml-[12px] flex items-center text-sm"
+          v-if="RTTStore.packType == 'system'"
+        >
           <span class="mr-[4px] text-(--text-placeholder)">星上时间：</span>
-          <span>{{ RTTStore.webSocketData?.satelliteTime || '-- : -- : --' }}</span>
+          <span>
+            {{ RTTStore.webSocketData?.satelliteTime || '-- : -- : --' }}
+          </span>
           <span class="mx-[4px] ml-[12px] text-(--text-placeholder)">
             更新时间：
           </span>
-          <span>{{ RTTStore.webSocketData?.insertTime || '-- : -- : --' }}</span>
+          <span>
+            {{ RTTStore.webSocketData?.insertTime || '-- : -- : --' }}
+          </span>
         </div>
       </div>
       <div class="search">
@@ -73,7 +80,7 @@
               v-if="row.l || row.paraCode"
               class="flex w-full items-center justify-center"
             >
-              <div v-if="RTTStore.ruleParams[row.v]">
+              <div v-if="RTTStore.ruleParams && RTTStore.ruleParams[row.v]">
                 <el-tooltip placement="top">
                   <template #content>
                     <span>{{ RTTStore.ruleParams[row.v] }}</span>
@@ -83,7 +90,7 @@
                       <svg-icon
                         icon-class="monitor-3"
                         size="20px"
-                        color="#a9dfd8"
+                        color="var(--primary-color)"
                       />
                       <span>{{ row.paraCode || row.l.split('_')[0] }}</span>
                     </span>
@@ -112,8 +119,16 @@
             </div>
           </template>
         </vxe-column>
-        <vxe-column field="rawValue" title="源码值" min-width="70" />
-        <vxe-column field="paramValue" title="工程值" min-width="70" />
+        <vxe-column field="rawValue" title="源码值" min-width="70">
+          <template #default="{ row }">
+            <FlashText :value="row.rawValue" />
+          </template>
+        </vxe-column>
+        <vxe-column field="paramValue" title="工程值" min-width="70">
+          <template #default="{ row }">
+            <FlashText :value="row.paramValue" />
+          </template>
+        </vxe-column>
         <vxe-column
           v-if="RTTStore.packType != 'system'"
           field="satelliteTime"
@@ -243,6 +258,7 @@ import { useCollect } from '../hooks/collect'
 import { useSearchInput } from '../hooks/search'
 // 表格hooks
 import { useTableSocket } from '../hooks/table'
+import FlashText from './FlashText.vue'
 import SearchDialog from './SearchDialog.vue'
 
 type PropsType = {
@@ -336,7 +352,6 @@ const tableData = computed(() => {
   data.forEach((item) => {
     dataMap[item.v] = item
   })
-  
 
   RTTStore.webSocketData?.paramDataList?.forEach((i: any) => {
     const item = dataMap[i.paramId]
