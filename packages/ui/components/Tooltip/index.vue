@@ -1,6 +1,7 @@
 <template>
   <div>
     <el-tooltip
+      v-bind="$attrs"
       ref="tooltipRef"
       :append-to="appendTo"
       :effect="effect"

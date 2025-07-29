@@ -37,7 +37,7 @@ export const useConfigList = () => {
 
   const radioInstructChangeEvent = (row: authQueryListRES) => {
     radioMap.value = {}
-    radioMap.value[row.id] = Boolean(!radioMap.value[row.id])
+    radioMap.value[row.id] = true
     if (!row.authDetail) {
       return
     }

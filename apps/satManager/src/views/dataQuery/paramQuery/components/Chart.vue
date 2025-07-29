@@ -43,6 +43,7 @@ import Sortable from 'sortablejs'
 import {
   computed,
   markRaw,
+  nextTick,
   onBeforeUnmount,
   onMounted,
   PropType,
@@ -78,6 +79,10 @@ const props = defineProps({
   interval: {
     type: Array as PropType<number[]>,
     default: () => [],
+  },
+  showType: {
+    type: String,
+    default: 'chart',
   },
 })
 
@@ -211,8 +216,6 @@ onBeforeUnmount(() => {
 
 const scrollDataIndex = ref<number>(0)
 const initChart = () => {
-  console.log('initChart', PQStore.tableData)
-
   chart.value?.clear()
   setTimeout(() => {
     option.value.legend.scrollDataIndex = scrollDataIndex.value
@@ -234,7 +237,6 @@ const setEchartsEvents = () => {
 watch(
   [() => PQStore.tableData],
   () => {
-    console.log('watch', PQStore.tableData)
     if (chart.value) {
       chart.value.setOption(option.value)
       setEchartsEvents()
@@ -423,8 +425,10 @@ const option = computed(() => {
       borderColor: 'rgba(000,000,000,0.3)',
       backgroundColor: themeColors.value.tooltipBg,
       formatter: function (params: any) {
-        const dataIndex = params[0].dataIndex
-        PQStore.setDataIndex(dataIndex)
+        if (props.showType != 'interval') {
+          const dataIndex = params[0].dataIndex
+          Bus.$emit('changeDataIndex', dataIndex)
+        }
 
         let total = 0
         const tab = params
@@ -589,8 +593,6 @@ const getSeriesInterval = () => {
         },
       })
     }
-
-    console.log(seriesData.value, 'seriesData.value')
   }
 }
 </script>

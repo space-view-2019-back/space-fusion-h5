@@ -261,10 +261,6 @@ watch(
   }
 )
 
-onBeforeUnmount(() => {
-  PQStore.setCurrentConfig(undefined)
-})
-
 const getAuthRangeLabel = (code: string) => {
   const item = authRangeList.find((item) => item.value == code)
   return item?.label || '-'

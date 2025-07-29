@@ -304,10 +304,21 @@ const changeVisible = (row: any) => {
 }
 
 const getCurrentValue = (row: any) => {
-  if (row.data && row.data.length > 0 && row.data[PQStore.dataIndex]) {
-    return row.data[PQStore.dataIndex][2]
+  if (row.data && row.data.length > 0 && row.data[dataIndex.value]) {
+    return row.data[dataIndex.value][2]
   }
 }
+
+const dataIndex = ref(0)
+onMounted(() => {
+  Bus.$on('changeDataIndex', (index: number) => {
+    dataIndex.value = index
+  })
+})
+
+onBeforeUnmount(() => {
+  Bus.$off('changeDataIndex')
+})
 
 const changeColor = (row: any) => {
   if (PQStore.currentGroup != '全部') {

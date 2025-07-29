@@ -66,12 +66,6 @@ export const useParamQueryStore = defineStore('paramQuery', () => {
     showDataConfigContent.value = !showDataConfigContent.value
   }
 
-  // 数据索引
-  const dataIndex = ref(0)
-  const setDataIndex = (index: number) => {
-    dataIndex.value = index
-  }
-
   // 图表表格展开
   const tableExpand = ref<boolean>(true)
   const setTableExpand = () => {
@@ -112,8 +106,7 @@ export const useParamQueryStore = defineStore('paramQuery', () => {
     setContentWidth,
     tableData,
     setTableData,
-    dataIndex,
-    setDataIndex,
+
     tableExpand,
     setTableExpand,
     currentGroup,

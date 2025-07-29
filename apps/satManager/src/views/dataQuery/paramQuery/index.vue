@@ -60,8 +60,6 @@ import { computed, onBeforeUnmount, onMounted, watchEffect } from 'vue'
 
 import { SvgIcon } from '@monorepo/svgIcon'
 
-import ConstellationPageHeader from '@/components/ConstellationPageHeader/index.vue'
-
 import { useAppStore } from '@/store/modules/app'
 import { useParamQueryHook } from '@/store/modules/paramQuery'
 
@@ -98,12 +96,14 @@ onBeforeUnmount(() => {
   // 清空
   PQStore.setShowDataQueryType('table')
   PQStore.setTableData([])
+  PQStore.setCurrentConfig(undefined)
 })
 </script>
 
 <style scoped lang="scss">
 .data-query-search {
   width: 100%;
+  font-size: 12px;
 
   #data-query-search-tabs {
     :deep(.p-tablist) {
