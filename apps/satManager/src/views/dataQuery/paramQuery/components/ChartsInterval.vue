@@ -10,6 +10,7 @@
           v-model="search"
           placeholder="输入参数名"
           class="!h-[26px] rounded-none"
+          size="small"
         />
       </div>
 
@@ -18,10 +19,12 @@
           class="h-[25px] w-full overflow-hidden text-ellipsis whitespace-nowrap"
           v-for="item in searchList"
           :key="item.v"
+          @mouseover="Bus.$emit('exceed-tooltip', { e: $event, text: item.l })"
+          @mouseleave="Bus.$emit('exceed-tooltip-leave')"
         >
           <Button class="w-full" text size="small" @click="handleClick(item)">
             <div
-              class="w-[160px] overflow-hidden text-ellipsis whitespace-nowrap"
+              class="truncate-text w-[160px] overflow-hidden text-ellipsis whitespace-nowrap"
             >
               {{ item.l }}
             </div>
@@ -62,6 +65,7 @@
               :key="chartRows[virtualRow.index][0].v"
               :id="chartRows[virtualRow.index][0].v"
               :interval="getInterval(chartRows[virtualRow.index][0].v)"
+              showType="interval"
             />
             <Chart
               v-if="chartRows[virtualRow.index][1] && chartList.length > 1"
@@ -70,6 +74,7 @@
               :height="chartRowHeight"
               :key="chartRows[virtualRow.index][1].v"
               :id="chartRows[virtualRow.index][1].v"
+              showType="interval"
             />
           </div>
         </div>
@@ -83,7 +88,7 @@ import { useVirtualizer } from '@tanstack/vue-virtual'
 import { useElementSize } from '@vueuse/core'
 import { debounce } from 'lodash-es'
 
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 
 import { Button, Input } from '@monorepo/ui'
 

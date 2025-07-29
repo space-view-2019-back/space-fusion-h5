@@ -146,7 +146,7 @@ const themeColors = computed(() => {
   
   return {
     // 背景色
-    backgroundColor: isDark ? '#1c1e23' : '#ffffff',
+    backgroundColor: isDark ? '#0e0f11' : '#f5f7fa',
     
     // 文字颜色
     textColor: isDark ? '#ffffff' : '#333333',

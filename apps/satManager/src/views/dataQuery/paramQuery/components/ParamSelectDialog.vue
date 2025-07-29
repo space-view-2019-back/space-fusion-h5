@@ -122,6 +122,14 @@
                   class="max-w-[110px] cursor-pointer overflow-hidden text-xs text-ellipsis whitespace-nowrap"
                   :class="{ 'text-blue-500': currentPack == item.v }"
                   @click.stop="changeItems(item)"
+                  @mouseover="
+                    Bus.$emit('exceed-tooltip', {
+                      e: $event,
+                      text: item.l,
+                      fontSize: 12,
+                    })
+                  "
+                  @mouseleave="Bus.$emit('exceed-tooltip-leave')"
                 >
                   {{ item.l }}
                 </div>
@@ -157,10 +165,30 @@
                       style="flex: 1"
                     >
                       <div class="ml-2 flex flex-1">
-                        <div class="code cursor-pointer">
+                        <div
+                          class="code cursor-pointer text-xs"
+                          @mouseover="
+                            Bus.$emit('exceed-tooltip', {
+                              e: $event,
+                              text: slotProps.option.l.split('_')[0],
+                              fontSize: 12,
+                            })
+                          "
+                          @mouseleave="Bus.$emit('exceed-tooltip-leave')"
+                        >
                           {{ slotProps.option.l.split('_')[0] }}
                         </div>
-                        <div class="name flex-1 cursor-pointer">
+                        <div
+                          class="name flex-1 cursor-pointer text-xs"
+                          @mouseover="
+                            Bus.$emit('exceed-tooltip', {
+                              e: $event,
+                              text: slotProps.option.l.split('_')[1],
+                              fontSize: 12,
+                            })
+                          "
+                          @mouseleave="Bus.$emit('exceed-tooltip-leave')"
+                        >
                           {{ slotProps.option.l.split('_')[1] }}
                         </div>
                       </div>
@@ -195,13 +223,16 @@
               <div class="children-node flex w-full items-center">
                 <div class="mr-[10px] flex flex-1 items-center">
                   <div
-                    class="checked-param-label label w-[200px] overflow-hidden text-ellipsis whitespace-nowrap"
+                    class="checked-param-label text-xs label w-[200px] overflow-hidden text-ellipsis whitespace-nowrap"
                     :class="{ 'node-label': row.data.l }"
-                    v-tooltip="
-                      (row.data.label || row.data.l || '').length > 14
-                        ? row.data.label || row.data.l
-                        : ''
+                    @mouseover="
+                      Bus.$emit('exceed-tooltip', {
+                        e: $event,
+                        text: row.data.label || row.data.l,
+                        fontSize: 12,
+                      })
                     "
+                    @mouseleave="Bus.$emit('exceed-tooltip-leave')"
                   >
                     {{ row.data.label || row.data.l }}
                   </div>
@@ -1226,7 +1257,6 @@ onBeforeUnmount(() => {
 
 <style lang="scss">
 .param-select-dialog {
-  padding: 8px !important;
 
   --vxe-table-column-padding-default: 5px 0;
 

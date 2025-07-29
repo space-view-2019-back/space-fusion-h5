@@ -7,6 +7,9 @@
     </el-config-provider>
     <!-- WebSocket 消息推送 -->
     <!-- <MessagePusher /> -->
+
+    <!-- 全局的文本溢出提示 -->
+    <ExceedTooltip />
   </div>
 </template>
 
@@ -16,6 +19,8 @@ import zhCn from 'element-plus/es/locale/lang/zh-cn'
 import { computed, onBeforeMount } from 'vue'
 
 import { ElConfigProvider } from 'element-plus'
+
+import ExceedTooltip from '@/components/ExceedTooltip.vue'
 
 import { useAppStore, useThemeStore } from '@/store'
 

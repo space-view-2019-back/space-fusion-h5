@@ -35,6 +35,9 @@
         border="none"
         class="table-top-scrollbar"
         :class="{ 'vxe-loading': tableLoading }"
+        :row-config="{
+          isHover: true,
+        }"
         element-loading-text="参数查询中..."
       />
 
@@ -224,6 +227,7 @@ const produceColumns = () => {
         }
 
         return (
+          // @ts-ignore
           <div class="flex items-center justify-center">
             <CustomTag severity="success">
               {

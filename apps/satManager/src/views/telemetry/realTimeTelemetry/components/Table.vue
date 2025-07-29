@@ -113,7 +113,7 @@
         <vxe-column field="paraName" title="参数名" min-width="100">
           <template #default="{ row }">
             <div class="flex w-full items-center justify-center">
-              <div class="paraName" v-if="row.l || row.paraName">
+              <div class="paraName text-xs" v-if="row.l || row.paraName">
                 {{ row.paraName || row.l.split('_')[1] }}
               </div>
             </div>

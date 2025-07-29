@@ -135,7 +135,7 @@
         </Button>
       </div>
 
-      <div class="mr-[12px]" @click="showChartsInterval">
+      <div class="" @click="showChartsInterval">
         <Button size="small" class="!px-[5px]">
           <template #icon>
             <SvgIcon icon-class="范围" size="10px" />
@@ -144,14 +144,14 @@
         </Button>
       </div>
 
-      <div @click="openExportDialog">
+      <!-- <div @click="openExportDialog">
         <Button size="small" class="!px-[5px]">
           <template #icon>
             <SvgIcon icon-class="export" size="16px" />
           </template>
           <span class="ml-[4px]">数据导出</span>
         </Button>
-      </div>
+      </div> -->
     </div>
 
     <!-- 参数选择 -->
@@ -161,7 +161,7 @@
     <SaveDialog :validate="validate" />
 
     <!-- 数据导出 -->
-    <ExportDialog />
+    <!-- <ExportDialog /> -->
   </div>
 </template>
 
