@@ -185,7 +185,12 @@ import { ElMessage } from 'element-plus'
 
 import { getToken, saveToken } from '@monorepo/auth'
 import { Button, Input, InputOtp, Tooltip } from '@monorepo/ui'
-import { getUUID, isIPAddress, isMobileDevice, sleep } from '@monorepo/utils'
+import {
+  getUUID,
+  isIPAddress,
+  isLocalhost,
+  isMobileDevice,
+} from '@monorepo/utils'
 
 import { getDingLoginUrlApi } from '@/api/sat-basic/ding'
 import { reCaptcha, reCaptchaSmApi } from '@/api/sat-basic/UserModel'
@@ -345,7 +350,7 @@ const getVerificationCode = async () => {
     return
   }
   const phone = mobile.value.replace(/\s+/g, '')
-  if (isIPAddress()) {
+  if (isIPAddress() || isLocalhost()) {
     await getVerificationByIpAddress(phone)
   } else {
     await getVerificationByDomainName(phone)
@@ -356,7 +361,7 @@ let _executeRecaptcha: any
 let _recaptchaLoaded: any
 
 onBeforeMount(() => {
-  if (isIPAddress()) return
+  if (isIPAddress() || isLocalhost()) return
   // @ts-ignore
   const { executeRecaptcha: temp1, recaptchaLoaded: temp2 } = useReCaptcha()
   _executeRecaptcha = temp1

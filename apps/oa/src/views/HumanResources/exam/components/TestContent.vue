@@ -220,9 +220,14 @@ const handleDelete = (index: number) => {
   resetIndexMap()
 }
 
-const checkedFullAnswer = (index: number) => {
-  return props.questionList[index].answer?.some((item: string) => {
-    return item.trim()
+/**
+ * 检查是否所有题目都已作答
+ */
+const checkedFullAnswer = () => {
+  return props.questionList.findIndex((e, index) => {
+    if (!getQuestionItemClass(index, e.type)) {
+      return true
+    }
   })
 }
 
@@ -286,6 +291,13 @@ onBeforeUnmount(() => {
 })
 
 const handleSubmit = async () => {
+  const index = checkedFullAnswer()
+  if (index != -1) {
+    ElMessage.error(`第${index + 1}题未作答`)
+    submitDialogVisible.value = false
+    handleQuestionItemClick(index)
+    return
+  }
   if (!props.examId) {
     return
   }

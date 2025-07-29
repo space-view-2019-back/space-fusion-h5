@@ -152,16 +152,11 @@ import { debounce } from 'lodash-es'
 
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
-import {
-  ElCollapse,
-  ElCollapseItem,
-  ElMessage,
-  ElMessageBox,
-} from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
 
 import { getToken } from '@monorepo/auth'
 import { Button, Tag } from '@monorepo/ui'
-import { sleep } from '@monorepo/utils'
+import { isIPAddress, sleep } from '@monorepo/utils'
 
 import {
   ContentStatusEnum,
@@ -413,7 +408,12 @@ const asrWebSocket = () => {
   const isDev = import.meta.env.DEV
   const protocol = isDev ? 'ws' : 'wss'
   const dataId = currentChapter.value?.contentId
-  const url = `${protocol}://${import.meta.env.VITE_APP_WEBSOCKET_URL}${isDev ? '' : '/sf-api'}/socket/course-study?auth=${encodeURIComponent(token)}&dataId=${dataId}&trainingId=${props.currentTraining.trainingId}`
+  // 商密网环境使用VITE_APP_WEBSOCKET_SM_URL
+  const websocketUrl =
+    !isDev && isIPAddress()
+      ? import.meta.env.VITE_APP_WEBSOCKET_SM_URL
+      : import.meta.env.VITE_APP_WEBSOCKET_URL
+  const url = `${protocol}://${websocketUrl}/socket/course-study?auth=${encodeURIComponent(token)}&dataId=${dataId}&trainingId=${props.currentTraining.trainingId}`
   console.log(url)
   websocket.value = new WebSocket(url)
 

@@ -8,6 +8,7 @@ import pako from 'pako'
 import { onBeforeMount, onBeforeUnmount, ref, watch } from 'vue'
 
 import { getToken } from '@monorepo/auth'
+import { isIPAddress } from '@monorepo/utils'
 
 import { TOKEN_KEY } from '@/enums/CacheEnum'
 import { MessageType, WebSocketMessage } from '@/enums/SocketEnum'
@@ -61,7 +62,12 @@ const init = async () => {
 
   const protocol = isDev ? 'ws' : 'wss'
   const token = getToken()
-  const url = `${protocol}://${import.meta.env.VITE_APP_WEBSOCKET_URL}${isDev ? '' : '/sf-api'}/${props.url}/${getUUID()}?auth=${token}`
+  // 商密网环境使用VITE_APP_WEBSOCKET_SM_URL
+  const wsBaseUrl =
+    !isDev && isIPAddress()
+      ? import.meta.env.VITE_APP_WEBSOCKET_SM_URL
+      : import.meta.env.VITE_APP_WEBSOCKET_URL
+  const url = `${protocol}://${wsBaseUrl}/${props.url}/${getUUID()}?auth=${token}`
 
   console.log(url, 'infoWebSocket url')
   try {

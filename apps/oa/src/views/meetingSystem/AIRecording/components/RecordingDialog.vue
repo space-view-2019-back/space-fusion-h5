@@ -177,6 +177,7 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { getToken } from '@monorepo/auth'
 import { SvgIcon } from '@monorepo/svgIcon'
 import { Button, Dialog, Tooltip } from '@monorepo/ui'
+import { isIPAddress } from '@monorepo/utils'
 
 import { MeetingRoomVo } from '@/api/oa-official-manage/managementMeetings/types'
 import { useAppStore } from '@/store'
@@ -329,8 +330,12 @@ const asrWebSocket = () => {
   // 开发环境ws,生产环境wss
   const isDev = import.meta.env.DEV
   const protocol = isDev ? 'ws' : 'wss'
-  const url = `${protocol}://${import.meta.env.VITE_APP_WEBSOCKET_URL}${isDev ? '' : '/sf-api'}/socket/office-audio?auth=${encodeURIComponent(token)}&meetingRecordId=${selectedMeeting.value?.id}`
-  console.log(url)
+  // 商密网环境使用VITE_APP_WEBSOCKET_SM_URL
+  const wsBaseUrl =
+    !isDev && isIPAddress()
+      ? import.meta.env.VITE_APP_WEBSOCKET_SM_URL
+      : import.meta.env.VITE_APP_WEBSOCKET_URL
+  const url = `${protocol}://${wsBaseUrl}/socket/office-audio?auth=${encodeURIComponent(token)}&meetingRecordId=${selectedMeeting.value?.id}`
   //new 一个websocket
   websocket.value = new WebSocket(url)
   websocket.value.onopen = () => {
@@ -436,7 +441,7 @@ const handleStop = () => {
         },
       },
     },
-  ]
+  ] as any
   closeWebsocket()
   setTimeout(() => {
     eventbus.$emit('refreshAudioList')
