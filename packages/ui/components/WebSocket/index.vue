@@ -81,14 +81,12 @@ const init = async () => {
   }
   const token = getToken()!
 
-  const isDev = import.meta.env.DEV
-  const protocol = isDev ? 'ws' : 'wss'
   // 商密网环境使用VITE_APP_WEBSOCKET_SM_URL
   const wsBaseUrl =
-    !isDev && isIPAddress()
+    import.meta.env.PROD && isIPAddress()
       ? import.meta.env.VITE_APP_WEBSOCKET_SM_URL
       : import.meta.env.VITE_APP_WEBSOCKET_URL
-  const url = `${protocol}://${wsBaseUrl}/infoWebSocket/${getUUID()}/${token}`
+  const url = `${wsBaseUrl}/infoWebSocket/${getUUID()}/${token}`
 
   try {
     wsObj.value = new WebSocket(url)
