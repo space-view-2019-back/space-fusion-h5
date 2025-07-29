@@ -134,7 +134,7 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 
 import { getToken } from '@monorepo/auth'
 import { Button, Tag } from '@monorepo/ui'
-import { sleep } from '@monorepo/utils'
+import { isIPAddress, sleep } from '@monorepo/utils'
 
 import {
   ContentStatusEnum,
@@ -345,7 +345,12 @@ const asrWebSocket = () => {
   const protocol = isDev ? 'ws' : 'wss'
   const dataId =
     props.currentCourse.courseContents[currentContentIndex.value].contentId
-  const url = `${protocol}://${import.meta.env.VITE_APP_WEBSOCKET_URL}${isDev ? '' : '/sf-api'}/socket/course-study?auth=${encodeURIComponent(token)}&dataId=${dataId}`
+  // 商密网环境使用VITE_APP_WEBSOCKET_SM_URL
+  const wsBaseUrl =
+    !isDev && isIPAddress()
+      ? import.meta.env.VITE_APP_WEBSOCKET_SM_URL
+      : import.meta.env.VITE_APP_WEBSOCKET_URL
+  const url = `${protocol}://${wsBaseUrl}/socket/course-study?auth=${encodeURIComponent(token)}&dataId=${dataId}`
 
   websocket.value = new WebSocket(url)
 

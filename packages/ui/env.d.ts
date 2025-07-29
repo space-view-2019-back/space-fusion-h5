@@ -17,6 +17,7 @@ interface ImportMetaEnv {
   VITE_APP_API_URL: string
   /** WebSocket 地址 */
   VITE_APP_WEBSOCKET_URL: string
+  [key: string]: string
 }
 
 interface ImportMeta {

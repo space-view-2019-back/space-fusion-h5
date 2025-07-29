@@ -7,7 +7,8 @@ import pako from 'pako'
 
 import { onBeforeMount, onBeforeUnmount, ref, watch } from 'vue'
 
-import { getUUID, sleep } from '../../../../utils'
+import { getUUID, isIPAddress, sleep } from '../../../../utils'
+import { getToken } from '../../../auth/index'
 
 // 扩展 ImportMeta 接口
 declare interface ImportMeta {
@@ -78,14 +79,16 @@ const init = async () => {
     isDestroy.value = true
     return
   }
+  const token = getToken()!
 
-  const Secure = (import.meta.env.VITE_APP_WEBSOCKET_URL || '').includes(
-    'qxsjcloud'
-  )
-    ? 'wss'
-    : 'ws'
-  const token = localStorage.getItem(TOKEN_KEY)
-  const url = `${Secure}://${import.meta.env.VITE_APP_WEBSOCKET_URL}/infoWebSocket/${getUUID()}/${token}`
+  const isDev = import.meta.env.DEV
+  const protocol = isDev ? 'ws' : 'wss'
+  // 商密网环境使用VITE_APP_WEBSOCKET_SM_URL
+  const wsBaseUrl =
+    !isDev && isIPAddress()
+      ? import.meta.env.VITE_APP_WEBSOCKET_SM_URL
+      : import.meta.env.VITE_APP_WEBSOCKET_URL
+  const url = `${protocol}://${wsBaseUrl}/infoWebSocket/${getUUID()}/${token}`
 
   try {
     wsObj.value = new WebSocket(url)
