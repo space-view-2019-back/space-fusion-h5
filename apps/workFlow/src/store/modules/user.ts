@@ -1,0 +1,263 @@
+import * as DD from 'dingtalk-jsapi'
+import { cloneDeep } from 'lodash-es'
+
+import { computed, ref, shallowRef } from 'vue'
+
+import { defineStore } from 'pinia'
+
+import { clearToken, saveToken } from '@monorepo/auth'
+import { recursiveTree } from '@monorepo/utils'
+
+import { deptListApi } from '@/api/sat-basic/dept'
+import { dingSnsAuthApi } from '@/api/sat-basic/ding'
+import { deptListRES } from '@/api/sat-basic/types/deptModel'
+import {
+  selectUserListRES,
+  userInfoRES,
+} from '@/api/sat-basic/types/UserModelTypes'
+import { doLoginByMobile, doLogout } from '@/api/sat-basic/UserModel'
+import { getInfo } from '@/api/sat-basic/UserModel'
+import { getUserSelectList } from '@/api/sat-basic/UserModel'
+import { ROUTES_KEY, SYSTEM_ID_KEY, USER_INFO_KEY } from '@/enums/CacheEnum'
+import { resetRouter } from '@/router'
+import { store } from '@/store'
+
+export const useUserStore = defineStore('user', () => {
+  const userInfo = ref<userInfoRES | null>(null)
+  const setUserInfo = (_userInfo: userInfoRES | null) => {
+    userInfo.value = cloneDeep(_userInfo)
+    localStorage.setItem(USER_INFO_KEY, JSON.stringify(userInfo.value))
+  }
+
+  /**
+   * 角色列表
+   */
+  const roleList = ref<{ label: string; value: string | number }[]>([])
+  const setRoleList = (
+    _roleList: { label: string; value: string | number }[]
+  ) => {
+    roleList.value = _roleList
+  }
+
+  /**
+   * 当前部门
+   */
+  const currentDept = ref<string>()
+  const setCurrentDept = (_currentDept: string) => {
+    currentDept.value = _currentDept
+  }
+
+  /**
+   * 用户来源列表
+   */
+  const sourceList = ref<{ label: string; value: string | number }[]>([])
+  const setSourceList = (
+    _sourceList: { label: string; value: string | number }[]
+  ) => {
+    sourceList.value = _sourceList
+  }
+
+  /**
+   * 部门列表
+   */
+  const deptList = shallowRef<deptListRES[]>([])
+  const setDeptList = (_deptList: deptListRES[]) => {
+    deptList.value = _deptList
+  }
+  const gteDeptName = (ids: string[]) => {
+    const names: string[] = []
+    let nextNode: any = {}
+    if (Array.isArray(ids)) {
+      ids.forEach((id, index) => {
+        if (!index) {
+          nextNode = deptList.value.find((node) => node['id'] == id)
+          names.push(nextNode.deptName)
+        } else {
+          nextNode = nextNode.children.find(
+            (node: deptListRES) => node['id'] == id
+          )
+          names.push(nextNode.deptName)
+        }
+      })
+    }
+    return names
+  }
+
+  /**
+   * 获取部门列表
+   */
+  const getDeptList = async () => {
+    const { status, info } = await deptListApi()
+    if (status) {
+      deptList.value = mapDeptList(info, 'init', 0, null)
+    }
+  }
+
+  /**
+   * 获取用户列表和id-nickname映射
+   */
+  const userList = shallowRef<selectUserListRES[]>([])
+  const idNicknameMap = shallowRef<Record<string, string>>({})
+  const getUserListAndMap = async () => {
+    const { status, info } = await getUserSelectList()
+    if (status) {
+      userList.value = info
+      const _map: Record<string, string> = {}
+      recursiveTree(info as any, (item: any) => {
+        _map[item.value] = item.label
+      })
+      idNicknameMap.value = _map
+    }
+  }
+
+  /**
+   * tree列表
+   */
+  function mapDeptList(
+    deptArray: deptListRES[],
+    type: string = '',
+    level: number = 0,
+    parentId: number | null
+  ): any[] {
+    return deptArray.map((i, index) => ({
+      ...i,
+      label: i.deptName,
+      value: i.id,
+      key: i.id,
+      index: type == 'init' ? index + 1 : '',
+      type: type == 'init' ? '' : 'childrenNode',
+      level,
+      parentId,
+      children: i.children?.length
+        ? mapDeptList(i.children, '', level + 1, i.id) // 递归处理 children
+        : [],
+    }))
+  }
+
+  /**
+   * 登录
+   */
+  function login(mobile: string, smsCode: string, authCode: string) {
+    return new Promise<void>((resolve, reject) => {
+      doLoginByMobile(mobile, smsCode, authCode)
+        .then(async (res: any) => {
+          saveToken(res.info)
+          await getUserInfo()
+          resolve()
+        })
+        .catch((err: any) => {
+          console.log(err)
+          reject(err)
+        })
+    })
+  }
+
+  /**
+   * 钉钉登录
+   */
+  function DDLogin() {
+    return new Promise<void>((resolve, reject) => {
+      //进行钉钉登录操作
+      DD.ready(() => {
+        //获取登录一次性凭证
+        DD.runtime.permission
+          .requestAuthCode({
+            corpId: 'ding04fe3fbe9375715235c2f4657eb6378f', // 企业id
+          })
+          .then(async (ddRes) => {
+            const res = await dingSnsAuthApi(ddRes.code)
+            // @ts-ignore
+            // localStorage.setItem(TOKEN_KEY, res.info)
+            saveToken(res.info)
+            await getUserInfo()
+            resolve()
+          })
+          .catch((err) => {
+            reject()
+          })
+      })
+    })
+  }
+
+  // 获取信息
+  async function getUserInfo() {
+    return new Promise<userInfoRES | number>((resolve, reject) => {
+      getInfo()
+        .then((data: any) => {
+          if (data.code == 20011) {
+            // 需要重新登录
+            reject('验证失败，请重新登录')
+          } else if (data.code == 200) {
+            setUserInfo(data.info)
+            resolve(data.code)
+          } else {
+            setUserInfo(
+              JSON.parse(localStorage.getItem(USER_INFO_KEY) as string)
+            )
+            resolve(data.code)
+          }
+        })
+        .catch((error: any) => {
+          reject(error)
+        })
+    })
+  }
+
+  // user logout
+  function logout() {
+    return new Promise<void>((resolve) => {
+      doLogout().then(() => {
+        clearToken()
+        localStorage.removeItem(ROUTES_KEY)
+        localStorage.removeItem(USER_INFO_KEY)
+        localStorage.removeItem(SYSTEM_ID_KEY)
+        resolve()
+      })
+    })
+  }
+
+  // remove token
+  function resetToken() {
+    console.log('resetToken')
+    return new Promise<void>((resolve) => {
+      clearToken()
+      localStorage.removeItem(ROUTES_KEY)
+      localStorage.removeItem(USER_INFO_KEY)
+      localStorage.removeItem(SYSTEM_ID_KEY)
+      resetRouter()
+      resolve()
+    })
+  }
+
+  return {
+    login,
+    DDLogin,
+    logout,
+    resetToken,
+    userInfo,
+    setUserInfo,
+    getUserInfo,
+    setRoleList,
+    roleList,
+    setSourceList,
+    sourceList,
+    deptList,
+    setDeptList,
+    getDeptList,
+    gteDeptName,
+    currentDept,
+    setCurrentDept,
+    getUserListAndMap,
+    userList,
+    idNicknameMap,
+  }
+})
+
+/**
+ * 用于在组件外部（如在Pinia Store 中）使用 Pinia 提供的 store 实例。
+ * 官方文档解释了如何在组件外部使用 Pinia Store：
+ * https://pinia.vuejs.org/core-concepts/outside-component-usage.html#using-a-store-outside-of-a-component
+ */
+export function useUserStoreHook() {
+  return useUserStore(store)
+}
