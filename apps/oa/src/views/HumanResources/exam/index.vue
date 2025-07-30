@@ -107,7 +107,6 @@ const getMenuList = async () => {
   })
 
   commentList.value = menuList.value.map((i) => i.path)
-  console.log(commentList.value, 'commentList.value')
 }
 
 /**

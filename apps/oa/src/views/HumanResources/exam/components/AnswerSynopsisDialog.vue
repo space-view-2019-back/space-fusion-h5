@@ -109,7 +109,9 @@
             label="答题时间"
             form-type=""
           >
-            <div class="font-bold">{{ answerStat.duration / 60 }}分钟</div>
+            <div class="font-bold">
+              {{ formatSeconds(answerStat.duration) }}
+            </div>
           </CustomFormItem>
 
           <CustomFormItem
@@ -183,7 +185,7 @@ import { useAppStore } from '@/store'
 import { useExamStore } from '@/store/modules/exam'
 import eventbus from '@/utils/eventbus'
 
-import { getDuration } from '../utils/index'
+import { formatSeconds, getDuration } from '../utils/index'
 
 const Exam = useExamStore()
 

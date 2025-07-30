@@ -16,6 +16,28 @@
           />
         </div>
       </div>
+      <div class="flex items-center gap-[10px]">
+        <Button size="small" @click="handleBatchImport">
+          <div class="flex items-center">
+            <svg-icon icon-class="导入" size="14" color="var(--icon-primary)" />
+            <span class="ml-[6px]">批量导入</span>
+          </div>
+        </Button>
+
+        <vxe-toolbar ref="toolbarRef" size="small">
+          <template #tools>
+            <Button size="small" @click="handleExport">
+              <svg-icon
+                icon-class="导出"
+                size="12"
+                color="var(--icon-primary)"
+              />
+
+              <span class="ml-[6px]">导出</span>
+            </Button>
+          </template>
+        </vxe-toolbar>
+      </div>
     </div>
 
     <div class="mt-[12px]">
@@ -27,6 +49,7 @@
         ref="Table"
         align="center"
         border="none"
+        :export-config="exportConfig"
         class="w-full"
       >
         <vxe-column type="seq" width="50" />
@@ -96,6 +119,11 @@
       :loading="deleteLoading"
       append-to-body
     />
+
+    <HonorBatchImport
+      v-model:visible="batchImportDialogVisible"
+      @refresh="getList"
+    />
   </div>
 </template>
 
@@ -104,6 +132,7 @@ import { CloseBold, Plus, Search, Setting } from '@element-plus/icons-vue'
 import { useElementSize } from '@vueuse/core'
 import { debounce } from 'lodash-es'
 import PinyinMatch from 'pinyin-match'
+import type { VxeTableInstance, VxeTablePropTypes } from 'vxe-table'
 
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 
@@ -141,6 +170,7 @@ import { useUserStore } from '@/store/modules/user'
 import eventbus from '@/utils/eventbus'
 
 import AddHonorDialog from './AddHonorDialog.vue'
+import HonorBatchImport from './HonorBatchImport.vue'
 
 const loading = ref(false)
 const search = reactive({
@@ -150,6 +180,7 @@ const search = reactive({
 })
 
 const addHonorDialogVisible = ref(false)
+const batchImportDialogVisible = ref(false)
 
 const userProfileContainer = ref<any>(null)
 const { height } = useElementSize(userProfileContainer)
@@ -242,9 +273,24 @@ const getRole = (role: string) => {
   return User.roleList.find((i) => i.value == role)?.label || '--'
 }
 
+const handleBatchImport = () => {
+  eventbus.$emit('batchImportHonor')
+}
+
 onMounted(() => {
   getList()
 })
+
+const exportConfig = reactive<VxeTablePropTypes.ExportConfig>({
+  filename: `导出文件名${Date.now()}`,
+  sheetName: `导出标题${Date.now()}`,
+})
+const handleExport = () => {
+  const $table = Table.value
+  if ($table) {
+    $table.openExport()
+  }
+}
 </script>
 
 <style scoped lang="scss">

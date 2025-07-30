@@ -25,3 +25,38 @@ export const getDuration = (startTime: string, endTime: string) => {
 
   return `${hours} : ${minutes} : ${seconds}`
 }
+
+// 格式化秒数为时分秒
+export const formatSeconds = (totalSeconds: number): string => {
+  const hours = Math.floor(totalSeconds / 3600)
+  const minutes = Math.floor((totalSeconds % 3600) / 60)
+  const seconds = totalSeconds % 60
+
+  let parts: string[] = []
+
+  if (hours > 0) {
+    parts.push(`${hours}时`)
+  }
+
+  if (minutes > 0) {
+    parts.push(`${minutes}分`)
+  }
+
+  if (seconds > 0) {
+    parts.push(`${seconds}秒`)
+  }
+
+  if (!minutes && !seconds && hours > 0) {
+    // 时换成小时
+    parts = [`${hours}小时`]
+  } else if (!hours && !seconds && minutes > 0) {
+    // 分换成分钟
+    parts = [`${minutes}分钟`]
+  } else if (!hours && !minutes && seconds > 0) {
+    // 秒换成秒
+    parts = [`${seconds}秒`]
+  }
+
+  // 如果所有值都为0，返回"0秒"
+  return parts.length > 0 ? parts.join('') : '0秒'
+}

@@ -55,7 +55,7 @@
             <vxe-column type="checkbox" width="50" />
             <vxe-column field="seq" type="seq" width="70" />
 
-            <vxe-column field="nickname" title="姓名">
+            <vxe-column field="nickname" title="姓名" width="120">
               <template #default="{ row }">
                 <Tag size="small">
                   {{ row.nickname }}
@@ -63,22 +63,22 @@
               </template>
             </vxe-column>
 
-            <vxe-column field="title" title="部门">
+            <vxe-column field="title" title="部门" width="160">
               <template #default="{ row }">
                 {{ getDeptName(row.deptId) }}
               </template>
             </vxe-column>
-            <vxe-column field="taskTitle" title="考试名称" />
-            <vxe-column field="totalScore" title="试卷总分" />
-            <vxe-column field="passScore" title="合格分数" />
-            <vxe-column field="score" title="成绩" sortable />
-            <vxe-column field="duration" title="用时">
+            <vxe-column field="taskTitle" title="考试名称" min-width="160" />
+            <vxe-column field="totalScore" title="试卷总分" width="100" />
+            <vxe-column field="passScore" title="合格分数" width="100" />
+            <vxe-column field="score" title="成绩" sortable width="100" />
+            <vxe-column field="_duration" title="用时" width="200">
               <template #default="{ row }">
-                {{ getDuration(row.startTime, row.submitTime) }}
+                {{ row._duration }}
               </template>
             </vxe-column>
-            <vxe-column field="repeatExamCount" title="补考次数" />
-            <vxe-column field="status" title="状态">
+            <vxe-column field="repeatExamCount" title="补考次数" width="100" />
+            <vxe-column field="status" title="状态" width="100">
               <template #default="{ row }">
                 <div>
                   <div class="flex items-center justify-center gap-[10px]">
@@ -241,7 +241,10 @@ const handleSendDDConfirm = () => {
 const getExamUserList = async (row: any) => {
   const res = await getExamUserListApi(row)
   if (res.status) {
-    tableData.value = res.info.records
+    tableData.value = res.info.records.map((item: any) => {
+      item._duration = getDuration(item.startTime, item.submitTime)
+      return item
+    })
   }
 }
 
