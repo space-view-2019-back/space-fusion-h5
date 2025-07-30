@@ -24,7 +24,12 @@
               :prefix-icon="Search"
               style="width: 160px"
             />
-            <Select v-model="form.status" size="small" style="width: 100px">
+            <Select
+              v-model="form.status"
+              size="small"
+              style="width: 100px"
+              clearable
+            >
               <SelectOption value="1" label="已通过" />
               <SelectOption value="2" label="未通过" />
             </Select>
@@ -210,10 +215,25 @@ const form = ref({
 const tableData = ref<ExamUserListRecord[]>([])
 
 const list = computed(() => {
-  if (!form.value.searchText) {
-    return tableData.value
+  let data = []
+  console.log(form.value.status, '---form.value.status---')
+
+  if (form.value.status) {
+    data = tableData.value.filter((i) => {
+      if (form.value.status === '1') {
+        return i.whetherPass
+      } else {
+        return !i.whetherPass
+      }
+    })
+  } else {
+    data = tableData.value
   }
-  return tableData.value.filter((i) => {
+
+  if (!form.value.searchText) {
+    return data
+  }
+  return data.filter((i) => {
     if (PinyinMatch.match(i.nickname, form.value.searchText)) {
       return i
     }
