@@ -101,7 +101,6 @@
             @click="handleOptionClick(option, subIndex)"
           >
             <Checkbox
-              @click.stop
               label=""
               :value="option.key"
               :disabled="type == 'answer'"
@@ -452,6 +451,9 @@ const isError = (row: any) => {
 </script>
 
 <style scoped lang="scss">
+:deep(.el-checkbox) {
+  pointer-events: none;
+}
 :deep(.el-radio) {
   height: 100%;
   margin-right: 0;
