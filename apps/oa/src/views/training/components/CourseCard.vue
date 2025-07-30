@@ -69,10 +69,9 @@
         <Popconfirm
           :title="`确认删除【${data.title}】吗？`"
           @confirm="delConfirm"
-          v-auth="['删除课程', route]"
         >
           <template #reference>
-            <Button type="info" size="small" link>
+            <Button v-auth="['删除课程', route]" type="info" size="small" link>
               <svg-icon
                 icon-class="remove"
                 size="16"

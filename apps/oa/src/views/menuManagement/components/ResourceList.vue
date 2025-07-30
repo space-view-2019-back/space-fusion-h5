@@ -6,7 +6,7 @@
         <span class="text-base text-(--icon-primary)">资源</span>
         <Button
           class="ml-2"
-          circle
+          link
           @click="addResource"
           v-auth="['新增或更新资源', route]"
         >

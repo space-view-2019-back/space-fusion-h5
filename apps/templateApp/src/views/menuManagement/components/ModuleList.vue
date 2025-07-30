@@ -77,9 +77,13 @@
             <Tooltip
               :content="'布局方式：' + layoutLabelMaps[item.layoutType]"
               placement="top"
-              v-auth="['新增或更新菜单', route]"
             >
-              <Button link class="menu-btn" @click.stop="handleLayout(item)">
+              <Button
+                link
+                v-auth="['新增或更新菜单', route]"
+                class="menu-btn"
+                @click.stop="handleLayout(item)"
+              >
                 <svg-icon
                   :icon-class="item.layoutType == 0 ? 'folder' : 'tab'"
                   size="16px"
@@ -87,13 +91,14 @@
                 />
               </Button>
             </Tooltip>
-            <Popconfirm
-              title="确认删除?"
-              v-auth="['删除', route]"
-              @confirm="delConfirm(item)"
-            >
+            <Popconfirm title="确认删除?" @confirm="delConfirm(item)">
               <template #reference>
-                <Button link class="menu-btn" @click.stop>
+                <Button
+                  link
+                  v-auth="['删除', route]"
+                  class="menu-btn"
+                  @click.stop
+                >
                   <svg-icon icon-class="remove" size="18px" color="#fa5279" />
                 </Button>
               </template>
