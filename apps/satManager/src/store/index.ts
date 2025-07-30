@@ -17,5 +17,5 @@ export * from './modules/project'
 export * from './modules/dataQuery'
 export * from './modules/realTimeTelemetry'
 export * from './modules/paramQuery'
-export * from './faultManagement'
+export * from './modules/faultManagement'
 export { store }

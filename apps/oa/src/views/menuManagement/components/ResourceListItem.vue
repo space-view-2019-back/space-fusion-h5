@@ -37,7 +37,7 @@
       </Popconfirm>
       <Button
         class="ml-2"
-        circle
+        link
         @click="addPath"
         v-auth="['新增或更新资源', route]"
       >
@@ -78,13 +78,9 @@
           />
         </div>
 
-        <Popconfirm
-          title="确认删除?"
-          v-auth="['删除', route]"
-          @confirm="delConfirmItem(index)"
-        >
+        <Popconfirm title="确认删除?" @confirm="delConfirmItem(index)">
           <template #reference>
-            <Button link class="menu-btn ml-auto">
+            <Button link v-auth="['删除', route]" class="menu-btn ml-auto">
               <svg-icon icon-class="remove" size="18px" color="#ff7e78" />
             </Button>
           </template>

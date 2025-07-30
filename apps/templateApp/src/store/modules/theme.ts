@@ -1,4 +1,5 @@
 import { useStorage } from '@vueuse/core'
+import { VXETable } from 'vxe-table'
 
 import { ref, watch } from 'vue'
 
@@ -30,7 +31,7 @@ export const useThemeStore = defineStore('theme', () => {
     PrimaryColor.value = colorMap[type as string] || colorMap.auto
   }
 
-  setPrimaryColor(ThemeEnum.DARK)
+  setPrimaryColor(ThemeEnum.LIGHT)
 
   watch(
     theme,
@@ -45,7 +46,7 @@ export const useThemeStore = defineStore('theme', () => {
           // 主动切换时，播放动画
           transitionTheme(isDarkTheme)
         }
-        setPrimaryColor(ThemeEnum.DARK)
+        setPrimaryColor(ThemeEnum.LIGHT)
       }
     },
     {
@@ -58,12 +59,15 @@ export const useThemeStore = defineStore('theme', () => {
    */
   function changeTheme(val: ThemeEnum) {
     theme.value = val
+    VXETable.setTheme(val === ThemeEnum.DARK ? 'dark' : 'light')
   }
   function applyTheme(isDark: boolean) {
     if (isDark) {
       document.documentElement.classList.add('dark')
+      VXETable.setTheme('dark')
     } else {
       document.documentElement.classList.remove('dark')
+      VXETable.setTheme('light')
     }
   }
 
@@ -85,6 +89,7 @@ export const useThemeStore = defineStore('theme', () => {
     if (!transition) return
     const themeButton = document.getElementById('themeButton')
     // 获取themeButton的坐标
+    if (!themeButton?.getBoundingClientRect) return
     const { x, y } = themeButton!.getBoundingClientRect()
 
     transition.ready.then(() => {

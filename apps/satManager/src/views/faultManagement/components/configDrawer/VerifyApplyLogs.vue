@@ -39,7 +39,7 @@ import { Tag, TimeLine, TimerLineItem } from '@monorepo/ui'
 import { queryApplyLog } from '@/api/sat-basic/WatchRuleModel'
 import errorUrl from '@/assets/images/error.png'
 import successUrl from '@/assets/images/success.png'
-import { useFaultManagementStore } from '@/store/faultManagement'
+import { useFaultManagementStore } from '@/store'
 import { useUserStore } from '@/store/modules/user'
 
 const FMStore = useFaultManagementStore()

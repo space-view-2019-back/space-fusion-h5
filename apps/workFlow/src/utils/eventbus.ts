@@ -28,4 +28,4 @@ class Bus {
   }
 }
 const eventbus = new Bus()
-export { eventbus }
+export default eventbus

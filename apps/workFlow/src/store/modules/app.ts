@@ -1,0 +1,229 @@
+import { useStorage } from '@vueuse/core'
+
+import { Ref, ref, shallowRef } from 'vue'
+
+import { useRoute } from 'vue-router'
+
+import { defineStore } from 'pinia'
+
+import {
+  getParamAssignInfoApi,
+  ParamAssignInfo,
+} from '@/api/sat-basic/constellation'
+import { SystemVo } from '@/api/sat-basic/System'
+import { SystemTypeEnum } from '@/api/sat-basic/types/ResourceTypes'
+import {
+  queryAuthedSatelliteGroupRES,
+  Satellite,
+  SatelliteParamCascadeSelect,
+} from '@/api/sat-basic/types/UserModelTypes'
+import { queryAuthedSatelliteGroup } from '@/api/sat-basic/UserModel'
+import { SYSTEM_ID_KEY, SYSTEM_LIST_KEY } from '@/enums/CacheEnum'
+
+export const useAppStore = defineStore('app', () => {
+  /**
+   * 系统id
+   */
+  const systemId = useStorage<string>(SYSTEM_ID_KEY, '')
+  /**
+   * 设置系统id
+   */
+  const setSystemId = (id: string) => {
+    systemId.value = id
+  }
+
+  /**
+   * 选择系统id,
+   * 用于在菜单管理、团队管理等页面中，临时切换系统
+   */
+  const selectSystemId = ref('')
+  const setSelectSystemId = (id: string) => {
+    if (id === systemId.value) {
+      // 切换到当前系统，则清空选择系统id
+      selectSystemId.value = ''
+      return
+    }
+    selectSystemId.value = id
+  }
+
+  // 系统列表
+  const systemList = useStorage<SystemVo[]>(SYSTEM_LIST_KEY, [])
+  const setSystemList = (list: SystemVo[]) => {
+    systemList.value = list
+  }
+
+  // 判断是否是手机端
+  const isMobile = ref(false)
+  const setIsMobile = (value: boolean) => {
+    isMobile.value = value
+  }
+
+  // 侧边栏是否可见
+  const sideBarVisible = ref(true)
+  const toggleSideBarVisible = () => {
+    sideBarVisible.value = !sideBarVisible.value
+  }
+
+  // 导航栏是否显示星座、卫星选择器
+  const constellationPageHeaderVisible = ref(false)
+  const setConstellationPageHeaderVisible = (value: boolean) => {
+    constellationPageHeaderVisible.value = value
+  }
+
+  // 存储容器宽度和高度
+  const containerSize = ref({ width: 0, height: 0 })
+  const setContainerSize = ({
+    width,
+    height,
+  }: {
+    width: Ref<number>
+    height: Ref<number>
+  }) => {
+    containerSize.value.width = width.value
+    containerSize.value.height = height.value
+  }
+
+  // 当前卫星
+  const satellite = ref<Satellite>()
+  const setSatellite = (_satellite: Satellite) => {
+    satellite.value = _satellite
+    // getParamAssignInfo()
+  }
+
+  // 当前星座
+  const constellation = ref<string>('')
+  const setConstellation = (_constellation: string) => {
+    constellation.value = _constellation
+  }
+
+  // 星座卫星参数
+  const satelliteGroup = ref<queryAuthedSatelliteGroupRES>({ 其他星座: [] })
+  // 卫星参数级联选择对象
+  const satelliteGroupCascader = ref<SatelliteParamCascadeSelect[]>([])
+  // 卫星id与名称星座映射
+  const satelliteIdNameMap = shallowRef<
+    Record<
+      string,
+      {
+        cnName: string
+        constellation: string
+      }
+    >
+  >({})
+
+  const setSatelliteGroup = (
+    data: queryAuthedSatelliteGroupRES,
+    type: 'public' | 'ais' = 'public'
+  ) => {
+    satelliteGroup.value = data
+    const _data = Object.keys(data).map((i) => ({
+      label: i,
+      key: i,
+      value: data[i][0]?.constellationId || i,
+      cIds: data[i].map((j) => j.id),
+      children: data[i].map((j) => {
+        satelliteIdNameMap.value[j.id] = {
+          cnName: j.cnName,
+          constellation: i,
+        }
+        return {
+          label: j.cnName,
+          key: `${j.cnName}@${j.id}`,
+          id: j.id,
+          value: j.id,
+        }
+      }),
+    }))
+    if (type === 'public') {
+      satelliteGroupCascader.value = _data
+    } else {
+      satelliteGroupCascader.value = _data
+    }
+  }
+
+  // 侧边栏宽度
+  const sidebarWidth = ref(0)
+  const setSidebarWidth = (width: number) => {
+    sidebarWidth.value = width
+  }
+
+  // 获取卫星星座信息
+  // 获取信息
+  function getSatelliteGroup() {
+    const route = useRoute()
+    const { id: menuId, systemType } = route.meta
+    const type = systemType === SystemTypeEnum.SAT_MANGER ? 'public' : 'ais'
+    return new Promise<queryAuthedSatelliteGroupRES>((resolve, reject) => {
+      queryAuthedSatelliteGroup(menuId as string)
+        .then((data: any) => {
+          if (!data) {
+            getParamAssignInfo()
+            reject()
+            return
+          }
+          setSatelliteGroup(data.info || {}, type)
+          resolve(data.info)
+        })
+        .catch((error: any) => {
+          setSatelliteGroup({}, type)
+          reject(error)
+        })
+    })
+  }
+
+  /**
+   * 获取当前卫星参数
+   */
+  const satelliteParamList = ref<ParamAssignInfo[]>([])
+  const getParamAssignInfo = async () => {
+    const processBatch = (res: any) => {
+      const batchProcess = () => {
+        res.info.forEach((i: any) => {
+          i.c.forEach((obj: any) => {
+            obj.k = i.v // 异步给每个对象添加自定义属性
+            obj.p = i.l
+          })
+          satelliteParamList.value.push(i)
+        })
+      }
+      batchProcess() // 开始处理
+    }
+
+    if (satellite.value?.id) {
+      satelliteParamList.value = []
+      const res = await getParamAssignInfoApi(satellite.value.id)
+      if (res.status) {
+        processBatch(res)
+      }
+    }
+  }
+
+  return {
+    systemId,
+    setSystemId,
+    selectSystemId,
+    setSelectSystemId,
+    systemList,
+    setSystemList,
+    sideBarVisible,
+    toggleSideBarVisible,
+    constellationPageHeaderVisible,
+    setConstellationPageHeaderVisible,
+    containerSize,
+    setContainerSize,
+    satelliteGroup,
+    setSatelliteGroup,
+    getSatelliteGroup,
+    satellite,
+    setSatellite,
+    constellation,
+    setConstellation,
+    sidebarWidth,
+    setSidebarWidth,
+    satelliteGroupCascader,
+    satelliteIdNameMap,
+    satelliteParamList,
+    isMobile,
+    setIsMobile,
+  }
+})
