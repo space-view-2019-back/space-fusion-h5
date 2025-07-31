@@ -28,9 +28,9 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeMount, onBeforeUnmount, onMounted, ref } from 'vue'
+import { onBeforeMount, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 
 import { TabPane, Tabs } from '@monorepo/ui'
 
@@ -49,19 +49,19 @@ import UserProfile from './component/UserProfile.vue'
 
 const User = useUserStore()
 const Profile = useProfileStore()
+const route = useRoute()
+const router = useRouter()
 
 const activeTab = ref('userProfile')
 
-// 获取题库分类
-const getCategory = async () => {
-  // const res = await getLevelDictListApi(0)
-  // if (!res.info) {
-  //   return
-  // }
-  // Exam.setClassifyList(res.info)
-  // const map = convertTreeToMap(res.info)
-  // Exam.setClassifyMap(map)
-}
+watch(activeTab, (newTab) => {
+  router.replace({
+    query: {
+      ...route.query,
+      tab: newTab,
+    },
+  })
+})
 
 const getRoleList = async () => {
   const res = await getRoleListApi()
@@ -102,6 +102,14 @@ const getDeptList = async () => {
   }
 }
 
+const getInitialTab = () => {
+  const tabFromQuery = route.query.tab as string
+  return tabFromQuery || 'userProfile'
+}
+
+// 不需要等待接口的情况下，直接获取初始tab
+activeTab.value = getInitialTab()
+
 onMounted(() => {
   userSelectList()
   getRoleList()
@@ -122,5 +130,26 @@ onMounted(() => {
 
 :deep(.el-tabs__header) {
   margin-bottom: 0;
+}
+</style>
+<style>
+.vxe-export--panel {
+  tbody {
+    tr {
+      &:last-child {
+        display: none;
+      }
+    }
+  }
+}
+
+.vxe-export--panel-btns {
+  margin-top: 20px;
+}
+
+.vxe-button {
+  height: 26px !important;
+  line-height: 24px !important;
+  font-size: 12px;
 }
 </style>

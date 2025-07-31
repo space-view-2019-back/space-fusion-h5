@@ -41,8 +41,18 @@
           </template>
         </vxe-column>
 
+        <vxe-column title="最晚补考时间" width="300">
+          <template #default="{ row }">
+            <div>
+              {{ row.repeatExamEndTime }}
+            </div>
+          </template>
+        </vxe-column>
+
         <vxe-column field="duration" title="考试时长" width="100">
-          <template #default="{ row }">{{ row.duration / 60 }}分钟</template>
+          <template #default="{ row }">
+            {{ formatSeconds(row.duration) }}
+          </template>
         </vxe-column>
 
         <vxe-column field="status" title="状态" width="100">
@@ -75,13 +85,8 @@
         <vxe-column field="userNeedRepeatExam" title="考试通过" width="100">
           <template #default="{ row }">
             <div>
-              <Tag
-                :type="
-                  row.hadExam && !row.userNeedRepeatExam ? 'success' : 'warning'
-                "
-                size="small"
-              >
-                {{ row.hadExam && !row.userNeedRepeatExam ? '是' : '否' }}
+              <Tag :type="row.whetherPass ? 'success' : 'warning'" size="small">
+                {{ row.whetherPass ? '是' : '否' }}
               </Tag>
             </div>
           </template>
@@ -96,10 +101,45 @@
                 text
                 class="!p-[5px]"
                 @click="handlePush(row)"
+                v-if="getTaskStatus(row) == 2"
+                v-tooltip="'去考试'"
               >
                 <el-icon size="18" color="var(--icon-primary)">
                   <Promotion />
                 </el-icon>
+              </Button>
+
+              <Button
+                type="info"
+                size="small"
+                text
+                class="!p-[5px]"
+                @click="handlePush(row)"
+                v-if="getTaskStatus(row) == 5"
+                v-tooltip="'继续考试'"
+              >
+                <SvgIcon
+                  icon-class="继续考试"
+                  size="20"
+                  color="var(--primary-color)"
+                />
+              </Button>
+
+              <Button
+                type="info"
+                size="small"
+                text
+                class="!p-[5px]"
+                @click="handlePush(row)"
+                v-tooltip="'补考'"
+                v-if="getTaskStatus(row) == 3"
+              >
+                <span
+                  class="inline-block rounded-full border border-(--primary-color) px-[3px] pt-[1px] pl-[4px] text-center text-xs text-(--primary-color)"
+                  style="font-size: 11px"
+                >
+                  补
+                </span>
               </Button>
             </div>
           </template>
@@ -147,6 +187,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
 import { ElMessage } from 'element-plus'
 
+import { SvgIcon } from '@monorepo/svgIcon'
 import {
   Button,
   Cascader,
@@ -175,6 +216,7 @@ import { useExamStore } from '@/store/modules/exam'
 import eventbus from '@/utils/eventbus'
 
 import { ExamType, TestPaperType } from '../enum'
+import { formatSeconds } from '../utils'
 import AnswerStatDialog from './AnswerStatDialog.vue'
 import AnswerSynopsisDialog from './AnswerSynopsisDialog.vue'
 import PushTestPaperDialog from './PushTestPaperDialog.vue'
@@ -260,6 +302,42 @@ const showAnswerSynopsis = async (taskId: string) => {
   }
 }
 
+// 判断考试的状态 1 未开始  2 进行中  3可补考 4 已结束 5考试中
+const getTaskStatus = (row: any): 1 | 2 | 3 | 4 | 5 => {
+  const startTime = new Date().getTime()
+  // 结束时间
+  const endTime = new Date(row.endTime).getTime()
+  // 考试开始时间
+  const startExamTime = new Date(row.startTime).getTime()
+
+  // 判断是否开始
+  if (startTime < startExamTime) {
+    return 1
+  }
+
+  // 判断是否已经结束
+  if (startTime > endTime) {
+    // 判断是否有补考时间
+    if (row.repeatExamEndTime && row.userNeedRepeatExam) {
+      const overTime = new Date(row.repeatExamEndTime).getTime()
+      // 判断是否超出补考时间
+      if (startTime > overTime) {
+        return 4
+      } else {
+        // 没有超出补考时间
+        return 3
+      }
+    }
+
+    return 4
+  }
+  // 判断是否有未结束的考试
+  if (row.hasInProgressExam) {
+    return 5
+  }
+  return 2
+}
+
 const tableData = ref<TestListRecord[]>([])
 
 const pushTestPaperDialogVisible = ref(false)
@@ -285,7 +363,7 @@ const handleReExam = async (row: any) => {
 
   const startRes = await startExamApi({
     id: row.id,
-    type: row.hadExam ? '2' : '1',
+    type: row.hadExam || row.userNeedRepeatExam ? '2' : '1',
   })
 
   if (startRes.status) {
