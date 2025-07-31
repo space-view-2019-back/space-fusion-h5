@@ -315,9 +315,11 @@ const systemId = computed(() => appStore.selectSystemId || appStore.systemId)
  * 1-相关，0-不相关，2-卫星分系统
  */
 const relatedSatellite = computed(() => {
-  return !(
-    appStore.systemList.find((i) => i.id === systemId.value)?.relatedType === 1
-  )
+  const findSystem = appStore.systemList.find((i) => i.id === systemId.value)
+  if (!findSystem) {
+    return false
+  }
+  return findSystem.relatedType === 1
 })
 
 /**
