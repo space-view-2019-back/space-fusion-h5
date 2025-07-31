@@ -68,9 +68,9 @@
               </template>
             </vxe-column>
 
-            <vxe-column field="title" title="部门" width="160">
+            <vxe-column field="deptName" title="部门" width="160">
               <template #default="{ row }">
-                {{ getDeptName(row.deptId) }}
+                {{ row.deptName }}
               </template>
             </vxe-column>
             <vxe-column field="taskTitle" title="考试名称" min-width="160" />
@@ -83,7 +83,7 @@
               </template>
             </vxe-column>
             <vxe-column field="repeatExamCount" title="补考次数" width="100" />
-            <vxe-column field="status" title="状态" width="100">
+            <vxe-column field="_status" title="状态" width="100">
               <template #default="{ row }">
                 <div>
                   <div class="flex items-center justify-center gap-[10px]">
@@ -91,7 +91,7 @@
                       :type="row.whetherPass ? 'success' : 'danger'"
                       size="small"
                     >
-                      {{ row.whetherPass ? '已通过' : '未通过' }}
+                      {{ row._status }}
                     </Tag>
                   </div>
                 </div>
@@ -263,6 +263,8 @@ const getExamUserList = async (row: any) => {
   if (res.status) {
     tableData.value = res.info.records.map((item: any) => {
       item._duration = getDuration(item.startTime, item.submitTime)
+      item._status = item.whetherPass ? '已通过' : '未通过'
+      item.deptName = getDeptName(item.deptId)
       return item
     })
   }
