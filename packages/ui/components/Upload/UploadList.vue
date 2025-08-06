@@ -50,6 +50,7 @@ const props = withDefaults(
     types?: string[]
     disabled?: boolean
     showList?: boolean
+    single?: boolean
   }>(),
   {
     tip: 'jpg/png files with a size less than 50MB',
@@ -57,6 +58,7 @@ const props = withDefaults(
     types: () => ['.pdf', '.docx', '.excel', '.xlsx'],
     disabled: false,
     showList: true,
+    single: false,
   }
 )
 
@@ -107,7 +109,11 @@ const handleChange = (file: UploadUserFile) => {
     return
   }
 
-  uploadList.value.push(file)
+  if (props.single) {
+    uploadList.value = [file]
+  } else {
+    uploadList.value.push(file)
+  }
   emit('update:fileList', uploadList.value)
   emit('on-change', { file, uploadList: uploadList.value })
 }

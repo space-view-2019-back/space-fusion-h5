@@ -316,10 +316,10 @@
                             <div class="w-[80px]">总题数</div>
                             <div class="w-[50px]">
                               {{
-                                row._singleChoiceTotal +
-                                row._multipleChoiceTotal +
-                                row._judgmentTotal +
-                                row._fillBlankTotal
+                                Number(row._singleChoiceTotal) +
+                                Number(row._multipleChoiceTotal) +
+                                Number(row._judgmentTotal) +
+                                Number(row._fillBlankTotal)
                               }}
                             </div>
                           </div>
@@ -329,12 +329,12 @@
                             <div class="w-[80px]">总分数</div>
                             <div class="w-[50px]">
                               {{
-                                row.singleChoiceTotal *
+                                row._singleChoiceTotal *
                                   row.singleQuestionScore +
-                                row.multipleChoiceTotal *
+                                row._multipleChoiceTotal *
                                   row.multipleChoiceQuestionScore +
-                                row.judgmentTotal * row.judgmentQuestionScore +
-                                row.fillBlankTotal * row.fillBlankQuestionScore
+                                row._judgmentTotal * row.judgmentQuestionScore +
+                                row._fillBlankTotal * row.fillBlankQuestionScore
                               }}
                             </div>
                           </div>

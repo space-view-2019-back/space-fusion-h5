@@ -336,7 +336,10 @@ watch(
   [() => app.satelliteGroup],
   () => {
     // 如果展开未选择星座下 默认选一个
-    if (!currentConstellation.value.constellation) {
+    if (
+      !currentConstellation.value.constellation &&
+      app.constellationPageHeaderVisible
+    ) {
       setDefaultConstellation()
     }
   },

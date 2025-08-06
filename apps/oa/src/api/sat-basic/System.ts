@@ -53,3 +53,42 @@ export const assignListApi = () => {
 export const selectListApi = () => {
   return axios.get<SystemVo[]>(`/space-fusion-basic/system/selectList`, {})
 }
+
+export function getSystemListApi() {
+  return axios.postJson<any>('/space-fusion-basic/system/list', {})
+}
+
+/**
+ * 保存或更新系统信息。
+ */
+export function updateSystemApi(data: any) {
+  return axios.postJson<string>('/space-fusion-basic/system/save', data)
+}
+
+/**
+ * 结束指定系统的维护状态。
+ */
+export function maintenanceEndApi(id: string) {
+  return axios.post<string>('/space-fusion-basic/system/maintenanceEnd', {
+    id,
+  })
+}
+
+/**
+ * 将指定系统设置为维护状态。
+ */
+export function maintenanceApi(id: string, endTime: string) {
+  return axios.postJson<string>('/space-fusion-basic/system/maintenance', {
+    id,
+    endTime,
+  })
+}
+
+/**
+ * 删除系统。
+ */
+export function removeSystemApi(id: string) {
+  return axios.post<string>('/space-fusion-basic/system/remove', {
+    id,
+  })
+}

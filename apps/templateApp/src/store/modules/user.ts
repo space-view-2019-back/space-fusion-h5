@@ -6,13 +6,18 @@ import { ref, shallowRef } from 'vue'
 import { defineStore } from 'pinia'
 
 import { clearToken, saveToken } from '@monorepo/auth'
+import { recursiveTree } from '@monorepo/utils'
 
 import { deptListApi } from '@/api/sat-basic/dept'
 import { dingSnsAuthApi } from '@/api/sat-basic/ding'
 import { deptListRES } from '@/api/sat-basic/types/deptModel'
-import { userInfoRES } from '@/api/sat-basic/types/UserModelTypes'
+import {
+  selectUserListRES,
+  userInfoRES,
+} from '@/api/sat-basic/types/UserModelTypes'
 import { doLoginByMobile, doLogout } from '@/api/sat-basic/UserModel'
 import { getInfo } from '@/api/sat-basic/UserModel'
+import { getUserSelectList } from '@/api/sat-basic/UserModel'
 import { ROUTES_KEY, SYSTEM_ID_KEY, USER_INFO_KEY } from '@/enums/CacheEnum'
 import { resetRouter } from '@/router'
 import { store } from '@/store'
@@ -85,6 +90,23 @@ export const useUserStore = defineStore('user', () => {
     const { status, info } = await deptListApi()
     if (status) {
       deptList.value = mapDeptList(info, 'init', 0, null)
+    }
+  }
+
+  /**
+   * 获取用户列表和id-nickname映射
+   */
+  const userList = shallowRef<selectUserListRES[]>([])
+  const idNicknameMap = shallowRef<Record<string, string>>({})
+  const getUserListAndMap = async () => {
+    const { status, info } = await getUserSelectList()
+    if (status) {
+      userList.value = info
+      const _map: Record<string, string> = {}
+      recursiveTree(info as any, (item: any) => {
+        _map[item.value] = item.label
+      })
+      idNicknameMap.value = _map
     }
   }
 
@@ -225,6 +247,9 @@ export const useUserStore = defineStore('user', () => {
     gteDeptName,
     currentDept,
     setCurrentDept,
+    getUserListAndMap,
+    userList,
+    idNicknameMap,
   }
 })
 

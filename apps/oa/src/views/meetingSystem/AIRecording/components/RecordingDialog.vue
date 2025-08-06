@@ -328,14 +328,12 @@ const asrWebSocket = () => {
   //使用后端提供的地址
   const token = getToken()!
   // 开发环境ws,生产环境wss
-  const isDev = import.meta.env.DEV
-  const protocol = isDev ? 'ws' : 'wss'
   // 商密网环境使用VITE_APP_WEBSOCKET_SM_URL
   const wsBaseUrl =
-    !isDev && isIPAddress()
+    import.meta.env.PROD && isIPAddress()
       ? import.meta.env.VITE_APP_WEBSOCKET_SM_URL
       : import.meta.env.VITE_APP_WEBSOCKET_URL
-  const url = `${protocol}://${wsBaseUrl}/socket/office-audio?auth=${encodeURIComponent(token)}&meetingRecordId=${selectedMeeting.value?.id}`
+  const url = `${wsBaseUrl}/socket/office-audio?auth=${encodeURIComponent(token)}&meetingRecordId=${selectedMeeting.value?.id}`
   //new 一个websocket
   websocket.value = new WebSocket(url)
   websocket.value.onopen = () => {

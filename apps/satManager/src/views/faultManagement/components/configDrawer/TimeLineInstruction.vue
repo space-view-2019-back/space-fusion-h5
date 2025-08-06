@@ -161,7 +161,7 @@ import endUrl from '@/assets/images/end.png'
 import infoActiveUrl from '@/assets/images/info_active.png'
 import operateUrl from '@/assets/images/operate.png'
 import operateActiveUrl from '@/assets/images/operate_active.png'
-import { useFaultManagementStore } from '@/store/faultManagement'
+import { useFaultManagementStore } from '@/store'
 import { useAppStore } from '@/store/modules/app'
 import { useUserStore } from '@/store/modules/user'
 

@@ -1,4 +1,3 @@
-export * from './eventbus'
 export * from './globalFunction'
 export * from './loadReCaptcha'
 export * from './nprogress'

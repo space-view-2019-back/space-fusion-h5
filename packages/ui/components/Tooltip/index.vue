@@ -1,46 +1,44 @@
 <template>
-  <div>
-    <el-tooltip
-      v-bind="$attrs"
-      ref="tooltipRef"
-      :append-to="appendTo"
-      :effect="effect"
-      :content="content"
-      :raw-content="rawContent"
-      :placement="placement"
-      :fallback-placements="fallbackPlacements"
-      :visible="visible"
-      :disabled="disabled"
-      :offset="offset"
-      :transition="transition"
-      :popper-options="popperOptions"
-      :show-after="showAfter"
-      :show-arrow="showArrow"
-      :hide-after="hideAfter"
-      :auto-close="autoClose"
-      :popper-class="popperClass"
-      :enterable="enterable"
-      :teleported="teleported"
-      :trigger="trigger"
-      :virtual-triggering="virtualTriggering"
-      :virtual-ref="virtualRef"
-      :trigger-keys="triggerKeys"
-      :persistent="persistent"
-      :aria-label="ariaLabel"
-      @update:visible="(val: boolean) => emit('update:visible', val)"
-      @before-show="() => emit('before-show')"
-      @before-hide="() => emit('before-hide')"
-      @show="() => emit('show')"
-      @hide="() => emit('hide')"
-      @open="() => emit('open')"
-      @close="() => emit('close')"
-    >
-      <slot></slot>
-      <template #content>
-        <slot name="content"></slot>
-      </template>
-    </el-tooltip>
-  </div>
+  <el-tooltip
+    v-bind="$attrs"
+    ref="tooltipRef"
+    :append-to="appendTo"
+    :effect="effect"
+    :content="content"
+    :raw-content="rawContent"
+    :placement="placement"
+    :fallback-placements="fallbackPlacements"
+    :visible="visible"
+    :disabled="disabled"
+    :offset="offset"
+    :transition="transition"
+    :popper-options="popperOptions"
+    :show-after="showAfter"
+    :show-arrow="showArrow"
+    :hide-after="hideAfter"
+    :auto-close="autoClose"
+    :popper-class="popperClass"
+    :enterable="enterable"
+    :teleported="teleported"
+    :trigger="trigger"
+    :virtual-triggering="virtualTriggering"
+    :virtual-ref="virtualRef"
+    :trigger-keys="triggerKeys"
+    :persistent="persistent"
+    :aria-label="ariaLabel"
+    @update:visible="(val: boolean) => emit('update:visible', val)"
+    @before-show="() => emit('before-show')"
+    @before-hide="() => emit('before-hide')"
+    @show="() => emit('show')"
+    @hide="() => emit('hide')"
+    @open="() => emit('open')"
+    @close="() => emit('close')"
+  >
+    <slot></slot>
+    <template #content>
+      <slot name="content"></slot>
+    </template>
+  </el-tooltip>
 </template>
 <script lang="ts" setup>
 import { PropType, ref } from 'vue'

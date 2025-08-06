@@ -1,0 +1,131 @@
+import { RouteRecordRaw } from 'vue-router'
+
+import { ElMessage } from 'element-plus'
+
+import {
+  isAuthenticated,
+  redirectToAuthCenter,
+  saveToken,
+} from '@monorepo/auth'
+import { NProgress } from '@monorepo/utils'
+
+import router from '@/router'
+import { useAppStore, usePermissionStore, useUserStore } from '@/store'
+
+export function setupPermission() {
+  const appStore = useAppStore()
+
+  /**
+   * 开发环境centerUrl为import.meta.env.VITE_AUTH_CENTER_URL
+   * 生产环境centerUrl为window.location.origin
+   */
+  const centerUrl = import.meta.env.PROD
+    ? window.location.origin
+    : import.meta.env.VITE_AUTH_CENTER_URL
+
+  router.beforeEach(async (to, from, next) => {
+    NProgress.start()
+
+    // 检查URL中是否有token参数，如果是，则保存token，并清除URL中的token参数
+    const hash = window.location.hash.substring(1) // 移除#号
+    const searchParams = new URLSearchParams(hash.substring(hash.indexOf('?')))
+    const token = searchParams.get('token')
+    if (token) {
+      saveToken(token)
+      const systemId = searchParams.get('systemId')
+      appStore.setSystemId(systemId as string)
+      const cleanUrl =
+        window.location.pathname + window.location.hash.split('?')[0]
+      window.history.replaceState({}, document.title, cleanUrl)
+
+      // 使用replace模式并指定不带参数的目标路由
+      next({ path: to.path, replace: true })
+      return // 添加return避免继续执行后面的导航逻辑
+    }
+
+    if (!isAuthenticated()) {
+      // 重定向到认证中心，并传递当前URL作为重定向目标
+      redirectToAuthCenter(window.location.href, {
+        centerUrl,
+        isLogout: false,
+        systemId: appStore.systemId,
+      })
+      NProgress.done()
+      return
+    }
+    const userStore = useUserStore()
+    let is404 = false
+    if (!userStore.userInfo) {
+      const code = await userStore.getUserInfo()
+      is404 = code == 404
+    }
+
+    if (is404) {
+      // 如果用户信息获取失败，重定向到认证中心
+      redirectToAuthCenter(window.location.href, {
+        centerUrl,
+        isLogout: false,
+        systemId: appStore.systemId,
+      })
+      NProgress.done()
+      return
+    }
+
+    const permissionStore = usePermissionStore()
+
+    if (userStore.userInfo && permissionStore.menus.length > 0) {
+      // 正常的页面跳转，菜单切换
+      if (to.matched.length === 0) {
+        next(from.name ? { name: from.name } : '/404')
+      } else {
+        // 如果路由参数中有 title，覆盖路由元信息中的 title
+        to.meta.title = to.name as string
+        document.title = to.name as string
+        next()
+      }
+    } else {
+      // 页面刷新时，走这里
+      try {
+        const dynamicRoutes = await permissionStore.generateRoutes(is404)
+        // 检查动态路由是否为空数组
+        if (!dynamicRoutes || dynamicRoutes.length === 0) {
+          if (is404) {
+            // 如果没有任何权限路由，清除token并重定向到登录页
+            await userStore.resetToken()
+            // redirectToLogin(to, next)
+            // next({ path: '/login' })
+            redirectToAuthCenter(window.location.href, {
+              centerUrl,
+              isLogout: false,
+              systemId: appStore.systemId,
+            })
+            NProgress.done()
+            ElMessage.error('您没有访问权限，请联系管理员')
+            return
+          } else {
+            NProgress.done()
+            return
+          }
+        }
+        // 添加动态路由
+        dynamicRoutes.forEach((route: RouteRecordRaw) => router.addRoute(route))
+        next({ ...to, replace: true })
+      } catch (error) {
+        // 移除 token 并重定向到登录页，携带当前页面路由作为跳转参数
+        // 情况一(情况一目前不会走catch这里了)：token不失效，后端服务关闭，状态码404时，不希望重定向到登录页；
+        // 情况二：token失效时，需要清除 token，考虑在响应拦截里边去做
+        await userStore.resetToken()
+        redirectToAuthCenter(window.location.href, {
+          centerUrl,
+          isLogout: false,
+          systemId: appStore.systemId,
+        })
+        NProgress.done()
+      }
+    }
+  })
+
+  router.afterEach(() => {
+    NProgress.done()
+  })
+}

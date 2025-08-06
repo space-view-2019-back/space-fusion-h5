@@ -1,0 +1,446 @@
+<template>
+  <div class="user-table h-full w-full">
+    <div class="user-search flex h-[56px] items-center">
+      <Form inline label-position="left" label-width="40px">
+        <FormItem label="昵称">
+          <Input v-model="search.name" class="!w-56" clearable />
+        </FormItem>
+        <FormItem label="角色">
+          <SelectV2
+            v-model="search.role"
+            class="!w-56"
+            clearable
+            :options="User.roleList"
+          />
+        </FormItem>
+        <FormItem label="状态">
+          <SelectV2
+            placeholder="所有用户"
+            v-model="search.status"
+            :options="statusTypes"
+            class="!w-56"
+            clearable
+          />
+        </FormItem>
+      </Form>
+
+      <div
+        class="add-user absolute top-0 right-0 w-[76px]"
+        @click="addUserDialog"
+        v-auth="['用户编辑', useRoute()]"
+      >
+        <span class="icon-text-button text-[10px]">
+          <span>
+            <svg-icon
+              class="add-user-icon"
+              icon-class="add-user"
+              size="16px"
+              color="#fff"
+            />
+          </span>
+          添加用户
+        </span>
+      </div>
+    </div>
+    <vxe-table
+      :data="tableData"
+      :height="tableHeight"
+      :class="{ 'vxe-loading': loading }"
+      :auto-resize="false"
+      ref="Table"
+      align="center"
+      border="none"
+    >
+      <vxe-column type="seq" width="50" />
+      <vxe-column field="avatar" title="头像" width="80">
+        <template #default="{ row }">
+          <div class="avatar">
+            <img :src="row.avatar" alt="" class="w-[24px] rounded-[50%]" />
+          </div>
+        </template>
+      </vxe-column>
+      <vxe-column field="mobile" title="手机号" />
+      <vxe-column field="nickname" title="昵称" width="100" />
+      <vxe-column field="deptId" title="部门">
+        <template #default="{ row }">
+          <div class="text-center">
+            <div>{{ getDeptName(row) }}</div>
+          </div>
+        </template>
+      </vxe-column>
+      <vxe-column field="position" title="职位">
+        <template #default="{ row }">
+          <div class="text-center" v-if="row.position">
+            <Tag type="success">轨道工程师</Tag>
+          </div>
+          <div v-else class="text-center">-</div>
+        </template>
+      </vxe-column>
+      <vxe-column field="role" title="角色" width="100">
+        <template #default="{ row }">
+          <div class="text-center">
+            <div>{{ getRole(row.role) }}</div>
+          </div>
+        </template>
+      </vxe-column>
+      <vxe-column field="status" title="状态">
+        <template #default="{ row }">
+          <Tag type="success" v-if="row.onLine">正常</Tag>
+          <Tag type="danger" v-else>离线</Tag>
+        </template>
+      </vxe-column>
+      <vxe-column field="loginInfo" title="最后登录信息" width="200">
+        <template #default="{ row }">
+          <div class="text-center" v-if="row.loginInfo">
+            <div>{{ row.loginInfo.split('，')[1] }}</div>
+            <div>{{ row.loginInfo.split('，')[0] }}</div>
+          </div>
+          <div v-else class="text-center">-</div>
+        </template>
+      </vxe-column>
+      <vxe-column field="operate" title="操作" width="260">
+        <template #default="{ row }">
+          <div class="flex justify-center gap-3">
+            <Button
+              type="primary"
+              @click="editUser(row)"
+              v-auth="['用户编辑', useRoute()]"
+            >
+              编辑
+            </Button>
+            <div
+              class="min-w-24"
+              :class="{
+                normal: row.status === 1,
+                disable: row.status === 0,
+                danger: row.status === 2,
+              }"
+            >
+              <SelectV2
+                v-model="row.status"
+                class="status"
+                v-auth="['状态修改', useRoute()]"
+                :options="statusTypes"
+                @change="setStatus(row)"
+              />
+            </div>
+            <Popconfirm
+              placement="bottom-end"
+              width="200px"
+              :title="`确定要注销【${row.nickname}】吗？`"
+              trigger="click"
+              @confirm="logoutUser(row)"
+            >
+              <template #reference>
+                <Button type="danger" v-auth="['注销用户', useRoute()]">
+                  注销
+                </Button>
+              </template>
+            </Popconfirm>
+          </div>
+        </template>
+      </vxe-column>
+    </vxe-table>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { debounce } from 'lodash-es'
+
+import { onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
+
+import { useRoute } from 'vue-router'
+
+import { ElMessage } from 'element-plus'
+
+import { SvgIcon } from '@monorepo/svgIcon'
+import {
+  Button,
+  Form,
+  FormItem,
+  Input,
+  Popconfirm,
+  SelectV2,
+  Tag,
+} from '@monorepo/ui'
+
+import { getUserListRES } from '@/api/sat-basic/types/UserModelTypes'
+import {
+  changeUserStatusApi,
+  forceLogoutApi,
+  getUserList,
+} from '@/api/sat-basic/UserModel'
+import { useAppStore } from '@/store/modules/app'
+import { useUserStore } from '@/store/modules/user'
+import Bus from '@/utils/eventbus'
+
+const loading = ref(false)
+
+const search = reactive({
+  name: '',
+  role: '',
+  status: '',
+})
+
+const app = useAppStore()
+
+let timer = 0
+watch(
+  [() => search],
+  () => {
+    clearTimeout(timer)
+    timer = setTimeout(async () => {
+      getList()
+    }, 300)
+  },
+  {
+    deep: true,
+  }
+)
+
+const statusTypes = ref([
+  {
+    label: '禁用',
+    value: 0,
+  },
+  {
+    label: '正常',
+    value: 1,
+  },
+
+  {
+    label: '风险',
+    value: 2,
+  },
+])
+
+const User = useUserStore()
+
+const tableHeight = ref<number>()
+const getHeight = () => {
+  const height = document.querySelector('.user-table')?.clientHeight
+  if (!height) {
+    return setTimeout(() => {
+      getHeight()
+    }, 100)
+  }
+  tableHeight.value = height - 57
+}
+
+const Table = ref()
+
+watch(
+  [() => app.containerSize.width],
+  debounce(() => {
+    Table.value?.recalculate(true)
+  }, 100)
+)
+
+onMounted(() => {
+  getHeight()
+  getList()
+})
+
+const addUserDialog = () => {
+  Bus.$emit('openAddUserDialog', {
+    type: 'add',
+    visible: true,
+  })
+}
+
+const getRole = (role: string) => {
+  return User.roleList.find((i) => i.value == role)?.label || '--'
+}
+
+watch([() => User.currentDept], () => {
+  getList()
+})
+
+const getList = async () => {
+  if (loading.value) {
+    return
+  }
+
+  loading.value = true
+
+  try {
+    const res = await getUserList({
+      // @ts-ignore
+      role: search.role || null,
+      // @ts-ignore
+      status: search.status,
+      queryKey: search.name,
+      deptId: User.currentDept,
+    })
+
+    tableData.value = res.info
+  } catch (error) {
+    console.log(error)
+  } finally {
+    loading.value = false
+  }
+}
+
+const setStatus = async (row: any) => {
+  const res = await changeUserStatusApi(row.id, row.status)
+  if (res.status) {
+    getList()
+    ElMessage.success('修改成功')
+  }
+}
+
+const editUser = (row: any) => {
+  Bus.$emit('openAddUserDialog', {
+    type: 'edit',
+    data: row,
+  })
+}
+
+/**
+ * 注销用户
+ */
+const logoutUser = async (row: any) => {
+  const res = await forceLogoutApi(row.id)
+  if (res.status) {
+    getList()
+    ElMessage.success('注销成功')
+  }
+}
+
+/**
+ * 获取部门名称
+ */
+const getDeptName = (row: any) => {
+  const names = User.gteDeptName(row.deptPathList)
+  return names[names.length - 1] || '-'
+}
+
+onMounted(() => {
+  Bus.$on('refreshUserList', () => {
+    getList()
+  })
+})
+
+onBeforeUnmount(() => {
+  Bus.$off('refreshUserList')
+})
+
+const tableData = ref<getUserListRES[]>([])
+</script>
+
+<style scoped lang="scss">
+.user-table {
+  width: calc(100% - 240px);
+}
+
+:deep(.vxe-table--main-wrapper) {
+  padding: 0 5px;
+}
+
+:deep(.vxe-header--row) {
+  .vxe-header--column {
+    border-bottom: 1px solid #565656;
+  }
+}
+
+:deep(.vxe-cell) {
+  font-size: var(--text-12);
+}
+
+.user-search {
+  position: relative;
+  z-index: 999;
+  padding: 12px;
+  background-color: #1c1e23;
+  box-shadow: 0 2px 4px 0 rgb(0 0 0 / 12%);
+}
+
+:deep(.user-name-input) {
+  width: 160px;
+  height: 28px;
+  font-size: var(--text-12);
+  border-radius: 12px;
+
+  --p-inputtext-focus-border-color: #4a4a4a;
+}
+
+:deep(.offline) {
+  color: #8e8e8e;
+  border: 1px solid #8e8e8e;
+}
+
+.add-user {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 76px;
+  height: 24px;
+  transform: translateY(-50%);
+
+  .add-user-btn {
+    display: flex;
+    gap: 0;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    padding: 0 8px !important;
+    font-size: var(--text-12);
+    color: #fff;
+    background-color: #4a4a4a !important;
+    border: none !important;
+    border-radius: 24px;
+
+    --p-button-primary-hover-background: #5c5c5c !important;
+    --p-button-primary-hover-color: #fff !important;
+  }
+}
+
+.normal {
+  .el-select {
+    background-color: #e9ff90;
+    border-radius: 4px;
+
+    :deep(.el-select__wrapper) {
+      box-shadow: none;
+
+      .el-select__selected-item {
+        color: #29282d;
+      }
+    }
+  }
+}
+
+.disable {
+  .el-select {
+    background-color: #cacaca;
+    border-radius: 4px;
+
+    :deep(.el-select__wrapper) {
+      box-shadow: none;
+
+      .el-select__selected-item {
+        color: #29282d;
+      }
+    }
+  }
+}
+
+.danger {
+  .el-select {
+    background-color: #f56c6c;
+    border-radius: 4px;
+
+    :deep(.el-select__wrapper) {
+      box-shadow: none;
+
+      .el-select__selected-item {
+        color: #fff;
+      }
+    }
+  }
+}
+</style>

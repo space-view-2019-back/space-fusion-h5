@@ -7,7 +7,7 @@
       <Button
         class="ml-2"
         @click="addMenu"
-        circle
+        link
         v-auth="['新增或更新菜单', route]"
       >
         <svg-icon icon-class="plus" size="14px" color="var(--text-primary)" />
@@ -77,13 +77,10 @@
               class="ml-auto inline-flex flex-nowrap items-center justify-end gap-0.5"
             >
               <!-- 拖动按钮 -->
-              <Tooltip
-                content="拖动排序"
-                placement="top"
-                v-auth="['排序', route]"
-              >
+              <Tooltip content="拖动排序" placement="top">
                 <Button
-                  text
+                  link
+                  v-auth="['排序', route]"
                   class="menu-btn move-button"
                   :class="{
                     'filter-item': !hasAuth('排序', useRoute()),
@@ -95,9 +92,13 @@
               <Tooltip
                 :content="'布局方式：' + layoutLabelMaps[item.layoutType]"
                 placement="top"
-                v-auth="['新增或更新菜单', route]"
               >
-                <Button link class="menu-btn" @click.stop="handleLayout(item)">
+                <Button
+                  v-auth="['新增或更新菜单', route]"
+                  link
+                  class="menu-btn"
+                  @click.stop="handleLayout(item)"
+                >
                   <svg-icon
                     :icon-class="layoutTypeMaps[item.layoutType]"
                     size="16px"
@@ -108,9 +109,13 @@
               <Tooltip
                 :content="'是否公用：' + (item.pubFlag ? '公用' : '非公用')"
                 placement="top"
-                v-auth="['新增或更新菜单', route]"
               >
-                <Button link class="menu-btn" @click.stop="handlePubFlag(item)">
+                <Button
+                  link
+                  v-auth="['新增或更新菜单', route]"
+                  class="menu-btn"
+                  @click.stop="handlePubFlag(item)"
+                >
                   <svg-icon
                     :icon-class="item.pubFlag ? 'unlock' : 'lock'"
                     size="16px"
@@ -120,10 +125,10 @@
               <Tooltip
                 :content="'菜单类型：' + funcTypeLabelMaps[item.funcType]"
                 placement="top"
-                v-auth="['新增或更新菜单', route]"
               >
                 <Button
                   link
+                  v-auth="['新增或更新菜单', route]"
                   class="menu-btn"
                   @click.stop="handlefuncType(item)"
                 >
@@ -136,10 +141,10 @@
               <Tooltip
                 :content="'与卫星相关性：' + relatedLabelMaps[item.relatedType]"
                 placement="top"
-                v-auth="['新增或更新菜单', route]"
               >
                 <Button
-                  text
+                  link
+                  v-auth="['新增或更新菜单', route]"
                   class="menu-btn"
                   @click.stop="handleRelatedSatellite(item)"
                 >
@@ -152,9 +157,13 @@
               <Tooltip
                 :content="`当前状态：${item.status ? '启用' : '禁用'}`"
                 placement="top"
-                v-auth="['新增或更新菜单', route]"
               >
-                <Button text class="menu-btn" @click.stop="handleStatus(item)">
+                <Button
+                  link
+                  v-auth="['新增或更新菜单', route]"
+                  class="menu-btn"
+                  @click.stop="handleStatus(item)"
+                >
                   <svg-icon
                     :icon-class="item.status ? 'open' : 'close2'"
                     size="16px"
@@ -162,13 +171,14 @@
                 </Button>
               </Tooltip>
 
-              <Popconfirm
-                v-auth="['删除', route]"
-                title="确认删除?"
-                @confirm="delConfirm(item)"
-              >
+              <Popconfirm title="确认删除?" @confirm="delConfirm(item)">
                 <template #reference>
-                  <Button text class="menu-btn" @click.stop>
+                  <Button
+                    link
+                    v-auth="['删除', route]"
+                    class="menu-btn"
+                    @click.stop
+                  >
                     <svg-icon icon-class="remove" size="18px" color="#ff7e78" />
                   </Button>
                 </template>

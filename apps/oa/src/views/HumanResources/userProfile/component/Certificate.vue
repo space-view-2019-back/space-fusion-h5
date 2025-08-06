@@ -16,6 +16,29 @@
           />
         </div>
       </div>
+
+      <div class="flex items-center gap-[10px]">
+        <Button size="small" @click="handleBatchImport">
+          <div class="flex items-center">
+            <svg-icon icon-class="导入" size="14" color="var(--icon-primary)" />
+            <span class="ml-[6px]">批量导入</span>
+          </div>
+        </Button>
+
+        <vxe-toolbar ref="toolbarRef" size="small">
+          <template #tools>
+            <Button size="small" @click="handleExport">
+              <svg-icon
+                icon-class="导出"
+                size="12"
+                color="var(--icon-primary)"
+              />
+
+              <span class="ml-[6px]">导出</span>
+            </Button>
+          </template>
+        </vxe-toolbar>
+      </div>
     </div>
 
     <div class="mt-[12px]">
@@ -27,13 +50,16 @@
         ref="Table"
         align="center"
         border="none"
+        :export-config="exportConfig"
         class="w-full"
       >
         <vxe-column type="seq" width="50" />
         <vxe-column field="nickname" title="获奖人" />
         <vxe-column field="certificateName" title="证书名称" />
         <vxe-column field="issueOrg" title="颁发机构" />
-        <vxe-column field="issueDate" title="获得证书时间" />
+        <vxe-column field="issueDate" title="发证时间" />
+        <vxe-column field="expireDate" title="到期时间" />
+        <vxe-column field="certificateNo" title="证书编号" />
         <vxe-column field="type" title="证书类别" />
         <vxe-column field="description" title="证书描述" />
         <vxe-column field="mobile" title="获奖人手机号" />
@@ -88,6 +114,11 @@
       :loading="deleteLoading"
       append-to-body
     />
+
+    <CertificateBatchImport
+      v-model:visible="batchImportDialogVisible"
+      @refresh="getList"
+    />
   </div>
 </template>
 
@@ -96,6 +127,7 @@ import { CloseBold, Plus, Search, Setting } from '@element-plus/icons-vue'
 import { useElementSize } from '@vueuse/core'
 import { debounce } from 'lodash-es'
 import PinyinMatch from 'pinyin-match'
+import type { VxeTableInstance, VxeTablePropTypes } from 'vxe-table'
 
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 
@@ -133,6 +165,7 @@ import eventbus from '@/utils/eventbus'
 
 import { CertificateTypeMap, CertificateTypeOptions } from '../enum/index'
 import AddCertificateDialog from './AddCertificateDialog.vue'
+import CertificateBatchImport from './CertificateBatchImport.vue'
 
 const loading = ref(false)
 const search = reactive({
@@ -142,6 +175,7 @@ const search = reactive({
 })
 
 const addHonorDialogVisible = ref(false)
+const batchImportDialogVisible = ref(false)
 
 const userProfileContainer = ref<any>(null)
 const { height } = useElementSize(userProfileContainer)
@@ -245,9 +279,24 @@ const getRole = (role: string) => {
   return User.roleList.find((i) => i.value == role)?.label || '--'
 }
 
+const handleBatchImport = () => {
+  eventbus.$emit('batchImportCertificate')
+}
+
 onMounted(() => {
   getList()
 })
+
+const exportConfig = reactive<VxeTablePropTypes.ExportConfig>({
+  filename: `导出文件名${Date.now()}`,
+  sheetName: `导出标题${Date.now()}`,
+})
+const handleExport = () => {
+  const $table = Table.value
+  if ($table) {
+    $table.openExport()
+  }
+}
 </script>
 
 <style scoped lang="scss">

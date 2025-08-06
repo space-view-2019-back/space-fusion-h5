@@ -278,7 +278,7 @@ onMounted(() => {
         clearInterval(timer)
         timer = null
       }
-      handleSubmit()
+      handleSubmit(true)
     }
   }, 1000)
 })
@@ -290,10 +290,13 @@ onBeforeUnmount(() => {
   }
 })
 
-const handleSubmit = async () => {
+const handleSubmit = async (init?: boolean) => {
   const index = checkedFullAnswer()
   if (index != -1) {
-    ElMessage.error(`第${index + 1}题未作答`)
+    if (!init) {
+      ElMessage.error(`第${index + 1}题未作答`)
+    }
+
     submitDialogVisible.value = false
     handleQuestionItemClick(index)
     return

@@ -38,7 +38,9 @@
               label="考试名称"
               placeholder="请输入考试名称"
               required
+              :input-full-width="true"
             />
+
             <CustomFormItem
               v-model="form.time"
               showType="dialog"
@@ -87,7 +89,11 @@
                   </Button>
                 </div>
                 <div v-else>
-                  <Button size="small" @click="handleEditTestPaper">
+                  <Button
+                    size="small"
+                    @click="handleEditTestPaper"
+                    type="warning"
+                  >
                     选择试卷
                   </Button>
                 </div>
@@ -129,9 +135,26 @@
               required
               :options="[
                 { label: '仅不合格可补考', value: 1 },
-                // { label: '不合格及未参加均可补考', value: 2 },
-                // { label: '仅未参加可补考', value: 3 },
+                { label: '不合格及未参加均可补考', value: 2 },
+                { label: '仅未参加可补考', value: 3 },
               ]"
+              :disabled="isDisabled"
+            />
+
+            <CustomFormItem
+              v-if="form.needRepeatExam"
+              v-model="form.repeatExamEndTime"
+              showType="dialog"
+              prop="repeatExamEndTime"
+              form-type="datePicker"
+              type="datetime"
+              label="补考结束时间"
+              required
+              placeholder="请选择补考结束时间"
+              value-format="YYYY-MM-DD HH:mm:ss"
+              format="YYYY-MM-DD HH:mm:ss"
+              date-format="YYYY-MM-DD"
+              time-format="HH:mm"
               :disabled="isDisabled"
             />
 
@@ -323,6 +346,7 @@ const form = ref({
   categoryId: '',
   beforeNotifyMinute: 5,
   status: 0,
+  repeatExamEndTime: '',
 })
 
 const resetForm = () => {
@@ -338,6 +362,7 @@ const resetForm = () => {
     categoryId: '',
     beforeNotifyMinute: 5,
     status: 0,
+    repeatExamEndTime: '',
   }
   testPaper.value = {
     name: '',
@@ -365,6 +390,9 @@ const rules = ref({
   beforeNotifyMinute: [
     { required: true, message: '请输入提前通知时间', trigger: 'blur' },
   ],
+  repeatExamEndTime: [
+    { required: true, message: '请选择补考时间', trigger: 'blur' },
+  ],
 })
 
 const testPaper = ref({
@@ -388,6 +416,7 @@ onMounted(() => {
       ...row,
       joinUserIdList: row.joinUserIds,
       time: [row.startTime, row.endTime],
+      repeatExamEndTime: row.repeatExamEndTime,
     }
 
     testPaper.value = {
@@ -433,6 +462,7 @@ const handleSubmit = async () => {
         startTime: form.value.time[0],
         endTime: form.value.time[1],
         paperId: testPaper.value.id,
+        repeatExamEndTime: form.value.repeatExamEndTime,
       }
 
       if (form.value.id) {

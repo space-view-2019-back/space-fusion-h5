@@ -24,7 +24,12 @@
               :prefix-icon="Search"
               style="width: 160px"
             />
-            <Select v-model="form.status" size="small" style="width: 100px">
+            <Select
+              v-model="form.status"
+              size="small"
+              style="width: 100px"
+              clearable
+            >
               <SelectOption value="1" label="已通过" />
               <SelectOption value="2" label="未通过" />
             </Select>
@@ -55,7 +60,7 @@
             <vxe-column type="checkbox" width="50" />
             <vxe-column field="seq" type="seq" width="70" />
 
-            <vxe-column field="nickname" title="姓名">
+            <vxe-column field="nickname" title="姓名" width="120">
               <template #default="{ row }">
                 <Tag size="small">
                   {{ row.nickname }}
@@ -63,22 +68,22 @@
               </template>
             </vxe-column>
 
-            <vxe-column field="title" title="部门">
+            <vxe-column field="deptName" title="部门" width="160">
               <template #default="{ row }">
-                {{ getDeptName(row.deptId) }}
+                {{ row.deptName }}
               </template>
             </vxe-column>
-            <vxe-column field="taskTitle" title="考试名称" />
-            <vxe-column field="totalScore" title="试卷总分" />
-            <vxe-column field="passScore" title="合格分数" />
-            <vxe-column field="score" title="成绩" sortable />
-            <vxe-column field="duration" title="用时">
+            <vxe-column field="taskTitle" title="考试名称" min-width="160" />
+            <vxe-column field="totalScore" title="试卷总分" width="100" />
+            <vxe-column field="passScore" title="合格分数" width="100" />
+            <vxe-column field="score" title="成绩" sortable width="100" />
+            <vxe-column field="_duration" title="用时" width="200">
               <template #default="{ row }">
-                {{ getDuration(row.startTime, row.submitTime) }}
+                {{ row._duration }}
               </template>
             </vxe-column>
-            <vxe-column field="repeatExamCount" title="补考次数" />
-            <vxe-column field="status" title="状态">
+            <vxe-column field="repeatExamCount" title="补考次数" width="100" />
+            <vxe-column field="_status" title="状态" width="100">
               <template #default="{ row }">
                 <div>
                   <div class="flex items-center justify-center gap-[10px]">
@@ -86,7 +91,7 @@
                       :type="row.whetherPass ? 'success' : 'danger'"
                       size="small"
                     >
-                      {{ row.whetherPass ? '已通过' : '未通过' }}
+                      {{ row._status }}
                     </Tag>
                   </div>
                 </div>
@@ -210,10 +215,25 @@ const form = ref({
 const tableData = ref<ExamUserListRecord[]>([])
 
 const list = computed(() => {
-  if (!form.value.searchText) {
-    return tableData.value
+  let data = []
+  console.log(form.value.status, '---form.value.status---')
+
+  if (form.value.status) {
+    data = tableData.value.filter((i) => {
+      if (form.value.status === '1') {
+        return i.whetherPass
+      } else {
+        return !i.whetherPass
+      }
+    })
+  } else {
+    data = tableData.value
   }
-  return tableData.value.filter((i) => {
+
+  if (!form.value.searchText) {
+    return data
+  }
+  return data.filter((i) => {
     if (PinyinMatch.match(i.nickname, form.value.searchText)) {
       return i
     }
@@ -241,7 +261,12 @@ const handleSendDDConfirm = () => {
 const getExamUserList = async (row: any) => {
   const res = await getExamUserListApi(row)
   if (res.status) {
-    tableData.value = res.info.records
+    tableData.value = res.info.records.map((item: any) => {
+      item._duration = getDuration(item.startTime, item.submitTime)
+      item._status = item.whetherPass ? '已通过' : '未通过'
+      item.deptName = getDeptName(item.deptId)
+      return item
+    })
   }
 }
 

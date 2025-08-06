@@ -58,6 +58,7 @@ module.exports = {
       { value: 'insight', name: '【insight】' },
       { value: 'satManager', name: '【sat-manager】' },
       { value: 'planManage', name: '【plan-manage】' },
+      { value: 'wfms', name: '【wfms】' },
       { value: 'ui', name: '【ui】' },
       { value: 'other', name: '【其他】' },
       { value: 'global', name: '【全局】' },

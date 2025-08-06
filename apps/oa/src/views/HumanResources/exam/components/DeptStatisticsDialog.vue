@@ -18,9 +18,14 @@
           </div>
         </div>
       </template>
-      <div class="mt-[12px] flex h-[calc(100%-20px)] gap-4 overflow-y-auto">
+      <div
+        class="mt-[12px] flex h-[calc(100%-20px)] gap-4 overflow-y-auto"
+        ref="containerRef"
+      >
         <!-- 左侧部门树 -->
-        <div class="w-[280px] overflow-auto border border-(--border-color)">
+        <div
+          class="w-[280px] overflow-auto rounded-[12px] border border-(--fill-darker)"
+        >
           <Checkbox
             v-model="checked"
             class="mt-4 ml-4"
@@ -42,12 +47,14 @@
         <div class="flex flex-1 flex-col overflow-hidden">
           <div class="flex-1 overflow-hidden">
             <vxe-table
-              height="100%"
+              :height="height"
               border="none"
               ref="Table"
               :data="tableData"
               align="center"
               header-align="center"
+              :row-config="{ isHover: true }"
+              :scroll-y="{ enabled: true, gt: 100 }"
             >
               <vxe-column type="seq" title="序号" />
               <vxe-column title="部门">
@@ -140,26 +147,6 @@
               </vxe-column>
             </vxe-table>
           </div>
-          <div
-            class="flex h-[48px] w-full justify-center bg-(--vxe-ui-layout-background-color)"
-          >
-            <Pagination
-              v-model:current-page="page.currentPage"
-              :page-size="page.pageSize"
-              :pager-count="appStore.isMobile ? 5 : 7"
-              background
-              :size="appStore.isMobile ? 'small' : undefined"
-              :layout="
-                appStore.isMobile
-                  ? 'total,pager'
-                  : 'total,prev,pager,next,sizes'
-              "
-              :page-sizes="[10, 20, 30]"
-              :total="page.total"
-              @change="pageChange"
-              @size-change="pageSizeChange"
-            />
-          </div>
         </div>
       </div>
     </BaseDialog>
@@ -167,6 +154,7 @@
 </template>
 
 <script setup lang="ts">
+import { useElementSize } from '@vueuse/core'
 import { debounce } from 'lodash-es'
 import { VxeTableInstance } from 'vxe-table'
 
@@ -178,6 +166,9 @@ import { taskAnalysisReportByDeptApi } from '@/api/exam'
 import { QueryTypeEnum } from '@/api/exam/types'
 import { useAppStore, useExamStore } from '@/store'
 import eventbus from '@/utils/eventbus'
+
+const containerRef = ref<HTMLElement | null>(null)
+const { height } = useElementSize(containerRef)
 
 const Exam = useExamStore()
 const appStore = useAppStore()
@@ -255,6 +246,8 @@ const fetchData = async () => {
   const { status, info } = await taskAnalysisReportByDeptApi({
     examTaskId: examTaskId.value,
     deptIdList: deptIdList.value,
+    current: 1,
+    size: 10000,
   })
   if (status) {
     tableData.value = info as any[]
@@ -290,9 +283,7 @@ onBeforeUnmount(() => {
     display: none !important;
   }
   .right-footer {
-    button {
-      margin-right: 0 !important;
-    }
+    display: none !important;
   }
   .right-container {
     padding: 31px 64px;

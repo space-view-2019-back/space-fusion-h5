@@ -10,6 +10,17 @@ export const getUUID = (): string => {
   })
 }
 
+/**
+ * 由数字组成的随机id，返回类型为string
+ */
+export const getRandomId = (): string => {
+  let result = ''
+  for (let i = 0; i < 12; i++) {
+    result += Math.floor(Math.random() * 10)
+  }
+  return result
+}
+
 // 内容转化为文件下载
 // 地址下载,fileName暂无作用
 export const urlDownload = (url: string, fileName = '下载文件') => {

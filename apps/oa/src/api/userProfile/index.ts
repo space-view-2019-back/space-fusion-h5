@@ -60,6 +60,25 @@ export const userAwardDeleteApi = (id: string | number) => {
   return axios.postJson(`/space-fusion-basic/userAward/delete?id=${id}`, {})
 }
 
+// 批量导入员工证书
+export const userCertificateBatchImportApi = (file: any) => {
+  const formData = new FormData()
+  formData.append('file', file)
+
+  return axios.postFile<any>(
+    '/space-fusion-basic/userAward/importExcel',
+    formData
+  )
+}
+
+// 下载批量上传模版
+export const userCertificateBatchImportTemplateApi = () => {
+  return axios.postJson<any>(
+    '/space-fusion-basic/userAward/templateDownload',
+    {}
+  )
+}
+
 //  ------------------------------- 员工证书档案控制器 -------------------------------
 // 新增
 export interface UserCertificateSaveApi {
@@ -123,8 +142,26 @@ export const userCertificateDeleteApi = (id: string | number) => {
   )
 }
 
-//  ------------------------------- 合同管理档案控制器 -------------------------------
+// 批量导入员工证书
+export const CertificateBatchImportApi = (file: any) => {
+  const formData = new FormData()
+  formData.append('file', file)
 
+  return axios.postFile<any>(
+    '/space-fusion-basic/userCertificate/importExcel',
+    formData
+  )
+}
+
+// 下载批量上传模版
+export const CertificateBatchImportTemplateApi = () => {
+  return axios.postJson<any>(
+    '/space-fusion-basic/userCertificate/templateDownload',
+    {}
+  )
+}
+
+//  ------------------------------- 合同管理档案控制器 -------------------------------
 export interface UserContractSaveApi {
   id?: number | string
   userId: number | string
@@ -195,6 +232,25 @@ export type selectUserListRES = {
 export const getUserListAllApi = () => {
   return axios.post<selectUserListRES>(
     `/space-fusion-basic/user/userListAll`,
+    {}
+  )
+}
+
+// 批量导入员工证书
+export const userContractBatchImportApi = (file: any) => {
+  const formData = new FormData()
+  formData.append('file', file)
+
+  return axios.postFile<any>(
+    '/space-fusion-basic/userContract/importExcel',
+    formData
+  )
+}
+
+// 下载批量上传模版
+export const userContractBatchImportTemplateApi = () => {
+  return axios.postJson<any>(
+    '/space-fusion-basic/userContract/templateDownload',
     {}
   )
 }
