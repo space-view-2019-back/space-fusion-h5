@@ -51,13 +51,13 @@
           class="edit-button"
           @click="handleUpdate"
           type="primary"
-          v-if="!isUpdate && showEdit && !isMobile"
+          v-if="!isUpdate && showEdit && !isMobile && isShowUpdateBtn"
         >
           编辑
         </Button>
         <Button
           size="small"
-          v-else-if="showEdit && !isMobile"
+          v-else-if="showEdit && !isMobile && isShowUpdateBtn"
           class="edit-button"
           @click="handleSave"
           type="success"
@@ -115,6 +115,10 @@ const props = defineProps({
     type: String,
     default: '',
   },
+  isShowUpdateBtn: {
+    type: Boolean,
+    default: true,
+  },
 })
 
 const emit = defineEmits([
@@ -150,6 +154,10 @@ const showEdit = computed(() => {
 
 // 撤销按钮
 const showRevoke = computed(() => {
+  // 判断是否是创建人
+  if (props.processInfo.submitUser?.id != props.User.userInfo?.userId) {
+    return false
+  }
   //   if (!oldForm.value) return
   if (props.processInfo?.submitUser) {
     return (
@@ -257,6 +265,7 @@ const loading = ref(false)
 
 .actions-container {
   display: flex;
+  flex: 1;
   justify-content: flex-end;
 }
 

@@ -29,34 +29,84 @@
           :color="getColor(item.nodeStatus)"
         >
           <!-- 单人审批 -->
-          <div v-if="item.handleInfos.length == 1" class="full-height">
-            <div class="user-row">
+          <div v-if="item.handleInfos.length == 1" class="single-approval">
+            <div
+              class="single-approval-content"
+              :class="{ 'align-items-normal': item.handleInfos[0].description }"
+            >
               <Avatar
                 :src="item.handleInfos[0].key || item.handleInfos[0].avatar"
                 :label="
                   item.handleInfos[0].nickname || item.handleInfos[0].label
                 "
               />
-              <div class="user-info">
-                <div class="user-name">
+
+              <div class="single-approval-info">
+                <div class="single-approval-name">
                   {{
                     item.handleInfos[0].nickname || item.handleInfos[0].label
                   }}
+                  <span class="handleTime">
+                    {{ item.handleInfos[0].handleTime }}
+                  </span>
                 </div>
-                <div class="node-name">
+                <div class="single-approval-node">
                   {{ item.nodeName }}
+                </div>
+                <div
+                  class="single-approval-status"
+                  v-if="
+                    item.handleInfos[0].nodeStatus === ProcessStatus.COMPLETED
+                  "
+                >
+                  <span class="status-agreed">已同意</span>
+                  <span
+                    v-if="item.handleInfos[0].description"
+                    v-html="item.handleInfos[0].description"
+                  ></span>
+                </div>
+                <div
+                  class="single-approval-status"
+                  v-if="
+                    item.handleInfos[0].nodeStatus === ProcessStatus.REJECTED
+                  "
+                >
+                  <span class="status-rejected">已拒绝</span>
+                  <span v-if="item.handleInfos[0].description">
+                    ({{ item.handleInfos[0].description }})
+                  </span>
+                </div>
+                <div
+                  v-if="
+                    item.handleInfos[0].nodeStatus === ProcessStatus.IN_PROGRESS
+                  "
+                >
+                  <span class="status-processing">处理中</span>
+                  <Button
+                    @click="handleDing(item)"
+                    type="primary"
+                    :link="true"
+                    class="dd-send"
+                    v-if="
+                      processInfo.processStatus != ProcessStatus.REVOKED &&
+                      item.handleInfos[0].id != User.userInfo?.userId
+                    "
+                  >
+                    <svg-icon icon-class="DD" size="12px" color="#409eff" />
+                    <span class="dd-text">催一催</span>
+                  </Button>
                 </div>
               </div>
             </div>
           </div>
 
           <!-- 多人审批 -->
-          <div v-else-if="item.handleInfos.length > 1" class="full-height">
+          <div v-else-if="item.handleInfos.length > 1" class="multi-approval">
+            <!-- 表头 -->
             <div>
-              <!-- 表头 -->
-              <div class="user-row">
+              <div class="multi-approval-header">
                 <div
-                  class="users-avatar-container"
+                  class="multi-avatar-container"
                   v-if="item.handleInfos.length < 5"
                 >
                   <div v-for="user in item.handleInfos" :key="user.id">
@@ -68,7 +118,7 @@
                   </div>
                 </div>
 
-                <div class="users-avatar-container" v-else>
+                <div class="multi-avatar-container" v-else>
                   <div>
                     <Avatar
                       :src="
@@ -109,10 +159,10 @@
                 </div>
 
                 <div>
-                  <div class="user-name">
+                  <div class="multi-approval-title">
                     {{ item.handleInfos.length }}位参与人
                   </div>
-                  <div class="node-name">
+                  <div class="multi-approval-node">
                     {{ item.nodeName }}
                   </div>
                 </div>
@@ -120,20 +170,85 @@
             </div>
 
             <!-- 表体 -->
-            <div class="users-list">
+            <div class="multi-approval-body">
               <div
                 v-for="user in item.handleInfos"
                 :key="user.id"
-                class="user-list-item"
+                class="multi-user-item"
               >
-                <div class="full-height-items-center">
-                  <Avatar
-                    :src="user.key || user.avatar"
-                    :label="user.nickname || user.label"
-                  />
-                  <div class="user-name-container">
-                    <div class="user-name">
+                <div class="multi-user-content">
+                  <div class="multi-user-avatar">
+                    <Avatar
+                      :src="user.key || user.avatar"
+                      :label="user.nickname || user.label"
+                    />
+                  </div>
+                  <div class="multi-user-info">
+                    <div class="multi-user-name">
                       {{ user.nickname || user.label }}
+
+                      <span class="handleTime" v-if="user.handleTime">
+                        {{ user.handleTime }}
+                      </span>
+                    </div>
+                    <div class="multi-user-node">
+                      {{ user.nodeName }}
+                    </div>
+                    <div
+                      class="multi-user-status"
+                      v-if="
+                        (user.nodeStatus === ProcessStatus.COMPLETED &&
+                          item.nodeStatus != ProcessStatus.COMPLETED) ||
+                        user.nodeStatus == ProcessStatus.COMPLETED
+                      "
+                    >
+                      <span class="status-agreed">已同意</span>
+                      <span v-if="user.description">
+                        ({{ user.description }})
+                      </span>
+                    </div>
+                    <div
+                      class="multi-user-status"
+                      v-if="
+                        (user.nodeStatus === ProcessStatus.REJECTED &&
+                          item.nodeStatus != ProcessStatus.COMPLETED) ||
+                        user.nodeStatus == ProcessStatus.REJECTED
+                      "
+                    >
+                      <span class="status-rejected">已拒绝</span>
+                      <span v-if="user.description">
+                        ({{ user.description }})
+                      </span>
+                    </div>
+                    <div
+                      v-if="
+                        user.nodeStatus === ProcessStatus.IN_PROGRESS &&
+                        item.nodeStatus != ProcessStatus.COMPLETED &&
+                        item.nodeStatus != ProcessStatus.REJECTED
+                      "
+                    >
+                      <div class="processing-indicator"></div>
+                      <div class="dd-button-container">
+                        <Button
+                          @click="handleDing(user)"
+                          type="primary"
+                          :link="true"
+                          class="dd-send"
+                          v-if="
+                            processInfo.processStatus !=
+                              ProcessStatus.REVOKED &&
+                            user.id != User.userInfo?.userId &&
+                            item.nodeStatus != ProcessStatus.COMPLETED
+                          "
+                        >
+                          <svg-icon
+                            icon-class="DD"
+                            size="12px"
+                            color="#409eff"
+                          />
+                          <span class="dd-text">催一催</span>
+                        </Button>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -142,12 +257,12 @@
           </div>
 
           <!-- 空审批 -->
-          <div v-else-if="!item.handleInfos.length" class="full-height">
-            <div class="user-row">
+          <div v-else-if="!item.handleInfos.length" class="empty-approval">
+            <div class="empty-approval-content">
               <div class="empty-avatar"></div>
-              <div class="user-info">
-                <div class="user-name">- -</div>
-                <div class="node-name">
+              <div class="empty-approval-info">
+                <div class="empty-approval-name">- -</div>
+                <div class="empty-approval-node">
                   {{ item.nodeName }}
                 </div>
               </div>
@@ -187,7 +302,8 @@ import Avatar from './Avatar.vue'
 
 const props = withDefaults(
   defineProps<{
-    templateList: any[]
+    processInfo: any // 审批详情对象
+    templateList: any[] // 审批详情 - 流程节点
     visible: boolean
     hideType?: number | undefined | string | boolean
     isMobile: boolean
@@ -197,6 +313,7 @@ const props = withDefaults(
   }>(),
   {
     templateList: () => [],
+    processInfo: () => ({}),
     visible: false,
     hideType: 0,
     isMobile: false,
@@ -218,7 +335,7 @@ const _templateList = computed(() => {
   return props.templateList.filter((item) => item.handleInfos.length)
 })
 
-const emit = defineEmits(['cancel', 'confirm'])
+const emit = defineEmits(['cancel', 'confirm', 'ding'])
 
 const form = ref({
   department: '',
@@ -242,6 +359,10 @@ const rules = ref({
 
 const handleCancel = () => {
   emit('cancel')
+}
+
+const handleDing = (item: any) => {
+  emit('ding', item)
 }
 
 const handleConfirm = () => {
@@ -279,31 +400,47 @@ const getColor = (nodeStatus: number) => {
   padding: 10px;
 }
 
-.full-height {
+/* 单人审批样式 */
+.single-approval {
   height: 100%;
 }
 
-.user-row {
+.single-approval-content {
   display: flex;
   height: 100%;
   align-items: center;
 }
 
-.user-info {
+.single-approval-info {
   margin-left: 10px;
   flex: 1;
 }
 
-.user-name {
+.single-approval-name {
   color: var(--text-regular);
 }
 
-.node-name {
+.single-approval-node {
   font-size: 12px;
-  color: #6b7280; /* gray-500 */
+  color: #6b7280;
 }
 
-.users-avatar-container {
+.single-approval-status {
+  font-size: 12px;
+  color: var(--text-placeholder);
+}
+
+/* 多人审批样式 */
+.multi-approval {
+  height: 100%;
+}
+
+.multi-approval-header {
+  display: flex;
+  align-items: center;
+}
+
+.multi-avatar-container {
   margin-right: 10px;
   display: flex;
   height: 40px;
@@ -322,7 +459,16 @@ const getColor = (nodeStatus: number) => {
   justify-content: center;
 }
 
-.users-list {
+.multi-approval-title {
+  color: var(--text-regular);
+}
+
+.multi-approval-node {
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.multi-approval-body {
   margin-top: 20px;
   display: flex;
   flex-wrap: wrap;
@@ -330,30 +476,134 @@ const getColor = (nodeStatus: number) => {
   padding-left: 50px;
 }
 
-.user-list-item {
+.multi-user-item {
   margin-bottom: 20px;
-  height: 40px;
 }
 
-.full-height-items-center {
+.multi-user-content {
+  position: relative;
   height: 100%;
   align-items: center;
+  text-align: center;
 }
 
-.user-name-container {
+.multi-user-avatar {
+  position: relative;
+}
+
+.multi-user-info {
   flex: 1;
+}
+
+.multi-user-name {
   text-align: center;
+  color: var(--text-regular);
+}
+
+.multi-user-node {
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.multi-user-status {
+  font-size: 12px;
+  color: var(--text-placeholder);
+}
+
+.processing-indicator {
+  position: absolute;
+  top: -5px;
+  right: 0;
+  z-index: 1;
+  height: 10px;
+  width: 10px;
+  border-radius: 50%;
+  background-color: #e6a23c;
+}
+
+.dd-button-container {
+  display: flex;
+  justify-content: center;
+}
+
+/* 空审批样式 */
+.empty-approval {
+  height: 100%;
+}
+
+.empty-approval-content {
+  display: flex;
+  height: 100%;
+  align-items: center;
 }
 
 .empty-avatar {
   height: 40px;
   width: 40px;
   border-radius: 4px;
-  background-color: #e5e7eb; /* gray-200 */
+  background-color: #e5e7eb;
 }
 
+.empty-approval-info {
+  margin-left: 10px;
+  flex: 1;
+}
+
+.empty-approval-name {
+  color: var(--text-regular);
+}
+
+.empty-approval-node {
+  font-size: 12px;
+  color: #6b7280;
+}
+
+/* 状态样式 */
+.status-agreed {
+  color: #67c23a;
+  margin-right: 5px;
+}
+
+.status-rejected {
+  color: #f56c6c;
+}
+
+.status-processing {
+  color: #e6a23c;
+}
+
+/* 按钮样式 */
 .button-container {
   display: flex;
   justify-content: flex-end;
+}
+
+.dd-send {
+  margin-top: 0;
+  margin-left: 10px;
+  padding: 0 !important;
+}
+
+.dd-text {
+  font-size: 12px;
+}
+
+.handleTime {
+  margin-left: 5px;
+  color: var(--text-placeholder);
+}
+
+.dd-send {
+  &:hover {
+    :deep(use) {
+      fill: #2a598a;
+    }
+  }
+}
+.description {
+  margin-left: 5px;
+}
+.align-items-normal {
+  align-items: normal !important;
 }
 </style>

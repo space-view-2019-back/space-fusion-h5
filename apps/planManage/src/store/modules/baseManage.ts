@@ -104,6 +104,20 @@ export const useBaseStore = defineStore('base', () => {
   const modelList = ref([])
   const setModelList = (data: any) => {
     modelList.value = data
+    setModelListMap(data)
+  }
+
+  const modelListMap = ref<{ [key: string]: any }>({})
+  const setModelListMap = (data: any) => {
+    data.forEach((i: any) => {
+      modelListMap.value[i.value] = i.label
+    })
+  }
+
+  // 父节点选项
+  const parentNodeList = ref([])
+  const setParentNodeList = (data: any) => {
+    parentNodeList.value = data
   }
 
   return {
@@ -122,6 +136,9 @@ export const useBaseStore = defineStore('base', () => {
     userListAllMap,
     modelList,
     setModelList,
+    modelListMap,
+    parentNodeList,
+    setParentNodeList,
   }
 })
 

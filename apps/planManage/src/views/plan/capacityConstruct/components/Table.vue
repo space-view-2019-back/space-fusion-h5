@@ -23,7 +23,7 @@
         </template>
       </vxe-column>
       <vxe-column field="useAccount" title="计划内容" min-width="120" />
-      <vxe-column title="完成形式" min-width="120"></vxe-column>
+      <vxe-column title="完成形式" min-width="120" />
       <vxe-column
         field="launchOutFactoryTime"
         title="责任人"
@@ -41,13 +41,13 @@
         title="计划结束时间"
         min-width="100"
         fixed="right"
-      ></vxe-column>
+      />
       <vxe-column
         field="applyInfoList"
         title="完成校对人"
         min-width="220"
         fixed="right"
-      ></vxe-column>
+      />
       <vxe-column field="operate" title="操作" min-width="100" fixed="right">
         <template #default="{ row }">
           <div>
@@ -65,7 +65,7 @@
       showType="add"
       :FormComponent="CapacityConstructForm"
       :planType="PlanTypeNode.AEROSPACE"
-    ></ContractDialog>
+    />
   </div>
 </template>
 
@@ -73,6 +73,7 @@
 import { showApplyDetailApi } from '@planManage/api/model/index'
 import CompleteDialog from '@planManage/components/CompleteDialog.vue'
 import ScrollBox from '@planManage/components/ScrollBox.vue'
+import { PlanTypeNode } from '@planManage/enums/index'
 import { useBaseData } from '@planManage/store/modules/base'
 import EventBus from '@planManage/utils/eventbus'
 import ContractDialog from '@planManage/views/plan/contract/components/ContractDialog.vue'
@@ -97,7 +98,6 @@ import {
   UserSelect,
 } from '@monorepo/ui'
 
-import { PlanTypeNode } from '../../enum'
 import CapacityConstructForm from './CapacityConstructForm.vue'
 
 const emit = defineEmits(['showInfo'])

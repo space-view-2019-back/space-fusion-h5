@@ -5,19 +5,14 @@
     :color="activity.color || props.color"
     :size="activity.size"
     :hollow="activity.hollow"
-    :timestamp="activity.timestamp"
   >
     <slot></slot>
-    <template #dot>
-      <slot name="dot"></slot>
-    </template>
   </el-timeline-item>
 </template>
 
 <script lang="ts" setup>
 import { MoreFilled } from '@element-plus/icons-vue'
 
-import { ElTimelineItem } from 'element-plus'
 import type { TimelineItemProps } from 'element-plus'
 
 interface ActivityType extends Partial<TimelineItemProps> {
@@ -39,7 +34,7 @@ const props = withDefaults(
   }>(),
   {
     activity: () => ({
-      content: 'Custom icon',
+      content: '',
       timestamp: '2018-04-12 20:46',
       size: 'large',
       type: 'primary',

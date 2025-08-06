@@ -8,7 +8,6 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
 
-import { deptListApi } from '@/api/sat-basic/dept'
 import { getUserListAllApi, getUserSelectList } from '@/api/sat-basic/UserModel'
 import { useBaseStore } from '@/store/modules/baseManage'
 

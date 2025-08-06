@@ -56,6 +56,7 @@
               time-format="HH:mm"
               clearable
               :disabled="isDisabled"
+              :input-full-width="true"
             />
 
             <CustomFormItem

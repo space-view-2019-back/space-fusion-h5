@@ -68,7 +68,11 @@
           <slot :name="currentTab?.name || 'default'"></slot>
         </div>
         <div class="right-footer">
-          <el-button v-if="showCloseBtn" @click="closeBtn">
+          <el-button
+            v-if="showCloseBtn"
+            @click="closeBtn"
+            :type="showCloseType"
+          >
             {{ closeBtnText }}
           </el-button>
           <el-button
@@ -112,6 +116,7 @@ interface Props {
   isShowRightClose?: boolean
   submitLoading?: boolean
   showCloseBtn?: boolean
+  showCloseType?: any
   closeBtnText?: string
   closeBtn?: () => void
   showSubmitBtn?: boolean

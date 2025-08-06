@@ -24,3 +24,8 @@ export const deptListApi = () => {
 export const deptDelete = (id: number) => {
   return axios.post<deptRES>(`${baseUrl}/dept/remove?dataId=${id}`, {})
 }
+
+// 获取部门根列表
+export const deptRootListApi = () => {
+  return axios.post<deptListRES[]>(`${baseUrl}/dept/rootList`, {})
+}

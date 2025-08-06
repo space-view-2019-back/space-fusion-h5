@@ -9,7 +9,7 @@ import { getToken } from '@monorepo/auth'
 import { isMobileDevice } from '@monorepo/utils'
 
 import { getModelListApi } from '@/api/contract'
-import { deptListApi } from '@/api/sat-basic/dept'
+import { deptRootListApi } from '@/api/sat-basic/dept'
 import { getUserListAllApi, getUserSelectList } from '@/api/sat-basic/UserModel'
 import { useBaseStore } from '@/store/modules/baseManage'
 import { useThemeStore } from '@/store/modules/theme'
@@ -45,7 +45,7 @@ const userSelectList = async () => {
  * 获取部门列表
  */
 const getDeptList = async () => {
-  const res = await deptListApi()
+  const res = await deptRootListApi()
   if (res.status) {
     Base.setDeptList(res.info)
   }
@@ -106,4 +106,41 @@ onMounted(() => {
 })
 </script>
 
-<style lang="scss"></style>
+<style lang="scss" scoped>
+:deep(.add-btn) {
+  color: var(--text-regular);
+  background-color: var(--info-color);
+}
+
+:deep(.dialog-form-item) {
+  padding-top: 0 !important;
+  &::after {
+    display: none !important;
+  }
+}
+
+:deep(.model-code),
+:deep(.custom-tag-success) {
+  border: 1px solid var(--success-8);
+  color: var(--success);
+  background-color: var(--success-9);
+}
+
+:deep(.custom-tag-primary) {
+  border: 1px solid var(--primary-8);
+  color: var(--el-color-primary);
+  background-color: var(--primary-9);
+}
+
+:deep(.custom-tag-danger) {
+  border: 1px solid var(--danger-8);
+  color: var(--danger);
+  background-color: var(--danger-9);
+}
+
+:deep(.custom-tag-warning) {
+  border: 1px solid var(--warning-8);
+  color: var(--warning);
+  background-color: var(--warning-9);
+}
+</style>

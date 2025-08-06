@@ -2,11 +2,18 @@
   <div>
     <BaseDialog
       v-model:visible="_visible"
-      :showFullScreen="true"
-      :isFullScreen="false"
+      :showFullScreen="false"
+      :isFullScreen="true"
+      showCloseType="danger"
+      :showCloseBtn="Boolean(form.id)"
       destroy-on-close
-      customClass="classify-dialog"
+      :customClass="
+        Boolean(form.id) ? 'classify-dialog space-between' : 'classify-dialog'
+      "
       @confirm="handleSubmit"
+      closeBtnText="删除"
+      :closeBtn="deleteRow"
+      submit-text="保存提交"
       :loading="loading"
     >
       <template #right-header>
@@ -16,8 +23,18 @@
           </div>
         </div>
       </template>
-      <div class="mt-[12px] h-[calc(100%-20px)]" ref="container">
-        <div class="flex items-center justify-between"></div>
+      <div
+        class="mx-auto mt-[12px] h-[calc(100%-20px)] max-w-[930px]"
+        ref="container"
+      >
+        <div
+          class="flex items-center pl-[10px] font-bold text-(--text-primary)"
+        >
+          <span
+            class="mr-[8px] h-[8px] w-[8px] rounded-full bg-(--primary-color)"
+          ></span>
+          基本信息
+        </div>
 
         <div class="mt-[12px]">
           <Form
@@ -27,199 +44,153 @@
             label-width="200px"
             label-position="left"
             v-auto-animate
+            :scrollToError="true"
+            :scroll-into-view-options="{
+              block: 'center',
+              behavior: 'smooth',
+            }"
             :autoItemWidth="true"
             require-asterisk-position="left"
             class="h-full pb-[30px] pl-[20px]"
           >
-            <div class="mb-[12px] font-bold">基本信息</div>
-            <div class="flex w-full flex-wrap gap-[12px]">
-              <div
-                class="flex-1"
-                :style="{ minWidth: `${minWidth}px` }"
-                :class="appStore.isMobile ? '!max-w-full' : '!max-w-1/2'"
-              >
-                <CustomFormItem
-                  v-model="form.name"
-                  showType="dialog"
-                  prop="name"
-                  form-type="input"
-                  label-position="top"
-                  label="型号名称"
-                  placeholder="请输入型号名称"
-                  required
-                  :inputFullWidth="true"
-                />
-              </div>
-              <div
-                class="flex-1"
-                :style="{ minWidth: `${minWidth}px` }"
-                :class="appStore.isMobile ? '!max-w-full' : '!max-w-1/2'"
-              >
-                <CustomFormItem
-                  v-model="form.code"
-                  showType="dialog"
-                  prop="code"
-                  form-type="input"
-                  label-position="top"
-                  label="型号代号"
-                  placeholder="请输入型号代号"
-                  required
-                  :inputFullWidth="true"
-                />
-              </div>
+            <!-- <div class="mb-[12px] font-bold">基本信息</div> -->
+            <CustomFormItem
+              v-model="form.name"
+              showType="dialog"
+              prop="name"
+              form-type="input"
+              label-position="top"
+              label="型号名称"
+              placeholder="请输入型号名称"
+              required
+              :inputFullWidth="true"
+            />
 
-              <div
-                class="flex-1"
-                :style="{ minWidth: `${minWidth}px` }"
-                :class="appStore.isMobile ? '!max-w-full' : '!max-w-1/2'"
-              >
-                <CustomFormItem
-                  v-model="form.type"
-                  showType="dialog"
-                  prop="type"
-                  form-type="select"
-                  label-position="top"
-                  label="型号类别"
-                  :inputFullWidth="true"
-                  :options="[
-                    {
-                      label: '宇航',
-                      value: '宇航',
-                    },
-                    {
-                      label: '研发',
-                      value: '研发',
-                    },
-                  ]"
-                  placeholder="请选择型号类别"
-                  required
-                />
-              </div>
+            <CustomFormItem
+              v-model="form.code"
+              showType="dialog"
+              prop="code"
+              form-type="input"
+              label-position="top"
+              label="型号代号"
+              placeholder="请输入型号代号"
+              required
+              :inputFullWidth="true"
+            />
 
-              <div
-                class="flex-1"
-                :style="{ minWidth: `${minWidth}px` }"
-                :class="appStore.isMobile ? '!max-w-full' : '!max-w-1/2'"
-              >
-                <CustomFormItem
-                  v-model="form.satelliteCount"
-                  showType="dialog"
-                  prop="satelliteCount"
-                  form-type="inputNumber"
-                  label-position="top"
-                  label="卫星数量"
-                  :min="0"
-                  :max="999"
-                  placeholder="请输入卫星数量"
-                  required
-                  :inputFullWidth="true"
-                />
-              </div>
+            <CustomFormItem
+              v-model="form.type"
+              showType="dialog"
+              prop="type"
+              form-type="select"
+              label-position="top"
+              label="型号类别"
+              :inputFullWidth="true"
+              :options="[
+                {
+                  label: '宇航',
+                  value: '宇航',
+                },
+                {
+                  label: '研发',
+                  value: '研发',
+                },
+              ]"
+              placeholder="请选择型号类别"
+              required
+            />
 
-              <div
-                class="flex-1"
-                :style="{ minWidth: `${minWidth}px` }"
-                :class="appStore.isMobile ? '!max-w-full' : '!max-w-1/2'"
-              >
-                <CustomFormItem
-                  v-model="form.useAccount"
-                  showType="dialog"
-                  prop="useAccount"
-                  form-type="userSelect"
-                  label-position="top"
-                  label="责任人"
-                  :options="Base.userSelect"
-                  placeholder="请选择责任人"
-                  :user-nickname-map="Base.userNicknameMap"
-                  required
-                  :inputFullWidth="true"
-                />
-              </div>
+            <CustomFormItem
+              v-model="form.useAccount"
+              showType="dialog"
+              prop="useAccount"
+              form-type="userSelect"
+              label="责任人"
+              :options="Base.userSelect"
+              placeholder="请选择责任人"
+              :user-nickname-map="Base.userNicknameMap"
+              required
+              :inputFullWidth="true"
+            />
 
-              <div
-                class="flex-1"
-                :style="{ minWidth: `${minWidth}px` }"
-                :class="appStore.isMobile ? '!max-w-full' : '!max-w-1/2'"
-              >
-                <CustomFormItem
-                  v-model="form.projectUserId"
-                  showType="dialog"
-                  prop="projectUserId"
-                  form-type="userSelect"
-                  label-position="top"
-                  label="项目经理"
-                  :options="Base.userSelect"
-                  placeholder="请选择项目经理"
-                  :user-nickname-map="Base.userNicknameMap"
-                  required
-                  :inputFullWidth="true"
-                />
-              </div>
+            <CustomFormItem
+              v-model="form.projectUserId"
+              showType="dialog"
+              prop="projectUserId"
+              form-type="userSelect"
+              label="项目经理"
+              :options="Base.userSelect"
+              placeholder="请选择项目经理"
+              :user-nickname-map="Base.userNicknameMap"
+              required
+              :inputFullWidth="true"
+            />
 
-              <div
-                class="flex-1"
-                :style="{ minWidth: `${minWidth}px` }"
-                :class="appStore.isMobile ? '!max-w-full' : '!max-w-1/2'"
-              >
-                <CustomFormItem
-                  v-model="form.runDate"
-                  showType="dialog"
-                  prop="runDate"
-                  form-type="datePicker"
-                  label-position="top"
-                  label="启动时间"
-                  value-format="YYYY-MM-DD"
-                  format="YYYY-MM-DD"
-                  placeholder="请选择启动时间"
-                  required
-                  :inputFullWidth="true"
-                />
-              </div>
+            <CustomFormItem
+              v-model="form.satelliteCount"
+              showType="dialog"
+              prop="satelliteCount"
+              form-type="inputNumber"
+              label="卫星数量"
+              :min="0"
+              :max="999"
+              placeholder="请输入卫星数量"
+              required
+            />
 
-              <div
-                class="flex-1"
-                :style="{ minWidth: `${minWidth}px` }"
-                :class="appStore.isMobile ? '!max-w-full' : '!max-w-1/2'"
-              >
-                <CustomFormItem
-                  v-model="form.outFactoryDate"
-                  showType="dialog"
-                  prop="outFactoryDate"
-                  form-type="datePicker"
-                  label-position="top"
-                  label="计划出厂时间"
-                  value-format="YYYY-MM-DD"
-                  format="YYYY-MM-DD"
-                  placeholder="请选择计划出厂时间"
-                  required
-                  :inputFullWidth="true"
-                />
-              </div>
+            <CustomFormItem
+              v-model="form.spaceWeight"
+              showType="dialog"
+              prop="spaceWeight"
+              form-type="inputNumber"
+              label="航天器重量（KG）"
+              placeholder="请输入航天器重量"
+              :min="0"
+              :max="999999999"
+              required
+            />
 
-              <div
-                class="flex-1"
-                :style="{ minWidth: `${minWidth}px` }"
-                :class="appStore.isMobile ? '!max-w-full' : '!max-w-1/2'"
-              >
-                <CustomFormItem
-                  v-model="form.spaceWeight"
-                  showType="dialog"
-                  prop="spaceWeight"
-                  form-type="inputNumber"
-                  label-position="top"
-                  label="航天器重量（KG）"
-                  placeholder="请输入航天器重量"
-                  :min="0"
-                  :max="999999999"
-                  required
-                  :inputFullWidth="true"
-                />
-              </div>
-            </div>
+            <CustomFormItem
+              v-model="form.runDate"
+              showType="dialog"
+              prop="runDate"
+              form-type="datePicker"
+              label-position="top"
+              label="启动时间"
+              value-format="YYYY-MM-DD"
+              format="YYYY-MM-DD"
+              placeholder="请选择启动时间"
+              required
+              :inputFullWidth="true"
+            />
+
+            <CustomFormItem
+              v-model="form.outFactoryDate"
+              showType="dialog"
+              prop="outFactoryDate"
+              form-type="datePicker"
+              label-position="top"
+              label="计划出厂时间"
+              value-format="YYYY-MM-DD"
+              format="YYYY-MM-DD"
+              placeholder="请选择计划出厂时间"
+              required
+              :inputFullWidth="true"
+            />
           </Form>
         </div>
       </div>
     </BaseDialog>
+
+    <ConfirmDialog
+      v-model:visible="deleteDialogVisible"
+      :confirm-text="`确定`"
+      :title="`确定删除吗？`"
+      :confirm-type="`danger`"
+      @confirm="deleteConfirm"
+      :loading="deleteLoading"
+      append-to-body
+    />
   </div>
 </template>
 
@@ -239,10 +210,18 @@ import {
 import { ElMessage, FormInstance } from 'element-plus'
 
 import { SvgIcon } from '@monorepo/svgIcon'
-import { BaseDialog, Button, CustomFormItem, Form, Input } from '@monorepo/ui'
+import {
+  BaseDialog,
+  Button,
+  ConfirmDialog,
+  CustomFormItem,
+  Form,
+  Input,
+} from '@monorepo/ui'
 
 import { saveBasicInfoApi, SaveBasicInfoApiData } from '@/api/model/index2'
 import { getModelListApiRES } from '@/api/model/index2'
+import { removeModelApi } from '@/api/model/index2'
 import { useAppStore } from '@/store/modules/app'
 import { useBaseStore } from '@/store/modules/baseManage'
 import eventbus from '@/utils/eventbus'
@@ -287,6 +266,9 @@ const rules = ref({
   runDate: [{ required: true, message: '请选择启动时间', trigger: 'blur' }],
   outFactoryDate: [
     { required: true, message: '请选择计划出厂时间', trigger: 'blur' },
+  ],
+  spaceWeight: [
+    { required: true, message: '请输入航天器重量', trigger: 'blur' },
   ],
 })
 
@@ -360,6 +342,29 @@ const handleSubmit = () => {
     }
   })
 }
+
+const deleteDialogVisible = ref(false)
+const deleteData = ref<getModelListApiRES>()
+const deleteRow = () => {
+  deleteDialogVisible.value = true
+}
+
+const deleteLoading = ref(false)
+const deleteConfirm = async () => {
+  if (!form.value?.id) return
+  try {
+    deleteLoading.value = true
+    const res = await removeModelApi(form.value?.id)
+    if (res.status) {
+      eventbus.$emit('refreshModelList')
+      deleteDialogVisible.value = false
+    }
+  } catch (error) {
+    console.log(error)
+  } finally {
+    deleteLoading.value = false
+  }
+}
 </script>
 
 <style scoped lang="scss">
@@ -369,7 +374,17 @@ const handleSubmit = () => {
   }
   .right-footer {
     button {
+      width: 129px !important;
       margin-right: 0 !important;
+      background-color: var(--primary-color) !important;
+
+      &.el-button--danger {
+        background-color: #f56c6c !important;
+      }
+
+      &:hover {
+        background-color: var(--primary-color) !important;
+      }
     }
   }
   .right-container {
@@ -391,7 +406,7 @@ const handleSubmit = () => {
 
     .vxe-cell {
       .el-tag--success {
-        color: var(--success-color) !important;
+        color: var(--success) !important;
         border: 1px solid var(--tag-border-success) !important;
       }
     }
@@ -445,6 +460,32 @@ const handleSubmit = () => {
   }
   .vxe-table--scroll-y-virtual {
     display: none;
+  }
+}
+</style>
+
+<style lang="scss">
+#app {
+  .custom-dialog {
+    &.space-between {
+      .right-footer {
+        justify-content: space-between;
+      }
+    }
+  }
+  .right-footer {
+    display: flex;
+
+    .el-button {
+      &:hover {
+        background-color: #3375b9 !important;
+      }
+      &.el-button--danger {
+        &:hover {
+          background-color: #b25252 !important;
+        }
+      }
+    }
   }
 }
 </style>

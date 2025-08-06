@@ -6,10 +6,11 @@
       :isFullScreen="false"
       destroy-on-close
       customClass="classify-dialog"
+      @confirm="handConfirm"
     >
       <template #right-header>
         <div class="flex-1">
-          <div class="text-xl font-bold text-(--text-primary)">分类管理</div>
+          <div class="text-xl font-bold text-(--text-primary)">完成</div>
         </div>
       </template>
       <div class="mt-[12px] h-[calc(100%-20px)]" ref="container">
@@ -22,6 +23,7 @@
             label-position="left"
             v-auto-animate
             :autoItemWidth="true"
+            :scroll-to-error="true"
             require-asterisk-position="left"
             class="h-full w-full pb-[30px] pl-[20px]"
           >
@@ -30,57 +32,109 @@
               showType="dialog"
               prop="runDate"
               form-type="datePicker"
+              type="datePicker"
               label-position="top"
-              label="启动时间"
+              label="实际开始时间"
               value-format="YYYY-MM-DD"
               format="YYYY-MM-DD"
-              placeholder="请选择启动时间"
+              placeholder="请选择实际开始时间"
               :inputFullWidth="true"
               required
             />
 
             <CustomFormItem
-              v-model="form.runDate"
+              v-if="isOverEndTime"
+              v-model="form.delayType"
               showType="dialog"
-              prop="runDate"
+              prop="delayType"
               form-type="select"
               label-position="top"
-              label="原因分类"
-              placeholder="请选择原因分类"
+              label="推迟原因"
+              placeholder="请选择推迟原因"
               :inputFullWidth="true"
-              :options="[
-                {
-                  label: '宇航',
-                  value: '1',
-                },
-              ]"
+              :options="DelayReasonOptions"
               required
             />
 
             <CustomFormItem
-              v-model="form.runDate"
+              v-if="isOverEndTime"
+              v-model="form.delayDesc"
               showType="dialog"
-              prop="runDate"
-              type="textarea"
-              form-type="input"
-              :autosize="{ minRows: 4, maxRows: 12 }"
+              prop="delayDesc"
+              form-type=""
               label-position="top"
-              label="状态描述"
-              placeholder="请选择状态描述"
+              label="备注"
+              placeholder="备注"
               :inputFullWidth="true"
               required
-            />
+            >
+              <Vditor
+                :save="save"
+                :height="300"
+                :theme="themeStore.theme"
+                v-model="form.delayDesc"
+              />
+            </CustomFormItem>
+
+            <!-- 文件上传 -->
+            <!-- <CustomFormItem
+              v-model="form.fileList"
+              showType="dialog"
+              prop="fileList"
+              form-type=""
+              label-position="top"
+              label="成果文件"
+              :inputFullWidth="true"
+              required
+            >
+              <div class="w-full">
+                <UploadList v-model:file-list="form.fileList" />
+              </div>
+            </CustomFormItem> -->
           </Form>
         </div>
 
         <div class="mt-[12px]"></div>
       </div>
     </BaseDialog>
+
+    <!-- 提交流程确认 -->
+    <Dialog
+      v-model:visible="visibleExamineProcess"
+      modal
+      title="提交"
+      description=" "
+      submit-text="确认"
+      width="30%"
+    >
+      <div>
+        <ExamineProcess
+          :templateList="ProcessInfo.processNodeList"
+          :visible="true"
+          class="dialog-examine-process"
+          :User="userStore"
+          :isMobile="false"
+          @cancel="visibleExamineProcess = false"
+          @confirm="confirm"
+          :class="[loading ? 'use-vxe-loading' : '']"
+        />
+      </div>
+    </Dialog>
   </div>
 </template>
 
 <script setup lang="ts">
 import { Search } from '@element-plus/icons-vue'
+import { getSendDetailApi } from '@oa/api/oa-official-manage/documentManage'
+import {
+  fileRemoteUploadApi,
+  getProcessNodeApi,
+  getSystemTimeApi,
+  planCompleteApi,
+} from '@planManage/api/contract'
+import { getProcessNodeRES } from '@planManage/api/contract/types'
+import { useBaseStore } from '@planManage/store/modules/baseManage'
+import { useUserStore } from '@planManage/store/modules/user'
 import { useElementSize } from '@vueuse/core'
 
 import {
@@ -92,70 +146,189 @@ import {
   watch,
 } from 'vue'
 
-import { ElMessage } from 'element-plus'
+import { ElMessage, FormInstance } from 'element-plus'
 
-import { BaseDialog, Button, CustomFormItem, Form, Input } from '@monorepo/ui'
+import {
+  BaseDialog,
+  Button,
+  CustomFormItem,
+  Dialog,
+  ExamineProcess,
+  Form,
+  Input,
+  UploadList,
+  Vditor,
+} from '@monorepo/ui'
 
+import { DelayReasonOptions } from '@/enums'
+import { useAppStore, useThemeStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 
 const container = ref<HTMLDivElement>()
-const { height } = useElementSize(container)
 
 const props = withDefaults(
   defineProps<{
     visible: boolean
+    planType: number | string
   }>(),
-  {}
+  {
+    planType: '1',
+  }
 )
+
+const appStore = useAppStore()
+const baseStore = useBaseStore()
 
 const emit = defineEmits<{
   (e: 'update:visible', visible: boolean): void
+  (e: 'refresh'): void
 }>()
 
 const _visible = ref(props.visible)
 watch(_visible, (newVal) => {
   emit('update:visible', newVal)
+  if (!newVal) {
+    form.value = {
+      id: 0,
+      runDate: '',
+      delayType: '',
+      delayDesc: '',
+      fileList: [],
+      processId: '',
+      endDate: '',
+    }
+    isOverEndTime.value = false
+  }
 })
 
 watch([() => props.visible], () => {
   _visible.value = props.visible
 })
 
+const userStore = useUserStore()
+const themeStore = useThemeStore()
+
 const form = ref({
   id: 0,
-  name: '',
-  code: '',
-  type: '',
-  satelliteCount: 0,
-  useAccount: '',
   runDate: '',
-  outFactoryDate: '',
-  projectUserId: '',
-  spaceWeight: 0,
+  delayType: '',
+  delayDesc: '',
+  fileList: [],
+  processId: '',
+  endDate: '',
 })
 
 const rules = ref({
-  name: [{ required: true, message: '请输入型号名称', trigger: 'blur' }],
-  code: [{ required: true, message: '请输入型号代号', trigger: 'blur' }],
-  type: [{ required: true, message: '请选择型号类别', trigger: 'blur' }],
-  satelliteCount: [
-    { required: true, message: '请输入卫星数量', trigger: 'blur' },
-  ],
-  useAccount: [{ required: true, message: '请选择使用用户', trigger: 'blur' }],
-  projectUserId: [
-    { required: true, message: '请选择项目经理', trigger: 'blur' },
-  ],
-  runDate: [{ required: true, message: '请选择启动时间', trigger: 'blur' }],
-  outFactoryDate: [
-    { required: true, message: '请选择计划出厂时间', trigger: 'blur' },
-  ],
+  runDate: [{ required: true, message: '请选择实际开始时间', trigger: 'blur' }],
+  delayType: [{ required: true, message: '请选择推迟原因', trigger: 'blur' }],
+  delayDesc: [{ required: true, message: '请输入推迟原因', trigger: 'blur' }],
 })
 
+// 判断是否超出结束时间
+const isOverEndTime = ref(false)
+const getSystemTime = async () => {
+  const res = await getSystemTimeApi()
+  const systemTime = res.info as string
+  const endDate = new Date(form.value.endDate).getTime() / 1000
+  if (Number(systemTime) > endDate) {
+    isOverEndTime.value = true
+    ElMessage.warning('超出结束时间')
+  }
+}
+
+const currentRow = ref()
 onMounted(() => {
-  eventbus.$on('showCompleteDialog', () => {
+  eventbus.$on('showCompleteDialog', (row: any) => {
     _visible.value = true
+    form.value.id = row.id
+    form.value.processId = row.processId
+    form.value.endDate = row.endDate
+    currentRow.value = row
+    getProcessInfo()
+    getSystemTime()
   })
 })
+
+onBeforeUnmount(() => {
+  eventbus.$off('showCompleteDialog')
+})
+
+const getProcessInfo = async () => {
+  if (!form.value.processId) {
+    return
+  }
+  const res = await getProcessNodeApi({
+    templateType: '3',
+    systemId: appStore.systemId,
+    subTemplateType: `3${props.planType}5`,
+  })
+  // @ts-ignore
+  ProcessInfo.value.processNodeList = res.info
+
+  // 判断最后一个节点类型是否为 6
+  const lastNode =
+    ProcessInfo.value.processNodeList[
+      ProcessInfo.value.processNodeList.length - 1
+    ]
+  if (lastNode.nodeType === 6) {
+    const user = baseStore.userMap[currentRow.value.completionApproveId]
+    console.log(user, 'user')
+
+    lastNode.handleInfos = [
+      // @ts-ignore
+      {
+        avatar: user.key,
+        id: user.value,
+        nickname: user.label,
+        rootDeptId: user.key1,
+      },
+    ]
+  }
+}
+
+const formRef = ref<FormInstance>()
+
+const ProcessInfo = ref<{ processNodeList: getProcessNodeRES[] }>({
+  processNodeList: [],
+})
+
+const visibleExamineProcess = ref(false)
+const handConfirm = async () => {
+  formRef.value?.validate((valid) => {
+    if (valid) {
+      visibleExamineProcess.value = true
+    }
+  })
+}
+
+const loading = ref(false)
+const confirm = async () => {
+  loading.value = true
+  try {
+    const res = await planCompleteApi({
+      dataId: form.value.id,
+      delayType: form.value.delayType,
+      delayDesc: form.value.delayDesc,
+      startTime: form.value.runDate,
+      // @ts-ignore
+      nodeVos: ProcessInfo.value.processNodeList,
+    })
+    if (res.status) {
+      ElMessage.success('已完成')
+      _visible.value = false
+      visibleExamineProcess.value = false
+      emit('refresh')
+    }
+  } catch (error) {
+    console.log(error)
+  } finally {
+    loading.value = false
+  }
+}
+
+const save = () => {
+  console.log('save')
+}
 </script>
 
 <style scoped lang="scss">
@@ -164,7 +337,9 @@ onMounted(() => {
     display: none !important;
   }
   .right-footer {
-    display: none !important;
+    button {
+      margin-right: 0 !important;
+    }
   }
   .right-container {
     padding: 31px 64px;
@@ -185,7 +360,7 @@ onMounted(() => {
 
     .vxe-cell {
       .el-tag--success {
-        color: var(--success-color) !important;
+        color: var(--success) !important;
         border: 1px solid var(--tag-border-success) !important;
       }
     }

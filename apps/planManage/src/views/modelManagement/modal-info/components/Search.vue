@@ -79,7 +79,7 @@
           <span v-else class="text-(--text-placeholder)">请选择用户</span>
 
           <div
-            class="cancel-icon absolute top-[50%] right-[10px] -translate-y-1/2 cursor-pointer"
+            class="cancel-icon transform-translate-y-1/2 absolute top-[50%] right-[10px] cursor-pointer"
             @click.stop="clearUser"
           >
             <svg-icon
@@ -124,7 +124,7 @@
           <span v-else class="text-(--text-placeholder)">请选择项目经理</span>
 
           <div
-            class="cancel-icon absolute top-[50%] right-[10px] -translate-y-1/2 cursor-pointer"
+            class="cancel-icon transform-translate-y-1/2 absolute top-[50%] right-[10px] cursor-pointer"
             @click.stop="clearLeader"
           >
             <svg-icon
@@ -140,7 +140,7 @@
     <div class="flex h-[50px] items-center gap-4">
       <Button
         size="small"
-        class="w-[64px] !rounded-[4px]"
+        class="add-btn w-[64px] !rounded-[4px]"
         @click="showAddBaseInfoDialog"
       >
         添加
@@ -311,7 +311,7 @@ const clearUser = () => {
   width: 180px;
   height: 26px;
   cursor: pointer;
-  border: 1px solid var(--border-dark);
+  border: 1px solid var(--form-border);
   border-top-right-radius: 4px;
   border-bottom-right-radius: 4px;
   padding: 0 6px;
