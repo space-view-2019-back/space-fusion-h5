@@ -2,7 +2,6 @@
   <!-- 透视功能切换 -->
   <div class="flow-tools-top-left">
     <div style="position: relative">
-      <span class="select-label">模式选择</span>
       <el-select :model-value="perspectiveMode" @change="changeMode">
         <el-option :key="1" label="普通模式" :value="false" />
         <el-option :key="2" label="透视模式" :value="true" />
@@ -44,7 +43,7 @@
     </div>
     <!-- 图标说明 -->
     <div class="flow-tools-top-left-description-list">
-      <div class="!mt-8 font-bold !text-[#0c419a]">图标说明:</div>
+      <div class="!mt-8 font-bold !text-(--primary-color)">图标说明:</div>
       <div class="flex items-center gap-4">
         <svg-icon icon-class="link2" size="16" />
         <span>快速查看节点子流程图标</span>
@@ -67,7 +66,7 @@
       </div>
     </div>
     <div class="flow-tools-top-left-description-list">
-      <div class="!mt-8 font-bold !text-[#0c419a]">节点背景说明:</div>
+      <div class="!mt-8 font-bold !text-(--primary-color)">节点背景说明:</div>
       <div class="flex items-center gap-4">
         <div class="h-4 w-4 border border-[#ced9eb] bg-[#ffffff]"></div>
         <span>未开始</span>
@@ -198,8 +197,8 @@ const handleBack = async () => {
     workFlowStore.setCurrentFlow('flowMainData')
     const processId = workFlowStore.getConfig.id!
     try {
-      const { success, info } = await getNodeListApi(processId)
-      if (success) {
+      const { status, info } = await getNodeListApi(processId)
+      if (status) {
         workFlowStore.setFlowMainData(info)
         const { getCardAndBranchByCardId } = useNodeUtil()
         if (workFlowStore.currentNode!.id) {
@@ -222,8 +221,8 @@ const handleBack = async () => {
  * 获取和设置流程的更新时间
  */
 async function setProcessInfo(processId: string) {
-  const { success, info } = await getProcessTimeApi(processId)
-  if (success) {
+  const { status, info } = await getProcessTimeApi(processId)
+  if (status) {
     workFlowStore.setProcessInfo(info)
   }
 }
@@ -257,8 +256,8 @@ const refreshProcess = async () => {
       canSort = true
       processId = workFlowStore.getConfig.id!
     }
-    const { success, info } = await getNodeListApi(processId, node)
-    if (success) {
+    const { status, info } = await getNodeListApi(processId, node)
+    if (status) {
       // node为true时，不初始化排序,
       workFlowStore.setFlowMainData(info, canSort)
       if (node) {
@@ -296,32 +295,15 @@ const refreshProcess = async () => {
         align-items: center;
         margin-top: 4px;
         font-size: 14px;
-        color: #626264;
+        color: var(--text-regular);
         .description-underline {
-          color: #0c419a;
+          color: var(--primary-color);
           margin: 0 4px;
           min-width: 32px;
           text-align: center;
-          border-bottom: 1px solid #626264;
+          border-bottom: 1px solid var(--text-regular);
         }
       }
-    }
-
-    .select-label {
-      position: absolute;
-      top: -2px;
-      left: 15px;
-      z-index: 1;
-      height: 5px;
-      padding: 0 4px;
-      font-size: 12px;
-      line-height: 5px;
-      color: #0c419a;
-      background-color: #f5f5f7;
-    }
-
-    .el-input__wrapper {
-      background-color: #f5f5f7;
     }
   }
 
@@ -332,20 +314,20 @@ const refreshProcess = async () => {
       margin-top: 0;
       font-size: 14px;
       line-height: 26px;
-      border-bottom: 1px solid #e8e8e8;
+      border-bottom: 1px solid var(--border-lighter);
     }
 
     & > div {
       margin-top: 12px;
       font-size: 12px;
-      color: #626264;
+      color: var(--text-regular);
 
       .square {
         display: inline-block;
         width: 12px;
         height: 12px;
         margin-right: 16px;
-        background-color: #626264;
+        background-color: var(--text-regular);
       }
 
       .triangle {
@@ -355,7 +337,7 @@ const refreshProcess = async () => {
         height: 0;
         margin-right: 16px;
         border: 7px solid transparent;
-        border-bottom: 14px solid #626264;
+        border-bottom: 14px solid var(--text-regular);
       }
     }
 

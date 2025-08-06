@@ -1,3 +1,5 @@
+import { StatusEnum } from '@/views/flow/types'
+
 /**
  * 基础返回信息
  */
@@ -11,7 +13,7 @@ export interface BasicModel<T> {
 export interface Operation {
   description?: string
   nodeId: string
-  nodeStatus: number
+  nodeStatus?: StatusEnum
 }
 
 export interface NodeLogsType {

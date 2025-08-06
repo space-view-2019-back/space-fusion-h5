@@ -23,14 +23,14 @@
           />
         </FormItem>
         <FormItem label="专业组：" prop="techGroup">
-          <Select
+          <SelectV2
             v-model="form.techGroup"
             :options="proGroupOptions"
             placeholder="请选择专业组"
           />
         </FormItem>
         <FormItem label="分系统工作名称：" prop="systemGroup">
-          <Select
+          <SelectV2
             v-model="form.systemGroup"
             :options="systemGroupOptions"
             placeholder="请选择分系统工作名称"
@@ -92,44 +92,45 @@
         <FormItem label="默认审核人：" prop="defApplyUserId">
           <Cascader
             class="w-full"
-            :options="workFlowStore.userList"
+            :options="userStore.userList"
             v-model="form.defApplyUserId"
             :show-all-levels="false"
             filterable
+            clearable
           />
         </FormItem>
       </Form>
     </div>
     <template #footer>
       <span class="dialog-footer">
-        <el-popconfirm
+        <Popconfirm
           v-if="!form.nodeId && Boolean(form.id) && mode !== 'copy'"
           title="确认删除？"
           @confirm="handleDelete"
         >
           <template #reference>
-            <el-button
+            <Button
               type="danger"
               style="color: #a60202"
               plain
               :loading="delLoading"
             >
               删除
-            </el-button>
+            </Button>
           </template>
-        </el-popconfirm>
+        </Popconfirm>
 
         <div class="item-center flex flex-1 justify-end">
-          <el-button @click="dialogFormVisible = false" type="primary" link>
+          <Button @click="dialogFormVisible = false" type="primary" link>
             取消
-          </el-button>
-          <el-button
+          </Button>
+          <Button
             type="primary"
             :loading="loading"
             @click="handleConfirm(ruleFormRef)"
           >
             确定
-          </el-button>
+          </Button>
         </div>
       </span>
     </template>
@@ -157,13 +158,15 @@ import {
 } from 'element-plus'
 
 import {
+  Button,
   Cascader,
   DatePicker,
   Dialog,
   Form,
   FormItem,
   Input,
-  Select,
+  Popconfirm,
+  SelectV2,
 } from '@monorepo/ui'
 
 import { joinProcessApi } from '@/api/node'
@@ -178,7 +181,7 @@ import {
   SaveOrUpdateResult,
   saveOrUpdate as saveOrUpdateType,
 } from '@/api/process/types'
-import { useWorkFlowStore } from '@/store'
+import { useUserStore, useWorkFlowStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 
 import { Card, JoinDetail } from '../hooks'
@@ -186,6 +189,7 @@ import { useNodeUtil } from '../hooks/useNode'
 import { NodeJoinDetailEnum } from '../types'
 
 const workFlowStore = useWorkFlowStore()
+const userStore = useUserStore()
 
 const mode = ref<'create' | 'createChildFlow' | 'modify' | 'copy'>('create')
 
@@ -331,8 +335,8 @@ const systemGroupOptions = computed(() => workFlowStore.systemGroupList)
  * 获取和设置流程的更新时间
  */
 async function setProcessInfo(processId: string) {
-  const { success, info } = await getProcessTimeApi(processId)
-  if (success) {
+  const { status, info } = await getProcessTimeApi(processId)
+  if (status) {
     workFlowStore.setProcessInfo(info)
   }
 }
@@ -346,8 +350,8 @@ const handleDelete = async () => {
   if (!processId) return
   delLoading.value = true
   try {
-    const { success } = await removeProcessApi(processId as string)
-    if (success) {
+    const { status } = await removeProcessApi(processId as string)
+    if (status) {
       dialogFormVisible.value = false
       form.value = cloneDeep(baseForm)
       ElMessage.success('删除成功')
@@ -377,7 +381,7 @@ const handleConfirm = async (formEl: FormInstance | undefined) => {
           } else {
             promise = await saveOrUpdate(formData)
           }
-          if (!promise.success) return
+          if (!promise.status) return
           if (form.value.nodeId) {
             // 如果是创建子流程
             workFlowStore.setCurrentFlow('flowChildData')
@@ -419,14 +423,14 @@ const handleConfirm = async (formEl: FormInstance | undefined) => {
           ElMessage.success('创建成功')
           form.value = cloneDeep(baseForm)
         } else if (mode.value === 'modify') {
-          const { success } = await saveOrUpdate(formatFormData(form.value))
-          if (!success) return
+          const { status } = await saveOrUpdate(formatFormData(form.value))
+          if (!status) return
           workFlowStore.setInitState()
           ElMessage.success('修改成功')
         } else {
           // 复制
-          const { success } = await copyProcess(formatFormData(form.value))
-          if (!success) return
+          const { status } = await copyProcess(formatFormData(form.value))
+          if (!status) return
           workFlowStore.setInitState()
           ElMessage.success('复制成功')
         }

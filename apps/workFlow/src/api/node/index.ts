@@ -9,58 +9,71 @@ import { NodeLogsType, Operation, UpdateNode } from './types'
  * node为true时，id为节点id(joinNodeId)，不传或否则为流程id(processId)
  */
 export function getNodeListApi(id: string, node?: boolean) {
-  return axios.post<any>('/processNode/getList', { dataId: id, node })
+  return axios.postJson<any>('/space-cloud-wfms/processNode/getList', {
+    dataId: id,
+    node,
+  })
 }
 
 /**
  * 保存或更新节点
  */
 export function saveOrUpdateApi(data: any) {
-  return axios.post<any>('/processNode/saveOrUpdate', data)
+  return axios.postJson<any>('/space-cloud-wfms/processNode/saveOrUpdate', data)
 }
 
 /**
  * 添加流程节点
  */
 export function saveNodeApi(data: any) {
-  return axios.post<any>('/processNode/saveNode', data)
+  return axios.postJson<any>('/space-cloud-wfms/processNode/saveNode', data)
 }
 
 /**
  * 删除流程节点
  */
 export function removeNodeApi(id: string) {
-  return axios.post<any>('/processNode/remove', { processNodeId: id })
+  return axios.post<any>('/space-cloud-wfms/processNode/remove', {
+    processNodeId: id,
+  })
 }
 
 /**
  * 批量保存流程节点
  */
 export function updateNodeListApi(data: any) {
-  return axios.post<any>('/processNode/updateNodeList', data)
+  return axios.postJson<any>(
+    '/space-cloud-wfms/processNode/updateNodeList',
+    data
+  )
 }
 
 /**
  * 批量保存流程节点
  */
 export function operationApi(data: Operation) {
-  return axios.post<any>('/processNode/operation', data)
+  return axios.postJson<any>('/space-cloud-wfms/processNode/operation', data)
 }
 
 /**
  * 批量保存流程节点
  */
 export function getNodeLogsApi(id: string) {
-  return axios.post<NodeLogsType[]>('/processNode/getNodeLogs', {
-    processNodeId: id,
-  })
+  return axios.post<NodeLogsType[]>(
+    '/space-cloud-wfms/processNode/getNodeLogs',
+    {
+      processNodeId: id,
+    }
+  )
 }
 
 /**
  * 获取节点更新时间
  */
 export function getNodeUpdateTime(id: string) {
-  return axios.post<any>('/processNode/getNodeTime', { processNodeId: id })
+  return axios.post<any>('/space-cloud-wfms/processNode/getNodeTime', {
+    processNodeId: id,
+  })
 }
 
 /**
@@ -70,7 +83,7 @@ export function setNodeAccessApi(
   accessStatus: AccessStatusEnum,
   nodeId: string
 ) {
-  return axios.post<any>('/processNode/setNodeAccess', {
+  return axios.postJson<any>('/space-cloud-wfms/processNode/setNodeAccess', {
     accessStatus,
     nodeId,
   })
@@ -83,7 +96,10 @@ export function joinProcessApi(
   processData: saveOrUpdate | null,
   nodeId: string
 ) {
-  return axios.post<any>('/processNode/joinProcess', { nodeId, processData })
+  return axios.postJson<any>('/space-cloud-wfms/processNode/joinProcess', {
+    nodeId,
+    processData,
+  })
 }
 
 /**
@@ -94,14 +110,18 @@ export function joinNodeApi(
   joinNodeId: string | null,
   add: boolean
 ) {
-  return axios.post<any>('/processNode/joinNode', { nodeId, joinNodeId, add })
+  return axios.postJson<any>('/space-cloud-wfms/processNode/joinNode', {
+    nodeId,
+    joinNodeId,
+    add,
+  })
 }
 
 /**
  * 保存流程节点
  */
 export function updateNodeApi(data: UpdateNode) {
-  return axios.post<any>('/processNode/updateNode', data)
+  return axios.postJson<any>('/space-cloud-wfms/processNode/updateNode', data)
 }
 
 /**
@@ -115,7 +135,7 @@ export function moveNodeApi(
   preNodeId: string | null,
   groupNodeId: string | null
 ) {
-  return axios.post<any>('/processNode/move', {
+  return axios.postJson<any>('/space-cloud-wfms/processNode/move', {
     processId,
     nodeId,
     preNodeId,
@@ -128,7 +148,10 @@ export function moveNodeApi(
  *  @dataId 节点id
  */
 export function getProcessInfoApi(dataId: string) {
-  return axios.post<any>('/processNode/getByNodeProcessInfo', {
-    dataId,
-  })
+  return axios.postJson<any>(
+    '/space-cloud-wfms/processNode/getByNodeProcessInfo',
+    {
+      dataId,
+    }
+  )
 }

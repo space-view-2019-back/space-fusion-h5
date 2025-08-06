@@ -80,7 +80,15 @@
 import { Search } from '@element-plus/icons-vue'
 import { VxeTableInstance } from 'vxe-table'
 
-import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
+import {
+  computed,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  reactive,
+  ref,
+  watch,
+} from 'vue'
 
 import { getNodeListApi } from '@/api/node'
 import { getListPageApi, getProcessTimeApi } from '@/api/process'
@@ -104,21 +112,28 @@ const statusOptions = computed(() => [
 
 const visible = ref(false)
 // 创建子流程
-eventbus.$on('joinFlowDialog', async () => {
-  visible.value = true
-  await updateTable()
+
+onMounted(() => {
+  eventbus.$on('joinFlowDialog', async () => {
+    visible.value = true
+    await updateTable()
+  })
+})
+
+onBeforeUnmount(() => {
+  eventbus.$off('joinFlowDialog')
 })
 
 const updateTable = async () => {
   tableLoading.value = true
-  const { success, info } = await getListPageApi({
+  const { status, info } = await getListPageApi({
     styleId: formatStyle(queryParams.style),
     techGroup: queryParams.techGroup || null,
     name: queryParams.name || null,
     status: queryParams.status || null,
     holidayCfg: workFlowStore.getConfig.holidayCfg,
   })
-  if (success && xTable.value) {
+  if (status && xTable.value) {
     xTable.value.reloadData(
       info.records.filter((item: any) => item.id !== processId.value)
     )
@@ -172,8 +187,8 @@ const getNickname = (userId: string) => {
 const handleFlow = async (row: SaveOrUpdateResult) => {
   row.handleLoading = true
   try {
-    const { success, info } = await getNodeListApi(row.id as string)
-    if (success) {
+    const { status, info } = await getNodeListApi(row.id as string)
+    if (status) {
       eventbus.$emit('closeDrawer')
       console.log(info)
       visible.value = false
@@ -197,8 +212,8 @@ const handleFlow = async (row: SaveOrUpdateResult) => {
  * 获取和设置流程的更新时间
  */
 async function setProcessInfo(processId: string) {
-  const { success, info } = await getProcessTimeApi(processId)
-  if (success) {
+  const { status, info } = await getProcessTimeApi(processId)
+  if (status) {
     workFlowStore.setProcessInfo(info)
   }
 }

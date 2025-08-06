@@ -96,7 +96,7 @@ function addBranchOrCard(type: NodeOperateTypeEnum) {
   z-index: 9;
   display: none;
   padding: 10px;
-  background-color: #fff;
+  background-color: var(--bg-page);
   border-radius: 4px;
   box-shadow: 0 4px 16px 0 rgb(0 0 0 / 7.5%);
 

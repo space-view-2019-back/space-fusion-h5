@@ -1,19 +1,16 @@
-import { recursiveTree } from '@monorepo/utils'
-
 import { getUserCascaderListApi } from '@/api/auth'
 import { UserCascaderList } from '@/api/auth/types'
 import { getSelectListApi } from '@/api/basic'
 import { typeEnum } from '@/api/basic/types'
 import { useWorkFlowStore } from '@/store'
-import { useUserStore } from '@/store/modules/user'
 
 const workFlowStore = useWorkFlowStore()
-const userStore = useUserStore()
+
 // 获取可选列表
 export function useOptions() {
   async function getOptions(type: typeEnum) {
-    const { success, info } = await getSelectListApi(type)
-    if (success) {
+    const { status, info } = await getSelectListApi(type)
+    if (status) {
       switch (type) {
         case 'USER_GROUP_LIST':
           workFlowStore.setUserGroupList(info)
@@ -91,8 +88,8 @@ export function useOptions() {
   // 获取所有用户
   async function getAllUser() {
     // 责任人列表
-    const { success, info } = await getUserCascaderListApi()
-    if (success) {
+    const { status, info } = await getUserCascaderListApi()
+    if (status) {
       traverseTree(info)
       const userIdInfoMaps = traverseAndStoreUsersFromArray(info)
       workFlowStore.setUserIdInfoMaps(Object.freeze(userIdInfoMaps))

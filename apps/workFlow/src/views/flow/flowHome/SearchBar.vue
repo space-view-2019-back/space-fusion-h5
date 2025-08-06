@@ -7,18 +7,24 @@
         v-model="queryParams.style"
         :options="modelOptions"
         :show-all-levels="false"
+        filterable
+        clearable
       />
       <span class="mr-2 ml-6">专业组</span>
-      <Select
+      <SelectV2
         style="width: 180px"
         v-model="queryParams.techGroup"
         :options="proGroupOptions"
+        filterable
+        clearable
       />
       <span class="mr-2 ml-6">状态</span>
-      <Select
+      <SelectV2
         style="width: 180px"
         v-model="queryParams.status"
         :options="statusOptions"
+        filterable
+        clearable
       />
     </div>
 
@@ -47,7 +53,7 @@ import { Plus, Search } from '@element-plus/icons-vue'
 
 import { computed, nextTick, reactive, ref, watch } from 'vue'
 
-import { Button, Cascader, Input, Select } from '@monorepo/ui'
+import { Button, Cascader, Input, SelectV2 } from '@monorepo/ui'
 
 import { useUserStore, useWorkFlowStore } from '@/store'
 import eventbus from '@/utils/eventbus'
@@ -82,7 +88,6 @@ const createFlow = async () => {
   loading.value = true
   const { getOptions } = useOptions()
   await getOptions('USER_GROUP_LIST')
-  await getOptions('ROLE_LIST')
   await getOptions('NODE_DELAY_LIST')
   await getOptions('SYSTEM_LIST')
   loading.value = false

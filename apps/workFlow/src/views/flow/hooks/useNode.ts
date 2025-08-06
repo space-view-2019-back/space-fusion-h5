@@ -7,34 +7,34 @@ import {
 } from '@/api/node'
 
 import { Branch, Card, Group } from '.'
-import { GroupTypeEnum, NodeTypeEnum, StatusEnum } from '../types'
+import { GroupTypeEnum } from '../types'
 
 export function useNode() {
   async function saveOrUpdateNode(params: any) {
-    const { success } = await saveOrUpdateApi(params)
-    return success
+    const { status } = await saveOrUpdateApi(params)
+    return status
   }
 
   // 添加流程节点
   async function saveNode(params: any) {
-    const { success, info } = await saveNodeApi(params)
-    return { success, info }
+    const { status, info } = await saveNodeApi(params)
+    return { status, info }
   }
 
   // 删除流程节点
   async function removeNodeById(id: string) {
-    const { success, info } = await removeNodeApi(id)
-    return { success, info }
+    const { status, info } = await removeNodeApi(id)
+    return { status, info }
   }
 
   // 流程操作
   async function operation(node: any, description?: string) {
-    const { success, info } = await operationApi({
+    const { status, info } = await operationApi({
       description,
       nodeId: node.id,
       nodeStatus: node.nodeStatus,
     })
-    return { success, info }
+    return { status, info }
   }
 
   // 判断节点是否是最新的
@@ -42,8 +42,8 @@ export function useNode() {
     node: Card
   ): Promise<{ isLatest: boolean; updateTime: string } | undefined> {
     const { id, updateTime: oldTime } = node
-    const { success, info } = await getNodeUpdateTime(id!)
-    if (success) {
+    const { status, info } = await getNodeUpdateTime(id!)
+    if (status) {
       const isLatest = info && info === oldTime
       return { isLatest, updateTime: info }
     }

@@ -1,5 +1,5 @@
 <template>
-  <div class="h-full w-full overflow-hidden" v-loading="pageLoading">
+  <div class="relative h-full w-full overflow-hidden" v-loading="pageLoading">
     <!-- 首页 -->
     <FlowHome v-if="isFlowHome" />
 
@@ -51,8 +51,8 @@ const getUnWageList = async () => {
     startDate: '2023-01-01',
     endDate: '2050-01-01',
   }
-  const { success, info } = await getUnWageListApi(params)
-  if (success) {
+  const { status, info } = await getUnWageListApi(params)
+  if (status) {
     workFlowStore.setUnWageList(info)
   }
 }
@@ -61,8 +61,8 @@ const getUnWageList = async () => {
  * 获取型号级联
  */
 async function getModelCascader() {
-  const { success, info } = await modeListApi()
-  if (success) {
+  const { status, info } = await modeListApi()
+  if (status) {
     workFlowStore.setStyleList(info)
   }
 }
@@ -70,7 +70,7 @@ async function getModelCascader() {
 /**
  * 获取可选列表
  */
-const { getOptions, getAllUser } = useOptions()
+const { getOptions } = useOptions()
 const pageLoading = ref(false)
 onMounted(async () => {
   workFlowStore.setStatusInfo('流程总览')
@@ -82,19 +82,30 @@ onMounted(async () => {
   })
   pageLoading.value = true
   userStore.getUserListAndMap()
+  // 获取法定节假日映射
   await getUnWageList()
+  // 专业组列表 控制组、轨道组...
   await getOptions('USER_GROUP_LIST')
+  // 获取型号列表
   await getModelCascader()
-  await getOptions('ROLE_LIST')
+  // 节点延迟列表
   await getOptions('NODE_DELAY_LIST')
+  // 获取系统列表
   await getOptions('SYSTEM_LIST')
-  await getAllUser()
   pageLoading.value = false
 })
 
 onBeforeUnmount(() => {
   eventbus.$off('goWorkFlow')
-  workFlowStore.$reset()
+  // workFlowStore.$reset()
   workFlowStore.setStatusInfo('')
 })
 </script>
+<style lang="scss" scoped>
+.flow-main {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+}
+</style>

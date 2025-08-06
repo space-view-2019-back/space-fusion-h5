@@ -1,6 +1,6 @@
 <template>
   <div class="node-logs-container">
-    <div class="log-header">节点日志</div>
+    <div class="-ml-10 text-base font-bold">节点日志</div>
     <el-skeleton :rows="5" animated v-if="logLoading" />
     <el-timeline v-else>
       <el-timeline-item v-for="(log, index) in nodeLogs" :key="index">
@@ -70,9 +70,10 @@
 import { Right } from '@element-plus/icons-vue'
 
 import { LogTypeEnum, NodeLogsType } from '@/api/node/types'
-import { useWorkFlowStore } from '@/store'
+import { useUserStore, useWorkFlowStore } from '@/store'
 
 const workFlowStore = useWorkFlowStore()
+const user = useUserStore()
 
 const StatusLableMaps = {
   1: '未启动',
@@ -110,12 +111,12 @@ const getStatus = (log: NodeLogsType, type: 'pre' | 'post') => {
  * 获取操作人
  */
 const getNickname = (log: NodeLogsType) => {
-  return workFlowStore.userIdInfoMaps[log.createUserId]?.label
+  return user.idNicknameMap[log.createUserId]
 }
 
 const getUser = (log: NodeLogsType, type: 'pre' | 'post') => {
   const key = type === 'pre' ? 'beforeValue' : 'nowValue'
-  return workFlowStore.userIdInfoMaps[log[key]]?.label
+  return user.idNicknameMap[log[key]]
 }
 const getType = (log: NodeLogsType) => {
   switch (log.logType) {
@@ -159,12 +160,6 @@ const getAccessStatus = (log: NodeLogsType, type: 'pre' | 'post') => {
   :deep(.el-timeline-item__content) {
     margin-left: 4px;
     color: #888;
-  }
-
-  .log-header {
-    margin: 10px -20px;
-    font-size: 24px;
-    font-weight: 600;
   }
 
   .node-index {

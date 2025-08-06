@@ -9,7 +9,6 @@
       :height="height"
       :row-config="{ isCurrent: true, isHover: true, useKey: true, height: 60 }"
       :column-config="{ resizable: true }"
-      :export-config="{}"
       :loading="tableLoading"
       :sort-config="{ trigger: 'cell' }"
       align="center"
@@ -43,8 +42,13 @@
       </vxe-column>
       <vxe-column title="操作" min-width="190">
         <template #default="{ row }">
-          <Button link @click="copyFlow(row)">复制</Button>
-          <Button link @click="handleFlow(row)" :loading="row.handleLoading">
+          <Button type="primary" link @click="copyFlow(row)">复制</Button>
+          <Button
+            type="primary"
+            link
+            @click="handleFlow(row)"
+            :loading="row.handleLoading"
+          >
             查看
           </Button>
           <Button link @click="handleEdit(row)">编辑</Button>
@@ -92,7 +96,7 @@ import { QueryParams, SaveOrUpdateResult } from '@/api/process/types'
 import { useUserStore, useWorkFlowStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 
-import { useMaps } from '../hooks/index'
+import { createFlowMainData, useMaps } from '../hooks/index'
 import { StatusEnum } from '../types'
 
 const workFlowStore = useWorkFlowStore()
@@ -141,124 +145,14 @@ const updateTable = async (params: QueryParams | null) => {
   tableLoading.value = true
   params && (queryParams.value = { ...params })
   const query = params || queryParams.value
-  // const { success, info } = await getListPageApi({
-  //   ...query,
-  //   // @ts-ignore
-  //   styleId: query.styleId || query.style,
-  // })
-  const { success, info } = {
-    success: true,
-    info: {
-      records: [
-        {
-          id: '1',
-          styleName: 'XX-001',
-          name: '主结构设计流程',
-          startTime: '2024-01-15 08:30:00',
-          endTime: '2024-02-15 18:00:00',
-          status: 2, // StatusEnum.START
-          createUserId: 'user001',
-          createTime: '2024-01-10 10:00:00',
-          updateUserId: 'user001',
-          updateTime: '2024-01-12 14:30:00',
-          defApplyUserId: 'user002',
-          styleId: 'style001',
-          techGroup: 'star' as any, // TechGroupTypeEnum.STAR
-          starDesc: '表示由本专业组设计师负责的工作项目',
-          squareDesc: '表示由项目办产保助理直接负责的产保工作项目',
-          triangleDesc: '表示跨专业组、跨部门的工作项目',
-          holidayCfg: [0, 1], // HolidayEnum
-          joinUseNodeId: '',
-          systemGroup: '结构系统',
-        },
-        {
-          id: '2',
-          styleName: 'XX-002',
-          name: '电气系统集成流程',
-          startTime: '2024-01-20 09:00:00',
-          endTime: '2024-03-01 17:30:00',
-          status: 7, // StatusEnum.STOP
-          createUserId: 'user003',
-          createTime: '2024-01-15 09:15:00',
-          updateUserId: 'user003',
-          updateTime: '2024-01-18 16:45:00',
-          defApplyUserId: 'user004',
-          styleId: 'style002',
-          techGroup: 'square' as any, // TechGroupTypeEnum.SQUARE
-          starDesc: '表示由本专业组设计师负责的工作项目',
-          squareDesc: '表示由项目办产保助理直接负责的产保工作项目',
-          triangleDesc: '表示跨专业组、跨部门的工作项目',
-          holidayCfg: [0],
-          joinUseNodeId: '',
-          systemGroup: '电气系统',
-        },
-        {
-          id: '3',
-          styleName: 'XX-003',
-          name: '软件开发测试流程',
-          startTime: '2024-02-01 08:00:00',
-          endTime: '2024-04-01 18:00:00',
-          status: 2,
-          createUserId: 'user005',
-          createTime: '2024-01-25 11:30:00',
-          updateUserId: 'user005',
-          updateTime: '2024-01-28 13:20:00',
-          defApplyUserId: 'user006',
-          styleId: 'style003',
-          techGroup: 'triangle' as any, // TechGroupTypeEnum.TRIANGLE
-          starDesc: '表示由本专业组设计师负责的工作项目',
-          squareDesc: '表示由项目办产保助理直接负责的产保工作项目',
-          triangleDesc: '表示跨专业组、跨部门的工作项目',
-          holidayCfg: [0, 2],
-          joinUseNodeId: '',
-          systemGroup: '软件系统',
-        },
-        {
-          id: '4',
-          styleName: 'XX-004',
-          name: '热控系统验证流程',
-          startTime: '2024-01-25 08:30:00',
-          endTime: '2024-03-15 17:00:00',
-          status: 7,
-          createUserId: 'user007',
-          createTime: '2024-01-20 15:45:00',
-          updateUserId: 'user007',
-          updateTime: '2024-01-23 09:30:00',
-          defApplyUserId: 'user008',
-          styleId: 'style004',
-          techGroup: '热控专业组',
-          starDesc: '表示由本专业组设计师负责的工作项目',
-          squareDesc: '表示由项目办产保助理直接负责的产保工作项目',
-          triangleDesc: '表示跨专业组、跨部门的工作项目',
-          holidayCfg: [0, 1, 2],
-          joinUseNodeId: '',
-          systemGroup: '热控系统',
-        },
-        {
-          id: '5',
-          styleName: 'XX-005',
-          name: '机械装配工艺流程',
-          startTime: '2024-02-10 09:00:00',
-          endTime: '2024-04-10 18:30:00',
-          status: 2,
-          createUserId: 'user009',
-          createTime: '2024-02-05 08:15:00',
-          updateUserId: 'user009',
-          updateTime: '2024-02-08 17:40:00',
-          defApplyUserId: 'user010',
-          styleId: 'style005',
-          techGroup: '机械专业组',
-          starDesc: '表示由本专业组设计师负责的工作项目',
-          squareDesc: '表示由项目办产保助理直接负责的产保工作项目',
-          triangleDesc: '表示跨专业组、跨部门的工作项目',
-          holidayCfg: [0],
-          joinUseNodeId: '',
-          systemGroup: '机械系统',
-        },
-      ],
-    },
-  }
-  if (success && workFlowStore.gotoFlowInfo?.processId) {
+
+  const { status, info } = await getListPageApi({
+    ...query,
+    // @ts-ignore
+    styleId: query.styleId || query.style,
+  })
+
+  if (status && workFlowStore.gotoFlowInfo?.processId) {
     const target = info.records.find(
       (item: any) => item.id === workFlowStore.gotoFlowInfo?.processId
     )
@@ -269,17 +163,17 @@ const updateTable = async (params: QueryParams | null) => {
       return
     } else if (workFlowStore.gotoFlowInfo?.processId) {
       // 这是一个子流程
-      const { success, info } = await getProcessById(
+      const { status, info } = await getProcessById(
         workFlowStore.gotoFlowInfo?.processId
       )
-      if (success) {
+      if (status) {
         handleFlow(info)
       }
       return
     }
   }
 
-  if (success && xTable.value) {
+  if (status && xTable.value) {
     xTable.value.reloadData(info.records)
   }
 
@@ -298,8 +192,8 @@ const copyFlow = (row: SaveOrUpdateResult) => {
 const handleFlow = async (row: SaveOrUpdateResult) => {
   row.handleLoading = true
   try {
-    const { success, info } = await getNodeListApi(row.id as string)
-    if (success) {
+    const { status, info } = await getNodeListApi(row.id as string)
+    if (status) {
       workFlowStore.setCurrentFlow('flowMainData')
       workFlowStore.setInitState()
       workFlowStore.setFlowMainData(info)
@@ -316,8 +210,8 @@ const handleFlow = async (row: SaveOrUpdateResult) => {
  * 获取和设置流程的更新时间
  */
 async function setProcessInfo(processId: string) {
-  const { success, info } = await getProcessTimeApi(processId)
-  if (success) {
+  const { status, info } = await getProcessTimeApi(processId)
+  if (status) {
     workFlowStore.setProcessInfo(info)
   }
 }
@@ -333,10 +227,10 @@ const handleEdit = (row: SaveOrUpdateResult) => {
  * 流程暂停和启动
  */
 const changeProcessStatus = async (row: SaveOrUpdateResult) => {
-  const status =
+  const _status =
     row.status === StatusEnum.START ? StatusEnum.STOP : StatusEnum.START
-  const { success } = await changeStatusApi(row.id!, status)
-  if (success) {
+  const { status } = await changeStatusApi(row.id!, _status)
+  if (status) {
     ElMessage.success('操作成功')
     await updateTable(queryParams.value)
   }

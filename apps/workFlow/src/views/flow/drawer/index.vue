@@ -1,5 +1,5 @@
 <template>
-  <el-drawer
+  <Drawer
     v-model="drawerVisible"
     direction="rtl"
     :show-close="false"
@@ -14,11 +14,13 @@
     <template #default>
       <DrawerContent :node-details="nodeDetails" @close-drawer="closeDrawer" />
     </template>
-  </el-drawer>
+  </Drawer>
 </template>
 
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref } from 'vue'
+
+import { Drawer } from '@monorepo/ui'
 
 import { useWorkFlowStore } from '@/store'
 import eventbus from '@/utils/eventbus'
@@ -80,9 +82,9 @@ onUnmounted(() => {
   width: 600px !important;
 
   .el-drawer {
-    top: 10vh;
+    top: 52px;
     width: 600px !important;
-    height: 90vh;
+    height: calc(100vh - 52px);
     overflow: hidden;
     border-radius: 5px;
 

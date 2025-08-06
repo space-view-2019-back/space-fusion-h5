@@ -116,10 +116,10 @@ async function validProcessIsLatest() {
   const oldProcessUpdateTime = workFlowStore.getProcessInfo?.processUpdateTime
   if (!oldProcessUpdateTime) return false
   const {
-    success,
+    status,
     info: { processUpdateTime },
   } = await getProcessTimeApi(processId)
-  if (!success) return false
+  if (!status) return false
   if (oldProcessUpdateTime !== processUpdateTime) {
     updateDialogVisible.value = true
     return false
@@ -143,14 +143,14 @@ async function addBranch(preNode: Card | Branch) {
   newBranch.preNodeId = preNode.id
   newBranch.processTime = processUpdateTime
 
-  const { success: success2, info } = await saveNode(newBranch)
+  const { status: success2, info } = await saveNode(newBranch)
   if (!success2) return
   const processInfo = info[newBranch.fakeId].processInfo
   workFlowStore.setProcessInfo(processInfo)
   ElMessage.success('添加成功')
   const processId = workFlowStore.getConfig.id!
   const promise = await getNodeListApi(processId)
-  if (promise.success) {
+  if (promise.status) {
     workFlowStore.setFlowMainData(promise.info)
     setTimeout(() => {
       nextTick(() => {
@@ -194,14 +194,14 @@ async function addSiblingBranch(branch: any) {
   newGroup.parentId = branch.id
   newGroup.preNodeId = branch.children[branch.children.length - 1].id
   newGroup.processTime = processUpdateTime
-  let { success, info } = await saveNode(newGroup)
-  if (!success) return
+  let { status, info } = await saveNode(newGroup)
+  if (!status) return
   const processInfo = info[newGroup.fakeId].processInfo
   workFlowStore.setProcessInfo(processInfo)
   ElMessage.success('添加成功')
   const processId = workFlowStore.getConfig.id!
   const promise = await getNodeListApi(processId)
-  if (promise.success) {
+  if (promise.status) {
     workFlowStore.setFlowMainData(promise.info)
     setTimeout(() => {
       nextTick(() => {
@@ -230,14 +230,14 @@ async function delBranch(group: Group) {
         const branchId = group.parentId
         const otherGroup = element.children.find((e: Card) => e.id !== group.id)
         const saveCardIds = otherGroup.children.map((card: any) => card.id)
-        const { success } = await removeBranch({
+        const { status } = await removeBranch({
           branchId,
           groupNodeId: group.id!,
         })
-        if (success) {
+        if (status) {
           const processId = workFlowStore.getConfig.id!
           const promise = await getNodeListApi(processId)
-          if (promise.success) {
+          if (promise.status) {
             ElMessage.success('删除成功')
             workFlowStore.setFlowMainData(promise.info)
             await setProcessInfo(processId)
@@ -256,12 +256,12 @@ async function delBranch(group: Group) {
         for (let j = 0; j < element.children.length; j++) {
           const e = element.children[j]
           if (e.id && e.id === group.id) {
-            const success = await removeNodeById(group.id!)
-            if (success) {
+            const status = await removeNodeById(group.id!)
+            if (status) {
               ElMessage.success('删除成功')
               const processId = workFlowStore.getConfig.id!
               const promise = await getNodeListApi(processId)
-              if (promise.success) {
+              if (promise.status) {
                 workFlowStore.setFlowMainData(promise.info)
                 await setProcessInfo(processId)
               }
@@ -291,14 +291,14 @@ async function addCard(card: { propsData: Card; nodeType: NodeTypeEnum }) {
   newCard.preNodeId = card.propsData.id!
   newCard.parentId = card.propsData.parentId
   newCard.processTime = processUpdateTime
-  const { success: success2, info } = await saveNode(newCard)
+  const { status: success2, info } = await saveNode(newCard)
   if (!success2) return
   const processInfo = info[newCard.fakeId].processInfo
   workFlowStore.setProcessInfo(processInfo)
   ElMessage.success('添加成功')
   const processId = workFlowStore.getConfig.id!
   const promise = await getNodeListApi(processId)
-  if (promise.success) {
+  if (promise.status) {
     workFlowStore.setFlowMainData(promise.info)
     const newCardId = info[newCard.fakeId].id
     setTimeout(() => {
@@ -343,7 +343,7 @@ async function delCard(currentCard: any) {
     ElMessage.success('删除成功')
     const processId = workFlowStore.getConfig.id!
     const promise = await getNodeListApi(processId)
-    if (promise.success) {
+    if (promise.status) {
       workFlowStore.setFlowMainData(promise.info)
       await setProcessInfo(processId)
     }
@@ -356,8 +356,8 @@ async function delCard(currentCard: any) {
 const updateDialogVisible = ref(false)
 const updateProcess = async () => {
   const processId = workFlowStore.getConfig.id!
-  const { success, info } = await getNodeListApi(processId)
-  if (success) {
+  const { status, info } = await getNodeListApi(processId)
+  if (status) {
     ElMessage.success('流程已更新到最新')
     updateDialogVisible.value = false
     workFlowStore.setFlowMainData(info)
@@ -369,8 +369,8 @@ const updateProcess = async () => {
  * 获取和设置流程的更新时间
  */
 async function setProcessInfo(processId: string) {
-  const { success, info } = await getProcessTimeApi(processId)
-  if (success) {
+  const { status, info } = await getProcessTimeApi(processId)
+  if (status) {
     workFlowStore.setProcessInfo(info)
     return info
   }
@@ -397,14 +397,14 @@ const addBranchOrCard = async (type: NodeOperateTypeEnum) => {
     node = createCard(type as unknown as NodeTypeEnum, startTime, endTime)
   }
   node.processTime = processUpdateTime
-  const { success: success2, info } = await saveNode(node)
+  const { status: success2, info } = await saveNode(node)
   if (!success2) return
   const processInfo = info[node.fakeId].processInfo
   workFlowStore.setProcessInfo(processInfo)
   ElMessage.success('添加成功')
   const processId = workFlowStore.getConfig.id!
   const promise = await getNodeListApi(processId)
-  if (promise.success) {
+  if (promise.status) {
     workFlowStore.setFlowMainData(promise.info)
     const newCardId = info[node.fakeId].id
     if (type === NodeOperateTypeEnum.BRANCH) {
@@ -458,7 +458,7 @@ async function cardToBranch(card: Card) {
   let findIndex = flowMainData.value.nodeList.findIndex(
     (node: Card) => node.id === card.id
   )
-  const { success: success1, info: info1 } = await removeNodeById(card.id!)
+  const { status: success1, info: info1 } = await removeNodeById(card.id!)
   if (!success1) return
   const promise = await setProcessInfo(processId)
   if (findIndex > 0) {
@@ -466,12 +466,12 @@ async function cardToBranch(card: Card) {
     newBranch.preNodeId = preNode.id
   }
   newBranch.processTime = promise?.processUpdateTime || info1.processUpdateTime
-  const { success, info } = await saveNode(newBranch)
-  if (!success) return
+  const { status, info } = await saveNode(newBranch)
+  if (!status) return
   const processInfo = info[newBranch.fakeId].processInfo
   workFlowStore.setProcessInfo(processInfo)
   ElMessage.success('转换成功')
-  const { success: success2, info: info2 } = await getNodeListApi(processId)
+  const { status: success2, info: info2 } = await getNodeListApi(processId)
   if (success2) {
     workFlowStore.setFlowMainData(info2)
     setTimeout(() => {
@@ -583,17 +583,17 @@ const initSortableItem = (element: HTMLElement) => {
           preNodeId = previousId || null
         }
         const processId = workFlowStore.getConfig.id!
-        const { success } = await moveNodeApi(
+        const { status } = await moveNodeApi(
           processId,
           nodeId,
           preNodeId,
           groupNodeId
         )
-        if (success) {
+        if (status) {
           ElMessage.success('交换成功')
           // 刷新列表
           const promise = await getNodeListApi(processId)
-          if (promise.success) {
+          if (promise.status) {
             workFlowStore.setFlowMainData(promise.info)
             await setProcessInfo(processId)
           }
@@ -707,10 +707,6 @@ onBeforeUnmount(() => {
 .flow-container {
   height: 100%;
 
-  .sortable-chosen {
-    background: #eee !important;
-  }
-
   /* 重置和保存 */
   .flow-btns {
     position: fixed;
@@ -763,9 +759,9 @@ onBeforeUnmount(() => {
             min-width: 100px;
             padding: 6px 10px;
             font-size: 14px;
-            color: #000;
             text-align: center;
-            border: 1px solid #ccc;
+            color: var(--text-white);
+            background-color: var(--primary-color);
             border-radius: 4px;
           }
 
@@ -773,7 +769,7 @@ onBeforeUnmount(() => {
             position: relative;
             flex: 1;
             width: 2px;
-            background-color: #c4c4c4;
+            background-color: var(--text-regular);
 
             &-btn {
               position: absolute;
@@ -784,10 +780,11 @@ onBeforeUnmount(() => {
               transform: translateX(-50%);
 
               .add-node-btn {
-                font-size: 27px;
-                color: #000;
+                font-size: 24px;
                 cursor: pointer;
-                background-color: #fff;
+                color: var(--text-primary);
+                background-color: var(--fill-dark);
+                border: 1px solid var(--border-dark);
                 border-radius: 50%;
               }
 
@@ -798,7 +795,7 @@ onBeforeUnmount(() => {
                 z-index: 999;
                 display: none;
                 padding: 10px;
-                background-color: #fff;
+                background-color: var(--fill-dark);
                 border-radius: 8px;
                 box-shadow: 0 4px 16px 0 rgb(0 0 0 / 7.5%);
 
@@ -830,9 +827,9 @@ onBeforeUnmount(() => {
                   width: 10px;
                   height: 10px;
                   content: '';
-                  background-color: #fff;
-                  border-top: solid 4px #fff;
-                  border-right: solid 4px #fff;
+                  background-color: var(--fill-dark);
+                  border-top: solid 4px var(--fill-dark);
+                  border-right: solid 4px var(--fill-dark);
                   transform: rotate(-135deg);
                 }
               }
@@ -871,9 +868,9 @@ onBeforeUnmount(() => {
           min-width: 100px;
           padding: 6px 10px;
           font-size: 14px;
-          color: #000;
           text-align: center;
-          border: 1px solid #ccc;
+          color: var(--text-white);
+          background-color: var(--primary-color);
           border-radius: 4px;
         }
       }
@@ -882,10 +879,11 @@ onBeforeUnmount(() => {
         margin: 0 auto;
 
         .add-node-btn {
-          font-size: 27px;
-          color: #000;
+          font-size: 24px;
+          color: var(--text-primary);
           cursor: pointer;
-          background-color: #fff;
+          background-color: var(--fill-dark);
+          border: 1px solid var(--border-dark);
           border-radius: 50%;
         }
 
@@ -895,7 +893,7 @@ onBeforeUnmount(() => {
           display: block;
           width: 50%;
           height: 4px;
-          background-color: #fff;
+          background-color: var(--bg-page);
         }
 
         &.approval {
@@ -905,13 +903,14 @@ onBeforeUnmount(() => {
 
           .top-arrow {
             position: absolute;
-            top: -16px;
+            top: -14px;
             left: 50%;
             display: inline-block;
             transform: translateX(-50%);
 
             .el-icon {
-              font-size: 24px;
+              font-size: 18px;
+              color: var(--text-regular);
             }
           }
 
@@ -932,8 +931,8 @@ onBeforeUnmount(() => {
               height: 100px;
               padding: 2px 6px;
               cursor: pointer;
-              background-color: #fff;
-              border: 1px solid #aaa;
+              background-color: var(--fill-dark);
+              border: 1px solid var(--border-dark);
               border-radius: 4px;
               transition: all 0.3s;
             }
@@ -947,8 +946,8 @@ onBeforeUnmount(() => {
 
               // overflow: auto;
               cursor: pointer;
-              background-color: #fff;
-              border: 1px solid #aaa;
+              background-color: var(--fill-dark);
+              border: 1px solid var(--border-dark);
               border-radius: 50%;
               transition: all 0.3s;
             }
@@ -960,10 +959,10 @@ onBeforeUnmount(() => {
               height: 120px;
               padding: 16px;
               padding-top: 22px;
-              color: #fff;
+              color: var(--text-white);
               cursor: pointer;
-              background-color: #2a82e4;
-              border: 1px solid #aaa;
+              background-color: var(--primary-color);
+              border: 1px solid var(--border-dark);
               border-radius: 50%;
               transition: all 0.3s;
               transform: translateX(-50%);
@@ -980,7 +979,7 @@ onBeforeUnmount(() => {
             left: 50%;
             width: 2px;
             height: 218px;
-            background-color: #c4c4c4;
+            background-color: var(--text-regular);
             transform: translateX(-50%);
           }
 
@@ -1000,13 +999,14 @@ onBeforeUnmount(() => {
 
           .top-arrow {
             position: absolute;
-            top: -16px;
+            top: -14px;
             left: 50%;
             display: inline-block;
             transform: translateX(-50%);
 
             .el-icon {
-              font-size: 24px;
+              font-size: 20px;
+              color: var(--text-regular);
             }
           }
 
@@ -1019,19 +1019,19 @@ onBeforeUnmount(() => {
             height: 2px;
             margin-top: 13px;
             margin-bottom: -15px;
-            background-color: #c4c4c4;
+            background-color: var(--text-regular);
           }
 
           > .bottom-h-line {
             height: 2px;
-            background-color: #c4c4c4;
+            background-color: var(--text-regular);
           }
 
           > .bottom-v-line {
             align-self: center;
             width: 2px;
             height: 60px;
-            background-color: #c4c4c4;
+            background-color: var(--text-regular);
           }
 
           .add-branch {
@@ -1070,7 +1070,7 @@ onBeforeUnmount(() => {
             display: block;
             flex-grow: 1;
             width: 2px;
-            background-color: #c4c4c4;
+            background-color: var(--text-regular);
           }
         }
 
@@ -1085,7 +1085,7 @@ onBeforeUnmount(() => {
             left: 0;
             z-index: 2;
             width: 310px;
-            background: #fff;
+            background: var(--fill-dark);
 
             .node-condition {
               position: relative;
@@ -1096,7 +1096,7 @@ onBeforeUnmount(() => {
                 box-sizing: border-box;
                 padding: 20px 34px 20px 16px;
                 cursor: pointer;
-                background-color: #fff;
+                background-color: var(--fill-dark);
                 border: 1px solid transparent;
                 border-radius: 8px;
                 box-shadow: 0 4px 16px 0 rgb(31 35 41 / 10%);
@@ -1108,7 +1108,7 @@ onBeforeUnmount(() => {
                 overflow: hidden;
                 font-size: 14px;
                 line-height: 20px;
-                color: #1f2329;
+                color: var(--text-regular);
               }
 
               .filter-close {
@@ -1119,7 +1119,7 @@ onBeforeUnmount(() => {
                 height: 14px;
                 font-size: 18px;
                 line-height: 13px;
-                color: #646a73;
+                color: var(--text-regular);
                 cursor: pointer;
                 transition: 0.3s opacity;
               }
@@ -1143,7 +1143,7 @@ onBeforeUnmount(() => {
             left: 154px;
             width: 2px;
             height: 160px;
-            background-color: #c4c4c4;
+            background-color: var(--text-regular);
           }
 
           .add-node-btn {
@@ -1161,7 +1161,7 @@ onBeforeUnmount(() => {
             display: block;
             width: 2px;
             height: 31px;
-            background-color: #c4c4c4;
+            background-color: var(--border-dark);
           }
 
           :first-child > .bottom-line-mask {
@@ -1191,7 +1191,7 @@ onBeforeUnmount(() => {
           height: 14px;
           font-size: 13px;
           line-height: 13px;
-          color: #fff;
+          color: var(--text-white);
           cursor: pointer;
           transition: 0.3s opacity;
 

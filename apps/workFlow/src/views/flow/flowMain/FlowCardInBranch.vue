@@ -419,7 +419,7 @@ const getClass = (node: Card) => {
 }
 
 const formatTime = (time: string) => {
-  return dayjs(time).format('MM/dd HH:mm')
+  return dayjs(time).format('MM/DD HH:mm')
 }
 
 const formatDuration = (workDuration: number | string) => {
@@ -466,15 +466,15 @@ const joinNode = async () => {
   console.log(joinNodeId.value)
   const nodeId = workFlowStore.currentNode?.id
   if (!nodeId) return
-  const { success } = await joinNodeApi(nodeId, joinNodeId.value, true)
-  if (success) {
+  const { status } = await joinNodeApi(nodeId, joinNodeId.value, true)
+  if (status) {
     ElMessage.success('关联成功')
     dialogVisible.value = false
     workFlowStore.setCurrentFlow('flowMainData')
     workFlowStore.setStatusInfo(workFlowStore.getConfig?.name)
     const processId = workFlowStore.getConfig.id!
     const promise = await getNodeListApi(processId)
-    if (promise.success) {
+    if (promise.status) {
       workFlowStore.setFlowMainData(promise.info)
       const { getCardAndBranchByCardId } = useNodeUtil()
       const { card } = getCardAndBranchByCardId(
@@ -562,7 +562,7 @@ const getJoinProcess = async (tarNodeId: string | undefined) => {
   Promise.all([getProcessById(processId), getNodeListApi(processId)])
     .then((res) => {
       const [process, nodeList] = res
-      if (process.success && nodeList.success) {
+      if (process.status && nodeList.status) {
         workFlowStore.setCurrentFlow('flowChildData')
         workFlowStore.setDefaultConfig(process.info)
         workFlowStore.setFlowMainData(nodeList.info)
@@ -581,8 +581,8 @@ const getJoinProcess = async (tarNodeId: string | undefined) => {
  * 获取和设置流程的更新时间
  */
 async function setProcessInfo(processId: string) {
-  const { success, info } = await getProcessTimeApi(processId)
-  if (success) {
+  const { status, info } = await getProcessTimeApi(processId)
+  if (status) {
     workFlowStore.setProcessInfo(info)
   }
 }
@@ -618,7 +618,7 @@ function addBranchOrCard(type: NodeOperateTypeEnum) {
     justify-content: center;
     height: 24px;
     padding: 0 8px;
-    background-color: #fff;
+    background-color: var(--fill-light);
     border-radius: 5px;
     box-shadow: 0 0 4px 0 rgb(0 0 0 / 30%);
     transform: translateX(-50%);
@@ -627,10 +627,6 @@ function addBranchOrCard(type: NodeOperateTypeEnum) {
       width: 18px;
       height: 18px;
       padding: 4px;
-
-      &:hover {
-        background-color: #ebebeb;
-      }
     }
   }
 }

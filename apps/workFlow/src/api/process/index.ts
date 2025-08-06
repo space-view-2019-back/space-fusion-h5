@@ -13,14 +13,17 @@ import {
  * 添加或修改流程
  */
 export function saveOrUpdate(data: Partial<SaveOrUpdateResult>) {
-  return axios.post<SaveOrUpdateResult>('/process/saveOrUpdate', data)
+  return axios.postJson<SaveOrUpdateResult>(
+    '/space-cloud-wfms/process/saveOrUpdate',
+    data
+  )
 }
 
 /**
  * 获取所有流程
  */
 export function getListPageApi(data: QueryParams) {
-  return axios.post<any>('/process/getListPage', {
+  return axios.postJson<any>('/space-cloud-wfms/process/getListPage', {
     ...data,
     current: 1,
     size: 5000,
@@ -31,7 +34,7 @@ export function getListPageApi(data: QueryParams) {
  * 删除流程
  */
 export function removeProcessApi(id: string) {
-  return axios.post<any>('/process/remove', {
+  return axios.post<any>('/space-cloud-wfms/process/remove', {
     processId: id,
   })
 }
@@ -40,30 +43,36 @@ export function removeProcessApi(id: string) {
  * 复制流程
  */
 export function copyProcess(data: Partial<CopyProcess>) {
-  return axios.post<SaveOrUpdateResult>('/process/copy', data)
+  return axios.postJson<SaveOrUpdateResult>(
+    '/space-cloud-wfms/process/copy',
+    data
+  )
 }
 
 /**
  * 根据ID获取流程
  */
 export function getProcessById(processId: string) {
-  return axios.post<SaveOrUpdateResult>('/process/getProcessById', {
-    processId,
-  })
+  return axios.post<SaveOrUpdateResult>(
+    '/space-cloud-wfms/process/getProcessById',
+    {
+      processId,
+    }
+  )
 }
 
 /**
  * 删除分支
  */
 export function removeBranch(data: RemoveBranch) {
-  return axios.post<any>('/processNode/removeBranch', data)
+  return axios.postJson<any>('/space-cloud-wfms/processNode/removeBranch', data)
 }
 
 /**
  * 更新计算时间
  */
 export function updateCalcTimeApi(calcHour: number, nodeId: string) {
-  return axios.post<any>('/processNode/updateCalcTime', {
+  return axios.postJson<any>('/space-cloud-wfms/processNode/updateCalcTime', {
     calcHour,
     nodeId,
   })
@@ -73,7 +82,7 @@ export function updateCalcTimeApi(calcHour: number, nodeId: string) {
  * 获取流程更新时间
  */
 export function getProcessTimeApi(processId: string) {
-  return axios.post<ProcessInfo>('/process/getProcessTime', {
+  return axios.post<ProcessInfo>('/space-cloud-wfms/process/getProcessTime', {
     processId,
   })
 }
@@ -83,7 +92,7 @@ export function getProcessTimeApi(processId: string) {
  * @param dataId 流程id
  */
 export function changeStatusApi(dataId: string, status: StatusEnum) {
-  return axios.post<any>('/process/changeStatus', {
+  return axios.postJson<any>('/space-cloud-wfms/process/changeStatus', {
     dataId,
     status,
   })

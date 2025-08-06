@@ -1,12 +1,12 @@
 <template>
   <div class="drawer-content" ref="drawRef" @mousewheel="scrollChange">
-    <div class="node-info-title">节点信息</div>
-    <el-form :model="form" label-width="140px" label-position="left">
-      <el-form-item label="类型：">
+    <div class="ml-4 text-base font-bold">节点信息</div>
+    <Form :model="form" label-width="140px" label-position="left">
+      <FormItem label="类型：">
         <span>{{ getNodeTypeLabel(nodeDetails.nodeType) }}</span>
-      </el-form-item>
-      <el-form-item label="名称：">
-        <el-input
+      </FormItem>
+      <FormItem label="名称：">
+        <Input
           v-model="form.name"
           @change="changeProcessName"
           :disabled="
@@ -26,15 +26,15 @@
             ></div>
             <div class="square" v-else></div>
           </template>
-        </el-input>
-      </el-form-item>
-      <el-form-item
+        </Input>
+      </FormItem>
+      <FormItem
         label="节点专业组："
         v-if="nodeDetails.nodeType !== NodeTypeEnum.MILEPOST"
       >
         <span>{{ getTechGroup(nodeDetails.techGroup) }}</span>
-      </el-form-item>
-      <el-form-item
+      </FormItem>
+      <FormItem
         label=""
         label-width="0"
         class="node-attribute"
@@ -65,12 +65,13 @@
             <div class="item">
               <div class="duty-user">
                 <span>责任人</span>
-                <el-cascader
-                  :model-value="currentDutyUserId"
-                  :options="workFlowStore.userList"
+                <Cascader
+                  v-model:model-value="currentDutyUserId"
+                  :options="user.userList"
                   :show-all-levels="false"
                   @change="changeDutyPerson"
                   :clearable="false"
+                  filterable
                   :disabled="
                     Boolean(
                       workFlowStore.isJoinNodeWatchOnly ||
@@ -82,12 +83,13 @@
               </div>
               <div class="approveUser">
                 <span>审核人</span>
-                <el-cascader
-                  :model-value="approveUserId"
-                  :options="workFlowStore.userList"
+                <Cascader
+                  v-model:model-value="approveUserId"
+                  :options="user.userList"
                   :show-all-levels="false"
                   @change="changeApprover"
                   :clearable="false"
+                  filterable
                   :disabled="
                     Boolean(
                       workFlowStore.isJoinNodeWatchOnly ||
@@ -216,20 +218,20 @@
             </div>
           </div>
         </div>
-      </el-form-item>
-      <el-form-item
+      </FormItem>
+      <FormItem
         label="节点状态："
         v-if="nodeDetails.nodeType !== NodeTypeEnum.MILEPOST"
       >
         <span class="node-status" :class="getClass(nodeDetails.nodeStatus)">
           {{ getNodeText }}
         </span>
-      </el-form-item>
-      <el-form-item
+      </FormItem>
+      <FormItem
         label="是否接入："
         v-if="nodeDetails.nodeType !== NodeTypeEnum.MILEPOST"
       >
-        <el-switch
+        <Switch
           :model-value="form.accessStatus"
           :active-value="AccessStatusEnum.ACCESS"
           :inactive-value="AccessStatusEnum.NO_ACCESS"
@@ -249,8 +251,8 @@
             )
           "
         />
-      </el-form-item>
-      <el-form-item
+      </FormItem>
+      <FormItem
         label="创建节点子流程："
         v-if="
           nodeDetails.nodeType !== NodeTypeEnum.MILEPOST &&
@@ -260,15 +262,15 @@
       >
         <div class="associated-sub" v-if="hasJoinProcess">
           <div v-for="(item, index) in joinProcessList" :key="index">
-            <el-button
+            <Button
               type="primary"
               link
               :loading="joinProcessLoading"
               @click="getJoinProcess(item.tarNodeId)"
             >
               {{ item.joinName }}
-            </el-button>
-            <el-popconfirm
+            </Button>
+            <Popconfirm
               title="确认删除子流程?"
               :icon="WarningFilled"
               icon-color="#f56c6c"
@@ -281,10 +283,10 @@
                   <el-icon><CloseBold /></el-icon>
                 </el-button>
               </template>
-            </el-popconfirm>
+            </Popconfirm>
           </div>
         </div>
-        <el-button
+        <Button
           v-else
           :disabled="
             hasJoinNode ||
@@ -298,9 +300,9 @@
           @click="createSubProcess"
         >
           创建节点子流程
-        </el-button>
-      </el-form-item>
-      <el-form-item
+        </Button>
+      </FormItem>
+      <FormItem
         label="关联流程节点："
         v-if="
           nodeDetails.nodeType !== NodeTypeEnum.MILEPOST &&
@@ -308,7 +310,7 @@
           form.accessStatus === AccessStatusEnum.ACCESS
         "
       >
-        <el-button
+        <Button
           type="primary"
           class="associated-subprocess"
           @click="joinNode"
@@ -321,15 +323,15 @@
           "
         >
           关联流程节点
-        </el-button>
+        </Button>
         <div class="associated-sub-btns" v-if="hasJoinNode">
           <div
             class="associated-sub-item"
             v-for="(item, index) in joinNodeList"
             :key="index"
           >
-            <el-tooltip effect="dark" :content="item.joinName" placement="top">
-              <el-button
+            <Tooltip effect="dark" :content="item.joinName" placement="top">
+              <Button
                 class="link-node-name"
                 type="primary"
                 link
@@ -341,58 +343,52 @@
                     ? `${item.joinName.slice(0, 9)}...`
                     : `${item.joinName || '未知的节点名称'}`
                 }}
-              </el-button>
-            </el-tooltip>
+              </Button>
+            </Tooltip>
 
-            <el-popconfirm
+            <Popconfirm
               :title="`确认解除 “${item.joinName || '未知的节点名称'}” 的节点关联?`"
               :icon="WarningFilled"
-              icon-color="#f56c6c"
               @confirm="deleteJoinNode(item.tarNodeId)"
               width="180"
             >
               <template #reference>
-                <el-button link>
+                <Button link>
                   <el-icon><CloseBold /></el-icon>
-                </el-button>
+                </Button>
               </template>
-            </el-popconfirm>
+            </Popconfirm>
           </div>
         </div>
-      </el-form-item>
-      <el-form-item label="被关联的流程节点：" v-if="hasNodeJoin">
+      </FormItem>
+      <FormItem label="被关联的流程节点：" v-if="hasNodeJoin">
         <div class="flex flex-wrap">
           <span class="mx-2" v-for="(item, index) in nodeJoinList" :key="index">
             {{ item.joinName }}
           </span>
         </div>
-      </el-form-item>
-    </el-form>
+      </FormItem>
+    </Form>
     <div style="text-align: right" class="status-btns" v-if="!getDisableEdit">
-      <el-button
+      <Button
         type="warning"
         @click="handleWarningStatus"
         v-if="getWarningButtonText && getAuth"
       >
         {{ getWarningButtonText }}
-      </el-button>
-      <el-button
-        color="#0c419a"
+      </Button>
+      <Button
         type="primary"
         @click="handleNodeStatus(false)"
         :loading="statusLoading"
         v-if="getAuth"
       >
         {{ getButtonText }}
-      </el-button>
+      </Button>
       <!-- 重置节点 -->
-      <el-button
-        type="danger"
-        v-if="isResetNode"
-        @click="handleNodeStatus(true)"
-      >
+      <Button type="danger" v-if="isResetNode" @click="handleNodeStatus(true)">
         重置节点
-      </el-button>
+      </Button>
     </div>
     <NodeLogs
       :node-logs="nodeLogs"
@@ -403,7 +399,7 @@
 
   <!-- 驳回弹窗 -->
   <el-dialog v-model="refuseDialogVisible" title="理由" width="380">
-    <el-input
+    <Input
       v-model="refuseText"
       placeholder="请输入驳回理由"
       :autosize="{ minRows: 6 }"
@@ -411,10 +407,10 @@
     />
     <template #footer>
       <span class="dialog-footer">
-        <el-button @click="refuseDialogVisible = false">取消</el-button>
-        <el-button @click="refuse" type="primary" :disabled="!refuseText">
+        <Button @click="refuseDialogVisible = false">取消</Button>
+        <Button @click="refuse" type="primary" :disabled="!refuseText">
           确定
-        </el-button>
+        </Button>
       </span>
     </template>
   </el-dialog>
@@ -424,20 +420,18 @@
     <template #header>
       <div style="font-size: 14px">延迟原因</div>
     </template>
-    <el-select v-model="delayText" class="m-2" placeholder="请选择延迟原因">
-      <el-option
-        v-for="item in workFlowStore.nodeDelayList"
-        :key="item.value"
-        :label="item.label"
-        :value="item.value"
-      />
-    </el-select>
+    <SelectV2
+      v-model="delayText"
+      class="m-2"
+      placeholder="请选择延迟原因"
+      :options="workFlowStore.nodeDelayList"
+    />
     <template #footer>
       <span class="dialog-footer">
-        <el-button @click="delayDialogVisible = false">取消</el-button>
-        <el-button @click="delay" type="primary" :disabled="!delayText">
+        <Button @click="delayDialogVisible = false">取消</Button>
+        <Button @click="delay" type="primary" :disabled="!delayText">
           确定
-        </el-button>
+        </Button>
       </span>
     </template>
   </el-dialog>
@@ -453,15 +447,15 @@
     <span style="font-size: 14px">当前节点信息不是最新，请立即刷新后操作</span>
     <template #footer>
       <span class="dialog-footer">
-        <el-button @click="updateProcess" type="primary">确定</el-button>
+        <Button @click="updateProcess" type="primary">确定</Button>
       </span>
     </template>
   </el-dialog>
 
   <!-- 回到顶部/底部 -->
   <div class="home-or-end" v-if="homeAndEndVisible">
-    <el-button color="#c0c0c0" @click="scroll('home')" :icon="Top" />
-    <el-button color="#c0c0c0" @click="scroll('end')" :icon="Bottom" />
+    <Button type="primary" plain @click="scroll('home')" :icon="Top" />
+    <Button type="primary" plain @click="scroll('end')" :icon="Bottom" />
   </div>
 </template>
 
@@ -478,8 +472,21 @@ import { cloneDeep, debounce } from 'lodash-es'
 
 import { computed, nextTick, PropType, ref, watch } from 'vue'
 
-import { ElMessage } from 'element-plus'
+import { CascaderValue, ElMessage } from 'element-plus'
 
+import {
+  Button,
+  Cascader,
+  Form,
+  FormItem,
+  Input,
+  Popconfirm,
+  SelectV2,
+  Switch,
+  Tooltip,
+} from '@monorepo/ui'
+
+import { getUserBuExtInfoApi } from '@/api/basic'
 import {
   getNodeListApi,
   getNodeLogsApi,
@@ -658,11 +665,11 @@ const handleNodeStatus = async (reset?: boolean) => {
         break
     }
 
-    const { success, info } = await operationApi({
+    const { status, info } = await operationApi({
       nodeId: props.nodeDetails.id!,
       nodeStatus: reset ? StatusEnum.UN_START : nodeStatus,
     })
-    if (success) {
+    if (status) {
       let { card: cardRef } = getCardAndBranchByCardId(
         workFlowStore.getFlowData.nodeList,
         props.nodeDetails.id!
@@ -703,7 +710,7 @@ const handleWarningStatus = async () => {
 }
 
 const defaultConfig = computed(() => workFlowStore.getConfig)
-const userIdInfoMaps = computed(() => workFlowStore.userIdInfoMaps)
+const userIdInfoMaps = computed(() => user.idNicknameMap)
 
 interface FormType {
   techGroup: TechGroupTypeEnum
@@ -716,7 +723,7 @@ const form = ref<FormType>({
   accessStatus: AccessStatusEnum.ACCESS, // 接入状态 1-接入 0-不接入
 })
 
-const currentDutyUserId = ref<string[]>([])
+const currentDutyUserId = ref<string | string[]>([])
 
 /**
  * 初始化表单项
@@ -737,20 +744,9 @@ const initForm = (newValue: Card) => {
   form.value.techGroup = newValue.techGroup as TechGroupTypeEnum
   form.value.name = newValue.name
   form.value.accessStatus = newValue.accessStatus
-
   // 审核人、当前责任人
-  if (newValue.approveUserId) {
-    approveUserId.value =
-      workFlowStore.userIdInfoMaps[newValue.approveUserId].ids
-  } else {
-    approveUserId.value = []
-  }
-  if (newValue.dutyUserId) {
-    currentDutyUserId.value =
-      workFlowStore.userIdInfoMaps[newValue.dutyUserId].ids
-  } else {
-    currentDutyUserId.value = []
-  }
+  approveUserId.value = newValue.approveUserId
+  currentDutyUserId.value = newValue.dutyUserId
 }
 
 /**
@@ -763,8 +759,8 @@ const changeProcessName = async (name: string) => {
     id: node.id!,
     name: name,
   } as UpdateNode
-  const { success, info } = await updateNodeApi(params)
-  if (success) {
+  const { status, info } = await updateNodeApi(params)
+  if (status) {
     const { card } = getCardAndBranchByCardId(
       workFlowStore.getFlowData.nodeList,
       node.id!
@@ -800,8 +796,8 @@ const changeAccessStatus = async (val: string | number | boolean) => {
     }
     const accessStatus: AccessStatusEnum = Number(val) as AccessStatusEnum
     const nodeId = props.nodeDetails.id!
-    const { success } = await setNodeAccessApi(accessStatus, nodeId)
-    if (success) {
+    const { status } = await setNodeAccessApi(accessStatus, nodeId)
+    if (status) {
       ElMessage.success('接入状态更新成功')
       await refreshCard()
     }
@@ -814,7 +810,8 @@ const changeAccessStatus = async (val: string | number | boolean) => {
  * 修改责任人
  * @param value 责任人id
  */
-const changeDutyPerson = async (value: string[]) => {
+const changeDutyPerson = async (value: CascaderValue | CascaderValue[]) => {
+  value = value as CascaderValue[]
   if (workFlowStore.isJoinNodeWatchOnly) return
 
   const promise = await isNodeLatest(props.nodeDetails)
@@ -823,18 +820,25 @@ const changeDutyPerson = async (value: string[]) => {
     return
   }
   const dutyUserId = value[value.length - 1]
-  const dutyUser = userIdInfoMaps.value[dutyUserId]
-  const node = props.nodeDetails
-  const params = {
-    id: node.id!,
-    dutyUserId: dutyUserId,
-    techGroup: dutyUser.techGroup,
-    techGroupType: getTechGroupType(dutyUser.techGroup),
-  } as UpdateNode
-  const { success } = await updateNodeApi(params)
-  if (success) {
-    ElMessage.success('责任人更新成功')
-    await refreshCard()
+  const { status, info } = await getUserBuExtInfoApi(dutyUserId as string)
+  if (status) {
+    if (!info.techGroup) {
+      ElMessage.error('用户未设置专业组，请设置专业组之后再继续')
+      await refreshCard()
+      return
+    }
+    const node = props.nodeDetails
+    const params = {
+      id: node.id!,
+      dutyUserId: dutyUserId,
+      techGroup: info.techGroup,
+      techGroupType: getTechGroupType(info.techGroup),
+    } as UpdateNode
+    const { status } = await updateNodeApi(params)
+    if (status) {
+      ElMessage.success('责任人更新成功')
+      await refreshCard()
+    }
   }
 }
 
@@ -853,8 +857,9 @@ const getTechGroup = (techGroup: string) => {
 /**
  * 审核人
  */
-const approveUserId = ref<string[]>([])
-const changeApprover = async (id: string[]) => {
+const approveUserId = ref<string[] | string>([])
+const changeApprover = async (id: CascaderValue | CascaderValue[]) => {
+  id = id as CascaderValue[]
   if (workFlowStore.isJoinNodeWatchOnly) return
 
   const promise = await isNodeLatest(props.nodeDetails)
@@ -869,8 +874,8 @@ const changeApprover = async (id: string[]) => {
     approveUserId: id[id.length - 1],
   } as UpdateNode
 
-  const { success } = await updateNodeApi(params)
-  if (success) {
+  const { status } = await updateNodeApi(params)
+  if (status) {
     ElMessage.success('审核人更新成功')
     await refreshCard()
   }
@@ -931,8 +936,8 @@ const actualDuration = computed(() => {
  * 获取和设置流程的更新时间
  */
 async function setProcessInfo(processId: string) {
-  const { success, info } = await getProcessTimeApi(processId)
-  if (success) {
+  const { status, info } = await getProcessTimeApi(processId)
+  if (status) {
     workFlowStore.setProcessInfo(info)
   }
 }
@@ -969,11 +974,11 @@ const changeWorkDuration = async (
   }
   durationLoading.value = true
   try {
-    const { success } = await updateCalcTimeApi(
+    const { status } = await updateCalcTimeApi(
       workDuration,
       props.nodeDetails.id!
     )
-    if (success) {
+    if (status) {
       ElMessage.success('工期更新成功')
       // 这里可能是主流程或子流程
       await refreshCard()
@@ -1063,7 +1068,7 @@ const refuseText = ref('')
 const refuse = async () => {
   const cloneNodeDetails = cloneDeep(props.nodeDetails)
   cloneNodeDetails.nodeStatus = StatusEnum.REJECT
-  const { success: statusSuccess, info } = await operation(
+  const { status: statusSuccess, info } = await operation(
     cloneNodeDetails,
     refuseText.value
   )
@@ -1094,12 +1099,12 @@ const delay = async () => {
   ) {
     nodeStatus = StatusEnum.APPLY
   }
-  const { success, info } = await operationApi({
+  const { status, info } = await operationApi({
     nodeId: props.nodeDetails.id!,
     nodeStatus: nodeStatus,
     description: delayText.value,
   })
-  if (success) {
+  if (status) {
     const { card } = getCardAndBranchByCardId(
       workFlowStore.getFlowData.nodeList,
       props.nodeDetails.id!
@@ -1129,8 +1134,8 @@ const getNodeLogs = debounce(async (card: Card) => {
   if (!card.id || card.nodeType === NodeTypeEnum.MILEPOST) return
   logLoading.value = true
   try {
-    const { success, info } = await getNodeLogsApi(card.id)
-    if (success) {
+    const { status, info } = await getNodeLogsApi(card.id)
+    if (status) {
       nodeLogs.value = info
     }
   } finally {
@@ -1176,8 +1181,8 @@ const emit = defineEmits(['closeDrawer'])
 const updateDialogVisible = ref(false)
 const updateProcess = async () => {
   const processId = defaultConfig.value!.id
-  const { success, info } = await getNodeListApi(processId as string)
-  if (success) {
+  const { status, info } = await getNodeListApi(processId as string)
+  if (status) {
     ElMessage.success('节点已更新到最新')
     updateDialogVisible.value = false
     emit('closeDrawer')
@@ -1242,8 +1247,8 @@ const joinNode = () => {
  * 删除子流程
  */
 const deleteJoinProcess = async () => {
-  const { success } = await joinProcessApi(null, props.nodeDetails.id!)
-  if (success) {
+  const { status } = await joinProcessApi(null, props.nodeDetails.id!)
+  if (status) {
     ElMessage.success('删除子流程成功')
     await refreshCard()
   }
@@ -1261,7 +1266,7 @@ const getJoinProcess = async (tarNodeId: string) => {
   Promise.all([getProcessById(processId), getNodeListApi(processId)])
     .then((res) => {
       const [process, nodeList] = res
-      if (process.success && nodeList.success) {
+      if (process.status && nodeList.status) {
         eventbus.$emit('closeDrawer', true)
         workFlowStore.setCurrentFlow('flowChildData')
         workFlowStore.setDefaultConfig(process.info)
@@ -1293,8 +1298,8 @@ const getFlowByJoinNodeId = async (joinDetail: JoinDetail) => {
   workFlowStore.setCurrentJoinNodeIds(joinNodeIds)
   workFlowStore.setCurrentNode(props.nodeDetails)
   joinNodeLoading.value = true
-  const { success, info } = await getNodeListApi(joinNodeId, true)
-  if (success) {
+  const { status, info } = await getNodeListApi(joinNodeId, true)
+  if (status) {
     eventbus.$emit('closeDrawer')
     workFlowStore.setCurrentFlow('FlowNodeData')
     workFlowStore.setDefaultConfig(null)
@@ -1314,8 +1319,8 @@ const getFlowByJoinNodeId = async (joinDetail: JoinDetail) => {
   joinNodeLoading.value = false
 }
 const deleteJoinNode = async (tarNodeId: string) => {
-  const { success } = await joinNodeApi(props.nodeDetails.id!, tarNodeId, false)
-  if (success) {
+  const { status } = await joinNodeApi(props.nodeDetails.id!, tarNodeId, false)
+  if (status) {
     ElMessage.success('解除关联成功')
     await refreshCard()
   }
@@ -1327,7 +1332,7 @@ const deleteJoinNode = async (tarNodeId: string) => {
 async function refreshCard() {
   const processId = workFlowStore.getConfig.id!
   const promise = await getNodeListApi(processId)
-  if (promise.success) {
+  if (promise.status) {
     workFlowStore.setFlowMainData(promise.info)
     const { card } = getCardAndBranchByCardId(
       workFlowStore.getFlowData.nodeList,
@@ -1348,17 +1353,7 @@ async function refreshCard() {
   height: 100%;
   overflow: auto;
 
-  .node-info-title {
-    margin-left: 20px;
-    font-size: 14px;
-    font-weight: 600;
-  }
-
   .el-form {
-    :deep(.el-form-item__label) {
-      color: #000;
-    }
-
     .el-select {
       width: 100%;
     }
@@ -1371,13 +1366,13 @@ async function refreshCard() {
 
     .star {
       font-size: 18px;
-      color: #000;
+      color: var(--text-primary);
     }
 
     .square {
       width: 16px;
       height: 16px;
-      background-color: #000;
+      background-color: var(--text-primary);
     }
 
     .triangle {
@@ -1386,7 +1381,7 @@ async function refreshCard() {
       width: 0;
       height: 0;
       border: 10px solid transparent;
-      border-bottom: 17px solid #000;
+      border-bottom: 17px solid var(--text-primary);
     }
 
     .node-attribute {
@@ -1442,11 +1437,11 @@ async function refreshCard() {
             align-items: center;
             justify-content: center;
             line-height: 2;
-            color: #17396f;
+            color: var(--text-primary);
             text-align: center;
 
             /* 子元素按1/n的比例进行拉伸 */
-            background-color: #fff;
+            background-color: var(--fill-light);
             border-radius: 8px;
             box-shadow: 5px 5px 20px rgb(0 0 0 / 30%);
 
@@ -1473,7 +1468,7 @@ async function refreshCard() {
             }
 
             .delay-desc {
-              color: #b33f2e;
+              color: var(--error-color);
             }
           }
 
@@ -1482,16 +1477,9 @@ async function refreshCard() {
             position: relative;
             width: calc(100% - 20px);
             padding: 0 10px;
-
+            text-align: left;
             span {
-              position: absolute;
-              top: -2px;
-              left: 30px;
-              z-index: 1;
-              height: 6px;
               font-size: 12px;
-              line-height: 6px;
-              background-color: #fff;
             }
           }
 
@@ -1573,12 +1561,13 @@ async function refreshCard() {
     margin-left: 0;
   }
 
-  .el-button {
+  :deep(.el-button) {
     width: 32px !important;
     height: 32px !important;
-    font-size: 20px;
-    color: #fff;
-    border-radius: 4px;
+    .el-icon {
+      position: relative;
+      left: 2px !important;
+    }
   }
 }
 </style>
