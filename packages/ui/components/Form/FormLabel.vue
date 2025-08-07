@@ -57,13 +57,13 @@ const props = withDefaults(defineProps<Props>(), {})
   }
 
   :deep(.el-input__wrapper) {
-    background: var(--fill-blank) !important;
+    background: var(--fill-base) !important;
   }
 
   :deep(.el-input__wrapper),
   :deep(.el-select__wrapper) {
     box-shadow: none !important;
-    // background-color: var(--fill-base);
+    background-color: var(--fill-base);
     height: 100%;
     border-top-left-radius: 0px;
     border-bottom-left-radius: 0px;

@@ -23,7 +23,7 @@
         </template>
       </vxe-column>
       <vxe-column field="useAccount" title="计划内容" min-width="120" />
-      <vxe-column title="完成形式" min-width="120"></vxe-column>
+      <vxe-column title="完成形式" min-width="120" />
       <vxe-column
         field="launchOutFactoryTime"
         title="责任人"
@@ -41,13 +41,13 @@
         title="计划结束时间"
         min-width="100"
         fixed="right"
-      ></vxe-column>
+      />
       <vxe-column
         field="applyInfoList"
         title="完成校对人"
         min-width="220"
         fixed="right"
-      ></vxe-column>
+      />
       <vxe-column field="operate" title="操作" min-width="100" fixed="right">
         <template #default="{ row }">
           <div>
@@ -65,7 +65,7 @@
       showType="add"
       :FormComponent="MonthlyForm"
       :planType="PlanTypeNode.MONTHLY"
-    ></ContractDialog>
+    />
   </div>
 </template>
 
@@ -73,6 +73,7 @@
 import { showApplyDetailApi } from '@planManage/api/model/index'
 import CompleteDialog from '@planManage/components/CompleteDialog.vue'
 import ScrollBox from '@planManage/components/ScrollBox.vue'
+import { PlanTypeNode } from '@planManage/enums/index'
 import { useBaseData } from '@planManage/store/modules/base'
 import EventBus from '@planManage/utils/eventbus'
 import ContractDialog from '@planManage/views/plan/contract/components/ContractDialog.vue'
@@ -97,7 +98,6 @@ import {
   UserSelect,
 } from '@monorepo/ui'
 
-import { PlanTypeNode } from '../../enum'
 import MonthlyForm from './MonthlyForm.vue'
 
 const emit = defineEmits(['showInfo'])
@@ -178,43 +178,14 @@ onBeforeUnmount(() => {
 <style scoped lang="scss">
 .list {
   margin-top: 15px;
+  padding: 0 16px;
+  height: calc(100% - 20px);
+  border-radius: 12px !important;
+  background-color: var(--fill-dark);
 
   :deep(.vxe-table--border-line) {
     border: none;
   }
-
-  //   :deep(.vxe-header--row) {
-  //     .vxe-header--gutter {
-  //       border: 1px solid #e8eaec !important;
-  //       border-left: 0 !important;
-  //     }
-
-  //     .vxe-header--column {
-  //       border-top: 1px solid #e8eaec !important;
-  //       border-right: 1px solid #e8eaec !important;
-  //       &:nth-child(1) {
-  //         border-left: 1px solid #e8eaec !important;
-  //       }
-  //     }
-
-  //     .col--last {
-  //       border-right: 0 !important;
-  //     }
-  //   }
-
-  //   :deep(.vxe-table--fixed-right-wrapper) {
-  //     .vxe-header--column {
-  //       border-top: 0 !important;
-  //     }
-  //   }
-
-  //   :deep(.userList) {
-  //     display: flex;
-  //     justify-content: center;
-  //     .el-tag {
-  //       border: 0;
-  //     }
-  //   }
 }
 
 :deep(.vxe-table--render-wrapper) {

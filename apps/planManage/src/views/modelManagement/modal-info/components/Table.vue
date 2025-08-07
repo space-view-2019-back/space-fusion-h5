@@ -20,38 +20,38 @@
       </vxe-column>
       <vxe-column field="name" title="型号名称" />
       <vxe-column field="type" title="型号类别" />
-      <vxe-column field="satelliteCount" title="卫星数量" />
       <vxe-column field="useAccount" title="项目负责人">
         <template #default="{ row }">
           <div class="flex items-center justify-center">
-            <Tag
+            <div
               v-for="item in getTagUserList([row.useAccount])"
               :key="item.name"
               :type="item.type"
               effect="plain"
             >
               {{ item.name }}
-            </Tag>
+            </div>
           </div>
         </template>
       </vxe-column>
       <vxe-column field="projectUserId" title="项目经理">
         <template #default="{ row }">
           <div class="flex items-center justify-center">
-            <Tag
+            <div
               v-for="item in getTagUserList([row.projectUserId])"
               :key="item.name"
               :type="item.type"
               effect="plain"
             >
               {{ item.name }}
-            </Tag>
+            </div>
           </div>
         </template>
       </vxe-column>
+      <vxe-column field="satelliteCount" title="卫星数量" sortable />
+      <vxe-column field="spaceWeight" title="空间重量(kg)" sortable />
       <vxe-column field="runDate" title="启动日期" />
       <vxe-column field="outFactoryDate" title="出厂日期" />
-      <vxe-column field="spaceWeight" title="空间重量(kg)" />
       <vxe-column field="5" title="操作">
         <template #default="{ row }">
           <div class="flex items-center justify-center">
@@ -217,7 +217,7 @@ onBeforeUnmount(() => {
 
   :deep(.model-code) {
     border: 1px solid var(--tag-bg-success-8);
-    color: var(--success-color);
+    color: var(--success);
     background-color: var(--tag-bg-success-9);
   }
 }
@@ -230,6 +230,8 @@ onBeforeUnmount(() => {
     margin: 0 auto;
     border-top-left-radius: 12px !important;
     border-top-right-radius: 12px !important;
+    background: var(--fill-dark);
+    border-bottom: 1px solid var(--border-dark);
   }
   .vxe-header--column {
     background-color: var(--fill-dark);

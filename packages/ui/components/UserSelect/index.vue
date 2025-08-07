@@ -1,7 +1,7 @@
 <template>
   <Dialog
     v-model:visible="_visible"
-    title="选择用户"
+    :title="`选择${userDialogTitle || '用户'}`"
     :width="isMobile ? '100%' : '40%'"
     :fullscreen="isMobile"
     append-to-body
@@ -181,7 +181,8 @@
       <div class="selected-users-container" v-if="!isMobile">
         <div class="selected-items">
           <h4 class="selected-title">
-            已选择用户 {{ getUserLength ? `(${getUserLength})` : '' }}：
+            已选择{{ userDialogTitle || '用户' }}
+            {{ getUserLength ? `(${getUserLength})` : '' }}：
           </h4>
           <div class="tags-container">
             <span v-for="(item, index) in displayedSelectedItems" :key="index">
@@ -302,6 +303,7 @@ const props = defineProps<{
    */
   showDepartment?: boolean
   showConfirm?: boolean
+  userDialogTitle?: string
 }>()
 
 const emit = defineEmits<{
@@ -316,7 +318,12 @@ const emit = defineEmits<{
     }
   ): void
   (e: 'confirm', modelValue: any): void
+  // 发送用户对象的事件
+  (e: 'update:selected-users', users: any[]): void
 }>()
+
+// 添加初始化标志
+const isInitializing = ref(false)
 
 const _visible = ref(props.visible)
 const showDrawer = ref(false)
@@ -469,10 +476,13 @@ const displayedSelectedItems = computed(() => {
 })
 
 const initSelectedItems = () => {
+  isInitializing.value = true // 设置初始化标志
+
   selectedItems.value = []
 
   if (!props.modelValue) {
     selectedItems.value = []
+    isInitializing.value = false // 重置初始化标志
     return
   }
 
@@ -505,6 +515,11 @@ const initSelectedItems = () => {
       throw new Error('用户 类型错误')
     }
   }
+
+  // 初始化完成后重置标志
+  setTimeout(() => {
+    isInitializing.value = false
+  }, 0)
 }
 
 const isParentDisabled = (item: any): boolean => {
@@ -551,6 +566,12 @@ watch(
   [() => selectedItems.value],
   () => {
     const _selectedItems = displayedSelectedItems.value
+
+    // 只有非初始化状态才发送用户对象事件
+    if (!isInitializing.value) {
+      emit('update:selected-users', _selectedItems)
+    }
+
     if (Array.isArray(props.modelValue)) {
       if (props.showDepartment) {
         emit(

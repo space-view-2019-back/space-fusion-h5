@@ -1,6 +1,11 @@
 import request from '@/utils/request'
 
-import { GetPlanListApiRES, RemovePlanApiData, SaveInfoApiData } from './types'
+import {
+  GetPlanListApiRES,
+  getProcessNodeRES,
+  RemovePlanApiData,
+  SaveInfoApiData,
+} from './types'
 
 /**
  * 保存基本信息
@@ -55,8 +60,111 @@ export interface GetProcessNodeApiData {
   loginId?: number | string
 }
 export function getProcessNodeApi(data: GetProcessNodeApiData) {
-  return request.postJson(
+  return request.postJson<getProcessNodeRES>(
     '/oa-official-manage/processTemplate/getTemplateConfig',
     data
+  )
+}
+
+// 计划调整
+export interface NodeVo {
+  id: number | string
+  templateId: number | string
+  nodeName: string
+  nodeType: number | string
+  applyType: number | string
+  sequence: number | string
+  required: boolean
+  applyKey?: string
+  autoApply?: boolean
+  handleInfos?: string
+}
+
+export interface PlanAdjustApiData {
+  id: number | string
+  description: string
+  startDate: string
+  endDate: string
+  nodeVos: NodeVo[]
+}
+// 计划调整
+export function planAdjustApi(data: PlanAdjustApiData) {
+  return request.postJson(
+    '/space-fusion-production-planning/assessment-plans/adjust',
+    data
+  )
+}
+
+// 计划完成
+export interface PlanCompleteApiData {
+  dataId: number | string
+  delayType?: string
+  delayDesc?: string
+  fileList?: string[]
+  startTime: string
+  nodeVos: NodeVo[]
+}
+// 计划完成
+export function planCompleteApi(data: PlanCompleteApiData) {
+  return request.postJson(
+    '/space-fusion-production-planning/assessment-plans/complete',
+    data
+  )
+}
+
+// 文件远程上传
+export function fileRemoteUploadApi(data: File) {
+  const formData = new FormData()
+  formData.append('file', data)
+  return request.postFile(
+    '/space-fusion-production-planning/assessment-plans/addRemoteFile',
+    formData
+  )
+}
+
+// 获取系统时间
+export const getSystemTimeApi = () => {
+  return request.postJson('/space-fusion-basic/system/secTime', {})
+}
+
+// 文件远程上传
+export const addRemoteFileApi = (planId: number | string, file: File) => {
+  const formData = new FormData()
+  formData.append('file', file)
+  return request.postFile(
+    `/space-fusion-production-planning/assessment-plans/addRemoteFile?planId=${planId}`,
+    formData
+  )
+}
+
+// 获取文件列表
+export const getFileListApi = (planId: number | string) => {
+  return request.postJson<any[]>(
+    `/space-fusion-production-planning/assessment-plans/fileList?planId=${planId}`,
+    {}
+  )
+}
+
+// 删除文件
+export const deleteFileApi = (fileHistoryId: number | string) => {
+  return request.postJson(
+    `/space-fusion-production-planning/assessment-plans/removeFile?fileHistoryId=${fileHistoryId}`,
+    {}
+  )
+}
+
+// 计划下拉列表
+export const getPlanSelectList = (planType: string) => {
+  return request.postJson(
+    '/space-fusion-production-planning/assessment-plans/planSelectList',
+    { planType }
+  )
+}
+
+// 年度节点下拉列表
+export const getAnnualNodeListApi = () => {
+  return request.postJson(
+    '/space-fusion-production-planning/assessment-plans/yearSelectList',
+    {}
   )
 }

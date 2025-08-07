@@ -9,9 +9,7 @@
       :isShowRightClose="
         (detailsType !== 'details' || !isMobile) && showType != 'h5'
       "
-      :customClass="
-        isMobile ? 'classify-dialog mobile-dialog' : 'custom-dialog'
-      "
+      :customClass="customClass"
       @confirm="showExamineProcess"
       :showSubmitBtn="detailsType !== 'details'"
     >
@@ -28,45 +26,50 @@
         </div>
       </template>
       <div
-        class="mt-[12px] h-[calc(100%-20px)]"
+        class="h-[calc(100%-20px)]"
         ref="container"
         :class="[loadLoading ? 'use-vxe-loading' : '']"
       >
-        <div class="flex items-center justify-between"></div>
-
         <div
-          class="flex flex-wrap justify-between"
+          class="flex h-full flex-wrap justify-between"
           :style="{
             marginTop: isMobile ? '0' : '12px',
           }"
         >
           <!-- 合同信息 -->
-          <slot
-            name="contract-form"
-            :form="form"
-            :templateList="templateList"
-            :isMobile="isMobile"
-            :disabled="detailsType === 'details' && !isEdit"
-            :contractFormRef="contractFormRef"
-            :detailsType="detailsType"
-            :isEdit="isEdit"
+          <div
+            class="w-full"
+            :class="{
+              'h-full !w-1/2 overflow-y-auto':
+                detailsType == 'details' && !isMobile,
+            }"
           >
-            <FormComponent
+            <slot
+              name="contract-form"
               :form="form"
               :templateList="templateList"
               :isMobile="isMobile"
               :disabled="detailsType === 'details' && !isEdit"
-              ref="contractFormRef"
-              class="flex-1"
-              :class="{ '!w-[100%] !min-w-[100%]': isMobile }"
-              :style="{
-                marginRight:
-                  isMobile || detailsType != 'details' ? '0' : '50px',
-                minWidth: isMobile ? '100%' : '500px',
-              }"
-            />
-          </slot>
-          <!-- 年度计划 -->
+              :contractFormRef="contractFormRef"
+              :detailsType="detailsType"
+              :isEdit="isEdit"
+            >
+              <FormComponent
+                :form="form"
+                :templateList="templateList"
+                :isMobile="isMobile"
+                :disabled="(detailsType === 'details' && !isEdit) || disabled"
+                ref="contractFormRef"
+                class="flex-1"
+                :class="{ '!w-[100%] !min-w-[100%]': isMobile }"
+                :style="{
+                  marginRight:
+                    isMobile || detailsType != 'details' ? '0' : '50px',
+                  minWidth: isMobile ? '100%' : '500px',
+                }"
+              />
+            </slot>
+          </div>
 
           <div
             class="flex-1"
@@ -78,10 +81,12 @@
             v-if="detailsType == 'details'"
           >
             <ExamineProcess
-              :templateList="templateList"
+              :processInfo="processInfo"
+              :templateList="processInfo.processNodeList"
               :visible="visibleExamineProcess"
               @cancel="visibleExamineProcess = false"
               @confirm="handleSubmit"
+              @ding="handleDing"
               class="dialog-examine-process"
               :isMobile="appStore.isMobile"
               :User="userStore"
@@ -126,11 +131,12 @@
         :isMobile="appStore.isMobile"
         :User="userStore"
         :showType="showType"
+        :isShowUpdateBtn="false"
         @clear="handleClear"
-        @applyNode="handleApplyNode"
+        @apply-node="handleApplyNode"
         @update="handleUpdate"
         @save="handleSave"
-        @changeAgreeType="handleChangeAgreeType"
+        @change-agree-type="handleChangeAgreeType"
       />
     </BaseDialog>
 
@@ -152,13 +158,14 @@
           class="dialog-examine-process"
           :isMobile="appStore.isMobile"
           :User="userStore"
+          :class="[loading ? 'use-vxe-loading' : '']"
         />
       </div>
     </Dialog>
 
     <ConfirmDialog
       v-model:visible="confirmDialogVisible"
-      :title="`确定取消合同吗？`"
+      :title="`确定取消吗？`"
       :confirm-text="`确定`"
       :confirm-type="`danger`"
       :loading="confirmDialogLoading"
@@ -169,21 +176,23 @@
 </template>
 
 <script setup lang="ts">
-import { Search } from '@element-plus/icons-vue'
 import { applyNodeApi } from '@oa/api/oa-official-manage/documentManage'
-import { cancelMeetingApi } from '@oa/api/oa-official-manage/managementMeetings'
+import { sendDingApi } from '@oa/api/oa-official-manage/documentManage'
+import { cancelProcessApi } from '@oa/api/oa-official-manage/documentManage'
 import { ProcessStatus } from '@oa/views/documentManage/enum'
-import { getProcessNodeApi, saveInfoApi } from '@planManage/api/contract'
-import { getModelListApi } from '@planManage/api/contract'
+import {
+  getModelListApi,
+  getProcessNodeApi,
+  saveInfoApi,
+} from '@planManage/api/contract'
 import {
   GetTemplateConfigRES,
   SaveInfoApiData,
 } from '@planManage/api/contract/types'
-import { deptListApi } from '@planManage/api/sat-basic/dept'
-import {
-  getUserListAllApi,
-  getUserSelectList,
-} from '@planManage/api/sat-basic/UserModel'
+import { deptRootListApi } from '@planManage/api/sat-basic/dept'
+import { getUserSelectList } from '@planManage/api/sat-basic/UserModel'
+import { ProcessTypeMap } from '@planManage/enums'
+import { PlanType } from '@planManage/enums/index'
 import { useAppStore } from '@planManage/store/modules/app'
 import { useBaseStore } from '@planManage/store/modules/baseManage'
 import { useUserStore } from '@planManage/store/modules/user'
@@ -201,10 +210,8 @@ import {
   watch,
 } from 'vue'
 
-import { ElLoading } from 'element-plus'
 import { ElMessage, FormInstance } from 'element-plus'
 
-import { SvgIcon } from '@monorepo/svgIcon'
 import {
   BaseDialog,
   Button,
@@ -217,10 +224,6 @@ import {
   Input,
 } from '@monorepo/ui'
 
-import { TemplateTypeQuery } from '@/api/contract/types'
-
-import { PlanType } from '../../enum'
-// import ExamineProcess from '@/components/ExamineProcess.vue'
 import ContractForm from './ContractForm.vue'
 
 const props = withDefaults(
@@ -264,18 +267,27 @@ const planTypeMap = {
 }
 
 const title = computed(() => {
-  if (detailsType.value === 'details') {
-    return ''
+  if (detailsType.value === 'details' && isMobile.value) {
+    return (
+      `【${ProcessTypeMap[form.value.processType as keyof typeof ProcessTypeMap]}】` +
+      planTypeMap[props.planType]
+    )
   }
 
-  return detailsType.value === 'edit'
-    ? '编辑' + planTypeMap[props.planType]
-    : '新增' + planTypeMap[props.planType]
+  if (detailsType.value == 'add') {
+    return '新增' + planTypeMap[props.planType]
+  }
+
+  if (detailsType.value == 'edit') {
+    return '编辑' + planTypeMap[props.planType]
+  }
+
+  return planTypeMap[props.planType]
 })
 
 const form = ref<SaveInfoApiData>({
   id: '',
-  planType: PlanType[0], // 合同节点
+  planType: PlanType[(Number(props.planType) - 1) as keyof typeof PlanType], // 合同节点
   planContent: '',
   startDate: '',
   endDate: '',
@@ -291,12 +303,13 @@ const form = ref<SaveInfoApiData>({
   planLabel: '',
   planLevel: '',
   nodeVos: [],
+  processType: '',
 })
 
 const resetForm = () => {
   form.value = {
     id: '',
-    planType: PlanType[0], // 合同节点
+    planType: PlanType[(Number(props.planType) - 1) as keyof typeof PlanType], // 合同节点
     planContent: '',
     startDate: '',
     endDate: '',
@@ -312,6 +325,7 @@ const resetForm = () => {
     planLabel: '',
     planLevel: '',
     nodeVos: [],
+    processType: '',
   }
 }
 
@@ -336,6 +350,8 @@ watch(_visible, (newVal) => {
     applyText.value = ''
     agreeType.value = null
     loading.value = false
+    detailsType.value = 'add'
+    disabled.value = false
   }
 })
 
@@ -348,16 +364,6 @@ const getProcessNode = async () => {
   })
   templateList.value = res.info as any[]
 }
-const getValidator = (item: GetTemplateConfigRES) => {
-  return (rule: unknown, value: unknown, callback: (error?: Error) => void) => {
-    // @ts-ignore
-    if (Array.isArray(item.leader) && item.leader?.length) {
-      callback()
-    } else {
-      callback(new Error('请选择'))
-    }
-  }
-}
 
 watch([() => props.visible], () => {
   _visible.value = props.visible
@@ -365,14 +371,29 @@ watch([() => props.visible], () => {
 
 const processInfo = ref<any>({ nodeId: '' })
 const loadLoading = ref(props.showType === 'h5')
+
+const disabled = ref(false)
+
 onMounted(() => {
   eventbus.$on('showContractDialog', () => {
     detailsType.value = 'add'
+    resetForm()
+    console.log(form.value, 'form.value')
     _visible.value = true
   })
 
+  // 审批专用
   eventbus.$on('showExamineProcess', (data: any) => {
     setEventInfo(data)
+  })
+
+  // 详情 | 编辑
+  eventbus.$on('showInfoDialog', (data: any) => {
+    detailsType.value = 'edit'
+    disabled.value = data.disabled
+    form.value = { ...data }
+
+    _visible.value = true
   })
 })
 
@@ -394,13 +415,6 @@ const handleSubmit = async () => {
   try {
     const query = {
       ...form.value,
-      // @ts-ignore
-      responsibleDepartmentId:
-        // @ts-ignore
-        form.value.responsibleDepartmentId[
-          // @ts-ignore
-          form.value.responsibleDepartmentId.length - 1
-        ],
       nodeVos: templateList.value,
     }
 
@@ -428,6 +442,10 @@ const contractFormRef = ref<InstanceType<typeof ContractForm>>()
 const showExamineProcess = () => {
   contractFormRef.value?.formRef?.validate(async (valid: any) => {
     if (valid) {
+      if (disabled.value) {
+        _visible.value = false
+        return
+      }
       visibleExamineProcess.value = true
     }
   })
@@ -435,7 +453,6 @@ const showExamineProcess = () => {
 
 // 撤销
 const handleClear = () => {
-  console.log('handleClear')
   confirmDialogVisible.value = true
 }
 
@@ -456,6 +473,12 @@ const handleApplyNode = async (agreeType: any) => {
       ElMessage.success('审批成功')
       eventbus.$emit('refreshModelList')
       emit('apply-node-success')
+
+      // 如果不是移动端则关闭弹窗
+      if (!isMobile.value) {
+        _visible.value = false
+        visibleExamineProcess.value = false
+      }
     } else {
       ElMessage.error(res.msg)
     }
@@ -491,11 +514,15 @@ const confirmDialogVisible = ref(false)
 const confirmDialogLoading = ref(false)
 const handleCancelContractConfirm = async () => {
   confirmDialogVisible.value = false
-  const res = await cancelMeetingApi(form.value.id as string)
+  const res = await cancelProcessApi(processInfo.value.processId as string)
   if (res.status) {
     ElMessage.success('取消合同成功')
-    _visible.value = false
-    confirmDialogVisible.value = false
+    // 如果不是移动端则关闭弹窗
+    if (!isMobile.value) {
+      _visible.value = false
+      visibleExamineProcess.value = false
+      confirmDialogVisible.value = false
+    }
     resetForm()
     eventbus.$emit('refreshModelList')
     emit('apply-node-success')
@@ -507,11 +534,30 @@ const handleChangeAgreeType = (_agreeType: any) => {
   agreeType.value = _agreeType
 }
 
+const handleDing = async (node: any) => {
+  let nodeId = ''
+  if (node.handleInfos) {
+    nodeId = node.handleInfos[0].nodeId
+  } else {
+    nodeId = node.nodeId
+  }
+  const res = await sendDingApi(nodeId)
+  if (res.status) {
+    ElMessage.success('已发送钉钉通知')
+  } else {
+    ElMessage.error(res.msg)
+  }
+}
+
 const useGetOptions = () => {
   /**
    * 获取用户下拉列表
    */
   const userSelectList = async () => {
+    if (Base.userSelect.length) {
+      return
+    }
+
     const res = await getUserSelectList()
     if (res.status) {
       Base.setUserSelect(res.info)
@@ -519,42 +565,52 @@ const useGetOptions = () => {
   }
 
   /**
-   * 获取部门列表
+   * 获取型号列表
    */
-  const getDeptList = async () => {
-    const res = await deptListApi()
-    if (res.status) {
-      Base.setDeptList(res.info)
-    }
-  }
-
-  const getUserListAll = async () => {
-    try {
-      const res = await getUserListAllApi()
-      console.log(res, 'res getUserListAllApi')
-      if (res.status) {
-        // @ts-ignore
-        Base.setUserListAll(res.info)
-      }
-    } catch (error) {
-      console.log(error, 'error')
-    }
-  }
-
   const getModelList = async () => {
+    if (Base.modelList.length) {
+      return
+    }
+
     const res = await getModelListApi()
     if (res.status) {
       Base.setModelList(res.info)
     }
   }
 
-  userSelectList()
+  /**
+   * 获取责任部门列表
+   */
+  const getDeptList = async () => {
+    if (Base.deptList.length) {
+      return
+    }
+
+    const res = await deptRootListApi()
+    if (res.status) {
+      Base.setDeptList(res.info)
+    }
+  }
+
   getDeptList()
+  userSelectList()
   getModelList()
   setTimeout(() => {
     loadLoading.value = false
   }, 1000)
 }
+
+const customClass = computed(() => {
+  let className = isMobile.value
+    ? 'classify-dialog mobile-dialog'
+    : 'custom-dialog'
+
+  if (detailsType.value === 'details' && isMobile.value) {
+    className += ' hide-header'
+  }
+
+  return className
+})
 
 onMounted(() => {
   useGetOptions()
@@ -572,37 +628,27 @@ defineExpose({
       padding: 10px !important;
     }
   }
+
+  &.hide-header {
+    .right-header {
+      padding: 0 !important;
+      line-height: 20px;
+      padding-left: 12px !important;
+    }
+  }
+
   .vxe-table--scroll-y-top-corner {
     display: none !important;
   }
   .right-footer {
-    // button {
-    //   margin-right: 0 !important;
-    // }
+    button {
+      margin-right: 0 !important;
+    }
   }
   .right-container {
-    padding: 30px;
-    width: 100%;
-    overflow: hidden;
+    padding: 31px 64px;
     border-radius: 0 !important;
     background-color: var(--bg-page) !important;
-    .vxe-table--header {
-      border-bottom: 1px solid var(--border-dark) !important;
-    }
-
-    .vxe-table--body-inner-wrapper {
-      background-color: var(--bg-page) !important;
-    }
-    .vxe-header--row {
-      background-color: var(--bg-page) !important;
-    }
-
-    .vxe-cell {
-      .el-tag--success {
-        color: var(--success-color) !important;
-        border: 1px solid var(--tag-border-success) !important;
-      }
-    }
   }
   .left-container {
     display: none;

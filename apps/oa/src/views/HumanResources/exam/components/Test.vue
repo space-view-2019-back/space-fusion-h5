@@ -151,15 +151,6 @@
                 />
               </Button>
 
-              <!-- <Switch
-                size="small"
-                v-model="row.status"
-                class="!ml-[10px]"
-                :active-value="1"
-                :inactive-value="0"
-                @change="handleStatus(row)"
-              /> -->
-
               <Button
                 type="info"
                 size="small"

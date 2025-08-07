@@ -145,6 +145,7 @@ export interface SaveInfoApiData {
   planLabel: string
   planLevel: string
   nodeVos: NodeVo[]
+  processType: string
 }
 
 export enum TemplateType {
@@ -162,7 +163,6 @@ export enum TemplateTypeQuery {
   AEROSPACE = 'AEROSPACE', // 宇航能力建设计计划
   DEPARTMENT = 'DEPARTMENT', // 部门管理专用
 }
-
 
 export enum SubTemplateType {
   CREATE = '1', // 新增
@@ -191,47 +191,67 @@ export interface GetTemplateConfigRES {
   leader: string // 添加leader属性
 }
 
-interface HandleInfo {
-  id: number
-  nickname: string
-  avatar: string
-  leader: any
-}
-
 export interface Record {
-	id: string;
-	planType: string;
-	planContent: string;
-	startDate: string;
-	endDate: string;
-	status: string;
-	responsiblePersonId: string;
-	responsibleDepartmentId: string;
-	modelId: string;
-	completionFormat: string;
-	developmentStage: string;
-	inputConditions: string;
-	projectInfo: string;
-	planLabel: string;
-	planLevel: string;
-	delFlag: number;
-	completionApproveId: string;
-	createdAt: string;
-	createdBy: string;
-	updatedAt: string;
-	processId: string;
-	lock: boolean;
-	processLock: boolean;
+  id: string
+  planType: string
+  planContent: string
+  startDate: string
+  endDate: string
+  status: string
+  responsiblePersonId: string
+  responsibleDepartmentId: string
+  modelId: string
+  completionFormat: string
+  developmentStage: string
+  inputConditions: string
+  projectInfo: string
+  planLabel: string
+  planLevel: string
+  delFlag: number
+  completionApproveId: string
+  createdAt: string
+  createdBy: string
+  updatedAt: string
+  processId: string
+  lock: boolean
+  processLock: boolean
 }
 
 export interface GetPlanListApiRES {
-	records: Record[];
-	total: number;
-	size: number;
-	current: number;
-	planType: string;
-	planContent: string;
-	pages: number;
+  records: Record[]
+  total: number
+  size: number
+  current: number
+  planType: string
+  planContent: string
+  pages: number
+}
+
+export interface HandleInfo {
+  id: string
+  nickname: string
+  avatar: string
+  department: string
+  rootDeptId: string
+  dingId: string
+  dingUnionId: string
+  deptId: string
+  position: string
+  parentId: string
+  buParentId: string
+}
+
+export interface getProcessNodeRES {
+  id: string
+  templateId: string
+  nodeName: string
+  nodeType: number
+  applyType: number
+  sequence: number
+  required: boolean
+  autoApply: boolean
+  handleInfos: HandleInfo[]
+  firstSeq: boolean
 }
 
 // /**

@@ -8,6 +8,8 @@
     :label-width="props.labelWidth"
     :label-position="props.labelPosition"
     :inline="props.inline"
+    :scroll-to-error="props.scrollToError"
+    :scroll-into-view-options="props.scrollIntoViewOptions"
     :class="[{ 'mobile-form': isMobile && autoItemWidth }]"
   >
     <template #default>
@@ -32,6 +34,11 @@ interface Props extends Partial<FormProps> {
   labelPosition?: 'left' | 'right'
   inline?: boolean
   autoItemWidth?: boolean
+  scrollToError?: boolean
+  scrollIntoViewOptions?: {
+    block?: 'start' | 'center' | 'end'
+    behavior?: 'auto' | 'smooth'
+  }
 }
 
 const isMobile = ref(isMobileDevice())

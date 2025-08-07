@@ -173,3 +173,13 @@ export const handleCcCountApi = (data: {
     data
   )
 }
+
+/**
+ * 取消流程
+ */
+export const cancelProcessApi = (dataId: string | number) => {
+  return axios.postJson<string>(
+    `/oa-official-manage/process/cancel?dataId=${dataId}`,
+    {}
+  )
+}

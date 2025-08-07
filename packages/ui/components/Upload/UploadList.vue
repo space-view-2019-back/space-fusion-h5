@@ -18,6 +18,7 @@
     </div>
     <template #tip>
       <div
+        v-if="props.showList"
         class="upload-list mt-[10px] max-h-[200px] min-h-[30px] overflow-y-auto"
       >
         <div v-for="item in uploadList" :key="item.uid" class="mb-[10px]">
@@ -48,13 +49,15 @@ const props = withDefaults(
     tip?: string
     types?: string[]
     disabled?: boolean
+    showList?: boolean
     single?: boolean
   }>(),
   {
-    tip: 'jpg/png files with a size less than 500kb',
+    tip: 'jpg/png files with a size less than 50MB',
     fileList: () => [],
     types: () => ['.pdf', '.docx', '.excel', '.xlsx'],
     disabled: false,
+    showList: true,
     single: false,
   }
 )
@@ -143,6 +146,8 @@ const handleClose = (item: UploadUserFile) => {
   .upload-list {
     padding: 0 10px;
     max-height: 200px;
+    margin-top: 10px;
+    overflow-y: auto;
 
     :deep(.el-alert__title) {
       padding-right: 20px;

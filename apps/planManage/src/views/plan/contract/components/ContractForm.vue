@@ -10,8 +10,13 @@
       :autoItemWidth="true"
       require-asterisk-position="left"
       class="h-full"
+      :scrollToError="true"
+      :scroll-into-view-options="{
+        block: 'center',
+        behavior: 'smooth',
+      }"
       :style="{
-        padding: isMobile ? '0 20px' : '0 30px',
+        padding: isMobile ? '0 20px' : '0 0 0 20px',
       }"
     >
       <CustomFormItem
@@ -24,9 +29,10 @@
         placeholder="请选择型号"
         :isMobile="isMobile"
         :disabled="disabled"
-        required
+        filterable
         :clearable="false"
-        :input-full-width="isMobile"
+        label-position="top"
+        :inputFullWidth="true"
       />
 
       <CustomFormItem
@@ -43,38 +49,47 @@
         :disabled="disabled"
         required
         :clearable="false"
-        :input-full-width="isMobile"
+        label-position="top"
+        :inputFullWidth="true"
       />
 
       <CustomFormItem
         v-model="form.responsiblePersonId"
-        showType="dialog"
-        prop="responsiblePersonId"
-        form-type="userSelect"
-        label="责任人"
         :options="Base.userSelect"
-        placeholder="请选择责任人"
         :user-nickname-map="Base.userNicknameMap"
         :isMobile="isMobile"
         :disabled="disabled"
-        required
         :input-full-width="isMobile"
+        showType="dialog"
+        prop="responsiblePersonId"
+        form-type="userSelect"
+        userDialogTitle="责任人"
+        required
+        label="责任人"
+        placeholder="请选择责任人"
+        @update:selected-users="handleSelectedUsersUpdate"
       />
 
       <CustomFormItem
         v-model="form.responsibleDepartmentId"
         showType="dialog"
         prop="responsibleDepartmentId"
-        form-type="cascader"
-        label="所属部门"
+        form-type="select"
+        select-type="selectV2"
+        label="责任部门"
+        placeholder="请选择责任部门"
         collapse-tags
         collapse-tags-tooltip
         :show-all-levels="false"
         :max-collapse-tags="999"
         :checkStrictly="true"
-        placeholder="请选择所属部门"
+        filterable
         required
         :options="Base.deptList"
+        :disabled="disabled"
+        :label-position="disabled ? '' : 'top'"
+        :inputFullWidth="true"
+        :isMobile="isMobile"
         :props="{
           value: 'id',
           label: 'deptName',
@@ -87,14 +102,16 @@
         v-model="form.completionFormat"
         showType="dialog"
         prop="completionFormat"
-        form-type="input"
+        form-type="select"
+        :options="CompletionFormatOptions"
+        select-type="select"
         label="完成形式"
         labelInfo=""
         placeholder="请输入完成形式"
         :isMobile="isMobile"
         :disabled="disabled"
-        required
-        :input-full-width="isMobile"
+        :label-position="disabled ? '' : 'top'"
+        :inputFullWidth="true"
       />
 
       <CustomFormItem
@@ -109,7 +126,8 @@
         :isMobile="isMobile"
         :disabled="disabled"
         required
-        :input-full-width="isMobile"
+        label-position="top"
+        :inputFullWidth="true"
       />
 
       <CustomFormItem
@@ -124,7 +142,8 @@
         :isMobile="isMobile"
         :disabled="disabled"
         required
-        :input-full-width="isMobile"
+        label-position="top"
+        :inputFullWidth="true"
       />
 
       <template v-for="item in templateList" :key="item.id">
@@ -155,7 +174,7 @@
           "
           :disabled="disabled"
           required
-          :input-full-width="isMobile"
+          :inputFullWidth="true"
         />
       </template>
 
@@ -171,7 +190,7 @@
         :isMobile="isMobile"
         :disabled="disabled"
         required
-        :input-full-width="isMobile"
+        :inputFullWidth="true"
       />
     </Form>
   </div>
@@ -182,6 +201,8 @@ import {
   GetTemplateConfigRES,
   SaveInfoApiData,
 } from '@planManage/api/contract/types'
+import { CompletionFormatOptions } from '@planManage/enums'
+import { NodeType, PlanType } from '@planManage/enums/index'
 import { useBaseStore } from '@planManage/store/modules/baseManage'
 import { tryOnBeforeUnmount } from '@vueuse/core'
 
@@ -207,8 +228,6 @@ import {
   Input,
 } from '@monorepo/ui'
 
-import { NodeType, PlanType } from '../../enum'
-
 const Base = useBaseStore()
 
 const props = defineProps<{
@@ -217,6 +236,10 @@ const props = defineProps<{
   isMobile: boolean
   disabled: boolean
 }>()
+
+onMounted(() => {
+  console.log(props.form, 'props.form')
+})
 
 const getValidator = (item: GetTemplateConfigRES) => {
   return (rule: unknown, value: unknown, callback: (error?: Error) => void) => {
@@ -232,13 +255,10 @@ const getValidator = (item: GetTemplateConfigRES) => {
 const formRef = ref<FormInstance>()
 
 const rules = ref({
-  modelId: [{ required: true, message: '请选择所属型号', trigger: 'change' }],
   responsiblePersonId: [
     { required: true, message: '请选择责任人', trigger: 'change' },
   ],
-  completionFormat: [
-    { required: true, message: '请输入完成形式', trigger: 'change' },
-  ],
+
   startDate: [
     { required: true, message: '请选择计划开始时间', trigger: 'change' },
   ],
@@ -251,7 +271,17 @@ const rules = ref({
   planContent: [
     { required: true, message: '请输入计划内容', trigger: 'change' },
   ],
+  responsibleDepartmentId: [
+    { required: true, message: '请选择所属部门', trigger: 'change' },
+  ],
 })
+
+const handleSelectedUsersUpdate = (users: any) => {
+  if (users.length) {
+    const user = users[users.length - 1]
+    props.form.responsibleDepartmentId = user.key1
+  }
+}
 
 defineExpose({
   formRef,

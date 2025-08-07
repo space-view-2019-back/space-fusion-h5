@@ -57,7 +57,7 @@ export function getModelListApi(data: GetModelListApiData) {
 /**
  * 删除型号信息
  */
-export function removeModelApi(id: string) {
+export function removeModelApi(id: string | number) {
   return request.postJson(
     `/space-fusion-production-planning/model/removeModel?id=${id}`,
     {}

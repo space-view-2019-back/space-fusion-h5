@@ -49,6 +49,7 @@
       :class="{ 'justify-end': !isMobile }"
     >
       <UserSelect
+        v-bind="$attrs"
         :model-value="modelValue"
         :visible="visible"
         :options="options"
@@ -57,6 +58,7 @@
         :default-user="defaultUser"
         @update:visible="visible = $event"
         @update:model-value="handleUpdateModelValue"
+        @update:selected-users="handleSelectedUsersUpdate"
       />
       <div v-if="Array.isArray(modelValue)">
         <div
@@ -95,7 +97,7 @@
     <!-- 下拉选择器 -->
     <div class="select-container" v-if="formType === 'select'">
       <Select
-        v-if="!disabled"
+        v-if="!disabled && selectType !== 'selectV2'"
         v-bind="$attrs"
         class="select-full-width"
         :model-value="modelValue"
@@ -111,6 +113,17 @@
         />
       </Select>
 
+      <SelectV2
+        v-else-if="!disabled && selectType == 'selectV2'"
+        v-bind="$attrs"
+        :model-value="modelValue"
+        :options="options"
+        :is-mobile="isMobile"
+        :disabled="disabled"
+        :teleported="true"
+        @update:model-value="$emit('update:modelValue', $event)"
+      />
+
       <div
         v-else
         class="select-disabled-container"
@@ -119,9 +132,21 @@
           'mobile-select-container': isMobile,
         }"
       >
-        <Tag class="select-tag">
-          {{ options.find((item: any) => item.value == modelValue)?.label }}
-        </Tag>
+        <div v-if="Array.isArray(modelValue)">
+          <Tag
+            v-for="item in modelValue"
+            :key="item"
+            class="select-tag"
+            effect="plain"
+          >
+            {{ getSelectText(item) }}
+          </Tag>
+        </div>
+        <div v-else>
+          <Tag class="select-tag" effect="plain">
+            {{ getSelectText() }}
+          </Tag>
+        </div>
         <span v-if="!modelValue?.length">{{ emptyText }}</span>
       </div>
     </div>
@@ -209,7 +234,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref, watch } from 'vue'
+import { onMounted, ref, useAttrs, watch } from 'vue'
 
 import Cascader from '../Cascader/index.vue'
 import DatePicker from '../DatePicker/index.vue'
@@ -219,6 +244,7 @@ import Radio from '../Radio/index.vue'
 import RadioGroup from '../RadioGroup/index.vue'
 import Select from '../Select/index.vue'
 import SelectOption from '../Select/SelectOption.vue'
+import SelectV2 from '../Select/SelectV2.vue'
 import Switch from '../Switch/index.vue'
 import Tag from '../Tag/index.vue'
 import TimePicker from '../TimePicker/index.vue'
@@ -247,6 +273,7 @@ const props = withDefaults(
     isMobile?: boolean
     modelValue?: any
     userNicknameMap?: Record<string, string> // 用户昵称映射 必传
+    selectType?: 'selectV2' | 'select'
     emptyText?: string
     defaultUser?: string[]
     className?: string
@@ -269,6 +296,7 @@ const props = withDefaults(
     defaultUser: () => [],
     className: 'default-slot-container',
     inputFullWidth: false,
+    selectType: 'select',
     selectProps: () => ({
       value: 'value',
       label: 'label',
@@ -281,6 +309,8 @@ const visible = ref(false)
 const emit = defineEmits<{
   (e: 'update:visible', visible: boolean): void
   (e: 'update:modelValue', modelValue: any): void
+  // 发送用户对象的事件
+  (e: 'update:selected-users', users: any[]): void
 }>()
 
 watch([() => props.modelValue], () => {
@@ -344,6 +374,53 @@ const getSelectLabel = (item: any) => {
     item.label ||
     (item && props.selectProps && item[props.selectProps.label as string])
   )
+}
+
+// 发送用户对象的事件
+const handleSelectedUsersUpdate = (users: any) => {
+  emit('update:selected-users', users)
+}
+
+//获取下拉框的文本
+const getSelectText = (item?: any) => {
+  if (props.selectType == 'select') {
+    if (!item) {
+      item = props.options.find((item: any) => item.value == props.modelValue)
+    } else {
+      item = props.options.find((_item: any) => _item.value == item)
+    }
+  } else {
+    const attrs = useAttrs()
+    if (!item) {
+      let data = props.options.find(
+        // @ts-ignore
+        (_item: any) => _item[attrs.props.value] == props.modelValue
+      )
+      if (data) {
+        item = {
+          // @ts-ignore
+          label: data[attrs.props.label],
+          // @ts-ignore
+          value: data[attrs.props.value],
+        }
+      }
+    } else {
+      let data = props.options.find(
+        // @ts-ignore
+        (_item: any) => _item[attrs.props.value] == item
+      )
+      if (data) {
+        item = {
+          // @ts-ignore
+          label: data[attrs.props.label],
+          // @ts-ignore
+          value: data[attrs.props.value],
+        }
+      }
+    }
+  }
+
+  return item?.label
 }
 </script>
 
