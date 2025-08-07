@@ -40,11 +40,6 @@ export const useAppStore = defineStore('app', () => {
    */
   const selectSystemId = ref('')
   const setSelectSystemId = (id: string) => {
-    if (id === systemId.value) {
-      // 切换到当前系统，则清空选择系统id
-      selectSystemId.value = ''
-      return
-    }
     selectSystemId.value = id
   }
 
@@ -176,26 +171,36 @@ export const useAppStore = defineStore('app', () => {
   /**
    * 获取当前卫星参数
    */
-  const satelliteParamList = ref<ParamAssignInfo[]>([])
+  const satelliteParamList = shallowRef<ParamAssignInfo[]>([])
+  const packageIdNameMaps = shallowRef<Record<string, string>>({})
   const getParamAssignInfo = async () => {
+    const _satelliteParamList: ParamAssignInfo[] = []
+    const _packageIdNameMaps: Record<string, string> = {}
     const processBatch = (res: any) => {
       const batchProcess = () => {
         res.info.forEach((i: any) => {
           i.c.forEach((obj: any) => {
             obj.k = i.v // 异步给每个对象添加自定义属性
             obj.p = i.l
+            _packageIdNameMaps[obj.v] = obj.l
           })
-          satelliteParamList.value.push(i)
+          _satelliteParamList.push(i)
         })
       }
       batchProcess() // 开始处理
     }
 
     if (satellite.value?.id) {
-      satelliteParamList.value = []
-      const res = await getParamAssignInfoApi(satellite.value.id)
-      if (res.status) {
-        processBatch(res)
+      try {
+        const res = await getParamAssignInfoApi(satellite.value.id)
+        if (res.status) {
+          processBatch(res)
+          packageIdNameMaps.value = _packageIdNameMaps
+          satelliteParamList.value = _satelliteParamList
+        }
+      } catch {
+        packageIdNameMaps.value = {}
+        satelliteParamList.value = []
       }
     }
   }
@@ -251,6 +256,7 @@ export const useAppStore = defineStore('app', () => {
     satelliteGroupCascader,
     satelliteIdNameMap,
     satelliteParamList,
+    packageIdNameMaps,
     isMobile,
     setIsMobile,
   }

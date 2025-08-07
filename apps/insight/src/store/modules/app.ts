@@ -174,8 +174,9 @@ export const useAppStore = defineStore('app', () => {
   /**
    * 获取当前卫星参数
    */
-  const satelliteParamList = ref<ParamAssignInfo[]>([])
+  const satelliteParamList = shallowRef<ParamAssignInfo[]>([])
   const getParamAssignInfo = async () => {
+    const _satelliteParamList: ParamAssignInfo[] = []
     const processBatch = (res: any) => {
       const batchProcess = () => {
         res.info.forEach((i: any) => {
@@ -183,17 +184,17 @@ export const useAppStore = defineStore('app', () => {
             obj.k = i.v // 异步给每个对象添加自定义属性
             obj.p = i.l
           })
-          satelliteParamList.value.push(i)
+          _satelliteParamList.push(i)
         })
       }
       batchProcess() // 开始处理
     }
 
     if (satellite.value?.id) {
-      satelliteParamList.value = []
       const res = await getParamAssignInfoApi(satellite.value.id)
       if (res.status) {
         processBatch(res)
+        satelliteParamList.value = _satelliteParamList
       }
     }
   }

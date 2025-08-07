@@ -8,7 +8,7 @@
     :timestamp="activity.timestamp"
   >
     <slot></slot>
-    <template #dot>
+    <template #dot v-if="$slots.dot">
       <slot name="dot"></slot>
     </template>
   </el-timeline-item>

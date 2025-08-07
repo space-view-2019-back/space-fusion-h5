@@ -38,11 +38,6 @@ export const useAppStore = defineStore('app', () => {
    */
   const selectSystemId = ref('')
   const setSelectSystemId = (id: string) => {
-    if (id === systemId.value) {
-      // 切换到当前系统，则清空选择系统id
-      selectSystemId.value = ''
-      return
-    }
     selectSystemId.value = id
   }
 
@@ -65,7 +60,7 @@ export const useAppStore = defineStore('app', () => {
   }
 
   // 导航栏是否显示星座、卫星选择器
-  const constellationPageHeaderVisible = ref(true)
+  const constellationPageHeaderVisible = ref(false)
   const setConstellationPageHeaderVisible = (value: boolean) => {
     constellationPageHeaderVisible.value = value
   }
@@ -175,9 +170,10 @@ export const useAppStore = defineStore('app', () => {
   /**
    * 获取当前卫星参数
    */
-  const satelliteParamList = ref<ParamAssignInfo[]>([])
+  const satelliteParamList = shallowRef<ParamAssignInfo[]>([])
   const packageIdNameMaps = shallowRef<Record<string, string>>({})
   const getParamAssignInfo = async () => {
+    const _satelliteParamList: ParamAssignInfo[] = []
     const _packageIdNameMaps: Record<string, string> = {}
     const processBatch = (res: any) => {
       const batchProcess = () => {
@@ -187,18 +183,23 @@ export const useAppStore = defineStore('app', () => {
             obj.p = i.l
             _packageIdNameMaps[obj.v] = obj.l
           })
-          satelliteParamList.value.push(i)
+          _satelliteParamList.push(i)
         })
       }
       batchProcess() // 开始处理
     }
 
     if (satellite.value?.id) {
-      satelliteParamList.value = []
-      const res = await getParamAssignInfoApi(satellite.value.id)
-      if (res.status) {
-        processBatch(res)
-        packageIdNameMaps.value = _packageIdNameMaps
+      try {
+        const res = await getParamAssignInfoApi(satellite.value.id)
+        if (res.status) {
+          processBatch(res)
+          packageIdNameMaps.value = _packageIdNameMaps
+          satelliteParamList.value = _satelliteParamList
+        }
+      } catch {
+        packageIdNameMaps.value = {}
+        satelliteParamList.value = []
       }
     }
   }
