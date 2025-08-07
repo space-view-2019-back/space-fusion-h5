@@ -108,7 +108,7 @@
         </template>
         <div>
           <div class="title">执行操作</div>
-          <div v-if="preJudge.handleConfig.dingHandleConfig.open">
+          <div v-if="preJudge.handleConfig?.dingHandleConfig?.open">
             <div>
               <span class="label">处置方式</span>
               <span class="content">钉钉报警</span>
@@ -126,10 +126,10 @@
               </span>
             </div>
           </div>
-          <div class="operate-item" v-if="preJudge.handleConfig.autoHandle">
+          <div class="operate-item" v-if="preJudge.handleConfig?.autoHandle">
             <span class="label">暂停队列</span>
           </div>
-          <div class="operate-item" v-if="preJudge.handleConfig.autoHandle">
+          <div class="operate-item" v-if="preJudge.handleConfig?.autoHandle">
             <span class="label">自定处置</span>
             <span class="content">xxx</span>
           </div>
@@ -216,7 +216,8 @@ const getApplyList = computed(() => {
   return nicknameArr.join('，')
 })
 const getPrePersonList = computed(() => {
-  const personList = props.preJudge.handleConfig?.dingHandleConfig.personList
+  const personList = props.preJudge.handleConfig?.dingHandleConfig?.personList
+  if (!personList) return ''
   return personList.reduce((pre: string, current: string, index: number) => {
     if (userIdNicknameMaps.value[current]) {
       const separator = index > 0 ? '，' : ''

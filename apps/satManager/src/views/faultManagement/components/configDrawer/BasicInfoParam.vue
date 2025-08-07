@@ -115,7 +115,7 @@ const typeIdArray = computed({
     return props.preJudge.typeId
   },
   set(value: any[]) {
-    if (value.length === 0) {
+    if (!value || value.length === 0) {
       props.preJudge.typeId = ''
     } else {
       props.preJudge.typeId = value[1]

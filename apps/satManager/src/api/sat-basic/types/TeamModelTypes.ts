@@ -14,21 +14,17 @@ export interface ChiefDesigner {
 export interface ManageProjectItem {
   id?: string
   dataId: string
-  type: PermissionTypeEnum
+  type: ResourceTypeEnum
   changeType: 0 | 1 // 0-添加 1-删除
-  satelliteId: string
+  satelliteId?: string
 }
 
 export interface ManageProject {
-  systemId: string
-  paramMap: Record<string, ManageProjectItem[]>
-  insMap: Record<string, ManageProjectItem[]>
-  resourceList: ManageProjectItem[]
-  id?: string
-  parentId?: string
-  name: string
-  satelliteList: string[]
-  leaderList: string[]
+  paramMap?: Record<string, ManageProjectItem[]>
+  insMap?: Record<string, ManageProjectItem[]>
+  resourceList?: ManageProjectItem[]
+  permissionIds: string[]
+  permissionType: PermissionTypeEnum
 }
 
 export interface MemberPermissionAssign {
@@ -41,12 +37,11 @@ export interface MemberPermissionAssign {
 }
 
 export interface AddMember {
-  paramMap: Record<string, ManageProjectItem[]>
-  insMap: Record<string, ManageProjectItem[]>
-  resourceList: ManageProjectItem[]
-  teamId?: string
-  userList?: string[]
-  groupId?: string
+  teamId: string
+  assignRangeInfo: {
+    dataIds: string[]
+    user: boolean
+  }
 }
 
 export interface UserItem {
@@ -65,21 +60,20 @@ export interface TransformUserItem {
 }
 
 export interface QueryPermission {
-  satelliteIds?: string[]
-  satelliteId?: string // satelliteIds的第一项
-  systemId: string
-  assignType: AssignTypeEnum
+  permissionId: string
   permissionType: PermissionTypeEnum
-  parentTeamId?: string
-  teamId?: string
-  userId?: string
+  resourceType:
+    | ResourceTypeEnum.Resource
+    | ResourceTypeEnum.Parameter
+    | ResourceTypeEnum.Command
+  systemId: string
 }
 
 export interface QueryPermissionRes {
   l: string
   v: string
   k: string
-  atv: boolean
+  atv: 0 | 1 | boolean
   c?: QueryPermissionRes[]
 }
 
@@ -91,7 +85,7 @@ export enum AssignTypeEnum {
   TEAM_QUERY, // 项目组查询
 }
 
-export enum PermissionTypeEnum {
+export enum ResourceTypeEnum {
   Resource = 0, // 资源(菜单)
 
   AllParameters = 1, // 所有参数（所有遥测包）
@@ -106,14 +100,14 @@ export enum PermissionTypeEnum {
 }
 
 export enum PageTypeEnum {
-  LIST,
   TAB,
   DETAIL,
 }
 
 export enum SubjectTypeEnum {
-  Team = 1,
+  Team = 0,
   TeamMember,
+  TeamDept,
 }
 
 export type TeamMemberItem = TeamMember | Team
@@ -123,7 +117,7 @@ export interface TeamMember {
   teamMemberId: string
   tags: string // 可能是 JSON 字符串，需要解析
   name: string
-  subjectType: SubjectTypeEnum.TeamMember
+  subjectType: SubjectTypeEnum
   userInfo: UserInfo
   removeFlag: boolean
   editFlag: boolean
@@ -132,13 +126,14 @@ export interface TeamMember {
   showAdd?: boolean
   tempTag?: string
   loading?: boolean
-  avatar?: string
+  permissionType: PermissionTypeEnum
+  [key: string]: any
 }
 
 export interface Team {
   teamId: string
   name: string
-  subjectType: SubjectTypeEnum.Team
+  subjectType: SubjectTypeEnum
   teamMemberList: UserInfo[] // 数组，包含团队成员信息
   removeFlag: boolean
   editFlag: boolean
@@ -147,7 +142,8 @@ export interface Team {
   tags?: string | string[]
   showAdd?: boolean
   tempTag?: string
-  loading?: boolean
+  permissionType: PermissionTypeEnum
+  [key: string]: any
 }
 
 export interface UserInfo {
@@ -167,4 +163,16 @@ interface ChiefDesignerList {
   id: string
   nickname: string
   avatar?: string
+}
+
+export enum UserRoleEnum {
+  ADMIN, // 管理员
+  SUB_ADMIN, // 子管理员
+  COMMON, // 普通用户
+}
+
+export enum PermissionTypeEnum {
+  TEAM = 0, // 组权限
+  CUSTOM_USER, // 自定义用户权限
+  DEPT, // 部门权限
 }

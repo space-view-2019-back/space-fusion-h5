@@ -25,7 +25,6 @@
           v-for="(item, index) in _templateList"
           :key="index"
           :activity="item"
-          :color="getColor(item.nodeStatus)"
         >
           <!-- 单人审批 -->
           <div v-if="item.handleInfos.length == 1" class="h-full">

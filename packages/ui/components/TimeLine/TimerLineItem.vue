@@ -7,6 +7,9 @@
     :hollow="activity.hollow"
   >
     <slot></slot>
+    <template #dot v-if="$slots.dot">
+      <slot name="dot"></slot>
+    </template>
   </el-timeline-item>
 </template>
 

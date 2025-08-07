@@ -269,7 +269,7 @@ const changeParam = (value: any) => {
   nextTick(() => {
     formRef.value?.clearValidate()
   })
-  if (value.length === 0) {
+  if (!value || value.length === 0) {
     props.data.form.paramCode = ''
     props.data.form.paramId = ''
     return
@@ -296,7 +296,7 @@ const changeCategory = (value: any) => {
   formCondition.value.values = []
   props.data.form.values = []
   /* 清空分类 */
-  if (value.length === 0) {
+  if (!value || value.length === 0) {
     formCondition.value.components = []
     props.data.form.ruleType = ''
     return

@@ -28,7 +28,7 @@ import { Resource } from '@/api/sat-basic/types/UserModelTypes'
 import { useAppStore, usePermissionStore, useUserStore } from '@/store'
 
 import ConfigDrawer from './components/configDrawer/index.vue'
-import ParamConfig from './components/ParamConfig.vue'
+import ParamWrapper from './components/ParamWrapper.vue'
 import VerifyApply from './components/VerifyApply.vue'
 
 const app = useAppStore()
@@ -48,7 +48,7 @@ onBeforeUnmount(() => {
 })
 
 const components = {
-  paramConfig: ParamConfig,
+  paramConfig: ParamWrapper,
   verifyApply: VerifyApply,
 }
 
@@ -75,5 +75,11 @@ onMounted(() => {
   border-radius: 4px;
   background-color: var(--fill-dark);
   border-radius: var(--tab-radius);
+  :deep(.el-tabs__header) {
+    margin-bottom: 0px;
+  }
+  :deep(.el-tabs__content) {
+    background-color: var(--bg-page);
+  }
 }
 </style>

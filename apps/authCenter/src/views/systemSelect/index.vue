@@ -187,14 +187,14 @@ const handleSelectSystem = async (app: SystemVo) => {
     console.log(app.sysCode, 'app.sysCode')
 
     let href = ''
-    if (app.sysCode === 'oa') {
+    if (app.sysCode === 'space-cloud-office-platform') {
       // href = `http://localhost:5173/sf-oa/#/?token=${encodeURIComponent(token)}&systemId=${systemId}`
       href = `${import.meta.env.VITE_OA_URL}/sf-oa/#/?token=${encodeURIComponent(token)}&systemId=${systemId}`
     } else if (app.sysCode === 'insight') {
       href = `${import.meta.env.VITE_INSIGHT_URL}/sf-insight/#/?token=${encodeURIComponent(token)}&systemId=${systemId}`
     } else if (app.sysCode === 'space-cloud-satellite') {
       href = `${import.meta.env.VITE_SAT_MANAGER_URL}/sf-sat/#/?token=${encodeURIComponent(token)}&systemId=${systemId}`
-    } else if (app.sysCode === 'prod_plan') {
+    } else if (app.sysCode === 'space-fusion-production-planning') {
       href = `${import.meta.env.VITE_PLAN_MANAGE_URL}/sf-plan/#/?token=${encodeURIComponent(token)}&systemId=${systemId}`
     } else if (app.sysCode === 'wfms') {
       href = `${import.meta.env.VITE_WORK_FLOW_URL}/sf-wfms/#/?token=${encodeURIComponent(token)}&systemId=${systemId}`

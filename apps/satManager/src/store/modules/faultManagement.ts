@@ -7,6 +7,8 @@ export const useFaultManagementStore = defineStore('faultManagement', () => {
   const drawerVisible = ref(false)
   const filterText = ref('')
   const activeTab = ref('参数规则')
+  /* 当前选择的包id */
+  const currentPkgId = ref('')
   /* 只读状态 */
   const readonly = ref(false)
   /* 已配置规则表格类型筛选值 */
@@ -49,6 +51,9 @@ export const useFaultManagementStore = defineStore('faultManagement', () => {
   }
   const setActiveTab = (value: string) => {
     activeTab.value = value
+  }
+  const setCurrentPkgId = (value: string) => {
+    currentPkgId.value = value
   }
   const setReadonly = (value: boolean) => {
     readonly.value = value
@@ -124,6 +129,7 @@ export const useFaultManagementStore = defineStore('faultManagement', () => {
     filterText,
     activeTab,
     readonly,
+    currentPkgId,
     typeValue,
     currentStep,
     currentPrivateIns,
@@ -143,6 +149,7 @@ export const useFaultManagementStore = defineStore('faultManagement', () => {
     setFilterText,
     setActiveTab,
     setReadonly,
+    setCurrentPkgId,
     setTypeValue,
     setCurrentStep,
     setCurrentPrivateIns,

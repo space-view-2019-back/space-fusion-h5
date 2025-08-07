@@ -1,7 +1,5 @@
 <template>
-  <div
-    class="relative h-full rounded-xl border border-(--border-dark) bg-(--fill-dark)"
-  >
+  <div class="relative flex-1">
     <!-- 头部 -->
     <div
       class="flex h-[56px] items-center border-b border-(--border-dark) px-4"
@@ -16,15 +14,28 @@
           v-for="(item, index) in breadcrumb"
           :key="index"
         >
-          <span>{{ item }}</span>
-          <i
-            class="pi pi-angle-right"
-            :class="{
-              'text-(--text-placeholder)': index < breadcrumb.length - 2,
-              'text-(--text-regular)': index === breadcrumb.length - 2,
-            }"
-            v-if="index < breadcrumb.length - 1"
-          ></i>
+          <Button
+            v-if="index === 0"
+            link
+            :type="index === breadcrumb.length - 1 ? 'primary' : 'info'"
+            @click="handleBreadcrumbClick(item.value)"
+            style="margin-bottom: 2px"
+          >
+            <el-icon size="18px">
+              <HomeFilled />
+            </el-icon>
+          </Button>
+          <Button
+            v-else
+            link
+            :type="index === breadcrumb.length - 1 ? 'primary' : 'info'"
+            @click="handleBreadcrumbClick(item.value)"
+          >
+            {{ item.label }}
+          </Button>
+          <el-icon v-if="index < breadcrumb.length - 1">
+            <ArrowRight />
+          </el-icon>
         </div>
       </div>
       <div class="flex items-center gap-3">
@@ -38,23 +49,17 @@
             :suffix-icon="Search"
           />
         </div>
-
-        <Button type="primary" v-if="hasCreateAuth" @click="createSubGroup">
+        <Button type="success" @click="addMember">
+          <template #icon>
+            <svg-icon size="16px" icon-class="addUser" />
+          </template>
+          <span class="ml-1">添加授权</span>
+        </Button>
+        <Button type="primary" @click="createSubGroup">
           <template #icon>
             <svg-icon size="16px" icon-class="subGroup" />
           </template>
           <span class="ml-1">创建子组</span>
-        </Button>
-        <!-- <Button label="申请子组" class="header-button">
-          <template #icon>
-            <svg-icon size="16px" icon-class="apply" />
-          </template>
-        </Button> -->
-        <Button v-if="hasCreateAuth" type="success" @click="addMember">
-          <template #icon>
-            <svg-icon size="16px" icon-class="addUser" />
-          </template>
-          <span class="ml-1">添加成员</span>
         </Button>
       </div>
     </div>
@@ -65,30 +70,41 @@
         ref="tableRef"
         class="px-4"
         :height="height"
-        :class="{ 'vxe-loading': tableLoading }"
-        show-overflow
+        :loading="tableLoading"
         border="none"
-        :row-config="{ useKey: true, keyField: 'id' }"
-        :cell-config="{
-          height: 48,
-        }"
+        :row-config="{ useKey: true, keyField: 'id', height: 68 }"
         :scroll-y="{ enabled: true, gt: 0 }"
         :data="filterTableData"
+        show-overflow
         @cell-click="handleCellClick"
       >
         <vxe-column type="seq" title="序号" min-width="80" />
         <vxe-column title="名称" width="220" align="left" header-align="center">
           <template #default="{ row }">
+            <!-- 项目组 -->
             <div
               v-if="row.subjectType === SubjectTypeEnum.Team"
-              class="inline-flex items-center gap-2"
+              class="flex items-center justify-center gap-2"
             >
-              <img class="h-9 w-9" :src="groupUrl" alt="" />
+              <div
+                class="flex h-8 w-8 items-center justify-center rounded-full border border-(--success-color) pb-px text-(--success-color)"
+              >
+                团
+              </div>
               <span>{{ row.name }}</span>
             </div>
-            <div v-else class="inline-flex items-center gap-2">
-              <!-- 图片头像 -->
-              <div v-if="row.avatar" class="h-9 w-9"></div>
+            <!-- 项目组-成员 -->
+            <div
+              v-else-if="row.subjectType === SubjectTypeEnum.TeamMember"
+              class="flex items-center justify-center gap-2"
+            >
+              <div v-if="row.userInfo?.avatar" class="h-9 w-9">
+                <img
+                  class="h-9 w-9 rounded-full"
+                  :src="row.userInfo?.avatar"
+                  alt=""
+                />
+              </div>
               <div
                 v-else
                 class="flex h-9 w-9 items-center justify-center rounded-full bg-(--primary-color) text-center text-sm leading-9 text-(--text-white)"
@@ -96,10 +112,37 @@
                 {{ row.name?.slice(-1) }}
               </div>
               <span>{{ row.name }}</span>
-              <Tag v-if="row.userInfo?.leader" type="primary">管理员</Tag>
+              <Tag
+                v-if="row.userRole === UserRoleEnum.ADMIN"
+                effect="plain"
+                type="primary"
+                size="small"
+              >
+                管
+              </Tag>
+              <Tag
+                v-else-if="row.userRole === UserRoleEnum.SUB_ADMIN"
+                effect="plain"
+                type="success"
+              >
+                子管理员
+              </Tag>
+            </div>
+            <!-- 项目组-部门 -->
+            <div
+              v-else-if="row.subjectType === SubjectTypeEnum.TeamDept"
+              class="flex items-center justify-center gap-2"
+            >
+              <div
+                class="flex h-8 w-8 items-center justify-center rounded-full border border-(--primary-color) pb-px text-(--primary-color)"
+              >
+                部
+              </div>
+              <div>{{ row.name }}</div>
             </div>
           </template>
         </vxe-column>
+
         <vxe-column title="信息" min-width="220">
           <template #default="{ row }">
             <div
@@ -137,12 +180,7 @@
                 />
               </div>
 
-              <Button
-                v-if="row.editFlag"
-                type="info"
-                size="small"
-                @click="addTag(row)"
-              >
+              <Button type="info" size="small" @click="addTag(row)">
                 <template #icon>
                   <svg-icon size="12px" icon-class="plus" />
                 </template>
@@ -150,72 +188,130 @@
             </div>
           </template>
         </vxe-column>
-        <vxe-column title="操作" min-width="180">
+        <vxe-column title="用户权限类型" min-width="120">
           <template #default="{ row }">
-            <Button
-              v-if="row.queryFlag"
-              type="primary"
-              @click.stop="queryDetail(row)"
+            <Tag
+              effect="plain"
+              class="flex flex-wrap items-center justify-center"
+              :type="
+                row.permissionType === PermissionTypeEnum.TEAM
+                  ? 'primary'
+                  : 'success'
+              "
+              v-if="
+                row.userRole !== UserRoleEnum.ADMIN &&
+                row.subjectType === SubjectTypeEnum.TeamMember
+              "
             >
-              权限查看
-            </Button>
-            <Button
-              v-if="row.assignFlag"
-              type="primary"
-              @click.stop="queryDetail(row)"
-            >
-              权限分配
-            </Button>
+              {{
+                row.permissionType === PermissionTypeEnum.TEAM
+                  ? '组权限'
+                  : row.permissionType === PermissionTypeEnum.CUSTOM_USER
+                    ? '用户权限'
+                    : '部门权限'
+              }}
+            </Tag>
+          </template>
+        </vxe-column>
+        <vxe-column title="操作" min-width="220">
+          <template #default="{ row }">
+            <div class="flex flex-wrap items-center justify-center gap-2">
+              <Button
+                type="warning"
+                link
+                v-if="
+                  row.userRole !== UserRoleEnum.ADMIN &&
+                  row.subjectType === SubjectTypeEnum.TeamMember
+                "
+                @click.stop="changePermission(row)"
+              >
+                {{
+                  row.permissionType === PermissionTypeEnum.TEAM
+                    ? '切换为用户权限'
+                    : '切换为组权限'
+                }}
+              </Button>
+              <Button
+                type="warning"
+                link
+                v-if="row.userRole === UserRoleEnum.COMMON"
+                @click.stop="setAdmin(row, true)"
+              >
+                设为管理员
+              </Button>
+              <Button
+                type="warning"
+                link
+                v-else-if="
+                  row.userRole === UserRoleEnum.SUB_ADMIN ||
+                  row.userRole === UserRoleEnum.ADMIN
+                "
+                @click.stop="setAdmin(row, false)"
+              >
+                设为普通用户
+              </Button>
+              <Button
+                type="primary"
+                link
+                @click.stop="queryDetail(row)"
+                v-if="getAuthAssign(row)"
+              >
+                权限分配
+              </Button>
 
-            <Popconfirm
-              v-if="row.removeFlag"
-              title="确认删除?"
-              @confirm="delConfirm(row)"
-            >
-              <template #reference>
-                <Button type="danger" :loading="row.loading" @click.stop>
-                  移除
-                </Button>
-              </template>
-            </Popconfirm>
+              <Popconfirm title="确认删除?" @confirm="delConfirm(row)">
+                <template #reference>
+                  <Button type="danger" link :loading="row.loading" @click.stop>
+                    移除
+                  </Button>
+                </template>
+              </Popconfirm>
+            </div>
           </template>
         </vxe-column>
       </vxe-table>
     </div>
-    <!-- 返回按钮 -->
-    <div
-      class="absolute right-2 bottom-8 inline-block transition-all duration-300 hover:scale-110"
-    >
-      <Button circle class="" type="primary" @click="backToProjectList">
-        <svg-icon icon-class="back" size="16px" />
-      </Button>
-    </div>
+
+    <!-- 添加项目组成员弹窗  -->
+    <AddMember />
+    <!-- 创建子组弹窗  -->
+    <CreateSubGroup />
+    <!-- 查看权限弹窗  -->
+    <EditProjectGroupDialog />
   </div>
 </template>
 
 <script lang="ts" setup>
-import { Search } from '@element-plus/icons-vue'
+import { ArrowRight, HomeFilled, Search } from '@element-plus/icons-vue'
 import { cloneDeep } from 'lodash-es'
 import { VxeTableInstance } from 'vxe-table'
 
-import { computed, nextTick, onBeforeMount, onMounted, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
 
 import { Button, Input, Popconfirm, Tag } from '@monorepo/ui'
+import { sleep } from '@monorepo/utils'
 
 import TeamAPI from '@/api/sat-basic/TeamModel'
 import {
   PageTypeEnum,
+  PermissionTypeEnum,
   SubjectTypeEnum,
   Team,
   TeamMember,
   TeamMemberItem,
+  UserRoleEnum,
 } from '@/api/sat-basic/types/TeamModelTypes'
-import groupUrl from '@/assets/images/group.png'
-import { useProject } from '@/store'
+import { useAppStore, useProject } from '@/store'
+import eventbus from '@/utils/eventbus'
+
+import AddMember from './AddMember.vue'
+import CreateSubGroup from './CreateSubGroup.vue'
+import EditProjectGroupDialog from './EditProjectGroupDialog.vue'
 
 const projectStore = useProject()
+const appstore = useAppStore()
 
 const value = ref('')
 const tableLoading = ref(false)
@@ -235,20 +331,15 @@ const handleFilterTableData = () => {
   })
 }
 
-/**
- * 是否有创建权限
- */
-const hasCreateAuth = ref(false)
-onBeforeMount(async () => {
-  const { status, info } = await TeamAPI.validCreate(
-    projectStore.currentGroup!.id
+const getAuthAssign = (row: TeamMemberItem) => {
+  return (
+    row.subjectType === SubjectTypeEnum.Team ||
+    (row.subjectType === SubjectTypeEnum.TeamMember &&
+      row.permissionType === PermissionTypeEnum.CUSTOM_USER) ||
+    (row.subjectType === SubjectTypeEnum.TeamDept &&
+      row.permissionType === PermissionTypeEnum.DEPT)
   )
-  if (status) {
-    hasCreateAuth.value = info
-  }
-})
-
-const teamIdList = computed(() => projectStore.teamIdList)
+}
 
 /**
  * 面包屑
@@ -268,39 +359,69 @@ onMounted(() => {
 })
 
 const createSubGroup = () => {
-  projectStore.setPageType(PageTypeEnum.TAB)
-  projectStore.setCurrentTab('0')
+  eventbus.$emit('createSubGroupDialog')
 }
 
 const addMember = () => {
-  projectStore.setPageType(PageTypeEnum.TAB)
-  projectStore.setCurrentTab('2')
+  eventbus.$emit('addMemberDialog')
 }
 
 const tableRef = ref<VxeTableInstance>()
 
 /**
- *查看成员
+ * 点击表格行查看成员
  */
 const handleCellClick = async ({ row }: { row: TeamMemberItem }) => {
   if (row.subjectType === SubjectTypeEnum.Team) {
-    const teamId = (row as Team).teamId
-    await getProjectMembers(teamId)
-    breadcrumb.value.push(row.name)
-  } else {
-    // const data = {
-    //   satelliteId: '1',
-    //   satelliteIds: ['1'],
-    //   teamId: teamIdList.value[teamIdList.value.length - 1],
-    //   userId: (row as TeamMember).userInfo!.id,
-    //   assignType: AssignTypeEnum.ProjectGroupMember,
-    //   permissionType: PermissionTypeEnum.Resource,
-    // } as QueryPermission
-    // const { status, info } = await TeamAPI.queryPermission(data)
-    // if (status) {
-    //   console.log(info)
-    // }
+    tableLoading.value = true
+    const newBreadcrumb = cloneDeep(breadcrumb.value)
+    newBreadcrumb.push({
+      label: row.name as string,
+      value: row.teamId as string,
+    })
+    projectStore.setBreadcrumb(newBreadcrumb)
+    await getProjectMembers()
   }
+}
+
+const changePermission = (row: TeamMember) => {
+  ElMessageBox.confirm(
+    `是否将【${row.name}】的权限切换为【${
+      row.permissionType === PermissionTypeEnum.TEAM ? '用户权限' : '组权限'
+    }】?`,
+    '提示',
+    {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning',
+    }
+  ).then(async () => {
+    const { status } = await TeamAPI.setCustomPermission(
+      (row as TeamMember).teamMemberId
+    )
+    if (status) {
+      ElMessage.success('权限切换成功')
+      await getProjectMembers()
+    }
+  })
+}
+
+const setAdmin = (row: TeamMemberItem, isAdmin: boolean) => {
+  ElMessageBox.confirm(
+    `确定将【${row.name}】设为${isAdmin ? '管理员' : '普通用户'}?`,
+    '提示',
+    {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning',
+    }
+  ).then(async () => {
+    const { status } = await TeamAPI.setAdmin((row as TeamMember).teamMemberId)
+    if (status) {
+      ElMessage.success('设置管理员成功')
+      await getProjectMembers()
+    }
+  })
 }
 
 /**
@@ -308,46 +429,31 @@ const handleCellClick = async ({ row }: { row: TeamMemberItem }) => {
  */
 const queryDetail = async (row: TeamMemberItem) => {
   // 查看子团队、或人的权限分配
-  projectStore.setCurrentSubGroup(row as Team)
-  projectStore.setPageType(PageTypeEnum.TAB)
-  projectStore.setCurrentTab('1')
+  projectStore.setCurrentRow(row as Team)
+  // projectStore.setCurrentTab('1')
+  eventbus.$emit('editProjectGroupDialog', row)
 }
 
 /**
  * 获取团队组成员列表
  */
-const getProjectMembers = async (teamId?: string) => {
+const getProjectMembers = async () => {
   tableLoading.value = true
   try {
-    const groupId = projectStore.currentGroup!.id
-    let tempTeamId = ''
-    if (teamId) {
-      // 进入子组走这里
-      tempTeamId = teamId
-    } else {
-      // 刷新走这里
-      if (teamIdList.value.length > 0) {
-        tempTeamId = teamIdList.value[teamIdList.value.length - 1]
-      } else {
-        tempTeamId = groupId
-      }
+    if (breadcrumb.value.length === 0) {
+      tableList.value = []
+      return
     }
-
-    const { status, info } = await TeamAPI.teamMemberList(groupId, tempTeamId)
+    const teamId = breadcrumb.value[breadcrumb.value.length - 1].value
+    const systemId = appstore.selectSystemId || appstore.systemId
+    const { status, info } = await TeamAPI.teamMemberList(systemId, teamId)
     if (status) {
       const list = transform(info)
       tableList.value = list
       handleFilterTableData()
-      if (
-        teamIdList.value.length === 0 ||
-        teamIdList.value[teamIdList.value.length - 1] !== tempTeamId
-      ) {
-        // 进入组内部
-        const tempTeamIdList = [...teamIdList.value, tempTeamId]
-        projectStore.setTeamIdList(tempTeamIdList)
-      }
     }
   } catch (error) {
+    tableList.value = []
     console.log(error)
   } finally {
     tableLoading.value = false
@@ -369,14 +475,54 @@ function transform(info: TeamMemberItem[]) {
   })
 }
 
-onMounted(() => {
+const updateBreadcrumb = async () => {
+  if (appstore.systemList.length === 0 || !appstore.selectSystemId) {
+    await sleep(100)
+    await updateBreadcrumb()
+    return
+  }
+  const newBreadcrumb: Array<{ label: string; value: string }> = []
+  const findSystem = appstore.systemList.find(
+    (e) => e.id === appstore.selectSystemId
+  )
+  if (findSystem) {
+    newBreadcrumb.push({
+      label: findSystem.name as string,
+      value: findSystem.id as string,
+    })
+  }
+  projectStore.setBreadcrumb(newBreadcrumb)
+}
+
+const handleBreadcrumbClick = (value: string) => {
+  const findIndex = breadcrumb.value.findIndex((e) => e.value === value)
+  if (findIndex > -1) {
+    projectStore.setBreadcrumb(breadcrumb.value.slice(0, findIndex + 1))
+  }
   getProjectMembers()
-})
+}
+
+/**
+ * 切换系统id时，刷新团队成员列表
+ */
+watch(
+  () => appstore.selectSystemId,
+  async () => {
+    await updateBreadcrumb()
+    getProjectMembers()
+  },
+  {
+    immediate: true,
+  }
+)
 
 const delConfirm = async (item: TeamMemberItem) => {
   item.loading = true
   try {
-    if (item.subjectType === SubjectTypeEnum.TeamMember) {
+    if (
+      item.subjectType === SubjectTypeEnum.TeamMember ||
+      item.subjectType === SubjectTypeEnum.TeamDept
+    ) {
       await delMember((item as TeamMember).teamMemberId)
     } else {
       await delSubGroup((item as Team).teamId)
@@ -454,16 +600,14 @@ const updateMemberTag = async (teamMemberId: string, tagsStr: string) => {
   }
 }
 
-const backToProjectList = async () => {
-  if (teamIdList.value.length > 1) {
-    teamIdList.value.pop()
-    const lastTeamId = teamIdList.value[teamIdList.value.length - 1]
-    await getProjectMembers(lastTeamId)
-  } else {
-    projectStore.setPageType(PageTypeEnum.LIST)
-  }
-  breadcrumb.value.pop()
-}
+onMounted(() => {
+  eventbus.$on('refreshProjectMembers', () => {
+    getProjectMembers()
+  })
+})
+onBeforeUnmount(() => {
+  eventbus.$off('refreshProjectMembers')
+})
 </script>
 
 <style lang="scss" scoped>

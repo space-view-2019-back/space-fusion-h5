@@ -49,7 +49,6 @@ const handleChange = (value: TabPaneName) => {
   display: flex;
   width: 100%;
   padding: 0 8px;
-  height: 48px;
   background-color: var(--fill-dark);
   border-top-left-radius: var(--tab-radius);
   border-top-right-radius: var(--tab-radius);
