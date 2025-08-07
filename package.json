@@ -90,7 +90,8 @@
     "dingtalk-jsapi": "^3.0.46",
     "docx-preview": "^0.3.4",
     "echarts": "^5.6.0",
-    "element-plus": "^2.10.5",
+    "element-plus": "2.10.4",
+    "exceljs": "4.4.0",
     "gsap": "^3.12.7",
     "leaflet": "^1.9.4",
     "leaflet-bing-layer": "^3.3.1",
@@ -127,6 +128,7 @@
     "vue-waterfall-plugin-next": "^2.6.5",
     "vue3-pdf-app": "^1.0.3",
     "vxe-pc-ui": "^4.3.80",
-    "vxe-table": "~4.6.21"
+    "vxe-table": "~4.6.21",
+    "vxe-table-plugin-export-xlsx": "4.0.1"
   }
 }

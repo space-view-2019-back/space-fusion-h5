@@ -165,6 +165,7 @@ const submitText = computed(() => {
 const handleSubmitInfo = (id?: string) => {
   if (id) {
     baseId.value = id
+    baseData.value.id = id
   }
 
   stepsActive.value = stepsActive.value + 1
@@ -204,6 +205,7 @@ const checkExamineTemplateData = ref<any>({})
 
 const assessmentProcessData = ref<any>({})
 
+// 下一步
 const handleSubmit = () => {
   if (submitText.value == '关闭') {
     _visible.value = false
@@ -220,7 +222,7 @@ const handleSubmit = () => {
   }
 
   if (stepsActive.value == 0) {
-    if (type.value == 'add') {
+    if (type.value == 'add' || type.value == 'edit') {
       baseData.value = baseFormRef.value?.form
     }
     baseFormRef.value?.handleSubmit()
@@ -228,15 +230,15 @@ const handleSubmit = () => {
   }
 
   if (stepsActive.value == 1) {
-    if (type.value == 'add') {
-      checkExamineTemplateData.value = checkExamineTemplateRef.value?.form
+    if (type.value == 'add' || type.value == 'edit') {
+      checkExamineTemplateData.value = checkExamineTemplateRef.value?.tableData
     }
     checkExamineTemplateRef.value?.handleSubmit()
     return
   }
 
   if (stepsActive.value == 2) {
-    if (type.value == 'add') {
+    if (type.value == 'add' || type.value == 'edit') {
       assessmentProcessData.value = assessmentProcessRef.value?.form
     }
     handleAssessmentProcessSubmit()
@@ -244,32 +246,39 @@ const handleSubmit = () => {
   }
 }
 
-const isShowUpStepBtn = computed(() => {
-  return stepsActive.value > 0
-})
-
+// 上一步
 const handleUpStep = () => {
+  console.log(11111)
+
   if (stepsActive.value == 0) {
     stepsActive.value = 0
     return
   }
   if (stepsActive.value > 0) {
     stepsActive.value = stepsActive.value - 1
-    if (stepsActive.value == 0 && type.value == 'add') {
+    if (
+      stepsActive.value == 0 &&
+      (type.value == 'add' || type.value == 'edit')
+    ) {
       setTimeout(() => {
+        console.log(baseData.value, '--baseData--')
         baseFormRef.value?.initForm(baseData.value)
       }, 100)
     }
-    if (stepsActive.value == 1 && type.value == 'add') {
-      checkExamineTemplateRef.value?.initRangeList(
-        setTimeout(() => {
-          checkExamineTemplateRef.value?.initRangeList(
-            checkExamineTemplateData.value
-          )
-        }, 100)
-      )
+    if (
+      stepsActive.value == 1 &&
+      (type.value == 'add' || type.value == 'edit')
+    ) {
+      setTimeout(() => {
+        checkExamineTemplateRef.value?.initRangeList(
+          checkExamineTemplateData.value
+        )
+      }, 100)
     }
-    if (stepsActive.value == 2 && type.value == 'add') {
+    if (
+      stepsActive.value == 2 &&
+      (type.value == 'add' || type.value == 'edit')
+    ) {
       setTimeout(() => {
         assessmentProcessRef.value?.initClassifyList(
           assessmentProcessData.value
@@ -279,6 +288,10 @@ const handleUpStep = () => {
     return
   }
 }
+
+const isShowUpStepBtn = computed(() => {
+  return stepsActive.value > 0
+})
 
 const handleStepClick = (index: number) => {
   if (index < stepsActive.value) {

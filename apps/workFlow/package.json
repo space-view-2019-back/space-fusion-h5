@@ -10,6 +10,7 @@
     "lint": "eslint . --ext .vue,.js,.jsx,.cjs,.mjs,.ts,.tsx,.cts,.mts --fix"
   },
   "dependencies": {
-    "@monorepo/ui": "workspace:*"
+    "@monorepo/ui": "workspace:*",
+    "xe-utils": "3.5.20"
   }
 }

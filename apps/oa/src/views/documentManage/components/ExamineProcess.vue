@@ -191,6 +191,7 @@ import {
 import Avatar from '@/components/Avatar.vue'
 
 import { useAppStore, useUserStore } from '@/store'
+import { ProcessNodeColorMap } from '@/views/documentManage/enum'
 
 const props = withDefaults(
   defineProps<{
@@ -239,6 +240,10 @@ watch(
     immediate: true,
   }
 )
+
+const getColor = (nodeStatus: number) => {
+  return ProcessNodeColorMap[nodeStatus as keyof typeof ProcessNodeColorMap]
+}
 
 const handleChangeNotice = (val: boolean) => {
   emit('changeNotice', val)

@@ -184,13 +184,15 @@ const handleSelectSystem = async (app: SystemVo) => {
   const systemId = app.id as string
   const token = getToken()!
   if (import.meta.env.DEV) {
+    console.log(app.sysCode, 'app.sysCode')
+
     let href = ''
     if (app.sysCode === 'oa') {
       // href = `http://localhost:5173/sf-oa/#/?token=${encodeURIComponent(token)}&systemId=${systemId}`
       href = `${import.meta.env.VITE_OA_URL}/sf-oa/#/?token=${encodeURIComponent(token)}&systemId=${systemId}`
     } else if (app.sysCode === 'insight') {
       href = `${import.meta.env.VITE_INSIGHT_URL}/sf-insight/#/?token=${encodeURIComponent(token)}&systemId=${systemId}`
-    } else if (app.sysCode === 'sat') {
+    } else if (app.sysCode === 'space-cloud-satellite') {
       href = `${import.meta.env.VITE_SAT_MANAGER_URL}/sf-sat/#/?token=${encodeURIComponent(token)}&systemId=${systemId}`
     } else if (app.sysCode === 'prod_plan') {
       href = `${import.meta.env.VITE_PLAN_MANAGE_URL}/sf-plan/#/?token=${encodeURIComponent(token)}&systemId=${systemId}`

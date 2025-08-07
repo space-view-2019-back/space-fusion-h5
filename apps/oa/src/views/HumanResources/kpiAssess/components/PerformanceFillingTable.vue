@@ -14,6 +14,7 @@
             size="small"
             :min="data.row.scoreMin"
             :max="data.row.scoreMax"
+            :placeholder="data.row.scoreMin + ' ~ ' + data.row.scoreMax"
             :controls="false"
             :disabled="
               !data.row[data.column.params.userIndex] ||

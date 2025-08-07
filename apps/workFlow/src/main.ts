@@ -2,14 +2,17 @@ import { autoAnimatePlugin } from '@formkit/auto-animate/vue'
 import 'animate.css'
 import 'element-plus/theme-chalk/dark/css-vars.css'
 import 'element-plus/theme-chalk/display.css'
+import ExcelJS from 'exceljs'
 import 'virtual:svg-icons-register'
 import VueTippy from 'vue-tippy'
 import VxeTable from 'vxe-table'
+import VXETablePluginExportXLSX from 'vxe-table-plugin-export-xlsx'
 import 'vxe-table/lib/style.css'
 
 import { createApp } from 'vue'
 
 import '@monorepo/styles'
+import '@/styles/index.scss'
 import IconsPlugin from '@monorepo/svgIcon'
 
 import setupPlugins from '@/plugins'
@@ -17,6 +20,12 @@ import setupPlugins from '@/plugins'
 import App from './App.vue'
 
 const app = createApp(App)
+
+// 注入 ExcelJS 对象
+VxeTable.use(VXETablePluginExportXLSX, {
+  ExcelJS,
+})
+
 app
   .use(setupPlugins)
   .use(autoAnimatePlugin)

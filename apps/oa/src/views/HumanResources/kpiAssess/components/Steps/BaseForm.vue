@@ -35,7 +35,6 @@
           <DatePicker
             v-model="form.year"
             type="year"
-            size="small"
             placeholder="请选择考核期年份"
             style="width: 200px"
             value-format="YYYY"
@@ -156,7 +155,7 @@ const form = ref<
   examStartDate: '', // 考核开始时间
   examEndDate: '', // 考核结束时间
   ownerIds: [], // 计划负责人
-  time: [], // 考核期时间
+  time: [new Date(), new Date()], // 考核期时间
   year: String(new Date().getFullYear()), // 考核期年份 默认今年
   checkType: '1', // 考核类型
   checkPeriod: '', // 考核期限

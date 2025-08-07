@@ -23,6 +23,11 @@ export const constantRoutes: RouteRecordRaw[] = [
     ],
   },
   {
+    path: '/mobileWorking/:token',
+    component: () => import('@/views/workingHoursFilling/MobileWorking.vue'),
+    meta: { hidden: true },
+  },
+  {
     path: '/404',
     component: () => import('@/views/error-page/404.vue'),
     meta: { hidden: true },

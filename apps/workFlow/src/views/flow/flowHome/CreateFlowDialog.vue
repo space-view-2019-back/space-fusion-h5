@@ -579,5 +579,11 @@ onBeforeUnmount(() => {
   eventbus.$off('createChildFlowDialog')
 })
 </script>
-<style lang="scss"></style>
-<style lang="scss" scoped></style>
+
+<style lang="scss">
+.dialog-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+</style>

@@ -17,7 +17,6 @@
         prop="name"
         form-type=""
         label="考核范围"
-        placeholder="请输入计划名称"
         className="h-full !w-full"
         required
       >
@@ -236,7 +235,7 @@
           <Button @click="examineRangeVisible = false" size="small">
             关 闭
           </Button>
-          <Button @click="handleSubmitRange" size="small" v-if="!isPush">
+          <Button @click.stop="handleSubmitRange" size="small" v-if="!isPush">
             确定
           </Button>
         </span>
@@ -263,7 +262,7 @@
           border="none"
         >
           <vxe-column type="seq" width="80" title="序号" />
-          <vxe-column field="name" title="模板名称" />
+          <vxe-column field="name" title="模板名称" min-width="300" />
           <vxe-column field="createUserId" title="指标计分方式" width="300">
             <template #default="{ row }">
               <div>
@@ -273,7 +272,7 @@
               </div>
             </template>
           </vxe-column>
-          <vxe-column field="categoryWeight" title="指标分类权重">
+          <vxe-column field="categoryWeight" title="指标分类权重" width="120">
             <template #default="{ row }">
               <div>
                 <Tag size="small">
@@ -282,21 +281,25 @@
               </div>
             </template>
           </vxe-column>
-          <vxe-column field="conversionFactor" title="换算系数">
+          <vxe-column field="conversionFactor" title="换算系数" width="120">
             <template #default="{ row }">
               <div>
                 {{ row.conversionFactor || '-' }}
               </div>
             </template>
           </vxe-column>
-          <vxe-column field="totalIndicatorWeight" title="总计指标权重">
+          <vxe-column
+            field="totalIndicatorWeight"
+            title="总计指标权重"
+            width="120"
+          >
             <template #default="{ row }">
               <div>
                 {{ row.totalIndicatorWeight || '-' }}
               </div>
             </template>
           </vxe-column>
-          <vxe-column title="操作" width="200" fixed="right">
+          <vxe-column title="操作" width="100" fixed="right">
             <template #default="{ row }">
               <div class="btns">
                 <Button
@@ -676,7 +679,7 @@ const handleSubmitRange = () => {
         })
       }
 
-      if (rangeForm.value.department) {
+      if (rangeForm.value.department.length) {
         currentRow.value.range.assignInfo.push({
           dataIds: rangeForm.value.department,
           user: false,
@@ -720,7 +723,6 @@ const getScoringMethod = (row: any) => {
 }
 
 const handleSelectTemplate = (row: any) => {
-  console.log(row)
   currentRow.value.templateId = row.id
   showSelectTemplateDialog.value = false
 }
@@ -791,6 +793,8 @@ const initRangeList = (data: any) => {
     return
   }
   getKpiTemplateList()
+  console.log(data, '--initRangeList data--')
+
   tableData.value = data
 }
 
@@ -798,6 +802,7 @@ defineExpose({
   handleSubmit,
   initForm,
   initRangeList,
+  tableData,
   form,
 })
 </script>

@@ -542,7 +542,7 @@ const getSelectText = (item?: any) => {
   }
 }
 
-.date-picker-full-width {
+:deep(.date-picker-full-width) {
   width: 100% !important;
 }
 
