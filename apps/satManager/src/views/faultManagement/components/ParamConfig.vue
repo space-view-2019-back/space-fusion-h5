@@ -1,80 +1,109 @@
 <template>
-  <div class="flex h-full flex-col">
+  <div
+    class="flex h-full flex-1 flex-col overflow-hidden rounded-2xl border border-(--border-dark) bg-(--fill-dark) py-2"
+  >
     <!-- 头部 -->
-    <div class="mb-4 flex items-center gap-3 px-4">
+    <div class="mb-4 flex items-center justify-between gap-3 px-4">
       <Input
         style="width: 280px"
         :prefix-icon="Search"
         v-model="search"
         placeholder="请输入规则名称"
-        size="small"
         clearable
       />
-      <Button
-        type="primary"
-        size="small"
-        :icon="Plus"
-        @click="openConfigDrawer"
-      >
+      <Button type="info" size="small" @click="openConfigDrawer()">
         新增规则
-      </Button>
-      <Button
-        link
-        type="primary"
-        @click="aiRecommend"
-        class="ai-badge !text-sm"
-      >
-        AI判读推荐
       </Button>
     </div>
     <!-- 表格 -->
-    <div class="flex-1 overflow-hidden">
+    <div class="flex-1 overflow-hidden" ref="tableContainer">
       <vxe-table
         :data="tableData"
-        height="100%"
+        :height="height"
+        :max-height="height"
         border="none"
-        ref="Table"
-        stripe
-        :auto-resize="false"
         align="center"
+        :row-config="{ height: 206 }"
         :loading="tableLoading"
+        :scroll-y="{ enabled: true, gt: 0 }"
+        show-overflow
       >
-        <vxe-column type="seq" width="90" title="序号" />
-        <vxe-column field="name" title="规则名称" min-width="120">
+        <vxe-column type="seq" width="90" title="序号" fixed="left" />
+        <vxe-column
+          field="name"
+          title="规则参数"
+          min-width="140"
+          fixed="left"
+          :show-overflow="false"
+        >
           <template #default="{ row }">
-            {{ getName(row) }}
+            <div class="flex items-center justify-center gap-2">
+              <div
+                class="rounded border border-(--primary-color-8) bg-(--primary-color-9) px-3 py-1 text-xs whitespace-nowrap text-(--primary-color)"
+              >
+                {{ getParamType(row.paramType) }}
+              </div>
+              <div class="text-(--text-primary)">{{ row.paramInfo }}</div>
+            </div>
           </template>
         </vxe-column>
-        <vxe-column field="description" title="规则描述" width="120">
+
+        <vxe-column title="规则名称" min-width="218" :show-overflow="false">
           <template #default="{ row }">
-            {{ getDesc(row) }}
+            <div class="flex flex-col items-center justify-center gap-2">
+              <div
+                class="flex h-[30px] w-[188px] cursor-pointer items-center justify-center gap-2 rounded border border-(--border-dark) select-none hover:bg-(--fill-darker)"
+                @click="openConfigDrawer(row.paramId)"
+              >
+                <el-icon color="var(--text-primary)">
+                  <Plus />
+                </el-icon>
+                <span>新增规则</span>
+              </div>
+              <div class="flex flex-1 flex-col gap-2 overflow-auto">
+                <div
+                  v-for="(item, index) in row.watchRules || []"
+                  :key="index"
+                  class="flex h-[30px] min-w-[188px] cursor-pointer items-center gap-2 rounded border border-(--border-dark) px-2 select-none hover:bg-(--fill-darker)"
+                  @click="editFlow(item.watchRule)"
+                  :loading="item.loading"
+                >
+                  <div
+                    v-if="item.watchRule.source === 1"
+                    class="w-[40px] rounded border border-(--warning-color-8) bg-(--warning-color-9) px-4 py-1 text-xs whitespace-nowrap text-(--warning-color)"
+                  >
+                    AI
+                  </div>
+                  <div
+                    v-else
+                    class="w-[40px] rounded border border-(--primary-color-8) bg-(--primary-color-9) py-1 text-xs whitespace-nowrap text-(--primary-color)"
+                  >
+                    人工
+                  </div>
+                  <span>{{ item.watchRule.ruleTitle }}</span>
+                </div>
+              </div>
+            </div>
           </template>
         </vxe-column>
-        <vxe-column field="source" title="规则来源" width="80">
+        <vxe-column title="AI推荐信息" min-width="520">
           <template #default="{ row }">
-            <span v-if="row.source === 1" class="ai-badge">AI</span>
-            <span v-else>人工</span>
+            <div
+              class="flex h-[200px] w-full flex-col items-center overflow-auto px-3"
+            >
+              <AICard
+                v-for="(item, index) in row.aiWatchRules"
+                :aiWatchRule="item"
+                :key="index"
+              />
+              <!-- 空card -->
+              <AIEmpyCard v-if="row.aiWatchRules.length === 0" />
+            </div>
           </template>
         </vxe-column>
-        <vxe-column title="规则参数" width="120">
-          <template #default="{ row }">
-            {{ getParam(row) }}
-          </template>
-        </vxe-column>
-        <vxe-column title="参数类型" width="120">
-          <template #default="{ row }">
-            {{ getParamType(row.paramType) }}
-          </template>
-        </vxe-column>
-        <vxe-column title="触发时机">
-          <template #default="{ row }">
-            {{ row.formulaResult ? '满足' : '不满足' }}
-          </template>
-        </vxe-column>
-        <vxe-column title="AI推荐信息" min-width="160">
+        <!-- <vxe-column title="AI推荐信息" min-width="160">
           <template #default="{ row }">
             <div v-if="row.anomalyResult" class="ai-message-content">
-              <!-- 推荐信息 -->
               <div class="recommendation-section">
                 <div
                   class="mb-1 flex items-center justify-center border-b border-(--border-lighter) pb-1"
@@ -111,7 +140,6 @@
                 </div>
               </div>
 
-              <!-- 正常范围信息 -->
               <div class="normal-range-section">
                 <div
                   class="section-title mb-1 border-b border-(--border-lighter) pb-1"
@@ -181,64 +209,9 @@
             </div>
             <div v-else class="no-data">--</div>
           </template>
-        </vxe-column>
-        <vxe-column field="applyStatus" title="校审状态">
-          <template #default="{ row }">
-            <Tag size="small" effect="plain" :type="getStatusType(row)">
-              {{ getApplyStatus(row) }}
-            </Tag>
-          </template>
-        </vxe-column>
-        <vxe-column title="校对人" width="180">
-          <template #default="{ row }">
-            <div class="flex-tag">
-              <Popover
-                v-for="item in row?.applyCache?.verifyList"
-                :key="item.userId"
-                placement="top-end"
-                width="260"
-                trigger="hover"
-                popper-class="def-el-popover"
-              >
-                <template #reference>
-                  <Tag class="mx-1" effect="plain" type="primary">
-                    {{ user.idNicknameMap[item.userId] }}
-                  </Tag>
-                </template>
-                <div>
-                  <div class="mb-1">校对时间：{{ item.applyTime }}</div>
-                  <div>校对描述：{{ item.desc }}</div>
-                </div>
-              </Popover>
-            </div>
-          </template>
-        </vxe-column>
-        <vxe-column title="审批人" width="180">
-          <template #default="{ row }">
-            <div class="flex-tag">
-              <Popover
-                v-for="item in row?.applyCache?.applyList"
-                :key="item.userId"
-                placement="top-end"
-                width="260"
-                trigger="hover"
-                popper-class="def-el-popover"
-              >
-                <template #reference>
-                  <Tag class="mx-1" effect="plain" type="primary">
-                    {{ user.idNicknameMap[item.userId] }}
-                  </Tag>
-                </template>
-                <div>
-                  <div class="mb-1">校对时间：{{ item.applyTime }}</div>
-                  <div>校对描述：{{ item.desc }}</div>
-                </div>
-              </Popover>
-            </div>
-          </template>
-        </vxe-column>
-        <vxe-column field="updateTime" title="更新时间" sortable width="150" />
-        <vxe-column title="操作" width="180">
+        </vxe-column> -->
+
+        <!-- <vxe-column title="操作" width="180">
           <template #default="{ row }">
             <div class="flex flex-wrap items-center justify-center gap-2">
               <Popconfirm
@@ -304,26 +277,8 @@
               </Popconfirm>
             </div>
           </template>
-        </vxe-column>
+        </vxe-column> -->
       </vxe-table>
-    </div>
-    <div
-      class="flex h-[48px] w-full justify-center bg-(--vxe-ui-layout-background-color)"
-    >
-      <Pagination
-        v-model:current-page="page.currentPage"
-        :page-size="page.pageSize"
-        :pager-count="appStore.isMobile ? 5 : 7"
-        background
-        size="small"
-        :layout="
-          appStore.isMobile ? 'total,pager' : 'total,prev,pager,next,sizes'
-        "
-        :page-sizes="[10, 20, 30]"
-        :total="page.total"
-        @change="pageChange"
-        @size-change="pageSizeChange"
-      />
     </div>
 
     <BacktrackDialog />
@@ -332,23 +287,16 @@
 </template>
 
 <script setup lang="ts">
-import { InfoFilled, Plus, Search } from '@element-plus/icons-vue'
+import { Plus, Search } from '@element-plus/icons-vue'
+import { useElementSize } from '@vueuse/core'
 import { cloneDeep } from 'lodash-es'
 
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref } from 'vue'
 import { watch } from 'vue'
 
 import { ElMessage } from 'element-plus'
 
-import {
-  Button,
-  Input,
-  Pagination,
-  Popconfirm,
-  Popover,
-  Tag,
-  Tooltip,
-} from '@monorepo/ui'
+import { Button, Input, Popconfirm } from '@monorepo/ui'
 
 import {
   analysisExp,
@@ -362,6 +310,8 @@ import { useAppStore, useFaultManagementStore, useUserStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 
 import { createTemplate } from '../hooks/useCreateData'
+import AICard from './AICard.vue'
+import AIEmpyCard from './AIEmpyCard.vue'
 import AIRecommend from './AIRecommend.vue'
 import BacktrackDialog from './BacktrackDialog.vue'
 
@@ -371,57 +321,61 @@ const user = useUserStore()
 
 const search = ref('')
 
-const page = ref({
-  currentPage: 1,
-  pageSize: 10,
-  total: 0,
-})
-
 // 添加定时器引用
 const refreshTimer = ref<number | null>(null)
 
-const pageChange = (val: number) => {
-  page.value.currentPage = val
-  fetchData()
+const getParamIds = () => {
+  const currentPkgId = FMStore.currentPkgId
+  if (!currentPkgId) return []
+  return (
+    appStore.satelliteParamList
+      .find((e) => e.v === currentPkgId)
+      ?.c.map((e) => e.v) || []
+  )
 }
 
-const pageSizeChange = (val: number) => {
-  page.value.pageSize = val
-  fetchData()
-}
+const tableContainer = ref<any>(null)
+const { height } = useElementSize(tableContainer)
 
 // 从API获取数据的方法
 const tableLoading = ref(false)
 const tableData = ref([])
-const Table = ref<any>(null)
-const fetchData = async () => {
-  if (!appStore.satellite?.id) return
-  tableLoading.value = true
+const fetchData = async (hasLoading = true) => {
+  if (!appStore.satellite?.id || !FMStore.currentPkgId) return
+  if (hasLoading) {
+    tableLoading.value = true
+  }
   try {
     const type = 10
+    const paramIds: string[] = getParamIds()
     const { status, info } = await queryRuleList({
       type,
       queryInfo: search.value,
       satelliteId: appStore.satellite.id,
-      size: page.value.pageSize,
-      current: page.value.currentPage,
+      size: 1000000,
+      current: 1,
+      paramIds,
     })
     if (status && info) {
-      tableData.value = info.records || []
-      page.value.total = info.total || 0
-      page.value.currentPage = info.current || 1
+      tableData.value = info || []
     }
   } catch (error) {
-    console.error('获取数据失败:', error)
+    tableData.value = []
   } finally {
     tableLoading.value = false
   }
 }
 
 watch(
-  [() => appStore.satellite?.id, () => search.value],
+  [
+    () => appStore.satellite?.id,
+    () => search.value,
+    () => FMStore.currentPkgId,
+  ],
   ([satelliteId]) => {
-    if (!satelliteId) return
+    if (!satelliteId || !FMStore.currentPkgId) {
+      return
+    }
     fetchData()
   },
   {
@@ -436,7 +390,7 @@ onMounted(() => {
 
   // 启动定时刷新，每10秒刷新一次
   refreshTimer.value = setInterval(() => {
-    fetchData()
+    fetchData(false)
   }, 10000)
 })
 
@@ -527,59 +481,46 @@ const getApplyStatus = (row: any) => {
   }
 }
 
-const editFlow = async (row: any) => {
-  console.log(row, 'row')
-  row.loading = true
-  const watchMap = cloneDeep(row.watchMap)
-  const promiseList: any[] = []
-  const preJudge: any = Object.values(watchMap)[0]
-  Object.values(watchMap).forEach((item: any) => {
-    if (item.failHandleConfig) {
-      item.failHandleConfig = JSON.parse(item.failHandleConfig)
-    }
-    if (item.successHandleConfig) {
-      item.successHandleConfig = JSON.parse(item.successHandleConfig)
-    }
-    if (item.formula) {
-      promiseList.push(
-        analysisExp({
-          exp: item.formula,
-          satelliteId: item.satelliteId,
-        })
-      )
-    }
-  })
-  const promise = await Promise.all(promiseList)
-  let isAllValid = true
+const editFlow = async (watchRule: any) => {
+  watchRule.loading = true
+  const watchMap = cloneDeep(watchRule)
+  if (watchMap.failHandleConfig) {
+    watchMap.failHandleConfig = JSON.parse(watchMap.failHandleConfig)
+  }
+  if (watchMap.successHandleConfig) {
+    watchMap.successHandleConfig = JSON.parse(watchMap.successHandleConfig)
+  }
+  let isAllValid = false
   try {
-    isAllValid = promise.every((e, index) => {
-      // @ts-ignore
-      Object.values(watchMap)[index]['formulaInfo'] = e?.info
-      return e.status
+    const { status, info } = await analysisExp({
+      exp: watchMap.formula,
+      satelliteId: watchMap.satelliteId,
     })
+    if (status) {
+      watchMap.formulaInfo = info
+      isAllValid = true
+    }
   } finally {
-    row.loading = false
+    watchRule.loading = false
   }
   /* 只有所有的公式转JSON成功之后，才进行后续操作 */
   if (!isAllValid) {
-    ElMessage.error('存在转换失败的公式，请重试！')
-    row.loading = false
     return
   }
-  if (preJudge.formulaResult) {
-    preJudge.handleConfig = preJudge.successHandleConfig
+  if (watchMap.formulaResult) {
+    watchMap.handleConfig = watchMap.successHandleConfig
   } else {
-    preJudge.handleConfig = preJudge.failHandleConfig
+    watchMap.handleConfig = watchMap.failHandleConfig
   }
-  if (!preJudge.handleConfig) {
+  if (!watchMap.handleConfig) {
     ElMessage.error('规则配置参数不存在！')
-    row.loading = false
     return
   }
-  preJudge.verifyList = row.applyCache.verifyList.map((e: any) => e.userId)
-  preJudge.applyList = row.applyCache.applyList.map((e: any) => e.userId)
 
-  const applyStatus = row.applyStatus
+  watchMap.verifyList = watchMap.verifyList.map((e: any) => e.userId)
+  watchMap.applyList = watchMap.applyList.map((e: any) => e.userId)
+
+  const applyStatus = watchMap.applyStatus
   if (applyStatus === 1 || applyStatus === 3) {
     FMStore.setReadonly(true)
   } else {
@@ -587,9 +528,10 @@ const editFlow = async (row: any) => {
   }
 
   FMStore.initData()
-  FMStore.setFlowMainData(watchMap)
+  FMStore.setFlowMainData({
+    [watchMap.type]: watchMap,
+  })
   eventbus.$emit('showApplication', true)
-  row.loading = false
 }
 const deleteConfig = async (row: any) => {
   const applyStatus = row.applyStatus
@@ -626,7 +568,7 @@ const changeStatus = async (row: any) => {
   }
 }
 
-const openConfigDrawer = () => {
+const openConfigDrawer = (typeId?: string) => {
   if (!appStore.satellite?.id) {
     ElMessage.error('当前卫星不存在')
     return
@@ -638,49 +580,11 @@ const openConfigDrawer = () => {
   if (FMStore.activeTab === '参数规则') {
     preJudge.type = 101
     preJudge.satelliteId = appStore.satellite.id
+    preJudge.typeId = typeId || ''
     flowMainData['101'] = preJudge
   }
   FMStore.setFlowMainData(flowMainData)
   eventbus.$emit('showApplication', true)
-}
-
-const aiRecommend = async () => {
-  eventbus.$emit('aiRecommendDialog', {})
-}
-
-const application = async (row: any) => {
-  const params = {
-    watchRuleId: row.watchRuleId,
-    normalRange: row.anomalyResult.normal_range,
-  }
-  const { status } = await useAnomalyResultApi(params)
-  if (status) {
-    ElMessage.success('应用成功')
-    await fetchData()
-  }
-}
-
-const backtrack = async (row: any) => {
-  try {
-    row.backtrackLoading = true
-    const { typeId } = Object.values(row.watchMap)[0] as any
-    const params = {
-      satelliteId: row.satelliteId,
-      paramIds: [typeId],
-      paramTypes: [1, 3],
-      timeType: 0,
-      searchTimeRange: [row.anomalyResult.startTime, row.anomalyResult.endTime],
-    }
-    const { status, info } = await queryHistoryTelemetryApi(params)
-    if (status) {
-      eventbus.$emit('backtrackDialog', {
-        info: Object.values(info)[0],
-        row: cloneDeep(row),
-      })
-    }
-  } finally {
-    row.backtrackLoading = false
-  }
 }
 </script>
 

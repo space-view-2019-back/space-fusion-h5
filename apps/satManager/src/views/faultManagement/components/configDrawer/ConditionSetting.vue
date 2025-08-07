@@ -31,6 +31,7 @@
       <SelectV2
         v-model="formulaResult"
         @change="changeFormulaResult"
+        :disabled="readonly"
         :options="[
           { label: '满足', value: true },
           { label: '不满足', value: false },

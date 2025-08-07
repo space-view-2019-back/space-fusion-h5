@@ -1,5 +1,5 @@
 <template>
-  <div class="flex h-full flex-col">
+  <div class="mt-[8px] flex h-[calc(100%-8px)] flex-col">
     <!-- 头部 -->
     <div class="mb-4 flex items-center gap-3 px-4">
       <Input

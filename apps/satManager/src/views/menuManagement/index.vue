@@ -1,12 +1,10 @@
 <template>
-  <div class="h-full">
+  <div class="flex h-full flex-col">
     <SystemSelect
       v-loading="selectSystemLoading"
       @change="handleChangeSystem"
     />
-    <div
-      class="flex h-[calc(100%-48px)] rounded-b-2xl border-(--form-border) py-3"
-    >
+    <div class="flex flex-1 rounded-b-2xl border-(--form-border) py-3">
       <ModuleList
         v-loading="loadings.moduleLoading"
         :moduleList="dirList"

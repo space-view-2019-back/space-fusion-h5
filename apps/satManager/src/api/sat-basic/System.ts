@@ -48,7 +48,8 @@ export const assignListApi = () => {
 }
 
 /**
- * 获取系统选择列表
+ * 获取系统选择列表,只有菜单管理这里才需要
+ * 相比assignListApi接口，多了一个公共配置
  */
 export const selectListApi = () => {
   return axios.get<SystemVo[]>(`/space-fusion-basic/system/selectList`, {})

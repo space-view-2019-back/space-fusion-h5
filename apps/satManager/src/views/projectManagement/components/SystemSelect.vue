@@ -2,7 +2,7 @@
   <div class="system-select-container">
     <Tabs v-model="selectSystemId" @tab-change="handleChange" class="h-full">
       <TabPane
-        v-for="item in selectList"
+        v-for="item in assignList"
         :key="item.id"
         :label="item.name"
         :name="item.id!"
@@ -13,13 +13,12 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 
 import { TabPaneName } from 'element-plus'
 
 import { TabPane, Tabs } from '@monorepo/ui'
 
-import { selectListApi, SystemVo } from '@/api/sat-basic/System'
 import { useAppStore } from '@/store'
 
 const emit = defineEmits<{
@@ -28,14 +27,11 @@ const emit = defineEmits<{
 
 const appStore = useAppStore()
 
-const selectList = ref<SystemVo[]>([])
+const assignList = computed(() => appStore.systemList)
 const selectSystemId = ref<string>('')
 onMounted(async () => {
   selectSystemId.value = appStore.systemId
-  const { status, info } = await selectListApi()
-  if (status) {
-    selectList.value = info
-  }
+  appStore.setSelectSystemId(selectSystemId.value)
 })
 
 const handleChange = (value: TabPaneName) => {
@@ -48,7 +44,6 @@ const handleChange = (value: TabPaneName) => {
   display: flex;
   width: 100%;
   padding: 0 8px;
-  height: 48px;
   background-color: var(--fill-dark);
   border-top-left-radius: var(--tab-radius);
   border-top-right-radius: var(--tab-radius);

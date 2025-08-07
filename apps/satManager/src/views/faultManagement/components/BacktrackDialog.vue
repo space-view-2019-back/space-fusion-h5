@@ -20,7 +20,7 @@
       <div
         class="mt-[12px] flex h-[calc(100%-20px)] flex-col gap-4 overflow-hidden"
       >
-        <div class="h-[32px] w-[420px]">
+        <div class="h-[32px] w-[480px]">
           <FormLabel label="时间">
             <DatePicker
               v-model="date"
@@ -43,7 +43,7 @@
 
 <script setup lang="ts">
 import * as echarts from 'echarts'
-import { cloneDeep, debounce } from 'lodash-es'
+import { debounce } from 'lodash-es'
 
 import { computed, markRaw, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
@@ -514,7 +514,12 @@ onMounted(() => {
   window.addEventListener('resize', resizeHandler)
 
   eventbus.$on('backtrackDialog', ({ info, row }: any) => {
-    const { typeId, ruleTitle } = Object.values(row.watchMap)[0] as any
+    try {
+      row.anomalyResult = JSON.parse(row.anomalyResult)
+    } catch {
+      row.anomalyResult = {}
+    }
+    const { typeId, ruleTitle } = row
     const { lower_bound, upper_bound } = row.anomalyResult.normal_range
 
     cacheLowerBound.value = lower_bound
