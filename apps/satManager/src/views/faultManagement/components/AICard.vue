@@ -171,17 +171,20 @@ const backtrack = async () => {
       paramIds: [typeId],
       paramTypes: [1, 3],
       timeType: 0,
-      // searchTimeRange: [
-      //   getAnomalyResult('startTime'),
-      //   getAnomalyResult('endTime'),
-      // ],
-      searchTimeRange: ['2025-08-04 00:00:00', '2025-08-05 00:00:00'],
+      searchTimeRange: [
+        getAnomalyResult('startTime'),
+        getAnomalyResult('endTime'),
+      ],
     }
     const { status, info } = await queryHistoryTelemetryApi(params)
     if (status) {
-      console.log(info, 'info')
+      const _info = Object.values(info)[0]
+      if (!_info) {
+        ElMessage.info('暂无数据')
+        return
+      }
       eventbus.$emit('backtrackDialog', {
-        info: Object.values(info)[0],
+        info: _info,
         row: cloneDeep(props.aiWatchRule.watchRule),
       })
     }

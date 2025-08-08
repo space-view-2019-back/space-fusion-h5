@@ -31,7 +31,7 @@
     <!-- 表格 -->
     <div class="flex-1 overflow-hidden" ref="tableContainer">
       <vxe-table
-        :data="tableData"
+        :data="filteredTableData"
         :height="height"
         :max-height="height"
         border="none"
@@ -50,13 +50,17 @@
           :show-overflow="false"
         >
           <template #default="{ row }">
-            <div class="flex items-center justify-center gap-2">
+            <div class="flex h-[200px] items-center justify-center gap-2">
               <div
                 class="rounded border border-(--primary-color-8) bg-(--primary-color-9) px-3 py-1 text-xs whitespace-nowrap text-(--primary-color)"
               >
                 {{ getParamType(row.paramType) }}
               </div>
-              <div class="text-(--text-primary)">{{ row.paramInfo }}</div>
+              <div
+                class="flex h-full items-center break-words whitespace-normal text-(--text-primary)"
+              >
+                {{ row.paramInfo }}
+              </div>
             </div>
           </template>
         </vxe-column>
@@ -110,7 +114,9 @@
                 :key="index"
               />
               <!-- 空card -->
-              <AIEmpyCard v-if="row.aiWatchRules?.length === 0" />
+              <AIEmpyCard
+                v-if="!row.aiWatchRules || row.aiWatchRules.length === 0"
+              />
             </div>
           </template>
         </vxe-column>
@@ -126,8 +132,9 @@
 import { Plus, Search } from '@element-plus/icons-vue'
 import { useElementSize } from '@vueuse/core'
 import { cloneDeep } from 'lodash-es'
+import PinyinMatch from 'pinyin-match'
 
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { watch } from 'vue'
 
 import { ElMessage } from 'element-plus'
@@ -183,7 +190,6 @@ const fetchData = async (hasLoading = true) => {
     const paramIds: string[] = getParamIds()
     const { status, info } = await queryRuleList({
       type,
-      queryInfo: search.value,
       satelliteId: appStore.satellite.id,
       size: 1000000,
       current: 1,
@@ -199,12 +205,18 @@ const fetchData = async (hasLoading = true) => {
   }
 }
 
+// 前端过滤的计算属性
+const filteredTableData = computed(() => {
+  if (!search.value.trim()) {
+    return tableData.value
+  }
+  return tableData.value.filter((item: any) => {
+    return PinyinMatch.match(item.paramInfo, search.value)
+  })
+})
+
 watch(
-  [
-    () => appStore.satellite?.id,
-    () => search.value,
-    () => FMStore.currentPkgId,
-  ],
+  [() => appStore.satellite?.id, () => FMStore.currentPkgId],
   ([satelliteId]) => {
     if (!satelliteId || !FMStore.currentPkgId) {
       return
