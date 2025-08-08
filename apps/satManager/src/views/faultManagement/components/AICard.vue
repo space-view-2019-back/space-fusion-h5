@@ -178,9 +178,13 @@ const backtrack = async () => {
     }
     const { status, info } = await queryHistoryTelemetryApi(params)
     if (status) {
-      console.log(info, 'info')
+      const _info = Object.values(info)[0]
+      if (!_info) {
+        ElMessage.info('暂无数据')
+        return
+      }
       eventbus.$emit('backtrackDialog', {
-        info: Object.values(info)[0],
+        info: _info,
         row: cloneDeep(props.aiWatchRule.watchRule),
       })
     }

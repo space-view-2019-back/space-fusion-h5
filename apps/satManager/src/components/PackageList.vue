@@ -32,6 +32,7 @@
 
 <script setup lang="ts">
 import { Search } from '@element-plus/icons-vue'
+import PinyinMatch from 'pinyin-match'
 
 import { computed, ref, watch } from 'vue'
 
@@ -86,7 +87,7 @@ watch(
       packageList.value = list
     } else {
       packageList.value = list.filter((item) =>
-        item.l.toLowerCase().includes(search.value.toLowerCase())
+        PinyinMatch.match(item.l, search.value)
       )
     }
     /* 如果当前包id不存在，则设置为第一个 */
