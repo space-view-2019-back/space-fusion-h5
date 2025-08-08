@@ -50,13 +50,17 @@
           :show-overflow="false"
         >
           <template #default="{ row }">
-            <div class="flex items-center justify-center gap-2">
+            <div class="flex h-[200px] items-center justify-center gap-2">
               <div
                 class="rounded border border-(--primary-color-8) bg-(--primary-color-9) px-3 py-1 text-xs whitespace-nowrap text-(--primary-color)"
               >
                 {{ getParamType(row.paramType) }}
               </div>
-              <div class="text-(--text-primary)">{{ row.paramInfo }}</div>
+              <div
+                class="flex h-full items-center break-words whitespace-normal text-(--text-primary)"
+              >
+                {{ row.paramInfo }}
+              </div>
             </div>
           </template>
         </vxe-column>
