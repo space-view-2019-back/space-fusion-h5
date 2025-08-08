@@ -65,7 +65,7 @@
               :key="chartRows[virtualRow.index][0].v"
               :id="chartRows[virtualRow.index][0].v"
               :interval="getInterval(chartRows[virtualRow.index][0].v)"
-              :between="getBetween(chartRows[virtualRow.index][0].v)"
+              :notBetween="getNotBetween(chartRows[virtualRow.index][0].v)"
               showType="interval"
             />
             <Chart
@@ -76,7 +76,7 @@
               :key="chartRows[virtualRow.index][1].v"
               :id="chartRows[virtualRow.index][1].v"
               :interval="getInterval(chartRows[virtualRow.index][1].v)"
-              :between="getBetween(chartRows[virtualRow.index][1].v)"
+              :notBetween="getNotBetween(chartRows[virtualRow.index][1].v)"
               showType="interval"
             />
           </div>
@@ -199,26 +199,26 @@ const getInterval = (v: string) => {
     return []
   }
 
+  const isBetween = watchRule.value[v].find((i: any) => i.ruleType == 'between')
+
+  if (isBetween) {
+    return isBetween.values
+  }
+
+  return []
+}
+
+const getNotBetween = (v: string) => {
+  if (!watchRule.value[v]) {
+    return []
+  }
+
   const isNotBetween = watchRule.value[v].find(
     (i: any) => i.ruleType == 'notBetween'
   )
 
   if (isNotBetween) {
     return isNotBetween.values
-  }
-
-  return []
-}
-
-const getBetween = (v: string) => {
-  if (!watchRule.value[v]) {
-    return []
-  }
-
-  const isBetween = watchRule.value[v].find((i: any) => i.ruleType == 'between')
-
-  if (isBetween) {
-    return isBetween.values
   }
 
   return []

@@ -212,6 +212,11 @@ const changeChartList = () => {
 const watchRule = ref<{ [key: string]: any[] }>({})
 const getChartsInterval = async () => {
   const ids = curveGroup.value.map((i: { v: string }) => i.v)
+
+  if (!ids.length) {
+    return
+  }
+
   const res = await getWatchRuleByParam({
     satelliteId: app.satellite?.id || '',
     paramIds: ids,
@@ -232,11 +237,6 @@ const getChartsInterval = async () => {
         const chart = chartsMap.value[currentChart.id]
         if (chart) {
           const series = chart.getOption().series
-          console.log(
-            chart.getOption(),
-            '--------------chart.getOption()----------'
-          )
-
           let domId = currentChart.id
           watchRule.value[i].forEach((item: any) => {
             if (item.ruleType == 'between') {
@@ -244,6 +244,24 @@ const getChartsInterval = async () => {
                 name: '最大最小值',
                 type: 'line',
                 data: [],
+                markArea: {
+                  silent: true,
+                  itemStyle: {
+                    color: 'rgba(64, 158, 255, 0.2)',
+                    borderWidth: 0,
+                  },
+                  data: [
+                    [
+                      {
+                        name: '',
+                        yAxis: item.values[0],
+                      },
+                      {
+                        yAxis: item.values[1],
+                      },
+                    ],
+                  ],
+                },
                 markLine: {
                   silent: false, // 允许交互
                   data: [
@@ -297,23 +315,41 @@ const getChartsInterval = async () => {
 
             if (item.ruleType == 'notBetween') {
               series.push({
-                name: '正常范围',
+                name: '',
                 type: 'line',
                 data: [],
                 markArea: {
                   silent: true,
                   itemStyle: {
-                    color: 'rgba(64, 158, 255, 0.1)',
-                    borderWidth: 0,
+                    color: 'rgba(255, 77, 79, 0.15)',
+                    borderColor: 'rgba(255, 77, 79, 0.3)',
+                    borderWidth: 1,
+                    borderType: 'dashed',
+                  },
+                  label: {
+                    show: true,
+                    position: 'top',
+                    fontSize: 12,
+                    color: '#ff4d4f',
+                    fontWeight: 'bold',
                   },
                   data: [
                     [
                       {
-                        name: '正常范围',
-                        yAxis: item.values[0],
+                        name: '',
+                        yAxis: -999999999999,
                       },
                       {
-                        yAxis: item.values[1],
+                        yAxis: Number(item.values[0]),
+                      },
+                    ],
+                    [
+                      {
+                        name: '',
+                        yAxis: Number(item.values[1]),
+                      },
+                      {
+                        yAxis: 999999999999,
                       },
                     ],
                   ],
@@ -322,6 +358,32 @@ const getChartsInterval = async () => {
                   show: false,
                 },
               })
+              // series.push({
+              //   name: '',
+              //   type: 'line',
+              //   data: [],
+              //   markArea: {
+              //     silent: true,
+              //     itemStyle: {
+              //       color: themeStore.theme == 'dark' ? 'rgba(214, 258, 255, 0.1)' : 'rgba(64, 158, 255, 0.1)',
+              //       borderWidth: 0,
+              //     },
+              //     data: [
+              //       [
+              //         {
+              //           name: '',
+              //           yAxis: item.values[0],
+              //         },
+              //         {
+              //           yAxis: item.values[1],
+              //         },
+              //       ],
+              //     ],
+              //   },
+              //   tooltip: {
+              //     show: false,
+              //   },
+              // })
             }
           })
           chart.setOption({
@@ -371,7 +433,8 @@ const getChartDataMap = async () => {
         paramIds: ids,
         paramTypes: [1, 2],
         timeType: 2,
-        searchTimeRange: [start, end],
+        // searchTimeRange: [start, end],
+        searchTimeRange: ['2025-08-04 10:00:00', '2025-08-05 10:00:00'],
       })
       if (res.status) {
         Object.keys(res.info).map((i, index) => {
@@ -401,12 +464,14 @@ const mousemove = (data: any) => {
 // 加载图表
 const tableData = ref<any>({})
 const chartsMap = ref<any>({})
+const yAxisMax = ref(0)
 const initChart = async (param: any) => {
   nextTick(() => {
     const title = param.paraName || param.l
     const domId = param.id
     const dom = document.getElementById(domId) as HTMLElement
 
+    // 计算Y轴范围
     if (dom) {
       const base = title.length < 15 ? 2 : 1.5
       chartsMap.value[domId] = markRaw(echarts.init(dom))
@@ -548,6 +613,10 @@ const initChart = async (param: any) => {
         },
         yAxis: {
           type: 'value',
+          max: function (value: any) {
+            yAxisMax.value = value.max * 1.2
+            return yAxisMax.value
+          },
           splitLine: {
             show: false,
           },

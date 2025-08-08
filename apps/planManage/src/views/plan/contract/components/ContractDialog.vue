@@ -2,8 +2,9 @@
   <div class="relative">
     <BaseDialog
       v-model:visible="_visible"
-      :showFullScreen="detailsType !== 'details'"
-      :isFullScreen="detailsType === 'details'"
+      :showFullScreen="false"
+      :isFullScreen="true"
+      showCloseType="danger"
       destroy-on-close
       :close-on-press-escape="detailsType !== 'details' || !isMobile"
       :isShowRightClose="
@@ -12,6 +13,7 @@
       :customClass="customClass"
       @confirm="showExamineProcess"
       :showSubmitBtn="detailsType !== 'details'"
+      :submit-text="disabled ? '关闭' : '保存提交'"
     >
       <template #right-header>
         <div class="flex-1">
@@ -26,7 +28,7 @@
         </div>
       </template>
       <div
-        class="h-[calc(100%-20px)]"
+        class="mx-auto h-[calc(100%-20px)] w-[930px]"
         ref="container"
         :class="[loadLoading ? 'use-vxe-loading' : '']"
       >
@@ -705,6 +707,32 @@ defineExpose({
 :deep(.el-dialog) {
   .dialog-examine-process {
     padding-left: 20px !important;
+  }
+}
+</style>
+
+<style lang="scss">
+#app {
+  .custom-dialog {
+    &.space-between {
+      .right-footer {
+        justify-content: space-between;
+      }
+    }
+  }
+  .right-footer {
+    display: flex;
+
+    .el-button {
+      &:hover {
+        background-color: #3375b9 !important;
+      }
+      &.el-button--danger {
+        &:hover {
+          background-color: #b25252 !important;
+        }
+      }
+    }
   }
 }
 </style>

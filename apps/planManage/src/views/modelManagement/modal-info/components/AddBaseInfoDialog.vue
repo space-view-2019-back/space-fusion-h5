@@ -23,20 +23,20 @@
           </div>
         </div>
       </template>
+
       <div
         class="mx-auto mt-[12px] h-[calc(100%-20px)] max-w-[930px]"
         ref="container"
       >
-        <div
-          class="flex items-center pl-[10px] font-bold text-(--text-primary)"
-        >
-          <span
-            class="mr-[8px] h-[8px] w-[8px] rounded-full bg-(--primary-color)"
-          ></span>
-          基本信息
-        </div>
-
         <div class="mt-[12px]">
+          <div
+            class="mb-[16px] flex items-center border-b border-(--border-dark) pb-[22px] font-bold text-(--text-primary)"
+          >
+            <span
+              class="mr-[8px] h-[8px] w-[8px] rounded-full bg-(--primary-color)"
+            ></span>
+            基本信息
+          </div>
           <Form
             ref="formRef"
             :model="form"
@@ -51,9 +51,8 @@
             }"
             :autoItemWidth="true"
             require-asterisk-position="left"
-            class="h-full pb-[30px] pl-[20px]"
+            class="h-full pb-[30px] pl-[8px]"
           >
-            <!-- <div class="mb-[12px] font-bold">基本信息</div> -->
             <CustomFormItem
               v-model="form.name"
               showType="dialog"
@@ -104,27 +103,47 @@
               v-model="form.useAccount"
               showType="dialog"
               prop="useAccount"
-              form-type="userSelect"
+              form-type=""
               label="责任人"
               :options="Base.userSelect"
               placeholder="请选择责任人"
               :user-nickname-map="Base.userNicknameMap"
+              label-position="top"
               required
               :inputFullWidth="true"
-            />
+            >
+              <UserSelectSearch
+                v-model="form.useAccount"
+                :options="Base.userSelect"
+                user-dialog-title="责任人"
+                :Base="Base"
+                :inputFull="true"
+                :left-border-radius="true"
+              />
+            </CustomFormItem>
 
             <CustomFormItem
               v-model="form.projectUserId"
               showType="dialog"
               prop="projectUserId"
-              form-type="userSelect"
+              form-type=""
               label="项目经理"
               :options="Base.userSelect"
               placeholder="请选择项目经理"
               :user-nickname-map="Base.userNicknameMap"
+              label-position="top"
               required
               :inputFullWidth="true"
-            />
+            >
+              <UserSelectSearch
+                v-model="form.projectUserId"
+                :options="Base.userSelect"
+                user-dialog-title="项目经理"
+                :Base="Base"
+                :inputFull="true"
+                :left-border-radius="true"
+              />
+            </CustomFormItem>
 
             <CustomFormItem
               v-model="form.satelliteCount"
@@ -217,6 +236,7 @@ import {
   CustomFormItem,
   Form,
   Input,
+  UserSelectSearch,
 } from '@monorepo/ui'
 
 import { saveBasicInfoApi, SaveBasicInfoApiData } from '@/api/model/index2'
@@ -251,6 +271,10 @@ const form = ref<SaveBasicInfoApiData>({
 const minWidth = 400
 const Base = useBaseStore()
 const appStore = useAppStore()
+
+const fromClass = computed(() => {
+  return 'w-[calc(50%-12px)]'
+})
 
 const rules = ref({
   name: [{ required: true, message: '请输入型号名称', trigger: 'blur' }],

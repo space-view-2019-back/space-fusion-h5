@@ -81,7 +81,7 @@ const props = defineProps({
     default: () => [],
   },
   // 最大最小值
-  between: {
+  notBetween: {
     type: Array as PropType<number[]>,
     default: () => [],
   },
@@ -288,11 +288,12 @@ const tableData = computed(() => {
  * 计算Y轴范围的函数
  * 解决interval范围区域显示不全的问题
  */
+const yAxisMax = ref(0)
 const calculateYAxisRange = () => {
   // 如果不是interval模式或者没有interval数据，使用默认值
   if (
     PQStore.showDataQueryType !== 'interval' ||
-    (props.interval.length === 0 && props.between.length === 0)
+    (props.interval.length === 0 && props.notBetween.length === 0)
   ) {
     return {
       min: undefined,
@@ -325,8 +326,8 @@ const calculateYAxisRange = () => {
   }
 
   // 获取interval的范围
-  const intervalMin = Math.min(...props.interval, ...props.between)
-  const intervalMax = Math.max(...props.interval, ...props.between)
+  const intervalMin = Math.min(...props.interval, ...props.notBetween)
+  const intervalMax = Math.max(...props.interval, ...props.notBetween)
 
   // 计算需要显示的范围
   const displayMin = Math.min(dataMin, intervalMin)
@@ -352,6 +353,8 @@ const calculateYAxisRange = () => {
     finalMax = Math.max(finalMax * 0.9, 1)
   }
 
+  yAxisMax.value = finalMax
+
   return {
     min: finalMin,
     max: finalMax,
@@ -371,7 +374,7 @@ const option = computed(() => {
   // 计算Y轴范围
   const yAxisRange = calculateYAxisRange()
 
-  const Base = {
+  const Base: any = {
     backgroundColor: themeColors.value.backgroundColor,
     title: {
       text: '',
@@ -532,8 +535,6 @@ watch([() => props.groupName], () => {
 
 const seriesData = ref()
 const getSeries = () => {
-  console.log(props.groupName, tableData.value, '-----------------')
-
   // 当前分组的数据
   seriesData.value = tableData.value.map((item: any) => {
     let color = ''
@@ -584,19 +585,19 @@ const getSeriesInterval = () => {
 
     if (props.interval.length > 0) {
       seriesData.value.push({
-        name: '正常范围',
+        name: '',
         type: 'line',
         data: [],
         markArea: {
           silent: true,
           itemStyle: {
-            color: 'rgba(64, 158, 255, 0.1)',
+            color: 'rgba(64, 158, 255, 0.2)',
             borderWidth: 0,
           },
           data: [
             [
               {
-                name: '正常范围',
+                name: '',
                 yAxis: props.interval[0],
               },
               {
@@ -605,22 +606,12 @@ const getSeriesInterval = () => {
             ],
           ],
         },
-        tooltip: {
-          show: false,
-        },
-      })
-    }
-    if (props.between.length > 0) {
-      seriesData.value.push({
-        name: '最大最小值',
-        type: 'line',
-        data: [],
         markLine: {
           silent: false, // 允许交互
           data: [
             {
               name: '最小值线',
-              yAxis: props.between[0],
+              yAxis: props.interval[0],
               lineStyle: {
                 color: '#f56c6c',
                 width: 2,
@@ -629,7 +620,7 @@ const getSeriesInterval = () => {
               label: {
                 show: true,
                 position: 'insideEndTop',
-                formatter: `最小值: ${props.between[0]}`,
+                formatter: `最小值: ${props.interval[0]}`,
                 color: themeStore.theme == 'dark' ? '#f56c6c' : '#202d40',
                 fontSize: 12,
                 backgroundColor: 'rgba(245, 108, 108, 0.1)',
@@ -639,7 +630,7 @@ const getSeriesInterval = () => {
             },
             {
               name: '最大值线',
-              yAxis: props.between[1],
+              yAxis: props.interval[1],
               lineStyle: {
                 color: '#67c23a',
                 width: 2,
@@ -648,7 +639,7 @@ const getSeriesInterval = () => {
               label: {
                 show: true,
                 position: 'insideEndTop',
-                formatter: `最大值: ${props.between[1]}`,
+                formatter: `最大值: ${props.interval[1]}`,
                 color: themeStore.theme == 'dark' ? '#67c23a' : '#202d40',
                 fontSize: 12,
                 backgroundColor: 'rgba(103, 194, 58, 0.1)',
@@ -656,6 +647,53 @@ const getSeriesInterval = () => {
                 borderRadius: 4,
               },
             },
+          ],
+        },
+        tooltip: {
+          show: false,
+        },
+      })
+    }
+
+    if (props.notBetween.length > 0) {
+      seriesData.value.push({
+        name: '',
+        type: 'line',
+        data: [],
+        markArea: {
+          silent: true,
+          itemStyle: {
+            color: 'rgba(255, 77, 79, 0.15)',
+            borderColor: 'rgba(255, 77, 79, 0.3)',
+            borderWidth: 1,
+            borderType: 'dashed',
+          },
+          label: {
+            show: true,
+            position: 'top',
+            fontSize: 12,
+            color: '#ff4d4f',
+            fontWeight: 'bold',
+          },
+          data: [
+            [
+              {
+                name: '',
+                yAxis: 0,
+              },
+              {
+                yAxis: Number(props.notBetween[0]),
+              },
+            ],
+            [
+              {
+                name: '',
+                yAxis: Number(props.notBetween[1]),
+              },
+              {
+                yAxis: yAxisMax.value,
+              },
+            ],
           ],
         },
         tooltip: {

@@ -54,7 +54,7 @@
         :style="dropdownStyle"
         class="fixed z-[999999] overflow-auto rounded-lg border border-(--border-dark) bg-(--fill-dark) shadow-lg"
       >
-        <div class="py-2" v-if="filteredOptions.length > 0">
+        <div class="py-2">
           <!-- 选项列表 -->
           <div
             v-for="(option, index) in filteredOptions"
@@ -78,7 +78,7 @@
           <!-- 创建新选项 -->
           <div
             v-if="searchText && !hasExactMatch"
-            class="cursor-pointer px-4 py-2 text-(--text-secondary) hover:bg-(--fill-darker)"
+            class="cursor-pointer px-4 py-2 text-(--text-primary) hover:bg-(--fill-darker)"
             @click="handleAddNew"
           >
             创建 "{{ searchText }}"
@@ -265,7 +265,7 @@ const removeItem = (item: Option) => {
 const handleAddNew = () => {
   if (searchText.value.trim()) {
     const newOption = {
-      id: options.value.length + 1,
+      id: Date.now(),
       label: searchText.value.trim(),
     }
     options.value.push(newOption)

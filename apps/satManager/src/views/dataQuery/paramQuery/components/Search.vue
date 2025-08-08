@@ -59,7 +59,7 @@
         date-format="YYYY-MM-DD HH:mm:ss"
         time-format="HH:mm:ss"
         size="small"
-        style="width: 330px"
+        style="width: 360px"
         clearable
       />
     </FormLabel>
@@ -140,7 +140,7 @@
           <template #icon>
             <SvgIcon icon-class="范围" size="10px" />
           </template>
-          <span class="ml-[4px]">区间查询</span>
+          <span class="ml-[4px]">区间回测</span>
         </Button>
       </div>
 

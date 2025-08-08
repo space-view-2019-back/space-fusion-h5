@@ -19,6 +19,7 @@
     <Input
       v-bind="$attrs"
       :model-value="modelValue"
+      :clearable="true"
       :disabled="disabled"
       class="input-container"
       v-if="formType === 'input'"

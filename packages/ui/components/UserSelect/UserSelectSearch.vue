@@ -1,7 +1,11 @@
 <template>
   <div
     class="user-select-input user"
-    :class="{ leftBorder: leftBorderRadius, small: size === 'small' }"
+    :class="{
+      leftBorder: leftBorderRadius,
+      small: size === 'small',
+      inputFull: inputFull,
+    }"
     @click="showLeaderSelectFun"
   >
     <span
@@ -43,7 +47,7 @@
 <script setup lang="ts">
 import { Close } from '@element-plus/icons-vue'
 
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 
 import Tag from '../Tag/index.vue'
 import UserSelect from './index.vue'
@@ -55,6 +59,7 @@ const props = withDefaults(
     modelValue: any // string | string[]
     options: any[] // 在职用户列表
     userDialogTitle?: string // 比如 项目经理
+    inputFull?: boolean // 是否全宽
     size?: 'small' | 'default'
     Base: {
       // 在职 id 对应 name
@@ -70,6 +75,7 @@ const props = withDefaults(
     userDialogTitle: '请选择',
     leftBorderRadius: true,
     size: 'default',
+    inputFull: false,
   }
 )
 
@@ -202,6 +208,18 @@ const getTagUserList = (ownerIds: any) => {
 
   return []
 }
+
+watch(
+  () => props.modelValue,
+  () => {
+    if (props.modelValue) {
+      searchForm.value.leader = getTagUserList(props.modelValue)
+    }
+  },
+  {
+    immediate: true,
+  }
+)
 </script>
 
 <style scoped lang="scss">
@@ -223,6 +241,11 @@ const getTagUserList = (ownerIds: any) => {
   &.leftBorder {
     border-top-left-radius: 4px;
     border-bottom-left-radius: 4px;
+  }
+
+  &.inputFull {
+    width: 100%;
+    background-color: var(--bg-page) !important;
   }
 
   &.user {
@@ -257,6 +280,12 @@ const getTagUserList = (ownerIds: any) => {
   display: flex;
   align-items: center;
   gap: 0.5rem;
+
+  & > span {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
 }
 
 .placeholder-text {

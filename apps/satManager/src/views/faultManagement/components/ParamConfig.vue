@@ -110,7 +110,7 @@
                 :key="index"
               />
               <!-- 空card -->
-              <AIEmpyCard v-if="row.aiWatchRules.length === 0" />
+              <AIEmpyCard v-if="row.aiWatchRules?.length === 0" />
             </div>
           </template>
         </vxe-column>

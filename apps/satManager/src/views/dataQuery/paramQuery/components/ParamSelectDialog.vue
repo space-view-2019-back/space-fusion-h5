@@ -223,7 +223,7 @@
               <div class="children-node flex w-full items-center">
                 <div class="mr-[10px] flex flex-1 items-center">
                   <div
-                    class="checked-param-label text-xs label w-[200px] overflow-hidden text-ellipsis whitespace-nowrap"
+                    class="checked-param-label label w-[200px] overflow-hidden text-xs text-ellipsis whitespace-nowrap"
                     :class="{ 'node-label': row.data.l }"
                     @mouseover="
                       Bus.$emit('exceed-tooltip', {
@@ -407,6 +407,7 @@ const setGroupOptions = () => {
     })
   }
   deepParm(_selectedParamTree.value)
+
   // @ts-ignore
   groupOptions.value = options.filter(
     (value: any, index: number, self: any) =>
@@ -471,7 +472,7 @@ const deleteGroupParam = (option: string, row: any) => {
   }
 
   // 删除分组
-  if (group.tableData.length === 0) {
+  if (group && group.tableData.length === 0) {
     PQStore.tableData = PQStore.tableData.filter((item: any) => {
       return item.value !== group.value
     })
@@ -1257,7 +1258,6 @@ onBeforeUnmount(() => {
 
 <style lang="scss">
 .param-select-dialog {
-
   --vxe-table-column-padding-default: 5px 0;
 
   .p-dialog-content {
