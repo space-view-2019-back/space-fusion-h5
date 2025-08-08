@@ -54,17 +54,17 @@
         :style="dropdownStyle"
         class="fixed z-[999999] overflow-auto rounded-lg border border-(--border-dark) bg-(--fill-dark) shadow-lg"
       >
-        <div class="py-2">
+        <div class="py-2" v-if="filteredOptions.length > 0">
           <!-- 选项列表 -->
           <div
-            v-for="option in filteredOptions"
-            :key="option.id"
+            v-for="(option, index) in filteredOptions"
+            :key="index"
             class="group flex cursor-pointer items-center justify-between px-4 py-2 hover:bg-(--fill-darker)"
             @click.stop="selectItem(option)"
             :class="{ 'bg-(--fill-darker)': isSelected(option) }"
           >
             <span :class="['transition-colors']" class="text-(--icon-primary)">
-              {{ option.label }}
+              {{ option?.label || option }}
             </span>
             <span v-if="isSelected(option)" class="text-[#e0957c]">
               <svg-icon

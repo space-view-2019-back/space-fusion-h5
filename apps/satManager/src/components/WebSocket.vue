@@ -66,7 +66,6 @@ const init = async () => {
       : import.meta.env.VITE_APP_WEBSOCKET_URL
   const url = `${wsBaseUrl}/${props.url}/${getUUID()}?auth=${token}`
 
-  console.log(url, 'infoWebSocket url')
   try {
     wsObj.value = new WebSocket(url)
     wsObj.value.onmessage = onMessage

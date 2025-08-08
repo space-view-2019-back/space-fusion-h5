@@ -10,17 +10,21 @@
     <div v-if="modelValue" class="search-dialog" @click="handleOverlayClick">
       <div class="overlay-content" @click.stop>
         <div
-          class="backdrop-blur-blur inline-flex h-[309px] w-[600px] flex-col items-center justify-center rounded-lg border border-[#36363a] bg-[#1c1e23]"
+          class="backdrop-blur-blur inline-flex h-[309px] w-[600px] flex-col items-center justify-center rounded-lg border border-(--border-dark) bg-(--fill-base)"
         >
           <!-- 搜索栏 -->
           <div
-            class="inline-flex items-center justify-between self-stretch border-b border-[#36363a] px-4"
+            class="inline-flex items-center justify-between self-stretch border-b border-(--border-dark) px-4"
           >
             <div
               class="backdrop-blur-blur ipt flex items-center justify-start overflow-hidden rounded-xl"
             >
               <div class="relative h-5 w-5 overflow-hidden text-center">
-                <svg-icon icon-class="search-2" size="12px" color="#8e8e8e" />
+                <svg-icon
+                  icon-class="search-2"
+                  size="12px"
+                  color="(--text-placeholder)"
+                />
               </div>
               <div
                 class="font-['MiSans VF'] ml-[12px] flex-1 text-xs text-zinc-400"
@@ -39,7 +43,11 @@
               class="close relative flex h-4 w-4 cursor-pointer items-center justify-center overflow-hidden"
               @click="handleClose"
             >
-              <svg-icon icon-class="close" size="12px" color="#8e8e8e" />
+              <svg-icon
+                icon-class="close"
+                size="12px"
+                color="(--text-placeholder)"
+              />
             </div>
           </div>
 
@@ -53,14 +61,18 @@
               :class="[
                 'backdrop-blur-blur flex cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-xl px-3 py-1 transition-colors duration-200',
                 tag.active
-                  ? 'border border-[#565656] bg-[#8c8c8d]/20'
-                  : 'border border-[#565656]',
+                  ? 'border border-(--border-dark) bg-(--fill-darker)'
+                  : 'border border-(--border-dark)',
               ]"
               @click="handleTagClick(tag)"
             >
               <div
                 class="font-['MiSans VF'] text-[10px] select-none"
-                :class="tag.active ? 'text-[#e7eff9]' : 'text-[#727272]'"
+                :class="
+                  tag.active
+                    ? 'text-(--text-primary)'
+                    : 'text-(--text-placeholder)'
+                "
               >
                 {{ tag.name }}
               </div>
@@ -83,7 +95,7 @@
             >
               <div
                 v-for="(item, index) in visibleItems"
-                :key="item.v"
+                :key="item.v + index"
                 :ref="
                   (el) => {
                     if (currentIndex === startIndex + index) activeItemRef = el
@@ -102,16 +114,29 @@
                 >
                   <div class="flex items-center justify-start">
                     <div class="relative w-6 overflow-hidden">
-                      <svg-icon icon-class="参数" size="22px" color="#8e8e8e" />
+                      <svg-icon
+                        icon-class="遥测包"
+                        size="22px"
+                        color="(--text-placeholder)"
+                        v-if="item.type"
+                      />
+                      <svg-icon
+                        icon-class="参数"
+                        size="22px"
+                        color="(--text-placeholder)"
+                        v-else
+                      />
                     </div>
                     <div
                       class="ml-[16px] inline-flex flex-col items-start justify-center gap-1"
                     >
-                      <div class="font-['MiSans VF'] text-xs text-[#e7eff9]">
+                      <div
+                        class="font-['MiSans VF'] text-xs text-(--text-primary)"
+                      >
                         {{ item.l || item.title }}
                       </div>
                       <div
-                        class="font-['MiSans VF'] text-[10px] text-[#727272]"
+                        class="font-['MiSans VF'] text-[10px] text-(--text-placeholder)"
                         v-if="item.p"
                       >
                         {{ item.p }}
@@ -150,7 +175,7 @@
                   color="var(--text-primary)"
                 />
               </div>
-              <div class="font-['MiSans VF'] text-[10px] text-[#e7eff9]">
+              <div class="font-['MiSans VF'] text-[10px] text-(--text-primary)">
                 选择
               </div>
             </div>
@@ -173,7 +198,7 @@
                   color="var(--border-dark)"
                 />
               </div>
-              <div class="font-['MiSans VF'] text-[10px] text-[#e7eff9]">
+              <div class="font-['MiSans VF'] text-[10px] text-(--text-primary)">
                 导航
               </div>
             </div>
@@ -185,7 +210,7 @@
                   esc
                 </span>
               </div>
-              <div class="font-['MiSans VF'] text-[10px] text-[#e7eff9]">
+              <div class="font-['MiSans VF'] text-[10px] text-(--text-primary)">
                 关闭
               </div>
             </div>
@@ -300,6 +325,8 @@ const visibleItems = computed(() => {
     startIndex.value + visibleCount,
     filteredItems.value.length
   )
+
+  console.log(filteredItems.value, '----')
 
   return filteredItems.value.slice(startIndex.value, endIndex)
 })
@@ -538,10 +565,10 @@ onMounted(() => {
   height: 40px;
 
   input {
-    color: #e7eff9;
+    color: var(--text-primary);
 
     &::placeholder {
-      color: #8e8e8e;
+      color: var(--text-placeholder);
     }
   }
 }
@@ -550,20 +577,20 @@ onMounted(() => {
   &:hover {
     :deep(.svg-icon) {
       use {
-        fill: #fff;
+        fill: var(--text-primary);
       }
     }
   }
 }
 
 .active-item {
-  background: #2a2d36;
+  background: var(--fill-darker);
   border-radius: 8px;
 }
 
 .item-list {
   &:hover {
-    background: #2a2d36;
+    background: var(--fill-darker);
     border-radius: 8px;
   }
 }

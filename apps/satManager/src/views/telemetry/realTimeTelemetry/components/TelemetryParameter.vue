@@ -1,14 +1,11 @@
 <template>
   <div class="telemetry-parameter relative">
-    <div class="w-[calc(100%-70px)]">
+    <div class="h-[40px] w-full">
       <Tabs
         v-model="RTTStore.currentTab"
         @tab-change="updateValue"
         @tab-remove="removeParamFun"
       >
-        <!-- 已选遥测包 -->
-        <!-- :closable="-->
-
         <TabPane
           v-for="item in paramGroup"
           :key="item.v"
@@ -17,25 +14,7 @@
           :customClose="item.l != '本圈报警'"
           @remove="removeParamFun"
         />
-
-        <!-- 全部遥测包 -->
-        <div class="mt-[12px] px-[12px]">
-          <ConstellationParam
-            :checkboxList="satelliteParamList"
-            :setCheckAll="setCheckAll"
-          />
-        </div>
       </Tabs>
-
-      <div
-        class="show-pack-list-icon absolute top-0 right-[20px] z-[999] flex h-[40px] w-[55px] cursor-pointer items-center justify-end border-b border-(--border-dark) transition-all"
-        @click="expandPackList"
-        v-if="paramGroup.length > 0"
-      >
-        <Button size="small">
-          <span>{{ RTTStore.expandPackList ? '收起' : '展开' }}</span>
-        </Button>
-      </div>
     </div>
     <Table :tableHeight="tableHeight" :tableWidth="tableWidth" />
   </div>
@@ -88,6 +67,7 @@ const removeParamFun = (key: any) => {
     return
   }
 
+  item.check = false
   RTTStore.removeSelectParam(item.v)
   if (item.l.indexOf(RTTStore.paramTitle) > -1) {
     RTTStore.setSpanParamsName('')

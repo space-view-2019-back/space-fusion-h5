@@ -89,7 +89,6 @@ export const useSearch = () => {
   }
 
   onBeforeMount(() => {
-    getTeamList()
     AppStore.getSatelliteGroup()
   })
 

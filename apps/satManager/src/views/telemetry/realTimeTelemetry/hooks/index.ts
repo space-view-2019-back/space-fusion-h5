@@ -106,11 +106,14 @@ export const useSatelliteParam = () => {
   const setPackNodes = () => {
     RTTStore.initUserSelectParam()
     const ids = Object.keys(RTTStore.localParamsId)
+    console.log(ids, 'ids')
+
     const packType = RTTStore.packType
 
     nextTick(() => {
       satelliteParamList.value.forEach((item: any) => {
         if (ids.includes(item.value)) {
+          item.check = true
           RTTStore.setPackNodes(item.v, item)
           RTTStore.setPackType(packType)
         }
@@ -132,15 +135,6 @@ export const useSatelliteParam = () => {
         c: RTTStore.errorParam,
       },
       // @ts-ignore
-      ...app.satelliteParamList.map((i) => ({
-        ...i,
-        label: i.l,
-        value: i.v,
-        type: 'system',
-        check:
-          RTTStore.localParamsId[i.v] || paramGroup.value[i.v]?.check || false,
-      })),
-      // @ts-ignore
       ...RTTStore.authParam.map((i) => ({
         ...i,
         label: i.l,
@@ -148,6 +142,15 @@ export const useSatelliteParam = () => {
         check:
           RTTStore.localParamsId[i.v] || paramGroup.value[i.v]?.check || false,
         type: 'user',
+      })),
+      // @ts-ignore
+      ...app.satelliteParamList.map((i) => ({
+        ...i,
+        label: i.l,
+        value: i.v,
+        type: 'system',
+        check:
+          RTTStore.localParamsId[i.v] || paramGroup.value[i.v]?.check || false,
       })),
     ]
     RTTStore.setPackNodes(

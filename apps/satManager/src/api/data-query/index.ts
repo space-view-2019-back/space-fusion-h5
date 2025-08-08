@@ -13,5 +13,8 @@ export interface WatchRuleByParamQuery {
   paramIds: string[]
 }
 export const getWatchRuleByParam = (data: WatchRuleByParamQuery) => {
-  return axios.postJson(`${baseUrl}/watchRule/queryByParam`, data)
+  return axios.postJson<{ [key: string]: any }>(
+    `${baseUrl}/watchRule/queryByParam`,
+    data
+  )
 }

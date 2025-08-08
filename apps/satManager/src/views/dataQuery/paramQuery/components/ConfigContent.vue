@@ -11,7 +11,7 @@
         :key="item.value"
         :name="item.label"
         :label="item.label"
-      ></TabPane>
+      />
       <!-- <div
         class="search flex items-center"
         v-if="PQStore.showDataQueryType == 'table'"
@@ -231,35 +231,34 @@ onMounted(() => {
   scrollTo()
 })
 
-watch(
-  [() => PQStore.currentConfig],
-  () => {
-    if (!PQStore.currentConfig) {
-      checkMap.value = {}
-      return
-    }
-    setConfig(PQStore.currentConfig)
-    console.log('----中转----', PQStore.currentConfig)
-    if (PQStore.currentConfig.authDetail) {
-      const { paramGroup, tableData } = JSON.parse(
-        PQStore.currentConfig.authDetail
-      )
-      if (!paramGroup) {
-        return console.log('无参数')
-      }
-      if (!tableData) {
-        initTableData(paramGroup)
-      } else {
-        console.log('有参数', tableData)
+// watch(
+//   [() => PQStore.currentConfig],
+//   () => {
+//     if (!PQStore.currentConfig) {
+//       checkMap.value = {}
+//       return
+//     }
+//     setConfig(PQStore.currentConfig)
+//     if (PQStore.currentConfig.authDetail) {
+//       const { paramGroup, tableData } = JSON.parse(
+//         PQStore.currentConfig.authDetail
+//       )
+//       if (!paramGroup) {
+//         return console.log('无参数')
+//       }
+//       if (!tableData) {
+//         initTableData(paramGroup)
+//       } else {
+//         console.log('有参数', tableData)
 
-        PQStore.setTableData(tableData)
-      }
-    }
-  },
-  {
-    immediate: true,
-  }
-)
+//         PQStore.setTableData(tableData)
+//       }
+//     }
+//   },
+//   {
+//     immediate: true,
+//   }
+// )
 
 const getAuthRangeLabel = (code: string) => {
   const item = authRangeList.find((item) => item.value == code)

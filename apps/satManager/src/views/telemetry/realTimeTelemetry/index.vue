@@ -1,34 +1,36 @@
 <template>
   <div class="telemetry h-full w-full bg-(--bg-page)">
-    <Splitter
-      class="flex w-full items-center"
-      ref="splitterRef"
-      @resizeend="onResizeEnd"
-    >
-      <SplitterPanel id="telemetry-parameter-content" :size="tableSize">
-        <div>
-          <TelemetryFrame ref="splitterPanelRef" :tableWidth="panelWidth" />
+    <div class="flex h-full w-full">
+      <Splitter
+        class="flex w-full items-center"
+        ref="splitterRef"
+        @resizeend="onResizeEnd"
+      >
+        <SplitterPanel id="telemetry-parameter-content" :size="tableSize">
+          <div>
+            <TelemetryFrame ref="splitterPanelRef" :tableWidth="panelWidth" />
 
-          <TelemetryParameter
-            class="mt-[8px] rounded-[12px] border border-(--border-dark)"
-            :style="{ height: tableHeight + 'px' }"
-            :tableHeight="tableHeight"
-            :tableWidth="panelWidth"
-          />
-        </div>
-      </SplitterPanel>
-      <SplitterPanel :size="chartGroupSize" id="chart-grouping">
-        <div class="h-full">
-          <!-- 图表分组 -->
-          <ChartGrouping
-            :tableHeight="800"
-            v-show="isShowCurveGroup"
-            class="overflow-hidden"
-            @curve-group-length="curveGroupLength"
-          />
-        </div>
-      </SplitterPanel>
-    </Splitter>
+            <TelemetryParameter
+              class="mt-[8px] rounded-[12px] border border-(--border-dark)"
+              :style="{ height: tableHeight + 'px' }"
+              :tableHeight="tableHeight"
+              :tableWidth="panelWidth"
+            />
+          </div>
+        </SplitterPanel>
+        <SplitterPanel :size="chartGroupSize" id="chart-grouping">
+          <div class="h-full">
+            <!-- 图表分组 -->
+            <ChartGrouping
+              :tableHeight="800"
+              v-show="isShowCurveGroup"
+              class="overflow-hidden"
+              @curve-group-length="curveGroupLength"
+            />
+          </div>
+        </SplitterPanel>
+      </Splitter>
+    </div>
 
     <!-- 收藏 -->
     <CollectDialog />
@@ -49,6 +51,7 @@ import { useRealTimeTelemetryStore } from '@/store/modules/realTimeTelemetry'
 
 import ChartGrouping from './components/ChartGrouping.vue'
 import CollectDialog from './components/CollectDialog.vue'
+import PackageList from './components/PackageList.vue'
 // import ConstellationParam from './components/ConstellationParam.vue'
 import SetCurveGroupDialog from './components/SetCurveGroupDialog.vue'
 import TelemetryFrame from './components/TelemetryFrame.vue'

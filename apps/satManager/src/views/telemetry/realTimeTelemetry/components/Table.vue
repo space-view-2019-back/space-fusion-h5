@@ -1,5 +1,5 @@
 <template>
-  <div class="mt-[8px] table h-full w-full overflow-hidden px-[12px]">
+  <div class="mt-[8px] table h-full overflow-hidden px-[12px]">
     <div class="header flex items-center">
       <div
         class="title flex flex-1 items-center truncate text-[16px] select-none"
@@ -54,143 +54,156 @@
     </div>
 
     <div
-      class="mt-[12px] select-none"
+      class="mt-[12px] flex h-[calc(100%-100px)] overflow-hidden select-none"
       :style="{ width: props.tableWidth + 'px' }"
     >
-      <vxe-table
-        ref="Table"
-        border="none"
-        align="center"
-        :height="tableHeight - 115"
-        :data="tableData"
-        show-overflow
-        :scroll-y="{ enabled: true, gt: 100 }"
-        :loading="tableLoading"
-        :row-config="{
-          height: 48,
-          isHover: true,
-          keyField: 'v',
-        }"
-        :row-class-name="scrollClass"
-      >
-        <vxe-column type="seq" width="70" min-width="50" />
-        <vxe-column field="paraCode" title="参数代号" min-width="70">
-          <template #default="{ row }">
-            <div
-              v-if="row.l || row.paraCode"
-              class="flex w-full items-center justify-center"
-            >
-              <div v-if="RTTStore.ruleParams && RTTStore.ruleParams[row.v]">
-                <el-tooltip placement="top">
-                  <template #content>
-                    <span>{{ RTTStore.ruleParams[row.v] }}</span>
-                  </template>
-                  <Tag effect="light" size="small">
-                    <span class="flex cursor-pointer items-center">
-                      <svg-icon
-                        icon-class="monitor-3"
-                        size="20px"
-                        color="var(--primary-color)"
-                      />
-                      <span>{{ row.paraCode || row.l.split('_')[0] }}</span>
-                    </span>
-                  </Tag>
-                </el-tooltip>
+      <PackageList
+        style="width: 280px"
+        class="mr-[8px]"
+        :tableHeight="tableHeight"
+      />
+
+      <div class="flex-1" :style="{ width: props.tableWidth - 288 + 'px' }">
+        <vxe-table
+          ref="Table"
+          border="none"
+          align="center"
+          :height="tableHeight - 105"
+          :data="tableData"
+          show-overflow
+          :scroll-y="{ enabled: true, gt: 100 }"
+          :loading="tableLoading"
+          :row-config="{
+            height: 48,
+            isHover: true,
+            keyField: 'v',
+          }"
+          :row-class-name="scrollClass"
+        >
+          <vxe-column type="seq" width="70" min-width="50" />
+          <vxe-column field="paraCode" title="参数代号" min-width="70">
+            <template #default="{ row }">
+              <div
+                v-if="row.l || row.paraCode"
+                class="flex w-full items-center justify-center"
+              >
+                <div v-if="RTTStore.ruleParams && RTTStore.ruleParams[row.v]">
+                  <el-tooltip placement="top">
+                    <template #content>
+                      <span>{{ RTTStore.ruleParams[row.v] }}</span>
+                    </template>
+                    <Tag effect="light" size="small">
+                      <span class="flex cursor-pointer items-center">
+                        <svg-icon
+                          icon-class="monitor-3"
+                          size="20px"
+                          color="var(--primary-color)"
+                        />
+                        <span>{{ row.paraCode || row.l.split('_')[0] }}</span>
+                      </span>
+                    </Tag>
+                  </el-tooltip>
+                </div>
+
+                <Tag
+                  @click="requireConfirmation($event, row)"
+                  effect="light"
+                  size="small"
+                  v-else
+                >
+                  {{ row.paraCode || row.l.split('_')[0] }}
+                </Tag>
               </div>
+            </template>
+          </vxe-column>
 
-              <Tag
-                @click="requireConfirmation($event, row)"
-                effect="light"
-                size="small"
-                v-else
-              >
-                {{ row.paraCode || row.l.split('_')[0] }}
-              </Tag>
-            </div>
-          </template>
-        </vxe-column>
-
-        <vxe-column field="paraName" title="参数名" min-width="100">
-          <template #default="{ row }">
-            <div class="flex w-full items-center justify-center">
-              <div class="paraName text-xs" v-if="row.l || row.paraName">
-                {{ row.paraName || row.l.split('_')[1] }}
+          <vxe-column field="paraName" title="参数名" min-width="100">
+            <template #default="{ row }">
+              <div class="flex w-full items-center justify-center">
+                <div class="paraName text-xs" v-if="row.l || row.paraName">
+                  {{ row.paraName || row.l.split('_')[1] }}
+                </div>
               </div>
-            </div>
-          </template>
-        </vxe-column>
-        <vxe-column field="rawValue" title="源码值" min-width="70">
-          <template #default="{ row }">
-            <FlashText :value="row.rawValue" />
-          </template>
-        </vxe-column>
-        <vxe-column field="paramValue" title="工程值" min-width="70">
-          <template #default="{ row }">
-            <FlashText :value="row.paramValue" />
-          </template>
-        </vxe-column>
-        <vxe-column
-          v-if="RTTStore.packType != 'system'"
-          field="satelliteTime"
-          title="星上时间"
-          min-width="140"
-        />
-        <vxe-column
-          v-if="RTTStore.packType != 'system'"
-          field="insertTime"
-          title="更新时间"
-          min-width="140"
-        />
-        <vxe-column field="address" title="操作" min-width="100" fixed="right">
-          <template #default="{ row }">
-            <div
-              class="operate flex items-center justify-center"
-              v-if="app.satellite"
-            >
-              <span
-                class="icon ml-[12px]"
-                v-if="RTTStore.packType != 'system'"
-                @click="locateParam(row)"
+            </template>
+          </vxe-column>
+          <vxe-column field="rawValue" title="源码值" min-width="70">
+            <template #default="{ row }">
+              <FlashText :value="row.rawValue" />
+            </template>
+          </vxe-column>
+          <vxe-column field="paramValue" title="工程值" min-width="70">
+            <template #default="{ row }">
+              <FlashText :value="row.paramValue" />
+            </template>
+          </vxe-column>
+          <vxe-column
+            v-if="RTTStore.packType != 'system'"
+            field="satelliteTime"
+            title="星上时间"
+            min-width="140"
+          />
+          <vxe-column
+            v-if="RTTStore.packType != 'system'"
+            field="insertTime"
+            title="更新时间"
+            min-width="140"
+          />
+          <vxe-column
+            field="address"
+            title="操作"
+            min-width="100"
+            fixed="right"
+          >
+            <template #default="{ row }">
+              <div
+                class="operate flex items-center justify-center"
+                v-if="app.satellite"
               >
-                <svg-icon
-                  icon-class="locate"
-                  size="14px"
-                  color="var(--text-primary)"
-                />
-              </span>
-              <span
-                class="icon ml-[12px]"
-                :class="{ active: row.id == '1788051403579875332' }"
-                @click="addCollect(row)"
-                v-if="RTTStore.packType != 'user'"
-              >
-                <svg-icon
-                  icon-class="collect"
-                  size="12px"
-                  color="var(--text-primary)"
-                />
-              </span>
+                <span
+                  class="icon ml-[12px]"
+                  v-if="RTTStore.packType != 'system'"
+                  @click="locateParam(row)"
+                >
+                  <svg-icon
+                    icon-class="locate"
+                    size="14px"
+                    color="var(--text-primary)"
+                  />
+                </span>
+                <span
+                  class="icon ml-[12px]"
+                  :class="{ active: row.id == '1788051403579875332' }"
+                  @click="addCollect(row)"
+                  v-if="RTTStore.packType != 'user'"
+                >
+                  <svg-icon
+                    icon-class="collect"
+                    size="12px"
+                    color="var(--text-primary)"
+                  />
+                </span>
 
-              <span
-                v-else
-                class="icon ml-[12px]"
-                :class="{ active: row.id == '1788051403579875332' }"
-                @click="removeCollectConfirmation($event, row)"
-              >
-                <svg-icon icon-class="collect" size="12px" color="#fff" />
-              </span>
+                <span
+                  v-else
+                  class="icon ml-[12px]"
+                  :class="{ active: row.id == '1788051403579875332' }"
+                  @click="removeCollectConfirmation($event, row)"
+                >
+                  <svg-icon icon-class="collect" size="12px" color="#fff" />
+                </span>
 
-              <span class="icon ml-[12px]" @click="addViews(row)">
-                <svg-icon
-                  icon-class="view"
-                  size="14px"
-                  color="var(--text-primary)"
-                />
-              </span>
-            </div>
-          </template>
-        </vxe-column>
-      </vxe-table>
+                <span class="icon ml-[12px]" @click="addViews(row)">
+                  <svg-icon
+                    icon-class="view"
+                    size="14px"
+                    color="var(--text-primary)"
+                  />
+                </span>
+              </div>
+            </template>
+          </vxe-column>
+        </vxe-table>
+      </div>
     </div>
 
     <WebSocket
@@ -259,6 +272,7 @@ import { useSearchInput } from '../hooks/search'
 // 表格hooks
 import { useTableSocket } from '../hooks/table'
 import FlashText from './FlashText.vue'
+import PackageList from './PackageList.vue'
 import SearchDialog from './SearchDialog.vue'
 
 type PropsType = {

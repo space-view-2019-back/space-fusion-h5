@@ -165,7 +165,9 @@ const groupOptions = computed(() => {
     .filter(
       (value: any, index: number, self: any) =>
         index ===
-        self.findIndex((t: any) => t.id === value.id && t.label === value.label)
+        self.findIndex(
+          (t: any) => t?.id === value?.id && t?.label === value?.label
+        )
     )
 })
 

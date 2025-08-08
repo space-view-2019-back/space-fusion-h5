@@ -75,8 +75,13 @@ const props = defineProps({
     type: Number,
     default: 240,
   },
-  // 最大最小值
+  // 区间
   interval: {
+    type: Array as PropType<number[]>,
+    default: () => [],
+  },
+  // 最大最小值
+  between: {
     type: Array as PropType<number[]>,
     default: () => [],
   },
@@ -285,7 +290,10 @@ const tableData = computed(() => {
  */
 const calculateYAxisRange = () => {
   // 如果不是interval模式或者没有interval数据，使用默认值
-  if (PQStore.showDataQueryType !== 'interval' || props.interval.length === 0) {
+  if (
+    PQStore.showDataQueryType !== 'interval' ||
+    (props.interval.length === 0 && props.between.length === 0)
+  ) {
     return {
       min: undefined,
       max: undefined,
@@ -317,8 +325,8 @@ const calculateYAxisRange = () => {
   }
 
   // 获取interval的范围
-  const intervalMin = Math.min(...props.interval)
-  const intervalMax = Math.max(...props.interval)
+  const intervalMin = Math.min(...props.interval, ...props.between)
+  const intervalMax = Math.max(...props.interval, ...props.between)
 
   // 计算需要显示的范围
   const displayMin = Math.min(dataMin, intervalMin)
@@ -345,8 +353,8 @@ const calculateYAxisRange = () => {
   }
 
   return {
-    min: Math.floor(finalMin),
-    max: Math.ceil(finalMax),
+    min: finalMin,
+    max: finalMax,
   }
 }
 
@@ -420,6 +428,12 @@ const option = computed(() => {
     },
     tooltip: {
       trigger: 'axis',
+      axisPointer: {
+        type: 'cross',
+        label: {
+          backgroundColor: '#6a7985',
+        },
+      },
       confine: true,
       padding: 0,
       borderColor: 'rgba(000,000,000,0.3)',
@@ -455,13 +469,11 @@ const option = computed(() => {
       type: 'time',
       boundaryGap: false,
       axisLine: {
-        show: false,
         lineStyle: {
           color: themeColors.value.labelColor,
         },
       },
       axisTick: {
-        show: false,
         length: 9,
         alignWithLabel: true,
       },
@@ -477,10 +489,13 @@ const option = computed(() => {
       min: yAxisRange.min, // 动态设置最小值
       max: yAxisRange.max, // 动态设置最大值
       splitLine: {
-        show: false,
+        show: true,
+        lineStyle: {
+          color: themeStore.theme == 'dark' ? '#202d40' : '#202d40',
+          type: 'dashed',
+        },
       },
       axisLine: {
-        show: false,
         lineStyle: {
           color: themeColors.value.labelColor,
         },
@@ -554,7 +569,9 @@ const getSeriesInterval = () => {
         type: 'line',
         // @ts-ignore
         symbol: 'none',
+        progressive: 2000, // 分批渲染
         showSymbol: false,
+        large: true, // 启用大数据优
         data: currentParam.data,
         itemStyle: {
           color: currentParam.color, //改变折线点的颜色
@@ -586,6 +603,59 @@ const getSeriesInterval = () => {
                 yAxis: props.interval[1],
               },
             ],
+          ],
+        },
+        tooltip: {
+          show: false,
+        },
+      })
+    }
+    if (props.between.length > 0) {
+      seriesData.value.push({
+        name: '最大最小值',
+        type: 'line',
+        data: [],
+        markLine: {
+          silent: false, // 允许交互
+          data: [
+            {
+              name: '最小值线',
+              yAxis: props.between[0],
+              lineStyle: {
+                color: '#f56c6c',
+                width: 2,
+                type: 'dashed',
+              },
+              label: {
+                show: true,
+                position: 'insideEndTop',
+                formatter: `最小值: ${props.between[0]}`,
+                color: themeStore.theme == 'dark' ? '#f56c6c' : '#202d40',
+                fontSize: 12,
+                backgroundColor: 'rgba(245, 108, 108, 0.1)',
+                padding: [4, 8],
+                borderRadius: 4,
+              },
+            },
+            {
+              name: '最大值线',
+              yAxis: props.between[1],
+              lineStyle: {
+                color: '#67c23a',
+                width: 2,
+                type: 'dashed',
+              },
+              label: {
+                show: true,
+                position: 'insideEndTop',
+                formatter: `最大值: ${props.between[1]}`,
+                color: themeStore.theme == 'dark' ? '#67c23a' : '#202d40',
+                fontSize: 12,
+                backgroundColor: 'rgba(103, 194, 58, 0.1)',
+                padding: [4, 8],
+                borderRadius: 4,
+              },
+            },
           ],
         },
         tooltip: {

@@ -65,6 +65,7 @@
               :key="chartRows[virtualRow.index][0].v"
               :id="chartRows[virtualRow.index][0].v"
               :interval="getInterval(chartRows[virtualRow.index][0].v)"
+              :between="getBetween(chartRows[virtualRow.index][0].v)"
               showType="interval"
             />
             <Chart
@@ -74,6 +75,8 @@
               :height="chartRowHeight"
               :key="chartRows[virtualRow.index][1].v"
               :id="chartRows[virtualRow.index][1].v"
+              :interval="getInterval(chartRows[virtualRow.index][1].v)"
+              :between="getBetween(chartRows[virtualRow.index][1].v)"
               showType="interval"
             />
           </div>
@@ -89,6 +92,8 @@ import { useElementSize } from '@vueuse/core'
 import { debounce } from 'lodash-es'
 
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
+
+import { ElMessage } from 'element-plus'
 
 import { Button, Input } from '@monorepo/ui'
 
@@ -130,9 +135,13 @@ const searchList = computed(() => {
 })
 
 // 图表列表
+const watchRuleIds = ref<string[]>([])
 const chartList = computed(() => {
   const dataAll = PQStore.tableData.find((i) => i.value == '全部')
-  return dataAll?.tableData || []
+  return (
+    dataAll?.tableData.filter((i: any) => watchRuleIds.value.includes(i.v)) ||
+    []
+  )
 })
 
 // 将图表按每行两个进行分组
@@ -197,6 +206,21 @@ const getInterval = (v: string) => {
   if (isNotBetween) {
     return isNotBetween.values
   }
+
+  return []
+}
+
+const getBetween = (v: string) => {
+  if (!watchRule.value[v]) {
+    return []
+  }
+
+  const isBetween = watchRule.value[v].find((i: any) => i.ruleType == 'between')
+
+  if (isBetween) {
+    return isBetween.values
+  }
+
   return []
 }
 
@@ -221,25 +245,31 @@ const getChartData = async () => {
         return
       }
 
+      // 根据参数ID获取正确的阈值范围
+      const watchRuleRes = await getWatchRuleByParam({
+        satelliteId: app.satellite?.id || '',
+        paramIds: ids,
+      })
+      watchRule.value = watchRuleRes.info as { [key: string]: any }
+
+      watchRuleIds.value = Object.keys(watchRule.value)
+
+      if (!watchRuleIds.value.length) {
+        ElMessage.warning('参数暂无区间范围')
+        return
+      }
+
       const start = new Date(query.value.time[0])
       const end = new Date(query.value.time[1])
 
       // 发起历史遥测数据查询
       const res = await queryHistoryTelemetryApi({
         satelliteId: app.satellite?.id || '',
-        paramIds: ids,
+        paramIds: watchRuleIds.value,
         paramTypes: [1, 2],
         timeType: 2,
         searchTimeRange: [formatByDefault(start), formatByDefault(end)],
       })
-
-      // 根据参数ID获取正确的阈值范围
-      const watchRuleRes = await getWatchRuleByParam({
-        satelliteId: app.satellite?.id || '',
-        paramIds: ids,
-      })
-
-      watchRule.value = watchRuleRes.info as { [key: string]: any }
 
       // 处理响应数据
       PQStore.tableData.forEach((item) => {

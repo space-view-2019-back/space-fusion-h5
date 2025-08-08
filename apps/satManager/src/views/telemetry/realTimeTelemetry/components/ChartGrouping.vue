@@ -90,10 +90,11 @@ import {
   Tabs,
 } from '@monorepo/ui'
 
+import { getWatchRuleByParam } from '@/api/data-query'
 import { queryHistoryTelemetryApi } from '@/api/sat-telemetry/TelemetryFrameModel'
 import { useAppStore } from '@/store/modules/app'
-import { useThemeStore } from '@/store/modules/theme'
 import { useRealTimeTelemetryStore } from '@/store/modules/realTimeTelemetry'
+import { useThemeStore } from '@/store/modules/theme'
 import { format, plusDay } from '@/utils/dateUtils'
 import { duration } from '@/utils/dateUtils'
 import EventBus from '@/utils/eventbus'
@@ -117,44 +118,51 @@ const themeStore = useThemeStore()
 // 主题颜色配置
 const themeColors = computed(() => {
   const isDark = themeStore.theme === 'dark' // 根据实际的主题枚举值调整
-  
+
   return {
     // 背景色
     backgroundColor: isDark ? '#1c1e23' : '#ffffff',
     fillDark: isDark ? 'var(--fill-dark)' : '#fff',
-    
+
     // 文字颜色
     textColor: isDark ? '#ffffff' : '#333333',
     subtextColor: isDark ? '#8e8e8e' : '#666666',
-    
+
     // 图标颜色
     iconColor: isDark ? '#8e8e8e' : '#666666',
-    
+
     // 图例背景和文字
     legendBg: isDark ? '#a9dfd8' : '#e1f5fe',
     legendTextColor: isDark ? '#47464b' : '#1976d2',
-    
+
     // 线条和区域颜色
     lineColor: isDark ? '#a9dfd8' : '#42a5f5',
     areaStartColor: isDark ? '#9cccc6' : '#81c784',
     areaEndColor: isDark ? '#1c1e23' : '#ffffff',
-    
+
     // 工具提示
     tooltipBg: isDark ? '#1f1f2175' : 'rgba(255,255,255,0.95)',
     tooltipBorderColor: isDark ? '#565656' : '#e0e0e0',
     tooltipTextColor: isDark ? '#ffffff' : '#333333',
     axisPointerColor: isDark ? '#565656' : '#bdbdbd',
-    
+
     // 数据缩放
     dataZoomBg: isDark ? '#242424' : '#f0f0f0',
-    
+
     // 工具按钮背景
     toolBg: isDark ? '#3d3c40' : '#f5f5f5',
-    
+
     // 图表颜色方案
     chartColors: [
-      '#fac858', '#91cc75', '#5470c6', '#ee6666', 
-      '#73c0de', '#3ba272', '#fc8452', '#9a60b4', '#ea7ccc'
+      '#fac858',
+      '#91cc75',
+      '#5470c6',
+      '#ee6666',
+      '#73c0de',
+      '#3ba272',
+      '#fc8452',
+      '#9a60b4',
+      '#ea7ccc',
     ],
   }
 })
@@ -186,6 +194,8 @@ const changeChartList = () => {
   clearTimeout(timer)
   timer = setTimeout(() => {
     if (Array.isArray(curveGroup.value)) {
+      // 获取区间数据
+      getChartsInterval()
       curveGroup.value.forEach((i) => {
         // @ts-ignore
         if (!chartsMap.value[i]) {
@@ -193,9 +203,140 @@ const changeChartList = () => {
         }
       })
       getChartDataMap()
+
       autoUpdate()
     }
   }, 300)
+}
+
+const watchRule = ref<{ [key: string]: any[] }>({})
+const getChartsInterval = async () => {
+  const ids = curveGroup.value.map((i: { v: string }) => i.v)
+  const res = await getWatchRuleByParam({
+    satelliteId: app.satellite?.id || '',
+    paramIds: ids,
+  })
+  watchRule.value = res.info
+
+  if (res.status) {
+    const watchIds = Object.keys(watchRule.value)
+    if (!watchIds.length) {
+      return
+    }
+
+    watchIds.forEach((i) => {
+      const currentChart = curveGroup.value.find(
+        (item: { v: string }) => item.v == i
+      )
+      if (currentChart) {
+        const chart = chartsMap.value[currentChart.id]
+        if (chart) {
+          const series = chart.getOption().series
+          console.log(
+            chart.getOption(),
+            '--------------chart.getOption()----------'
+          )
+
+          let domId = currentChart.id
+          watchRule.value[i].forEach((item: any) => {
+            if (item.ruleType == 'between') {
+              series.push({
+                name: '最大最小值',
+                type: 'line',
+                data: [],
+                markLine: {
+                  silent: false, // 允许交互
+                  data: [
+                    {
+                      name: '最小值线',
+                      yAxis: item.values[0],
+                      lineStyle: {
+                        color: '#f56c6c',
+                        width: 2,
+                        type: 'dashed',
+                      },
+                      label: {
+                        show: true,
+                        position: 'insideEndTop',
+                        formatter: `最小值: ${item.values[0]}`,
+                        color:
+                          themeStore.theme == 'dark' ? '#f56c6c' : '#202d40',
+                        fontSize: 12,
+                        backgroundColor: 'rgba(245, 108, 108, 0.1)',
+                        padding: [4, 8],
+                        borderRadius: 4,
+                      },
+                    },
+                    {
+                      name: '最大值线',
+                      yAxis: item.values[1],
+                      lineStyle: {
+                        color: '#67c23a',
+                        width: 2,
+                        type: 'dashed',
+                      },
+                      label: {
+                        show: true,
+                        position: 'insideEndTop',
+                        formatter: `最大值: ${item.values[1]}`,
+                        color:
+                          themeStore.theme == 'dark' ? '#67c23a' : '#202d40',
+                        fontSize: 12,
+                        backgroundColor: 'rgba(103, 194, 58, 0.1)',
+                        padding: [4, 8],
+                        borderRadius: 4,
+                      },
+                    },
+                  ],
+                },
+                tooltip: {
+                  show: false,
+                },
+              })
+            }
+
+            if (item.ruleType == 'notBetween') {
+              series.push({
+                name: '正常范围',
+                type: 'line',
+                data: [],
+                markArea: {
+                  silent: true,
+                  itemStyle: {
+                    color: 'rgba(64, 158, 255, 0.1)',
+                    borderWidth: 0,
+                  },
+                  data: [
+                    [
+                      {
+                        name: '正常范围',
+                        yAxis: item.values[0],
+                      },
+                      {
+                        yAxis: item.values[1],
+                      },
+                    ],
+                  ],
+                },
+                tooltip: {
+                  show: false,
+                },
+              })
+            }
+          })
+          chart.setOption({
+            series,
+          })
+
+          setTimeout(() => {
+            chartsMap.value[domId]?.resize()
+          }, 1000)
+
+          console.log(chart.getOption(), '----chart.getOption----')
+        }
+      }
+    })
+  }
 }
 
 // 监听主题变化，重新渲染图表
@@ -430,18 +571,6 @@ const initChart = async (param: any) => {
             lineStyle: {
               width: 2,
               color: themeColors.value.lineColor,
-            },
-            areaStyle: {
-              color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-                {
-                  offset: 0,
-                  color: themeColors.value.areaStartColor,
-                },
-                {
-                  offset: 1,
-                  color: themeColors.value.areaEndColor,
-                },
-              ]),
             },
           },
         ],
