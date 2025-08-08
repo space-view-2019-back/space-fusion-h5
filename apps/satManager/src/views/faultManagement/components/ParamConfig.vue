@@ -3,16 +3,29 @@
     class="flex h-full flex-1 flex-col overflow-hidden rounded-2xl border border-(--border-dark) bg-(--fill-dark) py-2"
   >
     <!-- 头部 -->
-    <div class="mb-4 flex items-center justify-between gap-3 px-4">
+    <div class="mb-4 flex items-center gap-3 px-4">
       <Input
         style="width: 280px"
         :prefix-icon="Search"
         v-model="search"
-        placeholder="请输入规则名称"
+        placeholder="请输入规则参数"
         clearable
       />
-      <Button type="info" size="small" @click="openConfigDrawer()">
+      <Button
+        class="ml-auto"
+        type="info"
+        size="small"
+        @click="openConfigDrawer()"
+      >
         新增规则
+      </Button>
+      <Button
+        link
+        type="primary"
+        @click="aiRecommend"
+        class="ai-badge !text-sm"
+      >
+        AI判读推荐
       </Button>
     </div>
     <!-- 表格 -->
@@ -101,183 +114,6 @@
             </div>
           </template>
         </vxe-column>
-        <!-- <vxe-column title="AI推荐信息" min-width="160">
-          <template #default="{ row }">
-            <div v-if="row.anomalyResult" class="ai-message-content">
-              <div class="recommendation-section">
-                <div
-                  class="mb-1 flex items-center justify-center border-b border-(--border-lighter) pb-1"
-                >
-                  <span class="section-title">推荐</span>
-                  <span class="ml-2 text-xs">{{ row.anomalyResultTime }}</span>
-                </div>
-                <div class="info-item">
-                  <span class="label">算法:</span>
-                  <span class="value">
-                    {{ row.anomalyResult.recommendation?.algorithm || '--' }}
-                  </span>
-                </div>
-                <div class="info-item">
-                  <span class="label">正态分布:</span>
-                  <span
-                    class="value"
-                    :class="
-                      row.anomalyResult.recommendation?.is_normal
-                        ? 'normal'
-                        : 'abnormal'
-                    "
-                  >
-                    {{
-                      row.anomalyResult.recommendation?.is_normal ? '是' : '否'
-                    }}
-                  </span>
-                </div>
-                <div class="info-item">
-                  <span class="value reason">
-                    <span class="mr-2">原因:</span>
-                    {{ row.anomalyResult.recommendation?.reason || '--' }}
-                  </span>
-                </div>
-              </div>
-
-              <div class="normal-range-section">
-                <div
-                  class="section-title mb-1 border-b border-(--border-lighter) pb-1"
-                >
-                  <span>正常范围</span>
-                  <Tooltip>
-                    <Button type="info" size="small" link :icon="InfoFilled" />
-                    <template #content>
-                      <div class="flex flex-col gap-1">
-                        <div class="font-bold">附加信息：</div>
-                        <div>
-                          第一四分位数:
-                          {{
-                            row.anomalyResult.normal_range?.additional_info.q1
-                          }}
-                        </div>
-                        <div>
-                          第三四分位数:
-                          {{
-                            row.anomalyResult.normal_range?.additional_info.q3
-                          }}
-                        </div>
-                        <div>
-                          四分位距:
-                          {{
-                            row.anomalyResult.normal_range?.additional_info.iqr
-                          }}
-                        </div>
-                        <div>
-                          乘数:
-                          {{
-                            row.anomalyResult.normal_range?.additional_info
-                              .multiplier
-                          }}
-                        </div>
-                      </div>
-                    </template>
-                  </Tooltip>
-                </div>
-                <div class="info-item">
-                  <span class="label">下界:</span>
-                  <span class="value">
-                    {{ row.anomalyResult.normal_range?.lower_bound || '--' }}
-                  </span>
-                </div>
-                <div class="info-item">
-                  <span class="label">上界:</span>
-                  <span class="value">
-                    {{ row.anomalyResult.normal_range?.upper_bound || '--' }}
-                  </span>
-                </div>
-                <div class="info-item">
-                  <span class="label">算法:</span>
-                  <span class="value">
-                    {{ row.anomalyResult.normal_range?.algorithm_name || '--' }}
-                  </span>
-                </div>
-                <div class="info-item">
-                  <span class="label">数据点:</span>
-                  <span class="value">
-                    {{
-                      row.anomalyResult.normal_range?.data_points_count || '--'
-                    }}
-                  </span>
-                </div>
-              </div>
-            </div>
-            <div v-else class="no-data">--</div>
-          </template>
-        </vxe-column> -->
-
-        <!-- <vxe-column title="操作" width="180">
-          <template #default="{ row }">
-            <div class="flex flex-wrap items-center justify-center gap-2">
-              <Popconfirm
-                :title="`确认应用吗？`"
-                @confirm="application(row)"
-                v-if="row.handleFlag == 0"
-              >
-                <template #reference>
-                  <Button link type="primary">应用</Button>
-                </template>
-              </Popconfirm>
-
-              <Button
-                v-if="row.handleFlag == 0"
-                link
-                type="primary"
-                :loading="row.backtrackLoading"
-                @click="backtrack(row)"
-              >
-                回溯
-              </Button>
-
-              <Button
-                link
-                type="primary"
-                @click="editFlow(row)"
-                :loading="row.loading"
-                style="margin-left: 0px"
-                v-if="
-                  !(
-                    row.handleFlag == 0 &&
-                    row.applyStatus == 0 &&
-                    row.source == 1
-                  )
-                "
-              >
-                {{ [1, 3].includes(row.applyStatus) ? '查看' : '编辑' }}
-              </Button>
-
-              <Popconfirm title="是否确认删除？" @confirm="deleteConfig(row)">
-                <template #reference>
-                  <Button link type="danger" :disabled="getDisabled(row)">
-                    删除
-                  </Button>
-                </template>
-              </Popconfirm>
-              <Popconfirm
-                :title="`确认${row.disable ? '禁用' : '启用'}吗？`"
-                @confirm="changeStatus(row)"
-                v-if="
-                  !(
-                    row.handleFlag == 0 &&
-                    row.applyStatus == 0 &&
-                    row.source == 1
-                  )
-                "
-              >
-                <template #reference>
-                  <Button link type="warning" :disabled="getDisabled(row)">
-                    {{ row.disable ? '启用' : '禁用' }}
-                  </Button>
-                </template>
-              </Popconfirm>
-            </div>
-          </template>
-        </vxe-column> -->
       </vxe-table>
     </div>
 
@@ -296,17 +132,15 @@ import { watch } from 'vue'
 
 import { ElMessage } from 'element-plus'
 
-import { Button, Input, Popconfirm } from '@monorepo/ui'
+import { Button, Input } from '@monorepo/ui'
 
 import {
   analysisExp,
   changeStatusApi,
   queryRuleList,
   removeRuleApi,
-  useAnomalyResultApi,
 } from '@/api/sat-basic/WatchRuleModel'
-import { queryHistoryTelemetryApi } from '@/api/sat-telemetry/TelemetryFrameModel'
-import { useAppStore, useFaultManagementStore, useUserStore } from '@/store'
+import { useAppStore, useFaultManagementStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 
 import { createTemplate } from '../hooks/useCreateData'
@@ -317,7 +151,6 @@ import BacktrackDialog from './BacktrackDialog.vue'
 
 const appStore = useAppStore()
 const FMStore = useFaultManagementStore()
-const user = useUserStore()
 
 const search = ref('')
 
@@ -403,23 +236,6 @@ onBeforeUnmount(() => {
     refreshTimer.value = null
   }
 })
-
-const getName = (row: any) => {
-  // @ts-ignore
-  return Object.values(row.watchMap)[0].ruleTitle
-}
-
-const getDesc = (row: any) => {
-  // @ts-ignore
-  return Object.values(row.watchMap)[0].ruleDesc
-}
-
-const getParam = (row: any) => {
-  // @ts-ignore
-  const typeId = Object.values(row.watchMap)[0].typeId
-  if (!typeId) return ''
-  return appStore.packageIdNameMaps[typeId] || ''
-}
 
 const getParamType = (paramType: string) => {
   // 参数类型映射
@@ -545,28 +361,6 @@ const deleteConfig = async (row: any) => {
     await fetchData()
   }
 }
-const getDisabled = (row: any) => {
-  const applyStatus = row.applyStatus
-  if (applyStatus === 1 || applyStatus === 3) {
-    return true
-  }
-}
-const changeStatus = async (row: any) => {
-  const applyStatus = row.applyStatus
-  if (applyStatus === 1 || applyStatus === 3) {
-    ElMessage.error('当前规则正在校对或审核中，无法修改状态')
-    return
-  }
-  const versionId = row.versionId
-  const disable = row.disable
-
-  const { status } = await changeStatusApi(versionId, disable)
-  if (status) {
-    const msg = row.disable ? '启用' : '禁用'
-    ElMessage.success(msg + '成功')
-    await fetchData()
-  }
-}
 
 const openConfigDrawer = (typeId?: string) => {
   if (!appStore.satellite?.id) {
@@ -585,6 +379,10 @@ const openConfigDrawer = (typeId?: string) => {
   }
   FMStore.setFlowMainData(flowMainData)
   eventbus.$emit('showApplication', true)
+}
+
+const aiRecommend = async () => {
+  eventbus.$emit('aiRecommendDialog')
 }
 </script>
 
