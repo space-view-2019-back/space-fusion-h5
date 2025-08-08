@@ -34,7 +34,7 @@
         v-bind="gridOptions"
         border="none"
         class="table-top-scrollbar"
-        :class="{ 'vxe-loading': tableLoading }"
+        :loading="tableLoading"
         :row-config="{
           isHover: true,
         }"
