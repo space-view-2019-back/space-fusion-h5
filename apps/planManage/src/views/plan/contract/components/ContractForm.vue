@@ -125,7 +125,7 @@
           />
         </div>
 
-        <div class="w-[calc(50%-12px)]">
+        <div :class="fromClass">
           <CustomFormItem
             v-model="form.completionFormat"
             showType="dialog"
@@ -301,6 +301,10 @@ onMounted(() => {
 })
 
 const fromClass = computed(() => {
+  if (props.isMobile) {
+    return 'w-full'
+  }
+
   return 'w-[calc(50%-12px)]'
 })
 

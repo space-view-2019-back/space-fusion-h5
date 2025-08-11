@@ -196,7 +196,7 @@ const handleSelectSystem = async (app: SystemVo) => {
       href = `${import.meta.env.VITE_SAT_MANAGER_URL}/sf-sat/#/?token=${encodeURIComponent(token)}&systemId=${systemId}`
     } else if (app.sysCode === 'space-fusion-production-planning') {
       href = `${import.meta.env.VITE_PLAN_MANAGE_URL}/sf-plan/#/?token=${encodeURIComponent(token)}&systemId=${systemId}`
-    } else if (app.sysCode === 'wfms') {
+    } else if (app.sysCode === 'space-cloud-wfms') {
       href = `${import.meta.env.VITE_WORK_FLOW_URL}/sf-wfms/#/?token=${encodeURIComponent(token)}&systemId=${systemId}`
     }
     window.location.href = href

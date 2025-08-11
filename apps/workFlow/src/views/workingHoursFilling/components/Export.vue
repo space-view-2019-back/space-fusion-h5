@@ -70,7 +70,7 @@
     </div>
 
     <div class="table-content" v-if="query.type != '4'">
-      <vxe-toolbar ref="xToolbar" class="xToolbar"></vxe-toolbar>
+      <vxe-toolbar ref="xToolbar" class="xToolbar" />
       <vxe-grid
         v-bind="gridOptions"
         ref="TableRef"
@@ -94,14 +94,14 @@
           :disabled="tableLoading"
           v-for="(item, index) in singleData"
           :key="item?.username + index"
-        ></el-tab-pane>
-        <vxe-toolbar ref="xToolbar" class="xToolbar"></vxe-toolbar>
+        />
+        <vxe-toolbar ref="xToolbar" class="xToolbar" />
         <vxe-grid
           v-bind="gridOptions"
           ref="TableRef"
           :height="height"
           :loading="tableLoading"
-        ></vxe-grid>
+        />
       </el-tabs>
     </div>
 
@@ -245,7 +245,7 @@ const getList = async () => {
     endDate: query.value.time[1],
     startDate: query.value.time[0],
     styleId: params.styleId,
-    userList: query.value.userList.map((i: string[]) => i[i.length - 1]),
+    userList: query.value.userList,
   }
 
   let res: any = null
@@ -276,12 +276,17 @@ const getList = async () => {
 
   // 单人工时统计
   if (query.value.type[0] == '4') {
+    if (!params.userList.length) {
+      tableLoading.value = false
+      return ElMessage.warning('请选择用户')
+    }
+
     res = await userWorkTimeReport(
       params.userList,
       params.endDate,
       params.startDate
     )
-    if (res.info?.length) {
+    if (res.status) {
       singleData.value = res.info
       setSingleTable(res.info)
     }
@@ -897,7 +902,7 @@ const backWorkingHours = () => {
   }
 
   .label-floating {
-    color: #0c419a !important;
+    color: var(--working) !important;
   }
 
   .search-time {
@@ -927,22 +932,22 @@ const backWorkingHours = () => {
       display: block;
       width: 10px !important;
       height: 10px !important;
-      background-color: #f5f5f5 !important;
+      background-color: var(--bg-page) !important;
     }
 
     &::-webkit-scrollbar-thumb {
-      background: #cfcfcf !important;
+      background: var(--fill-darker) !important;
       border-radius: 10px;
     }
 
     &::-webkit-scrollbar-track {
       border-radius: 10px;
-      box-shadow: inset 0 0 5px #f5f5f5 !important;
+      box-shadow: inset 0 0 5px var(--form-label) !important;
     }
   }
 
   .vxe-header--column {
-    background-color: #fff !important;
+    background-color: var(--fill-base) !important;
     background-image:
       linear-gradient(#ebeef5, #ebeef5),
       linear-gradient(var(#ebeef5), var(#ebeef5));
@@ -953,12 +958,12 @@ const backWorkingHours = () => {
   }
 
   .vxe-body--row.row--stripe {
-    background-color: #f9fbff !important;
+    background-color: var(--fill-base) !important;
   }
 
   .el-tabs__header {
     margin-right: 0;
-    border-top: 1px solid #e8e8e8;
+    border-top: 1px solid var(--form-border);
   }
 }
 

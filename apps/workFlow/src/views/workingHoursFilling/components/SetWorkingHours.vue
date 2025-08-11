@@ -8,7 +8,7 @@
           content="正常"
           placement="top"
         >
-          <span class="garden"></span>
+          <span class="garden normal"></span>
         </el-tooltip>
         <el-tooltip
           class="box-item"
@@ -16,7 +16,7 @@
           content="异常"
           placement="top"
         >
-          <span class="garden"></span>
+          <span class="garden missing"></span>
         </el-tooltip>
         <el-tooltip
           class="box-item"
@@ -24,7 +24,7 @@
           content="补填"
           placement="top"
         >
-          <span class="garden"></span>
+          <span class="garden candidate"></span>
         </el-tooltip>
         <el-tooltip
           class="box-item"
@@ -32,13 +32,13 @@
           content="待填"
           placement="top"
         >
-          <span class="garden"></span>
+          <span class="garden pending"></span>
         </el-tooltip>
       </div>
       <div class="right flex items-center justify-end">
         <el-button
           type="primary"
-          class="config-button mr-[10px]"
+          class="config-button mr-[10px] !px-[10px] !py-0"
           :icon="Select"
           color="#e6f7f4"
           @click="showSetClassification"
@@ -74,8 +74,8 @@
       <div class="checkout-set" v-if="!showInput" @click="showInputFun">
         填报
       </div>
-      <div class="checkout-set" v-else @click="changeShowInput">
-        <el-icon><Edit color="#60480e" /></el-icon>
+      <div class="checkout-set active" v-else @click="changeShowInput">
+        <el-icon><Edit color="#202d40" /></el-icon>
         <span class="ml-1">工时共{{ dayHours }}小时</span>
       </div>
     </div>
@@ -83,7 +83,7 @@
       <div class="item" v-for="(item, index) in detailList" :key="index">
         <!-- 型号 -->
         <div class="model" v-if="isModel(item)">
-          <div class="title">
+          <div class="title model-title">
             <div class="add-model-text" v-if="showInput">
               <span class="text mr-[3px]">{{ item.groupName }}</span>
 
@@ -143,7 +143,7 @@
                   v-if="childrenNode.recordType == 2 && showInput"
                   @click="showDelDialog(childrenNode)"
                 >
-                  <el-icon><Close color="#212121" /></el-icon>
+                  <el-icon><Close color="#ef4444" /></el-icon>
                 </span>
               </div>
               <div class="ipt">
@@ -172,7 +172,7 @@
           </div>
         </div>
         <div class="other" v-else>
-          <div class="title">
+          <div class="title other-title">
             {{ item.groupName }}
           </div>
           <div
@@ -267,10 +267,10 @@
       流程节点
       <template #footer>
         <div class="dialog-footer">
-          <el-button @click="delVisible = false" text class="clone">
+          <el-button @click="delVisible = false" text class="cancel-btn">
             取消
           </el-button>
-          <el-button color="#f04d1d" :loading="delLoading" @click="delProcess">
+          <el-button color="#ef4444" :loading="delLoading" @click="delProcess">
             确认
           </el-button>
         </div>
@@ -547,15 +547,15 @@ const inputBlur = (e: any) => {
   e.target?.blur()
 }
 
-const getInputType = computed((): number | boolean => {
+const getInputType = computed((): string => {
   if (!props.userTargetTime || !props.dayDetailMap) {
-    return false
+    return 'pending'
   }
 
   if (props.dayDetailMap[props.userTargetTime]) {
     return WorkInputType[props.dayDetailMap[props.userTargetTime].inputType]
   }
-  return false
+  return 'pending'
 })
 
 /**
@@ -592,11 +592,23 @@ const goto = (row: any) => {
 </script>
 
 <style scoped lang="scss">
+/* 精致完美配色方案 */
+:root {
+  --btn-primary: #0c419a;
+  --calendar-bg: #f0f6ff;
+}
+
+:root.dark {
+  --btn-primary: #4a8cdf;
+  --calendar-bg: #1e3a52;
+}
+
 .SetWorkingHours {
   height: 100%;
   padding: 16px;
   padding-right: 0;
-  box-shadow: -2px 0px 11px 0px rgba(0, 0, 0, 0.2);
+  background-color: var(--fill-dark);
+  box-shadow: -2px 0px 11px 0px rgba(0, 0, 0, 0.08);
 
   .config {
     display: flex;
@@ -609,19 +621,22 @@ const goto = (row: any) => {
         width: 8px;
         height: 8px;
         margin-right: 8px;
-        background-color: #047857;
         border-radius: 50%;
 
-        &:nth-child(2) {
-          background-color: #b33f2e;
+        &.normal {
+          background-color: var(--success-color);
         }
 
-        &:nth-child(3) {
-          background-color: #0c419a;
+        &.missing {
+          background-color: var(--error-color);
         }
 
-        &:nth-child(4) {
-          background-color: #585757;
+        &.candidate {
+          background-color: var(--btn-primary);
+        }
+
+        &.pending {
+          background-color: var(--text-placeholder);
         }
       }
     }
@@ -633,12 +648,43 @@ const goto = (row: any) => {
 
       .config-button {
         height: 24px;
-        font-size: 10px;
+        font-size: 12px;
         line-height: 24px;
-        color: #004439 !important;
-        background: #e6f7f4 !important;
-        border-color: #004439 !important;
-        border-radius: 100px;
+        color: var(--btn-primary) !important;
+        background: var(--primary-color) !important;
+        border: 0 !important;
+        border-radius: 6px;
+        transition: all 0.3s ease;
+        color: white !important;
+
+        &:hover {
+          color: white !important;
+          background: var(--el-color-primary) !important;
+        }
+      }
+
+      .export-button {
+        display: flex;
+        align-items: center;
+        padding: 6px 12px;
+        font-size: 12px;
+        color: white;
+        background: var(--el-color-primary);
+        border: 1px solid var(--el-color-primary);
+        border-radius: 6px;
+        cursor: pointer;
+        user-select: none;
+        transition: all 0.3s ease;
+
+        &:hover {
+          background: #0a3a87;
+          transform: translateY(-1px);
+          box-shadow: 0 4px 12px rgba(12, 65, 154, 0.3);
+        }
+
+        svg {
+          margin-right: 6px;
+        }
       }
     }
   }
@@ -650,47 +696,71 @@ const goto = (row: any) => {
     width: 100%;
     padding-right: 16px;
     margin-top: 16px;
-    margin-bottom: 10px;
+    margin-bottom: 16px;
     font-size: 13px;
     font-style: normal;
     font-weight: 400;
-    line-height: 20px; /* 153.846% */
-    color: #0c419a;
+    line-height: 20px;
+    color: var(--text-primary);
 
     .time {
+      display: flex;
+      align-items: center;
+      font-weight: 600;
+      color: var(--text-primary);
+
       .garden {
         display: inline-block;
         width: 8px;
         height: 8px;
         margin-right: 8px;
-        background-color: #585757;
         border-radius: 50%;
-      }
 
-      .NORMAL {
-        background-color: #047857;
-      }
+        &.NORMAL {
+          background-color: var(--success-color);
+        }
 
-      .CANDIDATE {
-        background-color: #0c419a;
-      }
+        &.CANDIDATE {
+          background-color: var(--btn-primary);
+        }
 
-      .MISSING {
-        background-color: #b33f2e;
+        &.MISSING {
+          background-color: var(--error-color);
+        }
+
+        &.pending {
+          background-color: var(--text-placeholder);
+        }
       }
     }
 
     .checkout-set {
       display: flex;
       align-items: center;
-      padding: 0 10px;
+      padding: 2px 12px;
       font-size: 12px;
-      color: #60480e;
+      font-weight: 500;
+      color: var(--btn-primary);
       cursor: pointer;
       user-select: none;
-      background-color: #fef7e9;
-      border: 1px solid #f6d17b;
-      border-radius: 100px;
+      color: #0e0f11;
+      background-color: var(--calendar-day);
+      border: 1px solid var(--calendar-day);
+      border-radius: 20px;
+      transition: all 0.3s ease;
+
+      &:hover {
+        background-color: var(--calendar-day);
+      }
+
+      &.active {
+        background-color: var(--calendar-day);
+        color: #0e0f11;
+
+        &:hover {
+          background-color: var(--calendar-day);
+        }
+      }
 
       i {
         width: 12px;
@@ -700,6 +770,9 @@ const goto = (row: any) => {
 
     .dd-time {
       display: flex;
+      align-items: center;
+      font-size: 12px;
+      color: var(--text-regular);
 
       img {
         height: 20px;
@@ -708,30 +781,29 @@ const goto = (row: any) => {
 
       .number {
         margin: 0 2px;
+        font-weight: 600;
+        color: var(--working);
       }
     }
   }
 
   .working-hours {
-    height: calc(100% - 65px);
+    height: calc(100% - 95px);
     padding-right: 16px;
     overflow-y: auto;
-    scrollbar-width: auto !important;
+    scrollbar-width: thin;
 
     &::-webkit-scrollbar {
-      display: block;
-      width: 6px !important;
-      height: 6px !important;
-      background-color: #fff !important;
+      width: 6px;
     }
 
     &::-webkit-scrollbar-thumb {
-      background: rgb(231 231 231) !important;
+      background: var(--border-dark);
       border-radius: 6px;
     }
 
     &::-webkit-scrollbar-track {
-      border-radius: 6px;
+      background: transparent;
     }
 
     .add-model-text {
@@ -743,16 +815,24 @@ const goto = (row: any) => {
       margin-bottom: 20px;
 
       .title {
-        display: inline-block;
-        height: 20px;
-        padding: 0 10px;
-        margin-bottom: 8px;
+        display: inline-flex;
+        align-items: center;
+        height: 28px;
+        padding: 0 12px;
+        margin-bottom: 12px;
         font-size: 12px;
-        line-height: 20px;
-        color: #fff;
-        vertical-align: middle;
-        background: #8b5cf6;
+        font-weight: 600;
+        line-height: 28px;
+        color: white;
         border-radius: 6px;
+
+        &.model-title {
+          background: linear-gradient(135deg, var(--btn-primary), #4a8cdf);
+        }
+
+        &.other-title {
+          background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        }
 
         .text {
           display: inline-block;
@@ -766,6 +846,11 @@ const goto = (row: any) => {
           margin-left: 5px;
           vertical-align: middle;
           cursor: pointer;
+          transition: transform 0.2s ease;
+
+          &:hover {
+            transform: scale(1.1);
+          }
         }
       }
 
@@ -773,32 +858,32 @@ const goto = (row: any) => {
       .children-node {
         display: flex;
         align-items: center;
-        min-height: 28px;
-        padding-left: 8px;
+        min-height: 32px;
+        padding: 6px 12px;
         margin-bottom: 8px;
         font-size: 12px;
-        font-style: normal;
         line-height: 20px;
-        color: #000;
+        color: var(--text-primary);
+        background-color: var(--fill-light);
+        border-radius: 6px;
+        transition: all 0.2s ease;
+
+        &:hover {
+          background-color: var(--calendar-bg);
+        }
 
         .label {
-          display: -webkit-box; // 特别显示模式
+          display: -webkit-box;
           width: 65%;
           max-width: 210px;
-
-          // overflow: hidden; // 溢出内容隐藏
-          font-weight: 350;
-          line-height: 14px;
-
-          // text-overflow: -o-ellipsis-lastline;
-          // text-overflow: ellipsis; // 文本溢出部分用省略号表示
-          // -webkit-line-clamp: 2; // 行数
-          // line-clamp: 2;
-          -webkit-box-orient: vertical; // 盒子中内容竖直排列
+          font-weight: 400;
+          line-height: 16px;
+          -webkit-box-orient: vertical;
         }
 
         .labelDelete {
-          text-decoration: line-through; /* 添加删除线 */
+          text-decoration: line-through;
+          color: var(--text-placeholder);
         }
 
         .ipt {
@@ -809,6 +894,7 @@ const goto = (row: any) => {
           :deep(.el-input__wrapper) {
             width: 140px;
             height: 28px;
+            border-radius: 6px;
           }
 
           .el-input {
@@ -821,6 +907,7 @@ const goto = (row: any) => {
             top: 50%;
             right: 8px;
             font-size: 12px;
+            color: var(--text-placeholder);
             transform: translateY(-50%);
           }
         }
@@ -828,18 +915,18 @@ const goto = (row: any) => {
         .hours {
           display: block;
           font-size: 12px;
-          font-style: normal;
           font-weight: 700;
-          line-height: normal;
-          color: #0c419a;
+          color: var(--text-primary);
           text-align: right;
           letter-spacing: 0.1em;
         }
       }
 
       .allow-clear {
+        background-color: #fef2f2;
+
         .label {
-          color: #b33f2e;
+          color: var(--error-color);
           vertical-align: middle;
         }
 
@@ -847,24 +934,34 @@ const goto = (row: any) => {
           font-weight: bold;
           vertical-align: middle;
           cursor: pointer;
+          transition: transform 0.2s ease;
+
+          &:hover {
+            transform: scale(1.1);
+          }
         }
       }
 
       .model-item-list {
         display: block;
+        padding: 8px 12px;
+        background-color: var(--fill-light);
+
+        &:hover {
+          background-color: var(--calendar-bg);
+        }
 
         .header {
           display: flex;
           align-items: center;
-          margin-bottom: 7px;
+          border-radius: 6px;
         }
 
         .children-title {
           margin-left: 10px;
           font-size: 12px;
-          font-style: normal;
-          font-weight: 700;
-          color: #212121;
+          font-weight: 600;
+          color: var(--text-primary);
         }
       }
     }
@@ -872,7 +969,7 @@ const goto = (row: any) => {
     .other {
       .item-list {
         .label {
-          padding-left: 8px;
+          padding-left: 0;
         }
       }
     }
@@ -881,8 +978,13 @@ const goto = (row: any) => {
 
 :deep(.dialog) {
   .el-dialog__title {
-    font-size: 14px;
-    font-weight: 700;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .el-dialog__body {
+    padding: 20px;
   }
 }
 
@@ -891,15 +993,20 @@ const goto = (row: any) => {
 
   .el-dialog__body {
     font-size: 15px;
-    font-style: normal;
-    font-weight: 600;
-    line-height: normal;
-    letter-spacing: 0.09px;
+    font-weight: 500;
+    line-height: 1.5;
+    color: var(--text-primary);
+    letter-spacing: 0.02em;
   }
 
   .dialog-footer {
-    .clone {
-      color: #0c419a;
+    .cancel-btn {
+      color: var(--btn-primary);
+      border-color: var(--btn-primary);
+
+      &:hover {
+        background-color: var(--calendar-bg);
+      }
     }
   }
 }

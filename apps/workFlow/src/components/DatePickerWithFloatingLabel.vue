@@ -26,12 +26,13 @@
 </template>
 
 <script setup lang="ts">
+import { computed, ref } from 'vue'
+
 import {
   CascaderOption,
   CascaderProps,
   ClickOutside as vClickOutside,
 } from 'element-plus'
-import { computed, ref } from 'vue'
 
 type PropsType = {
   label?: string | number
@@ -121,8 +122,8 @@ function setArrowRight() {
   z-index: 1;
   font-size: 12px;
   line-height: 10px;
-  color: #0c419a;
-  background-color: white;
+  color: var(--working) !important;
+  background-color: var(--fill-base);
   transition: all 0.3s ease;
   transform: scale(0.9);
 }
@@ -141,7 +142,7 @@ label {
 }
 
 .label-hoving {
-  color: #0c419a;
+  color: var(--working) !important;
 }
 
 .el-select {

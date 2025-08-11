@@ -69,7 +69,7 @@
             />
             <Button
               class="ml-2"
-              style="color: #0c419a"
+              style="color: var(--text-primary)"
               @click="backCurrentDay"
             >
               返回今日
@@ -597,6 +597,17 @@ const setUser = (ids: string[]) => {
 </script>
 
 <style scoped lang="scss">
+/* 精致完美配色方案 */
+:root {
+  --btn-primary: #0c419a;
+  --calendar-bg: #f0f6ff;
+}
+
+:root.dark {
+  --btn-primary: #4a8cdf;
+  --calendar-bg: #1e3a52;
+}
+
 .CalendarView-main {
   position: relative;
   height: 100%;
@@ -611,9 +622,9 @@ const setUser = (ids: string[]) => {
     font-style: normal;
     font-weight: 400;
     line-height: 28px;
-    color: #18181b;
     text-align: center;
-    background-color: var(--info-color);
+    color: var(--text-regular);
+    background-color: var(--working-hours);
     border-radius: 4px;
   }
 
@@ -625,7 +636,6 @@ const setUser = (ids: string[]) => {
     .el-button {
       height: 28px;
       font-size: 12px;
-      border: 1px solid #0c419a;
     }
   }
 
@@ -688,8 +698,8 @@ const setUser = (ids: string[]) => {
 
   .dialog-footer {
     :deep(.el-button:hover) {
-      color: #07275c;
-      background-color: #f0f0f0;
+      color: var(--btn-primary);
+      background-color: var(--fill-light);
       border-color: transparent;
     }
   }
@@ -726,14 +736,14 @@ const setUser = (ids: string[]) => {
       flex: 1;
       height: auto !important;
       padding-left: 10px;
-      border-left: 1px solid #e8e8e8;
+      border-left: 1px solid var(--border-dark);
 
       span {
         font-size: 14px;
         font-style: normal;
         font-weight: 400;
         line-height: normal;
-        color: #969696;
+        color: var(--text-placeholder);
       }
     }
   }
@@ -744,12 +754,14 @@ const setUser = (ids: string[]) => {
       font-style: normal;
       font-weight: 400;
       line-height: normal;
-      color: #969696;
+      color: var(--text-placeholder);
     }
   }
 }
 
 :deep(.el-calendar) {
+  background-color: var(--fill-base);
+
   .el-calendar__header {
     border-bottom: 0;
     padding: 0 !important;
@@ -766,7 +778,7 @@ const setUser = (ids: string[]) => {
 
     .day {
       font-size: 14px;
-      color: var(--icon-regular);
+      color: var(--text-primary);
     }
   }
 
@@ -783,18 +795,18 @@ const setUser = (ids: string[]) => {
           width: calc(100% - 2px);
           height: calc(100% - 2px);
           content: ' ';
-          background-color: #fafafa;
+          background-color: var(--fill-light);
         }
 
         &:hover {
           &::before {
-            background-color: #eff6ff !important;
+            background-color: var(--fill-light) !important;
           }
         }
       }
 
       .day {
-        color: #e0e0e0;
+        color: var(--text-placeholder);
       }
     }
 
@@ -803,7 +815,7 @@ const setUser = (ids: string[]) => {
     }
 
     .is-today {
-      background: #eff6ff !important;
+      background: var(--fill-light) !important;
     }
   }
 
@@ -814,7 +826,7 @@ const setUser = (ids: string[]) => {
     border: 1px solid transparent !important;
 
     &:hover {
-      background-color: #eff6ff !important;
+      background-color: var(--calendar-bg) !important;
     }
 
     .content {
@@ -843,7 +855,7 @@ const setUser = (ids: string[]) => {
         line-height: 24px;
         color: #fff;
         text-align: center;
-        background: #0c419a;
+        background: var(--btn-primary);
         border: 0;
         border-radius: 30px;
         border-radius: 50%;
@@ -893,29 +905,29 @@ const setUser = (ids: string[]) => {
       }
 
       .primary {
-        color: #0c419a;
-        background-color: #e7ecf5;
+        color: var(--icon-regular);
+        background-color: var(--fill-light);
 
         .hours {
-          color: #0c419a;
+          color: var(--icon-regular);
         }
       }
 
       .info {
-        color: #585757;
-        background-color: #eee;
+        color: var(--text-placeholder);
+        background-color: var(--fill-light);
 
         .hours {
-          color: #585757;
+          color: var(--text-placeholder);
         }
       }
 
       .warn {
-        color: #f0b323;
-        background-color: #fdf7e9;
+        color: var(--warning-color);
+        background-color: var(--fill-light);
 
         .hours {
-          color: #f0b323;
+          color: var(--warning-color);
         }
       }
     }
@@ -947,53 +959,53 @@ const setUser = (ids: string[]) => {
       font-size: 12px;
       font-style: normal;
       font-weight: 700;
-      color: #0c419a;
+      color: var(--primary-color);
 
       .input-type {
         width: 8px;
         height: 8px;
-        background-color: #585757;
+        background-color: var(--text-placeholder);
         border-radius: 50%;
       }
 
       .NORMAL {
-        background-color: #047857;
+        background-color: var(--success-color);
       }
 
       .CANDIDATE {
-        background-color: #0c419a;
+        background-color: var(--btn-primary);
       }
 
       .MISSING {
-        background-color: #b33f2e;
+        background-color: var(--error-color);
       }
     }
   }
 
   .is-selected-day {
-    background-color: #eff6ff !important;
-    border: 1px solid #0c419a !important;
+    background-color: var(--calendar-bg) !important;
+    border: 1px solid var(--btn-primary) !important;
 
     &::before {
-      background-color: #eff6ff !important;
+      background-color: var(--fill-light) !important;
     }
   }
 
   .weekend {
-    background-color: #fafafa;
+    background-color: var(--fill-light);
   }
 
   .el-calendar-table {
     th {
       padding-left: 10px;
       font-size: 14px;
-      color: #898989;
+      color: var(--text-placeholder);
       text-align: left;
-      border: 1px solid #e8e8e8;
+      border: 1px solid var(--border-dark);
 
       &:nth-child(1),
       &:nth-child(7) {
-        background-color: #fafafa;
+        background-color: var(--fill-light);
       }
     }
   }
@@ -1020,7 +1032,7 @@ const setUser = (ids: string[]) => {
     padding: 0 10px;
     font-size: 10px;
     line-height: 5px;
-    background-color: #fff;
+    background-color: var(--fill-light);
   }
 
   .el-input__wrapper {
