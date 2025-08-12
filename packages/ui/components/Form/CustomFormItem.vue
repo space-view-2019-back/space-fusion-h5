@@ -306,6 +306,26 @@ const props = withDefaults(
 )
 
 const visible = ref(false)
+// 跟踪用户手动选择的用户（这些用户不能被defaultUser变更删除）
+const manuallySelectedUsers = ref<string[]>([])
+// 记录当前的默认用户
+const currentDefaultUsers = ref<string[]>([])
+// 标记是否正在内部更新（防止循环触发）
+const isInternalUpdate = ref(false)
+
+// 合并用户选择，确保去重
+const mergeUsers = (...userArrays: string[][]): string[] => {
+  const allUsers = userArrays.flat()
+  return [...new Set(allUsers)]
+}
+
+// 获取用户真实的手动选择（排除当前默认用户）
+const extractManualSelections = (
+  modelValue: string[],
+  defaultUsers: string[]
+): string[] => {
+  return modelValue.filter((user) => !defaultUsers.includes(user))
+}
 
 const emit = defineEmits<{
   (e: 'update:visible', visible: boolean): void
@@ -315,7 +335,10 @@ const emit = defineEmits<{
 }>()
 
 watch([() => props.modelValue], () => {
-  emit('update:modelValue', props.modelValue)
+  // 防止内部更新时触发无限循环
+  if (!isInternalUpdate.value) {
+    emit('update:modelValue', props.modelValue)
+  }
 })
 
 onMounted(() => {
@@ -324,9 +347,24 @@ onMounted(() => {
       typeof props.modelValue == 'object' &&
       Array.isArray(props.modelValue)
     ) {
-      emit('update:modelValue', [
-        ...new Set([...props.modelValue, ...props.defaultUser]),
-      ])
+      // 记录当前的默认用户
+      currentDefaultUsers.value = [...props.defaultUser]
+
+      // 初始化时，从现有modelValue中提取手动选择的用户
+      manuallySelectedUsers.value = extractManualSelections(
+        props.modelValue,
+        props.defaultUser
+      )
+
+      // 合并手动选择的用户和默认用户
+      const mergedValue = mergeUsers(
+        manuallySelectedUsers.value,
+        props.defaultUser
+      )
+
+      isInternalUpdate.value = true
+      emit('update:modelValue', mergedValue)
+      isInternalUpdate.value = false
     }
   }
 })
@@ -337,9 +375,19 @@ watch([() => props.defaultUser], () => {
       typeof props.modelValue == 'object' &&
       Array.isArray(props.modelValue)
     ) {
-      emit('update:modelValue', [
-        ...new Set([...props.modelValue, ...props.defaultUser]),
-      ])
+      // 更新当前默认用户记录
+      currentDefaultUsers.value = [...props.defaultUser]
+
+      // 合并手动选择的用户和新的默认用户
+      // 手动选择的用户永远保留，只更新默认用户部分
+      const mergedValue = mergeUsers(
+        manuallySelectedUsers.value,
+        props.defaultUser
+      )
+
+      isInternalUpdate.value = true
+      emit('update:modelValue', mergedValue)
+      isInternalUpdate.value = false
     }
   }
 })
@@ -349,15 +397,32 @@ const handleClick = () => {
 }
 
 const handleUpdateModelValue = (modelValue: any) => {
-  if (
-    props.defaultUser &&
-    Array.isArray(props.defaultUser) &&
-    props.defaultUser.length
-  ) {
-    // 去重
-    emit('update:modelValue', [
-      ...new Set([...modelValue, ...props.defaultUser]),
-    ])
+  if (Array.isArray(modelValue)) {
+    // 更新手动选择的用户列表
+    // 新的手动选择 = 当前modelValue - 当前默认用户
+    const newManualSelections = extractManualSelections(
+      modelValue,
+      currentDefaultUsers.value
+    )
+    manuallySelectedUsers.value = newManualSelections
+
+    if (
+      props.defaultUser &&
+      Array.isArray(props.defaultUser) &&
+      props.defaultUser.length
+    ) {
+      // 合并手动选择的用户和默认用户
+      const mergedValue = mergeUsers(
+        manuallySelectedUsers.value,
+        props.defaultUser
+      )
+
+      isInternalUpdate.value = true
+      emit('update:modelValue', mergedValue)
+      isInternalUpdate.value = false
+    } else {
+      emit('update:modelValue', modelValue)
+    }
   } else {
     emit('update:modelValue', modelValue)
   }

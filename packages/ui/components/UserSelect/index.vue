@@ -50,11 +50,12 @@
 
         <!-- 搜索结果或当前级别的项目 -->
         <div class="options-container">
-          <div v-if="isSearching">
+          <div v-if="isSearching" class="h-full">
             <h4 class="search-title">搜索结果：</h4>
             <div
               v-if="searchResults.length > 0"
               class="options-grid search-results"
+              :class="{ 'mobile-options-grid': isMobile }"
               ref="searchResultsRef"
             >
               <el-checkbox-group
@@ -274,7 +275,7 @@ import { ArrowRight } from '@element-plus/icons-vue'
 import { Search } from '@element-plus/icons-vue'
 import PinyinMatch from 'pinyin-match'
 
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, defineExpose, onMounted, ref, watch } from 'vue'
 
 import { SvgIcon } from '@monorepo/svgIcon'
 
@@ -382,10 +383,6 @@ const confirm = () => {
 const getUserLength = computed(() => {
   // 始终返回实际选择的用户数量（不包括部门）
   return selectedItems.value.filter((item) => !item.children).length
-})
-
-defineExpose({
-  getUserLength,
 })
 
 // 判断部门是否全选状态
@@ -993,6 +990,11 @@ watch([() => props.options], () => {
     loadOptions()
   }
 })
+
+defineExpose({
+  getUserLength,
+  displayedSelectedItems: displayedSelectedItems.value,
+})
 </script>
 
 <style lang="scss">
@@ -1024,7 +1026,7 @@ watch([() => props.options], () => {
 
     &.user-select-container-mobile {
       flex-direction: column;
-      height: calc(100vh - 100px - 70px);
+      height: calc(100vh - 100px - 30px);
 
       .user-select-component {
         height: 100%;
@@ -1121,6 +1123,7 @@ watch([() => props.options], () => {
         .el-checkbox-group {
           gap: 1px;
           width: 100%;
+          overflow-y: auto !important;
 
           .el-checkbox {
             flex: 1;
@@ -1131,6 +1134,10 @@ watch([() => props.options], () => {
         .option-item {
           height: auto !important;
         }
+      }
+
+      &.mobile-options-grid {
+        height: calc(100vh - 200px) !important;
       }
     }
 

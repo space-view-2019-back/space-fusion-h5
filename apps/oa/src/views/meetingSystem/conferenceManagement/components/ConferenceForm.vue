@@ -57,48 +57,19 @@
     </FormItem>
 
     <!-- 公司内部 -->
-
-    <FormItem
+    <CustomFormItem
+      v-model="form.hostUserId"
+      form-type="userSelect"
       label="主持人（内部）"
+      placeholder="请选择"
       required
-      prop="hostUserId"
       showType="dialog"
-    >
-      <TreeSelect
-        v-model="form.hostUserId"
-        v-if="type != 'update' && appStore.isMobile"
-        :data="MSStore.userSelect"
-        filterable
-        :show-all-levels="false"
-        tag-type="primary"
-        clearable
-      />
-      <Cascader
-        v-model="form.hostUserId"
-        filterable
-        v-if="type != 'update' && !appStore.isMobile"
-        placeholder="请选择主持人"
-        class="ml-auto !w-1/2"
-        :clearable="true"
-        :options="MSStore.userSelect"
-        :props="{
-          multiple: false,
-        }"
-        :disabled="type === 'update'"
-        :showAllLevels="false"
-        :collapseTags="true"
-      />
-
-      <div
-        v-else-if="type == 'update'"
-        class="ml-auto flex !w-1/2 flex-wrap gap-2"
-        :class="{ 'justify-end': !appStore.isMobile }"
-      >
-        <Tag class="mr-2">
-          {{ MSStore.userNicknameMap[form.hostUserId] }}
-        </Tag>
-      </div>
-    </FormItem>
+      :isMobile="appStore.isMobile"
+      prop="hostUserId"
+      :options="MSStore.userSelect"
+      :defaultUser="defaultMeetingJoinIdList"
+      :userNicknameMap="MSStore.userNicknameMap"
+    />
 
     <!-- 外部主体 -->
     <FormItem
@@ -125,7 +96,21 @@
     </FormItem>
 
     <!-- 内部参会人员 -->
-    <FormItem
+    <CustomFormItem
+      v-model="form.meetingJoinUserIdsList"
+      form-type="userSelect"
+      label="参会人员（内部）"
+      placeholder="请选择"
+      required
+      showType="dialog"
+      :isMobile="appStore.isMobile"
+      prop="meetingJoinUserIdsList"
+      :options="MSStore.userSelect"
+      :defaultUser="defaultMeetingJoinIdList"
+      :userNicknameMap="MSStore.userNicknameMap"
+    />
+
+    <!-- <FormItem
       label="参会人员（内部）"
       required
       prop="meetingJoinUserIdsList"
@@ -175,7 +160,7 @@
           {{ MSStore.userNicknameMap[item] }}
         </Tag>
       </div>
-    </FormItem>
+    </FormItem> -->
 
     <!-- 外部参会人员 -->
     <FormItem
@@ -836,6 +821,23 @@ const changeMeetingJoinUserIds = (val: CascaderValue | CascaderValue[]) => {
     toRaw(e)
   )
 }
+
+const defaultMeetingJoinIdList = ref<any[]>([])
+watch(
+  [() => props.form.hostUserId],
+  () => {
+    if (props.form.hostUserId && Array.isArray(props.form.hostUserId)) {
+      defaultMeetingJoinIdList.value = [
+        props.form.hostUserId[props.form.hostUserId.length - 1],
+      ]
+    } else if (props.form.hostUserId) {
+      defaultMeetingJoinIdList.value = [props.form.hostUserId]
+    }
+  },
+  {
+    immediate: true,
+  }
+)
 
 const externalMeetingJoinUserNameListOptions = ref()
 watch(
