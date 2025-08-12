@@ -27,7 +27,7 @@
         </div>
         <div class="logic-btns" v-if="item.isLast && !readonly">
           <Button
-            icon="el-icon-plus"
+            :icon="Plus"
             size="small"
             type="primary"
             plain
@@ -36,7 +36,7 @@
             且
           </Button>
           <Button
-            icon="el-icon-plus"
+            :icon="Plus"
             size="small"
             type="primary"
             plain
@@ -61,6 +61,8 @@
 </template>
 
 <script lang="ts" setup>
+import { Plus } from '@element-plus/icons-vue'
+
 import { computed } from 'vue'
 
 import { Button } from '@monorepo/ui'
@@ -103,10 +105,10 @@ const delBranch = (fakeId: any) => {
     position: relative;
   }
   .branch1 {
-    background-color: #d7e3fc;
+    background-color: var(--warning-color-9);
   }
   .branch2 {
-    background-color: #f5edff;
+    background-color: var(--warning-color-8);
   }
   .condition1 {
     background-color: var(--primary-color-9);

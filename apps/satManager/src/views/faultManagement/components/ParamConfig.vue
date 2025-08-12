@@ -386,6 +386,7 @@ const openConfigDrawer = (typeId?: string) => {
     preJudge.type = 101
     preJudge.satelliteId = appStore.satellite.id
     preJudge.typeId = typeId || ''
+    preJudge.formulaInfo.children[0].form.paramId = typeId || ''
     flowMainData['101'] = preJudge
   }
   FMStore.setFlowMainData(flowMainData)
