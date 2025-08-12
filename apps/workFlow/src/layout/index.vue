@@ -5,8 +5,6 @@
     <el-config-provider :locale="zhCn" :size="size">
       <AppMain />
     </el-config-provider>
-    <!-- WebSocket 消息推送 -->
-    <!-- <MessagePusher /> -->
   </div>
 </template>
 
@@ -23,7 +21,6 @@ import AppMain from './components/AppMain/index.vue'
 import Sidebar from './components/sidebar/index.vue'
 
 const appStore = useAppStore()
-// import MessagePusher from './components/MessagePusher.vue'
 
 const theme = useThemeStore()
 const sideBarVisible = computed(() => appStore.sideBarVisible)
