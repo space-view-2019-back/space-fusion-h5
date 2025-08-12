@@ -6,23 +6,6 @@ export const Layout = () => import('@/layout/index.vue')
 
 // 静态路由
 export const constantRoutes: RouteRecordRaw[] = [
-  {
-    path: '/',
-    component: Layout,
-    redirect: '/meetingSystem',
-    children: [],
-  },
-  {
-    path: '/redirect',
-    component: Layout,
-    meta: { hidden: true },
-    children: [
-      {
-        path: '/redirect/:path(.*)',
-        component: () => import('@/views/system/redirect/index.vue'),
-      },
-    ],
-  },
   // 预览文件
   {
     path: '/web/preview/file',

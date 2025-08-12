@@ -259,5 +259,6 @@ export const useAppStore = defineStore('app', () => {
     packageIdNameMaps,
     isMobile,
     setIsMobile,
+    DDLogin,
   }
 })

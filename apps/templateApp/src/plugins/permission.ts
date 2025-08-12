@@ -74,6 +74,16 @@ export function setupPermission() {
     const permissionStore = usePermissionStore()
 
     if (userStore.userInfo && permissionStore.menus.length > 0) {
+      // 如果path为/，则跳转到第一个子菜单中
+      if (to.path === '/') {
+        const firstPath = permissionStore.menus[0]?.resources[0]?.path
+        if (!firstPath) {
+          next({ path: '/404' })
+        } else {
+          next({ path: firstPath })
+        }
+        return
+      }
       // 正常的页面跳转，菜单切换
       if (to.matched.length === 0) {
         next(from.name ? { name: from.name } : '/404')

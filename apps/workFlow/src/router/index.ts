@@ -7,22 +7,6 @@ export const Layout = () => import('@/layout/index.vue')
 // 静态路由
 export const constantRoutes: RouteRecordRaw[] = [
   {
-    path: '/',
-    component: Layout,
-    redirect: '/flow',
-    children: [],
-  },
-  {
-    path: '/redirect',
-    meta: { hidden: true },
-    children: [
-      {
-        path: '/redirect/:path(.*)',
-        component: () => import('@/views/redirect/index.vue'),
-      },
-    ],
-  },
-  {
     path: '/mobileWorking/:token',
     component: () => import('@/views/workingHoursFilling/MobileWorking.vue'),
     meta: { hidden: true },

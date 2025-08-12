@@ -7,22 +7,6 @@ export const Layout = () => import('@/layout/index.vue')
 // 静态路由
 export const constantRoutes: RouteRecordRaw[] = [
   {
-    path: '/',
-    component: Layout,
-    redirect: '/changelog',
-    children: [],
-  },
-  {
-    path: '/redirect',
-    meta: { hidden: true },
-    children: [
-      {
-        path: '/redirect/:path(.*)',
-        component: () => import('@/views/redirect/index.vue'),
-      },
-    ],
-  },
-  {
     path: '/404',
     component: () => import('@/views/error-page/404.vue'),
     meta: { hidden: true },

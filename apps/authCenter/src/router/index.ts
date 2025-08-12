@@ -10,16 +10,6 @@ export const constantRoutes: RouteRecordRaw[] = [
     children: [],
   },
   {
-    path: '/redirect',
-    meta: { hidden: true },
-    children: [
-      {
-        path: '/redirect/:path(.*)',
-        component: () => import('@/views/redirect/index.vue'),
-      },
-    ],
-  },
-  {
     path: '/login',
     component: () => import('@/views/login/index.vue'),
     meta: { hidden: true },
