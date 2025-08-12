@@ -6,12 +6,12 @@
       <AppMain />
     </el-config-provider>
     <!-- WebSocket 消息推送 -->
-    <WebSocket
+    <!-- <WebSocket
       page-name="[全局消息]"
       url="socket/global"
       hideUUID
       @on-w-s-message="onWSMessage"
-    />
+    /> -->
 
     <!-- 全局的文本溢出提示 -->
     <ExceedTooltip />
@@ -25,7 +25,7 @@ import { computed, onBeforeMount } from 'vue'
 
 import { ElConfigProvider, ElMessage } from 'element-plus'
 
-import { WebSocket } from '@monorepo/ui'
+// import { WebSocket } from '@monorepo/ui'
 
 import ExceedTooltip from '@/components/ExceedTooltip.vue'
 
