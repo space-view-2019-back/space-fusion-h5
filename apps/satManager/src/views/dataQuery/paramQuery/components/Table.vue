@@ -167,7 +167,6 @@ const getList = async () => {
 
     // @ts-ignore
     const timeRange = computeTimeRangeByPage(query.value.time)
-    console.log(timeRange, 'timeRange')
 
     const _query = {
       ...query.value,
