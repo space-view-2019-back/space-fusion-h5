@@ -171,12 +171,12 @@
                     <div class="text-center text-(--text-regular)">
                       {{ user.nickname || user.label }}
 
-                      <span
+                      <!-- <span
                         class="handleTime ml-[5px] text-(--text-placeholder)"
                         v-if="user.handleTime"
                       >
                         {{ user.handleTime }}
-                      </span>
+                      </span> -->
                     </div>
                     <div class="text-[12px] text-gray-500">
                       {{ user.nodeName }}
