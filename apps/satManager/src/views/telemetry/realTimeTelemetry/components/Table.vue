@@ -209,6 +209,7 @@
     <WebSocket
       ref="webSocket"
       :pageName="'[实时遥测参数]'"
+      url="socket/sat-info"
       @reconnect="reconnectSocket"
       @on-w-s-message="onWSMessage"
       @on-ws-open="reconnectSocket"
@@ -254,8 +255,7 @@ import {
   Switch,
   Tag,
 } from '@monorepo/ui'
-
-import WebSocket from '@/components/WebSocket.vue'
+import { WebSocket } from '@monorepo/ui'
 
 import {
   ErrorParamA,

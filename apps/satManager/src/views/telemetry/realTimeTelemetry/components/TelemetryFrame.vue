@@ -71,6 +71,7 @@
     <WebSocket
       ref="webSocket"
       :pageName="'[实时遥测帧]'"
+      url="socket/sat-info"
       @reconnect="reconnectSocket"
       @on-w-s-message="onWSMessage"
     />
@@ -103,8 +104,7 @@ import {
   Tag,
   Tooltip,
 } from '@monorepo/ui'
-
-import WebSocket from '@/components/WebSocket.vue'
+import { WebSocket } from '@monorepo/ui'
 
 import {
   getLastTelemetryPlanApi,
@@ -113,8 +113,8 @@ import {
 import { queryTelemetryFrameQualityDataApi } from '@/api/sat-telemetry/TelemetryFrameModel'
 import { queryTelemetryFrameQualityData } from '@/api/sat-telemetry/types/TelemetryFrameModelTypes'
 import { useAppStore } from '@/store/modules/app'
-import { useThemeStore } from '@/store/modules/theme'
 import { useRealTimeTelemetryStore } from '@/store/modules/realTimeTelemetry'
+import { useThemeStore } from '@/store/modules/theme'
 import { duration } from '@/utils/dateUtils'
 import { urlDownload } from '@/utils/globalFunction'
 
@@ -143,30 +143,30 @@ const RTTStore = useRealTimeTelemetryStore()
 // 主题颜色配置
 const themeColors = computed(() => {
   const isDark = themeStore.theme === 'dark' // 根据实际的主题枚举值调整
-  
+
   return {
     // 背景色
     backgroundColor: isDark ? '#0e0f11' : '#f5f7fa',
-    
+
     // 文字颜色
     textColor: isDark ? '#ffffff' : '#333333',
     legendTextColor: isDark ? '#e7eff9' : '#333333',
-    
+
     // 图标颜色
     iconColor: isDark ? '#8e8e8e' : '#666666',
-    
+
     // 工具提示背景
     tooltipBg: isDark ? 'rgba(0,0,0,0.8)' : 'rgba(255,255,255,0.95)',
-    
+
     // 下载按钮背景
     downloadBg: isDark ? '#3d3c40' : '#f5f5f5',
-    
+
     // 数据缩放背景
     dataZoomBg: isDark ? '#242424' : '#f0f0f0',
-    
+
     // 图表颜色保持不变（这些颜色在深浅主题下都有良好的对比度）
     normalFrameColor: '#5bb1a6',
-    errorFrameColor: '#f56c6c', 
+    errorFrameColor: '#f56c6c',
     abnormalFrameColor: '#e0b83e',
   }
 })
@@ -254,7 +254,7 @@ const initChart = () => {
           错误帧: themeColors.value.errorFrameColor,
           异常帧: themeColors.value.abnormalFrameColor,
         }
-        return `<div style="min-width: 200px; backdrop-filter: blur(10px);padding: 10px; color: ${themeColors.value.textColor}"> 
+        return `<div style="min-width: 200px; backdrop-filter: blur(10px);padding: 10px; color: ${themeColors.value.textColor}">
         <div class="flex">${param[0].axisValue}</div>
           <div> <span style="display:inline-block;margin-right:4px;border-radius:2px;width:10px;height:10px;background-color:${mapColor[item?.seriesName]};"></span>  ${item?.seriesName} </div>
       </div>`
