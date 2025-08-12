@@ -984,8 +984,8 @@ const handleDownload = () => {
   link.href = url
 
   // 设置文件名，使用会议记录的文件名或默认名称
-  const fileName = record.value?.fileName
-    ? `${record.value.fileName.replace(/\.[^/.]+$/, '')}_原文.txt`
+  const fileName = record.value?.subject
+    ? `${record.value.subject.replace(/\.[^/.]+$/, '')}.txt`
     : '会议原文.txt'
   link.download = fileName
 

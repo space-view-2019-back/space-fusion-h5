@@ -57,12 +57,12 @@ import TreeV2 from './components/TreeV2/index.vue'
 import Upload from './components/Upload/index.vue'
 import UploadList from './components/Upload/UploadList.vue'
 import UserSelect from './components/UserSelect/index.vue'
+import UserSelectSearch from './components/UserSelect/UserSelectSearch.vue'
 import Vditor from './components/Vditor/index.vue'
 import WebSocket from './components/WebSocket/index.vue'
-import UserSelectSearch from './components/UserSelect/UserSelectSearch.vue'
 
 export {
-  UserSelectSearch, 
+  UserSelectSearch,
   Vditor,
   TimePicker,
   Steps,

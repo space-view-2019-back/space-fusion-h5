@@ -143,7 +143,6 @@ import { Button, Input } from '@monorepo/ui'
 
 import {
   analysisExp,
-  changeStatusApi,
   queryRuleList,
   removeRuleApi,
 } from '@/api/sat-basic/WatchRuleModel'

@@ -10,15 +10,20 @@ import { onBeforeMount, onBeforeUnmount, ref, watch } from 'vue'
 import { getUUID, isIPAddress, sleep } from '../../../../utils'
 import { getToken } from '../../../auth/index'
 
-// 扩展 ImportMeta 接口
-declare interface ImportMeta {
-  env: {
-    VITE_APP_WEBSOCKET_URL: string
-    // 其他环境变量...
-  }
-}
-
-const TOKEN_KEY = 'accessToken'
+const props = defineProps({
+  pageName: {
+    type: String,
+    default: '',
+  },
+  url: {
+    type: String,
+    default: '',
+  },
+  hideUUID: {
+    type: Boolean,
+    default: false,
+  },
+})
 
 enum MessageType {
   Heartbeat = 0, // 心跳
@@ -41,13 +46,6 @@ interface WebSocketMessage {
  * -> [onMessage] -> [safeClose] -> [onClose]
  */
 
-defineProps({
-  pageName: {
-    type: String,
-    default: '',
-  },
-})
-
 const emit = defineEmits(['reconnect', 'onWSMessage', 'onWSClose', 'onWSOpen'])
 
 // WebSocket 状态控制
@@ -68,14 +66,6 @@ const init = async () => {
   }
 
   if (retryCount.value >= MAX_RETRY_COUNT) {
-    // ElNotification({
-    //   type: 'error',
-    //   title: '连接失败',
-    //   message: `${props.pageName}页面,WebSocket连接重试次数超限，请检查网络后刷新页面`,
-    //   duration: 5000,
-    //   showClose: true,
-    //   position: 'bottom-right',
-    // })
     isDestroy.value = true
     return
   }
@@ -86,7 +76,7 @@ const init = async () => {
     import.meta.env.PROD && isIPAddress()
       ? import.meta.env.VITE_APP_WEBSOCKET_SM_URL
       : import.meta.env.VITE_APP_WEBSOCKET_URL
-  const url = `${wsBaseUrl}/infoWebSocket/${getUUID()}/${token}`
+  const url = `${wsBaseUrl}/${props.url}${props.hideUUID ? '' : `/${getUUID()}`}?auth=${token}`
 
   try {
     wsObj.value = new WebSocket(url)
@@ -106,14 +96,6 @@ const handleReconnect = async () => {
 
   isRetrying.value = true
   retryCount.value++
-  // ElNotification({
-  //   type: 'error',
-  //   title: '重连提示',
-  //   message: `${props.pageName}页面,WebSocket正在进行第${retryCount.value}次重连...`,
-  //   duration: 3000,
-  //   showClose: true,
-  //   position: 'bottom-right',
-  // })
 
   await sleep(RETRY_INTERVAL)
   isRetrying.value = false
@@ -122,28 +104,12 @@ const handleReconnect = async () => {
 
 // WebSocket 事件处理器
 const onOpen = () => {
-  // ElNotification({
-  //   type: 'success',
-  //   title: '提示',
-  //   message: `${props.pageName}页面,WebSocket与服务器连接成功!`,
-  //   duration: 3000,
-  //   showClose: true,
-  //   position: 'bottom-right',
-  // })
   linkState.value = linkState.value === 0 ? 1 : 2
   retryCount.value = 0 // 重置重试计数
   emit('onWSOpen')
 }
 
 const onError = async () => {
-  // ElNotification({
-  //   type: 'error',
-  //   title: '提示',
-  //   message: `${props.pageName}页面,WebSocket与服务器连接失败!`,
-  //   duration: 3000,
-  //   showClose: true,
-  //   position: 'bottom-right',
-  // })
   linkState.value = linkState.value === 0 ? 0 : -1
   handleReconnect()
 }
@@ -237,8 +203,8 @@ const keepAlive = async () => {
         await sendMessage({ type: MessageType.Heartbeat, params: '1' })
       } else if (wsObj.value?.readyState === WebSocket.CONNECTING) {
         // 等待连接完成
-      } else if (!isRetrying.value) {
-        // 只有在没有进行重试时才初始化连接
+      } else if (!isRetrying.value && retryCount.value < MAX_RETRY_COUNT) {
+        // 只有在没有进行重试且未超过最大重试次数时才初始化连接
         init()
       }
       await sleep(1000)

@@ -80,20 +80,12 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import { ElMessage } from 'element-plus'
 
-import {
-  Button,
-  TreeSelect as CustomTreeSelect,
-  Dialog,
-  Input,
-} from '@monorepo/ui'
+import { Button, Dialog } from '@monorepo/ui'
 
 import TeamAPI from '@/api/sat-basic/TeamModel'
 import {
-  AssignTypeEnum,
   ManageProject,
   ManageProjectItem,
-  MemberPermissionAssign,
-  PageTypeEnum,
   QueryPermission,
   QueryPermissionRes,
   ResourceTypeEnum,
@@ -192,8 +184,6 @@ const flattenTree = (tree: QueryPermissionRes[], parentId = '') => {
       flatList.push(...childList) // 将子节点扁平化后的数组合并到结果数组
     }
   }
-
-  console.log(flatList)
 
   return flatList // 返回扁平化后的数组
 }
@@ -316,7 +306,15 @@ const save = async () => {
     saveLoading.value = false
     return
   }
-  const permissionIds = [projectStore.currentRow!.teamId]
+  const permissionIds: string[] = []
+  if (projectStore.currentRow?.subjectType === SubjectTypeEnum.Team) {
+    permissionIds.push(projectStore.currentRow?.teamId)
+  } else if (
+    projectStore.currentRow?.subjectType === SubjectTypeEnum.TeamMember ||
+    projectStore.currentRow?.subjectType === SubjectTypeEnum.TeamDept
+  ) {
+    permissionIds.push(projectStore.currentRow?.teamMemberId)
+  }
   const permissionType = projectStore.currentRow!.permissionType
   const data = {
     permissionIds,

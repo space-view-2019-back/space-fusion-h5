@@ -171,6 +171,7 @@ const backtrack = async () => {
       paramIds: [typeId],
       paramTypes: [1, 3],
       timeType: 0,
+      // searchTimeRange: ['2025-08-04 00:00:00', '2025-08-05 00:00:00'],
       searchTimeRange: [
         getAnomalyResult('startTime'),
         getAnomalyResult('endTime'),

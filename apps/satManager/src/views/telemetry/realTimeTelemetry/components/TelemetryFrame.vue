@@ -90,6 +90,7 @@
     <WebSocket
       ref="webSocket"
       :pageName="'[实时遥测帧]'"
+      url="socket/sat-info"
       @reconnect="reconnectSocket"
       @on-w-s-message="onWSMessage"
     />
@@ -124,8 +125,7 @@ import {
   Tag,
   Tooltip,
 } from '@monorepo/ui'
-
-import WebSocket from '@/components/WebSocket.vue'
+import { WebSocket } from '@monorepo/ui'
 
 import {
   getLastTelemetryPlanApi,
@@ -302,7 +302,7 @@ const initChart = () => {
           错误帧: themeColors.value.errorFrameColor,
           异常帧: themeColors.value.abnormalFrameColor,
         }
-        return `<div style="min-width: 200px; backdrop-filter: blur(10px);padding: 10px; color: ${themeColors.value.textColor}"> 
+        return `<div style="min-width: 200px; backdrop-filter: blur(10px);padding: 10px; color: ${themeColors.value.textColor}">
         <div class="flex">${param[0].axisValue}</div>
           <div> <span style="display:inline-block;margin-right:4px;border-radius:2px;width:10px;height:10px;background-color:${mapColor[item?.seriesName]};"></span>  ${item?.seriesName} </div>
       </div>`

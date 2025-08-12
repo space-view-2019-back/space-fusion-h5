@@ -6,7 +6,12 @@
       <AppMain />
     </el-config-provider>
     <!-- WebSocket 消息推送 -->
-    <!-- <MessagePusher /> -->
+    <WebSocket
+      page-name="[全局消息]"
+      url="socket/global"
+      hideUUID
+      @on-w-s-message="onWSMessage"
+    />
 
     <!-- 全局的文本溢出提示 -->
     <ExceedTooltip />
@@ -18,7 +23,9 @@ import zhCn from 'element-plus/es/locale/lang/zh-cn'
 
 import { computed, onBeforeMount } from 'vue'
 
-import { ElConfigProvider } from 'element-plus'
+import { ElConfigProvider, ElMessage } from 'element-plus'
+
+import { WebSocket } from '@monorepo/ui'
 
 import ExceedTooltip from '@/components/ExceedTooltip.vue'
 
@@ -28,7 +35,6 @@ import AppMain from './components/AppMain/index.vue'
 import Sidebar from './components/sidebar/index.vue'
 
 const appStore = useAppStore()
-// import MessagePusher from './components/MessagePusher.vue'
 
 const theme = useThemeStore()
 const sideBarVisible = computed(() => appStore.sideBarVisible)
@@ -37,6 +43,15 @@ onBeforeMount(() => {
 })
 
 const size = computed(() => (theme.fontSize === '12px' ? 'default' : 'large'))
+
+const onWSMessage = (msg: { content: string; type: number }) => {
+  if (msg.type === 1) {
+    ElMessage.success('权限发生变更，开始刷新页面')
+    setTimeout(() => {
+      window.location.reload()
+    }, 1000)
+  }
+}
 </script>
 <style lang="scss" scoped>
 .dark {
