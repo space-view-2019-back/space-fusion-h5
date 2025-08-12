@@ -82,7 +82,13 @@ export interface ParamDataQueryQuery {
 }
 
 export interface ParamDataQueryRES {
-  [key: string]: paramDataQueryItem[]
+  [key: string]: {
+    paramDataList: Array<Array<string>>
+    maxValue: number
+    minValue: number
+    maxViewValue: number
+    minViewValue: number
+  }
 }
 
 interface paramDataQueryItem {

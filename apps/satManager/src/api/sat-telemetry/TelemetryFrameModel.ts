@@ -183,7 +183,7 @@ export const queryHistoryTelemetryApi = (data: {
   timeType: number
   searchTimeRange: string[]
 }) => {
-  return axios.postJson<ParamDataQueryRES[]>(
+  return axios.postJson<ParamDataQueryRES>(
     `/sat-telemetry-statistics/paramData/queryForEcharts`,
     data
   )
