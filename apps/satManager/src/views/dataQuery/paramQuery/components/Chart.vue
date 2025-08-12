@@ -371,9 +371,6 @@ const option = computed(() => {
     }
   })
 
-  // 计算Y轴范围
-  const yAxisRange = calculateYAxisRange()
-
   const Base: any = {
     backgroundColor: themeColors.value.backgroundColor,
     title: {
@@ -489,8 +486,6 @@ const option = computed(() => {
     yAxis: {
       type: 'value',
       boundaryGap: false,
-      min: yAxisRange.min, // 动态设置最小值
-      max: yAxisRange.max, // 动态设置最大值
       splitLine: {
         show: true,
         lineStyle: {
@@ -518,13 +513,18 @@ const option = computed(() => {
   }
 
   if (PQStore.showDataQueryType == 'interval') {
-    getSeriesInterval()
+    const yAxisRange = getSeriesInterval(Base)
+    if (yAxisRange) {
+      Base.yAxis.min = yAxisRange.min
+      Base.yAxis.max = yAxisRange.max
+    }
   }
   if (PQStore.showDataQueryType == 'chart') {
     getSeries()
   }
 
   Base.series = seriesData.value
+
   return Base
 })
 
@@ -548,7 +548,7 @@ const getSeries = () => {
       // @ts-ignore
       symbol: 'none',
       showSymbol: false,
-      data: item.data,
+      data: item.data?.paramDataList || [],
       itemStyle: {
         color: color, //改变折线点的颜色
         lineStyle: {
@@ -559,10 +559,12 @@ const getSeries = () => {
   })
 }
 
-const getSeriesInterval = () => {
+const getSeriesInterval = (option: any) => {
   const currentParam = tableData.value.find(
     (item: any) => item.l == props.groupName
   )
+  currentParam.value = currentParam
+
   if (currentParam) {
     seriesData.value = [
       {
@@ -573,13 +575,17 @@ const getSeriesInterval = () => {
         progressive: 2000, // 分批渲染
         showSymbol: false,
         large: true, // 启用大数据优
-        data: currentParam.data,
-        itemStyle: {
-          color: currentParam.color, //改变折线点的颜色
-          lineStyle: {
-            color: currentParam.color, //改变折线颜色
-          },
-        },
+        data: currentParam.data?.paramDataList || [],
+        // 移除或注释掉固定的 itemStyle 配置，让 visualMap 控制颜色
+        itemStyle:
+          PQStore.showDataQueryType == 'interval'
+            ? {
+                color: currentParam.color,
+                lineStyle: {
+                  color: currentParam.color,
+                },
+              }
+            : {},
       },
     ]
 
@@ -653,6 +659,23 @@ const getSeriesInterval = () => {
           show: false,
         },
       })
+
+      console.log(currentParam.value, '-----currentParam.value')
+
+      option.visualMap = {
+        show: false, // 隐藏范围按钮
+        seriesIndex: 0, // 指定作用于第一个系列（主要的折线图）
+        dimension: 1, // 指定映射 y 轴数据（通常数据格式为 [x, y]，所以 y 是维度 1）
+        pieces: [
+          { lte: Number(props.interval[0]), color: '#b40001' },
+          {
+            gt: Number(props.interval[0]),
+            lte: Number(props.interval[1]),
+            color: currentParam.value.color,
+          },
+          { gt: Number(props.interval[1]), color: '#b40001' },
+        ],
+      }
     }
 
     if (props.notBetween.length > 0) {
@@ -700,6 +723,13 @@ const getSeriesInterval = () => {
           show: false,
         },
       })
+    }
+  }
+
+  if (currentParam.data?.minViewValue && currentParam.data?.maxViewValue) {
+    return {
+      min: currentParam.data.minViewValue,
+      max: currentParam.data.maxViewValue,
     }
   }
 }

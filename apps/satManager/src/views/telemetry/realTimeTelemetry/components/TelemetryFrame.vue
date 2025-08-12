@@ -3,6 +3,7 @@
     class="chart telemetry-frame rounded-[12px] p-[10px] pb-0"
     id="telemetry-frame"
     ref="telemetryFrameRef"
+    :class="[showChartPanel ? 'h-[268px]' : 'h-[118px]']"
   >
     <div class="telemetry-frame-info mb-[4px] flex justify-between">
       <div>
@@ -27,9 +28,18 @@
         </Tag>
       </div>
       <div>
-        <!-- <Button labelClassName="text-[10px]" size="small">TCP管理</Button> -->
-        <!-- 寰宇喀什7.3米站 -->
-        <!-- <Tag labelClassName="text-[10px]" size="small" effect="light"></Tag> -->
+        <!-- 手动折叠按钮 -->
+        <button
+          @click="toggleChartPanel"
+          class="collapse-btn rounded border px-2 py-1 text-[10px]"
+          :title="showChartPanel ? '折叠图表' : '展开图表'"
+        >
+          <svg-icon
+            icon-class="expand"
+            size="12px"
+            :color="themeColors.iconColor"
+          />
+        </button>
       </div>
     </div>
 
@@ -44,17 +54,26 @@
         {{ lastTelemetryPlan.scheduledEndTime }}
       </div>
     </div>
-    <Progress
-      class="progress-bar"
-      :percentage="getPercentage"
-      :format="formatPercentage"
-      :status="timeDesc === '正在过境' ? 'success' : ''"
-    >
-      <div class="text-xs">{{ getPercentage }}%</div>
-    </Progress>
 
-    <div class="relative h-full">
-      <div id="chart"></div>
+    <!-- 进度条始终显示 -->
+    <div class="progress-panel p-2">
+      <Progress
+        class="progress-bar"
+        :percentage="getPercentage"
+        :format="formatPercentage"
+        :status="timeDesc === '正在过境' ? 'success' : ''"
+      >
+        <div class="text-xs">{{ getPercentage }}%</div>
+      </Progress>
+    </div>
+
+    <!-- 图表面板 - 可折叠 -->
+    <div
+      v-show="showChartPanel"
+      class="chart-panel relative"
+      :style="{ height: showChartPanel ? 'calc(100% - 110px)' : '0px' }"
+    >
+      <div id="chart" class="chart-container"></div>
       <div
         @click="downloadChart"
         class="down-img absolute top-[9px] right-[10px] flex items-center justify-center"
@@ -93,6 +112,8 @@ import {
   watch,
 } from 'vue'
 
+import { ElSplitter } from 'element-plus'
+
 import { SvgIcon } from '@monorepo/svgIcon'
 import {
   Button,
@@ -113,8 +134,8 @@ import {
 import { queryTelemetryFrameQualityDataApi } from '@/api/sat-telemetry/TelemetryFrameModel'
 import { queryTelemetryFrameQualityData } from '@/api/sat-telemetry/types/TelemetryFrameModelTypes'
 import { useAppStore } from '@/store/modules/app'
-import { useThemeStore } from '@/store/modules/theme'
 import { useRealTimeTelemetryStore } from '@/store/modules/realTimeTelemetry'
+import { useThemeStore } from '@/store/modules/theme'
 import { duration } from '@/utils/dateUtils'
 import { urlDownload } from '@/utils/globalFunction'
 
@@ -140,33 +161,50 @@ const app = useAppStore()
 const themeStore = useThemeStore()
 const RTTStore = useRealTimeTelemetryStore()
 
+// 图表面板显示状态 - 改为控制图表面板
+const showChartPanel = ref(false)
+
+// 手动切换图表面板
+const toggleChartPanel = () => {
+  showChartPanel.value = !showChartPanel.value
+
+  // 等待DOM更新后重新计算图表尺寸
+  nextTick(() => {
+    setTimeout(() => {
+      if (showChartPanel.value) {
+        resizeChart()
+      }
+    }, 300) // 等待动画完成
+  })
+}
+
 // 主题颜色配置
 const themeColors = computed(() => {
   const isDark = themeStore.theme === 'dark' // 根据实际的主题枚举值调整
-  
+
   return {
     // 背景色
     backgroundColor: isDark ? '#0e0f11' : '#f5f7fa',
-    
+
     // 文字颜色
     textColor: isDark ? '#ffffff' : '#333333',
     legendTextColor: isDark ? '#e7eff9' : '#333333',
-    
+
     // 图标颜色
     iconColor: isDark ? '#8e8e8e' : '#666666',
-    
+
     // 工具提示背景
     tooltipBg: isDark ? 'rgba(0,0,0,0.8)' : 'rgba(255,255,255,0.95)',
-    
+
     // 下载按钮背景
     downloadBg: isDark ? '#3d3c40' : '#f5f5f5',
-    
+
     // 数据缩放背景
     dataZoomBg: isDark ? '#242424' : '#f0f0f0',
-    
+
     // 图表颜色保持不变（这些颜色在深浅主题下都有良好的对比度）
     normalFrameColor: '#5bb1a6',
-    errorFrameColor: '#f56c6c', 
+    errorFrameColor: '#f56c6c',
     abnormalFrameColor: '#e0b83e',
   }
 })
@@ -193,7 +231,9 @@ const setDataHeight = () => {
   if (MAX_RETRIES > 30) {
     return
   }
-  const height = document.getElementById('chart')?.clientHeight || 0
+  // 获取图表容器的高度
+  const chartContainer = document.querySelector('.chart-container')
+  const height = chartContainer?.clientHeight || 0
 
   if (!height) {
     return setTimeout(() => {
@@ -217,7 +257,15 @@ const initChart = () => {
       initChart()
     }, 100)
   }
-  chart.value = markRaw(echarts.init(document.getElementById('chart')))
+
+  const chartContainer = document.querySelector('.chart-container')
+  if (!chartContainer) {
+    return setTimeout(() => {
+      initChart()
+    }, 100)
+  }
+
+  chart.value = markRaw(echarts.init(chartContainer as HTMLElement))
   const height = dataHeight.value
   if (!height) {
     return setTimeout(() => {
@@ -261,26 +309,17 @@ const initChart = () => {
       },
     },
     backgroundColor: themeColors.value.backgroundColor,
-    // toolbox: {
-    //   top: '-3%',
-    //   feature: {
-    //     saveAsImage: {
-    //       title: '保存',
-    //     },
-    //   },
-    // },
     grid: {
       top: '30%',
       left: '0%',
       right: '1%',
-      // bottom: '15%',
       bottom: '20%',
       containLabel: true,
     },
     xAxis: [
       {
         type: 'category',
-        boundaryGap: false, // 设置为 false 时，X 轴的两端将不留白
+        boundaryGap: false,
         data: chartData.value.timeList,
         axisTick: {
           show: false,
@@ -304,9 +343,9 @@ const initChart = () => {
       },
       axisLine: {
         lineStyle: {
-          show: false, //是否显示坐标轴轴线，
-          color: '#E5E5E5', //x轴轴线的颜色
-          width: 1, //x轴粗细
+          show: false,
+          color: '#E5E5E5',
+          width: 1,
         },
       },
     },
@@ -317,16 +356,15 @@ const initChart = () => {
         stack: 'total',
         barMinWidth: barWidth,
         barMaxWidth: barWidth,
-        barCategoryGap: '0', // 取消柱子之间的间距
+        barCategoryGap: '0',
         itemStyle: {
-          borderRadius: borderRadius, // 这里设置圆角的大小
-          //柱子颜色
+          borderRadius: borderRadius,
           borderColor: 'transparent',
           borderWidth: 1,
           color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-            { offset: 0, color: themeColors.value.normalFrameColor }, //开始的颜色
-            { offset: 1, color: themeColors.value.normalFrameColor }, //结束的颜色
-          ]), //中间可以设置多个数值，0 为百分之0 所以可以按照自己的想法，百分之10一个颜色变化都可。
+            { offset: 0, color: themeColors.value.normalFrameColor },
+            { offset: 1, color: themeColors.value.normalFrameColor },
+          ]),
         },
         data: chartData.value.rightList.map((i) => (i ? barWidth : 0)),
         markPoint: {
@@ -352,43 +390,23 @@ const initChart = () => {
                     },
                   }
                 })
-
                 .filter((i) => i)
             })
             .flat(),
         },
       },
-      // {
-      //   name: '错误帧',
-      //   type: 'bar',
-      //   stack: 'total',
-      //   itemStyle: {
-      //     borderRadius: borderRadius, // 这里设置圆角的大小
-      //     //柱子颜色
-      //     borderColor: 'transparent',
-      //     borderWidth: 1,
-      //     // borderRadius: 20, // 这里设置圆角的大小
-      //     color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-      //       { offset: 0, color: '#e0727a' }, //开始的颜色
-      //       { offset: 1, color: '#e0727a' }, //结束的颜色
-      //     ]),
-      //   },
-      //   data: chartData.value.wrongCountList.map((i) => (i ? barWidth : 0)),
-      // },
       {
         name: '异常帧',
         type: 'bar',
         stack: 'total',
         itemStyle: {
-          borderRadius: borderRadius, // 这里设置圆角的大小
-          //柱子颜色
+          borderRadius: borderRadius,
           borderColor: 'transparent',
           borderWidth: 1,
           color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-            { offset: 0, color: themeColors.value.abnormalFrameColor }, //开始的颜色
-            { offset: 1, color: themeColors.value.abnormalFrameColor }, //结束的颜色
+            { offset: 0, color: themeColors.value.abnormalFrameColor },
+            { offset: 1, color: themeColors.value.abnormalFrameColor },
           ]),
-          // borderRadius: 20, // 这里设置圆角的大小
         },
         data: chartData.value.emptyList.map((i) => (i ? barWidth : 0)),
       },
@@ -405,22 +423,20 @@ const initChart = () => {
         0,
         100 - (targetPoints.value / options.series[0].data.length) * 100
       ),
-      end: 100, // 数据窗口范围的结束百分比
+      end: 100,
       maxSpan: checkArrayLength(options.series[0].data),
       zoomLock: true,
-      // 样式相关的属性
       borderColor: 'transparent',
-      backgroundColor: themeColors.value.dataZoomBg, // 根据主题调整背景
+      backgroundColor: themeColors.value.dataZoomBg,
       brushSelect: false,
-      showDataShadow: false, // 隐藏数据阴影
+      showDataShadow: false,
     },
     {
       type: 'inside',
       xAxisIndex: 0,
       height: 20,
       bottom: '5%',
-      zoomLock: true, // 禁止缩放
-      // maxSpan: checkArrayLength(options.series[0].data),
+      zoomLock: true,
     },
   ]
 
@@ -452,13 +468,8 @@ watch([() => socketData.value], () => {
   updateChart()
 })
 
-// watch([() => MData.value], () => {
-//   updateChart()
-// })
-
 const updateChart = async () => {
   chartData.value = socketData.value
-  // chartData.value = MData.value
   if (!chartData.value) return
 
   const options = chart.value?.getOption()
@@ -506,7 +517,6 @@ const updateChart = async () => {
             },
           }
         })
-
         .filter((i) => i)
     })
     .flat()
@@ -521,7 +531,7 @@ const updateChart = async () => {
   if (totalPoints <= visiblePoints) {
     options.xAxis[0].max = visiblePoints
   } else {
-    options.xAxis[0].max = undefined // 让 ECharts 自动计算最大值
+    options.xAxis[0].max = undefined
   }
 
   chart.value.setOption(options, true)
@@ -548,7 +558,6 @@ const autoUpdateChart = () => {
   lastTelemetryPlanTimer = setInterval(() => {
     getLastTelemetryPlan()
     if (lastTelemetryPlan.value && lastTelemetryPlan.value.id) {
-      /* 如果 当前时间-预计结束时间>10分钟不再更新 */
       if (
         lastTelemetryPlan.value.actualEndTime &&
         duration(lastTelemetryPlan.value.actualEndTime, new Date(), 'minutes') >
@@ -559,7 +568,7 @@ const autoUpdateChart = () => {
       }
     }
   }, 10000)
-  /* 如果 当前时间-预计结束时间>10分钟不再更新 */
+
   if (
     lastTelemetryPlan.value.actualEndTime &&
     duration(lastTelemetryPlan.value.actualEndTime, new Date(), 'minutes') > 10
@@ -579,7 +588,7 @@ function checkArrayLength(arr: number[] | string[]) {
     return 100
   }
   const percentage = Number(((targetPoints.value / length) * 100).toFixed(3))
-  return percentage // 直接返回计算出的比例，不再限制范围
+  return percentage
 }
 
 /**
@@ -621,26 +630,6 @@ const formatPercentage = (percentage: number) => {
   return `${percentage}%`
 }
 
-/**
- * 移动dataZoom
- */
-function moveDataZoomToIndex(targetIndex: number, totalDataCount: number) {
-  if (totalDataCount === 0) {
-    return 0 // 防止除以0的情况
-  }
-
-  const percentage = (targetIndex / totalDataCount) * 100
-
-  // 设置 dataZoom
-  chart.value.setOption({
-    dataZoom: [
-      {
-        start: percentage - percentage * 0.1,
-        end: percentage + percentage * 0.1,
-      },
-    ],
-  })
-}
 watch([() => app.satellite?.id], () => {
   chartData.value = {
     timeList: [],
@@ -664,7 +653,6 @@ onMounted(() => {
 /**
  * 动态宽度
  */
-
 let mainWidthTimer: any
 watch([() => app.containerSize.width, () => props.tableWidth], () => {
   restoreChart()
@@ -688,6 +676,7 @@ let timer: any
 const resizeChart = () => {
   clearTimeout(timer)
   timer = setTimeout(() => {
+    setDataHeight()
     initChart()
     chart.value?.resize()
   }, 100)
@@ -760,20 +749,21 @@ const timeDesc = computed(() => {
   return ''
 })
 
+watch([() => timeDesc.value], () => {
+  if (timeDesc.value === '正在过境') {
+    showChartPanel.value = true
+  }
+})
+
 function minutesFromNow(dateTimeString: string) {
-  // 将输入的时间字符串转换为 Date 对象
   const inputTime = new Date(dateTimeString)
-  // 获取当前时间
   const currentTime = new Date()
-  // 计算时间差，得到的是毫秒
   // @ts-ignore
   const diffInMilliseconds = currentTime - inputTime
-  // 将毫秒转换为分钟
   const diffInMinutes = Math.floor(diffInMilliseconds / 1000 / 60)
 
   // 判断是否超过 24 小时
   if (diffInMinutes >= 1440) {
-    // 1440 分钟为 1 天
     const days = Math.abs(Math.floor(diffInMinutes / 1440))
     return `${days} 天前`
   }
@@ -791,10 +781,10 @@ function minutesFromNow(dateTimeString: string) {
 
 <style scoped lang="scss">
 .chart {
-  height: 268px;
-  padding: 16px 12px;
-  background-color: var(--bg-page);
+  padding: 16px 12px 0;
+  background-color: var(--fill-base);
   border: 1px solid var(--border-dark);
+  transition: height 0.3s ease;
 
   .header {
     height: 22px;
@@ -808,20 +798,41 @@ function minutesFromNow(dateTimeString: string) {
     }
   }
 
-  .progress-bar {
-    --p-progressbar-value-background: var(--PrimaryColor);
-    --p-progressbar-background: #ced0d7;
+  // 折叠按钮样式
+  .collapse-btn {
+    background-color: var(--fill-base);
+    border-color: var(--form-border);
+    color: v-bind('themeColors.textColor');
+    transition: all 0.3s ease;
+    cursor: pointer;
+
+    &:hover {
+      background-color: var(--PrimaryColor);
+      border-color: var(--border-dark);
+      color: #ced0d7;
+    }
   }
 
-  .line {
-    height: 2px;
-    background-color: var(--PrimaryColor);
-    border-radius: 2px;
+  .progress-panel {
+    padding: 8px 16px;
+    margin-bottom: 8px;
+
+    .progress-bar {
+      width: 100%;
+      --p-progressbar-value-background: var(--PrimaryColor);
+      --p-progressbar-background: #ced0d7;
+    }
   }
 
-  #chart {
-    height: calc(100% - 65px);
-    margin-top: 4px;
+  .chart-panel {
+    transition: height 0.3s ease;
+    overflow: hidden;
+
+    .chart-container {
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+    }
   }
 
   .down-img {
