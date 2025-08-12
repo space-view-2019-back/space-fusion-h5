@@ -238,6 +238,7 @@ const getChartsInterval = async () => {
         if (chart) {
           const series = chart.getOption().series
           let domId = currentChart.id
+          let visualMap: any = {}
           watchRule.value[i].forEach((item: any) => {
             if (item.ruleType == 'between') {
               series.push({
@@ -311,6 +312,21 @@ const getChartsInterval = async () => {
                   show: false,
                 },
               })
+
+              visualMap = {
+                show: false, // 隐藏范围按钮
+                seriesIndex: 0, // 指定作用于第一个系列（主要的折线图）
+                dimension: 1, // 指定映射 y 轴数据（通常数据格式为 [x, y]，所以 y 是维度 1）
+                pieces: [
+                  { lte: Number(item.values[0]), color: '#b40001' },
+                  {
+                    gt: Number(item.values[0]),
+                    lte: Number(item.values[1]),
+                    color: themeColors.value.lineColor,
+                  },
+                  { gt: Number(item.values[1]), color: '#b40001' },
+                ],
+              }
             }
 
             if (item.ruleType == 'notBetween') {
@@ -386,15 +402,20 @@ const getChartsInterval = async () => {
               // })
             }
           })
-          chart.setOption({
+
+          const newOption = {
             series,
-          })
+          }
+          if (visualMap.pieces) {
+            // @ts-ignore
+            newOption.visualMap = visualMap
+          }
+
+          chart.setOption(newOption)
 
           setTimeout(() => {
             chartsMap.value[domId]?.resize()
           }, 1000)
-
-          console.log(chart.getOption(), '----chart.getOption----')
         }
       }
     })
@@ -433,8 +454,8 @@ const getChartDataMap = async () => {
         paramIds: ids,
         paramTypes: [1, 2],
         timeType: 2,
-        // searchTimeRange: [start, end],
-        searchTimeRange: ['2025-08-04 10:00:00', '2025-08-05 10:00:00'],
+        searchTimeRange: [start, end],
+        // searchTimeRange: ['2025-08-04 10:00:00', '2025-08-05 10:00:00'],
       })
       if (res.status) {
         Object.keys(res.info).map((i, index) => {
@@ -613,10 +634,7 @@ const initChart = async (param: any) => {
         },
         yAxis: {
           type: 'value',
-          max: function (value: any) {
-            yAxisMax.value = value.max * 1.2
-            return yAxisMax.value
-          },
+          max: 999,
           splitLine: {
             show: false,
           },
@@ -639,7 +657,7 @@ const initChart = async (param: any) => {
             showSymbol: false,
             lineStyle: {
               width: 2,
-              color: themeColors.value.lineColor,
+              // color: themeColors.value.lineColor,
             },
           },
         ],
@@ -727,15 +745,20 @@ const appendDataToChart = (domId: string) => {
   if (!chartsMap.value[domId]) return
 
   chartsMap.value[domId].setOption({
+    yAxis: {
+      max: tableData.value[domId]?.maxViewValue,
+      min: tableData.value[domId]?.minViewValue,
+    },
     series: [
       {
-        data: tableData.value[domId],
+        data: tableData.value[domId]?.paramDataList || [],
       },
     ],
   })
 
   setTimeout(() => {
     chartsMap.value[domId]?.resize()
+    const options = chartsMap.value[domId].getOption()
   }, 300)
 }
 

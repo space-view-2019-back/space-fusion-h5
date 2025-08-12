@@ -366,8 +366,8 @@ onMounted(() => {
       }
 
       img {
-        width: 12rem;
-        height: 12rem;
+        width: 18rem;
+        height: 18rem;
         margin-right: 2rem;
       }
     }
@@ -399,7 +399,6 @@ onMounted(() => {
       width: 74rem;
       height: 28rem;
       padding: 4rem 8rem;
-      background-color: #f4f4f5;
       border-radius: 4rem;
 
       .el-select__wrapper {
@@ -411,7 +410,6 @@ onMounted(() => {
         padding: 0;
         margin-top: 0 !important;
         line-height: 16rem !important;
-        background-color: #f4f4f5;
       }
 
       .el-select__input {

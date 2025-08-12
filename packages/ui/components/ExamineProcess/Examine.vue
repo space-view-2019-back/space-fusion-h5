@@ -128,6 +128,7 @@ const emit = defineEmits([
   'save',
   'update',
   'changeAgreeType',
+  'close',
 ])
 
 const handleClear = () => {
@@ -235,7 +236,7 @@ const handleApplyNode = () => {
 
 // 关闭弹窗
 const handleClose = () => {
-  emit('visible', false)
+  emit('close')
 }
 
 const loading = ref(false)

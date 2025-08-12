@@ -30,7 +30,7 @@
       >
         <div class="mt-[12px]">
           <div
-            class="mb-[16px] flex items-center border-b border-(--border-dark) pb-[22px] font-bold text-(--text-primary)"
+            class="mb-[16px] flex items-center border-b border-(--border-dark) pb-[52px] font-bold text-(--text-primary)"
           >
             <span
               class="mr-[8px] h-[8px] w-[8px] rounded-full bg-(--primary-color)"

@@ -28,9 +28,9 @@
         </div>
       </template>
       <div
-        class="mx-auto h-[calc(100%-20px)] w-[930px]"
+        class="mx-auto h-[calc(100%-20px)]"
         ref="container"
-        :class="[loadLoading ? 'use-vxe-loading' : '']"
+        :class="[loadLoading ? 'use-vxe-loading' : '', `w-[${dialogWidth}]`]"
       >
         <div
           class="flex h-full flex-wrap justify-between"
@@ -135,6 +135,7 @@
         :showType="showType"
         :isShowUpdateBtn="false"
         @clear="handleClear"
+        @close="handleClose"
         @apply-node="handleApplyNode"
         @update="handleUpdate"
         @save="handleSave"
@@ -259,6 +260,14 @@ const userStore = computed(() => {
 
 const isMobile = computed(() => appStore.isMobile)
 const detailsType = ref<'edit' | 'add' | 'details'>('details')
+
+const dialogWidth = computed(() => {
+  if (isMobile.value) {
+    return '100%'
+  }
+
+  return '930px'
+})
 
 const planTypeMap = {
   1: '合同基本信息',
@@ -600,6 +609,10 @@ const useGetOptions = () => {
   setTimeout(() => {
     loadLoading.value = false
   }, 1000)
+}
+
+const handleClose = () => {
+  _visible.value = false
 }
 
 const customClass = computed(() => {

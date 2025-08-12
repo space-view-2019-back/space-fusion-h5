@@ -1,7 +1,7 @@
 <template>
   <div class="select">
     <div class="left" @click="setValue(-1)">
-      <el-icon size="12px"><ArrowLeftBold color="#0c419a" /></el-icon>
+      <el-icon size="12px"><ArrowLeftBold color="var(--working)" /></el-icon>
     </div>
     <el-select
       @visible-change="EventVisible"
@@ -17,10 +17,10 @@
       />
     </el-select>
     <div class="right" @click="setValue(1)">
-      <el-icon size="12px"><ArrowRightBold color="#0c419a" /></el-icon>
+      <el-icon size="12px"><ArrowRightBold color="var(--working)" /></el-icon>
     </div>
     <div class="icon" :class="{ icon90: rotate }">
-      <el-icon size="12px"><CaretTop color="#0c419a" /></el-icon>
+      <el-icon size="12px"><CaretTop color="var(--working)" /></el-icon>
     </div>
   </div>
 </template>
@@ -93,19 +93,20 @@ const setValue = (target: number) => {
 :deep(.el-select) {
   width: 97px;
   height: 28px;
-  background-color: #f4f4f5;
   border-radius: 4px;
+  background-color: var(--fill-base);
+  border: 1px solid var(--form-border);
 
   .el-select__wrapper {
     padding: 0;
     margin-top: 2px;
-    background-color: #f4f4f5;
     box-shadow: none;
+    background-color: var(--fill-base);
   }
 
   .el-select__selected-item {
     font-weight: 500;
-    color: #0c419a;
+    color: var(--working);
 
     span {
       margin-left: 16px;
@@ -152,8 +153,9 @@ const setValue = (target: number) => {
     margin-right: 1px;
     font-size: 12px;
     cursor: pointer;
-    background-color: #f4f4f5;
+    background-color: var(--fill-base);
     border-radius: 6px 0 0 6px;
+    border: 1px solid var(--form-border);
 
     i {
       width: 12px;

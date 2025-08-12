@@ -37,7 +37,12 @@
         </Button>
 
         <Button class="add" @click="addEvent">
-          <img src="@/assets/icons/add.svg" alt="" />
+          <SvgIcon
+            icon-class="add"
+            size="14px"
+            color="var(--working)"
+            class="mr-[8px]"
+          />
           创建
         </Button>
 
@@ -77,12 +82,8 @@
       :edit-config="{ trigger: 'click', mode: 'row' }"
       :scroll-y="{ enabled: true }"
     >
-      <vxe-column
-        type="checkbox"
-        width="60"
-        v-if="checkoutFilling"
-      ></vxe-column>
-      <vxe-column field="path" title="序号" tree-node align="left"></vxe-column>
+      <vxe-column type="checkbox" width="60" v-if="checkoutFilling" />
+      <vxe-column field="path" title="序号" tree-node align="left" />
       <vxe-column field="name" title="分类名称" :edit-render="{}">
         <template #edit="{ row }">
           <el-input
@@ -96,8 +97,8 @@
           <div v-else>{{ row.name }}</div>
         </template>
       </vxe-column>
-      <vxe-column field="createUser" title="创建人"></vxe-column>
-      <vxe-column field="createTime" title="创建时间"></vxe-column>
+      <vxe-column field="createUser" title="创建人" />
+      <vxe-column field="createTime" title="创建时间" />
       <vxe-column title="设置显隐" v-if="checkoutFilling">
         <template #default="{ row }">
           <el-switch
@@ -164,6 +165,7 @@ import { nextTick, onMounted, ref } from 'vue'
 
 import { ElMessage } from 'element-plus'
 
+import { SvgIcon } from '@monorepo/svgIcon'
 import { Button, Input, Switch } from '@monorepo/ui'
 
 import {
@@ -793,9 +795,9 @@ const backWorkingHours = () => {
     margin-right: 10px;
     font-size: 12px;
     font-weight: 700;
-    color: var(--btn-primary);
+    color: var(--working);
     text-align: center;
-    border-color: var(--btn-primary);
+    border-color: var(--btn-primary-border);
     font-family: monospace;
   }
 
@@ -806,7 +808,7 @@ const backWorkingHours = () => {
   .checkout {
     font-weight: bold;
     font-size: 12px;
-    color: var(--btn-primary);
+    color: var(--working);
   }
 }
 
@@ -822,14 +824,18 @@ const backWorkingHours = () => {
 }
 
 :deep(.vxe-body--row.row--stripe) {
-  background-color: #f9fbff !important;
+  background-color: var(--fill-base) !important;
+}
+
+:deep(.vxe-body--row) {
+  background-color: var(--vxe-body-row) !important;
 }
 
 :deep(.vxe-header--row) {
-  background-color: #fff;
+  background-color: var(--reply-color);
 
   th {
-    border-top: 1px solid #e8e8e8 !important;
+    border-top: 1px solid var(--form-border) !important;
   }
 }
 </style>
