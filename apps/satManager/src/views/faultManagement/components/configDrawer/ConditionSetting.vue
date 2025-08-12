@@ -60,7 +60,7 @@
     />
     <div class="logic-btns" v-if="data && data.isLast && !readonly">
       <Button
-        icon="el-icon-plus"
+        :icon="Plus"
         size="small"
         type="primary"
         plain
@@ -69,7 +69,7 @@
         且
       </Button>
       <Button
-        icon="el-icon-plus"
+        :icon="Plus"
         size="small"
         type="primary"
         plain
@@ -91,7 +91,7 @@
 </template>
 
 <script lang="ts" setup>
-import { WarningFilled } from '@element-plus/icons-vue'
+import { Plus, WarningFilled } from '@element-plus/icons-vue'
 import { cloneDeep } from 'lodash-es'
 
 import { onBeforeUnmount, ref } from 'vue'
