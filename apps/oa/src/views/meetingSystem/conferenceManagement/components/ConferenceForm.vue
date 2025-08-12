@@ -65,6 +65,7 @@
       required
       showType="dialog"
       :isMobile="appStore.isMobile"
+      :disabled="type == 'update' || showType == 'h5'"
       prop="hostUserId"
       :options="MSStore.userSelect"
       :defaultUser="defaultMeetingJoinIdList"
@@ -104,6 +105,7 @@
       required
       showType="dialog"
       :isMobile="appStore.isMobile"
+      :disabled="type == 'update' || showType == 'h5'"
       prop="meetingJoinUserIdsList"
       :options="MSStore.userSelect"
       :defaultUser="defaultMeetingJoinIdList"

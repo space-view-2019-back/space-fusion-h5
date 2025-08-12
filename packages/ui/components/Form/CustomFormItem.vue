@@ -313,6 +313,12 @@ const currentDefaultUsers = ref<string[]>([])
 // 标记是否正在内部更新（防止循环触发）
 const isInternalUpdate = ref(false)
 
+/**
+ * 使用disabled状态来控制是否聚合defaultUser：
+ * - disabled=false（可编辑）: 聚合defaultUser和手动选择的用户
+ * - disabled=true（禁用）: 不聚合，保持原有数据不变
+ */
+
 // 合并用户选择，确保去重
 const mergeUsers = (...userArrays: string[][]): string[] => {
   const allUsers = userArrays.flat()
@@ -334,13 +340,6 @@ const emit = defineEmits<{
   (e: 'update:selected-users', users: any[]): void
 }>()
 
-watch([() => props.modelValue], () => {
-  // 防止内部更新时触发无限循环
-  if (!isInternalUpdate.value) {
-    emit('update:modelValue', props.modelValue)
-  }
-})
-
 onMounted(() => {
   if (props.formType === 'userSelect') {
     if (
@@ -356,41 +355,58 @@ onMounted(() => {
         props.defaultUser
       )
 
-      // 合并手动选择的用户和默认用户
-      const mergedValue = mergeUsers(
-        manuallySelectedUsers.value,
-        props.defaultUser
-      )
+      // 只有在非禁用状态下才聚合defaultUser（禁用状态下保持原有数据不变）
+      if (!props.disabled) {
+        const mergedValue = mergeUsers(
+          manuallySelectedUsers.value,
+          props.defaultUser
+        )
 
-      isInternalUpdate.value = true
-      emit('update:modelValue', mergedValue)
-      isInternalUpdate.value = false
+        isInternalUpdate.value = true
+        emit('update:modelValue', mergedValue)
+        isInternalUpdate.value = false
+      }
     }
   }
 })
 
-watch([() => props.defaultUser], () => {
-  if (props.formType === 'userSelect') {
-    if (
-      typeof props.modelValue == 'object' &&
-      Array.isArray(props.modelValue)
-    ) {
-      // 更新当前默认用户记录
-      currentDefaultUsers.value = [...props.defaultUser]
+watch(
+  [() => props.defaultUser],
+  (newDefaultUser, oldDefaultUser) => {
+    if (props.formType === 'userSelect') {
+      // 深度比较，避免不必要的更新
+      if (
+        JSON.stringify(newDefaultUser[0]) ===
+        JSON.stringify(oldDefaultUser?.[0])
+      ) {
+        return
+      }
 
-      // 合并手动选择的用户和新的默认用户
-      // 手动选择的用户永远保留，只更新默认用户部分
-      const mergedValue = mergeUsers(
-        manuallySelectedUsers.value,
-        props.defaultUser
-      )
+      if (
+        typeof props.modelValue == 'object' &&
+        Array.isArray(props.modelValue)
+      ) {
+        // 更新当前默认用户记录
+        currentDefaultUsers.value = [...props.defaultUser]
 
-      isInternalUpdate.value = true
-      emit('update:modelValue', mergedValue)
-      isInternalUpdate.value = false
+        // 只有在非禁用状态下才聚合defaultUser变化
+        if (!props.disabled) {
+          // 合并手动选择的用户和新的默认用户
+          // 手动选择的用户永远保留，只更新默认用户部分
+          const mergedValue = mergeUsers(
+            manuallySelectedUsers.value,
+            props.defaultUser
+          )
+
+          isInternalUpdate.value = true
+          emit('update:modelValue', mergedValue)
+          isInternalUpdate.value = false
+        }
+      }
     }
-  }
-})
+  },
+  { deep: true }
+)
 
 const handleClick = () => {
   visible.value = true
@@ -407,6 +423,7 @@ const handleUpdateModelValue = (modelValue: any) => {
     manuallySelectedUsers.value = newManualSelections
 
     if (
+      !props.disabled &&
       props.defaultUser &&
       Array.isArray(props.defaultUser) &&
       props.defaultUser.length
