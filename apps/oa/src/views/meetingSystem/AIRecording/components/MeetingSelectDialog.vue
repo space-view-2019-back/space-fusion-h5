@@ -329,7 +329,6 @@ const getMeetingList = debounce(async () => {
     loading.value = true
     const query = {
       ...searchForm.value,
-      audioMeeting: true,
       startTime: '',
       endTime: '',
     } as any
