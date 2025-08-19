@@ -326,12 +326,12 @@ watch(
 <style scoped lang="scss">
 .statistics-table {
   background-color: var(--fill-dark);
-
   :deep(.vxe-cell) {
     height: auto !important;
   }
 
   :deep(.vxe-table--render-wrapper) {
+    color: var(--text-primary);
     background-color: var(--fill-dark);
 
     .vxe-header--column {

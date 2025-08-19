@@ -43,6 +43,24 @@
 
           <FormLabel
             v-if="appStore.isMobile"
+            label="开始时间"
+            pickerLabelClass="w-full"
+          >
+            <DatePicker
+              v-model="searchForm.endTime"
+              type="date"
+              class="mr-[32px] w-[220px]"
+              style="width: 300px"
+              :class="{ '!mr-0 !w-full': appStore.isMobile }"
+              value-format="YYYY-MM-DD"
+              format="YYYY-MM-DD"
+              pickerLabelClass="w-full"
+              clearable
+            />
+          </FormLabel>
+
+          <FormLabel
+            v-if="appStore.isMobile"
             label="结束时间"
             pickerLabelClass="w-full"
           >
@@ -60,24 +78,21 @@
           </FormLabel>
 
           <FormLabel
-            v-if="appStore.isMobile"
-            label="开始时间"
-            pickerLabelClass="w-full"
+            label="参会人员"
+            :pickerLabelClass="appStore.isMobile ? 'w-full' : ''"
           >
-            <DatePicker
-              v-model="searchForm.endTime"
-              type="date"
-              class="mr-[32px] w-[220px]"
-              style="width: 300px"
-              :class="{ '!mr-0 !w-full': appStore.isMobile }"
-              value-format="YYYY-MM-DD"
-              format="YYYY-MM-DD"
-              pickerLabelClass="w-full"
-              clearable
+            <UserSelectSearch
+              v-model="form.meetingJoinUserIdsList"
+              :options="MSStore.userSelect"
+              :isMobile="appStore.isMobile"
+              userDialogTitle="参会人员"
+              size="default"
+              :leftBorderRadius="false"
+              :Base="MSStore"
+              :className="appStore.isMobile ? '!w-full' : '!w-[200px]'"
             />
           </FormLabel>
-
-          <Cascader
+          <!-- <Cascader
             label="参会人员"
             v-if="!appStore.isMobile"
             v-model="searchForm.meetingJoinUserIdsList"
@@ -112,7 +127,7 @@
               clearable
               :max-collapse-tags="1"
             />
-          </FormLabel>
+          </FormLabel> -->
 
           <FormLabel label="会议状态">
             <SelectV2
@@ -244,6 +259,7 @@ import {
   Input,
   SelectV2,
   TreeSelect,
+  UserSelectSearch,
 } from '@monorepo/ui'
 
 import { joinMeetingRecordApi } from '@/api/oa-official-manage/aiMeeting'
@@ -295,7 +311,7 @@ const toggleExpand = () => {
 }
 
 // 搜索表单
-const form = {
+const form = ref({
   date: [
     dayjs().format('YYYY-MM-DD'),
     dayjs().add(1, 'month').format('YYYY-MM-DD'),
@@ -311,8 +327,8 @@ const form = {
   chargeDeptId: '',
   boss: false,
   whetherVideo: false, // 是否是视频会议
-}
-const searchForm = ref(cloneDeep(form))
+})
+const searchForm = ref(cloneDeep(form.value))
 
 // 监听搜索条件变化
 watch(
@@ -456,7 +472,7 @@ const audioId = ref<string>('')
 const openDialog = (id?: string) => {
   audioId.value = id || ''
   visible.value = true
-  searchForm.value = cloneDeep(form)
+  searchForm.value = cloneDeep(form.value)
   getMeetingList()
 }
 

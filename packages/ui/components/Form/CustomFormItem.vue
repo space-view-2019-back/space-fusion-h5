@@ -148,7 +148,14 @@
             {{ getSelectText() }}
           </Tag>
         </div>
-        <span v-if="!modelValue?.length">{{ emptyText }}</span>
+        <span
+          v-if="
+            (Array.isArray(modelValue) && !modelValue?.length) ||
+            (!Array.isArray(modelValue) && !modelValue)
+          "
+        >
+          {{ emptyText }}
+        </span>
       </div>
     </div>
 

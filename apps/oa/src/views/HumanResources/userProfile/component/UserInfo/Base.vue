@@ -45,7 +45,8 @@
             :userDialogTitle="`员工`"
             :inputFull="true"
             :leftBorderRadius="true"
-            class="!bg-(--user-select-bg)"
+            :disabled="Boolean(form.showType == 'edit')"
+            :class="form.showType == 'edit' ? '' : '!bg-(--user-select-bg)'"
           />
         </CustomFormItem>
       </div>
@@ -875,6 +876,7 @@ const form = ref({
 
   // 原有字段保留
   hireDate: '',
+  showType: 'add',
   _contractType: ContractType.CONTRACT_LABOR,
   employeeType: EmployeeType.FULL_TIME,
 })
@@ -1028,6 +1030,7 @@ const resetForm = () => {
 
     // 原有字段保留
     hireDate: '',
+    showType: 'add',
     _contractType: ContractType.CONTRACT_LABOR,
     employeeType: EmployeeType.FULL_TIME,
   }

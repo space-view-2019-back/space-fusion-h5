@@ -1,11 +1,14 @@
 <template>
   <div
     class="user-select-input user"
-    :class="{
-      leftBorder: leftBorderRadius,
-      small: size === 'small',
-      inputFull: inputFull,
-    }"
+    :class="[
+      {
+        leftBorder: leftBorderRadius,
+        small: size === 'small',
+        inputFull: inputFull,
+      },
+      className,
+    ]"
     @click="showLeaderSelectFun"
   >
     <span
@@ -23,7 +26,11 @@
         </span>
       </span>
     </span>
-    <span v-else class="placeholder-text" :class="{ small: size == 'small' }">
+    <span
+      v-else
+      class="placeholder-text inline-block w-full"
+      :class="{ small: size == 'small' }"
+    >
       请选择{{ userDialogTitle }}
     </span>
 
@@ -37,7 +44,7 @@
       :height="500"
       class="user-select-component"
       :options="options"
-      :is-mobile="false"
+      :is-mobile="isMobile"
       :model-value="modelValue"
       :show-confirm="true"
       :user-dialog-title="userDialogTitle"
@@ -65,12 +72,14 @@ const props = withDefaults(
     inputFull?: boolean // 是否全宽
     size?: 'small' | 'default'
     disabled?: boolean
+    className?: string
+    isMobile?: boolean
     // @ts-ignore
     Base: {
       // 在职 id 对应 name
       userNicknameMap: any
       // 包含离职 id 对应 name
-      userListAllMap: any
+      userListAllMap?: any
     }
     leftBorderRadius?: boolean // 配合 FormLabel 可设置为 false
   }>(),
@@ -82,6 +91,8 @@ const props = withDefaults(
     size: 'default',
     inputFull: false,
     disabled: false,
+    className: '',
+    isMobile: false,
   }
 )
 
@@ -131,7 +142,7 @@ const getTagUserList = (ownerIds: any) => {
       }
 
       //   包含离职
-      if (props.Base.userListAllMap[id]) {
+      if (props.Base.userListAllMap && props.Base.userListAllMap[id]) {
         return {
           name: props.Base.userListAllMap[id].nickname,
           type: 'warning',
@@ -160,7 +171,7 @@ const getTagUserList = (ownerIds: any) => {
       }
 
       // 包含离职
-      if (props.Base.userListAllMap[id]) {
+      if (props.Base.userListAllMap && props.Base.userListAllMap[id]) {
         return {
           name: props.Base.userListAllMap[id].nickname,
           type: 'warning',
@@ -191,7 +202,7 @@ const getTagUserList = (ownerIds: any) => {
     }
 
     // 包含离职
-    if (props.Base.userListAllMap[ownerIds]) {
+    if (props.Base.userListAllMap && props.Base.userListAllMap[ownerIds]) {
       return [
         {
           name: props.Base.userListAllMap[ownerIds].nickname,

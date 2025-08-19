@@ -758,6 +758,7 @@ const handleEdit = (row: any) => {
       joinCompanyDate: row.joinCompanyDate,
       contractType: row.contractType,
       _contractType: row._contractType,
+      showType: 'edit',
     }
   } else {
     data = {
@@ -767,6 +768,7 @@ const handleEdit = (row: any) => {
       nickname: row.nickname,
       parentId: row.parentId,
       buParentId: row.buParentId,
+      showType: 'edit',
     }
   }
   eventbus.$emit('editUserProfile', data)
@@ -929,16 +931,6 @@ const getWorkYears = (row: any) => {
 
 const currentUserId = ref('')
 const setParenType = ref<'1' | '2'>('1')
-const handleLeader = (row: any, type: '1' | '2') => {
-  setParenType.value = type
-  currentUserId.value = row.id
-  if (type === '1') {
-    leaderId.value = row.parentId
-  } else {
-    leaderId.value = row.buParentId
-  }
-  showLeaderSelect.value = true
-}
 
 const leaderId = ref('')
 

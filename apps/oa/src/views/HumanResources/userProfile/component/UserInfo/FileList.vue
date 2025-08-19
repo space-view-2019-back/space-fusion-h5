@@ -1,6 +1,6 @@
 <template>
   <div>
-    <div class="mt-[20px]">
+    <div class="mt-[20px] px-[20px]">
       <UploadList
         class="!p-[0px]"
         v-model:fileList="fileList"

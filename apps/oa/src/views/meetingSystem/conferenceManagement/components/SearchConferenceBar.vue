@@ -40,7 +40,7 @@
 
         <FormLabel
           v-if="appStore.isMobile"
-          label="开始时间"
+          label="开始时间1"
           pickerLabelClass="w-full"
           :pickerLabelTextClass="appStore.isMobile ? 'w-[100px]' : ''"
         >
@@ -59,7 +59,7 @@
 
         <FormLabel
           v-if="appStore.isMobile"
-          label="结束时间"
+          label="结束时间2"
           pickerLabelClass="w-full"
           :pickerLabelTextClass="appStore.isMobile ? 'w-[100px]' : ''"
         >
@@ -97,7 +97,24 @@
           />
         </FormLabel>
 
-        <Cascader
+        <FormLabel
+          label="参会人员"
+          :pickerLabelClass="appStore.isMobile ? 'w-full' : ''"
+          :pickerLabelTextClass="appStore.isMobile ? 'w-[100px]' : ''"
+        >
+          <UserSelectSearch
+            v-model="form.meetingJoinUserIdsList"
+            :options="MSStore.userSelect"
+            :isMobile="appStore.isMobile"
+            userDialogTitle="参会人员"
+            size="default"
+            :leftBorderRadius="false"
+            :Base="MSStore"
+            :className="appStore.isMobile ? '!w-full' : '!w-[200px]'"
+          />
+        </FormLabel>
+
+        <!-- <Cascader
           label="参会人员"
           v-if="!appStore.isMobile"
           v-model="form.meetingJoinUserIdsList"
@@ -138,7 +155,7 @@
             clearable
             :max-collapse-tags="1"
           />
-        </FormLabel>
+        </FormLabel> -->
 
         <FormLabel
           label="会议状态"
@@ -264,6 +281,7 @@ import {
   Input,
   SelectV2,
   TreeSelect,
+  UserSelectSearch,
 } from '@monorepo/ui'
 
 import { useAppStore } from '@/store'

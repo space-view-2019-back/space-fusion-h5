@@ -21,7 +21,7 @@
       <span
         class="mr-[8px] h-[8px] w-[8px] rounded-full bg-(--primary-color)"
       ></span>
-      基本身份信息
+      基本信息
     </div>
 
     <div class="mt-[12px] mb-[12px] flex flex-wrap justify-between">

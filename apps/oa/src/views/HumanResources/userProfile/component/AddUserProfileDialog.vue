@@ -5,7 +5,7 @@
       :showFullScreen="false"
       :isFullScreen="true"
       destroy-on-close
-      customClass="custom-honor-dialog"
+      customClass="custom-profile-dialog"
       @confirm="handleSubmit"
       append-to-body
     >
@@ -21,24 +21,72 @@
           <div class="mx-auto w-[930px]">
             <el-tabs v-model="activeTab" @tab-change="handleTabChange">
               <el-tab-pane label="基础信息" name="base" />
+              <el-tab-pane label="员工证书" name="certificate" />
+              <el-tab-pane label="荣誉档案" name="honor" />
+              <el-tab-pane label="合同管理" name="contract" />
               <el-tab-pane label="直属领导" name="leader" />
               <el-tab-pane label="附件" name="file" />
             </el-tabs>
           </div>
         </div>
 
-        <div class="h-[calc(100%-80px)] overflow-y-auto">
+        <div class="flex h-[calc(100%-80px)] overflow-y-auto">
           <div class="mx-auto w-[930px]" v-auto-animate>
+            <!-- 基本信息 -->
             <Base
               v-show="activeTab === 'base'"
               :currentUser="currentUser"
               @update-user="updateUserInfo"
               ref="baseRef"
             />
+            <!-- 证书 -->
+            <div v-show="activeTab === 'certificate'">
+              <div v-for="(item, index) in certificateList" :key="index">
+                <Certificate
+                  :currentUser="currentUser"
+                  :certificate="item"
+                  :disabled="type === 'edit'"
+                />
+              </div>
+
+              <div v-if="!certificateList.length" class="pt-[10vh] text-center">
+                暂无数据
+              </div>
+            </div>
+            <!-- 荣誉档案 -->
+            <div v-show="activeTab === 'honor'">
+              <div v-for="(item, index) in honorList" :key="index">
+                <Honor
+                  :currentUser="currentUser"
+                  :honor="item"
+                  :disabled="type === 'edit'"
+                />
+              </div>
+
+              <div v-if="!honorList.length" class="pt-[10vh] text-center">
+                暂无数据
+              </div>
+            </div>
+            <!-- 合同 -->
+            <div v-show="activeTab === 'contract'">
+              <div v-for="(item, index) in contractList" :key="index">
+                <Contract
+                  :currentUser="currentUser"
+                  :contract="item"
+                  :disabled="type === 'edit'"
+                />
+              </div>
+
+              <div v-if="!contractList.length" class="pt-[10vh] text-center">
+                暂无数据
+              </div>
+            </div>
+            <!-- 附件列表 -->
             <FileList
               v-show="activeTab === 'file'"
               :currentUser="currentUser"
             />
+            <!-- 直属领导 -->
             <Leader
               v-show="activeTab === 'leader'"
               :currentUser="currentUser"
@@ -58,18 +106,61 @@ import { ElMessage } from 'element-plus'
 import { BaseDialog } from '@monorepo/ui'
 
 import { saveOrUpdateUserExtApi } from '@/api/userProfile'
-import { userContractListApi } from '@/api/userProfile'
+import {
+  userAwardListPageApi,
+  userCertificateListApi,
+  userContractListApi,
+} from '@/api/userProfile'
 import { useUserStore } from '@/store/modules/user'
 import eventbus from '@/utils/eventbus'
 
 import Base from './UserInfo/Base.vue'
+import Certificate from './UserInfo/Certificate.vue'
+import Contract from './UserInfo/Contract.vue'
 import FileList from './UserInfo/FileList.vue'
+import Honor from './UserInfo/Honor.vue'
 import Leader from './UserInfo/Leader.vue'
 
 const activeTab = ref('base')
 
-const handleTabChange = (tab: any) => {
+const honorList = ref<any[]>([])
+const contractList = ref<any[]>([])
+const certificateList = ref<any[]>([])
+const handleTabChange = async (tab: any) => {
   activeTab.value = tab
+
+  if (tab === 'honor') {
+    const res = await userAwardListPageApi({
+      nickname: currentUser.value.nickname,
+      userId: currentUser.value.userId,
+    })
+
+    if (res.status) {
+      honorList.value = res.info.records
+    }
+  }
+
+  if (tab === 'contract') {
+    const res = await userContractListApi({
+      nickname: currentUser.value.nickname,
+      userId: currentUser.value.userId,
+    })
+
+    if (res.status) {
+      contractList.value = res.info.records
+    }
+  }
+
+  if (tab === 'certificate') {
+    const res = await userCertificateListApi({
+      nickname: currentUser.value.nickname,
+      userId: currentUser.value.userId,
+    })
+
+    if (res.status) {
+      certificateList.value = res.info.records
+    }
+  }
 }
 
 const container = ref<HTMLDivElement>()
@@ -175,14 +266,6 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped lang="scss">
-:deep(.classify-dialog) {
-  &.custom-dialog-full-screen {
-    .el-dialog {
-      border-radius: 0 !important;
-    }
-  }
-}
-
 :deep(.vxe-table--scroll-x-handle) {
   &::-webkit-scrollbar {
     width: 10px !important;
@@ -218,7 +301,13 @@ onBeforeUnmount(() => {
 </style>
 
 <style lang="scss">
-.custom-honor-dialog {
+.custom-profile-dialog {
+  &.custom-dialog-full-screen {
+    .el-dialog {
+      border-radius: 0 !important;
+    }
+  }
+
   .vxe-table--scroll-y-top-corner {
     display: none !important;
   }

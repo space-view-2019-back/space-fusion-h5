@@ -210,7 +210,7 @@
             <span>{{ getSelectedInfo() }}</span>
           </div>
         </div>
-        <Button type="primary" @click="_visible = false">确定</Button>
+        <Button type="primary" @click="confirm">确定</Button>
       </div>
 
       <Drawer
