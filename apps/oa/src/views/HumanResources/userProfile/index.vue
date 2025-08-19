@@ -3,25 +3,28 @@
     <Tabs v-model="activeTab" class="h-full" @tab-change="handleTabChange">
       <TabPane label="花名册" name="userProfile" class="h-full">
         <UserProfile
-          class="h-full p-[8px]"
+          class="h-full p-[8px] pt-0 pl-0"
           v-if="activeTab === 'userProfile'"
         />
       </TabPane>
 
       <TabPane label="荣誉档案" name="honor" class="h-full">
-        <Honor class="h-full p-[8px]" v-if="activeTab === 'honor'" />
+        <Honor class="h-full p-[8px] pt-0 pl-0" v-if="activeTab === 'honor'" />
       </TabPane>
 
       <TabPane label="员工证书" name="certificate" class="h-full">
         <Certificate
-          class="h-full p-[8px]"
+          class="h-full p-[8px] pt-0 pl-0"
           v-if="activeTab === 'certificate'"
         />
       </TabPane>
 
       <!-- 合同管理 -->
       <TabPane label="合同管理" name="contract" class="h-full">
-        <Contract class="h-full p-[8px]" v-if="activeTab === 'contract'" />
+        <Contract
+          class="h-full p-[8px] pt-0 pl-0"
+          v-if="activeTab === 'contract'"
+        />
       </TabPane>
     </Tabs>
   </div>
@@ -80,6 +83,7 @@ const getSourceList = async () => {
 const taskId = ref<any>('')
 const handleTabChange = () => {
   // TODO: Handle tab change if needed
+  User.setCurrentDept('')
 }
 
 /**

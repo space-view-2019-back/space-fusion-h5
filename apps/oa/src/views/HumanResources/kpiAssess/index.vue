@@ -39,6 +39,14 @@
       >
         <ExamineAssess class="h-full p-[12px]" v-if="activeTab === 'assess'" />
       </TabPane>
+      <TabPane
+        label="计划统计"
+        name="statistics"
+        class="h-full"
+        v-if="commentList.includes('statistics')"
+      >
+        <Statistics class="h-full p-[12px]" v-if="activeTab === 'statistics'" />
+      </TabPane>
     </Tabs>
   </div>
 </template>
@@ -63,6 +71,7 @@ import ExamineAssess from './components/ExamineAssess.vue'
 import ExaminePlan from './components/ExaminePlan.vue'
 import IndicatorLibrary from './components/IndicatorLibrary.vue'
 import Performance from './components/Performance.vue'
+import Statistics from './components/Statistics.vue'
 
 const KpiInd = useKpiIndStore()
 const permissionStore = usePermissionStore()
@@ -79,9 +88,9 @@ const getMenuList = async () => {
       menuList.value = e.resources.slice(1)
     }
   })
-  console.log(menuList.value, 'menuList.value')
 
   commentList.value = menuList.value.map((i) => i.path)
+  console.log(commentList.value, 'commentList.value__')
 }
 
 const handleTabChange = () => {

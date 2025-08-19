@@ -1,103 +1,249 @@
 <template>
   <div class="h-full" ref="userProfileContainer">
-    <div class="flex items-center justify-between">
-      <div class="flex items-center gap-[10px]">
-        <div class="flex items-center gap-[10px]">
-          <Button size="small" @click="addHonorDialogVisible = true">
-            <el-icon class="rotate-[48deg]"><CloseBold /></el-icon>
-            <span class="ml-[4px]">新增员工证书</span>
-          </Button>
-          <Input
-            v-model="search.name"
-            placeholder="筛选员工、证书名称"
-            size="small"
-            class="!w-[200px]"
-            :prefix-icon="Search"
-          />
+    <div class="flex">
+      <div class="w-[250px]">
+        <div
+          class="flex h-[56px] w-full items-center border-r border-b border-(--border-dark) pl-[12px] text-base"
+        >
+          组织架构
+        </div>
+        <DeptSelect :height="height - 40" class="w-[250px]" :disabled="true" />
+      </div>
+
+      <div class="flex-1 overflow-hidden">
+        <div
+          class="flex h-[56px] w-full items-center justify-between border-r border-b border-(--border-dark) pl-[4px] text-base"
+        >
+          <div class="pl-[12px]">证书列表</div>
+          <div>
+            <CustomTag
+              size="small"
+              customType="info"
+              class="mr-[8px] !h-[24px] cursor-pointer"
+              :padding="8"
+              @click="addHonorDialogVisible = true"
+            >
+              <span class="ml-[5px]">新增员工证书</span>
+            </CustomTag>
+
+            <CustomTag
+              size="small"
+              customType="info"
+              class="mr-[8px] !h-[24px] cursor-pointer"
+              :padding="8"
+              @click="handleBatchImport"
+            >
+              <span class="ml-[5px]">批量导入员工证书</span>
+            </CustomTag>
+            <CustomTag
+              size="small"
+              customType="info"
+              class="!h-[24px] cursor-pointer"
+              @click="handleExport"
+            >
+              <span class="ml-[5px]">导出</span>
+            </CustomTag>
+          </div>
+        </div>
+
+        <div class="w-full pl-[5px]">
+          <vxe-table
+            :data="list"
+            :height="height - 40"
+            :scroll-y="{ enabled: true, gt: 10 }"
+            :row-config="{ isHover: true }"
+            :merge-cells="mergeCells"
+            :loading="loading"
+            ref="Table"
+            align="center"
+            border="none"
+            show-overflow
+            :export-config="exportConfig"
+            :cell-class-name="cellClassName"
+            @cell-mouseenter="handleCellMouseEnter"
+            @cell-mouseleave="handleCellMouseLeave"
+            class="w-full"
+          >
+            <vxe-column field="customSeq" title="序号" width="50">
+              <template #default="{ row }">
+                <span>{{ getCustomSeq(row) }}</span>
+              </template>
+            </vxe-column>
+            <vxe-column
+              field="nickname"
+              title="姓名"
+              width="200"
+              :filters="nickNameOptions"
+              :filter-method="filterMethod"
+              :filter-recover-method="filterRecoverMethod"
+            >
+              <template #default="{ row }">
+                <div class="text-center">
+                  <CustomTag>{{ row.nickname }}</CustomTag>
+                </div>
+              </template>
+
+              <template #filter="{ $panel, column }">
+                <Input
+                  class="my-input"
+                  type="type"
+                  auto-focus
+                  v-for="(option, index) in column.filters"
+                  :key="index"
+                  v-model="option.data"
+                  @input="$panel.changeOption($event, !!option.data, option)"
+                  @keyup.enter="$panel.confirmFilter()"
+                  placeholder="按回车确认筛选"
+                />
+              </template>
+            </vxe-column>
+
+            <!-- pulldown -->
+            <vxe-column
+              field="certificateName"
+              title="证书名称"
+              width="150"
+              :filters="certificateNameOptions"
+              :filter-method="filterMethod"
+              :filter-recover-method="filterRecoverMethod"
+            >
+              <template #default="{ row }">
+                <div class="text-center">
+                  {{ row.certificateName }}
+                </div>
+              </template>
+              <template #filter="{ $panel, column }">
+                <Input
+                  class="my-input"
+                  type="type"
+                  auto-focus
+                  v-for="(option, index) in column.filters"
+                  :key="index"
+                  v-model="option.data"
+                  @input="$panel.changeOption($event, !!option.data, option)"
+                  @keyup.enter="$panel.confirmFilter()"
+                  placeholder="按回车确认筛选"
+                />
+              </template>
+            </vxe-column>
+            <vxe-column
+              field="certificateNo"
+              title="证书编号"
+              width="150"
+              :filters="certificateNoOptions"
+              :filter-method="filterMethod"
+              :filter-recover-method="filterRecoverMethod"
+            >
+              <template #filter="{ $panel, column }">
+                <Input
+                  class="my-input"
+                  type="type"
+                  auto-focus
+                  v-for="(option, index) in column.filters"
+                  :key="index"
+                  v-model="option.data"
+                  @input="$panel.changeOption($event, !!option.data, option)"
+                  @keyup.enter="$panel.confirmFilter()"
+                  placeholder="按回车确认筛选"
+                />
+              </template>
+            </vxe-column>
+            <vxe-column
+              field="type"
+              title="证书类别"
+              width="150"
+              :filters="CertificateTypeOptions"
+              :filter-multiple="false"
+            >
+              <template #default="{ row }">
+                <div class="text-center">
+                  {{ row._type }}
+                </div>
+              </template>
+            </vxe-column>
+            <vxe-column
+              field="issueOrg"
+              title="颁发机构"
+              width="150"
+              :filters="issueOrgOptions"
+              :filter-method="filterMethod"
+              :filter-recover-method="filterRecoverMethod"
+            >
+              <template #filter="{ $panel, column }">
+                <Input
+                  class="my-input"
+                  type="type"
+                  auto-focus
+                  v-for="(option, index) in column.filters"
+                  :key="index"
+                  v-model="option.data"
+                  @input="$panel.changeOption($event, !!option.data, option)"
+                  @keyup.enter="$panel.confirmFilter()"
+                  placeholder="按回车确认筛选"
+                />
+              </template>
+            </vxe-column>
+            <vxe-column field="issueDate" title="发证时间" width="150" />
+            <vxe-column field="expireDate" title="复审时间" align="left">
+              <template #default="{ row }">
+                <div class="flex items-center text-center">
+                  <div>{{ row.expireDate || '-' }}</div>
+                  <CustomTag
+                    v-if="row.whetherNeedReview"
+                    customType="success"
+                    class="ml-[8px]"
+                    :padding="8"
+                  >
+                    <span>需复审</span>
+                  </CustomTag>
+                </div>
+              </template>
+            </vxe-column>
+            <!-- <vxe-column field="sideType" title="外部类型" width="100">
+              <template #default="{ row }">
+                <div class="text-center">
+                  <CustomTag>内部</CustomTag>
+                </div>
+              </template>
+            </vxe-column> -->
+            <vxe-column field="description" title="证书描述" width="200" />
+            <!-- 操作 -->
+            <vxe-column field="operate" title="操作" width="100">
+              <template #default="{ row }">
+                <div>
+                  <Button
+                    type="info"
+                    size="small"
+                    text
+                    class="!p-[5px]"
+                    @click="handleEdit(row)"
+                  >
+                    <svg-icon
+                      icon-class="edit"
+                      size="22"
+                      color="var(--icon-primary)"
+                    />
+                  </Button>
+
+                  <Button
+                    type="info"
+                    size="small"
+                    text
+                    class="!ml-[5px] !p-[5px]"
+                    @click="handleDelete(row)"
+                  >
+                    <svg-icon
+                      icon-class="remove"
+                      size="22"
+                      color="var(--error-color)"
+                    />
+                  </Button>
+                </div>
+              </template>
+            </vxe-column>
+          </vxe-table>
         </div>
       </div>
-
-      <div class="flex items-center gap-[10px]">
-        <Button size="small" @click="handleBatchImport">
-          <div class="flex items-center">
-            <svg-icon icon-class="导入" size="14" color="var(--icon-primary)" />
-            <span class="ml-[6px]">批量导入</span>
-          </div>
-        </Button>
-
-        <vxe-toolbar ref="toolbarRef" size="small">
-          <template #tools>
-            <Button size="small" @click="handleExport">
-              <svg-icon
-                icon-class="导出"
-                size="12"
-                color="var(--icon-primary)"
-              />
-
-              <span class="ml-[6px]">导出</span>
-            </Button>
-          </template>
-        </vxe-toolbar>
-      </div>
-    </div>
-
-    <div class="mt-[12px]">
-      <vxe-table
-        :data="list"
-        :height="height - 40"
-        :scroll-y="{ enabled: true, gt: 10 }"
-        :row-config="{ isHover: true }"
-        ref="Table"
-        align="center"
-        border="none"
-        :export-config="exportConfig"
-        class="w-full"
-      >
-        <vxe-column type="seq" width="50" />
-        <vxe-column field="nickname" title="获奖人" />
-        <vxe-column field="certificateName" title="证书名称" />
-        <vxe-column field="issueOrg" title="颁发机构" />
-        <vxe-column field="issueDate" title="发证时间" />
-        <vxe-column field="expireDate" title="到期时间" />
-        <vxe-column field="certificateNo" title="证书编号" />
-        <vxe-column field="type" title="证书类别" />
-        <vxe-column field="description" title="证书描述" />
-        <vxe-column field="mobile" title="获奖人手机号" />
-        <!-- 操作 -->
-        <vxe-column field="operate" title="操作" width="100">
-          <template #default="{ row }">
-            <div>
-              <Button
-                type="info"
-                size="small"
-                text
-                class="!p-[5px]"
-                @click="handleEdit(row)"
-              >
-                <svg-icon
-                  icon-class="edit"
-                  size="22"
-                  color="var(--icon-primary)"
-                />
-              </Button>
-
-              <Button
-                type="info"
-                size="small"
-                text
-                class="!ml-[5px] !p-[5px]"
-                @click="handleDelete(row)"
-              >
-                <svg-icon
-                  icon-class="remove"
-                  size="22"
-                  color="var(--error-color)"
-                />
-              </Button>
-            </div>
-          </template>
-        </vxe-column>
-      </vxe-table>
     </div>
 
     <AddCertificateDialog
@@ -147,6 +293,7 @@ import {
 } from '@monorepo/ui'
 
 import Avatar from '@/components/Avatar.vue'
+import CustomTag from '@/components/CustomTag.vue'
 
 import { getUserListRES } from '@/api/sat-basic/types/UserModelTypes'
 import {
@@ -166,6 +313,7 @@ import eventbus from '@/utils/eventbus'
 import { CertificateTypeMap, CertificateTypeOptions } from '../enum/index'
 import AddCertificateDialog from './AddCertificateDialog.vue'
 import CertificateBatchImport from './CertificateBatchImport.vue'
+import DeptSelect from './DeptSelect.vue'
 
 const loading = ref(false)
 const search = reactive({
@@ -197,10 +345,105 @@ watch(
   }
 )
 const handleEdit = (row: any) => {
-  eventbus.$emit('editHonor', row)
+  eventbus.$emit('editCertificate', row)
 }
 
 const Table = ref()
+
+const cellClassName: VxeTablePropTypes.CellClassName<any> = ({
+  row,
+  column,
+}) => {
+  if (selectRowAll.value) {
+    if (row.nickname === hoverNickname.value) {
+      return 'merged-row-hover'
+    }
+  }
+
+  if (
+    row.nickname === hoverNickname.value &&
+    (column.field === 'nickname' || column.field === 'customSeq')
+  ) {
+    return 'merged-row-hover'
+  }
+
+  if (!row.whetherNeedReview) {
+    return
+  }
+
+  // expireDate
+  // 距离复审日期一个月  或者已过复审日期 则变黄色
+  if (
+    [
+      'certificateName',
+      'expireDate',
+      'type',
+      'issueOrg',
+      'issueDate',
+      'expireDate',
+      'sideType',
+      'certificateNo',
+      'description',
+      'operate',
+    ].includes(column.field)
+  ) {
+    const expireDate = new Date(row.expireDate)
+    const now = new Date()
+    const diffTime = expireDate.getTime() - now.getTime()
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24))
+    if (diffDays <= 30) {
+      return 'col-red'
+    }
+  }
+  return null
+}
+
+const hoverNickname = ref('')
+const selectRowAll = ref(false)
+const handleCellMouseEnter = (params: any) => {
+  const { row, column } = params
+  if (column.field === 'nickname' || column.field === 'customSeq') {
+    selectRowAll.value = true
+  } else {
+    selectRowAll.value = false
+  }
+  hoverNickname.value = row.nickname
+}
+
+const handleCellMouseLeave = () => {
+  selectRowAll.value = false
+  hoverNickname.value = ''
+}
+
+// 获取自定义序号
+const getCustomSeq = (row: any) => {
+  return customSeqMap.value.get(row.nickname) || 0
+}
+
+// 创建一个简单的输入框筛选
+const filterRecoverMethod: any = ({ option }: any) => {
+  // 如果是自定义筛选模板，当为点击确认时，该选项将被恢复为默认值
+  option.data = ''
+}
+const nickNameOptions = ref<any>([{ data: '' }])
+const certificateNameOptions = ref<any>([{ data: '' }])
+const certificateNoOptions = ref<any>([{ data: '' }])
+const issueOrgOptions = ref<any>([{ data: '' }])
+
+const filterMethod: any = ({ option, row, column }: any) => {
+  if (!option.data) {
+    return true
+  }
+
+  if (PinyinMatch.match(row[column.field], option.data)) {
+    return true
+  }
+
+  return false
+}
+watch([() => User.currentDept], () => {
+  getList()
+})
 
 watch(
   [() => app.containerSize.width],
@@ -235,18 +478,91 @@ const getList = async () => {
   loading.value = true
 
   try {
-    const res = await userCertificateListApi({})
+    const res = await userCertificateListApi({
+      deptIdList: User.currentDept ? [User.currentDept] : [],
+    })
     tableData.value = res.info.records.map((i: any) => {
       return {
         ...i,
-        type: CertificateTypeMap[i.type] || '-',
+        _type: CertificateTypeMap[i.type] || '-',
+        type: String(i.type),
+        deptId: search.name ? '' : User.currentDept,
       }
     })
+
+    // 计算合并单元格
+    calculateMergeCells()
   } catch (error) {
     console.log(error)
   } finally {
     loading.value = false
   }
+}
+
+/**
+ * 获取部门名称
+ */
+const getDeptName = (row: any) => {
+  const names = User.gteDeptName(row.deptPathList)
+  return names.join('/') || '-'
+}
+
+// 自定义序号映射
+const customSeqMap = ref<Map<string, number>>(new Map())
+
+// 合并单元格配置
+const mergeCells = ref<any[]>([])
+// 计算行合并的逻辑
+const calculateMergeCells = () => {
+  if (!tableData.value || tableData.value.length === 0) {
+    mergeCells.value = []
+    return
+  }
+
+  const mergeConfig: any[] = []
+  const nicknameGroups = new Map()
+  const seenNicknames = new Set()
+  let customSeqCounter = 1
+
+  // 按nickname分组，记录每组的起始索引和数量
+  tableData.value.forEach((item, index) => {
+    const nickname = item.nickname
+
+    // 为每个唯一的nickname分配序号
+    if (!seenNicknames.has(nickname)) {
+      customSeqMap.value.set(nickname, customSeqCounter++)
+      seenNicknames.add(nickname)
+    }
+
+    if (!nicknameGroups.has(nickname)) {
+      nicknameGroups.set(nickname, { startIndex: index, count: 1 })
+    } else {
+      nicknameGroups.get(nickname).count++
+    }
+  })
+
+  // 为每个分组创建合并配置
+  nicknameGroups.forEach((group) => {
+    if (group.count > 1) {
+      // 合并序号列
+      mergeConfig.push({
+        row: group.startIndex,
+        col: 0, // 序号列索引
+        rowspan: group.count,
+        colspan: 1,
+      })
+
+      // 合并获奖人列
+      mergeConfig.push({
+        row: group.startIndex,
+        col: 1, // nickname列索引
+        rowspan: group.count,
+        colspan: 1,
+      })
+    }
+  })
+
+  mergeCells.value = mergeConfig
 }
 
 const confirmDialogVisible = ref(false)
@@ -302,11 +618,20 @@ const handleExport = () => {
 <style scoped lang="scss">
 :deep(.vxe-table--render-wrapper) {
   background-color: var(--fill-dark);
+  color: var(--text-primary);
+
+  .vxe-filter--btn {
+    font-size: 12px !important;
+  }
+  .vxe-table--header-wrapper {
+    background-color: transparent !important;
+  }
   .vxe-header--column {
-    background-color: var(--info-color);
+    background-color: transparent !important;
+    border-bottom: 1px solid var(--border-dark);
   }
   .vxe-table--header-inner-wrapper {
-    background-color: var(--info-color);
+    background-color: transparent !important;
   }
   .vxe-table--body-inner-wrapper {
     background-color: var(--fill-dark);
@@ -314,5 +639,18 @@ const handleExport = () => {
   .vxe-table--scroll-y-virtual {
     display: none;
   }
+
+  .row--hover {
+    background: var(--fill-light);
+  }
+
+  .merged-row-hover {
+    background: var(--fill-light) !important;
+  }
+}
+
+::v-deep(.col-red) {
+  background-color: var(--color-warning-9);
+  color: var(--text-primary);
 }
 </style>

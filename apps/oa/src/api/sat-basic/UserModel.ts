@@ -107,6 +107,13 @@ export const getUserList = (data: getUserListQuery) => {
   return axios.postJson<getUserListRES[]>(`/space-fusion-basic/user/list`, data)
 }
 
+export const getUserListV2 = (data: getUserListQuery) => {
+  return axios.postJson<getUserListRES[]>(
+    `/space-fusion-basic/user/rosterList`,
+    data
+  )
+}
+
 /**
  * 获取用户下拉列表
  */

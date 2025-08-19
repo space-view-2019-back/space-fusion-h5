@@ -14,6 +14,7 @@ import '@monorepo/styles'
 import IconsPlugin from '@monorepo/svgIcon'
 
 import setupPlugins from '@/plugins'
+import '@/styles/index.scss'
 
 import App from './App.vue'
 

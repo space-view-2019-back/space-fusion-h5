@@ -745,11 +745,7 @@ const searchInOptions = (items: any, term: any): any => {
   let results = []
 
   for (const item of items) {
-    if (
-      // item.label.toLowerCase().includes(term.toLowerCase()) &&
-      PinyinMatch.match(item.label, term) &&
-      !item.children
-    ) {
+    if (PinyinMatch.match(item.label, term) && !item.children) {
       results.push(item)
     }
 
@@ -759,7 +755,13 @@ const searchInOptions = (items: any, term: any): any => {
     }
   }
 
-  return results
+  // 基于 value 字段去重
+  const uniqueResults = new Map()
+  results.forEach((item) => {
+    uniqueResults.set(item.value, item)
+  })
+
+  return Array.from(uniqueResults.values())
 }
 
 // 处理搜索
@@ -769,6 +771,8 @@ const handleSearch = () => {
     searchResults.value = []
   } else {
     const results = searchInOptions(testOptions.value, searchValue.value)
+    console.log(results, 'results')
+
     searchResults.value = results
     isSearching.value = true
   }

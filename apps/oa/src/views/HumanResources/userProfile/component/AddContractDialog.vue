@@ -2,8 +2,8 @@
   <div>
     <BaseDialog
       v-model:visible="_visible"
-      :showFullScreen="true"
-      :isFullScreen="false"
+      :showFullScreen="false"
+      :isFullScreen="true"
       destroy-on-close
       customClass="custom-honor-dialog"
       @confirm="handleSubmit"
@@ -16,7 +16,16 @@
         </div>
       </template>
       <div class="mt-[12px] h-[calc(100%-20px)]" ref="container">
-        <div class="mt-[12px]">
+        <div class="mx-auto w-[930px]" v-auto-animate>
+          <div
+            class="mt-[38px] mb-[12px] flex items-center border-b border-(--border-dark) pb-[22px] font-bold text-(--text-primary)"
+          >
+            <span
+              class="mr-[8px] h-[8px] w-[8px] rounded-full bg-(--primary-color)"
+            ></span>
+            基本信息
+          </div>
+
           <Form
             ref="formRef"
             :model="form"
@@ -26,78 +35,190 @@
             v-auto-animate
             :autoItemWidth="true"
             require-asterisk-position="left"
-            class="h-full pl-[20px]"
+            class="h-full"
           >
-            <CustomFormItem
-              v-model="form.userId"
-              showType="dialog"
-              prop="userId"
-              form-type="userSelect"
-              label="员工"
-              placeholder="请选择员工"
-              required
-              :options="Profile.userSelect"
-              :userNicknameMap="Profile.userNicknameMap"
-            />
-            <CustomFormItem
-              v-model="form.companyName"
-              showType="dialog"
-              prop="companyName"
-              form-type="input"
-              label="合作公司"
-              placeholder="请输入合作公司"
-              required
-            />
-            <CustomFormItem
-              v-model="form.contractType"
-              showType="dialog"
-              prop="contractType"
-              form-type="select"
-              label="合同类型"
-              placeholder="请选择合同类型"
-              :options="ContractTypeOptions"
-            />
-            <CustomFormItem
-              v-model="form.startDate"
-              showType="dialog"
-              prop="startDate"
-              form-type="datePicker"
-              label="合同开始时间"
-              placeholder="请选择合同开始时间"
-            />
-            <CustomFormItem
-              v-model="form.endDate"
-              showType="dialog"
-              prop="endDate"
-              form-type="datePicker"
-              label="合同结束时间"
-              placeholder="请选择结束时间"
-            />
-            <CustomFormItem
-              v-model="form.signDate"
-              showType="dialog"
-              prop="signDate"
-              form-type="datePicker"
-              label="合同签订时间"
-              placeholder="请选择签订时间"
-            />
-            <CustomFormItem
-              v-model="form.terminationDate"
-              showType="dialog"
-              prop="terminationDate"
-              form-type="datePicker"
-              label="合同终止时间"
-              placeholder="请选择终止时间"
-            />
-            <CustomFormItem
+            <div class="mt-[12px] mb-[12px] flex flex-wrap justify-between">
+              <div :class="fromClass">
+                <CustomFormItem
+                  v-model="form.userId"
+                  showType="dialog"
+                  prop="userId"
+                  form-type=""
+                  class="!mb-0"
+                  label="姓名"
+                  required
+                  placeholder="请输入姓名"
+                  label-position="top"
+                  :inputFullWidth="true"
+                >
+                  <UserSelectSearch
+                    v-model="form.userId"
+                    :options="Profile.userSelect"
+                    :Base="{
+                      ...Profile,
+                      userListAllMap: Profile.userNicknameMap,
+                    }"
+                    :userDialogTitle="`员工`"
+                    :inputFull="true"
+                    :leftBorderRadius="true"
+                    :class="!form.id ? '!bg-(--user-select-bg)' : ''"
+                  />
+                </CustomFormItem>
+              </div>
+
+              <div :class="fromClass">
+                <CustomFormItem
+                  v-model="form.companyName"
+                  showType="dialog"
+                  prop="companyName"
+                  form-type="input"
+                  label="合同公司"
+                  allow-create
+                  filterable
+                  placeholder="请输入合同公司"
+                  label-position="top"
+                  :inputFullWidth="true"
+                />
+              </div>
+
+              <div :class="fromClass">
+                <CustomFormItem
+                  v-model="form.contractNo"
+                  showType="dialog"
+                  prop="contractNo"
+                  form-type="input"
+                  label="合同编号"
+                  allow-create
+                  filterable
+                  placeholder="请输入合同编号"
+                  label-position="top"
+                  :inputFullWidth="true"
+                />
+              </div>
+
+              <div :class="fromClass">
+                <CustomFormItem
+                  v-model="form.contractType"
+                  showType="dialog"
+                  prop="contractType"
+                  form-type="select"
+                  label="合同类型"
+                  placeholder="请选择合同类型"
+                  :options="ContractTypeOptions"
+                  label-position="top"
+                  :inputFullWidth="true"
+                />
+              </div>
+
+              <div :class="fromClass">
+                <CustomFormItem
+                  v-model="form.startDate"
+                  showType="dialog"
+                  prop="startDate"
+                  form-type="datePicker"
+                  label="合同开始时间"
+                  placeholder="请选择合同开始时间"
+                  label-position="top"
+                  :inputFullWidth="true"
+                />
+              </div>
+
+              <div :class="fromClass">
+                <CustomFormItem
+                  v-model="form.endDate"
+                  showType="dialog"
+                  prop="endDate"
+                  form-type="datePicker"
+                  label="合同结束时间"
+                  placeholder="请选择结束时间"
+                  label-position="top"
+                  :inputFullWidth="true"
+                />
+              </div>
+
+              <div :class="fromClass">
+                <CustomFormItem
+                  v-model="form.signDate"
+                  showType="dialog"
+                  prop="signDate"
+                  form-type="datePicker"
+                  label="合同签订时间"
+                  placeholder="请选择签订时间"
+                  label-position="top"
+                  :inputFullWidth="true"
+                />
+              </div>
+
+              <div :class="fromClass">
+                <CustomFormItem
+                  v-model="form.terminationDate"
+                  showType="dialog"
+                  prop="terminationDate"
+                  form-type="datePicker"
+                  label="合同终止时间"
+                  placeholder="请选择终止时间"
+                  label-position="top"
+                  :inputFullWidth="true"
+                />
+              </div>
+
+              <div :class="fromClass">
+                <div class="flex h-full w-full items-center justify-between">
+                  <CustomFormItem
+                    v-model="form.whetherOpenEnded"
+                    showType="dialog"
+                    filterable
+                    prop="whetherOpenEnded"
+                    required
+                    form-type="switch"
+                    class="w-full"
+                    label="是否无固定期限"
+                    allow-create
+                    :inputFullWidth="true"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <!-- <CustomFormItem
               v-model="form.contractNo"
               showType="dialog"
               prop="contractNo"
               form-type="input"
               label="合同编号"
               placeholder="请输入合同编号"
-            />
+            /> -->
           </Form>
+
+          <!-- <div
+            class="mt-[38px] mb-[12px] border-b border-(--border-dark) pb-[22px]"
+          >
+            <div class="font-bold text-(--text-primary)">
+              <span
+                class="mr-[8px] inline-block h-[8px] w-[8px] rounded-full bg-(--primary-color)"
+              ></span>
+              历史操作
+            </div>
+
+            <div class="mt-[8px] pl-[20px] text-(--text-regular)">
+              查看历史操作合同记录
+            </div>
+          </div>
+
+          <div class="history-table">
+            <vxe-table
+              :data="tableData"
+              :row-config="{ isHover: true }"
+              align="center"
+              border="none"
+              height="300"
+            >
+              <vxe-column type="seq" width="70"></vxe-column>
+              <vxe-column field="name" title="Name"></vxe-column>
+              <vxe-column field="sex" title="Sex"></vxe-column>
+              <vxe-column field="age" title="Age"></vxe-column>
+            </vxe-table>
+          </div> -->
         </div>
       </div>
     </BaseDialog>
@@ -120,9 +241,17 @@ import {
 import { ElLoading, ElMessage } from 'element-plus'
 import type { FormInstance } from 'element-plus'
 
-import { BaseDialog, Button, CustomFormItem, Form, Input } from '@monorepo/ui'
+import {
+  BaseDialog,
+  Button,
+  CustomFormItem,
+  Form,
+  Input,
+  UserSelectSearch,
+} from '@monorepo/ui'
 
 import { userContractSaveApi } from '@/api/userProfile'
+import { useAppStore } from '@/store'
 import { useProfileStore } from '@/store/modules/profile'
 import { useUserStore } from '@/store/modules/user'
 import eventbus from '@/utils/eventbus'
@@ -170,9 +299,11 @@ const form = ref({
   signDate: '', // 签订时间
   terminationDate: '', // 终止时间
   contractNo: '', // 合同编号
+  whetherOpenEnded: false, // 是否无固定期限
 })
 
 const rules = ref({
+  userId: [{ required: true, message: '请选择员工', trigger: 'blur' }],
   companyName: [{ required: true, message: '请输入合作公司', trigger: 'blur' }],
   contractType: [
     { required: true, message: '请选择合同类型', trigger: 'blur' },
@@ -182,6 +313,15 @@ const rules = ref({
 })
 
 const formRef = ref<FormInstance>()
+
+const appStore = useAppStore()
+const fromClass = computed(() => {
+  if (appStore.isMobile) {
+    return 'w-full'
+  }
+
+  return 'w-[calc(50%-12px)] mb-[12px]'
+})
 
 const resetForm = () => {
   form.value = {
@@ -194,6 +334,7 @@ const resetForm = () => {
     signDate: '', // 签订时间
     terminationDate: '', // 终止时间
     contractNo: '', // 合同编号
+    whetherOpenEnded: false, // 是否无固定期限
   }
 }
 
@@ -335,6 +476,65 @@ onBeforeUnmount(() => {
   }
   .vxe-table--scroll-y-virtual {
     display: none;
+  }
+}
+
+.history-table {
+  padding: 24px 24px;
+
+  background:
+    radial-gradient(circle at 6px 6px, var(--border-dark) 2px, transparent 2px)
+      repeat-x 0 0 / 9px 12px,
+    radial-gradient(
+        circle at 6px 6px,
+        var(--border-dark) 2px,
+        transparent 2.1px
+      )
+      repeat-x 0 100% / 12px 12px,
+    radial-gradient(
+        circle at 6px 6px,
+        var(--border-dark) 2px,
+        transparent 2.1px
+      )
+      repeat-y 0 0 / 9px 12px,
+    radial-gradient(
+        circle at 6px 6px,
+        var(--border-dark) 2px,
+        transparent 2.1px
+      )
+      repeat-y 100% 0 / 10px 12px;
+  background-color: transparent;
+
+  :deep(.vxe-table--render-wrapper) {
+    background-color: transparent !important;
+    color: var(--text-primary);
+    border: 1px solid var(--border-dark);
+    border-radius: 12px !important;
+    overflow: hidden;
+
+    .vxe-filter--btn {
+      font-size: 12px !important;
+    }
+    .vxe-table--header-wrapper {
+      background-color: transparent !important;
+    }
+    .vxe-header--column,
+    .vxe-table--body {
+      background-color: transparent !important;
+    }
+    .vxe-table--header-inner-wrapper {
+      background-color: transparent !important;
+    }
+    .vxe-table--body-inner-wrapper {
+      background-color: transparent !important;
+    }
+    .vxe-table--scroll-y-virtual {
+      display: none;
+    }
+
+    .row--hover {
+      background: var(--fill-light);
+    }
   }
 }
 </style>

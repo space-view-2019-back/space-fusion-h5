@@ -679,5 +679,21 @@ const getSelectText = (item?: any) => {
       }
     }
   }
+
+  :deep(.el-form-item__label) {
+    padding-left: 10px !important;
+
+    &::before {
+      top: 7px !important;
+      left: 0 !important;
+      font-size: 16px;
+    }
+  }
+
+  &.el-form-item--label-top {
+    :deep(.el-form-item__label) {
+      margin-bottom: 16px !important;
+    }
+  }
 }
 </style>

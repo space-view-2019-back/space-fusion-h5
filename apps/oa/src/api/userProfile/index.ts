@@ -192,7 +192,6 @@ export const userContractDeleteApi = (id: string | number) => {
 }
 
 //  ------------------------------- 用户扩展管理控制器 -------------------------------
-
 export interface UserProfileSaveApi {
   id?: number | string
   userId: number | string
@@ -212,6 +211,21 @@ export const userLeaderIdApi = (data: {
   buParentId?: string
 }) => {
   return axios.postJson('/space-fusion-basic/userExt/updateParentId', data)
+}
+
+// 批量导入用户扩展信息Excel并保存到数据库
+export const userProfileBatchImportApi = (file: any) => {
+  const formData = new FormData()
+  formData.append('file', file)
+
+  return axios.postFile<any>(
+    '/space-fusion-basic/userExt/importExcel',
+    formData
+  )
+}
+
+export const userProfileBatchImportTemplateApi = () => {
+  return axios.postJson<any>('/space-fusion-basic/userExt/templateDownload', {})
 }
 
 /**
@@ -253,4 +267,9 @@ export const userContractBatchImportTemplateApi = () => {
     '/space-fusion-basic/userContract/templateDownload',
     {}
   )
+}
+
+// 新增或编辑用户扩展数据
+export const saveOrUpdateUserExtApi = (data: any) => {
+  return axios.postJson<any>('/space-fusion-basic/userExt/saveOrUpdate', data)
 }

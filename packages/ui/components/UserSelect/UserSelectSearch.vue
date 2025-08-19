@@ -23,9 +23,11 @@
         </span>
       </span>
     </span>
-    <span v-else class="placeholder-text">请选择{{ userDialogTitle }}</span>
+    <span v-else class="placeholder-text" :class="{ small: size == 'small' }">
+      请选择{{ userDialogTitle }}
+    </span>
 
-    <div class="cancel-icon" @click.stop="clearLeader">
+    <div class="cancel-icon" @click.stop="clearLeader" v-if="!disabled">
       <el-icon :size="8" class="cancel-svg"><Close /></el-icon>
     </div>
 
@@ -39,6 +41,7 @@
       :model-value="modelValue"
       :show-confirm="true"
       :user-dialog-title="userDialogTitle"
+      :disabled="disabled"
       @confirm="handleLeaderConfirm"
     />
   </div>
@@ -61,6 +64,8 @@ const props = withDefaults(
     userDialogTitle?: string // 比如 项目经理
     inputFull?: boolean // 是否全宽
     size?: 'small' | 'default'
+    disabled?: boolean
+    // @ts-ignore
     Base: {
       // 在职 id 对应 name
       userNicknameMap: any
@@ -76,6 +81,7 @@ const props = withDefaults(
     leftBorderRadius: true,
     size: 'default',
     inputFull: false,
+    disabled: false,
   }
 )
 
@@ -290,6 +296,11 @@ watch(
 
 .placeholder-text {
   color: var(--text-placeholder);
+  font-size: 14px;
+
+  &.small {
+    font-size: 12px;
+  }
 }
 
 .cancel-icon {
