@@ -117,8 +117,7 @@ import {
   QueryHistoryTelemetryTable,
   queryHistoryTelemetryTableApi,
 } from '@/api/sat-telemetry/TelemetryFrameModel'
-import { useAppStore } from '@/store/modules/app'
-import { useDataQueryStore } from '@/store/modules/dataQuery'
+import { useAppStore, useDataQueryStore } from '@/store'
 import { duration } from '@/utils/dateUtils'
 import Bus from '@/utils/eventbus'
 import { intervalFun } from '@/utils/globalFunction'
