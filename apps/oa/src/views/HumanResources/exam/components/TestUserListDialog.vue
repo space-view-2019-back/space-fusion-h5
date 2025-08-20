@@ -275,7 +275,8 @@ const getDeptName = (deptId: string) => {
 }
 
 const handleSendDD = async (row: any) => {
-  const res = await sendDDApi(examTask.value.id, [row.userId])
+  console.log(row, '---row---')
+  const res = await sendDDApi(examTask.value.id || row.examTaskId, [row.userId])
   if (res.status) {
     ElMessage.success(`已提醒 ${row.nickname} 补考`)
   }

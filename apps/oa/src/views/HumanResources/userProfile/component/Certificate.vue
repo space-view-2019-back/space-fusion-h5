@@ -22,6 +22,7 @@
               class="mr-[8px] !h-[24px] cursor-pointer"
               :padding="8"
               @click="addHonorDialogVisible = true"
+              v-auth="['新增证书', route]"
             >
               <span class="ml-[5px]">新增员工证书</span>
             </CustomTag>
@@ -32,6 +33,7 @@
               class="mr-[8px] !h-[24px] cursor-pointer"
               :padding="8"
               @click="handleBatchImport"
+              v-auth="['新增证书', route]"
             >
               <span class="ml-[5px]">批量导入员工证书</span>
             </CustomTag>
@@ -217,6 +219,7 @@
                     text
                     class="!p-[5px]"
                     @click="handleEdit(row)"
+                    v-auth="['新增证书', route]"
                   >
                     <svg-icon
                       icon-class="edit"
@@ -231,6 +234,7 @@
                     text
                     class="!ml-[5px] !p-[5px]"
                     @click="handleDelete(row)"
+                    v-auth="['删除', route]"
                   >
                     <svg-icon
                       icon-class="remove"
@@ -283,6 +287,8 @@ import type { VxeTableInstance, VxeTablePropTypes } from 'vxe-table'
 
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 
+import { useRoute } from 'vue-router'
+
 import { ElMessage } from 'element-plus'
 
 import { SvgIcon } from '@monorepo/svgIcon'
@@ -313,6 +319,8 @@ import { CertificateTypeMap, CertificateTypeOptions } from '../enum/index'
 import AddCertificateDialog from './AddCertificateDialog.vue'
 import CertificateBatchImport from './CertificateBatchImport.vue'
 import DeptSelect from './DeptSelect.vue'
+
+const route = useRoute()
 
 const loading = ref(false)
 const search = reactive({

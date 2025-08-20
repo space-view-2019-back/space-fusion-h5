@@ -2,7 +2,11 @@
   <div ref="questionBankContainer">
     <div class="flex items-center justify-between">
       <div class="flex items-center gap-[10px]">
-        <Button size="small" @click="addIndicatorDialogVisible = true">
+        <Button
+          size="small"
+          @click="addIndicatorDialogVisible = true"
+          v-auth="['新增指标', route]"
+        >
           <el-icon class="rotate-[48deg]"><CloseBold /></el-icon>
           <span class="ml-[4px]">新增指标</span>
         </Button>
@@ -41,7 +45,11 @@
         </div>
       </div>
       <div>
-        <Button size="small" @click="classifyDialogVisible = true">
+        <Button
+          size="small"
+          @click="classifyDialogVisible = true"
+          v-auth="['指标分类', route]"
+        >
           <el-icon><Setting /></el-icon>
           <span class="ml-[4px]">指标分类设置</span>
         </Button>
@@ -124,6 +132,7 @@
                 text
                 class="!p-[5px]"
                 @click="handleEdit(row)"
+                v-auth="['新增指标', route]"
               >
                 <svg-icon
                   icon-class="edit"
@@ -139,6 +148,7 @@
                 :active-value="1"
                 :inactive-value="0"
                 @change="handleSwitchStatus(row)"
+                v-auth="['指标状态切换', route]"
               />
 
               <Button
@@ -147,6 +157,7 @@
                 text
                 class="!p-[5px]"
                 @click="handleDelete(row)"
+                v-auth="['指标删除', route]"
               >
                 <svg-icon
                   icon-class="remove"
@@ -187,6 +198,8 @@ import PinyinMatch from 'pinyin-match'
 
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
+import { useRoute } from 'vue-router'
+
 import { ElMessage } from 'element-plus'
 
 import { SvgIcon } from '@monorepo/svgIcon'
@@ -213,6 +226,7 @@ import ClassifyDialog from './ClassifyDialog.vue'
 import IndicatorDialog from './IndicatorDialog.vue'
 
 const KpiInd = useKpiIndStore()
+const route = useRoute()
 
 const name = ref('')
 const select = ref('')

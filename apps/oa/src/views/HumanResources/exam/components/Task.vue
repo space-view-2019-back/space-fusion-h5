@@ -102,6 +102,7 @@
                 class="!p-[5px]"
                 @click="handlePush(row)"
                 v-if="getTaskStatus(row) == 2"
+                v-auth="['考试', route]"
                 v-tooltip="'去考试'"
               >
                 <el-icon size="18" color="var(--icon-primary)">
@@ -116,6 +117,7 @@
                 class="!p-[5px]"
                 @click="handlePush(row)"
                 v-if="getTaskStatus(row) == 5"
+                v-auth="['考试', route]"
                 v-tooltip="'继续考试'"
               >
                 <SvgIcon
@@ -131,6 +133,7 @@
                 text
                 class="!p-[5px]"
                 @click="handlePush(row)"
+                v-auth="['考试', route]"
                 v-tooltip="'补考'"
                 v-if="getTaskStatus(row) == 3"
               >
@@ -185,6 +188,8 @@ import PinyinMatch from 'pinyin-match'
 
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
+import { useRoute } from 'vue-router'
+
 import { ElMessage } from 'element-plus'
 
 import { SvgIcon } from '@monorepo/svgIcon'
@@ -224,6 +229,7 @@ import TestDialog from './TestDialog.vue'
 import TestUserListDialog from './TestUserListDialog.vue'
 
 const Exam = useExamStore()
+const route = useRoute()
 
 const testDialogVisible = ref(false)
 const answerStatDialogVisible = ref(false)

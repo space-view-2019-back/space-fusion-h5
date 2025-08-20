@@ -540,5 +540,6 @@ onUnmounted(() => {
   flex: 1;
   border-radius: 0 0 1rem 1rem;
   padding: 0.75rem 0 0 0;
+  overflow: hidden;
 }
 </style>

@@ -2,7 +2,11 @@
   <div ref="questionBankContainer">
     <div class="flex items-center justify-between">
       <div class="flex w-full items-center gap-[10px]">
-        <Button size="small" @click="addIndicatorDialogVisible = true">
+        <Button
+          size="small"
+          @click="addIndicatorDialogVisible = true"
+          v-auth="['新增指标模板', route]"
+        >
           <el-icon class="rotate-[48deg]"><CloseBold /></el-icon>
           <span class="ml-[4px]">新增指标模版</span>
         </Button>
@@ -89,6 +93,7 @@
                 text
                 class="!p-[5px]"
                 @click="handleEdit(row)"
+                v-auth="['新增指标模板', route]"
               >
                 <svg-icon
                   icon-class="edit"
@@ -103,6 +108,7 @@
                 text
                 class="!p-[5px]"
                 @click="handleDelete(row)"
+                v-auth="['删除', route]"
               >
                 <svg-icon
                   icon-class="remove"
@@ -141,6 +147,8 @@ import PinyinMatch from 'pinyin-match'
 
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
+import { useRoute } from 'vue-router'
+
 import { ElMessage } from 'element-plus'
 
 import { SvgIcon } from '@monorepo/svgIcon'
@@ -162,6 +170,8 @@ import eventbus from '@/utils/eventbus'
 
 import { scoringMethodEnum } from '../hooks/enum'
 import PerformanceMouldDialog from './PerformanceMouldDialog.vue'
+
+const route = useRoute()
 
 const Exam = useExamStore()
 const User = useUserStore()

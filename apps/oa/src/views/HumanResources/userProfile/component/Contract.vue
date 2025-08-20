@@ -22,6 +22,7 @@
               :padding="8"
               class="mr-[8px] cursor-pointer"
               @click="handAddContract"
+              v-auth="['新增合同', route]"
             >
               <span class="ml-[5px]">新增合同</span>
             </CustomTag>
@@ -30,6 +31,7 @@
               customType="info"
               class="mr-[8px] cursor-pointer"
               @click="handleBatchImport"
+              v-auth="['新增合同', route]"
             >
               <span class="ml-[6px]">批量导入</span>
             </CustomTag>
@@ -148,6 +150,7 @@
                       icon-class="edit"
                       size="22"
                       color="var(--icon-primary)"
+                      v-auth="['新增合同', route]"
                     />
                   </Button>
 
@@ -157,6 +160,7 @@
                     text
                     class="!ml-[5px] !p-[5px]"
                     @click="handleDelete(row)"
+                    v-auth="['删除合同', route]"
                   >
                     <svg-icon
                       icon-class="remove"
@@ -203,6 +207,8 @@ import type { VxeTablePropTypes } from 'vxe-table'
 
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 
+import { useRoute } from 'vue-router'
+
 import { ElMessage } from 'element-plus'
 
 import { SvgIcon } from '@monorepo/svgIcon'
@@ -242,6 +248,7 @@ const { height } = useElementSize(userProfileContainer)
 
 const app = useAppStore()
 const User = useUserStore()
+const route = useRoute()
 
 const list = computed(() => {
   return tableData.value.filter((item: any) => {
