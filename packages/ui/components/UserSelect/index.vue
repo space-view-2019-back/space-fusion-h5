@@ -917,8 +917,6 @@ const loadOptions = async () => {
   try {
     // 这里假设我们已经有了options数据
     const optionsData = props.options
-    console.log(optionsData, 'optionsData')
-
     testOptions.value = optionsData
     currentLevel.value = optionsData
   } catch (error) {

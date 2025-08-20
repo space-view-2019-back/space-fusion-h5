@@ -131,7 +131,6 @@ const handleConfirm = async () => {
   }
 
   const res = await userCertificateBatchImportApi(fileList.value[0].raw)
-  console.log(res)
   if (res.status) {
     ElMessage.success('导入成功')
     _visible.value = false

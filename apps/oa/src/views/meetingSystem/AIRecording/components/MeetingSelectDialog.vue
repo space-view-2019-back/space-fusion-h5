@@ -82,7 +82,7 @@
             :pickerLabelClass="appStore.isMobile ? 'w-full' : ''"
           >
             <UserSelectSearch
-              v-model="form.meetingJoinUserIdsList"
+              v-model="searchForm.meetingJoinUserIdsList"
               :options="MSStore.userSelect"
               :isMobile="appStore.isMobile"
               userDialogTitle="参会人员"

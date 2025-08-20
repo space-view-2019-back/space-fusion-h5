@@ -212,7 +212,6 @@
       form-type="userSelect"
       label="协作人员"
       placeholder="请选择"
-      required
       showType="dialog"
       :isMobile="appStore.isMobile"
       :disabled="type == 'update' || showType == 'h5'"
@@ -757,6 +756,7 @@ const rules: any = {
   whetherInSecret: [{ required: true, message: '请选择是否为涉密会议' }],
   whetherReportApply: [{ required: true, message: '请选择是否报批' }],
   whetherVideo: [{ required: true, message: '请选择是否为视频会议' }],
+
   whetherDoubleStream: [
     { required: true, message: '请选择是否视频双流联调类型' },
   ],
