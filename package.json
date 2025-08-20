@@ -70,7 +70,6 @@
     }
   },
   "dependencies": {
-    "@alova/adapter-axios": "^2.0.16",
     "@element-plus/icons-vue": "^2.3.1",
     "@formkit/auto-animate": "^0.8.2",
     "@geoman-io/leaflet-geoman-free": "^2.18.3",
@@ -82,7 +81,6 @@
     "@vue-office/excel": "^1.7.14",
     "@vue/compiler-sfc": "^3.5.13",
     "@vueuse/core": "^10.11.1",
-    "alova": "^3.3.4",
     "animate.css": "^4.1.1",
     "ant-design-x-vue": "^1.2.4",
     "axios": "^1.7.9",
@@ -129,6 +127,7 @@
     "vue3-pdf-app": "^1.0.3",
     "vxe-pc-ui": "^4.3.80",
     "vxe-table": "~4.6.21",
-    "vxe-table-plugin-export-xlsx": "4.0.1"
+    "vxe-table-plugin-export-xlsx": "4.0.1",
+    "xe-utils": "^3.7.8"
   }
 }
