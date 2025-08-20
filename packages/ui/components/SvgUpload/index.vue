@@ -155,7 +155,7 @@ const removeColors = (svg: string): string => {
   border-color: var(--primary-color) !important;
 
   svg {
-    fill: var(--fill-blank);
+    fill: var(--text-white);
   }
 }
 </style>
