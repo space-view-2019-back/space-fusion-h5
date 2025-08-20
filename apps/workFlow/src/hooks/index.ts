@@ -1,5 +1,5 @@
 // 通过用户IDs 获取Tag组件参数
-import { useWorkingHours } from '@/store/modules/workingHours'
+import { useWorkingHours } from '@/store'
 
 const Base = useWorkingHours()
 

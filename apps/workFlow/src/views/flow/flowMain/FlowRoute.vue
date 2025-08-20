@@ -59,8 +59,7 @@
 <script setup lang="ts">
 import { ArrowDownBold, Plus } from '@element-plus/icons-vue'
 
-import { useWorkFlowStore } from '@/store'
-import { useUserStore } from '@/store/modules/user'
+import { useUserStore, useWorkFlowStore } from '@/store'
 import EvenBus from '@/utils/eventbus'
 
 import { NodeOperateTypeEnum } from '../types'

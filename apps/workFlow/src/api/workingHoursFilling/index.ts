@@ -139,7 +139,10 @@ export function workTimeAddStyleRecord(
 export function processSelectList(
   styleId: string | number
 ): Promise<BaseRES<ProcessSelectList[]>> {
-  return http.postJson('/space-cloud-wfms/process/getSelectList?styleId=' + styleId, {})
+  return http.postJson(
+    '/space-cloud-wfms/process/getSelectList?styleId=' + styleId,
+    {}
+  )
 }
 
 /**

@@ -313,9 +313,7 @@ import {
   WorkTimeRecordDetail,
   WorkTypeModelList,
 } from '@/api/workingHoursFilling/types'
-import { useAppStore } from '@/store/modules/app'
-import { useUserStore } from '@/store/modules/user'
-import { useWorkingHours } from '@/store/modules/workingHours'
+import { useUserStore, useWorkFlowStore, useWorkingHours } from '@/store'
 import DateUtils from '@/utils/dateUtil'
 
 import { WorkInputType } from '../enum/index'
@@ -335,8 +333,8 @@ const props = withDefaults(defineProps<PropsType>(), {
 
 const workingHoursStore = useWorkingHours()
 const User = useUserStore()
+const workFlowStore = useWorkFlowStore()
 const Emits = defineEmits(['change'])
-const appStore = useAppStore()
 const router = useRouter()
 
 /**
@@ -586,7 +584,7 @@ const delProcess = async () => {
 }
 
 const goto = (row: any) => {
-  appStore.setGotoFlowInfo(row)
+  workFlowStore.setGotoFlowInfo(row)
   router.push('/system/flow')
 }
 </script>

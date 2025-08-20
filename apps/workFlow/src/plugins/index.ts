@@ -1,9 +1,8 @@
-import Tooltip from 'primevue/tooltip'
+import { vAuth } from '@common/directive/vAuth'
+import { debounce } from '@common/directive/vDebounce'
 
 import type { App } from 'vue'
 
-import { vAuth } from '@/directive/vAuth'
-import { debounce } from '@/directive/vDebounce'
 import { setupRouter } from '@/router'
 import { setupStore } from '@/store'
 

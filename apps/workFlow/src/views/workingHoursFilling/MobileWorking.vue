@@ -106,7 +106,7 @@
 import { onBeforeMount, onMounted, ref, watch } from 'vue'
 
 import { workTimeRecordTotal } from '@/api/workingHoursFilling/index'
-import { useUserStore } from '@/store/modules/user'
+import { useUserStore } from '@/store'
 import DateUtils from '@/utils/dateUtil'
 
 import SetWorkingHours from './components/SetWorkingHours.vue'

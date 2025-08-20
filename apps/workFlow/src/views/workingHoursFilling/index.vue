@@ -245,7 +245,7 @@ import {
 } from '@/api/workingHoursFilling/index'
 import { DeptSelectListRES } from '@/api/workingHoursFilling/types'
 import { getTagUserList } from '@/hooks'
-import { useWorkingHours } from '@/store/modules/workingHours'
+import { useWorkingHours } from '@/store'
 import DateUtils from '@/utils/dateUtil'
 import EvenBus from '@/utils/eventbus'
 import { useOptions } from '@/views/flow/hooks/useOptionsList'
