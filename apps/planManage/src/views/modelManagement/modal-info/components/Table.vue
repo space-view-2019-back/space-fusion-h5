@@ -89,6 +89,16 @@
 </template>
 
 <script lang="ts" setup>
+import { removeModelApi } from '@planManage/api/model/index2'
+import {
+  getModelListApi,
+  GetModelListApiData,
+  getModelListApiRES,
+} from '@planManage/api/model/index2'
+import ScrollBox from '@planManage/components/ScrollBox.vue'
+import { getTagUserList } from '@planManage/hooks/index'
+import { useBaseStore } from '@planManage/store'
+import eventBus from '@planManage/utils/eventbus'
 import { useElementSize } from '@vueuse/core'
 import { VxeTablePropTypes } from 'vxe-table'
 import { VxeTableInstance, VxeToolbarInstance } from 'vxe-table'
@@ -109,18 +119,6 @@ import {
   TreeSelect,
   UserSelect,
 } from '@monorepo/ui'
-
-import ScrollBox from '@/components/ScrollBox.vue'
-
-import { removeModelApi } from '@/api/model/index2'
-import {
-  getModelListApi,
-  GetModelListApiData,
-  getModelListApiRES,
-} from '@/api/model/index2'
-import { getTagUserList } from '@/hooks/index'
-import { useBaseStore } from '@/store/modules/baseManage'
-import eventBus from '@/utils/eventbus'
 
 const emit = defineEmits(['showInfo'])
 const tableRef = ref<HTMLElement>()

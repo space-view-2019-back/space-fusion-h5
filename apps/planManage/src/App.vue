@@ -3,19 +3,19 @@
 </template>
 
 <script setup lang="ts">
+import { deptRootListApi } from '@common/api/sat-basic/dept'
+import {
+  getUserListAllApi,
+  getUserSelectList,
+} from '@common/api/sat-basic/UserModel'
+import { ThemeEnum } from '@common/enums/ThemeEnum'
+import { getModelListApi } from '@planManage/api/contract'
+import { useAppStore, useBaseStore, useThemeStore } from '@planManage/store'
+
 import { onMounted } from 'vue'
 
 import { getToken } from '@monorepo/auth'
 import { isMobileDevice } from '@monorepo/utils'
-
-import { getModelListApi } from '@/api/contract'
-import { deptRootListApi } from '@/api/sat-basic/dept'
-import { getUserListAllApi, getUserSelectList } from '@/api/sat-basic/UserModel'
-import { useBaseStore } from '@/store/modules/baseManage'
-import { useThemeStore } from '@/store/modules/theme'
-
-import { ThemeEnum } from './enums/ThemeEnum'
-import { useAppStore } from './store'
 
 const appStore = useAppStore()
 const Base = useBaseStore()

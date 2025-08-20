@@ -238,45 +238,33 @@
 
 <script lang="ts" setup>
 import { getSendDetailApi } from '@oa/api/oa-official-manage/documentManage'
-import { showApplyDetailApi } from '@planManage/api/model/index'
+import { getPlanListApi, GetPlanListApiData } from '@planManage/api/contract'
 import CompleteDialog from '@planManage/components/CompleteDialog.vue'
-import ScrollBox from '@planManage/components/ScrollBox.vue'
-import { useBaseData } from '@planManage/store/modules/base'
-import { useBaseStore } from '@planManage/store/modules/baseManage'
+import {
+  CompletionFormat,
+  CompletionFormatTag,
+  getCompletionFormatTag,
+  PlanStatusEnum,
+  PlanTypeNode,
+  ProcessStatus,
+  ProcessTypeMap,
+} from '@planManage/enums'
+import { getProcessStatusTag, getTagUserList } from '@planManage/hooks'
+import { useBaseStore } from '@planManage/store'
 import EventBus from '@planManage/utils/eventbus'
 import eventbus from '@planManage/utils/eventbus'
 import ContractDialog from '@planManage/views/plan/contract/components/ContractDialog.vue'
 import { useElementSize } from '@vueuse/core'
 import { VxeTablePropTypes } from 'vxe-table'
-import { VxeTableInstance, VxeToolbarInstance } from 'vxe-table'
+import { VxeTableInstance } from 'vxe-table'
 
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 
-import {
-  Button,
-  Cascader,
-  Checkbox,
-  ConfirmDialog,
-  CustomFormItem,
-  DatePicker,
-  FormLabel,
-  Input,
-  SelectV2,
-  Tag,
-  TreeSelect,
-  UserSelect,
-} from '@monorepo/ui'
-
-import { getPlanListApi, GetPlanListApiData } from '@/api/contract'
-import { CompletionFormat, CompletionFormatTag, PlanTypeNode } from '@/enums'
-import { ProcessTypeMap } from '@/enums'
-import { getCompletionFormatTag, PlanStatusEnum, ProcessStatus } from '@/enums'
-import { getProcessStatusTag, getTagUserList } from '@/hooks'
+import { Button, Tag } from '@monorepo/ui'
 
 import YearForm from './YearForm.vue'
 
 const emit = defineEmits(['showInfo'])
-const { options } = useBaseData()
 const loading = ref(false)
 const tableRef = ref<HTMLElement>()
 const { height } = useElementSize(tableRef)

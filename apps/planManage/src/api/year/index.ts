@@ -1,7 +1,7 @@
 /**
  * 年度计划管理接口
  */
-import request, { ContentType } from '@/utils/request'
+import request, { ContentType } from '@planManage/utils/request'
 
 import {
   BaseData,

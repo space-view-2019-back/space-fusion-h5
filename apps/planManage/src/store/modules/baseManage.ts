@@ -1,8 +1,8 @@
+import { store } from '@planManage/store'
+
 import { ref, shallowRef } from 'vue'
 
 import { defineStore } from 'pinia'
-
-import { store } from '@/store'
 
 export const useBaseStore = defineStore('base', () => {
   const userSelect = shallowRef<any>([])

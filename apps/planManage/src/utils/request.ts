@@ -1,3 +1,4 @@
+import { cancelReq, useAppStore } from '@planManage/store'
 import axios, {
   AxiosError,
   AxiosInstance,
@@ -11,8 +12,6 @@ import { ElMessage } from 'element-plus'
 
 import { clearToken, getToken, redirectToAuthCenter } from '@monorepo/auth'
 import { isIPAddress } from '@monorepo/utils'
-
-import { cancelReq, useAppStore } from '@/store'
 
 let cancel: any
 

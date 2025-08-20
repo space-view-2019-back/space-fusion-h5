@@ -110,28 +110,21 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, ref, watch } from 'vue'
+import { getTagUserList } from '@planManage/hooks'
+import { useBaseStore } from '@planManage/store'
+import eventbus from '@planManage/utils/eventbus'
+
+import { ref, watch } from 'vue'
 
 import { SvgIcon } from '@monorepo/svgIcon'
 import {
   Button,
-  Cascader,
-  Checkbox,
-  ConfirmDialog,
-  CustomFormItem,
   DatePicker,
   FormLabel,
   Input,
-  SelectV2,
   Tag,
-  TreeSelect,
   UserSelect,
 } from '@monorepo/ui'
-
-import { getProcessNodeApi, saveInfoApi } from '@/api/contract'
-import { getTagUserList } from '@/hooks'
-import { useBaseStore } from '@/store/modules/baseManage'
-import eventbus from '@/utils/eventbus'
 
 const Base = useBaseStore()
 

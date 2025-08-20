@@ -1,5 +1,5 @@
-import { ApplyInfoList } from '@/api/model/types'
-import { useBaseData } from '@/store'
+import { ApplyInfoList } from '@planManage/api/model/types'
+import { useBaseData } from '@planManage/store'
 
 const { options } = useBaseData()
 /**

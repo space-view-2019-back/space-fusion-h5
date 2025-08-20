@@ -1,4 +1,10 @@
 import * as DD from 'dingtalk-jsapi'
+import router from '@planManage/router'
+import {
+  useAppStore,
+  usePermissionStore,
+  useUserStore,
+} from '@planManage/store'
 
 import { RouteRecordRaw } from 'vue-router'
 
@@ -11,9 +17,6 @@ import {
 } from '@monorepo/auth'
 import { getToken } from '@monorepo/auth'
 import { isMobileDevice, NProgress } from '@monorepo/utils'
-
-import router from '@/router'
-import { useAppStore, usePermissionStore, useUserStore } from '@/store'
 
 // 动态参数独特的获取方式
 const dynamicsPaths = ['/exam/', '/kpiAssess/']
@@ -135,10 +138,10 @@ export function setupPermission() {
     const permissionStore = usePermissionStore()
     appStore.setConstellationPageHeaderVisible(false)
 
-    if (userStore.userInfo && permissionStore.menus.length > 0) {
+    if (userStore.userInfo && appStore.menus.length > 0) {
       // 如果path为/，则跳转到第一个子菜单中
       if (to.path === '/') {
-        const firstPath = permissionStore.menus[0]?.resources[0]?.path
+        const firstPath = appStore.menus[0]?.resources[0]?.path
         if (!firstPath) {
           next({ path: '/404' })
         } else {

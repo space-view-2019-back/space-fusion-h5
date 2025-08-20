@@ -91,8 +91,15 @@
 </template>
 
 <script setup lang="ts">
-import { Search } from '@element-plus/icons-vue'
-import { useAppStore } from '@planManage/store/modules/app'
+import {
+  addRemoteFileApi,
+  deleteFileApi,
+  getFileListApi,
+} from '@planManage/api/contract'
+import { getTagUserList } from '@planManage/hooks'
+import { useAppStore, useBaseStore } from '@planManage/store'
+import Bus from '@planManage/utils/eventbus'
+import eventbus from '@planManage/utils/eventbus'
 import { useElementSize } from '@vueuse/core'
 
 import {
@@ -114,12 +121,6 @@ import {
   Tag,
   UploadList,
 } from '@monorepo/ui'
-
-import { addRemoteFileApi, deleteFileApi, getFileListApi } from '@/api/contract'
-import { getTagUserList } from '@/hooks'
-import { useBaseStore } from '@/store/modules/baseManage'
-import Bus from '@/utils/eventbus'
-import eventbus from '@/utils/eventbus'
 
 const base = useBaseStore()
 const appStore = useAppStore()

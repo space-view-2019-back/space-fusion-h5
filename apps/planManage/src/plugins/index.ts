@@ -1,10 +1,9 @@
+import { vAuth } from '@common/directive/vAuth'
+import { setupRouter } from '@planManage/router'
+import { setupStore } from '@planManage/store'
 import Tooltip from 'primevue/tooltip'
 
 import type { App } from 'vue'
-
-import { vAuth } from '@/directive/vAuth'
-import { setupRouter } from '@/router'
-import { setupStore } from '@/store'
 
 import { setupPermission } from './permission'
 

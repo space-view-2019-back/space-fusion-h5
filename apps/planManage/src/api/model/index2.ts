@@ -1,4 +1,4 @@
-import request, { ContentType } from '@/utils/request'
+import request, { ContentType } from '@planManage/utils/request'
 
 import { BaseData } from './types'
 

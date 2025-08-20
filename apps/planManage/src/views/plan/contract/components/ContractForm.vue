@@ -255,37 +255,15 @@
 </template>
 
 <script setup lang="ts">
-import {
-  GetTemplateConfigRES,
-  SaveInfoApiData,
-} from '@planManage/api/contract/types'
+import { GetTemplateConfigRES } from '@planManage/api/contract/types'
 import { CompletionFormatOptions } from '@planManage/enums'
-import { NodeType, PlanType } from '@planManage/enums/index'
-import { useBaseStore } from '@planManage/store/modules/baseManage'
-import { tryOnBeforeUnmount } from '@vueuse/core'
+import { useBaseStore } from '@planManage/store'
 
-import {
-  computed,
-  defineEmits,
-  defineExpose,
-  onBeforeUnmount,
-  onMounted,
-  ref,
-  watch,
-} from 'vue'
+import { computed, defineExpose, onMounted, ref } from 'vue'
 
-import { ElMessage, FormInstance } from 'element-plus'
+import { FormInstance } from 'element-plus'
 
-import {
-  BaseDialog,
-  Button,
-  CustomFormItem,
-  Dialog,
-  ExamineProcess,
-  Form,
-  Input,
-  UserSelectSearch,
-} from '@monorepo/ui'
+import { CustomFormItem, Form, UserSelectSearch } from '@monorepo/ui'
 
 const Base = useBaseStore()
 

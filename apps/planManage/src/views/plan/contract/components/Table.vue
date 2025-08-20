@@ -241,8 +241,29 @@
 
 <script lang="ts" setup>
 import { getSendDetailApi } from '@oa/api/oa-official-manage/documentManage'
-import { useBaseStore } from '@planManage/store/modules/baseManage'
+import { getPlanListApi, GetPlanListApiData } from '@planManage/api/contract'
+import AdjustDialog from '@planManage/components/AdjustDialog.vue'
+import CompleteDialog from '@planManage/components/CompleteDialog.vue'
+import UploadList from '@planManage/components/UploadList.vue'
+import {
+  getCompletionFormatTag,
+  PlanStatusEnum,
+  ProcessStatus,
+} from '@planManage/enums'
+import {
+  CompletionFormat,
+  CompletionFormatTag,
+  PlanTypeNode,
+  ProcessTypeTag,
+} from '@planManage/enums'
+import {
+  getCustomTagClass,
+  getProcessStatusTag,
+  getTagUserList,
+} from '@planManage/hooks'
+import { useBaseData, useBaseStore } from '@planManage/store'
 import eventbus from '@planManage/utils/eventbus'
+import EventBus from '@planManage/utils/eventbus'
 import { useElementSize } from '@vueuse/core'
 import { VxeTablePropTypes } from 'vxe-table'
 import { VxeTableInstance } from 'vxe-table'
@@ -250,23 +271,6 @@ import { VxeTableInstance } from 'vxe-table'
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 
 import { Button, Tag } from '@monorepo/ui'
-
-import AdjustDialog from '@/components/AdjustDialog.vue'
-import CompleteDialog from '@/components/CompleteDialog.vue'
-import UploadList from '@/components/UploadList.vue'
-
-import { getPlanListApi, GetPlanListApiData } from '@/api/contract'
-import { getCompletionFormatTag, PlanStatusEnum, ProcessStatus } from '@/enums'
-import { ProcessTypeMap } from '@/enums'
-import {
-  CompletionFormat,
-  CompletionFormatTag,
-  PlanTypeNode,
-  ProcessTypeTag,
-} from '@/enums'
-import { getCustomTagClass, getProcessStatusTag, getTagUserList } from '@/hooks'
-import { useBaseData } from '@/store/modules/base'
-import EventBus from '@/utils/eventbus'
 
 import ContractDialog from './ContractDialog.vue'
 import ContractForm from './ContractForm.vue'

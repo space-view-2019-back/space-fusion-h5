@@ -107,7 +107,9 @@
 <script setup lang="ts">
 import { planAdjustApi } from '@planManage/api/contract'
 import { getProcessNodeApi } from '@planManage/api/contract'
-import { useUserStore } from '@planManage/store/modules/user'
+import { useUserStore } from '@planManage/store'
+import { useAppStore, useThemeStore } from '@planManage/store'
+import eventbus from '@planManage/utils/eventbus'
 
 import { defineEmits, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
@@ -122,9 +124,6 @@ import {
   Form,
   Vditor,
 } from '@monorepo/ui'
-
-import { useAppStore, useThemeStore } from '@/store'
-import eventbus from '@/utils/eventbus'
 
 const container = ref<HTMLDivElement>()
 const themeStore = useThemeStore()

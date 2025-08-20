@@ -1,5 +1,5 @@
-import { ProcessStatus } from '@/enums'
-import { useBaseStore } from '@/store/modules/baseManage'
+import { ProcessStatus } from '@planManage/enums'
+import { useBaseStore } from '@planManage/store'
 
 const Base = useBaseStore()
 
