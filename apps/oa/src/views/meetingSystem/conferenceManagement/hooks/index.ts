@@ -12,8 +12,7 @@ import {
   getMeetingDetailApi,
   getMeetingListApi,
 } from '@/api/oa-official-manage/managementMeetings'
-import { useAppStore } from '@/store/modules/app'
-import { useMeetingSystemStore } from '@/store/modules/meetingSystem'
+import { useAppStore, useMeetingSystemStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 
 const MSStore = useMeetingSystemStore()

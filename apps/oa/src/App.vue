@@ -3,14 +3,13 @@
 </template>
 
 <script setup lang="ts">
+import { ThemeEnum } from '@common/enums/ThemeEnum'
+
 import { onMounted } from 'vue'
 
 import { isMobileDevice } from '@monorepo/utils'
 
-import { useThemeStore } from '@/store/modules/theme'
-
-import { ThemeEnum } from './enums/ThemeEnum'
-import { useAppStore } from './store'
+import { useAppStore, useThemeStore } from './store'
 
 const appStore = useAppStore()
 

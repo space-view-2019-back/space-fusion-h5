@@ -1,10 +1,11 @@
-import { onMounted, ref, shallowRef } from 'vue'
+import { getUserSelectList } from '@common/api/sat-basic/UserModel'
+
+import { ref, shallowRef } from 'vue'
 
 import { recursiveTree } from '@monorepo/utils'
 
 import { getLevelDictListApi } from '@/api/exam'
 import { DictTypeEnum } from '@/api/exam/types'
-import { getUserSelectList } from '@/api/sat-basic/UserModel'
 
 export const useHooks = () => {
   /**

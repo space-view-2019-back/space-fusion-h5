@@ -40,7 +40,7 @@
         </div>
 
         <!-- 表格 -->
-        <div class="mt-[30px] h-[calc(100%-100px)] text-(-text-primary)">
+        <div class="text-(-text-primary) mt-[30px] h-[calc(100%-100px)]">
           <FileTable
             :dataBase="dataBase"
             :name="name"

@@ -49,6 +49,10 @@
 </template>
 
 <script setup lang="ts">
+import { deptListApi } from '@common/api/sat-basic/dept'
+import { Resource } from '@common/api/sat-basic/types/UserModelTypes'
+import { getUserSelectList } from '@common/api/sat-basic/UserModel'
+
 import { onBeforeMount, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import { useRoute, useRouter } from 'vue-router'
@@ -56,12 +60,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { TabPane, Tabs } from '@monorepo/ui'
 
 import { getLevelDictListApi } from '@/api/exam'
-import { deptListApi } from '@/api/sat-basic/dept'
-import { Resource } from '@/api/sat-basic/types/UserModelTypes'
-import { getUserSelectList } from '@/api/sat-basic/UserModel'
-import { useExamStore } from '@/store/modules/exam'
-import { usePermissionStore } from '@/store/modules/permission'
-import { useUserStore } from '@/store/modules/user'
+import { useAppStore, useExamStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 
 import ExamPanel from './components/ExamPanel.vue'
@@ -71,8 +70,7 @@ import Task from './components/Task.vue'
 import Test from './components/Test.vue'
 
 const Exam = useExamStore()
-const User = useUserStore()
-const permissionStore = usePermissionStore()
+const appStore = useAppStore()
 const route = useRoute()
 const router = useRouter()
 
@@ -100,7 +98,7 @@ const handleTabChange = () => {
 const menuList = ref<Resource[]>([])
 const commentList = ref<string[]>([])
 const getMenuList = async () => {
-  permissionStore.menus.forEach((e) => {
+  appStore.menus.forEach((e) => {
     if (e.layoutType == 1 && e.resources[0].id == route.meta.id) {
       menuList.value = e.resources.slice(1)
     }

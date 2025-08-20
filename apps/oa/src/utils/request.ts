@@ -1,7 +1,3 @@
-import { axiosRequestAdapter } from '@alova/adapter-axios'
-// 添加alova相关导入
-import { createAlova } from 'alova'
-import VueHook from 'alova/vue'
 import axios, {
   AxiosError,
   AxiosInstance,
@@ -32,20 +28,6 @@ const service: AxiosInstance = axios.create({
   baseURL: baseURL,
   timeout: 50000,
   headers: { 'Content-Type': 'application/json;charset=utf-8' },
-})
-
-// 创建 alova 实例，使用现有的 axios 实例
-const alovaInst = createAlova({
-  // 使用 VueHook 管理请求状态
-  statesHook: VueHook,
-  // 使用现有的 axios 实例作为请求适配器
-  requestAdapter: axiosRequestAdapter({
-    axios: service,
-  }),
-  // 可选：设置默认的缓存时间，提升性能（GET请求5分钟缓存）
-  cacheFor: {
-    GET: 5 * 60 * 1000, // 5分钟
-  },
 })
 
 // 请求拦截器
@@ -135,8 +117,6 @@ interface EventSourceInstance {
 
 export default {
   service,
-  // 导出 alova 实例，用于新的请求方式
-  alova: alovaInst,
   /**
    * get方法，对应get请求
    * @param {String} url [请求的url地址]

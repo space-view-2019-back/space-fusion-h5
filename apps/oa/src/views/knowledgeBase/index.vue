@@ -15,6 +15,8 @@
 </template>
 
 <script setup lang="ts">
+import { getUserSelectList } from '@common/api/sat-basic/UserModel'
+
 import { onBeforeMount, onBeforeUnmount, ref } from 'vue'
 
 import { TabPane, Tabs } from '@monorepo/ui'
@@ -23,7 +25,6 @@ import {
   getAvailableRegDatasetList,
   queryRagAssistantId,
 } from '@/api/reg-dataset'
-import { getUserSelectList } from '@/api/sat-basic/UserModel'
 import { useDataBaseStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 

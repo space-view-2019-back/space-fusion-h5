@@ -661,6 +661,7 @@
 </template>
 
 <script setup lang="ts">
+import { selectUserListRES } from '@common/api/sat-basic/types/UserModelTypes'
 import { uniqBy } from 'lodash-es'
 
 import { computed, onBeforeUnmount, ref, shallowRef, toRaw, watch } from 'vue'
@@ -701,7 +702,6 @@ import {
   UnionDebugTypeEnum,
   WarnWaysEnum,
 } from '@/api/oa-official-manage/types/meetingRoomType'
-import { selectUserListRES } from '@/api/sat-basic/types/UserModelTypes'
 import { useAppStore } from '@/store'
 import { useMeetingSystemStore } from '@/store/modules/meetingSystem'
 import eventbus from '@/utils/eventbus'

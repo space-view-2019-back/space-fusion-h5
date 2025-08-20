@@ -1,3 +1,5 @@
+import { uploadFileApi } from '@common/api/sat-basic/file'
+
 import { ref } from 'vue'
 
 import { ElMessage } from 'element-plus'
@@ -7,7 +9,6 @@ import {
   submitOfficialReleaseApi,
   transferReadProcessApi,
 } from '@/api/oa-official-manage/documentManage'
-import { uploadFileApi } from '@/api/sat-basic/file'
 import { useAppStore } from '@/store'
 import Bus from '@/utils/eventbus'
 

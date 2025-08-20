@@ -27,6 +27,8 @@
 </template>
 
 <script setup lang="ts">
+import { selectUserListRES } from '@common/api/sat-basic/types/UserModelTypes'
+
 import {
   computed,
   nextTick,
@@ -44,7 +46,6 @@ import {
 } from '@/api/oa-official-manage/meetingCommom'
 import { listPageApi } from '@/api/oa-official-manage/meetingRoom'
 import { MeetingRoomItemTransform } from '@/api/oa-official-manage/types/meetingRoomType'
-import { selectUserListRES } from '@/api/sat-basic/types/UserModelTypes'
 import { useMeetingSystemStore } from '@/store/modules/meetingSystem'
 import eventbus from '@/utils/eventbus'
 import ConferenceRoomItem from '@/views/meetingSystem/conferenceRoomManagement/components/ConferenceRoomItem.vue'

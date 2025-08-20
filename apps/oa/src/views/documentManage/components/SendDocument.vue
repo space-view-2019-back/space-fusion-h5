@@ -105,6 +105,8 @@
 </template>
 
 <script lang="ts" setup>
+import { uploadFileApi } from '@common/api/sat-basic/file'
+
 import { ref, watch } from 'vue'
 
 import {
@@ -119,7 +121,6 @@ import {
 } from '@monorepo/ui'
 
 import type { GetTemplateConfigRES } from '@/api/oa-official-manage/types/documentManageModel'
-import { uploadFileApi } from '@/api/sat-basic/file'
 import { useAppStore } from '@/store'
 import { useDocumentManageStoreHook } from '@/store/modules/documentManage'
 import Bus from '@/utils/eventbus'

@@ -80,7 +80,7 @@ import { ElMessage } from 'element-plus'
 import { BaseDialog, Button, Input } from '@monorepo/ui'
 
 import { getExamDetailApi } from '@/api/exam'
-import { useAppStore } from '@/store/modules/app'
+import { useAppStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 
 import TestContent from './TestContent.vue'

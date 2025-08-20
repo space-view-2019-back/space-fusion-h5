@@ -149,6 +149,7 @@
 </template>
 
 <script setup lang="ts">
+import { hasAuth } from '@common/directive/vAuth'
 import { ArrowDownBold, Search } from '@element-plus/icons-vue'
 
 import { computed, onMounted, PropType, ref } from 'vue'
@@ -169,7 +170,6 @@ import {
 
 import { lockMeetingApi } from '@/api/oa-official-manage/meetingRoom'
 import { LockTypeEnum } from '@/api/oa-official-manage/types/meetingRoomType'
-import { hasAuth } from '@/directive/vAuth'
 import { useAppStore, useMeetingSystemStore, useUserStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 

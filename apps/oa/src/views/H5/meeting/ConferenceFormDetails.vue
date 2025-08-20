@@ -273,14 +273,15 @@
 </template>
 
 <script setup lang="ts">
+import { deptListApi } from '@common/api/sat-basic/dept'
+import { selectUserListRES } from '@common/api/sat-basic/types/UserModelTypes'
+import { getUserSelectList } from '@common/api/sat-basic/UserModel'
+
 import { computed, onBeforeMount, ref, shallowRef } from 'vue'
 
 import { recursiveTree } from '@monorepo/utils'
 
 import { getMeetingRoomDetailApi } from '@/api/oa-official-manage/meetingRoom'
-import { deptListApi } from '@/api/sat-basic/dept'
-import { selectUserListRES } from '@/api/sat-basic/types/UserModelTypes'
-import { getUserSelectList } from '@/api/sat-basic/UserModel'
 
 const props = defineProps({
   form: {
@@ -289,7 +290,7 @@ const props = defineProps({
   },
 })
 const userMaps = shallowRef<Record<string, string>>({})
-const userSelectList = shallowRef<selectUserListRES>([])
+const userSelectList = shallowRef<selectUserListRES[]>([])
 
 const getMeetingJoinUserIds = computed(() => {
   try {
@@ -343,7 +344,7 @@ const getAllUserMap = async () => {
   if (status) {
     userSelectList.value = info
     const maps: Record<string, string> = {}
-    recursiveTree(info, (option) => {
+    recursiveTree(info as any, (option) => {
       if (option.key) {
         maps[option.value] = option.label
       }

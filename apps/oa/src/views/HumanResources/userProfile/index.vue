@@ -28,6 +28,13 @@
 </template>
 
 <script setup lang="ts">
+import { deptListApi } from '@common/api/sat-basic/dept'
+import { getUserSelectList } from '@common/api/sat-basic/UserModel'
+import {
+  getRoleListApi,
+  getSourceListApi,
+} from '@common/api/sat-basic/UserModel'
+
 import { onBeforeMount, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import { useRoute, useRouter } from 'vue-router'
@@ -35,11 +42,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { TabPane, Tabs } from '@monorepo/ui'
 
 import { getLevelDictListApi } from '@/api/exam'
-import { deptListApi } from '@/api/sat-basic/dept'
-import { getUserSelectList } from '@/api/sat-basic/UserModel'
-import { getRoleListApi, getSourceListApi } from '@/api/sat-basic/UserModel'
-import { useProfileStore } from '@/store/modules/profile'
-import { useUserStore } from '@/store/modules/user'
+import { useProfileStore, useUserStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 
 import Certificate from './component/Certificate.vue'

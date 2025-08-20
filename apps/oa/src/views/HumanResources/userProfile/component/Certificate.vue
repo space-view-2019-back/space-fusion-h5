@@ -123,6 +123,12 @@
 </template>
 
 <script setup lang="ts">
+import { getUserListRES } from '@common/api/sat-basic/types/UserModelTypes'
+import {
+  changeUserStatusApi,
+  forceLogoutApi,
+  getUserList,
+} from '@common/api/sat-basic/UserModel'
 import { CloseBold, Plus, Search, Setting } from '@element-plus/icons-vue'
 import { useElementSize } from '@vueuse/core'
 import { debounce } from 'lodash-es'
@@ -148,19 +154,12 @@ import {
 
 import Avatar from '@/components/Avatar.vue'
 
-import { getUserListRES } from '@/api/sat-basic/types/UserModelTypes'
-import {
-  changeUserStatusApi,
-  forceLogoutApi,
-  getUserList,
-} from '@/api/sat-basic/UserModel'
 import {
   userCertificateDeleteApi,
   userCertificateListApi,
   UserCertificateListApiRecord,
 } from '@/api/userProfile'
-import { useAppStore } from '@/store/modules/app'
-import { useUserStore } from '@/store/modules/user'
+import { useAppStore, useUserStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 
 import { CertificateTypeMap, CertificateTypeOptions } from '../enum/index'

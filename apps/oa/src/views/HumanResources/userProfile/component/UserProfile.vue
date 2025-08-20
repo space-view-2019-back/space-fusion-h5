@@ -200,7 +200,9 @@
 </template>
 
 <script setup lang="ts">
-import { CloseBold, Plus, Search, Setting } from '@element-plus/icons-vue'
+import { getUserListRES } from '@common/api/sat-basic/types/UserModelTypes'
+import { getUserList } from '@common/api/sat-basic/UserModel'
+import { Search } from '@element-plus/icons-vue'
 import { useElementSize } from '@vueuse/core'
 import { debounce } from 'lodash-es'
 
@@ -209,31 +211,12 @@ import { onMounted, reactive, ref, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 
 import { SvgIcon } from '@monorepo/svgIcon'
-import {
-  Button,
-  Cascader,
-  ConfirmDialog,
-  Input,
-  Select,
-  SelectOption,
-  SelectV2,
-  Switch,
-  Tag,
-  UserSelect,
-} from '@monorepo/ui'
+import { Button, Input, SelectV2, Tag, UserSelect } from '@monorepo/ui'
 
 import Avatar from '@/components/Avatar.vue'
 
-import { getUserListRES } from '@/api/sat-basic/types/UserModelTypes'
-import {
-  changeUserStatusApi,
-  forceLogoutApi,
-  getUserList,
-} from '@/api/sat-basic/UserModel'
 import { userLeaderIdApi } from '@/api/userProfile'
-import { useAppStore } from '@/store/modules/app'
-import { useProfileStore } from '@/store/modules/profile'
-import { useUserStore } from '@/store/modules/user'
+import { useAppStore, useProfileStore, useUserStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 
 import { ContractTypeOptions, EmployeeTypeOptions } from '../enum'

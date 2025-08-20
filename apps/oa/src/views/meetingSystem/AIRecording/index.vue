@@ -15,11 +15,11 @@
 </template>
 
 <script setup lang="ts">
+import { getUserSelectList } from '@common/api/sat-basic/UserModel'
+
 import { computed, onMounted, ref } from 'vue'
 
-import { getUserSelectList } from '@/api/sat-basic/UserModel'
-import { useMeetingSystemStore } from '@/store'
-import { useAppStore } from '@/store'
+import { useAppStore, useMeetingSystemStore } from '@/store'
 
 import MeetingSelectDialog from './components/MeetingSelectDialog.vue'
 import RecordDialog from './components/RecordDialog.vue'

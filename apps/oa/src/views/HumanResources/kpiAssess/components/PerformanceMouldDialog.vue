@@ -159,7 +159,7 @@ import {
 
 import { getLevelDictListApi } from '@/api/exam'
 import { saveTemplateApi } from '@/api/kpiInd'
-import { useAppStore } from '@/store/modules/app'
+import { useAppStore } from '@/store'
 import { useKpiIndStore } from '@/store/modules/kpiInd'
 import eventbus from '@/utils/eventbus'
 

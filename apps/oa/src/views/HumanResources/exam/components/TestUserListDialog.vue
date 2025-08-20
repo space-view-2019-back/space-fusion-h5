@@ -173,8 +173,7 @@ import {
 
 import { getExamUserListApi, sendDDApi } from '@/api/exam'
 import { ExamUserListRecord, QueryTypeEnum } from '@/api/exam/types'
-import { useAppStore } from '@/store/modules/app'
-import { useExamStore } from '@/store/modules/exam'
+import { useAppStore, useExamStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 
 import { getDuration } from '../utils/index'

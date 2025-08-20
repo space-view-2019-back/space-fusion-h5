@@ -106,8 +106,7 @@ import {
   getLevelDictListApi,
   updateExamQuestionBankStatusApi,
 } from '@/api/exam'
-import { useExamStore } from '@/store/modules/exam'
-import { useUserStore } from '@/store/modules/user'
+import { useExamStore, useUserStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 
 const container = ref<HTMLDivElement>()

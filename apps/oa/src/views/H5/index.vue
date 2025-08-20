@@ -34,6 +34,10 @@
 
 <script lang="ts" setup>
 import * as DD from 'dingtalk-jsapi'
+// 钉钉登录
+import { dingSnsAuthApi } from '@common/api/sat-basic/ding'
+// 缓存枚举
+import { TOKEN_KEY } from '@common/enums/CacheEnum'
 // 计划枚举
 import { PlanTypeNode } from '@planManage/enums/index'
 // 宇航能力建设计划
@@ -66,10 +70,6 @@ import { getSendDetailApi } from '@/api/oa-official-manage/documentManage'
 import { getMeetingDetailApi } from '@/api/oa-official-manage/managementMeetings'
 // 获取详情返回类型
 import type { getSendDetailRES } from '@/api/oa-official-manage/types/documentManageModel'
-// 钉钉登录
-import { dingSnsAuthApi } from '@/api/sat-basic/ding'
-// 缓存枚举
-import { TOKEN_KEY } from '@/enums/CacheEnum'
 // 用户store
 import { useUserStore } from '@/store'
 // 事件总线

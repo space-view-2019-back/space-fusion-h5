@@ -288,6 +288,7 @@
 </template>
 
 <script setup lang="ts">
+import { uploadFileApi } from '@common/api/sat-basic/file'
 import { Search } from '@element-plus/icons-vue'
 import { useElementSize } from '@vueuse/core'
 import type { VxeTablePropTypes } from 'vxe-table'
@@ -303,16 +304,12 @@ import {
 } from 'vue'
 
 import { ElMessage } from 'element-plus'
-import type { FormInstance } from 'element-plus'
 
 import { SvgIcon } from '@monorepo/svgIcon'
 import {
   BaseDialog,
   Button,
-  Checkbox,
   ConfirmDialog,
-  CustomFormItem,
-  Form,
   Input,
   InputNumber,
   Tag,
@@ -320,20 +317,13 @@ import {
 } from '@monorepo/ui'
 
 import { getLevelDictListApi } from '@/api/exam'
-import type {
-  LeaderSubmitKpiUserModel,
-  SubmitKpiUserApiData,
-} from '@/api/kpiInd'
+import type { SubmitKpiUserApiData } from '@/api/kpiInd'
 import {
   getScoreStandardApi,
-  leaderSubmitKpiUserApi,
   submitKpiUserApi,
   withdrawKpiUserApi,
 } from '@/api/kpiInd'
-import { uploadFileApi } from '@/api/sat-basic/file'
-import { useAppStore } from '@/store/modules/app'
-import { useKpiIndStore } from '@/store/modules/kpiInd'
-import { useUserStore } from '@/store/modules/user'
+import { useAppStore, useKpiIndStore, useUserStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 
 // import { scoreConfig, scoreMergeCells } from '../config/index'
@@ -397,7 +387,7 @@ const resetForm = () => {
   }
 }
 
-const scoreStandard = ref([])
+const scoreStandard = ref<any[]>([])
 const getScoreStandard = async () => {
   const res = await getScoreStandardApi(detail.value.id)
   if (res.status) {
@@ -417,11 +407,6 @@ const getTagType = (level: string) => {
     return 'info'
   }
   return 'danger'
-}
-const getScoreStandardName = (score: number) => {
-  return scoreStandard.value.find(
-    (item: any) => score >= item.minScore && score <= item.maxScore
-  )?.gradeName
 }
 
 const downloadFile = (item: any) => {

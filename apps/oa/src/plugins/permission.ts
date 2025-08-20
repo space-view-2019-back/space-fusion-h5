@@ -137,11 +137,10 @@ export function setupPermission() {
 
     const permissionStore = usePermissionStore()
     appStore.setConstellationPageHeaderVisible(false)
-
-    if (userStore.userInfo && permissionStore.menus.length > 0) {
+    if (userStore.userInfo && appStore.menus.length > 0) {
       // 如果path为/，则跳转到第一个子菜单中
       if (to.path === '/') {
-        const firstPath = permissionStore.menus[0]?.resources[0]?.path
+        const firstPath = appStore.menus[0]?.resources[0]?.path
         if (!firstPath) {
           next({ path: '/404' })
         } else {
