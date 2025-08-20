@@ -25,7 +25,7 @@
               <el-tab-pane label="荣誉档案" name="honor" />
               <el-tab-pane label="合同管理" name="contract" />
               <el-tab-pane label="直属领导" name="leader" />
-              <el-tab-pane label="附件" name="file" />
+              <!-- <el-tab-pane label="附件" name="file" /> -->
             </el-tabs>
           </div>
         </div>
@@ -89,6 +89,7 @@
             <!-- 直属领导 -->
             <Leader
               v-show="activeTab === 'leader'"
+              :activeTab="activeTab"
               :currentUser="currentUser"
             />
           </div>
@@ -128,7 +129,7 @@ const certificateList = ref<any[]>([])
 const handleTabChange = async (tab: any) => {
   activeTab.value = tab
 
-  if (tab === 'honor') {
+  if (tab === 'honor' && currentUser.value?.userId) {
     const res = await userAwardListPageApi({
       nickname: currentUser.value.nickname,
       userId: currentUser.value.userId,
@@ -139,7 +140,7 @@ const handleTabChange = async (tab: any) => {
     }
   }
 
-  if (tab === 'contract') {
+  if (tab === 'contract' && currentUser.value?.userId) {
     const res = await userContractListApi({
       nickname: currentUser.value.nickname,
       userId: currentUser.value.userId,
@@ -150,7 +151,7 @@ const handleTabChange = async (tab: any) => {
     }
   }
 
-  if (tab === 'certificate') {
+  if (tab === 'certificate' && currentUser.value?.userId) {
     const res = await userCertificateListApi({
       nickname: currentUser.value.nickname,
       userId: currentUser.value.userId,
@@ -198,7 +199,10 @@ const resetForm = () => {
   newUserInfo.value = {
     attachmentList: [],
   }
-  baseRef.value.resetForm()
+  honorList.value = []
+  contractList.value = []
+  certificateList.value = []
+  baseRef.value?.resetForm()
 }
 
 const newUserInfo = ref<any>({

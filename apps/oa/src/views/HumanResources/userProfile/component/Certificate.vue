@@ -344,8 +344,6 @@ watch(
   }
 )
 const handleEdit = (row: any) => {
-  console.log('editCertificate', row)
-
   eventbus.$emit('editCertificate', row)
 }
 

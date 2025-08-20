@@ -58,6 +58,7 @@
             :userDialogTitle="`汇报对象`"
             :inputFull="true"
             :leftBorderRadius="true"
+            :disabled="!props.currentUser?.userId"
             class="!bg-(--user-select-bg)"
           />
         </CustomFormItem>
@@ -135,6 +136,7 @@ import eventbus from '@/utils/eventbus'
 
 const props = defineProps<{
   currentUser: any
+  activeTab: string
 }>()
 
 const appStore = useAppStore()
@@ -154,10 +156,10 @@ watch(
         ...props.currentUser,
       }
     }
-    console.log(props.currentUser, '--props.currentUser---')
   },
   {
     immediate: true,
+    deep: true,
   }
 )
 
@@ -187,7 +189,10 @@ watch([() => form.value.buParentId], () => {
 })
 
 const handleLeaderConfirm = async (leaderType: string) => {
-  if (!leaderType || !props.currentUser?.userId) {
+  if (!props.currentUser?.userId) {
+    return ElMessage.warning('请先选择用户')
+  }
+  if (!leaderType || props.activeTab != 'leader') {
     return
   }
 
@@ -197,6 +202,10 @@ const handleLeaderConfirm = async (leaderType: string) => {
     }
 
     data[leaderType] = form.value[leaderType as keyof typeof form.value]
+
+    if (!data[leaderType]) {
+      return ElMessage.warning('请选择上级领导')
+    }
 
     const res = await userLeaderIdApi(data)
     if (res.status) {

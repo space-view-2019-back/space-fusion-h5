@@ -16,7 +16,7 @@
         >
           <div class="pl-[12px]">员工列表</div>
           <div>
-            <CustomTag
+            <!-- <CustomTag
               size="small"
               customType="info"
               class="mr-[8px] !h-[24px] cursor-pointer"
@@ -24,7 +24,7 @@
               :padding="8"
             >
               <span class="ml-[5px]">新增员工</span>
-            </CustomTag>
+            </CustomTag> -->
 
             <CustomTag
               size="small"
@@ -33,7 +33,7 @@
               :padding="8"
               @click="handleBatchImport"
             >
-              <span class="ml-[5px]">批量新增员工</span>
+              <span class="ml-[5px]">批量导入员工信息</span>
             </CustomTag>
 
             <CustomTag
@@ -573,17 +573,6 @@
       </div>
     </div>
 
-    <UserSelect
-      v-model:visible="showLeaderSelect"
-      :height="height - 40"
-      class="w-[250px]"
-      :options="Profile.userSelect"
-      :is-mobile="false"
-      :model-value="leaderId"
-      :show-confirm="true"
-      @confirm="handleLeaderConfirm"
-    />
-
     <AddUserProfileDialog
       v-model:visible="addUserProfileDialogVisible"
       @refresh="getList"
@@ -608,11 +597,10 @@ import { onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 
 import { ElMessage } from 'element-plus'
 
-import { Button, Input, UserSelect } from '@monorepo/ui'
+import { Button, Input } from '@monorepo/ui'
 
 import CustomTag from '@/components/CustomTag.vue'
 
-import { userLeaderIdApi } from '@/api/userProfile'
 import { useAppStore, useProfileStore, useUserStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 
@@ -642,14 +630,6 @@ const search = reactive({
   role: '',
 })
 
-const searchOptions = ref<any>([
-  {
-    type: 'input',
-    label: '姓名',
-    value: 'name',
-  },
-])
-
 const nameOptions = ref([
   { label: '在职', value: 0 },
   { label: '离职', value: 2 },
@@ -659,8 +639,6 @@ const genderOptions = ref([
   { label: '男', value: 0 },
   { label: '女', value: 1 },
 ])
-
-const list = ref<any>([])
 
 // 创建一个简单的输入框筛选
 const filterNicknameRecoverMethod: any = ({ option }: any) => {
@@ -683,7 +661,6 @@ const filterNickMethod: any = ({ option, row }: any) => {
 
 const addUserProfileDialogVisible = ref(false)
 const batchImportDialogVisible = ref(false)
-const showLeaderSelect = ref(false)
 const Profile = useProfileStore()
 
 const userProfileContainer = ref<any>(null)
@@ -905,39 +882,6 @@ const getWorkYears = (row: any) => {
   }
 
   return ''
-}
-
-const currentUserId = ref('')
-const setParenType = ref<'1' | '2'>('1')
-
-const leaderId = ref('')
-
-const handleLeaderConfirm = async (value: any) => {
-  if (!value) {
-    return
-  }
-
-  try {
-    const data = {
-      userId: currentUserId.value,
-    }
-
-    if (setParenType.value === '1') {
-      // @ts-ignore
-      data.parentId = value
-    } else {
-      // @ts-ignore
-      data.buParentId = value
-    }
-
-    const res = await userLeaderIdApi(data)
-    if (res.status) {
-      ElMessage.success('设置成功')
-      getList()
-    }
-  } catch (error) {
-    console.log(error)
-  }
 }
 
 const exportConfig = reactive<any>({
