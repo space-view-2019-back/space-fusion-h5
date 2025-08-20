@@ -92,6 +92,9 @@
 </template>
 
 <script setup lang="ts">
+import { authRangeApi, AuthRequest } from '@common/api/sat-basic/authRange'
+import TeamAPI from '@common/api/sat-basic/TeamModel'
+
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { reactive } from 'vue'
 
@@ -100,8 +103,6 @@ import { type FormInstance } from 'element-plus'
 
 import { BaseDialog, CustomFormItem, Form } from '@monorepo/ui'
 
-import { authRangeApi, AuthRequest } from '@/api/sat-basic/authRange'
-import TeamAPI from '@/api/sat-basic/TeamModel'
 import { useAppStore, useParamQueryStore, useUserStore } from '@/store'
 import Bus from '@/utils/eventbus'
 

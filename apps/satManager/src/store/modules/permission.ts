@@ -1,15 +1,16 @@
+import { LayoutTypeEnum } from '@common/api/sat-basic/types/ResourceTypes'
+import {
+  AuthMenuItem,
+  Resource,
+} from '@common/api/sat-basic/types/UserModelTypes'
+import { getAuthRouters } from '@common/api/sat-basic/UserModel'
 import { ROUTES_KEY } from '@common/enums/CacheEnum'
 import { cloneDeep } from 'lodash-es'
-
-import { ref } from 'vue'
 
 import { RouteRecordRaw, RouteVO } from 'vue-router'
 
 import { defineStore } from 'pinia'
 
-import { LayoutTypeEnum } from '@/api/sat-basic/types/ResourceTypes'
-import { AuthMenuItem, Resource } from '@/api/sat-basic/types/UserModelTypes'
-import { getAuthRouters } from '@/api/sat-basic/UserModel'
 import router, { constantRoutes } from '@/router'
 import { store, useAppStore } from '@/store'
 

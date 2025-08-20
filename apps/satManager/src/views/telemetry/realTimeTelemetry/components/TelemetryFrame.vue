@@ -100,6 +100,10 @@
 <script lang="ts" setup>
 // import down from '@/assets/icons/down.png'
 import * as echarts from 'echarts'
+import {
+  getLastTelemetryPlanApi,
+  LastTelemetryPlan,
+} from '@common/api/sat-basic/constellation'
 import { useElementSize } from '@vueuse/core'
 import dayjs from 'dayjs'
 
@@ -117,10 +121,6 @@ import { SvgIcon } from '@monorepo/svgIcon'
 import { Progress, Tag } from '@monorepo/ui'
 import { WebSocket } from '@monorepo/ui'
 
-import {
-  getLastTelemetryPlanApi,
-  LastTelemetryPlan,
-} from '@/api/sat-basic/constellation'
 import { queryTelemetryFrameQualityData } from '@/api/sat-telemetry/types/TelemetryFrameModelTypes'
 import { useAppStore, useRealTimeTelemetryStore, useThemeStore } from '@/store'
 import { duration } from '@/utils/dateUtils'

@@ -1,7 +1,8 @@
+import { authQueryListRES } from '@common/api/sat-basic/authRange'
+
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import { queryAuthRangeList } from '@/api/data-query'
-import { authQueryListApi, authQueryListRES } from '@/api/sat-basic/authRange'
 import { useAppStore, useParamQueryStore } from '@/store'
 import Bus from '@/utils/eventbus'
 

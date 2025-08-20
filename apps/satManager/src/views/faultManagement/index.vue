@@ -18,13 +18,14 @@
   </div>
 </template>
 <script setup lang="ts">
+import { Resource } from '@common/api/sat-basic/types/UserModelTypes'
+
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 
 import { useRoute } from 'vue-router'
 
 import { TabPane, Tabs } from '@monorepo/ui'
 
-import { Resource } from '@/api/sat-basic/types/UserModelTypes'
 import { useAppStore, useUserStore } from '@/store'
 
 import ConfigDrawer from './components/configDrawer/index.vue'

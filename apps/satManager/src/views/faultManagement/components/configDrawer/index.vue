@@ -96,6 +96,10 @@
 </template>
 
 <script lang="ts" setup>
+import {
+  getRuleTypeList,
+  saveOrUpdateList,
+} from '@common/api/sat-basic/WatchRuleModel'
 import { ArrowLeft } from '@element-plus/icons-vue'
 
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
@@ -104,10 +108,6 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 
 import { Button, Drawer } from '@monorepo/ui'
 
-import {
-  getRuleTypeList,
-  saveOrUpdateList,
-} from '@/api/sat-basic/WatchRuleModel'
 import { useFaultManagementStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 

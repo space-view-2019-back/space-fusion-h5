@@ -32,11 +32,12 @@
 </template>
 
 <script lang="ts" setup>
+import { queryApplyLog } from '@common/api/sat-basic/WatchRuleModel'
+
 import { computed, onMounted, ref } from 'vue'
 
 import { Tag, TimeLine, TimerLineItem } from '@monorepo/ui'
 
-import { queryApplyLog } from '@/api/sat-basic/WatchRuleModel'
 import errorUrl from '@/assets/images/error.png'
 import successUrl from '@/assets/images/success.png'
 import { useFaultManagementStore, useUserStore } from '@/store'

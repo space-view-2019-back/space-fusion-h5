@@ -1,3 +1,4 @@
+import { ParamAssignInfo } from '@common/api/sat-basic/constellation'
 import { cloneDeep } from 'lodash-es'
 import Sortable from 'sortablejs'
 
@@ -13,16 +14,13 @@ import {
 
 import { ElMessage } from 'element-plus'
 
-import { ParamAssignInfo } from '@/api/sat-basic/constellation'
-import TeamAPI from '@/api/sat-basic/TeamModel'
-import { useAppStore, useParamQueryStore, useProject } from '@/store'
+import { useAppStore, useParamQueryStore } from '@/store'
 import Bus from '@/utils/eventbus'
 import { randomWarmColor } from '@/utils/globalFunction'
 import { getUUID } from '@/utils/globalFunction'
 
 export const useSearch = () => {
   const AppStore = useAppStore()
-  const project = useProject()
 
   const form = ref({
     satelliteId: AppStore.satellite?.id,

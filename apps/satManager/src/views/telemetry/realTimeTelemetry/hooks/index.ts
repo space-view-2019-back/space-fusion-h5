@@ -1,3 +1,5 @@
+import { ParamAssignInfo } from '@common/api/sat-basic/constellation'
+
 import {
   computed,
   nextTick,
@@ -7,7 +9,6 @@ import {
   watch,
 } from 'vue'
 
-import { ParamAssignInfo } from '@/api/sat-basic/constellation'
 import {
   getAuthRangeParamApi,
   getErrorParamApi,

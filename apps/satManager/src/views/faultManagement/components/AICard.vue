@@ -102,6 +102,7 @@
 </template>
 
 <script lang="ts" setup>
+import { useAnomalyResultApi } from '@common/api/sat-basic/WatchRuleModel'
 import dayjs from 'dayjs'
 import { cloneDeep } from 'lodash-es'
 
@@ -111,7 +112,6 @@ import { ElMessage } from 'element-plus'
 
 import { Button, Popconfirm } from '@monorepo/ui'
 
-import { useAnomalyResultApi } from '@/api/sat-basic/WatchRuleModel'
 import { queryHistoryTelemetryApi } from '@/api/sat-telemetry/TelemetryFrameModel'
 import chatbot from '@/assets/images/chatbot.png'
 import eventbus from '@/utils/eventbus'

@@ -89,6 +89,11 @@
 </template>
 
 <script lang="ts" setup>
+import {
+  applyTransfer,
+  cancelApply,
+  operateRule,
+} from '@common/api/sat-basic/WatchRuleModel'
 import { UserFilled } from '@element-plus/icons-vue'
 
 import { computed, ref } from 'vue'
@@ -107,11 +112,6 @@ import {
   Popconfirm,
 } from '@monorepo/ui'
 
-import {
-  applyTransfer,
-  cancelApply,
-  operateRule,
-} from '@/api/sat-basic/WatchRuleModel'
 import { useFaultManagementStore, useUserStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 

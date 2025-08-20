@@ -101,6 +101,11 @@
 </template>
 
 <script setup lang="ts">
+import {
+  authQueryListRES,
+  authRangeRemoveApi,
+} from '@common/api/sat-basic/authRange'
+
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import { ElMessage } from 'element-plus'
@@ -110,8 +115,6 @@ import { ConfirmDialog, Input, TabPane, Tabs } from '@monorepo/ui'
 import Radio from '@/components/CustomForm/Radio.vue'
 import CustomTag from '@/components/CustomTag.vue'
 
-import { authRangeRemoveApi } from '@/api/sat-basic/authRange'
-import type { authQueryListRES } from '@/api/sat-basic/authRange'
 import { useAppStore, useParamQueryHook } from '@/store'
 import Bus from '@/utils/eventbus'
 import { randomWarmColor } from '@/utils/globalFunction'

@@ -43,6 +43,7 @@
 
 <script setup lang="ts">
 import * as echarts from 'echarts'
+import { useAnomalyResultApi } from '@common/api/sat-basic/WatchRuleModel'
 import { debounce } from 'lodash-es'
 
 import { computed, markRaw, onBeforeUnmount, onMounted, ref, watch } from 'vue'
@@ -52,7 +53,6 @@ import { ElMessage } from 'element-plus'
 import { BaseDialog, DatePicker } from '@monorepo/ui'
 import FormLabel from '@monorepo/ui/components/Form/FormLabel.vue'
 
-import { useAnomalyResultApi } from '@/api/sat-basic/WatchRuleModel'
 import { queryHistoryTelemetryApi } from '@/api/sat-telemetry/TelemetryFrameModel'
 import { useThemeStore } from '@/store'
 import eventbus from '@/utils/eventbus'
