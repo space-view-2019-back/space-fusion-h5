@@ -6,12 +6,15 @@ import axios from '@/utils/request'
  * @param user 课程中心：true，课程管理：false
  */
 export const getCourseListApi = (categoryId: string, user?: boolean) => {
-  return axios.postJson<QueryCourseDTO>(`/oa-official-manage/course/listPage`, {
-    current: 1,
-    size: 100000,
-    categoryId,
-    user,
-  })
+  return axios.postJson<QueryCourseDTO>(
+    `/space-cloud-office-platform/course/listPage`,
+    {
+      current: 1,
+      size: 100000,
+      categoryId,
+      user,
+    }
+  )
 }
 
 /**
@@ -21,7 +24,7 @@ export const courseUploadApi = (file: File) => {
   const formData = new FormData()
   formData.append('file', file)
   return axios.postFile<ResponseData<CourseUploadRes>>(
-    '/oa-official-manage/course/addRemoteFile',
+    '/space-cloud-office-platform/course/addRemoteFile',
     formData
   )
 }
@@ -30,32 +33,38 @@ export const courseUploadApi = (file: File) => {
  * 保存课程
  */
 export const saveCourseApi = (data: SaveCourse) => {
-  return axios.postJson('/oa-official-manage/course/save', data)
+  return axios.postJson('/space-cloud-office-platform/course/save', data)
 }
 
 /**
  * 显示详情
  */
 export const showCourseDetailApi = (dataId: string) => {
-  return axios.get<SaveCourse>(`/oa-official-manage/course/showDetail`, {
-    dataId,
-  })
+  return axios.get<SaveCourse>(
+    `/space-cloud-office-platform/course/showDetail`,
+    {
+      dataId,
+    }
+  )
 }
 
 /**
  * 显示播放详情
  */
 export const showCoursePlayDetailApi = (dataId: string) => {
-  return axios.get<PlayCourseVO>(`/oa-official-manage/course/showPlayDetail`, {
-    dataId,
-  })
+  return axios.get<PlayCourseVO>(
+    `/space-cloud-office-platform/course/showPlayDetail`,
+    {
+      dataId,
+    }
+  )
 }
 
 /**
  * 删除课程
  */
 export const deleteCourseApi = (id: string) => {
-  return axios.post('/oa-official-manage/course/delete', {
+  return axios.post('/space-cloud-office-platform/course/delete', {
     id,
   })
 }

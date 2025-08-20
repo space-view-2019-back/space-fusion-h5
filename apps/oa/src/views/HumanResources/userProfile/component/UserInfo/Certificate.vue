@@ -281,16 +281,9 @@
 </template>
 
 <script setup lang="ts">
-import { useElementSize } from '@vueuse/core'
+import { uploadFileApi } from '@common/api/sat-basic/file'
 
-import {
-  computed,
-  defineEmits,
-  onBeforeUnmount,
-  onMounted,
-  ref,
-  watch,
-} from 'vue'
+import { computed, defineEmits, ref, watch } from 'vue'
 
 import { ElLoading, ElMessage } from 'element-plus'
 import type { FormInstance } from 'element-plus'
@@ -303,13 +296,11 @@ import {
   UserSelectSearch,
 } from '@monorepo/ui'
 
-import { uploadFileApi } from '@/api/sat-basic/file'
 import { userCertificateSaveApi } from '@/api/userProfile'
 import { useAppStore } from '@/store'
-import { useProfileStore } from '@/store/modules/profile'
-import { useUserStore } from '@/store/modules/user'
+import { useProfileStore, useUserStore } from '@/store'
 
-import { CertificateType, CertificateTypeOptions } from '../../enum'
+import { CertificateType } from '../../enum'
 
 const props = defineProps<{
   currentUser?: any
@@ -320,7 +311,6 @@ const props = defineProps<{
 const Profile = useProfileStore()
 
 const container = ref<HTMLDivElement>()
-const { height } = useElementSize(container)
 
 const emit = defineEmits<{
   (e: 'refresh'): void

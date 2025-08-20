@@ -72,36 +72,18 @@
 <script lang="ts" setup>
 import { showApplyDetailApi } from '@planManage/api/model/index'
 import CompleteDialog from '@planManage/components/CompleteDialog.vue'
-import ScrollBox from '@planManage/components/ScrollBox.vue'
 import { PlanTypeNode } from '@planManage/enums/index'
-import { useBaseData } from '@planManage/store/modules/base'
 import EventBus from '@planManage/utils/eventbus'
 import ContractDialog from '@planManage/views/plan/contract/components/ContractDialog.vue'
 import { useElementSize } from '@vueuse/core'
 import { VxeTablePropTypes } from 'vxe-table'
-import { VxeTableInstance, VxeToolbarInstance } from 'vxe-table'
+import { VxeTableInstance } from 'vxe-table'
 
 import { onBeforeUnmount, ref } from 'vue'
-
-import {
-  Button,
-  Cascader,
-  Checkbox,
-  ConfirmDialog,
-  CustomFormItem,
-  DatePicker,
-  FormLabel,
-  Input,
-  SelectV2,
-  Tag,
-  TreeSelect,
-  UserSelect,
-} from '@monorepo/ui'
 
 import MonthlyForm from './MonthlyForm.vue'
 
 const emit = defineEmits(['showInfo'])
-const { options } = useBaseData()
 const loading = ref(false)
 const tableRef = ref<HTMLElement>()
 const { height } = useElementSize(tableRef)

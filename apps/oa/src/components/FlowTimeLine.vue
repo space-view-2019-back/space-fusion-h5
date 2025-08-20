@@ -294,7 +294,7 @@ import { ElMessage } from 'element-plus'
 import { SvgIcon } from '@monorepo/svgIcon'
 import { Button, Input, Tag, TimeLine, TimerLineItem } from '@monorepo/ui'
 
-import { sendDingApi } from '@/api/oa-official-manage/documentManage'
+import { sendDingApi } from '@/api/space-cloud-office-platform/documentManage'
 import { useUserStore } from '@/store'
 import { ProcessNodeColorMap, ProcessStatus } from '@/views/documentManage/enum'
 

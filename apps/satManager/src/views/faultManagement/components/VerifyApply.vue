@@ -154,6 +154,10 @@
 </template>
 
 <script setup lang="ts">
+import {
+  analysisExp,
+  getApplyCenter,
+} from '@common/api/sat-basic/WatchRuleModel'
 import { Search } from '@element-plus/icons-vue'
 
 import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
@@ -170,7 +174,6 @@ import {
   Tag,
 } from '@monorepo/ui'
 
-import { analysisExp, getApplyCenter } from '@/api/sat-basic/WatchRuleModel'
 import { useAppStore, useFaultManagementStore, useUserStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 

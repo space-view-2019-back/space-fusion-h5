@@ -16,10 +16,11 @@
 </template>
 
 <script setup lang="ts">
+import { getUserSelectList } from '@common/api/sat-basic/UserModel'
+
 import { computed, ref } from 'vue'
 
-import { listMeetingDeviceConfigApi } from '@/api/oa-official-manage/meetingCommom'
-import { getUserSelectList } from '@/api/sat-basic/UserModel'
+import { listMeetingDeviceConfigApi } from '@/api/space-cloud-office-platform/meetingCommom'
 import { useMeetingSystemStore, useUserStore } from '@/store'
 import ConferenceDetails from '@/views/meetingSystem/conferenceManagement/components/ConferenceDetails.vue'
 import InitiateConference from '@/views/meetingSystem/conferenceManagement/components/InitiateConference.vue'

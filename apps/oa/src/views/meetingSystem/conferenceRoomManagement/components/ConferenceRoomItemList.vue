@@ -39,8 +39,8 @@ import {
 
 import { Dialog } from '@monorepo/ui'
 
-import { listAppointDateMeetingApi } from '@/api/oa-official-manage/managementMeetings'
-import { listPageApi } from '@/api/oa-official-manage/meetingRoom'
+import { listAppointDateMeetingApi } from '@/api/space-cloud-office-platform/managementMeetings'
+import { listPageApi } from '@/api/space-cloud-office-platform/meetingRoom'
 import { useAppStore, useMeetingSystemStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 

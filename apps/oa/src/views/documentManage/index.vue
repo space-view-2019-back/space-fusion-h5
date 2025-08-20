@@ -124,6 +124,8 @@
 </template>
 
 <script lang="ts" setup>
+import { getUserSelectList } from '@common/api/sat-basic/UserModel'
+
 import { onMounted, onUnmounted, ref } from 'vue'
 
 import type { TabPaneName } from 'element-plus'
@@ -135,8 +137,7 @@ import {
   TabPane as TabsPane,
 } from '@monorepo/ui'
 
-import { getTemplateConfigApi } from '@/api/oa-official-manage/documentManage'
-import { getUserSelectList } from '@/api/sat-basic/UserModel'
+import { getTemplateConfigApi } from '@/api/space-cloud-office-platform/documentManage'
 import { useAppStore, useUserStore } from '@/store'
 import { useDocumentManageStoreHook } from '@/store/modules/documentManage'
 import Bus from '@/utils/eventbus'

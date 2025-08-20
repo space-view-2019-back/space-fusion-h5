@@ -100,6 +100,10 @@
 <script lang="ts" setup>
 // import down from '@/assets/icons/down.png'
 import * as echarts from 'echarts'
+import {
+  getLastTelemetryPlanApi,
+  LastTelemetryPlan,
+} from '@common/api/sat-basic/constellation'
 import { useElementSize } from '@vueuse/core'
 import dayjs from 'dayjs'
 
@@ -113,35 +117,17 @@ import {
   watch,
 } from 'vue'
 
-import { ElSplitter } from 'element-plus'
-
 import { SvgIcon } from '@monorepo/svgIcon'
-import {
-  Button,
-  EditableText,
-  Popconfirm,
-  Progress,
-  SvgUpload,
-  Tag,
-  Tooltip,
-} from '@monorepo/ui'
+import { Progress, Tag } from '@monorepo/ui'
 import { WebSocket } from '@monorepo/ui'
 
-import {
-  getLastTelemetryPlanApi,
-  LastTelemetryPlan,
-} from '@/api/sat-basic/constellation'
-import { queryTelemetryFrameQualityDataApi } from '@/api/sat-telemetry/TelemetryFrameModel'
 import { queryTelemetryFrameQualityData } from '@/api/sat-telemetry/types/TelemetryFrameModelTypes'
-import { useAppStore } from '@/store/modules/app'
-import { useRealTimeTelemetryStore } from '@/store/modules/realTimeTelemetry'
-import { useThemeStore } from '@/store/modules/theme'
+import { useAppStore, useRealTimeTelemetryStore, useThemeStore } from '@/store'
 import { duration } from '@/utils/dateUtils'
 import { urlDownload } from '@/utils/globalFunction'
 
 import {
   TagsTypeMap,
-  useMockTelemetryFrameWebsocket,
   useTelemetryFrameWebsocket,
 } from '../hooks/TelemetryFrame'
 
@@ -496,8 +482,8 @@ const updateChart = async () => {
     }
   }
 
-  options.series[0].markPoint.data = chartData.value.tags
-    .map((i) => {
+  options.series[0].markPoint.data = chartData
+    .value!.tags!.map((i) => {
       return i.types
         .map((v, index) => {
           if (!TagsTypeMap[v]) {

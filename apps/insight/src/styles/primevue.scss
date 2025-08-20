@@ -1,0 +1,203 @@
+.p-placeholder {
+  font-size: var(--text-12);
+  line-height: var(--text-18);
+}
+
+// 颜色选择器
+.p-colorpicker-panel {
+  z-index: 999 !important;
+}
+
+.p-colorpicker-preview {
+  width: 12px !important;
+  height: 12px !important;
+  border-radius: 50% !important;
+}
+
+// 感叹号 Icon 颜色
+.pi-exclamation-triangle {
+  color: #ff7e78 !important;
+}
+
+// 下拉框图标颜色
+.pi-sort-down-fill {
+  color: #dcddde;
+
+  &::before {
+    font-size: var(--text-10);
+  }
+}
+
+//  ---------------------------------树选择框--------------------------------------------
+.p-treeselect {
+  i.pi {
+    // 旋转图标
+    transform: rotate(0deg);
+    transition: all 0.3s;
+  }
+}
+//  展开状态
+.p-treeselect-open {
+  i.pi {
+    // 旋转图标
+    transform: rotate(180deg);
+    transition: all 0.3s;
+  }
+}
+// 重写样式
+.p-treeselect-overlay {
+  margin-top: 6px !important;
+  background: rgb(27 27 27 / 70%) !important;
+  border-radius: 12px !important;
+  backdrop-filter: blur(4px) !important;
+
+  .p-tree {
+    padding: 12px 0 !important;
+    background: rgb(27 27 27 / 70%) !important;
+  }
+
+  .p-tree-node-label {
+    font-size: var(--text-12);
+  }
+
+  .p-tree-node-content {
+    padding-left: 0 !important;
+    border-radius: 0 !important;
+  }
+
+  .p-tree-node-children {
+    padding-left: 0 !important;
+
+    .p-tree-node {
+      .p-tree-node-content {
+        padding-left: 10px !important;
+        border-radius: 0 !important;
+      }
+    }
+  }
+}
+
+// ----------------------------------------------------------------
+.p-treeselect-tree-container {
+  .p-tree-filter {
+    margin: 4px 8px;
+
+    .p-inputtext {
+      height: 24px;
+      padding: 4px 36px 4px 12px;
+      border-radius: 2px;
+    }
+
+    .p-icon {
+      width: 10px;
+      height: 10px;
+    }
+  }
+}
+// --------------------------时间选择器--------------------------------------
+.p-datepicker-day-selected {
+  font-size: var(--text-12);
+  font-weight: bold;
+}
+
+.p-datepicker-panel {
+  margin-top: 6px !important;
+  background: rgb(27 27 27 / 70%) !important;
+  backdrop-filter: blur(4px) !important;
+}
+
+.p-datepicker-header {
+  background-color: transparent !important;
+}
+
+.p-datepicker {
+  --p-inputtext-focus-border-color: #4a4a4a;
+}
+
+// -----------------------------级联选择-------------------------------------------------
+
+.p-cascadeselect {
+  align-items: center;
+
+  .p-cascadeselect-label {
+    font-size: var(--text-12);
+  }
+}
+
+// -----------------------------下拉框-------------------------------------------------
+.p-select {
+  align-items: center;
+
+  span.pi {
+    // 旋转图标
+    transform: rotate(0deg);
+    transition: all 0.3s;
+  }
+}
+//  展开状态
+.p-select-overlay {
+  .p-inputtext.p-select-filter {
+    padding: 4px 36px 4px 12px !important;
+    font-size: 12px !important;
+  }
+}
+
+.p-select-open {
+  span.pi {
+    // 旋转图标
+    transform: rotate(180deg);
+    transition: all 0.3s;
+  }
+}
+
+// -----------------------------p-confirmdialog-------------------------------------------------
+.p-confirmdialog {
+  width: 270px;
+  background-color: #18181b !important;
+  border: none !important;
+
+  .p-dialog-header {
+    background-color: transparent !important;
+
+    .p-dialog-title {
+      font-family: MiSans;
+      font-size: 16px;
+      font-weight: 600;
+      color: #fff;
+    }
+  }
+
+  .p-dialog-content {
+    background-color: transparent !important;
+
+    .p-confirmdialog-message {
+      color: #8e8e8e;
+    }
+  }
+
+  .p-dialog-footer {
+    padding-bottom: 0 !important;
+    font-family: MiSansB;
+
+    .p-confirmdialog-reject-button {
+      color: #8e8e8e !important;
+      background-color: transparent !important;
+      border: none !important;
+
+      &:hover {
+        color: #e7eff9 !important;
+      }
+    }
+
+    .p-confirmdialog-accept-button {
+      color: #1c1e23 !important;
+      background-color: #a9dfd8 !important;
+      border: #a9dfd8 !important;
+
+      &:hover {
+        background-color: #c9fff8 !important;
+        border: #c9fff8 !important;
+      }
+    }
+  }
+}

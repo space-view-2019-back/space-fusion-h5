@@ -1,9 +1,9 @@
-import 'vue-router'
-
 import {
   RelatedTypeEnum,
   SystemTypeEnum,
-} from '@/api/sat-basic/types/ResourceTypes'
+} from '@common/api/sat-basic/types/ResourceTypes'
+
+import 'vue-router'
 
 declare module 'vue-router' {
   // https://router.vuejs.org/zh/guide/advanced/meta.html#typescript

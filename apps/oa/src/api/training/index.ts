@@ -6,7 +6,7 @@ import { PlayCourseVO } from '../course'
  * 保存培训
  */
 export const saveTrainingApi = (data: SaveTraining) => {
-  return axios.postJson('/oa-official-manage/training/save', data)
+  return axios.postJson('/space-cloud-office-platform/training/save', data)
 }
 
 /**
@@ -16,7 +16,7 @@ export const saveTrainingApi = (data: SaveTraining) => {
  */
 export const getTrainingListApi = (categoryId: string, user?: boolean) => {
   return axios.postJson<QueryTrainingDTO>(
-    `/oa-official-manage/training/listPage`,
+    `/space-cloud-office-platform/training/listPage`,
     {
       current: 1,
       size: 100000,
@@ -30,7 +30,7 @@ export const getTrainingListApi = (categoryId: string, user?: boolean) => {
  * 培训发布
  */
 export const pushTrainingApi = (id: string, status: PublicStatusEnum) => {
-  return axios.postJson(`/oa-official-manage/training/push`, {
+  return axios.postJson(`/space-cloud-office-platform/training/push`, {
     id,
     status,
   })
@@ -41,7 +41,7 @@ export const pushTrainingApi = (id: string, status: PublicStatusEnum) => {
  */
 export const showTrainingPlayDetailApi = (dataId: string) => {
   return axios.get<PlayTrainingVO>(
-    `/oa-official-manage/training/showPlayDetail`,
+    `/space-cloud-office-platform/training/showPlayDetail`,
     {
       dataId,
     }
@@ -52,7 +52,7 @@ export const showTrainingPlayDetailApi = (dataId: string) => {
  * 删除培训计划
  */
 export const deleteTrainingApi = (id: string) => {
-  return axios.post(`/oa-official-manage/training/delete`, {
+  return axios.post(`/space-cloud-office-platform/training/delete`, {
     id,
   })
 }

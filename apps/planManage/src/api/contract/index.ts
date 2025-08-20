@@ -1,4 +1,4 @@
-import request from '@/utils/request'
+import request from '@planManage/utils/request'
 
 import {
   GetPlanListApiRES,
@@ -61,7 +61,7 @@ export interface GetProcessNodeApiData {
 }
 export function getProcessNodeApi(data: GetProcessNodeApiData) {
   return request.postJson<getProcessNodeRES>(
-    '/oa-official-manage/processTemplate/getTemplateConfig',
+    '/space-cloud-office-platform/processTemplate/getTemplateConfig',
     data
   )
 }

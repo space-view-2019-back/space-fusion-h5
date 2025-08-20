@@ -1,3 +1,4 @@
+import { cancelReq, useAppStore } from '@planManage/store'
 import axios, {
   AxiosError,
   AxiosInstance,
@@ -11,8 +12,6 @@ import { ElMessage } from 'element-plus'
 
 import { clearToken, getToken, redirectToAuthCenter } from '@monorepo/auth'
 import { isIPAddress } from '@monorepo/utils'
-
-import { cancelReq, useAppStore } from '@/store'
 
 let cancel: any
 
@@ -65,7 +64,7 @@ const centerUrl = import.meta.env.PROD
   ? window.location.origin
   : import.meta.env.VITE_AUTH_CENTER_URL
 
-const exportUrl = ['/oa-official-manage/meeting/excelExport']
+const exportUrl = ['/space-cloud-office-platform/meeting/excelExport']
 // 响应拦截器
 service.interceptors.response.use(
   (response: AxiosResponse) => {

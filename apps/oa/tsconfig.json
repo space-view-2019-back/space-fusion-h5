@@ -26,7 +26,8 @@
       "@monorepo/utils": ["../../utils/index.ts"],
       "@monorepo/svgIcon": ["../../packages/svgIcon/index.ts"],
       "@planManage/*": ["../planManage/src/*"],
-      "@oa/*": ["src/*"]
+      "@oa/*": ["src/*"],
+      "@common/*": ["../common/*"]
     },
     "types": [
       "../../packages/ui/global.d.ts",

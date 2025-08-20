@@ -1,3 +1,5 @@
+import { ParamAssignInfo } from '@common/api/sat-basic/constellation'
+
 import {
   computed,
   nextTick,
@@ -7,13 +9,11 @@ import {
   watch,
 } from 'vue'
 
-import { ParamAssignInfo } from '@/api/sat-basic/constellation'
 import {
   getAuthRangeParamApi,
   getErrorParamApi,
 } from '@/api/sat-telemetry/TelemetryFrameModel'
-import { useAppStore } from '@/store/modules/app'
-import { useRealTimeTelemetryStore } from '@/store/modules/realTimeTelemetry'
+import { useAppStore, useRealTimeTelemetryStore } from '@/store'
 import Emits from '@/utils/eventbus'
 
 const RTTStore = useRealTimeTelemetryStore()

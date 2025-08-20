@@ -93,8 +93,7 @@ import { Button, Input } from '@monorepo/ui'
 
 import { getRegDatasetList } from '@/api/reg-dataset'
 import type { DatasetRecord } from '@/api/reg-dataset/types'
-import { useAppStore } from '@/store/modules/app'
-import { useDataBaseStore } from '@/store/modules/DataBase'
+import { useAppStore, useDataBaseStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 
 import AddOrUpdateDataBase from './AddOrUpdateDataBase.vue'

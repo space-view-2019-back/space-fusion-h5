@@ -247,42 +247,20 @@
 </template>
 
 <script setup lang="ts">
-import {
-  GetTemplateConfigRES,
-  SaveInfoApiData,
-} from '@planManage/api/contract/types'
+import { GetTemplateConfigRES } from '@planManage/api/contract/types'
 import { CompletionFormatOptions } from '@planManage/enums/index'
 import { NodeType } from '@planManage/enums/index'
-import { useAppStore } from '@planManage/store/modules/app'
-import { useBaseStore } from '@planManage/store/modules/baseManage'
-import { useElementSize } from '@vueuse/core'
+import { useAppStore, useBaseStore } from '@planManage/store'
 
-import {
-  computed,
-  defineEmits,
-  defineExpose,
-  onBeforeUnmount,
-  onMounted,
-  ref,
-  watch,
-} from 'vue'
+import { defineExpose, ref } from 'vue'
 
-import { ElMessage, FormInstance } from 'element-plus'
+import { FormInstance } from 'element-plus'
 
-import {
-  BaseDialog,
-  Button,
-  CustomFormItem,
-  Dialog,
-  ExamineProcess,
-  Form,
-  Input,
-} from '@monorepo/ui'
+import { CustomFormItem, Form } from '@monorepo/ui'
 
 const appStore = useAppStore()
 
 const Base = useBaseStore()
-const minWidth = 300
 
 const props = defineProps<{
   form: any
@@ -303,8 +281,6 @@ const getValidator = (item: GetTemplateConfigRES) => {
 }
 
 const formRef = ref<FormInstance>()
-const markDomRef = ref<HTMLElement>()
-const { width: markWidth } = useElementSize(markDomRef)
 
 const rules = ref({
   responsiblePersonId: [

@@ -1,8 +1,8 @@
+import { vAuth } from '@common/directive/vAuth'
 import Tooltip from 'primevue/tooltip'
 
 import type { App } from 'vue'
 
-import { vAuth } from '@/directive/vAuth'
 import { setupRouter } from '@/router'
 import { setupStore } from '@/store'
 

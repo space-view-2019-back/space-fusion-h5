@@ -675,7 +675,7 @@ import {
   UpdateContentTypeEnum,
   updateExtractContentApi,
   updateSubjectApi,
-} from '@/api/oa-official-manage/aiMeeting'
+} from '@/api/space-cloud-office-platform/aiMeeting'
 import aiUrl from '@/assets/images-oa/Ai-icon.png'
 import articleUrl from '@/assets/images-oa/article.png'
 import { useMeetingSystemStore } from '@/store'

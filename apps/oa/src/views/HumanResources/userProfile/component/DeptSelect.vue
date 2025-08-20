@@ -195,27 +195,16 @@
 </template>
 
 <script setup lang="ts">
+import { deptDelete, deptListApi, deptSave } from '@common/api/sat-basic/dept'
+import { deptListRES, DeptVo } from '@common/api/sat-basic/types/deptModel'
+
 import { nextTick, onMounted, reactive, ref } from 'vue'
 
 import { ElMessage } from 'element-plus'
 
 import { SvgIcon } from '@monorepo/svgIcon'
-import {
-  Button,
-  Cascader,
-  ConfirmDialog,
-  Input,
-  Select,
-  SelectOption,
-  Switch,
-  Tag,
-} from '@monorepo/ui'
 
-import { deptDelete, deptListApi, deptSave } from '@/api/sat-basic/dept'
-import { deptListRES, DeptVo } from '@/api/sat-basic/types/deptModel'
-import { useUserStore } from '@/store/modules/user'
-
-import DeptDialog from './userDialog.vue'
+import { useUserStore } from '@/store'
 
 const User = useUserStore()
 

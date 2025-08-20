@@ -116,7 +116,6 @@ import {
   userCertificateListApi,
   userContractListApi,
 } from '@/api/userProfile'
-import { useUserStore } from '@/store/modules/user'
 import eventbus from '@/utils/eventbus'
 
 import Base from './UserInfo/Base.vue'

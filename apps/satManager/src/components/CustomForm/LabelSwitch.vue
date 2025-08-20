@@ -4,7 +4,7 @@
     :style="{ width: width, height: height }"
     @click="change"
   >
-    <div class="label text-left text-xxs" :class="{ 'show-label': isOpen }">
+    <div class="label text-xxs text-left" :class="{ 'show-label': isOpen }">
       {{ props.activeLabel }}
     </div>
     <div
@@ -12,14 +12,14 @@
       :class="{ active: isOpen }"
       :style="{ backgroundColor: _circleColor }"
     ></div>
-    <div class="label text-right text-xxs" :class="{ 'show-label': !isOpen }">
+    <div class="label text-xxs text-right" :class="{ 'show-label': !isOpen }">
       {{ props.inactiveLabel }}
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 
 type PropsType = {
   modelValue: boolean

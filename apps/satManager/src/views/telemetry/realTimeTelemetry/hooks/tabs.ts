@@ -1,6 +1,6 @@
 import { computed, nextTick, watch } from 'vue'
 
-import { useRealTimeTelemetryStore } from '@/store/modules/realTimeTelemetry'
+import { useRealTimeTelemetryStore } from '@/store'
 
 /**
  * 通过文本赛选元素 类名要精准

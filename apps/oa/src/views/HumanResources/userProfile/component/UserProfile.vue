@@ -586,43 +586,22 @@
 </template>
 
 <script setup lang="ts">
-import { CloseBold, Plus, Search, Setting } from '@element-plus/icons-vue'
+import { getUserListRES } from '@common/api/sat-basic/types/UserModelTypes'
+import { getUserListV2 } from '@common/api/sat-basic/UserModel'
 import { useElementSize } from '@vueuse/core'
 import dayjs from 'dayjs'
 import { debounce } from 'lodash-es'
 import PinyinMatch from 'pinyin-match'
-import VXETable from 'vxe-table'
 
 import { onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 
 import { ElMessage } from 'element-plus'
 
-import { SvgIcon } from '@monorepo/svgIcon'
-import {
-  Button,
-  Cascader,
-  ConfirmDialog,
-  Input,
-  Select,
-  SelectOption,
-  SelectV2,
-  Switch,
-  Tag,
-  VxeTableSearch,
-} from '@monorepo/ui'
+import { Button, Input } from '@monorepo/ui'
 
-import Avatar from '@/components/Avatar.vue'
 import CustomTag from '@/components/CustomTag.vue'
 
-import { getUserListRES } from '@/api/sat-basic/types/UserModelTypes'
-import {
-  changeUserStatusApi,
-  forceLogoutApi,
-  getUserListV2,
-} from '@/api/sat-basic/UserModel'
-import { useAppStore } from '@/store/modules/app'
-import { useProfileStore } from '@/store/modules/profile'
-import { useUserStore } from '@/store/modules/user'
+import { useAppStore, useProfileStore, useUserStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 
 import {

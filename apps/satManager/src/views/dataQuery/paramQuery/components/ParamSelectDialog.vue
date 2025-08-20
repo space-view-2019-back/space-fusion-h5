@@ -319,6 +319,7 @@
 </template>
 
 <script setup lang="ts">
+import { ParamAssignInfo } from '@common/api/sat-basic/constellation'
 import { Calendar, Search } from '@element-plus/icons-vue'
 import ListBox from 'primevue/listbox'
 
@@ -327,24 +328,17 @@ import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { SvgIcon } from '@monorepo/svgIcon'
 import {
   Button,
-  Cascader,
   Checkbox,
   Dialog,
   EditableText,
   Input,
-  Select,
-  SelectOption,
   Tree,
 } from '@monorepo/ui'
 
 import AddMultiSelect from '@/components/CustomForm/AddMultiSelect.vue'
-import FormTree from '@/components/CustomForm/FormTree.vue'
 import CustomTag from '@/components/CustomTag.vue'
 
-import { queryAuthRangeList } from '@/api/data-query'
-import { authQueryListApi } from '@/api/sat-basic/authRange'
-import { ParamAssignInfo } from '@/api/sat-basic/constellation'
-import { useAppStore, useParamQueryStore } from '@/store'
+import { useParamQueryStore } from '@/store'
 import Bus from '@/utils/eventbus'
 import { randomWarmColor } from '@/utils/globalFunction'
 
@@ -353,7 +347,6 @@ import { useConfigList } from '../hooks/configList'
 import { useSelectDialog } from '../hooks/search'
 
 const visible = ref(false)
-const app = useAppStore()
 const PQStore = useParamQueryStore()
 
 const {

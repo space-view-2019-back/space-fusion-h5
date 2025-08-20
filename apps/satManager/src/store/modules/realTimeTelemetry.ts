@@ -1,21 +1,18 @@
+import {
+  LastTelemetryPlan,
+  ParamAssignInfo,
+} from '@common/api/sat-basic/constellation'
+import { queryAuthedParamGroupRES } from '@common/api/sat-basic/types/UserModelTypes'
+
 import { ref } from 'vue'
 
 import { defineStore } from 'pinia'
 
-import {
-  LastTelemetryPlan,
-  ParamAssignInfo,
-} from '@/api/sat-basic/constellation'
-import {
-  queryAuthedParamGroupItem,
-  queryAuthedParamGroupRES,
-} from '@/api/sat-basic/types/UserModelTypes'
 import { ErrorParamA } from '@/api/sat-telemetry/TelemetryFrameModel'
 import { AuthedParamInfoRES } from '@/api/sat-telemetry/types/TelemetryFrameModelTypes'
+import { useAppStore } from '@/store'
 import Bus from '@/utils/eventbus'
 import { SatelliteParam } from '@/views/telemetry/realTimeTelemetry/hooks/index'
-
-import { useAppStore } from './app'
 
 export const useRealTimeTelemetryStore = defineStore(
   'realTimeTelemetry',

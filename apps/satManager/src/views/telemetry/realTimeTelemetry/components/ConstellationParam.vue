@@ -42,15 +42,11 @@
 </template>
 
 <script setup lang="ts">
-import { useElementSize } from '@vueuse/core'
-import { debounce } from 'lodash-es'
+import { computed, ref, watch } from 'vue'
 
-import { computed, onBeforeMount, onBeforeUnmount, ref, watch } from 'vue'
+import { Checkbox } from '@monorepo/ui'
 
-import { Button, Cascader, Checkbox, Dialog, Input, Tree } from '@monorepo/ui'
-
-import { useAppStore } from '@/store/modules/app'
-import { useRealTimeTelemetryStore } from '@/store/modules/realTimeTelemetry'
+import { useAppStore, useRealTimeTelemetryStore } from '@/store'
 
 import { useTabs } from '../hooks/tabs'
 

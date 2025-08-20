@@ -55,10 +55,7 @@ import {
 import { SvgIcon } from '@monorepo/svgIcon'
 
 // import { chartLoading, chartOptions } from '@/config/index'
-import { useAppStore } from '@/store/modules/app'
-import { useDataQueryStore } from '@/store/modules/dataQuery'
-import { useParamQueryHook } from '@/store/modules/paramQuery'
-import { useThemeStore } from '@/store/modules/theme'
+import { useAppStore, useParamQueryHook, useThemeStore } from '@/store'
 import Bus from '@/utils/eventbus'
 import { urlDownload } from '@/utils/globalFunction'
 
@@ -448,7 +445,7 @@ const option = computed(() => {
         const tab = params
           .map((i: any) => {
             total += i.data
-            return `<div class="flex items-center"> 
+            return `<div class="flex items-center">
                     <div style="color: ${themeColors.value.textColor}" class="text-right; "> ${i.marker} ${i.seriesName} :</div>
                     <div style="color: ${themeColors.value.textColor}" class="text-right flex-1 min-w-[100px]">${i.data[2]}</div>
                   </div>`
@@ -456,7 +453,7 @@ const option = computed(() => {
           .toString()
           .replaceAll('>,', '>')
 
-        return `<div style="min-width: 200px; backdrop-filter: blur(10px);padding: 10px; color: ${themeColors.value.textColor}"> 
+        return `<div style="min-width: 200px; backdrop-filter: blur(10px);padding: 10px; color: ${themeColors.value.textColor}">
         <div class="flex items-center mb-1">
           <div class="">  ${params[0].axisValueLabel} </div>
         </div>

@@ -177,7 +177,6 @@ const confirmDel = (event: any) => {
 </script>
 
 <style lang="scss">
-
 .custom-dialog-full-screen.p-dialog {
   width: 100vw !important;
   height: 100vh !important;

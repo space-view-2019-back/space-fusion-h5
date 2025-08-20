@@ -9,11 +9,12 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeMount, ref } from 'vue'
+import { getUserSelectList } from '@common/api/sat-basic/UserModel'
 
-import { listMeetingDeviceConfigApi } from '@/api/oa-official-manage/meetingCommom'
-import { listPageApi } from '@/api/oa-official-manage/meetingRoom'
-import { getUserSelectList } from '@/api/sat-basic/UserModel'
+import { onBeforeMount } from 'vue'
+
+import { listMeetingDeviceConfigApi } from '@/api/space-cloud-office-platform/meetingCommom'
+import { listPageApi } from '@/api/space-cloud-office-platform/meetingRoom'
 import { useMeetingSystemStore } from '@/store/modules/meetingSystem'
 // import ConferenceRoomItemList from '@/views/meetingSystem/conferenceRoomManagement/components/ConferenceRoomItemList.vue'
 import ConferenceRoomItemList from '@/views/meetingSystem/conferenceManagement/components/ConferenceRoomItemList.vue'

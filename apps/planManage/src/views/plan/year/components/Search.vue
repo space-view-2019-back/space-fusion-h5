@@ -176,43 +176,28 @@
 </template>
 
 <script setup lang="ts">
-import { PlanTypeNode } from '@planManage/enums/index'
+import { TemplateTypeQuery } from '@planManage/api/contract/types'
+import { PlanStatusOptions } from '@planManage/enums'
+import { getTagUserList, shortcuts } from '@planManage/hooks'
+import { useBaseStore } from '@planManage/store'
+import eventbus from '@planManage/utils/eventbus'
 
 import { nextTick, onBeforeUnmount, ref, watch } from 'vue'
 
 import { SvgIcon } from '@monorepo/svgIcon'
 import {
   Button,
-  Cascader,
-  Checkbox,
-  ConfirmDialog,
-  CustomFormItem,
   DatePicker,
   FormLabel,
   Input,
-  Select,
-  SelectOption,
   SelectV2,
   Tag,
-  TreeSelect,
   UserSelect,
 } from '@monorepo/ui'
 
-import {
-  GetPlanListApiData,
-  getProcessNodeApi,
-  saveInfoApi,
-} from '@/api/contract'
-import { TemplateTypeQuery } from '@/api/contract/types'
-import { ProcessStatusOptions } from '@/enums'
-import { PlanStatusOptions } from '@/enums'
-import { getTagUserList, shortcuts } from '@/hooks'
-import { useBaseStore } from '@/store/modules/baseManage'
-import eventbus from '@/utils/eventbus'
-
 const Base = useBaseStore()
 
-const searchForm = ref({
+const searchForm = ref<any>({
   name: '',
   code: '',
   area: '',

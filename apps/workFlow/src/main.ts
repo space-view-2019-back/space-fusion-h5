@@ -12,10 +12,10 @@ import 'vxe-table/lib/style.css'
 import { createApp } from 'vue'
 
 import '@monorepo/styles'
-import '@/styles/index.scss'
 import IconsPlugin from '@monorepo/svgIcon'
 
 import setupPlugins from '@/plugins'
+import '@/styles/index.scss'
 
 import App from './App.vue'
 

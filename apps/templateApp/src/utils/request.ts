@@ -6,8 +6,6 @@ import axios, {
 } from 'axios'
 import qs from 'qs'
 
-import { useRoute, useRouter } from 'vue-router'
-
 import { ElMessage } from 'element-plus'
 
 import { clearToken, getToken, redirectToAuthCenter } from '@monorepo/auth'
@@ -43,14 +41,9 @@ const centerUrl = import.meta.env.PROD
   ? window.location.origin
   : import.meta.env.VITE_AUTH_CENTER_URL
 
-const exportUrl = ['/oa-official-manage/meeting/excelExport']
 // 响应拦截器
 service.interceptors.response.use(
   (response) => {
-    if (exportUrl.includes(response.config.url || '')) {
-      return response
-    }
-
     const { code, msg } = response.data
     if (code === 404) {
       ElMessage.error('资源不存在')

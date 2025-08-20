@@ -19,7 +19,7 @@
       >
         <div class="close cursor-pointer" @click="hideDialog">
           <svg-icon
-            class="left-1 top-1"
+            class="top-1 left-1"
             icon-class="close"
             size="14px"
             color="#8e8e8e"
@@ -136,8 +136,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { Button, Dialog } from 'primevue'
+
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 
 interface Props {
   modelValue: boolean

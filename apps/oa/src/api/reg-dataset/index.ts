@@ -18,20 +18,23 @@ import type {
 
 // 保存知识库
 export const saveRegDataset = (data: SaveRagDatasetDTO) => {
-  return request.postJson('/oa-official-manage/ragDataset/save', data)
+  return request.postJson('/space-cloud-office-platform/ragDataset/save', data)
 }
 
 // 获取知识库列表
 export const getRegDatasetList = (data: getRegDatasetListData) => {
   return request.postJson<getRegDatasetListRes>(
-    '/oa-official-manage/ragDataset/listPage',
+    '/space-cloud-office-platform/ragDataset/listPage',
     data
   )
 }
 
 // 删除知识库
 export const deleteRegDataset = (data: string[]) => {
-  return request.postJson('/oa-official-manage/ragDataset/delete', data)
+  return request.postJson(
+    '/space-cloud-office-platform/ragDataset/delete',
+    data
+  )
 }
 
 // 批量上传知识库文件
@@ -40,7 +43,7 @@ export const uploadRegDatasetFile = (
   fils: FormData
 ) => {
   return request.postFile(
-    `/oa-official-manage/ragDatasetFile/uploads/batch?datasetOutId=${datasetOutId}`,
+    `/space-cloud-office-platform/ragDatasetFile/uploads/batch?datasetOutId=${datasetOutId}`,
     fils
   )
 }
@@ -51,7 +54,7 @@ export const regDatasetFile = (
   fils: FormData
 ) => {
   return request.postFile(
-    `/oa-official-manage/ragDatasetFile/upload?datasetOutId=${datasetOutId}`,
+    `/space-cloud-office-platform/ragDatasetFile/upload?datasetOutId=${datasetOutId}`,
     fils
   )
 }
@@ -63,7 +66,7 @@ export const uploadLegacyFile = (
   fils: FormData
 ) => {
   return request.postFile<{ info: Doc[]; status: boolean }>(
-    `/oa-official-manage/ragDatasetFile/uploads/legacy?datasetOutId=${datasetOutId}&folderId=${folderId}`,
+    `/space-cloud-office-platform/ragDatasetFile/uploads/legacy?datasetOutId=${datasetOutId}&folderId=${folderId}`,
     fils
   )
 }
@@ -71,7 +74,7 @@ export const uploadLegacyFile = (
 // 获取知识库文件列表
 export const getRegDatasetFileList = (data: getRegDatasetFileListData) => {
   return request.post<getRegDatasetFileListRes>(
-    `/oa-official-manage/ragDatasetFile/localList?datasetOutId=${data.datasetOutId}&keywords=${data.keywords}&page=${data.page}&pageSize=${data.pageSize}`,
+    `/space-cloud-office-platform/ragDatasetFile/localList?datasetOutId=${data.datasetOutId}&keywords=${data.keywords}&page=${data.page}&pageSize=${data.pageSize}`,
     {}
   )
 }
@@ -79,7 +82,7 @@ export const getRegDatasetFileList = (data: getRegDatasetFileListData) => {
 // 删除聊天助手会话
 export const deleteChatAssistantSession = (data: string[]) => {
   return request.postJson(
-    '/oa-official-manage/chatAssistantSession/delete',
+    '/space-cloud-office-platform/chatAssistantSession/delete',
     data
   )
 }
@@ -87,7 +90,7 @@ export const deleteChatAssistantSession = (data: string[]) => {
 // 查询聊天助手ID
 export const queryRagAssistantId = () => {
   return request.postJson<string>(
-    '/oa-official-manage/ragUserChatAssistant/queryRagAssistantId',
+    '/space-cloud-office-platform/ragUserChatAssistant/queryRagAssistantId',
     {}
   )
 }
@@ -101,7 +104,7 @@ export const createChatAssistantSession = (
   }
 ) => {
   return request.postJson<createChatAssistantSessionRES>(
-    `/oa-official-manage/ragSession/chats/createSession?chatId=${chatId}`,
+    `/space-cloud-office-platform/ragSession/chats/createSession?chatId=${chatId}`,
     data
   )
 }
@@ -129,14 +132,14 @@ export const chatAssistantCompletionStream = (
   // 如果不是流式，使用原来的方式
   if (!data.stream) {
     return request.postJson(
-      `/oa-official-manage/ragSession/chats/completionStream?chatId=${chatId}`,
+      `/space-cloud-office-platform/ragSession/chats/completionStream?chatId=${chatId}`,
       data
     )
   }
 
   // 如果是流式，使用流式的方式
   return request.createEventSource({
-    url: `/oa-official-manage/ragSession/chats/completionStream?chatId=${chatId}`,
+    url: `/space-cloud-office-platform/ragSession/chats/completionStream?chatId=${chatId}`,
     ...callbacks,
     data,
   })
@@ -149,7 +152,7 @@ export const getChatAssistantSessionList = (data: {
   chatId: string
 }) => {
   return request.postJson<createChatAssistantSessionRES[]>(
-    `/oa-official-manage/ragSession/chats/listSessions?page=${data.page}&pageSize=${data.pageSize}&userId=${data.userId}&chatId=${data.chatId}`,
+    `/space-cloud-office-platform/ragSession/chats/listSessions?page=${data.page}&pageSize=${data.pageSize}&userId=${data.userId}&chatId=${data.chatId}`,
     {}
   )
 }
@@ -164,7 +167,7 @@ export const updateChatAssistantSession = (
   }
 ) => {
   return request.postJson(
-    `/oa-official-manage/ragSession/chats/updateSession?chatId=${chatId}&sessionId=${sessionId}`,
+    `/space-cloud-office-platform/ragSession/chats/updateSession?chatId=${chatId}&sessionId=${sessionId}`,
     data
   )
 }
@@ -175,7 +178,7 @@ export const deleteChatAssistantSessions = (
   data: { ids: string[] }
 ) => {
   return request.postJson(
-    `/oa-official-manage/ragSession/chats/deleteSessions?chatId=${chatId}`,
+    `/space-cloud-office-platform/ragSession/chats/deleteSessions?chatId=${chatId}`,
     data
   )
 }
@@ -186,7 +189,7 @@ export const parseRegDatasetFile = (data: {
   fileOutIds: string[]
 }) => {
   return request.postJson(
-    `/oa-official-manage/ragDatasetFile/batchParse?datasetOutId=${data.datasetOutId}`,
+    `/space-cloud-office-platform/ragDatasetFile/batchParse?datasetOutId=${data.datasetOutId}`,
     data.fileOutIds
   )
 }
@@ -197,7 +200,7 @@ export const deleteRegDatasetFile = (data: {
   fileOutId: string
 }) => {
   return request.postJson(
-    `/oa-official-manage/ragDatasetFile/delete?datasetOutId=${data.datasetOutId}&fileOutId=${data.fileOutId}`,
+    `/space-cloud-office-platform/ragDatasetFile/delete?datasetOutId=${data.datasetOutId}&fileOutId=${data.fileOutId}`,
     {}
   )
 }
@@ -205,7 +208,7 @@ export const deleteRegDatasetFile = (data: {
 // 检索数据块
 export const searchRegDatasetFile = (data: ChunkRetrievalRequest) => {
   return request.postJson<searchRegDatasetFileRES>(
-    `/oa-official-manage/ragChunk/retrieve`,
+    `/space-cloud-office-platform/ragChunk/retrieve`,
     data
   )
 }
@@ -219,7 +222,7 @@ export const downloadRegDatasetFile = (data: {
     ? '&datasetOutId=' + data.datasetOutId
     : ''
   return request.postJson(
-    `/oa-official-manage/ragDatasetFile/downloadWithOriginalName?fileOutId=${data.fileOutId}${_datasetOutId}`,
+    `/space-cloud-office-platform/ragDatasetFile/downloadWithOriginalName?fileOutId=${data.fileOutId}${_datasetOutId}`,
     {},
     {
       responseType: 'blob',
@@ -234,7 +237,7 @@ export const updateChatAssistantDataset = (data: {
   datasetOutIds: string[]
 }) => {
   return request.postJson(
-    `/oa-official-manage/ragUserChatAssistant/updateChatAssistantDatasets`,
+    `/space-cloud-office-platform/ragUserChatAssistant/updateChatAssistantDatasets`,
     data
   )
 }
@@ -242,7 +245,7 @@ export const updateChatAssistantDataset = (data: {
 // 获取聊天助手关联的知识库
 export const getChatAssistantDataset = (id: string) => {
   return request.postJson<ChatAssistantDatasetRES>(
-    `/oa-official-manage/ragUserChatAssistant/listChatAssistants?id=${id}`,
+    `/space-cloud-office-platform/ragUserChatAssistant/listChatAssistants?id=${id}`,
     {}
   )
 }
@@ -254,7 +257,7 @@ export const updateRegDatasetFileName = (data: {
   name: string
 }) => {
   return request.postJson(
-    `/oa-official-manage/ragDatasetFile/updateDocumentName?datasetOutId=${data.datasetOutId}&fileOutId=${data.fileOutId}&name=${data.name}`,
+    `/space-cloud-office-platform/ragDatasetFile/updateDocumentName?datasetOutId=${data.datasetOutId}&fileOutId=${data.fileOutId}&name=${data.name}`,
     {}
   )
 }
@@ -262,7 +265,7 @@ export const updateRegDatasetFileName = (data: {
 // 获取可用的知识库列表
 export const getAvailableRegDatasetList = () => {
   return request.postJson<getRegDatasetListRes>(
-    '/oa-official-manage/ragDataset/listAvailableDatasets?page=1&pageSize=10000',
+    '/space-cloud-office-platform/ragDataset/listAvailableDatasets?page=1&pageSize=10000',
     {}
   )
 }
@@ -275,7 +278,7 @@ export const getChatAssistantSessionListAndLocalChatRecord = (data: {
   chatId: string
 }) => {
   return request.postJson<createChatAssistantSessionRES[]>(
-    `/oa-official-manage/ragSession/chats/listSessionsLocalConversion?page=${data.page}&pageSize=${data.pageSize}&userId=${data.userId}&chatId=${data.chatId}`,
+    `/space-cloud-office-platform/ragSession/chats/listSessionsLocalConversion?page=${data.page}&pageSize=${data.pageSize}&userId=${data.userId}&chatId=${data.chatId}`,
     {}
   )
 }
@@ -286,7 +289,7 @@ export const stopBatchParseRegDatasetFile = (data: {
   fileOutIds: string[]
 }) => {
   return request.postJson(
-    `/oa-official-manage/ragDatasetFile/batchStopParse?datasetOutId=${data.datasetOutId}`,
+    `/space-cloud-office-platform/ragDatasetFile/batchStopParse?datasetOutId=${data.datasetOutId}`,
     data.fileOutIds
   )
 }

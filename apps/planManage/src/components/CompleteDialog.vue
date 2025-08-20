@@ -125,7 +125,7 @@
 
 <script setup lang="ts">
 import { Search } from '@element-plus/icons-vue'
-import { getSendDetailApi } from '@oa/api/oa-official-manage/documentManage'
+import { getSendDetailApi } from '@oa/api/space-cloud-office-platform/documentManage'
 import {
   fileRemoteUploadApi,
   getProcessNodeApi,
@@ -133,18 +133,16 @@ import {
   planCompleteApi,
 } from '@planManage/api/contract'
 import { getProcessNodeRES } from '@planManage/api/contract/types'
-import { useBaseStore } from '@planManage/store/modules/baseManage'
-import { useUserStore } from '@planManage/store/modules/user'
-import { useElementSize } from '@vueuse/core'
-
+import { DelayReasonOptions } from '@planManage/enums'
 import {
-  computed,
-  defineEmits,
-  onBeforeUnmount,
-  onMounted,
-  ref,
-  watch,
-} from 'vue'
+  useAppStore,
+  useBaseStore,
+  useThemeStore,
+  useUserStore,
+} from '@planManage/store'
+import eventbus from '@planManage/utils/eventbus'
+
+import { defineEmits, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import { ElMessage, FormInstance } from 'element-plus'
 
@@ -160,16 +158,12 @@ import {
   Vditor,
 } from '@monorepo/ui'
 
-import { DelayReasonOptions } from '@/enums'
-import { useAppStore, useThemeStore } from '@/store'
-import eventbus from '@/utils/eventbus'
-
 const container = ref<HTMLDivElement>()
 
 const props = withDefaults(
   defineProps<{
     visible: boolean
-    planType: number | string
+    planType?: number | string
   }>(),
   {
     planType: '1',

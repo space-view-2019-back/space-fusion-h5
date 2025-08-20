@@ -22,7 +22,7 @@ import { useRoute, useRouter } from 'vue-router'
 
 import { TabPane, Tabs } from '@monorepo/ui'
 
-import { getSystemTimeApi } from '@/api/oa-official-manage/managementMeetings'
+import { getSystemTimeApi } from '@/api/space-cloud-office-platform/managementMeetings'
 import { useMeetingSystemStore } from '@/store/modules/meetingSystem'
 
 import AIRecording from './AIRecording/index.vue'

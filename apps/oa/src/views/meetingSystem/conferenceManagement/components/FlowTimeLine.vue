@@ -299,7 +299,7 @@ import Avatar from '@/components/Avatar.vue'
 import {
   applyNodeApi,
   sendDingApi,
-} from '@/api/oa-official-manage/documentManage'
+} from '@/api/space-cloud-office-platform/documentManage'
 import { useUserStore } from '@/store'
 import { ProcessNodeColorMap, ProcessStatus } from '@/views/documentManage/enum'
 

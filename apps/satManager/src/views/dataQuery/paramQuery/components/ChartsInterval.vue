@@ -99,8 +99,7 @@ import { Button, Input } from '@monorepo/ui'
 
 import { getWatchRuleByParam } from '@/api/data-query'
 import { queryHistoryTelemetryApi } from '@/api/sat-telemetry/TelemetryFrameModel'
-import { useParamQueryStore } from '@/store'
-import { useAppStore } from '@/store/modules/app'
+import { useAppStore, useParamQueryStore } from '@/store'
 import { formatByDefault } from '@/utils/dateUtils'
 import Bus from '@/utils/eventbus'
 

@@ -53,7 +53,7 @@ import { ElLoading } from 'element-plus'
 
 import { BaseDialog, Form, FormItem, UploadList } from '@monorepo/ui'
 
-import { uploadFileApi } from '@/api/sat-basic/file'
+import { uploadFileApi } from '@common/api/sat-basic/file'
 import { useAppStore } from '@/store'
 
 const props = withDefaults(

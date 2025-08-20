@@ -339,8 +339,8 @@ import {
 import {
   DoubleStreamType,
   UnionDebugType,
-} from '@/api/oa-official-manage/managementMeetings/types'
-import { DoubleStreamTypeEnum } from '@/api/oa-official-manage/types/meetingRoomType'
+} from '@/api/space-cloud-office-platform/managementMeetings/types'
+import { DoubleStreamTypeEnum } from '@/api/space-cloud-office-platform/types/meetingRoomType'
 
 const props = defineProps<{
   form: any

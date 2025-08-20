@@ -52,6 +52,10 @@
 </template>
 
 <script setup lang="ts">
+import { deptListApi } from '@common/api/sat-basic/dept'
+import { Resource } from '@common/api/sat-basic/types/UserModelTypes'
+import { getUserSelectList } from '@common/api/sat-basic/UserModel'
+
 import { onBeforeMount, onBeforeUnmount, onMounted, ref } from 'vue'
 
 import { useRoute } from 'vue-router'
@@ -59,13 +63,9 @@ import { useRoute } from 'vue-router'
 import { TabPane, Tabs } from '@monorepo/ui'
 
 import { getLevelDictListApi } from '@/api/exam'
-import { deptListApi } from '@/api/sat-basic/dept'
-import { Resource } from '@/api/sat-basic/types/UserModelTypes'
-import { getUserSelectList } from '@/api/sat-basic/UserModel'
 import { getUserListAllApi } from '@/api/userProfile'
-import { useKpiIndStore } from '@/store/modules/kpiInd'
-import { usePermissionStore } from '@/store/modules/permission'
-import eventBus from '@/utils/eventBus'
+import { useAppStore, useKpiIndStore } from '@/store'
+import eventBus from '@/utils/eventbus'
 
 import ExamineAssess from './components/ExamineAssess.vue'
 import ExaminePlan from './components/ExaminePlan.vue'
@@ -74,7 +74,7 @@ import Performance from './components/Performance.vue'
 import Statistics from './components/Statistics.vue'
 
 const KpiInd = useKpiIndStore()
-const permissionStore = usePermissionStore()
+const appStore = useAppStore()
 
 const activeTab = ref('assess')
 
@@ -83,7 +83,7 @@ const route = useRoute()
 
 const commentList = ref<string[]>([])
 const getMenuList = async () => {
-  permissionStore.menus.forEach((e) => {
+  appStore.menus.forEach((e) => {
     if (e.layoutType == 1 && e.resources[0].id == route.meta.id) {
       menuList.value = e.resources.slice(1)
     }

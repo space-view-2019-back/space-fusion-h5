@@ -1,5 +1,5 @@
-import { getModelListApi } from '@/api/model/index'
-import EventBus from '@/utils/EventBus'
+import { getModelListApi } from '@planManage/api/model/index'
+import EventBus from '@planManage/utils/EventBus'
 
 export const useGetModalList = () => {
   const formData = reactive({

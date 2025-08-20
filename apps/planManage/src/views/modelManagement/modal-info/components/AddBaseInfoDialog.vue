@@ -215,6 +215,14 @@
 
 <script setup lang="ts">
 import { Search } from '@element-plus/icons-vue'
+import {
+  saveBasicInfoApi,
+  SaveBasicInfoApiData,
+} from '@planManage/api/model/index2'
+import { getModelListApiRES } from '@planManage/api/model/index2'
+import { removeModelApi } from '@planManage/api/model/index2'
+import { useAppStore, useBaseStore } from '@planManage/store'
+import eventbus from '@planManage/utils/eventbus'
 import { useElementSize } from '@vueuse/core'
 
 import {
@@ -238,13 +246,6 @@ import {
   Input,
   UserSelectSearch,
 } from '@monorepo/ui'
-
-import { saveBasicInfoApi, SaveBasicInfoApiData } from '@/api/model/index2'
-import { getModelListApiRES } from '@/api/model/index2'
-import { removeModelApi } from '@/api/model/index2'
-import { useAppStore } from '@/store/modules/app'
-import { useBaseStore } from '@/store/modules/baseManage'
-import eventbus from '@/utils/eventbus'
 
 const container = ref<HTMLDivElement>()
 const { height } = useElementSize(container)

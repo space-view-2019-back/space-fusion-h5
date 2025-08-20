@@ -1,10 +1,10 @@
+import type { authQueryListRES } from '@common/api/sat-basic/authRange'
+
 import { ref } from 'vue'
 
 import { defineStore } from 'pinia'
 
-import type { authQueryListRES } from '@/api/sat-basic/authRange'
 import { store } from '@/store'
-import { randomWarmColor } from '@/utils/globalFunction'
 
 interface TabNode {
   label: string

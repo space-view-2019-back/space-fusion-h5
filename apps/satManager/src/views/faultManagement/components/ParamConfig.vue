@@ -129,6 +129,11 @@
 </template>
 
 <script setup lang="ts">
+import {
+  analysisExp,
+  queryRuleList,
+  removeRuleApi,
+} from '@common/api/sat-basic/WatchRuleModel'
 import { Plus, Search } from '@element-plus/icons-vue'
 import { useElementSize } from '@vueuse/core'
 import { cloneDeep } from 'lodash-es'
@@ -141,11 +146,6 @@ import { ElMessage } from 'element-plus'
 
 import { Button, Input } from '@monorepo/ui'
 
-import {
-  analysisExp,
-  queryRuleList,
-  removeRuleApi,
-} from '@/api/sat-basic/WatchRuleModel'
 import { useAppStore, useFaultManagementStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 

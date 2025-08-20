@@ -167,7 +167,7 @@ import { ElMessage } from 'element-plus'
 import { Button, ConfirmDialog } from '@monorepo/ui'
 
 import { submitExamApi } from '@/api/exam'
-import { useAppStore } from '@/store/modules/app'
+import { useAppStore } from '@/store'
 import { QuestionType } from '@/views/HumanResources/exam/enum'
 
 import QuestionItem from './QuestionItem.vue'

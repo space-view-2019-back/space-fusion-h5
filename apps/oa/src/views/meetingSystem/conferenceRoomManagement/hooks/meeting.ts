@@ -2,13 +2,13 @@ import { onBeforeMount, ref, watch } from 'vue'
 
 import { ElMessage } from 'element-plus'
 
-import { getTemplateConfigApi } from '@/api/oa-official-manage/documentManage'
-import { saveMeetingApi } from '@/api/oa-official-manage/managementMeetings'
+import { getTemplateConfigApi } from '@/api/space-cloud-office-platform/documentManage'
+import { saveMeetingApi } from '@/api/space-cloud-office-platform/managementMeetings'
 import {
   DoubleStreamType,
   SaveMeetingData,
   UnionDebugType,
-} from '@/api/oa-official-manage/managementMeetings/types'
+} from '@/api/space-cloud-office-platform/managementMeetings/types'
 import { useAppStore, useUserStore } from '@/store'
 import { useMeetingSystemStoreHook } from '@/store/modules/meetingSystem'
 

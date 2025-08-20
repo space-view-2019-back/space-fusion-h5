@@ -173,6 +173,10 @@
 </template>
 
 <script setup lang="ts">
+import { getTagUserList } from '@planManage/hooks'
+import { useBaseStore } from '@planManage/store'
+import eventbus from '@planManage/utils/eventbus'
+
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import { SvgIcon } from '@monorepo/svgIcon'
@@ -190,10 +194,6 @@ import {
   TreeSelect,
   UserSelect,
 } from '@monorepo/ui'
-
-import { getTagUserList } from '@/hooks'
-import { useBaseStore } from '@/store/modules/baseManage'
-import eventbus from '@/utils/eventbus'
 
 import AddBaseInfoDialog from './AddBaseInfoDialog.vue'
 

@@ -208,7 +208,7 @@ import {
 } from '@monorepo/ui'
 
 import { answerApi } from '@/api/exam'
-import { useAppStore } from '@/store/modules/app'
+import { useAppStore } from '@/store'
 import { QuestionType } from '@/views/HumanResources/exam/enum'
 
 const props = withDefaults(

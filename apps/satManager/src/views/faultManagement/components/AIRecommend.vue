@@ -39,6 +39,7 @@
 </template>
 
 <script setup lang="ts">
+import { generateAnomalyResultApi } from '@common/api/sat-basic/WatchRuleModel'
 import dayjs from 'dayjs'
 
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
@@ -48,7 +49,6 @@ import { ElMessage } from 'element-plus'
 import { BaseDialog, DatePicker } from '@monorepo/ui'
 import FormLabel from '@monorepo/ui/components/Form/FormLabel.vue'
 
-import { generateAnomalyResultApi } from '@/api/sat-basic/WatchRuleModel'
 import { useAppStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 

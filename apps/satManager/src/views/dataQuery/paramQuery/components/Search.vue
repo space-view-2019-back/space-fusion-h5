@@ -77,7 +77,7 @@
       pickerLabelTextClass="w-[70px] !bg-(--text-white) !text-(--text-secondary)"
       pickerLabelClass="mr-[32px]"
     >
-    
+
     </FormLabel> -->
 
     <FormItem
@@ -167,7 +167,6 @@
 
 <script setup lang="ts">
 import { debounce } from 'lodash-es'
-import { MultiSelect } from 'primevue'
 
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
@@ -176,35 +175,20 @@ import { ElMessage } from 'element-plus'
 import { SvgIcon } from '@monorepo/svgIcon'
 import {
   Button,
-  Cascader,
-  Checkbox,
-  ConfirmDialog,
-  CustomFormItem,
   DatePicker,
   FormLabel,
-  Input,
   Select,
   SelectOption,
-  SelectV2,
-  Switch,
-  Tag,
-  TreeSelect,
-  UserSelect,
 } from '@monorepo/ui'
 
 import FormItem from '@/components/CustomForm/FormItem.vue'
-import LabelSwitch from '@/components/CustomForm/LabelSwitch.vue'
 
-import { useParamQueryStore } from '@/store'
-import { useAppStore } from '@/store/modules/app'
-import { useDataQueryStore } from '@/store/modules/dataQuery'
+import { useAppStore, useParamQueryStore } from '@/store'
 import Bus from '@/utils/eventbus'
-import { randomWarmColor } from '@/utils/globalFunction'
 
 import { telemetryTypes } from '../config/index'
 import { TreeProcessorFun } from '../fun/index'
 import { useSearch } from '../hooks/search'
-import ExportDialog from './ExportDialog.vue'
 import ParamSelectDialog from './ParamSelectDialog.vue'
 import SaveDialog from './SaveDialog.vue'
 

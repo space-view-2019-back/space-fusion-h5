@@ -471,7 +471,7 @@ import {
   applyNodeApi,
   revokeProcessApi,
   sendDingApi,
-} from '@/api/oa-official-manage/documentManage'
+} from '@/api/space-cloud-office-platform/documentManage'
 import { useUserStore } from '@/store'
 
 import { UrgencyMap } from '../enum'
@@ -483,7 +483,7 @@ const props = withDefaults(
     processInfo: any
     nodeId: number | string
     confirmDialogWidth?: string
-    showExamine: boolean
+    showExamine?: boolean
   }>(),
   {
     visible: false,

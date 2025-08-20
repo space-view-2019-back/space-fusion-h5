@@ -80,21 +80,11 @@ import {
 } from 'vue'
 
 import { SvgIcon } from '@monorepo/svgIcon'
-import {
-  Button,
-  Cascader,
-  Checkbox,
-  Dialog,
-  Input,
-  TabPane,
-  Tabs,
-} from '@monorepo/ui'
+import { TabPane, Tabs } from '@monorepo/ui'
 
 import { getWatchRuleByParam } from '@/api/data-query'
 import { queryHistoryTelemetryApi } from '@/api/sat-telemetry/TelemetryFrameModel'
-import { useAppStore } from '@/store/modules/app'
-import { useRealTimeTelemetryStore } from '@/store/modules/realTimeTelemetry'
-import { useThemeStore } from '@/store/modules/theme'
+import { useAppStore, useRealTimeTelemetryStore, useThemeStore } from '@/store'
 import { format, plusDay } from '@/utils/dateUtils'
 import { duration } from '@/utils/dateUtils'
 import EventBus from '@/utils/eventbus'
@@ -568,7 +558,7 @@ const initChart = async (param: any) => {
                               <div class="flex w-full" style="${font10}; ">
                              <span style="color: ${themeColors.value.subtextColor}"> 星上时间：</span> ${data.axisValueLabel} </div>
 
-                              <div class="flex pt-3 pb-2 justify-between w-full " >  
+                              <div class="flex pt-3 pb-2 justify-between w-full " >
                                 <div class="flex-1 flex items-center text-[10px]" style="color: ${themeColors.value.subtextColor}">${data.marker} ${data.seriesName}</div>
                                 <div class="flex-1  text-[10px] text-center" style="color: ${themeColors.value.textColor}">${data.value[1]}</div>
                               </div>

@@ -1,13 +1,7 @@
 <template>
-  <div class="flex flex-col overflow-hidden">
-    <SearchBar />
-    <ConfigTable />
-  </div>
+  <SystemConfig />
 </template>
 
-<script setup lang="ts">
-import ConfigTable from './components/ConfigTable.vue'
-import SearchBar from './components/SearchBar.vue'
+<script lang="ts" setup>
+import SystemConfig from '@common/views/systemConfig/index.vue'
 </script>
-
-<style scoped lang="scss"></style>

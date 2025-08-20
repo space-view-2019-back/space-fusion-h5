@@ -1,6 +1,3 @@
-import type { FormInstance, FormRules } from 'element-plus'
-import type { UploadProps, UploadUserFile } from 'element-plus'
-
 import {
   batchSaveContractApi,
   contractAnalysisApi,
@@ -8,11 +5,17 @@ import {
   getContractTemplateApi,
   getQueryContractList,
   saveContractInfo,
-} from '@/api/model/index'
-import { GetContractListResult, SaveContractInfoData } from '@/api/model/types'
-import { format, getNowTime } from '@/utils/date'
-import EventBus from '@/utils/EventBus'
-import { exportExcel } from '@/utils/exportFile'
+} from '@planManage/api/model/index'
+import {
+  GetContractListResult,
+  SaveContractInfoData,
+} from '@planManage/api/model/types'
+import { format, getNowTime } from '@planManage/utils/date'
+import EventBus from '@planManage/utils/EventBus'
+import { exportExcel } from '@planManage/utils/exportFile'
+
+import type { FormInstance, FormRules } from 'element-plus'
+import type { UploadProps, UploadUserFile } from 'element-plus'
 
 /**
  * 新增合同信息

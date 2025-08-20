@@ -245,16 +245,7 @@ import {
 } from 'vue'
 
 import { SvgIcon } from '@monorepo/svgIcon'
-import {
-  Button,
-  Cascader,
-  ConfirmDialog,
-  Input,
-  Select,
-  SelectOption,
-  Switch,
-  Tag,
-} from '@monorepo/ui'
+import { ConfirmDialog, Tag } from '@monorepo/ui'
 import { WebSocket } from '@monorepo/ui'
 
 import {
@@ -262,8 +253,7 @@ import {
   queryAuthedParamInfo,
   watchRuleSatelliteParamApi,
 } from '@/api/sat-telemetry/TelemetryFrameModel'
-import { useAppStore } from '@/store/modules/app'
-import { useRealTimeTelemetryStore } from '@/store/modules/realTimeTelemetry'
+import { useAppStore, useRealTimeTelemetryStore } from '@/store'
 import { SatelliteParam } from '@/views/telemetry/realTimeTelemetry/hooks/index'
 
 // 新增收藏

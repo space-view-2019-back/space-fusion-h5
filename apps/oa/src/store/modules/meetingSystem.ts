@@ -5,11 +5,11 @@ import { ref, shallowRef } from 'vue'
 
 import { defineStore } from 'pinia'
 
-import { MeetingDeviceConfig } from '@/api/oa-official-manage/meetingCommom'
+import { MeetingDeviceConfig } from '@/api/space-cloud-office-platform/meetingCommom'
 import {
   MeetingRoomItemTransform,
   MeetingVo,
-} from '@/api/oa-official-manage/types/meetingRoomType'
+} from '@/api/space-cloud-office-platform/types/meetingRoomType'
 import { store } from '@/store'
 
 export const useMeetingSystemStore = defineStore('meetingSystem', () => {

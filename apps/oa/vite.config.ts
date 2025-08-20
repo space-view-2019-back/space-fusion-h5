@@ -49,6 +49,7 @@ export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
         '@monorepo/svgIcon': resolve(__dirname, '../../packages/svgIcon'),
         '@planManage': resolve(__dirname, '../planManage/src'),
         '@oa': resolve(__dirname, 'src'),
+        '@common': resolve(__dirname, '../common'),
       },
     },
     server: {
@@ -105,7 +106,10 @@ export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
       }),
       createSvgIconsPlugin({
         // 只指定 icons 包中的图标目录
-        iconDirs: [resolve(__dirname, 'src/assets/icons')],
+        iconDirs: [
+          resolve(__dirname, 'src/assets/icons'),
+          resolve(__dirname, '../common/assets/icons'),
+        ],
         // 指定symbolId格式
         symbolId: 'icon-[dir]-[name]',
       }),

@@ -307,6 +307,8 @@
 </template>
 
 <script setup lang="ts">
+import { uploadFileApi } from '@common/api/sat-basic/file'
+import { hasAuth } from '@common/directive/vAuth'
 import { cloneDeep } from 'lodash-es'
 
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
@@ -333,9 +335,7 @@ import {
 import {
   removeMeetingRoomApi,
   saveMeetingRoomApi,
-} from '@/api/oa-official-manage/meetingRoom'
-import { uploadFileApi } from '@/api/sat-basic/file'
-import { hasAuth } from '@/directive/vAuth'
+} from '@/api/space-cloud-office-platform/meetingRoom'
 import { useAppStore, useMeetingSystemStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 

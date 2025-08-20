@@ -179,7 +179,7 @@ import { SvgIcon } from '@monorepo/svgIcon'
 import { Button, Dialog, Tooltip } from '@monorepo/ui'
 import { isIPAddress } from '@monorepo/utils'
 
-import { MeetingRoomVo } from '@/api/oa-official-manage/managementMeetings/types'
+import { MeetingRoomVo } from '@/api/space-cloud-office-platform/managementMeetings/types'
 import { useAppStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 import { jsRecorder } from '@/utils/record.js'

@@ -48,12 +48,11 @@
 <script setup lang="ts">
 import { Search } from '@element-plus/icons-vue'
 
-import { computed, ref, watch } from 'vue'
+import { computed, ref } from 'vue'
 
 import { Checkbox, Input } from '@monorepo/ui'
 
-import { useAppStore } from '@/store'
-import { useRealTimeTelemetryStore } from '@/store/modules/realTimeTelemetry'
+import { useRealTimeTelemetryStore } from '@/store'
 
 const props = defineProps<{
   pkgIds?: string[]

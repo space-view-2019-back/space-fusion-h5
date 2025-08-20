@@ -250,9 +250,7 @@ import {
   examPlanListPageApi,
   examPlanWithdrawApi,
 } from '@/api/kpiInd'
-import { useExamStore } from '@/store/modules/exam'
-import { useKpiIndStore } from '@/store/modules/kpiInd'
-import { useUserStore } from '@/store/modules/user'
+import { useExamStore, useKpiIndStore, useUserStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 
 import AddExaminePlanDialog from './AddExaminePlanDialog.vue'

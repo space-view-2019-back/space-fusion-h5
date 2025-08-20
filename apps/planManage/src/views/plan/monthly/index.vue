@@ -10,21 +10,13 @@
 </template>
 
 <script setup lang="ts">
-import {
-  getAnnualNodeListApi,
-  getPlanSelectList,
-} from '@planManage/api/contract/index'
-import { useBaseStore } from '@planManage/store/modules/baseManage'
+import { getAnnualNodeListApi } from '@planManage/api/contract/index'
 import { useElementSize } from '@vueuse/core'
 
 import { onMounted, ref } from 'vue'
 
-import { TemplateTypeQuery } from '@/api/contract/types'
-
 import Search from './components/Search.vue'
 import Table from './components/Table.vue'
-
-const Base = useBaseStore()
 
 // 获取合同节点
 const getContractNode = async () => {

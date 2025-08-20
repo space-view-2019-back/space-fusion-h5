@@ -291,8 +291,7 @@ import {
   updateTestPaperStatusApi,
 } from '@/api/exam'
 import { TestListRecord } from '@/api/exam/types'
-import { useAppStore } from '@/store/modules/app'
-import { useExamStore } from '@/store/modules/exam'
+import { useAppStore, useExamStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 
 import { TestPaperType } from '../enum'

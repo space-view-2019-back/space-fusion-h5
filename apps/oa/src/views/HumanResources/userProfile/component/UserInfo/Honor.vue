@@ -249,7 +249,7 @@
 </template>
 
 <script setup lang="ts">
-import { useElementSize } from '@vueuse/core'
+import { uploadFileApi } from '@common/api/sat-basic/file'
 import dayjs from 'dayjs'
 
 import { computed, defineEmits, ref, watch } from 'vue'
@@ -267,14 +267,11 @@ import {
 
 import CustomTag from '@/components/CustomTag.vue'
 
-import { uploadFileApi } from '@/api/sat-basic/file'
 import { userAwardSaveApi } from '@/api/userProfile'
-import { useAppStore } from '@/store'
+import { useAppStore, useUserStore } from '@/store'
 import { useProfileStore } from '@/store/modules/profile'
-import { useUserStore } from '@/store/modules/user'
 
 const container = ref<HTMLDivElement>()
-const { height } = useElementSize(container)
 
 const fileList = ref<any[]>([])
 

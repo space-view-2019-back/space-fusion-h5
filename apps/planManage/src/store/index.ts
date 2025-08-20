@@ -9,12 +9,11 @@ export function setupStore(app: App<Element>) {
   app.use(store)
 }
 
-export * from './modules/app'
-export * from './modules/theme'
-export * from './modules/user'
-export * from './modules/permission'
-export * from './modules/project'
-export * from './modules/base'
-export * from './modules/cancelReq'
-export * from './modules/baseManage'
+export * from '@common/store'
+
+export * from '@planManage/store/modules/permission'
+export * from '@planManage/store/modules/base'
+export * from '@planManage/store/modules/cancelReq'
+export * from '@planManage/store/modules/baseManage'
+
 export { store }

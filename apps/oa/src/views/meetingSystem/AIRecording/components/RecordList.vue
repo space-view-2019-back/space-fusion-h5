@@ -359,7 +359,7 @@ import {
   getAiMeetingListApi,
   getAudioContentApi,
   MeetingContentExtractDTO,
-} from '@/api/oa-official-manage/aiMeeting'
+} from '@/api/space-cloud-office-platform/aiMeeting'
 import imgPath from '@/assets/images-oa/audio.png'
 import { useAppStore } from '@/store'
 import eventbus from '@/utils/eventbus'

@@ -56,7 +56,7 @@
               :detailsType="detailsType"
               :isEdit="isEdit"
             >
-              <FormComponent
+              <formComponent
                 :form="form"
                 :templateList="templateList"
                 :isMobile="isMobile"
@@ -91,7 +91,7 @@
               @ding="handleDing"
               class="dialog-examine-process"
               :isMobile="appStore.isMobile"
-              :User="userStore"
+              :user="userStore"
               :showFrom="false"
               :show-btn="false"
             />
@@ -131,7 +131,7 @@
         class="absolute right-[20px] bottom-[20px] left-[20px]"
         :processInfo="processInfo"
         :isMobile="appStore.isMobile"
-        :User="userStore"
+        :user="userStore"
         :showType="showType"
         :isShowUpdateBtn="false"
         @clear="handleClear"
@@ -160,7 +160,7 @@
           @confirm="handleSubmit"
           class="dialog-examine-process"
           :isMobile="appStore.isMobile"
-          :User="userStore"
+          :user="userStore"
           :class="[loading ? 'use-vxe-loading' : '']"
         />
       </div>
@@ -179,39 +179,25 @@
 </template>
 
 <script setup lang="ts">
-import { applyNodeApi } from '@oa/api/oa-official-manage/documentManage'
-import { sendDingApi } from '@oa/api/oa-official-manage/documentManage'
-import { cancelProcessApi } from '@oa/api/oa-official-manage/documentManage'
+import { deptRootListApi } from '@common/api/sat-basic/dept'
+import { getUserSelectList } from '@common/api/sat-basic/UserModel'
+import { applyNodeApi } from '@oa/api/space-cloud-office-platform/documentManage'
+import { sendDingApi } from '@oa/api/space-cloud-office-platform/documentManage'
+import { cancelProcessApi } from '@oa/api/space-cloud-office-platform/documentManage'
 import { ProcessStatus } from '@oa/views/documentManage/enum'
 import {
   getModelListApi,
   getProcessNodeApi,
   saveInfoApi,
 } from '@planManage/api/contract'
-import {
-  GetTemplateConfigRES,
-  SaveInfoApiData,
-} from '@planManage/api/contract/types'
-import { deptRootListApi } from '@planManage/api/sat-basic/dept'
-import { getUserSelectList } from '@planManage/api/sat-basic/UserModel'
+import { SaveInfoApiData } from '@planManage/api/contract/types'
 import { ProcessTypeMap } from '@planManage/enums'
 import { PlanType } from '@planManage/enums/index'
-import { useAppStore } from '@planManage/store/modules/app'
-import { useBaseStore } from '@planManage/store/modules/baseManage'
-import { useUserStore } from '@planManage/store/modules/user'
+import { useAppStore, useBaseStore, useUserStore } from '@planManage/store'
 import eventbus from '@planManage/utils/eventbus'
 import { useElementSize } from '@vueuse/core'
 
-import {
-  computed,
-  defineEmits,
-  defineExpose,
-  onBeforeMount,
-  onBeforeUnmount,
-  onMounted,
-  ref,
-  watch,
-} from 'vue'
+import { computed, defineEmits, defineExpose, onMounted, ref, watch } from 'vue'
 
 import { ElMessage, FormInstance } from 'element-plus'
 
@@ -233,13 +219,13 @@ const props = withDefaults(
   defineProps<{
     visible: boolean
     showType: string
-    User?: {
+    user?: {
       userInfo?: {
         userId: string
       }
       userNicknameMap?: Record<string, string>
     }
-    FormComponent: {
+    formComponent: {
       formRef: FormInstance
     }
     planType: '1' | '2' | '3' | '4' | '5'
@@ -252,8 +238,8 @@ const { height } = useElementSize(container)
 
 const appStore = useAppStore()
 const userStore = computed(() => {
-  if (props.User) {
-    return props.User
+  if (props.user) {
+    return props.user
   }
   return useUserStore()
 })
@@ -373,7 +359,7 @@ const getProcessNode = async () => {
     systemId: appStore.systemId,
     subTemplateType: `3${props.planType}1`,
   })
-  templateList.value = res.info as any[]
+  templateList.value = res.info as unknown as any[]
 }
 
 watch([() => props.visible], () => {
@@ -517,7 +503,7 @@ const handleSave = async () => {
     systemId: appStore.systemId,
     subTemplateType: `3${props.planType}2`,
   })
-  templateList.value = res.info as any[]
+  templateList.value = res.info as unknown as any[]
   visibleExamineProcess.value = true
 }
 

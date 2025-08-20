@@ -178,8 +178,7 @@ import {
 } from '@/api/workingHoursFilling/index'
 import { WorkTypeList } from '@/api/workingHoursFilling/types'
 // store
-import { useUserStore } from '@/store/modules/user'
-import { useWorkingHours } from '@/store/modules/workingHours'
+import { useUserStore, useWorkingHours } from '@/store'
 
 /**
  * 表格数据

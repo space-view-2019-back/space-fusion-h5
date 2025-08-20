@@ -91,6 +91,7 @@
 </template>
 
 <script lang="ts" setup>
+import { transToExp } from '@common/api/sat-basic/WatchRuleModel'
 import { Plus, WarningFilled } from '@element-plus/icons-vue'
 import { cloneDeep } from 'lodash-es'
 
@@ -101,7 +102,6 @@ import { ElMessage } from 'element-plus'
 
 import { Button, Input, InputNumber, SelectV2, Tooltip } from '@monorepo/ui'
 
-import { transToExp } from '@/api/sat-basic/WatchRuleModel'
 import { useFaultManagementStore } from '@/store'
 
 import { createBranchCondition } from '../../hooks/useCreateData'

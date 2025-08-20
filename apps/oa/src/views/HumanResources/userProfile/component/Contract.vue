@@ -195,42 +195,24 @@
 </template>
 
 <script setup lang="ts">
-import { CloseBold, Plus, Search, Setting } from '@element-plus/icons-vue'
+import { CloseBold, Search } from '@element-plus/icons-vue'
 import { useElementSize } from '@vueuse/core'
 import { debounce } from 'lodash-es'
 import PinyinMatch from 'pinyin-match'
-import type { VxeTableInstance, VxeTablePropTypes } from 'vxe-table'
+import type { VxeTablePropTypes } from 'vxe-table'
 
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 
 import { ElMessage } from 'element-plus'
 
 import { SvgIcon } from '@monorepo/svgIcon'
-import {
-  Button,
-  Cascader,
-  ConfirmDialog,
-  DatePicker,
-  Input,
-  Select,
-  SelectOption,
-  SelectV2,
-  Switch,
-  Tag,
-} from '@monorepo/ui'
+import { Button, ConfirmDialog, DatePicker, Input } from '@monorepo/ui'
 
 import Avatar from '@/components/Avatar.vue'
 import CustomTag from '@/components/CustomTag.vue'
 
-import { getUserListRES } from '@/api/sat-basic/types/UserModelTypes'
-import {
-  changeUserStatusApi,
-  forceLogoutApi,
-  getUserList,
-} from '@/api/sat-basic/UserModel'
 import { userContractDeleteApi, userContractListApi } from '@/api/userProfile'
-import { useAppStore } from '@/store/modules/app'
-import { useUserStore } from '@/store/modules/user'
+import { useAppStore, useUserStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 
 import { ContractTypeOptions } from '../enum'

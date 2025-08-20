@@ -10,8 +10,7 @@ import {
   watch,
 } from 'vue'
 
-import { useAppStore } from '@/store/modules/app'
-import { useRealTimeTelemetryStore } from '@/store/modules/realTimeTelemetry'
+import { useAppStore, useRealTimeTelemetryStore } from '@/store'
 import Bus from '@/utils/eventbus'
 import { getUUID } from '@/utils/globalFunction'
 

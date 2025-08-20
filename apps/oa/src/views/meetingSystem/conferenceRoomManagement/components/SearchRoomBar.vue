@@ -149,6 +149,7 @@
 </template>
 
 <script setup lang="ts">
+import { hasAuth } from '@common/directive/vAuth'
 import { ArrowDownBold, Search } from '@element-plus/icons-vue'
 
 import { computed, onMounted, PropType, ref } from 'vue'
@@ -167,9 +168,8 @@ import {
   Switch,
 } from '@monorepo/ui'
 
-import { lockMeetingApi } from '@/api/oa-official-manage/meetingRoom'
-import { LockTypeEnum } from '@/api/oa-official-manage/types/meetingRoomType'
-import { hasAuth } from '@/directive/vAuth'
+import { lockMeetingApi } from '@/api/space-cloud-office-platform/meetingRoom'
+import { LockTypeEnum } from '@/api/space-cloud-office-platform/types/meetingRoomType'
 import { useAppStore, useMeetingSystemStore, useUserStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 

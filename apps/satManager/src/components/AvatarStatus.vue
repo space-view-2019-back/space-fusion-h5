@@ -14,7 +14,7 @@
     <!-- 状态图标 -->
     <template v-if="shouldShowStatusIcon">
       <img
-        class="pointer-events-none absolute bottom-1 right-1 z-20 h-3 w-3"
+        class="pointer-events-none absolute right-1 bottom-1 z-20 h-3 w-3"
         :src="statusIconMap[status as keyof typeof statusIconMap]"
         alt=""
       />
@@ -53,10 +53,11 @@
 </template>
 
 <script lang="ts" setup>
+import { computed, onUnmounted, ref, watch } from 'vue'
+
 import doneUrl from '@/assets/images/done.png'
 import rejectedUrl from '@/assets/images/rejected.png'
 import writeUrl from '@/assets/images/write.png'
-import { computed, onUnmounted, ref, watch } from 'vue'
 
 // 类型定义
 type StatusType = 'default' | 'wating' | 'done' | 'rejected'

@@ -89,7 +89,7 @@
                     class="dd-send"
                     v-if="
                       processInfo.processStatus != ProcessStatus.REVOKED &&
-                      item.handleInfos[0].id != User.userInfo?.userId
+                      item.handleInfos[0].id != user.userInfo?.userId
                     "
                   >
                     <svg-icon icon-class="DD" size="12px" color="#409eff" />
@@ -237,7 +237,7 @@
                           v-if="
                             processInfo.processStatus !=
                               ProcessStatus.REVOKED &&
-                            user.id != User.userInfo?.userId &&
+                            user.id != user.userInfo?.userId &&
                             item.nodeStatus != ProcessStatus.COMPLETED
                           "
                         >
@@ -302,12 +302,12 @@ import Avatar from './Avatar.vue'
 
 const props = withDefaults(
   defineProps<{
-    processInfo: any // 审批详情对象
+    processInfo?: any // 审批详情对象
     templateList: any[] // 审批详情 - 流程节点
     visible: boolean
     hideType?: number | undefined | string | boolean
     isMobile: boolean
-    User: any
+    user: any
     showFrom?: boolean
     showBtn?: boolean
   }>(),
@@ -318,7 +318,7 @@ const props = withDefaults(
     hideType: 0,
     isMobile: false,
     showFrom: true,
-    User: () => ({
+    user: () => ({
       userInfo: {},
     }),
     showBtn: true,
@@ -345,7 +345,7 @@ watch(
   () => props.visible,
   () => {
     if (props.templateList.length) {
-      form.value.department = props.User.userInfo?.department || ''
+      form.value.department = props.user.userInfo?.department || ''
     }
   },
   {

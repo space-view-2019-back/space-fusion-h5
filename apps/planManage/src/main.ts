@@ -1,4 +1,6 @@
 import { autoAnimatePlugin } from '@formkit/auto-animate/vue'
+import setupPlugins from '@planManage/plugins'
+import '@planManage/styles/index.scss'
 import 'animate.css'
 import 'element-plus/theme-chalk/dark/css-vars.css'
 import 'element-plus/theme-chalk/display.css'
@@ -11,12 +13,7 @@ import { createApp } from 'vue'
 import '@monorepo/styles'
 import IconsPlugin from '@monorepo/svgIcon'
 
-import setupPlugins from '@/plugins'
-import '@/styles/index.scss'
-
 import App from './App.vue'
-
-console.log('11111111111111111111')
 
 const app = createApp(App)
 app.use(setupPlugins).use(autoAnimatePlugin).use(IconsPlugin).use(VxeTable)

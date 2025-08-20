@@ -24,7 +24,8 @@
       "@monorepo/styles": ["../../styles/index.css"],
       "@monorepo/auth": ["../../packages/auth/index.ts"],
       "@monorepo/utils": ["../../utils/index.ts"],
-      "@monorepo/svgIcon": ["../../packages/svgIcon/index.ts"]
+      "@monorepo/svgIcon": ["../../packages/svgIcon/index.ts"],
+      "@common/*": ["../common/*"]
     },
     "types": [
       "../../packages/ui/global.d.ts",

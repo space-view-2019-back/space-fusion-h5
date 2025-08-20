@@ -11,13 +11,11 @@
 
 <script setup lang="ts">
 import { getPlanSelectList } from '@planManage/api/contract/index'
-import { useBaseStore } from '@planManage/store/modules/baseManage'
+import { TemplateTypeQuery } from '@planManage/api/contract/types'
+import { useBaseStore } from '@planManage/store'
 import { useElementSize } from '@vueuse/core'
 
 import { onMounted, ref } from 'vue'
-
-import { TemplateTypeQuery } from '@/api/contract/types'
-import { PlanTypeNode } from '@/enums'
 
 import Search from './components/Search.vue'
 import Table from './components/Table.vue'

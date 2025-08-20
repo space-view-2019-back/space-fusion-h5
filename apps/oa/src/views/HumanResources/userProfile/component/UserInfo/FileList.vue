@@ -30,7 +30,7 @@
         class="user-select-none mt-[8px] overflow-hidden rounded-[12px] border border-(--border-dark)"
       >
         <vxe-table
-          :data="tableData"
+          :data="fileList"
           align="center"
           border="none"
           show-overflow
@@ -151,6 +151,7 @@
 <script setup lang="ts">
 import { View } from '@element-plus/icons-vue'
 import { useElementSize } from '@vueuse/core'
+import PinyinMatch from 'pinyin-match'
 
 import {
   computed,
@@ -169,7 +170,6 @@ import { Button, CustomFormItem, Input, UploadList } from '@monorepo/ui'
 
 import CustomTag from '@/components/CustomTag.vue'
 
-import { uploadFileApi } from '@/api/sat-basic/file'
 import { useAppStore } from '@/store'
 import Preview from '@/views/documentManage/components/Preview.vue'
 import { getIcon } from '@/views/knowledgeBase/utils'
@@ -262,15 +262,14 @@ watch(
 )
 
 const appStore = useAppStore()
-const fileList = ref<any[]>([])
 const handleChange = async (file: any) => {
-  const res = await uploadFileApi(appStore.systemId, file.raw)
-  if (res.status) {
-    // @ts-ignore
-    props.currentUser.attachmentList.push(res.info)
-    // 上传一个后，清空文件列表
-    fileList.value = []
-  }
+  // const res = await uploadFileApi(appStore.systemId, file.raw)
+  // if (res.status) {
+  //   // @ts-ignore
+  //   props.currentUser.attachmentList.push(res.info)
+  //   // 上传一个后，清空文件列表
+  //   fileList.value = []
+  // }
 }
 
 const getFileName = (item: any) => {
@@ -325,6 +324,16 @@ const deleteFile = async () => {
   // }
   // deleteLoading.value = false
 }
+
+const fileList = computed(() => {
+  if (!search.value) {
+    return tableData.value
+  }
+
+  return tableData.value.filter((i: any) => {
+    return PinyinMatch.match(getFileName(i.url), search.value)
+  })
+})
 </script>
 
 <style scoped lang="scss">

@@ -103,7 +103,7 @@ import {
   getCompleteCountApi,
   getWaitCountApi,
   handleCcCountApi,
-} from '@/api/oa-official-manage/documentManage'
+} from '@/api/space-cloud-office-platform/documentManage'
 import { useAppStore, useUserStore } from '@/store'
 import Bus from '@/utils/eventbus'
 

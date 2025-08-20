@@ -1,4 +1,5 @@
-import { ParamAssignInfo } from '@/api/sat-basic/constellation'
+import { ParamAssignInfo } from '@common/api/sat-basic/constellation'
+
 import axios from '@/utils/request'
 
 import {

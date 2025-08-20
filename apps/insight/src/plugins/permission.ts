@@ -1,3 +1,5 @@
+import { useAppStore, useUserStore } from '@common/store'
+
 import { RouteRecordRaw } from 'vue-router'
 
 import { ElMessage } from 'element-plus'
@@ -10,7 +12,7 @@ import {
 import { NProgress } from '@monorepo/utils'
 
 import router from '@/router'
-import { useAppStore, usePermissionStore, useUserStore } from '@/store'
+import { usePermissionStore } from '@/store'
 
 export function setupPermission() {
   const appStore = useAppStore()
@@ -73,7 +75,7 @@ export function setupPermission() {
 
     const permissionStore = usePermissionStore()
 
-    if (userStore.userInfo && permissionStore.menus.length > 0) {
+    if (userStore.userInfo && appStore.menus.length > 0) {
       // 正常的页面跳转，菜单切换
       if (to.matched.length === 0) {
         next(from.name ? { name: from.name } : '/404')

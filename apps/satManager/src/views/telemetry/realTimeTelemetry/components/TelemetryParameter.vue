@@ -23,12 +23,11 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
-import { Button, TabPane, Tabs } from '@monorepo/ui'
+import { TabPane, Tabs } from '@monorepo/ui'
 
-import { useRealTimeTelemetryStore } from '@/store/modules/realTimeTelemetry'
+import { useRealTimeTelemetryStore } from '@/store'
 
 import { useSatelliteParam } from '../hooks/index'
-import ConstellationParam from './ConstellationParam.vue'
 import Table from './Table.vue'
 
 const props = defineProps({

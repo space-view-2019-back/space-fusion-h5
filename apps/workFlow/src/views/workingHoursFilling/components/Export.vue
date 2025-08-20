@@ -154,7 +154,7 @@ import {
   WorkTimeReportTotalRES,
   WorkTypeModelList,
 } from '@/api/workingHoursFilling/types'
-import { useWorkingHours } from '@/store/modules/workingHours'
+import { useWorkingHours } from '@/store'
 
 const props = withDefaults(defineProps<{ deptList: [] }>(), {
   deptList: () => [],

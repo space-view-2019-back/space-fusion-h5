@@ -128,16 +128,12 @@ import { SvgIcon } from '@monorepo/svgIcon'
 import { Switch, TabPane, Tabs } from '@monorepo/ui'
 
 import AddMultiSelect from '@/components/CustomForm/AddMultiSelect.vue'
-import EditableText from '@/components/CustomForm/EditableText.vue'
 
 import { useParamQueryStore } from '@/store'
-import { useAppStore } from '@/store/modules/app'
-import { useDataQueryStore } from '@/store/modules/dataQuery'
 import Bus from '@/utils/eventbus'
 import { intervalFun } from '@/utils/globalFunction'
 
 const PQStore = useParamQueryStore()
-const app = useAppStore()
 
 const props = withDefaults(
   defineProps<{

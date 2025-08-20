@@ -157,8 +157,7 @@ import {
 
 import { updateExamQuestionBankStatusApi } from '@/api/exam'
 import { deleteTemplateApi, listIndicatorTemplatePageApi } from '@/api/kpiInd'
-import { useExamStore } from '@/store/modules/exam'
-import { useUserStore } from '@/store/modules/user'
+import { useExamStore, useUserStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 
 import { scoringMethodEnum } from '../hooks/enum'

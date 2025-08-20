@@ -13,4 +13,4 @@ import OaAvatar from '@oa/components/Avatar.vue'
 .test-oa-component {
   padding: 20px;
 }
-</style> 
+</style>

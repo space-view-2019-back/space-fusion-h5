@@ -114,7 +114,7 @@ import { ElLoading, ElMessage } from 'element-plus'
 
 import { Button, DatePicker, FormLabel, Input } from '@monorepo/ui'
 
-import { addRemoteFileApi } from '@/api/oa-official-manage/aiMeeting'
+import { addRemoteFileApi } from '@/api/space-cloud-office-platform/aiMeeting'
 import { useAppStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 

@@ -47,11 +47,10 @@
 // import CustomSelect from '@/components/CustomSelect/index.vue'
 import { computed, onBeforeMount, onBeforeUnmount, ref, watch } from 'vue'
 
-import { BaseDialog, Button, CustomFormItem, Form, Input } from '@monorepo/ui'
+import { BaseDialog, CustomFormItem } from '@monorepo/ui'
 
 // import { useFormItem } from '@/hooks/FormItem'
-import { useAppStore } from '@/store/modules/app'
-import { useRealTimeTelemetryStore } from '@/store/modules/realTimeTelemetry'
+import { useAppStore, useRealTimeTelemetryStore } from '@/store'
 import Bus from '@/utils/eventbus'
 
 const RTTStore = useRealTimeTelemetryStore()
@@ -100,7 +99,6 @@ const clone = () => {
 }
 
 const submit = () => {
-
   let label = options.value.find((i) => i.value == collect.value)?.label || ''
 
   // 新增时，label为空，则使用value

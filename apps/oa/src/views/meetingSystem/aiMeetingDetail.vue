@@ -22,7 +22,7 @@ import {
   extractContentApi,
   getAiMeetingListApi,
   getAudioContentApi,
-} from '@/api/oa-official-manage/aiMeeting'
+} from '@/api/space-cloud-office-platform/aiMeeting'
 import { useAppStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 

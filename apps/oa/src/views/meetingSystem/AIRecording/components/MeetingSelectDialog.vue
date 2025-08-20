@@ -262,11 +262,11 @@ import {
   UserSelectSearch,
 } from '@monorepo/ui'
 
-import { joinMeetingRecordApi } from '@/api/oa-official-manage/aiMeeting'
-import { getMeetingListApi } from '@/api/oa-official-manage/managementMeetings'
-import { MeetingRoomVo } from '@/api/oa-official-manage/managementMeetings/types'
-import { listPageApi } from '@/api/oa-official-manage/meetingRoom'
-import { MeetingRoomItemTransform } from '@/api/oa-official-manage/types/meetingRoomType'
+import { joinMeetingRecordApi } from '@/api/space-cloud-office-platform/aiMeeting'
+import { getMeetingListApi } from '@/api/space-cloud-office-platform/managementMeetings'
+import { MeetingRoomVo } from '@/api/space-cloud-office-platform/managementMeetings/types'
+import { listPageApi } from '@/api/space-cloud-office-platform/meetingRoom'
+import { MeetingRoomItemTransform } from '@/api/space-cloud-office-platform/types/meetingRoomType'
 import { useAppStore, useMeetingSystemStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 

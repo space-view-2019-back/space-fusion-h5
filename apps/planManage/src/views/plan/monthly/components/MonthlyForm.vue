@@ -227,37 +227,16 @@
 </template>
 
 <script setup lang="ts">
-import {
-  GetTemplateConfigRES,
-  SaveInfoApiData,
-} from '@planManage/api/contract/types'
+import { GetTemplateConfigRES } from '@planManage/api/contract/types'
 import { NodeType } from '@planManage/enums/index'
-import { useBaseStore } from '@planManage/store/modules/baseManage'
+import { useAppStore, useBaseStore } from '@planManage/store'
 import { useElementSize } from '@vueuse/core'
 
-import {
-  computed,
-  defineEmits,
-  defineExpose,
-  onBeforeUnmount,
-  onMounted,
-  ref,
-  watch,
-} from 'vue'
+import { defineExpose, ref } from 'vue'
 
-import { ElMessage, FormInstance } from 'element-plus'
+import { FormInstance } from 'element-plus'
 
-import {
-  BaseDialog,
-  Button,
-  CustomFormItem,
-  Dialog,
-  ExamineProcess,
-  Form,
-  Input,
-} from '@monorepo/ui'
-
-import { useAppStore } from '@/store/modules/app'
+import { CustomFormItem, Form } from '@monorepo/ui'
 
 const appStore = useAppStore()
 

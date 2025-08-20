@@ -2,7 +2,7 @@ import type { App } from 'vue'
 
 import { createRouter, createWebHashHistory, RouteRecordRaw } from 'vue-router'
 
-export const Layout = () => import('@/layout/index.vue')
+export const Layout = () => import('@common/layout/index.vue')
 
 // 静态路由
 export const constantRoutes: RouteRecordRaw[] = [
@@ -11,16 +11,6 @@ export const constantRoutes: RouteRecordRaw[] = [
     component: Layout,
     redirect: '/changelog',
     children: [],
-  },
-  {
-    path: '/redirect',
-    meta: { hidden: true },
-    children: [
-      {
-        path: '/redirect/:path(.*)',
-        component: () => import('@/views/redirect/index.vue'),
-      },
-    ],
   },
   {
     path: '/404',

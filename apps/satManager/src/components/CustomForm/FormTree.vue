@@ -21,7 +21,8 @@
 
 <script setup lang="ts">
 import { TreeSelectionKeys } from 'primevue/tree'
-import { ref, computed, watch } from 'vue'
+
+import { computed, ref, watch } from 'vue'
 
 type PropsType = {
   modelValue?: any

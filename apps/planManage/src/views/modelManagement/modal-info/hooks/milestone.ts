@@ -1,8 +1,3 @@
-import { onMounted, onUnmounted, reactive, ref, watch } from 'vue'
-
-import type { FormInstance, FormRules } from 'element-plus'
-import type { UploadProps, UploadUserFile } from 'element-plus'
-
 import {
   batchSaveNodeApi,
   nodeAnalysisApi,
@@ -10,9 +5,14 @@ import {
   queryNodeListApi,
   removeNode,
   saveNodeInfoApi,
-} from '@/api/model/index'
-import EventBus from '@/utils/eventbus'
-import { exportExcel } from '@/utils/exportFile'
+} from '@planManage/api/model/index'
+import EventBus from '@planManage/utils/eventbus'
+import { exportExcel } from '@planManage/utils/exportFile'
+
+import { onMounted, onUnmounted, reactive, ref, watch } from 'vue'
+
+import type { FormInstance, FormRules } from 'element-plus'
+import type { UploadProps, UploadUserFile } from 'element-plus'
 
 /**
  * 新增合同信息
