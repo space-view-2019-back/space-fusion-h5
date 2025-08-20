@@ -552,6 +552,7 @@ onBeforeUnmount(() => {
 }
 
 :deep(.vxe-table--render-wrapper) {
+  color: var(--text-primary);
   background-color: var(--fill-dark);
   .vxe-header--column {
     background-color: var(--info-color);

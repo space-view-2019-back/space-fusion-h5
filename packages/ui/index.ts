@@ -59,9 +59,11 @@ import UploadList from './components/Upload/UploadList.vue'
 import UserSelect from './components/UserSelect/index.vue'
 import UserSelectSearch from './components/UserSelect/UserSelectSearch.vue'
 import Vditor from './components/Vditor/index.vue'
+import VxeTableSearch from './components/VxeTableSearch/index.vue'
 import WebSocket from './components/WebSocket/index.vue'
 
 export {
+  VxeTableSearch,
   UserSelectSearch,
   Vditor,
   TimePicker,
@@ -123,6 +125,7 @@ export {
 }
 
 // 导出组件类型
+export type MVxeTableSearchInstance = InstanceType<typeof VxeTableSearch>
 export type MUserSelectSearchInstance = InstanceType<typeof UserSelectSearch>
 export type MVditorInstance = InstanceType<typeof Vditor>
 export type MExamineProcessInstance = InstanceType<typeof ExamineProcess>

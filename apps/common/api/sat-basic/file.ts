@@ -7,5 +7,5 @@ export const uploadFileApi = (systemId: string, file: File) => {
   const formData = new FormData()
   formData.append('systemId', systemId)
   formData.append('file', file)
-  return axios.postFile('/space-fusion-basic/file/addRemoteFile', formData)
+  return axios.postFile<any>('/space-fusion-basic/file/addRemoteFile', formData)
 }

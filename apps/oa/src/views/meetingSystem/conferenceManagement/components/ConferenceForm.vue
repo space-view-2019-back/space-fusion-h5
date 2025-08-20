@@ -65,6 +65,7 @@
       required
       showType="dialog"
       :isMobile="appStore.isMobile"
+      :disabled="type == 'update' || showType == 'h5'"
       prop="hostUserId"
       :options="MSStore.userSelect"
       :defaultUser="defaultMeetingJoinIdList"
@@ -104,6 +105,7 @@
       required
       showType="dialog"
       :isMobile="appStore.isMobile"
+      :disabled="type == 'update' || showType == 'h5'"
       prop="meetingJoinUserIdsList"
       :options="MSStore.userSelect"
       :defaultUser="defaultMeetingJoinIdList"
@@ -205,7 +207,21 @@
     </FormItem>
 
     <!-- 协作人员 -->
-    <FormItem label="协作人员" prop="collaboratorUserIds" showType="dialog">
+    <CustomFormItem
+      v-model="form.collaboratorUserIds"
+      form-type="userSelect"
+      label="协作人员"
+      placeholder="请选择"
+      required
+      showType="dialog"
+      :isMobile="appStore.isMobile"
+      :disabled="type == 'update' || showType == 'h5'"
+      prop="collaboratorUserIds"
+      :options="MSStore.userSelect"
+      :userNicknameMap="MSStore.userNicknameMap"
+    />
+
+    <!-- <FormItem label="协作人员" prop="collaboratorUserIds" showType="dialog">
       <TreeSelect
         v-model="form.collaboratorUserIds"
         v-if="appStore.isMobile && type != 'update'"
@@ -247,7 +263,7 @@
         </Tag>
         <span v-if="!form.collaboratorUserIds?.length">无</span>
       </div>
-    </FormItem>
+    </FormItem> -->
 
     <FormItem label="承办部门" required prop="chargeDeptId" showType="dialog">
       <Select

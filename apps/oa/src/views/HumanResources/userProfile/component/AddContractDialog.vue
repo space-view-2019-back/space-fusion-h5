@@ -2,136 +2,34 @@
   <div>
     <BaseDialog
       v-model:visible="_visible"
-      :showFullScreen="true"
-      :isFullScreen="false"
+      :showFullScreen="false"
+      :isFullScreen="true"
       destroy-on-close
-      customClass="custom-honor-dialog"
+      customClass="classify-dialog"
       @confirm="handleSubmit"
     >
       <template #right-header>
         <div class="flex-1">
           <div class="text-xl font-bold text-(--text-primary)">
-            {{ form.id ? '编辑合同' : '新增合同' }}
+            {{ showType == 'edit' ? '编辑合同' : '新增合同' }}
           </div>
         </div>
       </template>
-      <div class="mt-[12px] h-[calc(100%-20px)]" ref="container">
-        <div class="mt-[12px]">
-          <Form
-            ref="formRef"
-            :model="form"
-            :rules="rules"
-            label-width="150px"
-            label-position="left"
-            v-auto-animate
-            :autoItemWidth="true"
-            require-asterisk-position="left"
-            class="h-full pl-[20px]"
-          >
-            <CustomFormItem
-              v-model="form.userId"
-              showType="dialog"
-              prop="userId"
-              form-type="userSelect"
-              label="员工"
-              placeholder="请选择员工"
-              required
-              :options="Profile.userSelect"
-              :userNicknameMap="Profile.userNicknameMap"
-            />
-            <CustomFormItem
-              v-model="form.companyName"
-              showType="dialog"
-              prop="companyName"
-              form-type="input"
-              label="合作公司"
-              placeholder="请输入合作公司"
-              required
-            />
-            <CustomFormItem
-              v-model="form.contractType"
-              showType="dialog"
-              prop="contractType"
-              form-type="select"
-              label="合同类型"
-              placeholder="请选择合同类型"
-              :options="ContractTypeOptions"
-            />
-            <CustomFormItem
-              v-model="form.startDate"
-              showType="dialog"
-              prop="startDate"
-              form-type="datePicker"
-              label="合同开始时间"
-              placeholder="请选择合同开始时间"
-            />
-            <CustomFormItem
-              v-model="form.endDate"
-              showType="dialog"
-              prop="endDate"
-              form-type="datePicker"
-              label="合同结束时间"
-              placeholder="请选择结束时间"
-            />
-            <CustomFormItem
-              v-model="form.signDate"
-              showType="dialog"
-              prop="signDate"
-              form-type="datePicker"
-              label="合同签订时间"
-              placeholder="请选择签订时间"
-            />
-            <CustomFormItem
-              v-model="form.terminationDate"
-              showType="dialog"
-              prop="terminationDate"
-              form-type="datePicker"
-              label="合同终止时间"
-              placeholder="请选择终止时间"
-            />
-            <CustomFormItem
-              v-model="form.contractNo"
-              showType="dialog"
-              prop="contractNo"
-              form-type="input"
-              label="合同编号"
-              placeholder="请输入合同编号"
-            />
-          </Form>
-        </div>
-      </div>
+      <Contract ref="contractRef" @refresh="handleRefresh" />
     </BaseDialog>
   </div>
 </template>
 
 <script setup lang="ts">
-import { Search } from '@element-plus/icons-vue'
-import { useElementSize } from '@vueuse/core'
+import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
-import {
-  computed,
-  defineEmits,
-  onBeforeUnmount,
-  onMounted,
-  ref,
-  watch,
-} from 'vue'
+import { BaseDialog } from '@monorepo/ui'
 
-import { ElLoading, ElMessage } from 'element-plus'
-import type { FormInstance } from 'element-plus'
-
-import { BaseDialog, Button, CustomFormItem, Form, Input } from '@monorepo/ui'
-
-import { userContractSaveApi } from '@/api/userProfile'
-import { useProfileStore, useUserStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 
-import { ContractType, ContractTypeOptions } from '../enum'
+import Contract from './UserInfo/Contract.vue'
 
-const Profile = useProfileStore()
-
-const container = ref<HTMLDivElement>()
-const { height } = useElementSize(container)
+const contractRef = ref<InstanceType<typeof Contract>>()
 
 const props = withDefaults(
   defineProps<{
@@ -149,7 +47,8 @@ const _visible = ref(props.visible)
 watch(_visible, (newVal) => {
   emit('update:visible', newVal)
   if (!newVal) {
-    resetForm()
+    contractRef.value?.resetForm()
+    showType.value = 'add'
   }
 })
 
@@ -157,98 +56,29 @@ watch([() => props.visible], () => {
   _visible.value = props.visible
 })
 
-const user = useUserStore()
-
-const form = ref({
-  id: 0, // 主键ID
-  userId: user?.userInfo?.userId || '', // 用户ID 默认自己
-  companyName: '深圳航天东方红卫星有限公司', // 公司名称
-  contractType: ContractType.CONTRACT_LABOR, // 合同类型
-  startDate: '', // 开始时间
-  endDate: '', // 结束时间
-  signDate: '', // 签订时间
-  terminationDate: '', // 终止时间
-  contractNo: '', // 合同编号
-})
-
-const rules = ref({
-  companyName: [{ required: true, message: '请输入合作公司', trigger: 'blur' }],
-  contractType: [
-    { required: true, message: '请选择合同类型', trigger: 'blur' },
-  ],
-  startDate: [{ required: true, message: '请选择开始时间', trigger: 'blur' }],
-  signDate: [{ required: true, message: '请选择签订时间', trigger: 'blur' }],
-})
-
-const formRef = ref<FormInstance>()
-
-const resetForm = () => {
-  form.value = {
-    id: 0, // 主键ID
-    userId: user?.userInfo?.userId || '', // 用户ID 默认自己
-    companyName: '深圳航天东方红卫星有限公司', // 公司名称
-    contractType: ContractType.CONTRACT_LABOR, // 合同类型
-    startDate: '', // 开始时间
-    endDate: '', // 结束时间
-    signDate: '', // 签订时间
-    terminationDate: '', // 终止时间
-    contractNo: '', // 合同编号
-  }
-}
-
-const handleLoading = (loading: boolean) => {
-  if (loading) {
-    loadingInstance.value = ElLoading.service({
-      target: '.custom-honor-dialog .el-dialog__body',
-      lock: true,
-      text: '上传中...',
-      background: 'rgba(0, 0, 0, 0.2)',
-    })
-  } else {
-    loadingInstance.value?.close()
-  }
-}
-const loadingInstance = ref<InstanceType<any>>()
-const loading = ref(false)
 const handleSubmit = () => {
-  if (loading.value) return
-
-  formRef.value?.validate(async (valid) => {
-    if (valid) {
-      loading.value = true
-      handleLoading(loading.value)
-
-      try {
-        const query = {
-          ...form.value,
-        }
-
-        if (!query.id) {
-          // @ts-ignore
-          delete query.id
-        }
-
-        const res = await userContractSaveApi(query)
-        if (res.status) {
-          ElMessage.success(query.id ? '编辑成功' : '新增成功')
-          resetForm()
-          _visible.value = false
-          emit('refresh')
-        }
-      } catch (error) {
-        console.log(error)
-      } finally {
-        loading.value = false
-        handleLoading(false)
-      }
-    }
-  })
+  contractRef.value?.handleSubmit()
 }
 
+const handleRefresh = () => {
+  _visible.value = false
+  emit('refresh')
+}
+
+const showType = ref<'edit' | 'add'>('add')
 onMounted(() => {
   eventbus.$on('editContract', (row: any) => {
-    form.value = { ...row, contractType: String(row.contractType) }
+    showType.value = 'edit'
     _visible.value = true
+
+    nextTick(() => {
+      if (contractRef.value?.form) {
+        contractRef.value.form = {
+          ...row,
+          contractType: String(row.contractType),
+        }
+      }
+    })
   })
 })
 onBeforeUnmount(() => {
@@ -334,6 +164,73 @@ onBeforeUnmount(() => {
   }
   .vxe-table--scroll-y-virtual {
     display: none;
+  }
+}
+
+:deep(.custom-honor-dialog) {
+  &.custom-dialog-full-screen {
+    .el-dialog {
+      border-radius: 0 !important;
+    }
+  }
+}
+
+.history-table {
+  padding: 24px 24px;
+
+  background:
+    radial-gradient(circle at 6px 6px, var(--border-dark) 2px, transparent 2px)
+      repeat-x 0 0 / 9px 12px,
+    radial-gradient(
+        circle at 6px 6px,
+        var(--border-dark) 2px,
+        transparent 2.1px
+      )
+      repeat-x 0 100% / 12px 12px,
+    radial-gradient(
+        circle at 6px 6px,
+        var(--border-dark) 2px,
+        transparent 2.1px
+      )
+      repeat-y 0 0 / 9px 12px,
+    radial-gradient(
+        circle at 6px 6px,
+        var(--border-dark) 2px,
+        transparent 2.1px
+      )
+      repeat-y 100% 0 / 10px 12px;
+  background-color: transparent;
+
+  :deep(.vxe-table--render-wrapper) {
+    background-color: transparent !important;
+    color: var(--text-primary);
+    border: 1px solid var(--border-dark);
+    border-radius: 12px !important;
+    overflow: hidden;
+
+    .vxe-filter--btn {
+      font-size: 12px !important;
+    }
+    .vxe-table--header-wrapper {
+      background-color: transparent !important;
+    }
+    .vxe-header--column,
+    .vxe-table--body {
+      background-color: transparent !important;
+    }
+    .vxe-table--header-inner-wrapper {
+      background-color: transparent !important;
+    }
+    .vxe-table--body-inner-wrapper {
+      background-color: transparent !important;
+    }
+    .vxe-table--scroll-y-virtual {
+      display: none;
+    }
+
+    .row--hover {
+      background: var(--fill-light);
+    }
   }
 }
 </style>

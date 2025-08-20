@@ -371,3 +371,43 @@ export const getScoreStandardApi = (id: number | string) => {
     {}
   )
 }
+
+// ---------------------------------- KPI绩效统计控制器 ---------------------------
+export interface TitleList {
+  sorter: boolean
+  attachment: boolean
+  dataIndex: string
+  width: number
+  sorterEnable: boolean
+  title: string
+  notExist: boolean
+}
+export interface DetailList {
+  sELF_EVALUATION_1: string
+  bUS_SUPERVISOR_EVALUATION_3: string
+  userKpiDetailLastId: string
+  userKpiId: string
+  nickname: string
+  deptId: string
+  planName: string
+  position: string
+  sUPERVISOR_EVALUATION_2: string
+  rankNo: number
+}
+export interface KpiReportApiRes {
+  total: number
+  size: number
+  current: number
+  titleList: TitleList[]
+  detailList: DetailList[]
+}
+export const getKpiReportApi = (data: any) => {
+  return axios.postJson<KpiReportApiRes>(
+    `/oa-official-manage/kpiReport/reportPlanAll`,
+    {
+      ...data,
+      current: 1,
+      size: 100000,
+    }
+  )
+}

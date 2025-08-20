@@ -2,10 +2,10 @@
   <div>
     <el-menu
       ref="deptMenu"
-      class="select-none"
+      class="overflow-auto select-none"
       @open="handleOpen"
       @close="handleClose"
-      :style="{ height: `${props.height}px` }"
+      :style="{ height: `${props.height - 20}px` }"
       @select="handleClick"
     >
       <div v-for="item in deptList" :key="item.id">
@@ -573,11 +573,18 @@ const editGroup = async (node: any) => {
   }
   loading.value = false
 }
+
+// 获取部门下用户数量
+const getUserLength = (node: any) => {
+  console.log(node, 'node')
+}
 </script>
 
 <style scoped lang="scss">
 .el-menu {
   padding-right: 8px !important;
+  padding-left: 8px !important;
+  border-right: 1px solid var(--border-dark);
 }
 
 :deep(.el-sub-menu__title) {
@@ -587,6 +594,9 @@ const editGroup = async (node: any) => {
   line-height: 40px !important;
   font-size: 12px !important;
   border-radius: 4px !important;
+  &:hover {
+    background: var(--fill-light);
+  }
 }
 :deep(.el-menu-item) {
   padding-left: 16px !important;
@@ -596,6 +606,10 @@ const editGroup = async (node: any) => {
   font-size: 12px !important;
   border-radius: 4px !important;
   border: 1px solid transparent !important;
+
+  &:hover {
+    background: var(--fill-light);
+  }
 }
 
 .sort {
@@ -661,6 +675,7 @@ const editGroup = async (node: any) => {
 
 :deep(.el-sub-menu) {
   border: 1px solid transparent !important;
+
   .menu-check-svg {
     use {
       fill: var(--icon-regular) !important;
@@ -670,5 +685,6 @@ const editGroup = async (node: any) => {
 
 :deep(.current-active) {
   border: 1px solid var(--primary-color) !important;
+  transition: none !important;
 }
 </style>
