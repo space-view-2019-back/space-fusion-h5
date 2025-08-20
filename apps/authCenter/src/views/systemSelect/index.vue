@@ -92,7 +92,7 @@
             >
               <div
                 v-html="app.svg"
-                class="size-20"
+                class="flex size-20 items-center justify-center"
                 :class="{
                   'scale-75': isMobile,
                   'scale-100': !isMobile,
@@ -121,6 +121,13 @@
       </div>
     </div>
   </div>
+  <!-- WebSocket 消息推送 -->
+  <WebSocket
+    page-name="[全局消息]"
+    url="socket/global"
+    hideUUID
+    @on-w-s-message="onWSMessage"
+  />
 </template>
 
 <script setup lang="ts">
@@ -130,11 +137,11 @@ import { computed, onBeforeMount, ref } from 'vue'
 
 import { useRoute } from 'vue-router'
 
-import { ElIcon } from 'element-plus'
+import { ElIcon, ElMessage } from 'element-plus'
 
 import { getToken } from '@monorepo/auth'
-import { Button, Popover } from '@monorepo/ui'
-import { isMobileDevice } from '@monorepo/utils'
+import { Button, Popover, WebSocket } from '@monorepo/ui'
+import { isMobileDevice, sleep } from '@monorepo/utils'
 
 import { assignListApi, SystemVo } from '@/api/sat-basic/System'
 import logoDarkUrl from '@/assets/images/logo-dark.png'
@@ -210,6 +217,15 @@ const handleSelectSystem = async (app: SystemVo) => {
 
 const handleLogout = () => {
   userStore.logout()
+}
+
+const onWSMessage = async (msg: { content: string; type: number }) => {
+  if (msg.type === 1) {
+    await sleep(1000)
+    ElMessage.success('权限发生变更，即将开始刷新页面')
+    await sleep(1000)
+    window.location.reload()
+  }
 }
 </script>
 <style lang="scss" scoped>
