@@ -70,7 +70,14 @@
       <vxe-column title="操作" min-width="180">
         <template #default="{ row }">
           <div class="operate-btns">
-            <Button link type="primary" @click="handleEdit(row)">编辑</Button>
+            <Button
+              link
+              type="primary"
+              @click="handleEdit(row)"
+              v-auth="['添加或编辑系统', route]"
+            >
+              编辑
+            </Button>
             <Popconfirm
               :title="`是否确认结束维护【${row.name}】？`"
               @confirm="handleEndMaintenance(row.id)"
@@ -78,11 +85,13 @@
               v-if="row.status === 1"
             >
               <template #reference>
-                <Button link type="warning">结束维护</Button>
+                <Button link type="warning" v-auth="['系统维护', route]">
+                  结束维护
+                </Button>
               </template>
             </Popconfirm>
             <Button
-              v-else
+              v-if="row.status !== 1 && hasAuth('系统维护', route)"
               link
               type="danger"
               @click="openMaintenanceDialog(row)"
@@ -95,7 +104,9 @@
               width="200"
             >
               <template #reference>
-                <Button link type="danger">删除</Button>
+                <Button link type="danger" v-auth="['删除系统', route]">
+                  删除
+                </Button>
               </template>
             </Popconfirm>
           </div>
@@ -113,6 +124,8 @@ import { VxeTableInstance } from 'vxe-table'
 
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 
+import { useRoute } from 'vue-router'
+
 import { ElMessage } from 'element-plus'
 
 import { Button, Popconfirm, Tag } from '../../../../../packages/ui'
@@ -123,6 +136,7 @@ import {
   maintenanceEndApi,
   removeSystemApi,
 } from '../../../api/sat-basic/System'
+import { hasAuth } from '../../../directive/vAuth'
 import { useAppStore } from '../../../store'
 import eventbus from '../../../utils/eventbus'
 import AddOrEditSystem from './AddOrEditSystem.vue'
@@ -133,6 +147,7 @@ const appStore = useAppStore()
 const tableContainer = ref<HTMLElement>()
 const { height } = useElementSize(tableContainer)
 const tableLoading = ref(false)
+const route = useRoute()
 
 const getList = async () => {
   const { status, info } = await getSystemListApi()

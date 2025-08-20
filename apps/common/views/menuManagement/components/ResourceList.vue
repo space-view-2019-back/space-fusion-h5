@@ -46,6 +46,7 @@ import { computed, onMounted, PropType, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { Button } from '../../../../../packages/ui'
+import { sleep } from '../../../../../utils'
 import ResourceAPI from '../../../api/sat-basic/Resource'
 import {
   ApiListItem,
@@ -76,16 +77,13 @@ onMounted(() => {
 
 const selectSystemId = computed(() => appStore.selectSystemId)
 
-watch(
-  () => selectSystemId.value,
-  () => {
-    getApiList()
-  }
-)
-
 const apiList = ref<ApiListItem[]>([])
 const getApiList = async () => {
-  if (!selectSystemId.value) return
+  if (!selectSystemId.value) {
+    await sleep(300)
+    await getApiList()
+    return
+  }
   const { status, info } = await ResourceAPI.getApiList(selectSystemId.value)
   if (status) {
     info.sort((a, b) => {
@@ -95,6 +93,16 @@ const getApiList = async () => {
     apiList.value = info
   }
 }
+
+watch(
+  () => selectSystemId.value,
+  () => {
+    getApiList()
+  },
+  {
+    immediate: true,
+  }
+)
 
 const pathDescMap = ref<Record<string, string>>({})
 function generateLeafNodeMap(data: ApiListItem[]) {

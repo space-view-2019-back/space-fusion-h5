@@ -4,7 +4,7 @@
       <div class="mb-[12px] flex items-center justify-between">
         <div class="flex items-center gap-[10px]">
           <Button
-            v-auth="['新增课程', route]"
+            v-auth="['新增或编辑课程', route]"
             size="small"
             @click="addOrUpdateCourseDialogVisible = true"
           >

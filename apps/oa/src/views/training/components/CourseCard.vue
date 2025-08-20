@@ -61,7 +61,7 @@
           link
           @click.stop="$emit('edit', data)"
           :loading="data.loading"
-          v-auth="['编辑课程', route]"
+          v-auth="['新增或编辑课程', route]"
         >
           <svg-icon icon-class="edit" size="16" color="var(--icon-primary)" />
         </Button>

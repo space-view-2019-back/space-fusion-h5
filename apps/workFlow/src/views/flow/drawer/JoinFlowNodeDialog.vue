@@ -90,6 +90,8 @@ import {
   watch,
 } from 'vue'
 
+import { useRoute } from 'vue-router'
+
 import { getNodeListApi } from '@/api/node'
 import { getListPageApi, getProcessTimeApi } from '@/api/process'
 import { SaveOrUpdateResult } from '@/api/process/types'
@@ -100,6 +102,7 @@ import { useMaps } from '../hooks'
 import { StatusEnum } from '../types'
 
 const workFlowStore = useWorkFlowStore()
+const route = useRoute()
 
 const modelOptions = computed(() => workFlowStore.styleList)
 const proGroupOptions = computed(() => workFlowStore.userGroupList)

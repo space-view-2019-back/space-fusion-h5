@@ -117,7 +117,7 @@
       </div>
       <div
         class="module-background"
-        :style="{ top: `${currentModuleIndex * 112 + 8}px` }"
+        :style="{ top: `${currentModuleIndex * 104 + 8}px` }"
       >
         <div class="module-background-inner">
           <svg-icon
@@ -282,9 +282,9 @@ const delConfirm = (item: any) => {
   display: flex;
   flex: 1 1 0%;
   flex-direction: column;
-  gap: 16px;
+  gap: 8px;
   overflow-y: auto;
-  padding: 0.5rem;
+  padding: 8px;
 }
 
 .module-item {
@@ -362,7 +362,7 @@ const delConfirm = (item: any) => {
   margin-right: 0.5rem;
   display: flex;
   height: 96px;
-  width: 416px;
+  width: 418px;
   border-radius: 1rem;
   background-color: var(--fill-base);
   transition: all 0.3s;
