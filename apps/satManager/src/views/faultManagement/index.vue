@@ -25,7 +25,7 @@ import { useRoute } from 'vue-router'
 import { TabPane, Tabs } from '@monorepo/ui'
 
 import { Resource } from '@/api/sat-basic/types/UserModelTypes'
-import { useAppStore, usePermissionStore, useUserStore } from '@/store'
+import { useAppStore, useUserStore } from '@/store'
 
 import ConfigDrawer from './components/configDrawer/index.vue'
 import ParamWrapper from './components/ParamWrapper.vue'
@@ -33,7 +33,6 @@ import VerifyApply from './components/VerifyApply.vue'
 
 const app = useAppStore()
 const user = useUserStore()
-const permissionStore = usePermissionStore()
 
 const route = useRoute()
 const menuList = ref<Resource[]>([])
@@ -53,7 +52,7 @@ const components = {
 }
 
 const getMenuList = async () => {
-  permissionStore.menus.forEach((e) => {
+  app.menus.forEach((e) => {
     if (e.layoutType == 1 && e.resources[0].id == route.meta.id) {
       menuList.value = e.resources.slice(1)
     }

@@ -15,8 +15,7 @@ import { ElMessage } from 'element-plus'
 
 import { ParamAssignInfo } from '@/api/sat-basic/constellation'
 import TeamAPI from '@/api/sat-basic/TeamModel'
-import { useParamQueryStore, useProject } from '@/store'
-import { useAppStore } from '@/store/modules/app'
+import { useAppStore, useParamQueryStore, useProject } from '@/store'
 import Bus from '@/utils/eventbus'
 import { randomWarmColor } from '@/utils/globalFunction'
 import { getUUID } from '@/utils/globalFunction'
@@ -72,20 +71,6 @@ export const useSearch = () => {
       return
     }
     showTypes.value.push(type)
-  }
-
-  /**
-   * 获取项目组列表
-   */
-  const getTeamList = async () => {
-    try {
-      const { status, info } = await TeamAPI.getTeamList(AppStore.systemId)
-      if (status) {
-        project.setProjectList(info)
-      }
-    } catch (error) {
-      ElMessage.error('获取项目组列表失败')
-    }
   }
 
   onBeforeMount(() => {

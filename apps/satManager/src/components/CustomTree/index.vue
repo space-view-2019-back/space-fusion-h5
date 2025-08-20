@@ -23,10 +23,11 @@
     </template>
   </Tree>
 </template>
-<script setup lang="ts">  
-import { PropType, useSlots } from 'vue'
+<script setup lang="ts">
 import { TreeSelectionKeys } from 'primevue/tree'
 import { TreeNode } from 'primevue/treenode'
+
+import { PropType, useSlots } from 'vue'
 
 const slots = useSlots() // 获取插槽对象
 const hasDefaultSlot = !!slots.default // 检查是否有 default 插槽

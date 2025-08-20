@@ -7,8 +7,7 @@ import {
   watch,
 } from 'vue'
 
-import { useAppStore } from '@/store/modules/app'
-import { useRealTimeTelemetryStore } from '@/store/modules/realTimeTelemetry'
+import { useAppStore, useRealTimeTelemetryStore } from '@/store'
 
 /**
  * 获取表格数据

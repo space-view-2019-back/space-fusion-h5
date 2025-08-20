@@ -60,8 +60,7 @@ import { computed, onBeforeUnmount, onMounted, watchEffect } from 'vue'
 
 import { SvgIcon } from '@monorepo/svgIcon'
 
-import { useAppStore } from '@/store/modules/app'
-import { useParamQueryHook } from '@/store/modules/paramQuery'
+import { useAppStore, useParamQueryHook } from '@/store'
 
 import ChartsInterval from './components/ChartsInterval.vue'
 import ConfigContent from './components/ConfigContent.vue'

@@ -112,9 +112,7 @@ import CustomTag from '@/components/CustomTag.vue'
 
 import { authRangeRemoveApi } from '@/api/sat-basic/authRange'
 import type { authQueryListRES } from '@/api/sat-basic/authRange'
-import { useAppStore } from '@/store'
-import { useDataQueryStore } from '@/store/modules/dataQuery'
-import { useParamQueryHook } from '@/store/modules/paramQuery'
+import { useAppStore, useParamQueryHook } from '@/store'
 import Bus from '@/utils/eventbus'
 import { randomWarmColor } from '@/utils/globalFunction'
 

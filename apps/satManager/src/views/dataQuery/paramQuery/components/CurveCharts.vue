@@ -60,9 +60,7 @@ import {
 // 查询历史遥测数据的 API
 import { queryHistoryTelemetryApi } from '@/api/sat-telemetry/TelemetryFrameModel'
 // 参数查询相关的全局 store
-import { useParamQueryStore } from '@/store'
-import { useAppStore } from '@/store/modules/app'
-import { useParamQueryHook } from '@/store/modules/paramQuery'
+import { useAppStore, useParamQueryStore } from '@/store'
 import { formatByDefault } from '@/utils/dateUtils'
 import Bus from '@/utils/eventbus'
 

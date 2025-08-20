@@ -98,7 +98,8 @@
                 :key="item.v + index"
                 :ref="
                   (el) => {
-                    if (currentIndex === startIndex + index) activeItemRef = el
+                    if (currentIndex === startIndex + index)
+                      activeItemRef = el as HTMLElement
                   }
                 "
                 class="flex flex-col items-start justify-center gap-2 self-stretch px-4"
@@ -229,8 +230,7 @@ import { computed, nextTick, onMounted, ref, watch } from 'vue'
 
 import { SvgIcon } from '@monorepo/svgIcon'
 
-import { PackParam } from '@/api/sat-basic/constellation'
-import { useRealTimeTelemetryStore } from '@/store/modules/realTimeTelemetry'
+import { useRealTimeTelemetryStore } from '@/store'
 
 interface Tag {
   id: number

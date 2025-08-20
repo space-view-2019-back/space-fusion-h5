@@ -51,8 +51,9 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, nextTick, onBeforeUnmount } from 'vue'
-import { TreeSelect, InputText } from 'primevue'
+import { InputText, TreeSelect } from 'primevue'
+
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 
 /**
  * 数据量大慎用

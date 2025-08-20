@@ -155,7 +155,7 @@ export interface queryTelemetryFrameQualityData {
   rightList: number[]
   wrongCountList?: number[]
   emptyList: number[]
-  tags: {
+  tags?: {
     idx: number
     types: (1 | 2 | 3 | 4 | 5 | 6 | 7)[]
   }[]

@@ -27,7 +27,8 @@
 
 <script setup lang="ts">
 import { InputText, Textarea } from 'primevue'
-import { ref, computed, watch, watchEffect } from 'vue'
+
+import { computed, ref, watch, watchEffect } from 'vue'
 
 interface Props {
   disabled?: boolean

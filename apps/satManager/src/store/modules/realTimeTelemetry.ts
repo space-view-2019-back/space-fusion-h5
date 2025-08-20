@@ -12,10 +12,9 @@ import {
 } from '@/api/sat-basic/types/UserModelTypes'
 import { ErrorParamA } from '@/api/sat-telemetry/TelemetryFrameModel'
 import { AuthedParamInfoRES } from '@/api/sat-telemetry/types/TelemetryFrameModelTypes'
+import { useAppStore } from '@/store'
 import Bus from '@/utils/eventbus'
 import { SatelliteParam } from '@/views/telemetry/realTimeTelemetry/hooks/index'
-
-import { useAppStore } from './app'
 
 export const useRealTimeTelemetryStore = defineStore(
   'realTimeTelemetry',

@@ -1,3 +1,4 @@
+import { ROUTES_KEY } from '@common/enums/CacheEnum'
 import { cloneDeep } from 'lodash-es'
 
 import { ref } from 'vue'
@@ -9,18 +10,17 @@ import { defineStore } from 'pinia'
 import { LayoutTypeEnum } from '@/api/sat-basic/types/ResourceTypes'
 import { AuthMenuItem, Resource } from '@/api/sat-basic/types/UserModelTypes'
 import { getAuthRouters } from '@/api/sat-basic/UserModel'
-import { ROUTES_KEY } from '@/enums/CacheEnum'
 import router, { constantRoutes } from '@/router'
 import { store, useAppStore } from '@/store'
 
 const modules = import.meta.glob('../../views/**/**.vue')
-const Layout = () => import('@/layout/index.vue')
+const Layout = () => import('@common/layout/index.vue')
 
 export const usePermissionStore = defineStore('permission', () => {
   /**
    * 应用中所有的路由列表，包括静态路由和动态路由
    */
-  const menus = ref<AuthMenuItem[]>([])
+  // const menus = ref<AuthMenuItem[]>([])
   const appStore = useAppStore()
   /**
    * 转换路由数据为组件
@@ -103,7 +103,7 @@ export const usePermissionStore = defineStore('permission', () => {
             localStorage.getItem(ROUTES_KEY) || '[]'
           )
 
-          menus.value = cloneDeep(routes).map((e) => {
+          appStore.menus = cloneDeep(routes).map((e) => {
             return {
               ...e,
               collapse: true,
@@ -154,7 +154,6 @@ export const usePermissionStore = defineStore('permission', () => {
   }
 
   return {
-    menus,
     transformRoutes,
     transformToRoutes,
     generateRoutes,

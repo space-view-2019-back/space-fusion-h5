@@ -46,8 +46,7 @@ import { Splitter, SplitterPanel } from 'primevue'
 
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
-import { useAppStore } from '@/store/modules/app'
-import { useRealTimeTelemetryStore } from '@/store/modules/realTimeTelemetry'
+import { useAppStore, useRealTimeTelemetryStore } from '@/store'
 
 import ChartGrouping from './components/ChartGrouping.vue'
 import CollectDialog from './components/CollectDialog.vue'

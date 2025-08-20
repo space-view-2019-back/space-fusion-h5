@@ -56,7 +56,7 @@ import {
 } from '@/api/sat-telemetry/TelemetryFrameModel'
 // import FormItem from '@/components/CustomForm/FormItem.vue'
 // import { useFormItem } from '@/hooks/FormItem'
-import { useAppStore } from '@/store/modules/app'
+import { useAppStore } from '@/store'
 import Emits from '@/utils/eventbus'
 
 const app = useAppStore()

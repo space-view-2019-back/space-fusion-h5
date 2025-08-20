@@ -4,7 +4,7 @@ import {
   QueryParamInfo,
   queryParamInfoApi,
 } from '@/api/sat-telemetry/TelemetryFrameModel'
-import { useAppStore } from '@/store/modules/app'
+import { useAppStore } from '@/store'
 
 export const useSearchInput = () => {
   const app = useAppStore()

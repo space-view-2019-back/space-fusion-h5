@@ -96,29 +96,13 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { reactive } from 'vue'
 
 import { ElMessage } from 'element-plus'
-import { type FormInstance, type FormRules } from 'element-plus'
+import { type FormInstance } from 'element-plus'
 
-import { SvgIcon } from '@monorepo/svgIcon'
-import {
-  BaseDialog,
-  Button,
-  CustomFormItem,
-  Dialog,
-  Form,
-  Input,
-  Select,
-  SelectOption,
-  Tag,
-} from '@monorepo/ui'
-
-import FormItem from '@/components/CustomForm/FormItem.vue'
+import { BaseDialog, CustomFormItem, Form } from '@monorepo/ui'
 
 import { authRangeApi, AuthRequest } from '@/api/sat-basic/authRange'
 import TeamAPI from '@/api/sat-basic/TeamModel'
-import { MemberListModel } from '@/api/sat-basic/types/TeamModelTypes'
-import { useParamQueryStore } from '@/store'
-import { useAppStore, useUserStore } from '@/store/index'
-import { formatByDefault } from '@/utils/dateUtils'
+import { useAppStore, useParamQueryStore, useUserStore } from '@/store'
 import Bus from '@/utils/eventbus'
 
 import { authRangeList } from '../config'

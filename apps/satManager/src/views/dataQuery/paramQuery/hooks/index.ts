@@ -1,51 +1,8 @@
-import { useAppStore } from '@/store/modules/app'
-import { useParamQueryHook } from '@/store/modules/paramQuery'
-import { computed, onMounted, ref } from 'vue'
+import { onMounted } from 'vue'
 
-const app = useAppStore()
+import { useParamQueryHook } from '@/store'
+
 const PQStore = useParamQueryHook()
-
-/**
- * 获取宽度
- */
-export const useGetWidth = (paddingSize: number = 20) => {
-  const appWidth = ref(0)
-  const getWidth = () => {
-    const dom = document.querySelector(`.app-main`)
-    if (!dom) {
-      return setTimeout(() => {
-        getWidth()
-      }, 100)
-    }
-
-    app.setMainWidth(dom.clientWidth - app.sidebarWidth - paddingSize)
-
-    let timer = 0
-    const resizeObserver = new ResizeObserver((entries) => {
-      clearTimeout(timer)
-      timer = setTimeout(() => {
-        for (const entry of entries) {
-          appWidth.value = entry.contentRect.width
-          app.setMainWidth(
-            entry.contentRect.width - app.sidebarWidth - paddingSize
-          )
-        }
-      }, 1)
-    })
-
-    resizeObserver.observe(dom)
-  }
-
-  onMounted(() => {
-    getWidth()
-  })
-
-  watchEffect(() => {
-    if (appWidth.value) {
-      app.setMainWidth(appWidth.value - app.sidebarWidth - paddingSize)
-    }
-  })
-}
 
 /**
  * 通过文本赛选元素 类名要精准
