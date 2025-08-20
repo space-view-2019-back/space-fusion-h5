@@ -65,11 +65,11 @@ export default class TeamAPI {
    * @param groupId 根节点id
    * @param teamId 当前节点id
    */
-  static teamMemberList(groupId: string, teamId: string) {
+  static teamMemberList(systemId: string, teamId?: string) {
     return axios.postJson<TeamMemberItem[]>(
       `/space-fusion-basic/team/teamMemberList`,
       {
-        groupId,
+        systemId,
         teamId,
       }
     )
@@ -128,12 +128,49 @@ export default class TeamAPI {
   /**
    * 根据卫星获取项目组人员清单
    */
-  static memberList(satelliteId: string) {
+  static memberList(satelliteId: string, systemId: string) {
     return axios.postJson<MemberListModel[]>(
       `/space-fusion-basic/team/memberList`,
       {
         satelliteId,
+        systemId,
       }
     )
+  }
+
+  /**
+   * 设置管理员信息，会在普通用户和管理之间互相切换
+   */
+  static setAdmin(teamMemberId: string) {
+    return axios.post(`/space-fusion-basic/team/setAdmin`, {
+      teamMemberId,
+    })
+  }
+
+  /**
+   * 保存项目组。
+   */
+  static save(parentId: string, name: string, id?: string) {
+    return axios.postJson(`/space-fusion-basic/team/save`, {
+      parentId,
+      name,
+      id,
+    })
+  }
+
+  /**
+   * 设置用户权限类型，会在组权限和定义权限互相切换
+   */
+  static setCustomPermission(teamMemberId: string) {
+    return axios.post(`/space-fusion-basic/team/setCustomPermission`, {
+      teamMemberId,
+    })
+  }
+
+  /**
+   * 分配权限,作用于项目组，自定义权限用户和部门
+   */
+  static assignPermission(data: ManageProject) {
+    return axios.postJson(`/space-fusion-basic/team/assignPermission`, data)
   }
 }

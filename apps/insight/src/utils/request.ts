@@ -1,3 +1,4 @@
+import { useAppStore } from '@common/store'
 import axios, {
   AxiosError,
   AxiosInstance,
@@ -12,8 +13,6 @@ import { ElMessage } from 'element-plus'
 
 import { clearToken, getToken, redirectToAuthCenter } from '@monorepo/auth'
 import { isIPAddress } from '@monorepo/utils'
-
-import { useAppStore } from '@/store'
 
 // 创建 axios 实例
 const baseURL =
@@ -43,14 +42,9 @@ const centerUrl = import.meta.env.PROD
   ? window.location.origin
   : import.meta.env.VITE_AUTH_CENTER_URL
 
-const exportUrl = ['/oa-official-manage/meeting/excelExport']
 // 响应拦截器
 service.interceptors.response.use(
   (response) => {
-    if (exportUrl.includes(response.config.url || '')) {
-      return response
-    }
-
     const { code, msg } = response.data
     if (code === 404) {
       ElMessage.error('资源不存在')

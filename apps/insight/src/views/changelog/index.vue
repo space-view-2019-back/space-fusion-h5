@@ -8,6 +8,9 @@
 </template>
 
 <script setup lang="ts">
+import { uploadFileApi } from '@common/api/sat-basic/file'
+import { getLogsApi, saveLogsUpdateApi } from '@common/api/sat-basic/System'
+import { useAppStore, useThemeStore } from '@common/store'
 import Vditor from 'vditor'
 import 'vditor/dist/index.css'
 
@@ -25,10 +28,6 @@ import {
 import { ElMessage } from 'element-plus'
 
 import { Button } from '@monorepo/ui'
-
-import { uploadFileApi } from '@/api/sat-basic/file'
-import { getLogsApi, saveLogsUpdateApi } from '@/api/sat-basic/System'
-import { useAppStore, useThemeStore } from '@/store'
 
 const theme = useThemeStore()
 const isDark = computed(() => theme.theme === 'dark')
@@ -83,7 +82,10 @@ onMounted(() => {
       handler: async (files: File[]) => {
         try {
           const promises = files.map(async (file) => {
-            const result = await uploadFileApi(appstore.systemId || '', file)
+            const result: any = await uploadFileApi(
+              appstore.systemId || '',
+              file
+            )
             if (result.status) {
               return result.info
             } else {
