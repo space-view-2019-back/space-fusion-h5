@@ -5,7 +5,7 @@
         <Button
           size="small"
           @click="addTestPaperDialogVisible = true"
-          v-auth="['编辑试卷', route]"
+          v-auth="['编辑试卷', route, 'exam']"
         >
           <el-icon class="rotate-[44deg]"><CloseBold /></el-icon>
           <span class="ml-[4px]">新增试卷</span>
@@ -70,7 +70,7 @@
                 class="!p-[5px]"
                 @click="handlePush(row)"
                 v-tippy="'添加考试'"
-                v-auth="['添加考试', route]"
+                v-auth="['添加考试', route, 'exam']"
               >
                 <el-icon
                   class="rotate-[44deg]"
@@ -88,7 +88,7 @@
                 class="!p-[5px]"
                 @click="handleEdit(row)"
                 v-tippy="'编辑'"
-                v-auth="['编辑试卷', route]"
+                v-auth="['编辑试卷', route, 'exam']"
               >
                 <svg-icon
                   icon-class="edit"
@@ -105,7 +105,7 @@
                 :inactive-value="0"
                 @change="handleStatus(row)"
                 v-tippy="'状态'"
-                v-auth="['试卷状态切换', route]"
+                v-auth="['试卷状态切换', route, 'exam']"
               />
 
               <Button
@@ -115,7 +115,7 @@
                 class="!p-[5px]"
                 @click="handleDelete(row)"
                 v-tippy="'删除'"
-                v-auth="['删除试卷', route]"
+                v-auth="['删除试卷', route, 'exam']"
               >
                 <svg-icon
                   icon-class="remove"

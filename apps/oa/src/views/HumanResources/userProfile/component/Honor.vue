@@ -29,7 +29,7 @@
               class="mr-[8px] !h-[24px] cursor-pointer"
               :padding="8"
               @click="addHonorDialogVisible = true"
-              v-auth="['新增荣誉', route]"
+              v-auth="['新增荣誉', route, 'honor']"
             >
               <span class="ml-[5px]">新增荣誉证书</span>
             </CustomTag>
@@ -40,7 +40,7 @@
               class="mr-[8px] !h-[24px] cursor-pointer"
               :padding="8"
               @click="handleBatchImport"
-              v-auth="['新增荣誉', route]"
+              v-auth="['新增荣誉', route, 'honor']"
             >
               <span class="ml-[5px]">批量新增荣誉证书</span>
             </CustomTag>
@@ -192,7 +192,7 @@
                     text
                     class="!p-[5px]"
                     @click="handleEdit(row)"
-                    v-auth="['新增荣誉', route]"
+                    v-auth="['新增荣誉', route, 'honor']"
                   >
                     <svg-icon
                       icon-class="edit"
@@ -206,7 +206,7 @@
                     text
                     class="!ml-[5px] !p-[5px]"
                     @click="handleDelete(row)"
-                    v-auth="['删除', route]"
+                    v-auth="['删除', route, 'honor']"
                   >
                     <svg-icon
                       icon-class="remove"

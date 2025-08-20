@@ -32,7 +32,7 @@
               class="mr-[8px] !h-[24px] cursor-pointer"
               :padding="8"
               @click="handleBatchImport"
-              v-auth="['编辑', route]"
+              v-auth="['编辑', route, 'userProfile']"
             >
               <span class="ml-[5px]">批量导入员工信息</span>
             </CustomTag>
@@ -563,7 +563,7 @@
                     type="primary"
                     class="!p-[5px]"
                     @click="handleEdit(row)"
-                    v-auth="['编辑', route]"
+                    v-auth="['编辑', route, 'userProfile']"
                   >
                     <span class="text-xs">详情</span>
                   </Button>

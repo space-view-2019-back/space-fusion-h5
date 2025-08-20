@@ -102,7 +102,7 @@
                 class="!p-[5px]"
                 @click="handlePush(row)"
                 v-if="getTaskStatus(row) == 2"
-                v-auth="['考试', route]"
+                v-auth="['考试', route, 'task']"
                 v-tooltip="'去考试'"
               >
                 <el-icon size="18" color="var(--icon-primary)">
@@ -117,7 +117,7 @@
                 class="!p-[5px]"
                 @click="handlePush(row)"
                 v-if="getTaskStatus(row) == 5"
-                v-auth="['考试', route]"
+                v-auth="['考试', route, 'task']"
                 v-tooltip="'继续考试'"
               >
                 <SvgIcon
@@ -133,7 +133,7 @@
                 text
                 class="!p-[5px]"
                 @click="handlePush(row)"
-                v-auth="['考试', route]"
+                v-auth="['考试', route, 'task']"
                 v-tooltip="'补考'"
                 v-if="getTaskStatus(row) == 3"
               >

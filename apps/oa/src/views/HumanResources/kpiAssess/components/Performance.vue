@@ -5,7 +5,7 @@
         <Button
           size="small"
           @click="addIndicatorDialogVisible = true"
-          v-auth="['新增指标模板', route]"
+          v-auth="['新增指标模板', route, 'performance']"
         >
           <el-icon class="rotate-[48deg]"><CloseBold /></el-icon>
           <span class="ml-[4px]">新增指标模版</span>
@@ -93,7 +93,7 @@
                 text
                 class="!p-[5px]"
                 @click="handleEdit(row)"
-                v-auth="['新增指标模板', route]"
+                v-auth="['新增指标模板', route, 'performance']"
               >
                 <svg-icon
                   icon-class="edit"
@@ -108,7 +108,7 @@
                 text
                 class="!p-[5px]"
                 @click="handleDelete(row)"
-                v-auth="['删除', route]"
+                v-auth="['删除', route, 'performance']"
               >
                 <svg-icon
                   icon-class="remove"

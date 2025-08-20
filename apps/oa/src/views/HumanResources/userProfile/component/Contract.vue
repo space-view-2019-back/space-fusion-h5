@@ -22,7 +22,7 @@
               :padding="8"
               class="mr-[8px] cursor-pointer"
               @click="handAddContract"
-              v-auth="['新增合同', route]"
+              v-auth="['新增合同', route, 'contract']"
             >
               <span class="ml-[5px]">新增合同</span>
             </CustomTag>
@@ -31,7 +31,7 @@
               customType="info"
               class="mr-[8px] cursor-pointer"
               @click="handleBatchImport"
-              v-auth="['新增合同', route]"
+              v-auth="['新增合同', route, 'contract']"
             >
               <span class="ml-[6px]">批量导入</span>
             </CustomTag>
@@ -150,7 +150,7 @@
                       icon-class="edit"
                       size="22"
                       color="var(--icon-primary)"
-                      v-auth="['新增合同', route]"
+                      v-auth="['新增合同', route, 'contract']"
                     />
                   </Button>
 
@@ -160,7 +160,7 @@
                     text
                     class="!ml-[5px] !p-[5px]"
                     @click="handleDelete(row)"
-                    v-auth="['删除合同', route]"
+                    v-auth="['删除合同', route, 'contract']"
                   >
                     <svg-icon
                       icon-class="remove"

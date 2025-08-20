@@ -5,7 +5,7 @@
         <Button
           size="small"
           @click="pushTestPaperDialogVisible = true"
-          v-auth="['新增考试', route]"
+          v-auth="['新增考试', route, 'test']"
         >
           <el-icon class="rotate-[48deg]"><CloseBold /></el-icon>
           <span class="ml-[4px]">新增考试</span>
@@ -23,7 +23,7 @@
         <Button
           size="small"
           @click="classifyDialogVisible = true"
-          v-auth="['考试分类新增', route]"
+          v-auth="['考试分类新增', route, 'test']"
         >
           <el-icon><Setting /></el-icon>
           <span class="ml-[4px]">考试分类设置</span>
@@ -121,7 +121,7 @@
                 link
                 class="!p-[5px]"
                 @click="handlePush(row)"
-                v-auth="['任务发布', route]"
+                v-auth="['任务发布', route, 'test']"
                 v-tippy="'发布'"
               >
                 <el-icon size="18" color="var(--icon-primary)">
@@ -135,7 +135,7 @@
                 link
                 class="!p-[5px]"
                 @click="handleEdit(row)"
-                v-auth="['任务编辑', route]"
+                v-auth="['任务编辑', route, 'test']"
                 v-tippy="'编辑'"
               >
                 <svg-icon
@@ -168,7 +168,7 @@
                 class="!p-[5px]"
                 @click="handleDelete(row)"
                 v-tippy="'删除'"
-                v-auth="['任务删除', route]"
+                v-auth="['任务删除', route, 'test']"
               >
                 <svg-icon
                   icon-class="remove"

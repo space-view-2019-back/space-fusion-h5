@@ -5,7 +5,7 @@
         <Button
           size="small"
           @click="addIndicatorDialogVisible = true"
-          v-auth="['新增指标', route]"
+          v-auth="['新增指标', route, 'normList']"
         >
           <el-icon class="rotate-[48deg]"><CloseBold /></el-icon>
           <span class="ml-[4px]">新增指标</span>
@@ -48,7 +48,7 @@
         <Button
           size="small"
           @click="classifyDialogVisible = true"
-          v-auth="['指标分类', route]"
+          v-auth="['指标分类', route, 'normList']"
         >
           <el-icon><Setting /></el-icon>
           <span class="ml-[4px]">指标分类设置</span>
@@ -132,7 +132,7 @@
                 text
                 class="!p-[5px]"
                 @click="handleEdit(row)"
-                v-auth="['新增指标', route]"
+                v-auth="['新增指标', route, 'normList']"
               >
                 <svg-icon
                   icon-class="edit"
@@ -148,7 +148,7 @@
                 :active-value="1"
                 :inactive-value="0"
                 @change="handleSwitchStatus(row)"
-                v-auth="['指标状态切换', route]"
+                v-auth="['指标状态切换', route, 'normList']"
               />
 
               <Button
@@ -157,7 +157,7 @@
                 text
                 class="!p-[5px]"
                 @click="handleDelete(row)"
-                v-auth="['指标删除', route]"
+                v-auth="['指标删除', route, 'normList']"
               >
                 <svg-icon
                   icon-class="remove"

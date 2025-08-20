@@ -22,7 +22,7 @@
               class="mr-[8px] !h-[24px] cursor-pointer"
               :padding="8"
               @click="addHonorDialogVisible = true"
-              v-auth="['新增证书', route]"
+              v-auth="['新增证书', route, 'certificate']"
             >
               <span class="ml-[5px]">新增员工证书</span>
             </CustomTag>
@@ -33,7 +33,7 @@
               class="mr-[8px] !h-[24px] cursor-pointer"
               :padding="8"
               @click="handleBatchImport"
-              v-auth="['新增证书', route]"
+              v-auth="['新增证书', route, 'certificate']"
             >
               <span class="ml-[5px]">批量导入员工证书</span>
             </CustomTag>
@@ -219,7 +219,7 @@
                     text
                     class="!p-[5px]"
                     @click="handleEdit(row)"
-                    v-auth="['新增证书', route]"
+                    v-auth="['新增证书', route, 'certificate']"
                   >
                     <svg-icon
                       icon-class="edit"
@@ -234,7 +234,7 @@
                     text
                     class="!ml-[5px] !p-[5px]"
                     @click="handleDelete(row)"
-                    v-auth="['删除', route]"
+                    v-auth="['删除', route, 'certificate']"
                   >
                     <svg-icon
                       icon-class="remove"
