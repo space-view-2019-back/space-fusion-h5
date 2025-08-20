@@ -60,7 +60,6 @@
               <Button
                 link
                 :primary="{ color: row.status === 2 ? 'danger' : 'success' }"
-                v-auth="['aa', useRoute()]"
               >
                 {{ row.status === 2 ? '终止' : '启动' }}
               </Button>
@@ -101,6 +100,7 @@ import { StatusEnum } from '../types'
 
 const workFlowStore = useWorkFlowStore()
 const user = useUserStore()
+const route = useRoute()
 
 const xTable = ref<VxeTableInstance>()
 const tableContainer = ref<HTMLElement>()

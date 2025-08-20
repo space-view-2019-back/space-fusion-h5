@@ -5,6 +5,7 @@
         <Button
           size="small"
           @click="addOrUpdateQuestionBankDialogVisible = true"
+          v-auth="['新增或编辑培训', route]"
         >
           <el-icon class="rotate-[48deg]"><CloseBold /></el-icon>
           <span class="ml-[4px]">新增培训</span>
@@ -34,7 +35,11 @@
         </div>
       </div>
       <div>
-        <Button size="small" @click="classifyDialogVisible = true">
+        <Button
+          v-auth="['培训分类设置', route]"
+          size="small"
+          @click="classifyDialogVisible = true"
+        >
           <el-icon><Setting /></el-icon>
           <span class="ml-[4px]">培训分类设置</span>
         </Button>
@@ -77,6 +82,7 @@
                 :type="
                   row.status === PublicStatusEnum.PUBLISHED ? 'primary' : 'info'
                 "
+                v-auth="['培训发布', route]"
               >
                 <span class="mr-2">{{ getStatusName(row.status) }}</span>
                 <el-icon><ArrowDown /></el-icon>
@@ -106,7 +112,7 @@
         <vxe-column title="操作" width="200" fixed="right">
           <template #default="{ row }">
             <el-dropdown placement="left">
-              <Button link>
+              <Button link v-auth="['新增或编辑培训', route]">
                 <svg-icon icon-class="more" size="22" />
               </Button>
               <template #dropdown>
@@ -165,6 +171,8 @@ import PinyinMatch from 'pinyin-match'
 
 import { computed, onBeforeMount, onBeforeUnmount, ref, watch } from 'vue'
 
+import { useRoute } from 'vue-router'
+
 import {
   ElDropdown,
   ElDropdownItem,
@@ -196,6 +204,7 @@ import StatisticsSummary from './components/StatisticsSummary.vue'
 
 const appStore = useAppStore()
 const isMobile = computed(() => appStore.isMobile)
+const route = useRoute()
 
 const search = ref('')
 const select = ref('')

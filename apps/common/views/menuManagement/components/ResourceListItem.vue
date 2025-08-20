@@ -169,10 +169,6 @@ const delConfirmItem = async (index: number) => {
   border: 1px solid transparent;
   background-color: var(--fill-blank);
   padding: 0.75rem;
-
-  &:hover {
-    background-color: var(--fill-dark);
-  }
 }
 
 .resource-header {

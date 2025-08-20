@@ -88,7 +88,6 @@ import {
   FormItem,
   RadioButton,
   RadioGroup,
-  UserSelect,
 } from '../../../../../packages/ui'
 import TeamAPI from '../../../api/sat-basic/TeamModel'
 import { AddMember } from '../../../api/sat-basic/types/TeamModelTypes'

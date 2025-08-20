@@ -47,13 +47,17 @@
             :suffix-icon="Search"
           />
         </div>
-        <Button type="success" @click="addMember">
+        <Button type="success" @click="addMember" v-auth="['添加授权', route]">
           <template #icon>
             <svg-icon size="16px" icon-class="addUser" />
           </template>
           <span class="button-text">添加授权</span>
         </Button>
-        <Button type="primary" @click="createSubGroup">
+        <Button
+          type="primary"
+          @click="createSubGroup"
+          v-auth="['创建子组', route]"
+        >
           <template #icon>
             <svg-icon size="16px" icon-class="subGroup" />
           </template>
@@ -200,7 +204,8 @@
                 link
                 v-if="
                   row.userRole !== UserRoleEnum.ADMIN &&
-                  row.subjectType === SubjectTypeEnum.TeamMember
+                  row.subjectType === SubjectTypeEnum.TeamMember &&
+                  hasAuth('组权限切换', route)
                 "
                 @click.stop="changePermission(row)"
               >
@@ -213,7 +218,10 @@
               <Button
                 type="warning"
                 link
-                v-if="row.userRole === UserRoleEnum.COMMON"
+                v-if="
+                  row.userRole === UserRoleEnum.COMMON &&
+                  hasAuth('设置管理员', route)
+                "
                 @click.stop="setAdmin(row, true)"
               >
                 设为管理员
@@ -222,8 +230,9 @@
                 type="warning"
                 link
                 v-else-if="
-                  row.userRole === UserRoleEnum.SUB_ADMIN ||
-                  row.userRole === UserRoleEnum.ADMIN
+                  (row.userRole === UserRoleEnum.SUB_ADMIN ||
+                    row.userRole === UserRoleEnum.ADMIN) &&
+                  hasAuth('设置管理员', route)
                 "
                 @click.stop="setAdmin(row, false)"
               >
@@ -233,14 +242,20 @@
                 type="primary"
                 link
                 @click.stop="queryDetail(row)"
-                v-if="getAuthAssign(row)"
+                v-if="getAuthAssign(row) && hasAuth('权限分配', route)"
               >
                 权限分配
               </Button>
 
               <Popconfirm title="确认删除?" @confirm="delConfirm(row)">
                 <template #reference>
-                  <Button type="danger" link :loading="row.loading" @click.stop>
+                  <Button
+                    type="danger"
+                    link
+                    :loading="row.loading"
+                    @click.stop
+                    v-auth="['删除用户或组', route]"
+                  >
                     移除
                   </Button>
                 </template>
@@ -276,6 +291,8 @@ import {
   watch,
 } from 'vue'
 
+import { useRoute } from 'vue-router'
+
 import { ElMessage, ElMessageBox } from 'element-plus'
 
 import { Button, Input, Popconfirm, Tag } from '../../../../../packages/ui'
@@ -290,6 +307,7 @@ import {
   TeamMemberItem,
   UserRoleEnum,
 } from '../../../api/sat-basic/types/TeamModelTypes'
+import { hasAuth } from '../../../directive/vAuth'
 import { useAppStore, useProject } from '../../../store'
 import eventbus from '../../../utils/eventbus'
 import AddMember from './AddMember.vue'
@@ -302,6 +320,8 @@ const props = defineProps({
     default: () => [],
   },
 })
+
+const route = useRoute()
 
 const projectStore = useProject()
 const appstore = useAppStore()
