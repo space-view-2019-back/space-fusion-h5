@@ -11,7 +11,7 @@ import {
  */
 export const listPageApi = (data: any) => {
   return axios.postJson<ListPageData>(
-    '/oa-official-manage/meetingRoom/listPage',
+    '/space-cloud-office-platform/meetingRoom/listPage',
     data
   )
 }
@@ -20,28 +20,37 @@ export const listPageApi = (data: any) => {
  * 添加或更新会议室
  */
 export const saveMeetingRoomApi = (data: MeetingRoomItem) => {
-  return axios.postJson('/oa-official-manage/meetingRoom/saveMeetingRoom', data)
+  return axios.postJson(
+    '/space-cloud-office-platform/meetingRoom/saveMeetingRoom',
+    data
+  )
 }
 
 /**
  * 保存或更新会议室预约
  */
 export const saveMeetingApi = (data: any) => {
-  return axios.postJson('/oa-official-manage/meeting/saveMeeting', data)
+  return axios.postJson(
+    '/space-cloud-office-platform/meeting/saveMeeting',
+    data
+  )
 }
 
 /**
  * 一键锁会或者解锁
  */
 export const lockMeetingApi = (data: LockMeetingType) => {
-  return axios.postJson('/oa-official-manage/meetingRoom/lockMeeting', data)
+  return axios.postJson(
+    '/space-cloud-office-platform/meetingRoom/lockMeeting',
+    data
+  )
 }
 
 /**
  * 删除会议室
  */
 export const removeMeetingRoomApi = (meetingRoomId: string) => {
-  return axios.post('/oa-official-manage/meetingRoom/remove', {
+  return axios.post('/space-cloud-office-platform/meetingRoom/remove', {
     meetingRoomId,
   })
 }
@@ -50,7 +59,7 @@ export const removeMeetingRoomApi = (meetingRoomId: string) => {
  * 删除会议室
  */
 export const getMeetingRoomDetailApi = (meetingRoomId: string) => {
-  return axios.post<any>('/oa-official-manage/meetingRoom/detail', {
+  return axios.post<any>('/space-cloud-office-platform/meetingRoom/detail', {
     id: meetingRoomId,
   })
 }

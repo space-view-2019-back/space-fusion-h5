@@ -5,17 +5,23 @@ import { KPI_SAVE, SaveTemplate } from './types'
 //  ------------------------------- KPI指标 -------------------------------
 // 新增 | 更新
 export const saveKpiIndApi = (data: KPI_SAVE) => {
-  return axios.postJson('/oa-official-manage/kpiInd/save', data)
+  return axios.postJson('/space-cloud-office-platform/kpiInd/save', data)
 }
 
 // 分页查询KPI考核指标
 export const getKpiIndListApi = (data: any) => {
-  return axios.postJson<any>('/oa-official-manage/kpiInd/listPage', data)
+  return axios.postJson<any>(
+    '/space-cloud-office-platform/kpiInd/listPage',
+    data
+  )
 }
 
 // 删除KPI考核指标
 export const deleteKpiIndApi = (id: string | number) => {
-  return axios.postJson(`/oa-official-manage/kpiInd/remove?id=${id}`, {})
+  return axios.postJson(
+    `/space-cloud-office-platform/kpiInd/remove?id=${id}`,
+    {}
+  )
 }
 
 // KPI考核指标禁/启用
@@ -23,24 +29,33 @@ export const changeStatusApi = (data: {
   id: string | number
   status: 0 | 1
 }) => {
-  return axios.postJson('/oa-official-manage/kpiInd/changeStatus', data)
+  return axios.postJson(
+    '/space-cloud-office-platform/kpiInd/changeStatus',
+    data
+  )
 }
 
 //  ------------------------------- 绩效模板 -------------------------------
 // 新增 | 更新
 export const saveTemplateApi = (data: SaveTemplate) => {
-  return axios.postJson('/oa-official-manage/kpiInd/saveTemplate', data)
+  return axios.postJson(
+    '/space-cloud-office-platform/kpiInd/saveTemplate',
+    data
+  )
 }
 
 // 删除
 export const deleteTemplateApi = (id: string | number) => {
-  return axios.get(`/oa-official-manage/kpiInd/removeTemplate?id=${id}`, {})
+  return axios.get(
+    `/space-cloud-office-platform/kpiInd/removeTemplate?id=${id}`,
+    {}
+  )
 }
 
 // 分页查询模板
 export const listIndicatorTemplatePageApi = (data: { name?: string }) => {
   return axios.postJson<any>(
-    `/oa-official-manage/kpiInd/listIndicatorTemplatePage`,
+    `/space-cloud-office-platform/kpiInd/listIndicatorTemplatePage`,
     { ...data, current: 1, size: 10000 }
   )
 }
@@ -59,7 +74,7 @@ export const getTemplateDetailApi = (
   }
 
   return axios.postJson<any>(
-    `/oa-official-manage/kpiInd/listIndicatorTemplatePageAllVisit`,
+    `/space-cloud-office-platform/kpiInd/listIndicatorTemplatePageAllVisit`,
     data
   )
 }
@@ -75,7 +90,10 @@ export interface AddKpiPlanApiQuery {
   ownerIds: number[] | string[]
 }
 export const addKpiPlanApi = (data: AddKpiPlanApiQuery) => {
-  return axios.postJson<any>(`/oa-official-manage/kpiInd/saveExamPlan`, data)
+  return axios.postJson<any>(
+    `/space-cloud-office-platform/kpiInd/saveExamPlan`,
+    data
+  )
 }
 
 export interface AssignInfo {
@@ -94,7 +112,10 @@ export interface examPlanRangeQuery {
 }
 // KPI考核计划范围确定
 export const examPlanRangeApi = (data: examPlanRangeQuery) => {
-  return axios.postJson<any>(`/oa-official-manage/kpiInd/examPlanRange`, data)
+  return axios.postJson<any>(
+    `/space-cloud-office-platform/kpiInd/examPlanRange`,
+    data
+  )
 }
 
 export interface ExamPlanProcessDetail {
@@ -113,22 +134,28 @@ export interface ExamPlanProcessApiQuery {
 }
 // KPI考核计划流程确定
 export const examPlanProcessApi = (data: ExamPlanProcessApiQuery) => {
-  return axios.postJson<any>(`/oa-official-manage/kpiInd/examPlanProcess`, data)
+  return axios.postJson<any>(
+    `/space-cloud-office-platform/kpiInd/examPlanProcess`,
+    data
+  )
 }
 
 // KPI考核计划分页列表
 export const examPlanListPageApi = (data: any) => {
-  return axios.postJson<any>(`/oa-official-manage/kpiExaminePlan/listPage`, {
-    ...data,
-    current: 1,
-    size: 10000,
-  })
+  return axios.postJson<any>(
+    `/space-cloud-office-platform/kpiExaminePlan/listPage`,
+    {
+      ...data,
+      current: 1,
+      size: 10000,
+    }
+  )
 }
 
 // 撤回计划
 export const examPlanWithdrawApi = (id: number | string) => {
   return axios.postJson<any>(
-    `/oa-official-manage/kpiExaminePlan/revoke?id=${id}`,
+    `/space-cloud-office-platform/kpiExaminePlan/revoke?id=${id}`,
     {}
   )
 }
@@ -136,24 +163,27 @@ export const examPlanWithdrawApi = (id: number | string) => {
 // 复制计划
 export const examPlanCopyApi = (id: number | string) => {
   return axios.postJson<any>(
-    `/oa-official-manage/kpiExaminePlan/copyPlan?id=${id}`,
+    `/space-cloud-office-platform/kpiExaminePlan/copyPlan?id=${id}`,
     {}
   )
 }
 
 // 计划统计
 export const examPlanStatisticsApi = (data: any) => {
-  return axios.postJson<any>(`/oa-official-manage/kpiReport/reportPlan`, {
-    ...data,
-    current: 1,
-    size: 10000,
-  })
+  return axios.postJson<any>(
+    `/space-cloud-office-platform/kpiReport/reportPlan`,
+    {
+      ...data,
+      current: 1,
+      size: 10000,
+    }
+  )
 }
 
 // 删除考核计划
 export const deleteExamPlanApi = (id: number | string) => {
   return axios.postJson<any>(
-    `/oa-official-manage/kpiExaminePlan/delete?id=${id}`,
+    `/space-cloud-office-platform/kpiExaminePlan/delete?id=${id}`,
     {}
   )
 }
@@ -192,7 +222,7 @@ export const kpiUserListPageApi = (data: {
   userId?: string
 }) => {
   return axios.postJson<KpiUserListPageApiRes>(
-    `/oa-official-manage/kpiUser/listPage`,
+    `/space-cloud-office-platform/kpiUser/listPage`,
     {
       ...data,
       current: 1,
@@ -285,7 +315,7 @@ export const kpiUserDetailApi = (data: {
   queryType?: '1' | '2'
 }) => {
   return axios.postJson<KpiUserDetailApiRes>(
-    `/oa-official-manage/kpiUser/detail`,
+    `/space-cloud-office-platform/kpiUser/detail`,
     { ...data }
   )
 }
@@ -309,13 +339,16 @@ export interface SubmitKpiUserApiData {
   submitType?: '0' | '1' // 0: 评分 1: 试算
 }
 export const submitKpiUserApi = (data: SubmitKpiUserApiData) => {
-  return axios.postJson<any>(`/oa-official-manage/kpiUser/submit`, data)
+  return axios.postJson<any>(
+    `/space-cloud-office-platform/kpiUser/submit`,
+    data
+  )
 }
 
 // 撤回评分
 export const withdrawKpiUserApi = (id: number | string) => {
   return axios.postJson<any>(
-    `/oa-official-manage/kpiUser/withdraw?id=${id}`,
+    `/space-cloud-office-platform/kpiUser/withdraw?id=${id}`,
     {}
   )
 }
@@ -347,13 +380,16 @@ export interface LeaderSubmitKpiUserModel {
   status: '0' | '1' | '2' | '3' // 0: 初始化 1: 草稿 2: 已评分 3: 撤回
 }
 export const leaderSubmitKpiUserApi = (data: LeaderSubmitKpiUserModel) => {
-  return axios.postJson<any>(`/oa-official-manage/kpiUser/submitParent`, data)
+  return axios.postJson<any>(
+    `/space-cloud-office-platform/kpiUser/submitParent`,
+    data
+  )
 }
 
 // 归档考核计划
 export const archiveKpiExaminePlanApi = (id: number | string) => {
   return axios.postJson<any>(
-    `/oa-official-manage/kpiExaminePlan/archive?id=${id}`,
+    `/space-cloud-office-platform/kpiExaminePlan/archive?id=${id}`,
     {}
   )
 }
@@ -367,7 +403,7 @@ export interface getScoreStandardRES {
 }
 export const getScoreStandardApi = (id: number | string) => {
   return axios.postJson<getScoreStandardRES[]>(
-    `/oa-official-manage/kpiUser/getScoreStandard?id=${id}`,
+    `/space-cloud-office-platform/kpiUser/getScoreStandard?id=${id}`,
     {}
   )
 }
@@ -403,7 +439,7 @@ export interface KpiReportApiRes {
 }
 export const getKpiReportApi = (data: any) => {
   return axios.postJson<KpiReportApiRes>(
-    `/oa-official-manage/kpiReport/reportPlanAll`,
+    `/space-cloud-office-platform/kpiReport/reportPlanAll`,
     {
       ...data,
       current: 1,

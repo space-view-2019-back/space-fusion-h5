@@ -222,11 +222,11 @@ import { ElMessage } from 'element-plus'
 
 import { Button, Tag, Tooltip } from '@monorepo/ui'
 
-import { lockMeetingApi } from '@/api/oa-official-manage/meetingRoom'
+import { lockMeetingApi } from '@/api/space-cloud-office-platform/meetingRoom'
 import {
   LockTypeEnum,
   MeetingRoomItemTransform,
-} from '@/api/oa-official-manage/types/meetingRoomType'
+} from '@/api/space-cloud-office-platform/types/meetingRoomType'
 import { useAppStore, useMeetingSystemStore, useUserStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 

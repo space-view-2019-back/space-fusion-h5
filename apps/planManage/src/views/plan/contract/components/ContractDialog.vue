@@ -181,9 +181,9 @@
 <script setup lang="ts">
 import { deptRootListApi } from '@common/api/sat-basic/dept'
 import { getUserSelectList } from '@common/api/sat-basic/UserModel'
-import { applyNodeApi } from '@oa/api/oa-official-manage/documentManage'
-import { sendDingApi } from '@oa/api/oa-official-manage/documentManage'
-import { cancelProcessApi } from '@oa/api/oa-official-manage/documentManage'
+import { applyNodeApi } from '@oa/api/space-cloud-office-platform/documentManage'
+import { sendDingApi } from '@oa/api/space-cloud-office-platform/documentManage'
+import { cancelProcessApi } from '@oa/api/space-cloud-office-platform/documentManage'
 import { ProcessStatus } from '@oa/views/documentManage/enum'
 import {
   getModelListApi,

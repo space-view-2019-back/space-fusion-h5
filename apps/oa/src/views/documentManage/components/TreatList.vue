@@ -167,11 +167,11 @@ import {
 import {
   getSendDetailApi,
   getSendListApi,
-} from '@/api/oa-official-manage/documentManage'
+} from '@/api/space-cloud-office-platform/documentManage'
 import type {
   getSendDetailRES,
   GetSendListRecord,
-} from '@/api/oa-official-manage/types/documentManageModel'
+} from '@/api/space-cloud-office-platform/types/documentManageModel'
 import { useAppStore } from '@/store'
 
 import { ProcessStatus, ProcessStatusMap } from '../enum'

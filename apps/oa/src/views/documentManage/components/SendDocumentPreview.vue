@@ -471,7 +471,7 @@ import {
   applyNodeApi,
   revokeProcessApi,
   sendDingApi,
-} from '@/api/oa-official-manage/documentManage'
+} from '@/api/space-cloud-office-platform/documentManage'
 import { useUserStore } from '@/store'
 
 import { UrgencyMap } from '../enum'

@@ -14,7 +14,7 @@ export interface MeetingDeviceConfig {
  */
 export const listMeetingDeviceConfigApi = () => {
   return axios.get<MeetingDeviceConfig[]>(
-    '/oa-official-manage/meetingCommon/listMeetingDeviceConfig',
+    '/space-cloud-office-platform/meetingCommon/listMeetingDeviceConfig',
     {}
   )
 }

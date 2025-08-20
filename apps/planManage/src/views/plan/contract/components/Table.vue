@@ -240,7 +240,7 @@
 </template>
 
 <script lang="ts" setup>
-import { getSendDetailApi } from '@oa/api/oa-official-manage/documentManage'
+import { getSendDetailApi } from '@oa/api/space-cloud-office-platform/documentManage'
 import { getPlanListApi, GetPlanListApiData } from '@planManage/api/contract'
 import AdjustDialog from '@planManage/components/AdjustDialog.vue'
 import CompleteDialog from '@planManage/components/CompleteDialog.vue'

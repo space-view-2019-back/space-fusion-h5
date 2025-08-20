@@ -43,9 +43,9 @@ import { Dialog } from '@monorepo/ui'
 import {
   listMeetingDeviceConfigApi,
   MeetingDeviceConfig,
-} from '@/api/oa-official-manage/meetingCommom'
-import { listPageApi } from '@/api/oa-official-manage/meetingRoom'
-import { MeetingRoomItemTransform } from '@/api/oa-official-manage/types/meetingRoomType'
+} from '@/api/space-cloud-office-platform/meetingCommom'
+import { listPageApi } from '@/api/space-cloud-office-platform/meetingRoom'
+import { MeetingRoomItemTransform } from '@/api/space-cloud-office-platform/types/meetingRoomType'
 import { useMeetingSystemStore } from '@/store/modules/meetingSystem'
 import eventbus from '@/utils/eventbus'
 import ConferenceRoomItem from '@/views/meetingSystem/conferenceRoomManagement/components/ConferenceRoomItem.vue'

@@ -164,15 +164,15 @@ import { Button, ConfirmDialog, Dialog } from '@monorepo/ui'
 
 import FlowTimeLine from '@/components/FlowTimeLine.vue'
 
-import { getSendDetailApi } from '@/api/oa-official-manage/documentManage'
-import { applyNodeApi } from '@/api/oa-official-manage/documentManage'
-import { cancelMeetingApi } from '@/api/oa-official-manage/managementMeetings'
+import { getSendDetailApi } from '@/api/space-cloud-office-platform/documentManage'
+import { applyNodeApi } from '@/api/space-cloud-office-platform/documentManage'
+import { cancelMeetingApi } from '@/api/space-cloud-office-platform/managementMeetings'
 import {
   SaveMeetingData,
   UnionDebugType,
-} from '@/api/oa-official-manage/managementMeetings/types'
-import { listPageApi } from '@/api/oa-official-manage/meetingRoom'
-import { MeetingRoomItemTransform } from '@/api/oa-official-manage/types/meetingRoomType'
+} from '@/api/space-cloud-office-platform/managementMeetings/types'
+import { listPageApi } from '@/api/space-cloud-office-platform/meetingRoom'
+import { MeetingRoomItemTransform } from '@/api/space-cloud-office-platform/types/meetingRoomType'
 import { useAppStore, useUserStore } from '@/store'
 import { useMeetingSystemStore } from '@/store/modules/meetingSystem'
 import eventbus from '@/utils/eventbus'

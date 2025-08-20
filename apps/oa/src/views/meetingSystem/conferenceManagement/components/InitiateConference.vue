@@ -63,9 +63,8 @@ import { ElLoading, ElMessage } from 'element-plus'
 
 import { Button, Dialog } from '@monorepo/ui'
 
-import { MeetingRoomItemTransform } from '@/api/oa-official-manage/types/meetingRoomType'
-import { useUserStore } from '@/store'
-import { useAppStore } from '@/store'
+import { MeetingRoomItemTransform } from '@/api/space-cloud-office-platform/types/meetingRoomType'
+import { useAppStore, useUserStore } from '@/store'
 import { useMeetingSystemStore } from '@/store/modules/meetingSystem'
 import eventbus from '@/utils/eventbus'
 import ExamineProcess from '@/views/documentManage/components/ExamineProcess.vue'

@@ -335,7 +335,7 @@ import {
 import {
   removeMeetingRoomApi,
   saveMeetingRoomApi,
-} from '@/api/oa-official-manage/meetingRoom'
+} from '@/api/space-cloud-office-platform/meetingRoom'
 import { useAppStore, useMeetingSystemStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 

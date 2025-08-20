@@ -44,7 +44,7 @@ import { Pagination } from '@monorepo/ui'
 import {
   listMeetingDeviceConfigApi,
   MeetingDeviceConfig,
-} from '@/api/oa-official-manage/meetingCommom'
+} from '@/api/space-cloud-office-platform/meetingCommom'
 import { useMeetingSystemStore } from '@/store/modules/meetingSystem'
 import eventbus from '@/utils/eventbus'
 

@@ -5,13 +5,13 @@ import { onBeforeMount, ref } from 'vue'
 
 import { ElMessage } from 'element-plus'
 
-import { getTemplateConfigApi } from '@/api/oa-official-manage/documentManage'
-import { saveMeetingApi } from '@/api/oa-official-manage/managementMeetings'
+import { getTemplateConfigApi } from '@/api/space-cloud-office-platform/documentManage'
+import { saveMeetingApi } from '@/api/space-cloud-office-platform/managementMeetings'
 import {
   DoubleStreamTypeEnum,
   UnionDebugTypeEnum,
   WarnWaysEnum,
-} from '@/api/oa-official-manage/types/meetingRoomType'
+} from '@/api/space-cloud-office-platform/types/meetingRoomType'
 import { useAppStore, useUserStore } from '@/store'
 import { useMeetingSystemStore } from '@/store/modules/meetingSystem'
 import eventbus from '@/utils/eventbus'

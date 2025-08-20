@@ -16,7 +16,7 @@ import type {
  */
 export const getTemplateConfigApi = (data: GetTemplateConfigData) => {
   return axios.postJson<GetTemplateConfigRES[]>(
-    '/oa-official-manage/processTemplate/getTemplateConfig',
+    '/space-cloud-office-platform/processTemplate/getTemplateConfig',
     data
   )
 }
@@ -26,7 +26,7 @@ export const getTemplateConfigApi = (data: GetTemplateConfigData) => {
  */
 export const submitOfficialReleaseApi = (data: SubmitOfficialReleaseData) => {
   return axios.postJson<GetTemplateConfigRES[]>(
-    '/oa-official-manage/officialRelease/submit',
+    '/space-cloud-office-platform/officialRelease/submit',
     data
   )
 }
@@ -36,7 +36,7 @@ export const submitOfficialReleaseApi = (data: SubmitOfficialReleaseData) => {
  */
 export const getSendListApi = (data: GetSendListData) => {
   return axios.postJson<GetSendListRES>(
-    '/oa-official-manage/process/listPage',
+    '/space-cloud-office-platform/process/listPage',
     data
   )
 }
@@ -50,12 +50,12 @@ export const getSendDetailApi = (
 ) => {
   if (refId) {
     return axios.postJson<getSendDetailRES>(
-      `/oa-official-manage/process/detail?refId=${refId}`,
+      `/space-cloud-office-platform/process/detail?refId=${refId}`,
       {}
     )
   }
   return axios.postJson<getSendDetailRES>(
-    `/oa-official-manage/process/detail?dataId=${dataId}`,
+    `/space-cloud-office-platform/process/detail?dataId=${dataId}`,
     {}
   )
 }
@@ -70,7 +70,7 @@ export const applyNodeApi = (data: {
   loginId: number | string // 审批人ID
 }) => {
   return axios.postJson<GetTemplateConfigRES[]>(
-    '/oa-official-manage/process/applyNode',
+    '/space-cloud-office-platform/process/applyNode',
     data
   )
 }
@@ -80,7 +80,7 @@ export const applyNodeApi = (data: {
  */
 export const removeProcessApi = (dataId: string | number) => {
   return axios.postJson<GetTemplateConfigRES[]>(
-    `/oa-official-manage/process/remove?dataId=${dataId}`,
+    `/space-cloud-office-platform/process/remove?dataId=${dataId}`,
     {}
   )
 }
@@ -90,7 +90,7 @@ export const removeProcessApi = (dataId: string | number) => {
  */
 export const revokeProcessApi = (dataId: string | number) => {
   return axios.postJson<GetTemplateConfigRES[]>(
-    `/oa-official-manage/process/cancel?dataId=${dataId}`,
+    `/space-cloud-office-platform/process/cancel?dataId=${dataId}`,
     {}
   )
 }
@@ -100,7 +100,7 @@ export const revokeProcessApi = (dataId: string | number) => {
  */
 export const transferReadProcessApi = (data: TransferReadData) => {
   return axios.postJson<GetTemplateConfigRES[]>(
-    `/oa-official-manage/officialReview/submit`,
+    `/space-cloud-office-platform/officialReview/submit`,
     data
   )
 }
@@ -110,7 +110,7 @@ export const transferReadProcessApi = (data: TransferReadData) => {
  */
 export const docListApi = () => {
   return axios.post<DocListRES[]>(
-    `/oa-official-manage/officialRelease/list`,
+    `/space-cloud-office-platform/officialRelease/list`,
     {}
   )
 }
@@ -120,7 +120,7 @@ export const docListApi = () => {
  */
 export const getTransferReadListApi = (dataId: string | number) => {
   return axios.get<string[]>(
-    `/oa-official-manage/officialRelease/fileList?dataId=${dataId}`,
+    `/space-cloud-office-platform/officialRelease/fileList?dataId=${dataId}`,
     {}
   )
 }
@@ -133,7 +133,7 @@ export const getCompleteCountApi = (data: {
   loginId: number | string // 登录ID
 }) => {
   return axios.postJson<number>(
-    `/oa-official-manage/process/handleCompleteCount`,
+    `/space-cloud-office-platform/process/handleCompleteCount`,
     data
   )
 }
@@ -146,7 +146,7 @@ export const getWaitCountApi = (data: {
   loginId: number | string // 登录ID
 }) => {
   return axios.postJson<number>(
-    `/oa-official-manage/process/handleWaitCount`,
+    `/space-cloud-office-platform/process/handleWaitCount`,
     data
   )
 }
@@ -156,7 +156,7 @@ export const getWaitCountApi = (data: {
  */
 export const sendDingApi = (nodeId: string | number) => {
   return axios.post<string>(
-    `/oa-official-manage/process/urgeNode?nodeId=${nodeId}`,
+    `/space-cloud-office-platform/process/urgeNode?nodeId=${nodeId}`,
     {}
   )
 }
@@ -169,7 +169,7 @@ export const handleCcCountApi = (data: {
   loginId: number | string // 登录ID
 }) => {
   return axios.postJson<string>(
-    `/oa-official-manage/process/handleCcCount`,
+    `/space-cloud-office-platform/process/handleCcCount`,
     data
   )
 }
@@ -179,7 +179,7 @@ export const handleCcCountApi = (data: {
  */
 export const cancelProcessApi = (dataId: string | number) => {
   return axios.postJson<string>(
-    `/oa-official-manage/process/cancel?dataId=${dataId}`,
+    `/space-cloud-office-platform/process/cancel?dataId=${dataId}`,
     {}
   )
 }

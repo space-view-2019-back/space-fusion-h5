@@ -8,7 +8,7 @@ import {
   removeProcessApi,
   submitOfficialReleaseApi,
   transferReadProcessApi,
-} from '@/api/oa-official-manage/documentManage'
+} from '@/api/space-cloud-office-platform/documentManage'
 import { useAppStore } from '@/store'
 import Bus from '@/utils/eventbus'
 

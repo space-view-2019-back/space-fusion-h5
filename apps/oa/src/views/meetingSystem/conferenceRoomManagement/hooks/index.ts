@@ -4,7 +4,7 @@ import {
   cancelMeetingApi,
   getMeetingDetailApi,
   getMeetingListApi,
-} from '@/api/oa-official-manage/managementMeetings'
+} from '@/api/space-cloud-office-platform/managementMeetings'
 import eventbus from '@/utils/eventbus'
 
 export const useSearchConference = () => {

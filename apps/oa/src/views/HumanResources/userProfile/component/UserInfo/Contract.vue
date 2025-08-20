@@ -177,8 +177,6 @@
 </template>
 
 <script setup lang="ts">
-import { useElementSize } from '@vueuse/core'
-
 import { computed, defineEmits, ref, watch } from 'vue'
 
 import { ElLoading, ElMessage } from 'element-plus'
@@ -187,9 +185,7 @@ import type { FormInstance } from 'element-plus'
 import { CustomFormItem, Form, UserSelectSearch } from '@monorepo/ui'
 
 import { userContractSaveApi } from '@/api/userProfile'
-import { useAppStore } from '@/store'
-import { useProfileStore } from '@/store/modules/profile'
-import { useUserStore } from '@/store/modules/user'
+import { useAppStore, useProfileStore, useUserStore } from '@/store'
 
 import { ContractType, ContractTypeOptions } from '../../enum'
 
@@ -202,7 +198,6 @@ const props = defineProps<{
 const Profile = useProfileStore()
 
 const container = ref<HTMLDivElement>()
-const { height } = useElementSize(container)
 
 const emit = defineEmits<{
   (e: 'refresh'): void

@@ -67,20 +67,12 @@
 </template>
 
 <script setup lang="ts">
-import {
-  computed,
-  defineEmits,
-  onBeforeUnmount,
-  onMounted,
-  ref,
-  watch,
-} from 'vue'
+import { uploadFileApi } from '@common/api/sat-basic/file'
 
-import type { FormInstance } from 'element-plus'
+import { ref } from 'vue'
 
-import { Button, CustomFormItem, UploadList } from '@monorepo/ui'
+import { Button, UploadList } from '@monorepo/ui'
 
-import { uploadFileApi } from '@/api/sat-basic/file'
 import { useAppStore } from '@/store'
 
 const props = defineProps<{

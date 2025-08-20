@@ -320,7 +320,7 @@ import {
   getAudioContentApi,
   meetingSummaryMdApi,
   reExtractApi,
-} from '@/api/oa-official-manage/aiMeeting'
+} from '@/api/space-cloud-office-platform/aiMeeting'
 import eventbus from '@/utils/eventbus'
 
 import MeetingMinutes from './MeetingMinutes.vue'

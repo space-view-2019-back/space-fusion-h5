@@ -5,7 +5,7 @@ import axios from '@/utils/request'
  */
 export const getAiMeetingListApi = (current: number, size: number) => {
   return axios.postJson<PageBAiMeetingAudio>(
-    '/oa-official-manage/aiMeeting/listPage',
+    '/space-cloud-office-platform/aiMeeting/listPage',
     {
       current,
       size,
@@ -15,7 +15,7 @@ export const getAiMeetingListApi = (current: number, size: number) => {
 
 /**
  * 文件远程上传
- * 接口：/oa-official-manage/aiMeeting/addRemoteFile
+ * 接口：/space-cloud-office-platform/aiMeeting/addRemoteFile
  * Query 参数：systemId 系统ID
  * Body 参数 multipart/form-data： file file
  */
@@ -23,7 +23,10 @@ export const addRemoteFileApi = (systemId: string, file: File) => {
   const formData = new FormData()
   formData.append('systemId', systemId)
   formData.append('file', file)
-  return axios.postFile('/oa-official-manage/aiMeeting/addRemoteFile', formData)
+  return axios.postFile(
+    '/space-cloud-office-platform/aiMeeting/addRemoteFile',
+    formData
+  )
 }
 
 /**
@@ -32,7 +35,7 @@ export const addRemoteFileApi = (systemId: string, file: File) => {
  * 当返回数据跟前一次不一样的时候，停止定时刷新
  */
 export const reExtractApi = (dataId: string, type?: ReExtractTypeEnum) => {
-  return axios.postJson('/oa-official-manage/aiMeeting/reExtract', {
+  return axios.postJson('/space-cloud-office-platform/aiMeeting/reExtract', {
     dataId,
     type,
   })
@@ -43,7 +46,7 @@ export const reExtractApi = (dataId: string, type?: ReExtractTypeEnum) => {
  */
 export const extractContentApi = (dataId: string) => {
   return axios.get<MeetingContentExtractDTO>(
-    '/oa-official-manage/aiMeeting/extractContent',
+    '/space-cloud-office-platform/aiMeeting/extractContent',
     {
       dataId,
     }
@@ -54,24 +57,30 @@ export const extractContentApi = (dataId: string) => {
  * 更新会议内容
  */
 export const updateContentApi = (data: UpdateContentDTO) => {
-  return axios.postJson('/oa-official-manage/aiMeeting/updateContent', data)
+  return axios.postJson(
+    '/space-cloud-office-platform/aiMeeting/updateContent',
+    data
+  )
 }
 
 /**
  * 更新会议主题
  */
 export const updateSubjectApi = (audioId: string, subject: string) => {
-  return axios.postJson('/oa-official-manage/aiMeeting/updateSubject', {
-    audioId,
-    subject,
-  })
+  return axios.postJson(
+    '/space-cloud-office-platform/aiMeeting/updateSubject',
+    {
+      audioId,
+      subject,
+    }
+  )
 }
 
 /**
  * 语音记录删除
  */
 export const deleteAudioApi = (dataId: string) => {
-  return axios.get('/oa-official-manage/aiMeeting/delete', {
+  return axios.get('/space-cloud-office-platform/aiMeeting/delete', {
     dataId,
   })
 }
@@ -83,7 +92,7 @@ export const deleteAudioApi = (dataId: string) => {
  */
 export const extractAudioApi = (dataId: string) => {
   return axios.get<AudioContent[]>(
-    '/oa-official-manage/aiMeeting/extractAudio',
+    '/space-cloud-office-platform/aiMeeting/extractAudio',
     {
       dataId,
     }
@@ -95,7 +104,7 @@ export const extractAudioApi = (dataId: string) => {
  */
 export const getAudioContentApi = (dataId: string) => {
   return axios.get<AudioContent[]>(
-    '/oa-official-manage/aiMeeting/audioContent',
+    '/space-cloud-office-platform/aiMeeting/audioContent',
     {
       dataId,
     }
@@ -109,19 +118,25 @@ export const joinMeetingRecordApi = (
   audioId: string,
   meetingRecordId: string
 ) => {
-  return axios.postJson('/oa-official-manage/aiMeeting/joinMeetingRecord', {
-    audioId,
-    meetingRecordId,
-  })
+  return axios.postJson(
+    '/space-cloud-office-platform/aiMeeting/joinMeetingRecord',
+    {
+      audioId,
+      meetingRecordId,
+    }
+  )
 }
 
 /**
  * 会议纪要内容回显(md)
  */
 export const meetingSummaryMdApi = (audioId: string) => {
-  return axios.get<string>('/oa-official-manage/aiMeeting/meetingSummaryMd', {
-    audioId,
-  })
+  return axios.get<string>(
+    '/space-cloud-office-platform/aiMeeting/meetingSummaryMd',
+    {
+      audioId,
+    }
+  )
 }
 
 /**
@@ -131,10 +146,13 @@ export const saveMeetingSummaryMdApi = (
   audioId: string,
   meetingSummaryMd: string
 ) => {
-  return axios.postJson('/oa-official-manage/aiMeeting/saveMeetingSummaryMd', {
-    audioId,
-    meetingSummaryMd,
-  })
+  return axios.postJson(
+    '/space-cloud-office-platform/aiMeeting/saveMeetingSummaryMd',
+    {
+      audioId,
+      meetingSummaryMd,
+    }
+  )
 }
 
 /**
@@ -142,7 +160,7 @@ export const saveMeetingSummaryMdApi = (
  */
 export const generateShareParamsApi = (dataId: string) => {
   return axios.get(
-    `/oa-official-manage/aiMeeting/generateShareParams?dataId=${dataId}`,
+    `/space-cloud-office-platform/aiMeeting/generateShareParams?dataId=${dataId}`,
     {}
   )
 }
@@ -152,7 +170,7 @@ export const generateShareParamsApi = (dataId: string) => {
  */
 export const updateExtractContentApi = (data: MeetingContentExtractDTO) => {
   return axios.postJson(
-    '/oa-official-manage/aiMeeting/updateExtractContent',
+    '/space-cloud-office-platform/aiMeeting/updateExtractContent',
     data
   )
 }

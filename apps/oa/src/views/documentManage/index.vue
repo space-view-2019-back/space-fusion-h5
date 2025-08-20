@@ -137,7 +137,7 @@ import {
   TabPane as TabsPane,
 } from '@monorepo/ui'
 
-import { getTemplateConfigApi } from '@/api/oa-official-manage/documentManage'
+import { getTemplateConfigApi } from '@/api/space-cloud-office-platform/documentManage'
 import { useAppStore, useUserStore } from '@/store'
 import { useDocumentManageStoreHook } from '@/store/modules/documentManage'
 import Bus from '@/utils/eventbus'

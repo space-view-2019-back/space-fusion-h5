@@ -125,7 +125,7 @@
 
 <script setup lang="ts">
 import { Search } from '@element-plus/icons-vue'
-import { getSendDetailApi } from '@oa/api/oa-official-manage/documentManage'
+import { getSendDetailApi } from '@oa/api/space-cloud-office-platform/documentManage'
 import {
   fileRemoteUploadApi,
   getProcessNodeApi,

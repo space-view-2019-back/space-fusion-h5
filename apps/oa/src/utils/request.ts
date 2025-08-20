@@ -48,7 +48,9 @@ const centerUrl = import.meta.env.PROD
   ? window.location.origin
   : import.meta.env.VITE_AUTH_CENTER_URL
 
-const exportUrl = ['/oa-official-manage/ragSession/chats/completionStream']
+const exportUrl = [
+  '/space-cloud-office-platform/ragSession/chats/completionStream',
+]
 // 响应拦截器
 service.interceptors.response.use(
   (response) => {

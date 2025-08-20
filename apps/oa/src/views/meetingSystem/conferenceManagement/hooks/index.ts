@@ -11,7 +11,7 @@ import {
   excelExportApi,
   getMeetingDetailApi,
   getMeetingListApi,
-} from '@/api/oa-official-manage/managementMeetings'
+} from '@/api/space-cloud-office-platform/managementMeetings'
 import { useAppStore, useMeetingSystemStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 

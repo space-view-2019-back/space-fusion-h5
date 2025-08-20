@@ -14,7 +14,7 @@ import type {
  */
 export const getMeetingListApi = (data: GetMeetingListData) => {
   return axios.postJson<GetMeetingListRES>(
-    '/oa-official-manage/meeting/listPage',
+    '/space-cloud-office-platform/meeting/listPage',
     data
   )
 }
@@ -23,7 +23,7 @@ export const getMeetingListApi = (data: GetMeetingListData) => {
  * 取消会议
  */
 export const cancelMeetingApi = (id: number | string) => {
-  return axios.post(`/oa-official-manage/meeting/cancelMeeting`, {
+  return axios.post(`/space-cloud-office-platform/meeting/cancelMeeting`, {
     id,
   })
 }
@@ -33,7 +33,7 @@ export const cancelMeetingApi = (id: number | string) => {
  */
 export const getMeetingDetailApi = (id: number | string) => {
   return axios.post<{ bmeeting: any; bmeetingRoom: any }>(
-    `/oa-official-manage/meeting/detail`,
+    `/space-cloud-office-platform/meeting/detail`,
     {
       id,
     }
@@ -44,42 +44,51 @@ export const getMeetingDetailApi = (id: number | string) => {
  * 一键锁会
  */
 export const lockMeetingApi = () => {
-  return axios.post(`/oa-official-manage/meeting/lockMeeting`, {})
+  return axios.post(`/space-cloud-office-platform/meeting/lockMeeting`, {})
 }
 
 /**
  * 解锁会议
  */
 export const unlockMeetingApi = () => {
-  return axios.post(`/oa-official-manage/meeting/unlockMeeting`, {})
+  return axios.post(`/space-cloud-office-platform/meeting/unlockMeeting`, {})
 }
 
 /**
  * 是否锁定
  */
 export const getLockMeetingApi = () => {
-  return axios.get(`/oa-official-manage/meeting/getLockMeeting`, {})
+  return axios.get(`/space-cloud-office-platform/meeting/getLockMeeting`, {})
 }
 
 /**
  * 保存或更新会议，并发起流程
  */
 export const saveMeetingApi = (data: SaveMeetingData) => {
-  return axios.postJson(`/oa-official-manage/meeting/saveMeeting`, data)
+  return axios.postJson(
+    `/space-cloud-office-platform/meeting/saveMeeting`,
+    data
+  )
 }
 
 /**
  * 获取系统时间
  */
 export const getSystemTimeApi = () => {
-  return axios.get<string>(`/oa-official-manage/meeting/getSystemTime`, {})
+  return axios.get<string>(
+    `/space-cloud-office-platform/meeting/getSystemTime`,
+    {}
+  )
 }
 
 /**
  * 删除流程
  */
 export const removeProcessApi = (dataId: string | number) => {
-  return axios.post(`/oa-official-manage/process/remove?dataId=${dataId}`, {})
+  return axios.post(
+    `/space-cloud-office-platform/process/remove?dataId=${dataId}`,
+    {}
+  )
 }
 
 /**
@@ -90,7 +99,7 @@ export const listAppointDateMeetingApi = (
   meetingRoomId: string
 ) => {
   return axios.postJson<MeetingVo[]>(
-    `/oa-official-manage/meeting/listAppointDateMeeting`,
+    `/space-cloud-office-platform/meeting/listAppointDateMeeting`,
     {
       appointDate,
       meetingRoomId,
@@ -102,10 +111,14 @@ export const listAppointDateMeetingApi = (
  * 导出会议
  */
 export const excelExportApi = (data: excelExportData) => {
-  return axios.postJson(`/oa-official-manage/meeting/excelExport`, data, {
-    responseType: 'blob',
-    responseRaw: true, // 标记为返回原始响应
-  })
+  return axios.postJson(
+    `/space-cloud-office-platform/meeting/excelExport`,
+    data,
+    {
+      responseType: 'blob',
+      responseRaw: true, // 标记为返回原始响应
+    }
+  )
 }
 
 /**
@@ -122,12 +135,15 @@ export const queryMeetingRoomUseApi = (
   endTime: string,
   meetingId?: string
 ) => {
-  return axios.postJson(`/oa-official-manage/meeting/queryMeetingRoomUse`, {
-    meetingRoomId,
-    startTime,
-    endTime,
-    meetingId,
-  })
+  return axios.postJson(
+    `/space-cloud-office-platform/meeting/queryMeetingRoomUse`,
+    {
+      meetingRoomId,
+      startTime,
+      endTime,
+      meetingId,
+    }
+  )
 }
 
 /**
@@ -143,7 +159,7 @@ export const joinUserConflictApi = (data: {
   meetingJoinUserIdList: number[] | string[]
 }) => {
   return axios.postJson<JoinUserConflictRES[]>(
-    `/oa-official-manage/meeting/joinUserConflict`,
+    `/space-cloud-office-platform/meeting/joinUserConflict`,
     data
   )
 }

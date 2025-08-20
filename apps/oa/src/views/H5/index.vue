@@ -65,11 +65,11 @@ import { useRoute } from 'vue-router'
 import { saveToken } from '@monorepo/auth'
 
 // 获取详情
-import { getSendDetailApi } from '@/api/oa-official-manage/documentManage'
+import { getSendDetailApi } from '@/api/space-cloud-office-platform/documentManage'
 // 获取会议详情
-import { getMeetingDetailApi } from '@/api/oa-official-manage/managementMeetings'
+import { getMeetingDetailApi } from '@/api/space-cloud-office-platform/managementMeetings'
 // 获取详情返回类型
-import type { getSendDetailRES } from '@/api/oa-official-manage/types/documentManageModel'
+import type { getSendDetailRES } from '@/api/space-cloud-office-platform/types/documentManageModel'
 // 用户store
 import { useUserStore } from '@/store'
 // 事件总线

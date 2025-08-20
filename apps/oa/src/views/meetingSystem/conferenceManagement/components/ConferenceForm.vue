@@ -701,23 +701,23 @@ import {
 } from '@monorepo/ui'
 import { findCascadePaths } from '@monorepo/utils'
 
-import { joinUserConflictApi } from '@/api/oa-official-manage/managementMeetings/index'
+import { joinUserConflictApi } from '@/api/space-cloud-office-platform/managementMeetings/index'
 import {
   DoubleStreamType,
   SaveMeetingData,
   UnionDebugType,
-} from '@/api/oa-official-manage/managementMeetings/types'
+} from '@/api/space-cloud-office-platform/managementMeetings/types'
 import {
   listMeetingDeviceConfigApi,
   MeetingDeviceConfig,
-} from '@/api/oa-official-manage/meetingCommom'
-import type { GetTemplateConfigRES } from '@/api/oa-official-manage/types/documentManageModel'
-import { MeetingRoomItemTransform } from '@/api/oa-official-manage/types/meetingRoomType'
+} from '@/api/space-cloud-office-platform/meetingCommom'
+import type { GetTemplateConfigRES } from '@/api/space-cloud-office-platform/types/documentManageModel'
+import { MeetingRoomItemTransform } from '@/api/space-cloud-office-platform/types/meetingRoomType'
 import {
   DoubleStreamTypeEnum,
   UnionDebugTypeEnum,
   WarnWaysEnum,
-} from '@/api/oa-official-manage/types/meetingRoomType'
+} from '@/api/space-cloud-office-platform/types/meetingRoomType'
 import { useAppStore } from '@/store'
 import { useMeetingSystemStore } from '@/store/modules/meetingSystem'
 import eventbus from '@/utils/eventbus'

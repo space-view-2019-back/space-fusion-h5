@@ -120,7 +120,7 @@ import {
   UploadList,
 } from '@monorepo/ui'
 
-import type { GetTemplateConfigRES } from '@/api/oa-official-manage/types/documentManageModel'
+import type { GetTemplateConfigRES } from '@/api/space-cloud-office-platform/types/documentManageModel'
 import { useAppStore } from '@/store'
 import { useDocumentManageStoreHook } from '@/store/modules/documentManage'
 import Bus from '@/utils/eventbus'

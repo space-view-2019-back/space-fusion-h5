@@ -10,7 +10,7 @@ type CreateFolderData = {
 }
 export const createFolderApi = (data: CreateFolderData) => {
   return request.postJson(
-    '/oa-official-manage/ragDatasetFolderFile/create',
+    '/space-cloud-office-platform/ragDatasetFolderFile/create',
     data
   )
 }
@@ -18,7 +18,7 @@ export const createFolderApi = (data: CreateFolderData) => {
 // 获取文件夹树
 export const getFolderTreeApi = (datasetId: string) => {
   return request.post<FolderItem[]>(
-    `/oa-official-manage/ragDatasetFolderFile/tree?datasetId=${datasetId}`,
+    `/space-cloud-office-platform/ragDatasetFolderFile/tree?datasetId=${datasetId}`,
     {}
   )
 }
@@ -29,7 +29,7 @@ export const renameFolderApi = (data: {
   newName: string
 }) => {
   return request.post(
-    `/oa-official-manage/ragDatasetFolderFile/rename?folderId=${data.folderId}&newName=${data.newName}`,
+    `/space-cloud-office-platform/ragDatasetFolderFile/rename?folderId=${data.folderId}&newName=${data.newName}`,
     {}
   )
 }
@@ -40,7 +40,7 @@ export const deleteFolderApi = (data: {
   datasetId: string
 }) => {
   return request.post(
-    `/oa-official-manage/ragDatasetFolderFile/delete?folderId=${data.folderId}&datasetId=${data.datasetId}`,
+    `/space-cloud-office-platform/ragDatasetFolderFile/delete?folderId=${data.folderId}&datasetId=${data.datasetId}`,
     {}
   )
 }

@@ -109,14 +109,7 @@
           @confirm="handleDelete"
         >
           <template #reference>
-            <Button
-              type="danger"
-              style="color: #a60202"
-              plain
-              :loading="delLoading"
-            >
-              删除
-            </Button>
+            <Button type="danger" plain :loading="delLoading">删除</Button>
           </template>
         </Popconfirm>
 

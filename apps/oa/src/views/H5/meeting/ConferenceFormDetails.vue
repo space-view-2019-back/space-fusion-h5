@@ -281,7 +281,7 @@ import { computed, onBeforeMount, ref, shallowRef } from 'vue'
 
 import { recursiveTree } from '@monorepo/utils'
 
-import { getMeetingRoomDetailApi } from '@/api/oa-official-manage/meetingRoom'
+import { getMeetingRoomDetailApi } from '@/api/space-cloud-office-platform/meetingRoom'
 
 const props = defineProps({
   form: {

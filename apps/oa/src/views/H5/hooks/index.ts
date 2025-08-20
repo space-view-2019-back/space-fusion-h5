@@ -1,6 +1,6 @@
 import { getUserSelectList } from '@common/api/sat-basic/UserModel'
 
-import { listMeetingDeviceConfigApi } from '@/api/oa-official-manage/meetingCommom'
+import { listMeetingDeviceConfigApi } from '@/api/space-cloud-office-platform/meetingCommom'
 import { useMeetingSystemStore } from '@/store/modules/meetingSystem'
 
 export const useInit = () => {

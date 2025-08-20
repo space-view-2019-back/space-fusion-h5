@@ -44,7 +44,7 @@ import { ElIcon, ElMessage } from 'element-plus'
 
 import { Button } from '@monorepo/ui'
 
-import { saveMeetingSummaryMdApi } from '@/api/oa-official-manage/aiMeeting'
+import { saveMeetingSummaryMdApi } from '@/api/space-cloud-office-platform/aiMeeting'
 // 引入本地国际化文件
 import { useThemeStore, useUserStore } from '@/store'
 
