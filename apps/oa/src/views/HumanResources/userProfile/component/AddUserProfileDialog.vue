@@ -25,7 +25,7 @@
               <el-tab-pane label="荣誉档案" name="honor" />
               <el-tab-pane label="合同管理" name="contract" />
               <el-tab-pane label="直属领导" name="leader" />
-              <!-- <el-tab-pane label="附件" name="file" /> -->
+              <el-tab-pane label="附件" name="file" />
             </el-tabs>
           </div>
         </div>
@@ -85,6 +85,10 @@
             <FileList
               v-show="activeTab === 'file'"
               :currentUser="currentUser"
+              :honorList="honorList"
+              :contractList="contractList"
+              :certificateList="certificateList"
+              @complete="handleUploadComplete"
             />
             <!-- 直属领导 -->
             <Leader
@@ -127,10 +131,9 @@ const activeTab = ref('base')
 const honorList = ref<any[]>([])
 const contractList = ref<any[]>([])
 const certificateList = ref<any[]>([])
-const handleTabChange = async (tab: any) => {
-  activeTab.value = tab
 
-  if (tab === 'honor' && currentUser.value?.userId) {
+const getUserResource = async () => {
+  if (currentUser.value?.userId) {
     const res = await userAwardListPageApi({
       nickname: currentUser.value.nickname,
       userId: currentUser.value.userId,
@@ -141,7 +144,7 @@ const handleTabChange = async (tab: any) => {
     }
   }
 
-  if (tab === 'contract' && currentUser.value?.userId) {
+  if (currentUser.value?.userId) {
     const res = await userContractListApi({
       nickname: currentUser.value.nickname,
       userId: currentUser.value.userId,
@@ -152,7 +155,7 @@ const handleTabChange = async (tab: any) => {
     }
   }
 
-  if (tab === 'certificate' && currentUser.value?.userId) {
+  if (currentUser.value?.userId) {
     const res = await userCertificateListApi({
       nickname: currentUser.value.nickname,
       userId: currentUser.value.userId,
@@ -161,6 +164,44 @@ const handleTabChange = async (tab: any) => {
     if (res.status) {
       certificateList.value = res.info.records
     }
+  }
+}
+
+const handleTabChange = async (tab: any) => {
+  activeTab.value = tab
+}
+
+const handleUploadComplete = async (resList: any[]) => {
+  // 刷新接口使用的数据
+  newUserInfo.value.attachmentList = [
+    ...resList,
+    ...newUserInfo.value.attachmentList,
+  ]
+
+  // 回显数据
+  currentUser.value.attachmentList = [
+    ...resList,
+    ...currentUser.value.attachmentList,
+  ]
+
+  try {
+    // 调用接口保存
+    const res = await saveOrUpdateUserExtApi({
+      ...newUserInfo.value,
+      workStartDate:
+        newUserInfo.value.workStartDate?.length > 0 &&
+        newUserInfo.value.workStartDate?.length < 8
+          ? newUserInfo.value.workStartDate + '-01'
+          : '',
+    })
+
+    if (res.status) {
+      ElMessage.success('上传成功')
+      emit('refresh')
+    }
+  } catch (error) {
+    console.log(error)
+    ElMessage.warning('上传失败')
   }
 }
 
@@ -194,6 +235,8 @@ watch([() => props.visible], () => {
 
 const baseRef = ref<any>()
 const resetForm = () => {
+  console.log('resetForm')
+
   currentUser.value = {
     attachmentList: [],
   }
@@ -210,6 +253,7 @@ const newUserInfo = ref<any>({
   attachmentList: [],
 })
 const updateUserInfo = (user: any) => {
+  console.log(user, '111')
   newUserInfo.value = user
 }
 
@@ -237,8 +281,8 @@ const handleSubmit = async () => {
   const res = await saveOrUpdateUserExtApi({
     ...newUserInfo.value,
     workStartDate:
-      newUserInfo.value.workStartDate.length > 0 &&
-      newUserInfo.value.workStartDate.length < 8
+      newUserInfo.value.workStartDate?.length > 0 &&
+      newUserInfo.value.workStartDate?.length < 8
         ? newUserInfo.value.workStartDate + '-01'
         : '',
   })
@@ -256,10 +300,17 @@ const currentUser = ref<any>({
 onMounted(() => {
   eventbus.$on('editUserProfile', (row: any) => {
     type.value = 'edit'
+    console.log(row, '222')
+
     currentUser.value = {
       ...row,
       attachmentList: row.attachments ? JSON.parse(row.attachments) : [],
     }
+
+    setTimeout(() => {
+      getUserResource()
+    }, 500)
+
     _visible.value = true
   })
 })
