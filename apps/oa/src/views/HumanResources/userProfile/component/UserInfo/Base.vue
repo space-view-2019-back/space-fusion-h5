@@ -906,6 +906,8 @@ watch(
   [() => props.currentUser],
   () => {
     if (props.currentUser) {
+      console.log('watch')
+
       form.value = {
         ...form.value,
         ...props.currentUser,
@@ -927,6 +929,7 @@ watch(
     emit('updateUser', form.value)
   },
   {
+    immediate: true,
     deep: true,
   }
 )

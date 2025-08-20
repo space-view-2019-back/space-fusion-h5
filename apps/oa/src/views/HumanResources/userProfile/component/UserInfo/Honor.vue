@@ -228,6 +228,7 @@
                       size="small"
                       text
                       class="!ml-[5px] !p-[6px]"
+                      v-if="!props.disabled"
                       @click="handleRemove(i)"
                     >
                       <svg-icon
