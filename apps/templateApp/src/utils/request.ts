@@ -6,8 +6,6 @@ import axios, {
 } from 'axios'
 import qs from 'qs'
 
-import { useRoute, useRouter } from 'vue-router'
-
 import { ElMessage } from 'element-plus'
 
 import { clearToken, getToken, redirectToAuthCenter } from '@monorepo/auth'
