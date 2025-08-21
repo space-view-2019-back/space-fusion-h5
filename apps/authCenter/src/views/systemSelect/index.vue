@@ -15,7 +15,7 @@
         <div class="self-stretch text-sm tracking-wide text-(--text-primary)">
           <span>{{ userStore.userInfo?.username || '未知用户' }}</span>
           <span
-            v-if="!userStore.userInfo?.commonUser"
+            v-if="userStore.userInfo?.superAdmin"
             class="text-xs text-(--primary-color)"
           >
             （管理员）
