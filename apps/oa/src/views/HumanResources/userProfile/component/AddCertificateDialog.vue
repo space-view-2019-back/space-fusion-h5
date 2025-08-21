@@ -23,6 +23,8 @@
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
+import { ElMessage } from 'element-plus'
+
 import { BaseDialog } from '@monorepo/ui'
 
 import eventbus from '@/utils/eventbus'
@@ -58,10 +60,11 @@ watch([() => props.visible], () => {
 
 const handleSubmit = () => {
   certificateRef.value?.handleSubmit()
+  _visible.value = false
+  ElMessage.success('保存成功')
 }
 
 const handleRefresh = () => {
-  _visible.value = false
   emit('refresh')
 }
 

@@ -191,14 +191,20 @@ const handleUploadComplete = async (resList: any[]) => {
 
   try {
     // 调用接口保存
-    const res = await saveOrUpdateUserExtApi({
+    const query = {
       ...newUserInfo.value,
       workStartDate:
         newUserInfo.value.workStartDate?.length > 0 &&
         newUserInfo.value.workStartDate?.length < 8
           ? newUserInfo.value.workStartDate + '-01'
           : '',
-    })
+    }
+
+    if (!query.id) {
+      delete query.id
+    }
+
+    const res = await saveOrUpdateUserExtApi(query)
 
     if (res.status) {
       ElMessage.success('上传成功')
