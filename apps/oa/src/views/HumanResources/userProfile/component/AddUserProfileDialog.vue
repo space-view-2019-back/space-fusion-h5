@@ -25,7 +25,11 @@
               <el-tab-pane label="荣誉档案" name="honor" />
               <el-tab-pane label="合同管理" name="contract" />
               <el-tab-pane label="直属领导" name="leader" />
-              <el-tab-pane label="附件" name="file" />
+              <el-tab-pane
+                label="附件"
+                name="file"
+                v-auth="['文件上传', route]"
+              />
             </el-tabs>
           </div>
         </div>
@@ -106,6 +110,8 @@
 <script setup lang="ts">
 import { defineEmits, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
+import { useRoute } from 'vue-router'
+
 import { ElMessage } from 'element-plus'
 
 import { BaseDialog } from '@monorepo/ui'
@@ -124,6 +130,8 @@ import Contract from './UserInfo/Contract.vue'
 import FileList from './UserInfo/FileList.vue'
 import Honor from './UserInfo/Honor.vue'
 import Leader from './UserInfo/Leader.vue'
+
+const route = useRoute()
 
 const activeTab = ref('base')
 

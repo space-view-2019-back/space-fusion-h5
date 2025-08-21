@@ -32,6 +32,7 @@
               class="mr-[8px] !h-[24px] cursor-pointer"
               :padding="8"
               @click="handleBatchImport"
+              v-auth="['编辑', route, 'userProfile']"
             >
               <span class="ml-[5px]">批量导入员工信息</span>
             </CustomTag>
@@ -562,6 +563,7 @@
                     type="primary"
                     class="!p-[5px]"
                     @click="handleEdit(row)"
+                    v-auth="['编辑', route, 'userProfile']"
                   >
                     <span class="text-xs">详情</span>
                   </Button>
@@ -595,6 +597,8 @@ import PinyinMatch from 'pinyin-match'
 
 import { onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 
+import { useRoute } from 'vue-router'
+
 import { ElMessage } from 'element-plus'
 
 import { Button, Input } from '@monorepo/ui'
@@ -623,6 +627,8 @@ import {
 import AddUserProfileDialog from './AddUserProfileDialog.vue'
 import DeptSelect from './DeptSelect.vue'
 import UserProfileBatchImport from './UserProfileBatchImport.vue'
+
+const route = useRoute()
 
 const loading = ref(false)
 const search = reactive({

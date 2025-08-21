@@ -5,6 +5,7 @@
         <Button
           size="small"
           @click="addOrUpdateQuestionBankDialogVisible = true"
+          v-auth="['题库新增', route, 'questionBank']"
         >
           <el-icon class="rotate-[48deg]"><CloseBold /></el-icon>
           <span class="ml-[4px]">新增题库</span>
@@ -34,7 +35,11 @@
         </div>
       </div>
       <div>
-        <Button size="small" @click="classifyDialogVisible = true">
+        <Button
+          size="small"
+          @click="classifyDialogVisible = true"
+          v-auth="['分类设置', route, 'questionBank']"
+        >
           <el-icon><Setting /></el-icon>
           <span class="ml-[4px]">题库分类设置</span>
         </Button>
@@ -84,6 +89,7 @@
                 class="!p-[5px]"
                 @click="handlePreview(row)"
                 v-tippy="'题目总览'"
+                v-auth="['题目新增', route, 'questionBank']"
               >
                 <el-icon size="18" color="var(--icon-primary)">
                   <View />
@@ -97,6 +103,7 @@
                 class="!p-[5px]"
                 @click="handleAddQuestion(row)"
                 v-tippy="'添加题目'"
+                v-auth="['题目新增', route, 'questionBank']"
               >
                 <el-icon size="18" color="var(--icon-primary)">
                   <Plus />
@@ -110,6 +117,7 @@
                 class="!p-[5px]"
                 @click="handleEdit(row)"
                 v-tippy="'编辑题库'"
+                v-auth="['题库新增', route, 'questionBank']"
               >
                 <svg-icon
                   icon-class="edit"
@@ -126,6 +134,7 @@
                 :inactive-value="0"
                 @change="handleSwitchStatus(row)"
                 v-tippy="'启用/禁用'"
+                v-auth="['题目状态切换', route, 'questionBank']"
               />
 
               <Button
@@ -135,6 +144,7 @@
                 class="!p-[5px]"
                 @click="handleDelete(row)"
                 v-tippy="'删除题库'"
+                v-auth="['题库删除', route, 'questionBank']"
               >
                 <svg-icon
                   icon-class="remove"
@@ -178,6 +188,8 @@ import PinyinMatch from 'pinyin-match'
 
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
+import { useRoute } from 'vue-router'
+
 import { ElMessage } from 'element-plus'
 
 import { SvgIcon } from '@monorepo/svgIcon'
@@ -214,6 +226,7 @@ const User = useUserStore()
 
 const search = ref('')
 const select = ref('')
+const route = useRoute()
 
 const questionBankContainer = ref<HTMLDivElement>()
 

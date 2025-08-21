@@ -2,7 +2,11 @@
   <div ref="examPanelContainer" class="h-full">
     <div class="flex items-center justify-between">
       <div class="flex items-center gap-[10px]">
-        <Button size="small" @click="pushTestPaperDialogVisible = true">
+        <Button
+          size="small"
+          @click="pushTestPaperDialogVisible = true"
+          v-auth="['新增考试', route, 'test']"
+        >
           <el-icon class="rotate-[48deg]"><CloseBold /></el-icon>
           <span class="ml-[4px]">新增考试</span>
         </Button>
@@ -16,7 +20,11 @@
         </div>
       </div>
       <div>
-        <Button size="small" @click="classifyDialogVisible = true">
+        <Button
+          size="small"
+          @click="classifyDialogVisible = true"
+          v-auth="['考试分类新增', route, 'test']"
+        >
           <el-icon><Setting /></el-icon>
           <span class="ml-[4px]">考试分类设置</span>
         </Button>
@@ -113,6 +121,7 @@
                 link
                 class="!p-[5px]"
                 @click="handlePush(row)"
+                v-auth="['任务发布', route, 'test']"
                 v-tippy="'发布'"
               >
                 <el-icon size="18" color="var(--icon-primary)">
@@ -126,6 +135,7 @@
                 link
                 class="!p-[5px]"
                 @click="handleEdit(row)"
+                v-auth="['任务编辑', route, 'test']"
                 v-tippy="'编辑'"
               >
                 <svg-icon
@@ -158,6 +168,7 @@
                 class="!p-[5px]"
                 @click="handleDelete(row)"
                 v-tippy="'删除'"
+                v-auth="['任务删除', route, 'test']"
               >
                 <svg-icon
                   icon-class="remove"
@@ -217,6 +228,8 @@ import PinyinMatch from 'pinyin-match'
 
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
+import { useRoute } from 'vue-router'
+
 import { ElMessage } from 'element-plus'
 
 import { Button, ConfirmDialog, Input, Tag } from '@monorepo/ui'
@@ -237,6 +250,8 @@ import ClassifyDialog from './ClassifyDialog.vue'
 import PushTestPaperDialog from './PushTestPaperDialog.vue'
 import TestUserListDialog from './TestUserListDialog.vue'
 import ViewStatisticsDialog from './ViewStatisticsDialog.vue'
+
+const route = useRoute()
 
 const Exam = useExamStore()
 

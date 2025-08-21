@@ -12,7 +12,6 @@ export const vAuth: Directive = {
   mounted(el: HTMLElement, binding: DirectiveBinding) {
     const checkAuth = () => {
       const [code, route, satelliteId] = binding.value
-
       const hasPermission = hasAuth(code, route, satelliteId)
 
       if (!hasPermission) {
@@ -33,7 +32,14 @@ export const hasAuth = (
   route: Omit<RouteRecordRaw, 'redirect'>,
   satelliteId?: string
 ) => {
-  const { buttons: permissions, relatedType } = route.meta as RouteMeta
+  let { buttons: permissions } = route.meta as RouteMeta
+
+  const { relatedType } = route.meta as RouteMeta
+
+  if (route?.meta?.isTabRouter) {
+    // @ts-ignore
+    permissions = route.meta[satelliteId || '']?.buttons || {}
+  }
 
   let hasPermission = false
   if (relatedType === RelatedTypeEnum.SATELLITE) {

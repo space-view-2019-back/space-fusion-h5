@@ -1,18 +1,33 @@
 <template>
   <div class="exam-container text-sm">
     <Tabs v-model="activeTab" class="h-full" @tab-change="handleTabChange">
-      <TabPane label="花名册" name="userProfile" class="h-full">
+      <TabPane
+        label="花名册"
+        name="userProfile"
+        class="h-full"
+        v-if="commentList.includes('userProfile')"
+      >
         <UserProfile
           class="h-full p-[8px] pt-0 pl-0"
           v-if="activeTab === 'userProfile'"
         />
       </TabPane>
 
-      <TabPane label="荣誉档案" name="honor" class="h-full">
+      <TabPane
+        label="荣誉档案"
+        name="honor"
+        class="h-full"
+        v-if="commentList.includes('honor')"
+      >
         <Honor class="h-full p-[8px] pt-0 pl-0" v-if="activeTab === 'honor'" />
       </TabPane>
 
-      <TabPane label="员工证书" name="certificate" class="h-full">
+      <TabPane
+        label="员工证书"
+        name="certificate"
+        class="h-full"
+        v-if="commentList.includes('certificate')"
+      >
         <Certificate
           class="h-full p-[8px] pt-0 pl-0"
           v-if="activeTab === 'certificate'"
@@ -20,7 +35,12 @@
       </TabPane>
 
       <!-- 合同管理 -->
-      <TabPane label="合同管理" name="contract" class="h-full">
+      <TabPane
+        label="合同管理"
+        name="contract"
+        class="h-full"
+        v-if="commentList.includes('contract')"
+      >
         <Contract
           class="h-full p-[8px] pt-0 pl-0"
           v-if="activeTab === 'contract'"
@@ -32,6 +52,7 @@
 
 <script setup lang="ts">
 import { deptListApi } from '@common/api/sat-basic/dept'
+import { Resource } from '@common/api/sat-basic/types/UserModelTypes'
 import { getUserSelectList } from '@common/api/sat-basic/UserModel'
 import {
   getRoleListApi,
@@ -46,6 +67,7 @@ import { TabPane, Tabs } from '@monorepo/ui'
 
 import { getLevelDictListApi } from '@/api/exam'
 import { useProfileStore, useUserStore } from '@/store'
+import { useAppStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 
 import Certificate from './component/Certificate.vue'
@@ -57,6 +79,7 @@ const User = useUserStore()
 const Profile = useProfileStore()
 const route = useRoute()
 const router = useRouter()
+const appStore = useAppStore()
 
 const activeTab = ref('userProfile')
 
@@ -68,6 +91,20 @@ watch(activeTab, (newTab) => {
     },
   })
 })
+
+const commentList = ref<string[]>([])
+const menuList = ref<Resource[]>([])
+const getMenuList = async () => {
+  appStore.menus.forEach((e) => {
+    if (e.layoutType == 1 && e.resources[0].id == route.meta.id) {
+      menuList.value = e.resources.slice(1)
+      console.log(menuList.value, 'menuList.value__')
+    }
+  })
+
+  commentList.value = menuList.value.map((i) => i.path)
+  console.log(commentList.value, appStore.menus, 'commentList.value__')
+}
 
 const getRoleList = async () => {
   const res = await getRoleListApi()
@@ -118,6 +155,7 @@ const getInitialTab = () => {
 activeTab.value = getInitialTab()
 
 onMounted(() => {
+  getMenuList()
   userSelectList()
   getRoleList()
   getSourceList()

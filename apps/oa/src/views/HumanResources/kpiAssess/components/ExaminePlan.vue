@@ -2,7 +2,11 @@
   <div ref="questionBankContainer">
     <div class="flex items-center justify-between">
       <div class="flex w-full items-center gap-[10px]">
-        <Button size="small" @click="addExaminePlanDialogVisible = true">
+        <Button
+          size="small"
+          @click="addExaminePlanDialogVisible = true"
+          v-auth="['新增考核计划', route, 'plan']"
+        >
           <el-icon class="rotate-[48deg]"><CloseBold /></el-icon>
           <span class="ml-[4px]">新增考核计划</span>
         </Button>
@@ -92,6 +96,7 @@
                 class="!p-[5px]"
                 v-if="!isPush(row.pushStatus)"
                 @click="handleEdit(row, 'edit')"
+                v-auth="['新增考核计划', route, 'plan']"
               >
                 <span>编辑</span>
               </Button>
@@ -103,6 +108,7 @@
                 class="!p-[5px]"
                 v-else
                 @click="handleEdit(row, 'view')"
+                v-auth="['新增考核计划', route, 'plan']"
               >
                 <span>查看</span>
               </Button>
@@ -115,6 +121,7 @@
                 text
                 class="!p-[5px]"
                 @click="handleWithdraw(row)"
+                v-auth="['撤回计划', route, 'plan']"
               >
                 撤回
               </Button>
@@ -126,6 +133,7 @@
                 class="!p-[5px]"
                 v-if="row.pushStatus == 1"
                 @click="handleArchive(row)"
+                v-auth="['归档', route, 'plan']"
               >
                 归档
               </Button>
@@ -136,6 +144,7 @@
                 text
                 class="!p-[5px]"
                 @click="handleCopy(row)"
+                v-auth="['复制', route, 'plan']"
               >
                 复制
               </Button>
@@ -158,6 +167,7 @@
                 class="!p-[5px]"
                 v-if="row.pushStatus != 5"
                 @click="handleDelete(row)"
+                v-auth="['删除计划', route, 'plan']"
               >
                 删除
               </Button>
@@ -229,6 +239,8 @@ import PinyinMatch from 'pinyin-match'
 
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
+import { useRoute } from 'vue-router'
+
 import { ElMessage } from 'element-plus'
 
 import { SvgIcon } from '@monorepo/svgIcon'
@@ -257,6 +269,8 @@ import AddExaminePlanDialog from './AddExaminePlanDialog.vue'
 import ClassifyDialog from './ClassifyDialog.vue'
 import ScrollBox from './ScrollBox.vue'
 import StatisticsDialog from './StatisticsDialog.vue'
+
+const route = useRoute()
 
 const Exam = useExamStore()
 const User = useUserStore()

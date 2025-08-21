@@ -2,7 +2,11 @@
   <div ref="examPanelContainer" class="h-full">
     <div class="flex items-center justify-between">
       <div class="flex items-center gap-[10px]">
-        <Button size="small" @click="addTestPaperDialogVisible = true">
+        <Button
+          size="small"
+          @click="addTestPaperDialogVisible = true"
+          v-auth="['编辑试卷', route, 'exam']"
+        >
           <el-icon class="rotate-[44deg]"><CloseBold /></el-icon>
           <span class="ml-[4px]">新增试卷</span>
         </Button>
@@ -66,6 +70,7 @@
                 class="!p-[5px]"
                 @click="handlePush(row)"
                 v-tippy="'添加考试'"
+                v-auth="['添加考试', route, 'exam']"
               >
                 <el-icon
                   class="rotate-[44deg]"
@@ -83,6 +88,7 @@
                 class="!p-[5px]"
                 @click="handleEdit(row)"
                 v-tippy="'编辑'"
+                v-auth="['编辑试卷', route, 'exam']"
               >
                 <svg-icon
                   icon-class="edit"
@@ -99,6 +105,7 @@
                 :inactive-value="0"
                 @change="handleStatus(row)"
                 v-tippy="'状态'"
+                v-auth="['试卷状态切换', route, 'exam']"
               />
 
               <Button
@@ -108,6 +115,7 @@
                 class="!p-[5px]"
                 @click="handleDelete(row)"
                 v-tippy="'删除'"
+                v-auth="['删除试卷', route, 'exam']"
               >
                 <svg-icon
                   icon-class="remove"
@@ -153,6 +161,8 @@ import PinyinMatch from 'pinyin-match'
 
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
+import { useRoute } from 'vue-router'
+
 import { ElMessage } from 'element-plus'
 
 import { SvgIcon } from '@monorepo/svgIcon'
@@ -178,6 +188,8 @@ import eventbus from '@/utils/eventbus'
 import { TestPaperType } from '../enum'
 import AddTestPaperDialog from './AddTestPaperDialog.vue'
 import PushTestPaperDialog from './PushTestPaperDialog.vue'
+
+const route = useRoute()
 
 const addTestPaperDialogVisible = ref(false)
 

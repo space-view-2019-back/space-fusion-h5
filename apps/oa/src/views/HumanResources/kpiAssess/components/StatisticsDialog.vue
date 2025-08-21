@@ -43,6 +43,7 @@
                 size="small"
                 text
                 @click="handleDetail(row)"
+                v-auth="['详情', route]"
               >
                 查看考核明细
               </Button>
@@ -72,6 +73,8 @@ import {
   watch,
 } from 'vue'
 
+import { useRoute } from 'vue-router'
+
 import { ElMessage } from 'element-plus'
 
 import { BaseDialog, Button, Input, Tag } from '@monorepo/ui'
@@ -98,6 +101,8 @@ const props = withDefaults(
   }>(),
   {}
 )
+
+const route = useRoute()
 
 const emit = defineEmits<{
   (e: 'update:visible', visible: boolean): void
