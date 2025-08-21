@@ -25,11 +25,9 @@
               <el-tab-pane label="荣誉档案" name="honor" />
               <el-tab-pane label="合同管理" name="contract" />
               <el-tab-pane label="直属领导" name="leader" />
-              <el-tab-pane
-                label="附件"
-                name="file"
-                v-auth="['文件上传', route]"
-              />
+              <div v-auth="['文件上传', route, 'userProfile']">
+                <el-tab-pane label="附件" name="file" />
+              </div>
             </el-tabs>
           </div>
         </div>
@@ -307,8 +305,6 @@ const currentUser = ref<any>({
 onMounted(() => {
   eventbus.$on('editUserProfile', (row: any) => {
     type.value = 'edit'
-    console.log(row, '222')
-
     currentUser.value = {
       ...row,
       attachmentList: row.attachments ? JSON.parse(row.attachments) : [],

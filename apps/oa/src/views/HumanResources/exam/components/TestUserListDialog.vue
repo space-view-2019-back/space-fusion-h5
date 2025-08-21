@@ -285,7 +285,7 @@ const handleSendDD = async (row: any) => {
 const sendDDMsg = async () => {
   showDDConfirmDialog.value = false
   const res = await sendDDApi(
-    examTask.value.id,
+    examTask.value.id || examTask.value.examTaskId,
     ddUserList.value.map((item) => item.userId)
   )
   if (res.status) {

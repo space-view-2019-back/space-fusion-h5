@@ -326,7 +326,7 @@ const deleteFile = async () => {
 }
 
 const fileList = computed(() => {
-  if (!search.value) {
+  if (!search.value || !tableData.value.length) {
     return tableData.value
   }
 
