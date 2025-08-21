@@ -77,6 +77,7 @@
               :filters="nickNameOptions"
               :filter-method="filterNickMethod"
               :filter-recover-method="filterNicknameRecoverMethod"
+              :filter-reset-method="resetFilter"
             >
               <template #default="{ row }">
                 <div>
@@ -282,6 +283,17 @@ const handleEdit = (row: any) => {
   eventbus.$emit('editContract', row)
 }
 
+const resetFilter = () => {
+  nickNameOptions.value = [{ data: '' }]
+
+  setTimeout(() => {
+    const tableData = Table.value?.getTableData()
+    if (tableData) {
+      calculateMergeCells(tableData.visibleData)
+    }
+  }, 10)
+}
+
 // 创建一个简单的输入框筛选
 const filterNicknameRecoverMethod: any = ({ option }: any) => {
   // 如果是自定义筛选模板，当为点击确认时，该选项将被恢复为默认值
@@ -290,6 +302,13 @@ const filterNicknameRecoverMethod: any = ({ option }: any) => {
 const nickNameOptions = ref<any>([{ data: '' }])
 
 const filterNickMethod: any = ({ option, row }: any) => {
+  setTimeout(() => {
+    const tableData = Table.value?.getTableData()
+    if (tableData) {
+      calculateMergeCells(tableData.visibleData)
+    }
+  }, 10)
+
   if (!option.data) {
     return true
   }
@@ -402,8 +421,9 @@ const getCustomSeq = (row: any) => {
 const mergeCells = ref<any[]>([])
 const customSeqMap = ref<Map<string, number>>(new Map())
 // 计算行合并的逻辑
-const calculateMergeCells = () => {
-  if (!tableData.value || tableData.value.length === 0) {
+const calculateMergeCells = (data?: any[]) => {
+  const _tableData = data || tableData.value
+  if (!_tableData || _tableData.length === 0) {
     customSeqMap.value.clear()
     mergeCells.value = []
     return
@@ -415,7 +435,7 @@ const calculateMergeCells = () => {
   let customSeqCounter = 1
 
   // 按nickname分组，记录每组的起始索引和数量
-  tableData.value.forEach((item, index) => {
+  _tableData.forEach((item, index) => {
     const nickname = item.nickname
 
     // 为每个唯一的nickname分配序号

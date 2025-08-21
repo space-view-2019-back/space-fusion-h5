@@ -78,6 +78,7 @@
               :filters="nickNameOptions"
               :filter-method="filterMethod"
               :filter-recover-method="filterRecoverMethod"
+              :filter-reset-method="resetFilter"
             >
               <template #default="{ row }">
                 <div class="text-center">
@@ -108,6 +109,7 @@
               :filters="certificateNameOptions"
               :filter-method="filterMethod"
               :filter-recover-method="filterRecoverMethod"
+              :filter-reset-method="resetFilter"
             >
               <template #filter="{ $panel, column }">
                 <Input
@@ -130,6 +132,7 @@
               :filters="certificateNoOptions"
               :filter-method="filterMethod"
               :filter-recover-method="filterRecoverMethod"
+              :filter-reset-method="resetFilter"
             >
               <template #filter="{ $panel, column }">
                 <Input
@@ -165,6 +168,7 @@
               :filters="issueOrgOptions"
               :filter-method="filterMethod"
               :filter-recover-method="filterRecoverMethod"
+              :filter-reset-method="resetFilter"
             >
               <template #filter="{ $panel, column }">
                 <Input
@@ -422,6 +426,29 @@ const getCustomSeq = (row: any) => {
   return customSeqMap.value.get(row.nickname) || 0
 }
 
+const resetFilter = (data: any) => {
+  if (data.column.field === 'nickname') {
+    nickNameOptions.value = [{ data: '' }]
+  }
+  if (data.column.field === 'certificateName') {
+    certificateNameOptions.value = [{ data: '' }]
+  }
+  if (data.column.field === 'certificateNo') {
+    certificateNoOptions.value = [{ data: '' }]
+  }
+
+  if (data.column.field === 'issueOrg') {
+    issueOrgOptions.value = [{ data: '' }]
+  }
+
+  setTimeout(() => {
+    const tableData = Table.value?.getTableData()
+    if (tableData) {
+      calculateMergeCells(tableData.visibleData)
+    }
+  }, 10)
+}
+
 // 创建一个简单的输入框筛选
 const filterRecoverMethod: any = ({ option }: any) => {
   // 如果是自定义筛选模板，当为点击确认时，该选项将被恢复为默认值
@@ -433,6 +460,13 @@ const certificateNoOptions = ref<any>([{ data: '' }])
 const issueOrgOptions = ref<any>([{ data: '' }])
 
 const filterMethod: any = ({ option, row, column }: any) => {
+  setTimeout(() => {
+    const tableData = Table.value?.getTableData()
+    if (tableData) {
+      calculateMergeCells(tableData.visibleData)
+    }
+  }, 10)
+
   if (!option.data) {
     return true
   }
@@ -515,8 +549,9 @@ const customSeqMap = ref<Map<string, number>>(new Map())
 // 合并单元格配置
 const mergeCells = ref<any[]>([])
 // 计算行合并的逻辑
-const calculateMergeCells = () => {
-  if (!tableData.value || tableData.value.length === 0) {
+const calculateMergeCells = (data?: any[]) => {
+  const _tableData = data || tableData.value
+  if (!_tableData || _tableData.length === 0) {
     mergeCells.value = []
     return
   }
@@ -527,7 +562,7 @@ const calculateMergeCells = () => {
   let customSeqCounter = 1
 
   // 按nickname分组，记录每组的起始索引和数量
-  tableData.value.forEach((item, index) => {
+  _tableData.forEach((item, index) => {
     const nickname = item.nickname
 
     // 为每个唯一的nickname分配序号
