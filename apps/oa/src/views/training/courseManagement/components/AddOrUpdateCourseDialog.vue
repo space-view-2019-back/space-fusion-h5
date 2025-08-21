@@ -8,6 +8,7 @@
       customClass="classify-dialog"
       @confirm="handleSubmit"
       :submitLoading="saveLoading"
+      @close="handleClose"
     >
       <template #right-header>
         <div class="flex-1">
@@ -39,6 +40,7 @@
               label="课程名称"
               placeholder="请输入课程名称"
               required
+              :disabled="!hasEditAuth"
             />
 
             <CustomFormItem
@@ -56,6 +58,7 @@
                 label: 'name',
                 children: 'children',
               }"
+              :disabled="!hasEditAuth"
             />
             <CustomFormItem
               v-model="form.assignAll"
@@ -74,6 +77,7 @@
                 },
               ]"
               required
+              :disabled="!hasEditAuth"
             />
             <CustomFormItem
               v-if="!form.assignAll"
@@ -88,7 +92,7 @@
                 <div v-if="Array.isArray(form._assignInfo)">
                   <div
                     v-if="form._assignInfo?.length"
-                    @click="userSelectVisible = true"
+                    @click="openUserSelect"
                     class="flex cursor-pointer flex-wrap items-center gap-[8px]"
                     :class="{
                       'justify-end': !isMobile,
@@ -106,7 +110,7 @@
                   <div v-else>
                     <Tag
                       class="cursor-pointer"
-                      @click="userSelectVisible = true"
+                      @click="openUserSelect"
                       effect="plain"
                     >
                       请选择
@@ -137,7 +141,12 @@
           <div
             class="ml-[80px] flex flex-1 flex-col items-start overflow-hidden"
           >
-            <Button type="primary" link @click="handleUploadClick">
+            <Button
+              type="primary"
+              link
+              @click="handleUploadClick"
+              :disabled="!hasEditAuth"
+            >
               从本地上传
             </Button>
             <input
@@ -168,6 +177,7 @@
                   class="course-item"
                   @delete-course="deleteCourse"
                   @update-course="updateCourse"
+                  :readonly="!hasEditAuth"
                 />
               </div>
             </div>
@@ -179,6 +189,7 @@
 </template>
 
 <script setup lang="ts">
+import { hasAuth } from '@common/directive/vAuth'
 import Sortable from 'sortablejs'
 
 import {
@@ -190,6 +201,8 @@ import {
   ref,
   watch,
 } from 'vue'
+
+import { useRoute } from 'vue-router'
 
 import { ElMessage } from 'element-plus'
 
@@ -217,6 +230,7 @@ import { useQuestionBank } from '../hooks/question'
 import CourseInfoItem from './CourseInfoItem.vue'
 
 const appStore = useAppStore()
+const route = useRoute()
 
 const container = ref<HTMLDivElement>()
 const courseListContainer = ref<HTMLDivElement | null>(null)
@@ -227,6 +241,10 @@ const isMobile = computed(() => appStore.isMobile)
 
 const { form, rules, formRef, submit, saveLoading, resetForm } =
   useQuestionBank()
+
+const hasEditAuth = computed(() => {
+  return hasAuth('新增或编辑课程', route)
+})
 
 const props = withDefaults(
   defineProps<{
@@ -408,6 +426,10 @@ const getList = async () => {
 }
 
 const handleSubmit = () => {
+  if (!hasEditAuth.value) {
+    ElMessage.warning('您没有编辑或新增权限，请先获取权限')
+    return
+  }
   submit(() => {
     emit('refresh')
     _visible.value = false
@@ -421,11 +443,14 @@ watch(
       getList()
       initSortable()
       nextTick(() => {
+        // resetForm()
         setTimeout(() => {
           formRef.value?.clearValidate()
         }, 100)
       })
     } else {
+      form.value.courseContentList = []
+
       if (sortableInstance) {
         sortableInstance.destroy()
         sortableInstance = null
@@ -436,6 +461,10 @@ watch(
     immediate: true,
   }
 )
+
+const handleClose = () => {
+  courseList.value = []
+}
 
 onMounted(() => {
   eventbus.$on('editCourse', (row: any) => {
@@ -462,60 +491,64 @@ onBeforeUnmount(() => {
   eventbus.$off('editCourse')
 })
 
+const openUserSelect = () => {
+  if (!hasEditAuth.value) return
+  userSelectVisible.value = true
+}
+
 const initSortable = () => {
+  if (!courseListContainer.value) return
   // 初始化拖拽排序
   nextTick(() => {
-    if (courseListContainer.value) {
-      sortableInstance = new Sortable(courseListContainer.value, {
-        animation: 150, // 动画时间
-        ghostClass: 'sortable-ghost', // 拖拽时占位符的样式类
-        chosenClass: 'sortable-chosen', // 被选中项的样式类
-        dragClass: 'sortable-drag', // 正在拖拽项的样式类
-        draggable: '.course-item', // 可拖拽的元素选择器
-        delay: 100, // 延迟开始拖拽
-        delayOnTouchOnly: true, // 只在移动端延迟
-        touchStartThreshold: 5, // 移动端触发阈值
-        scroll: true, // 支持滚动
-        scrollSensitivity: 30, // 滚动敏感度
-        scrollSpeed: 10, // 滚动速度
-        forceFallback: false, // 使用原生 HTML5 拖拽
-        fallbackClass: 'sortable-fallback',
-        fallbackOnBody: true,
-        swapThreshold: 0.65, // 交换阈值
-        direction: 'horizontal', // 拖拽方向自动检测，但主要是水平方向
+    sortableInstance = new Sortable(courseListContainer.value!, {
+      animation: 150, // 动画时间
+      ghostClass: 'sortable-ghost', // 拖拽时占位符的样式类
+      chosenClass: 'sortable-chosen', // 被选中项的样式类
+      dragClass: 'sortable-drag', // 正在拖拽项的样式类
+      draggable: '.course-item', // 可拖拽的元素选择器
+      delay: 100, // 延迟开始拖拽
+      delayOnTouchOnly: true, // 只在移动端延迟
+      touchStartThreshold: 5, // 移动端触发阈值
+      scroll: true, // 支持滚动
+      scrollSensitivity: 30, // 滚动敏感度
+      scrollSpeed: 10, // 滚动速度
+      forceFallback: false, // 使用原生 HTML5 拖拽
+      fallbackClass: 'sortable-fallback',
+      fallbackOnBody: true,
+      swapThreshold: 0.65, // 交换阈值
+      direction: 'horizontal', // 拖拽方向自动检测，但主要是水平方向
 
-        // 拖拽开始
-        onStart: (evt) => {
-          console.log('开始拖拽:', evt.oldIndex)
-        },
+      // 拖拽开始
+      onStart: (evt) => {
+        console.log('开始拖拽:', evt.oldIndex)
+      },
 
-        // 拖拽结束，更新数据
-        onEnd: (evt) => {
-          const { oldIndex, newIndex } = evt
-          if (
-            oldIndex !== undefined &&
-            newIndex !== undefined &&
-            oldIndex !== newIndex
-          ) {
-            // 获取要移动的元素
-            const movedItem = courseList.value[oldIndex]
-            // 创建新数组
-            const newArray = [...courseList.value]
-            // 先删除旧位置的元素
-            newArray.splice(oldIndex, 1)
-            // 在新位置插入元素
-            newArray.splice(newIndex, 0, movedItem)
-            // 更新数组
-            courseList.value = newArray
-          }
-        },
-        // 移动过程中
-        onMove: (evt) => {
-          // 可以在这里添加一些移动过程中的逻辑
-          return true // 返回 false 可以取消移动
-        },
-      })
-    }
+      // 拖拽结束，更新数据
+      onEnd: (evt) => {
+        const { oldIndex, newIndex } = evt
+        if (
+          oldIndex !== undefined &&
+          newIndex !== undefined &&
+          oldIndex !== newIndex
+        ) {
+          // 获取要移动的元素
+          const movedItem = courseList.value[oldIndex]
+          // 创建新数组
+          const newArray = [...courseList.value]
+          // 先删除旧位置的元素
+          newArray.splice(oldIndex, 1)
+          // 在新位置插入元素
+          newArray.splice(newIndex, 0, movedItem)
+          // 更新数组
+          courseList.value = newArray
+        }
+      },
+      // 移动过程中
+      onMove: (evt) => {
+        // 可以在这里添加一些移动过程中的逻辑
+        return true // 返回 false 可以取消移动
+      },
+    })
   })
 }
 

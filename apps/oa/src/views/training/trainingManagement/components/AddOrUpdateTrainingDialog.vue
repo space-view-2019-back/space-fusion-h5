@@ -39,6 +39,7 @@
               label="培训主题"
               placeholder="请输入培训主题"
               required
+              :disabled="!hasEditAuth"
             />
 
             <CustomFormItem
@@ -48,6 +49,7 @@
               label="培训分类"
               placeholder="请选择所属分类"
               showType="dialog"
+              :disabled="!hasEditAuth"
               required
               :show-all-levels="false"
               :options="classifyList"
@@ -67,7 +69,12 @@
               className="!w-full"
             >
               <div class="ml-auto flex w-1/2 items-center">
-                <Button type="primary" link @click="openCourseDialog">
+                <Button
+                  type="primary"
+                  link
+                  @click="openCourseDialog"
+                  v-auth="['新增或编辑培训', route]"
+                >
                   {{ form.courseList.length ? '重新选择' : '选择课程' }}
                 </Button>
                 <span class="ml-auto text-sm text-(--text-primary)">
@@ -125,6 +132,7 @@
               range-separator="至"
               start-placeholder="开始日期"
               end-placeholder="结束日期"
+              :disabled="!hasEditAuth"
             />
             <CustomFormItem
               v-model="form.assignAll"
@@ -143,6 +151,7 @@
                 },
               ]"
               required
+              :disabled="!hasEditAuth"
             />
             <CustomFormItem
               v-if="!form.assignAll"
@@ -157,7 +166,7 @@
                 <div v-if="Array.isArray(form._assignInfo)">
                   <div
                     v-if="form._assignInfo?.length"
-                    @click="userSelectVisible = true"
+                    @click="handleAssignInfoClick"
                     class="flex cursor-pointer flex-wrap items-center gap-[8px]"
                     :class="{
                       'justify-end': !isMobile,
@@ -175,7 +184,7 @@
                   <div v-else>
                     <Tag
                       class="cursor-pointer"
-                      @click="userSelectVisible = true"
+                      @click="handleAssignInfoClick"
                       effect="plain"
                     >
                       请选择
@@ -200,6 +209,7 @@
               form-type="inputNumber"
               label="提前通知时间（分钟）"
               required
+              :disabled="!hasEditAuth"
             />
           </Form>
         </div>
@@ -216,8 +226,9 @@
 </template>
 
 <script setup lang="ts">
+import { hasAuth } from '@common/directive/vAuth'
 import { cloneDeep } from 'lodash-es'
-import { VXETable, type VxeTablePropTypes } from 'vxe-table'
+import { VXETable } from 'vxe-table'
 
 import {
   computed,
@@ -229,6 +240,8 @@ import {
   shallowRef,
   watch,
 } from 'vue'
+
+import { useRoute } from 'vue-router'
 
 import { ElMessage } from 'element-plus'
 
@@ -255,6 +268,8 @@ const appStore = useAppStore()
 
 const isMobile = computed(() => appStore.isMobile)
 const container = ref<HTMLDivElement>()
+const route = useRoute()
+const hasEditAuth = computed(() => hasAuth('新增或编辑培训', route))
 
 // 设置全局z-index
 VXETable.setConfig({
@@ -297,6 +312,14 @@ const _visible = computed({
 })
 
 const userSelectVisible = ref(false)
+
+const handleAssignInfoClick = () => {
+  if (!hasEditAuth.value) {
+    ElMessage.warning('您没有编辑权限，请先获取权限')
+    return
+  }
+  userSelectVisible.value = true
+}
 
 const courseDialogVisible = ref(false)
 const openCourseDialog = () => {
@@ -350,6 +373,10 @@ const getList = async () => {
 }
 
 const handleSubmit = () => {
+  if (!hasEditAuth.value) {
+    ElMessage.warning('您没有编辑权限，请先获取权限')
+    return
+  }
   submit(() => {
     emit('refresh')
     _visible.value = false

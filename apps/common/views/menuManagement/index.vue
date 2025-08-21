@@ -313,7 +313,7 @@ const addMenu = async () => {
     parentId: currentModuleId.value,
     systemId: selectSystemId.value || appStore.systemId,
     name: getMenuName('菜单'),
-    relatedType: RelatedTypeEnum.SATELLITE,
+    relatedType: RelatedTypeEnum.UN_RELATE,
     icon: defaultIcon,
     path: getPath('/template'),
     component: 'template/index',

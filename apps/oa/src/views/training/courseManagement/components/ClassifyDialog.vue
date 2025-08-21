@@ -15,7 +15,7 @@
       <div class="mt-[12px] h-[calc(100%-20px)]" ref="container">
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-[10px]">
-            <Button size="small" @click="addEvent">
+            <Button size="small" @click="addEvent" v-auth="['新增分类', route]">
               <svg-icon icon-class="add" size="12" />
               <span class="ml-[4px]">新增分类</span>
             </Button>
@@ -69,6 +69,7 @@
                   autofocus
                   @keyup.enter="cloneEdit(row)"
                   @blur="saveAddData(row)"
+                  :disabled="!hasAuth('编辑分类', route)"
                 />
               </template>
               <template #default="{ row }">
@@ -85,6 +86,7 @@
                   link
                   @click="insertEvent(row)"
                   v-if="row.id && row.level < 3"
+                  v-auth="['新增分类', route]"
                 >
                   插入
                 </Button>
@@ -95,7 +97,12 @@
                   width="200"
                 >
                   <template #reference>
-                    <Button type="danger" link :loading="row.removeLoading">
+                    <Button
+                      type="danger"
+                      link
+                      :loading="row.removeLoading"
+                      v-auth="['删除分类', route]"
+                    >
                       删除
                     </Button>
                   </template>
@@ -110,11 +117,14 @@
 </template>
 
 <script setup lang="ts">
+import { hasAuth } from '@common/directive/vAuth'
 import { Search } from '@element-plus/icons-vue'
 import { useElementSize } from '@vueuse/core'
 
 import { defineProps, withDefaults } from 'vue'
 import { defineEmits, nextTick, onMounted, ref, watch } from 'vue'
+
+import { useRoute } from 'vue-router'
 
 import { BaseDialog, Button, Input } from '@monorepo/ui'
 
@@ -124,6 +134,7 @@ import { useClassifyList } from '../hooks/classify'
 
 const container = ref<HTMLDivElement>()
 const { height } = useElementSize(container)
+const route = useRoute()
 
 const props = withDefaults(
   defineProps<{

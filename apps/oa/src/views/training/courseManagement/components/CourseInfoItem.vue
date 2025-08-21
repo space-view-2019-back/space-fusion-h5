@@ -14,7 +14,7 @@
             'border border-(--primary-color) bg-(--primary-color-9)':
               titleFocused,
           }"
-          contenteditable="true"
+          :contenteditable="!readonly"
           @focus="handleTitleFocus"
           @blur="handleBlur($event)"
           @keydown="handleTitleKeydown"
@@ -34,6 +34,7 @@
         :icon="Warning"
         icon-color="var(--error-color)"
         @confirm="deleteCourse(item.fileKey)"
+        v-if="!readonly"
       >
         <template #reference>
           <Button link type="danger" :icon="Delete" />
@@ -59,6 +60,10 @@ const props = defineProps({
   index: {
     type: Number,
     default: 0,
+  },
+  readonly: {
+    type: Boolean,
+    default: false,
   },
 })
 

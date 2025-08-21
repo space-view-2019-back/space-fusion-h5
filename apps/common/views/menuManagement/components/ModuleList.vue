@@ -280,7 +280,7 @@ const delConfirm = (item: any) => {
 .module-list {
   position: relative;
   display: flex;
-  flex: 1 1 0%;
+  flex: 1;
   flex-direction: column;
   gap: 8px;
   overflow-y: auto;
