@@ -84,8 +84,10 @@ export interface queryAuthedParamGroupItem {
 }
 
 export interface userInfoRES {
+  adminSystemSet: string[]
   avatar: string
-  commonUser: boolean
+  commonSystemSet: string[]
+  superAdmin: boolean
   department: string
   position: string
   systems: string[]

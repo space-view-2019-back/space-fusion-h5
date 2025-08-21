@@ -99,7 +99,7 @@
             <div class="user-name-row">
               <span class="username">
                 <span>{{ userStore.userInfo?.username || '未知用户' }}</span>
-                <span v-if="!userStore.userInfo?.commonUser" class="admin-text">
+                <span v-if="userStore.userInfo?.superAdmin" class="admin-text">
                   （管理员）
                 </span>
               </span>
@@ -132,7 +132,7 @@
             v-if="!userStore.userInfo?.commonUser"
             class="admin-badge"
             :class="{
-              admin: !userStore.userInfo?.commonUser,
+              admin: userStore.userInfo?.superAdmin,
             }"
           ></div>
         </div>
