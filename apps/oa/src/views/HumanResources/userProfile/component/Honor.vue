@@ -85,6 +85,7 @@
               :filters="nickNameOptions"
               :filter-method="filterNickMethod"
               :filter-recover-method="filterNicknameRecoverMethod"
+              width="150"
             >
               <template #default="{ row }">
                 <div class="text-center">
@@ -107,7 +108,7 @@
               </template>
             </vxe-column>
 
-            <vxe-column field="deptId" title="部门">
+            <vxe-column field="deptId" title="部门" width="150">
               <template #default="{ row }">
                 <div class="text-center">
                   <div>{{ getDeptName(row) }}</div>
@@ -121,6 +122,7 @@
               :filters="awardNameOptions"
               :filter-method="filterMethod"
               :filter-recover-method="filterRecoverMethod"
+              min-width="200"
             >
               <template #filter="{ $panel, column }">
                 <Input
@@ -179,7 +181,7 @@
                 />
               </template>
             </vxe-column>
-            <vxe-column field="awardDate" title="获得荣誉时间" />
+            <vxe-column field="awardDate" title="获得荣誉时间" width="150" />
             <vxe-column field="description" title="荣誉描述" />
 
             <!-- 操作 -->

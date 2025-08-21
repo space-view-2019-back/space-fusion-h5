@@ -103,8 +103,8 @@ const enum ContractType {
 }
 
 const ContractTypeOptions = [
-  { label: '劳务合同', value: ContractType.CONTRACT_LABOR },
-  { label: '劳动合同协议', value: ContractType.CONTRACT_LABOR_SERVICE },
+  { label: '劳动合同', value: ContractType.CONTRACT_LABOR },
+  { label: '劳务合同', value: ContractType.CONTRACT_LABOR_SERVICE },
   { label: '实习合同', value: ContractType.CONTRACT_INTERNSHIP },
   { label: '其他合同', value: ContractType.CONTRACT_OTHER },
 ]

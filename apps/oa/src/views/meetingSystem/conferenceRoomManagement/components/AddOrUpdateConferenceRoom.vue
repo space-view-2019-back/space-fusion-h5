@@ -116,7 +116,20 @@
             placeholder="请输入内网IP地址"
           />
         </FormItem>
-        <FormItem
+
+        <CustomFormItem
+          :disabled="!hasEditAuth"
+          v-model="form.responsibleUserIds"
+          form-type="userSelect"
+          label="会议室责任人"
+          placeholder="请选择"
+          showType="dialog"
+          :isMobile="app.isMobile"
+          prop="responsibleUserIds"
+          :options="MSStore.userSelect"
+          :userNicknameMap="MSStore.userNicknameMap"
+        />
+        <!-- <FormItem
           label="会议室责任人"
           required
           prop="responsibleUserIds"
@@ -147,8 +160,21 @@
             multiple
             clearable
           />
-        </FormItem>
-        <FormItem
+        </FormItem> -->
+
+        <CustomFormItem
+          :disabled="!hasEditAuth"
+          v-model="form.applyCopyUserIds"
+          form-type="userSelect"
+          label="会议室默认抄送人"
+          placeholder="请选择"
+          showType="dialog"
+          :isMobile="app.isMobile"
+          prop="applyCopyUserIds"
+          :options="MSStore.userSelect"
+          :userNicknameMap="MSStore.userNicknameMap"
+        />
+        <!-- <FormItem
           label="会议室默认抄送人"
           prop="applyCopyUserIds"
           showType="dialog"
@@ -179,8 +205,22 @@
             multiple
             clearable
           />
-        </FormItem>
-        <FormItem
+        </FormItem> -->
+
+        <CustomFormItem
+          :disabled="!hasEditAuth"
+          v-model="form.serviceStaffUserIds"
+          form-type="userSelect"
+          label="会议室服务人员"
+          placeholder="请选择"
+          showType="dialog"
+          :isMobile="app.isMobile"
+          prop="serviceStaffUserIds"
+          :options="MSStore.userSelect"
+          :userNicknameMap="MSStore.userNicknameMap"
+        />
+
+        <!-- <FormItem
           label="会议室服务人员"
           prop="serviceStaffUserIds"
           showType="dialog"
@@ -210,7 +250,7 @@
             multiple
             clearable
           />
-        </FormItem>
+        </FormItem> -->
         <FormItem label="需要审批" prop="needApply" showType="dialog">
           <Switch
             :disabled="!hasEditAuth"
@@ -222,7 +262,21 @@
             inactive-text="否"
           />
         </FormItem>
-        <FormItem
+
+        <CustomFormItem
+          :disabled="!hasEditAuth"
+          v-model="form.applyUserIds"
+          form-type="userSelect"
+          label="会议室审批人"
+          placeholder="请选择"
+          showType="dialog"
+          :isMobile="app.isMobile"
+          prop="applyUserIds"
+          :options="MSStore.userSelect"
+          :userNicknameMap="MSStore.userNicknameMap"
+        />
+
+        <!-- <FormItem
           v-if="form.needApply"
           label="会议室审批人"
           required
@@ -255,7 +309,7 @@
             multiple
             clearable
           />
-        </FormItem>
+        </FormItem> -->
         <FormItem label="备注" prop="remark" showType="dialog">
           <Input
             :disabled="!hasEditAuth"
@@ -320,6 +374,7 @@ import { ElMessage } from 'element-plus'
 import {
   Button,
   Cascader,
+  CustomFormItem,
   Dialog,
   Form,
   FormItem,
