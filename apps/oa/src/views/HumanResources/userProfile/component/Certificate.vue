@@ -104,16 +104,11 @@
             <vxe-column
               field="certificateName"
               title="证书名称"
-              width="150"
+              width="200"
               :filters="certificateNameOptions"
               :filter-method="filterMethod"
               :filter-recover-method="filterRecoverMethod"
             >
-              <template #default="{ row }">
-                <div class="text-center">
-                  {{ row.certificateName }}
-                </div>
-              </template>
               <template #filter="{ $panel, column }">
                 <Input
                   class="my-input"

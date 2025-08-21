@@ -314,6 +314,7 @@ const container = ref<HTMLDivElement>()
 
 const emit = defineEmits<{
   (e: 'refresh'): void
+  (e: 'uploadSuccess'): void
 }>()
 
 const user = useUserStore()
@@ -435,7 +436,7 @@ const handleChange = (file: any) => {
         const res2 = await userCertificateSaveApi(query)
         if (res2.status) {
           ElMessage.success('上传成功')
-          emit('refresh')
+          emit('uploadSuccess')
         }
       }
     }

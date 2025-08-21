@@ -287,6 +287,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   (e: 'refresh'): void
+  (e: 'uploadSuccess'): void
 }>()
 
 const form = ref({
@@ -430,7 +431,7 @@ const handleChange = (file: any) => {
         const res2 = await userAwardSaveApi(query)
         if (res2.status) {
           ElMessage.success('上传成功')
-          emit('refresh')
+          emit('uploadSuccess')
         }
       }
     }

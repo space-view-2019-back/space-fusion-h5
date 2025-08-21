@@ -15,7 +15,11 @@
           </div>
         </div>
       </template>
-      <Honor ref="honorRef" @refresh="handleRefresh" />
+      <Honor
+        ref="honorRef"
+        @refresh="handleRefresh"
+        @upload-success="uploadSuccess"
+      />
     </BaseDialog>
   </div>
 </template>
@@ -60,11 +64,14 @@ watch([() => props.visible], () => {
 
 const handleConfirm = async () => {
   honorRef.value?.handleSubmit()
-  _visible.value = false
-  ElMessage.success('保存成功')
 }
 
 const handleRefresh = () => {
+  emit('refresh')
+  _visible.value = false
+}
+
+const uploadSuccess = () => {
   emit('refresh')
 }
 
