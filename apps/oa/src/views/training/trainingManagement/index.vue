@@ -112,7 +112,7 @@
         <vxe-column title="操作" width="200" fixed="right">
           <template #default="{ row }">
             <el-dropdown placement="left">
-              <Button link v-auth="['新增或编辑培训', route]">
+              <Button link>
                 <svg-icon icon-class="more" size="22" />
               </Button>
               <template #dropdown>
@@ -123,7 +123,10 @@
                   <el-dropdown-item @click="handleEdit(row)">
                     编辑
                   </el-dropdown-item>
-                  <el-dropdown-item @click="deleteTraining(row)">
+                  <el-dropdown-item
+                    @click="deleteTraining(row)"
+                    v-auth="['删除培训', route]"
+                  >
                     删除
                   </el-dropdown-item>
                   <el-dropdown-item @click="handleStatistics(row)">

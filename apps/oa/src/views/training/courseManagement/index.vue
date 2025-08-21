@@ -3,11 +3,7 @@
     <div class="px-[12px]">
       <div class="mb-[12px] flex items-center justify-between">
         <div class="flex items-center gap-[10px]">
-          <Button
-            v-auth="['新增或编辑课程', route]"
-            size="small"
-            @click="addOrUpdateCourseDialogVisible = true"
-          >
+          <Button size="small" @click="addOrUpdateCourseDialogVisible = true">
             <el-icon class="rotate-[48deg]"><CloseBold /></el-icon>
             <span class="ml-[4px]">新增课程</span>
           </Button>
@@ -36,7 +32,7 @@
             />
           </div>
         </div>
-        <div v-auth="['课程分类设置', route]">
+        <div>
           <Button size="small" @click="classifyDialogVisible = true">
             <el-icon><Setting /></el-icon>
             <span class="ml-[4px]">课程分类设置</span>
@@ -110,8 +106,6 @@ import {
   watch,
 } from 'vue'
 
-import { useRoute } from 'vue-router'
-
 import { ElMessage } from 'element-plus'
 
 import { Button, Cascader, Input } from '@monorepo/ui'
@@ -129,8 +123,6 @@ import CourseCard from '../components/CourseCard.vue'
 import { useHooks } from '../hooks'
 import AddOrUpdateCourseDialog from './components/AddOrUpdateCourseDialog.vue'
 import ClassifyDialog from './components/ClassifyDialog.vue'
-
-const route = useRoute()
 
 const search = ref('')
 const select = ref('')
