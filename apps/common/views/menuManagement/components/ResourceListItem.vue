@@ -97,6 +97,8 @@ import { PropType } from 'vue'
 
 import { useRoute } from 'vue-router'
 
+import { ElMessage } from 'element-plus'
+
 import {
   Button,
   Cascader,
@@ -144,6 +146,15 @@ const delConfirm = () => {
 }
 
 const changePath = (e: any, index: number) => {
+  const findIndex = props.listItem.path.findIndex(
+    (item) => item === e[e.length - 1]
+  )
+  if (findIndex !== -1) {
+    ElMessage.warning(
+      `该路径已存在，与第${findIndex + 1}个路径重复，请重新选择`
+    )
+    return
+  }
   const cloneListItem = cloneDeep(props.listItem)
   cloneListItem.path[index] = e[e.length - 1]
   EventBus.$emit('updateResource', cloneListItem)
@@ -252,12 +263,14 @@ const delConfirmItem = async (index: number) => {
     border: none !important;
 
     .el-input__wrapper {
+      padding: 0 !important;
       box-shadow: unset !important;
     }
   }
 
   .el-input__inner {
     line-height: 12px;
+    font-size: var(--text-12);
     color: var(--primary-color) !important;
   }
 

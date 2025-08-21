@@ -126,19 +126,19 @@ function generateLeafNodeMap(data: ApiListItem[]) {
 const breakpoints = ref({
   2500: {
     //当屏幕宽度小于等于3000
-    rowPerView: 6, // 一行8图
+    rowPerView: 5, // 一行8图
   },
   2200: {
     //当屏幕宽度小于等于3000
-    rowPerView: 5, // 一行8图
+    rowPerView: 4, // 一行8图
   },
   1800: {
     //当屏幕宽度小于等于1800
-    rowPerView: 4, // 一行6图
+    rowPerView: 3, // 一行6图
   },
   1200: {
     //当屏幕宽度小于等于1200
-    rowPerView: 3,
+    rowPerView: 2,
   },
   600: {
     //当屏幕宽度小于等于500
