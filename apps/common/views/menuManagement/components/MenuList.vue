@@ -22,13 +22,13 @@
         }"
         @click="handleClick(item)"
       >
-        <SvgUpload
+        <!-- <SvgUpload
           class="menu-icon"
           :icon="item.icon"
           :active="item.id === currentMemuId"
           :disabled="!!!hasAuth('新增或更新菜单', route)"
           @select-icon="selectIcon($event, item.id!)"
-        />
+        /> -->
         <div class="menu-content">
           <div class="menu-info">
             <!-- 菜单名 -->
