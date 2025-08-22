@@ -93,7 +93,7 @@
       >
         <span>会议室IP：</span>
         <span class="ml-1">
-          {{ roomDetails.internalIpAddress || '无' }}
+          {{ roomDetails.internalIpAddress }}
         </span>
       </div>
       <div class="flex justify-between">
@@ -111,7 +111,7 @@
           v-if="!appStore.isMobile"
           class="leading-3 text-(--text-placeholder) underline"
         >
-          {{ roomDetails.internalIpAddress || '无' }}
+          {{ roomDetails.internalIpAddress }}
         </div>
       </div>
       <div

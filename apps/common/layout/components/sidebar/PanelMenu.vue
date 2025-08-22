@@ -136,7 +136,7 @@ const setCurrent = (parent: AuthMenuItem, child: Resource, isJump: boolean) => {
           ]"
         />
       </div>
-      <!-- 子菜单只有一个的情况，子节点作为一级菜单 -->
+      <!-- 子菜单只有一个的情况，父点作为一级菜单 -->
       <div
         v-if="item.resources && item.resources.length === 1"
         :class="{
@@ -145,12 +145,10 @@ const setCurrent = (parent: AuthMenuItem, child: Resource, isJump: boolean) => {
         class="module-item"
         @click="setCurrent(item, item.resources[0], true)"
       >
-        <div v-html="item.resources[0].icon" class="svg-icon-container"></div>
-        <span class="module-name">
-          {{ item.resources[0].name }}
-        </span>
+        <div v-html="item.icon" class="svg-icon-container"></div>
+        <span class="module-name">{{ item.name }}</span>
       </div>
-      <!-- 子菜单大于1个且菜单类型为Tab类型 -->
+      <!-- 子菜单大于1个且菜单类型为Tab类型，使用父节点的名字的icon -->
       <div
         v-if="
           item.resources && item.resources.length > 1 && item.layoutType == 1
@@ -161,9 +159,9 @@ const setCurrent = (parent: AuthMenuItem, child: Resource, isJump: boolean) => {
         class="module-item"
         @click="setCurrent(item, item.resources[0], true)"
       >
-        <div v-html="item.resources[0].icon" class="svg-icon-container"></div>
+        <div v-html="item.icon" class="svg-icon-container"></div>
         <span class="module-name">
-          {{ item.resources[0].name }}
+          {{ item.name }}
         </span>
       </div>
       <!-- 子菜单大于一个时显示 -->
@@ -207,8 +205,7 @@ const setCurrent = (parent: AuthMenuItem, child: Resource, isJump: boolean) => {
   }
 
   &--expanded {
-    margin-left: 7px;
-    width: 198px !important;
+    width: 213px !important;
   }
 
   .grouping {
@@ -218,14 +215,14 @@ const setCurrent = (parent: AuthMenuItem, child: Resource, isJump: boolean) => {
   .module-item {
     display: flex;
     align-items: center;
-    height: 44px;
+    height: 42px;
     overflow: hidden;
     color: var(--text-regular);
     cursor: pointer;
     border-radius: 6px;
 
     &:hover {
-      background-color: var(--fill-base);
+      background-color: var(--primary-color-9);
     }
 
     .module-name {
@@ -256,7 +253,7 @@ const setCurrent = (parent: AuthMenuItem, child: Resource, isJump: boolean) => {
   }
 
   .module-active {
-    background-color: var(--form-border) !important;
+    background-color: var(--primary-color-9) !important;
 
     .module-name {
       color: var(--text-primary);
@@ -305,8 +302,7 @@ const setCurrent = (parent: AuthMenuItem, child: Resource, isJump: boolean) => {
       border-radius: 4px;
 
       &:hover {
-        color: var(--text-primary);
-        background-color: var(--fill-base);
+        background-color: var(--primary-color-9);
       }
 
       .grouping-item-text {
@@ -319,7 +315,7 @@ const setCurrent = (parent: AuthMenuItem, child: Resource, isJump: boolean) => {
 
     .active-grouping-item {
       color: var(--text-primary) !important;
-      background-color: var(--form-border) !important;
+      background-color: var(--primary-color-9) !important;
       border-radius: 4px;
     }
   }
