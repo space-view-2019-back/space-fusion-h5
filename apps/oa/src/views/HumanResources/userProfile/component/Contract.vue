@@ -393,8 +393,17 @@ const cellClassName = ({ row, column }: any) => {
 
 const hoverNickname = ref('')
 const selectRowAll = ref(false)
+
+const hoverRowId = ref('')
 const handleCellMouseEnter = (params: any) => {
   const { row, column } = params
+
+  if (row.id === hoverRowId.value) {
+    return
+  }
+
+  hoverRowId.value = row.id
+
   if (
     column.field === 'nickname' ||
     column.field === 'deptId' ||
@@ -407,7 +416,13 @@ const handleCellMouseEnter = (params: any) => {
   hoverNickname.value = row.nickname
 }
 
-const handleCellMouseLeave = () => {
+const handleCellMouseLeave = (params: any) => {
+  const { row, column } = params
+
+  if (row.id === hoverRowId.value) {
+    return
+  }
+
   selectRowAll.value = false
   hoverNickname.value = ''
 }
@@ -422,9 +437,9 @@ const mergeCells = ref<any[]>([])
 const customSeqMap = ref<Map<string, number>>(new Map())
 // 计算行合并的逻辑
 const calculateMergeCells = (data?: any[]) => {
+  customSeqMap.value.clear()
   const _tableData = data || tableData.value
   if (!_tableData || _tableData.length === 0) {
-    customSeqMap.value.clear()
     mergeCells.value = []
     return
   }

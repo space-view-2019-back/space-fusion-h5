@@ -406,8 +406,17 @@ const cellClassName: VxeTablePropTypes.CellClassName<any> = ({
 
 const hoverNickname = ref('')
 const selectRowAll = ref(false)
+
+const hoverRowId = ref('')
 const handleCellMouseEnter = (params: any) => {
   const { row, column } = params
+
+  if (row.id === hoverRowId.value) {
+    return
+  }
+
+  hoverRowId.value = row.id
+
   if (column.field === 'nickname' || column.field === 'customSeq') {
     selectRowAll.value = true
   } else {
@@ -416,7 +425,13 @@ const handleCellMouseEnter = (params: any) => {
   hoverNickname.value = row.nickname
 }
 
-const handleCellMouseLeave = () => {
+const handleCellMouseLeave = (params: any) => {
+  const { row, column } = params
+
+  if (row.id === hoverRowId.value) {
+    return
+  }
+
   selectRowAll.value = false
   hoverNickname.value = ''
 }
