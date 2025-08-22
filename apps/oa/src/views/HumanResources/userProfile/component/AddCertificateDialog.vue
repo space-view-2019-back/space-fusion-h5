@@ -15,7 +15,11 @@
           </div>
         </div>
       </template>
-      <Certificate ref="certificateRef" @refresh="handleRefresh" />
+      <Certificate
+        ref="certificateRef"
+        @refresh="handleRefresh"
+        @upload-success="uploadSuccess"
+      />
     </BaseDialog>
   </div>
 </template>
@@ -60,11 +64,14 @@ watch([() => props.visible], () => {
 
 const handleSubmit = () => {
   certificateRef.value?.handleSubmit()
-  _visible.value = false
-  ElMessage.success('保存成功')
 }
 
 const handleRefresh = () => {
+  emit('refresh')
+  _visible.value = false
+}
+
+const uploadSuccess = () => {
   emit('refresh')
 }
 
@@ -79,7 +86,7 @@ onMounted(() => {
         certificateRef.value.form = {
           ...row,
           type: String(row.type),
-          sideType: String(row.sideType),
+          sideType: row.sideType ? String(row.sideType) : '',
           attachmentList: row.attachments ? JSON.parse(row.attachments) : [],
         }
       }

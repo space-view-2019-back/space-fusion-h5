@@ -61,8 +61,8 @@ const handleSubmit = () => {
 }
 
 const handleRefresh = () => {
-  _visible.value = false
   emit('refresh')
+  _visible.value = false
 }
 
 const showType = ref<'edit' | 'add'>('add')
