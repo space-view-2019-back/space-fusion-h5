@@ -1,5 +1,5 @@
 <template>
-  <div class="phone-doc-container h-full w-full border">
+  <div class="phone-doc-container h-full w-full">
     <div ref="docxDiv" class="docxDiv" id="docxDiv" v-loading="loading"></div>
   </div>
 </template>

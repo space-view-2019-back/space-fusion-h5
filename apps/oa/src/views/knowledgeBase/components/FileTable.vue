@@ -31,7 +31,12 @@
       class="data-base-file-list-table"
       @cell-dblclick="handleCellDblClick"
     >
-      <vxe-column field="name" title="名称" min-width="200" align="left">
+      <vxe-column
+        field="name"
+        title="名称"
+        :min-width="AppStore.isMobile ? 300 : 200"
+        align="left"
+      >
         <template #default="{ row }">
           <div class="flex items-center">
             <div
@@ -79,6 +84,7 @@
                 />
               </div>
             </div> -->
+
             <div class="ml-[0px] flex-1 text-left">
               <div
                 class="data-base-file-name flex w-full items-center"
@@ -93,6 +99,7 @@
                   slotClass="w-full"
                   :rows="1"
                   :enter-save="true"
+                  @changeVisible="changeVisible($event, row)"
                   @save="handleSaveName($event, row)"
                   @click.stop="() => {}"
                   @dblclick.stop="() => {}"
@@ -204,7 +211,11 @@
         </template>
       </vxe-column>
 
-      <vxe-column title="操作" width="200" fixed="right">
+      <vxe-column
+        title="操作"
+        width="200"
+        :fixed="AppStore.isMobile ? '' : 'right'"
+      >
         <template #default="{ row }">
           <div class="btns flex items-center justify-center">
             <Button
@@ -322,7 +333,7 @@ import {
 } from '@/api/reg-dataset/folderFiler'
 import { FileItem, FolderItem } from '@/api/reg-dataset/types'
 import { Doc } from '@/api/reg-dataset/types'
-import { useDataBaseStore } from '@/store'
+import { useAppStore, useDataBaseStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 
 const props = withDefaults(
@@ -337,7 +348,7 @@ const props = withDefaults(
     name: '',
   }
 )
-
+const AppStore = useAppStore()
 const fileTableRef = ref<HTMLElement>()
 const { height: fileTableHeight } = useElementSize(fileTableRef)
 
@@ -688,6 +699,7 @@ const saveFolder = async (name: string) => {
 }
 
 const handleSaveName = (name: string, row: Doc) => {
+  editMap.value[row.id] = false
   if (!name) {
     if (!row.id) {
       list.value.shift()
@@ -720,6 +732,10 @@ const saveName = async ({ name, row }: { name: string; row: Doc }) => {
 
   editMap.value[row.id] = false
   loadCurrentDirectory()
+}
+
+const changeVisible = (name: string, row: Doc)  => {
+  editMap.value[row.id] = false
 }
 
 watch(

@@ -3,9 +3,11 @@
     <BaseDialog
       width="50%"
       v-model:visible="_visible"
-      :showFullScreen="true"
-      :isFullScreen="false"
-      customClass="upload-file-dialog"
+      :showFullScreen="!AppStore.isMobile"
+      :isFullScreen="AppStore.isMobile"
+      :customClass="
+        AppStore.isMobile ? 'upload-file-dialog-mobile upload-file-dialog' : 'upload-file-dialog'
+      "
       append-to-body
       :submitLoading="uploadLoading"
       @confirm="handleUploadFile"
@@ -55,6 +57,7 @@ import { ElLoading } from 'element-plus'
 import { BaseDialog, Form, FormItem, UploadList } from '@monorepo/ui'
 
 import { uploadLegacyFile } from '@/api/reg-dataset'
+import { useAppStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 
 const props = withDefaults(
@@ -69,6 +72,8 @@ const emit = defineEmits<{
   (e: 'update:visible', visible: boolean): void
   (e: 'autoAnalysis', fileList: any[]): void
 }>()
+
+const AppStore = useAppStore()
 
 const _visible = ref(props.visible)
 watch(_visible, (newVal) => {
@@ -173,6 +178,12 @@ eventbus.$on('handleCurrentFolderId', (folderId: string) => {
     }
     .left-container {
       display: none;
+    }
+  }
+
+  &.upload-file-dialog-mobile {
+    .right-container {
+      padding: 10px !important;
     }
   }
 }

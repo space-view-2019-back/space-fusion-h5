@@ -1,5 +1,5 @@
 <template>
-  <div class="flex h-full">
+  <div class="relative flex h-full" :class="{ 'flex-col': AppStore.isMobile }">
     <!-- 会话列表 -->
     <ConversationList
       :conversations="conversations"
@@ -7,9 +7,48 @@
       @add="handleAdd"
       @select="handleSelect"
       @delete="chatAssistantSessionList"
+      v-if="!AppStore.isMobile"
     />
+
+    <div
+      v-else
+      class="relative flex items-center min-h-[20px] rounded-[8px] border border-(--border-dark) px-[10px] py-[5px]"
+    >
+      <div
+        class="absolute top-[50%] left-[10px] h-[20px] w-[20px] -translate-y-[50%]"
+        @click="conversationDrawerVisible = true"
+      >
+        <svg-icon
+          icon-class="clock"
+          size="20"
+          color="var(--icon-primary)"
+          class="mr-[12px]"
+        />
+      </div>
+      <div
+        class="mx-auto w-[calc(100%-60px)] overflow-hidden text-center text-ellipsis whitespace-nowrap"
+      >
+        {{ conversations.find((item) => item.id === selectedId)?.title }}
+      </div>
+
+      <div
+        class="absolute top-[50%] right-[10px] h-[20px] w-[20px] -translate-y-[50%]"
+        @click="handleAdd"
+      >
+        <svg-icon
+          icon-class="chat"
+          size="14"
+          color="var(--icon-primary)"
+          class="mr-[12px]"
+        />
+      </div>
+    </div>
+
     <!-- 聊天窗口 -->
-    <div class="h-full flex-1">
+    <div
+      class="h-full flex-1"
+      :class="{ '!h-[calc(100%-40px)]': AppStore.isMobile }"
+    >
       <Chat
         v-if="selectedId"
         :selectedId="selectedId"
@@ -17,11 +56,30 @@
         @send-message="handleSendMessage"
         @refresh="handleRefresh"
         ref="chatRef"
+        :class="{ '!px-0': AppStore.isMobile }"
       />
       <div v-else class="flex h-full items-center justify-center text-gray-400">
         请新增一个会话
       </div>
     </div>
+
+    <!-- Drawer -->
+    <Drawer
+      v-model="conversationDrawerVisible"
+      direction="ltr"
+      :modal="true"
+      size="300px"
+      :with-header="false"
+    >
+      <ConversationList
+        :conversations="conversations"
+        :selected-id="selectedId"
+        class="!mr-0 !p-0"
+        @add="handleAdd"
+        @select="handleSelect"
+        @delete="chatAssistantSessionList"
+      />
+    </Drawer>
   </div>
 </template>
 
@@ -29,6 +87,9 @@
 import { nextTick, onMounted, ref } from 'vue'
 
 import { ElMessage } from 'element-plus'
+
+import { SvgIcon } from '@monorepo/svgIcon'
+import { Drawer } from '@monorepo/ui'
 
 import {
   chatAssistantCompletionStream,
@@ -41,7 +102,7 @@ import type {
   createChatAssistantSessionRES,
   MessagesList,
 } from '@/api/reg-dataset/types'
-import { useDataBaseStore, useUserStore } from '@/store'
+import { useAppStore, useDataBaseStore, useUserStore } from '@/store'
 
 import { getRelativeDay } from '../utils/index'
 import Chat from './Chat.vue'
@@ -49,14 +110,18 @@ import ConversationList from './ConversationList.vue'
 
 const DBStore = useDataBaseStore()
 const User = useUserStore()
+const AppStore = useAppStore()
 
 const conversations = ref<createChatAssistantSessionRES[]>([])
 const selectedId = ref(conversations.value[0]?.id || '')
+
+const conversationDrawerVisible = ref(false)
 
 async function handleAdd() {
   if (!DBStore.chatId || !User.userInfo?.userId) {
     return
   }
+  conversationDrawerVisible.value = false
   // 如果当前新创建的会话则不创建
   if (conversations.value.length) {
     const firstChat = conversations.value[0]
@@ -193,6 +258,7 @@ onMounted(() => {
 })
 
 function handleSelect(id: string) {
+  conversationDrawerVisible.value = false
   setCurrentChat(
     conversations.value.find(
       (item) => item.id === id

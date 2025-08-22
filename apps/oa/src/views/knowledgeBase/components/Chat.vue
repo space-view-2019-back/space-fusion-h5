@@ -3,11 +3,11 @@
     <!-- 消息显示区 -->
     <div
       class="messages-container mb-4 flex-1 space-y-2 overflow-y-auto rounded-lg bg-(--fill-blank) p-[32px]"
+      :class="{ '!p-[8px]': appStore.isMobile }"
       ref="chatContainer"
     >
       <div
         v-for="(msg, idx) in messages"
-        class="mb-[16px]"
         :key="msg.id + '-' + idx"
         :class="{
           'text-right': msg.role == 'user',
@@ -89,6 +89,7 @@
           :class="[
             { 'ml-[48px]': msg.role === 'ai' || msg.role === 'assistant' },
             { 'mr-[48px] text-right': msg.role === 'user' },
+            { '!m-0': appStore.isMobile },
           ]"
         >
           <div
@@ -137,6 +138,7 @@
         <div
           v-if="msg.role == 'ai' || msg.role == 'assistant'"
           class="mt-[12px] w-full pl-[48px]"
+          :class="{ '!pl-0': appStore.isMobile }"
         >
           <div v-if="msg.reference && msg.reference.doc_aggs">
             <div
@@ -145,14 +147,14 @@
               @click="handlePreview(item)"
               :key="item.doc_name + '-' + index"
             >
-              <div class="flex items-center">
+              <div class="flex max-w-[calc(100%-20px)] items-center">
                 <svg-icon
                   :icon-class="getIcon(item.doc_name) || 'file'"
                   size="20"
                   color="var(--el-color-primary)"
                 />
                 <span
-                  class="ml-[8px] cursor-pointer hover:text-(--primary-color)"
+                  class="ml-[8px] w-full cursor-pointer overflow-hidden text-ellipsis whitespace-nowrap hover:text-(--primary-color)"
                 >
                   {{ item.doc_name }}
                 </span>
@@ -271,6 +273,7 @@
 
     <div
       class="chat-popover chat-content"
+      :class="{ 'chat-popover-mobile': appStore.isMobile }"
       id="chat-popover"
       v-if="showPopover"
       @click.stop
@@ -786,5 +789,11 @@ defineExpose({
     font-size: 12px;
     line-height: 1.5;
   }
+}
+
+.chat-popover-mobile {
+  left: 10px !important;
+  width: calc(100% - 20px) !important;
+  max-width: calc(100% - 20px) !important;
 }
 </style>
