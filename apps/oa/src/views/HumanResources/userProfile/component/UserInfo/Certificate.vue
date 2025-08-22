@@ -97,21 +97,21 @@
             />
           </div>
 
-          <!-- <div :class="fromClass">
+          <div :class="fromClass">
             <CustomFormItem
-                  v-model="form.type"
-                  showType="dialog"
-                  filterable
-                  prop="type"
-                  form-type="select"
-                  label="证书类别"
-                  placeholder="请选择证书类别"
-                  :options="CertificateTypeOptions"
-                  allow-create
-                  label-position="top"
-                  :inputFullWidth="true"
-                /> 
-              </div> -->
+              v-model="form.type"
+              showType="dialog"
+              filterable
+              prop="type"
+              form-type="select"
+              label="证书类别"
+              placeholder="请选择证书类别"
+              :options="CertificateTypeOptions"
+              allow-create
+              label-position="top"
+              :inputFullWidth="true"
+            />
+          </div>
 
           <div :class="fromClass">
             <CustomFormItem
@@ -300,7 +300,7 @@ import { userCertificateSaveApi } from '@/api/userProfile'
 import { useAppStore } from '@/store'
 import { useProfileStore, useUserStore } from '@/store'
 
-import { CertificateType } from '../../enum'
+import { CertificateType, CertificateTypeOptions } from '../../enum'
 
 const props = defineProps<{
   currentUser?: any
