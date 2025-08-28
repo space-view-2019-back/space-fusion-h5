@@ -41,7 +41,7 @@
           <UserSelectSearch
             v-model="form.userId"
             :options="Profile.userSelect"
-            :Base="{ ...Profile, userListAllMap: Profile.userNicknameMap }"
+            :Base="Profile"
             :userDialogTitle="`员工`"
             :inputFull="true"
             :leftBorderRadius="true"
@@ -884,7 +884,7 @@ const form = ref({
 // 自动计算 性别、出生日期、年龄
 const handleIdNumberChange = (value: string) => {
   if (value && value.length === 18) {
-    form.value.gender = Number(value[17]) % 2 == 0 ? '1' : '0'
+    form.value.gender = Number(value[16]) % 2 == 0 ? '1' : '0'
     form.value.birthDate = dayjs(value.slice(6, 14)).format('YYYY-MM-DD')
     form.value.age = String(dayjs().diff(dayjs(value.slice(6, 14)), 'year'))
   }

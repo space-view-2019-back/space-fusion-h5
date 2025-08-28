@@ -14,23 +14,50 @@
       </template>
       <div class="mt-[12px] h-[calc(100%-20px)]" ref="container">
         <div ref="uploadListRef">
-          <UploadList
-            v-model:file-list="uploadList"
-            @on-change="handleUpload"
-            :showList="false"
-          />
+          <div
+            class="header flex items-center justify-between rounded-[12px] bg-(--fill-dark) p-[12px]"
+          >
+            <div class="flex items-center">
+              <div class="mr-[16px]">文件名称</div>
+              <Input
+                v-model="search"
+                placeholder="请输入文件名称"
+                clearable
+                style="width: 200px"
+              />
+            </div>
+            <div>
+              <el-upload
+                :show-file-list="false"
+                v-model:file-list="uploadList"
+                :auto-upload="false"
+                :on-change="handleUpload"
+                :multiple="true"
+              >
+                <template #trigger>
+                  <CustomTag
+                    size="small"
+                    customType="info"
+                    class="mr-[8px] !h-[24px] cursor-pointer"
+                    :padding="8"
+                  >
+                    <span class="ml-[5px]">上传附件</span>
+                  </CustomTag>
+                </template>
+              </el-upload>
+            </div>
+          </div>
         </div>
 
         <div class="mt-[12px]">
           <vxe-table
-            :data="tableData"
+            :data="fileList"
             :scroll-y="{ enabled: true, gt: 0 }"
             show-overflow
             ref="TableRef"
             :height="height - uploadListHeight"
             align="center"
             border="none"
-            stripe
             :row-config="{ isHover: true }"
             :auto-resize="false"
           >
@@ -51,25 +78,53 @@
                 </div>
               </template>
             </vxe-column>
-            <vxe-column field="url" title="操作" width="120">
+            <vxe-column field="url" title="操作" width="150">
               <template #default="{ row }">
-                <div>
-                  <Button
-                    type="primary"
-                    link
-                    size="small"
+                <div class="flex items-center justify-center gap-[8px]">
+                  <div>
+                    <div
+                      class="flex items-center rounded-[4px] border border-(--border-dark) px-[6px] py-[2px]"
+                      @click="handlePreview(row)"
+                      :class="
+                        getIcon(row.filePath)
+                          ? 'btn cursor-pointer'
+                          : 'cursor-not-allowed'
+                      "
+                    >
+                      <el-icon
+                        size="16"
+                        :color="
+                          getIcon(row.filePath)
+                            ? 'var(--icon-primary)'
+                            : 'var(--form-border)'
+                        "
+                      >
+                        <View />
+                      </el-icon>
+                    </div>
+                  </div>
+
+                  <div
+                    class="btn flex cursor-pointer items-center rounded-[4px] border border-(--border-dark) p-[4px] px-[8px]"
                     @click="handleDownload(row)"
                   >
-                    下载
-                  </Button>
-                  <Button
-                    type="danger"
-                    link
-                    size="small"
+                    <SvgIcon
+                      icon-class="down"
+                      size="12"
+                      color="var(--text-primary)"
+                    />
+                  </div>
+
+                  <div
+                    class="btn remove flex cursor-pointer items-center rounded-[4px] border border-(--border-dark) px-[5px] py-[1px]"
                     @click="handleDelete(row)"
                   >
-                    删除
-                  </Button>
+                    <svg-icon
+                      icon-class="remove"
+                      size="18"
+                      color="var(--color-error)"
+                    />
+                  </div>
                 </div>
               </template>
             </vxe-column>
@@ -77,6 +132,14 @@
         </div>
       </div>
     </BaseDialog>
+
+    <!-- 预览 -->
+    <Preview
+      v-model:visible="previewVisible"
+      :previewData="previewUrl"
+      :defaultType="previewType"
+      :title="previewTitle"
+    />
 
     <ConfirmDialog
       v-model:visible="confirmDialogVisible"
@@ -91,16 +154,21 @@
 </template>
 
 <script setup lang="ts">
+import { View } from '@element-plus/icons-vue'
+import Preview from '@oa/views/documentManage/components/Preview.vue'
+import { getIcon } from '@oa/views/knowledgeBase/utils'
 import {
   addRemoteFileApi,
   deleteFileApi,
   getFileListApi,
 } from '@planManage/api/contract'
+import CustomTag from '@planManage/components/CustomTag.vue'
 import { getTagUserList } from '@planManage/hooks'
 import { useAppStore, useBaseStore } from '@planManage/store'
 import Bus from '@planManage/utils/eventbus'
 import eventbus from '@planManage/utils/eventbus'
 import { useElementSize } from '@vueuse/core'
+import PinyinMatch from 'pinyin-match'
 
 import {
   computed,
@@ -119,6 +187,7 @@ import {
   ConfirmDialog,
   Input,
   Tag,
+  Upload,
   UploadList,
 } from '@monorepo/ui'
 
@@ -163,13 +232,59 @@ onBeforeUnmount(() => {
   Bus.$off('showUploadList')
 })
 
+const search = ref('')
+
 const tableData = ref<any[]>([])
 const getFileList = async () => {
   const res = await getFileListApi(plan.value.id)
   tableData.value = res.info || []
 }
 
-const handleUpload = async () => {
+const previewUrl = ref('')
+const previewVisible = ref(false)
+const previewType = ref('pdf')
+const previewTitle = ref('')
+const handlePreview = async (row: any) => {
+  const type = getIcon(row.filePath)
+  if (!type) {
+    ElMessage.info('该类型文件暂不支持预览')
+    return
+  }
+
+  previewUrl.value = row.filePath
+  previewVisible.value = true
+
+  previewType.value = type
+  previewTitle.value = row.fileName
+}
+
+const fileList = computed(() => {
+  if (!search.value || !tableData.value.length) {
+    return tableData.value
+  }
+
+  return tableData.value.filter((i: any) => {
+    return PinyinMatch.match(i.fileName, search.value)
+  })
+})
+
+let timer: any
+const handleUpload = async (uploadFile: any, uploadFiles: any) => {
+  clearTimeout(timer)
+
+  // 校验文件大小
+  if (uploadFile.size && uploadFile.size > 50 * 1024 * 1024) {
+    ElMessage.error('文件大小不能超过50MB')
+    return
+  }
+
+  timer = setTimeout(() => {
+    uploadList.value = uploadFiles
+    uploadConfirm()
+  }, 300)
+}
+
+const uploadConfirm = async () => {
   const promiseList = uploadList.value.map((item: any) => {
     return addRemoteFileApi(plan.value.id, item.raw)
   })

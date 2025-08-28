@@ -5,7 +5,11 @@
       :showFullScreen="false"
       :isFullScreen="true"
       destroy-on-close
-      customClass="data-base-file-list-dialog"
+      :customClass="
+        AppStore.isMobile
+          ? 'data-base-file-list-dialog-mobile data-base-file-list-dialog'
+          : 'data-base-file-list-dialog'
+      "
     >
       <template #right-header>
         <div class="flex-1">
@@ -40,7 +44,7 @@
         </div>
 
         <!-- 表格 -->
-        <div class="text-(-text-primary) mt-[30px] h-[calc(100%-100px)]">
+        <div class="mt-[30px] h-[calc(100%-100px)] text-(-text-primary)">
           <FileTable
             :dataBase="dataBase"
             :name="name"
@@ -113,6 +117,7 @@ import {
 } from '@/api/reg-dataset'
 import { deleteFolderApi } from '@/api/reg-dataset/folderFiler'
 import { Doc } from '@/api/reg-dataset/types'
+import { useAppStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 
 import Preview from '../../documentManage/components/Preview.vue'
@@ -126,7 +131,7 @@ const props = withDefaults(
   }>(),
   {}
 )
-
+const AppStore = useAppStore()
 const emit = defineEmits<{
   (e: 'update:visible', visible: boolean): void
 }>()
@@ -324,6 +329,12 @@ onMounted(() => {
   &.custom-dialog-full-screen {
     .el-dialog {
       border-radius: 0 !important;
+    }
+  }
+
+  &.data-base-file-list-dialog-mobile {
+    .right-container {
+      padding: 10px !important;
     }
   }
 }

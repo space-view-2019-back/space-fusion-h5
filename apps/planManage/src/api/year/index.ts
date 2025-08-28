@@ -10,6 +10,7 @@ import {
   getYearListResult,
   MonthPlanChangeData,
   UpdatePlanInfoData,
+  GetPlanResult,
 } from './types'
 
 /**

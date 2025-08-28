@@ -40,7 +40,7 @@
 
         <FormLabel
           v-if="appStore.isMobile"
-          label="开始时间1"
+          label="开始时间"
           pickerLabelClass="w-full"
           :pickerLabelTextClass="appStore.isMobile ? 'w-[100px]' : ''"
         >
@@ -59,7 +59,7 @@
 
         <FormLabel
           v-if="appStore.isMobile"
-          label="结束时间2"
+          label="结束时间"
           pickerLabelClass="w-full"
           :pickerLabelTextClass="appStore.isMobile ? 'w-[100px]' : ''"
         >

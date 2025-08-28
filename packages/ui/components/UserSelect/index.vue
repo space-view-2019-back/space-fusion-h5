@@ -49,7 +49,7 @@
         </div>
 
         <!-- 搜索结果或当前级别的项目 -->
-        <div class="options-container">
+        <div class="options-container options-container-mobile">
           <div v-if="isSearching" class="h-full">
             <h4 class="search-title">搜索结果：</h4>
             <div
@@ -1038,6 +1038,10 @@ defineExpose({
         .options-grid,
         .main-options-grid {
           height: 100%;
+        }
+
+        .options-container-mobile {
+          height: calc(100% - 80px);
         }
 
         .options-grid {

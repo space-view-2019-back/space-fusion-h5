@@ -61,35 +61,13 @@
         pickerLabelTextClass="w-[70px] !bg-(--text-white) !text-(--text-secondary)"
         pickerLabelClass="mr-[32px]"
       >
-        <div
-          class="user-select-input user relative !bg-(--fill-base)"
-          @click="showUserSelectFun"
-        >
-          <span v-if="searchForm.user">
-            <Tag
-              v-for="item in searchForm.user"
-              :key="item.name"
-              effect="plain"
-              :type="item.type"
-              size="small"
-            >
-              {{ item.name }}
-            </Tag>
-          </span>
-          <span v-else class="text-(--text-placeholder)">请选择用户</span>
-
-          <div
-            class="cancel-icon transform-translate-y-1/2 absolute top-[50%] right-[10px] cursor-pointer"
-            @click.stop="clearUser"
-          >
-            <svg-icon
-              class="top-1 scale-[1.3]"
-              icon-class="cancel"
-              size="11px"
-              color="#8e8e8e"
-            />
-          </div>
-        </div>
+        <Input
+          v-model="searchForm.useAccount"
+          style="width: 160px"
+          size="small"
+          clearable
+          placeholder="请输入用户名"
+        />
       </FormLabel>
 
       <FormLabel
@@ -142,6 +120,7 @@
         size="small"
         class="add-btn w-[64px] !rounded-[4px]"
         @click="showAddBaseInfoDialog"
+        v-auth="['添加编辑', route]"
       >
         添加
       </Button>
@@ -179,6 +158,8 @@ import eventbus from '@planManage/utils/eventbus'
 
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
+import { useRoute } from 'vue-router'
+
 import { SvgIcon } from '@monorepo/svgIcon'
 import {
   Button,
@@ -198,11 +179,12 @@ import {
 import AddBaseInfoDialog from './AddBaseInfoDialog.vue'
 
 const Base = useBaseStore()
+const route = useRoute()
 
 const searchForm = ref<any>({
   name: '',
   code: '',
-  type: '',
+  useAccount: '',
   status: '',
   user: '',
   leader: '',
@@ -217,7 +199,6 @@ watch(
 
     const data = {
       ...searchForm.value,
-      useAccount: userId.value,
       projectUserId: leaderId.value,
     }
 

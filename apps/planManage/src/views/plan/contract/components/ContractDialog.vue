@@ -10,10 +10,17 @@
       :isShowRightClose="
         (detailsType !== 'details' || !isMobile) && showType != 'h5'
       "
+      :showCloseBtn="
+        Boolean(form.id) &&
+        form.processStatus != ProcessStatus.IN_PROGRESS &&
+        showType != 'h5'
+      "
       :customClass="customClass"
+      closeBtnText="删除"
       @confirm="showExamineProcess"
       :showSubmitBtn="detailsType !== 'details'"
       :submit-text="disabled ? '关闭' : '保存提交'"
+      :closeBtn="() => deletePlan(form as any, planType)"
     >
       <template #right-header>
         <div class="flex-1">
@@ -30,7 +37,10 @@
       <div
         class="mx-auto h-[calc(100%-20px)]"
         ref="container"
-        :class="[loadLoading ? 'use-vxe-loading' : '', `w-[${dialogWidth}]`]"
+        :class="[loadLoading ? 'use-vxe-loading' : '']"
+        :style="{
+          width: dialogWidth,
+        }"
       >
         <div
           class="flex h-full flex-wrap justify-between"
@@ -78,7 +88,7 @@
             :class="{ '!w-[100%] !min-w-[100%]': isMobile }"
             :style="{
               marginRight: isMobile ? '0' : '50px',
-              minWidth: isMobile ? '100%' : '500px',
+              minWidth: isMobile ? '100%' : '300px',
             }"
             v-if="detailsType == 'details'"
           >
@@ -167,13 +177,15 @@
     </Dialog>
 
     <ConfirmDialog
-      v-model:visible="confirmDialogVisible"
-      :title="`确定取消吗？`"
+      v-if="form.id"
+      v-model:visible="deleteDialogVisible"
       :confirm-text="`确定`"
+      :title="`确定删除吗？`"
       :confirm-type="`danger`"
-      :loading="confirmDialogLoading"
-      @confirm="handleCancelContractConfirm"
+      :loading="deleteLoading"
+      @confirm="deleteConfirm"
       :width="appStore.isMobile ? '90%' : '30%'"
+      append-to-body
     />
   </div>
 </template>
@@ -195,6 +207,7 @@ import { ProcessTypeMap } from '@planManage/enums'
 import { PlanType } from '@planManage/enums/index'
 import { useAppStore, useBaseStore, useUserStore } from '@planManage/store'
 import eventbus from '@planManage/utils/eventbus'
+import { useDeletePlan } from '@planManage/views/plan/hooks/index'
 import { useElementSize } from '@vueuse/core'
 
 import { computed, defineEmits, defineExpose, onMounted, ref, watch } from 'vue'
@@ -251,16 +264,20 @@ const dialogWidth = computed(() => {
   if (isMobile.value) {
     return '100%'
   }
+  if (detailsType.value == 'details') {
+    return '100%'
+  }
 
   return '930px'
 })
 
 const planTypeMap = {
-  1: '合同基本信息',
+  1: '合同计划',
   2: '年度计划',
   3: '月度计划',
   4: '宇航能力建设计划',
-  5: '部门管理专用',
+  5: '部门计划专用',
+  6: '个人计划',
 }
 
 const title = computed(() => {
@@ -301,6 +318,7 @@ const form = ref<SaveInfoApiData>({
   planLevel: '',
   nodeVos: [],
   processType: '',
+  processStatus: '',
 })
 
 const resetForm = () => {
@@ -323,6 +341,7 @@ const resetForm = () => {
     planLevel: '',
     nodeVos: [],
     processType: '',
+    processStatus: '',
   }
 }
 
@@ -339,16 +358,18 @@ watch(_visible, (newVal) => {
   if (newVal) {
     getProcessNode()
   } else {
-    resetForm()
-    templateList.value = []
-    processInfo.value = { nodeId: '' }
-    isEdit.value = false
-    visibleExamineProcess.value = false
-    applyText.value = ''
-    agreeType.value = null
-    loading.value = false
-    detailsType.value = 'add'
-    disabled.value = false
+    setTimeout(() => {
+      resetForm()
+      templateList.value = []
+      processInfo.value = { nodeId: '' }
+      isEdit.value = false
+      visibleExamineProcess.value = false
+      applyText.value = ''
+      agreeType.value = null
+      loading.value = false
+      detailsType.value = 'add'
+      disabled.value = false
+    }, 30)
   }
 })
 
@@ -375,7 +396,6 @@ onMounted(() => {
   eventbus.$on('showContractDialog', () => {
     detailsType.value = 'add'
     resetForm()
-    console.log(form.value, 'form.value')
     _visible.value = true
   })
 
@@ -397,6 +417,7 @@ onMounted(() => {
 const setEventInfo = (data: any) => {
   detailsType.value = 'details'
   form.value = data.obj
+  form.value.processStatus = data.processStatus
   processInfo.value = data
   templateList.value = data.processNodeList
   _visible.value = true
@@ -489,14 +510,11 @@ const handleApplyNode = async (agreeType: any) => {
 // 打开编辑
 const isEdit = ref(false)
 const handleUpdate = () => {
-  console.log('handleUpdate')
   isEdit.value = true
 }
 
 // 保存
 const handleSave = async () => {
-  console.log('handleSave')
-  // handleSubmit()
   // 获取编辑流程
   const res = await getProcessNodeApi({
     templateType: '3',
@@ -565,10 +583,6 @@ const useGetOptions = () => {
    * 获取型号列表
    */
   const getModelList = async () => {
-    if (Base.modelList.length) {
-      return
-    }
-
     const res = await getModelListApi()
     if (res.status) {
       Base.setModelList(res.info)
@@ -604,13 +618,37 @@ const handleClose = () => {
 const customClass = computed(() => {
   let className = isMobile.value
     ? 'classify-dialog mobile-dialog'
-    : 'custom-dialog'
+    : 'classify-dialog custom-dialog'
 
   if (detailsType.value === 'details' && isMobile.value) {
     className += ' hide-header'
   }
 
+  if (disabled.value) {
+    className += ' disabled-dialog '
+  }
+
+  if (
+    form.value.processStatus == ProcessStatus.COMPLETED &&
+    props.showType != 'h5' &&
+    Boolean(form.value.id)
+  ) {
+    className += ' space-between'
+  }
+
   return className
+})
+
+const {
+  deleteDialogVisible,
+  deleteData,
+  deleteLoading,
+  deletePlan,
+  deleteConfirm,
+  // @ts-ignore
+} = useDeletePlan(props.planType, () => {
+  _visible.value = false
+  emit('apply-node-success')
 })
 
 onMounted(() => {
@@ -718,17 +756,34 @@ defineExpose({
         justify-content: space-between;
       }
     }
+
+    &.disabled-dialog {
+      .el-button {
+        background-color: var(--fill-light) !important;
+        &:hover {
+          color: var(--text-primary) !important;
+          background-color: var(--fill-light) !important;
+        }
+      }
+    }
   }
   .right-footer {
     display: flex;
 
     .el-button {
+      width: 129px !important;
+      background-color: var(--primary-color) !important;
+      color: #fff !important;
       &:hover {
-        background-color: #3375b9 !important;
+        color: #fff !important;
+        background-color: #79bbff !important;
       }
       &.el-button--danger {
+        background-color: #f56c6c !important;
+        color: #fff !important;
         &:hover {
-          background-color: #b25252 !important;
+          color: #fff !important;
+          background-color: #f89898 !important;
         }
       }
     }

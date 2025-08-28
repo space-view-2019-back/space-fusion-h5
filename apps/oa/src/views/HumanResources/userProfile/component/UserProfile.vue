@@ -101,7 +101,7 @@
             </vxe-column>
 
             <vxe-column
-              field="position"
+              field="jobPosition"
               title="职位"
               width="150"
               :filters="positionOptions"
@@ -109,8 +109,8 @@
               :filter-recover-method="filterPositionRecoverMethod"
             >
               <template #default="{ row }">
-                <div class="text-center" v-if="row.position">
-                  {{ row.position }}
+                <div class="text-center" v-if="row.jobPosition">
+                  {{ row.jobPosition }}
                 </div>
                 <div v-else class="text-center">-</div>
               </template>

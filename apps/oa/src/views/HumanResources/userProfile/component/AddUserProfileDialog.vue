@@ -16,7 +16,11 @@
           </div>
         </div>
       </template>
-      <div class="h-[calc(100%-20px)]" ref="container">
+      <div
+        class="h-[calc(100%-20px)]"
+        ref="container"
+        :class="{ 'use-vxe-loading': loading }"
+      >
         <div class="border-b border-(--border-dark)">
           <div class="mx-auto w-[930px]">
             <el-tabs v-model="activeTab" @tab-change="handleTabChange">
@@ -137,38 +141,47 @@ const honorList = ref<any[]>([])
 const contractList = ref<any[]>([])
 const certificateList = ref<any[]>([])
 
+const loading = ref(false)
+
 const getUserResource = async () => {
-  if (currentUser.value?.userId) {
-    const res = await userAwardListPageApi({
-      nickname: currentUser.value.nickname,
-      userId: currentUser.value.userId,
-    })
+  loading.value = true
+  try {
+    if (currentUser.value?.userId) {
+      const res = await userAwardListPageApi({
+        nickname: currentUser.value.nickname,
+        userId: currentUser.value.userId,
+      })
 
-    if (res.status) {
-      honorList.value = res.info.records
+      if (res.status) {
+        honorList.value = res.info.records
+      }
     }
-  }
 
-  if (currentUser.value?.userId) {
-    const res = await userContractListApi({
-      nickname: currentUser.value.nickname,
-      userId: currentUser.value.userId,
-    })
+    if (currentUser.value?.userId) {
+      const res = await userContractListApi({
+        nickname: currentUser.value.nickname,
+        userId: currentUser.value.userId,
+      })
 
-    if (res.status) {
-      contractList.value = res.info.records
+      if (res.status) {
+        contractList.value = res.info.records
+      }
     }
-  }
 
-  if (currentUser.value?.userId) {
-    const res = await userCertificateListApi({
-      nickname: currentUser.value.nickname,
-      userId: currentUser.value.userId,
-    })
+    if (currentUser.value?.userId) {
+      const res = await userCertificateListApi({
+        nickname: currentUser.value.nickname,
+        userId: currentUser.value.userId,
+      })
 
-    if (res.status) {
-      certificateList.value = res.info.records
+      if (res.status) {
+        certificateList.value = res.info.records
+      }
     }
+  } catch (error) {
+    console.log(error)
+  } finally {
+    loading.value = false
   }
 }
 

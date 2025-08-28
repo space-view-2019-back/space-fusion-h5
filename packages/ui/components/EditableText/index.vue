@@ -63,6 +63,7 @@ const props = withDefaults(defineProps<Props>(), {
 const emit = defineEmits<{
   (e: 'update:modelValue', value: string): void
   (e: 'save', value: string, id: string, field?: string): void
+  (e: 'changeVisible', value: string, id: string, field?: string): void
 }>()
 
 const isEditing = ref(false)
@@ -99,6 +100,7 @@ watch(
 
 const saveChanges = () => {
   isEditing.value = false
+  emit('changeVisible', localValue.value, props.id, props.field)
   if (localValue.value !== originalValue.value) {
     emit('update:modelValue', localValue.value)
     emit('save', localValue.value, props.id, props.field)

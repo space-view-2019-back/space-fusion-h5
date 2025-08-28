@@ -1,13 +1,31 @@
 <template>
   <div class="flex h-full items-center">
-    <DataBaseTree class="p-[8px]" @check-nodes="handleCheckNodes" />
-    <div class="ml-[12px] flex h-full flex-1 px-[8px] pt-[12px]">
+    <DataBaseTree
+      class="p-[8px]"
+      @check-nodes="handleCheckNodes"
+      v-if="!AppStore.isMobile"
+    />
+
+    <div
+      v-else
+      class="absolute top-[15px] left-[2px] flex h-[20px] w-[20px] -translate-y-[50%] items-center justify-center rounded-[8px] border border-(--border-dark) bg-(--fill-base)"
+      @click="dataBaseDrawerVisible = true"
+    >
+      <el-icon><Tools /></el-icon>
+    </div>
+
+    <div
+      class="ml-[12px] flex h-full flex-1 px-[8px] pt-[12px]"
+      :class="{ '!ml-0 !p-0': AppStore.isMobile }"
+    >
       <div
         class="h-full w-full rounded-[8px] border border-(--border-dark) bg-(--fill-dark) p-[8px] pt-[32px]"
+        :class="{ '!px-0 !pt-[10px]': AppStore.isMobile }"
       >
         <div class="m-auto h-full w-full">
           <div
             class="send-bar relative mx-auto flex w-[70%] items-center space-x-2"
+            :class="{ '!w-[96%]': AppStore.isMobile }"
           >
             <Input
               v-model="input"
@@ -18,6 +36,7 @@
               placeholder="输入内容..."
               size="large"
               class="flex-1"
+              :class="{ 'm-0': AppStore.isMobile }"
             />
 
             <Button
@@ -132,11 +151,25 @@
       :defaultType="previewType"
       :title="previewTitle"
     />
+
+    <Drawer
+      v-model="dataBaseDrawerVisible"
+      direction="ltr"
+      :modal="true"
+      size="300px"
+      :with-header="false"
+    >
+      <DataBaseTree
+        class="p-[8px]"
+        @check-nodes="handleCheckNodes"
+        v-if="AppStore.isMobile"
+      />
+    </Drawer>
   </div>
 </template>
 
 <script setup lang="ts">
-import { Close, Download, Loading } from '@element-plus/icons-vue'
+import { Close, Download, Loading, Tools } from '@element-plus/icons-vue'
 import { marked } from 'marked'
 
 import { computed, onMounted, ref, watch } from 'vue'
@@ -144,10 +177,11 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 
 import { SvgIcon } from '@monorepo/svgIcon'
-import { Button, Input, Popover } from '@monorepo/ui'
+import { Button, Drawer, Input } from '@monorepo/ui'
 
 import { downloadRegDatasetFile, searchRegDatasetFile } from '@/api/reg-dataset'
 import { searchRegDatasetFileRES } from '@/api/reg-dataset/types'
+import { useAppStore } from '@/store'
 import { useDataBaseStore } from '@/store/modules/DataBase'
 import eventbus from '@/utils/eventbus'
 
@@ -155,12 +189,15 @@ import Preview from '../../documentManage/components/Preview.vue'
 import DataBaseTree from './DataBaseTree.vue'
 
 const DataBaseStore = useDataBaseStore()
+const AppStore = useAppStore()
 
 const input = ref('')
 
 const handleClear = () => {
   input.value = ''
 }
+
+const dataBaseDrawerVisible = ref(false)
 
 const isSearch = ref(true)
 onMounted(() => {

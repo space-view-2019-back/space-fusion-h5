@@ -3,11 +3,12 @@
     <div class="header px-[12px]">
       <div
         class="mb-[8px] flex h-[50px] items-center"
-        :class="{ 'flex-wrap': AppStore.isMobile }"
+        :class="{ '!h-[30px] flex-wrap': AppStore.isMobile }"
       >
         <span
           class="title flex-1 text-base"
           :class="{ '!leading-[18px]': AppStore.isMobile }"
+          v-if="!AppStore.isMobile"
         >
           知识库管理
         </span>
@@ -30,6 +31,7 @@
           <Button
             class="add-button !border-none !bg-(--info-color) !py-[4px]"
             @click="addDataBase"
+            v-if="!AppStore.isMobile"
           >
             <div class="flex items-center">
               <div
@@ -49,8 +51,8 @@
     </div>
     <div
       ref="scrollContainer"
-      class="scroll-content overflow-auto pr-[24px]"
-      :class="{ 'use-vxe-loading': loading }"
+      class="scroll-content overflow-auto"
+      :class="{ 'use-vxe-loading': loading, 'pr-[24px]': !AppStore.isMobile }"
     >
       <div
         :style="{ height: `${virtualizer?.getTotalSize() || 0}px` }"
@@ -67,13 +69,22 @@
             height: `${virtualRow.size}px`,
             transform: `translateY(${virtualRow.start}px)`,
           }"
-          class="mx-[12px] flex gap-[10px]"
         >
-          <KnowledgeCard
-            v-for="obj in filteredList[virtualRow.index]?.items || []"
-            :key="obj.id || `empty-${Math.random()}`"
-            :data="obj"
-          />
+          <div v-if="!AppStore.isMobile" class="mx-[12px] flex gap-[10px]">
+            <KnowledgeCard
+              v-for="obj in filteredList[virtualRow.index]?.items || []"
+              :key="obj.id || `empty-${Math.random()}`"
+              :data="obj"
+            />
+          </div>
+
+          <div v-else class="mx-[12px]">
+            <KnowledgeCardMobile
+              v-for="obj in filteredList[virtualRow.index]?.items || []"
+              :key="obj.id || `empty-${Math.random()}`"
+              :data="obj"
+            />
+          </div>
         </div>
       </div>
     </div>
@@ -99,6 +110,7 @@ import eventbus from '@/utils/eventbus'
 import AddOrUpdateDataBase from './AddOrUpdateDataBase.vue'
 import DataBaseFileListDialog from './DataBaseFileListDialog.vue'
 import KnowledgeCard from './KnowledgeCard.vue'
+import KnowledgeCardMobile from './KnowledgeCardMobile.vue'
 
 const DataBaseStore = useDataBaseStore()
 const AppStore = useAppStore()
@@ -160,7 +172,7 @@ const virtualizer = useVirtualizer({
     return filteredList.value.length
   },
   getScrollElement: () => scrollContainer.value || null,
-  estimateSize: () => 198,
+  estimateSize: () => (AppStore.isMobile ? 180 : 198),
   overscan: 2,
 })
 

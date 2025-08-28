@@ -1,7 +1,9 @@
 import * as DD from 'dingtalk-jsapi'
+import { getSendDetailApi } from '@oa/api/space-cloud-office-platform/documentManage'
 import router from '@planManage/router'
 import {
   useAppStore,
+  useBaseStore,
   usePermissionStore,
   useUserStore,
 } from '@planManage/store'
@@ -19,20 +21,45 @@ import { getToken } from '@monorepo/auth'
 import { isMobileDevice, NProgress } from '@monorepo/utils'
 
 // 动态参数独特的获取方式
-const dynamicsPaths = ['/exam/', '/kpiAssess/']
-const setExamParams = (url: string) => {
+const dynamicsPaths = ['/contract/']
+
+const routerMap = {
+  CONTRACT: '/contract',
+  ANNUAL: '/year',
+  MONTHLY: '/monthly',
+  AEROSPACE: '/capacityConstruct',
+  DEPARTMENT: '/department',
+}
+
+const setExamParams = async (url: string) => {
   if (!dynamicsPaths.some((path) => url.includes(path))) {
     return {}
   }
 
   const appStore = useAppStore()
   const params = url.split('?')[0].split('/')
+
   if (params.length > 3) {
     const data = {
       systemId: params[params.length - 2],
-      taskId: params[params.length - 1],
+      planId: params[params.length - 1],
     }
     appStore.setSystemId(data.systemId as string)
+
+    const res = await getSendDetailApi(data.planId)
+
+    // 根据条件决定是否需要跳转
+    if (res.status) {
+      const targetPath =
+        routerMap[res.info.obj.planType as keyof typeof routerMap]
+      const baseStore = useBaseStore()
+      baseStore.setPreviewPlan(res.info)
+      return {
+        shouldRedirect: true,
+        redirectPath: targetPath,
+        params: data.planId,
+      }
+    }
   }
   return {}
 }
@@ -61,11 +88,18 @@ export function setupPermission() {
 
     // 处理钉钉环境下的自动登录
     const isDingTalk = DD.env.platform !== 'notInDingTalk'
+
     if (!hasToken && isDingTalk) {
       try {
         await appStore.DDLogin()
         hasToken = getToken()
-        setExamParams(to.path)
+        const examResult = await setExamParams(to.path)
+
+        // 处理跳转
+        if (examResult.shouldRedirect) {
+          next({ path: examResult.redirectPath, replace: true })
+          return
+        }
       } catch (error) {
         console.error('钉钉自动登录失败:', error)
         // 如果钉钉登录失败，继续走正常流程

@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div class="mx-auto">
     <Form
       ref="formRef"
       :model="form"
@@ -20,7 +20,7 @@
       }"
     >
       <div
-        class="mb-[16px] flex items-center border-b border-(--border-dark) pb-[52px] font-bold text-(--text-primary)"
+        class="mt-[38px] mb-[16px] flex items-center border-b border-(--border-dark) pb-[22px] font-bold text-(--text-primary)"
       >
         <span
           class="mr-[8px] h-[8px] w-[8px] rounded-full bg-(--primary-color)"
@@ -28,7 +28,7 @@
         基本信息
       </div>
 
-      <div class="flex flex-wrap gap-[24px] pl-[8px]">
+      <div class="flex flex-wrap justify-between pl-[8px]">
         <div :class="fromClass">
           <CustomFormItem
             v-model="form.modelId"
@@ -44,6 +44,7 @@
             :clearable="false"
             label-position="top"
             :inputFullWidth="true"
+            :showSelectBorder="true"
           />
         </div>
 
@@ -91,6 +92,11 @@
               :Base="Base"
               :inputFull="true"
               :left-border-radius="true"
+              :isMobile="isMobile"
+              :class="
+                disabled ? '!bg-(--form-label)' : '!bg-(--user-select-bg)'
+              "
+              :disabled="disabled"
             />
           </CustomFormItem>
         </div>
@@ -113,9 +119,10 @@
             required
             :options="Base.deptList"
             :disabled="disabled"
-            :label-position="disabled ? '' : 'top'"
+            :label-position="'top'"
             :inputFullWidth="true"
             :isMobile="isMobile"
+            :showSelectBorder="true"
             :props="{
               value: 'id',
               label: 'deptName',
@@ -139,7 +146,8 @@
             placeholder="请输入完成形式"
             :isMobile="isMobile"
             :disabled="disabled"
-            :label-position="disabled ? '' : 'top'"
+            :label-position="'top'"
+            :showSelectBorder="true"
             :inputFullWidth="true"
           />
         </div>
@@ -201,13 +209,17 @@
               :Base="Base"
               :inputFull="true"
               :left-border-radius="true"
+              :class="
+                disabled ? '!bg-(--form-label)' : '!bg-(--user-select-bg)'
+              "
+              :disabled="disabled"
             />
           </CustomFormItem>
         </div>
       </div>
 
       <div
-        class="mt-[82px] mb-[16px] flex items-center border-b border-(--border-dark) pb-[52px] font-bold text-(--text-primary)"
+        class="mt-[38px] mb-[16px] flex items-center border-b border-(--border-dark) pb-[22px] font-bold text-(--text-primary)"
       >
         <span
           class="mr-[8px] h-[8px] w-[8px] rounded-full bg-(--primary-color)"
@@ -249,17 +261,121 @@
             :inputFullWidth="true"
           />
         </div>
+
+        <div :class="fromClass" v-if="form.completeStartDate">
+          <CustomFormItem
+            v-model="form.completeStartDate"
+            showType="dialog"
+            prop="completeStartDate"
+            form-type="datePicker"
+            label="完成开始时间"
+            value-format="YYYY-MM-DD"
+            format="YYYY-MM-DD"
+            placeholder="请选择完成开始时间"
+            :isMobile="isMobile"
+            :disabled="disabled"
+            required
+            label-position="top"
+            :inputFullWidth="true"
+          />
+        </div>
+
+        <div :class="fromClass" v-if="form.completeEndDate">
+          <CustomFormItem
+            v-model="form.completeEndDate"
+            showType="dialog"
+            prop="completeEndDate"
+            form-type="datePicker"
+            label="完成结束时间"
+            value-format="YYYY-MM-DD"
+            format="YYYY-MM-DD"
+            placeholder="请选择完成结束时间"
+            :isMobile="isMobile"
+            :disabled="disabled"
+            required
+            label-position="top"
+            :inputFullWidth="true"
+          />
+        </div>
+      </div>
+
+      <div
+        class="mt-[38px] mb-[16px] flex items-center border-b border-(--border-dark) pb-[22px] font-bold text-(--text-primary)"
+        v-if="form.id"
+      >
+        <span
+          class="mr-[8px] h-[8px] w-[8px] rounded-full bg-(--primary-color)"
+        ></span>
+        计划状态
+      </div>
+      <div class="flex flex-wrap justify-between pl-[8px]" v-if="form.id">
+        <div :class="statusClass">
+          <CustomFormItem
+            v-model="form.startDate"
+            showType="dialog"
+            prop="startDate"
+            form-type=""
+            label="计划状态"
+            value-format="YYYY-MM-DD"
+            format="YYYY-MM-DD"
+            placeholder="请选择计划状态"
+            :isMobile="isMobile"
+            :disabled="disabled"
+            required
+          >
+            <div>
+              <CustomTag
+                :padding="16"
+                class="inline-block !h-[32px]"
+                :customType="
+                  CompletionFormatTag[form.status as keyof CompletionFormat]
+                    .type
+                "
+              >
+                {{
+                  CompletionFormatTag[form.status as keyof CompletionFormat]
+                    .text
+                }}
+              </CustomTag>
+            </div>
+          </CustomFormItem>
+        </div>
+
+        <div :class="statusClass">
+          <CustomFormItem
+            v-model="form.startDate"
+            showType="dialog"
+            prop="startDate"
+            form-type=""
+            label="逾期时间"
+            :isMobile="isMobile"
+            :disabled="disabled"
+          >
+            <div>
+              <CustomTag
+                :padding="16"
+                class="inline-block !h-[32px]"
+                :customType="isOverEndTime ? 'warning' : 'success'"
+              >
+                {{ overEndTime }}
+              </CustomTag>
+            </div>
+          </CustomFormItem>
+        </div>
       </div>
     </Form>
   </div>
 </template>
 
 <script setup lang="ts">
+import { getSystemTimeApi } from '@planManage/api/contract'
 import { GetTemplateConfigRES } from '@planManage/api/contract/types'
 import { CompletionFormatOptions } from '@planManage/enums'
+import { CompletionFormat, CompletionFormatTag } from '@planManage/enums'
+import { formatOverTime } from '@planManage/hooks'
 import { useBaseStore } from '@planManage/store'
 
-import { computed, defineExpose, onMounted, ref } from 'vue'
+import { computed, defineExpose, onMounted, ref, watch } from 'vue'
 
 import { FormInstance } from 'element-plus'
 
@@ -283,7 +399,14 @@ const fromClass = computed(() => {
     return 'w-full'
   }
 
-  return 'w-[calc(50%-12px)]'
+  return 'w-[calc(50%-12px)] mb-[24px]'
+})
+
+const statusClass = computed(() => {
+  if (props.isMobile) {
+    return 'w-full'
+  }
+  return 'w-[calc(50%-15px)] mb-[24px]'
 })
 
 const getValidator = (item: GetTemplateConfigRES) => {
@@ -328,9 +451,52 @@ const handleSelectedUsersUpdate = (users: any) => {
   }
 }
 
+// 判断是否超出结束时间
+const isOverEndTime = ref(false)
+const overEndTime = ref('')
+
+const getSystemTime = async () => {
+  const res = await getSystemTimeApi()
+  const systemTime = res.info as string
+
+  let completeEndDate: number
+
+  if (props.form.completeEndDate) {
+    completeEndDate = new Date(props.form.completeEndDate).getTime() / 1000
+  } else {
+    completeEndDate = Number(systemTime)
+  }
+
+  const endDate = new Date(props.form.endDate).getTime() / 1000
+
+  if (Number(completeEndDate) > endDate) {
+    isOverEndTime.value = true
+    const overSeconds = Number(completeEndDate) - endDate
+    overEndTime.value = formatOverTime(overSeconds)
+  } else {
+    isOverEndTime.value = false
+    overEndTime.value = '0分钟'
+  }
+}
+
+watch(
+  () => props.form.endDate,
+  () => {
+    getSystemTime()
+  },
+  {
+    deep: true,
+    immediate: true,
+  }
+)
+
 defineExpose({
   formRef,
 })
 </script>
 
-<style scoped lang="scss"></style>
+<style scoped lang="scss">
+:deep(.el-form-item__label) {
+  padding-bottom: 0px !important;
+}
+</style>
