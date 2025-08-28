@@ -220,7 +220,7 @@ const handleLogout = () => {
 }
 
 const onWSMessage = async (msg: { content: string; type: number }) => {
-  if (msg.type === 1) {
+  if (msg?.type === 1) {
     await sleep(1000)
     ElMessage.success('权限发生变更，即将开始刷新页面')
     await sleep(1000)

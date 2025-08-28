@@ -124,11 +124,18 @@
             :length="6"
             @complete="completeSmsCode"
           />
-          <i
+          <div
             v-show="loading"
-            class="pi pi-spin pi-spinner-dotted absolute top-2 left-32 inline-block transform"
-            style="font-size: 20px; color: var(--PrimaryColor)"
-          ></i>
+            class="absolute flex h-full w-[234px] items-center justify-center"
+          >
+            <el-icon
+              class="is-loading"
+              style="color: var(--primary-color)"
+              size="20"
+            >
+              <Loading />
+            </el-icon>
+          </div>
 
           <Button
             class="sms-button"
@@ -166,6 +173,7 @@
 </template>
 
 <script setup lang="ts">
+import { Loading } from '@element-plus/icons-vue'
 import { useStorage } from '@vueuse/core'
 import { useReCaptcha } from 'vue-recaptcha-v3'
 
@@ -193,6 +201,7 @@ import {
 } from '@monorepo/utils'
 
 import { getDingLoginUrlApi } from '@/api/sat-basic/ding'
+import { assignListApi, SystemVo } from '@/api/sat-basic/System'
 import { reCaptcha, reCaptchaSmApi } from '@/api/sat-basic/UserModel'
 import logoDarkUrl from '@/assets/images/logo-dark.png'
 import logoUrl from '@/assets/images/logo.png'
@@ -489,20 +498,24 @@ const login = async () => {
   const phone = mobile.value.replace(/\s+/g, '')
   userStore
     .login(phone, smsCode.value, authCode.value)
-    .then(() => {
+    .then(async () => {
       // 检查是否有重定向URL
       const urlParams = new URLSearchParams(window.location.search)
       const redirectUrl = urlParams.get('redirect')
       const systemId = urlParams.get('systemId')
       if (redirectUrl && systemId) {
-        // 重定向回原始请求的页面,需要带上token和systemId
-        window.location.href =
-          decodeURIComponent(redirectUrl) +
-          `?token=${encodeURIComponent(getToken()!)}&systemId=${systemId}`
-      } else {
-        router.push('/launcher')
-        ElMessage.success('登录成功')
+        const validSystemId = await handleValidSystemId(systemId)
+        if (validSystemId) {
+          // 重定向回原始请求的页面,需要带上token和systemId
+          window.location.href =
+            decodeURIComponent(redirectUrl) +
+            `?token=${encodeURIComponent(getToken()!)}&systemId=${systemId}`
+        } else {
+          window.location.href = location.origin + '/#/login'
+        }
       }
+      router.push('/launcher')
+      ElMessage.success('登录成功')
     })
     .catch(() => {
       count.value = 0
@@ -548,15 +561,32 @@ const ddLogin = async () => {
     const redirectUrl = urlParams.get('redirect')
     const systemId = urlParams.get('systemId')
     if (redirectUrl && systemId) {
-      window.location.href =
-        decodeURIComponent(redirectUrl) +
-        `?token=${encodeURIComponent(getToken()!)}&systemId=${systemId}`
-      return
+      const validSystemId = await handleValidSystemId(systemId)
+      if (validSystemId) {
+        window.location.href =
+          decodeURIComponent(redirectUrl) +
+          `?token=${encodeURIComponent(getToken()!)}&systemId=${systemId}`
+      } else {
+        window.location.href = location.origin + '/#/login'
+      }
     }
   }
 
   router.push('/launcher')
   ElMessage.success('登录成功')
+}
+
+async function handleValidSystemId(systemId: string) {
+  try {
+    const { status, info } = await assignListApi()
+    if (status) {
+      const validSystemId = info.find((item) => item.id === systemId)
+      return validSystemId
+    }
+  } catch (error) {
+    console.error('获取系统列表失败:', error)
+    return null
+  }
 }
 
 // 性能模式切换

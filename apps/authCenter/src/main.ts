@@ -12,6 +12,7 @@ import { isIPAddress } from '@monorepo/utils'
 
 import setupPlugins from '@/plugins'
 
+import { assignListApi } from './api/sat-basic/System'
 import App from './App.vue'
 import router from './router'
 import { useUserStore } from './store'
@@ -39,7 +40,7 @@ async function initializeApp() {
     app.use(setupPlugins).use(IconsPlugin)
 
     // 处理URL参数
-    handleUrlParams()
+    await handleUrlParams()
 
     // 挂载应用
     app.mount('#app')
@@ -47,7 +48,7 @@ async function initializeApp() {
     console.error('应用初始化失败:', error)
     // 即使reCAPTCHA加载失败，也要挂载应用
     app.use(setupPlugins).use(IconsPlugin)
-    handleUrlParams()
+    await handleUrlParams()
     app.mount('#app')
   }
 }
@@ -113,7 +114,7 @@ function loadReCaptchaScript(): Promise<void> {
 /**
  * 处理URL参数和登出逻辑
  */
-function handleUrlParams() {
+async function handleUrlParams() {
   const urlParams = new URLSearchParams(window.location.search)
   const redirectUrl = urlParams.get('redirect')
   const isLogout = urlParams.get('isLogout')
@@ -131,12 +132,30 @@ function handleUrlParams() {
   }
 
   // 处理重定向逻辑
-  if (redirectUrl && getToken()) {
-    handleRedirect(redirectUrl, systemId)
+  if (redirectUrl && getToken() && systemId) {
+    const validSystemId = await handleValidSystemId(systemId)
+    if (validSystemId) {
+      handleRedirect(redirectUrl, systemId)
+    } else {
+      router.push({ path: '/launcher' })
+    }
   }
 
   // 监听页面可见性变化
   setupVisibilityListener()
+}
+
+async function handleValidSystemId(systemId: string) {
+  try {
+    const { status, info } = await assignListApi()
+    if (status) {
+      const validSystemId = info.find((item) => item.id === systemId)
+      return validSystemId
+    }
+  } catch (error) {
+    console.error('获取系统列表失败:', error)
+    return null
+  }
 }
 
 /**
