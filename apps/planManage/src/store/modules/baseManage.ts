@@ -120,6 +120,12 @@ export const useBaseStore = defineStore('base', () => {
     parentNodeList.value = data
   }
 
+  // 预览计划
+  const previewPlan = ref<any>({})
+  const setPreviewPlan = (data: any) => {
+    previewPlan.value = data
+  }
+
   return {
     userSelect,
     setUserSelect,
@@ -139,6 +145,8 @@ export const useBaseStore = defineStore('base', () => {
     modelListMap,
     parentNodeList,
     setParentNodeList,
+    previewPlan,
+    setPreviewPlan,
   }
 })
 

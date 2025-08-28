@@ -110,6 +110,7 @@
       :options="MSStore.userSelect"
       :defaultUser="defaultMeetingJoinIdList"
       :userNicknameMap="MSStore.userNicknameMap"
+      @change="handleChangeJoinUser"
     />
 
     <!-- <FormItem
@@ -947,16 +948,18 @@ const handleChange = (val: any, item: any) => {
 const notification = ref()
 const conflictTxt = ref()
 let timer: any
+let timer2: any
 const mobileHandleChangeJoinUser = async (data: any) => {
-  if (!data.value) {
+  if (!data) {
     return
   }
   clearTimeout(timer)
+  clearTimeout(timer2)
   timer = setTimeout(async () => {
     const query = {
       endTime: props.form.endTime,
       startTime: props.form.startTime,
-      meetingJoinUserIdList: [data.value],
+      meetingJoinUserIdList: data,
     }
 
     if (props.form.id) {
@@ -967,11 +970,17 @@ const mobileHandleChangeJoinUser = async (data: any) => {
     const res = await joinUserConflictApi(query)
 
     if (res.status) {
-      if (res.info?.length) {
+      if (res.info?.length && res.info?.length == 1) {
         conflictTxt.value = res.info[0].meetingJoinUserName + '会议冲突'
+      } else if (res.info?.length) {
+        conflictTxt.value =
+          res.info[0].meetingJoinUserName +
+          '等' +
+          res.info.length +
+          '位参会人会议冲突'
       }
 
-      setTimeout(() => {
+      timer2 = setTimeout(() => {
         conflictTxt.value = ''
       }, 5000)
     }
@@ -980,6 +989,7 @@ const mobileHandleChangeJoinUser = async (data: any) => {
 
 const handleChangeJoinUser = async () => {
   if (appStore.isMobile) {
+    mobileHandleChangeJoinUser(props.form.meetingJoinUserIdsList)
     return
   }
   clearTimeout(timer)
@@ -1056,10 +1066,17 @@ const handleChangeJoinUser = async () => {
   }, 200)
 }
 
-watch([() => props.form.startTime, () => props.form.endTime], () => {
-  // @ts-ignore
-  handleChangeJoinUser(props.form.meetingJoinUserIdsList)
-})
+watch(
+  [() => props.form.startTime, () => props.form.endTime],
+  () => {
+    // @ts-ignore
+    handleChangeJoinUser(props.form.meetingJoinUserIdsList)
+  },
+  {
+    immediate: true,
+    deep: true,
+  }
+)
 onBeforeUnmount(() => {
   if (notification.value) {
     notification.value?.close()

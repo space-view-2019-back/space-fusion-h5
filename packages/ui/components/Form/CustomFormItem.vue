@@ -131,6 +131,7 @@
         :class="{
           'justify-end': !isMobile,
           'mobile-select-container': isMobile,
+          'border-select': showSelectBorder,
         }"
       >
         <div v-if="Array.isArray(modelValue)">
@@ -282,6 +283,7 @@ const props = withDefaults(
     modelValue?: any
     userNicknameMap?: Record<string, string> // 用户昵称映射 必传
     selectType?: 'selectV2' | 'select'
+    showSelectBorder?: boolean // 回显时是否显示边框
     emptyText?: string
     defaultUser?: string[]
     className?: string
@@ -305,6 +307,7 @@ const props = withDefaults(
     className: 'default-slot-container',
     inputFullWidth: false,
     selectType: 'select',
+    showSelectBorder: false,
     selectProps: () => ({
       value: 'value',
       label: 'label',
@@ -589,6 +592,21 @@ const getSelectText = (item?: any) => {
   &.mobile-select-container {
     width: 100% !important;
     margin-left: 0 !important;
+  }
+
+  &.border-select {
+    width: 100% !important;
+    border: 1px solid var(--border-dark);
+    border-radius: 4px;
+    padding: 0 6px;
+    justify-content: flex-start;
+    background: var(--form-label);
+
+    & > div {
+      display: flex;
+      align-items: center;
+      height: 32px;
+    }
   }
 }
 

@@ -227,7 +227,7 @@ const getTagUserList = (ownerIds: any) => {
 }
 
 watch(
-  () => props.modelValue,
+  [() => props.modelValue, () => props.Base.userNicknameMap],
   () => {
     if (props.modelValue) {
       searchForm.value.leader = getTagUserList(props.modelValue)
@@ -235,6 +235,7 @@ watch(
   },
   {
     immediate: true,
+    deep: true,
   }
 )
 </script>

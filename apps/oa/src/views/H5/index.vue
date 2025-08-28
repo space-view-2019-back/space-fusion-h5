@@ -18,7 +18,7 @@
         @on-before-mount="openConferenceDetails"
         confirmDialogWidth="90%"
         :planType="planType"
-        :FormComponent="planTypeComponent"
+        :formComponent="planTypeComponent"
         ref="currentComponentRef"
       />
     </div>
@@ -166,11 +166,12 @@ const templateType = ref(-1)
 
 // 模板类型组件映射 科研计划管理项目
 const planTypeComponentMap = ref<Record<string, any>>({
-  '3': ContractForm,
-  '4': YearForm,
-  '5': MonthlyForm,
-  '6': CapacityConstructForm,
-  '7': DepartmentForm,
+  CONTRACT: ContractForm,
+  ANNUAL: YearForm,
+  MONTHLY: MonthlyForm,
+  AEROSPACE: CapacityConstructForm,
+  // CREATE: CreateForm,
+  DEPARTMENT: DepartmentForm,
 })
 
 const planType = ref('1')
@@ -230,7 +231,7 @@ const handleDetail = async (processId: string) => {
         currentComponent.value = ContractDialog
         // 设置Form组件
         planTypeComponent.value =
-          planTypeComponentMap.value[res.info.templateType]
+          planTypeComponentMap.value[res.info.obj.planType]
 
         planType.value =
           PlanTypeNode[res.info.obj.planType as keyof typeof PlanTypeNode]

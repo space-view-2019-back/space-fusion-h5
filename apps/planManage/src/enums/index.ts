@@ -12,6 +12,7 @@ export enum PlanTypeNode {
   MONTHLY = '3', // 月度计划
   AEROSPACE = '4', // 宇航能力建设计划
   DEPARTMENT = '5', // 部门管理专用
+  PERSON = '6', // 个人计划
 }
 
 export const ProcessStatusLabel = {

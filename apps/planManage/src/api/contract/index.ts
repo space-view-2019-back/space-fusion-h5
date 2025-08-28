@@ -168,3 +168,14 @@ export const getAnnualNodeListApi = () => {
     {}
   )
 }
+
+// 删除计划
+export const deletePlanApi = (data: {
+  dataId: number | string
+  nodeVos?: any[]
+}) => {
+  return request.postJson(
+    `/space-fusion-production-planning/assessment-plans/remove`,
+    data
+  )
+}

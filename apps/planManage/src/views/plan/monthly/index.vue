@@ -10,7 +10,8 @@
 </template>
 
 <script setup lang="ts">
-import { getAnnualNodeListApi } from '@planManage/api/contract/index'
+import { getPlanSelectList } from '@planManage/api/contract/index'
+import { useBaseStore } from '@planManage/store'
 import { useElementSize } from '@vueuse/core'
 
 import { onMounted, ref } from 'vue'
@@ -18,11 +19,11 @@ import { onMounted, ref } from 'vue'
 import Search from './components/Search.vue'
 import Table from './components/Table.vue'
 
-// 获取合同节点
+const Base = useBaseStore()
+// 获取年度计划节点
 const getContractNode = async () => {
-  const res = await getAnnualNodeListApi()
-  console.log(res, '---res----')
-  // Base.setParentNodeList(res.info)
+  const res = await getPlanSelectList('ANNUAL')
+  Base.setParentNodeList(res.info)
 }
 
 const searchRef = ref<HTMLElement>()

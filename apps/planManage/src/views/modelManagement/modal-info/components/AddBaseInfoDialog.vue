@@ -30,7 +30,7 @@
       >
         <div class="mt-[12px]">
           <div
-            class="mb-[16px] flex items-center border-b border-(--border-dark) pb-[52px] font-bold text-(--text-primary)"
+            class="mt-[38px] mb-[16px] flex items-center border-b border-(--border-dark) pb-[22px] font-bold text-(--text-primary)"
           >
             <span
               class="mr-[8px] h-[8px] w-[8px] rounded-full bg-(--primary-color)"
@@ -103,24 +103,13 @@
               v-model="form.useAccount"
               showType="dialog"
               prop="useAccount"
-              form-type=""
-              label="责任人"
-              :options="Base.userSelect"
-              placeholder="请选择责任人"
-              :user-nickname-map="Base.userNicknameMap"
+              form-type="input"
+              label="用户名"
+              placeholder="请输入用户名"
               label-position="top"
               required
               :inputFullWidth="true"
-            >
-              <UserSelectSearch
-                v-model="form.useAccount"
-                :options="Base.userSelect"
-                user-dialog-title="责任人"
-                :Base="Base"
-                :inputFull="true"
-                :left-border-radius="true"
-              />
-            </CustomFormItem>
+            ></CustomFormItem>
 
             <CustomFormItem
               v-model="form.projectUserId"
@@ -402,6 +391,7 @@ const deleteConfirm = async () => {
       width: 129px !important;
       margin-right: 0 !important;
       background-color: var(--primary-color) !important;
+      color: #fff !important;
 
       &.el-button--danger {
         background-color: #f56c6c !important;
@@ -503,11 +493,11 @@ const deleteConfirm = async () => {
 
     .el-button {
       &:hover {
-        background-color: #3375b9 !important;
+        background-color: #3f9efd !important;
       }
       &.el-button--danger {
         &:hover {
-          background-color: #b25252 !important;
+          background-color: #f89898 !important;
         }
       }
     }

@@ -1,6 +1,6 @@
+// sort-imports-ignore
 import { autoAnimatePlugin } from '@formkit/auto-animate/vue'
 import setupPlugins from '@planManage/plugins'
-import '@planManage/styles/index.scss'
 import 'animate.css'
 import 'element-plus/theme-chalk/dark/css-vars.css'
 import 'element-plus/theme-chalk/display.css'
@@ -11,6 +11,8 @@ import 'vxe-table/lib/style.css'
 import { createApp } from 'vue'
 
 import '@monorepo/styles'
+import '@planManage/styles/index.scss'
+
 import IconsPlugin from '@monorepo/svgIcon'
 
 import App from './App.vue'

@@ -2,10 +2,14 @@
   <div>
     <BaseDialog
       v-model:visible="_visible"
-      :showFullScreen="true"
-      :isFullScreen="false"
+      :showFullScreen="appStore.isMobile ? false : true"
+      :isFullScreen="appStore.isMobile ? true : false"
       destroy-on-close
-      customClass="classify-dialog"
+      :customClass="
+        appStore.isMobile
+          ? 'classify-dialog-mobile classify-dialog'
+          : 'classify-dialog'
+      "
       @confirm="handConfirm"
     >
       <template #right-header>
@@ -368,6 +372,12 @@ const save = () => {
   &.custom-dialog-full-screen {
     .el-dialog {
       border-radius: 0 !important;
+    }
+  }
+
+  &.classify-dialog-mobile {
+    .right-container {
+      padding: 10px 20px !important;
     }
   }
 }

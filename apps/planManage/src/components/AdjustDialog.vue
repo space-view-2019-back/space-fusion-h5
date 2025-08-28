@@ -2,10 +2,14 @@
   <div>
     <BaseDialog
       v-model:visible="_visible"
-      :showFullScreen="true"
-      :isFullScreen="false"
+      :showFullScreen="appStore.isMobile ? false : true"
+      :isFullScreen="appStore.isMobile ? true : false"
       destroy-on-close
-      customClass="classify-dialog"
+      :customClass="
+        appStore.isMobile
+          ? 'classify-dialog-mobile classify-dialog'
+          : 'classify-dialog'
+      "
       @confirm="handleSubmit"
     >
       <template #right-header>
@@ -13,18 +17,26 @@
           <div class="text-xl font-bold text-(--text-primary)">调整</div>
         </div>
       </template>
-      <div class="mt-[12px] h-[calc(100%-20px)]" ref="container">
+      <div
+        class="mt-[12px] h-[calc(100%-20px)] overflow-y-auto"
+        ref="container"
+      >
         <div class="flex items-center justify-between">
           <Form
             ref="formRef"
             :model="form"
             :rules="rules"
-            label-width="200px"
+            label-width="300px"
             label-position="left"
             v-auto-animate
-            :autoItemWidth="true"
             require-asterisk-position="left"
             class="h-full w-full pb-[30px] pl-[20px]"
+            :autoItemWidth="true"
+            :scrollToError="true"
+            :scroll-into-view-options="{
+              block: 'center',
+              behavior: 'smooth',
+            }"
           >
             <CustomFormItem
               v-model="form.startDate"
@@ -57,6 +69,7 @@
             />
 
             <CustomFormItem
+              v-if="!appStore.isMobile"
               v-model="form.description"
               showType="dialog"
               prop="description"
@@ -74,6 +87,65 @@
                 v-model="form.description"
               />
             </CustomFormItem>
+
+            <CustomFormItem
+              v-if="appStore.isMobile"
+              v-model="form.description"
+              showType="dialog"
+              prop="description"
+              form-type="input"
+              type="textarea"
+              label-position="top"
+              :autosize="{ minRows: 1, maxRows: 12 }"
+              label="备注"
+              placeholder="备注"
+              :inputFullWidth="true"
+              required
+            ></CustomFormItem>
+
+            <template
+              v-for="item in ProcessInfo.processNodeList"
+              :key="item.id"
+            >
+              <CustomFormItem
+                v-model="form.description"
+                showType="dialog"
+                prop="approveId"
+                form-type=""
+                :label="item.nodeName"
+                :options="Base.userSelect"
+                placeholder="请选择完成校对人"
+                :user-nickname-map="Base.userNicknameMap"
+                :isMobile="appStore.isMobile"
+                label-position="top"
+                v-if="
+                  item.nodeType == NodeType.APPROVER_SINGLE ||
+                  item.nodeType == NodeType.APPROVER_MULTIPLE
+                "
+                :rules="
+                  item.required
+                    ? [
+                        {
+                          required: true,
+                          message: '请选择',
+                          validator: getValidator(item),
+                        },
+                      ]
+                    : []
+                "
+                required
+                :inputFullWidth="true"
+              >
+                <UserSelectSearch
+                  v-model="item.userId"
+                  :options="Base.userSelect"
+                  :user-dialog-title="item.nodeName"
+                  :Base="Base"
+                  :inputFull="true"
+                  :left-border-radius="true"
+                />
+              </CustomFormItem>
+            </template>
           </Form>
         </div>
       </div>
@@ -86,14 +158,14 @@
       title="提交"
       description=" "
       submit-text="确认"
-      width="30%"
+      :width="appStore.isMobile ? '90%' : '30%'"
     >
       <div>
         <ExamineProcess
           :templateList="ProcessInfo.processNodeList"
           :visible="true"
           class="dialog-examine-process"
-          :User="userStore"
+          :user="userStore"
           :isMobile="false"
           @cancel="visibleExamineProcess = false"
           @confirm="confirm"
@@ -107,8 +179,10 @@
 <script setup lang="ts">
 import { planAdjustApi } from '@planManage/api/contract'
 import { getProcessNodeApi } from '@planManage/api/contract'
+import { GetTemplateConfigRES } from '@planManage/api/contract/types'
+import { NodeType } from '@planManage/enums/index'
 import { useUserStore } from '@planManage/store'
-import { useAppStore, useThemeStore } from '@planManage/store'
+import { useAppStore, useBaseStore, useThemeStore } from '@planManage/store'
 import eventbus from '@planManage/utils/eventbus'
 
 import { defineEmits, onBeforeUnmount, onMounted, ref, watch } from 'vue'
@@ -122,12 +196,14 @@ import {
   Dialog,
   ExamineProcess,
   Form,
+  UserSelectSearch,
   Vditor,
 } from '@monorepo/ui'
 
 const container = ref<HTMLDivElement>()
 const themeStore = useThemeStore()
 const appStore = useAppStore()
+const Base = useBaseStore()
 
 const props = withDefaults(
   defineProps<{
@@ -181,7 +257,7 @@ const rules = ref({
   description: [{ required: true, message: '请输入备注', trigger: 'blur' }],
 })
 
-const ProcessInfo = ref({
+const ProcessInfo = ref<any>({
   processNodeList: [],
 })
 
@@ -190,10 +266,37 @@ const getProcessNode = async () => {
   const res = await getProcessNodeApi({
     templateType: '3',
     systemId: appStore.systemId,
-    subTemplateType: `3${props.planType}2`,
+    subTemplateType: `3${props.planType}3`,
   })
+
   // @ts-ignore
-  ProcessInfo.value.processNodeList = res.info
+  ProcessInfo.value.processNodeList = res.info.map((i) => {
+    if (i.nodeType == NodeType.APPROVER_MULTIPLE) {
+      return {
+        ...i,
+        userId: i.handleInfos.map((i: any) => i.id),
+      }
+    }
+
+    return {
+      ...i,
+      userId: i.handleInfos[0].id,
+    }
+  })
+}
+
+const getValidator = (item: GetTemplateConfigRES) => {
+  return (rule: unknown, value: unknown, callback: (error?: Error) => void) => {
+    // @ts-ignore
+    if (
+      (Array.isArray(item.userId) && item.userId?.length) ||
+      (!Array.isArray(item.userId) && item.userId)
+    ) {
+      callback()
+    } else {
+      callback(new Error('请选择'))
+    }
+  }
 }
 
 const loading = ref(false)
@@ -224,6 +327,32 @@ const formRef = ref<FormInstance>()
 const handleSubmit = () => {
   formRef.value?.validate((valid: any) => {
     if (valid) {
+      ProcessInfo.value.processNodeList = ProcessInfo.value.processNodeList.map(
+        (i: any) => {
+          if (Array.isArray(i.userId)) {
+            return {
+              ...i,
+              handleInfos: i.userId
+                .map((i: any) => {
+                  return Base.userMap[i]
+                })
+                .map((i: any) => ({
+                  ...i,
+                  id: i.value,
+                })),
+            }
+          }
+
+          return {
+            ...i,
+            handleInfos: [Base.userMap[i.userId]].map((i) => ({
+              ...i,
+              id: i.value,
+            })),
+          }
+        }
+      )
+
       visibleExamineProcess.value = true
     }
   })
@@ -234,7 +363,9 @@ onMounted(() => {
     _visible.value = true
     form.value.id = row.id
     form.value.processId = row.processId
-    getProcessNode()
+    setTimeout(() => {
+      getProcessNode()
+    }, 30)
   })
 })
 
@@ -296,6 +427,12 @@ const uploadFileApi = (file: File) => {
       border-radius: 0 !important;
     }
   }
+
+  &.classify-dialog-mobile {
+    .right-container {
+      padding: 10px 20px !important;
+    }
+  }
 }
 
 :deep(.vxe-table--scroll-x-handle) {
@@ -329,5 +466,9 @@ const uploadFileApi = (file: File) => {
   .vxe-table--scroll-y-virtual {
     display: none;
   }
+}
+
+:deep(.el-form-item__label) {
+  padding-bottom: 0px !important;
 }
 </style>

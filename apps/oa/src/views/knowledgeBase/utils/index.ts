@@ -1,4 +1,4 @@
-import { downloadRegDatasetFile } from '@/api/reg-dataset'
+import { downloadRegDatasetFile } from '@oa/api/reg-dataset'
 
 export function getRelativeDay(inputTime: any) {
   // 处理不同格式的输入时间

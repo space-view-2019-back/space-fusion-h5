@@ -2,15 +2,23 @@
   <div class="list" ref="tableRef">
     <vxe-table
       :align="allAlign"
-      border="inner"
       :data="tableData"
       :height="height"
       :loading="loading"
-      ref="modelInfoTable"
+      ref="Table"
       :row-config="{ isHover: true }"
+      :auto-resize="false"
+      :scroll-y="{ enabled: true, gt: 0 }"
       show-overflow
+      border="none"
     >
-      <vxe-column type="seq" width="50" title="序号" />
+      <vxe-column type="seq" width="50" title="序号" fixed="left" />
+      <vxe-column
+        field="planContent"
+        title="计划内容"
+        min-width="300"
+        fixed="left"
+      />
 
       <vxe-column field="modelName" title="所属型号" min-width="120">
         <template #default="{ row }">
@@ -18,23 +26,21 @@
             class="flex items-center justify-center"
             v-if="Base && Base.modelListMap"
           >
-            <Tag type="success" size="small" class="model-code">
+            <CustomTag customType="success" :padding="10">
               {{ Base.modelListMap[row.modelId] }}
-            </Tag>
+            </CustomTag>
           </div>
         </template>
       </vxe-column>
-      <vxe-column field="planContent" title="计划内容" min-width="500" />
       <vxe-column title="完成形式" field="completionFormat" min-width="100">
         <template #default="{ row }">
           <div class="flex items-center justify-center">
-            <Tag
-              :type="getCompletionFormatTag(row.completionFormat).type"
-              effect="plain"
-              size="small"
+            <CustomTag
+              :padding="10"
+              :customType="getCompletionFormatTag(row.completionFormat).type"
             >
               {{ row.completionFormat }}
-            </Tag>
+            </CustomTag>
           </div>
         </template>
       </vxe-column>
@@ -95,12 +101,40 @@
         </template>
       </vxe-column>
 
-      <vxe-column field="status" title="计划状态" width="100">
+      <vxe-column field="startDate" sortable title="计划开始时间" width="140" />
+
+      <vxe-column
+        field="endDate"
+        title="计划结束时间"
+        width="140"
+        fixed="right"
+      />
+
+      <vxe-column field="completeStartDate" title="完成开始时间" width="140">
+        <template #default="{ row }">
+          <div class="flex items-center justify-center">
+            <div>
+              {{ row.completeStartDate || '-' }}
+            </div>
+          </div>
+        </template>
+      </vxe-column>
+      <vxe-column field="completeEndDate" title="完成结束时间" width="140">
+        <template #default="{ row }">
+          <div class="flex items-center justify-center">
+            <div>
+              {{ row.completeEndDate || '-' }}
+            </div>
+          </div>
+        </template>
+      </vxe-column>
+
+      <vxe-column field="status" title="计划状态" width="100" fixed="right">
         <template #default="scope">
           <div class="flex items-center justify-center">
-            <Tag
-              size="small"
-              :type="
+            <CustomTag
+              :padding="10"
+              :customType="
                 CompletionFormatTag[scope.row.status as keyof CompletionFormat]
                   .type
               "
@@ -109,17 +143,10 @@
                 CompletionFormatTag[scope.row.status as keyof CompletionFormat]
                   .text
               }}
-            </Tag>
+            </CustomTag>
           </div>
         </template>
       </vxe-column>
-      <vxe-column field="startDate" sortable title="计划开始时间" width="140" />
-      <vxe-column
-        field="endDate"
-        title="计划结束时间"
-        width="140"
-        fixed="right"
-      />
 
       <vxe-column
         field="processType"
@@ -129,7 +156,11 @@
       >
         <template #default="{ row }">
           <div class="flex items-center justify-center">
-            <Tag effect="plain" size="small">
+            <Tag
+              effect="plain"
+              size="small"
+              :type="ProcessTypeTag(row.processType).type"
+            >
               {{
                 ProcessTypeMap[
                   row.processType as keyof typeof ProcessTypeMap
@@ -148,26 +179,26 @@
       >
         <template #default="{ row }">
           <div class="flex items-center justify-center">
-            <Tag
-              :type="getProcessStatusTag(row.processStatus).type"
-              effect="plain"
-              size="small"
+            <CustomTag
+              :padding="10"
+              :customType="getProcessStatusTag(row.processStatus).type"
             >
               {{ getProcessStatusTag(row.processStatus).name }}
-            </Tag>
+            </CustomTag>
           </div>
         </template>
       </vxe-column>
 
-      <vxe-column field="operate" title="操作" width="260" fixed="right">
+      <vxe-column field="operate" title="操作" width="320" fixed="right">
         <template #default="{ row }">
           <div>
             <Button
               v-if="isOperateRow(row)"
-              type="success"
-              link
               size="small"
+              type="primary"
+              class="!border-(--color-success-9) !bg-(--color-success) !p-[5px] !text-[#fff]"
               @click="showComplete(row)"
+              v-auth="['完成', route]"
             >
               完成
             </Button>
@@ -176,28 +207,52 @@
               type="warning"
               link
               size="small"
+              class="!border-(--border-dark) !p-[5px] !text-(--text-regular)"
+              color="var(--bg-page)"
               @click="showAdjust(row)"
+              v-auth="['调整', route]"
             >
               调整
             </Button>
             <Button
               v-if="row.processId"
+              size="small"
               type="warning"
-              link
+              class="!border-(--color-warning-9) !bg-(--color-warning) !p-[5px] !text-(--info-color)"
               @click="showProcess(row)"
             >
               审批详情
             </Button>
-            <Button type="primary" link @click="showInfo(row)" size="small">
+            <Button
+              size="small"
+              type="primary"
+              class="!p-[5px]"
+              @click="showInfo(row)"
+              v-auth="['添加编辑', route]"
+            >
               详情
             </Button>
             <Button
-              type="primary"
+              type="warning"
               link
-              @click="showUploadList(row)"
               size="small"
+              class="!border-(--border-dark) !p-[5px] !text-(--text-regular)"
+              color="var(--bg-page)"
+              @click="showUploadList(row)"
+              v-auth="['附件', route]"
             >
               附件
+            </Button>
+
+            <Button
+              type="danger"
+              size="small"
+              @click="deletePlan(row)"
+              class="!px-[7px]"
+              v-if="row.processStatus != ProcessStatus.IN_PROGRESS"
+              v-auth="['删除', route]"
+            >
+              删除
             </Button>
           </div>
         </template>
@@ -207,31 +262,41 @@
     <!-- 完成 -->
     <CompleteDialog
       v-model:visible="showCompleteDialog"
-      :planType="PlanTypeNode.CONTRACT"
+      :planType="PlanTypeNode.ANNUAL"
       @refresh="getTableData"
     />
 
     <!-- 调整 -->
     <AdjustDialog
       v-model:visible="showAdjustDialog"
-      :planType="PlanTypeNode.CONTRACT"
+      :planType="PlanTypeNode.ANNUAL"
       @refresh="getTableData"
     />
 
     <!-- 文件列表 -->
     <UploadList
       v-model:visible="showUploadListDialog"
-      :planType="PlanTypeNode.CONTRACT"
+      :planType="PlanTypeNode.ANNUAL"
     />
 
     <!-- 年度计划 -->
     <ContractDialog
       v-model:visible="showContractDialog"
       showType="add"
-      :FormComponent="YearForm"
+      :formComponent="YearForm"
       :planType="PlanTypeNode.ANNUAL"
       @apply-node-success="getTableData"
       @refresh-model-list="getTableData"
+    />
+
+    <ConfirmDialog
+      v-model:visible="deleteDialogVisible"
+      :confirm-text="`确定`"
+      :title="`确定删除【${deleteData?.planContent}】吗？`"
+      :confirm-type="`danger`"
+      @confirm="deleteConfirm"
+      :loading="deleteLoading"
+      append-to-body
     />
   </div>
 </template>
@@ -239,7 +304,11 @@
 <script lang="ts" setup>
 import { getSendDetailApi } from '@oa/api/space-cloud-office-platform/documentManage'
 import { getPlanListApi, GetPlanListApiData } from '@planManage/api/contract'
+import { Record as PlanRecord } from '@planManage/api/contract/types'
+import AdjustDialog from '@planManage/components/AdjustDialog.vue'
 import CompleteDialog from '@planManage/components/CompleteDialog.vue'
+import CustomTag from '@planManage/components/CustomTag.vue'
+import UploadList from '@planManage/components/UploadList.vue'
 import {
   CompletionFormat,
   CompletionFormatTag,
@@ -248,19 +317,24 @@ import {
   PlanTypeNode,
   ProcessStatus,
   ProcessTypeMap,
+  ProcessTypeTag,
 } from '@planManage/enums'
 import { getProcessStatusTag, getTagUserList } from '@planManage/hooks'
-import { useBaseStore } from '@planManage/store'
+import { useAppStore, useBaseStore } from '@planManage/store'
 import EventBus from '@planManage/utils/eventbus'
 import eventbus from '@planManage/utils/eventbus'
 import ContractDialog from '@planManage/views/plan/contract/components/ContractDialog.vue'
+import { useDeletePlan } from '@planManage/views/plan/hooks/index'
 import { useElementSize } from '@vueuse/core'
+import { debounce } from 'lodash-es'
 import { VxeTablePropTypes } from 'vxe-table'
 import { VxeTableInstance } from 'vxe-table'
 
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
-import { Button, Tag } from '@monorepo/ui'
+import { useRoute } from 'vue-router'
+
+import { Button, ConfirmDialog, Tag } from '@monorepo/ui'
 
 import YearForm from './YearForm.vue'
 
@@ -273,16 +347,7 @@ const showContractDialog = ref(false)
 const showAdjustDialog = ref(false)
 const showUploadListDialog = ref(false)
 const Base = useBaseStore()
-
-interface RowVO {
-  id: number
-  code: string
-  name: string
-  numb: string
-  age: number
-  area: string
-  applyInfoList: any
-}
+const route = useRoute()
 
 /**
  * 表格对齐方式
@@ -292,27 +357,43 @@ const allAlign = ref<VxeTablePropTypes.Align>('center')
 /**
  * 表格
  */
-const modelInfoTable = ref<VxeTableInstance>()
+const Table = ref<VxeTableInstance>()
+const appStore = useAppStore()
+watch(
+  [() => appStore.containerSize.width],
+  debounce(() => {
+    Table.value?.recalculate(true)
+  }, 100)
+)
 
 /**
  * 表格数据
  */
-const tableData = ref<any[]>([])
-EventBus.$on('modelList', async (data: RowVO[]) => {
+const tableData = ref<PlanRecord[]>([])
+EventBus.$on('modelList', async (data: PlanRecord[]) => {
   tableData.value = data
 })
 
 const getTableData = async () => {
+  loading.value = true
   const res = await getPlanListApi(searchModel.value)
 
   if (res.status) {
-    tableData.value = res.info.records as any[]
+    tableData.value = res.info.records
   } else {
     tableData.value = []
   }
+  loading.value = false
 }
 
-const showInfo = (row: any) => {
+let timer: any = null
+onMounted(() => {
+  timer = setInterval(() => {
+    getTableData()
+  }, 1000 * 10)
+})
+
+const showInfo = (row: PlanRecord) => {
   eventbus.$emit('showInfoDialog', {
     ...row,
     disabled:
@@ -321,21 +402,22 @@ const showInfo = (row: any) => {
   })
 }
 
-const showComplete = (row: any) => {
+const showComplete = (row: PlanRecord) => {
   showCompleteDialog.value = true
   eventbus.$emit('showCompleteDialog', row)
 }
 
-const showAdjust = (row: any) => {
+const showAdjust = (row: PlanRecord) => {
   showAdjustDialog.value = true
   eventbus.$emit('showAdjustDialog', row)
 }
 
-const showProcess = async (row: any) => {
+const showProcess = async (row: PlanRecord) => {
   const res = await getSendDetailApi(row.processId)
   eventbus.$emit('showExamineProcess', {
     ...res.info,
     processId: row.processId,
+    processStatus: row.processStatus,
   })
 }
 
@@ -343,13 +425,6 @@ const searchModel = ref<GetPlanListApiData>({})
 EventBus.$on('searchModel', (data: GetPlanListApiData) => {
   searchModel.value = data
   getTableData()
-})
-
-let timer: any = null
-onMounted(() => {
-  timer = setInterval(() => {
-    getTableData()
-  }, 1000 * 60)
 })
 
 onBeforeUnmount(() => {
@@ -386,6 +461,23 @@ const isOperateRow = (row: any): boolean => {
 const showUploadList = (row: any) => {
   eventbus.$emit('showUploadList', row)
 }
+
+onMounted(() => {
+  if (Base.previewPlan.obj) {
+    eventbus.$emit('showExamineProcess', Base.previewPlan)
+    setTimeout(() => {
+      Base.setPreviewPlan({})
+    }, 100)
+  }
+})
+
+const {
+  deleteDialogVisible,
+  deleteData,
+  deleteLoading,
+  deletePlan,
+  deleteConfirm,
+} = useDeletePlan(PlanTypeNode.ANNUAL, getTableData)
 </script>
 
 <style scoped lang="scss">
@@ -424,6 +516,10 @@ const showUploadList = (row: any) => {
   }
   .vxe-table--scroll-y-virtual {
     display: none;
+  }
+
+  .vxe-table--body-wrapper {
+    color: var(--text-primary);
   }
 }
 

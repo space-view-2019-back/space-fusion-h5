@@ -146,6 +146,7 @@ export interface SaveInfoApiData {
   planLevel: string
   nodeVos: NodeVo[]
   processType: string
+  processStatus: any
 }
 
 export enum TemplateType {
@@ -162,6 +163,7 @@ export enum TemplateTypeQuery {
   MONTHLY = 'MONTHLY', // 月度节点
   AEROSPACE = 'AEROSPACE', // 宇航能力建设计计划
   DEPARTMENT = 'DEPARTMENT', // 部门管理专用
+  PERSON = 'PERSON', // 个人计划
 }
 
 export enum SubTemplateType {
@@ -189,6 +191,7 @@ export interface GetTemplateConfigRES {
   required: boolean
   handleInfos: HandleInfo[]
   leader: string // 添加leader属性
+  userId: string | string[] // 绑定的值
 }
 
 export interface Record {
@@ -215,6 +218,8 @@ export interface Record {
   processId: string
   lock: boolean
   processLock: boolean
+  processStatus: number
+  dataLock: boolean
 }
 
 export interface GetPlanListApiRES {

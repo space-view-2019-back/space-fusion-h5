@@ -41,7 +41,7 @@
           <UserSelectSearch
             v-model="form.userId"
             :options="Profile.userSelect"
-            :Base="{ ...Profile, userListAllMap: Profile.userNicknameMap }"
+            :Base="Profile"
             :userDialogTitle="`员工`"
             :inputFull="true"
             :leftBorderRadius="true"

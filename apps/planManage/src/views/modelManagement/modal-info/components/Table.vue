@@ -19,8 +19,9 @@
         </template>
       </vxe-column>
       <vxe-column field="name" title="型号名称" />
-      <vxe-column field="type" title="型号类别" />
-      <vxe-column field="useAccount" title="项目负责人">
+      <vxe-column field="type" title="型号类别" width="100" />
+      <vxe-column field="useAccount" title="用户名" />
+      <vxe-column field="useAccount" title="项目负责人" width="120">
         <template #default="{ row }">
           <div class="flex items-center justify-center">
             <div
@@ -34,7 +35,7 @@
           </div>
         </template>
       </vxe-column>
-      <vxe-column field="projectUserId" title="项目经理">
+      <vxe-column field="projectUserId" title="项目经理" width="120">
         <template #default="{ row }">
           <div class="flex items-center justify-center">
             <div
@@ -48,11 +49,11 @@
           </div>
         </template>
       </vxe-column>
-      <vxe-column field="satelliteCount" title="卫星数量" sortable />
-      <vxe-column field="spaceWeight" title="空间重量(kg)" sortable />
-      <vxe-column field="runDate" title="启动日期" />
-      <vxe-column field="outFactoryDate" title="出厂日期" />
-      <vxe-column field="5" title="操作">
+      <vxe-column field="satelliteCount" title="卫星数量" sortable width="100" />
+      <vxe-column field="spaceWeight" title="空间重量(kg)" sortable width="140" />
+      <vxe-column field="runDate" title="启动日期" width="120" />
+      <vxe-column field="outFactoryDate" title="出厂日期" width="120" />
+      <vxe-column field="operation" title="操作" width="120">
         <template #default="{ row }">
           <div class="flex items-center justify-center">
             <Button
@@ -60,6 +61,7 @@
               size="small"
               @click="showInfo(row)"
               class="!px-[7px]"
+              v-auth="['添加编辑', route]"
             >
               编辑
             </Button>
@@ -68,6 +70,7 @@
               size="small"
               @click="deleteRow(row)"
               class="!px-[7px]"
+              v-auth="['删除', route]"
             >
               删除
             </Button>
@@ -105,6 +108,8 @@ import { VxeTableInstance, VxeToolbarInstance } from 'vxe-table'
 
 import { onBeforeUnmount, ref } from 'vue'
 
+import { useRoute } from 'vue-router'
+
 import {
   Button,
   Cascader,
@@ -120,6 +125,7 @@ import {
   UserSelect,
 } from '@monorepo/ui'
 
+const route = useRoute()
 const emit = defineEmits(['showInfo'])
 const tableRef = ref<HTMLElement>()
 const { height } = useElementSize(tableRef)

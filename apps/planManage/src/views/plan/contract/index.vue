@@ -19,7 +19,7 @@ import Table from './components/Table.vue'
 
 const searchRef = ref<HTMLElement>()
 // 监听Search高度
-const { height, width } = useElementSize(searchRef)
+const { height } = useElementSize(searchRef)
 </script>
 
 <style scoped lang="scss"></style>
