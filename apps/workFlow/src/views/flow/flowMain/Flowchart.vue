@@ -663,7 +663,7 @@ const resetSortable = () => {
 const gotoNode = () => {
   if (!workFlowStore.gotoFlowInfo?.processId) return
   const targetElement = document.querySelector(
-    `.list-group .list-group-item-${String(workFlowStore.gotoFlowInfo?.reqId)}`
+    `.list-group-item-${String(workFlowStore.gotoFlowInfo?.reqId)}`
   )
   if (targetElement) {
     targetElement.scrollIntoView({ behavior: 'smooth' })
