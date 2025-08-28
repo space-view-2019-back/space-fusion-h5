@@ -317,7 +317,7 @@ import dayjs from 'dayjs'
 
 import { computed, PropType, ref } from 'vue'
 
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
 
 import { getNodeListApi, joinNodeApi } from '@/api/node'
 import { getProcessById, getProcessTimeApi } from '@/api/process'
@@ -562,7 +562,13 @@ async function setProcessInfo(processId: string) {
 }
 
 function delCard() {
-  eventbus.$emit('delCard', props.data)
+  ElMessageBox.confirm('确定删除该节点吗？', '提示', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'warning',
+  }).then(() => {
+    eventbus.$emit('delCard', props.data)
+  })
 }
 
 /**
@@ -796,13 +802,13 @@ function cardToBranch() {
   z-index: 9;
   display: none;
   padding: 10px;
-  background-color: #fff;
+  background-color: var(--fill-dark);
   border-radius: 8px;
   box-shadow: 0 4px 16px 0 rgb(0 0 0 / 7.5%);
 
   .el-button {
     width: 74px;
-    height: 42px;
+    height: 56px;
     padding: 0;
     margin: 0;
     border: none;
@@ -811,8 +817,8 @@ function cardToBranch() {
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: space-around;
-      height: 42px;
+      justify-content: center;
+      gap: 8px;
 
       .svg-icon {
         font-size: 16px;
@@ -844,18 +850,18 @@ function cardToBranch() {
 }
 
 .un_start {
-  color: #333;
+  color: #222;
   background-color: #fff !important;
 }
 
 .start {
-  color: #333;
-  background-color: #ced9eb !important;
+  color: #222;
+  background-color: #6bc2fd !important;
 }
 
 .apply {
-  color: #333;
-  background-color: #b0e2be !important;
+  color: #222;
+  background-color: #97e2ac !important;
 }
 
 .complete {
@@ -864,7 +870,7 @@ function cardToBranch() {
 }
 
 .delay {
-  color: #333;
+  color: #fff;
   background-color: #b33f2e !important;
 }
 
@@ -874,12 +880,12 @@ function cardToBranch() {
 }
 
 .join {
-  color: #006755;
-  background-color: #b0e2be !important;
+  color: #222;
+  background-color: #97e2ac !important;
 }
 
 .no_access {
-  color: #333;
+  color: #222;
   background-color: #ccc !important;
 }
 

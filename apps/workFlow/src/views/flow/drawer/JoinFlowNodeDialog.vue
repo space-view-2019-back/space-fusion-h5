@@ -64,7 +64,7 @@
         <template #default="{ row }">
           <el-button
             link
-            style="color: #0c419a"
+            type="primary"
             @click="handleFlow(row)"
             :loading="row.handleLoading"
           >

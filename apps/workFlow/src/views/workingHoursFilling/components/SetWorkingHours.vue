@@ -320,13 +320,13 @@ import { WorkInputType } from '../enum/index'
 
 type PropsType = {
   userTargetTime: string
-  userId: string[]
+  userId: string
   dayDetailMap: any
   systemTime: string
 }
 const props = withDefaults(defineProps<PropsType>(), {
   userTargetTime: DateUtils.formatByDefault(new Date()).split(' ')[0],
-  userId: () => [],
+  userId: '',
   systemTime: '',
   dayDetailMap: () => ({}),
 })
@@ -370,11 +370,11 @@ const changeShowInput = () => {
 }
 
 const showInputFun = () => {
-  if (props.userId && props.userId.includes(User.id)) {
+  if (props.userId === User.userInfo!.userId) {
     showInput.value = true
     return
   }
-  if (props.userId && props.userId.length) {
+  if (props.userId) {
     showInput.value = false
     return
   }
@@ -404,7 +404,7 @@ const addLoading = ref(false)
 const addProcessRef = ref<FormInstance>()
 const addWorkTimeAddStyleRecord = () => {
   if (!addProcessRef.value) return
-  addProcessRef.value.validate(async (valid) => {
+  addProcessRef.value.validate(async (valid: boolean) => {
     if (valid) {
       addLoading.value = true
       try {
@@ -424,7 +424,6 @@ const addWorkTimeAddStyleRecord = () => {
       addLoading.value = false
     } else {
       console.log('error submit!')
-      return false
     }
   })
 }
@@ -467,14 +466,18 @@ const getHours = (data: WorkTimeRecordDetail[]) => {
 
 const loading = ref(false)
 const getWorkTimeRecordDetail = async (type: 'update' | 'init') => {
+  if (!props.userTargetTime) return
   if (type === 'init') {
     loading.value = true
   }
-  const query = {
+  const query: any = {
     date: props.userTargetTime,
   }
   if (props.userId) {
-    query['userId'] = props.userId[props.userId.length - 1]
+    // @ts-ignore
+    query['userId'] = props.userId
+  } else {
+    query['userId'] = User.userInfo!.userId
   }
   const res = await workTimeRecordDetail(query)
   dayHours.value = 0
@@ -488,16 +491,18 @@ const getWorkTimeRecordDetail = async (type: 'update' | 'init') => {
 /**
  * 获取dd工时
  */
-const ddWorkTime = ref(0)
+const ddWorkTime = ref<any>(0)
 const getDDWorkingHours = async () => {
+  if (!props.userTargetTime) return
   const query = {
     date: props.userTargetTime,
-    userId: User.id,
+    userId: User.userInfo!.userId,
   }
-  if (props.userId && props.userId.length) {
-    query['userId'] = props.userId[props.userId.length - 1]
+  if (props.userId) {
+    query['userId'] = props.userId
   }
   const res = await getDingWorkTime(query)
+  // @ts-ignore
   if (res.info == -100) {
     // @ts-ignore
     ddWorkTime.value = res.msg
@@ -509,7 +514,7 @@ const getDDWorkingHours = async () => {
 watch([() => props.userTargetTime, () => props.userId], () => {
   getWorkTimeRecordDetail('init')
   getDDWorkingHours()
-  if (props.userId && !props.userId.includes(User.id)) {
+  if (props.userId && props.userId !== User.userInfo!.userId) {
     showInput.value = false
   }
 })
@@ -585,7 +590,7 @@ const delProcess = async () => {
 
 const goto = (row: any) => {
   workFlowStore.setGotoFlowInfo(row)
-  router.push('/system/flow')
+  router.push('/flow')
 }
 </script>
 

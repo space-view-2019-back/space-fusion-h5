@@ -190,7 +190,7 @@
 
       <div class="set-working-hours">
         <SetWorkingHours
-          :user-target-time="userTargetTime"
+          :user-target-time="userTargetTime || ''"
           :user-id="queryParams.user"
           @change="getWorkTimeRecordTotal"
           :day-detail-map="dayDetailMap"
@@ -245,9 +245,10 @@ import {
 } from '@/api/workingHoursFilling/index'
 import { DeptSelectListRES } from '@/api/workingHoursFilling/types'
 import { getTagUserList } from '@/hooks'
-import { useWorkingHours } from '@/store'
+import { useUserStore, useWorkingHours } from '@/store'
 import DateUtils from '@/utils/dateUtil'
 import EvenBus from '@/utils/eventbus'
+import eventbus from '@/utils/eventbus'
 import { useOptions } from '@/views/flow/hooks/useOptionsList'
 
 import Classification from './components/Classification.vue'
@@ -257,9 +258,19 @@ import UseSelect from './components/UseSelect.vue'
 import { week, WorkInputType } from './enum/index'
 
 const workingHoursStore = useWorkingHours()
+const User = useUserStore()
 workingHoursStore.setIsShowWorkingHours(true)
-const queryParams = ref<{ user: string[] }>({
-  user: [],
+const queryParams = ref<{ user: string }>({
+  user: '',
+})
+
+onMounted(() => {
+  eventbus.$on('selectUser', (value: string) => {
+    queryParams.value.user = value
+  })
+})
+onBeforeUnmount(() => {
+  eventbus.$off('selectUser')
 })
 
 const searchForm = ref<{
@@ -279,6 +290,7 @@ const showLeaderSelectFun = () => {
   showLeaderSelect.value = true
 }
 const handleLeaderConfirm = (value: string) => {
+  eventbus.$emit('selectUser', value)
   searchForm.value.leader = getTagUserList(value)
   leaderId.value = value
   showLeaderSelect.value = false
@@ -487,11 +499,11 @@ const getWorkTimeRecordTotal = async () => {
     String(currentMonth.value).length > 1
       ? currentMonth.value
       : `0${currentMonth.value}`
-  const query = {
+  const query: any = {
     date: `${currentYear.value}-${month}-01`,
   }
-  if (queryParams.value.user?.length) {
-    query['userId'] = queryParams.value.user[queryParams.value.user.length - 1]
+  if (!queryParams.value.user) {
+    query['userId'] = User.userInfo!.userId
   }
   calendarValue.value = new Date(query.date)
   // 获取当月的工时统计

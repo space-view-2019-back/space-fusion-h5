@@ -273,7 +273,7 @@ import dayjs from 'dayjs'
 
 import { computed, PropType, ref } from 'vue'
 
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
 
 import { getNodeListApi, joinNodeApi } from '@/api/node'
 import { getProcessById, getProcessTimeApi } from '@/api/process'
@@ -520,7 +520,17 @@ const isOnlyAccessNodeAndNotMilepost = computed(() => {
   }
 })
 
-function delCard() {
+const delCard = () => {
+  ElMessageBox.confirm('确定删除该节点吗？', '提示', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'warning',
+  }).then(() => {
+    confirmDelCard()
+  })
+}
+
+function confirmDelCard() {
   const group = props.branchData
   if (group.children.length > 1) {
     // 如果删除的是里程碑，直接删除
@@ -747,7 +757,8 @@ function addBranchOrCard(type: NodeOperateTypeEnum) {
 
   .el-button {
     width: 74px;
-    height: 42px;
+    height: 56px;
+
     padding: 0;
     margin: 0;
     border: none;
@@ -756,9 +767,8 @@ function addBranchOrCard(type: NodeOperateTypeEnum) {
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: space-around;
-      height: 42px;
-
+      justify-content: center;
+      gap: 8px;
       .svg-icon {
         font-size: 16px;
       }
@@ -809,12 +819,12 @@ function addBranchOrCard(type: NodeOperateTypeEnum) {
 
 .start {
   color: #333;
-  background-color: #ced9eb !important;
+  background-color: #6bc2fd !important;
 }
 
 .apply {
   color: #333;
-  background-color: #b0e2be !important;
+  background-color: #97e2ac !important;
 }
 
 .complete {
@@ -834,7 +844,7 @@ function addBranchOrCard(type: NodeOperateTypeEnum) {
 
 .join {
   color: #006755;
-  background-color: #b0e2be !important;
+  background-color: #97e2ac !important;
 }
 
 .no_access {

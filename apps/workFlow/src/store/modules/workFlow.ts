@@ -56,6 +56,7 @@ export const useWorkFlowStore = defineStore('workflow', () => {
   const nodeDelayList = ref<OptionType[]>([])
   const userList = ref<OptionType[]>([])
   const isDrawerOpen = ref(false)
+  const currentDrawerDataId = ref('')
   const userIdInfoMaps = ref<UserMap>({})
 
   // Getters
@@ -113,12 +114,14 @@ export const useWorkFlowStore = defineStore('workflow', () => {
   const setInitState = () => {
     if (currentFlow.value === 'flowMainData') {
       isDrawerOpen.value = false
+      currentDrawerDataId.value = ''
       perspectiveMode.value = true
       defaultConfig.value = null
       flowMainData.value = []
       endTime.value = ''
     } else {
       isDrawerOpen.value = false
+      currentDrawerDataId.value = ''
       defaultChildConfig.value = null
       flowChildData.value = []
       endTimeChild.value = ''
@@ -230,6 +233,13 @@ export const useWorkFlowStore = defineStore('workflow', () => {
 
   const setDrawerOpen = (value: boolean) => {
     isDrawerOpen.value = value
+    if (!value) {
+      currentDrawerDataId.value = ''
+    }
+  }
+
+  const setCurrentDrawerDataId = (value: string) => {
+    currentDrawerDataId.value = value
   }
 
   const setUserIdInfoMaps = (value: UserMap) => {
@@ -263,6 +273,7 @@ export const useWorkFlowStore = defineStore('workflow', () => {
     nodeDelayList,
     userList,
     isDrawerOpen,
+    currentDrawerDataId,
     userIdInfoMaps,
 
     // Getters
@@ -295,6 +306,7 @@ export const useWorkFlowStore = defineStore('workflow', () => {
     setNodeDelayList,
     setUserList,
     setDrawerOpen,
+    setCurrentDrawerDataId,
     setUserIdInfoMaps,
   }
 })

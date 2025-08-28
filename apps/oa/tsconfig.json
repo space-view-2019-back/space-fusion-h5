@@ -26,6 +26,7 @@
       "@monorepo/utils": ["../../utils/index.ts"],
       "@monorepo/svgIcon": ["../../packages/svgIcon/index.ts"],
       "@planManage/*": ["../planManage/src/*"],
+      "@workFlow/*": ["../workFlow/src/*"],
       "@oa/*": ["src/*"],
       "@common/*": ["../common/*"]
     },

@@ -117,7 +117,7 @@ export const getUserListV2 = (data: getUserListQuery) => {
  * 获取用户下拉列表
  */
 export const getUserSelectList = () => {
-  return axios.post<selectUserListRES[]>(
+  return axios.post<selectUserListRES>(
     `/space-fusion-basic/user/selectList`,
     {}
   )

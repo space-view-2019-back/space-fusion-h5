@@ -37,7 +37,6 @@
     :clear-icon="props.clearIcon"
     :suffix-icon="props.suffixIcon"
     :tag-type="props.tagType"
-    :validate-event="props.validateEvent"
     :item-height="props.itemHeight"
     @change="handleChange"
     @visible-change="handleVisibleChange"
@@ -71,7 +70,7 @@
 <script lang="ts" setup>
 import { Option } from 'element-plus/es/components/select-v2/src/select.types'
 
-import { Component, ref } from 'vue'
+import { Component, nextTick, ref } from 'vue'
 
 import { ElSelectV2 } from 'element-plus'
 
@@ -225,10 +224,6 @@ interface Props {
    * 标签类型
    */
   tagType?: 'success' | 'info' | 'warning' | 'danger' | 'primary'
-  /**
-   * 是否触发表单验证
-   */
-  validateEvent?: boolean
   /**
    * 单个选项的高度
    */

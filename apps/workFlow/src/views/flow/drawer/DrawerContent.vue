@@ -44,10 +44,10 @@
           <div class="square-inner flex">
             <div class="item">
               <div
-                class="absolute top-8 left-8 scale-90 text-red-500"
+                class="absolute top-8 left-4 scale-90 text-(--error-color)"
                 v-if="isOverFlow(nodeDetails.scheduledStartTime)"
               >
-                已超过流程结束时间！
+                已超过流程结束时间
               </div>
               <div>预计最早开始时间</div>
               <div
@@ -102,10 +102,10 @@
             </div>
             <div class="item">
               <div
-                class="absolute top-8 left-8 scale-90 text-red-500"
+                class="absolute top-8 left-4 scale-90 text-(--error-color)"
                 v-if="isOverFlow(nodeDetails.scheduledEndTime)"
               >
-                已超过流程结束时间！
+                已超过流程结束时间
               </div>
               <div>预计最早结束时间</div>
               <div
@@ -122,10 +122,10 @@
             </div>
             <div class="item">
               <div
-                class="absolute top-8 left-8 scale-90 text-red-500"
+                class="absolute top-8 left-4 scale-90 text-(--error-color)"
                 v-if="isOverFlow(nodeDetails.scheduledLastStartTime)"
               >
-                已超过流程结束时间！
+                已超过流程结束时间
               </div>
               <div>预计最晚开始时间</div>
               <div
@@ -173,10 +173,10 @@
             </div>
             <div class="item">
               <div
-                class="absolute top-8 left-8 scale-90 text-red-500"
+                class="absolute top-8 left-4 scale-90 text-(--error-color)"
                 v-if="isOverFlow(nodeDetails.scheduledLastEndTime)"
               >
-                已超过流程结束时间！
+                已超过流程结束时间
               </div>
               <div>预计最晚结束时间</div>
               <div
@@ -370,24 +370,25 @@
       </FormItem>
     </Form>
     <div style="text-align: right" class="status-btns" v-if="!getDisableEdit">
+      <!-- nodeStatus为3（驳回节点）或6（延迟节点）时，显示驳回或延迟按钮 -->
       <Button
         type="warning"
         @click="handleWarningStatus"
-        v-if="getWarningButtonText && getAuth"
+        v-if="nodeDetails.nodeStatus === StatusEnum.REJECT && getAuth"
       >
-        {{ getWarningButtonText }}
+        延迟节点
       </Button>
+      <!-- 节点状态不是1（未启动）和4（完成），显示重置节点按钮 -->
+      <Button type="danger" v-if="isResetNode" @click="resetNodeStatus">
+        重置节点
+      </Button>
+      <!-- 所有节点状态标识，1-确认，2-完成，3-确认，4-重置，5-完成，6-完成 -->
       <Button
         type="primary"
-        @click="handleNodeStatus(false)"
-        :loading="statusLoading"
-        v-if="getAuth"
+        @click="handleNodeStatus"
+        v-if="getAuth && nodeDetails.nodeStatus != StatusEnum.APPLY"
       >
         {{ getButtonText }}
-      </Button>
-      <!-- 重置节点 -->
-      <Button type="danger" v-if="isResetNode" @click="handleNodeStatus(true)">
-        重置节点
       </Button>
     </div>
     <NodeLogs
@@ -397,8 +398,8 @@
     />
   </div>
 
-  <!-- 驳回弹窗 -->
-  <el-dialog v-model="refuseDialogVisible" title="理由" width="380">
+  <!-- 驳回弹窗，因为驳回是把nodeStatus = StatusEnum.REJECT，后端不要这个设置了 -->
+  <!-- <el-dialog v-model="refuseDialogVisible" title="理由" width="380">
     <Input
       v-model="refuseText"
       placeholder="请输入驳回理由"
@@ -413,7 +414,7 @@
         </Button>
       </span>
     </template>
-  </el-dialog>
+  </el-dialog> -->
 
   <!-- 延迟弹窗 -->
   <el-dialog v-model="delayDialogVisible" width="380">
@@ -446,10 +447,33 @@
   >
     <span style="font-size: 14px">当前节点信息不是最新，请立即刷新后操作</span>
     <template #footer>
-      <span class="dialog-footer">
+      <div class="flex justify-end">
         <Button @click="updateProcess" type="primary">确定</Button>
-      </span>
+      </div>
     </template>
+  </el-dialog>
+
+  <!-- 提交流程确认 -->
+  <el-dialog
+    v-model="visibleExamineProcess"
+    modal
+    title="提交"
+    description=" "
+    submit-text="确认"
+    :width="appStore.isMobile ? '90%' : '30%'"
+    :close-on-click-modal="false"
+  >
+    <ExamineProcess
+      :hideType="5"
+      :templateList="newMeetingTemplate"
+      :visible="visibleExamineProcess"
+      @cancel="visibleExamineProcess = false"
+      class="dialog-examine-process"
+      @confirm="handleSubmit"
+      :isMobile="appStore.isMobile"
+      :user="user"
+      :class="[loading ? 'use-vxe-loading' : '']"
+    />
   </el-dialog>
 
   <!-- 回到顶部/底部 -->
@@ -460,6 +484,7 @@
 </template>
 
 <script setup lang="ts">
+import { getTemplateConfigApi } from '@common/api/space-cloud-office-platform/documentManage'
 import {
   Bottom,
   CloseBold,
@@ -470,13 +495,14 @@ import {
 import dayjs from 'dayjs'
 import { cloneDeep, debounce } from 'lodash-es'
 
-import { computed, nextTick, PropType, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, PropType, ref, watch } from 'vue'
 
-import { CascaderValue, ElMessage } from 'element-plus'
+import { CascaderValue, ElMessage, ElMessageBox } from 'element-plus'
 
 import {
   Button,
   Cascader,
+  ExamineProcess,
   Form,
   FormItem,
   Input,
@@ -485,6 +511,7 @@ import {
   Switch,
   Tooltip,
 } from '@monorepo/ui'
+import { sleep } from '@monorepo/utils'
 
 import { getUserBuExtInfoApi } from '@/api/basic'
 import {
@@ -503,7 +530,7 @@ import {
   getProcessTimeApi,
   updateCalcTimeApi,
 } from '@/api/process'
-import { useUserStore, useWorkFlowStore } from '@/store'
+import { useAppStore, useUserStore, useWorkFlowStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 
 import { Card, JoinDetail, useMaps } from '../hooks'
@@ -518,6 +545,7 @@ import {
 } from '../types'
 import NodeLogs from './NodeLogs.vue'
 
+const appStore = useAppStore()
 const workFlowStore = useWorkFlowStore()
 const user = useUserStore()
 const { operation, isNodeLatest } = useNode()
@@ -623,22 +651,81 @@ const getButtonText = computed(() => {
 })
 
 /**
+ * 获取模版信息
+ */
+const meetingTemplate = ref<any[]>([])
+const getTemplateConfig = async () => {
+  if (!user.userInfo?.userId) {
+    return setTimeout(() => {
+      getTemplateConfig()
+    }, 300)
+  }
+
+  const { status, info } = await getTemplateConfigApi({
+    templateType: 4,
+    // @ts-ignore
+    systemId: appStore.systemId || '',
+    loginId: user.userInfo.userId || '',
+  })
+  if (status) {
+    meetingTemplate.value = info
+  }
+}
+onMounted(() => {
+  getTemplateConfig()
+})
+
+/**
  * 修改节点状态
  * 只影响分支状态
  */
-const statusLoading = ref(false)
-const handleNodeStatus = async (reset?: boolean) => {
-  statusLoading.value = true
+const newMeetingTemplate = ref<any>([])
+const visibleExamineProcess = ref(false)
+const handleNodeStatus = async () => {
+  // 校验节点工期不能为空
   if (
-    props.nodeDetails.nodeStatus === StatusEnum.UN_START &&
-    Number(props.nodeDetails.workDuration) === 0
+    !props.nodeDetails.workDuration ||
+    props.nodeDetails.workDuration == '0'
   ) {
-    ElMessage.error('请先设置预计工期')
-    statusLoading.value = false
+    // ElMessage.error('节点工期不能为空')
+    ElMessageBox.alert('请设置工期后继续', '提示', {
+      confirmButtonText: '确定',
+      type: 'warning',
+    })
     return
   }
+  reset.value = false
+  newMeetingTemplate.value = cloneDeep(meetingTemplate.value)
+  if (newMeetingTemplate.value.length === 0) {
+    await getTemplateConfig()
+    newMeetingTemplate.value = cloneDeep(meetingTemplate.value)
+    ElMessage.error('没有找到审批流程，请稍后重试')
+    return
+  }
+  newMeetingTemplate.value.forEach((item: any) => {
+    if (item.nodeType == 6 || item.nodeType == 2) {
+      const userInfo = user.getUserInfoById(props.nodeDetails.approveUserId)
+      if (userInfo) {
+        item.handleInfos.push({
+          ...userInfo,
+          id: userInfo.value,
+        })
+      }
+    }
+  })
+  visibleExamineProcess.value = true
+}
+
+const resetNodeStatus = async () => {
+  reset.value = true
+  await handleNodeStatus()
+}
+
+const loading = ref(false)
+const reset = ref(false)
+const handleSubmit = async () => {
+  loading.value = true
   try {
-    // 如果不是最新数据，需要刷新
     const promise = await isNodeLatest(props.nodeDetails)
     if (promise && !promise.isLatest) {
       updateDialogVisible.value = true
@@ -655,9 +742,10 @@ const handleNodeStatus = async (reset?: boolean) => {
       case StatusEnum.REJECT:
         nodeStatus = StatusEnum.APPLY
         break
-      case StatusEnum.APPLY:
-        nodeStatus = StatusEnum.COMPLETE
-        break
+      // 确认按钮移除
+      // case StatusEnum.APPLY:
+      //   nodeStatus = StatusEnum.COMPLETE
+      //   break
       case StatusEnum.COMPLETE:
         nodeStatus = StatusEnum.UN_START
         break
@@ -667,7 +755,8 @@ const handleNodeStatus = async (reset?: boolean) => {
 
     const { status, info } = await operationApi({
       nodeId: props.nodeDetails.id!,
-      nodeStatus: reset ? StatusEnum.UN_START : nodeStatus,
+      nodeStatus: reset.value ? StatusEnum.UN_START : nodeStatus,
+      nodeVos: newMeetingTemplate.value,
     })
     if (status) {
       let { card: cardRef } = getCardAndBranchByCardId(
@@ -679,17 +768,48 @@ const handleNodeStatus = async (reset?: boolean) => {
       cardRef.actualStartTime = info.actualStartTime
       cardRef.actualEndTime = info.actualEndTime
       cardRef.updateTime = info.updateTime
+      cardRef.delayDescription = info.delayDescription
       getNodeLogs(props.nodeDetails)
+      visibleExamineProcess.value = false
+      // 异步状态监听
+      asyncStatusListener(info)
     } else if (
-      props.nodeDetails.nodeStatus === StatusEnum.UN_START ||
-      props.nodeDetails.nodeStatus === StatusEnum.START ||
-      props.nodeDetails.nodeStatus === StatusEnum.REJECT
+      info === 'needToWriteDelayDescription' &&
+      (props.nodeDetails.nodeStatus === StatusEnum.UN_START ||
+        props.nodeDetails.nodeStatus === StatusEnum.START ||
+        props.nodeDetails.nodeStatus === StatusEnum.REJECT)
     ) {
       // 点击启动时，如果发生延迟时
       delayDialogVisible.value = true
     }
+  } catch (error) {
+    console.log(error)
   } finally {
-    statusLoading.value = false
+    loading.value = false
+  }
+}
+
+/**
+ * 异步状态监听
+ */
+const asyncStatusListener = async (node: any) => {
+  const { id, nodeStatus } = node
+  let count = 5
+  while (count > 0) {
+    await sleep(300 * (6 - count))
+    count--
+    const processId = defaultConfig.value!.id
+    const { status, info } = await getNodeListApi(processId as string)
+    if (status) {
+      const { card } = getCardAndBranchByCardId(info.nodeList, id)
+      if (card && card.nodeStatus !== nodeStatus) {
+        eventbus.$emit('showDrawer', card)
+        ElMessage.success('节点状态已更新')
+        workFlowStore.setFlowMainData(info)
+        backupId.value = ''
+        return
+      }
+    }
   }
 }
 
@@ -704,13 +824,10 @@ const handleWarningStatus = async () => {
   }
   if (getWarningButtonText.value === '延迟节点') {
     delayDialogVisible.value = true
-  } else if (getWarningButtonText.value === '驳回节点') {
-    refuseDialogVisible.value = true
   }
 }
 
 const defaultConfig = computed(() => workFlowStore.getConfig)
-const userIdInfoMaps = computed(() => user.idNicknameMap)
 
 interface FormType {
   techGroup: TechGroupTypeEnum
@@ -1063,27 +1180,27 @@ const changeWorkDurationDisabled = computed(() => {
 /**
  * 驳回
  */
-const refuseDialogVisible = ref(false)
-const refuseText = ref('')
-const refuse = async () => {
-  const cloneNodeDetails = cloneDeep(props.nodeDetails)
-  cloneNodeDetails.nodeStatus = StatusEnum.REJECT
-  const { status: statusSuccess, info } = await operation(
-    cloneNodeDetails,
-    refuseText.value
-  )
-  const { card } = getCardAndBranchByCardId(
-    workFlowStore.getFlowData.nodeList,
-    props.nodeDetails.id!
-  )
-  card!.nodeStatus = info.nodeStatus
-  card!.updateTime = info.updateTime
-  if (!statusSuccess) return
-  refuseText.value = ''
-  refuseDialogVisible.value = false
-  ElMessage.success('状态更新成功')
-  getNodeLogs(props.nodeDetails)
-}
+// const refuseDialogVisible = ref(false)
+// const refuseText = ref('')
+// const refuse = async () => {
+//   const cloneNodeDetails = cloneDeep(props.nodeDetails)
+//   cloneNodeDetails.nodeStatus = StatusEnum.REJECT
+//   const { status: statusSuccess, info } = await operation(
+//     cloneNodeDetails,
+//     refuseText.value
+//   )
+//   const { card } = getCardAndBranchByCardId(
+//     workFlowStore.getFlowData.nodeList,
+//     props.nodeDetails.id!
+//   )
+//   card!.nodeStatus = info.nodeStatus
+//   card!.updateTime = info.updateTime
+//   if (!statusSuccess) return
+//   refuseText.value = ''
+//   refuseDialogVisible.value = false
+//   ElMessage.success('状态更新成功')
+//   getNodeLogs(props.nodeDetails)
+// }
 
 // 延迟
 const delayDialogVisible = ref(false)
@@ -1103,8 +1220,13 @@ const delay = async () => {
     nodeId: props.nodeDetails.id!,
     nodeStatus: nodeStatus,
     description: delayText.value,
+    nodeVos: newMeetingTemplate.value,
   })
   if (status) {
+    delayText.value = ''
+    delayDialogVisible.value = false
+    visibleExamineProcess.value = false
+
     const { card } = getCardAndBranchByCardId(
       workFlowStore.getFlowData.nodeList,
       props.nodeDetails.id!
@@ -1113,14 +1235,10 @@ const delay = async () => {
     card!.nodeStatus = info.nodeStatus
     card!.updateTime = info.updateTime
     card!.actualEndTime = info.actualEndTime
-    card!.delayDescription = workFlowStore.nodeDelayList.find(
-      (e) => e.value === delayText.value
-    )!.label
+    card!.delayDescription = info.delayDescription
     ElMessage.success('状态更新成功')
     getNodeLogs(props.nodeDetails)
   }
-  delayText.value = ''
-  delayDialogVisible.value = false
 }
 
 /**
@@ -1185,9 +1303,16 @@ const updateProcess = async () => {
   if (status) {
     ElMessage.success('节点已更新到最新')
     updateDialogVisible.value = false
-    emit('closeDrawer')
+    visibleExamineProcess.value = false
     workFlowStore.setFlowMainData(info)
     backupId.value = ''
+    const { card } = getCardAndBranchByCardId(
+      info.nodeList,
+      props.nodeDetails.id!
+    )
+    if (card) {
+      eventbus.$emit('showDrawer', card)
+    }
   }
 }
 const backupId = ref('')
