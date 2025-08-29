@@ -120,6 +120,7 @@ export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
     },
     // 构建配置
     build: {
+      outDir: 'dist_wfms',
       chunkSizeWarningLimit: 2000,
       minify: 'terser',
       terserOptions: {
