@@ -88,7 +88,13 @@
           </div>
         </template>
       </vxe-column>
-      <vxe-column field="operate" title="操作" width="160" fixed="right">
+      <vxe-column
+        field="operate"
+        title="操作"
+        width="160"
+        fixed="right"
+        v-if="hasAuth('节点操作', route)"
+      >
         <template #default="{ row }">
           <el-button
             link
@@ -175,12 +181,13 @@
 
 <script lang="ts" setup>
 import { getTemplateConfigApi } from '@common/api/space-cloud-office-platform/documentManage'
+import { hasAuth } from '@common/directive/vAuth'
 import { useElementSize } from '@vueuse/core'
 import { cloneDeep, debounce } from 'lodash-es'
 
 import { computed, onBeforeMount, onMounted, ref } from 'vue'
 
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 
 import { ElMessage } from 'element-plus'
 
@@ -199,6 +206,7 @@ const router = useRouter()
 const user = useUserStore()
 const appStore = useAppStore()
 const workFlowStore = useWorkFlowStore()
+const route = useRoute()
 
 const { getOptions } = useOptions()
 if (!workFlowStore.nodeDelayList.length) {

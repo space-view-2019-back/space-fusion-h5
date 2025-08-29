@@ -192,7 +192,7 @@ const delConfirmItem = async (index: number) => {
 .resource-name-input {
   margin-right: auto;
   margin-left: 0.5rem;
-  max-width: 10rem;
+  max-width: 20rem;
 }
 
 .resource-name-text {

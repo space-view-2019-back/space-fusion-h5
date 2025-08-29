@@ -41,6 +41,7 @@
         type="primary"
         :loading="loading"
         @click="createFlow"
+        v-auth="['创建、编辑、复制流程', route]"
       >
         创建
       </Button>
@@ -53,15 +54,17 @@ import { Plus, Search } from '@element-plus/icons-vue'
 
 import { computed, nextTick, reactive, ref, watch } from 'vue'
 
+import { useRoute } from 'vue-router'
+
 import { Button, Cascader, Input, SelectV2 } from '@monorepo/ui'
 
-import { useUserStore, useWorkFlowStore } from '@/store'
+import { useWorkFlowStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 
 import { useOptions } from '../hooks/useOptionsList'
 
 const workFlowStore = useWorkFlowStore()
-const user = useUserStore()
+const route = useRoute()
 
 const proGroupOptions = computed(() => workFlowStore.userGroupList)
 

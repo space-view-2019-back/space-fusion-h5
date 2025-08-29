@@ -42,7 +42,14 @@
       </vxe-column>
       <vxe-column title="操作" min-width="190">
         <template #default="{ row }">
-          <Button type="primary" link @click="copyFlow(row)">复制</Button>
+          <Button
+            type="primary"
+            link
+            @click="copyFlow(row)"
+            v-auth="['创建、编辑、复制流程', route]"
+          >
+            复制
+          </Button>
           <Button
             type="primary"
             link
@@ -51,13 +58,24 @@
           >
             查看
           </Button>
-          <Button type="success" link @click="handleEdit(row)">编辑</Button>
+          <Button
+            type="success"
+            link
+            @click="handleEdit(row)"
+            v-auth="['创建、编辑、复制流程', route]"
+          >
+            编辑
+          </Button>
           <Popconfirm
             :title="`是否确认${row.status === 2 ? '终止' : '启动'}流程？`"
             @confirm="changeProcessStatus(row)"
           >
             <template #reference>
-              <Button link :type="row.status === 2 ? 'danger' : 'success'">
+              <Button
+                v-auth="['启动、终止流程', route]"
+                link
+                :type="row.status === 2 ? 'danger' : 'success'"
+              >
                 {{ row.status === 2 ? '终止' : '启动' }}
               </Button>
             </template>

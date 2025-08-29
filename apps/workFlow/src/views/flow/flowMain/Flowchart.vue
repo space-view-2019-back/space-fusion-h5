@@ -1054,7 +1054,7 @@ onBeforeUnmount(() => {
           > .bottom-v-line {
             align-self: center;
             width: 2px;
-            height: 60px;
+            height: 100px;
             background-color: var(--text-regular);
           }
 
@@ -1066,8 +1066,8 @@ onBeforeUnmount(() => {
 
           > .add-node-btn {
             align-self: center;
-            margin-top: -43px;
-            margin-bottom: 15px;
+            margin-top: -58px;
+            margin-bottom: 35px;
           }
 
           .flow-editor-node.branch:first-child > .top-line-mask {

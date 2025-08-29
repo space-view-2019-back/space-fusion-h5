@@ -68,13 +68,13 @@ function computedAccessTime(flow: any, targetId: string | null) {
     startTime = workFlowStore.getConfig!.startTime!
     // 结束时间应该为后一个节点的预计最晚开始时间，如果找不到，就找流程的结束时间
     // endTime = startTime
-    const findFirstAccessNode = flow.find(
+    const findFirstAccessNode = flow?.find(
       (node: Card | Branch) => node.accessStatus === AccessStatusEnum.ACCESS
     )
     if (findFirstAccessNode) {
       endTime = (findFirstAccessNode as Card | Branch).scheduledLastStartTime
     } else {
-      endTime = workFlowStore.getConfig!.endTime!
+      endTime = workFlowStore.getProcessInfo!.processEndTime!
     }
   } else {
     // 非根节点添加时
@@ -123,7 +123,7 @@ function computedAccessTime(flow: any, targetId: string | null) {
           .scheduledLastStartTime
       } else {
         // 没有找到说明后边没有节点或全部是未接入节点，结束时间跟流程的结束时间一样
-        endTime = workFlowStore.getConfig!.endTime!
+        endTime = workFlowStore.getProcessInfo!.processEndTime!
       }
     }
   }

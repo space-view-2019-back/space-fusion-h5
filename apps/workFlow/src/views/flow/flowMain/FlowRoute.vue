@@ -12,14 +12,20 @@
     <el-button
       v-debounce
       class="add-branch add-branch-btn"
-      v-if="workFlowStore.currentFlow !== 'FlowNodeData'"
+      v-if="
+        workFlowStore.currentFlow !== 'FlowNodeData' &&
+        hasAuth('节点添加', route)
+      "
       plain
       round
       @click="addBranch"
+      type="primary"
     >
       添加分支
     </el-button>
-    <el-button class="add-branch" v-else plain round>分支</el-button>
+    <el-button class="add-branch" type="primary" v-else plain round disabled>
+      分支
+    </el-button>
     <div class="branches">
       <flow-branch
         :data="item"
@@ -29,7 +35,7 @@
     </div>
     <div class="bottom-h-line"></div>
     <div class="bottom-v-line"></div>
-    <el-icon
+    <!-- <el-icon
       class="add-node-btn bottom-btn"
       v-if="workFlowStore.currentFlow !== 'FlowNodeData'"
     >
@@ -37,36 +43,41 @@
       <div class="expand-bottom-btn"></div>
       <div class="add-node-btn-con">
         <div @click="addBranchOrCard(NodeOperateTypeEnum.TECHNOLOGY)">
-          <svg-icon icon-class="setting" />
+          <svg-icon icon-class="setting" size="14" />
           <span>技术节点</span>
         </div>
         <div @click="addBranchOrCard(NodeOperateTypeEnum.QUALITY)">
-          <svg-icon icon-class="security2" />
+          <svg-icon icon-class="security2" size="14" />
           <span>质量节点</span>
         </div>
         <div @click="addBranchOrCard(NodeOperateTypeEnum.MILEPOST)">
-          <svg-icon icon-class="milestone" />
+          <svg-icon icon-class="milestone" size="14" />
           <span>里程碑</span>
         </div>
         <div @click="addBranchOrCard(NodeOperateTypeEnum.BRANCH)">
-          <svg-icon icon-class="branch" />
+          <svg-icon icon-class="branch" size="14" />
           <span>分支</span>
         </div>
       </div>
-    </el-icon>
+    </el-icon> -->
+    <AddNode :user="user" :add-branch-or-card="addBranchOrCard" />
   </div>
 </template>
 <script setup lang="ts">
+import { hasAuth } from '@common/directive/vAuth'
 import { ArrowDownBold, Plus } from '@element-plus/icons-vue'
+
+import { useRoute } from 'vue-router'
 
 import { useUserStore, useWorkFlowStore } from '@/store'
 import EvenBus from '@/utils/eventbus'
 
 import { NodeOperateTypeEnum } from '../types'
+import AddNode from './AddNode.vue'
 import FlowBranch from './FlowBranch.vue'
 
 const workFlowStore = useWorkFlowStore()
-
+const route = useRoute()
 const props = defineProps({
   data: { type: Object },
 })
@@ -128,20 +139,6 @@ function addBranchOrCard(type: NodeOperateTypeEnum) {
   & > div:hover {
     background-color: #4d82ff33;
   }
-
-  &::after {
-    position: absolute;
-    top: 18px;
-    left: -3px;
-    z-index: -1;
-    width: 10px;
-    height: 10px;
-    content: '';
-    background-color: #fff;
-    border-top: solid 4px #fff;
-    border-right: solid 4px #fff;
-    transform: rotate(-135deg);
-  }
 }
 
 .bottom-btn {
@@ -170,11 +167,59 @@ function addBranchOrCard(type: NodeOperateTypeEnum) {
   width: 80px;
   height: 28px;
   padding: 7px 15px;
-  background-color: #fff;
 }
 
-.add-branch-btn {
-  color: var(--primary-color);
-  background-color: #f7fbff;
+:deep(.bottom-btn-hover) {
+  position: absolute;
+  top: -12px;
+  left: 34px;
+  z-index: 9;
+  display: none;
+  padding: 10px;
+  background-color: var(--fill-dark);
+  border-radius: 8px;
+  box-shadow: 0 4px 16px 0 rgb(0 0 0 / 7.5%);
+
+  .el-button {
+    width: 74px;
+    height: 56px;
+    padding: 0;
+    margin: 0;
+    border: none;
+
+    .btn-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+
+      .svg-icon {
+        font-size: 16px;
+      }
+    }
+  }
+}
+
+:deep(.bottom-btn) {
+  position: relative;
+
+  &:hover .bottom-btn-hover {
+    display: flex !important;
+    justify-content: space-between;
+  }
+}
+
+:deep(.expand-bottom-btn) {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 35px;
+  height: 35px;
+
+  &:hover + .bottom-btn .bottom-btn-hover {
+    display: flex !important;
+    justify-content: space-between;
+  }
 }
 </style>

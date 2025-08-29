@@ -10,7 +10,11 @@
           v-model="form.name"
           @change="changeProcessName"
           :disabled="
-            Boolean(workFlowStore.isJoinNodeWatchOnly || getDisableEdit)
+            Boolean(
+              workFlowStore.isJoinNodeWatchOnly ||
+                getDisableEdit ||
+                !hasEditAuth
+            )
           "
         >
           <template
@@ -76,7 +80,8 @@
                     Boolean(
                       workFlowStore.isJoinNodeWatchOnly ||
                         form.accessStatus === AccessStatusEnum.NO_ACCESS ||
-                        getDisableEdit
+                        getDisableEdit ||
+                        !hasEditAuth
                     )
                   "
                 />
@@ -94,7 +99,8 @@
                     Boolean(
                       workFlowStore.isJoinNodeWatchOnly ||
                         form.accessStatus === AccessStatusEnum.NO_ACCESS ||
-                        getDisableEdit
+                        getDisableEdit ||
+                        !hasEditAuth
                     )
                   "
                 />
@@ -247,7 +253,8 @@
                   StatusEnum.APPLY,
                   StatusEnum.COMPLETE,
                 ].includes(nodeDetails.nodeStatus) ||
-                getDisableEdit
+                getDisableEdit ||
+                !hasEditAuth
             )
           "
         />
@@ -267,6 +274,7 @@
               link
               :loading="joinProcessLoading"
               @click="getJoinProcess(item.tarNodeId)"
+              :disabled="!hasEditAuth"
             >
               {{ item.joinName }}
             </Button>
@@ -276,7 +284,7 @@
               icon-color="#f56c6c"
               @confirm="deleteJoinProcess"
               width="180"
-              v-if="!getDisableEdit"
+              v-if="!getDisableEdit && hasEditAuth"
             >
               <template #reference>
                 <el-button link>
@@ -293,7 +301,8 @@
             [StatusEnum.START, StatusEnum.APPLY, StatusEnum.COMPLETE].includes(
               nodeDetails.nodeStatus
             ) ||
-            Boolean(getDisableEdit)
+            Boolean(getDisableEdit) ||
+            !hasEditAuth
           "
           type="primary"
           class="associated-subprocess"
@@ -319,7 +328,8 @@
             [StatusEnum.START, StatusEnum.APPLY, StatusEnum.COMPLETE].includes(
               nodeDetails.nodeStatus
             ) ||
-            Boolean(getDisableEdit)
+            Boolean(getDisableEdit) ||
+            !hasEditAuth
           "
         >
           关联流程节点
@@ -337,6 +347,7 @@
                 link
                 :loading="joinNodeLoading"
                 @click="getFlowByJoinNodeId(item)"
+                :disabled="!hasEditAuth"
               >
                 {{
                   item.joinName.length > 9
@@ -351,6 +362,7 @@
               :icon="WarningFilled"
               @confirm="deleteJoinNode(item.tarNodeId)"
               width="180"
+              v-if="!getDisableEdit && hasEditAuth"
             >
               <template #reference>
                 <Button link>
@@ -369,7 +381,11 @@
         </div>
       </FormItem>
     </Form>
-    <div style="text-align: right" class="status-btns" v-if="!getDisableEdit">
+    <div
+      style="text-align: right"
+      class="status-btns"
+      v-if="!getDisableEdit && hasEditAuth"
+    >
       <!-- nodeStatus为3（驳回节点）或6（延迟节点）时，显示驳回或延迟按钮 -->
       <Button
         type="warning"
@@ -485,6 +501,7 @@
 
 <script setup lang="ts">
 import { getTemplateConfigApi } from '@common/api/space-cloud-office-platform/documentManage'
+import { hasAuth } from '@common/directive/vAuth'
 import {
   Bottom,
   CloseBold,
@@ -496,6 +513,8 @@ import dayjs from 'dayjs'
 import { cloneDeep, debounce } from 'lodash-es'
 
 import { computed, nextTick, onMounted, PropType, ref, watch } from 'vue'
+
+import { useRoute } from 'vue-router'
 
 import { CascaderValue, ElMessage, ElMessageBox } from 'element-plus'
 
@@ -548,11 +567,15 @@ import NodeLogs from './NodeLogs.vue'
 const appStore = useAppStore()
 const workFlowStore = useWorkFlowStore()
 const user = useUserStore()
-const { operation, isNodeLatest } = useNode()
+const { isNodeLatest } = useNode()
 const { getCardAndBranchByCardId } = useNodeUtil()
 
 const props = defineProps({
   nodeDetails: { required: true, type: Object as PropType<Card> },
+})
+const route = useRoute()
+const hasEditAuth = computed(() => {
+  return hasAuth('节点编辑', route)
 })
 
 const { statusLabelMaps, statusButtonMaps, statusWarningButtonMaps } = useMaps()

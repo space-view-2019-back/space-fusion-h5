@@ -3,81 +3,97 @@
     v-model="visible"
     class="join-flow-dialog"
     :destroy-on-close="true"
+    fullscreen
   >
-    <div class="dialog-header-container">
-      <div class="left">
-        <span class="left-title">查询条件：</span>
+    <div class="flex h-[calc(100vh-48px)] flex-col overflow-hidden">
+      <div class="flex h-[64px] items-center gap-2">
         <span>型号</span>
         <el-cascader
           v-model="queryParams.style"
           :options="modelOptions"
           :show-all-levels="false"
+          style="width: 240px"
         />
-        <span>专业组</span>
-        <el-select v-model="queryParams.techGroup" :options="proGroupOptions" />
-        <span>状态</span>
-        <el-select v-model="queryParams.status" :options="statusOptions" />
-      </div>
-      <div class="right">
+        <span class="ml-4">专业组</span>
+        <el-select
+          style="width: 240px"
+          v-model="queryParams.techGroup"
+          :options="proGroupOptions"
+        />
+        <span class="ml-4">状态</span>
+        <el-select
+          style="width: 240px"
+          v-model="queryParams.status"
+          :options="statusOptions"
+        />
         <el-input
+          style="width: 240px; margin-left: 64px"
           v-model.lazy="queryParams.name"
           :suffix-icon="Search"
           placeholder="搜索流程名称"
           clearable
         />
       </div>
+      <div class="flex-1 overflow-hidden" ref="tableContainerRef">
+        <vxe-table
+          stripe
+          border="inner"
+          show-overflow
+          show-header-overflow
+          ref="xTable"
+          :height="height"
+          :row-config="{
+            isCurrent: true,
+            isHover: true,
+            useKey: true,
+            height: 50,
+          }"
+          :loading="tableLoading"
+          :sort-config="{ trigger: 'cell' }"
+          align="center"
+        >
+          <vxe-column type="seq" width="70" fixed="left" title="序号" />
+          <vxe-column field="styleName" title="型号" width="130" />
+          <vxe-column field="techGroup" title="专业组" width="130" />
+          <vxe-column field="name" title="流程名称" min-width="200" />
+          <vxe-column field="startTime" title="计划开始时间" min-width="130" />
+          <vxe-column field="endTime" title="计划结束时间" min-width="130" />
+          <vxe-column title="状态" width="130">
+            <template #default="{ row }">
+              {{ getStatus(row.status) }}
+            </template>
+          </vxe-column>
+          <vxe-column title="创建流程人" min-width="130">
+            <template #default="{ row }">
+              {{ getNickname(row.createUserId) }}
+            </template>
+          </vxe-column>
+          <vxe-column title="默认审核人" min-width="130">
+            <template #default="{ row }">
+              {{ getNickname(row.defApplyUserId) }}
+            </template>
+          </vxe-column>
+          <vxe-column title="操作" min-width="200">
+            <template #default="{ row }">
+              <el-button
+                link
+                type="primary"
+                @click="handleFlow(row)"
+                :loading="row.handleLoading"
+              >
+                查看
+              </el-button>
+            </template>
+          </vxe-column>
+        </vxe-table>
+      </div>
     </div>
-    <vxe-table
-      stripe
-      border="inner"
-      show-overflow
-      show-header-overflow
-      ref="xTable"
-      :height="tableHeight"
-      :row-config="{ isCurrent: true, isHover: true, useKey: true, height: 50 }"
-      :loading="tableLoading"
-      :sort-config="{ trigger: 'cell' }"
-      align="center"
-    >
-      <vxe-column type="seq" width="70" fixed="left" title="序号" />
-      <vxe-column field="styleName" title="型号" width="130" />
-      <vxe-column field="techGroup" title="专业组" width="130" />
-      <vxe-column field="name" title="流程名称" min-width="200" />
-      <vxe-column field="startTime" title="计划开始时间" min-width="130" />
-      <vxe-column field="endTime" title="计划结束时间" min-width="130" />
-      <vxe-column title="状态" width="130">
-        <template #default="{ row }">
-          {{ getStatus(row.status) }}
-        </template>
-      </vxe-column>
-      <vxe-column title="创建流程人" min-width="130">
-        <template #default="{ row }">
-          {{ getNickname(row.createUserId) }}
-        </template>
-      </vxe-column>
-      <vxe-column title="默认审核人" min-width="130">
-        <template #default="{ row }">
-          {{ getNickname(row.defApplyUserId) }}
-        </template>
-      </vxe-column>
-      <vxe-column title="操作" min-width="200">
-        <template #default="{ row }">
-          <el-button
-            link
-            type="primary"
-            @click="handleFlow(row)"
-            :loading="row.handleLoading"
-          >
-            查看
-          </el-button>
-        </template>
-      </vxe-column>
-    </vxe-table>
   </el-dialog>
 </template>
 
 <script lang="ts" setup>
 import { Search } from '@element-plus/icons-vue'
+import { useElementSize } from '@vueuse/core'
 import { VxeTableInstance } from 'vxe-table'
 
 import {
@@ -103,6 +119,9 @@ import { StatusEnum } from '../types'
 
 const workFlowStore = useWorkFlowStore()
 const route = useRoute()
+
+const tableContainerRef = ref<HTMLElement>()
+const { height } = useElementSize(tableContainerRef)
 
 const modelOptions = computed(() => workFlowStore.styleList)
 const proGroupOptions = computed(() => workFlowStore.userGroupList)
@@ -220,79 +239,6 @@ async function setProcessInfo(processId: string) {
     workFlowStore.setProcessInfo(info)
   }
 }
-
-/**
- * 表格高度
- */
-const tableHeight = ref(0)
-const getHeight = () => {
-  const appMain = document.querySelector('.join-flow-dialog')?.clientHeight || 0
-  if (appMain > 0) {
-    tableHeight.value = appMain - 16 * 2 - 16 - 64
-  } else {
-    setTimeout(() => {
-      getHeight()
-    }, 300)
-  }
-}
-onMounted(() => {
-  getHeight()
-  window.onresize = () => {
-    getHeight()
-  }
-})
 </script>
 
 <style lang="scss" scoped></style>
-<style lang="scss">
-.join-flow-dialog {
-  width: calc(100vw - 9 * 2px) !important;
-  height: calc(100vh - 168px - 9 * 2px);
-  margin-top: calc(168px + 9px);
-  margin-bottom: 9px;
-
-  .el-dialog__body {
-    height: calc(100% - 16px);
-    overflow: hidden;
-
-    .dialog-header-container {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      height: 64px;
-
-      .left {
-        display: flex;
-        flex: 1;
-        align-items: center;
-        justify-content: flex-start;
-
-        .left-title {
-          font-size: 14px;
-          font-weight: 600;
-          color: #000;
-        }
-
-        .custom-select {
-          width: 200px;
-          margin-right: 18px;
-
-          .el-cascader {
-            width: 100%;
-          }
-        }
-      }
-
-      .right {
-        display: inline-flex;
-        align-items: center;
-
-        .el-input {
-          width: 240px;
-          margin-right: 32px;
-        }
-      }
-    }
-  }
-}
-</style>
