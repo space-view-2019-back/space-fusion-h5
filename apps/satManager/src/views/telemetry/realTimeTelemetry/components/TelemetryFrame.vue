@@ -369,7 +369,6 @@ const initChart = () => {
                     label: {
                       fontSize: 10,
                       offset: [0, -20],
-                      fontFamily: 'MiSans',
                       padding: 0,
                       color: '#29282d',
                       backgroundColor: TagsTypeMap[v].color,
@@ -496,7 +495,6 @@ const updateChart = async () => {
             label: {
               fontSize: 10,
               offset: [0, -20],
-              fontFamily: 'MiSans',
               padding: 0,
               color: '#29282d',
               backgroundColor: TagsTypeMap[v].color,

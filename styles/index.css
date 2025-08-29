@@ -4,11 +4,3 @@
 @import './public.scss';
 @import './themes.scss';
 @import './variable.scss';
-
-/* 设置MiSans字体 */
-@font-face {
-  font-display: swap;
-  font-family: 'MiSans';
-  src: url('./font/MiSans-Normal.ttf') format('truetype');
-  font-style: normal;
-}

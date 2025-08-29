@@ -213,7 +213,9 @@ const confirmConfig = () => {
     .title {
       font-size: 14px;
       font-weight: 700;
-      font-family: 'SimHei', '黑体', sans-serif;
+      font-family:
+        'Source Han Sans SC', 'Noto Sans CJK SC', 'WenQuanYi Micro Hei',
+        sans-serif;
     }
   }
   .el-select {
