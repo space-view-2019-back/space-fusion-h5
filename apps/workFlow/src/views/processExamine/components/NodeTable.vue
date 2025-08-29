@@ -55,7 +55,7 @@
             </div>
             <div v-if="row.actualWorkDuration">
               工时:
-              <span style="color: blue">
+              <span class="text-(--primary-color)">
                 {{ convertHoursToDaysHours(row.actualWorkDuration) }}
               </span>
             </div>
@@ -75,13 +75,13 @@
           <div>
             <div class="description" v-if="row.delayDescription">
               延迟描述:
-              <span style="color: blue" class="text-container">
+              <span class="text-container">
                 {{ row.delayDescription }}
               </span>
             </div>
             <div class="description" v-if="row.description">
               审批描述:
-              <span style="color: blue" class="text-container">
+              <span class="text-container">
                 {{ row.description }}
               </span>
             </div>
