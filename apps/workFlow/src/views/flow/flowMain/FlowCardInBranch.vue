@@ -201,6 +201,7 @@
             link
             @click.stop="delCard"
             v-debounce
+            v-auth="['节点删除', route]"
           >
             <svg-icon icon-class="delete" />
           </el-button>
@@ -273,11 +274,13 @@ import dayjs from 'dayjs'
 
 import { computed, PropType, ref } from 'vue'
 
+import { useRoute } from 'vue-router'
+
 import { ElMessage, ElMessageBox } from 'element-plus'
 
 import { getNodeListApi, joinNodeApi } from '@/api/node'
 import { getProcessById, getProcessTimeApi } from '@/api/process'
-import { useAppStore, useUserStore, useWorkFlowStore } from '@/store'
+import { useUserStore, useWorkFlowStore } from '@/store'
 import EvenBus from '@/utils/eventbus'
 
 import { Card } from '../hooks'
@@ -297,7 +300,7 @@ const props = defineProps({
 
 const workFlowStore = useWorkFlowStore()
 const user = useUserStore()
-const appStore = useAppStore()
+const route = useRoute()
 
 /**
  * 判断当前时间是否在流程结束时间之后
@@ -773,20 +776,6 @@ function addBranchOrCard(type: NodeOperateTypeEnum) {
         font-size: 16px;
       }
     }
-  }
-
-  &::after {
-    position: absolute;
-    top: 18px;
-    left: -3px;
-    z-index: -1;
-    width: 10px;
-    height: 10px;
-    content: '';
-    background-color: #fff;
-    border-top: solid 4px #fff;
-    border-right: solid 4px #fff;
-    transform: rotate(-135deg);
   }
 }
 

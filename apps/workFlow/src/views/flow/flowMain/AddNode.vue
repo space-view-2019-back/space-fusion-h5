@@ -6,6 +6,7 @@
       <el-button
         @click="() => addBranchOrCard(NodeOperateTypeEnum.TECHNOLOGY)"
         v-debounce
+        :disabled="!hasAddAuth"
       >
         <div class="btn-content">
           <svg-icon icon-class="setting" />
@@ -15,6 +16,7 @@
       <el-button
         @click="() => addBranchOrCard(NodeOperateTypeEnum.QUALITY)"
         v-debounce
+        :disabled="!hasAddAuth"
       >
         <div class="btn-content">
           <svg-icon icon-class="security2" />
@@ -24,6 +26,7 @@
       <el-button
         @click="() => addBranchOrCard(NodeOperateTypeEnum.MILEPOST)"
         v-debounce
+        :disabled="!hasAddAuth"
       >
         <div class="btn-content">
           <svg-icon icon-class="milestone" />
@@ -34,10 +37,11 @@
         v-if="showBranchButton"
         @click="() => addBranchOrCard(NodeOperateTypeEnum.BRANCH)"
         v-debounce
+        :disabled="!hasAddAuth"
       >
         <div class="btn-content">
           <svg-icon icon-class="branch" />
-          <span>并行分支</span>
+          <span>分支</span>
         </div>
       </el-button>
     </div>
@@ -45,15 +49,23 @@
 </template>
 
 <script lang="ts" setup>
+import { hasAuth } from '@common/directive/vAuth'
 import { Plus } from '@element-plus/icons-vue'
 
 import { computed } from 'vue'
+
+import { useRoute } from 'vue-router'
 
 import { useWorkFlowStore } from '@/store'
 
 import { NodeOperateTypeEnum } from '../types'
 
 const workFlowStore = useWorkFlowStore()
+const route = useRoute()
+
+const hasAddAuth = computed(() => {
+  return hasAuth('节点添加', route)
+})
 
 const props = withDefaults(
   defineProps<{

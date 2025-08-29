@@ -212,6 +212,7 @@
                 link
                 @click.stop="delCard"
                 v-debounce
+                v-auth="['节点删除', route]"
               >
                 <svg-icon icon-class="delete" />
               </el-button>
@@ -317,12 +318,14 @@ import dayjs from 'dayjs'
 
 import { computed, PropType, ref } from 'vue'
 
+import { useRoute } from 'vue-router'
+
 import { ElMessage, ElMessageBox } from 'element-plus'
 
 import { getNodeListApi, joinNodeApi } from '@/api/node'
 import { getProcessById, getProcessTimeApi } from '@/api/process'
 import { useWorkFlowStore } from '@/store'
-import { useAppStore, useUserStore } from '@/store'
+import { useUserStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 
 import { Card, JoinDetail } from '../hooks'
@@ -337,7 +340,7 @@ import AddNode from './AddNode.vue'
 
 const workFlowStore = useWorkFlowStore()
 const user = useUserStore()
-const appStore = useAppStore()
+const route = useRoute()
 
 const perspectiveMode = computed(() => workFlowStore.perspectiveMode)
 const props = defineProps({
