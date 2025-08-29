@@ -10,8 +10,8 @@
       <div
         class="system-name"
         :class="{
-          hidden: !isExpand,
-          visible: isExpand,
+          'hidden-name': !isExpand && !appStore.isMobile,
+          'visible-name': isExpand || appStore.isMobile,
         }"
       >
         {{ system?.name }}
@@ -138,13 +138,13 @@ const changeSystem = async (app: SystemVo) => {
   color: var(--text-primary);
   transition: all 0.3s;
 
-  &.hidden {
+  &.hidden-name {
     width: 0;
     overflow: hidden;
     opacity: 0;
   }
 
-  &.visible {
+  &.visible-name {
     margin-left: 16px;
     width: 96px;
   }
