@@ -143,7 +143,7 @@ const exportToWord = async () => {
             mso-footer-margin: 0.5in;
         }
         body {
-            font-family: "Microsoft YaHei", "宋体", Arial, sans-serif;
+            font-family: "PingFang SC", "Source Han Sans SC", "Noto Sans CJK SC", Arial, sans-serif;
             font-size: 12pt;
             line-height: 1;
             margin: 0;

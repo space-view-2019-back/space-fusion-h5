@@ -485,7 +485,7 @@ const handleApplyNode = async (agreeType: any) => {
     const res = await applyNodeApi({
       nodeId: processInfo.value.nodeId,
       processStatus: agreeType,
-      description: '',
+      description: applyText.value,
       loginId: userStore.value.userInfo?.userId,
     })
     if (res.status) {

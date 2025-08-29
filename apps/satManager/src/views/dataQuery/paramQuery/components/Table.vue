@@ -509,7 +509,7 @@ const getColumnWidth = (paraName: string) => {
   }
 
   const font =
-    '700 13px -apple-system,BlinkMacSystemFont,Segoe UI,PingFang SC,Hiragino Sans GB,Microsoft YaHei,Helvetica Neue,Helvetica,Arial,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol'
+    '700 13px -apple-system,BlinkMacSystemFont,Segoe UI,Roboto,PingFang SC,Hiragino Sans GB,Source Han Sans SC,Noto Sans CJK SC,Helvetica Neue,Helvetica,Arial,sans-serif,Apple Color Emoji,Segoe UI Emoji,Noto Color Emoji'
   // 计算出的长度 + table cell padding 20px + 1px余量
   return Number(Math.ceil(getTextWidth(paraName, font)) + 20 + 1)
 }

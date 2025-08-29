@@ -290,7 +290,10 @@ export interface UserExt {
 interface IChildren {
   label: string
   value: string
-  children: IChildren[]
+  key?: string
+  key1?: string
+  [key: string]: any
+  children?: IChildren[]
 }
 
 export type selectUserListRES = {

@@ -51,16 +51,13 @@
           >
             查看
           </Button>
-          <Button link @click="handleEdit(row)">编辑</Button>
+          <Button type="success" link @click="handleEdit(row)">编辑</Button>
           <Popconfirm
             :title="`是否确认${row.status === 2 ? '终止' : '启动'}流程？`"
             @confirm="changeProcessStatus(row)"
           >
             <template #reference>
-              <Button
-                link
-                :primary="{ color: row.status === 2 ? 'danger' : 'success' }"
-              >
+              <Button link :type="row.status === 2 ? 'danger' : 'success'">
                 {{ row.status === 2 ? '终止' : '启动' }}
               </Button>
             </template>

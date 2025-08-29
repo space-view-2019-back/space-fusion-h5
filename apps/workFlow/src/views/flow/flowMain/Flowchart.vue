@@ -62,6 +62,7 @@ import { getProcessTimeApi, removeBranch } from '@/api/process'
 import { useWorkFlowStore } from '@/store'
 import { useUserStore } from '@/store'
 import EvenBus from '@/utils/eventbus'
+import eventbus from '@/utils/eventbus'
 
 import {
   Branch,
@@ -85,6 +86,7 @@ import FlowEditorNode from './FlowEditorNode.vue'
 
 const workFlowStore = useWorkFlowStore()
 const user = useUserStore()
+const { getCardAndBranchByCardId, getBranchByBranchId } = useNodeUtil()
 
 onBeforeMount(() => {
   console.log('onBeforeMount', flowMainData.value)
@@ -342,10 +344,33 @@ async function delCard(currentCard: any) {
   if (status) {
     ElMessage.success('删除成功')
     const processId = workFlowStore.getConfig.id!
+    // 如果删除的是当前抽屉中的节点，则关闭抽屉
+    if (
+      workFlowStore.currentDrawerDataId === currentCard.id &&
+      workFlowStore.isDrawerOpen
+    ) {
+      eventbus.$emit('closeDrawer')
+      workFlowStore.setCurrentDrawerDataId('')
+    }
     const promise = await getNodeListApi(processId)
     if (promise.status) {
       workFlowStore.setFlowMainData(promise.info)
       await setProcessInfo(processId)
+      // 如果删除的不是当前抽屉中的节点，则更新抽屉中的节点
+      if (
+        workFlowStore.isDrawerOpen &&
+        workFlowStore.currentDrawerDataId !== currentCard.id
+      ) {
+        const { card } = getCardAndBranchByCardId(
+          workFlowStore.getFlowData.nodeList,
+          workFlowStore.currentDrawerDataId
+        )
+        if (card) {
+          eventbus.$emit('showDrawer', card)
+        } else {
+          eventbus.$emit('closeDrawer')
+        }
+      }
     }
   }
 }
@@ -509,7 +534,6 @@ const initSortableItem = (element: HTMLElement) => {
       const id = e.item.id
       // 2.拖动的元素没有id时，直接返回
       if (!id) return
-      const { getCardAndBranchByCardId, getBranchByBranchId } = useNodeUtil()
       const { card, group } = getCardAndBranchByCardId(
         workFlowStore.getFlowData.nodeList,
         id
@@ -639,7 +663,7 @@ const resetSortable = () => {
 const gotoNode = () => {
   if (!workFlowStore.gotoFlowInfo?.processId) return
   const targetElement = document.querySelector(
-    `.list-group .list-group-item-${String(workFlowStore.gotoFlowInfo?.reqId)}`
+    `.list-group-item-${String(workFlowStore.gotoFlowInfo?.reqId)}`
   )
   if (targetElement) {
     targetElement.scrollIntoView({ behavior: 'smooth' })
@@ -801,7 +825,7 @@ onBeforeUnmount(() => {
 
                 .el-button {
                   width: 74px;
-                  height: 42px;
+                  height: 56px;
                   padding: 0;
                   margin: 0;
                   border: none;
@@ -810,8 +834,8 @@ onBeforeUnmount(() => {
                     display: flex;
                     flex-direction: column;
                     align-items: center;
-                    justify-content: space-around;
-                    height: 42px;
+                    justify-content: center;
+                    gap: 8px;
 
                     .svg-icon {
                       font-size: 16px;

@@ -8,6 +8,7 @@
         :data="item"
         :branch-data="data"
         :key="item.fakeId"
+        :class="'list-group-item-' + item.id"
       />
     </div>
     <div class="bottom-v-line"></div>

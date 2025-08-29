@@ -94,6 +94,9 @@ const MeetingPreview = defineAsyncComponent(
       '@/views/meetingSystem/conferenceManagement/components/ConferenceDetails.vue'
     )
 )
+const FlowNodePreview = defineAsyncComponent(
+  () => import('@workFlow/views/flow/h5/index.vue')
+)
 
 const { userSelectList, getMeetingDeviceConfig } = useInit()
 
@@ -238,6 +241,11 @@ const handleDetail = async (processId: string) => {
         setTimeout(() => {
           currentComponentRef.value.setEventInfo(res.info)
         }, 1)
+        break
+      }
+      /* 数字化看板 */
+      case 4: {
+        currentComponent.value = FlowNodePreview
         break
       }
 

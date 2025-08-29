@@ -50,7 +50,7 @@ export function useMaps() {
   const statusWarningButtonMaps = {
     1: '',
     2: '', //延迟节点
-    3: '驳回节点',
+    3: '',
     4: '',
     6: '延迟节点',
   }

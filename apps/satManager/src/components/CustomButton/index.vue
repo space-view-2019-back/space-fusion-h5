@@ -178,7 +178,6 @@ const handleClick = (event: any) => {
 
 .p-button-primary {
   padding: 4px 10px;
-  font-family: MiSansB !important;
   color: #1c1e23;
   background-color: #a9dfd8;
   border-color: #a9dfd8;

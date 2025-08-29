@@ -1175,7 +1175,8 @@ defineExpose({
 
 <style lang="scss">
 .use-conflict-container {
-  font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  font-family:
+    'PingFang SC', 'Source Han Sans SC', 'Noto Sans CJK SC', sans-serif;
   max-width: 450px;
   border-radius: 8px;
   background-color: var(--el-bg-color-overlay);

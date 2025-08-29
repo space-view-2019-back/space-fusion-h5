@@ -92,7 +92,8 @@ const changeAssoIns = (assoIns: string) => {
 .title {
   font-size: 16px;
   font-weight: 600;
-  font-family: '黑体';
+  font-family:
+    'Source Han Sans SC', 'Noto Sans CJK SC', 'WenQuanYi Micro Hei', sans-serif;
   color: #202d40;
 }
 .title-desc {

@@ -237,8 +237,7 @@
                           v-if="
                             processInfo.processStatus !=
                               ProcessStatus.REVOKED &&
-                            user.id != user.userInfo?.userId &&
-                            item.nodeStatus != ProcessStatus.COMPLETED
+                            user.id != user.userInfo?.userId
                           "
                         >
                           <svg-icon
@@ -288,10 +287,6 @@
 <script lang="ts" setup>
 import { computed, ref, watch } from 'vue'
 
-import {
-  ProcessNodeColorMap,
-  ProcessStatus,
-} from '../../../../apps/oa/src/views/documentManage/enum/index'
 import Button from '../Button/index.vue'
 import FormItem from '../Form/FormItem.vue'
 import Form from '../Form/index.vue'
@@ -299,11 +294,12 @@ import Input from '../Input/index.vue'
 import TimeLine from '../TimeLine/index.vue'
 import TimerLineItem from '../TimeLine/TimerLineItem.vue'
 import Avatar from './Avatar.vue'
+import { NodeInfo, ProcessNodeColorMap, ProcessStatus } from './types'
 
 const props = withDefaults(
   defineProps<{
     processInfo?: any // 审批详情对象
-    templateList: any[] // 审批详情 - 流程节点
+    templateList: NodeInfo[] // 审批详情 - 流程节点
     visible: boolean
     hideType?: number | undefined | string | boolean
     isMobile: boolean
@@ -325,7 +321,7 @@ const props = withDefaults(
   }
 )
 
-const _templateList = computed(() => {
+const _templateList: any = computed(() => {
   if (props.hideType) {
     return props.templateList.filter(
       (item) => item.handleInfos.length && item.nodeType != props.hideType
@@ -369,8 +365,9 @@ const handleConfirm = () => {
   emit('confirm')
 }
 
-const getColor = (nodeStatus: number) => {
-  return ProcessNodeColorMap[nodeStatus as keyof typeof ProcessNodeColorMap]
+const getColor = (nodeStatus: ProcessStatus | undefined) => {
+  if (!nodeStatus) return ''
+  return ProcessNodeColorMap[nodeStatus]
 }
 </script>
 

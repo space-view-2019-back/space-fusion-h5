@@ -1,6 +1,12 @@
 <template>
   <!-- 透视功能切换 -->
   <div class="flow-tools-top-left">
+    <div class="mb-2 text-sm">
+      当前流程：
+      <span class="!text-(--primary-color)">
+        {{ workFlowStore.getConfig!.name }}
+      </span>
+    </div>
     <div style="position: relative">
       <el-select :model-value="perspectiveMode" @change="changeMode">
         <el-option :key="1" label="普通模式" :value="false" />
@@ -68,23 +74,23 @@
     <div class="flow-tools-top-left-description-list">
       <div class="!mt-8 font-bold !text-(--primary-color)">节点背景说明:</div>
       <div class="flex items-center gap-4">
-        <div class="h-4 w-4 border border-[#ced9eb] bg-[#ffffff]"></div>
+        <div class="h-4 w-4 border border-[#6bc2fd] bg-[#ffffff]"></div>
         <span>未开始</span>
       </div>
       <div class="flex items-center gap-4">
-        <div class="h-4 w-4 border border-[#ced9eb] bg-[#ced9eb]"></div>
+        <div class="h-4 w-4 border border-[#6bc2fd] bg-[#6bc2fd]"></div>
         <span>已启动</span>
       </div>
       <div class="flex items-center gap-4">
-        <div class="h-4 w-4 border border-[#ced9eb] bg-[#b0e2be]"></div>
+        <div class="h-4 w-4 border border-[#6bc2fd] bg-[#97e2ac]"></div>
         <span>审核中</span>
       </div>
       <div class="flex items-center gap-4">
-        <div class="h-4 w-4 border border-[#ced9eb] bg-[#006755]"></div>
+        <div class="h-4 w-4 border border-[#6bc2fd] bg-[#006755]"></div>
         <span>已完成</span>
       </div>
       <div class="flex items-center gap-4">
-        <div class="h-4 w-4 border border-[#ced9eb] bg-[#b33f2e]"></div>
+        <div class="h-4 w-4 border border-[#6bc2fd] bg-[#b33f2e]"></div>
         <span>已延迟/已驳回</span>
       </div>
     </div>

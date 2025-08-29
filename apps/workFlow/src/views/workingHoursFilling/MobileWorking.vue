@@ -103,11 +103,12 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeMount, onMounted, ref, watch } from 'vue'
+import { onBeforeMount, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import { workTimeRecordTotal } from '@/api/workingHoursFilling/index'
 import { useUserStore } from '@/store'
 import DateUtils from '@/utils/dateUtil'
+import eventbus from '@/utils/eventbus'
 
 import SetWorkingHours from './components/SetWorkingHours.vue'
 import UseSelect from './components/UseSelect.vue'
@@ -129,8 +130,17 @@ onBeforeMount(() => {
   }
 })
 
-const queryParams = ref<{ user: string[] }>({
-  user: [],
+const queryParams = ref<{ user: string }>({
+  user: '',
+})
+
+onMounted(() => {
+  eventbus.$on('selectUser', (value: string) => {
+    queryParams.value.user = value
+  })
+})
+onBeforeUnmount(() => {
+  eventbus.$off('selectUser')
 })
 
 /**

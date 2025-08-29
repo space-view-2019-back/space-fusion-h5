@@ -153,8 +153,8 @@ const getAccessStatus = (log: NodeLogsType, type: 'pre' | 'post') => {
   padding: 0 40px;
 
   :deep(.el-timeline-item__node--normal) {
-    background-color: #0c419a;
-    border-color: #0c419a;
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
   }
 
   :deep(.el-timeline-item__content) {
@@ -171,27 +171,27 @@ const getAccessStatus = (log: NodeLogsType, type: 'pre' | 'post') => {
     line-height: 24px;
     color: #fff;
     text-align: center;
-    background-color: #0c419a;
+    background-color: var(--primary-color);
     border-radius: 50%;
   }
 
   .change-type {
     display: inline-block;
-    height: 20px;
-    padding: 0 4px;
+    padding: 2px 6px;
     margin-right: 8px;
-    line-height: 18px;
-    color: #0c419a;
+    margin-bottom: 2px;
+    font-size: var(--text-12);
+    color: var(--primary-color);
     text-align: center;
     background-color: #ecf0f7;
-    border: 1px solid #0c419a;
+    border: 1px solid var(--primary-color);
     border-radius: 10px;
   }
 
   .change-status {
     display: flex;
     align-items: center;
-    color: #0c419a;
+    color: var(--primary-color);
   }
 
   .el-icon {
@@ -205,7 +205,7 @@ const getAccessStatus = (log: NodeLogsType, type: 'pre' | 'post') => {
       display: flex;
       align-items: center;
       margin: 2px 0;
-      color: #0c419a;
+      color: var(--primary-color);
     }
   }
 

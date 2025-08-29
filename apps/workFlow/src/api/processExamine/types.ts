@@ -42,4 +42,5 @@ export interface Record {
   description: string
   processId: string
   reqId: string
+  [key: string]: any
 }

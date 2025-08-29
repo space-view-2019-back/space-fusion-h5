@@ -25,7 +25,9 @@
       "@monorepo/auth": ["../../packages/auth/index.ts"],
       "@monorepo/utils": ["../../utils/index.ts"],
       "@monorepo/svgIcon": ["../../packages/svgIcon/index.ts"],
-      "@common/*": ["../common/*"]
+      "@common/*": ["../common/*"],
+      "@workFlow": ["./src"],
+      "@oa/*": ["../oa/src/*"]
     },
     "types": [
       "../../packages/ui/global.d.ts",

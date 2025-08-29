@@ -26,9 +26,7 @@
                   color="(--text-placeholder)"
                 />
               </div>
-              <div
-                class="font-['MiSans VF'] ml-[12px] flex-1 text-xs text-zinc-400"
-              >
+              <div class="ml-[12px] flex-1 text-xs text-zinc-400">
                 <input
                   type="text"
                   v-model="searchValue"
@@ -67,7 +65,7 @@
               @click="handleTagClick(tag)"
             >
               <div
-                class="font-['MiSans VF'] text-[10px] select-none"
+                class="text-[10px] select-none"
                 :class="
                   tag.active
                     ? 'text-(--text-primary)'
@@ -131,13 +129,11 @@
                     <div
                       class="ml-[16px] inline-flex flex-col items-start justify-center gap-1"
                     >
-                      <div
-                        class="font-['MiSans VF'] text-xs text-(--text-primary)"
-                      >
+                      <div class="text-xs text-(--text-primary)">
                         {{ item.l || item.title }}
                       </div>
                       <div
-                        class="font-['MiSans VF'] text-[10px] text-(--text-placeholder)"
+                        class="text-[10px] text-(--text-placeholder)"
                         v-if="item.p"
                       >
                         {{ item.p }}
@@ -176,9 +172,7 @@
                   color="var(--text-primary)"
                 />
               </div>
-              <div class="font-['MiSans VF'] text-[10px] text-(--text-primary)">
-                选择
-              </div>
+              <div class="text-[10px] text-(--text-primary)">选择</div>
             </div>
             <div class="flex items-center justify-start gap-1">
               <div
@@ -199,9 +193,7 @@
                   color="var(--border-dark)"
                 />
               </div>
-              <div class="font-['MiSans VF'] text-[10px] text-(--text-primary)">
-                导航
-              </div>
+              <div class="text-[10px] text-(--text-primary)">导航</div>
             </div>
             <div class="flex items-center justify-start gap-1">
               <div
@@ -211,9 +203,7 @@
                   esc
                 </span>
               </div>
-              <div class="font-['MiSans VF'] text-[10px] text-(--text-primary)">
-                关闭
-              </div>
+              <div class="text-[10px] text-(--text-primary)">关闭</div>
             </div>
           </div>
         </div>

@@ -14,6 +14,7 @@ export interface Operation {
   description?: string
   nodeId: string
   nodeStatus?: StatusEnum
+  nodeVos?: any[]
 }
 
 export interface NodeLogsType {

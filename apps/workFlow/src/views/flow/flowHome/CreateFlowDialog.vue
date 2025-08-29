@@ -212,7 +212,7 @@ const rules = reactive<FormRules>({
     {
       required: true,
       message: '请选择专业组',
-      trigger: 'change',
+      trigger: ['change'],
     },
   ],
   systemGroup: [
@@ -234,7 +234,7 @@ const rules = reactive<FormRules>({
           callback()
         }
       },
-      trigger: 'blur',
+      trigger: ['blur', 'change'],
     },
   ],
   startTime: [

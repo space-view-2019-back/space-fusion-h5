@@ -174,7 +174,7 @@ function addBranchOrCard(type: NodeOperateTypeEnum) {
 }
 
 .add-branch-btn {
-  color: #0c419a;
+  color: var(--primary-color);
   background-color: #f7fbff;
 }
 </style>

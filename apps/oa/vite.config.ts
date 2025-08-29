@@ -48,6 +48,7 @@ export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
         '@monorepo/styles': resolve(__dirname, '../../styles/index.css'),
         '@monorepo/svgIcon': resolve(__dirname, '../../packages/svgIcon'),
         '@planManage': resolve(__dirname, '../planManage/src'),
+        '@workFlow': resolve(__dirname, '../workFlow/src'),
         '@oa': resolve(__dirname, 'src'),
         '@common': resolve(__dirname, '../common'),
       },

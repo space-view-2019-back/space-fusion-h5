@@ -58,6 +58,7 @@ onMounted(() => {
   eventbus.$on('showDrawer', (data: Card | null) => {
     if (!data) return
     nodeDetails.value = data
+    workFlowStore.setCurrentDrawerDataId(data.id!)
     drawerVisible.value = true
     // 如果在打开抽屉的时候，发现抽屉已经是打开的，说明当前操作是切换抽屉内容
     drawerToggleStatus.value = true

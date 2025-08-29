@@ -101,7 +101,7 @@ export const useUserStore = defineStore('user', () => {
   /**
    * 获取用户列表和id-nickname映射
    */
-  const userList = shallowRef<selectUserListRES[]>([])
+  const userList = shallowRef<selectUserListRES>([])
   const idNicknameMap = shallowRef<Record<string, string>>({})
   const getUserListAndMap = async () => {
     const { status, info } = await getUserSelectList()
@@ -113,6 +113,25 @@ export const useUserStore = defineStore('user', () => {
       })
       idNicknameMap.value = _map
     }
+  }
+
+  /**
+   * 根据id获取用户信息
+   */
+  function getUserInfoById(userId: string) {
+    const stack = [...userList.value]
+
+    while (stack.length) {
+      const node = stack.pop()
+      if (node?.value === userId) {
+        return node // 找到立即返回
+      }
+      if (node?.children?.length) {
+        // @ts-ignore
+        stack.push(...node.children) // 将子节点压入栈
+      }
+    }
+    return null // 未找到
   }
 
   /**
@@ -315,6 +334,7 @@ export const useUserStore = defineStore('user', () => {
     userList,
     idNicknameMap,
     getUserListAndMap,
+    getUserInfoById,
   }
 })
 
