@@ -314,7 +314,7 @@ const produceColumns = () => {
         title: title,
         slots: {
           default: ({ row, column }: any) => {
-            return (row[row.v] && row[row.v].satelliteTime) || '-'
+            return (row[item.v] && row[item.v].satelliteTime) || '-'
           },
         },
       })
