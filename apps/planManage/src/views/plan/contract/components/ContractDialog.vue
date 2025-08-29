@@ -492,6 +492,7 @@ const handleApplyNode = async (agreeType: any) => {
       ElMessage.success('审批成功')
       eventbus.$emit('refreshModelList')
       emit('apply-node-success')
+      applyText.value = ''
 
       // 如果不是移动端则关闭弹窗
       if (!isMobile.value) {
