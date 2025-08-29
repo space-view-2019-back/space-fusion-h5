@@ -4,7 +4,7 @@
     effect="plain"
     size="small"
     :type="type"
-    :class="[customType]"
+    :class="[customType, 'custom-tag']"
     :style="{
       paddingLeft: `${padding}px`,
       paddingRight: `${padding}px`,
@@ -34,6 +34,12 @@ const props = withDefaults(
 </script>
 
 <style scoped lang="scss">
+.custom-tag {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .primary {
   border: 1px solid var(--color-primary-8);
   color: var(--color-primary);

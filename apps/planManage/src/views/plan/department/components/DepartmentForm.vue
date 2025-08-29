@@ -231,6 +231,7 @@
               user-dialog-title="完成校对人"
               :Base="Base"
               :inputFull="true"
+              :isMobile="isMobile"
               :left-border-radius="true"
               :class="
                 disabled ? '!bg-(--form-label)' : '!bg-(--user-select-bg)'

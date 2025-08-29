@@ -30,7 +30,7 @@ export const queryAuthedParamGroup = (data?: queryAuthedParamGroupQuery) => {
  */
 export const queryAuthedSatelliteGroup = (menuId: string) => {
   return axios.get<queryAuthedSatelliteGroupRES>(
-    `/sat-basic/user/queryAuthedSatellite`,
+    `/sat-basic/satellite/queryAuthedSatellite`,
     { menuId }
   )
 }

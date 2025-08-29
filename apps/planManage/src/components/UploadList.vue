@@ -2,10 +2,14 @@
   <div>
     <BaseDialog
       v-model:visible="_visible"
-      :showFullScreen="true"
-      :isFullScreen="false"
+      :showFullScreen="appStore.isMobile ? false : true"
+      :isFullScreen="appStore.isMobile ? true : false"
       destroy-on-close
-      customClass="classify-dialog"
+      :customClass="
+        appStore.isMobile
+          ? 'classify-dialog-mobile classify-dialog'
+          : 'classify-dialog'
+      "
     >
       <template #right-header>
         <div class="flex-1">
@@ -18,7 +22,7 @@
             class="header flex items-center justify-between rounded-[12px] bg-(--fill-dark) p-[12px]"
           >
             <div class="flex items-center">
-              <div class="mr-[16px]">文件名称</div>
+              <div class="mr-[16px]" v-if="!appStore.isMobile">文件名称</div>
               <Input
                 v-model="search"
                 placeholder="请输入文件名称"
@@ -57,11 +61,13 @@
             ref="TableRef"
             :height="height - uploadListHeight"
             align="center"
+            :loading="loading"
             border="none"
             :row-config="{ isHover: true }"
             :auto-resize="false"
           >
-            <vxe-column field="fileName" title="文件名" />
+            <vxe-column type="seq" width="50" title="序号" fixed="left" />
+            <vxe-column field="fileName" title="文件名" min-width="200" />
             <vxe-column field="createTime" title="上传时间" width="160" />
             <vxe-column field="user" title="上传人" width="100">
               <template #default="{ row }">
@@ -233,11 +239,14 @@ onBeforeUnmount(() => {
 })
 
 const search = ref('')
+const loading = ref(false)
 
 const tableData = ref<any[]>([])
 const getFileList = async () => {
+  loading.value = true
   const res = await getFileListApi(plan.value.id)
   tableData.value = res.info || []
+  loading.value = false
 }
 
 const previewUrl = ref('')
@@ -280,6 +289,7 @@ const handleUpload = async (uploadFile: any, uploadFiles: any) => {
 
   timer = setTimeout(() => {
     uploadList.value = uploadFiles
+    loading.value = true
     uploadConfirm()
   }, 300)
 }
@@ -294,6 +304,7 @@ const uploadConfirm = async () => {
     ElMessage.success('上传成功')
     uploadList.value = []
   }
+  loading.value = false
 }
 
 const handleDownload = (row: any) => {
@@ -365,6 +376,21 @@ const handleDeleteConfirm = async () => {
   &.custom-dialog-full-screen {
     .el-dialog {
       border-radius: 0 !important;
+    }
+  }
+
+  &.classify-dialog-mobile {
+    .right-container {
+      padding: 10px 20px !important;
+
+      .right-footer {
+        button {
+          width: auto !important;
+          font-size: 12px !important;
+          padding: 5px 11px !important;
+          height: 28px !important;
+        }
+      }
     }
   }
 }

@@ -61,7 +61,7 @@
             />
 
             <CustomFormItem
-              v-if="isOverEndTime"
+              v-if="isOverEndTime && !appStore.isMobile"
               v-model="form.delayDesc"
               showType="dialog"
               prop="delayDesc"
@@ -79,6 +79,21 @@
                 v-model="form.delayDesc"
               />
             </CustomFormItem>
+
+            <CustomFormItem
+              v-if="isOverEndTime && appStore.isMobile"
+              v-model="form.delayDesc"
+              showType="dialog"
+              prop="delayDesc"
+              form-type="input"
+              type="textarea"
+              label-position="top"
+              :autosize="{ minRows: 1, maxRows: 12 }"
+              label="备注"
+              placeholder="备注"
+              :inputFullWidth="true"
+              required
+            />
 
             <!-- 文件上传 -->
             <!-- <CustomFormItem
@@ -109,14 +124,14 @@
       title="提交"
       description=" "
       submit-text="确认"
-      width="30%"
+      :width="appStore.isMobile ? '90%' : '30%'"
     >
       <div>
         <ExamineProcess
           :templateList="ProcessInfo.processNodeList"
           :visible="true"
           class="dialog-examine-process"
-          :User="userStore"
+          :user="userStore"
           :isMobile="false"
           @cancel="visibleExamineProcess = false"
           @confirm="confirm"
@@ -268,10 +283,8 @@ const getProcessInfo = async () => {
     ProcessInfo.value.processNodeList[
       ProcessInfo.value.processNodeList.length - 1
     ]
-  if (lastNode.nodeType === 6) {
-    const user = baseStore.userMap[currentRow.value.completionApproveId]
-    console.log(user, 'user')
-
+  if (lastNode.nodeType === 7) {
+    const user = baseStore.userMap[currentRow.value[lastNode.applyKey]]
     lastNode.handleInfos = [
       // @ts-ignore
       {
@@ -378,6 +391,15 @@ const save = () => {
   &.classify-dialog-mobile {
     .right-container {
       padding: 10px 20px !important;
+
+      .right-footer {
+        button {
+          width: auto !important;
+          font-size: 12px !important;
+          padding: 5px 11px !important;
+          height: 28px !important;
+        }
+      }
     }
   }
 }
@@ -413,5 +435,9 @@ const save = () => {
   .vxe-table--scroll-y-virtual {
     display: none;
   }
+}
+
+:deep(.el-form-item__label) {
+  padding-bottom: 0px !important;
 }
 </style>

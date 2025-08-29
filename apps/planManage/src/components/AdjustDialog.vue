@@ -101,7 +101,7 @@
               placeholder="备注"
               :inputFullWidth="true"
               required
-            ></CustomFormItem>
+            />
 
             <template
               v-for="item in ProcessInfo.processNodeList"
@@ -114,7 +114,7 @@
                 form-type=""
                 :label="item.nodeName"
                 :options="Base.userSelect"
-                placeholder="请选择完成校对人"
+                :placeholder="`请选择${item.nodeName}`"
                 :user-nickname-map="Base.userNicknameMap"
                 :isMobile="appStore.isMobile"
                 label-position="top"
@@ -141,6 +141,7 @@
                   :options="Base.userSelect"
                   :user-dialog-title="item.nodeName"
                   :Base="Base"
+                  :isMobile="appStore.isMobile"
                   :inputFull="true"
                   :left-border-radius="true"
                 />
@@ -431,6 +432,15 @@ const uploadFileApi = (file: File) => {
   &.classify-dialog-mobile {
     .right-container {
       padding: 10px 20px !important;
+
+      .right-footer {
+        button {
+          width: auto !important;
+          font-size: 12px !important;
+          padding: 5px 11px !important;
+          height: 28px !important;
+        }
+      }
     }
   }
 }

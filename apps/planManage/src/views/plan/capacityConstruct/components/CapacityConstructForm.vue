@@ -176,6 +176,7 @@
               :left-border-radius="true"
               :class="disabled ? '' : '!bg-(--user-select-bg)'"
               :disabled="disabled"
+              :isMobile="isMobile"
             />
           </CustomFormItem>
         </div>

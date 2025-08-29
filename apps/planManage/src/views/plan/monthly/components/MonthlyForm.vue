@@ -210,6 +210,7 @@
               v-model="form.completionApproveId"
               :options="Base.userSelect"
               user-dialog-title="完成校对人"
+              :isMobile="isMobile"
               :Base="Base"
               :inputFull="true"
               :left-border-radius="true"

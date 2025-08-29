@@ -18,6 +18,7 @@
         title="计划内容"
         min-width="300"
         fixed="left"
+        align="left"
       />
       <vxe-column field="modelId" title="所属项目" min-width="200">
         <template #default="{ row }">

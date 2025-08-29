@@ -18,6 +18,7 @@
         title="计划内容"
         min-width="300"
         fixed="left"
+        align="left"
       />
 
       <vxe-column field="modelName" title="所属型号" min-width="120">

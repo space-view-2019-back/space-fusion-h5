@@ -13,7 +13,8 @@
       :showCloseBtn="
         Boolean(form.id) &&
         form.processStatus != ProcessStatus.IN_PROGRESS &&
-        showType != 'h5'
+        showType != 'h5' &&
+        !isMobile
       "
       :customClass="customClass"
       closeBtnText="删除"
@@ -66,7 +67,8 @@
               :detailsType="detailsType"
               :isEdit="isEdit"
             >
-              <formComponent
+              <component
+                :is="formComponent"
                 :form="form"
                 :templateList="templateList"
                 :isMobile="isMobile"
@@ -210,6 +212,7 @@ import eventbus from '@planManage/utils/eventbus'
 import { useDeletePlan } from '@planManage/views/plan/hooks/index'
 import { useElementSize } from '@vueuse/core'
 
+import type { Component } from 'vue'
 import { computed, defineEmits, defineExpose, onMounted, ref, watch } from 'vue'
 
 import { ElMessage, FormInstance } from 'element-plus'
@@ -238,9 +241,7 @@ const props = withDefaults(
       }
       userNicknameMap?: Record<string, string>
     }
-    formComponent: {
-      formRef: FormInstance
-    }
+    formComponent: Component
     planType: '1' | '2' | '3' | '4' | '5'
   }>(),
   {}
@@ -628,6 +629,10 @@ const customClass = computed(() => {
     className += ' disabled-dialog '
   }
 
+  if (detailsType.value === 'add') {
+    className += ' add-dialog'
+  }
+
   if (
     form.value.processStatus == ProcessStatus.COMPLETED &&
     props.showType != 'h5' &&
@@ -666,6 +671,10 @@ defineExpose({
     .right-container {
       padding: 10px !important;
     }
+
+    .timeline-container {
+      max-height: none !important;
+    }
   }
 
   &.hide-header {
@@ -680,6 +689,7 @@ defineExpose({
     display: none !important;
   }
   .right-footer {
+    justify-content: space-between !important;
     button {
       margin-right: 0 !important;
     }
@@ -757,8 +767,15 @@ defineExpose({
       }
     }
 
+    &.add-dialog {
+      .right-footer {
+        justify-content: flex-end !important;
+      }
+    }
+
     &.disabled-dialog {
       .el-button {
+        color: var(--text-primary) !important;
         background-color: var(--fill-light) !important;
         &:hover {
           color: var(--text-primary) !important;
@@ -766,12 +783,23 @@ defineExpose({
         }
       }
     }
+    &.mobile-dialog {
+      .right-footer {
+        button {
+          width: auto !important;
+          font-size: 12px !important;
+          padding: 5px 11px !important;
+          height: 28px !important;
+        }
+      }
+    }
   }
+
   .right-footer {
     display: flex;
 
     .el-button {
-      width: 129px !important;
+      width: 129px;
       background-color: var(--primary-color) !important;
       color: #fff !important;
       &:hover {

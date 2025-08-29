@@ -19,6 +19,7 @@
         title="计划内容"
         min-width="300"
         :fixed="appStore.isMobile ? '' : 'left'"
+        align="left"
       />
 
       <vxe-column field="planContent" title="计划类型" min-width="140">
@@ -438,6 +439,7 @@ const showInfo = (row: PlanRecord) => {
 
 const showComplete = (row: PlanRecord) => {
   showCompleteDialog.value = true
+  adjustType.value = adjustTypeMap[row.planType as keyof typeof adjustTypeMap]
   eventbus.$emit('showCompleteDialog', row)
 }
 

@@ -257,6 +257,7 @@ export interface getProcessNodeRES {
   autoApply: boolean
   handleInfos: HandleInfo[]
   firstSeq: boolean
+  applyKey: string
 }
 
 // /**

@@ -212,6 +212,7 @@
               :class="
                 disabled ? '!bg-(--form-label)' : '!bg-(--user-select-bg)'
               "
+              :isMobile="isMobile"
               :disabled="disabled"
             />
           </CustomFormItem>

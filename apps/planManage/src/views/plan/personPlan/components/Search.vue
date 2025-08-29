@@ -4,7 +4,10 @@
     :class="{ '!min-h-auto': appStore.isMobile }"
     v-auto-animate
   >
-    <div class="flex flex-wrap items-center gap-4" v-if="isExpand">
+    <div
+      class="flex flex-wrap items-center gap-4"
+      v-if="isExpand || !appStore.isMobile"
+    >
       <!-- 计划内容 -->
       <FormLabel
         label="计划内容"
@@ -114,7 +117,7 @@
     </div>
 
     <div
-      class=" flex items-center justify-end"
+      class="flex items-center justify-end"
       :class="{ 'mt-[12px]': isExpand }"
       v-if="appStore.isMobile"
       @click="toggleExpand"
@@ -175,7 +178,7 @@ const searchForm = ref<any>({
 const isExpand = ref(false)
 onMounted(() => {
   if (appStore.isMobile) {
-    isExpand.value = true
+    isExpand.value = false
   }
 })
 

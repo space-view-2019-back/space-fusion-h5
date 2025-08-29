@@ -18,13 +18,10 @@
         title="计划内容"
         min-width="300"
         fixed="left"
+        align="left"
       />
 
-      <vxe-column
-        field="projectInfo"
-        title="所属项目"
-        min-width="200"
-      ></vxe-column>
+      <vxe-column field="projectInfo" title="所属项目" min-width="200" />
 
       <vxe-column
         field="responsibleDepartmentId"

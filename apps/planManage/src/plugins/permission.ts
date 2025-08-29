@@ -31,7 +31,7 @@ const routerMap = {
   DEPARTMENT: '/department',
 }
 
-const setExamParams = async (url: string) => {
+const setPlanParams = async (url: string) => {
   if (!dynamicsPaths.some((path) => url.includes(path))) {
     return {}
   }
@@ -88,22 +88,22 @@ export function setupPermission() {
 
     // 处理钉钉环境下的自动登录
     const isDingTalk = DD.env.platform !== 'notInDingTalk'
+    const examResult = await setPlanParams(to.path)
 
     if (!hasToken && isDingTalk) {
       try {
         await appStore.DDLogin()
         hasToken = getToken()
-        const examResult = await setExamParams(to.path)
-
-        // 处理跳转
-        if (examResult.shouldRedirect) {
-          next({ path: examResult.redirectPath, replace: true })
-          return
-        }
       } catch (error) {
         console.error('钉钉自动登录失败:', error)
         // 如果钉钉登录失败，继续走正常流程
       }
+    }
+
+    // 处理跳转
+    if (examResult.shouldRedirect) {
+      next({ path: examResult.redirectPath, replace: true })
+      return
     }
 
     if (isMobileDevice()) {
