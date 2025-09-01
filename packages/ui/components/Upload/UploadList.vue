@@ -104,8 +104,8 @@ const handleChange = (file: UploadUserFile) => {
   // }
 
   // 校验文件大小
-  if (file.size && file.size > 50 * 1024 * 1024) {
-    ElMessage.error('文件大小不能超过50MB')
+  if (file.size && file.size > 500 * 1024 * 1024) {
+    ElMessage.error('文件大小不能超过500MB')
     return
   }
 

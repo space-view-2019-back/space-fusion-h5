@@ -698,21 +698,25 @@ const saveFolder = async (name: string) => {
   }
 }
 
+let timer2: any = null
 const handleSaveName = (name: string, row: Doc) => {
-  editMap.value[row.id] = false
-  if (!name) {
-    if (!row.id) {
-      list.value.shift()
+  clearTimeout(timer2)
+  timer2 = setTimeout(() => {
+    editMap.value[row.id] = false
+    if (!name) {
+      if (!row.id) {
+        list.value.shift()
+      }
+      return
     }
-    return
-  }
-  // @ts-ignore
-  row._name = name
-  if (!row.id) {
-    saveFolder(name)
-    return
-  }
-  saveName({ name, row })
+    // @ts-ignore
+    row._name = name
+    if (!row.id) {
+      saveFolder(name)
+      return
+    }
+    saveName({ name, row })
+  }, 100)
 }
 
 const saveName = async ({ name, row }: { name: string; row: Doc }) => {
@@ -734,7 +738,7 @@ const saveName = async ({ name, row }: { name: string; row: Doc }) => {
   loadCurrentDirectory()
 }
 
-const changeVisible = (name: string, row: Doc)  => {
+const changeVisible = (name: string, row: Doc) => {
   editMap.value[row.id] = false
 }
 
