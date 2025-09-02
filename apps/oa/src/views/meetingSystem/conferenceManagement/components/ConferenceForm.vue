@@ -970,19 +970,20 @@ const mobileHandleChangeJoinUser = async (data: any) => {
     const res = await joinUserConflictApi(query)
 
     if (res.status) {
-      if (res.info?.length && res.info?.length == 1) {
-        conflictTxt.value = res.info[0].meetingJoinUserName + '会议冲突'
-      } else if (res.info?.length) {
-        conflictTxt.value =
-          res.info[0].meetingJoinUserName +
-          '等' +
-          res.info.length +
-          '位参会人会议冲突'
+      if (res.info?.length) {
+        const html = res.info.map((item, index) => {
+          if (index == 0) {
+            return `${item.meetingJoinUserName}`
+          }
+
+          return `、${item.meetingJoinUserName}`
+        })
+        conflictTxt.value = html.join('') + '会议冲突'
       }
 
       timer2 = setTimeout(() => {
         conflictTxt.value = ''
-      }, 5000)
+      }, 20000)
     }
   }, 200)
 }
