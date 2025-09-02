@@ -945,16 +945,14 @@ const handleChange = (val: any, item: any) => {
  * 参会人冲突检测
  *
  */
-const notification = ref()
 const conflictTxt = ref()
 let timer: any
-let timer2: any
 const mobileHandleChangeJoinUser = async (data: any) => {
   if (!data) {
     return
   }
+  conflictTxt.value = ''
   clearTimeout(timer)
-  clearTimeout(timer2)
   timer = setTimeout(async () => {
     const query = {
       endTime: props.form.endTime,
@@ -980,14 +978,11 @@ const mobileHandleChangeJoinUser = async (data: any) => {
         })
         conflictTxt.value = html.join('') + '会议冲突'
       }
-
-      timer2 = setTimeout(() => {
-        conflictTxt.value = ''
-      }, 20000)
     }
   }, 200)
 }
 
+const notification = ref()
 const handleChangeJoinUser = async () => {
   if (appStore.isMobile) {
     mobileHandleChangeJoinUser(props.form.meetingJoinUserIdsList)
