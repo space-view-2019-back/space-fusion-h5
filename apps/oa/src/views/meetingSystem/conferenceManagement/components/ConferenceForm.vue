@@ -669,10 +669,11 @@
 
     <el-alert
       v-if="conflictTxt"
-      :title="conflictTxt"
       class="lfet-0 !fixed top-[20px] !w-[90%]"
       type="warning"
-    />
+    >
+      <div v-html="conflictTxt"></div>
+    </el-alert>
   </Form>
 </template>
 
@@ -970,13 +971,19 @@ const mobileHandleChangeJoinUser = async (data: any) => {
     if (res.status) {
       if (res.info?.length) {
         const html = res.info.map((item, index) => {
+          let meetingInfo = item.meetingJoinUserConflictDetailVoList
+            .map((meeting) => {
+              return `${item.meetingJoinUserName} 《${meeting.subject}》 <br> ${meeting.startTime} - ${meeting.endTime} <br>发起人: ${MSStore.userNicknameMap[meeting.createUserId]}`
+            })
+            .join('<br> <br>')
+
           if (index == 0) {
-            return `${item.meetingJoinUserName}`
+            return `${meetingInfo}`
           }
 
-          return `、${item.meetingJoinUserName}`
+          return `${meetingInfo}`
         })
-        conflictTxt.value = html.join('') + '会议冲突'
+        conflictTxt.value = html.join('')
       }
     }
   }, 200)
@@ -1034,6 +1041,10 @@ const handleChangeJoinUser = async () => {
                 <div>${meeting.startTime} - </div>
                 <div>${meeting.endTime}</div>
               </div>
+            </div>
+            <div class="meeting-subject">
+              <span class="meeting-label meeting-name">会议创建人:</span>
+              <span class="meeting-value">${MSStore.userNicknameMap[meeting.createUserId]}</span>
             </div>
           </div>`
           })
@@ -1259,7 +1270,7 @@ defineExpose({
   }
 
   .meeting-label {
-    width: 70px;
+    width: 80px;
     color: var(--icon-primary);
     font-size: 13px;
     font-weight: 500;
