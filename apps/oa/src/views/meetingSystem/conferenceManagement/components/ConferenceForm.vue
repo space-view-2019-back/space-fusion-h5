@@ -973,9 +973,9 @@ const mobileHandleChangeJoinUser = async (data: any) => {
         const html = res.info.map((item, index) => {
           let meetingInfo = item.meetingJoinUserConflictDetailVoList
             .map((meeting) => {
-              return `${item.meetingJoinUserName} 《${meeting.subject}》 <br> ${meeting.startTime} - ${meeting.endTime} <br>发起人: ${MSStore.userNicknameMap[meeting.createUserId]}`
+              return `${item.meetingJoinUserName} 《${meeting.subject}》 <br> ${meeting.startTime} - ${meeting.endTime} <br> 发起人: ${MSStore.userNicknameMap[meeting.createUserId]}  <br>  <br>`
             })
-            .join('<br> <br>')
+            .join('')
 
           if (index == 0) {
             return `${meetingInfo}`
