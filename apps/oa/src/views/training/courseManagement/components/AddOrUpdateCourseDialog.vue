@@ -480,6 +480,7 @@ onMounted(() => {
       )
       form.value.sum = userSelectRef.value?.getUserLength || 0
       courseList.value = row.courseContentList.map((e: CourseContentDTO) => ({
+        ...e,
         fileKey: e.fileKey,
         subId: e.subId || void 0,
         srcName: e.subTitle,

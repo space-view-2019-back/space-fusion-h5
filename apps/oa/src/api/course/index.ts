@@ -345,6 +345,7 @@ export interface CourseUploadRes {
   subId?: string
   fileKey: string
   srcName: string
+  contentType: ContentTypeEnum
   [key: string]: any
 }
 
