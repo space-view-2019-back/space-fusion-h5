@@ -20,20 +20,17 @@ import router from '@/router'
 import { useAppStore, usePermissionStore, useUserStore } from '@/store'
 
 // 动态参数独特的获取方式
-const dynamicsPaths = ['/exam/', '/kpiAssess/', '/trainingCenter']
+const dynamicsPaths = ['/exam/', '/kpiAssess/', '/trainingCenter/']
 const setExamParams = (url: string) => {
   if (!dynamicsPaths.some((path) => url.includes(path))) {
     return {}
   }
 
   const appStore = useAppStore()
-  const params = url.split('?')[0].split('/')
-  if (params.length > 3) {
-    const data = {
-      systemId: params[params.length - 2],
-      taskId: params[params.length - 1],
-    }
-    appStore.setSystemId(data.systemId as string)
+  const pathSegments = url.split('?')[0].split('/')
+  if (pathSegments.length > 3) {
+    const [systemId, taskId] = pathSegments.slice(-2)
+    appStore.setSystemId(systemId)
   }
   return {}
 }

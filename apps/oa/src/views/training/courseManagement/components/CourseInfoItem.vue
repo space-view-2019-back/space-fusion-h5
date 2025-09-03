@@ -22,8 +22,8 @@
           {{ item.srcName }}
         </div>
         <SvgIcon
-          v-if="getFormat(item.srcName)"
-          :icon-class="getFormat(item.srcName)"
+          v-if="getFormat(item.contentType)"
+          :icon-class="getFormat(item.contentType)"
           size="16"
         />
       </div>
@@ -50,7 +50,7 @@ import { PropType, ref } from 'vue'
 
 import { Button, Popconfirm } from '@monorepo/ui'
 
-import { CourseUploadRes } from '@/api/course'
+import { ContentTypeEnum, CourseUploadRes } from '@/api/course'
 
 const props = defineProps({
   item: {
@@ -73,39 +73,13 @@ const contentFocused = ref(false)
 
 const emit = defineEmits(['deleteCourse', 'updateCourse'])
 
-const getFormat = (srcName: string) => {
-  const format = srcName.split('.').pop() || ''
-  const formatList = ['video', 'ppt', 'pdf', 'docx', 'excel']
-  if (format === 'mp4') {
+const getFormat = (contentType: ContentTypeEnum) => {
+  if (contentType === ContentTypeEnum.VIDEO) {
     return 'video'
-  } else if (format === 'pptx' || format === 'ppt') {
+  } else if (contentType === ContentTypeEnum.PPT) {
     return 'ppt'
-  } else if (format === 'docx' || format === 'doc') {
-    return 'docx'
-  } else if (format === 'xlsx' || format === 'xls') {
-    return 'excel'
-  } else if (format === 'pdf') {
-    return 'pdf'
-  } else if (
-    [
-      'mp3',
-      'wav',
-      'flac',
-      'ogg',
-      'm4a',
-      'aac',
-      'wma',
-      'opus',
-      'alac',
-      'amr',
-      'aiff',
-      'pcm',
-    ].includes(format)
-  ) {
-    return 'audio'
-  } else {
-    return ''
   }
+  return ''
 }
 
 const deleteCourse = (fileKey: string) => {
