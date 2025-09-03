@@ -26,7 +26,7 @@ const baseURL =
     : import.meta.env.VITE_APP_API_URL
 const service: AxiosInstance = axios.create({
   baseURL: baseURL,
-  timeout: 50000,
+  timeout: 1000 * 60 * 60,
   headers: { 'Content-Type': 'application/json;charset=utf-8' },
 })
 

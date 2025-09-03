@@ -99,7 +99,7 @@
                   slotClass="w-full"
                   :rows="1"
                   :enter-save="true"
-                  @changeVisible="changeVisible($event, row)"
+                  @change-visible="changeVisible($event, row)"
                   @save="handleSaveName($event, row)"
                   @click.stop="() => {}"
                   @dblclick.stop="() => {}"
@@ -412,10 +412,11 @@ const loadCurrentDirectory = async (repeatRequest?: boolean) => {
         type: 'folder',
       }))
       const fileItems = currentFolder.files.map((file) => {
-        const txt = file.fileName?.split('.')[0]
+        const txt = file.fileName?.split('.')
+        txt?.pop()
         return {
           ...file,
-          _name: txt,
+          _name: txt?.join('.'),
           type: 'file',
         }
       })
