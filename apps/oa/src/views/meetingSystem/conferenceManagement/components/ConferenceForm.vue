@@ -669,10 +669,11 @@
 
     <el-alert
       v-if="conflictTxt"
-      :title="conflictTxt"
       class="lfet-0 !fixed top-[20px] !w-[90%]"
       type="warning"
-    />
+    >
+      <div v-html="conflictTxt"></div>
+    </el-alert>
   </Form>
 </template>
 
@@ -945,16 +946,14 @@ const handleChange = (val: any, item: any) => {
  * 参会人冲突检测
  *
  */
-const notification = ref()
 const conflictTxt = ref()
 let timer: any
-let timer2: any
 const mobileHandleChangeJoinUser = async (data: any) => {
   if (!data) {
     return
   }
+  conflictTxt.value = ''
   clearTimeout(timer)
-  clearTimeout(timer2)
   timer = setTimeout(async () => {
     const query = {
       endTime: props.form.endTime,
@@ -970,23 +969,27 @@ const mobileHandleChangeJoinUser = async (data: any) => {
     const res = await joinUserConflictApi(query)
 
     if (res.status) {
-      if (res.info?.length && res.info?.length == 1) {
-        conflictTxt.value = res.info[0].meetingJoinUserName + '会议冲突'
-      } else if (res.info?.length) {
-        conflictTxt.value =
-          res.info[0].meetingJoinUserName +
-          '等' +
-          res.info.length +
-          '位参会人会议冲突'
-      }
+      if (res.info?.length) {
+        const html = res.info.map((item, index) => {
+          let meetingInfo = item.meetingJoinUserConflictDetailVoList
+            .map((meeting) => {
+              return `${item.meetingJoinUserName} 《${meeting.subject}》 <br> ${meeting.startTime} - ${meeting.endTime} <br> 发起人: ${MSStore.userNicknameMap[meeting.createUserId]}  <br>  <br>`
+            })
+            .join('')
 
-      timer2 = setTimeout(() => {
-        conflictTxt.value = ''
-      }, 5000)
+          if (index == 0) {
+            return `${meetingInfo}`
+          }
+
+          return `${meetingInfo}`
+        })
+        conflictTxt.value = html.join('')
+      }
     }
   }, 200)
 }
 
+const notification = ref()
 const handleChangeJoinUser = async () => {
   if (appStore.isMobile) {
     mobileHandleChangeJoinUser(props.form.meetingJoinUserIdsList)
@@ -1038,6 +1041,10 @@ const handleChangeJoinUser = async () => {
                 <div>${meeting.startTime} - </div>
                 <div>${meeting.endTime}</div>
               </div>
+            </div>
+            <div class="meeting-subject">
+              <span class="meeting-label meeting-name">会议创建人:</span>
+              <span class="meeting-value">${MSStore.userNicknameMap[meeting.createUserId]}</span>
             </div>
           </div>`
           })
@@ -1263,7 +1270,7 @@ defineExpose({
   }
 
   .meeting-label {
-    width: 70px;
+    width: 80px;
     color: var(--icon-primary);
     font-size: 13px;
     font-weight: 500;

@@ -534,6 +534,7 @@ export interface MeetingJoinUserConflictDetailVoList {
   subject: string
   startTime: string
   endTime: string
+  createUserId: string
 }
 
 export interface JoinUserConflictRES {
