@@ -952,6 +952,9 @@ const mobileHandleChangeJoinUser = async (data: any) => {
   if (!data) {
     return
   }
+  if (!data.length) {
+    return
+  }
   conflictTxt.value = ''
   clearTimeout(timer)
   timer = setTimeout(async () => {
