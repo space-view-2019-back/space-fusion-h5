@@ -15,12 +15,19 @@
           class="flex h-[56px] w-full items-center justify-between border-r border-b border-(--border-dark) pl-[4px] text-base"
         >
           <div class="pl-[12px]">合同列表</div>
-          <div>
+          <div class="flex items-center gap-[10px]">
+            <el-checkbox
+              v-model="whetherQueryWillExpire"
+              @change="handleCheckAllChange"
+            >
+              即将到期
+            </el-checkbox>
+
             <CustomTag
               size="small"
               customType="info"
               :padding="8"
-              class="mr-[8px] cursor-pointer"
+              class="cursor-pointer"
               @click="handAddContract"
               v-auth="['新增合同', route, 'contract']"
             >
@@ -29,7 +36,7 @@
 
             <CustomTag
               customType="info"
-              class="mr-[8px] cursor-pointer"
+              class="cursor-pointer"
               @click="handleBatchImport"
               v-auth="['新增合同', route, 'contract']"
             >
@@ -239,6 +246,12 @@ const search = reactive({
 const addHonorDialogVisible = ref(false)
 const batchImportDialogVisible = ref(false)
 
+const whetherQueryWillExpire = ref(false)
+const handleCheckAllChange = (val: any) => {
+  whetherQueryWillExpire.value = val
+  getList()
+}
+
 const whetherOpenEndedOptions = ref([
   { label: '是', value: true },
   { label: '否', value: false },
@@ -344,6 +357,7 @@ const getList = async () => {
   try {
     const query: any = {
       deptIdList: User.currentDept ? [User.currentDept] : [],
+      whetherQueryWillExpire: whetherQueryWillExpire.value,
     }
 
     if (search.date?.length) {
