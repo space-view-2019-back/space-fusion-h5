@@ -104,12 +104,12 @@
               showType="dialog"
               prop="useAccount"
               form-type="input"
-              label="用户名"
-              placeholder="请输入用户名"
+              label="用户"
+              placeholder="请输入用户"
               label-position="top"
               required
               :inputFullWidth="true"
-            ></CustomFormItem>
+            />
 
             <CustomFormItem
               v-model="form.projectUserId"

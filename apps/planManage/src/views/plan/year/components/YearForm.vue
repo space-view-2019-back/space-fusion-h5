@@ -40,6 +40,7 @@
             :isMobile="isMobile"
             :disabled="disabled"
             filterable
+            required
             :clearable="false"
             label-position="top"
             :showSelectBorder="true"
@@ -157,6 +158,7 @@
             filterable
             label="完成形式"
             labelInfo=""
+            required
             placeholder="请输入完成形式"
             :isMobile="isMobile"
             :disabled="disabled"
@@ -175,6 +177,7 @@
             label="输入条件"
             labelInfo=""
             placeholder="请输入输入条件"
+            required
             :isMobile="isMobile"
             :disabled="disabled"
             label-position="top"
@@ -193,6 +196,7 @@
             placeholder="请输入研制阶段"
             :isMobile="isMobile"
             :disabled="disabled"
+            required
             label-position="top"
             :input-full-width="true"
           />
@@ -478,10 +482,13 @@ const statusClass = computed(() => {
 const formRef = ref<FormInstance>()
 
 const rules = ref({
+  modelId: [{ required: true, message: '请选择所属型号', trigger: 'change' }],
+  inputConditions: [
+    { required: true, message: '请输入输入条件', trigger: 'change' },
+  ],
   responsiblePersonId: [
     { required: true, message: '请选择责任人', trigger: 'change' },
   ],
-
   startDate: [
     { required: true, message: '请选择计划开始时间', trigger: 'change' },
   ],
@@ -497,6 +504,13 @@ const rules = ref({
 
   responsibleDepartmentId: [
     { required: true, message: '请选择责任部门', trigger: 'change' },
+  ],
+  completionFormat: [
+    { required: true, message: '请选择完成形式', trigger: 'change' },
+  ],
+
+  developmentStage: [
+    { required: true, message: '请输入研制阶段', trigger: 'change' },
   ],
 })
 

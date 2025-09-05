@@ -67,8 +67,8 @@
               prop="delayDesc"
               form-type=""
               label-position="top"
-              label="备注"
-              placeholder="备注"
+              label="详细原因说明"
+              placeholder="详细原因说明"
               :inputFullWidth="true"
               required
             >

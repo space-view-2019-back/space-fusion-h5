@@ -67,7 +67,7 @@
         fixed="right"
       />
 
-      <vxe-column field="completeStartDate" title="完成开始时间" width="140">
+      <vxe-column field="completeStartDate" title="实际开始时间" width="140">
         <template #default="{ row }">
           <div class="flex items-center justify-center">
             <div>
@@ -76,7 +76,7 @@
           </div>
         </template>
       </vxe-column>
-      <vxe-column field="completeEndDate" title="完成结束时间" width="140">
+      <vxe-column field="completeEndDate" title="实际结束时间" width="140">
         <template #default="{ row }">
           <div class="flex items-center justify-center">
             <div>
