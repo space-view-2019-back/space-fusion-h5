@@ -238,7 +238,7 @@
             </Button>
 
             <Button
-              v-if="dataBase.canEdit && row.type === 'file'"
+              v-if="row.type === 'file'"
               type="info"
               size="small"
               text
