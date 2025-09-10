@@ -75,8 +75,8 @@
               prop="description"
               form-type=""
               label-position="top"
-              label="备注"
-              placeholder="备注"
+              label="详细原因说明"
+              placeholder="详细原因说明"
               :inputFullWidth="true"
               required
             >
@@ -84,6 +84,7 @@
                 :save="save"
                 :height="300"
                 :theme="themeStore.theme"
+                :system-id="appStore.systemId"
                 v-model="form.description"
               />
             </CustomFormItem>
@@ -97,8 +98,8 @@
               type="textarea"
               label-position="top"
               :autosize="{ minRows: 1, maxRows: 12 }"
-              label="备注"
-              placeholder="备注"
+              label="详细原因说明"
+              placeholder="详细原因说明"
               :inputFullWidth="true"
               required
             />

@@ -294,9 +294,9 @@ import { ElMessage } from 'element-plus'
 import { SvgIcon } from '@monorepo/svgIcon'
 import { Button, Input, Tag, TimeLine, TimerLineItem } from '@monorepo/ui'
 
-import { sendDingApi } from '@/api/space-cloud-office-platform/documentManage'
-import { useUserStore } from '@/store'
-import { ProcessNodeColorMap, ProcessStatus } from '@/views/documentManage/enum'
+import { sendDingApi } from '@oa/api/space-cloud-office-platform/documentManage'
+import { useUserStore } from '@oa/store'
+import { ProcessNodeColorMap, ProcessStatus } from '@oa/views/documentManage/enum'
 
 import Avatar from './Avatar.vue'
 

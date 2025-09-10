@@ -6,8 +6,8 @@
       <component
         :is="currentComponent"
         v-if="templateType !== -1"
-        :visible="true"
-        showType="h5"
+        v-model:visible="visible"
+        :showType="isPublicManage ? '' : 'h5'"
         :processInfo="processInfo"
         :nodeId="nodeId"
         :showExamine="showExamine"
@@ -38,6 +38,18 @@ import * as DD from 'dingtalk-jsapi'
 import { dingSnsAuthApi } from '@common/api/sat-basic/ding'
 // 缓存枚举
 import { TOKEN_KEY } from '@common/enums/CacheEnum'
+// 获取详情
+import { getSendDetailApi } from '@oa/api/space-cloud-office-platform/documentManage'
+// 获取会议详情
+import { getMeetingDetailApi } from '@oa/api/space-cloud-office-platform/managementMeetings'
+// 获取详情返回类型
+import type { getSendDetailRES } from '@oa/api/space-cloud-office-platform/types/documentManageModel'
+// 用户store
+import { useUserStore } from '@oa/store'
+// 事件总线
+import eventbus from '@oa/utils/eventbus'
+// 预览
+import Preview from '@oa/views/documentManage/components/Preview.vue'
 // 计划枚举
 import { PlanTypeNode } from '@planManage/enums/index'
 // 宇航能力建设计划
@@ -58,44 +70,58 @@ import {
   onMounted,
   ref,
   shallowRef,
+  watch,
 } from 'vue'
 
 import { useRoute } from 'vue-router'
 
 import { saveToken } from '@monorepo/auth'
 
-// 获取详情
-import { getSendDetailApi } from '@/api/space-cloud-office-platform/documentManage'
-// 获取会议详情
-import { getMeetingDetailApi } from '@/api/space-cloud-office-platform/managementMeetings'
-// 获取详情返回类型
-import type { getSendDetailRES } from '@/api/space-cloud-office-platform/types/documentManageModel'
-// 用户store
-import { useUserStore } from '@/store'
-// 事件总线
-import eventbus from '@/utils/eventbus'
-// 预览
-import Preview from '@/views/documentManage/components/Preview.vue'
-
 // 初始化
 import { useInit } from './hooks/index'
 
 // 动态导入组件
 const SendDocumentPreview = defineAsyncComponent(
-  () => import('@/views/documentManage/components/SendDocumentPreview.vue')
+  () => import('@oa/views/documentManage/components/SendDocumentPreview.vue')
 )
 const ReadDocInfoPreview = defineAsyncComponent(
   // () => import('./components/ReadDocInfoPreview.vue')
-  () => import('@/views/documentManage/components/ReadDocInfoPreview.vue')
+  () => import('@oa/views/documentManage/components/ReadDocInfoPreview.vue')
 )
 const MeetingPreview = defineAsyncComponent(
   () =>
     import(
-      '@/views/meetingSystem/conferenceManagement/components/ConferenceDetails.vue'
+      '@oa/views/meetingSystem/conferenceManagement/components/ConferenceDetails.vue'
     )
 )
 const FlowNodePreview = defineAsyncComponent(
   () => import('@workFlow/views/flow/h5/index.vue')
+)
+
+const props = defineProps({
+  // 是否是在公共消息中使用
+  isPublicManage: {
+    type: Boolean,
+    default: false,
+  },
+  processId: {
+    type: String,
+    default: '',
+  },
+})
+
+const emit = defineEmits(['close'])
+const visible = ref(true)
+watch(
+  [() => visible.value],
+  () => {
+    if (!visible.value) {
+      emit('close')
+    }
+  },
+  {
+    immediate: true,
+  }
 )
 
 const { userSelectList, getMeetingDeviceConfig } = useInit()
@@ -132,7 +158,15 @@ async function initDD() {
   }
 }
 
-onMounted(() => {
+const init = () => {
+  if (props.isPublicManage) {
+    isLogin.value = true
+    visible.value = true
+    nodeId.value = props.processId
+    handleDetail(props.processId)
+    return
+  }
+
   // 使用js 删除body伪元素
   const style = document.createElement('style')
   style.textContent = 'body::after { content: none !important; }'
@@ -150,6 +184,19 @@ onMounted(() => {
     },
     { passive: false }
   )
+
+  // setRem()
+  var targetElement = document.head
+  // 禁止用户缩放
+  targetElement.innerHTML +=
+    '<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0;" name="viewport" />'
+  // 监听屏幕尺寸变化
+  window.addEventListener('resize', setRem)
+  initDD()
+}
+
+onMounted(() => {
+  init()
 })
 
 // 设置rem函数
@@ -291,16 +338,6 @@ onBeforeMount(() => {
     showExamine.value = true
   }
 })
-onMounted(() => {
-  // setRem()
-  var targetElement = document.head
-  // 禁止用户缩放
-  targetElement.innerHTML +=
-    '<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0;" name="viewport" />'
-  // 监听屏幕尺寸变化
-  window.addEventListener('resize', setRem)
-  initDD()
-})
 
 // 预览
 const previewVisible = ref(false)
@@ -331,111 +368,113 @@ const handlePreview = (row: any) => {
 </style>
 
 <style lang="scss">
-.grecaptcha-badge {
-  display: none !important;
-}
+.treat-info {
+  .grecaptcha-badge {
+    display: none !important;
+  }
 
-.el-button {
-  height: 20px !important;
-  padding: 2px 12px !important;
-  line-height: 10px !important;
+  .el-button {
+    height: 20px !important;
+    padding: 2px 12px !important;
+    line-height: 10px !important;
 
-  span {
+    span {
+      font-size: 10px !important;
+      line-height: 10px !important;
+    }
+  }
+
+  .h5-document-manage {
+    padding: 10px;
+
+    .header-status {
+      height: 80px !important;
+
+      .value,
+      .label {
+        height: 40px !important;
+        font-size: 12px;
+        line-height: 40px !important;
+      }
+    }
+
+    .form-item {
+      min-height: 60px !important;
+    }
+
+    .treat-info-container {
+      .info-title {
+        font-size: 18px !important;
+      }
+    }
+
+    .form-label {
+      font-size: 14px !important;
+    }
+
+    .form-value {
+      font-size: 10px !important;
+      line-height: 18px;
+      word-break: break-all;
+      word-wrap: break-word;
+      white-space: pre-wrap;
+    }
+
+    .form-text {
+      font-size: 10px !important;
+    }
+
+    .header-title {
+      font-size: 14px !important;
+    }
+
+    .info-title {
+      height: 80px !important;
+      line-height: 80px !important;
+    }
+  }
+
+  .el-drawer__header {
+    font-size: 20px;
+
+    .el-drawer__title {
+      word-break: break-all;
+      word-wrap: break-word;
+      white-space: pre-wrap;
+    }
+  }
+
+  .form-label-info {
     font-size: 10px !important;
     line-height: 10px !important;
   }
-}
 
-.h5-document-manage {
-  padding: 10px;
-
-  .header-status {
-    height: 80px !important;
-
-    .value,
-    .label {
-      height: 40px !important;
-      font-size: 12px;
-      line-height: 40px !important;
-    }
+  .gap-4 {
+    gap: 4px !important;
   }
 
-  .form-item {
-    min-height: 60px !important;
+  .gap-2 {
+    gap: 2px !important;
+  }
+  .avatar-name-big {
+    font-size: 12px !important;
   }
 
-  .treat-info-container {
-    .info-title {
-      font-size: 18px !important;
-    }
-  }
-
-  .form-label {
-    font-size: 14px !important;
-  }
-
-  .form-value {
-    font-size: 10px !important;
-    line-height: 18px;
-    word-break: break-all;
-    word-wrap: break-word;
-    white-space: pre-wrap;
-  }
-
-  .form-text {
+  .avatar-name-small {
     font-size: 10px !important;
   }
 
-  .header-title {
-    font-size: 14px !important;
-  }
-
-  .info-title {
-    height: 80px !important;
-    line-height: 80px !important;
-  }
-}
-
-.el-drawer__header {
-  font-size: 20px;
-
-  .el-drawer__title {
-    word-break: break-all;
-    word-wrap: break-word;
-    white-space: pre-wrap;
-  }
-}
-
-.form-label-info {
-  font-size: 10px !important;
-  line-height: 10px !important;
-}
-
-.gap-4 {
-  gap: 4px !important;
-}
-
-.gap-2 {
-  gap: 2px !important;
-}
-.avatar-name-big {
-  font-size: 12px !important;
-}
-
-.avatar-name-small {
-  font-size: 10px !important;
-}
-
-.el-dialog__title {
-  font-size: 12px;
-}
-
-.el-message {
-  width: 90%;
-  .el-icon {
+  .el-dialog__title {
     font-size: 12px;
-    width: 10px !important;
-    height: 10px !important;
+  }
+
+  .el-message {
+    width: 90%;
+    .el-icon {
+      font-size: 12px;
+      width: 10px !important;
+      height: 10px !important;
+    }
   }
 }
 </style>

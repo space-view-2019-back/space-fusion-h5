@@ -117,6 +117,7 @@
               :isMobile="isMobile"
               :class="disabled ? '' : '!bg-(--user-select-bg)'"
               :disabled="disabled"
+              @update:selected-users="handleSelectedUsersUpdate"
             />
           </CustomFormItem>
         </div>
@@ -328,6 +329,115 @@
           </CustomFormItem>
         </div>
       </div>
+
+      <div
+        class="mt-[38px] mb-[16px] flex items-center border-b border-(--border-dark) pb-[22px] font-bold text-(--text-primary)"
+           v-if="
+          (form.processType == 'ADJUST' || form.processType == 'COMPLETE') &&
+          form.handleObj
+        "
+      >
+        <span
+          class="mr-[8px] h-[8px] w-[8px] rounded-full bg-(--primary-color)"
+        ></span>
+        {{ form.processType == 'ADJUST' ? '调整信息' : '完成信息' }}
+      </div>
+      <div
+        class="flex flex-wrap gap-[24px] pl-[8px]"
+        v-if="
+          (form.processType == 'ADJUST' || form.processType == 'COMPLETE') &&
+          form.handleObj
+        "
+      >
+        <div :class="fromClass" class="!mb-0">
+          <CustomFormItem
+            v-if="form.handleObj.startDate"
+            v-model="form.handleObj.startDate"
+            showType="dialog"
+            prop="startDate"
+            form-type="datePicker"
+            label="调整开始时间"
+            value-format="YYYY-MM-DD"
+            format="YYYY-MM-DD"
+            placeholder="调整开始时间"
+            :isMobile="isMobile"
+            :disabled="disabled"
+            required
+            label-position="top"
+            :inputFullWidth="true"
+          />
+
+          <CustomFormItem
+            v-if="form.handleObj.startTime"
+            v-model="form.handleObj.startTime"
+            showType="dialog"
+            prop="startTime"
+            form-type="datePicker"
+            label="调整开始时间"
+            value-format="YYYY-MM-DD"
+            format="YYYY-MM-DD"
+            placeholder="调整开始时间"
+            :isMobile="isMobile"
+            :disabled="disabled"
+            required
+            label-position="top"
+            :inputFullWidth="true"
+          />
+        </div>
+
+        <div :class="fromClass" class="!mb-0">
+          <CustomFormItem
+            v-if="form.handleObj.endDate"
+            v-model="form.handleObj.endDate"
+            showType="dialog"
+            prop="endDate"
+            form-type="datePicker"
+            label="调整完成时间"
+            value-format="YYYY-MM-DD"
+            format="YYYY-MM-DD"
+            placeholder="调整完成时间"
+            :isMobile="isMobile"
+            :disabled="disabled"
+            required
+            label-position="top"
+            :inputFullWidth="true"
+          />
+
+          <CustomFormItem
+            v-if="form.handleObj.endTime"
+            v-model="form.handleObj.endTime"
+            showType="dialog"
+            prop="endTime"
+            form-type="datePicker"
+            label="调整完成时间"
+            value-format="YYYY-MM-DD"
+            format="YYYY-MM-DD"
+            placeholder="调整完成时间"
+            :isMobile="isMobile"
+            :disabled="disabled"
+            required
+            label-position="top"
+            :inputFullWidth="true"
+          />
+        </div>
+
+        <div class="mb-[10px] w-full">
+          <Vditor
+            v-if="form.handleObj.description"
+            :height="300"
+            :theme="themeStore.theme"
+            v-model="form.handleObj.description"
+            :disabled="disabled"
+          />
+          <Vditor
+            v-if="form.handleObj.delayDesc"
+            :height="300"
+            :theme="themeStore.theme"
+            v-model="form.handleObj.delayDesc"
+            :disabled="disabled"
+          />
+        </div>
+      </div>
     </Form>
   </div>
 </template>
@@ -339,7 +449,7 @@ import CustomTag from '@planManage/components/CustomTag.vue'
 import { CompletionFormat, CompletionFormatTag } from '@planManage/enums'
 import { NodeType } from '@planManage/enums/index'
 import { formatOverTime } from '@planManage/hooks'
-import { useAppStore, useBaseStore } from '@planManage/store'
+import { useAppStore, useBaseStore, useThemeStore } from '@planManage/store'
 import { useElementSize } from '@vueuse/core'
 
 import {
@@ -354,11 +464,12 @@ import {
 
 import { ElMessage, FormInstance } from 'element-plus'
 
-import { CustomFormItem, Form, UserSelectSearch } from '@monorepo/ui'
+import { CustomFormItem, Form, UserSelectSearch, Vditor } from '@monorepo/ui'
 
 const appStore = useAppStore()
 
 const Base = useBaseStore()
+const themeStore = useThemeStore()
 
 const props = defineProps<{
   form: any
@@ -387,26 +498,19 @@ const isOverEndTime = ref(false)
 const overEndTime = ref('')
 
 const getSystemTime = async () => {
-  const res = await getSystemTimeApi()
-  const systemTime = res.info as string
-
-  let completeEndDate: number
-
-  if (props.form.completeEndDate) {
-    completeEndDate = new Date(props.form.completeEndDate).getTime() / 1000
-  } else {
-    completeEndDate = Number(systemTime)
-  }
-
-  const endDate = new Date(props.form.endDate).getTime() / 1000
-
-  if (Number(completeEndDate) > endDate) {
+  if (props.form.overdueMinute) {
     isOverEndTime.value = true
-    const overSeconds = Number(completeEndDate) - endDate
-    overEndTime.value = formatOverTime(overSeconds)
+    overEndTime.value = formatOverTime(props.form.overdueMinute * 60)
   } else {
     isOverEndTime.value = false
     overEndTime.value = '0分钟'
+  }
+}
+
+const handleSelectedUsersUpdate = (users: any) => {
+  if (users.length) {
+    const user = users[users.length - 1]
+    props.form.responsibleDepartmentId = user.key1
   }
 }
 

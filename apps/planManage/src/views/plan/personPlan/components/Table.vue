@@ -31,38 +31,8 @@
           </div>
         </template>
       </vxe-column>
-      <vxe-column field="createdBy" title="创建人" width="100">
-        <template #default="{ row }">
-          <div class="flex items-center justify-center">
-            <Tag
-              v-for="item in getTagUserList([row.createdBy])"
-              :key="item.id"
-              :type="item.type"
-              effect="plain"
-              size="small"
-            >
-              {{ item.name }}
-            </Tag>
-          </div>
-        </template>
-      </vxe-column>
-      <vxe-column field="responsiblePersonId" title="责任人" width="100">
-        <template #default="{ row }">
-          <div class="flex items-center justify-center">
-            <Tag
-              v-for="item in getTagUserList([row.responsiblePersonId])"
-              :key="item.id"
-              :type="item.type"
-              effect="plain"
-              size="small"
-            >
-              {{ item.name }}
-            </Tag>
-          </div>
-        </template>
-      </vxe-column>
 
-      <vxe-column field="responsibleDepartmentId" title="责任部门" width="160">
+      <vxe-column field="responsibleDepartmentId" title="责任部门" width="120">
         <template #default="{ row }">
           <div class="flex items-center justify-center">
             <Tag effect="plain" size="small">
@@ -72,23 +42,46 @@
         </template>
       </vxe-column>
 
-      <vxe-column field="applyInfoList" title="完成校对人" width="220">
+      <vxe-column field="responsiblePersonId" title="责任人" width="100">
         <template #default="{ row }">
           <div class="flex items-center justify-center">
-            <Tag
-              v-for="item in getTagUserList([row.completionApproveId])"
-              :key="item.id"
-              :type="item.type"
-              effect="plain"
-              size="small"
+            <CustomTag
+              :custom-type="getTagUserList([row.responsiblePersonId])[0].type"
             >
-              {{ item.name }}
-            </Tag>
+              {{
+                Base.userListAllMap[row.responsiblePersonId]?.nickname || '-'
+              }}
+            </CustomTag>
+          </div>
+        </template>
+      </vxe-column>
+
+      <vxe-column field="applyInfoList" title="完成校对人" width="120">
+        <template #default="{ row }">
+          <div class="flex items-center justify-center">
+            <CustomTag
+              :custom-type="getTagUserList([row.completionApproveId])[0].type"
+            >
+              {{
+                Base.userListAllMap[row.completionApproveId]?.nickname || '-'
+              }}
+            </CustomTag>
           </div>
         </template>
       </vxe-column>
 
       <vxe-column field="startDate" sortable title="计划开始时间" width="140" />
+
+      <vxe-column field="createdBy" title="创建人" width="100">
+        <template #default="{ row }">
+          <div class="flex items-center justify-center">
+            <CustomTag :custom-type="getTagUserList([row.createdBy])[0].type">
+              {{ Base.userListAllMap[row.createdBy]?.nickname || '-' }}
+            </CustomTag>
+          </div>
+        </template>
+      </vxe-column>
+      <vxe-column field="createdAt" sortable title="创建时间" width="180" />
 
       <vxe-column
         field="endDate"
@@ -97,7 +90,7 @@
         :fixed="appStore.isMobile ? '' : 'right'"
       />
 
-      <vxe-column field="completeStartDate" title="实际开始时间" width="140">
+      <!-- <vxe-column field="completeStartDate" title="实际开始时间" width="140">
         <template #default="{ row }">
           <div class="flex items-center justify-center">
             <div>
@@ -105,7 +98,7 @@
             </div>
           </div>
         </template>
-      </vxe-column>
+      </vxe-column> -->
       <vxe-column field="completeEndDate" title="实际结束时间" width="140">
         <template #default="{ row }">
           <div class="flex items-center justify-center">
@@ -184,7 +177,7 @@
       <vxe-column
         field="operate"
         title="操作"
-        width="320"
+        width="340"
         :fixed="appStore.isMobile ? '' : 'right'"
       >
         <template #default="{ row }">
@@ -220,15 +213,7 @@
             >
               审批详情
             </Button>
-            <Button
-              size="small"
-              type="primary"
-              class="!p-[5px]"
-              @click="showInfo(row)"
-              v-auth="['添加编辑', route]"
-            >
-              详情
-            </Button>
+
             <Button
               type="warning"
               link
@@ -242,14 +227,12 @@
             </Button>
 
             <Button
-              type="danger"
               size="small"
-              @click="deletePlan(row, row.planType)"
-              class="!px-[7px]"
-              v-if="row.processStatus != ProcessStatus.IN_PROGRESS"
-              v-auth="['删除', route]"
+              type="primary"
+              class="!p-[5px]"
+              @click="showWorkProgress(row)"
             >
-              删除
+              工作进展
             </Button>
           </div>
         </template>
@@ -285,6 +268,9 @@
       @refresh-model-list="getTableData"
     />
 
+    <!-- 工作进展 -->
+    <WorkProgress v-model:visible="showWorkProgressDialog" />
+
     <ConfirmDialog
       v-model:visible="deleteDialogVisible"
       :confirm-text="`确定`"
@@ -306,6 +292,7 @@ import AdjustDialog from '@planManage/components/AdjustDialog.vue'
 import CompleteDialog from '@planManage/components/CompleteDialog.vue'
 import CustomTag from '@planManage/components/CustomTag.vue'
 import UploadList from '@planManage/components/UploadList.vue'
+import WorkProgress from '@planManage/components/WorkProgress.vue'
 import {
   CompletionFormat,
   CompletionFormatTag,
@@ -362,6 +349,7 @@ const showCompleteDialog = ref(false)
 const showContractDialog = ref(false)
 const showAdjustDialog = ref(false)
 const showUploadListDialog = ref(false)
+const showWorkProgressDialog = ref(false)
 const Base = useBaseStore()
 const route = useRoute()
 const appStore = useAppStore()
@@ -409,8 +397,10 @@ EventBus.$on('modelList', async (data: PlanRecord[]) => {
   tableData.value = data
 })
 
-const getTableData = async () => {
-  loading.value = true
+const getTableData = async (type: string = 'normal') => {
+  if (type != 'interval') {
+    loading.value = true
+  }
   const res = await getPlanListApi(searchModel.value)
 
   if (res.status) {
@@ -433,7 +423,8 @@ const showInfo = (row: PlanRecord) => {
     ...row,
     disabled:
       row.processStatus == ProcessStatus.IN_PROGRESS ||
-      row.processStatus == ProcessStatus.COMPLETED,
+      row.status == PlanStatusEnum.COMPLETED_ON_TIME ||
+      row.status == PlanStatusEnum.COMPLETED_LATE,
   })
 }
 
@@ -447,6 +438,10 @@ const showAdjust = (row: PlanRecord) => {
   showAdjustDialog.value = true
   adjustType.value = adjustTypeMap[row.planType as keyof typeof adjustTypeMap]
   eventbus.$emit('showAdjustDialog', row)
+}
+
+const showWorkProgress = (row: PlanRecord) => {
+  eventbus.$emit('showWorkProgress', row)
 }
 
 const showProcess = async (row: PlanRecord) => {
@@ -469,7 +464,7 @@ EventBus.$on('searchModel', (data: GetPlanListApiData) => {
 let timer: any = null
 onMounted(() => {
   timer = setInterval(() => {
-    getTableData()
+    getTableData('interval')
   }, 1000 * 10)
 })
 
@@ -497,6 +492,10 @@ const isOperateRow = (row: any): boolean => {
     row.status != PlanStatusEnum.COMPLETED_LATE &&
     row.status != PlanStatusEnum.STOP
   ) {
+    if (row.processStatus == ProcessStatus.IN_PROGRESS) {
+      return false
+    }
+
     return true
   }
 

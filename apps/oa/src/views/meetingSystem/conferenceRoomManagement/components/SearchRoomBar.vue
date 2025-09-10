@@ -168,10 +168,10 @@ import {
   Switch,
 } from '@monorepo/ui'
 
-import { lockMeetingApi } from '@/api/space-cloud-office-platform/meetingRoom'
-import { LockTypeEnum } from '@/api/space-cloud-office-platform/types/meetingRoomType'
-import { useAppStore, useMeetingSystemStore, useUserStore } from '@/store'
-import eventbus from '@/utils/eventbus'
+import { lockMeetingApi } from '@oa/api/space-cloud-office-platform/meetingRoom'
+import { LockTypeEnum } from '@oa/api/space-cloud-office-platform/types/meetingRoomType'
+import { useAppStore, useMeetingSystemStore, useUserStore } from '@oa/store'
+import eventbus from '@oa/utils/eventbus'
 
 const appStore = useAppStore()
 const props = defineProps({

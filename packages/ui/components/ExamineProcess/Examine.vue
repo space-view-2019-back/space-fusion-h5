@@ -102,7 +102,7 @@ const props = defineProps({
     required: true,
   },
 
-  User: {
+  user: {
     type: Object,
     default: () => ({}),
     required: true,
@@ -147,7 +147,7 @@ enum ProcessStatus {
 // 编辑权限
 const showEdit = computed(() => {
   // 判断是否是创建人
-  if (props.processInfo.submitUser?.id == props.User.userInfo?.userId) {
+  if (props.processInfo.submitUser?.id == props.user.userInfo?.userId) {
     return true
   }
   return false
@@ -156,7 +156,7 @@ const showEdit = computed(() => {
 // 撤销按钮
 const showRevoke = computed(() => {
   // 判断是否是创建人
-  if (props.processInfo.submitUser?.id != props.User.userInfo?.userId) {
+  if (props.processInfo.submitUser?.id != props.user.userInfo?.userId) {
     return false
   }
   //   if (!oldForm.value) return

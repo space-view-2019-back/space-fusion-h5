@@ -154,10 +154,10 @@ export const deleteFileApi = (fileHistoryId: number | string) => {
 }
 
 // 计划下拉列表
-export const getPlanSelectList = (planType: string) => {
+export const getPlanSelectList = (planType: string, modelId?: string) => {
   return request.postJson(
     '/space-fusion-production-planning/assessment-plans/planSelectList',
-    { planType }
+    { planType, modelId }
   )
 }
 
@@ -177,5 +177,48 @@ export const deletePlanApi = (data: {
   return request.postJson(
     `/space-fusion-production-planning/assessment-plans/remove`,
     data
+  )
+}
+
+// 工作进展
+export interface WorkProgressApiData {
+  planDate?: string
+  planDesc?: string
+  planId: number
+  [property: string]: any
+}
+export const workProgressApi = (data: WorkProgressApiData) => {
+  return request.postJson(
+    '/space-fusion-production-planning/assessment-plans/addLogs',
+    data
+  )
+}
+
+// 工作进展列表
+export const workProgressListApi = (planId: number | string) => {
+  return request.postJson(
+    '/space-fusion-production-planning/assessment-plans/logList?planId=' +
+      planId,
+    {}
+  )
+}
+
+// 下载计划模板下载地址
+export const planAnalysisDemoApi = (planType: number | string) => {
+  return request.postJson<string>(
+    '/space-fusion-production-planning/assessment-plans/planAnalysisDemo?planType=' +
+      planType,
+    {}
+  )
+}
+
+// 批量导入
+export const batchImportApi = (planType: number | string, data: File) => {
+  const formData = new FormData()
+  formData.append('file', data)
+  return request.postFile(
+    '/space-fusion-production-planning/assessment-plans/planAnalysis?planType=' +
+      planType,
+    formData
   )
 }

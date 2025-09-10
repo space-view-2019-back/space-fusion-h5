@@ -112,12 +112,12 @@ onMounted(() => {
   background-color: var(--info-color);
 }
 
-:deep(.dialog-form-item) {
-  padding-top: 0 !important;
-  &::after {
-    display: none !important;
-  }
-}
+// :deep(.dialog-form-item) {
+//   padding-top: 0 !important;
+//   &::after {
+//     display: none !important;
+//   }
+// }
 
 :deep(.model-code),
 :deep(.custom-tag-success) {

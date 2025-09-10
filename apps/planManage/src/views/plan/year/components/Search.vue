@@ -2,7 +2,7 @@
   <div
     class="flex min-h-[50px] justify-between rounded-[12px] border border-(--border-dark) bg-(--fill-dark) px-[12px] py-[10px] select-none"
   >
-    <div class="flex flex-wrap items-center gap-4">
+    <div class="flex flex-1 flex-wrap items-center gap-4">
       <!-- 所属型号 -->
       <div class="projectInfo smallSelect">
         <FormLabel
@@ -46,9 +46,13 @@
           pickerLabelClass="mr-[32px]"
         >
           <SelectV2
-            v-model="searchForm.status"
+            v-model="searchForm.statusList"
             :options="PlanStatusOptions"
+            multiple
+            :max-collapse-tags="1"
+            collapse-tags
             style="width: 160px"
+            tag-type="primary"
             size="small"
             clearable
           />
@@ -114,27 +118,49 @@
           :shortcuts="shortcuts"
         />
       </FormLabel>
+
+      <Button link size="small" @click="handleUnfinishedNode">
+        未完成节点
+      </Button>
     </div>
     <div class="flex h-[50px] gap-4">
       <CustomTag
+        size="small"
+        customType="info"
+        class="mr-[8px] !h-[24px] cursor-pointer"
+        :padding="8"
+        @click="handleBatchImport"
+        v-auth="['添加编辑', route]"
+      >
+        <span class="ml-[5px]">批量导入</span>
+      </CustomTag>
+
+      <CustomTag
         customType="info"
         @click="showContractDialog"
-        class="cursor-pointer !h-[24px]"
+        class="!h-[24px] cursor-pointer"
         v-auth="['添加编辑', route]"
       >
         添加
       </CustomTag>
     </div>
+
+    <BatchImport
+      v-model:visible="batchImportDialogVisible"
+      :planType="TemplateTypeQuery.ANNUAL"
+      @refresh="sendData"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
 import { TemplateTypeQuery } from '@planManage/api/contract/types'
+import BatchImport from '@planManage/components/BatchImport.vue'
+import CustomTag from '@planManage/components/CustomTag.vue'
 import { PlanStatusOptions } from '@planManage/enums'
 import { getTagUserList, shortcuts } from '@planManage/hooks'
 import { useBaseStore } from '@planManage/store'
 import eventbus from '@planManage/utils/eventbus'
-import CustomTag from '@planManage/components/CustomTag.vue'
 
 import { nextTick, onBeforeUnmount, ref, watch } from 'vue'
 
@@ -158,44 +184,47 @@ const searchForm = ref<any>({
   planContent: '',
   time: [],
   responsiblePersonId: '',
+  statusList: ['NOT_STARTED', 'IN_PROGRESS', 'OVERDUE'],
 })
+const batchImportDialogVisible = ref(false)
 
-watch(
-  [() => searchForm.value],
-  () => {
-    const data = {
-      planContent: searchForm.value.name,
-      responsiblePersonId: searchForm.value.responsiblePersonId,
-      startDate: '',
-      endDate: '',
-      modelId: searchForm.value.modelId,
-      planType: TemplateTypeQuery.ANNUAL,
-      responsibleDepartmentId: '',
-      status: searchForm.value.status,
-    }
-
-    if (searchForm.value.time && searchForm.value.time.length > 0) {
-      data.startDate = searchForm.value.time[0]
-      data.endDate = searchForm.value.time[1]
-    }
-
-    if (searchForm.value.dept && searchForm.value.dept.length) {
-      data.responsibleDepartmentId =
-        searchForm.value.dept[searchForm.value.dept.length - 1]
-    }
-
-    nextTick(() => {
-      eventbus.$emit('searchModel', data)
-    })
-  },
-  {
-    deep: true,
-    immediate: true,
+const sendData = () => {
+  const data = {
+    planContent: searchForm.value.name,
+    responsiblePersonId: searchForm.value.responsiblePersonId,
+    startDate: '',
+    endDate: '',
+    modelId: searchForm.value.modelId,
+    planType: TemplateTypeQuery.ANNUAL,
+    responsibleDepartmentId: '',
+    statusList: searchForm.value.statusList,
   }
-)
+
+  if (searchForm.value.time && searchForm.value.time.length > 0) {
+    data.startDate = searchForm.value.time[0]
+    data.endDate = searchForm.value.time[1]
+  }
+
+  if (searchForm.value.dept && searchForm.value.dept.length) {
+    data.responsibleDepartmentId =
+      searchForm.value.dept[searchForm.value.dept.length - 1]
+  }
+
+  nextTick(() => {
+    eventbus.$emit('searchModel', data)
+  })
+}
+
+const handleBatchImport = () => {
+  batchImportDialogVisible.value = true
+}
 
 const showContractDialog = () => {
   eventbus.$emit('showContractDialog')
+}
+
+const handleUnfinishedNode = () => {
+  searchForm.value.statusList = ['NOT_STARTED', 'IN_PROGRESS', 'OVERDUE']
 }
 
 onBeforeUnmount(() => {
@@ -203,6 +232,17 @@ onBeforeUnmount(() => {
   eventbus.$off('showContractDialog')
   eventbus.$off('searchModel')
 })
+
+watch(
+  [() => searchForm.value],
+  () => {
+    sendData()
+  },
+  {
+    deep: true,
+    immediate: true,
+  }
+)
 </script>
 
 <style scoped lang="scss">

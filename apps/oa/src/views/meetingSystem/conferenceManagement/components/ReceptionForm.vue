@@ -113,9 +113,9 @@ import {
   DoubleStreamType,
   SaveMeetingData,
   UnionDebugType,
-} from '@/api/space-cloud-office-platform/managementMeetings/types'
-import type { GetTemplateConfigRES } from '@/api/space-cloud-office-platform/types/documentManageModel'
-import { useMeetingSystemStoreHook } from '@/store/modules/meetingSystem'
+} from '@oa/api/space-cloud-office-platform/managementMeetings/types'
+import type { GetTemplateConfigRES } from '@oa/api/space-cloud-office-platform/types/documentManageModel'
+import { useMeetingSystemStoreHook } from '@oa/store/modules/meetingSystem'
 
 const MSStore = useMeetingSystemStoreHook()
 

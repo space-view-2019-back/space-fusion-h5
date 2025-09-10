@@ -162,22 +162,22 @@ import { ElLoading, ElMessage } from 'element-plus'
 
 import { Button, ConfirmDialog, Dialog } from '@monorepo/ui'
 
-import FlowTimeLine from '@/components/FlowTimeLine.vue'
+import FlowTimeLine from '@oa/components/FlowTimeLine.vue'
 
-import { getSendDetailApi } from '@/api/space-cloud-office-platform/documentManage'
-import { applyNodeApi } from '@/api/space-cloud-office-platform/documentManage'
-import { cancelMeetingApi } from '@/api/space-cloud-office-platform/managementMeetings'
+import { getSendDetailApi } from '@oa/api/space-cloud-office-platform/documentManage'
+import { applyNodeApi } from '@oa/api/space-cloud-office-platform/documentManage'
+import { cancelMeetingApi } from '@oa/api/space-cloud-office-platform/managementMeetings'
 import {
   SaveMeetingData,
   UnionDebugType,
-} from '@/api/space-cloud-office-platform/managementMeetings/types'
-import { listPageApi } from '@/api/space-cloud-office-platform/meetingRoom'
-import { MeetingRoomItemTransform } from '@/api/space-cloud-office-platform/types/meetingRoomType'
-import { useAppStore, useUserStore } from '@/store'
-import { useMeetingSystemStore } from '@/store/modules/meetingSystem'
-import eventbus from '@/utils/eventbus'
-import ExamineProcess from '@/views/documentManage/components/ExamineProcess.vue'
-import { ProcessStatus } from '@/views/documentManage/enum'
+} from '@oa/api/space-cloud-office-platform/managementMeetings/types'
+import { listPageApi } from '@oa/api/space-cloud-office-platform/meetingRoom'
+import { MeetingRoomItemTransform } from '@oa/api/space-cloud-office-platform/types/meetingRoomType'
+import { useAppStore, useUserStore } from '@oa/store'
+import { useMeetingSystemStore } from '@oa/store/modules/meetingSystem'
+import eventbus from '@oa/utils/eventbus'
+import ExamineProcess from '@oa/views/documentManage/components/ExamineProcess.vue'
+import { ProcessStatus } from '@oa/views/documentManage/enum'
 
 import { useMeeting } from '../hooks/meeting'
 import ConferenceForm from './ConferenceForm.vue'

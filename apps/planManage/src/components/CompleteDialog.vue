@@ -32,21 +32,6 @@
             class="h-full w-full pb-[30px] pl-[20px]"
           >
             <CustomFormItem
-              v-model="form.runDate"
-              showType="dialog"
-              prop="runDate"
-              form-type="datePicker"
-              type="datePicker"
-              label-position="top"
-              label="实际开始时间"
-              value-format="YYYY-MM-DD"
-              format="YYYY-MM-DD"
-              placeholder="请选择实际开始时间"
-              :inputFullWidth="true"
-              required
-            />
-
-            <CustomFormItem
               v-if="isOverEndTime"
               v-model="form.delayType"
               showType="dialog"
@@ -77,6 +62,7 @@
                 :height="300"
                 :theme="themeStore.theme"
                 v-model="form.delayDesc"
+                :systemId="appStore.systemId"
               />
             </CustomFormItem>
 
@@ -89,27 +75,11 @@
               type="textarea"
               label-position="top"
               :autosize="{ minRows: 1, maxRows: 12 }"
-              label="备注"
-              placeholder="备注"
+              label="详细原因说明"
+              placeholder="详细原因说明"
               :inputFullWidth="true"
               required
             />
-
-            <!-- 文件上传 -->
-            <!-- <CustomFormItem
-              v-model="form.fileList"
-              showType="dialog"
-              prop="fileList"
-              form-type=""
-              label-position="top"
-              label="成果文件"
-              :inputFullWidth="true"
-              required
-            >
-              <div class="w-full">
-                <UploadList v-model:file-list="form.fileList" />
-              </div>
-            </CustomFormItem> -->
           </Form>
         </div>
 
@@ -161,7 +131,14 @@ import {
 } from '@planManage/store'
 import eventbus from '@planManage/utils/eventbus'
 
-import { defineEmits, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import {
+  defineEmits,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  watch,
+} from 'vue'
 
 import { ElMessage, FormInstance } from 'element-plus'
 
@@ -209,6 +186,8 @@ watch(_visible, (newVal) => {
       fileList: [],
       processId: '',
       endDate: '',
+      planType: '',
+      overdueMinute: 0,
     }
     isOverEndTime.value = false
   }
@@ -229,6 +208,8 @@ const form = ref({
   fileList: [],
   processId: '',
   endDate: '',
+  planType: '',
+  overdueMinute: 0,
 })
 
 const rules = ref({
@@ -240,12 +221,12 @@ const rules = ref({
 // 判断是否超出结束时间
 const isOverEndTime = ref(false)
 const getSystemTime = async () => {
-  const res = await getSystemTimeApi()
-  const systemTime = res.info as string
-  const endDate = new Date(form.value.endDate).getTime() / 1000
-  if (Number(systemTime) > endDate) {
+  if (form.value.overdueMinute && form.value.overdueMinute > 0) {
     isOverEndTime.value = true
-    ElMessage.warning('超出结束时间')
+    ElMessage.warning('已逾期')
+  } else {
+    handConfirm()
+    _visible.value = false
   }
 }
 
@@ -253,12 +234,15 @@ const currentRow = ref()
 onMounted(() => {
   eventbus.$on('showCompleteDialog', (row: any) => {
     _visible.value = true
-    form.value.id = row.id
-    form.value.processId = row.processId
-    form.value.endDate = row.endDate
+    form.value = {
+      ...row,
+    }
+
     currentRow.value = row
-    getProcessInfo()
-    getSystemTime()
+    nextTick(() => {
+      getProcessInfo()
+      getSystemTime()
+    })
   })
 })
 
@@ -270,6 +254,7 @@ const getProcessInfo = async () => {
   if (!form.value.processId) {
     return
   }
+
   const res = await getProcessNodeApi({
     templateType: '3',
     systemId: appStore.systemId,
@@ -283,6 +268,11 @@ const getProcessInfo = async () => {
     ProcessInfo.value.processNodeList[
       ProcessInfo.value.processNodeList.length - 1
     ]
+
+  if (!lastNode) {
+    return
+  }
+
   if (lastNode.nodeType === 7) {
     const user = baseStore.userMap[currentRow.value[lastNode.applyKey]]
     lastNode.handleInfos = [

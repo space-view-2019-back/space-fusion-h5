@@ -14,7 +14,8 @@
         Boolean(form.id) &&
         form.processStatus != ProcessStatus.IN_PROGRESS &&
         showType != 'h5' &&
-        !isMobile
+        !isMobile &&
+        detailsType !== 'details'
       "
       :customClass="customClass"
       closeBtnText="删除"
@@ -140,7 +141,7 @@
       </div>
 
       <Examine
-        class="absolute right-[20px] bottom-[20px] left-[20px]"
+        class="ExamineProcess"
         :processInfo="processInfo"
         :isMobile="appStore.isMobile"
         :user="userStore"
@@ -215,7 +216,7 @@ import { useElementSize } from '@vueuse/core'
 import type { Component } from 'vue'
 import { computed, defineEmits, defineExpose, onMounted, ref, watch } from 'vue'
 
-import { ElMessage, FormInstance } from 'element-plus'
+import { ElMessage, ElMessageBox, FormInstance } from 'element-plus'
 
 import {
   BaseDialog,
@@ -472,7 +473,18 @@ const showExamineProcess = () => {
 
 // 撤销
 const handleClear = () => {
-  confirmDialogVisible.value = true
+  ElMessageBox.confirm('', '确定要撤销吗？', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'error',
+    buttonSize: 'small',
+    confirmButtonClass:
+      '!bg-(--color-error) !border-(--color-error) hover:!bg-[#b25252] hover:!border-(--color-error-9)',
+  })
+    .then(() => {
+      handleCancelContractConfirm()
+    })
+    .catch(() => {})
 }
 
 // 审批
@@ -533,7 +545,7 @@ const handleCancelContractConfirm = async () => {
   confirmDialogVisible.value = false
   const res = await cancelProcessApi(processInfo.value.processId as string)
   if (res.status) {
-    ElMessage.success('取消合同成功')
+    ElMessage.success('撤销成功!')
     // 如果不是移动端则关闭弹窗
     if (!isMobile.value) {
       _visible.value = false
@@ -668,6 +680,10 @@ defineExpose({
 
 <style scoped lang="scss">
 :deep(.custom-dialog) {
+  .timeline-container {
+    max-height: calc(100% - 20px) !important;
+  }
+
   &.mobile-dialog {
     .right-container {
       padding: 10px !important;
@@ -756,6 +772,13 @@ defineExpose({
   .dialog-examine-process {
     padding-left: 20px !important;
   }
+}
+
+.ExamineProcess {
+  position: absolute;
+  right: 20px;
+  bottom: 20px;
+  left: 20px;
 }
 </style>
 

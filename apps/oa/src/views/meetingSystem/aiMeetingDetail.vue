@@ -22,9 +22,9 @@ import {
   extractContentApi,
   getAiMeetingListApi,
   getAudioContentApi,
-} from '@/api/space-cloud-office-platform/aiMeeting'
-import { useAppStore } from '@/store'
-import eventbus from '@/utils/eventbus'
+} from '@oa/api/space-cloud-office-platform/aiMeeting'
+import { useAppStore } from '@oa/store'
+import eventbus from '@oa/utils/eventbus'
 
 import RecordDialog from './AIRecording/components/RecordDialog.vue'
 import RecordDialogMobile from './AIRecording/components/RecordDialogMobile.vue'

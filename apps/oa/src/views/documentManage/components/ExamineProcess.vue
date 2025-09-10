@@ -187,10 +187,10 @@ import {
   TimerLineItem,
 } from '@monorepo/ui'
 
-import Avatar from '@/components/Avatar.vue'
+import Avatar from '@oa/components/Avatar.vue'
 
-import { useAppStore, useUserStore } from '@/store'
-import { ProcessNodeColorMap } from '@/views/documentManage/enum'
+import { useAppStore, useUserStore } from '@oa/store'
+import { ProcessNodeColorMap } from '@oa/views/documentManage/enum'
 
 const props = withDefaults(
   defineProps<{

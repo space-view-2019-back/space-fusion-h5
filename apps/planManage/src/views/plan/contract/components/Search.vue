@@ -46,9 +46,13 @@
           pickerLabelClass="mr-[32px]"
         >
           <SelectV2
-            v-model="searchForm.status"
+            v-model="searchForm.statusList"
             :options="PlanStatusOptions"
             style="width: 160px"
+            multiple
+            :max-collapse-tags="1"
+            collapse-tags
+            tag-type="primary"
             size="small"
             clearable
           />
@@ -114,6 +118,10 @@
           :shortcuts="shortcuts"
         />
       </FormLabel>
+
+      <Button link size="small" @click="handleUnfinishedNode">
+        未完成节点
+      </Button>
     </div>
     <CustomTag
       customType="info"
@@ -156,6 +164,7 @@ const searchForm = ref<any>({
   leader: [],
   time: [],
   planContent: '',
+  statusList: ['NOT_STARTED', 'IN_PROGRESS', 'OVERDUE'],
 })
 
 watch(
@@ -169,7 +178,7 @@ watch(
       modelId: searchForm.value.modelId,
       planType: TemplateTypeQuery.CONTRACT,
       responsibleDepartmentId: searchForm.value.dept,
-      status: searchForm.value.status,
+      statusList: searchForm.value.statusList,
     }
 
     if (searchForm.value.time && searchForm.value.time.length > 0) {
@@ -189,6 +198,10 @@ watch(
 
 const showContractDialog = () => {
   eventbus.$emit('showContractDialog')
+}
+
+const handleUnfinishedNode = () => {
+  searchForm.value.statusList = ['NOT_STARTED', 'IN_PROGRESS', 'OVERDUE']
 }
 
 onBeforeUnmount(() => {

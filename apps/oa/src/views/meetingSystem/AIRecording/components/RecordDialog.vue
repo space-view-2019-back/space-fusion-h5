@@ -675,11 +675,11 @@ import {
   UpdateContentTypeEnum,
   updateExtractContentApi,
   updateSubjectApi,
-} from '@/api/space-cloud-office-platform/aiMeeting'
-import aiUrl from '@/assets/images-oa/Ai-icon.png'
-import articleUrl from '@/assets/images-oa/article.png'
-import { useMeetingSystemStore } from '@/store'
-import eventbus from '@/utils/eventbus'
+} from '@oa/api/space-cloud-office-platform/aiMeeting'
+import aiUrl from '@oa/assets/images-oa/Ai-icon.png'
+import articleUrl from '@oa/assets/images-oa/article.png'
+import { useMeetingSystemStore } from '@oa/store'
+import eventbus from '@oa/utils/eventbus'
 
 import MeetingMinutes from './MeetingMinutes.vue'
 

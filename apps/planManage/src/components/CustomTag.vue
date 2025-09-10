@@ -34,11 +34,11 @@ const props = withDefaults(
 </script>
 
 <style scoped lang="scss">
-.custom-tag {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
+// .custom-tag {
+//   display: flex;
+//   align-items: center;
+//   justify-content: center;
+// }
 
 .primary {
   border: 1px solid var(--color-primary-8);

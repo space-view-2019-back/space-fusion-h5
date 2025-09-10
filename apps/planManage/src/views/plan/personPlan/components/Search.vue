@@ -39,10 +39,14 @@
           :pickerLabelClass="appStore.isMobile ? 'w-full' : 'mr-[32px]'"
         >
           <SelectV2
-            v-model="searchForm.status"
+            v-model="searchForm.statusList"
             :options="PlanStatusOptions"
             :style="{ width: appStore.isMobile ? '100%' : '160px' }"
             size="small"
+            multiple
+            :max-collapse-tags="1"
+            collapse-tags
+            tag-type="primary"
             clearable
             placeholder="请选择计划状态"
           />
@@ -114,6 +118,10 @@
           placeholder="请选择结束时间"
         />
       </FormLabel>
+
+      <Button link size="small" @click="handleUnfinishedNode">
+        未完成节点
+      </Button>
     </div>
 
     <div
@@ -172,6 +180,7 @@ const searchForm = ref<any>({
   responsiblePersonId: '',
   startTime: '',
   endTime: '',
+  statusList: ['NOT_STARTED', 'IN_PROGRESS', 'OVERDUE'],
 })
 
 // 展开收起
@@ -198,7 +207,7 @@ watch(
       planType: TemplateTypeQuery.PERSON,
       center: true,
       responsibleDepartmentId: '',
-      status: searchForm.value.status,
+      statusList: searchForm.value.statusList,
     }
 
     if (searchForm.value.time && searchForm.value.time.length > 0) {
@@ -228,6 +237,10 @@ watch(
 
 const showContractDialog = () => {
   eventbus.$emit('showContractDialog')
+}
+
+const handleUnfinishedNode = () => {
+  searchForm.value.statusList = ['NOT_STARTED', 'IN_PROGRESS', 'OVERDUE']
 }
 
 onBeforeUnmount(() => {

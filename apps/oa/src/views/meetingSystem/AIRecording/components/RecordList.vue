@@ -359,10 +359,10 @@ import {
   getAiMeetingListApi,
   getAudioContentApi,
   MeetingContentExtractDTO,
-} from '@/api/space-cloud-office-platform/aiMeeting'
-import imgPath from '@/assets/images-oa/audio.png'
-import { useAppStore } from '@/store'
-import eventbus from '@/utils/eventbus'
+} from '@oa/api/space-cloud-office-platform/aiMeeting'
+import imgPath from '@oa/assets/images-oa/audio.png'
+import { useAppStore } from '@oa/store'
+import eventbus from '@oa/utils/eventbus'
 
 const props = defineProps({
   searchForm: {

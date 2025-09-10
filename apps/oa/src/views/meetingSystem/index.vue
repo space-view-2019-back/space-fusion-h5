@@ -22,8 +22,8 @@ import { useRoute, useRouter } from 'vue-router'
 
 import { TabPane, Tabs } from '@monorepo/ui'
 
-import { getSystemTimeApi } from '@/api/space-cloud-office-platform/managementMeetings'
-import { useMeetingSystemStore } from '@/store/modules/meetingSystem'
+import { getSystemTimeApi } from '@oa/api/space-cloud-office-platform/managementMeetings'
+import { useMeetingSystemStore } from '@oa/store/modules/meetingSystem'
 
 import AIRecording from './AIRecording/index.vue'
 import ConferenceManagement from './conferenceManagement/index.vue'

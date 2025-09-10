@@ -1,6 +1,6 @@
 <template>
   <div
-    class="flex h-[50px] items-center justify-between rounded-[12px] border border-(--border-dark) bg-(--fill-dark) px-[12px] select-none"
+    class="flex min-h-[50px] flex-wrap items-center justify-between rounded-[12px] border border-(--border-dark) bg-(--fill-dark) px-[12px] select-none"
   >
     <div class="flex items-center gap-4">
       <FormLabel
@@ -34,6 +34,51 @@
         />
       </FormLabel>
 
+      <!-- 计划状态 -->
+      <div class="smallSelect">
+        <FormLabel
+          label="计划状态"
+          pickerLabelTextClass="w-[70px] !bg-(--text-white) !text-(--text-secondary)"
+          pickerLabelClass="mr-[32px]"
+        >
+          <SelectV2
+            v-model="searchForm.statusList"
+            :options="PlanStatusOptions"
+            style="width: 160px"
+            multiple
+            :max-collapse-tags="1"
+            collapse-tags
+            tag-type="primary"
+            size="small"
+            clearable
+          />
+        </FormLabel>
+      </div>
+
+      <!-- 责任部门 -->
+      <div class="smallSelect">
+        <FormLabel
+          label="责任部门"
+          pickerLabelTextClass="w-[70px] !bg-(--text-white) !text-(--text-secondary)"
+          pickerLabelClass="mr-[32px]"
+        >
+          <SelectV2
+            v-model="searchForm.dept"
+            :options="Base.deptList"
+            style="width: 160px"
+            filterable
+            size="small"
+            clearable
+            :props="{
+              value: 'id',
+              label: 'deptName',
+              children: 'children',
+              checkStrictly: true,
+            }"
+          />
+        </FormLabel>
+      </div>
+
       <FormLabel
         label="计划时间"
         pickerLabelTextClass="w-[70px] !bg-(--text-white) !text-(--text-secondary)"
@@ -49,12 +94,16 @@
           placeholder="请输入计划时间"
         />
       </FormLabel>
+
+      <Button link size="small" @click="handleUnfinishedNode">
+        未完成节点
+      </Button>
     </div>
-    <div class="flex h-[50px] items-center gap-4">
+    <div class="flex min-h-[50px] items-center gap-4">
       <CustomTag
         customType="info"
         @click="showContractDialog"
-        class="cursor-pointer !h-[24px]"
+        class="!h-[24px] cursor-pointer"
         v-auth="['添加编辑', route]"
       >
         添加
@@ -66,7 +115,7 @@
 <script setup lang="ts">
 import { TemplateTypeQuery } from '@planManage/api/contract/types'
 import CustomTag from '@planManage/components/CustomTag.vue'
-import { getTagUserList } from '@planManage/hooks'
+import { PlanStatusOptions } from '@planManage/enums'
 import { useBaseStore } from '@planManage/store'
 import eventbus from '@planManage/utils/eventbus'
 
@@ -74,7 +123,14 @@ import { nextTick, onBeforeUnmount, ref, watch } from 'vue'
 
 import { useRoute } from 'vue-router'
 
-import { DatePicker, FormLabel, Input, UserSelectSearch } from '@monorepo/ui'
+import {
+  Button,
+  DatePicker,
+  FormLabel,
+  Input,
+  SelectV2,
+  UserSelectSearch,
+} from '@monorepo/ui'
 
 const Base = useBaseStore()
 const route = useRoute()
@@ -85,6 +141,7 @@ const searchForm = ref<any>({
   startDate: '',
   endDate: '',
   planType: TemplateTypeQuery.AEROSPACE,
+  statusList: ['NOT_STARTED', 'IN_PROGRESS', 'OVERDUE'],
 })
 
 watch(
@@ -96,6 +153,8 @@ watch(
       startDate: '',
       endDate: '',
       planType: TemplateTypeQuery.AEROSPACE,
+      responsibleDepartmentId: searchForm.value.dept,
+      statusList: searchForm.value.statusList,
     }
 
     if (searchForm.value.time && searchForm.value.time.length > 0) {
@@ -115,6 +174,10 @@ watch(
 
 const showContractDialog = () => {
   eventbus.$emit('showContractDialog')
+}
+
+const handleUnfinishedNode = () => {
+  searchForm.value.statusList = ['NOT_STARTED', 'IN_PROGRESS', 'OVERDUE']
 }
 </script>
 

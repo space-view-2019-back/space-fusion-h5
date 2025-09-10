@@ -19,7 +19,7 @@ import { getUserSelectList } from '@common/api/sat-basic/UserModel'
 
 import { computed, onMounted, ref } from 'vue'
 
-import { useAppStore, useMeetingSystemStore } from '@/store'
+import { useAppStore, useMeetingSystemStore } from '@oa/store'
 
 import MeetingSelectDialog from './components/MeetingSelectDialog.vue'
 import RecordDialog from './components/RecordDialog.vue'

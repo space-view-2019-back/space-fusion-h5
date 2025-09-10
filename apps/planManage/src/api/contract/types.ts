@@ -220,6 +220,7 @@ export interface Record {
   processLock: boolean
   processStatus: number
   dataLock: boolean
+  overdueMinute?: number | string
 }
 
 export interface GetPlanListApiRES {
