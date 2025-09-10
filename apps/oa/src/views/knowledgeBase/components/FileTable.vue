@@ -186,16 +186,7 @@
               v-if="row.progress == 0"
               @click="handleAnalyze(row)"
             >
-              <div
-                class="flex cursor-pointer items-center"
-                v-if="row.type === 'file'"
-              >
-                待解析
-              </div>
-              <div v-else>
-                <div v-if="row.files.length">待解析</div>
-                <div v-else>待上传</div>
-              </div>
+              <div class="flex cursor-pointer items-center">待解析</div>
             </Tag>
             <div v-if="row.progress > 0 && row.progress < 1" class="flex-1">
               <el-progress
@@ -247,7 +238,7 @@
             </Button>
 
             <Button
-              v-if="dataBase.canEdit && row.type === 'file'"
+              v-if="row.type === 'file'"
               type="info"
               size="small"
               text
