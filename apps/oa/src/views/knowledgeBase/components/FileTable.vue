@@ -99,7 +99,7 @@
                   slotClass="w-full"
                   :rows="1"
                   :enter-save="true"
-                  @changeVisible="changeVisible($event, row)"
+                  @change-visible="changeVisible($event, row)"
                   @save="handleSaveName($event, row)"
                   @click.stop="() => {}"
                   @dblclick.stop="() => {}"
@@ -246,7 +246,7 @@
               />
             </Button>
 
-            <Button
+            <!-- <Button
               v-if="dataBase.canEdit && row.type === 'file'"
               type="info"
               size="small"
@@ -259,7 +259,7 @@
                 size="14"
                 color="var(--icon-primary)"
               />
-            </Button>
+            </Button> -->
 
             <Button
               v-if="dataBase.canEdit"
