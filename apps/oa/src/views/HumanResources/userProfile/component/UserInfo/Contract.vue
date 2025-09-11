@@ -184,8 +184,8 @@ import type { FormInstance } from 'element-plus'
 
 import { CustomFormItem, Form, UserSelectSearch } from '@monorepo/ui'
 
-import { userContractSaveApi } from '@/api/userProfile'
-import { useAppStore, useProfileStore, useUserStore } from '@/store'
+import { userContractSaveApi } from '@oa/api/userProfile'
+import { useAppStore, useProfileStore, useUserStore } from '@oa/store'
 
 import { ContractType, ContractTypeOptions } from '../../enum'
 

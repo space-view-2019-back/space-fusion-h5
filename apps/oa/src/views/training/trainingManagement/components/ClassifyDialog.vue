@@ -133,7 +133,7 @@ import { useRoute } from 'vue-router'
 
 import { BaseDialog, Button, Input } from '@monorepo/ui'
 
-import { DictTypeEnum } from '@/api/exam/types'
+import { DictTypeEnum } from '@oa/api/exam/types'
 
 import { useClassifyList } from '../hooks/classify'
 

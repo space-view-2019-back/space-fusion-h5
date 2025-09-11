@@ -22,7 +22,7 @@ import { ref } from 'vue'
 
 import { Button, Input, SelectV2 } from '@monorepo/ui'
 
-import eventbus from '@/utils/eventbus'
+import eventbus from '@oa/utils/eventbus'
 
 const form = ref({
   roomName: '',

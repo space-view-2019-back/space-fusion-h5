@@ -129,10 +129,10 @@ import {
   UserSelectSearch,
 } from '@monorepo/ui'
 
-import { userLeaderIdApi } from '@/api/userProfile'
-import { useAppStore } from '@/store'
-import { useProfileStore } from '@/store/modules/profile'
-import eventbus from '@/utils/eventbus'
+import { userLeaderIdApi } from '@oa/api/userProfile'
+import { useAppStore } from '@oa/store'
+import { useProfileStore } from '@oa/store/modules/profile'
+import eventbus from '@oa/utils/eventbus'
 
 const props = defineProps<{
   currentUser: any

@@ -323,9 +323,9 @@ import {
   getMeetingDetailApi,
   listAppointDateMeetingApi,
   queryMeetingRoomUseApi,
-} from '@/api/space-cloud-office-platform/managementMeetings'
-import { useAppStore, useMeetingSystemStore } from '@/store'
-import eventbus from '@/utils/eventbus'
+} from '@oa/api/space-cloud-office-platform/managementMeetings'
+import { useAppStore, useMeetingSystemStore } from '@oa/store'
+import eventbus from '@oa/utils/eventbus'
 
 // 定义 props
 const props = defineProps({

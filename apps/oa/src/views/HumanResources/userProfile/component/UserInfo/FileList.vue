@@ -168,11 +168,11 @@ import { ElMessage } from 'element-plus'
 import { SvgIcon } from '@monorepo/svgIcon'
 import { Button, CustomFormItem, Input, UploadList } from '@monorepo/ui'
 
-import CustomTag from '@/components/CustomTag.vue'
+import CustomTag from '@oa/components/CustomTag.vue'
 
-import { useAppStore } from '@/store'
-import Preview from '@/views/documentManage/components/Preview.vue'
-import { getIcon } from '@/views/knowledgeBase/utils'
+import { useAppStore } from '@oa/store'
+import Preview from '@oa/views/documentManage/components/Preview.vue'
+import { getIcon } from '@oa/views/knowledgeBase/utils'
 
 import UploadFileDialog from '../UploadFileDialog.vue'
 

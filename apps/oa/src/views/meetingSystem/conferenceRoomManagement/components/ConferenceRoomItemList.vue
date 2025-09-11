@@ -39,10 +39,10 @@ import {
 
 import { Dialog } from '@monorepo/ui'
 
-import { listAppointDateMeetingApi } from '@/api/space-cloud-office-platform/managementMeetings'
-import { listPageApi } from '@/api/space-cloud-office-platform/meetingRoom'
-import { useAppStore, useMeetingSystemStore } from '@/store'
-import eventbus from '@/utils/eventbus'
+import { listAppointDateMeetingApi } from '@oa/api/space-cloud-office-platform/managementMeetings'
+import { listPageApi } from '@oa/api/space-cloud-office-platform/meetingRoom'
+import { useAppStore, useMeetingSystemStore } from '@oa/store'
+import eventbus from '@oa/utils/eventbus'
 
 import ConferenceRoomItem from './ConferenceRoomItem.vue'
 import SearchRoomBar from './SearchRoomBar.vue'

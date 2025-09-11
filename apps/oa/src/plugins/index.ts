@@ -3,8 +3,8 @@ import Tooltip from 'primevue/tooltip'
 
 import type { App } from 'vue'
 
-import { setupRouter } from '@/router'
-import { setupStore } from '@/store'
+import { setupRouter } from '@oa/router'
+import { setupStore } from '@oa/store'
 
 import { setupPermission } from './permission'
 

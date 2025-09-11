@@ -59,9 +59,9 @@ import { useRoute, useRouter } from 'vue-router'
 
 import { TabPane, Tabs } from '@monorepo/ui'
 
-import { getLevelDictListApi } from '@/api/exam'
-import { useAppStore, useExamStore } from '@/store'
-import eventbus from '@/utils/eventbus'
+import { getLevelDictListApi } from '@oa/api/exam'
+import { useAppStore, useExamStore } from '@oa/store'
+import eventbus from '@oa/utils/eventbus'
 
 import ExamPanel from './components/ExamPanel.vue'
 import QuestionBank from './components/QuestionBank.vue'

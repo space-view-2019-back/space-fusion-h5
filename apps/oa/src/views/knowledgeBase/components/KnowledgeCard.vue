@@ -184,11 +184,11 @@ import { ElMessage } from 'element-plus'
 import { SvgIcon } from '@monorepo/svgIcon'
 import { Button, ConfirmDialog, Popover, Progress, Tag } from '@monorepo/ui'
 
-import Avatar from '@/components/Avatar.vue'
+import Avatar from '@oa/components/Avatar.vue'
 
-import { deleteRegDataset } from '@/api/reg-dataset'
-import { useAppStore, useDataBaseStore } from '@/store'
-import eventbus from '@/utils/eventbus'
+import { deleteRegDataset } from '@oa/api/reg-dataset'
+import { useAppStore, useDataBaseStore } from '@oa/store'
+import eventbus from '@oa/utils/eventbus'
 
 const DataBaseStore = useDataBaseStore()
 const props = defineProps<{ data: any }>()
@@ -200,9 +200,8 @@ const handleEdit = () => {
 }
 
 const hideCustomMenu = () => {
-  const customMenu = document.getElementById(`customMenu${props.data.id}`)
-  if (customMenu) {
-    customMenu.style.display = 'none'
+  if (customMenu.value) {
+    customMenu.value.style.display = 'none'
   }
 }
 
@@ -246,29 +245,30 @@ const getTime = (time: string) => {
   return time.replace(/-/g, '/')
 }
 
+let customMenu = ref<any>(null)
 const handleContextMenu = (event: MouseEvent) => {
   if (!props.data.canEdit) {
     return
   }
 
   event.preventDefault()
-  const customMenu = document.getElementById(`customMenu${props.data.id}`)
+  customMenu.value = document.getElementById(`customMenu${props.data.id}`)
 
-  if (customMenu) {
+  if (customMenu.value) {
     // 获取鼠标的位置
-    customMenu.style.left = `${event.pageX}px`
-    customMenu.style.top = `${event.pageY}px`
+    customMenu.value.style.left = `${event.pageX}px`
+    customMenu.value.style.top = `${event.pageY}px`
 
-    customMenu.style.display = 'block'
+    customMenu.value.style.display = 'block'
     document.querySelectorAll('.custom-menu').forEach((item: any) => {
-      if (item != customMenu && item) {
+      if (item != customMenu.value && item) {
         item.style.display = 'none'
       }
     })
-    document.body.appendChild(customMenu)
+    document.body.appendChild(customMenu.value)
 
     document.addEventListener('click', () => {
-      customMenu.style.display = 'none'
+      customMenu.value.style.display = 'none'
     })
   }
 }

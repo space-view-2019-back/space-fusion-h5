@@ -480,13 +480,13 @@ import {
   Tag,
 } from '@monorepo/ui'
 
-import { examPlanRangeApi } from '@/api/kpiInd'
+import { examPlanRangeApi } from '@oa/api/kpiInd'
 import {
   getTemplateDetailApi,
   listIndicatorTemplatePageApi,
-} from '@/api/kpiInd'
-import { useAppStore } from '@/store'
-import { useKpiIndStore } from '@/store/modules/kpiInd'
+} from '@oa/api/kpiInd'
+import { useAppStore } from '@oa/store'
+import { useKpiIndStore } from '@oa/store/modules/kpiInd'
 
 import { getTagUserList } from '../../hooks'
 import { scoringMethodEnum } from '../../hooks/enum'

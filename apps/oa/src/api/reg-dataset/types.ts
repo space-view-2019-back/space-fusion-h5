@@ -5,7 +5,7 @@ export interface SaveRagDatasetDTO {
   /**
    * 协作人idList
    */
-  collaboratorIdList?: number[] | string[]
+  collaboratorIdList: number[] | string[]
   /**
    * 协作人ids，不需要传
    */

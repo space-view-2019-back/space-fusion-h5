@@ -181,9 +181,9 @@ import {
   Tag,
 } from '@monorepo/ui'
 
-import { useAppStore } from '@/store'
-import { useExamStore } from '@/store/modules/exam'
-import eventbus from '@/utils/eventbus'
+import { useAppStore } from '@oa/store'
+import { useExamStore } from '@oa/store/modules/exam'
+import eventbus from '@oa/utils/eventbus'
 
 import { formatSeconds, getDuration } from '../utils/index'
 

@@ -6,7 +6,7 @@ import {
   getLockMeetingApi,
   lockMeetingApi,
   unlockMeetingApi,
-} from '@/api/space-cloud-office-platform/managementMeetings'
+} from '@oa/api/space-cloud-office-platform/managementMeetings'
 
 export const useLockMeeting = () => {
   const lockLoading = ref(false)

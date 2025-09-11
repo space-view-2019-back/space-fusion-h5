@@ -69,7 +69,7 @@ import { ComponentPublicInstance } from 'vue'
 
 import { BaseDialog } from '@monorepo/ui'
 
-import eventbus from '@/utils/eventbus'
+import eventbus from '@oa/utils/eventbus'
 
 import { QuestionType } from '../enum'
 

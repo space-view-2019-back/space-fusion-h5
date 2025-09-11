@@ -214,11 +214,11 @@ import {
   pushExamApi,
   showRecordPaper,
   startExamApi,
-} from '@/api/exam'
-import { examTaskDetail } from '@/api/exam/index'
-import { TestListRecord } from '@/api/exam/types'
-import { useExamStore } from '@/store/modules/exam'
-import eventbus from '@/utils/eventbus'
+} from '@oa/api/exam'
+import { examTaskDetail } from '@oa/api/exam/index'
+import { TestListRecord } from '@oa/api/exam/types'
+import { useExamStore } from '@oa/store/modules/exam'
+import eventbus from '@oa/utils/eventbus'
 
 import { ExamType, TestPaperType } from '../enum'
 import { formatSeconds } from '../utils'

@@ -194,9 +194,9 @@ import {
   UserSelect,
 } from '@monorepo/ui'
 
-import { examPlanProcessApi } from '@/api/kpiInd'
-import { useAppStore } from '@/store'
-import { useKpiIndStore } from '@/store/modules/kpiInd'
+import { examPlanProcessApi } from '@oa/api/kpiInd'
+import { useAppStore } from '@oa/store'
+import { useKpiIndStore } from '@oa/store/modules/kpiInd'
 
 import { useAssessmentProcessList } from '../../hooks/AssessmentProcess'
 import { assessmentProcessEnum } from '../../hooks/enum'

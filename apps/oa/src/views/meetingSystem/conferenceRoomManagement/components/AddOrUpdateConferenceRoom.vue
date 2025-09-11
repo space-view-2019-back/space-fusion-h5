@@ -390,9 +390,9 @@ import {
 import {
   removeMeetingRoomApi,
   saveMeetingRoomApi,
-} from '@/api/space-cloud-office-platform/meetingRoom'
-import { useAppStore, useMeetingSystemStore } from '@/store'
-import eventbus from '@/utils/eventbus'
+} from '@oa/api/space-cloud-office-platform/meetingRoom'
+import { useAppStore, useMeetingSystemStore } from '@oa/store'
+import eventbus from '@oa/utils/eventbus'
 
 const app = useAppStore()
 const MSStore = useMeetingSystemStore()

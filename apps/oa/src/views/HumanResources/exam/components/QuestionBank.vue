@@ -210,10 +210,10 @@ import {
   getExamQuestionListApi,
   getLevelDictListApi,
   updateExamQuestionBankStatusApi,
-} from '@/api/exam'
-import { useExamStore, useUserStore } from '@/store'
-import eventbus from '@/utils/eventbus'
-import { QuestionType } from '@/views/HumanResources/exam/enum'
+} from '@oa/api/exam'
+import { useExamStore, useUserStore } from '@oa/store'
+import eventbus from '@oa/utils/eventbus'
+import { QuestionType } from '@oa/views/HumanResources/exam/enum'
 
 import { useClassify } from '../hooks/classify'
 import { useQuestion, useQuestionBank } from '../hooks/question'

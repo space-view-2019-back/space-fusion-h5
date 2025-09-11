@@ -16,7 +16,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 
-import { PlayCourseVO } from '@/api/course'
+import { PlayCourseVO } from '@oa/api/course'
 
 import CourseList from './components/CourseList.vue'
 import LearningList from './components/LearningList.vue'

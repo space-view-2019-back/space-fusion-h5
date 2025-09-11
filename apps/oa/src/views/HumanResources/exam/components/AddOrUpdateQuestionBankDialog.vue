@@ -110,9 +110,9 @@ import { ElMessage } from 'element-plus'
 
 import { BaseDialog, Button, CustomFormItem, Form, Input } from '@monorepo/ui'
 
-import { getLevelDictListApi } from '@/api/exam'
-import { DifficultyLevel } from '@/api/exam/types'
-import eventbus from '@/utils/eventbus'
+import { getLevelDictListApi } from '@oa/api/exam'
+import { DifficultyLevel } from '@oa/api/exam/types'
+import eventbus from '@oa/utils/eventbus'
 
 import { useQuestionBank } from '../hooks/question'
 

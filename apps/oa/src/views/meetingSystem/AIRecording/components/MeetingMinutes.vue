@@ -44,9 +44,9 @@ import { ElIcon, ElMessage } from 'element-plus'
 
 import { Button } from '@monorepo/ui'
 
-import { saveMeetingSummaryMdApi } from '@/api/space-cloud-office-platform/aiMeeting'
+import { saveMeetingSummaryMdApi } from '@oa/api/space-cloud-office-platform/aiMeeting'
 // 引入本地国际化文件
-import { useThemeStore, useUserStore } from '@/store'
+import { useThemeStore, useUserStore } from '@oa/store'
 
 const meetingMinutesRef = ref<HTMLDivElement>()
 // 获取父容器的高度，而不是当前元素的高度

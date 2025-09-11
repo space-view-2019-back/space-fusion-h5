@@ -265,11 +265,11 @@ import {
   UserSelectSearch,
 } from '@monorepo/ui'
 
-import CustomTag from '@/components/CustomTag.vue'
+import CustomTag from '@oa/components/CustomTag.vue'
 
-import { userAwardSaveApi } from '@/api/userProfile'
-import { useAppStore, useUserStore } from '@/store'
-import { useProfileStore } from '@/store/modules/profile'
+import { userAwardSaveApi } from '@oa/api/userProfile'
+import { useAppStore, useUserStore } from '@oa/store'
+import { useProfileStore } from '@oa/store/modules/profile'
 
 const container = ref<HTMLDivElement>()
 

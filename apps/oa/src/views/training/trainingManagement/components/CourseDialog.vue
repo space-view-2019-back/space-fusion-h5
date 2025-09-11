@@ -101,7 +101,7 @@ import { computed, ref, watch } from 'vue'
 
 import { BaseDialog, Cascader, Input } from '@monorepo/ui'
 
-import { BCourse, getCourseListApi } from '@/api/course'
+import { BCourse, getCourseListApi } from '@oa/api/course'
 
 // 搜索和筛选
 const search = ref('')

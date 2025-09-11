@@ -283,16 +283,16 @@ import {
   InputNumber,
 } from '@monorepo/ui'
 
-import { examTaskPushApi } from '@/api/exam'
+import { examTaskPushApi } from '@oa/api/exam'
 import {
   deleteTestPaperApi,
   getTestListApi,
   updateIngExamTaskDetail,
   updateTestPaperStatusApi,
-} from '@/api/exam'
-import { TestListRecord } from '@/api/exam/types'
-import { useAppStore, useExamStore } from '@/store'
-import eventbus from '@/utils/eventbus'
+} from '@oa/api/exam'
+import { TestListRecord } from '@oa/api/exam/types'
+import { useAppStore, useExamStore } from '@oa/store'
+import eventbus from '@oa/utils/eventbus'
 
 import { TestPaperType } from '../enum'
 

@@ -702,27 +702,27 @@ import {
 } from '@monorepo/ui'
 import { findCascadePaths } from '@monorepo/utils'
 
-import { joinUserConflictApi } from '@/api/space-cloud-office-platform/managementMeetings/index'
+import { joinUserConflictApi } from '@oa/api/space-cloud-office-platform/managementMeetings/index'
 import {
   DoubleStreamType,
   SaveMeetingData,
   UnionDebugType,
-} from '@/api/space-cloud-office-platform/managementMeetings/types'
+} from '@oa/api/space-cloud-office-platform/managementMeetings/types'
 import {
   listMeetingDeviceConfigApi,
   MeetingDeviceConfig,
-} from '@/api/space-cloud-office-platform/meetingCommom'
-import type { GetTemplateConfigRES } from '@/api/space-cloud-office-platform/types/documentManageModel'
-import { MeetingRoomItemTransform } from '@/api/space-cloud-office-platform/types/meetingRoomType'
+} from '@oa/api/space-cloud-office-platform/meetingCommom'
+import type { GetTemplateConfigRES } from '@oa/api/space-cloud-office-platform/types/documentManageModel'
+import { MeetingRoomItemTransform } from '@oa/api/space-cloud-office-platform/types/meetingRoomType'
 import {
   DoubleStreamTypeEnum,
   UnionDebugTypeEnum,
   WarnWaysEnum,
-} from '@/api/space-cloud-office-platform/types/meetingRoomType'
-import { useAppStore } from '@/store'
-import { useMeetingSystemStore } from '@/store/modules/meetingSystem'
-import eventbus from '@/utils/eventbus'
-import ConferenceRoomItem from '@/views/meetingSystem/conferenceRoomManagement/components/ConferenceRoomItem.vue'
+} from '@oa/api/space-cloud-office-platform/types/meetingRoomType'
+import { useAppStore } from '@oa/store'
+import { useMeetingSystemStore } from '@oa/store/modules/meetingSystem'
+import eventbus from '@oa/utils/eventbus'
+import ConferenceRoomItem from '@oa/views/meetingSystem/conferenceRoomManagement/components/ConferenceRoomItem.vue'
 
 import { NodeType, WarnWaysMap } from '../enum/index'
 import { getStatusTagType } from '../hooks'
@@ -950,6 +950,9 @@ const conflictTxt = ref()
 let timer: any
 const mobileHandleChangeJoinUser = async (data: any) => {
   if (!data) {
+    return
+  }
+  if (!data.length) {
     return
   }
   conflictTxt.value = ''

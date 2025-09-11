@@ -106,8 +106,8 @@ import {
   BTraining,
   getTrainingListApi,
   showTrainingPlayDetailApi,
-} from '@/api/training'
-import eventbus from '@/utils/eventbus'
+} from '@oa/api/training'
+import eventbus from '@oa/utils/eventbus'
 
 import CourseCard from '../../components/CourseCard.vue'
 import { useHooks } from '../../hooks'

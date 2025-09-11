@@ -225,9 +225,9 @@ import {
   Tag,
 } from '@monorepo/ui'
 
-import { answerApi } from '@/api/exam'
-import { useAppStore } from '@/store'
-import { QuestionType } from '@/views/HumanResources/exam/enum'
+import { answerApi } from '@oa/api/exam'
+import { useAppStore } from '@oa/store'
+import { QuestionType } from '@oa/views/HumanResources/exam/enum'
 
 const appStore = useAppStore()
 

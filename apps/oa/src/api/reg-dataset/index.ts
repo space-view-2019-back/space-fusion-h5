@@ -1,6 +1,6 @@
 import { getToken } from '@monorepo/auth'
 
-import request from '@/utils/request'
+import request from '@oa/utils/request'
 
 import type {
   ChatAssistantDatasetRES,

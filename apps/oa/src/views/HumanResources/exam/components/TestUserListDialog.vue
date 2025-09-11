@@ -171,10 +171,10 @@ import {
   Tag,
 } from '@monorepo/ui'
 
-import { getExamUserListApi, sendDDApi } from '@/api/exam'
-import { ExamUserListRecord, QueryTypeEnum } from '@/api/exam/types'
-import { useAppStore, useExamStore } from '@/store'
-import eventbus from '@/utils/eventbus'
+import { getExamUserListApi, sendDDApi } from '@oa/api/exam'
+import { ExamUserListRecord, QueryTypeEnum } from '@oa/api/exam/types'
+import { useAppStore, useExamStore } from '@oa/store'
+import eventbus from '@oa/utils/eventbus'
 
 import { getDuration } from '../utils/index'
 

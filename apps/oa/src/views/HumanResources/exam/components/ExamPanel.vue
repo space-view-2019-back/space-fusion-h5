@@ -181,9 +181,9 @@ import {
   deleteTestPaperApi,
   getTestListApi,
   updateTestPaperStatusApi,
-} from '@/api/exam'
-import { TestListRecord } from '@/api/exam/types'
-import eventbus from '@/utils/eventbus'
+} from '@oa/api/exam'
+import { TestListRecord } from '@oa/api/exam/types'
+import eventbus from '@oa/utils/eventbus'
 
 import { TestPaperType } from '../enum'
 import AddTestPaperDialog from './AddTestPaperDialog.vue'

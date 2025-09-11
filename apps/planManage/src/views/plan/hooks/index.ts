@@ -42,6 +42,24 @@ export const useDeletePlan = (planType: PlanTypeNode, getList: () => void) => {
       systemId: appStore.systemId,
       subTemplateType: `3${_planType}4`,
     })
+
+    // @ts-ignore
+    res.info.forEach((item) => {
+      if (item.nodeType === 7) {
+        // @ts-ignore
+        const user = Base.userMap[form.value[item.applyKey]]
+        item.handleInfos = [
+          // @ts-ignore
+          {
+            avatar: user.key,
+            id: user.value,
+            nickname: user.label,
+            rootDeptId: user.key1,
+          },
+        ]
+      }
+    })
+
     templateList.value = res.info as unknown as any[]
   }
 

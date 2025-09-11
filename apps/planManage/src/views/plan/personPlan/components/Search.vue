@@ -1,11 +1,11 @@
 <template>
   <div
-    class="min-h-[50px] rounded-[12px] border border-(--border-dark) bg-(--fill-dark) px-[12px] py-[10px] select-none"
+    class="flex min-h-[50px] flex-wrap justify-between rounded-[12px] border border-(--border-dark) bg-(--fill-dark) px-[12px] py-[10px] select-none"
     :class="{ '!min-h-auto': appStore.isMobile }"
     v-auto-animate
   >
     <div
-      class="flex flex-wrap items-center gap-4"
+      class="flex flex-1 flex-wrap items-center gap-4"
       v-if="isExpand || !appStore.isMobile"
     >
       <!-- 计划内容 -->
@@ -39,10 +39,14 @@
           :pickerLabelClass="appStore.isMobile ? 'w-full' : 'mr-[32px]'"
         >
           <SelectV2
-            v-model="searchForm.status"
+            v-model="searchForm.statusList"
             :options="PlanStatusOptions"
             :style="{ width: appStore.isMobile ? '100%' : '160px' }"
             size="small"
+            multiple
+            :max-collapse-tags="1"
+            collapse-tags
+            tag-type="primary"
             clearable
             placeholder="请选择计划状态"
           />
@@ -114,6 +118,22 @@
           placeholder="请选择结束时间"
         />
       </FormLabel>
+
+      <div class="h-[26px]">
+        <Button link size="small" @click="handleUnfinishedNode">
+          未完成节点
+        </Button>
+      </div>
+    </div>
+
+    <div>
+      <CustomTag
+        customType="info"
+        @click="handleExport"
+        class="ml-[10px] !h-[24px] cursor-pointer"
+      >
+        导出
+      </CustomTag>
     </div>
 
     <div
@@ -172,6 +192,7 @@ const searchForm = ref<any>({
   responsiblePersonId: '',
   startTime: '',
   endTime: '',
+  statusList: ['NOT_STARTED', 'IN_PROGRESS', 'OVERDUE'],
 })
 
 // 展开收起
@@ -198,7 +219,7 @@ watch(
       planType: TemplateTypeQuery.PERSON,
       center: true,
       responsibleDepartmentId: '',
-      status: searchForm.value.status,
+      statusList: searchForm.value.statusList,
     }
 
     if (searchForm.value.time && searchForm.value.time.length > 0) {
@@ -228,6 +249,14 @@ watch(
 
 const showContractDialog = () => {
   eventbus.$emit('showContractDialog')
+}
+
+const handleUnfinishedNode = () => {
+  searchForm.value.statusList = ['NOT_STARTED', 'IN_PROGRESS', 'OVERDUE']
+}
+
+const handleExport = () => {
+  eventbus.$emit('exportPlan')
 }
 
 onBeforeUnmount(() => {

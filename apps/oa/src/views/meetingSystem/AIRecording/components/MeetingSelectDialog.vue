@@ -262,13 +262,13 @@ import {
   UserSelectSearch,
 } from '@monorepo/ui'
 
-import { joinMeetingRecordApi } from '@/api/space-cloud-office-platform/aiMeeting'
-import { getMeetingListApi } from '@/api/space-cloud-office-platform/managementMeetings'
-import { MeetingRoomVo } from '@/api/space-cloud-office-platform/managementMeetings/types'
-import { listPageApi } from '@/api/space-cloud-office-platform/meetingRoom'
-import { MeetingRoomItemTransform } from '@/api/space-cloud-office-platform/types/meetingRoomType'
-import { useAppStore, useMeetingSystemStore } from '@/store'
-import eventbus from '@/utils/eventbus'
+import { joinMeetingRecordApi } from '@oa/api/space-cloud-office-platform/aiMeeting'
+import { getMeetingListApi } from '@oa/api/space-cloud-office-platform/managementMeetings'
+import { MeetingRoomVo } from '@oa/api/space-cloud-office-platform/managementMeetings/types'
+import { listPageApi } from '@oa/api/space-cloud-office-platform/meetingRoom'
+import { MeetingRoomItemTransform } from '@oa/api/space-cloud-office-platform/types/meetingRoomType'
+import { useAppStore, useMeetingSystemStore } from '@oa/store'
+import eventbus from '@oa/utils/eventbus'
 
 const MSStore = useMeetingSystemStore()
 

@@ -785,8 +785,8 @@ import {
   UserSelectSearch,
 } from '@monorepo/ui'
 
-import { useAppStore } from '@/store'
-import { useProfileStore } from '@/store/modules/profile'
+import { useAppStore } from '@oa/store'
+import { useProfileStore } from '@oa/store/modules/profile'
 
 import {
   classificationTagOptions,

@@ -14,7 +14,7 @@
         show-type="dialog"
         :class="{ 'full-width': isMobile }"
       >
-        <Input v-model="form.department" disabled />
+        <Input v-model="department" disabled />
       </FormItem>
     </Form>
 
@@ -337,17 +337,9 @@ const form = ref({
   department: '',
 })
 
-watch(
-  () => props.visible,
-  () => {
-    if (props.templateList.length) {
-      form.value.department = props.user.userInfo?.department || ''
-    }
-  },
-  {
-    immediate: true,
-  }
-)
+const department = computed(() => {
+  return props.user.userInfo?.department || '-'
+})
 
 const rules = ref({
   department: [{ required: true, message: '请选择部门' }],

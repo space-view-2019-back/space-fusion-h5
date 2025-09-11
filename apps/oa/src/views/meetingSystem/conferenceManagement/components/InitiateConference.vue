@@ -63,12 +63,12 @@ import { ElLoading, ElMessage } from 'element-plus'
 
 import { Button, Dialog } from '@monorepo/ui'
 
-import { MeetingRoomItemTransform } from '@/api/space-cloud-office-platform/types/meetingRoomType'
-import { useAppStore, useUserStore } from '@/store'
-import { useMeetingSystemStore } from '@/store/modules/meetingSystem'
-import eventbus from '@/utils/eventbus'
-import ExamineProcess from '@/views/documentManage/components/ExamineProcess.vue'
-import { NodeType } from '@/views/documentManage/enum'
+import { MeetingRoomItemTransform } from '@oa/api/space-cloud-office-platform/types/meetingRoomType'
+import { useAppStore, useUserStore } from '@oa/store'
+import { useMeetingSystemStore } from '@oa/store/modules/meetingSystem'
+import eventbus from '@oa/utils/eventbus'
+import ExamineProcess from '@oa/views/documentManage/components/ExamineProcess.vue'
+import { NodeType } from '@oa/views/documentManage/enum'
 
 import { useMeeting } from '../hooks/meeting'
 import ConferenceForm from './ConferenceForm.vue'

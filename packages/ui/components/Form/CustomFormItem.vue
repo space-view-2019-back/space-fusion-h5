@@ -146,7 +146,7 @@
         </div>
         <div v-else>
           <Tag class="select-tag" effect="plain">
-            {{ getSelectText() }}
+            {{ getSelectText() || modelValue }}
           </Tag>
         </div>
         <span

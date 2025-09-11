@@ -1,4 +1,4 @@
-import request from '@/utils/request'
+import request from '@oa/utils/request'
 
 import { FileItem, FolderItem } from './types'
 

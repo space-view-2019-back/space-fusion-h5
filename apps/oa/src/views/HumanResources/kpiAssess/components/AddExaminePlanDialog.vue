@@ -114,7 +114,7 @@ import { ElLoading } from 'element-plus'
 
 import { BaseDialog, Button, Input, Step, Steps } from '@monorepo/ui'
 
-import eventbus from '@/utils/eventbus'
+import eventbus from '@oa/utils/eventbus'
 
 import AssessmentProcess from './Steps/AssessmentProcess.vue'
 import BaseForm from './Steps/BaseForm.vue'

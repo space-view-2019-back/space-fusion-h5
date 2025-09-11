@@ -220,11 +220,11 @@ import {
   courseUploadApi,
   CourseUploadRes,
   KpiExamPlanRangeInfoDTO,
-} from '@/api/course'
-import { getLevelDictListApi } from '@/api/exam'
-import { DictTypeEnum } from '@/api/exam/types'
-import { useAppStore } from '@/store'
-import eventbus from '@/utils/eventbus'
+} from '@oa/api/course'
+import { getLevelDictListApi } from '@oa/api/exam'
+import { DictTypeEnum } from '@oa/api/exam/types'
+import { useAppStore } from '@oa/store'
+import eventbus from '@oa/utils/eventbus'
 
 import { useQuestionBank } from '../hooks/question'
 import CourseInfoItem from './CourseInfoItem.vue'

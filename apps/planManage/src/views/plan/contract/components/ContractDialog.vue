@@ -14,7 +14,8 @@
         Boolean(form.id) &&
         form.processStatus != ProcessStatus.IN_PROGRESS &&
         showType != 'h5' &&
-        !isMobile
+        !isMobile &&
+        detailsType !== 'details'
       "
       :customClass="customClass"
       closeBtnText="删除"
@@ -73,6 +74,7 @@
                 :templateList="templateList"
                 :isMobile="isMobile"
                 :disabled="(detailsType === 'details' && !isEdit) || disabled"
+                :detailsType="detailsType"
                 ref="contractFormRef"
                 class="flex-1"
                 :class="{ '!w-[100%] !min-w-[100%]': isMobile }"
@@ -140,7 +142,7 @@
       </div>
 
       <Examine
-        class="absolute right-[20px] bottom-[20px] left-[20px]"
+        class="ExamineProcess"
         :processInfo="processInfo"
         :isMobile="appStore.isMobile"
         :user="userStore"
@@ -215,7 +217,7 @@ import { useElementSize } from '@vueuse/core'
 import type { Component } from 'vue'
 import { computed, defineEmits, defineExpose, onMounted, ref, watch } from 'vue'
 
-import { ElMessage, FormInstance } from 'element-plus'
+import { ElMessage, ElMessageBox, FormInstance } from 'element-plus'
 
 import {
   BaseDialog,
@@ -379,8 +381,29 @@ const getProcessNode = async () => {
   const res = await getProcessNodeApi({
     templateType: '3',
     systemId: appStore.systemId,
-    subTemplateType: `3${props.planType}1`,
+    subTemplateType: `3${props.planType}${detailsType.value == 'add' ? '1' : '2'}`,
   })
+  // @ts-ignore
+
+  res.info.forEach((item) => {
+    if (item.nodeType === 7) {
+      // @ts-ignore
+      const user = Base.userMap[form.value[item.applyKey]]
+
+      if (user) {
+        item.handleInfos = [
+          // @ts-ignore
+          {
+            avatar: user.key,
+            id: user.value,
+            nickname: user.label,
+            rootDeptId: user.key1,
+          },
+        ]
+      }
+    }
+  })
+
   templateList.value = res.info as unknown as any[]
 }
 
@@ -465,6 +488,31 @@ const showExamineProcess = () => {
         _visible.value = false
         return
       }
+
+      if (detailsType.value == 'add') {
+        templateList.value.forEach((item) => {
+          if (item.nodeType == 7 && item.applyKey == 'addApproveId') {
+            // @ts-ignore
+            if (form.value[item.applyKey]) {
+              // @ts-ignore
+              const user = Base.userMap[form.value[item.applyKey]]
+              if (user) {
+                item.handleInfos = [
+                  {
+                    avatar: user.key,
+                    id: user.value,
+                    nickname: user.label,
+                    rootDeptId: user.key1,
+                  },
+                ]
+              }
+            } else {
+              item.handleInfos = []
+            }
+          }
+        })
+      }
+
       visibleExamineProcess.value = true
     }
   })
@@ -472,7 +520,18 @@ const showExamineProcess = () => {
 
 // 撤销
 const handleClear = () => {
-  confirmDialogVisible.value = true
+  ElMessageBox.confirm('', '确定要撤销吗？', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'error',
+    buttonSize: 'small',
+    confirmButtonClass:
+      '!bg-(--color-error) !border-(--color-error) hover:!bg-[#b25252] hover:!border-(--color-error-9)',
+  })
+    .then(() => {
+      handleCancelContractConfirm()
+    })
+    .catch(() => {})
 }
 
 // 审批
@@ -523,6 +582,24 @@ const handleSave = async () => {
     systemId: appStore.systemId,
     subTemplateType: `3${props.planType}2`,
   })
+
+  // @ts-ignore
+  res.info.forEach((item: any) => {
+    if (item.nodeType === 7) {
+      // @ts-ignore
+      const user = Base.userMap[form.value[item.applyKey]]
+      item.handleInfos = [
+        // @ts-ignore
+        {
+          avatar: user.key,
+          id: user.value,
+          nickname: user.label,
+          rootDeptId: user.key1,
+        },
+      ]
+    }
+  })
+
   templateList.value = res.info as unknown as any[]
   visibleExamineProcess.value = true
 }
@@ -533,7 +610,7 @@ const handleCancelContractConfirm = async () => {
   confirmDialogVisible.value = false
   const res = await cancelProcessApi(processInfo.value.processId as string)
   if (res.status) {
-    ElMessage.success('取消合同成功')
+    ElMessage.success('撤销成功!')
     // 如果不是移动端则关闭弹窗
     if (!isMobile.value) {
       _visible.value = false
@@ -668,6 +745,10 @@ defineExpose({
 
 <style scoped lang="scss">
 :deep(.custom-dialog) {
+  .timeline-container {
+    max-height: calc(100% - 20px) !important;
+  }
+
   &.mobile-dialog {
     .right-container {
       padding: 10px !important;
@@ -756,6 +837,13 @@ defineExpose({
   .dialog-examine-process {
     padding-left: 20px !important;
   }
+}
+
+.ExamineProcess {
+  position: absolute;
+  right: 20px;
+  bottom: 20px;
+  left: 20px;
 }
 </style>
 

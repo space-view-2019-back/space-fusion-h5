@@ -48,6 +48,7 @@ export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
         '@oa': resolve(__dirname, '../oa/src'),
         '@planManage': resolve(__dirname, 'src'),
         '@common': resolve(__dirname, '../common'),
+        '@workFlow': resolve(__dirname, '../workFlow/src'),
       },
     },
     server: {

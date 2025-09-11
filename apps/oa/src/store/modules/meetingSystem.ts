@@ -5,12 +5,12 @@ import { ref, shallowRef } from 'vue'
 
 import { defineStore } from 'pinia'
 
-import { MeetingDeviceConfig } from '@/api/space-cloud-office-platform/meetingCommom'
+import { MeetingDeviceConfig } from '@oa/api/space-cloud-office-platform/meetingCommom'
 import {
   MeetingRoomItemTransform,
   MeetingVo,
-} from '@/api/space-cloud-office-platform/types/meetingRoomType'
-import { store } from '@/store'
+} from '@oa/api/space-cloud-office-platform/types/meetingRoomType'
+import { store } from '@oa/store'
 
 export const useMeetingSystemStore = defineStore('meetingSystem', () => {
   const userSelect = shallowRef<any>([])

@@ -44,6 +44,7 @@
             label-position="top"
             :inputFullWidth="true"
             :showSelectBorder="true"
+            @change="handleModelIdChange"
           />
         </div>
 
@@ -58,7 +59,6 @@
             placeholder="请选择年度节点"
             :isMobile="isMobile"
             :disabled="disabled"
-            required
             :clearable="false"
             label-position="top"
             :inputFullWidth="true"
@@ -112,6 +112,7 @@
               :isMobile="isMobile"
               :class="disabled ? '' : '!bg-(--user-select-bg)'"
               :disabled="disabled"
+              @update:selected-users="handleSelectedUsersUpdate"
             />
           </CustomFormItem>
         </div>
@@ -152,6 +153,7 @@
             form-type="input"
             label="研制阶段"
             labelInfo=""
+            required
             placeholder="请输入研制阶段"
             :isMobile="isMobile"
             :disabled="disabled"
@@ -167,6 +169,7 @@
             form-type="input"
             label="输入条件"
             labelInfo=""
+            required
             placeholder="请输入输入条件"
             :isMobile="isMobile"
             :disabled="disabled"
@@ -181,7 +184,10 @@
             prop="completionFormat"
             form-type="input"
             label="完成形式"
+            filterable
+            allow-create
             labelInfo=""
+            required
             placeholder="请输入完成形式"
             :isMobile="isMobile"
             :disabled="disabled"
@@ -216,6 +222,36 @@
               :left-border-radius="true"
               :class="disabled ? '' : '!bg-(--user-select-bg)'"
               :disabled="disabled"
+            />
+          </CustomFormItem>
+        </div>
+
+        <div :class="fromClass" v-if="detailsType == 'add'">
+          <CustomFormItem
+            v-model="form.addApproveId"
+            showType="dialog"
+            prop="addApproveId"
+            form-type=""
+            label="添加校对人"
+            :options="Base.userSelect"
+            placeholder="请选择添加校对人"
+            :user-nickname-map="Base.userNicknameMap"
+            :isMobile="isMobile"
+            :disabled="disabled"
+            :inputFullWidth="true"
+            label-position="top"
+          >
+            <UserSelectSearch
+              v-model="form.addApproveId"
+              :options="Base.userSelect"
+              user-dialog-title="添加校对人"
+              :Base="Base"
+              :inputFull="true"
+              :left-border-radius="true"
+              :isMobile="isMobile"
+              :class="disabled ? '' : '!bg-(--user-select-bg)'"
+              :disabled="disabled"
+              @update:selected-users="handleSelectedUsersUpdate"
             />
           </CustomFormItem>
         </div>
@@ -306,6 +342,115 @@
 
       <div
         class="mt-[38px] mb-[16px] flex items-center border-b border-(--border-dark) pb-[22px] font-bold text-(--text-primary)"
+        v-if="
+          (form.processType == 'ADJUST' || form.processType == 'COMPLETE') &&
+          form.handleObj
+        "
+      >
+        <span
+          class="mr-[8px] h-[8px] w-[8px] rounded-full bg-(--primary-color)"
+        ></span>
+        {{ form.processType == 'ADJUST' ? '调整信息' : '完成信息' }}
+      </div>
+      <div
+        class="flex flex-wrap gap-[24px] pl-[8px]"
+        v-if="
+          (form.processType == 'ADJUST' || form.processType == 'COMPLETE') &&
+          form.handleObj
+        "
+      >
+        <div :class="fromClass" class="!mb-0">
+          <CustomFormItem
+            v-if="form.handleObj.startDate"
+            v-model="form.handleObj.startDate"
+            showType="dialog"
+            prop="startDate"
+            form-type="datePicker"
+            label="调整开始时间"
+            value-format="YYYY-MM-DD"
+            format="YYYY-MM-DD"
+            placeholder="调整开始时间"
+            :isMobile="isMobile"
+            :disabled="disabled"
+            required
+            label-position="top"
+            :inputFullWidth="true"
+          />
+
+          <CustomFormItem
+            v-if="form.handleObj.startTime"
+            v-model="form.handleObj.startTime"
+            showType="dialog"
+            prop="startTime"
+            form-type="datePicker"
+            label="调整开始时间"
+            value-format="YYYY-MM-DD"
+            format="YYYY-MM-DD"
+            placeholder="调整开始时间"
+            :isMobile="isMobile"
+            :disabled="disabled"
+            required
+            label-position="top"
+            :inputFullWidth="true"
+          />
+        </div>
+
+        <div :class="fromClass" class="!mb-0">
+          <CustomFormItem
+            v-if="form.handleObj.endDate"
+            v-model="form.handleObj.endDate"
+            showType="dialog"
+            prop="endDate"
+            form-type="datePicker"
+            label="调整完成时间"
+            value-format="YYYY-MM-DD"
+            format="YYYY-MM-DD"
+            placeholder="调整完成时间"
+            :isMobile="isMobile"
+            :disabled="disabled"
+            required
+            label-position="top"
+            :inputFullWidth="true"
+          />
+
+          <CustomFormItem
+            v-if="form.handleObj.endTime"
+            v-model="form.handleObj.endTime"
+            showType="dialog"
+            prop="endTime"
+            form-type="datePicker"
+            label="调整完成时间"
+            value-format="YYYY-MM-DD"
+            format="YYYY-MM-DD"
+            placeholder="调整完成时间"
+            :isMobile="isMobile"
+            :disabled="disabled"
+            required
+            label-position="top"
+            :inputFullWidth="true"
+          />
+        </div>
+
+        <div class="mb-[10px] w-full">
+          <Vditor
+            v-if="form.handleObj.description"
+            :height="300"
+            :theme="themeStore.theme"
+            v-model="form.handleObj.description"
+            :disabled="disabled"
+          />
+          <Vditor
+            v-if="form.handleObj.delayDesc"
+            :height="300"
+            :theme="themeStore.theme"
+            v-model="form.handleObj.delayDesc"
+            :disabled="disabled"
+          />
+        </div>
+      </div>
+
+      <div
+        class="mt-[38px] mb-[16px] flex items-center border-b border-(--border-dark) pb-[22px] font-bold text-(--text-primary)"
         v-if="form.id"
       >
         <span
@@ -378,21 +523,23 @@ import { getPlanSelectList } from '@planManage/api/contract/index'
 import { GetTemplateConfigRES } from '@planManage/api/contract/types'
 import { CompletionFormat, CompletionFormatTag } from '@planManage/enums'
 import { formatOverTime } from '@planManage/hooks'
-import { useBaseStore } from '@planManage/store'
+import { useBaseStore, useThemeStore } from '@planManage/store'
 
 import { computed, defineExpose, onMounted, ref, watch } from 'vue'
 
 import { FormInstance } from 'element-plus'
 
-import { CustomFormItem, Form, UserSelectSearch } from '@monorepo/ui'
+import { CustomFormItem, Form, UserSelectSearch, Vditor } from '@monorepo/ui'
 
 const Base = useBaseStore()
+const themeStore = useThemeStore()
 
 const props = defineProps<{
   form: any
   templateList: GetTemplateConfigRES[]
   isMobile: boolean
   disabled: boolean
+  detailsType?: 'add' | 'edit' | 'details'
 }>()
 
 const formRef = ref<FormInstance>()
@@ -420,7 +567,9 @@ const rules = ref({
   planContent: [
     { required: true, message: '请输入计划内容', trigger: 'change' },
   ],
-
+  completionFormat: [
+    { required: true, message: '请输入完成形式', trigger: 'change' },
+  ],
   startDate: [
     { required: true, message: '请选择计划开始时间', trigger: 'change' },
   ],
@@ -434,7 +583,13 @@ const rules = ref({
   completionApproveId: [
     { required: true, message: '请选择完成校对人', trigger: 'change' },
   ],
-  parentId: [{ required: true, message: '请选择年度节点', trigger: 'change' }],
+  developmentStage: [
+    { required: true, message: '请输入研制阶段', trigger: 'change' },
+  ],
+  inputConditions: [
+    { required: true, message: '请输入输入条件', trigger: 'change' },
+  ],
+  planLabel: [{ required: true, message: '请选择计划标签', trigger: 'change' }],
 })
 
 // 获取年度计划节点
@@ -442,6 +597,23 @@ const getAnnualNode = async () => {
   if (!Base.parentNodeList.length) {
     const res = await getPlanSelectList('ANNUAL')
     Base.setParentNodeList(res.info)
+  }
+}
+
+// 获取年度计划节点
+const getContractNode = async (modelId: string) => {
+  const res = await getPlanSelectList('ANNUAL', modelId)
+  Base.setParentNodeList(res.info)
+}
+
+const handleModelIdChange = () => {
+  getContractNode(props.form.modelId)
+}
+
+const handleSelectedUsersUpdate = (users: any) => {
+  if (users.length) {
+    const user = users[users.length - 1]
+    props.form.responsibleDepartmentId = user.key1
   }
 }
 
@@ -454,23 +626,9 @@ const isOverEndTime = ref(false)
 const overEndTime = ref('')
 
 const getSystemTime = async () => {
-  const res = await getSystemTimeApi()
-  const systemTime = res.info as string
-
-  let completeEndDate: number
-
-  if (props.form.completeEndDate) {
-    completeEndDate = new Date(props.form.completeEndDate).getTime() / 1000
-  } else {
-    completeEndDate = Number(systemTime)
-  }
-
-  const endDate = new Date(props.form.endDate).getTime() / 1000
-
-  if (Number(completeEndDate) > endDate) {
+  if (props.form.overdueMinute) {
     isOverEndTime.value = true
-    const overSeconds = Number(completeEndDate) - endDate
-    overEndTime.value = formatOverTime(overSeconds)
+    overEndTime.value = formatOverTime(props.form.overdueMinute * 60)
   } else {
     isOverEndTime.value = false
     overEndTime.value = '0分钟'

@@ -202,11 +202,11 @@ import { ElMessage } from 'element-plus'
 import { SvgIcon } from '@monorepo/svgIcon'
 import { Button, Checkbox, ConfirmDialog, Popconfirm, Tag } from '@monorepo/ui'
 
-import { cancelMeetingApi } from '@/api/space-cloud-office-platform/managementMeetings'
-import { MeetingDeviceConfig } from '@/api/space-cloud-office-platform/meetingCommom'
-import { useAppStore, useUserStore } from '@/store'
-import { useMeetingSystemStore } from '@/store/modules/meetingSystem'
-import eventbus from '@/utils/eventbus'
+import { cancelMeetingApi } from '@oa/api/space-cloud-office-platform/managementMeetings'
+import { MeetingDeviceConfig } from '@oa/api/space-cloud-office-platform/meetingCommom'
+import { useAppStore, useUserStore } from '@oa/store'
+import { useMeetingSystemStore } from '@oa/store/modules/meetingSystem'
+import eventbus from '@oa/utils/eventbus'
 
 import { getStatusTagType, isEnd } from '../hooks'
 

@@ -78,8 +78,8 @@ import {
 import {
   userProfileBatchImportApi,
   userProfileBatchImportTemplateApi,
-} from '@/api/userProfile'
-import eventbus from '@/utils/eventbus'
+} from '@oa/api/userProfile'
+import eventbus from '@oa/utils/eventbus'
 
 const container = ref<HTMLDivElement>()
 const { height } = useElementSize(container)

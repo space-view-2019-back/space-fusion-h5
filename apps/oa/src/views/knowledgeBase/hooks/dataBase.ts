@@ -2,9 +2,9 @@ import { ref } from 'vue'
 
 import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
 
-import { saveRegDataset } from '@/api/reg-dataset'
-import type { SaveRagDatasetDTO } from '@/api/reg-dataset/types'
-import eventbus from '@/utils/eventbus'
+import { saveRegDataset } from '@oa/api/reg-dataset'
+import type { SaveRagDatasetDTO } from '@oa/api/reg-dataset/types'
+import eventbus from '@oa/utils/eventbus'
 
 export const useDataBase = () => {
   const form = ref<SaveRagDatasetDTO>({

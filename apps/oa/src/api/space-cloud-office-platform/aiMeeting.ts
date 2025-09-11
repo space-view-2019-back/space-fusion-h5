@@ -1,4 +1,4 @@
-import axios from '@/utils/request'
+import axios from '@oa/utils/request'
 
 /**
  * 分页查询录音信息

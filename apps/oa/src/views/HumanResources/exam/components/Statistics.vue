@@ -109,10 +109,10 @@ import { computed, onMounted, ref } from 'vue'
 
 import { Button, Input, Tag } from '@monorepo/ui'
 
-import { getListShowPageApi, getTestListApi } from '@/api/exam'
-import { QueryTypeEnum, TestListRecord } from '@/api/exam/types'
-import { useExamStore } from '@/store/modules/exam'
-import eventbus from '@/utils/eventbus'
+import { getListShowPageApi, getTestListApi } from '@oa/api/exam'
+import { QueryTypeEnum, TestListRecord } from '@oa/api/exam/types'
+import { useExamStore } from '@oa/store/modules/exam'
+import eventbus from '@oa/utils/eventbus'
 
 import DeptStatisticsDialog from './DeptStatisticsDialog.vue'
 import TestUserListDialog from './TestUserListDialog.vue'

@@ -25,7 +25,7 @@ import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import { BaseDialog } from '@monorepo/ui'
 
-import eventbus from '@/utils/eventbus'
+import eventbus from '@oa/utils/eventbus'
 
 import Contract from './UserInfo/Contract.vue'
 

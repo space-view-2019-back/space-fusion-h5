@@ -120,10 +120,10 @@ import {
   UploadList,
 } from '@monorepo/ui'
 
-import type { GetTemplateConfigRES } from '@/api/space-cloud-office-platform/types/documentManageModel'
-import { useAppStore } from '@/store'
-import { useDocumentManageStoreHook } from '@/store/modules/documentManage'
-import Bus from '@/utils/eventbus'
+import type { GetTemplateConfigRES } from '@oa/api/space-cloud-office-platform/types/documentManageModel'
+import { useAppStore } from '@oa/store'
+import { useDocumentManageStoreHook } from '@oa/store/modules/documentManage'
+import Bus from '@oa/utils/eventbus'
 
 import { UrgencyMap } from '../enum'
 import { NodeType } from '../enum'

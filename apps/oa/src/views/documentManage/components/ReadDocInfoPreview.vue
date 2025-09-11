@@ -419,8 +419,8 @@ import {
   applyNodeApi,
   revokeProcessApi,
   sendDingApi,
-} from '@/api/space-cloud-office-platform/documentManage'
-import { useUserStore } from '@/store'
+} from '@oa/api/space-cloud-office-platform/documentManage'
+import { useUserStore } from '@oa/store'
 
 import { ProcessNodeColorMap, ProcessStatus, ProcessStatusMap } from '../enum'
 

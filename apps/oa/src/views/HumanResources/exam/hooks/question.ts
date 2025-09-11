@@ -2,8 +2,8 @@ import { ref } from 'vue'
 
 import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
 
-import { saveExamQuestionBankApi } from '@/api/exam'
-import { DifficultyLevel } from '@/api/exam/types'
+import { saveExamQuestionBankApi } from '@oa/api/exam'
+import { DifficultyLevel } from '@oa/api/exam/types'
 
 // 题库
 export const useQuestionBank = () => {

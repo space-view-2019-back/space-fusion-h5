@@ -20,10 +20,10 @@ import { getUserSelectList } from '@common/api/sat-basic/UserModel'
 
 import { computed, ref } from 'vue'
 
-import { listMeetingDeviceConfigApi } from '@/api/space-cloud-office-platform/meetingCommom'
-import { useMeetingSystemStore, useUserStore } from '@/store'
-import ConferenceDetails from '@/views/meetingSystem/conferenceManagement/components/ConferenceDetails.vue'
-import InitiateConference from '@/views/meetingSystem/conferenceManagement/components/InitiateConference.vue'
+import { listMeetingDeviceConfigApi } from '@oa/api/space-cloud-office-platform/meetingCommom'
+import { useMeetingSystemStore, useUserStore } from '@oa/store'
+import ConferenceDetails from '@oa/views/meetingSystem/conferenceManagement/components/ConferenceDetails.vue'
+import InitiateConference from '@oa/views/meetingSystem/conferenceManagement/components/InitiateConference.vue'
 
 import AddOrUpdateConferenceRoom from './components/AddOrUpdateConferenceRoom.vue'
 import ConferenceRoomItemList from './components/ConferenceRoomItemList.vue'

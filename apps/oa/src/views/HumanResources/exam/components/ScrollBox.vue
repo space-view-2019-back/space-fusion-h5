@@ -37,7 +37,7 @@ import {
   watch,
 } from 'vue'
 
-import eventbus from '@/utils/eventbus'
+import eventbus from '@oa/utils/eventbus'
 
 interface Props {
   items: any[]

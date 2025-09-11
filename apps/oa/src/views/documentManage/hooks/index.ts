@@ -8,9 +8,9 @@ import {
   removeProcessApi,
   submitOfficialReleaseApi,
   transferReadProcessApi,
-} from '@/api/space-cloud-office-platform/documentManage'
-import { useAppStore } from '@/store'
-import Bus from '@/utils/eventbus'
+} from '@oa/api/space-cloud-office-platform/documentManage'
+import { useAppStore } from '@oa/store'
+import Bus from '@oa/utils/eventbus'
 
 const app = useAppStore()
 export const useDocumentManage = () => {

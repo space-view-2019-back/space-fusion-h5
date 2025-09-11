@@ -44,9 +44,9 @@ import { Pagination } from '@monorepo/ui'
 import {
   listMeetingDeviceConfigApi,
   MeetingDeviceConfig,
-} from '@/api/space-cloud-office-platform/meetingCommom'
-import { useMeetingSystemStore } from '@/store/modules/meetingSystem'
-import eventbus from '@/utils/eventbus'
+} from '@oa/api/space-cloud-office-platform/meetingCommom'
+import { useMeetingSystemStore } from '@oa/store/modules/meetingSystem'
+import eventbus from '@oa/utils/eventbus'
 
 import { useSearchConference } from '../hooks/index'
 import ConferenceDetails from './ConferenceDetails.vue'

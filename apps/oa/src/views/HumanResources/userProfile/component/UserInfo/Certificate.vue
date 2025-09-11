@@ -296,9 +296,9 @@ import {
   UserSelectSearch,
 } from '@monorepo/ui'
 
-import { userCertificateSaveApi } from '@/api/userProfile'
-import { useAppStore } from '@/store'
-import { useProfileStore, useUserStore } from '@/store'
+import { userCertificateSaveApi } from '@oa/api/userProfile'
+import { useAppStore } from '@oa/store'
+import { useProfileStore, useUserStore } from '@oa/store'
 
 import { CertificateType, CertificateTypeOptions } from '../../enum'
 

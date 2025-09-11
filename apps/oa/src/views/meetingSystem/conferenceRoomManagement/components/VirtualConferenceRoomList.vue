@@ -36,7 +36,7 @@ import { useVirtualizer } from '@tanstack/vue-virtual'
 
 import { computed, ref } from 'vue'
 
-import { useAppStore, useThemeStore } from '@/store'
+import { useAppStore, useThemeStore } from '@oa/store'
 
 import ConferenceRoomItem from './ConferenceRoomItem.vue'
 

@@ -284,9 +284,9 @@ import {
   UserSelectSearch,
 } from '@monorepo/ui'
 
-import { useAppStore } from '@/store'
-import { useMeetingSystemStore } from '@/store/modules/meetingSystem'
-import eventbus from '@/utils/eventbus'
+import { useAppStore } from '@oa/store'
+import { useMeetingSystemStore } from '@oa/store/modules/meetingSystem'
+import eventbus from '@oa/utils/eventbus'
 
 const MSStore = useMeetingSystemStore()
 const appStore = useAppStore()

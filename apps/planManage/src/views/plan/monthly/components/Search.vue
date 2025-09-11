@@ -1,8 +1,8 @@
 <template>
   <div
-    class="flex h-[50px] items-center justify-between rounded-[12px] border border-(--border-dark) bg-(--fill-dark) px-[12px] select-none"
+    class="flex min-h-[50px] flex-wrap justify-between rounded-[12px] border border-(--border-dark) bg-(--fill-dark) py-[10px] px-[12px] select-none"
   >
-    <div class="flex items-center gap-4">
+    <div class="flex flex-1 flex-wrap items-center gap-4">
       <FormLabel
         label="计划内容"
         pickerLabelTextClass="w-[70px] !bg-(--text-white) !text-(--text-secondary)"
@@ -16,6 +16,27 @@
           placeholder="请输入计划内容"
         />
       </FormLabel>
+
+      <!-- 计划状态 -->
+      <div class="smallSelect">
+        <FormLabel
+          label="计划状态"
+          pickerLabelTextClass="w-[70px] !bg-(--text-white) !text-(--text-secondary)"
+          pickerLabelClass="mr-[32px]"
+        >
+          <SelectV2
+            v-model="searchForm.statusList"
+            :options="PlanStatusOptions"
+            style="width: 160px"
+            multiple
+            :max-collapse-tags="1"
+            collapse-tags
+            tag-type="primary"
+            size="small"
+            clearable
+          />
+        </FormLabel>
+      </div>
 
       <FormLabel
         label="责任人"
@@ -34,6 +55,30 @@
         />
       </FormLabel>
 
+      <!-- 责任部门 -->
+      <div class="smallSelect">
+        <FormLabel
+          label="责任部门"
+          pickerLabelTextClass="w-[70px] !bg-(--text-white) !text-(--text-secondary)"
+          pickerLabelClass="mr-[32px]"
+        >
+          <SelectV2
+            v-model="searchForm.dept"
+            :options="Base.deptList"
+            style="width: 160px"
+            filterable
+            size="small"
+            clearable
+            :props="{
+              value: 'id',
+              label: 'deptName',
+              children: 'children',
+              checkStrictly: true,
+            }"
+          />
+        </FormLabel>
+      </div>
+
       <FormLabel
         label="计划时间"
         pickerLabelTextClass="w-[70px] !bg-(--text-white) !text-(--text-secondary)"
@@ -49,23 +94,54 @@
           placeholder="请输入计划时间"
         />
       </FormLabel>
+
+      <div class="h-[26px]">
+        <Button link size="small" @click="handleUnfinishedNode">
+          未完成节点
+        </Button>
+      </div>
     </div>
-    <div class="flex h-[50px] items-center gap-4">
-      <CustomTag
-        customType="info"
-        @click="showContractDialog"
-        class="!h-[24px] cursor-pointer"
-        v-auth="['添加编辑', route]"
-      >
-        添加
-      </CustomTag>
-    </div>
+    <CustomTag
+      size="small"
+      customType="info"
+      class="mr-[8px] !h-[24px] cursor-pointer"
+      :padding="8"
+      @click="handleBatchImport"
+      v-auth="['添加编辑', route]"
+    >
+      <span class="ml-[5px]">批量导入</span>
+    </CustomTag>
+
+    <CustomTag
+      customType="info"
+      @click="showContractDialog"
+      class="!h-[24px] cursor-pointer"
+      v-auth="['添加编辑', route]"
+    >
+      添加
+    </CustomTag>
+
+    <CustomTag
+      customType="info"
+      @click="handleExport"
+      class="ml-[10px] !h-[24px] cursor-pointer"
+    >
+      导出
+    </CustomTag>
+
+    <BatchImport
+      v-model:visible="batchImportDialogVisible"
+      :planType="TemplateTypeQuery.MONTHLY"
+      @refresh="sendData"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
 import { TemplateTypeQuery } from '@planManage/api/contract/types'
+import BatchImport from '@planManage/components/BatchImport.vue'
 import CustomTag from '@planManage/components/CustomTag.vue'
+import { PlanStatusOptions } from '@planManage/enums'
 import { getTagUserList } from '@planManage/hooks'
 import { useBaseStore } from '@planManage/store'
 import eventbus from '@planManage/utils/eventbus'
@@ -74,14 +150,12 @@ import { nextTick, onBeforeUnmount, ref, watch } from 'vue'
 
 import { useRoute } from 'vue-router'
 
-import { SvgIcon } from '@monorepo/svgIcon'
 import {
   Button,
   DatePicker,
   FormLabel,
   Input,
-  Tag,
-  UserSelect,
+  SelectV2,
   UserSelectSearch,
 } from '@monorepo/ui'
 
@@ -94,27 +168,36 @@ const searchForm = ref<any>({
   startDate: '',
   endDate: '',
   planType: TemplateTypeQuery.ANNUAL,
+  statusList: ['NOT_STARTED', 'IN_PROGRESS', 'OVERDUE'],
 })
+
+const batchImportDialogVisible = ref(false)
+
+const sendData = () => {
+  const data = {
+    planContent: searchForm.value.planContent,
+    responsiblePersonId: searchForm.value.responsiblePersonId,
+    startDate: '',
+    endDate: '',
+    planType: TemplateTypeQuery.MONTHLY,
+    responsibleDepartmentId: searchForm.value.dept,
+    statusList: searchForm.value.statusList,
+  }
+
+  if (searchForm.value.time && searchForm.value.time.length > 0) {
+    data.startDate = searchForm.value.time[0]
+    data.endDate = searchForm.value.time[1]
+  }
+
+  nextTick(() => {
+    eventbus.$emit('searchModel', data)
+  })
+}
 
 watch(
   [() => searchForm.value],
   () => {
-    const data = {
-      planContent: searchForm.value.planContent,
-      responsiblePersonId: searchForm.value.responsiblePersonId,
-      startDate: '',
-      endDate: '',
-      planType: TemplateTypeQuery.MONTHLY,
-    }
-
-    if (searchForm.value.time && searchForm.value.time.length > 0) {
-      data.startDate = searchForm.value.time[0]
-      data.endDate = searchForm.value.time[1]
-    }
-
-    nextTick(() => {
-      eventbus.$emit('searchModel', data)
-    })
+    sendData()
   },
   {
     deep: true,
@@ -122,8 +205,20 @@ watch(
   }
 )
 
+const handleBatchImport = () => {
+  batchImportDialogVisible.value = true
+}
+
+const handleExport = () => {
+  eventbus.$emit('exportPlan')
+}
+
 const showContractDialog = () => {
   eventbus.$emit('showContractDialog')
+}
+
+const handleUnfinishedNode = () => {
+  searchForm.value.statusList = ['NOT_STARTED', 'IN_PROGRESS', 'OVERDUE']
 }
 </script>
 

@@ -75,8 +75,8 @@
               prop="description"
               form-type=""
               label-position="top"
-              label="备注"
-              placeholder="备注"
+              label="详细原因说明"
+              placeholder="详细原因说明"
               :inputFullWidth="true"
               required
             >
@@ -84,6 +84,7 @@
                 :save="save"
                 :height="300"
                 :theme="themeStore.theme"
+                :system-id="appStore.systemId"
                 v-model="form.description"
               />
             </CustomFormItem>
@@ -97,8 +98,8 @@
               type="textarea"
               label-position="top"
               :autosize="{ minRows: 1, maxRows: 12 }"
-              label="备注"
-              placeholder="备注"
+              label="详细原因说明"
+              placeholder="详细原因说明"
               :inputFullWidth="true"
               required
             />
@@ -272,6 +273,20 @@ const getProcessNode = async () => {
 
   // @ts-ignore
   ProcessInfo.value.processNodeList = res.info.map((i) => {
+    if (i.nodeType === 7) {
+        // @ts-ignore
+      const user = Base.userMap[form.value[i.applyKey]]
+      i.handleInfos = [
+        // @ts-ignore
+        {
+          avatar: user.key,
+          id: user.value,
+          nickname: user.label,
+          rootDeptId: user.key1,
+        },
+      ]
+    }
+
     if (i.nodeType == NodeType.APPROVER_MULTIPLE) {
       return {
         ...i,
@@ -362,8 +377,9 @@ const handleSubmit = () => {
 onMounted(() => {
   eventbus.$on('showAdjustDialog', (row: any) => {
     _visible.value = true
-    form.value.id = row.id
-    form.value.processId = row.processId
+    form.value = {
+      ...row,
+    }
     setTimeout(() => {
       getProcessNode()
     }, 30)

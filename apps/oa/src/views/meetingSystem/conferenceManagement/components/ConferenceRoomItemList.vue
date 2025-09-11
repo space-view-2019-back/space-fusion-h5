@@ -43,13 +43,13 @@ import { Dialog } from '@monorepo/ui'
 import {
   listMeetingDeviceConfigApi,
   MeetingDeviceConfig,
-} from '@/api/space-cloud-office-platform/meetingCommom'
-import { listPageApi } from '@/api/space-cloud-office-platform/meetingRoom'
-import { MeetingRoomItemTransform } from '@/api/space-cloud-office-platform/types/meetingRoomType'
-import { useMeetingSystemStore } from '@/store/modules/meetingSystem'
-import eventbus from '@/utils/eventbus'
-import ConferenceRoomItem from '@/views/meetingSystem/conferenceRoomManagement/components/ConferenceRoomItem.vue'
-import SearchRoomBar from '@/views/meetingSystem/conferenceRoomManagement/components/SearchRoomBar.vue'
+} from '@oa/api/space-cloud-office-platform/meetingCommom'
+import { listPageApi } from '@oa/api/space-cloud-office-platform/meetingRoom'
+import { MeetingRoomItemTransform } from '@oa/api/space-cloud-office-platform/types/meetingRoomType'
+import { useMeetingSystemStore } from '@oa/store/modules/meetingSystem'
+import eventbus from '@oa/utils/eventbus'
+import ConferenceRoomItem from '@oa/views/meetingSystem/conferenceRoomManagement/components/ConferenceRoomItem.vue'
+import SearchRoomBar from '@oa/views/meetingSystem/conferenceRoomManagement/components/SearchRoomBar.vue'
 
 const visible = ref(false)
 const MSStore = useMeetingSystemStore()

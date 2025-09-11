@@ -6,6 +6,7 @@ import type {
   GetSendListRES,
   GetTemplateConfigData,
   GetTemplateConfigRES,
+  HandApplyCenterRES,
   SubmitOfficialReleaseData,
   TransferReadData,
 } from './types/documentManageModel'
@@ -180,5 +181,28 @@ export const cancelProcessApi = (dataId: string | number) => {
   return axios.postJson<string>(
     `/space-cloud-office-platform/process/cancel?dataId=${dataId}`,
     {}
+  )
+}
+
+/**
+ * 待审批统计
+ */
+export const handApplyCountApi = () => {
+  return axios.get<number>(
+    `/space-cloud-office-platform/process/handApplyCount`,
+    {}
+  )
+}
+
+/**
+ * 审批中心
+ */
+export const handApplyCenterApi = (data: any) => {
+  return axios.postJson<HandApplyCenterRES>(
+    `/space-cloud-office-platform/process/centerPage`,
+    {
+      ...data,
+      size: 100000,
+    }
   )
 }

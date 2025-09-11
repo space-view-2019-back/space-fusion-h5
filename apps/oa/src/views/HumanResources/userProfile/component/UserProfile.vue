@@ -603,10 +603,10 @@ import { ElMessage } from 'element-plus'
 
 import { Button, Input } from '@monorepo/ui'
 
-import CustomTag from '@/components/CustomTag.vue'
+import CustomTag from '@oa/components/CustomTag.vue'
 
-import { useAppStore, useProfileStore, useUserStore } from '@/store'
-import eventbus from '@/utils/eventbus'
+import { useAppStore, useProfileStore, useUserStore } from '@oa/store'
+import eventbus from '@oa/utils/eventbus'
 
 import {
   classificationTagOptions,

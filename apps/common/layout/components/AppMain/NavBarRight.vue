@@ -1,5 +1,18 @@
 <template>
   <div class="navbar-right">
+    <el-badge
+      :value="applyCount"
+      class="item"
+      :offset="[-5, 5]"
+      :max="99"
+      :show-zero="false"
+      v-if="!appStore.isMobile"
+    >
+      <Button text class="message-button" @click="handleMessage">
+        <svg-icon icon-class="message" color="var(--icon-primary)" size="14" />
+      </Button>
+    </el-badge>
+
     <Button id="themeButton" text class="theme-button" @click="changeTheme">
       <svg-icon
         :icon-class="isDark ? 'moon' : 'sun'"
@@ -138,6 +151,18 @@
         </div>
       </template>
     </Popover>
+
+    <Dialog
+      v-model:visible="showMessage"
+      title="审批中心"
+      width="80%"
+      top="5vh"
+      destroy-on-close
+    >
+      <div style="height: 80vh">
+        <ApprovalCenter :showMessage="showMessage" />
+      </div>
+    </Dialog>
   </div>
 </template>
 
@@ -148,9 +173,11 @@ import { computed, onMounted, ref } from 'vue'
 
 import { clearToken, redirectToAuthCenter } from '../../../../../packages/auth'
 import { SvgIcon } from '../../../../../packages/svgIcon'
-import { Button, Popover } from '../../../../../packages/ui'
+import { Button, Dialog, Popover } from '../../../../../packages/ui'
+import { handApplyCountApi } from '../../../api/space-cloud-office-platform/documentManage'
 import { ThemeEnum } from '../../../enums/ThemeEnum'
 import { useAppStore, useThemeStore, useUserStore } from '../../../store'
+import ApprovalCenter from '../../../views/approvalCenter/index.vue'
 
 const userStore = useUserStore()
 const themeStore = useThemeStore()
@@ -174,14 +201,32 @@ const selectFontSize = (member: { name: string; value: string }) => {
   document.documentElement.style.setProperty('--font-size', member.value)
   themeStore.setFontSize(member.value)
 }
+
 onMounted(() => {
   document.documentElement.style.setProperty(
     '--font-size',
     currenFontSize.value
   )
+
+  getHandApplyCount()
 })
 
 const isHoveredBell = ref(false)
+
+// 展示审批中心
+const showMessage = ref(false)
+const handleMessage = () => {
+  showMessage.value = true
+}
+
+let timer: any = null
+const applyCount = ref(0)
+const getHandApplyCount = async () => {
+  timer = setInterval(async () => {
+    const res = await handApplyCountApi()
+    applyCount.value = res.info
+  }, 3000)
+}
 
 const logout = () => {
   /**
@@ -387,6 +432,37 @@ const logout = () => {
 
   &:hover .svg-icon {
     transform: scale(1.1);
+  }
+}
+
+.message-button {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  margin: 0;
+  border-radius: 50%;
+
+  // 左右晃动动画
+  &:hover {
+    animation: shake 1s ease-in-out;
+  }
+  &:hover .svg-icon {
+    animation: shake 1s ease-in-out;
+  }
+}
+
+@keyframes shake {
+  0% {
+    transform: translateX(0);
+  }
+  10% {
+    transform: translateX(-0.5px);
+  }
+  40% {
+    transform: translateX(0.5px);
+  }
+  100% {
+    transform: translateX(0);
   }
 }
 

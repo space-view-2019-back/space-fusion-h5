@@ -24,9 +24,9 @@ import { TabPane, Tabs } from '@monorepo/ui'
 import {
   getAvailableRegDatasetList,
   queryRagAssistantId,
-} from '@/api/reg-dataset'
-import { useDataBaseStore } from '@/store'
-import eventbus from '@/utils/eventbus'
+} from '@oa/api/reg-dataset'
+import { useDataBaseStore } from '@oa/store'
+import eventbus from '@oa/utils/eventbus'
 
 import ChatPanel from './components/ChatPanel.vue'
 import DataBase from './components/DataBase.vue'

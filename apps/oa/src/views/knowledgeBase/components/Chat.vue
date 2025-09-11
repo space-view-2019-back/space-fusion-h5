@@ -329,11 +329,11 @@ import { SvgIcon } from '@monorepo/svgIcon'
 import { Button, Input } from '@monorepo/ui'
 import { Form, FormItem, UploadList } from '@monorepo/ui'
 
-import Avatar from '@/components/Avatar.vue'
+import Avatar from '@oa/components/Avatar.vue'
 
-import { downloadRegDatasetFile } from '@/api/reg-dataset'
-import { useAppStore, useDataBaseStore, useUserStore } from '@/store'
-import eventbus from '@/utils/eventbus'
+import { downloadRegDatasetFile } from '@oa/api/reg-dataset'
+import { useAppStore, useDataBaseStore, useUserStore } from '@oa/store'
+import eventbus from '@oa/utils/eventbus'
 
 import Preview from '../../documentManage/components/Preview.vue'
 import { getImageUrl } from '../utils'

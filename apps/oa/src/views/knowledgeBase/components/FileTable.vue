@@ -186,16 +186,7 @@
               v-if="row.progress == 0"
               @click="handleAnalyze(row)"
             >
-              <div
-                class="flex cursor-pointer items-center"
-                v-if="row.type === 'file'"
-              >
-                待解析
-              </div>
-              <div v-else>
-                <div v-if="row.files.length">待解析</div>
-                <div v-else>待上传</div>
-              </div>
+              <div class="flex cursor-pointer items-center">待解析</div>
             </Tag>
             <div v-if="row.progress > 0 && row.progress < 1" class="flex-1">
               <el-progress
@@ -245,9 +236,9 @@
                 color="var(--icon-primary)"
               />
             </Button>
-
-            <!-- <Button
-              v-if="dataBase.canEdit && row.type === 'file'"
+            <!--
+            <Button
+              v-if="row.type === 'file'"
               type="info"
               size="small"
               text
@@ -292,6 +283,20 @@ import {
   UploadFilled,
 } from '@element-plus/icons-vue'
 import { View } from '@element-plus/icons-vue'
+import {
+  parseRegDatasetFile,
+  stopBatchParseRegDatasetFile,
+  updateRegDatasetFileName,
+} from '@oa/api/reg-dataset'
+import {
+  createFolderApi,
+  getFolderTreeApi,
+  renameFolderApi,
+} from '@oa/api/reg-dataset/folderFiler'
+import { FileItem, FolderItem } from '@oa/api/reg-dataset/types'
+import { Doc } from '@oa/api/reg-dataset/types'
+import { useAppStore, useDataBaseStore } from '@oa/store'
+import eventbus from '@oa/utils/eventbus'
 import { useElementSize } from '@vueuse/core'
 import dayjs from 'dayjs'
 import { debounce } from 'lodash-es'
@@ -320,21 +325,6 @@ import {
   Switch,
   Tag,
 } from '@monorepo/ui'
-
-import {
-  parseRegDatasetFile,
-  stopBatchParseRegDatasetFile,
-  updateRegDatasetFileName,
-} from '@/api/reg-dataset'
-import {
-  createFolderApi,
-  getFolderTreeApi,
-  renameFolderApi,
-} from '@/api/reg-dataset/folderFiler'
-import { FileItem, FolderItem } from '@/api/reg-dataset/types'
-import { Doc } from '@/api/reg-dataset/types'
-import { useAppStore, useDataBaseStore } from '@/store'
-import eventbus from '@/utils/eventbus'
 
 const props = withDefaults(
   defineProps<{
@@ -412,10 +402,11 @@ const loadCurrentDirectory = async (repeatRequest?: boolean) => {
         type: 'folder',
       }))
       const fileItems = currentFolder.files.map((file) => {
-        const txt = file.fileName?.split('.')[0]
+        const txt = file.fileName?.split('.')
+        txt?.pop()
         return {
           ...file,
-          _name: txt,
+          _name: txt?.join('.'),
           type: 'file',
         }
       })

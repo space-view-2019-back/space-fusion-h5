@@ -31,7 +31,7 @@ import { ElMessage } from 'element-plus'
 
 import { BaseDialog } from '@monorepo/ui'
 
-import eventbus from '@/utils/eventbus'
+import eventbus from '@oa/utils/eventbus'
 
 import Honor from './UserInfo/Honor.vue'
 

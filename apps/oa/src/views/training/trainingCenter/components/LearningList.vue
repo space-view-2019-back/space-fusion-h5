@@ -164,8 +164,8 @@ import {
   PlayCourseContentVO,
   PlayCourseVO,
   TransCodingStatusEnum,
-} from '@/api/course'
-import { PlayTrainingVO } from '@/api/training'
+} from '@oa/api/course'
+import { PlayTrainingVO } from '@oa/api/training'
 
 const props = defineProps({
   currentTraining: {

@@ -162,10 +162,10 @@ import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import { BaseDialog, Button, Checkbox, Pagination, Tree } from '@monorepo/ui'
 
-import { taskAnalysisReportByDeptApi } from '@/api/exam'
-import { QueryTypeEnum } from '@/api/exam/types'
-import { useAppStore, useExamStore } from '@/store'
-import eventbus from '@/utils/eventbus'
+import { taskAnalysisReportByDeptApi } from '@oa/api/exam'
+import { QueryTypeEnum } from '@oa/api/exam/types'
+import { useAppStore, useExamStore } from '@oa/store'
+import eventbus from '@oa/utils/eventbus'
 
 const containerRef = ref<HTMLElement | null>(null)
 const { height } = useElementSize(containerRef)

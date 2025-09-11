@@ -97,12 +97,12 @@ import {
   getChatAssistantSessionList,
   getChatAssistantSessionListAndLocalChatRecord,
   updateChatAssistantSession,
-} from '@/api/reg-dataset'
+} from '@oa/api/reg-dataset'
 import type {
   createChatAssistantSessionRES,
   MessagesList,
-} from '@/api/reg-dataset/types'
-import { useAppStore, useDataBaseStore, useUserStore } from '@/store'
+} from '@oa/api/reg-dataset/types'
+import { useAppStore, useDataBaseStore, useUserStore } from '@oa/store'
 
 import { getRelativeDay } from '../utils/index'
 import Chat from './Chat.vue'

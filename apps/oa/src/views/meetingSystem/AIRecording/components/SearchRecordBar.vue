@@ -114,9 +114,9 @@ import { ElLoading, ElMessage } from 'element-plus'
 
 import { Button, DatePicker, FormLabel, Input } from '@monorepo/ui'
 
-import { addRemoteFileApi } from '@/api/space-cloud-office-platform/aiMeeting'
-import { useAppStore } from '@/store'
-import eventbus from '@/utils/eventbus'
+import { addRemoteFileApi } from '@oa/api/space-cloud-office-platform/aiMeeting'
+import { useAppStore } from '@oa/store'
+import eventbus from '@oa/utils/eventbus'
 
 const appStore = useAppStore()
 const props = defineProps({

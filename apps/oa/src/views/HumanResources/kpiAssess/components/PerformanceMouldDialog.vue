@@ -157,11 +157,11 @@ import {
   Switch,
 } from '@monorepo/ui'
 
-import { getLevelDictListApi } from '@/api/exam'
-import { saveTemplateApi } from '@/api/kpiInd'
-import { useAppStore } from '@/store'
-import { useKpiIndStore } from '@/store/modules/kpiInd'
-import eventbus from '@/utils/eventbus'
+import { getLevelDictListApi } from '@oa/api/exam'
+import { saveTemplateApi } from '@oa/api/kpiInd'
+import { useAppStore } from '@oa/store'
+import { useKpiIndStore } from '@oa/store/modules/kpiInd'
+import eventbus from '@oa/utils/eventbus'
 
 import PerformanceTable from './PerformanceTable.vue'
 

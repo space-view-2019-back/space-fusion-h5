@@ -240,10 +240,10 @@ import {
   getTestListApi,
   pushExamApi,
   questionAnalysisReportApi,
-} from '@/api/exam'
-import { QueryTypeEnum, TestListRecord } from '@/api/exam/types'
-import { useExamStore } from '@/store/modules/exam'
-import eventbus from '@/utils/eventbus'
+} from '@oa/api/exam'
+import { QueryTypeEnum, TestListRecord } from '@oa/api/exam/types'
+import { useExamStore } from '@oa/store/modules/exam'
+import eventbus from '@oa/utils/eventbus'
 
 import { ExamType, TestPaperType } from '../enum'
 import ClassifyDialog from './ClassifyDialog.vue'

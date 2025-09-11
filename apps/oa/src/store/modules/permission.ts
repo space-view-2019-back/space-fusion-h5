@@ -11,8 +11,8 @@ import { RouteRecordRaw, RouteVO } from 'vue-router'
 
 import { defineStore } from 'pinia'
 
-import router, { constantRoutes } from '@/router'
-import { store, useAppStore } from '@/store'
+import router, { constantRoutes } from '@oa/router'
+import { store, useAppStore } from '@oa/store'
 
 const modules = import.meta.glob('../../views/**/**.vue')
 const Layout = () => import('@common/layout/index.vue')

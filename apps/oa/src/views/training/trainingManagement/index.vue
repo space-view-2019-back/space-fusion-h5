@@ -187,8 +187,8 @@ import {
 import { SvgIcon } from '@monorepo/svgIcon'
 import { Button, Cascader, Input, Tag, UserSelect } from '@monorepo/ui'
 
-import { BCourse, getCourseListApi } from '@/api/course'
-import { DictTypeEnum } from '@/api/exam/types'
+import { BCourse, getCourseListApi } from '@oa/api/course'
+import { DictTypeEnum } from '@oa/api/exam/types'
 import {
   BTraining,
   deleteTrainingApi,
@@ -196,9 +196,9 @@ import {
   KpiExamPlanRangeInfoDTO,
   PublicStatusEnum,
   pushTrainingApi,
-} from '@/api/training'
-import { useAppStore } from '@/store'
-import eventbus from '@/utils/eventbus'
+} from '@oa/api/training'
+import { useAppStore } from '@oa/store'
+import eventbus from '@oa/utils/eventbus'
 
 import { useHooks } from '../hooks'
 import AddOrUpdateTrainingDialog from './components/AddOrUpdateTrainingDialog.vue'

@@ -100,14 +100,14 @@ import { ElMessage } from 'element-plus'
 
 import { BaseDialog, Button, Dialog, Input, Tag } from '@monorepo/ui'
 
-import { getLevelDictListApi } from '@/api/exam'
+import { getLevelDictListApi } from '@oa/api/exam'
 import {
   changeStatusApi,
   deleteKpiIndApi,
   getKpiIndListApi,
-} from '@/api/kpiInd'
-import { useKpiIndStore } from '@/store/modules/kpiInd'
-import eventbus from '@/utils/eventbus'
+} from '@oa/api/kpiInd'
+import { useKpiIndStore } from '@oa/store/modules/kpiInd'
+import eventbus from '@oa/utils/eventbus'
 
 const KpiInd = useKpiIndStore()
 const container = ref<HTMLDivElement>()

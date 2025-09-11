@@ -167,12 +167,12 @@ import {
 import {
   getSendDetailApi,
   getSendListApi,
-} from '@/api/space-cloud-office-platform/documentManage'
+} from '@oa/api/space-cloud-office-platform/documentManage'
 import type {
   getSendDetailRES,
   GetSendListRecord,
-} from '@/api/space-cloud-office-platform/types/documentManageModel'
-import { useAppStore } from '@/store'
+} from '@oa/api/space-cloud-office-platform/types/documentManageModel'
+import { useAppStore } from '@oa/store'
 
 import { ProcessStatus, ProcessStatusMap } from '../enum'
 import { useRemoveDialog } from '../hooks'
