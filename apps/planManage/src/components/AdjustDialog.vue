@@ -273,6 +273,20 @@ const getProcessNode = async () => {
 
   // @ts-ignore
   ProcessInfo.value.processNodeList = res.info.map((i) => {
+    if (i.nodeType === 7) {
+        // @ts-ignore
+      const user = Base.userMap[form.value[i.applyKey]]
+      i.handleInfos = [
+        // @ts-ignore
+        {
+          avatar: user.key,
+          id: user.value,
+          nickname: user.label,
+          rootDeptId: user.key1,
+        },
+      ]
+    }
+
     if (i.nodeType == NodeType.APPROVER_MULTIPLE) {
       return {
         ...i,
@@ -363,8 +377,9 @@ const handleSubmit = () => {
 onMounted(() => {
   eventbus.$on('showAdjustDialog', (row: any) => {
     _visible.value = true
-    form.value.id = row.id
-    form.value.processId = row.processId
+    form.value = {
+      ...row,
+    }
     setTimeout(() => {
       getProcessNode()
     }, 30)

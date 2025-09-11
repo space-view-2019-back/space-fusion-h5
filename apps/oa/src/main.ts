@@ -13,8 +13,8 @@ import { createApp } from 'vue'
 import '@monorepo/styles'
 import IconsPlugin from '@monorepo/svgIcon'
 
-import setupPlugins from '@/plugins'
-import '@/styles/index.scss'
+import setupPlugins from '@oa/plugins'
+import '@oa/styles/index.scss'
 
 import App from './App.vue'
 

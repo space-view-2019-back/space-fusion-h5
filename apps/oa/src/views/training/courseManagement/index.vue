@@ -115,9 +115,9 @@ import {
   deleteCourseApi,
   getCourseListApi,
   showCourseDetailApi,
-} from '@/api/course'
-import { DictTypeEnum } from '@/api/exam/types'
-import eventbus from '@/utils/eventbus'
+} from '@oa/api/course'
+import { DictTypeEnum } from '@oa/api/exam/types'
+import eventbus from '@oa/utils/eventbus'
 
 import CourseCard from '../components/CourseCard.vue'
 import { useHooks } from '../hooks'

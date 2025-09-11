@@ -2,7 +2,7 @@ import { ref } from 'vue'
 
 import { ElMessage, type FormInstance } from 'element-plus'
 
-import { SaveCourse, saveCourseApi } from '@/api/course'
+import { SaveCourse, saveCourseApi } from '@oa/api/course'
 
 // 题库
 export const useQuestionBank = () => {

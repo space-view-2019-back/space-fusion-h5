@@ -2,7 +2,7 @@ import { ref, shallowRef } from 'vue'
 
 import { defineStore } from 'pinia'
 
-import { store } from '@/store'
+import { store } from '@oa/store'
 
 export const useExamStore = defineStore('exam', () => {
   const classifyMap = ref<any>({})

@@ -114,11 +114,11 @@ import {
   getRegDatasetFileList,
   parseRegDatasetFile,
   updateRegDatasetFileName,
-} from '@/api/reg-dataset'
-import { deleteFolderApi } from '@/api/reg-dataset/folderFiler'
-import { Doc } from '@/api/reg-dataset/types'
-import { useAppStore } from '@/store'
-import eventbus from '@/utils/eventbus'
+} from '@oa/api/reg-dataset'
+import { deleteFolderApi } from '@oa/api/reg-dataset/folderFiler'
+import { Doc } from '@oa/api/reg-dataset/types'
+import { useAppStore } from '@oa/store'
+import eventbus from '@oa/utils/eventbus'
 
 import Preview from '../../documentManage/components/Preview.vue'
 import { getIcon } from '../utils'

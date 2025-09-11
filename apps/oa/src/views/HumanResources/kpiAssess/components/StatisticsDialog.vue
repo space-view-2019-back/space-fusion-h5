@@ -79,9 +79,9 @@ import { ElMessage } from 'element-plus'
 
 import { BaseDialog, Button, Input, Tag } from '@monorepo/ui'
 
-import { examPlanStatisticsApi, kpiUserDetailApi } from '@/api/kpiInd'
-import { useKpiIndStore } from '@/store/modules/kpiInd'
-import eventbus from '@/utils/eventbus'
+import { examPlanStatisticsApi, kpiUserDetailApi } from '@oa/api/kpiInd'
+import { useKpiIndStore } from '@oa/store/modules/kpiInd'
+import eventbus from '@oa/utils/eventbus'
 
 import ExamineAssessDialog from './ExamineAssessDialog.vue'
 

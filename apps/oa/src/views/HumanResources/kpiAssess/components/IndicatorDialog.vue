@@ -180,10 +180,10 @@ import {
   InputNumber,
 } from '@monorepo/ui'
 
-import { getLevelDictListApi } from '@/api/exam'
-import { saveKpiIndApi } from '@/api/kpiInd'
-import { useKpiIndStore } from '@/store/modules/kpiInd'
-import eventbus from '@/utils/eventbus'
+import { getLevelDictListApi } from '@oa/api/exam'
+import { saveKpiIndApi } from '@oa/api/kpiInd'
+import { useKpiIndStore } from '@oa/store/modules/kpiInd'
+import eventbus from '@oa/utils/eventbus'
 
 const container = ref<HTMLDivElement>()
 const { height } = useElementSize(container)

@@ -74,6 +74,7 @@
                 :templateList="templateList"
                 :isMobile="isMobile"
                 :disabled="(detailsType === 'details' && !isEdit) || disabled"
+                :detailsType="detailsType"
                 ref="contractFormRef"
                 class="flex-1"
                 :class="{ '!w-[100%] !min-w-[100%]': isMobile }"
@@ -380,8 +381,29 @@ const getProcessNode = async () => {
   const res = await getProcessNodeApi({
     templateType: '3',
     systemId: appStore.systemId,
-    subTemplateType: `3${props.planType}1`,
+    subTemplateType: `3${props.planType}${detailsType.value == 'add' ? '1' : '2'}`,
   })
+  // @ts-ignore
+
+  res.info.forEach((item) => {
+    if (item.nodeType === 7) {
+      // @ts-ignore
+      const user = Base.userMap[form.value[item.applyKey]]
+
+      if (user) {
+        item.handleInfos = [
+          // @ts-ignore
+          {
+            avatar: user.key,
+            id: user.value,
+            nickname: user.label,
+            rootDeptId: user.key1,
+          },
+        ]
+      }
+    }
+  })
+
   templateList.value = res.info as unknown as any[]
 }
 
@@ -466,6 +488,31 @@ const showExamineProcess = () => {
         _visible.value = false
         return
       }
+
+      if (detailsType.value == 'add') {
+        templateList.value.forEach((item) => {
+          if (item.nodeType == 7 && item.applyKey == 'addApproveId') {
+            // @ts-ignore
+            if (form.value[item.applyKey]) {
+              // @ts-ignore
+              const user = Base.userMap[form.value[item.applyKey]]
+              if (user) {
+                item.handleInfos = [
+                  {
+                    avatar: user.key,
+                    id: user.value,
+                    nickname: user.label,
+                    rootDeptId: user.key1,
+                  },
+                ]
+              }
+            } else {
+              item.handleInfos = []
+            }
+          }
+        })
+      }
+
       visibleExamineProcess.value = true
     }
   })
@@ -535,6 +582,24 @@ const handleSave = async () => {
     systemId: appStore.systemId,
     subTemplateType: `3${props.planType}2`,
   })
+
+  // @ts-ignore
+  res.info.forEach((item: any) => {
+    if (item.nodeType === 7) {
+      // @ts-ignore
+      const user = Base.userMap[form.value[item.applyKey]]
+      item.handleInfos = [
+        // @ts-ignore
+        {
+          avatar: user.key,
+          id: user.value,
+          nickname: user.label,
+          rootDeptId: user.key1,
+        },
+      ]
+    }
+  })
+
   templateList.value = res.info as unknown as any[]
   visibleExamineProcess.value = true
 }

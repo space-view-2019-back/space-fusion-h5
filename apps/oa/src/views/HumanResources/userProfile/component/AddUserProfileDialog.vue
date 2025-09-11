@@ -118,13 +118,13 @@ import { ElMessage } from 'element-plus'
 
 import { BaseDialog } from '@monorepo/ui'
 
-import { saveOrUpdateUserExtApi } from '@/api/userProfile'
+import { saveOrUpdateUserExtApi } from '@oa/api/userProfile'
 import {
   userAwardListPageApi,
   userCertificateListApi,
   userContractListApi,
-} from '@/api/userProfile'
-import eventbus from '@/utils/eventbus'
+} from '@oa/api/userProfile'
+import eventbus from '@oa/utils/eventbus'
 
 import Base from './UserInfo/Base.vue'
 import Certificate from './UserInfo/Certificate.vue'

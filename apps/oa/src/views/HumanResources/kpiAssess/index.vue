@@ -62,10 +62,10 @@ import { useRoute } from 'vue-router'
 
 import { TabPane, Tabs } from '@monorepo/ui'
 
-import { getLevelDictListApi } from '@/api/exam'
-import { getUserListAllApi } from '@/api/userProfile'
-import { useAppStore, useKpiIndStore } from '@/store'
-import eventBus from '@/utils/eventbus'
+import { getLevelDictListApi } from '@oa/api/exam'
+import { getUserListAllApi } from '@oa/api/userProfile'
+import { useAppStore, useKpiIndStore } from '@oa/store'
+import eventBus from '@oa/utils/eventbus'
 
 import ExamineAssess from './components/ExamineAssess.vue'
 import ExaminePlan from './components/ExaminePlan.vue'

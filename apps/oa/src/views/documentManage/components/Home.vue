@@ -103,9 +103,9 @@ import {
   getCompleteCountApi,
   getWaitCountApi,
   handleCcCountApi,
-} from '@/api/space-cloud-office-platform/documentManage'
-import { useAppStore, useUserStore } from '@/store'
-import Bus from '@/utils/eventbus'
+} from '@oa/api/space-cloud-office-platform/documentManage'
+import { useAppStore, useUserStore } from '@oa/store'
+import Bus from '@oa/utils/eventbus'
 
 const props = withDefaults(
   defineProps<{

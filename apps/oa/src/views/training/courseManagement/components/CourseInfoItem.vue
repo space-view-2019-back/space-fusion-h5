@@ -50,7 +50,7 @@ import { PropType, ref } from 'vue'
 
 import { Button, Popconfirm } from '@monorepo/ui'
 
-import { ContentTypeEnum, CourseUploadRes } from '@/api/course'
+import { ContentTypeEnum, CourseUploadRes } from '@oa/api/course'
 
 const props = defineProps({
   item: {

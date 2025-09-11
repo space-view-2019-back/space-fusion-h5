@@ -362,72 +362,7 @@
 
       <div
         class="mt-[38px] mb-[16px] flex items-center border-b border-(--border-dark) pb-[22px] font-bold text-(--text-primary)"
-        v-if="form.id"
-      >
-        <span
-          class="mr-[8px] h-[8px] w-[8px] rounded-full bg-(--primary-color)"
-        ></span>
-        计划状态
-      </div>
-      <div class="flex flex-wrap justify-between pl-[8px]" v-if="form.id">
-        <div :class="statusClass">
-          <CustomFormItem
-            v-model="form.startDate"
-            showType="dialog"
-            prop="startDate"
-            form-type=""
-            label="计划状态"
-            value-format="YYYY-MM-DD"
-            format="YYYY-MM-DD"
-            placeholder="请选择计划状态"
-            :isMobile="isMobile"
-            :disabled="disabled"
-            required
-          >
-            <div>
-              <CustomTag
-                :padding="16"
-                class="inline-block !h-[32px]"
-                :customType="
-                  CompletionFormatTag[form.status as keyof CompletionFormat]
-                    .type
-                "
-              >
-                {{
-                  CompletionFormatTag[form.status as keyof CompletionFormat]
-                    .text
-                }}
-              </CustomTag>
-            </div>
-          </CustomFormItem>
-        </div>
-
-        <div :class="statusClass">
-          <CustomFormItem
-            v-model="form.startDate"
-            showType="dialog"
-            prop="startDate"
-            form-type=""
-            label="逾期时间"
-            :isMobile="isMobile"
-            :disabled="disabled"
-          >
-            <div>
-              <CustomTag
-                :padding="16"
-                class="inline-block !h-[32px]"
-                :customType="isOverEndTime ? 'warning' : 'success'"
-              >
-                {{ overEndTime }}
-              </CustomTag>
-            </div>
-          </CustomFormItem>
-        </div>
-      </div>
-
-      <div
-        class="mt-[38px] mb-[16px] flex items-center border-b border-(--border-dark) pb-[22px] font-bold text-(--text-primary)"
-          v-if="
+        v-if="
           (form.processType == 'ADJUST' || form.processType == 'COMPLETE') &&
           form.handleObj
         "
@@ -435,13 +370,16 @@
         <span
           class="mr-[8px] h-[8px] w-[8px] rounded-full bg-(--primary-color)"
         ></span>
-         {{ form.processType == 'ADJUST' ? '调整信息' : '完成信息' }}
+        {{ form.processType == 'ADJUST' ? '调整信息' : '完成信息' }}
       </div>
       <div
         class="flex flex-wrap gap-[24px] pl-[8px]"
-           v-if="(form.processType == 'ADJUST' || form.processType == 'COMPLETE') && form.handleObj"
+        v-if="
+          (form.processType == 'ADJUST' || form.processType == 'COMPLETE') &&
+          form.handleObj
+        "
       >
-      <div :class="fromClass" class="!mb-0">
+        <div :class="fromClass" class="!mb-0">
           <CustomFormItem
             v-if="form.handleObj.startDate"
             v-model="form.handleObj.startDate"
@@ -528,6 +466,71 @@
             v-model="form.handleObj.delayDesc"
             :disabled="disabled"
           />
+        </div>
+      </div>
+
+      <div
+        class="mt-[38px] mb-[16px] flex items-center border-b border-(--border-dark) pb-[22px] font-bold text-(--text-primary)"
+        v-if="form.id"
+      >
+        <span
+          class="mr-[8px] h-[8px] w-[8px] rounded-full bg-(--primary-color)"
+        ></span>
+        计划状态
+      </div>
+      <div class="flex flex-wrap justify-between pl-[8px]" v-if="form.id">
+        <div :class="statusClass">
+          <CustomFormItem
+            v-model="form.startDate"
+            showType="dialog"
+            prop="startDate"
+            form-type=""
+            label="计划状态"
+            value-format="YYYY-MM-DD"
+            format="YYYY-MM-DD"
+            placeholder="请选择计划状态"
+            :isMobile="isMobile"
+            :disabled="disabled"
+            required
+          >
+            <div>
+              <CustomTag
+                :padding="16"
+                class="inline-block !h-[32px]"
+                :customType="
+                  CompletionFormatTag[form.status as keyof CompletionFormat]
+                    .type
+                "
+              >
+                {{
+                  CompletionFormatTag[form.status as keyof CompletionFormat]
+                    .text
+                }}
+              </CustomTag>
+            </div>
+          </CustomFormItem>
+        </div>
+
+        <div :class="statusClass">
+          <CustomFormItem
+            v-model="form.startDate"
+            showType="dialog"
+            prop="startDate"
+            form-type=""
+            label="逾期时间"
+            :isMobile="isMobile"
+            :disabled="disabled"
+          >
+            <div>
+              <CustomTag
+                :padding="16"
+                class="inline-block !h-[32px]"
+                :customType="isOverEndTime ? 'warning' : 'success'"
+              >
+                {{ overEndTime }}
+              </CustomTag>
+            </div>
+          </CustomFormItem>
         </div>
       </div>
     </Form>

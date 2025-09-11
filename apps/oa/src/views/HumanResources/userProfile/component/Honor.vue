@@ -262,17 +262,17 @@ import { ElMessage } from 'element-plus'
 import { SvgIcon } from '@monorepo/svgIcon'
 import { Button, ConfirmDialog, Input } from '@monorepo/ui'
 
-import Avatar from '@/components/Avatar.vue'
-import CustomTag from '@/components/CustomTag.vue'
+import Avatar from '@oa/components/Avatar.vue'
+import CustomTag from '@oa/components/CustomTag.vue'
 
 import {
   userAwardDeleteApi,
   userAwardListPageApi,
   UserAwardListPageApiRecord,
-} from '@/api/userProfile'
-import { useAppStore, useUserStore } from '@/store'
-import { useProfileStore } from '@/store/modules/profile'
-import eventbus from '@/utils/eventbus'
+} from '@oa/api/userProfile'
+import { useAppStore, useUserStore } from '@oa/store'
+import { useProfileStore } from '@oa/store/modules/profile'
+import eventbus from '@oa/utils/eventbus'
 
 import AddHonorDialog from './AddHonorDialog.vue'
 import DeptSelect from './DeptSelect.vue'

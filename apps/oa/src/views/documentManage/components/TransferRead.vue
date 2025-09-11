@@ -96,11 +96,11 @@ import { Cascader, Form, FormItem, SelectV2 } from '@monorepo/ui'
 import {
   docListApi,
   getTransferReadListApi,
-} from '@/api/space-cloud-office-platform/documentManage'
-import type { GetTemplateConfigRES } from '@/api/space-cloud-office-platform/types/documentManageModel'
-import type { DocListRES } from '@/api/space-cloud-office-platform/types/documentManageModel'
-import { useAppStore } from '@/store'
-import { useDocumentManageStoreHook } from '@/store/modules/documentManage'
+} from '@oa/api/space-cloud-office-platform/documentManage'
+import type { GetTemplateConfigRES } from '@oa/api/space-cloud-office-platform/types/documentManageModel'
+import type { DocListRES } from '@oa/api/space-cloud-office-platform/types/documentManageModel'
+import { useAppStore } from '@oa/store'
+import { useDocumentManageStoreHook } from '@oa/store/modules/documentManage'
 
 import { NodeType } from '../enum'
 

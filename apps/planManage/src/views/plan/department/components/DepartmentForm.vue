@@ -45,35 +45,7 @@
             :inputFullWidth="true"
           />
         </div>
-        <div :class="fromClass">
-          <CustomFormItem
-            v-model="form.responsibleDepartmentId"
-            showType="dialog"
-            prop="responsibleDepartmentId"
-            form-type="select"
-            select-type="selectV2"
-            label="所属部门"
-            placeholder="请选择所属部门"
-            :showSelectBorder="true"
-            collapse-tags
-            collapse-tags-tooltip
-            :show-all-levels="false"
-            :max-collapse-tags="999"
-            :checkStrictly="true"
-            filterable
-            :options="Base.deptList"
-            :disabled="disabled"
-            :label-position="'top'"
-            :inputFullWidth="true"
-            :isMobile="isMobile"
-            :props="{
-              value: 'id',
-              label: 'deptName',
-              children: 'children',
-              checkStrictly: true,
-            }"
-          />
-        </div>
+
         <div :class="fromClass">
           <CustomFormItem
             v-model="form.planLevel"
@@ -120,6 +92,35 @@
             :inputFullWidth="true"
           />
         </div>
+
+        <div :class="fromClass">
+          <CustomFormItem
+            v-model="form.planLabel"
+            showType="dialog"
+            prop="planLabel"
+            form-type="select"
+            label="计划标签"
+            :options="[
+              {
+                label: '专业室',
+                value: '1',
+              },
+              {
+                label: '项目组',
+                value: '2',
+              },
+            ]"
+            placeholder="请选择计划标签"
+            :isMobile="isMobile"
+            :disabled="disabled"
+            required
+            :showSelectBorder="true"
+            :clearable="false"
+            label-position="top"
+            :inputFullWidth="true"
+          />
+        </div>
+
         <div :class="fromClass">
           <CustomFormItem
             v-model="form.responsiblePersonId"
@@ -180,33 +181,6 @@
               children: 'children',
               checkStrictly: true,
             }"
-          />
-        </div>
-        <div :class="fromClass">
-          <CustomFormItem
-            v-model="form.planLabel"
-            showType="dialog"
-            prop="planLabel"
-            form-type="select"
-            label="计划标签"
-            :options="[
-              {
-                label: '专业室',
-                value: '1',
-              },
-              {
-                label: '项目组',
-                value: '2',
-              },
-            ]"
-            placeholder="请选择计划标签"
-            :isMobile="isMobile"
-            :disabled="disabled"
-            required
-            :showSelectBorder="true"
-            :clearable="false"
-            label-position="top"
-            :inputFullWidth="true"
           />
         </div>
 
@@ -327,72 +301,7 @@
 
       <div
         class="mt-[38px] mb-[16px] flex items-center border-b border-(--border-dark) pb-[22px] font-bold text-(--text-primary)"
-        v-if="form.id"
-      >
-        <span
-          class="mr-[8px] h-[8px] w-[8px] rounded-full bg-(--primary-color)"
-        ></span>
-        计划状态
-      </div>
-      <div class="flex flex-wrap justify-between pl-[8px]" v-if="form.id">
-        <div :class="statusClass">
-          <CustomFormItem
-            v-model="form.startDate"
-            showType="dialog"
-            prop="startDate"
-            form-type=""
-            label="计划状态"
-            value-format="YYYY-MM-DD"
-            format="YYYY-MM-DD"
-            placeholder="请选择计划状态"
-            :isMobile="isMobile"
-            :disabled="disabled"
-            required
-          >
-            <div>
-              <CustomTag
-                :padding="16"
-                class="inline-block !h-[32px]"
-                :customType="
-                  CompletionFormatTag[form.status as keyof CompletionFormat]
-                    .type
-                "
-              >
-                {{
-                  CompletionFormatTag[form.status as keyof CompletionFormat]
-                    .text
-                }}
-              </CustomTag>
-            </div>
-          </CustomFormItem>
-        </div>
-
-        <div :class="statusClass">
-          <CustomFormItem
-            v-model="form.startDate"
-            showType="dialog"
-            prop="startDate"
-            form-type=""
-            label="逾期时间"
-            :isMobile="isMobile"
-            :disabled="disabled"
-          >
-            <div>
-              <CustomTag
-                :padding="16"
-                class="inline-block !h-[32px]"
-                :customType="isOverEndTime ? 'warning' : 'success'"
-              >
-                {{ overEndTime }}
-              </CustomTag>
-            </div>
-          </CustomFormItem>
-        </div>
-      </div>
-
-      <div
-        class="mt-[38px] mb-[16px] flex items-center border-b border-(--border-dark) pb-[22px] font-bold text-(--text-primary)"
-           v-if="
+        v-if="
           (form.processType == 'ADJUST' || form.processType == 'COMPLETE') &&
           form.handleObj
         "
@@ -498,6 +407,71 @@
           />
         </div>
       </div>
+
+      <div
+        class="mt-[38px] mb-[16px] flex items-center border-b border-(--border-dark) pb-[22px] font-bold text-(--text-primary)"
+        v-if="form.id"
+      >
+        <span
+          class="mr-[8px] h-[8px] w-[8px] rounded-full bg-(--primary-color)"
+        ></span>
+        计划状态
+      </div>
+      <div class="flex flex-wrap justify-between pl-[8px]" v-if="form.id">
+        <div :class="statusClass">
+          <CustomFormItem
+            v-model="form.startDate"
+            showType="dialog"
+            prop="startDate"
+            form-type=""
+            label="计划状态"
+            value-format="YYYY-MM-DD"
+            format="YYYY-MM-DD"
+            placeholder="请选择计划状态"
+            :isMobile="isMobile"
+            :disabled="disabled"
+            required
+          >
+            <div>
+              <CustomTag
+                :padding="16"
+                class="inline-block !h-[32px]"
+                :customType="
+                  CompletionFormatTag[form.status as keyof CompletionFormat]
+                    .type
+                "
+              >
+                {{
+                  CompletionFormatTag[form.status as keyof CompletionFormat]
+                    .text
+                }}
+              </CustomTag>
+            </div>
+          </CustomFormItem>
+        </div>
+
+        <div :class="statusClass">
+          <CustomFormItem
+            v-model="form.startDate"
+            showType="dialog"
+            prop="startDate"
+            form-type=""
+            label="逾期时间"
+            :isMobile="isMobile"
+            :disabled="disabled"
+          >
+            <div>
+              <CustomTag
+                :padding="16"
+                class="inline-block !h-[32px]"
+                :customType="isOverEndTime ? 'warning' : 'success'"
+              >
+                {{ overEndTime }}
+              </CustomTag>
+            </div>
+          </CustomFormItem>
+        </div>
+      </div>
     </Form>
   </div>
 </template>
@@ -593,6 +567,15 @@ const rules = ref({
   ],
   inputConditions: [
     { required: true, message: '请输入输入条件', trigger: ['change', 'blur'] },
+  ],
+  planLevel: [
+    { required: true, message: '请选择计划级别', trigger: ['change', 'blur'] },
+  ],
+  planLabel: [
+    { required: true, message: '请选择计划标签', trigger: ['change', 'blur'] },
+  ],
+  responsibleDepartmentId: [
+    { required: true, message: '请选择责任部门', trigger: ['change', 'blur'] },
   ],
 })
 

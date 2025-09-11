@@ -434,10 +434,10 @@ import {
   InputNumber,
 } from '@monorepo/ui'
 
-import { getTestPaperListApi, saveTestPaperApi } from '@/api/exam'
-import { DetailVoList, TestPaperListBankData } from '@/api/exam/types'
-import eventbus from '@/utils/eventbus'
-import { QuestionType, TestPaperType } from '@/views/HumanResources/exam/enum'
+import { getTestPaperListApi, saveTestPaperApi } from '@oa/api/exam'
+import { DetailVoList, TestPaperListBankData } from '@oa/api/exam/types'
+import eventbus from '@oa/utils/eventbus'
+import { QuestionType, TestPaperType } from '@oa/views/HumanResources/exam/enum'
 
 import SelectQuestionDialog from './SelectQuestionDialog.vue'
 

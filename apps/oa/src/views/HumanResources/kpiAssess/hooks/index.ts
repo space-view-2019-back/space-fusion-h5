@@ -1,4 +1,4 @@
-import { useKpiIndStore } from '@/store/modules/kpiInd'
+import { useKpiIndStore } from '@oa/store/modules/kpiInd'
 
 const KpiInd = useKpiIndStore()
 

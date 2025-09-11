@@ -153,7 +153,7 @@ import {
 
 import { BaseDialog, Button, Input } from '@monorepo/ui'
 
-import eventbus from '@/utils/eventbus'
+import eventbus from '@oa/utils/eventbus'
 
 import { useClassifyList } from '../hooks/classify'
 

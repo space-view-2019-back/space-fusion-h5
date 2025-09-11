@@ -79,9 +79,9 @@ import { ElMessage } from 'element-plus'
 
 import { BaseDialog, Button, Input } from '@monorepo/ui'
 
-import { getExamDetailApi } from '@/api/exam'
-import { useAppStore } from '@/store'
-import eventbus from '@/utils/eventbus'
+import { getExamDetailApi } from '@oa/api/exam'
+import { useAppStore } from '@oa/store'
+import eventbus from '@oa/utils/eventbus'
 
 import TestContent from './TestContent.vue'
 

@@ -87,8 +87,8 @@ import { Button } from '@monorepo/ui'
 import {
   deleteChatAssistantSessions,
   updateChatAssistantDataset,
-} from '@/api/reg-dataset'
-import { useDataBaseStore } from '@/store'
+} from '@oa/api/reg-dataset'
+import { useDataBaseStore } from '@oa/store'
 
 import { getRelativeDay } from '../utils/index'
 import DataBaseTree from './DataBaseTree.vue'

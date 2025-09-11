@@ -118,9 +118,9 @@ import {
   UserSelectSearch,
 } from '@monorepo/ui'
 
-import { getKpiReportApi, kpiUserDetailApi } from '@/api/kpiInd'
-import { useKpiIndStore } from '@/store/modules/kpiInd'
-import eventbus from '@/utils/eventbus'
+import { getKpiReportApi, kpiUserDetailApi } from '@oa/api/kpiInd'
+import { useKpiIndStore } from '@oa/store/modules/kpiInd'
+import eventbus from '@oa/utils/eventbus'
 
 import ExamineAssessDialog from './ExamineAssessDialog.vue'
 

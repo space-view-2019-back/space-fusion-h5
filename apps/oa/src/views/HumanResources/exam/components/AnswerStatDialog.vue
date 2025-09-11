@@ -273,9 +273,9 @@ import { ElMessage } from 'element-plus'
 
 import { BaseDialog, Button, Input } from '@monorepo/ui'
 
-import { AnswerRecordVoList, AnswerStat } from '@/api/exam/types'
-import { useAppStore } from '@/store'
-import eventbus from '@/utils/eventbus'
+import { AnswerRecordVoList, AnswerStat } from '@oa/api/exam/types'
+import { useAppStore } from '@oa/store'
+import eventbus from '@oa/utils/eventbus'
 
 import { getDuration } from '../utils/index'
 import TestContent from './TestContent.vue'

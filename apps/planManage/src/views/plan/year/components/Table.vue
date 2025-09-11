@@ -9,6 +9,7 @@
       :row-config="{ isHover: true }"
       :auto-resize="false"
       :scroll-y="{ enabled: true, gt: 0 }"
+      :export-config="{}"
       show-overflow
       border="none"
     >
@@ -120,7 +121,7 @@
         </template>
       </vxe-column>
 
-      <vxe-column field="status" title="计划状态" width="100" fixed="right">
+      <vxe-column field="status" title="计划状态" width="150" fixed="right">
         <template #default="scope">
           <div class="flex items-center justify-center">
             <CustomTag
@@ -134,6 +135,16 @@
                 CompletionFormatTag[scope.row.status as keyof CompletionFormat]
                   .text
               }}
+
+              <span
+                v-if="
+                  (scope.row.status == 'OVERDUE' ||
+                    scope.row.status == 'COMPLETED_LATE') &&
+                  scope.row.overdueMinute
+                "
+              >
+                ({{ getOverTime(scope.row) }})
+              </span>
             </CustomTag>
           </div>
         </template>
@@ -312,6 +323,7 @@ import {
   ProcessTypeTag,
 } from '@planManage/enums'
 import { getProcessStatusTag, getTagUserList } from '@planManage/hooks'
+import { formatOverTime } from '@planManage/hooks'
 import { useAppStore, useBaseStore } from '@planManage/store'
 import EventBus from '@planManage/utils/eventbus'
 import eventbus from '@planManage/utils/eventbus'
@@ -358,6 +370,13 @@ watch(
     Table.value?.recalculate(true)
   }, 100)
 )
+
+const getOverTime = (row: PlanRecord) => {
+  if (row.overdueMinute) {
+    return formatOverTime(Number(row.overdueMinute) * 60)
+  }
+  return ''
+}
 
 /**
  * 表格数据
@@ -427,9 +446,17 @@ EventBus.$on('searchModel', (data: GetPlanListApiData) => {
   getTableData()
 })
 
+EventBus.$on('exportPlan', () => {
+  const $table = Table.value
+  if ($table) {
+    $table.openExport()
+  }
+})
+
 onBeforeUnmount(() => {
   EventBus.$off('searchModel')
   EventBus.$off('modelList')
+  EventBus.$off('exportPlan')
   clearInterval(timer)
 })
 

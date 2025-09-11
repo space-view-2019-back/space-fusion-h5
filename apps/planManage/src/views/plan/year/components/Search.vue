@@ -119,11 +119,13 @@
         />
       </FormLabel>
 
-      <Button link size="small" @click="handleUnfinishedNode">
-        未完成节点
-      </Button>
+      <div class="h-[26px]">
+        <Button link size="small" @click="handleUnfinishedNode">
+          未完成节点
+        </Button>
+      </div>
     </div>
-    <div class="flex h-[50px] gap-4">
+    <div class="flex h-[50px]">
       <CustomTag
         size="small"
         customType="info"
@@ -142,6 +144,14 @@
         v-auth="['添加编辑', route]"
       >
         添加
+      </CustomTag>
+
+      <CustomTag
+        customType="info"
+        @click="handleExport"
+        class="ml-[10px] !h-[24px] cursor-pointer"
+      >
+        导出
       </CustomTag>
     </div>
 
@@ -217,6 +227,10 @@ const sendData = () => {
 
 const handleBatchImport = () => {
   batchImportDialogVisible.value = true
+}
+
+const handleExport = () => {
+  eventbus.$emit('exportPlan')
 }
 
 const showContractDialog = () => {

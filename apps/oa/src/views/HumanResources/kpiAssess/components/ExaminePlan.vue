@@ -261,9 +261,9 @@ import {
   examPlanCopyApi,
   examPlanListPageApi,
   examPlanWithdrawApi,
-} from '@/api/kpiInd'
-import { useExamStore, useKpiIndStore, useUserStore } from '@/store'
-import eventbus from '@/utils/eventbus'
+} from '@oa/api/kpiInd'
+import { useExamStore, useKpiIndStore, useUserStore } from '@oa/store'
+import eventbus from '@oa/utils/eventbus'
 
 import AddExaminePlanDialog from './AddExaminePlanDialog.vue'
 import ClassifyDialog from './ClassifyDialog.vue'

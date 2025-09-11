@@ -194,9 +194,9 @@ import {
   getKpiIndListApi,
   kpiUserDetailApi,
   kpiUserListPageApi,
-} from '@/api/kpiInd'
-import { useKpiIndStore } from '@/store/modules/kpiInd'
-import eventbus from '@/utils/eventbus'
+} from '@oa/api/kpiInd'
+import { useKpiIndStore } from '@oa/store/modules/kpiInd'
+import eventbus from '@oa/utils/eventbus'
 
 import { getTagUserList } from '../hooks'
 import ExamineAssessDialog from './ExamineAssessDialog.vue'

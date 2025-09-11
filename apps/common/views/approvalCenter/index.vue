@@ -16,7 +16,7 @@
         ref="Table"
         show-overflow
         border="none"
-        :row-config="{ isHover: true }"
+        :row-config="{ isHover: true, keyField: 'id' }"
         :auto-resize="false"
         class="modern-table"
       >
@@ -131,6 +131,7 @@
       max-width="800px"
       max-height="90vh"
       :confirm-button-props="{ disabled: batchSelectedItems.length === 0 }"
+      @close="handleCloseBatch"
     >
       <div class="batch-approval-container">
         <div v-if="batchSelectedItems.length > 0" class="batch-footer">
@@ -330,7 +331,7 @@
 // 宇航能力建设计划
 import { useElementSize } from '@vueuse/core'
 
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import { ElMessage } from 'element-plus'
 
@@ -401,9 +402,23 @@ const batchConfirm = () => {
 
 const getList = () => {
   loading.value = true
+  // 获取选中
+  const $table = Table.value
+  if ($table) {
+    selectRecords.value = $table.getCheckboxRecords()
+  }
+
+  console.log(selectRecords.value, '---selectRecords.value---')
+
   handApplyCenterApi({})
     .then((res) => {
       tableData.value = res.info.records
+
+      if (selectRecords.value.length > 0) {
+        nextTick(() => {
+          $table.setCheckboxRow(selectRecords.value, true)
+        })
+      }
     })
     .finally(() => {
       loading.value = false
@@ -451,6 +466,10 @@ const removeBatchItem = (index: number) => {
   }
 }
 
+const handleCloseBatch = () => {
+  console.log('handleCloseBatch 11111111111111')
+}
+
 // 取消批量审批
 const cancelBatchApproval = () => {
   batchVisible.value = false
@@ -460,6 +479,7 @@ const cancelBatchApproval = () => {
 }
 
 let timer: any = null
+const selectRecords = ref<RecordRow[]>([])
 watch(
   [() => props.showMessage],
   (newVal) => {

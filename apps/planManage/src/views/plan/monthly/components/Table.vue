@@ -8,6 +8,7 @@
       ref="Table"
       show-overflow
       border="none"
+      :export-config="{}"
       :row-config="{ isHover: true }"
       :scroll-y="{ enabled: true, gt: 0 }"
       :auto-resize="false"
@@ -110,7 +111,7 @@
         </template>
       </vxe-column>
 
-      <vxe-column field="status" title="计划状态" width="100" fixed="right">
+      <vxe-column field="status" title="计划状态" width="150" fixed="right">
         <template #default="scope">
           <div class="flex items-center justify-center">
             <CustomTag
@@ -124,6 +125,16 @@
                 CompletionFormatTag[scope.row.status as keyof CompletionFormat]
                   .text
               }}
+
+              <span
+                v-if="
+                  (scope.row.status == 'OVERDUE' ||
+                    scope.row.status == 'COMPLETED_LATE') &&
+                  scope.row.overdueMinute
+                "
+              >
+                ({{ getOverTime(scope.row) }})
+              </span>
             </CustomTag>
           </div>
         </template>
@@ -303,6 +314,7 @@ import {
   ProcessTypeMap,
   ProcessTypeTag,
 } from '@planManage/enums'
+import { formatOverTime } from '@planManage/hooks'
 import { getProcessStatusTag, getTagUserList } from '@planManage/hooks'
 import { useAppStore, useBaseStore } from '@planManage/store'
 import eventbus from '@planManage/utils/eventbus'
@@ -359,6 +371,13 @@ const showInfo = async (row: Record) => {
       row.status == PlanStatusEnum.COMPLETED_ON_TIME ||
       row.status == PlanStatusEnum.COMPLETED_LATE,
   })
+}
+
+const getOverTime = (row: Record) => {
+  if (row.overdueMinute) {
+    return formatOverTime(Number(row.overdueMinute) * 60)
+  }
+  return ''
 }
 
 // 年度节点名称
@@ -468,6 +487,13 @@ onMounted(() => {
   }
 })
 
+eventbus.$on('exportPlan', () => {
+  const $table = Table.value
+  if ($table) {
+    $table.openExport()
+  }
+})
+
 /**
  * 表格loading
  */
@@ -475,6 +501,7 @@ eventbus.$on('loading', (flag: boolean) => (loading.value = flag))
 onBeforeUnmount(() => {
   eventbus.$off('loading')
   eventbus.$off('searchModel')
+  eventbus.$off('exportPlan')
   clearInterval(timer)
 })
 

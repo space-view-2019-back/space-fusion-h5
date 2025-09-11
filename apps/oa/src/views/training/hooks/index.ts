@@ -4,8 +4,8 @@ import { ref, shallowRef } from 'vue'
 
 import { recursiveTree } from '@monorepo/utils'
 
-import { getLevelDictListApi } from '@/api/exam'
-import { DictTypeEnum } from '@/api/exam/types'
+import { getLevelDictListApi } from '@oa/api/exam'
+import { DictTypeEnum } from '@oa/api/exam/types'
 
 export const useHooks = () => {
   /**

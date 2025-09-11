@@ -316,16 +316,16 @@ import {
   parseRegDatasetFile,
   stopBatchParseRegDatasetFile,
   updateRegDatasetFileName,
-} from '@/api/reg-dataset'
+} from '@oa/api/reg-dataset'
 import {
   createFolderApi,
   getFolderTreeApi,
   renameFolderApi,
-} from '@/api/reg-dataset/folderFiler'
-import { FileItem, FolderItem } from '@/api/reg-dataset/types'
-import { Doc } from '@/api/reg-dataset/types'
-import { useAppStore, useDataBaseStore } from '@/store'
-import eventbus from '@/utils/eventbus'
+} from '@oa/api/reg-dataset/folderFiler'
+import { FileItem, FolderItem } from '@oa/api/reg-dataset/types'
+import { Doc } from '@oa/api/reg-dataset/types'
+import { useAppStore, useDataBaseStore } from '@oa/store'
+import eventbus from '@oa/utils/eventbus'
 
 const props = withDefaults(
   defineProps<{

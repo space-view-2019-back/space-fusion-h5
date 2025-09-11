@@ -218,9 +218,9 @@ import {
   changeStatusApi,
   deleteKpiIndApi,
   getKpiIndListApi,
-} from '@/api/kpiInd'
-import { useKpiIndStore } from '@/store/modules/kpiInd'
-import eventbus from '@/utils/eventbus'
+} from '@oa/api/kpiInd'
+import { useKpiIndStore } from '@oa/store/modules/kpiInd'
+import eventbus from '@oa/utils/eventbus'
 
 import ClassifyDialog from './ClassifyDialog.vue'
 import IndicatorDialog from './IndicatorDialog.vue'

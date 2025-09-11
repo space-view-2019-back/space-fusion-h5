@@ -127,10 +127,10 @@ import {
   SelectOption,
 } from '@monorepo/ui'
 
-import type { AddKpiPlanApiQuery } from '@/api/kpiInd'
-import { addKpiPlanApi } from '@/api/kpiInd'
-import { useAppStore } from '@/store'
-import { useKpiIndStore } from '@/store/modules/kpiInd'
+import type { AddKpiPlanApiQuery } from '@oa/api/kpiInd'
+import { addKpiPlanApi } from '@oa/api/kpiInd'
+import { useAppStore } from '@oa/store'
+import { useKpiIndStore } from '@oa/store/modules/kpiInd'
 
 const emit = defineEmits(['submit', 'loading'])
 

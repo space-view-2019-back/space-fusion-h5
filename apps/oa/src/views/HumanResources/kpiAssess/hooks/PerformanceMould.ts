@@ -13,8 +13,8 @@ import {
   saveLevelDictApi,
   swapLevelDictApi,
   updateLevelDictApi,
-} from '@/api/exam'
-import { SaveLevelDictDTO } from '@/api/exam/types'
+} from '@oa/api/exam'
+import { SaveLevelDictDTO } from '@oa/api/exam/types'
 
 export const useClassify = () => {
   const classifyDialogVisible = ref(false)

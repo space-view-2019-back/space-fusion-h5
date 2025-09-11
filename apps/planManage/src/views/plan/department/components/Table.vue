@@ -7,6 +7,7 @@
       :loading="loading"
       ref="Table"
       show-overflow
+      :export-config="{}"
       border="none"
       :row-config="{ isHover: true }"
       :scroll-y="{ enabled: true, gt: 0 }"
@@ -54,13 +55,28 @@
         </template>
       </vxe-column>
 
+      <vxe-column field="planLevel" title="计划类型" min-width="120">
+        <template #default="{ row }">
+          <CustomTag
+            :customType="row.planLevel == '1' ? 'primary' : 'warning'"
+            :padding="10"
+          >
+            {{ row.planLevel == '1' ? '公司级' : '部门级' }}
+          </CustomTag>
+        </template>
+      </vxe-column>
+
       <vxe-column field="planLabel" title="计划标签" min-width="120">
         <template #default="{ row }">
           <CustomTag
+            v-if="row.planLabel == '1' || row.planLabel == '2'"
             :customType="row.planLabel == '1' ? 'primary' : 'warning'"
             :padding="10"
           >
             {{ row.planLabel == '1' ? '考核' : '调度' }}
+          </CustomTag>
+          <CustomTag v-else :customType="'info'" :padding="10">
+            {{ row.planLabel || '-' }}
           </CustomTag>
         </template>
       </vxe-column>
@@ -109,7 +125,7 @@
         </template>
       </vxe-column>
 
-      <vxe-column field="status" title="计划状态" width="100" fixed="right">
+      <vxe-column field="status" title="计划状态" width="150" fixed="right">
         <template #default="scope">
           <div class="flex items-center justify-center">
             <CustomTag
@@ -123,6 +139,16 @@
                 CompletionFormatTag[scope.row.status as keyof CompletionFormat]
                   .text
               }}
+
+              <span
+                v-if="
+                  (scope.row.status == 'OVERDUE' ||
+                    scope.row.status == 'COMPLETED_LATE') &&
+                  scope.row.overdueMinute
+                "
+              >
+                ({{ getOverTime(scope.row) }})
+              </span>
             </CustomTag>
           </div>
         </template>
@@ -303,6 +329,7 @@ import {
   ProcessTypeTag,
 } from '@planManage/enums'
 import { getProcessStatusTag, getTagUserList } from '@planManage/hooks'
+import { formatOverTime } from '@planManage/hooks'
 import { useAppStore, useBaseStore } from '@planManage/store'
 import eventbus from '@planManage/utils/eventbus'
 import ContractDialog from '@planManage/views/plan/contract/components/ContractDialog.vue'
@@ -371,6 +398,13 @@ const getAnnualNodeName = (id: string) => {
     // @ts-ignore
   )?.label
   return nodeName || '-'
+}
+
+const getOverTime = (row: Record) => {
+  if (row.overdueMinute) {
+    return formatOverTime(Number(row.overdueMinute) * 60)
+  }
+  return ''
 }
 
 const showAdjust = (row: any) => {
@@ -467,6 +501,13 @@ onMounted(() => {
   }
 })
 
+eventbus.$on('exportPlan', () => {
+  const $table = Table.value
+  if ($table) {
+    $table.openExport()
+  }
+})
+
 /**
  * 表格loading
  */
@@ -474,6 +515,7 @@ eventbus.$on('loading', (flag: boolean) => (loading.value = flag))
 onBeforeUnmount(() => {
   eventbus.$off('loading')
   eventbus.$off('searchModel')
+  eventbus.$off('exportPlan')
   clearInterval(timer)
 })
 

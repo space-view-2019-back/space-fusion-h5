@@ -65,10 +65,10 @@ import { useRoute, useRouter } from 'vue-router'
 
 import { TabPane, Tabs } from '@monorepo/ui'
 
-import { getLevelDictListApi } from '@/api/exam'
-import { useProfileStore, useUserStore } from '@/store'
-import { useAppStore } from '@/store'
-import eventbus from '@/utils/eventbus'
+import { getLevelDictListApi } from '@oa/api/exam'
+import { useProfileStore, useUserStore } from '@oa/store'
+import { useAppStore } from '@oa/store'
+import eventbus from '@oa/utils/eventbus'
 
 import Certificate from './component/Certificate.vue'
 import Contract from './component/Contract.vue'

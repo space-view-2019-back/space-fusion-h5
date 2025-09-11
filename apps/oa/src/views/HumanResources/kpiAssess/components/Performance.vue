@@ -163,10 +163,10 @@ import {
   Tag,
 } from '@monorepo/ui'
 
-import { updateExamQuestionBankStatusApi } from '@/api/exam'
-import { deleteTemplateApi, listIndicatorTemplatePageApi } from '@/api/kpiInd'
-import { useExamStore, useUserStore } from '@/store'
-import eventbus from '@/utils/eventbus'
+import { updateExamQuestionBankStatusApi } from '@oa/api/exam'
+import { deleteTemplateApi, listIndicatorTemplatePageApi } from '@oa/api/kpiInd'
+import { useExamStore, useUserStore } from '@oa/store'
+import eventbus from '@oa/utils/eventbus'
 
 import { scoringMethodEnum } from '../hooks/enum'
 import PerformanceMouldDialog from './PerformanceMouldDialog.vue'

@@ -163,7 +163,7 @@ import { ElMessage } from 'element-plus'
 
 import { Button, Input, InputNumber, Switch, Tag } from '@monorepo/ui'
 
-import { useKpiIndStore } from '@/store/modules/kpiInd'
+import { useKpiIndStore } from '@oa/store/modules/kpiInd'
 
 import { usePerformanceMouldList } from '../hooks/PerformanceMould'
 import SelectClassifyDialog from './SelectClassifyDialog.vue'

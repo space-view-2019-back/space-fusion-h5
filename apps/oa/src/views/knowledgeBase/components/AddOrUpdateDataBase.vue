@@ -94,9 +94,9 @@ import { computed, nextTick, onMounted, ref, watch } from 'vue'
 
 import { BaseDialog, CustomFormItem, Form } from '@monorepo/ui'
 
-import type { DatasetRecord } from '@/api/reg-dataset/types'
-import { useAppStore, useDataBaseStore, useUserStore } from '@/store'
-import eventbus from '@/utils/eventbus'
+import type { DatasetRecord } from '@oa/api/reg-dataset/types'
+import { useAppStore, useDataBaseStore, useUserStore } from '@oa/store'
+import eventbus from '@oa/utils/eventbus'
 
 import { useDataBase } from '../hooks/dataBase'
 

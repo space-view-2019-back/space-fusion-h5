@@ -316,15 +316,15 @@ import {
   UploadList,
 } from '@monorepo/ui'
 
-import { getLevelDictListApi } from '@/api/exam'
-import type { SubmitKpiUserApiData } from '@/api/kpiInd'
+import { getLevelDictListApi } from '@oa/api/exam'
+import type { SubmitKpiUserApiData } from '@oa/api/kpiInd'
 import {
   getScoreStandardApi,
   submitKpiUserApi,
   withdrawKpiUserApi,
-} from '@/api/kpiInd'
-import { useAppStore, useKpiIndStore, useUserStore } from '@/store'
-import eventbus from '@/utils/eventbus'
+} from '@oa/api/kpiInd'
+import { useAppStore, useKpiIndStore, useUserStore } from '@oa/store'
+import eventbus from '@oa/utils/eventbus'
 
 // import { scoreConfig, scoreMergeCells } from '../config/index'
 import PerformanceFillingTable from './PerformanceFillingTable.vue'

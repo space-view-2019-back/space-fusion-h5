@@ -8,6 +8,7 @@
       :height="height"
       :loading="loading"
       :row-config="{ isHover: true }"
+      :export-config="{}"
       :auto-resize="false"
       show-overflow
     >
@@ -20,7 +21,12 @@
         align="left"
       />
 
-      <vxe-column field="modelName" title="所属项目" min-width="120">
+      <vxe-column
+        field="modelName"
+        title="所属型号
+"
+        min-width="120"
+      >
         <template #default="{ row }">
           <div
             class="flex items-center justify-center"
@@ -101,7 +107,12 @@
         </template>
       </vxe-column>
 
-      <vxe-column field="endDate" title="计划结束时间" width="140" />
+      <vxe-column
+        field="endDate"
+        title="计划结束时间"
+        fixed="right"
+        width="140"
+      />
 
       <!--   <vxe-column field="completeStartDate" title="实际开始时间" width="140">
         <template #default="{ row }">
@@ -465,9 +476,17 @@ onMounted(() => {
   }, 1000 * 10)
 })
 
+EventBus.$on('exportPlan', () => {
+  const $table = Table.value
+  if ($table) {
+    $table.openExport()
+  }
+})
+
 onBeforeUnmount(() => {
   EventBus.$off('searchModel')
   EventBus.$off('modelList')
+  EventBus.$off('exportPlan')
   clearInterval(timer)
 })
 

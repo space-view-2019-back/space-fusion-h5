@@ -1,8 +1,8 @@
 <template>
   <div
-    class="flex min-h-[50px] flex-wrap items-center justify-between rounded-[12px] border border-(--border-dark) bg-(--fill-dark) px-[12px] select-none"
+    class="flex min-h-[50px] flex-wrap justify-between rounded-[12px] border border-(--border-dark) bg-(--fill-dark) py-[10px] px-[12px] select-none"
   >
-    <div class="flex flex-1 items-center gap-4">
+    <div class="flex flex-1 flex-wrap items-center gap-4">
       <FormLabel
         label="计划内容"
         pickerLabelTextClass="w-[70px] !bg-(--text-white) !text-(--text-secondary)"
@@ -95,31 +95,39 @@
         />
       </FormLabel>
 
-      <Button link size="small" @click="handleUnfinishedNode">
-        未完成节点
-      </Button>
+      <div class="h-[26px]">
+        <Button link size="small" @click="handleUnfinishedNode">
+          未完成节点
+        </Button>
+      </div>
     </div>
-    <div class="flex min-h-[50px] items-center gap-4">
-      <CustomTag
-        size="small"
-        customType="info"
-        class="mr-[8px] !h-[24px] cursor-pointer"
-        :padding="8"
-        @click="handleBatchImport"
-        v-auth="['添加编辑', route]"
-      >
-        <span class="ml-[5px]">批量导入</span>
-      </CustomTag>
+    <CustomTag
+      size="small"
+      customType="info"
+      class="mr-[8px] !h-[24px] cursor-pointer"
+      :padding="8"
+      @click="handleBatchImport"
+      v-auth="['添加编辑', route]"
+    >
+      <span class="ml-[5px]">批量导入</span>
+    </CustomTag>
 
-      <CustomTag
-        customType="info"
-        @click="showContractDialog"
-        class="!h-[24px] cursor-pointer"
-        v-auth="['添加编辑', route]"
-      >
-        添加
-      </CustomTag>
-    </div>
+    <CustomTag
+      customType="info"
+      @click="showContractDialog"
+      class="!h-[24px] cursor-pointer"
+      v-auth="['添加编辑', route]"
+    >
+      添加
+    </CustomTag>
+
+    <CustomTag
+      customType="info"
+      @click="handleExport"
+      class="ml-[10px] !h-[24px] cursor-pointer"
+    >
+      导出
+    </CustomTag>
 
     <BatchImport
       v-model:visible="batchImportDialogVisible"
@@ -199,6 +207,10 @@ watch(
 
 const handleBatchImport = () => {
   batchImportDialogVisible.value = true
+}
+
+const handleExport = () => {
+  eventbus.$emit('exportPlan')
 }
 
 const showContractDialog = () => {

@@ -191,10 +191,10 @@ import {
   Input,
 } from '@monorepo/ui'
 
-import { addQuestionApi } from '@/api/exam'
-import { useAppStore } from '@/store'
-import eventbus from '@/utils/eventbus'
-import { QuestionType } from '@/views/HumanResources/exam/enum'
+import { addQuestionApi } from '@oa/api/exam'
+import { useAppStore } from '@oa/store'
+import eventbus from '@oa/utils/eventbus'
+import { QuestionType } from '@oa/views/HumanResources/exam/enum'
 
 import BatchAddQuestion from './BatchAddQuestion.vue'
 import QuestionItem from './QuestionItem.vue'

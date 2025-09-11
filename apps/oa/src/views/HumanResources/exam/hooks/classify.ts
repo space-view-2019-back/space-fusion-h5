@@ -13,9 +13,9 @@ import {
   saveLevelDictApi,
   swapLevelDictApi,
   updateLevelDictApi,
-} from '@/api/exam'
-import { SaveLevelDictDTO } from '@/api/exam/types'
-import eventbus from '@/utils/eventbus'
+} from '@oa/api/exam'
+import { SaveLevelDictDTO } from '@oa/api/exam/types'
+import eventbus from '@oa/utils/eventbus'
 
 export const useClassify = () => {
   const classifyDialogVisible = ref(false)

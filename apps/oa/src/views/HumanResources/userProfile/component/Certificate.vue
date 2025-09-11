@@ -303,16 +303,16 @@ import {
   Tag,
 } from '@monorepo/ui'
 
-import Avatar from '@/components/Avatar.vue'
-import CustomTag from '@/components/CustomTag.vue'
+import Avatar from '@oa/components/Avatar.vue'
+import CustomTag from '@oa/components/CustomTag.vue'
 
 import {
   userCertificateDeleteApi,
   userCertificateListApi,
   UserCertificateListApiRecord,
-} from '@/api/userProfile'
-import { useAppStore, useUserStore } from '@/store'
-import eventbus from '@/utils/eventbus'
+} from '@oa/api/userProfile'
+import { useAppStore, useUserStore } from '@oa/store'
+import eventbus from '@oa/utils/eventbus'
 
 import { CertificateTypeMap, CertificateTypeOptions } from '../enum/index'
 import AddCertificateDialog from './AddCertificateDialog.vue'

@@ -141,7 +141,7 @@ import {
   ContentTypeEnum,
   PlayCourseVO,
   TransCodingStatusEnum,
-} from '@/api/course'
+} from '@oa/api/course'
 
 const props = defineProps({
   currentCourse: {

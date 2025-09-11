@@ -184,11 +184,11 @@ import { ElMessage } from 'element-plus'
 import { SvgIcon } from '@monorepo/svgIcon'
 import { Button, ConfirmDialog, Popover, Progress, Tag } from '@monorepo/ui'
 
-import Avatar from '@/components/Avatar.vue'
+import Avatar from '@oa/components/Avatar.vue'
 
-import { deleteRegDataset } from '@/api/reg-dataset'
-import { useAppStore, useDataBaseStore } from '@/store'
-import eventbus from '@/utils/eventbus'
+import { deleteRegDataset } from '@oa/api/reg-dataset'
+import { useAppStore, useDataBaseStore } from '@oa/store'
+import eventbus from '@oa/utils/eventbus'
 
 const DataBaseStore = useDataBaseStore()
 const props = defineProps<{ data: any }>()

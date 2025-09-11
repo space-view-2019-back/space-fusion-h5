@@ -56,9 +56,9 @@ import { ElLoading } from 'element-plus'
 
 import { BaseDialog, Form, FormItem, UploadList } from '@monorepo/ui'
 
-import { uploadLegacyFile } from '@/api/reg-dataset'
-import { useAppStore } from '@/store'
-import eventbus from '@/utils/eventbus'
+import { uploadLegacyFile } from '@oa/api/reg-dataset'
+import { useAppStore } from '@oa/store'
+import eventbus from '@oa/utils/eventbus'
 
 const props = withDefaults(
   defineProps<{

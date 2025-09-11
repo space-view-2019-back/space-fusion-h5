@@ -204,7 +204,7 @@ import { ElMessage } from 'element-plus'
 
 import { SvgIcon } from '@monorepo/svgIcon'
 
-import { useUserStore } from '@/store'
+import { useUserStore } from '@oa/store'
 
 const User = useUserStore()
 

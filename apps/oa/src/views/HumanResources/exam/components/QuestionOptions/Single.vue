@@ -215,9 +215,9 @@ import { onMounted, ref, watch } from 'vue'
 import { SvgIcon } from '@monorepo/svgIcon'
 import { Button, Radio, Select, SelectOption, Tag } from '@monorepo/ui'
 
-import { answerApi } from '@/api/exam'
-import { useAppStore } from '@/store'
-import { QuestionType } from '@/views/HumanResources/exam/enum'
+import { answerApi } from '@oa/api/exam'
+import { useAppStore } from '@oa/store'
+import { QuestionType } from '@oa/views/HumanResources/exam/enum'
 
 const props = withDefaults(
   defineProps<{

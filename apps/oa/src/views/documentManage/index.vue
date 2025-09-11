@@ -137,10 +137,10 @@ import {
   TabPane as TabsPane,
 } from '@monorepo/ui'
 
-import { getTemplateConfigApi } from '@/api/space-cloud-office-platform/documentManage'
-import { useAppStore, useUserStore } from '@/store'
-import { useDocumentManageStoreHook } from '@/store/modules/documentManage'
-import Bus from '@/utils/eventbus'
+import { getTemplateConfigApi } from '@oa/api/space-cloud-office-platform/documentManage'
+import { useAppStore, useUserStore } from '@oa/store'
+import { useDocumentManageStoreHook } from '@oa/store/modules/documentManage'
+import Bus from '@oa/utils/eventbus'
 
 import ExamineProcess from './components/ExamineProcess.vue'
 import HistoryTreat from './components/HistoryTreat.vue'

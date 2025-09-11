@@ -222,12 +222,12 @@ import { ElMessage } from 'element-plus'
 import { SvgIcon } from '@monorepo/svgIcon'
 import { Button, ConfirmDialog, DatePicker, Input } from '@monorepo/ui'
 
-import Avatar from '@/components/Avatar.vue'
-import CustomTag from '@/components/CustomTag.vue'
+import Avatar from '@oa/components/Avatar.vue'
+import CustomTag from '@oa/components/CustomTag.vue'
 
-import { userContractDeleteApi, userContractListApi } from '@/api/userProfile'
-import { useAppStore, useUserStore } from '@/store'
-import eventbus from '@/utils/eventbus'
+import { userContractDeleteApi, userContractListApi } from '@oa/api/userProfile'
+import { useAppStore, useUserStore } from '@oa/store'
+import eventbus from '@oa/utils/eventbus'
 
 import { ContractTypeOptions } from '../enum'
 import AddContractDialog from './AddContractDialog.vue'

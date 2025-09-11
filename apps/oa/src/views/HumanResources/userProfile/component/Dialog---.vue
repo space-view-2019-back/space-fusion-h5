@@ -57,7 +57,7 @@ import { ElMessage } from 'element-plus'
 
 import { BaseDialog, Button, Input } from '@monorepo/ui'
 
-import eventbus from '@/utils/eventbus'
+import eventbus from '@oa/utils/eventbus'
 
 const container = ref<HTMLDivElement>()
 const { height } = useElementSize(container)

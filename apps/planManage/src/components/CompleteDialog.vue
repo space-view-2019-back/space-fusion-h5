@@ -263,28 +263,43 @@ const getProcessInfo = async () => {
   // @ts-ignore
   ProcessInfo.value.processNodeList = res.info
 
-  // 判断最后一个节点类型是否为 6
-  const lastNode =
-    ProcessInfo.value.processNodeList[
-      ProcessInfo.value.processNodeList.length - 1
-    ]
+  ProcessInfo.value.processNodeList.forEach((item) => {
+    if (item.nodeType === 7) {
+      const user = baseStore.userMap[currentRow.value[item.applyKey]]
+      item.handleInfos = [
+        // @ts-ignore
+        {
+          avatar: user.key,
+          id: user.value,
+          nickname: user.label,
+          rootDeptId: user.key1,
+        },
+      ]
+    }
+  })
 
-  if (!lastNode) {
-    return
-  }
+  // // 判断最后一个节点类型是否为 6
+  // const lastNode =
+  //   ProcessInfo.value.processNodeList[
+  //     ProcessInfo.value.processNodeList.length - 1
+  //   ]
 
-  if (lastNode.nodeType === 7) {
-    const user = baseStore.userMap[currentRow.value[lastNode.applyKey]]
-    lastNode.handleInfos = [
-      // @ts-ignore
-      {
-        avatar: user.key,
-        id: user.value,
-        nickname: user.label,
-        rootDeptId: user.key1,
-      },
-    ]
-  }
+  // if (!lastNode) {
+  //   return
+  // }
+
+  // if (lastNode.nodeType === 7) {
+  //   const user = baseStore.userMap[currentRow.value[lastNode.applyKey]]
+  //   lastNode.handleInfos = [
+  //     // @ts-ignore
+  //     {
+  //       avatar: user.key,
+  //       id: user.value,
+  //       nickname: user.label,
+  //       rootDeptId: user.key1,
+  //     },
+  //   ]
+  // }
 }
 
 const formRef = ref<FormInstance>()

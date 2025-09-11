@@ -11,7 +11,7 @@ import { ElMessage } from 'element-plus'
 import { clearToken, getToken, redirectToAuthCenter } from '@monorepo/auth'
 import { isIPAddress } from '@monorepo/utils'
 
-import { useAppStore } from '@/store'
+import { useAppStore } from '@oa/store'
 
 // 扩展 AxiosRequestConfig 接口，添加自定义配置
 interface CustomAxiosRequestConfig extends AxiosRequestConfig {

@@ -2,7 +2,7 @@ import { ref } from 'vue'
 
 import { defineStore } from 'pinia'
 
-import { store } from '@/store'
+import { store } from '@oa/store'
 
 export const useDocumentManageStore = defineStore('documentManage', () => {
   const userSelect = ref<any>([])

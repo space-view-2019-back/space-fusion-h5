@@ -9,13 +9,13 @@ export const constantRoutes: RouteRecordRaw[] = [
   // 预览文件
   {
     path: '/web/preview/file',
-    component: () => import('@/views/WebPreviewFile/index.vue'),
+    component: () => import('@oa/views/WebPreviewFile/index.vue'),
     meta: { hidden: true },
   },
   // 手机H5中转页面
   {
     path: '/phone/documentManage/:processId/:sysId?',
-    component: () => import('@/views/H5/index.vue'),
+    component: () => import('@oa/views/H5/index.vue'),
     meta: { hidden: true },
     children: [],
   },
@@ -23,7 +23,7 @@ export const constantRoutes: RouteRecordRaw[] = [
   {
     name: 'Ai会议详情',
     path: '/meetingSystem/aiMeetingDetail',
-    component: () => import('@/views/meetingSystem/aiMeetingDetail.vue'),
+    component: () => import('@oa/views/meetingSystem/aiMeetingDetail.vue'),
     meta: { hidden: true },
   },
   // {
@@ -35,29 +35,29 @@ export const constantRoutes: RouteRecordRaw[] = [
   //   children: [
   //     {
   //       path: 'index/:systemId?/:taskId?',
-  //       component: () => import('@/views/exam/index.vue'),
+  //       component: () => import('@oa/views/exam/index.vue'),
   //     },
   //   ],
   // },
   // {
   //   path: '/login',
-  //   component: () => import('@/views/system/login/index.vue'),
-  //   // component: () => import('@/views/meetingSystem/index.vue'),
+  //   component: () => import('@oa/views/system/login/index.vue'),
+  //   // component: () => import('@oa/views/meetingSystem/index.vue'),
   //   meta: { hidden: true },
   // },
   // {
   //   path: '/systemSelect',
-  //   component: () => import('@/views/system/systemSelect/index.vue'),
+  //   component: () => import('@oa/views/system/systemSelect/index.vue'),
   //   meta: { hidden: true },
   // },
   {
     path: '/404',
-    component: () => import('@/views/error-page/404.vue'),
+    component: () => import('@oa/views/error-page/404.vue'),
     meta: { hidden: true },
   },
   {
     path: '/:W+',
-    component: () => import('@/views/error-page/404.vue'),
+    component: () => import('@oa/views/error-page/404.vue'),
     meta: { hidden: true },
     children: [],
   },

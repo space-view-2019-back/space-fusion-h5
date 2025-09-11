@@ -105,9 +105,9 @@ import {
   getExamQuestionBankListApi,
   getLevelDictListApi,
   updateExamQuestionBankStatusApi,
-} from '@/api/exam'
-import { useExamStore, useUserStore } from '@/store'
-import eventbus from '@/utils/eventbus'
+} from '@oa/api/exam'
+import { useExamStore, useUserStore } from '@oa/store'
+import eventbus from '@oa/utils/eventbus'
 
 const container = ref<HTMLDivElement>()
 const { height } = useElementSize(container)

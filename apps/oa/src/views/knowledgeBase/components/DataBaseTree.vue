@@ -25,9 +25,9 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import { TreeV2 } from '@monorepo/ui'
 
-import { getChatAssistantDataset } from '@/api/reg-dataset'
-import { useDataBaseStore } from '@/store/modules/DataBase'
-import eventbus from '@/utils/eventbus'
+import { getChatAssistantDataset } from '@oa/api/reg-dataset'
+import { useDataBaseStore } from '@oa/store/modules/DataBase'
+import eventbus from '@oa/utils/eventbus'
 
 interface Tree {
   id: string

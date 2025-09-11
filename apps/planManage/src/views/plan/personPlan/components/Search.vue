@@ -1,11 +1,11 @@
 <template>
   <div
-    class="min-h-[50px] rounded-[12px] border border-(--border-dark) bg-(--fill-dark) px-[12px] py-[10px] select-none"
+    class="flex min-h-[50px] flex-wrap justify-between rounded-[12px] border border-(--border-dark) bg-(--fill-dark) px-[12px] py-[10px] select-none"
     :class="{ '!min-h-auto': appStore.isMobile }"
     v-auto-animate
   >
     <div
-      class="flex flex-wrap items-center gap-4"
+      class="flex flex-1 flex-wrap items-center gap-4"
       v-if="isExpand || !appStore.isMobile"
     >
       <!-- 计划内容 -->
@@ -119,9 +119,21 @@
         />
       </FormLabel>
 
-      <Button link size="small" @click="handleUnfinishedNode">
-        未完成节点
-      </Button>
+      <div class="h-[26px]">
+        <Button link size="small" @click="handleUnfinishedNode">
+          未完成节点
+        </Button>
+      </div>
+    </div>
+
+    <div>
+      <CustomTag
+        customType="info"
+        @click="handleExport"
+        class="ml-[10px] !h-[24px] cursor-pointer"
+      >
+        导出
+      </CustomTag>
     </div>
 
     <div
@@ -241,6 +253,10 @@ const showContractDialog = () => {
 
 const handleUnfinishedNode = () => {
   searchForm.value.statusList = ['NOT_STARTED', 'IN_PROGRESS', 'OVERDUE']
+}
+
+const handleExport = () => {
+  eventbus.$emit('exportPlan')
 }
 
 onBeforeUnmount(() => {
