@@ -8,7 +8,10 @@
   >
     <template #label>
       <div>
-        <div class="label">{{ label }}</div>
+        <div class="label use-form-label">
+          <span>{{ label }}</span>
+          <span>{{ rightLabel }}</span>
+        </div>
         <div class="form-label-info" :class="{ 'mobile-whitespace': isMobile }">
           {{ labelInfo }}
         </div>
@@ -24,16 +27,18 @@
       class="input-container"
       v-if="formType === 'input'"
       @update:model-value="$emit('update:modelValue', $event)"
+      @change="$emit('change', $event)"
     />
 
     <!-- 数字输入 -->
     <InputNumber
+      v-if="formType === 'inputNumber'"
       v-bind="$attrs"
       :model-value="modelValue"
       :disabled="disabled"
       class="input-container"
       @update:model-value="$emit('update:modelValue', $event)"
-      v-if="formType === 'inputNumber'"
+      @change="$emit('change', $event)"
     />
 
     <!-- 单个标签 -->
@@ -95,16 +100,34 @@
       </div>
     </div>
 
+    <!-- 组织架构选择器Search版本 -->
+    <div v-if="formType === 'userSelectSearch'">
+      <UserSelectSearch
+        v-bind="$attrs"
+        :model-value="modelValue"
+        :is-mobile="isMobile"
+        :disabled="disabled"
+        :options="options"
+        :Base="{ userNicknameMap: userNicknameMap }"
+        :inputFull="true"
+        :leftBorderRadius="true"
+        :class="!disabled ? '!bg-(--user-select-bg)' : ''"
+        @update:model-value="handleUpdateModelValue"
+      />
+    </div>
+
     <!-- 下拉选择器 -->
     <div class="select-container" v-if="formType === 'select'">
       <Select
-        v-if="!disabled && selectType !== 'selectV2'"
+        v-if="(!disabled && selectType !== 'selectV2') || showSelectInput"
         v-bind="$attrs"
         class="select-full-width"
         :model-value="modelValue"
         append-to="body"
+        :disabled="disabled"
         :teleported="true"
         @update:model-value="$emit('update:modelValue', $event)"
+        @change="$emit('change', $event)"
       >
         <SelectOption
           v-for="item in options"
@@ -123,6 +146,7 @@
         :disabled="disabled"
         :teleported="true"
         @update:model-value="$emit('update:modelValue', $event)"
+        @change="$emit('change', $event)"
       />
 
       <div
@@ -164,9 +188,11 @@
     <RadioGroup
       v-if="formType === 'radio'"
       class="radio-container"
+      :class="{ 'justify-end': !isMobile, 'justify-left': isMobile }"
       :disabled="disabled"
       :model-value="modelValue"
       @update:model-value="$emit('update:modelValue', $event)"
+      @change="$emit('change', $event)"
     >
       <Radio
         border
@@ -178,6 +204,27 @@
         :key="item.value"
       />
     </RadioGroup>
+
+    <!-- 多选 -->
+    <CheckboxGroup
+      v-if="formType === 'checkbox'"
+      v-bind="$attrs"
+      :class="{ 'justify-end': !isMobile, 'justify-left': isMobile }"
+      class="checkbox-container"
+      :model-value="modelValue"
+      :disabled="disabled"
+      @update:model-value="$emit('update:modelValue', $event)"
+      @change="$emit('change', $event)"
+    >
+      <Checkbox
+        v-for="item in options"
+        :key="item.value"
+        :label="item.label"
+        :value="item.value"
+        :border="true"
+        size="small"
+      />
+    </CheckboxGroup>
 
     <!-- 级联选择器 -->
     <div
@@ -192,6 +239,7 @@
         :model-value="modelValue"
         :disabled="disabled"
         @update:model-value="$emit('update:modelValue', $event)"
+        @change="$emit('change', $event)"
       />
     </div>
 
@@ -203,6 +251,7 @@
         :disabled="disabled"
         class="date-picker-full-width"
         @update:model-value="$emit('update:modelValue', $event)"
+        @change="$emit('change', $event)"
       />
     </div>
 
@@ -215,6 +264,7 @@
         :disabled="disabled"
         :model-value="modelValue"
         @update:model-value="$emit('update:modelValue', $event)"
+        @change="$emit('change', $event)"
       />
     </div>
 
@@ -226,6 +276,36 @@
         :model-value="modelValue"
         :disabled="disabled"
         @update:model-value="$emit('update:modelValue', $event)"
+        @change="$emit('change', $event)"
+      />
+    </div>
+
+    <!-- 图片上传 -->
+    <div
+      v-if="formType === 'uploadImage'"
+      :class="[
+        { 'justify-end': !isMobile, 'justify-left': isMobile },
+        className,
+      ]"
+    >
+      <UploadImage
+        v-bind="$attrs"
+        :model-value="modelValue"
+        :system-id="systemId"
+        :is-mobile="isMobile"
+        :disabled="disabled"
+        @update:model-value="$emit('update:modelValue', $event)"
+      />
+    </div>
+
+    <!-- 文件上传 -->
+    <div v-if="formType === 'uploadFile'">
+      <UploadList
+        v-bind="$attrs"
+        :isMobile="isMobile"
+        :disabled="disabled"
+        :file-list="modelValue"
+        @update:file-list="$emit('update:modelValue', $event)"
       />
     </div>
 
@@ -246,6 +326,8 @@
 import { onMounted, ref, useAttrs, watch } from 'vue'
 
 import Cascader from '../Cascader/index.vue'
+import CheckboxGroup from '../Checkbox/CheckboxGroup.vue'
+import Checkbox from '../Checkbox/index.vue'
 import DatePicker from '../DatePicker/index.vue'
 import Input from '../Input/index.vue'
 import InputNumber from '../InputNumber/index.vue'
@@ -257,7 +339,11 @@ import SelectV2 from '../Select/SelectV2.vue'
 import Switch from '../Switch/index.vue'
 import Tag from '../Tag/index.vue'
 import TimePicker from '../TimePicker/index.vue'
+import Upload from '../Upload/index.vue'
+import UploadImage from '../Upload/UploadImage.vue'
+import UploadList from '../Upload/UploadList.vue'
 import UserSelect from '../UserSelect/index.vue'
+import UserSelectSearch from '../UserSelect/UserSelectSearch.vue'
 import FormItem from './FormItem.vue'
 
 const props = withDefaults(
@@ -274,6 +360,10 @@ const props = withDefaults(
       | 'inputNumber'
       | 'switch'
       | 'timePicker'
+      | 'checkbox'
+      | 'userSelectSearch'
+      | 'uploadImage'
+      | 'uploadFile'
       | ''
     label?: string
     labelInfo?: string
@@ -284,10 +374,13 @@ const props = withDefaults(
     userNicknameMap?: Record<string, string> // 用户昵称映射 必传
     selectType?: 'selectV2' | 'select'
     showSelectBorder?: boolean // 回显时是否显示边框
+    showSelectInput?: boolean // 下拉框 禁用时是否显示输入框
     emptyText?: string
     defaultUser?: string[]
     className?: string
     inputFullWidth?: boolean
+    rightLabel?: string
+    systemId?: string
     selectProps?: {
       value?: string
       label?: string
@@ -312,6 +405,9 @@ const props = withDefaults(
       value: 'value',
       label: 'label',
     }),
+    showSelectInput: false,
+    rightLabel: '',
+    systemId: '',
   }
 )
 
@@ -348,6 +444,8 @@ const emit = defineEmits<{
   (e: 'update:modelValue', modelValue: any): void
   // 发送用户对象的事件
   (e: 'update:selected-users', users: any[]): void
+  // 发送change事件
+  (e: 'change', value: any): void
 }>()
 
 onMounted(() => {
@@ -518,6 +616,18 @@ const getSelectText = (item?: any) => {
 </script>
 
 <style scoped lang="scss">
+.use-form-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  span {
+    &:nth-child(1) {
+      flex: 1;
+    }
+  }
+}
+
 /* 表单标签信息样式 */
 .form-label-info {
   font-size: 0.75rem;
@@ -619,7 +729,20 @@ const getSelectText = (item?: any) => {
   justify-content: flex-start;
   margin-left: auto;
   display: flex;
+  flex-wrap: wrap;
   gap: 1rem;
+}
+
+.checkbox-container {
+  justify-content: flex-start;
+  margin-left: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+
+  :deep(.el-checkbox) {
+    margin-right: 0 !important;
+  }
 }
 
 .radio-item {

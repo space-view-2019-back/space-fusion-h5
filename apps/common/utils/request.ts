@@ -198,6 +198,32 @@ export default {
     })
   },
   /**
+   * put方法,content-type为application/json
+   * @param {String} url [请求的url地址]
+   * @param {Object} params [请求时携带的参数]
+   * @param {Object} config [请求时携带的config]
+   */
+  put<T>(
+    url: string,
+    params: any,
+    config: CustomAxiosRequestConfig = {
+      headers: { 'content-type': 'application/json;charset=UTF-8' },
+    }
+  ): Promise<ResponseData<T>> {
+    return new Promise((resolve, reject) => {
+      service
+        .put(url, params, {
+          ...config,
+        })
+        .then((res) => {
+          resolve(res as unknown as ResponseData<T>)
+        })
+        .catch((err: AxiosError) => {
+          reject(err)
+        })
+    })
+  },
+  /**
    * post方法,content-type为multipart/form-data
    * @param {String} url [请求的url地址]
    * @param {Object} params [请求时携带的参数]

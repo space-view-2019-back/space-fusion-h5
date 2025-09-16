@@ -1,0 +1,272 @@
+<template>
+  <div class="from-config">
+    <template v-if="config?.isLabel">
+      <div class="property-label">标题</div>
+      <Input v-model="selectedComponent.label" class="property" />
+    </template>
+
+    <template v-if="config?.isPlaceholder">
+      <div class="property-label">提示文字</div>
+      <Input v-model="selectedComponent.placeholder" class="property" />
+    </template>
+
+    <template v-if="config?.isDefaultValue">
+      <div class="property-label">默认值</div>
+      <Input v-model="selectedComponent.defaultValue" class="property" />
+    </template>
+
+    <template v-if="config?.isUnit">
+      <div class="property-label">单位</div>
+      <Input v-model="selectedComponent.unit" class="property" />
+    </template>
+
+    <template v-if="config?.isMultiple">
+      <div class="property-label">是否多选</div>
+      <Switch v-model="selectedComponent.multiple" class="property" />
+    </template>
+
+    <template v-if="config?.isStep">
+      <div class="property-label">小数位数</div>
+      <Input v-model="selectedComponent.decimalPlaces" class="property" />
+    </template>
+
+    <template v-if="config?.isOptions">
+      <div class="property-label">选项</div>
+      <div class="options-config">
+        <div
+          v-for="(option, index) in selectedComponent.props.options"
+          :key="index"
+          class="option-item"
+        >
+          <Input v-model="option.label" placeholder="选项名称" />
+          <button @click="removeOption(index)" class="option-remove">
+            <svg-icon
+              icon-class="remove"
+              size="18"
+              color="var(--error-color)"
+            />
+          </button>
+        </div>
+      </div>
+      <button @click="addOption" class="add-option-btn">+ 添加选项</button>
+    </template>
+
+    <!-- 上传限制 -->
+    <template v-if="config?.isLimit">
+      <div class="property-label">上传数量限制</div>
+      <Switch v-model="selectedComponent.props.isLimit" class="property" />
+      <Input
+        v-model="selectedComponent.props.limit"
+        v-if="selectedComponent.props.isLimit"
+        placeholder="请输入允许上传个数"
+        class="property"
+      />
+    </template>
+
+    <!-- 下载示例描述 -->
+    <template v-if="config?.isFileExample">
+      <CustomFormItem
+        v-model="selectedComponent.defaultValue"
+        label="上传示例文件"
+        label-position="top"
+        :inputFullWidth="true"
+        showType="dialog"
+        :formType="selectedComponent.type"
+        :system-id="appStore.systemId"
+        :is-mobile="true"
+        :limit="1"
+      />
+
+      <CustomFormItem
+        v-model="selectedComponent.props.downloadExampleDescription"
+        label="描述"
+        label-position="top"
+        :inputFullWidth="true"
+        formType="input"
+        type="textarea"
+        :system-id="appStore.systemId"
+        :is-mobile="true"
+        :limit="1"
+        :autosize="{ minRows: 1, maxRows: 3 }"
+      />
+    </template>
+
+    <!-- 单个时间精度 -->
+    <template v-if="config?.isDateType">
+      <div class="property-label">时间精度</div>
+      <Select v-model="selectedComponent.props.type" class="property">
+        <SelectOption value="datePicker" label="年-月-日" />
+        <SelectOption value="datetime" label="年-月-日 时:分:秒" />
+      </Select>
+    </template>
+
+    <!-- 时间范围精度 -->
+    <template v-if="config?.isDateRangeType">
+      <div class="property-label">时间范围精度</div>
+      <Select v-model="selectedComponent.props.type" class="property">
+        <SelectOption value="daterange" label="年-月-日 - 年-月-日" />
+        <SelectOption
+          value="datetimerange"
+          label="年-月-日 时:分:秒 - 年-月-日 时:分:秒"
+        />
+      </Select>
+    </template>
+
+    <!-- 时长计算 -->
+    <template v-if="config?.isDuration">
+      <div class="property-label">时长计算</div>
+      <Switch v-model="selectedComponent.duration" class="property" />
+      <div v-if="selectedComponent.duration" class="property-group-child">
+        <div class="property-label">标题</div>
+        <Input
+          v-model="selectedComponent.durationTitle"
+          placeholder="时长计算"
+        />
+      </div>
+    </template>
+
+    <!-- 联系方式 -->
+    <template v-if="config?.isPhoneType">
+      <div class="property-label">联系方式</div>
+      <Select v-model="selectedComponent.props.phoneType" class="property">
+        <SelectOption value="phone" label="手机" />
+        <SelectOption value="tel" label="固定电话" />
+      </Select>
+    </template>
+
+    <template v-if="config?.isRequired">
+      <div class="property-label">是否必填</div>
+      <Switch v-model="selectedComponent.required" class="property" />
+    </template>
+
+    <template v-if="config?.isPrint">
+      <div class="property-label">参与打印</div>
+      <Switch v-model="selectedComponent.print" class="property" />
+    </template>
+
+    <!-- 隐藏敏感信息 -->
+    <template v-if="config?.isHideSensitive">
+      <div class="property-label">隐藏敏感信息</div>
+      <Switch v-model="selectedComponent.props.hideSensitive" class="property" />
+    </template>
+  </div>
+</template>
+
+<script setup lang="ts">
+import {
+  Checkbox,
+  CustomFormItem,
+  FormItemTitle,
+  Input,
+  Radio,
+  Select,
+  SelectOption,
+  Switch,
+} from '../../../../../../packages/ui'
+import { useAppStore } from '../../../../store'
+
+const props = defineProps<{
+  config: any
+  selectedComponent: any
+}>()
+
+const appStore = useAppStore()
+
+// 添加选项
+const addOption = () => {
+  if (props.selectedComponent && props.selectedComponent.props.options) {
+    props.selectedComponent.props.options.push({
+      label: `选项${props.selectedComponent.props.options.length + 1}`,
+      value: `option${props.selectedComponent.props.options.length + 1}`,
+    })
+  }
+}
+
+// 移除选项
+const removeOption = (index: number) => {
+  if (props.selectedComponent && props.selectedComponent.props.options) {
+    props.selectedComponent.props.options.splice(index, 1)
+  }
+}
+</script>
+
+<style scoped lang="scss">
+.from-config {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  :deep(.el-form-item) {
+    margin-bottom: 0 !important;
+    &::after {
+      display: none;
+    }
+  }
+}
+
+.property-group-child {
+  .property-label {
+    margin-bottom: 10px;
+  }
+}
+
+/* 选项配置 */
+.options-config {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.option-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.option-input {
+  flex: 1;
+  padding: 0.75rem;
+  border: 1px solid var(--border-dark);
+  border-radius: 0.375rem;
+  font-size: var(--text-12);
+
+  &:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.1);
+  }
+}
+
+.option-remove {
+  color: var(--error-color);
+  background: none;
+  border: none;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--error-color);
+  }
+}
+
+.remove-icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+.add-option-btn {
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px dashed var(--border-dark);
+  border-radius: 0.375rem;
+  background: none;
+  color: var(--text-regular);
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:hover {
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+  }
+}
+</style>

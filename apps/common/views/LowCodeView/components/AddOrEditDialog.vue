@@ -1,0 +1,559 @@
+<template>
+  <div>
+    <BaseDialog
+      v-model:visible="_visible"
+      :showFullScreen="true"
+      :isFullScreen="false"
+      destroy-on-close
+      customClass="classify-dialog"
+    >
+      <template #right-header>
+        <div class="flex-1">
+          <div class="text-xl font-bold text-(--text-primary)">
+            {{ form.id ? '编辑' : '新增' }}
+            {{ lowCodeStore.formDetail?.formName }}
+          </div>
+        </div>
+      </template>
+      <div
+        class="mt-[12px] h-[calc(100%-20px)] overflow-y-auto pb-[50px]"
+        ref="container"
+        :class="[loadLoading ? 'use-vxe-loading' : '']"
+      >
+        <div>
+          <Form
+            ref="formRef"
+            :model="form"
+            :rules="generateRules"
+            label-width="200px"
+            label-position="left"
+            v-auto-animate
+            :autoItemWidth="true"
+            :scrollToError="true"
+            :scroll-into-view-options="{
+              block: 'center',
+              behavior: 'smooth',
+            }"
+            require-asterisk-position="left"
+            class="h-full"
+            :style="{
+              padding: appStore.isMobile ? '0 20px ' : '0 10px 0 20px',
+            }"
+          >
+            <div class="flex flex-wrap justify-between pl-[8px]">
+              <template v-for="item in formList" :key="item.id">
+                <div :class="[fromClass, getClass(item)]">
+                  <CustomFormItem
+                    v-if="item.type != 'title'"
+                    v-model="form[item.field]"
+                    showType="dialog"
+                    :form-type="item.type"
+                    v-bind="item.props"
+                    :prop="item.field"
+                    :label="item.label"
+                    :userNicknameMap="getBase(item)"
+                    :options="getOptions(item)"
+                    :isMobile="appStore.isMobile"
+                    :required="item.required"
+                    :placeholder="item.placeholder"
+                    label-position="top"
+                    :showSelectBorder="true"
+                    :input-full-width="true"
+                    :system-id="appStore.systemId"
+                    :userDialogTitle="item.placeholder"
+                  />
+
+                  <FormItemTitle
+                    v-if="item.type == 'title'"
+                    :title="item.label"
+                  />
+                </div>
+              </template>
+            </div>
+          </Form>
+        </div>
+      </div>
+
+      <template #footer>
+        <div class="dialog-footer">
+          <div></div>
+          <div>
+            <Button @click="_visible = false" size="small">关闭</Button>
+            <Button type="primary" @click="handleSubmit" size="small">
+              保存
+            </Button>
+          </div>
+        </div>
+      </template>
+    </BaseDialog>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { Search } from '@element-plus/icons-vue'
+import { useElementSize } from '@vueuse/core'
+
+import {
+  computed,
+  defineEmits,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  watch,
+} from 'vue'
+
+import { ElMessage, FormInstance } from 'element-plus'
+
+import {
+  BaseDialog,
+  Button,
+  CustomFormItem,
+  Form,
+  FormItemTitle,
+} from '../../../../../packages/ui'
+import lowCodeAPI from '../../../api/low-code'
+import { useAppStore } from '../../../store'
+import { useLowCode } from '../../../store/modules/lowCode'
+import eventbus from '../../../utils/eventbus'
+
+const container = ref<HTMLDivElement>()
+const { height } = useElementSize(container)
+
+const formRef = ref<FormInstance>()
+const form = ref<any>({})
+
+const props = withDefaults(
+  defineProps<{
+    visible: boolean
+  }>(),
+  {}
+)
+
+const emit = defineEmits<{
+  (e: 'update:visible', visible: boolean): void
+}>()
+
+const lowCodeStore = useLowCode()
+const appStore = useAppStore()
+const _visible = ref(props.visible)
+watch(_visible, (newVal) => {
+  emit('update:visible', newVal)
+  if (!newVal) {
+    form.value = {}
+  }
+})
+
+watch([() => props.visible], () => {
+  _visible.value = props.visible
+})
+
+const formList = computed(() => {
+  return lowCodeStore.formDetail?.formConfig.controlConfigs.map((item: any) => {
+    if (item.controlConfig.type == 'userSelectSearch') {
+      item.controlConfig.props.disabled = false
+    }
+    return item.controlConfig
+  })
+})
+
+// 生成表单验证规则
+const generateRules = computed(() => {
+  const validationRules: any = {}
+
+  if (!formList.value) return validationRules
+
+  formList.value.forEach((item: any) => {
+    if (item.type === 'title') return // 标题不需要验证
+
+    const fieldRules: any[] = []
+
+    // 必填验证
+    if (item.required) {
+      fieldRules.push({
+        required: true,
+        message: item.placeholder || `请输入${item.label}`,
+        trigger: ['blur', 'change'],
+      })
+    }
+
+    // 根据字段类型添加特定验证
+    switch (item.type) {
+      case 'input':
+        // 文本输入框验证
+        if (item.required) {
+          fieldRules.push({
+            min: 1,
+            max: 200,
+            message: '长度在 1 到 200 个字符',
+            trigger: 'blur',
+          })
+        }
+        break
+
+      case 'inputNumber':
+        // 数字输入框验证
+        if (item.required) {
+          fieldRules.push({
+            type: 'number',
+            message: '请输入有效的数字',
+            trigger: 'blur',
+          })
+        }
+        break
+
+      case 'select':
+      case 'radio':
+        // 选择框验证
+        if (item.required) {
+          fieldRules.push({
+            validator: (rule: any, value: any, callback: any) => {
+              if (!value && value !== 0) {
+                callback(new Error(item.placeholder || `请选择${item.label}`))
+              } else {
+                callback()
+              }
+            },
+            trigger: 'change',
+          })
+        }
+        break
+
+      case 'checkbox':
+        // 多选框验证
+        if (item.required) {
+          fieldRules.push({
+            validator: (rule: any, value: any, callback: any) => {
+              if (!value || (Array.isArray(value) && value.length === 0)) {
+                callback(new Error(item.placeholder || `请选择${item.label}`))
+              } else {
+                callback()
+              }
+            },
+            trigger: 'change',
+          })
+        }
+        break
+
+      case 'userSelectSearch':
+        // 用户选择验证
+        if (item.required) {
+          fieldRules[0].message = `请选择${item.label}`
+          fieldRules.push({
+            validator: (rule: any, value: any, callback: any) => {
+              if (!value || (Array.isArray(value) && value.length === 0)) {
+                callback(new Error(`请选择${item.label}`))
+              } else {
+                callback()
+              }
+            },
+            trigger: 'change',
+          })
+        }
+        break
+
+      case 'datePicker':
+        // 日期选择验证
+        if (item.required) {
+          fieldRules.push({
+            validator: (rule: any, value: any, callback: any) => {
+              if (!value) {
+                callback(new Error(item.placeholder || `请选择${item.label}`))
+              } else {
+                callback()
+              }
+            },
+            trigger: 'change',
+          })
+        }
+        break
+
+      case 'timePicker':
+        // 时间选择验证
+        if (item.required) {
+          fieldRules.push({
+            validator: (rule: any, value: any, callback: any) => {
+              if (!value) {
+                callback(new Error(item.placeholder || `请选择${item.label}`))
+              } else {
+                callback()
+              }
+            },
+            trigger: 'change',
+          })
+        }
+        break
+
+      case 'cascader':
+        // 级联选择验证
+        if (item.required) {
+          fieldRules.push({
+            validator: (rule: any, value: any, callback: any) => {
+              if (!value || (Array.isArray(value) && value.length === 0)) {
+                callback(new Error(item.placeholder || `请选择${item.label}`))
+              } else {
+                callback()
+              }
+            },
+            trigger: 'change',
+          })
+        }
+        break
+
+      case 'uploadImage':
+      case 'uploadFile':
+        // 文件上传验证
+        if (item.required) {
+          fieldRules.push({
+            validator: (rule: any, value: any, callback: any) => {
+              if (!value || (Array.isArray(value) && value.length === 0)) {
+                callback(new Error(item.placeholder || `请上传${item.label}`))
+              } else {
+                callback()
+              }
+            },
+            trigger: 'change',
+          })
+        }
+        break
+    }
+
+    // 如果有验证规则，则添加到字段规则中
+    if (fieldRules.length > 0) {
+      validationRules[item.field] = fieldRules
+    }
+  })
+
+  return validationRules
+})
+
+const getClass = (component: any) => {
+  if (component.type == 'inputNumber') {
+    return 'input-number'
+  }
+
+  if (component.componentType === '2') {
+    if (component.type === 'title') {
+      return 'w-full'
+    }
+    return ''
+  }
+
+  if (component.componentType === '3') {
+    if (
+      component.props.type == 'departmentSelect' ||
+      component.props.type == 'phone'
+    ) {
+      return ''
+    }
+    return 'w-full'
+  }
+
+  return ''
+}
+
+const fromClass = computed(() => {
+  if (appStore.isMobile) {
+    return 'w-full'
+  }
+
+  return 'w-[calc(50%-12px)] mb-[24px]'
+})
+
+const getOptions = (item: any) => {
+  if (
+    item.type == 'select' ||
+    item.type == 'radio' ||
+    item.type == 'checkbox'
+  ) {
+    return item.props.options
+  }
+  if (item.type == 'userSelectSearch') {
+    return lowCodeStore.userSelect
+  }
+  return []
+}
+
+const getBase = (item: any) => {
+  if (item.type == 'userSelectSearch') {
+    return lowCodeStore.userNicknameMap
+  }
+  return {}
+}
+
+const addFormData = async (obj: any) => {
+  const res = await lowCodeAPI.insertFormData(
+    lowCodeStore.formDetail?.id || '',
+    {
+      mainData: obj,
+    }
+  )
+  if (res.status) {
+    ElMessage.success('保存成功')
+    eventbus.$emit('refreshTableData')
+    _visible.value = false
+  }
+}
+
+const updateFormData = async (obj: any) => {
+  const res = await lowCodeAPI.updateFormData(
+    lowCodeStore.formDetail?.id || '',
+    {
+      mainData: obj,
+    }
+  )
+
+  if (res.status) {
+    ElMessage.success('更新成功')
+    eventbus.$emit('refreshTableData')
+    _visible.value = false
+  }
+}
+
+const loadLoading = ref(false)
+const handleSubmit = async () => {
+  if (!formRef.value) return
+
+  try {
+    // 验证表单
+    formRef.value?.validate(async (valid: any) => {
+      if (valid) {
+        loadLoading.value = true
+
+        const obj: any = {}
+
+        Object.keys(form.value).forEach((key) => {
+          if (typeof form.value[key] === 'object') {
+            obj[key] = JSON.stringify(form.value[key])
+          } else {
+            obj[key] = form.value[key]
+          }
+        })
+
+        if (form.value.id) {
+          await updateFormData(obj)
+        } else {
+          await addFormData(obj)
+        }
+
+        try {
+        } catch (error) {
+          console.log('表单保存失败:', error)
+        } finally {
+          loadLoading.value = false
+        }
+      }
+    })
+  } catch (error) {
+    console.log('表单验证失败:', error)
+    ElMessage.error('请检查表单填写是否正确')
+  }
+}
+
+eventbus.$on('addOrEditDialog', () => {
+  _visible.value = true
+})
+
+// 系统自带字段过滤
+const systemFields = [
+  'user_id',
+  'create_by',
+  'create_time',
+  'update_by',
+  'update_time',
+  'del_flag',
+]
+eventbus.$on('editForm', (data: any) => {
+  console.log(data, 'data')
+
+  systemFields.forEach((field) => {
+    delete data.mainData[field]
+  })
+  form.value = data.mainData
+  _visible.value = true
+})
+
+onBeforeUnmount(() => {
+  eventbus.$off('addOrEditDialog')
+  eventbus.$off('editForm')
+})
+</script>
+
+<style scoped lang="scss">
+:deep(.custom-dialog) {
+  .vxe-table--scroll-y-top-corner {
+    display: none !important;
+  }
+  .right-footer {
+    display: none !important;
+  }
+  .right-container {
+    padding: 31px 64px;
+    width: 100%;
+    overflow: hidden;
+    border-radius: 0 !important;
+    background-color: var(--bg-page) !important;
+
+    .w-full {
+      width: 100% !important;
+    }
+    .input-number {
+      .el-input__wrapper {
+        padding-left: 11px !important;
+        padding-right: 11px !important;
+      }
+      input {
+        text-align: left !important;
+      }
+    }
+  }
+  .left-container {
+    display: none;
+  }
+}
+
+:deep(.classify-dialog) {
+  &.custom-dialog-full-screen {
+    .el-dialog {
+      border-radius: 0 !important;
+    }
+  }
+}
+
+:deep(.vxe-table--scroll-x-handle) {
+  &::-webkit-scrollbar {
+    width: 10px !important;
+    height: 10px !important;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: var(--form-border) !important;
+    border-radius: 10px;
+  }
+}
+
+:deep(.btns) {
+  button {
+    margin-left: 0;
+  }
+}
+
+:deep(.vxe-table--render-wrapper) {
+  .vxe-header--column {
+    background-color: var(--fill-light) !important;
+  }
+  .vxe-table--header-inner-wrapper {
+    background-color: var(--fill-dark);
+  }
+  .vxe-table--body-inner-wrapper {
+    background-color: var(--fill-dark);
+  }
+  .vxe-table--scroll-y-virtual {
+    display: none;
+  }
+}
+
+.dialog-footer {
+  display: flex;
+  justify-content: space-between;
+}
+</style>

@@ -1,0 +1,140 @@
+import { FrontendFormConfig } from '../../types/low-code'
+import axios from '../../utils/request'
+
+const baseUrl = '/code-wave-form'
+export default class lowCodeAPI {
+  /**
+   * 检查表单名称是否存在
+   */
+  static checkFormName(formName: string) {
+    console.log(formName, 'formName')
+    const formData = new FormData()
+    formData.append('formName', formName)
+    return axios.postFile<any>(`${baseUrl}/dynamic-form/check-name`, formData)
+  }
+
+  /**
+   * 创建表单
+   */
+  static createForm(data: FrontendFormConfig) {
+    return axios.postJson<any>(`${baseUrl}/dynamic-form`, data)
+  }
+
+  /**
+   * 更新表单
+   */
+  static updateForm(data: FrontendFormConfig & { id: string }) {
+    return axios.postJson<any>(
+      `${baseUrl}/dynamic-form/updateDynamicForm?id=${data.id}`,
+      data,
+      {
+        headers: {
+          'Content-Type': 'application/json;charset=UTF-8',
+        },
+      }
+    )
+  }
+
+  /**
+   * 获取表单列表
+   */
+  static getFormList(data: any) {
+    return axios.get<any>(`${baseUrl}/dynamic-form`, {
+      ...data,
+      pageNum: 1,
+      pageSize: 10000,
+    })
+  }
+
+  /**
+   * 获取表单详情
+   */
+  static getFormDetail(id: string) {
+    return axios.post<any>(`${baseUrl}/dynamic-form/detail?id=${id}`, {})
+  }
+
+  /**
+   * 删除表单
+   */
+  static deleteForm(id: string) {
+    return axios.post<any>(`${baseUrl}/dynamic-form/delete`, {
+      id,
+    })
+  }
+
+  // ----------------------------------------------  分组控制器  -----------------------------------------------------
+  /**
+   * 分页查询动态表单分组列表
+   */
+  static pageFormGroup(data: any) {
+    return axios.postJson<any>(`${baseUrl}/dynamic-form-group/list`, {
+      ...data,
+      pageNum: 1,
+      pageSize: 10000,
+    })
+  }
+  /**
+   * 创建动态表单分组
+   */
+  static createFormGroup(data: {
+    groupName: string
+    description?: string
+    sortOrder?: string | number
+  }) {
+    return axios.postJson<any>(`${baseUrl}/dynamic-form-group/create`, data)
+  }
+
+  // ----------------------------------------------  Table组件类 子表  -----------------------------------------------------
+  /**
+   * 生成新的子表名称
+   */
+  static createSubTable() {
+    return axios.postJson<any>(
+      `${baseUrl}/dynamic-form/generate-sub-table-name`,
+      {}
+    )
+  }
+
+  // ----------------------------------------------  子表单数据  -----------------------------------------------------
+
+  /**
+   * 插入动态表单数据
+   */
+  static insertFormData(formId: string, data: any) {
+    return axios.postJson<any>(
+      `${baseUrl}/dynamic-data/insertData?formId=${formId}`,
+      data
+    )
+  }
+  /**
+   * 分页查询动态表单数据
+   */
+  static pageFormData(formId: string, data: any) {
+    return axios.postJson<any>(
+      `${baseUrl}/dynamic-data/page?formId=${formId}`,
+      {
+        ...data,
+        pageNum: 1,
+        pageSize: 10000,
+      }
+    )
+  }
+  /**
+   * 更新动态表单数据
+   */
+  static updateFormData(formId: string, data: any) {
+    return axios.postJson<any>(
+      `${baseUrl}/dynamic-data/updateData?formId=${formId}&dataId=${data.mainData.id}`,
+      data
+    )
+  }
+  /**
+   * 更新动态表单数据
+   */
+  static deleteFormData(formId: string, dataId: string) {
+    return axios.postJson<any>(
+      `${baseUrl}/dynamic-data/deleteData?formId=${formId}&dataId=${dataId}`,
+      {}
+    )
+  }
+}

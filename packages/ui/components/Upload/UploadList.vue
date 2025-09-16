@@ -1,6 +1,7 @@
 <template>
   <el-upload
-    class="upload-list-container p-[10px]"
+    class="upload-list-container"
+    :class="{ 'mobile-upload': isMobile }"
     :file-list="fileList"
     drag
     multiple
@@ -8,17 +9,23 @@
     :on-change="handleChange"
     :disabled="disabled"
   >
-    <el-icon class="el-icon--upload"><upload-filled /></el-icon>
-    <div class="el-upload__text">
-      将文件拖放到此处或
-      <em>点击上传</em>
-      <div class="el-upload__tip">
-        {{ props.tip }}
+    <div v-if="!isMobile">
+      <el-icon class="el-icon--upload"><upload-filled /></el-icon>
+      <div class="el-upload__text">
+        将文件拖放到此处或
+        <em>点击上传</em>
+        <div class="el-upload__tip">
+          {{ props.tip }}
+        </div>
       </div>
+    </div>
+    <div v-else class="mobile-upload-text">
+      <el-icon class="el-icon--upload" size="40"><upload-filled /></el-icon>
+      <div>点击上传</div>
     </div>
     <template #tip>
       <div
-        v-if="props.showList"
+        v-if="props.showList && uploadList.length"
         class="upload-list mt-[10px] max-h-[200px] min-h-[30px] overflow-y-auto"
       >
         <div v-for="item in uploadList" :key="item.uid" class="mb-[10px]">
@@ -51,14 +58,17 @@ const props = withDefaults(
     disabled?: boolean
     showList?: boolean
     single?: boolean
+    isMobile?: boolean
+    limit?: number
   }>(),
   {
-    tip: 'jpg/png files with a size less than 50MB',
+    tip: 'jpg/png files with a size less than 500MB',
     fileList: () => [],
     types: () => ['.pdf', '.docx', '.excel', '.xlsx'],
     disabled: false,
     showList: true,
     single: false,
+    isMobile: false,
   }
 )
 
@@ -95,8 +105,10 @@ function checkFileType(filename: string, types: string[]) {
 }
 
 const handleChange = (file: UploadUserFile) => {
-  console.log(file, 'file')
-
+  if (props.limit && uploadList.value.length >= props.limit) {
+    ElMessage.warning(`最多上传${props.limit}个文件`)
+    return
+  }
   // 校验文件类型
   // if (file.name && !checkFileType(file.name, props.types)) {
   //   ElMessage.error('文件类型不支持')
@@ -105,7 +117,7 @@ const handleChange = (file: UploadUserFile) => {
 
   // 校验文件大小
   if (file.size && file.size > 500 * 1024 * 1024) {
-    ElMessage.error('文件大小不能超过500MB')
+    ElMessage.warning('文件大小不能超过500MB')
     return
   }
 
@@ -128,6 +140,45 @@ const handleClose = (item: UploadUserFile) => {
 .upload-list-container {
   width: 100%;
   height: 100%;
+
+  &.mobile-upload {
+    :deep(.el-upload-dragger) {
+      padding: 10px;
+
+      & > div {
+        line-height: 20px;
+      }
+
+      .el-icon--upload {
+        margin-bottom: 0;
+      }
+    }
+    .mobile-upload-text {
+      div {
+        font-size: var(--text-12);
+        color: var(--text-placeholder);
+      }
+    }
+    .upload-list {
+      padding: 0;
+      & > div {
+        margin-bottom: 5px;
+      }
+    }
+
+    .el-alert {
+      padding: 8px;
+      :deep(.el-alert__close-btn) {
+        top: 50%;
+        transform: translateY(-50%);
+        width: 12px;
+      }
+      :deep(.el-alert__title) {
+        line-height: var(--text-14);
+        font-size: var(--text-12);
+      }
+    }
+  }
 
   .el-upload {
     width: 100%;

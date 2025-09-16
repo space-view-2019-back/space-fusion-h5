@@ -191,10 +191,10 @@ defineExpose({
       .label {
         position: relative;
         &::before {
+          position: absolute;
           color: var(--el-color-danger);
           content: '*';
           margin-right: 4px;
-          position: absolute;
           top: 50%;
           left: -10px;
           transform: translateY(-50%);

@@ -1,0 +1,63 @@
+<template>
+  <div class="h-full">
+    <div ref="searchRef">
+      <Search />
+    </div>
+    <div :style="{ height: `calc(100% - ${height}px)` }">
+      <Table />
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { useElementSize } from '@vueuse/core'
+
+import { onMounted, ref } from 'vue'
+
+import lowCodeAPI from '../../api/low-code'
+import { getUserSelectList } from '../../api/sat-basic/UserModel'
+import { useLowCode } from '../../store/modules/lowCode'
+import Search from './components/Search.vue'
+import Table from './components/Table.vue'
+
+const searchRef = ref<HTMLElement>()
+// 监听Search高度
+const { height } = useElementSize(searchRef)
+
+const lowCode = useLowCode()
+
+/**
+ * 获取用户下拉列表
+ */
+const userSelectList = async () => {
+  if (lowCode.userSelect?.length) {
+    return
+  }
+
+  getUserSelectList().then((res) => {
+    if (res.status) {
+      lowCode.setUserSelect(res.info)
+    }
+  })
+}
+
+/**
+ * 获取分组列表
+ */
+const groupSelectList = async () => {
+  if (lowCode.groupSelect?.length) {
+    return
+  }
+
+  lowCodeAPI.pageFormGroup({}).then((res) => {
+    if (res.status) {
+      lowCode.setGroupSelect(res.info.records)
+    }
+  })
+}
+
+onMounted(() => {
+  userSelectList()
+  groupSelectList()
+})
+</script>

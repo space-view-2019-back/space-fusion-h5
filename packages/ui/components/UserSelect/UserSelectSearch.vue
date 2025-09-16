@@ -98,6 +98,7 @@ const props = withDefaults(
 
 const showLeaderSelect = ref(false)
 const showLeaderSelectFun = () => {
+  if (props.disabled) return
   showLeaderSelect.value = true
 }
 
