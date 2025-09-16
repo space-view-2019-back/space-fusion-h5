@@ -55,7 +55,7 @@
         </template>
       </vxe-column>
 
-      <vxe-column field="planLevel" title="计划类型" min-width="120">
+      <vxe-column field="planLevel" title="计划级别" min-width="120">
         <template #default="{ row }">
           <CustomTag
             :customType="row.planLevel == '1' ? 'primary' : 'warning'"
@@ -122,6 +122,25 @@
               {{ row.completeEndDate || '-' }}
             </div>
           </div>
+        </template>
+      </vxe-column>
+
+      <vxe-column field="delayType" title="推迟原因分类" width="180">
+        <template #default="{ row }">
+          <div class="flex items-center justify-center">
+            {{ DelayReasonOptionsMap[row.delayType] }}
+          </div>
+        </template>
+      </vxe-column>
+
+      <vxe-column field="delayDesc" title="推迟原因的具体描述" width="180" />
+
+      <vxe-column field="lastLog" title="最近日志" width="250">
+        <template #default="{ row }">
+          <div
+            v-html="row.lastLog"
+            class="!w-[240px] overflow-hidden text-ellipsis"
+          ></div>
         </template>
       </vxe-column>
 
@@ -321,6 +340,7 @@ import WorkProgress from '@planManage/components/WorkProgress.vue'
 import {
   CompletionFormat,
   CompletionFormatTag,
+  DelayReasonOptionsMap,
   getCompletionFormatTag,
   PlanStatusEnum,
   PlanTypeNode,

@@ -119,7 +119,7 @@ export function removeModelApi(modelId: string): Promise<any> {
   const formData = new FormData()
   formData.append('modelId', modelId) // 传入型号id
   return request.service({
-    url: '/model/removeModel',
+    url: '/model/remove',
     method: 'POST',
     data: formData,
     headers: {

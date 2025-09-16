@@ -14,7 +14,12 @@
     >
       <template #right-header>
         <div class="flex-1">
-          <div class="text-xl font-bold text-(--text-primary)">调整</div>
+          <div class="text-xl font-bold text-(--text-primary)">
+            调整
+            <span v-if="form?.planContent">
+              【{{ form?.planContent || '' }}】
+            </span>
+          </div>
         </div>
       </template>
       <div
@@ -233,6 +238,7 @@ watch([() => _visible.value], () => {
       endDate: '',
       description: '',
       processId: '',
+      planContent: '',
     }
   }
 })
@@ -249,6 +255,7 @@ const form = ref({
   endDate: '',
   description: '',
   processId: '',
+  planContent: '',
 })
 
 const rules = ref({
@@ -274,7 +281,7 @@ const getProcessNode = async () => {
   // @ts-ignore
   ProcessInfo.value.processNodeList = res.info.map((i) => {
     if (i.nodeType === 7) {
-        // @ts-ignore
+      // @ts-ignore
       const user = Base.userMap[form.value[i.applyKey]]
       i.handleInfos = [
         // @ts-ignore

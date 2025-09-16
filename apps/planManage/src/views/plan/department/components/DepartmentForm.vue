@@ -53,7 +53,7 @@
             prop="planLevel"
             form-type="select"
             :showSelectBorder="true"
-            label="计划类型"
+            label="计划级别"
             :options="[
               {
                 label: '公司级',
