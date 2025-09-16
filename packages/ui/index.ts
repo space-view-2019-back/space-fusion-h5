@@ -6,6 +6,7 @@ import AudioPlayer from './components/AudioPlayer/index.vue'
 import Breadcrumb from './components/Breadcrumb/index.vue'
 import Button from './components/Button/index.vue'
 import Cascader from './components/Cascader/index.vue'
+import CheckboxGroup from './components/Checkbox/CheckboxGroup.vue'
 import Checkbox from './components/Checkbox/index.vue'
 import DatePicker from './components/DatePicker/index.vue'
 import BaseDialog from './components/Dialog/BaseDialog.vue'
@@ -21,6 +22,7 @@ import ExamineProcess from './components/ExamineProcess/index.vue'
 import ExcelPreview from './components/ExcelPreview/index.vue'
 import CustomFormItem from './components/Form/CustomFormItem.vue'
 import FormItem from './components/Form/FormItem.vue'
+import FormItemTitle from './components/Form/FormItemTitle.vue'
 import FormLabel from './components/Form/FormLabel.vue'
 import Form from './components/Form/index.vue'
 import Input from './components/Input/index.vue'
@@ -61,6 +63,7 @@ import UserSelectSearch from './components/UserSelect/UserSelectSearch.vue'
 import Vditor from './components/Vditor/index.vue'
 import VxeTableSearch from './components/VxeTableSearch/index.vue'
 import WebSocket from './components/WebSocket/index.vue'
+import UploadImage from './components/Upload/UploadImage.vue'
 
 export {
   VxeTableSearch,
@@ -78,6 +81,7 @@ export {
   Breadcrumb,
   Cascader,
   Checkbox,
+  CheckboxGroup,
   DatePicker,
   Dialog,
   ConfirmDialog,
@@ -87,6 +91,7 @@ export {
   ExcelPreview,
   Form,
   FormItem,
+  FormItemTitle,
   InputNumber,
   InputOtp,
   Pagination,
@@ -122,6 +127,7 @@ export {
   ExamineProcess,
   Avatar,
   Examine,
+  UploadImage,
 }
 
 // 导出组件类型
@@ -145,6 +151,7 @@ export type MInputInstance = InstanceType<typeof Input>
 export type MBreadcrumbInstance = InstanceType<typeof Breadcrumb>
 export type MCascaderInstance = InstanceType<typeof Cascader>
 export type MCheckboxInstance = InstanceType<typeof Checkbox>
+export type MCheckboxGroupInstance = InstanceType<typeof CheckboxGroup>
 export type MDatePickerInstance = InstanceType<typeof DatePicker>
 export type MDialogInstance = InstanceType<typeof Dialog>
 export type MDocxPreviewInstance = InstanceType<typeof DocxPreview>
@@ -152,6 +159,7 @@ export type MDrawerInstance = InstanceType<typeof Drawer>
 export type MEditableTextInstance = InstanceType<typeof EditableText>
 export type MExcelPreviewInstance = InstanceType<typeof ExcelPreview>
 export type MFormInstance = InstanceType<typeof Form>
+export type MFormItemTitleInstance = InstanceType<typeof FormItemTitle>
 export type MInputNumberInstance = import('vue').ComponentPublicInstance & {
   focus: () => void
   blur: () => void
@@ -184,6 +192,7 @@ export type MFormItemInstance = InstanceType<typeof FormItem>
 export type MDocxPreviewPhoneInstance = InstanceType<typeof DocxPreviewPhone>
 export type MSelectV2Instance = InstanceType<typeof SelectV2>
 export type MAudioPlayerInstance = InstanceType<typeof AudioPlayer>
+export type MUploadImageInstance = InstanceType<typeof UploadImage>
 /**
  * 全局注册组件
  * 其他项目的mian.ts引入：

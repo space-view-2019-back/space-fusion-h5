@@ -67,7 +67,9 @@
         <div class="right-content">
           <slot :name="currentTab?.name || 'default'"></slot>
         </div>
-        <div class="right-footer">
+
+        <slot name="footer"></slot>
+        <div class="right-footer" v-if="!$slots.footer">
           <el-button
             v-if="showCloseBtn"
             @click="closeBtn"

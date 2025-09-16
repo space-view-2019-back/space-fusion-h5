@@ -218,6 +218,9 @@ onMounted(() => {
 const dayDetailMap = ref<any>({})
 const dayDetailMapKey = ref<string[]>([])
 const getWorkTimeRecordTotal = async () => {
+  if (!User.userInfo?.id) {
+    return
+  }
   const date = new Date()
   const time = DateUtils.formatByDefault(date).split(' ')[0]
   currentTime.value = time
@@ -227,6 +230,7 @@ const getWorkTimeRecordTotal = async () => {
       : `0${currentMonth.value}`
   const query = {
     date: `${currentYear.value}-${month}-01`,
+    userId: User.userInfo?.id,
   }
 
   calendarValue.value = new Date(query.date)
@@ -243,12 +247,14 @@ const getWorkTimeRecordTotal = async () => {
   // 获取上一个月的工时统计
   if (currentMonth.value == 1) {
     query.date = `${currentYear.value - 1}-12-01`
+    query.userId = User.userInfo?.id
   } else {
     const month =
       currentMonth.value > 10
         ? currentMonth.value - 1
         : `0${currentMonth.value - 1}`
     query.date = `${currentYear.value}-${month}-01`
+    query.userId = User.userInfo?.id
   }
   dayDetailMapKey.value.push(query.date)
   const prevRes = await workTimeRecordTotal(query)
@@ -268,6 +274,7 @@ const getWorkTimeRecordTotal = async () => {
         ? currentMonth.value + 1
         : `0${currentMonth.value + 1}`
     query.date = `${currentYear.value}-${month}-01`
+    query.userId = User.userInfo?.id
   }
   dayDetailMapKey.value.push(query.date)
   const nextRes = await workTimeRecordTotal(query)

@@ -79,6 +79,7 @@
               v-for="item in searchList.chunks"
               :key="item.id"
               class="mx-auto mb-[12px] w-[70%] rounded-[8px] bg-(--fill-light) p-[16px]"
+              :class="{ '!w-[94%]': AppStore.isMobile }"
             >
               <div>
                 <div

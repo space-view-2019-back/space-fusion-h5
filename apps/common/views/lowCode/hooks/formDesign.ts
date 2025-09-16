@@ -1,0 +1,220 @@
+import { ElMessage } from 'element-plus'
+
+import lowCodeAPI from '../../../api/low-code'
+import { useLowCode } from '../../../store/modules/lowCode'
+import { ComponentTypeMapping } from '../config'
+
+export const useFormDesign = () => {
+  const lowCode = useLowCode()
+  // 获取组件类型
+  const getControlType = (component: any): string => {
+    if (component.type === 'input' || component.type === 'inputNumber') {
+      switch (component.props.type) {
+        case 'textarea':
+          if (component.props.isInfo) {
+            return ComponentTypeMapping.title
+          }
+
+          return ComponentTypeMapping.textarea
+        case 'number':
+          return ComponentTypeMapping.inputNumber
+      }
+    }
+
+    if (component.type === 'select') {
+      switch (component.props.type) {
+        case 'departmentSelect':
+          return component.props.isMultiple
+            ? ComponentTypeMapping.departmentSelectMulti
+            : ComponentTypeMapping.departmentSelect
+        default:
+          return ComponentTypeMapping.select
+      }
+    }
+
+    if (component.type === 'datePicker') {
+      switch (component.props.type) {
+        case 'datePicker':
+          return ComponentTypeMapping.datePicker
+        case 'datetime':
+          return ComponentTypeMapping.datePicker
+        case 'daterange':
+          return ComponentTypeMapping.daterange
+        case 'datetimerange':
+          return ComponentTypeMapping.daterange
+      }
+    }
+
+    if (component.type === 'userSelectSearch') {
+      return component.props.isMultiple
+        ? ComponentTypeMapping.userSelectSearchMulti
+        : ComponentTypeMapping.userSelectSearch
+    }
+
+    // @ts-ignore
+    return ComponentTypeMapping[component.type]
+  }
+
+  // 获取时间配置
+  const getDateConfig = (component: any) => {
+    if (component.type === 'datePicker') {
+      switch (component.props.type) {
+        case 'datePicker':
+          return {
+            format: 'YYYY-MM-DD',
+          }
+        case 'datetime':
+          return {
+            format: 'YYYY-MM-DD HH:mm:ss',
+          }
+        case 'daterange':
+          return {
+            format: 'YYYY-MM-DD',
+            autoCalculateDuration: component.duration,
+          }
+        case 'datetimerange':
+          return {
+            format: 'YYYY-MM-DD HH:mm:ss',
+            autoCalculateDuration: component.duration,
+          }
+      }
+    }
+  }
+
+  const getInitiatorPermissionList = (formInfo: any) => {
+    const initiatorPermissionList: any[] = []
+
+    if (formInfo.permissionType === 'ALL') {
+      initiatorPermissionList.push({
+        permissionType: 'ALL',
+      })
+    }
+
+    if (formInfo.permissionType === 'SPECIFIC') {
+      formInfo.userId.forEach((item: any) => {
+        initiatorPermissionList.push({
+          permissionType: 'SPECIFIC',
+          userId: item,
+        })
+      })
+    }
+
+    return initiatorPermissionList
+  }
+
+  const getAdminPermissionList = (formInfo: any) => {
+    const initiatorPermissionList: any[] = []
+
+    if (formInfo.formAdminType === 'ALL_OA_ADMIN') {
+      initiatorPermissionList.push({
+        permissionType: 'ALL_OA_ADMIN',
+      })
+    }
+
+    if (formInfo.formAdminType === 'SPECIFIC_OA_ADMIN') {
+      formInfo.userId.forEach((item: any) => {
+        initiatorPermissionList.push({
+          permissionType: 'SPECIFIC_OA_ADMIN',
+          userId: item,
+        })
+      })
+    }
+
+    return initiatorPermissionList
+  }
+
+  // 获取子表配置
+  const getSubTableConfig = async (component: any, formInfo: any) => {
+    let subTableName = ''
+    if (!formInfo.id) {
+      const res = await lowCodeAPI.createSubTable()
+      if (res.status) {
+        subTableName = res.info
+      }
+    }
+
+    if (component.type === 'subTable') {
+      return {
+        subTableName: subTableName,
+        mainTableField: false,
+        tableConfig: {
+          columns: [],
+        }
+      }
+    }
+    return {}
+  }
+
+  const getGroupId = async (formInfo: any) => {
+    const group = lowCode.groupSelect.find(
+      (item: any) => item.value === formInfo.groupId
+    )
+
+    console.log(group, 'group----')
+    console.log(formInfo.groupId, 'group----')
+    if (!group) {
+      const res = await lowCodeAPI.createFormGroup({
+        groupName: formInfo.groupId,
+      })
+      if (res.status) {
+        return res.info
+      }
+      return ''
+    }
+
+    return
+  }
+
+  const saveConfig = async (data: any, formInfo: any, callback: () => void) => {
+    const config = {
+      // 基本信息
+      formName: formInfo.formName, // 表单名称，可以后续添加配置
+      formDescription: formInfo.formDescription, // 表单描述，可以后续添加配置
+      // 表单配置
+      controlConfigs: data.map(async (component: any) => {
+        console.log(component, 'component----')
+        return {
+          ...component,
+          defaultValue: '',
+          // 基础属性
+          controlType: getControlType(component),
+          label: component.label,
+          required: component.required,
+          visible: component.print,
+          mainTableField: true,
+          controlConfig: component,
+          dateConfig: getDateConfig(component),
+          ...(await getSubTableConfig(component, formInfo)),
+        }
+      }),
+      // 可发布人员
+      initiatorPermissionList: getInitiatorPermissionList(formInfo),
+      // 指定表单管理人员
+      adminPermissionList: getAdminPermissionList(formInfo),
+      // 所在分组
+      groupId: await getGroupId(formInfo),
+    }
+
+    console.log(config, '-----config------')
+
+    // let res: any
+    // if (formInfo.id) {
+    //   // @ts-ignore
+    //   config.id = formInfo.id
+    //   // @ts-ignore
+    //   res = await lowCodeAPI.updateForm(config)
+    // } else {
+    //   res = await lowCodeAPI.createForm(config)
+    // }
+
+    // console.log(res, 'res----')
+    // if (res.status) {
+    //   ElMessage.success('保存成功')
+    //   callback()
+    // }
+  }
+
+  return {
+    saveConfig,
+  }
+}
