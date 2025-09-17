@@ -14,7 +14,7 @@
       </template>
       <div class="mt-[12px] h-[calc(100%-20px)]" ref="container">
         <div class="mt-[12px] h-full">
-          <FormDesign @saveSuccess="handleSaveSuccess" ref="formDesignRef" />
+          <FormDesign @save-success="handleSaveSuccess" ref="formDesignRef" />
         </div>
       </div>
     </BaseDialog>
@@ -76,11 +76,16 @@ const setFormData = (data: any) => {
 }
 
 eventbus.$on('editForm', (row: any) => {
-  setFormData({
-    ...row,
-    ...JSON.parse(row.formConfig),
-  })
-  _visible.value = true
+  if (row.formConfig) {
+    setFormData({
+      ...row,
+      ...JSON.parse(row.formConfig),
+      groupId: row.groupId,
+    })
+    _visible.value = true
+  } else {
+    console.log(row, 'error')
+  }
 })
 </script>
 

@@ -16,7 +16,7 @@
       <vxe-column field="formDescription" title="描述" min-width="160" />
       <vxe-column field="createTime" title="创建时间" min-width="160" />
       <vxe-column field="formStatusText" title="状态" min-width="160" />
-      <vxe-column field="action" title="操作" width="240">
+      <vxe-column field="action" title="操作" width="300">
         <template #default="{ row }">
           <div class="flex items-center justify-center">
             <Button type="primary" size="small" @click="handleEdit(row)">
@@ -33,6 +33,10 @@
 
             <Button type="danger" size="small" @click="handleDelete(row)">
               删除
+            </Button>
+
+            <Button type="success" size="small" @click="handleShow(row)">
+              回显
             </Button>
           </div>
         </template>
@@ -77,12 +81,16 @@ import { debounce } from 'lodash-es'
 
 import { onMounted, ref, watch } from 'vue'
 
+import { useRouter } from 'vue-router'
+
 import { ElMessage, ElMessageBox } from 'element-plus'
 
 import { Button, ConfirmDialog, Switch } from '../../../../../packages/ui'
 import lowCodeAPI from '../../../api/low-code'
 import { useAppStore } from '../../../store'
 import eventbus from '../../../utils/eventbus'
+
+const router = useRouter()
 
 const Table = ref()
 const tableData = ref([])
@@ -155,6 +163,10 @@ const handleDelete = (row: any) => {
 const handlePublish = (row: any) => {
   publishDialogVisible.value = true
   publishData.value = row
+}
+
+const handleShow = (row: any) => {
+  router.push(`/LowCodeView/${row.id}`)
 }
 
 const searchForm = ref<any>({

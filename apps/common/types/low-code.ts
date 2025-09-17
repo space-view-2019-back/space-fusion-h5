@@ -15,36 +15,36 @@ export type BackendControlType = string
  */
 export const BACKEND_CONTROL_TYPES = {
   // 基础输入控件
-  SINGLE_TEXT: 'SINGLE_TEXT',           // 单行输入框
-  MULTI_TEXT: 'MULTI_TEXT',             // 多行输入框
-  NUMBER: 'NUMBER',                     // 数字输入框
-  
+  SINGLE_TEXT: 'SINGLE_TEXT', // 单行输入框
+  MULTI_TEXT: 'MULTI_TEXT', // 多行输入框
+  NUMBER: 'NUMBER', // 数字输入框
+
   // 选择控件
-  RADIO: 'RADIO',                       // 单选框
-  CHECKBOX: 'CHECKBOX',                 // 多选框
-  
+  RADIO: 'RADIO', // 单选框
+  CHECKBOX: 'CHECKBOX', // 多选框
+
   // 日期控件
-  DATE: 'DATE',                         // 日期
-  DATE_RANGE: 'DATE_RANGE',             // 日期区间
-  
+  DATE: 'DATE', // 日期
+  DATE_RANGE: 'DATE_RANGE', // 日期区间
+
   // 特殊控件
-  DESCRIPTION: 'DESCRIPTION',           // 说明文字
-  PHONE: 'PHONE',                       // 电话
-  TIME_SWITCH: 'TIME_SWITCH',           // 开关时间
-  
+  DESCRIPTION: 'DESCRIPTION', // 说明文字
+  PHONE: 'PHONE', // 电话
+  TIME_SWITCH: 'TIME_SWITCH', // 开关时间
+
   // 人员相关控件
-  RESPONSIBLE_PERSON: 'RESPONSIBLE_PERSON',     // 负责人
-  CONTACT_PERSON: 'CONTACT_PERSON',             // 联系人单选
+  RESPONSIBLE_PERSON: 'RESPONSIBLE_PERSON', // 负责人
+  CONTACT_PERSON: 'CONTACT_PERSON', // 联系人单选
   CONTACT_PERSON_MULTI: 'CONTACT_PERSON_MULTI', // 联系人多选
-  
+
   // 部门相关控件
-  DEPARTMENT: 'DEPARTMENT',             // 部门单选
+  DEPARTMENT: 'DEPARTMENT', // 部门单选
   DEPARTMENT_MULTI: 'DEPARTMENT_MULTI', // 部门多选
-  
+
   // 复杂控件
-  TABLE: 'TABLE',                       // 表格控件
-  IMAGE: 'IMAGE',                       // 图片上传
-  ATTACHMENT: 'ATTACHMENT',             // 附件上传
+  TABLE: 'TABLE', // 表格控件
+  IMAGE: 'IMAGE', // 图片上传
+  ATTACHMENT: 'ATTACHMENT', // 附件上传
 } as const
 
 /**
@@ -335,6 +335,13 @@ export interface DynamicFormConfig {
   controlConfigs: ControlConfig[]
   /** 子表配置列表 */
   subTableConfigs?: SubTableConfig[]
+  //
+  groupId: string
+  adminPermissionList: { permissionType: string | number; userId?: string[] }[]
+  initiatorPermissionList: {
+    permissionType: string | number
+    userId?: string[]
+  }[]
 }
 
 // ===== 前端设计器数据类型 =====
@@ -342,7 +349,7 @@ export interface DynamicFormConfig {
 /**
  * 前端控件类型
  */
-export type FrontendControlType = 
+export type FrontendControlType =
   | 'input'
   | 'textarea'
   | 'inputNumber'
@@ -424,6 +431,8 @@ export interface FormComponent {
   tableConfig?: TableConfig
   /** 文件配置 */
   fileConfig?: FileConfig
+  /** 子表格组件数据（仅当 type 为 subTable 时使用） */
+  subTableComponents?: FormComponent[]
 }
 
 /**
@@ -454,59 +463,61 @@ export interface FrontendFormConfig {
 /**
  * 前端到后端控件类型映射
  */
-export const FRONTEND_TO_BACKEND_TYPE_MAP: Record<FrontendControlType, string> = {
-  input: BACKEND_CONTROL_TYPES.SINGLE_TEXT,
-  textarea: BACKEND_CONTROL_TYPES.MULTI_TEXT,
-  inputNumber: BACKEND_CONTROL_TYPES.NUMBER,
-  select: BACKEND_CONTROL_TYPES.RADIO, // 下拉选择映射到单选框
-  datePicker: BACKEND_CONTROL_TYPES.DATE,
-  daterange: BACKEND_CONTROL_TYPES.DATE_RANGE,
-  datetimerange: BACKEND_CONTROL_TYPES.DATE_RANGE,
-  checkbox: BACKEND_CONTROL_TYPES.CHECKBOX,
-  radio: BACKEND_CONTROL_TYPES.RADIO,
-  userSelectSearch: BACKEND_CONTROL_TYPES.CONTACT_PERSON, // 用户选择映射到联系人单选
-  uploadImage: BACKEND_CONTROL_TYPES.IMAGE,
-  uploadFile: BACKEND_CONTROL_TYPES.ATTACHMENT,
-  title: BACKEND_CONTROL_TYPES.DESCRIPTION, // 标题映射到说明文字
-  subTable: BACKEND_CONTROL_TYPES.TABLE,
-}
+export const FRONTEND_TO_BACKEND_TYPE_MAP: Record<FrontendControlType, string> =
+  {
+    input: BACKEND_CONTROL_TYPES.SINGLE_TEXT,
+    textarea: BACKEND_CONTROL_TYPES.MULTI_TEXT,
+    inputNumber: BACKEND_CONTROL_TYPES.NUMBER,
+    select: BACKEND_CONTROL_TYPES.RADIO, // 下拉选择映射到单选框
+    datePicker: BACKEND_CONTROL_TYPES.DATE,
+    daterange: BACKEND_CONTROL_TYPES.DATE_RANGE,
+    datetimerange: BACKEND_CONTROL_TYPES.DATE_RANGE,
+    checkbox: BACKEND_CONTROL_TYPES.CHECKBOX,
+    radio: BACKEND_CONTROL_TYPES.RADIO,
+    userSelectSearch: BACKEND_CONTROL_TYPES.CONTACT_PERSON, // 用户选择映射到联系人单选
+    uploadImage: BACKEND_CONTROL_TYPES.IMAGE,
+    uploadFile: BACKEND_CONTROL_TYPES.ATTACHMENT,
+    title: BACKEND_CONTROL_TYPES.DESCRIPTION, // 标题映射到说明文字
+    subTable: BACKEND_CONTROL_TYPES.TABLE,
+  }
 
 /**
  * 后端到前端控件类型映射
  */
-export const BACKEND_TO_FRONTEND_TYPE_MAP: Record<string, FrontendControlType> = {
-  // 基础输入控件
-  [BACKEND_CONTROL_TYPES.SINGLE_TEXT]: 'input',
-  [BACKEND_CONTROL_TYPES.MULTI_TEXT]: 'input', // 多行文本使用input，通过props.type区分
-  [BACKEND_CONTROL_TYPES.NUMBER]: 'inputNumber',
-  
-  // 选择控件
-  [BACKEND_CONTROL_TYPES.RADIO]: 'radio',
-  [BACKEND_CONTROL_TYPES.CHECKBOX]: 'checkbox',
-  
-  // 日期控件
-  [BACKEND_CONTROL_TYPES.DATE]: 'datePicker',
-  [BACKEND_CONTROL_TYPES.DATE_RANGE]: 'datePicker', // 日期范围使用datePicker，通过props.type区分
-  
-  // 特殊控件
-  [BACKEND_CONTROL_TYPES.DESCRIPTION]: 'input', // 说明文字使用input，设置为只读
-  [BACKEND_CONTROL_TYPES.PHONE]: 'input', // 电话使用input，添加电话验证
-  [BACKEND_CONTROL_TYPES.TIME_SWITCH]: 'datePicker', // 开关时间使用日期选择器
-  
-  // 人员相关控件
-  [BACKEND_CONTROL_TYPES.RESPONSIBLE_PERSON]: 'userSelectSearch', // 负责人使用用户选择器
-  [BACKEND_CONTROL_TYPES.CONTACT_PERSON]: 'userSelectSearch', // 联系人单选使用用户选择器
-  [BACKEND_CONTROL_TYPES.CONTACT_PERSON_MULTI]: 'userSelectSearch', // 联系人多选使用用户选择器
-  
-  // 部门相关控件
-  [BACKEND_CONTROL_TYPES.DEPARTMENT]: 'select', // 部门单选使用下拉选择
-  [BACKEND_CONTROL_TYPES.DEPARTMENT_MULTI]: 'select', // 部门多选使用下拉选择
-  
-  // 复杂控件
-  [BACKEND_CONTROL_TYPES.TABLE]: 'subTable', // 表格控件使用子表格
-  [BACKEND_CONTROL_TYPES.IMAGE]: 'uploadImage', // 图片上传
-  [BACKEND_CONTROL_TYPES.ATTACHMENT]: 'uploadFile', // 附件上传
-}
+export const BACKEND_TO_FRONTEND_TYPE_MAP: Record<string, FrontendControlType> =
+  {
+    // 基础输入控件
+    [BACKEND_CONTROL_TYPES.SINGLE_TEXT]: 'input',
+    [BACKEND_CONTROL_TYPES.MULTI_TEXT]: 'input', // 多行文本使用input，通过props.type区分
+    [BACKEND_CONTROL_TYPES.NUMBER]: 'inputNumber',
+
+    // 选择控件
+    [BACKEND_CONTROL_TYPES.RADIO]: 'radio',
+    [BACKEND_CONTROL_TYPES.CHECKBOX]: 'checkbox',
+
+    // 日期控件
+    [BACKEND_CONTROL_TYPES.DATE]: 'datePicker',
+    [BACKEND_CONTROL_TYPES.DATE_RANGE]: 'datePicker', // 日期范围使用datePicker，通过props.type区分
+
+    // 特殊控件
+    [BACKEND_CONTROL_TYPES.DESCRIPTION]: 'input', // 说明文字使用input，设置为只读
+    [BACKEND_CONTROL_TYPES.PHONE]: 'input', // 电话使用input，添加电话验证
+    [BACKEND_CONTROL_TYPES.TIME_SWITCH]: 'datePicker', // 开关时间使用日期选择器
+
+    // 人员相关控件
+    [BACKEND_CONTROL_TYPES.RESPONSIBLE_PERSON]: 'userSelectSearch', // 负责人使用用户选择器
+    [BACKEND_CONTROL_TYPES.CONTACT_PERSON]: 'userSelectSearch', // 联系人单选使用用户选择器
+    [BACKEND_CONTROL_TYPES.CONTACT_PERSON_MULTI]: 'userSelectSearch', // 联系人多选使用用户选择器
+
+    // 部门相关控件
+    [BACKEND_CONTROL_TYPES.DEPARTMENT]: 'select', // 部门单选使用下拉选择
+    [BACKEND_CONTROL_TYPES.DEPARTMENT_MULTI]: 'select', // 部门多选使用下拉选择
+
+    // 复杂控件
+    [BACKEND_CONTROL_TYPES.TABLE]: 'subTable', // 表格控件使用子表格
+    [BACKEND_CONTROL_TYPES.IMAGE]: 'uploadImage', // 图片上传
+    [BACKEND_CONTROL_TYPES.ATTACHMENT]: 'uploadFile', // 附件上传
+  }
 
 // ===== 工具函数类型 =====
 

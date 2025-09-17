@@ -160,7 +160,7 @@
                         stroke-linejoin="round"
                         stroke-width="2"
                         d="M6 18L18 6M6 6l12 12"
-                      ></path>
+                      />
                     </svg>
                   </button>
                 </div>
@@ -191,7 +191,6 @@
                     :limit="
                       component.props.isLimit ? component.props.limit : ''
                     "
-                    @click.stop
                   />
 
                   <!-- 时间段兼容哦 & 支持时长展示 -->
@@ -215,7 +214,6 @@
                       label-position="top"
                       :inputFullWidth="true"
                       class="preview-form-item"
-                      @click.stop
                     />
                     <CustomFormItem
                       v-if="component.duration"
@@ -226,7 +224,6 @@
                       label-position="top"
                       :inputFullWidth="true"
                       class="preview-form-item"
-                      @click.stop
                     />
                   </div>
                 </div>
@@ -259,9 +256,15 @@
                   <CustomTable
                     v-if="component.type === 'subTable'"
                     :label="component.label"
+                    :id="component.id"
                     label-position="top"
                     :inputFullWidth="true"
                     showType="dialog"
+                    :is-mobile="isMobile"
+                    v-model="component.subTableComponents"
+                    @select-sub-table-item="
+                      selectSubTableItem($event, component.id)
+                    "
                   />
                 </div>
               </div>
@@ -287,7 +290,7 @@
                     stroke-linejoin="round"
                     stroke-width="2"
                     d="M12 6v6m0 0v6m0-6h6m-6 0H6"
-                  ></path>
+                  />
                 </svg>
                 <span class="drop-zone-text">拖拽控件到此处添加到末尾</span>
               </div>
@@ -357,7 +360,6 @@ import type {
   DynamicFormConfig,
   FormComponent,
   FrontendControlType,
-  FrontendFormConfig,
 } from '../../../../types/low-code'
 import {
   BACKEND_TO_FRONTEND_TYPE_MAP,
@@ -374,6 +376,7 @@ import {
   PhoneConfig,
   RadioConfig,
   SelectConfig,
+  SubTableConfig,
   TextareaConfig,
   TitleConfig,
   UploadFileConfig,
@@ -442,6 +445,7 @@ const formInfo = ref({
   permissionType: '',
   formAdminType: '',
   formAdminUserId: [],
+  groupId: '',
 })
 
 const fromClass = computed(() => {
@@ -451,6 +455,16 @@ const fromClass = computed(() => {
 
   return 'w-[calc(50%-8px)] mb-[24px] pc-form'
 })
+
+const selectSubTableItem = (component: FormComponent, id: string = '') => {
+  const item = formComponents.value.find((item) => item.id === id)
+  if (item) {
+    const _component = item.subTableComponents?.find(
+      (item) => item.id === component.id
+    )
+    _component && selectComponent(_component)
+  }
+}
 
 const getClass = (component: FormComponent) => {
   if (component.componentType === '2') {
@@ -746,9 +760,6 @@ const handleComponentDragEnd = () => {
 }
 
 const handleCanvasDragOver = (event: DragEvent) => {
-  console.log('🎯 画布拖拽悬停事件触发', event.target)
-  console.log('🎯 draggedComponent:', draggedComponent.value)
-  console.log('🎯 isDragging:', isDragging.value)
   event.preventDefault()
   if (event.dataTransfer) {
     event.dataTransfer.dropEffect = 'copy'
@@ -818,6 +829,11 @@ const handleCanvasDrop = (event: DragEvent, forceToEnd = false) => {
       multiple: draggedComponent.value.multiple,
       duration: draggedComponent.value.duration,
       durationTitle: draggedComponent.value.durationTitle,
+    }
+
+    // 如果是子表格类型，初始化子表格组件数据
+    if (draggedComponent.value.type === 'subTable') {
+      newComponent.subTableComponents = []
     }
 
     // 为选择类控件添加默认选项
@@ -958,6 +974,11 @@ const onDrop = (e: DragEvent, dropIndex: number) => {
         durationTitle: draggedComponent.value.durationTitle,
       }
 
+      // 如果是子表格类型，初始化子表格组件数据
+      if (draggedComponent.value.type === 'subTable') {
+        newComponent.subTableComponents = []
+      }
+
       // 为选择类控件添加默认选项
       if (
         draggedComponent.value.type === 'select' ||
@@ -1040,6 +1061,11 @@ const handleTailDrop = (event: DragEvent) => {
       durationTitle: draggedComponent.value.durationTitle,
     }
 
+    // 如果是子表格类型，初始化子表格组件数据
+    if (draggedComponent.value.type === 'subTable') {
+      newComponent.subTableComponents = []
+    }
+
     // 直接添加到末尾
     formComponents.value.push(newComponent)
     selectedComponent.value = newComponent
@@ -1097,6 +1123,11 @@ const selectComponent = (component: FormComponent) => {
     return
   }
 
+  if (component.type === 'subTable') {
+    currentConfig.value = SubTableConfig
+    return
+  }
+
   // @ts-ignore
   currentConfig.value = configMap[component.type]
 }
@@ -1141,6 +1172,7 @@ const handleSaveForm = async () => {
           permissionType: '',
           formAdminType: '',
           formAdminUserId: [],
+          groupId: '',
         }
         emit('saveSuccess')
       })
@@ -1217,6 +1249,7 @@ const loadFromBackendFormat = (
       console.error('❌ 后端数据格式错误：缺少controlConfigs')
       return false
     }
+    console.log(backendData, 'backendData')
 
     const components = backendData.controlConfigs.map((control) => {
       return {
@@ -1228,11 +1261,23 @@ const loadFromBackendFormat = (
     // @ts-ignore
     formComponents.value = components
     selectedComponent.value = null
-    console.log(formComponents.value, 'formComponents.value')
 
     formInfo.value.id = backendData.id
     formInfo.value.formName = backendData.formName
     formInfo.value.formDescription = backendData.formDescription
+    formInfo.value.groupId = String(backendData.groupId)
+
+    if (backendData.initiatorPermissionList) {
+      formInfo.value.permissionType = String(
+        backendData.initiatorPermissionList[0].permissionType
+      )
+    }
+
+    if (backendData.adminPermissionList) {
+      formInfo.value.formAdminType = String(
+        backendData.adminPermissionList[0].permissionType
+      )
+    }
 
     return true
   } catch (error) {

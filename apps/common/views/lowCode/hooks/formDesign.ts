@@ -61,20 +61,20 @@ export const useFormDesign = () => {
       switch (component.props.type) {
         case 'datePicker':
           return {
-            format: 'YYYY-MM-DD',
+            format: 'yyyy-MM-dd',
           }
         case 'datetime':
           return {
-            format: 'YYYY-MM-DD HH:mm:ss',
+            format: 'yyyy-MM-dd HH:mm:ss',
           }
         case 'daterange':
           return {
-            format: 'YYYY-MM-DD',
+            format: 'yyyy-MM-dd',
             autoCalculateDuration: component.duration,
           }
         case 'datetimerange':
           return {
-            format: 'YYYY-MM-DD HH:mm:ss',
+            format: 'yyyy-MM-dd HH:mm:ss',
             autoCalculateDuration: component.duration,
           }
       }
@@ -84,16 +84,16 @@ export const useFormDesign = () => {
   const getInitiatorPermissionList = (formInfo: any) => {
     const initiatorPermissionList: any[] = []
 
-    if (formInfo.permissionType === 'ALL') {
+    if (formInfo.permissionType === '1') {
       initiatorPermissionList.push({
-        permissionType: 'ALL',
+        permissionType: '1',
       })
     }
 
-    if (formInfo.permissionType === 'SPECIFIC') {
+    if (formInfo.permissionType === '2') {
       formInfo.userId.forEach((item: any) => {
         initiatorPermissionList.push({
-          permissionType: 'SPECIFIC',
+          permissionType: '2',
           userId: item,
         })
       })
@@ -105,16 +105,16 @@ export const useFormDesign = () => {
   const getAdminPermissionList = (formInfo: any) => {
     const initiatorPermissionList: any[] = []
 
-    if (formInfo.formAdminType === 'ALL_OA_ADMIN') {
+    if (formInfo.formAdminType === '1') {
       initiatorPermissionList.push({
-        permissionType: 'ALL_OA_ADMIN',
+        permissionType: '1',
       })
     }
 
-    if (formInfo.formAdminType === 'SPECIFIC_OA_ADMIN') {
+    if (formInfo.formAdminType === '2') {
       formInfo.userId.forEach((item: any) => {
         initiatorPermissionList.push({
-          permissionType: 'SPECIFIC_OA_ADMIN',
+          permissionType: '2',
           userId: item,
         })
       })
@@ -125,7 +125,7 @@ export const useFormDesign = () => {
 
   // 获取子表配置
   const getSubTableConfig = async (component: any, formInfo: any) => {
-    let subTableName = ''
+    let subTableName = component.subTableName
     if (!formInfo.id) {
       const res = await lowCodeAPI.createSubTable()
       if (res.status) {
@@ -138,8 +138,16 @@ export const useFormDesign = () => {
         subTableName: subTableName,
         mainTableField: false,
         tableConfig: {
-          columns: [],
-        }
+          columns: component.subTableComponents.map((item: any) => {
+            return {
+              columnType: getControlType(item),
+              columnName: item.label,
+              columnLabel: item.label,
+              required: item.required,
+              options: item.props?.options || [],
+            }
+          }),
+        },
       }
     }
     return {}
@@ -150,8 +158,6 @@ export const useFormDesign = () => {
       (item: any) => item.value === formInfo.groupId
     )
 
-    console.log(group, 'group----')
-    console.log(formInfo.groupId, 'group----')
     if (!group) {
       const res = await lowCodeAPI.createFormGroup({
         groupName: formInfo.groupId,
@@ -162,16 +168,13 @@ export const useFormDesign = () => {
       return ''
     }
 
-    return
+    return formInfo.groupId
   }
 
   const saveConfig = async (data: any, formInfo: any, callback: () => void) => {
-    const config = {
-      // 基本信息
-      formName: formInfo.formName, // 表单名称，可以后续添加配置
-      formDescription: formInfo.formDescription, // 表单描述，可以后续添加配置
-      // 表单配置
-      controlConfigs: data.map(async (component: any) => {
+    // 等待所有异步操作完成
+    const controlConfigs = await Promise.all(
+      data.map(async (component: any) => {
         console.log(component, 'component----')
         return {
           ...component,
@@ -186,7 +189,15 @@ export const useFormDesign = () => {
           dateConfig: getDateConfig(component),
           ...(await getSubTableConfig(component, formInfo)),
         }
-      }),
+      })
+    )
+
+    const config: any = {
+      // 基本信息
+      formName: formInfo.formName, // 表单名称，可以后续添加配置
+      formDescription: formInfo.formDescription, // 表单描述，可以后续添加配置
+      // 表单配置
+      controlConfigs,
       // 可发布人员
       initiatorPermissionList: getInitiatorPermissionList(formInfo),
       // 指定表单管理人员
@@ -195,23 +206,34 @@ export const useFormDesign = () => {
       groupId: await getGroupId(formInfo),
     }
 
+    if (controlConfigs.some((item: any) => !item.mainTableField)) {
+      config.subTableConfigs = controlConfigs
+        .filter((item: any) => !item.mainTableField)
+        .map((item) => {
+          return {
+            subTableName: item.subTableName,
+            subTableLabel: item.label,
+          }
+        })
+    }
+
     console.log(config, '-----config------')
 
-    // let res: any
-    // if (formInfo.id) {
-    //   // @ts-ignore
-    //   config.id = formInfo.id
-    //   // @ts-ignore
-    //   res = await lowCodeAPI.updateForm(config)
-    // } else {
-    //   res = await lowCodeAPI.createForm(config)
-    // }
+    let res: any
+    if (formInfo.id) {
+      // @ts-ignore
+      config.id = formInfo.id
+      // @ts-ignore
+      res = await lowCodeAPI.updateForm(config)
+    } else {
+      res = await lowCodeAPI.createForm(config)
+    }
 
-    // console.log(res, 'res----')
-    // if (res.status) {
-    //   ElMessage.success('保存成功')
-    //   callback()
-    // }
+    console.log(res, 'res----')
+    if (res.status) {
+      ElMessage.success('保存成功')
+      callback()
+    }
   }
 
   return {

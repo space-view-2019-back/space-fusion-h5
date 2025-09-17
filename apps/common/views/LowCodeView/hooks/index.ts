@@ -7,6 +7,7 @@ import lowCodeAPI from '../../../api/low-code'
 import { getUserSelectList } from '../../../api/sat-basic/UserModel'
 import { useLowCode } from '../../../store/modules/lowCode'
 import eventbus from '../../../utils/eventbus'
+import { showSearchType } from '../config'
 
 export const useSearch = () => {
   const lowCode = useLowCode()
@@ -24,6 +25,19 @@ export const useSearch = () => {
       }
     })
   })
+
+  watch(
+    [() => createFilterBar.value],
+    () => {
+      if (lowCode?.setSearchConfig) {
+        lowCode.setSearchConfig(createFilterBar.value)
+      }
+    },
+    {
+      deep: true,
+      immediate: true,
+    }
+  )
 
   /**
    * 获取用户下拉列表
@@ -70,6 +84,7 @@ export const useTable = () => {
 
   const tableLoading = ref(false)
   const searchForm = ref<any>({})
+  const advancedConditions = ref<any[]>([])
 
   const createTable = computed(() => {
     const controlConfigs =
@@ -293,21 +308,149 @@ export const useTable = () => {
     }
   })
 
+  // 创建搜索条件 全等 模糊 范围
+  const createSearchCondition = (searchValues?: Record<string, any>) => {
+    const searchCondition = lowCode.searchConfig.filter((item: any) =>
+      showSearchType.includes(item.formType)
+    )
+    // 生成高级查询条件对象
+    const advancedConditions = generateAdvancedConditions(
+      searchCondition,
+      searchValues
+    )
+    return advancedConditions
+  }
+
+  // 赋值默认值
+  const getDefaultValues = (formType: string) => {
+    switch (formType) {
+      case 'input':
+        return ''
+      case 'inputNumber':
+        return 0
+      case 'select':
+        return ''
+      case 'radio':
+        return ''
+      case 'datePicker':
+        return ''
+      case 'daterange':
+        return ''
+      case 'userSelectSearch':
+        return ''
+      case 'checkbox':
+        return ''
+      case 'radioGroup':
+        return ''
+      case 'selectSearch':
+        return ''
+      default:
+        return null
+    }
+  }
+
+  /**
+   * 根据搜索条件生成高级查询条件对象
+   * @param searchCondition 搜索条件数组
+   * @param searchValues 可选的搜索值对象，key为fieldName，value为搜索值
+   * @param customOperators 可选的自定义操作符对象，key为fieldName，value为操作符
+   * @returns 高级查询条件对象数组
+   */
+  const generateAdvancedConditions = (
+    searchCondition: any[],
+    searchValues?: Record<string, any>,
+    customOperators?: Record<string, string>
+  ) => {
+    if (!searchValues) {
+      searchValues = {}
+    }
+
+    return searchCondition
+      .filter((item) => searchValues[item.fieldName])
+      .map((item, index) => {
+        const { formType, fieldName, props } = item
+
+        // 根据表单类型和配置确定操作符
+        let operator = '='
+        let value = getDefaultValues(formType)
+        let value2 = null
+
+        // 如果有传入的搜索值，使用传入的值
+        if (searchValues && searchValues[fieldName] !== undefined) {
+          value = searchValues[fieldName]
+        }
+
+        // 如果有自定义操作符，优先使用自定义操作符
+        if (customOperators && customOperators[fieldName]) {
+          operator = customOperators[fieldName]
+        } else {
+          // 根据表单类型确定默认操作符
+          switch (formType) {
+            case 'input':
+              // 文本输入框支持模糊查询
+              if (props?.type === 'phone') {
+                // 电话号码支持精确匹配
+                operator = 'LIKE'
+              } else {
+                // 普通文本支持模糊查询
+                operator = 'LIKE'
+              }
+              break
+            case 'inputNumber':
+              // 数字输入框支持精确匹配
+              operator = '='
+              break
+            case 'select':
+            case 'radio':
+              // 下拉框和单选框支持精确匹配
+              operator = '='
+              break
+            case 'userSelectSearch':
+              // 用户选择支持精确匹配
+              operator = '='
+              break
+            case 'datePicker':
+              if (item.props.type === 'daterange') {
+                // 日期选择器支持范围查询
+                operator = 'BETWEEN'
+                // 如果是范围查询，需要设置value2
+                if (value && Array.isArray(value) && value.length === 2) {
+                  value2 = value[1]
+                  value = value[0]
+                }
+              } else {
+                operator = '='
+              }
+
+              break
+            default:
+              operator = '='
+          }
+        }
+
+        return {
+          fieldName: fieldName,
+          operator: operator,
+          logicOperator: 'AND',
+          value: value,
+          value2: value2,
+          tableName: lowCode.formDetail?.mainTableName, // 主表
+        }
+      })
+  }
+
   const getTableData = async () => {
     if (!lowCode.formDetail?.id) {
       return
     }
 
     tableLoading.value = true
-    console.log(searchForm.value, 'searchForm.value')
+
+    const advancedConditions = createSearchCondition(searchForm.value)
+    console.log(advancedConditions, 'advancedConditions')
 
     const res = await lowCodeAPI.pageFormData(lowCode.formDetail?.id || '', {
-      queryConditions: searchForm.value,
-      // sortFields: Object.keys(searchForm.value).map((key) => {
-      //   const obj: { [key: string]: any } = {}
-      //   obj[key] = searchForm.value[key]
-      //   return obj
-      // }),
+      advancedConditions,
     })
     if (res.status) {
       tableData.value = res.info.records.map((item: any) => {
@@ -333,10 +476,15 @@ export const useTable = () => {
       searchForm.value = data
       getTableData()
     })
+    eventbus.$on('advancedConditions', (data: any) => {
+      advancedConditions.value = data
+      getTableData()
+    })
   })
 
   onBeforeUnmount(() => {
     eventbus.$off('refreshTableData')
+    eventbus.$off('advancedConditions')
     eventbus.$off('searchLowCode')
   })
 
@@ -370,5 +518,6 @@ export const useTable = () => {
     handleDelete,
     tableLoading,
     searchForm,
+    advancedConditions,
   }
 }

@@ -1,64 +1,75 @@
 <template>
   <div class="search-container">
     <div class="search-content">
-      <FormLabel
-        :label="item.label"
-        pickerLabelTextClass="label-text"
-        pickerLabelClass="label-wrapper"
-        v-for="item in createFilterBar"
-        :key="item.id"
-      >
-        <Input
-          v-if="item.formType === 'input'"
-          :form-type="item.formType"
+      <template v-for="item in createFilterBar" :key="item.id">
+        <FormLabel
           :label="item.label"
-          :model-value="searchForm[item.field]"
-          :placeholder="item.placeholder"
-          @update:model-value="handleUpdateModelValue(item.field, $event)"
-          size="small"
-          style="width: 160px"
-          clearable
-        />
+          pickerLabelTextClass="label-text"
+          pickerLabelClass="label-wrapper"
+          v-if="showSearchType.includes(item.formType)"
+        >
+          <Input
+            v-if="item.formType === 'input'"
+            :form-type="item.formType"
+            :label="item.label"
+            :model-value="searchForm[item.field]"
+            :placeholder="item.placeholder"
+            @update:model-value="handleUpdateModelValue(item.field, $event)"
+            size="small"
+            style="width: 160px"
+            clearable
+          />
 
-        <InputNumber
-          v-if="item.formType === 'inputNumber'"
-          :form-type="item.formType"
-          :label="item.label"
-          :model-value="searchForm[item.field]"
-          :placeholder="item.placeholder"
-          @update:model-value="handleUpdateModelValue(item.field, $event)"
-          :controls="false"
-          size="small"
-          class="input-number"
-          style="width: 160px"
-          clearable
-        />
+          <InputNumber
+            v-if="item.formType === 'inputNumber'"
+            :form-type="item.formType"
+            :label="item.label"
+            :model-value="searchForm[item.field]"
+            :placeholder="item.placeholder"
+            @update:model-value="handleUpdateModelValue(item.field, $event)"
+            :controls="false"
+            size="small"
+            class="input-number"
+            style="width: 160px"
+            clearable
+          />
 
-        <SelectV2
-          v-if="item.formType === 'select' || item.formType === 'radio'"
-          :form-type="item.formType"
-          :label="item.label"
-          :options="item.props.options"
-          :model-value="searchForm[item.field]"
-          @update:model-value="handleUpdateModelValue(item.field, $event)"
-          size="small"
-          style="width: 160px"
-          clearable
-        />
+          <SelectV2
+            v-if="item.formType === 'select' || item.formType === 'radio'"
+            :form-type="item.formType"
+            :label="item.label"
+            :options="item.props.options"
+            :model-value="searchForm[item.field]"
+            @update:model-value="handleUpdateModelValue(item.field, $event)"
+            style="width: 160px"
+            size="small"
+            clearable
+          />
 
-        <UserSelectSearch
-          v-if="item.formType === 'userSelectSearch'"
-          :form-type="item.formType"
-          :label="item.label"
-          :Base="{ userNicknameMap: lowCodeStore.userNicknameMap }"
-          :options="lowCodeStore.userSelect"
-          :is-mobile="appStore.isMobile"
-          :model-value="searchForm[item.field]"
-          @update:model-value="handleUpdateModelValue(item.field, $event)"
-          size="small"
-          clearable
-        />
-      </FormLabel>
+          <UserSelectSearch
+            v-if="item.formType === 'userSelectSearch'"
+            :form-type="item.formType"
+            :label="item.label"
+            :Base="{ userNicknameMap: lowCodeStore.userNicknameMap }"
+            :options="lowCodeStore.userSelect"
+            :is-mobile="appStore.isMobile"
+            :model-value="searchForm[item.field]"
+            :left-border-radius="false"
+            @update:model-value="handleUpdateModelValue(item.field, $event)"
+            size="small"
+            clearable
+          />
+
+          <DatePicker
+            v-if="item.formType === 'datePicker'"
+            :form-type="item.formType"
+            :model-value="searchForm[item.field]"
+            @update:model-value="handleUpdateModelValue(item.field, $event)"
+            style="width: 160px"
+            clearable
+          />
+        </FormLabel>
+      </template>
     </div>
 
     <div class="search-btn">
@@ -74,6 +85,7 @@ import { nextTick, ref, watch } from 'vue'
 import {
   Button,
   CustomFormItem,
+  DatePicker,
   FormLabel,
   Input,
   InputNumber,
@@ -83,6 +95,7 @@ import {
 import { useAppStore } from '../../../store'
 import { useLowCode } from '../../../store/modules/lowCode'
 import eventbus from '../../../utils/eventbus'
+import { showSearchType } from '../config'
 import { useSearch } from '../hooks'
 import AddOrEditDialog from './AddOrEditDialog.vue'
 
@@ -126,7 +139,8 @@ const handleAdd = () => {
   user-select: none;
 
   :deep(.label-text) {
-    width: 70px !important;
+    padding-left: 20px;
+    padding-right: 20px;
     background-color: var(--text-white) !important;
     color: var(--text-secondary) !important;
   }

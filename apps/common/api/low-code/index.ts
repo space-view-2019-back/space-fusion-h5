@@ -94,6 +94,15 @@ export default class lowCodeAPI {
       {}
     )
   }
+  /**
+   * 根据主表名称查询表单
+   */
+  static getSubTableByTableName(mainTableName: string) {
+    return axios.postJson<any>(
+      `${baseUrl}/dynamic-form/by-table?mainTableName=${mainTableName}`,
+      {}
+    )
+  }
 
   // ----------------------------------------------  子表单数据  -----------------------------------------------------
 
