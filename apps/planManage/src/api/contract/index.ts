@@ -35,7 +35,7 @@ export function getModelListApi() {
 
 // 获取计划列表
 export interface GetPlanListApiData {
-  planType?: number | string // 计划类型
+  planType?: number | string // 计划级别
   planContent?: string // 计划内容
   startDate?: string // 开始时间
   endDate?: string // 结束时间

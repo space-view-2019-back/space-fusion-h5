@@ -10,7 +10,11 @@
 import { onMounted, ref } from 'vue'
 
 import { deptListApi } from '../../api/sat-basic/dept'
-import { selectListApi, SystemVo } from '../../api/sat-basic/System'
+import {
+  getAdminListApi,
+  selectListApi,
+  SystemVo,
+} from '../../api/sat-basic/System'
 import SystemSelect from '../../components/SystemSelect.vue'
 import { useAppStore, useUserStore } from '../../store'
 import DetailsInfo from './components/DetailsInfo.vue'
@@ -23,7 +27,7 @@ userStore.getUserListAndMap()
 const selectList = ref<SystemVo[]>([])
 
 const getSystemList = async () => {
-  const res = await selectListApi()
+  const res = await getAdminListApi()
   if (res.status) {
     selectList.value = res.info
     if (!app.selectSystemId) {

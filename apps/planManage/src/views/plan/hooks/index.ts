@@ -2,6 +2,7 @@ import { deletePlanApi, getProcessNodeApi } from '@planManage/api/contract'
 import { Record } from '@planManage/api/contract/types'
 import { PlanTypeNode } from '@planManage/enums'
 import { useAppStore } from '@planManage/store'
+import { useBaseStore } from '@planManage/store'
 
 import { ref } from 'vue'
 
@@ -18,7 +19,7 @@ export const useDeletePlan = (planType: PlanTypeNode, getList: () => void) => {
   const templateList = ref<any[]>([])
 
   const appStore = useAppStore()
-
+  const baseStore = useBaseStore()
   let _planType = planType
 
   // 删除计划
@@ -26,7 +27,6 @@ export const useDeletePlan = (planType: PlanTypeNode, getList: () => void) => {
     deleteDialogVisible.value = true
     deleteData.value = row
 
-    console.log(planType2)
     // 重置planType
     if (row.planType) {
       _planType = PlanTypeNode[row.planType as keyof typeof PlanTypeNode]
@@ -47,7 +47,7 @@ export const useDeletePlan = (planType: PlanTypeNode, getList: () => void) => {
     res.info.forEach((item) => {
       if (item.nodeType === 7) {
         // @ts-ignore
-        const user = Base.userMap[form.value[item.applyKey]]
+        const user = baseStore.userMap[deleteData.value[item.applyKey]]
         item.handleInfos = [
           // @ts-ignore
           {

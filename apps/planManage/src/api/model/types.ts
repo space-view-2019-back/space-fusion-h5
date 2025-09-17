@@ -181,7 +181,7 @@ export interface SaveInfoApiData {
    */
   planLevel?: string
   /**
-   * 计划类型
+   * 计划级别
    */
   planType: number
   /**

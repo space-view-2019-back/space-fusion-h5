@@ -54,6 +54,13 @@ export const selectListApi = () => {
   return axios.get<SystemVo[]>(`/space-fusion-basic/system/selectList`, {})
 }
 
+/**
+ * 获取系统管理员列表
+ */
+export const getAdminListApi = () => {
+  return axios.get<SystemVo[]>(`/space-fusion-basic/system/adminList`, {})
+}
+
 export function getSystemListApi() {
   return axios.postJson<any>('/space-fusion-basic/system/list', {})
 }

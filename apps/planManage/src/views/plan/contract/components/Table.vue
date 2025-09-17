@@ -107,6 +107,25 @@
         </template>
       </vxe-column>
 
+      <vxe-column field="delayType" title="推迟原因分类" width="180">
+        <template #default="{ row }">
+          <div class="flex items-center justify-center">
+            {{ DelayReasonOptionsMap[row.delayType] }}
+          </div>
+        </template>
+      </vxe-column>
+
+      <vxe-column field="delayDesc" title="推迟原因的具体描述" width="180" />
+
+      <vxe-column field="lastLog" title="最近日志" width="250">
+        <template #default="{ row }">
+          <div
+            v-html="row.lastLog"
+            class="!w-[240px] overflow-hidden text-ellipsis"
+          ></div>
+        </template>
+      </vxe-column>
+
       <vxe-column
         field="endDate"
         title="计划结束时间"
@@ -337,6 +356,7 @@ import {
 import {
   CompletionFormat,
   CompletionFormatTag,
+  DelayReasonOptionsMap,
   PlanTypeNode,
   ProcessTypeTag,
 } from '@planManage/enums'
