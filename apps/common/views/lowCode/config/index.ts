@@ -140,6 +140,11 @@ export const DepartmentSelectConfig = {
   isPrint: true,
 }
 
+// 子表格配置
+export const SubTableConfig = {
+  isLabel: true,
+}
+
 // 组件类型前后端映射
 export const ComponentTypeMapping = {
   input: 'SINGLE_TEXT', // 单行输入框

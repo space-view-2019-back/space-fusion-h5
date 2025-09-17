@@ -61,8 +61,8 @@
           form-type="radio"
           type="radio"
           :options="[
-            { label: '全部', value: 'ALL' },
-            { label: '指定人员', value: 'SPECIFIC' },
+            { label: '全部', value: '1' },
+            { label: '指定人员', value: '2' },
           ]"
           label-position="top"
           :inputFullWidth="true"
@@ -70,7 +70,7 @@
         />
 
         <CustomFormItem
-          v-if="formInfo.permissionType === 'SPECIFIC'"
+          v-if="formInfo.permissionType === '2'"
           v-model="formInfo.userId"
           label="指定发起人员"
           prop="userId"
@@ -92,8 +92,8 @@
           form-type="radio"
           type="radio"
           :options="[
-            { label: '全部OA管理员', value: 'ALL_OA_ADMIN' },
-            { label: '指定OA管理员', value: 'SPECIFIC_OA_ADMIN' },
+            { label: '全部OA管理员', value: '1' },
+            { label: '指定OA管理员', value: '2' },
           ]"
           label-position="top"
           :inputFullWidth="true"
@@ -101,7 +101,7 @@
         />
 
         <CustomFormItem
-          v-if="formInfo.formAdminType === 'SPECIFIC_OA_ADMIN'"
+          v-if="formInfo.formAdminType === '2'"
           v-model="formInfo.formAdminUserId"
           label="指定表单管理员"
           prop="formAdminUserId"

@@ -67,6 +67,8 @@
                     v-if="item.type == 'title'"
                     :title="item.label"
                   />
+
+                  <SubTable v-if="item.type == 'subTable'" :config="item" />
                 </div>
               </template>
             </div>
@@ -115,6 +117,7 @@ import lowCodeAPI from '../../../api/low-code'
 import { useAppStore } from '../../../store'
 import { useLowCode } from '../../../store/modules/lowCode'
 import eventbus from '../../../utils/eventbus'
+import SubTable from './subTable.vue'
 
 const container = ref<HTMLDivElement>()
 const { height } = useElementSize(container)
@@ -419,23 +422,22 @@ const handleSubmit = async () => {
       if (valid) {
         loadLoading.value = true
 
-        const obj: any = {}
-
-        Object.keys(form.value).forEach((key) => {
-          if (typeof form.value[key] === 'object') {
-            obj[key] = JSON.stringify(form.value[key])
-          } else {
-            obj[key] = form.value[key]
-          }
-        })
-
-        if (form.value.id) {
-          await updateFormData(obj)
-        } else {
-          await addFormData(obj)
-        }
-
         try {
+          const obj: any = {}
+
+          Object.keys(form.value).forEach((key) => {
+            if (typeof form.value[key] === 'object') {
+              obj[key] = JSON.stringify(form.value[key])
+            } else {
+              obj[key] = form.value[key]
+            }
+          })
+
+          if (form.value.id) {
+            await updateFormData(obj)
+          } else {
+            await addFormData(obj)
+          }
         } catch (error) {
           console.log('表单保存失败:', error)
         } finally {

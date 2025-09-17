@@ -17,8 +17,8 @@
           <DatePicker
             v-model="formData.endTime"
             type="datetime"
-            format="YYYY-MM-DD HH:mm:ss"
-            value-format="YYYY-MM-DD HH:mm:ss"
+            format="yyyy-MM-dd HH:mm:ss"
+            value-format="yyyy-MM-dd HH:mm:ss"
             placeholder="请选择维护结束时间"
           />
         </FormItem>

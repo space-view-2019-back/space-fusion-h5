@@ -3,7 +3,7 @@
     <!-- 表格标题和操作按钮 -->
     <div class="table-header">
       <div class="table-title">
-        <span class="title-text">表格</span>
+        <span class="title-text">{{ label }}</span>
       </div>
     </div>
 
@@ -34,7 +34,7 @@
                 stroke-linejoin="round"
                 stroke-width="2"
                 d="M12 6v6m0 0v6m0-6h6m-6 0H6"
-              ></path>
+              />
             </svg>
             <span class="drop-zone-text">拖动控件到这里</span>
           </div>
@@ -81,25 +81,101 @@
                   stroke-linejoin="round"
                   stroke-width="2"
                   d="M6 18L18 6M6 6l12 12"
-                ></path>
+                />
               </svg>
             </button>
           </div>
 
           <!-- 组件内容 -->
           <div class="component-content">
-            <div class="component-label">{{ component.label }}</div>
             <div class="component-preview">
-              <!-- 单行输入框 -->
-              <input
+              <div>
+                <CustomFormItem
+                  v-if="!isDateRange(component) || !isMobile"
+                  v-model="component.defaultValue"
+                  v-bind="component.props"
+                  :label="component.label"
+                  :formType="component.type as any"
+                  :userDialogTitle="component.placeholder"
+                  :rightLabel="
+                    component.duration ? component.durationTitle : ''
+                  "
+                  showType="dialog"
+                  :isMobile="isMobile"
+                  :disabled="true"
+                  :required="component.required"
+                  :placeholder="component.placeholder"
+                  :system-id="appStore.systemId"
+                  label-position="top"
+                  :inputFullWidth="true"
+                  class="preview-form-item"
+                  :class="
+                    component.type == 'userSelectSearch'
+                      ? 'user-select-search-item'
+                      : ''
+                  "
+                  :limit="component.props.isLimit ? component.props.limit : ''"
+                />
+
+                <!-- 时间段兼容性 & 支持时长展示 -->
+                <div v-if="isDateRange(component) && isMobile">
+                  <CustomFormItem
+                    v-model="component.defaultValue[0]"
+                    formType="datePicker"
+                    :disabled="true"
+                    :placeholder="component.props.startPlaceholder"
+                    :label="component.label"
+                    label-position="top"
+                    :inputFullWidth="true"
+                    class="preview-form-item"
+                  />
+                  <CustomFormItem
+                    v-model="component.defaultValue[1]"
+                    formType="datePicker"
+                    :disabled="true"
+                    :placeholder="component.props.endPlaceholder"
+                    label-position="top"
+                    :inputFullWidth="true"
+                    class="preview-form-item"
+                  />
+                  <CustomFormItem
+                    v-if="component.duration"
+                    v-model="component.defaultValue[1]"
+                    formType="input"
+                    :disabled="true"
+                    :label="component.durationTitle"
+                    label-position="top"
+                    :inputFullWidth="true"
+                    class="preview-form-item"
+                  />
+                </div>
+              </div>
+
+              <!-- <div v-if="component.componentType === '3'">
+                <CustomFormItem
+                  v-if="component.type !== 'subTable'"
+                  :label="component.label"
+                  label-position="top"
+                  :inputFullWidth="true"
+                  showType="dialog"
+                  :required="component.required"
+                  :placeholder="component.placeholder"
+                  :formType="component.type as any"
+                  :system-id="appStore.systemId"
+                  :is-mobile="isMobile"
+                  :limit="component.props.isLimit ? component.props.limit : ''"
+                />
+              </div> -->
+
+              <!-- <input
                 v-if="component.type === 'input'"
                 type="text"
                 :placeholder="component.placeholder || '请输入'"
                 class="preview-input"
                 disabled
               />
-              
-              <!-- 多行输入框 -->
+
+            
               <textarea
                 v-else-if="component.type === 'textarea'"
                 :placeholder="component.placeholder || '请输入'"
@@ -107,8 +183,8 @@
                 disabled
                 rows="3"
               ></textarea>
-              
-              <!-- 数字输入框 -->
+
+             
               <input
                 v-else-if="component.type === 'inputNumber'"
                 type="number"
@@ -116,25 +192,27 @@
                 class="preview-input"
                 disabled
               />
-              
-              <!-- 下拉选择 -->
+
+          
               <select
                 v-else-if="component.type === 'select'"
                 class="preview-select"
                 disabled
               >
-                <option value="">{{ component.placeholder || '请选择' }}</option>
+                <option value="">
+                  {{ component.placeholder || '请选择' }}
+                </option>
               </select>
-              
-              <!-- 日期选择 -->
+
+           
               <input
                 v-else-if="component.type === 'datePicker'"
                 type="date"
                 class="preview-input"
                 disabled
               />
-              
-              <!-- 复选框 -->
+
+           
               <div
                 v-else-if="component.type === 'checkbox'"
                 class="preview-checkbox"
@@ -148,12 +226,9 @@
                   <span>选项2</span>
                 </label>
               </div>
-              
-              <!-- 单选框 -->
-              <div
-                v-else-if="component.type === 'radio'"
-                class="preview-radio"
-              >
+
+               
+              <div v-else-if="component.type === 'radio'" class="preview-radio">
                 <label class="radio-item">
                   <input type="radio" name="radio" disabled />
                   <span>选项1</span>
@@ -163,14 +238,11 @@
                   <span>选项2</span>
                 </label>
               </div>
-              
-              <!-- 默认显示 -->
-              <div
-                v-else
-                class="preview-placeholder"
-              >
+
+             
+              <div v-else class="preview-placeholder">
                 {{ component.type }} 控件
-              </div>
+              </div> -->
             </div>
           </div>
         </div>
@@ -195,7 +267,7 @@
                 stroke-linejoin="round"
                 stroke-width="2"
                 d="M12 6v6m0 0v6m0-6h6m-6 0H6"
-              ></path>
+              />
             </svg>
             <span class="drop-zone-text">拖拽控件到此处添加到末尾</span>
           </div>
@@ -206,17 +278,15 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, ref } from 'vue'
+import { computed, defineEmits, defineProps, reactive, ref } from 'vue'
 
-// 定义组件类型
-interface TableComponent {
-  id: string
-  type: string
-  label: string
-  placeholder?: string
-  required?: boolean
-  props?: any
-}
+import { ElMessage } from 'element-plus'
+
+import { CustomFormItem } from '../../../../../packages/ui'
+import { useAppStore } from '../../../store'
+
+// 使用 FormComponent 类型作为 TableComponent
+type TableComponent = any
 
 // 拖拽类型枚举
 enum DragType {
@@ -224,8 +294,28 @@ enum DragType {
   TABLE_SORT = 'table-sort',
 }
 
-// 响应式数据
-const tableComponents = ref<TableComponent[]>([])
+const appStore = useAppStore()
+
+// 定义 props
+const props = defineProps<{
+  modelValue?: TableComponent[]
+  label: string
+  isMobile: boolean
+}>()
+
+// 定义 emits
+const emits = defineEmits<{
+  'update:modelValue': [value: TableComponent[]]
+  selectSubTableItem: [component: TableComponent]
+}>()
+
+// 双向绑定的计算属性
+const tableComponents = computed({
+  get: () => props.modelValue || [],
+  set: (value: TableComponent[]) => {
+    emits('update:modelValue', value)
+  },
+})
 const selectedComponent = ref<TableComponent | null>(null)
 const isDragOver = ref(false)
 const draggedComponent = ref<any>(null)
@@ -245,7 +335,7 @@ const generateId = () =>
 const handleTableDragOver = (event: DragEvent) => {
   // 阻止事件冒泡
   event.stopPropagation()
-  
+
   if (event.dataTransfer) {
     event.dataTransfer.dropEffect = 'copy'
   }
@@ -254,7 +344,7 @@ const handleTableDragOver = (event: DragEvent) => {
 const handleTableDragLeave = (event: DragEvent) => {
   // 阻止事件冒泡
   event.stopPropagation()
-  
+
   const rect = (event.currentTarget as HTMLElement).getBoundingClientRect()
   const x = event.clientX
   const y = event.clientY
@@ -271,10 +361,19 @@ const handleGlobalDragEnd = () => {
   console.log('🔄 全局拖拽结束，重置状态')
 }
 
+const isDateRange = (component: any) => {
+  return (
+    component.type == 'datePicker' &&
+    (component.props.type == 'daterange' ||
+      component.props.type == 'datetimerange')
+  )
+}
+
+const stopComponentTypes = ['title', 'subTable']
 const handleTableDrop = (event: DragEvent) => {
   // 阻止事件冒泡，防止上级组件也处理相同事件
   event.stopPropagation()
-  
+
   const target = event.target as HTMLElement
   if (target && target.closest('.drop-zone-tail')) {
     console.log('🚫 拖拽事件被尾部区域处理，跳过表格处理')
@@ -292,6 +391,14 @@ const handleTableDrop = (event: DragEvent) => {
     if (dragType === DragType.COMPONENT_LIBRARY && componentData) {
       try {
         const component = JSON.parse(componentData)
+        if (stopComponentTypes.includes(component.type)) {
+          return ElMessage.warning('该组件不能添加到子表格中')
+        }
+        if (component.type === 'input' && component.defaultProps.isInfo) {
+          return ElMessage.warning('该组件不能添加到子表格中')
+        }
+        console.log(component, '------component--------')
+
         const newComponent: TableComponent = {
           id: generateId(),
           type: component.type,
@@ -308,7 +415,9 @@ const handleTableDrop = (event: DragEvent) => {
           insertIndex = tableComponents.value.length
         }
 
-        tableComponents.value.splice(insertIndex, 0, newComponent)
+        const newComponents = [...tableComponents.value]
+        newComponents.splice(insertIndex, 0, newComponent)
+        tableComponents.value = newComponents
         selectedComponent.value = newComponent
         dragState.dragIndex = -1
         dragState.overIndex = -1
@@ -340,7 +449,7 @@ const onDragOver = (e: DragEvent, index: number) => {
 
   // 检查拖拽类型
   const dragType = e.dataTransfer?.getData('dragType')
-  
+
   if (dragType === DragType.COMPONENT_LIBRARY) {
     // 从控件库拖拽到表格区域
     dragState.overIndex = index
@@ -357,7 +466,14 @@ const onDragOver = (e: DragEvent, index: number) => {
       e.dataTransfer.dropEffect = 'move'
       e.dataTransfer.effectAllowed = 'move'
     }
-    console.log('🔄 表格排序拖拽悬停，索引:', index, '拖拽索引:', dragState.dragIndex, '悬停索引:', dragState.overIndex)
+    console.log(
+      '🔄 表格排序拖拽悬停，索引:',
+      index,
+      '拖拽索引:',
+      dragState.dragIndex,
+      '悬停索引:',
+      dragState.overIndex
+    )
   }
 }
 
@@ -368,9 +484,9 @@ const onDrop = (e: DragEvent, dropIndex: number) => {
   e.preventDefault()
   // 阻止事件冒泡
   e.stopPropagation()
-  
+
   const dragType = e.dataTransfer?.getData('dragType')
-  
+
   if (dragType === DragType.COMPONENT_LIBRARY) {
     // 从控件库拖拽到表格区域
     const componentData = e.dataTransfer?.getData('componentData')
@@ -387,12 +503,16 @@ const onDrop = (e: DragEvent, dropIndex: number) => {
         }
 
         // 插入到指定位置
-        tableComponents.value.splice(dropIndex, 0, newComponent)
+        const newComponents = [...tableComponents.value]
+        newComponents.splice(dropIndex, 0, newComponent)
+        tableComponents.value = newComponents
         selectedComponent.value = newComponent
         dragState.overIndex = -1
         isDragOver.value = false
-        
-        console.log(`🎯 新组件已插入到表格位置 ${dropIndex}，当前共 ${tableComponents.value.length} 个组件`)
+
+        console.log(
+          `🎯 新组件已插入到表格位置 ${dropIndex}，当前共 ${tableComponents.value.length} 个组件`
+        )
       } catch (error) {
         console.error('解析组件数据失败:', error)
       }
@@ -474,11 +594,11 @@ const handleTailDrop = (event: DragEvent) => {
           props: { ...component.defaultProps },
         }
 
-        tableComponents.value.push(newComponent)
+        tableComponents.value = [...tableComponents.value, newComponent]
         selectedComponent.value = newComponent
         dragState.dragIndex = -1
         dragState.overIndex = -1
-        
+
         console.log(
           `🎯 新组件已添加到末尾，当前共 ${tableComponents.value.length} 个组件`
         )
@@ -492,14 +612,17 @@ const handleTailDrop = (event: DragEvent) => {
 // 组件操作
 const selectComponent = (component: TableComponent) => {
   selectedComponent.value = component
-  console.log('选中组件:', component)
+  console.log('选中组件:', selectedComponent.value)
+  emits('selectSubTableItem', selectedComponent.value)
 }
 
 const removeComponent = (index: number) => {
   if (selectedComponent.value?.id === tableComponents.value[index].id) {
     selectedComponent.value = null
   }
-  tableComponents.value.splice(index, 1)
+  const newComponents = [...tableComponents.value]
+  newComponents.splice(index, 1)
+  tableComponents.value = newComponents
   console.log('删除组件，索引:', index)
 }
 
@@ -513,7 +636,7 @@ const addComponent = () => {
     required: false,
     props: {},
   }
-  tableComponents.value.push(newComponent)
+  tableComponents.value = [...tableComponents.value, newComponent]
   selectedComponent.value = newComponent
 }
 
@@ -529,7 +652,6 @@ const deleteTable = () => {
 
 // 暴露方法供父组件使用
 defineExpose({
-  tableComponents,
   selectedComponent,
   clearTable: () => {
     tableComponents.value = []
@@ -720,9 +842,9 @@ defineExpose({
       pointer-events: none !important;
       cursor: default !important;
       user-select: none !important;
-      
-      input[type="checkbox"],
-      input[type="radio"] {
+
+      input[type='checkbox'],
+      input[type='radio'] {
         pointer-events: none !important;
         cursor: default !important;
       }
@@ -918,7 +1040,7 @@ defineExpose({
   font-size: 14px;
   color: var(--text-regular);
 
-  input[type="checkbox"] {
+  input[type='checkbox'] {
     width: 16px;
     height: 16px;
     cursor: default;
@@ -940,7 +1062,7 @@ defineExpose({
   font-size: 14px;
   color: var(--text-regular);
 
-  input[type="radio"] {
+  input[type='radio'] {
     width: 16px;
     height: 16px;
     cursor: default;
