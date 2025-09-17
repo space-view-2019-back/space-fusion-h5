@@ -1,11 +1,4 @@
 import * as DD from 'dingtalk-jsapi'
-import dayjs from 'dayjs'
-import { debounce } from 'lodash-es'
-
-import { nextTick, onBeforeUnmount, ref, watch } from 'vue'
-
-import { ElLoading, ElMessage } from 'element-plus'
-
 import {
   cancelMeetingApi,
   excelExportApi,
@@ -14,6 +7,12 @@ import {
 } from '@oa/api/space-cloud-office-platform/managementMeetings'
 import { useAppStore, useMeetingSystemStore } from '@oa/store'
 import eventbus from '@oa/utils/eventbus'
+import dayjs from 'dayjs'
+import { debounce } from 'lodash-es'
+
+import { nextTick, onBeforeUnmount, ref, watch } from 'vue'
+
+import { ElLoading, ElMessage } from 'element-plus'
 
 const MSStore = useMeetingSystemStore()
 const appStore = useAppStore()
@@ -113,7 +112,8 @@ export const useSearchConference = () => {
     }
 
     const query = {
-      subject: searchData.value.topic,
+      topic: searchData.value.topic,
+      subject: searchData.value.subject,
       startTime: searchData.value.startTime,
       endTime: searchData.value.endTime,
       status: searchData.value.status,

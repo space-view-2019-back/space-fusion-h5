@@ -5,22 +5,6 @@
       v-auto-animate
     >
       <div class="flex flex-wrap items-center gap-4" v-if="!isExpand">
-        <FormLabel
-          v-if="appStore.isMobile"
-          label="会议主题"
-          pickerLabelClass="w-full"
-          :pickerLabelTextClass="appStore.isMobile ? 'w-[100px]' : ''"
-        >
-          <Input
-            v-model="form.topic"
-            class="mr-[10px]"
-            :class="{ '!mr-0 !w-full': appStore.isMobile }"
-            clearable
-            style="width: 220px"
-            placeholder="请输入"
-          />
-        </FormLabel>
-
         <FormLabel v-if="!appStore.isMobile" label="开始时间">
           <DatePicker
             v-if="!appStore.isMobile"
@@ -95,6 +79,14 @@
             :class="{ '!mr-0 !w-full': appStore.isMobile }"
             :options="MSStore.meetingRoomListOptions"
           />
+        </FormLabel>
+
+        <FormLabel
+          label="会议名称"
+          :pickerLabelClass="appStore.isMobile ? 'w-full' : ''"
+          :pickerLabelTextClass="appStore.isMobile ? 'w-[100px]' : ''"
+        >
+          <Input v-model="form.subject" placeholder="请输入" clearable />
         </FormLabel>
 
         <FormLabel
@@ -265,6 +257,9 @@
 
 <script setup lang="ts">
 import { ArrowDownBold, Search } from '@element-plus/icons-vue'
+import { useAppStore } from '@oa/store'
+import { useMeetingSystemStore } from '@oa/store/modules/meetingSystem'
+import eventbus from '@oa/utils/eventbus'
 import dayjs from 'dayjs'
 
 import { onBeforeMount, onMounted, ref, watch } from 'vue'
@@ -283,10 +278,6 @@ import {
   TreeSelect,
   UserSelectSearch,
 } from '@monorepo/ui'
-
-import { useAppStore } from '@oa/store'
-import { useMeetingSystemStore } from '@oa/store/modules/meetingSystem'
-import eventbus from '@oa/utils/eventbus'
 
 const MSStore = useMeetingSystemStore()
 const appStore = useAppStore()
@@ -312,6 +303,7 @@ const form = ref({
   startTime: dayjs().format('YYYY-MM-DD'),
   endTime: dayjs().add(1, 'month').format('YYYY-MM-DD'),
   topic: '',
+  subject: '',
   meetingJoinUserIdsList: [],
   statusShowEnums: ['0', '1', '30', '201', '202', '203'],
   chargeDeptId: '',
