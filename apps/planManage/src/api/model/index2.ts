@@ -59,7 +59,7 @@ export function getModelListApi(data: GetModelListApiData) {
  */
 export function removeModelApi(id: string | number) {
   return request.postJson(
-    `/space-fusion-production-planning/model/remove?id=${id}`,
+    `/space-fusion-production-planning/model/remove?modelId=${id}`,
     {}
   )
 }
