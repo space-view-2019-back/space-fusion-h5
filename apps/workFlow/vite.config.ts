@@ -47,7 +47,9 @@ export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
         '@monorepo/svgIcon': resolve(__dirname, '../../packages/svgIcon'),
         '@common': resolve(__dirname, '../common'),
         '@workFlow': resolve(__dirname, 'src'),
+        '@planManage': resolve(__dirname, '../planManage/src'),
         '@oa': resolve(__dirname, '../oa/src'),
+        '@satManager': resolve(__dirname, '../satManager/src'),
       },
     },
     server: {
