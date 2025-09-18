@@ -28,7 +28,8 @@
       "@oa/*": ["../oa/src/*"],
       "@workFlow/*": ["../workFlow/src/*"],
       "@planManage/*": ["../planManage/src/*"],
-      "@common/*": ["../common/*"]
+      "@common/*": ["../common/*"],
+      "@satManager/*": ["./src/*"]
     },
     "types": [
       "../../packages/ui/global.d.ts",
