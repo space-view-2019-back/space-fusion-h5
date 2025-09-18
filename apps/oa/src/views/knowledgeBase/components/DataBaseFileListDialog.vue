@@ -89,6 +89,18 @@
 
 <script setup lang="ts">
 import {
+  deleteRegDatasetFile,
+  downloadRegDatasetFile,
+  getRegDatasetFileList,
+  parseRegDatasetFile,
+  updateRegDatasetFileName,
+} from '@oa/api/reg-dataset'
+import { deleteFolderApi } from '@oa/api/reg-dataset/folderFiler'
+import { Doc } from '@oa/api/reg-dataset/types'
+import { useAppStore } from '@oa/store'
+import eventbus from '@oa/utils/eventbus'
+
+import {
   computed,
   defineEmits,
   onBeforeUnmount,
@@ -107,18 +119,6 @@ import {
   Input,
 } from '@monorepo/ui'
 import { BaseDialog } from '@monorepo/ui'
-
-import {
-  deleteRegDatasetFile,
-  downloadRegDatasetFile,
-  getRegDatasetFileList,
-  parseRegDatasetFile,
-  updateRegDatasetFileName,
-} from '@/api/reg-dataset'
-import { deleteFolderApi } from '@/api/reg-dataset/folderFiler'
-import { Doc } from '@/api/reg-dataset/types'
-import { useAppStore } from '@/store'
-import eventbus from '@/utils/eventbus'
 
 import Preview from '../../documentManage/components/Preview.vue'
 import { getIcon } from '../utils'
