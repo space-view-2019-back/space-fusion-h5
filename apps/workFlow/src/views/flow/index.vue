@@ -1,20 +1,24 @@
 <template>
   <div class="relative h-full w-full overflow-hidden" v-loading="pageLoading">
     <!-- 首页 -->
-    <FlowHome v-if="isFlowHome" />
+    <template v-if="isFlowHome">
+      <FlowHome />
+    </template>
 
-    <!-- 流程图页：分支结构 -->
-    <div class="flow-main" v-if="!isFlowHome">
-      <FlowDrawer />
-      <ScalableFlowchart />
-    </div>
+    <template v-else>
+      <!-- 流程图页：分支结构 -->
+      <div class="flow-main">
+        <FlowDrawer />
+        <ScalableFlowchart />
+      </div>
+      <!-- 流程图页：功能按钮和辅助信息 -->
+      <FlowTools @go-flow-home="goFlowHome" />
+      <!-- 关联流程的流程列表对话框 -->
+      <JoinFlowNodeDialog />
+    </template>
 
-    <!-- 流程图页：功能按钮和辅助信息 -->
-    <FlowTools v-if="!isFlowHome" @go-flow-home="goFlowHome" />
     <!-- 创建流程对话框 -->
     <CreateFlowDialog />
-    <!-- 关联流程的流程列表对话框 -->
-    <JoinFlowNodeDialog />
   </div>
 </template>
 

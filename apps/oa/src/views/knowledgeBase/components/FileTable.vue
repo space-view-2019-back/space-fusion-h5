@@ -236,7 +236,6 @@
                 color="var(--icon-primary)"
               />
             </Button>
-            <!--
             <Button
               v-if="row.type === 'file'"
               type="info"
@@ -250,8 +249,7 @@
                 size="14"
                 color="var(--icon-primary)"
               />
-            </Button> -->
-
+            </Button>
             <Button
               v-if="dataBase.canEdit"
               type="info"

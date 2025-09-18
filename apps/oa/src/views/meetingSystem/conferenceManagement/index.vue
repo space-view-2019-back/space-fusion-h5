@@ -10,14 +10,13 @@
 
 <script setup lang="ts">
 import { getUserSelectList } from '@common/api/sat-basic/UserModel'
-
-import { onBeforeMount } from 'vue'
-
 import { listMeetingDeviceConfigApi } from '@oa/api/space-cloud-office-platform/meetingCommom'
 import { listPageApi } from '@oa/api/space-cloud-office-platform/meetingRoom'
 import { useMeetingSystemStore } from '@oa/store/modules/meetingSystem'
 // import ConferenceRoomItemList from '@oa/views/meetingSystem/conferenceRoomManagement/components/ConferenceRoomItemList.vue'
 import ConferenceRoomItemList from '@oa/views/meetingSystem/conferenceManagement/components/ConferenceRoomItemList.vue'
+
+import { onBeforeMount } from 'vue'
 
 import ConferenceTable from './components/ConferenceTable.vue'
 import InitiateConference from './components/InitiateConference.vue'

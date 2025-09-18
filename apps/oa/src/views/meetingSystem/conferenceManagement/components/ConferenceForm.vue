@@ -679,6 +679,27 @@
 
 <script setup lang="ts">
 import { selectUserListRES } from '@common/api/sat-basic/types/UserModelTypes'
+import { joinUserConflictApi } from '@oa/api/space-cloud-office-platform/managementMeetings/index'
+import {
+  DoubleStreamType,
+  SaveMeetingData,
+  UnionDebugType,
+} from '@oa/api/space-cloud-office-platform/managementMeetings/types'
+import {
+  listMeetingDeviceConfigApi,
+  MeetingDeviceConfig,
+} from '@oa/api/space-cloud-office-platform/meetingCommom'
+import type { GetTemplateConfigRES } from '@oa/api/space-cloud-office-platform/types/documentManageModel'
+import { MeetingRoomItemTransform } from '@oa/api/space-cloud-office-platform/types/meetingRoomType'
+import {
+  DoubleStreamTypeEnum,
+  UnionDebugTypeEnum,
+  WarnWaysEnum,
+} from '@oa/api/space-cloud-office-platform/types/meetingRoomType'
+import { useAppStore } from '@oa/store'
+import { useMeetingSystemStore } from '@oa/store/modules/meetingSystem'
+import eventbus from '@oa/utils/eventbus'
+import ConferenceRoomItem from '@oa/views/meetingSystem/conferenceRoomManagement/components/ConferenceRoomItem.vue'
 import { uniqBy } from 'lodash-es'
 
 import { computed, onBeforeUnmount, ref, shallowRef, toRaw, watch } from 'vue'
@@ -701,28 +722,6 @@ import {
   TreeSelect,
 } from '@monorepo/ui'
 import { findCascadePaths } from '@monorepo/utils'
-
-import { joinUserConflictApi } from '@oa/api/space-cloud-office-platform/managementMeetings/index'
-import {
-  DoubleStreamType,
-  SaveMeetingData,
-  UnionDebugType,
-} from '@oa/api/space-cloud-office-platform/managementMeetings/types'
-import {
-  listMeetingDeviceConfigApi,
-  MeetingDeviceConfig,
-} from '@oa/api/space-cloud-office-platform/meetingCommom'
-import type { GetTemplateConfigRES } from '@oa/api/space-cloud-office-platform/types/documentManageModel'
-import { MeetingRoomItemTransform } from '@oa/api/space-cloud-office-platform/types/meetingRoomType'
-import {
-  DoubleStreamTypeEnum,
-  UnionDebugTypeEnum,
-  WarnWaysEnum,
-} from '@oa/api/space-cloud-office-platform/types/meetingRoomType'
-import { useAppStore } from '@oa/store'
-import { useMeetingSystemStore } from '@oa/store/modules/meetingSystem'
-import eventbus from '@oa/utils/eventbus'
-import ConferenceRoomItem from '@oa/views/meetingSystem/conferenceRoomManagement/components/ConferenceRoomItem.vue'
 
 import { NodeType, WarnWaysMap } from '../enum/index'
 import { getStatusTagType } from '../hooks'
@@ -771,9 +770,7 @@ const rules: any = {
     doubleStreamType: [{ required: true, message: '请选择双流情况' }],
     roomCount: [{ required: true, message: '请输入会议室数量' }],
     szRoomInfo: [{ required: true, message: '请输入深圳会议室地点及名称' }],
-    counterpartRoomInfo: [
-      { required: true, message: '请输入对方会议室地点及名称' },
-    ],
+    counterpartRoomInfo: [{ required: false, message: '' }],
     deviceConnection: [{ required: true, message: '请选择是否连参会人员设备' }],
     participantNumber: [{ required: true, message: '请输入参会人数' }],
     needDeskSign: [{ required: true, message: '请选择是否需要桌签' }],

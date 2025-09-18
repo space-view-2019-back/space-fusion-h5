@@ -44,7 +44,7 @@
         </div>
 
         <!-- 表格 -->
-        <div class="mt-[30px] h-[calc(100%-100px)] text-(-text-primary)">
+        <div class="text-(-text-primary) mt-[30px] h-[calc(100%-100px)]">
           <FileTable
             :dataBase="dataBase"
             :name="name"
@@ -114,11 +114,11 @@ import {
   getRegDatasetFileList,
   parseRegDatasetFile,
   updateRegDatasetFileName,
-} from '@oa/api/reg-dataset'
-import { deleteFolderApi } from '@oa/api/reg-dataset/folderFiler'
-import { Doc } from '@oa/api/reg-dataset/types'
-import { useAppStore } from '@oa/store'
-import eventbus from '@oa/utils/eventbus'
+} from '@/api/reg-dataset'
+import { deleteFolderApi } from '@/api/reg-dataset/folderFiler'
+import { Doc } from '@/api/reg-dataset/types'
+import { useAppStore } from '@/store'
+import eventbus from '@/utils/eventbus'
 
 import Preview from '../../documentManage/components/Preview.vue'
 import { getIcon } from '../utils'

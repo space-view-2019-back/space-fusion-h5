@@ -106,3 +106,24 @@ export function recursiveTree(
     }
   }
 }
+
+/**
+ * 根据callback,递归tree，获取node
+ */
+export const findNodeFromTree = (
+  tree: any[],
+  callback: (node: any) => boolean
+) => {
+  const stack = [...tree]
+
+  while (stack.length) {
+    const node = stack.pop()
+    if (callback(node)) {
+      return node // 找到立即返回
+    }
+    if (node?.children?.length) {
+      stack.push(...node.children) // 将子节点压入栈
+    }
+  }
+  return null // 未找到
+}

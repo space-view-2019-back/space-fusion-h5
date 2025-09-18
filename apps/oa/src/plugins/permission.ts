@@ -1,4 +1,6 @@
 import * as DD from 'dingtalk-jsapi'
+import router from '@oa/router'
+import { useAppStore, usePermissionStore, useUserStore } from '@oa/store'
 
 import {
   NavigationGuardNext,
@@ -15,9 +17,6 @@ import {
 } from '@monorepo/auth'
 import { getToken } from '@monorepo/auth'
 import { isMobileDevice, NProgress } from '@monorepo/utils'
-
-import router from '@oa/router'
-import { useAppStore, usePermissionStore, useUserStore } from '@oa/store'
 
 // 动态参数独特的获取方式
 const dynamicsPaths = ['/exam/', '/kpiAssess/', '/trainingCenter/']
