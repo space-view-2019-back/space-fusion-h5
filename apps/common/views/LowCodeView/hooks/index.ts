@@ -86,201 +86,394 @@ export const useTable = () => {
   const searchForm = ref<any>({})
   const advancedConditions = ref<any[]>([])
 
+  /**
+   * 处理列配置，根据控件类型设置特定的列配置
+   */
+  const processColumnConfig = (
+    columnConfig: any,
+    controlType: string,
+    controlConfig: any,
+    isSubTable: boolean = false,
+    field?: string
+  ) => {
+    // 根据控件类型设置特定的列配置
+    switch (controlType) {
+      case 'SINGLE_TEXT':
+      case 'input':
+        columnConfig.minWidth = 160
+
+        columnConfig.slots = {
+          default: (data: any) => {
+            return data.row[data.column.field] || '-'
+          },
+        }
+        break
+      case 'MULTI_TEXT':
+      case 'textarea':
+        columnConfig.minWidth = 200
+        columnConfig.showOverflow = 'tooltip'
+        break
+      case 'NUMBER':
+      case 'inputNumber':
+        columnConfig.minWidth = 120
+
+        // 如果有数字配置，设置格式化
+        if (controlConfig.numberConfig) {
+          const { decimalDigits = 2 } = controlConfig.numberConfig
+          columnConfig.formatter = ({ cellValue }: any) => {
+            if (cellValue === null || cellValue === undefined) return ''
+            return Number(cellValue).toFixed(decimalDigits)
+          }
+        }
+        break
+      case 'DATE':
+      case 'datePicker':
+        columnConfig.minWidth = 140
+        columnConfig.formatter = ({ cellValue }: any) => {
+          if (!cellValue) return ''
+          return new Date(cellValue).toLocaleDateString('zh-CN')
+        }
+        break
+      case 'DATE_RANGE':
+      case 'daterange':
+        columnConfig.minWidth = 200
+        columnConfig.formatter = ({ cellValue }: any) => {
+          if (!cellValue) return ''
+          try {
+            const range = JSON.parse(cellValue)
+            if (Array.isArray(range) && range.length === 2) {
+              return `${new Date(range[0]).toLocaleDateString('zh-CN')} - ${new Date(range[1]).toLocaleDateString('zh-CN')}`
+            }
+          } catch (e) {
+            return cellValue
+          }
+          return cellValue
+        }
+        break
+      case 'radio':
+        columnConfig.minWidth = 120
+        columnConfig.formatter = ({ cellValue }: any) => {
+          if (!cellValue) return ''
+          return (
+            controlConfig.props.options.find(
+              (opt: any) => opt.value === cellValue
+            )?.label || cellValue
+          )
+        }
+        break
+
+      case 'select':
+        columnConfig.minWidth = 120
+        // 如果有选项配置，显示选项标签而不是值
+        if (
+          controlConfig?.props?.options &&
+          Array.isArray(controlConfig.props.options)
+        ) {
+          columnConfig.formatter = ({ cellValue }: any) => {
+            if (!cellValue) return '-'
+
+            const option = controlConfig.props.options.find(
+              (opt: any) => opt.value === cellValue
+            )
+            return option ? option.label : cellValue
+          }
+        }
+        break
+      case 'CHECKBOX':
+      case 'checkbox':
+        columnConfig.minWidth = 150
+        columnConfig.formatter = ({ cellValue }: any) => {
+          if (!cellValue) return ''
+          try {
+            const values = Array.isArray(cellValue)
+              ? cellValue
+              : JSON.parse(cellValue)
+            if (controlConfig.options && Array.isArray(controlConfig.options)) {
+              return values
+                .map((val: any) => {
+                  const option = controlConfig.options.find(
+                    (opt: any) => opt.value === val
+                  )
+                  return option ? option.label : val
+                })
+                .join(', ')
+            }
+            return Array.isArray(values) ? values.join(', ') : cellValue
+          } catch (e) {
+            return cellValue
+          }
+        }
+        break
+      case 'CONTACT_PERSON':
+      case 'RESPONSIBLE_PERSON':
+      case 'userSelectSearch':
+        columnConfig.minWidth = 120
+        // 使用用户昵称映射显示
+        columnConfig.formatter = ({ cellValue }: any) => {
+          if (!cellValue) return ''
+          return lowCode.userNicknameMap[cellValue] || cellValue
+        }
+        break
+      case 'DEPARTMENT':
+        columnConfig.minWidth = 120
+        break
+      case 'IMAGE':
+      case 'uploadImage':
+        columnConfig.minWidth = 100
+        columnConfig.align = 'center'
+        columnConfig.slots = { default: 'image' }
+        break
+      case 'ATTACHMENT':
+      case 'uploadFile':
+        columnConfig.minWidth = 120
+        columnConfig.formatter = ({ cellValue }: any) => {
+          if (!cellValue) return ''
+          try {
+            const files = JSON.parse(cellValue)
+            return Array.isArray(files) ? `${files.length}个文件` : '1个文件'
+          } catch (e) {
+            return '1个文件'
+          }
+        }
+        break
+      case 'DESCRIPTION':
+      case 'title':
+        columnConfig.minWidth = 200
+        columnConfig.showOverflow = 'tooltip'
+        break
+      case 'TABLE':
+      case 'subTable':
+        columnConfig.minWidth = 150
+        columnConfig.formatter = ({ cellValue }: any) => {
+          if (!cellValue) return ''
+          try {
+            const tableData = JSON.parse(cellValue)
+            return Array.isArray(tableData)
+              ? `${tableData.length}行数据`
+              : '表格数据'
+          } catch (e) {
+            return '表格数据'
+          }
+        }
+        break
+      default:
+        columnConfig.minWidth = 120
+    }
+
+    // 为主表字段添加行合并逻辑 - 使用mergeCells配置
+    if (!isSubTable && field) {
+      // 标记这个字段需要行合并
+      columnConfig.mergeCells = true
+    }
+
+    return columnConfig
+  }
+
+  // 计算主表字段的合并单元格
+  const calculateMergeCells = () => {
+    const merges: any[] = []
+    const data = tableData.value
+
+    if (data.length === 0) return merges
+
+    // 获取主表字段
+    const mainTableFields =
+      lowCode.formDetail?.formConfig.controlConfigs.filter(
+        (item: any) => item.visible && item.controlType !== 'TABLE'
+      ) || []
+
+    // 选择第一个主表字段作为合并基准
+    const mergeField = mainTableFields[0]
+    if (!mergeField) return merges
+
+    const fieldName =
+      mergeField.controlConfig?.fieldName ||
+      mergeField.controlConfig?.field ||
+      mergeField.fieldName
+    if (!fieldName) return merges
+
+    let currentValue = data[0]?.[fieldName]
+    let startRow = 0
+
+    for (let i = 1; i <= data.length; i++) {
+      const nextValue = data[i]?.[fieldName]
+
+      // 如果值不同或者是最后一行，进行合并
+      if (i === data.length || nextValue !== currentValue) {
+        const rowCount = i - startRow
+        if (rowCount > 1) {
+          // 为所有主表字段添加合并配置
+          mainTableFields.forEach((field: any, fieldIndex: number) => {
+            const fName =
+              field.controlConfig?.fieldName ||
+              field.controlConfig?.field ||
+              field.fieldName
+            if (fName) {
+              merges.push({
+                row: startRow,
+                col: fieldIndex,
+                rowspan: rowCount,
+                colspan: 1,
+              })
+            }
+          })
+
+          // 计算操作列的索引位置
+          const subTableConfigs =
+            lowCode.formDetail?.formConfig.controlConfigs?.filter(
+              (item: any) => item.controlType === 'TABLE'
+            ) || []
+
+          let subTableColumnCount = 0
+          subTableConfigs.forEach((table: any) => {
+            const visibleControls =
+              table.tableConfig.controls?.filter((item: any) => item.visible) ||
+              []
+            subTableColumnCount += visibleControls.length
+          })
+
+          const operationColumnIndex =
+            mainTableFields.length + subTableColumnCount
+
+          // 为操作列添加合并配置
+          merges.push({
+            row: startRow,
+            col: operationColumnIndex,
+            rowspan: rowCount,
+            colspan: 1,
+          })
+        }
+
+        if (i < data.length) {
+          currentValue = nextValue
+          startRow = i
+        }
+      }
+    }
+
+    return merges
+  }
+
   const createTable = computed(() => {
     const controlConfigs =
       lowCode.formDetail?.formConfig.controlConfigs.filter(
         (item: any) => item.visible
       ) || []
 
-    // 生成表格列配置
-    const columns = controlConfigs
-      .map((item: any) => {
-        const controlConfig = item.controlConfig || item
-        const fieldName = controlConfig.fieldName || controlConfig.field
-        const label = controlConfig.label
-        const controlType = controlConfig.controlType || controlConfig.type
-
-        // 基础列配置
-        const columnConfig: any = {
-          field: fieldName,
-          title: label,
-          minWidth: 120,
-          align: 'center' as const,
-          showOverflow: true,
-        }
-
-        // 根据控件类型设置特定的列配置
-        switch (controlType) {
-          case 'SINGLE_TEXT':
-          case 'input':
-            columnConfig.minWidth = 160
-            break
-          case 'MULTI_TEXT':
-          case 'textarea':
-            columnConfig.minWidth = 200
-            columnConfig.showOverflow = 'tooltip'
-            break
-          case 'NUMBER':
-          case 'inputNumber':
-            columnConfig.minWidth = 120
-
-            // 如果有数字配置，设置格式化
-            if (controlConfig.numberConfig) {
-              const { decimalDigits = 2 } = controlConfig.numberConfig
-              columnConfig.formatter = ({ cellValue }: any) => {
-                if (cellValue === null || cellValue === undefined) return ''
-                return Number(cellValue).toFixed(decimalDigits)
-              }
+    // 获取子表配置
+    const subTableConfigs =
+      lowCode.formDetail?.formConfig.controlConfigs?.filter(
+        (item: any) => item.controlType == 'TABLE'
+      ) || []
+    const subTableControls = subTableConfigs
+      .map((table: any) => {
+        return table.tableConfig.controls
+          .filter((item: any) => item.visible)
+          .map((item: any) => {
+            return {
+              ...item,
+              tableName: table.tableConfig.tableName,
+              tableLabel: table.tableConfig.tableLabel,
+              isSubTable: true,
             }
-            break
-          case 'DATE':
-          case 'datePicker':
-            columnConfig.minWidth = 140
-            columnConfig.formatter = ({ cellValue }: any) => {
-              if (!cellValue) return ''
-              return new Date(cellValue).toLocaleDateString('zh-CN')
-            }
-            break
-          case 'DATE_RANGE':
-          case 'daterange':
-            columnConfig.minWidth = 200
-            columnConfig.formatter = ({ cellValue }: any) => {
-              if (!cellValue) return ''
-              try {
-                const range = JSON.parse(cellValue)
-                if (Array.isArray(range) && range.length === 2) {
-                  return `${new Date(range[0]).toLocaleDateString('zh-CN')} - ${new Date(range[1]).toLocaleDateString('zh-CN')}`
-                }
-              } catch (e) {
-                return cellValue
-              }
-              return cellValue
-            }
-            break
-          case 'radio':
-            columnConfig.minWidth = 120
-            columnConfig.formatter = ({ cellValue }: any) => {
-              if (!cellValue) return ''
-              return (
-                controlConfig.props.options.find(
-                  (opt: any) => opt.value === cellValue
-                )?.label || cellValue
-              )
-            }
-            break
-
-          case 'select':
-            columnConfig.minWidth = 120
-            // 如果有选项配置，显示选项标签而不是值
-            if (controlConfig.options && Array.isArray(controlConfig.options)) {
-              columnConfig.formatter = ({ cellValue }: any) => {
-                if (!cellValue) return ''
-                const option = controlConfig.options.find(
-                  (opt: any) => opt.value === cellValue
-                )
-                return option ? option.label : cellValue
-              }
-            }
-            break
-          case 'CHECKBOX':
-          case 'checkbox':
-            columnConfig.minWidth = 150
-            columnConfig.formatter = ({ cellValue }: any) => {
-              if (!cellValue) return ''
-              try {
-                const values = Array.isArray(cellValue)
-                  ? cellValue
-                  : JSON.parse(cellValue)
-                if (
-                  controlConfig.options &&
-                  Array.isArray(controlConfig.options)
-                ) {
-                  return values
-                    .map((val: any) => {
-                      const option = controlConfig.options.find(
-                        (opt: any) => opt.value === val
-                      )
-                      return option ? option.label : val
-                    })
-                    .join(', ')
-                }
-                return Array.isArray(values) ? values.join(', ') : cellValue
-              } catch (e) {
-                return cellValue
-              }
-            }
-            break
-          case 'CONTACT_PERSON':
-          case 'RESPONSIBLE_PERSON':
-          case 'userSelectSearch':
-            columnConfig.minWidth = 120
-            // 使用用户昵称映射显示
-            columnConfig.formatter = ({ cellValue }: any) => {
-              if (!cellValue) return ''
-              return lowCode.userNicknameMap[cellValue] || cellValue
-            }
-            break
-          case 'DEPARTMENT':
-            columnConfig.minWidth = 120
-            break
-          case 'IMAGE':
-          case 'uploadImage':
-            columnConfig.minWidth = 100
-            columnConfig.align = 'center'
-            columnConfig.slots = { default: 'image' }
-            break
-          case 'ATTACHMENT':
-          case 'uploadFile':
-            columnConfig.minWidth = 120
-            columnConfig.formatter = ({ cellValue }: any) => {
-              if (!cellValue) return ''
-              try {
-                const files = JSON.parse(cellValue)
-                return Array.isArray(files)
-                  ? `${files.length}个文件`
-                  : '1个文件'
-              } catch (e) {
-                return '1个文件'
-              }
-            }
-            break
-          case 'DESCRIPTION':
-          case 'title':
-            columnConfig.minWidth = 200
-            columnConfig.showOverflow = 'tooltip'
-            break
-          case 'TABLE':
-          case 'subTable':
-            columnConfig.minWidth = 150
-            columnConfig.formatter = ({ cellValue }: any) => {
-              if (!cellValue) return ''
-              try {
-                const tableData = JSON.parse(cellValue)
-                return Array.isArray(tableData)
-                  ? `${tableData.length}行数据`
-                  : '表格数据'
-              } catch (e) {
-                return '表格数据'
-              }
-            }
-            break
-          default:
-            columnConfig.minWidth = 120
-        }
-
-        return columnConfig
-        // 操作列
+          })
       })
-      .concat([
-        {
-          field: 'operate',
-          title: '操作',
-          minWidth: 120,
-          align: 'center' as const,
-          showOverflow: true,
-          slots: { default: 'operate' },
+      .flat()
+
+    // 分离主表字段和子表字段
+    const mainTableFields = controlConfigs
+    const subTableFields = subTableControls
+
+    // 处理主表字段
+    const mainTableColumns = mainTableFields.map((item: any) => {
+      const controlConfig = item.controlConfig || item
+      const fieldName =
+        controlConfig.fieldName || controlConfig.field || item.fieldName
+      const label = controlConfig.label
+      const controlType = controlConfig.type
+
+      // 基础列配置
+      const columnConfig: any = {
+        field: fieldName,
+        title: label,
+        minWidth: 120,
+        align: 'center' as const,
+        showOverflow: true,
+        params: {
+          isSubTable: false,
+          tableName: null,
         },
-      ])
+      }
+
+      return processColumnConfig(
+        columnConfig,
+        controlType,
+        controlConfig,
+        false,
+        fieldName
+      )
+    })
+
+    // 处理子表字段 - 按tableLabel分组
+    const subTableGroups = subTableFields.reduce((groups: any, item: any) => {
+      const tableLabel = item.tableLabel
+      if (!groups[tableLabel]) {
+        groups[tableLabel] = []
+      }
+      groups[tableLabel].push(item)
+      return groups
+    }, {})
+
+    // 为每个子表组创建多级表头
+    const subTableColumns = Object.entries(subTableGroups).map(
+      ([tableLabel, fields]) => {
+        const children = (fields as any[]).map((item: any) => {
+          const controlConfig = item.controlConfig || item
+          const fieldName =
+            controlConfig.fieldName || controlConfig.field || item.fieldName
+          const label = controlConfig.label
+          const controlType = controlConfig.type
+
+          // 基础列配置
+          const columnConfig: any = {
+            field: fieldName,
+            title: label,
+            minWidth: 120,
+            align: 'center' as const,
+            showOverflow: true,
+            params: {
+              isSubTable: true,
+              tableName: item.tableName,
+            },
+          }
+
+          return processColumnConfig(
+            columnConfig,
+            controlType,
+            controlConfig,
+            true,
+            fieldName
+          )
+        })
+
+        return {
+          title: tableLabel,
+          children: children,
+        }
+      }
+    )
+
+    // 合并所有列并添加操作列
+    const columns = [...mainTableColumns, ...subTableColumns].concat([
+      {
+        field: 'operate',
+        title: '操作',
+        minWidth: 120,
+        align: 'center' as const,
+        showOverflow: true,
+        slots: { default: 'operate' },
+      },
+    ])
 
     // 返回完整的表格配置
     return {
@@ -290,6 +483,7 @@ export const useTable = () => {
       stripe: true,
       align: 'center' as const,
       showOverflow: true,
+      mergeCells: calculateMergeCells(),
       rowConfig: {
         isHover: true,
         useKey: true,
@@ -439,6 +633,73 @@ export const useTable = () => {
       })
   }
 
+  /**
+   * 根据子表数据生成表格行数据
+   * 数据结构: { mainData: {...}, subDataList: { tableName: [...] } }
+   */
+  const generateTableRows = (records: any[]) => {
+    const tableRows: any[] = []
+
+    records.forEach((record: any) => {
+      const { mainData, subDataList } = record
+
+      // 获取所有子表数据，找到最大行数
+      let maxSubTableRows = 0
+      const subTableNames: string[] = []
+
+      if (subDataList) {
+        Object.keys(subDataList).forEach((tableName) => {
+          if (Array.isArray(subDataList[tableName])) {
+            subTableNames.push(tableName)
+            maxSubTableRows = Math.max(
+              maxSubTableRows,
+              subDataList[tableName].length
+            )
+          }
+        })
+      }
+
+      // 如果没有子表数据，直接添加主表数据
+      if (maxSubTableRows === 0) {
+        tableRows.push({
+          ...mainData,
+          mainData,
+          subDataList,
+          _rowSpan: 1,
+          _isFirstRow: true,
+          _originalId: record.id,
+          _subTableRowIndex: 0,
+        })
+      } else {
+        // 根据最大子表行数生成行数据
+        for (let i = 0; i < maxSubTableRows; i++) {
+          const rowData = {
+            ...mainData,
+            mainData,
+            subDataList,
+            _rowSpan: i === 0 ? maxSubTableRows : 0, // 第一行显示合并的行数，其他行隐藏
+            _isFirstRow: i === 0,
+            _originalId: record.id,
+            _subTableRowIndex: i,
+          }
+
+          // 为每个子表添加当前行的数据
+          subTableNames.forEach((tableName) => {
+            const subTableData = subDataList[tableName]
+            if (subTableData && subTableData[i]) {
+              // 将子表行数据合并到主行数据中
+              Object.assign(rowData, subTableData[i])
+            }
+          })
+
+          tableRows.push(rowData)
+        }
+      }
+    })
+
+    return tableRows
+  }
+
   const getTableData = async () => {
     if (!lowCode.formDetail?.id) {
       return
@@ -447,18 +708,16 @@ export const useTable = () => {
     tableLoading.value = true
 
     const advancedConditions = createSearchCondition(searchForm.value)
-    console.log(advancedConditions, 'advancedConditions')
 
     const res = await lowCodeAPI.pageFormData(lowCode.formDetail?.id || '', {
       advancedConditions,
     })
     if (res.status) {
-      tableData.value = res.info.records.map((item: any) => {
-        return {
-          ...item,
-          ...item.mainData,
-        }
-      })
+      // 生成表格行数据
+      const generatedRows = generateTableRows(res.info.records)
+      console.log('原始数据:', res.info.records)
+      console.log('生成的表格行数据:', generatedRows)
+      tableData.value = generatedRows
     }
     tableLoading.value = false
   }
@@ -489,7 +748,11 @@ export const useTable = () => {
   })
 
   const handleEdit = (row: any) => {
-    eventbus.$emit('editForm', row)
+    console.log(row, 'row')
+
+    // 使用原始ID进行编辑
+    const editRow = { ...row, id: row._originalId || row.id }
+    eventbus.$emit('editForm', editRow)
   }
 
   const handleDelete = (row: any) => {
@@ -499,9 +762,11 @@ export const useTable = () => {
       buttonSize: 'small',
       type: 'error',
     }).then(async () => {
+      // 使用原始ID进行删除
+      const deleteId = row._originalId || row.id
       const res = await lowCodeAPI.deleteFormData(
         lowCode.formDetail?.id || '',
-        row.id
+        deleteId
       )
       if (res.status) {
         ElMessage.success('删除成功')

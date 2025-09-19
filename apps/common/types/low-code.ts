@@ -153,6 +153,7 @@ export interface TableColumnConfig {
   width?: number
   /** 选项配置（适用于选择类型列） */
   options?: OptionConfig[]
+  controlConfig?: ControlConfig
 }
 
 /**
@@ -241,6 +242,7 @@ export interface LinkageConfig {
 export interface TableConfig {
   /** 列配置 */
   columns: TableColumnConfig[]
+  controls: TableColumnConfig[]
   /** 是否启用联动 */
   enableLinkage?: boolean
   /** 联动配置 */

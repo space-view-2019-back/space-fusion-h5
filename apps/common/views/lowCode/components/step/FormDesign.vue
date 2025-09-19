@@ -181,6 +181,7 @@
                     :placeholder="component.placeholder"
                     :system-id="appStore.systemId"
                     label-position="top"
+                    :disabled="true"
                     :inputFullWidth="true"
                     class="preview-form-item"
                     :class="
@@ -189,7 +190,7 @@
                         : ''
                     "
                     :limit="
-                      component.props.isLimit ? component.props.limit : ''
+                      component.props?.isLimit ? component.props.limit : ''
                     "
                   />
 
@@ -204,7 +205,6 @@
                       label-position="top"
                       :inputFullWidth="true"
                       class="preview-form-item"
-                      @click.stop
                     />
                     <CustomFormItem
                       v-model="component.defaultValue[1]"
@@ -246,10 +246,11 @@
                     :required="component.required"
                     :placeholder="component.placeholder"
                     :formType="component.type as any"
+                    :disabled="true"
                     :system-id="appStore.systemId"
                     :is-mobile="isMobile"
                     :limit="
-                      component.props.isLimit ? component.props.limit : ''
+                      component.props?.isLimit ? component.props.limit : ''
                     "
                   />
 
@@ -259,6 +260,7 @@
                     :id="component.id"
                     label-position="top"
                     :inputFullWidth="true"
+                    :disabled="true"
                     showType="dialog"
                     :is-mobile="isMobile"
                     v-model="component.subTableComponents"
@@ -437,7 +439,16 @@ const emit = defineEmits<{
 
 const isMobile = ref(false)
 const saveDialogVisible = ref(false)
-const formInfo = ref({
+const formInfo = ref<{
+  id: string
+  formName: string
+  formDescription: string
+  userId: string[]
+  permissionType: string
+  formAdminType: string
+  formAdminUserId: string[]
+  groupId: string
+}>({
   id: '',
   formName: '',
   formDescription: '',
@@ -495,7 +506,7 @@ const basicComponents: ComponentConfig[] = [
     icon: InputIcon,
     defaultValue: '',
     print: false,
-    defaultProps: { type: 'input' },
+    defaultProps: { type: 'input', dataType: 'custom' },
     componentType: '1',
   },
   {
@@ -506,8 +517,8 @@ const basicComponents: ComponentConfig[] = [
     print: false,
     defaultProps: {
       autosize: { minRows: 1, maxRows: 12 },
-      showWordLimit: true,
       type: 'textarea',
+      dataType: 'custom',
     },
     componentType: '1',
   },
@@ -517,7 +528,7 @@ const basicComponents: ComponentConfig[] = [
     icon: NumberIcon,
     defaultValue: '',
     print: false,
-    defaultProps: { type: 'number', controls: false },
+    defaultProps: { type: 'number', controls: false, dataType: 'custom' },
     componentType: '1',
   },
   {
@@ -528,9 +539,9 @@ const basicComponents: ComponentConfig[] = [
     print: false,
     defaultProps: {
       showSelectInput: true,
-      disabled: true,
       placeholder: '请选择',
       options: [],
+      dataType: 'custom',
     },
     componentType: '1',
   },
@@ -540,7 +551,7 @@ const basicComponents: ComponentConfig[] = [
     icon: DateIcon,
     defaultValue: '',
     print: false,
-    defaultProps: { type: 'datePicker' },
+    defaultProps: { type: 'datePicker', dataType: 'custom' },
     componentType: '1',
   },
   {
@@ -553,6 +564,7 @@ const basicComponents: ComponentConfig[] = [
       type: 'daterange',
       startPlaceholder: '开始时间',
       endPlaceholder: '结束时间',
+      dataType: 'custom',
     },
     componentType: '1',
   },
@@ -567,6 +579,7 @@ const basicComponents: ComponentConfig[] = [
         { label: '选项1', value: 'option1' },
         { label: '选项2', value: 'option2' },
       ],
+      dataType: 'custom',
     },
     componentType: '1',
   },
@@ -581,6 +594,7 @@ const basicComponents: ComponentConfig[] = [
         { label: '选项1', value: 'option1' },
         { label: '选项2', value: 'option2' },
       ],
+      dataType: 'custom',
     },
     componentType: '1',
   },
@@ -592,8 +606,8 @@ const basicComponents: ComponentConfig[] = [
     print: false,
     defaultProps: {
       showSelectInput: true,
-      disabled: true,
       userDialogTitle: '',
+      dataType: 'custom',
     },
     componentType: '1',
   },
@@ -605,10 +619,10 @@ const basicComponents: ComponentConfig[] = [
     print: false,
     defaultProps: {
       type: 'textarea',
-      disabled: true,
       placeholder: '请输入说明文字',
       autosize: { minRows: 1, maxRows: 12 },
       isInfo: true, // 说明文字专用表示
+      dataType: 'custom',
     },
     componentType: '1',
   },
@@ -643,6 +657,7 @@ const enhanceComponents: ComponentConfig[] = [
       type: 'uploadImage',
       limit: '',
       isLimit: false,
+      dataType: 'custom',
     },
   },
   {
@@ -658,6 +673,7 @@ const enhanceComponents: ComponentConfig[] = [
       isLimit: false,
       // 下载示例描述
       downloadExampleDescription: '',
+      dataType: 'custom',
     },
   },
   // 选择部门
@@ -670,6 +686,7 @@ const enhanceComponents: ComponentConfig[] = [
     defaultProps: {
       type: 'departmentSelect',
       multiple: false,
+      dataType: 'custom',
     },
     componentType: '3',
   },
@@ -682,6 +699,7 @@ const enhanceComponents: ComponentConfig[] = [
     print: false,
     defaultProps: {
       type: 'phone',
+      dataType: 'custom',
     },
     componentType: '3',
   },
@@ -694,6 +712,7 @@ const enhanceComponents: ComponentConfig[] = [
     print: false,
     defaultProps: {
       type: 'subTable',
+      dataType: 'custom',
     },
     componentType: '3',
   },
@@ -729,10 +748,6 @@ const handleComponentDragStart = (
   event: DragEvent,
   component: ComponentConfig
 ) => {
-  console.log('🚀 开始拖拽控件:', component.label)
-  console.log('🚀 拖拽事件对象:', event)
-  console.log('🚀 拖拽数据传输:', event.dataTransfer)
-
   draggedComponent.value = component
   isDragging.value = true // 设置拖拽状态
 
@@ -1249,9 +1264,25 @@ const loadFromBackendFormat = (
       console.error('❌ 后端数据格式错误：缺少controlConfigs')
       return false
     }
-    console.log(backendData, 'backendData')
+
+    console.log(backendData, 'backendData loadFromBackendFormat')
 
     const components = backendData.controlConfigs.map((control) => {
+      if (
+        control.controlType === 'TABLE' &&
+        control.tableConfig &&
+        control.tableConfig.controls
+      ) {
+        return {
+          ...control,
+          ...control.controlConfig,
+          subTableComponents: control.tableConfig.controls.map((i) => ({
+            ...i,
+            ...i.controlConfig,
+          })),
+        }
+      }
+
       return {
         ...control,
         ...control.controlConfig,
@@ -1271,12 +1302,24 @@ const loadFromBackendFormat = (
       formInfo.value.permissionType = String(
         backendData.initiatorPermissionList[0].permissionType
       )
+
+      if (formInfo.value.permissionType == '2') {
+        // @ts-ignore
+        formInfo.value.userId =
+          backendData.initiatorPermissionList.map((i) => i.userId) || []
+      }
     }
 
     if (backendData.adminPermissionList) {
       formInfo.value.formAdminType = String(
         backendData.adminPermissionList[0].permissionType
       )
+
+      if (formInfo.value.formAdminType == '2') {
+        // @ts-ignore
+        formInfo.value.formAdminUserId =
+          backendData.adminPermissionList.map((i) => i.userId) || []
+      }
     }
 
     return true

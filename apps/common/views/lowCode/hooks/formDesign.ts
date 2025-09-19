@@ -8,6 +8,10 @@ export const useFormDesign = () => {
   const lowCode = useLowCode()
   // 获取组件类型
   const getControlType = (component: any): string => {
+    if (!component.type) {
+      throw new Error('component.type 不能为空')
+    }
+
     if (component.type === 'input' || component.type === 'inputNumber') {
       switch (component.props.type) {
         case 'textarea':
@@ -81,6 +85,7 @@ export const useFormDesign = () => {
     }
   }
 
+  // 获取可发布人员
   const getInitiatorPermissionList = (formInfo: any) => {
     const initiatorPermissionList: any[] = []
 
@@ -102,6 +107,7 @@ export const useFormDesign = () => {
     return initiatorPermissionList
   }
 
+  // 获取表单管理员
   const getAdminPermissionList = (formInfo: any) => {
     const initiatorPermissionList: any[] = []
 
@@ -126,25 +132,25 @@ export const useFormDesign = () => {
   // 获取子表配置
   const getSubTableConfig = async (component: any, formInfo: any) => {
     let subTableName = component.subTableName
-    if (!formInfo.id) {
-      const res = await lowCodeAPI.createSubTable()
-      if (res.status) {
-        subTableName = res.info
-      }
-    }
-
     if (component.type === 'subTable') {
       return {
         subTableName: subTableName,
         mainTableField: false,
         tableConfig: {
-          columns: component.subTableComponents.map((item: any) => {
+          tableLabel: component.label,
+          tableName: component.tableConfig?.tableName,
+          controls: component.subTableComponents.map((item: any) => {
             return {
-              columnType: getControlType(item),
-              columnName: item.label,
-              columnLabel: item.label,
+              ...item,
+              defaultValue: '',
+              // 基础属性
+              controlType: getControlType(item),
+              label: item.label,
               required: item.required,
-              options: item.props?.options || [],
+              visible: item.print,
+              mainTableField: true,
+              controlConfig: item,
+              dateConfig: getDateConfig(item),
             }
           }),
         },

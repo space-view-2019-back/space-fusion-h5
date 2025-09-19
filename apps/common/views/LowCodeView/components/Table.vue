@@ -57,6 +57,7 @@ const gridOptions = computed(() => {
   const tableConfig = createTable.value
   return {
     ...tableConfig,
+    border: true,
     // 可以在这里添加更多配置
     exportConfig: {
       filename: '数据导出',

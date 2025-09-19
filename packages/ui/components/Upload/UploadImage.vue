@@ -8,6 +8,7 @@
       :on-preview="handlePictureCardPreview"
       :on-remove="handleRemove"
       :on-change="handleChange"
+      :disabled="disabled"
     >
       <el-icon><Plus /></el-icon>
     </el-upload>
@@ -42,6 +43,7 @@ const props = defineProps<{
   modelValue?: string[]
   limit?: number
   isMobile: boolean
+  disabled: boolean
 }>()
 
 const emit = defineEmits<{

@@ -66,6 +66,7 @@
             :model-value="searchForm[item.field]"
             @update:model-value="handleUpdateModelValue(item.field, $event)"
             style="width: 160px"
+            size="small"
             clearable
           />
         </FormLabel>

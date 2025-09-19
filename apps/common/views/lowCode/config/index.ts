@@ -22,6 +22,7 @@ export const InputConfig = {
   isDefaultValue: true,
   isRequired: true,
   isPrint: true,
+  showDataType: true,
 }
 
 // 多行输入框配置
@@ -31,6 +32,7 @@ export const TextareaConfig = {
   isDefaultValue: true,
   isRequired: true,
   isPrint: true,
+  showDataType: true,
 }
 
 // 数字输入框配置
@@ -42,6 +44,7 @@ export const NumberConfig = {
   isPrint: true,
   isUnit: true,
   isStep: true, // 小数位数
+  showDataType: true,
 }
 
 // 下拉选择配置
@@ -52,6 +55,7 @@ export const SelectConfig = {
   isRequired: true,
   isPrint: true,
   isOptions: true,
+  showDataType: true,
 }
 
 // 时间选择配置
@@ -61,6 +65,7 @@ export const DatePickerConfig = {
   isRequired: true,
   isPrint: true,
   isDateType: true,
+  showDataType: true,
 }
 
 // 时间段选择配置
@@ -71,6 +76,7 @@ export const DateRangePickerConfig = {
   isPrint: true,
   isDateRangeType: true,
   isDuration: true,
+  showDataType: true,
 }
 
 // 用户选择器配置
@@ -80,6 +86,7 @@ export const UserSelectSearchConfig = {
   isRequired: true,
   isPrint: true,
   isMultiple: true,
+  showDataType: true,
 }
 
 // 单选框配置
@@ -89,6 +96,7 @@ export const RadioConfig = {
   isRequired: true,
   isPrint: true,
   isOptions: true,
+  showDataType: true,
 }
 
 // 复选框配置
@@ -98,6 +106,7 @@ export const CheckboxConfig = {
   isRequired: true,
   isPrint: true,
   isOptions: true,
+  showDataType: true,
 }
 
 // 标题
@@ -120,6 +129,7 @@ export const UploadFileConfig = {
   isPrint: true,
   isLimit: true,
   isFileExample: true, // 下载示例描述
+  showDataType: true,
 }
 
 // 电话输入框配置
@@ -130,6 +140,7 @@ export const PhoneConfig = {
   isPrint: true,
   isPhoneType: true,
   isHideSensitive: true,
+  showDataType: true,
 }
 
 // 选择部门配置
@@ -138,11 +149,13 @@ export const DepartmentSelectConfig = {
   isPlaceholder: true,
   isRequired: true,
   isPrint: true,
+  showDataType: true,
 }
 
 // 子表格配置
 export const SubTableConfig = {
   isLabel: true,
+  showDataType: true,
 }
 
 // 组件类型前后端映射

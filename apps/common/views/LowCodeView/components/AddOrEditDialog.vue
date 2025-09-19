@@ -44,7 +44,7 @@
               <template v-for="item in formList" :key="item.id">
                 <div :class="[fromClass, getClass(item)]">
                   <CustomFormItem
-                    v-if="item.type != 'title'"
+                    v-if="item.type != 'title' && item.controlType != 'TABLE'"
                     v-model="form[item.field]"
                     showType="dialog"
                     :form-type="item.type"
@@ -57,6 +57,7 @@
                     :required="item.required"
                     :placeholder="item.placeholder"
                     label-position="top"
+                    :precision="item.decimalPlaces && Number(item.decimalPlaces)"
                     :showSelectBorder="true"
                     :input-full-width="true"
                     :system-id="appStore.systemId"
@@ -68,7 +69,13 @@
                     :title="item.label"
                   />
 
-                  <SubTable v-if="item.type == 'subTable'" :config="item" />
+                  <SubTable
+                    ref="subTableRefs"
+                    v-if="item.controlType == 'TABLE'"
+                    :config="item"
+                    :subDataList="subDataList"
+                    @changeTableData="handleChangeTableData"
+                  />
                 </div>
               </template>
             </div>
@@ -92,14 +99,11 @@
 </template>
 
 <script setup lang="ts">
-import { Search } from '@element-plus/icons-vue'
-import { useElementSize } from '@vueuse/core'
-
 import {
   computed,
   defineEmits,
+  nextTick,
   onBeforeUnmount,
-  onMounted,
   ref,
   watch,
 } from 'vue'
@@ -117,10 +121,9 @@ import lowCodeAPI from '../../../api/low-code'
 import { useAppStore } from '../../../store'
 import { useLowCode } from '../../../store/modules/lowCode'
 import eventbus from '../../../utils/eventbus'
-import SubTable from './subTable.vue'
+import SubTable from './SubTable.vue'
 
 const container = ref<HTMLDivElement>()
-const { height } = useElementSize(container)
 
 const formRef = ref<FormInstance>()
 const form = ref<any>({})
@@ -143,8 +146,31 @@ watch(_visible, (newVal) => {
   emit('update:visible', newVal)
   if (!newVal) {
     form.value = {}
+    subTableData.value = {}
+    subDataList.value = {}
+  } else if (!form.value.id) {
+    setDefaultValues()
   }
 })
+
+const setDefaultValues = () => {
+  lowCodeStore.formDetail?.formConfig.controlConfigs.map((item: any) => {
+    if (!item.controlConfig?.defaultValue) {
+      return
+    }
+
+    if (item.controlConfig.type == 'select') {
+      const targetData = item.controlConfig.props.options.find(
+        (option: any) => option.label === item.controlConfig.defaultValue
+      )
+      if (targetData) {
+        return (form.value[item.controlConfig.field] = targetData.value)
+      }
+    }
+
+    form.value[item.controlConfig.field] = item.controlConfig.defaultValue
+  })
+}
 
 watch([() => props.visible], () => {
   _visible.value = props.visible
@@ -152,8 +178,11 @@ watch([() => props.visible], () => {
 
 const formList = computed(() => {
   return lowCodeStore.formDetail?.formConfig.controlConfigs.map((item: any) => {
-    if (item.controlConfig.type == 'userSelectSearch') {
-      item.controlConfig.props.disabled = false
+    if (item.controlType == 'TABLE') {
+      return {
+        ...item,
+        ...item.tableConfig,
+      }
     }
     return item.controlConfig
   })
@@ -330,6 +359,7 @@ const generateRules = computed(() => {
 })
 
 const getClass = (component: any) => {
+  console.log(component, 'component')
   if (component.type == 'inputNumber') {
     return 'input-number'
   }
@@ -341,10 +371,10 @@ const getClass = (component: any) => {
     return ''
   }
 
-  if (component.componentType === '3') {
+  if (component.componentType === '3' || component.controlType == 'TABLE') {
     if (
-      component.props.type == 'departmentSelect' ||
-      component.props.type == 'phone'
+      component.props?.type == 'departmentSelect' ||
+      component.props?.type == 'phone'
     ) {
       return ''
     }
@@ -383,12 +413,24 @@ const getBase = (item: any) => {
   return {}
 }
 
+const subTableData = ref<any>({})
+
+const handleChangeTableData = (data: any) => {
+  subTableData.value[data.tableName] = data.tableData
+}
+
 const addFormData = async (obj: any) => {
+  const queryData: any = {}
+  if (Object.keys(obj).length > 0) {
+    queryData.mainData = obj
+  }
+  if (Object.keys(subTableData.value).length > 0) {
+    queryData.subDataList = subTableData.value
+  }
+
   const res = await lowCodeAPI.insertFormData(
     lowCodeStore.formDetail?.id || '',
-    {
-      mainData: obj,
-    }
+    queryData
   )
   if (res.status) {
     ElMessage.success('保存成功')
@@ -398,11 +440,17 @@ const addFormData = async (obj: any) => {
 }
 
 const updateFormData = async (obj: any) => {
+  const queryData: any = {}
+  if (Object.keys(obj).length > 0) {
+    queryData.mainData = obj
+  }
+  if (Object.keys(subTableData.value).length > 0) {
+    queryData.subDataList = subTableData.value
+  }
+
   const res = await lowCodeAPI.updateFormData(
     lowCodeStore.formDetail?.id || '',
-    {
-      mainData: obj,
-    }
+    queryData
   )
 
   if (res.status) {
@@ -413,8 +461,20 @@ const updateFormData = async (obj: any) => {
 }
 
 const loadLoading = ref(false)
+const subTableRefs = ref<any[]>([])
 const handleSubmit = async () => {
   if (!formRef.value) return
+
+  // 验证子表单
+  const subTableValid = await Promise.all(
+    subTableRefs.value.map((item: any) => {
+      return item.fullValidEvent()
+    })
+  )
+  if (subTableValid.some((item: any) => !item)) {
+    ElMessage.warning('请检查子表单填写是否正确')
+    return
+  }
 
   try {
     // 验证表单
@@ -464,13 +524,18 @@ const systemFields = [
   'update_time',
   'del_flag',
 ]
+
+const subDataList = ref<any>({})
 eventbus.$on('editForm', (data: any) => {
   console.log(data, 'data')
 
   systemFields.forEach((field) => {
     delete data.mainData[field]
   })
-  form.value = data.mainData
+  nextTick(() => {
+    form.value = data.mainData
+    subDataList.value = data.subDataList
+  })
   _visible.value = true
 })
 

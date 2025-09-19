@@ -12,7 +12,23 @@
 
     <template v-if="config?.isDefaultValue">
       <div class="property-label">默认值</div>
-      <Input v-model="selectedComponent.defaultValue" class="property" />
+      <div class="property-group-child" v-if="config?.showDataType">
+        <Select
+          v-model="selectedComponent.props.dataType"
+          class="property"
+          @change="handleDataTypeChange"
+        >
+          <SelectOption value="custom" label="自定义" />
+          <SelectOption value="dataLinkage" label="数据联动" />
+        </Select>
+      </div>
+      <div>
+        <Input
+          v-if="selectedComponent.props.dataType === 'custom'"
+          v-model="selectedComponent.defaultValue"
+          class="property"
+        />
+      </div>
     </template>
 
     <template v-if="config?.isUnit">
@@ -31,24 +47,36 @@
     </template>
 
     <template v-if="config?.isOptions">
-      <div class="property-label">选项</div>
-      <div class="options-config">
-        <div
-          v-for="(option, index) in selectedComponent.props.options"
-          :key="index"
-          class="option-item"
-        >
-          <Input v-model="option.label" placeholder="选项名称" />
-          <button @click="removeOption(index)" class="option-remove">
-            <svg-icon
-              icon-class="remove"
-              size="18"
-              color="var(--error-color)"
-            />
-          </button>
+      <div>
+        <div class="property-label">选项</div>
+
+        <div class="property-group-child">
+          <Select v-model="selectedComponent.props.dataType" class="property">
+            <SelectOption value="custom" label="自定义" />
+            <SelectOption value="dataLinkage" label="数据联动" />
+          </Select>
+        </div>
+
+        <div>
+          <div class="options-config">
+            <div
+              v-for="(option, index) in selectedComponent.props.options"
+              :key="index"
+              class="option-item"
+            >
+              <Input v-model="option.label" placeholder="选项名称" />
+              <button @click="removeOption(index)" class="option-remove">
+                <svg-icon
+                  icon-class="remove"
+                  size="18"
+                  color="var(--error-color)"
+                />
+              </button>
+            </div>
+          </div>
+          <button @click="addOption" class="add-option-btn">+ 添加选项</button>
         </div>
       </div>
-      <button @click="addOption" class="add-option-btn">+ 添加选项</button>
     </template>
 
     <!-- 上传限制 -->
@@ -147,12 +175,20 @@
     <!-- 隐藏敏感信息 -->
     <template v-if="config?.isHideSensitive">
       <div class="property-label">隐藏敏感信息</div>
-      <Switch v-model="selectedComponent.props.hideSensitive" class="property" />
+      <Switch
+        v-model="selectedComponent.props.hideSensitive"
+        class="property"
+      />
     </template>
+
+    <!-- 数据联动弹窗 -->
+    <DataLinkageDialog v-model:visible="showLinkage" />
   </div>
 </template>
 
 <script setup lang="ts">
+import { ref } from 'vue'
+
 import {
   Checkbox,
   CustomFormItem,
@@ -164,6 +200,7 @@ import {
   Switch,
 } from '../../../../../../packages/ui'
 import { useAppStore } from '../../../../store'
+import DataLinkageDialog from './DataLinkageDialog.vue'
 
 const props = defineProps<{
   config: any
@@ -172,12 +209,20 @@ const props = defineProps<{
 
 const appStore = useAppStore()
 
+// 生成随机数value
+const generateRandomValue = () => {
+  return (
+    Math.random().toString(36).substring(2, 15) +
+    Math.random().toString(36).substring(2, 15)
+  )
+}
+
 // 添加选项
 const addOption = () => {
   if (props.selectedComponent && props.selectedComponent.props.options) {
     props.selectedComponent.props.options.push({
       label: `选项${props.selectedComponent.props.options.length + 1}`,
-      value: `option${props.selectedComponent.props.options.length + 1}`,
+      value: generateRandomValue(),
     })
   }
 }
@@ -186,6 +231,14 @@ const addOption = () => {
 const removeOption = (index: number) => {
   if (props.selectedComponent && props.selectedComponent.props.options) {
     props.selectedComponent.props.options.splice(index, 1)
+  }
+}
+
+const showLinkage = ref(false)
+const handleDataTypeChange = (value: string) => {
+  console.log(value, 'value')
+  if (value === 'dataLinkage') {
+    showLinkage.value = true
   }
 }
 </script>
@@ -210,12 +263,17 @@ const removeOption = (index: number) => {
   }
 }
 
+.property-group-child {
+  margin: 10px 0;
+}
+
 /* 选项配置 */
 .options-config {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
   margin-top: 0.5rem;
+  margin-bottom: 0.5rem;
 }
 
 .option-item {

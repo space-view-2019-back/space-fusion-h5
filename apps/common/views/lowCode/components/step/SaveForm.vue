@@ -66,7 +66,6 @@
           ]"
           label-position="top"
           :inputFullWidth="true"
-          @change="handleFormAdminTypeChange"
         />
 
         <CustomFormItem
@@ -158,11 +157,13 @@ if (!props.formInfo) {
 
 const handleFormAdminTypeChange = (value: any) => {
   const formContent = document.getElementById('form-content')
-  if (formContent && (value === 'SPECIFIC' || value === 'SPECIFIC_OA_ADMIN')) {
-    formContent.scrollTo({
-      top: formContent.scrollHeight,
-      behavior: 'smooth',
-    })
+  if (formContent && (value === '2' || value === '2')) {
+    setTimeout(() => {
+      formContent.scrollTo({
+        top: formContent.scrollHeight,
+        behavior: 'smooth',
+      })
+    }, 300)
   }
 }
 

@@ -114,7 +114,7 @@
                       ? 'user-select-search-item'
                       : ''
                   "
-                  :limit="component.props.isLimit ? component.props.limit : ''"
+                  :limit="component.props?.isLimit ? component.props.limit : ''"
                 />
 
                 <!-- 时间段兼容性 & 支持时长展示 -->
