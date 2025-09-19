@@ -12,6 +12,45 @@ export const useLowCode = defineStore('lowCode', () => {
     formDetail.value = value
   }
 
+  const step = ref<number>(0)
+  const setStep = (value: number) => {
+    step.value = value
+
+    if (value === 0) {
+      formDesign.value = null
+      processDefinitionList.value = []
+      processDefinition.value = null
+    }
+  }
+
+  const formDesign = ref<any>(null)
+  const setFormDesign = (value: any) => {
+    formDesign.value = value
+  }
+
+  const drawerVisible = ref(false)
+  const setDrawerVisible = (value: boolean) => {
+    drawerVisible.value = value
+    if (!value) {
+      currentNode.value = null
+    }
+  }
+
+  const processDefinitionList = shallowRef<any>([])
+  const setProcessDefinitionList = (value: any) => {
+    processDefinitionList.value = value
+  }
+
+  const processDefinition = ref<any>(null)
+  const setProcessDefinition = (value: any) => {
+    processDefinition.value = value
+  }
+
+  const currentNode = ref<any>(null)
+  const setCurrentNode = (value: any) => {
+    currentNode.value = value
+  }
+
   const userSelect = shallowRef<any>([])
   const setUserSelect = (data: any) => {
     userSelect.value = data
@@ -60,6 +99,18 @@ export const useLowCode = defineStore('lowCode', () => {
   return {
     formDetail,
     setFormDetail,
+    step,
+    setStep,
+    formDesign,
+    setFormDesign,
+    drawerVisible,
+    setDrawerVisible,
+    processDefinitionList,
+    setProcessDefinitionList,
+    processDefinition,
+    setProcessDefinition,
+    currentNode,
+    setCurrentNode,
     userSelect,
     setUserSelect,
     departmentList,

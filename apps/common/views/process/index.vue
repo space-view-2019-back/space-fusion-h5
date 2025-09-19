@@ -53,7 +53,7 @@ onMounted(async () => {
 
 onBeforeUnmount(() => {
   eventbus.$off('goProcessDesign')
-  processStore.$reset()
+  processStore.reset()
 })
 </script>
 <style lang="scss" scoped>

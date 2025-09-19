@@ -64,6 +64,9 @@
     <template #footer v-if="$slots.footer">
       <slot name="footer"></slot>
     </template>
+    <template #label="scope" v-if="$slots.label">
+      <slot name="label" :item="scope"></slot>
+    </template>
   </el-select-v2>
 </template>
 

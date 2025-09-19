@@ -146,11 +146,14 @@ const handleEdit = (row: any) => {
 .table-container {
   flex: 1;
   overflow: hidden;
+  border-radius: 8px;
 }
 .pagination-container {
-  margin-top: 8px;
   display: flex;
   justify-content: center;
   align-items: center;
+  border-radius: 8px;
+  padding: 8px;
+  background-color: var(--fill-dark);
 }
 </style>

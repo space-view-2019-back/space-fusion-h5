@@ -17,5 +17,6 @@ import SearchBar from './SearchBar.vue'
   display: flex;
   flex-direction: column;
   height: 100%;
+  gap: 8px;
 }
 </style>

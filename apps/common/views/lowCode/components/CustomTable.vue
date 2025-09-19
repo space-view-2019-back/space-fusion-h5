@@ -114,7 +114,9 @@
                       ? 'user-select-search-item'
                       : ''
                   "
-                  :limit="component.props.isLimit ? component.props.limit : ''"
+                  :limit="
+                    component.props?.isLimit ? component.props?.limit : ''
+                  "
                 />
 
                 <!-- 时间段兼容性 & 支持时长展示 -->
@@ -175,7 +177,7 @@
                 disabled
               />
 
-            
+
               <textarea
                 v-else-if="component.type === 'textarea'"
                 :placeholder="component.placeholder || '请输入'"
@@ -184,7 +186,7 @@
                 rows="3"
               ></textarea>
 
-             
+
               <input
                 v-else-if="component.type === 'inputNumber'"
                 type="number"
@@ -193,7 +195,7 @@
                 disabled
               />
 
-          
+
               <select
                 v-else-if="component.type === 'select'"
                 class="preview-select"
@@ -204,7 +206,7 @@
                 </option>
               </select>
 
-           
+
               <input
                 v-else-if="component.type === 'datePicker'"
                 type="date"
@@ -212,7 +214,7 @@
                 disabled
               />
 
-           
+
               <div
                 v-else-if="component.type === 'checkbox'"
                 class="preview-checkbox"
@@ -227,7 +229,7 @@
                 </label>
               </div>
 
-               
+
               <div v-else-if="component.type === 'radio'" class="preview-radio">
                 <label class="radio-item">
                   <input type="radio" name="radio" disabled />
@@ -239,7 +241,7 @@
                 </label>
               </div>
 
-             
+
               <div v-else class="preview-placeholder">
                 {{ component.type }} 控件
               </div> -->

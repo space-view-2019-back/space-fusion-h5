@@ -14,4 +14,5 @@ export * from './modules/theme'
 export * from './modules/user'
 export * from './modules/project'
 export * from './modules/process'
+export * from './modules/lowCode'
 export { store }

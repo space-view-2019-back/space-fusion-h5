@@ -5,14 +5,22 @@ import { defineStore } from 'pinia'
 import { store } from '../../store'
 
 export const useProcessStore = defineStore('process', () => {
-  const randomKey = ref('')
+  const mode = ref<'process' | 'lowCode'>('lowCode')
+  const step = ref<number>(0)
+  const lowCodeForm = ref<any | null>(null)
   const hasProcessJson = ref(false)
   const drawerVisible = ref(false)
   const currentNode = ref<any | null>(null)
   const processInfo = ref<any | null>(null)
 
-  const setRandomKey = (value: string) => {
-    randomKey.value = value
+  const setMode = (value: 'process' | 'lowCode') => {
+    mode.value = value
+  }
+  const setStep = (value: number) => {
+    step.value = value
+  }
+  const setLowCodeForm = (value: any) => {
+    lowCodeForm.value = value
   }
   const setHasProcessJson = (value: boolean) => {
     hasProcessJson.value = value
@@ -31,17 +39,31 @@ export const useProcessStore = defineStore('process', () => {
     processInfo.value = value
   }
 
+  // 自定义重置方法，因为setup语法不支持$reset()
+  const reset = () => {
+    step.value = 0
+    hasProcessJson.value = false
+    drawerVisible.value = false
+    currentNode.value = null
+    processInfo.value = null
+  }
+
   return {
-    randomKey,
+    mode,
+    step,
+    lowCodeForm,
     hasProcessJson,
     drawerVisible,
     currentNode,
     processInfo,
-    setRandomKey,
+    setMode,
+    setStep,
+    setLowCodeForm,
     setHasProcessJson,
     setDrawerVisible,
     setCurrentNode,
     setProcessInfo,
+    reset,
   }
 })
 

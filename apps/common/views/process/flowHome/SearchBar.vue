@@ -31,5 +31,7 @@ const createProcess = () => {
   justify-content: flex-end;
   padding: 8px 16px;
   gap: 8px;
+  border-radius: 8px;
+  background-color: var(--fill-dark);
 }
 </style>
