@@ -50,7 +50,7 @@ export default class lowCodeAPI {
    * 获取表单详情
    */
   static getFormDetail(id: string) {
-    return axios.post<any>(`${baseUrl}/dynamic-form/detail?id=${id}`, {})
+    return axios.post<any>(`${baseUrl}/dynamic-form/detail`, { id })
   }
 
   /**

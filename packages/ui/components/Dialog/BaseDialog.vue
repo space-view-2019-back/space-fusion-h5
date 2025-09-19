@@ -93,7 +93,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 
-import { ElButton, ElDialog, ElPopconfirm } from 'element-plus'
+import { ElButton, ElDialog, ElMessageBox, ElPopconfirm } from 'element-plus'
 
 import { SvgIcon } from '@monorepo/svgIcon'
 
@@ -122,6 +122,7 @@ interface Props {
   closeBtnText?: string
   closeBtn?: () => void
   showSubmitBtn?: boolean
+  closeConfirm?: boolean
 }
 
 const getModalClass = computed(() => {
@@ -155,6 +156,7 @@ const props = withDefaults(defineProps<Props>(), {
   closeBtnText: '关闭',
   closeBtn: () => {},
   showSubmitBtn: true,
+  closeConfirm: false,
 })
 
 const dialogVisible = computed({
@@ -191,7 +193,13 @@ const emit = defineEmits([
 ])
 
 const closeDialog = () => {
-  dialogVisible.value = false
+  if (props.closeConfirm) {
+    ElMessageBox.confirm('确定关闭吗？').then(() => {
+      dialogVisible.value = false
+    })
+  } else {
+    dialogVisible.value = false
+  }
 }
 
 const close = () => {

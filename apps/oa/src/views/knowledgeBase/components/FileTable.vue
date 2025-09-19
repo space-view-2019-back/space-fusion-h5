@@ -236,7 +236,6 @@
                 color="var(--icon-primary)"
               />
             </Button>
-
             <Button
               v-if="row.type === 'file'"
               type="info"
@@ -251,7 +250,6 @@
                 color="var(--icon-primary)"
               />
             </Button>
-
             <Button
               v-if="dataBase.canEdit"
               type="info"
@@ -283,6 +281,20 @@ import {
   UploadFilled,
 } from '@element-plus/icons-vue'
 import { View } from '@element-plus/icons-vue'
+import {
+  parseRegDatasetFile,
+  stopBatchParseRegDatasetFile,
+  updateRegDatasetFileName,
+} from '@oa/api/reg-dataset'
+import {
+  createFolderApi,
+  getFolderTreeApi,
+  renameFolderApi,
+} from '@oa/api/reg-dataset/folderFiler'
+import { FileItem, FolderItem } from '@oa/api/reg-dataset/types'
+import { Doc } from '@oa/api/reg-dataset/types'
+import { useAppStore, useDataBaseStore } from '@oa/store'
+import eventbus from '@oa/utils/eventbus'
 import { useElementSize } from '@vueuse/core'
 import dayjs from 'dayjs'
 import { debounce } from 'lodash-es'
@@ -311,21 +323,6 @@ import {
   Switch,
   Tag,
 } from '@monorepo/ui'
-
-import {
-  parseRegDatasetFile,
-  stopBatchParseRegDatasetFile,
-  updateRegDatasetFileName,
-} from '@oa/api/reg-dataset'
-import {
-  createFolderApi,
-  getFolderTreeApi,
-  renameFolderApi,
-} from '@oa/api/reg-dataset/folderFiler'
-import { FileItem, FolderItem } from '@oa/api/reg-dataset/types'
-import { Doc } from '@oa/api/reg-dataset/types'
-import { useAppStore, useDataBaseStore } from '@oa/store'
-import eventbus from '@oa/utils/eventbus'
 
 const props = withDefaults(
   defineProps<{

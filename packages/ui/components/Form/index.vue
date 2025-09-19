@@ -31,7 +31,7 @@ interface Props extends Partial<FormProps> {
   model?: Record<string, any>
   rules?: FormRules
   labelWidth?: string | number // 添加此行
-  labelPosition?: 'left' | 'right'
+  labelPosition?: 'left' | 'right' | 'top'
   inline?: boolean
   autoItemWidth?: boolean
   scrollToError?: boolean

@@ -48,6 +48,8 @@ export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
         '@common': resolve(__dirname, '../common'),
         '@workFlow': resolve(__dirname, 'src'),
         '@oa': resolve(__dirname, '../oa/src'),
+        '@planManage': resolve(__dirname, '../planManage/src'),
+        '@satManager': resolve(__dirname, '../satManager/src'),
       },
     },
     server: {

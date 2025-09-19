@@ -1179,16 +1179,16 @@ const handleSaveForm = async () => {
     if (valid) {
       saveConfig(formComponents.value, formInfo.value, () => {
         saveDialogVisible.value = false
-        formInfo.value = {
-          id: '',
-          formName: '',
-          formDescription: '',
-          userId: [],
-          permissionType: '',
-          formAdminType: '',
-          formAdminUserId: [],
-          groupId: '',
-        }
+        // formInfo.value = {
+        //   id: '',
+        //   formName: '',
+        //   formDescription: '',
+        //   userId: [],
+        //   permissionType: '',
+        //   formAdminType: '',
+        //   formAdminUserId: [],
+        //   groupId: '',
+        // }
         emit('saveSuccess')
       })
     }

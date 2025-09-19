@@ -13,7 +13,7 @@ import {
   ParamAssignInfo,
 } from '../../api/sat-basic/constellation'
 import { dingSnsAuthApi } from '../../api/sat-basic/ding'
-import { SystemVo } from '../../api/sat-basic/System'
+import { assignListApi, SystemVo } from '../../api/sat-basic/System'
 import { SystemTypeEnum } from '../../api/sat-basic/types/ResourceTypes'
 import {
   AuthMenuItem,
@@ -49,6 +49,14 @@ export const useAppStore = defineStore('app', () => {
   const systemList = useStorage<SystemVo[]>(SYSTEM_LIST_KEY, [])
   const setSystemList = (list: SystemVo[]) => {
     systemList.value = list
+  }
+
+  const getAssignList = async () => {
+    const { status, info } = await assignListApi()
+    if (status) {
+      systemList.value = info
+      return info
+    }
   }
 
   // 菜单列表 permissionStore的menus转移到这里了
@@ -246,6 +254,7 @@ export const useAppStore = defineStore('app', () => {
     setSelectSystemId,
     systemList,
     setSystemList,
+    getAssignList,
     sideBarVisible,
     toggleSideBarVisible,
     constellationPageHeaderVisible,

@@ -28,7 +28,8 @@
       "@monorepo/svgIcon": ["../../packages/svgIcon/index.ts"],
       "@planManage/*": ["../planManage/src/*"],
       "@workFlow/*": ["../workFlow/src/*"],
-      "@common/*": ["../common/*"]
+      "@common/*": ["../common/*"],
+      "@satManager/*": ["../satManager/src/*"]
     },
     "types": [
       "../../packages/ui/global.d.ts",

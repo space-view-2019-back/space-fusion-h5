@@ -160,6 +160,7 @@
 
 <script setup lang="ts">
 import { Close, User } from '@element-plus/icons-vue'
+import { useWakeLock } from '@vueuse/core'
 import { Bubble, BubbleProps } from 'ant-design-x-vue'
 import dayjs from 'dayjs'
 
@@ -190,6 +191,14 @@ const appStore = useAppStore()
 const isMobile = computed(() => appStore.isMobile)
 const status = ref<'recording' | 'pause' | 'stop'>('stop')
 const websocket = ref<WebSocket | null>(null)
+
+// 屏幕唤醒锁
+const {
+  isSupported: wakeLockSupported,
+  isActive,
+  request,
+  release,
+} = useWakeLock()
 const recStart = ref<any>(null)
 const recStop = ref<any>(null)
 const recPause = ref<any>(null)
@@ -313,6 +322,11 @@ const handleRecording = () => {
       recStart.value()
       asrWebSocket()
       startTimer()
+
+      // 激活屏幕唤醒锁
+      if (wakeLockSupported.value) {
+        request('screen')
+      }
     })
     .catch((error) => {
       status.value = 'stop'
@@ -451,6 +465,12 @@ const closeWebsocket = () => {
   recStop.value()
   status.value = 'stop'
   clearTimer()
+
+  // 释放屏幕唤醒锁
+  if (isActive.value) {
+    release()
+  }
+
   // websocket关闭参数
   websocket.value?.send(
     JSON.stringify({
@@ -468,6 +488,12 @@ const handlePause = () => {
   status.value = 'pause'
   messages.value.pop()
   clearTimer()
+
+  // 释放屏幕唤醒锁
+  if (isActive.value) {
+    release()
+  }
+
   websocket.value?.send(
     JSON.stringify({
       signal: 'end',
@@ -494,6 +520,12 @@ const handleResume = () => {
     },
   })
   startTimer()
+
+  // 重新激活屏幕唤醒锁
+  if (wakeLockSupported.value) {
+    request('screen')
+  }
+
   websocket.value?.send(
     JSON.stringify({
       signal: 'start',

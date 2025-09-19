@@ -8,13 +8,31 @@
       customClass="classify-dialog"
     >
       <template #right-header>
-        <div class="flex-1">
-          <div class="text-xl font-bold text-(--text-primary)">创建表单</div>
+        <div class="step-container">
+          <div
+            class="step-item"
+            :class="{ 'step-item-active': lowCode.step === 0 }"
+            @click="handleStep(0)"
+          >
+            ① 表单设计
+          </div>
+          <div
+            class="step-item"
+            :class="{ 'step-item-active': lowCode.step === 1 }"
+            @click="handleStep(1)"
+          >
+            ② 流程设计
+          </div>
         </div>
       </template>
       <div class="mt-[12px] h-[calc(100%-20px)]" ref="container">
         <div class="mt-[12px] h-full">
-          <FormDesign @save-success="handleSaveSuccess" ref="formDesignRef" />
+          <FormDesign
+            v-if="lowCode.step === 0"
+            @save-success="handleSaveSuccess"
+            ref="formDesignRef"
+          />
+          <LowCodeProcess v-if="lowCode.step === 1" />
         </div>
       </div>
     </BaseDialog>
@@ -22,25 +40,14 @@
 </template>
 
 <script setup lang="ts">
-import { Search } from '@element-plus/icons-vue'
-import { useElementSize } from '@vueuse/core'
-
-import {
-  computed,
-  defineEmits,
-  nextTick,
-  onBeforeUnmount,
-  onMounted,
-  ref,
-  watch,
-} from 'vue'
+import { computed, defineEmits, ref, shallowRef } from 'vue'
 
 import { BaseDialog } from '../../../../../packages/ui'
+import lowCodeAPI from '../../../api/low-code'
+import { useLowCode } from '../../../store'
 import eventbus from '../../../utils/eventbus'
+import LowCodeProcess from '../../lowCodeProcess/index.vue'
 import FormDesign from './step/FormDesign.vue'
-
-const container = ref<HTMLDivElement>()
-const { height } = useElementSize(container)
 
 const props = withDefaults(
   defineProps<{
@@ -54,28 +61,49 @@ const emit = defineEmits<{
   (e: 'saveSuccess'): void
 }>()
 
-const _visible = ref(props.visible)
-watch(_visible, (newVal) => {
-  emit('update:visible', newVal)
-})
+const lowCode = useLowCode()
+const handleStep = async (step: number) => {
+  if (step === lowCode.step) return
+  if (step === 0) {
+    setFormData(cacheFormDesign.value)
+  } else {
+    /* 开始进行流程设计 */
+    const { status, info } = await lowCodeAPI.getFormDetail(
+      cacheFormDesign.value.id
+    )
+    if (status) {
+      lowCode.setFormDesign(info)
+    }
+  }
+  lowCode.setStep(step)
+}
 
-watch([() => props.visible], () => {
-  _visible.value = props.visible
+const _visible = computed({
+  get: () => props.visible,
+  set: (value: boolean) => {
+    emit('update:visible', value)
+    if (!value) {
+      lowCode.setStep(0)
+    }
+  },
 })
 
 const handleSaveSuccess = () => {
-  _visible.value = false
   emit('saveSuccess')
+  lowCode.setStep(1)
 }
 
 const formDesignRef = ref<InstanceType<typeof FormDesign>>()
+const cacheFormDesign = shallowRef<any>(null)
 const setFormData = (data: any) => {
+  cacheFormDesign.value = data
   setTimeout(() => {
     formDesignRef.value?.loadFromBackendFormat(data)
   }, 300)
 }
 
 eventbus.$on('editForm', (row: any) => {
+  lowCode.setStep(0)
   if (row.formConfig) {
     setFormData({
       ...row,
@@ -93,6 +121,27 @@ eventbus.$on('editForm', (row: any) => {
 :deep(.custom-dialog) {
   .vxe-table--scroll-y-top-corner {
     display: none !important;
+  }
+  .step-container {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    height: 36px;
+    .step-item {
+      height: 100%;
+      font-size: 16px;
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+      &:hover {
+        color: var(--primary-color);
+      }
+      &.step-item-active {
+        color: var(--primary-color);
+        border-bottom: 2px solid var(--primary-color);
+      }
+    }
   }
   .right-footer {
     display: none !important;
