@@ -113,15 +113,44 @@
                         </div>
                       </div>
                       <!-- 自定义条件 -->
+
                       <div v-else-if="condition.type === 'custom'">
-                        <el-checkbox-group v-model="condition.value">
-                          <el-checkbox
-                            v-for="option in condition.options"
-                            :key="option.value"
-                            :label="option.label"
-                            :value="option.value"
+                        <!-- 选项组 -->
+                        <div
+                          v-if="
+                            condition.nodeType === 'select' ||
+                            condition.nodeType === 'radio'
+                          "
+                        >
+                          <el-checkbox-group v-model="condition.value">
+                            <el-checkbox
+                              v-for="option in condition.key"
+                              :key="option.value"
+                              :label="option.label"
+                              :value="option.value"
+                            />
+                          </el-checkbox-group>
+                        </div>
+
+                        <!-- 数字输入框 -->
+                        <div
+                          v-else-if="condition.nodeType === 'inputNumber'"
+                          class="number-input-wrapper"
+                        >
+                          <SelectV2
+                            v-model="condition.key"
+                            :options="inputNumberCondition"
+                            class="select-input"
                           />
-                        </el-checkbox-group>
+                          <InputNumber
+                            class="number-input"
+                            v-model="condition.value"
+                            :precision="
+                              condition.decimalPlaces &&
+                              Number(condition.decimalPlaces)
+                            "
+                          />
+                        </div>
                       </div>
                     </el-col>
                     <el-col :span="1" class="setter-delete">
@@ -168,7 +197,10 @@
       append-to-body
     >
       <div class="condition-select-dialog-content">
-        <div>请选择用来区分审批流程的条件字段 ，已选2个</div>
+        <div>
+          请选择用来区分审批流程的条件字段 ，已选
+          {{ selectedConditions.length }} 个
+        </div>
         <el-checkbox-group v-model="selectedConditions">
           <el-checkbox
             v-for="condition in mockConditions"
@@ -217,7 +249,7 @@
 import { Close, Delete, Plus, QuestionFilled } from '@element-plus/icons-vue'
 import { cloneDeep } from 'lodash-es'
 
-import { PropType, ref, watch } from 'vue'
+import { computed, onMounted, PropType, ref, watch } from 'vue'
 
 import {
   Button,
@@ -226,10 +258,13 @@ import {
   Form,
   FormItem,
   Input,
+  InputNumber,
+  SelectV2,
   Tag,
   UserSelect,
 } from '../../../../../packages/ui'
 import { useLowCode } from '../../../store'
+import { inputNumberCondition } from '../config'
 
 const lowCode = useLowCode()
 
@@ -245,10 +280,7 @@ const form = ref<any>({
 const currentGroupIndex = ref(0)
 const userSelectVisible = ref(false)
 
-/**
- * mockConditions实际应该从前边获取
- */
-const _mockConditions = () => {
+const mockConditions = computed(() => {
   return [
     {
       label: '发起人',
@@ -256,28 +288,29 @@ const _mockConditions = () => {
       type: 'dingtalk_user',
       show: false,
     },
-    {
-      label: '性别',
-      key: 'gender',
-      type: 'custom',
-      options: [
-        {
-          label: '男',
-          value: 'male',
-        },
-        {
-          label: '女',
-          value: 'female',
-        },
-      ],
-      show: false,
-    },
+    ...lowCode.controlConfigs
+      .filter((item: any) => item.type === 'inputNumber' && item.required)
+      .map((item: any) => ({
+        ...item,
+        value: item.id,
+        key: item.fieldName,
+        show: false,
+        nodeType: item.type,
+        type: 'custom',
+      })),
   ]
-}
-const mockConditions = ref(_mockConditions())
+})
+
+console.log(mockConditions.value, '---mockConditions---')
+
+// 已选表单字段
 const selectedConditions = ref<string[]>([])
+// 公式条件
 const formulaConditions = ref<any>([])
+// 已选公式条件
 const selectedFormulaCondition = ref<string[]>([])
+
+// 添加公式条件
 const addFormulaCondition = () => {
   const key = `formula_${Date.now()}`
   formulaConditions.value.push({
@@ -296,6 +329,7 @@ const removeFormulaCondition = (index: number) => {
   )
 }
 
+// 确定条件选择
 const confirmConditionSelect = () => {
   conditionSelectDialogVisible.value = false
   const newConditions: any[] = []
@@ -303,17 +337,21 @@ const confirmConditionSelect = () => {
     ...selectedConditions.value,
     ...selectedFormulaCondition.value,
   ]
+
   keyList.forEach((item: any) => {
     const findCondition = form.value.conditions[currentGroupIndex.value].find(
       (e: any) => e.key === item
     )
+
     if (findCondition) {
       newConditions.push(findCondition)
     } else {
       newConditions.push(createCondition(item))
     }
   })
+
   form.value.conditions[currentGroupIndex.value] = newConditions
+  console.log(form.value.conditions, '---form.value.conditions---')
 }
 
 /**
@@ -324,7 +362,7 @@ const initForm = (newValue: any = {}) => {
     conditions: cloneDeep(newValue.properties.conditions),
     name: newValue.name,
   }
-  console.log(form.value)
+  console.log(form.value, 'form.value -----------')
 }
 
 watch(
@@ -355,11 +393,15 @@ const conditionSelectDialogVisible = ref(false)
  * 添加条件
  */
 const addCondition = (groupIndex: number) => {
+  console.log(form.value.conditions, ' --- form.value.conditions ---')
+
+  console.log(groupIndex, ' --- groupIndex ---')
+
   currentGroupIndex.value = groupIndex
   conditionSelectDialogVisible.value = true
 
   // 回显options
-  mockConditions.value = _mockConditions()
+  // mockConditions.value = _mockConditions()
   formulaConditions.value = []
   form.value.conditions[groupIndex].forEach((e: any) => {
     if (e.type === 'dingtalk_formula') {
@@ -371,6 +413,7 @@ const addCondition = (groupIndex: number) => {
       })
     }
   })
+
   // 回显值
   selectedConditions.value = []
   selectedFormulaCondition.value = []
@@ -383,12 +426,26 @@ const addCondition = (groupIndex: number) => {
   })
 }
 
+const getCustomDefaultValue = (condition: any) => {
+  if (condition.type === 'inputNumber') {
+    return ''
+  }
+}
+
+const getCustomDefaultKey = (condition: any) => {
+  if (condition.type === 'inputNumber') {
+    return ''
+  }
+}
+
 const createCondition = (
   key: 'dingtalk_formula' | 'dingtalk_user' | 'custom'
 ) => {
   const condition = [...mockConditions.value, ...formulaConditions.value].find(
     (e) => e.key === key
   )
+
+  console.log(condition, '---condition---')
   if (condition?.type === 'dingtalk_formula') {
     return {
       key,
@@ -407,11 +464,10 @@ const createCondition = (
   }
   if (condition?.type === 'custom') {
     return {
-      key,
-      label: condition.label,
+      ...condition,
+      key: getCustomDefaultKey(condition),
       type: 'custom',
-      options: condition.options,
-      value: [],
+      value: getCustomDefaultValue(condition),
     }
   }
 }
@@ -577,6 +633,19 @@ defineExpose({
 
     &:hover {
       color: #f56c6c;
+    }
+  }
+
+  .number-input-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    .select-input {
+      width: 160px;
+    }
+    .number-input {
+      width: 100%;
     }
   }
 }

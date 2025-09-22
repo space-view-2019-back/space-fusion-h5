@@ -153,7 +153,7 @@ const getConditionText = (condition: any) => {
   if (condition.isdefault) {
     return '默认条件'
   }
-  console.log(condition)
+  console.log(condition, '------ 1 -------')
 
   // 检查是否有条件配置
   if (
@@ -222,6 +222,10 @@ const formatCustomCondition = (condition: any) => {
   const { label, value, options } = condition
   if (!value || value.length === 0) {
     return `${label}：未设置`
+  }
+
+  if (typeof value === 'number') {
+    return `${label}`
   }
 
   // 根据value找到对应的label

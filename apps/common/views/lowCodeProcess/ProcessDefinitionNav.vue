@@ -121,6 +121,9 @@ const handleChange = (value: string) => {
   cloneProcessDefinition.processJson = JSON.parse(
     cloneProcessDefinition.processJson
   )
+
+  console.log(cloneProcessDefinition, '--cloneProcessDefinition--')
+
   lowCode.setProcessDefinition(cloneProcessDefinition)
 }
 

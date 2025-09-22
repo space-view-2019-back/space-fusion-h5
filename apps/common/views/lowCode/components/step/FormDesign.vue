@@ -344,7 +344,7 @@
 <script setup lang="ts">
 import { cloneDeep } from 'lodash-es'
 
-import { computed, nextTick, onMounted, reactive, ref } from 'vue'
+import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 
 import { ElMessage } from 'element-plus'
 
@@ -355,7 +355,7 @@ import {
   Dialog,
   FormItemTitle,
 } from '../../../../../../packages/ui'
-import { useAppStore } from '../../../../store'
+import { useAppStore, useLowCode } from '../../../../store'
 import type {
   BackendControlType,
   ComponentType,
@@ -396,8 +396,10 @@ import CustomTable from '../CustomTable.vue'
 import FromConfig from './FromConfig.vue'
 import SaveForm from './SaveForm.vue'
 
-const appStore = useAppStore()
 const { saveConfig } = useFormDesign()
+
+const appStore = useAppStore()
+const lowCode = useLowCode()
 // 使用导入的类型映射
 const CONTROL_TYPE_MAPPING = FRONTEND_TO_BACKEND_TYPE_MAP
 
@@ -1328,6 +1330,17 @@ const loadFromBackendFormat = (
     return false
   }
 }
+
+watch(
+  [() => formComponents.value],
+  () => {
+    lowCode.setControlConfigs(formComponents.value)
+    console.log('更新了数据 ~')
+  },
+  {
+    deep: true,
+  }
+)
 
 // 暴露方法供父组件使用
 defineExpose({

@@ -131,7 +131,7 @@ export const useFormDesign = () => {
 
   // 获取子表配置
   const getSubTableConfig = async (component: any, formInfo: any) => {
-    let subTableName = component.subTableName
+    const subTableName = component.subTableName
     if (component.type === 'subTable') {
       return {
         subTableName: subTableName,
@@ -181,7 +181,6 @@ export const useFormDesign = () => {
     // 等待所有异步操作完成
     const controlConfigs = await Promise.all(
       data.map(async (component: any) => {
-        console.log(component, 'component----')
         return {
           ...component,
           defaultValue: '',

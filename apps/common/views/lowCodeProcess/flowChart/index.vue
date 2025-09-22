@@ -133,6 +133,7 @@ const handleEdit = () => {
     </div>
   </div>
 </template>
+
 <style scoped lang="scss">
 .flow-chart-container {
   flex: 1;

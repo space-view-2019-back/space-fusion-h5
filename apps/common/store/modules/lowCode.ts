@@ -96,6 +96,11 @@ export const useLowCode = defineStore('lowCode', () => {
     searchConfig.value = data
   }
 
+  const controlConfigs = ref<any>([])
+  const setControlConfigs = (data: any) => {
+    controlConfigs.value = data
+  }
+
   return {
     formDetail,
     setFormDetail,
@@ -122,5 +127,7 @@ export const useLowCode = defineStore('lowCode', () => {
     setGroupSelect,
     searchConfig,
     setSearchConfig,
+    controlConfigs,
+    setControlConfigs,
   }
 })

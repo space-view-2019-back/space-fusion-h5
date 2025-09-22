@@ -31,16 +31,22 @@
 </template>
 
 <script setup lang="ts">
+import { onMounted } from 'vue'
+
 import BranchWrap from './BranchWrap.vue'
 import StartNode from './StartNode.vue'
 import UserNode from './UserNode.vue'
 
-defineProps({
+const props = defineProps({
   nodeData: {
     type: Object,
     required: true,
     default: () => ({}),
   },
+})
+
+onMounted(() => {
+  console.log(props.nodeData, '---props.nodeData---')
 })
 </script>
 
