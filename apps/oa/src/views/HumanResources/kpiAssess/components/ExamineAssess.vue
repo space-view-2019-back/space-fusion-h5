@@ -413,6 +413,23 @@ watch([() => select.value, () => name.value], () => {
   }
 }
 
+// 表格滚动条样式
+:deep(.vxe-table--body-wrapper) {
+  &::-webkit-scrollbar {
+    width: 8px !important;
+    height: 8px !important;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: var(--text-placeholder) !important;
+    border-radius: 4px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: var(--fill-light) !important;
+  }
+}
+
 :deep(.btns) {
   button {
     margin-left: 5px;
