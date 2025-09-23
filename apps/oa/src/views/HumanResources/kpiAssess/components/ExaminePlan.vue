@@ -44,9 +44,9 @@
         border="none"
       >
         <vxe-column type="seq" width="80" title="序号" />
-        <vxe-column field="name" title="计划名称" />
-        <vxe-column field="period" title="考核期" width="120" />
-        <vxe-column field="ownerNames" title="计划负责人" width="350">
+        <vxe-column field="name" title="计划名称" min-width="350" />
+        <vxe-column field="period" title="考核期" width="100" />
+        <vxe-column field="ownerNames" title="计划负责人" width="250">
           <template #default="{ row }">
             <ScrollBox
               v-if="row.ownerNames && row.ownerNames.length"
@@ -66,7 +66,7 @@
           </template>
         </vxe-column>
         <vxe-column field="pushTime" title="发布时间" sortable width="150" />
-        <vxe-column field="updateTime" title="评估起止日期" width="300">
+        <vxe-column field="updateTime" title="评估起止日期" width="250">
           <template #default="{ row }">
             <div class="flex items-center justify-center leading-[18px]">
               <div>{{ row.examStartDate }}</div>
@@ -234,6 +234,15 @@
 <script setup lang="ts">
 import { CloseBold, Plus, Search, Setting } from '@element-plus/icons-vue'
 import { View } from '@element-plus/icons-vue'
+import {
+  archiveKpiExaminePlanApi,
+  deleteExamPlanApi,
+  examPlanCopyApi,
+  examPlanListPageApi,
+  examPlanWithdrawApi,
+} from '@oa/api/kpiInd'
+import { useExamStore, useKpiIndStore, useUserStore } from '@oa/store'
+import eventbus from '@oa/utils/eventbus'
 import { useElementSize } from '@vueuse/core'
 import PinyinMatch from 'pinyin-match'
 
@@ -254,16 +263,6 @@ import {
   Switch,
   Tag,
 } from '@monorepo/ui'
-
-import {
-  archiveKpiExaminePlanApi,
-  deleteExamPlanApi,
-  examPlanCopyApi,
-  examPlanListPageApi,
-  examPlanWithdrawApi,
-} from '@oa/api/kpiInd'
-import { useExamStore, useKpiIndStore, useUserStore } from '@oa/store'
-import eventbus from '@oa/utils/eventbus'
 
 import AddExaminePlanDialog from './AddExaminePlanDialog.vue'
 import ClassifyDialog from './ClassifyDialog.vue'

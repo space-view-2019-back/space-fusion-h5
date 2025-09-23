@@ -37,7 +37,7 @@
             <Step title="确定考核范围及考核模板" description="">
               <template #title>
                 <div
-                  class="flex cursor-pointer items-center"
+                  class="flex min-w-[250px] cursor-pointer items-center"
                   @click="handleStepClick(1)"
                 >
                   <div class="text-sm text-(--text-primary) select-none">
@@ -97,6 +97,7 @@
 
 <script setup lang="ts">
 import { Search } from '@element-plus/icons-vue'
+import eventbus from '@oa/utils/eventbus'
 import { useElementSize } from '@vueuse/core'
 
 import {
@@ -113,8 +114,6 @@ import { ElMessage } from 'element-plus'
 import { ElLoading } from 'element-plus'
 
 import { BaseDialog, Button, Input, Step, Steps } from '@monorepo/ui'
-
-import eventbus from '@oa/utils/eventbus'
 
 import AssessmentProcess from './Steps/AssessmentProcess.vue'
 import BaseForm from './Steps/BaseForm.vue'

@@ -34,7 +34,7 @@
         <div class="flex items-center justify-end gap-[10px]" v-auto-animate>
           <DatePicker
             v-model="form.year"
-            type="year"
+            type="date"
             placeholder="请选择考核期年份"
             style="width: 200px"
             value-format="YYYY"
@@ -65,6 +65,7 @@
             :teleported="true"
             placeholder="请选择考核期限"
             :disabled="isPush"
+            @change="handleCheckPeriodChange"
           >
             <SelectOption
               v-for="item in checkPeriodList"
@@ -111,6 +112,12 @@
 </template>
 
 <script setup lang="ts">
+import type { AddKpiPlanApiQuery } from '@oa/api/kpiInd'
+import { addKpiPlanApi } from '@oa/api/kpiInd'
+import { useAppStore } from '@oa/store'
+import { useKpiIndStore } from '@oa/store/modules/kpiInd'
+import dayjs from 'dayjs'
+
 import { computed, defineEmits, defineExpose, ref } from 'vue'
 
 import type { FormInstance } from 'element-plus'
@@ -126,11 +133,6 @@ import {
   Select,
   SelectOption,
 } from '@monorepo/ui'
-
-import type { AddKpiPlanApiQuery } from '@oa/api/kpiInd'
-import { addKpiPlanApi } from '@oa/api/kpiInd'
-import { useAppStore } from '@oa/store'
-import { useKpiIndStore } from '@oa/store/modules/kpiInd'
 
 const emit = defineEmits(['submit', 'loading'])
 
@@ -203,6 +205,75 @@ const checkPeriodList = computed(() => {
 
   return []
 })
+
+// 根据季度获取时间范围
+const getQuarterDateRange = (year: string, quarter: string | number) => {
+  const yearNum = parseInt(year)
+  let startMonth: number, endMonth: number
+
+  switch (quarter) {
+    case '1': // 第一季度：1-3月
+      startMonth = 0 // 0表示1月
+      endMonth = 2 // 2表示3月
+      break
+    case '2': // 第二季度：4-6月
+      startMonth = 3 // 3表示4月
+      endMonth = 5 // 5表示6月
+      break
+    case '3': // 第三季度：7-9月
+      startMonth = 6 // 6表示7月
+      endMonth = 8 // 8表示9月
+      break
+    case '4': // 第四季度：10-12月
+      startMonth = 9 // 9表示10月
+      endMonth = 11 // 11表示12月
+      break
+    default:
+      return [new Date(), new Date()]
+  }
+
+  const startDate = new Date(yearNum, startMonth, 1)
+  const endDate = new Date(yearNum, endMonth + 1, 0) // 获取月末日期
+
+  // 格式化时间
+  return [
+    dayjs(startDate).format('YYYY-MM-DD'),
+    dayjs(endDate).format('YYYY-MM-DD'),
+  ]
+}
+
+const getMonthDateRange = (year: string, month: string) => {
+  const yearNum = parseInt(year)
+  const monthNum = parseInt(month)
+  const startDate = new Date(yearNum, monthNum - 1, 1)
+  const endDate = new Date(yearNum, monthNum, 0) // 获取月末日期
+
+  // 格式化时间
+  return [
+    dayjs(startDate).format('YYYY-MM-DD'),
+    dayjs(endDate).format('YYYY-MM-DD'),
+  ]
+}
+
+const handleCheckPeriodChange = (
+  value:
+    | string
+    | number
+    | boolean
+    | object
+    | (string | number | boolean | object)[]
+    | undefined
+) => {
+  if (form.value.checkType == '2') {
+    // 设置季度默认时间范围
+    form.value.time = getQuarterDateRange(form.value.year, String(value))
+  }
+
+  if (form.value.checkType == '1') {
+    // 设置月度默认时间范围
+    form.value.time = getMonthDateRange(form.value.year, String(value))
+  }
+}
 
 const formRef = ref<FormInstance>()
 

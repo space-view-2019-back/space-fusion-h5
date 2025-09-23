@@ -27,6 +27,7 @@
         date-format="YYYY-MM-DD"
         time-format="HH:mm"
         clearable
+        :shortcuts="evaluateShortcuts"
         :disabled="isPush"
       />
       <CustomFormItem
@@ -172,6 +173,9 @@
 </template>
 
 <script setup lang="ts">
+import { examPlanProcessApi } from '@oa/api/kpiInd'
+import { useAppStore } from '@oa/store'
+import { useKpiIndStore } from '@oa/store/modules/kpiInd'
 import { useElementSize } from '@vueuse/core'
 
 import { defineEmits, defineExpose, defineProps, onMounted, ref } from 'vue'
@@ -193,10 +197,6 @@ import {
   TimePicker,
   UserSelect,
 } from '@monorepo/ui'
-
-import { examPlanProcessApi } from '@oa/api/kpiInd'
-import { useAppStore } from '@oa/store'
-import { useKpiIndStore } from '@oa/store/modules/kpiInd'
 
 import { useAssessmentProcessList } from '../../hooks/AssessmentProcess'
 import { assessmentProcessEnum } from '../../hooks/enum'
@@ -269,6 +269,37 @@ const shortcuts = [
       const date = new Date()
       date.setDate(date.getDate() + 1)
       return date
+    },
+  },
+]
+
+const evaluateShortcuts = [
+  {
+    text: '三天',
+    value: () => {
+      const date = new Date()
+      const date2 = new Date()
+      date2.setDate(date.getDate() + 3)
+      return [date, date2]
+    },
+  },
+  {
+    text: '一周',
+    value: () => {
+      const date = new Date()
+      const date2 = new Date()
+      date2.setDate(date.getDate() + 7)
+      return [date, date2]
+    },
+  },
+
+  {
+    text: '两周',
+    value: () => {
+      const date = new Date()
+      const date2 = new Date()
+      date2.setDate(date.getDate() + 14)
+      return [date, date2]
     },
   },
 ]

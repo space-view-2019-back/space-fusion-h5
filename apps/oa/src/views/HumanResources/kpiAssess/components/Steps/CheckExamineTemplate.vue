@@ -380,7 +380,7 @@
           </template>
         </vxe-column>
 
-        <vxe-column field="desc" title="指标性质" align="left">
+        <vxe-column field="desc" title="指标性质" align="left" min-width="100">
           <template #default="{ row }">
             <div v-if="row.level > 1">
               <Tag type="primary" size="small">
@@ -390,7 +390,7 @@
           </template>
         </vxe-column>
 
-        <vxe-column field="desc" title="分值范围" align="left">
+        <vxe-column field="desc" title="分值范围" align="left" min-width="100">
           <template #default="{ row }">
             <div v-if="row.level > 1">
               {{ row.scoreMin }} - {{ row.scoreMax }}
@@ -398,9 +398,19 @@
           </template>
         </vxe-column>
 
-        <vxe-column field="description" title="指标说明" align="left" />
+        <vxe-column
+          field="description"
+          title="指标说明"
+          align="left"
+          min-width="200"
+        />
 
-        <vxe-column field="weight" title="指标权重%" align="left">
+        <vxe-column
+          field="weight"
+          title="指标权重%"
+          align="left"
+          min-width="150"
+        >
           <template #default="{ row }">
             <div v-if="row.level > 1">
               <InputNumber
@@ -416,7 +426,7 @@
           </template>
         </vxe-column>
 
-        <vxe-column title="操作" width="400" align="left">
+        <vxe-column title="操作" width="400" align="left" fixed="right">
           <template #default="{ row }">
             <div class="flex items-center justify-end">
               <div class="flex items-center" v-if="row.level < 2">
@@ -453,6 +463,13 @@
 </template>
 
 <script setup lang="ts">
+import { examPlanRangeApi } from '@oa/api/kpiInd'
+import {
+  getTemplateDetailApi,
+  listIndicatorTemplatePageApi,
+} from '@oa/api/kpiInd'
+import { useAppStore } from '@oa/store'
+import { useKpiIndStore } from '@oa/store/modules/kpiInd'
 import { useElementSize } from '@vueuse/core'
 import type { VxeTablePropTypes } from 'vxe-table'
 
@@ -479,14 +496,6 @@ import {
   Select,
   Tag,
 } from '@monorepo/ui'
-
-import { examPlanRangeApi } from '@oa/api/kpiInd'
-import {
-  getTemplateDetailApi,
-  listIndicatorTemplatePageApi,
-} from '@oa/api/kpiInd'
-import { useAppStore } from '@oa/store'
-import { useKpiIndStore } from '@oa/store/modules/kpiInd'
 
 import { getTagUserList } from '../../hooks'
 import { scoringMethodEnum } from '../../hooks/enum'

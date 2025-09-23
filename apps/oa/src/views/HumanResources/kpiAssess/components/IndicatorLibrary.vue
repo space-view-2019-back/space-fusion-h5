@@ -97,7 +97,7 @@
             </Tag>
           </template>
         </vxe-column>
-        <vxe-column field="description" title="指标说明" />
+        <vxe-column field="description" title="指标说明" min-width="200" />
         <vxe-column field="scoreMin" title="分值范围" width="100">
           <template #default="{ row }">
             <Tag type="primary" size="small" effect="plain">
@@ -193,6 +193,13 @@
 <script setup lang="ts">
 import { CloseBold, Plus, Search, Setting } from '@element-plus/icons-vue'
 import { View } from '@element-plus/icons-vue'
+import {
+  changeStatusApi,
+  deleteKpiIndApi,
+  getKpiIndListApi,
+} from '@oa/api/kpiInd'
+import { useKpiIndStore } from '@oa/store/modules/kpiInd'
+import eventbus from '@oa/utils/eventbus'
 import { useElementSize } from '@vueuse/core'
 import PinyinMatch from 'pinyin-match'
 
@@ -213,14 +220,6 @@ import {
   Switch,
   Tag,
 } from '@monorepo/ui'
-
-import {
-  changeStatusApi,
-  deleteKpiIndApi,
-  getKpiIndListApi,
-} from '@oa/api/kpiInd'
-import { useKpiIndStore } from '@oa/store/modules/kpiInd'
-import eventbus from '@oa/utils/eventbus'
 
 import ClassifyDialog from './ClassifyDialog.vue'
 import IndicatorDialog from './IndicatorDialog.vue'

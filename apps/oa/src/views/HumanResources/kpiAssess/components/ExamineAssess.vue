@@ -52,7 +52,7 @@
         border="none"
       >
         <vxe-column type="seq" width="80" title="序号" />
-        <vxe-column field="planName" title="考核名称" />
+        <vxe-column field="planName" title="考核名称" min-width="300" />
         <vxe-column field="examUserId" title="考核人" width="250">
           <template #default="{ row }">
             <Tag
@@ -167,6 +167,16 @@
 <script setup lang="ts">
 import { CloseBold, Plus, Search, Setting } from '@element-plus/icons-vue'
 import { View } from '@element-plus/icons-vue'
+import {
+  archiveKpiExaminePlanApi,
+  changeStatusApi,
+  deleteKpiIndApi,
+  getKpiIndListApi,
+  kpiUserDetailApi,
+  kpiUserListPageApi,
+} from '@oa/api/kpiInd'
+import { useKpiIndStore } from '@oa/store/modules/kpiInd'
+import eventbus from '@oa/utils/eventbus'
 import { useElementSize } from '@vueuse/core'
 import PinyinMatch from 'pinyin-match'
 
@@ -186,17 +196,6 @@ import {
   Switch,
   Tag,
 } from '@monorepo/ui'
-
-import {
-  archiveKpiExaminePlanApi,
-  changeStatusApi,
-  deleteKpiIndApi,
-  getKpiIndListApi,
-  kpiUserDetailApi,
-  kpiUserListPageApi,
-} from '@oa/api/kpiInd'
-import { useKpiIndStore } from '@oa/store/modules/kpiInd'
-import eventbus from '@oa/utils/eventbus'
 
 import { getTagUserList } from '../hooks'
 import ExamineAssessDialog from './ExamineAssessDialog.vue'
