@@ -31,6 +31,17 @@
               customType="info"
               class="mr-[8px] !h-[24px] cursor-pointer"
               :padding="8"
+              @click="handleBatchSetLeader"
+              v-auth="['编辑', route, 'userProfile']"
+            >
+              <span class="ml-[5px]">批量设置上级领导</span>
+            </CustomTag>
+
+            <CustomTag
+              size="small"
+              customType="info"
+              class="mr-[8px] !h-[24px] cursor-pointer"
+              :padding="8"
               @click="handleBatchImport"
               v-auth="['编辑', route, 'userProfile']"
             >
@@ -62,6 +73,7 @@
             show-overflow
             :export-config="exportConfig"
           >
+            <vxe-column type="checkbox" width="50" fixed="left" />
             <vxe-column type="seq" width="50" fixed="left" />
             <vxe-column
               field="nickname"
@@ -584,12 +596,20 @@
       v-model:visible="batchImportDialogVisible"
       @refresh="getList"
     />
+
+    <BatchSetLeaderDialog
+      v-model:visible="batchSetLeaderDialogVisible"
+      @refresh="getList"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
 import { getUserListRES } from '@common/api/sat-basic/types/UserModelTypes'
 import { getUserListV2 } from '@common/api/sat-basic/UserModel'
+import CustomTag from '@oa/components/CustomTag.vue'
+import { useAppStore, useProfileStore, useUserStore } from '@oa/store'
+import eventbus from '@oa/utils/eventbus'
 import { useElementSize } from '@vueuse/core'
 import dayjs from 'dayjs'
 import { debounce } from 'lodash-es'
@@ -602,11 +622,6 @@ import { useRoute } from 'vue-router'
 import { ElMessage } from 'element-plus'
 
 import { Button, Input } from '@monorepo/ui'
-
-import CustomTag from '@oa/components/CustomTag.vue'
-
-import { useAppStore, useProfileStore, useUserStore } from '@oa/store'
-import eventbus from '@oa/utils/eventbus'
 
 import {
   classificationTagOptions,
@@ -625,6 +640,7 @@ import {
   titleSeriesOptions,
 } from '../enum'
 import AddUserProfileDialog from './AddUserProfileDialog.vue'
+import BatchSetLeaderDialog from './BatchSetLeaderDialog.vue'
 import DeptSelect from './DeptSelect.vue'
 import UserProfileBatchImport from './UserProfileBatchImport.vue'
 
@@ -667,6 +683,7 @@ const filterNickMethod: any = ({ option, row }: any) => {
 
 const addUserProfileDialogVisible = ref(false)
 const batchImportDialogVisible = ref(false)
+const batchSetLeaderDialogVisible = ref(false)
 const Profile = useProfileStore()
 
 const userProfileContainer = ref<any>(null)
@@ -677,6 +694,14 @@ const User = useUserStore()
 
 const handleAddUserProfile = () => {
   addUserProfileDialogVisible.value = true
+}
+
+const handleBatchSetLeader = () => {
+  const selectRecords = Table.value?.getCheckboxRecords()
+  eventbus.$emit(
+    'batchSetLeader',
+    selectRecords.map((item: any) => item.userId || item.id)
+  )
 }
 
 const handleBatchImport = () => {
