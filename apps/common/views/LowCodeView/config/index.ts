@@ -6,3 +6,8 @@ export const showSearchType = [
   'userSelectSearch',
   'datePicker',
 ]
+
+export const ProcessTypeEnum = {
+  START: 'start',
+  SELF: 'self',
+}

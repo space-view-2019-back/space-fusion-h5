@@ -6,6 +6,7 @@
         leftBorder: leftBorderRadius,
         small: size === 'small',
         inputFull: inputFull,
+        inputFullWidth: inputFullWidth,
       },
       className,
     ]"
@@ -70,6 +71,7 @@ const props = withDefaults(
     options: any[] // 在职用户列表
     userDialogTitle?: string // 比如 项目经理
     inputFull?: boolean // 是否全宽
+    inputFullWidth?: boolean // 是否全宽
     size?: 'small' | 'default'
     disabled?: boolean
     className?: string
@@ -90,6 +92,7 @@ const props = withDefaults(
     leftBorderRadius: true,
     size: 'default',
     inputFull: false,
+    inputFullWidth: false,
     disabled: false,
     className: '',
     isMobile: false,
@@ -265,6 +268,10 @@ watch(
   &.inputFull {
     width: 100%;
     background-color: var(--bg-page) !important;
+  }
+
+  &.inputFullWidth {
+    width: 100%;
   }
 
   &.user {

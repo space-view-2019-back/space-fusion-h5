@@ -18,10 +18,33 @@ export const useSearch = () => {
         (item: any) => item.visible
       ) || []
 
-    return controlConfigs.map((item: any) => {
+    // 子表格控件
+
+    let subTableControl: any[] = []
+
+    // ----------------------------------------------  暂不适用 ----------------------------------------------------
+    // const subTable = lowCode.formDetail?.formConfig.controlConfigs.filter(
+    //   (item: any) => item.controlType === 'TABLE'
+    // )
+    // if (subTable?.length) {
+    //   subTableControl = subTable
+    //     .map((item: any) => {
+    //       return item.tableConfig.controls.filter((j: any) => {
+    //         if (j.visible) {
+    //           j.tableName = item.tableConfig.tableName
+    //           return true
+    //         }
+    //       })
+    //     })
+    //     .flat()
+    // }
+
+    return [...controlConfigs, ...subTableControl].map((item: any) => {
       return {
         formType: item.controlConfig.type,
+        tableName: item.tableName,
         ...item.controlConfig,
+        field: item.fieldName || item.controlConfig.field,
       }
     })
   })
@@ -35,40 +58,6 @@ export const useSearch = () => {
     },
     {
       deep: true,
-      immediate: true,
-    }
-  )
-
-  /**
-   * 获取用户下拉列表
-   */
-  const userSelectList = async () => {
-    if (lowCode.userSelect?.length) {
-      return
-    }
-
-    getUserSelectList().then((res) => {
-      if (res.status) {
-        lowCode.setUserSelect(res.info)
-      }
-    })
-  }
-
-  let timer: any
-  watch(
-    [() => createFilterBar.value],
-    () => {
-      if (
-        createFilterBar.value.some(
-          (item: any) => item.formType === 'userSelectSearch'
-        )
-      ) {
-        clearTimeout(timer)
-        // 如果有用户下拉框，则获取用户公司人员列表
-        userSelectList()
-      }
-    },
-    {
       immediate: true,
     }
   )
@@ -468,7 +457,7 @@ export const useTable = () => {
       {
         field: 'operate',
         title: '操作',
-        minWidth: 120,
+        width: 160,
         align: 'center' as const,
         showOverflow: true,
         slots: { default: 'operate' },
@@ -559,6 +548,8 @@ export const useTable = () => {
       searchValues = {}
     }
 
+    console.log(searchValues, 'searchValues')
+
     return searchCondition
       .filter((item) => searchValues[item.fieldName])
       .map((item, index) => {
@@ -628,7 +619,7 @@ export const useTable = () => {
           logicOperator: 'AND',
           value: value,
           value2: value2,
-          tableName: lowCode.formDetail?.mainTableName, // 主表
+          tableName: item.tableName || lowCode.formDetail?.mainTableName, // 主表
         }
       })
   }
@@ -711,15 +702,31 @@ export const useTable = () => {
 
     const res = await lowCodeAPI.pageFormData(lowCode.formDetail?.id || '', {
       advancedConditions,
+      includeSubTables: true,
     })
     if (res.status) {
       // 生成表格行数据
       const generatedRows = generateTableRows(res.info.records)
-      console.log('原始数据:', res.info.records)
-      console.log('生成的表格行数据:', generatedRows)
       tableData.value = generatedRows
     }
     tableLoading.value = false
+  }
+
+  /**
+   * 获取用户下拉列表
+   */
+  const userSelectList = async () => {
+    if (lowCode.userSelect?.length) {
+      return
+    }
+
+    tableLoading.value = true
+    getUserSelectList().then((res) => {
+      if (res.status) {
+        lowCode.setUserSelect(res.info)
+      }
+      tableLoading.value = false
+    })
   }
 
   watch([() => lowCode.formDetail?.id], () => {
@@ -728,6 +735,7 @@ export const useTable = () => {
 
   onMounted(() => {
     getTableData()
+    userSelectList()
     eventbus.$on('refreshTableData', () => {
       getTableData()
     })

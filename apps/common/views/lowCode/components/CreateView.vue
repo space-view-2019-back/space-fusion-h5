@@ -84,6 +84,7 @@ const _visible = computed({
     emit('update:visible', value)
     if (!value) {
       lowCode.setStep(0)
+      lowCode.setFormDesignData(null)
     }
   },
 })
@@ -97,7 +98,7 @@ const formDesignRef = ref<InstanceType<typeof FormDesign>>()
 const cacheFormDesign = shallowRef<any>(null)
 const setFormData = (data: any) => {
   cacheFormDesign.value = data
-  console.log(data, 'data----')
+  lowCode.setFormDesignData({ ...data })
 
   setTimeout(() => {
     formDesignRef.value?.loadFromBackendFormat(data)

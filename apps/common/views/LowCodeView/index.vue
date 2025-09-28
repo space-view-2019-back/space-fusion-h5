@@ -16,10 +16,14 @@ import { onMounted, ref } from 'vue'
 
 import { useRoute } from 'vue-router'
 
+import { ElMessage } from 'element-plus'
+
 import lowCodeAPI from '../../api/low-code'
 import { useLowCode } from '../../store/modules/lowCode'
+import { useUserStore } from '../../store/modules/user'
 import Search from './components/Search.vue'
 import Table from './components/Table.vue'
+import { ProcessTypeEnum } from './config'
 
 const searchRef = ref<HTMLElement>()
 // 监听Search高度
@@ -27,6 +31,89 @@ const { height } = useElementSize(searchRef)
 
 // 获取路由实例
 const route = useRoute()
+
+const lowCode = useLowCode()
+const userStore = useUserStore()
+
+// 递归为流程节点添加value属性
+const addValueToProcessNodes = (node: any): any => {
+  if (!node) return null
+
+  // 为当前节点添加value属性
+  const nodeWithValue = {
+    ...node,
+    userItem: setProcessDefaultItems(node),
+    value: getDefaultValue(node),
+  }
+
+  // 递归处理childNode
+  if (node.childNode) {
+    nodeWithValue.childNode = addValueToProcessNodes(node.childNode)
+  }
+
+  return nodeWithValue
+}
+
+// 获取默认值
+const getDefaultValue = (node: any) => {
+  if (!node || !userStore.userInfo?.userId) return null
+  if (node.properties.commonApprover == ProcessTypeEnum.SELF) {
+    return [userStore.userInfo.userId]
+  }
+
+  if (node.properties?.userList?.length) {
+    return node.properties.userList
+  }
+}
+
+// 设置流程默认值
+const setProcessDefaultItems = (node: any) => {
+  if (!node || !userStore.userInfo?.userId) return null
+  if (node.type === ProcessTypeEnum.START) {
+    return [lowCode.userMap[userStore.userInfo.userId]]
+  }
+
+  if (node.properties.commonApprover == ProcessTypeEnum.SELF) {
+    return [lowCode.userMap[userStore.userInfo.userId]]
+  }
+
+  if (node.properties?.userList?.length) {
+    return node.properties.userList.map((item: any) => lowCode.userMap[item])
+  }
+  return {}
+}
+
+// 获取表单流程数据
+const getProcessDetail = async () => {
+  const res = await lowCodeAPI.getProcessDetail(lowCode.formDetail?.id || '')
+
+  if (res.status && !res.info) {
+    ElMessage.warning('流程数据为空')
+  }
+
+  if (res.status) {
+    const processJson = JSON.parse(res.info.processJson)
+    // 为流程节点添加value属性
+    const processJsonWithValue = addValueToProcessNodes(processJson)
+
+    lowCode.setProcessDetail({
+      ...res.info,
+      processJson: processJsonWithValue,
+    })
+
+    // 不限制发起人
+    if (!processJsonWithValue.properties.userList.length) {
+      lowCode.setHasStartPermission(true)
+    }
+    // 限制发起人
+    else if (userStore.userInfo) {
+      const isStartPermission = processJsonWithValue.properties.userList.some(
+        (item: any) => item.id == userStore.userInfo?.userId
+      )
+      lowCode.setHasStartPermission(isStartPermission)
+    }
+  }
+}
 
 const getDetail = async (detailId: string) => {
   const res = await lowCodeAPI.getFormDetail(detailId || '1966398703275098114')
@@ -49,7 +136,8 @@ const getDetail = async (detailId: string) => {
         ),
       },
     }
-    useLowCode().setFormDetail(data)
+    lowCode.setFormDetail(data)
+    getProcessDetail()
   }
 }
 

@@ -43,10 +43,32 @@
         </div>
       </template>
 
+      <template #userSelectSearch="{ row, column }">
+        <div>
+          <UserSelectSearch
+            v-model="row[column.field]"
+            :options="lowCodeStore.userSelect"
+            :Base="lowCodeStore"
+            :placeholder="column.params.label"
+            :userDialogTitle="column.params.label"
+            :inputFullWidth="true"
+          />
+        </div>
+      </template>
+
+      <template #datePicker="{ row, column }">
+        <div>
+          <DatePicker
+            v-model="row[column.field]"
+            :placeholder="column.params.label"
+            v-bind="column.params.props"
+          />
+        </div>
+      </template>
+
       <template #seq="data">
         <div>{{ data.$rowIndex + 1 }}</div>
       </template>
-
       <template #operate="{ row }">
         <div>
           <Button type="danger" size="small" @click="handleDelete(row)">
@@ -66,23 +88,29 @@
 
 <script setup lang="ts">
 import { useElementSize } from '@vueuse/core'
+import { cloneDeep } from 'lodash-es'
 
 import { computed, defineEmits, defineExpose, onMounted, ref, watch } from 'vue'
 
 import SvgIcon from '../../../../../packages/svgIcon'
 import {
   Button,
+  DatePicker,
   Input,
   InputNumber,
   Select,
   SelectOption,
   SelectV2,
+  UserSelectSearch,
 } from '../../../../../packages/ui'
+import { useLowCode } from '../../../store'
 
 const props = defineProps<{
   config: any
   subDataList: any
 }>()
+
+const lowCodeStore = useLowCode()
 
 const subTableContainer = ref<any>(null)
 
@@ -90,6 +118,18 @@ const { height } = useElementSize(subTableContainer)
 
 // 表格数据
 const tableData = ref<any[]>([])
+
+const baseData = ref({})
+// 生成基础数据结构
+const generateBaseData = () => {
+  let baseObj: any = {}
+
+  props.config.tableConfig.controls.forEach((control: any) => {
+    baseObj[control.fieldName] = control.controlConfig.multiple ? [] : ''
+  })
+
+  baseData.value = baseObj
+}
 
 const gridRef = ref<any>(null)
 const fullValidEvent = async () => {
@@ -112,14 +152,7 @@ const fullValidEvent = async () => {
 }
 
 onMounted(() => {
-  setTimeout(() => {
-    console.log(props.config, 'props.config')
-    console.log(tableColumns.value, 'tableColumns')
-  }, 1000)
   sendMsg()
-  tableData.value = props.subDataList[props.config.tableConfig.tableName] || [
-    {},
-  ]
 })
 
 const emits = defineEmits<{
@@ -139,6 +172,20 @@ const sendMsg = () => {
     }),
   })
 }
+
+watch(
+  [() => props.config],
+  () => {
+    generateBaseData()
+    tableData.value = props.subDataList[props.config.tableConfig.tableName] || [
+      cloneDeep(baseData.value) || {},
+    ]
+  },
+  {
+    deep: true,
+    immediate: true,
+  }
+)
 
 watch(
   [() => tableData.value],
@@ -176,6 +223,21 @@ const editRules = computed(() => {
   return rules
 })
 
+const getMinWidth = (controlConfig: any) => {
+  if (controlConfig.type === 'datePicker') {
+    if (controlConfig.props.type === 'daterange') {
+      return 360
+    }
+    return 260
+  }
+
+  if (controlConfig.type === 'userSelectSearch') {
+    return 300
+  }
+
+  return 220
+}
+
 // 根据 controls 生成表格列配置
 const tableColumns = computed(() => {
   return [
@@ -193,7 +255,7 @@ const tableColumns = computed(() => {
       .map((control: any) => ({
         field: control.fieldName,
         title: control.label,
-        minWidth: 220,
+        minWidth: getMinWidth(control.controlConfig),
         align: 'center' as const,
         showOverflow: true,
         params: {
@@ -222,7 +284,10 @@ const generateRandomValue = () => {
 }
 
 const addRow = () => {
-  tableData.value.push({ _id: generateRandomValue() })
+  tableData.value.push({
+    _id: generateRandomValue(),
+    ...cloneDeep(baseData.value),
+  })
 }
 
 const handleDelete = (row: any) => {

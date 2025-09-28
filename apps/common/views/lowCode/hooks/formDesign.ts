@@ -197,6 +197,21 @@ export const useFormDesign = () => {
       })
     )
 
+    if (lowCode.formDesignData) {
+      // 过滤被删除的组件
+      const deletedComponents = lowCode.formDesignData.controlConfigs
+        .filter(
+          (item: any) =>
+            !controlConfigs.some((i: any) => i.fieldName === item.fieldName)
+        )
+        .map((item: any) => ({
+          ...item,
+          deleted: true,
+        }))
+
+      controlConfigs.push(...deletedComponents)
+    }
+
     const config: any = {
       // 基本信息
       formName: formInfo.formName, // 表单名称，可以后续添加配置
@@ -221,8 +236,6 @@ export const useFormDesign = () => {
           }
         })
     }
-
-    console.log(config, '-----config------')
 
     let res: any
     if (formInfo.id) {

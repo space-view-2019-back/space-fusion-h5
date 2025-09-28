@@ -74,7 +74,13 @@
     </div>
 
     <div class="search-btn">
-      <Button size="small" @click="handleAdd">新增</Button>
+      <Button
+        size="small"
+        @click="handleAdd"
+        v-if="lowCodeStore.hasStartPermission"
+      >
+        新增
+      </Button>
     </div>
     <AddOrEditDialog v-model:visible="addOrEditDialogVisible" />
   </div>
@@ -109,7 +115,12 @@ const addOrEditDialogVisible = ref(false)
 
 const { createFilterBar } = useSearch()
 
+setTimeout(() => {
+  console.log(createFilterBar.value, 'createFilterBar.value')
+}, 3000)
+
 const handleUpdateModelValue = (field: string, value: any) => {
+  console.log(field, value, 'field, value')
   searchForm.value[field] = value
 }
 

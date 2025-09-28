@@ -101,6 +101,24 @@ export const useLowCode = defineStore('lowCode', () => {
     controlConfigs.value = data
   }
 
+  // 表单流程数据
+  const processDetail = ref<any>(null)
+  const setProcessDetail = (data: any) => {
+    processDetail.value = data
+  }
+
+  // 当前用户是否有发起权限
+  const hasStartPermission = ref<boolean>(false)
+  const setHasStartPermission = (data: boolean) => {
+    hasStartPermission.value = data
+  }
+
+  // 表单设计数据
+  const formDesignData = ref<any>(null)
+  const setFormDesignData = (data: any) => {
+    formDesignData.value = data
+  }
+
   return {
     formDetail,
     setFormDetail,
@@ -129,5 +147,11 @@ export const useLowCode = defineStore('lowCode', () => {
     setSearchConfig,
     controlConfigs,
     setControlConfigs,
+    processDetail,
+    setProcessDetail,
+    hasStartPermission,
+    setHasStartPermission,
+    formDesignData,
+    setFormDesignData,
   }
 })

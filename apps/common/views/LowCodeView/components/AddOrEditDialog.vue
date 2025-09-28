@@ -2,10 +2,14 @@
   <div>
     <BaseDialog
       v-model:visible="_visible"
-      :showFullScreen="true"
-      :isFullScreen="false"
+      :showFullScreen="!appStore.isMobile"
+      :isFullScreen="appStore.isMobile"
       destroy-on-close
-      customClass="classify-dialog"
+      :customClass="
+        appStore.isMobile
+          ? 'classify-dialog-mobile classify-dialog'
+          : 'classify-dialog'
+      "
     >
       <template #right-header>
         <div class="flex-1">
@@ -57,7 +61,9 @@
                     :required="item.required"
                     :placeholder="item.placeholder"
                     label-position="top"
-                    :precision="item.decimalPlaces && Number(item.decimalPlaces)"
+                    :precision="
+                      item.decimalPlaces && Number(item.decimalPlaces)
+                    "
                     :showSelectBorder="true"
                     :input-full-width="true"
                     :system-id="appStore.systemId"
@@ -78,9 +84,31 @@
                   />
                 </div>
               </template>
+
+              <div :class="[fromClass, 'w-full']">
+                <FormItemTitle title="审批信息" />
+              </div>
+              <ApprovalItem
+                :nodeData="processJson"
+                :options="lowCodeStore.userSelect"
+                :disabled="false"
+                :userNicknameMap="lowCodeStore.userNicknameMap"
+                :input-full-width="true"
+                :userMap="lowCodeStore.userMap"
+                :isMobile="appStore.isMobile"
+                label-position="top"
+              />
             </div>
           </Form>
         </div>
+
+        <LowCodeExamineProcess
+          v-model="lowCodeExamineProcessVisible"
+          :isMobile="appStore.isMobile"
+          :processJson="processJson"
+          :loading="loadLoading"
+          @confirm="submitConfirm"
+        />
       </div>
 
       <template #footer>
@@ -99,6 +127,9 @@
 </template>
 
 <script setup lang="ts">
+import { cloneDeep } from 'lodash-es'
+import { Loading } from 'vxe-table'
+
 import {
   computed,
   defineEmits,
@@ -111,11 +142,13 @@ import {
 import { ElMessage, FormInstance } from 'element-plus'
 
 import {
+  ApprovalItem,
   BaseDialog,
   Button,
   CustomFormItem,
   Form,
   FormItemTitle,
+  LowCodeExamineProcess,
 } from '../../../../../packages/ui'
 import lowCodeAPI from '../../../api/low-code'
 import { useAppStore } from '../../../store'
@@ -127,6 +160,7 @@ const container = ref<HTMLDivElement>()
 
 const formRef = ref<FormInstance>()
 const form = ref<any>({})
+const lowCodeExamineProcessVisible = ref(false)
 
 const props = withDefaults(
   defineProps<{
@@ -142,8 +176,20 @@ const emit = defineEmits<{
 const lowCodeStore = useLowCode()
 const appStore = useAppStore()
 const _visible = ref(props.visible)
+
+const processJson = ref<any>({})
+
+const isEdit = computed(() => {
+  return form.value.id
+})
+
 watch(_visible, (newVal) => {
   emit('update:visible', newVal)
+
+  if (newVal) {
+    processJson.value = cloneDeep(lowCodeStore.processDetail.processJson)
+  }
+
   if (!newVal) {
     form.value = {}
     subTableData.value = {}
@@ -184,6 +230,13 @@ const formList = computed(() => {
         ...item.tableConfig,
       }
     }
+
+    if (item.controlConfig.type == 'userSelectSearch') {
+      form.value[item.controlConfig.field] = item.controlConfig.multiple
+        ? []
+        : ''
+    }
+
     return item.controlConfig
   })
 })
@@ -359,7 +412,6 @@ const generateRules = computed(() => {
 })
 
 const getClass = (component: any) => {
-  console.log(component, 'component')
   if (component.type == 'inputNumber') {
     return 'input-number'
   }
@@ -436,6 +488,7 @@ const addFormData = async (obj: any) => {
     ElMessage.success('保存成功')
     eventbus.$emit('refreshTableData')
     _visible.value = false
+    lowCodeExamineProcessVisible.value = false
   }
 }
 
@@ -457,6 +510,7 @@ const updateFormData = async (obj: any) => {
     ElMessage.success('更新成功')
     eventbus.$emit('refreshTableData')
     _visible.value = false
+    lowCodeExamineProcessVisible.value = false
   }
 }
 
@@ -480,34 +534,39 @@ const handleSubmit = async () => {
     // 验证表单
     formRef.value?.validate(async (valid: any) => {
       if (valid) {
-        loadLoading.value = true
-
-        try {
-          const obj: any = {}
-
-          Object.keys(form.value).forEach((key) => {
-            if (typeof form.value[key] === 'object') {
-              obj[key] = JSON.stringify(form.value[key])
-            } else {
-              obj[key] = form.value[key]
-            }
-          })
-
-          if (form.value.id) {
-            await updateFormData(obj)
-          } else {
-            await addFormData(obj)
-          }
-        } catch (error) {
-          console.log('表单保存失败:', error)
-        } finally {
-          loadLoading.value = false
-        }
+        lowCodeExamineProcessVisible.value = true
+      } else {
+        console.log('表单验证失败')
       }
     })
   } catch (error) {
     console.log('表单验证失败:', error)
     ElMessage.error('请检查表单填写是否正确')
+  }
+}
+
+const submitConfirm = async () => {
+  loadLoading.value = true
+  try {
+    const obj: any = {}
+
+    Object.keys(form.value).forEach((key) => {
+      if (typeof form.value[key] === 'object') {
+        obj[key] = JSON.stringify(form.value[key])
+      } else {
+        obj[key] = form.value[key]
+      }
+    })
+
+    if (form.value.id) {
+      await updateFormData(obj)
+    } else {
+      await addFormData(obj)
+    }
+  } catch (error) {
+    console.log('表单保存失败:', error)
+  } finally {
+    loadLoading.value = false
   }
 }
 
@@ -527,8 +586,6 @@ const systemFields = [
 
 const subDataList = ref<any>({})
 eventbus.$on('editForm', (data: any) => {
-  console.log(data, 'data')
-
   systemFields.forEach((field) => {
     delete data.mainData[field]
   })
@@ -572,6 +629,10 @@ onBeforeUnmount(() => {
         text-align: left !important;
       }
     }
+
+    .el-form-item__label {
+      padding-bottom: 0 !important;
+    }
   }
   .left-container {
     display: none;
@@ -582,6 +643,21 @@ onBeforeUnmount(() => {
   &.custom-dialog-full-screen {
     .el-dialog {
       border-radius: 0 !important;
+    }
+  }
+
+  &.classify-dialog-mobile {
+    .right-container {
+      padding: 10px 20px !important;
+
+      .right-footer {
+        button {
+          width: auto !important;
+          font-size: 12px !important;
+          padding: 5px 11px !important;
+          height: 28px !important;
+        }
+      }
     }
   }
 }

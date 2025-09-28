@@ -507,7 +507,7 @@ const basicComponents: ComponentConfig[] = [
     label: '单行输入',
     icon: InputIcon,
     defaultValue: '',
-    print: false,
+    print: true,
     defaultProps: { type: 'input', dataType: 'custom' },
     componentType: '1',
   },
@@ -516,7 +516,7 @@ const basicComponents: ComponentConfig[] = [
     label: '多行输入',
     icon: TextareaIcon,
     defaultValue: '',
-    print: false,
+    print: true,
     defaultProps: {
       autosize: { minRows: 1, maxRows: 12 },
       type: 'textarea',
@@ -529,7 +529,7 @@ const basicComponents: ComponentConfig[] = [
     label: '数字输入',
     icon: NumberIcon,
     defaultValue: '',
-    print: false,
+    print: true,
     defaultProps: { type: 'number', controls: false, dataType: 'custom' },
     componentType: '1',
   },
@@ -538,7 +538,7 @@ const basicComponents: ComponentConfig[] = [
     label: '下拉选择',
     icon: SelectIcon,
     defaultValue: '',
-    print: false,
+    print: true,
     defaultProps: {
       showSelectInput: true,
       placeholder: '请选择',
@@ -552,7 +552,7 @@ const basicComponents: ComponentConfig[] = [
     label: '日期选择',
     icon: DateIcon,
     defaultValue: '',
-    print: false,
+    print: true,
     defaultProps: { type: 'datePicker', dataType: 'custom' },
     componentType: '1',
   },
@@ -561,7 +561,7 @@ const basicComponents: ComponentConfig[] = [
     label: '时间段选择',
     icon: DateIcon,
     defaultValue: ['', ''],
-    print: false,
+    print: true,
     defaultProps: {
       type: 'daterange',
       startPlaceholder: '开始时间',
@@ -575,7 +575,7 @@ const basicComponents: ComponentConfig[] = [
     label: '复选框',
     icon: CheckboxIcon,
     defaultValue: '',
-    print: false,
+    print: true,
     defaultProps: {
       options: [
         { label: '选项1', value: 'option1' },
@@ -590,7 +590,7 @@ const basicComponents: ComponentConfig[] = [
     label: '单选框',
     icon: RadioIcon,
     defaultValue: '',
-    print: false,
+    print: true,
     defaultProps: {
       options: [
         { label: '选项1', value: 'option1' },
@@ -605,7 +605,7 @@ const basicComponents: ComponentConfig[] = [
     label: '用户选择器',
     icon: UserSelectIcon,
     defaultValue: '',
-    print: false,
+    print: true,
     defaultProps: {
       showSelectInput: true,
       userDialogTitle: '',
@@ -618,7 +618,7 @@ const basicComponents: ComponentConfig[] = [
     icon: InputIcon,
     type: 'input',
     defaultValue: '',
-    print: false,
+    print: true,
     defaultProps: {
       type: 'textarea',
       placeholder: '请输入说明文字',
@@ -698,7 +698,7 @@ const enhanceComponents: ComponentConfig[] = [
     label: '电话',
     icon: PhoneIcon,
     defaultValue: '',
-    print: false,
+    print: true,
     defaultProps: {
       type: 'phone',
       dataType: 'custom',
@@ -838,7 +838,7 @@ const handleCanvasDrop = (event: DragEvent, forceToEnd = false) => {
       label: draggedComponent.value.label,
       field: `field_${formComponents.value.length + 1}`,
       placeholder: `请输入${draggedComponent.value.label}`,
-      required: false,
+      required: true,
       props: { ...cloneDeep(draggedComponent.value.defaultProps) },
       print: draggedComponent.value.print,
       defaultValue: draggedComponent.value.defaultValue,
@@ -981,7 +981,7 @@ const onDrop = (e: DragEvent, dropIndex: number) => {
         label: draggedComponent.value.label,
         field: `field_${formComponents.value.length + 1}`,
         placeholder: `请输入${draggedComponent.value.label}`,
-        required: false,
+        required: true,
         props: { ...cloneDeep(draggedComponent.value.defaultProps) },
         print: draggedComponent.value.print,
         defaultValue: draggedComponent.value.defaultValue,
@@ -1068,7 +1068,7 @@ const handleTailDrop = (event: DragEvent) => {
       label: draggedComponent.value.label,
       field: `field_${formComponents.value.length + 1}`,
       placeholder: `请输入${draggedComponent.value.label}`,
-      required: false,
+      required: true,
       props: { ...cloneDeep(draggedComponent.value.defaultProps) },
       defaultValue: draggedComponent.value.defaultValue,
       print: draggedComponent.value.print,
@@ -1094,8 +1094,6 @@ const handleTailDrop = (event: DragEvent) => {
 
 const currentConfig = ref<any>()
 const selectComponent = (component: FormComponent) => {
-  console.log(component, 'component')
-
   selectedComponent.value = component
 
   if (component.type === 'input' || component.type === 'inputNumber') {
@@ -1610,6 +1608,7 @@ defineExpose({
   cursor: grab; /* 改为抓取光标 */
   user-select: none; /* 防止文本选择 */
   min-height: auto;
+  height: 100%;
 
   // 预览模式的表单项样式
   .preview-form-item {

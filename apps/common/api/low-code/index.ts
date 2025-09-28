@@ -146,4 +146,12 @@ export default class lowCodeAPI {
       {}
     )
   }
+
+  // ---------------------------  获取流程详情  -------------------------------
+  static getProcessDetail(busId: string | number) {
+    return axios.postJson<any>(
+      `${baseUrl}/process/version/latest-published-by-business?busId=${busId}&busType=0`,
+      {}
+    )
+  }
 }

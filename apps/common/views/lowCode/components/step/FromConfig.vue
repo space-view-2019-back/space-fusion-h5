@@ -12,7 +12,7 @@
 
     <template v-if="config?.isDefaultValue">
       <div class="property-label">默认值</div>
-      <div class="property-group-child" v-if="config?.showDataType">
+      <!-- <div class="property-group-child" v-if="config?.showDataType">
         <Select
           v-model="selectedComponent.props.dataType"
           class="property"
@@ -21,7 +21,7 @@
           <SelectOption value="custom" label="自定义" />
           <SelectOption value="dataLinkage" label="数据联动" />
         </Select>
-      </div>
+      </div> -->
       <div>
         <Input
           v-if="selectedComponent.props.dataType === 'custom'"

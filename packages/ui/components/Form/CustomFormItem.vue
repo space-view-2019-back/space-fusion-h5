@@ -381,6 +381,7 @@ const props = withDefaults(
     inputFullWidth?: boolean
     rightLabel?: string
     systemId?: string
+    
     selectProps?: {
       value?: string
       label?: string

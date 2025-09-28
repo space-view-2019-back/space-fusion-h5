@@ -316,6 +316,10 @@ const tableComponents = computed({
     emits('update:modelValue', value)
   },
 })
+
+
+
+
 const selectedComponent = ref<TableComponent | null>(null)
 const isDragOver = ref(false)
 const draggedComponent = ref<any>(null)
@@ -326,6 +330,36 @@ const dragState = reactive({
   dragIndex: -1,
   overIndex: -1,
 })
+
+// 组件校验函数
+const validateComponentForTable = (component: any): boolean => {
+  // 检查是否在禁止的组件类型列表中
+  if (stopComponentTypes.includes(component.type)) {
+    ElMessage.warning('该组件不能添加到子表格中')
+    return false
+  }
+  
+  // 检查input组件的特殊类型
+  if (
+    component.type === 'input' &&
+    (component.defaultProps.isInfo ||
+      component.defaultProps.type == 'phone')
+  ) {
+    ElMessage.warning('该组件不能添加到子表格中')
+    return false
+  }
+
+  // 检查select组件的特殊类型
+  if (
+    component.type === 'select' &&
+    component.defaultProps.type == 'departmentSelect'
+  ) {
+    ElMessage.warning('该组件不能添加到子表格中')
+    return false
+  }
+  
+  return true
+}
 
 // 生成唯一ID
 const generateId = () =>
@@ -369,7 +403,14 @@ const isDateRange = (component: any) => {
   )
 }
 
-const stopComponentTypes = ['title', 'subTable']
+const stopComponentTypes = [
+  'title',
+  'subTable',
+  'radio',
+  'checkbox',
+  'uploadImage',
+  'uploadFile',
+]
 const handleTableDrop = (event: DragEvent) => {
   // 阻止事件冒泡，防止上级组件也处理相同事件
   event.stopPropagation()
@@ -387,17 +428,14 @@ const handleTableDrop = (event: DragEvent) => {
   if (event.dataTransfer) {
     const dragType = event.dataTransfer.getData('dragType')
     const componentData = event.dataTransfer.getData('componentData')
-
     if (dragType === DragType.COMPONENT_LIBRARY && componentData) {
       try {
         const component = JSON.parse(componentData)
-        if (stopComponentTypes.includes(component.type)) {
-          return ElMessage.warning('该组件不能添加到子表格中')
+        
+        // 使用校验函数
+        if (!validateComponentForTable(component)) {
+          return
         }
-        if (component.type === 'input' && component.defaultProps.isInfo) {
-          return ElMessage.warning('该组件不能添加到子表格中')
-        }
-        console.log(component, '------component--------')
 
         const newComponent: TableComponent = {
           id: generateId(),
@@ -438,6 +476,8 @@ const onDragStart = (e: DragEvent, index: number) => {
   if (e.dataTransfer) {
     e.dataTransfer.setData('dragType', DragType.TABLE_SORT)
     e.dataTransfer.setData('dragIndex', index.toString())
+    // 设置允许的拖拽效果
+    e.dataTransfer.effectAllowed = 'move'
   }
   console.log('🔄 开始拖拽排序，索引:', index)
 }
@@ -457,8 +497,8 @@ const onDragOver = (e: DragEvent, index: number) => {
       e.dataTransfer.dropEffect = 'copy'
     }
     console.log('🎯 控件库拖拽悬停到表格项，索引:', index)
-  } else if (dragType === DragType.TABLE_SORT) {
-    // 表格内部排序拖拽
+  } else if (dragType === DragType.TABLE_SORT || dragState.dragIndex !== -1) {
+    // 表格内部排序拖拽 - 如果dragType是TABLE_SORT或者dragIndex不为-1，都认为是内部排序
     if (dragState.dragIndex !== index) {
       dragState.overIndex = index
     }
@@ -493,6 +533,12 @@ const onDrop = (e: DragEvent, dropIndex: number) => {
     if (componentData) {
       try {
         const component = JSON.parse(componentData)
+        
+        // 使用校验函数
+        if (!validateComponentForTable(component)) {
+          return
+        }
+        
         const newComponent: TableComponent = {
           id: generateId(),
           type: component.type,
@@ -517,14 +563,17 @@ const onDrop = (e: DragEvent, dropIndex: number) => {
         console.error('解析组件数据失败:', error)
       }
     }
-  } else if (dragType === DragType.TABLE_SORT) {
-    // 表格内部排序拖拽
+  } else if (dragType === DragType.TABLE_SORT || dragState.dragIndex !== -1) {
+    // 表格内部排序拖拽 - 如果dragType是TABLE_SORT或者dragIndex不为-1，都认为是内部排序
     const dragIndex = dragState.dragIndex
     if (dragIndex !== -1 && dragIndex !== dropIndex) {
       const items = [...tableComponents.value]
       const draggedItem = items.splice(dragIndex, 1)[0]
       items.splice(dropIndex, 0, draggedItem)
       tableComponents.value = items
+      console.log(
+        `🔄 表格内部排序完成：从位置 ${dragIndex} 移动到位置 ${dropIndex}`
+      )
     }
     dragState.dragIndex = -1
     dragState.overIndex = -1
@@ -553,10 +602,10 @@ const onDragLeave = (e: DragEvent, index: number) => {
 }
 
 const onDragEnd = () => {
+  console.log('🏁 拖拽结束，重置状态')
   dragState.dragIndex = -1
   dragState.overIndex = -1
   isDragging.value = false
-  console.log('🏁 拖拽结束')
 }
 
 // 尾部拖拽区域处理
@@ -585,6 +634,12 @@ const handleTailDrop = (event: DragEvent) => {
     if (dragType === DragType.COMPONENT_LIBRARY && componentData) {
       try {
         const component = JSON.parse(componentData)
+        
+        // 使用校验函数
+        if (!validateComponentForTable(component)) {
+          return
+        }
+        
         const newComponent: TableComponent = {
           id: generateId(),
           type: component.type,
