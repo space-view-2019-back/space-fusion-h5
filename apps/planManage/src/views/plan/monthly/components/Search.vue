@@ -112,6 +112,7 @@
           value-format="YYYY-MM-DD"
           format="YYYY-MM-DD"
           placeholder="请输入计划时间"
+          :shortcuts="shortcuts"
         />
       </FormLabel>
 
@@ -162,7 +163,7 @@ import { TemplateTypeQuery } from '@planManage/api/contract/types'
 import BatchImport from '@planManage/components/BatchImport.vue'
 import CustomTag from '@planManage/components/CustomTag.vue'
 import { PlanStatusOptions } from '@planManage/enums'
-import { getTagUserList } from '@planManage/hooks'
+import { getTagUserList, shortcuts } from '@planManage/hooks'
 import { useBaseStore } from '@planManage/store'
 import eventbus from '@planManage/utils/eventbus'
 

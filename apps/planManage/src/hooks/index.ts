@@ -139,6 +139,17 @@ export const getProcessStatusTag = (
 
 // 时间范围
 export const shortcuts = [
+  // 当前月 从一号开始
+  {
+    text: '当前月',
+    value: () => {
+      const end = new Date()
+      const start = new Date()
+      start.setDate(1)
+      return [start, end]
+    },
+  },
+
   {
     text: '最近一个月',
     value: () => {
