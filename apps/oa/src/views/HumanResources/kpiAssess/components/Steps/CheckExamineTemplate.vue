@@ -21,7 +21,12 @@
         required
       >
         <div class="h-full w-full">
-          <vxe-table :data="tableData" border="none" :max-height="height - 50">
+          <vxe-table
+            :data="tableData"
+            border="none"
+            :max-height="height - 50"
+            :row-config="{ keyField: '_id' }"
+          >
             <vxe-column type="seq" width="70" />
             <vxe-column field="name" title="考核范围">
               <template #default="{ row }">
@@ -619,12 +624,12 @@ const showTemplateDetail = async (data: any) => {
 }
 
 const handleDelete = (row: any) => {
-  tableData.value = tableData.value.filter((item) => item.id !== row.id)
+  tableData.value = tableData.value.filter((item) => item._id !== row._id)
 }
 
 const handleAddRowData = () => {
   tableData.value.push({
-    id: Date.now(),
+    _id: generateRandomId(),
     name: 'Test1',
     templateId: '',
     range: {},
@@ -797,14 +802,26 @@ const initForm = (data: any) => {
   }
 }
 
+// 生成随机Id
+const generateRandomId = () => {
+  return (
+    Math.random().toString(36).substring(2, 15) +
+    Math.random().toString(36).substring(2, 15)
+  )
+}
+
 const initRangeList = (data: any) => {
   if (!data?.length) {
     return
   }
   getKpiTemplateList()
-  console.log(data, '--initRangeList data--')
-
-  tableData.value = data
+  // 后端返回数据无直接Id, 使用随机Id
+  tableData.value = data.map((item: any) => {
+    return {
+      ...item,
+      _id: generateRandomId(),
+    }
+  })
 }
 
 defineExpose({
