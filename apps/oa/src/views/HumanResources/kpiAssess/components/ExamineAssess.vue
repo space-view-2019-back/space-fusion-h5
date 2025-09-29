@@ -12,19 +12,12 @@
         </div>
 
         <div>
-          <Switch
-            v-model="whetherCommentSelf"
-            inline-prompt
-            :width="60"
-            style="
-              --el-switch-on-color: var(--primary-color);
-              --el-switch-off-color: var(--success-color);
-            "
-            active-text="自评"
-            inactive-text="评他"
-            :active-value="1"
-            :inactive-value="2"
-          />
+          <RadioGroup class="radio-group" v-model="whetherCommentSelf">
+            <Radio label="" :value="1" border size="small">自评</Radio>
+            <Radio label="" :value="2" border size="small">评他</Radio>
+            <Radio label="" :value="3" border size="small">复核</Radio>
+            <Radio label="" :value="4" border size="small">待确认</Radio>
+          </RadioGroup>
         </div>
 
         <div class="flex flex-1 items-center justify-end">
@@ -136,18 +129,34 @@
                 size="small"
                 text
                 class="!p-[5px]"
-                v-if="row.status == 2 || row.status == 5"
+                v-if="
+                  row.status == KpiStatus['已评估'] ||
+                  row.status == KpiStatus['归档'] ||
+                  row.status == KpiStatus['待复核'] ||
+                  row.status == KpiStatus['待被评人确认'] ||
+                  row.status == KpiStatus['被评人有异议']
+                "
                 @click="handleEdit(row)"
               >
-                <span>查看</span>
+                <span>
+                  {{
+                    row.parentIsComment && whetherCommentSelf == 1
+                      ? '查看上级评价'
+                      : '查看'
+                  }}
+                </span>
               </Button>
               <Button
                 type="primary"
                 size="small"
                 text
                 class="!p-[5px]"
-                v-else
-                @click="handleEdit(row)"
+                v-else-if="
+                  row.status != KpiStatus['待复核'] &&
+                  row.status != KpiStatus['待被评人确认'] &&
+                  row.status != KpiStatus['被评人有异议']
+                "
+                @click="handleEdit(row, 'edit')"
               >
                 <span>编辑</span>
               </Button>
@@ -159,6 +168,7 @@
 
     <ExamineAssessDialog
       v-model:visible="addIndicatorDialogVisible"
+      :whetherCommentSelf="whetherCommentSelf"
       @refresh="getList"
     />
   </div>
@@ -171,7 +181,9 @@ import {
   archiveKpiExaminePlanApi,
   changeStatusApi,
   deleteKpiIndApi,
-  getKpiIndListApi,
+  getListPageReviewApi,
+  getListPageUserConfirmApi,
+  getStatusApi,
   kpiUserDetailApi,
   kpiUserListPageApi,
 } from '@oa/api/kpiInd'
@@ -191,12 +203,15 @@ import {
   Checkbox,
   ConfirmDialog,
   Input,
+  Radio,
+  RadioGroup,
   Select,
   SelectOption,
   Switch,
   Tag,
 } from '@monorepo/ui'
 
+import { KpiStatus } from '../config'
 import { getTagUserList } from '../hooks'
 import ExamineAssessDialog from './ExamineAssessDialog.vue'
 
@@ -251,6 +266,9 @@ const getKpiType = (status: number) => {
     2: '已评估',
     3: '撤回',
     5: '已归档',
+    6: '待复核',
+    7: '待被评人确认',
+    8: '被评人有异议',
   }
   return kpiEnum[status as keyof typeof kpiEnum] || '-'
 }
@@ -271,6 +289,29 @@ const tableData = ref<any[]>([])
 
 const getList = async () => {
   loading.value = true
+
+  // 复审列表
+  if (whetherCommentSelf.value == 3) {
+    const res = await getListPageReviewApi()
+    if (res.status) {
+      tableData.value = res.info.records
+    }
+
+    loading.value = false
+    return
+  }
+
+  // 复审列表
+  if (whetherCommentSelf.value == 4) {
+    const res = await getListPageUserConfirmApi()
+    if (res.status) {
+      tableData.value = res.info.records
+    }
+
+    loading.value = false
+    return
+  }
+
   const res = await kpiUserListPageApi({
     whetherCommentSelf: whetherCommentSelf.value == 1,
     whetherCommentOthers: whetherCommentSelf.value == 2,
@@ -312,14 +353,21 @@ const getTagType = (level: string) => {
   return 'danger'
 }
 
-const handleEdit = async (row: any) => {
+const handleEdit = async (row: any, type?: 'edit' | 'view') => {
+  let isParentComment: boolean =
+    row.parentIsComment && whetherCommentSelf.value == 1 && type != 'edit'
+
   const res = await kpiUserDetailApi({
-    id: row.id,
+    id: isParentComment ? row.parentIsCommentUserKpiDetailId : row.id,
     queryType: '1',
   })
-  console.log(res, ' res ----')
   if (res.status) {
-    eventbus.$emit('editIndicator', { ...res.info, id: row.id })
+    eventbus.$emit('editIndicator', {
+      ...res.info,
+      id: row.id,
+      isParentComment,
+      parentIsCommentUserKpiDetailId: row.parentIsCommentUserKpiDetailId,
+    })
   }
 }
 
@@ -339,13 +387,29 @@ const archive = async () => {
   deleteLoading.value = false
 }
 
-onMounted(() => {
-  if (KpiInd.taskId) {
+const getStatus = async () => {
+  const res = await getStatusApi(KpiInd.taskId)
+  if (res.status) {
+    if (res.info == 7) {
+      whetherCommentSelf.value = 4
+    }
     handleEdit({ id: KpiInd.taskId })
     KpiInd.setTaskId('')
     setTimeout(() => {
       getList()
     }, 2000)
+  }
+}
+
+onMounted(() => {
+  if (KpiInd.taskId) {
+    if (Number(KpiInd.taskId) == -1) {
+      KpiInd.setTaskId('')
+      whetherCommentSelf.value = 3
+      return
+    }
+
+    getStatus()
   } else {
     getList()
   }
@@ -389,6 +453,12 @@ watch([() => select.value, () => name.value], () => {
 </script>
 
 <style scoped lang="scss">
+.radio-group {
+  :deep(.el-radio) {
+    margin-right: 10px;
+  }
+}
+
 .question-bank-container-table {
   background-color: var(--fill-dark);
   :deep(.vxe-cell) {
