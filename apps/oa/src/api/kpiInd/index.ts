@@ -496,3 +496,14 @@ export const getKpiReportApi = (data: any) => {
     }
   )
 }
+
+export const getKpiReportProcessProgressApi = (kpiPlanId: string | number) => {
+  return axios.postJson<any>(
+    `/space-cloud-office-platform/kpiReport/reportPlanProcessProgress`,
+    {
+      kpiPlanId,
+      current: 1,
+      size: 100000,
+    }
+  )
+}
