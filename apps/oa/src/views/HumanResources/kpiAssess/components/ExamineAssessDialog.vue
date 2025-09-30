@@ -683,7 +683,13 @@ const superiorComment = (data: any) => {
       ]
     }
 
-    if (status.value == '1' || status.value == '2' || status.value == '5') {
+    if (
+      status.value == KpiStatus['草稿'] ||
+      status.value == KpiStatus['已评估'] || // 2
+      status.value == KpiStatus['归档'] || // 5
+      status.value == KpiStatus['待复核'] ||
+      status.value == KpiStatus['待被评人确认'] // 7
+    ) {
       detail.value['userKpiDetailPreviousList'] = [
         {
           comment: data.userKpiDetailVo.comment,
@@ -753,7 +759,6 @@ const handleSubmit = async (_status: '1' | '2', submitType?: 0 | 1) => {
   try {
     let commentWeightList: any[] = []
 
-    // 员工提交
     if (status.value == '0' || status.value == '1' || status.value == '2') {
       const editKeys = tableData.value.titleList
         .map((item: any) => {
@@ -807,10 +812,7 @@ const handleSubmit = async (_status: '1' | '2', submitType?: 0 | 1) => {
       })
     }
 
-    const currentDetailPreviousList =
-      detail.value.userKpiDetailPreviousList[
-        detail.value.userKpiDetailPreviousList.length - 1
-      ]
+    const currentDetailPreviousList = detail.value.userKpiDetailPreviousList[0]
 
     const query: SubmitKpiUserApiData = {
       id: detail.value.id,
@@ -901,8 +903,6 @@ onMounted(() => {
     }
 
     getScoreStandard()
-
-    console.log(classifyList.value, 'classifyList----')
   })
 })
 onBeforeUnmount(() => {
