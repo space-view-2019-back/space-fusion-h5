@@ -103,6 +103,7 @@
         :system-id="appStore.systemId"
         :is-mobile="true"
         :limit="1"
+        @change="handleChangeFile"
       />
 
       <CustomFormItem
@@ -199,6 +200,7 @@ import {
   SelectOption,
   Switch,
 } from '../../../../../../packages/ui'
+import { uploadFileApi } from '../../../../api/sat-basic/file'
 import { useAppStore } from '../../../../store'
 import DataLinkageDialog from './DataLinkageDialog.vue'
 
@@ -240,6 +242,18 @@ const handleDataTypeChange = (value: string) => {
   if (value === 'dataLinkage') {
     showLinkage.value = true
   }
+}
+
+const handleChangeFile = async (value: any) => {
+  if (!appStore.systemId) {
+    return
+  }
+  const reqList = value.map((item: any) => {
+    return uploadFileApi(appStore.systemId, item.raw)
+  })
+  const res = await Promise.all(reqList)
+  const urlList = res.map((item: any) => item.info)
+  props.selectedComponent.defaultFile = urlList
 }
 </script>
 

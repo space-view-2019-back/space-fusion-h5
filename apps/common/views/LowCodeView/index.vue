@@ -88,7 +88,9 @@ const getProcessDetail = async () => {
   const res = await lowCodeAPI.getProcessDetail(lowCode.formDetail?.id || '')
 
   if (res.status && !res.info) {
-    ElMessage.warning('流程数据为空')
+    // 不走流程审批
+    lowCode.setHasStartPermission(true)
+    return
   }
 
   if (res.status) {

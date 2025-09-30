@@ -105,7 +105,6 @@ const emit = defineEmits<{
 }>()
 
 const userSelectList = computed(() => {
-
   return props.options
 
   // 判断是否是无限制发起
@@ -128,7 +127,7 @@ const handleUpdateModelValue = (modelValue: any) => {
       return props.userMap[item]
     })
   } else {
-    props.nodeData.userItem = props.userMap[modelValue]
+    props.nodeData.userItem = [props.userMap[modelValue]]
   }
 
   emit('update:modelValue', modelValue)

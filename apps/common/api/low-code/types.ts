@@ -53,3 +53,50 @@ export interface FormDetailRes {
   formStatusText: string
   createTime: string
 }
+
+export interface Property {
+  commonApprover: string
+  userList: string[]
+  actType: string
+}
+
+export interface UserItem {
+  label: string
+  value: string
+  key: string
+  key1: string
+}
+
+export interface ChildNode {
+  type: string
+  name: string
+  nodeId: string
+  prevId: string
+  isDefaultName?: any
+  isdefault?: any
+  properties: Property
+  childNode: ChildNode
+  conditionNodes?: any
+  userItem: UserItem[]
+  value: string[]
+}
+
+export interface UserItem {
+  label: string
+  value: string
+  key: string
+  key1: string
+}
+
+export interface processJson {
+  type: string
+  name: string
+  nodeId: string
+  prevId?: any
+  isDefaultName?: any
+  isdefault?: any
+  properties: Property
+  childNode: ChildNode
+  conditionNodes?: any
+  userItem: UserItem[]
+}

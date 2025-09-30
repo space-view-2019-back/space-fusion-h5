@@ -47,6 +47,31 @@
             <div class="flex flex-wrap justify-between pl-[8px]">
               <template v-for="item in formList" :key="item.id">
                 <div :class="[fromClass, getClass(item)]">
+                  <!-- 文件上传模版下载按钮 -->
+                  <template
+                    v-if="
+                      item.type == 'uploadFile' &&
+                      item.defaultFile &&
+                      item.defaultFile.length > 0
+                    "
+                  >
+                    <div>
+                      <CustomFormItem
+                        label="文件上传模版"
+                        form-type=""
+                        showType="dialog"
+                      >
+                        <Button
+                          type="primary"
+                          size="small"
+                          @click="handleDownloadTemplate(item)"
+                        >
+                          下载模版
+                        </Button>
+                      </CustomFormItem>
+                    </div>
+                  </template>
+
                   <CustomFormItem
                     v-if="item.type != 'title' && item.controlType != 'TABLE'"
                     v-model="form[item.field]"
@@ -85,10 +110,14 @@
                 </div>
               </template>
 
-              <div :class="[fromClass, 'w-full']">
+              <div
+                :class="[fromClass, 'w-full']"
+                v-if="lowCodeStore.processDetail"
+              >
                 <FormItemTitle title="审批信息" />
               </div>
               <ApprovalItem
+                v-if="lowCodeStore.processDetail"
                 :nodeData="processJson"
                 :options="lowCodeStore.userSelect"
                 :disabled="false"
@@ -154,6 +183,7 @@ import lowCodeAPI from '../../../api/low-code'
 import { useAppStore } from '../../../store'
 import { useLowCode } from '../../../store/modules/lowCode'
 import eventbus from '../../../utils/eventbus'
+import { processToData } from '../hooks'
 import SubTable from './SubTable.vue'
 
 const container = ref<HTMLDivElement>()
@@ -186,7 +216,7 @@ const isEdit = computed(() => {
 watch(_visible, (newVal) => {
   emit('update:visible', newVal)
 
-  if (newVal) {
+  if (newVal && lowCodeStore.processDetail) {
     processJson.value = cloneDeep(lowCodeStore.processDetail.processJson)
   }
 
@@ -228,6 +258,28 @@ const formList = computed(() => {
       return {
         ...item,
         ...item.tableConfig,
+      }
+    }
+
+    if (item.controlConfig.type == 'select') {
+      return {
+        ...item.controlConfig,
+        props: {
+          ...item.controlConfig.props,
+          multiple: item.controlConfig.multiple,
+        },
+      }
+    }
+
+    if (item.controlType == 'DEPARTMENT') {
+      return {
+        ...item,
+        type: 'select',
+        props: {
+          ...item.controlConfig.props,
+          options: lowCodeStore.departmentList,
+          multiple: item.controlConfig.multiple,
+        },
       }
     }
 
@@ -465,6 +517,22 @@ const getBase = (item: any) => {
   return {}
 }
 
+const handleDownloadTemplate = (data: any) => {
+  try {
+    const a = document.createElement('a')
+    a.href = data.defaultFile[0]
+
+    a.download = a.href.split('_')[1] || '下载文件'
+    document.body.appendChild(a)
+    a.click()
+    setTimeout(() => {
+      document.body.removeChild(a)
+    }, 100)
+  } catch (error) {
+    ElMessage.warning('下载失败')
+  }
+}
+
 const subTableData = ref<any>({})
 
 const handleChangeTableData = (data: any) => {
@@ -534,6 +602,14 @@ const handleSubmit = async () => {
     // 验证表单
     formRef.value?.validate(async (valid: any) => {
       if (valid) {
+        // 不走流程审批
+        if (!lowCodeStore.processDetail) {
+          console.log('不走流程审批')
+
+          await submitConfirm()
+          return
+        }
+
         lowCodeExamineProcessVisible.value = true
       } else {
         console.log('表单验证失败')
@@ -558,11 +634,13 @@ const submitConfirm = async () => {
       }
     })
 
-    if (form.value.id) {
-      await updateFormData(obj)
-    } else {
-      await addFormData(obj)
-    }
+    console.log(processJson.value, 'processJson')
+    processToData(processJson.value)
+    // if (form.value.id) {
+    //   await updateFormData(obj)
+    // } else {
+    //   await addFormData(obj)
+    // }
   } catch (error) {
     console.log('表单保存失败:', error)
   } finally {

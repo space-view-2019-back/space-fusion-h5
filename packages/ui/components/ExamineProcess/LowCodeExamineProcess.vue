@@ -286,6 +286,9 @@ const templateList = computed(() => {
   if (props.processJson) {
     deepChildNode(props.processJson, list)
   }
+
+  console.log(list, 'list')
+
   return list
 })
 

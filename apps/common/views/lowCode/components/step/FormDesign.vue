@@ -239,14 +239,16 @@
                 <div v-if="component.componentType === '3'">
                   <CustomFormItem
                     v-if="component.type !== 'subTable'"
+                    v-bind="component.props"
                     :label="component.label"
                     label-position="top"
                     :inputFullWidth="true"
                     showType="dialog"
                     :required="component.required"
                     :placeholder="component.placeholder"
-                    :formType="component.type as any"
                     :disabled="true"
+                    class="preview-form-item"
+                    :formType="component.type as any"
                     :system-id="appStore.systemId"
                     :is-mobile="isMobile"
                     :limit="
@@ -500,6 +502,14 @@ const getClass = (component: FormComponent) => {
   return ''
 }
 
+// 生成随机数value
+const generateRandomValue = () => {
+  return (
+    Math.random().toString(36).substring(2, 15) +
+    Math.random().toString(36).substring(2, 15)
+  )
+}
+
 // 基础控件配置
 const basicComponents: ComponentConfig[] = [
   {
@@ -530,7 +540,12 @@ const basicComponents: ComponentConfig[] = [
     icon: NumberIcon,
     defaultValue: '',
     print: true,
-    defaultProps: { type: 'number', controls: false, dataType: 'custom' },
+    defaultProps: {
+      type: 'number',
+      controls: false,
+      dataType: 'custom',
+      max: 9999999999999,
+    },
     componentType: '1',
   },
   {
@@ -542,7 +557,10 @@ const basicComponents: ComponentConfig[] = [
     defaultProps: {
       showSelectInput: true,
       placeholder: '请选择',
-      options: [],
+      options: [
+        { label: '选项1', value: generateRandomValue() },
+        { label: '选项2', value: generateRandomValue() },
+      ],
       dataType: 'custom',
     },
     componentType: '1',
@@ -578,8 +596,8 @@ const basicComponents: ComponentConfig[] = [
     print: true,
     defaultProps: {
       options: [
-        { label: '选项1', value: 'option1' },
-        { label: '选项2', value: 'option2' },
+        { label: '选项1', value: generateRandomValue() },
+        { label: '选项2', value: generateRandomValue() },
       ],
       dataType: 'custom',
     },
@@ -593,8 +611,8 @@ const basicComponents: ComponentConfig[] = [
     print: true,
     defaultProps: {
       options: [
-        { label: '选项1', value: 'option1' },
-        { label: '选项2', value: 'option2' },
+        { label: '选项1', value: generateRandomValue() },
+        { label: '选项2', value: generateRandomValue() },
       ],
       dataType: 'custom',
     },
@@ -689,7 +707,9 @@ const enhanceComponents: ComponentConfig[] = [
       type: 'departmentSelect',
       multiple: false,
       dataType: 'custom',
+      showSelectInput: true,
     },
+
     componentType: '3',
   },
   // 电话
@@ -853,18 +873,6 @@ const handleCanvasDrop = (event: DragEvent, forceToEnd = false) => {
       newComponent.subTableComponents = []
     }
 
-    // 为选择类控件添加默认选项
-    if (
-      draggedComponent.value.type === 'select' ||
-      draggedComponent.value.type === 'radio' ||
-      draggedComponent.value.type === 'checkbox'
-    ) {
-      newComponent.options = [
-        { label: '选项1', value: 'option1' },
-        { label: '选项2', value: 'option2' },
-      ]
-    }
-
     // 确定插入位置
     let insertIndex: number
     if (forceToEnd) {
@@ -994,18 +1002,6 @@ const onDrop = (e: DragEvent, dropIndex: number) => {
       // 如果是子表格类型，初始化子表格组件数据
       if (draggedComponent.value.type === 'subTable') {
         newComponent.subTableComponents = []
-      }
-
-      // 为选择类控件添加默认选项
-      if (
-        draggedComponent.value.type === 'select' ||
-        draggedComponent.value.type === 'radio' ||
-        draggedComponent.value.type === 'checkbox'
-      ) {
-        newComponent.options = [
-          { label: '选项1', value: 'option1' },
-          { label: '选项2', value: 'option2' },
-        ]
       }
 
       // 插入到指定位置
@@ -1149,8 +1145,6 @@ const selectComponent = (component: FormComponent) => {
 
 // 移除组件
 const removeComponent = (index: number) => {
-  console.log(index, 'index', '--------------')
-
   if (selectedComponent.value?.id === formComponents.value[index].id) {
     selectedComponent.value = null
   }
@@ -1170,10 +1164,7 @@ const saveFormRef = ref<InstanceType<typeof SaveForm>>()
 const handleSaveForm = async () => {
   console.log(saveFormRef.value, 'saveFormRef.value')
   console.log(saveFormRef.value?.formRef, 'saveFormRef.value?.formRef')
-  console.log(
-    saveFormRef.value?.formRef?.validate,
-    'saveFormRef.value?.formRef?.validate'
-  )
+  console.log(formComponents.value, 'formComponents.value')
 
   await saveFormRef.value?.formRef?.validate((valid) => {
     if (valid) {
@@ -1200,31 +1191,6 @@ const clearForm = () => {
   formComponents.value = []
   selectedComponent.value = null
   console.log('🗑️ 表单已清空')
-}
-
-// 获取表单数据结构（用于数据提交）
-const getFormDataStructure = () => {
-  return formComponents.value.reduce(
-    (acc, component) => {
-      // 跳过布局组件
-      if (component.componentType === '2') {
-        return acc
-      }
-
-      acc[component.field] = {
-        label: component.label,
-        type: component.type,
-        required: component.required,
-        defaultValue: component.defaultValue,
-        componentType: component.componentType,
-        // 如果是选择类组件，包含选项
-        options: component.options,
-      }
-
-      return acc
-    },
-    {} as Record<string, any>
-  )
 }
 
 // 验证表单配置
@@ -1343,7 +1309,6 @@ watch(
 // 暴露方法供父组件使用
 defineExpose({
   clearForm,
-  getFormDataStructure,
   // 后端格式转换
   validateFormConfig,
   loadFromBackendFormat,

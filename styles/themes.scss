@@ -32,6 +32,8 @@
   --warning-color-9: #fff5cb;
   --error-color: #de4753;
   --disabled-color: #f5f7fa;
+  --custom-input-bg: #fff;
+  --custom-input-border: #dcdfe6;
 }
 
 :root.dark {
@@ -69,4 +71,6 @@
   --warning-color-9: #201c0c;
   --error-color: #fa5279;
   --disabled-color: #212223;
+  --custom-input-bg: transparent;
+  --custom-input-border: #4C4D4F;
 }

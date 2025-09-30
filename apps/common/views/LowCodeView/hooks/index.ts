@@ -4,6 +4,7 @@ import { watch } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 
 import lowCodeAPI from '../../../api/low-code'
+import { processJson } from '../../../api/low-code/types'
 import { getUserSelectList } from '../../../api/sat-basic/UserModel'
 import { useLowCode } from '../../../store/modules/lowCode'
 import eventbus from '../../../utils/eventbus'
@@ -459,6 +460,7 @@ export const useTable = () => {
         title: '操作',
         width: 160,
         align: 'center' as const,
+        fixed: 'right',
         showOverflow: true,
         slots: { default: 'operate' },
       },
@@ -793,4 +795,18 @@ export const useTable = () => {
     searchForm,
     advancedConditions,
   }
+}
+
+export const processToData = (data: processJson) => {
+  const result = []
+  const deepData = (data: processJson) => {
+    result.push({
+      approvalType: 'user',
+      actType: 'default',
+      userIds: []
+    })
+  }
+
+
+  deepData(data)
 }

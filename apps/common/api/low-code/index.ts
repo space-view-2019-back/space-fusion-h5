@@ -1,5 +1,6 @@
 import { FrontendFormConfig } from '../../types/low-code'
 import axios from '../../utils/request'
+import { processJson } from './types'
 
 const baseUrl = '/code-wave-form'
 export default class lowCodeAPI {

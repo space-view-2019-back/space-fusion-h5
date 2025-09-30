@@ -151,6 +151,7 @@ export const DepartmentSelectConfig = {
   isRequired: true,
   isPrint: true,
   showDataType: true,
+  isMultiple: true,
 }
 
 // 子表格配置

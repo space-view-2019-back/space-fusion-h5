@@ -52,6 +52,7 @@ import type { UploadUserFile } from 'element-plus'
 
 const props = withDefaults(
   defineProps<{
+    systemId?: string
     fileList?: UploadUserFile[]
     tip?: string
     types?: string[]
@@ -60,6 +61,7 @@ const props = withDefaults(
     single?: boolean
     isMobile?: boolean
     limit?: number
+    modelValue?: string[]
   }>(),
   {
     tip: 'jpg/png files with a size less than 500MB',
@@ -69,11 +71,13 @@ const props = withDefaults(
     showList: true,
     single: false,
     isMobile: false,
+    systemId: '',
   }
 )
 
 const emit = defineEmits<{
   (e: 'update:fileList', fileList: UploadUserFile[]): void
+  (e: 'update:modelValue', value: string[]): void
   (
     e: 'on-change',
     { file, uploadList }: { file: UploadUserFile; uploadList: UploadUserFile[] }
@@ -127,7 +131,12 @@ const handleChange = (file: UploadUserFile) => {
     uploadList.value.push(file)
   }
   emit('update:fileList', uploadList.value)
-  emit('on-change', { file, uploadList: uploadList.value })
+
+  // if (props.systemId) {
+  //   uploadFun()
+  // } else {
+  //   emit('update:fileList', uploadList.value)
+  // }
 }
 
 const handleClose = (item: UploadUserFile) => {

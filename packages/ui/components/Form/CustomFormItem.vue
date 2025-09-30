@@ -185,46 +185,60 @@
     </div>
 
     <!-- 单选 -->
-    <RadioGroup
+    <div
       v-if="formType === 'radio'"
-      class="radio-container"
-      :class="{ 'justify-end': !isMobile, 'justify-left': isMobile }"
-      :disabled="disabled"
-      :model-value="modelValue"
-      @update:model-value="$emit('update:modelValue', $event)"
-      @change="$emit('change', $event)"
+      :class="{
+        'border-select': showSelectBorder,
+        'border-select-disabled': disabled,
+      }"
     >
-      <Radio
-        border
-        class="radio-item"
-        size="small"
-        :label="item.label"
-        :value="item.value"
-        v-for="item in options"
-        :key="item.value"
-      />
-    </RadioGroup>
+      <RadioGroup
+        class="radio-container"
+        :class="{ 'justify-end': !isMobile, 'justify-left': isMobile }"
+        :disabled="disabled"
+        :model-value="modelValue"
+        @update:model-value="$emit('update:modelValue', $event)"
+        @change="$emit('change', $event)"
+      >
+        <Radio
+          border
+          class="radio-item"
+          size="small"
+          :label="item.label"
+          :value="item.value"
+          v-for="item in options"
+          :key="item.value"
+        />
+      </RadioGroup>
+    </div>
 
     <!-- 多选 -->
-    <CheckboxGroup
+    <div
       v-if="formType === 'checkbox'"
-      v-bind="$attrs"
-      :class="{ 'justify-end': !isMobile, 'justify-left': isMobile }"
-      class="checkbox-container"
-      :model-value="modelValue"
-      :disabled="disabled"
-      @update:model-value="$emit('update:modelValue', $event)"
-      @change="$emit('change', $event)"
+      :class="{
+        'border-select': showSelectBorder,
+        'border-select-disabled': disabled,
+      }"
     >
-      <Checkbox
-        v-for="item in options"
-        :key="item.value"
-        :label="item.label"
-        :value="item.value"
-        :border="true"
-        size="small"
-      />
-    </CheckboxGroup>
+      <CheckboxGroup
+        v-bind="$attrs"
+        :class="{ 'justify-end': !isMobile, 'justify-left': isMobile }"
+        class="checkbox-container"
+        :model-value="modelValue"
+        :disabled="disabled"
+        @update:model-value="$emit('update:modelValue', $event)"
+        @change="$emit('change', $event)"
+      >
+        <Checkbox
+          v-for="item in options"
+          :key="item.value"
+          :label="item.label"
+          :value="item.value"
+          :border="true"
+          size="small"
+        />
+      </CheckboxGroup>
+    </div>
 
     <!-- 级联选择器 -->
     <div
@@ -302,10 +316,22 @@
     <div v-if="formType === 'uploadFile'">
       <UploadList
         v-bind="$attrs"
+        :system-id="systemId"
         :isMobile="isMobile"
         :disabled="disabled"
         :file-list="modelValue"
-        @update:file-list="$emit('update:modelValue', $event)"
+        @update:file-list="
+          ($event) => {
+            $emit('update:modelValue', $event)
+            $emit('change', $event)
+          }
+        "
+        @update:model-value="
+          ($event) => {
+            $emit('update:modelValue', $event)
+            $emit('change', $event)
+          }
+        "
       />
     </div>
 
@@ -381,7 +407,7 @@ const props = withDefaults(
     inputFullWidth?: boolean
     rightLabel?: string
     systemId?: string
-    
+
     selectProps?: {
       value?: string
       label?: string
@@ -718,6 +744,29 @@ const getSelectText = (item?: any) => {
       align-items: center;
       height: 32px;
     }
+  }
+}
+
+.border-select {
+  width: 100% !important;
+  border: 1px solid var(--custom-input-border);
+  border-radius: 4px;
+  padding: 0 6px;
+  height: 32px;
+  justify-content: flex-start;
+  background: var(--custom-input-bg);
+
+  & > div {
+    display: flex;
+    align-items: center;
+    height: 30px;
+  }
+
+  &.border-select-disabled {
+    border: 1px solid var(--custom-input-border);
+    background: var(--form-label);
+    border-radius: 4px;
+    padding: 0 6px;
   }
 }
 

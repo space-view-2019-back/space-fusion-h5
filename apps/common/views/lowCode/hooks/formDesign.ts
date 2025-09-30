@@ -85,6 +85,18 @@ export const useFormDesign = () => {
     }
   }
 
+  // 获取选项
+  const getOptions = (component: any) => {
+    if (['checkbox', 'radio', 'select'].includes(component.type)) {
+      if (component.controlConfig) {
+        return component.controlConfig.props.options
+      }
+      return component.props.options
+    }
+
+    return []
+  }
+
   // 获取可发布人员
   const getInitiatorPermissionList = (formInfo: any) => {
     const initiatorPermissionList: any[] = []
@@ -192,6 +204,7 @@ export const useFormDesign = () => {
           mainTableField: true,
           controlConfig: component,
           dateConfig: getDateConfig(component),
+          options: getOptions(component),
           ...(await getSubTableConfig(component, formInfo)),
         }
       })
