@@ -688,7 +688,8 @@ const superiorComment = (data: any) => {
       status.value == KpiStatus['已评估'] || // 2
       status.value == KpiStatus['归档'] || // 5
       status.value == KpiStatus['待复核'] ||
-      status.value == KpiStatus['待被评人确认'] // 7
+      status.value == KpiStatus['待被评人确认'] || // 7
+      status.value == KpiStatus['被评人有异议'] // 8
     ) {
       detail.value['userKpiDetailPreviousList'] = [
         {
