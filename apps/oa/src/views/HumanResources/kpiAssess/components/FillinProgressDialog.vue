@@ -63,14 +63,36 @@
           <vxe-grid v-if="gridOptions" ref="gridRef" v-bind="gridOptions">
             <!-- 绩效等级展示 -->
             <template #userKpiLevel="{ row }">
-              <Tag :type="getLevelTagType(row.userKpiLevel)" size="small">
+              <span
+                v-if="row.userKpiLevel === '已评估'"
+                :class="getEvaluationStatusClass(row.userKpiLevel)"
+              >
+                {{ row.userKpiLevel }}
+              </span>
+              <Tag
+                v-else
+                :type="getLevelTagType(row.userKpiLevel)"
+                size="small"
+              >
                 <span class="text-[#fff]">{{ row.userKpiLevel || '-' }}</span>
               </Tag>
             </template>
             <!-- 分数展示 -->
             <template #userKpiScore="{ row }">
-              <span :class="getScoreClass(row.userKpiLevel)">
+              <span
+                v-if="row.userKpiScore === '已评估'"
+                :class="getEvaluationStatusClass(row.userKpiScore)"
+              >
+                {{ row.userKpiScore }}
+              </span>
+              <span v-else :class="getScoreClass(row.userKpiLevel)">
                 {{ row.userKpiScore ?? '-' }}
+              </span>
+            </template>
+            <!-- 已评估状态展示 -->
+            <template #evaluationStatus="{ row, column }">
+              <span :class="getEvaluationStatusClass(row[column.field])">
+                {{ row[column.field] || '-' }}
               </span>
             </template>
           </vxe-grid>
@@ -152,10 +174,13 @@ const generateColumns = (titles: any[]) => {
 
     if (title.dataIndex === 'nickname') {
       column.minWidth = 160
+      column.slots = { default: 'evaluationStatus' }
     } else if (title.dataIndex === 'position') {
       column.minWidth = 140
+      column.slots = { default: 'evaluationStatus' }
     } else if (title.dataIndex?.includes('EVALUATION')) {
       column.minWidth = 160
+      column.slots = { default: 'evaluationStatus' }
     } else if (title.dataIndex === 'userKpiScore') {
       column.minWidth = 100
       column.sortable = true
@@ -165,6 +190,9 @@ const generateColumns = (titles: any[]) => {
       column.minWidth = 100
       column.fixed = 'right'
       column.slots = { default: 'userKpiLevel' }
+    } else {
+      // 为其他字段添加已评估状态显示
+      column.slots = { default: 'evaluationStatus' }
     }
 
     columns.push(column)
@@ -220,6 +248,14 @@ const getScoreClass = (userKpiLevel: string) => {
     default:
       return ''
   }
+}
+
+// 已评估状态样式
+const getEvaluationStatusClass = (value: any) => {
+  if (value === '已评估') {
+    return 'text-green-600 font-semibold'
+  }
+  return ''
 }
 </script>
 
