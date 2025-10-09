@@ -68,9 +68,11 @@
           class="user-tags-container"
           :class="{ 'justify-end': !isMobile, 'justify-left': isMobile }"
         >
-          <Tag effect="dark" v-for="item in modelValue" :key="item">
-            {{ userNicknameMap[item] }}
-          </Tag>
+          <template v-for="item in modelValue" :key="item">
+            <Tag effect="dark" v-if="userNicknameMap[item]">
+              {{ userNicknameMap[item] }}
+            </Tag>
+          </template>
         </div>
         <div v-else>
           <Tag
