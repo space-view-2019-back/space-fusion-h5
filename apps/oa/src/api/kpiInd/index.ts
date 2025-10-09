@@ -65,8 +65,10 @@ export const getTemplateDetailApi = (
   id: string | number,
   needAllData?: boolean
 ) => {
-  const data: any = {
-    id,
+  const data: any = {}
+
+  if (id) {
+    data.id = id
   }
 
   if (needAllData) {

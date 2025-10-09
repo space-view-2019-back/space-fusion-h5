@@ -715,10 +715,7 @@ const loading = ref(false)
 const getKpiTemplateList = async (type?: string) => {
   loading.value = true
   try {
-    const res = await listIndicatorTemplatePageApi({
-      name: '',
-      needAllData: type ? false : true,
-    })
+    const res = await getTemplateDetailApi('', true)
     if (res.status) {
       kpiTemplateList.value = res.info.records
     }
