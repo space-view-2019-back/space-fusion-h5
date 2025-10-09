@@ -67,7 +67,7 @@
             />
           </div>
 
-          <div :class="fromClass">
+          <!-- <div :class="fromClass">
             <CustomFormItem
               v-model="form.contractNo"
               showType="dialog"
@@ -81,7 +81,7 @@
               :inputFullWidth="true"
               :disabled="props.disabled"
             />
-          </div>
+          </div> -->
 
           <div :class="fromClass">
             <CustomFormItem
@@ -126,7 +126,7 @@
             />
           </div>
 
-          <div :class="fromClass">
+          <!-- <div :class="fromClass">
             <CustomFormItem
               v-model="form.signDate"
               showType="dialog"
@@ -138,9 +138,9 @@
               :inputFullWidth="true"
               :disabled="props.disabled"
             />
-          </div>
+          </div> -->
 
-          <div :class="fromClass">
+          <!-- <div :class="fromClass">
             <CustomFormItem
               v-model="form.terminationDate"
               showType="dialog"
@@ -152,7 +152,7 @@
               :inputFullWidth="true"
               :disabled="props.disabled"
             />
-          </div>
+          </div> -->
           <div :class="fromClass">
             <div class="flex h-full w-full items-center justify-between">
               <CustomFormItem
@@ -177,15 +177,15 @@
 </template>
 
 <script setup lang="ts">
+import { userContractSaveApi } from '@oa/api/userProfile'
+import { useAppStore, useProfileStore, useUserStore } from '@oa/store'
+
 import { computed, defineEmits, ref, watch } from 'vue'
 
 import { ElLoading, ElMessage } from 'element-plus'
 import type { FormInstance } from 'element-plus'
 
 import { CustomFormItem, Form, UserSelectSearch } from '@monorepo/ui'
-
-import { userContractSaveApi } from '@oa/api/userProfile'
-import { useAppStore, useProfileStore, useUserStore } from '@oa/store'
 
 import { ContractType, ContractTypeOptions } from '../../enum'
 
