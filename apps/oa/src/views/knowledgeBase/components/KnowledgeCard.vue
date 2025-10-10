@@ -175,6 +175,10 @@
   ></div>
 </template>
 <script setup lang="ts">
+import { deleteRegDataset } from '@oa/api/reg-dataset'
+import Avatar from '@oa/components/Avatar.vue'
+import { useAppStore, useDataBaseStore } from '@oa/store'
+import eventbus from '@oa/utils/eventbus'
 import { useElementSize } from '@vueuse/core'
 
 import { onMounted, ref } from 'vue'
@@ -184,18 +188,32 @@ import { ElMessage } from 'element-plus'
 import { SvgIcon } from '@monorepo/svgIcon'
 import { Button, ConfirmDialog, Popover, Progress, Tag } from '@monorepo/ui'
 
-import Avatar from '@oa/components/Avatar.vue'
-
-import { deleteRegDataset } from '@oa/api/reg-dataset'
-import { useAppStore, useDataBaseStore } from '@oa/store'
-import eventbus from '@oa/utils/eventbus'
-
 const DataBaseStore = useDataBaseStore()
 const props = defineProps<{ data: any }>()
 const AppStore = useAppStore()
 const handleEdit = () => {
   popoverVisible.value = false
-  eventbus.$emit('knowledgeBaseEdit', props?.data)
+
+  const data = {
+    id: '1936985729206874114',
+    datasetOutId: 'ebbad6ac4fdf11f0ac9aaab24d77ea6f',
+    name: 'Java后端日常开发知识库',
+    remark: 'Java后端日常开发知识库',
+    createUserId: '1899634017801170946',
+    createTime: '2025-06-23 11:12:39',
+    updateUserId: '1555462090354814979',
+    updateTime: '2025-10-09 18:32:37',
+    collaboratorIds: '["1899634017801170946","1555462090354814970"]',
+    viewerIds:
+      '["1555462090354814979","1899634017801170946","1555462090354814970"]',
+    fileNum: 6,
+    initStatus: 1,
+    canEdit: true,
+    progress: 1,
+    adminShow: false,
+  }
+
+  eventbus.$emit('knowledgeBaseEdit', data)
   hideCustomMenu()
 }
 

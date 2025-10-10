@@ -156,8 +156,10 @@ onMounted(() => {
           // @ts-ignore
           _data.collaboratorIdList = JSON.parse(_data.collaboratorIds)
           // @ts-ignore
+          _data.viewerIdList = JSON.parse(_data.viewerIds)
+          // @ts-ignore
           form.value = _data
-          //
+          form.value.viewerIdList = JSON.parse(_data.viewerIds)
           setTimeout(() => {
             form.value.viewerIdList = JSON.parse(_data.viewerIds)
           }, 100)
