@@ -25,7 +25,11 @@
       "@monorepo/auth": ["../../packages/auth/index.ts"],
       "@monorepo/utils": ["../../utils/index.ts"],
       "@monorepo/svgIcon": ["../../packages/svgIcon/index.ts"],
-      "@common/*": ["../common/*"]
+      "@common/*": ["../common/*"],
+      "@planManage/*": ["../planManage/src/*"],
+      "@workFlow/*": ["../workFlow/src/*"],
+      "@satManager/*": ["../satManager/src/*"],
+      "@bizOps/*": ["../bizOps/src/*"]
     },
     "types": [
       "../../packages/ui/global.d.ts",

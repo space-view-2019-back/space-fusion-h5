@@ -1,4 +1,6 @@
 import { autoAnimatePlugin } from '@formkit/auto-animate/vue'
+import setupPlugins from '@oa/plugins'
+import '@oa/styles/index.scss'
 import 'animate.css'
 import 'element-plus/theme-chalk/dark/css-vars.css'
 import 'element-plus/theme-chalk/display.css'
@@ -12,9 +14,6 @@ import { createApp } from 'vue'
 
 import '@monorepo/styles'
 import IconsPlugin from '@monorepo/svgIcon'
-
-import setupPlugins from '@oa/plugins'
-import '@oa/styles/index.scss'
 
 import App from './App.vue'
 

@@ -14,9 +14,9 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
-
 import { PlayCourseVO } from '@oa/api/course'
+
+import { ref } from 'vue'
 
 import CourseList from './components/CourseList.vue'
 import LearningList from './components/LearningList.vue'
