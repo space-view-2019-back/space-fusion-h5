@@ -105,7 +105,7 @@
                     v-if="item.controlType == 'TABLE'"
                     :config="item"
                     :subDataList="subDataList"
-                    @changeTableData="handleChangeTableData"
+                    @change-table-data="handleChangeTableData"
                   />
                 </div>
               </template>
@@ -157,7 +157,6 @@
 
 <script setup lang="ts">
 import { cloneDeep } from 'lodash-es'
-import { Loading } from 'vxe-table'
 
 import {
   computed,
@@ -180,6 +179,7 @@ import {
   LowCodeExamineProcess,
 } from '../../../../../packages/ui'
 import lowCodeAPI from '../../../api/low-code'
+import { uploadFileApi } from '../../../api/sat-basic/file'
 import { useAppStore } from '../../../store'
 import { useLowCode } from '../../../store/modules/lowCode'
 import eventbus from '../../../utils/eventbus'
@@ -626,21 +626,43 @@ const submitConfirm = async () => {
   try {
     const obj: any = {}
 
-    Object.keys(form.value).forEach((key) => {
+    // 上传文件字段
+    const uploadFileFields =
+      formList.value
+        ?.filter((item: any) => item.type === 'uploadFile')
+        .map((i) => i.fieldName) || []
+
+    // 使用 for...of 循环来正确处理异步操作
+    for (const key of Object.keys(form.value)) {
       if (typeof form.value[key] === 'object') {
-        obj[key] = JSON.stringify(form.value[key])
+        // 上传文件
+        if (uploadFileFields.includes(key)) {
+          if (Array.isArray(form.value[key])) {
+            const files = form.value[key]
+
+            const reqList = files.map((file: any) => {
+              return uploadFileApi(appStore.systemId, file.raw)
+            })
+            const res = await Promise.all(reqList)
+            if (res.every((item: any) => item.status)) {
+              obj[key] = JSON.stringify(res.map((item: any) => item.info))
+            }
+          }
+        } else {
+          obj[key] = JSON.stringify(form.value[key])
+        }
       } else {
         obj[key] = form.value[key]
       }
-    })
+    }
 
-    console.log(processJson.value, 'processJson')
     processToData(processJson.value)
-    // if (form.value.id) {
-    //   await updateFormData(obj)
-    // } else {
-    //   await addFormData(obj)
-    // }
+
+    if (form.value.id) {
+      await updateFormData(obj)
+    } else {
+      await addFormData(obj)
+    }
   } catch (error) {
     console.log('表单保存失败:', error)
   } finally {
