@@ -116,9 +116,11 @@
               >
                 <FormItemTitle title="审批信息" />
               </div>
+              {{ console.log(_processJson, '------1-------') }}
               <ApprovalItem
                 v-if="lowCodeStore.processDetail"
-                :nodeData="processJson"
+                :formData="form"
+                :nodeData="_processJson"
                 :options="lowCodeStore.userSelect"
                 :disabled="false"
                 :userNicknameMap="lowCodeStore.userNicknameMap"
@@ -213,11 +215,78 @@ const isEdit = computed(() => {
   return form.value.id
 })
 
+// 使用 ref 和 watchEffect 来确保响应式更新
+const _processJson = ref<any>({})
+
+const updateProcessJson = () => {
+  if (!lowCodeStore.processDetail?.processJson) return
+
+  const currentFormData = form.value
+  console.log('更新流程数据，当前表单数据:', currentFormData)
+
+  // 定义内部的路由节点检查函数
+  const checkRouteNode = (data: any[][]): boolean => {
+    return data.some((item: any) => {
+      if (Array.isArray(item)) {
+        return item.some((i: any) => {
+          switch (i.logic) {
+            case 'eq':
+              const result = currentFormData[i.key] == i.value
+              console.log(`检查条件: ${i.key} == ${i.value}, 结果: ${result}`)
+              return result
+            default:
+              break
+          }
+        })
+      }
+      return false
+    })
+  }
+
+  const processData = cloneDeep(lowCodeStore.processDetail.processJson)
+  const deepData = (data: any) => {
+    if (data.childNode && data.childNode.type) {
+      if (data.childNode.type == 'route') {
+        data.childNode.conditionNodes.forEach((cItem: any) => {
+          if (Array.isArray(cItem.properties.conditions)) {
+            if (checkRouteNode(cItem.properties.conditions)) {
+              data.childNode = cItem.childNode
+            }
+            debugger
+            if (!data.childNode.childNode && cItem.isdefault) {
+              data.childNode = cItem.childNode
+            }
+          }
+        })
+      } else {
+        deepData(data.childNode)
+      }
+    }
+  }
+  deepData(processData)
+  _processJson.value = processData
+  console.log('流程数据更新完成:', _processJson.value)
+}
+
+// 监听表单数据变化，重新计算流程数据
+watch(
+  [() => form.value],
+  () => {
+    updateProcessJson()
+  },
+  {
+    deep: true,
+    immediate: true,
+  }
+)
+
 watch(_visible, (newVal) => {
   emit('update:visible', newVal)
 
   if (newVal && lowCodeStore.processDetail) {
     processJson.value = cloneDeep(lowCodeStore.processDetail.processJson)
+    // 确保在对话框打开时重新计算流程数据
+    updateProcessJson()
   }
 
   if (!newVal) {

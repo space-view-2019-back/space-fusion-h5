@@ -54,14 +54,6 @@
       <el-icon><CircleCheck /></el-icon>
       {{ updateAt }} 已保存
     </div>
-    <!-- <Button
-      style="margin-left: auto"
-      type="success"
-      @click="handleSave"
-      :loading="saveLoading"
-    >
-      保存
-    </Button> -->
     <Button
       style="margin-left: auto"
       type="primary"
@@ -84,6 +76,7 @@ import { ElMessage } from 'element-plus'
 import { Button, SelectV2, Tag } from '../../../../packages/ui'
 import { publishProcessVersionApi } from '../../api/code-wave-process/process'
 import { useLowCode } from '../../store'
+import eventbus from '../../utils/eventbus'
 
 const lowCode = useLowCode()
 const processDefinitionId = ref<string>('')
@@ -92,7 +85,6 @@ const emit = defineEmits(['getProcessDefinitionList'])
 
 const updateAt = ref('')
 const isDesigning = computed(() => !lowCode.processDefinition?.published)
-const isLatest = computed(() => lowCode.processDefinition?.isLatest)
 const isFirstPublishedId = computed(() => {
   return lowCode.processDefinitionList.find((i: any) => i.published)?.id
 })
@@ -104,7 +96,7 @@ watch(
     if (newVal.length > 0) {
       processDefinitionId.value = newVal[0].id
       updateAt.value = dayjs(newVal[0].updateAt).format('HH:mm:ss')
-      handleChange(processDefinitionId.value)
+      handleChange(processDefinitionId.value, false)
     } else {
       processDefinitionId.value = ''
       updateAt.value = ''
@@ -112,7 +104,7 @@ watch(
     }
   }
 )
-const handleChange = (value: string) => {
+const handleChange = (value: string, initDragAndZoom: boolean = true) => {
   const processDefinition = lowCode.processDefinitionList.find(
     (i: any) => i.id === value
   )
@@ -122,9 +114,8 @@ const handleChange = (value: string) => {
     cloneProcessDefinition.processJson
   )
 
-  console.log(cloneProcessDefinition, '--cloneProcessDefinition--')
-
   lowCode.setProcessDefinition(cloneProcessDefinition)
+  initDragAndZoom && eventbus.$emit('initDragAndZoom')
 }
 
 const publishLoading = ref(false)

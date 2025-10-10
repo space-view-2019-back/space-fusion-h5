@@ -189,7 +189,11 @@ export const useFormDesign = () => {
     return formInfo.groupId
   }
 
-  const saveConfig = async (data: any, formInfo: any, callback: () => void) => {
+  const saveConfig = async (
+    data: any,
+    formInfo: any,
+    callback: (info: any) => void
+  ) => {
     // 等待所有异步操作完成
     const controlConfigs = await Promise.all(
       data.map(async (component: any) => {
@@ -263,7 +267,7 @@ export const useFormDesign = () => {
     console.log(res, 'res----')
     if (res.status) {
       ElMessage.success('保存成功')
-      callback()
+      callback(res.info)
     }
   }
 

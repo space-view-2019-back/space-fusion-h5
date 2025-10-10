@@ -28,12 +28,12 @@
               v-if="form.conditions.length > 1"
             >
               <span class="condition-group-title">条件组</span>
-              <el-icon
-                class="condition-group-delete"
+              <Button
+                type="danger"
+                :icon="Delete"
                 @click="removeConditionGroup(groupIndex)"
-              >
-                <Delete />
-              </el-icon>
+                link
+              />
             </div>
 
             <div class="panel-condition">
@@ -49,118 +49,170 @@
 
                 <!-- 条件项 -->
                 <div class="condition-setter">
-                  <el-row justify="space-around" align="middle">
-                    <el-col :span="4" class="setter-title">
-                      <span>{{ condition.label }}</span>
-                    </el-col>
-                    <el-col :span="17">
-                      <!-- 发起人条件 -->
-                      <div v-if="condition.type === 'dingtalk_user'">
-                        <div class="special-multi-select">
-                          <div class="condition-tags">
-                            <CustomFormItem
-                              form-type=""
-                              label=""
-                              prop="userList"
-                              showType="dialog"
-                              class="user-select-item"
-                              v-model="condition.userList"
-                            >
-                              <div class="user-select-container">
-                                <div v-if="Array.isArray(condition.userList)">
-                                  <div
-                                    v-if="condition.userList?.length"
-                                    @click="userSelectVisible = true"
-                                    class="user-tags-container"
-                                  >
-                                    <Tag
-                                      effect="dark"
-                                      v-for="item in condition.userList"
-                                      :key="item"
-                                    >
-                                      {{ lowCode.userNicknameMap[item] }}
-                                    </Tag>
-                                  </div>
-                                  <div v-else>
-                                    <Tag
-                                      class="cursor-pointer"
-                                      @click="userSelectVisible = true"
-                                      effect="plain"
-                                    >
-                                      请选择
-                                    </Tag>
-                                  </div>
-                                </div>
+                  <!-- 发起人条件 -->
+                  <div v-if="condition.type === 'dingtalk_user'">
+                    <div class="special-multi-select">
+                      <CustomFormItem
+                        v-model="condition.userList"
+                        form-type="userSelectSearch"
+                        label="发起人"
+                        label-width="100px"
+                        class="user-select-item"
+                        userDialogTitle="发起人"
+                        :options="lowCode.userSelect"
+                        :userNicknameMap="lowCode.userNicknameMap"
+                      />
+                    </div>
+                  </div>
 
-                                <UserSelect
-                                  ref="userSelectRef"
-                                  v-model:visible="userSelectVisible"
-                                  v-model:model-value="condition.userList"
-                                  :options="lowCode.userSelect"
-                                  :isMobile="false"
-                                  :showDepartment="true"
-                                />
-                              </div>
-                            </CustomFormItem>
-                          </div>
-                        </div>
-                      </div>
+                  <!-- 公式条件 -->
+                  <div v-else-if="condition.type === 'dingtalk_formula'">
+                    <div class="formula-setter-wrap">
+                      <Input v-model="condition.formula" />
+                    </div>
+                  </div>
 
-                      <!-- 公式条件 -->
-                      <div v-else-if="condition.type === 'dingtalk_formula'">
-                        <div class="formula-setter-wrap">
-                          <Input v-model="condition.formula" />
-                        </div>
-                      </div>
-                      <!-- 自定义条件 -->
+                  <!-- 选项组，非表格 -->
+                  <div
+                    class="number-input-wrapper"
+                    v-if="
+                      condition.type === 'select' && !condition.parentFieldId
+                    "
+                  >
+                    <FormItem :label="condition.label" label-width="100px">
+                      <SelectV2
+                        v-model="condition.logic"
+                        :options="multipleSelectOptions"
+                        class="select-input"
+                        v-if="condition.multiple"
+                      />
+                      <SelectV2
+                        class="number-input"
+                        :placeholder="condition.placeholder"
+                        v-model="condition.value"
+                        :multiple="condition.multiple"
+                        :options="condition.options"
+                        collapse-tags
+                        collapse-tags-tooltip
+                        :max-collapse-tags="3"
+                        filterable
+                      />
+                    </FormItem>
+                  </div>
+                  <!-- 选项组，子表格 -->
+                  <div
+                    class="number-input-wrapper"
+                    v-if="
+                      condition.type === 'select' && condition.parentFieldId
+                    "
+                  >
+                    <FormItem :label="condition.label" label-width="100px">
+                      <SelectV2
+                        v-model="condition.logic"
+                        :options="
+                          condition.multiple
+                            ? tableMultipleSelectOptions
+                            : tableSingleSelectOptions
+                        "
+                        class="select-input"
+                      />
+                      <SelectV2
+                        class="number-input"
+                        :placeholder="condition.placeholder"
+                        v-model="condition.value"
+                        :multiple="condition.multiple"
+                        :options="condition.options"
+                        collapse-tags
+                        collapse-tags-tooltip
+                        :max-collapse-tags="3"
+                        filterable
+                      />
+                    </FormItem>
+                  </div>
 
-                      <div v-else-if="condition.type === 'custom'">
-                        <!-- 选项组 -->
-                        <div
-                          v-if="
-                            condition.nodeType === 'select' ||
-                            condition.nodeType === 'radio'
-                          "
-                        >
-                          <el-checkbox-group v-model="condition.value">
-                            <el-checkbox
-                              v-for="option in condition.key"
-                              :key="option.value"
-                              :label="option.label"
-                              :value="option.value"
-                            />
-                          </el-checkbox-group>
-                        </div>
+                  <!-- 数字输入框 -->
+                  <div
+                    v-else-if="condition.type === 'inputNumber'"
+                    class="number-input-wrapper"
+                  >
+                    <FormItem :label="condition.label" label-width="100px">
+                      <SelectV2
+                        v-model="condition.logic"
+                        :options="
+                          condition.parentFieldId
+                            ? tableInputNumberOptions
+                            : inputNumberCondition
+                        "
+                        @change="changeLogic(condition)"
+                        class="select-input"
+                        :style="{
+                          width:
+                            condition.logic === 'between' ? '100%' : '160px',
+                        }"
+                      />
+                      <InputNumber
+                        v-if="condition.logic !== 'between'"
+                        class="number-input"
+                        v-model="condition.value"
+                        :precision="
+                          condition.decimalPlaces &&
+                          Number(condition.decimalPlaces)
+                        "
+                      />
+                    </FormItem>
+                    <!-- 介于两个数之间 -->
+                    <FormItem
+                      v-if="condition.logic === 'between'"
+                      label=""
+                      label-width="100px"
+                    >
+                      <InputNumber
+                        v-model="condition.value[0]"
+                        style="flex: 1; margin-right: 8px"
+                      />
+                      <SelectV2
+                        v-model="condition.leftLogic"
+                        :options="[
+                          {
+                            label: '≤',
+                            value: 'le',
+                          },
+                          {
+                            label: '<',
+                            value: 'lt',
+                          },
+                        ]"
+                        style="width: 100px"
+                      />
+                      <span style="margin: 0 16px">X</span>
+                      <SelectV2
+                        v-model="condition.rightLogic"
+                        :options="[
+                          {
+                            label: '≤',
+                            value: 'le',
+                          },
+                          {
+                            label: '<',
+                            value: 'lt',
+                          },
+                        ]"
+                        style="width: 100px"
+                      />
+                      <InputNumber
+                        v-model="condition.value[1]"
+                        style="flex: 1; margin-left: 8px"
+                      />
+                    </FormItem>
+                  </div>
 
-                        <!-- 数字输入框 -->
-                        <div
-                          v-else-if="condition.nodeType === 'inputNumber'"
-                          class="number-input-wrapper"
-                        >
-                          <SelectV2
-                            v-model="condition.key"
-                            :options="inputNumberCondition"
-                            class="select-input"
-                          />
-                          <InputNumber
-                            class="number-input"
-                            v-model="condition.value"
-                            :precision="
-                              condition.decimalPlaces &&
-                              Number(condition.decimalPlaces)
-                            "
-                          />
-                        </div>
-                      </div>
-                    </el-col>
-                    <el-col :span="1" class="setter-delete">
-                      <el-icon
-                        @click="removeCondition(groupIndex, conditionIndex)"
-                      >
-                        <Delete />
-                      </el-icon>
-                    </el-col>
-                  </el-row>
+                  <Button
+                    type="danger"
+                    :icon="Delete"
+                    @click="removeCondition(groupIndex, conditionIndex)"
+                    link
+                    style="margin-left: auto"
+                  />
                 </div>
               </template>
 
@@ -172,7 +224,11 @@
                 <el-icon><Plus /></el-icon>
                 <span>添加条件</span>
               </el-button>
-              <span class="condition-remain-tip">还有0个可用条件</span>
+              <span class="condition-remain-tip">
+                还有{{
+                  formConditions.length - form.conditions[groupIndex].length
+                }}个可用条件
+              </span>
             </div>
           </div>
         </div>
@@ -203,7 +259,7 @@
         </div>
         <el-checkbox-group v-model="selectedConditions">
           <el-checkbox
-            v-for="condition in mockConditions"
+            v-for="condition in formConditions"
             :key="condition.key"
             :label="condition.label"
             :value="condition.key"
@@ -225,13 +281,13 @@
             />
           </div>
         </el-checkbox-group>
-        <Button
+        <!-- <Button
           type="primary"
           style="margin-top: 12px"
           @click="addFormulaCondition"
         >
           新增公式
-        </Button>
+        </Button> -->
       </div>
       <template #footer>
         <el-button type="primary" @click="confirmConditionSelect">
@@ -264,7 +320,13 @@ import {
   UserSelect,
 } from '../../../../../packages/ui'
 import { useLowCode } from '../../../store'
-import { inputNumberCondition } from '../config'
+import {
+  inputNumberCondition,
+  multipleSelectOptions,
+  tableInputNumberOptions,
+  tableMultipleSelectOptions,
+  tableSingleSelectOptions,
+} from '../config'
 
 const lowCode = useLowCode()
 
@@ -278,30 +340,55 @@ const form = ref<any>({
 })
 
 const currentGroupIndex = ref(0)
-const userSelectVisible = ref(false)
 
-const mockConditions = computed(() => {
+/**
+ * formConditions仅用于条件选择dialog中选择显示哪些条件
+ */
+const formConditions = computed(() => {
+  const { controlConfigs } = JSON.parse(
+    (lowCode.formDesign?.formConfig as string) || '{}'
+  )
+  const optionsParent = controlConfigs
+    .filter(
+      (item: any) =>
+        (item.controlConfig.type === 'inputNumber' ||
+          item.controlConfig.type === 'select') &&
+        item.controlConfig.required
+    )
+    .map((item: any) => ({
+      label: item.controlConfig.label,
+      key: item.controlConfig.id,
+      controlConfig: item.controlConfig,
+    }))
+  const optionsFromTable: any[] = []
+  controlConfigs.forEach((item: any) => {
+    if (item.controlType === 'TABLE') {
+      item.tableConfig.controls.forEach((control: any) => {
+        if (
+          (control.controlConfig.type === 'select' ||
+            control.controlConfig.type === 'inputNumber') &&
+          control.controlConfig.required
+        ) {
+          optionsFromTable.push({
+            parentFieldId: item.controlConfig.id,
+            label: item.label + '.' + control.controlConfig.label,
+            key: control.controlConfig.id,
+            controlConfig: control.controlConfig,
+          })
+        }
+      })
+    }
+  })
+  console.log(optionsFromTable)
   return [
     {
       label: '发起人',
       key: 'launch_person',
-      type: 'dingtalk_user',
-      show: false,
     },
-    ...lowCode.controlConfigs
-      .filter((item: any) => item.type === 'inputNumber' && item.required)
-      .map((item: any) => ({
-        ...item,
-        value: item.id,
-        key: item.fieldName,
-        show: false,
-        nodeType: item.type,
-        type: 'custom',
-      })),
+    ...optionsParent,
+    ...optionsFromTable,
   ]
 })
-
-console.log(mockConditions.value, '---mockConditions---')
 
 // 已选表单字段
 const selectedConditions = ref<string[]>([])
@@ -329,7 +416,9 @@ const removeFormulaCondition = (index: number) => {
   )
 }
 
-// 确定条件选择
+/**
+ * 条件选择dialog中的确认选择
+ */
 const confirmConditionSelect = () => {
   conditionSelectDialogVisible.value = false
   const newConditions: any[] = []
@@ -338,20 +427,19 @@ const confirmConditionSelect = () => {
     ...selectedFormulaCondition.value,
   ]
 
-  keyList.forEach((item: any) => {
+  keyList.forEach((key: string) => {
     const findCondition = form.value.conditions[currentGroupIndex.value].find(
-      (e: any) => e.key === item
+      (e: any) => e.key === key
     )
 
     if (findCondition) {
       newConditions.push(findCondition)
     } else {
-      newConditions.push(createCondition(item))
+      newConditions.push(createCondition(key))
     }
   })
 
   form.value.conditions[currentGroupIndex.value] = newConditions
-  console.log(form.value.conditions, '---form.value.conditions---')
 }
 
 /**
@@ -362,6 +450,22 @@ const initForm = (newValue: any = {}) => {
     conditions: cloneDeep(newValue.properties.conditions),
     name: newValue.name,
   }
+  /**
+   * 补全options，因为表单设计中，options可能已经更新，但是后端存的json还是不变的，
+   * 注：这里可以要求后端更新更好
+   */
+  form.value.conditions.forEach((group: any) => {
+    group.forEach((condition: any) => {
+      if (condition.type === 'select') {
+        const findCondition = formConditions.value.find(
+          (e) => e.key === condition.key
+        )
+        if (findCondition) {
+          condition.options = findCondition.controlConfig.props.options
+        }
+      }
+    })
+  })
   console.log(form.value, 'form.value -----------')
 }
 
@@ -390,7 +494,7 @@ const removeConditionGroup = (groupIndex: number) => {
 const conditionSelectDialogVisible = ref(false)
 
 /**
- * 添加条件
+ * 添加条件按钮，回显条件选择dialog
  */
 const addCondition = (groupIndex: number) => {
   console.log(form.value.conditions, ' --- form.value.conditions ---')
@@ -401,7 +505,6 @@ const addCondition = (groupIndex: number) => {
   conditionSelectDialogVisible.value = true
 
   // 回显options
-  // mockConditions.value = _mockConditions()
   formulaConditions.value = []
   form.value.conditions[groupIndex].forEach((e: any) => {
     if (e.type === 'dingtalk_formula') {
@@ -418,57 +521,79 @@ const addCondition = (groupIndex: number) => {
   selectedConditions.value = []
   selectedFormulaCondition.value = []
   form.value.conditions[groupIndex].forEach((e: any) => {
-    if (e.type !== 'dingtalk_formula') {
-      selectedConditions.value.push(e.key)
-    } else {
+    if (e.type === 'custom') {
+      selectedConditions.value.push(e.fieldName)
+    } else if (e.type === 'dingtalk_formula') {
       selectedFormulaCondition.value.push(e.key)
+    } else {
+      selectedConditions.value.push(e.key)
     }
   })
 }
 
-const getCustomDefaultValue = (condition: any) => {
-  if (condition.type === 'inputNumber') {
-    return ''
+const changeLogic = (condition: any) => {
+  if (condition.type === 'inputNumber' && condition.logic === 'between') {
+    condition.leftLogic = 'lt'
+    condition.rightLogic = 'lt'
+    condition.value = [null, null]
   }
 }
 
-const getCustomDefaultKey = (condition: any) => {
-  if (condition.type === 'inputNumber') {
-    return ''
-  }
-}
-
-const createCondition = (
-  key: 'dingtalk_formula' | 'dingtalk_user' | 'custom'
-) => {
-  const condition = [...mockConditions.value, ...formulaConditions.value].find(
-    (e) => e.key === key
+const createCondition = (key: 'launch_person' | string) => {
+  const condition = [...formConditions.value, ...formulaConditions.value].find(
+    (e) => {
+      if (e.key === 'launch_person') {
+        return e.key === key
+      } else {
+        return e.controlConfig.id === key
+      }
+    }
   )
 
-  console.log(condition, '---condition---')
-  if (condition?.type === 'dingtalk_formula') {
-    return {
-      key,
-      label: condition.label,
-      type: 'dingtalk_formula',
-      formula: '',
-    }
-  }
-  if (condition?.type === 'dingtalk_user') {
+  // if (condition?.type === 'dingtalk_formula') {
+  //   return {
+  //     key,
+  //     label: condition.label,
+  //     type: 'dingtalk_formula',
+  //     formula: '',
+  //   }
+  // } else
+  if (condition?.key === 'launch_person') {
     return {
       key,
       label: condition.label,
       type: 'dingtalk_user',
       userList: [],
     }
-  }
-  if (condition?.type === 'custom') {
+  } else if (condition.controlConfig?.type === 'select') {
+    // 单选或者多选
     return {
-      ...condition,
-      key: getCustomDefaultKey(condition),
-      type: 'custom',
-      value: getCustomDefaultValue(condition),
+      parentFieldId: condition.parentFieldId ?? void 0,
+      key,
+      type: 'select',
+      label: condition.label,
+      value: condition.controlConfig.multiple ? [] : '',
+      multiple: condition.controlConfig.multiple,
+      options: condition.controlConfig.props.options,
+      logic: getSelectLogicDefault(condition),
     }
+  } else if (condition.controlConfig?.type === 'inputNumber') {
+    return {
+      parentFieldId: condition.parentFieldId ?? void 0,
+      key,
+      type: 'inputNumber',
+      label: condition.label,
+      logic: condition.parentFieldId ? 'anyEquals' : 'lt',
+      value: null,
+    }
+  }
+}
+
+const getSelectLogicDefault = (condition: any) => {
+  if (condition.controlConfig?.multiple) {
+    return condition.parentFieldId ? 'anyMatch' : 'eq'
+  } else {
+    return condition.parentFieldId ? 'anyEquals' : 'eq'
   }
 }
 
@@ -477,23 +602,6 @@ const createCondition = (
  */
 const removeCondition = (groupIndex: number, conditionIndex: number) => {
   form.value.conditions[groupIndex].splice(conditionIndex, 1)
-}
-
-/**
- * 删除条件项中的具体项
- */
-const removeConditionItem = (
-  groupIndex: number,
-  conditionIndex: number,
-  item: any
-) => {
-  const condition = form.value.conditions[groupIndex][conditionIndex]
-  const index = condition.conds.findIndex(
-    (cond: any) => cond.value === item.value
-  )
-  if (index > -1) {
-    condition.conds.splice(index, 1)
-  }
 }
 
 const saveNode = () => {
@@ -542,7 +650,7 @@ defineExpose({
 
   .condition-group-divider {
     padding: 0 16px;
-    color: #111f2c;
+    color: var(--text-regular);
     text-align: center;
     margin: 8px 0;
     font-weight: 500;
@@ -552,7 +660,7 @@ defineExpose({
 .SwFlowConditionSetter {
   .condition-group-divider {
     padding: 0 16px;
-    color: #111f2c;
+    color: var(--text-regular);
     text-align: center;
     margin: 16px 0;
     font-weight: 500;
@@ -561,45 +669,44 @@ defineExpose({
 
 .condition-group {
   position: relative;
-  border: 1px solid #eee;
   margin: 8px 16px;
-  border-radius: 4px;
+  &:not(.condition-group-single):after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border: 1px solid var(--text-placeholder);
+    border-radius: 4px;
+    z-index: 0;
+    pointer-events: none;
+  }
 
   .condition-group-header {
     display: flex;
     align-items: center;
     padding: 8px;
-    background: #eeeeee;
-    color: #111f2c;
+    background: var(--fill-blank);
+    color: var(--text-regular);
 
     .condition-group-title {
       flex: 1;
       font-weight: 500;
-    }
-
-    .condition-group-delete {
-      font-size: 13px;
-      color: rgba(25, 31, 37, 0.8);
-      cursor: pointer;
-
-      &:hover {
-        color: #f56c6c;
-      }
     }
   }
 
   .panel-condition {
     .condition-setter-divider {
       padding: 0 16px;
-      color: rgba(17, 31, 44, 0.56);
+      color: var(--text-regular);
       text-align: center;
       margin: 8px 0;
     }
 
     .condition-remain-tip {
-      font-family: PingFangTC-Regular;
       font-size: 13px;
-      color: rgba(25, 31, 37, 0.56);
+      color: var(--text-placeholder);
       margin-left: 8px;
     }
   }
@@ -609,16 +716,24 @@ defineExpose({
   border: none;
   margin: 0;
 }
+.el-form-item--default {
+  margin-bottom: 0;
+}
 
 .condition-setter {
-  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
   margin: 16px 0;
+  & > div {
+    flex: 1;
+  }
 
   .setter-title {
-    font-family: PingFangTC-Medium;
     text-align: left;
     font-size: 14px;
-    color: #191f25;
+    color: var(--text-primary);
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
@@ -626,26 +741,21 @@ defineExpose({
     overflow: hidden;
   }
 
-  .setter-delete {
-    text-align: center;
-    cursor: pointer;
-    color: rgba(25, 31, 37, 0.56);
-
-    &:hover {
-      color: #f56c6c;
-    }
-  }
-
   .number-input-wrapper {
     display: flex;
-    align-items: center;
+    flex-direction: column;
     gap: 8px;
+    flex: 1;
+    .el-form-item {
+      width: 100%;
+    }
 
     .select-input {
       width: 160px;
     }
     .number-input {
-      width: 100%;
+      flex: 1;
+      margin-left: 8px;
     }
   }
 }
@@ -658,13 +768,8 @@ defineExpose({
     min-height: 32px;
     align-items: center;
     padding: 4px 8px;
-    border: 1px solid #dcdfe6;
     border-radius: 4px;
-    background: #fff;
-
-    &:hover {
-      border-color: #c0c4cc;
-    }
+    border: 1px solid var(--el-border-color);
   }
 }
 
@@ -674,20 +779,9 @@ defineExpose({
     align-items: center;
     min-height: 32px;
     padding: 0 12px;
-    border: 1px solid #dcdfe6;
+    border: 1px solid var(--border-color);
     border-radius: 4px;
     cursor: pointer;
-    background: #fff;
-    color: #606266;
-
-    &:hover {
-      border-color: #c0c4cc;
-    }
-
-    &:empty::before {
-      content: '请设置公式';
-      color: #c0c4cc;
-    }
   }
 }
 
@@ -704,15 +798,21 @@ defineExpose({
 }
 
 :deep(.user-select-item) {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  padding: 0;
-  width: 100%;
-  .default-slot-container {
-    justify-content: flex-start !important;
-    flex-wrap: wrap !important;
-    width: 100% !important;
+  padding-top: 0 !important;
+  margin-left: 10px;
+  .el-form-item__content {
+    & > div {
+      width: calc(100% - 10px) !important;
+    }
+  }
+  .el-form-item__error {
+    margin-left: 10px !important;
+  }
+}
+:deep(.user-select-input) {
+  margin-left: 0 !important;
+  &.inputFull {
+    background-color: transparent !important;
   }
 }
 </style>

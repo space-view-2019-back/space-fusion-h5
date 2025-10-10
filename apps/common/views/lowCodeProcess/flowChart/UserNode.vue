@@ -85,25 +85,27 @@ const editInput = ref<HTMLInputElement>()
 
 // 获取审批人显示文本
 const getApproverText = (node: any) => {
-  const { approvalType, commonApprover, commonNotifier, userList, actType } =
-    node.properties
+  const {
+    approvalType,
+    commonApprover,
+    commonNotifier,
+    userList,
+    roleList,
+    actType,
+  } = node.properties
 
   /* 如果是抄送节点 */
   if (node.type === ProcessTypeEnum.NOTIFIER) {
-    if (
-      !commonNotifier.includes('specifiedMember') ||
-      !userList ||
-      userList?.length === 0
-    ) {
-      return ''
-    }
+    let list = []
     if (commonNotifier.includes('specifiedMember') && userList.length > 0) {
-      const userListText = userList.map(
-        (item: string) => lowCode.userNicknameMap[item]
-      )
-      return userListText.join('，')
+      list = userList.map((item: string) => lowCode.userNicknameMap[item])
     }
-    return ''
+    if (commonNotifier.includes('role') && roleList.length > 0) {
+      list = list.concat(
+        roleList.map((item: string) => lowCode.roleNicknameMap[item])
+      )
+    }
+    return list.join('，')
   }
 
   /* 如果是审批节点 */
@@ -115,18 +117,21 @@ const getApproverText = (node: any) => {
     // 人工
     if (commonApprover === 'self') {
       return '发起人自己'
-    } else if (!userList || userList?.length === 0) {
-      return ''
-    } else if (userList && userList.length > 0) {
-      if (actType === ActTypeEnum.AND) {
+    } else if (commonApprover === 'role') {
+      const roleListText = roleList?.map(
+        (item: string) => lowCode.roleNicknameMap[item]
+      )
+      return roleListText?.join('，') || ''
+    } else if (commonApprover === 'specifiedMember') {
+      if (actType === ActTypeEnum.AND && userList.length) {
         return userList.length + '人会签'
-      } else if (actType === ActTypeEnum.OR) {
+      } else if (actType === ActTypeEnum.OR && userList.length) {
         return userList.length + '人或签'
       } else {
-        const userListText = userList.map(
+        const userListText = userList?.map(
           (item: string) => lowCode.userNicknameMap[item]
         )
-        return userListText.join('，')
+        return userListText?.join('，') || ''
       }
     }
   }
@@ -166,17 +171,6 @@ const handleClose = () => {
 </script>
 
 <style lang="scss" scoped>
-.editable-title {
-  cursor: pointer;
-  padding: 2px 4px;
-  border-radius: 2px;
-  transition: background-color 0.2s;
-}
-
-.editable-title:hover {
-  background-color: rgba(255, 255, 255, 0.1);
-}
-
 .editable-input {
   height: 20px;
   background: transparent;
@@ -186,6 +180,7 @@ const handleClose = () => {
   padding: 2px 4px;
   outline: none;
   min-width: 60px;
+  color: var(--text-white);
 }
 
 .editable-input:focus {

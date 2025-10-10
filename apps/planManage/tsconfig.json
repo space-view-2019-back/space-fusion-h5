@@ -29,7 +29,8 @@
       "@planManage/*": ["src/*"],
       "@common/*": ["../common/*"],
       "@satManager/*": ["../satManager/src/*"],
-      "@workFlow": ["../workFlow/src/*"]
+      "@workFlow": ["../workFlow/src/*"],
+      "@bizOps/*": ["../bizOps/src/*"]
     },
     "types": [
       "../../packages/ui/global.d.ts",

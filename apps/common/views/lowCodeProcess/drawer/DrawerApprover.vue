@@ -29,7 +29,7 @@
               <Radio label="指定成员" value="specifiedMember" />
               <Radio label="发起人自己" value="self" />
               <!-- <Radio label="发起人自选" value="selectedMember" /> -->
-              <!-- <Radio label="角色" value="role" /> -->
+              <Radio label="角色" value="role" />
             </RadioGroup>
           </div>
         </div>
@@ -52,9 +52,19 @@
           发起人自己将作为审批人处理审批单
         </span>
       </FormItem>
-      <!-- <FormItem v-else-if="form.commonApprover === 'role'" label="添加角色">
-        角色列表...
-      </FormItem> -->
+      <CustomFormItem
+        v-else-if="
+          form.approvalType === ApprovalTypeEnum.MANUAL &&
+          form.commonApprover === 'role'
+        "
+        v-model="form.roleList"
+        showType="dialog"
+        form-type="userSelect"
+        label="角色选择"
+        placeholder="请选择角色"
+        :options="lowCode.roleTreeList"
+        :userNicknameMap="lowCode.roleNicknameMap"
+      />
       <FormItem
         label="审批类型"
         v-if="
@@ -114,6 +124,7 @@ const form = ref<any>({
   approvalType: ApprovalTypeEnum.MANUAL,
   commonApprover: 'specifiedMember',
   userList: [],
+  roleList: [],
   actType: ActTypeEnum.DEFAULT,
 })
 
@@ -138,21 +149,19 @@ watch(
 
 const saveNode = () => {
   props.nodeDetails.name = form.value.name
+
+  props.nodeDetails.properties = {
+    approvalType: form.value.approvalType,
+  }
   if (form.value.approvalType === ApprovalTypeEnum.MANUAL) {
-    props.nodeDetails.properties = {
-      commonApprover: form.value.commonApprover,
-      userList: form.value.userList,
-    }
-    // 审批人超过一人时，需要确定审批类型是依次审批还是会签、或签
-    if (
-      form.value.commonApprover === 'specifiedMember' &&
-      form.value.userList.length > 1
-    ) {
-      props.nodeDetails.properties.actType = form.value.actType
-    }
-  } else {
-    props.nodeDetails.properties = {
-      approvalType: form.value.approvalType,
+    props.nodeDetails.properties.commonApprover = form.value.commonApprover
+    if (form.value.commonApprover === 'specifiedMember') {
+      props.nodeDetails.properties.userList = form.value.userList
+      if (form.value.userList.length > 1) {
+        props.nodeDetails.properties.actType = form.value.actType
+      }
+    } else if (form.value.commonApprover === 'role') {
+      props.nodeDetails.properties.roleList = form.value.roleList
     }
   }
 }

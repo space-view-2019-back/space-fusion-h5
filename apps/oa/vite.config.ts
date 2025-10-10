@@ -52,6 +52,7 @@ export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
         '@oa': resolve(__dirname, 'src'),
         '@common': resolve(__dirname, '../common'),
         '@satManager': resolve(__dirname, '../satManager/src'),
+        '@bizOps': resolve(__dirname, '../bizOps/src'),
       },
     },
     server: {

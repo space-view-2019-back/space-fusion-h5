@@ -38,7 +38,7 @@ export interface FormConfig {
   formName: string
   formDescription: string
   formStatus?: any
-  controlConfigs: ControlConfig[]
+  controlConfigs: ControlConfig[] | string
   subTableConfigs?: any
 }
 

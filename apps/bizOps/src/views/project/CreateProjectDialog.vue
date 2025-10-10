@@ -1,0 +1,493 @@
+<template>
+  <Dialog
+    v-model:visible="dialogFormVisible"
+    width="1000"
+    :title="getTitle"
+    :close-on-click-modal="false"
+    destroy-on-close
+  >
+    <div class="dialog-body">
+      <Form
+        :model="form"
+        ref="ruleFormRef"
+        :rules="rules"
+        :label-width="120"
+        label-position="left"
+        :disabled="mode === 'view'"
+      >
+        <div class="form-row">
+          <div class="form-col">
+            <FormItem label="项目名称" prop="projectName">
+              <Input
+                v-model="form.projectName"
+                placeholder="项目的全称"
+                clearable
+                maxlength="100"
+              />
+            </FormItem>
+          </div>
+          <div class="form-col">
+            <FormItem label="项目简称" prop="projectAbbreviation">
+              <Input
+                v-model="form.projectAbbreviation"
+                clearable
+                maxlength="50"
+                placeholder="项目的缩写或简称"
+              />
+            </FormItem>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-col">
+            <FormItem label="项目编号" prop="projectNumber">
+              <Input
+                v-model="form.projectNumber"
+                placeholder="项目的唯一业务编号"
+                clearable
+                maxlength="50"
+              />
+            </FormItem>
+          </div>
+          <div class="form-col">
+            <CustomFormItem
+              v-model="form.creatorUserId"
+              showType="dialog"
+              form-type="userSelectSearch"
+              label="编制人"
+              label-width="100px"
+              userDialogTitle="编制人"
+              prop="creatorUserId"
+              class="projectLeaderId-form-item"
+              :options="userStore.userList"
+              :userNicknameMap="userStore.idNicknameMap"
+            />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-col">
+            <CustomFormItem
+              v-model="form.projectLeaderId"
+              showType="dialog"
+              form-type="userSelectSearch"
+              label="项目负责人"
+              label-width="100px"
+              userDialogTitle="项目负责人"
+              required
+              prop="projectLeaderId"
+              class="projectLeaderId-form-item"
+              :options="userStore.userList"
+              :userNicknameMap="userStore.idNicknameMap"
+              @update:model-value="handleProjectLeaderIdUpdate"
+            />
+          </div>
+          <div class="form-col">
+            <FormItem label="项目属性" prop="projectAttributes">
+              <Input
+                v-model="form.projectAttributes"
+                clearable
+                maxlength="200"
+                placeholder="描述项目的一些关键属性或标签"
+              />
+            </FormItem>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-col">
+            <FormItem label="资金来源" prop="fundingSource">
+              <Input
+                v-model="form.fundingSource"
+                placeholder="项目的经费来源，例如：国家拨款、自筹等"
+                clearable
+                maxlength="100"
+              />
+            </FormItem>
+          </div>
+          <div class="form-col">
+            <FormItem label="客户名称" prop="customerName">
+              <Input
+                v-model="form.customerName"
+                clearable
+                maxlength="100"
+                placeholder="项目的最终用户或客户名称"
+              />
+            </FormItem>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-col">
+            <FormItem label="创建日期" prop="creationDate">
+              <DatePicker
+                v-model="form.creationDate"
+                type="date"
+                placeholder="记录的创建时间"
+                format="YYYY-MM-DD"
+                value-format="YYYY-MM-DD"
+                style="width: 100%"
+              />
+            </FormItem>
+          </div>
+          <div class="form-col">
+            <FormItem label="预计研制周期" prop="developmentCycle">
+              <Input
+                v-model="form.developmentCycle"
+                clearable
+                maxlength="50"
+                placeholder="项目的预计研制周期"
+              />
+            </FormItem>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-col">
+            <FormItem label="开始时间" prop="startTime">
+              <DatePicker
+                v-model="form.startTime"
+                type="date"
+                placeholder="项目的正式启动日期"
+                format="YYYY-MM-DD"
+                value-format="YYYY-MM-DD"
+                style="width: 100%"
+              />
+            </FormItem>
+          </div>
+          <div class="form-col">
+            <FormItem label="项目类别" prop="projectCategory">
+              <Input
+                v-model="form.projectCategory"
+                clearable
+                maxlength="50"
+                placeholder="例如：型号、武器装备、技术服务"
+              />
+            </FormItem>
+          </div>
+        </div>
+
+        <FormItem label="立项依据" prop="establishmentBasis">
+          <Input
+            v-model="form.establishmentBasis"
+            type="textarea"
+            :rows="3"
+            maxlength="500"
+            show-word-limit
+            placeholder="项目立项的依据、背景文件或政策"
+          />
+        </FormItem>
+
+        <FormItem label="交付物" prop="deliverables">
+          <Input
+            v-model="form.deliverables"
+            type="textarea"
+            :rows="3"
+            maxlength="500"
+            show-word-limit
+            placeholder="项目完成后需要交付的成果物清单或描述"
+          />
+        </FormItem>
+
+        <FormItem label="项目背景" prop="projectBackground">
+          <Input
+            v-model="form.projectBackground"
+            type="textarea"
+            :rows="4"
+            maxlength="1000"
+            show-word-limit
+            placeholder="目所属的类别，例如：型号、武器装备、技术服务"
+          />
+        </FormItem>
+
+        <FormItem label="其他说明" prop="otherNotes">
+          <Input
+            v-model="form.otherNotes"
+            type="textarea"
+            :rows="3"
+            maxlength="500"
+            show-word-limit
+            placeholder="其他需要补充说明的事项"
+          />
+        </FormItem>
+      </Form>
+    </div>
+
+    <template #footer v-if="mode !== 'view'">
+      <Button
+        @click="dialogFormVisible = false"
+        type="primary"
+        link
+        style="margin-left: auto"
+      >
+        取消
+      </Button>
+      <Button
+        type="primary"
+        :loading="loading"
+        @click="handleConfirm(ruleFormRef)"
+      >
+        {{ mode === 'create' ? '创建' : '保存' }}
+      </Button>
+    </template>
+
+    <template #footer v-else>
+      <Button @click="dialogFormVisible = false" type="primary">关闭</Button>
+    </template>
+  </Dialog>
+</template>
+
+<script lang="ts" setup>
+import { useUserStore } from '@common/store'
+import { cloneDeep } from 'lodash-es'
+
+import {
+  computed,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  reactive,
+  ref,
+} from 'vue'
+
+import { ElMessage, FormInstance, FormRules } from 'element-plus'
+
+import {
+  Button,
+  CustomFormItem,
+  DatePicker,
+  Dialog,
+  Form,
+  FormItem,
+  Input,
+} from '@monorepo/ui'
+
+import {
+  createProjectApi,
+  getProjectDetailApi,
+  ProjectCreateRequest,
+  ProjectFormData,
+  ProjectUpdateRequest,
+  updateProjectApi,
+} from '@/api/project'
+import eventbus from '@/utils/eventbus'
+
+const mode = ref<'create' | 'edit' | 'view'>('create')
+
+const userStore = useUserStore()
+
+const getTitle = computed(() => {
+  switch (mode.value) {
+    case 'create':
+      return '创建项目'
+    case 'edit':
+      return '编辑项目'
+    case 'view':
+      return '查看项目'
+    default:
+      return '项目'
+  }
+})
+
+const dialogFormVisible = ref(false)
+const ruleFormRef = ref<FormInstance>()
+const rules = reactive<FormRules>({
+  projectName: [
+    {
+      required: true,
+      message: '请输入项目名称',
+      trigger: ['blur', 'change'],
+    },
+    {
+      max: 100,
+      message: '项目名称不能超过100个字符',
+      trigger: ['blur', 'change'],
+    },
+  ],
+  projectAbbreviation: [
+    {
+      message: '请输入项目简称',
+      trigger: ['blur', 'change'],
+    },
+    {
+      max: 50,
+      message: '项目简称不能超过50个字符',
+      trigger: ['blur', 'change'],
+    },
+  ],
+  projectNumber: [
+    {
+      required: true,
+      message: '请输入项目编号',
+      trigger: ['blur', 'change'],
+    },
+    {
+      max: 50,
+      message: '项目编号不能超过50个字符',
+      trigger: ['blur', 'change'],
+    },
+  ],
+  projectCategory: [
+    {
+      message: '请输入项目类别',
+      trigger: ['blur', 'change'],
+    },
+  ],
+  customerName: [
+    {
+      message: '请输入客户名称',
+      trigger: ['blur', 'change'],
+    },
+  ],
+  projectLeaderId: [
+    {
+      required: true,
+      message: '请输入项目负责人ID',
+      trigger: ['blur', 'change'],
+    },
+  ],
+  startTime: [
+    {
+      message: '请选择开始时间',
+      trigger: ['blur', 'change'],
+    },
+  ],
+  creationDate: [
+    {
+      message: '请选择创建日期',
+      trigger: ['blur', 'change'],
+    },
+  ],
+})
+
+/**
+ * 表单基础数据
+ */
+const baseForm: ProjectFormData = {
+  projectName: '',
+  projectAbbreviation: '',
+  projectNumber: '',
+  creatorUserId: '',
+  creationDate: '',
+  projectAttributes: '',
+  fundingSource: '',
+  customerName: '',
+  establishmentBasis: '',
+  projectLeaderId: '',
+  developmentCycle: '',
+  deliverables: '',
+  startTime: '',
+  projectCategory: '',
+  projectBackground: '',
+  otherNotes: '',
+}
+
+const form = ref<ProjectFormData>(cloneDeep(baseForm))
+
+const handleProjectLeaderIdUpdate = () => {
+  // 重新校验
+  setTimeout(() => {
+    ruleFormRef.value?.validateField('projectLeaderId')
+  }, 100)
+}
+
+/**
+ * 创建或编辑项目
+ */
+const loading = ref(false)
+const handleConfirm = async (formEl: FormInstance | undefined) => {
+  if (!formEl) return
+  formEl.validate(async (valid, fields) => {
+    if (valid) {
+      loading.value = true
+      try {
+        if (mode.value === 'create') {
+          const { status } = await createProjectApi(
+            form.value as ProjectCreateRequest
+          )
+          if (status) {
+            ElMessage.success('创建成功')
+            form.value = cloneDeep(baseForm)
+          }
+        } else if (mode.value === 'edit') {
+          const { status } = await updateProjectApi(
+            form.value as ProjectUpdateRequest
+          )
+          if (status) {
+            ElMessage.success('保存成功')
+          }
+        }
+        eventbus.$emit('queryTable')
+        dialogFormVisible.value = false
+      } catch (error) {
+        console.error('操作失败:', error)
+      } finally {
+        loading.value = false
+      }
+    } else {
+      console.log('表单验证失败:', fields)
+    }
+  })
+}
+
+onMounted(() => {
+  eventbus.$on('openCreateProjectDialog', async (data: any) => {
+    mode.value = data.mode
+
+    if (data.mode === 'create') {
+      form.value = cloneDeep(baseForm)
+    } else if (data.row) {
+      if (data.mode === 'edit') {
+        // 对于查看和编辑模式，加载完整的项目详情
+        form.value = data.row
+      }
+    }
+
+    setTimeout(() => {
+      nextTick(() => {
+        ruleFormRef.value?.clearValidate()
+      })
+    }, 0)
+    dialogFormVisible.value = true
+    console.log('form.value', form.value)
+  })
+})
+
+onBeforeUnmount(() => {
+  eventbus.$off('openCreateProjectDialog')
+})
+</script>
+
+<style lang="scss" scoped>
+.dialog-body {
+  .form-row {
+    display: flex;
+    gap: 20px;
+
+    .form-col {
+      flex: 1;
+    }
+  }
+}
+
+:deep(.el-dialog__body) {
+  height: calc(80vh - 120px);
+  overflow-y: auto;
+  padding: 20px;
+}
+
+:deep(.el-form-item__label) {
+  font-weight: 500;
+}
+:deep(.projectLeaderId-form-item) {
+  padding-top: 0 !important;
+  margin-left: 10px;
+  .el-form-item__content {
+    & > div {
+      width: calc(100% - 10px) !important;
+    }
+  }
+  .el-form-item__error {
+    margin-left: 10px !important;
+  }
+}
+</style>
