@@ -348,6 +348,7 @@ const formConditions = computed(() => {
   const { controlConfigs } = JSON.parse(
     (lowCode.formDesign?.formConfig as string) || '{}'
   )
+  console.log(controlConfigs, 'controlConfigs')
   const optionsParent = controlConfigs
     .filter(
       (item: any) =>
@@ -357,7 +358,7 @@ const formConditions = computed(() => {
     )
     .map((item: any) => ({
       label: item.controlConfig.label,
-      key: item.controlConfig.id,
+      key: item.fieldName,
       controlConfig: item.controlConfig,
     }))
   const optionsFromTable: any[] = []
@@ -370,9 +371,9 @@ const formConditions = computed(() => {
           control.controlConfig.required
         ) {
           optionsFromTable.push({
-            parentFieldId: item.controlConfig.id,
+            parentFieldId: item.fieldName,
             label: item.label + '.' + control.controlConfig.label,
-            key: control.controlConfig.id,
+            key: control.fieldName,
             controlConfig: control.controlConfig,
           })
         }
@@ -422,6 +423,7 @@ const removeFormulaCondition = (index: number) => {
 const confirmConditionSelect = () => {
   conditionSelectDialogVisible.value = false
   const newConditions: any[] = []
+
   const keyList = [
     ...selectedConditions.value,
     ...selectedFormulaCondition.value,
@@ -545,7 +547,7 @@ const createCondition = (key: 'launch_person' | string) => {
       if (e.key === 'launch_person') {
         return e.key === key
       } else {
-        return e.controlConfig.id === key
+        return e.key === key
       }
     }
   )
