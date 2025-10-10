@@ -344,7 +344,15 @@
 <script setup lang="ts">
 import { cloneDeep } from 'lodash-es'
 
-import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
+import {
+  computed,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  reactive,
+  ref,
+  watch,
+} from 'vue'
 
 import { ElMessage } from 'element-plus'
 
@@ -367,6 +375,7 @@ import {
   BACKEND_TO_FRONTEND_TYPE_MAP,
   FRONTEND_TO_BACKEND_TYPE_MAP,
 } from '../../../../types/low-code'
+import eventbus from '../../../../utils/eventbus'
 import {
   CheckboxConfig,
   DatePickerConfig,
@@ -436,7 +445,7 @@ const configMap = {
 // FormComponent类型已在顶部导入
 
 const emit = defineEmits<{
-  (e: 'saveSuccess'): void
+  (e: 'saveSuccess', info: any): void
 }>()
 
 const isMobile = ref(false)
@@ -1168,6 +1177,15 @@ const handleSaveConfig = async () => {
   saveDialogVisible.value = true
 }
 
+onMounted(() => {
+  eventbus.$on('handleSaveConfig', () => {
+    handleSaveConfig()
+  })
+})
+onBeforeUnmount(() => {
+  eventbus.$off('handleSaveConfig')
+})
+
 const saveFormRef = ref<InstanceType<typeof SaveForm>>()
 const handleSaveForm = async () => {
   console.log(saveFormRef.value, 'saveFormRef.value')
@@ -1179,7 +1197,7 @@ const handleSaveForm = async () => {
 
   await saveFormRef.value?.formRef?.validate((valid) => {
     if (valid) {
-      saveConfig(formComponents.value, formInfo.value, () => {
+      saveConfig(formComponents.value, formInfo.value, (info: any) => {
         saveDialogVisible.value = false
         // formInfo.value = {
         //   id: '',
@@ -1191,7 +1209,7 @@ const handleSaveForm = async () => {
         //   formAdminUserId: [],
         //   groupId: '',
         // }
-        emit('saveSuccess')
+        emit('saveSuccess', info)
       })
     }
   })
@@ -1331,11 +1349,22 @@ const loadFromBackendFormat = (
   }
 }
 
+const cacheFormComponentsStr = ref('')
+
 watch(
   [() => formComponents.value],
-  () => {
-    lowCode.setControlConfigs(formComponents.value)
-    console.log('更新了数据 ~')
+  (newValue, oldValue) => {
+    const newStr = JSON.stringify(newValue)
+    const oldStr = JSON.stringify(oldValue)
+    if (oldStr == '[[]]' && newStr !== '[[]]') {
+      // 首次渲染，不记录变化
+      cacheFormComponentsStr.value = newStr
+      lowCode.setFormComponentsChanged(false)
+      return
+    }
+
+    const isChanged = newStr !== cacheFormComponentsStr.value
+    lowCode.setFormComponentsChanged(isChanged)
   },
   {
     deep: true,

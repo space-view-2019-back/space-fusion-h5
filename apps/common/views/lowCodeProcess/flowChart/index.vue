@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, reactive, ref } from 'vue'
+import { onBeforeUnmount, onMounted, onUnmounted, reactive, ref } from 'vue'
 
 import { Button } from '../../../../../packages/ui'
 import { useLowCode } from '../../../store'
@@ -43,8 +43,8 @@ const startDrag = (event: MouseEvent) => {
   // 禁止鼠标左键（button === 0）触发拖拽
   // if (event.button === 0) return
 
-  // event.preventDefault() // 阻止默认行为
-  // event.stopPropagation() // 防止事件冒泡
+  // event.preventDefault()
+  // event.stopPropagation()
 
   isDragging.value = true
   startX = event.clientX - dragOptions.posX
@@ -102,6 +102,23 @@ const closeFlowDrawer = () => {
 const handleEdit = () => {
   eventbus.$emit('copyProcessDefinition')
 }
+
+/**
+ * 初始化移动和缩放
+ */
+const initDragAndZoom = () => {
+  dragOptions.posX = 0
+  dragOptions.posY = 0
+  dragOptions.scale = INIT_SCALE
+}
+
+onMounted(() => {
+  eventbus.$on('initDragAndZoom', initDragAndZoom)
+})
+
+onBeforeUnmount(() => {
+  eventbus.$off('initDragAndZoom')
+})
 </script>
 
 <template>
@@ -121,7 +138,7 @@ const handleEdit = () => {
       <Button type="primary" link @click="handleEdit">编辑</Button>
     </div>
     <div
-      class="select-none"
+      class="--no-select"
       :style="{
         transform: `translate(${dragOptions.posX}px, ${dragOptions.posY}px) scale(${dragOptions.scale})`,
       }"
@@ -147,14 +164,16 @@ const handleEdit = () => {
 .cursor-grab {
   cursor: grab;
 }
-.select-none {
+.--no-select {
   user-select: none;
+  will-change: transform;
 }
 .no-allow-edit {
   pointer-events: none;
   cursor: not-allowed;
 }
 .chart-tip {
+  position: relative;
   margin-left: 50%;
   transform: translateX(-50%);
   display: inline-flex;
@@ -166,5 +185,6 @@ const handleEdit = () => {
   border-radius: 16px;
   color: var(--text-regular);
   margin-bottom: 8px;
+  z-index: 2;
 }
 </style>

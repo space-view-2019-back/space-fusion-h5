@@ -2,6 +2,7 @@ import { ref, shallowRef } from 'vue'
 
 import { defineStore } from 'pinia'
 
+import { recursiveTree } from '../../../../utils'
 import { FormDetailRes } from '../../api/low-code/types'
 
 export const useLowCode = defineStore('lowCode', () => {
@@ -91,15 +92,33 @@ export const useLowCode = defineStore('lowCode', () => {
     }))
   }
 
+  const roleTreeList = shallowRef<any[]>([])
+  const roleNicknameMap = shallowRef<{ [key: string]: string }>({})
+  const setRoleTreeList = (data: any) => {
+    const _maps: { [key: string]: string } = {}
+    roleTreeList.value = recursiveTree(data, (item: any) => {
+      item.label = item.groupName ? item.groupName : item.roleName
+      item.value = item.id
+      item.roles && ((item.children = item.roles), delete item.roles)
+      _maps[item.value] = item.label
+    })
+    roleNicknameMap.value = _maps
+  }
+
   const searchConfig = ref<any>({})
   const setSearchConfig = (data: any) => {
     searchConfig.value = data
   }
 
-  const controlConfigs = ref<any>([])
-  const setControlConfigs = (data: any) => {
-    controlConfigs.value = data
+  const formComponentsChanged = ref<boolean>(false)
+  const setFormComponentsChanged = (data: boolean) => {
+    formComponentsChanged.value = data
   }
+
+  // const controlConfigs = ref<any>([])
+  // const setControlConfigs = (data: any) => {
+  //   controlConfigs.value = data
+  // }
 
   return {
     formDetail,
@@ -123,11 +142,16 @@ export const useLowCode = defineStore('lowCode', () => {
     userNicknameMap,
     setUserNicknameMap,
     userMap,
+    roleTreeList,
+    roleNicknameMap,
+    setRoleTreeList,
     groupSelect,
     setGroupSelect,
     searchConfig,
     setSearchConfig,
-    controlConfigs,
-    setControlConfigs,
+    formComponentsChanged,
+    setFormComponentsChanged,
+    // controlConfigs,
+    // setControlConfigs,
   }
 })

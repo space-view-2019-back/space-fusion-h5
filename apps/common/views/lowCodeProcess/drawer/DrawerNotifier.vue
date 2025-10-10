@@ -19,8 +19,8 @@
               v-model="form.commonNotifier"
             >
               <el-checkbox label="指定成员" value="specifiedMember" />
-              <!-- <el-checkbox label="角色" value="role" @change="changeRole" />
-              <el-checkbox
+              <el-checkbox label="角色" value="role" />
+              <!--<el-checkbox
                 label="主管理员"
                 value="sys_manage"
                 @change="changeSubRole($event, 'sys_manage')"
@@ -58,6 +58,16 @@
         required
         :options="lowCode.userSelect"
         :userNicknameMap="lowCode.userNicknameMap"
+      />
+      <CustomFormItem
+        v-if="form.commonNotifier.includes('role')"
+        v-model="form.roleList"
+        showType="dialog"
+        form-type="userSelect"
+        label="角色选择"
+        placeholder="请选择角色"
+        :options="lowCode.roleTreeList"
+        :userNicknameMap="lowCode.roleNicknameMap"
       />
       <!-- <FormItem v-if="form.commonNotifier.includes('role')" label="添加角色">
         <div>角色列表...</div>
@@ -102,6 +112,7 @@ const props = defineProps({
 const form = ref<any>({
   commonNotifier: [],
   userList: [],
+  roleList: [],
 })
 
 const changeRole = (value: boolean) => {
@@ -118,18 +129,6 @@ const changeRole = (value: boolean) => {
     form.value.commonNotifier = form.value.commonNotifier.filter(
       (item: string) =>
         item !== 'role' && item !== 'sys_manage' && item !== 'leader'
-    )
-  }
-}
-
-const changeSubRole = (value: boolean, type: string) => {
-  if (value) {
-    form.value.commonNotifier = [
-      ...new Set([...form.value.commonNotifier, 'role', type]),
-    ]
-  } else {
-    form.value.commonNotifier = form.value.commonNotifier.filter(
-      (item: string) => item !== type
     )
   }
 }
@@ -155,8 +154,15 @@ watch(
 
 const saveNode = () => {
   props.nodeDetails.name = form.value.name
-  props.nodeDetails.properties.commonNotifier = form.value.commonNotifier
-  props.nodeDetails.properties.userList = form.value.userList
+  props.nodeDetails.properties = {
+    commonNotifier: form.value.commonNotifier,
+  }
+  if (form.value.commonNotifier.includes('specifiedMember')) {
+    props.nodeDetails.properties.userList = form.value.userList
+  }
+  if (form.value.commonNotifier.includes('role')) {
+    props.nodeDetails.properties.roleList = form.value.roleList
+  }
 }
 
 defineExpose({

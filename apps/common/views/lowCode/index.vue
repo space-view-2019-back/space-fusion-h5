@@ -15,6 +15,7 @@ import { useElementSize } from '@vueuse/core'
 import { onMounted, ref } from 'vue'
 
 import lowCodeAPI from '../../api/low-code'
+import { getRoleTreeListApi } from '../../api/sat-basic/role'
 import { getUserSelectList } from '../../api/sat-basic/UserModel'
 import { useLowCode } from '../../store/modules/lowCode'
 import Search from './components/Search.vue'
@@ -56,8 +57,18 @@ const groupSelectList = async () => {
   })
 }
 
+/**
+ * 获取角色列表
+ */
+const getRoleTreeList = async () => {
+  const { status, info } = await getRoleTreeListApi()
+  if (status) {
+    lowCode.setRoleTreeList(info)
+  }
+}
 onMounted(() => {
   userSelectList()
   groupSelectList()
+  getRoleTreeList()
 })
 </script>

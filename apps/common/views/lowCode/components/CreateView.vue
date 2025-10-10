@@ -5,6 +5,7 @@
       :showFullScreen="false"
       :isFullScreen="true"
       destroy-on-close
+      :close-on-press-escape="false"
       customClass="classify-dialog"
     >
       <template #right-header>
@@ -40,7 +41,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed, defineEmits, ref, shallowRef } from 'vue'
+import { computed, defineEmits, onMounted, ref, shallowRef } from 'vue'
+
+import { ElMessage, ElMessageBox } from 'element-plus'
 
 import { BaseDialog } from '../../../../../packages/ui'
 import lowCodeAPI from '../../../api/low-code'
@@ -66,7 +69,29 @@ const handleStep = async (step: number) => {
   if (step === lowCode.step) return
   if (step === 0) {
     setFormData(cacheFormDesign.value)
-  } else {
+    lowCode.setStep(0)
+    return
+  }
+  if (step === 1) {
+    if (lowCode.formComponentsChanged) {
+      ElMessageBox.confirm('表单发生变化，请先保存', '提示', {
+        confirmButtonText: '确定',
+        cancelButtonText: '放弃修改',
+        type: 'warning',
+      })
+        .then(() => {
+          eventbus.$emit('handleSaveConfig')
+        })
+        .catch(async () => {
+          lowCode.setFormComponentsChanged(false)
+          await handleStep(1)
+        })
+      return
+    }
+    if (!cacheFormDesign.value) {
+      ElMessage.warning('请先添加组件')
+      return
+    }
     /* 开始进行流程设计 */
     const { status, info } = await lowCodeAPI.getFormDetail(
       cacheFormDesign.value.id
@@ -74,8 +99,8 @@ const handleStep = async (step: number) => {
     if (status) {
       lowCode.setFormDesign(info)
     }
+    lowCode.setStep(1)
   }
-  lowCode.setStep(step)
 }
 
 const _visible = computed({
@@ -83,14 +108,23 @@ const _visible = computed({
   set: (value: boolean) => {
     emit('update:visible', value)
     if (!value) {
+      // 重置数据
       lowCode.setStep(0)
+      cacheFormDesign.value = null
     }
   },
 })
 
-const handleSaveSuccess = () => {
+const handleSaveSuccess = async (info: any) => {
+  if (!info) return
+  lowCode.setFormComponentsChanged(false)
+  cacheFormDesign.value = {
+    ...info,
+    ...JSON.parse(info.formConfig),
+    groupId: info.groupId,
+  }
   emit('saveSuccess')
-  lowCode.setStep(1)
+  await handleStep(1)
 }
 
 const formDesignRef = ref<InstanceType<typeof FormDesign>>()

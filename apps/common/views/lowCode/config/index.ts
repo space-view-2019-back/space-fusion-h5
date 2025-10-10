@@ -56,6 +56,7 @@ export const SelectConfig = {
   isPrint: true,
   isOptions: true,
   showDataType: true,
+  isMultiple: true,
 }
 
 // 时间选择配置

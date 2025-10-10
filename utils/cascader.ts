@@ -97,14 +97,16 @@ export function getLabelByValue(
  */
 export function recursiveTree(
   options: CascadeOption[],
-  callback: (option: CascadeOption) => void
+  callback: (option: CascadeOption) => void,
+  childrenKey: string = 'children'
 ) {
   for (const option of options) {
     callback(option)
-    if (option.children && option.children.length > 0) {
-      recursiveTree(option.children, callback)
+    if (option[childrenKey] && option[childrenKey].length > 0) {
+      recursiveTree(option[childrenKey], callback, childrenKey)
     }
   }
+  return options
 }
 
 /**

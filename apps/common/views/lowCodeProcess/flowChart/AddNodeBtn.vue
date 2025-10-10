@@ -122,7 +122,6 @@ const createNewNode = (type: 'approver' | 'notifier') => {
         }
       : {
           commonNotifier: [],
-          userList: [],
         }
   return {
     name:

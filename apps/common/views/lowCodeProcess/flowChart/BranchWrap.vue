@@ -51,31 +51,32 @@
               </div>
 
               <div class="title-wrapper">
-                <span v-if="!condition.isdefault">
-                  <span
-                    v-if="editingConditionId !== condition.nodeId"
-                    class="editable-title"
-                    @click.stop="startEdit(condition)"
-                  >
-                    {{ condition.name }}
-                  </span>
+                <template v-if="!condition.isdefault">
                   <input
-                    v-if="editingConditionId === condition.nodeId"
-                    v-model="editingName"
+                    ref="editInput"
+                    v-model="condition.name"
+                    @click.stop
                     class="editable-input"
+                    @focus="startEdit(condition)"
                     @blur="saveEdit(condition)"
                     @keydown.enter="saveEdit(condition)"
-                    @keydown.esc="cancelEdit"
+                    @keydown.esc="cancelEdit(condition)"
                   />
-                </span>
+                </template>
                 <span v-else class="default-branch-title-wrapper">
                   <span>默认条件</span>
-                  <el-icon class="default-branch-tip" :size="16">
-                    <QuestionFilled />
-                  </el-icon>
+                  <Tooltip
+                    content="当未满足其他条件时，系统自动创建默认条件，确保条件分支完整"
+                    placement="top"
+                  >
+                    <el-icon class="default-branch-tip" :size="16">
+                      <QuestionFilled />
+                    </el-icon>
+                  </Tooltip>
                 </span>
                 <span class="priority-title">优先级{{ index + 1 }}</span>
                 <el-icon
+                  v-if="!condition.isdefault"
                   @click.stop="handleCopy(condition)"
                   class="svg-icon copy"
                   :size="16"
@@ -131,9 +132,17 @@ import {
 
 import { nextTick, ref } from 'vue'
 
+import { Input, Tooltip } from '../../../../../packages/ui'
 import { getRandomId } from '../../../../../utils'
 import { useLowCode } from '../../../store'
 import eventbus from '../../../utils/eventbus'
+import {
+  inputNumberCondition,
+  multipleSelectOptions,
+  tableInputNumberOptions,
+  tableMultipleSelectOptions,
+  tableSingleSelectOptions,
+} from '../config'
 import AddNodeBtn from './AddNodeBtn.vue'
 import FlowNode from './FlowNode.vue'
 
@@ -151,10 +160,8 @@ const editingName = ref('')
 // 获取条件显示文本
 const getConditionText = (condition: any) => {
   if (condition.isdefault) {
-    return '默认条件'
+    return '其他条件进入此流程'
   }
-  console.log(condition, '------ 1 -------')
-
   // 检查是否有条件配置
   if (
     !condition.properties?.conditions ||
@@ -190,12 +197,13 @@ const getConditionText = (condition: any) => {
 // 格式化单个条件
 const formatSingleCondition = (condition: any) => {
   if (!condition) return ''
-
   switch (condition.type) {
     case 'dingtalk_user':
       return formatUserCondition(condition)
-    case 'custom':
-      return formatCustomCondition(condition)
+    case 'select':
+      return formatSelectCondition(condition)
+    case 'inputNumber':
+      return formatInputNumberCondition(condition)
     case 'dingtalk_formula':
       return formatFormulaCondition(condition)
     default:
@@ -210,31 +218,77 @@ const formatUserCondition = (condition: any) => {
     return `${label}：未设置`
   }
 
-  const userNames = userList.map((userId: string) => {
-    return lowCode.userNicknameMap[userId] || userId
-  })
+  if (userList.length > 6) {
+    return `${label}：${lowCode.userNicknameMap[userList[0]]}，等${userList.length}人`
+  } else {
+    const userNames = userList.map((userId: string) => {
+      return lowCode.userNicknameMap[userId] || userId
+    })
 
-  return `${label}：${userNames.join('、')}`
+    return `${label}：${userNames.join('、')}`
+  }
 }
 
-// 格式化自定义条件
-const formatCustomCondition = (condition: any) => {
-  const { label, value, options } = condition
+const formatSelectCondition = (condition: any) => {
+  const { label, value, multiple, options, parentFieldId, logic } = condition
+
+  const valueLabelMaps =
+    options?.reduce((acc: any, option: any) => {
+      acc[option.value] = option.label
+      return acc
+    }, {}) || {}
   if (!value || value.length === 0) {
     return `${label}：未设置`
   }
 
-  if (typeof value === 'number') {
-    return `${label}`
+  if (parentFieldId) {
+    let logicStr = ''
+    const options = multiple
+      ? tableMultipleSelectOptions
+      : tableSingleSelectOptions
+    logicStr = options.find((item) => item.value === logic)?.label || ''
+
+    let valueLable = ''
+    if (multiple) {
+      // 根据value找到对应的label
+      valueLable = value
+        .map((val: string) => {
+          return valueLabelMaps[val] || val
+        })
+        .join('、')
+    } else {
+      valueLable = valueLabelMaps[value] || value
+    }
+    return `${label}：${logicStr} ${valueLable || '未设置'}`
+  } else {
+    if (multiple) {
+      // 根据value找到对应的label
+      const selectedLabels = value.map((val: string) => {
+        return valueLabelMaps[val] || val
+      })
+
+      return `${label}：${selectedLabels.join('、')}`
+    } else {
+      return `${label}：${valueLabelMaps[value]}`
+    }
   }
+}
 
-  // 根据value找到对应的label
-  const selectedLabels = value.map((val: string) => {
-    const option = options?.find((opt: any) => opt.value === val)
-    return option?.label || val
-  })
-
-  return `${label}：${selectedLabels.join('、')}`
+// 格式化自定义条件
+const formatInputNumberCondition = (condition: any) => {
+  const { label, value, logic, parentFieldId } = condition
+  let logicStr = ''
+  if (parentFieldId) {
+    logicStr =
+      tableInputNumberOptions.find((item) => item.value === logic)?.label || ''
+    return `${label}：${logicStr} ${value || '未设置'}`
+  } else {
+    const logicLable = inputNumberCondition.find(
+      (item) => item.value === logic
+    )?.label
+    logicStr = `${logicLable} ${value}`
+    return `${label}：${logicStr || '未设置'}`
+  }
 }
 
 // 格式化公式条件
@@ -433,33 +487,34 @@ const hasRightSort = (index: number) => {
 }
 
 // 开始编辑条件名称
+const cacheName = ref('')
+
 const startEdit = (condition: any) => {
-  editingConditionId.value = condition.nodeId
-  editingName.value = condition.name
-  nextTick(() => {
-    // 使用 DOM 查询来找到当前编辑的输入框
-    const currentInput = document.querySelector(
-      `.node_${condition.nodeId} .editable-input`
-    ) as HTMLInputElement
-    if (currentInput && typeof currentInput.focus === 'function') {
-      currentInput.focus()
-    }
-  })
+  cacheName.value = condition.name
+  // editingConditionId.value = condition.nodeId
+  // editingName.value = condition.name
+  // nextTick(() => {
+  //   // 使用 DOM 查询来找到当前编辑的输入框
+  //   const currentInput = document.querySelector(
+  //     `.node_${condition.nodeId} .editable-input`
+  //   ) as HTMLInputElement
+  //   if (currentInput && typeof currentInput.focus === 'function') {
+  //     currentInput.focus()
+  //   }
+  // })
 }
 
 // 保存编辑
 const saveEdit = (condition: any) => {
-  if (editingName.value.trim() !== '') {
-    condition.name = editingName.value.trim()
+  condition.name = condition.name?.trim()
+  nextTick(() => {
     eventbus.$emit('saveProcess')
-  }
-  editingConditionId.value = null
+  })
 }
 
 // 取消编辑
-const cancelEdit = () => {
-  editingConditionId.value = null
-  editingName.value = ''
+const cancelEdit = (condition: any) => {
+  condition.name = cacheName.value
 }
 
 const openDrawer = (node: any) => {
@@ -531,17 +586,6 @@ const openDrawer = (node: any) => {
   }
 }
 
-.editable-title {
-  cursor: pointer;
-  padding: 2px 4px;
-  border-radius: 2px;
-  transition: background-color 0.2s;
-}
-
-.editable-title:hover {
-  background-color: rgba(255, 255, 255, 0.1);
-}
-
 .editable-input {
   height: 20px;
   background: transparent;
@@ -550,11 +594,12 @@ const openDrawer = (node: any) => {
   font-family: inherit;
   padding: 2px 4px;
   outline: none;
-  width: 130px;
+  width: 120px;
 }
 
 .editable-input:focus {
-  color: var(--text-primary);
+  margin: 2px;
+  color: #333;
   border: 1px solid var(--success-color);
   background-color: var(--text-white);
 }
