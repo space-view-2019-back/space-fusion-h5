@@ -68,7 +68,6 @@
       :disabled="type == 'update' || showType == 'h5'"
       prop="hostUserId"
       :options="MSStore.userSelect"
-      :defaultUser="defaultMeetingJoinIdList"
       :userNicknameMap="MSStore.userNicknameMap"
     />
 
@@ -103,6 +102,7 @@
       label="参会人员（内部）"
       placeholder="请选择"
       required
+      defaultUserType="single"
       showType="dialog"
       :isMobile="appStore.isMobile"
       :disabled="type == 'update' || showType == 'h5'"

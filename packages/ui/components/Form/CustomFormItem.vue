@@ -288,8 +288,10 @@ const props = withDefaults(
     showSelectBorder?: boolean // 回显时是否显示边框
     emptyText?: string
     defaultUser?: string[]
+    defaultUserType?: 'single' | 'multiple' // 对应的选择器是单选还是多选 单选 | 多选
     className?: string
     inputFullWidth?: boolean
+    _key?: string // 调试组件标识
     selectProps?: {
       value?: string
       label?: string
@@ -309,7 +311,9 @@ const props = withDefaults(
     className: 'default-slot-container',
     inputFullWidth: false,
     selectType: 'select',
+    _key: '',
     showSelectBorder: false,
+    defaultUserType: 'multiple',
     selectProps: () => ({
       value: 'value',
       label: 'label',
@@ -398,26 +402,71 @@ watch(
         typeof props.modelValue == 'object' &&
         Array.isArray(props.modelValue)
       ) {
-        // 更新当前默认用户记录
-        currentDefaultUsers.value = [...props.defaultUser]
+        // 多选状态下，处理默认用户的变化
+        if (props.defaultUserType == 'multiple') {
+          if (oldDefaultUser[0]?.length) {
+            // 判断是新增还是删除
+            if (newDefaultUser[0].length > oldDefaultUser[0]?.length) {
+              // 新增
 
-        // 只有在非禁用状态下才聚合defaultUser变化
-        if (!props.disabled) {
-          // 合并手动选择的用户和新的默认用户
-          // 手动选择的用户永远保留，只更新默认用户部分
-          const mergedValue = mergeUsers(
-            manuallySelectedUsers.value,
-            props.defaultUser
-          )
+              const mergedValue = mergeUsers(
+                props.modelValue,
+                props.defaultUser
+              )
+              emit('update:modelValue', mergedValue)
+            } else {
+              // 具体删除的ids
+              let deletedIds = oldDefaultUser[0].filter(
+                (id: string) => !newDefaultUser[0].includes(id)
+              )
 
-          isInternalUpdate.value = true
-          emit('update:modelValue', mergedValue)
-          isInternalUpdate.value = false
+              // 删除的不能是手动选择的
+              deletedIds = deletedIds.filter(
+                (id: string) => !manuallySelectedUsers.value.includes(id)
+              )
+
+              // 从modelValue中删除deletedIds
+              const newModelValue = props.modelValue.filter(
+                (id: string) => !deletedIds.includes(id)
+              )
+
+              emit('update:modelValue', newModelValue)
+            }
+          } else {
+            const mergedValue = mergeUsers(props.modelValue, props.defaultUser)
+            emit('update:modelValue', mergedValue)
+          }
+        }
+
+        // 单选状态下，处理默认用户的变化
+        if (props.defaultUserType == 'single') {
+
+          // 单选下只有变化
+          // 判断是用户提前选的Id
+          if (
+            Array.isArray(oldDefaultUser) &&
+            oldDefaultUser[0] &&
+            manuallySelectedUsers.value.includes(oldDefaultUser[0][0])
+          ) {
+            // 新增
+            const mergedValue = mergeUsers(props.modelValue, props.defaultUser)
+            emit('update:modelValue', mergedValue)
+          } else if (
+            Array.isArray(oldDefaultUser) &&
+            Array.isArray(oldDefaultUser[0])
+          ) {
+            // 删除并新增
+            const newModelValue = props.modelValue.filter(
+              (id: string) => !oldDefaultUser[0]?.includes(id)
+            )
+            const mergedValue = mergeUsers(newModelValue, props.defaultUser)
+            emit('update:modelValue', mergedValue)
+          }
         }
       }
     }
   },
-  { deep: true }
+  { deep: true, immediate: true }
 )
 
 const handleClick = () => {
