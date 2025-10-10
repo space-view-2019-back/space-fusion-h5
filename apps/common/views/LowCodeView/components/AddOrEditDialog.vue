@@ -244,6 +244,11 @@ const setDefaultValues = () => {
       }
     }
 
+    if (item.controlConfig.type == 'uploadFile') {
+      form.value[item.controlConfig.field] = []
+      return
+    }
+
     form.value[item.controlConfig.field] = item.controlConfig.defaultValue
   })
 }
@@ -640,12 +645,17 @@ const submitConfirm = async () => {
           if (Array.isArray(form.value[key])) {
             const files = form.value[key]
 
-            const reqList = files.map((file: any) => {
-              return uploadFileApi(appStore.systemId, file.raw)
-            })
+            const reqList = files
+              .filter((i) => i.raw)
+              .map((file: any) => {
+                return uploadFileApi(appStore.systemId, file.raw)
+              })
             const res = await Promise.all(reqList)
             if (res.every((item: any) => item.status)) {
-              obj[key] = JSON.stringify(res.map((item: any) => item.info))
+              obj[key] = JSON.stringify([
+                ...res.map((item: any) => item.info),
+                ...files.filter((i) => !i.raw),
+              ])
             }
           }
         } else {

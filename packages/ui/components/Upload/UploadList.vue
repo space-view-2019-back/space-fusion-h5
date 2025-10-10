@@ -2,7 +2,7 @@
   <el-upload
     class="upload-list-container"
     :class="{ 'mobile-upload': isMobile }"
-    :file-list="fileList"
+    :file-list="uploadList"
     drag
     multiple
     :auto-upload="false"
@@ -53,7 +53,7 @@ import type { UploadUserFile } from 'element-plus'
 const props = withDefaults(
   defineProps<{
     systemId?: string
-    fileList?: UploadUserFile[]
+    fileList?: UploadUserFile[] | string[]
     tip?: string
     types?: string[]
     disabled?: boolean
@@ -84,29 +84,58 @@ const emit = defineEmits<{
   ): void
 }>()
 
-const uploadList = ref<UploadUserFile[]>(props.fileList)
+function extractFilename1(url: string) {
+    const parts = url.split('/');
+    return parts.pop(); // 返回 "1976169610889912320_avatar2.png"
+}
+const getFileName = (url: string) => {
+  const fullFilename = extractFilename1(url) // 使用上面的任一方法
+  const parts = fullFilename?.split('_')
+  if (!parts) {
+    return fullFilename
+  }
+  return parts.length > 1 ? parts[1] : fullFilename
+}
+
+// 将字符串数组转换为 UploadUserFile 格式
+function convertStringArrayToUploadFiles(
+  stringArray: string[]
+): UploadUserFile[] {
+  return stringArray.map((url, index) => ({
+    name: getFileName(url),
+    url: url,
+    uid: Date.now() + index,
+    status: 'success' as const,
+  }))
+}
+
+// 检查是否为字符串数组
+function isStringArray(value: any): value is string[] {
+  return (
+    Array.isArray(value) && value.length > 0 && typeof value[0] === 'string'
+  )
+}
+
+// 初始化 uploadList
+const uploadList = ref<UploadUserFile[]>(
+  isStringArray(props.fileList)
+    ? convertStringArrayToUploadFiles(props.fileList)
+    : (props.fileList as UploadUserFile[]) || []
+)
 
 watch(
   [() => props.fileList],
   () => {
-    uploadList.value = props.fileList
+    if (isStringArray(props.fileList)) {
+      uploadList.value = convertStringArrayToUploadFiles(props.fileList)
+    } else {
+      uploadList.value = (props.fileList as UploadUserFile[]) || []
+    }
   },
   {
     deep: true,
   }
 )
-
-function checkFileType(filename: string, types: string[]) {
-  // 提取最后一个点后的部分（含点）
-  const lastDotIndex = filename.lastIndexOf('.')
-  if (lastDotIndex === -1) return false // 无扩展名直接返回 false
-
-  // 获取扩展名并统一小写
-  const extension = filename.slice(lastDotIndex).toLowerCase()
-
-  // 检查是否在允许的类型列表中
-  return types.some((type) => type.toLowerCase() === extension)
-}
 
 const handleChange = (file: UploadUserFile) => {
   if (props.limit && uploadList.value.length >= props.limit) {
@@ -142,6 +171,14 @@ const handleChange = (file: UploadUserFile) => {
 const handleClose = (item: UploadUserFile) => {
   uploadList.value = uploadList.value.filter((i) => i.uid !== item.uid)
   emit('update:fileList', uploadList.value)
+
+  // 如果原始数据是字符串数组，也要更新 modelValue
+  if (isStringArray(props.fileList)) {
+    const urlList = uploadList.value
+      .map((file) => file.url)
+      .filter((url): url is string => Boolean(url))
+    emit('update:modelValue', urlList)
+  }
 }
 </script>
 
