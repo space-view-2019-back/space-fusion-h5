@@ -1,0 +1,683 @@
+<template>
+  <div class="table-container" ref="tableContainer">
+    <vxe-grid ref="xTable" v-bind="gridOptions">
+      <template #expand_content="{ row }">
+        <div class="expand-content">
+          <div class="expand-header">
+            <h4>合同节点详情</h4>
+            <Button
+              type="success"
+              plain
+              size="small"
+              @click="handleAddNode(row.id)"
+            >
+              添加节点
+            </Button>
+          </div>
+          <div class="nodes-table-container">
+            <vxe-table
+              v-if="row.contractNodes && row.contractNodes.length > 0"
+              :data="row.contractNodes"
+              border="full"
+              :column-config="{ resizable: true }"
+              align="center"
+              size="small"
+              :row-class-name="getNodeRowClassName"
+            >
+              <vxe-column field="nodeName" title="节点名称" min-width="220">
+                <template #default="{ row: node }">
+                  {{ node.nodeName }}
+                  <span
+                    v-if="node.nodeStatus === 'INCOMPLETE'"
+                    class="overdue-tag"
+                  >
+                    (已逾期)
+                  </span>
+                </template>
+              </vxe-column>
+              <vxe-column field="nodeStatus" title="状态" width="150">
+                <template #default="{ row: node }">
+                  <Tag :type="getNodeStatusType(node.nodeStatus)" size="small">
+                    {{ node.statusDescription }}
+                  </Tag>
+                </template>
+              </vxe-column>
+              <vxe-column
+                field="plannedDate"
+                title="计划日期"
+                min-width="120"
+                sortable
+              >
+                <template #default="{ row: node }">
+                  {{ formatDate(node.plannedDate) }}
+                </template>
+              </vxe-column>
+              <vxe-column
+                field="actualCompletionDate"
+                title="实际完成日期"
+                min-width="120"
+                sortable
+              >
+                <template #default="{ row: node }">
+                  {{ formatDate(node.actualCompletionDate) }}
+                </template>
+              </vxe-column>
+              <vxe-column
+                field="paymentDate"
+                title="付款日期"
+                min-width="120"
+                sortable
+              >
+                <template #default="{ row: node }">
+                  {{ formatDate(node.paymentDate) }}
+                </template>
+              </vxe-column>
+              <vxe-column
+                field="nodeAmountIncludingTax"
+                title="节点含税金额"
+                min-width="100"
+                sortable
+              >
+                <template #default="{ row: node }">
+                  <span class="amount">
+                    {{ formatAmount(node.nodeAmountIncludingTax) }}
+                  </span>
+                </template>
+              </vxe-column>
+              <vxe-column
+                field="validNodeAmountIncludingTax"
+                title="有效节点含税金额"
+                min-width="120"
+                sortable
+              >
+                <template #default="{ row: node }">
+                  <span class="amount">
+                    {{ formatAmount(node.validNodeAmountIncludingTax) }}
+                  </span>
+                </template>
+              </vxe-column>
+              <vxe-column
+                field="advanceReceivedAmount"
+                title="预收金额"
+                min-width="120"
+                sortable
+              >
+                <template #default="{ row: node }">
+                  <span class="amount">
+                    {{ formatAmount(node.advanceReceivedAmount) }}
+                  </span>
+                </template>
+              </vxe-column>
+              <vxe-column
+                field="completeNodeInvoice"
+                title="完成节点开票"
+                min-width="120"
+              >
+                <template #default="{ row: node }">
+                  <Tag
+                    :type="node.completeNodeInvoice ? 'success' : 'danger'"
+                    size="small"
+                  >
+                    {{ node.completeNodeInvoice ? '是' : '否' }}
+                  </Tag>
+                </template>
+              </vxe-column>
+              <vxe-column
+                field="createdAt"
+                title="创建时间"
+                min-width="150"
+                sortable
+              >
+                <template #default="{ row: node }">
+                  {{ formatDateTime(node.createdAt) }}
+                </template>
+              </vxe-column>
+              <vxe-column
+                field="updatedAt"
+                title="更新时间"
+                min-width="150"
+                sortable
+              >
+                <template #default="{ row: node }">
+                  {{ formatDateTime(node.updatedAt) }}
+                </template>
+              </vxe-column>
+              <vxe-column title="操作" min-width="150" fixed="right">
+                <template #default="{ row: node }">
+                  <div class="node-actions">
+                    <Button
+                      type="primary"
+                      link
+                      size="small"
+                      @click="handleEditNode(row.id, node)"
+                    >
+                      编辑
+                    </Button>
+                    <Button
+                      type="danger"
+                      link
+                      size="small"
+                      @click="handleDeleteNode(node)"
+                    >
+                      删除
+                    </Button>
+                  </div>
+                </template>
+              </vxe-column>
+            </vxe-table>
+            <div v-else class="no-nodes">
+              <span>暂无合同节点信息</span>
+            </div>
+          </div>
+        </div>
+      </template>
+      <template #totalAmountIncludingTax="{ row }">
+        <span class="amount">
+          {{ row.totalAmountIncludingTax }}
+        </span>
+      </template>
+
+      <template #contractNature="{ row }">
+        <Tag :type="getContractNatureType(row.contractNature)">
+          {{ getContractNatureName(row.contractNature) }}
+        </Tag>
+      </template>
+
+      <template #contractHandlerId="{ row }">
+        <Tag type="primary" effect="plain">
+          {{ getHandlerName(row.contractHandlerId) }}
+        </Tag>
+      </template>
+
+      <template #action="{ row }">
+        <Button
+          type="primary"
+          link
+          @click="handleEdit(row)"
+          :loading="row.editLoading"
+        >
+          编辑
+        </Button>
+        <Button
+          type="danger"
+          link
+          @click="handleDelete(row)"
+          :loading="row.deleteLoading"
+        >
+          删除
+        </Button>
+      </template>
+    </vxe-grid>
+  </div>
+  <div class="pagination-container">
+    <Pagination
+      v-model:current="current"
+      v-model:page-size="pageSize"
+      :total="total"
+      :page-sizes="[10, 20, 30]"
+      @change="updateTable"
+    />
+  </div>
+
+  <!-- 合同节点编辑弹窗 -->
+  <ContractNodeDialog
+    v-model="nodeDialogVisible"
+    :contract-id="currentContractId"
+    :node-data="currentNodeData"
+    :mode="nodeDialogMode"
+    @success="handleNodeSuccess"
+  />
+</template>
+
+<script lang="ts" setup>
+import { VxeGridInstance, VxeGridProps } from 'vxe-table'
+
+import { computed, onMounted, onUnmounted, ref } from 'vue'
+
+import { ElMessage, ElMessageBox } from 'element-plus'
+
+import { Button, Pagination, Tag } from '@monorepo/ui'
+
+import {
+  ContractListItem,
+  ContractListRequest,
+  ContractNatureEnum,
+  ContractNode,
+  deleteContractApi,
+  deleteContractNodeApi,
+  getContractDetailApi,
+  getContractListApi,
+} from '@/api/contract'
+import { useUserStore } from '@/store'
+import eventbus from '@/utils/eventbus'
+
+import ContractNodeDialog from './ContractNodeDialog.vue'
+
+const userStore = useUserStore()
+const xTable = ref<VxeGridInstance>()
+const tableContainer = ref<HTMLElement>()
+
+const current = ref(1)
+const pageSize = ref(10)
+const total = ref(0)
+const searchParams = ref<Partial<ContractListRequest>>({})
+
+// 节点操作相关状态
+const nodeDialogVisible = ref(false)
+const nodeDialogMode = ref<'create' | 'edit'>('create')
+const currentContractId = ref<string>()
+const currentNodeData = ref<ContractNode>()
+
+onMounted(async () => {
+  eventbus.$on('queryTable', async () => {
+    await updateTable()
+  })
+  eventbus.$on(
+    'searchContract',
+    async (params: Partial<ContractListRequest>) => {
+      searchParams.value = params
+      current.value = 1
+      await updateTable()
+    }
+  )
+  await updateTable()
+})
+
+onUnmounted(() => {
+  eventbus.$off('queryTable')
+  eventbus.$off('searchContract')
+})
+
+/**
+ * 更新表格数据
+ */
+const tableLoading = ref(false)
+const tableData = ref<ContractListItem[]>([])
+const updateTable = async () => {
+  tableLoading.value = true
+  try {
+    const { status, info } = await getContractListApi({
+      page: current.value,
+      size: pageSize.value,
+      ...searchParams.value,
+    } as ContractListRequest)
+    if (status) {
+      tableData.value = info.records
+      total.value = info.total
+    }
+  } catch (error) {
+    console.error('获取合同列表失败:', error)
+  } finally {
+    tableLoading.value = false
+  }
+}
+
+/**
+ * 编辑合同
+ */
+const handleEdit = async (row: ContractListItem) => {
+  try {
+    row.editLoading = true
+    const info = await loadContractDetail(row.id)
+    eventbus.$emit('openCreateContractDialog', {
+      row: info,
+      mode: 'edit',
+    })
+  } finally {
+    row.editLoading = false
+  }
+}
+
+/**
+ * 加载合同详情
+ */
+const loadContractDetail = async (id: string) => {
+  try {
+    const { status, info } = await getContractDetailApi(id)
+    if (status) {
+      return info
+    }
+  } catch (error) {
+    console.error('加载合同详情失败:', error)
+  }
+}
+
+/**
+ * 删除合同
+ */
+const handleDelete = async (row: ContractListItem) => {
+  try {
+    await ElMessageBox.confirm(
+      `确定要删除合同【${row.contractName}】吗？`,
+      '提示',
+      {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning',
+      }
+    )
+
+    row.deleteLoading = true
+    const { status } = await deleteContractApi(row.id)
+    if (status) {
+      ElMessage.success('删除成功')
+      await updateTable()
+    }
+  } catch (error) {
+    if (error !== 'cancel') {
+      console.error('删除合同失败:', error)
+    }
+  } finally {
+    row.deleteLoading = false
+  }
+}
+
+/**
+ * 获取经办人姓名
+ */
+const getHandlerName = (handlerId: number) => {
+  return userStore.idNicknameMap[handlerId] || '未知'
+}
+
+/**
+ * 格式化金额
+ */
+const formatAmount = (amount: number) => {
+  if (!amount) return '0.00'
+  return amount.toLocaleString('zh-CN', {
+    minimumFractionDigits: 6,
+    maximumFractionDigits: 6,
+  })
+}
+
+/**
+ * 获取合同性质名称
+ */
+const getContractNatureName = (nature: ContractNatureEnum) => {
+  const natureMap: Record<ContractNatureEnum, string> = {
+    [ContractNatureEnum.RECEIVABLE]: '收款',
+    [ContractNatureEnum.EXPENDITURE]: '支出',
+  }
+  return natureMap[nature] || '未知'
+}
+
+/**
+ * 获取合同性质标签类型
+ */
+const getContractNatureType = (
+  nature: ContractNatureEnum
+): 'primary' | 'success' | 'warning' | 'info' | 'danger' => {
+  const typeMap: Record<
+    ContractNatureEnum,
+    'primary' | 'success' | 'warning' | 'info' | 'danger'
+  > = {
+    [ContractNatureEnum.RECEIVABLE]: 'primary',
+    [ContractNatureEnum.EXPENDITURE]: 'success',
+  }
+  return typeMap[nature] || 'info'
+}
+
+/**
+ * 格式化日期时间
+ */
+const formatDateTime = (dateTime: string) => {
+  if (!dateTime) return ''
+  return new Date(dateTime).toLocaleString('zh-CN')
+}
+
+/**
+ * 格式化日期（只显示日期部分）
+ */
+const formatDate = (date: string) => {
+  if (!date) return ''
+  return date
+}
+
+/**
+ * 获取节点状态标签类型
+ */
+const getNodeStatusType = (
+  status: string
+): 'primary' | 'success' | 'warning' | 'info' | 'danger' => {
+  const statusMap: Record<
+    string,
+    'primary' | 'success' | 'warning' | 'info' | 'danger'
+  > = {
+    COMPLETE: 'success',
+    INCOMPLETE: 'warning',
+    PENDING: 'info',
+    CANCELLED: 'danger',
+  }
+  return statusMap[status] || 'info'
+}
+
+/**
+ * 获取节点行类名（用于标红逾期节点）
+ */
+const getNodeRowClassName = ({ row }: { row: ContractNode }) => {
+  return row.nodeStatus === 'INCOMPLETE' ? 'overdue-row' : ''
+}
+
+/**
+ * 添加节点
+ */
+const handleAddNode = (contractId: string) => {
+  currentContractId.value = contractId
+  currentNodeData.value = undefined
+  nodeDialogMode.value = 'create'
+  nodeDialogVisible.value = true
+}
+
+/**
+ * 编辑节点
+ */
+const handleEditNode = async (contractId: string, node: ContractNode) => {
+  currentContractId.value = contractId
+  currentNodeData.value = node
+  nodeDialogMode.value = 'edit'
+  nodeDialogVisible.value = true
+}
+
+/**
+ * 删除节点
+ */
+const handleDeleteNode = async (node: ContractNode) => {
+  if (!node.id) {
+    ElMessage.error('节点ID不能为空')
+    return
+  }
+
+  try {
+    await ElMessageBox.confirm(
+      `确定要删除节点【${node.nodeName}】吗？`,
+      '提示',
+      {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning',
+      }
+    )
+
+    const { status } = await deleteContractNodeApi(node.id)
+    if (status) {
+      ElMessage.success('删除节点成功')
+      await updateTable()
+    }
+  } catch (error) {
+    if (error !== 'cancel') {
+      console.error('删除节点失败:', error)
+      ElMessage.error('删除节点失败')
+    }
+  }
+}
+
+/**
+ * 节点操作成功回调
+ */
+const handleNodeSuccess = async () => {
+  await updateTable()
+}
+
+/**
+ * Grid 配置选项
+ */
+const gridOptions = computed<VxeGridProps>(() => ({
+  border: 'inner',
+  showOverflow: true,
+  showHeaderOverflow: true,
+  height: '100%',
+  data: tableData.value,
+  rowConfig: { useKey: true, height: 60 },
+  columnConfig: { resizable: true },
+  loading: tableLoading.value,
+  sortConfig: { trigger: 'cell' },
+  align: 'center',
+  columns: [
+    {
+      type: 'expand',
+      width: 50,
+      fixed: 'left',
+      slots: { content: 'expand_content' },
+    },
+    { type: 'seq', width: 70, fixed: 'left', title: '序号' },
+    { field: 'contractName', title: '合同名称', minWidth: 200 },
+    { field: 'contractNumber', title: '合同编号', minWidth: 150 },
+    { field: 'counterpartyUnit', title: '对方单位', minWidth: 150 },
+    {
+      field: 'totalAmountIncludingTax',
+      title: '总含税金额(万元)',
+      minWidth: 120,
+      slots: { default: 'totalAmountIncludingTax' },
+    },
+    { field: 'contractSubject', title: '合同标的', minWidth: 150 },
+    {
+      field: 'contractNature',
+      title: '合同性质',
+      minWidth: 100,
+      slots: { default: 'contractNature' },
+    },
+    { field: 'signingDate', title: '签约日期', minWidth: 120 },
+    { field: 'projectName', title: '项目名称', minWidth: 150 },
+    {
+      field: 'contractHandlerId',
+      title: '合同经办人',
+      minWidth: 120,
+      slots: { default: 'contractHandlerId' },
+    },
+    { field: 'procurementMethod', title: '采购方式', minWidth: 120 },
+    {
+      title: '操作',
+      minWidth: 190,
+      fixed: 'right',
+      slots: { default: 'action' },
+    },
+  ],
+}))
+</script>
+
+<style lang="scss" scoped>
+.table-container {
+  flex: 1;
+  overflow: hidden;
+  margin-top: 8px;
+  border-top-left-radius: 8px;
+  border-top-right-radius: 8px;
+}
+
+.pagination-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-bottom-left-radius: 8px;
+  border-bottom-right-radius: 8px;
+  padding: 8px;
+  background-color: var(--fill-dark);
+}
+:deep(.amount) {
+  font-weight: 600;
+  color: var(--primary-color);
+}
+
+.expand-content {
+  padding: 8px 16px;
+  background-color: var(--fill-light);
+  border-radius: 8px;
+  margin: 8px 16px;
+
+  .expand-header {
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    h4 {
+      margin: 0;
+      color: var(--text-primary);
+      font-size: 14px;
+      font-weight: 600;
+    }
+  }
+
+  .nodes-table-container {
+    .node-name {
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    :deep(.amount) {
+      font-weight: 600;
+      color: var(--primary-color);
+    }
+
+    .node-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    // vxe-table 样式覆盖
+    :deep(.vxe-table) {
+      .vxe-table--body-wrapper {
+        min-height: 40px !important;
+      }
+
+      // 逾期行标红样式
+      .overdue-row {
+        background-color: rgba(255, 77, 79, 0.08) !important;
+
+        td {
+          color: #ff4d4f !important;
+        }
+      }
+    }
+
+    // 逾期标签样式
+    .overdue-tag {
+      color: #ff4d4f;
+      font-weight: 600;
+      margin-left: 4px;
+    }
+
+    --vxe-table-body-background-color: transparent !important;
+    // :deep(.vxe-table--render-wrapper),
+    // :deep(.vxe-table--main-wrapper),
+    // :deep(.vxe-table--body-wrapper),
+    // :deep(.vxe-table--header-wrapper) {
+    //   background-color: #f00 !important;
+    // }
+  }
+
+  .no-nodes {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 32px;
+    color: var(--text-placeholder);
+    font-size: 14px;
+    background-color: var(--fill-blank);
+    border-radius: 8px;
+    border: 1px solid var(--fill-light);
+  }
+}
+</style>

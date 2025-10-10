@@ -1,0 +1,228 @@
+import request from '@/utils/request'
+
+// 合同相关API接口
+
+/**
+ * 创建合同
+ */
+export function createContractApi(
+  data: ContractCreateRequest
+): Promise<ResponseData<number>> {
+  return request.postJson('/space-fusion-biz-ops/contract/create', data)
+}
+
+/**
+ * 更新合同
+ */
+export function updateContractApi(
+  data: ContractUpdateRequest
+): Promise<ResponseData<boolean>> {
+  return request.postJson('/space-fusion-biz-ops/contract/update', data)
+}
+
+/**
+ * 获取合同详情
+ */
+export function getContractDetailApi(
+  contractId: string
+): Promise<ResponseData<ContractDetail>> {
+  return request.postJson('/space-fusion-biz-ops/contract/detail', {
+    contractId,
+  })
+}
+
+/**
+ * 分页查询合同列表
+ */
+export function getContractListApi(
+  data: ContractListRequest
+): Promise<ResponseData<PageResult<ContractListItem>>> {
+  return request.postJson('/space-fusion-biz-ops/contract/page', data)
+}
+
+/**
+ * 删除合同
+ */
+export function deleteContractApi(
+  contractId: string
+): Promise<ResponseData<boolean>> {
+  return request.postJson('/space-fusion-biz-ops/contract/delete', {
+    contractId,
+  })
+}
+
+/**
+ * 创建合同节点
+ */
+export function createContractNodeApi(
+  data: ContractNodeCreateRequest
+): Promise<ResponseData<number>> {
+  return request.postJson('/space-fusion-biz-ops/contract/node/create', data)
+}
+
+/**
+ * 更新合同节点
+ */
+export function updateContractNodeApi(
+  data: ContractNodeUpdateRequest
+): Promise<ResponseData<boolean>> {
+  return request.postJson('/space-fusion-biz-ops/contract/node/update', data)
+}
+
+/**
+ * 删除合同节点
+ */
+export function deleteContractNodeApi(
+  nodeId: string
+): Promise<ResponseData<boolean>> {
+  return request.postJson('/space-fusion-biz-ops/contract/node/delete', {
+    nodeId,
+  })
+}
+
+/**
+ * 获取合同节点详情
+ */
+export function getContractNodeDetailApi(
+  nodeId: string
+): Promise<ResponseData<ContractNode>> {
+  return request.postJson('/space-fusion-biz-ops/contract/node/detail', {
+    nodeId,
+  })
+}
+
+/**
+ * 计算合同节点状态
+ */
+export function calculateContractNodeStatusApi(
+  nodeId: string
+): Promise<ResponseData<ContractNode>> {
+  return request.postJson('/space-fusion-biz-ops/contract/node/status', {
+    nodeId,
+  })
+}
+
+// 分页结果类型
+export interface PageResult<T> {
+  records: T[]
+  total: number
+  current: number
+  size: number
+}
+
+// 合同节点信息
+export interface ContractNode {
+  id?: string // 节点ID（编辑时必需）
+  contractId?: string // 合同ID
+  nodeName: string // 节点名称
+  plannedDate: string // 计划日期
+  nodeAmountIncludingTax: number // 节点含税金额
+  actualCompletionDate?: string // 实际完成日期
+  completeNodeInvoice?: boolean // 是否完成节点发票
+  validNodeAmountIncludingTax?: number // 有效节点含税金额
+  paymentDate?: string // 付款日期
+  advanceReceivedAmount?: number // 预收金额
+  nodeStatus?: string // 节点状态：COMPLETE, INCOMPLETE, PENDING, CANCELLED
+  statusDescription?: string // 状态描述
+  createdAt?: string // 创建时间
+  updatedAt?: string // 更新时间
+}
+
+// 合同创建请求
+export interface ContractCreateRequest {
+  contractName: string // 合同名称
+  contractNumber: string // 合同编号
+  counterpartyUnit: string // 对方单位
+  totalAmountIncludingTax: number // 总含税金额
+  taxRate: number // 税率
+  contractSubject: string // 合同标的
+  contractNature: ContractNatureEnum // 合同性质
+  signingDate: string // 签约日期
+  procurementMethod: string // 采购方式
+  projectName: string // 项目名称
+  contractHandlerId: number // 合同经办人ID
+  contractNodes: ContractNode[] // 合同节点
+}
+
+// 合同更新请求
+export interface ContractUpdateRequest extends ContractCreateRequest {
+  id: string // 合同ID
+}
+
+// 合同详情
+export interface ContractDetail extends ContractCreateRequest {
+  id: string // 合同ID
+  createTime?: string // 创建时间
+  updateTime?: string // 更新时间
+}
+
+// 合同列表项
+export interface ContractListItem {
+  id: string
+  contractName: string
+  contractNumber: string
+  counterpartyUnit: string
+  totalAmountIncludingTax: number
+  taxRate: number
+  contractSubject: string
+  contractNature: number
+  signingDate: string
+  procurementMethod: string
+  projectName: string
+  contractHandlerId: number
+  contractNodes: ContractNode[]
+  createTime: string
+  updateTime: string
+  createdAt?: string
+  [key: string]: any
+}
+
+// 合同列表请求
+export interface ContractListRequest {
+  page: number // 当前页
+  size: number // 每页大小
+  contractName?: string // 合同名称（可选）
+  contractNumber?: string // 合同编号（可选）
+  counterpartyUnit?: string // 对方单位（可选）
+  projectName?: string // 项目名称（可选）
+}
+
+// 合同表单数据
+export interface ContractFormData {
+  id?: string
+  contractName: string
+  contractNumber: string
+  counterpartyUnit: string
+  totalAmountIncludingTax: number
+  taxRate: number
+  contractSubject: string
+  contractNature: ContractNatureEnum
+  signingDate: string
+  procurementMethod: string
+  projectName: string
+  contractHandlerId: number
+  contractNodes: ContractNode[]
+  [key: string]: any
+}
+
+export enum ContractNatureEnum {
+  RECEIVABLE = 'RECEIVABLE',
+  EXPENDITURE = 'EXPENDITURE',
+}
+
+// 合同节点创建请求
+export interface ContractNodeCreateRequest {
+  contractId: string // 合同ID
+  nodeName: string // 节点名称
+  plannedDate: string // 计划日期
+  nodeAmountIncludingTax: number // 节点含税金额
+  actualCompletionDate?: string // 实际完成日期
+  completeNodeInvoice?: boolean // 是否完成节点发票
+  validNodeAmountIncludingTax?: number // 有效节点含税金额
+  paymentDate?: string // 付款日期
+}
+
+// 合同节点更新请求
+export interface ContractNodeUpdateRequest extends ContractNodeCreateRequest {
+  id: string // 节点ID
+}

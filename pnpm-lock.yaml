@@ -346,6 +346,12 @@ importers:
         specifier: workspace:*
         version: link:../../packages/ui
 
+  apps/bizOps:
+    dependencies:
+      '@monorepo/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
+
   apps/insight:
     dependencies:
       '@monorepo/ui':

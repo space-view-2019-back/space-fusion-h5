@@ -7,7 +7,14 @@
     :controls-position="controlsPositionComputed"
     :size="size"
     @change="handleChange"
-  />
+  >
+    <template #prefix>
+      <slot name="prefix"></slot>
+    </template>
+    <template #suffix>
+      <slot name="suffix"></slot>
+    </template>
+  </el-input-number>
 </template>
 
 <script lang="ts" setup generic="T extends number | undefined">

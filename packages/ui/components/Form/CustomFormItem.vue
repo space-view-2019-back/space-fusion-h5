@@ -111,7 +111,7 @@
         :Base="{ userNicknameMap: userNicknameMap }"
         :inputFull="true"
         :leftBorderRadius="true"
-        :class="!disabled ? '!bg-(--user-select-bg)' : ''"
+        :class="!disabled ? 'bg-(--user-select-bg)' : ''"
         @update:model-value="handleUpdateModelValue"
       />
     </div>

@@ -279,7 +279,7 @@
 import { ArrowRight, HomeFilled, Search } from '@element-plus/icons-vue'
 import { useElementSize } from '@vueuse/core'
 import { cloneDeep } from 'lodash-es'
-import { VxeTableInstance } from 'vxe-table'
+import { VxeColumn, VxeTable, VxeTableInstance } from 'vxe-table'
 
 import {
   computed,
