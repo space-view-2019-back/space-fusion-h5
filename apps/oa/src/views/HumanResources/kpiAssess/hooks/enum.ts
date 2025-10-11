@@ -22,6 +22,7 @@ export const assessmentProcessEnum = [
   {
     label: '自评',
     value: '0',
+    disabled: true,
   },
   {
     label: '上级评价（行政）',

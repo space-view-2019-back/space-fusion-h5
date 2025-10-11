@@ -89,6 +89,7 @@
                         :key="item.value"
                         :label="item.label"
                         :value="item.value"
+                        :disabled="item.disabled"
                       />
                     </Select>
                   </div>
