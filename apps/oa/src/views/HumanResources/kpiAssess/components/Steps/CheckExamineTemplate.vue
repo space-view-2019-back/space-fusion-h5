@@ -143,8 +143,9 @@
                     @click="handleTemplateDetail(row)"
                   >
                     {{
-                      kpiTemplateList.find((item) => item.id == row.templateId)
-                        ?.name
+                      kpiTemplateListAll.find(
+                        (item) => item.id == row.templateId
+                      )?.name
                     }}
                   </Tag>
                 </div>
@@ -572,6 +573,8 @@ const handleTemplateDetail = (row: any) => {
 watch([() => examineRangeVisible.value], () => {
   if (!examineRangeVisible.value) {
     rangeFormRef.value?.resetFields()
+  } else {
+    getKpiTemplateList()
   }
 })
 
@@ -711,13 +714,18 @@ const handleSubmitRange = () => {
 }
 
 const kpiTemplateList = ref<any[]>([])
+const kpiTemplateListAll = ref<any[]>([])
+
 const loading = ref(false)
 const getKpiTemplateList = async (type?: string) => {
   loading.value = true
   try {
-    const res = await getTemplateDetailApi('', true)
+    const res = await getTemplateDetailApi('', type ? false : true)
     if (res.status) {
-      kpiTemplateList.value = res.info.records
+      if (type) {
+        kpiTemplateList.value = res.info.records
+      }
+      kpiTemplateListAll.value = res.info.records
     }
   } catch (error) {
     console.log(error)
