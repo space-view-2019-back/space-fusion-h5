@@ -77,7 +77,7 @@ export const getTemplateDetailApi = (
 
   return axios.postJson<any>(
     `/space-cloud-office-platform/kpiInd/listIndicatorTemplatePageAllVisit`,
-    data
+    { ...data, current: 1, size: 10000 }
   )
 }
 
@@ -392,7 +392,7 @@ export const leaderSubmitKpiUserApi = (data: LeaderSubmitKpiUserModel) => {
 export const archiveKpiExaminePlanApi = (id: number | string) => {
   return axios.postJson<any>(
     `/space-cloud-office-platform/kpiExaminePlan/archive?id=${id}`,
-    {}
+    { current: 1, size: 10000 }
   )
 }
 
@@ -406,7 +406,7 @@ export interface getScoreStandardRES {
 export const getScoreStandardApi = (id: number | string) => {
   return axios.postJson<getScoreStandardRES[]>(
     `/space-cloud-office-platform/kpiUser/getScoreStandard?id=${id}`,
-    {}
+    { current: 1, size: 10000 }
   )
 }
 
@@ -414,7 +414,7 @@ export const getScoreStandardApi = (id: number | string) => {
 export const getListPageReviewApi = () => {
   return axios.postJson<KpiUserListPageApiRes>(
     `/space-cloud-office-platform/kpiUser/listPageReview`,
-    {}
+    { current: 1, size: 10000 }
   )
 }
 
@@ -422,7 +422,7 @@ export const getListPageReviewApi = () => {
 export const getListPageUserConfirmApi = () => {
   return axios.postJson<KpiUserListPageApiRes>(
     `/space-cloud-office-platform/kpiUser/listPageUserConfirm`,
-    {}
+    { current: 1, size: 10000 }
   )
 }
 
