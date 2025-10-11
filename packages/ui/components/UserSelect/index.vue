@@ -76,6 +76,10 @@
                     {{ item }}
                     <Checkbox
                       :label="item.value"
+                      :disabled="
+                        (defaultUser && defaultUser.includes(item.value)) ||
+                        Boolean(disabled)
+                      "
                       @change="(val: any) => handleCheckboxChange(val, item)"
                     >
                       <div class="user-info">

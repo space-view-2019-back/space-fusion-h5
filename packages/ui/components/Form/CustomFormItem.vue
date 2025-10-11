@@ -365,21 +365,21 @@ onMounted(() => {
       // 记录当前的默认用户
       currentDefaultUsers.value = [...props.defaultUser]
 
-      // 初始化时，从现有modelValue中提取手动选择的用户
-      manuallySelectedUsers.value = extractManualSelections(
-        props.modelValue,
-        props.defaultUser
-      )
+      // // 初始化时，从现有modelValue中提取手动选择的用户
+      // manuallySelectedUsers.value = extractManualSelections(
+      //   props.modelValue,
+      //   props.defaultUser
+      // )
 
       // 只有在非禁用状态下才聚合defaultUser（禁用状态下保持原有数据不变）
       if (!props.disabled) {
-        const mergedValue = mergeUsers(
-          manuallySelectedUsers.value,
-          props.defaultUser
-        )
+        // const mergedValue = mergeUsers(
+        //   manuallySelectedUsers.value,
+        //   props.defaultUser
+        // )
 
         isInternalUpdate.value = true
-        emit('update:modelValue', mergedValue)
+        emit('update:modelValue', props.modelValue)
         isInternalUpdate.value = false
       }
     }
@@ -490,13 +490,13 @@ const handleUpdateModelValue = (modelValue: any) => {
       props.defaultUser.length
     ) {
       // 合并手动选择的用户和默认用户
-      const mergedValue = mergeUsers(
-        manuallySelectedUsers.value,
-        props.defaultUser
-      )
+      // const mergedValue = mergeUsers(
+      //   manuallySelectedUsers.value,
+      //   props.defaultUser
+      // )
 
       isInternalUpdate.value = true
-      emit('update:modelValue', mergedValue)
+      emit('update:modelValue', modelValue)
       isInternalUpdate.value = false
     } else {
       emit('update:modelValue', modelValue)
