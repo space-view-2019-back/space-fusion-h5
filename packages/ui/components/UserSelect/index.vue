@@ -771,8 +771,6 @@ const handleSearch = () => {
     searchResults.value = []
   } else {
     const results = searchInOptions(testOptions.value, searchValue.value)
-    console.log(results, 'results')
-
     searchResults.value = results
     isSearching.value = true
   }

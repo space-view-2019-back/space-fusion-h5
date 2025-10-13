@@ -7,7 +7,7 @@
   >
     <div class="examine-process-container">
       <div class="timeline-container">
-        <TimeLine class="timeline-padding">
+        <TimeLine class="timeline-padding" v-if="true">
           <TimerLineItem
             v-for="(item, index) in templateList"
             :key="index"
@@ -17,7 +17,7 @@
             <!-- 单人审批 -->
             <div
               class="single-approval-content"
-              v-if="item.userItem.length == 1"
+              v-if="item.userItem && item.userItem.length == 1"
             >
               <Avatar
                 :src="item.userItem[0].key || item.userItem[0].avatar"
@@ -77,7 +77,7 @@
             </div>
 
             <!-- 多人审批 -->
-            <div class="multi-approval-content" v-else>
+            <div class="multi-approval-content" v-else-if="item.userItem && item.userItem.length > 1">
               <!-- 表头 -->
               <div>
                 <div class="multi-approval-header">

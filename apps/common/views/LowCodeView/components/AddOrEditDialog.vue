@@ -116,7 +116,6 @@
               >
                 <FormItemTitle title="审批信息" />
               </div>
-              {{ console.log(_processJson, '------1-------') }}
               <ApprovalItem
                 v-if="lowCodeStore.processDetail"
                 :formData="form"
@@ -136,7 +135,7 @@
         <LowCodeExamineProcess
           v-model="lowCodeExamineProcessVisible"
           :isMobile="appStore.isMobile"
-          :processJson="processJson"
+          :processJson="_processJson"
           :loading="loadLoading"
           @confirm="submitConfirm"
         />
@@ -185,6 +184,7 @@ import { uploadFileApi } from '../../../api/sat-basic/file'
 import { useAppStore } from '../../../store'
 import { useLowCode } from '../../../store/modules/lowCode'
 import eventbus from '../../../utils/eventbus'
+import { LogicOperatorEnum } from '../config'
 import { processToData } from '../hooks'
 import SubTable from './SubTable.vue'
 
@@ -222,7 +222,6 @@ const updateProcessJson = () => {
   if (!lowCodeStore.processDetail?.processJson) return
 
   const currentFormData = form.value
-  console.log('更新流程数据，当前表单数据:', currentFormData)
 
   // 定义内部的路由节点检查函数
   const checkRouteNode = (data: any[][]): boolean => {
@@ -230,10 +229,18 @@ const updateProcessJson = () => {
       if (Array.isArray(item)) {
         return item.some((i: any) => {
           switch (i.logic) {
-            case 'eq':
-              const result = currentFormData[i.key] == i.value
-              console.log(`检查条件: ${i.key} == ${i.value}, 结果: ${result}`)
-              return result
+            case LogicOperatorEnum.eq:
+              return currentFormData[i.key] == i.value
+
+            case LogicOperatorEnum.ge:
+              return currentFormData[i.key] >= i.value
+
+            case LogicOperatorEnum.lt:
+              return currentFormData[i.key] < i.value
+
+            case LogicOperatorEnum.le:
+              return currentFormData[i.key] <= i.value
+
             default:
               break
           }
@@ -244,27 +251,60 @@ const updateProcessJson = () => {
   }
 
   const processData = cloneDeep(lowCodeStore.processDetail.processJson)
-  const deepData = (data: any) => {
+  const deepData = (data: any, newData: any) => {
+    // 直接修改传入对象的属性
+    if (data) {
+      Object.assign(newData, {
+        ...data,
+        childNode: data.childNode ? {} : null,
+      })
+    }
+
     if (data.childNode && data.childNode.type) {
       if (data.childNode.type == 'route') {
+        // 条件打断标记
+        let flag = false
+
         data.childNode.conditionNodes.forEach((cItem: any) => {
           if (Array.isArray(cItem.properties.conditions)) {
             if (checkRouteNode(cItem.properties.conditions)) {
-              data.childNode = cItem.childNode
+              // 校验通过
+              flag = true
+              Object.assign(newData, {
+                ...newData,
+                childNode: {
+                  ...cItem.childNode,
+                  childNode: data.childNode ? {} : null,
+                },
+              })
+              if (data.childNode) {
+                deepData(data.childNode.childNode, newData.childNode.childNode)
+              }
             }
-            debugger
-            if (!data.childNode.childNode && cItem.isdefault) {
-              data.childNode = cItem.childNode
+
+            if (!flag && cItem.isdefault) {
+              // 直接修改传入对象的属性
+              Object.assign(newData, {
+                ...newData,
+                childNode: {},
+              })
+
+              if (data.childNode) {
+                deepData(data.childNode.childNode, newData.childNode)
+              }
             }
           }
         })
-      } else {
-        deepData(data.childNode)
+      } else if (data.childNode) {
+        deepData(data.childNode, newData.childNode)
       }
     }
   }
-  deepData(processData)
-  _processJson.value = processData
+  _processJson.value = {
+    childNode: {},
+  }
+  deepData(processData, _processJson.value.childNode)
+  _processJson.value = _processJson.value.childNode
   console.log('流程数据更新完成:', _processJson.value)
 }
 
@@ -704,7 +744,7 @@ const submitConfirm = async () => {
     const uploadFileFields =
       formList.value
         ?.filter((item: any) => item.type === 'uploadFile')
-        .map((i) => i.fieldName) || []
+        .map((i: any) => i.fieldName) || []
 
     // 使用 for...of 循环来正确处理异步操作
     for (const key of Object.keys(form.value)) {
@@ -738,9 +778,15 @@ const submitConfirm = async () => {
     processToData(processJson.value)
 
     if (form.value.id) {
-      await updateFormData(obj)
+      await updateFormData({
+        ...obj,
+        processNodeConfig: _processJson.value,
+      })
     } else {
-      await addFormData(obj)
+      await addFormData({
+        ...obj,
+        processNodeConfig: _processJson.value,
+      })
     }
   } catch (error) {
     console.log('表单保存失败:', error)

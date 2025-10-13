@@ -46,6 +46,13 @@ const addValueToProcessNodes = (node: any): any => {
     value: getDefaultValue(node),
   }
 
+  if (node.type == ProcessTypeEnum.ROUTE) {
+    node.conditionNodes.forEach((item: any) => {
+      item.childNode = addValueToProcessNodes(item.childNode)
+    })
+  }
+
+
   // 递归处理childNode
   if (node.childNode) {
     nodeWithValue.childNode = addValueToProcessNodes(node.childNode)
