@@ -717,7 +717,6 @@ const handleNodeStatus = async () => {
     })
     return
   }
-  reset.value = false
   newMeetingTemplate.value = cloneDeep(meetingTemplate.value)
   if (newMeetingTemplate.value.length === 0) {
     await getTemplateConfig()
@@ -792,6 +791,9 @@ const handleSubmit = async () => {
       cardRef.actualEndTime = info.actualEndTime
       cardRef.updateTime = info.updateTime
       cardRef.delayDescription = info.delayDescription
+
+      reset.value = false
+
       getNodeLogs(props.nodeDetails)
       visibleExamineProcess.value = false
       // 异步状态监听

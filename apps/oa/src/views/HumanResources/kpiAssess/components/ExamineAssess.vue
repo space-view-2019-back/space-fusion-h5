@@ -21,6 +21,14 @@
         </div>
 
         <div class="flex flex-1 items-center justify-end">
+          <Button
+            size="small"
+            @click="showBatchReviewDialog"
+            v-if="whetherCommentSelf == 3"
+          >
+            批量复核
+          </Button>
+
           <Button size="small" @click="getList">
             <svg-icon
               icon-class="refresh"
@@ -34,16 +42,18 @@
 
     <div class="mt-[12px]">
       <vxe-table
+        ref="tableRef"
         class="question-bank-container-table"
         :data="list"
         :height="height - 40"
-        :scroll-y="{ enabled: true, gt: 100 }"
+        :scroll-y="{ enabled: true, gt: 10 }"
         align="center"
         :row-config="{ isHover: true, height: 54 }"
         show-overflow
         :loading="loading"
         border="none"
       >
+        <vxe-column type="checkbox" width="80" v-if="whetherCommentSelf == 3" />
         <vxe-column type="seq" width="80" title="序号" />
         <vxe-column field="planName" title="考核名称" min-width="300" />
         <vxe-column field="examUserId" title="考核人" width="250">
@@ -166,6 +176,30 @@
       </vxe-table>
     </div>
 
+    <Dialog
+      v-model:visible="batchReviewDialogVisible"
+      append-to-body
+      title="批量复核"
+      width="40%"
+    >
+      <SubmitReviewForm
+        ref="submitReviewFormRef"
+        :dataIdList="reviewIdList"
+        :scoreStandard="scoreStandard"
+      />
+
+      <template #footer>
+        <div>
+          <Button size="small" @click="batchReviewDialogVisible = false">
+            取消
+          </Button>
+          <Button type="primary" size="small" @click="handleBatchReviewConfirm">
+            确定
+          </Button>
+        </div>
+      </template>
+    </Dialog>
+
     <ExamineAssessDialog
       v-model:visible="addIndicatorDialogVisible"
       :whetherCommentSelf="whetherCommentSelf"
@@ -177,6 +211,7 @@
 <script setup lang="ts">
 import { CloseBold, Plus, Search, Setting } from '@element-plus/icons-vue'
 import { View } from '@element-plus/icons-vue'
+import { getScoreStandardApi } from '@oa/api/kpiInd'
 import {
   archiveKpiExaminePlanApi,
   changeStatusApi,
@@ -191,6 +226,7 @@ import { useKpiIndStore } from '@oa/store/modules/kpiInd'
 import eventbus from '@oa/utils/eventbus'
 import { useElementSize } from '@vueuse/core'
 import PinyinMatch from 'pinyin-match'
+import type { VxeTableInstance } from 'vxe-table'
 
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
@@ -202,10 +238,10 @@ import {
   Cascader,
   Checkbox,
   ConfirmDialog,
+  Dialog,
   Input,
   Radio,
   RadioGroup,
-  Select,
   SelectOption,
   Switch,
   Tag,
@@ -214,6 +250,7 @@ import {
 import { KpiStatus } from '../config'
 import { getTagUserList } from '../hooks'
 import ExamineAssessDialog from './ExamineAssessDialog.vue'
+import SubmitReviewForm from './SubmitReviewForm.vue'
 
 const KpiInd = useKpiIndStore()
 
@@ -401,6 +438,40 @@ const getStatus = async () => {
   }
 }
 
+const scoreStandard = ref<any[]>([])
+const getScoreStandard = async () => {
+  const res = await getScoreStandardApi()
+  if (res.status) {
+    // @ts-ignore
+    scoreStandard.value = res.info
+  }
+}
+
+const batchReviewDialogVisible = ref(false)
+const tableRef = ref<VxeTableInstance<any>>()
+const showBatchReviewDialog = () => {
+  const $table = tableRef.value
+  if ($table) {
+    reviewIdList.value = []
+    const selectRecords = $table.getCheckboxRecords()
+    reviewIdList.value = selectRecords.map((item: any) => item.id)
+    if (reviewIdList.value.length) {
+      batchReviewDialogVisible.value = true
+      return
+    }
+
+    ElMessage.warning('请选择复核数据')
+  }
+}
+
+const reviewIdList = ref<string[]>([])
+const submitReviewFormRef = ref<InstanceType<typeof SubmitReviewForm>>()
+const handleBatchReviewConfirm = () => {
+  submitReviewFormRef.value?.handleSubmit(() => {
+    batchReviewDialogVisible.value = false
+  })
+}
+
 onMounted(() => {
   if (KpiInd.taskId) {
     if (Number(KpiInd.taskId) == -1) {
@@ -413,6 +484,8 @@ onMounted(() => {
   } else {
     getList()
   }
+
+  getScoreStandard()
 })
 
 const questionBank = ref()

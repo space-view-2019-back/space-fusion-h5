@@ -60,7 +60,7 @@
 </template>
 
 <script setup lang="ts">
-import { submitReviewApi } from '@oa/api/kpiInd'
+import { submitBatchReviewApi, submitReviewApi } from '@oa/api/kpiInd'
 import { useAppStore, useKpiIndStore, useUserStore } from '@oa/store'
 
 import { computed, defineExpose, ref } from 'vue'
@@ -80,8 +80,9 @@ import {
 } from '@monorepo/ui'
 
 const props = defineProps<{
-  dataId: string
+  dataId?: string
   scoreStandard: any[]
+  dataIdList?: string[]
 }>()
 
 const app = useAppStore()
@@ -110,13 +111,34 @@ const formRef = ref<FormInstance>()
 const handleSubmit = async (fun?: () => void) => {
   formRef.value?.validate(async (valid: any) => {
     if (valid) {
-      const res = await submitReviewApi({
-        id: props.dataId,
-        ...form.value,
-      })
-      if (res.status) {
-        ElMessage.success('复核成功')
-        fun?.()
+      // 单个复核
+      if (props.dataId) {
+        const res = await submitReviewApi({
+          id: props.dataId,
+          ...form.value,
+        })
+        if (res.status) {
+          ElMessage.success('复核成功')
+          fun?.()
+        }
+        return
+      }
+
+      // 批量复核
+      if (props.dataIdList) {
+        const res = await submitBatchReviewApi({
+          idList: props.dataIdList,
+          ...form.value,
+        })
+
+        if (res.status) {
+          if (res.info && typeof res.info == 'string') {
+            ElMessage.warning(res.info)
+          } else {
+            ElMessage.success('批量复核成功')
+          }
+          fun?.()
+        }
       }
     }
   })

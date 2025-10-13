@@ -403,7 +403,7 @@ export interface getScoreStandardRES {
   maxScore: number
   description: string
 }
-export const getScoreStandardApi = (id: number | string) => {
+export const getScoreStandardApi = (id?: number | string) => {
   return axios.postJson<getScoreStandardRES[]>(
     `/space-cloud-office-platform/kpiUser/getScoreStandard?id=${id}`,
     { current: 1, size: 10000 }
@@ -435,6 +435,17 @@ export interface SubmitReviewRes {
 export const submitReviewApi = (data: SubmitReviewRes) => {
   return axios.postJson<KpiUserListPageApiRes>(
     `/space-cloud-office-platform/kpiUser/submitReview`,
+    data
+  )
+}
+// 批量提交复核结果
+export const submitBatchReviewApi = (data: {
+  idList: string[]
+  reviewType: '0' | '1' // 0直接确认  |  1修改评级
+  reviewLevel?: string
+}) => {
+  return axios.postJson<KpiUserListPageApiRes[]>(
+    `/space-cloud-office-platform/kpiUser/batchSubmitReview`,
     data
   )
 }
