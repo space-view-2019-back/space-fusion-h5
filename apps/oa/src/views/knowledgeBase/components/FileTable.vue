@@ -1,6 +1,9 @@
 <template>
   <div class="file-manager h-full" ref="fileTableRef">
-    <div class="breadcrumb-container mb-4 flex items-center">
+    <div
+      class="breadcrumb-container mb-4 flex items-center"
+      v-if="searchRange != 'all'"
+    >
       <Button @click="createFolder" size="small" v-if="dataBase.canEdit">
         <svg-icon icon-class="cnd-folder-add" size="16" color="#e7b260" />
       </Button>
@@ -329,10 +332,12 @@ const props = withDefaults(
     dataBase: any
     visible: boolean
     name: string
+    searchRange: string
   }>(),
   {
     dataBase: () => ({}),
     visible: false,
+    searchRange: '',
     name: '',
   }
 )
@@ -737,6 +742,13 @@ watch(
     searchEvent()
   }, 100)
 )
+
+watch([() => props.searchRange], () => {
+  if (props.searchRange != 'all') {
+    loadCurrentDirectory()
+  }
+})
+
 // 节流函数,间隔500毫秒触发搜索
 const searchEvent = XEUtils.throttle(
   function () {
@@ -746,18 +758,62 @@ const searchEvent = XEUtils.throttle(
   { trailing: true, leading: true }
 )
 
+// 当前目录搜索
+const currentDirectorySearch = (filterVal: string) => {
+  return tableData.value.filter((item) =>
+    searchProps.some(
+      (key) =>
+        String(item[key]).toLowerCase().indexOf(filterVal) > -1 ||
+        String(item._name).toLowerCase().indexOf(filterVal) > -1
+    )
+  )
+}
+
+// 全部目录搜索
+const allDirectorySearch = (filterVal: string) => {
+  let rest: any[] = []
+  const deepFile = (list: any[]) => {
+    list.forEach((item) => {
+      const txt = item.fileName?.split('.')
+      txt?.pop()
+      const _name = txt?.join('.')
+
+      if (
+        (item.type == 'file' || item.type == 1) &&
+        _name.toLowerCase().indexOf(filterVal) > -1
+      ) {
+        rest.push({
+          ...item,
+          _name,
+          type: 'file',
+        })
+      }
+
+      if (item.children) {
+        deepFile(item.children)
+      }
+      if (item.files) {
+        deepFile(item.files)
+      }
+    })
+  }
+  deepFile(Data.value)
+  return rest
+}
+
 const searchProps = ['name']
 const list = ref<any[]>([])
 const handleSearch = () => {
   const filterVal = String(props.name).trim().toLowerCase()
   if (filterVal) {
-    const rest = tableData.value.filter((item) =>
-      searchProps.some(
-        (key) =>
-          String(item[key]).toLowerCase().indexOf(filterVal) > -1 ||
-          String(item._name).toLowerCase().indexOf(filterVal) > -1
-      )
-    )
+    let rest = []
+
+    if (props.searchRange == 'all') {
+      rest = allDirectorySearch(filterVal)
+    } else {
+      rest = currentDirectorySearch(filterVal)
+    }
+
     list.value = rest.map((row) => {
       // 搜索为克隆数据，不会污染源数据
       const item = XEUtils.clone(row)

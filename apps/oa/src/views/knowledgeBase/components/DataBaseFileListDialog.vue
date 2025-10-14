@@ -25,7 +25,25 @@
 
         <!-- 搜索栏 -->
         <div class="mt-[14px] flex items-center justify-between">
-          <div class="h-[28px] w-[230px]">
+          <div class="flex h-[28px] w-[480px]">
+            <div class="mr-[20px] w-[240px]">
+              <FormLabel label="筛选范围">
+                <SelectV2
+                  v-model="searchRange"
+                  placeholder="请选择筛选范围"
+                  :options="[
+                    {
+                      label: '当前目录',
+                      value: 'current',
+                    },
+                    {
+                      label: '全部目录',
+                      value: 'all',
+                    },
+                  ]"
+                />
+              </FormLabel>
+            </div>
             <FormLabel label="文件名称">
               <Input v-model="name" size="small" />
             </FormLabel>
@@ -49,6 +67,7 @@
             :dataBase="dataBase"
             :name="name"
             :visible="visible"
+            :searchRange="searchRange"
             @handle-upload="handleUploadFile"
             @handle-preview="handlePreview"
             @handle-delete="handleDelete"
@@ -117,6 +136,7 @@ import {
   EditableText,
   FormLabel,
   Input,
+  SelectV2,
 } from '@monorepo/ui'
 import { BaseDialog } from '@monorepo/ui'
 
@@ -149,6 +169,8 @@ watch([() => props.visible], () => {
 })
 
 const name = ref('')
+
+const searchRange = ref('')
 
 const dataBase = ref({
   id: '',
