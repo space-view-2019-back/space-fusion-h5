@@ -160,6 +160,8 @@ const _visible = ref(props.visible)
 watch(_visible, (newVal) => {
   emit('update:visible', newVal)
   if (!_visible.value) {
+    searchRange.value = 'current'
+    name.value = ''
     eventbus.$emit('getRegDatasetList')
   }
 })
@@ -170,7 +172,7 @@ watch([() => props.visible], () => {
 
 const name = ref('')
 
-const searchRange = ref('')
+const searchRange = ref('current')
 
 const dataBase = ref({
   id: '',
