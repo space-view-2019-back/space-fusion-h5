@@ -18,7 +18,7 @@
       <vxe-column
         field="planContent"
         title="计划内容"
-        min-width="300"
+        min-width="250"
         :fixed="appStore.isMobile ? '' : 'left'"
         align="left"
       />
@@ -115,7 +115,7 @@
       <vxe-column
         field="endDate"
         title="计划结束时间"
-        width="140"
+        width="120"
         :fixed="appStore.isMobile ? '' : 'right'"
       />
 
@@ -160,7 +160,7 @@
       <vxe-column
         field="status"
         title="计划状态"
-        width="150"
+        width="100"
         :fixed="appStore.isMobile ? '' : 'right'"
       >
         <template #default="scope">
@@ -194,7 +194,7 @@
       <vxe-column
         field="processType"
         title="操作类型"
-        width="100"
+        width="80"
         :fixed="appStore.isMobile ? '' : 'right'"
       >
         <template #default="{ row }">
@@ -217,7 +217,7 @@
       <vxe-column
         field="processStatus"
         title="审批状态"
-        width="100"
+        width="80"
         :fixed="appStore.isMobile ? '' : 'right'"
       >
         <template #default="{ row }">

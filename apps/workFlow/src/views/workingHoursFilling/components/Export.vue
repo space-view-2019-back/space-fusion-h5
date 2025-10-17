@@ -176,7 +176,7 @@ const query = ref({
 const typeOptions = [
   { label: 'WBS工时统计', value: 1 },
   { label: 'WBS工期及进展统计表', value: 3 },
-  { label: '分类公时', value: 2 },
+  { label: '分类工时', value: 2 },
   { label: '单人工时统计', value: 4 },
 ]
 
