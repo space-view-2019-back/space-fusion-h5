@@ -154,7 +154,7 @@
         </template>
       </vxe-column>
 
-      <vxe-column field="status" title="计划状态" width="80" fixed="right">
+      <vxe-column field="status" title="计划状态" width="100" fixed="right">
         <template #default="scope">
           <div class="flex items-center justify-center">
             <CustomTag
