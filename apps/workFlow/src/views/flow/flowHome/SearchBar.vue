@@ -49,7 +49,7 @@
 
       <Button
         size="small"
-        v-auth="['创建、编辑、复制流程', route]"
+        v-auth="['字典管理', route]"
         class="!ml-0"
         @click="systemNameDialogVisible = true"
       >
