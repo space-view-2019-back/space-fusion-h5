@@ -114,7 +114,7 @@
             type="primary"
             link
             @click="insertEvent(row)"
-            style="color: #07275c"
+            style="color: var(--el-color-primary)"
             v-if="row.id && row.level < 3"
           >
             插入
@@ -128,7 +128,7 @@
             <template #reference>
               <Button
                 type="danger"
-                style="color: #a60202"
+                style="color: var(--error-color)"
                 link
                 :loading="row.removeLoading"
               >
@@ -140,7 +140,7 @@
           <div v-else-if="hideRemove(row)">
             <Button
               type="danger"
-              style="color: #a60202"
+              style="color: var(--error-color)"
               @click="remove(row)"
               link
               :loading="row.removeLoading"
@@ -746,7 +746,7 @@ const backWorkingHours = () => {
 
 :deep(.vxe-table) {
   .vxe-checkbox--icon {
-    color: #0c419a !important;
+    color: var(--el-color-primary) !important;
   }
 }
 
@@ -774,7 +774,7 @@ const backWorkingHours = () => {
     }
 
     :deep(.is-focus) {
-      border-bottom-color: #0c419a !important;
+      border-bottom-color: var(--el-color-primary) !important;
       transition: all 0.3s;
     }
   }
@@ -817,7 +817,7 @@ const backWorkingHours = () => {
   }
 
   .el-switch {
-    --el-switch-on-color: #07275c;
+    --el-switch-on-color: var(--el-color-primary);
     --el-switch-off-color: #979797;
   }
 }

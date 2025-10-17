@@ -41,16 +41,28 @@
         type="primary"
         :loading="loading"
         @click="createFlow"
+        size="small"
         v-auth="['创建、编辑、复制流程', route]"
       >
         创建
       </Button>
+
+      <Button
+        size="small"
+        v-auth="['创建、编辑、复制流程', route]"
+        class="!ml-0"
+        @click="systemNameDialogVisible = true"
+      >
+        <el-icon><Setting /></el-icon>
+      </Button>
     </div>
+
+    <SystemNameDialog v-model:visible="systemNameDialogVisible" />
   </div>
 </template>
 
 <script setup lang="ts">
-import { Plus, Search } from '@element-plus/icons-vue'
+import { Plus, Search, Setting } from '@element-plus/icons-vue'
 
 import { computed, nextTick, reactive, ref, watch } from 'vue'
 
@@ -62,6 +74,7 @@ import { useWorkFlowStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 
 import { useOptions } from '../hooks/useOptionsList'
+import SystemNameDialog from './SystemNameDialog.vue'
 
 const workFlowStore = useWorkFlowStore()
 const route = useRoute()
@@ -76,6 +89,8 @@ const queryParams = reactive({
 })
 
 const modelOptions = computed(() => workFlowStore.styleList)
+
+const systemNameDialogVisible = ref(false)
 
 const statusOptions = computed(() => [
   { label: '未启动', value: 1 },

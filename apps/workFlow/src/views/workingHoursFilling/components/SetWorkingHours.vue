@@ -830,7 +830,7 @@ const goto = (row: any) => {
         border-radius: 6px;
 
         &.model-title {
-          background: linear-gradient(135deg, var(--btn-primary), #4a8cdf);
+          background: linear-gradient(135deg, #6366f1, #8b5cf6);
         }
 
         &.other-title {

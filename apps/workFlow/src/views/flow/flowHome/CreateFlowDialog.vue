@@ -33,6 +33,7 @@
           <SelectV2
             v-model="form.systemGroup"
             :options="systemGroupOptions"
+            filterable
             placeholder="请选择分系统工作名称"
           />
         </FormItem>
