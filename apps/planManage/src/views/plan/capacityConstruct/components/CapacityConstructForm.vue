@@ -106,7 +106,7 @@
             labelInfo=""
             clearable
             required
-            placeholder="请输入完成形式"
+            placeholder="请输入或选择完成形式"
             :isMobile="isMobile"
             :disabled="disabled"
             :label-position="'top'"

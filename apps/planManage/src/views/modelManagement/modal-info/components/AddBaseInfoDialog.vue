@@ -273,7 +273,7 @@ const rules = ref({
   satelliteCount: [
     { required: true, message: '请输入卫星数量', trigger: 'blur' },
   ],
-  useAccount: [{ required: true, message: '请选择使用用户', trigger: 'blur' }],
+  useAccount: [{ required: true, message: '请输入用户', trigger: 'blur' }],
   projectUserId: [
     { required: true, message: '请选择项目经理', trigger: 'blur' },
   ],

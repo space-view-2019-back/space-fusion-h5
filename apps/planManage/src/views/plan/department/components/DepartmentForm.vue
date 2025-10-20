@@ -600,7 +600,7 @@ const rules = ref({
     },
   ],
   devGroup: [
-    { required: true, message: '请输入专业组', trigger: ['change', 'blur'] },
+    { required: true, message: '请选择专业组', trigger: ['change', 'blur'] },
   ],
   planLabel: [
     { required: true, message: '请输入专业室', trigger: ['change', 'blur'] },
