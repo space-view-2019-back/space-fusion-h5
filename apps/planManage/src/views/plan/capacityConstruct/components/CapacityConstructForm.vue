@@ -91,6 +91,30 @@
             :showSelectBorder="true"
           />
         </div>
+
+        <div :class="fromClass">
+          <CustomFormItem
+            v-model="form.completionFormat"
+            showType="dialog"
+            prop="completionFormat"
+            form-type="select"
+            :options="CompletionFormatOptions"
+            select-type="select"
+            label="完成形式"
+            filterable
+            allow-create
+            labelInfo=""
+            clearable
+            required
+            placeholder="请输入完成形式"
+            :isMobile="isMobile"
+            :disabled="disabled"
+            :label-position="'top'"
+            :showSelectBorder="true"
+            :inputFullWidth="true"
+          />
+        </div>
+
         <div :class="fromClass">
           <CustomFormItem
             v-model="form.responsiblePersonId"
@@ -279,32 +303,16 @@
       </div>
       <div
         class="flex flex-wrap gap-[24px] pl-[8px]"
-        v-if="
-          (form.processType == 'ADJUST' || form.processType == 'COMPLETE') &&
-          form.handleObj
-        "
+        v-if="form.processType == 'ADJUST' || form.processType == 'COMPLETE'"
       >
         <div :class="fromClass" class="!mb-0">
           <CustomFormItem
-            v-if="form.handleObj.startDate"
+            v-if="
+              form.processType == 'ADJUST' &&
+              form.handleObj &&
+              form.handleObj.startDate
+            "
             v-model="form.handleObj.startDate"
-            showType="dialog"
-            prop="startDate"
-            form-type="datePicker"
-            label="调整开始时间"
-            value-format="YYYY-MM-DD"
-            format="YYYY-MM-DD"
-            placeholder="调整开始时间"
-            :isMobile="isMobile"
-            :disabled="disabled"
-            required
-            label-position="top"
-            :inputFullWidth="true"
-          />
-
-          <CustomFormItem
-            v-if="form.handleObj.startTime"
-            v-model="form.handleObj.startTime"
             showType="dialog"
             prop="startTime"
             form-type="datePicker"
@@ -318,11 +326,32 @@
             label-position="top"
             :inputFullWidth="true"
           />
+
+          <CustomFormItem
+            v-if="form.processType == 'COMPLETE'"
+            v-model="form.startDate"
+            showType="dialog"
+            prop="startDate"
+            form-type="datePicker"
+            label="实际开始时间"
+            value-format="YYYY-MM-DD"
+            format="YYYY-MM-DD"
+            placeholder="实际开始时间"
+            :isMobile="isMobile"
+            :disabled="disabled"
+            required
+            label-position="top"
+            :inputFullWidth="true"
+          />
         </div>
 
         <div :class="fromClass" class="!mb-0">
           <CustomFormItem
-            v-if="form.handleObj.endDate"
+            v-if="
+              form.processType == 'ADJUST' &&
+              form.handleObj &&
+              form.handleObj.endDate
+            "
             v-model="form.handleObj.endDate"
             showType="dialog"
             prop="endDate"
@@ -339,15 +368,15 @@
           />
 
           <CustomFormItem
-            v-if="form.handleObj.endTime"
-            v-model="form.handleObj.endTime"
+            v-if="form.processType == 'COMPLETE'"
+            v-model="form.endDate"
             showType="dialog"
-            prop="endTime"
+            prop="endDate"
             form-type="datePicker"
-            label="调整完成时间"
+            label="实际完成时间"
             value-format="YYYY-MM-DD"
             format="YYYY-MM-DD"
-            placeholder="调整完成时间"
+            placeholder="实际完成时间"
             :isMobile="isMobile"
             :disabled="disabled"
             required
@@ -446,6 +475,7 @@
 import { getSystemTimeApi } from '@planManage/api/contract'
 import { GetTemplateConfigRES } from '@planManage/api/contract/types'
 import CustomTag from '@planManage/components/CustomTag.vue'
+import { CompletionFormatOptions } from '@planManage/enums'
 import { CompletionFormat, CompletionFormatTag } from '@planManage/enums'
 import { NodeType } from '@planManage/enums/index'
 import { formatOverTime } from '@planManage/hooks'
@@ -536,9 +566,7 @@ const rules = ref({
   responsiblePersonId: [
     { required: true, message: '请选择责任人', trigger: 'change' },
   ],
-  planLabel: [
-    { required: true, message: '请选择计划标签', trigger: 'change' },
-  ],
+  planLabel: [{ required: true, message: '请选择计划标签', trigger: 'change' }],
   startDate: [
     { required: true, message: '请选择计划开始时间', trigger: 'change' },
   ],
@@ -553,6 +581,9 @@ const rules = ref({
   ],
   responsibleDepartmentId: [
     { required: true, message: '请选择责任部门', trigger: 'change' },
+  ],
+  completionFormat: [
+    { required: true, message: '请选择完成形式', trigger: 'change' },
   ],
 })
 

@@ -33,6 +33,19 @@
         </template>
       </vxe-column>
 
+      <vxe-column title="完成形式" field="completionFormat" min-width="100">
+        <template #default="{ row }">
+          <div class="flex items-center justify-center">
+            <CustomTag
+              :padding="10"
+              :customType="getCompletionFormatTag(row.completionFormat).type"
+            >
+              {{ row.completionFormat || '-' }}
+            </CustomTag>
+          </div>
+        </template>
+      </vxe-column>
+
       <vxe-column field="responsibleDepartmentId" title="责任部门" width="120">
         <template #default="{ row }">
           <div class="flex items-center justify-center">

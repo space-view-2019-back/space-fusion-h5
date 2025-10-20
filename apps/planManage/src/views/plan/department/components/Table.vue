@@ -66,20 +66,8 @@
         </template>
       </vxe-column>
 
-      <vxe-column field="planLabel" title="计划标签" min-width="120">
-        <template #default="{ row }">
-          <CustomTag
-            v-if="row.planLabel == '1' || row.planLabel == '2'"
-            :customType="row.planLabel == '1' ? 'primary' : 'warning'"
-            :padding="10"
-          >
-            {{ row.planLabel == '1' ? '考核' : '调度' }}
-          </CustomTag>
-          <CustomTag v-else :customType="'info'" :padding="10">
-            {{ row.planLabel || '-' }}
-          </CustomTag>
-        </template>
-      </vxe-column>
+      <vxe-column field="planLabel" title="专业室" min-width="80" />
+      <vxe-column field="devGroup" title="专业组" min-width="80" />
       <vxe-column
         field="startDate"
         sortable

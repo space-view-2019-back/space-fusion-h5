@@ -93,7 +93,7 @@
           />
         </div>
 
-        <div :class="fromClass">
+        <!-- <div :class="fromClass">
           <CustomFormItem
             v-model="form.planLabel"
             showType="dialog"
@@ -111,6 +111,42 @@
               },
             ]"
             placeholder="请选择计划标签"
+            :isMobile="isMobile"
+            :disabled="disabled"
+            required
+            :showSelectBorder="true"
+            :clearable="false"
+            label-position="top"
+            :inputFullWidth="true"
+          />
+        </div> -->
+
+        <div :class="fromClass">
+          <CustomFormItem
+            v-model="form.planLabel"
+            showType="dialog"
+            prop="planLabel"
+            form-type="input"
+            label="专业室"
+            placeholder="请选择专业室"
+            :isMobile="isMobile"
+            :disabled="disabled"
+            required
+            :showSelectBorder="true"
+            :clearable="false"
+            label-position="top"
+            :inputFullWidth="true"
+          />
+        </div>
+
+        <div :class="fromClass">
+          <CustomFormItem
+            v-model="form.devGroup"
+            showType="dialog"
+            prop="devGroup"
+            form-type="input"
+            label="专业组"
+            placeholder="请选择专业组"
             :isMobile="isMobile"
             :disabled="disabled"
             required
@@ -313,32 +349,16 @@
       </div>
       <div
         class="flex flex-wrap gap-[24px] pl-[8px]"
-        v-if="
-          (form.processType == 'ADJUST' || form.processType == 'COMPLETE') &&
-          form.handleObj
-        "
+        v-if="form.processType == 'ADJUST' || form.processType == 'COMPLETE'"
       >
         <div :class="fromClass" class="!mb-0">
           <CustomFormItem
-            v-if="form.handleObj.startDate"
+            v-if="
+              form.processType == 'ADJUST' &&
+              form.handleObj &&
+              form.handleObj.startDate
+            "
             v-model="form.handleObj.startDate"
-            showType="dialog"
-            prop="startDate"
-            form-type="datePicker"
-            label="调整开始时间"
-            value-format="YYYY-MM-DD"
-            format="YYYY-MM-DD"
-            placeholder="调整开始时间"
-            :isMobile="isMobile"
-            :disabled="disabled"
-            required
-            label-position="top"
-            :inputFullWidth="true"
-          />
-
-          <CustomFormItem
-            v-if="form.handleObj.startTime"
-            v-model="form.handleObj.startTime"
             showType="dialog"
             prop="startTime"
             form-type="datePicker"
@@ -352,11 +372,32 @@
             label-position="top"
             :inputFullWidth="true"
           />
+
+          <CustomFormItem
+            v-if="form.processType == 'COMPLETE'"
+            v-model="form.startDate"
+            showType="dialog"
+            prop="startDate"
+            form-type="datePicker"
+            label="实际开始时间"
+            value-format="YYYY-MM-DD"
+            format="YYYY-MM-DD"
+            placeholder="实际开始时间"
+            :isMobile="isMobile"
+            :disabled="disabled"
+            required
+            label-position="top"
+            :inputFullWidth="true"
+          />
         </div>
 
         <div :class="fromClass" class="!mb-0">
           <CustomFormItem
-            v-if="form.handleObj.endDate"
+            v-if="
+              form.processType == 'ADJUST' &&
+              form.handleObj &&
+              form.handleObj.endDate
+            "
             v-model="form.handleObj.endDate"
             showType="dialog"
             prop="endDate"
@@ -373,15 +414,15 @@
           />
 
           <CustomFormItem
-            v-if="form.handleObj.endTime"
-            v-model="form.handleObj.endTime"
+            v-if="form.processType == 'COMPLETE'"
+            v-model="form.endDate"
             showType="dialog"
-            prop="endTime"
+            prop="endDate"
             form-type="datePicker"
-            label="调整完成时间"
+            label="实际完成时间"
             value-format="YYYY-MM-DD"
             format="YYYY-MM-DD"
-            placeholder="调整完成时间"
+            placeholder="实际完成时间"
             :isMobile="isMobile"
             :disabled="disabled"
             required
@@ -407,7 +448,6 @@
           />
         </div>
       </div>
-
       <div
         class="mt-[38px] mb-[16px] flex items-center border-b border-(--border-dark) pb-[22px] font-bold text-(--text-primary)"
         v-if="form.id"
@@ -559,6 +599,12 @@ const rules = ref({
       trigger: ['change', 'blur'],
     },
   ],
+  devGroup: [
+    { required: true, message: '请输入专业组', trigger: ['change', 'blur'] },
+  ],
+  planLabel: [
+    { required: true, message: '请输入专业室', trigger: ['change', 'blur'] },
+  ],
   planContent: [
     { required: true, message: '请输入计划内容', trigger: ['change', 'blur'] },
   ],
@@ -570,9 +616,6 @@ const rules = ref({
   ],
   planLevel: [
     { required: true, message: '请选择计划级别', trigger: ['change', 'blur'] },
-  ],
-  planLabel: [
-    { required: true, message: '请选择计划标签', trigger: ['change', 'blur'] },
   ],
   responsibleDepartmentId: [
     { required: true, message: '请选择责任部门', trigger: ['change', 'blur'] },

@@ -23,7 +23,7 @@
         </div>
       </template>
       <div
-        class="mt-[12px] h-[calc(100%-20px)] overflow-y-auto"
+        class="show-scrollbar mt-[12px] h-[calc(100%-20px)] overflow-y-auto"
         ref="container"
       >
         <div class="flex items-center justify-between">
@@ -477,6 +477,19 @@ const uploadFileApi = (file: File) => {
   &::-webkit-scrollbar-thumb {
     background: var(--form-border) !important;
     border-radius: 10px;
+  }
+}
+
+.show-scrollbar {
+  padding-right: 8px;
+  &::-webkit-scrollbar {
+    width: 8px !important;
+    height: 8px !important;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: var(--form-border) !important;
+    border-radius: 8px;
   }
 }
 

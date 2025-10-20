@@ -322,6 +322,7 @@ const form = ref<SaveInfoApiData>({
   nodeVos: [],
   processType: '',
   processStatus: '',
+  devGroup: '',
 })
 
 const resetForm = () => {
@@ -345,6 +346,7 @@ const resetForm = () => {
     nodeVos: [],
     processType: '',
     processStatus: '',
+    devGroup: '',
   }
 }
 

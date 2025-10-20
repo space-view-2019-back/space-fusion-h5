@@ -182,7 +182,12 @@
           </div>
         </template>
       </vxe-column>
-      <vxe-column field="processType" title="操作类型" width="100">
+      <vxe-column
+        field="processType"
+        title="操作类型"
+        width="100"
+        fixed="right"
+      >
         <template #default="{ row }">
           <div class="flex items-center justify-center">
             <Tag
