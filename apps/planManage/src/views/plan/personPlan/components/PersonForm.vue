@@ -431,6 +431,7 @@
         ></span>
         {{ form.processType == 'ADJUST' ? '调整信息' : '完成信息' }}
       </div>
+
       <div
         class="flex flex-wrap gap-[24px] pl-[8px]"
         v-if="form.processType == 'ADJUST' || form.processType == 'COMPLETE'"
@@ -444,7 +445,7 @@
             "
             v-model="form.handleObj.startDate"
             showType="dialog"
-            prop="startTime"
+            prop="handleObj.startDate"
             form-type="datePicker"
             label="调整开始时间"
             value-format="YYYY-MM-DD"
@@ -458,10 +459,14 @@
           />
 
           <CustomFormItem
-            v-if="form.processType == 'COMPLETE'"
-            v-model="form.startDate"
+            v-if="
+              form.processType == 'COMPLETE' &&
+              form.handleObj &&
+              form.handleObj.startTime
+            "
+            v-model="form.handleObj.startTime"
             showType="dialog"
-            prop="startDate"
+            prop="handleObj.startTime"
             form-type="datePicker"
             label="实际开始时间"
             value-format="YYYY-MM-DD"
@@ -484,7 +489,7 @@
             "
             v-model="form.handleObj.endDate"
             showType="dialog"
-            prop="endDate"
+            prop="handleObj.endDate"
             form-type="datePicker"
             label="调整完成时间"
             value-format="YYYY-MM-DD"
@@ -498,10 +503,14 @@
           />
 
           <CustomFormItem
-            v-if="form.processType == 'COMPLETE'"
-            v-model="form.endDate"
+            v-if="
+              form.processType == 'COMPLETE' &&
+              form.handleObj &&
+              form.handleObj.endTime
+            "
+            v-model="form.handleObj.endTime"
             showType="dialog"
-            prop="endDate"
+            prop="handleObj.endTime"
             form-type="datePicker"
             label="实际完成时间"
             value-format="YYYY-MM-DD"
