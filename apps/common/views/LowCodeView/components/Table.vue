@@ -23,6 +23,13 @@
 
       <template #operate="{ row }">
         <div>
+          <Button
+            type="primary"
+            size="small"
+            @click="openLowCodeDetailsDialog(row)"
+          >
+            审批详情
+          </Button>
           <Button type="primary" size="small" @click="handleEdit(row)">
             编辑
           </Button>
@@ -32,6 +39,8 @@
         </div>
       </template>
     </vxe-grid>
+
+    <LowCodeDetailsDialog ref="lowCodeDetailsDialogRef" />
   </div>
 </template>
 
@@ -42,9 +51,17 @@ import { computed, ref } from 'vue'
 
 import { Button } from '../../../../../packages/ui'
 import { useTable } from '../hooks'
+import LowCodeDetailsDialog from './LowCodeDetailsDialog.vue'
 
 // 使用 search hook 获取表格配置
-const { createTable, tableData, handleEdit, handleDelete, tableLoading } = useTable()
+const {
+  createTable,
+  tableData,
+  handleEdit,
+  handleDelete,
+  tableLoading,
+  getApproval,
+} = useTable()
 
 // 表格数据
 const gridRef = ref()
@@ -90,6 +107,14 @@ const getImageUrl = (imageData: any) => {
 const handleImagePreview = (imageData: any) => {
   console.log('预览图片:', imageData)
   // 可以在这里实现图片预览功能
+}
+
+// 打开审批详情
+const lowCodeDetailsDialogRef = ref()
+const openLowCodeDetailsDialog = (row: any) => {
+  if (lowCodeDetailsDialogRef.value) {
+    lowCodeDetailsDialogRef.value.getApproval(row)
+  }
 }
 
 // 暴露方法给父组件

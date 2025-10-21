@@ -3,9 +3,11 @@ import { ElMessage } from 'element-plus'
 import lowCodeAPI from '../../../api/low-code'
 import { useLowCode } from '../../../store/modules/lowCode'
 import { ComponentTypeMapping } from '../config'
+import { useAppStore } from '../../../store'
 
 export const useFormDesign = () => {
   const lowCode = useLowCode()
+  const appStore = useAppStore()
   // 获取组件类型
   const getControlType = (component: any): string => {
     if (!component.type) {
@@ -230,6 +232,7 @@ export const useFormDesign = () => {
     }
 
     const config: any = {
+      systemId: appStore.systemId,
       // 基本信息
       formName: formInfo.formName, // 表单名称，可以后续添加配置
       formDescription: formInfo.formDescription, // 表单描述，可以后续添加配置

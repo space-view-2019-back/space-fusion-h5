@@ -12,11 +12,20 @@
       show-overflow
       :row-config="{
         isHover: true,
-        keyField: 'id',
+        keyField: '_id',
       }"
+      @cell-click="handleRowClick"
     >
       <template #input="{ row, column }">
-        <Input v-model="row[column.field]" placeholder="请输入" />
+        <div>
+          <Input
+            v-model="row[column.field]"
+            placeholder="请输入"
+            v-if="!appStore.isMobile"
+          />
+
+          <div v-else>{{ row[column.field] || '-' }}</div>
+        </div>
       </template>
 
       <template #select="{ row, column }">
@@ -24,10 +33,18 @@
           <SelectV2
             v-model="row[column.field]"
             placeholder="请选择"
-            :popper-append-to-body="true"
+            :teleported="true"
             popper-class="sub-table-select-popper"
             :options="column.params.props.options"
+            v-if="!appStore.isMobile"
           ></SelectV2>
+          <div v-else>
+            {{
+              column.params.props.options.find(
+                (item: any) => item.value === row[column.field]
+              )?.label || '-'
+            }}
+          </div>
         </div>
       </template>
 
@@ -39,7 +56,9 @@
               column.params.decimalPlaces && Number(column.params.decimalPlaces)
             "
             placeholder="请输入"
+            v-if="!appStore.isMobile"
           />
+          <div v-else>{{ row[column.field] || '-' }}</div>
         </div>
       </template>
 
@@ -52,7 +71,10 @@
             :placeholder="column.params.label"
             :userDialogTitle="column.params.label"
             :inputFullWidth="true"
+            :disabled="appStore.isMobile"
+            v-if="!appStore.isMobile"
           />
+          <div v-else>{{ row[column.field] || '-' }}</div>
         </div>
       </template>
 
@@ -62,7 +84,10 @@
             v-model="row[column.field]"
             :placeholder="column.params.label"
             v-bind="column.params.props"
+            :disabled="appStore.isMobile"
+            v-if="!appStore.isMobile"
           />
+          <div v-else>{{ row[column.field] || '-' }}</div>
         </div>
       </template>
 
@@ -83,6 +108,72 @@
         添加行
       </button>
     </div>
+
+    <Dialog
+      v-model:visible="addOrEditDialogVisible"
+      :title="`编辑第${currentRow?.$rowIndex + 1}行数据`"
+      append-to-body
+      width="100%"
+      fullscreen
+    >
+      <div>
+        <Form
+          ref="formRef"
+          :model="rowData"
+          :rules="rowDataRules"
+          label-width="200px"
+          label-position="left"
+          v-auto-animate
+          :autoItemWidth="true"
+          :scrollToError="true"
+          :scroll-into-view-options="{
+            block: 'center',
+            behavior: 'smooth',
+          }"
+          require-asterisk-position="left"
+          class="h-full"
+          :style="{
+            padding: appStore.isMobile ? '0 20px ' : '0 10px 0 20px',
+          }"
+        >
+          <div class="flex flex-wrap justify-between pl-[8px]">
+            <template v-for="item in infoRowControls" :key="item.id">
+              <div :class="[fromClass]">
+                <CustomFormItem
+                  v-model="rowData[item.fieldName]"
+                  showType="dialog"
+                  :form-type="item.type"
+                  v-bind="item.props"
+                  :prop="item.fieldName"
+                  :label="item.label"
+                  :userNicknameMap="item.userNicknameMap"
+                  :isMobile="appStore.isMobile"
+                  label-position="top"
+                  :required="item.required"
+                  :placeholder="item.placeholder"
+                  :precision="item.decimalPlaces && Number(item.decimalPlaces)"
+                  :showSelectBorder="true"
+                  :input-full-width="true"
+                  :system-id="appStore.systemId"
+                  :userDialogTitle="item.placeholder"
+                />
+              </div>
+            </template>
+          </div>
+        </Form>
+      </div>
+
+      <template #footer>
+        <div class="subTable-row-data-dialog-footer">
+          <Button @click="addOrEditDialogVisible = false" size="small">
+            取消
+          </Button>
+          <Button @click="handleSubmitRowData" type="primary" size="small">
+            保存
+          </Button>
+        </div>
+      </template>
+    </Dialog>
   </div>
 </template>
 
@@ -95,15 +186,17 @@ import { computed, defineEmits, defineExpose, onMounted, ref, watch } from 'vue'
 import SvgIcon from '../../../../../packages/svgIcon'
 import {
   Button,
+  CustomFormItem,
   DatePicker,
+  Dialog,
+  Form,
   Input,
   InputNumber,
-  Select,
-  SelectOption,
   SelectV2,
   UserSelectSearch,
 } from '../../../../../packages/ui'
 import { useLowCode } from '../../../store'
+import { useAppStore } from '../../../store/modules/app'
 
 const props = defineProps<{
   config: any
@@ -111,8 +204,10 @@ const props = defineProps<{
 }>()
 
 const lowCodeStore = useLowCode()
-
+const appStore = useAppStore()
 const subTableContainer = ref<any>(null)
+
+const addOrEditDialogVisible = ref(false)
 
 const { height } = useElementSize(subTableContainer)
 
@@ -196,6 +291,14 @@ watch(
     deep: true,
   }
 )
+
+const fromClass = computed(() => {
+  if (appStore.isMobile) {
+    return 'w-full'
+  }
+
+  return 'w-[calc(50%-12px)] mb-[24px]'
+})
 
 const editRules = computed(() => {
   const rules: any = {}
@@ -294,6 +397,48 @@ const handleDelete = (row: any) => {
   tableData.value = tableData.value.filter(
     (item: any) => (item._id || item.id) !== (row._id || row.id)
   )
+}
+
+const currentRow = ref<any>()
+const infoRowControls = ref<any[]>([])
+const rowData = ref<any>({})
+const rowDataRules = ref<any>({})
+
+const handleRowClick = (row: any) => {
+  if (!appStore.isMobile) {
+    return
+  }
+
+  addOrEditDialogVisible.value = true
+  currentRow.value = row
+  infoRowControls.value = props.config.tableConfig.controls.map((i: any) => ({
+    ...i.controlConfig,
+    fieldName: i.controlConfig.fieldName || i.fieldName,
+  }))
+
+  infoRowControls.value
+    .filter((i) => i.required)
+    .forEach((i: any) => {
+      rowDataRules.value[i.fieldName] = [
+        { required: i.required, message: i.placeholder || `请输入${i.label}` },
+      ]
+    })
+}
+
+const formRef = ref<any>(null)
+const handleSubmitRowData = () => {
+  formRef.value?.validate(async (valid: any) => {
+    if (valid) {
+      // 设置参数到当前行中
+      const cData = tableData.value.find(
+        (item: any) => item._id === currentRow.value.rowid
+      )
+      Object.keys(rowData.value).forEach((key: any) => {
+        cData[key] = rowData.value[key]
+      })
+      addOrEditDialogVisible.value = false
+    }
+  })
 }
 
 defineExpose({
@@ -406,5 +551,14 @@ defineExpose({
     border-radius: 10px;
     // -webkit-box-shadow: inset 0 0 5px #f5f5f5 !important;
   }
+}
+</style>
+
+<style>
+.subTable-row-data-dialog-footer {
+  position: absolute;
+  bottom: 0;
+  width: calc(100% - 32px);
+  padding: 10px 0;
 }
 </style>

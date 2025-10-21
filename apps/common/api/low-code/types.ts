@@ -100,3 +100,34 @@ export interface processJson {
   conditionNodes?: any
   userItem: UserItem[]
 }
+
+//  ---------------------------------   处理审批操作（同意、拒绝、撤销等）  ---------------------------------------
+export interface Key {}
+export interface ProcessVariable {
+  key: Key
+}
+
+export interface Key {}
+
+export interface ExtParam {
+  key: Key
+}
+
+export interface ApplyNodeApi {
+  nodeId: string
+  approvalRecordId?: string
+  taskId?: string
+  description?: string
+  operationType?: string
+  processStatus: string
+  comment?: string
+  nextApproverIds?: number[]
+  rollbackTargetNodeId?: string
+  ccUserIds?: number[]
+  processVariables?: ProcessVariable
+  attachments?: string[]
+  priority?: number
+  sendNotification?: boolean
+  notificationTypes?: string[]
+  extParams?: ExtParam
+}

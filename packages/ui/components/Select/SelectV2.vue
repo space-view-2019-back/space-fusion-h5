@@ -38,6 +38,7 @@
     :suffix-icon="props.suffixIcon"
     :tag-type="props.tagType"
     :item-height="props.itemHeight"
+    append-to="body"
     @change="handleChange"
     @visible-change="handleVisibleChange"
     @remove-tag="handleRemoveTag"

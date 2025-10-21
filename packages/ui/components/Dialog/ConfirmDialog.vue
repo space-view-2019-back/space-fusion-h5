@@ -1,6 +1,7 @@
 <template>
   <div>
     <Dialog
+      v-bind="$attrs"
       v-model:visible="_visible"
       :title="title"
       :width="isMobile ? '94%' : width"
@@ -9,6 +10,7 @@
       :class="{ 'mobile-dialog': isMobile }"
       append-to-body
     >
+      <slot></slot>
       <template #footer>
         <div class="dialog-footer mt-[20px]">
           <Button @click="handleCancel" size="small">{{ cancelText }}</Button>

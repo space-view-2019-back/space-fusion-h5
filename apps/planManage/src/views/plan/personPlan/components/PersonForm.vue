@@ -421,7 +421,7 @@
 
       <div
         class="mt-[38px] mb-[16px] flex items-center border-b border-(--border-dark) pb-[22px] font-bold text-(--text-primary)"
-          v-if="
+        v-if="
           (form.processType == 'ADJUST' || form.processType == 'COMPLETE') &&
           form.handleObj
         "
@@ -429,13 +429,16 @@
         <span
           class="mr-[8px] h-[8px] w-[8px] rounded-full bg-(--primary-color)"
         ></span>
-         {{ form.processType == 'ADJUST' ? '调整信息' : '完成信息' }}
+        {{ form.processType == 'ADJUST' ? '调整信息' : '完成信息' }}
       </div>
       <div
         class="flex flex-wrap gap-[24px] pl-[8px]"
-           v-if="(form.processType == 'ADJUST' || form.processType == 'COMPLETE') && form.handleObj"
+        v-if="
+          (form.processType == 'ADJUST' || form.processType == 'COMPLETE') &&
+          form.handleObj
+        "
       >
-      <div :class="fromClass" class="!mb-0">
+        <div :class="fromClass" class="!mb-0">
           <CustomFormItem
             v-if="form.handleObj.startDate"
             v-model="form.handleObj.startDate"

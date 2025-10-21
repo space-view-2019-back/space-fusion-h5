@@ -209,6 +209,7 @@ export interface Resource {
   buttons: Button
   pubFlag: boolean
   systemType: SystemTypeEnum
+  systemIdentityType?: string
 }
 
 export enum AuthMenueEnum {
@@ -227,6 +228,7 @@ export interface AuthMenuItem {
   resources: Resource[]
   systemType: SystemTypeEnum
   collapse?: boolean
+  systemIdentityType?: string
 }
 
 export interface createOrUpdateUserQuery {

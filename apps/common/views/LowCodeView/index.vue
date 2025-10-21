@@ -52,7 +52,6 @@ const addValueToProcessNodes = (node: any): any => {
     })
   }
 
-
   // 递归处理childNode
   if (node.childNode) {
     nodeWithValue.childNode = addValueToProcessNodes(node.childNode)
@@ -64,6 +63,11 @@ const addValueToProcessNodes = (node: any): any => {
 // 获取默认值
 const getDefaultValue = (node: any) => {
   if (!node || !userStore.userInfo?.userId) return null
+
+  if (node.type == ProcessTypeEnum.START) {
+    return [userStore.userInfo.userId]
+  }
+
   if (node.properties.commonApprover == ProcessTypeEnum.SELF) {
     return [userStore.userInfo.userId]
   }
@@ -153,9 +157,14 @@ const getDetail = async (detailId: string) => {
 // 页面初始化完成后获取动态路由参数
 onMounted(() => {
   // 获取路由参数
-  const routeParams = route.params
-  const { detailId } = routeParams
-  getDetail(detailId as string)
+  const fullPath = route.fullPath
+  const [_, detailId] = fullPath.split('/LowCodeView/')
+
+  if (detailId) {
+    getDetail(detailId as string)
+  } else {
+    ElMessage.warning('无效表单Id')
+  }
 })
 </script>
 

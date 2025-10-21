@@ -28,6 +28,7 @@
         :model-value="nodeData.value"
         :options="userSelectList"
         :inputFull="true"
+        :disabled="disabled"
         :class="!disabled ? '!bg-(--user-select-bg)' : ''"
         :userDialogTitle="nodeData.name"
         :Base="{ userNicknameMap: userNicknameMap }"

@@ -7,7 +7,7 @@
   >
     <div class="examine-process-container">
       <div class="timeline-container">
-        <TimeLine class="timeline-padding" v-if="true">
+        <TimeLine class="timeline-padding">
           <TimerLineItem
             v-for="(item, index) in templateList"
             :key="index"
@@ -77,7 +77,10 @@
             </div>
 
             <!-- 多人审批 -->
-            <div class="multi-approval-content" v-else-if="item.userItem && item.userItem.length > 1">
+            <div
+              class="multi-approval-content"
+              v-else-if="item.userItem && item.userItem.length > 1"
+            >
               <!-- 表头 -->
               <div>
                 <div class="multi-approval-header">
@@ -275,7 +278,10 @@ const props = withDefaults(
 )
 
 const deepChildNode = (data: any, list: any[]) => {
-  list.push(data)
+  if (Object.keys(data).length) {
+    list.push(data)
+  }
+
   if (data.childNode) {
     deepChildNode(data.childNode, list)
   }
@@ -286,8 +292,6 @@ const templateList = computed(() => {
   if (props.processJson) {
     deepChildNode(props.processJson, list)
   }
-
-  console.log(list, 'list')
 
   return list
 })
@@ -332,6 +336,16 @@ const getColor = (nodeStatus: ProcessStatus | undefined) => {
     max-height: 300px;
     overflow-y: auto;
     padding: 10px;
+
+    &::-webkit-scrollbar {
+      width: 8px !important;
+      height: 8px !important;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background: var(--form-border) !important;
+      border-radius: 8px;
+    }
   }
 
   .timeline-padding {

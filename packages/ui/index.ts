@@ -66,6 +66,7 @@ import WebSocket from './components/WebSocket/index.vue'
 import UploadImage from './components/Upload/UploadImage.vue'
 import ApprovalItem from './components/Form/ApprovalItem.vue'
 import LowCodeExamineProcess from './components/ExamineProcess/LowCodeExamineProcess.vue'
+import LowCodeExamine from './components/ExamineProcess/LowCodeExamine.vue'
 
 export {
   VxeTableSearch,
@@ -132,6 +133,7 @@ export {
   UploadImage,
   ApprovalItem,
   LowCodeExamineProcess,
+  LowCodeExamine,
 }
 
 // 导出组件类型
@@ -199,6 +201,7 @@ export type MAudioPlayerInstance = InstanceType<typeof AudioPlayer>
 export type MUploadImageInstance = InstanceType<typeof UploadImage>
 export type MApprovalItemInstance = InstanceType<typeof ApprovalItem>
 export type MLowCodeExamineProcessInstance = InstanceType<typeof LowCodeExamineProcess>
+export type MLowCodeExamineInstance = InstanceType<typeof LowCodeExamine>
 /**
  * 全局注册组件
  * 其他项目的mian.ts引入：

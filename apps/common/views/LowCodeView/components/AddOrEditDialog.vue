@@ -215,16 +215,38 @@ const isEdit = computed(() => {
   return form.value.id
 })
 
+const userItemMap = ref<{ [key: string]: any[] }>({})
+const setUserItemMap = () => {
+  userItemMap.value = {}
+  const deepNodeData = (data: any) => {
+    if (!data) return
+
+    if (data.userItem) {
+      userItemMap.value[data.nodeId] = data.userItem
+    }
+
+    if (data.childNode) {
+      deepNodeData(data.childNode)
+    }
+  }
+
+  deepNodeData(_processJson.value)
+}
+
 // 使用 ref 和 watchEffect 来确保响应式更新
 const _processJson = ref<any>({})
 
 const updateProcessJson = () => {
-  if (!lowCodeStore.processDetail?.processJson) return
+  if (!lowCodeStore.processDetail?.processJson) {
+    return
+  }
 
   const currentFormData = form.value
 
   // 定义内部的路由节点检查函数
   const checkRouteNode = (data: any[][]): boolean => {
+    console.log(data, 'checkRouteNode data')
+
     return data.some((item: any) => {
       if (Array.isArray(item)) {
         return item.some((i: any) => {
@@ -241,6 +263,9 @@ const updateProcessJson = () => {
             case LogicOperatorEnum.le:
               return currentFormData[i.key] <= i.value
 
+            case LogicOperatorEnum.gt:
+              return currentFormData[i.key] > i.value
+
             default:
               break
           }
@@ -250,14 +275,97 @@ const updateProcessJson = () => {
     })
   }
 
+  // 生成已选节点的用户对象
+  setUserItemMap()
+
+  const getUserID = (data: any[]) => {
+    if (!Array.isArray(data)) {
+      return []
+    }
+
+    return data
+      .map((item: any) => item.value || item.userId || item.id)
+      .filter((i) => i)
+  }
+
+  const dataToUserItem = (data: any) => {
+    if (!userItemMap.value[data.nodeId]) {
+      if (data.value) {
+        return data.value.map((item: any) => lowCodeStore.userMap[item])
+      }
+      return []
+    }
+
+    if (userItemMap.value[data.nodeId]) {
+      return userItemMap.value[data.nodeId]
+    }
+
+    return []
+  }
+
+  const getValue = (data: any) => {
+    if (userItemMap.value[data.nodeId]) {
+      return getUserID(userItemMap.value[data.nodeId]) || []
+    }
+
+    return data.value || []
+  }
+
   const processData = cloneDeep(lowCodeStore.processDetail.processJson)
   const deepData = (data: any, newData: any) => {
+    if (!data) {
+      return
+    }
     // 直接修改传入对象的属性
-    if (data) {
+    if (data && data.type != 'route') {
       Object.assign(newData, {
         ...data,
+        userItem: dataToUserItem(data),
+        value: getValue(data),
         childNode: data.childNode ? {} : null,
       })
+    }
+
+    // 判断是否是条件节点
+    if (data.type == 'route') {
+      // 条件打断标记
+      let flag = false
+
+      data.conditionNodes.forEach((cItem: any) => {
+        if (Array.isArray(cItem.properties.conditions)) {
+          if (checkRouteNode(cItem.properties.conditions)) {
+            // 校验通过
+            debugger
+            flag = true
+            Object.assign(newData, {
+              ...cItem.childNode,
+              route: data,
+              routeNode: cItem,
+              childNode: cItem.childNode.childNode ? {} : null,
+            })
+
+            if (cItem.childNode.childNode) {
+              deepData(cItem.childNode.childNode, cItem.childNode.childNode)
+            }
+          }
+
+          if (!flag && cItem.isdefault) {
+            // 直接修改传入对象的属性
+            Object.assign(newData, {
+              ...cItem.childNode,
+              route: data,
+              routeNode: cItem,
+              childNode: cItem.childNode.childNode ? {} : null,
+            })
+
+            if (cItem.childNode.childNode) {
+              deepData(cItem.childNode.childNode, cItem.childNode.childNode)
+            }
+          }
+        }
+      })
+
+      return newData
     }
 
     if (data.childNode && data.childNode.type) {
@@ -272,13 +380,42 @@ const updateProcessJson = () => {
               flag = true
               Object.assign(newData, {
                 ...newData,
+                userItem: dataToUserItem(data),
+
+                value: getValue(data),
                 childNode: {
                   ...cItem.childNode,
-                  childNode: data.childNode ? {} : null,
+                  route: data.childNode,
+                  routeNode: cItem,
+                  childNode: null,
                 },
               })
+
+              let deepNode: any = null
+
+              // 判断条件节点下是否还有节点
+              if (cItem.childNode.childNode) {
+                deepNode = deepData(
+                  cItem.childNode.childNode,
+                  newData.childNode.childNode
+                )
+              }
+
               if (data.childNode) {
-                deepData(data.childNode.childNode, newData.childNode.childNode)
+                // 使用递归回来的数据
+                if (deepNode) {
+                  Object.assign(deepNode, {
+                    ...deepNode,
+                    childNode: {},
+                  })
+                  deepData(data.childNode.childNode, deepNode.childNode)
+                } else {
+                  // 使用直接数据
+                  deepData(
+                    data.childNode.childNode,
+                    newData.childNode.childNode
+                  )
+                }
               }
             }
 
@@ -286,11 +423,18 @@ const updateProcessJson = () => {
               // 直接修改传入对象的属性
               Object.assign(newData, {
                 ...newData,
-                childNode: {},
+                userItem: dataToUserItem(data),
+                value: getValue(data),
+                childNode: {
+                  ...cItem.childNode,
+                  route: data.childNode,
+                  routeNode: cItem,
+                  childNode: null,
+                },
               })
 
               if (data.childNode) {
-                deepData(data.childNode.childNode, newData.childNode)
+                deepData(data.childNode.childNode, newData.childNode.childNode)
               }
             }
           }
@@ -303,8 +447,12 @@ const updateProcessJson = () => {
   _processJson.value = {
     childNode: {},
   }
+
   deepData(processData, _processJson.value.childNode)
   _processJson.value = _processJson.value.childNode
+
+  // 使用完成后清空用户对象映射
+  userItemMap.value = {}
   console.log('流程数据更新完成:', _processJson.value)
 }
 
@@ -653,13 +801,28 @@ const handleChangeTableData = (data: any) => {
   subTableData.value[data.tableName] = data.tableData
 }
 
-const addFormData = async (obj: any) => {
+const addFormData = async (obj: any, processNodeConfig: any) => {
   const queryData: any = {}
   if (Object.keys(obj).length > 0) {
     queryData.mainData = obj
   }
   if (Object.keys(subTableData.value).length > 0) {
-    queryData.subDataList = subTableData.value
+    const result: { [key: string]: any[] } = {}
+
+    Object.keys(subTableData.value).forEach((key: any) => {
+      result[key] = subTableData.value[key].map((item: any) => {
+        if (item._id) {
+          delete item._id
+        }
+        return item
+      })
+    })
+
+    queryData.subDataList = result
+  }
+
+  if (processNodeConfig) {
+    queryData.processNodeConfigList = processNodeConfig
   }
 
   const res = await lowCodeAPI.insertFormData(
@@ -674,13 +837,28 @@ const addFormData = async (obj: any) => {
   }
 }
 
-const updateFormData = async (obj: any) => {
+const updateFormData = async (obj: any, processNodeConfig: any) => {
   const queryData: any = {}
   if (Object.keys(obj).length > 0) {
     queryData.mainData = obj
   }
   if (Object.keys(subTableData.value).length > 0) {
-    queryData.subDataList = subTableData.value
+    const result: { [key: string]: any[] } = {}
+
+    Object.keys(subTableData.value).forEach((key: any) => {
+      result[key] = subTableData.value[key].map((item: any) => {
+        if (item._id) {
+          delete item._id
+        }
+        return item
+      })
+    })
+
+    queryData.subDataList = result
+  }
+
+  if (processNodeConfig) {
+    queryData.processNodeConfigList = processNodeConfig
   }
 
   const res = await lowCodeAPI.updateFormData(
@@ -725,6 +903,7 @@ const handleSubmit = async () => {
         }
 
         lowCodeExamineProcessVisible.value = true
+        console.log(_processJson.value, '_processJson')
       } else {
         console.log('表单验证失败')
       }
@@ -775,18 +954,24 @@ const submitConfirm = async () => {
       }
     }
 
-    processToData(processJson.value)
+    console.log(_processJson.value, '_processJson.value')
+    const result = processToData(_processJson.value)
+    console.log(result, 'result')
 
     if (form.value.id) {
-      await updateFormData({
-        ...obj,
-        processNodeConfig: _processJson.value,
-      })
+      await updateFormData(
+        {
+          ...obj,
+        },
+        result
+      )
     } else {
-      await addFormData({
-        ...obj,
-        processNodeConfig: _processJson.value,
-      })
+      await addFormData(
+        {
+          ...obj,
+        },
+        result
+      )
     }
   } catch (error) {
     console.log('表单保存失败:', error)

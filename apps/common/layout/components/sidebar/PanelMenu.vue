@@ -73,12 +73,23 @@ const handleCollapse = (data: AuthMenuItem) => {
 }
 
 const menu = computed(() =>
-  appStore.menus.filter((item) => {
-    return (
-      item.systemType === route.meta?.systemType &&
-      item.resources.find((e: Resource) => !e.pubFlag)
-    )
-  })
+  appStore.menus
+    .filter((item) => {
+      return (
+        item.systemType === route.meta?.systemType &&
+        item.resources.find((e: Resource) => !e.pubFlag)
+      )
+    })
+    .map((item) => {
+      // 兼容 - 低代码平台中只有一个页面展示页面名称
+      if (item.systemIdentityType) {
+        if (item.resources.length == 1) {
+          item.name = item.resources[0].name
+          return item
+        }
+      }
+      return item
+    })
 )
 
 const setCurrent = (parent: AuthMenuItem, child: Resource, isJump: boolean) => {

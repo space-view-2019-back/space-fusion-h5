@@ -458,7 +458,7 @@ export const useTable = () => {
       {
         field: 'operate',
         title: '操作',
-        width: 160,
+        width: 260,
         align: 'center' as const,
         fixed: 'right',
         showOverflow: true,
@@ -785,6 +785,8 @@ export const useTable = () => {
     })
   }
 
+  const getApproval = async (row: any, fun: (data: any) => void) => {}
+
   return {
     createTable,
     getTableData,
@@ -794,19 +796,156 @@ export const useTable = () => {
     tableLoading,
     searchForm,
     advancedConditions,
+    getApproval,
   }
 }
 
+/**
+ * 节点属性（显式结构化）
+ *
+ * DingTalkProcessNodeSubmitPropertiesDTO
+ */
+export interface DingTalkProcessNodeSubmitPropertiesDTO {
+  /**
+   * 审批方式与类型
+   */
+  actType?: ActType
+  /**
+   * MANUAL/AUTO_AGREE/AUTO_REFUSE
+   */
+  approvalType?: ApprovalType
+  /**
+   * 审批人/角色配置
+   */
+  commonApprover?: CommonApprover
+  /**
+   * 当 commonApprover = ROLE 时使用
+   */
+  roleList?: string[]
+  /**
+   * 当 commonApprover = SPECIFIED_MEMBER 时使用
+   */
+  userList?: string[]
+  [property: string]: any
+}
+
+/**
+ * 审批方式与类型
+ */
+export enum ActType {
+  And = 'AND',
+  Default = 'DEFAULT',
+  Or = 'OR',
+}
+
+/**
+ * MANUAL/AUTO_AGREE/AUTO_REFUSE
+ */
+export enum ApprovalType {
+  AutoAgree = 'AUTO_AGREE',
+  AutoRefuse = 'AUTO_REFUSE',
+  Manual = 'MANUAL',
+}
+
+/**
+ * 审批人/角色配置
+ */
+export enum CommonApprover {
+  Role = 'ROLE',
+  Self = 'SELF',
+  SpecifiedMember = 'SPECIFIED_MEMBER',
+}
+
+/**
+ * 基础信息
+ */
+export enum Type {
+  Start = 'START', // 开始节点
+  Approver = 'APPROVER', // 审批节点
+  Audit = 'AUDIT', // 办理节点
+  Condition = 'CONDITION', // 条件节点
+  Notifier = 'NOTIFIER', // 抄送节点
+  Route = 'ROUTE', // 路由节点
+}
+
+/**
+ * 钉钉流程节点配置（启动审批流程时使用）
+ * 用于指定审批流程的节点配置，包括审批人、条件等
+ * 当提供此配置时，系统会根据配置启动对应的审批流程
+ *
+ * DingTalkProcessNodeSubmitDTO
+ *
+ * 子节点（提交不传条件分支，条件在流程配置阶段已固定）
+ */
+export interface DingTalkProcessNodeSubmitDTO {
+  /**
+   * 子节点（提交不传条件分支，条件在流程配置阶段已固定）
+   */
+  name?: string
+  nodeId?: string
+  prevId?: string
+  /**
+   * 节点属性（显式结构化）
+   */
+  properties?: DingTalkProcessNodeSubmitPropertiesDTO
+  /**
+   * 基础信息
+   */
+  type?: Type
+  [property: string]: any
+}
+
 export const processToData = (data: processJson) => {
-  const result = []
-  const deepData = (data: processJson) => {
+  let result: DingTalkProcessNodeSubmitDTO[] = []
+  const deepData = (_data: processJson) => {
+    console.log(_data.childNode, '--_data.childNode---')
+
+    // @ts-ignore
+    if (_data.routeNode) {
+      // @ts-ignore
+      result.push({ ..._data.route })
+      // @ts-ignore
+      result.push({ ..._data.routeNode })
+    }
+
     result.push({
-      approvalType: 'user',
-      actType: 'default',
-      userIds: []
+      name: _data.name,
+      nodeId: _data.nodeId,
+      type: _data.type as Type,
+      prevId: _data.prevId,
+      properties: {
+        ..._data.properties,
+        userList: _data.userItem
+          ? _data.userItem.map((item: any) => item.value)
+          : [],
+      },
     })
+
+    if (_data.childNode) {
+      deepData(_data.childNode)
+    }
   }
 
+  result.push({
+    name: data.name,
+    nodeId: data.nodeId,
+    type: data.type as Type,
+    properties: {
+      userList: data.userItem.map((item: any) => item.value),
+    },
+  })
 
-  deepData(data)
+  // @ts-ignore
+  if (data && data.routeNode) {
+    // @ts-ignore
+    result.push({ ...data.route })
+    // @ts-ignore
+    result.push({ ...data.routeNode })
+  }
+
+  if (data.childNode) {
+    deepData(data.childNode)
+  }
+
+  return result
 }

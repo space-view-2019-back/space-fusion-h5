@@ -7,10 +7,34 @@ export const showSearchType = [
   'datePicker',
 ]
 
+
+export enum LowCodeAgreeStatus {
+  APPROVE = 4, // 同意
+  REJECT = 3, // 拒绝
+  CANCEL = 'CANCEL', // 撤销
+  ROLLBACK = 'ROLLBACK', // 回退
+  SUSPEND = 'SUSPEND', // 暂停
+  RESUME = 'RESUME', // 恢复
+  TERMINATE = 'TERMINATE', // 终止
+}
+
+
+export enum LowCodeProcessType {
+  APPROVED = 'APPROVED', // 同意
+  REJECTED = 'REJECTED', // 拒绝
+  PENDING = 'PENDING', // 进行中
+  ROLLBACK = 'ROLLBACK', // 回退
+  AUTO_APPROVED = 'AUTO_APPROVED', // 自动同意
+  AUTO_REJECTED = 'AUTO_REJECTED', // 自动拒绝
+  AUTO_ROLLBACK = 'AUTO_ROLLBACK', // 自动回退
+}
+
 export const ProcessTypeEnum = {
   START: 'start',
   SELF: 'self',
   ROUTE: 'route',
+  APPROVER: 'approver',
+  NOTIFIER: "notifier",
 }
 
 //  "logic": "eq",        // 等于

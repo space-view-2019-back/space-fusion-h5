@@ -1,6 +1,6 @@
 import { FrontendFormConfig } from '../../types/low-code'
 import axios from '../../utils/request'
-import { processJson } from './types'
+import { ApplyNodeApi } from './types'
 
 const baseUrl = '/code-wave-form'
 export default class lowCodeAPI {
@@ -154,5 +154,37 @@ export default class lowCodeAPI {
       `${baseUrl}/process/version/latest-published-by-business?busId=${busId}&busType=0`,
       {}
     )
+  }
+
+  static getProcessDetailByDataId(
+    id: string | number,
+    type: 'row' | 'approval'
+  ) {
+    const data: any = {}
+    if (type === 'row') {
+      data.refId = id
+    } else {
+      data.approvalRecordId = id
+    }
+
+    return axios.postJson<any>(`${baseUrl}/process/approval/detail`, data)
+  }
+
+  static getProcessDetailByDataIdV2(
+    id: string | number,
+    type: 'row' | 'approval'
+  ) {
+    let data: string = ''
+    if (type === 'row') {
+      data = `refId=${id}`
+    } else {
+      data = `dataId=${id}`
+    }
+
+    return axios.postJson<any>(`${baseUrl}/wave-process/detail?${data}`, {})
+  }
+
+  static processDetailOperate(data: ApplyNodeApi) {
+    return axios.postJson<any>(`${baseUrl}/wave-process/applyNode`, data)
   }
 }
