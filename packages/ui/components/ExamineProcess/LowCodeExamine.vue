@@ -170,40 +170,43 @@
                     <div class="multi-user-name">
                       {{ user.nickname || user.label }}
 
-                      <span class="handleTime" v-if="user.handleTime">
+                      <!-- <span class="handleTime" v-if="user.handleTime">
                         {{ user.handleTime }}
-                      </span>
+                      </span> -->
                     </div>
                     <div class="multi-user-node">
                       {{ user.nodeName }}
                     </div>
                     <div
-                      class="multi-user-status"
+                      class="multi-user-status agreed"
                       v-if="
                         (user.nodeStatus === ProcessStatus.COMPLETED &&
                           item.nodeStatus != ProcessStatus.COMPLETED) ||
                         user.nodeStatus == ProcessStatus.COMPLETED
                       "
                     >
+                      <div class="processing-indicator"></div>
                       <span class="status-agreed">已同意</span>
                       <span v-if="user.description">
                         ({{ user.description }})
                       </span>
                     </div>
                     <div
-                      class="multi-user-status"
+                      class="multi-user-status rejected"
                       v-if="
                         (user.nodeStatus === ProcessStatus.REJECTED &&
                           item.nodeStatus != ProcessStatus.COMPLETED) ||
                         user.nodeStatus == ProcessStatus.REJECTED
                       "
                     >
+                      <div class="processing-indicator"></div>
                       <span class="status-rejected">已拒绝</span>
                       <span v-if="user.description">
                         ({{ user.description }})
                       </span>
                     </div>
                     <div
+                      class="multi-user-status processing"
                       v-if="
                         user.nodeStatus === ProcessStatus.IN_PROGRESS &&
                         item.nodeStatus != ProcessStatus.COMPLETED &&
@@ -246,7 +249,7 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, watch, onMounted } from 'vue'
+import { onMounted, ref, watch } from 'vue'
 
 import { ElMessage } from 'element-plus'
 
@@ -444,6 +447,35 @@ onMounted(() => {
   .multi-user-status {
     font-size: 12px;
     color: var(--text-placeholder);
+    text-align: center;
+
+    &.agreed {
+      .status-agreed {
+        margin-right: 0 !important;
+      }
+      .processing-indicator {
+        background-color: #67c23a;
+      }
+    }
+    &.rejected {
+      .status-agreed {
+        margin-right: 0 !important;
+      }
+      .processing-indicator {
+        background-color: #f56c6c;
+      }
+    }
+
+    &.processing {
+      .status-agreed {
+        margin-right: 0 !important;
+      }
+      .dd-button-container {
+        button {
+          margin-left: 0 !important;
+        }
+      }
+    }
   }
 
   .processing-indicator {

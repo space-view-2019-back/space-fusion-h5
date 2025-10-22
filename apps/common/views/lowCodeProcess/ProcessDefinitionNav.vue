@@ -140,6 +140,13 @@ const deepCheck = (data: any) => {
     data.type == ProcessTypeEnum.NOTIFIER
   ) {
     if (data.properties) {
+      if (data.properties.commonApprover == ProcessTypeEnum.SELF) {
+        if (data.childNode) {
+          return deepCheck(data.childNode)
+        }
+        return
+      }
+
       // 必须是数组
       if (
         !Array.isArray(data.properties?.userList) &&
@@ -189,6 +196,11 @@ const publishLoading = ref(false)
 const handlePublish = async () => {
   try {
     errorList.value = []
+    console.log(
+      processDefinition.value.processJson,
+      'processDefinition.value.processJson'
+    )
+
     deepCheck(processDefinition.value.processJson)
 
     if (errorList.value.length) {

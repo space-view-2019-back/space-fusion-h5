@@ -14,7 +14,7 @@
       <template #right-header>
         <div class="flex-1">
           <div class="text-xl font-bold text-(--text-primary)">
-            {{ form.id ? '编辑' : '新增' }}
+            {{ form.id ? '详情' : '新增' }}
             {{ lowCodeStore.formDetail?.formName }}
           </div>
         </div>
@@ -146,7 +146,12 @@
           <div></div>
           <div>
             <Button @click="_visible = false" size="small">关闭</Button>
-            <Button type="primary" @click="handleSubmit" size="small">
+            <Button
+              type="primary"
+              @click="handleSubmit"
+              size="small"
+              v-if="!form.id"
+            >
               保存
             </Button>
           </div>
@@ -387,7 +392,10 @@ const updateProcessJson = () => {
                   ...cItem.childNode,
                   route: data.childNode,
                   routeNode: cItem,
-                  childNode: null,
+                  childNode:
+                    data.childNode.childNode || cItem.childNode.childNode
+                      ? {}
+                      : null,
                 },
               })
 
@@ -429,7 +437,10 @@ const updateProcessJson = () => {
                   ...cItem.childNode,
                   route: data.childNode,
                   routeNode: cItem,
-                  childNode: null,
+                  childNode:
+                    data.childNode.childNode || cItem.childNode.childNode
+                      ? {}
+                      : null,
                 },
               })
 

@@ -336,7 +336,8 @@
       </div>
       <template #footer>
         <div>
-          <Button @click="handleSaveForm">保存</Button>
+          <Button @click="saveDialogVisible = false">取消</Button>
+          <Button @click="handleSaveForm" type="primary">保存</Button>
         </div>
       </template>
     </Dialog>

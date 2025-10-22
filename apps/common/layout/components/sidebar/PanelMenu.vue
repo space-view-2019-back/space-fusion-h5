@@ -75,6 +75,10 @@ const handleCollapse = (data: AuthMenuItem) => {
 const menu = computed(() =>
   appStore.menus
     .filter((item) => {
+      if (item.systemIdentityType) {
+        return item.resources.length
+      }
+
       return (
         item.systemType === route.meta?.systemType &&
         item.resources.find((e: Resource) => !e.pubFlag)

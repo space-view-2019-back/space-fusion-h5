@@ -81,13 +81,13 @@
                     :title="item.label"
                   />
 
-                  <!-- <SubTable
+                  <SubTable
                     ref="subTableRefs"
                     v-if="item.controlType == 'TABLE'"
                     :config="item"
                     :subDataList="subDataList"
-                    @change-table-data="handleChangeTableData"
-                  /> -->
+                    :disabled="true"
+                  />
                 </div>
               </template>
 
@@ -105,7 +105,7 @@
             :templateList="detailsData.submitProcessNodeInfo"
             :processInfo="detailsData.submitProcessNodeInfo"
             :userStore="userStore"
-            :sendDingApi="sendDingApi"
+            :sendDingApi="lowCodeAPI.sendDingApi"
             class="dialog-examine-process"
           />
         </div>
@@ -227,8 +227,6 @@ import { computed, defineExpose, onMounted, reactive, ref } from 'vue'
 
 import { ElMessage } from 'element-plus'
 
-import { sendDingApi } from '@oa/api/space-cloud-office-platform/documentManage'
-
 import {
   ApprovalItem,
   BaseDialog,
@@ -246,6 +244,7 @@ import { useAppStore } from '../../../store'
 import { useLowCode } from '../../../store/modules/lowCode'
 import { useUserStore } from '../../../store/modules/user'
 import { LowCodeAgreeStatus, LowCodeProcessType } from '../config'
+import SubTable from './SubTable.vue'
 
 const appStore = useAppStore()
 const lowCodeStore = useLowCode()
@@ -259,6 +258,7 @@ const drawerVisible = ref(false)
 const detailsData = ref<any>({})
 
 const formData = ref<any>({})
+const subDataList = ref<any>({})
 
 const agreeType = ref(LowCodeAgreeStatus.APPROVE)
 const approvalRemark = ref('')
@@ -269,8 +269,13 @@ const { height } = useElementSize(formContainer)
 
 const getFormConfig = (data: any) => {
   if (data) {
+    console.log(data, '-------data-datadata-----')
+
     if (data.mainData) {
       formData.value = data.mainData
+    }
+    if (data.subDataList) {
+      subDataList.value = data.subDataList
     }
     if (data.formMetadata && data.formMetadata.formConfig) {
       const formConfig = JSON.parse(data.formMetadata.formConfig)
@@ -388,7 +393,7 @@ const handleSubmitApproval = async () => {
   if (res.status) {
     ElMessage.success('审批成功')
     getApproval({
-      id: currentRow.value.id,
+      id: currentRow.value.mainData.id || currentRow.value.id,
     })
     emit('refresh')
     drawerVisible.value = false
@@ -400,7 +405,10 @@ const currentApplyNodeId = ref()
 const currentRow = ref()
 const getApproval = async (row: any) => {
   currentRow.value = row
-  const res = await lowCodeAPI.getProcessDetailByDataIdV2(row.id, 'row')
+  const res = await lowCodeAPI.getProcessDetailByDataIdV2(
+    row.mainData.id || row.id,
+    'row'
+  )
   if (res.status) {
     open(res.info)
   }

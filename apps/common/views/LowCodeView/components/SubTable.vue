@@ -21,6 +21,7 @@
           <Input
             v-model="row[column.field]"
             placeholder="请输入"
+            :disabled="disabled"
             v-if="!appStore.isMobile"
           />
 
@@ -36,6 +37,7 @@
             :teleported="true"
             popper-class="sub-table-select-popper"
             :options="column.params.props.options"
+            :disabled="disabled"
             v-if="!appStore.isMobile"
           ></SelectV2>
           <div v-else>
@@ -56,6 +58,7 @@
               column.params.decimalPlaces && Number(column.params.decimalPlaces)
             "
             placeholder="请输入"
+            :disabled="disabled"
             v-if="!appStore.isMobile"
           />
           <div v-else>{{ row[column.field] || '-' }}</div>
@@ -71,7 +74,7 @@
             :placeholder="column.params.label"
             :userDialogTitle="column.params.label"
             :inputFullWidth="true"
-            :disabled="appStore.isMobile"
+            :disabled="appStore.isMobile || disabled"
             v-if="!appStore.isMobile"
           />
           <div v-else>{{ row[column.field] || '-' }}</div>
@@ -84,7 +87,7 @@
             v-model="row[column.field]"
             :placeholder="column.params.label"
             v-bind="column.params.props"
-            :disabled="appStore.isMobile"
+            :disabled="appStore.isMobile || disabled"
             v-if="!appStore.isMobile"
           />
           <div v-else>{{ row[column.field] || '-' }}</div>
@@ -102,7 +105,7 @@
         </div>
       </template>
     </vxe-grid>
-    <div class="sub-table-footer">
+    <div class="sub-table-footer" v-if="!props.disabled">
       <button @click="addRow" class="add-row-btn">
         <svg-icon icon-class="plus" size="14px" />
         添加行
@@ -156,6 +159,7 @@
                   :input-full-width="true"
                   :system-id="appStore.systemId"
                   :userDialogTitle="item.placeholder"
+                  :disabled="disabled"
                 />
               </div>
             </template>
@@ -201,6 +205,7 @@ import { useAppStore } from '../../../store/modules/app'
 const props = defineProps<{
   config: any
   subDataList: any
+  disabled?: boolean
 }>()
 
 const lowCodeStore = useLowCode()
@@ -272,9 +277,11 @@ watch(
   [() => props.config],
   () => {
     generateBaseData()
-    tableData.value = props.subDataList[props.config.tableConfig.tableName] || [
-      cloneDeep(baseData.value) || {},
-    ]
+    if (props.subDataList) {
+      tableData.value = props.subDataList[
+        props.config.tableConfig.tableName
+      ] || [cloneDeep(baseData.value) || {}]
+    }
   },
   {
     deep: true,
@@ -343,7 +350,7 @@ const getMinWidth = (controlConfig: any) => {
 
 // 根据 controls 生成表格列配置
 const tableColumns = computed(() => {
-  return [
+  const columns = [
     {
       field: '_seq',
       title: '序号',
@@ -376,6 +383,12 @@ const tableColumns = computed(() => {
       slots: { default: 'operate' },
     },
   ]
+
+  if (props.disabled) {
+    return columns.filter((item: any) => item.field !== 'operate')
+  }
+  return columns
+
 })
 
 // 生成随机数value

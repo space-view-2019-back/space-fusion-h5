@@ -187,4 +187,8 @@ export default class lowCodeAPI {
   static processDetailOperate(data: ApplyNodeApi) {
     return axios.postJson<any>(`${baseUrl}/wave-process/applyNode`, data)
   }
+
+  static sendDingApi(nodeId: string | number) {
+    return axios.postJson<any>(`${baseUrl}/wave-process/urgeNode?nodeId=${nodeId}`, {})
+  }
 }

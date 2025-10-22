@@ -66,6 +66,7 @@
           ]"
           label-position="top"
           :inputFullWidth="true"
+          @change="handleFormAdminTypeChange"
         />
 
         <CustomFormItem
@@ -157,7 +158,7 @@ if (!props.formInfo) {
 
 const handleFormAdminTypeChange = (value: any) => {
   const formContent = document.getElementById('form-content')
-  if (formContent && (value === '2' || value === '2')) {
+  if (formContent ) {
     setTimeout(() => {
       formContent.scrollTo({
         top: formContent.scrollHeight,
@@ -218,8 +219,41 @@ defineExpose({
 
   .form-content {
     padding-bottom: 20px;
+    padding-right: 10px;
     height: 60vh;
     overflow-y: auto;
+    overflow-x: hidden;
+
+    scrollbar-width: thin;
+    scrollbar-color: var(--fill-darker) var(--fill-light);
+
+    &::-webkit-scrollbar {
+      width: 8px !important;
+      height: 8px !important;
+    }
+
+    &::-webkit-scrollbar-track {
+      background: var(--fill-light) !important;
+      border-radius: 4px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background: linear-gradient(
+        135deg,
+        var(--fill-darker) 0%,
+        var(--border-dark) 100%
+      ) !important;
+      border-radius: 4px;
+      transition: background 0.3s ease;
+
+      &:hover {
+        background: linear-gradient(
+          135deg,
+          var(--text-regular) 0%,
+          var(--fill-darker) 100%
+        ) !important;
+      }
+    }
   }
 }
 
