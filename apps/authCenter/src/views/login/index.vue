@@ -4,7 +4,7 @@
     id="login-container"
     :class="[position === 'right' ? '' : 'flex-row-reverse']"
   >
-    <div class="login-background2 absolute top-0 left-0 size-full"></div>
+    <div id="box" class="absolute top-0 left-0 size-full"></div>
     <img
       :src="isDark ? logoUrl : logoDarkUrl"
       alt="千星视界"
@@ -29,22 +29,11 @@
           <svg-icon icon-class="layout" size="20" />
         </Button>
       </div>
-      <!-- 背景色切换按钮 -->
-      <!-- <el-color-picker
-        v-model="colorPickerValue"
-        :show-alpha="false"
-        @active-change="handleColorChange"
-      /> -->
       <Button id="themeButton" class="text-button" @click="changeTheme">
         <svg-icon :icon-class="isDark ? 'moon' : 'sun'" size="18" />
       </Button>
-      <!-- 性能模式切换按钮 -->
-      <!-- <Tooltip :content="`当前: ${performanceMode}模式`" placement="bottom">
-        <Button class="text-button" @click="togglePerformanceMode">
-          <svg-icon icon-class="cpu" size="16" />
-        </Button>
-      </Tooltip> -->
     </div>
+
     <!-- 简化版移动端主题切换按钮 -->
     <div
       v-if="isMobile"
@@ -57,26 +46,18 @@
     <!-- 左侧 -->
     <div
       v-if="!isMobile"
-      class="animate-float relative hidden flex-col items-center justify-center overflow-hidden bg-left lg:flex lg:flex-1"
+      class="animate-float relative hidden flex-col items-center justify-center overflow-hidden lg:flex lg:flex-1"
     >
-      <div class="login-background1 absolute top-0 left-0 size-full"></div>
-      <div class="login-background absolute top-0 left-0 size-full"></div>
-      <div class="animate__animated animate__fadeInLeft animate__faster">
-        <!-- <img
-          :src="workstation"
-          alt="工作站"
-          class="animate-float h-[256px] w-[256px]"
-        /> -->
+      <div class="animate__animated animate__fadeInLeft animate__faster"></div>
+      <div
+        class="animate__animated animate__fadeInLeft animate__faster mt-8 text-4xl font-bold text-(--text-primary) select-none"
+      >
+        "星联融合"商业卫星全链路协同中枢
       </div>
       <div
-        class="animate__animated animate__fadeInLeft animate__faster mt-8 text-3xl text-(--text-primary) select-none"
+        class="animate__animated animate__fadeInLeft animate__faster mt-6 text-base text-(--text-primary) select-none"
       >
-        "星联融合"商业卫星全链协同中枢
-      </div>
-      <div
-        class="animate__animated animate__fadeInLeft animate__faster mt-6 text-sm text-(--text-primary) select-none"
-      >
-        智造·运管·服务 全流程一站式解决方案
+        办公·智造·运管·服务 全流程一站式解决方案
       </div>
     </div>
     <!-- 右侧 -->
@@ -94,7 +75,7 @@
           class="inline-flex h-[73px] flex-col items-start justify-start gap-1.5 select-none"
         >
           <div
-            class="self-stretch text-(--text-primary)"
+            class="self-stretch font-bold text-(--text-primary)"
             :class="{
               'text-4xl': !isMobile,
               'text-lg': isMobile,
@@ -102,7 +83,7 @@
           >
             欢迎回来
           </div>
-          <div class="text-sm text-(--text-placeholder)">
+          <div class="text-base text-(--text-primar)">
             请输入手机号码，开启一站式数智化之旅
           </div>
         </div>
@@ -157,8 +138,18 @@
           <div class="h-px flex-1 bg-(--border-dark)"></div>
         </div>
         <div class="mt-4 flex h-8 items-center justify-center gap-1">
-          <Tooltip content="钉钉登录" placement="bottom">
-            <Button class="login-other-button" text @click="getDingLoginUrl">
+          <Tooltip
+            content="钉钉登录"
+            :show-arrow="false"
+            placement="top"
+            :offset="4"
+          >
+            <Button
+              class="login-other-button"
+              text
+              circle
+              @click="getDingLoginUrl"
+            >
               <svg-icon icon-class="ding" size="16" />
             </Button>
           </Tooltip>
@@ -167,7 +158,6 @@
       <div class="text-base text-(--text-regular)">
         Copyright @ 2025 SpaceView
       </div>
-      <!-- <ExampleIcon /> -->
     </div>
   </div>
 </template>
@@ -184,10 +174,7 @@ import {
   onMounted,
   onUnmounted,
   ref,
-  shallowRef,
 } from 'vue'
-
-import { useRoute } from 'vue-router'
 
 import { ElMessage } from 'element-plus'
 
@@ -201,15 +188,18 @@ import {
 } from '@monorepo/utils'
 
 import { getDingLoginUrlApi } from '@/api/sat-basic/ding'
-import { assignListApi, SystemVo } from '@/api/sat-basic/System'
+import { assignListApi } from '@/api/sat-basic/System'
 import { reCaptcha, reCaptchaSmApi } from '@/api/sat-basic/UserModel'
 import logoDarkUrl from '@/assets/images/logo-dark.png'
 import logoUrl from '@/assets/images/logo.png'
 import { ThemeEnum } from '@/enums/ThemeEnum'
 import router from '@/router'
 import { useThemeStore, useUserStore } from '@/store'
+import { BlurGradientBg } from '@/utils/BlurGradientBg.module.js'
 
-import { initThreeScene, ThemeType } from './hooks/index'
+// 颜色配置常量
+const LIGHT_COLORS = ['#FDCFE0', '#FFF8F1', '#CAE8F8', '#92CAF0']
+const DARK_COLORS = ['#000000', '#1B1B1B', '#2A1E36', '#3A2152']
 
 const themeStore = useThemeStore()
 const isDark = computed(() => themeStore.theme === ThemeEnum.DARK)
@@ -223,75 +213,15 @@ const checkIsMobile = () => {
 const changeTheme = () => {
   themeStore.changeTheme(isDark.value ? ThemeEnum.LIGHT : ThemeEnum.DARK)
 
-  // 只在非移动设备上切换Three.js场景的主题
-  if (!isMobile.value) {
-    const newTheme: ThemeType = isDark.value ? 'dark' : 'light'
-    sceneController.value?.changeTheme(newTheme)
+  // 切换 BlurGradientBg 的颜色主题
+  if (colorbg) {
+    const colors = isDark.value ? DARK_COLORS : LIGHT_COLORS
+    colorbg.colors(colors)
   }
 }
 
-/**
- * 初始化三维场景
- */
-// 存储场景控制器
-const sceneController = shallowRef<{
-  cleanup: () => void
-  updateBackgroundColor: (color: number) => void
-  changeTheme: (theme: ThemeType) => void
-  getCurrentTheme: () => ThemeType
-  changePerformanceMode: (mode: 'high' | 'medium' | 'low') => void
-  getCurrentPerformanceMode: () => 'high' | 'medium' | 'low'
-} | null>(null)
-
-// 背景色选项
-// const backgroundColors = [
-//   { label: '蓝色', value: 0x136fd5 },
-//   { label: '红色', value: 0xf02050 },
-//   { label: '黄色', value: 0xf2f111 },
-//   { label: '橙色', value: 0xff6347 },
-//   { label: '绿色', value: 0x008000 },
-//   { label: '紫色', value: 0x800080 },
-//   { label: '黑色', value: 0x000000 },
-//   { label: '白色', value: 0xffffff },
-// ]
-
-// 当前选中的背景色
-// const currentBgColor = ref(backgroundColors[0].value)
-
-// 颜色选择器的值
-// const colorPickerValue = ref(
-//   '#' + currentBgColor.value.toString(16).padStart(6, '0')
-// )
-
-// 处理颜色变化
-// const handleColorChange = (color: string) => {
-//   // 检查颜色格式
-//   if (color.startsWith('rgba') || color.startsWith('rgb')) {
-//     // 处理 rgba 格式
-//     const rgbaValues = color.match(/\d+(\.\d+)?/g)
-//     if (rgbaValues && rgbaValues.length >= 3) {
-//       const r = parseInt(rgbaValues[0])
-//       const g = parseInt(rgbaValues[1])
-//       const b = parseInt(rgbaValues[2])
-//       // 将 RGB 转换为十六进制数值
-//       const numColor = (r << 16) + (g << 8) + b
-//       console.log('RGB 颜色值:', numColor)
-//       changeBackgroundColor(numColor)
-//     }
-//   } else {
-//     // 处理十六进制格式
-//     const hexColor = color.replace('#', '')
-//     const numColor = parseInt(hexColor, 16)
-//     console.log('十六进制颜色值:', numColor)
-//     changeBackgroundColor(numColor)
-//   }
-// }
-
-// 更改背景色
-// const changeBackgroundColor = (color: number) => {
-//   currentBgColor.value = color
-//   sceneController.value?.updateBackgroundColor(color)
-// }
+// BlurGradientBg 实例
+let colorbg: any = null
 
 onMounted(() => {
   // 检测是否为移动设备
@@ -300,25 +230,23 @@ onMounted(() => {
   // 监听窗口大小变化，更新移动设备状态
   window.addEventListener('resize', checkIsMobile)
 
-  // 只在非移动设备上初始化3D场景
-  if (!isMobile.value) {
-    // 初始化场景并保存控制器，使用当前主题状态初始化
-    // const initialTheme: ThemeType = isDark.value ? 'dark' : 'light'
-    // sceneController.value = initThreeScene('login-container', initialTheme)
-    // 初始化性能模式显示文本
-    // updatePerformanceModeText()
-  }
+  // 初始化 BlurGradientBg
+  const initialColors = isDark.value ? DARK_COLORS : LIGHT_COLORS
+  colorbg = new BlurGradientBg({
+    dom: 'box',
+    colors: initialColors,
+    loop: true,
+  })
 
   // 组件卸载时清理资源
   onUnmounted(() => {
     window.removeEventListener('resize', checkIsMobile)
-    sceneController.value?.cleanup()
+    colorbg?.destroy?.()
   })
 
   ddLogin()
 })
 
-const route = useRoute()
 const userStore = useUserStore()
 
 /**
@@ -337,7 +265,7 @@ const changePosition = (val: 'left' | 'right') => {
   }, 0)
 }
 
-const handleFoucus = () => {
+const handleFocus = () => {
   const inputParent = document.querySelector('.login-input-otp')
   const input = inputParent?.querySelector('input')
   nextTick(() => {
@@ -401,7 +329,7 @@ const getVerificationByDomainName = async (phone: string) => {
       smsCodeDisabled.value = false
       authCode.value = info
       ElMessage.success('验证码发送成功')
-      handleFoucus()
+      handleFocus()
       isCodeSent.value = true
       startCountdown()
     }
@@ -424,7 +352,7 @@ const getVerificationByIpAddress = async (phone: string) => {
       smsCodeDisabled.value = false
       authCode.value = info
       ElMessage.success('验证码发送成功')
-      handleFoucus()
+      handleFocus()
       isCodeSent.value = true
       startCountdown()
     }
@@ -532,7 +460,7 @@ const login = async () => {
 async function getDingLoginUrl() {
   const { status, info } = await getDingLoginUrlApi()
   if (status) {
-    let url = ''
+    let url: string
     const urlParams = new URLSearchParams(window.location.search)
     const redirectUrl = urlParams.get('redirect')
     const systemId = urlParams.get('systemId')
@@ -542,8 +470,7 @@ async function getDingLoginUrl() {
       url = location.origin + '/#/login?token='
     }
 
-    const href = info + encodeURIComponent(url)
-    window.location.href = href
+    window.location.href = info + encodeURIComponent(url)
   }
 }
 
@@ -580,85 +507,22 @@ async function handleValidSystemId(systemId: string) {
   try {
     const { status, info } = await assignListApi()
     if (status) {
-      const validSystemId = info.find((item) => item.id === systemId)
-      return validSystemId
+      return info.find((item) => item.id === systemId)
     }
   } catch (error) {
     console.error('获取系统列表失败:', error)
     return null
   }
 }
-
-// 性能模式切换
-const performanceMode = ref('标准')
-const togglePerformanceMode = () => {
-  if (!sceneController.value) return
-
-  const currentMode = sceneController.value.getCurrentPerformanceMode()
-  let newMode: 'high' | 'medium' | 'low'
-
-  // 循环切换性能模式
-  switch (currentMode) {
-    case 'high':
-      newMode = 'medium'
-      break
-    case 'medium':
-      newMode = 'low'
-      break
-    case 'low':
-      newMode = 'high'
-      break
-    default:
-      newMode = 'medium'
-  }
-
-  sceneController.value.changePerformanceMode(newMode)
-  updatePerformanceModeText()
-}
-
-// 更新性能模式显示文本
-const updatePerformanceModeText = () => {
-  if (!sceneController.value) return
-
-  const currentMode = sceneController.value.getCurrentPerformanceMode()
-  switch (currentMode) {
-    case 'high':
-      performanceMode.value = '高品质'
-      break
-    case 'medium':
-      performanceMode.value = '标准'
-      break
-    case 'low':
-      performanceMode.value = '性能优先'
-      break
-    default:
-      performanceMode.value = '标准'
-  }
-}
 </script>
 
 <style lang="scss" scoped>
 #login-container {
-  background: linear-gradient(
-    154deg,
-    #07070915 30%,
-    hsl(212deg 100% 45% / 20%) 48%,
-    #07070915 64%
-  );
+  background: none;
 }
-.login-background2 {
-  background-color: var(--bg-page);
+#box {
   z-index: -1;
 }
-// .login-background {
-//   background: linear-gradient(
-//     154deg,
-//     #07070915 30%,
-//     hsl(212deg 100% 45% / 20%) 48%,
-//     #07070915 64%
-//   );
-//   filter: blur(100px);
-// }
 
 .bg-text {
   background: -webkit-linear-gradient(120deg, #bd34fe 30%, #41d1ff);
@@ -706,7 +570,6 @@ const updatePerformanceModeText = () => {
     width: 100%;
     height: 100%;
     background-color: var(--fill-base);
-    backdrop-filter: blur(20px);
     opacity: 0.5;
     z-index: -1;
   }
@@ -731,17 +594,13 @@ const updatePerformanceModeText = () => {
     padding: 8px !important;
     margin: 0 !important;
     color: var(--icon-primary);
-    background: none !important;
-    border: none !important;
   }
 }
 
 // 移动端适配样式
 @media (max-width: 768px) {
   .bg-right {
-    background-color: var(--bg-page);
-    background-size: cover;
-    background-position: center;
+    background: none;
   }
 
   .sms-button {
