@@ -31,6 +31,7 @@ export const PlanStatusEnum = {
   COMPLETED_LATE: 'COMPLETED_LATE', // 逾期完成
   OVERDUE: 'OVERDUE', // 已逾期
   STOP: 'STOP', // 已终止
+  COMPLETE_IN_ADVANCE: 'COMPLETE_IN_ADVANCE', // 提前完成
 }
 
 export const ProcessStatusOptions = [
@@ -279,11 +280,18 @@ export type CompletionFormat = {
   COMPLETED_LATE: '逾期完成'
   OVERDUE: '已逾期'
   STOP: '已终止'
+  COMPLETE_IN_ADVANCE: '提前完成'
 }
 
 export const CompletionFormatTag: {
   [key in keyof CompletionFormat]: {
-    type: 'info' | 'primary' | 'success' | 'warning' | 'danger'
+    type:
+      | 'info'
+      | 'primary'
+      | 'success'
+      | 'warning'
+      | 'danger'
+      | 'complete-in-advance'
     text: string
   }
 } = {
@@ -312,6 +320,10 @@ export const CompletionFormatTag: {
     type: 'info',
     text: '已终止',
   },
+  COMPLETE_IN_ADVANCE: {
+    type: 'complete-in-advance',
+    text: '提前完成',
+  },
 }
 
 export const PlanStatusOptions = [
@@ -338,5 +350,9 @@ export const PlanStatusOptions = [
   {
     label: '逾期完成',
     value: 'COMPLETED_LATE',
+  },
+  {
+    label: '提前完成',
+    value: 'COMPLETE_IN_ADVANCE',
   },
 ]

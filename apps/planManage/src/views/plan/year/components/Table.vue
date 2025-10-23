@@ -163,7 +163,8 @@
               <span
                 v-if="
                   (scope.row.status == 'OVERDUE' ||
-                    scope.row.status == 'COMPLETED_LATE') &&
+                    scope.row.status == 'COMPLETED_LATE' ||
+                    scope.row.status == 'COMPLETE_IN_ADVANCE') &&
                   scope.row.overdueMinute
                 "
               >
@@ -440,7 +441,8 @@ const showInfo = (row: PlanRecord) => {
     disabled:
       row.processStatus == ProcessStatus.IN_PROGRESS ||
       row.status == PlanStatusEnum.COMPLETED_ON_TIME ||
-      row.status == PlanStatusEnum.COMPLETED_LATE,
+      row.status == PlanStatusEnum.COMPLETED_LATE ||
+      row.status == PlanStatusEnum.COMPLETE_IN_ADVANCE,
   })
 }
 
@@ -505,7 +507,8 @@ const isOperateRow = (row: any): boolean => {
   if (
     row.status != PlanStatusEnum.COMPLETED_ON_TIME &&
     row.status != PlanStatusEnum.COMPLETED_LATE &&
-    row.status != PlanStatusEnum.STOP
+    row.status != PlanStatusEnum.STOP &&
+    row.status != PlanStatusEnum.COMPLETE_IN_ADVANCE
   ) {
     if (row.processStatus == ProcessStatus.IN_PROGRESS) {
       return false
