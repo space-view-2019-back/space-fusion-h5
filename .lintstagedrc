@@ -1,10 +1,10 @@
 {
   "*.{js,jsx,ts,tsx,vue}": [
-    "eslint --fix --cache --cache-location .eslintcache",
+    "eslint --fix --cache --cache-location .eslintcache --cache-strategy metadata",
     "prettier --write"
   ],
   "*.{css,scss,less}": [
-    "stylelint --fix --allow-empty-input --cache --cache-location .stylelintcache",
+    "stylelint --fix --allow-empty-input --cache --cache-location .stylelintcache --cache-strategy metadata",
     "prettier --write"
   ]
 }
