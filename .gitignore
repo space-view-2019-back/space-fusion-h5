@@ -36,3 +36,7 @@ dist_*
 # Package manager files
 # pnpm-lock.yaml
 
+# Linter cache files
+.eslintcache
+.stylelintcache
+
