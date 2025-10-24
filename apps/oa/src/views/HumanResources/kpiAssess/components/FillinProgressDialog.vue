@@ -106,13 +106,12 @@
 import { getKpiReportProcessProgressApi } from '@oa/api/kpiInd'
 import { useElementSize } from '@vueuse/core'
 
-import { computed, defineEmits, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 
 import { BaseDialog, Tag } from '@monorepo/ui'
 
 const container = ref<HTMLDivElement>()
 const { height } = useElementSize(container)
-
 const tableData = ref<any[]>([])
 const titleList = ref<any[]>([])
 const loading = ref(false)

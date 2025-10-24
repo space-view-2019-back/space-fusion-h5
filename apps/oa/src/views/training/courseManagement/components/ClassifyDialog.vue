@@ -119,16 +119,14 @@
 <script setup lang="ts">
 import { hasAuth } from '@common/directive/vAuth'
 import { Search } from '@element-plus/icons-vue'
+import { DictTypeEnum } from '@oa/api/exam/types'
 import { useElementSize } from '@vueuse/core'
 
-import { defineProps, withDefaults } from 'vue'
-import { defineEmits, nextTick, onMounted, ref, watch } from 'vue'
+import { nextTick, onMounted, ref, watch } from 'vue'
 
 import { useRoute } from 'vue-router'
 
 import { BaseDialog, Button, Input } from '@monorepo/ui'
-
-import { DictTypeEnum } from '@oa/api/exam/types'
 
 import { useClassifyList } from '../hooks/classify'
 

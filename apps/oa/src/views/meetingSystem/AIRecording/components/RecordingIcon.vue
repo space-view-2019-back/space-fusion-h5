@@ -5,7 +5,7 @@
 <script setup lang="ts">
 import SiriWave from 'siriwave'
 
-import { defineProps, onBeforeUnmount, onMounted, shallowRef, watch } from 'vue'
+import { onBeforeUnmount, onMounted, shallowRef, watch } from 'vue'
 
 const props = defineProps({
   isRecording: {

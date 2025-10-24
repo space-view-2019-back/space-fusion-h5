@@ -110,21 +110,21 @@
 </template>
 
 <script setup lang="ts">
-import { defineEmits, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import {
+  saveOrUpdateUserExtApi,
+  userAwardListPageApi,
+  userCertificateListApi,
+  userContractListApi,
+} from '@oa/api/userProfile'
+import eventbus from '@oa/utils/eventbus'
+
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import { useRoute } from 'vue-router'
 
 import { ElMessage } from 'element-plus'
 
 import { BaseDialog } from '@monorepo/ui'
-
-import { saveOrUpdateUserExtApi } from '@oa/api/userProfile'
-import {
-  userAwardListPageApi,
-  userCertificateListApi,
-  userContractListApi,
-} from '@oa/api/userProfile'
-import eventbus from '@oa/utils/eventbus'
 
 import Base from './UserInfo/Base.vue'
 import Certificate from './UserInfo/Certificate.vue'

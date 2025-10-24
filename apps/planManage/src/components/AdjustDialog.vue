@@ -184,18 +184,21 @@
 </template>
 
 <script setup lang="ts">
-import { planAdjustApi } from '@planManage/api/contract'
-import { getProcessNodeApi } from '@planManage/api/contract'
+import { getProcessNodeApi, planAdjustApi } from '@planManage/api/contract'
 import { GetTemplateConfigRES } from '@planManage/api/contract/types'
 import { NodeType } from '@planManage/enums/index'
-import { useUserStore } from '@planManage/store'
-import { useAppStore, useBaseStore, useThemeStore } from '@planManage/store'
+import {
+  useAppStore,
+  useBaseStore,
+  useThemeStore,
+  useUserStore,
+} from '@planManage/store'
 import eventbus from '@planManage/utils/eventbus'
 
-import { defineEmits, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
-import { ElMessage } from 'element-plus'
 import type { FormInstance } from 'element-plus'
+import { ElMessage } from 'element-plus'
 
 import {
   BaseDialog,

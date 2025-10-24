@@ -250,12 +250,16 @@
 
 <script setup lang="ts">
 import { uploadFileApi } from '@common/api/sat-basic/file'
+import { userAwardSaveApi } from '@oa/api/userProfile'
+import CustomTag from '@oa/components/CustomTag.vue'
+import { useAppStore, useUserStore } from '@oa/store'
+import { useProfileStore } from '@oa/store/modules/profile'
 import dayjs from 'dayjs'
 
-import { computed, defineEmits, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 
-import { ElLoading, ElMessage } from 'element-plus'
 import type { FormInstance } from 'element-plus'
+import { ElLoading, ElMessage } from 'element-plus'
 
 import {
   Button,
@@ -264,12 +268,6 @@ import {
   UploadList,
   UserSelectSearch,
 } from '@monorepo/ui'
-
-import CustomTag from '@oa/components/CustomTag.vue'
-
-import { userAwardSaveApi } from '@oa/api/userProfile'
-import { useAppStore, useUserStore } from '@oa/store'
-import { useProfileStore } from '@oa/store/modules/profile'
 
 const container = ref<HTMLDivElement>()
 

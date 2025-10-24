@@ -16,8 +16,6 @@
 <script lang="ts" setup>
 import { Tag } from 'primevue'
 
-import { computed, defineEmits, ref } from 'vue'
-
 defineProps({
   // 标签显示的值
   value: {

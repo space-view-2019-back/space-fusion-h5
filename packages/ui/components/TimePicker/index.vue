@@ -9,7 +9,7 @@
 </template>
 
 <script setup lang="ts">
-import { defineEmits, onMounted, ref, watch } from 'vue'
+import { watch } from 'vue'
 
 const props = withDefaults(
   defineProps<{

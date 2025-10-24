@@ -179,23 +179,18 @@ import { useAppStore } from '@oa/store'
 import { useKpiIndStore } from '@oa/store/modules/kpiInd'
 import { useElementSize } from '@vueuse/core'
 
-import { defineEmits, defineExpose, defineProps, onMounted, ref } from 'vue'
+import { onMounted, ref } from 'vue'
 
 import type { FormInstance } from 'element-plus'
 import { ElMessage } from 'element-plus'
 
 import {
-  BaseDialog,
   Button,
-  Checkbox,
   CustomFormItem,
   Form,
-  Input,
   InputNumber,
-  Radio,
   Select,
   SelectOption,
-  TimePicker,
   UserSelect,
 } from '@monorepo/ui'
 

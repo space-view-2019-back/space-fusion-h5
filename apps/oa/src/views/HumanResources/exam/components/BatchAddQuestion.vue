@@ -20,13 +20,12 @@
 
 <script setup lang="ts">
 import { Loading } from '@element-plus/icons-vue'
-
-import { defineEmits, ref } from 'vue'
-
-import { Upload } from '@monorepo/ui'
-
 import { uploadExcelApi } from '@oa/api/exam'
 import { QuestionType } from '@oa/views/HumanResources/exam/enum'
+
+import { ref } from 'vue'
+
+import { Upload } from '@monorepo/ui'
 
 const emit = defineEmits(['showLoading', 'showQuestionList'])
 

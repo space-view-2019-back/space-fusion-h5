@@ -319,24 +319,20 @@
 
 <script setup lang="ts">
 import { Close, Download, Loading } from '@element-plus/icons-vue'
+import { downloadRegDatasetFile } from '@oa/api/reg-dataset'
+import Avatar from '@oa/components/Avatar.vue'
+import { useAppStore, useDataBaseStore, useUserStore } from '@oa/store'
+import eventbus from '@oa/utils/eventbus'
 import { marked } from 'marked'
 
-import { computed, defineExpose, nextTick, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 
 import { ElMessage } from 'element-plus'
 
 import { SvgIcon } from '@monorepo/svgIcon'
-import { Button, Input } from '@monorepo/ui'
-import { Form, FormItem, UploadList } from '@monorepo/ui'
-
-import Avatar from '@oa/components/Avatar.vue'
-
-import { downloadRegDatasetFile } from '@oa/api/reg-dataset'
-import { useAppStore, useDataBaseStore, useUserStore } from '@oa/store'
-import eventbus from '@oa/utils/eventbus'
+import { Button, Form, FormItem, Input, UploadList } from '@monorepo/ui'
 
 import Preview from '../../documentManage/components/Preview.vue'
-import { getImageUrl } from '../utils'
 import { getIcon } from '../utils'
 
 interface Message {

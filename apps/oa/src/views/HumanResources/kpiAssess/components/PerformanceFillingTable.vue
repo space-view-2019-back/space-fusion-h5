@@ -47,20 +47,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed, defineExpose, ref } from 'vue'
+import { computed, ref } from 'vue'
 
-import {
-  BaseDialog,
-  Button,
-  Checkbox,
-  ConfirmDialog,
-  CustomFormItem,
-  Form,
-  Input,
-  InputNumber,
-  Tag,
-  UploadList,
-} from '@monorepo/ui'
+import { Input, InputNumber } from '@monorepo/ui'
 
 const props = defineProps({
   status: {

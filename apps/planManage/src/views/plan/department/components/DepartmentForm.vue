@@ -525,14 +525,12 @@
 </template>
 
 <script setup lang="ts">
-import { getSystemTimeApi } from '@planManage/api/contract'
 import { GetTemplateConfigRES } from '@planManage/api/contract/types'
 import { CompletionFormat, CompletionFormatTag } from '@planManage/enums'
-import { NodeType } from '@planManage/enums/index'
 import { formatOverTime } from '@planManage/hooks'
-import { useAppStore, useBaseStore, useThemeStore } from '@planManage/store'
+import { useBaseStore, useThemeStore } from '@planManage/store'
 
-import { computed, defineExpose, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 
 import { FormInstance } from 'element-plus'
 

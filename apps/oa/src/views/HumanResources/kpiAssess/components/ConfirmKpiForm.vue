@@ -45,23 +45,13 @@
 
 <script setup lang="ts">
 import { submitConfirmApi } from '@oa/api/kpiInd'
-import { useAppStore, useKpiIndStore, useUserStore } from '@oa/store'
+import { useAppStore } from '@oa/store'
 
-import { defineExpose, ref } from 'vue'
+import { ref } from 'vue'
 
 import { ElMessage, type FormInstance } from 'element-plus'
 
-import {
-  BaseDialog,
-  Button,
-  ConfirmDialog,
-  CustomFormItem,
-  Dialog,
-  Form,
-  InputNumber,
-  Tag,
-  UploadList,
-} from '@monorepo/ui'
+import { CustomFormItem, Form } from '@monorepo/ui'
 
 const props = defineProps<{
   dataId: string

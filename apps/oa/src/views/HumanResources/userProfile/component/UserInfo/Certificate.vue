@@ -282,11 +282,13 @@
 
 <script setup lang="ts">
 import { uploadFileApi } from '@common/api/sat-basic/file'
+import { userCertificateSaveApi } from '@oa/api/userProfile'
+import { useAppStore, useProfileStore, useUserStore } from '@oa/store'
 
-import { computed, defineEmits, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 
-import { ElLoading, ElMessage } from 'element-plus'
 import type { FormInstance } from 'element-plus'
+import { ElLoading, ElMessage } from 'element-plus'
 
 import {
   Button,
@@ -295,10 +297,6 @@ import {
   UploadList,
   UserSelectSearch,
 } from '@monorepo/ui'
-
-import { userCertificateSaveApi } from '@oa/api/userProfile'
-import { useAppStore } from '@oa/store'
-import { useProfileStore, useUserStore } from '@oa/store'
 
 import { CertificateType, CertificateTypeOptions } from '../../enum'
 
