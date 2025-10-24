@@ -87,8 +87,13 @@
           >
             欢迎回来
           </div>
-          <div class="text-base text-(--text-primar)">
-            请输入手机号码，开启一站式数智化之旅
+          <div class="text-base text-(--text-placeholder)">
+            <ShinyText
+              text="请输入手机号码，开启一站式数智化之旅..."
+              :disabled="false"
+              :speed="3"
+              class-name="text-base"
+            />
           </div>
         </div>
         <Input
@@ -182,6 +187,7 @@ import { ElMessage } from 'element-plus'
 
 import { getToken, saveToken } from '@monorepo/auth'
 import { Button, Input, InputOtp, Tooltip } from '@monorepo/ui'
+import ShinyText from '@monorepo/ui/components/VueBits/ShinyText/index.vue'
 import {
   getUUID,
   isIPAddress,
