@@ -63,7 +63,11 @@
     <!-- 右侧 -->
     <div
       class="relative flex w-full flex-col items-center justify-between bg-right px-2 py-4"
-      :class="[isMobile ? 'mobile-bg w-full px-8' : 'lg:w-[34%]']"
+      :class="[
+        isMobile
+          ? `mobile-bg w-full px-8 ${isDark ? 'mobile-dark' : 'mobile-light'}`
+          : 'lg:w-[34%]',
+      ]"
     >
       <div
         class="my-4 flex w-full flex-1 flex-col justify-center px-3 sm:mx-auto md:max-w-md"
@@ -148,16 +152,14 @@
               class="login-other-button"
               text
               circle
-              @click="getDingLoginUrl"
+              @click="getDingTalkLoginUrl"
             >
               <svg-icon icon-class="ding" size="16" />
             </Button>
           </Tooltip>
         </div>
       </div>
-      <div class="text-base text-(--text-regular)">
-        Copyright @ 2025 SpaceView
-      </div>
+      <div class="text-xm text-(--text-regular)">Copyright @ 2025 千星视界</div>
     </div>
   </div>
 </template>
@@ -205,11 +207,18 @@ const themeStore = useThemeStore()
 const isDark = computed(() => themeStore.theme === ThemeEnum.DARK)
 const isMobile = ref(false)
 
-// 检测是否是移动设备
+/**
+ * 检测是否是移动设备
+ * 通过工具函数判断当前设备是否为移动设备，并更新响应式状态
+ */
 const checkIsMobile = () => {
   isMobile.value = isMobileDevice()
 }
 
+/**
+ * 切换主题模式
+ * 在亮色和暗色主题之间切换，同时更新背景渐变色
+ */
 const changeTheme = () => {
   themeStore.changeTheme(isDark.value ? ThemeEnum.LIGHT : ThemeEnum.DARK)
 
@@ -244,7 +253,7 @@ onMounted(() => {
     colorbg?.destroy?.()
   })
 
-  ddLogin()
+  handleDingTalkLoginCallback()
 })
 
 const userStore = useUserStore()
@@ -254,6 +263,12 @@ const userStore = useUserStore()
  */
 const position = useStorage('layout-position', 'right')
 const fadeInRight = ref(true)
+
+/**
+ * 改变布局位置
+ * @param val - 布局位置，'left' 或 'right'
+ * 切换登录页面的左右布局，并触发淡入动画效果
+ */
 const changePosition = (val: 'left' | 'right') => {
   if (val === position.value) return
   position.value = val
@@ -265,6 +280,10 @@ const changePosition = (val: 'left' | 'right') => {
   }, 0)
 }
 
+/**
+ * 处理输入框焦点
+ * 获取验证码输入框并设置焦点，用于验证码发送成功后的自动聚焦
+ */
 const handleFocus = () => {
   const inputParent = document.querySelector('.login-input-otp')
   const input = inputParent?.querySelector('input')
@@ -306,7 +325,11 @@ onBeforeMount(() => {
 })
 
 /**
- * 非IP地址
+ * 通过域名访问时获取短信验证码
+ * @param phone - 手机号码
+ * @description 当用户通过域名访问时，需要先完成Google reCAPTCHA人机验证，
+ * 验证通过后调用API发送短信验证码
+ * @returns {Promise<void>}
  */
 const getVerificationByDomainName = async (phone: string) => {
   try {
@@ -341,7 +364,11 @@ const getVerificationByDomainName = async (phone: string) => {
 }
 
 /**
- * 如果当前是IP地址，则不进行人机校验
+ * 通过IP地址访问时获取短信验证码
+ * @param phone - 手机号码
+ * @description 当用户通过IP地址或localhost访问时，跳过人机验证，
+ * 直接使用UUID生成模拟token调用API发送短信验证码
+ * @returns {Promise<void>}
  */
 const getVerificationByIpAddress = async (phone: string) => {
   try {
@@ -363,6 +390,10 @@ const getVerificationByIpAddress = async (phone: string) => {
   }
 }
 
+/**
+ * 开始倒计时
+ * 启动60秒倒计时，用于限制验证码重发频率
+ */
 const startCountdown = () => {
   const timer = setInterval(() => {
     count.value--
@@ -378,6 +409,12 @@ const startCountdown = () => {
  * 表单验证
  */
 const mobileInvalid = ref(false)
+
+/**
+ * 手机号验证
+ * @returns {boolean} 返回手机号是否无效
+ * 验证手机号格式是否正确（格式：1xx xxxx xxxx）
+ */
 const mobileValid = () => {
   mobileInvalid.value = !/^1\d{2} \d{4} \d{4}$/.test(mobile.value)
   return mobileInvalid.value
@@ -385,6 +422,8 @@ const mobileValid = () => {
 
 /**
  * 手机号输入事件
+ * @param e - 输入的手机号字符串
+ * 格式化手机号输入，自动添加空格分隔符（格式：1xx xxxx xxxx）
  */
 const formatPhone = (e: undefined | string) => {
   if (!e) {
@@ -413,6 +452,11 @@ const formatPhone = (e: undefined | string) => {
 const smsCode = ref('')
 const authCode = ref('')
 const smsCodeDisabled = ref(true)
+
+/**
+ * 完成短信验证码输入
+ * 当用户完成6位验证码输入后，如果手机号有效则执行登录
+ */
 const completeSmsCode = async () => {
   if (!mobileValid()) {
     await login()
@@ -420,6 +464,11 @@ const completeSmsCode = async () => {
 }
 
 const loading = ref(false)
+
+/**
+ * 执行登录
+ * 使用手机号和验证码进行登录，登录成功后处理重定向逻辑
+ */
 const login = async () => {
   loading.value = true
   smsCodeDisabled.value = true
@@ -455,9 +504,12 @@ const login = async () => {
 }
 
 /**
- * 钉钉登录
+ * 获取钉钉登录URL
+ * @description 调用钉钉登录API获取授权URL，根据当前页面参数构建回调地址，
+ * 然后跳转到钉钉授权页面进行第三方登录
+ * @returns {Promise<void>}
  */
-async function getDingLoginUrl() {
+async function getDingTalkLoginUrl() {
   const { status, info } = await getDingLoginUrlApi()
   if (status) {
     let url: string
@@ -474,7 +526,11 @@ async function getDingLoginUrl() {
   }
 }
 
-const ddLogin = async () => {
+/**
+ * 处理钉钉登录回调
+ * 从URL中提取token，保存用户信息，并处理重定向逻辑
+ */
+const handleDingTalkLoginCallback = async () => {
   const token = location.href.split('token=')[1]
   if (!token) return
   saveToken(token)
@@ -503,6 +559,12 @@ const ddLogin = async () => {
   ElMessage.success('登录成功')
 }
 
+/**
+ * 验证系统ID是否有效
+ * @param systemId - 系统ID
+ * @returns {Promise<Object|null>} 返回匹配的系统信息或null
+ * 通过系统列表API验证传入的系统ID是否存在于可用系统中
+ */
 async function handleValidSystemId(systemId: string) {
   try {
     const { status, info } = await assignListApi()
@@ -573,34 +635,53 @@ async function handleValidSystemId(systemId: string) {
     opacity: 0.5;
     z-index: -1;
   }
+}
 
-  .phone-input {
-    font-size: var(--text-14);
-    border-radius: 4px;
+.phone-input {
+  font-size: var(--text-14);
+  border-radius: 4px;
+}
+
+.sms-button {
+  flex: 1;
+  height: 2.5rem;
+  padding: 0 4px;
+  font-size: var(--text-14);
+
+  &[data-p-disabled='true'] {
+    cursor: not-allowed;
   }
+}
 
-  .sms-button {
-    flex: 1;
-    height: 2.5rem;
-    padding: 0 4px;
-    font-size: var(--text-14);
-
-    &[data-p-disabled='true'] {
-      cursor: not-allowed;
-    }
-  }
-
-  :deep(.login-other-button) {
-    padding: 8px !important;
-    margin: 0 !important;
-    color: var(--icon-primary);
-  }
+:deep(.login-other-button) {
+  padding: 8px !important;
+  margin: 0 !important;
+  color: var(--icon-primary);
 }
 
 // 移动端适配样式
 @media (max-width: 768px) {
   .bg-right {
     background: none;
+
+    // 移动端隐藏遮罩层
+    &::before {
+      display: none;
+    }
+
+    // 移动端纯色背景
+    &.mobile-bg {
+      // 添加背景色过渡动画
+      transition: background-color 0.2s ease-in-out;
+
+      &.mobile-light {
+        background-color: #ffffff; // 日间模式背景色
+      }
+
+      &.mobile-dark {
+        background-color: #14161a; // 夜间模式背景色
+      }
+    }
   }
 
   .sms-button {
