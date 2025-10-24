@@ -16,6 +16,7 @@ export enum LowCodeAgreeStatus {
   SUSPEND = 'SUSPEND', // 暂停
   RESUME = 'RESUME', // 恢复
   TERMINATE = 'TERMINATE', // 终止
+  TRANSFER = 'TRANSFER', // 转交
 }
 
 

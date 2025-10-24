@@ -1,12 +1,15 @@
 <template>
   <div class="sub-table-container" ref="subTableContainer">
-    <div class="sub-table-label">{{ config.label }}</div>
+    <div class="sub-table-label" v-if="props.showType != 'create'">
+      {{ config.label }}
+    </div>
+
     <vxe-grid
       ref="gridRef"
       :data="tableData"
       :columns="tableColumns"
       border="none"
-      :height="height - 100"
+      :height="(props.height || tableHeight) - 100"
       stripe
       :edit-rules="editRules"
       show-overflow
@@ -14,15 +17,31 @@
         isHover: true,
         keyField: '_id',
       }"
+      :merge-cells="props.mergeCells"
       @cell-click="handleRowClick"
     >
+      <template #customSeq="{ $rowIndex }">
+        <div v-if="props.showType == 'create'">{{ $rowIndex }}</div>
+        <div v-else>{{ $rowIndex + 1 }}</div>
+      </template>
+
       <template #input="{ row, column }">
         <div>
+          <BlankFillInput
+            :template="row[column.field]"
+            placeholder="请输入"
+            :disabled="disabled"
+            v-bind="column.params.props"
+            v-if="isTemplate(row, column)"
+          />
+
           <Input
             v-model="row[column.field]"
             placeholder="请输入"
             :disabled="disabled"
-            v-if="!appStore.isMobile"
+            v-bind="column.params.props"
+            v-else-if="!appStore.isMobile"
+            @change="handleInputChange(row, column)"
           />
 
           <div v-else>{{ row[column.field] || '-' }}</div>
@@ -201,11 +220,16 @@ import {
 } from '../../../../../packages/ui'
 import { useLowCode } from '../../../store'
 import { useAppStore } from '../../../store/modules/app'
+import { parseBlankTemplate } from '../hooks'
+import BlankFillInput from './BlankFillInput.vue'
 
 const props = defineProps<{
   config: any
   subDataList: any
   disabled?: boolean
+  showType?: 'add' | 'edit' | 'view' | 'create'
+  height?: number
+  mergeCells?: any[]
 }>()
 
 const lowCodeStore = useLowCode()
@@ -214,7 +238,7 @@ const subTableContainer = ref<any>(null)
 
 const addOrEditDialogVisible = ref(false)
 
-const { height } = useElementSize(subTableContainer)
+const { height: tableHeight } = useElementSize(subTableContainer)
 
 // 表格数据
 const tableData = ref<any[]>([])
@@ -251,9 +275,31 @@ const fullValidEvent = async () => {
   }
 }
 
+// 合并单元格配置
 onMounted(() => {
   sendMsg()
+  // 在数据加载后刷新合并单元格
+  setTimeout(() => {
+    if (gridRef.value && props.mergeCells) {
+      console.log('应用合并单元格配置:', props.mergeCells)
+      console.log('当前表格数据行数:', tableData.value.length)
+      gridRef.value.setMergeCells(props.mergeCells)
+    }
+  }, 100)
 })
+
+// 监听 mergeCells 变化
+watch(
+  () => props.mergeCells,
+  (newVal) => {
+    if (gridRef.value && newVal) {
+      console.log('mergeCells配置更新:', newVal)
+      gridRef.value.clearMergeCells()
+      gridRef.value.setMergeCells(newVal)
+    }
+  },
+  { deep: true }
+)
 
 const emits = defineEmits<{
   (e: 'changeTableData', data: any): void
@@ -274,13 +320,14 @@ const sendMsg = () => {
 }
 
 watch(
-  [() => props.config],
+  [() => props.config, () => props.subDataList],
   () => {
     generateBaseData()
     if (props.subDataList) {
-      tableData.value = props.subDataList[
-        props.config.tableConfig.tableName
-      ] || [cloneDeep(baseData.value) || {}]
+      tableData.value = []
+      // tableData.value = props.subDataList[
+      //   props.config.tableConfig.tableName
+      // ] || [cloneDeep(baseData.value) || {}]
     }
   },
   {
@@ -293,6 +340,14 @@ watch(
   [() => tableData.value],
   () => {
     sendMsg()
+    // 数据变化后重新应用合并单元格配置
+    setTimeout(() => {
+      if (gridRef.value && props.mergeCells && props.mergeCells.length > 0) {
+        console.log('数据变化，重新应用合并配置:', props.mergeCells)
+        gridRef.value.clearMergeCells()
+        gridRef.value.setMergeCells(props.mergeCells)
+      }
+    }, 50)
   },
   {
     deep: true,
@@ -345,20 +400,29 @@ const getMinWidth = (controlConfig: any) => {
     return 300
   }
 
+  if (controlConfig.type === 'input') {
+    if (controlConfig.props.type === 'textarea') {
+      return 300
+    }
+    return 220
+  }
+
   return 220
 }
 
 // 根据 controls 生成表格列配置
 const tableColumns = computed(() => {
+  console.log(props.config.tableConfig, 'props.config.tableConfig')
+
   const columns = [
     {
       field: '_seq',
       title: '序号',
       width: 60,
       align: 'center' as const,
-      fixed: 'left' as const,
+      // fixed: 'left' as const,
       showOverflow: true,
-      slots: { default: 'seq' },
+      slots: { default: 'customSeq' },
     },
     ...props.config.tableConfig.controls
       .filter((control: any) => control.print !== false)
@@ -378,17 +442,17 @@ const tableColumns = computed(() => {
       title: '操作',
       minWidth: 100,
       align: 'center' as const,
-      fixed: 'right' as const,
       showOverflow: true,
       slots: { default: 'operate' },
     },
   ]
-
   if (props.disabled) {
     return columns.filter((item: any) => item.field !== 'operate')
   }
-  return columns
 
+  console.log(columns, 'columns')
+
+  return columns
 })
 
 // 生成随机数value
@@ -454,6 +518,32 @@ const handleSubmitRowData = () => {
   })
 }
 
+const handleInputChange = (row: any, column: any) => {
+  if (props.showType != 'create') {
+    return
+  }
+
+  console.log(1111111);
+  
+  const isTemplate = parseBlankTemplate(row[column.field])
+  if (isTemplate.isValid) {
+    if (row.templateMap) {
+      row.templateMap[column.field] = true
+    } else {
+      row.templateMap = {
+        [column.field]: true,
+      }
+    }
+  }
+}
+
+const isTemplate = (row: any, column: any) => {
+  if (props.showType != 'create') {
+    const isTemplate = parseBlankTemplate(row[column.field])
+    return isTemplate.isValid
+  }
+}
+
 defineExpose({
   tableData,
   fullValidEvent,
@@ -463,7 +553,7 @@ defineExpose({
 <style scoped lang="scss">
 .sub-table-container {
   width: 100%;
-  height: 30vh;
+  // height: 50vh;
   min-height: 400px;
   margin-top: 24px;
 
@@ -547,23 +637,46 @@ defineExpose({
 
 /* 默认显示所有vxe-table的滚动条 */
 :deep(.vxe-table--body-wrapper) {
-  scrollbar-width: auto !important;
+  scrollbar-width: 10px;
+  scrollbar-color: var(--fill-darker) var(--fill-light);
 
   &::-webkit-scrollbar {
     width: 10px !important;
     height: 10px !important;
-    background-color: var(--fill-dark) !important;
-  }
-
-  &::-webkit-scrollbar-thumb {
-    background: var(--fill-darker) !important;
-    border-radius: 10px;
   }
 
   &::-webkit-scrollbar-track {
-    border-radius: 10px;
-    // -webkit-box-shadow: inset 0 0 5px #f5f5f5 !important;
+    background: var(--fill-light) !important;
+    border-radius: 4px;
   }
+
+  &::-webkit-scrollbar-thumb {
+    background: linear-gradient(
+      135deg,
+      var(--fill-darker) 0%,
+      var(--border-dark) 100%
+    ) !important;
+    border-radius: 4px;
+    transition: background 0.3s ease;
+
+    &:hover {
+      background: linear-gradient(
+        135deg,
+        var(--text-regular) 0%,
+        var(--fill-darker) 100%
+      ) !important;
+    }
+  }
+}
+
+:deep(.vxe-cell) {
+  max-height: none !important;
+}
+
+:deep(.vxe-table--fixed-right-wrapper),
+:deep(.vxe-table--fixed-left-wrapper) {
+  z-index: 100;
+  // background-color: var(--vxe-body-row);
 }
 </style>
 

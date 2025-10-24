@@ -68,19 +68,23 @@ export const useFormDesign = () => {
         case 'datePicker':
           return {
             format: 'yyyy-MM-dd',
+            showTime: false,
           }
         case 'datetime':
           return {
             format: 'yyyy-MM-dd HH:mm:ss',
+            showTime: true,
           }
         case 'daterange':
           return {
             format: 'yyyy-MM-dd',
             autoCalculateDuration: component.duration,
+            showTime: false,
           }
         case 'datetimerange':
           return {
             format: 'yyyy-MM-dd HH:mm:ss',
+            showTime: true,
             autoCalculateDuration: component.duration,
           }
       }
@@ -256,6 +260,7 @@ export const useFormDesign = () => {
           }
         })
     }
+
 
     let res: any
     if (formInfo.id) {

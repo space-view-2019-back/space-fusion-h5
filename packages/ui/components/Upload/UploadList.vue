@@ -2,7 +2,6 @@
   <el-upload
     class="upload-list-container"
     :class="{ 'mobile-upload': isMobile }"
-    :file-list="uploadList"
     drag
     multiple
     :auto-upload="false"
@@ -85,8 +84,8 @@ const emit = defineEmits<{
 }>()
 
 function extractFilename1(url: string) {
-    const parts = url.split('/');
-    return parts.pop(); // 返回 "1976169610889912320_avatar2.png"
+  const parts = url.split('/')
+  return parts.pop() // 返回 "1976169610889912320_avatar2.png"
 }
 const getFileName = (url: string) => {
   const fullFilename = extractFilename1(url) // 使用上面的任一方法
@@ -117,11 +116,7 @@ function isStringArray(value: any): value is string[] {
 }
 
 // 初始化 uploadList
-const uploadList = ref<UploadUserFile[]>(
-  isStringArray(props.fileList)
-    ? convertStringArrayToUploadFiles(props.fileList)
-    : (props.fileList as UploadUserFile[]) || []
-)
+const uploadList = ref<UploadUserFile[]>([])
 
 watch(
   [() => props.fileList],
@@ -134,6 +129,7 @@ watch(
   },
   {
     deep: true,
+    immediate: true,
   }
 )
 

@@ -258,6 +258,7 @@
 
                   <CustomTable
                     v-if="component.type === 'subTable'"
+                    :config="component"
                     :label="component.label"
                     :id="component.id"
                     label-position="top"
@@ -1259,6 +1260,11 @@ const loadFromBackendFormat = (
         control.tableConfig &&
         control.tableConfig.controls
       ) {
+
+        if (control?.controlConfig?.tableConfig) {
+          delete control.controlConfig.tableConfig
+        }
+
         return {
           ...control,
           ...control.controlConfig,

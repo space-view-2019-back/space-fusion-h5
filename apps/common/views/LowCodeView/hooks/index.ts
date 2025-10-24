@@ -120,8 +120,20 @@ export const useTable = () => {
       case 'datePicker':
         columnConfig.minWidth = 140
         columnConfig.formatter = ({ cellValue }: any) => {
-          if (!cellValue) return ''
-          return new Date(cellValue).toLocaleDateString('zh-CN')
+          if (!cellValue) return '-'
+          if (typeof cellValue == 'string') {
+            return new Date(cellValue).toLocaleDateString('zh-CN')
+          }
+
+          if (Array.isArray(cellValue)) {
+            return cellValue
+              .map((item: any) => {
+                return new Date(item).toLocaleDateString('zh-CN')
+              })
+              .join(' - ')
+          }
+
+          return '-'
         }
         break
       case 'DATE_RANGE':
@@ -346,7 +358,7 @@ export const useTable = () => {
 
   const createTable = computed(() => {
     const controlConfigs =
-      lowCode.formDetail?.formConfig.controlConfigs.filter(
+      lowCode.formDetail?.formConfig.controlConfigs?.filter(
         (item: any) => item.visible
       ) || []
 
@@ -465,6 +477,8 @@ export const useTable = () => {
         slots: { default: 'operate' },
       },
     ])
+
+    console.log(columns, 'columns')
 
     // 返回完整的表格配置
     return {
@@ -709,6 +723,7 @@ export const useTable = () => {
     if (res.status) {
       // 生成表格行数据
       const generatedRows = generateTableRows(res.info.records)
+      console.log(generatedRows, 'generatedRows')
       tableData.value = generatedRows
     }
     tableLoading.value = false
@@ -898,8 +913,6 @@ export interface DingTalkProcessNodeSubmitDTO {
 export const processToData = (data: processJson) => {
   let result: DingTalkProcessNodeSubmitDTO[] = []
   const deepData = (_data: processJson) => {
-    console.log(_data.childNode, '--_data.childNode---')
-
     // @ts-ignore
     if (_data.routeNode) {
       // @ts-ignore
@@ -948,4 +961,72 @@ export const processToData = (data: processJson) => {
   }
 
   return result
+}
+
+export const parseBlankTemplate = (template: string) => {
+  interface BlankInfo {
+    index: number
+    position: number
+    placeholder: string
+  }
+
+  const blankRegex = /\{blank:(\d+)\}/g
+  const blanks: BlankInfo[] = []
+  const errors: string[] = []
+  let match
+
+  while ((match = blankRegex.exec(template)) !== null) {
+    blanks.push({
+      index: parseInt(match[1]),
+      position: match.index,
+      placeholder: match[0],
+    })
+  }
+
+  if (blanks.length === 0) {
+    errors.push('模板中没有找到填空位置，请使用 {blank:1}、{blank:2} 标记')
+  }
+
+  // 检查编号连续性
+  // const indices = blanks.map((b) => b.index).sort((a, b) => a - b)
+  // for (let i = 0; i < indices.length; i++) {
+  //   if (indices[i] !== i + 1) {
+  //     errors.push(`填空编号不连续，期望 ${i + 1}，实际 ${indices[i]}`)
+  //     break
+  //   }
+  // }
+
+  // // 检查重复
+  // const uniqueIndices = new Set(indices)
+  // if (uniqueIndices.size !== indices.length) {
+  //   errors.push('存在重复的填空编号')
+  // }
+
+  return {
+    isValid: errors.length === 0,
+    blanks: blanks.sort((a, b) => a.index - b.index),
+    errors,
+  }
+}
+
+// 传统复制方法
+export const fallbackCopyText = (text: string) => {
+  const textArea = document.createElement('textarea')
+  textArea.value = text
+  textArea.style.cssText = 'position:fixed;left:-9999px;opacity:0;'
+  document.body.appendChild(textArea)
+  textArea.select()
+
+  try {
+    const successful = document.execCommand('copy')
+    document.body.removeChild(textArea)
+    if (successful) {
+      ElMessage.success('复制成功')
+    } else {
+      ElMessage.error('复制失败，请手动复制')
+    }
+  } catch (err) {
+    document.body.removeChild(textArea)
+    ElMessage.error('复制失败，请手动复制')
+  }
 }

@@ -2,8 +2,8 @@
   <div>
     <BaseDialog
       v-model:visible="_visible"
-      :showFullScreen="!appStore.isMobile"
-      :isFullScreen="appStore.isMobile"
+      :showFullScreen="false"
+      :isFullScreen="true"
       destroy-on-close
       :customClass="
         appStore.isMobile
@@ -78,6 +78,9 @@
                     showType="dialog"
                     :form-type="item.type"
                     v-bind="item.props"
+                    time-format="HH:mm:ss"
+                    :format="getFormat(item)"
+                    :valueFormat="getValueFormat(item)"
                     :prop="item.field"
                     :label="item.label"
                     :userNicknameMap="getBase(item)"
@@ -104,6 +107,8 @@
                     ref="subTableRefs"
                     v-if="item.controlType == 'TABLE'"
                     :config="item"
+                    :mergeCells="defaultTableMergeCellsMap"
+                    :showType="form.id ? 'edit' : 'add'"
                     :subDataList="subDataList"
                     @change-table-data="handleChangeTableData"
                   />
@@ -250,8 +255,6 @@ const updateProcessJson = () => {
 
   // 定义内部的路由节点检查函数
   const checkRouteNode = (data: any[][]): boolean => {
-    console.log(data, 'checkRouteNode data')
-
     return data.some((item: any) => {
       if (Array.isArray(item)) {
         return item.some((i: any) => {
@@ -479,6 +482,47 @@ watch(
   }
 )
 
+const getFormat = (row: any): string => {
+  if (row.props.type == 'datetime' || row.props.type == 'datetimerange') {
+    return 'YYYY-MM-DD HH:mm:ss'
+  }
+
+  return 'YYYY-MM-DD'
+}
+const getValueFormat = (row: any): string => {
+  if (row.props.type == 'datetime' || row.props.type == 'datetimerange') {
+    return 'YYYY-MM-DD HH:mm:ss'
+  }
+
+  return 'YYYY-MM-DD'
+}
+
+const defaultTableMergeCellsMap = ref<any>({})
+const initSubDataList = () => {
+  subDataList.value = {}
+  setTimeout(() => {
+    formList.value
+      .filter((item: any) => item.controlType == 'TABLE')
+      .forEach((item: any) => {
+        if (!item.controlConfig.controlConfig) {
+          subDataList.value[item.tableConfig.tableName] =
+            item.controlConfig.props.defaultTableData || []
+          return
+        }
+
+        console.log(
+          item.controlConfig.controlConfig.props,
+          'item.controlConfig.props'
+        )
+        subDataList.value[item.tableConfig.tableName] =
+          item.controlConfig.controlConfig.props.defaultTableData || []
+        defaultTableMergeCellsMap.value =
+          item.controlConfig.controlConfig.props.defaultTableMergeCells || []
+        subDataList.value = subDataList.value
+      })
+  }, 300)
+}
+
 watch(_visible, (newVal) => {
   emit('update:visible', newVal)
 
@@ -494,6 +538,7 @@ watch(_visible, (newVal) => {
     subDataList.value = {}
   } else if (!form.value.id) {
     setDefaultValues()
+    initSubDataList()
   }
 })
 
@@ -934,7 +979,9 @@ const submitConfirm = async () => {
     const uploadFileFields =
       formList.value
         ?.filter((item: any) => item.type === 'uploadFile')
-        .map((i: any) => i.fieldName) || []
+        .map((i: any) => i.fieldName || i.field) || []
+
+    console.log(uploadFileFields, 'uploadFileFields')
 
     // 使用 for...of 循环来正确处理异步操作
     for (const key of Object.keys(form.value)) {
@@ -959,6 +1006,7 @@ const submitConfirm = async () => {
           }
         } else {
           obj[key] = JSON.stringify(form.value[key])
+          // obj[key] = form.value[key]
         }
       } else {
         obj[key] = form.value[key]

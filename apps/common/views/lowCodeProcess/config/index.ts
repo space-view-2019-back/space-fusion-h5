@@ -89,3 +89,16 @@ export const tableMultipleSelectOptions = [
     value: 'anyNotContains',
   },
 ]
+
+
+export const ApprovalSettingTypeEnum = {
+  MANUAL: 'MANUAL', // 设置审批人
+  FORM_OPERATION_PERMISSION: 'FORM_OPERATION_PERMISSION', // 表单操作权限
+}
+
+// 表单操作权限
+export const FormOperationPermissionEnum = {
+  EDIT: 'EDIT', // 可编辑
+  READ: 'READ', // 只读
+  HIDDEN: 'HIDDEN', // 隐藏
+}

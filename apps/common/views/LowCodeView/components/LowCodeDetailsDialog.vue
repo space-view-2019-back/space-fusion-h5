@@ -30,7 +30,10 @@
         id="low-code-details-dialog-container"
         :class="[{ flex: !appStore.isMobile, 'use-vxe-loading': loadLoading }]"
       >
-        <div ref="formContainer" :class="[{ 'flex-1': !appStore.isMobile }]">
+        <div
+          ref="formContainer"
+          :class="[{ 'form-container': !appStore.isMobile }]"
+        >
           <Form
             ref="formRef"
             :model="formData"
@@ -131,7 +134,7 @@
               </button>
             </div>
 
-            <div class="decision-content">
+            <div class="decision-content" v-auto-animate>
               <div class="decision-options">
                 <div class="radio-group">
                   <label
@@ -150,6 +153,36 @@
                   </label>
 
                   <label
+                    class="radio-option warning"
+                    :class="{
+                      active: agreeType === LowCodeAgreeStatus.ROLLBACK,
+                    }"
+                    @click="agreeType = LowCodeAgreeStatus.ROLLBACK"
+                  >
+                    <div class="radio-content warning">
+                      <div class="radio-custom mr-[10px]">
+                        <div class="radio-dot"></div>
+                      </div>
+                      <div class="radio-title">回退</div>
+                    </div>
+                  </label>
+
+                  <label
+                    class="radio-option success"
+                    :class="{
+                      active: agreeType === LowCodeAgreeStatus.TRANSFER,
+                    }"
+                    @click="agreeType = LowCodeAgreeStatus.TRANSFER"
+                  >
+                    <div class="radio-content success">
+                      <div class="radio-custom mr-[10px]">
+                        <div class="radio-dot"></div>
+                      </div>
+                      <div class="radio-title">转交</div>
+                    </div>
+                  </label>
+
+                  <label
                     class="radio-option error"
                     :class="{ active: agreeType === LowCodeAgreeStatus.REJECT }"
                     @click="agreeType = LowCodeAgreeStatus.REJECT"
@@ -162,6 +195,57 @@
                     </div>
                   </label>
                 </div>
+              </div>
+
+              <div
+                class="transfer-user"
+                v-if="agreeType === LowCodeAgreeStatus.TRANSFER"
+              >
+                <Form
+                  ref="transferRef"
+                  :model="transferUserForm"
+                  label-width="200px"
+                  label-position="left"
+                  v-auto-animate
+                  :autoItemWidth="true"
+                  :scrollToError="true"
+                  :scroll-into-view-options="{
+                    block: 'center',
+                    behavior: 'smooth',
+                  }"
+                  :rules="{
+                    transferUser: [
+                      {
+                        required: true,
+                        message: '请选择转交人',
+                        trigger: 'change',
+                      },
+                    ],
+                  }"
+                  require-asterisk-position="left"
+                  class="transfer-user-form"
+                  :class="{
+                    'transfer-user-form-pc': !appStore.isMobile,
+                  }"
+                >
+                  <CustomFormItem
+                    v-model="transferUserForm.transferUser"
+                    prop="transferUser"
+                    form-type="userSelectSearch"
+                    label="转交人"
+                    placeholder="请选择转交人"
+                    showType="dialog"
+                    required
+                    :isMobile="appStore.isMobile"
+                    :inputFullWidth="true"
+                    :showSelectBorder="true"
+                    :system-id="appStore.systemId"
+                    :options="lowCodeStore.userSelect"
+                    :userNicknameMap="lowCodeStore.userNicknameMap"
+                    :userDialogTitle="`转交人`"
+                    label-position="top"
+                  />
+                </Form>
               </div>
 
               <div class="comment-section">
@@ -225,7 +309,7 @@ import { useElementSize } from '@vueuse/core'
 
 import { computed, defineExpose, onMounted, reactive, ref } from 'vue'
 
-import { ElMessage } from 'element-plus'
+import { ElMessage, FormInstance } from 'element-plus'
 
 import {
   ApprovalItem,
@@ -235,14 +319,15 @@ import {
   Dialog,
   Drawer,
   Form,
+  FormItem,
   FormItemTitle,
   LowCodeExamine,
   Radio,
+  UserSelectSearch,
 } from '../../../../../packages/ui'
 import lowCodeAPI from '../../../api/low-code'
-import { useAppStore } from '../../../store'
+import { useAppStore, useUserStore } from '../../../store'
 import { useLowCode } from '../../../store/modules/lowCode'
-import { useUserStore } from '../../../store/modules/user'
 import { LowCodeAgreeStatus, LowCodeProcessType } from '../config'
 import SubTable from './SubTable.vue'
 
@@ -258,6 +343,9 @@ const drawerVisible = ref(false)
 const detailsData = ref<any>({})
 
 const formData = ref<any>({})
+const transferUserForm = ref<any>({
+  transferUser: '',
+})
 const subDataList = ref<any>({})
 
 const agreeType = ref(LowCodeAgreeStatus.APPROVE)
@@ -269,8 +357,6 @@ const { height } = useElementSize(formContainer)
 
 const getFormConfig = (data: any) => {
   if (data) {
-    console.log(data, '-------data-datadata-----')
-
     if (data.mainData) {
       formData.value = data.mainData
     }
@@ -376,10 +462,61 @@ const openApprovalDrawer = () => {
   approvalRemark.value = ''
 }
 
+const transferRef = ref<FormInstance>()
+const transferUser = async () => {
+  const res = await lowCodeAPI.transferNode({
+    nodeId: detailsData.value.nodeId,
+    targetUserId: transferUserForm.value.transferUser,
+    description: approvalRemark.value,
+  })
+
+  if (res.status) {
+    ElMessage.success('审批成功')
+    getApproval({
+      id: currentRow.value.mainData?.id || currentRow.value?.id,
+    })
+    emit('refresh')
+    drawerVisible.value = false
+    transferUserForm.value.transferUser = ''
+  }
+}
+
+const rollbackUser = async () => {
+  const res = await lowCodeAPI.rollbackNode({
+    nodeId: detailsData.value.nodeId,
+    description: approvalRemark.value,
+  })
+
+  if (res.status) {
+    ElMessage.success('审批成功')
+    getApproval({
+      id: currentRow.value.mainData?.id || currentRow.value?.id,
+    })
+    emit('refresh')
+    drawerVisible.value = false
+  }
+}
+
 const handleSubmitApproval = async () => {
   if (!agreeType.value) {
     // 提示用户选择审批类型
     console.log('请选择审批类型')
+    return
+  }
+
+  // 转交
+  if (agreeType.value === LowCodeAgreeStatus.TRANSFER) {
+    const valid = await transferRef.value?.validate()
+    if (!valid) {
+      return
+    }
+    transferUser()
+    return
+  }
+
+  // 回退
+  if (agreeType.value === LowCodeAgreeStatus.ROLLBACK) {
+    rollbackUser()
     return
   }
 
@@ -400,13 +537,12 @@ const handleSubmitApproval = async () => {
   }
 }
 
-const currentApprovers = ref()
 const currentApplyNodeId = ref()
 const currentRow = ref()
 const getApproval = async (row: any) => {
   currentRow.value = row
   const res = await lowCodeAPI.getProcessDetailByDataIdV2(
-    row.mainData.id || row.id,
+    row.mainData?.id || row.id,
     'row'
   )
   if (res.status) {
@@ -619,6 +755,10 @@ defineExpose({
   padding: 0 64px;
 }
 
+.form-container {
+  width: 50% !important;
+}
+
 // 审批抽屉样式
 
 .approval-drawer {
@@ -715,6 +855,20 @@ defineExpose({
           }
         }
 
+        &.warning {
+          &:hover {
+            border-color: var(--warning-color) !important;
+            box-shadow: 0 4px 12px rgba(255, 184, 91, 0.1) !important;
+          }
+        }
+
+        &.success {
+          &:hover {
+            border-color: var(--color-success) !important;
+            box-shadow: 0 4px 12px rgba(7, 138, 90, 0.1) !important;
+          }
+        }
+
         &.active {
           border-color: var(--el-color-primary);
           background: rgba(12, 140, 233, 0.05);
@@ -733,6 +887,23 @@ defineExpose({
             }
           }
 
+          &.warning {
+            border-color: var(--warning-color) !important;
+            box-shadow: 0 4px 12px rgba(255, 184, 91, 0.1) !important;
+            .radio-dot {
+              transform: translate(-50%, -50%) scale(1);
+              background-color: var(--warning-color);
+            }
+          }
+
+          &.success {
+            border-color: var(--color-success) !important;
+            box-shadow: 0 4px 12px rgba(7, 138, 90, 0.1) !important;
+            .radio-dot {
+              transform: translate(-50%, -50%) scale(1);
+              background-color: var(--color-success);
+            }
+          }
           &.agree {
             .radio-dot {
               transform: translate(-50%, -50%) scale(1);
@@ -864,6 +1035,28 @@ defineExpose({
       margin-top: 8px;
       font-size: 12px;
       color: var(--text-placeholder);
+    }
+  }
+}
+
+.transfer-user {
+  margin-bottom: 20px;
+  .transfer-user-form {
+    &.transfer-user-form-pc {
+      :deep(.el-form-item__content) {
+        width: 300px;
+      }
+    }
+
+    :deep(.use-form-label) {
+      color: var(--text-primary);
+    }
+
+    :deep(.el-form-item__content) {
+      & > div {
+        width: 100% !important;
+        justify-content: start !important;
+      }
     }
   }
 }

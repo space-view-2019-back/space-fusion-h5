@@ -7,6 +7,7 @@
     :type="type"
     :shortcuts="shortcuts"
     :disabled-date="disabledDate"
+    :time-format="timeFormat"
     :disabled="disabled"
     :readonly="readonly"
     :editable="editable"
@@ -108,6 +109,7 @@ type Props = Partial<DatePickerProps> & {
     | string[]
   type?: 'date' | 'datetime' | 'daterange' | 'datetimerange'
   format?: string
+  timeFormat?: string
   valueFormat?: string
   disabled?: boolean
   placeholder?: string

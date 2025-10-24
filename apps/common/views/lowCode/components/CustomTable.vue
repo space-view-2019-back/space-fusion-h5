@@ -5,6 +5,10 @@
       <div class="table-title">
         <span class="title-text">{{ label }}</span>
       </div>
+
+      <div class="default-btn">
+        <Button size="small" @click="dialogVisible = true">默认表格数据</Button>
+      </div>
     </div>
 
     <!-- 表格内容区域 -->
@@ -150,99 +154,6 @@
                   />
                 </div>
               </div>
-
-              <!-- <div v-if="component.componentType === '3'">
-                <CustomFormItem
-                  v-if="component.type !== 'subTable'"
-                  :label="component.label"
-                  label-position="top"
-                  :inputFullWidth="true"
-                  showType="dialog"
-                  :required="component.required"
-                  :placeholder="component.placeholder"
-                  :formType="component.type as any"
-                  :system-id="appStore.systemId"
-                  :is-mobile="isMobile"
-                  :limit="component.props.isLimit ? component.props.limit : ''"
-                />
-              </div> -->
-
-              <!-- <input
-                v-if="component.type === 'input'"
-                type="text"
-                :placeholder="component.placeholder || '请输入'"
-                class="preview-input"
-                disabled
-              />
-
-
-              <textarea
-                v-else-if="component.type === 'textarea'"
-                :placeholder="component.placeholder || '请输入'"
-                class="preview-textarea"
-                disabled
-                rows="3"
-              ></textarea>
-
-
-              <input
-                v-else-if="component.type === 'inputNumber'"
-                type="number"
-                :placeholder="component.placeholder || '请输入数字'"
-                class="preview-input"
-                disabled
-              />
-
-
-              <select
-                v-else-if="component.type === 'select'"
-                class="preview-select"
-                disabled
-              >
-                <option value="">
-                  {{ component.placeholder || '请选择' }}
-                </option>
-              </select>
-
-
-              <input
-                v-else-if="component.type === 'datePicker'"
-                type="date"
-                class="preview-input"
-                disabled
-              />
-
-
-              <div
-                v-else-if="component.type === 'checkbox'"
-                class="preview-checkbox"
-              >
-                <label class="checkbox-item">
-                  <input type="checkbox" disabled />
-                  <span>选项1</span>
-                </label>
-                <label class="checkbox-item">
-                  <input type="checkbox" disabled />
-                  <span>选项2</span>
-                </label>
-              </div>
-
-
-              <div v-else-if="component.type === 'radio'" class="preview-radio">
-                <label class="radio-item">
-                  <input type="radio" name="radio" disabled />
-                  <span>选项1</span>
-                </label>
-                <label class="radio-item">
-                  <input type="radio" name="radio" disabled />
-                  <span>选项2</span>
-                </label>
-              </div>
-
-
-              <div v-else class="preview-placeholder">
-                {{ component.type }} 控件
-              </div> -->
             </div>
           </div>
         </div>
@@ -274,16 +185,199 @@
         </div>
       </div>
     </div>
+
+    <Dialog
+      v-model:visible="dialogVisible"
+      title="默认表格数据"
+      append-to-body
+      :fullscreen="true"
+      width="60%"
+    >
+      <div
+        class="sub-table-dialog-content flex w-full justify-between"
+        ref="subTableDialogContent"
+      >
+        <div class="flex-1 overflow-hidden">
+          <div class="sub-table-header">
+            <div>列</div>
+            <div>
+              <Button size="small" @click="copyColumnTemplate">复制输入模板</Button>
+            </div>
+          </div>
+          <div class="content">
+            <div class="sub-table-label">行</div>
+            <SubTable
+              :config="config"
+              show-type="create"
+              :subDataList="subDataList"
+              :height="subTableDialogContentHeight - 40"
+              :mergeCells="mergeData"
+              @changeTableData="handleChangeTableData"
+            />
+          </div>
+        </div>
+        <div class="merge-container">
+          <div class="merge-header">
+            <div class="merge-title">
+              <svg
+                class="merge-icon"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 0v10m0-10a2 2 0 012 2v6a2 2 0 01-2 2m-6 0H9"
+                />
+              </svg>
+              <span>合并配置</span>
+            </div>
+            <Button
+              size="small"
+              type="primary"
+              @click="addMergeRule"
+              class="add-merge-btn"
+            >
+              <svg
+                class="btn-icon"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M12 4v16m8-8H4"
+                />
+              </svg>
+              添加规则
+            </Button>
+          </div>
+
+          <!-- 合并数据输入区 -->
+          <div class="merge-content">
+            <!-- 空状态 -->
+            <div v-if="mergeData.length === 0" class="merge-empty">
+              <svg
+                class="empty-icon"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"
+                />
+              </svg>
+              <p class="empty-text">暂无合并规则</p>
+              <p class="empty-hint">点击"添加规则"开始配置</p>
+            </div>
+
+            <!-- 规则列表 -->
+            <div v-else class="merge-list">
+              <div class="merge-list-header">
+                <div class="header-cell">行</div>
+                <div class="header-cell">列</div>
+                <div class="header-cell">行数</div>
+                <div class="header-cell">列数</div>
+                <div class="header-cell header-action">操作</div>
+              </div>
+
+              <div
+                class="merge-item"
+                v-for="(item, index) in mergeData"
+                :key="index"
+              >
+                <Input
+                  v-model.number="item.row"
+                  type="number"
+                  placeholder="0"
+                  class="merge-input"
+                />
+                <Input
+                  v-model.number="item.col"
+                  type="number"
+                  placeholder="0"
+                  class="merge-input"
+                />
+                <Input
+                  v-model.number="item.rowspan"
+                  type="number"
+                  placeholder="1"
+                  class="merge-input"
+                />
+                <Input
+                  v-model.number="item.colspan"
+                  type="number"
+                  placeholder="1"
+                  class="merge-input"
+                />
+                <button
+                  class="delete-merge-btn"
+                  @click="removeMergeRule(index)"
+                  title="删除"
+                >
+                  <svg
+                    class="delete-merge-icon"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                    />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <template #footer>
+        <div>
+          <Button @click="dialogVisible = false">取消</Button>
+          <Button @click="handleSaveDefaultTableData" type="primary">
+            保存
+          </Button>
+        </div>
+      </template>
+    </Dialog>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, defineEmits, defineProps, reactive, ref } from 'vue'
+import { useElementSize } from '@vueuse/core'
+
+import {
+  computed,
+  defineEmits,
+  defineProps,
+  onMounted,
+  reactive,
+  ref,
+} from 'vue'
 
 import { ElMessage } from 'element-plus'
 
-import { CustomFormItem } from '../../../../../packages/ui'
+import {
+  BaseDialog,
+  Button,
+  CustomFormItem,
+  Dialog,
+  Input,
+} from '../../../../../packages/ui'
 import { useAppStore } from '../../../store'
+import SubTable from '../../LowCodeView/components/SubTable.vue'
+import { fallbackCopyText } from '../../LowCodeView/hooks'
 
 // 使用 FormComponent 类型作为 TableComponent
 type TableComponent = any
@@ -300,6 +394,7 @@ const appStore = useAppStore()
 const props = defineProps<{
   modelValue?: TableComponent[]
   label: string
+  config: any
   isMobile: boolean
 }>()
 
@@ -317,19 +412,68 @@ const tableComponents = computed({
   },
 })
 
-
-
-
 const selectedComponent = ref<TableComponent | null>(null)
 const isDragOver = ref(false)
 const draggedComponent = ref<any>(null)
 const isDragging = ref(false)
+
+const mergeData = ref<any>([])
 
 // 拖拽状态
 const dragState = reactive({
   dragIndex: -1,
   overIndex: -1,
 })
+
+const subDataList = computed(() => {
+  return props.config.controlConfig.props.defaultTableData
+    ? {
+        [props.config.tableConfig.tableName]:
+          props.config.controlConfig.props.defaultTableData,
+      }
+    : {}
+})
+
+onMounted(() => {
+  mergeData.value =
+    props.config.controlConfig.props.defaultTableMergeCells || []
+})
+
+const defaultTableData = ref<any[]>([])
+const dialogVisible = ref(false)
+const subTableDialogContent = ref<any>(null)
+const { height: subTableDialogContentHeight } = useElementSize(
+  subTableDialogContent
+)
+const handleChangeTableData = (data: any) => {
+  defaultTableData.value = data.tableData || []
+}
+
+const handleSaveDefaultTableData = () => {
+  dialogVisible.value = false
+  setTimeout(() => {
+    props.config.controlConfig.props = {
+      ...props.config.controlConfig.props,
+      defaultTableData: defaultTableData.value,
+      defaultTableMergeCells: mergeData.value,
+    }
+  }, 300)
+}
+
+// 添加合并规则
+const addMergeRule = () => {
+  mergeData.value.push({
+    row: 0,
+    col: 0,
+    rowspan: 1,
+    colspan: 1,
+  })
+}
+
+// 删除合并规则
+const removeMergeRule = (index: number) => {
+  mergeData.value.splice(index, 1)
+}
 
 // 组件校验函数
 const validateComponentForTable = (component: any): boolean => {
@@ -338,12 +482,11 @@ const validateComponentForTable = (component: any): boolean => {
     ElMessage.warning('该组件不能添加到子表格中')
     return false
   }
-  
+
   // 检查input组件的特殊类型
   if (
     component.type === 'input' &&
-    (component.defaultProps.isInfo ||
-      component.defaultProps.type == 'phone')
+    (component.defaultProps.isInfo || component.defaultProps.type == 'phone')
   ) {
     ElMessage.warning('该组件不能添加到子表格中')
     return false
@@ -357,7 +500,7 @@ const validateComponentForTable = (component: any): boolean => {
     ElMessage.warning('该组件不能添加到子表格中')
     return false
   }
-  
+
   return true
 }
 
@@ -431,7 +574,7 @@ const handleTableDrop = (event: DragEvent) => {
     if (dragType === DragType.COMPONENT_LIBRARY && componentData) {
       try {
         const component = JSON.parse(componentData)
-        
+
         // 使用校验函数
         if (!validateComponentForTable(component)) {
           return
@@ -533,12 +676,12 @@ const onDrop = (e: DragEvent, dropIndex: number) => {
     if (componentData) {
       try {
         const component = JSON.parse(componentData)
-        
+
         // 使用校验函数
         if (!validateComponentForTable(component)) {
           return
         }
-        
+
         const newComponent: TableComponent = {
           id: generateId(),
           type: component.type,
@@ -634,12 +777,12 @@ const handleTailDrop = (event: DragEvent) => {
     if (dragType === DragType.COMPONENT_LIBRARY && componentData) {
       try {
         const component = JSON.parse(componentData)
-        
+
         // 使用校验函数
         if (!validateComponentForTable(component)) {
           return
         }
-        
+
         const newComponent: TableComponent = {
           id: generateId(),
           type: component.type,
@@ -679,6 +822,20 @@ const removeComponent = (index: number) => {
   newComponents.splice(index, 1)
   tableComponents.value = newComponents
   console.log('删除组件，索引:', index)
+}
+
+const copyColumnTemplate = () => {
+  console.log('复制列模板')
+  // 实现复制文本到剪贴板
+  const text = '{blank:1}'
+  if (text) {
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(text)
+      ElMessage.success('复制成功')
+    } else {
+      fallbackCopyText(text)
+    }
+  }
 }
 
 const addComponent = () => {
@@ -724,9 +881,24 @@ defineExpose({
 }
 
 .table-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   padding: 12px 16px;
+  height: 40px;
   border-bottom: 1px solid var(--border-dark);
   background-color: var(--bg-light);
+
+  &:hover {
+    .default-btn {
+      display: block;
+    }
+  }
+
+  .default-btn {
+    display: none;
+    margin-right: 20px;
+  }
 }
 
 .table-title {
@@ -1183,6 +1355,292 @@ defineExpose({
 
     .drop-zone-content {
       color: var(--primary-color);
+    }
+  }
+}
+
+.sub-table-dialog-content {
+  height: 85vh;
+  gap: 16px;
+
+  .merge-container {
+    display: flex;
+    flex-direction: column;
+    width: 380px;
+    min-width: 380px;
+    height: 100%;
+    background: linear-gradient(to bottom, var(--bg-page), var(--bg-light));
+    border-radius: 12px;
+    border: 1px solid var(--border-light);
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+    overflow: hidden;
+  }
+
+  .merge-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    background: var(--bg-page);
+    border-bottom: 1px solid var(--border-light);
+    flex-shrink: 0;
+  }
+
+  .merge-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-primary);
+
+    .merge-icon {
+      width: 20px;
+      height: 20px;
+      color: var(--primary-color);
+    }
+  }
+
+  .add-merge-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    padding: 6px 12px;
+    transition: all 0.2s ease;
+
+    .btn-icon {
+      width: 14px;
+      height: 14px;
+    }
+
+    &:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 8px rgba(16, 185, 129, 0.3);
+    }
+  }
+
+  .merge-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .merge-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 20px;
+    text-align: center;
+    opacity: 0.8;
+
+    .empty-icon {
+      width: 64px;
+      height: 64px;
+      color: var(--text-placeholder);
+      margin-bottom: 16px;
+      opacity: 0.5;
+    }
+
+    .empty-text {
+      font-size: 15px;
+      color: var(--text-secondary);
+      margin: 0 0 8px 0;
+      font-weight: 500;
+    }
+
+    .empty-hint {
+      font-size: 13px;
+      color: var(--text-placeholder);
+      margin: 0;
+    }
+  }
+
+  .merge-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .merge-list-header {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr 48px;
+    gap: 8px;
+    padding: 8px 12px;
+    background: var(--bg-page);
+    border-radius: 8px;
+    border: 1px solid var(--border-light);
+    margin-bottom: 4px;
+
+    .header-cell {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+      text-align: center;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .header-action {
+      text-align: center;
+    }
+  }
+
+  .merge-item {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr 48px;
+    gap: 8px;
+    padding: 12px;
+    background: var(--bg-page);
+    border-radius: 8px;
+    border: 1px solid var(--border-light);
+    transition: all 0.2s ease;
+    align-items: center;
+
+    &:hover {
+      border-color: var(--primary-color);
+      box-shadow: 0 2px 8px rgba(16, 185, 129, 0.15);
+      transform: translateY(-1px);
+
+      .delete-merge-btn {
+        opacity: 1;
+      }
+    }
+
+    .merge-input {
+      width: 100%;
+      font-size: 13px;
+
+      :deep(input) {
+        text-align: center;
+        font-weight: 500;
+      }
+    }
+
+    .delete-merge-btn {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      border-radius: 6px;
+      transition: all 0.2s ease;
+      opacity: 0.6;
+      margin: 0 auto;
+
+      &:hover {
+        opacity: 1;
+        background: rgba(239, 68, 68, 0.1);
+        transform: scale(1.1);
+
+        .delete-merge-icon {
+          color: #ef4444;
+        }
+      }
+
+      .delete-merge-icon {
+        width: 18px;
+        height: 18px;
+        color: var(--text-placeholder);
+        transition: color 0.2s ease;
+      }
+    }
+  }
+
+  /* 自定义滚动条 */
+  .merge-content::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .merge-content::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .merge-content::-webkit-scrollbar-thumb {
+    background: var(--border-dark);
+    border-radius: 3px;
+
+    &:hover {
+      background: var(--primary-color);
+    }
+  }
+
+  .sub-table-header {
+    position: relative;
+    text-align: center;
+    font-size: var(--text-14);
+    font-weight: 600;
+    padding: 10px;
+    color: #fff;
+    background: linear-gradient(135deg, #ababab 0%, #1c1c1c 100%);
+    border-radius: 8px 8px 0 0;
+    box-shadow: 0 2px 8px rgba(173, 173, 173, 0.3);
+    letter-spacing: 2px;
+    display: flex;
+    padding-left: 60px;
+    justify-content: space-between;
+
+    &::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 100%;
+      height: 2px;
+      background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.3),
+        transparent
+      );
+    }
+  }
+
+  .content {
+    display: flex;
+    height: 100%;
+
+    :deep(.sub-table-container) {
+      width: calc(100% - 40px) !important;
+    }
+
+    .sub-table-label {
+      position: relative;
+      display: flex;
+      padding: 10px;
+      align-items: center;
+      justify-content: center;
+      font-size: var(--text-14);
+      font-weight: 600;
+      height: 100%;
+      min-width: 40px;
+      color: #fff;
+      background: linear-gradient(135deg, #ababab 0%, #1c1c1c 100%);
+      box-shadow: 0 2px 8px rgba(173, 173, 173, 0.3);
+      letter-spacing: 2px;
+      writing-mode: vertical-rl;
+      text-orientation: upright;
+
+      &::after {
+        content: '';
+        position: absolute;
+        right: 0;
+        top: 0;
+        width: 2px;
+        height: 100%;
+        background: linear-gradient(
+          180deg,
+          transparent,
+          rgba(255, 255, 255, 0.3),
+          transparent
+        );
+      }
     }
   }
 }

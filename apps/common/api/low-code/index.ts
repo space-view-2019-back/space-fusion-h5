@@ -189,6 +189,21 @@ export default class lowCodeAPI {
   }
 
   static sendDingApi(nodeId: string | number) {
-    return axios.postJson<any>(`${baseUrl}/wave-process/urgeNode?nodeId=${nodeId}`, {})
+    return axios.postJson<any>(
+      `${baseUrl}/wave-process/urgeNode?nodeId=${nodeId}`,
+      {}
+    )
+  }
+
+  static transferNode(data: {
+    nodeId: string | number
+    targetUserId: string | number
+    description?: string
+  }) {
+    return axios.postJson<any>(`${baseUrl}/wave-process/transferNode`, data)
+  }
+
+  static rollbackNode(data: { nodeId: string | number; description?: string }) {
+    return axios.postJson<any>(`${baseUrl}/wave-process/rollbackNode`, data)
   }
 }
