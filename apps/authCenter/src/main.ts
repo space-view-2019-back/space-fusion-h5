@@ -15,13 +15,14 @@ import setupPlugins from '@/plugins'
 import { assignListApi } from './api/sat-basic/System'
 import App from './App.vue'
 import router from './router'
-import { useUserStore } from './store'
+import { handleRedirect } from './utils/routing'
 
 // 创建应用实例
 const app = createApp(App)
 
 /**
- * 异步初始化应用
+ * 应用初始化入口
+ * @description 检测钉钉环境，条件性加载reCAPTCHA验证码，安装Vue插件，处理URL参数，挂载Vue应用实例
  */
 async function initializeApp() {
   try {
@@ -54,7 +55,9 @@ async function initializeApp() {
 }
 
 /**
- * 加载reCAPTCHA插件
+ * 动态加载reCAPTCHA验证码插件
+ * @description 异步导入VueReCaptcha组件，注册插件配置，动态创建并加载Google reCAPTCHA脚本
+ * @throws 当reCAPTCHA脚本加载失败时抛出错误
  */
 async function loadReCaptchaPlugin() {
   try {
@@ -96,7 +99,9 @@ async function loadReCaptchaPlugin() {
 }
 
 /**
- * 加载reCAPTCHA脚本
+ * 创建reCAPTCHA脚本标签
+ * @description 创建script标签加载reCAPTCHA API脚本，返回Promise处理加载状态
+ * @throws 当脚本加载失败时抛出错误
  */
 function loadReCaptchaScript(): Promise<void> {
   return new Promise((resolve, reject) => {
@@ -112,7 +117,8 @@ function loadReCaptchaScript(): Promise<void> {
 }
 
 /**
- * 处理URL参数和登出逻辑
+ * 解析URL参数并处理登录状态
+ * @description 解析URL中的redirect、isLogout、systemId参数，处理登出清理逻辑，执行重定向跳转
  */
 async function handleUrlParams() {
   const urlParams = new URLSearchParams(window.location.search)
@@ -137,84 +143,25 @@ async function handleUrlParams() {
     if (validSystemId) {
       handleRedirect(redirectUrl, systemId)
     } else {
-      router.push({ path: '/launcher' })
+      await router.push({ path: '/launcher' })
     }
   }
-
-  // 监听页面可见性变化
-  setupVisibilityListener()
 }
 
+/**
+ * 验证系统ID的有效性
+ * @description 调用系统列表API，验证传入的systemId是否在用户可访问的系统列表中
+ * @param systemId 需要验证的系统ID
+ */
 async function handleValidSystemId(systemId: string) {
   try {
     const { status, info } = await assignListApi()
     if (status) {
-      const validSystemId = info.find((item) => item.id === systemId)
-      return validSystemId
+      return info.find((item) => item.id === systemId)
     }
   } catch (error) {
     console.error('获取系统列表失败:', error)
     return null
-  }
-}
-
-/**
- * 处理重定向到目标URL
- */
-function handleRedirect(redirectUrl: string, systemId: string) {
-  const token = getToken()
-  if (!token) return
-
-  try {
-    const targetUrl = new URL(decodeURIComponent(redirectUrl))
-    const separator = targetUrl.href.includes('?') ? '&' : '?'
-    const redirectTarget =
-      `${targetUrl.href}${separator}token=${encodeURIComponent(token)}` +
-      (systemId ? `&systemId=${systemId}` : '')
-
-    window.location.href = redirectTarget
-  } catch (error) {
-    console.error('重定向URL无效:', error)
-  }
-}
-
-/**
- * 设置页面可见性监听器
- */
-function setupVisibilityListener() {
-  document.addEventListener('visibilitychange', async () => {
-    const urlParams = new URLSearchParams(window.location.search)
-    const redirectUrl = urlParams.get('redirect')
-    const isLogout = urlParams.get('isLogout')
-    const systemId = urlParams.get('systemId') || ''
-
-    if (isLogout || document.visibilityState !== 'visible') return
-
-    if (redirectUrl && systemId && getToken()) {
-      handleRedirect(redirectUrl, systemId)
-    } else {
-      await handleUserRouting()
-    }
-  })
-}
-
-/**
- * 处理用户信息和路由
- */
-async function handleUserRouting() {
-  if (getToken()) {
-    const userStore = useUserStore()
-    const code = await userStore.getUserInfo()
-
-    if (code === 404) {
-      // 如果没有任何权限路由，清除token并重定向到登录页
-      await userStore.resetToken()
-      router.push({ path: '/login' })
-    } else {
-      router.push({ path: '/launcher' })
-    }
-  } else {
-    router.push({ path: '/login' })
   }
 }
 
