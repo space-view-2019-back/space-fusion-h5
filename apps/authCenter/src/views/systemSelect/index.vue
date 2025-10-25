@@ -49,61 +49,48 @@
       </Popover>
     </div>
 
-    <!-- 中间 -->
+    <!-- 系统选择 -->
     <div
       class="relative flex flex-1 flex-col items-center justify-center overflow-hidden bg-left"
     >
       <div class="login-background absolute top-0 left-0 size-full"></div>
       <div
-        class="absolute inline-flex flex-col items-start justify-start gap-12 bg-gradient-to-b from-[var(--fill-base)] to-[var(--fill-base)] shadow-[0px_0px_8px_0px_rgba(127,160,238,0.6)]"
+        class="absolute inline-flex flex-col items-start justify-start gap-6 bg-gradient-to-b from-[var(--fill-base)] to-[var(--fill-base)] shadow-[0px_0px_8px_0px_rgba(127,160,238,0.6)]"
         :class="{
           'top-0 z-0 h-full w-full px-[1rem] py-[8rem]': isMobile,
-          'top-1/2 left-1/2 z-10 h-3/4 w-[485px] -translate-x-1/2 -translate-y-1/2 rounded-2xl px-[23px] py-[46px]':
+          'top-1/2 left-1/2 z-10 h-3/4 w-[480px] -translate-x-1/2 -translate-y-1/2 rounded-2xl px-[40px] py-[46px]':
             !isMobile,
         }"
       >
         <div class="mx-[23px] flex flex-col items-start justify-center gap-2">
-          <div class="text-4xl font-bold tracking-wide text-(--text-primary)">
+          <div class="text-2xl font-bold tracking-wide text-(--text-primary)">
             欢迎
           </div>
-          <div
-            class="tracking-wide text-(--text-regular)"
-            :class="{
-              'text-xs': isMobile,
-              'text-sm': !isMobile,
-            }"
-          >
+          <div class="tracking-wide text-(--text-regular)">
             选择一个平台开始
           </div>
         </div>
+
         <div
           class="flex shrink grow basis-0 flex-col items-center justify-start gap-4 self-stretch overflow-y-auto"
         >
           <div
             v-for="(app, index) in apps"
             :key="index"
-            class="relative inline-flex h-[76px] cursor-pointer items-center justify-between self-stretch rounded-lg border-b border-(--border-dark) px-[23px] transition-colors duration-200 hover:bg-(--fill-dark)"
+            class="relative inline-flex h-[76px] cursor-pointer items-center justify-between self-stretch rounded-lg px-[32px] transition-colors duration-200 hover:bg-(--fill-dark)"
             @click="handleSelectSystem(app)"
           >
-            <div
-              class="flex items-center justify-start"
-              :class="{
-                'gap-2': isMobile,
-                'gap-4': !isMobile,
-              }"
-            >
+            <div class="flex items-center justify-start" :class="{}">
               <div
                 v-html="app.svg"
                 class="flex size-20 items-center justify-center"
-                :class="{
-                  'scale-75': isMobile,
-                  'scale-100': !isMobile,
-                }"
               ></div>
               <div
                 class="inline-flex h-[58px] flex-col items-start justify-center gap-1 px-4 py-2.5 select-none"
               >
-                <div class="text-sm tracking-wide text-(--text-primary)">
+                <div
+                  class="text-sm font-medium tracking-wide text-(--text-primary)"
+                >
                   {{ app.name }}
                 </div>
                 <div class="text-xs tracking-wide text-(--text-regular)">
@@ -111,12 +98,10 @@
                 </div>
               </div>
             </div>
-            <el-icon size="24px">
-              <Right />
-            </el-icon>
+            <el-button circle size="small" :icon="Right" />
             <div
-              class="absolute -bottom-2 left-[14px] h-px w-[calc(100%-28px)] bg-(--form-border) opacity-50"
-              v-if="isMobile && index < apps.length - 1"
+              class="absolute -bottom-0 left-[23px] h-px w-[calc(100%-46px)] bg-(--border-dark)"
+              v-if="index < apps.length - 1"
             ></div>
           </div>
         </div>
@@ -140,7 +125,7 @@ import { computed, onBeforeMount, ref } from 'vue'
 
 import { useRoute } from 'vue-router'
 
-import { ElIcon, ElMessage } from 'element-plus'
+import { ElMessage } from 'element-plus'
 
 import { getToken } from '@monorepo/auth'
 import { Button, Popover, WebSocket } from '@monorepo/ui'
