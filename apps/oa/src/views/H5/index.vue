@@ -79,6 +79,10 @@ import { saveToken } from '@monorepo/auth'
 
 // 初始化
 import { useInit } from './hooks/index'
+// 调试功能
+import { useDebug } from './hooks/useDebug'
+// 调试样式
+import './styles/debug.scss'
 
 // 动态导入组件
 const SendDocumentPreview = defineAsyncComponent(
@@ -96,6 +100,10 @@ const MeetingPreview = defineAsyncComponent(
 )
 const FlowNodePreview = defineAsyncComponent(
   () => import('@workFlow/views/flow/h5/index.vue')
+)
+
+const IncomePlanForm = defineAsyncComponent(
+  () => import('@bizOps/views/planningTracking/h5/index.vue')
 )
 
 const props = defineProps({
@@ -125,6 +133,7 @@ watch(
 )
 
 const { userSelectList, getMeetingDeviceConfig } = useInit()
+const { showDebug } = useDebug()
 
 // 使用shallowRef优化性能
 const currentComponent = shallowRef()
@@ -239,8 +248,13 @@ const processInfo = ref<getSendDetailRES>({
 const nodeId = ref('')
 const showExamine = ref(true)
 const details = ref()
+
 const handleDetail = async (processId: string) => {
   const res = await getSendDetailApi(processId)
+  /* 开发环境用于测试调试信息 */
+  // if (import.meta.env.DEV) {
+  //   showDebug(res)
+  // }
   nodeId.value = processId
   if (res.status) {
     if (!res.info) {
@@ -293,6 +307,11 @@ const handleDetail = async (processId: string) => {
       /* 数字化看板 */
       case 4: {
         currentComponent.value = FlowNodePreview
+        break
+      }
+      /* 收入计划 */
+      case 5: {
+        currentComponent.value = IncomePlanForm
         break
       }
 

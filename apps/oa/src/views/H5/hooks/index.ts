@@ -1,5 +1,4 @@
 import { getUserSelectList } from '@common/api/sat-basic/UserModel'
-
 import { listMeetingDeviceConfigApi } from '@oa/api/space-cloud-office-platform/meetingCommom'
 import { useMeetingSystemStore } from '@oa/store/modules/meetingSystem'
 
@@ -36,3 +35,6 @@ export const useInit = () => {
     getMeetingDeviceConfig,
   }
 }
+
+// 导出调试 hook
+export { useDebug } from './useDebug'
