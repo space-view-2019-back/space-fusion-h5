@@ -104,8 +104,8 @@
               showType="dialog"
               prop="useAccount"
               form-type="input"
-              label="用户"
-              placeholder="请输入用户"
+              label="用户名"
+              placeholder="请输入用户名"
               label-position="top"
               required
               :inputFullWidth="true"
@@ -273,7 +273,7 @@ const rules = ref({
   satelliteCount: [
     { required: true, message: '请输入卫星数量', trigger: 'blur' },
   ],
-  useAccount: [{ required: true, message: '请输入用户', trigger: 'blur' }],
+  useAccount: [{ required: true, message: '请输入用户名', trigger: 'blur' }],
   projectUserId: [
     { required: true, message: '请选择项目经理', trigger: 'blur' },
   ],

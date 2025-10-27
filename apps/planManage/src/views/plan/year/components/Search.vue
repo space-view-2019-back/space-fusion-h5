@@ -66,6 +66,7 @@
           pickerLabelTextClass="w-[70px] !bg-(--text-white) !text-(--text-secondary)"
           pickerLabelClass="mr-[32px]"
         >
+          {{ console.log(Base.deptList) }}
           <SelectV2
             v-model="searchForm.dept"
             :options="Base.deptList"
@@ -215,9 +216,13 @@ const sendData = () => {
     data.endDate = searchForm.value.time[1]
   }
 
-  if (searchForm.value.dept && searchForm.value.dept.length) {
-    data.responsibleDepartmentId =
-      searchForm.value.dept[searchForm.value.dept.length - 1]
+  if (searchForm.value.dept) {
+    if (Array.isArray(searchForm.value.dept)) {
+      data.responsibleDepartmentId =
+        searchForm.value.dept[searchForm.value.dept.length - 1]
+    } else {
+      data.responsibleDepartmentId = searchForm.value.dept
+    }
   }
 
   nextTick(() => {

@@ -305,7 +305,11 @@
         class="flex flex-wrap gap-[24px] pl-[8px]"
         v-if="form.processType == 'ADJUST' || form.processType == 'COMPLETE'"
       >
-        <div :class="fromClass" class="!mb-0">
+        <div
+          :class="fromClass"
+          class="!mb-0"
+          v-if="form.processType == 'ADJUST'"
+        >
           <CustomFormItem
             v-if="
               form.processType == 'ADJUST' &&
@@ -327,7 +331,7 @@
             :inputFullWidth="true"
           />
 
-          <CustomFormItem
+          <!-- <CustomFormItem
             v-if="
               form.processType == 'COMPLETE' &&
               form.handleObj &&
@@ -346,7 +350,7 @@
             required
             label-position="top"
             :inputFullWidth="true"
-          />
+          /> -->
         </div>
 
         <div :class="fromClass" class="!mb-0">
@@ -395,14 +399,14 @@
 
         <div class="mb-[10px] w-full">
           <Vditor
-            v-if="form.handleObj.description"
+            v-if="form.handleObj?.description"
             :height="300"
             :theme="themeStore.theme"
             v-model="form.handleObj.description"
             :disabled="disabled"
           />
           <Vditor
-            v-if="form.handleObj.delayDesc"
+            v-if="form.handleObj?.delayDesc"
             :height="300"
             :theme="themeStore.theme"
             v-model="form.handleObj.delayDesc"

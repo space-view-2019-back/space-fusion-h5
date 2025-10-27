@@ -69,4 +69,10 @@ const props = withDefaults(
   color: var(--color-error);
   background-color: var(--color-error-9);
 }
+
+.complete-in-advance {
+  border: 1px solid var(--complete-in-advance-8);
+  color: var(--complete-in-advance);
+  background-color: var(--complete-in-advance-9);
+}
 </style>

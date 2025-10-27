@@ -356,7 +356,11 @@
         class="flex flex-wrap gap-[24px] pl-[8px]"
         v-if="form.processType == 'ADJUST' || form.processType == 'COMPLETE'"
       >
-        <div :class="fromClass" class="!mb-0">
+        <div
+          :class="fromClass"
+          class="!mb-0"
+          v-if="form.processType == 'ADJUST'"
+        >
           <CustomFormItem
             v-if="
               form.processType == 'ADJUST' &&
@@ -378,7 +382,7 @@
             :inputFullWidth="true"
           />
 
-          <CustomFormItem
+          <!-- <CustomFormItem
             v-if="
               form.processType == 'COMPLETE' &&
               form.handleObj &&
@@ -397,26 +401,7 @@
             required
             label-position="top"
             :inputFullWidth="true"
-          />
-
-          <CustomFormItem
-            v-if="
-              form.processType == 'COMPLETE' && form.startDate && form.handleObj
-            "
-            v-model="form.startDate"
-            showType="dialog"
-            prop="startDate"
-            form-type="datePicker"
-            label="实际开始时间"
-            value-format="YYYY-MM-DD"
-            format="YYYY-MM-DD"
-            placeholder="实际开始时间"
-            :isMobile="isMobile"
-            :disabled="disabled"
-            required
-            label-position="top"
-            :inputFullWidth="true"
-          />
+          /> -->
         </div>
 
         <div :class="fromClass" class="!mb-0">
@@ -465,14 +450,14 @@
 
         <div class="mb-[10px] w-full">
           <Vditor
-            v-if="form.handleObj.description"
+            v-if="form.handleObj?.description"
             :height="300"
             :theme="themeStore.theme"
             v-model="form.handleObj.description"
             :disabled="disabled"
           />
           <Vditor
-            v-if="form.handleObj.delayDesc"
+            v-if="form.handleObj?.delayDesc"
             :height="300"
             :theme="themeStore.theme"
             v-model="form.handleObj.delayDesc"
@@ -550,13 +535,14 @@
 </template>
 
 <script setup lang="ts">
+import { getSystemTimeApi } from '@planManage/api/contract'
 import { getPlanSelectList } from '@planManage/api/contract/index'
 import { GetTemplateConfigRES } from '@planManage/api/contract/types'
 import { CompletionFormat, CompletionFormatTag } from '@planManage/enums'
 import { formatOverTime } from '@planManage/hooks'
 import { useBaseStore, useThemeStore } from '@planManage/store'
 
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, defineExpose, onMounted, ref, watch } from 'vue'
 
 import { FormInstance } from 'element-plus'
 

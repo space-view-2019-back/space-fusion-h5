@@ -57,7 +57,7 @@
                 </div>
               </div>
 
-              <div v-else class="h-full overflow-y-auto py-2 pl-[10px]">
+              <div v-else class="h-full overflow-y-auto px-[4px] py-2">
                 <div class="space-y-3">
                   <div
                     v-for="(item, index) in workProgressList"
@@ -181,6 +181,7 @@
               :autosize="{ minRows: 3, maxRows: 12 }"
               :showWordLimit="true"
               :label="isOverdue ? '逾期原因' : '描述'"
+              :inputFullWidth="true"
               showType="dialog"
               :required="isOverdue"
               labelWidth="100px"
@@ -195,9 +196,12 @@
 
 <script setup lang="ts">
 import { Search } from '@element-plus/icons-vue'
+import { workProgressApi, workProgressListApi } from '@planManage/api/contract'
 import CustomTag from '@planManage/components/CustomTag.vue'
 import { CompletionFormat, CompletionFormatTag } from '@planManage/enums'
+import { PlanStatusEnum } from '@planManage/enums'
 import { useAppStore, useBaseStore } from '@planManage/store'
+import eventbus from '@planManage/utils/eventbus'
 import { useElementSize } from '@vueuse/core'
 
 import {
@@ -212,9 +216,6 @@ import {
 import { ElMessage, FormInstance } from 'element-plus'
 
 import { BaseDialog, Button, CustomFormItem, Form, Input } from '@monorepo/ui'
-
-import { workProgressApi, workProgressListApi } from '@planManage/api/contract'
-import eventbus from '@planManage/utils/eventbus'
 
 const container = ref<HTMLDivElement>()
 const { height } = useElementSize(container)
@@ -269,7 +270,11 @@ onMounted(() => {
     form.value.planId = row.id
     planData.value = row
     getWorkProgressList()
-    if (row.overdueMinute && row.overdueMinute > 0) {
+    if (
+      row.overdueMinute &&
+      row.overdueMinute > 0 &&
+      row.status != PlanStatusEnum.COMPLETE_IN_ADVANCE
+    ) {
       isOverdue.value = true
       ElMessage.warning('已逾期')
     }

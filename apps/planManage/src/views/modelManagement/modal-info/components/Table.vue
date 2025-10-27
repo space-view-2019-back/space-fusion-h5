@@ -21,20 +21,6 @@
       <vxe-column field="name" title="型号名称" />
       <vxe-column field="type" title="型号类别" width="100" />
       <vxe-column field="useAccount" title="用户名" />
-      <vxe-column field="useAccount" title="项目负责人" width="120">
-        <template #default="{ row }">
-          <div class="flex items-center justify-center">
-            <div
-              v-for="item in getTagUserList([row.useAccount])"
-              :key="item.name"
-              :type="item.type"
-              effect="plain"
-            >
-              {{ item.name }}
-            </div>
-          </div>
-        </template>
-      </vxe-column>
       <vxe-column field="projectUserId" title="项目经理" width="120">
         <template #default="{ row }">
           <div class="flex items-center justify-center">
@@ -49,10 +35,20 @@
           </div>
         </template>
       </vxe-column>
-      <vxe-column field="satelliteCount" title="卫星数量" sortable width="100" />
-      <vxe-column field="spaceWeight" title="空间重量(kg)" sortable width="140" />
+      <vxe-column
+        field="satelliteCount"
+        title="卫星数量"
+        sortable
+        width="100"
+      />
+      <vxe-column
+        field="spaceWeight"
+        title="空间重量(kg)"
+        sortable
+        width="140"
+      />
       <vxe-column field="runDate" title="启动日期" width="120" />
-      <vxe-column field="outFactoryDate" title="出厂日期" width="120" />
+      <vxe-column field="outFactoryDate" title="计划出厂时间" width="120" />
       <vxe-column field="operation" title="操作" width="120">
         <template #default="{ row }">
           <div class="flex items-center justify-center">

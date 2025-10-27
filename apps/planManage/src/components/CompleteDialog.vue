@@ -128,6 +128,7 @@ import {
 } from '@planManage/api/contract'
 import { getProcessNodeRES } from '@planManage/api/contract/types'
 import { DelayReasonOptions } from '@planManage/enums'
+import { PlanStatusEnum } from '@planManage/enums'
 import {
   useAppStore,
   useBaseStore,
@@ -199,6 +200,7 @@ const form = ref({
   planType: '',
   planContent: '',
   overdueMinute: 0,
+  status: '',
 })
 
 const rules = ref({
@@ -210,7 +212,11 @@ const rules = ref({
 // 判断是否超出结束时间
 const isOverEndTime = ref(false)
 const getSystemTime = async () => {
-  if (form.value.overdueMinute && form.value.overdueMinute > 0) {
+  if (
+    form.value.overdueMinute &&
+    form.value.overdueMinute > 0 &&
+    form.value.status != PlanStatusEnum.COMPLETE_IN_ADVANCE
+  ) {
     isOverEndTime.value = true
     ElMessage.warning('已逾期')
   } else {
