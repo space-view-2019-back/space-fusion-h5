@@ -89,14 +89,14 @@
 </template>
 
 <script setup lang="ts">
+import type { BCourse } from '@oa/api/course'
+
 import { computed, PropType } from 'vue'
 
 import { useRoute } from 'vue-router'
 
 import { SvgIcon } from '@monorepo/svgIcon'
 import { Button, Popconfirm, Tag } from '@monorepo/ui'
-
-import type { BCourse } from '@oa/api/course'
 
 const props = defineProps({
   data: {
