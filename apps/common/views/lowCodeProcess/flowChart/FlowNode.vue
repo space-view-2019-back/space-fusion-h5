@@ -31,8 +31,6 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted } from 'vue'
-
 import BranchWrap from './BranchWrap.vue'
 import StartNode from './StartNode.vue'
 import UserNode from './UserNode.vue'
@@ -43,10 +41,6 @@ const props = defineProps({
     required: true,
     default: () => ({}),
   },
-})
-
-onMounted(() => {
-  console.log(props.nodeData, '---props.nodeData---')
 })
 </script>
 

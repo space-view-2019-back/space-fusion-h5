@@ -3,13 +3,11 @@
     <div class="sub-table-label" v-if="props.showType != 'create'">
       {{ config.label }}
     </div>
-
     <vxe-grid
       ref="gridRef"
       :data="tableData"
       :columns="tableColumns"
       border="none"
-      :height="(props.height || tableHeight) - 100"
       stripe
       :edit-rules="editRules"
       show-overflow
@@ -28,11 +26,12 @@
       <template #input="{ row, column }">
         <div>
           <BlankFillInput
-            :template="row[column.field]"
+            v-if="isTemplate(row, column)"
+            v-model="row[column.field]"
+            :template="row.templateMap[column.field].value"
             placeholder="请输入"
             :disabled="disabled"
             v-bind="column.params.props"
-            v-if="isTemplate(row, column)"
           />
 
           <Input
@@ -281,8 +280,6 @@ onMounted(() => {
   // 在数据加载后刷新合并单元格
   setTimeout(() => {
     if (gridRef.value && props.mergeCells) {
-      console.log('应用合并单元格配置:', props.mergeCells)
-      console.log('当前表格数据行数:', tableData.value.length)
       gridRef.value.setMergeCells(props.mergeCells)
     }
   }, 100)
@@ -324,10 +321,38 @@ watch(
   () => {
     generateBaseData()
     if (props.subDataList) {
-      tableData.value = []
-      // tableData.value = props.subDataList[
-      //   props.config.tableConfig.tableName
-      // ] || [cloneDeep(baseData.value) || {}]
+      if (props.showType == 'create') {
+        tableData.value = props.subDataList[
+          props.config.tableConfig.tableName
+        ] || [cloneDeep(baseData.value) || {}]
+      }
+
+      if (props.showType == 'add') {
+        const data = props.subDataList[props.config.tableConfig.tableName] || [
+          cloneDeep(baseData.value) || {},
+        ]
+
+        if (Array.isArray(data)) {
+          tableData.value = data.map((item) => {
+            const newObj: { [key: string]: any } = {}
+            Object.keys(item).forEach((key) => {
+              if (
+                key != 'templateMap' &&
+                parseBlankTemplate(item[key]).isValid
+              ) {
+                newObj[key] = ''
+              } else {
+                newObj[key] = item[key]
+              }
+            })
+            return newObj
+          })
+        }
+      }
+
+      if (props.showType == 'edit') {
+        //  编辑后回显逻辑
+      }
     }
   },
   {
@@ -430,7 +455,8 @@ const tableColumns = computed(() => {
         field: control.fieldName,
         title: control.label,
         minWidth: getMinWidth(control.controlConfig),
-        align: 'center' as const,
+        align:
+          control.controlConfig.type === 'input' ? 'left' : ('center' as const),
         showOverflow: true,
         params: {
           ...control.controlConfig,
@@ -523,25 +549,32 @@ const handleInputChange = (row: any, column: any) => {
     return
   }
 
-  console.log(1111111);
-  
   const isTemplate = parseBlankTemplate(row[column.field])
-  if (isTemplate.isValid) {
-    if (row.templateMap) {
-      row.templateMap[column.field] = true
-    } else {
-      row.templateMap = {
-        [column.field]: true,
-      }
+  if (row.templateMap) {
+    row.templateMap[column.field] = {
+      value: row[column.field],
+      isTemplate: isTemplate.isValid,
+    }
+  } else {
+    row.templateMap = {
+      [column.field]: {
+        value: row[column.field],
+        isTemplate: isTemplate.isValid,
+      },
     }
   }
 }
 
-const isTemplate = (row: any, column: any) => {
-  if (props.showType != 'create') {
-    const isTemplate = parseBlankTemplate(row[column.field])
-    return isTemplate.isValid
+const isTemplate = (row: any, column: any): boolean => {
+  if (props.showType == 'create') {
+    return false
   }
+
+  if (row.templateMap && row.templateMap[column.field]) {
+    return parseBlankTemplate(row.templateMap[column.field].value).isValid
+  }
+
+  return false
 }
 
 defineExpose({

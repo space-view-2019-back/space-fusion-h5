@@ -20,7 +20,7 @@
         </div>
       </template>
       <div
-        class="mt-[12px] h-[calc(100%-20px)] overflow-y-auto pb-[50px]"
+        class="form-container mt-[12px] h-[calc(100%-20px)] overflow-y-auto pb-[50px]"
         ref="container"
         :class="[loadLoading ? 'use-vxe-loading' : '']"
       >
@@ -1161,6 +1161,39 @@ onBeforeUnmount(() => {
   }
   .vxe-table--scroll-y-virtual {
     display: none;
+  }
+}
+
+.form-container {
+  scrollbar-width: 10px;
+  scrollbar-color: var(--fill-darker) var(--fill-light);
+
+  &::-webkit-scrollbar {
+    width: 10px !important;
+    height: 10px !important;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: var(--fill-light) !important;
+    border-radius: 4px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: linear-gradient(
+      135deg,
+      var(--fill-darker) 0%,
+      var(--border-dark) 100%
+    ) !important;
+    border-radius: 4px;
+    transition: background 0.3s ease;
+
+    &:hover {
+      background: linear-gradient(
+        135deg,
+        var(--text-regular) 0%,
+        var(--fill-darker) 100%
+      ) !important;
+    }
   }
 }
 

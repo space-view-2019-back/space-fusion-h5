@@ -28,6 +28,18 @@ export enum ActTypeEnum {
   OR = 'or', // 或签（其中一名审批人同意或拒绝即可）
 }
 
+export enum FormPermission {
+  READONLY = 'READONLY',
+  HIDDEN = 'HIDDEN',
+  EDITABLE = 'EDITABLE',
+}
+
+export interface FormEditPermPropertiesList {
+  tableName: string
+  fieldName: string
+  type: FormPermission
+}
+
 /**
  * 保存流程，第一步
  */

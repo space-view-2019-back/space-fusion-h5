@@ -41,6 +41,70 @@
           />
         </div>
       </CustomFormItem>
+
+      <FormItem label="表单操作权限"></FormItem>
+      <div class="control-permission-container">
+        <!-- 头部 -->
+        <div class="control-permission-container-header">
+          <div>表单字段</div>
+          <div>
+            <Radio
+              label="可编辑"
+              v-model="allPermission"
+              :value="FormOperationPermissionEnum.EDITABLE"
+              @change="setAllPermission"
+            />
+          </div>
+          <div>
+            <Radio
+              label="只读"
+              v-model="allPermission"
+              :value="FormOperationPermissionEnum.READONLY"
+              @change="setAllPermission"
+            />
+          </div>
+          <div>
+            <Radio
+              label="隐藏"
+              v-model="allPermission"
+              :value="FormOperationPermissionEnum.HIDDEN"
+              @change="setAllPermission"
+            />
+          </div>
+        </div>
+
+        <!-- 内容 -->
+        <div class="control-permission-container-content">
+          <div
+            class="control-permission-container-content-item"
+            v-for="item in form.formEditPermPropertiesList"
+            :key="item.fieldName"
+          >
+            <div>{{ item.label }}</div>
+            <div>
+              <Radio
+                label=" "
+                v-model="item.type"
+                :value="FormOperationPermissionEnum.EDITABLE"
+              />
+            </div>
+            <div>
+              <Radio
+                label=" "
+                v-model="item.type"
+                :value="FormOperationPermissionEnum.READONLY"
+              />
+            </div>
+            <div>
+              <Radio
+                label=" "
+                v-model="item.type"
+                :value="FormOperationPermissionEnum.HIDDEN"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
     </Form>
   </div>
 </template>
@@ -48,17 +112,23 @@
 <script setup lang="ts">
 import { cloneDeep } from 'lodash-es'
 
-import { PropType, ref, watch } from 'vue'
+import { computed, PropType, ref, watch } from 'vue'
 
 import {
   CustomFormItem,
   Form,
+  FormItem,
+  Radio,
   Tag,
   UserSelect,
 } from '../../../../../packages/ui'
 import { useLowCode } from '../../../store'
+import { ApprovalSettingTypeEnum, FormOperationPermissionEnum } from '../config'
+import { useAllControlConfigs } from '../hooks'
 
 const lowCode = useLowCode()
+const allPermission = ref<any>(FormOperationPermissionEnum.EDITABLE)
+const { allControlConfigs, contrastData } = useAllControlConfigs()
 
 const props = defineProps({
   nodeDetails: { required: false, type: Object as PropType<any> | null },
@@ -66,6 +136,7 @@ const props = defineProps({
 
 const form = ref<any>({
   userList: [],
+  formEditPermPropertiesList: [],
 })
 
 const userSelectVisible = ref(false)
@@ -76,6 +147,19 @@ const formRef = ref<any>()
  */
 const initForm = (newValue: any = {}) => {
   form.value.userList = cloneDeep(newValue.userList)
+  form.value.formEditPermPropertiesList = contrastData(props.nodeDetails)
+
+  console.log(
+    'form.value.formEditPermPropertiesList',
+    form.value.formEditPermPropertiesList
+  )
+}
+
+const setAllPermission = (value: any) => {
+  allPermission.value = value
+  form.value.formEditPermPropertiesList.forEach((item: any) => {
+    item.type = value
+  })
 }
 
 watch(
@@ -88,6 +172,9 @@ watch(
 
 const saveNode = () => {
   props.nodeDetails.properties.userList = form.value.userList
+  props.nodeDetails.formEditPermPropertiesList = cloneDeep(
+    form.value.formEditPermPropertiesList
+  )
 }
 
 defineExpose({
@@ -99,6 +186,72 @@ defineExpose({
   position: relative;
   height: 100%;
   overflow: auto;
+
+  .control-permission-container {
+    height: 60vh;
+    width: 100%;
+    border: 1px solid var(--border-dark);
+
+    overflow-y: auto;
+    overflow-x: hidden;
+
+    scrollbar-width: thin;
+    scrollbar-color: var(--fill-darker) var(--fill-light);
+
+    &::-webkit-scrollbar {
+      width: 8px !important;
+      height: 8px !important;
+    }
+
+    &::-webkit-scrollbar-track {
+      background: var(--fill-light) !important;
+      border-radius: 4px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background: linear-gradient(
+        135deg,
+        var(--fill-darker) 0%,
+        var(--border-dark) 100%
+      ) !important;
+      border-radius: 4px;
+      transition: background 0.3s ease;
+
+      &:hover {
+        background: linear-gradient(
+          135deg,
+          var(--text-regular) 0%,
+          var(--fill-darker) 100%
+        ) !important;
+      }
+    }
+
+    .control-permission-container-header {
+      display: flex;
+      height: 40px;
+      background-color: var(--fill-light);
+      div {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex: 1;
+      }
+    }
+
+    .control-permission-container-content-item {
+      display: flex;
+      height: 40px;
+      &:hover {
+        background-color: var(--fill-light);
+      }
+      div {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex: 1;
+      }
+    }
+  }
 }
 .user-select-container {
   display: flex;

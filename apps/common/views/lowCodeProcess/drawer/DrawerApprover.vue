@@ -136,7 +136,7 @@
             <Radio
               label="可编辑"
               v-model="allPermission"
-              :value="FormOperationPermissionEnum.EDIT"
+              :value="FormOperationPermissionEnum.EDITABLE"
               @change="setAllPermission"
             />
           </div>
@@ -144,7 +144,7 @@
             <Radio
               label="只读"
               v-model="allPermission"
-              :value="FormOperationPermissionEnum.READ"
+              :value="FormOperationPermissionEnum.READONLY"
               @change="setAllPermission"
             />
           </div>
@@ -162,28 +162,28 @@
         <div class="control-permission-container-content">
           <div
             class="control-permission-container-content-item"
-            v-for="item in form.controlPermissionList"
+            v-for="item in form.formEditPermPropertiesList"
             :key="item.fieldName"
           >
             <div>{{ item.label }}</div>
             <div>
               <Radio
                 label=" "
-                v-model="item[item.fieldName]"
-                :value="FormOperationPermissionEnum.EDIT"
+                v-model="item.type"
+                :value="FormOperationPermissionEnum.EDITABLE"
               />
             </div>
             <div>
               <Radio
                 label=" "
-                v-model="item[item.fieldName]"
-                :value="FormOperationPermissionEnum.READ"
+                v-model="item.type"
+                :value="FormOperationPermissionEnum.READONLY"
               />
             </div>
             <div>
               <Radio
                 label=" "
-                v-model="item[item.fieldName]"
+                v-model="item.type"
                 :value="FormOperationPermissionEnum.HIDDEN"
               />
             </div>
@@ -210,10 +210,13 @@ import {
 import {
   ActTypeEnum,
   ApprovalTypeEnum,
+  FormPermission,
 } from '../../../api/code-wave-process/process'
 import { useLowCode } from '../../../store'
 import { ApprovalSettingTypeEnum, FormOperationPermissionEnum } from '../config'
+import { useAllControlConfigs } from '../hooks'
 
+const { allControlConfigs, contrastData } = useAllControlConfigs()
 const lowCode = useLowCode()
 
 const props = defineProps({
@@ -226,46 +229,17 @@ const form = ref<any>({
   approvalSettingType: ApprovalSettingTypeEnum.MANUAL,
   userList: [],
   roleList: [],
-  controlPermissionList: [],
+  formEditPermPropertiesList: [],
   actType: ActTypeEnum.DEFAULT,
 })
 
-const allPermission = ref<any>(FormOperationPermissionEnum.EDIT)
-
-// 所有控件配置
-const allControlConfigs = computed(() => {
-  const { controlConfigs } = JSON.parse(
-    (lowCode.formDesign?.formConfig as string) || '{}'
-  )
-
-  // 主表格控件
-  const mainTableControlConfigs = controlConfigs.filter(
-    (item: any) => item.controlType !== 'TABLE'
-  )
-
-  // 子表格控件
-  const subTableControlConfigs = controlConfigs
-    .filter((item: any) => item.controlType === 'TABLE')
-    .map((item: any) => item.tableConfig.controls)
-    .flat()
-
-  console.log(subTableControlConfigs, 'subTableControlConfigs')
-
-  return [...mainTableControlConfigs, ...subTableControlConfigs]
-})
+const allPermission = ref<any>(FormOperationPermissionEnum.EDITABLE)
 
 watch(
   [() => allControlConfigs.value],
   () => {
-    form.value.controlPermissionList = allControlConfigs.value.map(
-      (item: any) => {
-        return {
-          label: item.label,
-          fieldName: item.fieldName,
-          [item.fieldName]: FormOperationPermissionEnum.EDIT,
-        }
-      }
-    )
+    // 自动生成 表单操作权限
+    form.value.formEditPermPropertiesList = contrastData(props.nodeDetails)
   },
   {
     deep: true,
@@ -275,8 +249,8 @@ watch(
 
 const setAllPermission = (value: any) => {
   allPermission.value = value
-  form.value.controlPermissionList.forEach((item: any) => {
-    item[item.fieldName] = value
+  form.value.formEditPermPropertiesList.forEach((item: any) => {
+    item.type = value
   })
 }
 
@@ -287,6 +261,7 @@ const initForm = (newValue: any = {}) => {
   form.value = {
     ...cloneDeep(form.value),
     ...(newValue.properties || {}),
+    formEditPermPropertiesList: contrastData(newValue),
     name: newValue.name,
   }
 }
@@ -316,9 +291,11 @@ const saveNode = () => {
       props.nodeDetails.properties.roleList = form.value.roleList
     }
   }
-}
 
-const tableDataDialogVisible = ref(false)
+  props.nodeDetails.formEditPermPropertiesList = cloneDeep(
+    form.value.formEditPermPropertiesList
+  )
+}
 
 defineExpose({
   saveNode,

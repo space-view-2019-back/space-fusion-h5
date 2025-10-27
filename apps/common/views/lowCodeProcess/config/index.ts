@@ -98,7 +98,7 @@ export const ApprovalSettingTypeEnum = {
 
 // 表单操作权限
 export const FormOperationPermissionEnum = {
-  EDIT: 'EDIT', // 可编辑
-  READ: 'READ', // 只读
+  EDITABLE: 'EDITABLE', // 可编辑
+  READONLY: 'READONLY', // 只读
   HIDDEN: 'HIDDEN', // 隐藏
 }

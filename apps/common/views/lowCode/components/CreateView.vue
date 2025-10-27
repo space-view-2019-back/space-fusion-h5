@@ -132,6 +132,8 @@ const formDesignRef = ref<InstanceType<typeof FormDesign>>()
 const cacheFormDesign = shallowRef<any>(null)
 const setFormData = (data: any) => {
   cacheFormDesign.value = data
+  console.log(data, 'data-------')
+
   lowCode.setFormDesignData({ ...data })
 
   setTimeout(() => {

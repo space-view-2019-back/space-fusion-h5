@@ -158,8 +158,9 @@ const getTemplateFromProps = () => {
 }
 
 const getAnswersFromProps = () => {
-  // 如果 modelValue 是数组，直接使用
+  // 如果 modelValue 是数组
   if (Array.isArray(props.modelValue)) {
+    // 如果是空数组或者数组长度不匹配，需要后续初始化
     return props.modelValue
   }
   // 否则从 modelValue 对象中获取
@@ -220,7 +221,7 @@ const templateSegments = computed<TemplateSegment[]>(() => {
   const segments: TemplateSegment[] = []
   let lastPosition = 0
 
-  parseResult.value.blanks.forEach((blank) => {
+  parseResult.value.blanks.forEach((blank, index) => {
     // 添加填空前的文本
     if (blank.position > lastPosition) {
       segments.push({
@@ -232,7 +233,8 @@ const templateSegments = computed<TemplateSegment[]>(() => {
     // 添加填空占位
     segments.push({
       type: 'blank',
-      index: blank.index - 1,
+      // index: blank.index - 1,
+      index,
     })
 
     lastPosition = blank.position + blank.placeholder.length
@@ -357,6 +359,52 @@ const emitChange = () => {
   }
 }
 
+// 初始化答案数组：如果 modelValue 是空字符串、空数组或长度不匹配，自动生成答案数组
+const initializeAnswers = () => {
+  const blankCount = parseResult.value.blanks.length
+
+  // 如果模板无效或没有填空，不初始化
+  if (!parseResult.value.isValid || blankCount === 0) {
+    return
+  }
+
+  // 检查是否需要初始化
+  let needsInit = false
+
+  if (!props.modelValue) {
+    // modelValue 是 undefined 或 null
+    needsInit = true
+  } else if (Array.isArray(props.modelValue)) {
+    // modelValue 是数组：如果是空数组或长度不匹配，需要初始化
+    needsInit =
+      props.modelValue.length === 0 || props.modelValue.length !== blankCount
+  } else if (typeof props.modelValue === 'object') {
+    // modelValue 是对象：检查 answers 是否为空或长度不匹配
+    const modelAnswers = props.modelValue.answers || []
+    needsInit = modelAnswers.length === 0 || modelAnswers.length !== blankCount
+  }
+  // 如果 answers 本身长度不匹配也需要初始化
+  if (answers.value.length !== blankCount) {
+    needsInit = true
+  }
+
+  if (needsInit) {
+    // 生成空答案数组
+    answers.value = new Array(blankCount).fill('')
+    // 立即发送更新事件，确保父组件同步
+    emitChange()
+  }
+}
+
+// 在模板解析后初始化答案
+watch(
+  () => parseResult.value,
+  () => {
+    initializeAnswers()
+  },
+  { immediate: true }
+)
+
 // 监听外部数据变化
 watch(
   () => props.modelValue,
@@ -440,37 +488,35 @@ defineExpose({
 
   .answer-mode {
     .blank-question-inline {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 4px;
       line-height: 2;
       font-size: 14px;
+      word-wrap: break-word;
+      word-break: break-word;
 
       .text-segment {
+        display: inline;
         white-space: pre-wrap;
         word-break: break-word;
       }
 
       .blank-input-wrapper {
         display: inline-block;
-        max-width: 100%;
-        flex-shrink: 0;
+        vertical-align: baseline;
+        margin: 0 2px;
       }
 
       .blank-input-inline {
-        display: inline-flex;
-        max-width: 100%;
+        display: inline-block;
+        vertical-align: baseline;
         transition: width 0.2s ease;
 
         :deep(.el-input__wrapper) {
           border: none;
           border-bottom: 1px solid var(--border-base);
           border-radius: 0;
-          background-color: var(--fill-light);
+          background-color: var(--fill-darker);
           box-shadow: none;
           padding: 2px 8px;
-          max-width: 100%;
 
           &:hover,
           &.is-focus {
@@ -480,7 +526,7 @@ defineExpose({
         }
 
         :deep(.el-input__inner) {
-          max-width: 100%;
+          text-align: center;
         }
       }
     }

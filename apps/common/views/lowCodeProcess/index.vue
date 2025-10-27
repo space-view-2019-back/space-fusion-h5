@@ -111,8 +111,8 @@ const copyProcessDefinition = async () => {
   )
   /* 更新草稿 */
   if (findNoPublished) {
-    console.log('updateProcessVersionApi')
     const { processJson } = lowCode.processDefinition
+    console.log('updateProcessVersionApi', processJson)
     const { status } = await updateProcessVersionApi({
       versionId: findNoPublished.id,
       processJson: processJson,
@@ -126,6 +126,7 @@ const copyProcessDefinition = async () => {
   if (!findNoPublished) {
     // 新建草稿
     const { processDefinitionId, processJson } = lowCode.processDefinition
+    console.log('updateProcessVersionApi', processJson)
     const { status } = await createProcessVersionApi({
       processDefinitionId,
       processJson,
@@ -152,6 +153,11 @@ const saveProcess = async () => {
   if (lowCode.processDefinition.published) {
     return
   }
+  console.log(
+    lowCode.processDefinition.processJson,
+    '---lowCode.processDefinition.processJson---'
+  )
+
   const { status } = await updateProcessVersionApi({
     versionId: lowCode.processDefinition.id,
     processJson: lowCode.processDefinition.processJson,

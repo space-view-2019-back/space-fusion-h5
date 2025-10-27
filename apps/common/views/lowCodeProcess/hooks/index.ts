@@ -1,5 +1,11 @@
+import { computed } from 'vue'
+
 import { getRandomId } from '../../../../../utils'
 import { ProcessTypeEnum } from '../../../api/code-wave-process/process'
+import { useLowCode } from '../../../store'
+import { ApprovalSettingTypeEnum, FormOperationPermissionEnum } from '../config'
+
+const lowCode = useLowCode()
 
 export const createStartNode = () => {
   return {
@@ -447,5 +453,62 @@ export const mockConditionNode = () => {
         ],
       ],
     },
+  }
+}
+
+export const useAllControlConfigs = () => {
+  // 所有控件配置
+  const allControlConfigs = computed(() => {
+    const { controlConfigs } = JSON.parse(
+      (lowCode.formDesign?.formConfig as string) || '{}'
+    )
+
+    // 主表格控件
+    const mainTableControlConfigs = controlConfigs
+      .filter((item: any) => item.controlType !== 'TABLE')
+      .map((item: any) => ({
+        ...item,
+        tableName: lowCode.formDesign.mainTableName,
+      }))
+
+    // 子表格控件
+    const subTableControlConfigs = controlConfigs
+      .filter((item: any) => item.controlType === 'TABLE')
+      .map((item: any) =>
+        item.tableConfig.controls.map((i: any) => ({
+          ...i,
+          tableName: item.tableConfig.tableName,
+        }))
+      )
+      .flat()
+
+    return [...mainTableControlConfigs, ...subTableControlConfigs]
+  })
+
+  //
+  const contrastData = (nodeDetails: any) => {
+    const newData = nodeDetails?.formEditPermPropertiesList || []
+
+    return allControlConfigs.value.map((item: any) => {
+      const dataItem = newData.find(
+        (i: any) =>
+          i.fieldName === item.fieldName && i.tableName === item.tableName
+      )
+      if (dataItem) {
+        return {
+          ...item,
+          ...dataItem,
+        }
+      }
+      return {
+        ...item,
+        type: FormOperationPermissionEnum.EDITABLE,
+      }
+    })
+  }
+
+  return {
+    allControlConfigs,
+    contrastData,
   }
 }

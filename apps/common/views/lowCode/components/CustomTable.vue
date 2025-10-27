@@ -426,17 +426,17 @@ const dragState = reactive({
 })
 
 const subDataList = computed(() => {
-  return props.config.controlConfig.props.defaultTableData
+  return props.config?.controlConfig?.props?.defaultTableData
     ? {
         [props.config.tableConfig.tableName]:
-          props.config.controlConfig.props.defaultTableData,
+          props.config?.controlConfig?.props?.defaultTableData,
       }
     : {}
 })
 
 onMounted(() => {
   mergeData.value =
-    props.config.controlConfig.props.defaultTableMergeCells || []
+    props.config?.controlConfig?.props?.defaultTableMergeCells || []
 })
 
 const defaultTableData = ref<any[]>([])
