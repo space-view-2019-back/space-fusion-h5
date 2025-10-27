@@ -35,6 +35,11 @@ const PLATFORM_CONFIG = {
     port: 5177,
     path: '/sat-manager',
   },
+  bizOps: {
+    name: '经营管理系统',
+    port: 5178,
+    path: '/biz-ops',
+  },
 }
 
 // 后端环境配置 - 支持添加新的开发环境
@@ -64,7 +69,7 @@ const BACKEND_ENVIRONMENTS = {
 // 默认配置
 const DEFAULT_CONFIG = {
   host: 'auto', // 'auto' 表示自动获取内网IP，也可以指定具体IP
-  environment: 'PROD',
+  environment: 'WH',
   outputFile: '.env.development',
   includeComments: true,
   includeOtherEnvironments: true,

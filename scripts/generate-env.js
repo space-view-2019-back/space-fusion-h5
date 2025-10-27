@@ -92,6 +92,17 @@ function getPriority(address, patterns) {
 }
 
 /**
+ * 将驼峰命名转换为大写加下划线形式
+ * 例如: authCenter -> AUTH_CENTER, workFlow -> WORK_FLOW
+ */
+function camelToUpperSnakeCase(str) {
+  return str
+    .replace(/([A-Z])/g, '_$1') // 在大写字母前加下划线
+    .toUpperCase() // 转为大写
+    .replace(/^_/, '') // 移除开头的下划线（如果有）
+}
+
+/**
  * 生成环境变量文件内容
  */
 function generateEnvContent() {
@@ -110,16 +121,7 @@ function generateEnvContent() {
 
   // 生成端口变量
   Object.entries(PLATFORM_CONFIG).forEach(([key, config]) => {
-    const envKey =
-      key === 'authCenter'
-        ? 'AUTH_PORT'
-        : key === 'workFlow'
-          ? 'FLOW_PORT'
-          : key === 'planManage'
-            ? 'PLAN_PORT'
-            : key === 'satManager'
-              ? 'SAT_PORT'
-              : `${key.toUpperCase()}_PORT`
+    const envKey = `${camelToUpperSnakeCase(key)}_PORT`
 
     content += `VITE_APP_${envKey} = ${config.port}\n`
   })
@@ -129,16 +131,7 @@ function generateEnvContent() {
   // 生成平台地址变量
   Object.entries(PLATFORM_CONFIG).forEach(([key, config]) => {
     const url = `http://${host}:${config.port}`
-    const envKey =
-      key === 'authCenter'
-        ? 'AUTH_CENTER_URL'
-        : key === 'workFlow'
-          ? 'WORK_FLOW_URL'
-          : key === 'planManage'
-            ? 'PLAN_MANAGE_URL'
-            : key === 'satManager'
-              ? 'SAT_MANAGER_URL'
-              : `${key.toUpperCase()}_URL`
+    const envKey = `${camelToUpperSnakeCase(key)}_URL`
 
     content += `# ${config.name}\n`
     content += `VITE_${envKey} = ${url}\n`

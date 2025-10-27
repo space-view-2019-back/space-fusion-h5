@@ -187,8 +187,9 @@ const SYSTEM_URL_MAP: Record<string, string> = {
   'space-cloud-office-platform': `${import.meta.env.VITE_OA_URL}/sf-oa/#/`,
   insight: `${import.meta.env.VITE_INSIGHT_URL}/sf-insight/#/`,
   'space-cloud-satellite': `${import.meta.env.VITE_SAT_MANAGER_URL}/sf-sat/#/`,
-  'space-fusion-production-planning': `${import.meta.env.VITE_PLAN_MANAGER_URL}/sf-plan/#/`,
+  'space-fusion-production-planning': `${import.meta.env.VITE_PLAN_MANAGE_URL}/sf-plan/#/`,
   'space-cloud-wfms': `${import.meta.env.VITE_WORK_FLOW_URL}/sf-wfms/#/`,
+  'biz-ops': `${import.meta.env.VITE_BIZ_OPS_URL}/biz-ops/#/`,
 }
 
 /**
