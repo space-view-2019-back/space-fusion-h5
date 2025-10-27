@@ -3,6 +3,7 @@
     <SearchBar @search="handleSearch" />
     <ContractTable />
     <CreateContractDialog />
+    <DingProcessDialog />
   </div>
 </template>
 
@@ -15,6 +16,7 @@ import eventbus from '@/utils/eventbus'
 
 import ContractTable from './ContractTable.vue'
 import CreateContractDialog from './CreateContractDialog.vue'
+import DingProcessDialog from './DingProcessDialog.vue'
 import SearchBar from './SearchBar.vue'
 
 const handleSearch = (searchParams: Record<string, any>) => {

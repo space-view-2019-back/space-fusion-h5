@@ -10,7 +10,7 @@
         ref="ruleFormRef"
         :model="form"
         :rules="rules"
-        label-width="140px"
+        label-width="160px"
         label-position="right"
       >
         <FormItem label="节点名称" prop="nodeName">
@@ -29,56 +29,6 @@
             format="YYYY-MM-DD"
             value-format="YYYY-MM-DD"
             style="width: 100%"
-          />
-        </FormItem>
-
-        <FormItem label="节点含税金额" prop="nodeAmountIncludingTax">
-          <InputNumber
-            v-model="form.nodeAmountIncludingTax"
-            :min="0"
-            :precision="2"
-            placeholder="请输入节点含税金额"
-            style="width: 100%"
-          />
-        </FormItem>
-
-        <FormItem label="实际完成日期" prop="actualCompletionDate">
-          <DatePicker
-            v-model="form.actualCompletionDate"
-            type="date"
-            placeholder="请选择实际完成日期"
-            format="YYYY-MM-DD"
-            value-format="YYYY-MM-DD"
-            style="width: 100%"
-            clearable
-          />
-        </FormItem>
-
-        <FormItem label="完成节点发票" prop="completeNodeInvoice">
-          <Checkbox v-model="form.completeNodeInvoice">
-            是否完成节点发票
-          </Checkbox>
-        </FormItem>
-
-        <FormItem label="有效节点含税金额" prop="validNodeAmountIncludingTax">
-          <InputNumber
-            v-model="form.validNodeAmountIncludingTax"
-            :min="0"
-            :precision="2"
-            placeholder="请输入有效节点含税金额"
-            style="width: 100%"
-          />
-        </FormItem>
-
-        <FormItem label="付款日期" prop="paymentDate">
-          <DatePicker
-            v-model="form.paymentDate"
-            type="date"
-            placeholder="请选择付款日期"
-            format="YYYY-MM-DD"
-            value-format="YYYY-MM-DD"
-            style="width: 100%"
-            clearable
           />
         </FormItem>
       </Form>
@@ -102,7 +52,6 @@ import { ElMessage, FormInstance, FormRules } from 'element-plus'
 
 import {
   Button,
-  Checkbox,
   DatePicker,
   Dialog,
   Form,
@@ -114,16 +63,15 @@ import {
 import {
   ContractNode,
   ContractNodeCreateRequest,
-  ContractNodeUpdateRequest,
   createContractNodeApi,
   updateContractNodeApi,
 } from '@/api/contract'
 
 interface Props {
   modelValue: boolean
-  contractId?: string
   nodeData?: ContractNode
   mode?: 'create' | 'edit'
+  contractId?: string
 }
 
 interface Emits {
@@ -149,17 +97,12 @@ const getTitle = computed(() => {
 const ruleFormRef = ref<FormInstance>()
 
 // 表单数据
-const baseForm: ContractNode = {
+const baseForm = {
   nodeName: '',
   plannedDate: '',
-  nodeAmountIncludingTax: 0,
-  actualCompletionDate: '',
-  completeNodeInvoice: false,
-  validNodeAmountIncludingTax: 0,
-  paymentDate: '',
 }
 
-const form = ref<ContractNode>(cloneDeep(baseForm))
+const form = ref<any>(cloneDeep(baseForm))
 
 // 表单验证规则
 const rules = reactive<FormRules>({
@@ -177,25 +120,12 @@ const rules = reactive<FormRules>({
       trigger: ['blur', 'change'],
     },
   ],
-  nodeAmountIncludingTax: [
-    {
-      required: true,
-      message: '请输入节点含税金额',
-      trigger: ['blur', 'change'],
-    },
-    {
-      type: 'number',
-      min: 0,
-      message: '节点含税金额不能小于0',
-      trigger: ['blur', 'change'],
-    },
-  ],
 })
 
 // 监听弹窗打开，初始化表单数据
 watch(
   () => props.modelValue,
-  (newValue) => {
+  async (newValue) => {
     if (newValue) {
       if (props.mode === 'edit' && props.nodeData) {
         form.value = cloneDeep(props.nodeData)
@@ -206,9 +136,11 @@ watch(
         }
       }
 
-      nextTick(() => {
-        ruleFormRef.value?.clearValidate()
-      })
+      setTimeout(() => {
+        nextTick(() => {
+          ruleFormRef.value?.clearValidate()
+        })
+      }, 100)
     }
   },
   { immediate: true }
@@ -255,19 +187,11 @@ const handleConfirm = async () => {
         return
       }
 
-      const updateData: ContractNodeUpdateRequest = {
-        id: form.value.id,
-        contractId: form.value.contractId!,
-        nodeName: form.value.nodeName,
-        plannedDate: form.value.plannedDate,
-        nodeAmountIncludingTax: form.value.nodeAmountIncludingTax,
-        actualCompletionDate: form.value.actualCompletionDate,
-        completeNodeInvoice: form.value.completeNodeInvoice,
-        validNodeAmountIncludingTax: form.value.validNodeAmountIncludingTax,
-        paymentDate: form.value.paymentDate,
+      const query: any = {
+        ...form.value,
       }
 
-      const { status } = await updateContractNodeApi(updateData)
+      const { status } = await updateContractNodeApi(query)
       if (status) {
         ElMessage.success('编辑节点成功')
         dialogVisible.value = false

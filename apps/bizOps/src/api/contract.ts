@@ -102,6 +102,54 @@ export function calculateContractNodeStatusApi(
   })
 }
 
+/**
+ * 合同节点关联钉钉实例
+ */
+export function joinDingApi(
+  contractNodeID: string,
+  dingProcessInstances: string[],
+  processType: string
+): Promise<ResponseData<ContractNode>> {
+  return request.postJson('/space-fusion-biz-ops/contract/node/joinDing', {
+    contractNodeID,
+    dingProcessInstances,
+    processType,
+  })
+}
+
+/**
+ * 合同节点取消关联钉钉实例
+ */
+export function cancelJoinDingApi(
+  contractNodeID: string,
+  dingProcessInstances: string[],
+  processType: string
+): Promise<ResponseData<ContractNode>> {
+  return request.postJson(
+    '/space-fusion-biz-ops/contract/node/cancelJoinDing',
+    {
+      contractNodeID,
+      dingProcessInstances,
+      processType,
+    }
+  )
+}
+
+/**
+ * 拨款结果填写
+ */
+export function fundsResultApi(
+  nodeId: string,
+  validNodeAmountIncludingTax: number,
+  paymentDate: string
+): Promise<ResponseData<ContractNode>> {
+  return request.postJson('/space-fusion-biz-ops/contract/node/fundsResult', {
+    nodeId,
+    validNodeAmountIncludingTax,
+    paymentDate,
+  })
+}
+
 // 分页结果类型
 export interface PageResult<T> {
   records: T[]
@@ -113,6 +161,8 @@ export interface PageResult<T> {
 // 合同节点信息
 export interface ContractNode {
   id?: string // 节点ID（编辑时必需）
+  nodeId?: string[] | string
+  systemNode?: boolean
   contractId?: string // 合同ID
   nodeName: string // 节点名称
   plannedDate: string // 计划日期
@@ -122,10 +172,21 @@ export interface ContractNode {
   validNodeAmountIncludingTax?: number // 有效节点含税金额
   paymentDate?: string // 付款日期
   advanceReceivedAmount?: number // 预收金额
-  nodeStatus?: string // 节点状态：COMPLETE, INCOMPLETE, PENDING, CANCELLED
-  statusDescription?: string // 状态描述
+  nodeStatus?: NodeStatusEnum // 节点状态：COMPLETE, INCOMPLETE, PENDING, CANCELLED
   createdAt?: string // 创建时间
   updatedAt?: string // 更新时间
+}
+
+export enum NodeStatusEnum {
+  INCOMPLETE = 'INCOMPLETE', // 未完成
+  ADVANCE_RECEIVED = 'ADVANCE_RECEIVED', // 预收款
+  SETTLED = 'SETTLED', // 已结清
+  PENDING_RECEIVABLE = 'PENDING_RECEIVABLE', // 待收回
+  PENDING_INVOICE = 'PENDING_INVOICE', // 待开票
+  PENDING_INVOICE_ADVANCE_RECEIVED = 'PENDING_INVOICE_ADVANCE_RECEIVED', // 待开票、预收款
+  ADVANCE_PAYMENT = 'ADVANCE_PAYMENT', // 预付款
+  PENDING_PAYMENT = 'PENDING_PAYMENT', // 待付款
+  PENDING_RECEIPT = 'PENDING_RECEIPT', // 待收票
 }
 
 // 合同创建请求
@@ -139,9 +200,10 @@ export interface ContractCreateRequest {
   contractNature: ContractNatureEnum // 合同性质
   signingDate: string // 签约日期
   procurementMethod: string // 采购方式
-  projectName: string // 项目名称
-  contractHandlerId: number // 合同经办人ID
+  projectName: string[] | string // 项目名称
+  contractHandlerId: string // 合同经办人ID
   contractNodes: ContractNode[] // 合同节点
+  systemNode?: boolean
 }
 
 // 合同更新请求
@@ -169,11 +231,12 @@ export interface ContractListItem {
   signingDate: string
   procurementMethod: string
   projectName: string
-  contractHandlerId: number
+  contractHandlerId: string
   contractNodes: ContractNode[]
   createTime: string
   updateTime: string
   createdAt?: string
+  systemNode?: boolean
   [key: string]: any
 }
 
@@ -199,9 +262,10 @@ export interface ContractFormData {
   contractNature: ContractNatureEnum
   signingDate: string
   procurementMethod: string
-  projectName: string
-  contractHandlerId: number
+  projectName: string[] | string
+  contractHandlerId: string
   contractNodes: ContractNode[]
+  systemNode?: boolean
   [key: string]: any
 }
 
@@ -220,6 +284,7 @@ export interface ContractNodeCreateRequest {
   completeNodeInvoice?: boolean // 是否完成节点发票
   validNodeAmountIncludingTax?: number // 有效节点含税金额
   paymentDate?: string // 付款日期
+  nodeId?: string[] | string
 }
 
 // 合同节点更新请求

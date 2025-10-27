@@ -1,6 +1,14 @@
 import request from '@/utils/request'
 
-// 项目相关API接口
+/**
+ * 获取模型选择列表
+ */
+export function getPlanSelectApi() {
+  return request.postJson<any[]>(
+    '/space-fusion-biz-ops/project/getPlanSelect',
+    {}
+  )
+}
 
 /**
  * 创建项目
@@ -49,15 +57,6 @@ export function deleteProjectApi(
   return request.postJson('/space-fusion-biz-ops/project/delete', {
     projectId,
   })
-}
-
-export interface ProjectListRequest {
-  current: number
-  pageSize: number
-  projectName?: string
-  projectNumber?: string
-  projectCategory?: string
-  customerName?: string
 }
 
 // 分页结果类型
@@ -126,12 +125,13 @@ export interface ProjectListItem {
 
 // 项目列表请求
 export interface ProjectListRequest {
-  pageNum: number // 当前页
-  pageSize: number // 每页大小
+  current: number // 当前页
+  size: number // 每页大小
   projectName?: string // 项目名称（可选）
   projectNumber?: string // 项目编号（可选）
   projectCategory?: string // 项目类别（可选）
   customerName?: string // 客户名称（可选）
+  projectQuery?: string // 搜索内容（可选）
 }
 
 // 项目表单数据

@@ -129,3 +129,46 @@ export const findNodeFromTree = (
   }
   return null // 未找到
 }
+
+/**
+ * 根据value数组,逐层递归tree，获取最后一层的node
+ * @param tree 树形数据
+ * @param value 值数组，如 ['1672942400983777280', '1972120860380700672']
+ * @returns 最后一层匹配的节点对象，未找到返回null
+ */
+export const findNodeFromTreeByValue = (
+  tree: any[],
+  value: Array<number | string>
+) => {
+  if (!Array.isArray(value) || value.length === 0) {
+    return null
+  }
+
+  let currentLevel = tree
+  let currentNode: any = null
+
+  // 逐层查找
+  for (let i = 0; i < value.length; i++) {
+    const targetValue = value[i]
+
+    // 在当前层级查找匹配的节点
+    const foundNode = currentLevel.find((node) => node.value === targetValue)
+
+    if (!foundNode) {
+      return null // 未找到匹配节点
+    }
+
+    currentNode = foundNode
+
+    // 如果不是最后一层，且有children，则进入下一层
+    if (i < value.length - 1) {
+      if (foundNode.children && foundNode.children.length > 0) {
+        currentLevel = foundNode.children
+      } else {
+        return null // 还有下一层但当前节点没有children
+      }
+    }
+  }
+
+  return currentNode
+}

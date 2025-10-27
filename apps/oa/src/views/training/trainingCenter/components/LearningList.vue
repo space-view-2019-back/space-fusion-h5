@@ -28,6 +28,19 @@
             </span>
           </Tag>
           <div
+            v-if="
+              !isVideo &&
+              loading &&
+              currentPngIndex === (currentChapter?.filePath?.length ?? 0) - 1
+            "
+            class="ml-2 w-[100px] text-center"
+          >
+            <el-icon class="is-loading">
+              <Loading />
+            </el-icon>
+            等待课时上传中
+          </div>
+          <div
             class="ml-2 min-w-[100px] text-center"
             v-if="currentChapter?.contentType == 0"
           >
@@ -147,17 +160,7 @@
 </template>
 
 <script setup lang="ts">
-import { ArrowLeft, SuccessFilled } from '@element-plus/icons-vue'
-import { debounce } from 'lodash-es'
-
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-
-import { ElMessage, ElMessageBox } from 'element-plus'
-
-import { getToken } from '@monorepo/auth'
-import { Button, Tag } from '@monorepo/ui'
-import { isIPAddress, sleep } from '@monorepo/utils'
-
+import { ArrowLeft, Loading, SuccessFilled } from '@element-plus/icons-vue'
 import {
   ContentStatusEnum,
   ContentTypeEnum,
@@ -166,6 +169,23 @@ import {
   TransCodingStatusEnum,
 } from '@oa/api/course'
 import { PlayTrainingVO } from '@oa/api/training'
+import { debounce } from 'lodash-es'
+
+import {
+  computed,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  watch,
+  watchEffect,
+} from 'vue'
+
+import { ElMessage, ElMessageBox } from 'element-plus'
+
+import { getToken } from '@monorepo/auth'
+import { Button, Tag } from '@monorepo/ui'
+import { isIPAddress, sleep } from '@monorepo/utils'
 
 const props = defineProps({
   currentTraining: {
@@ -216,6 +236,10 @@ const updateCurrentChapter = () => {
   })
 }
 
+// 每页最短观看时间(ms)
+const minWatchTime = 200
+const loading = ref(false)
+
 /**
  * 初始化文档数据
  */
@@ -226,31 +250,78 @@ const initDocumentData = async () => {
   scrollContainer.value?.addEventListener('scroll', onScroll)
 
   currentPngIndex.value = null
-  const lastPositionSeconds = currentChapter.value?.lastPositionSeconds ?? 0
-  if (
-    lastPositionSeconds &&
-    currentChapter.value?.contentStatus === ContentStatusEnum.ING
-  ) {
-    currentPngIndex.value = Math.max(lastPositionSeconds - 1, 0)
-    // 等待DOM更新完成
-    // 获取对应索引的图片元素
-    const images = scrollContainer.value?.getElementsByClassName('image-item')
-    if (images && images[currentPngIndex.value]) {
-      const targetImage = images[currentPngIndex.value] as HTMLElement
-      // 滚动到图片顶部位置
-      scrollContainer.value?.scrollTo({
-        top: targetImage.offsetTop,
-        behavior: 'instant',
-      })
-      ElMessage.success('已自动滚动到上次观看位置')
+
+  scrollContainer.value?.scrollTo({
+    top: 0,
+    behavior: 'instant',
+  })
+
+  // 等待DOM渲染完成后检查是否需要初始化滚动事件
+  await nextTick()
+
+  let totalPages = currentChapter.value?.filePath?.length ?? 0
+  // 检查内容高度是否大于容器高度，只有需要滚动时才添加滚动事件
+  const container = scrollContainer.value
+  if (container) {
+    const scrollContent = container.querySelector(
+      '.image-scroll-content'
+    ) as HTMLElement
+    const contentHeight = scrollContent?.scrollHeight || 0
+    const containerHeight = container.clientHeight
+    // 小于的时候没有滚动事件，所以需要加1，也就是说把最后一页也直接发送websocket信息
+    if (contentHeight <= containerHeight + 30) {
+      totalPages += 1
+      currentPngIndex.value = totalPages - 1
+      console.log('totalPages', totalPages)
     }
-  } else {
-    // 如果当前章节没有上次观看位置，则滚动到顶部
-    scrollContainer.value?.scrollTo({
-      top: 0,
-      behavior: 'instant',
-    })
   }
+
+  // 如果当前章节不是完成状态
+  if (currentChapter.value?.contentStatus !== ContentStatusEnum.END) {
+    loading.value = true
+    let currentPage = 1
+    const intervalId = setInterval(() => {
+      if (currentPage < totalPages) {
+        websocket.value?.send(
+          JSON.stringify({ type: 'data', data: currentPage })
+        )
+        console.log('发送消息给后端', currentPage)
+        currentPage++
+      } else {
+        clearInterval(intervalId)
+        loading.value = false
+      }
+    }, minWatchTime)
+  }
+
+  /**
+   * 下面是自动滚动到上次观看位置的代码，暂时注释掉
+   */
+  // const lastPositionSeconds = currentChapter.value?.lastPositionSeconds ?? 0
+  // if (
+  //   lastPositionSeconds &&
+  //   currentChapter.value?.contentStatus === ContentStatusEnum.ING
+  // ) {
+  //   currentPngIndex.value = Math.max(lastPositionSeconds - 1, 0)
+  //   // 等待DOM更新完成
+  //   // 获取对应索引的图片元素
+  //   const images = scrollContainer.value?.getElementsByClassName('image-item')
+  //   if (images && images[currentPngIndex.value]) {
+  //     const targetImage = images[currentPngIndex.value] as HTMLElement
+  //     // 滚动到图片顶部位置
+  //     scrollContainer.value?.scrollTo({
+  //       top: targetImage.offsetTop,
+  //       behavior: 'instant',
+  //     })
+  //     ElMessage.success('已自动滚动到上次观看位置')
+  //   }
+  // } else {
+  //   // 如果当前章节没有上次观看位置，则滚动到顶部
+  //   scrollContainer.value?.scrollTo({
+  //     top: 0,
+  //     behavior: 'instant',
+  //   })
+  // }
 }
 
 /**
@@ -344,21 +415,32 @@ const onScroll = () => {
   if (!scrollContainer.value || !currentChapter.value?.filePath?.length) return
 
   const container = scrollContainer.value
-  const scrollTop = container.scrollTop
   const containerHeight = container.clientHeight
 
   const images = container.getElementsByClassName('image-item')
   if (!images.length) return
 
-  for (let i = 0; i < images.length; i++) {
-    const image = images[i] as HTMLElement
-    const imageTop = image.offsetTop
-    const imageBottom = imageTop + image.offsetHeight
+  const containerRect = container.getBoundingClientRect()
+  const firstImageTop =
+    images[0].getBoundingClientRect().top - containerRect.top
 
-    if (
-      imageTop <= scrollTop + containerHeight / 2 &&
-      imageBottom >= scrollTop
-    ) {
+  if (
+    Math.abs(firstImageTop) > -1 &&
+    Math.abs(firstImageTop) < (images[0] as HTMLElement).offsetHeight / 3
+  ) {
+    currentPngIndex.value = 0
+    return
+  }
+  // 从后往前遍历，找到第一个顶部已经进入可视区域的图片
+  for (let i = images.length - 1; i >= 0; i--) {
+    const image = images[i] as HTMLElement
+    const imageRect = image.getBoundingClientRect()
+
+    // 图片顶部相对于容器顶部的位置
+    const imageTopRelativeToContainer = imageRect.top - containerRect.top
+
+    // 只要图片顶部进入或已经在可视区域内（包括已经滚过的）
+    if (imageTopRelativeToContainer <= containerHeight) {
       currentPngIndex.value = i
       break
     }
@@ -373,15 +455,24 @@ watch(
       val === null ||
       currentChapter.value?.contentStatus === ContentStatusEnum.END
     ) {
+      loading.value = false
       return
     }
-    console.log('发送消息给后端', val + 1)
-    websocket.value?.send(
-      JSON.stringify({
-        type: 'data',
-        data: val + 1,
+    if (val + 1 === currentChapter.value?.filePath?.length) {
+      // 当滚动到最后一页时，使用 watchEffect 等待 loading 完成后发送结束消息
+      const stopWatch = watchEffect(() => {
+        if (
+          !loading.value &&
+          websocket.value &&
+          websocket.value.readyState === WebSocket.OPEN
+        ) {
+          console.log('发送结束消息给后端', val + 1)
+          websocket.value.send(JSON.stringify({ type: 'end', data: val + 1 }))
+          // 发送完成后停止监听
+          stopWatch()
+        }
       })
-    )
+    }
   }
 )
 
@@ -412,7 +503,6 @@ const asrWebSocket = () => {
       ? import.meta.env.VITE_APP_WEBSOCKET_SM_URL
       : import.meta.env.VITE_APP_WEBSOCKET_URL
   const url = `${websocketUrl}/socket/course-study?auth=${encodeURIComponent(token)}&dataId=${dataId}&trainingId=${props.currentTraining.trainingId}`
-  console.log(url)
   websocket.value = new WebSocket(url)
 
   websocket.value.onopen = () => {

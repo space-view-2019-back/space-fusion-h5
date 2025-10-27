@@ -83,6 +83,12 @@
 
 <script setup lang="ts">
 import { Search } from '@element-plus/icons-vue'
+import {
+  BTraining,
+  getTrainingListApi,
+  showTrainingPlayDetailApi,
+} from '@oa/api/training'
+import eventbus from '@oa/utils/eventbus'
 import { useVirtualizer } from '@tanstack/vue-virtual'
 import { useElementSize } from '@vueuse/core'
 import PinyinMatch from 'pinyin-match'
@@ -101,13 +107,6 @@ import { useRoute } from 'vue-router'
 import { ElMessage } from 'element-plus'
 
 import { Cascader, Input, LoadingSkeleton } from '@monorepo/ui'
-
-import {
-  BTraining,
-  getTrainingListApi,
-  showTrainingPlayDetailApi,
-} from '@oa/api/training'
-import eventbus from '@oa/utils/eventbus'
 
 import CourseCard from '../../components/CourseCard.vue'
 import { useHooks } from '../../hooks'

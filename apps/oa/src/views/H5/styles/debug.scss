@@ -1,0 +1,104 @@
+/* 调试信息弹窗样式 */
+.debug-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background-color: rgb(0 0 0 / 60%);
+}
+
+.debug-content {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 500px;
+  max-height: 80vh;
+  background-color: white;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 15%);
+}
+
+.debug-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 15px 20px;
+  border-bottom: 1px solid #e8e8e8;
+}
+
+.debug-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #333;
+}
+
+.debug-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  font-size: 24px;
+  line-height: 1;
+  color: #999;
+  cursor: pointer;
+  background: none;
+  border: none;
+}
+
+.debug-body {
+  flex: 1;
+  padding: 15px 20px;
+  overflow-y: auto;
+  background-color: #f5f5f5;
+}
+
+.debug-text {
+  margin: 0;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #333;
+  word-break: break-all;
+  white-space: pre-wrap;
+}
+
+.debug-footer {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  padding: 15px 20px;
+  border-top: 1px solid #e8e8e8;
+}
+
+.debug-btn {
+  padding: 8px 20px;
+  font-size: 14px;
+  cursor: pointer;
+  border: none;
+  border-radius: 4px;
+  transition: all 0.3s;
+}
+
+.debug-btn-primary {
+  color: white;
+  background-color: #409eff;
+}
+
+.debug-btn-primary:active {
+  background-color: #3a8ee6;
+}
+
+.debug-btn-default {
+  color: #606266;
+  background-color: #fff;
+  border: 1px solid #dcdfe6;
+}
+
+.debug-btn-default:active {
+  background-color: #f5f7fa;
+}

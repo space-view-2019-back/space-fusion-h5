@@ -75,7 +75,7 @@ export interface ChildNode {
   userItem: any
 }
 
-export interface ApprovalItem {
+export interface ApprovalItemType {
   type: string
   name: string
   nodeId: string
@@ -90,7 +90,7 @@ export interface ApprovalItem {
 }
 
 const props = defineProps<{
-  nodeData: ApprovalItem
+  nodeData: ApprovalItemType
   options: any[]
   disabled: boolean
   userNicknameMap: any

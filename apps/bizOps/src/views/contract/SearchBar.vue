@@ -1,43 +1,55 @@
 <template>
   <div class="search-bar">
-    <div class="search-form">
-      <Form inline :model="searchForm" label-width="auto">
-        <FormItem label="合同名称">
-          <Input
-            v-model="searchForm.contractName"
-            placeholder="请输入合同名称"
-            clearable
-            style="width: 200px"
-          />
-        </FormItem>
-        <FormItem label="合同编号">
-          <Input
-            v-model="searchForm.contractNumber"
-            placeholder="请输入合同编号"
-            clearable
-            style="width: 200px"
-          />
-        </FormItem>
-        <FormItem label="对方单位">
-          <Input
-            v-model="searchForm.counterpartyUnit"
-            placeholder="请输入对方单位"
-            clearable
-            style="width: 200px"
-          />
-        </FormItem>
-        <FormItem label="项目名称">
-          <Input
-            v-model="searchForm.projectName"
-            placeholder="请输入项目名称"
-            clearable
-            style="width: 200px"
-          />
-        </FormItem>
-        <FormItem>
-          <Button @click="handleReset">重置</Button>
-        </FormItem>
-      </Form>
+    <div class="flex flex-1 items-center">
+      <FormLabel
+        label="方案名称"
+        pickerLabelTextClass="w-[70px] !bg-(--text-white) !text-(--text-secondary)"
+        pickerLabelClass="mr-[32px] !w-[260px] inline-block"
+      >
+        <Input
+          v-model="searchForm.contractName"
+          placeholder="请输入合同名称"
+          clearable
+          style="width: 200px"
+        />
+      </FormLabel>
+      <FormLabel
+        label="合同编号"
+        pickerLabelTextClass="w-[70px] !bg-(--text-white) !text-(--text-secondary)"
+        pickerLabelClass="mr-[32px] !w-[260px] inline-block"
+      >
+        <Input
+          v-model="searchForm.contractNumber"
+          placeholder="请输入合同编号"
+          clearable
+          style="width: 200px"
+        />
+      </FormLabel>
+      <FormLabel
+        label="对方单位"
+        pickerLabelTextClass="w-[70px] !bg-(--text-white) !text-(--text-secondary)"
+        pickerLabelClass="mr-[32px] !w-[260px] inline-block"
+      >
+        <Input
+          v-model="searchForm.counterpartyUnit"
+          placeholder="请输入对方单位"
+          clearable
+          style="width: 200px"
+        />
+      </FormLabel>
+      <FormLabel
+        label="项目名称"
+        pickerLabelTextClass="w-[70px] !bg-(--text-white) !text-(--text-secondary)"
+        pickerLabelClass="mr-[32px] !w-[260px] inline-block"
+      >
+        <Input
+          v-model="searchForm.projectName"
+          placeholder="请输入项目名称"
+          clearable
+          style="width: 200px"
+        />
+      </FormLabel>
+      <Button @click="handleReset">重置</Button>
     </div>
     <Button type="primary" :icon="Plus" @click="createContract">
       创建合同
@@ -51,7 +63,7 @@ import { Plus } from '@element-plus/icons-vue'
 import { reactive } from 'vue'
 import { watch } from 'vue'
 
-import { Button, Form, FormItem, Input } from '@monorepo/ui'
+import { Button, FormLabel, Input } from '@monorepo/ui'
 
 import { ContractListRequest } from '@/api/contract'
 import eventbus from '@/utils/eventbus'
@@ -97,16 +109,10 @@ const createContract = () => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 16px;
+  height: 50px;
+  padding: 0 16px;
   gap: 16px;
   border-radius: 8px;
   background-color: var(--fill-dark);
-
-  .search-form {
-    flex: 1;
-    .el-form-item--default {
-      margin-bottom: 0;
-    }
-  }
 }
 </style>
