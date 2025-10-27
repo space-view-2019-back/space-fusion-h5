@@ -1,4 +1,5 @@
 export interface GetTemplateConfigData {
+  subTemplateType?: number | string
   templateType: number | string
   systemId: number | string
   loginId: number | string
@@ -156,50 +157,49 @@ export interface DocListRES {
   createdBy: number
 }
 
-
- export interface SubmitUser {
-	id: string;
-	nickname: string;
-	avatar: string;
-	department: string;
-	dingId: string;
-	dingUnionId: string;
-	deptId: string;
-	position: string;
-	parentId: string;
-	buParentId: string;
+export interface SubmitUser {
+  id: string
+  nickname: string
+  avatar: string
+  department: string
+  dingId: string
+  dingUnionId: string
+  deptId: string
+  position: string
+  parentId: string
+  buParentId: string
 }
 
 export interface RefVo {
-	label: string;
-	value: string;
+  label: string
+  value: string
 }
 
 export interface CustomParamMap {}
 
 export interface Record {
-	id: string;
-	templateId: string;
-	type: number;
-	refInfo: string;
-	refId: string;
-	processStatus: number;
-	createAt: string;
-	updateAt: string;
-	updateBy: string;
-	handleNode: string;
-	submitUser: SubmitUser;
-	refVo: RefVo[];
-	customParamMap: CustomParamMap;
-  nodeId: number | string;
+  id: string
+  templateId: string
+  type: number
+  refInfo: string
+  refId: string
+  processStatus: number
+  createAt: string
+  updateAt: string
+  updateBy: string
+  handleNode: string
+  submitUser: SubmitUser
+  refVo: RefVo[]
+  customParamMap: CustomParamMap
+  nodeId: number | string
 }
 
 export interface HandApplyCenterRES {
-	records: Record[];
-	total: number;
-	size: number;
-	current: number;
-	type: number;
-	loginId: string;
-	pages: number;
+  records: Record[]
+  total: number
+  size: number
+  current: number
+  type: number
+  loginId: string
+  pages: number
 }

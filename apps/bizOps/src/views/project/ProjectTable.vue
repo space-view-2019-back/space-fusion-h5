@@ -32,6 +32,20 @@
           </Tag>
         </template>
       </vxe-column>
+      <vxe-column field="processStatus" title="流程状态" min-width="100">
+        <template #default="{ row }">
+          <Tag :type="getStatusType(row.processStatus)">
+            {{ getStatus(row.processStatus) }}
+          </Tag>
+        </template>
+      </vxe-column>
+      <vxe-column field="processLock" title="流程锁定" min-width="100">
+        <template #default="{ row }">
+          <Tag :type="row.processLock ? 'danger' : 'success'">
+            {{ row.processLock ? '已锁定' : '未锁定' }}
+          </Tag>
+        </template>
+      </vxe-column>
       <vxe-column
         field="developmentCycle"
         title="预计研制周期"
@@ -52,6 +66,7 @@
             link
             @click="handleEdit(row)"
             :loading="row.editLoading"
+            :disabled="row.processLock"
           >
             编辑
           </Button>
@@ -60,6 +75,7 @@
             link
             @click="handleDelete(row)"
             :loading="row.deleteLoading"
+            :disabled="row.processLock"
           >
             删除
           </Button>
@@ -69,7 +85,7 @@
   </div>
   <div class="pagination-container">
     <Pagination
-      v-model:current="current"
+      v-model:current-page="current"
       v-model:page-size="pageSize"
       :total="total"
       :page-sizes="[10, 20, 30]"
@@ -79,6 +95,7 @@
 </template>
 
 <script lang="ts" setup>
+import { ProcessStatus, ProcessStatusMap } from '@oa/views/H5/enum'
 import { VxeTableInstance } from 'vxe-table'
 
 import { onMounted, onUnmounted, ref } from 'vue'
@@ -102,16 +119,16 @@ const xTable = ref<VxeTableInstance>()
 const tableContainer = ref<HTMLElement>()
 
 const current = ref(1)
-const pageSize = ref(10)
+const pageSize = ref(20)
 const total = ref(0)
-const searchParams = ref<Partial<ProjectListRequest>>({})
+const projectQuery = ref<string>('')
 
 onMounted(async () => {
   eventbus.$on('queryTable', async () => {
     await updateTable()
   })
-  eventbus.$on('searchProject', async (params: Partial<ProjectListRequest>) => {
-    searchParams.value = params
+  eventbus.$on('searchProject', async (val: string) => {
+    projectQuery.value = val
     current.value = 1
     await updateTable()
   })
@@ -132,10 +149,10 @@ const updateTable = async () => {
   tableLoading.value = true
   try {
     const { status, info } = await getProjectListApi({
-      pageNum: current.value,
-      pageSize: pageSize.value,
-      ...searchParams.value,
-    } as ProjectListRequest)
+      current: current.value,
+      size: pageSize.value,
+      projectQuery: projectQuery.value,
+    })
     if (status) {
       tableData.value = info.records
       total.value = info.total
@@ -153,27 +170,15 @@ const updateTable = async () => {
 const handleEdit = async (row: ProjectListItem) => {
   try {
     row.editLoading = true
-    const info = await loadProjectDetail(row.id)
-    eventbus.$emit('openCreateProjectDialog', {
-      row: info,
-      mode: 'edit',
-    })
+    const { status, info } = await getProjectDetailApi(row.id)
+    if (status) {
+      eventbus.$emit('openCreateProjectDialog', {
+        row: info,
+        mode: 'edit',
+      })
+    }
   } finally {
     row.editLoading = false
-  }
-}
-
-/**
- * 加载项目详情
- */
-const loadProjectDetail = async (id: string) => {
-  try {
-    const { status, info } = await getProjectDetailApi(id)
-    if (status) {
-      return info
-    }
-  } catch (error) {
-    console.error('加载项目详情失败:', error)
   }
 }
 
@@ -212,6 +217,26 @@ const handleDelete = async (row: ProjectListItem) => {
  */
 const getLeaderName = (leaderId: number) => {
   return userStore.idNicknameMap[leaderId]
+}
+
+type TagType = 'primary' | 'success' | 'warning' | 'info' | 'danger'
+
+const getStatusType = (status: ProcessStatus): TagType => {
+  const statusTypeMap: Record<ProcessStatus, TagType> = {
+    [ProcessStatus.COMPLETED]: 'success',
+    [ProcessStatus.REJECTED]: 'danger',
+    [ProcessStatus.IN_PROGRESS]: 'primary',
+    [ProcessStatus.UN_START]: 'info',
+    [ProcessStatus.REVOKED]: 'warning',
+  }
+  return statusTypeMap[status] || 'warning'
+}
+
+/**
+ * 获取流程状态文本
+ */
+const getStatus = (status: ProcessStatus): string => {
+  return ProcessStatusMap[status] || String(status)
 }
 
 /**
