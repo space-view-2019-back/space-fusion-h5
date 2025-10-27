@@ -22,7 +22,6 @@
     "types": [
       "../../packages/ui/global.d.ts",
       "../../packages/svgIcon/global.d.ts",
-      "../../types/global.d.ts",
       "vite/client"
     ]
   },
