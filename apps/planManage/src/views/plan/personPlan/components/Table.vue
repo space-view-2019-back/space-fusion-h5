@@ -18,17 +18,30 @@
       <vxe-column
         field="planContent"
         title="计划内容"
-        min-width="300"
+        min-width="250"
         :fixed="appStore.isMobile ? '' : 'left'"
         align="left"
       />
 
-      <vxe-column field="planContent" title="计划类型" min-width="140">
+      <vxe-column field="planContent" title="计划级别" min-width="140">
         <template #default="{ row }">
           <div class="flex items-center justify-center">
             <Tag effect="plain" size="small">
               {{ planTypeMap[row.planType as keyof typeof planTypeMap] }}
             </Tag>
+          </div>
+        </template>
+      </vxe-column>
+
+      <vxe-column title="完成形式" field="completionFormat" min-width="100">
+        <template #default="{ row }">
+          <div class="flex items-center justify-center">
+            <CustomTag
+              :padding="10"
+              :customType="getCompletionFormatTag(row.completionFormat).type"
+            >
+              {{ row.completionFormat || '-' }}
+            </CustomTag>
           </div>
         </template>
       </vxe-column>
@@ -115,7 +128,7 @@
       <vxe-column
         field="endDate"
         title="计划结束时间"
-        width="140"
+        width="120"
         :fixed="appStore.isMobile ? '' : 'right'"
       />
 
@@ -138,10 +151,29 @@
         </template>
       </vxe-column>
 
+      <vxe-column field="delayType" title="推迟原因分类" width="180">
+        <template #default="{ row }">
+          <div class="flex items-center justify-center">
+            {{ DelayReasonOptionsMap[row.delayType] }}
+          </div>
+        </template>
+      </vxe-column>
+
+      <vxe-column field="delayDesc" title="推迟原因的具体描述" width="180" />
+
+      <vxe-column field="lastLog" title="最近日志" width="250">
+        <template #default="{ row }">
+          <div
+            v-html="row.lastLog"
+            class="!w-[240px] overflow-hidden text-ellipsis"
+          ></div>
+        </template>
+      </vxe-column>
+
       <vxe-column
         field="status"
         title="计划状态"
-        width="150"
+        width="100"
         :fixed="appStore.isMobile ? '' : 'right'"
       >
         <template #default="scope">
@@ -175,7 +207,7 @@
       <vxe-column
         field="processType"
         title="操作类型"
-        width="100"
+        width="80"
         :fixed="appStore.isMobile ? '' : 'right'"
       >
         <template #default="{ row }">
@@ -198,7 +230,7 @@
       <vxe-column
         field="processStatus"
         title="审批状态"
-        width="100"
+        width="80"
         :fixed="appStore.isMobile ? '' : 'right'"
       >
         <template #default="{ row }">
@@ -335,6 +367,7 @@ import WorkProgress from '@planManage/components/WorkProgress.vue'
 import {
   CompletionFormat,
   CompletionFormatTag,
+  DelayReasonOptionsMap,
   getCompletionFormatTag,
   PlanStatusEnum,
   PlanTypeNode,

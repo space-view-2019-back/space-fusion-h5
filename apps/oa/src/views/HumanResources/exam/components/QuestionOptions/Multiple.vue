@@ -108,7 +108,9 @@
                 correct: isCorrect(option),
                 error: isError(option),
               }"
+              @click="handleOptionClick(option, subIndex)"
             />
+            <!-- <span class="text-sm text-red-500">{{ type }}</span> -->
             <div class="ml-[10px] flex h-full w-full text-sm leading-[40px]">
               <div>{{ option.key }}</div>
 
@@ -211,6 +213,9 @@
 
 <script setup lang="ts">
 import { CircleCheckFilled, CircleCloseFilled } from '@element-plus/icons-vue'
+import { answerApi } from '@oa/api/exam'
+import { useAppStore } from '@oa/store'
+import { QuestionType } from '@oa/views/HumanResources/exam/enum'
 
 import { ref, watch } from 'vue'
 
@@ -224,10 +229,6 @@ import {
   SelectOption,
   Tag,
 } from '@monorepo/ui'
-
-import { answerApi } from '@oa/api/exam'
-import { useAppStore } from '@oa/store'
-import { QuestionType } from '@oa/views/HumanResources/exam/enum'
 
 const appStore = useAppStore()
 
@@ -388,6 +389,17 @@ const getAnswer = () => {
 }
 
 const handleOptionClick = async (option: any, index: number) => {
+  if (props.type == 'add') {
+    if (props.question.answer.includes(option.key)) {
+      props.question.answer = props.question.answer.filter(
+        (item: string) => item !== option.key
+      )
+    } else {
+      props.question.answer.push(option.key)
+    }
+    return
+  }
+
   if (props.type == 'test') {
     if (!props.question.answer) return
     if (props.question.answer.includes(option.key)) {

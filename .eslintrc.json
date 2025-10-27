@@ -28,7 +28,8 @@
   "ignorePatterns": [
     "**/auto-imports.d.ts",
     "commitlint.config.cjs",
-    "**/components.d.ts"
+    "**/components.d.ts",
+    "scripts/**/*.js"
   ],
   "rules": {
     "vue/multi-word-component-names": "off",

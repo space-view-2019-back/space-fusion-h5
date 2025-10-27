@@ -63,7 +63,7 @@
 import { batchImportApi, planAnalysisDemoApi } from '@planManage/api/contract'
 import { useElementSize } from '@vueuse/core'
 
-import { defineEmits, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import { ElMessage } from 'element-plus'
 

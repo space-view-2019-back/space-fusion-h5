@@ -147,7 +147,7 @@
             labelInfo=""
             clearable
             required
-            placeholder="请输入完成形式"
+            placeholder="请输入或选择完成形式"
             :isMobile="isMobile"
             :disabled="disabled"
             :label-position="'top'"
@@ -352,17 +352,18 @@
       </div>
       <div
         class="flex flex-wrap gap-[24px] pl-[8px]"
-        v-if="
-          (form.processType == 'ADJUST' || form.processType == 'COMPLETE') &&
-          form.handleObj
-        "
+        v-if="form.processType == 'ADJUST' || form.processType == 'COMPLETE'"
       >
         <div :class="fromClass" class="!mb-0">
           <CustomFormItem
-            v-if="form.handleObj.startDate"
+            v-if="
+              form.processType == 'ADJUST' &&
+              form.handleObj &&
+              form.handleObj.startDate
+            "
             v-model="form.handleObj.startDate"
             showType="dialog"
-            prop="startDate"
+            prop="handleObj.startDate"
             form-type="datePicker"
             label="调整开始时间"
             value-format="YYYY-MM-DD"
@@ -376,15 +377,19 @@
           />
 
           <CustomFormItem
-            v-if="form.handleObj.startTime"
+            v-if="
+              form.processType == 'COMPLETE' &&
+              form.handleObj &&
+              form.handleObj.startTime
+            "
             v-model="form.handleObj.startTime"
             showType="dialog"
-            prop="startTime"
+            prop="handleObj.startTime"
             form-type="datePicker"
-            label="调整开始时间"
+            label="实际开始时间"
             value-format="YYYY-MM-DD"
             format="YYYY-MM-DD"
-            placeholder="调整开始时间"
+            placeholder="实际开始时间"
             :isMobile="isMobile"
             :disabled="disabled"
             required
@@ -395,10 +400,14 @@
 
         <div :class="fromClass" class="!mb-0">
           <CustomFormItem
-            v-if="form.handleObj.endDate"
+            v-if="
+              form.processType == 'ADJUST' &&
+              form.handleObj &&
+              form.handleObj.endDate
+            "
             v-model="form.handleObj.endDate"
             showType="dialog"
-            prop="endDate"
+            prop="handleObj.endDate"
             form-type="datePicker"
             label="调整完成时间"
             value-format="YYYY-MM-DD"
@@ -412,15 +421,19 @@
           />
 
           <CustomFormItem
-            v-if="form.handleObj.endTime"
+            v-if="
+              form.processType == 'COMPLETE' &&
+              form.handleObj &&
+              form.handleObj.endTime
+            "
             v-model="form.handleObj.endTime"
             showType="dialog"
-            prop="endTime"
+            prop="handleObj.endTime"
             form-type="datePicker"
-            label="调整完成时间"
+            label="实际完成时间"
             value-format="YYYY-MM-DD"
             format="YYYY-MM-DD"
-            placeholder="调整完成时间"
+            placeholder="实际完成时间"
             :isMobile="isMobile"
             :disabled="disabled"
             required
@@ -516,14 +529,16 @@
 </template>
 
 <script setup lang="ts">
-import { getSystemTimeApi } from '@planManage/api/contract'
 import { GetTemplateConfigRES } from '@planManage/api/contract/types'
-import { CompletionFormatOptions } from '@planManage/enums'
-import { CompletionFormat, CompletionFormatTag } from '@planManage/enums'
+import {
+  CompletionFormat,
+  CompletionFormatOptions,
+  CompletionFormatTag,
+} from '@planManage/enums'
 import { formatOverTime } from '@planManage/hooks'
 import { useBaseStore, useThemeStore } from '@planManage/store'
 
-import { computed, defineExpose, onMounted, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 
 import { FormInstance } from 'element-plus'
 

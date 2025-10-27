@@ -255,7 +255,16 @@
           class="absolute right-[10px] bottom-[10px] mt-[20px]"
           v-if="props.showType != 'view'"
         >
-          <div class="flex justify-end" v-if="status != '2' && status != '5'">
+          <div
+            class="flex justify-end"
+            v-if="
+              status != KpiStatus['已评估'] &&
+              status != KpiStatus['归档'] &&
+              status != KpiStatus['待复核'] &&
+              status != KpiStatus['待被评人确认'] &&
+              status != KpiStatus['被评人有异议']
+            "
+          >
             <Button type="warning" size="small" @click="handleSubmit('1')">
               存为草稿
             </Button>
@@ -265,10 +274,41 @@
           </div>
           <div
             class="flex justify-end"
-            v-if="status != '5' && status != '0' && status != '1'"
+            v-if="
+              status != KpiStatus['归档'] &&
+              status != KpiStatus['初始化'] &&
+              status != KpiStatus['草稿'] &&
+              status != KpiStatus['待复核'] &&
+              status != KpiStatus['待被评人确认'] &&
+              status != KpiStatus['被评人有异议']
+            "
           >
             <Button type="danger" size="small" @click="handleWithdraw">
               撤回
+            </Button>
+          </div>
+
+          <div
+            class="flex justify-end"
+            v-if="
+              (status == KpiStatus['待复核'] ||
+                status == KpiStatus['被评人有异议']) &&
+              whetherCommentSelf == 3
+            "
+          >
+            <Button type="primary" size="small" @click="handleReview">
+              复核
+            </Button>
+          </div>
+
+          <div
+            class="flex justify-end"
+            v-if="
+              status == KpiStatus['待被评人确认'] && whetherCommentSelf == 4
+            "
+          >
+            <Button type="primary" size="small" @click="handleConfirm">
+              确认
             </Button>
           </div>
         </div>
@@ -284,12 +324,65 @@
       :loading="loading"
       append-to-body
     />
+
+    <Dialog
+      v-model:visible="reviewDialogVisible"
+      append-to-body
+      title="提交复核"
+      width="40%"
+    >
+      <SubmitReviewForm
+        ref="submitReviewFormRef"
+        :dataId="detail.id"
+        :scoreStandard="scoreStandard"
+      />
+
+      <template #footer>
+        <div>
+          <Button size="small" @click="reviewDialogVisible = false">
+            取消
+          </Button>
+          <Button type="primary" size="small" @click="handleReviewConfirm">
+            确定
+          </Button>
+        </div>
+      </template>
+    </Dialog>
+
+    <Dialog
+      v-model:visible="confirmDialogVisible"
+      append-to-body
+      title="提交确认"
+      width="40%"
+    >
+      <ConfirmKpiForm ref="confirmKpiFormRef" :dataId="detail.id" />
+
+      <template #footer>
+        <div>
+          <Button size="small" @click="confirmDialogVisible = false">
+            取消
+          </Button>
+          <Button type="primary" size="small" @click="handleConfirmConfirm">
+            确定
+          </Button>
+        </div>
+      </template>
+    </Dialog>
   </div>
 </template>
 
 <script setup lang="ts">
 import { uploadFileApi } from '@common/api/sat-basic/file'
 import { Search } from '@element-plus/icons-vue'
+import { getLevelDictListApi } from '@oa/api/exam'
+import type { SubmitKpiUserApiData } from '@oa/api/kpiInd'
+import {
+  getScoreStandardApi,
+  submitKpiUserApi,
+  withdrawKpiUserApi,
+} from '@oa/api/kpiInd'
+import { useAppStore, useKpiIndStore, useUserStore } from '@oa/store'
+import eventbus from '@oa/utils/eventbus'
 import { useElementSize } from '@vueuse/core'
 import type { VxeTablePropTypes } from 'vxe-table'
 
@@ -310,24 +403,18 @@ import {
   BaseDialog,
   Button,
   ConfirmDialog,
+  Dialog,
   Input,
   InputNumber,
   Tag,
   UploadList,
 } from '@monorepo/ui'
 
-import { getLevelDictListApi } from '@oa/api/exam'
-import type { SubmitKpiUserApiData } from '@oa/api/kpiInd'
-import {
-  getScoreStandardApi,
-  submitKpiUserApi,
-  withdrawKpiUserApi,
-} from '@oa/api/kpiInd'
-import { useAppStore, useKpiIndStore, useUserStore } from '@oa/store'
-import eventbus from '@oa/utils/eventbus'
-
+import { KpiStatus } from '../config'
+import ConfirmKpiForm from './ConfirmKpiForm.vue'
 // import { scoreConfig, scoreMergeCells } from '../config/index'
 import PerformanceFillingTable from './PerformanceFillingTable.vue'
+import SubmitReviewForm from './SubmitReviewForm.vue'
 
 const app = useAppStore()
 const user = useUserStore()
@@ -339,9 +426,11 @@ const props = withDefaults(
   defineProps<{
     visible: boolean
     showType?: 'view' | 'edit'
+    whetherCommentSelf: number
   }>(),
   {
     showType: 'edit',
+    whetherCommentSelf: 1,
   }
 )
 
@@ -419,6 +508,35 @@ const downloadFile = (item: any) => {
     document.body.removeChild(a)
   }, 100)
 }
+
+const reviewDialogVisible = ref(false)
+const handleReviewConfirm = () => {
+  submitReviewFormRef.value?.handleSubmit(() => {
+    reviewDialogVisible.value = false
+    _visible.value = false
+    emit('refresh')
+  })
+}
+
+const confirmDialogVisible = ref(false)
+const handleConfirmConfirm = () => {
+  confirmKpiFormRef.value?.handleSubmit(() => {
+    confirmDialogVisible.value = false
+    _visible.value = false
+    emit('refresh')
+  })
+}
+
+const handleConfirm = () => {
+  confirmDialogVisible.value = true
+}
+
+const handleReview = () => {
+  reviewDialogVisible.value = true
+}
+
+const submitReviewFormRef = ref<InstanceType<typeof SubmitReviewForm>>()
+const confirmKpiFormRef = ref<InstanceType<typeof ConfirmKpiForm>>()
 
 const getFileList = (str: string): any[] => {
   if (str && str.includes('[')) {
@@ -565,7 +683,14 @@ const superiorComment = (data: any) => {
       ]
     }
 
-    if (status.value == '1' || status.value == '2' || status.value == '5') {
+    if (
+      status.value == KpiStatus['草稿'] ||
+      status.value == KpiStatus['已评估'] || // 2
+      status.value == KpiStatus['归档'] || // 5
+      status.value == KpiStatus['待复核'] ||
+      status.value == KpiStatus['待被评人确认'] || // 7
+      status.value == KpiStatus['被评人有异议'] // 8
+    ) {
       detail.value['userKpiDetailPreviousList'] = [
         {
           comment: data.userKpiDetailVo.comment,
@@ -635,7 +760,6 @@ const handleSubmit = async (_status: '1' | '2', submitType?: 0 | 1) => {
   try {
     let commentWeightList: any[] = []
 
-    // 员工提交
     if (status.value == '0' || status.value == '1' || status.value == '2') {
       const editKeys = tableData.value.titleList
         .map((item: any) => {
@@ -689,10 +813,7 @@ const handleSubmit = async (_status: '1' | '2', submitType?: 0 | 1) => {
       })
     }
 
-    const currentDetailPreviousList =
-      detail.value.userKpiDetailPreviousList[
-        detail.value.userKpiDetailPreviousList.length - 1
-      ]
+    const currentDetailPreviousList = detail.value.userKpiDetailPreviousList[0]
 
     const query: SubmitKpiUserApiData = {
       id: detail.value.id,
@@ -783,8 +904,6 @@ onMounted(() => {
     }
 
     getScoreStandard()
-
-    console.log(classifyList.value, 'classifyList----')
   })
 })
 onBeforeUnmount(() => {

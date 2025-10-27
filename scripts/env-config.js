@@ -1,0 +1,77 @@
+/**
+ * 环境变量生成器配置文件
+ * 支持动态配置各平台地址和后端环境
+ */
+
+// 平台配置 - 可以轻松添加新平台或修改现有平台
+const PLATFORM_CONFIG = {
+  authCenter: {
+    name: '认证中心',
+    port: 5172,
+    path: '/auth-center',
+  },
+  oa: {
+    name: '星云办公平台',
+    port: 5173,
+    path: '/oa',
+  },
+  insight: {
+    name: '星云总览平台',
+    port: 5174,
+    path: '/insight',
+  },
+  workFlow: {
+    name: '数字化看板',
+    port: 5175,
+    path: '/work-flow',
+  },
+  planManage: {
+    name: '计划管理',
+    port: 5176,
+    path: '/plan-manage',
+  },
+  satManager: {
+    name: '星云卫星平台',
+    port: 5177,
+    path: '/sat-manager',
+  },
+}
+
+// 后端环境配置 - 支持添加新的开发环境
+const BACKEND_ENVIRONMENTS = {
+  LOCAL: {
+    name: '本地环境',
+    apiUrl: 'http://127.0.0.1:32101',
+    websocketUrl: 'ws://127.0.0.1:32101',
+  },
+  WH: {
+    name: '王欢本地',
+    apiUrl: 'http://10.67.206.150:32101',
+    websocketUrl: 'ws://10.67.206.150:32101',
+  },
+  PH: {
+    name: '陈沛华',
+    apiUrl: 'http://10.67.206.11:32101',
+    websocketUrl: 'ws://10.67.206.11:32101',
+  },
+  PROD: {
+    name: '线上环境',
+    apiUrl: 'https://fusion.qxsjcloud.com:9988/sf-api',
+    websocketUrl: 'wss://fusion.qxsjcloud.com:9988/sf-api',
+  },
+}
+
+// 默认配置
+const DEFAULT_CONFIG = {
+  host: 'auto', // 'auto' 表示自动获取内网IP，也可以指定具体IP
+  environment: 'PROD',
+  outputFile: '.env.development',
+  includeComments: true,
+  includeOtherEnvironments: true,
+}
+
+module.exports = {
+  PLATFORM_CONFIG,
+  BACKEND_ENVIRONMENTS,
+  DEFAULT_CONFIG,
+}

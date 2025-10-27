@@ -7,7 +7,7 @@
       :loading="loading"
       ref="Table"
       show-overflow
-      :export-config="{}"
+      :export-config="{ data: exportData }"
       border="none"
       :row-config="{ isHover: true }"
       :scroll-y="{ enabled: true, gt: 0 }"
@@ -21,13 +21,10 @@
         fixed="left"
         align="left"
       />
-      <vxe-column field="modelId" title="所属项目" min-width="200">
+      <vxe-column field="projectInfo" title="所属项目" min-width="200">
         <template #default="{ row }">
-          <div
-            class="flex items-center justify-center"
-            v-if="Base && Base.modelListMap"
-          >
-            {{ row.projectInfo }}
+          <div class="flex items-center justify-center">
+            {{ row.projectInfo || '-' }}
           </div>
         </template>
       </vxe-column>
@@ -41,6 +38,20 @@
           </CustomTag>
         </template>
       </vxe-column>
+
+      <vxe-column title="完成形式" field="completionFormat" min-width="100">
+        <template #default="{ row }">
+          <div class="flex items-center justify-center">
+            <CustomTag
+              :customType="getCompletionFormatTag(row.completionFormat).type"
+              size="small"
+            >
+              {{ row.completionFormat || '-' }}
+            </CustomTag>
+          </div>
+        </template>
+      </vxe-column>
+
       <vxe-column field="responsibleDepartmentId" title="责任部门" width="120">
         <template #default="{ row }">
           <Tag effect="plain" size="small">
@@ -84,7 +95,7 @@
       <vxe-column
         field="endDate"
         title="计划结束时间"
-        width="140"
+        width="120"
         fixed="right"
       />
 
@@ -108,7 +119,26 @@
         </template>
       </vxe-column>
 
-      <vxe-column field="status" title="计划状态" width="150" fixed="right">
+      <vxe-column field="delayType" title="推迟原因分类" width="180">
+        <template #default="{ row }">
+          <div class="flex items-center justify-center">
+            {{ DelayReasonOptionsMap[row.delayType] }}
+          </div>
+        </template>
+      </vxe-column>
+
+      <vxe-column field="delayDesc" title="推迟原因的具体描述" width="180" />
+
+      <vxe-column field="lastLog" title="最近日志" width="250">
+        <template #default="{ row }">
+          <div
+            v-html="row.lastLog"
+            class="!w-[240px] overflow-hidden text-ellipsis"
+          ></div>
+        </template>
+      </vxe-column>
+
+      <vxe-column field="status" title="计划状态" width="100" fixed="right">
         <template #default="scope">
           <div class="flex items-center justify-center">
             <CustomTag
@@ -137,12 +167,7 @@
         </template>
       </vxe-column>
 
-      <vxe-column
-        field="processType"
-        title="操作类型"
-        width="100"
-        fixed="right"
-      >
+      <vxe-column field="processType" title="操作类型" width="80" fixed="right">
         <template #default="{ row }">
           <div class="flex items-center justify-center">
             <Tag
@@ -163,7 +188,7 @@
       <vxe-column
         field="processStatus"
         title="审批状态"
-        width="100"
+        width="80"
         fixed="right"
       >
         <template #default="{ row }">
@@ -304,6 +329,7 @@ import WorkProgress from '@planManage/components/WorkProgress.vue'
 import {
   CompletionFormat,
   CompletionFormatTag,
+  DelayReasonOptionsMap,
   getCompletionFormatTag,
   PlanStatusEnum,
   PlanTypeNode,
@@ -316,13 +342,16 @@ import { formatOverTime } from '@planManage/hooks'
 import { useAppStore, useBaseStore } from '@planManage/store'
 import eventbus from '@planManage/utils/eventbus'
 import ContractDialog from '@planManage/views/plan/contract/components/ContractDialog.vue'
-import { useDeletePlan } from '@planManage/views/plan/hooks/index'
+import {
+  exportPlanSetData,
+  useDeletePlan,
+} from '@planManage/views/plan/hooks/index'
 import { useElementSize } from '@vueuse/core'
 import { debounce } from 'lodash-es'
 import { VxeTablePropTypes } from 'vxe-table'
 import { VxeTableInstance } from 'vxe-table'
 
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import { useRoute } from 'vue-router'
 
@@ -475,10 +504,16 @@ onMounted(() => {
   }
 })
 
+const exportData = ref<Record[]>([])
 eventbus.$on('exportPlan', () => {
   const $table = Table.value
   if ($table) {
-    $table.openExport()
+    loading.value = true
+    exportData.value = exportPlanSetData(tableData.value)
+    nextTick(() => {
+      $table.openExport()
+      loading.value = false
+    })
   }
 })
 

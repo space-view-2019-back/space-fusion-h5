@@ -72,7 +72,7 @@
 <script setup lang="ts">
 import PinyinMatch from 'pinyin-match'
 
-import { defineEmits, defineProps, reactive, ref, watch } from 'vue'
+import { reactive, ref, watch } from 'vue'
 
 import Button from '../Button/index.vue'
 import DatePicker from '../DatePicker/index.vue'
@@ -80,7 +80,6 @@ import Input from '../Input/index.vue'
 import Popover from '../Popover/index.vue'
 import SelectV2 from '../Select/SelectV2.vue'
 import Switch from '../Switch/index.vue'
-import UserSelectSearch from '../UserSelect/UserSelectSearch.vue'
 
 const props = withDefaults(
   defineProps<{

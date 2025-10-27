@@ -12,22 +12,23 @@
         </div>
 
         <div>
-          <Switch
-            v-model="whetherCommentSelf"
-            inline-prompt
-            :width="60"
-            style="
-              --el-switch-on-color: var(--primary-color);
-              --el-switch-off-color: var(--success-color);
-            "
-            active-text="自评"
-            inactive-text="评他"
-            :active-value="1"
-            :inactive-value="2"
-          />
+          <RadioGroup class="radio-group" v-model="whetherCommentSelf">
+            <Radio label="" :value="1" border size="small">自评</Radio>
+            <Radio label="" :value="2" border size="small">评他</Radio>
+            <Radio label="" :value="3" border size="small">复核</Radio>
+            <Radio label="" :value="4" border size="small">待确认</Radio>
+          </RadioGroup>
         </div>
 
         <div class="flex flex-1 items-center justify-end">
+          <Button
+            size="small"
+            @click="showBatchReviewDialog"
+            v-if="whetherCommentSelf == 3"
+          >
+            批量复核
+          </Button>
+
           <Button size="small" @click="getList">
             <svg-icon
               icon-class="refresh"
@@ -41,18 +42,20 @@
 
     <div class="mt-[12px]">
       <vxe-table
+        ref="tableRef"
         class="question-bank-container-table"
         :data="list"
         :height="height - 40"
-        :scroll-y="{ enabled: true, gt: 100 }"
+        :scroll-y="{ enabled: true, gt: 10 }"
         align="center"
         :row-config="{ isHover: true, height: 54 }"
         show-overflow
         :loading="loading"
         border="none"
       >
+        <vxe-column type="checkbox" width="80" v-if="whetherCommentSelf == 3" />
         <vxe-column type="seq" width="80" title="序号" />
-        <vxe-column field="planName" title="考核名称" />
+        <vxe-column field="planName" title="考核名称" min-width="300" />
         <vxe-column field="examUserId" title="考核人" width="250">
           <template #default="{ row }">
             <Tag
@@ -136,18 +139,34 @@
                 size="small"
                 text
                 class="!p-[5px]"
-                v-if="row.status == 2 || row.status == 5"
+                v-if="
+                  row.status == KpiStatus['已评估'] ||
+                  row.status == KpiStatus['归档'] ||
+                  row.status == KpiStatus['待复核'] ||
+                  row.status == KpiStatus['待被评人确认'] ||
+                  row.status == KpiStatus['被评人有异议']
+                "
                 @click="handleEdit(row)"
               >
-                <span>查看</span>
+                <span>
+                  {{
+                    row.parentIsComment && whetherCommentSelf == 1
+                      ? '查看上级评价'
+                      : '查看'
+                  }}
+                </span>
               </Button>
               <Button
                 type="primary"
                 size="small"
                 text
                 class="!p-[5px]"
-                v-else
-                @click="handleEdit(row)"
+                v-else-if="
+                  row.status != KpiStatus['待复核'] &&
+                  row.status != KpiStatus['待被评人确认'] &&
+                  row.status != KpiStatus['被评人有异议']
+                "
+                @click="handleEdit(row, 'edit')"
               >
                 <span>编辑</span>
               </Button>
@@ -157,8 +176,33 @@
       </vxe-table>
     </div>
 
+    <Dialog
+      v-model:visible="batchReviewDialogVisible"
+      append-to-body
+      title="批量复核"
+      width="40%"
+    >
+      <SubmitReviewForm
+        ref="submitReviewFormRef"
+        :dataIdList="reviewIdList"
+        :scoreStandard="scoreStandard"
+      />
+
+      <template #footer>
+        <div>
+          <Button size="small" @click="batchReviewDialogVisible = false">
+            取消
+          </Button>
+          <Button type="primary" size="small" @click="handleBatchReviewConfirm">
+            确定
+          </Button>
+        </div>
+      </template>
+    </Dialog>
+
     <ExamineAssessDialog
       v-model:visible="addIndicatorDialogVisible"
+      :whetherCommentSelf="whetherCommentSelf"
       @refresh="getList"
     />
   </div>
@@ -167,8 +211,22 @@
 <script setup lang="ts">
 import { CloseBold, Plus, Search, Setting } from '@element-plus/icons-vue'
 import { View } from '@element-plus/icons-vue'
+import { getScoreStandardApi } from '@oa/api/kpiInd'
+import {
+  archiveKpiExaminePlanApi,
+  changeStatusApi,
+  deleteKpiIndApi,
+  getListPageReviewApi,
+  getListPageUserConfirmApi,
+  getStatusApi,
+  kpiUserDetailApi,
+  kpiUserListPageApi,
+} from '@oa/api/kpiInd'
+import { useKpiIndStore } from '@oa/store/modules/kpiInd'
+import eventbus from '@oa/utils/eventbus'
 import { useElementSize } from '@vueuse/core'
 import PinyinMatch from 'pinyin-match'
+import type { VxeTableInstance } from 'vxe-table'
 
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
@@ -180,26 +238,19 @@ import {
   Cascader,
   Checkbox,
   ConfirmDialog,
+  Dialog,
   Input,
-  Select,
+  Radio,
+  RadioGroup,
   SelectOption,
   Switch,
   Tag,
 } from '@monorepo/ui'
 
-import {
-  archiveKpiExaminePlanApi,
-  changeStatusApi,
-  deleteKpiIndApi,
-  getKpiIndListApi,
-  kpiUserDetailApi,
-  kpiUserListPageApi,
-} from '@oa/api/kpiInd'
-import { useKpiIndStore } from '@oa/store/modules/kpiInd'
-import eventbus from '@oa/utils/eventbus'
-
+import { KpiStatus } from '../config'
 import { getTagUserList } from '../hooks'
 import ExamineAssessDialog from './ExamineAssessDialog.vue'
+import SubmitReviewForm from './SubmitReviewForm.vue'
 
 const KpiInd = useKpiIndStore()
 
@@ -252,6 +303,9 @@ const getKpiType = (status: number) => {
     2: '已评估',
     3: '撤回',
     5: '已归档',
+    6: '待复核',
+    7: '待被评人确认',
+    8: '被评人有异议',
   }
   return kpiEnum[status as keyof typeof kpiEnum] || '-'
 }
@@ -272,6 +326,29 @@ const tableData = ref<any[]>([])
 
 const getList = async () => {
   loading.value = true
+
+  // 复审列表
+  if (whetherCommentSelf.value == 3) {
+    const res = await getListPageReviewApi()
+    if (res.status) {
+      tableData.value = res.info.records
+    }
+
+    loading.value = false
+    return
+  }
+
+  // 复审列表
+  if (whetherCommentSelf.value == 4) {
+    const res = await getListPageUserConfirmApi()
+    if (res.status) {
+      tableData.value = res.info.records
+    }
+
+    loading.value = false
+    return
+  }
+
   const res = await kpiUserListPageApi({
     whetherCommentSelf: whetherCommentSelf.value == 1,
     whetherCommentOthers: whetherCommentSelf.value == 2,
@@ -313,14 +390,21 @@ const getTagType = (level: string) => {
   return 'danger'
 }
 
-const handleEdit = async (row: any) => {
+const handleEdit = async (row: any, type?: 'edit' | 'view') => {
+  let isParentComment: boolean =
+    row.parentIsComment && whetherCommentSelf.value == 1 && type != 'edit'
+
   const res = await kpiUserDetailApi({
-    id: row.id,
+    id: isParentComment ? row.parentIsCommentUserKpiDetailId : row.id,
     queryType: '1',
   })
-  console.log(res, ' res ----')
   if (res.status) {
-    eventbus.$emit('editIndicator', { ...res.info, id: row.id })
+    eventbus.$emit('editIndicator', {
+      ...res.info,
+      id: row.id,
+      isParentComment,
+      parentIsCommentUserKpiDetailId: row.parentIsCommentUserKpiDetailId,
+    })
   }
 }
 
@@ -340,16 +424,68 @@ const archive = async () => {
   deleteLoading.value = false
 }
 
-onMounted(() => {
-  if (KpiInd.taskId) {
+const getStatus = async () => {
+  const res = await getStatusApi(KpiInd.taskId)
+  if (res.status) {
+    if (res.info == 7) {
+      whetherCommentSelf.value = 4
+    }
     handleEdit({ id: KpiInd.taskId })
     KpiInd.setTaskId('')
     setTimeout(() => {
       getList()
     }, 2000)
+  }
+}
+
+const scoreStandard = ref<any[]>([])
+const getScoreStandard = async () => {
+  const res = await getScoreStandardApi()
+  if (res.status) {
+    // @ts-ignore
+    scoreStandard.value = res.info
+  }
+}
+
+const batchReviewDialogVisible = ref(false)
+const tableRef = ref<VxeTableInstance<any>>()
+const showBatchReviewDialog = () => {
+  const $table = tableRef.value
+  if ($table) {
+    reviewIdList.value = []
+    const selectRecords = $table.getCheckboxRecords()
+    reviewIdList.value = selectRecords.map((item: any) => item.id)
+    if (reviewIdList.value.length) {
+      batchReviewDialogVisible.value = true
+      return
+    }
+
+    ElMessage.warning('请选择复核数据')
+  }
+}
+
+const reviewIdList = ref<string[]>([])
+const submitReviewFormRef = ref<InstanceType<typeof SubmitReviewForm>>()
+const handleBatchReviewConfirm = () => {
+  submitReviewFormRef.value?.handleSubmit(() => {
+    batchReviewDialogVisible.value = false
+  })
+}
+
+onMounted(() => {
+  if (KpiInd.taskId) {
+    if (Number(KpiInd.taskId) == -1) {
+      KpiInd.setTaskId('')
+      whetherCommentSelf.value = 3
+      return
+    }
+
+    getStatus()
   } else {
     getList()
   }
+
+  getScoreStandard()
 })
 
 const questionBank = ref()
@@ -390,6 +526,12 @@ watch([() => select.value, () => name.value], () => {
 </script>
 
 <style scoped lang="scss">
+.radio-group {
+  :deep(.el-radio) {
+    margin-right: 10px;
+  }
+}
+
 .question-bank-container-table {
   background-color: var(--fill-dark);
   :deep(.vxe-cell) {
@@ -411,6 +553,23 @@ watch([() => select.value, () => name.value], () => {
   }
   .vxe-table--scroll-y-virtual {
     display: none;
+  }
+}
+
+// 表格滚动条样式
+:deep(.vxe-table--body-wrapper) {
+  &::-webkit-scrollbar {
+    width: 8px !important;
+    height: 8px !important;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: var(--text-placeholder) !important;
+    border-radius: 4px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: var(--fill-light) !important;
   }
 }
 

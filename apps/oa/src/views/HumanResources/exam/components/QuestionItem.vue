@@ -76,14 +76,14 @@
 </template>
 
 <script setup lang="ts">
-import { defineProps, ref, withDefaults } from 'vue'
+import { deleteQuestionApi } from '@oa/api/exam'
+import { QuestionType } from '@oa/views/HumanResources/exam/enum'
+
+import { ref } from 'vue'
 
 import { ElMessage } from 'element-plus'
 
 import { Button, ConfirmDialog } from '@monorepo/ui'
-
-import { deleteQuestionApi } from '@oa/api/exam'
-import { QuestionType } from '@oa/views/HumanResources/exam/enum'
 
 import QuestionFill from './QuestionOptions/Fill.vue'
 import QuestionJudge from './QuestionOptions/Judge.vue'

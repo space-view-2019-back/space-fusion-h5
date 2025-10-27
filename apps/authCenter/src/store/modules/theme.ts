@@ -83,35 +83,53 @@ export const useThemeStore = defineStore('theme', () => {
       applyTheme(isDarkTheme)
     }
     if (!transition) return
-    const themeButton = document.getElementById('themeButton')
-    // 获取themeButton的坐标
-    const { x, y } = themeButton!.getBoundingClientRect()
 
-    transition.ready.then(() => {
-      // 获取鼠标的坐标
-      const clientX = x
-      const clientY = y
-
-      // 计算最大半径
-      const radius = Math.hypot(
-        Math.max(clientX, innerWidth - clientX),
-        Math.max(clientY, innerHeight - clientY)
-      )
-
-      // 圆形动画扩散开始
-      document.documentElement.animate(
-        {
-          clipPath: [
-            `circle(0% at ${clientX}px ${clientY}px)`,
-            `circle(${radius}px at ${clientX}px ${clientY}px)`,
-          ],
-        },
-        // 设置时间，已经目标伪元素
-        {
-          duration: 600,
-          pseudoElement: '::view-transition-new(root)',
+    // 等待themeButton元素出现
+    const waitForThemeButton = (): Promise<HTMLElement> => {
+      return new Promise((resolve) => {
+        const checkButton = () => {
+          const themeButton = document.getElementById('themeButton')
+          if (themeButton) {
+            resolve(themeButton)
+          } else {
+            // 使用 requestAnimationFrame 等待下一帧再检查
+            requestAnimationFrame(checkButton)
+          }
         }
-      )
+        checkButton()
+      })
+    }
+
+    waitForThemeButton().then((themeButton) => {
+      // 获取themeButton的坐标
+      const { x, y } = themeButton.getBoundingClientRect()
+
+      transition.ready.then(() => {
+        // 获取鼠标的坐标
+        const clientX = x
+        const clientY = y
+
+        // 计算最大半径
+        const radius = Math.hypot(
+          Math.max(clientX, innerWidth - clientX),
+          Math.max(clientY, innerHeight - clientY)
+        )
+
+        // 圆形动画扩散开始
+        document.documentElement.animate(
+          {
+            clipPath: [
+              `circle(0% at ${clientX}px ${clientY}px)`,
+              `circle(${radius}px at ${clientX}px ${clientY}px)`,
+            ],
+          },
+          // 设置时间，已经目标伪元素
+          {
+            duration: 600,
+            pseudoElement: '::view-transition-new(root)',
+          }
+        )
+      })
     })
   }
 

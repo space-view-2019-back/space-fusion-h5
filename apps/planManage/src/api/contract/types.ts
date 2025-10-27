@@ -147,6 +147,7 @@ export interface SaveInfoApiData {
   nodeVos: NodeVo[]
   processType: string
   processStatus: any
+  devGroup: string
 }
 
 export enum TemplateType {

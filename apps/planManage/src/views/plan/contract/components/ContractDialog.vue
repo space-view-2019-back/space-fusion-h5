@@ -197,9 +197,11 @@
 <script setup lang="ts">
 import { deptRootListApi } from '@common/api/sat-basic/dept'
 import { getUserSelectList } from '@common/api/sat-basic/UserModel'
-import { applyNodeApi } from '@oa/api/space-cloud-office-platform/documentManage'
-import { sendDingApi } from '@oa/api/space-cloud-office-platform/documentManage'
-import { cancelProcessApi } from '@oa/api/space-cloud-office-platform/documentManage'
+import {
+  applyNodeApi,
+  cancelProcessApi,
+  sendDingApi,
+} from '@oa/api/space-cloud-office-platform/documentManage'
 import { ProcessStatus } from '@oa/views/documentManage/enum'
 import {
   getModelListApi,
@@ -215,19 +217,16 @@ import { useDeletePlan } from '@planManage/views/plan/hooks/index'
 import { useElementSize } from '@vueuse/core'
 
 import type { Component } from 'vue'
-import { computed, defineEmits, defineExpose, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 
 import { ElMessage, ElMessageBox, FormInstance } from 'element-plus'
 
 import {
   BaseDialog,
-  Button,
   ConfirmDialog,
-  CustomFormItem,
   Dialog,
   Examine,
   ExamineProcess,
-  Form,
   Input,
 } from '@monorepo/ui'
 
@@ -322,6 +321,7 @@ const form = ref<SaveInfoApiData>({
   nodeVos: [],
   processType: '',
   processStatus: '',
+  devGroup: '',
 })
 
 const resetForm = () => {
@@ -345,6 +345,7 @@ const resetForm = () => {
     nodeVos: [],
     processType: '',
     processStatus: '',
+    devGroup: '',
   }
 }
 

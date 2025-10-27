@@ -1,7 +1,5 @@
 import * as DD from 'dingtalk-jsapi'
 
-import { NavigationGuardNext, RouteLocationNormalized } from 'vue-router'
-
 import { ElMessage } from 'element-plus'
 
 import { getToken } from '@monorepo/auth'
@@ -89,15 +87,4 @@ export function setupPermission() {
   router.afterEach(() => {
     NProgress.done()
   })
-}
-
-/** 重定向到登录页 */
-function redirectToLogin(
-  to: RouteLocationNormalized,
-  next: NavigationGuardNext
-) {
-  const params = new URLSearchParams(to.query as Record<string, string>)
-  const queryString = params.toString()
-  const redirect = queryString ? `${to.path}?${queryString}` : to.path
-  next(`/login?redirect=${encodeURIComponent(redirect)}`)
 }

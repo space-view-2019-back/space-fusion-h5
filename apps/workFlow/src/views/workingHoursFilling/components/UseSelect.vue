@@ -32,7 +32,7 @@ import {
   CaretTop,
 } from '@element-plus/icons-vue'
 
-import { defineProps, ref, watch, withDefaults } from 'vue'
+import { ref, watch } from 'vue'
 
 type PropsType = {
   value: number

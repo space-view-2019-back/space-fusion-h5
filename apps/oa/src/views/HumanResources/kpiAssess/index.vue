@@ -12,6 +12,7 @@
           v-if="activeTab === 'normList'"
         />
       </TabPane>
+
       <TabPane
         label="指标模版"
         name="performance"
@@ -23,6 +24,7 @@
           v-if="activeTab === 'performance'"
         />
       </TabPane>
+
       <TabPane
         label="考核计划"
         name="plan"
@@ -31,6 +33,7 @@
       >
         <ExaminePlan class="h-full p-[12px]" v-if="activeTab === 'plan'" />
       </TabPane>
+
       <TabPane
         label="考核评估"
         name="assess"
@@ -39,6 +42,7 @@
       >
         <ExamineAssess class="h-full p-[12px]" v-if="activeTab === 'assess'" />
       </TabPane>
+
       <TabPane
         label="计划统计"
         name="statistics"
@@ -55,17 +59,16 @@
 import { deptListApi } from '@common/api/sat-basic/dept'
 import { Resource } from '@common/api/sat-basic/types/UserModelTypes'
 import { getUserSelectList } from '@common/api/sat-basic/UserModel'
+import { getLevelDictListApi } from '@oa/api/exam'
+import { getUserListAllApi } from '@oa/api/userProfile'
+import { useAppStore, useKpiIndStore } from '@oa/store'
+import eventBus from '@oa/utils/eventbus'
 
 import { onBeforeMount, onBeforeUnmount, onMounted, ref } from 'vue'
 
 import { useRoute } from 'vue-router'
 
 import { TabPane, Tabs } from '@monorepo/ui'
-
-import { getLevelDictListApi } from '@oa/api/exam'
-import { getUserListAllApi } from '@oa/api/userProfile'
-import { useAppStore, useKpiIndStore } from '@oa/store'
-import eventBus from '@oa/utils/eventbus'
 
 import ExamineAssess from './components/ExamineAssess.vue'
 import ExaminePlan from './components/ExaminePlan.vue'

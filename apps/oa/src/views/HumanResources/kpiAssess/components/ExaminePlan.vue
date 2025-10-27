@@ -44,9 +44,9 @@
         border="none"
       >
         <vxe-column type="seq" width="80" title="序号" />
-        <vxe-column field="name" title="计划名称" />
-        <vxe-column field="period" title="考核期" width="120" />
-        <vxe-column field="ownerNames" title="计划负责人" width="350">
+        <vxe-column field="name" title="计划名称" min-width="350" />
+        <vxe-column field="period" title="考核期" width="100" />
+        <vxe-column field="ownerNames" title="计划负责人" width="250">
           <template #default="{ row }">
             <ScrollBox
               v-if="row.ownerNames && row.ownerNames.length"
@@ -66,12 +66,12 @@
           </template>
         </vxe-column>
         <vxe-column field="pushTime" title="发布时间" sortable width="150" />
-        <vxe-column field="updateTime" title="评估起止日期" width="300">
+        <vxe-column field="updateTime" title="评估起止日期" width="250">
           <template #default="{ row }">
             <div class="flex items-center justify-center leading-[18px]">
-              <div>{{ row.examStartDate }}</div>
+              <div>{{ row.commentStartDate }}</div>
               <div class="mx-[5px]">~</div>
-              <div>{{ row.examEndDate }}</div>
+              <div>{{ row.commentEndDate }}</div>
             </div>
           </template>
         </vxe-column>
@@ -86,7 +86,7 @@
           </template>
         </vxe-column>
 
-        <vxe-column title="操作" width="250" fixed="right">
+        <vxe-column title="操作" width="350" fixed="right">
           <template #default="{ row }">
             <div class="btns">
               <Button
@@ -101,17 +101,28 @@
                 <span>编辑</span>
               </Button>
 
-              <Button
-                type="success"
-                size="small"
-                text
-                class="!p-[5px]"
-                v-else
-                @click="handleEdit(row, 'view')"
-                v-auth="['新增考核计划', route, 'plan']"
-              >
-                <span>查看</span>
-              </Button>
+              <template v-else>
+                <Button
+                  type="success"
+                  size="small"
+                  text
+                  class="!p-[5px]"
+                  @click="handleEdit(row, 'view')"
+                  v-auth="['新增考核计划', route, 'plan']"
+                >
+                  <span>查看</span>
+                </Button>
+
+                <Button
+                  type="primary"
+                  size="small"
+                  text
+                  class="!p-[5px]"
+                  @click="handleFillinProgress(row)"
+                >
+                  <span>评估进度</span>
+                </Button>
+              </template>
 
               <!-- 撤回 -->
               <Button
@@ -228,12 +239,26 @@
       v-model:visible="statisticsDialogVisible"
       :data="statisticsData"
     />
+
+    <FillinProgressDialog
+      v-model:visible="fillinProgressDialogVisible"
+      :data="fillinProgressData"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
 import { CloseBold, Plus, Search, Setting } from '@element-plus/icons-vue'
 import { View } from '@element-plus/icons-vue'
+import {
+  archiveKpiExaminePlanApi,
+  deleteExamPlanApi,
+  examPlanCopyApi,
+  examPlanListPageApi,
+  examPlanWithdrawApi,
+} from '@oa/api/kpiInd'
+import { useExamStore, useKpiIndStore, useUserStore } from '@oa/store'
+import eventbus from '@oa/utils/eventbus'
 import { useElementSize } from '@vueuse/core'
 import PinyinMatch from 'pinyin-match'
 
@@ -255,18 +280,9 @@ import {
   Tag,
 } from '@monorepo/ui'
 
-import {
-  archiveKpiExaminePlanApi,
-  deleteExamPlanApi,
-  examPlanCopyApi,
-  examPlanListPageApi,
-  examPlanWithdrawApi,
-} from '@oa/api/kpiInd'
-import { useExamStore, useKpiIndStore, useUserStore } from '@oa/store'
-import eventbus from '@oa/utils/eventbus'
-
 import AddExaminePlanDialog from './AddExaminePlanDialog.vue'
 import ClassifyDialog from './ClassifyDialog.vue'
+import FillinProgressDialog from './FillinProgressDialog.vue'
 import ScrollBox from './ScrollBox.vue'
 import StatisticsDialog from './StatisticsDialog.vue'
 
@@ -293,6 +309,14 @@ const list = computed(() => {
     }
   })
 })
+
+// 评估进度
+const fillinProgressDialogVisible = ref(false)
+const fillinProgressData = ref()
+const handleFillinProgress = (row: any) => {
+  fillinProgressData.value = row
+  fillinProgressDialogVisible.value = true
+}
 
 const deleteData = ref()
 const deleteLoading = ref(false)
@@ -385,12 +409,6 @@ const getPushStatus = (status: number): any => {
     text: '-',
   }
 }
-
-// 题库分类设置
-const classifyDialogVisible = ref(false)
-
-// 新增指标
-const addIndicatorDialogVisible = ref(false)
 
 // 新增考核计划
 const addExaminePlanDialogVisible = ref(false)
@@ -519,11 +537,6 @@ const getList = async () => {
   loading.value = false
 }
 
-const questionList = ref<any[]>([])
-const handlePreview = async (row: any) => {
-  questionBank.value = row
-}
-
 const handleEdit = (row: any, type: 'add' | 'edit' | 'view') => {
   const ownerIds = row.ownerNames
     .filter((item: any) => item.type == 'primary')
@@ -534,12 +547,6 @@ const handleEdit = (row: any, type: 'add' | 'edit' | 'view') => {
     type,
     ownerIds: JSON.stringify(ownerIds),
   })
-}
-
-const questionBank = ref()
-const handleAddQuestion = (row: any) => {
-  questionBank.value = row
-  addExaminePlanDialogVisible.value = true
 }
 
 const confirmDialogVisible = ref(false)
@@ -579,6 +586,23 @@ onBeforeUnmount(() => {
   }
   .vxe-table--scroll-y-virtual {
     display: none;
+  }
+}
+
+// 表格滚动条样式
+:deep(.vxe-table--body-wrapper) {
+  &::-webkit-scrollbar {
+    width: 8px !important;
+    height: 8px !important;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: var(--text-placeholder) !important;
+    border-radius: 4px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: var(--fill-light) !important;
   }
 }
 

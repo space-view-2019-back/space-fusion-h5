@@ -1,6 +1,17 @@
 <template>
   <div class="approval-center" id="approvalCenter" ref="approvalCenterRef">
     <div class="search-container">
+      <div>
+        <FormLabel label="所属系统">
+          <SelectV2
+            v-model="systemId"
+            :options="systemOptions"
+            style="width: 160px"
+            clearable
+            size="small"
+          />
+        </FormLabel>
+      </div>
       <div class="btn">
         <Button type="primary" size="small" @click="handleBatch">
           批量审批
@@ -10,17 +21,18 @@
     <div class="table-container">
       <vxe-table
         align="center"
-        :data="tableData"
+        :data="list"
         :height="height - 30"
         :loading="loading"
         ref="Table"
         show-overflow
         border="none"
         :row-config="{ isHover: true, keyField: 'id' }"
+        :scroll-y="{ enabled: true, gt: 0 }"
         :auto-resize="false"
         class="modern-table"
       >
-        <vxe-column type="checkbox" width="60"></vxe-column>
+        <vxe-column type="checkbox" width="60" />
         <vxe-column type="seq" width="80" title="序号">
           <template #default="{ $rowIndex }">
             <div class="seq-number">{{ $rowIndex + 1 }}</div>
@@ -331,11 +343,11 @@
 // 宇航能力建设计划
 import { useElementSize } from '@vueuse/core'
 
-import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 
 import { ElMessage } from 'element-plus'
 
-import { Button, Dialog } from '../../../../packages/ui'
+import { Button, Dialog, FormLabel, SelectV2 } from '../../../../packages/ui'
 import { applyNodeApi } from '../../../oa/src/api/space-cloud-office-platform/documentManage'
 import DetailsProcess from '../../../oa/src/views/H5/index.vue'
 import CustomTag from '../../../planManage/src/components/CustomTag.vue'
@@ -400,6 +412,19 @@ const batchConfirm = () => {
   approvalComment.value = ''
 }
 
+const systemId = ref('')
+const systemOptions = ref<{ label: string; value: string }[]>([])
+
+const list = computed(() => {
+  if (systemId.value) {
+    return tableData.value.filter((item: any) => {
+      return item.systemName === systemId.value
+    })
+  }
+
+  return tableData.value
+})
+
 const getList = () => {
   loading.value = true
   // 获取选中
@@ -413,6 +438,14 @@ const getList = () => {
   handApplyCenterApi({})
     .then((res) => {
       tableData.value = res.info.records
+
+      const uniqueSystemNames = [
+        ...new Set(res.info.records.map((item: any) => item.systemName)),
+      ]
+      systemOptions.value = uniqueSystemNames.map((name) => ({
+        label: name,
+        value: name,
+      }))
 
       if (selectRecords.value.length > 0) {
         nextTick(() => {
@@ -510,8 +543,13 @@ onBeforeUnmount(() => {
 
   .search-container {
     display: flex;
-    justify-content: flex-end;
+    justify-content: space-between;
     height: 30px;
+
+    :deep(.picker-label-text) {
+      font-size: 12px;
+      font-weight: 400;
+    }
   }
 
   .table-container {

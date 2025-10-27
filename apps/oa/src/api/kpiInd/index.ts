@@ -65,8 +65,10 @@ export const getTemplateDetailApi = (
   id: string | number,
   needAllData?: boolean
 ) => {
-  const data: any = {
-    id,
+  const data: any = {}
+
+  if (id) {
+    data.id = id
   }
 
   if (needAllData) {
@@ -75,7 +77,7 @@ export const getTemplateDetailApi = (
 
   return axios.postJson<any>(
     `/space-cloud-office-platform/kpiInd/listIndicatorTemplatePageAllVisit`,
-    data
+    { ...data, current: 1, size: 10000 }
   )
 }
 
@@ -390,7 +392,7 @@ export const leaderSubmitKpiUserApi = (data: LeaderSubmitKpiUserModel) => {
 export const archiveKpiExaminePlanApi = (id: number | string) => {
   return axios.postJson<any>(
     `/space-cloud-office-platform/kpiExaminePlan/archive?id=${id}`,
-    {}
+    { current: 1, size: 10000 }
   )
 }
 
@@ -401,9 +403,69 @@ export interface getScoreStandardRES {
   maxScore: number
   description: string
 }
-export const getScoreStandardApi = (id: number | string) => {
+export const getScoreStandardApi = (id?: number | string) => {
   return axios.postJson<getScoreStandardRES[]>(
     `/space-cloud-office-platform/kpiUser/getScoreStandard?id=${id}`,
+    { current: 1, size: 10000 }
+  )
+}
+
+// 复核列表
+export const getListPageReviewApi = () => {
+  return axios.postJson<KpiUserListPageApiRes>(
+    `/space-cloud-office-platform/kpiUser/listPageReview`,
+    { current: 1, size: 10000 }
+  )
+}
+
+// 获取用户确认列表
+export const getListPageUserConfirmApi = () => {
+  return axios.postJson<KpiUserListPageApiRes>(
+    `/space-cloud-office-platform/kpiUser/listPageUserConfirm`,
+    { current: 1, size: 10000 }
+  )
+}
+
+// 提交复核结果
+export interface SubmitReviewRes {
+  id: number | string
+  reviewType: '0' | '1' // 0直接确认  |  1修改评级
+  reviewLevel?: string
+}
+export const submitReviewApi = (data: SubmitReviewRes) => {
+  return axios.postJson<KpiUserListPageApiRes>(
+    `/space-cloud-office-platform/kpiUser/submitReview`,
+    data
+  )
+}
+// 批量提交复核结果
+export const submitBatchReviewApi = (data: {
+  idList: string[]
+  reviewType: '0' | '1' // 0直接确认  |  1修改评级
+  reviewLevel?: string
+}) => {
+  return axios.postJson<KpiUserListPageApiRes[]>(
+    `/space-cloud-office-platform/kpiUser/batchSubmitReview`,
+    data
+  )
+}
+
+// 用户确认结果（确定/有异议）
+export interface SubmitConfirmRes {
+  id: number | string
+  status: '2' | '8' // 2确定  |  8有异议
+}
+export const submitConfirmApi = (data: SubmitConfirmRes) => {
+  return axios.postJson<KpiUserListPageApiRes>(
+    `/space-cloud-office-platform/kpiUser/userConfirm`,
+    data
+  )
+}
+
+// 获取当前记录的状态(用于前端判断打开卡片路径)
+export const getStatusApi = (id: string | number) => {
+  return axios.postJson<number>(
+    `/space-cloud-office-platform/kpiUser/getStatus?id=${id}`,
     {}
   )
 }
@@ -442,6 +504,17 @@ export const getKpiReportApi = (data: any) => {
     `/space-cloud-office-platform/kpiReport/reportPlanAll`,
     {
       ...data,
+      current: 1,
+      size: 100000,
+    }
+  )
+}
+
+export const getKpiReportProcessProgressApi = (kpiPlanId: string | number) => {
+  return axios.postJson<any>(
+    `/space-cloud-office-platform/kpiReport/reportPlanProcessProgress`,
+    {
+      kpiPlanId,
       current: 1,
       size: 100000,
     }

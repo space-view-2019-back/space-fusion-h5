@@ -175,6 +175,10 @@
   ></div>
 </template>
 <script setup lang="ts">
+import { deleteRegDataset } from '@oa/api/reg-dataset'
+import Avatar from '@oa/components/Avatar.vue'
+import { useAppStore, useDataBaseStore } from '@oa/store'
+import eventbus from '@oa/utils/eventbus'
 import { useElementSize } from '@vueuse/core'
 
 import { onMounted, ref } from 'vue'
@@ -184,17 +188,12 @@ import { ElMessage } from 'element-plus'
 import { SvgIcon } from '@monorepo/svgIcon'
 import { Button, ConfirmDialog, Popover, Progress, Tag } from '@monorepo/ui'
 
-import Avatar from '@oa/components/Avatar.vue'
-
-import { deleteRegDataset } from '@oa/api/reg-dataset'
-import { useAppStore, useDataBaseStore } from '@oa/store'
-import eventbus from '@oa/utils/eventbus'
-
 const DataBaseStore = useDataBaseStore()
 const props = defineProps<{ data: any }>()
 const AppStore = useAppStore()
 const handleEdit = () => {
   popoverVisible.value = false
+
   eventbus.$emit('knowledgeBaseEdit', props?.data)
   hideCustomMenu()
 }

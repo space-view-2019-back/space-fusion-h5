@@ -162,7 +162,7 @@
             allow-create
             labelInfo=""
             required
-            placeholder="请输入完成形式"
+            placeholder="请输入或选择完成形式"
             :isMobile="isMobile"
             :disabled="disabled"
             label-position="top"
@@ -374,32 +374,16 @@
       </div>
       <div
         class="flex flex-wrap gap-[24px] pl-[8px]"
-        v-if="
-          (form.processType == 'ADJUST' || form.processType == 'COMPLETE') &&
-          form.handleObj
-        "
+        v-if="form.processType == 'ADJUST' || form.processType == 'COMPLETE'"
       >
         <div :class="fromClass" class="!mb-0">
           <CustomFormItem
-            v-if="form.handleObj.startDate"
+            v-if="
+              form.processType == 'ADJUST' &&
+              form.handleObj &&
+              form.handleObj.startDate
+            "
             v-model="form.handleObj.startDate"
-            showType="dialog"
-            prop="startDate"
-            form-type="datePicker"
-            label="调整开始时间"
-            value-format="YYYY-MM-DD"
-            format="YYYY-MM-DD"
-            placeholder="调整开始时间"
-            :isMobile="isMobile"
-            :disabled="disabled"
-            required
-            label-position="top"
-            :inputFullWidth="true"
-          />
-
-          <CustomFormItem
-            v-if="form.handleObj.startTime"
-            v-model="form.handleObj.startTime"
             showType="dialog"
             prop="startTime"
             form-type="datePicker"
@@ -413,11 +397,32 @@
             label-position="top"
             :inputFullWidth="true"
           />
+
+          <CustomFormItem
+            v-if="form.processType == 'COMPLETE'"
+            v-model="form.startDate"
+            showType="dialog"
+            prop="startDate"
+            form-type="datePicker"
+            label="实际开始时间"
+            value-format="YYYY-MM-DD"
+            format="YYYY-MM-DD"
+            placeholder="实际开始时间"
+            :isMobile="isMobile"
+            :disabled="disabled"
+            required
+            label-position="top"
+            :inputFullWidth="true"
+          />
         </div>
 
         <div :class="fromClass" class="!mb-0">
           <CustomFormItem
-            v-if="form.handleObj.endDate"
+            v-if="
+              form.processType == 'ADJUST' &&
+              form.handleObj &&
+              form.handleObj.endDate
+            "
             v-model="form.handleObj.endDate"
             showType="dialog"
             prop="endDate"
@@ -434,15 +439,15 @@
           />
 
           <CustomFormItem
-            v-if="form.handleObj.endTime"
-            v-model="form.handleObj.endTime"
+            v-if="form.processType == 'COMPLETE'"
+            v-model="form.endDate"
             showType="dialog"
-            prop="endTime"
+            prop="endDate"
             form-type="datePicker"
-            label="调整完成时间"
+            label="实际完成时间"
             value-format="YYYY-MM-DD"
             format="YYYY-MM-DD"
-            placeholder="调整完成时间"
+            placeholder="实际完成时间"
             :isMobile="isMobile"
             :disabled="disabled"
             required
@@ -468,7 +473,6 @@
           />
         </div>
       </div>
-
       <div
         class="mt-[38px] mb-[16px] flex items-center border-b border-(--border-dark) pb-[22px] font-bold text-(--text-primary)"
         v-if="form.id"
@@ -538,17 +542,17 @@
 </template>
 
 <script setup lang="ts">
-import { getSystemTimeApi } from '@planManage/api/contract'
 import { getPlanSelectList } from '@planManage/api/contract/index'
-import { GetTemplateConfigRES } from '@planManage/api/contract/types'
-import { TemplateTypeQuery } from '@planManage/api/contract/types'
+import {
+  GetTemplateConfigRES,
+  TemplateTypeQuery,
+} from '@planManage/api/contract/types'
 import { CompletionFormat, CompletionFormatTag } from '@planManage/enums'
-import { CompletionFormatOptions } from '@planManage/enums/index'
-import { NodeType } from '@planManage/enums/index'
+import { CompletionFormatOptions, NodeType } from '@planManage/enums/index'
 import { formatOverTime } from '@planManage/hooks'
 import { useAppStore, useBaseStore, useThemeStore } from '@planManage/store'
 
-import { computed, defineExpose, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 
 import { FormInstance } from 'element-plus'
 

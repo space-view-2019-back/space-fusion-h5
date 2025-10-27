@@ -61,9 +61,14 @@
 </template>
 
 <script setup lang="ts">
+import {
+  CertificateBatchImportApi,
+  CertificateBatchImportTemplateApi,
+} from '@oa/api/userProfile'
+import eventbus from '@oa/utils/eventbus'
 import { useElementSize } from '@vueuse/core'
 
-import { defineEmits, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import { ElMessage } from 'element-plus'
 
@@ -74,12 +79,6 @@ import {
   Form,
   UploadList,
 } from '@monorepo/ui'
-
-import {
-  CertificateBatchImportApi,
-  CertificateBatchImportTemplateApi,
-} from '@oa/api/userProfile'
-import eventbus from '@oa/utils/eventbus'
 
 const container = ref<HTMLDivElement>()
 const { height } = useElementSize(container)

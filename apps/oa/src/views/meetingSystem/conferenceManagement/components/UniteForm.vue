@@ -143,7 +143,6 @@
         label="对方会议室"
         prop="unionDebugMeetingRecordDTO.counterpartRoomInfo"
         showType="dialog"
-        class="use-required"
       >
         <template #label>
           <div>
@@ -322,6 +321,12 @@
 </template>
 
 <script setup lang="ts">
+import {
+  DoubleStreamType,
+  UnionDebugType,
+} from '@oa/api/space-cloud-office-platform/managementMeetings/types'
+import { DoubleStreamTypeEnum } from '@oa/api/space-cloud-office-platform/types/meetingRoomType'
+
 import { ref } from 'vue'
 
 import {
@@ -335,12 +340,6 @@ import {
   SelectOption,
   Switch,
 } from '@monorepo/ui'
-
-import {
-  DoubleStreamType,
-  UnionDebugType,
-} from '@oa/api/space-cloud-office-platform/managementMeetings/types'
-import { DoubleStreamTypeEnum } from '@oa/api/space-cloud-office-platform/types/meetingRoomType'
 
 const props = defineProps<{
   form: any

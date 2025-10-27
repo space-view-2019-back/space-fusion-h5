@@ -1,8 +1,28 @@
 <template>
   <div
-    class="flex min-h-[50px] flex-wrap justify-between rounded-[12px] border border-(--border-dark) bg-(--fill-dark) py-[10px] px-[12px] select-none"
+    class="flex min-h-[50px] flex-wrap justify-between rounded-[12px] border border-(--border-dark) bg-(--fill-dark) px-[12px] py-[10px] select-none"
   >
     <div class="flex flex-1 flex-wrap items-center gap-4">
+      <!-- 所属型号 -->
+      <div class="projectInfo smallSelect">
+        <FormLabel
+          label="所属型号"
+          pickerLabelTextClass=" w-[70px] !bg-(--text-white) !text-(--text-secondary)"
+          pickerLabelClass="mr-[32px]"
+          class=""
+        >
+          <SelectV2
+            v-model="searchForm.modelId"
+            :options="Base.modelList"
+            placeholder="请选择型号"
+            filterable
+            clearable
+            size="small"
+            style="width: 160px"
+          />
+        </FormLabel>
+      </div>
+
       <FormLabel
         label="计划内容"
         pickerLabelTextClass="w-[70px] !bg-(--text-white) !text-(--text-secondary)"
@@ -92,6 +112,7 @@
           value-format="YYYY-MM-DD"
           format="YYYY-MM-DD"
           placeholder="请输入计划时间"
+          :shortcuts="shortcuts"
         />
       </FormLabel>
 
@@ -142,7 +163,7 @@ import { TemplateTypeQuery } from '@planManage/api/contract/types'
 import BatchImport from '@planManage/components/BatchImport.vue'
 import CustomTag from '@planManage/components/CustomTag.vue'
 import { PlanStatusOptions } from '@planManage/enums'
-import { getTagUserList } from '@planManage/hooks'
+import { getTagUserList, shortcuts } from '@planManage/hooks'
 import { useBaseStore } from '@planManage/store'
 import eventbus from '@planManage/utils/eventbus'
 
@@ -179,6 +200,7 @@ const sendData = () => {
     responsiblePersonId: searchForm.value.responsiblePersonId,
     startDate: '',
     endDate: '',
+    modelId: searchForm.value.modelId,
     planType: TemplateTypeQuery.MONTHLY,
     responsibleDepartmentId: searchForm.value.dept,
     statusList: searchForm.value.statusList,

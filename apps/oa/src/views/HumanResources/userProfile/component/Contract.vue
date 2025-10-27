@@ -80,7 +80,7 @@
             <vxe-column
               field="nickname"
               title="姓名"
-              width="150"
+              width="200"
               :filters="nickNameOptions"
               :filter-method="filterNickMethod"
               :filter-recover-method="filterNicknameRecoverMethod"
@@ -123,11 +123,11 @@
                 }}
               </template>
             </vxe-column>
-            <vxe-column field="contractNo" title="合同编号" />
-            <vxe-column field="startDate" title="开始时间" width="130" />
-            <vxe-column field="endDate" title="结束时间" width="130" />
-            <vxe-column field="signDate" title="签订时间" width="130" />
-            <vxe-column field="terminationDate" title="终止时间" width="130" />
+            <!-- <vxe-column field="contractNo" title="合同编号" /> -->
+            <vxe-column field="startDate" title="开始时间" width="180" />
+            <vxe-column field="endDate" title="结束时间" width="180" />
+            <!-- <vxe-column field="signDate" title="签订时间" width="130" /> -->
+            <!-- <vxe-column field="terminationDate" title="终止时间" width="130" /> -->
             <vxe-column
               field="whetherOpenEnded"
               title="是否无固定期限"
@@ -208,6 +208,11 @@
 
 <script setup lang="ts">
 import { CloseBold, Search } from '@element-plus/icons-vue'
+import { userContractDeleteApi, userContractListApi } from '@oa/api/userProfile'
+import Avatar from '@oa/components/Avatar.vue'
+import CustomTag from '@oa/components/CustomTag.vue'
+import { useAppStore, useUserStore } from '@oa/store'
+import eventbus from '@oa/utils/eventbus'
 import { useElementSize } from '@vueuse/core'
 import { debounce } from 'lodash-es'
 import PinyinMatch from 'pinyin-match'
@@ -221,13 +226,6 @@ import { ElMessage } from 'element-plus'
 
 import { SvgIcon } from '@monorepo/svgIcon'
 import { Button, ConfirmDialog, DatePicker, Input } from '@monorepo/ui'
-
-import Avatar from '@oa/components/Avatar.vue'
-import CustomTag from '@oa/components/CustomTag.vue'
-
-import { userContractDeleteApi, userContractListApi } from '@oa/api/userProfile'
-import { useAppStore, useUserStore } from '@oa/store'
-import eventbus from '@oa/utils/eventbus'
 
 import { ContractTypeOptions } from '../enum'
 import AddContractDialog from './AddContractDialog.vue'

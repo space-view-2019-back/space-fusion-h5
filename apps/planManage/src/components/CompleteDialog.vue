@@ -14,10 +14,15 @@
     >
       <template #right-header>
         <div class="flex-1">
-          <div class="text-xl font-bold text-(--text-primary)">完成</div>
+          <div class="text-xl font-bold text-(--text-primary)">
+            完成
+            <span v-if="form?.planContent">
+              【{{ form?.planContent || '' }}】
+            </span>
+          </div>
         </div>
       </template>
-      <div class="mt-[12px] h-[calc(100%-20px)]" ref="container">
+      <div class="show-scrollbar mt-[12px] h-[calc(100%-20px)]" ref="container">
         <div class="flex items-center justify-between">
           <Form
             ref="formRef"
@@ -38,8 +43,8 @@
               prop="delayType"
               form-type="select"
               label-position="top"
-              label="推迟原因"
-              placeholder="请选择推迟原因"
+              label="逾期原因"
+              placeholder="请选择逾期原因"
               :inputFullWidth="true"
               :options="DelayReasonOptions"
               required
@@ -175,23 +180,6 @@ const emit = defineEmits<{
 }>()
 
 const _visible = ref(props.visible)
-watch(_visible, (newVal) => {
-  emit('update:visible', newVal)
-  if (!newVal) {
-    form.value = {
-      id: 0,
-      runDate: '',
-      delayType: '',
-      delayDesc: '',
-      fileList: [],
-      processId: '',
-      endDate: '',
-      planType: '',
-      overdueMinute: 0,
-    }
-    isOverEndTime.value = false
-  }
-})
 
 watch([() => props.visible], () => {
   _visible.value = props.visible
@@ -209,13 +197,14 @@ const form = ref({
   processId: '',
   endDate: '',
   planType: '',
+  planContent: '',
   overdueMinute: 0,
 })
 
 const rules = ref({
   runDate: [{ required: true, message: '请选择实际开始时间', trigger: 'blur' }],
-  delayType: [{ required: true, message: '请选择推迟原因', trigger: 'blur' }],
-  delayDesc: [{ required: true, message: '请输入推迟原因', trigger: 'blur' }],
+  delayType: [{ required: true, message: '请选择逾期原因', trigger: 'blur' }],
+  delayDesc: [{ required: true, message: '请输入逾期原因', trigger: 'blur' }],
 })
 
 // 判断是否超出结束时间
@@ -345,6 +334,27 @@ const confirm = async () => {
 const save = () => {
   console.log('save')
 }
+
+watch([() => _visible.value, () => visibleExamineProcess.value], () => {
+  emit('update:visible', _visible.value)
+  if (!_visible.value && !visibleExamineProcess.value) {
+    setTimeout(() => {
+      form.value = {
+        id: 0,
+        runDate: '',
+        delayType: '',
+        delayDesc: '',
+        fileList: [],
+        processId: '',
+        endDate: '',
+        planType: '',
+        planContent: '',
+        overdueMinute: 0,
+      }
+    }, 300)
+    isOverEndTime.value = false
+  }
+})
 </script>
 
 <style scoped lang="scss">
@@ -383,6 +393,19 @@ const save = () => {
   }
   .left-container {
     display: none;
+  }
+}
+
+.show-scrollbar {
+  padding-right: 8px;
+  &::-webkit-scrollbar {
+    width: 8px !important;
+    height: 8px !important;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: var(--form-border) !important;
+    border-radius: 8px;
   }
 }
 

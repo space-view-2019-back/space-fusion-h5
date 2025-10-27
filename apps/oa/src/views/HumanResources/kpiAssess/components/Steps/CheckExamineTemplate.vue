@@ -21,7 +21,12 @@
         required
       >
         <div class="h-full w-full">
-          <vxe-table :data="tableData" border="none" :max-height="height - 50">
+          <vxe-table
+            :data="tableData"
+            border="none"
+            :max-height="height - 50"
+            :row-config="{ keyField: '_id' }"
+          >
             <vxe-column type="seq" width="70" />
             <vxe-column field="name" title="考核范围">
               <template #default="{ row }">
@@ -138,8 +143,9 @@
                     @click="handleTemplateDetail(row)"
                   >
                     {{
-                      kpiTemplateList.find((item) => item.id == row.templateId)
-                        ?.name
+                      kpiTemplateListAll.find(
+                        (item) => item.id == row.templateId
+                      )?.name
                     }}
                   </Tag>
                 </div>
@@ -380,7 +386,7 @@
           </template>
         </vxe-column>
 
-        <vxe-column field="desc" title="指标性质" align="left">
+        <vxe-column field="desc" title="指标性质" align="left" min-width="100">
           <template #default="{ row }">
             <div v-if="row.level > 1">
               <Tag type="primary" size="small">
@@ -390,7 +396,7 @@
           </template>
         </vxe-column>
 
-        <vxe-column field="desc" title="分值范围" align="left">
+        <vxe-column field="desc" title="分值范围" align="left" min-width="100">
           <template #default="{ row }">
             <div v-if="row.level > 1">
               {{ row.scoreMin }} - {{ row.scoreMax }}
@@ -398,9 +404,19 @@
           </template>
         </vxe-column>
 
-        <vxe-column field="description" title="指标说明" align="left" />
+        <vxe-column
+          field="description"
+          title="指标说明"
+          align="left"
+          min-width="200"
+        />
 
-        <vxe-column field="weight" title="指标权重%" align="left">
+        <vxe-column
+          field="weight"
+          title="指标权重%"
+          align="left"
+          min-width="150"
+        >
           <template #default="{ row }">
             <div v-if="row.level > 1">
               <InputNumber
@@ -416,7 +432,7 @@
           </template>
         </vxe-column>
 
-        <vxe-column title="操作" width="400" align="left">
+        <vxe-column title="操作" width="400" align="left" fixed="right">
           <template #default="{ row }">
             <div class="flex items-center justify-end">
               <div class="flex items-center" v-if="row.level < 2">
@@ -453,6 +469,13 @@
 </template>
 
 <script setup lang="ts">
+import { examPlanRangeApi } from '@oa/api/kpiInd'
+import {
+  getTemplateDetailApi,
+  listIndicatorTemplatePageApi,
+} from '@oa/api/kpiInd'
+import { useAppStore } from '@oa/store'
+import { useKpiIndStore } from '@oa/store/modules/kpiInd'
 import { useElementSize } from '@vueuse/core'
 import type { VxeTablePropTypes } from 'vxe-table'
 
@@ -479,14 +502,6 @@ import {
   Select,
   Tag,
 } from '@monorepo/ui'
-
-import { examPlanRangeApi } from '@oa/api/kpiInd'
-import {
-  getTemplateDetailApi,
-  listIndicatorTemplatePageApi,
-} from '@oa/api/kpiInd'
-import { useAppStore } from '@oa/store'
-import { useKpiIndStore } from '@oa/store/modules/kpiInd'
 
 import { getTagUserList } from '../../hooks'
 import { scoringMethodEnum } from '../../hooks/enum'
@@ -558,6 +573,8 @@ const handleTemplateDetail = (row: any) => {
 watch([() => examineRangeVisible.value], () => {
   if (!examineRangeVisible.value) {
     rangeFormRef.value?.resetFields()
+  } else {
+    getKpiTemplateList()
   }
 })
 
@@ -610,12 +627,12 @@ const showTemplateDetail = async (data: any) => {
 }
 
 const handleDelete = (row: any) => {
-  tableData.value = tableData.value.filter((item) => item.id !== row.id)
+  tableData.value = tableData.value.filter((item) => item._id !== row._id)
 }
 
 const handleAddRowData = () => {
   tableData.value.push({
-    id: Date.now(),
+    _id: generateRandomId(),
     name: 'Test1',
     templateId: '',
     range: {},
@@ -697,16 +714,18 @@ const handleSubmitRange = () => {
 }
 
 const kpiTemplateList = ref<any[]>([])
+const kpiTemplateListAll = ref<any[]>([])
+
 const loading = ref(false)
 const getKpiTemplateList = async (type?: string) => {
   loading.value = true
   try {
-    const res = await listIndicatorTemplatePageApi({
-      name: '',
-      needAllData: type ? false : true,
-    })
+    const res = await getTemplateDetailApi('', type ? false : true)
     if (res.status) {
-      kpiTemplateList.value = res.info.records
+      if (type) {
+        kpiTemplateList.value = res.info.records
+      }
+      kpiTemplateListAll.value = res.info.records
     }
   } catch (error) {
     console.log(error)
@@ -788,14 +807,26 @@ const initForm = (data: any) => {
   }
 }
 
+// 生成随机Id
+const generateRandomId = () => {
+  return (
+    Math.random().toString(36).substring(2, 15) +
+    Math.random().toString(36).substring(2, 15)
+  )
+}
+
 const initRangeList = (data: any) => {
   if (!data?.length) {
     return
   }
   getKpiTemplateList()
-  console.log(data, '--initRangeList data--')
-
-  tableData.value = data
+  // 后端返回数据无直接Id, 使用随机Id
+  tableData.value = data.map((item: any) => {
+    return {
+      ...item,
+      _id: generateRandomId(),
+    }
+  })
 }
 
 defineExpose({

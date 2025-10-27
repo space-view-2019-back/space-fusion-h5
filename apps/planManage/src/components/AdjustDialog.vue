@@ -14,11 +14,16 @@
     >
       <template #right-header>
         <div class="flex-1">
-          <div class="text-xl font-bold text-(--text-primary)">调整</div>
+          <div class="text-xl font-bold text-(--text-primary)">
+            调整
+            <span v-if="form?.planContent">
+              【{{ form?.planContent || '' }}】
+            </span>
+          </div>
         </div>
       </template>
       <div
-        class="mt-[12px] h-[calc(100%-20px)] overflow-y-auto"
+        class="show-scrollbar mt-[12px] h-[calc(100%-20px)] overflow-y-auto"
         ref="container"
       >
         <div class="flex items-center justify-between">
@@ -179,18 +184,21 @@
 </template>
 
 <script setup lang="ts">
-import { planAdjustApi } from '@planManage/api/contract'
-import { getProcessNodeApi } from '@planManage/api/contract'
+import { getProcessNodeApi, planAdjustApi } from '@planManage/api/contract'
 import { GetTemplateConfigRES } from '@planManage/api/contract/types'
 import { NodeType } from '@planManage/enums/index'
-import { useUserStore } from '@planManage/store'
-import { useAppStore, useBaseStore, useThemeStore } from '@planManage/store'
+import {
+  useAppStore,
+  useBaseStore,
+  useThemeStore,
+  useUserStore,
+} from '@planManage/store'
 import eventbus from '@planManage/utils/eventbus'
 
-import { defineEmits, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
-import { ElMessage } from 'element-plus'
 import type { FormInstance } from 'element-plus'
+import { ElMessage } from 'element-plus'
 
 import {
   BaseDialog,
@@ -233,6 +241,7 @@ watch([() => _visible.value], () => {
       endDate: '',
       description: '',
       processId: '',
+      planContent: '',
     }
   }
 })
@@ -249,6 +258,7 @@ const form = ref({
   endDate: '',
   description: '',
   processId: '',
+  planContent: '',
 })
 
 const rules = ref({
@@ -274,7 +284,7 @@ const getProcessNode = async () => {
   // @ts-ignore
   ProcessInfo.value.processNodeList = res.info.map((i) => {
     if (i.nodeType === 7) {
-        // @ts-ignore
+      // @ts-ignore
       const user = Base.userMap[form.value[i.applyKey]]
       i.handleInfos = [
         // @ts-ignore
@@ -470,6 +480,19 @@ const uploadFileApi = (file: File) => {
   &::-webkit-scrollbar-thumb {
     background: var(--form-border) !important;
     border-radius: 10px;
+  }
+}
+
+.show-scrollbar {
+  padding-right: 8px;
+  &::-webkit-scrollbar {
+    width: 8px !important;
+    height: 8px !important;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: var(--form-border) !important;
+    border-radius: 8px;
   }
 }
 

@@ -57,7 +57,7 @@ export const selectListApi = () => {
 /**
  * 获取系统管理员列表
  */
-export const getAdminList = () => {
+export const getAdminListApi = () => {
   return axios.get<SystemVo[]>(`/space-fusion-basic/system/adminList`, {})
 }
 

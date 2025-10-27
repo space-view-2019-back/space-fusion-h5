@@ -25,7 +25,25 @@
 
         <!-- 搜索栏 -->
         <div class="mt-[14px] flex items-center justify-between">
-          <div class="h-[28px] w-[230px]">
+          <div class="flex h-[28px] w-[480px]">
+            <div class="mr-[20px] w-[240px]">
+              <FormLabel label="筛选范围">
+                <SelectV2
+                  v-model="searchRange"
+                  placeholder="请选择筛选范围"
+                  :options="[
+                    {
+                      label: '当前目录',
+                      value: 'current',
+                    },
+                    {
+                      label: '全部目录',
+                      value: 'all',
+                    },
+                  ]"
+                />
+              </FormLabel>
+            </div>
             <FormLabel label="文件名称">
               <Input v-model="name" size="small" />
             </FormLabel>
@@ -49,6 +67,7 @@
             :dataBase="dataBase"
             :name="name"
             :visible="visible"
+            :searchRange="searchRange"
             @handle-upload="handleUploadFile"
             @handle-preview="handlePreview"
             @handle-delete="handleDelete"
@@ -89,6 +108,18 @@
 
 <script setup lang="ts">
 import {
+  deleteRegDatasetFile,
+  downloadRegDatasetFile,
+  getRegDatasetFileList,
+  parseRegDatasetFile,
+  updateRegDatasetFileName,
+} from '@oa/api/reg-dataset'
+import { deleteFolderApi } from '@oa/api/reg-dataset/folderFiler'
+import { Doc } from '@oa/api/reg-dataset/types'
+import { useAppStore } from '@oa/store'
+import eventbus from '@oa/utils/eventbus'
+
+import {
   computed,
   defineEmits,
   onBeforeUnmount,
@@ -105,20 +136,9 @@ import {
   EditableText,
   FormLabel,
   Input,
+  SelectV2,
 } from '@monorepo/ui'
 import { BaseDialog } from '@monorepo/ui'
-
-import {
-  deleteRegDatasetFile,
-  downloadRegDatasetFile,
-  getRegDatasetFileList,
-  parseRegDatasetFile,
-  updateRegDatasetFileName,
-} from '@/api/reg-dataset'
-import { deleteFolderApi } from '@/api/reg-dataset/folderFiler'
-import { Doc } from '@/api/reg-dataset/types'
-import { useAppStore } from '@/store'
-import eventbus from '@/utils/eventbus'
 
 import Preview from '../../documentManage/components/Preview.vue'
 import { getIcon } from '../utils'
@@ -140,6 +160,8 @@ const _visible = ref(props.visible)
 watch(_visible, (newVal) => {
   emit('update:visible', newVal)
   if (!_visible.value) {
+    searchRange.value = 'current'
+    name.value = ''
     eventbus.$emit('getRegDatasetList')
   }
 })
@@ -149,6 +171,8 @@ watch([() => props.visible], () => {
 })
 
 const name = ref('')
+
+const searchRange = ref('current')
 
 const dataBase = ref({
   id: '',

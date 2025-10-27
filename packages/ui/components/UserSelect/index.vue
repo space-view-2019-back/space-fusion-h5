@@ -76,6 +76,10 @@
                     {{ item }}
                     <Checkbox
                       :label="item.value"
+                      :disabled="
+                        (defaultUser && defaultUser.includes(item.value)) ||
+                        Boolean(disabled)
+                      "
                       @change="(val: any) => handleCheckboxChange(val, item)"
                     >
                       <div class="user-info">
@@ -271,11 +275,10 @@
 </template>
 
 <script setup lang="ts">
-import { ArrowRight } from '@element-plus/icons-vue'
-import { Search } from '@element-plus/icons-vue'
+import { ArrowRight, Search } from '@element-plus/icons-vue'
 import PinyinMatch from 'pinyin-match'
 
-import { computed, defineExpose, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 
 import { SvgIcon } from '@monorepo/svgIcon'
 

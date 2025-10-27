@@ -103,6 +103,17 @@ export const DelayReasonOptions = [
   },
 ]
 
+export const DelayReasonOptionsMap: { [key in string]: string } = {
+  [DelayReason.INPUT_CONDITION_INCOMPLETE]: '输入条件不到位',
+  [DelayReason.QUALITY_ISSUE]: '质量问题',
+  [DelayReason.TECHNICAL_STATUS_CHANGE]: '技术状态更改',
+  [DelayReason.UNREASONABLE_SCHEDULE]: '计划时间安排不合理',
+  [DelayReason.WORKLOAD_UNEXPECTED]: '工作量超预期',
+  [DelayReason.TASK_CONFLICT]: '工作计划冲突（临时新增其他计划）',
+  [DelayReason.OUTSOURCING_ISSUE]: '外协问题',
+  [DelayReason.OTHER]: '其他',
+}
+
 export const CompletionFormatOptions = [
   {
     label: '报告',
@@ -243,6 +254,14 @@ export const PlanType = {
   3: 'AEROSPACE', // 宇航能力建设计划
   4: 'DEPARTMENT', // 部门管理专用
 }
+
+export const PlanTypeOptions = [
+  { label: '合同计划', value: PlanType[0] },
+  { label: '年度计划', value: PlanType[1] },
+  { label: '月度计划', value: PlanType[2] },
+  { label: '宇航能力建设计划', value: PlanType[3] },
+  { label: '部门计划', value: PlanType[4] },
+]
 
 // export const CompletionFormat = {
 //   0: 'NOT_STARTED', // 未开始

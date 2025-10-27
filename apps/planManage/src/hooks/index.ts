@@ -139,6 +139,17 @@ export const getProcessStatusTag = (
 
 // 时间范围
 export const shortcuts = [
+  // 当前月 从一号开始
+  {
+    text: '当前月',
+    value: () => {
+      const end = new Date()
+      const start = new Date()
+      start.setDate(1)
+      return [start, end]
+    },
+  },
+
   {
     text: '最近一个月',
     value: () => {
@@ -203,9 +214,14 @@ export const formatOverTime = (seconds: number): string => {
   const hours = Math.floor((seconds % (24 * 3600)) / 3600)
   const minutes = Math.floor((seconds % 3600) / 60)
 
+  // if (days > 0) {
+  //   return `${days}天${hours.toString().padStart(2, '0')}时${minutes.toString().padStart(2, '0')}分`
+  // } else {
+  //   return `${hours.toString().padStart(2, '0')}时${minutes.toString().padStart(2, '0')}分`
+  // }
   if (days > 0) {
-    return `${days}天${hours.toString().padStart(2, '0')}时${minutes.toString().padStart(2, '0')}分`
+    return `${days}天`
   } else {
-    return `${hours.toString().padStart(2, '0')}时${minutes.toString().padStart(2, '0')}分`
+    return `${hours.toString().padStart(2, '0')}时`
   }
 }

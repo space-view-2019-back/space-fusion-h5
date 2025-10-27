@@ -273,3 +273,16 @@ export const userContractBatchImportTemplateApi = () => {
 export const saveOrUpdateUserExtApi = (data: any) => {
   return axios.postJson<any>('/space-fusion-basic/userExt/saveOrUpdate', data)
 }
+
+// 批量指定用户上级id
+export interface BatchUpdateParentIdData {
+  userIdList: number[] | string[]
+  parentId: number | string
+  buParentId: number | string
+}
+export const batchUpdateParentIdApi = (data: BatchUpdateParentIdData) => {
+  return axios.postJson<any>(
+    '/space-fusion-basic/userExt/batchUpdateParentId',
+    data
+  )
+}

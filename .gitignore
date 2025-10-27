@@ -31,7 +31,12 @@ dist_*
 **/components.d.ts
 
 # Environment files
+.env.development
 
 # Package manager files
 # pnpm-lock.yaml
+
+# Linter cache files
+.eslintcache
+.stylelintcache
 

@@ -1,13 +1,37 @@
 <template>
   <div
-    class="flex min-h-[50px] flex-wrap justify-between rounded-[12px] border border-(--border-dark) bg-(--fill-dark) px-[12px] py-[10px] select-none"
-    :class="{ '!min-h-auto': appStore.isMobile }"
+    class="min-h-[50px] flex-wrap justify-between rounded-[12px] border border-(--border-dark) bg-(--fill-dark) px-[12px] py-[10px] select-none"
+    :class="{ '!min-h-auto': appStore.isMobile, flex: !appStore.isMobile }"
     v-auto-animate
   >
     <div
       class="flex flex-1 flex-wrap items-center gap-4"
       v-if="isExpand || !appStore.isMobile"
+      :class="{ 'w-full': appStore.isMobile }"
     >
+      <!-- 计划状态 -->
+      <div class="smallSelect" :class="appStore.isMobile ? 'w-full' : ''">
+        <FormLabel
+          label="计划级别"
+          :pickerLabelTextClass="
+            appStore.isMobile
+              ? 'w-[100px] !bg-(--text-white) !text-(--text-secondary)'
+              : 'w-[70px] !bg-(--text-white) !text-(--text-secondary)'
+          "
+          :pickerLabelClass="appStore.isMobile ? 'w-full' : 'mr-[32px]'"
+        >
+          <SelectV2
+            v-model="searchForm.planType"
+            :options="PlanTypeOptions"
+            :style="{ width: appStore.isMobile ? '100%' : '160px' }"
+            size="small"
+            tag-type="primary"
+            clearable
+            placeholder="请选择计划类型"
+          />
+        </FormLabel>
+      </div>
+
       <!-- 计划内容 -->
       <FormLabel
         label="计划内容"
@@ -126,7 +150,7 @@
       </div>
     </div>
 
-    <div>
+    <div v-if="!appStore.isMobile">
       <CustomTag
         customType="info"
         @click="handleExport"
@@ -165,7 +189,7 @@
 import { Search } from '@element-plus/icons-vue'
 import { TemplateTypeQuery } from '@planManage/api/contract/types'
 import CustomTag from '@planManage/components/CustomTag.vue'
-import { PlanStatusOptions } from '@planManage/enums'
+import { PlanStatusOptions, PlanTypeOptions } from '@planManage/enums'
 import { getTagUserList, shortcuts } from '@planManage/hooks'
 import { useAppStore, useBaseStore } from '@planManage/store'
 import eventbus from '@planManage/utils/eventbus'
@@ -216,7 +240,7 @@ watch(
       startDate: '',
       endDate: '',
       modelId: searchForm.value.modelId,
-      planType: TemplateTypeQuery.PERSON,
+      planType: searchForm.value.planType,
       center: true,
       responsibleDepartmentId: '',
       statusList: searchForm.value.statusList,
@@ -246,10 +270,6 @@ watch(
     immediate: true,
   }
 )
-
-const showContractDialog = () => {
-  eventbus.$emit('showContractDialog')
-}
 
 const handleUnfinishedNode = () => {
   searchForm.value.statusList = ['NOT_STARTED', 'IN_PROGRESS', 'OVERDUE']
