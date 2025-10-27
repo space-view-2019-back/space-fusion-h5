@@ -118,6 +118,15 @@
                 :key="index"
                 class="option-item"
               >
+                <div class="w-8 text-[#f00]">
+                  {{ defaultUser }}
+                </div>
+                <div class="w-8 text-[#f00]">
+                  {{ item.value }}
+                </div>
+                <div class="w-8 text-[#f00]">
+                  {{ isParentDisabled(item) }}
+                </div>
                 <div
                   class="option-content"
                   :class="{
@@ -584,7 +593,7 @@ watch(
         )
       }
     } else if (typeof props.modelValue === 'string' || !props.modelValue) {
-      emit('update:modelValue', _selectedItems[0]?.value)
+      emit('update:modelValue', _selectedItems[0]?.value || '')
     } else {
       emit('update:modelValue', _selectedItems)
     }
