@@ -7,7 +7,7 @@
     "skipLibCheck": true,
     "paths": {
       "@monorepo/auth": ["packages/auth"],
-      "@monorepo/utils": ["utils"],
+      "@monorepo/utils": ["packages/utils"],
       "@monorepo/ui": ["packages/ui"],
       "@monorepo/svgIcon": ["packages/svgIcon"],
       "@oa/*": ["apps/oa/src/*"],
@@ -27,5 +27,5 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src/**/*.ts", "src/**/*.tsx", "src/**/*.vue", "utils/**/*.ts"]
+  "include": ["src/**/*.ts", "src/**/*.tsx", "src/**/*.vue", "packages/utils/**/*.ts"]
 }

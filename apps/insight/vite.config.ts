@@ -41,7 +41,7 @@ export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
       alias: {
         '@': pathSrc,
         '@monorepo/auth': resolve(__dirname, '../../packages/auth'),
-        '@monorepo/utils': resolve(__dirname, '../../utils'),
+        '@monorepo/utils': resolve(__dirname, '../../packages/utils'),
         '@monorepo/ui': resolve(__dirname, '../../packages/ui'),
         '@monorepo/styles': resolve(
           __dirname,
