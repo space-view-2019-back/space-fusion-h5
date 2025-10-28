@@ -307,24 +307,19 @@
 <script setup lang="ts">
 import { useElementSize } from '@vueuse/core'
 
-import { computed, defineExpose, onMounted, reactive, ref } from 'vue'
+import { computed, defineExpose, ref } from 'vue'
 
 import { ElMessage, FormInstance } from 'element-plus'
 
 import {
-  ApprovalItem,
   BaseDialog,
   Button,
   CustomFormItem,
-  Dialog,
-  Drawer,
   Form,
-  FormItem,
   FormItemTitle,
   LowCodeExamine,
-  Radio,
-  UserSelectSearch,
-} from '../../../../../packages/ui'
+} from '@monorepo/ui'
+
 import lowCodeAPI from '../../../api/low-code'
 import { useAppStore, useUserStore } from '../../../store'
 import { useLowCode } from '../../../store/modules/lowCode'

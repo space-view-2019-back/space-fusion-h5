@@ -23,10 +23,18 @@
 </template>
 
 <script setup lang="ts">
-import { type Component, computed, defineAsyncComponent } from 'vue'
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import {
+  type Component,
+  computed,
+  defineAsyncComponent,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  watch,
+} from 'vue'
 
-import { Button, Drawer } from '../../../../../packages/ui'
+import { Button, Drawer } from '@monorepo/ui'
+
 import { useLowCode } from '../../../store'
 import eventbus from '../../../utils/eventbus'
 

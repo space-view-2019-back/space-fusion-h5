@@ -3,7 +3,8 @@ import { computed, onMounted, ref, watch } from 'vue'
 
 import { useRoute, useRouter } from 'vue-router'
 
-import { SvgIcon } from '../../../../../packages/svgIcon'
+import { SvgIcon } from '@monorepo/svgIcon'
+
 import {
   AuthMenuItem,
   Resource,

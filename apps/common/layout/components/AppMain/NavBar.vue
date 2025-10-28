@@ -182,8 +182,9 @@ import { onClickOutside } from '@vueuse/core'
 
 import { computed, nextTick, ref, watch } from 'vue'
 
-import { SvgIcon } from '../../../../../packages/svgIcon'
-import { Breadcrumb, Button, Popover } from '../../../../../packages/ui'
+import { SvgIcon } from '@monorepo/svgIcon'
+import { Breadcrumb, Button, Popover } from '@monorepo/ui'
+
 import { Satellite } from '../../../api/sat-basic/types/UserModelTypes'
 import { useAppStore } from '../../../store'
 import NavBarRight from './NavBarRight.vue'

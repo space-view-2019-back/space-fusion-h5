@@ -249,13 +249,14 @@
 </template>
 
 <script lang="ts" setup>
+import Avatar from '@oa/components/Avatar.vue'
+
 import { onMounted, ref, watch } from 'vue'
 
 import { ElMessage } from 'element-plus'
 
 import { SvgIcon } from '@monorepo/svgIcon'
 
-import Avatar from '../../../../apps/oa/src/components/Avatar.vue'
 import Button from '../Button/index.vue'
 import TimeLine from '../TimeLine/index.vue'
 import TimerLineItem from '../TimeLine/TimerLineItem.vue'

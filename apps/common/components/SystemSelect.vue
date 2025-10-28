@@ -17,7 +17,8 @@ import { computed, PropType } from 'vue'
 
 import { TabPaneName } from 'element-plus'
 
-import { TabPane, Tabs } from '../../../packages/ui'
+import { TabPane, Tabs } from '@monorepo/ui'
+
 import { SystemVo } from '../api/sat-basic/System'
 import { useAppStore } from '../store'
 

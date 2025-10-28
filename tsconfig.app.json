@@ -6,6 +6,7 @@
     "lib": ["ES2020", "DOM", "DOM.Iterable"],
     "skipLibCheck": true,
     "paths": {
+      "@monorepo/vite-config": ["packages/vite-config"],
       "@monorepo/auth": ["packages/auth"],
       "@monorepo/utils": ["packages/utils"],
       "@monorepo/ui": ["packages/ui"],

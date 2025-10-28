@@ -66,15 +66,13 @@ import { cloneDeep } from 'lodash-es'
 
 import { ref } from 'vue'
 
-import { ClickOutside as vClickOutside } from 'element-plus'
 import type { PopoverInstance } from 'element-plus'
+import { ClickOutside as vClickOutside } from 'element-plus'
 
-import { Button } from '../../../../../packages/ui'
-import { getRandomId } from '../../../../../utils'
-import {
-  ActTypeEnum,
-  ApprovalTypeEnum,
-} from '../../../api/code-wave-process/process'
+import { Button } from '@monorepo/ui'
+import { getRandomId } from '@monorepo/utils'
+
+import { ApprovalTypeEnum } from '../../../api/code-wave-process/process'
 
 interface Props {
   node: any

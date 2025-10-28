@@ -24,8 +24,9 @@ import { computed, onBeforeMount } from 'vue'
 
 import { ElConfigProvider, ElMessage } from 'element-plus'
 
-import { WebSocket } from '../../../packages/ui'
-import { sleep } from '../../../utils'
+import { WebSocket } from '@monorepo/ui'
+import { sleep } from '@monorepo/utils'
+
 import { useAppStore, useThemeStore } from '../store'
 import AppMain from './components/AppMain/index.vue'
 import Sidebar from './components/sidebar/index.vue'

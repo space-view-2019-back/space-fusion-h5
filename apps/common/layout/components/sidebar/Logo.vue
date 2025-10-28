@@ -45,8 +45,9 @@
 <script lang="ts" setup>
 import { computed, onMounted, ref } from 'vue'
 
-import { getToken } from '../../../../../packages/auth'
-import { Dialog } from '../../../../../packages/ui'
+import { getToken } from '@monorepo/auth'
+import { Dialog } from '@monorepo/ui'
+
 import { assignListApi, SystemVo } from '../../../api/sat-basic/System'
 import { useAppStore } from '../../../store'
 

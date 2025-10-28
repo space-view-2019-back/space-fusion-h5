@@ -42,7 +42,7 @@
         </div>
       </CustomFormItem>
 
-      <FormItem label="表单操作权限"></FormItem>
+      <FormItem label="表单操作权限" />
       <div class="control-permission-container">
         <!-- 头部 -->
         <div class="control-permission-container-header">
@@ -112,7 +112,7 @@
 <script setup lang="ts">
 import { cloneDeep } from 'lodash-es'
 
-import { computed, PropType, ref, watch } from 'vue'
+import { PropType, ref, watch } from 'vue'
 
 import {
   CustomFormItem,
@@ -121,9 +121,10 @@ import {
   Radio,
   Tag,
   UserSelect,
-} from '../../../../../packages/ui'
+} from '@monorepo/ui'
+
 import { useLowCode } from '../../../store'
-import { ApprovalSettingTypeEnum, FormOperationPermissionEnum } from '../config'
+import { FormOperationPermissionEnum } from '../config'
 import { useAllControlConfigs } from '../hooks'
 
 const lowCode = useLowCode()

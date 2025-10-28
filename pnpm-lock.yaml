@@ -416,6 +416,8 @@ importers:
         specifier: 3.5.20
         version: 3.5.20
 
+  packages/styles: {}
+
   packages/svgIcon: {}
 
   packages/ui:
@@ -423,6 +425,8 @@ importers:
       '@monorepo/svgIcon':
         specifier: workspace:*
         version: link:../svgIcon
+
+  packages/utils: {}
 
 packages:
 

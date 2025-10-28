@@ -73,7 +73,8 @@ import { computed, ref, watch } from 'vue'
 
 import { ElMessage, ElNotification } from 'element-plus'
 
-import { Button, ConfirmDialog, SelectV2, Tag } from '../../../../packages/ui'
+import { Button, SelectV2, Tag } from '@monorepo/ui'
+
 import { publishProcessVersionApi } from '../../api/code-wave-process/process'
 import { useLowCode } from '../../store'
 import eventbus from '../../utils/eventbus'

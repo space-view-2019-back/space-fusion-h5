@@ -77,7 +77,8 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import { ElMessage } from 'element-plus'
 
-import { Button, Dialog } from '../../../../../packages/ui'
+import { Button, Dialog } from '@monorepo/ui'
+
 import TeamAPI from '../../../api/sat-basic/TeamModel'
 import {
   ManageProject,

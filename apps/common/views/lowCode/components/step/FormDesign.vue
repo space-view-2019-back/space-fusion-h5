@@ -348,38 +348,22 @@
 <script setup lang="ts">
 import { cloneDeep } from 'lodash-es'
 
-import {
-  computed,
-  nextTick,
-  onBeforeUnmount,
-  onMounted,
-  reactive,
-  ref,
-  watch,
-} from 'vue'
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 
 import { ElMessage } from 'element-plus'
 
-import { SvgIcon } from '../../../../../../packages/svgIcon'
-import {
-  Button,
-  CustomFormItem,
-  Dialog,
-  FormItemTitle,
-} from '../../../../../../packages/ui'
+import { SvgIcon } from '@monorepo/svgIcon'
+import { Button, CustomFormItem, Dialog, FormItemTitle } from '@monorepo/ui'
+
 import { useAppStore, useLowCode } from '../../../../store'
 import type {
-  BackendControlType,
   ComponentType,
   DynamicFormConfig,
   FormComponent,
   FrontendControlType,
 } from '../../../../types/low-code'
-import {
-  BACKEND_TO_FRONTEND_TYPE_MAP,
-  FRONTEND_TO_BACKEND_TYPE_MAP,
-} from '../../../../types/low-code'
-import eventbus from '../../../../utils/eventbus'
+import { FRONTEND_TO_BACKEND_TYPE_MAP } from '../../../../types/low-code'
+import eventbus from '../../../utils/eventbus'
 import {
   CheckboxConfig,
   DatePickerConfig,
@@ -399,12 +383,7 @@ import {
   UserSelectSearchConfig,
 } from '../../config'
 import { useFormDesign } from '../../hooks/formDesign'
-import type {
-  BusinessScenario,
-  ComponentConfig,
-  LayoutComponentConfig,
-  PropertyConfig,
-} from '../../types'
+import type { ComponentConfig, LayoutComponentConfig } from '../../types'
 import CustomTable from '../CustomTable.vue'
 import FromConfig from './FromConfig.vue'
 import SaveForm from './SaveForm.vue'
@@ -1260,7 +1239,6 @@ const loadFromBackendFormat = (
         control.tableConfig &&
         control.tableConfig.controls
       ) {
-
         if (control?.controlConfig?.tableConfig) {
           delete control.controlConfig.tableConfig
         }

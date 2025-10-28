@@ -107,7 +107,7 @@
                       label: '1',
                     },
                   ]"
-                ></SelectV2>
+                />
 
                 <SelectV2
                   v-model="item.judging"
@@ -118,7 +118,7 @@
                       label: '1',
                     },
                   ]"
-                ></SelectV2>
+                />
 
                 <SelectV2
                   v-model="item.targetType"
@@ -133,7 +133,7 @@
                       label: '自定义',
                     },
                   ]"
-                ></SelectV2>
+                />
 
                 <SelectV2
                   v-model="item.targetControl"
@@ -144,7 +144,7 @@
                       label: '当前表',
                     },
                   ]"
-                ></SelectV2>
+                />
 
                 <Button
                   type="primary"
@@ -192,7 +192,7 @@
                       label: '1',
                     },
                   ]"
-                ></SelectV2>
+                />
                 <div style="margin: 0 10px">的值</div>
               </div>
             </div>
@@ -204,19 +204,9 @@
 </template>
 
 <script setup lang="ts">
-import { Search } from '@element-plus/icons-vue'
 import { useElementSize } from '@vueuse/core'
 
-import {
-  computed,
-  defineEmits,
-  onBeforeUnmount,
-  onMounted,
-  ref,
-  watch,
-} from 'vue'
-
-import { ElMessage } from 'element-plus'
+import { defineEmits, ref, watch } from 'vue'
 
 import {
   BaseDialog,
@@ -224,12 +214,10 @@ import {
   CustomFormItem,
   Form,
   Input,
-  Select,
-  SelectOption,
   SelectV2,
-} from '../../../../../../packages/ui'
+} from '@monorepo/ui'
+
 import { useAppStore, useLowCode } from '../../../../store'
-import eventbus from '../../../../utils/eventbus'
 
 const container = ref<HTMLDivElement>()
 const { height } = useElementSize(container)

@@ -42,13 +42,8 @@ import {
 
 import { ElMessage } from 'element-plus'
 
-import {
-  Button,
-  Dialog,
-  Form,
-  FormItem,
-  Input,
-} from '../../../../../packages/ui'
+import { Button, Dialog, Form, FormItem, Input } from '@monorepo/ui'
+
 import TeamAPI from '../../../api/sat-basic/TeamModel'
 import { useProject } from '../../../store'
 import eventbus from '../../../utils/eventbus'

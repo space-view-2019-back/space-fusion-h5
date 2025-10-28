@@ -191,15 +191,13 @@
 import { ref } from 'vue'
 
 import {
-  Checkbox,
   CustomFormItem,
-  FormItemTitle,
   Input,
-  Radio,
   Select,
   SelectOption,
   Switch,
-} from '../../../../../../packages/ui'
+} from '@monorepo/ui'
+
 import { uploadFileApi } from '../../../../api/sat-basic/file'
 import { useAppStore } from '../../../../store'
 import DataLinkageDialog from './DataLinkageDialog.vue'

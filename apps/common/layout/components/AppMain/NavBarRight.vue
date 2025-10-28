@@ -171,9 +171,10 @@ import { useFullscreen } from '@vueuse/core'
 
 import { computed, onMounted, ref } from 'vue'
 
-import { clearToken, redirectToAuthCenter } from '../../../../../packages/auth'
-import { SvgIcon } from '../../../../../packages/svgIcon'
-import { Button, Dialog, Popover } from '../../../../../packages/ui'
+import { clearToken, redirectToAuthCenter } from '@monorepo/auth'
+import { SvgIcon } from '@monorepo/svgIcon'
+import { Button, Dialog, Popover } from '@monorepo/ui'
+
 import { handApplyCountApi } from '../../../api/space-cloud-office-platform/documentManage'
 import { ThemeEnum } from '../../../enums/ThemeEnum'
 import { useAppStore, useThemeStore, useUserStore } from '../../../store'

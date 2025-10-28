@@ -139,14 +139,15 @@ import { computed, onBeforeUnmount, onMounted, PropType, ref } from 'vue'
 
 import { useRoute } from 'vue-router'
 
-import { SvgIcon } from '../../../../../packages/svgIcon'
+import { SvgIcon } from '@monorepo/svgIcon'
 import {
   Button,
   EditableText,
   Popconfirm,
   SvgUpload,
   Tooltip,
-} from '../../../../../packages/ui'
+} from '@monorepo/ui'
+
 import { DirItem } from '../../../api/sat-basic/types/ResourceTypes'
 import { hasAuth } from '../../../directive/vAuth'
 import eventbus from '../../../utils/eventbus'

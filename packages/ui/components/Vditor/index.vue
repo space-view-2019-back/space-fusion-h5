@@ -5,14 +5,13 @@
 </template>
 
 <script setup lang="ts">
+import { uploadFileApi } from '@common/api/sat-basic/file'
 import Vditor from 'vditor'
 import 'vditor/dist/index.css'
 
 import { nextTick, onBeforeUnmount, onMounted, shallowRef, watch } from 'vue'
 
 import { ElMessage } from 'element-plus'
-
-import { uploadFileApi } from '../../../../apps/common/api/sat-basic/file'
 
 const vditor = shallowRef<any>(null)
 

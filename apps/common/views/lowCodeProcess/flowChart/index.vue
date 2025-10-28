@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, onUnmounted, reactive, ref } from 'vue'
 
-import { Button } from '../../../../../packages/ui'
+import { Button } from '@monorepo/ui'
+
 import { useLowCode } from '../../../store'
 import eventbus from '../../../utils/eventbus'
 import FlowChart from './FlowChart.vue'

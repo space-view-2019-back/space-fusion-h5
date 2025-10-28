@@ -2,7 +2,8 @@ import { ref, shallowRef } from 'vue'
 
 import { defineStore } from 'pinia'
 
-import { recursiveTree } from '../../../../utils'
+import { recursiveTree } from '@monorepo/utils'
+
 import { FormDetailRes } from '../../api/low-code/types'
 
 export const useLowCode = defineStore('lowCode', () => {

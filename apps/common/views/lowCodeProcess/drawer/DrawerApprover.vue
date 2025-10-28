@@ -197,7 +197,7 @@
 <script setup lang="ts">
 import { cloneDeep } from 'lodash-es'
 
-import { computed, PropType, ref, watch } from 'vue'
+import { PropType, ref, watch } from 'vue'
 
 import {
   CustomFormItem,
@@ -206,11 +206,11 @@ import {
   Input,
   Radio,
   RadioGroup,
-} from '../../../../../packages/ui'
+} from '@monorepo/ui'
+
 import {
   ActTypeEnum,
   ApprovalTypeEnum,
-  FormPermission,
 } from '../../../api/code-wave-process/process'
 import { useLowCode } from '../../../store'
 import { ApprovalSettingTypeEnum, FormOperationPermissionEnum } from '../config'

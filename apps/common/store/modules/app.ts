@@ -7,7 +7,8 @@ import { useRoute } from 'vue-router'
 
 import { defineStore } from 'pinia'
 
-import { saveToken } from '../../../../packages/auth'
+import { saveToken } from '@monorepo/auth'
+
 import {
   getParamAssignInfoApi,
   ParamAssignInfo,

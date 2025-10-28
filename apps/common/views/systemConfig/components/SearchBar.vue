@@ -13,7 +13,8 @@
 <script setup lang="ts">
 import { useRoute } from 'vue-router'
 
-import { Button } from '../../../../../packages/ui'
+import { Button } from '@monorepo/ui'
+
 import eventbus from '../../../utils/eventbus'
 
 const route = useRoute()

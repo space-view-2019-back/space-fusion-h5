@@ -132,13 +132,13 @@ import {
 
 import { nextTick, ref } from 'vue'
 
-import { Input, Tooltip } from '../../../../../packages/ui'
-import { getRandomId } from '../../../../../utils'
+import { Input, Tooltip } from '@monorepo/ui'
+import { getRandomId } from '@monorepo/utils'
+
 import { useLowCode } from '../../../store'
 import eventbus from '../../../utils/eventbus'
 import {
   inputNumberCondition,
-  multipleSelectOptions,
   tableInputNumberOptions,
   tableMultipleSelectOptions,
   tableSingleSelectOptions,

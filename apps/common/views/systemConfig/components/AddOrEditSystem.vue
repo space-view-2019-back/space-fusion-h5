@@ -102,7 +102,8 @@ import {
   InputNumber,
   Select,
   SvgUpload,
-} from '../../../../../packages/ui'
+} from '@monorepo/ui'
+
 import { assignListApi, updateSystemApi } from '../../../api/sat-basic/System'
 import { useAppStore } from '../../../store'
 import eventbus from '../../../utils/eventbus'

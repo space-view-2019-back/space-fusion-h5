@@ -131,9 +131,9 @@ import {
 
 import { nextTick, ref } from 'vue'
 
-import { getRandomId } from '../../../../../utils'
-import { useUserStore } from '../../../store'
-import { useProcessStore } from '../../../store'
+import { getRandomId } from '@monorepo/utils'
+
+import { useProcessStore, useUserStore } from '../../../store'
 import eventbus from '../../../utils/eventbus'
 import AddNodeBtn from './AddNodeBtn.vue'
 import FlowNode from './FlowNode.vue'

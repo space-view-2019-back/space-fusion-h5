@@ -1,4 +1,3 @@
-import { getRandomId } from '../../../../../utils'
 import { ProcessTypeEnum } from '../../../api/code-wave-process/process'
 
 export const createStartNode = () => {

@@ -15,8 +15,8 @@
 </template>
 
 <script lang="ts" setup>
-import { SvgIcon } from '../../../../../packages/svgIcon'
-import { Button } from '../../../../../packages/ui'
+import { SvgIcon } from '@monorepo/svgIcon'
+import { Button } from '@monorepo/ui'
 
 defineProps({
   isPeg: {
