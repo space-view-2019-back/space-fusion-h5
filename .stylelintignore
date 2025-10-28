@@ -8,5 +8,5 @@ dist/
 *.md
 public/
 # 忽略特定文件
-styles/index.css
+packages/styles/index.css
 apps/satelliteGuardian/src/utils/cesiumPlugin

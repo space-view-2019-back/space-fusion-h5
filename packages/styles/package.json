@@ -1,0 +1,8 @@
+{
+  "name": "@monorepo/styles",
+  "version": "1.0.0",
+  "description": "共享样式库",
+  "main": "index.css",
+  "types": "index.css"
+}
+

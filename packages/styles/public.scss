@@ -161,7 +161,7 @@ div:focus {
     font-size: 20px;
     color: #fff;
     content: ' ';
-    background-image: url('../apps/oa/src/assets/icons/loading2.svg');
+    background-image: url('../../../apps/oa/src/assets/icons/loading2.svg');
     background-repeat: no-repeat;
     background-position: center;
     background-size: contain;
@@ -173,7 +173,7 @@ div:focus {
 .dark {
   .use-vxe-loading {
     &::before {
-      background-image: url('../apps/oa/src/assets/icons/loading.svg') !important;
+      background-image: url('../../../apps/oa/src/assets/icons/loading.svg') !important;
     }
   }
 }

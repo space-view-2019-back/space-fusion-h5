@@ -23,7 +23,7 @@
       "@oa/*": ["./src/*"],
       "@monorepo/auth": ["../../packages/auth/index.ts"],
       "@monorepo/ui": ["../../packages/ui/index.ts"],
-      "@monorepo/styles": ["../../styles/index.css"],
+      "@monorepo/styles": ["../../packages/styles/index.css"],
       "@monorepo/utils": ["../../utils/index.ts"],
       "@monorepo/svgIcon": ["../../packages/svgIcon/index.ts"],
       "@planManage/*": ["../planManage/src/*"],

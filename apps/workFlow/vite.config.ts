@@ -43,7 +43,10 @@ export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
         '@monorepo/auth': resolve(__dirname, '../../packages/auth'),
         '@monorepo/utils': resolve(__dirname, '../../utils'),
         '@monorepo/ui': resolve(__dirname, '../../packages/ui'),
-        '@monorepo/styles': resolve(__dirname, '../../styles/index.css'),
+        '@monorepo/styles': resolve(
+          __dirname,
+          '../../packages/styles/index.css'
+        ),
         '@monorepo/svgIcon': resolve(__dirname, '../../packages/svgIcon'),
         '@common': resolve(__dirname, '../common'),
         '@workFlow': resolve(__dirname, 'src'),
