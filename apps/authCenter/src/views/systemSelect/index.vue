@@ -189,6 +189,7 @@ const SYSTEM_URL_MAP: Record<string, string> = {
   'space-cloud-satellite': `${import.meta.env.VITE_SAT_MANAGER_URL}/sf-sat/#/`,
   'space-fusion-production-planning': `${import.meta.env.VITE_PLAN_MANAGER_URL}/sf-plan/#/`,
   'space-cloud-wfms': `${import.meta.env.VITE_WORK_FLOW_URL}/sf-wfms/#/`,
+  'quality-confirm': `${import.meta.env.VITE_QUALITYCONFIRM_URL}/sf-quality/#/`
 }
 
 /**

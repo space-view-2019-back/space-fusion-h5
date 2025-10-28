@@ -23,7 +23,6 @@
           </div>
         </div>
       </template>
-
       <div
         class="relative mt-[12px] h-[calc(100%-20px)] overflow-y-auto pb-[20px]"
         ref="container"
@@ -406,6 +405,14 @@ const getNodeStatus = (data: any, approvalHistory: any) => {
 
   return {}
 }
+
+const currentNode = computed(() => {
+  console.log(lowCodeStore, 'lowCodeStore')
+
+  return (
+    lowCodeStore.processDetail?.processJson?.formEditPermPropertiesList || []
+  )
+})
 
 const getSubmitProcessNodeInfo = (data: any, approvalHistory: any) => {
   if (data) {

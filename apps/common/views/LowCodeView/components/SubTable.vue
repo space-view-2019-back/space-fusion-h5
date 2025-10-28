@@ -30,14 +30,14 @@
             v-model="row[column.field]"
             :template="row.templateMap[column.field].value"
             placeholder="请输入"
-            :disabled="disabled"
+            :disabled="FormItemIsDisable(column)"
             v-bind="column.params.props"
           />
 
           <Input
             v-model="row[column.field]"
             placeholder="请输入"
-            :disabled="disabled"
+            :disabled="FormItemIsDisable(column)"
             v-bind="column.params.props"
             v-else-if="!appStore.isMobile"
             @change="handleInputChange(row, column)"
@@ -55,7 +55,7 @@
             :teleported="true"
             popper-class="sub-table-select-popper"
             :options="column.params.props.options"
-            :disabled="disabled"
+            :disabled="FormItemIsDisable(column)"
             v-if="!appStore.isMobile"
           ></SelectV2>
           <div v-else>
@@ -76,7 +76,7 @@
               column.params.decimalPlaces && Number(column.params.decimalPlaces)
             "
             placeholder="请输入"
-            :disabled="disabled"
+            :disabled="FormItemIsDisable(column)"
             v-if="!appStore.isMobile"
           />
           <div v-else>{{ row[column.field] || '-' }}</div>
@@ -92,7 +92,7 @@
             :placeholder="column.params.label"
             :userDialogTitle="column.params.label"
             :inputFullWidth="true"
-            :disabled="appStore.isMobile || disabled"
+            :disabled="appStore.isMobile || FormItemIsDisable(column)"
             v-if="!appStore.isMobile"
           />
           <div v-else>{{ row[column.field] || '-' }}</div>
@@ -105,7 +105,7 @@
             v-model="row[column.field]"
             :placeholder="column.params.label"
             v-bind="column.params.props"
-            :disabled="appStore.isMobile || disabled"
+            :disabled="appStore.isMobile || FormItemIsDisable(column)"
             v-if="!appStore.isMobile"
           />
           <div v-else>{{ row[column.field] || '-' }}</div>
@@ -173,11 +173,11 @@
                   :required="item.required"
                   :placeholder="item.placeholder"
                   :precision="item.decimalPlaces && Number(item.decimalPlaces)"
+                  :disabled="FormItemIsDisable(item)"
                   :showSelectBorder="true"
                   :input-full-width="true"
                   :system-id="appStore.systemId"
                   :userDialogTitle="item.placeholder"
-                  :disabled="disabled"
                 />
               </div>
             </template>
@@ -219,6 +219,7 @@ import {
 } from '../../../../../packages/ui'
 import { useLowCode } from '../../../store'
 import { useAppStore } from '../../../store/modules/app'
+import { FormOperationPermissionEnum } from '../../lowCodeProcess/config'
 import { parseBlankTemplate } from '../hooks'
 import BlankFillInput from './BlankFillInput.vue'
 
@@ -229,6 +230,7 @@ const props = defineProps<{
   showType?: 'add' | 'edit' | 'view' | 'create'
   height?: number
   mergeCells?: any[]
+  currentNode?: any[]
 }>()
 
 const lowCodeStore = useLowCode()
@@ -379,6 +381,25 @@ watch(
   }
 )
 
+const FormItemIsDisable = (row: any) => {
+  if (!props.currentNode) {
+    return false
+  }
+
+  const rowData = row.params
+  const currentItem = props.currentNode.find(
+    (i: any) =>
+      i.fieldName === (rowData.fieldName || rowData.field) &&
+      i.tableName === rowData.tableName
+  )
+
+  if (currentItem) {
+    return currentItem.type == FormOperationPermissionEnum.READONLY
+  }
+
+  return false
+}
+
 const fromClass = computed(() => {
   if (appStore.isMobile) {
     return 'w-full'
@@ -460,6 +481,7 @@ const tableColumns = computed(() => {
         showOverflow: true,
         params: {
           ...control.controlConfig,
+          tableName: props.config.tableConfig.tableName,
         },
         slots: { default: control.controlConfig.type }, // 使用 slots 属性指定插槽名称
       })),

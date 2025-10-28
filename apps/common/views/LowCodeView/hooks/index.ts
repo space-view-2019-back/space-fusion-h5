@@ -910,7 +910,7 @@ export interface DingTalkProcessNodeSubmitDTO {
   [property: string]: any
 }
 
-export const processToData = (data: processJson) => {
+export const processToData = (data: processJson, type?: 'permission') => {
   let result: DingTalkProcessNodeSubmitDTO[] = []
   const deepData = (_data: processJson) => {
     // @ts-ignore
@@ -921,7 +921,7 @@ export const processToData = (data: processJson) => {
       result.push({ ..._data.routeNode })
     }
 
-    result.push({
+    const data: any = {
       name: _data.name,
       nodeId: _data.nodeId,
       type: _data.type as Type,
@@ -932,21 +932,35 @@ export const processToData = (data: processJson) => {
           ? _data.userItem.map((item: any) => item.value)
           : [],
       },
-    })
+    }
+
+    if (type === 'permission') {
+      data.formEditPermPropertiesList = _data.formEditPermPropertiesList
+    }
+
+    result.push(data)
 
     if (_data.childNode) {
       deepData(_data.childNode)
     }
   }
 
-  result.push({
+
+
+  const newData: any = {
     name: data.name,
     nodeId: data.nodeId,
     type: data.type as Type,
     properties: {
       userList: data.userItem.map((item: any) => item.value),
     },
-  })
+  }
+
+  if (type === 'permission') {
+    newData.formEditPermPropertiesList = data.formEditPermPropertiesList
+  }
+
+  result.push(newData)
 
   // @ts-ignore
   if (data && data.routeNode) {

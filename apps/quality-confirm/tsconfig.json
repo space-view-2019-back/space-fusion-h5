@@ -1,0 +1,43 @@
+{
+  "compilerOptions": {
+    "target": "esnext",
+    "useDefineForClassFields": true,
+    "module": "esnext",
+    "moduleResolution": "node",
+    "strict": true,
+    "noLib": false,
+    "sourceMap": true,
+    "resolveJsonModule": true,
+    "esModuleInterop": true,
+    "lib": ["esnext", "dom"],
+    "baseUrl": ".",
+    "allowJs": true,
+    "skipLibCheck": true,
+    "allowSyntheticDefaultImports": true,
+    "forceConsistentCasingInFileNames": true,
+    "jsx": "preserve",
+    "jsxFactory": "h",
+    "jsxFragmentFactory": "Fragment",
+    "paths": {
+      "@/*": ["./src/*"],
+      "@monorepo/ui": ["../../packages/ui/index.ts"],
+      "@monorepo/styles": ["../../styles/index.css"],
+      "@monorepo/auth": ["../../packages/auth/index.ts"],
+      "@monorepo/utils": ["../../utils/index.ts"],
+      "@monorepo/svgIcon": ["../../packages/svgIcon/index.ts"],
+      "@common/*": ["../common/*"],
+      "@planManage/*": ["../planManage/src/*"],
+      "@workFlow/*": ["../workFlow/src/*"],
+      "@satManager/*": ["../satManager/src/*"],
+      "@bizOps/*": ["../bizOps/src/*"]
+    },
+    "types": [
+      "../../packages/ui/global.d.ts",
+      "../../packages/svgIcon/global.d.ts",
+      "vite/client",
+      "./src/types/components.d.ts"
+    ]
+  },
+  "include": ["src/**/*.ts", "src/**/*.d.ts", "src/**/*.tsx", "src/**/*.vue"],
+  "references": [{ "path": "./tsconfig.node.json" }]
+}

@@ -46,7 +46,35 @@
           >
             <div class="flex flex-wrap justify-between pl-[8px]">
               <template v-for="item in formList" :key="item.id">
-                <div :class="[fromClass, getClass(item)]">
+                <!-- 标题 -->
+                <div
+                  v-if="isShowTitle(item)"
+                  :class="[fromClass, getClass(item)]"
+                >
+                  <FormItemTitle :title="item.label" />
+                </div>
+
+                <!-- 表格 -->
+                <div
+                  v-else-if="isShowTable(item)"
+                  :class="[fromClass, getClass(item)]"
+                >
+                  <SubTable
+                    ref="subTableRefs"
+                    :config="item"
+                    :currentNode="currentNode"
+                    :mergeCells="defaultTableMergeCellsMap"
+                    :showType="form.id ? 'edit' : 'add'"
+                    :subDataList="subDataList"
+                    @change-table-data="handleChangeTableData"
+                  />
+                </div>
+
+                <!-- 基本组件 -->
+                <div
+                  :class="[fromClass, getClass(item)]"
+                  v-else-if="isShowFormItem(item)"
+                >
                   <!-- 文件上传模版下载按钮 -->
                   <template
                     v-if="
@@ -73,7 +101,7 @@
                   </template>
 
                   <CustomFormItem
-                    v-if="item.type != 'title' && item.controlType != 'TABLE'"
+                    v-if="isShowFormItem(item)"
                     v-model="form[item.field]"
                     showType="dialog"
                     :form-type="item.type"
@@ -88,6 +116,7 @@
                     :isMobile="appStore.isMobile"
                     :required="item.required"
                     :placeholder="item.placeholder"
+                    :disabled="FormItemIsDisable(item)"
                     label-position="top"
                     :precision="
                       item.decimalPlaces && Number(item.decimalPlaces)
@@ -96,21 +125,6 @@
                     :input-full-width="true"
                     :system-id="appStore.systemId"
                     :userDialogTitle="item.placeholder"
-                  />
-
-                  <FormItemTitle
-                    v-if="item.type == 'title'"
-                    :title="item.label"
-                  />
-
-                  <SubTable
-                    ref="subTableRefs"
-                    v-if="item.controlType == 'TABLE'"
-                    :config="item"
-                    :mergeCells="defaultTableMergeCellsMap"
-                    :showType="form.id ? 'edit' : 'add'"
-                    :subDataList="subDataList"
-                    @change-table-data="handleChangeTableData"
                   />
                 </div>
               </template>
@@ -155,7 +169,7 @@
               type="primary"
               @click="handleSubmit"
               size="small"
-              v-if="!form.id"
+              v-if="showSaveBtn"
             >
               保存
             </Button>
@@ -194,6 +208,7 @@ import { uploadFileApi } from '../../../api/sat-basic/file'
 import { useAppStore } from '../../../store'
 import { useLowCode } from '../../../store/modules/lowCode'
 import eventbus from '../../../utils/eventbus'
+import { FormOperationPermissionEnum } from '../../lowCodeProcess/config'
 import { LogicOperatorEnum } from '../config'
 import { processToData } from '../hooks'
 import SubTable from './SubTable.vue'
@@ -221,8 +236,16 @@ const _visible = ref(props.visible)
 
 const processJson = ref<any>({})
 
-const isEdit = computed(() => {
-  return form.value.id
+const showSaveBtn = computed(() => {
+  if (!form.value.id) {
+    return true
+  }
+
+  if (currentNodeId.value) {
+    return true
+  }
+
+  return false
 })
 
 const userItemMap = ref<{ [key: string]: any[] }>({})
@@ -497,6 +520,34 @@ const getValueFormat = (row: any): string => {
   return 'YYYY-MM-DD'
 }
 
+const currentNodeId = ref<string | number>('')
+const getApproval = async () => {
+  const res = await lowCodeAPI.getProcessDetailByDataIdV2(
+    currentRowId.value,
+    'row'
+  )
+  if (res.status) {
+    console.log(res.info, 'res.info')
+    currentNodeId.value = res.info.designNodeId
+  }
+}
+
+const currentNode = computed(() => {
+  if (currentNodeId.value) {
+    const result = processToData(_processJson.value, 'permission')
+    const targetNode = result.find(
+      (item: any) => item.nodeId === currentNodeId.value
+    )
+    if (targetNode) {
+      return targetNode.formEditPermPropertiesList
+    }
+  }
+
+  return (
+    lowCodeStore.processDetail?.processJson?.formEditPermPropertiesList || []
+  )
+})
+
 const defaultTableMergeCellsMap = ref<any>({})
 const initSubDataList = () => {
   subDataList.value = {}
@@ -510,10 +561,6 @@ const initSubDataList = () => {
           return
         }
 
-        console.log(
-          item.controlConfig.controlConfig.props,
-          'item.controlConfig.props'
-        )
         subDataList.value[item.tableConfig.tableName] =
           item.controlConfig.controlConfig.props.defaultTableData || []
         defaultTableMergeCellsMap.value =
@@ -571,44 +618,52 @@ watch([() => props.visible], () => {
 })
 
 const formList = computed(() => {
-  return lowCodeStore.formDetail?.formConfig.controlConfigs.map((item: any) => {
-    if (item.controlType == 'TABLE') {
-      return {
-        ...item,
-        ...item.tableConfig,
+  return (lowCodeStore.formDetail?.formConfig.controlConfigs as any[]).map(
+    (item: any) => {
+      const mainTableName = lowCodeStore.formDetail?.mainTableName
+      if (item.controlType == 'TABLE') {
+        return {
+          ...item,
+          ...item.tableConfig,
+        }
       }
-    }
 
-    if (item.controlConfig.type == 'select') {
+      if (item.controlConfig.type == 'select') {
+        return {
+          ...item.controlConfig,
+          tableName: mainTableName,
+          props: {
+            ...item.controlConfig.props,
+            multiple: item.controlConfig.multiple,
+          },
+        }
+      }
+
+      if (item.controlType == 'DEPARTMENT') {
+        return {
+          ...item,
+          type: 'select',
+          tableName: mainTableName,
+          props: {
+            ...item.controlConfig.props,
+            options: lowCodeStore.departmentList,
+            multiple: item.controlConfig.multiple,
+          },
+        }
+      }
+
+      if (item.controlConfig.type == 'userSelectSearch') {
+        form.value[item.controlConfig.field] = item.controlConfig.multiple
+          ? []
+          : ''
+      }
+
       return {
         ...item.controlConfig,
-        props: {
-          ...item.controlConfig.props,
-          multiple: item.controlConfig.multiple,
-        },
+        tableName: mainTableName,
       }
     }
-
-    if (item.controlType == 'DEPARTMENT') {
-      return {
-        ...item,
-        type: 'select',
-        props: {
-          ...item.controlConfig.props,
-          options: lowCodeStore.departmentList,
-          multiple: item.controlConfig.multiple,
-        },
-      }
-    }
-
-    if (item.controlConfig.type == 'userSelectSearch') {
-      form.value[item.controlConfig.field] = item.controlConfig.multiple
-        ? []
-        : ''
-    }
-
-    return item.controlConfig
-  })
+  )
 })
 
 // 生成表单验证规则
@@ -806,6 +861,64 @@ const getClass = (component: any) => {
   return ''
 }
 
+// 控制项是否显示
+const isShowControl = (row: any) => {
+  const currentItem = currentNode.value.find(
+    (i: any) => i.fieldName === row.fieldName && i.tableName === row.tableName
+  )
+
+  if (currentItem) {
+    // 当前节点类型不等于隐藏，则显示
+    return currentItem.type !== FormOperationPermissionEnum.HIDDEN
+  }
+
+  // 默认显示
+  return true
+}
+
+const FormItemIsDisable = (row: any) => {
+  const currentItem = currentNode.value.find(
+    (i: any) =>
+      i.fieldName === (row.fieldName || row.field) &&
+      i.tableName === row.tableName
+  )
+
+  if (currentItem) {
+    return currentItem.type == FormOperationPermissionEnum.READONLY
+  }
+  return false
+}
+
+const isShowTitle = (row: any) => {
+  if (row.type == 'title') {
+    return isShowControl(row)
+  }
+
+  return false
+}
+
+const isShowFormItem = (row: any) => {
+  if (row.type == 'title') {
+    return false
+  }
+  if (row.controlType == 'TABLE') {
+    return false
+  }
+
+  return isShowControl(row)
+}
+
+const isShowTable = (row: any) => {
+  if (row.controlType == 'TABLE') {
+    const result = row.tableConfig.controls.some((item: any) => {
+      return isShowControl({ ...item, tableName: row.tableConfig.tableName })
+    })
+    return result
+  }
+
+  return false
+}
+
 const fromClass = computed(() => {
   if (appStore.isMobile) {
     return 'w-full'
@@ -919,7 +1032,8 @@ const updateFormData = async (obj: any, processNodeConfig: any) => {
 
   const res = await lowCodeAPI.updateFormData(
     lowCodeStore.formDetail?.id || '',
-    queryData
+    queryData,
+    currentNodeId.value || ''
   )
 
   if (res.status) {
@@ -1005,17 +1119,27 @@ const submitConfirm = async () => {
             }
           }
         } else {
-          obj[key] = JSON.stringify(form.value[key])
-          // obj[key] = form.value[key]
+          if (form.value[key]) {
+            if (Array.isArray(form.value[key])) {
+              if (form.value[key].length) {
+                const filtered = form.value[key].filter((i) =>
+                  (i as string).trim()
+                )
+                if (filtered.length) {
+                  obj[key] = JSON.stringify(filtered)
+                }
+              }
+            } else {
+              obj[key] = JSON.stringify(form.value[key])
+            }
+          }
         }
       } else {
         obj[key] = form.value[key]
       }
     }
 
-    console.log(_processJson.value, '_processJson.value')
     const result = processToData(_processJson.value)
-    console.log(result, 'result')
 
     if (form.value.id) {
       await updateFormData(
@@ -1054,13 +1178,19 @@ const systemFields = [
 ]
 
 const subDataList = ref<any>({})
+const currentRowId = ref('')
 eventbus.$on('editForm', (data: any) => {
+  console.log(data, 'data----')
+
+  currentRowId.value = data.id
+  getApproval()
+
   systemFields.forEach((field) => {
     delete data.mainData[field]
   })
   nextTick(() => {
-    form.value = data.mainData
-    subDataList.value = data.subDataList
+    form.value = cloneDeep(data.mainData)
+    subDataList.value = cloneDeep(data.subDataList)
   })
   _visible.value = true
 })
@@ -1165,6 +1295,7 @@ onBeforeUnmount(() => {
 }
 
 .form-container {
+  overflow-x: hidden;
   scrollbar-width: 10px;
   scrollbar-color: var(--fill-darker) var(--fill-light);
 

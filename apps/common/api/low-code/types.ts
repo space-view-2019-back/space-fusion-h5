@@ -97,6 +97,7 @@ export interface processJson {
   isdefault?: any
   properties: Property
   childNode: ChildNode
+  formEditPermPropertiesList?: any[]
   conditionNodes?: any
   userItem: UserItem[]
 }
