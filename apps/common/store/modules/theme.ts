@@ -59,15 +59,18 @@ export const useThemeStore = defineStore('theme', () => {
    */
   function changeTheme(val: ThemeEnum) {
     theme.value = val
-    VXETable.setTheme(val === ThemeEnum.DARK ? 'dark' : 'light')
   }
-  function applyTheme(isDark: boolean) {
+  function applyTheme(isDark: boolean, updateTable: boolean = true) {
     if (isDark) {
       document.documentElement.classList.add('dark')
-      VXETable.setTheme('dark')
+      if (updateTable) {
+        VXETable.setTheme('dark')
+      }
     } else {
       document.documentElement.classList.remove('dark')
-      VXETable.setTheme('light')
+      if (updateTable) {
+        VXETable.setTheme('light')
+      }
     }
   }
 
@@ -79,8 +82,8 @@ export const useThemeStore = defineStore('theme', () => {
 
     if ('startViewTransition' in document) {
       transition = document.startViewTransition(() => {
-        // 动画过渡切换主题色
-        applyTheme(isDarkTheme)
+        // 动画过渡切换主题色，不立即更新表格主题
+        applyTheme(isDarkTheme, false)
       })
     } else {
       // 不支持 startViewTransition，直接切换主题色
@@ -93,6 +96,13 @@ export const useThemeStore = defineStore('theme', () => {
     const { x, y } = themeButton!.getBoundingClientRect()
 
     transition.ready.then(() => {
+      // 在动画准备开始时更新表格主题，使其与动画同步进行
+      if (isDarkTheme) {
+        VXETable.setTheme('dark')
+      } else {
+        VXETable.setTheme('light')
+      }
+
       // 获取鼠标的坐标
       const clientX = x
       const clientY = y
