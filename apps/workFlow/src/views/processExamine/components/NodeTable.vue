@@ -368,24 +368,26 @@ const getClass = computed(() => (nodeStatus: number) => {
 const delayDialogVisible = ref(false)
 const delayText = ref('')
 
-const currentNode = ref<Record>()
+// const currentNode = ref<Record>()
 const nodeType = ref('')
 const showDelayDialog = (row: any, type?: string) => {
   delayDialogVisible.value = true
-  currentNode.value = row
+  // currentNode.value = row
+  query.row = row
   nodeType.value = type || ''
 }
 const delay = async () => {
-  if (!currentNode.value?.id) {
+  const id = query.row?.id
+  if (!id) {
     return
   }
 
-  const newMeetingTemplate = await getMeetingTemplate(currentNode.value)
+  const newMeetingTemplate = await getMeetingTemplate(query.row)
 
   try {
     delayDialogVisible.value = false
     const { status } = await operationApi({
-      nodeId: currentNode.value.id,
+      nodeId: id,
       nodeStatus:
         nodeType.value == 'start' ? StatusEnum.START : StatusEnum.APPLY,
       description: delayText.value,
