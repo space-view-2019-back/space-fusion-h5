@@ -1,52 +1,71 @@
 <template>
   <div class="logo-container">
-    <div class="logo-content" @click="visible = true">
-      <!-- <svg-icon icon-class="logo-mini2" size="32px" /> -->
-      <div
-        v-if="system?.svg"
-        v-html="system.svg"
-        class="current-system-logo"
-      ></div>
-      <div
-        class="system-name"
-        :class="{
-          'hidden-name': !isExpand && !appStore.isMobile,
-          'visible-name': isExpand || appStore.isMobile,
-        }"
-      >
-        {{ system?.name }}
-      </div>
-    </div>
-
-    <!-- 切换系统dialog -->
-    <Dialog
-      v-model:visible="visible"
-      modal
-      :show-close="false"
-      width="240px"
-      appendToBody
-      modalClass="change-system-by-logo-dialog-mask"
+    <!-- 切换系统popover -->
+    <Popover
+      trigger="click"
+      placement="bottom-start"
+      width="280px"
+      popper-class="change-system-by-logo-popover"
+      :hide-after="0"
+      :enterable="true"
     >
-      <div class="change-ststem">切换系统</div>
-      <div
-        class="system-item"
-        v-for="item in systemList"
-        :key="item.id"
-        @click="changeSystem(item)"
-      >
-        <div v-html="item.svg" class="system-logo"></div>
-
-        <span class="system-item-name">{{ item.name }}</span>
+      <div class="change-system-content select-none" @click.stop>
+        <div class="py-2 pl-4 text-sm font-bold text-(--text-primary)">
+          产品列表
+        </div>
+        <div
+          class="system-item"
+          v-for="item in systemList"
+          :key="item.id"
+          @click="changeSystem(item)"
+        >
+          <div class="system-item-content">
+            <div v-html="item.svg" class="system-icon"></div>
+            <div class="system-info">
+              <div
+                class="overflow-hidden text-sm leading-[1.4] font-medium text-ellipsis whitespace-nowrap text-(--text-primary)"
+              >
+                {{ item.name }}
+              </div>
+              <div
+                class="overflow-hidden text-xs leading-[1.3] text-ellipsis whitespace-nowrap text-(--text-regular)"
+              >
+                {{ item.description }}
+              </div>
+            </div>
+          </div>
+          <div class="system-actions">
+            <span class="chevron">›</span>
+          </div>
+        </div>
       </div>
-    </Dialog>
+      <template #reference>
+        <div class="logo-content">
+          <div
+            v-if="system?.svg"
+            v-html="system.svg"
+            class="current-system-logo"
+          ></div>
+          <div
+            class="system-name"
+            :class="{
+              'hidden-name': !isExpand && !appStore.isMobile,
+              'visible-name': isExpand || appStore.isMobile,
+            }"
+          >
+            {{ system?.name }}
+          </div>
+        </div>
+      </template>
+    </Popover>
   </div>
 </template>
 
 <script lang="ts" setup>
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted } from 'vue'
 
 import { getToken } from '@monorepo/auth'
-import { Dialog } from '@monorepo/ui'
+import { Popover } from '@monorepo/ui'
 
 import { assignListApi, SystemVo } from '../../../api/sat-basic/System'
 import { useAppStore } from '../../../store'
@@ -59,6 +78,9 @@ defineProps({
 })
 const appStore = useAppStore()
 
+/**
+ * 获取系统列表
+ */
 const getSystemList = async () => {
   const { status, info } = await assignListApi()
   if (status) {
@@ -80,22 +102,25 @@ const system = computed(
   () => appStore.systemList.find((item) => item.id === appStore.systemId)!
 )
 
-const visible = ref(false)
-
+/**
+ * 切换系统
+ * @param app - 系统信息对象
+ */
 const changeSystem = async (app: SystemVo) => {
+  // 如果点击的是当前系统，不处理
   if (app.id === appStore.systemId) {
-    visible.value = false
     return
   }
+
   const systemUrl = app.url
   const systemId = app.id as string
   const token = getToken()!
-  if (import.meta.env.DEV) {
-    console.log(app.sysCode, 'app.sysCode')
 
-    let href = ''
+  let href = ''
+
+  if (import.meta.env.DEV) {
+    // 开发环境：根据系统代码跳转到不同的子应用
     if (app.sysCode === 'space-cloud-office-platform') {
-      // href = `http://localhost:5173/sf-oa/#/?token=${encodeURIComponent(token)}&systemId=${systemId}`
       href = `${import.meta.env.VITE_OA_URL}/sf-oa/#/?token=${encodeURIComponent(token)}&systemId=${systemId}`
     } else if (app.sysCode === 'insight') {
       href = `${import.meta.env.VITE_INSIGHT_URL}/sf-insight/#/?token=${encodeURIComponent(token)}&systemId=${systemId}`
@@ -108,14 +133,14 @@ const changeSystem = async (app: SystemVo) => {
     } else if (app.sysCode === 'biz-ops') {
       href = `${import.meta.env.VITE_BIZ_OPS_URL}/biz-ops/#/?token=${encodeURIComponent(token)}&systemId=${systemId}`
     }
-    window.location.href = href
-    console.log(href, 'href')
   } else {
-    window.location.href =
+    // 生产环境：使用系统配置的 URL
+    href =
       window.location.origin +
       `${systemUrl}/#/?token=${encodeURIComponent(token)}&systemId=${systemId}`
   }
-  visible.value = false
+
+  window.location.href = href
 }
 </script>
 <style lang="scss" scoped>
@@ -153,27 +178,82 @@ const changeSystem = async (app: SystemVo) => {
   }
 }
 
-.change-ststem {
-  color: var(--text-regular);
+.change-system-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-width: 260px;
 }
 
 .system-item {
   display: flex;
-  height: 48px;
-  cursor: pointer;
   align-items: center;
-  gap: 12px;
+  justify-content: space-between;
+  cursor: pointer;
   border-radius: 6px;
-  padding: 0 8px;
-  transition: all 0.3s;
+  padding: 8px 16px;
+  margin: 2px 0;
+  transition: all 0.3s ease;
 
   &:hover {
     background: var(--fill-light);
   }
+
+  &.active {
+    background: var(--fill-light);
+    border: 1px solid var(--border-dark);
+  }
 }
 
-.system-item-name {
-  color: var(--text-primary);
+.system-item-content {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex: 1;
+  min-width: 0;
+}
+
+.system-icon {
+  --icon-size: 32px;
+
+  flex-shrink: 0;
+  width: var(--icon-size);
+  height: var(--icon-size);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  :deep(svg) {
+    width: var(--icon-size) !important;
+    height: var(--icon-size) !important;
+  }
+}
+
+.system-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+
+.system-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  margin-left: 12px;
+}
+
+.pointer-icon {
+  font-size: 16px;
+  opacity: 0.6;
+}
+
+.chevron {
+  font-size: 16px;
+  color: var(--text-regular);
+  opacity: 0.5;
 }
 
 :deep(.current-system-logo) {
@@ -185,32 +265,9 @@ const changeSystem = async (app: SystemVo) => {
 </style>
 
 <style lang="scss">
-.change-system-by-logo-dialog-mask {
-  .el-dialog {
-    padding: 12px 24px !important;
-    margin-top: 16px !important;
-    margin-left: 64px !important;
-    border: none !important;
-
-    .el-dialog__header {
-      display: none !important;
-    }
-
-    .el-dialog__body {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      padding: 0;
-
-      .system-logo svg {
-        width: 28px;
-        height: 28px;
-      }
-    }
-
-    .el-dialog__footer {
-      display: none;
-    }
-  }
+.change-system-by-logo-popover {
+  padding: 8px !important;
+  border: none !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15) !important;
 }
 </style>
