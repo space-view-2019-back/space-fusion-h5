@@ -40,6 +40,7 @@ export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
     resolve: {
       alias: {
         '@': pathSrc,
+        '@quality': pathSrc,
         '@monorepo/auth': resolve(__dirname, '../../packages/auth'),
         '@monorepo/utils': resolve(__dirname, '../../utils'),
         '@monorepo/ui': resolve(__dirname, '../../packages/ui'),
@@ -47,7 +48,6 @@ export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
         '@monorepo/svgIcon': resolve(__dirname, '../../packages/svgIcon'),
         '@oa': resolve(__dirname, '../oa/src'),
         '@common': resolve(__dirname, '../common'),
-        '@quality-confirm': resolve(__dirname, 'src'),
         '@planManage': resolve(__dirname, '../planManage/src'),
         '@workFlow': resolve(__dirname, '../workFlow/src'),
         '@satManager': resolve(__dirname, '../satManager/src'),

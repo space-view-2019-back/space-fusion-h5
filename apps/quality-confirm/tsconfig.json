@@ -28,6 +28,7 @@
       "@common/*": ["../common/*"],
       "@planManage/*": ["../planManage/src/*"],
       "@workFlow/*": ["../workFlow/src/*"],
+      "@quality/*": ["./src/*"],
       "@satManager/*": ["../satManager/src/*"],
       "@bizOps/*": ["../bizOps/src/*"]
     },

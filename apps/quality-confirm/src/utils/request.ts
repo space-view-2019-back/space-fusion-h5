@@ -18,6 +18,7 @@ const baseURL =
   import.meta.env.PROD && isIPAddress()
     ? import.meta.env.VITE_APP_API_SM_URL
     : import.meta.env.VITE_APP_API_URL
+
 const service: AxiosInstance = axios.create({
   baseURL: baseURL,
   timeout: 50000,
