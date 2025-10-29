@@ -363,7 +363,7 @@ import type {
   FrontendControlType,
 } from '../../../../types/low-code'
 import { FRONTEND_TO_BACKEND_TYPE_MAP } from '../../../../types/low-code'
-import eventbus from '../../../utils/eventbus'
+import eventbus from '../../../../utils/eventbus'
 import {
   CheckboxConfig,
   DatePickerConfig,
