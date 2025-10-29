@@ -33,8 +33,11 @@ const currentItem = ref({
 
 /**
  * 更新当前选中的菜单项
+ * @param pName 父级菜单名称
+ * @param name 子级菜单名称
  */
 const updateCurrentItem = (pName: string, name: string) => {
+  // 更新当前选中项的父级菜单名和子级菜单名
   currentItem.value = { pName, name }
 }
 
@@ -42,10 +45,13 @@ const updateCurrentItem = (pName: string, name: string) => {
  * 查找并设置当前选中的菜单项
  */
 const findAndUpdateCurrentItem = () => {
+  // 获取当前路由名称
   const routeName = route.name
+  // 遍历菜单列表，查找与当前路由匹配的菜单项
   menu.value.some((parent) => {
     return parent.resources?.some((child: Resource) => {
       if (child.name === routeName) {
+        // 找到匹配项后，更新当前选中项并展开父级菜单
         updateCurrentItem(parent.name, child.name)
         parent.collapse = false
         return true
@@ -68,25 +74,33 @@ watch(
 
 /**
  * 点击一级菜单, 只折叠或展开
+ * @param data 菜单项数据
  */
 const handleCollapse = (data: AuthMenuItem) => {
+  // 切换菜单项的折叠/展开状态
   data.collapse = !data.collapse
 }
 
+/**
+ * 计算属性：过滤和转换菜单列表
+ * 根据系统类型和身份类型过滤菜单，并对低代码平台特殊处理
+ */
 const menu = computed(() =>
   appStore.menus
     .filter((item) => {
+      // 如果是系统身份类型菜单，只要有资源就显示
       if (item.systemIdentityType) {
         return item.resources.length
       }
 
+      // 普通菜单：需要匹配系统类型且有非公开的资源
       return (
         item.systemType === route.meta?.systemType &&
         item.resources.find((e: Resource) => !e.pubFlag)
       )
     })
     .map((item) => {
-      // 兼容 - 低代码平台中只有一个页面展示页面名称
+      // 兼容 - 低代码平台中只有一个页面时，显示页面名称而不是父级名称
       if (item.systemIdentityType) {
         if (item.resources.length == 1) {
           item.name = item.resources[0].name
@@ -97,18 +111,28 @@ const menu = computed(() =>
     })
 )
 
+/**
+ * 设置当前选中的菜单项，并可选择是否跳转路由
+ * @param parent 父级菜单项
+ * @param child 子级菜单项
+ * @param isJump 是否执行路由跳转
+ */
 const setCurrent = (parent: AuthMenuItem, child: Resource, isJump: boolean) => {
+  // 更新当前选中的菜单项
   updateCurrentItem(parent.name, child?.name || '')
 
+  // 如果需要跳转路由
   if (isJump) {
     let path = child.path
-    // 处理动态路由参数
+    // 处理动态路由参数，移除参数部分只保留基础路径
     if (path.includes(':')) {
       path = path.split('/:')[0]
     }
+    // 执行路由跳转
     router.push({
       path: path,
     })
+    // 如果是移动端，跳转后隐藏侧边栏
     if (isMobile.value) {
       appStore.sideBarVisible = false
     }
@@ -208,6 +232,7 @@ const setCurrent = (parent: AuthMenuItem, child: Resource, isJump: boolean) => {
     </div>
   </div>
 </template>
+
 <style lang="scss" scoped>
 .panel-menu {
   display: flex;
@@ -239,6 +264,11 @@ const setCurrent = (parent: AuthMenuItem, child: Resource, isJump: boolean) => {
 
     &:hover {
       background-color: var(--primary-color-9);
+
+      // 鼠标悬浮时，图标放大1.2倍
+      :deep(.svg-icon-container) {
+        transform: scale(1.2);
+      }
     }
 
     .module-name {
@@ -284,6 +314,8 @@ const setCurrent = (parent: AuthMenuItem, child: Resource, isJump: boolean) => {
     width: 42px;
     height: 42px;
     // overflow: hidden;
+    // 添加过渡动画效果
+    transition: transform 0.3s ease;
     svg {
       width: 42px;
       height: 42px;
