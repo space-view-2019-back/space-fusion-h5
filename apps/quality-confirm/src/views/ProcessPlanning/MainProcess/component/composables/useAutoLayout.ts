@@ -24,15 +24,15 @@ export function useAutoLayout() {
 
     // 1. 基于连接关系进行拓扑排序
     const nodeMap = new Map<string, Node>()
-    nodes.forEach((node) => nodeMap.set(node.id, node))
+    nodes.forEach((node) => nodeMap.set(node.onlyId, node))
 
     // 构建邻接表和入度表
     const adjacencyList = new Map<string, string[]>()
     const inDegree = new Map<string, number>()
 
     nodes.forEach((node) => {
-      adjacencyList.set(node.id, [])
-      inDegree.set(node.id, 0)
+      adjacencyList.set(node.onlyId, [])
+      inDegree.set(node.onlyId, 0)
     })
 
     connections.forEach((conn) => {
@@ -75,9 +75,9 @@ export function useAutoLayout() {
 
     // 如果有节点没有被访问到（存在环），按ID顺序添加剩余节点
     if (sortedNodes.length < nodes.length) {
-      const visitedIds = new Set(sortedNodes.map((n) => n.id))
+      const visitedIds = new Set(sortedNodes.map((n) => n.onlyId))
       nodes.forEach((node) => {
-        if (!visitedIds.has(node.id)) {
+        if (!visitedIds.has(node.onlyId)) {
           sortedNodes.push(node)
         }
       })

@@ -1,7 +1,7 @@
 <template>
   <div class="process-flow-container">
     <!-- 左侧工具栏 -->
-    <!-- <Toolbar /> -->
+    <Toolbar :processPlanDefinition="processPlanDefinition" />
 
     <!-- 主画布区域 -->
     <div
@@ -33,17 +33,17 @@
         <!-- 节点层 -->
         <ProcessNode
           v-for="(node, index) in nodes"
-          :key="node.id"
+          :key="node.onlyId"
           :node="node"
           :index="index"
-          :is-dragging="node.id === draggingNodeId"
-          :is-selected="selectedNode?.id === node.id"
-          :show-actions="hoveredNodeId === node.id"
+          :is-dragging="node.onlyId === draggingNodeId"
+          :is-selected="selectedNode?.onlyId === node.onlyId"
+          :show-actions="hoveredNodeId === node.onlyId"
           :is-disabled="!canNodeBeCompleted(node)"
           :is-sequential-mode="isSequentialMode"
           @mousedown="handleNodeMouseDown($event, node)"
           @click="handleNodeClick(node)"
-          @mouseenter="hoveredNodeId = node.id"
+          @mouseenter="hoveredNodeId = node.onlyId"
           @mouseleave="hoveredNodeId = null"
           @add-node="showAddNodeMenu(node, index)"
           @delete-node="confirmDeleteNode(node)"
@@ -98,7 +98,7 @@
     <!-- 全局工具栏 -->
     <div class="global-toolbar">
       <!-- 完成模式切换 -->
-      <div class="toolbar-item">
+      <!-- <div class="toolbar-item">
         <label class="mode-switch">
           <span class="mode-label">连续完成模式</span>
           <el-switch
@@ -117,9 +117,7 @@
             <QuestionFilled />
           </el-icon>
         </el-tooltip>
-      </div>
-
-      <div class="toolbar-divider"></div>
+      </div> -->
 
       <button
         @click="handleAutoArrange"
@@ -136,57 +134,125 @@
         </svg>
         <span>一键整理</span>
       </button>
+
+      <button
+        @click="handleSave"
+        class="toolbar-btn save-btn"
+        title="保存流程设计"
+      >
+        <svg viewBox="0 0 24 24" fill="none">
+          <path
+            d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <polyline
+            points="17 21 17 13 7 13 7 21"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <polyline
+            points="7 3 7 8 15 8"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+        <span>保存</span>
+      </button>
     </div>
 
     <!-- 属性面板 -->
     <div v-if="selectedNode" class="property-panel">
       <div class="panel-header">
         <span>节点属性</span>
-        <button @click="selectedNode = null" class="close-btn">×</button>
+        <span class="panel-close cursor-pointer" @click="selectedNode = null">
+          x
+        </span>
       </div>
       <div class="panel-content">
         <div class="form-item">
-          <label>节点ID:</label>
-          <input v-model="selectedNode.id" disabled />
-        </div>
-        <div class="form-item">
           <label>节点名称:</label>
-          <input v-model="selectedNode.label" @input="updateNode" />
-        </div>
-        <div class="form-item" v-if="selectedNode.type === 'process'">
-          <label>子标签:</label>
-          <input v-model="selectedNode.subLabel" @input="updateNode" />
-        </div>
-        <div class="form-item" v-if="selectedNode.type === 'process'">
-          <label>完成状态:</label>
-          <label class="switch">
-            <input
-              type="checkbox"
-              v-model="selectedNode.completed"
-              @change="updateNode"
-            />
-            <span class="slider"></span>
-          </label>
-        </div>
-        <div class="form-item">
-          <label>表单数量:</label>
-          <input
-            type="number"
-            v-model.number="selectedNode.formCount"
+          <Input
+            v-model="selectedNode.label"
             @input="updateNode"
-            min="0"
+            placeholder="请输入节点名称"
           />
         </div>
+
+        <div class="form-item">
+          <label>节点编码:</label>
+          <Input v-model="selectedNode.code" placeholder="请输入节点编码" />
+        </div>
+
+        <div class="form-item">
+          <label>表单列表:</label>
+
+          <div class="form-list">
+            <div
+              v-for="item in selectedNode.processPlanNodeJoinList"
+              :key="item.targetFormId"
+              class="form-list-item"
+            >
+              <span class="form-name">
+                {{ getAutoFormName(item.targetFormId) }}
+              </span>
+              <span class="form-remove" @click="removeForm(item.targetFormId)">
+                ×
+              </span>
+            </div>
+
+            <div
+              v-if="
+                !selectedNode.processPlanNodeJoinList ||
+                selectedNode.processPlanNodeJoinList.length === 0
+              "
+              class="form-list-empty"
+            >
+              暂无关联表单
+            </div>
+          </div>
+
+          <Button
+            type="primary"
+            size="small"
+            class="add-form-btn"
+            @click="selectFormDialogVisible = true"
+          >
+            添加表单
+          </Button>
+        </div>
+
         <div class="form-actions">
-          <button @click="deleteNode" class="btn-danger">删除节点</button>
+          <Button @click="deleteNode" type="danger" size="small">
+            删除节点
+          </Button>
+          <Button type="primary" size="small" @click="saveNode">
+            保存节点
+          </Button>
         </div>
       </div>
     </div>
+
+    <!-- 选择表单弹窗 -->
+    <SelectFormDialog
+      v-model:visible="selectFormDialogVisible"
+      :selectedNode="selectedNode"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
+import lowCodeAPI from '@common/api/low-code'
 import { QuestionFilled } from '@element-plus/icons-vue'
+import { createProcessPlanVersionApi } from '@quality/api/process'
+import { useAppStore } from '@quality/store'
+import { useProcessPlanningStore } from '@quality/store/modules/ProcessPlanning'
 import eventbus from '@quality/utils/eventbus'
 import { useElementSize } from '@vueuse/core'
 import { debounce } from 'lodash-es'
@@ -195,11 +261,15 @@ import { computed, onMounted, ref, watch } from 'vue'
 
 import { ElMessage } from 'element-plus'
 
+import { SvgIcon } from '@monorepo/svgIcon'
+import { Button, Input } from '@monorepo/ui'
+
 import { useAutoLayout } from './component/composables/useAutoLayout'
 import { useConnection } from './component/composables/useConnection'
 import { useNodeDrag } from './component/composables/useNodeDrag'
 import ConnectionLayer from './component/ConnectionLayer.vue'
 import ProcessNode from './component/ProcessNode.vue'
+import SelectFormDialog from './component/SelectFormDialog.vue'
 import Toolbar from './component/Toolbar.vue'
 import type { Connection, Node } from './component/types'
 import type { ProcessPlan } from './component/types'
@@ -207,6 +277,17 @@ import {
   getInitialMockData,
   transformProcessPlanToFrontend,
 } from './hooks/index'
+
+interface Props {
+  processPlanDefinition: any
+}
+
+const props = withDefaults(defineProps<Props>(), {
+  processPlanDefinition: () => ({}),
+})
+
+const appStore = useAppStore()
+const ProcessPlanning = useProcessPlanningStore()
 
 // 画布引用
 const canvasRef = ref<HTMLElement>()
@@ -231,9 +312,6 @@ watch(
       (width.value - startX - startY) /
         (nodeWidth + (horizontalGap - nodeWidth))
     )
-
-    console.log(nodesPerRow.value, 'nodesPerRow.value')
-
     handleAutoArrange()
   }, 100),
   {
@@ -261,6 +339,9 @@ const isSequentialMode = ref(false)
 eventbus.$on('sequentialModeChange', (value: boolean) => {
   isSequentialMode.value = value
 })
+
+// 选择表单弹窗
+const selectFormDialogVisible = ref(false)
 
 // 添加节点菜单相关
 const addNodeMenuVisible = ref(false)
@@ -322,6 +403,20 @@ const initSampleData = () => {
         name: '开始',
         processPlanNodeJoinList: [], // 绑定的表单项列表（开始节点通常没有关联表单）
       },
+      // 流程节点 1
+      {
+        sequence: 1,
+        code: 'Q001',
+        name: '项目计划编辑（查看加注前区）',
+        processPlanNodeJoinList: [], // 该节点绑定的表单项目列表（示例中为空）
+      },
+      // 结束节点
+      {
+        sequence: 2,
+        code: 'END', // 特殊标识：结束节点
+        name: '结束',
+        processPlanNodeJoinList: [], // 结束节点没有后续连接
+      },
     ],
   })
   nodes.value = mockData.nodes
@@ -343,7 +438,7 @@ const handleDrop = (event: DragEvent) => {
   const y = event.clientY - rect.top - 40
 
   const newNode: Node = {
-    id: `Q${nodeIdCounter++}`,
+    onlyId: `Q${nodeIdCounter++}`,
     type: nodeType as 'start' | 'process' | 'end',
     label:
       nodeType === 'start'
@@ -356,6 +451,7 @@ const handleDrop = (event: DragEvent) => {
     y,
     completed: false,
     formCount: nodeType === 'process' ? 1 : 0,
+    processPlanNodeJoinList: [],
   }
 
   nodes.value.push(newNode)
@@ -391,8 +487,10 @@ const handleCanvasMouseDown = () => {
 }
 
 const handleNodeClick = (node: Node) => {
-  selectedNode.value = node
-  selectedConnection.value = null
+  if (node.type != 'start' && node.type != 'end') {
+    selectedNode.value = node
+    selectedConnection.value = null
+  }
 }
 
 const handleConnectionStart = (event: MouseEvent, node: Node) => {
@@ -419,6 +517,70 @@ const handleAutoArrange = () => {
   canvasInnerStyle.value = {
     minWidth: `${width}px`,
     minHeight: `${height}px`,
+  }
+}
+
+const checkProcessPlanNodeJoinList = (nodes: any[]) => {
+  const errorList: any[] = []
+  //  检查processPlanNodeJoinList中是否存在targetFormId为空的数据
+  nodes
+    .filter((i) => i.type !== 'start' && i.type !== 'end')
+    .forEach((i) => {
+      if (!i.processPlanNodeJoinList.length) {
+        errorList.push(i)
+      }
+    })
+  return errorList
+}
+
+/**
+ * 保存流程设计
+ */
+const handleSave = async () => {
+  try {
+    // TODO: 这里添加保存逻辑，例如调用API保存流程数据
+    const processData = {
+      nodes: nodes.value,
+      connections: connections.value,
+      isSequentialMode: isSequentialMode.value,
+    }
+
+    const errorList = checkProcessPlanNodeJoinList(processData.nodes)
+    if (errorList.length > 0) {
+      errorList.forEach((i) => {
+        ElMessage.warning(`节点${i.label}请添加表单`)
+      })
+      return
+    }
+
+    const { status, info } = await createProcessPlanVersionApi({
+      processPlanDefinitionId: props.processPlanDefinition.id,
+      // @ts-ignore
+      processPlanNodeList: processData.nodes
+        .filter((i) => i.type !== 'start' && i.type !== 'end')
+        .map((i) => {
+          const data = {
+            sequence: i.sequence,
+            name: i.label,
+            code: i.code,
+            processPlanNodeJoinList: i.processPlanNodeJoinList,
+          }
+
+          // @ts-ignore
+          if (i.id) {
+            // @ts-ignore
+            data.id = i.id
+          }
+
+          return data
+        }),
+      published: false,
+    })
+
+    ElMessage.success('保存成功')
+  } catch (error) {
+    console.error('保存失败:', error)
+    ElMessage.error('保存失败，请重试')
   }
 }
 
@@ -458,7 +620,7 @@ const canNodeBeCompleted = (node: Node): boolean => {
 
     // 检查所有前置节点
     return incomingConnections.some((conn) => {
-      const sourceNode = nodes.value.find((n) => n.id === conn.from)
+      const sourceNode = nodes.value.find((n) => n.onlyId === conn.from)
       if (!sourceNode) {
         return false
       }
@@ -469,12 +631,12 @@ const canNodeBeCompleted = (node: Node): boolean => {
       }
 
       // 递归检查前置节点的祖先
-      return hasUncompletedAncestor(sourceNode.id)
+      return hasUncompletedAncestor(sourceNode.onlyId)
     })
   }
 
   // 如果有未完成的祖先，应该被禁用
-  return !hasUncompletedAncestor(node.id)
+  return !hasUncompletedAncestor(node.onlyId)
 }
 
 /**
@@ -504,20 +666,20 @@ const reviewDependentNodes = (uncompletedNodeId: string) => {
       if (node.completed) {
         // 获取该节点的所有前置连接
         const incomingConnections = connections.value.filter(
-          (conn: Connection) => conn.to === node.id
+          (conn: Connection) => conn.to === node.onlyId
         )
 
         // 检查前置节点中是否有未完成的
         const hasDependencyOnUncompleted = incomingConnections.some(
           (conn: Connection) => {
-            const sourceNode = nodes.value.find((n) => n.id === conn.from)
+            const sourceNode = nodes.value.find((n) => n.onlyId === conn.from)
             return sourceNode && !sourceNode.completed
           }
         )
 
         if (hasDependencyOnUncompleted) {
           console.log(
-            `🔄 取消节点 ${node.label}(${node.id}) 的完成状态 (依赖的前置节点未完成)`
+            `🔄 取消节点 ${node.label}(${node.onlyId}) 的完成状态 (依赖的前置节点未完成)`
           )
           node.completed = false
           hasChanges = true
@@ -541,7 +703,7 @@ const updateNode = () => {
   if (!selectedNode.value) return
 
   const previousCompletedState = nodes.value.find(
-    (n) => n.id === selectedNode.value?.id
+    (n) => n.onlyId === selectedNode.value?.onlyId
   )?.completed
 
   // 如果是在更新完成状态，需要验证是否允许
@@ -566,7 +728,7 @@ const updateNode = () => {
   ) {
     console.log('🚀 触发依赖审查: 节点从完成变为未完成')
     // 审查依赖该节点的所有后续节点，自动取消它们的完成状态
-    reviewDependentNodes(selectedNode.value.id)
+    reviewDependentNodes(selectedNode.value.onlyId)
   }
 
   nodes.value = [...nodes.value]
@@ -578,7 +740,7 @@ const updateNode = () => {
 const deleteNode = () => {
   if (!selectedNode.value) return
 
-  const nodeId = selectedNode.value.id
+  const nodeId = selectedNode.value.onlyId
 
   // 找到指向该节点的所有连接（入边）
   const incomingConnections = connections.value.filter((c) => c.to === nodeId)
@@ -586,7 +748,7 @@ const deleteNode = () => {
   const outgoingConnections = connections.value.filter((c) => c.from === nodeId)
 
   // 删除节点
-  nodes.value = nodes.value.filter((n) => n.id !== nodeId)
+  nodes.value = nodes.value.filter((n) => n.onlyId !== nodeId)
 
   // 删除与该节点相关的所有连接
   connections.value = connections.value.filter(
@@ -644,14 +806,14 @@ const addNodeAfter = (type: 'process' | 'end') => {
 
   const sourceNode = targetNodeForAdd.value
   const outgoingConnections = connections.value.filter(
-    (conn) => conn.from === sourceNode.id
+    (conn) => conn.from === sourceNode.onlyId
   )
 
   nodeIdCounter++
   const newNodeId = type === 'end' ? 'end' : `Q${nodeIdCounter}`
 
   const newNode: Node = {
-    id: newNodeId,
+    onlyId: newNodeId,
     type,
     label: type === 'end' ? '结束' : '新流程节点',
     subLabel: type === 'process' ? '(待配置)' : undefined,
@@ -659,6 +821,7 @@ const addNodeAfter = (type: 'process' | 'end') => {
     y: sourceNode.y,
     completed: false,
     formCount: type === 'process' ? 1 : 0,
+    processPlanNodeJoinList: [],
   }
 
   nodes.value.push(newNode)
@@ -668,7 +831,7 @@ const addNodeAfter = (type: 'process' | 'end') => {
   })
 
   connections.value.push({
-    from: sourceNode.id,
+    from: sourceNode.onlyId,
     to: newNodeId,
     active: true,
   })
@@ -679,11 +842,71 @@ const addNodeAfter = (type: 'process' | 'end') => {
   handleAutoArrange()
 }
 
+// 获取动态表单数据
+const getAutoFormList = async () => {
+  try {
+    const res = await lowCodeAPI.getFormList({
+      systemId: appStore.systemId,
+    })
+    ProcessPlanning.setAutoFormList(res.info.records)
+  } catch (error) {
+    console.error(error)
+  }
+}
+
+const getAutoFormName = (targetFormId: string) => {
+  return (
+    ProcessPlanning.autoFormList.find((item) => item.id === targetFormId)
+      ?.formName || '-'
+  )
+}
+
+/**
+ * 移除表单
+ */
+const removeForm = (targetFormId: string) => {
+  if (!selectedNode.value) return
+
+  selectedNode.value.processPlanNodeJoinList =
+    selectedNode.value.processPlanNodeJoinList?.filter(
+      (item) => item.targetFormId !== targetFormId
+    ) || []
+}
+
+/**
+ * 保存节点
+ */
+const saveNode = () => {
+  if (!selectedNode.value) return
+
+  // 验证必填项
+  if (!selectedNode.value.label || !selectedNode.value.label.trim()) {
+    ElMessage.warning('请输入节点名称')
+    return
+  }
+
+  if (!selectedNode.value.code) {
+    ElMessage.warning('请输入节点编码')
+    return
+  }
+
+  if (selectedNode.value.processPlanNodeJoinList.length === 0) {
+    ElMessage.warning('请添加表单')
+    return
+  }
+
+  ElMessage.success('节点保存成功')
+  selectedNode.value = null
+  updateNode()
+}
+
 onMounted(() => {
   // 初始化数据
   initSampleData()
   // 自动整理布局
   handleAutoArrange()
+  // 获取动态表单数据
+  getAutoFormList()
 })
 </script>
 
@@ -868,63 +1091,79 @@ onMounted(() => {
     &:active {
       transform: translateY(-1px) scale(1.02);
     }
+
+    &.save-btn {
+      background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+      box-shadow: 0 8px 20px rgba(17, 153, 142, 0.4);
+
+      &:hover {
+        box-shadow: 0 12px 28px rgba(17, 153, 142, 0.5);
+      }
+    }
   }
 }
 
 /* 属性面板 */
 .property-panel {
   position: fixed;
-  top: 20px;
-  right: 20px;
-  width: 300px;
+  top: 10px;
+  right: 10px;
+  width: 350px;
   background: var(--fill-base);
-  border-radius: 16px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
   z-index: 100;
   animation: slideInRight 0.3s ease;
+  overflow: hidden;
 
   .panel-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 20px;
-    border-bottom: 1px solid var(--fill-dark);
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border-dark);
+    background: var(--fill-base);
 
     span {
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 600;
       color: var(--text-primary);
     }
 
-    .close-btn {
-      width: 28px;
-      height: 28px;
-      border: none;
-      background: var(--fill-dark);
-      border-radius: 50%;
+    .panel-close {
       font-size: 20px;
-      color: var(--text-placeholder);
-      cursor: pointer;
-      transition: all 0.3s ease;
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 4px;
+      transition: all 0.2s ease;
 
       &:hover {
-        background: var(--error-color);
-        color: white;
+        color: var(--error-color);
+        background: rgba(255, 77, 79, 0.1);
       }
     }
   }
 
   .panel-content {
     padding: 20px;
+    max-height: calc(100vh - 100px);
+    overflow-y: auto;
 
     .form-item {
-      margin-bottom: 16px;
+      margin-bottom: 20px;
+
+      &:last-of-type {
+        margin-bottom: 0;
+      }
 
       label {
         display: block;
         font-size: 13px;
         font-weight: 500;
-        color: var(--text-placeholder);
+        color: var(--text-primary);
         margin-bottom: 8px;
       }
 
@@ -933,9 +1172,15 @@ onMounted(() => {
         width: 100%;
         padding: 10px 12px;
         border: 1px solid var(--fill-dark);
-        border-radius: 8px;
+        border-radius: 6px;
         font-size: 13px;
+        background: var(--fill-base);
+        color: var(--text-primary);
         transition: all 0.3s ease;
+
+        &::placeholder {
+          color: var(--text-placeholder);
+        }
 
         &:focus {
           outline: none;
@@ -947,6 +1192,73 @@ onMounted(() => {
           background: var(--fill-dark);
           color: #999;
         }
+      }
+
+      .form-list {
+        margin-bottom: 12px;
+        max-height: 200px;
+        overflow-y: auto;
+
+        .form-list-item {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          padding: 10px 12px;
+          background: var(--fill-light);
+          border: 1px solid var(--fill-dark);
+          border-radius: 6px;
+          margin-bottom: 8px;
+          transition: all 0.2s ease;
+
+          &:hover {
+            background: var(--fill-dark);
+            border-color: var(--primary-color);
+          }
+
+          .form-name {
+            flex: 1;
+            font-size: 13px;
+            color: var(--text-primary);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+          }
+
+          .form-remove {
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            color: var(--text-placeholder);
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+            margin-left: 8px;
+
+            &:hover {
+              color: var(--error-color);
+              background: rgba(255, 77, 79, 0.1);
+            }
+          }
+        }
+
+        .form-list-empty {
+          padding: 20px;
+          text-align: center;
+          font-size: 13px;
+          color: var(--text-placeholder);
+          background: var(--fill-light);
+          border: 1px dashed var(--fill-dark);
+          border-radius: 6px;
+        }
+      }
+
+      .add-form-btn {
+        width: 100%;
+        margin-top: 8px;
       }
 
       .switch {
@@ -997,23 +1309,13 @@ onMounted(() => {
 
     .form-actions {
       margin-top: 24px;
+      padding-top: 20px;
+      border-top: 1px solid var(--fill-dark);
+      display: flex;
+      gap: 12px;
 
-      .btn-danger {
-        width: 100%;
-        padding: 10px;
-        background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
-        color: white;
-        border: none;
-        border-radius: 8px;
-        font-size: 14px;
-        font-weight: 600;
-        cursor: pointer;
-        transition: all 0.3s ease;
-
-        &:hover {
-          transform: translateY(-2px);
-          box-shadow: 0 4px 12px rgba(255, 107, 107, 0.4);
-        }
+      :deep(.el-button) {
+        flex: 1;
       }
     }
   }

@@ -2,23 +2,23 @@ import type { Connection, Node, ProcessPlan } from '../component/types'
 
 /**
  * 模拟后端返回的流程计划数据
- * 
+ *
  * 功能说明：
  * 1. 模拟从后端接口获取的流程计划完整数据结构
  * 2. 包含流程计划的基本信息（id、name、loginId）和节点列表
  * 3. 每个节点包含：id（节点ID）、sequence（序号）、code（编码）、name（名称）、processPlanNodeJoinList（绑定的表单项）
- * 
+ *
  * 数据特点：
  * 1. 节点按 sequence 字段从 0 开始依次递增排序
  * 2. 节点的连接关系由 sequence 顺序自动确定（sequence 0 → 1 → 2 → 3...），形成线性流程
  * 3. processPlanNodeJoinList 字段存储的是该节点绑定的表单项目，不是节点之间的连接关系
  * 4. 第一个节点 code 为 'START'，最后一个节点 code 为 'END'
  * 5. 中间的流程节点 code 为 'Q001' 到 'Q035'，共 35 个业务流程节点
- * 
+ *
  * 使用场景：
  * - 在开发和测试阶段，作为模拟数据使用
  * - 实际生产环境中，应替换为真实的后端 API 调用
- * 
+ *
  * @returns {ProcessPlan} 返回符合 ProcessPlan 类型定义的流程计划数据对象
  */
 export function getMockProcessPlanData(): ProcessPlan {
@@ -333,28 +333,28 @@ export function getMockProcessPlanData(): ProcessPlan {
 
 /**
  * 将后端数据转换为前端可用的节点和连接线数据
- * 
+ *
  * 功能说明：
  * 1. 接收后端返回的 ProcessPlan 数据结构
  * 2. 将后端的节点数据转换为前端流程图所需的 Node 数组
  * 3. 根据节点的 sequence 顺序自动生成连接线 Connection 数组（按序号依次连接）
  * 4. 自动计算每个节点在画布上的位置（网格布局）
- * 
+ *
  * 转换逻辑：
  * 1. 节点ID映射：后端ID（数字）转换为前端ID（字符串 "node_${id}"）
  * 2. 节点类型识别：根据 code 字段判断是开始节点、流程节点还是结束节点
  * 3. 位置计算：按网格布局自动分配节点坐标（每行8个节点）
  * 4. 连接线生成：根据 sequence 顺序自动连接（seq 0 → 1 → 2 → 3...），形成线性流程
- * 
+ *
  * 布局规则：
  * - 开始节点：位于左上角 (260, 50)
  * - 流程节点：按序排列，每行8个，水平间距150px，垂直间距130px
  * - 结束节点：紧跟最后一个流程节点
- * 
+ *
  * 重要说明：
  * - processPlanNodeJoinList 字段存储的是节点绑定的表单项目，不用于生成连接线
  * - 连接线完全根据 sequence 顺序自动生成，无需额外配置
- * 
+ *
  * @param {ProcessPlan} processPlan - 后端流程计划数据，包含节点列表
  * @returns {Object} 返回包含三个属性的对象：
  *   - nodes: Node[] - 前端节点数组，包含节点位置、类型、状态等信息
@@ -427,7 +427,7 @@ export function transformProcessPlanToFrontend(processPlan: ProcessPlan): {
 
     // 创建前端节点对象并添加到节点数组
     nodes.push({
-      id: frontendId, // 前端节点ID
+      onlyId: frontendId, // 前端节点ID
       backendId: backendNode.id, // 保留后端ID，用于与后端交互
       type: nodeType, // 节点类型：start/process/end
       label: backendNode.name, // 节点显示名称
@@ -438,9 +438,11 @@ export function transformProcessPlanToFrontend(processPlan: ProcessPlan): {
       x, // 节点X坐标
       y, // 节点Y坐标
       completed: nodeType === 'start' || nodeType === 'process', // 节点完成状态（开始和流程节点默认已完成）
-      formCount: nodeType === 'process' ? 1 : 0, // 流程节点关联的表单数量
+      formCount:
+        nodeType === 'process' ? backendNode.processPlanNodeJoinList.length : 0, // 流程节点关联的表单数量
       sequence: backendNode.sequence, // 保留序号，用于排序和显示
       code: backendNode.code, // 保留编码，用于业务逻辑判断
+      processPlanNodeJoinList: backendNode.processPlanNodeJoinList || [],
     })
   })
 
@@ -474,25 +476,25 @@ export function transformProcessPlanToFrontend(processPlan: ProcessPlan): {
 
 /**
  * 获取初始化的前端数据（用于页面初始化）
- * 
+ *
  * 功能说明：
  * 1. 这是一个便捷函数，用于快速获取页面初始化所需的完整数据
  * 2. 组合调用了 getMockProcessPlanData 和 transformProcessPlanToFrontend 两个函数
  * 3. 简化了页面组件中的数据获取逻辑
- * 
+ *
  * 工作流程：
  * 1. 调用 getMockProcessPlanData() 获取模拟的后端数据
  * 2. 将后端数据传递给 transformProcessPlanToFrontend() 进行转换
  * 3. 返回前端可直接使用的节点和连接线数据
- * 
+ *
  * 使用场景：
  * - 在页面组件的 onMounted 或 setup 中调用，初始化流程图
  * - 在测试环境中快速生成测试数据
- * 
+ *
  * 替换方案：
  * - 生产环境中，应该调用真实的后端API获取数据，然后使用 transformProcessPlanToFrontend 转换
  * - 例如：const backendData = await fetchProcessPlan(id); transformProcessPlanToFrontend(backendData)
- * 
+ *
  * @returns {Object} 返回包含三个属性的对象：
  *   - nodes: Node[] - 前端节点数组
  *   - connections: Connection[] - 连接线数组
@@ -505,7 +507,7 @@ export function getInitialMockData(): {
 } {
   // 步骤1：获取模拟的后端流程计划数据
   const mockProcessPlan = getMockProcessPlanData()
-  
+
   // 步骤2：将后端数据转换为前端格式并返回
   return transformProcessPlanToFrontend(mockProcessPlan)
 }

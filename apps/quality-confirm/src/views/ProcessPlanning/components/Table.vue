@@ -33,7 +33,7 @@
             <Button type="primary" size="small" @click="showProcessDialog(row)">
               查看
             </Button>
-            <Button type="success" size="small">编辑</Button>
+            <Button type="success" size="small" @click="editProcessDialog(row)">编辑</Button>
             <Button type="danger" size="small">删除</Button>
           </div>
         </template>
@@ -49,14 +49,18 @@
 
 <script setup lang="ts">
 import { getProcessDefinitionListApi } from '@quality/api/process'
+import { useAppStore } from '@quality/store'
 import eventbus from '@quality/utils/eventbus'
 import { useElementSize } from '@vueuse/core'
+import { debounce } from 'lodash-es'
 
-import { onMounted, ref } from 'vue'
+import { onMounted, ref, watch } from 'vue'
 
 import { Button, Dialog } from '@monorepo/ui'
 
 import ProcessDialog from './ProcessDialog.vue'
+
+const app = useAppStore()
 
 const tableRef = ref<HTMLElement>()
 const { height } = useElementSize(tableRef)
@@ -96,9 +100,21 @@ const showProcessDialog = (row: any) => {
   processPlanDefinition.value = row
 }
 
+const editProcessDialog = (row: any) => {
+  eventbus.$emit('editProcessPlanDefinition', row)
+}
+
 onMounted(() => {
   getList()
 })
+
+const Table = ref<any>()
+watch(
+  [() => app.containerSize.width],
+  debounce(() => {
+    Table.value?.recalculate(true)
+  }, 100)
+)
 </script>
 
 <style scoped lang="scss"></style>

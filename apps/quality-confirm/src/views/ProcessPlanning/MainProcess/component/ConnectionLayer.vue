@@ -134,8 +134,8 @@ const isSelected = (connection: Connection) => {
  * - 起始节点已完成即可
  */
 const isSourceNodeCompleted = (connection: Connection) => {
-  const sourceNode = props.nodes.find((node) => node.id === connection.from)
-  const targetNode = props.nodes.find((node) => node.id === connection.to)
+  const sourceNode = props.nodes.find((node) => node.onlyId === connection.from)
+  const targetNode = props.nodes.find((node) => node.onlyId === connection.to)
 
   if (!sourceNode || !targetNode) {
     return false

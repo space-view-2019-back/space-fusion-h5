@@ -2,8 +2,8 @@
   <div class="toolbar">
     <!-- 基本属性工具组 -->
 
-    <div class="tool-group quality-config">
-      <div class="group-title">质量确认</div>
+    <!-- <div class="tool-group quality-config"> -->
+    <!-- <div class="group-title">质量确认</div>
       <div class="config-card">
         <div class="config-header">
           <div class="config-label">
@@ -25,35 +25,74 @@
             </el-icon>
           </el-tooltip>
         </div>
-      </div>
-    </div>
+      </div> -->
+    <!-- </div> -->
 
-    <div class="tool-group">
-      <!-- <div class="group-title">基本属性</div>
-      <div
-        class="tool-item"
-        draggable="true"
-        @dragstart="handleDragStart($event, 'start')"
-      >
-        <div class="icon start-icon"></div>
-        <span>开始</span>
-      </div> -->
-      <!-- <div
-        class="tool-item"
-        draggable="true"
-        @dragstart="handleDragStart($event, 'end')"
-      >
-        <div class="icon end-icon"></div>
-        <span>结束</span>
+    <div class="tool-group version-group">
+      <!-- 流程版本标题 -->
+      <div class="group-title">
+        <el-icon><Document /></el-icon>
+        <span>流程版本</span>
       </div>
-      <div
-        class="tool-item"
-        draggable="true"
-        @dragstart="handleDragStart($event, 'process')"
-      >
-        <div class="icon process-icon"></div>
-        <span>流程节点</span>
-      </div> -->
+
+      <!-- 创建新流程按钮 -->
+      <div class="create-version-btn" @click="handleCreateNewVersion">
+        <el-icon class="create-icon"><Plus /></el-icon>
+        <span>创建新流程</span>
+      </div>
+
+      <!-- 版本列表 -->
+      <div class="version-list">
+        <div
+          v-for="item in versionList"
+          :key="item.id"
+          class="version-card"
+          :class="{
+            latest: item.isLatest,
+            'new-version': !item.id,
+            active: item.id == currentVersion.id,
+          }"
+          @click="handleVersionMetaClick(item)"
+        >
+          <!-- 版本头部 -->
+          <div class="version-header">
+            <div class="version-number-tag" v-if="item.version">
+              V{{ item.version }}
+            </div>
+            <div class="version-badges">
+              <span v-if="item.isLatest" class="badge badge-latest">最新</span>
+              <span v-if="item.published" class="badge badge-published">
+                已发布
+              </span>
+              <span v-else class="badge badge-draft">草稿</span>
+            </div>
+          </div>
+
+          <!-- 流程名称 -->
+          <div class="version-name">{{ item.versionName }}</div>
+
+          <!-- 版本详情 -->
+          <div class="version-meta">
+            <div class="meta-item">
+              <span class="meta-label">创建</span>
+              <span class="meta-value">{{ formatDate(item.createAt) }}</span>
+            </div>
+            <div
+              v-if="item.updateAt && item.updateAt !== item.createAt"
+              class="meta-item"
+            >
+              <span class="meta-label">更新</span>
+              <span class="meta-value">{{ formatDate(item.updateAt) }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 空状态 -->
+        <div v-if="versionList.length === 0" class="empty-state">
+          <el-icon class="empty-icon"><FolderOpened /></el-icon>
+          <span>暂无版本</span>
+        </div>
+      </div>
     </div>
 
     <!-- 通用模板工具组 -->
@@ -72,12 +111,32 @@
 </template>
 
 <script setup lang="ts">
-import { QuestionFilled } from '@element-plus/icons-vue'
+import {
+  Clock,
+  Document,
+  Edit,
+  FolderOpened,
+  Plus,
+  PriceTag,
+  QuestionFilled,
+  User,
+} from '@element-plus/icons-vue'
+import { getProcessPlanDefinitionVersionListApi } from '@quality/api/process'
 import eventbus from '@quality/utils/eventbus'
 
-import { ref } from 'vue'
+import { onMounted, ref } from 'vue'
+
+import { ElMessage } from 'element-plus'
 
 import { Switch } from '@monorepo/ui'
+
+interface Props {
+  processPlanDefinition: any
+}
+
+const props = withDefaults(defineProps<Props>(), {
+  processPlanDefinition: () => ({}),
+})
 
 const isSequentialMode = ref(false)
 
@@ -95,6 +154,65 @@ const handleSequentialModeChange = (value: string | number | boolean) => {
   console.log(value, 'value')
   eventbus.$emit('sequentialModeChange', value)
 }
+
+const versionList = ref<any[]>([])
+const getVersionList = async () => {
+  const { status, info } = await getProcessPlanDefinitionVersionListApi(
+    props.processPlanDefinition.id
+  )
+  if (status) {
+    versionList.value = info
+  }
+}
+
+/**
+ * 格式化日期
+ */
+const formatDate = (dateStr: string) => {
+  if (!dateStr) return '-'
+  const date = new Date(dateStr)
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+  const hours = String(date.getHours()).padStart(2, '0')
+  const minutes = String(date.getMinutes()).padStart(2, '0')
+  return `${year}-${month}-${day} ${hours}:${minutes}`
+}
+
+/**
+ * 创建新流程版本
+ */
+const handleCreateNewVersion = () => {
+  if (versionList.value.find((item) => item.id === '')) {
+    ElMessage.warning('请先保存当前版本')
+    return
+  }
+
+  versionList.value.unshift({
+    id: '',
+    version: 0,
+    versionName: '新流程',
+    createAt: new Date().toISOString(),
+    updateAt: new Date().toISOString(),
+    createBy: '',
+    updateBy: '',
+  })
+
+  currentVersion.value = versionList.value[0]
+
+  // 触发创建新版本事件
+  eventbus.$emit('createNewVersion')
+}
+
+const currentVersion = ref<any>({})
+
+const handleVersionMetaClick = (item: any) => {
+  currentVersion.value = item
+}
+
+onMounted(() => {
+  getVersionList()
+})
 </script>
 
 <style scoped lang="scss">
@@ -137,7 +255,7 @@ const handleSequentialModeChange = (value: string | number | boolean) => {
 
   &:hover {
     background: var(--fill-dark);
-    transform: translateX(4px);
+    // transform: translateX(4px);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
   }
 
@@ -244,6 +362,201 @@ const handleSequentialModeChange = (value: string | number | boolean) => {
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+// 版本组样式
+.version-group {
+  .group-title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-primary);
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 12px;
+    padding: 0 8px;
+  }
+}
+
+.create-version-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px;
+  margin: 8px 0;
+  background: linear-gradient(135deg, #67c23a 0%, #85ce61 100%);
+  color: white;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 2px 4px rgba(103, 194, 58, 0.2);
+
+  .create-icon {
+    font-size: 16px;
+    font-weight: bold;
+  }
+
+  &:hover {
+    background: linear-gradient(135deg, #85ce61 0%, #67c23a 100%);
+    box-shadow: 0 4px 12px rgba(103, 194, 58, 0.35);
+    transform: translateY(-2px);
+  }
+
+  &:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 6px rgba(103, 194, 58, 0.25);
+  }
+}
+
+.version-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.version-card {
+  background: var(--fill-light);
+  border-radius: 8px;
+  padding: 10px;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  border: 1.5px solid transparent;
+  cursor: pointer;
+  animation: slideIn 0.3s ease;
+
+  &:hover {
+    background: var(--fill-dark);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    transform: translateY(-1px);
+  }
+
+  &.latest {
+    border-color: #67c23a;
+  }
+
+  &.new-version {
+    border-color: #cacaca;
+  }
+
+  &.active {
+    border-color: #4093ff;
+    background: linear-gradient(135deg, #44a2ff 0%, #1586ff 100%);
+  }
+}
+
+.version-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  gap: 8px;
+}
+
+.version-number-tag {
+  background: linear-gradient(135deg, #409eff 0%, #66b1ff 100%);
+  color: white;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 4px;
+  flex-shrink: 0;
+  letter-spacing: 0.5px;
+}
+
+.version-name {
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  margin-bottom: 8px;
+  word-break: break-word;
+}
+
+.version-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 6px;
+  border-radius: 10px;
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+  line-height: 1.2;
+}
+
+.badge-latest {
+  background: #67c23a;
+  color: white;
+}
+
+.badge-published {
+  background: #409eff;
+  color: white;
+}
+
+.badge-draft {
+  background: #909399;
+  color: white;
+}
+
+.version-meta {
+  display: flex;
+  gap: 12px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.meta-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+
+.meta-label {
+  color: var(--text-primary);
+  font-size: 10px;
+  flex-shrink: 0;
+  margin-right: 5px;
+}
+
+.meta-value {
+  color: var(--text-primary);
+  font-size: 11px;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 16px;
+  gap: 8px;
+
+  .empty-icon {
+    font-size: 32px;
+    color: var(--text-placeholder);
+    opacity: 0.5;
+  }
+
+  span {
+    color: var(--text-secondary);
+    font-size: 12px;
   }
 }
 </style>

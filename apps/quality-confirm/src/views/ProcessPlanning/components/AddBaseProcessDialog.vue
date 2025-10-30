@@ -133,6 +133,11 @@ const handleCancel = () => {
   _visible.value = false
 }
 
+eventbus.$on('editProcessPlanDefinition', (row: any) => {
+  form.value = row
+  _visible.value = true
+})
+
 const formRef = ref<FormInstance>()
 const handleSubmit = () => {
   formRef.value?.validate(async (valid: any) => {
@@ -155,6 +160,12 @@ const handleSubmit = () => {
     }
   })
 }
+
+
+onBeforeUnmount(() => {
+  eventbus.$off('editProcessPlanDefinition')
+})
+
 </script>
 
 <style scoped lang="scss">

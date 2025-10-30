@@ -47,13 +47,13 @@ export function useConnection(
     // 检查是否已存在相同的连接
     const existingConnection = connections.value.find(
       (conn) =>
-        conn.from === connectingFrom.value!.id && conn.to === targetNode.id
+        conn.from === connectingFrom.value!.onlyId && conn.to === targetNode.onlyId
     )
 
-    if (!existingConnection && connectingFrom.value.id !== targetNode.id) {
+    if (!existingConnection && connectingFrom.value.onlyId !== targetNode.onlyId) {
       connections.value.push({
-        from: connectingFrom.value.id,
-        to: targetNode.id,
+        from: connectingFrom.value.onlyId,
+        to: targetNode.onlyId,
         active: true,
       })
     }
@@ -90,7 +90,7 @@ export function useConnection(
     nodeId: string,
     isStart: boolean
   ): { x: number; y: number } | null => {
-    const node = nodes.value.find((n) => n.id === nodeId)
+    const node = nodes.value.find((n) => n.onlyId === nodeId)
     if (!node) return null
 
     // 节点中心点
@@ -120,8 +120,8 @@ export function useConnection(
 
     if (!fromPos || !toPos) return ''
 
-    const fromNode = nodes.value.find((n) => n.id === connection.from)
-    const toNode = nodes.value.find((n) => n.id === connection.to)
+    const fromNode = nodes.value.find((n) => n.onlyId === connection.from)
+    const toNode = nodes.value.find((n) => n.onlyId === connection.to)
 
     if (!fromNode || !toNode) return ''
 
@@ -178,7 +178,7 @@ export function useConnection(
   const getTempConnectionPath = computed(() => {
     if (!connectingFrom.value) return ''
 
-    const fromPos = getNodeConnectionPoint(connectingFrom.value.id, true)
+    const fromPos = getNodeConnectionPoint(connectingFrom.value.onlyId, true)
     if (!fromPos) return ''
 
     const toPos = connectingMousePos.value
@@ -233,8 +233,8 @@ export function useConnection(
 
     if (!fromPos || !toPos) return null
 
-    const fromNode = nodes.value.find((n) => n.id === connection.from)
-    const toNode = nodes.value.find((n) => n.id === connection.to)
+    const fromNode = nodes.value.find((n) => n.onlyId === connection.from)
+    const toNode = nodes.value.find((n) => n.onlyId === connection.to)
 
     if (!fromNode || !toNode) return null
 

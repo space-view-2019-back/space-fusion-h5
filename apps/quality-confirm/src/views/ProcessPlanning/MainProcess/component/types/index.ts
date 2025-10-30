@@ -35,7 +35,7 @@ export interface ProcessPlan {
  * 前端展示用的节点
  */
 export interface Node {
-  id: string // 节点唯一标识（前端生成）
+  onlyId: string // 节点唯一标识（前端生成）
   backendId?: number // 后端节点ID
   type: 'start' | 'process' | 'end' // 节点类型：开始、流程、结束
   label: string // 节点主标签
@@ -46,6 +46,7 @@ export interface Node {
   formCount: number // 包含的表单数量
   sequence?: number // 序号（从后端数据映射）
   code?: string // 节点编码（从后端数据映射）
+  processPlanNodeJoinList: any[]
 }
 
 /**

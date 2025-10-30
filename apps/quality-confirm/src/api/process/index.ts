@@ -26,3 +26,49 @@ export const getProcessDefinitionListApi = (data: {
     { ...data, current: 1, size: 10000 }
   )
 }
+
+// 创建流程策划版本
+export interface ProcessPlanNodeJoinList {
+  targetFormId: number
+}
+export interface ProcessPlanNodeList {
+  id?: number
+  sequence: number
+  code: string
+  name: string
+  processPlanNodeJoinList: ProcessPlanNodeJoinList[]
+}
+export interface CreateProcessPlanVersionApiData {
+  processPlanDefinitionId: number
+  processPlanNodeList: ProcessPlanNodeList[]
+  published: boolean
+}
+export const createProcessPlanVersionApi = (
+  data: CreateProcessPlanVersionApiData
+) => {
+  return axios.postJson<any>(
+    `${baseUrl}/wave-process-plan-version/create`,
+    data
+  )
+}
+
+// 获取流程策划定义的所有版本列表
+export interface ProcessPlanDefinitionVersion {
+  id: string
+  versionName: string // 名称
+  createAt: string // 创建时间
+  updateAt: string // 更新时间
+  createBy: string // 创建人
+  updateBy: string // 更新人
+  version: number // 版本号
+  published: boolean // 是否发布
+  isLatest: boolean // 是否最新版本
+  processPlanDefinitionId: string
+  processPlanDefinitionName: string // 流程策划定义名称
+}
+export const getProcessPlanDefinitionVersionListApi = (id: number | string) => {
+  return axios.postJson<ProcessPlanDefinitionVersion[]>(
+    `${baseUrl}/wave-process-plan-version/definition/versions?processPlanDefinitionId=${id}`,
+    {}
+  )
+}

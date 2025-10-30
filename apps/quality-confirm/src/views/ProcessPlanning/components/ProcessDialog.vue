@@ -15,7 +15,7 @@
       </template>
       <div class="h-[calc(100%-20px)]" ref="container">
         <div class="flex h-full items-center justify-between">
-          <MainProcess />
+          <MainProcess :processPlanDefinition="processPlanDefinition" />
         </div>
       </div>
     </Dialog>

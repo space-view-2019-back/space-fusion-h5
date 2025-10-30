@@ -62,23 +62,25 @@
     <!-- 流程节点 -->
     <div v-else class="node-content process-node">
       <div class="node-header">
-        <span class="node-id-badge">{{ node.id }}</span>
-        <span class="node-form-count" v-if="node.formCount > 0">
-          <svg viewBox="0 0 24 24" fill="none">
-            <path
-              d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-          </svg>
-          {{ node.formCount }}
-        </span>
+        <span class="node-id-badge">{{ node.code || '-' }}</span>
       </div>
       <div class="node-title">{{ node.label }}</div>
-      <div v-if="node.subLabel" class="node-subtitle">{{ node.subLabel }}</div>
-
+      <!-- <div v-if="node.subLabel" class="node-subtitle">{{ node.subLabel }}</div> -->
+      <span
+        class="node-form-count"
+        v-if="node.processPlanNodeJoinList.length > 0"
+      >
+        <svg viewBox="0 0 24 24" fill="none">
+          <path
+            d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+        {{ node.processPlanNodeJoinList.length }}
+      </span>
       <!-- 完成状态标记 -->
       <div v-if="node.completed" class="completed-badge">
         <svg viewBox="0 0 24 24" fill="none">
@@ -256,7 +258,7 @@ defineEmits<{
 .node-content {
   background: white;
   border-radius: 12px;
-  padding: 16px;
+  padding: 20px 10px 10px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
   transition: all 0.3s ease;
   overflow: hidden;
@@ -379,7 +381,7 @@ defineEmits<{
   .node-id-badge {
     display: inline-block;
     padding: 2px 8px;
-    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    background: linear-gradient(135deg, #4facfe 0%, #00b8c2 100%);
     color: white;
     font-size: 11px;
     font-weight: 600;
@@ -387,21 +389,7 @@ defineEmits<{
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    max-width: 60px;
-  }
-
-  .node-form-count {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    font-size: 11px;
-    color: #666;
-    flex-shrink: 0;
-
-    svg {
-      width: 14px;
-      height: 14px;
-    }
+    max-width: 100px;
   }
 
   .node-title {
@@ -414,6 +402,12 @@ defineEmits<{
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
+    display: -moz-box;
+    -moz-line-clamp: 2;
+    -moz-box-orient: vertical;
+    display: box;
+    line-clamp: 2;
+    box-orient: vertical;
     word-break: break-all;
     line-height: 1.3;
     flex: 1;
@@ -448,6 +442,37 @@ defineEmits<{
       width: 14px;
       height: 14px;
       stroke: white;
+    }
+  }
+
+  .node-form-count {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 0 6px;
+    background: linear-gradient(135deg, #4b9e75d0 0%, #6d6d6d80 100%);
+    color: white;
+    font-size: 10px;
+    font-weight: 500;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+    flex-shrink: 0;
+    z-index: 5;
+    opacity: 0.95;
+
+    &:hover {
+      opacity: 1;
+      transform: scale(1.05);
+      box-shadow: 0 2px 8px rgba(102, 126, 234, 0.4);
+    }
+
+    svg {
+      width: 10px;
+      height: 10px;
+      flex-shrink: 0;
     }
   }
 }

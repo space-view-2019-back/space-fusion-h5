@@ -20,7 +20,7 @@ export function useNodeDrag() {
     node: Node,
     canvasRect: DOMRect
   ) => {
-    draggingNodeId.value = node.id
+    draggingNodeId.value = node.onlyId
 
     // 计算鼠标相对于画布的位置
     const mouseX = event.clientX - canvasRect.left
@@ -47,7 +47,7 @@ export function useNodeDrag() {
   ) => {
     if (!draggingNodeId.value) return
 
-    const node = nodes.find((n) => n.id === draggingNodeId.value)
+    const node = nodes.find((n) => n.onlyId === draggingNodeId.value)
     if (!node) return
 
     // 直接计算新位置并更新（避免使用transform，直接操作position）
