@@ -1,22 +1,22 @@
 <template>
   <div class="footer-container">
-    <Button
-      class="peg-button"
-      :class="[isPeg ? 'active-peg-button' : '']"
-      @click="peg"
-    >
-      <svg-icon
-        :icon-class="isPeg ? 'orientation-left' : 'orientation-right'"
-        size="16px"
-        color="var(--icon-primary)"
-      />
-    </Button>
+    <Tooltip :content="isPeg ? '取消固定' : '固定'" placement="top">
+      <Button
+        class="peg-button"
+        :class="[isPeg ? 'active-peg-button' : '']"
+        @click="peg"
+      >
+        <Pin v-if="isPeg" :size="16" color="var(--icon-primary)" />
+        <PinOff v-else :size="16" color="var(--icon-primary)" />
+      </Button>
+    </Tooltip>
   </div>
 </template>
 
 <script lang="ts" setup>
-import { SvgIcon } from '@monorepo/svgIcon'
-import { Button } from '@monorepo/ui'
+import { Pin, PinOff } from 'lucide-vue-next'
+
+import { Button, Tooltip } from '@monorepo/ui'
 
 defineProps({
   isPeg: {
@@ -51,22 +51,10 @@ const peg = () => {
 
   &:hover {
     background-color: var(--fill-dark) !important;
-
-    .svg-icon {
-      color: var(--text-primary) !important;
-    }
   }
 
   &.active-peg-button {
     background-color: var(--fill-dark) !important;
-
-    .svg-icon {
-      color: var(--text-primary) !important;
-    }
-  }
-
-  .svg-icon {
-    color: var(--text-placeholder) !important;
   }
 }
 </style>
