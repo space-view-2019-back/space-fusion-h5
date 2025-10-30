@@ -37,18 +37,9 @@
       @click="toggle"
       v-if="!appStore.isMobile"
     >
-      <svg-icon
-        icon-class="fullScreen"
-        color="var(--icon-primary)"
-        size="14"
-        v-show="!isFullscreen"
-      />
-      <svg-icon
-        icon-class="exit-full-screen"
-        color="var(--icon-primary)"
-        size="14"
-        v-show="isFullscreen"
-      />
+      <!-- 使用 lucide-vue-next 图标替换自定义 svg-icon -->
+      <Expand :size="14" color="var(--icon-primary)" v-show="!isFullscreen" />
+      <Shrink :size="14" color="var(--icon-primary)" v-show="isFullscreen" />
     </Button>
 
     <Popover
@@ -181,6 +172,7 @@
 
 <script lang="ts" setup>
 import { useFullscreen } from '@vueuse/core'
+import { Expand, Shrink } from 'lucide-vue-next'
 
 import { computed, onMounted, ref } from 'vue'
 
@@ -432,13 +424,16 @@ const logout = () => {
   width: 32px;
   height: 32px;
   padding: 0;
-  margin: 3px 0 0;
+  margin: 4px 0 0;
 
-  .svg-icon {
-    transition: all 0.3s ease;
+  /* 同时支持自定义 svg-icon 与 lucide 的 svg 元素 */
+  .svg-icon,
+  svg {
+    transition: transform 0.3s ease;
   }
 
-  &:hover .svg-icon {
+  &:hover .svg-icon,
+  &:hover svg {
     transform: scale(1.1);
   }
 }

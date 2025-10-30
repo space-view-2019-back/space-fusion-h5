@@ -100,12 +100,26 @@ const hiddenSideBar = () => {
   display: flex;
   height: 100vh;
   flex-direction: column;
-  border-right: 1px solid var(--border-dark);
   background: var(--fill-dark);
   padding: 0 9px;
   transition: all 0.3s;
   user-select: none;
   overflow: hidden; /* 防止收缩过程中内容外溢 */
+  position: relative; /* 供伪元素边框定位 */
+
+  /* 用伪元素绘制右侧边线，并延迟出现，避免显隐起始阶段的白线 */
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 1px;
+    height: 100%;
+    background-color: var(--border-dark);
+    opacity: 1;
+    transition: opacity 0.2s ease 0.15s;
+    pointer-events: none;
+  }
 
   &.collapsed {
     width: 61px;
@@ -126,14 +140,23 @@ const hiddenSideBar = () => {
   /* 移动端隐藏：滑出屏幕左侧，不显示且不遮挡 */
   &.mobile-hidden {
     transform: translateX(-100%);
+    /* 隐藏右侧边线，移动端隐藏时不显示 */
+    &::after {
+      opacity: 0;
+      transition-delay: 0s;
+    }
   }
 
   /* 桌面端隐藏态：宽度为 0，禁用交互与分隔线 */
   &.hidden {
     width: 0 !important;
     padding: 0;
-    border-right: none;
     pointer-events: none;
+    /* 隐藏右侧边线 */
+    &::after {
+      opacity: 0;
+      transition-delay: 0s;
+    }
   }
 }
 
