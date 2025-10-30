@@ -7,9 +7,11 @@
         'with-border': showPagerMain,
       }"
     >
+      <!-- 显示/隐藏侧边栏按钮 -->
       <Button text class="menu-button" @click="setSideBarVisible">
         <svg-icon icon-class="menu3" color="var(--icon-primary)" size="18px" />
       </Button>
+
       <!-- 面包屑 -->
       <div
         v-if="constellationPageHeaderVisible"

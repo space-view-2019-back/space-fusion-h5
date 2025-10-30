@@ -9,6 +9,7 @@ import PanelMenu from './PanelMenu.vue'
 const appStore = useAppStore()
 
 const isMobile = computed(() => appStore.isMobile)
+const sideBarVisible = computed(() => appStore.sideBarVisible)
 
 const isExpand = ref(false)
 // 取消固定后，直到发生一次 mouseleave 前，禁止 mouseenter 重新展开
@@ -76,6 +77,8 @@ const hiddenSideBar = () => {
         collapsed: !isExpand,
         expanded: isExpand,
         mobile: isMobile,
+        hidden: !sideBarVisible && !isMobile,
+        'mobile-hidden': isMobile && !sideBarVisible,
       }"
       @mouseenter="handleMouseEnter"
       @mouseleave="handleMouseLeave"
@@ -84,7 +87,11 @@ const hiddenSideBar = () => {
       <PanelMenu :is-expand="isExpand || isMobile" class="overflow-auto" />
       <Footer :is-peg="isPeg" v-if="!isMobile" @peg="peg" />
     </div>
-    <div class="mobile-modal" v-if="isMobile" @click="hiddenSideBar"></div>
+    <div
+      class="mobile-modal"
+      v-if="isMobile && sideBarVisible"
+      @click="hiddenSideBar"
+    ></div>
   </div>
 </template>
 
@@ -98,6 +105,7 @@ const hiddenSideBar = () => {
   padding: 0 9px;
   transition: all 0.3s;
   user-select: none;
+  overflow: hidden; /* 防止收缩过程中内容外溢 */
 
   &.collapsed {
     width: 61px;
@@ -113,6 +121,19 @@ const hiddenSideBar = () => {
     left: 0;
     z-index: 1000;
     width: 231px;
+  }
+
+  /* 移动端隐藏：滑出屏幕左侧，不显示且不遮挡 */
+  &.mobile-hidden {
+    transform: translateX(-100%);
+  }
+
+  /* 桌面端隐藏态：宽度为 0，禁用交互与分隔线 */
+  &.hidden {
+    width: 0 !important;
+    padding: 0;
+    border-right: none;
+    pointer-events: none;
   }
 }
 
