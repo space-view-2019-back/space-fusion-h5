@@ -69,7 +69,16 @@
           </div>
 
           <!-- 流程名称 -->
-          <div class="version-name">{{ item.versionName }}</div>
+          <div class="version-name-row">
+            <div class="version-name">{{ item.versionName }}</div>
+            <el-icon
+              v-if="!item.published"
+              class="delete-icon"
+              @click.stop="handleDeleteVersion(item)"
+            >
+              <Delete />
+            </el-icon>
+          </div>
 
           <!-- 版本详情 -->
           <div class="version-meta">
@@ -113,6 +122,7 @@
 <script setup lang="ts">
 import {
   Clock,
+  Delete,
   Document,
   Edit,
   FolderOpened,
@@ -121,12 +131,17 @@ import {
   QuestionFilled,
   User,
 } from '@element-plus/icons-vue'
-import { getProcessPlanDefinitionVersionListApi } from '@quality/api/process'
+import {
+  deleteProcessPlanVersionApi,
+  getProcessPlanDefinitionVersionDetailApi,
+  getProcessPlanDefinitionVersionListApi,
+} from '@quality/api/process'
+import { publishedEnum } from '@quality/api/process'
 import eventbus from '@quality/utils/eventbus'
 
-import { onMounted, ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref } from 'vue'
 
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
 
 import { Switch } from '@monorepo/ui'
 
@@ -162,6 +177,17 @@ const getVersionList = async () => {
   )
   if (status) {
     versionList.value = info
+    currentVersion.value = versionList.value[0]
+    if (versionList.value.length) {
+      // eventbus.$emit('changeTargetVersion', [])
+      console.log(versionList.value[0], 'versionList.value[0]')
+      const { status, info } = await getProcessPlanDefinitionVersionDetailApi(
+        versionList.value[0].id
+      )
+      if (status) {
+        eventbus.$emit('changeTargetVersion', info.processPlanNodeList)
+      }
+    }
   }
 }
 
@@ -183,8 +209,11 @@ const formatDate = (dateStr: string) => {
  * 创建新流程版本
  */
 const handleCreateNewVersion = () => {
-  if (versionList.value.find((item) => item.id === '')) {
-    ElMessage.warning('请先保存当前版本')
+  if (
+    versionList.value.find((item) => item.id === '') ||
+    versionList.value.find((item) => item.status === publishedEnum.DRAFT)
+  ) {
+    ElMessage.warning('存在未发布版本，请先发布版本')
     return
   }
 
@@ -201,7 +230,7 @@ const handleCreateNewVersion = () => {
   currentVersion.value = versionList.value[0]
 
   // 触发创建新版本事件
-  eventbus.$emit('createNewVersion')
+  eventbus.$emit('changeTargetVersion', [])
 }
 
 const currentVersion = ref<any>({})
@@ -209,6 +238,42 @@ const currentVersion = ref<any>({})
 const handleVersionMetaClick = (item: any) => {
   currentVersion.value = item
 }
+
+/**
+ * 删除草稿版本
+ */
+const handleDeleteVersion = (item: any) => {
+  ElMessageBox.confirm('确认删除该草稿版本吗？', '提示', {
+    confirmButtonText: '确认',
+    cancelButtonText: '取消',
+    type: 'warning',
+  })
+    .then(async () => {
+      if (!item.id) {
+        ElMessage.success('删除成功')
+        getVersionList()
+        return
+      }
+
+      // TODO: 调用删除 API
+      const { status } = await deleteProcessPlanVersionApi(item.id)
+      if (status) {
+        ElMessage.success('删除成功')
+        getVersionList()
+      }
+    })
+    .catch(() => {
+      // 取消删除
+    })
+}
+
+eventbus.$on('refreshVersionProcessList', () => {
+  getVersionList()
+})
+
+onBeforeUnmount(() => {
+  eventbus.$off('refreshVersionProcessList')
+})
 
 onMounted(() => {
   getVersionList()
@@ -224,6 +289,7 @@ onMounted(() => {
     var(--fill-dark) 100%
   );
   padding: 20px 10px;
+  border-radius: 12px;
   overflow-y: auto;
   box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
 }
@@ -386,14 +452,14 @@ onMounted(() => {
   gap: 8px;
   padding: 10px;
   margin: 8px 0;
-  background: linear-gradient(135deg, #67c23a 0%, #85ce61 100%);
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   color: white;
   border-radius: 8px;
   cursor: pointer;
   transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
   font-size: 13px;
   font-weight: 600;
-  box-shadow: 0 2px 4px rgba(103, 194, 58, 0.2);
+  box-shadow: 0 2px 8px rgba(102, 126, 234, 0.25);
 
   .create-icon {
     font-size: 16px;
@@ -401,14 +467,13 @@ onMounted(() => {
   }
 
   &:hover {
-    background: linear-gradient(135deg, #85ce61 0%, #67c23a 100%);
-    box-shadow: 0 4px 12px rgba(103, 194, 58, 0.35);
+    box-shadow: 0 4px 16px rgba(102, 126, 234, 0.4);
     transform: translateY(-2px);
   }
 
   &:active {
     transform: translateY(0);
-    box-shadow: 0 2px 6px rgba(103, 194, 58, 0.25);
+    box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
   }
 }
 
@@ -442,8 +507,22 @@ onMounted(() => {
   }
 
   &.active {
-    border-color: #4093ff;
-    background: linear-gradient(135deg, #44a2ff 0%, #1586ff 100%);
+    border-color: #409eff;
+    background: rgba(64, 158, 255, 0.15);
+    box-shadow:
+      0 0 0 1px rgba(64, 158, 255, 0.3),
+      0 4px 12px rgba(64, 158, 255, 0.2);
+
+    .version-name {
+      color: #409eff;
+      font-weight: 700;
+    }
+
+    .meta-label,
+    .meta-value {
+      color: var(--text-primary);
+      opacity: 0.9;
+    }
   }
 }
 
@@ -466,13 +545,36 @@ onMounted(() => {
   letter-spacing: 0.5px;
 }
 
+.version-name-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
 .version-name {
   color: var(--text-primary);
   font-size: 13px;
   font-weight: 600;
   line-height: 1.4;
-  margin-bottom: 8px;
   word-break: break-word;
+  flex: 1;
+}
+
+.delete-icon {
+  color: var(--text-placeholder);
+  font-size: 16px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+  opacity: 0.6;
+
+  &:hover {
+    color: #f56c6c;
+    opacity: 1;
+    transform: scale(1.1);
+  }
 }
 
 .version-badges {

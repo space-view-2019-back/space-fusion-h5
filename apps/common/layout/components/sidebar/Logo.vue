@@ -106,6 +106,8 @@ const changeSystem = async (app: SystemVo) => {
       href = `${import.meta.env.VITE_WORK_FLOW_URL}/sf-wfms/#/?token=${encodeURIComponent(token)}&systemId=${systemId}`
     } else if (app.sysCode === 'biz-ops') {
       href = `${import.meta.env.VITE_BIZ_OPS_URL}/biz-ops/#/?token=${encodeURIComponent(token)}&systemId=${systemId}`
+    } else if (app.sysCode === 'quality-confirm') {
+      href = `${import.meta.env.VITE_QUALITY_CONFIRM_URL}/sf-quality/#/?token=${encodeURIComponent(token)}&systemId=${systemId}`
     }
     window.location.href = href
     console.log(href, 'href')

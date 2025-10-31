@@ -24,10 +24,10 @@
         </div>
       </template>
       <div
-        class="relative mt-[12px] h-[calc(100%-20px)] overflow-y-auto pb-[20px]"
+        class="dialog-container"
         ref="container"
         id="low-code-details-dialog-container"
-        :class="[{ flex: !appStore.isMobile, 'use-vxe-loading': loadLoading }]"
+        :class="[{ 'dialog-container-desktop': !appStore.isMobile, 'use-vxe-loading': loadLoading }]"
       >
         <div
           ref="formContainer"
@@ -46,12 +46,12 @@
               behavior: 'smooth',
             }"
             require-asterisk-position="left"
-            class="h-full"
+            class="form-full-height"
             :style="{
               padding: appStore.isMobile ? '0 20px ' : '0 10px 0 20px',
             }"
           >
-            <div class="flex flex-wrap justify-between pl-[8px]">
+            <div class="form-items-wrapper">
               <template v-for="item in detailsData.formConfig" :key="item.id">
                 <div :class="[fromClass, getClass(item)]">
                   <CustomFormItem
@@ -94,14 +94,14 @@
               </template>
 
               <div
-                :class="[fromClass, 'w-full']"
+                :class="[fromClass, 'process-detail-placeholder']"
                 v-if="lowCodeStore.processDetail"
               ></div>
             </div>
           </Form>
         </div>
 
-        <div :class="[{ 'flex-1': !appStore.isMobile }]">
+        <div :class="[{ 'examine-section': !appStore.isMobile }]">
           <FormItemTitle title="审批信息" />
           <LowCodeExamine
             :templateList="detailsData.submitProcessNodeInfo"
@@ -144,7 +144,7 @@
                     @click="agreeType = LowCodeAgreeStatus.APPROVE"
                   >
                     <div class="radio-content">
-                      <div class="radio-custom mr-[10px]">
+                      <div class="radio-custom">
                         <div class="radio-dot"></div>
                       </div>
                       <div class="radio-title">同意</div>
@@ -159,7 +159,7 @@
                     @click="agreeType = LowCodeAgreeStatus.ROLLBACK"
                   >
                     <div class="radio-content warning">
-                      <div class="radio-custom mr-[10px]">
+                      <div class="radio-custom">
                         <div class="radio-dot"></div>
                       </div>
                       <div class="radio-title">回退</div>
@@ -174,7 +174,7 @@
                     @click="agreeType = LowCodeAgreeStatus.TRANSFER"
                   >
                     <div class="radio-content success">
-                      <div class="radio-custom mr-[10px]">
+                      <div class="radio-custom">
                         <div class="radio-dot"></div>
                       </div>
                       <div class="radio-title">转交</div>
@@ -187,7 +187,7 @@
                     @click="agreeType = LowCodeAgreeStatus.REJECT"
                   >
                     <div class="radio-content error">
-                      <div class="radio-custom mr-[10px]">
+                      <div class="radio-custom">
                         <div class="radio-dot"></div>
                       </div>
                       <div class="radio-title">拒绝</div>
@@ -571,10 +571,10 @@ const open = (data: any) => {
 
 const fromClass = computed(() => {
   if (appStore.isMobile) {
-    return 'w-full'
+    return 'form-item-mobile'
   }
 
-  return 'w-[calc(50%-12px)] mb-[24px]'
+  return 'form-item-desktop'
 })
 
 const loadLoading = ref(false)
@@ -593,7 +593,7 @@ const getClass = (component: any) => {
 
   if (component.componentType === '2') {
     if (component.type === 'title') {
-      return 'w-full'
+      return 'component-full-width'
     }
     return ''
   }
@@ -605,7 +605,7 @@ const getClass = (component: any) => {
     ) {
       return ''
     }
-    return 'w-full'
+    return 'component-full-width'
   }
 
   return ''
@@ -632,6 +632,51 @@ defineExpose({
 </script>
 
 <style scoped lang="scss">
+// 容器样式
+.dialog-container {
+  position: relative;
+  margin-top: 12px;
+  height: calc(100% - 20px);
+  overflow-y: auto;
+  padding-bottom: 20px;
+
+  &.dialog-container-desktop {
+    display: flex;
+  }
+}
+
+.form-items-wrapper {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  padding-left: 8px;
+}
+
+.process-detail-placeholder {
+  width: 100%;
+}
+
+.examine-section {
+  flex: 1;
+}
+
+.form-item-mobile {
+  width: 100%;
+}
+
+.form-item-desktop {
+  width: calc(50% - 12px);
+  margin-bottom: 24px;
+}
+
+.component-full-width {
+  width: 100%;
+}
+
+.form-full-height {
+  height: 100%;
+}
+
 :deep(.low-code-details-dialog) {
   .vxe-table--scroll-y-top-corner {
     display: none !important;
@@ -934,6 +979,7 @@ defineExpose({
           border: 2px solid var(--border-dark);
           border-radius: 50%;
           transition: all 0.3s ease;
+          margin-right: 10px;
 
           .radio-dot {
             position: absolute;

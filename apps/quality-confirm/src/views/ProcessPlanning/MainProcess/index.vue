@@ -97,31 +97,9 @@
 
     <!-- 全局工具栏 -->
     <div class="global-toolbar">
-      <!-- 完成模式切换 -->
-      <!-- <div class="toolbar-item">
-        <label class="mode-switch">
-          <span class="mode-label">连续完成模式</span>
-          <el-switch
-            v-model="isSequentialMode"
-            active-text="开启"
-            inactive-text="关闭"
-            :active-value="true"
-            :inactive-value="false"
-          />
-        </label>
-        <el-tooltip
-          content="开启后，节点必须按顺序完成，上节点未完成则下节点无法完成"
-          placement="left"
-        >
-          <el-icon class="help-icon">
-            <QuestionFilled />
-          </el-icon>
-        </el-tooltip>
-      </div> -->
-
       <button
         @click="handleAutoArrange"
-        class="toolbar-btn"
+        class="toolbar-btn arrange-btn"
         title="自动整理节点布局"
       >
         <svg viewBox="0 0 24 24" fill="none">
@@ -164,6 +142,37 @@
           />
         </svg>
         <span>保存</span>
+      </button>
+
+      <button
+        @click="handlePublish"
+        class="toolbar-btn publish-btn"
+        title="发布流程"
+      >
+        <svg viewBox="0 0 24 24" fill="none">
+          <path
+            d="M12 2L2 7l10 5 10-5-10-5z"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M2 17l10 5 10-5"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M2 12l10 5 10-5"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+        <span>发布</span>
       </button>
     </div>
 
@@ -249,9 +258,13 @@
 
 <script setup lang="ts">
 import lowCodeAPI from '@common/api/low-code'
+import { getTemplateConfigApi } from '@common/api/space-cloud-office-platform/documentManage'
 import { QuestionFilled } from '@element-plus/icons-vue'
-import { createProcessPlanVersionApi } from '@quality/api/process'
-import { useAppStore } from '@quality/store'
+import {
+  createProcessPlanVersionApi,
+  publishProcessPlanVersionApi,
+} from '@quality/api/process'
+import { useAppStore, useUserStore } from '@quality/store'
 import { useProcessPlanningStore } from '@quality/store/modules/ProcessPlanning'
 import eventbus from '@quality/utils/eventbus'
 import { useElementSize } from '@vueuse/core'
@@ -287,6 +300,7 @@ const props = withDefaults(defineProps<Props>(), {
 })
 
 const appStore = useAppStore()
+const userStore = useUserStore()
 const ProcessPlanning = useProcessPlanningStore()
 
 // 画布引用
@@ -356,6 +370,9 @@ const {
   handleCanvasMouseUp: _handleCanvasMouseUp,
 } = useNodeDrag()
 
+// 标记是否正在拖拽（已经移动）
+const isDragging = ref(false)
+
 // 使用连接线composable
 const {
   isConnecting,
@@ -394,7 +411,7 @@ const isShowAddEndNode = computed(() => {
  * 初始化示例数据
  */
 
-const initSampleData = () => {
+const initSampleData = (processPlanNode: any[]) => {
   const mockData = transformProcessPlanToFrontend({
     processPlanNodeList: [
       {
@@ -404,12 +421,7 @@ const initSampleData = () => {
         processPlanNodeJoinList: [], // 绑定的表单项列表（开始节点通常没有关联表单）
       },
       // 流程节点 1
-      {
-        sequence: 1,
-        code: 'Q001',
-        name: '项目计划编辑（查看加注前区）',
-        processPlanNodeJoinList: [], // 该节点绑定的表单项目列表（示例中为空）
-      },
+      ...processPlanNode,
       // 结束节点
       {
         sequence: 2,
@@ -463,12 +475,18 @@ const handleDrop = (event: DragEvent) => {
 const handleNodeMouseDown = (event: MouseEvent, node: Node) => {
   if (!canvasRef.value) return
   const rect = canvasRef.value.getBoundingClientRect()
+  isDragging.value = false // 重置拖拽标志
   _handleNodeMouseDown(event, node, rect)
 }
 
 const handleCanvasMouseMove = (event: MouseEvent) => {
   if (!canvasRef.value) return
   const rect = canvasRef.value.getBoundingClientRect()
+
+  // 如果正在拖拽节点，标记为拖拽状态
+  if (draggingNodeId.value) {
+    isDragging.value = true
+  }
 
   _handleCanvasMouseMove(event, nodes.value, rect)
   updateConnectionMousePos(event, rect)
@@ -477,6 +495,11 @@ const handleCanvasMouseMove = (event: MouseEvent) => {
 const handleCanvasMouseUp = () => {
   _handleCanvasMouseUp()
   cancelConnection()
+
+  // 延迟重置拖拽标志，确保点击事件能正确判断
+  setTimeout(() => {
+    isDragging.value = false
+  }, 0)
 }
 
 const handleCanvasMouseDown = () => {
@@ -487,6 +510,11 @@ const handleCanvasMouseDown = () => {
 }
 
 const handleNodeClick = (node: Node) => {
+  // 如果刚刚发生了拖拽，不触发选中逻辑
+  if (isDragging.value) {
+    return
+  }
+
   if (node.type != 'start' && node.type != 'end') {
     selectedNode.value = node
     selectedConnection.value = null
@@ -545,6 +573,14 @@ const handleSave = async () => {
       isSequentialMode: isSequentialMode.value,
     }
 
+    if (
+      !processData.nodes.filter((i) => i.type !== 'start' && i.type !== 'end')
+        .length
+    ) {
+      ElMessage.warning('请先添加节点')
+      return
+    }
+
     const errorList = checkProcessPlanNodeJoinList(processData.nodes)
     if (errorList.length > 0) {
       errorList.forEach((i) => {
@@ -574,13 +610,53 @@ const handleSave = async () => {
 
           return data
         }),
-      published: false,
+      published: 0,
     })
 
-    ElMessage.success('保存成功')
+    if (status) {
+      ElMessage.success('保存成功')
+      eventbus.$emit('refreshVersionProcessList')
+      eventbus.$emit('refreshProcessList')
+    }
   } catch (error) {
     console.error('保存失败:', error)
     ElMessage.error('保存失败，请重试')
+  }
+}
+
+/**
+ * 发布流程
+ */
+const handlePublish = async () => {
+  try {
+    const processData = {
+      nodes: nodes.value,
+      connections: connections.value,
+      isSequentialMode: isSequentialMode.value,
+    }
+
+    if (
+      !processData.nodes.filter((i) => i.type !== 'start' && i.type !== 'end')
+        .length
+    ) {
+      ElMessage.warning('请先添加节点')
+      return
+    }
+
+    const errorList = checkProcessPlanNodeJoinList(processData.nodes)
+    if (errorList.length > 0) {
+      errorList.forEach((i) => {
+        ElMessage.warning(`节点${i.label}请添加表单`)
+      })
+      return
+    }
+
+    const { status, info } = await publishProcessPlanVersionApi(1)
+
+    ElMessage.success('发布成功')
+  } catch (error) {
+    console.error('发布失败:', error)
+    ElMessage.error('发布失败，请重试')
   }
 }
 
@@ -824,6 +900,10 @@ const addNodeAfter = (type: 'process' | 'end') => {
     processPlanNodeJoinList: [],
   }
 
+  if (type == 'process') {
+    newNode.sequence = currentAddNodeIndex.value + 1
+  }
+
   nodes.value.push(newNode)
 
   outgoingConnections.forEach((conn) => {
@@ -890,23 +970,39 @@ const saveNode = () => {
     return
   }
 
-  if (selectedNode.value.processPlanNodeJoinList.length === 0) {
+  if (!selectedNode.value.processPlanNodeJoinList?.length) {
     ElMessage.warning('请添加表单')
     return
   }
 
-  ElMessage.success('节点保存成功')
+  // ElMessage.success('节点保存成功')
   selectedNode.value = null
   updateNode()
 }
 
-onMounted(() => {
+const getTemplateConfig = async () => {
+  const { status, info } = await getTemplateConfigApi({
+    templateType: '6',
+    systemId: appStore.systemId,
+    loginId: userStore.userInfo?.userId || '',
+  })
+  if (status) {
+    console.log(info, 'info getTemplateConfigApi')
+  }
+}
+
+eventbus.$on('changeTargetVersion', (processPlanNode: any[]) => {
   // 初始化数据
-  initSampleData()
+  initSampleData(processPlanNode)
   // 自动整理布局
   handleAutoArrange()
+})
+
+onMounted(() => {
   // 获取动态表单数据
   getAutoFormList()
+  // 获取审批模版
+  getTemplateConfig()
 })
 </script>
 
@@ -1011,93 +1107,68 @@ onMounted(() => {
   right: 30px;
   z-index: 100;
   display: flex;
-  flex-direction: column;
-  gap: 16px;
-  align-items: flex-end;
-
-  .toolbar-item {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 12px 20px;
-    background: white;
-    border-radius: 24px;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
-    transition: all 0.3s ease;
-
-    &:hover {
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
-      transform: translateY(-2px);
-    }
-
-    .mode-switch {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      cursor: pointer;
-
-      .mode-label {
-        font-size: 14px;
-        font-weight: 500;
-        color: #333;
-        white-space: nowrap;
-      }
-    }
-
-    .help-icon {
-      font-size: 16px;
-      color: #999;
-      cursor: help;
-      transition: color 0.3s ease;
-
-      &:hover {
-        color: #1890ff;
-      }
-    }
-  }
-
-  .toolbar-divider {
-    width: 80%;
-    height: 1px;
-    background: #e8e8e8;
-    margin: 4px 0;
-  }
+  flex-direction: row;
+  gap: 12px;
+  align-items: center;
+  background: rgb(33 33 33);
+  backdrop-filter: blur(10px);
+  padding: 8px;
+  border-radius: 30px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.8);
 
   .toolbar-btn {
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 12px 20px;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
+    gap: 6px;
+    padding: 10px 18px;
     border: none;
-    border-radius: 24px;
+    border-radius: 22px;
     font-size: 14px;
-    font-weight: 600;
+    font-weight: 500;
     cursor: pointer;
-    box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
     transition: all 0.3s ease;
+    white-space: nowrap;
 
     svg {
-      width: 20px;
-      height: 20px;
+      width: 18px;
+      height: 18px;
     }
 
     &:hover {
-      transform: translateY(-3px) scale(1.05);
-      box-shadow: 0 12px 28px rgba(102, 126, 234, 0.5);
+      transform: translateY(-2px);
     }
 
     &:active {
-      transform: translateY(-1px) scale(1.02);
+      transform: translateY(0);
+    }
+
+    &.arrange-btn {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+
+      &:hover {
+        box-shadow: 0 6px 16px rgba(102, 126, 234, 0.4);
+      }
     }
 
     &.save-btn {
       background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
-      box-shadow: 0 8px 20px rgba(17, 153, 142, 0.4);
+      color: white;
+      box-shadow: 0 4px 12px rgba(17, 153, 142, 0.3);
 
       &:hover {
-        box-shadow: 0 12px 28px rgba(17, 153, 142, 0.5);
+        box-shadow: 0 6px 16px rgba(17, 153, 142, 0.4);
+      }
+    }
+
+    &.publish-btn {
+      background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+      color: white;
+      box-shadow: 0 4px 12px rgba(79, 172, 254, 0.3);
+
+      &:hover {
+        box-shadow: 0 6px 16px rgba(79, 172, 254, 0.4);
       }
     }
   }

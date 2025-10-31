@@ -41,10 +41,10 @@
             require-asterisk-position="left"
             class="h-full"
             :style="{
-              padding: appStore.isMobile ? '0 20px ' : '0 10px 0 20px',
+              padding: appStore.isMobile ? '0 10px ' : '0 10px 0 20px',
             }"
           >
-            <div class="flex flex-wrap justify-between pl-[8px]">
+            <div class="flex flex-wrap justify-between">
               <template v-for="item in formList" :key="item.id">
                 <!-- 标题 -->
                 <div
@@ -924,7 +924,7 @@ const fromClass = computed(() => {
     return 'w-full'
   }
 
-  return 'w-[calc(50%-12px)] mb-[24px]'
+  return 'half-width mb-[24px]'
 })
 
 const getOptions = (item: any) => {
@@ -1236,6 +1236,10 @@ onBeforeUnmount(() => {
   .left-container {
     display: none;
   }
+}
+
+.half-width {
+  width: calc(50% - 12px);
 }
 
 :deep(.classify-dialog) {

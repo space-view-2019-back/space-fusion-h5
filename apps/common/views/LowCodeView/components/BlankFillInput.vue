@@ -28,7 +28,7 @@
     <!-- 答题模式：用户填写答案 -->
     <div v-else-if="mode === 'answer'" class="answer-mode">
       <!-- PC端：内联显示 -->
-      <div v-if="!appStore.isMobile" class="blank-question-inline">
+      <div class="blank-question-inline">
         <template v-for="(segment, index) in templateSegments" :key="index">
           <!-- 静态文本（不可编辑） -->
           <span v-if="segment.type === 'text'" class="text-segment">
@@ -52,7 +52,7 @@
       </div>
 
       <!-- 移动端：分离显示 -->
-      <div v-else class="mobile-mode">
+      <!-- <div v-else class="mobile-mode">
         <div class="question-text mb-4">
           {{ templateTextWithPlaceholders }}
         </div>
@@ -72,7 +72,7 @@
             />
           </div>
         </div>
-      </div>
+      </div> -->
     </div>
 
     <!-- 查看模式：显示已填写的答案（只读） -->

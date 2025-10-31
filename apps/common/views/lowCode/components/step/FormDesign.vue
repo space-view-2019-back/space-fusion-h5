@@ -869,7 +869,7 @@ const handleCanvasDrop = (event: DragEvent, forceToEnd = false) => {
       type: draggedComponent.value.type as FrontendControlType,
       label: draggedComponent.value.label,
       field: `field_${formComponents.value.length + 1}`,
-      placeholder: `请输入${draggedComponent.value.label}`,
+      placeholder: `${draggedComponent.value.type == 'input' ? '请输入' : '请选择'}${draggedComponent.value.label}`,
       required: draggedComponent.value.type != 'title',
       props: { ...cloneDeep(draggedComponent.value.defaultProps) },
       print: draggedComponent.value.print,
@@ -1000,7 +1000,7 @@ const onDrop = (e: DragEvent, dropIndex: number) => {
         type: draggedComponent.value.type as FrontendControlType,
         label: draggedComponent.value.label,
         field: `field_${formComponents.value.length + 1}`,
-        placeholder: `请输入${draggedComponent.value.label}`,
+      placeholder: `${draggedComponent.value.type == 'input' ? '请输入' : '请选择'}${draggedComponent.value.label}`,
         required: draggedComponent.value.type != 'title',
         props: { ...cloneDeep(draggedComponent.value.defaultProps) },
         print: draggedComponent.value.print,
@@ -1075,7 +1075,7 @@ const handleTailDrop = (event: DragEvent) => {
       type: draggedComponent.value.type as FrontendControlType,
       label: draggedComponent.value.label,
       field: `field_${formComponents.value.length + 1}`,
-      placeholder: `请输入${draggedComponent.value.label}`,
+      placeholder: `${draggedComponent.value.type == 'input' ? '请输入' : '请选择'}${draggedComponent.value.label}`,
       required: draggedComponent.value.type != 'title',
       props: { ...cloneDeep(draggedComponent.value.defaultProps) },
       defaultValue: draggedComponent.value.defaultValue,
@@ -1260,7 +1260,6 @@ const loadFromBackendFormat = (
         control.tableConfig &&
         control.tableConfig.controls
       ) {
-
         if (control?.controlConfig?.tableConfig) {
           delete control.controlConfig.tableConfig
         }

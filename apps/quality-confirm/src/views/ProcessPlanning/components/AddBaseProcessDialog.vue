@@ -72,7 +72,10 @@
 
 <script setup lang="ts">
 import { Search } from '@element-plus/icons-vue'
-import { saveProcessDefinitionApi } from '@quality/api/process'
+import {
+  saveProcessDefinitionApi,
+  updateProcessDefinitionApi,
+} from '@quality/api/process'
 import eventbus from '@quality/utils/eventbus'
 import { useElementSize } from '@vueuse/core'
 
@@ -149,6 +152,18 @@ const handleSubmit = () => {
         delete form.value.id
       }
 
+      if (form.value.id) {
+        const { status } = await updateProcessDefinitionApi(form.value)
+        if (status) {
+          ElMessage.success('更新成功')
+          eventbus.$emit('refreshProcessList', null)
+          _visible.value = false
+        } else {
+        ElMessage.error('更新失败')
+        }
+        return
+      }
+
       const { status } = await saveProcessDefinitionApi(form.value)
       if (status) {
         ElMessage.success('创建成功')
@@ -161,11 +176,9 @@ const handleSubmit = () => {
   })
 }
 
-
 onBeforeUnmount(() => {
   eventbus.$off('editProcessPlanDefinition')
 })
-
 </script>
 
 <style scoped lang="scss">

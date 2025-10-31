@@ -15,6 +15,18 @@ export const saveProcessDefinitionApi = (data: {
   )
 }
 
+// 更新流程策划定义
+export const updateProcessDefinitionApi = (data: {
+  id: number | string
+  name: string
+  description?: string
+}) => {
+  return axios.postJson(
+    `${baseUrl}/wave-process-plan-version/definition/update`,
+    data
+  )
+}
+
 // 分页查询流程策划定义列表
 export const getProcessDefinitionListApi = (data: {
   name?: string
@@ -38,10 +50,17 @@ export interface ProcessPlanNodeList {
   name: string
   processPlanNodeJoinList: ProcessPlanNodeJoinList[]
 }
+
+export enum publishedEnum {
+  DRAFT = 0, // 草稿
+  APPROVING = 1, // 审批中
+  PUBLISHED = 2, // 已发布
+  APPROVAL_FAILED = 3, // 审批失败
+}
 export interface CreateProcessPlanVersionApiData {
   processPlanDefinitionId: number
   processPlanNodeList: ProcessPlanNodeList[]
-  published: boolean
+  published: publishedEnum
 }
 export const createProcessPlanVersionApi = (
   data: CreateProcessPlanVersionApiData
@@ -62,6 +81,7 @@ export interface ProcessPlanDefinitionVersion {
   updateBy: string // 更新人
   version: number // 版本号
   published: boolean // 是否发布
+  status: publishedEnum // 状态
   isLatest: boolean // 是否最新版本
   processPlanDefinitionId: string
   processPlanDefinitionName: string // 流程策划定义名称
@@ -69,6 +89,65 @@ export interface ProcessPlanDefinitionVersion {
 export const getProcessPlanDefinitionVersionListApi = (id: number | string) => {
   return axios.postJson<ProcessPlanDefinitionVersion[]>(
     `${baseUrl}/wave-process-plan-version/definition/versions?processPlanDefinitionId=${id}`,
+    {}
+  )
+}
+
+// 删除流程策划版本（仅限草稿版本）
+export const deleteProcessPlanVersionApi = (id: number | string) => {
+  return axios.postJson<any>(
+    `${baseUrl}/wave-process-plan-version/delete?versionId=${id}`,
+    {}
+  )
+}
+
+// 发布流程策划版本
+export const publishProcessPlanVersionApi = (id: number | string) => {
+  return axios.postJson<any>(
+    `${baseUrl}/wave-process-plan-version/publish?versionId=${id}`,
+    {}
+  )
+}
+
+export interface ProcessPlanNodeJoinList2 {
+  id: string
+  processPlanVersionId: string
+  processPlanNodeId: string
+  targetFormId: string
+  createAt: string
+  createBy: string
+}
+
+export interface ProcessPlanNodeList2 {
+  id: string
+  processPlanVersionId: string
+  sequence: number
+  code: string
+  name: string
+  createAt: string
+  createBy: string
+  processPlanNodeJoinList: ProcessPlanNodeJoinList2[]
+}
+
+export interface ProcessPlanDefinitionVersionDetailData {
+  id: string
+  versionName: string
+  createAt: string
+  updateAt: string
+  createBy: string
+  updateBy: string
+  version: number
+  status: number
+  isLatest: boolean
+  processPlanDefinitionId: string
+  processPlanNodeList: ProcessPlanNodeList2[]
+}
+// 获取流程策划定义的版本详情
+export const getProcessPlanDefinitionVersionDetailApi = (
+  id: number | string
+) => {
+  return axios.postJson<ProcessPlanDefinitionVersionDetailData>(
+    `${baseUrl}/wave-process-plan-version/detail?versionId=${id}`,
     {}
   )
 }

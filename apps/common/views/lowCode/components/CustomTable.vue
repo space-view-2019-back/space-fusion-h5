@@ -201,7 +201,9 @@
           <div class="sub-table-header">
             <div>列</div>
             <div>
-              <Button size="small" @click="copyColumnTemplate">复制输入模板</Button>
+              <Button size="small" @click="copyColumnTemplate">
+                复制输入模板
+              </Button>
             </div>
           </div>
           <div class="content">
@@ -1361,7 +1363,23 @@ defineExpose({
 
 .sub-table-dialog-content {
   height: 85vh;
-  gap: 16px;
+  gap: 20px;
+  background: var(--bg-page);
+  padding: 20px;
+  border-radius: 16px;
+
+  > .flex-1 {
+    background: var(--bg-page);
+    backdrop-filter: saturate(180%) blur(20px);
+    border-radius: 16px;
+    border: 0.5px solid rgba(0, 0, 0, 0.08);
+    box-shadow:
+      0 4px 16px rgba(0, 0, 0, 0.06),
+      0 2px 4px rgba(0, 0, 0, 0.04);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
 
   .merge-container {
     display: flex;
@@ -1369,10 +1387,13 @@ defineExpose({
     width: 380px;
     min-width: 380px;
     height: 100%;
-    background: linear-gradient(to bottom, var(--bg-page), var(--bg-light));
-    border-radius: 12px;
-    border: 1px solid var(--border-light);
-    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+    background: var(--fill-base);
+    backdrop-filter: saturate(180%) blur(20px);
+    border-radius: 16px;
+    border: 0.5px solid rgba(0, 0, 0, 0.08);
+    box-shadow:
+      0 4px 16px rgba(0, 0, 0, 0.06),
+      0 2px 4px rgba(0, 0, 0, 0.04);
     overflow: hidden;
   }
 
@@ -1380,23 +1401,28 @@ defineExpose({
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 16px 20px;
-    background: var(--bg-page);
-    border-bottom: 1px solid var(--border-light);
+    padding: 20px 24px;
+    background: var(--fill-base);
+    backdrop-filter: saturate(180%) blur(20px);
+    border-bottom: 0.5px solid rgba(0, 0, 0, 0.08);
     flex-shrink: 0;
   }
 
   .merge-title {
     display: flex;
     align-items: center;
-    gap: 10px;
-    font-size: 15px;
+    gap: 12px;
+    font-size: 17px;
     font-weight: 600;
     color: var(--text-primary);
+    letter-spacing: -0.02em;
+    font-family:
+      -apple-system, BlinkMacSystemFont, 'Segoe UI', 'SF Pro Display',
+      sans-serif;
 
     .merge-icon {
-      width: 20px;
-      height: 20px;
+      width: 22px;
+      height: 22px;
       color: var(--primary-color);
     }
   }
@@ -1405,27 +1431,55 @@ defineExpose({
     display: flex;
     align-items: center;
     gap: 6px;
-    font-size: 13px;
-    padding: 6px 12px;
-    transition: all 0.2s ease;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 8px 16px;
+    background: var(--primary-color);
+    color: var(--text-white);
+    border: none;
+    border-radius: 10px;
+    transition: all 0.3s cubic-bezier(0.28, 0.11, 0.32, 1);
+    box-shadow: 0 2px 8px rgba(0, 122, 255, 0.25);
 
     .btn-icon {
-      width: 14px;
-      height: 14px;
+      width: 16px;
+      height: 16px;
     }
 
     &:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 4px 8px rgba(16, 185, 129, 0.3);
+      background: var(--el-color-primary);
+      transform: scale(1.02);
+      box-shadow: 0 4px 12px rgba(0, 122, 255, 0.35);
+    }
+
+    &:active {
+      transform: scale(0.98);
     }
   }
 
   .merge-content {
     flex: 1;
     overflow-y: auto;
-    padding: 20px;
+    padding: 24px;
     display: flex;
     flex-direction: column;
+
+    &::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    &::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background: rgba(0, 0, 0, 0.15);
+      border-radius: 10px;
+
+      &:hover {
+        background: rgba(0, 0, 0, 0.25);
+      }
+    }
   }
 
   .merge-empty {
@@ -1435,27 +1489,33 @@ defineExpose({
     justify-content: center;
     padding: 60px 20px;
     text-align: center;
-    opacity: 0.8;
 
     .empty-icon {
-      width: 64px;
-      height: 64px;
+      width: 72px;
+      height: 72px;
       color: var(--text-placeholder);
-      margin-bottom: 16px;
-      opacity: 0.5;
+      margin-bottom: 20px;
+      opacity: 0.6;
     }
 
     .empty-text {
-      font-size: 15px;
-      color: var(--text-secondary);
-      margin: 0 0 8px 0;
-      font-weight: 500;
+      font-size: 17px;
+      color: var(--text-primary);
+      margin: 0 0 10px 0;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      font-family:
+        -apple-system, BlinkMacSystemFont, 'Segoe UI', 'SF Pro Display',
+        sans-serif;
     }
 
     .empty-hint {
-      font-size: 13px;
-      color: var(--text-placeholder);
+      font-size: 14px;
+      color: var(--text-regular);
       margin: 0;
+      font-weight: 400;
+      font-family:
+        -apple-system, BlinkMacSystemFont, 'Segoe UI', 'SF Pro Text', sans-serif;
     }
   }
 
@@ -1468,20 +1528,23 @@ defineExpose({
   .merge-list-header {
     display: grid;
     grid-template-columns: 1fr 1fr 1fr 1fr 48px;
-    gap: 8px;
-    padding: 8px 12px;
-    background: var(--bg-page);
-    border-radius: 8px;
-    border: 1px solid var(--border-light);
-    margin-bottom: 4px;
+    gap: 10px;
+    padding: 12px 16px;
+    background: rgba(0, 0, 0, 0.03);
+    border-radius: 10px;
+    border: none;
+    margin-bottom: 8px;
 
     .header-cell {
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 600;
-      color: var(--text-primary);
+      color: var(--text-regular);
       text-align: center;
       text-transform: uppercase;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.06em;
+      font-family:
+        -apple-system, BlinkMacSystemFont, 'Segoe UI', 'SF Pro Display',
+        sans-serif;
     }
 
     .header-action {
@@ -1492,18 +1555,20 @@ defineExpose({
   .merge-item {
     display: grid;
     grid-template-columns: 1fr 1fr 1fr 1fr 48px;
-    gap: 8px;
-    padding: 12px;
-    background: var(--bg-page);
-    border-radius: 8px;
-    border: 1px solid var(--border-light);
-    transition: all 0.2s ease;
+    gap: 10px;
+    padding: 14px 16px;
+    background: var(--fill-base);
+    border-radius: 12px;
+    // border: 0.5px solid rgba(0, 0, 0, 0.08);
+    transition: all 0.3s cubic-bezier(0.28, 0.11, 0.32, 1);
     align-items: center;
+    // box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
 
     &:hover {
-      border-color: var(--primary-color);
-      box-shadow: 0 2px 8px rgba(16, 185, 129, 0.15);
-      transform: translateY(-1px);
+      border-color: rgba(0, 122, 255, 0.3);
+      box-shadow:
+        0 4px 12px rgba(0, 0, 0, 0.08),
+        0 0 0 1px rgba(0, 122, 255, 0.1);
 
       .delete-merge-btn {
         opacity: 1;
@@ -1512,11 +1577,16 @@ defineExpose({
 
     .merge-input {
       width: 100%;
-      font-size: 13px;
+      font-size: 14px;
 
       :deep(input) {
         text-align: center;
         font-weight: 500;
+        border-radius: 8px;
+        // border: 1px solid rgba(0, 0, 0, 0.08);
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', 'SF Pro Display',
+          sans-serif;
       }
     }
 
@@ -1529,120 +1599,130 @@ defineExpose({
       border: none;
       background: transparent;
       cursor: pointer;
-      border-radius: 6px;
-      transition: all 0.2s ease;
-      opacity: 0.6;
+      border-radius: 8px;
+      transition: all 0.3s cubic-bezier(0.28, 0.11, 0.32, 1);
+      opacity: 0.5;
       margin: 0 auto;
 
       &:hover {
         opacity: 1;
-        background: rgba(239, 68, 68, 0.1);
+        background: rgba(255, 59, 48, 0.1);
         transform: scale(1.1);
 
         .delete-merge-icon {
-          color: #ef4444;
+          color: var(--error-color);
         }
+      }
+
+      &:active {
+        transform: scale(0.95);
       }
 
       .delete-merge-icon {
         width: 18px;
         height: 18px;
-        color: var(--text-placeholder);
-        transition: color 0.2s ease;
+        color: var(--text-regular);
+        transition: color 0.3s cubic-bezier(0.28, 0.11, 0.32, 1);
       }
-    }
-  }
-
-  /* 自定义滚动条 */
-  .merge-content::-webkit-scrollbar {
-    width: 6px;
-  }
-
-  .merge-content::-webkit-scrollbar-track {
-    background: transparent;
-  }
-
-  .merge-content::-webkit-scrollbar-thumb {
-    background: var(--border-dark);
-    border-radius: 3px;
-
-    &:hover {
-      background: var(--primary-color);
     }
   }
 
   .sub-table-header {
     position: relative;
     text-align: center;
-    font-size: var(--text-14);
+    font-size: 15px;
     font-weight: 600;
-    padding: 10px;
-    color: #fff;
-    background: linear-gradient(135deg, #ababab 0%, #1c1c1c 100%);
-    border-radius: 8px 8px 0 0;
-    box-shadow: 0 2px 8px rgba(173, 173, 173, 0.3);
-    letter-spacing: 2px;
+    padding: 20px 24px;
+    padding-left: 70px;
+    color: var(--text-primary);
+    background: var(--fill-light);
+    border-bottom: 0.5px solid rgba(0, 0, 0, 0.08);
     display: flex;
-    padding-left: 60px;
     justify-content: space-between;
+    align-items: center;
+    transition: all 0.4s cubic-bezier(0.28, 0.11, 0.32, 1);
+    flex-shrink: 0;
 
-    &::after {
-      content: '';
-      position: absolute;
-      left: 0;
-      bottom: 0;
-      width: 100%;
-      height: 2px;
-      background: linear-gradient(
-        90deg,
-        transparent,
-        rgba(255, 255, 255, 0.3),
-        transparent
-      );
+    > div:first-child {
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+      font-family:
+        -apple-system, BlinkMacSystemFont, 'Segoe UI', 'SF Pro Display',
+        sans-serif;
+    }
+
+    :deep(.el-button) {
+      font-size: 14px;
+      font-weight: 500;
+      padding: 8px 16px;
+      background: var(--primary-color);
+      color: var(--text-white);
+      border: none;
+      border-radius: 10px;
+      transition: all 0.3s cubic-bezier(0.28, 0.11, 0.32, 1);
+      box-shadow: 0 2px 8px rgba(0, 122, 255, 0.25);
+
+      &:hover {
+        background: var(--el-color-primary);
+        transform: scale(1.02);
+        box-shadow: 0 4px 12px rgba(0, 122, 255, 0.35);
+      }
+
+      &:active {
+        transform: scale(0.98);
+      }
     }
   }
 
   .content {
     display: flex;
-    height: 100%;
+    flex: 1;
+    background: var(--fill-base);
+    overflow: hidden;
 
     :deep(.sub-table-container) {
-      width: calc(100% - 40px) !important;
+      width: calc(100% - 70px) !important;
+      background: var(--fill-base);
     }
 
     .sub-table-label {
       position: relative;
       display: flex;
-      padding: 10px;
+      padding: 20px 16px;
       align-items: center;
       justify-content: center;
-      font-size: var(--text-14);
+      font-size: 16px;
       font-weight: 600;
       height: 100%;
-      min-width: 40px;
-      color: #fff;
-      background: linear-gradient(135deg, #ababab 0%, #1c1c1c 100%);
-      box-shadow: 0 2px 8px rgba(173, 173, 173, 0.3);
-      letter-spacing: 2px;
+      min-width: 70px;
+      color: var(--text-primary);
+      background: var(--fill-light);
+      border-right: 0.5px solid rgba(0, 0, 0, 0.08);
       writing-mode: vertical-rl;
       text-orientation: upright;
-
-      &::after {
-        content: '';
-        position: absolute;
-        right: 0;
-        top: 0;
-        width: 2px;
-        height: 100%;
-        background: linear-gradient(
-          180deg,
-          transparent,
-          rgba(255, 255, 255, 0.3),
-          transparent
-        );
-      }
+      letter-spacing: -0.02em;
+      font-family:
+        -apple-system, BlinkMacSystemFont, 'Segoe UI', 'SF Pro Display',
+        sans-serif;
+      transition: all 0.4s cubic-bezier(0.28, 0.11, 0.32, 1);
     }
   }
+}
+
+// 优化整个子表格弹窗的外层容器
+:deep(.el-dialog) {
+  background: var(--bg-page);
+  border-radius: 16px;
+  box-shadow:
+    0 20px 60px rgba(0, 0, 0, 0.15),
+    0 5px 20px rgba(0, 0, 0, 0.1);
+}
+
+:deep(.el-dialog__body) {
+  padding: 0;
+  background: transparent;
 }
 
 // 动画效果
@@ -1675,6 +1755,24 @@ defineExpose({
   }
   100% {
     transform: translateX(-50%) translateY(-3px);
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes shimmer-vertical {
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: translateY(100%);
   }
 }
 </style>

@@ -33,7 +33,9 @@
             <Button type="primary" size="small" @click="showProcessDialog(row)">
               查看
             </Button>
-            <Button type="success" size="small" @click="editProcessDialog(row)">编辑</Button>
+            <Button type="success" size="small" @click="editProcessDialog(row)">
+              编辑
+            </Button>
             <Button type="danger" size="small">删除</Button>
           </div>
         </template>
@@ -54,7 +56,7 @@ import eventbus from '@quality/utils/eventbus'
 import { useElementSize } from '@vueuse/core'
 import { debounce } from 'lodash-es'
 
-import { onMounted, ref, watch } from 'vue'
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import { Button, Dialog } from '@monorepo/ui'
 
@@ -103,6 +105,14 @@ const showProcessDialog = (row: any) => {
 const editProcessDialog = (row: any) => {
   eventbus.$emit('editProcessPlanDefinition', row)
 }
+
+eventbus.$on('refreshProcessList', () => {
+  getList()
+})
+
+onBeforeUnmount(() => {
+  eventbus.$off('refreshProcessList')
+})
 
 onMounted(() => {
   getList()
