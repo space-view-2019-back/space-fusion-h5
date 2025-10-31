@@ -13,180 +13,42 @@
         header-align="center"
         @cell-click="cellClickEvent"
       >
-        <template v-if="!appStore.isMobile">
-          <vxe-column align="center" type="seq" width="70" />
-          <vxe-column width="70">
-            <template #default>
-              <img :src="imgPath" />
-            </template>
-          </vxe-column>
-          <vxe-column
-            field="subject"
-            :show-overflow="false"
-            title="主题"
-            align="left"
-            minWidth="250"
-          />
-          <vxe-column title="关键词" min-width="300">
-            <template #default="{ row }">
-              <div class="flex flex-wrap gap-2 overflow-y-auto p-3">
-                <Tag
-                  type="primary"
-                  effect="plain"
-                  v-for="(keyword, index) in row?.extractResultObj?.KEYWORDS"
-                  :key="index"
+        <!-- 序号列（仅PC端） -->
+        <vxe-column
+          v-if="!appStore.isMobile"
+          align="center"
+          type="seq"
+          min-width="70"
+        />
+
+        <!-- 图标列（仅PC端） -->
+        <vxe-column v-if="!appStore.isMobile" width="70">
+          <template #default>
+            <img :src="imgPath" />
+          </template>
+        </vxe-column>
+
+        <!-- 会议主题列 -->
+        <vxe-column
+          :show-overflow="false"
+          title="会议主题"
+          align="left"
+          :min-width="appStore.isMobile ? 100 : 300"
+          :fixed="appStore.isMobile ? 'left' : undefined"
+        >
+          <template #default="{ row }">
+            <div>
+              <div class="truncate">
+                <span
+                  v-if="row.subject && row.subject.startsWith('office-audio')"
                 >
-                  {{ keyword }}
-                </Tag>
+                  {{ row.meetingInfo || '未命名会议' }}
+                </span>
+                <span v-else>
+                  {{ row.subject || '无主题' }}
+                </span>
               </div>
-            </template>
-          </vxe-column>
-
-          <vxe-column
-            field="extractResultObj.SUMMARY"
-            title="摘要"
-            align="left"
-            min-width="300"
-          />
-          <vxe-column
-            align="center"
-            title="创建信息"
-            v-if="!appStore.isMobile"
-            width="220"
-          >
-            <template #default="{ row }">
-              <Popover placement="top-start" :width="200" trigger="hover">
-                <template #reference>
-                  <div>
-                    <div class="mb-1 flex items-center justify-center gap-2">
-                      <img
-                        :src="row.creatInfo?.avatar"
-                        class="h-8 w-8 rounded-full"
-                      />
-                      <span>{{ row.creatInfo?.nickname }}</span>
-                    </div>
-                    <div>{{ row.createAt }}</div>
-                  </div>
-                </template>
-                <div class="flex flex-col gap-2">
-                  <div class="flex items-center gap-2">
-                    <span>部门：{{ row.creatInfo?.department }}</span>
-                  </div>
-                </div>
-              </Popover>
-            </template>
-          </vxe-column>
-          <vxe-column align="center" title="提取状态" width="140">
-            <template #default="{ row }">
-              <div class="mb-1">
-                <Tag effect="plain" v-if="row.handleEndAt" type="success">
-                  <div class="flex items-center gap-1">
-                    <span>录音转写</span>
-                    <el-icon size="16"><SuccessFilled /></el-icon>
-                  </div>
-                </Tag>
-                <Tag effect="plain" v-else type="info">
-                  <div class="flex items-center gap-1">
-                    <span>录音转写</span>
-                    <div class="flex items-center">
-                      <span class="animate-pulse-dot animate-pulse-delay-0">
-                        .
-                      </span>
-                      <span class="animate-pulse-dot animate-pulse-delay-1">
-                        .
-                      </span>
-                      <span class="animate-pulse-dot animate-pulse-delay-2">
-                        .
-                      </span>
-                    </div>
-                  </div>
-                </Tag>
-              </div>
-              <div>
-                <Tag effect="plain" v-if="row.aiExtractAt" type="success">
-                  <div class="flex items-center gap-1">
-                    <span>AI 总结</span>
-                    <el-icon size="16"><SuccessFilled /></el-icon>
-                  </div>
-                </Tag>
-
-                <Tag effect="plain" v-else type="info">
-                  <div class="flex items-center gap-1">
-                    <span>AI总结</span>
-                    <div class="flex h-full items-center">
-                      <span class="animate-pulse-dot animate-pulse-delay-0">
-                        .
-                      </span>
-                      <span class="animate-pulse-dot animate-pulse-delay-1">
-                        .
-                      </span>
-                      <span class="animate-pulse-dot animate-pulse-delay-2">
-                        .
-                      </span>
-                    </div>
-                  </div>
-                </Tag>
-              </div>
-            </template>
-          </vxe-column>
-          <vxe-column align="center" title="关联会议" width="140">
-            <template #default="{ row }">
-              <div
-                class="text-(--el-color-success)"
-                v-if="row.meetingInfo"
-                @click.stop="openMeetingSelect(row)"
-              >
-                {{ row.meetingInfo }}
-              </div>
-              <Button
-                v-else
-                type="primary"
-                link
-                @click.stop="openMeetingSelect(row)"
-              >
-                选择
-              </Button>
-            </template>
-          </vxe-column>
-          <vxe-column align="center" title="操作" width="140">
-            <template #default="{ row }">
-              <template v-if="!row.delFlag">
-                <Button disabled link>删除</Button>
-              </template>
-              <Popconfirm
-                v-else
-                title="确定删除该语音记录吗？"
-                :icon="Warning"
-                icon-color="var(--error-color)"
-                @confirm="deleteAudio(row.id)"
-              >
-                <template #reference>
-                  <Button
-                    link
-                    type="danger"
-                    @click="(e) => e.stopPropagation()"
-                  >
-                    删除
-                  </Button>
-                </template>
-              </Popconfirm>
-            </template>
-          </vxe-column>
-        </template>
-        <!-- 手机端 -->
-        <template v-else>
-          <vxe-column
-            field="subject"
-            :show-overflow="false"
-            title="主题"
-            align="left"
-            fixed="left"
-            min-width="120"
-          />
-
-          <vxe-column align="center" title="提取状态" width="80">
-            <template #default="{ row }">
-              <div>
+              <div class="mt-1 flex items-center gap-2">
                 <Tag
                   effect="plain"
                   size="small"
@@ -194,13 +56,13 @@
                   type="success"
                 >
                   <div class="flex items-center gap-1">
-                    <span>转写</span>
-                    <el-icon size="16"><SuccessFilled /></el-icon>
+                    <span>{{ appStore.isMobile ? '转写' : '录音转写' }}</span>
+                    <el-icon size="12"><SuccessFilled /></el-icon>
                   </div>
                 </Tag>
-                <Tag size="small" effect="plain" v-else type="info">
+                <Tag effect="plain" size="small" v-else type="info">
                   <div class="flex items-center gap-1">
-                    <span>转写</span>
+                    <span>{{ appStore.isMobile ? '转写' : '录音转写' }}</span>
                     <div class="flex items-center">
                       <span class="animate-pulse-dot animate-pulse-delay-0">
                         .
@@ -214,8 +76,6 @@
                     </div>
                   </div>
                 </Tag>
-              </div>
-              <div>
                 <Tag
                   effect="plain"
                   size="small"
@@ -223,14 +83,13 @@
                   type="success"
                 >
                   <div class="flex items-center gap-1">
-                    <span>总结</span>
-                    <el-icon size="16"><SuccessFilled /></el-icon>
+                    <span>{{ appStore.isMobile ? '总结' : 'AI 总结' }}</span>
+                    <el-icon size="12"><SuccessFilled /></el-icon>
                   </div>
                 </Tag>
-
-                <Tag size="small" effect="plain" v-else type="info">
+                <Tag effect="plain" size="small" v-else type="info">
                   <div class="flex items-center gap-1">
-                    <span>总结</span>
+                    <span>{{ appStore.isMobile ? '总结' : 'AI总结' }}</span>
                     <div class="flex h-full items-center">
                       <span class="animate-pulse-dot animate-pulse-delay-0">
                         .
@@ -245,71 +104,153 @@
                   </div>
                 </Tag>
               </div>
-            </template>
-          </vxe-column>
-          <vxe-column
-            align="center"
-            title="创建人"
-            v-if="appStore.isMobile"
-            width="70"
-          >
-            <template #default="{ row }">
-              <div class="flex flex-col items-center justify-center gap-1">
-                <img
-                  :src="row.creatInfo?.avatar"
-                  class="h-8 w-8 rounded-full"
-                />
-                <span class="text-xs">{{ row.creatInfo?.nickname }}</span>
-              </div>
-            </template>
-          </vxe-column>
-          <vxe-column align="center" title="关联会议" width="120" show-overflow>
-            <template #default="{ row }">
-              <div
-                class="text-(--el-color-success)"
-                v-if="row.meetingInfo"
-                @click.stop="openMeetingSelect(row)"
-              >
-                {{ row.meetingInfo }}
-              </div>
-              <Button
-                v-else
+            </div>
+          </template>
+        </vxe-column>
+
+        <!-- 关键词列（仅PC端） -->
+        <vxe-column v-if="!appStore.isMobile" title="关键词" min-width="600">
+          <template #default="{ row }">
+            <div class="flex flex-wrap gap-2 overflow-y-auto p-3">
+              <Tag
                 type="primary"
-                link
+                effect="plain"
+                v-for="(keyword, index) in row?.extractResultObj?.KEYWORDS"
+                :key="index"
+              >
+                {{ keyword }}
+              </Tag>
+            </div>
+          </template>
+        </vxe-column>
+
+        <!-- 摘要列（仅PC端） -->
+        <vxe-column v-if="!appStore.isMobile" title="摘要" width="360">
+          <template #default="{ row }">
+            <!-- 将 AGENDA 数组按行展示 -->
+            <div
+              v-if="
+                Array.isArray(row?.extractResultObj?.MEETING_SUMMARY?.AGENDA) &&
+                row.extractResultObj.MEETING_SUMMARY.AGENDA.length
+              "
+            >
+              <div
+                v-for="(item, index) in row.extractResultObj.MEETING_SUMMARY
+                  .AGENDA"
+                :key="index"
+                class="leading-6"
+              >
+                {{ index + 1 }}. {{ item }}
+              </div>
+            </div>
+            <span v-else>-</span>
+          </template>
+        </vxe-column>
+
+        <!-- 创建信息列（PC端） -->
+        <vxe-column
+          v-if="!appStore.isMobile"
+          align="center"
+          title="创建信息"
+          min-width="220"
+        >
+          <template #default="{ row }">
+            <Popover placement="top-start" :width="200" trigger="hover">
+              <template #reference>
+                <div>
+                  <div class="mb-1 flex items-center justify-center gap-2">
+                    <img
+                      :src="row.creatInfo?.avatar"
+                      class="h-8 w-8 rounded-full"
+                    />
+                    <span>{{ row.creatInfo?.nickname }}</span>
+                  </div>
+                  <div>{{ row.createAt }}</div>
+                  <div
+                    class="mt-1 cursor-pointer text-sm"
+                    :class="{
+                      'text-(--el-color-success)': row.meetingInfo,
+                      'text-(--primary-color)': !row.meetingInfo,
+                    }"
+                    @click.stop="openMeetingSelect(row)"
+                  >
+                    {{ row.meetingInfo || '关联会议' }}
+                  </div>
+                </div>
+              </template>
+              <div class="flex flex-col gap-2">
+                <div class="flex items-center gap-2">
+                  <span>部门：{{ row.creatInfo?.department }}</span>
+                </div>
+              </div>
+            </Popover>
+          </template>
+        </vxe-column>
+
+        <!-- 创建人列（移动端） -->
+        <vxe-column
+          v-if="appStore.isMobile"
+          align="center"
+          title="创建人"
+          min-width="70"
+        >
+          <template #default="{ row }">
+            <div class="flex flex-col items-center justify-center gap-1">
+              <img :src="row.creatInfo?.avatar" class="h-8 w-8 rounded-full" />
+              <span class="text-xs">{{ row.creatInfo?.nickname }}</span>
+              <div
+                class="mt-1 cursor-pointer text-xs"
+                :class="{
+                  'text-(--el-color-success)': row.meetingInfo,
+                  'text-(--primary-color)': !row.meetingInfo,
+                }"
                 @click.stop="openMeetingSelect(row)"
               >
-                选择
+                {{ row.meetingInfo || '关联' }}
+              </div>
+            </div>
+          </template>
+        </vxe-column>
+
+        <!-- 操作列 -->
+        <vxe-column
+          align="center"
+          title="操作"
+          :width="appStore.isMobile ? 70 : 140"
+        >
+          <template #default="{ row }">
+            <template v-if="!row.delFlag">
+              <Button
+                :size="appStore.isMobile ? 'small' : undefined"
+                disabled
+                link
+              >
+                删除
               </Button>
             </template>
-          </vxe-column>
-          <vxe-column align="center" title="操作" width="70">
-            <template #default="{ row }">
-              <template v-if="!row.delFlag">
-                <Button size="small" disabled link>删除</Button>
+            <Popconfirm
+              v-else
+              title="确定删除该语音记录吗？"
+              :icon="Warning"
+              icon-color="var(--error-color)"
+              @confirm="deleteAudio(row.id)"
+            >
+              <template #reference>
+                <Button
+                  :size="appStore.isMobile ? 'small' : undefined"
+                  link
+                  type="danger"
+                  @click="(e) => e.stopPropagation()"
+                >
+                  删除
+                </Button>
               </template>
-              <Popconfirm
-                v-else
-                title="确定删除该语音记录吗？"
-                :icon="Warning"
-                icon-color="var(--error-color)"
-                @confirm="deleteAudio(row.id)"
-              >
-                <template #reference>
-                  <Button
-                    size="small"
-                    link
-                    type="danger"
-                    @click="(e) => e.stopPropagation()"
-                  >
-                    删除
-                  </Button>
-                </template>
-              </Popconfirm>
-            </template>
-          </vxe-column>
-        </template>
+            </Popconfirm>
+          </template>
+        </vxe-column>
       </vxe-table>
     </div>
+
     <div
       class="flex h-[48px] w-full justify-center bg-(--vxe-ui-layout-background-color)"
     >
@@ -333,6 +274,18 @@
 
 <script setup lang="ts">
 import { SuccessFilled, Warning } from '@element-plus/icons-vue'
+import {
+  AudioContent,
+  BAiMeetingAudio,
+  deleteAudioApi,
+  extractContentApi,
+  getAiMeetingListApi,
+  getAudioContentApi,
+  MeetingContentExtractDTO,
+} from '@oa/api/space-cloud-office-platform/aiMeeting'
+import imgPath from '@oa/assets/images-oa/audio.png'
+import { useAppStore } from '@oa/store'
+import eventbus from '@oa/utils/eventbus'
 import dayjs from 'dayjs'
 import { cloneDeep, debounce } from 'lodash-es'
 import { VxeTableEvents, VxeTableInstance } from 'vxe-table'
@@ -350,19 +303,6 @@ import {
 import { ElMessage } from 'element-plus'
 
 import { Button, Pagination, Popconfirm, Popover, Tag } from '@monorepo/ui'
-
-import {
-  AudioContent,
-  BAiMeetingAudio,
-  deleteAudioApi,
-  extractContentApi,
-  getAiMeetingListApi,
-  getAudioContentApi,
-  MeetingContentExtractDTO,
-} from '@oa/api/space-cloud-office-platform/aiMeeting'
-import imgPath from '@oa/assets/images-oa/audio.png'
-import { useAppStore } from '@oa/store'
-import eventbus from '@oa/utils/eventbus'
 
 const props = defineProps({
   searchForm: {
