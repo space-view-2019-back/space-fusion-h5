@@ -226,6 +226,7 @@ const handleSelectSystem = async (app: SystemVo) => {
     targetUrl = `${window.location.origin}${app.url}/#/?${queryParams}`
   }
 
+
   window.location.href = targetUrl
 }
 

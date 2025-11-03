@@ -117,6 +117,7 @@
         @click="handleSave"
         class="toolbar-btn save-btn"
         title="保存流程设计"
+        v-if="currentVersion?.status !== publishedEnum.PUBLISHED"
       >
         <svg viewBox="0 0 24 24" fill="none">
           <path
@@ -148,6 +149,10 @@
         @click="handlePublish"
         class="toolbar-btn publish-btn"
         title="发布流程"
+        v-if="
+          currentVersion?.status !== publishedEnum.APPROVING &&
+          currentVersion?.status !== publishedEnum.PUBLISHED
+        "
       >
         <svg viewBox="0 0 24 24" fill="none">
           <path
@@ -186,7 +191,8 @@
       </div>
       <div class="panel-content">
         <div class="form-item">
-          <label>节点名称:</label>
+          <div class="required">*</div>
+          <span>节点名称:</span>
           <Input
             v-model="selectedNode.label"
             @input="updateNode"
@@ -195,12 +201,14 @@
         </div>
 
         <div class="form-item">
-          <label>节点编码:</label>
+          <div class="required">*</div>
+          <span>节点编码:</span>
           <Input v-model="selectedNode.code" placeholder="请输入节点编码" />
         </div>
 
         <div class="form-item">
-          <label>表单列表:</label>
+          <div class="required">*</div>
+          <span>表单列表:</span>
 
           <div class="form-list">
             <div
@@ -255,7 +263,10 @@
     />
 
     <!-- 推送审批弹窗 -->
-    <PushApprovalDialog v-model:visible="pushApprovalDialogVisible" />
+    <PushApprovalDialog
+      v-model:visible="pushApprovalDialogVisible"
+      :currentNodeId="currentVersion?.id"
+    />
   </div>
 </template>
 
@@ -266,7 +277,9 @@ import { QuestionFilled } from '@element-plus/icons-vue'
 import {
   createProcessPlanVersionApi,
   publishProcessPlanVersionApi,
+  updateProcessPlanVersionApi,
 } from '@quality/api/process'
+import { publishedEnum } from '@quality/api/process'
 import { useAppStore, useUserStore } from '@quality/store'
 import { useProcessPlanningStore } from '@quality/store/modules/ProcessPlanning'
 import eventbus from '@quality/utils/eventbus'
@@ -428,7 +441,7 @@ const initSampleData = (processPlanNode: any[]) => {
       ...processPlanNode,
       // 结束节点
       {
-        sequence: 2,
+        sequence: processPlanNode.length + 1,
         code: 'END', // 特殊标识：结束节点
         name: '结束',
         processPlanNodeJoinList: [], // 结束节点没有后续连接
@@ -593,29 +606,45 @@ const handleSave = async () => {
       return
     }
 
-    const { status, info } = await createProcessPlanVersionApi({
-      processPlanDefinitionId: props.processPlanDefinition.id,
-      // @ts-ignore
-      processPlanNodeList: processData.nodes
-        .filter((i) => i.type !== 'start' && i.type !== 'end')
-        .map((i) => {
-          const data = {
-            sequence: i.sequence,
-            name: i.label,
-            code: i.code,
-            processPlanNodeJoinList: i.processPlanNodeJoinList,
-          }
+    let status: boolean = false
 
+    const processPlanNodeList = processData.nodes
+      .filter((i) => i.type !== 'start' && i.type !== 'end')
+      .map((i) => {
+        const data = {
+          sequence: i.sequence,
+          name: i.label,
+          code: i.code,
+          processPlanNodeJoinList: i.processPlanNodeJoinList,
+        }
+
+        // @ts-ignore
+        if (i.id) {
           // @ts-ignore
-          if (i.id) {
-            // @ts-ignore
-            data.id = i.id
-          }
+          data.id = i.id
+        }
 
-          return data
-        }),
-      published: 0,
-    })
+        return data
+      })
+
+    if (currentVersion.value.id) {
+      const res = await updateProcessPlanVersionApi(
+        // @ts-ignore
+        processPlanNodeList,
+        currentVersion.value.id
+      )
+
+      status = res.status
+    } else {
+      const res = await createProcessPlanVersionApi({
+        processPlanDefinitionId: props.processPlanDefinition.id,
+        // @ts-ignore
+        processPlanNodeList,
+        published: 0,
+      })
+
+      status = res.status
+    }
 
     if (status) {
       ElMessage.success('保存成功')
@@ -993,14 +1022,17 @@ const getTemplateConfig = async () => {
     loginId: userStore.userInfo?.userId || '',
   })
   if (status) {
-    console.log(info, 'info getTemplateConfigApi')
     ProcessPlanning.setPushApprovalNodeList(info)
   }
 }
 
-eventbus.$on('changeTargetVersion', (processPlanNode: any[]) => {
+const currentVersion = ref<any>({})
+eventbus.$on('changeTargetVersion', (processPlanNode: any) => {
+  console.log(processPlanNode, 'processPlanNode --')
+
+  currentVersion.value = processPlanNode
   // 初始化数据
-  initSampleData(processPlanNode)
+  initSampleData(processPlanNode.processPlanNodeList || [])
   // 自动整理布局
   handleAutoArrange()
 })
@@ -1231,6 +1263,17 @@ onMounted(() => {
     overflow-y: auto;
 
     .form-item {
+      .required {
+        display: inline;
+        color: var(--error-color);
+        margin-right: 4px;
+      }
+
+      span {
+        display: inline-block;
+        margin-bottom: 10px;
+      }
+
       margin-bottom: 20px;
 
       &:last-of-type {

@@ -9,8 +9,7 @@
       title="发起流程"
       customClass="classify-dialog"
     >
-      <div class="mt-[12px] h-[60vh]" ref="container">
-        {{ pushApprovalNodeList }}
+      <div class="mt-[12px] h-[60vh] pl-[10px]" ref="container">
         <Form
           ref="formRef"
           :model="form"
@@ -32,59 +31,37 @@
         >
           <template v-for="(item, index) in templateList" :key="item.id">
             <CustomFormItem
+              v-model="item.value"
               form-type="userSelectSearch"
               :label="item.nodeName"
-              :prop="item.required ? `templateList[${index}].leader` : ''"
+              :prop="item.required ? `templateList[${index}].value` : ''"
               show-type="dialog"
               :props="{
                 multiple: item.nodeType == NodeType.APPROVER_MULTIPLE,
               }"
+              :userNicknameMap="ProcessPlanning.userNicknameMap"
+              :required="item.required"
               :options="ProcessPlanning.userSelect"
+              :inputFullWidth="true"
+              label-position="top"
               :rules="
                 item.required
                   ? [
                       {
                         required: true,
-                        message: '请选择',
+                        message: `请选择${item.nodeName}`,
                         validator: getValidator(item),
                       },
                     ]
                   : []
               "
-            >
-              <!-- <Cascader
-
-
-
-                  v-if="
-                item.nodeType == NodeType.APPROVER_SINGLE ||
-                item.nodeType == NodeType.APPROVER_MULTIPLE
-              "
-
-                v-model="item.leader"
-                filterable
-                class="w-full"
-                :clearable="true"
-                :options="DMStore.userSelect"
-                :multiple="true"
-                :showAllLevels="false"
-                :collapseTags="true"
-                size="large"
-                :max-collapse-tags="3"
-                :props="{
-                  multiple: item.nodeType == NodeType.APPROVER_MULTIPLE,
-                }"
-                @change="handleChange($event, item)"
-              /> -->
-            </CustomFormItem>
+            ></CustomFormItem>
           </template>
         </Form>
       </div>
 
       <template #footer>
-        <Button type="primary" size="small" @click="_visible = false">
-          确定
-        </Button>
+        <Button type="primary" size="small" @click="submit">确定</Button>
       </template>
     </Dialog>
   </div>
@@ -94,6 +71,7 @@
 import lowCodeAPI from '@common/api/low-code'
 import { Search } from '@element-plus/icons-vue'
 import { NodeType } from '@oa/views/H5/enum'
+import { pushApprovalApi } from '@quality/api/process'
 import { useAppStore } from '@quality/store'
 import { useProcessPlanningStore } from '@quality/store/modules/ProcessPlanning'
 import eventbus from '@quality/utils/eventbus'
@@ -109,20 +87,44 @@ import {
   watch,
 } from 'vue'
 
-import { ElMessage } from 'element-plus'
+import { ElMessage, FormInstance } from 'element-plus'
 
 import { Button, CustomFormItem, Dialog, Form, Input } from '@monorepo/ui'
 
 const ProcessPlanning = useProcessPlanningStore()
-const templateList = computed(() => {
+const pushApprovalNodeList = computed(() => {
   return ProcessPlanning.pushApprovalNodeList
 })
+
+const templateList = ref<any[]>([])
+
+// 获取模板列表
+const getTemplateList = () => {
+  return pushApprovalNodeList.value.map((item: any) => {
+    if (item.nodeType == NodeType.APPROVER_MULTIPLE) {
+      return {
+        ...item,
+        value: item.handleInfos.map((i: any) => i.id) || [],
+      }
+    }
+
+    return {
+      ...item,
+      value: item.handleInfos?.[0]?.id || '',
+    }
+  })
+}
+watch([() => pushApprovalNodeList.value], () => {
+  templateList.value = getTemplateList()
+})
+
 const container = ref<HTMLDivElement>()
 const { height } = useElementSize(container)
 
 const props = withDefaults(
   defineProps<{
     visible: boolean
+    currentNodeId: string
   }>(),
   {}
 )
@@ -144,6 +146,45 @@ const getValidator = (item: any) => {
   }
 }
 
+const formRef = ref<FormInstance>()
+const submit = () => {
+  formRef.value?.validate(async (valid: any) => {
+    if (valid) {
+      console.log(form.value, 'form.value')
+      console.log(templateList.value, 'templateList.value')
+      console.log(props.currentNodeId, 'props.currentNodeId')
+
+      const res = await pushApprovalApi({
+        versionId: props.currentNodeId,
+        nodeVos: templateList.value.map((item: any) => ({
+          ...item,
+          handleInfos: Array.isArray(item.value)
+            ? item.value.map((i: any) => ({
+                id: ProcessPlanning.userMap[i]?.value,
+                nickname: ProcessPlanning.userMap[i]?.label,
+                deptId: ProcessPlanning.userMap[i]?.key1,
+                avatar: ProcessPlanning.userMap[i]?.key,
+              }))
+            : [
+                {
+                  id: ProcessPlanning.userMap[item.value]?.value,
+                  nickname: ProcessPlanning.userMap[item.value]?.label,
+                  deptId: ProcessPlanning.userMap[item.value]?.key1,
+                  avatar: ProcessPlanning.userMap[item.value]?.key,
+                },
+              ],
+        })),
+      })
+      if (res.status) {
+        ElMessage.success('发起成功')
+        _visible.value = false
+        eventbus.$emit('refreshVersionProcessList')
+        eventbus.$emit('refreshProcessList')
+      }
+    }
+  })
+}
+
 const emit = defineEmits<{
   (e: 'update:visible', visible: boolean): void
 }>()
@@ -155,6 +196,9 @@ watch(_visible, (newVal) => {
 
 watch([() => props.visible], () => {
   _visible.value = props.visible
+  if (props.visible) {
+    form.value = {}
+  }
 })
 </script>
 

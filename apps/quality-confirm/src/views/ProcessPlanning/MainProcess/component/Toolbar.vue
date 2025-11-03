@@ -61,10 +61,30 @@
             </div>
             <div class="version-badges">
               <span v-if="item.isLatest" class="badge badge-latest">最新</span>
-              <span v-if="item.published" class="badge badge-published">
+              <span
+                v-if="item.status === publishedEnum.APPROVING"
+                class="badge badge-published"
+              >
+                审批中
+              </span>
+              <span
+                v-if="item.status === publishedEnum.APPROVAL_FAILED"
+                class="badge badge-published"
+              >
+                审批失败
+              </span>
+              <span
+                v-if="item.start == publishedEnum.PUBLISHED"
+                class="badge badge-published"
+              >
                 已发布
               </span>
-              <span v-else class="badge badge-draft">草稿</span>
+              <span
+                v-else-if="item.status === publishedEnum.DRAFT"
+                class="badge badge-draft"
+              >
+                草稿
+              </span>
             </div>
           </div>
 
@@ -179,14 +199,7 @@ const getVersionList = async () => {
     versionList.value = info
     currentVersion.value = versionList.value[0]
     if (versionList.value.length) {
-      // eventbus.$emit('changeTargetVersion', [])
-      console.log(versionList.value[0], 'versionList.value[0]')
-      const { status, info } = await getProcessPlanDefinitionVersionDetailApi(
-        versionList.value[0].id
-      )
-      if (status) {
-        eventbus.$emit('changeTargetVersion', info.processPlanNodeList)
-      }
+      handleVersionMetaClick(currentVersion.value)
     }
   }
 }
@@ -230,13 +243,24 @@ const handleCreateNewVersion = () => {
   currentVersion.value = versionList.value[0]
 
   // 触发创建新版本事件
-  eventbus.$emit('changeTargetVersion', [])
+  eventbus.$emit('changeTargetVersion', {})
 }
 
 const currentVersion = ref<any>({})
 
-const handleVersionMetaClick = (item: any) => {
+const handleVersionMetaClick = async (item: any) => {
   currentVersion.value = item
+
+  if (!item.id) {
+    return
+  }
+
+  const { status, info } = await getProcessPlanDefinitionVersionDetailApi(
+    item.id
+  )
+  if (status) {
+    eventbus.$emit('changeTargetVersion', info)
+  }
 }
 
 /**

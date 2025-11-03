@@ -2,7 +2,7 @@ import axios from '@quality/utils/request'
 
 import { getProcessDefinitionListInfo } from './types'
 
-const baseUrl = '/code-wave-form'
+const baseUrl = '/code-wave-quality-confirm'
 
 // 创建流程策划定义
 export const saveProcessDefinitionApi = (data: {
@@ -69,6 +69,22 @@ export const createProcessPlanVersionApi = (
     `${baseUrl}/wave-process-plan-version/create`,
     data
   )
+}
+
+// 更新流程策划版本（仅限草稿版本）
+
+export interface UpdateProcessPlanVersionApiData {
+  id: number
+  processPlanNodeList: ProcessPlanNodeList2[]
+}
+export const updateProcessPlanVersionApi = (
+  data: UpdateProcessPlanVersionApiData,
+  versionId: number | string
+) => {
+  return axios.postJson<any>(`${baseUrl}/wave-process-plan-version/update`, {
+    processPlanNodeList: data,
+    versionId,
+  })
 }
 
 // 获取流程策划定义的所有版本列表
@@ -149,5 +165,15 @@ export const getProcessPlanDefinitionVersionDetailApi = (
   return axios.postJson<ProcessPlanDefinitionVersionDetailData>(
     `${baseUrl}/wave-process-plan-version/detail?versionId=${id}`,
     {}
+  )
+}
+
+export const pushApprovalApi = (data: {
+  versionId: string
+  nodeVos: string[] | string
+}) => {
+  return axios.postJson<any>(
+    `${baseUrl}/wave-process-plan-version/startApproval`,
+    data
   )
 }
