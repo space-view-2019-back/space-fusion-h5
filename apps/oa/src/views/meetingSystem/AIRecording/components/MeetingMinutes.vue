@@ -1,5 +1,21 @@
 <template>
-  <div class="meeting-minutes" ref="meetingMinutesRef">
+  <div class="meeting-minutes relative" ref="meetingMinutesRef">
+    <!-- 导出Word按钮 - 固定在右上角 -->
+    <div
+      v-if="!isShare && meetingSummaryMd"
+      class="absolute top-2 right-2 z-50"
+    >
+      <Button
+        type="primary"
+        size="small"
+        :disabled="!meetingSummaryMd || !vditor"
+        @click="exportToWord"
+      >
+        <el-icon><Document /></el-icon>
+        导出Word
+      </Button>
+    </div>
+
     <!-- Vditor加载中状态 -->
     <div v-if="vditorLoading" class="vditor-loading">
       <div class="loading-content">
@@ -24,7 +40,10 @@
 </template>
 
 <script setup lang="ts">
-import { Loading, Warning } from '@element-plus/icons-vue'
+import { Document, Loading, Warning } from '@element-plus/icons-vue'
+import { saveMeetingSummaryMdApi } from '@oa/api/space-cloud-office-platform/aiMeeting'
+// 引入本地国际化文件
+import { useThemeStore, useUserStore } from '@oa/store'
 import { useElementSize } from '@vueuse/core'
 import { debounce } from 'lodash-es'
 import Vditor from 'vditor'
@@ -43,10 +62,6 @@ import {
 import { ElIcon, ElMessage } from 'element-plus'
 
 import { Button } from '@monorepo/ui'
-
-import { saveMeetingSummaryMdApi } from '@oa/api/space-cloud-office-platform/aiMeeting'
-// 引入本地国际化文件
-import { useThemeStore, useUserStore } from '@oa/store'
 
 const meetingMinutesRef = ref<HTMLDivElement>()
 // 获取父容器的高度，而不是当前元素的高度
@@ -343,7 +358,7 @@ const initVditor = () => {
 
   try {
     vditor.value = new Vditor('vditor', {
-      height: height.value - 24 + 'px',
+      height: '100%',
       width: '100%',
       theme: isDark.value ? 'dark' : 'classic',
       mode: 'ir', // 使用即时渲染模式，只显示渲染后的内容
@@ -536,13 +551,6 @@ defineExpose({
   height: 100%;
   overflow: hidden;
   position: relative;
-}
-
-.export-actions {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  z-index: 1000;
 }
 
 #vditor {

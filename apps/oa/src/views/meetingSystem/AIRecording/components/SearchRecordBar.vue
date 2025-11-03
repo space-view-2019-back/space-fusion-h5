@@ -10,7 +10,7 @@
     <div
       class="flex flex-wrap items-center"
       :class="{ 'gap-2': appStore.isMobile }"
-      v-if="isExpand"
+      v-if="isExpand || !appStore.isMobile"
     >
       <Input
         v-model="form.name"
@@ -20,9 +20,9 @@
         }"
         clearable
       >
-        <template #prepend>记录名称</template>
+        <template #prepend>会议主题</template>
       </Input>
-      <FormLabel label="录制时间" v-if="!isMobile">
+      <FormLabel label="创建时间" v-if="!isMobile">
         <!-- 桌面端：使用日期范围选择器 -->
         <DatePicker
           v-model="form.date"
@@ -74,7 +74,7 @@
       @click="isExpand = !isExpand"
     >
       <Button
-        :type="isExpand ? '' : 'success'"
+        :type="isExpand ? 'success' : ''"
         :size="appStore.isMobile ? 'small' : undefined"
         :icon="Search"
       >

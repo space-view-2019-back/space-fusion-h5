@@ -170,7 +170,7 @@
                     class="mt-1 cursor-pointer text-sm"
                     :class="{
                       'text-(--el-color-success)': row.meetingInfo,
-                      'text-(--primary-color)': !row.meetingInfo,
+                      'text-(--warning-color)': !row.meetingInfo,
                     }"
                     @click.stop="openMeetingSelect(row)"
                   >
@@ -250,9 +250,9 @@
         </vxe-column>
       </vxe-table>
     </div>
-
+    <!--
     <div
-      class="flex h-[48px] w-full justify-center bg-(--vxe-ui-layout-background-color)"
+      class="flex h-[48px] w-full justify-center bg-(&#45;&#45;vxe-ui-layout-background-color)"
     >
       <Pagination
         v-model:current-page="page.currentPage"
@@ -269,6 +269,7 @@
         @size-change="pageSizeChange"
       />
     </div>
+    -->
   </div>
 </template>
 
@@ -302,7 +303,7 @@ import {
 
 import { ElMessage } from 'element-plus'
 
-import { Button, Pagination, Popconfirm, Popover, Tag } from '@monorepo/ui'
+import { Button, Popconfirm, Popover, Tag } from '@monorepo/ui'
 
 const props = defineProps({
   searchForm: {
@@ -330,7 +331,7 @@ watch(
 
 const page = ref({
   currentPage: 1,
-  pageSize: 10,
+  pageSize: 10000,
   total: 0,
 })
 

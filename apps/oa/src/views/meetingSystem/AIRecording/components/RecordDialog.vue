@@ -9,40 +9,163 @@
       :close-on-press-escape="!isShare"
       :show-close="!isShare"
     >
-      <div
-        class="record-details-container"
-        :class="{
-          '!h-[calc(100vh-48px)]': isShare,
-        }"
-      >
+      <template #header>
+        <div
+          class="record-subject-header"
+          :contenteditable="!isShare"
+          @blur="handleSubjectBlur"
+          @focus="handleSubjectFocus"
+          @keydown="handleSubjectKeydown"
+        >
+          {{ displaySubject }}
+        </div>
+      </template>
+      <div class="record-details-container">
         <!-- 左侧 -->
         <div class="record-main">
-          <div class="flex items-center">
-            <div
-              class="relative mr-2 -ml-4 flex-1 px-4 py-1 text-xl font-bold"
-              :contenteditable="!isShare"
-              @blur="handleSubjectBlur"
-              @focus="handleSubjectFocus"
-              @keydown="handleSubjectKeydown"
-            >
-              {{ record?.subject || '无会议主题，请点击修改' }}
+          <div class="navigation-tabs">
+            <div class="navigation-tabs-left">
+              <div
+                v-for="(tab, index) in tabs"
+                :key="index"
+                :class="['nav-tab', { active: activeTab === index }]"
+                @click="activeTab = index"
+              >
+                <span class="mr-2">{{ tab.name }}</span>
+                <Button
+                  type="primary"
+                  @click.stop="handleExtract(tab.type)"
+                  link
+                  v-if="!isShare && tab.type"
+                  :disabled="
+                    tab.type === ReExtractTypeEnum.MEETING_SUMMARY &&
+                    activeTab !== 5
+                  "
+                >
+                  <el-icon
+                    :class="{
+                      'is-loading': loadings[tab.type],
+                    }"
+                  >
+                    <Refresh />
+                  </el-icon>
+                </Button>
+              </div>
             </div>
-            <Button
-              type="primary"
-              @click="handleExtract()"
-              plain
-              v-if="!isShare"
-            >
-              <el-icon :class="{ 'is-loading': isExtracting }">
-                <Refresh />
-              </el-icon>
-              <span>AI总结</span>
-            </Button>
+            <div class="navigation-tabs-right">
+              <Button
+                type="primary"
+                @click="handleExtract()"
+                plain
+                v-if="!isShare"
+              >
+                <el-icon :class="{ 'is-loading': isExtracting }">
+                  <Refresh />
+                </el-icon>
+                <span>AI总结</span>
+              </Button>
+            </div>
           </div>
-          <ElCollapse v-model="activeCollapseNames" class="ai-content-collapse">
-            <ElCollapseItem name="keywords">
-              <template #title>
-                <div class="flex items-center gap-1">
+
+          <!-- 会议概要 -->
+          <div class="tab-content" v-if="activeTab === 0">
+            <div class="meeting-summary-content">
+              <!-- 会议信息 -->
+              <div class="summary-section">
+                <div class="mb-3 flex items-center gap-1">
+                  <img :src="aiUrl" alt="ai" class="h-[20px] w-[20px]" />
+                  <div class="section-title title-gradient">会议信息</div>
+                </div>
+                <div
+                  class="mt-2 flex flex-col gap-3"
+                  v-if="record?.meetingData"
+                >
+                  <div class="flex items-start text-[15px] leading-[1.8]">
+                    <span
+                      class="min-w-[80px] flex-shrink-0 text-(--text-regular)"
+                    >
+                      会议标题：
+                    </span>
+                    <span class="flex-1 text-(--text-primary)">
+                      {{ record.meetingData.title }}
+                    </span>
+                  </div>
+                  <div class="flex items-start text-[15px] leading-[1.8]">
+                    <span
+                      class="min-w-[80px] flex-shrink-0 text-(--text-regular)"
+                    >
+                      会议时间：
+                    </span>
+                    <span class="flex-1 text-(--text-primary)">
+                      {{ record.meetingData.date }}
+                    </span>
+                  </div>
+                  <div class="flex items-start text-[15px] leading-[1.8]">
+                    <span
+                      class="min-w-[80px] flex-shrink-0 text-(--text-regular)"
+                    >
+                      会议地点：
+                    </span>
+                    <span class="flex-1 text-(--text-primary)">
+                      {{ record.meetingData.location }}
+                    </span>
+                  </div>
+                  <div
+                    class="flex items-start text-[15px] leading-[1.8]"
+                    v-if="record.meetingData.hostUser"
+                  >
+                    <span
+                      class="min-w-[80px] flex-shrink-0 text-(--text-regular)"
+                    >
+                      主持人：
+                    </span>
+                    <div class="flex flex-1 flex-wrap gap-[10px]">
+                      <span class="keyword-tag">
+                        {{ record.meetingData.hostUser }}
+                      </span>
+                    </div>
+                  </div>
+                  <div
+                    class="flex items-start text-[15px] leading-[1.8]"
+                    v-if="record.meetingData.joinUserList?.length"
+                  >
+                    <span
+                      class="min-w-[80px] flex-shrink-0 text-(--text-regular)"
+                    >
+                      参会人员：
+                    </span>
+                    <div class="flex flex-1 flex-wrap gap-[10px]">
+                      <span
+                        class="keyword-tag"
+                        v-for="(user, index) in record.meetingData.joinUserList"
+                        :key="index"
+                      >
+                        {{ user }}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+                <div
+                  v-else
+                  class="mt-2 flex flex-col items-center justify-center gap-3 py-4"
+                >
+                  <span class="text-(--text-regular)">
+                    会议信息为空，请先关联会议
+                  </span>
+                  <Button
+                    type="primary"
+                    size="small"
+                    v-if="!isShare && record?.id"
+                    @click="openMeetingSelect"
+                  >
+                    关联会议
+                  </Button>
+                </div>
+              </div>
+
+              <!-- 关键词 -->
+              <div class="summary-section">
+                <div class="mb-3 flex items-center gap-1">
                   <img :src="aiUrl" alt="ai" class="h-[20px] w-[20px]" />
                   <div class="section-title title-gradient">
                     <span class="mr-2">关键词</span>
@@ -58,37 +181,39 @@
                     </Button>
                   </div>
                 </div>
-              </template>
-              <div class="keywords-content">
-                <template v-if="record?.extractResultObj?.KEYWORDS?.length">
-                  <span
-                    class="keyword-tag"
-                    v-for="(keyword, index) in record?.extractResultObj
-                      ?.KEYWORDS"
-                    :key="index"
-                    @click.stop="handleKeywordClick(keyword)"
-                    :contenteditable="!isShare"
-                    @blur="
-                      (e) =>
-                        handleSummaryBlur(
-                          e,
-                          record!.extractResultObj!.KEYWORDS!,
-                          index
-                        )
-                    "
+                <div class="keywords-content">
+                  <template v-if="record?.extractResultObj?.KEYWORDS?.length">
+                    <span
+                      class="keyword-tag"
+                      v-for="(keyword, index) in record?.extractResultObj
+                        ?.KEYWORDS"
+                      :key="index"
+                      @click.stop="handleKeywordClick(keyword)"
+                      :contenteditable="!isShare"
+                      @blur="
+                        (e) =>
+                          handleSummaryBlur(
+                            e,
+                            record!.extractResultObj!.KEYWORDS!,
+                            index
+                          )
+                      "
+                    >
+                      {{ keyword }}
+                    </span>
+                  </template>
+                  <LoadingSkeleton
+                    v-else-if="!record?.aiExtractAt"
+                    :height="56"
                   >
-                    {{ keyword }}
-                  </span>
-                </template>
-                <LoadingSkeleton v-else-if="!record?.aiExtractAt" :height="56">
-                  关键词生成中...
-                </LoadingSkeleton>
+                    关键词生成中...
+                  </LoadingSkeleton>
+                </div>
               </div>
-            </ElCollapseItem>
 
-            <ElCollapseItem name="summary">
-              <template #title>
-                <div class="flex items-center gap-1">
+              <!-- 全文概要 -->
+              <div class="summary-section">
+                <div class="mb-3 flex items-center gap-1">
                   <img :src="aiUrl" alt="ai" class="h-[20px] w-[20px]" />
                   <div class="section-title title-gradient">全文概要</div>
                   <Button
@@ -102,55 +227,26 @@
                     </el-icon>
                   </Button>
                 </div>
-              </template>
-              <div
-                v-if="record?.extractResultObj?.SUMMARY"
-                class="summary-content"
-                :contenteditable="!isShare"
-                @blur="
-                  (e) =>
-                    handleSummaryBlur(e, record!.extractResultObj!, 'SUMMARY')
-                "
-              >
-                {{ record?.extractResultObj?.SUMMARY }}
-              </div>
-              <LoadingSkeleton v-else-if="!record?.aiExtractAt" :height="80">
-                概要生成中...
-              </LoadingSkeleton>
-            </ElCollapseItem>
-          </ElCollapse>
-
-          <div class="navigation-tabs">
-            <div
-              v-for="(tab, index) in tabs"
-              :key="index"
-              :class="['nav-tab', { active: activeTab === index }]"
-              @click="activeTab = index"
-            >
-              <span class="mr-2">{{ tab.name }}</span>
-              <Button
-                type="primary"
-                @click.stop="handleExtract(tab.type)"
-                link
-                v-if="!isShare"
-                :disabled="
-                  tab.type === ReExtractTypeEnum.MEETING_SUMMARY &&
-                  activeTab !== 4
-                "
-              >
-                <el-icon
-                  :class="{
-                    'is-loading': loadings[tab.type],
-                  }"
+                <div
+                  v-if="record?.extractResultObj?.SUMMARY"
+                  class="summary-content mt-2"
+                  :contenteditable="!isShare"
+                  @blur="
+                    (e) =>
+                      handleSummaryBlur(e, record!.extractResultObj!, 'SUMMARY')
+                  "
                 >
-                  <Refresh />
-                </el-icon>
-              </Button>
+                  {{ record?.extractResultObj?.SUMMARY }}
+                </div>
+                <LoadingSkeleton v-else-if="!record?.aiExtractAt" :height="80">
+                  概要生成中...
+                </LoadingSkeleton>
+              </div>
             </div>
           </div>
 
           <!-- 章节速览 -->
-          <div class="tab-content" v-if="activeTab === 0">
+          <div class="tab-content" v-else-if="activeTab === 1">
             <div class="timeline-container">
               <template
                 v-if="record?.extractResultObj?.CHAPTER_OVERVIEWS?.length"
@@ -193,7 +289,7 @@
           </div>
 
           <!-- 发言总结 -->
-          <div class="tab-content" v-else-if="activeTab === 1">
+          <div class="tab-content" v-else-if="activeTab === 2">
             <div class="discussion-section">
               <template
                 v-if="record?.extractResultObj?.DISCUSSION_POINTS?.length"
@@ -240,7 +336,7 @@
           </div>
 
           <!-- 要点回顾 -->
-          <div class="tab-content" v-else-if="activeTab === 2">
+          <div class="tab-content" v-else-if="activeTab === 3">
             <div
               class="insights-section"
               v-if="record?.extractResultObj?.IMPORTANT_INSIGHTS?.length"
@@ -324,7 +420,7 @@
           </div>
 
           <!-- 待办事项内容 -->
-          <div class="tab-content" v-else-if="activeTab === 3">
+          <div class="tab-content" v-else-if="activeTab === 4">
             <div
               class="actions-section"
               v-if="
@@ -353,26 +449,18 @@
           </div>
 
           <!-- 会议纪要 -->
-          <div class="tab-content -mt-[16px]" v-else-if="activeTab === 4">
-            <div class="flex justify-end">
-              <Button
-                type="primary"
-                size="small"
-                :disabled="!meetingSummaryMd"
-                v-if="!isShare"
-                @click="handleExportWord"
-              >
-                <el-icon><Document /></el-icon>
-                导出Word
-              </Button>
+          <div
+            class="tab-content -mt-[16px] flex flex-col"
+            v-else-if="activeTab === 5"
+          >
+            <div class="min-h-0 flex-1">
+              <MeetingMinutes
+                :meeting-summary-md="meetingSummaryMd"
+                :record="record"
+                :is-share="isShare"
+                :key="record?.id"
+              />
             </div>
-            <MeetingMinutes
-              ref="meetingMinutesRef"
-              :meeting-summary-md="meetingSummaryMd"
-              :record="record"
-              :is-share="isShare"
-              :key="record?.id"
-            />
           </div>
         </div>
 
@@ -466,7 +554,6 @@
             <div
               ref="containerRef"
               class="virtual-container"
-              style="height: 100%; overflow: auto"
               @scroll="handleManualScroll"
             >
               <div
@@ -625,37 +712,11 @@
 import {
   ArrowLeftBold,
   ArrowRightBold,
-  Document,
   Download,
   Refresh,
   Share,
   Switch,
 } from '@element-plus/icons-vue'
-import { useVirtualizer } from '@tanstack/vue-virtual'
-import { cloneDeep } from 'lodash-es'
-
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-
-import {
-  CascaderValue,
-  ElCollapse,
-  ElCollapseItem,
-  ElMessage,
-  FormInstance,
-} from 'element-plus'
-
-import {
-  Button,
-  Cascader,
-  Dialog,
-  Form,
-  FormItem,
-  Input,
-  LoadingSkeleton,
-  Popover,
-  Tooltip,
-} from '@monorepo/ui'
-
 import {
   AudioContent,
   BAiMeetingAudio,
@@ -666,6 +727,7 @@ import {
   ExtractDiscussionPointDTO,
   ExtractImportantInsightDTO,
   generateShareParamsApi,
+  getAiMeetingListApi,
   getAudioContentApi,
   meetingSummaryMdApi,
   reExtractApi,
@@ -680,6 +742,24 @@ import aiUrl from '@oa/assets/images-oa/Ai-icon.png'
 import articleUrl from '@oa/assets/images-oa/article.png'
 import { useMeetingSystemStore } from '@oa/store'
 import eventbus from '@oa/utils/eventbus'
+import { useVirtualizer } from '@tanstack/vue-virtual'
+import { cloneDeep } from 'lodash-es'
+
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+
+import { CascaderValue, ElMessage, FormInstance } from 'element-plus'
+
+import {
+  Button,
+  Cascader,
+  Dialog,
+  Form,
+  FormItem,
+  Input,
+  LoadingSkeleton,
+  Popover,
+  Tooltip,
+} from '@monorepo/ui'
 
 import MeetingMinutes from './MeetingMinutes.vue'
 
@@ -708,6 +788,10 @@ const record = ref<BAiMeetingAudio | null>(null)
 // 添加新的变量用于标签页和时间线
 const activeTab = ref(0)
 const tabs = ref([
+  {
+    name: '会议概要',
+    type: undefined, // 会议概要包含关键词和全文概要，没有单一类型
+  },
   {
     name: '章节速览',
     type: ReExtractTypeEnum.CHAPTER_OVERVIEWS,
@@ -748,6 +832,15 @@ const getName = (type?: ReExtractTypeEnum) => {
 // 折叠展开状态控制
 const activeCollapseNames = ref(['keywords', 'summary'])
 
+// 计算会议主题显示文本
+const displaySubject = computed(() => {
+  const subject = record.value?.subject
+  if (!subject || subject.startsWith('office-audio')) {
+    return '未命名主题，请点击修改'
+  }
+  return subject
+})
+
 const meetingSummaryMd = ref('')
 const meetingSummaryMdLoading = ref(false)
 const getMeetingSummaryMd = async (isUpdate?: boolean) => {
@@ -779,7 +872,7 @@ const getMeetingSummaryMd = async (isUpdate?: boolean) => {
 watch(
   () => activeTab.value,
   () => {
-    if (activeTab.value === 4) {
+    if (activeTab.value === 5) {
       getMeetingSummaryMd()
     }
   }
@@ -984,9 +1077,11 @@ const handleDownload = () => {
   link.href = url
 
   // 设置文件名，使用会议记录的文件名或默认名称
-  const fileName = record.value?.subject
-    ? `${record.value.subject.replace(/\.[^/.]+$/, '')}.txt`
-    : '会议原文.txt'
+  const subject = record.value?.subject
+  const fileName =
+    subject && !subject.startsWith('office-audio')
+      ? `${subject.replace(/\.[^/.]+$/, '')}.txt`
+      : '会议原文.txt'
   link.download = fileName
 
   // 触发下载
@@ -1200,21 +1295,35 @@ const handleClose = () => {
 }
 
 /**
- * 处理导出Word文档
+ * 打开关联会议选择对话框
  */
-const meetingMinutesRef = ref<InstanceType<typeof MeetingMinutes>>()
-
-const handleExportWord = async () => {
-  if (!meetingMinutesRef.value) {
-    ElMessage.error('会议纪要组件未加载完成')
-    return
+const openMeetingSelect = () => {
+  if (record.value?.id) {
+    eventbus.$emit('openMeetingSelectDialog', record.value.id)
   }
+}
+
+/**
+ * 刷新record的meetingData
+ */
+const refreshRecordMeetingData = async () => {
+  if (!record.value?.id) return
 
   try {
-    await meetingMinutesRef.value.exportToWord()
+    const { status, info } = await getAiMeetingListApi(1, 10000)
+    if (status && info?.records) {
+      const updatedRecord = info.records.find(
+        (item) => item.id === record.value!.id
+      )
+      if (updatedRecord) {
+        // 更新meetingData
+        if (record.value) {
+          record.value.meetingData = updatedRecord.meetingData
+        }
+      }
+    }
   } catch (error) {
-    console.error('导出Word文档失败', error)
-    ElMessage.error('导出Word文档失败')
+    console.error('刷新会议数据失败', error)
   }
 }
 
@@ -1778,22 +1887,26 @@ const handleSubjectKeydown = (e: KeyboardEvent) => {
  */
 const handleSubjectBlur = async (e: Event) => {
   const target = e.target as HTMLElement
-  if (target) {
-    ;(target as HTMLElement).style.border = '1px solid transparent'
-  }
   const newSubject = target.textContent?.trim() || ''
 
   // 验证长度
   if (newSubject.length > 100) {
     ElMessage.error('会议主题长度不能超过100字')
     // 恢复原来的主题
-    target.textContent = record.value?.subject || '无会议主题，请点击修改'
+    target.textContent = displaySubject.value
+    return
+  }
+
+  // 如果输入为空或"未命名主题，请点击修改"，则不更新
+  if (!newSubject || newSubject === '未命名主题，请点击修改') {
+    target.textContent = displaySubject.value
     return
   }
 
   // 如果主题没有变化，不调用接口
   const originalSubject = record.value?.subject || ''
   if (newSubject === originalSubject) {
+    target.textContent = displaySubject.value
     return
   }
 
@@ -1815,8 +1928,13 @@ const handleSubjectBlur = async (e: Event) => {
 }
 
 const handleSubjectFocus = (e: FocusEvent) => {
-  if (e.target) {
-    ;(e.target as HTMLElement).style.border = '1px solid var(--primary-color)'
+  const target = e.target as HTMLElement
+  // 如果当前显示的是"未命名主题，请点击修改"，聚焦时清空内容让用户输入新主题
+  if (
+    !record.value?.subject ||
+    record.value.subject.startsWith('office-audio')
+  ) {
+    target.textContent = ''
   }
 }
 
@@ -1900,10 +2018,12 @@ const handShare = async () => {
 
 onMounted(() => {
   eventbus.$on('openRecordDialog', openRecordDialog)
+  eventbus.$on('refreshAudioList', refreshRecordMeetingData)
   // document.addEventListener('click', handleGlobalClick)
 })
 onBeforeUnmount(() => {
   eventbus.$off('openRecordDialog')
+  eventbus.$off('refreshAudioList')
   // document.removeEventListener('click', handleGlobalClick)
   clearExtractTimer()
   clearExtractTimer2()
@@ -1912,11 +2032,26 @@ onBeforeUnmount(() => {
 })
 </script>
 <style lang="scss" scoped>
-:deep(.el-dialog__header) {
-  padding: 8px 0;
+:deep(.el-dialog) {
+  display: flex;
+  flex-direction: column;
 }
+
+:deep(.el-dialog__header) {
+  flex-shrink: 0;
+}
+
+:deep(.el-dialog__body) {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
 :deep(.el-dialog__footer) {
   padding-top: 0;
+  flex-shrink: 0;
 }
 .scroller {
   height: 100%;
@@ -1928,7 +2063,8 @@ onBeforeUnmount(() => {
 .record-details-container {
   display: flex;
   gap: 24px;
-  height: calc(100vh - 98px);
+  flex: 1;
+  min-height: 0;
   overflow: hidden;
   width: 100%;
   background-color: var(--bg-page);
@@ -1947,31 +2083,52 @@ onBeforeUnmount(() => {
   -webkit-text-fill-color: transparent;
 }
 
+.record-subject-header {
+  font-size: 20px;
+  font-weight: bold;
+  outline: none;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  min-height: 28px;
+  margin-left: 32px;
+  width: 40vw;
+  &:focus {
+    border: 1px solid var(--primary-color);
+  }
+}
+
 .record-main {
   flex: 1;
   margin: 0 auto;
-  height: 100%;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   gap: 16px;
-  overflow: hidden;
+  overflow-y: auto;
   background-color: var(--bg-page);
   padding: 0 16px;
 }
 .record-content {
   flex: 1;
-  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
   border-left: 1px solid var(--border-dark);
   padding: 0 16px;
 
   .section-content {
     margin-top: 8px;
-    height: calc(100% - 32px);
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
     /* 移除 overflow: hidden 以显示滚动条 */
   }
 
   .virtual-container {
     /* 确保滚动条正常显示 */
+    flex: 1;
+    min-height: 0;
     overflow-y: auto !important;
     overflow-x: hidden;
     padding-right: 16px;
@@ -2074,9 +2231,22 @@ onBeforeUnmount(() => {
 
 .navigation-tabs {
   display: flex;
+  justify-content: space-between;
+  align-items: center;
   gap: 0;
   border-bottom: 1px solid var(--border-light);
   margin-bottom: 0px;
+}
+
+.navigation-tabs-left {
+  display: flex;
+  gap: 0;
+}
+
+.navigation-tabs-right {
+  display: flex;
+  align-items: center;
+  padding: 10px 24px;
 }
 
 .nav-tab {
@@ -2110,17 +2280,28 @@ onBeforeUnmount(() => {
 }
 
 .tab-content {
-  flex: 1;
-  overflow: hidden;
   border-radius: 8px;
   padding: 4px 16px;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.meeting-summary-content {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.summary-section {
+  display: flex;
+  flex-direction: column;
 }
 
 .timeline-container {
   display: flex;
   flex-direction: column;
-  height: 100%;
-  overflow-y: auto;
 }
 
 .timeline-item {
@@ -2189,13 +2370,6 @@ onBeforeUnmount(() => {
 .timeline-description {
   line-height: 1.6;
   font-size: 14px;
-}
-
-.discussion-section,
-.insights-section,
-.actions-section {
-  height: 100%;
-  overflow-y: auto;
 }
 
 .insight-item {

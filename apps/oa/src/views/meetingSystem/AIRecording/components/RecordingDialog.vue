@@ -160,6 +160,10 @@
 
 <script setup lang="ts">
 import { Close, User } from '@element-plus/icons-vue'
+import { MeetingRoomVo } from '@oa/api/space-cloud-office-platform/managementMeetings/types'
+import { useAppStore } from '@oa/store'
+import eventbus from '@oa/utils/eventbus'
+import { jsRecorder } from '@oa/utils/record.js'
 import { useWakeLock } from '@vueuse/core'
 import { Bubble, BubbleProps } from 'ant-design-x-vue'
 import dayjs from 'dayjs'
@@ -179,11 +183,6 @@ import { getToken } from '@monorepo/auth'
 import { SvgIcon } from '@monorepo/svgIcon'
 import { Button, Dialog, Tooltip } from '@monorepo/ui'
 import { isIPAddress } from '@monorepo/utils'
-
-import { MeetingRoomVo } from '@oa/api/space-cloud-office-platform/managementMeetings/types'
-import { useAppStore } from '@oa/store'
-import eventbus from '@oa/utils/eventbus'
-import { jsRecorder } from '@oa/utils/record.js'
 
 import RecordingIcon from './RecordingIcon.vue'
 
