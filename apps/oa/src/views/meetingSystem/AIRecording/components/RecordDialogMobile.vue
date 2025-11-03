@@ -1283,4 +1283,46 @@ onBeforeUnmount(() => {
   color: white;
   border-radius: 2px;
 }
+
+// 设置 Vditor 背景为透明（移动端）
+:deep(.meeting-minutes) {
+  :deep(.vditor) {
+    background-color: transparent !important;
+    --panel-background-color: transparent !important;
+  }
+
+  :deep(.vditor-content) {
+    background-color: transparent !important;
+  }
+
+  :deep(.vditor-ir) {
+    background-color: transparent !important;
+  }
+
+  :deep(.vditor-reset) {
+    background-color: transparent !important;
+  }
+}
+
+// 暗黑模式下 Vditor 背景透明
+:root.dark {
+  :deep(.meeting-minutes) {
+    :deep(.vditor) {
+      background-color: transparent !important;
+      --panel-background-color: transparent !important;
+    }
+
+    :deep(.vditor-content) {
+      background-color: transparent !important;
+    }
+
+    :deep(.vditor-ir) {
+      background-color: transparent !important;
+    }
+
+    :deep(.vditor-reset) {
+      background-color: transparent !important;
+    }
+  }
+}
 </style>

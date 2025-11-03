@@ -558,92 +558,128 @@ defineExpose({
   height: 100%;
 }
 
-:deep(.vditor-reset) {
-  color: var(--text-primary);
-  &[contenteditable='false'] {
-    opacity: 1 !important;
-    cursor: default !important;
+// 设置 Vditor 背景为透明
+.meeting-minutes {
+  :deep(.vditor) {
+    background-color: transparent !important;
+
+    // 覆盖 Vditor 内部的面板背景色变量
+    --panel-background-color: transparent !important;
   }
 
-  // 修复列表样式问题 - 确保有序列表和无序列表正常显示
-  ol,
-  ul {
-    margin: 1em 0;
-    padding-left: 2em;
-    list-style: revert; // 恢复默认的列表样式
+  :deep(.vditor-content) {
+    background-color: transparent !important;
   }
 
-  ol {
-    list-style-type: decimal; // 确保有序列表显示数字序号
+  :deep(.vditor-ir) {
+    background-color: transparent !important;
   }
 
-  ul {
-    list-style-type: disc; // 确保无序列表显示圆点
-  }
+  :deep(.vditor-reset) {
+    color: var(--text-primary);
+    background-color: transparent !important;
+    &[contenteditable='false'] {
+      opacity: 1 !important;
+      cursor: default !important;
+    }
 
-  li {
-    margin: 0.5em 0;
-    padding: 0;
-    list-style: inherit; // 继承父元素的列表样式
-  }
-  p {
-    text-indent: 2em;
-    line-height: 30px;
-  }
+    // 修复列表样式问题 - 确保有序列表和无序列表正常显示
+    ol,
+    ul {
+      margin: 1em 0;
+      padding-left: 2em;
+      list-style: revert; // 恢复默认的列表样式
+    }
 
-  // 修复黑暗模式下表格显示问题
-  table {
-    border-collapse: collapse;
-    margin: 1em 0;
-    width: 100%;
-    background-color: transparent;
+    ol {
+      list-style-type: decimal; // 确保有序列表显示数字序号
+    }
 
-    th,
-    td {
-      padding: 8px 12px;
-      text-align: left;
-      border: 1px solid var(--border-dark);
+    ul {
+      list-style-type: disc; // 确保无序列表显示圆点
+    }
+
+    li {
+      margin: 0.5em 0;
+      padding: 0;
+      list-style: inherit; // 继承父元素的列表样式
+    }
+    p {
+      text-indent: 2em;
+      line-height: 30px;
+    }
+
+    // 修复黑暗模式下表格显示问题
+    table {
+      border-collapse: collapse;
+      margin: 1em 0;
+      width: 100%;
       background-color: transparent;
-      color: var(--text-primary);
-    }
 
-    th {
-      font-weight: 600;
-      background-color: var(--fill-light);
-      color: var(--text-primary);
-    }
+      th,
+      td {
+        padding: 8px 12px;
+        text-align: left;
+        border: 1px solid var(--border-dark);
+        background-color: transparent;
+        color: var(--text-primary);
+      }
 
-    tbody tr:nth-child(even) td {
-      background-color: var(--fill-light);
-    }
+      th {
+        font-weight: 600;
+        background-color: var(--fill-light);
+        color: var(--text-primary);
+      }
 
-    tbody tr:nth-child(odd) td {
-      background-color: transparent;
+      tbody tr:nth-child(even) td {
+        background-color: var(--fill-light);
+      }
+
+      tbody tr:nth-child(odd) td {
+        background-color: transparent;
+      }
     }
   }
 }
 
 // 确保在黑暗主题下表格样式正确应用
 :root.dark {
-  .meeting-minutes :deep(.vditor-reset) {
-    table {
-      th {
-        background-color: var(--fill-dark);
-        color: var(--text-primary);
-        border-color: var(--border-dark);
-      }
+  .meeting-minutes {
+    :deep(.vditor) {
+      background-color: transparent !important;
+      --panel-background-color: transparent !important;
+    }
 
-      td {
-        color: var(--text-primary);
-        border-color: var(--border-dark);
-      }
+    :deep(.vditor-content) {
+      background-color: transparent !important;
+    }
 
-      tbody tr:nth-child(even) td {
-        background-color: var(--fill-dark);
-      }
+    :deep(.vditor-ir) {
+      background-color: transparent !important;
+    }
 
-      tbody tr:nth-child(odd) td {
-        background-color: var(--fill-blank);
+    :deep(.vditor-reset) {
+      background-color: transparent !important;
+
+      table {
+        th {
+          background-color: var(--fill-dark);
+          color: var(--text-primary);
+          border-color: var(--border-dark);
+        }
+
+        td {
+          color: var(--text-primary);
+          border-color: var(--border-dark);
+        }
+
+        tbody tr:nth-child(even) td {
+          background-color: var(--fill-dark);
+        }
+
+        tbody tr:nth-child(odd) td {
+          background-color: var(--fill-blank);
+        }
       }
     }
   }
