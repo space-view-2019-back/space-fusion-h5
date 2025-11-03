@@ -2,7 +2,7 @@
   <div class="meeting-minutes relative" ref="meetingMinutesRef">
     <!-- 导出Word按钮 - 固定在右上角 -->
     <div
-      v-if="!isShare && meetingSummaryMd"
+      v-if="!isShare && meetingSummaryMd && !appStore.isMobile"
       class="absolute top-2 right-2 z-50"
     >
       <Button
@@ -43,7 +43,7 @@
 import { Document, Loading, Warning } from '@element-plus/icons-vue'
 import { saveMeetingSummaryMdApi } from '@oa/api/space-cloud-office-platform/aiMeeting'
 // 引入本地国际化文件
-import { useThemeStore, useUserStore } from '@oa/store'
+import { useAppStore, useThemeStore, useUserStore } from '@oa/store'
 import { useElementSize } from '@vueuse/core'
 import { debounce } from 'lodash-es'
 import Vditor from 'vditor'
@@ -76,6 +76,7 @@ const props = defineProps<{
 
 const theme = useThemeStore()
 const userStore = useUserStore()
+const appStore = useAppStore()
 
 const vditor = shallowRef<any>(null)
 const isDark = computed(() => theme.theme === 'dark')

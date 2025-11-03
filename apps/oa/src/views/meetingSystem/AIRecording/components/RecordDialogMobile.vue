@@ -69,6 +69,83 @@
 
         <!-- 左侧 -->
         <div class="record-main" v-show="activeTab === 0">
+          <!-- 会议信息 -->
+          <div>
+            <div class="section-title mb-[8px]">会议信息</div>
+            <div class="mt-2 flex flex-col gap-3" v-if="record?.meetingData">
+              <div class="flex items-start text-[15px] leading-[1.8]">
+                <span class="min-w-[80px] flex-shrink-0 text-(--text-regular)">
+                  会议标题：
+                </span>
+                <span class="flex-1 text-(--text-primary)">
+                  {{ record.meetingData.title }}
+                </span>
+              </div>
+              <div class="flex items-start text-[15px] leading-[1.8]">
+                <span class="min-w-[80px] flex-shrink-0 text-(--text-regular)">
+                  会议时间：
+                </span>
+                <span class="flex-1 text-(--text-primary)">
+                  {{ record.meetingData.date }}
+                </span>
+              </div>
+              <div class="flex items-start text-[15px] leading-[1.8]">
+                <span class="min-w-[80px] flex-shrink-0 text-(--text-regular)">
+                  会议地点：
+                </span>
+                <span class="flex-1 text-(--text-primary)">
+                  {{ record.meetingData.location }}
+                </span>
+              </div>
+              <div
+                class="flex items-start text-[15px] leading-[1.8]"
+                v-if="record.meetingData.hostUser"
+              >
+                <span class="min-w-[80px] flex-shrink-0 text-(--text-regular)">
+                  主持人：
+                </span>
+                <div class="flex flex-1 flex-wrap gap-[10px]">
+                  <span class="keyword-tag">
+                    {{ record.meetingData.hostUser }}
+                  </span>
+                </div>
+              </div>
+              <div
+                class="flex items-start text-[15px] leading-[1.8]"
+                v-if="record.meetingData.joinUserList?.length"
+              >
+                <span class="min-w-[80px] flex-shrink-0 text-(--text-regular)">
+                  参会人员：
+                </span>
+                <div class="flex flex-1 flex-wrap gap-[10px]">
+                  <span
+                    class="keyword-tag"
+                    v-for="(user, index) in record.meetingData.joinUserList"
+                    :key="index"
+                  >
+                    {{ user }}
+                  </span>
+                </div>
+              </div>
+            </div>
+            <div
+              v-else
+              class="mt-2 flex flex-col items-center justify-center gap-3 py-4"
+            >
+              <span class="text-(--text-regular)">
+                会议信息为空，请先关联会议
+              </span>
+              <Button
+                type="primary"
+                size="small"
+                v-if="!isShare && record?.id"
+                @click="openMeetingSelect"
+              >
+                关联会议
+              </Button>
+            </div>
+          </div>
+
           <div>
             <div class="section-title">关键词</div>
             <div class="keywords-content">
@@ -300,15 +377,6 @@
 
 <script setup lang="ts">
 import { Document, Download, Refresh } from '@element-plus/icons-vue'
-import { useVirtualizer } from '@tanstack/vue-virtual'
-
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-
-import { ElMessage } from 'element-plus'
-
-import { Button, Dialog } from '@monorepo/ui'
-import { sleep } from '@monorepo/utils'
-
 import {
   AudioContent,
   BAiMeetingAudio,
@@ -317,11 +385,20 @@ import {
   ExtractChapterOverviewDTO,
   extractContentApi,
   ExtractImportantInsightDTO,
+  getAiMeetingListApi,
   getAudioContentApi,
   meetingSummaryMdApi,
   reExtractApi,
 } from '@oa/api/space-cloud-office-platform/aiMeeting'
 import eventbus from '@oa/utils/eventbus'
+import { useVirtualizer } from '@tanstack/vue-virtual'
+
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+
+import { ElMessage } from 'element-plus'
+
+import { Button, Dialog } from '@monorepo/ui'
+import { sleep } from '@monorepo/utils'
 
 import MeetingMinutes from './MeetingMinutes.vue'
 
@@ -514,6 +591,39 @@ const handleClose = () => {
   clearExtractAudioTimer()
   clearManualScrollTimer()
   eventbus.$emit('refreshAudioList', false)
+}
+
+/**
+ * 打开关联会议选择对话框
+ */
+const openMeetingSelect = () => {
+  if (record.value?.id) {
+    eventbus.$emit('openMeetingSelectDialog', record.value.id)
+  }
+}
+
+/**
+ * 刷新record的meetingData
+ */
+const refreshRecordMeetingData = async () => {
+  if (!record.value?.id) return
+
+  try {
+    const { status, info } = await getAiMeetingListApi(1, 10000)
+    if (status && info?.records) {
+      const updatedRecord = info.records.find(
+        (item) => item.id === record.value!.id
+      )
+      if (updatedRecord) {
+        // 更新meetingData
+        if (record.value) {
+          record.value.meetingData = updatedRecord.meetingData
+        }
+      }
+    }
+  } catch (error) {
+    console.error('刷新会议数据失败', error)
+  }
 }
 
 let extractTimer2: number | null = null
@@ -922,10 +1032,12 @@ const handleExportWord = async () => {
 
 onMounted(() => {
   eventbus.$on('openRecordDialog', openRecordDialog)
+  eventbus.$on('refreshAudioList', refreshRecordMeetingData)
   document.addEventListener('click', handleGlobalClick)
 })
 onBeforeUnmount(() => {
   eventbus.$off('openRecordDialog')
+  eventbus.$off('refreshAudioList')
   document.removeEventListener('click', handleGlobalClick)
   clearExtractTimer()
   clearExtractTimer2()
@@ -934,9 +1046,6 @@ onBeforeUnmount(() => {
 })
 </script>
 <style lang="scss" scoped>
-:deep(.el-dialog__header) {
-  padding: 4px 16px;
-}
 :deep(.el-dialog__footer) {
   padding-top: 4px;
 }
