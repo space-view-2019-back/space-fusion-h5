@@ -253,6 +253,9 @@
       v-model:visible="selectFormDialogVisible"
       :selectedNode="selectedNode"
     />
+
+    <!-- 推送审批弹窗 -->
+    <PushApprovalDialog v-model:visible="pushApprovalDialogVisible" />
   </div>
 </template>
 
@@ -282,6 +285,7 @@ import { useConnection } from './component/composables/useConnection'
 import { useNodeDrag } from './component/composables/useNodeDrag'
 import ConnectionLayer from './component/ConnectionLayer.vue'
 import ProcessNode from './component/ProcessNode.vue'
+import PushApprovalDialog from './component/pushApprovalDialog.vue'
 import SelectFormDialog from './component/SelectFormDialog.vue'
 import Toolbar from './component/Toolbar.vue'
 import type { Connection, Node } from './component/types'
@@ -627,37 +631,39 @@ const handleSave = async () => {
 /**
  * 发布流程
  */
+const pushApprovalDialogVisible = ref(false)
 const handlePublish = async () => {
-  try {
-    const processData = {
-      nodes: nodes.value,
-      connections: connections.value,
-      isSequentialMode: isSequentialMode.value,
-    }
+  pushApprovalDialogVisible.value = true
+  // try {
+  //   const processData = {
+  //     nodes: nodes.value,
+  //     connections: connections.value,
+  //     isSequentialMode: isSequentialMode.value,
+  //   }
 
-    if (
-      !processData.nodes.filter((i) => i.type !== 'start' && i.type !== 'end')
-        .length
-    ) {
-      ElMessage.warning('请先添加节点')
-      return
-    }
+  //   if (
+  //     !processData.nodes.filter((i) => i.type !== 'start' && i.type !== 'end')
+  //       .length
+  //   ) {
+  //     ElMessage.warning('请先添加节点')
+  //     return
+  //   }
 
-    const errorList = checkProcessPlanNodeJoinList(processData.nodes)
-    if (errorList.length > 0) {
-      errorList.forEach((i) => {
-        ElMessage.warning(`节点${i.label}请添加表单`)
-      })
-      return
-    }
+  //   const errorList = checkProcessPlanNodeJoinList(processData.nodes)
+  //   if (errorList.length > 0) {
+  //     errorList.forEach((i) => {
+  //       ElMessage.warning(`节点${i.label}请添加表单`)
+  //     })
+  //     return
+  //   }
 
-    const { status, info } = await publishProcessPlanVersionApi(1)
+  //   const { status, info } = await publishProcessPlanVersionApi(1)
 
-    ElMessage.success('发布成功')
-  } catch (error) {
-    console.error('发布失败:', error)
-    ElMessage.error('发布失败，请重试')
-  }
+  //   ElMessage.success('发布成功')
+  // } catch (error) {
+  //   console.error('发布失败:', error)
+  //   ElMessage.error('发布失败，请重试')
+  // }
 }
 
 /**
@@ -988,6 +994,7 @@ const getTemplateConfig = async () => {
   })
   if (status) {
     console.log(info, 'info getTemplateConfigApi')
+    ProcessPlanning.setPushApprovalNodeList(info)
   }
 }
 

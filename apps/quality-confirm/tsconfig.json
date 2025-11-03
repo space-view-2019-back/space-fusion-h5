@@ -30,7 +30,8 @@
       "@workFlow/*": ["../workFlow/src/*"],
       "@quality/*": ["./src/*"],
       "@satManager/*": ["../satManager/src/*"],
-      "@bizOps/*": ["../bizOps/src/*"]
+      "@bizOps/*": ["../bizOps/src/*"],
+      "@oa/*": ["../oa/src/*"]
     },
     "types": [
       "../../packages/ui/global.d.ts",
