@@ -1,42 +1,21 @@
 <template>
   <div class="ai-meeting-detail">
-    <RecordDialog v-if="!isMobile" />
-    <RecordDialogMobile v-else />
+    <RecordDialog />
   </div>
 </template>
 
 <script setup lang="ts">
 import {
-  computed,
-  onBeforeMount,
-  onBeforeUnmount,
-  onMounted,
-  PropType,
-  ref,
-} from 'vue'
-
-import { isMobileDevice } from '@monorepo/utils'
-
-import {
-  BAiMeetingAudio,
   extractContentApi,
-  getAiMeetingListApi,
   getAudioContentApi,
 } from '@oa/api/space-cloud-office-platform/aiMeeting'
-import { useAppStore } from '@oa/store'
 import eventbus from '@oa/utils/eventbus'
 
-import RecordDialog from './AIRecording/components/RecordDialog.vue'
-import RecordDialogMobile from './AIRecording/components/RecordDialogMobile.vue'
+import { onBeforeMount, ref } from 'vue'
 
-const isMobile = ref(false)
-onMounted(() => {
-  isMobile.value = isMobileDevice()
-})
+import RecordDialog from './AIRecording/components/RecordDialog.vue'
 
 let shareKey = ''
-
-const appStore = useAppStore()
 
 const tableLoading = ref(false)
 const cellClickEvent = async () => {

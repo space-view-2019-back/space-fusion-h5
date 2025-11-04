@@ -34,7 +34,7 @@
                 <span class="mr-2">{{ tab.name }}</span>
                 <Button
                   type="primary"
-                  @click.stop="handleExtract(tab.type)"
+                  @click.stop="handleReExtractSummary(tab.type)"
                   link
                   v-if="!isShare && tab.type"
                   :disabled="
@@ -55,7 +55,7 @@
             <div class="navigation-tabs-right">
               <Button
                 type="primary"
-                @click="handleExtract()"
+                @click="handleReExtractSummary()"
                 plain
                 v-if="!isShare"
               >
@@ -171,7 +171,9 @@
                     <span class="mr-2">关键词</span>
                     <Button
                       type="primary"
-                      @click.stop="handleExtract(ReExtractTypeEnum.KEYWORDS)"
+                      @click.stop="
+                        handleReExtractSummary(ReExtractTypeEnum.KEYWORDS)
+                      "
                       link
                       v-if="!isShare"
                     >
@@ -218,7 +220,9 @@
                   <div class="section-title title-gradient">全文概要</div>
                   <Button
                     type="primary"
-                    @click.stop="handleExtract(ReExtractTypeEnum.SUMMARY)"
+                    @click.stop="
+                      handleReExtractSummary(ReExtractTypeEnum.SUMMARY)
+                    "
                     link
                     v-if="!isShare"
                   >
@@ -473,7 +477,7 @@
               <Button
                 type="primary"
                 plain
-                @click.stop="handleExtractAudio"
+                @click.stop="handleReTranscribeAudio"
                 v-if="!isShare"
               >
                 <el-icon :class="{ 'is-loading': extractAudioLoading }">
@@ -668,7 +672,12 @@
                         virtualRow.index
                       )
                     "
-                    @click="setAudioTime(contentList[virtualRow.index].time)"
+                    @click="
+                      setAudioTime(
+                        contentList[virtualRow.index].time,
+                        virtualRow.index
+                      )
+                    "
                   ></div>
                 </div>
               </div>
@@ -814,7 +823,11 @@ const tabs = ref([
   },
 ])
 
-// 根据currentExtractType.value值，获取name
+/**
+ * 根据提取类型获取对应的中文名称
+ * @param type 提取类型枚举值
+ * @returns 对应的中文名称
+ */
 const getName = (type?: ReExtractTypeEnum) => {
   if (!type) return 'AI总结'
   const maps = {
@@ -832,7 +845,10 @@ const getName = (type?: ReExtractTypeEnum) => {
 // 折叠展开状态控制
 const activeCollapseNames = ref(['keywords', 'summary'])
 
-// 计算会议主题显示文本
+/**
+ * 计算会议主题显示文本
+ * 如果主题为空或以'office-audio'开头，则显示默认提示文本
+ */
 const displaySubject = computed(() => {
   const subject = record.value?.subject
   if (!subject || subject.startsWith('office-audio')) {
@@ -843,6 +859,10 @@ const displaySubject = computed(() => {
 
 const meetingSummaryMd = ref('')
 const meetingSummaryMdLoading = ref(false)
+/**
+ * 获取会议纪要Markdown内容
+ * @param isUpdate 是否为更新操作，如果是则显示重提取提示
+ */
 const getMeetingSummaryMd = async (isUpdate?: boolean) => {
   if (!record.value?.id) {
     meetingSummaryMd.value = ''
@@ -857,13 +877,13 @@ const getMeetingSummaryMd = async (isUpdate?: boolean) => {
     if (status) {
       meetingSummaryMd.value = info || ''
       if (isUpdate && info) {
-        clearExtractTimer()
+        clearSummaryExtractionTimer()
         ElMessage.success('会议纪要更新成功')
       }
     }
   } catch (error) {
     console.error('获取提取内容失败', error)
-    clearExtractTimer()
+    clearSummaryExtractionTimer()
   } finally {
     meetingSummaryMdLoading.value = false
   }
@@ -906,7 +926,11 @@ const virtualRows = computed(() => {
   return virtualizerInstance.value.getVirtualItems()
 })
 
-// 测量元素函数
+/**
+ * 测量虚拟滚动元素的实际高度
+ * 用于虚拟滚动器动态调整元素高度
+ * @param el Vue组件实例或DOM元素
+ */
 const measureElement = (el: unknown) => {
   if (!el || typeof el !== 'object') {
     return
@@ -958,7 +982,11 @@ watch(
   { immediate: true }
 )
 
-// 执行搜索 - 在数据层面搜索
+/**
+ * 执行搜索功能
+ * 在原文内容列表中搜索匹配的关键词，记录所有匹配位置
+ * 搜索完成后自动滚动到第一个匹配结果
+ */
 const performSearch = () => {
   clearSearch()
 
@@ -1008,7 +1036,10 @@ const performSearch = () => {
   }
 }
 
-// 清除搜索结果
+/**
+ * 清除搜索结果
+ * 重置搜索相关的所有状态
+ */
 const clearSearch = () => {
   searchResults.value = []
   allCount.value = 0
@@ -1016,12 +1047,20 @@ const clearSearch = () => {
   rightIndex.value = null
 }
 
-// 转义正则表达式特殊字符
+/**
+ * 转义正则表达式特殊字符
+ * 用于搜索时防止特殊字符被解析为正则表达式
+ * @param string 需要转义的字符串
+ * @returns 转义后的字符串
+ */
 const escapeRegExp = (string: string) => {
   return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 }
 
-// 滚动到指定索引的结果
+/**
+ * 滚动到指定索引的搜索结果
+ * @param targetIndex 搜索结果索引（从1开始）
+ */
 const scrollToResult = (targetIndex: number) => {
   let currentCount = 0
   let targetContentIndex = -1
@@ -1052,6 +1091,10 @@ const scrollToResult = (targetIndex: number) => {
   }
 }
 
+/**
+ * 处理下载原文内容
+ * 将原文内容导出为TXT文件
+ */
 const handleDownload = () => {
   if (!contentList.value || contentList.value.length === 0) {
     ElMessage.warning('暂无内容可下载')
@@ -1095,7 +1138,10 @@ const handleDownload = () => {
   ElMessage.success('文件下载成功')
 }
 
-// 向前搜索
+/**
+ * 向前搜索（上一个匹配结果）
+ * 在搜索结果中向上跳转到上一个匹配项
+ */
 const handleSearchPrev = () => {
   if (allCount.value === 0) return
 
@@ -1105,7 +1151,10 @@ const handleSearchPrev = () => {
   scrollToResult(currentIndex.value)
 }
 
-// 向后搜索
+/**
+ * 向后搜索（下一个匹配结果）
+ * 在搜索结果中向下跳转到下一个匹配项
+ */
 const handleSearchNext = () => {
   if (allCount.value === 0) return
 
@@ -1115,7 +1164,10 @@ const handleSearchNext = () => {
   scrollToResult(currentIndex.value)
 }
 
-// 替换当前匹配项
+/**
+ * 替换当前匹配项
+ * 将当前高亮的搜索结果替换为指定内容
+ */
 const handleReplace = async () => {
   if (allCount.value === 0 || !form.value.replace) return
 
@@ -1177,7 +1229,10 @@ const handleReplace = async () => {
   }
 }
 
-// 替换所有匹配项
+/**
+ * 替换所有匹配项
+ * 将所有搜索结果中的匹配项全部替换为指定内容
+ */
 const handleReplaceAll = async () => {
   if (allCount.value === 0 || !form.value.replace || !record.value?.id) return
 
@@ -1206,7 +1261,13 @@ const handleReplaceAll = async () => {
   }
 }
 
-// 获取带高亮的内容
+/**
+ * 获取带高亮标记的内容
+ * 将搜索结果中的匹配文本用HTML标签包裹，用于显示高亮效果
+ * @param content 原始内容
+ * @param contentIndex 内容项索引
+ * @returns 带高亮HTML标签的内容
+ */
 const getHighlightedContent = (content: string, contentIndex: number) => {
   if (!form.value.search.trim()) return content
 
@@ -1262,6 +1323,10 @@ const handleKeywordClick = (keyword: string) => {
   popoverVisible.value = true
 }
 
+/**
+ * 处理对话框关闭事件
+ * 清理所有定时器、重置状态、停止音频播放
+ */
 const handleClose = () => {
   document.removeEventListener('click', handleGlobalClick)
 
@@ -1283,9 +1348,9 @@ const handleClose = () => {
   rightIndex.value = null
   meetingSummaryMd.value = ''
   popoverVisible.value = false
-  clearExtractTimer()
-  clearExtractTimer2()
-  clearExtractAudioTimer()
+  clearSummaryExtractionTimer()
+  clearTranscriptionProgressTimer()
+  clearAudioTranscriptionTimer()
   clearManualScrollTimer()
 
   // 重置折叠展开状态
@@ -1327,8 +1392,13 @@ const refreshRecordMeetingData = async () => {
   }
 }
 
-let extractTimer2: number | null = null
+/** 语音转写进度检查定时器 */
+let transcriptionProgressTimer: number | null = null
 const isShare = ref(false)
+/**
+ * 打开录音详情对话框
+ * @param r 包含录音记录、音频内容列表和是否为分享模式的配置
+ */
 const openRecordDialog = async (r: {
   row: BAiMeetingAudio
   audioContent: AudioContent[]
@@ -1364,13 +1434,18 @@ const openRecordDialog = async (r: {
 
   if (!record.value.aiExtractAt && !isShare.value) {
     // 如果没有转写完成
-    clearExtractTimer2()
+    clearTranscriptionProgressTimer()
     ElMessage.info('语音转写中...')
-    extractTimer2 = setInterval(handleExtract2, 3000)
+    transcriptionProgressTimer = setInterval(checkTranscriptionProgress, 3000)
   }
 }
 
-const handleExtract2 = async () => {
+/**
+ * 检查语音转写进度
+ * 在对话框打开时，如果语音转写未完成，会定时轮询检查转写状态
+ * 当转写完成时更新原文内容和摘要内容
+ */
+const checkTranscriptionProgress = async () => {
   // 获取语音原文内容
   const { status, info } = await getAudioContentApi(record.value!.id!)
   // 获取文案重提取内容
@@ -1392,7 +1467,7 @@ const handleExtract2 = async () => {
     if (info2?.SUMMARY) {
       // 转写完成
       ElMessage.success('语音转写完成')
-      clearExtractTimer2()
+      clearTranscriptionProgressTimer()
       record.value!.extractResultObj = info2
     }
   }
@@ -1417,16 +1492,24 @@ const getAudioContent = async () => {
   }
 }
 
-const clearExtractTimer2 = () => {
-  if (extractTimer2) {
-    clearInterval(extractTimer2)
-    extractTimer2 = null
+/**
+ * 清除语音转写进度检查定时器
+ */
+const clearTranscriptionProgressTimer = () => {
+  if (transcriptionProgressTimer) {
+    clearInterval(transcriptionProgressTimer)
+    transcriptionProgressTimer = null
   }
 }
 
-let extractTimer: number | null = null
+/** 摘要提取轮询定时器 */
+let summaryExtractionTimer: number | null = null
 
-const clearExtractTimer = () => {
+/**
+ * 清除摘要提取定时器
+ * 停止所有AI摘要重提取的轮询，重置加载状态
+ */
+const clearSummaryExtractionTimer = () => {
   isExtracting.value = false
   loadings.value = {
     KEYWORDS: false,
@@ -1437,9 +1520,9 @@ const clearExtractTimer = () => {
     ACTION_ITEMS: false,
     MEETING_SUMMARY: false,
   }
-  if (extractTimer) {
-    clearInterval(extractTimer)
-    extractTimer = null
+  if (summaryExtractionTimer) {
+    clearInterval(summaryExtractionTimer)
+    summaryExtractionTimer = null
   }
 }
 
@@ -1447,26 +1530,31 @@ const clearExtractTimer = () => {
  * 文案重提取(左侧内容)
  */
 const currentExtractType = ref<ReExtractTypeEnum>()
-const handleExtract = async (type?: ReExtractTypeEnum) => {
+/**
+ * 处理文案AI内容重提取（左侧摘要内容）
+ * 支持重提取：关键词、全文概要、章节速览、发言总结、要点回顾、待办事项、会议纪要等
+ * @param type 重提取类型，不传则重提取所有AI总结内容
+ */
+const handleReExtractSummary = async (type?: ReExtractTypeEnum) => {
   currentExtractType.value = type
   // 如果再次点击AI总结，则停止
   if (isExtracting.value && !type) {
-    clearExtractTimer()
+    clearSummaryExtractionTimer()
     ElMessage.success(`已停止提取AI总结`)
     return
   }
   // 如果再次点击上一次的提取，则停止
   if (type && loadings.value[type]) {
-    clearExtractTimer()
+    clearSummaryExtractionTimer()
     ElMessage.success(`已停止提取${getName(type)}`)
     return
   }
 
-  clearExtractTimer()
+  clearSummaryExtractionTimer()
 
   const { status } = await reExtractApi(record.value!.id!, type)
   if (status) {
-    clearExtractTimer()
+    clearSummaryExtractionTimer()
 
     if (type) {
       loadings.value[type] = true
@@ -1476,20 +1564,21 @@ const handleExtract = async (type?: ReExtractTypeEnum) => {
 
     if (type === ReExtractTypeEnum.MEETING_SUMMARY) {
       getMeetingSummaryMd(true)
-      extractTimer = setInterval(() => {
+      summaryExtractionTimer = setInterval(() => {
         getMeetingSummaryMd(true)
       }, 3000)
     } else {
-      getExtractContent()
-      extractTimer = setInterval(getExtractContent, 3000)
+      checkSummaryExtractionProgress()
+      summaryExtractionTimer = setInterval(checkSummaryExtractionProgress, 3000)
     }
   }
 }
 
 /**
- * 获取文案重提取内容（左侧）
+ * 检查文案AI内容提取进度（左侧摘要）
+ * 轮询检查重提取是否完成，完成后更新对应的摘要内容
  */
-const getExtractContent = async () => {
+const checkSummaryExtractionProgress = async () => {
   if (!record.value || !record.value.id) {
     isExtracting.value = false
     return
@@ -1504,7 +1593,7 @@ const getExtractContent = async () => {
         record.value.extractResultObj = info || {}
         meetingSummaryMd.value = info?.meetingSummaryMd || ''
         if (info && info.SUMMARY) {
-          clearExtractTimer()
+          clearSummaryExtractionTimer()
           ElMessage.success(`${getName(currentExtractType.value)}重提取完成`)
         }
       } else {
@@ -1517,30 +1606,32 @@ const getExtractContent = async () => {
           }
         )
         if (info && info[currentExtractType.value]) {
-          clearExtractTimer()
+          clearSummaryExtractionTimer()
           ElMessage.success(`${getName(currentExtractType.value)}重提取完成`)
         }
       }
     }
   } catch (error) {
     console.error('获取提取内容失败', error)
-    clearExtractTimer()
+    clearSummaryExtractionTimer()
   }
 }
 
 /**
- * 语音重提取(右侧内容)
+ * 语音重转写（右侧原文内容）
+ * 重新对音频进行转写，生成新的原文内容列表
  */
-let extractAudioTimer: number | null = null
+/** 音频转写轮询定时器 */
+let audioTranscriptionTimer: number | null = null
 const extractAudioLoading = ref(false)
-const handleExtractAudio = async () => {
+const handleReTranscribeAudio = async () => {
   if (!record.value || !record.value.id) {
     return
   }
 
   // 如果正在提取中，再次点击则停止
   if (extractAudioLoading.value) {
-    clearExtractAudioTimer()
+    clearAudioTranscriptionTimer()
     ElMessage.success('已停止语音重提取')
     return
   }
@@ -1550,9 +1641,9 @@ const handleExtractAudio = async () => {
     return
   }
   ElMessage.info('语音重提取中...')
-  clearExtractAudioTimer()
+  clearAudioTranscriptionTimer()
   extractAudioLoading.value = true
-  extractAudioTimer = setInterval(fn, 3000)
+  audioTranscriptionTimer = setInterval(fn, 3000)
 
   async function fn() {
     try {
@@ -1561,7 +1652,7 @@ const handleExtractAudio = async () => {
         ElMessage.info('语音重提取中...')
         if (info && info.length && info[0].id !== contentList.value[0]?.id) {
           ElMessage.success('语音重提取完成')
-          clearExtractAudioTimer()
+          clearAudioTranscriptionTimer()
           contentList.value = info.map((item: AudioContent) => {
             const processedSpeaker =
               item.speaker?.replace(/^S(\d+)$/, '发言人$1') || item.speaker
@@ -1576,15 +1667,19 @@ const handleExtractAudio = async () => {
       }
     } catch (error) {
       console.error('语音重提取失败', error)
-      clearExtractAudioTimer()
+      clearAudioTranscriptionTimer()
     }
   }
 }
 
-const clearExtractAudioTimer = () => {
-  if (extractAudioTimer) {
-    clearInterval(extractAudioTimer)
-    extractAudioTimer = null
+/**
+ * 清除音频转写定时器
+ * 停止语音重转写的轮询，重置加载状态
+ */
+const clearAudioTranscriptionTimer = () => {
+  if (audioTranscriptionTimer) {
+    clearInterval(audioTranscriptionTimer)
+    audioTranscriptionTimer = null
   }
   extractAudioLoading.value = false
 }
@@ -1619,7 +1714,11 @@ const handleManualScroll = () => {
 const leftIndex = ref<number | null>(null)
 const rightIndex = ref<number | null>(null)
 
-// 全局点击事件处理器
+/**
+ * 全局点击事件处理器
+ * 处理对话框外的点击事件，用于关闭Popover和清除高亮
+ * @param e 鼠标事件
+ */
 const handleGlobalClick = (e: MouseEvent) => {
   const target = e.target as HTMLElement
   // 检查点击的元素是否在Popover内部
@@ -1633,6 +1732,13 @@ const handleGlobalClick = (e: MouseEvent) => {
   rightIndex.value = null
 }
 
+/**
+ * 处理从左侧内容点击跳转到原文对应位置
+ * 点击章节速览、要点回顾或待办事项时，跳转到原文对应时间点并播放音频
+ * @param event 点击事件
+ * @param index 左侧内容项的索引
+ * @param item 内容项数据（包含timeIdx和TIME）
+ */
 const handleScrollTo = (
   event: Event,
   index: number,
@@ -1646,34 +1752,46 @@ const handleScrollTo = (
     return
   }
   isManualScroll.value = false
-  if (time) {
-    setAudioTime(time)
-  }
-  leftIndex.value = index
+
   // 在contentList中找到最接近tidx的item
+  let targetRightIndex: number | null = null
   for (let i = 0; i < contentList.value.length; i++) {
     if (contentList.value[i].timeIdx === timeIdx) {
-      rightIndex.value = i
+      targetRightIndex = i
       break
     } else if (contentList.value[i].timeIdx > timeIdx) {
       if (i === 0) {
-        rightIndex.value = i
+        targetRightIndex = i
       } else {
         const prevTidx = contentList.value[i - 1].timeIdx
         const lastTidx = contentList.value[i].timeIdx
         // 判断tidx最接近prevTidx还是lastTidx
         if (timeIdx - prevTidx < lastTidx - timeIdx) {
-          rightIndex.value = i - 1
+          targetRightIndex = i - 1
         } else {
-          rightIndex.value = i + 1
+          targetRightIndex = i + 1
         }
       }
       break
     }
 
-    if (i === contentList.value.length - 1 && rightIndex.value == null) {
-      rightIndex.value = i
+    if (i === contentList.value.length - 1 && targetRightIndex == null) {
+      targetRightIndex = i
     }
+  }
+
+  // 如果点击的片段是当前正在播放的片段，则不重复跳转
+  if (targetRightIndex !== null && targetRightIndex === rightIndex.value) {
+    // 阻止全局点击事件
+    event?.stopPropagation()
+    return
+  }
+
+  leftIndex.value = index
+  rightIndex.value = targetRightIndex
+
+  if (time && targetRightIndex !== null) {
+    setAudioTime(time, targetRightIndex)
   }
 
   // 阻止全局点击事件
@@ -1689,7 +1807,9 @@ const handleScrollTo = (
 }
 
 /**
- * 处理内容编辑的input事件
+ * 处理内容编辑框获得焦点事件
+ * 添加边框样式提示正在编辑
+ * @param e 焦点事件
  */
 const handleFocus = (e: FocusEvent) => {
   if (e.target) {
@@ -1697,6 +1817,11 @@ const handleFocus = (e: FocusEvent) => {
   }
 }
 
+/**
+ * 处理内容编辑框失去焦点事件
+ * 移除边框样式
+ * @param e 焦点事件
+ */
 const handleBlur = (e: FocusEvent) => {
   if (e.target) {
     ;(e.target as HTMLElement).style.border = '1px solid transparent'
@@ -1704,7 +1829,10 @@ const handleBlur = (e: FocusEvent) => {
 }
 
 /**
- * 处理内容编辑的blur事件（失去焦点时）
+ * 处理原文内容编辑失去焦点事件
+ * 当用户编辑原文内容后失去焦点时，保存更新到服务器
+ * @param e 事件对象
+ * @param item 音频内容项
  */
 const handleContentBlur = async (e: Event, item: AudioContent) => {
   const target = e.target as HTMLElement
@@ -1727,6 +1855,13 @@ const handleContentBlur = async (e: Event, item: AudioContent) => {
   }
 }
 
+/**
+ * 处理摘要内容编辑失去焦点事件
+ * 当用户编辑AI摘要内容后失去焦点时，保存更新到服务器
+ * @param e 事件对象
+ * @param item 摘要数据对象
+ * @param key 要更新的字段名
+ */
 const handleSummaryBlur = async (
   e: Event,
   item: ExtractChapterOverviewDTO,
@@ -1759,6 +1894,11 @@ const handleSummaryBlur = async (
   }
 }
 
+/**
+ * 处理发言人选择器显示/隐藏事件
+ * @param e 是否显示
+ * @param item 音频内容项
+ */
 const handleCascaderVisibleChange = (e: boolean, item: AudioContent) => {
   if (e) {
     // 取消之前的编辑
@@ -1777,11 +1917,21 @@ const handleCascaderVisibleChange = (e: boolean, item: AudioContent) => {
   }
 }
 
+/**
+ * 处理发言人选择器值改变事件
+ * @param e 选中的值数组
+ * @param item 音频内容项
+ */
 const handleCascaderChange = (e: CascaderValue[], item: AudioContent) => {
   item.speaker = (e[e.length - 1] as string) || ''
   item.isEditing = true
 }
 
+/**
+ * 修改发言总结中的发言人
+ * @param e 选中的值数组
+ * @param item 发言总结数据项
+ */
 const changeUser = async (
   e: CascaderValue[],
   item: ExtractDiscussionPointDTO
@@ -1803,6 +1953,12 @@ const changeUser = async (
   }
 }
 
+/**
+ * 修改要点回顾中的多个发言人
+ * @param e 选中的值数组
+ * @param item 要点回顾数据项
+ * @param i 发言人索引
+ */
 const changeMultiUser = async (
   e: CascaderValue[],
   item: ExtractImportantInsightDTO,
@@ -1827,6 +1983,11 @@ const changeMultiUser = async (
   }
 }
 
+/**
+ * 处理单个用户替换
+ * 只替换当前行的发言人
+ * @param item 音频内容项
+ */
 const handleReplaceUser = async (item: AudioContent) => {
   if (item.speaker === item.tempSpeaker) {
     return
@@ -1846,6 +2007,11 @@ const handleReplaceUser = async (item: AudioContent) => {
 }
 
 const contentListLoading = ref(false)
+/**
+ * 处理全局用户替换
+ * 替换所有相同发言人为新的发言人
+ * @param item 音频内容项
+ */
 const handleReplaceAllUser = async (item: AudioContent) => {
   if (item.speaker === item.tempSpeaker) {
     return
@@ -1927,6 +2093,11 @@ const handleSubjectBlur = async (e: Event) => {
   }
 }
 
+/**
+ * 处理会议主题获得焦点事件
+ * 如果当前主题为空或默认值，清空输入框以便用户输入
+ * @param e 焦点事件
+ */
 const handleSubjectFocus = (e: FocusEvent) => {
   const target = e.target as HTMLElement
   // 如果当前显示的是"未命名主题，请点击修改"，聚焦时清空内容让用户输入新主题
@@ -1987,23 +2158,82 @@ const handleTimeUpdate = (event: Event) => {
   }
 }
 
+/**
+ * 处理音频点击/拖拽事件
+ * 当用户点击或拖拽音频进度条时，更新当前播放位置对应的高亮
+ * @param event 音频事件
+ */
 const handleAudioClick = (event: Event) => {
   clearManualScrollTimer()
   isManualScroll.value = false
   handleTimeUpdate(event)
 }
 
-const setAudioTime = (time: string) => {
-  if (audioRef.value) {
-    audioRef.value.currentTime = timeStrToSeconds(time)
+/**
+ * 设置音频播放时间
+ * 根据时间字符串跳转到对应的音频位置，如果点击的是当前正在播放的片段则不跳转
+ * @param time 时间字符串，格式：HH:MM:SS
+ * @param contentIndex 可选，内容项索引，用于判断是否当前播放片段
+ */
+const setAudioTime = (time: string, contentIndex?: number) => {
+  if (!audioRef.value) return
+
+  // 如果点击的片段是当前正在播放的片段，则不重复跳转
+  if (contentIndex !== undefined) {
+    // 方法1: 检查索引是否匹配
+    if (contentIndex === rightIndex.value) {
+      return
+    }
+
+    // 方法2: 检查当前播放时间是否已经在要跳转的片段时间范围内
+    const currentPlayTime = Math.floor(audioRef.value.currentTime)
+    const seconds = currentPlayTime % 60
+    const minutes = Math.floor(currentPlayTime / 60) % 60
+    const hours = Math.floor(currentPlayTime / 3600)
+    const currentTimeIdx = hours * 10000 + minutes * 100 + seconds
+
+    const targetItem = contentList.value[contentIndex]
+    if (targetItem) {
+      // 计算要跳转的时间对应的 timeIdx
+      const targetTimeIdx = targetItem.timeIdx
+
+      // 检查当前播放时间是否已经在目标片段时间范围内
+      // 一个片段的时间范围是：从该片段的 timeIdx 开始，到下一个片段的 timeIdx 结束
+      if (contentIndex < contentList.value.length - 1) {
+        const nextItemTimeIdx = contentList.value[contentIndex + 1].timeIdx
+        // 如果当前播放时间已经在目标片段的时间范围内，则不跳转
+        if (
+          currentTimeIdx >= targetTimeIdx &&
+          currentTimeIdx < nextItemTimeIdx
+        ) {
+          return
+        }
+      } else {
+        // 最后一个片段，只要当前时间 >= 该片段的 timeIdx，就不跳转
+        if (currentTimeIdx >= targetTimeIdx) {
+          return
+        }
+      }
+    }
   }
+
+  audioRef.value.currentTime = timeStrToSeconds(time)
 }
 
+/**
+ * 将时间字符串转换为秒数
+ * @param timeStr 时间字符串，格式：HH:MM:SS
+ * @returns 总秒数
+ */
 const timeStrToSeconds = (timeStr: string): number => {
   const [hours, minutes, seconds] = timeStr.split(':').map(Number)
   return hours * 3600 + minutes * 60 + seconds
 }
 
+/**
+ * 处理分享功能
+ * 生成分享链接并复制到剪贴板
+ */
 const handShare = async () => {
   if (!record.value?.id) return
   const res = await generateShareParamsApi(record.value.id)
@@ -2025,9 +2255,9 @@ onBeforeUnmount(() => {
   eventbus.$off('openRecordDialog')
   eventbus.$off('refreshAudioList')
   // document.removeEventListener('click', handleGlobalClick)
-  clearExtractTimer()
-  clearExtractTimer2()
-  clearExtractAudioTimer()
+  clearSummaryExtractionTimer()
+  clearTranscriptionProgressTimer()
+  clearAudioTranscriptionTimer()
   clearManualScrollTimer()
 })
 </script>
