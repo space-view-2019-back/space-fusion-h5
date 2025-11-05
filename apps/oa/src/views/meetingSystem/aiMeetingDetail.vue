@@ -13,7 +13,7 @@ import eventbus from '@oa/utils/eventbus'
 
 import { onBeforeMount, ref } from 'vue'
 
-import RecordDialog from './AIRecording/components/RecordDialog.vue'
+import RecordDialog from './AIRecording/components/RecordDialog/index.vue'
 
 let shareKey = ''
 

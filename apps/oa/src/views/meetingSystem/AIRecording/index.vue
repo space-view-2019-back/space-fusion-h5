@@ -19,7 +19,7 @@ import { useMeetingSystemStore } from '@oa/store'
 import { onMounted, ref } from 'vue'
 
 import MeetingSelectDialog from './components/MeetingSelectDialog.vue'
-import RecordDialog from './components/RecordDialog.vue'
+import RecordDialog from './components/RecordDialog/index.vue'
 import RecordingDialog from './components/RecordingDialog.vue'
 import RecordList from './components/RecordList.vue'
 import SearchRecordBar from './components/SearchRecordBar.vue'
