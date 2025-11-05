@@ -95,7 +95,7 @@
             </Popconfirm>
           </div>
           <EditableText
-            :isTextarea="true"
+            :isTextarea="false"
             v-model="item.description"
             :disabled="!!!hasAuth('新增或更新模块', route)"
             :id="item.id"
