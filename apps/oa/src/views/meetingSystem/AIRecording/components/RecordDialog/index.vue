@@ -499,10 +499,14 @@ onBeforeUnmount(() => {
   border: 1px solid transparent;
   border-radius: 4px;
   min-height: 28px;
-  margin-left: 32px;
+  margin-left: 3vw;
   width: 40vw;
   &:focus {
     border: 1px solid var(--primary-color);
+  }
+
+  @media (max-width: 768px) {
+    width: 80vw;
   }
 }
 </style>

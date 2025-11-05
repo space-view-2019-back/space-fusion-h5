@@ -3,87 +3,88 @@
   <div class="record-content">
     <div class="flex h-[24px] items-center gap-3 pl-4">
       <img :src="articleUrl" class="h-[20px] w-[20px]" />
-      <div class="title-gradient text-xl font-bold">原文</div>
-      <div style="margin-left: auto">
+      <div class="title-gradient flex items-center gap-2 text-xl font-bold">
+        <span>原文</span>
         <Button
           type="primary"
-          plain
           @click.stop="handleReTranscribeAudio"
+          link
           v-if="!isShare"
         >
           <el-icon :class="{ 'is-loading': extractAudioLoading }">
             <Refresh />
           </el-icon>
-          <span>AI转写</span>
         </Button>
       </div>
-      <Tooltip content="分享" v-if="!isShare">
-        <Button link square @click.stop="handShare">
-          <template #icon>
-            <Share2 :size="16" />
-          </template>
-        </Button>
-      </Tooltip>
-      <Tooltip content="下载原文">
-        <Button link square @click.stop="handleDownload">
-          <template #icon>
-            <FileDown :size="16" />
-          </template>
-        </Button>
-      </Tooltip>
-      <Popover
-        placement="bottom-end"
-        width="380"
-        trigger="hover"
-        v-model:visible="popoverVisible"
-      >
-        <template #reference>
-          <Button link square @click.stop>
+      <div style="margin-left: auto">
+        <Tooltip content="分享" v-if="!isShare">
+          <Button link square @click.stop="handShare">
             <template #icon>
-              <TextSearch :size="16" />
+              <Share2 :size="16" />
             </template>
           </Button>
-        </template>
-        <Form
-          :model="form"
-          ref="formRef"
-          label-width="60"
-          label-position="left"
+        </Tooltip>
+        <Tooltip content="下载原文">
+          <Button link square @click.stop="handleDownload">
+            <template #icon>
+              <FileDown :size="16" />
+            </template>
+          </Button>
+        </Tooltip>
+        <Popover
+          placement="bottom-end"
+          width="380"
+          trigger="hover"
+          v-model:visible="popoverVisible"
         >
-          <FormItem label="查找" prop="search">
-            <div class="flex w-full items-center gap-1">
-              <Input
-                v-model="form.search"
-                clearable
-                placeholder="请输入查找内容"
-              />
-              <Button link :icon="ArrowLeftBold" @click="handleSearchPrev" />
-              <div class="flex items-center gap-1">
-                <span class="text-(--text-regular)">
-                  {{ currentIndex }}
-                </span>
-                <span>/</span>
-                <span>{{ allCount }}</span>
-              </div>
-              <Button link :icon="ArrowRightBold" @click="handleSearchNext" />
-            </div>
-          </FormItem>
-          <!-- 替换为 -->
-          <FormItem label="替换为" prop="replace" v-if="!isShare">
-            <Input
-              v-model="form.replace"
-              clearable
-              placeholder="请输入替换内容"
-            />
-          </FormItem>
-          <div class="flex w-full justify-end" v-if="!isShare">
-            <Button type="info" plain @click="handleReplaceAll">
-              全部替换
+          <template #reference>
+            <Button link square @click.stop>
+              <template #icon>
+                <TextSearch :size="16" />
+              </template>
             </Button>
-            <Button type="info" plain @click="handleReplace">替换</Button>
-          </div>
-        </Form>
-      </Popover>
+          </template>
+          <Form
+            :model="form"
+            ref="formRef"
+            label-width="60"
+            label-position="left"
+          >
+            <FormItem label="查找" prop="search">
+              <div class="flex w-full items-center gap-1">
+                <Input
+                  v-model="form.search"
+                  clearable
+                  placeholder="请输入查找内容"
+                />
+                <Button link :icon="ArrowLeftBold" @click="handleSearchPrev" />
+                <div class="flex items-center gap-1">
+                  <span class="text-(--text-regular)">
+                    {{ currentIndex }}
+                  </span>
+                  <span>/</span>
+                  <span>{{ allCount }}</span>
+                </div>
+                <Button link :icon="ArrowRightBold" @click="handleSearchNext" />
+              </div>
+            </FormItem>
+            <!-- 替换为 -->
+            <FormItem label="替换为" prop="replace" v-if="!isShare">
+              <Input
+                v-model="form.replace"
+                clearable
+                placeholder="请输入替换内容"
+              />
+            </FormItem>
+            <div class="flex w-full justify-end" v-if="!isShare">
+              <Button type="info" plain @click="handleReplaceAll">
+                全部替换
+              </Button>
+              <Button type="info" plain @click="handleReplace">替换</Button>
+            </div>
+          </Form>
+        </Popover>
+      </div>
     </div>
     <div
       class="section-content"

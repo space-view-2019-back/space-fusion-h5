@@ -127,8 +127,8 @@
         <div class="summary-section">
           <div class="mb-3 flex items-center gap-1">
             <img :src="aiUrl" alt="ai" class="h-[20px] w-[20px]" />
-            <div class="section-title title-gradient">
-              <span class="mr-2">关键词</span>
+            <div class="section-title title-gradient flex items-center gap-2">
+              <span>关键词</span>
               <Button
                 type="primary"
                 @click.stop="handleReExtractSummary(ReExtractTypeEnum.KEYWORDS)"
@@ -171,17 +171,19 @@
         <div class="summary-section">
           <div class="mb-3 flex items-center gap-1">
             <img :src="aiUrl" alt="ai" class="h-[20px] w-[20px]" />
-            <div class="section-title title-gradient">全文概要</div>
-            <Button
-              type="primary"
-              @click.stop="handleReExtractSummary(ReExtractTypeEnum.SUMMARY)"
-              link
-              v-if="!isShare"
-            >
-              <el-icon :class="{ 'is-loading': loadings['SUMMARY'] }">
-                <Refresh />
-              </el-icon>
-            </Button>
+            <div class="section-title title-gradient flex items-center gap-2">
+              <span>全文概要</span>
+              <Button
+                type="primary"
+                @click.stop="handleReExtractSummary(ReExtractTypeEnum.SUMMARY)"
+                link
+                v-if="!isShare"
+              >
+                <el-icon :class="{ 'is-loading': loadings['SUMMARY'] }">
+                  <Refresh />
+                </el-icon>
+              </Button>
+            </div>
           </div>
           <div
             v-if="record?.extractResultObj?.SUMMARY"
