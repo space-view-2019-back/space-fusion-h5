@@ -482,7 +482,7 @@ const delConfirm = (item: MenuItem) => {
 }
 
 .menu-name-input {
-  max-width: 7rem;
+  min-width: 7rem;
 }
 
 .menu-name {
