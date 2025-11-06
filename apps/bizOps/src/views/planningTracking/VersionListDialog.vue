@@ -136,11 +136,7 @@
                 </div>
               </template>
             </vxe-column>
-            <vxe-column
-              field="nodeAmount"
-              title="节点金额(万元)"
-              min-width="120"
-            >
+            <vxe-column field="nodeAmount" title="节点金额(万)" min-width="120">
               <template #default="{ row }">
                 <div class="flex h-full flex-col">
                   <div>{{ row.versionData.nodeAmount }}</div>

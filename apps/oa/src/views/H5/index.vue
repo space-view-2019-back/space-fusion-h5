@@ -106,6 +106,14 @@ const IncomePlanForm = defineAsyncComponent(
   () => import('@bizOps/views/planningTracking/h5/index.vue')
 )
 
+const ProjectForm = defineAsyncComponent(
+  () => import('@bizOps/views/project/h5/index.vue')
+)
+
+const ReceivableSchemeForm = defineAsyncComponent(
+  () => import('@bizOps/views/receivableScheme/h5/index.vue')
+)
+
 const props = defineProps({
   // 是否是在公共消息中使用
   isPublicManage: {
@@ -269,7 +277,6 @@ const handleDetail = async (processId: string) => {
     res.info.department = res.info?.submitUser?.department
     processInfo.value = res.info
     templateType.value = res.info.templateType
-
     // 根据模板类型设置当前组件
     switch (templateType.value) {
       case 0:
@@ -311,7 +318,15 @@ const handleDetail = async (processId: string) => {
       }
       /* 收入计划 */
       case 5: {
-        currentComponent.value = IncomePlanForm
+        const subType = res.info.subType
+        if (subType === 501) {
+          currentComponent.value = IncomePlanForm
+        } else if (subType === 502) {
+          currentComponent.value = ProjectForm
+        } else if (subType === 503) {
+          currentComponent.value = ReceivableSchemeForm
+        }
+
         break
       }
 

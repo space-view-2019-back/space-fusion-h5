@@ -3,11 +3,10 @@ import request from '@/utils/request'
 /**
  * 获取模型选择列表
  */
-export function getPlanSelectApi() {
-  return request.postJson<any[]>(
-    '/space-fusion-biz-ops/project/getPlanSelect',
-    {}
-  )
+export function getPlanSelectApi(local: boolean = false) {
+  return request.post<any[]>('/space-fusion-biz-ops/project/getPlanSelect', {
+    local,
+  })
 }
 
 /**
@@ -51,12 +50,11 @@ export function getProjectListApi(
 /**
  * 删除项目
  */
-export function deleteProjectApi(
-  projectId: string
-): Promise<ResponseData<boolean>> {
-  return request.postJson('/space-fusion-biz-ops/project/delete', {
-    projectId,
-  })
+export function deleteProjectApi(data: {
+  dataId: string
+  nodeVos: any[]
+}): Promise<ResponseData<boolean>> {
+  return request.postJson('/space-fusion-biz-ops/project/delete', data)
 }
 
 // 分页结果类型
@@ -132,6 +130,7 @@ export interface ProjectListRequest {
   projectCategory?: string // 项目类别（可选）
   customerName?: string // 客户名称（可选）
   projectQuery?: string // 搜索内容（可选）
+  fromSync?: boolean // 是否从同步获取（可选）
 }
 
 // 项目表单数据

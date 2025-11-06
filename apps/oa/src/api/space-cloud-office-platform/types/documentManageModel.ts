@@ -100,6 +100,7 @@ export interface GetSendListRecord {
 export interface getSendDetailRES {
   obj: any
   templateType: number
+  subType?: number
   processNodeList: ProcessNodeList[]
   processStatus: number
   nodeId: number | string

@@ -57,7 +57,7 @@ export function deleteContractApi(
 export function createContractNodeApi(
   data: ContractNodeCreateRequest
 ): Promise<ResponseData<number>> {
-  return request.postJson('/space-fusion-biz-ops/contract/node/create', data)
+  return request.postJson('/space-fusion-biz-ops/contract/node/save', data)
 }
 
 /**
@@ -148,6 +148,32 @@ export function fundsResultApi(
     validNodeAmountIncludingTax,
     paymentDate,
   })
+}
+
+/**
+ * 已收到足额发票
+ */
+export function receiveInvoiceApi(
+  nodeId: string,
+  receiveInvoice: boolean
+): Promise<ResponseData<ContractNode>> {
+  return request.postJson(
+    '/space-fusion-biz-ops/contract/node/receiveInvoice',
+    {
+      nodeId,
+      receiveInvoice,
+    }
+  )
+}
+
+/**
+ * 合同节点下拉列表（3级别）
+ */
+export function selectListApi() {
+  return request.get<any[]>(
+    '/space-fusion-biz-ops/contract/node/selectList',
+    {}
+  )
 }
 
 // 分页结果类型
@@ -262,7 +288,7 @@ export interface ContractFormData {
   contractNature: ContractNatureEnum
   signingDate: string
   procurementMethod: string
-  projectName: string[] | string
+  projectName?: string
   contractHandlerId: string
   contractNodes: ContractNode[]
   systemNode?: boolean
@@ -284,7 +310,7 @@ export interface ContractNodeCreateRequest {
   completeNodeInvoice?: boolean // 是否完成节点发票
   validNodeAmountIncludingTax?: number // 有效节点含税金额
   paymentDate?: string // 付款日期
-  nodeId?: string[] | string
+  nodeId?: string
 }
 
 // 合同节点更新请求

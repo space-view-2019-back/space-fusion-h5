@@ -27,7 +27,7 @@
             <template #prefix>
               <span>￥</span>
             </template>
-            <template #suffix>万元</template>
+            <template #suffix>万</template>
           </InputNumber>
         </FormItem>
 
