@@ -68,6 +68,7 @@
             size="small"
             @click="handleApprovalDetail(row)"
             :loading="row.approvalDetailLoading"
+            v-if="row.processId"
           >
             审批详情
           </Button>
