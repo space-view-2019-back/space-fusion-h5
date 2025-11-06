@@ -37,7 +37,7 @@ const pathSrc = resolve(__dirname, 'src')
 export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
   const env = loadEnv(mode, '../../')
   return {
-    base: '/biz-ops/',
+    base: '/sf-biz-ops/',
     resolve: {
       alias: {
         '@': pathSrc,
@@ -114,6 +114,7 @@ export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
     },
     // 构建配置
     build: {
+      outDir: 'dist_biz_ops',
       chunkSizeWarningLimit: 2000,
       minify: 'terser',
       terserOptions: {
