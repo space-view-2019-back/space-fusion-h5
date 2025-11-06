@@ -84,6 +84,8 @@ const exportLoading = ref(false)
 const vditorLoading = ref(false)
 const vditorLoadError = ref(false)
 let vditorInitTimer: number | null = null
+const isComponentMounted = ref(false) // 标记组件是否已挂载
+const isInitializing = ref(false) // 标记是否正在初始化，防止重复初始化
 
 // 导出Word（使用简化版本，避免依赖问题）
 const exportToWord = async () => {
@@ -303,16 +305,39 @@ const exportToWord = async () => {
   }
 }
 
+// 清理编辑器的辅助函数
+const destroyVditor = () => {
+  if (vditor.value) {
+    try {
+      vditor.value.destroy()
+    } catch (error) {
+      console.warn('销毁编辑器失败:', error)
+    }
+    vditor.value = null
+  }
+}
+
 // 创建防抖函数，避免频繁重新初始化编辑器
 const debouncedInitVditor = debounce((newHeight: number) => {
-  // 销毁当前编辑器
-  vditor.value?.destroy()
-  vditor.value = null
-  if (newHeight > 0 && !vditor.value) {
-    nextTick(() => {
-      initVditor()
-    })
+  // 只有在组件已挂载且高度有效时才初始化
+  if (!isComponentMounted.value || newHeight <= 0) {
+    return
   }
+
+  // 如果正在初始化，取消本次调用
+  if (isInitializing.value) {
+    return
+  }
+
+  // 销毁当前编辑器
+  destroyVditor()
+
+  nextTick(() => {
+    // 再次检查组件是否仍然挂载
+    if (isComponentMounted.value && newHeight > 0 && !isInitializing.value) {
+      initVditor()
+    }
+  })
 }, 300) // 300ms 防抖延迟
 
 // 监听高度变化，当高度大于0时初始化编辑器
@@ -322,14 +347,24 @@ watch(height, (newHeight) => {
 
 // 监听主题变化，重新初始化编辑器
 watch(isDark, () => {
-  if (vditor.value && height.value > 0) {
+  // 只有在组件已挂载、高度有效且不在初始化中时才重新初始化
+  if (!isComponentMounted.value || height.value <= 0 || isInitializing.value) {
+    return
+  }
+
+  if (vditor.value) {
     // 销毁当前编辑器
-    vditor.value.destroy()
-    vditor.value = null
+    destroyVditor()
 
     // 重新初始化
     nextTick(() => {
-      initVditor()
+      if (
+        isComponentMounted.value &&
+        height.value > 0 &&
+        !isInitializing.value
+      ) {
+        initVditor()
+      }
     })
   }
 })
@@ -339,8 +374,28 @@ const isEdit = computed(() => {
 })
 
 const initVditor = () => {
-  if (vditor.value) return
+  // 检查组件是否已挂载
+  if (!isComponentMounted.value) {
+    console.warn('组件未挂载，取消编辑器初始化')
+    return
+  }
 
+  // 防止重复初始化
+  if (vditor.value || isInitializing.value) {
+    return
+  }
+
+  // 检查 DOM 元素是否存在
+  const vditorElement = document.getElementById('vditor')
+  if (!vditorElement) {
+    console.warn('未找到 #vditor 元素，取消初始化')
+    vditorLoadError.value = true
+    vditorLoading.value = false
+    return
+  }
+
+  // 标记正在初始化
+  isInitializing.value = true
   vditorLoading.value = true
   vditorLoadError.value = false
 
@@ -350,9 +405,10 @@ const initVditor = () => {
   }
 
   vditorInitTimer = window.setTimeout(() => {
-    if (vditorLoading.value) {
+    if (vditorLoading.value && isComponentMounted.value) {
       vditorLoading.value = false
       vditorLoadError.value = true
+      isInitializing.value = false
       ElMessage.error('编辑器加载超时，请检查网络连接')
     }
   }, 15000)
@@ -388,16 +444,40 @@ const initVditor = () => {
       },
       // 编辑器准备就绪后的回调
       after: () => {
+        // 检查组件是否仍然挂载
+        if (!isComponentMounted.value) {
+          console.warn('组件已卸载，取消编辑器初始化完成回调')
+          // 清理编辑器
+          if (vditor.value) {
+            try {
+              vditor.value.destroy()
+            } catch (error) {
+              console.warn('清理编辑器失败:', error)
+            }
+            vditor.value = null
+          }
+          isInitializing.value = false
+          return
+        }
+
         // 清除超时定时器
         if (vditorInitTimer) {
           clearTimeout(vditorInitTimer)
           vditorInitTimer = null
         }
 
+        // 重置初始化标志
+        isInitializing.value = false
+
         // 隐藏加载状态
         vditorLoading.value = false
 
         nextTick(() => {
+          // 再次检查组件是否仍然挂载
+          if (!isComponentMounted.value) {
+            return
+          }
+
           // 检查实例是否仍然有效
           if (vditor.value && typeof vditor.value.disabled === 'function') {
             try {
@@ -434,16 +514,23 @@ const initVditor = () => {
       vditorInitTimer = null
     }
 
-    console.error('Vditor初始化失败:', error)
-    vditorLoading.value = false
-    vditorLoadError.value = true
-    ElMessage.error('编辑器初始化失败')
+    // 重置初始化标志
+    isInitializing.value = false
+
+    // 只有在组件仍然挂载时才显示错误
+    if (isComponentMounted.value) {
+      console.error('Vditor初始化失败:', error)
+      vditorLoading.value = false
+      vditorLoadError.value = true
+      ElMessage.error('编辑器初始化失败')
+    }
   }
 }
 
 onMounted(async () => {
+  isComponentMounted.value = true
   await nextTick()
-  if (height.value > 0) {
+  if (height.value > 0 && isComponentMounted.value) {
     initVditor()
   }
 })
@@ -452,6 +539,11 @@ onMounted(async () => {
 watch(
   [() => props.meetingSummaryMd, () => props.record?.id],
   () => {
+    // 只有在组件已挂载时才处理内容变化
+    if (!isComponentMounted.value) {
+      return
+    }
+
     if (props.record?.id) {
       // 检查编辑器是否就绪
       if (
@@ -467,6 +559,11 @@ watch(
 )
 
 const setValue = (value: string, retryCount = 0) => {
+  // 检查组件是否已挂载
+  if (!isComponentMounted.value) {
+    return
+  }
+
   // 更严格的实例检查，添加 props.record 的检查
   if (
     !props.record?.id ||
@@ -475,16 +572,28 @@ const setValue = (value: string, retryCount = 0) => {
     !vditor.value.vditor ||
     !vditor.value.vditor.currentMode
   ) {
-    if (retryCount === 0 && props.record?.id) {
-      if (height.value > 0) {
+    // 只在重试次数为0且组件仍挂载时尝试初始化
+    if (retryCount === 0 && props.record?.id && isComponentMounted.value) {
+      // 避免在正在初始化时重复初始化
+      if (!isInitializing.value && height.value > 0) {
         initVditor()
-        setTimeout(() => setValue(value, retryCount + 1), 200)
+        // 使用更短的延迟，并检查组件是否仍然挂载
+        setTimeout(() => {
+          if (isComponentMounted.value && retryCount < 2) {
+            setValue(value, retryCount + 1)
+          }
+        }, 300)
       }
     }
     return
   }
 
   nextTick(() => {
+    // 再次检查组件是否仍然挂载
+    if (!isComponentMounted.value) {
+      return
+    }
+
     try {
       // 再次检查实例是否仍然有效
       if (vditor.value && typeof vditor.value.setValue === 'function') {
@@ -497,15 +606,13 @@ const setValue = (value: string, retryCount = 0) => {
 }
 
 const retryLoadVditor = () => {
-  // 清理之前的编辑器实例
-  if (vditor.value) {
-    try {
-      vditor.value.destroy()
-    } catch (error) {
-      console.warn('销毁编辑器失败:', error)
-    }
-    vditor.value = null
+  // 检查组件是否已挂载
+  if (!isComponentMounted.value) {
+    return
   }
+
+  // 清理之前的编辑器实例
+  destroyVditor()
 
   // 清除定时器
   if (vditorInitTimer) {
@@ -513,32 +620,37 @@ const retryLoadVditor = () => {
     vditorInitTimer = null
   }
 
-  // 重置状态并重新初始化
+  // 重置状态
+  isInitializing.value = false
   vditorLoadError.value = false
   vditorLoading.value = false
 
   nextTick(() => {
-    initVditor()
+    if (isComponentMounted.value && height.value > 0) {
+      initVditor()
+    }
   })
 }
 
 // 组件卸载时的清理工作
 onBeforeUnmount(() => {
+  // 标记组件已卸载
+  isComponentMounted.value = false
+
+  // 取消防抖函数的未完成调用
+  debouncedInitVditor.cancel()
+
   // 清理 Vditor 编辑器实例
-  if (vditor.value) {
-    try {
-      vditor.value.destroy()
-    } catch (error) {
-      console.warn('销毁 Vditor 编辑器失败:', error)
-    }
-    vditor.value = null
-  }
+  destroyVditor()
 
   // 清理初始化定时器
   if (vditorInitTimer) {
     clearTimeout(vditorInitTimer)
     vditorInitTimer = null
   }
+
+  // 重置初始化标志
+  isInitializing.value = false
 })
 
 // 暴露方法给父组件使用
