@@ -40,13 +40,13 @@ export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
     resolve: {
       alias: {
         '@': pathSrc,
+        '@planManage': pathSrc,
         '@monorepo/auth': resolve(__dirname, '../../packages/auth'),
         '@monorepo/utils': resolve(__dirname, '../../utils'),
         '@monorepo/ui': resolve(__dirname, '../../packages/ui'),
         '@monorepo/styles': resolve(__dirname, '../../styles/index.css'),
         '@monorepo/svgIcon': resolve(__dirname, '../../packages/svgIcon'),
         '@oa': resolve(__dirname, '../oa/src'),
-        '@planManage': resolve(__dirname, 'src'),
         '@common': resolve(__dirname, '../common'),
         '@workFlow': resolve(__dirname, '../workFlow/src'),
         '@satManager': resolve(__dirname, '../satManager/src'),

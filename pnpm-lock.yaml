@@ -158,6 +158,9 @@ importers:
       vue-cesium:
         specifier: 3.2.9
         version: 3.2.9(@types/lodash-es@4.17.12)(vue@3.5.17(typescript@5.8.3))
+      vue-drag-split:
+        specifier: ^0.0.5
+        version: 0.0.5(@types/node@22.16.5)(vue@3.5.17(typescript@5.8.3))
       vue-recaptcha-v3:
         specifier: ^2.0.1
         version: 2.0.1(vue@3.5.17(typescript@5.8.3))
@@ -6281,6 +6284,12 @@ packages:
     peerDependenciesMeta:
       '@vue/composition-api':
         optional: true
+
+  vue-drag-split@0.0.5:
+    resolution: {integrity: sha512-5mT+Ifs5CYlJRo3I2GZnpjWQ43DBEpL1YUc5DBw/nAqFRll2uplzJ2AhCb2ehv/TPTSIxJcsVDRiCbUedBAUXw==}
+    peerDependencies:
+      '@types/node': '>= 14'
+      vue: ^3.2.0
 
   vue-eslint-parser@9.4.3:
     resolution: {integrity: sha512-2rYRLWlIpaiN8xbPiDyXZXRgLGOtWxERV7ND5fFAv5qo1D2N9Fu9MNajBNc6o13lZ+24DAWCkQCvj4klgmcITg==}
@@ -13767,6 +13776,11 @@ snapshots:
 
   vue-demi@0.14.10(vue@3.5.17(typescript@5.8.3)):
     dependencies:
+      vue: 3.5.17(typescript@5.8.3)
+
+  vue-drag-split@0.0.5(@types/node@22.16.5)(vue@3.5.17(typescript@5.8.3)):
+    dependencies:
+      '@types/node': 22.16.5
       vue: 3.5.17(typescript@5.8.3)
 
   vue-eslint-parser@9.4.3(eslint@8.57.1):

@@ -366,7 +366,6 @@ const updateProcessJson = () => {
         if (Array.isArray(cItem.properties.conditions)) {
           if (checkRouteNode(cItem.properties.conditions)) {
             // 校验通过
-            debugger
             flag = true
             Object.assign(newData, {
               ...cItem.childNode,

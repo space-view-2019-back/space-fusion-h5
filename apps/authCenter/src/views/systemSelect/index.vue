@@ -187,9 +187,9 @@ const SYSTEM_URL_MAP: Record<string, string> = {
   'space-cloud-office-platform': `${import.meta.env.VITE_OA_URL}/sf-oa/#/`,
   insight: `${import.meta.env.VITE_INSIGHT_URL}/sf-insight/#/`,
   'space-cloud-satellite': `${import.meta.env.VITE_SAT_MANAGER_URL}/sf-sat/#/`,
-  'space-fusion-production-planning': `${import.meta.env.VITE_PLAN_MANAGER_URL}/sf-plan/#/`,
+  'space-fusion-production-planning': `${import.meta.env.VITE_PLAN_MANAGE_URL}/sf-plan/#/`,
   'space-cloud-wfms': `${import.meta.env.VITE_WORK_FLOW_URL}/sf-wfms/#/`,
-  'quality-confirm': `${import.meta.env.VITE_QUALITYCONFIRM_URL}/sf-quality/#/`
+  'quality-confirm': `${import.meta.env.VITE_QUALITYCONFIRM_URL}/sf-quality/#/`,
 }
 
 /**
@@ -205,7 +205,6 @@ const handleSelectSystem = async (app: SystemVo) => {
     console.error('Token不存在，无法跳转到系统')
     return
   }
-
   const tokenParam = `token=${encodeURIComponent(token)}`
   const systemIdParam = `systemId=${systemId}`
   const queryParams = `${tokenParam}&${systemIdParam}`
@@ -225,7 +224,6 @@ const handleSelectSystem = async (app: SystemVo) => {
     // 生产环境：使用系统配置的URL
     targetUrl = `${window.location.origin}${app.url}/#/?${queryParams}`
   }
-
 
   window.location.href = targetUrl
 }

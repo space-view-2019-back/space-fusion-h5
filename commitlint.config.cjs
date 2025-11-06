@@ -62,6 +62,7 @@ module.exports = {
       { value: 'bizOps', name: '【biz-ops】' },
       { value: 'ui', name: '【ui】' },
       { value: 'other', name: '【其他】' },
+      { value: 'quality-confirm', name: '【quality-confirm】' },
       { value: 'global', name: '【全局】' },
     ],
     allowCustomScopes: false,
