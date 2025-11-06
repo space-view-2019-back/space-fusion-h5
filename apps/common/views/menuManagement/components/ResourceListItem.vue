@@ -99,12 +99,8 @@ import { useRoute } from 'vue-router'
 
 import { ElMessage } from 'element-plus'
 
-import {
-  Button,
-  Cascader,
-  EditableText,
-  Popconfirm,
-} from '../../../../../packages/ui'
+import { Button, Cascader, EditableText, Popconfirm } from '@monorepo/ui'
+
 import {
   ApiListItem,
   TransformResource,

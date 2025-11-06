@@ -97,7 +97,8 @@ import {
   Input,
   Radio,
   RadioGroup,
-} from '../../../../../packages/ui'
+} from '@monorepo/ui'
+
 import {
   ActTypeEnum,
   ApprovalTypeEnum,

@@ -29,14 +29,13 @@
 </template>
 
 <script lang="ts" setup>
+import { uploadFileApi } from '@common/api/sat-basic/file'
 import { Plus } from '@element-plus/icons-vue'
 
 import { ref, watch } from 'vue'
 
-import { ElMessage } from 'element-plus'
 import type { UploadProps, UploadUserFile } from 'element-plus'
-
-import { uploadFileApi } from '../../../../apps/common/api/sat-basic/file'
+import { ElMessage } from 'element-plus'
 
 const props = defineProps<{
   systemId: string

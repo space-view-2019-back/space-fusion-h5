@@ -99,6 +99,7 @@
     "leaflet-providers": "^2.0.0",
     "leaflet-rotatedmarker": "^0.2.0",
     "lodash-es": "^4.17.21",
+    "lucide-vue-next": "^0.548.0",
     "marked": "^15.0.11",
     "mobile-detect": "^1.4.5",
     "net": "^1.0.2",
@@ -130,5 +131,6 @@
     "vxe-table": "~4.6.21",
     "vxe-table-plugin-export-xlsx": "4.0.1",
     "xe-utils": "^3.7.8"
-  }
+  },
+  "packageManager": "pnpm@10.12.1+sha512.f0dda8580f0ee9481c5c79a1d927b9164f2c478e90992ad268bbb2465a736984391d6333d2c327913578b2804af33474ca554ba29c04a8b13060a717675ae3ac"
 }

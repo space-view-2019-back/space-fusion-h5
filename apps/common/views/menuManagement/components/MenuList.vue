@@ -223,14 +223,9 @@ import { nextTick, onBeforeUnmount, onMounted, PropType, ref, watch } from 'vue'
 
 import { useRoute } from 'vue-router'
 
-import { SvgIcon } from '../../../../../packages/svgIcon'
-import {
-  Button,
-  EditableText,
-  Popconfirm,
-  SvgUpload,
-  Tooltip,
-} from '../../../../../packages/ui'
+import { SvgIcon } from '@monorepo/svgIcon'
+import { Button, EditableText, Popconfirm, Tooltip } from '@monorepo/ui'
+
 import { MenuItem } from '../../../api/sat-basic/types/ResourceTypes'
 import { hasAuth } from '../../../directive/vAuth'
 import eventbus from '../../../utils/eventbus'

@@ -18,13 +18,20 @@
     "jsx": "preserve",
     "jsxFactory": "h",
     "jsxFragmentFactory": "Fragment",
-    "paths": {},
+    "paths": {
+      "@/*": ["./src/*"],
+      "@monorepo/ui": ["../../packages/ui/index.ts"],
+      "@monorepo/styles": ["../../packages/styles/index.css"],
+      "@monorepo/auth": ["../../packages/auth/index.ts"],
+      "@monorepo/utils": ["../../packages/utils/index.ts"],
+      "@monorepo/svgIcon": ["../../packages/svgIcon/index.ts"]
+    },
     "types": [
       "../../packages/ui/global.d.ts",
       "../../packages/svgIcon/global.d.ts",
-      "../../types/global.d.ts",
       "vite/client"
     ]
   },
-  "include": ["**/*.ts", "**/*.d.ts", "**/*.tsx", "**/*.vue"]
+  "include": ["**/*.ts", "**/*.d.ts", "**/*.tsx", "**/*.vue"],
+  "references": [{ "path": "./tsconfig.node.json" }]
 }

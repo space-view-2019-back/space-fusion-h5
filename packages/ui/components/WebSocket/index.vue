@@ -7,8 +7,8 @@ import pako from 'pako'
 
 import { onBeforeMount, onBeforeUnmount, ref, watch } from 'vue'
 
-import { getUUID, isIPAddress, sleep } from '../../../../utils'
-import { getToken } from '../../../auth/index'
+import { getToken } from '@monorepo/auth'
+import { getUUID, isIPAddress, sleep } from '@monorepo/utils'
 
 const props = defineProps({
   pageName: {

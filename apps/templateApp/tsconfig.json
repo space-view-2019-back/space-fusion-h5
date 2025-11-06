@@ -21,9 +21,9 @@
     "paths": {
       "@/*": ["./src/*"],
       "@monorepo/ui": ["../../packages/ui/index.ts"],
-      "@monorepo/styles": ["../../styles/index.css"],
+      "@monorepo/styles": ["../../packages/styles/index.css"],
       "@monorepo/auth": ["../../packages/auth/index.ts"],
-      "@monorepo/utils": ["../../utils/index.ts"],
+      "@monorepo/utils": ["../../packages/utils/index.ts"],
       "@monorepo/svgIcon": ["../../packages/svgIcon/index.ts"],
       "@common/*": ["../common/*"],
       "@planManage/*": ["../planManage/src/*"],

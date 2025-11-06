@@ -14,7 +14,8 @@
 <script setup lang="ts">
 import { Plus } from '@element-plus/icons-vue'
 
-import { Button } from '../../../../../packages/ui'
+import { Button } from '@monorepo/ui'
+
 import eventbus from '../../../utils/eventbus'
 
 const emit = defineEmits(['update:search'])

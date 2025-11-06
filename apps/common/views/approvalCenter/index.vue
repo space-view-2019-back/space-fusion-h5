@@ -347,7 +347,8 @@ import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 
 import { ElMessage } from 'element-plus'
 
-import { Button, Dialog, FormLabel, SelectV2 } from '../../../../packages/ui'
+import { Button, Dialog, FormLabel, SelectV2 } from '@monorepo/ui'
+
 import { applyNodeApi } from '../../../oa/src/api/space-cloud-office-platform/documentManage'
 import DetailsProcess from '../../../oa/src/views/H5/index.vue'
 import CustomTag from '../../../planManage/src/components/CustomTag.vue'

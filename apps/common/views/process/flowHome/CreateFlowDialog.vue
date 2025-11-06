@@ -71,16 +71,9 @@ import {
 
 import { ElMessage, FormInstance, FormRules } from 'element-plus'
 
-import {
-  Button,
-  Dialog,
-  Form,
-  FormItem,
-  Input,
-  Popconfirm,
-  Switch,
-} from '../../../../../packages/ui'
-import { getRandomId, sleep } from '../../../../../utils'
+import { Button, Dialog, Form, FormItem, Input, Popconfirm } from '@monorepo/ui'
+import { getRandomId, sleep } from '@monorepo/utils'
+
 import { processSaveBasicApi } from '../../../api/code-wave-process/process'
 import { useProcessStore } from '../../../store'
 import eventbus from '../../../utils/eventbus'

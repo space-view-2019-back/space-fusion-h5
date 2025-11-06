@@ -201,7 +201,9 @@
           <div class="sub-table-header">
             <div>列</div>
             <div>
-              <Button size="small" @click="copyColumnTemplate">复制输入模板</Button>
+              <Button size="small" @click="copyColumnTemplate">
+                复制输入模板
+              </Button>
             </div>
           </div>
           <div class="content">
@@ -212,7 +214,7 @@
               :subDataList="subDataList"
               :height="subTableDialogContentHeight - 40"
               :mergeCells="mergeData"
-              @changeTableData="handleChangeTableData"
+              @change-table-data="handleChangeTableData"
             />
           </div>
         </div>
@@ -368,13 +370,8 @@ import {
 
 import { ElMessage } from 'element-plus'
 
-import {
-  BaseDialog,
-  Button,
-  CustomFormItem,
-  Dialog,
-  Input,
-} from '../../../../../packages/ui'
+import { Button, CustomFormItem, Dialog, Input } from '@monorepo/ui'
+
 import { useAppStore } from '../../../store'
 import SubTable from '../../LowCodeView/components/SubTable.vue'
 import { fallbackCopyText } from '../../LowCodeView/hooks'

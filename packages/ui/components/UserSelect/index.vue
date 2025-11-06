@@ -285,13 +285,13 @@
 
 <script setup lang="ts">
 import { ArrowRight, Search } from '@element-plus/icons-vue'
+import Avatar from '@oa/components/Avatar.vue'
 import PinyinMatch from 'pinyin-match'
 
 import { computed, onMounted, ref, watch } from 'vue'
 
 import { SvgIcon } from '@monorepo/svgIcon'
 
-import Avatar from '../../../../apps/oa/src/components/Avatar.vue'
 import Button from '../Button/index.vue'
 import Checkbox from '../Checkbox/index.vue'
 import Dialog from '../Dialog/index.vue'

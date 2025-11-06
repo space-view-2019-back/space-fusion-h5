@@ -41,13 +41,8 @@ import { nextTick, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 
 import { ElMessage } from 'element-plus'
 
-import {
-  Button,
-  DatePicker,
-  Dialog,
-  Form,
-  FormItem,
-} from '../../../../../packages/ui'
+import { Button, DatePicker, Dialog, Form, FormItem } from '@monorepo/ui'
+
 import { maintenanceApi } from '../../../api/sat-basic/System'
 import eventbus from '../../../utils/eventbus'
 

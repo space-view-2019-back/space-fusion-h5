@@ -69,7 +69,7 @@ const BACKEND_ENVIRONMENTS = {
 // 默认配置
 const DEFAULT_CONFIG = {
   host: 'auto', // 'auto' 表示自动获取内网IP，也可以指定具体IP
-  environment: 'WH',
+  environment: 'PROD',
   outputFile: '.env.development',
   includeComments: true,
   includeOtherEnvironments: true,

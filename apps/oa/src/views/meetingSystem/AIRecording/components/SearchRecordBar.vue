@@ -10,7 +10,7 @@
     <div
       class="flex flex-wrap items-center"
       :class="{ 'gap-2': appStore.isMobile }"
-      v-if="!isExpand"
+      v-if="isExpand || !appStore.isMobile"
     >
       <Input
         v-model="form.name"
@@ -20,9 +20,9 @@
         }"
         clearable
       >
-        <template #prepend>记录名称</template>
+        <template #prepend>会议主题</template>
       </Input>
-      <FormLabel label="录制时间" v-if="!isMobile">
+      <FormLabel label="创建时间" v-if="!isMobile">
         <!-- 桌面端：使用日期范围选择器 -->
         <DatePicker
           v-model="form.date"
@@ -74,7 +74,7 @@
       @click="isExpand = !isExpand"
     >
       <Button
-        :type="isExpand ? '' : 'success'"
+        :type="isExpand ? 'success' : ''"
         :size="appStore.isMobile ? 'small' : undefined"
         :icon="Search"
       >
@@ -107,16 +107,15 @@
 
 <script setup lang="ts">
 import { Search } from '@element-plus/icons-vue'
+import { addRemoteFileApi } from '@oa/api/space-cloud-office-platform/aiMeeting'
+import { useAppStore } from '@oa/store'
+import eventbus from '@oa/utils/eventbus'
 
-import { computed, onBeforeMount, PropType, ref } from 'vue'
+import { computed, PropType, ref } from 'vue'
 
 import { ElLoading, ElMessage } from 'element-plus'
 
 import { Button, DatePicker, FormLabel, Input } from '@monorepo/ui'
-
-import { addRemoteFileApi } from '@oa/api/space-cloud-office-platform/aiMeeting'
-import { useAppStore } from '@oa/store'
-import eventbus from '@oa/utils/eventbus'
 
 const appStore = useAppStore()
 const props = defineProps({
@@ -134,11 +133,6 @@ const props = defineProps({
 const isMobile = computed(() => appStore.isMobile)
 
 const isExpand = ref(false)
-onBeforeMount(() => {
-  if (appStore.isMobile) {
-    isExpand.value = true
-  }
-})
 
 const emit = defineEmits(['update:searchForm'])
 

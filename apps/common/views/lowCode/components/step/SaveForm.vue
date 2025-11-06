@@ -124,7 +124,8 @@ import { defineExpose, reactive, ref } from 'vue'
 import type { FormInstance, FormRules } from 'element-plus'
 
 // 使用Element Plus组件，无需额外导入
-import { CustomFormItem, Form } from '../../../../../../packages/ui'
+import { CustomFormItem, Form } from '@monorepo/ui'
+
 import { useLowCode } from '../../../../store/modules/lowCode'
 
 // 定义表单信息接口
@@ -158,7 +159,7 @@ if (!props.formInfo) {
 
 const handleFormAdminTypeChange = (value: any) => {
   const formContent = document.getElementById('form-content')
-  if (formContent ) {
+  if (formContent) {
     setTimeout(() => {
       formContent.scrollTo({
         top: formContent.scrollHeight,

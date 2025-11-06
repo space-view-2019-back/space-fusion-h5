@@ -1,5 +1,4 @@
 export * from './globalFunction'
-export * from './loadReCaptcha'
 export * from './nprogress'
 export * from './threadUtil'
 export * from './cascader'

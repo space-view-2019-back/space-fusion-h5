@@ -18,6 +18,7 @@ module.exports = {
         'revert',
       ],
     ],
+    'body-max-line-length': [0],
   },
   prompt: {
     messages: {

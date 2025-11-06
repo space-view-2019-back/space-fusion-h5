@@ -49,7 +49,8 @@ import { useElementSize } from '@vueuse/core'
 
 import { computed, ref } from 'vue'
 
-import { Button } from '../../../../../packages/ui'
+import { Button } from '@monorepo/ui'
+
 import { useTable } from '../hooks'
 import LowCodeDetailsDialog from './LowCodeDetailsDialog.vue'
 

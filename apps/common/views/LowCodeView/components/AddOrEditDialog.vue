@@ -188,7 +188,8 @@ import {
   Form,
   FormItemTitle,
   LowCodeExamineProcess,
-} from '../../../../../packages/ui'
+} from '@monorepo/ui'
+
 import lowCodeAPI from '../../../api/low-code'
 import { uploadFileApi } from '../../../api/sat-basic/file'
 import { useAppStore } from '../../../store'
@@ -343,7 +344,6 @@ const updateProcessJson = () => {
         if (Array.isArray(cItem.properties.conditions)) {
           if (checkRouteNode(cItem.properties.conditions)) {
             // 校验通过
-            debugger
             flag = true
             Object.assign(newData, {
               ...cItem.childNode,
@@ -518,7 +518,6 @@ const initSubDataList = () => {
           item.controlConfig.controlConfig.props.defaultTableData || []
         defaultTableMergeCellsMap.value =
           item.controlConfig.controlConfig.props.defaultTableMergeCells || []
-        subDataList.value = subDataList.value
       })
   }, 300)
 }

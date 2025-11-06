@@ -1,9 +1,10 @@
 import { computed } from 'vue'
 
-import { getRandomId } from '../../../../../utils'
+import { getRandomId } from '@monorepo/utils'
+
 import { ProcessTypeEnum } from '../../../api/code-wave-process/process'
 import { useLowCode } from '../../../store'
-import { ApprovalSettingTypeEnum, FormOperationPermissionEnum } from '../config'
+import { FormOperationPermissionEnum } from '../config'
 
 const lowCode = useLowCode()
 

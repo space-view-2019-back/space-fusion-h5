@@ -7,9 +7,17 @@
         'with-border': showPagerMain,
       }"
     >
-      <Button text class="menu-button" @click="setSideBarVisible">
-        <svg-icon icon-class="menu3" color="var(--icon-primary)" size="18px" />
-      </Button>
+      <Tooltip content="隐藏侧边栏" placement="bottom">
+        <!-- 显示/隐藏侧边栏按钮 -->
+        <Button text circle class="menu-button" @click="setSideBarVisible">
+          <svg-icon
+            icon-class="menu3"
+            color="var(--icon-primary)"
+            size="18px"
+          />
+        </Button>
+      </Tooltip>
+
       <!-- 面包屑 -->
       <div
         v-if="constellationPageHeaderVisible"
@@ -182,8 +190,9 @@ import { onClickOutside } from '@vueuse/core'
 
 import { computed, nextTick, ref, watch } from 'vue'
 
-import { SvgIcon } from '../../../../../packages/svgIcon'
-import { Breadcrumb, Button, Popover } from '../../../../../packages/ui'
+import { SvgIcon } from '@monorepo/svgIcon'
+import { Breadcrumb, Button, Popover, Tooltip } from '@monorepo/ui'
+
 import { Satellite } from '../../../api/sat-basic/types/UserModelTypes'
 import { useAppStore } from '../../../store'
 import NavBarRight from './NavBarRight.vue'
@@ -505,12 +514,6 @@ watch(
   width: 32px;
   height: 32px;
   padding: 0 !important;
-  color: var(--icon-primary) !important;
-  border-radius: 50%;
-
-  &:hover {
-    background-color: var(--fill-dark) !important;
-  }
 }
 
 .absolute-container {

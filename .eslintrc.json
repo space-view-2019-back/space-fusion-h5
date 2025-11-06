@@ -90,6 +90,12 @@
       "parserOptions": {
         "project": null
       }
+    },
+    {
+      "files": ["**/vite.config.ts", "**/*.config.ts"],
+      "parserOptions": {
+        "project": null
+      }
     }
   ]
 }

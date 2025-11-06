@@ -87,18 +87,18 @@
 </template>
 
 <script setup lang="ts">
-import { nextTick, ref, watch } from 'vue'
+import { ref, watch } from 'vue'
 
 import {
   Button,
-  CustomFormItem,
   DatePicker,
   FormLabel,
   Input,
   InputNumber,
   SelectV2,
   UserSelectSearch,
-} from '../../../../../packages/ui'
+} from '@monorepo/ui'
+
 import { useAppStore } from '../../../store'
 import { useLowCode } from '../../../store/modules/lowCode'
 import eventbus from '../../../utils/eventbus'

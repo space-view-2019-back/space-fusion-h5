@@ -557,6 +557,7 @@ onMounted(() => {
     form.value.systemGroup = systemGroup
     form.value.holidayCfg = holidayCfg.map((e: HolidayEnum) => Number(e))
     form.value.startTime = card.scheduledStartTime
+    form.value.endTime = card.scheduledStartTime
     form.value.defApplyUserId =
       workFlowStore.userIdInfoMaps[defApplyUserId]?.ids || []
     dialogFormVisible.value = true

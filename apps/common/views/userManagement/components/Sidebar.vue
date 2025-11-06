@@ -171,8 +171,9 @@ import { useRoute } from 'vue-router'
 
 import { ElMessage } from 'element-plus'
 
-import { SvgIcon } from '../../../../../packages/svgIcon'
-import { getRandomId } from '../../../../../utils'
+import { SvgIcon } from '@monorepo/svgIcon'
+import { getRandomId } from '@monorepo/utils'
+
 import { deptDelete, deptListApi, deptSave } from '../../../api/sat-basic/dept'
 import { deptListRES, DeptVo } from '../../../api/sat-basic/types/deptModel'
 import { useUserStore } from '../../../store'

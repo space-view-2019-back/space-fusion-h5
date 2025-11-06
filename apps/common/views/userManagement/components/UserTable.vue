@@ -172,7 +172,7 @@ import { useRoute } from 'vue-router'
 
 import { ElMessage } from 'element-plus'
 
-import { SvgIcon } from '../../../../../packages/svgIcon'
+import { SvgIcon } from '@monorepo/svgIcon'
 import {
   Button,
   Form,
@@ -181,7 +181,8 @@ import {
   Popconfirm,
   SelectV2,
   Tag,
-} from '../../../../../packages/ui'
+} from '@monorepo/ui'
+
 import { getUserListRES } from '../../../api/sat-basic/types/UserModelTypes'
 import {
   changeUserStatusApi,

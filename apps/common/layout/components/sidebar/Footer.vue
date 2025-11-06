@@ -1,22 +1,19 @@
 <template>
   <div class="footer-container">
-    <Button
-      class="peg-button"
-      :class="[isPeg ? 'active-peg-button' : '']"
-      @click="peg"
-    >
-      <svg-icon
-        :icon-class="isPeg ? 'orientation-left' : 'orientation-right'"
-        size="16px"
-        color="var(--icon-primary)"
-      />
-    </Button>
+    <Tooltip :content="isPeg ? '取消固定' : '固定'" placement="top">
+      <Button text circle class="peg-button" @click="peg">
+        <!-- 固定时高亮为主色，未固定为常规色 -->
+        <Pin v-if="isPeg" :size="16" color="var(--icon-primary)" />
+        <PinOff v-else :size="16" color="var(--icon-regular)" />
+      </Button>
+    </Tooltip>
   </div>
 </template>
 
 <script lang="ts" setup>
-import { SvgIcon } from '../../../../../packages/svgIcon'
-import { Button } from '../../../../../packages/ui'
+import { Pin, PinOff } from 'lucide-vue-next'
+
+import { Button, Tooltip } from '@monorepo/ui'
 
 defineProps({
   isPeg: {
@@ -33,7 +30,6 @@ const peg = () => {
 <style lang="scss" scoped>
 .footer-container {
   margin-top: 16px;
-  display: inline-flex;
   width: 100%;
   flex-direction: column;
   gap: 8px;
@@ -41,32 +37,8 @@ const peg = () => {
 }
 
 .peg-button {
-  width: 16px;
-  height: 16px;
+  width: 32px;
+  height: 32px;
   padding: 0;
-  margin-left: 13px;
-  background-color: var(--fill-dark);
-  border: none !important;
-  border-radius: 2px;
-
-  &:hover {
-    background-color: var(--fill-dark) !important;
-
-    .svg-icon {
-      color: var(--text-primary) !important;
-    }
-  }
-
-  &.active-peg-button {
-    background-color: var(--fill-dark) !important;
-
-    .svg-icon {
-      color: var(--text-primary) !important;
-    }
-  }
-
-  .svg-icon {
-    color: var(--text-placeholder) !important;
-  }
 }
 </style>

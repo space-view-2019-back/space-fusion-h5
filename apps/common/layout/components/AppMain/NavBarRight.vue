@@ -8,38 +8,39 @@
       :show-zero="false"
       v-if="!appStore.isMobile"
     >
-      <Button text class="message-button" @click="handleMessage">
+      <!-- 按钮：打开审批中心消息弹窗 -->
+      <Button circle text class="message-button" @click="handleMessage">
         <svg-icon icon-class="message" color="var(--icon-primary)" size="14" />
       </Button>
     </el-badge>
 
-    <Button id="themeButton" text class="theme-button" @click="changeTheme">
+    <!-- 按钮：切换主题（深色/浅色） -->
+    <Button
+      circle
+      id="themeButton"
+      text
+      class="theme-button"
+      @click="changeTheme"
+    >
       <svg-icon
         :icon-class="isDark ? 'moon' : 'sun'"
         color="var(--icon-primary)"
         size="16"
       />
     </Button>
+
+    <!-- 按钮：切换全屏/退出全屏（仅桌面端） -->
     <Button
+      circle
       text
       class="full-screen-button"
       @click="toggle"
       v-if="!appStore.isMobile"
     >
-      <svg-icon
-        icon-class="fullScreen"
-        color="var(--icon-primary)"
-        size="14"
-        v-show="!isFullscreen"
-      />
-      <svg-icon
-        icon-class="exit-full-screen"
-        color="var(--icon-primary)"
-        size="14"
-        v-show="isFullscreen"
-      />
+      <!-- 使用 lucide-vue-next 图标替换自定义 svg-icon -->
+      <Expand :size="14" color="var(--icon-primary)" v-show="!isFullscreen" />
+      <Shrink :size="14" color="var(--icon-primary)" v-show="isFullscreen" />
     </Button>
-    <!-- 切换文字大小 -->
 
     <Popover
       placement="bottom"
@@ -66,7 +67,8 @@
         </div>
       </template>
       <template #reference>
-        <Button text class="full-screen-button">
+        <!-- 按钮：字体大小设置（打开字体大小选择） -->
+        <Button circle text class="full-screen-button">
           <svg-icon
             icon-class="font-size"
             color="var(--icon-primary)"
@@ -76,6 +78,7 @@
       </template>
     </Popover>
 
+    <!-- 按钮：通知提醒（小铃铛动效） -->
     <Button
       v-if="false"
       text
@@ -122,6 +125,7 @@
             </div>
           </div>
         </div>
+        <!-- 按钮：退出系统（登出并跳转认证中心） -->
         <Button class="logout-button" text @click="logout">
           <svg-icon
             icon-class="logout"
@@ -168,12 +172,14 @@
 
 <script lang="ts" setup>
 import { useFullscreen } from '@vueuse/core'
+import { Expand, Shrink } from 'lucide-vue-next'
 
 import { computed, onMounted, ref } from 'vue'
 
-import { clearToken, redirectToAuthCenter } from '../../../../../packages/auth'
-import { SvgIcon } from '../../../../../packages/svgIcon'
-import { Button, Dialog, Popover } from '../../../../../packages/ui'
+import { clearToken, redirectToAuthCenter } from '@monorepo/auth'
+import { SvgIcon } from '@monorepo/svgIcon'
+import { Button, Dialog, Popover } from '@monorepo/ui'
+
 import { handApplyCountApi } from '../../../api/space-cloud-office-platform/documentManage'
 import { ThemeEnum } from '../../../enums/ThemeEnum'
 import { useAppStore, useThemeStore, useUserStore } from '../../../store'
@@ -400,7 +406,6 @@ const logout = () => {
   height: 32px;
   padding: 0;
   margin: 0;
-  border-radius: 50%;
 
   &:hover {
     background-color: var(--border-dark) !important;
@@ -419,18 +424,16 @@ const logout = () => {
   width: 32px;
   height: 32px;
   padding: 0;
-  margin: 0;
-  border-radius: 50%;
+  margin: 4px 0 0;
 
-  &:hover {
-    background-color: var(--fill-dark) !important;
+  /* 同时支持自定义 svg-icon 与 lucide 的 svg 元素 */
+  .svg-icon,
+  svg {
+    transition: transform 0.3s ease;
   }
 
-  .svg-icon {
-    transition: all 0.3s ease;
-  }
-
-  &:hover .svg-icon {
+  &:hover .svg-icon,
+  &:hover svg {
     transform: scale(1.1);
   }
 }
@@ -440,7 +443,6 @@ const logout = () => {
   height: 32px;
   padding: 0;
   margin: 0;
-  border-radius: 50%;
 
   // 左右晃动动画
   &:hover {
