@@ -1126,6 +1126,12 @@ onBeforeUnmount(() => {
     overflow-y: auto !important;
     overflow-x: hidden;
     padding-right: 16px;
+
+    // 移动端：移除 padding
+    @media (max-width: 768px) {
+      padding: 0;
+    }
+
     /* 自定义滚动条样式 */
     &::-webkit-scrollbar {
       width: 6px;
