@@ -38,7 +38,6 @@ const pathSrc = resolve(__dirname, 'src')
 export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
   const env = loadEnv(mode, '../../')
   return {
-    base: '/auth-center/',
     resolve: {
       alias: {
         '@': pathSrc,
