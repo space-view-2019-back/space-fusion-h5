@@ -68,6 +68,7 @@ const refreshCounter = ref(0)
 // 手动触发所有窗口更新
 const refreshAllWindows = () => {
   refreshCounter.value++
+  AITStore.setRefreshCounter(refreshCounter.value)
 }
 
 // 监听选中参数的变化，更新 windowList
@@ -181,6 +182,16 @@ function generateWindowConfig(params: any) {
 }
 
 watch(
+  [() => activeTabKey.value],
+  () => {
+    AITStore.setCurrentWindow(activeTabKey.value)
+  },
+  {
+    deep: true,
+  }
+)
+
+watch(
   [() => AITStore.selectedPackages],
   () => {
     handleChangePackageList(AITStore.selectedPackages)
@@ -190,7 +201,46 @@ watch(
   }
 )
 
-onMounted(() => {})
+const setActiveTab = async (params: any) => {
+  if (!VueDragSplitRef.value) {
+    console.warn('VueDragSplitRef 未初始化')
+    return
+  }
+
+  console.log(VueDragSplitRef.value, 'VueDragSplitRef.value')
+  console.log(VueDragSplitRef.value.windowList, 'VueDragSplitRef.value')
+
+  const targetKey = params.k || params.l
+
+  // 等待组件完全初始化
+  await nextTick()
+
+  // 验证窗口是否存在于 windowList 中
+  const targetWindow = windowList.value.find(
+    (win) => win.key === targetKey || win.label === params.l
+  )
+
+  if (!targetWindow) {
+    return
+  }
+
+  // 使用组件的 activeWindow 方法
+  if (typeof VueDragSplitRef.value.activeTab === 'function') {
+    try {
+      VueDragSplitRef.value.activeTab(targetKey)
+      await nextTick()
+      return
+    } catch (error) {
+      console.error('调用 activeTab 方法失败:', error)
+    }
+  }
+}
+
+onMounted(() => {
+  Bus.$on('showPackage', async (params: any) => {
+    setActiveTab(params)
+  })
+})
 
 function onCloseWindow(params: any) {
   refreshAllWindows()

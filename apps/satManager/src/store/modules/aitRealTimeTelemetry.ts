@@ -25,9 +25,25 @@ export const useAitRealTimeTelemetryStore = defineStore(
       selectedPackages.value = params
     }
 
+    // 动态更新标记
+    const refreshCounter = ref<number>(0)
+    const setRefreshCounter = (counter: number) => {
+      refreshCounter.value = counter
+    }
+
+    // 当前窗口
+    const currentWindow = ref<any>(null)
+    const setCurrentWindow = (window: any) => {
+      currentWindow.value = window
+    }
+
     return {
       selectedPackages,
       setSelectedPackages,
+      refreshCounter,
+      setRefreshCounter,
+      currentWindow,
+      setCurrentWindow,
     }
   }
 )

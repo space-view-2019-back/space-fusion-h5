@@ -55,12 +55,15 @@ const handleClick = (item: Node) => {
   const index = selectedItems.value.indexOf(item.v)
   if (index > -1) {
     // 已选中，则取消选中
-    selectedItems.value.splice(index, 1)
+    // selectedItems.value.splice(index, 1)
     // 从 selectedNodes 中找到对应的节点并移除
-    const nodeIndex = selectedNodes.value.findIndex((node) => node.v === item.v)
-    if (nodeIndex > -1) {
-      selectedNodes.value.splice(nodeIndex, 1)
-    }
+    // const nodeIndex = selectedNodes.value.findIndex((node) => node.v === item.v)
+    // if (nodeIndex > -1) {
+    //   selectedNodes.value.splice(nodeIndex, 1)
+    // }
+
+    // 移除设置为选中
+    Bus.$emit('showPackage', item)
   } else {
     // 未选中，则添加到选中列表
     selectedItems.value.push(item.v)
@@ -78,7 +81,7 @@ const clearSelected = () => {
 
 const resetSelected = async () => {
   setTimeout(() => {
-    const vList = packageList.value.map((i) => i.v)
+    const vList = packageAll.value.map((i) => i.v)
     selectedItems.value = selectedItems.value.filter((i) => vList.includes(i))
     selectedNodes.value = selectedNodes.value.filter((i) => vList.includes(i.v))
 
@@ -88,6 +91,7 @@ const resetSelected = async () => {
 }
 
 const packageList = ref<Node[]>([])
+const packageAll = ref<Node[]>([])
 watch(
   [() => appStore.satelliteParamList, () => search.value],
   () => {
@@ -101,6 +105,7 @@ watch(
         })
       })
     }
+    packageAll.value = list
     if (!search.value) {
       packageList.value = list
     } else {

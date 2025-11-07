@@ -2,13 +2,13 @@
   <!-- 注册 VxeTooltip 组件供 VxeTable 使用 -->
   <VxeTooltip v-if="false" />
 
-  <div class="flex h-full flex-col p-4" ref="containerRef">
+  <div class="flex h-full flex-col p-4 w-full" ref="containerRef">
     <div
-      class="flex h-[48px] flex-nowrap overflow-x-scroll rounded-tl-[8px] rounded-tr-[8px] border-b border-(--border-dark) bg-(--bg-page) pt-[10px]"
+      class=" w-full flex h-[48px] flex-nowrap overflow-x-scroll rounded-tl-[8px] rounded-tr-[8px] border-b border-(--border-dark) bg-(--bg-page) pt-[10px]"
     >
       <CheckboxGroup
         v-model="checkedSatellite"
-        class="checkbox-group-wrapper flex flex-nowrap overflow-x-scroll px-[20px]"
+        class="checkbox-group-wrapper w-full flex flex-nowrap overflow-x-scroll px-[20px]"
       >
         <Checkbox
           v-for="value in appStore.satelliteMultiSelectList"
@@ -21,14 +21,16 @@
       </CheckboxGroup>
     </div>
 
-    <div>
+    <div class="select-none">
       <el-table-v2
+        ref="TableRef"
         :columns="columns"
         :data="tableData"
         :estimated-row-height="40"
         :width="width"
         :height="_height - 60"
         fixed
+        @scroll="scrollChange"
       />
     </div>
 
@@ -69,10 +71,14 @@ const props = defineProps<{
   win: any
 }>()
 
+const AITStore = useAitRealTimeTelemetryStore()
+
 const containerRef = ref<HTMLElement>()
 const { height, width } = useElementSize(containerRef)
 
 const _height = ref(0)
+
+const TableRef = ref<any>(null)
 
 const {
   reconnectSocket,
@@ -115,7 +121,7 @@ const columns = computed(() => {
     cellRenderer: ({ rowData }: { rowData: any }) => {
       const text = rowData.l?.split('_')[1] || '-'
 
-      if (text.length < 14) {
+      if (text.length < 10) {
         return text
       }
 
@@ -141,6 +147,23 @@ const columns = computed(() => {
       dataKey: `satelliteId_${item.id}`,
       class: 'param-name-column',
       align: 'center',
+      // 自定义表头：上面显示卫星名称，下面显示时间
+      headerCellRenderer: () => {
+        // 获取当前时间，格式化为 YYYY-MM-DD HH:mm:ss
+        const now = new Date()
+        const formatTime = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`
+
+        return h(
+          'div',
+          {
+            class: 'satellite-header-wrapper',
+          },
+          [
+            h('div', { class: 'satellite-name' }, item.cnName),
+            h('div', { class: 'satellite-time' }, formatTime),
+          ]
+        )
+      },
       cellRenderer: ({ rowData }: { rowData: any }) =>
         rowData[`satelliteId_${item.id}`] || '-',
     })
@@ -156,12 +179,44 @@ watch(
   }, 20)
 )
 
+// 处理动态插槽缓存 + 虚拟滚动的数据展示异常
+const handleScrollToTop = () => {
+  setTimeout(() => {
+    if (TableRef.value) {
+      TableRef.value.scrollToTop(scrollTop.value + 1)
+
+      setTimeout(() => {
+        TableRef.value.scrollToTop(scrollTop.value - 1)
+      }, 1)
+    } else {
+      return handleScrollToTop()
+    }
+  }, 1)
+}
+
+watch(
+  [() => AITStore.refreshCounter],
+  () => {
+    handleScrollToTop()
+  },
+  {
+    deep: true,
+    immediate: true,
+  }
+)
+
 const tableData = computed(() => {
   return (
     appStore.satelliteParamList.find((e: any) => e.v === props.win.value)?.c ||
     []
   )
 })
+
+// 记录滚动位置
+const scrollTop = ref(0)
+const scrollChange = (data: any) => {
+  scrollTop.value = data.scrollTop
+}
 </script>
 
 <style scoped lang="scss">
@@ -195,42 +250,42 @@ const tableData = computed(() => {
   border-bottom-right-radius: 8px;
 }
 
-:deep(.vxe-table--body-wrapper) {
-  scrollbar-width: thin;
-  scrollbar-color: var(--fill-darker) var(--fill-light);
+// :deep(.vxe-table--body-wrapper) {
+//   scrollbar-width: thin;
+//   scrollbar-color: var(--fill-darker) var(--fill-light);
 
-  &::-webkit-scrollbar {
-    width: 8px !important;
-    height: 8px !important;
-  }
+//   &::-webkit-scrollbar {
+//     width: 8px !important;
+//     height: 8px !important;
+//   }
 
-  &::-webkit-scrollbar-track {
-    background: var(--fill-light) !important;
-    border-radius: 4px;
-  }
+//   &::-webkit-scrollbar-track {
+//     background: var(--fill-light) !important;
+//     border-radius: 4px;
+//   }
 
-  &::-webkit-scrollbar-thumb {
-    background: linear-gradient(
-      135deg,
-      var(--fill-darker) 0%,
-      var(--border-dark) 100%
-    ) !important;
-    border-radius: 4px;
-    transition: background 0.3s ease;
+//   &::-webkit-scrollbar-thumb {
+//     background: linear-gradient(
+//       135deg,
+//       var(--fill-darker) 0%,
+//       var(--border-dark) 100%
+//     ) !important;
+//     border-radius: 4px;
+//     transition: background 0.3s ease;
 
-    &:hover {
-      background: linear-gradient(
-        135deg,
-        var(--text-regular) 0%,
-        var(--fill-darker) 100%
-      ) !important;
-    }
-  }
-}
+//     &:hover {
+//       background: linear-gradient(
+//         135deg,
+//         var(--text-regular) 0%,
+//         var(--fill-darker) 100%
+//       ) !important;
+//     }
+//   }
+// }
 
 .checkbox-group-wrapper {
   overflow-y: hidden;
-  overflow-x: scroll;
+  overflow-x: auto;
   scrollbar-width: thin;
   scrollbar-color: var(--fill-darker) var(--fill-light);
 
@@ -263,12 +318,15 @@ const tableData = computed(() => {
   }
 }
 
-:deep(.param-name-column) {
+:deep(.param-name-column),
+:deep(.el-checkbox__label) {
+  display: block;
+  line-height: 40px;
   // 单行文本
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: var(--text-primary);
+  color: var(--text-regular);
 }
 
 .text-ellipsis {
@@ -276,5 +334,28 @@ const tableData = computed(() => {
   text-overflow: ellipsis;
   white-space: nowrap;
   width: 100%;
+}
+
+// 卫星表头样式
+:deep(.satellite-header-wrapper) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 4px 0;
+
+  .satellite-name {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-regular);
+    line-height: 1.2;
+  }
+
+  .satellite-time {
+    font-size: 12px;
+    color: var(--text-regular);
+    line-height: 1.2;
+  }
 }
 </style>
