@@ -1,0 +1,130 @@
+<template>
+  <div ref="tableRef" class="h-full">
+    <vxe-table
+      ref="Table"
+      align="center"
+      border="none"
+      :data="tableData"
+      :height="height - 10"
+      :loading="loading"
+      :row-config="{ isHover: true }"
+      :auto-resize="false"
+      show-overflow
+    >
+      <vxe-column type="seq" width="50" title="序号" fixed="left" />
+      <vxe-column field="name" title="名称" min-width="160" />
+      <vxe-column field="description" title="描述" min-width="160" />
+      <vxe-column field="createAt" title="创建时间" min-width="160" />
+      <vxe-column field="updateAt" title="更新时间" min-width="160" />
+      <vxe-column field="latestVersion" title="最新版本号" min-width="160" />
+      <vxe-column
+        field="totalVersionCount"
+        title="总版本数量"
+        min-width="160"
+      />
+      <vxe-column
+        field="publishedVersionCount"
+        title="已发布版本数量"
+        min-width="160"
+      />
+      <vxe-column field="action" title="操作" width="300">
+        <template #default="{ row }">
+          <div class="flex items-center justify-center">
+            <Button type="primary" size="small" @click="showProcessDialog(row)">
+              查看
+            </Button>
+            <Button type="success" size="small" @click="editProcessDialog(row)">
+              编辑
+            </Button>
+            <Button type="danger" size="small">删除</Button>
+          </div>
+        </template>
+      </vxe-column>
+    </vxe-table>
+
+    <ProcessDialog
+      v-model:visible="processDialogVisible"
+      :processPlanDefinition="processPlanDefinition"
+    />
+  </div>
+</template>
+
+<script setup lang="ts">
+import { getProcessDefinitionListApi } from '@quality/api/process'
+import { useAppStore } from '@quality/store'
+import eventbus from '@quality/utils/eventbus'
+import { useElementSize } from '@vueuse/core'
+import { debounce } from 'lodash-es'
+
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+
+import { Button, Dialog } from '@monorepo/ui'
+
+import ProcessDialog from './ProcessDialog.vue'
+
+const app = useAppStore()
+
+const tableRef = ref<HTMLElement>()
+const { height } = useElementSize(tableRef)
+
+const loading = ref(false)
+
+eventbus.$on('refreshProcessList', () => {
+  getList()
+})
+
+const planName = ref('')
+const tableData = ref<any[]>([])
+const getList = async () => {
+  loading.value = true
+  try {
+    const res = await getProcessDefinitionListApi({
+      name: planName.value,
+    })
+
+    if (res.status) {
+      tableData.value = res.info.records
+    } else {
+      tableData.value = []
+    }
+  } catch (error) {
+    console.error(error)
+  } finally {
+    loading.value = false
+  }
+}
+
+const processDialogVisible = ref(false)
+// 流程策划定义
+const processPlanDefinition = ref()
+const showProcessDialog = (row: any) => {
+  processDialogVisible.value = true
+  processPlanDefinition.value = row
+}
+
+const editProcessDialog = (row: any) => {
+  eventbus.$emit('editProcessPlanDefinition', row)
+}
+
+eventbus.$on('refreshProcessList', () => {
+  getList()
+})
+
+onBeforeUnmount(() => {
+  eventbus.$off('refreshProcessList')
+})
+
+onMounted(() => {
+  getList()
+})
+
+const Table = ref<any>()
+watch(
+  [() => app.containerSize.width],
+  debounce(() => {
+    Table.value?.recalculate(true)
+  }, 100)
+)
+</script>
+
+<style scoped lang="scss"></style>

@@ -97,6 +97,19 @@ export const useAppStore = defineStore('app', () => {
     containerSize.value.height = height.value
   }
 
+  // 卫星多选
+  const satelliteMultiSelect = ref<boolean>(false)
+  const setSatelliteMultiSelect = (value: boolean) => {
+    satelliteMultiSelect.value = value
+  }
+  // 卫星多选列表
+  const localKey = 'satelliteMultiSelectList'
+  const satelliteMultiSelectList = useStorage<Satellite[]>(localKey, [])
+  const setSatelliteMultiSelectList = (list: Satellite[]) => {
+    satelliteMultiSelectList.value = list
+    localStorage.setItem(localKey, JSON.stringify(list))
+  }
+
   // 当前卫星
   const satellite = ref<Satellite>()
   const setSatellite = (_satellite: Satellite) => {
@@ -165,7 +178,9 @@ export const useAppStore = defineStore('app', () => {
   // 获取信息
   function getSatelliteGroup() {
     const route = useRoute()
+    console.log(route, 'menuId, systemType')
     const { id: menuId, systemType } = route.meta
+
     const type = systemType === SystemTypeEnum.SAT_MANGER ? 'public' : 'ais'
     return new Promise<queryAuthedSatelliteGroupRES>((resolve, reject) => {
       queryAuthedSatelliteGroup(menuId as string)
@@ -280,5 +295,9 @@ export const useAppStore = defineStore('app', () => {
     DDLogin,
     menus,
     setMenus,
+    satelliteMultiSelect,
+    setSatelliteMultiSelect,
+    satelliteMultiSelectList,
+    setSatelliteMultiSelectList,
   }
 })

@@ -18,7 +18,7 @@ window.VditorI18n = {
   'copy': '复制',
   'delete-column': '删除列',
   'delete-row': '删除行',
-  'devtools': '开发者工具',
+  'devtools': '@@RE002@@者工具',
   'down': '下',
   'downloadTip': '该浏览器不支持下载功能',
   'edit': '编辑',

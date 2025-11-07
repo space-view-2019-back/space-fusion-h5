@@ -30,20 +30,22 @@
             v-model="row[column.field]"
             :template="row.templateMap[column.field].value"
             placeholder="请输入"
-            :disabled="disabled"
+            :disabled="FormItemIsDisable(column)"
             v-bind="column.params.props"
           />
 
           <Input
             v-model="row[column.field]"
             placeholder="请输入"
-            :disabled="disabled"
+            :disabled="FormItemIsDisable(column)"
             v-bind="column.params.props"
             v-else-if="!appStore.isMobile"
             @change="handleInputChange(row, column)"
           />
 
-          <div v-else>{{ row[column.field] || '-' }}</div>
+          <div v-else class="input-value-box">
+            {{ row[column.field] || '-' }}
+          </div>
         </div>
       </template>
 
@@ -55,7 +57,7 @@
             :teleported="true"
             popper-class="sub-table-select-popper"
             :options="column.params.props.options"
-            :disabled="disabled"
+            :disabled="FormItemIsDisable(column)"
             v-if="!appStore.isMobile"
           />
           <div v-else>
@@ -76,7 +78,7 @@
               column.params.decimalPlaces && Number(column.params.decimalPlaces)
             "
             placeholder="请输入"
-            :disabled="disabled"
+            :disabled="FormItemIsDisable(column)"
             v-if="!appStore.isMobile"
           />
           <div v-else>{{ row[column.field] || '-' }}</div>
@@ -92,7 +94,7 @@
             :placeholder="column.params.label"
             :userDialogTitle="column.params.label"
             :inputFullWidth="true"
-            :disabled="appStore.isMobile || disabled"
+            :disabled="appStore.isMobile || FormItemIsDisable(column)"
             v-if="!appStore.isMobile"
           />
           <div v-else>{{ row[column.field] || '-' }}</div>
@@ -105,7 +107,7 @@
             v-model="row[column.field]"
             :placeholder="column.params.label"
             v-bind="column.params.props"
-            :disabled="appStore.isMobile || disabled"
+            :disabled="appStore.isMobile || FormItemIsDisable(column)"
             v-if="!appStore.isMobile"
           />
           <div v-else>{{ row[column.field] || '-' }}</div>
@@ -154,13 +156,28 @@
           require-asterisk-position="left"
           class="h-full"
           :style="{
-            padding: appStore.isMobile ? '0 20px ' : '0 10px 0 20px',
+            padding: '0 10px ',
           }"
         >
-          <div class="flex flex-wrap justify-between pl-[8px]">
+          <div
+            class="sub-table-form-item-dialog flex flex-wrap justify-between pl-[8px]"
+          >
             <template v-for="item in infoRowControls" :key="item.id">
-              <div :class="[fromClass]">
+              <div :class="[fromClass]" class="dialog-form-blank-item">
+                <div v-if="isFormItemTemplate(item)">
+                  <div class="title">{{ item.label }}</div>
+                  <div class="dialog-blank-fill-input-wrapper">
+                    <BlankFillInput
+                      class="dialog-blank-fill-input"
+                      v-model="rowData[item.fieldName]"
+                      :template="getFormItemTemplate(item)"
+                      :disabled="FormItemIsDisable(item)"
+                    />
+                  </div>
+                </div>
+
                 <CustomFormItem
+                  v-else
                   v-model="rowData[item.fieldName]"
                   showType="dialog"
                   :form-type="item.type"
@@ -173,11 +190,11 @@
                   :required="item.required"
                   :placeholder="item.placeholder"
                   :precision="item.decimalPlaces && Number(item.decimalPlaces)"
+                  :disabled="FormItemIsDisable(item)"
                   :showSelectBorder="true"
                   :input-full-width="true"
                   :system-id="appStore.systemId"
                   :userDialogTitle="item.placeholder"
-                  :disabled="disabled"
                 />
               </div>
             </template>
@@ -220,6 +237,7 @@ import {
 
 import { useLowCode } from '../../../store'
 import { useAppStore } from '../../../store/modules/app'
+import { FormOperationPermissionEnum } from '../../lowCodeProcess/config'
 import { parseBlankTemplate } from '../hooks'
 import BlankFillInput from './BlankFillInput.vue'
 
@@ -230,6 +248,7 @@ const props = defineProps<{
   showType?: 'add' | 'edit' | 'view' | 'create'
   height?: number
   mergeCells?: any[]
+  currentNode?: any[]
 }>()
 
 const lowCodeStore = useLowCode()
@@ -247,6 +266,10 @@ const baseData = ref({})
 // 生成基础数据结构
 const generateBaseData = () => {
   let baseObj: any = {}
+
+  if (!props.config.tableConfig) {
+    return
+  }
 
   props.config.tableConfig.controls.forEach((control: any) => {
     baseObj[control.fieldName] = control.controlConfig.multiple ? [] : ''
@@ -291,7 +314,6 @@ watch(
   () => props.mergeCells,
   (newVal) => {
     if (gridRef.value && newVal) {
-      console.log('mergeCells配置更新:', newVal)
       gridRef.value.clearMergeCells()
       gridRef.value.setMergeCells(newVal)
     }
@@ -353,6 +375,9 @@ watch(
 
       if (props.showType == 'edit') {
         //  编辑后回显逻辑
+        tableData.value = props.subDataList[
+          props.config.tableConfig.tableName
+        ] || [cloneDeep(baseData.value) || {}]
       }
     }
   },
@@ -379,6 +404,25 @@ watch(
     deep: true,
   }
 )
+
+const FormItemIsDisable = (row: any) => {
+  if (!props.currentNode) {
+    return false
+  }
+
+  const rowData = row.params
+  const currentItem = props.currentNode.find(
+    (i: any) =>
+      i.fieldName === (rowData.fieldName || rowData.field) &&
+      i.tableName === rowData.tableName
+  )
+
+  if (currentItem) {
+    return currentItem.type == FormOperationPermissionEnum.READONLY
+  }
+
+  return false
+}
 
 const fromClass = computed(() => {
   if (appStore.isMobile) {
@@ -461,6 +505,7 @@ const tableColumns = computed(() => {
         showOverflow: true,
         params: {
           ...control.controlConfig,
+          tableName: props.config.tableConfig.tableName,
         },
         slots: { default: control.controlConfig.type }, // 使用 slots 属性指定插槽名称
       })),
@@ -508,13 +553,59 @@ const infoRowControls = ref<any[]>([])
 const rowData = ref<any>({})
 const rowDataRules = ref<any>({})
 
+// 涉及合并的行
+const mergedRows = computed(() => {
+  let rows: any[] = []
+  if (!Array.isArray(props.mergeCells)) {
+    return []
+  }
+
+  ;(props.mergeCells || []).forEach((item: any) => {
+    rows.push({
+      row: item.row,
+      col: item.col,
+      colspan: item.colspan,
+      startRow: item.row,
+    })
+
+    if (item.rowspan > 1) {
+      for (let i = item.row + 1; i < item.rowspan; i++) {
+        rows.push({
+          row: i,
+          col: item.col,
+          colspan: item.colspan,
+          startRow: item.row,
+        })
+      }
+    }
+  })
+  return rows
+})
+
+// 列的Key
+const columnKey = computed(() => {
+  return props.config.tableConfig.controls.map((item: any) => item.fieldName)
+})
+
+// 获取被合并的列 key 值
+const getMergedColumnKey = (row: any) => {
+  // return columnKey.value.slice(row.col, row.colspan)
+
+  return {
+    start: columnKey.value[row.col - 1],
+    keys: columnKey.value.slice(row.col, row.colspan),
+  }
+}
+
+const currentMergeKey = ref<any>({})
 const handleRowClick = (row: any) => {
   if (!appStore.isMobile) {
     return
   }
+  // 当前点击的行
+  const rowIndex = row.rowIndex
 
   addOrEditDialogVisible.value = true
-  currentRow.value = row
   infoRowControls.value = props.config.tableConfig.controls.map((i: any) => ({
     ...i.controlConfig,
     fieldName: i.controlConfig.fieldName || i.fieldName,
@@ -527,6 +618,31 @@ const handleRowClick = (row: any) => {
         { required: i.required, message: i.placeholder || `请输入${i.label}` },
       ]
     })
+
+  // 判断是否是有合的并行
+  if (mergedRows.value.some((item: any) => item.row === rowIndex)) {
+    // 当前合并行的数据
+    const mergedRow = mergedRows.value.filter(
+      (item: any) => item.row === rowIndex
+    )
+
+    if (mergedRow.length == 1) {
+      // 当前合并行的列
+      const mergeKey = getMergedColumnKey(mergedRow[0])
+      currentMergeKey.value = mergeKey
+      // 被列合并的不展示控件
+      infoRowControls.value = infoRowControls.value.filter(
+        (i: any) => !mergeKey.keys.includes(i.fieldName)
+      )
+
+      rowData.value[mergeKey.start] =
+        tableData.value[mergedRow[0].startRow][mergeKey.start]
+    }
+  } else {
+    rowData.value = tableData.value[rowIndex]
+  }
+
+  currentRow.value = row
 }
 
 const formRef = ref<any>(null)
@@ -537,9 +653,25 @@ const handleSubmitRowData = () => {
       const cData = tableData.value.find(
         (item: any) => item._id === currentRow.value.rowid
       )
+
       Object.keys(rowData.value).forEach((key: any) => {
-        cData[key] = rowData.value[key]
+        if (
+          !currentMergeKey.value.keys?.includes(key) &&
+          currentMergeKey.value.start !== key
+        ) {
+          cData[key] = rowData.value[key]
+        }
       })
+
+      const mergedRow = mergedRows.value.filter(
+        (item: any) => item.row === currentRow.value.$rowIndex
+      )
+      if (mergedRow.length == 1) {
+        tableData.value[mergedRow[0].startRow][currentMergeKey.value.start] =
+          rowData.value[currentMergeKey.value.start]
+      }
+
+      rowData.value = {}
       addOrEditDialogVisible.value = false
     }
   })
@@ -578,6 +710,28 @@ const isTemplate = (row: any, column: any): boolean => {
   return false
 }
 
+const isFormItemTemplate = (row: any): boolean => {
+  if (!tableData.value[currentRow.value?.$rowIndex]?.templateMap) {
+    return false
+  }
+
+  let targetValue =
+    tableData.value[currentRow.value?.$rowIndex]?.templateMap[row.fieldName]
+  if (targetValue && targetValue.isTemplate) {
+    return true
+  }
+
+  return false
+}
+
+const getFormItemTemplate = (row: any) => {
+  let targetValue =
+    tableData.value[currentRow.value?.$rowIndex]?.templateMap[row.fieldName]
+  if (targetValue && targetValue.isTemplate) {
+    return targetValue.value
+  }
+}
+
 defineExpose({
   tableData,
   fullValidEvent,
@@ -588,7 +742,7 @@ defineExpose({
 .sub-table-container {
   width: 100%;
   // height: 50vh;
-  min-height: 400px;
+  // min-height: 400px;
   margin-top: 24px;
 
   .sub-table-label {
@@ -599,6 +753,11 @@ defineExpose({
 
   :deep(.vxe-cell) {
     overflow: visible !important;
+  }
+
+  .input-value-box {
+    border-radius: 2px;
+    border: 1px solid var(--border-dark);
   }
 
   .sub-table-footer {
@@ -720,5 +879,23 @@ defineExpose({
   bottom: 0;
   width: calc(100% - 32px);
   padding: 10px 0;
+}
+
+.sub-table-form-item-dialog {
+  .el-form-item__label {
+    padding: 0 !important;
+  }
+  .dialog-form-blank-item {
+    .title {
+      margin-bottom: 16px;
+      text-indent: 10px;
+    }
+    .dialog-blank-fill-input-wrapper {
+      margin-top: 0;
+      padding: 10px;
+      border-radius: 4px;
+      border: 1px solid var(--border-dark);
+    }
+  }
 }
 </style>

@@ -132,9 +132,9 @@ export default class lowCodeAPI {
   /**
    * 更新动态表单数据
    */
-  static updateFormData(formId: string, data: any) {
+  static updateFormData(formId: string, data: any, nodeId: string | number) {
     return axios.postJson<any>(
-      `${baseUrl}/dynamic-data/updateData?formId=${formId}&dataId=${data.mainData.id}`,
+      `${baseUrl}/dynamic-data/updateData?formId=${formId}&dataId=${data.mainData.id}&nodeId=${nodeId}`,
       data
     )
   }

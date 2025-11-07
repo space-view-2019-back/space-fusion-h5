@@ -105,6 +105,7 @@ const getList = async () => {
   try {
     const res = await lowCodeAPI.getFormList({
       formName: searchForm.value.searchContent,
+      systemId: appStore.systemId,
     })
     tableData.value = res.info.records
   } catch (error) {

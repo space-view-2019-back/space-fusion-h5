@@ -173,6 +173,7 @@ const formRules = {
 // 重置表单
 const resetForm = () => {
   Object.assign(formData, {
+    id: 0,
     name: '',
     svg: '',
     relatedType: 0,
@@ -208,6 +209,10 @@ const handleSubmit = async () => {
     if (!valid) return
 
     loading.value = true
+
+    if (!formData.id) {
+      delete formData.id
+    }
 
     // 添加模式
     const { status } = await updateSystemApi(formData)

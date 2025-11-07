@@ -103,7 +103,10 @@
     </div>
 
     <!-- 组织架构选择器Search版本 -->
-    <div v-if="formType === 'userSelectSearch'">
+    <div
+      v-if="formType === 'userSelectSearch'"
+      :class="{ 'user-select-search-container': inputFullWidth }"
+    >
       <UserSelectSearch
         v-bind="$attrs"
         :model-value="modelValue"
@@ -565,7 +568,6 @@ watch(
 
         // 单选状态下，处理默认用户的变化
         if (props.defaultUserType == 'single') {
-
           // 单选下只有变化
           // 判断是用户提前选的Id
           if (
@@ -732,6 +734,10 @@ const getSelectText = (item?: any) => {
   width: 50% !important;
   flex-wrap: wrap;
   gap: 0.25rem;
+}
+
+.user-select-search-container {
+  width: 100% !important;
 }
 
 /* 用户选择容器样式 */

@@ -31,5 +31,6 @@ export function getSharedAliases() {
     '@planManage': resolve(monorepoRoot, 'apps/planManage/src'),
     '@satManager': resolve(monorepoRoot, 'apps/satManager/src'),
     '@bizOps': resolve(monorepoRoot, 'apps/bizOps/src'),
+    '@quality': resolve(monorepoRoot, 'apps/quality-confirm/src'),
   }
 }

@@ -90,6 +90,7 @@ import {
 } from '../../../api/sat-basic/types/TeamModelTypes'
 import { useAppStore, useProject } from '../../../store'
 import eventbus from '../../../utils/eventbus'
+import { VxeTable } from 'vxe-table'
 
 interface Node {
   l: string

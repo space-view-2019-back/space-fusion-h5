@@ -20,12 +20,15 @@ import { getUserSelectList } from '../../api/sat-basic/UserModel'
 import { useLowCode } from '../../store/modules/lowCode'
 import Search from './components/Search.vue'
 import Table from './components/Table.vue'
+import { useAppStore } from '../../store/modules/app'
 
 const searchRef = ref<HTMLElement>()
 // 监听Search高度
 const { height } = useElementSize(searchRef)
 
 const lowCode = useLowCode()
+
+const appStore = useAppStore()
 
 /**
  * 获取用户下拉列表
@@ -50,7 +53,7 @@ const groupSelectList = async () => {
     return
   }
 
-  lowCodeAPI.pageFormGroup({}).then((res) => {
+  lowCodeAPI.pageFormGroup({ systemId: appStore.systemId }).then((res) => {
     if (res.status) {
       lowCode.setGroupSelect(res.info.records)
     }

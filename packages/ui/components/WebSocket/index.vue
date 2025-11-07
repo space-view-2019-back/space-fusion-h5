@@ -162,6 +162,10 @@ const onClose = async () => {
 // 发送消息
 const sendMessage = async (message: WebSocketMessage) => {
   const readyState = wsObj.value?.readyState
+  // readyState 0 连接中 1 连接成功 2 连接失败 3 连接关闭
+  if (props.pageName && props.pageName == '[Test 测试窗口]') {
+    // console.log(readyState, 'readyState', props.pageName);
+  }
   if (readyState === WebSocket.OPEN) {
     try {
       wsObj.value?.send(JSON.stringify(message))

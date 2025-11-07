@@ -190,6 +190,7 @@ const SYSTEM_URL_MAP: Record<string, string> = {
   'space-fusion-production-planning': `${import.meta.env.VITE_PLAN_MANAGE_URL}/sf-plan/#/`,
   'space-cloud-wfms': `${import.meta.env.VITE_WORK_FLOW_URL}/sf-wfms/#/`,
   'space-fusion-biz-ops': `${import.meta.env.VITE_BIZ_OPS_URL}/sf-biz-ops/#/`,
+  'quality-confirm': `${import.meta.env.VITE_QUALITYCONFIRM_URL}/sf-quality/#/`,
 }
 
 /**
@@ -205,7 +206,6 @@ const handleSelectSystem = async (app: SystemVo) => {
     console.error('Token不存在，无法跳转到系统')
     return
   }
-
   const tokenParam = `token=${encodeURIComponent(token)}`
   const systemIdParam = `systemId=${systemId}`
   const queryParams = `${tokenParam}&${systemIdParam}`
