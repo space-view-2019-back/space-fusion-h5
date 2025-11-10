@@ -88,7 +88,7 @@ const props = withDefaults(
   {
     modelValue: '',
     options: () => [],
-    userDialogTitle: '请选择',
+    userDialogTitle: '',
     leftBorderRadius: true,
     size: 'default',
     inputFull: false,
