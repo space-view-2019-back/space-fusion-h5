@@ -29,7 +29,6 @@
         min-width="150"
       />
       <vxe-column field="projectNumber" title="项目编号" min-width="150" />
-      <vxe-column field="projectCategory" title="项目类别" min-width="120" />
       <vxe-column field="customerName" title="客户名称" min-width="150" />
       <vxe-column field="fundingSource" title="资金来源" min-width="120" />
       <vxe-column field="projectLeaderId" title="项目负责人" min-width="120">

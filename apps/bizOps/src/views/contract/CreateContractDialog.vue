@@ -83,11 +83,12 @@
           <div class="form-row">
             <div class="form-col">
               <FormItem label="采购方式" prop="procurementMethod">
-                <Input
+                <SelectV2
                   v-model="form.procurementMethod"
-                  placeholder="请输入采购方式"
+                  placeholder="请选择采购方式"
                   clearable
-                  maxlength="50"
+                  filterable
+                  :options="procurementMethodOptions"
                 />
               </FormItem>
             </div>
@@ -521,6 +522,45 @@ const baseForm: ContractFormData = {
   systemNode: false,
 }
 
+const procurementMethodOptions = ref([
+  {
+    label: '战略采购',
+    value: '战略采购',
+  },
+  {
+    label: '框架协议采购',
+    value: '框架协议采购',
+  },
+  {
+    label: '招标采购',
+    value: '招标采购',
+  },
+  {
+    label: '动态竞价采购',
+    value: '动态竞价采购',
+  },
+  {
+    label: '竞争性谈判采购',
+    value: '竞争性谈判采购',
+  },
+  {
+    label: '询价采购',
+    value: '询价采购',
+  },
+  {
+    label: '电子超市采购',
+    value: '电子超市采购',
+  },
+  {
+    label: '单一来源采购',
+    value: '单一来源采购',
+  },
+  {
+    label: '其他采购方式',
+    value: '其他采购方式',
+  },
+])
+
 const form = ref<ContractFormData>(cloneDeep(baseForm))
 
 /**
@@ -653,7 +693,7 @@ const handlePlanChange = (event: any, row: any) => {
  */
 const addContractNode = () => {
   const newNode: ContractNode = {
-    nodeId: [],
+    nodeId: '',
     nodeName: '',
     plannedDate: '',
     nodeAmountIncludingTax: 0,
@@ -696,10 +736,7 @@ const transformForm = (cloneForm: any) => {
     if (!isSuccess) return
 
     // 校验节点选择（当启用系统节点时）
-    if (
-      form.value.systemNode &&
-      (!node.nodeId || (Array.isArray(node.nodeId) && node.nodeId.length === 0))
-    ) {
+    if (form.value.systemNode && !node.nodeId) {
       ElMessage.error(`第【${index + 1}】行：请选择节点`)
       isSuccess = false
       return

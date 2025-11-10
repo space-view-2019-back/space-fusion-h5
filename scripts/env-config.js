@@ -35,16 +35,16 @@ const PLATFORM_CONFIG = {
     port: 5177,
     path: '/sat-manager',
   },
-  bizOps: {
-    name: '经营管理系统',
-    port: 5178,
-    path: '/sf-biz-ops',
-  },
   qualityConfirm: {
     name: '质量确认平台',
     port: 5178,
     path: '/quality-confirm',
-  }
+  },
+  bizOps: {
+    name: '经营管理系统',
+    port: 5179,
+    path: '/sf-biz-ops',
+  },
 }
 
 // 后端环境配置 - 支持添加新的@@RE002@@环境

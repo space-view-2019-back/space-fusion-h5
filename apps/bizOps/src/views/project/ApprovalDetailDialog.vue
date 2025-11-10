@@ -209,20 +209,6 @@
               </div>
             </div>
 
-            <!-- 项目类别 -->
-            <div class="form-item">
-              <div class="form-label">项目类别</div>
-              <div class="form-value">
-                <div>{{ processInfo.obj.projectCategory || '--' }}</div>
-                <div
-                  class="diff-value"
-                  v-if="getDiffValue(processInfo.obj.id, 'projectCategory')"
-                >
-                  {{ getDiffValue(processInfo.obj.id, 'projectCategory') }}
-                </div>
-              </div>
-            </div>
-
             <!-- 立项依据 -->
             <div class="form-item">
               <div class="form-label">立项依据</div>

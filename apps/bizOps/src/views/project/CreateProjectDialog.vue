@@ -84,11 +84,12 @@
           </div>
           <div class="form-col">
             <FormItem label="项目属性" prop="projectAttributes">
-              <Input
+              <SelectV2
                 v-model="form.projectAttributes"
+                placeholder="请选择项目属性"
                 clearable
-                maxlength="200"
-                placeholder="描述项目的一些关键属性或标签"
+                filterable
+                :options="projectAttributesOptions"
               />
             </FormItem>
           </div>
@@ -151,16 +152,6 @@
                 format="YYYY-MM-DD"
                 value-format="YYYY-MM-DD"
                 style="width: 100%"
-              />
-            </FormItem>
-          </div>
-          <div class="form-col">
-            <FormItem label="项目类别" prop="projectCategory">
-              <Input
-                v-model="form.projectCategory"
-                clearable
-                maxlength="50"
-                placeholder="例如：型号、武器装备、技术服务"
               />
             </FormItem>
           </div>
@@ -319,6 +310,7 @@ import {
   Form,
   FormItem,
   Input,
+  SelectV2,
   UserSelectSearch,
 } from '@monorepo/ui'
 
@@ -388,12 +380,6 @@ const rules = reactive<FormRules>({
       trigger: ['blur', 'change'],
     },
   ],
-  projectCategory: [
-    {
-      message: '请输入项目类别',
-      trigger: ['blur', 'change'],
-    },
-  ],
   customerName: [
     {
       message: '请输入客户名称',
@@ -403,7 +389,14 @@ const rules = reactive<FormRules>({
   projectLeaderId: [
     {
       required: true,
-      message: '请输入项目负责人ID',
+      message: '请选择项目负责人',
+      trigger: ['blur', 'change'],
+    },
+  ],
+  projectAttributes: [
+    {
+      required: true,
+      message: '请输入项目属性',
       trigger: ['blur', 'change'],
     },
   ],
@@ -438,10 +431,40 @@ const baseForm: ProjectFormData = {
   developmentCycle: '',
   deliverables: '',
   startTime: '',
-  projectCategory: '',
   projectBackground: '',
   otherNotes: '',
 }
+
+const projectAttributesOptions = ref([
+  {
+    label: '整星',
+    value: '整星',
+  },
+  {
+    label: '平台',
+    value: '平台',
+  },
+  {
+    label: '单机与物资及数据销售',
+    value: '单机与物资及数据销售',
+  },
+  {
+    label: '检验检测',
+    value: '检验检测',
+  },
+  {
+    label: '研发',
+    value: '研发',
+  },
+  {
+    label: '协外服务',
+    value: '协外服务',
+  },
+  {
+    label: '其他',
+    value: '其他',
+  },
+])
 
 const form = ref<ProjectFormData>(cloneDeep(baseForm))
 

@@ -149,7 +149,6 @@ export interface ProjectFormData {
   developmentCycle: string
   deliverables: string
   startTime: string
-  projectCategory: string
   projectBackground: string
   otherNotes: string
 }

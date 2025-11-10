@@ -235,25 +235,6 @@
         </div>
       </div>
 
-      <!-- 项目类别 -->
-      <div class="form-item flex min-h-[36px] justify-between">
-        <div class="form-label flex w-[30%] items-center justify-center">
-          项目类别
-        </div>
-        <div
-          class="form-value flex h-full flex-1 flex-col items-center justify-center overflow-y-scroll px-[10px] break-words"
-        >
-          <div>{{ processInfo.obj.projectCategory || '-' }}</div>
-          <div
-            class="text-(--text-placeholder)"
-            v-if="getDiffValue(processInfo.obj.id, 'projectCategory')"
-          >
-            {{ getDiffValue(processInfo.obj.id, 'projectCategory') }}
-          </div>
-        </div>
-      </div>
-
-      <!-- 立项依据 -->
       <div class="form-item flex min-h-[60px] justify-between">
         <div class="form-label flex w-[30%] items-center justify-center">
           立项依据
@@ -754,7 +735,6 @@ const props = withDefaults(
           projectLeaderId: '',
           developmentCycle: '',
           deliverables: '',
-          projectCategory: '',
           projectBackground: '',
           otherNotes: '',
           startTime: '',
