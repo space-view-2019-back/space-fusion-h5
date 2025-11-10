@@ -29,11 +29,11 @@ const props = defineProps({
   },
   min: {
     type: Number,
-    default: 1,
+    default: Number.MIN_SAFE_INTEGER,
   },
   max: {
     type: Number,
-    default: 3000,
+    default: Number.MAX_SAFE_INTEGER,
   },
   controlsPosition: {
     type: String as () => '' | 'right',
