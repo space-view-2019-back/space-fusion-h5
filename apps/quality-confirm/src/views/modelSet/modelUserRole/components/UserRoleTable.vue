@@ -12,22 +12,39 @@
       :column-config="{ resizable: true }"
       :loading="tableLoading"
       :sort-config="{ trigger: 'cell' }"
-      :checkbox-config="{ highlight: true }"
+      :checkbox-config="{
+        highlight: true,
+        checkMethod: (row: any) => row.delFlag,
+      }"
       align="center"
       @checkbox-change="handleCheckboxChange"
       @checkbox-all="handleCheckboxAll"
     >
       <vxe-column type="checkbox" width="60" fixed="left" />
       <vxe-column type="seq" width="70" fixed="left" title="序号" />
-      <vxe-column field="modelCode" title="型号编码" min-width="150" />
-      <vxe-column field="modelName" title="型号名称" min-width="200" />
+      <vxe-column title="用户" min-width="120">
+        <template #default="{ row }">
+          <Tag type="primary" effect="plain">
+            {{ userStore.idNicknameMap[row.userId] }}
+          </Tag>
+        </template>
+      </vxe-column>
+      <vxe-column title="型号" field="modelName" min-width="150" />
+      <vxe-column title="角色" field="roleName" min-width="150" />
       <vxe-column field="createAt" title="创建时间" min-width="180" />
       <vxe-column field="updateAt" title="更新时间" min-width="180" />
 
       <vxe-column title="操作" min-width="200" fixed="right">
         <template #default="{ row }">
           <Button type="primary" link @click="handleEdit(row)">编辑</Button>
-          <Button type="danger" link @click="handleDelete(row)">删除</Button>
+          <Button
+            type="danger"
+            link
+            @click="handleDelete(row)"
+            v-if="row.delFlag"
+          >
+            删除
+          </Button>
         </template>
       </vxe-column>
     </vxe-table>
@@ -50,10 +67,10 @@
 
 <script lang="ts" setup>
 import {
-  batchDeleteModelApi,
-  deleteModelApi,
-  getModelPageApi,
-} from '@quality/api/wave/mode'
+  batchDeleteModelUserRoleApi,
+  deleteModelUserRoleApi,
+  getModelUserRolePageApi,
+} from '@quality/api/wave/modelUserRole'
 import eventbus from '@quality/utils/eventbus'
 import { VxeTableInstance } from 'vxe-table'
 
@@ -61,7 +78,13 @@ import { onMounted, onUnmounted, ref } from 'vue'
 
 import { ElMessage, ElMessageBox } from 'element-plus'
 
-import { Button, Pagination } from '@monorepo/ui'
+import { Button, Pagination, Tag } from '@monorepo/ui'
+
+const props = defineProps<{
+  modelList: any[]
+  roleList: any[]
+  userStore: any
+}>()
 
 const xTable = ref<VxeTableInstance>()
 const tableContainer = ref<HTMLElement>()
@@ -73,10 +96,10 @@ const total = ref(0)
 const searchParams = ref<any>({})
 
 onMounted(async () => {
-  eventbus.$on('queryModelTable', async () => {
+  eventbus.$on('queryModelUserRoleTable', async () => {
     await updateTable()
   })
-  eventbus.$on('searchModel', (params: any) => {
+  eventbus.$on('searchModelUserRole', (params: any) => {
     searchParams.value = params
     current.value = 1
     updateTable()
@@ -85,8 +108,8 @@ onMounted(async () => {
 })
 
 onUnmounted(() => {
-  eventbus.$off('queryModelTable')
-  eventbus.$off('searchModel')
+  eventbus.$off('queryModelUserRoleTable')
+  eventbus.$off('searchModelUserRole')
 })
 
 /**
@@ -97,7 +120,7 @@ const tableData = ref<any[]>([])
 const updateTable = async () => {
   tableLoading.value = true
   try {
-    const { status, info } = await getModelPageApi({
+    const { status, info } = await getModelUserRolePageApi({
       current: current.value,
       size: pageSize.value,
       ...searchParams.value,
@@ -112,23 +135,27 @@ const updateTable = async () => {
 }
 
 /**
- * 编辑型号
+ * 编辑关联
  */
 const handleEdit = (row: any) => {
-  eventbus.$emit('openModelDialog', { row, mode: 'modify' })
+  eventbus.$emit('openModelUserRoleDialog', { row, mode: 'modify' })
 }
 
 /**
- * 删除型号
+ * 删除关联
  */
 const handleDelete = async (row: any) => {
   try {
-    await ElMessageBox.confirm(`确认删除型号【${row.modelCode}】吗？`, '提示', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning',
-    })
-    const { status } = await deleteModelApi(row.id)
+    await ElMessageBox.confirm(
+      `确认删除用户【${props.userStore.idNicknameMap[row.userId]}】与型号【${row.modelName}】角色【${row.roleName}】的关联吗？`,
+      '提示',
+      {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning',
+      }
+    )
+    const { status } = await deleteModelUserRoleApi(row.id)
     if (status) {
       ElMessage.success('删除成功')
       await updateTable()
@@ -152,12 +179,12 @@ const handleCheckboxAll = ({ records }: any) => {
 
 const handleBatchDelete = async () => {
   if (selectedRows.value.length === 0) {
-    ElMessage.warning('请选择要删除的型号')
+    ElMessage.warning('请选择要删除的关联')
     return
   }
   try {
     await ElMessageBox.confirm(
-      `确认删除选中的 ${selectedRows.value.length} 个型号吗？`,
+      `确认删除选中的 ${selectedRows.value.length} 个关联吗？`,
       '提示',
       {
         confirmButtonText: '确定',
@@ -166,7 +193,7 @@ const handleBatchDelete = async () => {
       }
     )
     const ids = selectedRows.value.map((row) => row.id)
-    const { status } = await batchDeleteModelApi(ids)
+    const { status } = await batchDeleteModelUserRoleApi(ids)
     if (status) {
       ElMessage.success('批量删除成功')
       selectedRows.value = []

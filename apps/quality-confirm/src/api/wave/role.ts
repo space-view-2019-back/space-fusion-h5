@@ -14,12 +14,12 @@ export const getRolePageApi = (data: {
 
 // 获取所有角色列表
 export const getAllRoleListApi = (data?: any) => {
-  return axios.postJson(`${baseUrl}/wave/role/list`, data || {})
+  return axios.postJson<any>(`${baseUrl}/wave/role/list`, data || {})
 }
 
 // 根据ID查询角色详情
 export const getRoleDetailApi = (id: number | string) => {
-  return axios.postJson(`${baseUrl}/wave/role/detail`, { id })
+  return axios.post(`${baseUrl}/wave/role/getById`, { id })
 }
 
 // 新增角色

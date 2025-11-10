@@ -15,12 +15,12 @@ export const getModelPageApi = (data: {
 
 // 获取所有型号列表
 export const getAllModelListApi = (data?: any) => {
-  return axios.postJson(`${baseUrl}/wave/model/list`, data || {})
+  return axios.postJson<any>(`${baseUrl}/wave/model/list`, data || {})
 }
 
 // 根据ID查询型号详情
 export const getModelDetailApi = (id: number | string) => {
-  return axios.postJson(`${baseUrl}/wave/model/detail`, { id })
+  return axios.post(`${baseUrl}/wave/model/getById`, { id })
 }
 
 // 新增型号
