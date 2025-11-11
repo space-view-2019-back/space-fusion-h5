@@ -1,9 +1,10 @@
 <template>
   <Dialog
     v-model:visible="dialogFormVisible"
-    width="600"
+    width="800"
     :title="getMode"
     :close-on-click-modal="false"
+    destroy-on-close
   >
     <div class="dialog-body">
       <Form
@@ -210,7 +211,7 @@ const baseForm = {
   modelSubsystemId: undefined,
   deviceId: undefined,
   quantity: undefined,
-  status: 'A',
+  status: undefined,
   remark: '',
 }
 const form = ref<any>(cloneDeep(baseForm))
@@ -284,7 +285,7 @@ const handleConfirm = async (formEl: FormInstance | undefined) => {
             modelSubsystemId: form.value.modelSubsystemId,
             deviceId: form.value.deviceId,
             quantity: form.value.quantity,
-            status: form.value.status || 'A',
+            status: form.value.status,
             remark: form.value.remark?.trim() || '',
           })
           if (!status) return
@@ -297,7 +298,7 @@ const handleConfirm = async (formEl: FormInstance | undefined) => {
             modelSubsystemId: form.value.modelSubsystemId,
             deviceId: form.value.deviceId,
             quantity: form.value.quantity,
-            status: form.value.status || 'A',
+            status: form.value.status,
             remark: form.value.remark?.trim() || '',
           })
           if (!status) return
@@ -347,7 +348,6 @@ onBeforeUnmount(() => {
 <style lang="scss" scoped>
 :deep(.el-dialog__body) {
   height: calc(70vh - 120px);
-  max-height: 480px;
   overflow-y: auto;
   padding: 32px 16px 20px;
 }

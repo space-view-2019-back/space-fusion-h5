@@ -3,6 +3,7 @@
     v-model:visible="dialogFormVisible"
     width="600"
     :title="getMode"
+    destroy-on-close
     :close-on-click-modal="false"
   >
     <div class="dialog-body">

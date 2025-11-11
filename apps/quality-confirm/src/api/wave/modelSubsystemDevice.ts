@@ -90,10 +90,10 @@ export enum StatusEnum {
   B = 'B',
   C = 'C',
   D = 'D',
-  E_A = 'E_A',
-  E_B = 'E_B',
-  E_C = 'E_C',
-  E_D = 'E_D',
+  E_A = 'E-A',
+  E_B = 'E-B',
+  E_C = 'E-C',
+  E_D = 'E-D',
 }
 
 // 删除型号设备关联（逻辑删除）

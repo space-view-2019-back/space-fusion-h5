@@ -14,7 +14,7 @@
       :sort-config="{ trigger: 'cell' }"
       :checkbox-config="{
         highlight: true,
-        checkMethod: (row: any) => row.delFlag,
+        checkMethod: ({ row }: any) => !row.delFlag,
       }"
       align="center"
       @checkbox-change="handleCheckboxChange"
@@ -26,7 +26,6 @@
       <vxe-column field="modelName" title="型号名称" min-width="200" />
       <vxe-column field="createAt" title="创建时间" min-width="180" />
       <vxe-column field="updateAt" title="更新时间" min-width="180" />
-
       <vxe-column title="操作" min-width="200" fixed="right">
         <template #default="{ row }">
           <Button type="primary" link @click="handleEdit(row)">编辑</Button>
@@ -34,7 +33,7 @@
             type="danger"
             link
             @click="handleDelete(row)"
-            v-if="row.delFlag"
+            v-if="!row.delFlag"
           >
             删除
           </Button>
@@ -43,9 +42,9 @@
     </vxe-table>
   </div>
   <div class="pagination-container">
-    <div class="batch-actions" v-if="selectedRows.length > 0">
+    <div class="batch-actions" v-if="selectedRowIds.length > 0">
       <Button type="danger" plain @click="handleBatchDelete">
-        批量删除 ({{ selectedRows.length }})
+        批量删除 ({{ selectedRowIds.length }})
       </Button>
     </div>
     <Pagination
@@ -77,7 +76,7 @@ const xTable = ref<VxeTableInstance>()
 const tableContainer = ref<HTMLElement>()
 
 const current = ref(1)
-const pageSize = ref(10)
+const pageSize = ref(20)
 const total = ref(0)
 
 const searchParams = ref<any>({})
@@ -133,7 +132,7 @@ const handleEdit = (row: any) => {
  */
 const handleDelete = async (row: any) => {
   try {
-    await ElMessageBox.confirm(`确认删除型号【${row.modelCode}】吗？`, '提示', {
+    await ElMessageBox.confirm(`确认删除型号【${row.modelName}】吗？`, '提示', {
       confirmButtonText: '确定',
       cancelButtonText: '取消',
       type: 'warning',
@@ -151,23 +150,23 @@ const handleDelete = async (row: any) => {
 /**
  * 批量删除
  */
-const selectedRows = ref<any[]>([])
+const selectedRowIds = ref<string[]>([])
 const handleCheckboxChange = ({ records }: any) => {
-  selectedRows.value = records
+  selectedRowIds.value = records.map((row: any) => row.id)
 }
 
 const handleCheckboxAll = ({ records }: any) => {
-  selectedRows.value = records
+  selectedRowIds.value = records.map((row: any) => row.id)
 }
 
 const handleBatchDelete = async () => {
-  if (selectedRows.value.length === 0) {
+  if (selectedRowIds.value.length === 0) {
     ElMessage.warning('请选择要删除的型号')
     return
   }
   try {
     await ElMessageBox.confirm(
-      `确认删除选中的 ${selectedRows.value.length} 个型号吗？`,
+      `确认删除选中的 ${selectedRowIds.value.length} 个型号吗？`,
       '提示',
       {
         confirmButtonText: '确定',
@@ -175,11 +174,10 @@ const handleBatchDelete = async () => {
         type: 'warning',
       }
     )
-    const ids = selectedRows.value.map((row) => row.id)
-    const { status } = await batchDeleteModelApi(ids)
+    const { status } = await batchDeleteModelApi(selectedRowIds.value)
     if (status) {
       ElMessage.success('批量删除成功')
-      selectedRows.value = []
+      selectedRowIds.value = []
       xTable.value?.clearCheckboxRow()
       await updateTable()
     }

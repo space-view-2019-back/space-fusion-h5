@@ -14,7 +14,7 @@
       :sort-config="{ trigger: 'cell' }"
       :checkbox-config="{
         highlight: true,
-        checkMethod: (row: any) => row.delFlag,
+        checkMethod: ({ row }: any) => !row.delFlag,
       }"
       align="center"
       @checkbox-change="handleCheckboxChange"
@@ -26,11 +26,16 @@
       <vxe-column field="subsystemName" title="分系统名称" min-width="200" />
       <vxe-column field="deviceName" title="设备名称" min-width="200" />
       <vxe-column field="quantity" title="数量" min-width="100" />
-      <vxe-column field="status" title="状态" min-width="100" />
+      <vxe-column field="status" title="状态" width="160">
+        <template #default="{ row }">
+          <Tag type="primary" effect="plain" v-if="row.status">
+            {{ getStatusName(row.status) }}
+          </Tag>
+        </template>
+      </vxe-column>
       <vxe-column field="remark" title="备注" min-width="200" />
       <vxe-column field="createAt" title="创建时间" min-width="180" />
       <vxe-column field="updateAt" title="更新时间" min-width="180" />
-
       <vxe-column title="操作" min-width="200" fixed="right">
         <template #default="{ row }">
           <Button type="primary" link @click="handleEdit(row)">编辑</Button>
@@ -38,7 +43,7 @@
             type="danger"
             link
             @click="handleDelete(row)"
-            v-if="row.delFlag"
+            v-if="!row.delFlag"
           >
             删除
           </Button>
@@ -47,9 +52,9 @@
     </vxe-table>
   </div>
   <div class="pagination-container">
-    <div class="batch-actions" v-if="selectedRows.length > 0">
+    <div class="batch-actions" v-if="selectedRowIds.length > 0">
       <Button type="danger" plain @click="handleBatchDelete">
-        批量删除 ({{ selectedRows.length }})
+        批量删除 ({{ selectedRowIds.length }})
       </Button>
     </div>
     <Pagination
@@ -67,6 +72,7 @@ import {
   batchDeleteModelSubsystemDeviceApi,
   deleteModelSubsystemDeviceApi,
   getModelSubsystemDevicePageApi,
+  StatusEnum,
 } from '@quality/api/wave/modelSubsystemDevice'
 import eventbus from '@quality/utils/eventbus'
 import { VxeTableInstance } from 'vxe-table'
@@ -75,7 +81,7 @@ import { computed, onMounted, onUnmounted, ref } from 'vue'
 
 import { ElMessage, ElMessageBox } from 'element-plus'
 
-import { Button, Pagination } from '@monorepo/ui'
+import { Button, Pagination, Tag } from '@monorepo/ui'
 
 const props = defineProps<{
   modelList: any[]
@@ -84,67 +90,25 @@ const props = defineProps<{
   modelSubsystemList: any[]
 }>()
 
-const modelNameMap = computed(() => {
-  return props.modelList.reduce(
-    (acc, item) => {
-      acc[item.value] = item.label
-      return acc
-    },
-    {} as Record<number, string>
-  )
-})
-
-const subsystemNameMap = computed(() => {
-  return props.subsystemList.reduce(
-    (acc, item) => {
-      acc[item.value] = item.label
-      return acc
-    },
-    {} as Record<number, string>
-  )
-})
-
-const deviceNameMap = computed(() => {
-  return props.deviceList.reduce(
-    (acc, item) => {
-      acc[item.value] = item.label
-      return acc
-    },
-    {} as Record<number, string>
-  )
-})
-
-const modelSubsystemMap = computed(() => {
-  return props.modelSubsystemList.reduce(
-    (acc, item) => {
-      acc[item.value] = item
-      return acc
-    },
-    {} as Record<number, any>
-  )
-})
-
-const getModelNameById = (modelId: number) => {
-  return modelNameMap.value[modelId] || ''
-}
-
-const getSubsystemNameByModelSubsystemId = (modelSubsystemId: number) => {
-  const modelSubsystem = modelSubsystemMap.value[modelSubsystemId]
-  if (modelSubsystem) {
-    return subsystemNameMap.value[modelSubsystem.subsystemId] || ''
+const getStatusName = (status: StatusEnum) => {
+  const statusMap = {
+    [StatusEnum.A]: 'A类设备',
+    [StatusEnum.B]: 'B类设备',
+    [StatusEnum.C]: 'C类设备',
+    [StatusEnum.D]: 'D类设备',
+    [StatusEnum.E_A]: 'E类设备-A类设备组合',
+    [StatusEnum.E_B]: 'E类设备-B类设备组合',
+    [StatusEnum.E_C]: 'E类设备-C类设备组合',
+    [StatusEnum.E_D]: 'E类设备-D类设备组合',
   }
-  return ''
-}
-
-const getDeviceNameById = (deviceId: number) => {
-  return deviceNameMap.value[deviceId] || ''
+  return statusMap[status] || ''
 }
 
 const xTable = ref<VxeTableInstance>()
 const tableContainer = ref<HTMLElement>()
 
 const current = ref(1)
-const pageSize = ref(10)
+const pageSize = ref(20)
 const total = ref(0)
 
 const searchParams = ref<any>({})
@@ -201,7 +165,7 @@ const handleEdit = (row: any) => {
 const handleDelete = async (row: any) => {
   try {
     await ElMessageBox.confirm(
-      `确认删除型号【${getModelNameById(row.modelId)}】与设备【${getDeviceNameById(row.deviceId)}】的关联吗？`,
+      `确认删除型号【${row.modelName}】与设备【${row.deviceName}】的关联吗？`,
       '提示',
       {
         confirmButtonText: '确定',
@@ -222,23 +186,23 @@ const handleDelete = async (row: any) => {
 /**
  * 批量删除
  */
-const selectedRows = ref<any[]>([])
+const selectedRowIds = ref<string[]>([])
 const handleCheckboxChange = ({ records }: any) => {
-  selectedRows.value = records
+  selectedRowIds.value = records.map((row: any) => row.id)
 }
 
 const handleCheckboxAll = ({ records }: any) => {
-  selectedRows.value = records
+  selectedRowIds.value = records.map((row: any) => row.id)
 }
 
 const handleBatchDelete = async () => {
-  if (selectedRows.value.length === 0) {
+  if (selectedRowIds.value.length === 0) {
     ElMessage.warning('请选择要删除的关联')
     return
   }
   try {
     await ElMessageBox.confirm(
-      `确认删除选中的 ${selectedRows.value.length} 个关联吗？`,
+      `确认删除选中的 ${selectedRowIds.value.length} 个关联吗？`,
       '提示',
       {
         confirmButtonText: '确定',
@@ -246,11 +210,12 @@ const handleBatchDelete = async () => {
         type: 'warning',
       }
     )
-    const ids = selectedRows.value.map((row) => row.id)
-    const { status } = await batchDeleteModelSubsystemDeviceApi(ids)
+    const { status } = await batchDeleteModelSubsystemDeviceApi(
+      selectedRowIds.value
+    )
     if (status) {
       ElMessage.success('批量删除成功')
-      selectedRows.value = []
+      selectedRowIds.value = []
       xTable.value?.clearCheckboxRow()
       await updateTable()
     }
