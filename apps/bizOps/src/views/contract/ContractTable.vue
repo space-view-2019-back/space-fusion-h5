@@ -787,7 +787,7 @@ const gridOptions = computed<VxeGridProps>(() => ({
     { field: 'procurementMethod', title: '采购方式', minWidth: 120 },
     {
       field: 'accumulatedAmount',
-      title: '合同累计金额',
+      title: '合同累计收/付金额',
       minWidth: 120,
       slots: { default: 'accumulatedAmount' },
     },
