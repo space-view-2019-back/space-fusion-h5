@@ -137,7 +137,7 @@ export default class lowCodeAPI {
     formId: string,
     data: any,
     nodeId: string | number,
-    dataId: string
+    dataId?: string
   ) {
     return axios.postJson<any>(
       `${baseUrl}/dynamic-data/updateData?formId=${formId}&dataId=${dataId}&nodeId=${nodeId}`,
