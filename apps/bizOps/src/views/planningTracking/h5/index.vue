@@ -288,7 +288,7 @@
                       item.handleInfos[0].id != User.userInfo?.userId
                     "
                   >
-                    <svg-icon icon-class="DD" size="12px" color="transparent" />
+                    <svg-icon icon-class="DD" size="12px" />
                     <span class="text-[12px]">催一催</span>
                   </Button>
                 </div>
@@ -416,11 +416,7 @@
                           user.id != User.userInfo?.userId
                         "
                       >
-                        <svg-icon
-                          icon-class="DD"
-                          size="12px"
-                          color="transparent"
-                        />
+                        <svg-icon icon-class="DD" size="12px" />
                         <span class="text-[12px]">催一催</span>
                       </Button>
                     </div>

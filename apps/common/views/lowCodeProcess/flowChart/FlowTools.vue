@@ -42,8 +42,9 @@ import { onBeforeUnmount, onMounted, ref } from 'vue'
 
 import { ElMessage } from 'element-plus'
 
-import { Button } from '../../../../../packages/ui'
-import { sleep } from '../../../../../utils'
+import { Button } from '@monorepo/ui'
+import { sleep } from '@monorepo/utils'
+
 import {
   byBusinessApi,
   processSaveApi,

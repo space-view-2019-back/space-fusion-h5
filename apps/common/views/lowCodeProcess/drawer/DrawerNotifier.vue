@@ -95,12 +95,8 @@ import { cloneDeep } from 'lodash-es'
 
 import { PropType, ref, watch } from 'vue'
 
-import {
-  CustomFormItem,
-  Form,
-  FormItem,
-  Input,
-} from '../../../../../packages/ui'
+import { CustomFormItem, Form, FormItem, Input } from '@monorepo/ui'
+
 import { useLowCode } from '../../../store'
 
 const lowCode = useLowCode()

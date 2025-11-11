@@ -53,7 +53,7 @@
                 </vxe-column>
                 <vxe-column
                   field="nodeAmount"
-                  title="节点金额（万元）"
+                  title="节点金额（万）"
                   min-width="140"
                   sortable
                 >
@@ -133,13 +133,6 @@
           </Tag>
         </template>
       </vxe-column>
-      <vxe-column field="processLock" title="流程锁定" min-width="100">
-        <template #default="{ row }">
-          <Tag :type="row.processLock ? 'danger' : 'success'">
-            {{ row.processLock ? '已锁定' : '未锁定' }}
-          </Tag>
-        </template>
-      </vxe-column>
       <vxe-column field="createdBy" title="创建人" min-width="120">
         <template #default="{ row }">
           <Tag type="primary" effect="plain" size="small">
@@ -149,8 +142,7 @@
       </vxe-column>
       <vxe-column field="versionId" title="版本号" min-width="180" />
       <vxe-column field="createdAt" title="创建时间" min-width="180" />
-
-      <vxe-column title="操作" min-width="190" fixed="right">
+      <vxe-column title="操作" min-width="220" fixed="right">
         <template #default="{ row }">
           <Button
             type="success"
@@ -265,7 +257,7 @@
 
 <script lang="ts" setup>
 import { getTemplateConfigApi } from '@common/api/space-cloud-office-platform/documentManage'
-import { ProcessStatus, ProcessStatusMap } from '@oa/views/H5/enum'
+import { NodeType, ProcessStatus, ProcessStatusMap } from '@oa/views/H5/enum'
 import { cloneDeep } from 'lodash-es'
 import { VxeTableInstance, VxeTablePropTypes } from 'vxe-table'
 
@@ -311,22 +303,6 @@ interface RevenueSchemeItem {
   deleteLoading?: boolean
   processId: string
   [key: string]: any
-}
-
-enum NodeType {
-  // 0 - 提交  表示节点类型为提交者，通常是流程的发起人。者
-  SUBMITTER = 0,
-
-  // 1 - 审批人（单选）表示节点类型为单选审批人，流程中只有一个审批人。
-  APPROVER_SINGLE = 1,
-
-  // 2 - 审批人（多选）表示节点类型为多选审批人，流程中有多个审批人。
-  APPROVER_MULTIPLE = 2,
-
-  // 3 - 审批人（默认单）表示节点类型为默认单个审批人，系统根据默认规则自动选择一个审批人。
-  APPROVER_DEFAULT_SINGLE = 3,
-  // 4- 抄送人（多选）表示节点类型为抄送人，无实际意义，不参与审批,追加在流程最后面
-  CC_USER = 4,
 }
 
 const appStore = useAppStore()

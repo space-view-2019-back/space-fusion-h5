@@ -214,7 +214,7 @@
               :subDataList="subDataList"
               :height="subTableDialogContentHeight - 40"
               :mergeCells="mergeData"
-              @changeTableData="handleChangeTableData"
+              @change-table-data="handleChangeTableData"
             />
           </div>
         </div>

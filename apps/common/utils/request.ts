@@ -8,12 +8,9 @@ import qs from 'qs'
 
 import { ElMessage } from 'element-plus'
 
-import {
-  clearToken,
-  getToken,
-  redirectToAuthCenter,
-} from '../../../packages/auth'
-import { isIPAddress } from '../../../utils'
+import { clearToken, getToken, redirectToAuthCenter } from '@monorepo/auth'
+import { isIPAddress } from '@monorepo/utils'
+
 import { useAppStore } from '../store'
 
 // 扩展 AxiosRequestConfig 接口，添加自定义配置

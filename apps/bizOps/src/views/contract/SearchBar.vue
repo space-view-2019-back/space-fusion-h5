@@ -2,7 +2,7 @@
   <div class="search-bar">
     <div class="flex flex-1 items-center">
       <FormLabel
-        label="方案名称"
+        label="合同名称"
         pickerLabelTextClass="w-[70px] !bg-(--text-white) !text-(--text-secondary)"
         pickerLabelClass="mr-[32px] !w-[260px] inline-block"
       >

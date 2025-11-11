@@ -213,7 +213,7 @@
 </template>
 
 <script setup lang="ts">
-import { Close, Delete, Plus, QuestionFilled } from '@element-plus/icons-vue'
+import { Close, Delete, Plus } from '@element-plus/icons-vue'
 import { cloneDeep } from 'lodash-es'
 
 import { PropType, ref, watch } from 'vue'
@@ -222,12 +222,11 @@ import {
   Button,
   CustomFormItem,
   Dialog,
-  Form,
-  FormItem,
   Input,
   Tag,
   UserSelect,
-} from '../../../../../packages/ui'
+} from '@monorepo/ui'
+
 import { useUserStore } from '../../../store'
 
 const user = useUserStore()

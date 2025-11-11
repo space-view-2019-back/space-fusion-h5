@@ -19,7 +19,7 @@
     "paths": {
       "@/*": ["./components/*"],
       "@monorepo/svgIcon": ["../../packages/svgIcon/index.ts"],
-      "@monorepo/utils": ["../../utils/index.ts"]
+      "@monorepo/utils": ["../utils/index.ts"]
     },
     "types": ["../../packages/svgIcon/global.d.ts"]
   },

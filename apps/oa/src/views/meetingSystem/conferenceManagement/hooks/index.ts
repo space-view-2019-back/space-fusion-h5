@@ -19,7 +19,7 @@ const appStore = useAppStore()
 export const useSearchConference = () => {
   const searchData = ref<any>({
     current: 1,
-    size: 10,
+    size: 100,
     startTime: dayjs().format('YYYY-MM-DD 00:00:00'),
     endTime: dayjs().add(1, 'month').format('YYYY-MM-DD 23:59:59'),
     topic: '',

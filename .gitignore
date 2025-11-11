@@ -40,3 +40,6 @@ dist_*
 .eslintcache
 .stylelintcache
 
+# Vite 临时文件
+*.timestamp-*.mjs
+

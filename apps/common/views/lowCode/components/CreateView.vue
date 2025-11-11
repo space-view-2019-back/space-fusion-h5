@@ -41,11 +41,12 @@
 </template>
 
 <script setup lang="ts">
-import { computed, defineEmits, onMounted, ref, shallowRef } from 'vue'
+import { computed, defineEmits, ref, shallowRef } from 'vue'
 
 import { ElMessage, ElMessageBox } from 'element-plus'
 
-import { BaseDialog } from '../../../../../packages/ui'
+import { BaseDialog } from '@monorepo/ui'
+
 import lowCodeAPI from '../../../api/low-code'
 import { useLowCode } from '../../../store'
 import eventbus from '../../../utils/eventbus'

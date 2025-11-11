@@ -66,7 +66,8 @@ import { VxeTableInstance } from 'vxe-table'
 
 import { onMounted, onUnmounted, ref } from 'vue'
 
-import { Button, Pagination, Tag } from '../../../../../packages/ui'
+import { Button, Pagination, Tag } from '@monorepo/ui'
+
 import {
   byBusinessApi,
   processConversionsApi,

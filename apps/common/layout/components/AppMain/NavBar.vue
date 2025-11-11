@@ -7,9 +7,17 @@
         'with-border': showPagerMain,
       }"
     >
-      <Button text class="menu-button" @click="setSideBarVisible">
-        <svg-icon icon-class="menu3" color="var(--icon-primary)" size="18px" />
-      </Button>
+      <Tooltip content="隐藏侧边栏" placement="bottom">
+        <!-- 显示/隐藏侧边栏按钮 -->
+        <Button text circle class="menu-button" @click="setSideBarVisible">
+          <svg-icon
+            icon-class="menu3"
+            color="var(--icon-primary)"
+            size="18px"
+          />
+        </Button>
+      </Tooltip>
+
       <!-- 面包屑 -->
       <div
         v-if="constellationPageHeaderVisible"
@@ -162,7 +170,12 @@
               :key="item.id"
               :class="{
                 'active-satellite':
-                  currentConstellation.satellite.id == item.id,
+                  // 单选
+                  (currentConstellation.satellite.id == item.id &&
+                    !app.satelliteMultiSelect) ||
+                  // 多选
+                  (isSatelliteInMultiSelectList(item) &&
+                    app.satelliteMultiSelect),
               }"
               @click="setCurrentSatelliteId(item)"
             >
@@ -182,8 +195,9 @@ import { onClickOutside } from '@vueuse/core'
 
 import { computed, nextTick, ref, watch } from 'vue'
 
-import { SvgIcon } from '../../../../../packages/svgIcon'
-import { Breadcrumb, Button, Popover } from '../../../../../packages/ui'
+import { SvgIcon } from '@monorepo/svgIcon'
+import { Breadcrumb, Button, Popover, Tooltip } from '@monorepo/ui'
+
 import { Satellite } from '../../../api/sat-basic/types/UserModelTypes'
 import { useAppStore } from '../../../store'
 import NavBarRight from './NavBarRight.vue'
@@ -260,11 +274,55 @@ const setCurrentConstellationByPopover = (constellation: string) => {
   })
 }
 
+// 卫星多选列表
+// 判断卫星是否在多选列表中
+const isSatelliteInMultiSelectList = (data: Satellite) => {
+  return app.satelliteMultiSelectList.some((item) => item.id === data.id)
+}
+
+// 设置多选卫星列表
+const setSatelliteMultiSelectList = (
+  data: Satellite,
+  type?: 'default' | 'popover' | ''
+) => {
+  currentConstellation.value.satellite = data
+  if (type == 'default') {
+    breadcrumb.value = [
+      { label: currentConstellation.value.constellation },
+      ...app.satelliteMultiSelectList.map((item) => ({ label: item.cnName })),
+    ]
+    return
+  }
+
+  if (isSatelliteInMultiSelectList(data)) {
+    if (app.satelliteMultiSelectList.length > 1) {
+      app.setSatelliteMultiSelectList(
+        app.satelliteMultiSelectList.filter((item) => item.id !== data.id)
+      )
+    }
+  } else {
+    app.setSatelliteMultiSelectList([...app.satelliteMultiSelectList, data])
+  }
+  breadcrumb.value = [
+    { label: currentConstellation.value.constellation },
+    ...app.satelliteMultiSelectList.map((item) => ({ label: item.cnName })),
+  ]
+}
+
 // 设置卫星
-const setCurrentSatelliteId = (data: Satellite) => {
+const setCurrentSatelliteId = (
+  data: Satellite,
+  type?: 'default' | 'popover' | ''
+) => {
   if (!data) {
     return
   }
+
+  // 多选逻辑
+  if (app.satelliteMultiSelect) {
+    setSatelliteMultiSelectList(data, type)
+  }
+
   currentConstellation.value.satellite = data
   app.setSatellite(data)
   breadcrumb.value = [
@@ -301,7 +359,7 @@ const setDefaultConstellation = () => {
   if (local) {
     const data = JSON.parse(local)
     setCurrentConstellation(data.constellation)
-    setCurrentSatelliteId(data.satellite)
+    setCurrentSatelliteId(data.satellite, 'default')
     return
   }
   setCurrentConstellation(Object.keys(satelliteGroup.value)[0])
@@ -505,12 +563,6 @@ watch(
   width: 32px;
   height: 32px;
   padding: 0 !important;
-  color: var(--icon-primary) !important;
-  border-radius: 50%;
-
-  &:hover {
-    background-color: var(--fill-dark) !important;
-  }
 }
 
 .absolute-container {

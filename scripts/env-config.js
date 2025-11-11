@@ -35,6 +35,11 @@ const PLATFORM_CONFIG = {
     port: 5177,
     path: '/sat-manager',
   },
+  bizOps: {
+    name: '经营管理系统',
+    port: 5178,
+    path: '/sf-biz-ops',
+  },
   qualityConfirm: {
     name: '质量确认平台',
     port: 5178,
@@ -42,7 +47,7 @@ const PLATFORM_CONFIG = {
   }
 }
 
-// 后端环境配置 - 支持添加新的开发环境
+// 后端环境配置 - 支持添加新的@@RE002@@环境
 const BACKEND_ENVIRONMENTS = {
   LOCAL: {
     name: '本地环境',
@@ -69,7 +74,7 @@ const BACKEND_ENVIRONMENTS = {
 // 默认配置
 const DEFAULT_CONFIG = {
   host: 'auto', // 'auto' 表示自动获取内网IP，也可以指定具体IP
-  environment: 'PH',
+  environment: 'WH',
   outputFile: '.env.development',
   includeComments: true,
   includeOtherEnvironments: true,

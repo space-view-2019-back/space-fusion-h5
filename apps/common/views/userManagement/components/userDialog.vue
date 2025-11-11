@@ -121,7 +121,8 @@ import {
   Select,
   SelectOption,
   Switch,
-} from '../../../../../packages/ui'
+} from '@monorepo/ui'
+
 import { deptListApi } from '../../../api/sat-basic/dept'
 import { getDingInfoApi } from '../../../api/sat-basic/ding'
 import {

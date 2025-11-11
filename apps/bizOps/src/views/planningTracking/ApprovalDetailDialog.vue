@@ -290,7 +290,7 @@
                         </span>
                       </div>
                       <div
-                        class="mt-1 text-sm"
+                        class="mt-1 flex items-center text-sm"
                         v-if="item.nodeStatus === ProcessStatus.IN_PROGRESS"
                       >
                         <span class="text-orange-500">处理中</span>
@@ -305,6 +305,7 @@
                             item.handleInfos[0].id != User.userInfo?.userId
                           "
                         >
+                          <svg-icon icon-class="DD" />
                           <span class="text-sm">催一催</span>
                         </Button>
                       </div>
@@ -419,7 +420,7 @@
                             </span>
                           </div>
                           <div
-                            class="mt-1 text-sm"
+                            class="mt-1 flex items-center text-sm"
                             v-if="user.nodeStatus === ProcessStatus.IN_PROGRESS"
                           >
                             <span class="text-orange-500">处理中</span>
@@ -434,6 +435,7 @@
                                 user.id != User.userInfo?.userId
                               "
                             >
+                              <svg-icon icon-class="DD" />
                               <span class="text-sm">催一催</span>
                             </Button>
                           </div>

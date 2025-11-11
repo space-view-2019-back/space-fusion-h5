@@ -83,9 +83,10 @@ import { onMounted, ref, watch } from 'vue'
 
 import { useRouter } from 'vue-router'
 
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { ElMessage } from 'element-plus'
 
-import { Button, ConfirmDialog, Switch } from '../../../../../packages/ui'
+import { Button, ConfirmDialog } from '@monorepo/ui'
+
 import lowCodeAPI from '../../../api/low-code'
 import { useAppStore } from '../../../store'
 import eventbus from '../../../utils/eventbus'

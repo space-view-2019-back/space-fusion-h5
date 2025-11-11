@@ -16,7 +16,7 @@
       <Button @click="handleReset">重置</Button>
     </div>
     <Button type="primary" :icon="Plus" @click="createPlanningTracking">
-      全周期及年度收入确认计划编制
+      收入计划
     </Button>
   </div>
 </template>

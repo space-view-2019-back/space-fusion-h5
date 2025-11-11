@@ -302,23 +302,21 @@
 </template>
 
 <script setup lang="ts">
-import { Close, Delete, Plus, QuestionFilled } from '@element-plus/icons-vue'
+import { Close, Delete, Plus } from '@element-plus/icons-vue'
 import { cloneDeep } from 'lodash-es'
 
-import { computed, onMounted, PropType, ref, watch } from 'vue'
+import { computed, PropType, ref, watch } from 'vue'
 
 import {
   Button,
   CustomFormItem,
   Dialog,
-  Form,
   FormItem,
   Input,
   InputNumber,
   SelectV2,
-  Tag,
-  UserSelect,
-} from '../../../../../packages/ui'
+} from '@monorepo/ui'
+
 import { useLowCode } from '../../../store'
 import {
   inputNumberCondition,

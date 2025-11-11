@@ -76,8 +76,8 @@ import {
   ref,
 } from 'vue'
 
-import { ElMessage } from 'element-plus'
 import type { FormInstance } from 'element-plus'
+import { ElMessage } from 'element-plus'
 
 import {
   Button,
@@ -88,7 +88,8 @@ import {
   FormItem,
   RadioButton,
   RadioGroup,
-} from '../../../../../packages/ui'
+} from '@monorepo/ui'
+
 import TeamAPI from '../../../api/sat-basic/TeamModel'
 import { AddMember } from '../../../api/sat-basic/types/TeamModelTypes'
 import { useProject, useUserStore } from '../../../store'

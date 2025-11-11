@@ -297,6 +297,7 @@
 <script lang="ts" setup>
 import { getTemplateConfigApi } from '@common/api/space-cloud-office-platform/documentManage'
 import { useAppStore, useUserStore } from '@common/store'
+import { NodeType } from '@oa/views/H5/enum'
 import { cloneDeep } from 'lodash-es'
 
 import {
@@ -332,22 +333,6 @@ import {
 import eventbus from '@/utils/eventbus'
 
 const mode = ref<'create' | 'edit' | 'view'>('create')
-
-enum NodeType {
-  // 0 - 提交  表示节点类型为提交者，通常是流程的发起人。者
-  SUBMITTER = 0,
-
-  // 1 - 审批人（单选）表示节点类型为单选审批人，流程中只有一个审批人。
-  APPROVER_SINGLE = 1,
-
-  // 2 - 审批人（多选）表示节点类型为多选审批人，流程中有多个审批人。
-  APPROVER_MULTIPLE = 2,
-
-  // 3 - 审批人（默认单）表示节点类型为默认单个审批人，系统根据默认规则自动选择一个审批人。
-  APPROVER_DEFAULT_SINGLE = 3,
-  // 4- 抄送人（多选）表示节点类型为抄送人，无实际意义，不参与审批,追加在流程最后面
-  CC_USER = 4,
-}
 
 const appStore = useAppStore()
 const userStore = useUserStore()

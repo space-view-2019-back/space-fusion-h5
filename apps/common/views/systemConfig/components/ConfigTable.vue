@@ -128,8 +128,9 @@ import { useRoute } from 'vue-router'
 
 import { ElMessage } from 'element-plus'
 
-import { Button, Popconfirm, Tag } from '../../../../../packages/ui'
-import { sleep } from '../../../../../utils'
+import { Button, Popconfirm, Tag } from '@monorepo/ui'
+import { sleep } from '@monorepo/utils'
+
 import {
   assignListApi,
   getSystemListApi,

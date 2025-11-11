@@ -295,8 +295,9 @@ import { useRoute } from 'vue-router'
 
 import { ElMessage, ElMessageBox } from 'element-plus'
 
-import { Button, Input, Popconfirm, Tag } from '../../../../../packages/ui'
-import { sleep } from '../../../../../utils'
+import { Button, Input, Popconfirm, Tag } from '@monorepo/ui'
+import { sleep } from '@monorepo/utils'
+
 import { SystemVo } from '../../../api/sat-basic/System'
 import TeamAPI from '../../../api/sat-basic/TeamModel'
 import {

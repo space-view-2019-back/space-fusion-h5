@@ -202,7 +202,8 @@ import {
   Form,
   FormItemTitle,
   LowCodeExamineProcess,
-} from '../../../../../packages/ui'
+} from '@monorepo/ui'
+
 import lowCodeAPI from '../../../api/low-code'
 import { uploadFileApi } from '../../../api/sat-basic/file'
 import { useAppStore } from '../../../store'

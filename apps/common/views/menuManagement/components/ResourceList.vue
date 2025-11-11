@@ -45,8 +45,9 @@ import { computed, onMounted, PropType, ref, watch } from 'vue'
 
 import { useRoute } from 'vue-router'
 
-import { Button } from '../../../../../packages/ui'
-import { sleep } from '../../../../../utils'
+import { Button } from '@monorepo/ui'
+import { sleep } from '@monorepo/utils'
+
 import ResourceAPI from '../../../api/sat-basic/Resource'
 import {
   ApiListItem,

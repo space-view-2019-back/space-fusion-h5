@@ -85,7 +85,7 @@
             :options="column.params.props.options"
             :disabled="FormItemIsDisable(column)"
             v-if="!appStore.isMobile"
-          ></SelectV2>
+          />
           <div v-else>
             {{
               column.params.props.options.find(
@@ -248,7 +248,7 @@ import { cloneDeep } from 'lodash-es'
 
 import { computed, defineEmits, defineExpose, onMounted, ref, watch } from 'vue'
 
-import SvgIcon from '../../../../../packages/svgIcon'
+import SvgIcon from '@monorepo/svgIcon'
 import {
   Button,
   CustomFormItem,
@@ -259,7 +259,8 @@ import {
   InputNumber,
   SelectV2,
   UserSelectSearch,
-} from '../../../../../packages/ui'
+} from '@monorepo/ui'
+
 import { useLowCode } from '../../../store'
 import { useAppStore } from '../../../store/modules/app'
 import { FormOperationPermissionEnum } from '../../lowCodeProcess/config'

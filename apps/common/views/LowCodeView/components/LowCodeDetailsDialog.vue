@@ -329,19 +329,14 @@ import { computed, defineExpose, onMounted, ref, watch } from 'vue'
 import { ElMessage, FormInstance } from 'element-plus'
 
 import {
-  ApprovalItem,
   BaseDialog,
   Button,
   CustomFormItem,
-  Dialog,
-  Drawer,
   Form,
-  FormItem,
   FormItemTitle,
   LowCodeExamine,
-  Radio,
-  UserSelectSearch,
-} from '../../../../../packages/ui'
+} from '@monorepo/ui'
+
 import lowCodeAPI from '../../../api/low-code'
 import { uploadFileApi } from '../../../api/sat-basic/file'
 import { useAppStore, useUserStore } from '../../../store'

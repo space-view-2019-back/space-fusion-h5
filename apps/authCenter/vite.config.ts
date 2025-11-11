@@ -11,6 +11,7 @@ import { ConfigEnv, defineConfig, loadEnv, UserConfig } from 'vite'
 import { lazyImport, VxeResolver } from 'vite-plugin-lazy-import'
 import { createSvgIconsPlugin } from 'vite-plugin-svg-icons'
 
+import { getSharedAliases } from '../common/vite-config'
 import { dependencies, name, version } from './package.json'
 
 /** 平台的名称、版本、运行所需的`node`版本、依赖、构建时间的类型提示 */
@@ -40,18 +41,14 @@ export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
     resolve: {
       alias: {
         '@': pathSrc,
-        '@monorepo/auth': resolve(__dirname, '../../packages/auth'),
-        '@monorepo/utils': resolve(__dirname, '../../utils'),
-        '@monorepo/ui': resolve(__dirname, '../../packages/ui'),
-        '@monorepo/styles': resolve(__dirname, '../../styles/index.css'),
-        '@monorepo/svgIcon': resolve(__dirname, '../../packages/svgIcon'),
+        ...getSharedAliases(),
       },
     },
     server: {
       // 允许IP访问
       host: '0.0.0.0',
       // 应用端口 (默认:3000)
-      port: Number(env.VITE_APP_AUTH_PORT),
+      port: Number(env.VITE_APP_AUTH_CENTER_PORT),
       // 运行是否自动打开浏览器
       open: false,
       // proxy: {

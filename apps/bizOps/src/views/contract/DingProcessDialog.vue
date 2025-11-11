@@ -7,9 +7,22 @@
     destroy-on-close
     fullscreen
   >
+    <template #header>
+      <div class="flex h-[48px] items-center justify-between px-4">
+        <div class="text-lg">关联钉钉流程</div>
+        <Button type="primary" link @click="handleCreateProcess">
+          {{ processType }}发起流程
+        </Button>
+      </div>
+    </template>
+
     <div class="h-full overflow-hidden" ref="tableContainer">
       <vxe-grid v-bind="gridOptions" />
     </div>
+
+    <template #footer>
+      <Button type="primary" @click="dialogVisible = false">关闭</Button>
+    </template>
   </Dialog>
 </template>
 
@@ -21,7 +34,7 @@ import { computed, h, onBeforeUnmount, onMounted, ref } from 'vue'
 
 import { ElButton, ElMessage, ElMessageBox, ElTag } from 'element-plus'
 
-import { Dialog } from '@monorepo/ui'
+import { Button, Dialog } from '@monorepo/ui'
 
 import {
   cancelJoinDingApi,
@@ -34,15 +47,10 @@ import eventbus from '@/utils/eventbus'
 // 全局默认参数
 
 const dialogVisible = ref(false)
-const contractNature = ref<ContractNatureEnum>(ContractNatureEnum.RECEIVABLE)
-const processType = computed(() => {
-  return contractNature.value === ContractNatureEnum.RECEIVABLE
-    ? '发票开具申请单'
-    : '合同经费拨款请示'
-})
+const processType = ref<
+  '发票开具申请单' | '合同经费拨款请示' | '到款通知单' | ''
+>('')
 const contractNodeId = ref('')
-/* 为false的时候才可以绑定，否则按钮disabled */
-const completeNodeInvoice = ref(false)
 // titleList 用于生成表格的列
 const titleList = ref<string[]>([])
 // dataList为表格的数据
@@ -145,6 +153,25 @@ const columns = computed(() => {
   return cols
 })
 
+const processTypeLinkMaps = {
+  发票开具申请单:
+    'dingtalk://dingtalkclient/action/openapp?app_id=-4&container_type=work_platform&corpid=ding04fe3fbe9375715235c2f4657eb6378f&ddtab=true&redirect_type=jump&redirect_url=https%3A%2F%2Faflow.dingtalk.com%2Fdingtalk%2Fmobile%2Fhomepage.htm%3Fbackcontrol%3Dfalse%26corpid%3Dding04fe3fbe9375715235c2f4657eb6378f%26dd_progress%3Dfalse%26dd_share%3Dfalse%26ddtab%3Dtrue%26showmenu%3Dfalse%23%2Fcustom%3Fpcredirect%3Dself%26processCode%3DPROC-5FYJ94FV-AZJ38GPG2T2M56AH6Z532-3VUB9YSJ-U',
+  合同经费拨款请示:
+    'dingtalk://dingtalkclient/action/openapp?app_id=-4&container_type=work_platform&corpid=ding04fe3fbe9375715235c2f4657eb6378f&ddtab=true&redirect_type=jump&redirect_url=https%3A%2F%2Faflow.dingtalk.com%2Fdingtalk%2Fmobile%2Fhomepage.htm%3Fbackcontrol%3Dfalse%26corpid%3Dding04fe3fbe9375715235c2f4657eb6378f%26dd_progress%3Dfalse%26dd_share%3Dfalse%26ddtab%3Dtrue%26showmenu%3Dfalse%23%2Fcustom%3Fpcredirect%3Dself%26processCode%3DPROC-00877770-790A-46C4-AA32-F45BBB721DD4',
+  到款通知单:
+    'dingtalk://dingtalkclient/action/openapp?app_id=-4&container_type=work_platform&corpid=ding04fe3fbe9375715235c2f4657eb6378f&ddtab=true&redirect_type=jump&redirect_url=https%3A%2F%2Faflow.dingtalk.com%2Fdingtalk%2Fmobile%2Fhomepage.htm%3Fbackcontrol%3Dfalse%26corpid%3Dding04fe3fbe9375715235c2f4657eb6378f%26dd_progress%3Dfalse%26dd_share%3Dfalse%26ddtab%3Dtrue%26showmenu%3Dfalse%23%2Fcustom%3Fpcredirect%3Dself%26processCode%3DPROC-5FYJ94FV-AZJ38GPG2T2M56AH6Z532-3VUB9YSJ-U',
+}
+
+const handleCreateProcess = () => {
+  const url =
+    processTypeLinkMaps[processType.value as keyof typeof processTypeLinkMaps]
+  if (url) {
+    window.open(url, '_blank')
+  } else {
+    ElMessage.error('无法打开流程')
+  }
+}
+
 const handleJoinDing = async (row: any) => {
   /* 如果合同性质为支出时，绑定和 */
   row.loading = true
@@ -241,17 +268,15 @@ onMounted(() => {
   eventbus.$on(
     'openDingProcessDialog',
     async (data: {
-      contractNature: ContractNatureEnum
+      processType: '发票开具申请单' | '合同经费拨款请示' | '到款通知单'
       contractNodeId: string
-      completeNodeInvoice: boolean
     }) => {
       dataList.value = []
       titleList.value = []
 
       dialogVisible.value = true
-      contractNature.value = data.contractNature
+      processType.value = data.processType
       contractNodeId.value = data.contractNodeId
-      completeNodeInvoice.value = data.completeNodeInvoice
       await getDingProcessList(true)
     }
   )
@@ -266,7 +291,7 @@ onBeforeUnmount(() => {
 
 <style lang="scss" scoped>
 :deep(.el-dialog__body) {
-  height: calc(100vh - 96px);
+  height: calc(100vh - 144px);
   padding: 0 20px;
 }
 :deep(.vxe-table--body-wrapper) {

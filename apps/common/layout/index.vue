@@ -1,6 +1,6 @@
 <template>
   <div class="layout-container" :class="[theme.theme]">
-    <Sidebar v-show="sideBarVisible" />
+    <Sidebar />
 
     <el-config-provider :locale="zhCn" :size="size">
       <AppMain />
@@ -24,8 +24,9 @@ import { computed, onBeforeMount } from 'vue'
 
 import { ElConfigProvider, ElMessage } from 'element-plus'
 
-import { WebSocket } from '../../../packages/ui'
-import { sleep } from '../../../utils'
+import { WebSocket } from '@monorepo/ui'
+import { sleep } from '@monorepo/utils'
+
 import { useAppStore, useThemeStore } from '../store'
 import AppMain from './components/AppMain/index.vue'
 import Sidebar from './components/sidebar/index.vue'
@@ -55,5 +56,7 @@ const onWSMessage = async (msg: { content: string; type: number }) => {
   height: 100vh;
   width: 100vw;
   overflow: hidden;
+  /* 为侧边栏离场绝对定位提供参照，避免离场瞬间露出底色 */
+  position: relative;
 }
 </style>

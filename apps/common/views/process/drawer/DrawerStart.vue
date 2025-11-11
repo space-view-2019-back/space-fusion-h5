@@ -50,12 +50,8 @@ import { cloneDeep } from 'lodash-es'
 
 import { PropType, ref, watch } from 'vue'
 
-import {
-  CustomFormItem,
-  Form,
-  Tag,
-  UserSelect,
-} from '../../../../../packages/ui'
+import { CustomFormItem, Form, Tag, UserSelect } from '@monorepo/ui'
+
 import { useUserStore } from '../../../store'
 
 const user = useUserStore()
