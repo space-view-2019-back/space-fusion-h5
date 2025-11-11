@@ -432,6 +432,7 @@ const {
   PhoneIcon,
   SubTableIcon,
   TitleIcon,
+  BlankFillIcon,
 } = Icons
 
 // 组件配置映射
@@ -639,6 +640,18 @@ const basicComponents: ComponentConfig[] = [
     defaultProps: {
       showSelectInput: true,
       userDialogTitle: '',
+      dataType: 'custom',
+    },
+    componentType: '1',
+  },
+  {
+    type: 'blankFill',
+    label: '填空题',
+    icon: BlankFillIcon,
+    defaultValue: '',
+    print: true,
+    defaultProps: {
+      type: 'blankFill',
       dataType: 'custom',
     },
     componentType: '1',
@@ -864,6 +877,13 @@ const handleCanvasDrop = (event: DragEvent, forceToEnd = false) => {
   isDragging.value = false // 重置拖拽状态
 
   if (draggedComponent.value) {
+
+    // 填空题只能在子表单中使用
+    if (draggedComponent.value.type === 'blankFill') {
+      ElMessage.warning('填空题只能在子表格中使用')
+      return
+    }
+
     const newComponent: FormComponent = {
       id: generateId(),
       type: draggedComponent.value.type as FrontendControlType,
@@ -1000,7 +1020,7 @@ const onDrop = (e: DragEvent, dropIndex: number) => {
         type: draggedComponent.value.type as FrontendControlType,
         label: draggedComponent.value.label,
         field: `field_${formComponents.value.length + 1}`,
-      placeholder: `${draggedComponent.value.type == 'input' ? '请输入' : '请选择'}${draggedComponent.value.label}`,
+        placeholder: `${draggedComponent.value.type == 'input' ? '请输入' : '请选择'}${draggedComponent.value.label}`,
         required: draggedComponent.value.type != 'title',
         props: { ...cloneDeep(draggedComponent.value.defaultProps) },
         print: draggedComponent.value.print,

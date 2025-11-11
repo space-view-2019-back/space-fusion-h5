@@ -18,7 +18,11 @@ import FlowNode from './FlowNode.vue'
 
 const lowCode = useLowCode()
 
-const processDefinition = computed(() => lowCode.processDefinition)
+const processDefinition = computed(() => {
+  console.log(lowCode.processDefinition, 'lowCode.processDefinition ------------')
+
+  return lowCode.processDefinition
+})
 
 const deleteSelf = (nodeId: string) => {
   // 递归查找并删除指定节点的 childNode
@@ -61,7 +65,6 @@ const deleteSelf = (nodeId: string) => {
 
   // 从根节点开始查找并删除
   findAndDeleteChildNode(processDefinition.value?.processJson)
-  console.log(processDefinition.value?.processJson)
   eventbus.$emit('saveProcess')
 }
 

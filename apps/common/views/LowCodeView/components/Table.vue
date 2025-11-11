@@ -21,6 +21,17 @@
         <span v-else class="text-gray-400">无图片</span>
       </template>
 
+      <template #processStatus="{ row }">
+        <Tag :type="getProcessStatusTag(row.processStatus).type" size="small">
+          {{ getProcessStatusTag(row.processStatus).name }}
+        </Tag>
+      </template>
+      <template #createBy="{ row }">
+        <div>
+          {{ lowCode.userNicknameMap[row.createBy] }}
+        </div>
+      </template>
+
       <template #operate="{ row }">
         <div>
           <Button
@@ -49,7 +60,9 @@ import { useElementSize } from '@vueuse/core'
 
 import { computed, ref } from 'vue'
 
-import { Button } from '../../../../../packages/ui'
+import { Button, Tag } from '../../../../../packages/ui'
+import { getProcessStatusTag } from '../../../../planManage/src/hooks'
+import { useLowCode } from '../../../store/modules/lowCode'
 import { useTable } from '../hooks'
 import LowCodeDetailsDialog from './LowCodeDetailsDialog.vue'
 
@@ -62,6 +75,8 @@ const {
   tableLoading,
   getApproval,
 } = useTable()
+
+const lowCode = useLowCode()
 
 // 表格数据
 const gridRef = ref()

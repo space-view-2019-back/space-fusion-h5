@@ -13,6 +13,7 @@ export const Icons = {
   PhoneIcon: () => '📞',
   SubTableIcon: () => '📊',
   TitleIcon: () => '🔵',
+  BlankFillIcon: () => '🔍',
 }
 
 // 单行输入框配置
@@ -175,9 +176,10 @@ export const ComponentTypeMapping = {
   userSelectSearchMulti: 'CONTACT_PERSON_MULTI', // 联系人多选
   uploadImage: 'IMAGE', // 图片上传
   uploadFile: 'ATTACHMENT', // 附件上传
-  title: 'DESCRIPTION', // 说明文字
+  title: 'TITLE', // 说明文字
   subTable: 'TABLE', // 表格
   departmentSelect: 'DEPARTMENT', // 部门单选
   departmentSelectMulti: 'DEPARTMENT_MULTI', // 部门多选
   phone: 'PHONE', // 电话
+  blankFill: 'FILL_BLANK', // 填空题
 }
