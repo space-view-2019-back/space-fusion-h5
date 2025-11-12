@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { useStorage } from '@vueuse/core'
+
+import { computed, onBeforeMount, ref } from 'vue'
 
 import { useAppStore } from '../../../store'
 import Footer from './Footer.vue'
@@ -14,6 +16,13 @@ const sideBarVisible = computed(() => appStore.sideBarVisible)
 const isExpand = ref(false)
 // 取消固定后，直到发生一次 mouseleave 前，禁止 mouseenter 重新展开
 const suppressHover = ref(false)
+
+const isPeg = useStorage('isPeg', false)
+onBeforeMount(() => {
+  if (isPeg.value) {
+    isExpand.value = true
+  }
+})
 
 /**
  * 移入
@@ -47,8 +56,6 @@ const handleMouseLeave = () => {
   }
   isExpand.value = false
 }
-
-const isPeg = ref(false)
 const peg = () => {
   isPeg.value = !isPeg.value
   // 取消固定时，非移动端立刻收起；固定时保持展开
