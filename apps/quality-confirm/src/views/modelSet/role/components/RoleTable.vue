@@ -113,6 +113,7 @@ const updateTable = async () => {
     if (status) {
       tableData.value = info?.records || []
       total.value = info?.total || 0
+      selectedRowIds.value = []
     }
   } finally {
     tableLoading.value = false
