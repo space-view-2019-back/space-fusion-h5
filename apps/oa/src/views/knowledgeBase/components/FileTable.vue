@@ -470,24 +470,66 @@ const batchDeleteFiles = () => {
     ElMessage.info('请选择要删除的文件')
     return
   }
-  deleteFilesApi({
-    fileIds: selectedRows.map((row: any) => row.fileOutId),
-    datasetOutId: props.dataBase.datasetOutId,
-  }).then(() => {
-    ElMessage.success('删除成功')
-    loadCurrentDirectory()
+
+  // 批量删除确认弹窗
+  ElMessageBox.confirm(
+    `<div><span style="color: var(--error-color)">确定删除选中的${selectedRows.length}个文件吗？</span>${selectedRows.map((row: any, index: number) => `<div>${index + 1}. ${row.fileName}</div>`).join(' ')}</div>`,
+    '提示',
+    {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning',
+      dangerouslyUseHTMLString: true,
+    }
+  ).then(() => {
+    deleteFilesApi({
+      fileIds: selectedRows.map((row: any) => row.fileOutId),
+      datasetOutId: props.dataBase.datasetOutId,
+    }).then(() => {
+      ElMessage.success('删除成功')
+      loadCurrentDirectory()
+    })
   })
+}
+
+const batchDownloadFiles = () => {
+  const selectedRows = fileTable.value
+    .getCheckboxRecords()
+    .filter((row: any) => row.type === 'file')
+  if (selectedRows.length === 0) {
+    ElMessage.info('请选择要下载的文件')
+    return
+  }
+  ElMessage.info('开始下载')
+  try {
+    selectedRows.forEach((row: any, index: number) => {
+      setTimeout(() => {
+        handleDownload(row)
+        if (index === selectedRows.length - 1) {
+          setTimeout(() => {
+            ElMessage.success('下载完成')
+          }, 3000)
+        }
+      }, index * 100)
+    })
+  } catch (error) {
+    ElMessage.warning('下载失败')
+  }
 }
 
 onMounted(() => {
   eventbus.$on('batchDeleteFiles', () => {
     batchDeleteFiles()
   })
+  eventbus.$on('batchDownloadFiles', () => {
+    batchDownloadFiles()
+  })
 })
 
 onBeforeUnmount(() => {
   clearTimeout(timer)
   eventbus.$off('batchDeleteFiles')
+  eventbus.$off('batchDownloadFiles')
 })
 
 // 根据ID查找文件夹
