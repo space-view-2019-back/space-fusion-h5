@@ -41,11 +41,7 @@
         </template>
       </vxe-column>
 
-      <vxe-column
-        field="completionApproveId"
-        title="完成校对人"
-        min-width="120"
-      >
+      <vxe-column field="applyInfoList" title="完成校对人" min-width="120">
         <template #default="{ row }">
           <CustomTag
             :custom-type="getTagUserList([row.completionApproveId])[0].type"
