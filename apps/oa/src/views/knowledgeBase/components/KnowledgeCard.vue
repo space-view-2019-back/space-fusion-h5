@@ -194,6 +194,7 @@ const AppStore = useAppStore()
 const handleEdit = () => {
   popoverVisible.value = false
 
+  console.log(props?.data.viewType, 'props?.data')
   eventbus.$emit('knowledgeBaseEdit', props?.data)
   hideCustomMenu()
 }

@@ -30,6 +30,8 @@ export interface SaveRagDatasetDTO {
    * 查看人ids，不需要传
    */
   viewerIds?: string
+
+  viewType: '0' | '1' // 0:查看人员 1:所有人
 }
 
 /**
@@ -143,6 +145,10 @@ export interface getRegDatasetListRes {
   isCanEdit: boolean
 }
 
+export enum ViewType {
+  ALL = '1',
+  VIEWER = '0',
+}
 export interface DatasetRecord {
   id: number
   datasetOutId: string
@@ -157,6 +163,7 @@ export interface DatasetRecord {
   fileNum: number
   initStatus: number
   progress: number
+  viewType: ViewType.ALL | ViewType.VIEWER
 }
 
 interface OrderOption {
