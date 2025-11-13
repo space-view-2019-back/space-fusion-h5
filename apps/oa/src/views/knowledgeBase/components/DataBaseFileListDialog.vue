@@ -49,7 +49,7 @@
             </FormLabel>
           </div>
           <div v-if="dataBase.canEdit">
-            <!-- <Button type="info" size="small">批量操作</Button> -->
+            <Button type="danger" size="small" @click="batchDeleteFiles">批量删除</Button>
             <Button
               type="info"
               class="!border-none !bg-(--border-dark)"
@@ -310,6 +310,11 @@ onMounted(() => {
     }
   })
 })
+
+const batchDeleteFiles = () => {
+ eventbus.$emit('batchDeleteFiles') 
+}
+
 </script>
 
 <style scoped lang="scss">

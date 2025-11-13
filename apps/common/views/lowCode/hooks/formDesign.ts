@@ -1,9 +1,9 @@
 import { ElMessage } from 'element-plus'
 
 import lowCodeAPI from '../../../api/low-code'
+import { useAppStore } from '../../../store'
 import { useLowCode } from '../../../store/modules/lowCode'
 import { ComponentTypeMapping } from '../config'
-import { useAppStore } from '../../../store'
 
 export const useFormDesign = () => {
   const lowCode = useLowCode()
@@ -12,6 +12,10 @@ export const useFormDesign = () => {
   const getControlType = (component: any): string => {
     if (!component.type) {
       throw new Error('component.type 不能为空')
+    }
+
+    if (component.type === 'title') {
+      return ComponentTypeMapping.title
     }
 
     if (component.type === 'input' || component.type === 'inputNumber') {
@@ -25,6 +29,10 @@ export const useFormDesign = () => {
         case 'number':
           return ComponentTypeMapping.inputNumber
       }
+    }
+
+    if (component.type === 'blankFill') {
+      return ComponentTypeMapping.blankFill
     }
 
     if (component.type === 'select') {
@@ -59,6 +67,15 @@ export const useFormDesign = () => {
 
     // @ts-ignore
     return ComponentTypeMapping[component.type]
+  }
+
+  // 获取填空题配置
+  const getFillBlankConfig = (component: any) => {
+    console.log(component, '------component--------')
+
+    return {
+      template: component.props.template || '',
+    }
   }
 
   // 获取时间配置
@@ -167,8 +184,10 @@ export const useFormDesign = () => {
               required: item.required,
               visible: item.print,
               mainTableField: true,
+
               controlConfig: item,
               dateConfig: getDateConfig(item),
+              fillBlankConfig: getFillBlankConfig(item),
             }
           }),
         },
@@ -185,6 +204,7 @@ export const useFormDesign = () => {
     if (!group) {
       const res = await lowCodeAPI.createFormGroup({
         groupName: formInfo.groupId,
+        systemId: appStore.systemId,
       })
       if (res.status) {
         return res.info
@@ -203,6 +223,14 @@ export const useFormDesign = () => {
     // 等待所有异步操作完成
     const controlConfigs = await Promise.all(
       data.map(async (component: any) => {
+        console.log(component, '------component--------')
+
+        if (component.type === 'title') {
+          component.titleConfig = {
+            title: component.label,
+          }
+        }
+
         return {
           ...component,
           defaultValue: '',
@@ -261,7 +289,6 @@ export const useFormDesign = () => {
         })
     }
 
-
     let res: any
     if (formInfo.id) {
       // @ts-ignore
@@ -272,7 +299,6 @@ export const useFormDesign = () => {
       res = await lowCodeAPI.createForm(config)
     }
 
-    console.log(res, 'res----')
     if (res.status) {
       ElMessage.success('保存成功')
       callback(res.info)

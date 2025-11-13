@@ -79,6 +79,7 @@ export default class lowCodeAPI {
    */
   static createFormGroup(data: {
     groupName: string
+    systemId: string
     description?: string
     sortOrder?: string | number
   }) {
@@ -132,9 +133,14 @@ export default class lowCodeAPI {
   /**
    * 更新动态表单数据
    */
-  static updateFormData(formId: string, data: any, nodeId: string | number) {
+  static updateFormData(
+    formId: string,
+    data: any,
+    nodeId: string | number,
+    dataId?: string
+  ) {
     return axios.postJson<any>(
-      `${baseUrl}/dynamic-data/updateData?formId=${formId}&dataId=${data.mainData.id}&nodeId=${nodeId}`,
+      `${baseUrl}/dynamic-data/updateData?formId=${formId}&dataId=${dataId}&nodeId=${nodeId}`,
       data
     )
   }

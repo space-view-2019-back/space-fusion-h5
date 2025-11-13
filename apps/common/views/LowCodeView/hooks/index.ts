@@ -182,20 +182,23 @@ export const useTable = () => {
         }
         break
       case 'CHECKBOX':
+
       case 'checkbox':
         columnConfig.minWidth = 150
         columnConfig.formatter = ({ cellValue }: any) => {
+          console.log(cellValue, 'cellValue')
           if (!cellValue) return ''
           try {
             const values = Array.isArray(cellValue)
               ? cellValue
               : JSON.parse(cellValue)
-            if (controlConfig.options && Array.isArray(controlConfig.options)) {
+
+            const options = controlConfig.options || controlConfig.props.options
+
+            if (options && Array.isArray(options)) {
               return values
                 .map((val: any) => {
-                  const option = controlConfig.options.find(
-                    (opt: any) => opt.value === val
-                  )
+                  const option = options.find((opt: any) => opt.value === val)
                   return option ? option.label : val
                 })
                 .join(', ')
@@ -276,6 +279,8 @@ export const useTable = () => {
     const merges: any[] = []
     const data = tableData.value
 
+    console.log(data, 'calculateMergeCells data')
+
     if (data.length === 0) return merges
 
     // 获取主表字段
@@ -320,7 +325,7 @@ export const useTable = () => {
             }
           })
 
-          // 计算操作列的索引位置
+          // 计算固定附加列（审批状态、发起人、操作）的索引位置
           const subTableConfigs =
             lowCode.formDetail?.formConfig.controlConfigs?.filter(
               (item: any) => item.controlType === 'TABLE'
@@ -334,13 +339,22 @@ export const useTable = () => {
             subTableColumnCount += visibleControls.length
           })
 
-          const operationColumnIndex =
-            mainTableFields.length + subTableColumnCount
+          const baseIndex = mainTableFields.length + subTableColumnCount
+          const processStatusColumnIndex = baseIndex + 0
+          const createByColumnIndex = baseIndex + 1
+          const operationColumnIndex = baseIndex + 2
 
-          // 为操作列添加合并配置
+          // 为审批状态、发起人、操作列添加合并配置
           merges.push({
             row: startRow,
-            col: operationColumnIndex,
+            col: processStatusColumnIndex,
+            rowspan: rowCount,
+            colspan: 1,
+          })
+
+          merges.push({
+            row: startRow,
+            col: createByColumnIndex,
             rowspan: rowCount,
             colspan: 1,
           })
@@ -352,6 +366,8 @@ export const useTable = () => {
         }
       }
     }
+
+    console.log(merges, 'merges')
 
     return merges
   }
@@ -467,6 +483,22 @@ export const useTable = () => {
 
     // 合并所有列并添加操作列
     const columns = [...mainTableColumns, ...subTableColumns].concat([
+      {
+        field: 'processStatus',
+        title: '审批状态',
+        width: 160,
+        align: 'center' as const,
+        showOverflow: true,
+        slots: { default: 'processStatus' },
+      },
+      {
+        field: 'createBy',
+        title: '发起人',
+        width: 160,
+        align: 'center' as const,
+        showOverflow: true,
+        slots: { default: 'createBy' },
+      },
       {
         field: 'operate',
         title: '操作',
@@ -672,6 +704,8 @@ export const useTable = () => {
           ...mainData,
           mainData,
           subDataList,
+          createBy: record.createBy,
+          processStatus: record.processStatus,
           _rowSpan: 1,
           _isFirstRow: true,
           _originalId: record.id,
@@ -688,6 +722,8 @@ export const useTable = () => {
             _isFirstRow: i === 0,
             _originalId: record.id,
             _subTableRowIndex: i,
+            createBy: record.createBy,
+            processStatus: record.processStatus,
           }
 
           // 为每个子表添加当前行的数据
@@ -722,6 +758,8 @@ export const useTable = () => {
     })
     if (res.status) {
       // 生成表格行数据
+      console.log(res.info.records, 'res.info.records')
+
       const generatedRows = generateTableRows(res.info.records)
       console.log(generatedRows, 'generatedRows')
       tableData.value = generatedRows
@@ -938,14 +976,18 @@ export const processToData = (data: processJson, type?: 'permission') => {
       data.formEditPermPropertiesList = _data.formEditPermPropertiesList
     }
 
+    // @ts-ignore
+    if (_data.condition) {
+      // @ts-ignore
+      data.condition = _data.condition
+    }
+
     result.push(data)
 
     if (_data.childNode) {
       deepData(_data.childNode)
     }
   }
-
-
 
   const newData: any = {
     name: data.name,
@@ -984,7 +1026,7 @@ export const parseBlankTemplate = (template: string) => {
     placeholder: string
   }
 
-  const blankRegex = /\{blank:(\d+)\}/g
+  const blankRegex = /\##{blank}##/g
   const blanks: BlankInfo[] = []
   const errors: string[] = []
   let match
@@ -998,7 +1040,7 @@ export const parseBlankTemplate = (template: string) => {
   }
 
   if (blanks.length === 0) {
-    errors.push('模板中没有找到填空位置，请使用 {blank:1}、{blank:2} 标记')
+    errors.push('模板中没有找到填空位置，请使用 ##{blank}## 标记')
   }
 
   // 检查编号连续性

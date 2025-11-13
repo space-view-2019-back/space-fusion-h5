@@ -7,7 +7,7 @@
       </div>
 
       <div class="default-btn">
-        <Button size="small" @click="dialogVisible = true">默认表格数据</Button>
+        <Button size="small" @click="showSubTableDialog">默认表格数据</Button>
       </div>
     </div>
 
@@ -370,9 +370,14 @@ import {
 
 import { ElMessage } from 'element-plus'
 
-import { Button, CustomFormItem, Dialog, Input } from '@monorepo/ui'
-
-import { useAppStore } from '../../../store'
+import {
+  BaseDialog,
+  Button,
+  CustomFormItem,
+  Dialog,
+  Input,
+} from '../../../../../packages/ui'
+import { useAppStore, useLowCode } from '../../../store'
 import SubTable from '../../LowCodeView/components/SubTable.vue'
 import { fallbackCopyText } from '../../LowCodeView/hooks'
 
@@ -386,6 +391,7 @@ enum DragType {
 }
 
 const appStore = useAppStore()
+const lowCodeStore = useLowCode()
 
 // 定义 props
 const props = defineProps<{
@@ -444,6 +450,15 @@ const { height: subTableDialogContentHeight } = useElementSize(
 )
 const handleChangeTableData = (data: any) => {
   defaultTableData.value = data.tableData || []
+}
+
+const showSubTableDialog = () => {
+  if (lowCodeStore.formDesignData) {
+    dialogVisible.value = true
+    return
+  }
+
+  ElMessage.warning('请先保存表单设计')
 }
 
 const handleSaveDefaultTableData = () => {
@@ -822,9 +837,8 @@ const removeComponent = (index: number) => {
 }
 
 const copyColumnTemplate = () => {
-  console.log('复制列模板')
   // 实现复制文本到剪贴板
-  const text = '{blank:1}'
+  const text = '##{blank}##'
   if (text) {
     if (navigator.clipboard) {
       navigator.clipboard.writeText(text)
@@ -1680,6 +1694,33 @@ defineExpose({
     :deep(.sub-table-container) {
       width: calc(100% - 70px) !important;
       background: var(--fill-base);
+      overflow-y: auto;
+
+      scrollbar-width: 22px;
+      scrollbar-color: var(--fill-darker) var(--fill-light);
+
+      &::-webkit-scrollbar-track {
+        background: var(--fill-light) !important;
+        border-radius: 4px;
+      }
+
+      &::-webkit-scrollbar-thumb {
+        background: linear-gradient(
+          135deg,
+          var(--fill-darker) 0%,
+          var(--border-dark) 100%
+        ) !important;
+        border-radius: 4px;
+        transition: background 0.3s ease;
+
+        &:hover {
+          background: linear-gradient(
+            135deg,
+            var(--text-regular) 0%,
+            var(--fill-darker) 100%
+          ) !important;
+        }
+      }
     }
 
     .sub-table-label {

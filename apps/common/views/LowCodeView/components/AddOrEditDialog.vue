@@ -281,7 +281,7 @@ const updateProcessJson = () => {
   const checkRouteNode = (data: any[][]): boolean => {
     return data.some((item: any) => {
       if (Array.isArray(item)) {
-        return item.some((i: any) => {
+        return item.every((i: any) => {
           switch (i.logic) {
             case LogicOperatorEnum.eq:
               return currentFormData[i.key] == i.value
@@ -365,7 +365,14 @@ const updateProcessJson = () => {
 
       data.conditionNodes.forEach((cItem: any) => {
         if (Array.isArray(cItem.properties.conditions)) {
+          console.log(
+            cItem.properties.conditions,
+            'cItem.properties.conditions'
+          )
+
           if (checkRouteNode(cItem.properties.conditions)) {
+            console.log(cItem.properties.conditions, '校验通过')
+
             // 校验通过
             flag = true
             Object.assign(newData, {
@@ -404,20 +411,41 @@ const updateProcessJson = () => {
         // 条件打断标记
         let flag = false
 
+        let condition = ''
         data.childNode.conditionNodes.forEach((cItem: any) => {
           if (Array.isArray(cItem.properties.conditions)) {
-            if (checkRouteNode(cItem.properties.conditions)) {
+            let __condition = cItem.properties.conditions
+              .flat()
+              .map((item: any) => {
+                if (item.type == 'select') {
+                  return `${item.label} + ${item.logic} ${item.options.find((option: any) => option.value == item.value)?.label}(${item.value}): ${currentFormData[item.key]}`
+                }
+
+                return `${item.label} + ${item.logic} ${item.value}: ${currentFormData[item.key]}`
+              })
+              .join(' && ')
+
+            if (__condition) {
+              console.log(__condition, '__condition')
+
+              condition = __condition
+            }
+
+            if (
+              checkRouteNode(cItem.properties.conditions) &&
+              cItem.properties.conditions.flat().length
+            ) {
               // 校验通过
               flag = true
               Object.assign(newData, {
                 ...newData,
                 userItem: dataToUserItem(data),
-
                 value: getValue(data),
                 childNode: {
                   ...cItem.childNode,
                   route: data.childNode,
                   routeNode: cItem,
+                  condition,
                   childNode:
                     data.childNode.childNode || cItem.childNode.childNode
                       ? {}
@@ -454,6 +482,8 @@ const updateProcessJson = () => {
             }
 
             if (!flag && cItem.isdefault) {
+              console.log('使用默认数据', condition)
+
               // 直接修改传入对象的属性
               Object.assign(newData, {
                 ...newData,
@@ -463,6 +493,7 @@ const updateProcessJson = () => {
                   ...cItem.childNode,
                   route: data.childNode,
                   routeNode: cItem,
+                  condition,
                   childNode:
                     data.childNode.childNode || cItem.childNode.childNode
                       ? {}
@@ -563,8 +594,11 @@ const initSubDataList = () => {
 
         subDataList.value[item.tableConfig.tableName] =
           item.controlConfig.controlConfig.props.defaultTableData || []
+
         defaultTableMergeCellsMap.value =
           item.controlConfig.controlConfig.props.defaultTableMergeCells || []
+
+        // subDataList.value = subDataList.value
       })
   }, 300)
 }
@@ -659,6 +693,7 @@ const formList = computed(() => {
 
       return {
         ...item.controlConfig,
+        fieldName: item.controlConfig.fieldName || item.fieldName,
         tableName: mainTableName,
       }
     }
@@ -1094,8 +1129,6 @@ const submitConfirm = async () => {
         ?.filter((item: any) => item.type === 'uploadFile')
         .map((i: any) => i.fieldName || i.field) || []
 
-    console.log(uploadFileFields, 'uploadFileFields')
-
     // 使用 for...of 循环来正确处理异步操作
     for (const key of Object.keys(form.value)) {
       if (typeof form.value[key] === 'object') {
@@ -1139,7 +1172,6 @@ const submitConfirm = async () => {
     }
 
     const result = processToData(_processJson.value)
-
     if (form.value.id) {
       await updateFormData(
         {
@@ -1179,8 +1211,6 @@ const systemFields = [
 const subDataList = ref<any>({})
 const currentRowId = ref('')
 eventbus.$on('editForm', (data: any) => {
-  console.log(data, 'data----')
-
   currentRowId.value = data.id
   getApproval()
 

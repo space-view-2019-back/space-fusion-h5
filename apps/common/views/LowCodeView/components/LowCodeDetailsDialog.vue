@@ -27,7 +27,12 @@
         class="dialog-container"
         ref="container"
         id="low-code-details-dialog-container"
-        :class="[{ 'dialog-container-desktop': !appStore.isMobile, 'use-vxe-loading': loadLoading }]"
+        :class="[
+          {
+            'dialog-container-desktop': !appStore.isMobile,
+            'use-vxe-loading': loadLoading,
+          },
+        ]"
       >
         <div
           ref="formContainer"
@@ -37,6 +42,7 @@
             ref="formRef"
             :model="formData"
             label-width="200px"
+            :rules="generateRules"
             label-position="left"
             v-auto-animate
             :autoItemWidth="true"
@@ -55,7 +61,7 @@
               <template v-for="item in detailsData.formConfig" :key="item.id">
                 <div :class="[fromClass, getClass(item)]">
                   <CustomFormItem
-                    v-if="item.type != 'title' && item.controlType != 'TABLE'"
+                    v-if="isShowFormItem(item)"
                     v-model="formData[item.fieldName]"
                     showType="dialog"
                     :form-type="item.type"
@@ -67,7 +73,7 @@
                     :isMobile="appStore.isMobile"
                     :required="item.required"
                     :placeholder="item.placeholder"
-                    :disabled="true"
+                    :disabled="FormItemIsDisable(item)"
                     label-position="top"
                     :precision="
                       item.decimalPlaces && Number(item.decimalPlaces)
@@ -77,26 +83,33 @@
                     :system-id="appStore.systemId"
                     :userDialogTitle="item.placeholder"
                   />
+                  <!-- 标题 -->
+                  <div
+                    v-if="isShowTitle(item)"
+                    :class="[fromClass, getClass(item)]"
+                  >
+                    <FormItemTitle :title="item.label" />
+                  </div>
 
-                  <FormItemTitle
-                    v-if="item.type == 'title'"
-                    :title="item.label"
-                  />
-
-                  <SubTable
-                    ref="subTableRefs"
-                    v-if="item.controlType == 'TABLE'"
-                    :config="item"
-                    :subDataList="subDataList"
-                    :disabled="true"
-                  />
+                  <!-- 表格 -->
+                  <div
+                    v-else-if="isShowTable(item)"
+                    :class="[fromClass, getClass(item)]"
+                  >
+                    <SubTable
+                      ref="subTableRefs"
+                      :userSetSubDataList="userSetSubDataList"
+                      :nodeId="detailsData.nodeId"
+                      :config="item"
+                      :currentNode="currentNode"
+                      :mergeCells="defaultTableMergeCellsMap"
+                      showType="edit"
+                      :subDataList="subDataList"
+                      @change-table-data="handleChangeTableData"
+                    />
+                  </div>
                 </div>
               </template>
-
-              <div
-                :class="[fromClass, 'process-detail-placeholder']"
-                v-if="lowCodeStore.processDetail"
-              ></div>
             </div>
           </Form>
         </div>
@@ -271,7 +284,11 @@
                 取消
               </Button>
               <Button @click="handleSubmitApproval" type="primary" size="small">
-                提交
+                {{
+                  isUpdateFormData && agreeType == LowCodeAgreeStatus.APPROVE
+                    ? '保存并提交'
+                    : '提交'
+                }}
               </Button>
             </div>
           </div>
@@ -305,8 +322,9 @@
 
 <script setup lang="ts">
 import { useElementSize } from '@vueuse/core'
+import { cloneDeep } from 'lodash-es'
 
-import { computed, defineExpose, ref } from 'vue'
+import { computed, defineExpose, onMounted, ref, watch } from 'vue'
 
 import { ElMessage, FormInstance } from 'element-plus'
 
@@ -320,16 +338,29 @@ import {
 } from '@monorepo/ui'
 
 import lowCodeAPI from '../../../api/low-code'
+import { uploadFileApi } from '../../../api/sat-basic/file'
 import { useAppStore, useUserStore } from '../../../store'
 import { useLowCode } from '../../../store/modules/lowCode'
+import { FormOperationPermissionEnum } from '../../lowCodeProcess/config'
 import { LowCodeAgreeStatus, LowCodeProcessType } from '../config'
+import { LogicOperatorEnum } from '../config'
+import { processToData } from '../hooks'
 import SubTable from './SubTable.vue'
+
+const props = withDefaults(
+  defineProps<{
+    showType?: '' | 'h5'
+  }>(),
+  {
+    showType: '',
+  }
+)
 
 const appStore = useAppStore()
 const lowCodeStore = useLowCode()
 const userStore = useUserStore()
 
-const emit = defineEmits(['refresh'])
+const emit = defineEmits(['refresh', 'changeFormId'])
 
 const visible = ref(false)
 const drawerVisible = ref(false)
@@ -340,7 +371,11 @@ const formData = ref<any>({})
 const transferUserForm = ref<any>({
   transferUser: '',
 })
+
+// 模版数据
 const subDataList = ref<any>({})
+// 用户提交的数据
+const userSetSubDataList = ref<any>({})
 
 const agreeType = ref(LowCodeAgreeStatus.APPROVE)
 const approvalRemark = ref('')
@@ -349,20 +384,47 @@ const formContainer = ref<HTMLElement>()
 
 const { height } = useElementSize(formContainer)
 
+const initSubDataList = (formConfig: any) => {
+  subDataList.value = {}
+  const formList = formConfig.controlConfigs
+  setTimeout(() => {
+    formList
+      .filter((item: any) => item.controlType == 'TABLE')
+      .forEach((item: any) => {
+        if (!item.controlConfig.controlConfig) {
+          subDataList.value[item.tableConfig.tableName] =
+            item.controlConfig.props.defaultTableData || []
+          return
+        }
+
+        subDataList.value[item.tableConfig.tableName] =
+          item.controlConfig.controlConfig.props.defaultTableData || []
+
+        defaultTableMergeCellsMap.value =
+          item.controlConfig.controlConfig.props.defaultTableMergeCells || []
+      })
+  }, 300)
+}
+
 const getFormConfig = (data: any) => {
+  console.log(data, ' data ------')
+
   if (data) {
     if (data.mainData) {
       formData.value = data.mainData
     }
-    if (data.subDataList) {
-      subDataList.value = data.subDataList
-    }
+
     if (data.formMetadata && data.formMetadata.formConfig) {
       const formConfig = JSON.parse(data.formMetadata.formConfig)
+      userSetSubDataList.value = data.subDataList
+
+      initSubDataList(formConfig)
+
       if (formConfig) {
         return formConfig.controlConfigs.map((i: any) => ({
           ...i.controlConfig,
           fieldName: i.fieldName || formConfig.fieldName,
+          tableName: data.formMetadata.mainTableName,
         }))
       }
     }
@@ -401,8 +463,310 @@ const getNodeStatus = (data: any, approvalHistory: any) => {
   return {}
 }
 
+const userItemMap = ref<{ [key: string]: any[] }>({})
+const setUserItemMap = () => {
+  userItemMap.value = {}
+  const deepNodeData = (data: any) => {
+    if (!data) return
+
+    if (data.userItem) {
+      userItemMap.value[data.nodeId] = data.userItem
+    }
+
+    if (data.childNode) {
+      deepNodeData(data.childNode)
+    }
+  }
+
+  deepNodeData(_processJson.value)
+}
+
+// 使用 ref 和 watchEffect 来确保响应式更新
+const _processJson = ref<any>({})
+
+const updateProcessJson = () => {
+  if (!lowCodeStore.processDetail?.processJson) {
+    console.log('无流程数据')
+
+    return
+  }
+
+  const currentFormData = formData.value
+
+  // 定义内部的路由节点检查函数
+  const checkRouteNode = (data: any[][]): boolean => {
+    return data.some((item: any) => {
+      if (Array.isArray(item)) {
+        return item.every((i: any) => {
+          switch (i.logic) {
+            case LogicOperatorEnum.eq:
+              return currentFormData[i.key] == i.value
+
+            case LogicOperatorEnum.ge:
+              return currentFormData[i.key] >= i.value
+
+            case LogicOperatorEnum.lt:
+              return currentFormData[i.key] < i.value
+
+            case LogicOperatorEnum.le:
+              return currentFormData[i.key] <= i.value
+
+            case LogicOperatorEnum.gt:
+              return currentFormData[i.key] > i.value
+
+            default:
+              break
+          }
+        })
+      }
+      return false
+    })
+  }
+
+  // 生成已选节点的用户对象
+  setUserItemMap()
+
+  const getUserID = (data: any[]) => {
+    if (!Array.isArray(data)) {
+      return []
+    }
+
+    return data
+      .map((item: any) => item.value || item.userId || item.id)
+      .filter((i) => i)
+  }
+
+  const dataToUserItem = (data: any) => {
+    if (!userItemMap.value[data.nodeId]) {
+      if (data.value) {
+        return data.value.map((item: any) => lowCodeStore.userMap[item])
+      }
+      return []
+    }
+
+    if (userItemMap.value[data.nodeId]) {
+      return userItemMap.value[data.nodeId]
+    }
+
+    return []
+  }
+
+  const getValue = (data: any) => {
+    if (userItemMap.value[data.nodeId]) {
+      return getUserID(userItemMap.value[data.nodeId]) || []
+    }
+
+    return data.value || []
+  }
+
+  const processData = cloneDeep(lowCodeStore.processDetail.processJson)
+  const deepData = (data: any, newData: any) => {
+    if (!data) {
+      return
+    }
+    // 直接修改传入对象的属性
+    if (data && data.type != 'route') {
+      Object.assign(newData, {
+        ...data,
+        userItem: dataToUserItem(data),
+        value: getValue(data),
+        childNode: data.childNode ? {} : null,
+      })
+    }
+
+    // 判断是否是条件节点
+    if (data.type == 'route') {
+      // 条件打断标记
+      let flag = false
+
+      data.conditionNodes.forEach((cItem: any) => {
+        if (Array.isArray(cItem.properties.conditions)) {
+          console.log(
+            cItem.properties.conditions,
+            'cItem.properties.conditions'
+          )
+
+          if (checkRouteNode(cItem.properties.conditions)) {
+            // 校验通过
+            flag = true
+            Object.assign(newData, {
+              ...cItem.childNode,
+              route: data,
+              routeNode: cItem,
+              childNode: cItem.childNode.childNode ? {} : null,
+            })
+
+            if (cItem.childNode.childNode) {
+              deepData(cItem.childNode.childNode, cItem.childNode.childNode)
+            }
+          }
+
+          if (!flag && cItem.isdefault) {
+            // 直接修改传入对象的属性
+            Object.assign(newData, {
+              ...cItem.childNode,
+              route: data,
+              routeNode: cItem,
+              childNode: cItem.childNode.childNode ? {} : null,
+            })
+
+            if (cItem.childNode.childNode) {
+              deepData(cItem.childNode.childNode, cItem.childNode.childNode)
+            }
+          }
+        }
+      })
+
+      return newData
+    }
+
+    if (data.childNode && data.childNode.type) {
+      if (data.childNode.type == 'route') {
+        // 条件打断标记
+        let flag = false
+
+        let condition = ''
+        data.childNode.conditionNodes.forEach((cItem: any) => {
+          if (Array.isArray(cItem.properties.conditions)) {
+            let __condition = cItem.properties.conditions
+              .flat()
+              .map((item: any) => {
+                if (item.type == 'select') {
+                  return `${item.label} + ${item.logic} ${item.options.find((option: any) => option.value == item.value)?.label}(${item.value}): ${currentFormData[item.key]}`
+                }
+
+                return `${item.label} + ${item.logic} ${item.value}: ${currentFormData[item.key]}`
+              })
+              .join(' && ')
+
+            if (__condition) {
+              condition = __condition
+            }
+
+            if (
+              checkRouteNode(cItem.properties.conditions) &&
+              cItem.properties.conditions.flat().length
+            ) {
+              // 校验通过
+              flag = true
+              Object.assign(newData, {
+                ...newData,
+                userItem: dataToUserItem(data),
+                value: getValue(data),
+                childNode: {
+                  ...cItem.childNode,
+                  route: data.childNode,
+                  routeNode: cItem,
+                  condition,
+                  childNode:
+                    data.childNode.childNode || cItem.childNode.childNode
+                      ? {}
+                      : null,
+                },
+              })
+
+              let deepNode: any = null
+
+              // 判断条件节点下是否还有节点
+              if (cItem.childNode.childNode) {
+                deepNode = deepData(
+                  cItem.childNode.childNode,
+                  newData.childNode.childNode
+                )
+              }
+
+              if (data.childNode) {
+                // 使用递归回来的数据
+                if (deepNode) {
+                  Object.assign(deepNode, {
+                    ...deepNode,
+                    childNode: {},
+                  })
+                  deepData(data.childNode.childNode, deepNode.childNode)
+                } else {
+                  // 使用直接数据
+                  deepData(
+                    data.childNode.childNode,
+                    newData.childNode.childNode
+                  )
+                }
+              }
+            }
+
+            if (!flag && cItem.isdefault) {
+              console.log(condition, 'isdefault condition')
+
+              // 直接修改传入对象的属性
+              Object.assign(newData, {
+                ...newData,
+                userItem: dataToUserItem(data),
+                value: getValue(data),
+                childNode: {
+                  ...cItem.childNode,
+                  route: data.childNode,
+                  routeNode: cItem,
+                  condition,
+                  childNode:
+                    data.childNode.childNode || cItem.childNode.childNode
+                      ? {}
+                      : null,
+                },
+              })
+
+              if (data.childNode) {
+                deepData(data.childNode.childNode, newData.childNode.childNode)
+              }
+            }
+          }
+        })
+      } else if (data.childNode) {
+        deepData(data.childNode, newData.childNode)
+      }
+    }
+  }
+  _processJson.value = {
+    childNode: {},
+  }
+
+  deepData(processData, _processJson.value.childNode)
+  _processJson.value = _processJson.value.childNode
+
+  // 使用完成后清空用户对象映射
+  userItemMap.value = {}
+  console.log('流程数据更新完成:', _processJson.value)
+}
+
+// 监听表单数据变化，重新计算流程数据
+watch(
+  [() => formData.value, () => lowCodeStore.processDetail?.processJson],
+  () => {
+    updateProcessJson()
+  },
+  {
+    deep: true,
+    immediate: true,
+  }
+)
+
+const currentNodeId = ref<string | number>('')
 const currentNode = computed(() => {
-  console.log(lowCodeStore, 'lowCodeStore')
+  if (currentNodeId.value) {
+    if (!Object.keys(_processJson.value).length) {
+      console.log('数据为空', _processJson.value)
+
+      return []
+    }
+    console.log('数据有值')
+    console.log(_processJson.value, '_processJson.value')
+
+    const result = processToData(_processJson.value, 'permission')
+    const targetNode = result.find(
+      (item: any) => item.nodeId === currentNodeId.value
+    )
+    if (targetNode) {
+      return targetNode.formEditPermPropertiesList
+    }
+  }
 
   return (
     lowCodeStore.processDetail?.processJson?.formEditPermPropertiesList || []
@@ -458,7 +822,40 @@ const getSubmitProcessNodeInfo = (data: any, approvalHistory: any) => {
   return []
 }
 
-const openApprovalDrawer = () => {
+const isUpdateForm = (): boolean => {
+  return editableFields.value.some((item: any) => {
+    return formData.value[item]
+  })
+}
+
+const isUpdateFormData = ref(false)
+const formRef = ref<FormInstance>()
+const openApprovalDrawer = async () => {
+  // 标识是否可以提交审批
+  let flag = true
+
+  if (editableFields.value.length) {
+    // 触发表单校验
+    await formRef.value?.validate((valid: any) => {
+      if (valid) {
+        console.log('表单校验通过')
+      } else {
+        console.log('表单校验失败')
+        flag = false
+      }
+    })
+  }
+
+  if (!flag) {
+    ElMessage.warning('有必填项未填写')
+    return
+  }
+
+  if (editableFields.value.length && isUpdateForm()) {
+    // 更新了表单
+    isUpdateFormData.value = true
+  }
+
   drawerVisible.value = true
   agreeType.value = LowCodeAgreeStatus.APPROVE
   approvalRemark.value = ''
@@ -483,6 +880,14 @@ const transferUser = async () => {
   }
 }
 
+const isShowTitle = (row: any) => {
+  if (row.type == 'title') {
+    return isShowControl(row)
+  }
+
+  return false
+}
+
 const rollbackUser = async () => {
   const res = await lowCodeAPI.rollbackNode({
     nodeId: detailsData.value.nodeId,
@@ -496,6 +901,156 @@ const rollbackUser = async () => {
     })
     emit('refresh')
     drawerVisible.value = false
+  }
+}
+
+const updateFormDataOrApproval = async () => {
+  loadLoading.value = true
+  try {
+    const obj: any = {}
+
+    // 上传文件字段
+    const uploadFileFields =
+      detailsData.value.formConfig
+        ?.filter((item: any) => item.type === 'uploadFile')
+        .map((i: any) => i.fieldName || i.field) || []
+
+    // 使用 for...of 循环来正确处理异步操作
+    for (const key of Object.keys(formData.value)) {
+      if (typeof formData.value[key] === 'object') {
+        // 上传文件
+        if (uploadFileFields.includes(key)) {
+          if (Array.isArray(formData.value[key])) {
+            const files = formData.value[key]
+
+            const reqList = files
+              .filter((i) => i.raw)
+              .map((file: any) => {
+                return uploadFileApi(appStore.systemId, file.raw)
+              })
+            const res = await Promise.all(reqList)
+            if (res.every((item: any) => item.status)) {
+              obj[key] = JSON.stringify([
+                ...res.map((item: any) => item.info),
+                ...files.filter((i) => !i.raw),
+              ])
+            }
+          }
+        } else {
+          if (formData.value[key]) {
+            if (Array.isArray(formData.value[key])) {
+              if (formData.value[key].length) {
+                const filtered = formData.value[key].filter((i) =>
+                  (i as string).trim()
+                )
+                if (filtered.length) {
+                  obj[key] = JSON.stringify(filtered)
+                }
+              }
+            } else {
+              obj[key] = JSON.stringify(formData.value[key])
+            }
+          }
+        }
+      } else {
+        obj[key] = formData.value[key]
+      }
+    }
+
+    const result = processToData(_processJson.value)
+    await updateFormData(
+      {
+        ...obj,
+      },
+
+      result
+    )
+  } catch (error) {
+    console.log('表单保存失败:', error)
+  } finally {
+    loadLoading.value = false
+  }
+}
+
+const addFormData = async (obj: any, processNodeConfig: any) => {
+  const queryData: any = {}
+  if (Object.keys(obj).length > 0) {
+    queryData.mainData = obj
+  }
+  if (Object.keys(subTableData.value).length > 0) {
+    const result: { [key: string]: any[] } = {}
+
+    Object.keys(subTableData.value).forEach((key: any) => {
+      result[key] = subTableData.value[key].map((item: any) => {
+        if (item._id) {
+          delete item._id
+        }
+        return item
+      })
+    })
+
+    queryData.subDataList = result
+  }
+
+  if (processNodeConfig) {
+    queryData.processNodeConfigList = processNodeConfig
+  }
+
+  const res = await lowCodeAPI.insertFormData(
+    lowCodeStore.formDetail?.id || '',
+    queryData
+  )
+  if (res.status) {
+    ElMessage.success('保存成功')
+  }
+}
+
+const updateFormData = async (obj: any, processNodeConfig: any) => {
+  const queryData: any = {}
+  if (Object.keys(obj).length > 0) {
+    queryData.mainData = obj
+  }
+  if (Object.keys(subTableData.value).length > 0) {
+    const result: { [key: string]: any[] } = {}
+
+    Object.keys(subTableData.value).forEach((key: any) => {
+      result[key] = subTableData.value[key].map((item: any) => {
+        if (item._id) {
+          delete item._id
+        }
+        return item
+      })
+    })
+
+    queryData.subDataList = result
+  }
+
+  if (processNodeConfig) {
+    queryData.processNodeConfigList = processNodeConfig
+  }
+
+  const res = await lowCodeAPI.updateFormData(
+    lowCodeStore.formDetail?.id || '',
+    {
+      ...queryData,
+      applyProcessNodeDTO: {
+        nodeId: detailsData.value.nodeId,
+        processStatus: agreeType.value as string,
+        description: approvalRemark.value,
+        approvalRecordId: detailsData.value.id,
+        loginId: userStore.userInfo?.userId || '',
+      },
+    },
+    detailsData.value.nodeId || '',
+    detailsData.value.dataId || ''
+  )
+
+  if (res.status) {
+    ElMessage.success('更新成功')
+    drawerVisible.value = false
+    getApproval({
+      id: currentRow.value.mainData?.id || currentRow.value.id,
+    })
   }
 }
 
@@ -522,6 +1077,17 @@ const handleSubmitApproval = async () => {
     return
   }
 
+  // 触发了更新表单
+  if (
+    isUpdateFormData.value &&
+    agreeType.value === LowCodeAgreeStatus.APPROVE
+  ) {
+    // 更新表单
+    updateFormDataOrApproval()
+    return
+  }
+
+  // 同意 或者 拒绝 agreeType.value
   const res = await lowCodeAPI.processDetailOperate({
     nodeId: detailsData.value.nodeId,
     processStatus: agreeType.value as string,
@@ -531,25 +1097,41 @@ const handleSubmitApproval = async () => {
 
   if (res.status) {
     ElMessage.success('审批成功')
+    drawerVisible.value = false
     getApproval({
       id: currentRow.value.mainData.id || currentRow.value.id,
     })
     emit('refresh')
-    drawerVisible.value = false
   }
 }
 
 const currentApplyNodeId = ref()
 const currentRow = ref()
+const processDetail = ref()
 const getApproval = async (row: any) => {
   currentRow.value = row
+  console.log(props.showType, 'props.showType')
+
   const res = await lowCodeAPI.getProcessDetailByDataIdV2(
     row.mainData?.id || row.id,
-    'row'
+    props.showType == 'h5' ? 'approval' : 'row'
   )
+
+  if (props.showType == 'h5') {
+    processDetail.value = res.info
+    emit('changeFormId', processDetail.value?.obj?.formMetadata?.id)
+    return
+  }
+
   if (res.status) {
+    currentNodeId.value = res.info.designNodeId
     open(res.info)
   }
+}
+
+const h5Open = () => {
+  currentNodeId.value = processDetail.value.designNodeId
+  open(processDetail.value)
 }
 
 const open = (data: any) => {
@@ -572,6 +1154,215 @@ const fromClass = computed(() => {
   return 'form-item-desktop'
 })
 
+const defaultTableMergeCellsMap = ref<any>({})
+
+// 控制项是否显示
+const isShowControl = (row: any) => {
+  const currentItem = currentNode.value.find(
+    (i: any) => i.fieldName === row.fieldName && i.tableName === row.tableName
+  )
+
+  if (currentItem) {
+    // 当前节点类型不等于隐藏，则显示
+    return currentItem.type !== FormOperationPermissionEnum.HIDDEN
+  }
+
+  // 默认显示
+  return true
+}
+
+// 收集当前节点可输入的控件
+const editableFields = computed(() => {
+  return detailsData.value.formConfig
+    .filter((item: any) => {
+      return !FormItemIsDisable(item)
+    })
+    .map((item: any) => {
+      return item.fieldName
+    })
+})
+
+// 生成表单验证规则
+const generateRules = computed(() => {
+  const validationRules: any = {}
+
+  if (!detailsData.value.formConfig) return validationRules
+
+  detailsData.value.formConfig.forEach((item: any) => {
+    if (item.type === 'title') return // 标题不需要验证
+
+    const fieldRules: any[] = []
+
+    // 必填验证
+    if (item.required) {
+      fieldRules.push({
+        required: true,
+        message: item.placeholder || `请输入${item.label}`,
+        trigger: ['blur', 'change'],
+      })
+    }
+
+    // 根据字段类型添加特定验证
+    switch (item.type) {
+      case 'input':
+        // 文本输入框验证
+        if (item.required) {
+          fieldRules.push({
+            min: 1,
+            max: 200,
+            message: '长度在 1 到 200 个字符',
+            trigger: 'blur',
+          })
+        }
+        break
+
+      case 'inputNumber':
+        // 数字输入框验证
+        if (item.required) {
+          fieldRules.push({
+            type: 'number',
+            message: '请输入有效的数字',
+            trigger: 'blur',
+          })
+        }
+        break
+
+      case 'select':
+      case 'radio':
+        // 选择框验证
+        if (item.required) {
+          fieldRules.push({
+            validator: (rule: any, value: any, callback: any) => {
+              if (!value && value !== 0) {
+                callback(new Error(item.placeholder || `请选择${item.label}`))
+              } else {
+                callback()
+              }
+            },
+            trigger: 'change',
+          })
+        }
+        break
+
+      case 'checkbox':
+        // 多选框验证
+        if (item.required) {
+          fieldRules.push({
+            validator: (rule: any, value: any, callback: any) => {
+              if (!value || (Array.isArray(value) && value.length === 0)) {
+                callback(new Error(item.placeholder || `请选择${item.label}`))
+              } else {
+                callback()
+              }
+            },
+            trigger: 'change',
+          })
+        }
+        break
+
+      case 'userSelectSearch':
+        // 用户选择验证
+        if (item.required) {
+          fieldRules[0].message = `请选择${item.label}`
+          fieldRules.push({
+            validator: (rule: any, value: any, callback: any) => {
+              if (!value || (Array.isArray(value) && value.length === 0)) {
+                callback(new Error(`请选择${item.label}`))
+              } else {
+                callback()
+              }
+            },
+            trigger: 'change',
+          })
+        }
+        break
+
+      case 'datePicker':
+        // 日期选择验证
+        if (item.required) {
+          fieldRules.push({
+            validator: (rule: any, value: any, callback: any) => {
+              if (!value) {
+                callback(new Error(item.placeholder || `请选择${item.label}`))
+              } else {
+                callback()
+              }
+            },
+            trigger: 'change',
+          })
+        }
+        break
+
+      case 'timePicker':
+        // 时间选择验证
+        if (item.required) {
+          fieldRules.push({
+            validator: (rule: any, value: any, callback: any) => {
+              if (!value) {
+                callback(new Error(item.placeholder || `请选择${item.label}`))
+              } else {
+                callback()
+              }
+            },
+            trigger: 'change',
+          })
+        }
+        break
+
+      case 'cascader':
+        // 级联选择验证
+        if (item.required) {
+          fieldRules.push({
+            validator: (rule: any, value: any, callback: any) => {
+              if (!value || (Array.isArray(value) && value.length === 0)) {
+                callback(new Error(item.placeholder || `请选择${item.label}`))
+              } else {
+                callback()
+              }
+            },
+            trigger: 'change',
+          })
+        }
+        break
+
+      case 'uploadImage':
+      case 'uploadFile':
+        // 文件上传验证
+        if (item.required) {
+          fieldRules.push({
+            validator: (rule: any, value: any, callback: any) => {
+              if (!value || (Array.isArray(value) && value.length === 0)) {
+                callback(new Error(item.placeholder || `请上传${item.label}`))
+              } else {
+                callback()
+              }
+            },
+            trigger: 'change',
+          })
+        }
+        break
+    }
+
+    // 如果有验证规则，则添加到字段规则中
+    if (fieldRules.length > 0) {
+      validationRules[item.fieldName] = fieldRules
+    }
+  })
+
+  return validationRules
+})
+
+const isShowFormItem = (row: any) => {
+  if (row.type == 'title') {
+    return false
+  }
+  if (row.controlType == 'TABLE') {
+    return false
+  }
+
+  return isShowControl(row)
+}
+
 const loadLoading = ref(false)
 
 const getBase = (item: any) => {
@@ -579,6 +1370,39 @@ const getBase = (item: any) => {
     return lowCodeStore.userNicknameMap
   }
   return {}
+}
+
+const FormItemIsDisable = (row: any) => {
+  if (!detailsData.value.nodeId) {
+    return true
+  }
+
+  const currentItem = currentNode.value.find(
+    (i: any) =>
+      i.fieldName === (row.fieldName || row.field) &&
+      i.tableName === row.tableName
+  )
+
+  if (currentItem) {
+    return currentItem.type == FormOperationPermissionEnum.READONLY
+  }
+  return false
+}
+
+const isShowTable = (row: any) => {
+  if (row.controlType == 'TABLE') {
+    const result = row.tableConfig.controls.some((item: any) => {
+      return isShowControl({ ...item, tableName: row.tableConfig.tableName })
+    })
+    return result
+  }
+
+  return false
+}
+
+const subTableData = ref<any>({})
+const handleChangeTableData = (data: any) => {
+  subTableData.value[data.tableName] = data.tableData
 }
 
 const getClass = (component: any) => {
@@ -622,6 +1446,7 @@ const getOptions = (item: any) => {
 
 defineExpose({
   open,
+  h5Open,
   getApproval,
 })
 </script>

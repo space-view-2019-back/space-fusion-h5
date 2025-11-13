@@ -34,6 +34,29 @@
       class="data-base-file-list-table"
       @cell-dblclick="handleCellDblClick"
     >
+      <vxe-column type="checkbox" width="50">
+        <template #checkbox="data">
+          <div
+            class="checkbox-row flex items-center justify-center text-center"
+            @click.stop="() => {}"
+            @dblclick.stop="() => {}"
+          >
+            <Checkbox
+              v-if="data.row.type == 'folder'"
+              :value="false"
+              class="w-full text-center"
+              :disabled="data.row.type === 'folder'"
+            />
+            <Checkbox
+              v-else
+              v-model="data.checked"
+              class="w-full text-center"
+              @click="toggleCheckboxEvent(data.row)"
+            />
+          </div>
+        </template>
+      </vxe-column>
+
       <vxe-column
         field="name"
         title="名称"
@@ -157,6 +180,7 @@
           {{ formatDate(row.updateTime) }}
         </template>
       </vxe-column>
+
       <vxe-column field="updateUserId" title="更新用户" width="150">
         <template #default="{ row }">
           <div class="flex items-center justify-center" v-if="row.id">
@@ -275,15 +299,7 @@
 </template>
 
 <script setup lang="ts">
-import {
-  Back,
-  Folder,
-  FolderAdd,
-  FolderOpened,
-  Upload,
-  UploadFilled,
-} from '@element-plus/icons-vue'
-import { View } from '@element-plus/icons-vue'
+import { Back, View } from '@element-plus/icons-vue'
 import {
   parseRegDatasetFile,
   stopBatchParseRegDatasetFile,
@@ -291,6 +307,7 @@ import {
 } from '@oa/api/reg-dataset'
 import {
   createFolderApi,
+  deleteFilesApi,
   getFolderTreeApi,
   renameFolderApi,
 } from '@oa/api/reg-dataset/folderFiler'
@@ -318,12 +335,12 @@ import { ElMessage, ElMessageBox, rowProps } from 'element-plus'
 import { SvgIcon } from '@monorepo/svgIcon'
 import {
   Button,
+  Checkbox,
   ConfirmDialog,
   EditableText,
   FormLabel,
   Input,
   Pagination,
-  Switch,
   Tag,
 } from '@monorepo/ui'
 
@@ -373,6 +390,13 @@ const emit = defineEmits<{
 
 // 模拟数据
 const Data = ref<FolderItem[]>([])
+
+const toggleCheckboxEvent = (row: any) => {
+  const $table = fileTable.value
+  if ($table) {
+    $table.toggleCheckboxRow(row)
+  }
+}
 
 let timer: any
 // 加载当前目录内容
@@ -438,8 +462,32 @@ const loadCurrentDirectory = async (repeatRequest?: boolean) => {
   }
 }
 
+const batchDeleteFiles = () => {
+  const selectedRows = fileTable.value
+    .getCheckboxRecords()
+    .filter((row: any) => row.type === 'file')
+  if (selectedRows.length === 0) {
+    ElMessage.info('请选择要删除的文件')
+    return
+  }
+  deleteFilesApi({
+    fileIds: selectedRows.map((row: any) => row.fileOutId),
+    datasetOutId: props.dataBase.datasetOutId,
+  }).then(() => {
+    ElMessage.success('删除成功')
+    loadCurrentDirectory()
+  })
+}
+
+onMounted(() => {
+  eventbus.$on('batchDeleteFiles', () => {
+    batchDeleteFiles()
+  })
+})
+
 onBeforeUnmount(() => {
   clearTimeout(timer)
+  eventbus.$off('batchDeleteFiles')
 })
 
 // 根据ID查找文件夹
@@ -893,6 +941,17 @@ onBeforeUnmount(() => {
 
 :deep(.vxe-table) {
   background-color: transparent !important;
+
+  .checkbox-row {
+    .el-checkbox {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .el-checkbox__label {
+      display: none;
+    }
+  }
 
   .vxe-header--row {
     background-color: transparent !important;

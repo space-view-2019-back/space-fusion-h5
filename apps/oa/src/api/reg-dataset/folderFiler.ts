@@ -44,3 +44,14 @@ export const deleteFolderApi = (data: {
     {}
   )
 }
+
+// 批量删除文档
+export const deleteFilesApi = (data: {
+  fileIds: string[]
+  datasetOutId: string
+}) => {
+  return request.postJson(
+    `/space-cloud-office-platform/ragDatasetFile/batchDelete?datasetOutId=${data.datasetOutId}`,
+    data.fileIds
+  )
+}

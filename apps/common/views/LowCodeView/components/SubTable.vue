@@ -23,6 +23,32 @@
         <div v-else>{{ $rowIndex + 1 }}</div>
       </template>
 
+      <template #blankFill="{ row, column }">
+        <div>
+          <BlankFillInput
+            v-if="isTemplate(row, column)"
+            v-model="row[column.field]"
+            :template="row.templateMap[column.field].value"
+            placeholder="请输入"
+            :disabled="FormItemIsDisable(column)"
+            v-bind="column.params.props"
+          />
+
+          <Input
+            v-model="row[column.field]"
+            placeholder="请输入"
+            :disabled="FormItemIsDisable(column)"
+            v-bind="{
+              autosize: { minRows: 1, maxRows: 12 },
+              type: 'textarea',
+              dataType: 'custom',
+            }"
+            v-else-if="!appStore.isMobile"
+            @change="handleInputChange(row, column)"
+          />
+        </div>
+      </template>
+
       <template #input="{ row, column }">
         <div>
           <BlankFillInput
@@ -245,10 +271,12 @@ const props = defineProps<{
   config: any
   subDataList: any
   disabled?: boolean
-  showType?: 'add' | 'edit' | 'view' | 'create'
+  showType?: 'add' | 'edit' | 'create' // edit 审批详情页
   height?: number
   mergeCells?: any[]
   currentNode?: any[]
+  nodeId?: string
+  userSetSubDataList?: any // 详情页面中回显的数据
 }>()
 
 const lowCodeStore = useLowCode()
@@ -326,6 +354,8 @@ const emits = defineEmits<{
 }>()
 
 const sendMsg = () => {
+  console.log('发送事件')
+
   emits('changeTableData', {
     tableName: props.config.tableConfig.tableName,
     tableData: tableData.value.map((item: any) => {
@@ -351,6 +381,7 @@ watch(
       }
 
       if (props.showType == 'add') {
+        console.log(props.subDataList, 'props.subDataList')
         const data = props.subDataList[props.config.tableConfig.tableName] || [
           cloneDeep(baseData.value) || {},
         ]
@@ -374,7 +405,30 @@ watch(
       }
 
       if (props.showType == 'edit') {
-        //  编辑后回显逻辑
+        const data = props.subDataList[props.config.tableConfig.tableName] || [
+          cloneDeep(baseData.value) || {},
+        ]
+
+        console.log(props.subDataList, 'props.subDataList')
+
+        // if (Array.isArray(data)) {
+        //   tableData.value = data.map((item) => {
+        //     const newObj: { [key: string]: any } = {}
+        //     Object.keys(item).forEach((key) => {
+        //       if (
+        //         key != 'templateMap' &&
+        //         parseBlankTemplate(item[key]).isValid
+        //       ) {
+        //         newObj[key] = ''
+        //       } else {
+        //         newObj[key] = item[key]
+        //       }
+        //     })
+        //     return newObj
+        //   })
+        // }
+        // debugger
+        // //  编辑后回显逻辑
         tableData.value = props.subDataList[
           props.config.tableConfig.tableName
         ] || [cloneDeep(baseData.value) || {}]
@@ -406,6 +460,14 @@ watch(
 )
 
 const FormItemIsDisable = (row: any) => {
+  if (props.showType == 'create') {
+    return false
+  }
+
+  if (!props.nodeId && props.showType == 'edit') {
+    return true
+  }
+
   if (!props.currentNode) {
     return false
   }
@@ -422,6 +484,40 @@ const FormItemIsDisable = (row: any) => {
   }
 
   return false
+}
+
+// 控制项是否显示
+const isShowControl = (column: any) => {
+  console.log(column, 'column')
+
+  let row: any = {}
+  if (props.showType == 'edit') {
+    row = column.params.props
+  }
+
+  if (props.showType == 'add') {
+    row = column.params
+  }
+
+  // 编辑状态下没有节点则默认展示
+  if (!props.currentNode && props.showType == 'edit') {
+    return true
+  }
+
+  // 新增状态下也有节点 - 发起人节点
+  if (props.currentNode) {
+    const currentItem = props.currentNode.find(
+      (i: any) => i.fieldName === row.fieldName && i.tableName === row.tableName
+    )
+
+    if (currentItem) {
+      // 当前节点类型不等于隐藏，则显示
+      return currentItem.type !== FormOperationPermissionEnum.HIDDEN
+    }
+  }
+
+  // 默认显示
+  return true
 }
 
 const fromClass = computed(() => {
@@ -482,8 +578,6 @@ const getMinWidth = (controlConfig: any) => {
 
 // 根据 controls 生成表格列配置
 const tableColumns = computed(() => {
-  console.log(props.config.tableConfig, 'props.config.tableConfig')
-
   const columns = [
     {
       field: '_seq',
@@ -508,7 +602,8 @@ const tableColumns = computed(() => {
           tableName: props.config.tableConfig.tableName,
         },
         slots: { default: control.controlConfig.type }, // 使用 slots 属性指定插槽名称
-      })),
+      }))
+      .filter((control: any) => isShowControl(control)),
     {
       field: 'operate',
       title: '操作',
@@ -683,6 +778,7 @@ const handleInputChange = (row: any, column: any) => {
   }
 
   const isTemplate = parseBlankTemplate(row[column.field])
+
   if (row.templateMap) {
     row.templateMap[column.field] = {
       value: row[column.field],
