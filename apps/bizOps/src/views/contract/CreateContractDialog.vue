@@ -1,7 +1,7 @@
 <template>
   <Dialog
     v-model:visible="dialogFormVisible"
-    width="1200"
+    width="1500"
     :title="getTitle"
     :close-on-click-modal="false"
     destroy-on-close
@@ -13,7 +13,6 @@
         :rules="rules"
         :label-width="130"
         label-position="left"
-        :disabled="mode === 'view'"
       >
         <div class="form-section">
           <h3>基本信息</h3>
@@ -54,17 +53,17 @@
           </div>
 
           <div class="form-row">
-            <div class="form-col" ref="projectNameFormItem">
+            <div class="form-col">
               <FormItem label="所属项目" prop="projectId">
                 <SelectV2
-                  v-model="form.projectId"
+                  :model-value="form.projectId"
                   placeholder="请选择项目"
                   clearable
                   filterable
+                  multiple
                   style="width: 100%"
                   :options="projectList"
-                  @change="handleProjectNameChange"
-                  @remove-tag="handleProjectNameChange"
+                  disabled
                 />
               </FormItem>
             </div>
@@ -111,17 +110,13 @@
 
           <div class="form-row">
             <div class="form-col">
-              <FormItem label="税率" prop="taxRate">
-                <InputNumber
-                  v-model="form.taxRate"
-                  :min="0"
-                  :max="100"
-                  :precision="0"
+              <FormItem label="合同税率" prop="taxRate">
+                <Input
+                  :model-value="form.taxRate"
                   style="width: 100%"
-                  placeholder="请输入税率(%)"
-                >
-                  <template #suffix>%</template>
-                </InputNumber>
+                  placeholder="自动计算"
+                  disabled
+                />
               </FormItem>
             </div>
             <div class="form-col">
@@ -156,14 +151,14 @@
             <div class="form-col">
               <CustomFormItem
                 v-model="form.contractHandlerId"
-                showType="dialog"
+                showType="search"
                 form-type="userSelectSearch"
                 label="合同经办人"
-                label-width="110px"
+                label-width="130px"
+                inputFullWidth
                 userDialogTitle="合同经办人"
                 required
                 prop="contractHandlerId"
-                class="contractHandlerId-form-item"
                 :options="userStore.userList"
                 :userNicknameMap="userStore.idNicknameMap"
                 @update:model-value="handleContractHandlerIdUpdate"
@@ -171,16 +166,6 @@
             </div>
           </div>
 
-          <FormItem label="合同标的" prop="contractSubject">
-            <Input
-              v-model="form.contractSubject"
-              type="textarea"
-              :rows="3"
-              maxlength="500"
-              show-word-limit
-              placeholder="请输入合同标的描述"
-            />
-          </FormItem>
           <FormItem
             label="是否读取科研生成计划"
             prop="systemNode"
@@ -190,125 +175,342 @@
               v-model="form.systemNode"
               :active-value="true"
               :inactive-value="false"
+              :disabled="mode === 'edit'"
               @change="handleIsReadScientificPlanChange"
             />
           </FormItem>
         </div>
-        <!-- 合同节点表格 -->
+        <!-- 合同标的列表 -->
         <div class="form-section">
-          <div class="section-header">
-            <h3>合同节点</h3>
-            <Button type="primary" @click="addContractNode">添加节点</Button>
-          </div>
-
-          <vxe-table
-            min-height="48px"
-            border
-            show-overflow
-            :edit-config="editConfig"
-            :data="form.contractNodes"
-            :key="form.systemNode ? 'systemNode' : 'noSystemNode'"
-            align="center"
+          <div
+            v-for="(subject, subjectIndex) in form.subjectList"
+            :key="subjectIndex"
+            class="contract-subject-item"
           >
-            <vxe-column type="seq" width="70" />
-            <vxe-column field="nodeId" v-if="form.systemNode">
-              <template #header>
-                <span class="mr-2 text-(--error-color)">*</span>
-                <span>节点选择</span>
-              </template>
-              <template #default="{ row }">
-                <SelectV2
-                  v-model="row.nodeId"
-                  placeholder="请选择节点"
-                  clearable
-                  filterable
-                  style="width: 100%"
-                  :options="planCascader"
-                  :teleported="true"
-                  :popper-options="{ strategy: 'fixed' }"
-                  @change="handlePlanChange($event, row)"
+            <div class="subject-header">
+              <h4 class="!text-(--primary-color)">
+                合同标的 {{ subjectIndex + 1 }}
+              </h4>
+              <Button
+                type="danger"
+                @click="removeContractSubject(subjectIndex)"
+                link
+                :disabled="form.subjectList.length <= 1"
+              >
+                <svg-icon
+                  icon-class="remove"
+                  size="22"
+                  color="var(--error-color)"
                 />
-              </template>
-            </vxe-column>
-            <vxe-column field="nodeName">
-              <template #header>
-                <span class="mr-2 text-(--error-color)">*</span>
-                <span>节点名称</span>
-              </template>
-              <template #default="{ row }">
-                <Input
-                  v-model="row.nodeName"
-                  placeholder="请输入节点名称"
-                  clearable
-                  maxlength="100"
-                />
-              </template>
-            </vxe-column>
-            <vxe-column field="plannedDate">
-              <template #header>
-                <span class="mr-2 text-(--error-color)">*</span>
-                <span>计划时间</span>
-              </template>
-              <template #default="{ row }">
-                <DatePicker
-                  v-model="row.plannedDate"
-                  type="date"
-                  placeholder="请选择计划时间"
-                  format="YYYY-MM-DD"
-                  value-format="YYYY-MM-DD"
-                  style="width: 100%"
-                />
-              </template>
-            </vxe-column>
-            <vxe-column field="nodeAmountIncludingTax">
-              <template #header>
-                <span class="mr-2 text-(--error-color)">*</span>
-                <span>节点含税金额（万）</span>
-              </template>
-              <template #default="{ row }">
-                <InputNumber
-                  v-model="row.nodeAmountIncludingTax"
-                  :min="0"
-                  :precision="6"
-                  style="width: 100%"
-                  placeholder="请输入节点含税金额"
-                />
-              </template>
-            </vxe-column>
-            <vxe-column field="actualCompletionDate" title="实际完成日期">
-              <template #default="{ row }">
-                <DatePicker
-                  v-model="row.actualCompletionDate"
-                  type="date"
-                  placeholder="请选择实际完成日期"
-                  format="YYYY-MM-DD"
-                  value-format="YYYY-MM-DD"
-                  style="width: 100%"
-                />
-              </template>
-            </vxe-column>
-            <vxe-column title="操作" width="120">
-              <template #default="{ rowIndex }">
-                <Button
-                  type="danger"
-                  @click="removeContractNode(rowIndex)"
-                  link
-                  :disabled="form.contractNodes.length <= 1"
+              </Button>
+            </div>
+
+            <div class="subject-form">
+              <div class="form-row">
+                <div class="form-col">
+                  <FormItem
+                    :label="`合同标的描述`"
+                    :prop="`subjectList.${subjectIndex}.subjectContent`"
+                    :rules="[
+                      {
+                        required: true,
+                        validator: (_: any, value: any, callback: any) => {
+                          if (!value || value.trim() === '') {
+                            callback(new Error('合同标的描述不能为空'))
+                          } else if (value.length > 100) {
+                            callback(
+                              new Error('合同标的描述长度应为1~100个字符')
+                            )
+                          } else {
+                            callback()
+                          }
+                        },
+                        trigger: ['blur', 'change'],
+                      },
+                    ]"
+                  >
+                    <Input
+                      v-model="subject.subjectContent"
+                      type="textarea"
+                      :rows="1"
+                      maxlength="100"
+                      show-word-limit
+                      placeholder="请输入合同标的描述"
+                    />
+                  </FormItem>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-col">
+                  <FormItem
+                    :label="`合同标的数量`"
+                    :prop="`subjectList.${subjectIndex}.quantity`"
+                    :rules="[
+                      {
+                        required: true,
+                        validator: (_: any, value: any, callback: any) => {
+                          if (!value || value <= 0) {
+                            callback(new Error('合同标的数量必须大于0'))
+                          } else {
+                            callback()
+                          }
+                        },
+                        trigger: ['blur', 'change'],
+                      },
+                    ]"
+                  >
+                    <InputNumber
+                      v-model="subject.quantity"
+                      :min="0"
+                      style="width: 100%"
+                      placeholder="请输入合同标的数量"
+                    />
+                  </FormItem>
+                </div>
+                <div class="form-col">
+                  <FormItem
+                    :label="`合同标的税率(%)`"
+                    :prop="`subjectList.${subjectIndex}.taxRate`"
+                    :rules="[
+                      {
+                        required: true,
+                        validator: (_: any, value: any, callback: any) => {
+                          if (!value || value <= 0) {
+                            callback(new Error('合同标的税率必须大于0'))
+                          } else {
+                            callback()
+                          }
+                        },
+                        trigger: ['blur', 'change'],
+                      },
+                    ]"
+                  >
+                    <InputNumber
+                      v-model="subject.taxRate"
+                      :min="0"
+                      :max="100"
+                      :precision="2"
+                      style="width: 100%"
+                      placeholder="请输入税率"
+                    />
+                  </FormItem>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-col">
+                  <FormItem
+                    :label="`所属项目`"
+                    :prop="`subjectList.${subjectIndex}.projectId`"
+                    :rules="[
+                      {
+                        required: true,
+                        message: '请选择所属项目',
+                        trigger: ['blur', 'change'],
+                      },
+                    ]"
+                  >
+                    <SelectV2
+                      v-model="subject.projectId"
+                      placeholder="请选择项目"
+                      clearable
+                      filterable
+                      style="width: 100%"
+                      :options="projectList"
+                      @change="handleSubjectProjectChange($event, subjectIndex)"
+                    />
+                  </FormItem>
+                </div>
+                <div class="form-col">
+                  <FormItem
+                    label="含税单价(万)"
+                    :prop="`subjectList.${subjectIndex}.taxAmount`"
+                    :rules="[
+                      {
+                        required: true,
+                        validator: (_: any, value: any, callback: any) => {
+                          if (value <= 0.000001) {
+                            callback(
+                              new Error('合同标的含税单价必须大于0.000001')
+                            )
+                          } else {
+                            callback()
+                          }
+                        },
+                        trigger: ['blur', 'change'],
+                      },
+                    ]"
+                  >
+                    <InputNumber
+                      v-model="subject.taxAmount"
+                      :min="0"
+                      :precision="6"
+                      style="width: 100%"
+                      placeholder="请输入含税单价"
+                    />
+                  </FormItem>
+                </div>
+              </div>
+
+              <!-- 合同节点表格 -->
+              <div class="subject-nodes">
+                <div class="section-header">
+                  <h4>合同节点</h4>
+                  <Button
+                    type="info"
+                    plain
+                    @click="addContractNode(subjectIndex)"
+                  >
+                    添加节点
+                  </Button>
+                </div>
+
+                <vxe-table
+                  min-height="48px"
+                  border
+                  show-overflow
+                  :edit-config="editConfig"
+                  :data="subject.subjectNodeList"
+                  :key="`${subjectIndex}-${form.systemNode ? 'systemNode' : 'noSystemNode'}`"
+                  align="center"
                 >
-                  <svg-icon
-                    icon-class="remove"
-                    size="22"
-                    color="var(--error-color)"
-                  />
-                </Button>
-              </template>
-            </vxe-column>
-          </vxe-table>
+                  <vxe-column type="seq" width="70" />
+                  <vxe-column field="nodeId" v-if="form.systemNode">
+                    <template #header>
+                      <span class="mr-2 text-(--error-color)">*</span>
+                      <span>节点选择</span>
+                    </template>
+                    <template #default="{ row }">
+                      <SelectV2
+                        v-model="row.nodeId"
+                        placeholder="请选择节点"
+                        clearable
+                        filterable
+                        style="width: 100%"
+                        :options="getPlanCascaderForSubject(subject.projectId)"
+                        :teleported="true"
+                        :popper-options="{ strategy: 'fixed' }"
+                        @change="
+                          handlePlanChange($event, row, subject.projectId)
+                        "
+                      />
+                    </template>
+                  </vxe-column>
+                  <vxe-column field="nodeName">
+                    <template #header>
+                      <span class="mr-2 text-(--error-color)">*</span>
+                      <span>节点名称</span>
+                    </template>
+                    <template #default="{ row }">
+                      <Input
+                        v-model="row.nodeName"
+                        placeholder="请输入节点名称"
+                        clearable
+                        maxlength="100"
+                      />
+                    </template>
+                  </vxe-column>
+                  <vxe-column field="plannedDate">
+                    <template #header>
+                      <span class="mr-2 text-(--error-color)">*</span>
+                      <span>计划时间</span>
+                    </template>
+                    <template #default="{ row }">
+                      <DatePicker
+                        v-model="row.plannedDate"
+                        type="date"
+                        placeholder="请选择计划时间"
+                        format="YYYY-MM-DD"
+                        value-format="YYYY-MM-DD"
+                        style="width: 100%"
+                      />
+                    </template>
+                  </vxe-column>
+                  <vxe-column field="taxNodeAmount">
+                    <template #header>
+                      <span class="mr-2 text-(--error-color)">*</span>
+                      <span>节点含税金额（万）</span>
+                    </template>
+                    <template #default="{ row }">
+                      <InputNumber
+                        v-model="row.taxNodeAmount"
+                        :min="0"
+                        :precision="6"
+                        style="width: 100%"
+                        placeholder="请输入节点含税金额"
+                      />
+                    </template>
+                  </vxe-column>
+                  <vxe-column field="actualCompletionDate" title="实际完成日期">
+                    <template #default="{ row }">
+                      <DatePicker
+                        v-model="row.actualCompletionDate"
+                        type="date"
+                        placeholder="请选择实际完成日期"
+                        format="YYYY-MM-DD"
+                        value-format="YYYY-MM-DD"
+                        style="width: 100%"
+                      />
+                    </template>
+                  </vxe-column>
+                  <vxe-column field="confirmUserId">
+                    <template #header>
+                      <span class="mr-2 text-(--error-color)">*</span>
+                      <span>合同节点确认人</span>
+                    </template>
+                    <template #default="{ row, rowIndex }">
+                      <CustomFormItem
+                        :key="`${subjectIndex}-${rowIndex}-${row.confirmUserId}`"
+                        v-model="row.confirmUserId"
+                        form-type="userSelectSearch"
+                        showType="search"
+                        label=""
+                        label-width="0"
+                        inputFullWidth
+                        userDialogTitle="合同节点确认人"
+                        prop="confirmUserId"
+                        class="confirmUserId-form-item"
+                        :options="userStore.userList"
+                        :userNicknameMap="userStore.idNicknameMap"
+                      />
+                    </template>
+                  </vxe-column>
+                  <vxe-column title="操作" width="120">
+                    <template #default="{ rowIndex }">
+                      <Button
+                        type="danger"
+                        @click="removeContractNode(subjectIndex, rowIndex)"
+                        link
+                        :disabled="subject.subjectNodeList.length <= 1"
+                      >
+                        <svg-icon
+                          icon-class="remove"
+                          size="22"
+                          color="var(--error-color)"
+                        />
+                      </Button>
+                    </template>
+                  </vxe-column>
+                </vxe-table>
+              </div>
+            </div>
+          </div>
+          <div class="flex w-full justify-end px-4">
+            <Button
+              :icon="Plus"
+              type="primary"
+              plain
+              @click="addContractSubject"
+            >
+              添加合同标的
+            </Button>
+          </div>
         </div>
       </Form>
     </div>
 
-    <template #footer v-if="mode !== 'view'">
+    <template #footer>
       <Button
         @click="dialogFormVisible = false"
         type="primary"
@@ -325,16 +527,12 @@
         {{ mode === 'create' ? '创建' : '保存' }}
       </Button>
     </template>
-
-    <template #footer v-else>
-      <Button @click="dialogFormVisible = false" type="primary">关闭</Button>
-    </template>
   </Dialog>
 </template>
 
 <script lang="ts" setup>
 import { useUserStore } from '@common/store'
-import { Delete } from '@element-plus/icons-vue'
+import { Delete, Plus } from '@element-plus/icons-vue'
 import { cloneDeep } from 'lodash-es'
 import { VxeTablePropTypes } from 'vxe-table'
 
@@ -352,6 +550,7 @@ import { ElMessage, FormInstance, FormRules } from 'element-plus'
 
 import {
   Button,
+  Cascader,
   CustomFormItem,
   DatePicker,
   Dialog,
@@ -369,6 +568,7 @@ import {
   ContractFormData,
   ContractNatureEnum,
   ContractNode,
+  ContractSubject,
   ContractUpdateRequest,
   createContractApi,
   updateContractApi,
@@ -377,7 +577,7 @@ import { contractPlanListApi, VueSelectVO } from '@/api/model'
 import { getPlanSelectApi } from '@/api/project'
 import eventbus from '@/utils/eventbus'
 
-const mode = ref<'create' | 'edit' | 'view'>('create')
+const mode = ref<'create' | 'edit'>('create')
 
 const userStore = useUserStore()
 
@@ -387,18 +587,13 @@ const getTitle = computed(() => {
       return '创建合同'
     case 'edit':
       return '编辑合同'
-    case 'view':
-      return '查看合同'
     default:
       return '合同'
   }
 })
 
-const allowCreateProjectList = ref<any[]>([])
-
 const dialogFormVisible = ref(false)
 const ruleFormRef = ref<FormInstance>()
-const projectNameFormItem = ref<HTMLElement>()
 const rules = reactive<FormRules>({
   contractName: [
     {
@@ -436,25 +631,6 @@ const rules = reactive<FormRules>({
       trigger: ['blur', 'change'],
     },
   ],
-  taxRate: [
-    {
-      required: true,
-      message: '请输入税率',
-      trigger: ['blur', 'change'],
-    },
-  ],
-  contractSubject: [
-    {
-      required: true,
-      message: '请输入合同标的',
-      trigger: ['blur', 'change'],
-    },
-    {
-      max: 500,
-      message: '合同标的不能超过500个字符',
-      trigger: ['blur', 'change'],
-    },
-  ],
   contractNature: [
     {
       required: true,
@@ -471,7 +647,7 @@ const rules = reactive<FormRules>({
   ],
   procurementMethod: [
     {
-      required: true,
+      required: false,
       message: '请输入采购方式',
       trigger: ['blur', 'change'],
     },
@@ -481,17 +657,19 @@ const rules = reactive<FormRules>({
       trigger: ['blur', 'change'],
     },
   ],
-  projectId: [
-    {
-      required: true,
-      message: '请选择/填写项目名称',
-      trigger: ['blur', 'change'],
-    },
-  ],
   contractHandlerId: [
     {
       required: true,
       message: '请选择合同经办人',
+      trigger: ['blur', 'change'],
+    },
+  ],
+  subjectList: [
+    {
+      type: 'array',
+      required: true,
+      min: 1,
+      message: '请至少添加一个合同标的',
       trigger: ['blur', 'change'],
     },
   ],
@@ -511,15 +689,14 @@ const baseForm: ContractFormData = {
   counterpartyUnit: '',
   totalAmountIncludingTax: 0,
   totalAmountExcludingTax: 0,
-  taxRate: 0,
-  contractSubject: '',
+  subjectList: [],
   contractNature: ContractNatureEnum.RECEIVABLE,
   signingDate: '',
   procurementMethod: '',
-  projectId: '',
+  projectId: [],
   contractHandlerId: '',
-  contractNodes: [],
   systemNode: false,
+  taxRate: '',
 }
 
 const procurementMethodOptions = ref([
@@ -563,27 +740,72 @@ const procurementMethodOptions = ref([
 
 const form = ref<ContractFormData>(cloneDeep(baseForm))
 
+// 存储每个项目对应的计划级联数据
+const projectPlanCascaderMap = ref<Record<string, any[]>>({})
+
 /**
- * 监听合同节点变化，自动计算总含税金额
+ * 监听合同标的列表变化，自动计算总含税金额和所属项目
  */
 watch(
-  () => form.value.contractNodes,
-  (nodes) => {
-    const total = nodes.reduce((sum, node) => {
-      return sum + (node.nodeAmountIncludingTax || 0)
-    }, 0)
+  () => form.value.subjectList,
+  (subjects) => {
+    // 计算总含税金额（所有合同标的的所有节点的金额总和）
+    let total = 0
+    subjects.forEach((subject) => {
+      if (subject.subjectNodeList) {
+        subject.subjectNodeList.forEach((node) => {
+          total += node.taxNodeAmount || 0
+        })
+      }
+    })
     form.value.totalAmountIncludingTax = Number(total.toFixed(6))
+
+    // 计算所属项目（所有合同标的的项目并集）
+    const projectIds = new Set<string>()
+    subjects.forEach((subject) => {
+      if (subject.projectId) {
+        projectIds.add(subject.projectId)
+      }
+    })
+    form.value.projectId = Array.from(projectIds)
+
+    // 计算税率显示值（所有合同标的的税率，用分号隔开，如果都一样则只显示一个）
+    const taxRates: number[] = []
+    subjects.forEach((subject) => {
+      if (subject.taxRate !== null && subject.taxRate !== undefined) {
+        taxRates.push(subject.taxRate)
+      }
+    })
+    if (taxRates.length === 0) {
+      form.value.taxRate = ''
+    } else if ([...new Set(taxRates)].length === 1) {
+      // 所有税率都一样，只显示一个
+      const rate = taxRates[0]
+      // 如果是整数，显示整数；否则保留小数
+      form.value.taxRate =
+        rate % 1 === 0 ? rate.toString() + '%' : rate.toFixed(2) + '%'
+    } else {
+      form.value.taxRate = taxRates
+        .map((rate) => rate.toString() + '%')
+        .join('; ')
+    }
+
+    // 计算总未税金额（每个节点根据其所属合同标的的税率计算）
+    let totalExcludingTax = 0
+    subjects.forEach((subject) => {
+      if (subject.subjectNodeList) {
+        const taxRate = subject.taxRate || 0
+        subject.subjectNodeList.forEach((node) => {
+          const amount = node.taxNodeAmount || 0
+          // 根据税率计算未税金额
+          const excludingTax = amount / (1 + taxRate / 100)
+          totalExcludingTax += excludingTax
+        })
+      }
+    })
+    form.value.totalAmountExcludingTax = Number(totalExcludingTax.toFixed(6))
   },
   { deep: true }
-)
-
-watch(
-  [() => form.value.taxRate, () => form.value.totalAmountIncludingTax],
-  ([taxRate, totalAmountIncludingTax]) => {
-    form.value.totalAmountExcludingTax = Number(
-      (totalAmountIncludingTax / (1 + taxRate / 100)).toFixed(6)
-    )
-  }
 )
 
 const handleContractHandlerIdUpdate = () => {
@@ -593,124 +815,164 @@ const handleContractHandlerIdUpdate = () => {
   }, 100)
 }
 
+/**
+ * 读取科研生产计划变化时，所属项目的options发生了变化，所以之前的选择要置空
+ */
 const handleIsReadScientificPlanChange = async () => {
-  form.value.projectId = ''
-  form.value.contractNodes = []
-  addContractNode()
-  await getProjectList()
-
-  // 触发"所属项目"字段的抖动动画
-  if (projectNameFormItem.value) {
-    projectNameFormItem.value.classList.add(
-      'animate__animated',
-      'animate__shakeX'
-    )
-
-    // 动画结束后移除类，以便下次可以再次触发
-    const handleAnimationEnd = () => {
-      projectNameFormItem.value?.classList.remove(
-        'animate__animated',
-        'animate__shakeX'
-      )
-      projectNameFormItem.value?.removeEventListener(
-        'animationend',
-        handleAnimationEnd
-      )
+  form.value.projectId = []
+  form.value.subjectList.forEach((subject) => {
+    subject.projectId = ''
+    // 如果读取科研生产计划为否，怎删除nodeId字段
+    if (!form.value.systemNode) {
+      subject.subjectNodeList.forEach((node) => {
+        delete node.nodeId
+      })
     }
-    projectNameFormItem.value.addEventListener(
-      'animationend',
-      handleAnimationEnd
-    )
-  }
-
-  ruleFormRef.value?.validateField('projectId')
+  })
+  await getProjectList()
+  // 清空项目计划级联数据
+  projectPlanCascaderMap.value = {}
 }
 
-const planCascader = ref<any[]>([])
-const handleProjectNameChange = async () => {
-  if (!form.value.projectId) {
-    planCascader.value = []
-    updateNodeId()
+/**
+ * 获取指定项目的计划级联数据
+ */
+const getPlanCascaderForSubject = (projectId: string) => {
+  if (!projectId) return []
+  if (projectPlanCascaderMap.value[projectId]) {
+    return projectPlanCascaderMap.value[projectId]
+  }
+  return []
+}
+
+/**
+ * 加载项目对应的计划数据
+ */
+const loadProjectPlan = async (projectId: string) => {
+  if (!projectId || projectPlanCascaderMap.value[projectId]) {
     return
   }
-  const modelIds = [form.value.projectId] as string[]
-  const { status, info } = await contractPlanListApi('CONTRACT', modelIds)
-  if (status && info) {
-    const children = info[form.value.projectId]
-    if (!children || children.length === 0) {
-      planCascader.value = []
-      updateNodeId()
-      return
-    }
-    planCascader.value = children.map((e: any) => ({
+  const { status, info } = await contractPlanListApi('CONTRACT', [projectId])
+  if (status && info && info[projectId]) {
+    const children = info[projectId]
+    projectPlanCascaderMap.value[projectId] = children.map((e: any) => ({
       label: e.planContent,
       value: e.id,
       ...e,
     }))
-
-    updateNodeId()
   } else {
-    planCascader.value = []
-    updateNodeId()
+    projectPlanCascaderMap.value[projectId] = []
   }
 }
 
 /**
- * 级联框发生变化的时候，要判断nodeId是否还在级联选择内，不再的话要删除
+ * 合同标的的项目变化时
  */
-const updateNodeId = () => {
-  form.value.contractNodes.forEach((node) => {
-    if (form.value.systemNode) {
-      node.nodeId = ''
-    } else {
-      delete node.nodeId
-    }
-    node.nodeName = ''
-    node.plannedDate = ''
-    node.nodeAmountIncludingTax = 0
-    node.actualCompletionDate = ''
-  })
+const handleSubjectProjectChange = async (
+  projectId: string,
+  subjectIndex: number
+) => {
+  if (!form.value.systemNode) {
+    return
+  }
+  // 如果是读取科研生产计划，那么节点的选择是需要重新选的，节点内容也要刷新
+  if (projectId) {
+    await loadProjectPlan(projectId)
+  }
+  const subject = form.value.subjectList[subjectIndex]
+  if (subject.subjectNodeList) {
+    subject.subjectNodeList.forEach((node) => {
+      if (form.value.systemNode) {
+        node.nodeId = ''
+      } else {
+        delete node.nodeId
+      }
+      node.nodeName = ''
+      node.plannedDate = ''
+      node.taxNodeAmount = 0
+      node.actualCompletionDate = ''
+      node.confirmUserId = ''
+    })
+  }
 }
 
-const handlePlanChange = (event: any, row: any) => {
-  if (event) {
-    const node: any = planCascader.value.find(
-      (item: any) => item.value === event
-    )
+const handlePlanChange = (event: any, row: any, projectId?: string) => {
+  if (event && projectId) {
+    const cascader = getPlanCascaderForSubject(projectId)
+    const node: any = cascader.find((item: any) => item.value === event)
     if (node) {
       row.nodeName = node.planContent
       row.plannedDate = node.endDate
       row.responsiblePersonId = node.responsiblePersonId
-      nextTick(() => {
-        ruleFormRef.value?.validateField('nodeId')
-      })
     }
   }
 }
 
 /**
- * 添加合同节点
+ * 添加合同标的
  */
-const addContractNode = () => {
+const addContractSubject = () => {
+  const newSubject: ContractSubject = {
+    subjectContent: '',
+    quantity: 0,
+    taxRate: 0,
+    taxAmount: 0, // 含税单价
+    // contractSubjectBudgetSubjectId: '', // 预算科目
+    projectId: '',
+    subjectNodeList: [],
+  }
+  form.value.subjectList.push(newSubject)
+  // 为新合同标的添加一个节点
+  addContractNodeToSubject(form.value.subjectList.length - 1)
+}
+
+/**
+ * 删除合同标的
+ */
+const removeContractSubject = (index: number) => {
+  if (form.value.subjectList.length <= 1) {
+    ElMessage.warning('至少需要保留一个合同标的')
+    return
+  }
+  form.value.subjectList.splice(index, 1)
+}
+
+/**
+ * 添加合同节点到指定合同标的
+ */
+const addContractNodeToSubject = (subjectIndex: number) => {
+  const subject = form.value.subjectList[subjectIndex]
+  if (!subject.subjectNodeList) {
+    subject.subjectNodeList = []
+  }
   const newNode: ContractNode = {
     nodeId: '',
     nodeName: '',
     plannedDate: '',
-    nodeAmountIncludingTax: 0,
+    taxNodeAmount: 0,
     actualCompletionDate: '',
+    confirmUserId: '',
   }
-  form.value.contractNodes.push(newNode)
+  subject.subjectNodeList.push(newNode)
+}
+
+/**
+ * 添加合同节点（用于模板中的按钮）
+ */
+const addContractNode = (subjectIndex: number) => {
+  addContractNodeToSubject(subjectIndex)
 }
 
 /**
  * 删除合同节点
  */
-const removeContractNode = (index: number) => {
-  if (form.value.contractNodes.length <= 1) {
+const removeContractNode = (subjectIndex: number, nodeIndex: number) => {
+  const subject = form.value.subjectList[subjectIndex]
+  if (subject.subjectNodeList.length <= 1) {
     ElMessage.warning('至少需要保留一个合同节点')
     return
   }
-  form.value.contractNodes.splice(index, 1)
+  subject.subjectNodeList.splice(nodeIndex, 1)
 }
 
 const editConfig = ref<VxeTablePropTypes.EditConfig>({
@@ -732,36 +994,82 @@ const getProjectList = async () => {
 
 const transformForm = (cloneForm: any) => {
   let isSuccess = true
-  cloneForm.contractNodes.forEach((node: any, index: number) => {
+
+  // 校验合同标的列表
+  if (!cloneForm.subjectList || cloneForm.subjectList.length === 0) {
+    ElMessage.error('请至少添加一个合同标的')
+    return false
+  }
+
+  delete cloneForm.projectId
+  delete cloneForm.systemNode
+  delete cloneForm.taxRate
+  delete cloneForm.totalAmountExcludingTax
+  delete cloneForm.totalAmountIncludingTax
+
+  cloneForm.subjectList.forEach((subject: any, subjectIndex: number) => {
     if (!isSuccess) return
 
-    // 校验节点选择（当启用系统节点时）
-    if (form.value.systemNode && !node.nodeId) {
-      ElMessage.error(`第【${index + 1}】行：请选择节点`)
+    // 校验合同节点列表
+    if (!subject.subjectNodeList || subject.subjectNodeList.length === 0) {
+      ElMessage.error(`合同标的【${subjectIndex + 1}】：请至少添加一个合同节点`)
       isSuccess = false
       return
     }
 
-    // 校验节点名称
-    if (!node.nodeName || node.nodeName.trim() === '') {
-      ElMessage.error(`第【${index + 1}】行：请输入节点名称`)
-      isSuccess = false
-      return
-    }
+    // 校验每个节点
+    subject.subjectNodeList.forEach((node: any, nodeIndex: number) => {
+      if (!isSuccess) return
 
-    // 校验计划时间
-    if (!node.plannedDate) {
-      ElMessage.error(`第【${index + 1}】行：请选择计划时间`)
-      isSuccess = false
-      return
-    }
+      // 校验节点选择（当启用系统节点时）
+      if (form.value.systemNode && !node.nodeId) {
+        ElMessage.error(
+          `合同标的【${subjectIndex + 1}】节点【${nodeIndex + 1}】：请选择节点`
+        )
+        isSuccess = false
+        return
+      }
 
-    // 校验节点金额（含税）
-    if (!node.nodeAmountIncludingTax || node.nodeAmountIncludingTax <= 0.01) {
-      ElMessage.error(`第【${index + 1}】行：节点含税金额必须大于0.01`)
-      isSuccess = false
-      return
-    }
+      // 校验节点名称
+      if (
+        !node.nodeName ||
+        node.nodeName.trim() === '' ||
+        node.nodeName.length > 200
+      ) {
+        ElMessage.error(
+          `合同标的【${subjectIndex + 1}】节点【${nodeIndex + 1}】：节点名称长度应为1~200个字符`
+        )
+        isSuccess = false
+        return
+      }
+
+      // 校验计划时间
+      if (!node.plannedDate) {
+        ElMessage.error(
+          `合同标的【${subjectIndex + 1}】节点【${nodeIndex + 1}】：请选择计划时间`
+        )
+        isSuccess = false
+        return
+      }
+
+      // 校验节点金额（含税）
+      if (!node.taxNodeAmount || node.taxNodeAmount <= 0.000001) {
+        ElMessage.error(
+          `合同标的【${subjectIndex + 1}】节点【${nodeIndex + 1}】：节点含税金额必须大于0.000001`
+        )
+        isSuccess = false
+        return
+      }
+
+      // 校验合同节点确认人
+      if (!node.confirmUserId) {
+        ElMessage.error(
+          `合同标的【${subjectIndex + 1}】节点【${nodeIndex + 1}】：请选择合同节点确认人`
+        )
+        isSuccess = false
+        return
+      }
+    })
   })
 
   return isSuccess
@@ -776,10 +1084,13 @@ const handleConfirm = async (formEl: FormInstance | undefined) => {
   formEl.validate(async (valid, fields) => {
     if (valid) {
       const cloneForm: any = cloneDeep(form.value)
-      if (cloneForm.contractNodes.length === 0) {
-        ElMessage.error('请添加合同节点')
+
+      // 校验合同标的列表
+      if (!cloneForm.subjectList || cloneForm.subjectList.length === 0) {
+        ElMessage.error('请至少添加一个合同标的')
         return
       }
+
       const isSuccess = transformForm(cloneForm)
       if (!isSuccess) {
         return
@@ -788,6 +1099,7 @@ const handleConfirm = async (formEl: FormInstance | undefined) => {
       loading.value = true
       try {
         if (mode.value === 'create') {
+          console.log(cloneForm, 'cloneForm')
           const { status } = await createContractApi(
             cloneForm as ContractCreateRequest
           )
@@ -798,7 +1110,7 @@ const handleConfirm = async (formEl: FormInstance | undefined) => {
             eventbus.$emit('queryTable')
           }
         } else if (mode.value === 'edit') {
-          const { status } = await updateContractApi(
+          const { status } = await createContractApi(
             cloneForm as ContractUpdateRequest
           )
           if (status) {
@@ -821,28 +1133,51 @@ const handleConfirm = async (formEl: FormInstance | undefined) => {
 onMounted(() => {
   eventbus.$on('openCreateContractDialog', async (data: any) => {
     mode.value = data.mode
-    getProjectList()
+    await getProjectList()
 
     if (data.mode === 'create') {
       form.value = cloneDeep(baseForm)
-      // 创建模式下，确保至少有一个合同节点
-      if (form.value.contractNodes.length === 0) {
-        addContractNode()
+      // 创建模式下，确保至少有一个合同标的
+      if (form.value.subjectList.length === 0) {
+        addContractSubject()
       }
-    } else if (data.row) {
-      if (data.mode === 'edit') {
-        // 对于查看和编辑模式，加载完整的合同详情
-        form.value = data.row
-        // 编辑模式下，确保至少有一个合同节点
-        if (form.value.contractNodes.length === 0) {
-          addContractNode()
+    } else {
+      // 编辑模式，加载完整的合同详情
+      form.value = data.row
+
+      // 兼容旧数据：如果有 contractSubject 和 contractNodes，转换为新格式
+      if (!form.value.subjectList) {
+        form.value.subjectList = [
+          {
+            subjectContent: '',
+            quantity: 0,
+            taxRate: 0,
+            taxAmount: 0,
+            projectId: '',
+            subjectNodeList: form.value.contractNodes || [],
+          },
+        ]
+      }
+
+      // 确保每个合同标的至少有一个节点
+      form.value.subjectList.forEach((subject, index) => {
+        if (!subject.subjectNodeList || subject.subjectNodeList.length === 0) {
+          addContractNodeToSubject(index)
         }
+        // 加载项目对应的计划数据
+        if (subject.projectId) {
+          loadProjectPlan(subject.projectId)
+        }
+      })
+
+      // 如果没有合同标的，添加一个
+      if (form.value.subjectList.length === 0) {
+        addContractSubject()
       }
     }
 
     setTimeout(() => {
       nextTick(async () => {
-        await handleProjectNameChange()
         ruleFormRef.value?.clearValidate()
       })
     }, 0)
@@ -874,7 +1209,6 @@ onBeforeUnmount(() => {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 16px;
       width: 100%;
 
       h3 {
@@ -893,6 +1227,48 @@ onBeforeUnmount(() => {
       flex: 1;
     }
   }
+
+  .contract-subject-item {
+    margin: 0 16px 12px;
+    padding: 16px;
+    border: 2px solid var(--form-border);
+    border-radius: 4px;
+
+    .subject-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--form-border);
+
+      h4 {
+        margin: 0;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+    }
+
+    .subject-form {
+      .subject-nodes {
+        margin-top: 16px;
+        padding-top: 16px;
+        border-top: 1px solid var(--form-border);
+
+        .section-header {
+          margin-bottom: 12px;
+
+          h4 {
+            margin: 0;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+          }
+        }
+      }
+    }
+  }
 }
 
 :deep(.el-dialog__body) {
@@ -905,16 +1281,10 @@ onBeforeUnmount(() => {
   font-weight: 500;
 }
 
-:deep(.contractHandlerId-form-item) {
-  padding-top: 0 !important;
-  margin-left: 10px;
-  .el-form-item__content {
-    & > div {
-      width: calc(100% - 10px) !important;
-    }
-  }
-  .el-form-item__error {
-    margin-left: 10px !important;
+:deep(.confirmUserId-form-item) {
+  margin-bottom: 0 !important;
+  .el-form-item__label {
+    display: none !important;
   }
 }
 </style>
