@@ -41,6 +41,7 @@
               :isMobile="AppStore.isMobile"
               clearable
             />
+
             <CustomFormItem
               v-model="form.collaboratorIdList"
               form-type="userSelect"
@@ -55,6 +56,22 @@
             />
 
             <CustomFormItem
+              v-model="form.viewType"
+              form-type="radio"
+              label="查看权限"
+              placeholder="请选择"
+              required
+              showType="dialog"
+              :isMobile="AppStore.isMobile"
+              prop="viewType"
+              :options="[
+                { label: '所有人', value: ViewType.ALL },
+                { label: '查看人员', value: ViewType.VIEWER },
+              ]"
+            />
+
+            <CustomFormItem
+              v-if="form.viewType == ViewType.VIEWER"
               v-model="form.viewerIdList"
               form-type="userSelect"
               label="查看人员"
@@ -96,6 +113,7 @@ import { computed, nextTick, onMounted, ref, watch } from 'vue'
 
 import { BaseDialog, CustomFormItem, Form } from '@monorepo/ui'
 
+import { ViewType } from '../enum'
 import { useDataBase } from '../hooks/dataBase'
 
 const props = withDefaults(
@@ -159,6 +177,14 @@ onMounted(() => {
           _data.viewerIdList = JSON.parse(_data.viewerIds)
           // @ts-ignore
           form.value = _data
+
+
+          console.log(_data.viewType, 'viewType')
+
+          form.value.viewType = String(_data.viewType) as
+            | ViewType.ALL
+            | ViewType.VIEWER
+
           form.value.viewerIdList = JSON.parse(_data.viewerIds)
           setTimeout(() => {
             form.value.viewerIdList = JSON.parse(_data.viewerIds)
@@ -177,6 +203,7 @@ onMounted(() => {
   font-size: var(--text-20);
   font-weight: 600;
 }
+
 .permission-dialog {
   color: var(--text-primary);
 }
@@ -194,17 +221,22 @@ onMounted(() => {
     .left-container {
       display: none;
     }
+
     .right-container {
       background-color: var(--bg-page) !important;
       padding: 31px 64px;
     }
+
     .right-footer {
       button {
         margin-right: 0 !important;
+        color: var(--text-primary) !important;
         background-color: var(--info-color) !important;
+
         &:hover {
           background-color: var(--form-border) !important;
           color: var(--text-primary) !important;
+
           span {
             color: var(--text-primary) !important;
           }

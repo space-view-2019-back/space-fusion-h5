@@ -196,6 +196,7 @@
         'border-select': showSelectBorder,
         'border-select-disabled': disabled,
       }"
+      class="w-full"
     >
       <RadioGroup
         class="radio-container"

@@ -19,6 +19,12 @@ export const constantRoutes: RouteRecordRaw[] = [
     meta: { hidden: true },
     children: [],
   },
+  {
+    path: '/LowCodeDetails/:processId/:sysId?',
+    component: () => import('@oa/views/lowCodeH5/index.vue'),
+    meta: { hidden: true },
+    children: [],
+  },
   // 白名单Ai会议详情
   {
     name: 'Ai会议详情',

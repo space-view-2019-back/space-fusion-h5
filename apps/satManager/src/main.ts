@@ -24,6 +24,7 @@ import App from './App.vue'
 VxeUI.component(VxeTooltip)
 
 const app = createApp(App)
+
 app
   .use(setupPlugins)
   .use(autoAnimatePlugin)
