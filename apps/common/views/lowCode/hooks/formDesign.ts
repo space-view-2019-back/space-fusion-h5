@@ -65,6 +65,12 @@ export const useFormDesign = () => {
         : ComponentTypeMapping.userSelectSearch
     }
 
+    // 判断是否是模板表格
+    if (component.props.type === 'templateTable') {
+      return ComponentTypeMapping.templateTable
+    }
+
+
     // @ts-ignore
     return ComponentTypeMapping[component.type]
   }
@@ -72,7 +78,6 @@ export const useFormDesign = () => {
   // 获取填空题配置
   const getFillBlankConfig = (component: any) => {
     console.log(component, '------component--------')
-
     return {
       template: component.props.template || '',
     }
@@ -288,6 +293,9 @@ export const useFormDesign = () => {
           }
         })
     }
+
+    console.log(config, 'config')
+    
 
     let res: any
     if (formInfo.id) {

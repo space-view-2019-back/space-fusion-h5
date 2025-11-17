@@ -140,7 +140,7 @@ const props = withDefaults(defineProps<Props>(), {
   showStats: false,
 })
 
-const emit = defineEmits(['update:modelValue', 'change'])
+const emit = defineEmits(['update:modelValue', 'change', 'blankFillChange'])
 
 const appStore = useAppStore()
 
@@ -343,7 +343,7 @@ const emitChange = () => {
   // 如果使用独立的 template prop，只 emit answers 数组
   if (props.template) {
     emit('update:modelValue', answers.value)
-    emit('change', {
+    emit('blankFillChange', {
       template: templateText.value,
       answers: answers.value,
       validation: validation.value,

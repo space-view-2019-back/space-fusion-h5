@@ -3,7 +3,6 @@
     <vxe-grid
       ref="gridRef"
       v-bind="gridOptions"
-      :data="tableData"
       :height="height - 10"
       :loading="tableLoading"
       @cell-click="handleCellClick"
@@ -21,17 +20,28 @@
         <span v-else class="text-gray-400">无图片</span>
       </template>
 
+      <!-- 审批状态 -->
       <template #processStatus="{ row }">
         <Tag :type="getProcessStatusTag(row.processStatus).type" size="small">
           {{ getProcessStatusTag(row.processStatus).name }}
         </Tag>
       </template>
+
+      <!-- 创建人 -->
       <template #createBy="{ row }">
         <div>
           {{ lowCode.userNicknameMap[row.createBy] }}
         </div>
       </template>
 
+      <!-- 发起时间 -->
+      <template #processStartTime="{ row }">
+        <div>
+          {{ row.processStartTime }}
+        </div>
+      </template>
+
+      <!-- 操作 -->
       <template #operate="{ row }">
         <div>
           <Button
@@ -87,9 +97,12 @@ const { height } = useElementSize(tableContainerRef)
 // 表格配置
 const gridOptions = computed(() => {
   const tableConfig = createTable.value
+  console.log(tableConfig, 'tableConfig ---')
+
   return {
     ...tableConfig,
     border: true,
+    data: tableData.value,
     // 可以在这里添加更多配置
     exportConfig: {
       filename: '数据导出',

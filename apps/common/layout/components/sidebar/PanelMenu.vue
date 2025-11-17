@@ -236,10 +236,11 @@ const setCurrent = (parent: AuthMenuItem, child: Resource, isJump: boolean) => {
 <style lang="scss" scoped>
 .panel-menu {
   display: flex;
-  flex: 1;
   flex-direction: column;
   justify-content: start;
   transition: all 0.3s;
+  overflow-y: auto;
+  height: 100%;
 
   &--collapsed {
     width: 42px !important;

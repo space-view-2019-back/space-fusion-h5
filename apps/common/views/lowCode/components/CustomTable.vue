@@ -210,6 +210,7 @@
             <div class="sub-table-label">行</div>
             <SubTable
               :config="config"
+              :visible="dialogVisible"
               show-type="create"
               :subDataList="subDataList"
               :height="subTableDialogContentHeight - 40"
@@ -368,7 +369,7 @@ import {
   ref,
 } from 'vue'
 
-import { ElMessage } from 'element-plus'
+import { ElMessage, rowProps } from 'element-plus'
 
 import {
   BaseDialog,
@@ -429,17 +430,16 @@ const dragState = reactive({
 })
 
 const subDataList = computed(() => {
-  return props.config?.controlConfig?.props?.defaultTableData
+  return props.config.props?.defaultTableData
     ? {
         [props.config.tableConfig.tableName]:
-          props.config?.controlConfig?.props?.defaultTableData,
+          props.config.props?.defaultTableData,
       }
     : {}
 })
 
 onMounted(() => {
-  mergeData.value =
-    props.config?.controlConfig?.props?.defaultTableMergeCells || []
+  mergeData.value = props.config.props?.defaultTableMergeCells || []
 })
 
 const defaultTableData = ref<any[]>([])
@@ -452,23 +452,40 @@ const handleChangeTableData = (data: any) => {
   defaultTableData.value = data.tableData || []
 }
 
+// 生成随机id
+const generateId = () =>
+  'component_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9)
+
 const showSubTableDialog = () => {
-  if (lowCodeStore.formDesignData) {
-    dialogVisible.value = true
-    return
+  props.config.subTableComponents.forEach((item: any) => {
+    if (!item.fieldName) {
+      item.fieldName = generateId()
+      item.controlConfig = { ...item }
+    }
+  })
+
+  if (!props.config.tableConfig) {
+    props.config.tableConfig = {
+      tableName: generateId(),
+      controls: props.config.subTableComponents,
+    }
   }
 
-  ElMessage.warning('请先保存表单设计')
+  console.log(props.config, 'props.config')
+
+  dialogVisible.value = true
 }
 
 const handleSaveDefaultTableData = () => {
   dialogVisible.value = false
   setTimeout(() => {
-    props.config.controlConfig.props = {
-      ...props.config.controlConfig.props,
+    props.config.props = {
+      ...props.config.props,
       defaultTableData: defaultTableData.value,
       defaultTableMergeCells: mergeData.value,
     }
+
+    console.log(props.config.props, 'props.config.props --------- ')
   }, 300)
 }
 
@@ -515,10 +532,6 @@ const validateComponentForTable = (component: any): boolean => {
 
   return true
 }
-
-// 生成唯一ID
-const generateId = () =>
-  'component_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9)
 
 // 拖拽事件处理
 const handleTableDragOver = (event: DragEvent) => {
@@ -838,7 +851,7 @@ const removeComponent = (index: number) => {
 
 const copyColumnTemplate = () => {
   // 实现复制文本到剪贴板
-  const text = '##{blank}##'
+  const text = '{{{bank}}}'
   if (text) {
     if (navigator.clipboard) {
       navigator.clipboard.writeText(text)

@@ -79,7 +79,7 @@
 import { useElementSize } from '@vueuse/core'
 import { debounce } from 'lodash-es'
 
-import { onMounted, ref, watch } from 'vue'
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import { useRouter } from 'vue-router'
 
@@ -182,6 +182,10 @@ onMounted(() => {
     searchForm.value = data
     getList()
   })
+})
+
+onBeforeUnmount(() => {
+  eventbus.$off('searchLowCode')
 })
 
 const appStore = useAppStore()

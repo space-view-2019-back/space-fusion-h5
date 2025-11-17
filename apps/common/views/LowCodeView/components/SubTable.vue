@@ -32,6 +32,7 @@
             placeholder="请输入"
             :disabled="FormItemIsDisable(column)"
             v-bind="column.params.props"
+            @blankFillChange="handleBlankFillInputChange(row, column)"
           />
 
           <Input
@@ -58,6 +59,7 @@
             placeholder="请输入"
             :disabled="FormItemIsDisable(column)"
             v-bind="column.params.props"
+            @blankFillChange="handleBlankFillInputChange(row, column)"
           />
 
           <Input
@@ -144,14 +146,15 @@
         <div>{{ data.$rowIndex + 1 }}</div>
       </template>
       <template #operate="{ row }">
-        <div>
+        <div v-if="isShowAddBtn">
           <Button type="danger" size="small" @click="handleDelete(row)">
             删除行
           </Button>
         </div>
       </template>
     </vxe-grid>
-    <div class="sub-table-footer" v-if="!props.disabled">
+
+    <div class="sub-table-footer" v-if="isShowAddBtn">
       <button @click="addRow" class="add-row-btn">
         <svg-icon icon-class="plus" size="14px" />
         添加行
@@ -274,6 +277,7 @@ const props = defineProps<{
   showType?: 'add' | 'edit' | 'create' // edit 审批详情页
   height?: number
   mergeCells?: any[]
+  visible?: boolean
   currentNode?: any[]
   nodeId?: string
   userSetSubDataList?: any // 详情页面中回显的数据
@@ -354,23 +358,53 @@ const emits = defineEmits<{
 }>()
 
 const sendMsg = () => {
-  console.log('发送事件')
+  let key = props.config.tableConfig.tableName
+  if (props.config.controlType == 'CUSTOM_TABLE') {
+    key = props.config.fieldName
+  }
 
   emits('changeTableData', {
-    tableName: props.config.tableConfig.tableName,
+    tableName: key,
     tableData: tableData.value.map((item: any) => {
       Object.keys(item).forEach((key) => {
         if (key.includes('_KEY')) {
           delete item[key]
         }
+        // if (key.includes('_id')) {
+        //   delete item[key]
+        // }
       })
+
+      // 处理模板数据，生成 data 属性
+      if (item.templateMap) {
+        Object.keys(item.templateMap).forEach((fieldName) => {
+          const templateInfo = item.templateMap[fieldName]
+          if (templateInfo && templateInfo.isTemplate && templateInfo.value) {
+            const fieldData = item[fieldName] // 获取对应字段的数据数组
+            if (Array.isArray(fieldData)) {
+              // 将模板中的 {blank} 占位符替换为数组中的值
+              let processedValue = templateInfo.value
+              fieldData.forEach((value) => {
+                // 替换第一个遇到的 {{{bank}}} 占位符
+                processedValue = processedValue.replace(
+                  '{{{bank}}}',
+                  value || ''
+                )
+              })
+              // 为该字段创建 data 属性
+              item[`${fieldName}_data`] = processedValue
+            }
+          }
+        })
+      }
+
       return item
     }),
   })
 }
 
 watch(
-  [() => props.config, () => props.subDataList],
+  [() => props.config, () => props.subDataList, () => props.visible],
   () => {
     generateBaseData()
     if (props.subDataList) {
@@ -382,9 +416,17 @@ watch(
 
       if (props.showType == 'add') {
         console.log(props.subDataList, 'props.subDataList')
-        const data = props.subDataList[props.config.tableConfig.tableName] || [
-          cloneDeep(baseData.value) || {},
-        ]
+
+        let data: any
+        if (props.config.controlType == 'CUSTOM_TABLE') {
+          data = props.subDataList[props.config.fieldName] || [
+            cloneDeep(baseData.value) || {},
+          ]
+        } else {
+          data = props.subDataList[props.config.tableConfig.tableName] || [
+            cloneDeep(baseData.value) || {},
+          ]
+        }
 
         if (Array.isArray(data)) {
           tableData.value = data.map((item) => {
@@ -409,8 +451,6 @@ watch(
           cloneDeep(baseData.value) || {},
         ]
 
-        console.log(props.subDataList, 'props.subDataList')
-
         // if (Array.isArray(data)) {
         //   tableData.value = data.map((item) => {
         //     const newObj: { [key: string]: any } = {}
@@ -428,11 +468,22 @@ watch(
         //   })
         // }
         // debugger
-        // //  编辑后回显逻辑
-        tableData.value = props.subDataList[
-          props.config.tableConfig.tableName
-        ] || [cloneDeep(baseData.value) || {}]
+
+        if (props.config.controlType == 'CUSTOM_TABLE') {
+          tableData.value = props.subDataList[props.config.fieldName] || [
+            cloneDeep(baseData.value) || {},
+          ]
+        } else {
+          //  编辑后回显逻辑
+          tableData.value = props.subDataList[
+            props.config.tableConfig.tableName
+          ] || [cloneDeep(baseData.value) || {}]
+        }
       }
+
+      console.log(tableData.value, 'tableData.value')
+      console.log(props.subDataList, 'props.subDataList')
+      console.log('--------------------------------')
     }
   },
   {
@@ -446,18 +497,19 @@ watch(
   () => {
     sendMsg()
     // 数据变化后重新应用合并单元格配置
-    setTimeout(() => {
-      if (gridRef.value && props.mergeCells && props.mergeCells.length > 0) {
-        console.log('数据变化，重新应用合并配置:', props.mergeCells)
-        gridRef.value.clearMergeCells()
-        gridRef.value.setMergeCells(props.mergeCells)
-      }
-    }, 50)
+    // setTimeout(() => {
+    //   if (gridRef.value && props.mergeCells && props.mergeCells.length > 0) {
+    //     gridRef.value.clearMergeCells()
+    //     gridRef.value.setMergeCells(props.mergeCells)
+    //   }
+    // }, 50)
   },
   {
     deep: true,
   }
 )
+
+const handleBlankFillInputChange = (row: any, column: any) => {}
 
 const FormItemIsDisable = (row: any) => {
   if (props.showType == 'create') {
@@ -488,8 +540,6 @@ const FormItemIsDisable = (row: any) => {
 
 // 控制项是否显示
 const isShowControl = (column: any) => {
-  console.log(column, 'column')
-
   let row: any = {}
   if (props.showType == 'edit') {
     row = column.params.props
@@ -519,6 +569,17 @@ const isShowControl = (column: any) => {
   // 默认显示
   return true
 }
+
+const isShowAddBtn = computed(() => {
+  console.log(props.config, '----props.config----')
+
+  return (
+    !props.disabled &&
+    (props.config.controlType == 'CUSTOM_TABLE' ||
+      props.config?.props?.type == 'templateTable') &&
+    props.showType == 'create'
+  )
+})
 
 const fromClass = computed(() => {
   if (appStore.isMobile) {
@@ -616,9 +677,6 @@ const tableColumns = computed(() => {
   if (props.disabled) {
     return columns.filter((item: any) => item.field !== 'operate')
   }
-
-  console.log(columns, 'columns')
-
   return columns
 })
 
@@ -635,6 +693,10 @@ const addRow = () => {
     _id: generateRandomValue(),
     ...cloneDeep(baseData.value),
   })
+
+  console.log(generateRandomValue())
+
+  console.log(tableData.value, 'tableData.value---')
 }
 
 const handleDelete = (row: any) => {

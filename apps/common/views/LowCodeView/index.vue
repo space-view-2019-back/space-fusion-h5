@@ -143,6 +143,7 @@ const getDetail = async (detailId: string) => {
               controlConfig: {
                 ...item.controlConfig,
                 field: item.fieldName,
+                fieldName: item.fieldName,
               },
             }
           }

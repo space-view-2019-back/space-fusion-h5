@@ -182,4 +182,5 @@ export const ComponentTypeMapping = {
   departmentSelectMulti: 'DEPARTMENT_MULTI', // 部门多选
   phone: 'PHONE', // 电话
   blankFill: 'FILL_BLANK', // 填空题
+  templateTable: 'CUSTOM_TABLE', // 模板表格
 }

@@ -624,18 +624,6 @@ const basicComponents: ComponentConfig[] = [
     componentType: '1',
   },
   {
-    type: 'blankFill',
-    label: '填空题',
-    icon: BlankFillIcon,
-    defaultValue: '',
-    print: true,
-    defaultProps: {
-      type: 'blankFill',
-      dataType: 'custom',
-    },
-    componentType: '1',
-  },
-  {
     label: '说明文字',
     icon: InputIcon,
     type: 'input',
@@ -738,6 +726,19 @@ const enhanceComponents: ComponentConfig[] = [
     print: false,
     defaultProps: {
       type: 'subTable',
+      dataType: 'custom',
+    },
+    componentType: '3',
+  },
+  // 模板 Table
+  {
+    type: 'subTable',
+    label: '模板表格',
+    icon: SubTableIcon,
+    defaultValue: '',
+    print: false,
+    defaultProps: {
+      type: 'templateTable',
       dataType: 'custom',
     },
     componentType: '3',
@@ -903,6 +904,9 @@ const handleCanvasDrop = (event: DragEvent, forceToEnd = false) => {
     dragState.dragIndex = -1
     dragState.overIndex = -1
 
+
+    console.log('🚀 添加新组件:', newComponent)
+    
     console.log(
       `🎯 新组件已添加到位置 ${insertIndex}，当前共 ${formComponents.value.length} 个组件`
     )

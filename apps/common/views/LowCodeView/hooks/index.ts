@@ -5,6 +5,7 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 
 import lowCodeAPI from '../../../api/low-code'
 import { processJson } from '../../../api/low-code/types'
+import { ControlConfig } from '../../../api/low-code/types'
 import { getUserSelectList } from '../../../api/sat-basic/UserModel'
 import { useLowCode } from '../../../store/modules/lowCode'
 import eventbus from '../../../utils/eventbus'
@@ -18,8 +19,6 @@ export const useSearch = () => {
       lowCode.formDetail?.formConfig.controlConfigs.filter(
         (item: any) => item.visible
       ) || []
-
-    // 子表格控件
 
     let subTableControl: any[] = []
 
@@ -68,6 +67,39 @@ export const useSearch = () => {
   }
 }
 
+// 获取自定义表格数据
+const getCustomTableData = (data: any, type: string) => {
+  const field = data.column.field
+  const index = data.$rowIndex
+
+  if (!data.row.customTableData) {
+    return '-'
+  }
+
+  if (!Object.keys(data.row.customTableData).length) {
+    return '-'
+  }
+
+  const tableName = data.column.params.tableName
+
+  try {
+    const tableData = data.row.customTableData[tableName]
+    switch (type) {
+      case 'input':
+        if (tableData[index]) {
+          return tableData[index][`${field}_data`] || '--'
+        }
+
+        return '-'
+
+      default:
+        break
+    }
+  } catch (e) {
+    console.error(e)
+  }
+}
+
 export const useTable = () => {
   const lowCode = useLowCode()
   const tableData = ref<any[]>([])
@@ -94,6 +126,10 @@ export const useTable = () => {
 
         columnConfig.slots = {
           default: (data: any) => {
+            if (data.column?.params?.isCustomTable) {
+              return getCustomTableData(data, 'input')
+            }
+
             return data.row[data.column.field] || '-'
           },
         }
@@ -147,6 +183,8 @@ export const useTable = () => {
               return `${new Date(range[0]).toLocaleDateString('zh-CN')} - ${new Date(range[1]).toLocaleDateString('zh-CN')}`
             }
           } catch (e) {
+            console.error(e)
+
             return cellValue
           }
           return cellValue
@@ -205,6 +243,8 @@ export const useTable = () => {
             }
             return Array.isArray(values) ? values.join(', ') : cellValue
           } catch (e) {
+            console.error(e)
+
             return cellValue
           }
         }
@@ -237,6 +277,8 @@ export const useTable = () => {
             const files = JSON.parse(cellValue)
             return Array.isArray(files) ? `${files.length}个文件` : '1个文件'
           } catch (e) {
+            console.error(e)
+
             return '1个文件'
           }
         }
@@ -257,6 +299,8 @@ export const useTable = () => {
               ? `${tableData.length}行数据`
               : '表格数据'
           } catch (e) {
+            console.error(e)
+
             return '表格数据'
           }
         }
@@ -274,91 +318,90 @@ export const useTable = () => {
     return columnConfig
   }
 
-  // 计算主表字段的合并单元格
+  /**
+   * 计算表格单元格合并配置
+   *
+   * 该函数用于计算 vxe-grid 表格中需要合并的单元格配置。
+   * 主要功能：
+   * 1. 根据主表字段的值相同性，计算需要合并的行范围
+   * 2. 为主表字段、审批状态、发起人等列生成合并配置
+   * 3. 返回符合 vxe-grid mergeCells 格式的配置数组
+   *
+   * 合并逻辑：
+   * - 以第一个主表字段作为合并基准
+   * - 当连续行的基准字段值相同时，进行垂直合并
+   * - 合并范围包括：所有主表字段 + 审批状态列 + 发起人列
+   *
+   * 数据结构说明：
+   * - tableData.value: 表格行数据数组
+   * - mainTableFields: 主表字段配置（排除 TABLE 和 CUSTOM_TABLE 类型）
+   * - subTableConfigs: 子表和自定义表格配置
+   *
+   * 返回值格式：
+   * [{
+   *   row: number,      // 起始行索引
+   *   col: number,      // 列索引
+   *   rowspan: number,  // 合并的行数
+   *   colspan: number   // 合并的列数（固定为1）
+   * }]
+   *
+   * @returns {Array} 合并单元格配置数组，目前返回空数组（功能已禁用）
+   */
   const calculateMergeCells = () => {
+    // 存储合并配置的数组
     const merges: any[] = []
+    // 获取当前表格数据
     const data = tableData.value
 
     console.log(data, 'calculateMergeCells data')
 
+    // 如果没有数据，直接返回空配置
     if (data.length === 0) return merges
 
-    // 获取主表字段
+    // 获取主表字段配置
+    // 过滤条件：字段可见 且 不是表格类型（TABLE/CUSTOM_TABLE）
     const mainTableFields =
       lowCode.formDetail?.formConfig.controlConfigs.filter(
-        (item: any) => item.visible && item.controlType !== 'TABLE'
+        (item: any) =>
+          item.visible &&
+          item.controlType !== 'TABLE' &&
+          item.controlType !== 'CUSTOM_TABLE'
       ) || []
 
-    // 选择第一个主表字段作为合并基准
-    const mergeField = mainTableFields[0]
-    if (!mergeField) return merges
+    // 获取主表字段的字段名列表
+    const mergeKey = mainTableFields
+      .map(
+        (item: any) =>
+          item.controlConfig?.fieldName ||
+          item.controlConfig?.field ||
+          item.fieldName
+      )
+      .filter(Boolean)
 
-    const fieldName =
-      mergeField.controlConfig?.fieldName ||
-      mergeField.controlConfig?.field ||
-      mergeField.fieldName
-    if (!fieldName) return merges
+    console.log(mergeKey, 'mergeKey')
+    console.log(mainTableFields, 'mainTableFields')
 
-    let currentValue = data[0]?.[fieldName]
+    // 如果没有需要合并的字段，直接返回空配置
+    if (mergeKey.length === 0) return merges
+
+    // 使用第一个字段作为合并基准
+    const baseField = mergeKey[0]
+
+    // 分组数据：根据基准字段的值将连续相同的行分组
+    const groups: { startRow: number; endRow: number; value: any }[] = []
+    let currentValue = data[0]?.[baseField]
     let startRow = 0
 
     for (let i = 1; i <= data.length; i++) {
-      const nextValue = data[i]?.[fieldName]
+      const nextValue = data[i]?.[baseField]
 
-      // 如果值不同或者是最后一行，进行合并
+      // 如果值不同或到达最后一行，结束当前分组
       if (i === data.length || nextValue !== currentValue) {
-        const rowCount = i - startRow
-        if (rowCount > 1) {
-          // 为所有主表字段添加合并配置
-          mainTableFields.forEach((field: any, fieldIndex: number) => {
-            const fName =
-              field.controlConfig?.fieldName ||
-              field.controlConfig?.field ||
-              field.fieldName
-            if (fName) {
-              merges.push({
-                row: startRow,
-                col: fieldIndex,
-                rowspan: rowCount,
-                colspan: 1,
-              })
-            }
-          })
-
-          // 计算固定附加列（审批状态、发起人、操作）的索引位置
-          const subTableConfigs =
-            lowCode.formDetail?.formConfig.controlConfigs?.filter(
-              (item: any) => item.controlType === 'TABLE'
-            ) || []
-
-          let subTableColumnCount = 0
-          subTableConfigs.forEach((table: any) => {
-            const visibleControls =
-              table.tableConfig.controls?.filter((item: any) => item.visible) ||
-              []
-            subTableColumnCount += visibleControls.length
-          })
-
-          const baseIndex = mainTableFields.length + subTableColumnCount
-          const processStatusColumnIndex = baseIndex + 0
-          const createByColumnIndex = baseIndex + 1
-          const operationColumnIndex = baseIndex + 2
-
-          // 为审批状态、发起人、操作列添加合并配置
-          merges.push({
-            row: startRow,
-            col: processStatusColumnIndex,
-            rowspan: rowCount,
-            colspan: 1,
-          })
-
-          merges.push({
-            row: startRow,
-            col: createByColumnIndex,
-            rowspan: rowCount,
-            colspan: 1,
-          })
-        }
+        groups.push({
+          startRow,
+          endRow: i - 1,
+          value: currentValue,
+        })
 
         if (i < data.length) {
           currentValue = nextValue
@@ -367,22 +410,114 @@ export const useTable = () => {
       }
     }
 
-    console.log(merges, 'merges')
+    console.log('分组结果:', groups)
+
+    // 为每个分组生成合并配置
+    groups.forEach((group) => {
+      const rowCount = group.endRow - group.startRow + 1
+
+      // 只有当行数大于1时才需要合并
+      if (rowCount > 1) {
+        // 1. 为主表字段生成合并配置
+        mainTableFields.forEach((field: any, colIndex: number) => {
+          const fieldName =
+            field.controlConfig?.fieldName ||
+            field.controlConfig?.field ||
+            field.fieldName
+
+          if (fieldName && mergeKey.includes(fieldName)) {
+            merges.push({
+              row: group.startRow, // 起始行
+              col: colIndex, // 列索引（按主表字段在配置中的顺序）
+              rowspan: rowCount, // 合并行数
+              colspan: 1, // 合并列数（固定为1，只跨行不跨列）
+            })
+          }
+        })
+
+        // 2. 为固定列（审批状态、发起人）生成合并配置
+        // 计算固定列的索引：主表字段数 + 子表字段数
+        const controlConfigs = lowCode.formDetail?.formConfig.controlConfigs
+        const subTableConfigs = Array.isArray(controlConfigs)
+          ? controlConfigs.filter(
+              (item: any) =>
+                item.controlType === 'TABLE' ||
+                item.controlType === 'CUSTOM_TABLE'
+            )
+          : []
+
+        // 计算子表列数（包括多级表头的子列）
+        let subTableColumnCount = 0
+        subTableConfigs.forEach((table: any) => {
+          if (table.tableConfig?.controls) {
+            subTableColumnCount += table.tableConfig.controls.filter(
+              (item: any) => item.visible
+            ).length
+          }
+        })
+
+        const processStatusColumnIndex =
+          mainTableFields.length + subTableColumnCount
+        const createByColumnIndex = processStatusColumnIndex + 1
+        const processStartTimeColumnIndex = createByColumnIndex + 1
+        const operateColumnIndex = processStartTimeColumnIndex + 1
+
+        // 添加审批状态列的合并配置
+        merges.push({
+          row: group.startRow,
+          col: processStatusColumnIndex,
+          rowspan: rowCount,
+          colspan: 1,
+        })
+
+        // 添加发起人列的合并配置
+        merges.push({
+          row: group.startRow,
+          col: createByColumnIndex,
+          rowspan: rowCount,
+          colspan: 1,
+        })
+
+        // 添加操作列的合并配置
+        merges.push({
+          row: group.startRow,
+          col: operateColumnIndex,
+          rowspan: rowCount,
+          colspan: 1,
+        })
+
+        // 添加发起时间列的合并配置
+        merges.push({
+          row: group.startRow,
+          col: processStartTimeColumnIndex,
+          rowspan: rowCount,
+          colspan: 1,
+        })
+      }
+    })
+
+    console.log(merges, 'merges-----')
+    console.log('合并配置数量:', merges.length)
 
     return merges
   }
 
   const createTable = computed(() => {
+    const controlConfigList = lowCode.formDetail?.formConfig
+      .controlConfigs as ControlConfig[]
+
+    if (!Array.isArray(controlConfigList)) {
+      return []
+    }
+
+    // 主表配置
     const controlConfigs =
-      lowCode.formDetail?.formConfig.controlConfigs?.filter(
-        (item: any) => item.visible
-      ) || []
+      controlConfigList.filter((item: any) => item.visible) || []
 
     // 获取子表配置
     const subTableConfigs =
-      lowCode.formDetail?.formConfig.controlConfigs?.filter(
-        (item: any) => item.controlType == 'TABLE'
-      ) || []
+      controlConfigList.filter((item: any) => item.controlType == 'TABLE') || []
+
     const subTableControls = subTableConfigs
       .map((table: any) => {
         return table.tableConfig.controls
@@ -398,9 +533,30 @@ export const useTable = () => {
       })
       .flat()
 
+    // 获取自定义模板表格
+    const customTableConfigs =
+      controlConfigList.filter(
+        (item: any) => item.controlType == 'CUSTOM_TABLE'
+      ) || []
+
+    const customTableControls = customTableConfigs
+      .map((table: any) => {
+        return table.tableConfig.controls
+          .filter((item: any) => item.visible)
+          .map((item: any) => {
+            return {
+              ...item,
+              tableName: table.fieldName,
+              tableLabel: table.label,
+              isCustomTable: true,
+            }
+          })
+      })
+      .flat()
+
     // 分离主表字段和子表字段
     const mainTableFields = controlConfigs
-    const subTableFields = subTableControls
+    const subTableFields = [...subTableControls, ...customTableControls]
 
     // 处理主表字段
     const mainTableColumns = mainTableFields.map((item: any) => {
@@ -460,7 +616,8 @@ export const useTable = () => {
             align: 'center' as const,
             showOverflow: true,
             params: {
-              isSubTable: true,
+              isSubTable: item.isSubTable,
+              isCustomTable: item.isCustomTable,
               tableName: item.tableName,
             },
           }
@@ -500,6 +657,14 @@ export const useTable = () => {
         slots: { default: 'createBy' },
       },
       {
+        field: 'processStartTime',
+        title: '发起时间',
+        width: 200,
+        align: 'center' as const,
+        showOverflow: true,
+        slots: { default: 'processStartTime' },
+      },
+      {
         field: 'operate',
         title: '操作',
         width: 260,
@@ -511,6 +676,12 @@ export const useTable = () => {
     ])
 
     console.log(columns, 'columns')
+    console.log('列数统计:', {
+      mainTableColumns: mainTableColumns.length,
+      subTableColumns: subTableColumns.length,
+      totalColumns: columns.length,
+      columnTitles: columns.map((col) => col.title || col.field),
+    })
 
     // 返回完整的表格配置
     return {
@@ -597,6 +768,7 @@ export const useTable = () => {
     }
 
     console.log(searchValues, 'searchValues')
+    console.log(searchCondition, 'searchCondition')
 
     return searchCondition
       .filter((item) => searchValues[item.fieldName])
@@ -634,6 +806,9 @@ export const useTable = () => {
               operator = '='
               break
             case 'select':
+              // 下拉框和单选框支持精确匹配
+              operator = '='
+              break
             case 'radio':
               // 下拉框和单选框支持精确匹配
               operator = '='
@@ -672,6 +847,42 @@ export const useTable = () => {
       })
   }
 
+  const result = ref<{ [key: string]: any }>({})
+  const customTableLength = ref<number>(0)
+  const getCustomData = (mainData: any, customTableFieldNames: string[]) => {
+    customTableFieldNames.map((fieldName) => {
+      const currentData = mainData[fieldName]
+      try {
+        // 判断是否是JSON字符串
+        if (
+          typeof currentData === 'string' &&
+          (currentData[0] === '[' || currentData[0] === '{')
+        ) {
+          const tableData = JSON.parse(currentData)
+          console.log(tableData, '---tableData ----------------')
+          if (tableData.length > customTableLength.value) {
+            customTableLength.value = tableData.length
+          }
+          if (result.value[fieldName]) {
+            result.value[fieldName].push(...tableData)
+          } else {
+            result.value[fieldName] = tableData
+          }
+        }
+      } catch (e) {
+        console.error(e)
+        console.log('数据解析失败')
+      }
+    })
+
+    console.log(result, '---result---')
+    return result.value
+  }
+
+  // 生成随机id
+  const generateId = () =>
+    'component_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9)
+
   /**
    * 根据子表数据生成表格行数据
    * 数据结构: { mainData: {...}, subDataList: { tableName: [...] } }
@@ -679,12 +890,26 @@ export const useTable = () => {
   const generateTableRows = (records: any[]) => {
     const tableRows: any[] = []
 
+    const customTableFieldNames = (
+      (lowCode.formDetail?.formConfig?.controlConfigs as any[]) || []
+    )
+      .filter((item: any) => item.controlType === 'CUSTOM_TABLE')
+      .map((i) => i.fieldName)
+
+    result.value = {}
     records.forEach((record: any) => {
       const { mainData, subDataList } = record
+
+      const customTableData = getCustomData(mainData, customTableFieldNames)
 
       // 获取所有子表数据，找到最大行数
       let maxSubTableRows = 0
       const subTableNames: string[] = []
+
+      Object.keys(customTableData).forEach((tableName) => {
+        subTableNames.push(tableName)
+        maxSubTableRows = Math.max(maxSubTableRows, customTableLength.value)
+      })
 
       if (subDataList) {
         Object.keys(subDataList).forEach((tableName) => {
@@ -706,6 +931,7 @@ export const useTable = () => {
           subDataList,
           createBy: record.createBy,
           processStatus: record.processStatus,
+          processStartTime: record.processStartTime,
           _rowSpan: 1,
           _isFirstRow: true,
           _originalId: record.id,
@@ -724,6 +950,9 @@ export const useTable = () => {
             _subTableRowIndex: i,
             createBy: record.createBy,
             processStatus: record.processStatus,
+            processStartTime: record.processStartTime,
+            customTableData,
+            id: generateId(),
           }
 
           // 为每个子表添加当前行的数据
@@ -761,8 +990,8 @@ export const useTable = () => {
       console.log(res.info.records, 'res.info.records')
 
       const generatedRows = generateTableRows(res.info.records)
-      console.log(generatedRows, 'generatedRows')
       tableData.value = generatedRows
+      console.log(tableData.value, 'tableData.value -----------')
     }
     tableLoading.value = false
   }
@@ -949,6 +1178,8 @@ export interface DingTalkProcessNodeSubmitDTO {
 }
 
 export const processToData = (data: processJson, type?: 'permission') => {
+  console.log(data, ' data ')
+
   let result: DingTalkProcessNodeSubmitDTO[] = []
   const deepData = (_data: processJson) => {
     // @ts-ignore
@@ -1026,7 +1257,7 @@ export const parseBlankTemplate = (template: string) => {
     placeholder: string
   }
 
-  const blankRegex = /\##{blank}##/g
+  const blankRegex = /\{{{bank}}}/g
   const blanks: BlankInfo[] = []
   const errors: string[] = []
   let match
@@ -1040,7 +1271,7 @@ export const parseBlankTemplate = (template: string) => {
   }
 
   if (blanks.length === 0) {
-    errors.push('模板中没有找到填空位置，请使用 ##{blank}## 标记')
+    errors.push('模板中没有找到填空位置，请使用 {{{bank}}} 标记')
   }
 
   // 检查编号连续性

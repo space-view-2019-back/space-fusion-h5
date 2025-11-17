@@ -18,13 +18,7 @@
         />
       </FormLabel>
     </div>
-    <CustomTag
-      customType="info"
-      @click="showContractDialog"
-      class="!h-[24px] cursor-pointer"
-    >
-      添加
-    </CustomTag>
+    <Button @click="showContractDialog" size="small">添加</Button>
     <CreateView
       v-model:visible="createFormVisible"
       @save-success="handleSaveSuccess"
@@ -37,9 +31,8 @@ import { nextTick, ref, watch } from 'vue'
 
 import { useRoute } from 'vue-router'
 
-import { FormLabel, Input } from '@monorepo/ui'
+import { Button, FormLabel, Input } from '@monorepo/ui'
 
-import CustomTag from '../../../../planManage/src/components/CustomTag.vue'
 import eventbus from '../../../utils/eventbus'
 import CreateView from './CreateView.vue'
 

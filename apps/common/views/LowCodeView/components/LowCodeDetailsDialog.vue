@@ -389,26 +389,59 @@ const initSubDataList = (formConfig: any) => {
   const formList = formConfig.controlConfigs
   setTimeout(() => {
     formList
-      .filter((item: any) => item.controlType == 'TABLE')
+      .filter(
+        (item: any) =>
+          item.controlType == 'TABLE' || item.controlType == 'CUSTOM_TABLE'
+      )
       .forEach((item: any) => {
-        if (!item.controlConfig.controlConfig) {
-          subDataList.value[item.tableConfig.tableName] =
-            item.controlConfig.props.defaultTableData || []
-          return
+        if (item.controlType == 'CUSTOM_TABLE') {
+          // 强制使用 fieldName
+          item.tableConfig.tableName = item.fieldName
+
+          if (processDetail.value?.obj) {
+            try {
+              const tableDataJson =
+                processDetail.value?.obj?.mainData?.[item.fieldName]
+              // 判断是否是JSON字符串
+              if (
+                typeof tableDataJson === 'string' &&
+                (tableDataJson[0] === '[' || tableDataJson[0] === '{')
+              ) {
+                const tableData = JSON.parse(tableDataJson)
+                subDataList.value[item.fieldName] = tableData
+              }
+            } catch (e) {
+              console.log(e)
+              console.log('数据解析失败')
+            }
+          }
+          try {
+            defaultTableMergeCellsMap.value =
+              item.controlConfig?.props?.defaultTableMergeCells || []
+          } catch (e) {
+            console.log(e)
+            console.log('defaultTableMergeCellsMap数据解析失败')
+          }
         }
 
-        subDataList.value[item.tableConfig.tableName] =
-          item.controlConfig.controlConfig.props.defaultTableData || []
+        if (item.controlType == 'TABLE') {
+          if (!item.controlConfig.controlConfig) {
+            subDataList.value[item.tableConfig.tableName] =
+              item.controlConfig.props.defaultTableData || []
+            return
+          }
 
-        defaultTableMergeCellsMap.value =
-          item.controlConfig.controlConfig.props.defaultTableMergeCells || []
+          subDataList.value[item.tableConfig.tableName] =
+            item.controlConfig.controlConfig.props.defaultTableData || []
+
+          defaultTableMergeCellsMap.value =
+            item.controlConfig.controlConfig.props.defaultTableMergeCells || []
+        }
       })
   }, 300)
 }
 
 const getFormConfig = (data: any) => {
-  console.log(data, ' data ------')
-
   if (data) {
     if (data.mainData) {
       formData.value = data.mainData
@@ -1117,8 +1150,8 @@ const getApproval = async (row: any) => {
     props.showType == 'h5' ? 'approval' : 'row'
   )
 
+  processDetail.value = res.info
   if (props.showType == 'h5') {
-    processDetail.value = res.info
     emit('changeFormId', processDetail.value?.obj?.formMetadata?.id)
     return
   }
@@ -1393,6 +1426,13 @@ const isShowTable = (row: any) => {
   if (row.controlType == 'TABLE') {
     const result = row.tableConfig.controls.some((item: any) => {
       return isShowControl({ ...item, tableName: row.tableConfig.tableName })
+    })
+    return result
+  }
+
+  if (row.controlType == 'CUSTOM_TABLE') {
+    const result = row.tableConfig.controls.some((item: any) => {
+      return isShowControl({ ...item, tableName: row.fieldName })
     })
     return result
   }

@@ -537,6 +537,7 @@ watch(
 )
 
 const getFormat = (row: any): string => {
+  console.log(row, 'row')
   if (row.props.type == 'datetime' || row.props.type == 'datetimerange') {
     return 'YYYY-MM-DD HH:mm:ss'
   }
@@ -584,21 +585,36 @@ const initSubDataList = () => {
   subDataList.value = {}
   setTimeout(() => {
     formList.value
-      .filter((item: any) => item.controlType == 'TABLE')
+      .filter((item: any) => item.controlType == 'CUSTOM_TABLE')
       .forEach((item: any) => {
-        if (!item.controlConfig.controlConfig) {
-          subDataList.value[item.tableConfig.tableName] =
-            item.controlConfig.props.defaultTableData || []
-          return
+        if (item.controlType == 'CUSTOM_TABLE') {
+          // 强制使用 fieldName
+          item.tableConfig.tableName = item.fieldName
+          if (!item.props?.defaultTableData) {
+            subDataList.value[item.tableConfig.tableName] =
+              item.controlConfig.props.defaultTableData || []
+            return
+          }
+
+          subDataList.value[item.fieldName] = item.props.defaultTableData || []
+
+          defaultTableMergeCellsMap.value =
+            item.props.defaultTableMergeCells || []
         }
 
-        subDataList.value[item.tableConfig.tableName] =
-          item.controlConfig.controlConfig.props.defaultTableData || []
+        if (item.controlType == 'TABLE') {
+          if (!item.controlConfig.controlConfig) {
+            subDataList.value[item.tableConfig.tableName] =
+              item.controlConfig.props.defaultTableData || []
+            return
+          }
 
-        defaultTableMergeCellsMap.value =
-          item.controlConfig.controlConfig.props.defaultTableMergeCells || []
+          subDataList.value[item.tableConfig.tableName] =
+            item.controlConfig.controlConfig.props.defaultTableData || []
 
-        // subDataList.value = subDataList.value
+          defaultTableMergeCellsMap.value =
+            item.controlConfig.controlConfig.props.defaultTableMergeCells || []
+        }
       })
   }, 300)
 }
@@ -658,6 +674,13 @@ const formList = computed(() => {
         return {
           ...item,
           ...item.tableConfig,
+        }
+      }
+
+      if (item.controlType == 'CUSTOM_TABLE') {
+        return {
+          ...item,
+          ...item.controlConfig,
         }
       }
 
@@ -950,6 +973,13 @@ const isShowTable = (row: any) => {
     return result
   }
 
+  if (row.controlType == 'CUSTOM_TABLE') {
+    const result = row.controlConfig.subTableComponents.some((item: any) => {
+      return isShowControl({ ...item, tableName: row.tableConfig.tableName })
+    })
+    return result
+  }
+
   return false
 }
 
@@ -1009,19 +1039,40 @@ const addFormData = async (obj: any, processNodeConfig: any) => {
   if (Object.keys(obj).length > 0) {
     queryData.mainData = obj
   }
+
   if (Object.keys(subTableData.value).length > 0) {
+    console.log(formList.value, '----formList.val---')
+
+    const CUSTOM_TABLE_KEYS = formList.value
+      .filter((i) => i.controlType == 'CUSTOM_TABLE')
+      .map((i) => i.fieldName)
+
+    console.log(CUSTOM_TABLE_KEYS, '----CUSTOM_TABLE_KEYS---')
     const result: { [key: string]: any[] } = {}
 
+    console.log(subTableData.value, 'subTableData.value')
+
     Object.keys(subTableData.value).forEach((key: any) => {
-      result[key] = subTableData.value[key].map((item: any) => {
-        if (item._id) {
-          delete item._id
+      // 模板表格数据存储到主表中
+      if (CUSTOM_TABLE_KEYS.includes(key)) {
+        if (!queryData.mainData) {
+          queryData.mainData = {}
         }
-        return item
-      })
+
+        queryData.mainData[key] = JSON.stringify(subTableData.value[key])
+      } else {
+        result[key] = subTableData.value[key].map((item: any) => {
+          if (item._id) {
+            delete item._id
+          }
+          return item
+        })
+      }
     })
 
-    queryData.subDataList = result
+    if (Object.keys(result).length) {
+      queryData.subDataList = result
+    }
   }
 
   if (processNodeConfig) {
