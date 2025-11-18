@@ -11,11 +11,11 @@
       stripe
       :edit-rules="editRules"
       show-overflow
+      :scroll-x="{ enabled: true, gt: 0 }"
       :row-config="{
         isHover: true,
         keyField: '_id',
       }"
-      :merge-cells="props.mergeCells"
       @cell-click="handleRowClick"
     >
       <template #customSeq="{ $rowIndex }">
@@ -84,7 +84,7 @@
             placeholder="请选择"
             :teleported="true"
             popper-class="sub-table-select-popper"
-            :options="column.params.props.options"
+            :options="getOptions(column)"
             :disabled="FormItemIsDisable(column)"
             v-if="!appStore.isMobile"
           />
@@ -145,8 +145,8 @@
       <template #seq="data">
         <div>{{ data.$rowIndex + 1 }}</div>
       </template>
-      <template #operate="{ row }">
-        <div v-if="isShowAddBtn">
+      <template #operate="{ row }" v-if="isShowAddBtn">
+        <div>
           <Button type="danger" size="small" @click="handleDelete(row)">
             删除行
           </Button>
@@ -573,6 +573,10 @@ const isShowControl = (column: any) => {
 const isShowAddBtn = computed(() => {
   console.log(props.config, '----props.config----')
 
+  if (!props.disabled && props.config.controlType == 'TABLE') {
+    return true
+  }
+
   return (
     !props.disabled &&
     (props.config.controlType == 'CUSTOM_TABLE' ||
@@ -639,7 +643,7 @@ const getMinWidth = (controlConfig: any) => {
 
 // 根据 controls 生成表格列配置
 const tableColumns = computed(() => {
-  const columns = [
+  let columns = [
     {
       field: '_seq',
       title: '序号',
@@ -674,6 +678,14 @@ const tableColumns = computed(() => {
       slots: { default: 'operate' },
     },
   ]
+
+  if (
+    props.showType != 'create' &&
+    props.config.controlType == 'CUSTOM_TABLE'
+  ) {
+    columns = columns.filter((item: any) => item.field !== 'operate')
+  }
+
   if (props.disabled) {
     return columns.filter((item: any) => item.field !== 'operate')
   }
@@ -888,6 +900,14 @@ const getFormItemTemplate = (row: any) => {
   if (targetValue && targetValue.isTemplate) {
     return targetValue.value
   }
+}
+
+const getOptions = (column: any) => {
+  if (column.params?.props?.options) {
+    return column.params.props.options
+  }
+
+  return []
 }
 
 defineExpose({

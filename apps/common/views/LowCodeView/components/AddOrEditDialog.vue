@@ -162,7 +162,16 @@
 
       <template #footer>
         <div class="dialog-footer">
-          <div></div>
+          <div>
+            <Button
+              v-if="form.id"
+              @click="handleDelete"
+              type="danger"
+              size="small"
+            >
+              删除
+            </Button>
+          </div>
           <div>
             <Button @click="_visible = false" size="small">关闭</Button>
             <Button
@@ -193,6 +202,7 @@ import {
 } from 'vue'
 
 import { ElMessage, FormInstance } from 'element-plus'
+import { ElMessageBox } from 'element-plus'
 
 import {
   ApprovalItem,
@@ -211,6 +221,7 @@ import { useLowCode } from '../../../store/modules/lowCode'
 import eventbus from '../../../utils/eventbus'
 import { FormOperationPermissionEnum } from '../../lowCodeProcess/config'
 import { LogicOperatorEnum } from '../config'
+import { ProcessTypeEnum } from '../config'
 import { processToData } from '../hooks'
 import SubTable from './SubTable.vue'
 
@@ -238,7 +249,7 @@ const _visible = ref(props.visible)
 const processJson = ref<any>({})
 
 const showSaveBtn = computed(() => {
-  if (!form.value.id) {
+  if (!form.value.id || !_processJson.value.currentNode?.nodeId) {
     return true
   }
 
@@ -518,7 +529,6 @@ const updateProcessJson = () => {
 
   deepData(processData, _processJson.value.childNode)
   _processJson.value = _processJson.value.childNode
-
   // 使用完成后清空用户对象映射
   userItemMap.value = {}
   console.log('流程数据更新完成:', _processJson.value)
@@ -1041,16 +1051,11 @@ const addFormData = async (obj: any, processNodeConfig: any) => {
   }
 
   if (Object.keys(subTableData.value).length > 0) {
-    console.log(formList.value, '----formList.val---')
-
     const CUSTOM_TABLE_KEYS = formList.value
       .filter((i) => i.controlType == 'CUSTOM_TABLE')
       .map((i) => i.fieldName)
 
-    console.log(CUSTOM_TABLE_KEYS, '----CUSTOM_TABLE_KEYS---')
     const result: { [key: string]: any[] } = {}
-
-    console.log(subTableData.value, 'subTableData.value')
 
     Object.keys(subTableData.value).forEach((key: any) => {
       // 模板表格数据存储到主表中
@@ -1118,7 +1123,8 @@ const updateFormData = async (obj: any, processNodeConfig: any) => {
   const res = await lowCodeAPI.updateFormData(
     lowCodeStore.formDetail?.id || '',
     queryData,
-    currentNodeId.value || ''
+    currentNodeId.value || '',
+    currentRowId.value || ''
   )
 
   if (res.status) {
@@ -1128,6 +1134,33 @@ const updateFormData = async (obj: any, processNodeConfig: any) => {
     lowCodeExamineProcessVisible.value = false
   }
 }
+
+const handleDelete = () => {
+  ElMessageBox.confirm('确定要删除吗？', '提示', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    buttonSize: 'small',
+    type: 'error',
+  }).then(() => {
+    lowCodeAPI
+      .deleteFormData(
+        lowCodeStore.formDetail?.id || '',
+        currentRowId.value || ''
+      )
+      .then(() => {
+        ElMessage.success('删除成功')
+        _visible.value = false
+        eventbus.$emit('refreshTableData')
+      })
+  })
+}
+
+const isonlyStart = computed(() => {
+  return (
+    _processJson.value?.type == ProcessTypeEnum.START &&
+    !_processJson.value?.childNode
+  )
+})
 
 const loadLoading = ref(false)
 const subTableRefs = ref<any[]>([])
@@ -1150,12 +1183,13 @@ const handleSubmit = async () => {
     formRef.value?.validate(async (valid: any) => {
       if (valid) {
         // 不走流程审批
-        if (!lowCodeStore.processDetail) {
+        if (!lowCodeStore.processDetail || isonlyStart.value) {
           console.log('不走流程审批')
-
           await submitConfirm()
           return
         }
+
+        console.log(lowCodeStore.processDetail, 'lowCodeStore.processDetail')
 
         lowCodeExamineProcessVisible.value = true
         console.log(_processJson.value, '_processJson')
@@ -1222,7 +1256,13 @@ const submitConfirm = async () => {
       }
     }
 
-    const result = processToData(_processJson.value)
+    console.log(_processJson.value, '_processJson.value ----')
+
+    let result: any[] = []
+    if (Object.keys(_processJson.value).length) {
+      result = processToData(_processJson.value)
+    }
+
     if (form.value.id) {
       await updateFormData(
         {

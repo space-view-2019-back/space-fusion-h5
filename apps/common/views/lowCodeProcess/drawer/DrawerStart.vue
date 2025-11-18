@@ -7,27 +7,19 @@
         label="谁可以提交"
         prop="userList"
         showType="dialog"
+        :input-full-width="true"
+        :disabled="lowCode.processDefinition?.published"
         v-model="form.userList"
       >
         <div class="user-select-container">
           <div v-if="Array.isArray(form.userList)">
-            <div
-              v-if="form.userList?.length"
-              @click="userSelectVisible = true"
-              class="user-tags-container"
-            >
+            <div v-if="form.userList?.length" class="user-tags-container">
               <Tag effect="dark" v-for="item in form.userList" :key="item">
                 {{ lowCode.userNicknameMap[item] }}
               </Tag>
             </div>
             <div v-else>
-              <Tag
-                class="cursor-pointer"
-                @click="userSelectVisible = true"
-                effect="plain"
-              >
-                公司所有人
-              </Tag>
+              <Tag class="cursor-pointer" effect="plain">公司所有人</Tag>
             </div>
           </div>
 
@@ -37,7 +29,7 @@
             v-model:model-value="form.userList"
             :options="lowCode.userSelect"
             :isMobile="false"
-            :showDepartment="true"
+            :disabled="true"
           />
         </div>
       </CustomFormItem>
@@ -53,6 +45,7 @@
               v-model="allPermission"
               :value="FormOperationPermissionEnum.EDITABLE"
               @change="setAllPermission"
+              :disabled="lowCode.processDefinition?.published"
             />
           </div>
           <div>
@@ -61,6 +54,7 @@
               v-model="allPermission"
               :value="FormOperationPermissionEnum.READONLY"
               @change="setAllPermission"
+              :disabled="lowCode.processDefinition?.published"
             />
           </div>
           <div>
@@ -69,6 +63,7 @@
               v-model="allPermission"
               :value="FormOperationPermissionEnum.HIDDEN"
               @change="setAllPermission"
+              :disabled="lowCode.processDefinition?.published"
             />
           </div>
         </div>
@@ -86,6 +81,7 @@
                 label=" "
                 v-model="item.type"
                 :value="FormOperationPermissionEnum.EDITABLE"
+                :disabled="lowCode.processDefinition?.published"
               />
             </div>
             <div>
@@ -93,6 +89,7 @@
                 label=" "
                 v-model="item.type"
                 :value="FormOperationPermissionEnum.READONLY"
+                :disabled="lowCode.processDefinition?.published"
               />
             </div>
             <div>
@@ -100,6 +97,7 @@
                 label=" "
                 v-model="item.type"
                 :value="FormOperationPermissionEnum.HIDDEN"
+                :disabled="lowCode.processDefinition?.published"
               />
             </div>
           </div>
@@ -257,7 +255,8 @@ defineExpose({
 .user-select-container {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: flex-end;
+  justify-content: flex-end;
   width: 100%;
   .user-tags-container {
     display: flex;

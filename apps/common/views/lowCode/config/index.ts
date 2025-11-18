@@ -1,3 +1,16 @@
+// 发起类型
+export enum InitiatorPermissionType {
+  ALL = '1',
+  SPECIFIED = '2',
+}
+
+// 表单状态
+export enum FormStatus {
+  DRAFT = '0', // 草稿
+  PUBLISHED = '1', // 已发布
+  DISABLED = '2', // 已禁用
+}
+
 export const Icons = {
   InputIcon: () => '📝',
   TextareaIcon: () => '📄',

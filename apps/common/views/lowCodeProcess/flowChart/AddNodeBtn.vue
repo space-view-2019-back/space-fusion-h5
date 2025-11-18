@@ -7,6 +7,7 @@
         ref="buttonRef"
         size="small"
         v-click-outside="onClickOutside"
+        :disabled="lowCode.processDefinition?.published"
       >
         <el-icon :size="14"><Plus /></el-icon>
       </Button>
@@ -74,6 +75,9 @@ import { getRandomId } from '@monorepo/utils'
 
 import { ApprovalTypeEnum } from '../../../api/code-wave-process/process'
 import eventbus from '../../../utils/eventbus'
+import { useLowCode } from '../../../store'
+
+const lowCode = useLowCode()
 
 const props = defineProps({
   node: {

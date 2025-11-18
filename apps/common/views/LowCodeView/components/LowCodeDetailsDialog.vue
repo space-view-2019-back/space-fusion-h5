@@ -337,6 +337,7 @@ import {
   LowCodeExamine,
 } from '@monorepo/ui'
 
+import { ProcessStatus } from '../../../../oa/src/views/H5/enum/index'
 import lowCodeAPI from '../../../api/low-code'
 import { uploadFileApi } from '../../../api/sat-basic/file'
 import { useAppStore, useUserStore } from '../../../store'
@@ -425,17 +426,7 @@ const initSubDataList = (formConfig: any) => {
         }
 
         if (item.controlType == 'TABLE') {
-          if (!item.controlConfig.controlConfig) {
-            subDataList.value[item.tableConfig.tableName] =
-              item.controlConfig.props.defaultTableData || []
-            return
-          }
-
-          subDataList.value[item.tableConfig.tableName] =
-            item.controlConfig.controlConfig.props.defaultTableData || []
-
-          defaultTableMergeCellsMap.value =
-            item.controlConfig.controlConfig.props.defaultTableMergeCells || []
+          subDataList.value = cloneDeep(detailsData.value.subDataList)
         }
       })
   }, 300)
@@ -449,16 +440,28 @@ const getFormConfig = (data: any) => {
 
     if (data.formMetadata && data.formMetadata.formConfig) {
       const formConfig = JSON.parse(data.formMetadata.formConfig)
+      console.log(formConfig, '------formConfig')
+
       userSetSubDataList.value = data.subDataList
 
       initSubDataList(formConfig)
 
       if (formConfig) {
-        return formConfig.controlConfigs.map((i: any) => ({
-          ...i.controlConfig,
-          fieldName: i.fieldName || formConfig.fieldName,
-          tableName: data.formMetadata.mainTableName,
-        }))
+        return formConfig.controlConfigs.map((i: any) => {
+          if (i.controlType == 'CUSTOM_TABLE') {
+            return i
+          }
+
+          if (i.controlType == 'TABLE') {
+            return i
+          }
+
+          return {
+            ...i.controlConfig,
+            fieldName: i.fieldName || formConfig.fieldName,
+            tableName: data.formMetadata.mainTableName,
+          }
+        })
       }
     }
   }
@@ -905,7 +908,7 @@ const transferUser = async () => {
   if (res.status) {
     ElMessage.success('审批成功')
     getApproval({
-      id: currentRow.value.mainData?.id || currentRow.value?.id,
+      id: currentRow.value.processId || currentRow.value?.id,
     })
     emit('refresh')
     drawerVisible.value = false
@@ -914,6 +917,11 @@ const transferUser = async () => {
 }
 
 const isShowTitle = (row: any) => {
+  // 流程结束，所有控件都显示
+  if (isEndProcess.value && row.type == 'title') {
+    return true
+  }
+
   if (row.type == 'title') {
     return isShowControl(row)
   }
@@ -930,7 +938,7 @@ const rollbackUser = async () => {
   if (res.status) {
     ElMessage.success('审批成功')
     getApproval({
-      id: currentRow.value.mainData?.id || currentRow.value?.id,
+      id: currentRow.value.processId || currentRow.value?.id,
     })
     emit('refresh')
     drawerVisible.value = false
@@ -1044,18 +1052,33 @@ const updateFormData = async (obj: any, processNodeConfig: any) => {
     queryData.mainData = obj
   }
   if (Object.keys(subTableData.value).length > 0) {
+    const CUSTOM_TABLE_KEYS = detailsData.value.formConfig
+      .filter((i: any) => i.controlType == 'CUSTOM_TABLE')
+      .map((i: any) => i.fieldName)
+
     const result: { [key: string]: any[] } = {}
 
     Object.keys(subTableData.value).forEach((key: any) => {
-      result[key] = subTableData.value[key].map((item: any) => {
-        if (item._id) {
-          delete item._id
+      // 模板表格数据存储到主表中
+      if (CUSTOM_TABLE_KEYS.includes(key)) {
+        if (!queryData.mainData) {
+          queryData.mainData = {}
         }
-        return item
-      })
+
+        queryData.mainData[key] = JSON.stringify(subTableData.value[key])
+      } else {
+        result[key] = subTableData.value[key].map((item: any) => {
+          if (item._id) {
+            delete item._id
+          }
+          return item
+        })
+      }
     })
 
-    queryData.subDataList = result
+    if (Object.keys(result).length) {
+      queryData.subDataList = result
+    }
   }
 
   if (processNodeConfig) {
@@ -1081,8 +1104,9 @@ const updateFormData = async (obj: any, processNodeConfig: any) => {
   if (res.status) {
     ElMessage.success('更新成功')
     drawerVisible.value = false
+    emit('refresh')
     getApproval({
-      id: currentRow.value.mainData?.id || currentRow.value.id,
+      id: currentRow.value.processId || currentRow.value.id,
     })
   }
 }
@@ -1131,10 +1155,10 @@ const handleSubmitApproval = async () => {
   if (res.status) {
     ElMessage.success('审批成功')
     drawerVisible.value = false
-    getApproval({
-      id: currentRow.value.mainData.id || currentRow.value.id,
-    })
     emit('refresh')
+    getApproval({
+      id: currentRow.value.processId || currentRow.value.id,
+    })
   }
 }
 
@@ -1143,11 +1167,10 @@ const currentRow = ref()
 const processDetail = ref()
 const getApproval = async (row: any) => {
   currentRow.value = row
-  console.log(props.showType, 'props.showType')
 
   const res = await lowCodeAPI.getProcessDetailByDataIdV2(
-    row.mainData?.id || row.id,
-    props.showType == 'h5' ? 'approval' : 'row'
+    row.processId || row.id,
+    'approval'
   )
 
   processDetail.value = res.info
@@ -1167,13 +1190,19 @@ const h5Open = () => {
   open(processDetail.value)
 }
 
+const isEndProcess = computed(() => {
+  return detailsData.value.processStatus == ProcessStatus.COMPLETED
+})
+
 const open = (data: any) => {
   visible.value = true
   console.log(data, ' --data-- ')
+
   detailsData.value = {
     ...data.obj,
     nodeId: data.nodeId,
     title: data.obj?.formMetadata?.formName,
+    processStatus: data.processStatus,
     formConfig: getFormConfig(data.obj),
     submitProcessNodeInfo: data.processNodeList,
   }
@@ -1389,8 +1418,13 @@ const isShowFormItem = (row: any) => {
   if (row.type == 'title') {
     return false
   }
-  if (row.controlType == 'TABLE') {
+  if (row.controlType == 'TABLE' || row.controlType == 'CUSTOM_TABLE') {
     return false
+  }
+
+  // 流程结束，所有控件都显示
+  if (isEndProcess.value) {
+    return true
   }
 
   return isShowControl(row)
@@ -1423,6 +1457,16 @@ const FormItemIsDisable = (row: any) => {
 }
 
 const isShowTable = (row: any) => {
+  console.log(row, '111111')
+
+  // 流程结束，所有控件都显示
+  if (
+    isEndProcess.value &&
+    (row.controlType == 'TABLE' || row.controlType == 'CUSTOM_TABLE')
+  ) {
+    return true
+  }
+
   if (row.controlType == 'TABLE') {
     const result = row.tableConfig.controls.some((item: any) => {
       return isShowControl({ ...item, tableName: row.tableConfig.tableName })
@@ -1430,7 +1474,10 @@ const isShowTable = (row: any) => {
     return result
   }
 
-  if (row.controlType == 'CUSTOM_TABLE') {
+  if (
+    row.controlType == 'CUSTOM_TABLE' ||
+    (!row.controlType && row.props?.type == 'templateTable')
+  ) {
     const result = row.tableConfig.controls.some((item: any) => {
       return isShowControl({ ...item, tableName: row.fieldName })
     })
@@ -1457,7 +1504,11 @@ const getClass = (component: any) => {
     return ''
   }
 
-  if (component.componentType === '3' || component.controlType == 'TABLE') {
+  if (
+    component.componentType === '3' ||
+    component.controlType == 'TABLE' ||
+    component.controlType == 'CUSTOM_TABLE'
+  ) {
     if (
       component.props?.type == 'departmentSelect' ||
       component.props?.type == 'phone'

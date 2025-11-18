@@ -1,52 +1,26 @@
 <template>
   <div class="drawer-content">
-    <Form :model="form" label-width="140px" label-position="top">
-      <FormItem label="名称">
-        <Input v-model="form.name" />
+    <Form :model="form" label-width="90px" label-position="left">
+      <FormItem label="名称" :input-full-width="true">
+        <Input
+          v-model="form.name"
+          :disabled="lowCode.processDefinition?.published"
+        />
       </FormItem>
 
-      <FormItem label="">
-        <div class="approver-container-label">抄送人</div>
-        <div class="approver-container">
-          <!-- 常用审批人 -->
-          <div class="approver-container-item">
-            <div class="approver-container-item-title">
-              <svg-icon icon-class="common-user" />
-              <span>常用抄送人</span>
-            </div>
-            <el-checkbox-group
-              class="approver-container-item-checkbox"
-              v-model="form.commonNotifier"
-            >
-              <el-checkbox label="指定成员" value="specifiedMember" />
-              <el-checkbox label="角色" value="role" />
-              <!--<el-checkbox
-                label="主管理员"
-                value="sys_manage"
-                @change="changeSubRole($event, 'sys_manage')"
-              />
-              <el-checkbox
-                label="负责人"
-                value="leader"
-                @change="changeSubRole($event, 'leader')"
-              /> -->
-            </el-checkbox-group>
-          </div>
-          <!-- 主管 -->
-          <!-- <div class="approver-container-item">
-            <div class="approver-container-item-title">
-              <svg-icon icon-class="common-admin" />
-              <span>主管</span>
-            </div>
-            <el-checkbox-group
-              class="approver-container-item-checkbox"
-              v-model="form.supervisor"
-            >
-              <el-checkbox label="直属主管" value="directSupervisor" />
-              <el-checkbox label="部门主管" value="departmentSupervisor" />
-            </el-checkbox-group>
-          </div> -->
-        </div>
+      <FormItem
+        label="抄送人"
+        class="drawer-content-item"
+        :input-full-width="true"
+      >
+        <el-checkbox-group
+          class="approver-container-item-checkbox"
+          v-model="form.commonNotifier"
+          :disabled="lowCode.processDefinition?.published"
+        >
+          <el-checkbox label="指定成员" value="specifiedMember" />
+          <el-checkbox label="角色" value="role" />
+        </el-checkbox-group>
       </FormItem>
       <CustomFormItem
         v-if="form.commonNotifier.includes('specifiedMember')"
@@ -56,14 +30,17 @@
         label="人员选择"
         placeholder="请选择人"
         required
+        :input-full-width="true"
         :options="lowCode.userSelect"
         :userNicknameMap="lowCode.userNicknameMap"
+        :disabled="lowCode.processDefinition?.published"
       />
       <CustomFormItem
         v-if="form.commonNotifier.includes('role')"
         v-model="form.roleList"
         showType="dialog"
         form-type="userSelect"
+        :input-full-width="true"
         label="角色选择"
         placeholder="请选择角色"
         :options="lowCode.roleTreeList"
@@ -200,6 +177,21 @@ defineExpose({
         display: flex;
         flex-direction: column;
         align-items: flex-start;
+      }
+    }
+  }
+
+  :deep(.el-form) {
+    .drawer-content-item {
+      .el-form-item__content {
+        justify-content: flex-end !important;
+      }
+
+      &.drawer-content-item-radio {
+        .el-radio {
+          width: 100%;
+          margin-right: 0 !important;
+        }
       }
     }
   }

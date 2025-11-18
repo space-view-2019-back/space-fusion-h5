@@ -19,6 +19,7 @@ import { useRoute } from 'vue-router'
 import { ElMessage } from 'element-plus'
 
 import lowCodeAPI from '../../api/low-code'
+import { getRoleUserMapApi } from '../../api/sat-basic/role'
 import { useLowCode } from '../../store/modules/lowCode'
 import { useUserStore } from '../../store/modules/user'
 import Search from './components/Search.vue'
@@ -36,32 +37,32 @@ const lowCode = useLowCode()
 const userStore = useUserStore()
 
 // 递归为流程节点添加value属性
-const addValueToProcessNodes = (node: any): any => {
+const addValueToProcessNodes = async (node: any): Promise<any> => {
   if (!node) return null
 
   // 为当前节点添加value属性
   const nodeWithValue = {
     ...node,
     userItem: setProcessDefaultItems(node),
-    value: getDefaultValue(node),
+    value: await getDefaultValue(node),
   }
 
   if (node.type == ProcessTypeEnum.ROUTE) {
-    node.conditionNodes.forEach((item: any) => {
-      item.childNode = addValueToProcessNodes(item.childNode)
-    })
+    for (const item of node.conditionNodes) {
+      item.childNode = await addValueToProcessNodes(item.childNode)
+    }
   }
 
   // 递归处理childNode
   if (node.childNode) {
-    nodeWithValue.childNode = addValueToProcessNodes(node.childNode)
+    nodeWithValue.childNode = await addValueToProcessNodes(node.childNode)
   }
 
   return nodeWithValue
 }
 
 // 获取默认值
-const getDefaultValue = (node: any) => {
+const getDefaultValue = async (node: any) => {
   if (!node || !userStore.userInfo?.userId) return null
 
   if (node.type == ProcessTypeEnum.START) {
@@ -70,6 +71,11 @@ const getDefaultValue = (node: any) => {
 
   if (node.properties.commonApprover == ProcessTypeEnum.SELF) {
     return [userStore.userInfo.userId]
+  }
+
+  if (node.properties.commonApprover == ProcessTypeEnum.ROLE) {
+    const res = await getRoleUserMapApi(node.properties.roleList)
+    return Object.values(res.info).flat()
   }
 
   if (node.properties?.userList?.length) {
@@ -107,12 +113,14 @@ const getProcessDetail = async () => {
   if (res.status) {
     const processJson = JSON.parse(res.info.processJson)
     // 为流程节点添加value属性
-    const processJsonWithValue = addValueToProcessNodes(processJson)
+    const processJsonWithValue = await addValueToProcessNodes(processJson)
 
     lowCode.setProcessDetail({
       ...res.info,
       processJson: processJsonWithValue,
     })
+
+    console.log(processJsonWithValue, 'processJsonWithValue----------------')
 
     // 不限制发起人
     if (!processJsonWithValue.properties.userList.length) {
@@ -120,9 +128,10 @@ const getProcessDetail = async () => {
     }
     // 限制发起人
     else if (userStore.userInfo) {
-      const isStartPermission = processJsonWithValue.properties.userList.some(
-        (item: any) => item.id == userStore.userInfo?.userId
-      )
+      const isStartPermission =
+        processJsonWithValue.properties.userList.includes(
+          userStore.userInfo.userId
+        )
       lowCode.setHasStartPermission(isStartPermission)
     }
   }

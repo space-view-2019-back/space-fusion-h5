@@ -1,66 +1,64 @@
 <template>
   <div class="drawer-content">
-    <Form :model="form" label-width="140px" label-position="top" v-auto-animate>
+    <Form
+      :model="form"
+      label-width="160px"
+      label-position="left"
+      v-auto-animate
+    >
       <FormItem label="名称">
-        <Input v-model="form.name" />
+        <Input
+          v-model="form.name"
+          :disabled="lowCode.processDefinition?.published"
+        />
       </FormItem>
 
-      <FormItem label="审批类型">
+      <FormItem
+        label="审批类型"
+        label-position="left"
+        class="drawer-content-item"
+      >
         <div>
           <div>
-            <RadioGroup v-model="form.approvalType">
-              <Radio label="人工" :value="ApprovalTypeEnum.MANUAL" />
-              <Radio label="自动通过" :value="ApprovalTypeEnum.AUTO_AGREE" />
-              <Radio label="自动拒绝" :value="ApprovalTypeEnum.AUTO_REFUSE" />
-            </RadioGroup>
-          </div>
-
-          <div>
             <RadioGroup
-              v-model="form.approvalSettingType"
-              fill="#6cf"
-              size="small"
+              v-model="form.approvalType"
+              :disabled="lowCode.processDefinition?.published"
             >
-              <el-radio-button
-                label="设置审批人"
-                :value="ApprovalSettingTypeEnum.MANUAL"
-                size="small"
+              <Radio label="人工" :value="ApprovalTypeEnum.MANUAL" />
+              <Radio
+                label="自动通过"
+                :disabled="true"
+                :value="ApprovalTypeEnum.AUTO_AGREE"
               />
-              <el-radio-button
-                label="表单操作权限"
-                :value="ApprovalSettingTypeEnum.FORM_OPERATION_PERMISSION"
-                size="small"
+              <Radio
+                label="自动拒绝"
+                :disabled="true"
+                :value="ApprovalTypeEnum.AUTO_REFUSE"
               />
             </RadioGroup>
           </div>
         </div>
       </FormItem>
+
       <FormItem
         label="请选择该节点的审批人"
         v-if="
           form.approvalType === ApprovalTypeEnum.MANUAL &&
           form.approvalSettingType === ApprovalSettingTypeEnum.MANUAL
         "
+        class="drawer-content-item"
+        label-position="left"
       >
-        <div class="approver-container">
-          <!-- 常用审批人 -->
-          <div class="approver-container-item">
-            <div class="approver-container-item-title">
-              <svg-icon icon-class="common-user" />
-              <span>常用审批人</span>
-            </div>
-            <RadioGroup
-              class="approver-container-item-radio"
-              v-model="form.commonApprover"
-            >
-              <Radio label="指定成员" value="specifiedMember" />
-              <Radio label="发起人自己" value="self" />
-              <!-- <Radio label="发起人自选" value="selectedMember" /> -->
-              <Radio label="角色" value="role" />
-            </RadioGroup>
-          </div>
-        </div>
+        <RadioGroup
+          v-model="form.commonApprover"
+          :disabled="lowCode.processDefinition?.published"
+        >
+          <Radio label="指定成员" value="specifiedMember" />
+          <Radio label="发起人自己" value="self" />
+          <Radio label="角色" value="role" />
+        </RadioGroup>
       </FormItem>
+
       <CustomFormItem
         v-if="
           form.approvalType === ApprovalTypeEnum.MANUAL &&
@@ -70,16 +68,21 @@
         v-model="form.userList"
         showType="dialog"
         form-type="userSelect"
-        label="人员选择"
+        class="drawer-content-item"
+        label="指定成员"
         placeholder="请选择人"
+        :input-full-width="true"
         :options="lowCode.userSelect"
         :userNicknameMap="lowCode.userNicknameMap"
+        :disabled="lowCode.processDefinition?.published"
       />
+
       <FormItem v-else-if="form.commonApprover === 'self'" label="发起人自己">
         <span style="color: var(--text-placeholder)">
           发起人自己将作为审批人处理审批单
         </span>
       </FormItem>
+
       <CustomFormItem
         v-else-if="
           form.approvalType === ApprovalTypeEnum.MANUAL &&
@@ -90,12 +93,16 @@
         showType="dialog"
         form-type="userSelect"
         label="角色选择"
+        class="drawer-content-item"
         placeholder="请选择角色"
         :options="lowCode.roleTreeList"
         :userNicknameMap="lowCode.roleNicknameMap"
+        :input-full-width="true"
       />
+
       <FormItem
         label="审批类型"
+        class="drawer-content-item drawer-content-item-radio"
         v-if="
           form.approvalType === ApprovalTypeEnum.MANUAL &&
           form.commonApprover === 'specifiedMember' &&
@@ -104,6 +111,7 @@
       >
         <RadioGroup
           v-model="form.actType"
+          :disabled="lowCode.processDefinition?.published"
           class="approver-container-item-radio"
         >
           <Radio
@@ -122,14 +130,11 @@
       </FormItem>
 
       <!-- 当前节点控件权限 -->
-      <div
-        class="control-permission-container"
-        v-if="
-          form.approvalSettingType ===
-          ApprovalSettingTypeEnum.FORM_OPERATION_PERMISSION
-        "
-      >
+      <div class="control-permission-container">
         <!-- 头部 -->
+
+        <div class="control-permission-container-title">当前节点控件权限</div>
+
         <div class="control-permission-container-header">
           <div>表单字段</div>
           <div>
@@ -138,6 +143,7 @@
               v-model="allPermission"
               :value="FormOperationPermissionEnum.EDITABLE"
               @change="setAllPermission"
+              :disabled="lowCode.processDefinition?.published"
             />
           </div>
           <div>
@@ -146,6 +152,7 @@
               v-model="allPermission"
               :value="FormOperationPermissionEnum.READONLY"
               @change="setAllPermission"
+              :disabled="lowCode.processDefinition?.published"
             />
           </div>
           <div>
@@ -154,6 +161,7 @@
               v-model="allPermission"
               :value="FormOperationPermissionEnum.HIDDEN"
               @change="setAllPermission"
+              :disabled="lowCode.processDefinition?.published"
             />
           </div>
         </div>
@@ -171,6 +179,7 @@
                 label=" "
                 v-model="item.type"
                 :value="FormOperationPermissionEnum.EDITABLE"
+                :disabled="lowCode.processDefinition?.published"
               />
             </div>
             <div>
@@ -178,6 +187,7 @@
                 label=" "
                 v-model="item.type"
                 :value="FormOperationPermissionEnum.READONLY"
+                :disabled="lowCode.processDefinition?.published"
               />
             </div>
             <div>
@@ -185,6 +195,7 @@
                 label=" "
                 v-model="item.type"
                 :value="FormOperationPermissionEnum.HIDDEN"
+                :disabled="lowCode.processDefinition?.published"
               />
             </div>
           </div>
@@ -362,6 +373,10 @@ defineExpose({
       }
     }
 
+    .control-permission-container-title {
+      height: 40px;
+    }
+
     .control-permission-container-header {
       display: flex;
       height: 40px;
@@ -392,6 +407,25 @@ defineExpose({
     display: flex;
     flex-direction: column;
     align-items: flex-start;
+  }
+
+  :deep(.el-form) {
+    .drawer-content-item {
+      .el-form-item__content {
+        justify-content: flex-end !important;
+      }
+
+      .user-select-container {
+        width: 100% !important;
+      }
+
+      &.drawer-content-item-radio {
+        .el-radio {
+          width: 100%;
+          margin-right: 0 !important;
+        }
+      }
+    }
   }
 }
 </style>

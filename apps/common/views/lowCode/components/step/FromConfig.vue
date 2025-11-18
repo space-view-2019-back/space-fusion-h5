@@ -169,7 +169,7 @@
     </template>
 
     <template v-if="config?.isPrint">
-      <div class="property-label">参与打印</div>
+      <div class="property-label">是否展示</div>
       <Switch v-model="selectedComponent.print" class="property" />
     </template>
 

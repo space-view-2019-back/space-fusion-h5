@@ -51,13 +51,17 @@
                 <div class="condition-setter">
                   <!-- 发起人条件 -->
                   <div v-if="condition.type === 'dingtalk_user'">
-                    <div class="special-multi-select">
+                    <div
+                      class="special-multi-select"
+                      @click="handleUserSelectClick"
+                    >
                       <CustomFormItem
                         v-model="condition.userList"
                         form-type="userSelectSearch"
                         label="发起人"
                         label-width="100px"
                         class="user-select-item"
+                        :disabled="lowCode.processDefinition?.published"
                         userDialogTitle="发起人"
                         :options="lowCode.userSelect"
                         :userNicknameMap="lowCode.userNicknameMap"
@@ -220,6 +224,7 @@
               <el-button
                 style="margin: 16px 10px 16px 24px"
                 @click="addCondition(groupIndex)"
+                v-if="!lowCode.processDefinition?.published"
               >
                 <el-icon><Plus /></el-icon>
                 <span>添加条件</span>
@@ -238,6 +243,7 @@
           type="primary"
           style="margin: 16px 10px 16px 24px"
           @click="addConditionGroup"
+          v-if="!lowCode.processDefinition?.published"
         >
           <el-icon><Plus /></el-icon>
           <span>添加条件组</span>
@@ -306,7 +312,7 @@ import { Close, Delete, Plus } from '@element-plus/icons-vue'
 import { cloneDeep } from 'lodash-es'
 
 import { computed, PropType, ref, watch } from 'vue'
-
+import { ElMessage } from 'element-plus'
 import {
   Button,
   CustomFormItem,
@@ -406,6 +412,13 @@ const addFormulaCondition = () => {
     type: 'dingtalk_formula',
   })
   selectedFormulaCondition.value = [...selectedFormulaCondition.value, key]
+}
+
+const handleUserSelectClick = () => {
+  if (lowCode.processDefinition?.published) {
+    ElMessage.error('流程已发布，无法修改')
+    return
+  }
 }
 
 const removeFormulaCondition = (index: number) => {

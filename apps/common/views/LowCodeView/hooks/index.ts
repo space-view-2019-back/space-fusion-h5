@@ -162,6 +162,8 @@ export const useTable = () => {
           }
 
           if (Array.isArray(cellValue)) {
+            console.log(cellValue, '----cellValue---')
+
             return cellValue
               .map((item: any) => {
                 return new Date(item).toLocaleDateString('zh-CN')
@@ -658,7 +660,7 @@ export const useTable = () => {
       },
       {
         field: 'processStartTime',
-        title: '发起时间',
+        title: '流程发起时间',
         width: 200,
         align: 'center' as const,
         showOverflow: true,
@@ -674,14 +676,6 @@ export const useTable = () => {
         slots: { default: 'operate' },
       },
     ])
-
-    console.log(columns, 'columns')
-    console.log('列数统计:', {
-      mainTableColumns: mainTableColumns.length,
-      subTableColumns: subTableColumns.length,
-      totalColumns: columns.length,
-      columnTitles: columns.map((col) => col.title || col.field),
-    })
 
     // 返回完整的表格配置
     return {
@@ -932,6 +926,7 @@ export const useTable = () => {
           createBy: record.createBy,
           processStatus: record.processStatus,
           processStartTime: record.processStartTime,
+          processId: record.processId,
           _rowSpan: 1,
           _isFirstRow: true,
           _originalId: record.id,
@@ -951,6 +946,7 @@ export const useTable = () => {
             createBy: record.createBy,
             processStatus: record.processStatus,
             processStartTime: record.processStartTime,
+            processId: record.processId,
             customTableData,
             id: generateId(),
           }

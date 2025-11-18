@@ -17,7 +17,13 @@
     </template>
     <template #footer>
       <Button @click="closeDrawer">关闭</Button>
-      <Button @click="saveNode" type="primary">保存</Button>
+      <Button
+        @click="saveNode"
+        type="primary"
+        v-if="!lowCode.processDefinition?.published"
+      >
+        保存
+      </Button>
     </template>
   </Drawer>
 </template>

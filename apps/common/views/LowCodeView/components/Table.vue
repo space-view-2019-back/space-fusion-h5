@@ -47,12 +47,18 @@
           <Button
             type="primary"
             size="small"
+            v-if="row.processId"
             @click="openLowCodeDetailsDialog(row)"
           >
             审批详情
           </Button>
-          <Button type="primary" size="small" @click="handleEdit(row)">
-            编辑
+          <Button
+            v-if="!row.processId"
+            type="primary"
+            size="small"
+            @click="handleEdit(row)"
+          >
+            详情
           </Button>
           <Button type="danger" size="small" @click="handleDelete(row)">
             删除

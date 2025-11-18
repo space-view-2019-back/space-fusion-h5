@@ -4,6 +4,7 @@ import lowCodeAPI from '../../../api/low-code'
 import { useAppStore } from '../../../store'
 import { useLowCode } from '../../../store/modules/lowCode'
 import { ComponentTypeMapping } from '../config'
+import { FormStatus } from '../config'
 
 export const useFormDesign = () => {
   const lowCode = useLowCode()
@@ -69,7 +70,6 @@ export const useFormDesign = () => {
     if (component.props.type === 'templateTable') {
       return ComponentTypeMapping.templateTable
     }
-
 
     // @ts-ignore
     return ComponentTypeMapping[component.type]
@@ -281,6 +281,8 @@ export const useFormDesign = () => {
       adminPermissionList: getAdminPermissionList(formInfo),
       // 所在分组
       groupId: await getGroupId(formInfo),
+      // 表单状态
+      formStatus: lowCode.formDesignData?.formStatus || FormStatus.DISABLED,
     }
 
     if (controlConfigs.some((item: any) => !item.mainTableField)) {
@@ -293,9 +295,6 @@ export const useFormDesign = () => {
           }
         })
     }
-
-    console.log(config, 'config')
-    
 
     let res: any
     if (formInfo.id) {

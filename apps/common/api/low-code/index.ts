@@ -37,6 +37,20 @@ export default class lowCodeAPI {
   }
 
   /**
+   * 禁用表单
+   */
+  static disableForm(id: string) {
+    return axios.post<any>(`${baseUrl}/dynamic-form/disable?id=${id}`, {})
+  }
+
+  /**
+   * 启用表单
+   */
+  static enableForm(id: string) {
+    return axios.post<any>(`${baseUrl}/dynamic-form/publish?id=${id}`, {})
+  }
+
+  /**
    * 获取表单列表
    */
   static getFormList(data: any) {

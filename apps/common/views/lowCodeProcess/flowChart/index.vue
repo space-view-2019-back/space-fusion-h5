@@ -143,10 +143,10 @@ onBeforeUnmount(() => {
       :style="{
         transform: `translate(${dragOptions.posX}px, ${dragOptions.posY}px) scale(${dragOptions.scale})`,
       }"
-      :class="{
-        'no-allow-edit': lowCode.processDefinition?.published,
-      }"
     >
+      <!-- :class="{
+        'no-allow-edit': lowCode.processDefinition?.published,
+      }" -->
       <FlowChart />
     </div>
   </div>

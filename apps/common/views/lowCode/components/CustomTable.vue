@@ -450,6 +450,7 @@ const { height: subTableDialogContentHeight } = useElementSize(
 )
 const handleChangeTableData = (data: any) => {
   defaultTableData.value = data.tableData || []
+  console.log(defaultTableData.value, '==defaultTableData.value==')
 }
 
 // 生成随机id
@@ -477,15 +478,15 @@ const showSubTableDialog = () => {
 }
 
 const handleSaveDefaultTableData = () => {
+  console.log(defaultTableData.value, 'defaultTableData.value')
+  const data = JSON.parse(JSON.stringify(defaultTableData.value))
   dialogVisible.value = false
   setTimeout(() => {
     props.config.props = {
       ...props.config.props,
-      defaultTableData: defaultTableData.value,
+      defaultTableData: data,
       defaultTableMergeCells: mergeData.value,
     }
-
-    console.log(props.config.props, 'props.config.props --------- ')
   }, 300)
 }
 
@@ -611,7 +612,8 @@ const handleTableDrop = (event: DragEvent) => {
           label: component.label,
           placeholder: `请输入${component.label}`,
           required: false,
-          props: { ...component.defaultProps },
+          print: true,
+          props: { ...component.defaultProps, print: true },
         }
 
         let insertIndex: number
@@ -629,8 +631,10 @@ const handleTableDrop = (event: DragEvent) => {
         dragState.overIndex = -1
 
         console.log(
-          `🎯 新组件已添加到位置 ${insertIndex}，当前共 ${tableComponents.value.length} 个组件`
+          `🎯 新组件${newComponent}已添加到位置 ${insertIndex}，当前共 ${tableComponents.value.length} 个组件`
         )
+
+        console.log(component, 'component')
       } catch (error) {
         console.error('解析组件数据失败:', error)
       }

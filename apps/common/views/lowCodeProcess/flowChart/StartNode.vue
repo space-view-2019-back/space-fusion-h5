@@ -26,8 +26,11 @@
 <script setup lang="ts">
 import { ArrowRight } from '@element-plus/icons-vue'
 
+import { onMounted } from 'vue'
+
 import { useLowCode } from '../../../store'
 import eventbus from '../../../utils/eventbus'
+import { InitiatorPermissionType } from '../../lowCode/config/index'
 import AddNodeBtn from './AddNodeBtn.vue'
 
 interface Props {
@@ -42,6 +45,40 @@ const openDrawer = () => {
   lowCode.setCurrentNode(props.node)
   eventbus.$emit('showDrawer')
 }
+
+const setStartNodeUserList = () => {
+  const formConfig = JSON.parse(lowCode.formDesign.formConfig)
+
+  if (!formConfig?.initiatorPermissionList) {
+    return
+  }
+
+  if (
+    formConfig?.initiatorPermissionList[0].permissionType ==
+    InitiatorPermissionType.ALL
+  ) {
+    props.node.properties = {
+      userList: [],
+    }
+    return
+  }
+
+  const userList = formConfig?.initiatorPermissionList
+    .filter(
+      (item: any) => item.permissionType == InitiatorPermissionType.SPECIFIED
+    )
+    .map((item: any) => item.userId)
+
+  if (userList.length) {
+    props.node.properties = {
+      userList: userList,
+    }
+  }
+}
+
+onMounted(() => {
+  setStartNodeUserList()
+})
 
 const getStartNodeText = (node: any) => {
   return node.properties?.userList?.length > 0

@@ -31,11 +31,12 @@ export enum LowCodeProcessType {
 }
 
 export const ProcessTypeEnum = {
-  START: 'start',
-  SELF: 'self',
-  ROUTE: 'route',
-  APPROVER: 'approver',
-  NOTIFIER: "notifier",
+  START: 'start', // 开始
+  SELF: 'self', // 发起人
+  ROUTE: 'route', // 路由
+  APPROVER: 'approver', // 审批人
+  NOTIFIER: "notifier", // 抄送人
+  ROLE: 'role', // 角色
 }
 
 //  "logic": "eq",        // 等于

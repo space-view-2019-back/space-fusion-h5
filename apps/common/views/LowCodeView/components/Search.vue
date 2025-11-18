@@ -65,9 +65,10 @@
             :form-type="item.formType"
             :model-value="searchForm[item.field]"
             @update:model-value="handleUpdateModelValue(item.field, $event)"
-            style="width: 160px"
+            :style="getDateStyle(item)"
             size="small"
             clearable
+            v-bind="item.props"
           />
         </FormLabel>
       </template>
@@ -118,6 +119,18 @@ const { createFilterBar } = useSearch()
 const handleUpdateModelValue = (field: string, value: any) => {
   console.log(field, value, 'field, value')
   searchForm.value[field] = value
+}
+
+const getDateStyle = (item: any) => {
+  if (item.props.type == 'daterange') {
+    return {
+      width: '240px',
+    }
+  }
+
+  return {
+    width: '160px',
+  }
 }
 
 watch(

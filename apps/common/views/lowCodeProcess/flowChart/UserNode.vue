@@ -22,6 +22,7 @@
           style="margin-right: 2px"
         />
         <input
+          v-if="!lowCode.processDefinition?.published"
           ref="editInput"
           v-model="node.name"
           @click.stop
@@ -31,6 +32,7 @@
           @keydown.enter="saveEdit"
           @keydown.esc="cancelEdit"
         />
+        <span v-else>{{ node.name }}</span>
         <span
           role="img"
           aria-label="close"
@@ -42,6 +44,7 @@
             icon-class="close"
             size="16"
             color="#fff"
+            v-if="!lowCode.processDefinition?.published"
           />
         </span>
       </div>

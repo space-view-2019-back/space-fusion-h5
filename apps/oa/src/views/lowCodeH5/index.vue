@@ -191,6 +191,7 @@ const initFormProcess = async (detailId: string) => {
         const isStartPermission = processJsonWithValue.properties.userList.some(
           (item: any) => item.id == userStore.userInfo?.userId
         )
+
         lowCode.setHasStartPermission(isStartPermission)
       }
     }
