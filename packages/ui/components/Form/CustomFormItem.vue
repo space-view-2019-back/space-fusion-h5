@@ -655,6 +655,10 @@ const handleSelectedUsersUpdate = (users: any) => {
 
 //获取下拉框的文本
 const getSelectText = (item?: any) => {
+
+
+  console.log('获取下拉框的文本item', item)
+
   if (props.selectType == 'select') {
     if (!item) {
       item = props.options.find((item: any) => item.value == props.modelValue)

@@ -60,9 +60,9 @@
           >
             详情
           </Button>
-          <Button type="danger" size="small" @click="handleDelete(row)">
+          <!-- <Button type="danger" size="small" @click="handleDelete(row)">
             删除
-          </Button>
+          </Button> -->
         </div>
       </template>
     </vxe-grid>
@@ -87,7 +87,7 @@ const {
   createTable,
   tableData,
   handleEdit,
-  handleDelete,
+  handleeventbusDelete,
   tableLoading,
   getApproval,
 } = useTable()

@@ -133,10 +133,27 @@ export const useLowCode = defineStore('lowCode', () => {
   const setFormDesignData = (data: any) => {
     formDesignData.value = data
   }
-  // const controlConfigs = ref<any>([])
-  // const setControlConfigs = (data: any) => {
-  //   controlConfigs.value = data
-  // }
+
+  // 部门列表
+  const deptList = ref([])
+  const deptListMap = ref<{ [key: string]: any }>({})
+  const setDeptList = (data: any) => {
+    deptList.value = data
+
+    function flattenTree(data: any, result: any = []) {
+      for (const node of data) {
+        result.push(node) // 添加当前节点
+        if (node.children && node.children.length > 0) {
+          flattenTree(node.children, result) // 递归处理子节点
+        }
+      }
+      return result
+    }
+
+    flattenTree(data).forEach((i: any) => {
+      deptListMap.value[i.id] = i
+    })
+  }
 
   return {
     formDetail,
@@ -157,6 +174,9 @@ export const useLowCode = defineStore('lowCode', () => {
     setUserSelect,
     departmentList,
     setDepartmentList,
+    deptList,
+    setDeptList,
+    deptListMap,
     userNicknameMap,
     setUserNicknameMap,
     userMap,

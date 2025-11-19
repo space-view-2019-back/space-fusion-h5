@@ -104,8 +104,9 @@
                     v-if="isShowFormItem(item)"
                     v-model="form[item.field]"
                     showType="dialog"
+                    :selectType="isSelectV2(item)"
                     :form-type="item.type"
-                    v-bind="item.props"
+                    v-bind="getProps(item)"
                     time-format="HH:mm:ss"
                     :format="getFormat(item)"
                     :valueFormat="getValueFormat(item)"
@@ -131,7 +132,10 @@
 
               <div
                 :class="[fromClass, 'w-full']"
-                v-if="lowCodeStore.processDetail"
+                v-if="
+                  lowCodeStore.processDetail &&
+                  lowCodeStore.processDetail.length > 1
+                "
               >
                 <FormItemTitle title="审批信息" />
               </div>
@@ -215,6 +219,7 @@ import {
 } from '@monorepo/ui'
 
 import lowCodeAPI from '../../../api/low-code'
+import { deptListApi } from '../../../api/sat-basic/dept'
 import { uploadFileApi } from '../../../api/sat-basic/file'
 import { useAppStore } from '../../../store'
 import { useLowCode } from '../../../store/modules/lowCode'
@@ -545,6 +550,32 @@ watch(
     immediate: true,
   }
 )
+
+const getProps = (row: any) => {
+  if (row.props.type == 'datetime' || row.props.type == 'datetimerange') {
+    return {
+      ...row.props,
+      format: 'YYYY-MM-DD HH:mm:ss',
+      valueFormat: 'YYYY-MM-DD HH:mm:ss',
+    }
+  }
+
+  if (row.type == 'select' && row.props.type == 'departmentSelect') {
+    return {
+      multiple: row.multiple,
+
+      props: {
+        value: 'id',
+        label: 'deptName',
+        children: 'children',
+        multiple: row.multiple,
+        checkStrictly: true,
+      },
+    }
+  }
+
+  return row.props
+}
 
 const getFormat = (row: any): string => {
   console.log(row, 'row')
@@ -1001,18 +1032,53 @@ const fromClass = computed(() => {
   return 'half-width mb-[24px]'
 })
 
+/**
+ * 获取部门列表
+ */
+const getDeptList = async () => {
+  const res = await deptListApi()
+  if (res.status) {
+    lowCodeStore.setDeptList(res.info)
+  }
+}
+const setDeptListData = () => {
+  getDeptList()
+}
+
 const getOptions = (item: any) => {
   if (
     item.type == 'select' ||
     item.type == 'radio' ||
     item.type == 'checkbox'
   ) {
-    return item.props.options
+    if (item.props.options?.length) {
+      return item.props.options
+    }
+
+    if (item.props.type == 'departmentSelect') {
+      if (lowCodeStore.deptList.length) {
+        return lowCodeStore.deptList
+      }
+
+      setDeptListData()
+      return lowCodeStore.deptList
+    }
+
+    return []
   }
   if (item.type == 'userSelectSearch') {
     return lowCodeStore.userSelect
   }
+
   return []
+}
+
+const isSelectV2 = (item: any) => {
+  if (item.type == 'select' && item.props.type == 'departmentSelect') {
+    return 'selectV2'
+  }
+
+  return 'select'
 }
 
 const getBase = (item: any) => {

@@ -10,6 +10,7 @@
       border="none"
       stripe
       :edit-rules="editRules"
+      :merge-cells="mergeCells"
       show-overflow
       :scroll-x="{ enabled: true, gt: 0 }"
       :row-config="{
@@ -281,6 +282,7 @@ const props = defineProps<{
   currentNode?: any[]
   nodeId?: string
   userSetSubDataList?: any // 详情页面中回显的数据
+  isEndProcess?: boolean
 }>()
 
 const lowCodeStore = useLowCode()
@@ -335,19 +337,23 @@ onMounted(() => {
   sendMsg()
   // 在数据加载后刷新合并单元格
   setTimeout(() => {
-    if (gridRef.value && props.mergeCells) {
+    if (gridRef.value && props.mergeCells && props.mergeCells.length > 0) {
+      console.log('Setting merge cells on mount:', props.mergeCells)
       gridRef.value.setMergeCells(props.mergeCells)
     }
-  }, 100)
+  }, 200)
 })
 
 // 监听 mergeCells 变化
 watch(
   () => props.mergeCells,
   (newVal) => {
-    if (gridRef.value && newVal) {
+    if (gridRef.value && newVal && newVal.length > 0) {
+      console.log('Merge cells changed:', newVal)
       gridRef.value.clearMergeCells()
-      gridRef.value.setMergeCells(newVal)
+      setTimeout(() => {
+        gridRef.value.setMergeCells(newVal)
+      }, 50)
     }
   },
   { deep: true }
@@ -415,8 +421,6 @@ watch(
       }
 
       if (props.showType == 'add') {
-        console.log(props.subDataList, 'props.subDataList')
-
         let data: any
         if (props.config.controlType == 'CUSTOM_TABLE') {
           data = props.subDataList[props.config.fieldName] || [
@@ -447,28 +451,6 @@ watch(
       }
 
       if (props.showType == 'edit') {
-        const data = props.subDataList[props.config.tableConfig.tableName] || [
-          cloneDeep(baseData.value) || {},
-        ]
-
-        // if (Array.isArray(data)) {
-        //   tableData.value = data.map((item) => {
-        //     const newObj: { [key: string]: any } = {}
-        //     Object.keys(item).forEach((key) => {
-        //       if (
-        //         key != 'templateMap' &&
-        //         parseBlankTemplate(item[key]).isValid
-        //       ) {
-        //         newObj[key] = ''
-        //       } else {
-        //         newObj[key] = item[key]
-        //       }
-        //     })
-        //     return newObj
-        //   })
-        // }
-        // debugger
-
         if (props.config.controlType == 'CUSTOM_TABLE') {
           tableData.value = props.subDataList[props.config.fieldName] || [
             cloneDeep(baseData.value) || {},
@@ -479,11 +461,9 @@ watch(
             props.config.tableConfig.tableName
           ] || [cloneDeep(baseData.value) || {}]
         }
-      }
 
-      console.log(tableData.value, 'tableData.value')
-      console.log(props.subDataList, 'props.subDataList')
-      console.log('--------------------------------')
+        console.log(props.subDataList, 'props.subDataList')
+      }
     }
   },
   {
@@ -497,12 +477,16 @@ watch(
   () => {
     sendMsg()
     // 数据变化后重新应用合并单元格配置
-    // setTimeout(() => {
-    //   if (gridRef.value && props.mergeCells && props.mergeCells.length > 0) {
-    //     gridRef.value.clearMergeCells()
-    //     gridRef.value.setMergeCells(props.mergeCells)
-    //   }
-    // }, 50)
+    setTimeout(() => {
+      if (gridRef.value && props.mergeCells && props.mergeCells.length > 0) {
+        console.log(
+          'Reapplying merge cells after data change:',
+          props.mergeCells
+        )
+        gridRef.value.clearMergeCells()
+        gridRef.value.setMergeCells(props.mergeCells)
+      }
+    }, 100)
   },
   {
     deep: true,
@@ -572,6 +556,10 @@ const isShowControl = (column: any) => {
 
 const isShowAddBtn = computed(() => {
   console.log(props.config, '----props.config----')
+
+  if (props.isEndProcess) {
+    return false
+  }
 
   if (!props.disabled && props.config.controlType == 'TABLE') {
     return true
@@ -680,8 +668,9 @@ const tableColumns = computed(() => {
   ]
 
   if (
-    props.showType != 'create' &&
-    props.config.controlType == 'CUSTOM_TABLE'
+    (props.showType != 'create' &&
+      props.config.controlType == 'CUSTOM_TABLE') ||
+    props.isEndProcess
   ) {
     columns = columns.filter((item: any) => item.field !== 'operate')
   }
@@ -705,10 +694,6 @@ const addRow = () => {
     _id: generateRandomValue(),
     ...cloneDeep(baseData.value),
   })
-
-  console.log(generateRandomValue())
-
-  console.log(tableData.value, 'tableData.value---')
 }
 
 const handleDelete = (row: any) => {
@@ -934,8 +919,10 @@ defineExpose({
   }
 
   .input-value-box {
-    border-radius: 2px;
+    padding: 2px 6px;
+    border-radius: 4px;
     border: 1px solid var(--border-dark);
+    background-color: var(--bg-page);
   }
 
   .sub-table-footer {
@@ -1008,7 +995,7 @@ defineExpose({
 
 /* 默认显示所有vxe-table的滚动条 */
 :deep(.vxe-table--body-wrapper) {
-  scrollbar-width: 10px;
+  scrollbar-width: auto;
   scrollbar-color: var(--fill-darker) var(--fill-light);
 
   &::-webkit-scrollbar {

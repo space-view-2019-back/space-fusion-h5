@@ -38,7 +38,8 @@
             v-if="item.formType === 'select' || item.formType === 'radio'"
             :form-type="item.formType"
             :label="item.label"
-            :options="item.props.options"
+            :options="getOptions(item)"
+            :props="getProps(item)"
             :model-value="searchForm[item.field]"
             @update:model-value="handleUpdateModelValue(item.field, $event)"
             style="width: 160px"
@@ -100,6 +101,7 @@ import {
   UserSelectSearch,
 } from '@monorepo/ui'
 
+import { deptListApi } from '../../../api/sat-basic/dept'
 import { useAppStore } from '../../../store'
 import { useLowCode } from '../../../store/modules/lowCode'
 import eventbus from '../../../utils/eventbus'
@@ -119,6 +121,54 @@ const { createFilterBar } = useSearch()
 const handleUpdateModelValue = (field: string, value: any) => {
   console.log(field, value, 'field, value')
   searchForm.value[field] = value
+}
+
+/**
+ * 获取部门列表
+ */
+const getDeptList = async () => {
+  const res = await deptListApi()
+  if (res.status) {
+    lowCodeStore.setDeptList(res.info)
+  }
+}
+const setDeptListData = () => {
+  getDeptList()
+}
+
+const getOptions = (item: any) => {
+  if (item.formType === 'select') {
+    if (item.props.type == 'departmentSelect') {
+      if (lowCodeStore.deptList.length) {
+        return lowCodeStore.deptList
+      }
+      setDeptListData()
+      return lowCodeStore.deptList
+    }
+  }
+  if (item.props.options?.length) {
+    return item.props.options
+  }
+
+  return []
+}
+
+const getProps = (item: any) => {
+  if (item.formType === 'select') {
+    if (item.props.options?.length) {
+      return item.props.options
+    }
+
+    if (item.props.type == 'departmentSelect') {
+      return {
+        value: 'id',
+        label: 'deptName',
+        children: 'children',
+        checkStrictly: true,
+      }
+    }
+    return []
+  }
 }
 
 const getDateStyle = (item: any) => {

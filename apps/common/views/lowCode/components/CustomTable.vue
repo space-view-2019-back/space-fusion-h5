@@ -70,6 +70,15 @@
           @dragend="onDragEnd"
         >
           <div class="table-item-header">
+            <button class="form-item-open" @click="togglePrint(index)">
+              <svg-icon icon-class="open" v-if="component.print" />
+              <svg-icon
+                icon-class="close2"
+                v-else="component.print"
+                class="close"
+              />
+            </button>
+
             <button
               class="table-item-delete"
               @click.stop="removeComponent(index)"
@@ -477,6 +486,10 @@ const showSubTableDialog = () => {
   dialogVisible.value = true
 }
 
+const togglePrint = (index: number) => {
+  tableComponents.value[index].print = !tableComponents.value[index].print
+}
+
 const handleSaveDefaultTableData = () => {
   console.log(defaultTableData.value, 'defaultTableData.value')
   const data = JSON.parse(JSON.stringify(defaultTableData.value))
@@ -487,6 +500,7 @@ const handleSaveDefaultTableData = () => {
       defaultTableData: data,
       defaultTableMergeCells: mergeData.value,
     }
+    console.log(props.config.props, 'props.config.props ----------')
   }, 300)
 }
 
@@ -572,6 +586,20 @@ const isDateRange = (component: any) => {
   )
 }
 
+const validateTemplateComponentForTable = (component: any): boolean => {
+  // 检查是否在禁止的组件类型列表中
+  if (component.type == 'input') {
+    if (component.defaultProps.type != 'textarea') {
+      ElMessage.warning('模板表格中只支持多行输入')
+      return false
+    }
+  } else {
+    ElMessage.warning('模板表格中只支持多行输入')
+    return false
+  }
+  return true
+}
+
 const stopComponentTypes = [
   'title',
   'subTable',
@@ -603,6 +631,11 @@ const handleTableDrop = (event: DragEvent) => {
 
         // 使用校验函数
         if (!validateComponentForTable(component)) {
+          return
+        }
+
+        // 模板表格校验函数
+        if (!validateTemplateComponentForTable(component)) {
           return
         }
 
@@ -1189,6 +1222,8 @@ defineExpose({
   top: 8px;
   right: 8px;
   z-index: 99;
+  display: flex;
+  align-items: center;
 }
 
 .table-item-delete {
@@ -1210,13 +1245,32 @@ defineExpose({
   }
 }
 
+.form-item-open {
+  opacity: 1;
+  color: var(--icon-regular);
+  background: none;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  margin-right: 8px;
+
+  .close {
+    color: var(--text-placeholder);
+    fill: var(--text-placeholder);
+  }
+
+  &:hover {
+    color: var(--text-placeholder);
+  }
+}
+
 .delete-icon {
   width: 14px;
   height: 14px;
 }
 
 .component-content {
-  padding-top: 8px;
+  // padding-top: 8px;
 }
 
 .component-label {

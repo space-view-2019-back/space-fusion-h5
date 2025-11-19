@@ -119,6 +119,8 @@ export const useTable = () => {
     field?: string
   ) => {
     // 根据控件类型设置特定的列配置
+    console.log(controlType, 'controlType -----')
+
     switch (controlType) {
       case 'SINGLE_TEXT':
       case 'input':
@@ -213,6 +215,16 @@ export const useTable = () => {
         ) {
           columnConfig.formatter = ({ cellValue }: any) => {
             if (!cellValue) return '-'
+            if (Array.isArray(cellValue)) {
+              return cellValue
+                .map((item: any) => {
+                  const option = controlConfig.props.options.find(
+                    (opt: any) => opt.value === item
+                  )
+                  return option ? option.label : item
+                })
+                .join(', ')
+            }
 
             const option = controlConfig.props.options.find(
               (opt: any) => opt.value === cellValue
@@ -220,6 +232,23 @@ export const useTable = () => {
             return option ? option.label : cellValue
           }
         }
+
+        console.log(controlConfig, 'controlConfig -----------------')
+
+        if (controlConfig.props.type == 'departmentSelect') {
+          columnConfig.formatter = ({ cellValue }: any) => {
+            if (!cellValue) return ''
+
+            if (Array.isArray(cellValue)) {
+              return cellValue
+                .map((item: any) => lowCode.deptListMap[item]?.deptName || item)
+                .join(', ')
+            }
+
+            return lowCode.deptListMap[cellValue]?.deptName || cellValue
+          }
+        }
+
         break
       case 'CHECKBOX':
 
@@ -258,6 +287,13 @@ export const useTable = () => {
         // 使用用户昵称映射显示
         columnConfig.formatter = ({ cellValue }: any) => {
           if (!cellValue) return ''
+
+          if (Array.isArray(cellValue)) {
+            return cellValue
+              .map((item: any) => lowCode.userNicknameMap[item] || item)
+              .join(', ')
+          }
+
           return lowCode.userNicknameMap[cellValue] || cellValue
         }
         break
@@ -903,6 +939,10 @@ export const useTable = () => {
       Object.keys(customTableData).forEach((tableName) => {
         subTableNames.push(tableName)
         maxSubTableRows = Math.max(maxSubTableRows, customTableLength.value)
+        console.log(
+          maxSubTableRows,
+          '--------------------------maxSubTableRows------------------'
+        )
       })
 
       if (subDataList) {
@@ -912,6 +952,11 @@ export const useTable = () => {
             maxSubTableRows = Math.max(
               maxSubTableRows,
               subDataList[tableName].length
+            )
+
+            console.log(
+              maxSubTableRows,
+              '--------------------------maxSubTableRows 222------------------'
             )
           }
         })

@@ -196,4 +196,6 @@ export const ComponentTypeMapping = {
   phone: 'PHONE', // 电话
   blankFill: 'FILL_BLANK', // 填空题
   templateTable: 'CUSTOM_TABLE', // 模板表格
+  dropdownSingle: 'DROPDOWN_SINGLE', // 下拉单选
+  dropdownMulti: 'DROPDOWN_MULTI', // 下拉多选
 }

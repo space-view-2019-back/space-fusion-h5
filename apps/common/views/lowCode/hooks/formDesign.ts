@@ -39,11 +39,19 @@ export const useFormDesign = () => {
     if (component.type === 'select') {
       switch (component.props.type) {
         case 'departmentSelect':
+          component.props.isMultiple = component.multiple
+          component.props.multiple = component.multiple
+
+
           return component.props.isMultiple
             ? ComponentTypeMapping.departmentSelectMulti
             : ComponentTypeMapping.departmentSelect
         default:
-          return ComponentTypeMapping.select
+          if (component.multiple) {
+            return ComponentTypeMapping.dropdownMulti
+          }
+
+          return ComponentTypeMapping.dropdownSingle
       }
     }
 
@@ -61,6 +69,9 @@ export const useFormDesign = () => {
     }
 
     if (component.type === 'userSelectSearch') {
+      component.props.isMultiple = component.multiple
+      component.props.multiple = component.multiple
+
       return component.props.isMultiple
         ? ComponentTypeMapping.userSelectSearchMulti
         : ComponentTypeMapping.userSelectSearch
@@ -77,7 +88,6 @@ export const useFormDesign = () => {
 
   // 获取填空题配置
   const getFillBlankConfig = (component: any) => {
-    console.log(component, '------component--------')
     return {
       template: component.props.template || '',
     }
@@ -296,6 +306,7 @@ export const useFormDesign = () => {
         })
     }
 
+    console.log(config, '------config--------')
     let res: any
     if (formInfo.id) {
       // @ts-ignore

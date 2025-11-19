@@ -65,15 +65,16 @@
                     v-model="formData[item.fieldName]"
                     showType="dialog"
                     :form-type="item.type"
-                    v-bind="item.props"
+                    :selectType="isSelectV2(item)"
+                    v-bind="getProps(item)"
                     :prop="item.fieldName"
                     :label="item.label"
                     :userNicknameMap="getBase(item)"
                     :options="getOptions(item)"
                     :isMobile="appStore.isMobile"
                     :required="item.required"
-                    :placeholder="item.placeholder"
                     :disabled="FormItemIsDisable(item)"
+                    :placeholder="item.placeholder"
                     label-position="top"
                     :precision="
                       item.decimalPlaces && Number(item.decimalPlaces)
@@ -105,6 +106,7 @@
                       :mergeCells="defaultTableMergeCellsMap"
                       showType="edit"
                       :subDataList="subDataList"
+                      :isEndProcess="isEndProcess"
                       @change-table-data="handleChangeTableData"
                     />
                   </div>
@@ -296,12 +298,21 @@
       </div>
 
       <template #footer>
-        <div
-          class="approval-footer-wrapper"
-          v-if="detailsData.nodeId && !drawerVisible"
-        >
-          <div></div>
-          <div class="approval-actions">
+        <div class="approval-footer-wrapper">
+          <div>
+            <Button
+              v-if="!appStore.isMobile"
+              @click="handleDelete"
+              type="danger"
+              size="small"
+            >
+              删除
+            </Button>
+          </div>
+          <div
+            class="approval-actions"
+            v-if="detailsData.nodeId && !drawerVisible"
+          >
             <Button
               @click="visible = false"
               class="close-btn"
@@ -327,6 +338,7 @@ import { cloneDeep } from 'lodash-es'
 import { computed, defineExpose, onMounted, ref, watch } from 'vue'
 
 import { ElMessage, FormInstance } from 'element-plus'
+import { ElMessageBox } from 'element-plus'
 
 import {
   BaseDialog,
@@ -339,6 +351,7 @@ import {
 
 import { ProcessStatus } from '../../../../oa/src/views/H5/enum/index'
 import lowCodeAPI from '../../../api/low-code'
+import { deptListApi } from '../../../api/sat-basic/dept'
 import { uploadFileApi } from '../../../api/sat-basic/file'
 import { useAppStore, useUserStore } from '../../../store'
 import { useLowCode } from '../../../store/modules/lowCode'
@@ -347,6 +360,7 @@ import { LowCodeAgreeStatus, LowCodeProcessType } from '../config'
 import { LogicOperatorEnum } from '../config'
 import { processToData } from '../hooks'
 import SubTable from './SubTable.vue'
+import eventbus from '../../../utils/eventbus'
 
 const props = withDefaults(
   defineProps<{
@@ -395,6 +409,11 @@ const initSubDataList = (formConfig: any) => {
           item.controlType == 'TABLE' || item.controlType == 'CUSTOM_TABLE'
       )
       .forEach((item: any) => {
+        console.log(
+          processDetail.value?.obj,
+          '----processDetail.value?.obj----'
+        )
+        console.log(item, '----item----')
         if (item.controlType == 'CUSTOM_TABLE') {
           // 强制使用 fieldName
           item.tableConfig.tableName = item.fieldName
@@ -426,7 +445,9 @@ const initSubDataList = (formConfig: any) => {
         }
 
         if (item.controlType == 'TABLE') {
-          subDataList.value = cloneDeep(detailsData.value.subDataList)
+          subDataList.value[item.tableConfig.tableName] = cloneDeep(
+            detailsData.value.subDataList[item.tableConfig.tableName]
+          )
         }
       })
   }, 300)
@@ -454,6 +475,17 @@ const getFormConfig = (data: any) => {
 
           if (i.controlType == 'TABLE') {
             return i
+          }
+
+          if (i.controlType == 'DROPDOWN_MULTI') {
+            return {
+              ...i.controlConfig,
+              fieldName: i.fieldName || i.controlConfig.fieldName,
+              props: {
+                ...i.controlConfig.props,
+                multiple: i.controlConfig.multiple,
+              },
+            }
           }
 
           return {
@@ -497,6 +529,40 @@ const getNodeStatus = (data: any, approvalHistory: any) => {
   }
 
   return {}
+}
+
+const getProps = (row: any) => {
+  if (row.props.type == 'datetime' || row.props.type == 'datetimerange') {
+    return {
+      ...row.props,
+      format: 'YYYY-MM-DD HH:mm:ss',
+      valueFormat: 'YYYY-MM-DD HH:mm:ss',
+    }
+  }
+
+  if (row.type == 'select' && row.props.type == 'departmentSelect') {
+    return {
+      multiple: true,
+
+      props: {
+        value: 'id',
+        label: 'deptName',
+        children: 'children',
+        multiple: row.multiple,
+        checkStrictly: true,
+      },
+    }
+  }
+
+  return row.props
+}
+
+const isSelectV2 = (item: any) => {
+  if (item.type == 'select' && item.props.type == 'departmentSelect') {
+    return 'selectV2'
+  }
+
+  return 'select'
 }
 
 const userItemMap = ref<{ [key: string]: any[] }>({})
@@ -808,6 +874,26 @@ const currentNode = computed(() => {
     lowCodeStore.processDetail?.processJson?.formEditPermPropertiesList || []
   )
 })
+
+const handleDelete = () => {
+  ElMessageBox.confirm('确定要删除吗？', '提示', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    buttonSize: 'small',
+    type: 'error',
+  }).then(() => {
+    lowCodeAPI
+      .deleteFormData(
+        lowCodeStore.formDetail?.id || '',
+        detailsData.value.dataId || ''
+      )
+      .then(() => {
+        ElMessage.success('删除成功')
+        visible.value = false
+        eventbus.$emit('refreshTableData')
+      })
+  })
+}
 
 const getSubmitProcessNodeInfo = (data: any, approvalHistory: any) => {
   if (data) {
@@ -1457,8 +1543,6 @@ const FormItemIsDisable = (row: any) => {
 }
 
 const isShowTable = (row: any) => {
-  console.log(row, '111111')
-
   // 流程结束，所有控件都显示
   if (
     isEndProcess.value &&
@@ -1521,20 +1605,45 @@ const getClass = (component: any) => {
   return ''
 }
 
+/**
+ * 获取部门列表
+ */
+const getDeptList = async () => {
+  const res = await deptListApi()
+  if (res.status) {
+    lowCodeStore.setDeptList(res.info)
+  }
+}
+const setDeptListData = () => {
+  getDeptList()
+}
 const getOptions = (item: any) => {
   if (
     item.type == 'select' ||
     item.type == 'radio' ||
     item.type == 'checkbox'
   ) {
-    return item.props.options
+    if (item.props.options?.length) {
+      return item.props.options
+    }
+
+    if (item.props.type == 'departmentSelect') {
+      if (lowCodeStore.deptList.length) {
+        return lowCodeStore.deptList
+      }
+
+      setDeptListData()
+      return lowCodeStore.deptList
+    }
+
+    return []
   }
   if (item.type == 'userSelectSearch') {
     return lowCodeStore.userSelect
   }
+
   return []
 }
-
 defineExpose({
   open,
   h5Open,

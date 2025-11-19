@@ -145,6 +145,15 @@
                 @dragend="onDragEnd"
               >
                 <div class="form-item-header">
+                  <button class="form-item-open" @click="togglePrint(index)">
+                    <svg-icon icon-class="open" v-if="component.print" />
+                    <svg-icon
+                      icon-class="close2"
+                      v-else="component.print"
+                      class="close"
+                    />
+                  </button>
+
                   <button
                     class="form-item-delete"
                     @click.stop="removeComponent(index)"
@@ -616,6 +625,7 @@ const basicComponents: ComponentConfig[] = [
     icon: UserSelectIcon,
     defaultValue: '',
     print: true,
+    multiple: true,
     defaultProps: {
       showSelectInput: true,
       userDialogTitle: '',
@@ -857,7 +867,6 @@ const handleCanvasDrop = (event: DragEvent, forceToEnd = false) => {
   isDragging.value = false // 重置拖拽状态
 
   if (draggedComponent.value) {
-
     // 填空题只能在子表单中使用
     if (draggedComponent.value.type === 'blankFill') {
       ElMessage.warning('填空题只能在子表格中使用')
@@ -904,9 +913,8 @@ const handleCanvasDrop = (event: DragEvent, forceToEnd = false) => {
     dragState.dragIndex = -1
     dragState.overIndex = -1
 
-
     console.log('🚀 添加新组件:', newComponent)
-    
+
     console.log(
       `🎯 新组件已添加到位置 ${insertIndex}，当前共 ${formComponents.value.length} 个组件`
     )
@@ -1101,6 +1109,10 @@ const handleTailDrop = (event: DragEvent) => {
     dragState.dragIndex = -1
     dragState.overIndex = -1
   }
+}
+
+const togglePrint = (index: number) => {
+  formComponents.value[index].print = !formComponents.value[index].print
 }
 
 const currentConfig = ref<any>()
@@ -1679,6 +1691,10 @@ defineExpose({
     .form-item-delete {
       opacity: 1;
     }
+
+    .form-item-open {
+      opacity: 1;
+    }
   }
 
   &.form-item-selected {
@@ -1793,6 +1809,25 @@ defineExpose({
 
   &:hover {
     color: var(--error-color);
+  }
+}
+
+.form-item-open {
+  opacity: 1;
+  color: var(--icon-regular);
+  background: none;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  margin-right: 8px;
+
+  .close {
+    color: var(--text-placeholder);
+    fill: var(--text-placeholder);
+  }
+
+  &:hover {
+    color: var(--text-placeholder);
   }
 }
 
