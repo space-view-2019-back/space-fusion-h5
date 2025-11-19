@@ -63,6 +63,7 @@
                     ref="subTableRefs"
                     :config="item"
                     :currentNode="currentNode"
+                    :currentProcessId="currentProcessId"
                     :mergeCells="defaultTableMergeCellsMap"
                     :showType="form.id ? 'edit' : 'add'"
                     :subDataList="subDataList"
@@ -623,7 +624,6 @@ const currentNode = computed(() => {
 
 const defaultTableMergeCellsMap = ref<any>({})
 const initSubDataList = () => {
-  subDataList.value = {}
   setTimeout(() => {
     formList.value
       .filter((item: any) => item.controlType == 'CUSTOM_TABLE')
@@ -631,13 +631,24 @@ const initSubDataList = () => {
         if (item.controlType == 'CUSTOM_TABLE') {
           // 强制使用 fieldName
           item.tableConfig.tableName = item.fieldName
-          if (!item.props?.defaultTableData) {
+          if (!form.value.id) {
             subDataList.value[item.tableConfig.tableName] =
               item.controlConfig.props.defaultTableData || []
             return
           }
 
-          subDataList.value[item.fieldName] = item.props.defaultTableData || []
+          if (form.value[item.tableConfig.tableName]) {
+            const tableDataJson = form.value[item.tableConfig.tableName]
+
+            // 判断是否是JSON字符串
+            if (
+              typeof tableDataJson === 'string' &&
+              (tableDataJson[0] === '[' || tableDataJson[0] === '{')
+            ) {
+              const tableData = JSON.parse(tableDataJson)
+              subDataList.value[item.tableConfig.tableName] = tableData
+            }
+          }
 
           defaultTableMergeCellsMap.value =
             item.props.defaultTableMergeCells || []
@@ -650,13 +661,21 @@ const initSubDataList = () => {
             return
           }
 
-          subDataList.value[item.tableConfig.tableName] =
-            item.controlConfig.controlConfig.props.defaultTableData || []
+          if (!form.value.id) {
+            subDataList.value[item.tableConfig.tableName] =
+              item.controlConfig.controlConfig.props.defaultTableData || []
+          } else {
+            subDataList.value[item.tableConfig.tableName] = cloneDeep(
+              subDataList.value[item.tableConfig.tableName]
+            )
+          }
 
           defaultTableMergeCellsMap.value =
             item.controlConfig.controlConfig.props.defaultTableMergeCells || []
         }
       })
+
+    console.log(subDataList.value, ' subDataList.value ')
   }, 300)
 }
 
@@ -675,6 +694,10 @@ watch(_visible, (newVal) => {
     subDataList.value = {}
   } else if (!form.value.id) {
     setDefaultValues()
+    initSubDataList()
+  }
+
+  if (newVal) {
     initSubDataList()
   }
 })
@@ -1367,8 +1390,10 @@ const systemFields = [
 
 const subDataList = ref<any>({})
 const currentRowId = ref('')
+const currentProcessId = ref('')
 eventbus.$on('editForm', (data: any) => {
   currentRowId.value = data.id
+  currentProcessId.value = data.processId
   getApproval()
 
   systemFields.forEach((field) => {

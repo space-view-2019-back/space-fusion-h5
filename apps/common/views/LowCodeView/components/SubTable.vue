@@ -555,8 +555,6 @@ const isShowControl = (column: any) => {
 }
 
 const isShowAddBtn = computed(() => {
-  console.log(props.config, '----props.config----')
-
   if (props.isEndProcess) {
     return false
   }

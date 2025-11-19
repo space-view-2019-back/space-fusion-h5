@@ -355,12 +355,12 @@ import { deptListApi } from '../../../api/sat-basic/dept'
 import { uploadFileApi } from '../../../api/sat-basic/file'
 import { useAppStore, useUserStore } from '../../../store'
 import { useLowCode } from '../../../store/modules/lowCode'
+import eventbus from '../../../utils/eventbus'
 import { FormOperationPermissionEnum } from '../../lowCodeProcess/config'
 import { LowCodeAgreeStatus, LowCodeProcessType } from '../config'
 import { LogicOperatorEnum } from '../config'
 import { processToData } from '../hooks'
 import SubTable from './SubTable.vue'
-import eventbus from '../../../utils/eventbus'
 
 const props = withDefaults(
   defineProps<{
@@ -409,11 +409,6 @@ const initSubDataList = (formConfig: any) => {
           item.controlType == 'TABLE' || item.controlType == 'CUSTOM_TABLE'
       )
       .forEach((item: any) => {
-        console.log(
-          processDetail.value?.obj,
-          '----processDetail.value?.obj----'
-        )
-        console.log(item, '----item----')
         if (item.controlType == 'CUSTOM_TABLE') {
           // 强制使用 fieldName
           item.tableConfig.tableName = item.fieldName

@@ -587,6 +587,10 @@ const isDateRange = (component: any) => {
 }
 
 const validateTemplateComponentForTable = (component: any): boolean => {
+  if (props.config.props.type != 'templateTable') {
+    return true
+  }
+
   // 检查是否在禁止的组件类型列表中
   if (component.type == 'input') {
     if (component.defaultProps.type != 'textarea') {
@@ -744,6 +748,11 @@ const onDrop = (e: DragEvent, dropIndex: number) => {
           return
         }
 
+        // 模板表格校验函数
+        if (!validateTemplateComponentForTable(component)) {
+          return
+        }
+
         const newComponent: TableComponent = {
           id: generateId(),
           type: component.type,
@@ -842,6 +851,11 @@ const handleTailDrop = (event: DragEvent) => {
 
         // 使用校验函数
         if (!validateComponentForTable(component)) {
+          return
+        }
+
+        // 模板表格校验函数
+        if (!validateTemplateComponentForTable(component)) {
           return
         }
 

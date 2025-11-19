@@ -1081,8 +1081,6 @@ export const useTable = () => {
   })
 
   const handleEdit = (row: any) => {
-    console.log(row, 'row')
-
     // 使用原始ID进行编辑
     const editRow = { ...row, id: row._originalId || row.id }
     eventbus.$emit('editForm', editRow)
