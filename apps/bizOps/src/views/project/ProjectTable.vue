@@ -59,7 +59,7 @@
           {{ formatDateTime(row.createdAt) }}
         </template>
       </vxe-column>
-      <vxe-column title="操作" min-width="220" fixed="right">
+      <vxe-column title="操作" min-width="220">
         <template #default="{ row }">
           <Button
             type="success"
@@ -479,6 +479,10 @@ const handleConfirmApprovalInfo = async () => {
   border-top-left-radius: 8px;
   border-top-right-radius: 8px;
   margin-top: 8px;
+}
+
+:deep(.vxe-table--body-wrapper) {
+  scrollbar-width: thin !important;
 }
 
 .pagination-container {

@@ -15,9 +15,19 @@
         </Button>
       </div>
     </template>
-
-    <div class="h-full overflow-hidden" ref="tableContainer">
-      <vxe-grid v-bind="gridOptions" />
+    <div class="flex h-full flex-col">
+      <div class="flex-1 overflow-hidden" ref="tableContainer">
+        <vxe-grid v-bind="gridOptions" />
+      </div>
+      <div class="pagination-container">
+        <Pagination
+          v-model:current="current"
+          v-model:page-size="pageSize"
+          :total="total"
+          :page-sizes="[10, 20, 30]"
+          @change="getDingProcessList(true)"
+        />
+      </div>
     </div>
 
     <template #footer>
@@ -34,7 +44,7 @@ import { computed, h, onBeforeUnmount, onMounted, ref } from 'vue'
 
 import { ElButton, ElMessage, ElMessageBox, ElTag } from 'element-plus'
 
-import { Button, Dialog } from '@monorepo/ui'
+import { Button, Dialog, Pagination } from '@monorepo/ui'
 
 import {
   cancelJoinDingApi,
@@ -43,6 +53,10 @@ import {
 } from '@/api/contract'
 import { getDingProcessListApi } from '@/api/dingProcess'
 import eventbus from '@/utils/eventbus'
+
+const current = ref(1)
+const pageSize = ref(20)
+const total = ref(0)
 
 // 全局默认参数
 
@@ -208,17 +222,17 @@ const handleJoinDing = async (row: any) => {
 }
 
 const handleJoinDingConfirm = async (row: any, isBindNew: boolean) => {
-  let dingProcessInstances = [row.id]
+  let dingProcessInstanceId = row.id
 
   const { status, info } = isBindNew
     ? await cancelJoinDingApi(
         contractNodeId.value,
-        dingProcessInstances,
+        dingProcessInstanceId,
         processType.value
       )
     : await joinDingApi(
         contractNodeId.value,
-        dingProcessInstances,
+        dingProcessInstanceId,
         processType.value
       )
 
@@ -251,13 +265,16 @@ const getDingProcessList = async (isShowLoading = false) => {
     loading.value = true
   }
   try {
-    const { status, info } = await getDingProcessListApi(
-      processType.value,
-      contractNodeId.value
-    )
+    const { status, info } = await getDingProcessListApi({
+      processType: processType.value,
+      contractNodeId: contractNodeId.value,
+      current: current.value,
+      size: pageSize.value,
+    })
     if (status) {
-      dataList.value = info.dataList
-      titleList.value = info.titleList
+      dataList.value = info.records[0]?.dataList || []
+      titleList.value = info.records[0]?.titleList || []
+      total.value = info.total
     }
   } finally {
     loading.value = false
@@ -273,7 +290,9 @@ onMounted(() => {
     }) => {
       dataList.value = []
       titleList.value = []
-
+      current.value = 1
+      pageSize.value = 20
+      total.value = 0
       dialogVisible.value = true
       processType.value = data.processType
       contractNodeId.value = data.contractNodeId
@@ -295,19 +314,16 @@ onBeforeUnmount(() => {
   padding: 0 20px;
 }
 :deep(.vxe-table--body-wrapper) {
-  &::-webkit-scrollbar {
-    width: 8px !important;
-    height: 8px !important;
-  }
+  scrollbar-width: thin !important;
+}
 
-  &::-webkit-scrollbar-thumb {
-    background: var(--text-placeholder) !important;
-    border-radius: 4px;
-  }
-
-  &::-webkit-scrollbar-track {
-    background: var(--fill-light) !important;
-  }
+.pagination-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 8px;
+  padding: 8px;
+  background-color: var(--fill-dark);
 }
 </style>
 

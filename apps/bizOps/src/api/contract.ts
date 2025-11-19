@@ -8,7 +8,7 @@ import request from '@/utils/request'
 export function createContractApi(
   data: ContractCreateRequest
 ): Promise<ResponseData<number>> {
-  return request.postJson('/space-fusion-biz-ops/contract/create', data)
+  return request.postJson('/space-fusion-biz-ops/contract/save', data)
 }
 
 /**
@@ -107,12 +107,12 @@ export function calculateContractNodeStatusApi(
  */
 export function joinDingApi(
   contractNodeID: string,
-  dingProcessInstances: string[],
+  dingProcessInstanceId: string[],
   processType: string
 ): Promise<ResponseData<ContractNode>> {
   return request.postJson('/space-fusion-biz-ops/contract/node/joinDing', {
     contractNodeID,
-    dingProcessInstances,
+    dingProcessInstanceId,
     processType,
   })
 }
@@ -122,14 +122,14 @@ export function joinDingApi(
  */
 export function cancelJoinDingApi(
   contractNodeID: string,
-  dingProcessInstances: string[],
+  dingProcessInstanceId: string[],
   processType: string
 ): Promise<ResponseData<ContractNode>> {
   return request.postJson(
     '/space-fusion-biz-ops/contract/node/cancelJoinDing',
     {
       contractNodeID,
-      dingProcessInstances,
+      dingProcessInstanceId,
       processType,
     }
   )
@@ -192,8 +192,9 @@ export interface ContractNode {
   contractId?: string // 合同ID
   nodeName: string // 节点名称
   plannedDate: string // 计划日期
-  nodeAmountIncludingTax: number // 节点含税金额
-  actualCompletionDate?: string // 实际完成日期
+  confirmUserId: string
+  taxNodeAmount: number // 节点含税金额
+  actualCompletionDate: string // 实际完成日期
   completeNodeInvoice?: boolean // 是否完成节点发票
   validNodeAmountIncludingTax?: number // 有效节点含税金额
   paymentDate?: string // 付款日期
@@ -201,6 +202,18 @@ export interface ContractNode {
   nodeStatus?: NodeStatusEnum // 节点状态：COMPLETE, INCOMPLETE, PENDING, CANCELLED
   createdAt?: string // 创建时间
   updatedAt?: string // 更新时间
+  contractNodeConfirmPersonId?: string // 合同节点确认人ID
+  [key: string]: any
+}
+
+// 合同标的
+export interface ContractSubject {
+  subjectContent?: string // 合同标的描述
+  quantity: number // 合同标的数量
+  taxRate: number // 合同标的税率
+  taxAmount: number // 含税单价
+  projectId: string // 合同标的对应的项目ID
+  subjectNodeList: ContractNode[] // 合同节点列表
 }
 
 export enum NodeStatusEnum {
@@ -221,14 +234,12 @@ export interface ContractCreateRequest {
   contractNumber: string // 合同编号
   counterpartyUnit: string // 对方单位
   totalAmountIncludingTax: number // 总含税金额
-  taxRate: number // 税率
-  contractSubject: string // 合同标的
+  subjectList: ContractSubject[] // 合同标的列表
   contractNature: ContractNatureEnum // 合同性质
   signingDate: string // 签约日期
-  procurementMethod: string // 采购方式
-  projectName: string[] | string // 项目名称
+  procurementMethod?: string // 采购方式
+  projectName: string[] | string // 项目名称（自动计算，所有合同标的的项目并集）
   contractHandlerId: string // 合同经办人ID
-  contractNodes: ContractNode[] // 合同节点
   systemNode?: boolean
 }
 
@@ -251,14 +262,15 @@ export interface ContractListItem {
   contractNumber: string
   counterpartyUnit: string
   totalAmountIncludingTax: number
-  taxRate: number
-  contractSubject: string
+  subjectList?: ContractSubject[] // 合同标的列表
+  contractSubject?: string // 兼容旧数据
+  taxRate: number // 兼容旧数据
   contractNature: number
   signingDate: string
   procurementMethod: string
   projectName: string
   contractHandlerId: string
-  contractNodes: ContractNode[]
+  contractNodes?: ContractNode[] // 兼容旧数据
   createTime: string
   updateTime: string
   createdAt?: string
@@ -283,14 +295,13 @@ export interface ContractFormData {
   contractNumber: string
   counterpartyUnit: string
   totalAmountIncludingTax: number
-  taxRate: number
-  contractSubject: string
+  totalAmountExcludingTax: number
+  subjectList: ContractSubject[] // 合同标的列表
   contractNature: ContractNatureEnum
   signingDate: string
   procurementMethod: string
-  projectName?: string
+  projectId: string[] // 所属项目（只读，自动计算）
   contractHandlerId: string
-  contractNodes: ContractNode[]
   systemNode?: boolean
   [key: string]: any
 }
@@ -305,12 +316,13 @@ export interface ContractNodeCreateRequest {
   contractId: string // 合同ID
   nodeName: string // 节点名称
   plannedDate: string // 计划日期
-  nodeAmountIncludingTax: number // 节点含税金额
-  actualCompletionDate?: string // 实际完成日期
+  taxNodeAmount: number // 节点含税金额
+  actualCompletionDate: string // 实际完成日期
   completeNodeInvoice?: boolean // 是否完成节点发票
   validNodeAmountIncludingTax?: number // 有效节点含税金额
   paymentDate?: string // 付款日期
   nodeId?: string
+  [key: string]: any
 }
 
 // 合同节点更新请求
