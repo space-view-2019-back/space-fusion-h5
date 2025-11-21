@@ -74,11 +74,12 @@
 <script setup lang="ts">
 import { useElementSize } from '@vueuse/core'
 
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, ref } from 'vue'
 
 import { Button, Tag } from '../../../../../packages/ui'
 import { getProcessStatusTag } from '../../../../planManage/src/hooks'
 import { useLowCode } from '../../../store/modules/lowCode'
+import eventbus from '../../../utils/eventbus'
 import { useTable } from '../hooks'
 import LowCodeDetailsDialog from './LowCodeDetailsDialog.vue'
 
@@ -150,6 +151,13 @@ const openLowCodeDetailsDialog = (row: any) => {
     lowCodeDetailsDialogRef.value.getApproval(row)
   }
 }
+
+eventbus.$on('exportLowCodeData', (data: any) => {
+  gridRef.value.openExport()
+})
+onBeforeUnmount(() => {
+  eventbus.$off('exportLowCodeData')
+})
 
 // 暴露方法给父组件
 defineExpose({

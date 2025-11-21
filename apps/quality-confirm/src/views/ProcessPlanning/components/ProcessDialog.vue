@@ -1,5 +1,5 @@
 <template>
-  <div class="h-full">
+  <div class="process-dialog h-full">
     <Dialog
       v-model:visible="_visible"
       :fullscreen="true"
@@ -15,7 +15,10 @@
       </template>
       <div class="h-[calc(100%-20px)]" ref="container">
         <div class="flex h-full items-center justify-between">
-          <MainProcess :processPlanDefinition="processPlanDefinition" />
+          <MainProcess
+            :processPlanDefinition="processPlanDefinition"
+            showType="process"
+          />
         </div>
       </div>
     </Dialog>
@@ -54,6 +57,7 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   (e: 'update:visible', visible: boolean): void
+  (e: 'refresh'): void
 }>()
 
 eventbus.$on('showProcessDialog', (visible: boolean) => {
@@ -63,6 +67,9 @@ eventbus.$on('showProcessDialog', (visible: boolean) => {
 const _visible = ref(props.visible)
 watch(_visible, (newVal) => {
   emit('update:visible', newVal)
+  if (!newVal) {
+    emit('refresh')
+  }
 })
 
 watch([() => props.visible], () => {
@@ -92,8 +99,11 @@ watch([() => props.visible], () => {
 :deep(.el-dialog__body) {
   height: calc(100% - 40px);
 }
-:deep(.el-dialog__footer) {
-  display: none;
+
+.process-dialog {
+  :deep(.el-dialog__footer) {
+    display: none;
+  }
 }
 
 :deep(.vxe-table--render-wrapper) {

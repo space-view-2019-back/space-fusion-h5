@@ -131,6 +131,25 @@ export default class lowCodeAPI {
       data
     )
   }
+
+  /**
+   * 插入嵌入填写表单数据
+   * @param processPlanExecutionNodeId 流程计划执行节点id
+   * @param data 数据
+   */
+  static insertEmbedFillFormData(
+    processPlanExecutionNodeId: string,
+    data: any
+  ) {
+    return axios.postJson<any>(
+      `/code-wave-quality-confirm/wave-process-plan-execution/startPlanNodeFormExecute`,
+      {
+        processPlanExecutionNodeId,
+        dynamicDataInsertDTO: data,
+      }
+    )
+  }
+
   /**
    * 分页查询动态表单数据
    */

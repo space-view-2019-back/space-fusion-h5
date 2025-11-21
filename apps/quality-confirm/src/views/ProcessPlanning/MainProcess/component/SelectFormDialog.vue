@@ -85,8 +85,11 @@ const props = withDefaults(
   defineProps<{
     visible: boolean
     selectedNode: any
+    showType: 'process' | 'info'
   }>(),
-  {}
+  {
+    showType: 'process',
+  }
 )
 
 const appStore = useAppStore()

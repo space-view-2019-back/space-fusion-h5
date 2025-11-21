@@ -134,6 +134,12 @@ export const useLowCode = defineStore('lowCode', () => {
     formDesignData.value = data
   }
 
+  const embedFormDetail = ref<any>({})
+  const setEmbedFormDetail = (data: any) => {
+    embedFormDetail.value = data
+    
+  }
+
   // 部门列表
   const deptList = ref([])
   const deptListMap = ref<{ [key: string]: any }>({})
@@ -197,5 +203,7 @@ export const useLowCode = defineStore('lowCode', () => {
     setFormComponentsChanged,
     // controlConfigs,
     // setControlConfigs,
+    embedFormDetail,
+    setEmbedFormDetail,
   }
 })

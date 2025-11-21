@@ -83,6 +83,13 @@
       >
         新增
       </Button>
+      <Button
+        size="small"
+        @click="handleExport"
+        v-if="lowCodeStore.hasStartPermission"
+      >
+        导出
+      </Button>
     </div>
     <AddOrEditDialog v-model:visible="addOrEditDialogVisible" />
   </div>
@@ -195,6 +202,10 @@ watch(
 
 const handleAdd = () => {
   eventbus.$emit('addOrEditDialog', searchForm.value)
+}
+
+const handleExport = () => {
+  eventbus.$emit('exportLowCodeData', searchForm.value)
 }
 </script>
 

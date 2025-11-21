@@ -474,11 +474,9 @@ const showSubTableDialog = () => {
     }
   })
 
-  if (!props.config.tableConfig) {
-    props.config.tableConfig = {
-      tableName: generateId(),
-      controls: props.config.subTableComponents,
-    }
+  props.config.tableConfig = {
+    tableName: props.config.tableConfig?.tableName || generateId(),
+    controls: props.config.subTableComponents,
   }
 
   console.log(props.config, 'props.config')

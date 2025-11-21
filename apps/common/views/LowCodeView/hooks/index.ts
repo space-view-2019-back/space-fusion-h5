@@ -11,6 +11,16 @@ import { useLowCode } from '../../../store/modules/lowCode'
 import eventbus from '../../../utils/eventbus'
 import { showSearchType } from '../config'
 
+// 导出重构后的 hooks
+export { useFormData } from './useFormData'
+export { useProcessFlow } from './useProcessFlow'
+export { useFormValidation } from './useFormValidation'
+export { useSubTable } from './useSubTable'
+export { useFormSubmit } from './useFormSubmit'
+export { useDialogHelpers } from './useDialogHelpers'
+export { useFormInit } from './useFormInit'
+export { useCellMerge } from './useCellMerge'
+
 export const useSearch = () => {
   const lowCode = useLowCode()
 
@@ -1037,30 +1047,12 @@ export const useTable = () => {
     tableLoading.value = false
   }
 
-  /**
-   * 获取用户下拉列表
-   */
-  const userSelectList = async () => {
-    if (lowCode.userSelect?.length) {
-      return
-    }
-
-    tableLoading.value = true
-    getUserSelectList().then((res) => {
-      if (res.status) {
-        lowCode.setUserSelect(res.info)
-      }
-      tableLoading.value = false
-    })
-  }
-
   watch([() => lowCode.formDetail?.id], () => {
     getTableData()
   })
 
   onMounted(() => {
     getTableData()
-    userSelectList()
     eventbus.$on('refreshTableData', () => {
       getTableData()
     })
@@ -1083,6 +1075,9 @@ export const useTable = () => {
   const handleEdit = (row: any) => {
     // 使用原始ID进行编辑
     const editRow = { ...row, id: row._originalId || row.id }
+
+    console.log(editRow, 'editRow -------')
+
     eventbus.$emit('editForm', editRow)
   }
 

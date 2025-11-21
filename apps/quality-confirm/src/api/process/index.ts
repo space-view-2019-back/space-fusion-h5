@@ -1,6 +1,10 @@
 import axios from '@quality/utils/request'
 
-import { getProcessDefinitionListInfo } from './types'
+import {
+  ExecutedCaseListInfo,
+  getProcessDefinitionListInfo,
+  getToDoListInfo,
+} from './types'
 
 const baseUrl = '/code-wave-quality-confirm'
 
@@ -175,5 +179,48 @@ export const pushApprovalApi = (data: {
   return axios.postJson<any>(
     `${baseUrl}/wave-process-plan-version/startApproval`,
     data
+  )
+}
+
+// 执行对应版本id的流程策划
+export interface ExecuteProcessPlanVersionApiData {
+  processPlanDefinitionId: string
+  executionTitle: string
+  remark?: string
+  loginId?: number
+}
+export const executeProcessPlanVersionApi = (
+  data: ExecuteProcessPlanVersionApiData
+) => {
+  return axios.postJson<any>(
+    `${baseUrl}/wave-process-plan-execution/planExecute`,
+    data
+  )
+}
+
+export const getToDoListApi = () => {
+  return axios.postJson<getToDoListInfo>(
+    `${baseUrl}/wave-process-plan-execution/listPlanExecute`,
+    {}
+  )
+}
+
+export const getExecutedCaseListApi = () => {
+  return axios.postJson<ExecutedCaseListInfo>(
+    `${baseUrl}/wave-process-plan-execution/queryProcessPlanExecutionPage`,
+    {}
+  )
+}
+
+// 查询流程策划执行节点审批状态详情
+
+export const getProcessPlanExecutionNodeApprovalStatusDetailApi = (
+  id: number | string
+) => {
+  return axios.postJson<any>(
+    `${baseUrl}/wave-process-plan-execution/getProcessPlanExecutionNodeApprovalDetail`,
+    {
+      processPlanExecutionId: id,
+    }
   )
 }

@@ -145,7 +145,11 @@
                 @dragend="onDragEnd"
               >
                 <div class="form-item-header">
-                  <button class="form-item-open" @click="togglePrint(index)">
+                  <button
+                    class="form-item-open"
+                    @click="togglePrint(index)"
+                    v-if="component.type != 'subTable'"
+                  >
                     <svg-icon icon-class="open" v-if="component.print" />
                     <svg-icon
                       icon-class="close2"
@@ -482,6 +486,11 @@ const selectSubTableItem = (component: FormComponent, id: string = '') => {
 }
 
 const getClass = (component: FormComponent) => {
+  // 文本域
+  if (component.type == 'input' && component.props.type == 'textarea') {
+    return 'w-full'
+  }
+
   if (component.componentType === '2') {
     if (component.type === 'title') {
       return 'w-full'
@@ -514,7 +523,7 @@ const generateRandomValue = () => {
 const basicComponents: ComponentConfig[] = [
   {
     type: 'input',
-    label: '单行输入',
+    label: '输入框',
     icon: InputIcon,
     defaultValue: '',
     print: true,
@@ -523,7 +532,7 @@ const basicComponents: ComponentConfig[] = [
   },
   {
     type: 'input',
-    label: '多行输入',
+    label: '文本域',
     icon: TextareaIcon,
     defaultValue: '',
     print: true,
