@@ -480,7 +480,17 @@ const handleNodeClick = (node: Node) => {
   }
 
   if (node.type != 'start' && node.type != 'end') {
-    selectedNode.value = node
+    selectedNode.value = {
+      ...node,
+      processPlanNodeJoinList: node.processPlanNodeJoinList.map((j: any) => ({
+        ...j,
+        approveUserIdList: JSON.parse(j.approveUserIds),
+        checkRecordUserIdList: JSON.parse(j.checkRecordUserIds),
+        reviewUserIdList: JSON.parse(j.reviewUserIds),
+      })),
+    }
+    console.log(node, '-node=====')
+
     selectedConnection.value = null
     nodeInfoDialogVisible.value = true
   }

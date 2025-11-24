@@ -193,6 +193,27 @@ defineExpose({
   }
 }
 
+/* 默认显示所有vxe-table的滚动条 */
+:deep(.vxe-table--body-wrapper) {
+  scrollbar-width: auto !important;
+
+  &::-webkit-scrollbar {
+    width: 10px !important;
+    height: 10px !important;
+    background-color: var(--fill-dark) !important;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: var(--fill-darker) !important;
+    border-radius: 10px;
+  }
+
+  &::-webkit-scrollbar-track {
+    border-radius: 10px;
+    // -webkit-box-shadow: inset 0 0 5px #f5f5f5 !important;
+  }
+}
+
 :deep(.vxe-table) {
   .vxe-table--body-wrapper {
     &::-webkit-scrollbar {

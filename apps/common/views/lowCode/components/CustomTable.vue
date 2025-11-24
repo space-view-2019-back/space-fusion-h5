@@ -6,7 +6,7 @@
         <span class="title-text">{{ label }}</span>
       </div>
 
-      <div class="default-btn" v-if="config.controlType == 'CUSTOM_TABLE'">
+      <div class="default-btn" v-if="config.props.type == 'templateTable'">
         <Button size="small" @click="showSubTableDialog">表格模版配置</Button>
       </div>
     </div>
@@ -222,12 +222,6 @@
                   size="small"
                   @click="cellMergeInstance?.toggleMergeMode?.()"
                 >
-                  <svg-icon
-                    :icon-class="
-                      cellMergeInstance?.isMergeMode?.value ? 'unlock' : 'lock'
-                    "
-                    size="14px"
-                  />
                   {{
                     cellMergeInstance?.isMergeMode?.value
                       ? '退出合并模式'
@@ -245,7 +239,6 @@
                     "
                     @click="cellMergeInstance?.mergeCells?.()"
                   >
-                    <svg-icon icon-class="merge" size="14px" />
                     合并单元格 ({{
                       cellMergeInstance?.selectedCellCount?.value
                     }})
@@ -257,7 +250,6 @@
                     :disabled="!cellMergeInstance?.hasSelection?.value"
                     @click="cellMergeInstance?.unMergeCells?.()"
                   >
-                    <svg-icon icon-class="split" size="14px" />
                     取消合并
                   </Button>
 
@@ -269,12 +261,15 @@
                     "
                     @click="cellMergeInstance?.clearAllMerges?.()"
                   >
-                    <svg-icon icon-class="delete" size="14px" />
                     清除所有合并
                   </Button>
                 </template>
               </div>
-              <Button size="small" @click="copyColumnTemplate">
+              <Button
+                size="small"
+                @click="copyColumnTemplate"
+                class="copy-column-template-btn"
+              >
                 复制输入模板
               </Button>
             </div>
@@ -835,7 +830,8 @@ const onDrop = (e: DragEvent, dropIndex: number) => {
           label: component.label,
           placeholder: `请输入${component.label}`,
           required: false,
-          props: { ...component.defaultProps },
+          print: true,
+          props: { ...component.defaultProps, print: true },
         }
 
         // 插入到指定位置

@@ -345,6 +345,7 @@ import {
   defineExpose,
   nextTick,
   onMounted,
+  onUnmounted,
   ref,
   watch,
 } from 'vue'
@@ -398,8 +399,6 @@ const subTableContainer = ref<any>(null)
 const tableWrapper = ref<any>(null)
 const gridRef = ref<any>(null)
 const formRef = ref<any>(null)
-
-const { height: tableHeight } = useElementSize(subTableContainer)
 
 // ==================== 表格数据管理 ====================
 
@@ -944,11 +943,17 @@ const updateCellDimensions = () => {
         )
 
         // 调整蒙层位置和尺寸，使其与表格body对齐
-        if (overlayRef.value) {
-          const headerWrapper = tableRef.$el?.querySelector(
+        if (overlayRef.value && tableRef.$el) {
+          const headerWrapper = tableRef.$el.querySelector(
             '.vxe-table--header-wrapper'
           )
-          const headerHeight = headerWrapper?.offsetHeight || 0
+          
+          // 安全获取 header 高度
+          let headerHeight = 0
+          if (headerWrapper && headerWrapper.offsetHeight !== undefined) {
+            headerHeight = headerWrapper.offsetHeight
+          }
+          
           overlayRef.value.style.top = `${headerHeight}px`
           overlayRef.value.style.left = `0px`
 
@@ -966,8 +971,8 @@ const updateCellDimensions = () => {
             // }
 
             // 蒙层宽度要减去操作列的宽度
-            const wrapperWidth = tableBodyWrapper.clientWidth
-            const wrapperHeight = tableBodyWrapper.clientHeight
+            const wrapperWidth = tableBodyWrapper.clientWidth || 0
+            const wrapperHeight = tableBodyWrapper.clientHeight || 0
             const overlayWidth = wrapperWidth
             overlayRef.value.style.width = `${overlayWidth}px`
             overlayRef.value.style.height = `${wrapperHeight}px`
@@ -1120,6 +1125,21 @@ watch(
 
       // 延迟一下确保表格渲染完成
       dimensionUpdateTimer = setTimeout(() => {
+        // 检查必要的元素是否存在
+        if (!gridRef.value || !gridRef.value.$el) {
+          console.warn('表格未完全渲染，延迟初始化')
+          // 再延迟一次
+          dimensionUpdateTimer = setTimeout(() => {
+            updateCellDimensions()
+            bindScrollListener()
+            requestAnimationFrame(() => {
+              syncOverlayScroll()
+            })
+            dimensionUpdateTimer = null
+          }, 200)
+          return
+        }
+        
         updateCellDimensions()
         bindScrollListener()
         // 立即同步滚动条位置
@@ -1130,6 +1150,10 @@ watch(
       }, 150)
     } else {
       unbindScrollListener()
+      stopAutoScroll() // 停止自动滚动
+      // 移除全局监听器
+      document.removeEventListener('mousemove', handleGlobalMouseMove)
+      document.removeEventListener('mouseup', handleGlobalMouseUp)
       // 清除定时器
       if (dimensionUpdateTimer) {
         clearTimeout(dimensionUpdateTimer)
@@ -1138,6 +1162,14 @@ watch(
     }
   }
 )
+
+// 组件卸载时清理
+onUnmounted(() => {
+  stopAutoScroll()
+  unbindScrollListener()
+  document.removeEventListener('mousemove', handleGlobalMouseMove)
+  document.removeEventListener('mouseup', handleGlobalMouseUp)
+})
 
 // ==================== 行操作 ====================
 
@@ -1341,6 +1373,13 @@ const getFormItemTemplate = (row: any) => {
 
 // ==================== 蒙层交互处理 ====================
 
+// 自动滚动相关变量
+let autoScrollTimer: number | null = null
+const SCROLL_SPEED = 10 // 滚动速度
+const EDGE_THRESHOLD = 50 // 边缘触发阈值（像素）
+let currentMouseX = 0 // 当前鼠标X坐标
+let currentMouseY = 0 // 当前鼠标Y坐标
+
 /**
  * 获取单元格位置信息
  */
@@ -1357,6 +1396,118 @@ const getCellPosition = (event: MouseEvent) => {
 }
 
 /**
+ * 停止自动滚动
+ */
+const stopAutoScroll = () => {
+  if (autoScrollTimer !== null) {
+    cancelAnimationFrame(autoScrollTimer)
+    autoScrollTimer = null
+  }
+}
+
+/**
+ * 处理自动滚动（使用当前记录的鼠标位置）
+ */
+const handleAutoScroll = () => {
+  if (!gridRef.value || !overlayRef.value || !cellMerge.isDragging.value) {
+    stopAutoScroll()
+    return
+  }
+
+  const tableBodyWrapper = gridRef.value.$el?.querySelector(
+    '.vxe-table--body-wrapper'
+  )
+  if (!tableBodyWrapper) return
+
+  // 获取容器的边界信息
+  const rect = overlayRef.value.getBoundingClientRect()
+  
+  // 计算鼠标相对于容器的位置
+  const mouseRelativeX = currentMouseX - rect.left
+  const mouseRelativeY = currentMouseY - rect.top
+  
+  // 判断是否需要滚动
+  let scrollDeltaX = 0
+  let scrollDeltaY = 0
+  
+  // 水平滚动检测（包括鼠标在容器外的情况）
+  if (mouseRelativeX < EDGE_THRESHOLD) {
+    // 靠近左边缘或在左侧外部，向左滚动
+    const distance = Math.max(0, EDGE_THRESHOLD - mouseRelativeX)
+    scrollDeltaX = -Math.min(SCROLL_SPEED * (1 + distance / EDGE_THRESHOLD), SCROLL_SPEED * 3)
+  } else if (mouseRelativeX > rect.width - EDGE_THRESHOLD) {
+    // 靠近右边缘或在右侧外部，向右滚动
+    const distance = Math.max(0, mouseRelativeX - (rect.width - EDGE_THRESHOLD))
+    scrollDeltaX = Math.min(SCROLL_SPEED * (1 + distance / EDGE_THRESHOLD), SCROLL_SPEED * 3)
+  }
+  
+  // 垂直滚动检测（包括鼠标在容器外的情况）
+  if (mouseRelativeY < EDGE_THRESHOLD) {
+    // 靠近上边缘或在上方外部，向上滚动
+    const distance = Math.max(0, EDGE_THRESHOLD - mouseRelativeY)
+    scrollDeltaY = -Math.min(SCROLL_SPEED * (1 + distance / EDGE_THRESHOLD), SCROLL_SPEED * 3)
+  } else if (mouseRelativeY > rect.height - EDGE_THRESHOLD) {
+    // 靠近下边缘或在下方外部，向下滚动
+    const distance = Math.max(0, mouseRelativeY - (rect.height - EDGE_THRESHOLD))
+    scrollDeltaY = Math.min(SCROLL_SPEED * (1 + distance / EDGE_THRESHOLD), SCROLL_SPEED * 3)
+  }
+  
+  // 执行滚动
+  if (scrollDeltaX !== 0 || scrollDeltaY !== 0) {
+    tableBodyWrapper.scrollLeft += scrollDeltaX
+    tableBodyWrapper.scrollTop += scrollDeltaY
+    
+    // 同步蒙层滚动
+    if (overlayRef.value) {
+      overlayRef.value.scrollLeft = tableBodyWrapper.scrollLeft
+      overlayRef.value.scrollTop = tableBodyWrapper.scrollTop
+    }
+    
+    // 继续自动滚动
+    autoScrollTimer = requestAnimationFrame(handleAutoScroll)
+  } else {
+    // 不需要滚动，但仍在拖动状态，继续检测
+    if (cellMerge.isDragging.value) {
+      autoScrollTimer = requestAnimationFrame(handleAutoScroll)
+    }
+  }
+}
+
+/**
+ * 全局鼠标移动处理（用于跟踪鼠标位置）
+ */
+const handleGlobalMouseMove = (event: MouseEvent) => {
+  if (!cellMerge.isDragging.value) return
+  
+  // 更新鼠标位置
+  currentMouseX = event.clientX
+  currentMouseY = event.clientY
+  
+  // 尝试获取单元格位置并更新选择
+  const position = getCellPosition(event)
+  if (position) {
+    cellMerge.updateSelection(position.row, position.col)
+  }
+  
+  // 如果还没有启动自动滚动，启动它
+  if (autoScrollTimer === null) {
+    autoScrollTimer = requestAnimationFrame(handleAutoScroll)
+  }
+}
+
+/**
+ * 全局鼠标松开处理
+ */
+const handleGlobalMouseUp = () => {
+  stopAutoScroll()
+  cellMerge.endSelection()
+  
+  // 移除全局监听器
+  document.removeEventListener('mousemove', handleGlobalMouseMove)
+  document.removeEventListener('mouseup', handleGlobalMouseUp)
+}
+
+/**
  * 蒙层鼠标按下
  */
 const handleOverlayMouseDown = (event: MouseEvent) => {
@@ -1364,6 +1515,14 @@ const handleOverlayMouseDown = (event: MouseEvent) => {
   if (!position) return
 
   cellMerge.startSelection(position.row, position.col)
+  
+  // 记录初始鼠标位置
+  currentMouseX = event.clientX
+  currentMouseY = event.clientY
+  
+  // 添加全局监听器（这样即使鼠标移出容器也能继续跟踪）
+  document.addEventListener('mousemove', handleGlobalMouseMove)
+  document.addEventListener('mouseup', handleGlobalMouseUp)
 }
 
 /**
@@ -1371,6 +1530,10 @@ const handleOverlayMouseDown = (event: MouseEvent) => {
  */
 const handleOverlayMouseMove = (event: MouseEvent) => {
   if (!cellMerge.isDragging.value) return
+
+  // 更新鼠标位置
+  currentMouseX = event.clientX
+  currentMouseY = event.clientY
 
   const position = getCellPosition(event)
   if (!position) return
@@ -1382,16 +1545,20 @@ const handleOverlayMouseMove = (event: MouseEvent) => {
  * 蒙层鼠标松开
  */
 const handleOverlayMouseUp = () => {
+  stopAutoScroll()
   cellMerge.endSelection()
+  
+  // 移除全局监听器
+  document.removeEventListener('mousemove', handleGlobalMouseMove)
+  document.removeEventListener('mouseup', handleGlobalMouseUp)
 }
 
 /**
- * 鼠标离开蒙层
+ * 鼠标离开蒙层（不停止滚动，因为可能还在拖动）
  */
 const handleOverlayMouseLeave = () => {
-  if (cellMerge.isDragging.value) {
-    cellMerge.endSelection()
-  }
+  // 如果正在拖动，不做任何事，让全局监听器继续处理
+  // 全局的 mouseup 会在松开时清理
 }
 
 // ==================== 工具函数 ====================
@@ -1678,6 +1845,8 @@ defineExpose({
 }
 
 .sub-table-form-item-dialog {
+  max-height: 90vh;
+  overflow-y: auto;
   /* 表单项标签 */
   .el-form-item__label {
     padding: 0 !important;
