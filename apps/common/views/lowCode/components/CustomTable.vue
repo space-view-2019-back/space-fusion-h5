@@ -6,8 +6,8 @@
         <span class="title-text">{{ label }}</span>
       </div>
 
-      <div class="default-btn">
-        <Button size="small" @click="showSubTableDialog">默认表格数据</Button>
+      <div class="default-btn" v-if="config.controlType == 'CUSTOM_TABLE'">
+        <Button size="small" @click="showSubTableDialog">表格模版配置</Button>
       </div>
     </div>
 
@@ -209,15 +209,81 @@
         <div class="flex-1 overflow-hidden">
           <div class="sub-table-header">
             <div>列</div>
-            <div>
+
+            <div class="toolbar">
+              <!-- 合并工具栏 -->
+              <div class="merge-toolbar">
+                <Button
+                  :type="
+                    cellMergeInstance?.isMergeMode?.value
+                      ? 'primary'
+                      : 'default'
+                  "
+                  size="small"
+                  @click="cellMergeInstance?.toggleMergeMode?.()"
+                >
+                  <svg-icon
+                    :icon-class="
+                      cellMergeInstance?.isMergeMode?.value ? 'unlock' : 'lock'
+                    "
+                    size="14px"
+                  />
+                  {{
+                    cellMergeInstance?.isMergeMode?.value
+                      ? '退出合并模式'
+                      : '进入合并模式'
+                  }}
+                </Button>
+
+                <template v-if="cellMergeInstance?.isMergeMode?.value">
+                  <Button
+                    type="success"
+                    size="small"
+                    :disabled="
+                      !cellMergeInstance?.hasSelection?.value ||
+                      cellMergeInstance?.selectedCellCount?.value < 2
+                    "
+                    @click="cellMergeInstance?.mergeCells?.()"
+                  >
+                    <svg-icon icon-class="merge" size="14px" />
+                    合并单元格 ({{
+                      cellMergeInstance?.selectedCellCount?.value
+                    }})
+                  </Button>
+
+                  <Button
+                    type="warning"
+                    size="small"
+                    :disabled="!cellMergeInstance?.hasSelection?.value"
+                    @click="cellMergeInstance?.unMergeCells?.()"
+                  >
+                    <svg-icon icon-class="split" size="14px" />
+                    取消合并
+                  </Button>
+
+                  <Button
+                    type="danger"
+                    size="small"
+                    :disabled="
+                      cellMergeInstance?.mergeList?.value?.length === 0
+                    "
+                    @click="cellMergeInstance?.clearAllMerges?.()"
+                  >
+                    <svg-icon icon-class="delete" size="14px" />
+                    清除所有合并
+                  </Button>
+                </template>
+              </div>
               <Button size="small" @click="copyColumnTemplate">
                 复制输入模板
               </Button>
             </div>
           </div>
+
           <div class="content">
             <div class="sub-table-label">行</div>
             <SubTable
+              ref="subTableRef"
               :config="config"
               :visible="dialogVisible"
               show-type="create"
@@ -380,6 +446,8 @@ import {
 
 import { ElMessage, rowProps } from 'element-plus'
 
+import { SvgIcon } from '@monorepo/svgIcon'
+
 import {
   BaseDialog,
   Button,
@@ -454,11 +522,21 @@ onMounted(() => {
 const defaultTableData = ref<any[]>([])
 const dialogVisible = ref(false)
 const subTableDialogContent = ref<any>(null)
+const subTableRef = ref<any>(null)
+const cellMergeInstance = computed(() => subTableRef.value?.cellMergeInstance)
+
 const { height: subTableDialogContentHeight } = useElementSize(
   subTableDialogContent
 )
 const handleChangeTableData = (data: any) => {
   defaultTableData.value = data.tableData || []
+
+  // 同步合并数据到合并配置中
+  if (data.mergeCells !== undefined) {
+    mergeData.value = data.mergeCells || []
+    console.log('合并配置已同步:', mergeData.value)
+  }
+
   console.log(defaultTableData.value, '==defaultTableData.value==')
 }
 
@@ -592,11 +670,11 @@ const validateTemplateComponentForTable = (component: any): boolean => {
   // 检查是否在禁止的组件类型列表中
   if (component.type == 'input') {
     if (component.defaultProps.type != 'textarea') {
-      ElMessage.warning('模板表格中只支持多行输入')
+      ElMessage.warning('模板表格中只支持文本域')
       return false
     }
   } else {
-    ElMessage.warning('模板表格中只支持多行输入')
+    ElMessage.warning('模板表格中只支持文本域')
     return false
   }
   return true
@@ -969,7 +1047,6 @@ defineExpose({
   }
 
   .default-btn {
-    display: none;
     margin-right: 20px;
   }
 }
@@ -1279,10 +1356,6 @@ defineExpose({
 .delete-icon {
   width: 14px;
   height: 14px;
-}
-
-.component-content {
-  // padding-top: 8px;
 }
 
 .component-label {
@@ -1719,6 +1792,19 @@ defineExpose({
     }
   }
 
+  /* 合并工具栏 */
+  .merge-toolbar {
+    display: flex;
+    gap: 8px;
+    padding: 12px 24px;
+    background-color: var(--fill-light);
+    border-bottom: 0.5px solid rgba(0, 0, 0, 0.08);
+    align-items: center;
+    flex-wrap: wrap;
+    transition: all 0.4s cubic-bezier(0.28, 0.11, 0.32, 1);
+    flex-shrink: 0;
+  }
+
   .sub-table-header {
     position: relative;
     text-align: center;
@@ -1749,22 +1835,26 @@ defineExpose({
       font-size: 14px;
       font-weight: 500;
       padding: 8px 16px;
-      background: var(--primary-color);
       color: var(--text-white);
       border: none;
       border-radius: 10px;
       transition: all 0.3s cubic-bezier(0.28, 0.11, 0.32, 1);
-      box-shadow: 0 2px 8px rgba(0, 122, 255, 0.25);
 
       &:hover {
-        background: var(--el-color-primary);
         transform: scale(1.02);
-        box-shadow: 0 4px 12px rgba(0, 122, 255, 0.35);
       }
 
       &:active {
         transform: scale(0.98);
       }
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      flex-shrink: 0;
     }
   }
 

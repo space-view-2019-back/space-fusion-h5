@@ -1572,6 +1572,11 @@ const handleChangeTableData = (data: any) => {
 }
 
 const getClass = (component: any) => {
+  // 文本域
+  if (component.type == 'input' && component.props.type == 'textarea') {
+    return 'w-full'
+  }
+
   if (component.type == 'inputNumber') {
     return 'input-number'
   }

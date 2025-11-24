@@ -1,5 +1,6 @@
-import { ref } from 'vue'
 import { cloneDeep } from 'lodash-es'
+
+import { ref } from 'vue'
 
 /**
  * 子表格管理 Hook
@@ -14,6 +15,8 @@ export function useSubTable(form: any, formList: any) {
    * 初始化子表格数据
    */
   const initSubDataList = () => {
+    console.log(formList.value, 'item.props.defaultTableMergeCells')
+
     setTimeout(() => {
       formList.value
         .filter((item: any) => item.controlType == 'CUSTOM_TABLE')
@@ -22,8 +25,16 @@ export function useSubTable(form: any, formList: any) {
             // 强制使用 fieldName
             item.tableConfig.tableName = item.fieldName
             if (!form.value.id) {
+              let propsData = item.controlConfig.props
+              if (item.props.defaultTableData) {
+                propsData = item.props
+              }
+
               subDataList.value[item.tableConfig.tableName] =
-                item.controlConfig.props.defaultTableData || []
+                propsData.defaultTableData || []
+
+              defaultTableMergeCellsMap.value =
+                propsData.defaultTableMergeCells || []
               return
             }
 
@@ -61,7 +72,8 @@ export function useSubTable(form: any, formList: any) {
             }
 
             defaultTableMergeCellsMap.value =
-              item.controlConfig.controlConfig.props.defaultTableMergeCells || []
+              item.controlConfig.controlConfig.props.defaultTableMergeCells ||
+              []
           }
         })
     }, 300)
@@ -99,4 +111,3 @@ export function useSubTable(form: any, formList: any) {
     loadSubTableData,
   }
 }
-

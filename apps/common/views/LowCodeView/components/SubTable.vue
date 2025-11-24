@@ -5,50 +5,6 @@
       {{ config.label }}
     </div>
 
-    <!-- 合并工具栏 -->
-    <div class="merge-toolbar" v-if="props.showType == 'create'">
-      <Button
-        :type="cellMerge.isMergeMode.value ? 'primary' : 'default'"
-        size="small"
-        @click="cellMerge.toggleMergeMode()"
-      >
-        <svg-icon :icon-class="cellMerge.isMergeMode.value ? 'unlock' : 'lock'" size="14px" />
-        {{ cellMerge.isMergeMode.value ? '退出合并模式' : '进入合并模式' }}
-      </Button>
-
-      <template v-if="cellMerge.isMergeMode.value">
-        <Button
-          type="success"
-          size="small"
-          :disabled="!cellMerge.hasSelection.value || cellMerge.selectedCellCount.value < 2"
-          @click="cellMerge.mergeCells()"
-        >
-          <svg-icon icon-class="merge" size="14px" />
-          合并单元格 ({{ cellMerge.selectedCellCount.value }})
-        </Button>
-
-        <Button
-          type="warning"
-          size="small"
-          :disabled="!cellMerge.hasSelection.value"
-          @click="cellMerge.unMergeCells()"
-        >
-          <svg-icon icon-class="split" size="14px" />
-          取消合并
-        </Button>
-
-        <Button
-          type="danger"
-          size="small"
-          :disabled="cellMerge.mergeList.value.length === 0"
-          @click="cellMerge.clearAllMerges()"
-        >
-          <svg-icon icon-class="delete" size="14px" />
-          清除所有合并
-        </Button>
-      </template>
-    </div>
-
     <!-- 表格容器（相对定位，用于蒙层定位） -->
     <div class="table-wrapper" ref="tableWrapper">
       <!-- 表格主体 -->
@@ -57,166 +13,165 @@
         :data="tableData"
         :columns="tableColumns"
         border="none"
-        stripe
         :edit-rules="editRules"
         :merge-cells="cellMerge.mergeList.value"
         show-overflow
-        :scroll-x="{ enabled: true, gt: 0 }"
         :row-config="{
           isHover: true,
           keyField: '_id',
         }"
         @cell-click="handleRowClick"
       >
-      <!-- 自定义序号列 -->
-      <template #customSeq="{ $rowIndex }">
-        <div v-if="props.showType == 'create'">{{ $rowIndex }}</div>
-        <div v-else>{{ $rowIndex + 1 }}</div>
-      </template>
+        <!-- 自定义序号列 -->
+        <template #customSeq="{ $rowIndex }">
+          <div v-if="props.showType == 'create'">{{ $rowIndex }}</div>
+          <div v-else>{{ $rowIndex + 1 }}</div>
+        </template>
 
-      <!-- 空白填充输入框（支持模板） -->
-      <template #blankFill="{ row, column }">
-        <div>
-          <BlankFillInput
-            v-if="isTemplate(row, column)"
-            v-model="row[column.field]"
-            :template="row.templateMap[column.field].value"
-            placeholder="请输入"
-            :disabled="FormItemIsDisable(column)"
-            :mode="FormItemIsDisable(column) ? 'view' : 'answer'"
-            v-bind="column.params.props"
-            @blankFillChange="handleBlankFillInputChange(row, column)"
-          />
+        <!-- 空白填充输入框（支持模板） -->
+        <template #blankFill="{ row, column }">
+          <div>
+            <BlankFillInput
+              v-if="isTemplate(row, column)"
+              v-model="row[column.field]"
+              :template="row.templateMap[column.field].value"
+              placeholder="请输入"
+              :disabled="FormItemIsDisable(column)"
+              :mode="FormItemIsDisable(column) ? 'view' : 'answer'"
+              v-bind="column.params.props"
+              @blankFillChange="handleBlankFillInputChange(row, column)"
+            />
 
-          <Input
-            v-model="row[column.field]"
-            placeholder="请输入"
-            :disabled="FormItemIsDisable(column)"
-            v-bind="{
-              autosize: { minRows: 1, maxRows: 12 },
-              type: 'textarea',
-              dataType: 'custom',
-            }"
-            v-else-if="!appStore.isMobile"
-            @change="handleInputChange(row, column)"
-          />
-        </div>
-      </template>
-
-      <!-- 普通输入框 -->
-      <template #input="{ row, column }">
-        <div>
-          <!-- 模板模式：空白填充输入 -->
-          <BlankFillInput
-            v-if="isTemplate(row, column)"
-            v-model="row[column.field]"
-            :template="row.templateMap[column.field].value"
-            placeholder="请输入"
-            :mode="FormItemIsDisable(column) ? 'view' : 'answer'"
-            :disabled="FormItemIsDisable(column)"
-            v-bind="column.params.props"
-            @blankFillChange="handleBlankFillInputChange(row, column)"
-          />
-
-          <!-- PC 端：普通输入框 -->
-          <Input
-            v-model="row[column.field]"
-            placeholder="请输入"
-            :disabled="FormItemIsDisable(column)"
-            v-bind="column.params.props"
-            v-else-if="!appStore.isMobile"
-            @change="handleInputChange(row, column)"
-          />
-
-          <!-- 移动端：只读显示 -->
-          <div v-else class="input-value-box">
-            {{ row[column.field] || '-' }}
+            <Input
+              v-model="row[column.field]"
+              placeholder="请输入"
+              :disabled="FormItemIsDisable(column)"
+              v-bind="{
+                autosize: { minRows: 1, maxRows: 12 },
+                type: 'textarea',
+                dataType: 'custom',
+              }"
+              v-else-if="!appStore.isMobile"
+              @change="handleInputChange(row, column)"
+            />
           </div>
-        </div>
-      </template>
+        </template>
 
-      <!-- 下拉选择框 -->
-      <template #select="{ row, column }">
-        <div class="sub-table-select">
-          <SelectV2
-            v-model="row[column.field]"
-            placeholder="请选择"
-            :teleported="true"
-            popper-class="sub-table-select-popper"
-            :options="getOptions(column)"
-            :disabled="FormItemIsDisable(column)"
-            v-if="!appStore.isMobile"
-          />
-          <div v-else>
-            {{
-              column.params.props.options.find(
-                (item: any) => item.value === row[column.field]
-              )?.label || '-'
-            }}
+        <!-- 普通输入框 -->
+        <template #input="{ row, column }">
+          <div>
+            <!-- 模板模式：空白填充输入 -->
+            <BlankFillInput
+              v-if="isTemplate(row, column)"
+              v-model="row[column.field]"
+              :template="row.templateMap[column.field].value"
+              placeholder="请输入"
+              :mode="FormItemIsDisable(column) ? 'view' : 'answer'"
+              :disabled="FormItemIsDisable(column)"
+              v-bind="column.params.props"
+              @blankFillChange="handleBlankFillInputChange(row, column)"
+            />
+
+            <!-- PC 端：普通输入框 -->
+            <Input
+              v-model="row[column.field]"
+              placeholder="请输入"
+              :disabled="FormItemIsDisable(column)"
+              v-bind="column.params.props"
+              v-else-if="!appStore.isMobile"
+              @change="handleInputChange(row, column)"
+            />
+
+            <!-- 移动端：只读显示 -->
+            <div v-else class="input-value-box">
+              {{ row[column.field] || '-' }}
+            </div>
           </div>
-        </div>
-      </template>
+        </template>
 
-      <!-- 数字输入框 -->
-      <template #inputNumber="{ row, column }">
-        <div>
-          <InputNumber
-            v-model="row[column.field]"
-            :precision="
-              column.params.decimalPlaces && Number(column.params.decimalPlaces)
-            "
-            placeholder="请输入"
-            :disabled="FormItemIsDisable(column)"
-            v-if="!appStore.isMobile"
-          />
-          <div v-else>{{ row[column.field] || '-' }}</div>
-        </div>
-      </template>
+        <!-- 下拉选择框 -->
+        <template #select="{ row, column }">
+          <div class="sub-table-select">
+            <SelectV2
+              v-model="row[column.field]"
+              placeholder="请选择"
+              :teleported="true"
+              popper-class="sub-table-select-popper"
+              :options="getOptions(column)"
+              :disabled="FormItemIsDisable(column)"
+              v-if="!appStore.isMobile"
+            />
+            <div v-else>
+              {{
+                column.params.props.options.find(
+                  (item: any) => item.value === row[column.field]
+                )?.label || '-'
+              }}
+            </div>
+          </div>
+        </template>
 
-      <!-- 用户选择器 -->
-      <template #userSelectSearch="{ row, column }">
-        <div>
-          <UserSelectSearch
-            v-model="row[column.field]"
-            :options="lowCodeStore.userSelect"
-            :Base="lowCodeStore"
-            :placeholder="column.params.label"
-            :userDialogTitle="column.params.label"
-            :inputFullWidth="true"
-            :disabled="appStore.isMobile || FormItemIsDisable(column)"
-            v-if="!appStore.isMobile"
-          />
-          <div v-else>{{ row[column.field] || '-' }}</div>
-        </div>
-      </template>
+        <!-- 数字输入框 -->
+        <template #inputNumber="{ row, column }">
+          <div>
+            <InputNumber
+              v-model="row[column.field]"
+              :precision="
+                column.params.decimalPlaces &&
+                Number(column.params.decimalPlaces)
+              "
+              placeholder="请输入"
+              :disabled="FormItemIsDisable(column)"
+              v-if="!appStore.isMobile"
+            />
+            <div v-else>{{ row[column.field] || '-' }}</div>
+          </div>
+        </template>
 
-      <!-- 日期选择器 -->
-      <template #datePicker="{ row, column }">
-        <div>
-          <DatePicker
-            v-model="row[column.field]"
-            :placeholder="column.params.label"
-            v-bind="column.params.props"
-            :disabled="appStore.isMobile || FormItemIsDisable(column)"
-            v-if="!appStore.isMobile"
-          />
-          <div v-else>{{ row[column.field] || '-' }}</div>
-        </div>
-      </template>
+        <!-- 用户选择器 -->
+        <template #userSelectSearch="{ row, column }">
+          <div>
+            <UserSelectSearch
+              v-model="row[column.field]"
+              :options="lowCodeStore.userSelect"
+              :Base="lowCodeStore"
+              :placeholder="column.params.label"
+              :userDialogTitle="column.params.label"
+              :inputFullWidth="true"
+              :disabled="appStore.isMobile || FormItemIsDisable(column)"
+              v-if="!appStore.isMobile"
+            />
+            <div v-else>{{ row[column.field] || '-' }}</div>
+          </div>
+        </template>
 
-      <!-- 序号列 -->
-      <template #seq="data">
-        <div>{{ data.$rowIndex + 1 }}</div>
-      </template>
+        <!-- 日期选择器 -->
+        <template #datePicker="{ row, column }">
+          <div>
+            <DatePicker
+              v-model="row[column.field]"
+              :placeholder="column.params.label"
+              v-bind="column.params.props"
+              :disabled="appStore.isMobile || FormItemIsDisable(column)"
+              v-if="!appStore.isMobile"
+            />
+            <div v-else>{{ row[column.field] || '-' }}</div>
+          </div>
+        </template>
 
-      <!-- 操作列 -->
-      <template #operate="{ row }" v-if="isShowAddBtn">
-        <div>
-          <Button type="danger" size="small" @click="handleDelete(row)">
-            删除行
-          </Button>
-        </div>
-      </template>
+        <!-- 序号列 -->
+        <template #seq="data">
+          <div>{{ data.$rowIndex + 1 }}</div>
+        </template>
+
+        <!-- 操作列 -->
+        <template #operate="{ row }" v-if="isShowAddBtn">
+          <div>
+            <Button type="danger" size="small" @click="handleDelete(row)">
+              删除行
+            </Button>
+          </div>
+        </template>
       </vxe-grid>
 
       <!-- 合并选择蒙层 -->
@@ -240,15 +195,22 @@
           }"
         >
           <div
-            v-for="(_, colIndex) in cellMerge.gridCols.value"
+            v-for="(colName, colIndex) in cellMerge.gridCols.value"
             :key="`cell-${rowIndex}-${colIndex}`"
             class="merge-overlay-cell"
             :class="{
               selected: cellMerge.isCellSelected(rowIndex, colIndex),
               merged: cellMerge.isCellMerged(rowIndex, colIndex),
+              'starting-point': cellMerge.isCellStartingPoint(
+                rowIndex,
+                colIndex
+              ),
+              operate: colName == 'operate',
             }"
             :style="{
-              width: columnWidths[colIndex]?.width ? `${columnWidths[colIndex].width}px` : 'auto',
+              width: columnWidths[colIndex]?.width
+                ? `${columnWidths[colIndex].width}px`
+                : 'auto',
               flexGrow: 0,
               flexShrink: 0,
             }"
@@ -257,9 +219,9 @@
           >
             <!-- 单元格内容显示 -->
             <div class="cell-content">
-              {{ cellMerge.getCellValue(rowIndex, colIndex) }}
+              <!-- {{ cellMerge.getCellValue(rowIndex, colIndex) }} -->
             </div>
-            
+
             <!-- 合并信息提示 -->
             <div
               v-if="cellMerge.getCellMergeInfo(rowIndex, colIndex)"
@@ -376,7 +338,16 @@
 <script setup lang="ts">
 import { useElementSize } from '@vueuse/core'
 import { cloneDeep } from 'lodash-es'
-import { computed, defineEmits, defineExpose, nextTick, onMounted, ref, watch } from 'vue'
+
+import {
+  computed,
+  defineEmits,
+  defineExpose,
+  nextTick,
+  onMounted,
+  ref,
+  watch,
+} from 'vue'
 
 import SvgIcon from '@monorepo/svgIcon'
 import {
@@ -584,7 +555,10 @@ const sendMsg = () => {
               // 将模板中的 {{{bank}}} 占位符替换为数组中的值
               let processedValue = templateInfo.value
               fieldData.forEach((value) => {
-                processedValue = processedValue.replace('{{{bank}}}', value || '')
+                processedValue = processedValue.replace(
+                  '{{{bank}}}',
+                  value || ''
+                )
               })
               item[`${fieldName}_data`] = processedValue
             }
@@ -622,7 +596,7 @@ watch(
   [() => props.config, () => props.subDataList, () => props.visible],
   () => {
     generateBaseData()
-    
+
     if (!props.subDataList) {
       return
     }
@@ -632,7 +606,8 @@ watch(
 
     // 创建模式：直接使用数据
     if (props.showType == 'create') {
-      tableData.value = props.subDataList[props.config.tableConfig.tableName] || defaultData
+      tableData.value =
+        props.subDataList[props.config.tableConfig.tableName] || defaultData
       return
     }
 
@@ -722,8 +697,7 @@ const FormItemIsDisable = (row: any) => {
  * 判断控制项是否显示
  */
 const isShowControl = (column: any) => {
-  const row =
-    props.showType == 'edit' ? column.params.props : column.params
+  const row = props.showType == 'edit' ? column.params.props : column.params
 
   // 编辑状态下没有节点则默认展示
   if (!props.currentNode && props.showType == 'edit') {
@@ -861,7 +835,8 @@ const tableColumns = computed(() => {
 
   // 过滤操作列
   const shouldRemoveOperate =
-    (props.showType != 'create' && props.config.controlType == 'CUSTOM_TABLE') ||
+    (props.showType != 'create' &&
+      props.config.controlType == 'CUSTOM_TABLE') ||
     props.isEndProcess ||
     props.disabled
 
@@ -881,14 +856,45 @@ const cellMerge = useCellMerge({
   getTableRef: () => gridRef.value,
   onMergeChange: (newMergeCells) => {
     console.log('合并配置变更:', newMergeCells)
-    // 这里可以触发事件通知父组件
+    // 触发事件通知父组件更新合并配置
     emits('changeTableData', {
       tableName: getTableName(),
       tableData: tableData.value,
       mergeCells: newMergeCells,
     })
+
+    // 应用到表格
+    nextTick(() => {
+      applyMergeCells(50)
+    })
   },
 })
+
+let dimensionUpdateTimer: any = ''
+
+watch(
+  [() => cellMerge.mergeList, () => props.visible],
+  () => {
+    // 清除之前的定时器
+    if (dimensionUpdateTimer) {
+      clearTimeout(dimensionUpdateTimer)
+    }
+
+    // 添加行后重新应用合并单元格配置
+    dimensionUpdateTimer = setTimeout(() => {
+      applyMergeCells(100)
+      // 更新单元格尺寸（如果在合并模式下）
+      if (cellMerge.isMergeMode.value) {
+        updateCellDimensions()
+      }
+      dimensionUpdateTimer = null
+    }, 150)
+  },
+  {
+    deep: true,
+    immediate: true,
+  }
+)
 
 // 蒙层引用
 const overlayRef = ref<HTMLElement>()
@@ -899,47 +905,73 @@ const columnWidths = ref<any[]>([])
 // 行高信息
 const rowHeights = ref<number[]>([])
 
+// 标记是否正在更新尺寸
+let isUpdatingDimensions = false
+
 // 更新列宽和行高信息
 const updateCellDimensions = () => {
+  // 防止重复调用
+  if (isUpdatingDimensions) {
+    return
+  }
+  isUpdatingDimensions = true
+
   nextTick(() => {
-    // 获取列宽
-    columnWidths.value = cellMerge.getColumnWidths()
-    
-    // 获取行高和蒙层位置
-    const tableRef = gridRef.value
-    if (!tableRef) {
-      // 使用默认高度
-      rowHeights.value = Array(tableData.value?.length || 0).fill(40)
-      return
-    }
-    
     try {
+      // 获取列宽
+      columnWidths.value = cellMerge.getColumnWidths()
+
+      // 获取行高和蒙层位置
+      const tableRef = gridRef.value
+      if (!tableRef) {
+        // 使用默认高度
+        rowHeights.value = Array(tableData.value?.length || 0).fill(40)
+        return
+      }
+
       // 尝试从 DOM 中获取实际行高
-      const tableBody = tableRef.$el?.querySelector('.vxe-table--body-wrapper tbody')
-      const tableBodyWrapper = tableRef.$el?.querySelector('.vxe-table--body-wrapper')
-      
+      const tableBody = tableRef.$el?.querySelector(
+        '.vxe-table--body-wrapper tbody'
+      )
+      const tableBodyWrapper = tableRef.$el?.querySelector(
+        '.vxe-table--body-wrapper'
+      )
+
       if (tableBody) {
         const rows = tableBody.querySelectorAll('tr')
-        rowHeights.value = Array.from(rows).map((row: any) => row.offsetHeight || 40)
-        
+        rowHeights.value = Array.from(rows).map(
+          (row: any) => row.offsetHeight || 40
+        )
+
         // 调整蒙层位置和尺寸，使其与表格body对齐
         if (overlayRef.value) {
-          const headerWrapper = tableRef.$el?.querySelector('.vxe-table--header-wrapper')
+          const headerWrapper = tableRef.$el?.querySelector(
+            '.vxe-table--header-wrapper'
+          )
           const headerHeight = headerWrapper?.offsetHeight || 0
           overlayRef.value.style.top = `${headerHeight}px`
-          
-          // 获取序号列的宽度
-          const seqColumn = tableRef.$el?.querySelector('.vxe-header--column[data-colid="_seq"]')
-          const seqWidth = seqColumn?.offsetWidth || 60
-          overlayRef.value.style.left = `${seqWidth}px`
-          
+          overlayRef.value.style.left = `0px`
+
           // 设置蒙层的最大宽度和高度，与表格可见区域一致
           if (tableBodyWrapper) {
+            // 计算操作列的宽度
+            // let operateColumnWidth = 0
+            // const allColumns = tableRef.getColumns()
+            // const operateColumn = allColumns.find(
+            //   (col: any) => col.field === 'operate'
+            // )
+            // if (operateColumn) {
+            //   operateColumnWidth =
+            //     operateColumn.renderWidth || operateColumn.width || 0
+            // }
+
+            // 蒙层宽度要减去操作列的宽度
             const wrapperWidth = tableBodyWrapper.clientWidth
             const wrapperHeight = tableBodyWrapper.clientHeight
-            overlayRef.value.style.width = `${wrapperWidth - seqWidth}px`
+            const overlayWidth = wrapperWidth
+            overlayRef.value.style.width = `${overlayWidth}px`
             overlayRef.value.style.height = `${wrapperHeight}px`
-            overlayRef.value.style.maxWidth = `${wrapperWidth - seqWidth}px`
+            overlayRef.value.style.maxWidth = `${overlayWidth}px`
             overlayRef.value.style.maxHeight = `${wrapperHeight}px`
           }
         }
@@ -951,38 +983,79 @@ const updateCellDimensions = () => {
       console.error('获取行高失败:', error)
       // 使用默认高度
       rowHeights.value = Array(tableData.value?.length || 0).fill(40)
+    } finally {
+      isUpdatingDimensions = false
     }
   })
 }
 
-// 监听表格数据变化，更新尺寸
-watch(() => tableData.value?.length, () => {
-  if (cellMerge.isMergeMode.value) {
-    setTimeout(() => {
-      updateCellDimensions()
-    }, 100)
+// 防抖定时器
+
+// 监听表格数据变化，更新尺寸（使用防抖）
+watch(
+  () => tableData.value?.length,
+  () => {
+    if (cellMerge.isMergeMode.value) {
+      // 清除之前的定时器
+      if (dimensionUpdateTimer) {
+        clearTimeout(dimensionUpdateTimer)
+      }
+      // 使用防抖，避免频繁更新
+      dimensionUpdateTimer = setTimeout(() => {
+        updateCellDimensions()
+        dimensionUpdateTimer = null
+      }, 150)
+    }
   }
-})
+)
 
 // ==================== 表格滚动同步 ====================
 
+// 滚动同步的 RAF ID
+let scrollRafId: number | null = null
+
+// 上次的滚动位置
+let lastScrollLeft = 0
+let lastScrollTop = 0
+
 /**
- * 同步蒙层滚动
+ * 同步蒙层滚动（使用 RAF 优化）
  */
 const syncOverlayScroll = () => {
   if (!overlayRef.value || !gridRef.value) return
-  
-  try {
-    // 获取表格的滚动容器
-    const tableBodyWrapper = gridRef.value.$el?.querySelector('.vxe-table--body-wrapper')
-    if (!tableBodyWrapper) return
-    
-    // 同步滚动位置
-    overlayRef.value.scrollLeft = tableBodyWrapper.scrollLeft
-    overlayRef.value.scrollTop = tableBodyWrapper.scrollTop
-  } catch (error) {
-    console.error('同步滚动失败:', error)
+
+  // 取消之前的 RAF
+  if (scrollRafId !== null) {
+    cancelAnimationFrame(scrollRafId)
   }
+
+  scrollRafId = requestAnimationFrame(() => {
+    try {
+      if (!overlayRef.value || !gridRef.value) return
+
+      // 获取表格的滚动容器
+      const tableBodyWrapper = gridRef.value.$el?.querySelector(
+        '.vxe-table--body-wrapper'
+      )
+      if (!tableBodyWrapper) return
+
+      const scrollLeft = tableBodyWrapper.scrollLeft
+      const scrollTop = tableBodyWrapper.scrollTop
+
+      // 只在滚动位置真正变化时才更新
+      if (scrollLeft !== lastScrollLeft || scrollTop !== lastScrollTop) {
+        overlayRef.value.scrollLeft = scrollLeft
+        overlayRef.value.scrollTop = scrollTop
+        lastScrollLeft = scrollLeft
+        lastScrollTop = scrollTop
+      }
+
+      scrollRafId = null
+    } catch (error) {
+      console.error('同步滚动失败:', error)
+      scrollRafId = null
+    }
+  })
 }
 
 /**
@@ -990,13 +1063,21 @@ const syncOverlayScroll = () => {
  */
 const bindScrollListener = () => {
   if (!gridRef.value) return
-  
+
   try {
-    const tableBodyWrapper = gridRef.value.$el?.querySelector('.vxe-table--body-wrapper')
+    const tableBodyWrapper = gridRef.value.$el?.querySelector(
+      '.vxe-table--body-wrapper'
+    )
     if (!tableBodyWrapper) return
-    
-    // 监听表格滚动事件
-    tableBodyWrapper.addEventListener('scroll', syncOverlayScroll)
+
+    // 监听表格滚动事件（使用 passive 提升性能）
+    tableBodyWrapper.addEventListener('scroll', syncOverlayScroll, {
+      passive: true,
+    })
+
+    // 初始化滚动位置
+    lastScrollLeft = tableBodyWrapper.scrollLeft
+    lastScrollTop = tableBodyWrapper.scrollTop
   } catch (error) {
     console.error('绑定滚动监听失败:', error)
   }
@@ -1007,11 +1088,19 @@ const bindScrollListener = () => {
  */
 const unbindScrollListener = () => {
   if (!gridRef.value) return
-  
+
   try {
-    const tableBodyWrapper = gridRef.value.$el?.querySelector('.vxe-table--body-wrapper')
+    // 取消待处理的 RAF
+    if (scrollRafId !== null) {
+      cancelAnimationFrame(scrollRafId)
+      scrollRafId = null
+    }
+
+    const tableBodyWrapper = gridRef.value.$el?.querySelector(
+      '.vxe-table--body-wrapper'
+    )
     if (!tableBodyWrapper) return
-    
+
     // 移除滚动事件监听
     tableBodyWrapper.removeEventListener('scroll', syncOverlayScroll)
   } catch (error) {
@@ -1020,18 +1109,35 @@ const unbindScrollListener = () => {
 }
 
 // 监听合并模式变化，绑定/解绑滚动事件
-watch(() => cellMerge.isMergeMode.value, (newVal) => {
-  if (newVal) {
-    // 延迟一下确保表格渲染完成
-    setTimeout(() => {
-      updateCellDimensions()
-      bindScrollListener()
-      syncOverlayScroll()
-    }, 100)
-  } else {
-    unbindScrollListener()
+watch(
+  () => cellMerge.isMergeMode.value,
+  (newVal) => {
+    if (newVal) {
+      // 清除之前的定时器
+      if (dimensionUpdateTimer) {
+        clearTimeout(dimensionUpdateTimer)
+      }
+
+      // 延迟一下确保表格渲染完成
+      dimensionUpdateTimer = setTimeout(() => {
+        updateCellDimensions()
+        bindScrollListener()
+        // 立即同步滚动条位置
+        requestAnimationFrame(() => {
+          syncOverlayScroll()
+        })
+        dimensionUpdateTimer = null
+      }, 150)
+    } else {
+      unbindScrollListener()
+      // 清除定时器
+      if (dimensionUpdateTimer) {
+        clearTimeout(dimensionUpdateTimer)
+        dimensionUpdateTimer = null
+      }
+    }
   }
-})
+)
 
 // ==================== 行操作 ====================
 
@@ -1042,6 +1148,15 @@ const addRow = () => {
   tableData.value.push({
     _id: generateRandomValue(),
     ...cloneDeep(baseData.value),
+  })
+
+  // 添加行后重新应用合并单元格配置
+  nextTick(() => {
+    applyMergeCells(100)
+    // 更新单元格尺寸（如果在合并模式下）
+    if (cellMerge.isMergeMode.value) {
+      updateCellDimensions()
+    }
   })
 }
 
@@ -1091,7 +1206,9 @@ const handleRowClick = (row: any) => {
     })
 
   // 处理合并单元格的情况
-  const mergedRow = mergedRows.value.filter((item: any) => item.row === rowIndex)
+  const mergedRow = mergedRows.value.filter(
+    (item: any) => item.row === rowIndex
+  )
   if (mergedRow.length === 1) {
     const mergeKey = getMergedColumnKey(mergedRow[0])
     currentMergeKey.value = mergeKey
@@ -1216,7 +1333,7 @@ const isFormItemTemplate = (row: any): boolean => {
 const getFormItemTemplate = (row: any) => {
   const templateMap = tableData.value[currentRow.value?.$rowIndex]?.templateMap
   const targetValue = templateMap?.[row.fieldName]
-  
+
   if (targetValue?.isTemplate) {
     return targetValue.value
   }
@@ -1291,6 +1408,7 @@ const getOptions = (column: any) => {
 defineExpose({
   tableData,
   fullValidEvent,
+  cellMergeInstance: cellMerge,
 })
 </script>
 
@@ -1305,19 +1423,6 @@ defineExpose({
     font-size: 16px;
     font-weight: bold;
     margin-bottom: 10px;
-  }
-
-  /* 合并工具栏 */
-  .merge-toolbar {
-    display: flex;
-    gap: 8px;
-    padding: 12px;
-    margin-bottom: 12px;
-    background-color: var(--fill-light);
-    border-radius: 6px;
-    border: 1px solid var(--border-light);
-    align-items: center;
-    flex-wrap: wrap;
   }
 
   /* 表格包装器 */
@@ -1353,7 +1458,7 @@ defineExpose({
     /* 隐藏滚动条，因为表格本身有滚动条 */
     scrollbar-width: none; /* Firefox */
     -ms-overflow-style: none; /* IE/Edge */
-    
+
     &::-webkit-scrollbar {
       display: none; /* Chrome/Safari */
     }
@@ -1385,19 +1490,28 @@ defineExpose({
 
       &.merged {
         background-color: rgba(103, 194, 58, 0.15);
-        border-color: rgba(103, 194, 58, 0.4);
         pointer-events: none;
+      }
 
-        &::after {
+      &.operate {
+        pointer-events: none;
+      }
+
+      &.starting-point {
+        background-color: rgba(103, 194, 58, 0.3);
+        border-color: rgba(103, 194, 58, 0.6);
+        z-index: 2;
+
+        &::before {
           content: '';
           position: absolute;
-          top: 50%;
-          left: 50%;
-          transform: translate(-50%, -50%);
-          width: 80%;
-          height: 80%;
-          border: 2px dashed rgba(103, 194, 58, 0.5);
-          border-radius: 4px;
+          top: 4px;
+          left: 4px;
+          width: 8px;
+          height: 8px;
+          background-color: rgba(103, 194, 58, 0.9);
+          border-radius: 50%;
+          box-shadow: 0 0 8px rgba(103, 194, 58, 0.8);
         }
       }
 

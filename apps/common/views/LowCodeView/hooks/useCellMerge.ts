@@ -34,14 +34,19 @@ export function useCellMerge(options: {
 
   // 监听外部传入的 mergeCells 变化
   watch(
-    () => options.mergeCells,
+    () => options.mergeCells?.value,
     (newVal) => {
-      if (newVal && Array.isArray(newVal)) {
+      if (newVal && Array.isArray(newVal) && newVal.length > 0) {
         mergeList.value = [...newVal]
       }
     },
     { immediate: true, deep: true }
   )
+
+  // 初始化时也设置一次
+  if (options.mergeCells?.value && Array.isArray(options.mergeCells.value)) {
+    mergeList.value = [...options.mergeCells.value]
+  }
 
   // ==================== 计算属性 ====================
 
@@ -53,45 +58,35 @@ export function useCellMerge(options: {
   })
 
   /**
-   * 网格列数（排除序号列和操作列）
+   * 网格列数（包含序号列，但排除操作列）
    */
   const gridCols = computed(() => {
-    return (
-      tableColumns.value?.filter(
-        (col: any) => col.field !== '_seq' && col.field !== 'operate'
-      ).length || 0
-    )
+    return tableColumns.value?.map((i: any) => i.field) || 0
   })
 
   /**
-   * 获取实际列配置（排除序号列和操作列）
+   * 获取实际列配置（包含序号列，但排除操作列）
    */
   const dataColumns = computed(() => {
-    return (
-      tableColumns.value?.filter(
-        (col: any) => col.field !== '_seq' && col.field !== 'operate'
-      ) || []
-    )
+    return tableColumns.value || []
   })
 
   /**
-   * 获取列宽信息
+   * 获取列宽信息（包含序号列）
    */
   const getColumnWidths = () => {
     if (!getTableRef) return []
-    
+
     const tableRef = getTableRef()
     if (!tableRef) return []
 
     try {
       // 获取表格所有列的实际宽度
       const columns = tableRef.getColumns()
-      return columns
-        .filter((col: any) => col.field !== '_seq' && col.field !== 'operate')
-        .map((col: any) => ({
-          field: col.field,
-          width: col.renderWidth || col.width || 100,
-        }))
+      return columns.map((col: any) => ({
+        field: col.field,
+        width: col.renderWidth || col.width || 100,
+      }))
     } catch (error) {
       console.error('获取列宽失败:', error)
       return []
@@ -103,13 +98,13 @@ export function useCellMerge(options: {
    */
   const getCellValue = (row: number, col: number) => {
     if (!tableData.value || !dataColumns.value) return ''
-    
+
     const rowData = tableData.value[row]
     if (!rowData) return ''
-    
+
     const column = dataColumns.value[col]
     if (!column) return ''
-    
+
     return rowData[column.field] || ''
   }
 
@@ -166,6 +161,13 @@ export function useCellMerge(options: {
   }
 
   /**
+   * 检查某个单元格是否是拖拽起点
+   */
+  const isCellStartingPoint = (row: number, col: number) => {
+    return selectedRange.startRow === row && selectedRange.startCol === col
+  }
+
+  /**
    * 检查某个单元格是否被合并
    */
   const isCellMerged = (row: number, col: number) => {
@@ -176,9 +178,7 @@ export function useCellMerge(options: {
       const inColRange =
         col >= merge.col && col < merge.col + (merge.colspan || 1)
       // 如果在范围内但不是起始单元格，则被合并
-      return (
-        inRowRange && inColRange && !(row === merge.row && col === merge.col)
-      )
+      return inRowRange && inColRange
     })
   }
 
@@ -245,23 +245,57 @@ export function useCellMerge(options: {
     const rowspan = range.endRow - range.startRow + 1
     const colspan = range.endCol - range.startCol + 1
 
-    // 检查是否与现有合并冲突
-    const hasConflict = mergeList.value.some((merge) => {
+    // 找到与当前选中区域重叠的合并单元格
+    const overlappingMerges: any[] = []
+    const nonOverlappingMerges: any[] = []
+
+    mergeList.value.forEach((merge) => {
       const mergeEndRow = merge.row + (merge.rowspan || 1) - 1
       const mergeEndCol = merge.col + (merge.colspan || 1) - 1
 
       // 检查是否有重叠
-      return !(
+      const hasOverlap = !(
         range.endRow < merge.row ||
         range.startRow > mergeEndRow ||
         range.endCol < merge.col ||
         range.startCol > mergeEndCol
       )
+
+      if (hasOverlap) {
+        overlappingMerges.push(merge)
+      } else {
+        nonOverlappingMerges.push(merge)
+      }
     })
 
-    if (hasConflict) {
-      console.warn('选中区域与现有合并单元格冲突')
-      return
+    // 如果有重叠的合并单元格
+    if (overlappingMerges.length > 0) {
+      // 检查是否所有重叠的合并单元格都是从同一个起点开始的
+      const allFromSameStart = overlappingMerges.every(
+        (merge) => merge.row === range.startRow && merge.col === range.startCol
+      )
+
+      // 检查选中区域是否完全包含所有重叠的合并单元格
+      const allFullyContained = overlappingMerges.every((merge) => {
+        const mergeEndRow = merge.row + (merge.rowspan || 1) - 1
+        const mergeEndCol = merge.col + (merge.colspan || 1) - 1
+        return (
+          merge.row >= range.startRow &&
+          mergeEndRow <= range.endRow &&
+          merge.col >= range.startCol &&
+          mergeEndCol <= range.endCol
+        )
+      })
+
+      // 如果满足扩展条件（从同一起点或完全包含），则删除重叠的合并区域
+      if (allFromSameStart || allFullyContained) {
+        mergeList.value = nonOverlappingMerges
+        console.log('扩展已有合并区域，删除原有合并:', overlappingMerges)
+      } else {
+        // 否则提示冲突
+        console.warn('选中区域与现有合并单元格冲突，无法合并')
+        return
+      }
     }
 
     // 添加新的合并配置
@@ -348,6 +382,7 @@ export function useCellMerge(options: {
 
     // 方法
     isCellSelected,
+    isCellStartingPoint,
     isCellMerged,
     getCellMergeInfo,
     getCellValue,

@@ -103,7 +103,6 @@
                     </div>
                   </template>
 
-                  {{ form[item.field] }} 
                   <CustomFormItem
                     v-if="isShowFormItem(item)"
                     v-model="form[item.field]"
