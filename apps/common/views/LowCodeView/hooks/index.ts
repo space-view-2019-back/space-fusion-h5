@@ -97,7 +97,7 @@ const getCustomTableData = (data: any, type: string) => {
     switch (type) {
       case 'input':
         if (tableData[index]) {
-          return tableData[index][`${field}_data`] || '--'
+          return tableData[index][`${field}_data`] ||tableData[index][`${field}`] || '--'
         }
 
         return '-'

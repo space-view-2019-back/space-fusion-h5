@@ -4,6 +4,9 @@
       ref="gridRef"
       v-bind="gridOptions"
       :height="height - 10"
+      :export-config="{
+        data: exportData,
+      }"
       :loading="tableLoading"
       @cell-click="handleCellClick"
     >
@@ -74,13 +77,14 @@
 <script setup lang="ts">
 import { useElementSize } from '@vueuse/core'
 
-import { computed, onBeforeUnmount, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref } from 'vue'
 
 import { Button, Tag } from '../../../../../packages/ui'
-import { getProcessStatusTag } from '../../../../planManage/src/hooks'
 import { useLowCode } from '../../../store/modules/lowCode'
 import eventbus from '../../../utils/eventbus'
 import { useTable } from '../hooks'
+import { useTableExport } from '../hooks/useTableExport'
+import { getProcessStatusTag } from '../utils/formatCellValue'
 import LowCodeDetailsDialog from './LowCodeDetailsDialog.vue'
 
 // 使用 search hook 获取表格配置
@@ -88,10 +92,13 @@ const {
   createTable,
   tableData,
   handleEdit,
-  handleeventbusDelete,
+  handleDelete,
   tableLoading,
   getApproval,
 } = useTable()
+
+// 导出表格
+const { setExportData, exportData } = useTableExport()
 
 const lowCode = useLowCode()
 
@@ -152,8 +159,11 @@ const openLowCodeDetailsDialog = (row: any) => {
   }
 }
 
-eventbus.$on('exportLowCodeData', (data: any) => {
-  gridRef.value.openExport()
+eventbus.$on('exportLowCodeData', () => {
+  setExportData(gridOptions.value.data)
+  nextTick(() => {
+    gridRef.value.openExport()
+  })
 })
 onBeforeUnmount(() => {
   eventbus.$off('exportLowCodeData')
