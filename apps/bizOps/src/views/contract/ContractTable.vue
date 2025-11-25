@@ -172,7 +172,7 @@
                     </template>
                   </vxe-column>
                   <vxe-column
-                    field="validNodeAmountIncludingTax"
+                    field="taxValidNodeAmount"
                     title="收入总额"
                     min-width="120"
                     sortable
@@ -180,7 +180,7 @@
                   >
                     <template #default="{ row: node }">
                       <span class="amount">
-                        {{ node.validNodeAmountIncludingTax }}
+                        {{ node.taxValidNodeAmount }}
                       </span>
                     </template>
                   </vxe-column>
@@ -346,8 +346,8 @@
         </Tag>
       </template>
 
-      <template #accumulatedAmount="{ row }">
-        <span class="amount">{{ row.accumulatedAmount }}</span>
+      <template #taxValidNodeAmount="{ row }">
+        <span class="amount">{{ row.taxValidNodeAmount }}</span>
       </template>
 
       <template #accumulatedRatio="{ row }">
@@ -890,10 +890,10 @@ const gridOptions = computed<VxeGridProps>(() => ({
     },
     { field: 'procurementMethod', title: '采购方式', minWidth: 120 },
     {
-      field: 'accumulatedAmount',
+      field: 'taxValidNodeAmount',
       title: '合同累计收/付金额',
       minWidth: 120,
-      slots: { default: 'accumulatedAmount' },
+      slots: { default: 'taxValidNodeAmount' },
     },
     {
       field: 'accumulatedRatio',

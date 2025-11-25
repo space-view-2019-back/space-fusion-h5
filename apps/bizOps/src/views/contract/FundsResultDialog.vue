@@ -13,12 +13,9 @@
         label-width="180px"
         label-position="right"
       >
-        <FormItem
-          label="确认节点金额（含税）"
-          prop="validNodeAmountIncludingTax"
-        >
+        <FormItem label="确认节点金额（含税）" prop="taxValidNodeAmount">
           <InputNumber
-            v-model="form.validNodeAmountIncludingTax"
+            v-model="form.taxValidNodeAmount"
             :min="0"
             :precision="6"
             placeholder="请输入有效节点含税金额"
@@ -95,7 +92,7 @@ const ruleFormRef = ref<FormInstance>()
 
 // 表单数据
 const baseForm = {
-  validNodeAmountIncludingTax: 0,
+  taxValidNodeAmount: 0,
   paymentDate: '',
 }
 
@@ -103,7 +100,7 @@ const form = ref(cloneDeep(baseForm))
 
 // 表单验证规则
 const rules = reactive<FormRules>({
-  validNodeAmountIncludingTax: [
+  taxValidNodeAmount: [
     {
       required: true,
       message: '请输入节点金额（含税）',
@@ -132,8 +129,7 @@ watch(
     if (newValue) {
       if (props.nodeData) {
         form.value = {
-          validNodeAmountIncludingTax:
-            props.nodeData.validNodeAmountIncludingTax!,
+          taxValidNodeAmount: props.nodeData.taxValidNodeAmount!,
           paymentDate: props.nodeData.paymentDate!,
         }
       }
@@ -159,7 +155,7 @@ const handleConfirm = async () => {
 
     const { status } = await fundsResultApi(
       props.nodeData!.id!,
-      form.value.validNodeAmountIncludingTax,
+      form.value.taxValidNodeAmount,
       form.value.paymentDate
     )
     if (status) {

@@ -23,47 +23,49 @@
           />
         </FormItem>
         <Button type="primary" @click="handleAddRow" class="mb-2">
-          添加行
+          添加节点
         </Button>
-        <vxe-table height="360px" border show-overflow :data="tableData">
-          <vxe-column type="seq" width="70" />
-          <vxe-column field="contractNodeId">
-            <template #header>
-              <span class="mr-2 text-(--error-color)">*</span>
-              <span>节点选择</span>
-            </template>
-            <template #default="{ row }">
-              <Cascader
-                v-model="row.contractNodeId"
-                placeholder="请选择节点"
-                clearable
-                filterable
-                style="width: 100%"
-                :options="planCascader"
-                :teleported="true"
-                :show-all-levels="false"
-                :popper-options="{ strategy: 'fixed' }"
-                @change="handlePlanChange($event, row)"
-              />
-            </template>
-          </vxe-column>
-          <vxe-column field="projectNumber" title="项目编号" />
-          <vxe-column field="contractNumber" title="合同编号" />
-          <vxe-column field="nodeName" title="节点名称" />
-          <vxe-column field="plannedDate" title="计划时间" />
-          <vxe-column field="nodeAmount" title="节点金额(万)" />
-          <vxe-column title="操作" width="120">
-            <template #default="{ rowIndex }">
-              <Button type="danger" @click="handleDeleteRow(rowIndex)" link>
-                <svg-icon
-                  icon-class="remove"
-                  size="22"
-                  color="var(--error-color)"
+        <div class="h-[calc(80vh-280px)]">
+          <vxe-table height="100%" border show-overflow :data="tableData">
+            <vxe-column type="seq" width="70" />
+            <vxe-column field="contractNodeId">
+              <template #header>
+                <span class="mr-2 text-(--error-color)">*</span>
+                <span>节点选择</span>
+              </template>
+              <template #default="{ row }">
+                <Cascader
+                  v-model="row.contractNodeId"
+                  placeholder="请选择节点"
+                  clearable
+                  filterable
+                  style="width: 100%"
+                  :options="planCascader"
+                  :teleported="true"
+                  :show-all-levels="false"
+                  :popper-options="{ strategy: 'fixed' }"
+                  @change="handlePlanChange($event, row)"
                 />
-              </Button>
-            </template>
-          </vxe-column>
-        </vxe-table>
+              </template>
+            </vxe-column>
+            <vxe-column field="projectNumber" title="项目编号" />
+            <vxe-column field="contractNumber" title="合同编号" />
+            <vxe-column field="nodeName" title="节点名称" />
+            <vxe-column field="plannedDate" title="计划时间" />
+            <vxe-column field="nodeAmount" title="节点金额(万)" />
+            <vxe-column title="操作" width="120">
+              <template #default="{ rowIndex }">
+                <Button type="danger" @click="handleDeleteRow(rowIndex)" link>
+                  <svg-icon
+                    icon-class="remove"
+                    size="22"
+                    color="var(--error-color)"
+                  />
+                </Button>
+              </template>
+            </vxe-column>
+          </vxe-table>
+        </div>
       </Form>
     </div>
 
@@ -607,6 +609,10 @@ onBeforeUnmount(() => {
   height: calc(80vh - 120px);
   overflow-y: auto;
   padding: 20px;
+}
+
+:deep(.vxe-table--body-wrapper) {
+  scrollbar-width: thin !important;
 }
 
 :deep(.el-form-item__label) {

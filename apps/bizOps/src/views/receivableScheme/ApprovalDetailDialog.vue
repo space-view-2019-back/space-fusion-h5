@@ -819,6 +819,7 @@ const handleRevokeConfirm = async () => {
     if (res.status) {
       ElMessage.success('撤销成功')
       dialogFormVisible.value = false
+      eventbus.$emit('queryTable')
     }
   } catch (error) {
     // ElMessage.error('撤销失败')

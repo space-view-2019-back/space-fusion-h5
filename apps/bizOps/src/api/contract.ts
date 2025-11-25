@@ -140,12 +140,12 @@ export function cancelJoinDingApi(
  */
 export function fundsResultApi(
   nodeId: string,
-  validNodeAmountIncludingTax: number,
+  taxValidNodeAmount: number,
   paymentDate: string
 ): Promise<ResponseData<ContractNode>> {
   return request.postJson('/space-fusion-biz-ops/contract/node/fundsResult', {
     nodeId,
-    validNodeAmountIncludingTax,
+    taxValidNodeAmount,
     paymentDate,
   })
 }
@@ -196,7 +196,7 @@ export interface ContractNode {
   taxNodeAmount: number // 节点含税金额
   actualCompletionDate: string // 实际完成日期
   completeNodeInvoice?: boolean // 是否完成节点发票
-  validNodeAmountIncludingTax?: number // 有效节点含税金额
+  taxValidNodeAmount?: number // 有效节点含税金额
   paymentDate?: string // 付款日期
   advanceReceivedAmount?: number // 预收金额
   nodeStatus?: NodeStatusEnum // 节点状态：COMPLETE, INCOMPLETE, PENDING, CANCELLED
@@ -319,7 +319,7 @@ export interface ContractNodeCreateRequest {
   taxNodeAmount: number // 节点含税金额
   actualCompletionDate: string // 实际完成日期
   completeNodeInvoice?: boolean // 是否完成节点发票
-  validNodeAmountIncludingTax?: number // 有效节点含税金额
+  taxValidNodeAmount?: number // 有效节点含税金额
   paymentDate?: string // 付款日期
   nodeId?: string
   [key: string]: any
