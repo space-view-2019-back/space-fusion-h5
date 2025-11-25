@@ -62,7 +62,7 @@
                 <div :class="[fromClass, getClass(item)]">
                   <CustomFormItem
                     v-bind="getProps(item)"
-                    v-if="isShowFormItem(item) && isShowDictionary(item)"
+                    v-if="isShowFormItem(item) && !isShowDictionaryTxt(item)"
                     :model-value="formData[item.fieldName]"
                     showType="dialog"
                     :form-type="getFormType(item)"
@@ -94,6 +94,7 @@
                     v-model="formData[item.fieldName]"
                     :label="item.label"
                     prop="formData[item.fieldName]"
+                    showType="dialog"
                     form-type="input"
                     label-position="top"
                     placeholder="item.placeholder"
@@ -134,7 +135,7 @@
         </div>
 
         <div :class="[{ 'examine-section': !appStore.isMobile }]">
-          <FormItemTitle title="审批信息" />
+          <FormItemTitle title="审批信息" :defaultMarginTop="false" />
           <LowCodeExamine
             :templateList="detailsData.submitProcessNodeInfo"
             :processInfo="detailsData.submitProcessNodeInfo"
@@ -1542,10 +1543,6 @@ const isShowFormItem = (row: any) => {
   }
 
   return isShowControl(row)
-}
-
-const isShowDictionary = (row: any) => {
-  return row.props?.dataType === 'dictionary' && !FormItemIsDisable(row)
 }
 
 const isShowDictionaryTxt = (row: any) => {

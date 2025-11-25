@@ -1,6 +1,9 @@
 <template>
   <div>
-    <div class="form-container-header">
+    <div
+      class="form-container-header"
+      :class="{ 'default-margin-top': defaultMarginTop }"
+    >
       <span class="form-container-dot"></span>
       {{ title }}
     </div>
@@ -10,14 +13,21 @@
 </template>
 
 <script setup lang="ts">
-defineProps<{
-  title: string
-}>()
+import { withDefaults } from 'vue'
+
+withDefaults(
+  defineProps<{
+    title: string
+    defaultMarginTop?: boolean
+  }>(),
+  {
+    defaultMarginTop: true,
+  }
+)
 </script>
 
 <style scoped lang="scss">
 .form-container-header {
-  margin-top: 38px;
   margin-bottom: 12px;
   display: flex;
   align-items: center;
@@ -25,6 +35,10 @@ defineProps<{
   padding-bottom: 22px;
   font-weight: bold;
   color: var(--text-primary);
+
+  &.default-margin-top {
+    margin-top: 38px;
+  }
 }
 
 .form-container-dot {
