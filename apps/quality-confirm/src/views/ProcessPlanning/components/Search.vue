@@ -5,7 +5,7 @@
     <div class="flex flex-1 flex-wrap items-center gap-4">
       <!-- 搜索内容 -->
       <FormLabel
-        label="搜索内容"
+        label="搜索名称"
         pickerLabelTextClass="w-[70px] !bg-(--text-white) !text-(--text-secondary)"
         pickerLabelClass="mr-[32px]"
       >
@@ -14,7 +14,7 @@
           style="width: 160px"
           size="small"
           clearable
-          placeholder="请输入搜索内容"
+          placeholder="输入名称搜索"
         />
       </FormLabel>
     </div>
@@ -53,7 +53,7 @@ const getList = () => {
   }
 
   nextTick(() => {
-    eventbus.$emit('searchLowCode', data)
+    eventbus.$emit('searchProcessPlanDefinition', data)
   })
 }
 

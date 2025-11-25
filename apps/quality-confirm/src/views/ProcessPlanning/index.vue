@@ -12,7 +12,7 @@
 
 <script setup lang="ts">
 import { getUserSelectList } from '@common/api/sat-basic/UserModel'
-import { useProcessPlanningStore } from '@quality/store/modules/ProcessPlanning'
+import { useProcessPlanningStore } from '@quality/store/modules/processPlanning'
 import { useElementSize } from '@vueuse/core'
 
 import { onMounted, ref } from 'vue'

@@ -297,7 +297,7 @@ const getList = async () => {
     return ElMessage.warning('暂无数据')
   }
 
-  if (!res.success || !res.info.length) {
+  if (!res.status || !res.info.length) {
     gridOptions.data = []
     gridOptions.columns = [
       { type: 'seq', title: '序号', width: '100' },
@@ -695,6 +695,7 @@ const setWBSDurationStatistics = (data: WorkTimeReportTotalRES[]) => {
     childrenField: 'children',
     showLine: true,
   }
+
   gridOptions.data = res
 }
 
@@ -711,6 +712,7 @@ const gridOptions = reactive<any>({
   },
   treeConfig: {
     childrenField: 'children',
+    showLine: true,
   },
   columns: [
     { type: 'seq', title: '序号', width: '100' },

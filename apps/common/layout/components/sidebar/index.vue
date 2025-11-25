@@ -91,7 +91,9 @@ const hiddenSideBar = () => {
       @mouseleave="handleMouseLeave"
     >
       <Logo :is-expand="isExpand" />
-      <PanelMenu :is-expand="isExpand || isMobile" class="overflow-auto" />
+      <div class="panel-menu-container">
+        <PanelMenu :is-expand="isExpand || isMobile" />
+      </div>
       <Footer :is-peg="isPeg" v-if="!isMobile" @peg="peg" />
     </div>
     <div
@@ -164,6 +166,11 @@ const hiddenSideBar = () => {
       opacity: 0;
       transition-delay: 0s;
     }
+  }
+
+  .panel-menu-container {
+    flex: 1;
+    overflow: hidden;
   }
 }
 

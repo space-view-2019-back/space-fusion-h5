@@ -4,6 +4,7 @@ import lowCodeAPI from '../../../api/low-code'
 import { useAppStore } from '../../../store'
 import { useLowCode } from '../../../store/modules/lowCode'
 import { ComponentTypeMapping } from '../config'
+import { FormStatus } from '../config'
 
 export const useFormDesign = () => {
   const lowCode = useLowCode()
@@ -38,11 +39,18 @@ export const useFormDesign = () => {
     if (component.type === 'select') {
       switch (component.props.type) {
         case 'departmentSelect':
+          component.props.isMultiple = component.multiple
+          component.props.multiple = component.multiple
+
           return component.props.isMultiple
             ? ComponentTypeMapping.departmentSelectMulti
             : ComponentTypeMapping.departmentSelect
         default:
-          return ComponentTypeMapping.select
+          if (component.multiple) {
+            return ComponentTypeMapping.dropdownMulti
+          }
+
+          return ComponentTypeMapping.dropdownSingle
       }
     }
 
@@ -60,9 +68,17 @@ export const useFormDesign = () => {
     }
 
     if (component.type === 'userSelectSearch') {
+      component.props.isMultiple = component.multiple
+      component.props.multiple = component.multiple
+
       return component.props.isMultiple
         ? ComponentTypeMapping.userSelectSearchMulti
         : ComponentTypeMapping.userSelectSearch
+    }
+
+    // 判断是否是模板表格
+    if (component.props.type === 'templateTable') {
+      return ComponentTypeMapping.templateTable
     }
 
     // @ts-ignore
@@ -71,8 +87,6 @@ export const useFormDesign = () => {
 
   // 获取填空题配置
   const getFillBlankConfig = (component: any) => {
-    console.log(component, '------component--------')
-
     return {
       template: component.props.template || '',
     }
@@ -223,8 +237,6 @@ export const useFormDesign = () => {
     // 等待所有异步操作完成
     const controlConfigs = await Promise.all(
       data.map(async (component: any) => {
-        console.log(component, '------component--------')
-
         if (component.type === 'title') {
           component.titleConfig = {
             title: component.label,
@@ -243,6 +255,11 @@ export const useFormDesign = () => {
           controlConfig: component,
           dateConfig: getDateConfig(component),
           options: getOptions(component),
+          optionSourceType:
+            component.props.dataType === 'dictionary'
+              ? 'REMOTE'
+              : 'DEFAULT_LOCAL',
+
           ...(await getSubTableConfig(component, formInfo)),
         }
       })
@@ -276,6 +293,8 @@ export const useFormDesign = () => {
       adminPermissionList: getAdminPermissionList(formInfo),
       // 所在分组
       groupId: await getGroupId(formInfo),
+      // 表单状态
+      formStatus: lowCode.formDesignData?.formStatus || FormStatus.DISABLED,
     }
 
     if (controlConfigs.some((item: any) => !item.mainTableField)) {
@@ -289,6 +308,7 @@ export const useFormDesign = () => {
         })
     }
 
+    console.log(config, '------config--------')
     let res: any
     if (formInfo.id) {
       // @ts-ignore

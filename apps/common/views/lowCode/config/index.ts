@@ -1,3 +1,16 @@
+// 发起类型
+export enum InitiatorPermissionType {
+  ALL = '1',
+  SPECIFIED = '2',
+}
+
+// 表单状态
+export enum FormStatus {
+  DRAFT = '0', // 草稿
+  PUBLISHED = '1', // 已发布
+  DISABLED = '2', // 已禁用
+}
+
 export const Icons = {
   InputIcon: () => '📝',
   TextareaIcon: () => '📄',
@@ -182,4 +195,8 @@ export const ComponentTypeMapping = {
   departmentSelectMulti: 'DEPARTMENT_MULTI', // 部门多选
   phone: 'PHONE', // 电话
   blankFill: 'FILL_BLANK', // 填空题
+  templateTable: 'CUSTOM_TABLE', // 模板表格
+  dropdownSingle: 'DROPDOWN_SINGLE', // 下拉单选
+  dropdownMulti: 'DROPDOWN_MULTI', // 下拉多选
+  dictionary: 'REMOTE', // 字典下拉框
 }

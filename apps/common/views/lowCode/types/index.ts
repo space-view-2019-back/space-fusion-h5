@@ -14,6 +14,7 @@ export interface ComponentConfig {
   defaultValue: string | string[]
   print: boolean
   multiple?: boolean
+  useDictionary?: Record<string, any>
   defaultProps: Record<string, any>
   duration?: boolean
   durationTitle?: string

@@ -101,6 +101,7 @@
         class="action-btn add-btn"
         @click.stop="$emit('add-node', index)"
         title="添加后续节点"
+        v-if="showType === 'process'"
       >
         <svg viewBox="0 0 24 24" fill="none">
           <path
@@ -121,6 +122,7 @@
         class="action-btn delete-btn"
         @click.stop="$emit('delete-node')"
         title="删除节点"
+        v-if="showType === 'process'"
       >
         <svg viewBox="0 0 24 24" fill="none">
           <path
@@ -168,9 +170,13 @@ interface Props {
   isSequentialMode?: boolean
   /** 节点索引 */
   index: number
+  /** 是否为流程策划，用于判断节点是否应该显示删除按钮 */
+  showType: 'process' | 'info'
 }
 
-defineProps<Props>()
+const props = withDefaults(defineProps<Props>(), {
+  showType: 'process',
+})
 
 defineEmits<{
   (e: 'mousedown', event: MouseEvent): void

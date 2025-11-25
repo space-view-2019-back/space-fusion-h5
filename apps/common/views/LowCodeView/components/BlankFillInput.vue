@@ -79,19 +79,23 @@
     <div v-else-if="mode === 'view'" class="view-mode">
       <div class="blank-result">
         <template v-for="(segment, index) in templateSegments" :key="index">
-          <span v-if="segment.type === 'text'" class="text-segment">
-            {{ segment.content }}
-          </span>
-          <span
-            v-else-if="segment.type === 'blank' && segment.index !== undefined"
-            class="blank-answer"
-            :class="{
-              filled: answers[segment.index],
-              empty: !answers[segment.index],
-            }"
-          >
-            {{ answers[segment.index] || '_____' }}
-          </span>
+          <div class="blank-result-item">
+            <span v-if="segment.type === 'text'" class="text-segment">
+              {{ segment.content }}
+            </span>
+            <span
+              v-else-if="
+                segment.type === 'blank' && segment.index !== undefined
+              "
+              class="blank-answer"
+              :class="{
+                filled: answers[segment.index],
+                empty: !answers[segment.index],
+              }"
+            >
+              {{ answers[segment.index] || '_____' }}
+            </span>
+          </div>
         </template>
       </div>
       <div v-if="showStats" class="stats mt-3">
@@ -140,7 +144,7 @@ const props = withDefaults(defineProps<Props>(), {
   showStats: false,
 })
 
-const emit = defineEmits(['update:modelValue', 'change'])
+const emit = defineEmits(['update:modelValue', 'change', 'blankFillChange'])
 
 const appStore = useAppStore()
 
@@ -343,7 +347,7 @@ const emitChange = () => {
   // 如果使用独立的 template prop，只 emit answers 数组
   if (props.template) {
     emit('update:modelValue', answers.value)
-    emit('change', {
+    emit('blankFillChange', {
       template: templateText.value,
       answers: answers.value,
       validation: validation.value,
@@ -558,6 +562,13 @@ defineExpose({
       gap: 4px;
       line-height: 2;
       font-size: 14px;
+
+      .blank-result-item {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        height: 100%;
+      }
 
       .text-segment {
         white-space: pre-wrap;

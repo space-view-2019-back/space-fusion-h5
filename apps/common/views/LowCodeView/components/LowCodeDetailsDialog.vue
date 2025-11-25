@@ -61,19 +61,21 @@
               <template v-for="item in detailsData.formConfig" :key="item.id">
                 <div :class="[fromClass, getClass(item)]">
                   <CustomFormItem
-                    v-if="isShowFormItem(item)"
-                    v-model="formData[item.fieldName]"
+                    v-bind="getProps(item)"
+                    v-if="isShowFormItem(item) && !isShowDictionaryTxt(item)"
+                    :model-value="formData[item.fieldName]"
                     showType="dialog"
-                    :form-type="item.type"
-                    v-bind="item.props"
+                    :form-type="getFormType(item)"
+                    :show-all-levels="false"
+                    :selectType="isSelectV2(item)"
                     :prop="item.fieldName"
                     :label="item.label"
                     :userNicknameMap="getBase(item)"
                     :options="getOptions(item)"
                     :isMobile="appStore.isMobile"
                     :required="item.required"
-                    :placeholder="item.placeholder"
                     :disabled="FormItemIsDisable(item)"
+                    :placeholder="item.placeholder"
                     label-position="top"
                     :precision="
                       item.decimalPlaces && Number(item.decimalPlaces)
@@ -82,7 +84,24 @@
                     :input-full-width="true"
                     :system-id="appStore.systemId"
                     :userDialogTitle="item.placeholder"
+                    @update:model-value="
+                      handleUpdateModelValue(item.field, $event, item)
+                    "
                   />
+
+                  <CustomFormItem
+                    v-if="isShowDictionaryTxt(item)"
+                    v-model="formData[item.fieldName]"
+                    :label="item.label"
+                    prop="formData[item.fieldName]"
+                    showType="dialog"
+                    form-type="input"
+                    label-position="top"
+                    placeholder="item.placeholder"
+                    :input-full-width="true"
+                    :disabled="FormItemIsDisable(item)"
+                  />
+
                   <!-- 标题 -->
                   <div
                     v-if="isShowTitle(item)"
@@ -105,6 +124,7 @@
                       :mergeCells="defaultTableMergeCellsMap"
                       showType="edit"
                       :subDataList="subDataList"
+                      :isEndProcess="isEndProcess"
                       @change-table-data="handleChangeTableData"
                     />
                   </div>
@@ -115,7 +135,7 @@
         </div>
 
         <div :class="[{ 'examine-section': !appStore.isMobile }]">
-          <FormItemTitle title="审批信息" />
+          <FormItemTitle title="审批信息" :defaultMarginTop="false" />
           <LowCodeExamine
             :templateList="detailsData.submitProcessNodeInfo"
             :processInfo="detailsData.submitProcessNodeInfo"
@@ -296,12 +316,21 @@
       </div>
 
       <template #footer>
-        <div
-          class="approval-footer-wrapper"
-          v-if="detailsData.nodeId && !drawerVisible"
-        >
-          <div></div>
-          <div class="approval-actions">
+        <div class="approval-footer-wrapper">
+          <div>
+            <Button
+              v-if="!appStore.isMobile"
+              @click="handleDelete"
+              type="danger"
+              size="small"
+            >
+              删除
+            </Button>
+          </div>
+          <div
+            class="approval-actions"
+            v-if="detailsData.nodeId && !drawerVisible"
+          >
             <Button
               @click="visible = false"
               class="close-btn"
@@ -327,6 +356,7 @@ import { cloneDeep } from 'lodash-es'
 import { computed, defineExpose, onMounted, ref, watch } from 'vue'
 
 import { ElMessage, FormInstance } from 'element-plus'
+import { ElMessageBox } from 'element-plus'
 
 import {
   BaseDialog,
@@ -337,10 +367,14 @@ import {
   LowCodeExamine,
 } from '@monorepo/ui'
 
+import { ProcessStatus } from '../../../../oa/src/views/H5/enum/index'
 import lowCodeAPI from '../../../api/low-code'
+import dictionaryAPI from '../../../api/low-code/dictionary'
+import { deptListApi } from '../../../api/sat-basic/dept'
 import { uploadFileApi } from '../../../api/sat-basic/file'
 import { useAppStore, useUserStore } from '../../../store'
 import { useLowCode } from '../../../store/modules/lowCode'
+import eventbus from '../../../utils/eventbus'
 import { FormOperationPermissionEnum } from '../../lowCodeProcess/config'
 import { LowCodeAgreeStatus, LowCodeProcessType } from '../config'
 import { LogicOperatorEnum } from '../config'
@@ -389,26 +423,51 @@ const initSubDataList = (formConfig: any) => {
   const formList = formConfig.controlConfigs
   setTimeout(() => {
     formList
-      .filter((item: any) => item.controlType == 'TABLE')
+      .filter(
+        (item: any) =>
+          item.controlType == 'TABLE' || item.controlType == 'CUSTOM_TABLE'
+      )
       .forEach((item: any) => {
-        if (!item.controlConfig.controlConfig) {
-          subDataList.value[item.tableConfig.tableName] =
-            item.controlConfig.props.defaultTableData || []
-          return
+        if (item.controlType == 'CUSTOM_TABLE') {
+          // 强制使用 fieldName
+          item.tableConfig.tableName = item.fieldName
+
+          if (processDetail.value?.obj) {
+            try {
+              const tableDataJson =
+                processDetail.value?.obj?.mainData?.[item.fieldName]
+              // 判断是否是JSON字符串
+              if (
+                typeof tableDataJson === 'string' &&
+                (tableDataJson[0] === '[' || tableDataJson[0] === '{')
+              ) {
+                const tableData = JSON.parse(tableDataJson)
+                subDataList.value[item.fieldName] = tableData
+              }
+            } catch (e) {
+              console.log(e)
+              console.log('数据解析失败')
+            }
+          }
+          try {
+            defaultTableMergeCellsMap.value =
+              item.controlConfig?.props?.defaultTableMergeCells || []
+          } catch (e) {
+            console.log(e)
+            console.log('defaultTableMergeCellsMap数据解析失败')
+          }
         }
 
-        subDataList.value[item.tableConfig.tableName] =
-          item.controlConfig.controlConfig.props.defaultTableData || []
-
-        defaultTableMergeCellsMap.value =
-          item.controlConfig.controlConfig.props.defaultTableMergeCells || []
+        if (item.controlType == 'TABLE') {
+          subDataList.value[item.tableConfig.tableName] = cloneDeep(
+            detailsData.value.subDataList[item.tableConfig.tableName]
+          )
+        }
       })
   }, 300)
 }
 
 const getFormConfig = (data: any) => {
-  console.log(data, ' data ------')
-
   if (data) {
     if (data.mainData) {
       formData.value = data.mainData
@@ -416,16 +475,39 @@ const getFormConfig = (data: any) => {
 
     if (data.formMetadata && data.formMetadata.formConfig) {
       const formConfig = JSON.parse(data.formMetadata.formConfig)
+      console.log(formConfig, '------formConfig')
+
       userSetSubDataList.value = data.subDataList
 
       initSubDataList(formConfig)
 
       if (formConfig) {
-        return formConfig.controlConfigs.map((i: any) => ({
-          ...i.controlConfig,
-          fieldName: i.fieldName || formConfig.fieldName,
-          tableName: data.formMetadata.mainTableName,
-        }))
+        return formConfig.controlConfigs.map((i: any) => {
+          if (i.controlType == 'CUSTOM_TABLE') {
+            return i
+          }
+
+          if (i.controlType == 'TABLE') {
+            return i
+          }
+
+          if (i.controlType == 'DROPDOWN_MULTI') {
+            return {
+              ...i.controlConfig,
+              fieldName: i.fieldName || i.controlConfig.fieldName,
+              props: {
+                ...i.controlConfig.props,
+                multiple: i.controlConfig.multiple,
+              },
+            }
+          }
+
+          return {
+            ...i.controlConfig,
+            fieldName: i.fieldName || formConfig.fieldName,
+            tableName: data.formMetadata.mainTableName,
+          }
+        })
       }
     }
   }
@@ -461,6 +543,40 @@ const getNodeStatus = (data: any, approvalHistory: any) => {
   }
 
   return {}
+}
+
+const getProps = (row: any) => {
+  if (row.props.type == 'datetime' || row.props.type == 'datetimerange') {
+    return {
+      ...row.props,
+      format: 'YYYY-MM-DD HH:mm:ss',
+      valueFormat: 'YYYY-MM-DD HH:mm:ss',
+    }
+  }
+
+  if (row.type == 'select' && row.props.type == 'departmentSelect') {
+    return {
+      multiple: true,
+
+      props: {
+        value: 'id',
+        label: 'deptName',
+        children: 'children',
+        multiple: row.multiple,
+        checkStrictly: true,
+      },
+    }
+  }
+
+  return row.props
+}
+
+const isSelectV2 = (item: any) => {
+  if (item.type == 'select' && item.props.type == 'departmentSelect') {
+    return 'selectV2'
+  }
+
+  return 'select'
 }
 
 const userItemMap = ref<{ [key: string]: any[] }>({})
@@ -773,6 +889,26 @@ const currentNode = computed(() => {
   )
 })
 
+const handleDelete = () => {
+  ElMessageBox.confirm('确定要删除吗？', '提示', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    buttonSize: 'small',
+    type: 'error',
+  }).then(() => {
+    lowCodeAPI
+      .deleteFormData(
+        lowCodeStore.formDetail?.id || '',
+        detailsData.value.dataId || ''
+      )
+      .then(() => {
+        ElMessage.success('删除成功')
+        visible.value = false
+        eventbus.$emit('refreshTableData')
+      })
+  })
+}
+
 const getSubmitProcessNodeInfo = (data: any, approvalHistory: any) => {
   if (data) {
     const processList = JSON.parse(data)
@@ -872,7 +1008,7 @@ const transferUser = async () => {
   if (res.status) {
     ElMessage.success('审批成功')
     getApproval({
-      id: currentRow.value.mainData?.id || currentRow.value?.id,
+      id: currentRow.value.processId || currentRow.value?.id,
     })
     emit('refresh')
     drawerVisible.value = false
@@ -881,6 +1017,11 @@ const transferUser = async () => {
 }
 
 const isShowTitle = (row: any) => {
+  // 流程结束，所有控件都显示
+  if (isEndProcess.value && row.type == 'title') {
+    return true
+  }
+
   if (row.type == 'title') {
     return isShowControl(row)
   }
@@ -897,7 +1038,7 @@ const rollbackUser = async () => {
   if (res.status) {
     ElMessage.success('审批成功')
     getApproval({
-      id: currentRow.value.mainData?.id || currentRow.value?.id,
+      id: currentRow.value.processId || currentRow.value?.id,
     })
     emit('refresh')
     drawerVisible.value = false
@@ -1011,18 +1152,33 @@ const updateFormData = async (obj: any, processNodeConfig: any) => {
     queryData.mainData = obj
   }
   if (Object.keys(subTableData.value).length > 0) {
+    const CUSTOM_TABLE_KEYS = detailsData.value.formConfig
+      .filter((i: any) => i.controlType == 'CUSTOM_TABLE')
+      .map((i: any) => i.fieldName)
+
     const result: { [key: string]: any[] } = {}
 
     Object.keys(subTableData.value).forEach((key: any) => {
-      result[key] = subTableData.value[key].map((item: any) => {
-        if (item._id) {
-          delete item._id
+      // 模板表格数据存储到主表中
+      if (CUSTOM_TABLE_KEYS.includes(key)) {
+        if (!queryData.mainData) {
+          queryData.mainData = {}
         }
-        return item
-      })
+
+        queryData.mainData[key] = JSON.stringify(subTableData.value[key])
+      } else {
+        result[key] = subTableData.value[key].map((item: any) => {
+          if (item._id) {
+            delete item._id
+          }
+          return item
+        })
+      }
     })
 
-    queryData.subDataList = result
+    if (Object.keys(result).length) {
+      queryData.subDataList = result
+    }
   }
 
   if (processNodeConfig) {
@@ -1048,8 +1204,9 @@ const updateFormData = async (obj: any, processNodeConfig: any) => {
   if (res.status) {
     ElMessage.success('更新成功')
     drawerVisible.value = false
+    emit('refresh')
     getApproval({
-      id: currentRow.value.mainData?.id || currentRow.value.id,
+      id: currentRow.value.processId || currentRow.value.id,
     })
   }
 }
@@ -1098,11 +1255,26 @@ const handleSubmitApproval = async () => {
   if (res.status) {
     ElMessage.success('审批成功')
     drawerVisible.value = false
-    getApproval({
-      id: currentRow.value.mainData.id || currentRow.value.id,
-    })
     emit('refresh')
+    getApproval({
+      id: currentRow.value.processId || currentRow.value.id,
+    })
   }
+}
+
+const handleUpdateModelValue = (field: string, value: any, item?: any) => {
+  if (item?.props?.dataType === 'dictionary') {
+    formData.value[field] = value[value.length - 1]
+    return
+  }
+  formData.value[field] = value
+}
+
+const getFormType = (item: any) => {
+  if (item.props?.dataType === 'dictionary') {
+    return 'cascader'
+  }
+  return item.type
 }
 
 const currentApplyNodeId = ref()
@@ -1110,15 +1282,14 @@ const currentRow = ref()
 const processDetail = ref()
 const getApproval = async (row: any) => {
   currentRow.value = row
-  console.log(props.showType, 'props.showType')
 
   const res = await lowCodeAPI.getProcessDetailByDataIdV2(
-    row.mainData?.id || row.id,
-    props.showType == 'h5' ? 'approval' : 'row'
+    row.processId || row.id,
+    'approval'
   )
 
+  processDetail.value = res.info
   if (props.showType == 'h5') {
-    processDetail.value = res.info
     emit('changeFormId', processDetail.value?.obj?.formMetadata?.id)
     return
   }
@@ -1134,13 +1305,19 @@ const h5Open = () => {
   open(processDetail.value)
 }
 
+const isEndProcess = computed(() => {
+  return detailsData.value.processStatus == ProcessStatus.COMPLETED
+})
+
 const open = (data: any) => {
   visible.value = true
   console.log(data, ' --data-- ')
+
   detailsData.value = {
     ...data.obj,
     nodeId: data.nodeId,
     title: data.obj?.formMetadata?.formName,
+    processStatus: data.processStatus,
     formConfig: getFormConfig(data.obj),
     submitProcessNodeInfo: data.processNodeList,
   }
@@ -1356,11 +1533,20 @@ const isShowFormItem = (row: any) => {
   if (row.type == 'title') {
     return false
   }
-  if (row.controlType == 'TABLE') {
+  if (row.controlType == 'TABLE' || row.controlType == 'CUSTOM_TABLE') {
     return false
   }
 
+  // 流程结束，所有控件都显示
+  if (isEndProcess.value) {
+    return true
+  }
+
   return isShowControl(row)
+}
+
+const isShowDictionaryTxt = (row: any) => {
+  return row.props?.dataType === 'dictionary' && FormItemIsDisable(row)
 }
 
 const loadLoading = ref(false)
@@ -1390,9 +1576,27 @@ const FormItemIsDisable = (row: any) => {
 }
 
 const isShowTable = (row: any) => {
+  // 流程结束，所有控件都显示
+  if (
+    isEndProcess.value &&
+    (row.controlType == 'TABLE' || row.controlType == 'CUSTOM_TABLE')
+  ) {
+    return true
+  }
+
   if (row.controlType == 'TABLE') {
     const result = row.tableConfig.controls.some((item: any) => {
       return isShowControl({ ...item, tableName: row.tableConfig.tableName })
+    })
+    return result
+  }
+
+  if (
+    row.controlType == 'CUSTOM_TABLE' ||
+    (!row.controlType && row.props?.type == 'templateTable')
+  ) {
+    const result = row.tableConfig.controls.some((item: any) => {
+      return isShowControl({ ...item, tableName: row.fieldName })
     })
     return result
   }
@@ -1406,28 +1610,65 @@ const handleChangeTableData = (data: any) => {
 }
 
 const getClass = (component: any) => {
+  // 文本域
+  if (component.type == 'input' && component.props.type == 'textarea') {
+    return 'w-full'
+  }
+
   if (component.type == 'inputNumber') {
     return 'input-number'
   }
 
   if (component.componentType === '2') {
     if (component.type === 'title') {
-      return 'component-full-width'
+      return 'w-full'
     }
     return ''
   }
 
-  if (component.componentType === '3' || component.controlType == 'TABLE') {
+  if (
+    component.controlType === '3' ||
+    component.controlType == 'TABLE' ||
+    component.controlType == 'CUSTOM_TABLE'
+  ) {
     if (
       component.props?.type == 'departmentSelect' ||
       component.props?.type == 'phone'
     ) {
       return ''
     }
-    return 'component-full-width'
+    return 'w-full'
   }
 
   return ''
+}
+
+/**
+ * 获取部门列表
+ */
+const getDeptList = async () => {
+  const res = await deptListApi()
+  if (res.status) {
+    lowCodeStore.setDeptList(res.info)
+  }
+}
+const setDeptListData = () => {
+  getDeptList()
+}
+
+/**
+ * 获取选项列表
+ */
+
+const dictionaryInfoList = ref<any[]>([])
+const getDictionaryListByServicePath = async (item: any) => {
+  const res = await dictionaryAPI.getDictionaryListByServicePath(
+    item.servicePath,
+    item.value
+  )
+  if (res.status) {
+    dictionaryInfoList.value = res.info
+  }
 }
 
 const getOptions = (item: any) => {
@@ -1436,14 +1677,37 @@ const getOptions = (item: any) => {
     item.type == 'radio' ||
     item.type == 'checkbox'
   ) {
-    return item.props.options
+    // 优先判断但是否是字典下拉框
+    if (typeof item.useDictionary === 'object') {
+      if (Object.keys(item.useDictionary).length > 0) {
+        if (dictionaryInfoList.value.length > 0) {
+          return dictionaryInfoList.value
+        }
+        getDictionaryListByServicePath(item.useDictionary)
+      }
+    }
+
+    if (item.props.options?.length) {
+      return item.props.options
+    }
+
+    if (item.props.type == 'departmentSelect') {
+      if (lowCodeStore.deptList.length) {
+        return lowCodeStore.deptList
+      }
+
+      setDeptListData()
+      return lowCodeStore.deptList
+    }
+
+    return []
   }
   if (item.type == 'userSelectSearch') {
     return lowCodeStore.userSelect
   }
+
   return []
 }
-
 defineExpose({
   open,
   h5Open,

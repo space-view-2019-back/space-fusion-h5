@@ -146,6 +146,19 @@
               >
                 <div class="form-item-header">
                   <button
+                    class="form-item-open"
+                    @click="togglePrint(index)"
+                    v-if="component.type != 'subTable'"
+                  >
+                    <svg-icon icon-class="open" v-if="component.print" />
+                    <svg-icon
+                      icon-class="close2"
+                      v-else="component.print"
+                      class="close"
+                    />
+                  </button>
+
+                  <button
                     class="form-item-delete"
                     @click.stop="removeComponent(index)"
                   >
@@ -473,6 +486,11 @@ const selectSubTableItem = (component: FormComponent, id: string = '') => {
 }
 
 const getClass = (component: FormComponent) => {
+  // 文本域
+  if (component.type == 'input' && component.props.type == 'textarea') {
+    return 'w-full'
+  }
+
   if (component.componentType === '2') {
     if (component.type === 'title') {
       return 'w-full'
@@ -505,7 +523,7 @@ const generateRandomValue = () => {
 const basicComponents: ComponentConfig[] = [
   {
     type: 'input',
-    label: '单行输入',
+    label: '输入框',
     icon: InputIcon,
     defaultValue: '',
     print: true,
@@ -514,7 +532,7 @@ const basicComponents: ComponentConfig[] = [
   },
   {
     type: 'input',
-    label: '多行输入',
+    label: '文本域',
     icon: TextareaIcon,
     defaultValue: '',
     print: true,
@@ -546,6 +564,7 @@ const basicComponents: ComponentConfig[] = [
     icon: SelectIcon,
     defaultValue: '',
     print: true,
+    useDictionary: {},
     defaultProps: {
       showSelectInput: true,
       placeholder: '请选择',
@@ -616,21 +635,10 @@ const basicComponents: ComponentConfig[] = [
     icon: UserSelectIcon,
     defaultValue: '',
     print: true,
+    multiple: true,
     defaultProps: {
       showSelectInput: true,
       userDialogTitle: '',
-      dataType: 'custom',
-    },
-    componentType: '1',
-  },
-  {
-    type: 'blankFill',
-    label: '填空题',
-    icon: BlankFillIcon,
-    defaultValue: '',
-    print: true,
-    defaultProps: {
-      type: 'blankFill',
       dataType: 'custom',
     },
     componentType: '1',
@@ -738,6 +746,19 @@ const enhanceComponents: ComponentConfig[] = [
     print: false,
     defaultProps: {
       type: 'subTable',
+      dataType: 'custom',
+    },
+    componentType: '3',
+  },
+  // 模板 Table
+  {
+    type: 'subTable',
+    label: '模板表格',
+    icon: SubTableIcon,
+    defaultValue: '',
+    print: false,
+    defaultProps: {
+      type: 'templateTable',
       dataType: 'custom',
     },
     componentType: '3',
@@ -856,7 +877,6 @@ const handleCanvasDrop = (event: DragEvent, forceToEnd = false) => {
   isDragging.value = false // 重置拖拽状态
 
   if (draggedComponent.value) {
-
     // 填空题只能在子表单中使用
     if (draggedComponent.value.type === 'blankFill') {
       ElMessage.warning('填空题只能在子表格中使用')
@@ -902,6 +922,8 @@ const handleCanvasDrop = (event: DragEvent, forceToEnd = false) => {
     draggedComponent.value = null
     dragState.dragIndex = -1
     dragState.overIndex = -1
+
+    console.log('🚀 添加新组件:', newComponent)
 
     console.log(
       `🎯 新组件已添加到位置 ${insertIndex}，当前共 ${formComponents.value.length} 个组件`
@@ -1097,6 +1119,10 @@ const handleTailDrop = (event: DragEvent) => {
     dragState.dragIndex = -1
     dragState.overIndex = -1
   }
+}
+
+const togglePrint = (index: number) => {
+  formComponents.value[index].print = !formComponents.value[index].print
 }
 
 const currentConfig = ref<any>()
@@ -1675,6 +1701,10 @@ defineExpose({
     .form-item-delete {
       opacity: 1;
     }
+
+    .form-item-open {
+      opacity: 1;
+    }
   }
 
   &.form-item-selected {
@@ -1789,6 +1819,25 @@ defineExpose({
 
   &:hover {
     color: var(--error-color);
+  }
+}
+
+.form-item-open {
+  opacity: 1;
+  color: var(--icon-regular);
+  background: none;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  margin-right: 8px;
+
+  .close {
+    color: var(--text-placeholder);
+    fill: var(--text-placeholder);
+  }
+
+  &:hover {
+    color: var(--text-placeholder);
   }
 }
 

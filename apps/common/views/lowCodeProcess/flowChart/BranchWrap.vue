@@ -53,6 +53,7 @@
               <div class="title-wrapper">
                 <template v-if="!condition.isdefault">
                   <input
+                    v-if="!lowCode.processDefinition?.published"
                     ref="editInput"
                     v-model="condition.name"
                     @click.stop
@@ -62,6 +63,7 @@
                     @keydown.enter="saveEdit(condition)"
                     @keydown.esc="cancelEdit(condition)"
                   />
+                  <span v-else>{{ condition.name }}</span>
                 </template>
                 <span v-else class="default-branch-title-wrapper">
                   <span>默认条件</span>
@@ -76,7 +78,10 @@
                 </span>
                 <span class="priority-title">优先级{{ index + 1 }}</span>
                 <el-icon
-                  v-if="!condition.isdefault"
+                  v-if="
+                    !condition.isdefault &&
+                    !lowCode.processDefinition?.published
+                  "
                   @click.stop="handleCopy(condition)"
                   class="svg-icon copy"
                   :size="16"
@@ -84,6 +89,7 @@
                   <CopyDocument />
                 </el-icon>
                 <el-icon
+                  v-if="!lowCode.processDefinition?.published"
                   @click.stop="removeCondition(condition)"
                   class="svg-icon close"
                   :size="16"

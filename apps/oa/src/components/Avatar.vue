@@ -2,8 +2,8 @@
   <el-avatar v-if="src" shape="square" :size="size" :src="src" />
   <span
     v-else
-    class="avatar-user-name mb-[4px] cursor-pointer rounded-[4px] bg-(--primary-color) text-(--text-primary)"
-    :class="`${size > 30 ? 'text-sm' : 'text-xs'} ${size > 30 ? 'avatar-name-big' : 'avatar-name-small'}`"
+    class="avatar-user-name"
+    :class="`${size > 30 ? 'avatar-name-big' : 'avatar-name-small'}`"
     :style="{
       lineHeight: `${size}px`,
       width: `${size}px`,
@@ -44,7 +44,18 @@ const getLabel = computed(() => {
 .avatar-user-name {
   display: inline-block;
   text-align: center;
-  // color: var(--fill-blank);
-  color: #fff;
+  margin-bottom: 4px;
+  cursor: pointer;
+  border-radius: 4px;
+  background-color: var(--primary-color);
+  color: var(--text-primary);
+}
+
+.avatar-name-big {
+  font-size: 14px;
+}
+
+.avatar-name-small {
+  font-size: 12px;
 }
 </style>

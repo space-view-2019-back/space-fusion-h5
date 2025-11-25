@@ -33,8 +33,11 @@
             <Button type="primary" size="small" @click="showProcessDialog(row)">
               查看
             </Button>
-            <Button type="success" size="small" @click="editProcessDialog(row)">
+            <Button type="primary" size="small" @click="editProcessDialog(row)">
               编辑
+            </Button>
+            <Button type="success" size="small" @click="publishProcess(row)">
+              执行
             </Button>
             <Button type="danger" size="small">删除</Button>
           </div>
@@ -45,12 +48,22 @@
     <ProcessDialog
       v-model:visible="processDialogVisible"
       :processPlanDefinition="processPlanDefinition"
+      @refresh="getList"
+    />
+    <PlanExecuteDialog
+      v-model:visible="planExecuteDialogVisible"
+      :processDefinition="processPlanDefinition"
+      @refresh="getList"
     />
   </div>
 </template>
 
 <script setup lang="ts">
-import { getProcessDefinitionListApi } from '@quality/api/process'
+import {
+  executeProcessPlanVersionApi,
+  getProcessDefinitionListApi,
+} from '@quality/api/process'
+import { ProcessDefinitionRecord } from '@quality/api/process/types'
 import { useAppStore } from '@quality/store'
 import eventbus from '@quality/utils/eventbus'
 import { useElementSize } from '@vueuse/core'
@@ -58,8 +71,11 @@ import { debounce } from 'lodash-es'
 
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
+import { ElMessage, ElMessageBox } from 'element-plus'
+
 import { Button, Dialog } from '@monorepo/ui'
 
+import PlanExecuteDialog from './PlanExecuteDialog.vue'
 import ProcessDialog from './ProcessDialog.vue'
 
 const app = useAppStore()
@@ -74,7 +90,7 @@ eventbus.$on('refreshProcessList', () => {
 })
 
 const planName = ref('')
-const tableData = ref<any[]>([])
+const tableData = ref<ProcessDefinitionRecord[]>([])
 const getList = async () => {
   loading.value = true
   try {
@@ -106,12 +122,24 @@ const editProcessDialog = (row: any) => {
   eventbus.$emit('editProcessPlanDefinition', row)
 }
 
+const planExecuteDialogVisible = ref(false)
+const publishProcess = (row: ProcessDefinitionRecord) => {
+  planExecuteDialogVisible.value = true
+  processPlanDefinition.value = row
+}
+
 eventbus.$on('refreshProcessList', () => {
+  getList()
+})
+
+eventbus.$on('searchProcessPlanDefinition', (data: any) => {
+  planName.value = data.searchContent
   getList()
 })
 
 onBeforeUnmount(() => {
   eventbus.$off('refreshProcessList')
+  eventbus.$off('searchProcessPlanDefinition')
 })
 
 onMounted(() => {

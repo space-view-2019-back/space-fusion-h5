@@ -129,11 +129,12 @@ const deepCheck = (data: any) => {
   }
 
   if (data.type == ProcessTypeEnum.START) {
-    if (data.childNode) {
-      return deepCheck(data.childNode)
-    } else {
-      errorList.value.push('开始节点不能没有子节点')
-    }
+    // 允许无流程
+    // if (data.childNode) {
+    //   return deepCheck(data.childNode)
+    // } else {
+    //   errorList.value.push('开始节点不能没有子节点')
+    // }
   }
 
   if (

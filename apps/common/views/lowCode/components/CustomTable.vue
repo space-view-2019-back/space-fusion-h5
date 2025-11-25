@@ -6,8 +6,8 @@
         <span class="title-text">{{ label }}</span>
       </div>
 
-      <div class="default-btn">
-        <Button size="small" @click="showSubTableDialog">默认表格数据</Button>
+      <div class="default-btn" v-if="config.props.type == 'templateTable'">
+        <Button size="small" @click="showSubTableDialog">表格模版配置</Button>
       </div>
     </div>
 
@@ -70,6 +70,15 @@
           @dragend="onDragEnd"
         >
           <div class="table-item-header">
+            <button class="form-item-open" @click="togglePrint(index)">
+              <svg-icon icon-class="open" v-if="component.print" />
+              <svg-icon
+                icon-class="close2"
+                v-else="component.print"
+                class="close"
+              />
+            </button>
+
             <button
               class="table-item-delete"
               @click.stop="removeComponent(index)"
@@ -200,16 +209,78 @@
         <div class="flex-1 overflow-hidden">
           <div class="sub-table-header">
             <div>列</div>
-            <div>
-              <Button size="small" @click="copyColumnTemplate">
+
+            <div class="toolbar">
+              <!-- 合并工具栏 -->
+              <div class="merge-toolbar">
+                <Button
+                  :type="
+                    cellMergeInstance?.isMergeMode?.value
+                      ? 'primary'
+                      : 'default'
+                  "
+                  size="small"
+                  @click="cellMergeInstance?.toggleMergeMode?.()"
+                >
+                  {{
+                    cellMergeInstance?.isMergeMode?.value
+                      ? '退出合并模式'
+                      : '进入合并模式'
+                  }}
+                </Button>
+
+                <template v-if="cellMergeInstance?.isMergeMode?.value">
+                  <Button
+                    type="success"
+                    size="small"
+                    :disabled="
+                      !cellMergeInstance?.hasSelection?.value ||
+                      cellMergeInstance?.selectedCellCount?.value < 2
+                    "
+                    @click="cellMergeInstance?.mergeCells?.()"
+                  >
+                    合并单元格 ({{
+                      cellMergeInstance?.selectedCellCount?.value
+                    }})
+                  </Button>
+
+                  <Button
+                    type="warning"
+                    size="small"
+                    :disabled="!cellMergeInstance?.hasSelection?.value"
+                    @click="cellMergeInstance?.unMergeCells?.()"
+                  >
+                    取消合并
+                  </Button>
+
+                  <Button
+                    type="danger"
+                    size="small"
+                    :disabled="
+                      cellMergeInstance?.mergeList?.value?.length === 0
+                    "
+                    @click="cellMergeInstance?.clearAllMerges?.()"
+                  >
+                    清除所有合并
+                  </Button>
+                </template>
+              </div>
+              <Button
+                size="small"
+                @click="copyColumnTemplate"
+                class="copy-column-template-btn"
+              >
                 复制输入模板
               </Button>
             </div>
           </div>
+
           <div class="content">
             <div class="sub-table-label">行</div>
             <SubTable
+              ref="subTableRef"
               :config="config"
+              :visible="dialogVisible"
               show-type="create"
               :subDataList="subDataList"
               :height="subTableDialogContentHeight - 40"
@@ -368,7 +439,9 @@ import {
   ref,
 } from 'vue'
 
-import { ElMessage } from 'element-plus'
+import { ElMessage, rowProps } from 'element-plus'
+
+import { SvgIcon } from '@monorepo/svgIcon'
 
 import {
   BaseDialog,
@@ -429,46 +502,76 @@ const dragState = reactive({
 })
 
 const subDataList = computed(() => {
-  return props.config?.controlConfig?.props?.defaultTableData
+  return props.config.props?.defaultTableData
     ? {
         [props.config.tableConfig.tableName]:
-          props.config?.controlConfig?.props?.defaultTableData,
+          props.config.props?.defaultTableData,
       }
     : {}
 })
 
 onMounted(() => {
-  mergeData.value =
-    props.config?.controlConfig?.props?.defaultTableMergeCells || []
+  mergeData.value = props.config.props?.defaultTableMergeCells || []
 })
 
 const defaultTableData = ref<any[]>([])
 const dialogVisible = ref(false)
 const subTableDialogContent = ref<any>(null)
+const subTableRef = ref<any>(null)
+const cellMergeInstance = computed(() => subTableRef.value?.cellMergeInstance)
+
 const { height: subTableDialogContentHeight } = useElementSize(
   subTableDialogContent
 )
 const handleChangeTableData = (data: any) => {
   defaultTableData.value = data.tableData || []
-}
 
-const showSubTableDialog = () => {
-  if (lowCodeStore.formDesignData) {
-    dialogVisible.value = true
-    return
+  // 同步合并数据到合并配置中
+  if (data.mergeCells !== undefined) {
+    mergeData.value = data.mergeCells || []
+    console.log('合并配置已同步:', mergeData.value)
   }
 
-  ElMessage.warning('请先保存表单设计')
+  console.log(defaultTableData.value, '==defaultTableData.value==')
+}
+
+// 生成随机id
+const generateId = () =>
+  'component_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9)
+
+const showSubTableDialog = () => {
+  props.config.subTableComponents.forEach((item: any) => {
+    if (!item.fieldName) {
+      item.fieldName = generateId()
+      item.controlConfig = { ...item }
+    }
+  })
+
+  props.config.tableConfig = {
+    tableName: props.config.tableConfig?.tableName || generateId(),
+    controls: props.config.subTableComponents,
+  }
+
+  console.log(props.config, 'props.config')
+
+  dialogVisible.value = true
+}
+
+const togglePrint = (index: number) => {
+  tableComponents.value[index].print = !tableComponents.value[index].print
 }
 
 const handleSaveDefaultTableData = () => {
+  console.log(defaultTableData.value, 'defaultTableData.value')
+  const data = JSON.parse(JSON.stringify(defaultTableData.value))
   dialogVisible.value = false
   setTimeout(() => {
-    props.config.controlConfig.props = {
-      ...props.config.controlConfig.props,
-      defaultTableData: defaultTableData.value,
+    props.config.props = {
+      ...props.config.props,
+      defaultTableData: data,
       defaultTableMergeCells: mergeData.value,
     }
+    console.log(props.config.props, 'props.config.props ----------')
   }, 300)
 }
 
@@ -516,10 +619,6 @@ const validateComponentForTable = (component: any): boolean => {
   return true
 }
 
-// 生成唯一ID
-const generateId = () =>
-  'component_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9)
-
 // 拖拽事件处理
 const handleTableDragOver = (event: DragEvent) => {
   // 阻止事件冒泡
@@ -558,6 +657,24 @@ const isDateRange = (component: any) => {
   )
 }
 
+const validateTemplateComponentForTable = (component: any): boolean => {
+  if (props.config.props.type != 'templateTable') {
+    return true
+  }
+
+  // 检查是否在禁止的组件类型列表中
+  if (component.type == 'input') {
+    if (component.defaultProps.type != 'textarea') {
+      ElMessage.warning('模板表格中只支持文本域')
+      return false
+    }
+  } else {
+    ElMessage.warning('模板表格中只支持文本域')
+    return false
+  }
+  return true
+}
+
 const stopComponentTypes = [
   'title',
   'subTable',
@@ -592,13 +709,19 @@ const handleTableDrop = (event: DragEvent) => {
           return
         }
 
+        // 模板表格校验函数
+        if (!validateTemplateComponentForTable(component)) {
+          return
+        }
+
         const newComponent: TableComponent = {
           id: generateId(),
           type: component.type,
           label: component.label,
           placeholder: `请输入${component.label}`,
           required: false,
-          props: { ...component.defaultProps },
+          print: true,
+          props: { ...component.defaultProps, print: true },
         }
 
         let insertIndex: number
@@ -616,8 +739,10 @@ const handleTableDrop = (event: DragEvent) => {
         dragState.overIndex = -1
 
         console.log(
-          `🎯 新组件已添加到位置 ${insertIndex}，当前共 ${tableComponents.value.length} 个组件`
+          `🎯 新组件${newComponent}已添加到位置 ${insertIndex}，当前共 ${tableComponents.value.length} 个组件`
         )
+
+        console.log(component, 'component')
       } catch (error) {
         console.error('解析组件数据失败:', error)
       }
@@ -694,13 +819,19 @@ const onDrop = (e: DragEvent, dropIndex: number) => {
           return
         }
 
+        // 模板表格校验函数
+        if (!validateTemplateComponentForTable(component)) {
+          return
+        }
+
         const newComponent: TableComponent = {
           id: generateId(),
           type: component.type,
           label: component.label,
           placeholder: `请输入${component.label}`,
           required: false,
-          props: { ...component.defaultProps },
+          print: true,
+          props: { ...component.defaultProps, print: true },
         }
 
         // 插入到指定位置
@@ -795,6 +926,11 @@ const handleTailDrop = (event: DragEvent) => {
           return
         }
 
+        // 模板表格校验函数
+        if (!validateTemplateComponentForTable(component)) {
+          return
+        }
+
         const newComponent: TableComponent = {
           id: generateId(),
           type: component.type,
@@ -838,7 +974,7 @@ const removeComponent = (index: number) => {
 
 const copyColumnTemplate = () => {
   // 实现复制文本到剪贴板
-  const text = '##{blank}##'
+  const text = '{{{bank}}}'
   if (text) {
     if (navigator.clipboard) {
       navigator.clipboard.writeText(text)
@@ -907,7 +1043,6 @@ defineExpose({
   }
 
   .default-btn {
-    display: none;
     margin-right: 20px;
   }
 }
@@ -1172,6 +1307,8 @@ defineExpose({
   top: 8px;
   right: 8px;
   z-index: 99;
+  display: flex;
+  align-items: center;
 }
 
 .table-item-delete {
@@ -1193,13 +1330,28 @@ defineExpose({
   }
 }
 
+.form-item-open {
+  opacity: 1;
+  color: var(--icon-regular);
+  background: none;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  margin-right: 8px;
+
+  .close {
+    color: var(--text-placeholder);
+    fill: var(--text-placeholder);
+  }
+
+  &:hover {
+    color: var(--text-placeholder);
+  }
+}
+
 .delete-icon {
   width: 14px;
   height: 14px;
-}
-
-.component-content {
-  padding-top: 8px;
 }
 
 .component-label {
@@ -1636,6 +1788,19 @@ defineExpose({
     }
   }
 
+  /* 合并工具栏 */
+  .merge-toolbar {
+    display: flex;
+    gap: 8px;
+    padding: 12px 24px;
+    background-color: var(--fill-light);
+    border-bottom: 0.5px solid rgba(0, 0, 0, 0.08);
+    align-items: center;
+    flex-wrap: wrap;
+    transition: all 0.4s cubic-bezier(0.28, 0.11, 0.32, 1);
+    flex-shrink: 0;
+  }
+
   .sub-table-header {
     position: relative;
     text-align: center;
@@ -1666,22 +1831,26 @@ defineExpose({
       font-size: 14px;
       font-weight: 500;
       padding: 8px 16px;
-      background: var(--primary-color);
       color: var(--text-white);
       border: none;
       border-radius: 10px;
       transition: all 0.3s cubic-bezier(0.28, 0.11, 0.32, 1);
-      box-shadow: 0 2px 8px rgba(0, 122, 255, 0.25);
 
       &:hover {
-        background: var(--el-color-primary);
         transform: scale(1.02);
-        box-shadow: 0 4px 12px rgba(0, 122, 255, 0.35);
       }
 
       &:active {
         transform: scale(0.98);
       }
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      flex-shrink: 0;
     }
   }
 
