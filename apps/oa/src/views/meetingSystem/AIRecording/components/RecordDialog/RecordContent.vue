@@ -369,7 +369,7 @@ const performSearch = () => {
   if (!form.value.search.trim()) return
 
   const searchTerm = form.value.search
-  const regex = new RegExp(escapeRegExp(searchTerm), 'gi')
+  const regex = new RegExp(escapeRegExp(searchTerm), 'g')
 
   // 在 contentList 数据中搜索
   props.contentList.forEach((item, contentIndex) => {

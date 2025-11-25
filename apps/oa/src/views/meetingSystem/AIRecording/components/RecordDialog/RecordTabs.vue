@@ -44,7 +44,7 @@
     <div class="tab-content" v-if="activeTab === 0">
       <div class="meeting-summary-content">
         <!-- 会议信息 -->
-        <div class="summary-section">
+        <div v-if="!isShare" class="summary-section">
           <div class="mb-3 flex items-center gap-1">
             <img :src="aiUrl" alt="ai" class="h-[20px] w-[20px]" />
             <div class="section-title title-gradient">会议信息</div>
