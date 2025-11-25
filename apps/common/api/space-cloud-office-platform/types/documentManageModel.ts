@@ -3,6 +3,7 @@ export interface GetTemplateConfigData {
   templateType: number | string
   systemId: number | string
   loginId: number | string
+  groupKey?: number
 }
 
 export interface GetTemplateConfigRES {

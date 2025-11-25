@@ -13,6 +13,7 @@
     :active-value="activeValue"
     :inactive-value="inactiveValue"
     :name="name"
+    :loading="loading"
     :validate-event="validateEvent"
     @change="handleChange"
     @input="handleInput"

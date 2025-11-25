@@ -114,6 +114,10 @@ const ReceivableSchemeForm = defineAsyncComponent(
   () => import('@bizOps/views/receivableScheme/h5/index.vue')
 )
 
+const BudgetReporting = defineAsyncComponent(
+  () => import('@bizOps/views/projectBudget/budgetreporting/h5/index.vue')
+)
+
 const props = defineProps({
   // 是否是在公共消息中使用
   isPublicManage: {
@@ -325,6 +329,8 @@ const handleDetail = async (processId: string) => {
           currentComponent.value = ProjectForm
         } else if (subType === 503) {
           currentComponent.value = ReceivableSchemeForm
+        } else if (subType === 504) {
+          currentComponent.value = BudgetReporting
         }
 
         break
