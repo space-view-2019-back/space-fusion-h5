@@ -4,6 +4,9 @@
       ref="gridRef"
       v-bind="gridOptions"
       :height="height - 10"
+      :export-config="{
+        data: exportData,
+      }"
       :loading="tableLoading"
       @cell-click="handleCellClick"
     >
@@ -74,13 +77,14 @@
 <script setup lang="ts">
 import { useElementSize } from '@vueuse/core'
 
-import { computed, onBeforeUnmount, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref } from 'vue'
 
 import { Button, Tag } from '../../../../../packages/ui'
-import { getProcessStatusTag } from '../../../../planManage/src/hooks'
 import { useLowCode } from '../../../store/modules/lowCode'
 import eventbus from '../../../utils/eventbus'
 import { useTable } from '../hooks'
+import { useTableExport } from '../hooks/useTableExport'
+import { getProcessStatusTag } from '../utils/formatCellValue'
 import LowCodeDetailsDialog from './LowCodeDetailsDialog.vue'
 
 // 使用 search hook 获取表格配置
@@ -88,10 +92,13 @@ const {
   createTable,
   tableData,
   handleEdit,
-  handleeventbusDelete,
+  handleDelete,
   tableLoading,
   getApproval,
 } = useTable()
+
+// 导出表格
+const { setExportData, exportData } = useTableExport()
 
 const lowCode = useLowCode()
 
@@ -152,8 +159,11 @@ const openLowCodeDetailsDialog = (row: any) => {
   }
 }
 
-eventbus.$on('exportLowCodeData', (data: any) => {
-  gridRef.value.openExport()
+eventbus.$on('exportLowCodeData', () => {
+  setExportData(gridOptions.value.data)
+  nextTick(() => {
+    gridRef.value.openExport()
+  })
 })
 onBeforeUnmount(() => {
   eventbus.$off('exportLowCodeData')
@@ -190,6 +200,27 @@ defineExpose({
 
   &:hover {
     transform: scale(1.1);
+  }
+}
+
+/* 默认显示所有vxe-table的滚动条 */
+:deep(.vxe-table--body-wrapper) {
+  scrollbar-width: auto !important;
+
+  &::-webkit-scrollbar {
+    width: 10px !important;
+    height: 10px !important;
+    background-color: var(--fill-dark) !important;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: var(--fill-darker) !important;
+    border-radius: 10px;
+  }
+
+  &::-webkit-scrollbar-track {
+    border-radius: 10px;
+    // -webkit-box-shadow: inset 0 0 5px #f5f5f5 !important;
   }
 }
 

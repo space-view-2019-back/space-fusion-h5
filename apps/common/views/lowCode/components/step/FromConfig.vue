@@ -22,12 +22,27 @@
           <SelectOption value="dataLinkage" label="数据联动" />
         </Select>
       </div> -->
-      <div>
-        <Input
-          v-if="selectedComponent.props.dataType === 'custom'"
-          v-model="selectedComponent.defaultValue"
+      <div v-if="selectedComponent.props.dataType === 'custom'">
+        <Input v-model="selectedComponent.defaultValue" class="property" />
+      </div>
+      <div v-if="selectedComponent.props.dataType === 'dictionary'">
+        <Cascader
           class="property"
+          :model-value="selectedComponent.defaultValue"
+          style="width: 100%"
+          :show-all-levels="false"
+          :options="dictionaryInfoList"
+          @update:model-value="handleCascaderChange"
         />
+
+        <!-- <Select v-model="selectedComponent.defaultValue" class="property">
+          <SelectOption
+            :value="item.value"
+            :label="item.label"
+            v-for="item in dictionaryInfoList"
+            :key="item.value"
+          />
+        </Select> -->
       </div>
     </template>
 
@@ -51,13 +66,18 @@
         <div class="property-label">选项</div>
 
         <div class="property-group-child">
-          <Select v-model="selectedComponent.props.dataType" class="property">
+          <Select
+            v-model="selectedComponent.props.dataType"
+            class="property"
+            @change="handleDataTypeChange"
+          >
             <SelectOption value="custom" label="自定义" />
-            <SelectOption value="dataLinkage" label="数据联动" />
+            <SelectOption value="dictionary" label="字典" />
+            <!-- <SelectOption value="dataLinkage" label="数据联动" /> -->
           </Select>
         </div>
 
-        <div>
+        <div v-if="selectedComponent.props.dataType === 'custom'">
           <div class="options-config">
             <div
               v-for="(option, index) in selectedComponent.props.options"
@@ -75,6 +95,23 @@
             </div>
           </div>
           <button @click="addOption" class="add-option-btn">+ 添加选项</button>
+        </div>
+
+        <div v-if="selectedComponent.props.dataType === 'dictionary'">
+          <div class="property-group-child">
+            <Select
+              v-model="selectedComponent.props.dictionaryId"
+              class="property"
+              @change="(val: any) => handleDictionaryChange(val)"
+            >
+              <SelectOption
+                :value="item.value"
+                :label="item.label"
+                v-for="item in dictionaryList"
+                :key="item.value"
+              />
+            </Select>
+          </div>
         </div>
       </div>
     </template>
@@ -188,9 +225,10 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, watch, toRef } from 'vue'
 
 import {
+  Cascader,
   CustomFormItem,
   Input,
   Select,
@@ -198,8 +236,11 @@ import {
   Switch,
 } from '@monorepo/ui'
 
+import dictionaryAPI from '../../../../api/low-code/dictionary'
+import { DictionaryList, ReqUrlList } from '../../../../api/low-code/dictionary'
 import { uploadFileApi } from '../../../../api/sat-basic/file'
 import { useAppStore } from '../../../../store'
+import { useDictionary } from '../../hooks/dictionary'
 import DataLinkageDialog from './DataLinkageDialog.vue'
 
 const props = defineProps<{
@@ -208,6 +249,13 @@ const props = defineProps<{
 }>()
 
 const appStore = useAppStore()
+
+watch(
+  () => props.selectedComponent,
+  () => {
+    getDictionaryList('init')
+  }
+)
 
 // 生成随机数value
 const generateRandomValue = () => {
@@ -235,11 +283,25 @@ const removeOption = (index: number) => {
 }
 
 const showLinkage = ref(false)
-const handleDataTypeChange = (value: string) => {
-  console.log(value, 'value')
+const handleDataTypeChange = (value: any) => {
   if (value === 'dataLinkage') {
     showLinkage.value = true
   }
+
+  if (value === 'dictionary') {
+    getDictionaryList()
+  }
+}
+
+const {
+  dictionaryList,
+  getDictionaryList,
+  handleDictionaryChange,
+  dictionaryInfoList,
+} = useDictionary(toRef(props, 'selectedComponent'))
+
+const handleCascaderChange = (value: any) => {
+  props.selectedComponent.defaultValue = value[value.length - 1]
 }
 
 const handleChangeFile = async (value: any) => {

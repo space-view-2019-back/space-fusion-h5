@@ -69,6 +69,7 @@
       prop="hostUserId"
       :options="MSStore.userSelect"
       :userNicknameMap="MSStore.userNicknameMap"
+      @change="handleChangeJoinUser"
     />
 
     <!-- 外部主体 -->
@@ -991,6 +992,7 @@ const mobileHandleChangeJoinUser = async (data: any) => {
 
 const notification = ref()
 const handleChangeJoinUser = async () => {
+  console.log(props.form.meetingJoinUserIdsList, 'props.form.meetingJoinUserIdsList')
   if (appStore.isMobile) {
     mobileHandleChangeJoinUser(props.form.meetingJoinUserIdsList)
     return

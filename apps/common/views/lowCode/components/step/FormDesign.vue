@@ -564,6 +564,7 @@ const basicComponents: ComponentConfig[] = [
     icon: SelectIcon,
     defaultValue: '',
     print: true,
+    useDictionary: {},
     defaultProps: {
       showSelectInput: true,
       placeholder: '请选择',

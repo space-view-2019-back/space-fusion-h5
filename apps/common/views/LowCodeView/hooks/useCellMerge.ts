@@ -38,6 +38,8 @@ export function useCellMerge(options: {
     (newVal) => {
       if (newVal && Array.isArray(newVal) && newVal.length > 0) {
         mergeList.value = [...newVal]
+      } else {
+        mergeList.value = []
       }
     },
     { immediate: true, deep: true }
