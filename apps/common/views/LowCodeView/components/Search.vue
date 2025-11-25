@@ -146,10 +146,17 @@ const { createFilterBar } = useSearch()
 
 const handleUpdateModelValue = (field: string, value: any, type?: string) => {
   if (type === 'dictionary') {
-    searchForm.value[field] = value[value.length - 1]
-    return
-  }
+    // 多维数组
+    if (Array.isArray(value) && Array.isArray(value[0])) {
+      searchForm.value[field] = value.map((item: any) => item[item.length - 1])
+      return
+    }
 
+    if (Array.isArray(value)) {
+      searchForm.value[field] = value[value.length - 1]
+      return
+    }
+  }
   searchForm.value[field] = value
 }
 
