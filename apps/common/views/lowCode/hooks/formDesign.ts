@@ -42,7 +42,6 @@ export const useFormDesign = () => {
           component.props.isMultiple = component.multiple
           component.props.multiple = component.multiple
 
-
           return component.props.isMultiple
             ? ComponentTypeMapping.departmentSelectMulti
             : ComponentTypeMapping.departmentSelect
@@ -238,8 +237,6 @@ export const useFormDesign = () => {
     // 等待所有异步操作完成
     const controlConfigs = await Promise.all(
       data.map(async (component: any) => {
-        console.log(component, '------component--------')
-
         if (component.type === 'title') {
           component.titleConfig = {
             title: component.label,
@@ -258,6 +255,11 @@ export const useFormDesign = () => {
           controlConfig: component,
           dateConfig: getDateConfig(component),
           options: getOptions(component),
+          optionSourceType:
+            component.props.dataType === 'dictionary'
+              ? 'REMOTE'
+              : 'DEFAULT_LOCAL',
+
           ...(await getSubTableConfig(component, formInfo)),
         }
       })

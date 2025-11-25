@@ -198,4 +198,5 @@ export const ComponentTypeMapping = {
   templateTable: 'CUSTOM_TABLE', // 模板表格
   dropdownSingle: 'DROPDOWN_SINGLE', // 下拉单选
   dropdownMulti: 'DROPDOWN_MULTI', // 下拉多选
+  dictionary: 'REMOTE', // 字典下拉框
 }

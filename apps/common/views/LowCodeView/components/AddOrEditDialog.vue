@@ -104,12 +104,13 @@
                   </template>
 
                   <CustomFormItem
+                    v-bind="getProps(item)"
                     v-if="isShowFormItem(item)"
-                    v-model="form[item.field]"
+                    :model-value="form[item.field]"
                     showType="dialog"
                     :selectType="isSelectV2(item)"
-                    :form-type="item.type"
-                    v-bind="getProps(item)"
+                    :form-type="getFormType(item)"
+                    :show-all-levels="false"
                     time-format="HH:mm:ss"
                     :format="getFormat(item)"
                     :valueFormat="getValueFormat(item)"
@@ -129,6 +130,9 @@
                     :input-full-width="true"
                     :system-id="appStore.systemId"
                     :userDialogTitle="item.placeholder"
+                    @update:model-value="
+                      handleUpdateModelValue(item.field, $event, item)
+                    "
                   />
                 </div>
               </template>
@@ -266,11 +270,13 @@ const {
   getFormat,
   getValueFormat,
   getOptions,
+  getFormType,
   isSelectV2,
   getBase,
   getClass,
   resetForm,
   loadEditData,
+  handleUpdateModelValue,
 } = useFormData()
 
 // 流程管理

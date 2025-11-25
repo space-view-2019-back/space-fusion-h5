@@ -2,6 +2,7 @@ import { cloneDeep } from 'lodash-es'
 
 import { computed, ref } from 'vue'
 
+import dictionaryAPI from '../../../api/low-code/dictionary'
 import { useLowCode } from '../../../store/modules/lowCode'
 
 /**
@@ -152,6 +153,15 @@ export function useFormData() {
       }
     }
 
+    if (row.type == 'select' && row.props.dataType == 'dictionary') {
+      return {
+        ...row.props,
+        props: {
+          multiple: row.multiple,
+        },
+      }
+    }
+
     return row.props
   }
 
@@ -178,12 +188,34 @@ export function useFormData() {
   /**
    * 获取选项列表
    */
+
+  const dictionaryInfoList = ref<{ [key: string]: any[] }>({})
+  const getDictionaryListByServicePath = async (item: any) => {
+    const res = await dictionaryAPI.getDictionaryListByServicePath(
+      item.servicePath,
+      item.value
+    )
+    if (res.status) {
+      dictionaryInfoList.value[item.value] = res.info
+    }
+  }
+
   const getOptions = (item: any) => {
     if (
       item.type == 'select' ||
       item.type == 'radio' ||
       item.type == 'checkbox'
     ) {
+      // 优先判断但是否是字典下拉框
+      if (typeof item.useDictionary === 'object') {
+        if (Object.keys(item.useDictionary).length > 0) {
+          if (dictionaryInfoList.value[item.useDictionary.value]?.length > 0) {
+            return dictionaryInfoList.value[item.useDictionary.value] || []
+          }
+          getDictionaryListByServicePath(item.useDictionary)
+        }
+      }
+
       if (item.props.options?.length) {
         return item.props.options
       }
@@ -199,6 +231,13 @@ export function useFormData() {
     }
 
     return []
+  }
+
+  const getFormType = (item: any) => {
+    if (item.props.dataType === 'dictionary') {
+      return 'cascader'
+    }
+    return item.type
   }
 
   /**
@@ -284,6 +323,22 @@ export function useFormData() {
     form.value = cloneDeep(data.mainData) || {}
   }
 
+  const handleUpdateModelValue = (field: string, value: any, item?: any) => {
+    if (item?.props?.dataType === 'dictionary') {
+      // 多维数组
+      if (Array.isArray(value) && Array.isArray(value[0])) {
+        form.value[field] = value.map((item: any) => item[item.length - 1])
+        return
+      }
+
+      if (Array.isArray(value)) {
+        form.value[field] = value[value.length - 1]
+        return
+      }
+    }
+    form.value[field] = value
+  }
+
   return {
     form,
     formList,
@@ -295,10 +350,12 @@ export function useFormData() {
     getFormat,
     getValueFormat,
     getOptions,
+    getFormType,
     isSelectV2,
     getBase,
     getClass,
     resetForm,
     loadEditData,
+    handleUpdateModelValue,
   }
 }

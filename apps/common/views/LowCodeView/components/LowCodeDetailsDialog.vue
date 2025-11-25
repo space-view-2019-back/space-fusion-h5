@@ -61,12 +61,13 @@
               <template v-for="item in detailsData.formConfig" :key="item.id">
                 <div :class="[fromClass, getClass(item)]">
                   <CustomFormItem
-                    v-if="isShowFormItem(item)"
-                    v-model="formData[item.fieldName]"
-                    showType="dialog"
-                    :form-type="item.type"
-                    :selectType="isSelectV2(item)"
                     v-bind="getProps(item)"
+                    v-if="isShowFormItem(item) && isShowDictionary(item)"
+                    :model-value="formData[item.fieldName]"
+                    showType="dialog"
+                    :form-type="getFormType(item)"
+                    :show-all-levels="false"
+                    :selectType="isSelectV2(item)"
                     :prop="item.fieldName"
                     :label="item.label"
                     :userNicknameMap="getBase(item)"
@@ -83,7 +84,23 @@
                     :input-full-width="true"
                     :system-id="appStore.systemId"
                     :userDialogTitle="item.placeholder"
+                    @update:model-value="
+                      handleUpdateModelValue(item.field, $event, item)
+                    "
                   />
+
+                  <CustomFormItem
+                    v-if="isShowDictionaryTxt(item)"
+                    v-model="formData[item.fieldName]"
+                    :label="item.label"
+                    prop="formData[item.fieldName]"
+                    form-type="input"
+                    label-position="top"
+                    placeholder="item.placeholder"
+                    :input-full-width="true"
+                    :disabled="FormItemIsDisable(item)"
+                  />
+
                   <!-- 标题 -->
                   <div
                     v-if="isShowTitle(item)"
@@ -351,6 +368,7 @@ import {
 
 import { ProcessStatus } from '../../../../oa/src/views/H5/enum/index'
 import lowCodeAPI from '../../../api/low-code'
+import dictionaryAPI from '../../../api/low-code/dictionary'
 import { deptListApi } from '../../../api/sat-basic/dept'
 import { uploadFileApi } from '../../../api/sat-basic/file'
 import { useAppStore, useUserStore } from '../../../store'
@@ -1243,6 +1261,21 @@ const handleSubmitApproval = async () => {
   }
 }
 
+const handleUpdateModelValue = (field: string, value: any, item?: any) => {
+  if (item?.props?.dataType === 'dictionary') {
+    formData.value[field] = value[value.length - 1]
+    return
+  }
+  formData.value[field] = value
+}
+
+const getFormType = (item: any) => {
+  if (item.props?.dataType === 'dictionary') {
+    return 'cascader'
+  }
+  return item.type
+}
+
 const currentApplyNodeId = ref()
 const currentRow = ref()
 const processDetail = ref()
@@ -1511,6 +1544,14 @@ const isShowFormItem = (row: any) => {
   return isShowControl(row)
 }
 
+const isShowDictionary = (row: any) => {
+  return row.props?.dataType === 'dictionary' && !FormItemIsDisable(row)
+}
+
+const isShowDictionaryTxt = (row: any) => {
+  return row.props?.dataType === 'dictionary' && FormItemIsDisable(row)
+}
+
 const loadLoading = ref(false)
 
 const getBase = (item: any) => {
@@ -1583,13 +1624,13 @@ const getClass = (component: any) => {
 
   if (component.componentType === '2') {
     if (component.type === 'title') {
-      return 'component-full-width'
+      return 'w-full'
     }
     return ''
   }
 
   if (
-    component.componentType === '3' ||
+    component.controlType === '3' ||
     component.controlType == 'TABLE' ||
     component.controlType == 'CUSTOM_TABLE'
   ) {
@@ -1599,7 +1640,7 @@ const getClass = (component: any) => {
     ) {
       return ''
     }
-    return 'component-full-width'
+    return 'w-full'
   }
 
   return ''
@@ -1617,12 +1658,38 @@ const getDeptList = async () => {
 const setDeptListData = () => {
   getDeptList()
 }
+
+/**
+ * 获取选项列表
+ */
+
+const dictionaryInfoList = ref<any[]>([])
+const getDictionaryListByServicePath = async (item: any) => {
+  const res = await dictionaryAPI.getDictionaryListByServicePath(
+    item.servicePath,
+    item.value
+  )
+  if (res.status) {
+    dictionaryInfoList.value = res.info
+  }
+}
+
 const getOptions = (item: any) => {
   if (
     item.type == 'select' ||
     item.type == 'radio' ||
     item.type == 'checkbox'
   ) {
+    // 优先判断但是否是字典下拉框
+    if (typeof item.useDictionary === 'object') {
+      if (Object.keys(item.useDictionary).length > 0) {
+        if (dictionaryInfoList.value.length > 0) {
+          return dictionaryInfoList.value
+        }
+        getDictionaryListByServicePath(item.useDictionary)
+      }
+    }
+
     if (item.props.options?.length) {
       return item.props.options
     }

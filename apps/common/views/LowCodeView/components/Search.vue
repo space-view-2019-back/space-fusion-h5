@@ -35,13 +35,30 @@
           />
 
           <SelectV2
-            v-if="item.formType === 'select' || item.formType === 'radio'"
+            v-if="
+              (item.formType === 'select' || item.formType === 'radio') &&
+              item.props.dataType === 'custom'
+            "
             :form-type="item.formType"
             :label="item.label"
             :options="getOptions(item)"
             :props="getProps(item)"
             :model-value="searchForm[item.field]"
             @update:model-value="handleUpdateModelValue(item.field, $event)"
+            style="width: 160px"
+            size="small"
+            clearable
+          />
+
+          <Cascader
+            v-if="item.props.dataType === 'dictionary'"
+            :form-type="item.formType"
+            :show-all-levels="false"
+            :options="getOptions(item)"
+            :model-value="searchForm[item.field]"
+            @update:model-value="
+              handleUpdateModelValue(item.field, $event, 'dictionary')
+            "
             style="width: 160px"
             size="small"
             clearable
@@ -100,6 +117,7 @@ import { ref, watch } from 'vue'
 
 import {
   Button,
+  Cascader,
   DatePicker,
   FormLabel,
   Input,
@@ -108,6 +126,7 @@ import {
   UserSelectSearch,
 } from '@monorepo/ui'
 
+import dictionaryAPI from '../../../api/low-code/dictionary'
 import { deptListApi } from '../../../api/sat-basic/dept'
 import { useAppStore } from '../../../store'
 import { useLowCode } from '../../../store/modules/lowCode'
@@ -125,8 +144,12 @@ const addOrEditDialogVisible = ref(false)
 
 const { createFilterBar } = useSearch()
 
-const handleUpdateModelValue = (field: string, value: any) => {
-  console.log(field, value, 'field, value')
+const handleUpdateModelValue = (field: string, value: any, type?: string) => {
+  if (type === 'dictionary') {
+    searchForm.value[field] = value[value.length - 1]
+    return
+  }
+
   searchForm.value[field] = value
 }
 
@@ -143,7 +166,31 @@ const setDeptListData = () => {
   getDeptList()
 }
 
+/**
+ * 获取字典选项列表
+ */
+const dictionaryInfoList = ref<{ [key: string]: any[] }>({})
+const getDictionaryListByServicePath = async (item: any) => {
+  const res = await dictionaryAPI.getDictionaryListByServicePath(
+    item.servicePath,
+    item.value
+  )
+  if (res.status) {
+    dictionaryInfoList.value[item.value] = res.info
+  }
+}
+
 const getOptions = (item: any) => {
+  // 优先判断但是否是字典下拉框
+  if (typeof item.useDictionary === 'object') {
+    if (Object.keys(item.useDictionary).length > 0) {
+      if (dictionaryInfoList.value[item.useDictionary.value]?.length > 0) {
+        return dictionaryInfoList.value[item.useDictionary.value] || []
+      }
+      getDictionaryListByServicePath(item.useDictionary)
+    }
+  }
+
   if (item.formType === 'select') {
     if (item.props.type == 'departmentSelect') {
       if (lowCodeStore.deptList.length) {
