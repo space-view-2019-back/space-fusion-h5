@@ -1,3 +1,5 @@
+import Bus from '@satManager/utils/eventbus'
+
 import {
   computed,
   ComputedRef,
@@ -8,6 +10,7 @@ import {
 } from 'vue'
 
 import { useAppStore, useRealTimeTelemetryStore } from '@/store'
+import { multipleRealTimeTelemetryStore } from '@/store/modules/multipleRealTimeTelemetry'
 
 /**
  * 获取表格数据
@@ -41,6 +44,7 @@ enum MessageType {
   LapExceptionParameter = 5, // 圈次异常参数
   ParameterInterpretationRule = 6, // 参数判读规则
   VersionLog = 7, // 版本日志
+  RealTimePackage = 21, // 实时遥测包
 }
 
 type WebSocketMessage = {
@@ -48,69 +52,63 @@ type WebSocketMessage = {
   type: MessageType
 }
 
+const aitStore = multipleRealTimeTelemetryStore()
 export const useTableSocket = () => {
   const appStore = useAppStore()
-  const RTTStore = useRealTimeTelemetryStore()
-  const webSocket = ref()
 
   const checkedSatellite = ref<string[]>([])
+
   const checkedSatelliteList = computed(() => {
     return appStore.satelliteMultiSelectList.filter((e: any) =>
       checkedSatellite.value.includes(e.id)
     )
   })
 
-  // 已选参数
-  const paramGroup = computed(() => {
-    return RTTStore.packNodes[RTTStore.currentTab]
-  })
-
-  let timer: any = 0
-  watch([() => RTTStore.currentTab], () => {
-    clearTimeout(timer)
-    timer = setTimeout(() => {
-      reconnectSocket()
-    }, 300)
-  })
-
-  // 重连socket
-  const reconnectSocket = () => {
-    setInterval(() => {
-      webSocket.value?.sendMessage({ name: 'test 1 ' })
-    }, 300)
-
-    // if (paramGroup.value) {
-    //   // const data: WebSocketMessage = {
-    //   //   type: MessageType.TelemetryPackage,
-    //   //   params: paramGroup.value.v,
-    //   // }
-    //   // if (RTTStore.currentTab == '-1000') {
-    //   //   data.params = app.satellite?.id || ''
-    //   //   data.type = MessageType.LapExceptionParameter
-    //   // }
-    //   // if (paramGroup.value.type == 'user') {
-    //   //   data.params = paramGroup.value.c.map((i) => i.v).toString()
-    //   //   data.type = MessageType.Parameter
-    //   // }
-    //   webSocket.value?.sendMessage({})
-    // } else {
-    //   return setTimeout(() => {
-    //     reconnectSocket()
-    //   }, 300)
-    // }
+  return {
+    checkedSatellite,
+    checkedSatelliteList,
   }
+}
+
+export const useTableWebSocket = () => {
+  const webSocket = ref()
 
   // 数据接收
   const onWSMessage = (data: any) => {
     if (!data) {
       return
     }
+    Bus.$emit('onWSMessage', data)
+  }
 
-    switch (RTTStore.packType) {
-      case 'system':
-        RTTStore.setWebSocketData(data)
-        break
+  const sendPackageId = ref<string[]>([])
+
+  let timer: any = 0
+  watch([() => sendPackageId.value], () => {
+    clearTimeout(timer)
+    timer = setTimeout(() => {
+      reconnectSocket()
+    }, 300)
+  })
+
+  Bus.$on('changeSubscribedPackages', () => {
+    sendPackageId.value = Object.values(aitStore.subscribedPackages).flat()
+    console.log('触发: sendPackageId', sendPackageId.value)
+  })
+
+  // 重连socket
+  const reconnectSocket = () => {
+    const data: WebSocketMessage = {
+      type: MessageType.TelemetryPackage,
+      params: sendPackageId.value.join(','),
     }
+
+    if (!data.params) {
+      return
+    }
+    console.log('发送事件:', data)
+
+    webSocket.value?.sendMessage(data)
   }
 
   onMounted(() => {
@@ -119,13 +117,12 @@ export const useTableSocket = () => {
 
   onBeforeUnmount(() => {
     webSocket.value?.safeClose()
+    Bus.$off('changeSubscribedPackages')
   })
 
   return {
     onWSMessage,
     reconnectSocket,
     webSocket,
-    checkedSatellite,
-    checkedSatelliteList,
   }
 }

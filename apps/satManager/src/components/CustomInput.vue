@@ -17,6 +17,9 @@
       @focus="handleFocus"
       @blur="handleBlur"
     />
+    <span v-if="inputValue" class="clear-icon" @click="handleClear">
+      <svg-icon icon-class="close" size="16px" color="var(--text-primary)" />
+    </span>
   </div>
 </template>
 
@@ -70,6 +73,13 @@ const handleFocus = (event: FocusEvent) => {
 const handleBlur = (event: FocusEvent) => {
   emit('blur', event)
 }
+
+const handleClear = () => {
+  inputValue.value = ''
+  emit('update:modelValue', '')
+  emit('input', '')
+  emit('change', '')
+}
 </script>
 
 <style scoped lang="scss">
@@ -100,6 +110,25 @@ const handleBlur = (event: FocusEvent) => {
     width: 20px;
     height: 20px;
     pointer-events: none;
+  }
+
+  .clear-icon {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+    border-radius: 50%;
+    transition: background-color 0.2s ease;
+
+    &:hover {
+      background-color: var(--bg-hover);
+    }
   }
 
   .custom-input {

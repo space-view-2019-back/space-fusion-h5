@@ -7,42 +7,42 @@
 const PLATFORM_CONFIG = {
   authCenter: {
     name: '认证中心',
-    port: 5272,
+    port: 5172,
     path: '/auth-center',
   },
   oa: {
     name: '星云办公平台',
-    port: 5273,
+    port: 5173,
     path: '/oa',
   },
   insight: {
     name: '星云总览平台',
-    port: 5274,
+    port: 5174,
     path: '/insight',
   },
   workFlow: {
     name: '数字化看板',
-    port: 5275,
+    port: 5175,
     path: '/work-flow',
   },
   planManage: {
     name: '计划管理',
-    port: 5276,
+    port: 5176,
     path: '/plan-manage',
   },
   satManager: {
     name: '星云卫星平台',
-    port: 5277,
+    port: 5177,
     path: '/sat-manager',
   },
   qualityConfirm: {
     name: '质量确认平台',
-    port: 5278,
+    port: 5178,
     path: '/quality-confirm',
   },
   bizOps: {
     name: '经营管理系统',
-    port: 5279,
+    port: 5179,
     path: '/sf-biz-ops',
   },
 }

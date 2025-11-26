@@ -36,6 +36,16 @@ export const queryAuthedSatelliteGroup = (menuId: string) => {
 }
 
 /**
+ * 查询星座卫星信息
+ */
+export const querySatelliteGroup = () => {
+  return axios.get<queryAuthedSatelliteGroupRES>(
+    `/sat-ait-handle/satelite/queryAuthedSatellite`,
+    {}
+  )
+}
+
+/**
  * 获取当前登录用户的所有信息(id、userCode、nickname、roles、menus、permissions）
  */
 export const getInfo = () => {

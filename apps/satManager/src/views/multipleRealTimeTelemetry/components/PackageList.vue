@@ -9,14 +9,14 @@
     </div>
     <div class="flex-1 overflow-auto">
       <div
-        v-for="item in packageList"
-        :key="item.v"
+        v-for="item in _paramList"
+        :key="item.pkgCode"
         class="package-list-item"
-        :class="{ selected: selectedItems.includes(item.v) }"
+        :class="{ selected: selectedItems.includes(item.pkgCode) }"
         @click="handleClick(item)"
       >
         <span class="truncate select-none">
-          {{ item.l }}
+          {{ item.pkgCode }}
         </span>
       </div>
     </div>
@@ -24,6 +24,8 @@
 </template>
 
 <script setup lang="ts">
+import ParamAPI from '@common/api/sat-basic/param'
+import { ParamGroupRes } from '@common/api/sat-basic/types/ParamTypes'
 import { Search } from '@element-plus/icons-vue'
 import Bus from '@satManager/utils/eventbus'
 import PinyinMatch from 'pinyin-match'
@@ -33,44 +35,41 @@ import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import CustomInput from '@/components/CustomInput.vue'
 
 import { useAppStore } from '@/store'
-import { useAitRealTimeTelemetryStore } from '@/store/modules/aitRealTimeTelemetry'
+import { multipleRealTimeTelemetryStore } from '@/store/modules/multipleRealTimeTelemetry'
 
 const emit = defineEmits<{
   (e: 'change', v: string[]): void
 }>()
 
 const appStore = useAppStore()
-const AITStore = useAitRealTimeTelemetryStore()
+const AITStore = multipleRealTimeTelemetryStore()
 const search = ref('')
 const selectedItems = ref<string[]>([])
 
-interface Node {
-  l: string
-  v: string
-  k: string
-}
-
-const selectedNodes = ref<Node[]>([])
-const handleClick = (item: Node) => {
-  const index = selectedItems.value.indexOf(item.v)
+const selectedNodes = ref<ParamGroupRes[]>([])
+const handleClick = (item: ParamGroupRes) => {
+  const index = selectedItems.value.indexOf(item.pkgCode)
   if (index > -1) {
-    // 已选中，则取消选中
-    // selectedItems.value.splice(index, 1)
-    // 从 selectedNodes 中找到对应的节点并移除
-    // const nodeIndex = selectedNodes.value.findIndex((node) => node.v === item.v)
-    // if (nodeIndex > -1) {
-    //   selectedNodes.value.splice(nodeIndex, 1)
-    // }
-
     // 移除设置为选中
     Bus.$emit('showPackage', item)
   } else {
     // 未选中，则添加到选中列表
-    selectedItems.value.push(item.v)
+    selectedItems.value.push(item.pkgCode)
     selectedNodes.value.push(item)
   }
 
   AITStore.setSelectedPackages(selectedNodes.value)
+}
+
+const init = () => {
+  paramList.value.forEach((item: any) => {
+    item.packageGroups.forEach((node: any) => {
+      if (selectedItems.value.includes(node.pkgCode)) {
+        selectedNodes.value.push(node)
+        AITStore.setSelectedPackages(selectedNodes.value)
+      }
+    })
+  })
 }
 
 const clearSelected = () => {
@@ -79,44 +78,46 @@ const clearSelected = () => {
   AITStore.setSelectedPackages([])
 }
 
-const resetSelected = async () => {
-  setTimeout(() => {
-    const vList = packageAll.value.map((i) => i.v)
-    selectedItems.value = selectedItems.value.filter((i) => vList.includes(i))
-    selectedNodes.value = selectedNodes.value.filter((i) => vList.includes(i.v))
+const isFirst = ref(true)
+const paramList = ref<ParamGroupRes[]>([])
+const getParamGroup = async () => {
+  const res = await ParamAPI.getParamGroup(
+    appStore.satelliteMultiSelectList.map((i) => i.id)
+  )
+  if (res.status) {
+    paramList.value = res.info
 
-    AITStore.setSelectedPackages(selectedNodes.value)
-  }, 30)
-  //
+    // 重新赋值
+    AITStore.selectedPackages = AITStore.selectedPackages.map((item) => {
+      let newData = paramList.value.find((i) => i.pkgCode == item.pkgCode)
+      return newData || item
+    })
+
+    if (!paramList.value.length) {
+      clearSelected()
+    }
+
+    if (isFirst.value) {
+      init()
+      isFirst.value = false
+    }
+  }
 }
 
-const packageList = ref<Node[]>([])
-const packageAll = ref<Node[]>([])
+const _paramList = computed(() => {
+  if (!search.value) {
+    return paramList.value
+  } else {
+    return paramList.value.filter((item) =>
+      PinyinMatch.match(item.pkgCode, search.value)
+    )
+  }
+})
+
 watch(
-  [() => appStore.satelliteParamList, () => search.value],
+  [() => appStore.satelliteMultiSelectList],
   () => {
-    const list: Node[] = []
-    if (appStore.satelliteParamList.length > 0) {
-      appStore.satelliteParamList.forEach((e) => {
-        list.push({
-          l: e.l,
-          v: e.v,
-          k: e.k,
-        })
-      })
-    }
-    packageAll.value = list
-    if (!search.value) {
-      packageList.value = list
-    } else {
-      packageList.value = list.filter((item) =>
-        PinyinMatch.match(item.l, search.value)
-      )
-    }
-
-    console.log(packageList.value, 'packageList.value')
-
-    resetSelected()
+    getParamGroup()
   },
   {
     immediate: true,
@@ -124,12 +125,11 @@ watch(
 )
 
 Bus.$on('closeWindow', (params: any) => {
-  console.log('Bus -------- :>> ', params)
   selectedItems.value = selectedItems.value.filter(
     (item) => item !== params.value
   )
   selectedNodes.value = selectedNodes.value.filter(
-    (node) => node.v !== params.value
+    (node) => node.pkgCode !== params.value
   )
 })
 

@@ -9,13 +9,13 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 
 import { useAppStore } from '@/store'
-import { useAitRealTimeTelemetryStore } from '@/store/modules/aitRealTimeTelemetry'
+import { multipleRealTimeTelemetryStore } from '@/store/modules/multipleRealTimeTelemetry'
 
 import DragSplit from './components/DragSplit.vue'
 import PackageList from './components/PackageList.vue'
 
 const app = useAppStore()
-const AITStore = useAitRealTimeTelemetryStore()
+const AITStore = multipleRealTimeTelemetryStore()
 // 存储选中的参数列表
 const selectedParams = ref<string[]>([])
 
@@ -29,10 +29,10 @@ onMounted(() => {
   // 获取卫星组
   app.getSatelliteGroup()
   // 设置导航栏可见
-  app.setConstellationPageHeaderVisible(true)
+  app.setConstellationPageHeaderVisible(false)
 
   // 设置卫星多选
-  app.setSatelliteMultiSelect(true)
+  app.setSatelliteMultiSelect(false)
 })
 
 onBeforeUnmount(() => {

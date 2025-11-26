@@ -76,7 +76,11 @@ const init = async () => {
     import.meta.env.PROD && isIPAddress()
       ? import.meta.env.VITE_APP_WEBSOCKET_SM_URL
       : import.meta.env.VITE_APP_WEBSOCKET_URL
-  const url = `${wsBaseUrl}/${props.url}${props.hideUUID ? '' : `/${getUUID()}`}?auth=${token}`
+  let url = `${wsBaseUrl}/${props.url}${props.hideUUID ? '' : `/${getUUID()}`}?auth=${token}`
+
+  if (props.url.includes('ws')) {
+    url = props.url
+  }
 
   try {
     wsObj.value = new WebSocket(url)
