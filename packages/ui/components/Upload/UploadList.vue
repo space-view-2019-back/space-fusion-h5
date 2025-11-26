@@ -27,7 +27,7 @@
         v-if="props.showList && uploadList.length"
         class="upload-list mt-[10px] max-h-[200px] min-h-[30px] overflow-y-auto"
       >
-        <div v-for="item in uploadList" :key="item.uid" class="mb-[10px]">
+        <div v-for="item in uploadList" :key="item.uid" class="mb-10">
           <el-alert
             :title="item.name"
             effect="dark"
@@ -260,6 +260,10 @@ const handleClose = (item: UploadUserFile) => {
     &::-webkit-scrollbar-track {
       border-radius: 10px;
       // -webkit-box-shadow: inset 0 0 5px #f5f5f5 !important;
+    }
+
+    .mb-10 {
+      margin-bottom: 10px;
     }
   }
 }

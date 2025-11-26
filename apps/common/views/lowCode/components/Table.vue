@@ -12,6 +12,7 @@
       show-overflow
     >
       <vxe-column type="seq" width="50" title="序号" fixed="left" />
+      <vxe-column field="groupName" title="分组名称" min-width="160" />
       <vxe-column field="formName" title="名称" min-width="160" />
       <vxe-column field="formDescription" title="描述" min-width="160" />
       <vxe-column field="createTime" title="创建时间" min-width="160" />

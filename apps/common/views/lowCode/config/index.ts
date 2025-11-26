@@ -112,6 +112,7 @@ export const RadioConfig = {
   isPrint: true,
   isOptions: true,
   showDataType: true,
+  isDefaultValue: true,
 }
 
 // 复选框配置

@@ -264,6 +264,8 @@ export function useFormData() {
    * 获取组件样式类
    */
   const getClass = (component: any) => {
+    console.log(component, '----component---')
+
     // 文本域
     if (component.type == 'input' && component.props.type == 'textarea') {
       return 'w-full'
@@ -281,7 +283,7 @@ export function useFormData() {
     }
 
     if (
-      component.controlType === '3' ||
+      component.componentType === '3' ||
       component.controlType == 'TABLE' ||
       component.controlType == 'CUSTOM_TABLE'
     ) {

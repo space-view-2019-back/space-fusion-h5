@@ -96,11 +96,12 @@
                     </div>
 
                     <UserSelectSearch
-                      :options="ProcessPlanning.userSelect"
+                      :options="modelRoleList"
                       v-model="item.checkRecordUserIdList"
                       :Base="ProcessPlanning"
                       :user-nickname-map="ProcessPlanning.userNicknameMap"
                       :isMobile="false"
+                      userDialogTitle="检查/记录人员"
                       :inputFull="true"
                       :disabled="showType === 'info'"
                       :left-border-radius="true"
@@ -114,10 +115,11 @@
                     </div>
 
                     <UserSelectSearch
-                      :options="ProcessPlanning.userSelect"
+                      :options="modelRoleList"
                       v-model="item.reviewUserIdList"
                       :Base="ProcessPlanning"
                       :user-nickname-map="ProcessPlanning.userNicknameMap"
+                      userDialogTitle="复核人员"
                       :isMobile="false"
                       :inputFull="true"
                       :disabled="showType === 'info'"
@@ -132,10 +134,11 @@
                     </div>
 
                     <UserSelectSearch
-                      :options="ProcessPlanning.userSelect"
+                      :options="modelRoleList"
                       v-model="item.approveUserIdList"
                       :Base="ProcessPlanning"
                       :user-nickname-map="ProcessPlanning.userNicknameMap"
+                      userDialogTitle="批准人员"
                       :isMobile="false"
                       :inputFull="true"
                       :disabled="showType === 'info'"
@@ -187,10 +190,11 @@
 <script setup lang="ts">
 import { Plus } from '@element-plus/icons-vue'
 import { ProcessStatus } from '@oa/views/documentManage/enum'
+import { getUserIdListApi } from '@quality/api/process'
 import { useProcessPlanningStore } from '@quality/store/modules/processPlanning'
 import { useElementSize } from '@vueuse/core'
 
-import { ref, watch } from 'vue'
+import { onMounted, ref, watch } from 'vue'
 
 import { useRouter } from 'vue-router'
 
@@ -218,10 +222,12 @@ const props = withDefaults(
     visible: boolean
     node: Node | null
     showType: 'process' | 'info'
+    processPlanDefinition: any
   }>(),
   {
     node: null,
     showType: 'process',
+    processPlanDefinition: () => ({}),
   }
 )
 
@@ -405,6 +411,20 @@ const handleSubmit = () => {
     }
   })
 }
+
+const modelRoleList = ref([])
+const getUserIdList = async () => {
+  console.log(props.processPlanDefinition, '----')
+
+  const res = await getUserIdListApi(props.processPlanDefinition.modelId)
+  if (res.status) {
+    modelRoleList.value = res.info.records
+  }
+}
+
+onMounted(() => {
+  getUserIdList()
+})
 </script>
 
 <style scoped lang="scss">

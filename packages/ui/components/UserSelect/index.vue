@@ -641,7 +641,7 @@ const getAllChildValues = (node: any) => {
 const getTitle = () => {
   return props.userDialogTitle && props.userDialogTitle.includes('请选择')
     ? props.userDialogTitle || '用户'
-    : '已选择' + (props.userDialogTitle || '用户')
+    : '请选择' + (props.userDialogTitle || '用户')
 }
 
 const getCheckedTitle = () => {

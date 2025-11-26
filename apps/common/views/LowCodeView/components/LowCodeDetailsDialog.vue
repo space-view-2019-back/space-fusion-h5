@@ -1627,7 +1627,7 @@ const getClass = (component: any) => {
   }
 
   if (
-    component.controlType === '3' ||
+    component.componentType === '3' ||
     component.controlType == 'TABLE' ||
     component.controlType == 'CUSTOM_TABLE'
   ) {

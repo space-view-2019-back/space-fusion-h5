@@ -46,7 +46,7 @@ export const getModelSubsystemDeviceDetailApi = (id: number | string) => {
 
 // 新增型号设备关联
 export const createModelSubsystemDeviceApi = (data: {
-  modelId: number | string
+  modelId?: number | string
   modelSubsystemId: number | string
   deviceId: number | string
   quantity?: number
@@ -59,7 +59,7 @@ export const createModelSubsystemDeviceApi = (data: {
 // 更新型号设备关联
 export const updateModelSubsystemDeviceApi = (data: {
   id: number | string
-  modelId: number | string
+  modelId?: number | string
   modelSubsystemId: number | string
   deviceId: number | string
   quantity?: number

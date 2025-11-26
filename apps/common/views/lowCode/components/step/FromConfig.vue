@@ -10,60 +10,9 @@
       <Input v-model="selectedComponent.placeholder" class="property" />
     </template>
 
-    <template v-if="config?.isDefaultValue">
-      <div class="property-label">默认值</div>
-      <!-- <div class="property-group-child" v-if="config?.showDataType">
-        <Select
-          v-model="selectedComponent.props.dataType"
-          class="property"
-          @change="handleDataTypeChange"
-        >
-          <SelectOption value="custom" label="自定义" />
-          <SelectOption value="dataLinkage" label="数据联动" />
-        </Select>
-      </div> -->
-      <div v-if="selectedComponent.props.dataType === 'custom'">
-        <Input v-model="selectedComponent.defaultValue" class="property" />
-      </div>
-      <div v-if="selectedComponent.props.dataType === 'dictionary'">
-        <Cascader
-          class="property"
-          :model-value="selectedComponent.defaultValue"
-          style="width: 100%"
-          :show-all-levels="false"
-          :options="dictionaryInfoList"
-          @update:model-value="handleCascaderChange"
-        />
-
-        <!-- <Select v-model="selectedComponent.defaultValue" class="property">
-          <SelectOption
-            :value="item.value"
-            :label="item.label"
-            v-for="item in dictionaryInfoList"
-            :key="item.value"
-          />
-        </Select> -->
-      </div>
-    </template>
-
-    <template v-if="config?.isUnit">
-      <div class="property-label">单位</div>
-      <Input v-model="selectedComponent.unit" class="property" />
-    </template>
-
-    <template v-if="config?.isMultiple">
-      <div class="property-label">是否多选</div>
-      <Switch v-model="selectedComponent.multiple" class="property" />
-    </template>
-
-    <template v-if="config?.isStep">
-      <div class="property-label">小数位数</div>
-      <Input v-model="selectedComponent.decimalPlaces" class="property" />
-    </template>
-
     <template v-if="config?.isOptions">
       <div>
-        <div class="property-label">选项</div>
+        <div class="property-label">数据来源</div>
 
         <div class="property-group-child">
           <Select
@@ -114,6 +63,58 @@
           </div>
         </div>
       </div>
+    </template>
+
+    <template v-if="config?.isDefaultValue">
+      <div class="property-label">默认值</div>
+      <!-- <div class="property-group-child" v-if="config?.showDataType">
+        <Select
+          v-model="selectedComponent.props.dataType"
+          class="property"
+          @change="handleDataTypeChange"
+        >
+          <SelectOption value="custom" label="自定义" />
+          <SelectOption value="dataLinkage" label="数据联动" />
+        </Select>
+      </div> -->
+      <div v-if="selectedComponent.props.dataType === 'custom'">
+        <Input v-model="selectedComponent.defaultValue" class="property" />
+      </div>
+      <div v-if="selectedComponent.props.dataType === 'dictionary'">
+        <Cascader
+          class="property"
+          :model-value="selectedComponent.defaultValue"
+          style="width: 100%"
+          :show-all-levels="false"
+          :options="dictionaryInfoList"
+          @update:model-value="handleCascaderChange"
+          clearable
+        />
+
+        <!-- <Select v-model="selectedComponent.defaultValue" class="property">
+          <SelectOption
+            :value="item.value"
+            :label="item.label"
+            v-for="item in dictionaryInfoList"
+            :key="item.value"
+          />
+        </Select> -->
+      </div>
+    </template>
+
+    <template v-if="config?.isUnit">
+      <div class="property-label">单位</div>
+      <Input v-model="selectedComponent.unit" class="property" />
+    </template>
+
+    <template v-if="config?.isMultiple">
+      <div class="property-label">是否多选</div>
+      <Switch v-model="selectedComponent.multiple" class="property" />
+    </template>
+
+    <template v-if="config?.isStep">
+      <div class="property-label">小数位数</div>
+      <Input v-model="selectedComponent.decimalPlaces" class="property" />
     </template>
 
     <!-- 上传限制 -->
@@ -225,7 +226,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch, toRef } from 'vue'
+import { ref, toRef, watch } from 'vue'
 
 import {
   Cascader,
@@ -301,6 +302,11 @@ const {
 } = useDictionary(toRef(props, 'selectedComponent'))
 
 const handleCascaderChange = (value: any) => {
+  if (!value) {
+    props.selectedComponent.defaultValue = ''
+    return
+  }
+
   props.selectedComponent.defaultValue = value[value.length - 1]
 }
 
