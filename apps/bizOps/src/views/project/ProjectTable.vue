@@ -29,7 +29,6 @@
         min-width="150"
       />
       <vxe-column field="projectNumber" title="项目编号" min-width="150" />
-      <vxe-column field="projectCategory" title="项目类别" min-width="120" />
       <vxe-column field="customerName" title="客户名称" min-width="150" />
       <vxe-column field="fundingSource" title="资金来源" min-width="120" />
       <vxe-column field="projectLeaderId" title="项目负责人" min-width="120">
@@ -60,7 +59,7 @@
           {{ formatDateTime(row.createdAt) }}
         </template>
       </vxe-column>
-      <vxe-column title="操作" min-width="220" fixed="right">
+      <vxe-column title="操作" min-width="220">
         <template #default="{ row }">
           <Button
             type="success"
@@ -480,6 +479,10 @@ const handleConfirmApprovalInfo = async () => {
   border-top-left-radius: 8px;
   border-top-right-radius: 8px;
   margin-top: 8px;
+}
+
+:deep(.vxe-table--body-wrapper) {
+  scrollbar-width: thin !important;
 }
 
 .pagination-container {

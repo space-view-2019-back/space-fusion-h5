@@ -146,6 +146,19 @@
               >
                 <div class="form-item-header">
                   <button
+                    class="form-item-open"
+                    @click="togglePrint(index)"
+                    v-if="component.type != 'subTable'"
+                  >
+                    <svg-icon icon-class="open" v-if="component.print" />
+                    <svg-icon
+                      icon-class="close2"
+                      v-else="component.print"
+                      class="close"
+                    />
+                  </button>
+
+                  <button
                     class="form-item-delete"
                     @click.stop="removeComponent(index)"
                   >
@@ -193,6 +206,14 @@
                       component.props?.isLimit ? component.props.limit : ''
                     "
                   />
+
+                  <!-- 单选字典组件回显默认值用 -->
+                  <div
+                    v-if="isRadioDictionary(component)"
+                    class="radio-dictionary-default-value"
+                  >
+                    {{ component.defaultValue }}
+                  </div>
 
                   <!-- 时间段兼容哦 & 支持时长展示 -->
                   <div v-if="isDateRange(component) && isMobile">
@@ -382,6 +403,7 @@ import {
   UploadImageConfig,
   UserSelectSearchConfig,
 } from '../../config'
+import { ComponentTypeMapping } from '../../config/index'
 import { useFormDesign } from '../../hooks/formDesign'
 import type { ComponentConfig, LayoutComponentConfig } from '../../types'
 import CustomTable from '../CustomTable.vue'
@@ -411,6 +433,7 @@ const {
   PhoneIcon,
   SubTableIcon,
   TitleIcon,
+  BlankFillIcon,
 } = Icons
 
 // 组件配置映射
@@ -472,6 +495,11 @@ const selectSubTableItem = (component: FormComponent, id: string = '') => {
 }
 
 const getClass = (component: FormComponent) => {
+  // 文本域
+  if (component.type == 'input' && component.props.type == 'textarea') {
+    return 'w-full'
+  }
+
   if (component.componentType === '2') {
     if (component.type === 'title') {
       return 'w-full'
@@ -504,7 +532,7 @@ const generateRandomValue = () => {
 const basicComponents: ComponentConfig[] = [
   {
     type: 'input',
-    label: '单行输入',
+    label: '输入框',
     icon: InputIcon,
     defaultValue: '',
     print: true,
@@ -513,7 +541,7 @@ const basicComponents: ComponentConfig[] = [
   },
   {
     type: 'input',
-    label: '多行输入',
+    label: '文本域',
     icon: TextareaIcon,
     defaultValue: '',
     print: true,
@@ -545,6 +573,7 @@ const basicComponents: ComponentConfig[] = [
     icon: SelectIcon,
     defaultValue: '',
     print: true,
+    useDictionary: {},
     defaultProps: {
       showSelectInput: true,
       placeholder: '请选择',
@@ -615,6 +644,7 @@ const basicComponents: ComponentConfig[] = [
     icon: UserSelectIcon,
     defaultValue: '',
     print: true,
+    multiple: true,
     defaultProps: {
       showSelectInput: true,
       userDialogTitle: '',
@@ -729,6 +759,19 @@ const enhanceComponents: ComponentConfig[] = [
     },
     componentType: '3',
   },
+  // 模板 Table
+  {
+    type: 'subTable',
+    label: '模板表格',
+    icon: SubTableIcon,
+    defaultValue: '',
+    print: false,
+    defaultProps: {
+      type: 'templateTable',
+      dataType: 'custom',
+    },
+    componentType: '3',
+  },
 ]
 
 const isDateRange = (component: FormComponent) => {
@@ -775,6 +818,17 @@ const handleComponentDragStart = (
     console.log('🚀 拖拽数据已设置')
   } else {
     console.error('❌ dataTransfer 不可用')
+  }
+}
+
+//
+const isRadioDictionary = (component: any) => {
+  // 单选
+  if (
+    component.controlType == ComponentTypeMapping.radio &&
+    component.props?.dataType == 'dictionary'
+  ) {
+    return true
   }
 }
 
@@ -843,6 +897,12 @@ const handleCanvasDrop = (event: DragEvent, forceToEnd = false) => {
   isDragging.value = false // 重置拖拽状态
 
   if (draggedComponent.value) {
+    // 填空题只能在子表单中使用
+    if (draggedComponent.value.type === 'blankFill') {
+      ElMessage.warning('填空题只能在子表格中使用')
+      return
+    }
+
     const newComponent: FormComponent = {
       id: generateId(),
       type: draggedComponent.value.type as FrontendControlType,
@@ -882,6 +942,8 @@ const handleCanvasDrop = (event: DragEvent, forceToEnd = false) => {
     draggedComponent.value = null
     dragState.dragIndex = -1
     dragState.overIndex = -1
+
+    console.log('🚀 添加新组件:', newComponent)
 
     console.log(
       `🎯 新组件已添加到位置 ${insertIndex}，当前共 ${formComponents.value.length} 个组件`
@@ -979,7 +1041,7 @@ const onDrop = (e: DragEvent, dropIndex: number) => {
         type: draggedComponent.value.type as FrontendControlType,
         label: draggedComponent.value.label,
         field: `field_${formComponents.value.length + 1}`,
-      placeholder: `${draggedComponent.value.type == 'input' ? '请输入' : '请选择'}${draggedComponent.value.label}`,
+        placeholder: `${draggedComponent.value.type == 'input' ? '请输入' : '请选择'}${draggedComponent.value.label}`,
         required: draggedComponent.value.type != 'title',
         props: { ...cloneDeep(draggedComponent.value.defaultProps) },
         print: draggedComponent.value.print,
@@ -1077,6 +1139,10 @@ const handleTailDrop = (event: DragEvent) => {
     dragState.dragIndex = -1
     dragState.overIndex = -1
   }
+}
+
+const togglePrint = (index: number) => {
+  formComponents.value[index].print = !formComponents.value[index].print
 }
 
 const currentConfig = ref<any>()
@@ -1655,6 +1721,10 @@ defineExpose({
     .form-item-delete {
       opacity: 1;
     }
+
+    .form-item-open {
+      opacity: 1;
+    }
   }
 
   &.form-item-selected {
@@ -1707,6 +1777,12 @@ defineExpose({
       white-space: nowrap;
       z-index: 10;
     }
+  }
+
+  .radio-dictionary-default-value {
+    display: flex;
+    justify-content: flex-end;
+    color: var(--text-placeholder);
   }
 }
 
@@ -1769,6 +1845,25 @@ defineExpose({
 
   &:hover {
     color: var(--error-color);
+  }
+}
+
+.form-item-open {
+  opacity: 1;
+  color: var(--icon-regular);
+  background: none;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  margin-right: 8px;
+
+  .close {
+    color: var(--text-placeholder);
+    fill: var(--text-placeholder);
+  }
+
+  &:hover {
+    color: var(--text-placeholder);
   }
 }
 

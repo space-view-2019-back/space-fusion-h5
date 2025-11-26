@@ -425,6 +425,18 @@ export function transformProcessPlanToFrontend(processPlan: ProcessPlan): {
       y = startY + row * verticalGap
     }
 
+    // 根据 approvalStatus 判断节点是否完成
+    // approvalStatus: 0=未完成，1=已完成
+    // 开始节点默认完成，流程节点根据 approvalStatus 判断，结束节点默认未完成
+    let completed = false
+    if (nodeType === 'start') {
+      completed = true // 开始节点默认完成
+    } else if (nodeType === 'process') {
+      completed = backendNode.approvalStatus === 1 // 流程节点根据审批状态判断
+    } else if (nodeType === 'end') {
+      completed = false // 结束节点默认未完成
+    }
+
     // 创建前端节点对象并添加到节点数组
     nodes.push({
       onlyId: frontendId, // 前端节点ID
@@ -437,7 +449,7 @@ export function transformProcessPlanToFrontend(processPlan: ProcessPlan): {
           : undefined, // 开始和结束节点不显示副标题
       x, // 节点X坐标
       y, // 节点Y坐标
-      completed: nodeType === 'start' || nodeType === 'process', // 节点完成状态（开始和流程节点默认已完成）
+      completed, // 节点完成状态：根据 approvalStatus 判断
       formCount:
         nodeType === 'process' ? backendNode.processPlanNodeJoinList.length : 0, // 流程节点关联的表单数量
       sequence: backendNode.sequence, // 保留序号，用于排序和显示

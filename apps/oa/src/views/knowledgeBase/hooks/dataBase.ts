@@ -12,6 +12,7 @@ export const useDataBase = () => {
     collaboratorIdList: [],
     viewerIdList: [],
     remark: '',
+    viewType: '0',
   })
 
   const rules: any = {
@@ -54,6 +55,7 @@ export const useDataBase = () => {
       viewerIdList: [],
       remark: '',
       id: undefined,
+      viewType: '0',
     }
   }
   return {

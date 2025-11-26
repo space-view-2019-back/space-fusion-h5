@@ -7,6 +7,7 @@
         small: size === 'small',
         inputFull: inputFull,
         inputFullWidth: inputFullWidth,
+        disabled: disabled,
       },
       className,
     ]"
@@ -32,7 +33,11 @@
       class="placeholder-text inline-block w-full"
       :class="{ small: size == 'small' }"
     >
-      请选择{{ userDialogTitle }}
+      {{
+        userDialogTitle && userDialogTitle.includes('请选择')
+          ? userDialogTitle
+          : '请选择' + userDialogTitle
+      }}
     </span>
 
     <div class="cancel-icon" @click.stop="clearLeader" v-if="!disabled">
@@ -88,7 +93,7 @@ const props = withDefaults(
   {
     modelValue: '',
     options: () => [],
-    userDialogTitle: '请选择',
+    userDialogTitle: '',
     leftBorderRadius: true,
     size: 'default',
     inputFull: false,
@@ -267,6 +272,9 @@ watch(
 
   &.inputFull {
     width: 100%;
+  }
+
+  &.disabled {
     background-color: var(--bg-page) !important;
   }
 

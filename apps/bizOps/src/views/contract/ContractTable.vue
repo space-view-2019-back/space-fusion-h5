@@ -4,266 +4,333 @@
       <template #expand_content="{ row }">
         <div class="expand-content">
           <div class="expand-header">
-            <h4>合同节点详情</h4>
-            <Button
-              type="success"
-              plain
-              size="small"
-              @click="handleAddNode(row)"
-            >
-              添加节点
-            </Button>
+            <h4>合同标的及节点详情</h4>
           </div>
-          <div class="nodes-table-container">
-            <vxe-table
-              v-if="row.contractNodes && row.contractNodes.length > 0"
-              :data="row.contractNodes"
-              border="full"
-              :column-config="{ resizable: true }"
-              :row-config="{ isHover: true }"
-              align="center"
-              size="small"
-              :row-class-name="getNodeRowClassName"
+          <div class="subjects-container">
+            <div
+              v-if="!row.subjectList || row.subjectList.length === 0"
+              class="no-subjects"
             >
-              <vxe-column field="nodeName" title="节点名称" min-width="220">
-                <template #default="{ row: node }">
-                  {{ node.nodeName }}
-                  <span
-                    v-if="node.nodeStatus === 'INCOMPLETE'"
-                    class="overdue-tag"
-                  >
-                    (已逾期)
+              <span>暂无合同标的信息</span>
+            </div>
+            <div
+              v-else
+              v-for="(subject, subjectIndex) in row.subjectList"
+              :key="subject.id || subjectIndex"
+              class="subject-item"
+            >
+              <div class="subject-info">
+                <h5 class="subject-title">
+                  合同标的 {{ subjectIndex + 1 }}
+                  <span class="subject-desc" v-if="subject.subjectContent">
+                    - {{ subject.subjectContent }}
                   </span>
-                </template>
-              </vxe-column>
-              <vxe-column
-                field="plannedDate"
-                title="计划时间"
-                min-width="120"
-                sortable
-              />
-              <vxe-column
-                field="nodeAmountIncludingTax"
-                title="节点含税金额（万）"
-                min-width="120"
-                sortable
-              >
-                <template #default="{ row: node }">
-                  <span class="amount">
-                    {{ node.nodeAmountIncludingTax }}
-                  </span>
-                </template>
-              </vxe-column>
-              <vxe-column
-                field="actualCompletionDate"
-                title="实际完成日期"
-                min-width="120"
-                sortable
-              />
-              <vxe-column
-                field="invoiceTotal"
-                title="发票金额（万）"
-                min-width="120"
-                sortable
-                v-if="row.contractNature === ContractNatureEnum.RECEIVABLE"
-              >
-                <template #default="{ row: node }">
-                  <span class="amount">
-                    {{ node.invoiceTotal }}
-                  </span>
-                </template>
-              </vxe-column>
-              <vxe-column
-                field="completeNodeInvoice"
-                :title="
-                  row.contractNature === ContractNatureEnum.RECEIVABLE
-                    ? '开具足额发票'
-                    : '收到足额发票'
-                "
-                min-width="120"
-              >
-                <template #default="{ row: node }">
-                  <Tag
-                    :type="node.completeNodeInvoice ? 'success' : 'danger'"
-                    size="small"
-                  >
-                    {{ node.completeNodeInvoice ? '是' : '否' }}
-                  </Tag>
-                </template>
-              </vxe-column>
-              <vxe-column title="收支信息" min-width="260">
-                <template #header>
-                  <div class="flex flex-col gap-4">
-                    <div>收支信息</div>
-                    <div class="flex">
-                      <div class="w-[120px]">时间</div>
-                      <div class="flex-1">金额（万）</div>
-                    </div>
+                </h5>
+                <div class="subject-details">
+                  <div class="detail-item">
+                    <span class="label">项目名称：</span>
+                    <span class="value">{{ subject.projectName || '-' }}</span>
                   </div>
-                </template>
-                <template #default="{ row: node }">
-                  <div
-                    v-if="!node.paymentInfos || node.paymentInfos.length === 0"
-                  >
-                    <span>暂无收支信息</span>
+                  <div class="detail-item">
+                    <span class="label">含税单价：</span>
+                    <span class="value">{{ subject.taxAmount || 0 }} 万</span>
                   </div>
-                  <vxe-table
-                    v-else
-                    :data="node.paymentInfos || []"
-                    border="inner"
-                    align="center"
+                  <div class="detail-item">
+                    <span class="label">税率：</span>
+                    <span class="value">{{ subject.taxRate || 0 }}%</span>
+                  </div>
+                  <div class="detail-item" v-if="subject.quantity">
+                    <span class="label">数量：</span>
+                    <span class="value">{{ subject.quantity }}</span>
+                  </div>
+                </div>
+              </div>
+              <div class="nodes-table-container">
+                <div class="nodes-header">
+                  <h5>合同节点</h5>
+                  <Button
+                    type="success"
+                    plain
                     size="small"
-                    :show-header="false"
+                    @click="handleAddNode(row, subject)"
                   >
-                    <vxe-column field="date" title="时间" width="120" />
-                    <vxe-column
-                      field="amount"
-                      title="金额（万）"
-                      min-width="160"
-                    />
-                  </vxe-table>
-                </template>
-              </vxe-column>
-              <vxe-column
-                field="validNodeAmountIncludingTax"
-                title="收入总额"
-                min-width="120"
-                sortable
-                v-if="row.contractNature === ContractNatureEnum.RECEIVABLE"
-              >
-                <template #default="{ row: node }">
-                  <span class="amount">
-                    {{ node.validNodeAmountIncludingTax }}
-                  </span>
-                </template>
-              </vxe-column>
+                    添加节点
+                  </Button>
+                </div>
+                <vxe-table
+                  v-if="
+                    subject.subjectNodeList &&
+                    subject.subjectNodeList.length > 0
+                  "
+                  :data="subject.subjectNodeList"
+                  border="full"
+                  :column-config="{ resizable: true }"
+                  :row-config="{ isHover: true }"
+                  align="center"
+                  size="small"
+                  :row-class-name="getNodeRowClassName"
+                >
+                  <vxe-column field="nodeName" title="节点名称" min-width="220">
+                    <template #default="{ row: node }">
+                      {{ node.nodeName }}
+                      <span
+                        v-if="node.nodeStatus === 'INCOMPLETE'"
+                        class="overdue-tag"
+                      >
+                        (已逾期)
+                      </span>
+                    </template>
+                  </vxe-column>
+                  <vxe-column
+                    field="plannedDate"
+                    title="计划时间"
+                    min-width="120"
+                    sortable
+                  />
+                  <vxe-column
+                    field="taxNodeAmount"
+                    title="节点含税金额（万）"
+                    min-width="120"
+                    sortable
+                  >
+                    <template #default="{ row: node }">
+                      <span class="amount">
+                        {{ node.taxNodeAmount }}
+                      </span>
+                    </template>
+                  </vxe-column>
+                  <vxe-column
+                    field="actualCompletionDate"
+                    title="实际完成日期"
+                    min-width="120"
+                    sortable
+                  />
+                  <vxe-column
+                    field="invoiceTotal"
+                    title="发票金额（万）"
+                    min-width="120"
+                    sortable
+                    v-if="row.contractNature === ContractNatureEnum.RECEIVABLE"
+                  >
+                    <template #default="{ row: node }">
+                      <span class="amount">
+                        {{ node.invoiceTotal }}
+                      </span>
+                    </template>
+                  </vxe-column>
+                  <vxe-column
+                    field="completeNodeInvoice"
+                    :title="
+                      row.contractNature === ContractNatureEnum.RECEIVABLE
+                        ? '开具足额发票'
+                        : '收到足额发票'
+                    "
+                    min-width="120"
+                  >
+                    <template #default="{ row: node }">
+                      <Tag
+                        :type="node.completeNodeInvoice ? 'success' : 'danger'"
+                        size="small"
+                      >
+                        {{ node.completeNodeInvoice ? '是' : '否' }}
+                      </Tag>
+                    </template>
+                  </vxe-column>
+                  <vxe-column title="收支信息" min-width="260">
+                    <template #header>
+                      <div class="flex flex-col gap-4">
+                        <div>收支信息</div>
+                        <div class="flex">
+                          <div class="w-[120px]">时间</div>
+                          <div class="flex-1">金额（万）</div>
+                        </div>
+                      </div>
+                    </template>
+                    <template #default="{ row: node }">
+                      <div
+                        v-if="
+                          !node.paymentInfos || node.paymentInfos.length === 0
+                        "
+                      >
+                        <span>暂无收支信息</span>
+                      </div>
+                      <vxe-table
+                        v-else
+                        :data="node.paymentInfos || []"
+                        border="inner"
+                        align="center"
+                        size="small"
+                        :show-header="false"
+                      >
+                        <vxe-column field="date" title="时间" width="120" />
+                        <vxe-column
+                          field="amount"
+                          title="金额（万）"
+                          min-width="160"
+                        />
+                      </vxe-table>
+                    </template>
+                  </vxe-column>
+                  <vxe-column
+                    field="validNodeAmountIncludingTax"
+                    title="收入总额"
+                    min-width="120"
+                    sortable
+                    v-if="row.contractNature === ContractNatureEnum.RECEIVABLE"
+                  >
+                    <template #default="{ row: node }">
+                      <span class="amount">
+                        {{ node.validNodeAmountIncludingTax }}
+                      </span>
+                    </template>
+                  </vxe-column>
 
-              <vxe-column
-                field="createdAt"
-                title="创建时间"
-                min-width="150"
-                sortable
-              >
-                <template #default="{ row: node }">
-                  {{ formatDateTime(node.createdAt) }}
-                </template>
-              </vxe-column>
-              <vxe-column
-                field="updatedAt"
-                title="更新时间"
-                min-width="150"
-                sortable
-              >
-                <template #default="{ row: node }">
-                  {{ formatDateTime(node.updatedAt) }}
-                </template>
-              </vxe-column>
-              <vxe-column field="nodeStatus" title="节点状态" width="120">
-                <template #default="{ row: node }">
-                  <Tag :type="getNodeStatusType(node.nodeStatus)" size="small">
-                    {{ getNodeStatusName(node.nodeStatus) }}
-                  </Tag>
-                </template>
-              </vxe-column>
-              <vxe-column title="操作" min-width="150" fixed="right">
-                <template #default="{ row: node }">
-                  <div class="node-actions">
-                    <Button
-                      v-if="
-                        row.contractNature === ContractNatureEnum.RECEIVABLE
-                      "
-                      type="primary"
-                      link
-                      size="small"
-                      @click="
-                        openDingProcessDialog(node, row, '发票开具申请单')
-                      "
-                    >
-                      <span>发票开具申请单</span>
-                      <span v-if="node.dingCountMap?.['发票开具申请单']">
-                        ({{ node.dingCountMap?.['发票开具申请单'] }})
-                      </span>
-                    </Button>
-                    <Button
-                      v-else-if="
-                        row.contractNature === ContractNatureEnum.EXPENDITURE
-                      "
-                      type="success"
-                      link
-                      size="small"
-                      @click="
-                        openDingProcessDialog(node, row, '合同经费拨款请示')
-                      "
-                    >
-                      <span>合同拨款请示</span>
-                      <span v-if="node.dingCountMap?.['合同经费拨款请示']">
-                        ({{ node.dingCountMap?.['合同经费拨款请示'] }})
-                      </span>
-                    </Button>
-                    <!-- 通过row里边的某个状态变化 -->
-                    <Button
-                      type="primary"
-                      link
-                      size="small"
-                      @click="openFundsResultDialog(node, row)"
-                      v-if="node.dingCountMap?.['合同经费拨款请示']"
-                    >
-                      拨款结果填写
-                    </Button>
-                    <Button
-                      type="primary"
-                      link
-                      size="small"
-                      @click="openDingProcessDialog(node, row, '到款通知单')"
-                      v-if="
-                        row.contractNature === ContractNatureEnum.RECEIVABLE
-                      "
-                    >
-                      <span>到款通知单</span>
-                      <span v-if="node.dingCountMap?.['到款通知单']">
-                        ({{ node.dingCountMap?.['到款通知单'] }})
-                      </span>
-                    </Button>
-                    <Button
-                      type="primary"
-                      link
-                      size="small"
-                      @click="handleCompleteNodeInvoice(row, node)"
-                      v-if="
-                        row.contractNature === ContractNatureEnum.EXPENDITURE
-                      "
-                    >
-                      {{ node.completeNodeInvoice ? '未' : '已' }}收到足额发票
-                    </Button>
-                    <Button
-                      type="primary"
-                      link
-                      size="small"
-                      @click="handleEditNode(row, node)"
-                    >
-                      编辑
-                    </Button>
-                    <Button
-                      type="danger"
-                      link
-                      size="small"
-                      @click="handleDeleteNode(row, node)"
-                    >
-                      删除
-                    </Button>
-                  </div>
-                </template>
-              </vxe-column>
-            </vxe-table>
-            <div v-else class="no-nodes">
-              <span>暂无合同节点信息</span>
+                  <vxe-column
+                    field="updatedAt"
+                    title="更新时间"
+                    min-width="150"
+                    sortable
+                  />
+                  <vxe-column title="节点确认人" width="110" sortable>
+                    <template #default="{ row: node }">
+                      <Tag type="primary" effect="plain">
+                        {{ getHandlerName(node.confirmUserId) }}
+                      </Tag>
+                    </template>
+                  </vxe-column>
+                  <vxe-column field="nodeStatus" title="节点状态" width="120">
+                    <template #default="{ row: node }">
+                      <Tag
+                        :type="getNodeStatusType(node.nodeStatus)"
+                        size="small"
+                      >
+                        {{ getNodeStatusName(node.nodeStatus) }}
+                      </Tag>
+                    </template>
+                  </vxe-column>
+                  <vxe-column title="操作" min-width="150" fixed="right">
+                    <template #default="{ row: node }">
+                      <div class="node-actions">
+                        <Button
+                          v-if="
+                            row.contractNature === ContractNatureEnum.RECEIVABLE
+                          "
+                          type="primary"
+                          link
+                          size="small"
+                          @click="
+                            openDingProcessDialog(node, row, '发票开具申请单')
+                          "
+                        >
+                          <span>发票开具申请单</span>
+                          <span v-if="node.dingCountMap?.['发票开具申请单']">
+                            ({{ node.dingCountMap?.['发票开具申请单'] }})
+                          </span>
+                        </Button>
+                        <Button
+                          v-else-if="
+                            row.contractNature ===
+                            ContractNatureEnum.EXPENDITURE
+                          "
+                          type="success"
+                          link
+                          size="small"
+                          @click="
+                            openDingProcessDialog(node, row, '合同经费拨款请示')
+                          "
+                        >
+                          <span>合同拨款请示</span>
+                          <span v-if="node.dingCountMap?.['合同经费拨款请示']">
+                            ({{ node.dingCountMap?.['合同经费拨款请示'] }})
+                          </span>
+                        </Button>
+                        <!-- 通过row里边的某个状态变化 -->
+                        <Button
+                          type="primary"
+                          link
+                          size="small"
+                          @click="openFundsResultDialog(node, row)"
+                          v-if="node.dingCountMap?.['合同经费拨款请示']"
+                        >
+                          拨款结果填写
+                        </Button>
+                        <Button
+                          type="primary"
+                          link
+                          size="small"
+                          @click="
+                            openDingProcessDialog(node, row, '到款通知单')
+                          "
+                          v-if="
+                            row.contractNature === ContractNatureEnum.RECEIVABLE
+                          "
+                        >
+                          <span>到款通知单</span>
+                          <span v-if="node.dingCountMap?.['到款通知单']">
+                            ({{ node.dingCountMap?.['到款通知单'] }})
+                          </span>
+                        </Button>
+                        <Button
+                          type="primary"
+                          link
+                          size="small"
+                          @click="handleCompleteNodeInvoice(row, node)"
+                          v-if="
+                            row.contractNature ===
+                            ContractNatureEnum.EXPENDITURE
+                          "
+                        >
+                          {{
+                            node.completeNodeInvoice ? '未' : '已'
+                          }}收到足额发票
+                        </Button>
+                        <Button
+                          type="primary"
+                          link
+                          size="small"
+                          @click="handleEditNode(row, node, subject)"
+                        >
+                          编辑
+                        </Button>
+                        <Button
+                          type="danger"
+                          link
+                          size="small"
+                          @click="handleDeleteNode(row, node, subject)"
+                        >
+                          删除
+                        </Button>
+                      </div>
+                    </template>
+                  </vxe-column>
+                </vxe-table>
+                <div v-else class="no-nodes">
+                  <span>该合同标的暂无节点信息</span>
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </template>
       <template #totalAmountIncludingTax="{ row }">
         <span class="amount">
-          {{ row.totalAmountIncludingTax }}
+          {{ row.taxTotalAmount || row.totalAmountIncludingTax || 0 }}
+        </span>
+      </template>
+
+      <template #taxRates="{ row }">
+        <span>
+          {{
+            row.taxRates && Array.isArray(row.taxRates)
+              ? row.taxRates.map((r: number) => `${r}%`).join('; ')
+              : row.taxRate || '-'
+          }}
+        </span>
+      </template>
+
+      <template #projectNames="{ row }">
+        <span>
+          {{ (row.projectNames && row.projectNames.join('; ')) || '-' }}
         </span>
       </template>
 
@@ -294,14 +361,14 @@
       </template>
 
       <template #action="{ row }">
-        <!-- <Button
+        <Button
           type="primary"
           link
           @click="handleEdit(row)"
           :loading="row.editLoading"
         >
           编辑
-        </Button> -->
+        </Button>
         <Button
           type="danger"
           link
@@ -332,6 +399,7 @@
     :projectId="projectId"
     @success="handleNodeSuccess"
     :contract-id="currentContractId"
+    :current-subject-id="currentSubjectId"
   />
 
   <!-- 拨款结果填写弹窗 -->
@@ -383,6 +451,7 @@ const nodeDialogVisible = ref(false)
 const nodeDialogMode = ref<'create' | 'edit'>('create')
 const currentContractId = ref<string>('')
 const currentNodeData = ref<ContractNode>()
+const currentSubjectId = ref<string>('') // 当前操作的标的ID
 
 const systemNode = ref(false)
 const projectId = ref('')
@@ -420,7 +489,12 @@ const refreshContractDetails = async () => {
   if (status) {
     tableData.value.forEach((item: ContractListItem) => {
       if (item.id === contractId) {
-        Object.assign(item, info)
+        // 合并新数据，保留原有结构
+        Object.assign(item, {
+          ...info,
+          // 确保 subjectList 存在
+          subjectList: info.subjectList || item.subjectList || [],
+        })
       }
     })
   }
@@ -477,13 +551,6 @@ const handleEdit = async (row: ContractListItem) => {
 const loadContractDetail = async (id: string) => {
   try {
     const { status, info } = await getContractDetailApi(id)
-    if (info.systemNode) {
-      info.projectName = JSON.parse(info.projectName as string).map(
-        (item: any) => item.value
-      )
-    } else {
-      info.projectName = JSON.parse(info.projectName as string)
-    }
     if (status) {
       return info
     }
@@ -557,14 +624,6 @@ const getContractNatureType = (
 }
 
 /**
- * 格式化日期时间
- */
-const formatDateTime = (dateTime: string) => {
-  if (!dateTime) return ''
-  return new Date(dateTime).toLocaleString('zh-CN')
-}
-
-/**
  * 获取节点状态标签类型
  */
 const getNodeStatusType = (
@@ -615,13 +674,24 @@ const getNodeRowClassName = ({ row }: { row: ContractNode }) => {
 /**
  * 添加节点
  */
-const handleAddNode = (row: ContractListItem) => {
+const handleAddNode = (row: ContractListItem, subject?: any) => {
   currentContractId.value = row.id
   currentNodeData.value = undefined
   nodeDialogMode.value = 'create'
   nodeDialogVisible.value = true
   systemNode.value = row.systemNode || false
-  projectId.value = row.projectId
+  // 如果提供了标的，使用标的的项目ID；否则使用第一个标的或合同的项目ID
+  if (subject) {
+    projectId.value = (subject as any).projectId || ''
+    currentSubjectId.value = (subject as any).id || ''
+  } else if (row.subjectList && row.subjectList.length > 0) {
+    const firstSubject = row.subjectList[0] as any
+    projectId.value = firstSubject.projectId || ''
+    currentSubjectId.value = firstSubject.id || ''
+  } else {
+    projectId.value = row.projectId || ''
+    currentSubjectId.value = ''
+  }
 }
 
 /**
@@ -660,13 +730,25 @@ const handleCompleteNodeInvoice = async (
 /**
  * 编辑节点
  */
-const handleEditNode = async (row: ContractListItem, node: ContractNode) => {
+const handleEditNode = async (
+  row: ContractListItem,
+  node: ContractNode,
+  subject?: any
+) => {
   currentContractId.value = row.id
-  currentNodeData.value = node
+  // 映射字段：将 taxNodeAmount 映射到 nodeAmountIncludingTax（兼容对话框）
+  const nodeData = {
+    ...node,
+    nodeAmountIncludingTax:
+      node.taxNodeAmount || node.nodeAmountIncludingTax || 0,
+  }
+  currentNodeData.value = nodeData as ContractNode
+  currentSubjectId.value = (subject as any)?.id || ''
   nodeDialogMode.value = 'edit'
   nodeDialogVisible.value = true
   systemNode.value = row.systemNode || false
-  projectId.value = row.projectId
+  // 使用标的的项目ID，如果没有则使用合同的项目ID
+  projectId.value = (subject as any)?.projectId || row.projectId || ''
 }
 
 /**
@@ -681,15 +763,30 @@ const openFundsResultDialog = (node: ContractNode, row: ContractListItem) => {
 /**
  * 删除节点
  */
-const handleDeleteNode = async (row: ContractListItem, node: ContractNode) => {
+const handleDeleteNode = async (
+  row: ContractListItem,
+  node: ContractNode,
+  subject?: any
+) => {
   if (!node.id) {
     ElMessage.error('节点ID不能为空')
     return
   }
-  // 至少保留一个节点
-  if (row.contractNodes?.length === 1) {
-    ElMessage.error('至少保留一个节点')
+  // 检查该标的下是否至少保留一个节点
+  if (subject?.subjectNodeList?.length === 1) {
+    ElMessage.error('该合同标的至少保留一个节点')
     return
+  }
+  // 如果没有标的信息，检查所有标的的节点总数
+  if (!subject && row.subjectList) {
+    const totalNodes = row.subjectList.reduce(
+      (sum, s) => sum + (s.subjectNodeList?.length || 0),
+      0
+    )
+    if (totalNodes === 1) {
+      ElMessage.error('至少保留一个节点')
+      return
+    }
   }
   try {
     await ElMessageBox.confirm(
@@ -702,6 +799,7 @@ const handleDeleteNode = async (row: ContractListItem, node: ContractNode) => {
       }
     )
     currentContractId.value = row.id
+    currentSubjectId.value = (subject as any)?.id || ''
 
     const { status } = await deleteContractNodeApi(node.id)
     if (status) {
@@ -735,7 +833,7 @@ const handleFundsResultSuccess = async () => {
  */
 const gridOptions = computed<VxeGridProps>(() => ({
   border: 'inner',
-  showOverflow: true,
+  showOverflow: false,
   showHeaderOverflow: false,
   height: '100%',
   data: tableData.value,
@@ -754,23 +852,29 @@ const gridOptions = computed<VxeGridProps>(() => ({
       fixed: 'left',
       slots: { content: 'expand_content' },
     },
-    { type: 'seq', width: 70, fixed: 'left', title: '序号' },
-    { field: 'projectName', title: '项目名称', minWidth: 200 },
+    { type: 'seq', width: 70, title: '序号' },
+    {
+      field: 'projectNames',
+      title: '项目名称',
+      minWidth: 200,
+      slots: { default: 'projectNames' },
+    },
     { field: 'contractName', title: '合同名称', minWidth: 200 },
     { field: 'contractNumber', title: '合同编号', minWidth: 150 },
     { field: 'counterpartyUnit', title: '对方单位', minWidth: 150 },
     {
-      field: 'totalAmountIncludingTax',
+      field: 'taxTotalAmount',
       title: '总含税金额(万)',
       minWidth: 130,
       slots: { default: 'totalAmountIncludingTax' },
     },
     {
-      field: 'taxRate',
+      field: 'taxRates',
       title: '税率',
       minWidth: 110,
+      slots: { default: 'taxRates' },
     },
-    { field: 'contractSubject', title: '合同标的', minWidth: 150 },
+
     {
       field: 'contractNature',
       title: '合同性质',
@@ -787,7 +891,7 @@ const gridOptions = computed<VxeGridProps>(() => ({
     { field: 'procurementMethod', title: '采购方式', minWidth: 120 },
     {
       field: 'accumulatedAmount',
-      title: '合同累计金额',
+      title: '合同累计收/付金额',
       minWidth: 120,
       slots: { default: 'accumulatedAmount' },
     },
@@ -807,7 +911,6 @@ const gridOptions = computed<VxeGridProps>(() => ({
     {
       title: '操作',
       minWidth: 190,
-      fixed: 'right',
       slots: { default: 'action' },
     },
   ],
@@ -821,6 +924,10 @@ const gridOptions = computed<VxeGridProps>(() => ({
   margin-top: 8px;
   border-top-left-radius: 8px;
   border-top-right-radius: 8px;
+}
+
+:deep(.vxe-table--body-wrapper) {
+  scrollbar-width: thin !important;
 }
 
 .pagination-container {
@@ -844,7 +951,7 @@ const gridOptions = computed<VxeGridProps>(() => ({
   margin: 8px 16px;
 
   .expand-header {
-    margin-bottom: 8px;
+    margin-bottom: 16px;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -857,7 +964,86 @@ const gridOptions = computed<VxeGridProps>(() => ({
     }
   }
 
+  .subjects-container {
+    .subject-item {
+      margin-bottom: 8px;
+      padding: 8px 16px;
+      background-color: var(--fill-blank);
+      border-radius: 8px;
+      border: 1px solid var(--form-border);
+
+      &:last-child {
+        margin-bottom: 0;
+      }
+
+      .subject-info {
+        margin-bottom: 16px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid var(--form-border);
+
+        .subject-title {
+          margin: 0 0 12px 0;
+          font-size: 14px;
+          font-weight: 600;
+          color: var(--primary-color);
+
+          .subject-desc {
+            color: var(--text-primary);
+            font-weight: 400;
+          }
+        }
+
+        .subject-details {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 16px;
+
+          .detail-item {
+            display: flex;
+            align-items: center;
+            font-size: 13px;
+
+            .label {
+              margin-right: 4px;
+            }
+
+            .value {
+              color: var(--text-primary);
+              font-weight: 500;
+            }
+          }
+        }
+      }
+    }
+
+    .no-subjects {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 32px;
+      color: var(--text-placeholder);
+      font-size: 14px;
+      background-color: var(--fill-blank);
+      border-radius: 8px;
+      border: 1px solid var(--fill-light);
+    }
+  }
+
   .nodes-table-container {
+    .nodes-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+
+      h5 {
+        margin: 0;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+    }
+
     .node-name {
       font-weight: 500;
       color: var(--text-primary);

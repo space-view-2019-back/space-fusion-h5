@@ -1,7 +1,10 @@
 <template>
   <div class="process-flow-container">
     <!-- 左侧工具栏 -->
-    <Toolbar :processPlanDefinition="processPlanDefinition" />
+    <Toolbar
+      :processPlanDefinition="processPlanDefinition"
+      v-if="showType === 'process'"
+    />
 
     <!-- 主画布区域 -->
     <div
@@ -41,6 +44,7 @@
           :show-actions="hoveredNodeId === node.onlyId"
           :is-disabled="!canNodeBeCompleted(node)"
           :is-sequential-mode="isSequentialMode"
+          :show-type="showType"
           @mousedown="handleNodeMouseDown($event, node)"
           @click="handleNodeClick(node)"
           @mouseenter="hoveredNodeId = node.onlyId"
@@ -96,7 +100,7 @@
     </div>
 
     <!-- 全局工具栏 -->
-    <div class="global-toolbar">
+    <div class="global-toolbar" v-if="showType === 'process'">
       <button
         @click="handleAutoArrange"
         class="toolbar-btn arrange-btn"
@@ -181,85 +185,23 @@
       </button>
     </div>
 
-    <!-- 属性面板 -->
-    <div v-if="selectedNode" class="property-panel">
-      <div class="panel-header">
-        <span>节点属性</span>
-        <span class="panel-close cursor-pointer" @click="selectedNode = null">
-          x
-        </span>
-      </div>
-      <div class="panel-content">
-        <div class="form-item">
-          <div class="required">*</div>
-          <span>节点名称:</span>
-          <Input
-            v-model="selectedNode.label"
-            @input="updateNode"
-            placeholder="请输入节点名称"
-          />
-        </div>
-
-        <div class="form-item">
-          <div class="required">*</div>
-          <span>节点编码:</span>
-          <Input v-model="selectedNode.code" placeholder="请输入节点编码" />
-        </div>
-
-        <div class="form-item">
-          <div class="required">*</div>
-          <span>表单列表:</span>
-
-          <div class="form-list">
-            <div
-              v-for="item in selectedNode.processPlanNodeJoinList"
-              :key="item.targetFormId"
-              class="form-list-item"
-            >
-              <span class="form-name">
-                {{ getAutoFormName(item.targetFormId) }}
-              </span>
-              <span class="form-remove" @click="removeForm(item.targetFormId)">
-                ×
-              </span>
-            </div>
-
-            <div
-              v-if="
-                !selectedNode.processPlanNodeJoinList ||
-                selectedNode.processPlanNodeJoinList.length === 0
-              "
-              class="form-list-empty"
-            >
-              暂无关联表单
-            </div>
-          </div>
-
-          <Button
-            type="primary"
-            size="small"
-            class="add-form-btn"
-            @click="selectFormDialogVisible = true"
-          >
-            添加表单
-          </Button>
-        </div>
-
-        <div class="form-actions">
-          <Button @click="deleteNode" type="danger" size="small">
-            删除节点
-          </Button>
-          <Button type="primary" size="small" @click="saveNode">
-            保存节点
-          </Button>
-        </div>
-      </div>
-    </div>
+    <!-- 节点属性对话框 -->
+    <NodeInfoDialog
+      v-model:visible="nodeInfoDialogVisible"
+      :node="selectedNode"
+      :processPlanDefinition="processPlanDefinition"
+      :showType="showType"
+      @save="handleNodeSave"
+      @delete="handleNodeDelete"
+      @add-form="handleOpenSelectForm"
+      @remove-form="handleRemoveForm"
+    />
 
     <!-- 选择表单弹窗 -->
     <SelectFormDialog
       v-model:visible="selectFormDialogVisible"
       :selectedNode="selectedNode"
+      :showType="showType"
     />
 
     <!-- 推送审批弹窗 -->
@@ -297,6 +239,7 @@ import { useAutoLayout } from './component/composables/useAutoLayout'
 import { useConnection } from './component/composables/useConnection'
 import { useNodeDrag } from './component/composables/useNodeDrag'
 import ConnectionLayer from './component/ConnectionLayer.vue'
+import NodeInfoDialog from './component/NodeInfoDialog.vue'
 import ProcessNode from './component/ProcessNode.vue'
 import PushApprovalDialog from './component/pushApprovalDialog.vue'
 import SelectFormDialog from './component/SelectFormDialog.vue'
@@ -310,10 +253,12 @@ import {
 
 interface Props {
   processPlanDefinition: any
+  showType: 'process' | 'info'
 }
 
 const props = withDefaults(defineProps<Props>(), {
   processPlanDefinition: () => ({}),
+  showType: 'process',
 })
 
 const appStore = useAppStore()
@@ -374,6 +319,9 @@ eventbus.$on('sequentialModeChange', (value: boolean) => {
 // 选择表单弹窗
 const selectFormDialogVisible = ref(false)
 
+// 节点信息对话框
+const nodeInfoDialogVisible = ref(false)
+
 // 添加节点菜单相关
 const addNodeMenuVisible = ref(false)
 const addNodeMenuStyle = ref({})
@@ -429,7 +377,7 @@ const isShowAddEndNode = computed(() => {
  */
 
 const initSampleData = (processPlanNode: any[]) => {
-  const mockData = transformProcessPlanToFrontend({
+  const data = transformProcessPlanToFrontend({
     processPlanNodeList: [
       {
         sequence: 0, // 序号从0开始
@@ -448,9 +396,9 @@ const initSampleData = (processPlanNode: any[]) => {
       },
     ],
   })
-  nodes.value = mockData.nodes
-  connections.value = mockData.connections
-  nodeIdCounter = mockData.nextNodeId
+  nodes.value = data.nodes
+  connections.value = data.connections
+  nodeIdCounter = data.nextNodeId
 }
 
 /**
@@ -533,8 +481,19 @@ const handleNodeClick = (node: Node) => {
   }
 
   if (node.type != 'start' && node.type != 'end') {
-    selectedNode.value = node
+    selectedNode.value = {
+      ...node,
+      processPlanNodeJoinList: node.processPlanNodeJoinList.map((j: any) => ({
+        ...j,
+        approveUserIdList: JSON.parse(j.approveUserIds),
+        checkRecordUserIdList: JSON.parse(j.checkRecordUserIds),
+        reviewUserIdList: JSON.parse(j.reviewUserIds),
+      })),
+    }
+    console.log(node, '-node=====')
+
     selectedConnection.value = null
+    nodeInfoDialogVisible.value = true
   }
 }
 
@@ -615,6 +574,7 @@ const handleSave = async () => {
           sequence: i.sequence,
           name: i.label,
           code: i.code,
+          approvalStatus: i.completed ? 1 : 0, // 将前端的 completed 映射为后端的 approvalStatus
           processPlanNodeJoinList: i.processPlanNodeJoinList,
         }
 
@@ -663,36 +623,6 @@ const handleSave = async () => {
 const pushApprovalDialogVisible = ref(false)
 const handlePublish = async () => {
   pushApprovalDialogVisible.value = true
-  // try {
-  //   const processData = {
-  //     nodes: nodes.value,
-  //     connections: connections.value,
-  //     isSequentialMode: isSequentialMode.value,
-  //   }
-
-  //   if (
-  //     !processData.nodes.filter((i) => i.type !== 'start' && i.type !== 'end')
-  //       .length
-  //   ) {
-  //     ElMessage.warning('请先添加节点')
-  //     return
-  //   }
-
-  //   const errorList = checkProcessPlanNodeJoinList(processData.nodes)
-  //   if (errorList.length > 0) {
-  //     errorList.forEach((i) => {
-  //       ElMessage.warning(`节点${i.label}请添加表单`)
-  //     })
-  //     return
-  //   }
-
-  //   const { status, info } = await publishProcessPlanVersionApi(1)
-
-  //   ElMessage.success('发布成功')
-  // } catch (error) {
-  //   console.error('发布失败:', error)
-  //   ElMessage.error('发布失败，请重试')
-  // }
 }
 
 /**
@@ -823,14 +753,6 @@ const updateNode = () => {
     ElMessage.warning('请先完成前置节点')
     return
   }
-
-  // 如果节点从完成变为未完成，需要审查所有后续节点
-  console.log('🔔 节点状态更新:', {
-    nodeLabel: selectedNode.value.label,
-    previousState: previousCompletedState,
-    currentState: selectedNode.value.completed,
-    isSequentialMode: isSequentialMode.value,
-  })
 
   if (
     previousCompletedState &&
@@ -1013,6 +935,55 @@ const saveNode = () => {
   // ElMessage.success('节点保存成功')
   selectedNode.value = null
   updateNode()
+}
+
+/**
+ * 处理节点保存（从对话框）
+ */
+const handleNodeSave = (updatedNode: Node) => {
+  if (!selectedNode.value) return
+
+  // 更新节点信息
+  const nodeIndex = nodes.value.findIndex(
+    (n) => n.onlyId === selectedNode.value?.onlyId
+  )
+  if (nodeIndex !== -1) {
+    nodes.value[nodeIndex] = {
+      ...nodes.value[nodeIndex],
+      ...updatedNode,
+    }
+  }
+
+  selectedNode.value = null
+  updateNode()
+}
+
+/**
+ * 处理节点删除（从对话框）
+ */
+const handleNodeDelete = (node: Node) => {
+  selectedNode.value = node
+  deleteNode()
+  handleAutoArrange()
+}
+
+/**
+ * 打开表单选择对话框
+ */
+const handleOpenSelectForm = () => {
+  selectFormDialogVisible.value = true
+}
+
+/**
+ * 移除表单
+ */
+const handleRemoveForm = (targetFormId: string) => {
+  if (!selectedNode.value) return
+
+  selectedNode.value.processPlanNodeJoinList =
+    selectedNode.value?.processPlanNodeJoinList?.filter(
+      (item) => item.targetFormId !== targetFormId
+    ) || []
 }
 
 const getTemplateConfig = async () => {
@@ -1210,246 +1181,6 @@ onMounted(() => {
         box-shadow: 0 6px 16px rgba(79, 172, 254, 0.4);
       }
     }
-  }
-}
-
-/* 属性面板 */
-.property-panel {
-  position: fixed;
-  top: 10px;
-  right: 10px;
-  width: 350px;
-  background: var(--fill-base);
-  border-radius: 12px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
-  z-index: 100;
-  animation: slideInRight 0.3s ease;
-  overflow: hidden;
-
-  .panel-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 16px 20px;
-    border-bottom: 1px solid var(--border-dark);
-    background: var(--fill-base);
-
-    span {
-      font-size: 15px;
-      font-weight: 600;
-      color: var(--text-primary);
-    }
-
-    .panel-close {
-      font-size: 20px;
-      width: 24px;
-      height: 24px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 4px;
-      transition: all 0.2s ease;
-
-      &:hover {
-        color: var(--error-color);
-        background: rgba(255, 77, 79, 0.1);
-      }
-    }
-  }
-
-  .panel-content {
-    padding: 20px;
-    max-height: calc(100vh - 100px);
-    overflow-y: auto;
-
-    .form-item {
-      .required {
-        display: inline;
-        color: var(--error-color);
-        margin-right: 4px;
-      }
-
-      span {
-        display: inline-block;
-        margin-bottom: 10px;
-      }
-
-      margin-bottom: 20px;
-
-      &:last-of-type {
-        margin-bottom: 0;
-      }
-
-      label {
-        display: block;
-        font-size: 13px;
-        font-weight: 500;
-        color: var(--text-primary);
-        margin-bottom: 8px;
-      }
-
-      input[type='text'],
-      input[type='number'] {
-        width: 100%;
-        padding: 10px 12px;
-        border: 1px solid var(--fill-dark);
-        border-radius: 6px;
-        font-size: 13px;
-        background: var(--fill-base);
-        color: var(--text-primary);
-        transition: all 0.3s ease;
-
-        &::placeholder {
-          color: var(--text-placeholder);
-        }
-
-        &:focus {
-          outline: none;
-          border-color: var(--primary-color);
-          box-shadow: 0 0 0 3px rgba(24, 144, 255, 0.1);
-        }
-
-        &:disabled {
-          background: var(--fill-dark);
-          color: #999;
-        }
-      }
-
-      .form-list {
-        margin-bottom: 12px;
-        max-height: 200px;
-        overflow-y: auto;
-
-        .form-list-item {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          padding: 10px 12px;
-          background: var(--fill-light);
-          border: 1px solid var(--fill-dark);
-          border-radius: 6px;
-          margin-bottom: 8px;
-          transition: all 0.2s ease;
-
-          &:hover {
-            background: var(--fill-dark);
-            border-color: var(--primary-color);
-          }
-
-          .form-name {
-            flex: 1;
-            font-size: 13px;
-            color: var(--text-primary);
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-          }
-
-          .form-remove {
-            width: 20px;
-            height: 20px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 18px;
-            color: var(--text-placeholder);
-            cursor: pointer;
-            border-radius: 4px;
-            transition: all 0.2s ease;
-            flex-shrink: 0;
-            margin-left: 8px;
-
-            &:hover {
-              color: var(--error-color);
-              background: rgba(255, 77, 79, 0.1);
-            }
-          }
-        }
-
-        .form-list-empty {
-          padding: 20px;
-          text-align: center;
-          font-size: 13px;
-          color: var(--text-placeholder);
-          background: var(--fill-light);
-          border: 1px dashed var(--fill-dark);
-          border-radius: 6px;
-        }
-      }
-
-      .add-form-btn {
-        width: 100%;
-        margin-top: 8px;
-      }
-
-      .switch {
-        position: relative;
-        display: inline-block;
-        width: 48px;
-        height: 24px;
-
-        input {
-          opacity: 0;
-          width: 0;
-          height: 0;
-        }
-
-        .slider {
-          position: absolute;
-          cursor: pointer;
-          top: 0;
-          left: 0;
-          right: 0;
-          bottom: 0;
-          background-color: var(--fill-dark);
-          border-radius: 24px;
-          transition: 0.4s;
-
-          &:before {
-            position: absolute;
-            content: '';
-            height: 18px;
-            width: 18px;
-            left: 3px;
-            bottom: 3px;
-            background-color: white;
-            border-radius: 50%;
-            transition: 0.4s;
-          }
-        }
-
-        input:checked + .slider {
-          background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
-        }
-
-        input:checked + .slider:before {
-          transform: translateX(24px);
-        }
-      }
-    }
-
-    .form-actions {
-      margin-top: 24px;
-      padding-top: 20px;
-      border-top: 1px solid var(--fill-dark);
-      display: flex;
-      gap: 12px;
-
-      :deep(.el-button) {
-        flex: 1;
-      }
-    }
-  }
-}
-
-@keyframes slideInRight {
-  from {
-    opacity: 0;
-    transform: translateX(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
   }
 }
 </style>

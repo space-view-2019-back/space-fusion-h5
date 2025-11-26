@@ -2,32 +2,6 @@
   <div class="toolbar">
     <!-- 基本属性工具组 -->
 
-    <!-- <div class="tool-group quality-config"> -->
-    <!-- <div class="group-title">质量确认</div>
-      <div class="config-card">
-        <div class="config-header">
-          <div class="config-label">
-            <span class="label-text">连续完成模式</span>
-            <Switch
-              v-model="isSequentialMode"
-              :active-value="true"
-              :inactive-value="false"
-              @change="handleSequentialModeChange"
-            />
-          </div>
-          <el-tooltip
-            content="开启后，节点必须按顺序完成，上节点未完成则下节点无法完成"
-            placement="left"
-            effect="dark"
-          >
-            <el-icon class="help-icon">
-              <QuestionFilled />
-            </el-icon>
-          </el-tooltip>
-        </div>
-      </div> -->
-    <!-- </div> -->
-
     <div class="tool-group version-group">
       <!-- 流程版本标题 -->
       <div class="group-title">
@@ -123,19 +97,6 @@
         </div>
       </div>
     </div>
-
-    <!-- 通用模板工具组 -->
-    <!-- <div class="tool-group">
-      <div class="group-title">通用模板</div>
-      <div
-        class="tool-item"
-        draggable="true"
-        @dragstart="handleDragStart($event, 'common')"
-      >
-        <div class="icon common-icon">通</div>
-        <span>通用空图</span>
-      </div>
-    </div> -->
   </div>
 </template>
 

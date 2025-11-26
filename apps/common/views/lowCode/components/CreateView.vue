@@ -148,6 +148,8 @@ eventbus.$on('editForm', (row: any) => {
     setFormData({
       ...row,
       ...JSON.parse(row.formConfig),
+      // 防止表单状态被污染
+      formStatus: row.formStatus,
       groupId: row.groupId,
     })
     _visible.value = true

@@ -51,9 +51,9 @@
         </FormItem>
 
         <!-- 节点含税金额 -->
-        <FormItem label="节点含税金额" prop="nodeAmountIncludingTax">
+        <FormItem label="节点含税金额" prop="taxNodeAmount">
           <InputNumber
-            v-model="form.nodeAmountIncludingTax"
+            v-model="form.taxNodeAmount"
             :min="0"
             :precision="6"
             style="width: 100%"
@@ -74,6 +74,20 @@
             style="width: 100%"
           />
         </FormItem>
+        <CustomFormItem
+          v-model="form.confirmUserId"
+          showType="search"
+          form-type="userSelectSearch"
+          label="合同节点确认人"
+          label-width="160px"
+          inputFullWidth
+          required
+          userDialogTitle="合同节点确认人"
+          prop="confirmUserId"
+          :options="userStore.userList"
+          :userNicknameMap="userStore.idNicknameMap"
+          @update:model-value="handleConfirmUserChange"
+        />
       </Form>
     </div>
 
@@ -87,6 +101,7 @@
 </template>
 
 <script lang="ts" setup>
+import { useUserStore } from '@common/store'
 import { cloneDeep } from 'lodash-es'
 
 import { computed, nextTick, reactive, ref, watch } from 'vue'
@@ -95,6 +110,7 @@ import { ElMessage, FormInstance, FormRules } from 'element-plus'
 
 import {
   Button,
+  CustomFormItem,
   DatePicker,
   Dialog,
   Form,
@@ -108,7 +124,6 @@ import {
   ContractNode,
   ContractNodeCreateRequest,
   createContractNodeApi,
-  updateContractNodeApi,
 } from '@/api/contract'
 import { contractPlanListApi } from '@/api/model'
 
@@ -119,6 +134,7 @@ interface Props {
   contractId?: string
   systemNode?: boolean
   projectId?: string
+  currentSubjectId?: string
 }
 
 interface Emits {
@@ -132,6 +148,7 @@ const props = withDefaults(defineProps<Props>(), {
 })
 
 const emit = defineEmits<Emits>()
+const userStore = useUserStore()
 
 const dialogVisible = computed({
   get: () => props.modelValue,
@@ -149,8 +166,9 @@ const baseForm = {
   nodeId: '',
   nodeName: '',
   plannedDate: '',
-  nodeAmountIncludingTax: 0,
+  taxNodeAmount: 0,
   actualCompletionDate: '',
+  confirmUserId: '',
 }
 
 const form = ref<any>(cloneDeep(baseForm))
@@ -181,7 +199,7 @@ const rules = reactive<FormRules>({
       trigger: ['blur', 'change'],
     },
   ],
-  nodeAmountIncludingTax: [
+  taxNodeAmount: [
     {
       required: true,
       message: '请输入节点含税金额',
@@ -189,7 +207,7 @@ const rules = reactive<FormRules>({
     },
     {
       validator: (rule: any, value: any, callback: any) => {
-        if (value < 0.01) {
+        if (value <= 0.000001) {
           callback(new Error('节点含税金额必须大于0'))
         } else {
           callback()
@@ -198,7 +216,22 @@ const rules = reactive<FormRules>({
       trigger: ['blur', 'change'],
     },
   ],
+  confirmUserId: [
+    {
+      required: true,
+      message: '请选择合同节点确认人',
+      trigger: ['blur', 'change'],
+    },
+  ],
 })
+
+const handleConfirmUserChange = () => {
+  setTimeout(() => {
+    nextTick(() => {
+      ruleFormRef.value?.validateField('confirmUserId')
+    })
+  }, 50)
+}
 
 // 处理计划选择变化
 const handlePlanChange = (event: any) => {
@@ -290,15 +323,9 @@ const handleConfirm = async () => {
       }
 
       const createData: ContractNodeCreateRequest = {
+        ...form.value,
         contractId: props.contractId,
-        nodeName: form.value.nodeName,
-        plannedDate: form.value.plannedDate,
-        nodeAmountIncludingTax: form.value.nodeAmountIncludingTax,
-        actualCompletionDate: form.value.actualCompletionDate,
-        completeNodeInvoice: form.value.completeNodeInvoice,
-        validNodeAmountIncludingTax: form.value.validNodeAmountIncludingTax,
-        paymentDate: form.value.paymentDate,
-        nodeId: form.value.nodeId,
+        contractSubjectId: props.currentSubjectId,
       }
 
       const { status } = await createContractNodeApi(createData)
@@ -316,6 +343,7 @@ const handleConfirm = async () => {
 
       const query: any = {
         ...form.value,
+        contractSubjectId: props.currentSubjectId,
       }
 
       const { status } = await createContractNodeApi(query)

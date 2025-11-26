@@ -35,12 +35,30 @@
           />
 
           <SelectV2
-            v-if="item.formType === 'select' || item.formType === 'radio'"
+            v-if="
+              (item.formType === 'select' || item.formType === 'radio') &&
+              item.props.dataType === 'custom'
+            "
             :form-type="item.formType"
             :label="item.label"
-            :options="item.props.options"
+            :options="getOptions(item)"
+            :props="getProps(item)"
             :model-value="searchForm[item.field]"
             @update:model-value="handleUpdateModelValue(item.field, $event)"
+            style="width: 160px"
+            size="small"
+            clearable
+          />
+
+          <Cascader
+            v-if="item.props.dataType === 'dictionary'"
+            :form-type="item.formType"
+            :show-all-levels="false"
+            :options="getOptions(item)"
+            :model-value="searchForm[item.field]"
+            @update:model-value="
+              handleUpdateModelValue(item.field, $event, 'dictionary')
+            "
             style="width: 160px"
             size="small"
             clearable
@@ -65,9 +83,10 @@
             :form-type="item.formType"
             :model-value="searchForm[item.field]"
             @update:model-value="handleUpdateModelValue(item.field, $event)"
-            style="width: 160px"
+            :style="getDateStyle(item)"
             size="small"
             clearable
+            v-bind="item.props"
           />
         </FormLabel>
       </template>
@@ -81,6 +100,13 @@
       >
         新增
       </Button>
+      <Button
+        size="small"
+        @click="handleExport"
+        v-if="lowCodeStore.hasStartPermission"
+      >
+        导出
+      </Button>
     </div>
     <AddOrEditDialog v-model:visible="addOrEditDialogVisible" />
   </div>
@@ -91,6 +117,7 @@ import { ref, watch } from 'vue'
 
 import {
   Button,
+  Cascader,
   DatePicker,
   FormLabel,
   Input,
@@ -99,6 +126,8 @@ import {
   UserSelectSearch,
 } from '@monorepo/ui'
 
+import dictionaryAPI from '../../../api/low-code/dictionary'
+import { deptListApi } from '../../../api/sat-basic/dept'
 import { useAppStore } from '../../../store'
 import { useLowCode } from '../../../store/modules/lowCode'
 import eventbus from '../../../utils/eventbus'
@@ -115,13 +144,104 @@ const addOrEditDialogVisible = ref(false)
 
 const { createFilterBar } = useSearch()
 
-setTimeout(() => {
-  console.log(createFilterBar.value, 'createFilterBar.value')
-}, 3000)
+const handleUpdateModelValue = (field: string, value: any, type?: string) => {
+  if (type === 'dictionary') {
+    // 多维数组
+    if (Array.isArray(value) && Array.isArray(value[0])) {
+      searchForm.value[field] = value.map((item: any) => item[item.length - 1])
+      return
+    }
 
-const handleUpdateModelValue = (field: string, value: any) => {
-  console.log(field, value, 'field, value')
+    if (Array.isArray(value)) {
+      searchForm.value[field] = value[value.length - 1]
+      return
+    }
+  }
   searchForm.value[field] = value
+}
+
+/**
+ * 获取部门列表
+ */
+const getDeptList = async () => {
+  const res = await deptListApi()
+  if (res.status) {
+    lowCodeStore.setDeptList(res.info)
+  }
+}
+const setDeptListData = () => {
+  getDeptList()
+}
+
+/**
+ * 获取字典选项列表
+ */
+const dictionaryInfoList = ref<{ [key: string]: any[] }>({})
+const getDictionaryListByServicePath = async (item: any) => {
+  const res = await dictionaryAPI.getDictionaryListByServicePath(
+    item.servicePath,
+    item.value
+  )
+  if (res.status) {
+    dictionaryInfoList.value[item.value] = res.info
+  }
+}
+
+const getOptions = (item: any) => {
+  // 优先判断但是否是字典下拉框
+  if (typeof item.useDictionary === 'object') {
+    if (Object.keys(item.useDictionary).length > 0) {
+      if (dictionaryInfoList.value[item.useDictionary.value]?.length > 0) {
+        return dictionaryInfoList.value[item.useDictionary.value] || []
+      }
+      getDictionaryListByServicePath(item.useDictionary)
+    }
+  }
+
+  if (item.formType === 'select') {
+    if (item.props.type == 'departmentSelect') {
+      if (lowCodeStore.deptList.length) {
+        return lowCodeStore.deptList
+      }
+      setDeptListData()
+      return lowCodeStore.deptList
+    }
+  }
+  if (item.props.options?.length) {
+    return item.props.options
+  }
+
+  return []
+}
+
+const getProps = (item: any) => {
+  if (item.formType === 'select') {
+    if (item.props.options?.length) {
+      return item.props.options
+    }
+
+    if (item.props.type == 'departmentSelect') {
+      return {
+        value: 'id',
+        label: 'deptName',
+        children: 'children',
+        checkStrictly: true,
+      }
+    }
+    return []
+  }
+}
+
+const getDateStyle = (item: any) => {
+  if (item.props.type == 'daterange') {
+    return {
+      width: '240px',
+    }
+  }
+
+  return {
+    width: '160px',
+  }
 }
 
 watch(
@@ -136,6 +256,10 @@ watch(
 
 const handleAdd = () => {
   eventbus.$emit('addOrEditDialog', searchForm.value)
+}
+
+const handleExport = () => {
+  eventbus.$emit('exportLowCodeData', searchForm.value)
 }
 </script>
 

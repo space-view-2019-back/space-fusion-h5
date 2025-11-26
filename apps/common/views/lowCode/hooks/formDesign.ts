@@ -1,9 +1,10 @@
 import { ElMessage } from 'element-plus'
 
 import lowCodeAPI from '../../../api/low-code'
+import { useAppStore } from '../../../store'
 import { useLowCode } from '../../../store/modules/lowCode'
 import { ComponentTypeMapping } from '../config'
-import { useAppStore } from '../../../store'
+import { FormStatus } from '../config'
 
 export const useFormDesign = () => {
   const lowCode = useLowCode()
@@ -12,6 +13,10 @@ export const useFormDesign = () => {
   const getControlType = (component: any): string => {
     if (!component.type) {
       throw new Error('component.type 不能为空')
+    }
+
+    if (component.type === 'title') {
+      return ComponentTypeMapping.title
     }
 
     if (component.type === 'input' || component.type === 'inputNumber') {
@@ -27,14 +32,25 @@ export const useFormDesign = () => {
       }
     }
 
+    if (component.type === 'blankFill') {
+      return ComponentTypeMapping.blankFill
+    }
+
     if (component.type === 'select') {
       switch (component.props.type) {
         case 'departmentSelect':
+          component.props.isMultiple = component.multiple
+          component.props.multiple = component.multiple
+
           return component.props.isMultiple
             ? ComponentTypeMapping.departmentSelectMulti
             : ComponentTypeMapping.departmentSelect
         default:
-          return ComponentTypeMapping.select
+          if (component.multiple) {
+            return ComponentTypeMapping.dropdownMulti
+          }
+
+          return ComponentTypeMapping.dropdownSingle
       }
     }
 
@@ -52,13 +68,28 @@ export const useFormDesign = () => {
     }
 
     if (component.type === 'userSelectSearch') {
+      component.props.isMultiple = component.multiple
+      component.props.multiple = component.multiple
+
       return component.props.isMultiple
         ? ComponentTypeMapping.userSelectSearchMulti
         : ComponentTypeMapping.userSelectSearch
     }
 
+    // 判断是否是模板表格
+    if (component.props.type === 'templateTable') {
+      return ComponentTypeMapping.templateTable
+    }
+
     // @ts-ignore
     return ComponentTypeMapping[component.type]
+  }
+
+  // 获取填空题配置
+  const getFillBlankConfig = (component: any) => {
+    return {
+      template: component.props.template || '',
+    }
   }
 
   // 获取时间配置
@@ -167,8 +198,10 @@ export const useFormDesign = () => {
               required: item.required,
               visible: item.print,
               mainTableField: true,
+
               controlConfig: item,
               dateConfig: getDateConfig(item),
+              fillBlankConfig: getFillBlankConfig(item),
             }
           }),
         },
@@ -185,6 +218,7 @@ export const useFormDesign = () => {
     if (!group) {
       const res = await lowCodeAPI.createFormGroup({
         groupName: formInfo.groupId,
+        systemId: appStore.systemId,
       })
       if (res.status) {
         return res.info
@@ -203,6 +237,12 @@ export const useFormDesign = () => {
     // 等待所有异步操作完成
     const controlConfigs = await Promise.all(
       data.map(async (component: any) => {
+        if (component.type === 'title') {
+          component.titleConfig = {
+            title: component.label,
+          }
+        }
+
         return {
           ...component,
           defaultValue: '',
@@ -215,6 +255,11 @@ export const useFormDesign = () => {
           controlConfig: component,
           dateConfig: getDateConfig(component),
           options: getOptions(component),
+          optionSourceType:
+            component.props.dataType === 'dictionary'
+              ? 'REMOTE'
+              : 'DEFAULT_LOCAL',
+
           ...(await getSubTableConfig(component, formInfo)),
         }
       })
@@ -248,6 +293,8 @@ export const useFormDesign = () => {
       adminPermissionList: getAdminPermissionList(formInfo),
       // 所在分组
       groupId: await getGroupId(formInfo),
+      // 表单状态
+      formStatus: lowCode.formDesignData?.formStatus || FormStatus.DISABLED,
     }
 
     if (controlConfigs.some((item: any) => !item.mainTableField)) {
@@ -261,7 +308,7 @@ export const useFormDesign = () => {
         })
     }
 
-
+    console.log(config, '------config--------')
     let res: any
     if (formInfo.id) {
       // @ts-ignore
@@ -272,7 +319,6 @@ export const useFormDesign = () => {
       res = await lowCodeAPI.createForm(config)
     }
 
-    console.log(res, 'res----')
     if (res.status) {
       ElMessage.success('保存成功')
       callback(res.info)

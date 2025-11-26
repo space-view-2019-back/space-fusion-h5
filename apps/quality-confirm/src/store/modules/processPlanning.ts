@@ -47,6 +47,10 @@ export const useProcessPlanningStore = defineStore('processPlanning', () => {
     departmentList.value = data
   }
 
+  const modelList = ref<{ label: string; value: string }[]>([])
+  const setModelList = (data: any) => {
+    modelList.value = data
+  }
   return {
     autoFormList,
     setAutoFormList,
@@ -59,6 +63,8 @@ export const useProcessPlanningStore = defineStore('processPlanning', () => {
     setUserNicknameMap,
     departmentList,
     setDepartmentList,
+    modelList,
+    setModelList,
   }
 })
 

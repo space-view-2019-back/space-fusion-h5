@@ -73,19 +73,6 @@
               </div>
             </template>
           </vxe-column>
-          <vxe-column title="项目类别" min-width="120">
-            <template #default="{ row }">
-              <div class="flex h-full flex-col">
-                <div>{{ row.versionData.projectCategory }}</div>
-                <div
-                  class="!text-(--text-placeholder)"
-                  v-if="getDiffValue(row, 'projectCategory')"
-                >
-                  {{ getDiffValue(row, 'projectCategory') }}
-                </div>
-              </div>
-            </template>
-          </vxe-column>
           <vxe-column title="客户名称" min-width="150">
             <template #default="{ row }">
               <div class="flex h-full flex-col">

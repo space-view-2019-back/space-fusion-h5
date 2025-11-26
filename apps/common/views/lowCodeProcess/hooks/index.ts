@@ -464,9 +464,14 @@ export const useAllControlConfigs = () => {
       (lowCode.formDesign?.formConfig as string) || '{}'
     )
 
+    console.log(controlConfigs, '1-------------------1---------------')
+
     // 主表格控件
     const mainTableControlConfigs = controlConfigs
-      .filter((item: any) => item.controlType !== 'TABLE')
+      .filter(
+        (item: any) =>
+          item.controlType !== 'TABLE' && item.controlType !== 'CUSTOM_TABLE'
+      )
       .map((item: any) => ({
         ...item,
         tableName: lowCode.formDesign.mainTableName,
@@ -483,7 +488,22 @@ export const useAllControlConfigs = () => {
       )
       .flat()
 
-    return [...mainTableControlConfigs, ...subTableControlConfigs]
+    // 自定义表格控件
+    const customTableControlConfigs = controlConfigs
+      .filter((item: any) => item.controlType === 'CUSTOM_TABLE')
+      .map((item: any) => {
+        return item.tableConfig.controls.map((i: any) => ({
+          ...i,
+          tableName: item.fieldName,
+        }))
+      })
+      .flat()
+
+    return [
+      ...mainTableControlConfigs,
+      ...subTableControlConfigs,
+      ...customTableControlConfigs,
+    ]
   })
 
   //

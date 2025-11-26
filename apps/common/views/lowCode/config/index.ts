@@ -1,3 +1,16 @@
+// 发起类型
+export enum InitiatorPermissionType {
+  ALL = '1',
+  SPECIFIED = '2',
+}
+
+// 表单状态
+export enum FormStatus {
+  DRAFT = '0', // 草稿
+  PUBLISHED = '1', // 已发布
+  DISABLED = '2', // 已禁用
+}
+
 export const Icons = {
   InputIcon: () => '📝',
   TextareaIcon: () => '📄',
@@ -13,6 +26,7 @@ export const Icons = {
   PhoneIcon: () => '📞',
   SubTableIcon: () => '📊',
   TitleIcon: () => '🔵',
+  BlankFillIcon: () => '🔍',
 }
 
 // 单行输入框配置
@@ -98,6 +112,7 @@ export const RadioConfig = {
   isPrint: true,
   isOptions: true,
   showDataType: true,
+  isDefaultValue: true,
 }
 
 // 复选框配置
@@ -175,9 +190,14 @@ export const ComponentTypeMapping = {
   userSelectSearchMulti: 'CONTACT_PERSON_MULTI', // 联系人多选
   uploadImage: 'IMAGE', // 图片上传
   uploadFile: 'ATTACHMENT', // 附件上传
-  title: 'DESCRIPTION', // 说明文字
+  title: 'TITLE', // 说明文字
   subTable: 'TABLE', // 表格
   departmentSelect: 'DEPARTMENT', // 部门单选
   departmentSelectMulti: 'DEPARTMENT_MULTI', // 部门多选
   phone: 'PHONE', // 电话
+  blankFill: 'FILL_BLANK', // 填空题
+  templateTable: 'CUSTOM_TABLE', // 模板表格
+  dropdownSingle: 'DROPDOWN_SINGLE', // 下拉单选
+  dropdownMulti: 'DROPDOWN_MULTI', // 下拉多选
+  dictionary: 'REMOTE', // 字典下拉框
 }

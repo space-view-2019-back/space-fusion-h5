@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "scripts": {
     "predev": "node scripts/generate-env.js",
-    "dev": "turbo run dev --filter=auth-center --filter=oa --filter=sat-manager --filter=quality --filter=plan-manage",
+    "dev": "turbo run dev --filter=auth-center --filter=oa --filter=sat-manager --filter=quality --filter=plan-manage --filter=biz-ops",
     "build": "turbo run build --filter=auth-center --filter=oa",
     "preview:oa": "turbo run preview --filter=auth-center --filter=oa",
     "lint": "turbo run lint",

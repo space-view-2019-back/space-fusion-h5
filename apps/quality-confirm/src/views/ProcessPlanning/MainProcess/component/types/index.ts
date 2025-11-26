@@ -5,7 +5,11 @@
  * 注意：这个不是节点之间的连接关系，而是节点绑定的表单项目
  */
 export interface ProcessPlanNodeJoin {
-  targetProcessId: number // 关联的表单项目ID
+  targetFormId: string // 表单ID
+  checkRecordUserIdList: string[] // 检查/记录人员列表
+  reviewUserIdList: string[] // 复核人员列表
+  approveUserIdList: string[] // 批准人员列表
+  expanded?: boolean // 前端UI展开状态（可选）
 }
 
 /**
@@ -16,6 +20,7 @@ export interface ProcessPlanNode {
   sequence: number // 序号（用于排序和确定连接顺序）
   code: string // 节点编码
   name: string // 节点名称
+  approvalStatus?: number // 审批状态：0=未完成，1=已完成
   processPlanNodeJoinList: ProcessPlanNodeJoin[] // 该节点绑定的表单项目列表（不是节点连接关系）
 }
 
@@ -46,7 +51,7 @@ export interface Node {
   formCount: number // 包含的表单数量
   sequence?: number // 序号（从后端数据映射）
   code?: string // 节点编码（从后端数据映射）
-  processPlanNodeJoinList: any[]
+  processPlanNodeJoinList: ProcessPlanNodeJoin[]
 }
 
 /**

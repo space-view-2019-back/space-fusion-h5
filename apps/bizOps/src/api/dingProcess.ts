@@ -3,12 +3,12 @@ import request from '@/utils/request'
 /**
  * 创建合同
  */
-export function getDingProcessListApi(
-  processType: string,
+export function getDingProcessListApi(data: {
+  processType: string
   contractNodeId: string
-) {
-  return request.postJson<any>('/space-fusion-biz-ops/dingProcess/list', {
-    processType,
-    contractNodeId,
-  })
+  current: number
+  size: number
+  [key: string]: any
+}) {
+  return request.postJson<any>('/space-fusion-biz-ops/dingProcess/list', data)
 }

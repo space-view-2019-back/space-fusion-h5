@@ -48,16 +48,24 @@
               <Input v-model="name" size="small" />
             </FormLabel>
           </div>
-          <div v-if="dataBase.canEdit">
-            <!-- <Button type="info" size="small">批量操作</Button> -->
-            <Button
-              type="info"
-              class="!border-none !bg-(--border-dark)"
-              size="small"
-              @click="handleUploadFile"
-            >
-              <span class="text-(--text-primary)">上传文件</span>
+
+          <div>
+            <Button type="primary" size="small" @click="batchDownloadFiles">
+              批量下载
             </Button>
+            <span v-if="dataBase.canEdit" class="ml-[10px]">
+              <Button type="danger" size="small" @click="batchDeleteFiles">
+                批量删除
+              </Button>
+              <Button
+                type="info"
+                class="!border-none !bg-(--border-dark)"
+                size="small"
+                @click="handleUploadFile"
+              >
+                <span class="text-(--text-primary)">上传文件</span>
+              </Button>
+            </span>
           </div>
         </div>
 
@@ -310,6 +318,14 @@ onMounted(() => {
     }
   })
 })
+
+const batchDeleteFiles = () => {
+  eventbus.$emit('batchDeleteFiles')
+}
+
+const batchDownloadFiles = () => {
+  eventbus.$emit('batchDownloadFiles')
+}
 </script>
 
 <style scoped lang="scss">

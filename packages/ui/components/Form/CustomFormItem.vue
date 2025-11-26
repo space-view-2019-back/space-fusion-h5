@@ -196,6 +196,7 @@
         'border-select': showSelectBorder,
         'border-select-disabled': disabled,
       }"
+      class="w-full"
     >
       <RadioGroup
         class="radio-container"
@@ -624,12 +625,15 @@ const handleUpdateModelValue = (modelValue: any) => {
 
       isInternalUpdate.value = true
       emit('update:modelValue', modelValue)
+      emit('change', modelValue)
       isInternalUpdate.value = false
     } else {
       emit('update:modelValue', modelValue)
+      emit('change', modelValue)
     }
   } else {
     emit('update:modelValue', modelValue)
+    emit('change', modelValue)
   }
 }
 
@@ -654,6 +658,8 @@ const handleSelectedUsersUpdate = (users: any) => {
 
 //获取下拉框的文本
 const getSelectText = (item?: any) => {
+  console.log('获取下拉框的文本item', item)
+
   if (props.selectType == 'select') {
     if (!item) {
       item = props.options.find((item: any) => item.value == props.modelValue)

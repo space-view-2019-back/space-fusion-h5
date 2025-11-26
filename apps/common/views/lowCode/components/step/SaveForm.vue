@@ -61,8 +61,8 @@
           form-type="radio"
           type="radio"
           :options="[
-            { label: '全部', value: '1' },
-            { label: '指定人员', value: '2' },
+            { label: '全部', value: InitiatorPermissionType.ALL },
+            { label: '指定人员', value: InitiatorPermissionType.SPECIFIED },
           ]"
           label-position="top"
           :inputFullWidth="true"
@@ -92,8 +92,8 @@
           form-type="radio"
           type="radio"
           :options="[
-            { label: '全部OA管理员', value: '1' },
-            { label: '指定OA管理员', value: '2' },
+            { label: '发起人', value: '1' },
+            { label: '指定人员', value: '2' },
           ]"
           label-position="top"
           :inputFullWidth="true"
@@ -127,6 +127,7 @@ import type { FormInstance, FormRules } from 'element-plus'
 import { CustomFormItem, Form } from '@monorepo/ui'
 
 import { useLowCode } from '../../../../store/modules/lowCode'
+import { InitiatorPermissionType } from '../../config/index'
 
 // 定义表单信息接口
 interface FormInfo {

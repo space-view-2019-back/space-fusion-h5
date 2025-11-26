@@ -37,6 +37,20 @@ export default class lowCodeAPI {
   }
 
   /**
+   * 禁用表单
+   */
+  static disableForm(id: string) {
+    return axios.post<any>(`${baseUrl}/dynamic-form/disable?id=${id}`, {})
+  }
+
+  /**
+   * 启用表单
+   */
+  static enableForm(id: string) {
+    return axios.post<any>(`${baseUrl}/dynamic-form/publish?id=${id}`, {})
+  }
+
+  /**
    * 获取表单列表
    */
   static getFormList(data: any) {
@@ -79,6 +93,7 @@ export default class lowCodeAPI {
    */
   static createFormGroup(data: {
     groupName: string
+    systemId: string
     description?: string
     sortOrder?: string | number
   }) {
@@ -116,6 +131,25 @@ export default class lowCodeAPI {
       data
     )
   }
+
+  /**
+   * 插入嵌入填写表单数据
+   * @param processPlanExecutionNodeId 流程计划执行节点id
+   * @param data 数据
+   */
+  static insertEmbedFillFormData(
+    processPlanExecutionNodeId: string,
+    data: any
+  ) {
+    return axios.postJson<any>(
+      `/code-wave-quality-confirm/wave-process-plan-execution/startPlanNodeFormExecute`,
+      {
+        processPlanExecutionNodeId,
+        dynamicDataInsertDTO: data,
+      }
+    )
+  }
+
   /**
    * 分页查询动态表单数据
    */
@@ -132,9 +166,14 @@ export default class lowCodeAPI {
   /**
    * 更新动态表单数据
    */
-  static updateFormData(formId: string, data: any, nodeId: string | number) {
+  static updateFormData(
+    formId: string,
+    data: any,
+    nodeId: string | number,
+    dataId?: string
+  ) {
     return axios.postJson<any>(
-      `${baseUrl}/dynamic-data/updateData?formId=${formId}&dataId=${data.mainData.id}&nodeId=${nodeId}`,
+      `${baseUrl}/dynamic-data/updateData?formId=${formId}&dataId=${dataId}&nodeId=${nodeId}`,
       data
     )
   }

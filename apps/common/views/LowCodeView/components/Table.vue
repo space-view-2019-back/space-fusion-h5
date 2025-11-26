@@ -3,8 +3,10 @@
     <vxe-grid
       ref="gridRef"
       v-bind="gridOptions"
-      :data="tableData"
       :height="height - 10"
+      :export-config="{
+        data: exportData,
+      }"
       :loading="tableLoading"
       @cell-click="handleCellClick"
     >
@@ -21,21 +23,49 @@
         <span v-else class="text-gray-400">无图片</span>
       </template>
 
+      <!-- 审批状态 -->
+      <template #processStatus="{ row }">
+        <Tag :type="getProcessStatusTag(row.processStatus).type" size="small">
+          {{ getProcessStatusTag(row.processStatus).name }}
+        </Tag>
+      </template>
+
+      <!-- 创建人 -->
+      <template #createBy="{ row }">
+        <div>
+          {{ lowCode.userNicknameMap[row.createBy] }}
+        </div>
+      </template>
+
+      <!-- 发起时间 -->
+      <template #processStartTime="{ row }">
+        <div>
+          {{ row.processStartTime }}
+        </div>
+      </template>
+
+      <!-- 操作 -->
       <template #operate="{ row }">
         <div>
           <Button
             type="primary"
             size="small"
+            v-if="row.processId"
             @click="openLowCodeDetailsDialog(row)"
           >
             审批详情
           </Button>
-          <Button type="primary" size="small" @click="handleEdit(row)">
-            编辑
+          <Button
+            v-if="!row.processId"
+            type="primary"
+            size="small"
+            @click="handleEdit(row)"
+          >
+            详情
           </Button>
-          <Button type="danger" size="small" @click="handleDelete(row)">
+          <!-- <Button type="danger" size="small" @click="handleDelete(row)">
             删除
-          </Button>
+          </Button> -->
         </div>
       </template>
     </vxe-grid>
@@ -47,11 +77,14 @@
 <script setup lang="ts">
 import { useElementSize } from '@vueuse/core'
 
-import { computed, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref } from 'vue'
 
-import { Button } from '@monorepo/ui'
-
+import { Button, Tag } from '../../../../../packages/ui'
+import { useLowCode } from '../../../store/modules/lowCode'
+import eventbus from '../../../utils/eventbus'
 import { useTable } from '../hooks'
+import { useTableExport } from '../hooks/useTableExport'
+import { getProcessStatusTag } from '../utils/formatCellValue'
 import LowCodeDetailsDialog from './LowCodeDetailsDialog.vue'
 
 // 使用 search hook 获取表格配置
@@ -64,6 +97,11 @@ const {
   getApproval,
 } = useTable()
 
+// 导出表格
+const { setExportData, exportData } = useTableExport()
+
+const lowCode = useLowCode()
+
 // 表格数据
 const gridRef = ref()
 const tableContainerRef = ref()
@@ -73,9 +111,12 @@ const { height } = useElementSize(tableContainerRef)
 // 表格配置
 const gridOptions = computed(() => {
   const tableConfig = createTable.value
+  console.log(tableConfig, 'tableConfig ---')
+
   return {
     ...tableConfig,
     border: true,
+    data: tableData.value,
     // 可以在这里添加更多配置
     exportConfig: {
       filename: '数据导出',
@@ -118,6 +159,16 @@ const openLowCodeDetailsDialog = (row: any) => {
   }
 }
 
+eventbus.$on('exportLowCodeData', () => {
+  setExportData(gridOptions.value.data)
+  nextTick(() => {
+    gridRef.value.openExport()
+  })
+})
+onBeforeUnmount(() => {
+  eventbus.$off('exportLowCodeData')
+})
+
 // 暴露方法给父组件
 defineExpose({
   gridRef,
@@ -149,6 +200,27 @@ defineExpose({
 
   &:hover {
     transform: scale(1.1);
+  }
+}
+
+/* 默认显示所有vxe-table的滚动条 */
+:deep(.vxe-table--body-wrapper) {
+  scrollbar-width: auto !important;
+
+  &::-webkit-scrollbar {
+    width: 10px !important;
+    height: 10px !important;
+    background-color: var(--fill-dark) !important;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: var(--fill-darker) !important;
+    border-radius: 10px;
+  }
+
+  &::-webkit-scrollbar-track {
+    border-radius: 10px;
+    // -webkit-box-shadow: inset 0 0 5px #f5f5f5 !important;
   }
 }
 

@@ -1,7 +1,7 @@
 <template>
   <Dialog
     v-model:visible="_visible"
-    :title="`选择${userDialogTitle || '用户'}`"
+    :title="getTitle()"
     :width="isMobile ? '100%' : '40%'"
     :fullscreen="isMobile"
     append-to-body
@@ -195,7 +195,7 @@
       <div class="selected-users-container" v-if="!isMobile">
         <div class="selected-items">
           <h4 class="selected-title">
-            已选择{{ userDialogTitle || '用户' }}
+            已选择{{ getCheckedTitle() }}
             {{ getUserLength ? `(${getUserLength})` : '' }}：
           </h4>
           <div class="tags-container">
@@ -636,6 +636,22 @@ const getAllChildValues = (node: any) => {
   })
 
   return values
+}
+
+const getTitle = () => {
+  return props.userDialogTitle && props.userDialogTitle.includes('请选择')
+    ? props.userDialogTitle || '用户'
+    : '请选择' + (props.userDialogTitle || '用户')
+}
+
+const getCheckedTitle = () => {
+  let title = ''
+  if (props.userDialogTitle && props.userDialogTitle.includes('请选择')) {
+    title = props.userDialogTitle.replace('请选择', '')
+  } else {
+    title = props.userDialogTitle || '用户'
+  }
+  return title
 }
 
 // 递归获取所有子节点对象
