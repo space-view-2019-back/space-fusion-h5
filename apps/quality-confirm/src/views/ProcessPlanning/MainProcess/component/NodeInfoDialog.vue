@@ -242,6 +242,14 @@ const emit = defineEmits<{
 const _visible = ref(props.visible)
 watch(_visible, (newVal) => {
   emit('update:visible', newVal)
+
+  if (!newVal) {
+    form.value = {
+      label: '',
+      code: '',
+      processPlanNodeJoinList: [],
+    }
+  }
 })
 
 watch([() => props.visible], () => {
@@ -265,22 +273,37 @@ watch([() => props.visible], () => {
   }
 })
 
+const getProcessPlanNodeJoinList = (processPlanNodeJoinList: any[]) => {
+
+  console.log(processPlanNodeJoinList,'processPlanNodeJoinList');
+  
+
+  // 如果form.value中有数据, 则除去props.node.processPlanNodeJoinList中相同的数据
+  const newProcessPlanNodeJoinList = processPlanNodeJoinList.filter(
+    (item) =>
+      !form.value.processPlanNodeJoinList.some(
+        (fItem) => fItem.targetFormId === item.targetFormId
+      )
+  )
+  return form.value.processPlanNodeJoinList.concat(newProcessPlanNodeJoinList)
+}
+
 watch(
   [() => props.node],
   () => {
     if (props.visible && props.node) {
       // 当对话框打开时，初始化表单数据
       form.value = {
-        label: props.node.label || '',
-        code: props.node.code || '',
-        processPlanNodeJoinList: (props.node.processPlanNodeJoinList || []).map(
-          (item) => ({
-            ...item,
-            checkRecordUserIdList: item.checkRecordUserIdList || [],
-            reviewUserIdList: item.reviewUserIdList || [],
-            approveUserIdList: item.approveUserIdList || [],
-          })
-        ),
+        label: form.value.label || '',
+        code: form.value.code || '',
+        processPlanNodeJoinList: getProcessPlanNodeJoinList(
+          props.node.processPlanNodeJoinList || []
+        ).map((item) => ({
+          ...item,
+          checkRecordUserIdList: item.checkRecordUserIdList || [],
+          reviewUserIdList: item.reviewUserIdList || [],
+          approveUserIdList: item.approveUserIdList || [],
+        })),
       }
     }
   },
@@ -405,6 +428,8 @@ const handleSubmit = () => {
           code: form.value.code,
           processPlanNodeJoinList: form.value.processPlanNodeJoinList,
         }
+
+        console.log(updatedNode,'updatedNode');
         emit('save', updatedNode)
         _visible.value = false
       }

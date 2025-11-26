@@ -485,9 +485,18 @@ const handleNodeClick = (node: Node) => {
       ...node,
       processPlanNodeJoinList: node.processPlanNodeJoinList.map((j: any) => ({
         ...j,
-        approveUserIdList: JSON.parse(j.approveUserIds),
-        checkRecordUserIdList: JSON.parse(j.checkRecordUserIds),
-        reviewUserIdList: JSON.parse(j.reviewUserIds),
+        approveUserIdList:
+          typeof j.approveUserIdList === 'string'
+            ? JSON.parse(j.approveUserIdList)
+            : j.approveUserIdList,
+        checkRecordUserIdList:
+          typeof j.checkRecordUserIdList === 'string'
+            ? JSON.parse(j.checkRecordUserIdList)
+            : j.checkRecordUserIdList,
+        reviewUserIdList:
+          typeof j.reviewUserIdList === 'string'
+            ? JSON.parse(j.reviewUserIdList)
+            : j.reviewUserIdList,
       })),
     }
     console.log(node, '-node=====')
