@@ -207,6 +207,14 @@
                     "
                   />
 
+                  <!-- 单选字典组件回显默认值用 -->
+                  <div
+                    v-if="isRadioDictionary(component)"
+                    class="radio-dictionary-default-value"
+                  >
+                    {{ component.defaultValue }}
+                  </div>
+
                   <!-- 时间段兼容哦 & 支持时长展示 -->
                   <div v-if="isDateRange(component) && isMobile">
                     <CustomFormItem
@@ -395,6 +403,7 @@ import {
   UploadImageConfig,
   UserSelectSearchConfig,
 } from '../../config'
+import { ComponentTypeMapping } from '../../config/index'
 import { useFormDesign } from '../../hooks/formDesign'
 import type { ComponentConfig, LayoutComponentConfig } from '../../types'
 import CustomTable from '../CustomTable.vue'
@@ -809,6 +818,17 @@ const handleComponentDragStart = (
     console.log('🚀 拖拽数据已设置')
   } else {
     console.error('❌ dataTransfer 不可用')
+  }
+}
+
+//
+const isRadioDictionary = (component: any) => {
+  // 单选
+  if (
+    component.controlType == ComponentTypeMapping.radio &&
+    component.props?.dataType == 'dictionary'
+  ) {
+    return true
   }
 }
 
@@ -1757,6 +1777,12 @@ defineExpose({
       white-space: nowrap;
       z-index: 10;
     }
+  }
+
+  .radio-dictionary-default-value {
+    display: flex;
+    justify-content: flex-end;
+    color: var(--text-placeholder);
   }
 }
 

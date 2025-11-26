@@ -124,7 +124,12 @@
             </template>
           </Popover>
         </div>
-        <Button text class="lock-button" @click.stop="changeLockStatus">
+        <Button
+          text
+          class="lock-button"
+          @click.stop="changeLockStatus"
+          v-if="!app.satelliteMultiSelect"
+        >
           <svg-icon
             :icon-class="isLocked ? 'lock2' : 'unlock2'"
             size="16px"
@@ -286,34 +291,28 @@ const setSatelliteMultiSelectList = (
   type?: 'default' | 'popover' | ''
 ) => {
   currentConstellation.value.satellite = data
+  // 初始化
   if (type == 'default') {
     breadcrumb.value = [
-      { label: currentConstellation.value.constellation },
       ...app.satelliteMultiSelectList.map((item) => ({ label: item.cnName })),
     ]
     return
   }
 
   if (isSatelliteInMultiSelectList(data)) {
-    if (app.satelliteMultiSelectList.length > 1) {
-      app.setSatelliteMultiSelectList(
-        app.satelliteMultiSelectList.filter((item) => item.id !== data.id)
-      )
-    }
+    app.setSatelliteMultiSelectList(
+      app.satelliteMultiSelectList.filter((item) => item.id !== data.id)
+    )
   } else {
     app.setSatelliteMultiSelectList([...app.satelliteMultiSelectList, data])
   }
   breadcrumb.value = [
-    { label: currentConstellation.value.constellation },
     ...app.satelliteMultiSelectList.map((item) => ({ label: item.cnName })),
   ]
 }
 
 // 设置卫星
-const setCurrentSatelliteId = (
-  data: Satellite,
-  type?: 'default' | 'popover' | ''
-) => {
+const setCurrentSatelliteId = (data: Satellite, type?: 'default' | '') => {
   if (!data) {
     return
   }
@@ -321,6 +320,7 @@ const setCurrentSatelliteId = (
   // 多选逻辑
   if (app.satelliteMultiSelect) {
     setSatelliteMultiSelectList(data, type)
+    return
   }
 
   currentConstellation.value.satellite = data

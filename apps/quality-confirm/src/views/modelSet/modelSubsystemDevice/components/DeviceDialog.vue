@@ -281,7 +281,7 @@ const handleConfirm = async (formEl: FormInstance | undefined) => {
       try {
         if (mode.value === 'create') {
           const { status } = await createModelSubsystemDeviceApi({
-            modelId: form.value.modelId,
+            // modelId: form.value.modelId,
             modelSubsystemId: form.value.modelSubsystemId,
             deviceId: form.value.deviceId,
             quantity: form.value.quantity,
@@ -294,7 +294,7 @@ const handleConfirm = async (formEl: FormInstance | undefined) => {
         } else if (mode.value === 'modify') {
           const { status } = await updateModelSubsystemDeviceApi({
             id: form.value.id,
-            modelId: form.value.modelId,
+            // modelId: form.value.modelId,
             modelSubsystemId: form.value.modelSubsystemId,
             deviceId: form.value.deviceId,
             quantity: form.value.quantity,

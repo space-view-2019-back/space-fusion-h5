@@ -43,6 +43,20 @@
               :inputFullWidth="true"
               required
             />
+
+            <CustomFormItem
+              v-model="form.modelId"
+              showType="dialog"
+              prop="modelId"
+              form-type="select"
+              label-position="top"
+              :options="modelList"
+              label="型号"
+              placeholder="请选择型号"
+              :inputFullWidth="true"
+              required
+            />
+
             <CustomFormItem
               v-model="form.description"
               showType="dialog"
@@ -76,6 +90,8 @@ import {
   saveProcessDefinitionApi,
   updateProcessDefinitionApi,
 } from '@quality/api/process'
+import { getAllModelListApi } from '@quality/api/wave/mode'
+import { useProcessPlanningStore } from '@quality/store/modules/processPlanning'
 import eventbus from '@quality/utils/eventbus'
 import { useElementSize } from '@vueuse/core'
 
@@ -102,14 +118,18 @@ const props = withDefaults(
   {}
 )
 
+const PPStore = useProcessPlanningStore()
+
 const form = ref({
   id: '',
   name: '',
   description: '',
+  modelId: '',
 })
 
 const rules = ref({
   name: [{ required: true, message: '请输入流程名称', trigger: 'blur' }],
+  modelId: [{ required: true, message: '请选择型号', trigger: 'blur' }],
 })
 
 const emit = defineEmits<{
@@ -123,14 +143,30 @@ watch(_visible, (newVal) => {
     form.value = {
       id: '',
       name: '',
+      modelId: '',
       description: '',
     }
+  } else {
+    getAllModelList()
   }
 })
 
 watch([() => props.visible], () => {
   _visible.value = props.visible
 })
+
+const modelList = ref([])
+const getAllModelList = async () => {
+  const res = await getAllModelListApi()
+  if (res.status) {
+    modelList.value = res.info.map((item: any) => ({
+      label: item.modelName,
+      value: item.id,
+    }))
+    PPStore.setModelList([...modelList.value])
+  }
+  // modelList.value
+}
 
 const handleCancel = () => {
   _visible.value = false
@@ -159,7 +195,7 @@ const handleSubmit = () => {
           eventbus.$emit('refreshProcessList', null)
           _visible.value = false
         } else {
-        ElMessage.error('更新失败')
+          ElMessage.error('更新失败')
         }
         return
       }

@@ -12,6 +12,11 @@
       show-overflow
     >
       <vxe-column type="seq" width="50" title="序号" fixed="left" />
+      <vxe-column field="modelId" title="型号" min-width="160">
+        <template #default="{ row }">
+          <div>{{ getModelName(row) }}</div>
+        </template>
+      </vxe-column>
       <vxe-column field="name" title="名称" min-width="160" />
       <vxe-column field="description" title="描述" min-width="160" />
       <vxe-column field="createAt" title="创建时间" min-width="160" />
@@ -39,7 +44,9 @@
             <Button type="success" size="small" @click="publishProcess(row)">
               执行
             </Button>
-            <Button type="danger" size="small">删除</Button>
+            <!-- <Button type="danger" size="small" @click="deleteProcess(row)">
+              删除
+            </Button> -->
           </div>
         </template>
       </vxe-column>
@@ -65,6 +72,7 @@ import {
 } from '@quality/api/process'
 import { ProcessDefinitionRecord } from '@quality/api/process/types'
 import { useAppStore } from '@quality/store'
+import { useProcessPlanningStore } from '@quality/store/modules/processPlanning'
 import eventbus from '@quality/utils/eventbus'
 import { useElementSize } from '@vueuse/core'
 import { debounce } from 'lodash-es'
@@ -73,7 +81,7 @@ import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import { ElMessage, ElMessageBox } from 'element-plus'
 
-import { Button, Dialog } from '@monorepo/ui'
+import { Button, Tag } from '@monorepo/ui'
 
 import PlanExecuteDialog from './PlanExecuteDialog.vue'
 import ProcessDialog from './ProcessDialog.vue'
@@ -88,6 +96,8 @@ const loading = ref(false)
 eventbus.$on('refreshProcessList', () => {
   getList()
 })
+
+const ProcessPlanning = useProcessPlanningStore()
 
 const planName = ref('')
 const tableData = ref<ProcessDefinitionRecord[]>([])
@@ -110,6 +120,13 @@ const getList = async () => {
   }
 }
 
+const getModelName = (row: any) => {
+  return (
+    ProcessPlanning.modelList.find((item: any) => item.value == row.modelId)
+      ?.label || '-'
+  )
+}
+
 const processDialogVisible = ref(false)
 // 流程策划定义
 const processPlanDefinition = ref()
@@ -128,6 +145,15 @@ const publishProcess = (row: ProcessDefinitionRecord) => {
   processPlanDefinition.value = row
 }
 
+const deleteProcess = (row: ProcessDefinitionRecord) => {
+  ElMessageBox.confirm('确定删除该流程策划定义吗？', '提示', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'error',
+    buttonSize: 'small',
+
+  }).then(() => {})
+}
 eventbus.$on('refreshProcessList', () => {
   getList()
 })

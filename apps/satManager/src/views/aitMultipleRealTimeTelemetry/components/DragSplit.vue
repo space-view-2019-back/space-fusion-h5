@@ -1,5 +1,49 @@
 <template>
   <div class="w-full">
+    <div
+      class="flex min-h-[50px] w-full justify-between rounded-[12px] border border-(--border-dark) bg-(--fill-dark) px-[12px] py-[10px] select-none"
+    >
+      <FormLabel
+        label="卫星"
+        pickerLabelTextClass=" w-[70px] !bg-(--text-white) !text-(--text-secondary)"
+        pickerLabelClass="mr-[32px]"
+        style="width: calc(100% - 200px) !important"
+      >
+        <Cascader
+          v-model="AITStore.satelliteIds"
+          :options="authedSatellite"
+          :props="{ multiple: true, expandTrigger: 'hover' }"
+          clearable
+          filterable
+          collapse-tags
+          :max-collapse-tags="5"
+          style="width: 100% !important"
+          tag-type="primary"
+          placeholder="请选择卫星"
+          @change="setSatelliteMultiSelectList"
+        />
+      </FormLabel>
+      <div class="w-200px">
+        <FormLabel
+          label="遥测类型"
+          pickerLabelTextClass=" w-[70px] !bg-(--text-white) !text-(--text-secondary)"
+          pickerLabelClass="mr-[32px]"
+          style="width: 100% !important"
+        >
+          <div
+            class="flex w-[100px] items-center justify-center rounded-br-[4px] border border-(--form-border)"
+          >
+            <Switch
+              v-model="telemetryType"
+              inline-prompt
+              active-text="实时"
+              inactive-text="延时"
+            />
+          </div>
+        </FormLabel>
+      </div>
+    </div>
+
     <VueDragSplit
       ref="VueDragSplitRef"
       :generateWindowConfig="generateWindowConfig"
@@ -14,6 +58,7 @@
       </template>
       <template #TabView="win">
         <WindowContent :win="win" :key="`${win.key}_${refreshCounter}`" />
+        <div></div>
       </template>
 
       <template #placeHolder>
@@ -23,14 +68,21 @@
       </template>
     </VueDragSplit>
 
-    <!-- <div class="h-[350px] border">
-
-    </div> -->
+    <WebSocket
+      ref="webSocket"
+      :pageName="'[Test 测试窗口]'"
+      url="ws://10.67.206.150:8223/socket/ait-info"
+      @reconnect="reconnectSocket"
+      @on-w-s-message="onWSMessage"
+      @on-ws-open="reconnectSocket"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
 // 引入组件
+import { ParamGroupRes } from '@common/api/sat-basic/types/ParamTypes'
+import { querySatelliteGroup } from '@common/api/sat-basic/UserModel'
 import Bus from '@satManager/utils/eventbus'
 import { VueDragSplit } from 'vue-drag-split'
 // 引入样式文件
@@ -38,28 +90,25 @@ import 'vue-drag-split/dist/style.css'
 
 import { nextTick, onMounted, ref, watch } from 'vue'
 
-import { Button } from '@monorepo/ui'
+import { Cascader, FormLabel, Switch, WebSocket } from '@monorepo/ui'
 
-import { useAppStore } from '@/store'
-import { useAitRealTimeTelemetryStore } from '@/store/modules/aitRealTimeTelemetry'
+import { aitMultipleRealTimeTelemetryStore } from '@/store/modules/aitRealTimeTelemetry'
 
+import { useTableWebSocket } from '../hooks/table'
 import WindowContent from './WindowContent.vue'
-
-interface Node {
-  l: string
-  v: string
-  k: string
-}
 
 // 接收父组件传递的选中参数列表
 const props = defineProps<{
   selectedParams: string[]
 }>()
 
-const AITStore = useAitRealTimeTelemetryStore()
+const AITStore = aitMultipleRealTimeTelemetryStore()
 const activeTabKey = ref('')
 const windowList = ref<any[]>([])
 const VueDragSplitRef = ref<any>(null)
+
+const { onWSMessage, reconnectSocket, webSocket, telemetryType } =
+  useTableWebSocket()
 
 // 已存在的窗口 key 集合，用于跟踪当前打开的窗口
 const existingWindowKeys = ref<Set<string>>(new Set())
@@ -72,13 +121,13 @@ const refreshAllWindows = () => {
 }
 
 // 监听选中参数的变化，更新 windowList
-const handleChangePackageList = async (params: Node[]) => {
+const handleChangePackageList = async (params: ParamGroupRes[]) => {
   if (!VueDragSplitRef.value) {
     return
   }
 
   // 获取当前选中参数的 key 集合
-  const selectedKeys = new Set(params.map((node) => node.k || node.l))
+  const selectedKeys = new Set(params.map((node) => node.pkgCode))
 
   // 找出需要关闭的窗口（之前存在但现在不在选中列表中的）
   const keysToClose = Array.from(existingWindowKeys.value).filter(
@@ -87,7 +136,7 @@ const handleChangePackageList = async (params: Node[]) => {
 
   // 找出需要新建的窗口（现在选中但之前不存在的）
   const nodesToAdd = params.filter(
-    (node) => !existingWindowKeys.value.has(node.k || node.l)
+    (node) => !existingWindowKeys.value.has(node.pkgCode)
   )
 
   // 先关闭不再选中的窗口
@@ -141,9 +190,9 @@ const handleChangePackageList = async (params: Node[]) => {
     // 使用 newWindow 方法创建窗口，传递完整的窗口配置
     // 确保 key 是字符串或数字类型
     const windowConfig = {
-      key: node.k || node.l || Date.now().toString(),
-      label: node.l || '未命名参数',
-      value: node.v || '',
+      key: node.pkgCode || Date.now().toString(),
+      label: node.pkgCode || '未命名参数',
+      value: node.pkgCode || '',
       count: 1,
     }
 
@@ -154,7 +203,7 @@ const handleChangePackageList = async (params: Node[]) => {
         typeof VueDragSplitRef.value.newWindow === 'function'
       ) {
         VueDragSplitRef.value.newWindow(windowConfig)
-        existingWindowKeys.value.add(node.k || node.l)
+        existingWindowKeys.value.add(node.pkgCode)
         // 每次创建窗口后等待一下，确保组件有时间处理
         await nextTick()
       }
@@ -167,7 +216,7 @@ const handleChangePackageList = async (params: Node[]) => {
   // 如果有窗口，激活第一个窗口
   if (params.length > 0) {
     await nextTick()
-    activeTabKey.value = params[0].k || params[0].l
+    activeTabKey.value = params[0].pkgCode
   } else {
     activeTabKey.value = ''
   }
@@ -207,17 +256,14 @@ const setActiveTab = async (params: any) => {
     return
   }
 
-  console.log(VueDragSplitRef.value, 'VueDragSplitRef.value')
-  console.log(VueDragSplitRef.value.windowList, 'VueDragSplitRef.value')
-
-  const targetKey = params.k || params.l
+  const targetKey = params.pkgCode
 
   // 等待组件完全初始化
   await nextTick()
 
   // 验证窗口是否存在于 windowList 中
   const targetWindow = windowList.value.find(
-    (win) => win.key === targetKey || win.label === params.l
+    (win) => win.key === targetKey || win.label === params.pkgCode
   )
 
   if (!targetWindow) {
@@ -236,7 +282,52 @@ const setActiveTab = async (params: any) => {
   }
 }
 
+const setSatelliteMultiSelectList = (data: any) => {
+  console.log(data, ' dddd')
+
+  const statelliteIds = data.map(
+    (i: string[]) => Array.isArray(i) && i[i.length - 1]
+  )
+
+  const statelliteList = statelliteIds.map(
+    (i: string) => AITStore.satelliteIdMap[i]
+  )
+
+  console.log(statelliteList, 'statelliteList')
+
+  AITStore.setSatelliteIds(statelliteIds)
+  AITStore.setSelectedSatelliteList(statelliteList)
+}
+
+const init = () => {
+  if (!Object.keys(AITStore.satelliteIdMap).length) {
+    return setTimeout(() => {
+      init()
+    }, 30)
+  }
+
+  const statelliteList = AITStore.satelliteIds.map(
+    (i: string) => AITStore.satelliteIdMap[i]
+  )
+  AITStore.setSelectedSatelliteList(statelliteList)
+}
+
 onMounted(() => {
+  init()
+})
+
+const authedSatellite = ref()
+const getSatelliteGroup = async () => {
+  const res = await querySatelliteGroup()
+  console.log(res, 'res')
+  if (res.status) {
+    authedSatellite.value = res.info
+    AITStore.setSatelliteIdMap(res.info)
+  }
+}
+
+onMounted(() => {
+  getSatelliteGroup()
   Bus.$on('showPackage', async (params: any) => {
     setActiveTab(params)
   })
@@ -244,10 +335,9 @@ onMounted(() => {
 
 function onCloseWindow(params: any) {
   refreshAllWindows()
-  console.log('onCloseWindow :>> ', params)
   Bus.$emit('closeWindow', params)
-  if (params && params.key) {
-    existingWindowKeys.value.delete(params.key)
+  if (params && params.value) {
+    existingWindowKeys.value.delete(params.value)
   }
 }
 
@@ -276,11 +366,51 @@ function onDragend(params: any) {
 }
 
 #split_window {
-  // height: calc(100% - 350px);
+  height: calc(100% - 60px);
   background: none !important;
 }
 
 :deep(.split_container) {
+  .split_view_label_box {
+    // max-width: 100%;
+    // overflow-x: auto;
+    // overflow-y: hidden;
+    // scrollbar-width: thin;
+    // scrollbar-color: var(--fill-darker) var(--fill-light);
+
+    // &::-webkit-scrollbar {
+    //   width: 8px !important;
+    //   height: 8px !important;
+    // }
+
+    // &::-webkit-scrollbar-track {
+    //   background: var(--fill-light) !important;
+    //   border-radius: 4px;
+    // }
+
+    // &::-webkit-scrollbar-thumb {
+    //   background: linear-gradient(
+    //     135deg,
+    //     var(--fill-darker) 0%,
+    //     var(--border-dark) 100%
+    //   ) !important;
+    //   border-radius: 4px;
+    //   transition: background 0.3s ease;
+
+    //   &:hover {
+    //     background: linear-gradient(
+    //       135deg,
+    //       var(--text-regular) 0%,
+    //       var(--fill-darker) 100%
+    //     ) !important;
+    //   }
+    // }
+
+    // .header_item {
+    //   min-width: 160px !important;
+    // }
+  }
+
   .Resizer.horizontal {
     border: 1px solid transparent !important;
     background: transparent !important;
