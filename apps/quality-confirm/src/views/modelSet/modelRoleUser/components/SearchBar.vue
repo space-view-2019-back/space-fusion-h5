@@ -15,7 +15,6 @@
           :show-all-levels="false"
           style="width: 220px"
           @clear="handleSearch"
-          @keyup.enter="handleSearch"
         />
       </FormLabel>
 
@@ -51,8 +50,8 @@
 
       <Button @click="handleReset">重置</Button>
     </div>
-    <Button type="info" plain :icon="Plus" @click="createModelUserRole">
-      新增关联
+    <Button type="info" plain :icon="Plus" @click="createModelRoleUser">
+      新增型号角色用户
     </Button>
   </div>
 </template>
@@ -69,7 +68,7 @@ import { Button, Cascader, FormLabel, Input } from '@monorepo/ui'
 const userStore = useUserStore()
 
 const searchForm = reactive({
-  userId: '',
+  userId: '' as any,
   modelName: '',
   roleName: '',
 })
@@ -84,8 +83,8 @@ watch(
   }
 )
 
-const createModelUserRole = () => {
-  eventbus.$emit('openModelUserRoleDialog', { mode: 'create' })
+const createModelRoleUser = () => {
+  eventbus.$emit('openModelRoleUserDialog', { mode: 'create' })
 }
 
 const handleSearch = () => {
@@ -99,7 +98,7 @@ const handleSearch = () => {
   if (searchForm.roleName) {
     params.roleName = searchForm.roleName
   }
-  eventbus.$emit('searchModelUserRole', params)
+  eventbus.$emit('searchModelRoleUser', params)
 }
 
 const handleReset = () => {

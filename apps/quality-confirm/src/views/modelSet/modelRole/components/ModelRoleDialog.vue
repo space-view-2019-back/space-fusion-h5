@@ -14,18 +14,6 @@
         :label-width="120"
         label-position="left"
       >
-        <CustomFormItem
-          prop="userId"
-          v-model="form.userId"
-          form-type="userSelectSearch"
-          label="人员选择"
-          userDialogTitle="人员"
-          required
-          :options="userStore.userList"
-          inputFullWidth
-          :userNicknameMap="userStore.idNicknameMap"
-          @update:model-value="handleUserChange"
-        />
         <FormItem label="型号：" prop="modelId">
           <SelectV2
             v-model="form.modelId"
@@ -68,9 +56,9 @@
 
 <script lang="ts" setup>
 import {
-  createModelUserRoleApi,
-  updateModelUserRoleApi,
-} from '@quality/api/wave/modelUserRole'
+  saveModelRoleApi,
+  updateModelRoleApi,
+} from '@quality/api/wave/modelRole'
 import eventbus from '@quality/utils/eventbus'
 import { cloneDeep } from 'lodash-es'
 
@@ -85,29 +73,20 @@ import {
 
 import { ElMessage, FormInstance, FormRules } from 'element-plus'
 
-import {
-  Button,
-  CustomFormItem,
-  Dialog,
-  Form,
-  FormItem,
-  Input,
-  SelectV2,
-} from '@monorepo/ui'
+import { Button, Dialog, Form, FormItem, SelectV2 } from '@monorepo/ui'
 
 defineProps<{
   modelList: any[]
   roleList: any[]
-  userStore: any
 }>()
 
 const mode = ref<'create' | 'modify'>('create')
 
 const getMode = computed(() => {
   if (mode.value === 'create') {
-    return '新增用户型号角色关联'
+    return '新增型号角色绑定'
   } else {
-    return '编辑用户型号角色关联'
+    return '编辑型号角色绑定'
   }
 })
 
@@ -115,13 +94,6 @@ const dialogFormVisible = ref(false)
 const ruleFormRef = ref<FormInstance>()
 
 const rules = reactive<FormRules>({
-  userId: [
-    {
-      required: true,
-      message: '请选择用户',
-      trigger: ['blur', 'change'],
-    },
-  ],
   modelId: [
     {
       required: true,
@@ -138,25 +110,18 @@ const rules = reactive<FormRules>({
   ],
 })
 
-const handleUserChange = (value: any) => {
-  setTimeout(() => {
-    ruleFormRef.value?.validateField('userId')
-  }, 100)
-}
-
 /**
  * 表单数据
  */
 const baseForm = {
   id: undefined,
-  userId: '',
   modelId: '',
   roleId: '',
 }
 const form = ref<any>(cloneDeep(baseForm))
 
 /**
- * 创建或编辑关联
+ * 创建或编辑型号角色绑定
  */
 const loading = ref(false)
 const handleConfirm = async (formEl: FormInstance | undefined) => {
@@ -166,25 +131,23 @@ const handleConfirm = async (formEl: FormInstance | undefined) => {
       loading.value = true
       try {
         if (mode.value === 'create') {
-          const { status } = await createModelUserRoleApi({
-            userId: form.value.userId,
-            modelId: form.value.modelId,
-            roleId: form.value.roleId,
-          })
+          const { status } = await saveModelRoleApi(
+            form.value.modelId,
+            form.value.roleId
+          )
           if (!status) return
           ElMessage.success('创建成功')
           form.value = cloneDeep(baseForm)
         } else if (mode.value === 'modify') {
-          const { status } = await updateModelUserRoleApi({
-            id: form.value.id,
-            userId: form.value.userId,
-            modelId: form.value.modelId,
-            roleId: form.value.roleId,
-          })
+          const { status } = await updateModelRoleApi(
+            form.value.id,
+            form.value.modelId,
+            form.value.roleId
+          )
           if (!status) return
           ElMessage.success('修改成功')
         }
-        eventbus.$emit('queryModelUserRoleTable', null)
+        eventbus.$emit('queryModelRoleTable', null)
         dialogFormVisible.value = false
         form.value = cloneDeep(baseForm)
       } finally {
@@ -197,7 +160,7 @@ const handleConfirm = async (formEl: FormInstance | undefined) => {
 }
 
 onMounted(() => {
-  eventbus.$on('openModelUserRoleDialog', async (data: any) => {
+  eventbus.$on('openModelRoleDialog', async (data: any) => {
     if (data.mode === 'create') {
       form.value = cloneDeep(baseForm)
       mode.value = 'create'
@@ -205,7 +168,6 @@ onMounted(() => {
       mode.value = 'modify'
       form.value = { ...data.row }
     }
-    // 加载下拉列表
     setTimeout(() => {
       nextTick(() => {
         ruleFormRef.value?.clearValidate()
@@ -216,7 +178,7 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
-  eventbus.$off('openModelUserRoleDialog')
+  eventbus.$off('openModelRoleDialog')
 })
 </script>
 

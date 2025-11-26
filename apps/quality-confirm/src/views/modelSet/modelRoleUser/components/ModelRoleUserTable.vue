@@ -29,8 +29,8 @@
           </Tag>
         </template>
       </vxe-column>
-      <vxe-column title="型号" field="modelName" min-width="150" />
-      <vxe-column title="角色" field="roleName" min-width="150" />
+      <vxe-column title="型号名称" field="modelName" min-width="200" />
+      <vxe-column title="角色名称" field="roleName" min-width="200" />
       <vxe-column field="createAt" title="创建时间" min-width="180" />
       <vxe-column field="updateAt" title="更新时间" min-width="180" />
       <vxe-column title="操作" min-width="200" fixed="right">
@@ -66,10 +66,10 @@
 
 <script lang="ts" setup>
 import {
-  batchDeleteModelUserRoleApi,
-  deleteModelUserRoleApi,
-  getModelUserRolePageApi,
-} from '@quality/api/wave/modelUserRole'
+  batchDeleteModelRoleUserApi,
+  deleteModelRoleUserApi,
+  getModelRoleUserPageApi,
+} from '@quality/api/wave/modelRoleUser'
 import eventbus from '@quality/utils/eventbus'
 import { VxeTableInstance } from 'vxe-table'
 
@@ -80,8 +80,6 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { Button, Pagination, Tag } from '@monorepo/ui'
 
 const props = defineProps<{
-  modelList: any[]
-  roleList: any[]
   userStore: any
 }>()
 
@@ -95,10 +93,10 @@ const total = ref(0)
 const searchParams = ref<any>({})
 
 onMounted(async () => {
-  eventbus.$on('queryModelUserRoleTable', async () => {
+  eventbus.$on('queryModelRoleUserTable', async () => {
     await updateTable()
   })
-  eventbus.$on('searchModelUserRole', (params: any) => {
+  eventbus.$on('searchModelRoleUser', (params: any) => {
     searchParams.value = params
     current.value = 1
     updateTable()
@@ -107,8 +105,8 @@ onMounted(async () => {
 })
 
 onUnmounted(() => {
-  eventbus.$off('queryModelUserRoleTable')
-  eventbus.$off('searchModelUserRole')
+  eventbus.$off('queryModelRoleUserTable')
+  eventbus.$off('searchModelRoleUser')
 })
 
 /**
@@ -119,7 +117,7 @@ const tableData = ref<any[]>([])
 const updateTable = async () => {
   tableLoading.value = true
   try {
-    const { status, info } = await getModelUserRolePageApi({
+    const { status, info } = await getModelRoleUserPageApi({
       current: current.value,
       size: pageSize.value,
       ...searchParams.value,
@@ -135,19 +133,19 @@ const updateTable = async () => {
 }
 
 /**
- * 编辑关联
+ * 编辑型号角色用户
  */
 const handleEdit = (row: any) => {
-  eventbus.$emit('openModelUserRoleDialog', { row, mode: 'modify' })
+  eventbus.$emit('openModelRoleUserDialog', { row, mode: 'modify' })
 }
 
 /**
- * 删除关联
+ * 删除型号角色用户
  */
 const handleDelete = async (row: any) => {
   try {
     await ElMessageBox.confirm(
-      `确认删除用户【${props.userStore.idNicknameMap[row.userId]}】与型号【${row.modelName}】角色【${row.roleName}】的关联吗？`,
+      `确认删除用户【${props.userStore.idNicknameMap[row.userId]}】与型号【${row.modelName}】角色【${row.roleName}】的绑定吗？`,
       '提示',
       {
         confirmButtonText: '确定',
@@ -155,7 +153,7 @@ const handleDelete = async (row: any) => {
         type: 'warning',
       }
     )
-    const { status } = await deleteModelUserRoleApi(row.id)
+    const { status } = await deleteModelRoleUserApi(row.id)
     if (status) {
       ElMessage.success('删除成功')
       await updateTable()
@@ -179,12 +177,12 @@ const handleCheckboxAll = ({ records }: any) => {
 
 const handleBatchDelete = async () => {
   if (selectedRowIds.value.length === 0) {
-    ElMessage.warning('请选择要删除的关联')
+    ElMessage.warning('请选择要删除的型号角色用户')
     return
   }
   try {
     await ElMessageBox.confirm(
-      `确认删除选中的 ${selectedRowIds.value.length} 个关联吗？`,
+      `确认删除选中的 ${selectedRowIds.value.length} 个型号角色用户吗？`,
       '提示',
       {
         confirmButtonText: '确定',
@@ -192,7 +190,7 @@ const handleBatchDelete = async () => {
         type: 'warning',
       }
     )
-    const { status } = await batchDeleteModelUserRoleApi(selectedRowIds.value)
+    const { status } = await batchDeleteModelRoleUserApi(selectedRowIds.value)
     if (status) {
       ElMessage.success('批量删除成功')
       selectedRowIds.value = []

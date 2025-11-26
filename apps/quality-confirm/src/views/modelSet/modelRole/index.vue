@@ -1,30 +1,20 @@
 <template>
-  <div class="model-user-role-management">
+  <div class="model-role-management">
     <SearchBar />
-    <UserRoleTable
-      :model-list="modelList"
-      :role-list="roleList"
-      :user-store="userStore"
-    />
-    <UserRoleDialog
-      :model-list="modelList"
-      :user-store="userStore"
-      :role-list="roleList"
-    />
+    <ModelRoleTable />
+    <ModelRoleDialog :model-list="modelList" :role-list="roleList" />
   </div>
 </template>
 
 <script setup lang="ts">
-import { useUserStore } from '@common/store'
-
 import { onMounted, ref } from 'vue'
 
 import { getAllModelListApi } from '@/api/wave/mode'
 import { getAllRoleListApi } from '@/api/wave/role'
 
+import ModelRoleDialog from './components/ModelRoleDialog.vue'
+import ModelRoleTable from './components/ModelRoleTable.vue'
 import SearchBar from './components/SearchBar.vue'
-import UserRoleDialog from './components/UserRoleDialog.vue'
-import UserRoleTable from './components/UserRoleTable.vue'
 
 /**
  * 型号列表
@@ -68,17 +58,14 @@ const loadRoleList = async () => {
   }
 }
 
-const userStore = useUserStore()
-
 onMounted(() => {
   loadModelList()
   loadRoleList()
-  userStore.getUserListAndMap()
 })
 </script>
 
 <style lang="scss" scoped>
-.model-user-role-management {
+.model-role-management {
   display: flex;
   flex-direction: column;
   height: 100%;
