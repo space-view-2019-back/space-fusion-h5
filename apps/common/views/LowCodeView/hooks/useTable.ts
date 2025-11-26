@@ -1,4 +1,5 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+
 import { ElMessage, ElMessageBox } from 'element-plus'
 
 import lowCodeAPI from '../../../api/low-code'
@@ -27,7 +28,11 @@ const getCustomTableData = (data: any, type: string) => {
     switch (type) {
       case 'input':
         if (tableData[index]) {
-          return tableData[index][`${field}_data`] || tableData[index][`${field}`] || '--'
+          return (
+            tableData[index][`${field}_data`] ||
+            tableData[index][`${field}`] ||
+            '--'
+          )
         }
 
         return '-'
@@ -59,8 +64,6 @@ export const useTable = () => {
     field?: string
   ) => {
     // 根据控件类型设置特定的列配置
-    console.log(controlType, 'controlType -----')
-
     switch (controlType) {
       case 'SINGLE_TEXT':
       case 'input':
@@ -100,12 +103,10 @@ export const useTable = () => {
         columnConfig.formatter = ({ cellValue }: any) => {
           if (!cellValue) return '-'
           if (typeof cellValue == 'string') {
-            return new Date(cellValue).toLocaleDateString('zh-CN')
+            return cellValue
           }
 
           if (Array.isArray(cellValue)) {
-            console.log(cellValue, '----cellValue---')
-
             return cellValue
               .map((item: any) => {
                 return new Date(item).toLocaleDateString('zh-CN')
@@ -1039,4 +1040,3 @@ export const useTable = () => {
     getApproval,
   }
 }
-

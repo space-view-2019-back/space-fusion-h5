@@ -24,6 +24,7 @@ export const updateProcessDefinitionApi = (data: {
   id: number | string
   name: string
   description?: string
+  modelId: string
 }) => {
   return axios.postJson(
     `${baseUrl}/wave-process-plan-version/definition/update`,
@@ -226,4 +227,12 @@ export const getProcessPlanExecutionNodeApprovalStatusDetailApi = (
       processPlanExecutionId: id,
     }
   )
+}
+
+// 根据型号角色ID查询绑定的用户ID列表（分页）
+export const getUserIdListApi = (modelId: string, needAllData?: boolean) => {
+  return axios.postJson<any>(`${baseUrl}/wave/model/role/dict`, {
+    needAllData,
+    modelId
+  })
 }

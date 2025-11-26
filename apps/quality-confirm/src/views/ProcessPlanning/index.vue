@@ -12,6 +12,7 @@
 
 <script setup lang="ts">
 import { getUserSelectList } from '@common/api/sat-basic/UserModel'
+import { getAllModelListApi } from '@quality/api/wave/mode'
 import { useProcessPlanningStore } from '@quality/store/modules/processPlanning'
 import { useElementSize } from '@vueuse/core'
 
@@ -37,8 +38,22 @@ const userSelectList = async () => {
   }
 }
 
+const getAllModelList = async () => {
+  const res = await getAllModelListApi()
+  if (res.status) {
+    ProcessPlanning.setModelList(
+      res.info.map((item: any) => ({
+        label: item.modelName,
+        value: item.id,
+      }))
+    )
+  }
+  // modelList.value
+}
+
 onMounted(() => {
   userSelectList()
+  getAllModelList()
 })
 </script>
 

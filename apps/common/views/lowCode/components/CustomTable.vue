@@ -289,7 +289,7 @@
             />
           </div>
         </div>
-        <div class="merge-container">
+        <!-- <div class="merge-container">
           <div class="merge-header">
             <div class="merge-title">
               <svg
@@ -330,9 +330,7 @@
             </Button>
           </div>
 
-          <!-- 合并数据输入区 -->
           <div class="merge-content">
-            <!-- 空状态 -->
             <div v-if="mergeData.length === 0" class="merge-empty">
               <svg
                 class="empty-icon"
@@ -351,7 +349,6 @@
               <p class="empty-hint">点击"添加规则"开始配置</p>
             </div>
 
-            <!-- 规则列表 -->
             <div v-else class="merge-list">
               <div class="merge-list-header">
                 <div class="header-cell">行</div>
@@ -412,7 +409,7 @@
               </div>
             </div>
           </div>
-        </div>
+        </div> -->
       </div>
 
       <template #footer>

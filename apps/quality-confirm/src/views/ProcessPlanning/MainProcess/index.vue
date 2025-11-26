@@ -189,6 +189,7 @@
     <NodeInfoDialog
       v-model:visible="nodeInfoDialogVisible"
       :node="selectedNode"
+      :processPlanDefinition="processPlanDefinition"
       :showType="showType"
       @save="handleNodeSave"
       @delete="handleNodeDelete"
