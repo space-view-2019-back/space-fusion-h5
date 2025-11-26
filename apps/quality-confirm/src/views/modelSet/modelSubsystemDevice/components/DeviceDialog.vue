@@ -14,24 +14,13 @@
         :label-width="140"
         label-position="left"
       >
-        <FormItem label="型号：" prop="modelId">
-          <SelectV2
-            v-model="form.modelId"
-            placeholder="请选择型号"
-            clearable
-            filterable
-            :options="modelList"
-            @change="handleModelChange"
-          />
-        </FormItem>
         <FormItem label="型号分系统关联：" prop="modelSubsystemId">
           <SelectV2
             v-model="form.modelSubsystemId"
             placeholder="请先选择型号"
             clearable
             filterable
-            :options="filteredModelSubsystemList"
-            :disabled="!form.modelId"
+            :options="modelSubsystemList"
           />
         </FormItem>
         <FormItem label="设备：" prop="deviceId">
@@ -93,7 +82,10 @@
 </template>
 
 <script lang="ts" setup>
-import { getModelSubsystemByModelIdApi } from '@quality/api/wave/modelSubsystem'
+import {
+  getModelSubsystemByModelIdApi,
+  getModelSubsystemPageApi,
+} from '@quality/api/wave/modelSubsystem'
 import {
   createModelSubsystemDeviceApi,
   StatusEnum,
@@ -155,13 +147,6 @@ const statusList = ref([
 ])
 
 const rules = reactive<FormRules>({
-  modelId: [
-    {
-      required: true,
-      message: '请选择型号',
-      trigger: ['blur', 'change'],
-    },
-  ],
   modelSubsystemId: [
     {
       required: true,
@@ -207,7 +192,6 @@ const rules = reactive<FormRules>({
  */
 const baseForm = {
   id: undefined,
-  modelId: undefined,
   modelSubsystemId: undefined,
   deviceId: undefined,
   quantity: undefined,
@@ -216,57 +200,20 @@ const baseForm = {
 }
 const form = ref<any>(cloneDeep(baseForm))
 
-/**
- * 型号分系统关联列表（根据选择的型号过滤）
- */
-const currentModelSubsystemList = ref<any[]>([])
-const filteredModelSubsystemList = computed(() => {
-  return currentModelSubsystemList.value.map((item: any) => ({
-    label: item.label,
-    value: item.value,
-  }))
-})
-
-/**
- * 处理型号变化
- */
-const handleModelChange = async (
-  modelId: number | string | undefined,
-  preserveModelSubsystemId = false
-) => {
-  if (!modelId) {
-    currentModelSubsystemList.value = []
-    form.value.modelSubsystemId = undefined
-    return
+const modelSubsystemList = ref<any[]>([])
+const loadModelSubsystemList = async () => {
+  const { status, info } = await getModelSubsystemPageApi({
+    current: 1,
+    size: 9999,
+  })
+  if (status) {
+    modelSubsystemList.value = (info.records || []).map((item: any) => ({
+      label: `${item.modelName || ''} - ${item.subsystemName || ''}`,
+      value: item.id,
+      modelId: item.modelId,
+      subsystemId: item.subsystemId,
+    }))
   }
-  // 保存当前的 modelSubsystemId，用于编辑模式下的回显
-  const currentModelSubsystemId = form.value.modelSubsystemId
-  try {
-    const { status, info } = await getModelSubsystemByModelIdApi(modelId)
-    if (status) {
-      currentModelSubsystemList.value = (info || []).map((item: any) => ({
-        label: item.subsystemName,
-        value: item.id,
-        modelId: item.modelId,
-        subsystemId: item.subsystemId,
-      }))
-    } else {
-      currentModelSubsystemList.value = []
-    }
-  } catch {
-    currentModelSubsystemList.value = []
-  }
-  // 如果是编辑模式且需要保留，且原来的 modelSubsystemId 在新列表中，则保留它
-  if (preserveModelSubsystemId && currentModelSubsystemId) {
-    const exists = currentModelSubsystemList.value.some(
-      (item: any) => item.value === currentModelSubsystemId
-    )
-    if (exists) {
-      form.value.modelSubsystemId = currentModelSubsystemId
-      return
-    }
-  }
-  form.value.modelSubsystemId = undefined
 }
 
 /**
@@ -281,7 +228,6 @@ const handleConfirm = async (formEl: FormInstance | undefined) => {
       try {
         if (mode.value === 'create') {
           const { status } = await createModelSubsystemDeviceApi({
-            // modelId: form.value.modelId,
             modelSubsystemId: form.value.modelSubsystemId,
             deviceId: form.value.deviceId,
             quantity: form.value.quantity,
@@ -294,7 +240,6 @@ const handleConfirm = async (formEl: FormInstance | undefined) => {
         } else if (mode.value === 'modify') {
           const { status } = await updateModelSubsystemDeviceApi({
             id: form.value.id,
-            // modelId: form.value.modelId,
             modelSubsystemId: form.value.modelSubsystemId,
             deviceId: form.value.deviceId,
             quantity: form.value.quantity,
@@ -307,7 +252,6 @@ const handleConfirm = async (formEl: FormInstance | undefined) => {
         eventbus.$emit('queryModelSubsystemDeviceTable', null)
         dialogFormVisible.value = false
         form.value = cloneDeep(baseForm)
-        currentModelSubsystemList.value = []
       } finally {
         loading.value = false
       }
@@ -322,15 +266,11 @@ onMounted(() => {
     if (data.mode === 'create') {
       form.value = cloneDeep(baseForm)
       mode.value = 'create'
-      currentModelSubsystemList.value = []
     } else {
       mode.value = 'modify'
       form.value = { ...data.row }
-      // 加载对应的型号分系统关联列表，编辑模式下需要保留 modelSubsystemId
-      if (form.value.modelId) {
-        await handleModelChange(form.value.modelId, true)
-      }
     }
+    loadModelSubsystemList()
     setTimeout(() => {
       nextTick(() => {
         ruleFormRef.value?.clearValidate()
