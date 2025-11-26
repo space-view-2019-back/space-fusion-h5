@@ -112,13 +112,12 @@
 </template>
 
 <script lang="ts" setup>
+import { BudgetTypeEnum, ConfigTypeEnum } from '@bizOps/api/budgetConfig'
 import { useElementSize } from '@vueuse/core'
 
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 
 import { Button, SelectV2, Tag } from '@monorepo/ui'
-
-import { BudgetTypeEnum, ConfigTypeEnum } from '@/api/budgetConfig'
 
 import { useBudgetConfigList } from '../hooks/useBudgetConfig'
 

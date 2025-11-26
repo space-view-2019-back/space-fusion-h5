@@ -254,6 +254,12 @@
 </template>
 
 <script lang="ts" setup>
+import { contractPlanListApi, VueSelectVO } from '@bizOps/api/model'
+import { getPlanSelectApi } from '@bizOps/api/project'
+import {
+  createRevenueSchemeApi,
+  editRevenueSchemeApi,
+} from '@bizOps/api/revenueScheme'
 import { getTemplateConfigApi } from '@common/api/space-cloud-office-platform/documentManage'
 import { useAppStore, useUserStore } from '@common/store'
 import { NodeType } from '@oa/views/H5/enum'
@@ -290,12 +296,6 @@ import {
 } from '@monorepo/ui'
 import { findNodeFromTreeByValue, recursiveTree } from '@monorepo/utils'
 
-import { contractPlanListApi, VueSelectVO } from '@/api/model'
-import { getPlanSelectApi } from '@/api/project'
-import {
-  createRevenueSchemeApi,
-  editRevenueSchemeApi,
-} from '@/api/revenueScheme'
 import eventbus from '@/utils/eventbus'
 
 const mode = ref<'create' | 'edit'>('create')

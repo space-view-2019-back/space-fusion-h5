@@ -286,6 +286,14 @@
 </template>
 
 <script lang="ts" setup>
+import {
+  createProjectApi,
+  getProjectDetailApi,
+  ProjectCreateRequest,
+  ProjectFormData,
+  ProjectUpdateRequest,
+  updateProjectApi,
+} from '@bizOps/api/project'
 import { getTemplateConfigApi } from '@common/api/space-cloud-office-platform/documentManage'
 import { useAppStore, useUserStore } from '@common/store'
 import { NodeType } from '@oa/views/H5/enum'
@@ -314,14 +322,6 @@ import {
   UserSelectSearch,
 } from '@monorepo/ui'
 
-import {
-  createProjectApi,
-  getProjectDetailApi,
-  ProjectCreateRequest,
-  ProjectFormData,
-  ProjectUpdateRequest,
-  updateProjectApi,
-} from '@/api/project'
 import eventbus from '@/utils/eventbus'
 
 const mode = ref<'create' | 'edit' | 'view'>('create')

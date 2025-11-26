@@ -256,6 +256,16 @@
 </template>
 
 <script lang="ts" setup>
+import {
+  getDataVersionListApi,
+  VersionTypeEnum,
+} from '@bizOps/api/data-version'
+import { getProcessDetailApi } from '@bizOps/api/process'
+import {
+  deleteRevenueSchemeApi,
+  getRevenueSchemeDetailApi,
+  getRevenueSchemeListApi,
+} from '@bizOps/api/revenueScheme'
 import { getTemplateConfigApi } from '@common/api/space-cloud-office-platform/documentManage'
 import { NodeType, ProcessStatus, ProcessStatusMap } from '@oa/views/H5/enum'
 import { cloneDeep } from 'lodash-es'
@@ -275,13 +285,6 @@ import {
   UserSelectSearch,
 } from '@monorepo/ui'
 
-import { getDataVersionListApi, VersionTypeEnum } from '@/api/data-version'
-import { getProcessDetailApi } from '@/api/process'
-import {
-  deleteRevenueSchemeApi,
-  getRevenueSchemeDetailApi,
-  getRevenueSchemeListApi,
-} from '@/api/revenueScheme'
 import { useAppStore, useUserStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 

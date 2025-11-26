@@ -52,6 +52,7 @@
 </template>
 
 <script lang="ts" setup>
+import { ContractNode, fundsResultApi } from '@bizOps/api/contract'
 import { cloneDeep } from 'lodash-es'
 
 import { computed, nextTick, reactive, ref, watch } from 'vue'
@@ -66,8 +67,6 @@ import {
   FormItem,
   InputNumber,
 } from '@monorepo/ui'
-
-import { ContractNode, fundsResultApi } from '@/api/contract'
 
 interface Props {
   modelValue: boolean

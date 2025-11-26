@@ -33,16 +33,15 @@
 </template>
 
 <script setup lang="ts">
-import { useElementSize } from '@vueuse/core'
-import type { VxeGridInstance, VxeTablePropTypes } from 'vxe-table'
-
-import { computed, onMounted, PropType, ref } from 'vue'
-
 import {
   BudgetTypeEnum,
   ConfigTypeEnum,
   DataTypeEnum,
-} from '@/api/budgetConfig'
+} from '@bizOps/api/budgetConfig'
+import { useElementSize } from '@vueuse/core'
+import type { VxeGridInstance, VxeTablePropTypes } from 'vxe-table'
+
+import { computed, onMounted, PropType, ref } from 'vue'
 
 const props = defineProps({
   budgetType: {

@@ -1,6 +1,5 @@
+import { BudgetTypeEnum } from '@bizOps/api/budgetConfig'
 import request from '@bizOps/utils/request'
-
-import { BudgetTypeEnum } from '@/api/budgetConfig'
 
 /**
  * 创建预算计划

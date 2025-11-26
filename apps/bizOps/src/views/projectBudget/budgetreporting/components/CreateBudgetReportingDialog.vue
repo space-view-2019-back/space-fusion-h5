@@ -151,6 +151,12 @@
 </template>
 
 <script lang="ts" setup>
+import {
+  createBudgetSchemeApi,
+  editBudgetSchemeApi,
+} from '@bizOps/api/budget-scheme'
+import { BudgetTypeEnum } from '@bizOps/api/budgetConfig'
+import { VueSelectVO } from '@bizOps/api/model'
 import { getTemplateConfigApi } from '@common/api/space-cloud-office-platform/documentManage'
 import { useAppStore, useUserStore } from '@common/store'
 import { NodeType } from '@oa/views/H5/enum'
@@ -183,9 +189,6 @@ import {
 } from '@monorepo/ui'
 import { recursiveTree } from '@monorepo/utils'
 
-import { createBudgetSchemeApi, editBudgetSchemeApi } from '@/api/budget-scheme'
-import { BudgetTypeEnum } from '@/api/budgetConfig'
-import { VueSelectVO } from '@/api/model'
 import eventbus from '@/utils/eventbus'
 
 import BudgetReportingTable from './BudgetReportingTable.vue'
