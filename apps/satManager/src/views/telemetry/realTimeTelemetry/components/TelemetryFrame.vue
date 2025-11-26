@@ -152,6 +152,15 @@ const showChartPanel = ref(false)
 
 // 手动切换图表面板
 const toggleChartPanel = () => {
+  if (!chart.value) {
+    MAX_RETRIES = 0
+    initChart()
+    setTimeout(() => {
+      toggleChartPanel()
+    }, 300)
+    return
+  }
+
   showChartPanel.value = !showChartPanel.value
 
   // 等待DOM更新后重新计算图表尺寸
@@ -233,13 +242,16 @@ const setDataHeight = () => {
 
 const chartData = ref<queryTelemetryFrameQualityData>()
 const initChart = () => {
-  MAX_RETRIES = 0
+  if (MAX_RETRIES > 30) {
+    return
+  }
   if (chart.value) {
     chart.value.dispose()
   }
 
   if (!chartData.value) {
     return setTimeout(() => {
+      MAX_RETRIES += 1
       initChart()
     }, 100)
   }

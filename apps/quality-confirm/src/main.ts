@@ -1,6 +1,5 @@
 import { autoAnimatePlugin } from '@formkit/auto-animate/vue'
 import setupPlugins from '@quality/plugins'
-import '@quality/styles/index.scss'
 import 'animate.css'
 import 'element-plus/theme-chalk/dark/css-vars.css'
 import 'element-plus/theme-chalk/display.css'
