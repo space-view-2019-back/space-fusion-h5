@@ -1,12 +1,3 @@
-import Sortable from 'sortablejs'
-import { VxeTablePropTypes } from 'vxe-table'
-import { VXETable, VxeTableInstance } from 'vxe-table'
-import XEUtils from 'xe-utils'
-
-import { nextTick, ref, type Ref } from 'vue'
-
-import { ElMessage } from 'element-plus'
-
 import {
   BudgetTypeEnum,
   ConfigTypeEnum,
@@ -15,7 +6,15 @@ import {
   saveBudgetConfigApi,
   SaveBudgetConfigDTO,
   sortSwapBudgetConfigApi,
-} from '@/api/budgetConfig'
+} from '@bizOps/api/budgetConfig'
+import Sortable from 'sortablejs'
+import { VxeTablePropTypes } from 'vxe-table'
+import { VXETable, VxeTableInstance } from 'vxe-table'
+import XEUtils from 'xe-utils'
+
+import { nextTick, ref, type Ref } from 'vue'
+
+import { ElMessage } from 'element-plus'
 
 export const useBudgetConfigList = (
   budgetType:

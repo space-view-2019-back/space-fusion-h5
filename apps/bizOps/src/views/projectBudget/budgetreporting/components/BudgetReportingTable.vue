@@ -109,6 +109,14 @@
 </template>
 
 <script setup lang="ts">
+import {
+  BudgetConfigPreviewDetailVO,
+  BudgetTypeEnum,
+  ConfigTypeEnum,
+  DataTypeEnum,
+  previewBudgetConfigApi,
+  TitleVO,
+} from '@bizOps/api/budgetConfig'
 import { CopyDocument, Delete, Plus } from '@element-plus/icons-vue'
 import { useElementSize } from '@vueuse/core'
 import dayjs from 'dayjs'
@@ -121,15 +129,6 @@ import { ElMessage } from 'element-plus'
 
 import { Button, Input, InputNumber, Popconfirm } from '@monorepo/ui'
 import { getRandomId } from '@monorepo/utils'
-
-import {
-  BudgetConfigPreviewDetailVO,
-  BudgetTypeEnum,
-  ConfigTypeEnum,
-  DataTypeEnum,
-  previewBudgetConfigApi,
-  TitleVO,
-} from '@/api/budgetConfig'
 
 const props = defineProps({
   budgetType: {

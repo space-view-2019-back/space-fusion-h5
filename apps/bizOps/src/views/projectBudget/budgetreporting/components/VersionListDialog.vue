@@ -76,15 +76,16 @@
 </template>
 
 <script lang="ts" setup>
-import { onBeforeUnmount, onMounted, reactive, ref } from 'vue'
-
-import { Dialog, Pagination, Tag } from '@monorepo/ui'
-
 import {
   DataVersionQueryDTO,
   getDataVersionListApi,
   VersionTypeEnum,
-} from '@/api/data-version'
+} from '@bizOps/api/data-version'
+
+import { onBeforeUnmount, onMounted, reactive, ref } from 'vue'
+
+import { Dialog, Pagination, Tag } from '@monorepo/ui'
+
 import eventbus from '@/utils/eventbus'
 
 // 对话框可见性

@@ -14,9 +14,9 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { BudgetTypeEnum } from '@bizOps/api/budgetConfig'
 
-import { BudgetTypeEnum } from '@/api/budgetConfig'
+import { ref } from 'vue'
 
 import SearchBar from './components/SearchBar.vue'
 import TableList from './components/TableList.vue'

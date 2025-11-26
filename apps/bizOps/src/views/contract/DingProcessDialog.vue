@@ -37,6 +37,12 @@
 </template>
 
 <script setup lang="ts">
+import {
+  cancelJoinDingApi,
+  ContractNatureEnum,
+  joinDingApi,
+} from '@bizOps/api/contract'
+import { getDingProcessListApi } from '@bizOps/api/dingProcess'
 import { useElementSize } from '@vueuse/core'
 import { VxeGridProps } from 'vxe-table'
 
@@ -46,12 +52,6 @@ import { ElButton, ElMessage, ElMessageBox, ElTag } from 'element-plus'
 
 import { Button, Dialog, Pagination } from '@monorepo/ui'
 
-import {
-  cancelJoinDingApi,
-  ContractNatureEnum,
-  joinDingApi,
-} from '@/api/contract'
-import { getDingProcessListApi } from '@/api/dingProcess'
 import eventbus from '@/utils/eventbus'
 
 const current = ref(1)

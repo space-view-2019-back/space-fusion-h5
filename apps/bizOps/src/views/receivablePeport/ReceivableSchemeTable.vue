@@ -70,6 +70,11 @@
 </template>
 
 <script lang="ts" setup>
+import {
+  getReceivableSchemeListApi,
+  getReceivableSchemeReportApi,
+  SchemeQueryVO,
+} from '@bizOps/api/receivableScheme'
 import { ProcessStatus, ProcessStatusMap } from '@oa/views/H5/enum'
 import { VxeTableInstance } from 'vxe-table'
 
@@ -77,11 +82,6 @@ import { nextTick, onMounted, onUnmounted, ref } from 'vue'
 
 import { Pagination, Tag } from '@monorepo/ui'
 
-import {
-  getReceivableSchemeListApi,
-  getReceivableSchemeReportApi,
-  SchemeQueryVO,
-} from '@/api/receivableScheme'
 import { useUserStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 

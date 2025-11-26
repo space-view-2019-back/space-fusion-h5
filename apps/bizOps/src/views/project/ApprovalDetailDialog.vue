@@ -618,7 +618,6 @@ import {
   TimerLineItem,
 } from '@monorepo/ui'
 
-import { ProcessInfoData } from '@/api/process'
 import eventbus from '@/utils/eventbus'
 
 type TagType = 'primary' | 'success' | 'warning' | 'info' | 'danger'

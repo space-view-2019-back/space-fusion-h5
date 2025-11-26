@@ -523,6 +523,7 @@
 </template>
 
 <script setup lang="ts">
+import { ProcessInfoData } from '@bizOps/api/process'
 import {
   applyNodeApi,
   revokeProcessApi,
@@ -548,8 +549,6 @@ import {
   TimeLine,
   TimerLineItem,
 } from '@monorepo/ui'
-
-import { ProcessInfoData } from '@/api/process'
 
 type TagType = 'primary' | 'success' | 'warning' | 'info' | 'danger'
 

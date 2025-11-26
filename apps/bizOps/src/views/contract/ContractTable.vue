@@ -411,14 +411,6 @@
 </template>
 
 <script lang="ts" setup>
-import { VxeGridInstance, VxeGridProps } from 'vxe-table'
-
-import { computed, onMounted, onUnmounted, ref } from 'vue'
-
-import { ElMessage, ElMessageBox } from 'element-plus'
-
-import { Button, Pagination, Tag } from '@monorepo/ui'
-
 import {
   ContractListItem,
   ContractListRequest,
@@ -430,7 +422,15 @@ import {
   getContractListApi,
   NodeStatusEnum,
   receiveInvoiceApi,
-} from '@/api/contract'
+} from '@bizOps/api/contract'
+import { VxeGridInstance, VxeGridProps } from 'vxe-table'
+
+import { computed, onMounted, onUnmounted, ref } from 'vue'
+
+import { ElMessage, ElMessageBox } from 'element-plus'
+
+import { Button, Pagination, Tag } from '@monorepo/ui'
+
 import { useUserStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 

@@ -58,6 +58,7 @@
 </template>
 
 <script setup lang="ts">
+import { ContractListRequest } from '@bizOps/api/contract'
 import { Plus } from '@element-plus/icons-vue'
 
 import { reactive } from 'vue'
@@ -65,7 +66,6 @@ import { watch } from 'vue'
 
 import { Button, FormLabel, Input } from '@monorepo/ui'
 
-import { ContractListRequest } from '@/api/contract'
 import eventbus from '@/utils/eventbus'
 
 const emit = defineEmits(['search'])

@@ -596,6 +596,7 @@
   </Dialog>
 </template>
 <script lang="ts" setup>
+import { ProcessInfoData } from '@bizOps/api/process'
 import {
   applyNodeApi,
   revokeProcessApi,
@@ -622,7 +623,6 @@ import {
   TimerLineItem,
 } from '@monorepo/ui'
 
-import { ProcessInfoData } from '@/api/process'
 import eventbus from '@/utils/eventbus'
 
 type TagType = 'primary' | 'success' | 'warning' | 'info' | 'danger'
