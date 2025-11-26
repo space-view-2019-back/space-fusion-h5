@@ -44,7 +44,9 @@
             <Button type="success" size="small" @click="publishProcess(row)">
               执行
             </Button>
-            <Button type="danger" size="small">删除</Button>
+            <!-- <Button type="danger" size="small" @click="deleteProcess(row)">
+              删除
+            </Button> -->
           </div>
         </template>
       </vxe-column>
@@ -143,6 +145,15 @@ const publishProcess = (row: ProcessDefinitionRecord) => {
   processPlanDefinition.value = row
 }
 
+const deleteProcess = (row: ProcessDefinitionRecord) => {
+  ElMessageBox.confirm('确定删除该流程策划定义吗？', '提示', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'error',
+    buttonSize: 'small',
+
+  }).then(() => {})
+}
 eventbus.$on('refreshProcessList', () => {
   getList()
 })

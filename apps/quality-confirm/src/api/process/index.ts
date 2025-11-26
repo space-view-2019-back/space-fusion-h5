@@ -212,7 +212,7 @@ export const getToDoListApi = () => {
 export const getExecutedCaseListApi = () => {
   return axios.postJson<ExecutedCaseListInfo>(
     `${baseUrl}/wave-process-plan-execution/queryProcessPlanExecutionPage`,
-    {}
+    { size: 10000, current: 1 }
   )
 }
 
@@ -233,6 +233,6 @@ export const getProcessPlanExecutionNodeApprovalStatusDetailApi = (
 export const getUserIdListApi = (modelId: string, needAllData?: boolean) => {
   return axios.postJson<any>(`${baseUrl}/wave/model/role/dict`, {
     needAllData,
-    modelId
+    modelId,
   })
 }
