@@ -363,6 +363,12 @@
 <script setup lang="ts">
 import { uploadFileApi } from '@common/api/sat-basic/file'
 import { hasAuth } from '@common/directive/vAuth'
+import {
+  removeMeetingRoomApi,
+  saveMeetingRoomApi,
+} from '@oa/api/space-cloud-office-platform/meetingRoom'
+import { useAppStore, useMeetingSystemStore } from '@oa/store'
+import eventbus from '@oa/utils/eventbus'
 import { cloneDeep } from 'lodash-es'
 
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
@@ -386,13 +392,6 @@ import {
   TreeSelect,
   Upload,
 } from '@monorepo/ui'
-
-import {
-  removeMeetingRoomApi,
-  saveMeetingRoomApi,
-} from '@oa/api/space-cloud-office-platform/meetingRoom'
-import { useAppStore, useMeetingSystemStore } from '@oa/store'
-import eventbus from '@oa/utils/eventbus'
 
 const app = useAppStore()
 const MSStore = useMeetingSystemStore()
@@ -437,18 +436,26 @@ const form = reactive<any>({
 
 const formRef = ref<any>(null)
 
-const rules = {
-  name: [{ required: true, message: '请输入会议室名称' }],
-  chairNum: [{ required: true, message: '请输入座位人数' }],
-  meetingRoomDeviceIds: [{ required: true, message: '请选择设备配置' }],
-  location: [{ required: true, message: '请输入会议室位置' }],
-  responsibleUserIds: [{ required: true, message: '请选择会议室责任人' }],
-  applyUserIds: [{ required: true, message: '请选择会议室审批人' }],
-  // applyCopyUserIds: [{ required: true, message: '请选择默认抄送人' }],
-  needApply: [{ required: true, message: '请选择是否需要审批' }],
-  // lockSign: [{ required: true, message: '请选择会议室状态' }],
-  serviceStaffUserIds: [{ required: true, message: '请选择会议室服务人员' }],
-}
+const rules = computed(() => {
+  const _rules: any = {
+    name: [{ required: true, message: '请输入会议室名称' }],
+    chairNum: [{ required: true, message: '请输入座位人数' }],
+    meetingRoomDeviceIds: [{ required: true, message: '请选择设备配置' }],
+    location: [{ required: true, message: '请输入会议室位置' }],
+    responsibleUserIds: [{ required: true, message: '请选择会议室责任人' }],
+    applyUserIds: [{ required: true, message: '请选择会议室审批人' }],
+    // applyCopyUserIds: [{ required: true, message: '请选择默认抄送人' }],
+    needApply: [{ required: true, message: '请选择是否需要审批' }],
+    // lockSign: [{ required: true, message: '请选择会议室状态' }],
+    serviceStaffUserIds: [{ required: true, message: '请选择会议室服务人员' }],
+  }
+
+  if (!form.needApply) {
+    delete _rules['applyUserIds']
+  }
+
+  return _rules
+})
 
 // 提交表单 加载中
 const loading = ref(false)
