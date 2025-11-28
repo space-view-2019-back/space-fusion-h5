@@ -14,6 +14,17 @@ export type queryAuthedSatelliteGroupRES = {
   [key: string]: Satellite[]
 }
 
+export interface SatelliteGroupChildren {
+  label: string
+  value: string
+}
+
+export interface SatelliteGroup {
+  label: string
+  value: number
+  children: SatelliteGroupChildren[]
+}
+
 export interface Satellite {
   id: string
   cnName: string

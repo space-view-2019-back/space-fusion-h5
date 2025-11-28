@@ -16,6 +16,7 @@
           clearable
           filterable
           collapse-tags
+          :show-all-levels="false"
           :max-collapse-tags="5"
           style="width: 100% !important"
           tag-type="primary"
