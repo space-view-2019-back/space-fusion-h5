@@ -96,7 +96,7 @@
           class="h-[20px] cursor-pointer rounded-[4px] px-[8px] leading-[20px] select-none"
           @click="setQueryType(item.code)"
           :class="{
-            'bg-(--el-color-primary) text-(--text-white)': showTypes.includes(
+            'bg-(--primary-color) text-(--text-white)': showTypes.includes(
               item.code
             ),
             'mr-[8px]': index != queryTypeList.length - 1,

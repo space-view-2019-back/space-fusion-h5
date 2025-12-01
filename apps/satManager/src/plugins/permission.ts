@@ -25,6 +25,8 @@ export function setupPermission() {
 
   router.beforeEach(async (to, from, next) => {
     NProgress.start()
+    // 清除卫星组，避免没有权限的菜单获取到卫星组
+    appStore.setSatelliteGroup({})
 
     // 检查URL中是否有token参数，如果是，则保存token，并清除URL中的token参数
     const hash = window.location.hash.substring(1) // 移除#号

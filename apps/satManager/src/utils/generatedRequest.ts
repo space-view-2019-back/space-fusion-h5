@@ -1,0 +1,289 @@
+/**
+ * API 客户端统一导出
+ * 提供配置好的 API 实例，使用 openapi-generator 生成的代码
+ */
+// 导入 sat-basic 模块的 API
+import axios from 'axios'
+
+// 导入必要的类型和工具
+import { ElMessage } from 'element-plus'
+
+import { clearToken, getToken, redirectToAuthCenter } from '@monorepo/auth'
+import { isIPAddress } from '@monorepo/utils'
+
+import {
+  AuthRangeControllerApi,
+  Configuration as BasicConfiguration,
+  ChannelDataControllerApi,
+  ConstellationControllerApi,
+  CustomDictControllerApi,
+  DataTransmissionTaskControllerApi,
+  DingControllerApi,
+  HtqgkclParamControllerApi,
+  ImagingTaskControllerApi,
+  InstructionControllerApi,
+  InstructionGroupControllerApi,
+  ParamControllerApi,
+  ParamImageControllerApi,
+  ProviderControllerApi,
+  SatelliteControllerApi,
+  SatelliteStationControllerApi,
+  SatelliteUnitControllerApi,
+  SatelliteUnitTotalControllerApi,
+  StationControllerApi,
+  TargetRegionControllerApi,
+  TaskDataControllerApi,
+  TaskPlanControllerApi,
+  TelemetryPlanControllerApi,
+  UserSequenceControllerApi,
+  WatchRuleControllerApi,
+} from '@/api/generated/sat-basic'
+// 导入 sat-telemetry-statistics 模块的 API
+import {
+  AlnesOrbitCtlControllerApi,
+  PackageDataControllerApi,
+  ParamDataControllerApi,
+  Configuration as TelemetryConfiguration,
+} from '@/api/generated/sat-telemetry-statistics'
+import { useAppStore } from '@/store'
+
+import request from './request'
+
+// 获取基础 URL
+const baseURL = request.service.defaults.baseURL || ''
+
+// 创建不带 baseURL 的 axios 实例（继承拦截器但允许使用 basePath）
+const axiosInstance = axios.create({
+  timeout: 50000,
+  headers: { 'Content-Type': 'application/json;charset=utf-8' },
+})
+
+// 复制请求拦截器 - 添加 token
+axiosInstance.interceptors.request.use(
+  (config) => {
+    const accessToken = getToken()
+    if (accessToken) {
+      config.headers.Authorization = accessToken
+    }
+    return config
+  },
+  (error) => {
+    return Promise.reject(error)
+  }
+)
+
+// 为生成的 API 创建新的响应拦截器
+// 注意：这里返回完整的 response 对象，而不是 response.data
+// 这样可以保持与 OpenAPI 生成的类型定义一致
+const centerUrl = import.meta.env.PROD
+  ? window.location.origin
+  : import.meta.env.VITE_AUTH_CENTER_URL
+
+axiosInstance.interceptors.response.use(
+  (response) => {
+    // 处理错误码，但仍然返回完整的 response
+    const { code, msg } = response.data
+    if (code === 404) {
+      ElMessage.error('资源不存在')
+    } else if (code === 403) {
+      ElMessage.error('权限不足，请联系管理员')
+    } else if (code === 503) {
+      ElMessage.error('服务器繁忙，请稍后再试')
+    } else if (code === 20011) {
+      // 需要重新登录
+      clearToken()
+      const appStore = useAppStore()
+      redirectToAuthCenter(window.location.href, {
+        centerUrl,
+        isLogout: true,
+        systemId: appStore.systemId,
+      })
+    } else if (code !== 200) {
+      ElMessage.error('请求失败，' + (msg ? msg : `状态码：${code}`))
+    }
+    // 返回完整的 response，保持类型一致性
+    return response
+  },
+  (error) => {
+    return Promise.reject(error.message)
+  }
+)
+
+// 创建 sat-basic 模块的 API 配置
+const basicApiConfiguration = new BasicConfiguration({
+  // 设置完整的微服务路径（包含基础 URL + 微服务名称）
+  basePath: `${baseURL}/sat-basic`,
+})
+
+// 创建 sat-telemetry-statistics 模块的 API 配置
+const telemetryApiConfiguration = new TelemetryConfiguration({
+  // 设置完整的微服务路径（包含基础 URL + 微服务名称）
+  basePath: `${baseURL}/sat-telemetry-statistics`,
+})
+
+// ==================== sat-basic 模块 API 实例 ====================
+export const authRangeApi = new AuthRangeControllerApi(
+  basicApiConfiguration,
+  undefined,
+  axiosInstance
+)
+
+export const channelDataApi = new ChannelDataControllerApi(
+  basicApiConfiguration,
+  undefined,
+  axiosInstance
+)
+
+export const constellationApi = new ConstellationControllerApi(
+  basicApiConfiguration,
+  undefined,
+  axiosInstance
+)
+
+export const customDictApi = new CustomDictControllerApi(
+  basicApiConfiguration,
+  undefined,
+  axiosInstance
+)
+
+export const dataTransmissionTaskApi = new DataTransmissionTaskControllerApi(
+  basicApiConfiguration,
+  undefined,
+  axiosInstance
+)
+
+export const dingApi = new DingControllerApi(
+  basicApiConfiguration,
+  undefined,
+  axiosInstance
+)
+
+export const htqgkclParamApi = new HtqgkclParamControllerApi(
+  basicApiConfiguration,
+  undefined,
+  axiosInstance
+)
+
+export const imagingTaskApi = new ImagingTaskControllerApi(
+  basicApiConfiguration,
+  undefined,
+  axiosInstance
+)
+
+export const instructionApi = new InstructionControllerApi(
+  basicApiConfiguration,
+  undefined,
+  axiosInstance
+)
+
+export const instructionGroupApi = new InstructionGroupControllerApi(
+  basicApiConfiguration,
+  undefined,
+  axiosInstance
+)
+
+export const paramApi = new ParamControllerApi(
+  basicApiConfiguration,
+  undefined,
+  axiosInstance
+)
+
+export const paramImageApi = new ParamImageControllerApi(
+  basicApiConfiguration,
+  undefined,
+  axiosInstance
+)
+
+export const providerApi = new ProviderControllerApi(
+  basicApiConfiguration,
+  undefined,
+  axiosInstance
+)
+
+export const satelliteApi = new SatelliteControllerApi(
+  basicApiConfiguration,
+  undefined,
+  axiosInstance
+)
+
+export const satelliteStationApi = new SatelliteStationControllerApi(
+  basicApiConfiguration,
+  undefined,
+  axiosInstance
+)
+
+export const satelliteUnitApi = new SatelliteUnitControllerApi(
+  basicApiConfiguration,
+  undefined,
+  axiosInstance
+)
+
+export const satelliteUnitTotalApi = new SatelliteUnitTotalControllerApi(
+  basicApiConfiguration,
+  undefined,
+  axiosInstance
+)
+
+export const stationApi = new StationControllerApi(
+  basicApiConfiguration,
+  undefined,
+  axiosInstance
+)
+
+export const targetRegionApi = new TargetRegionControllerApi(
+  basicApiConfiguration,
+  undefined,
+  axiosInstance
+)
+
+export const taskDataApi = new TaskDataControllerApi(
+  basicApiConfiguration,
+  undefined,
+  axiosInstance
+)
+
+export const taskPlanApi = new TaskPlanControllerApi(
+  basicApiConfiguration,
+  undefined,
+  axiosInstance
+)
+
+export const telemetryPlanApi = new TelemetryPlanControllerApi(
+  basicApiConfiguration,
+  undefined,
+  axiosInstance
+)
+
+export const userSequenceApi = new UserSequenceControllerApi(
+  basicApiConfiguration,
+  undefined,
+  axiosInstance
+)
+
+export const watchRuleApi = new WatchRuleControllerApi(
+  basicApiConfiguration,
+  undefined,
+  axiosInstance
+)
+
+// ==================== sat-telemetry-statistics 模块 API 实例 ====================
+export const alnesOrbitCtlApi = new AlnesOrbitCtlControllerApi(
+  telemetryApiConfiguration,
+  undefined,
+  axiosInstance
+)
+
+export const packageDataApi = new PackageDataControllerApi(
+  telemetryApiConfiguration,
+  undefined,
+  axiosInstance
+)
+
+export const paramDataApi = new ParamDataControllerApi(
+  telemetryApiConfiguration,
+  undefined,
+  axiosInstance
+)
+
+// 默认导出卫星控制器 API（最常用的 API）
+export default satelliteApi

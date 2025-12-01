@@ -469,7 +469,7 @@ function onDragend(params: any) {
 
         &.label_active {
           color: var(--text-white) !important;
-          background: var(--el-color-primary) !important;
+          background: var(--primary-color) !important;
           .close_inner {
             color: var(--text-white) !important;
 

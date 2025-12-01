@@ -30,7 +30,7 @@
       "@planManage/*": ["../planManage/src/*"],
       "@satManager/*": ["./src/*"],
       "@workFlow": ["../workFlow/src/*"],
-      "@bizOps/*": ["../bizOps/src/*"],
+      "@bizOps/*": ["../bizOps/src/*"]
     },
     "types": [
       "../../packages/ui/global.d.ts",
