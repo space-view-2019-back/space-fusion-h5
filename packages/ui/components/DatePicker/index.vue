@@ -16,6 +16,8 @@
     :start-placeholder="startPlaceholder"
     :end-placeholder="endPlaceholder"
     :size="size"
+    :default-time="defaultTime"
+    :range-separator="rangeSeparator"
     @change="handleChange"
     @blur="handleBlur"
     @focus="handleFocus"
@@ -65,6 +67,8 @@
       :placeholder="placeholder"
       :start-placeholder="startPlaceholder"
       :end-placeholder="endPlaceholder"
+      :default-time="defaultTime"
+      :range-separator="rangeSeparator"
       @change="handleChange"
       @blur="handleBlur"
       @focus="handleFocus"
@@ -122,6 +126,8 @@ type Props = Partial<DatePickerProps> & {
   label?: string
   size?: 'default' | 'small'
   pickerLabelClass?: string
+  defaultTime?: any
+  rangeSeparator?: string
 }
 
 defineOptions({

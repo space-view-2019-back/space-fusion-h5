@@ -132,10 +132,10 @@ export default {
    * 查询星座卫星分组信息
    * @returns 卫星分组数据
    */
-  querySatelliteGroup() {
+  querySatelliteGroup(type: number) {
     return axios.post<SatelliteGroup[]>(
       `/sat-basic/satellite/querySatelliteGroup`,
-      {}
+      { type }
     )
   },
 

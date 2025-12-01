@@ -32,6 +32,8 @@ import PinyinMatch from 'pinyin-match'
 
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 
+import { ElMessage } from 'element-plus'
+
 import CustomInput from '@/components/CustomInput.vue'
 
 import { useAppStore } from '@/store'
@@ -81,9 +83,14 @@ const clearSelected = () => {
 const isFirst = ref(true)
 const paramList = ref<ParamGroupRes[]>([])
 const getParamGroup = async () => {
-  const res = await ParamAPI.getParamGroup(
-    appStore.satelliteMultiSelectList.map((i) => i.id)
-  )
+  const ids = appStore.satelliteMultiSelectList.map((i) => i.id)
+
+  if (!ids.length) {
+    ElMessage.warning('请先选择卫星')
+    return
+  }
+
+  const res = await ParamAPI.getParamGroup(ids)
   if (res.status) {
     paramList.value = res.info
 

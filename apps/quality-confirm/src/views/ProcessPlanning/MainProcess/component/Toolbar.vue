@@ -220,7 +220,18 @@ const handleVersionMetaClick = async (item: any) => {
     item.id
   )
   if (status) {
-    eventbus.$emit('changeTargetVersion', info)
+    eventbus.$emit('changeTargetVersion', {
+      ...info,
+      processPlanNodeList: info.processPlanNodeList.map((item: any) => ({
+        ...item,
+        processPlanNodeJoinList: item.processPlanNodeJoinList.map((j: any) => ({
+          ...j,
+          approveUserIdList: JSON.parse(j.approveUserIds),
+          checkRecordUserIdList: JSON.parse(j.checkRecordUserIds),
+          reviewUserIdList: JSON.parse(j.reviewUserIds),
+        })),
+      })),
+    })
   }
 }
 
