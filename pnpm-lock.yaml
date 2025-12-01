@@ -183,11 +183,11 @@ importers:
         specifier: ^4.3.80
         version: 4.10.31(vue@3.5.25(typescript@5.9.3))
       vxe-table:
-        specifier: ~4.6.21
-        version: 4.6.25(vue@3.5.25(typescript@5.9.3))
+        specifier: ~4.8.1
+        version: 4.8.16(vue@3.5.25(typescript@5.9.3))
       vxe-table-plugin-export-xlsx:
         specifier: 4.0.1
-        version: 4.0.1(vxe-table@4.6.25(vue@3.5.25(typescript@5.9.3)))
+        version: 4.0.1(vxe-table@4.8.16(vue@3.5.25(typescript@5.9.3)))
       xe-utils:
         specifier: ^3.7.8
         version: 3.7.9
@@ -6369,10 +6369,8 @@ packages:
     peerDependencies:
       vxe-table: ^4.5.0
 
-  vxe-table@4.6.25:
-    resolution: {integrity: sha512-rFhGh8w+420cdnIasQKisiKagz9F/iNieB/z6v0j4GcsMfGHEmSJ72YrHcXogQh4wNlCzKVfb7rl7nREL5eIOg==}
-    peerDependencies:
-      vue: ^3.2.28
+  vxe-table@4.8.16:
+    resolution: {integrity: sha512-99GK4QZqf9kbvIWB0W9QXfygaAim6cqmdV6801LFg8xtWarjq0IhtEif0DNMhoOBZyLZaqR9QdNK3bARccKKAw==}
 
   warning@4.0.3:
     resolution: {integrity: sha512-rpJyN222KWIvHJ/F53XSZv0Zl/accqHR8et1kpaMTD/fLCRxtV8iX8czMzY7sVZupTI3zcUTg8eycS2kNF9l6w==}
@@ -11793,7 +11791,7 @@ snapshots:
 
   md5.js@1.3.5:
     dependencies:
-      hash-base: 3.0.5
+      hash-base: 3.1.2
       inherits: 2.0.4
       safe-buffer: 5.2.1
 
@@ -13855,15 +13853,15 @@ snapshots:
     transitivePeerDependencies:
       - vue
 
-  vxe-table-plugin-export-xlsx@4.0.1(vxe-table@4.6.25(vue@3.5.25(typescript@5.9.3))):
+  vxe-table-plugin-export-xlsx@4.0.1(vxe-table@4.8.16(vue@3.5.25(typescript@5.9.3))):
     dependencies:
-      vxe-table: 4.6.25(vue@3.5.25(typescript@5.9.3))
+      vxe-table: 4.8.16(vue@3.5.25(typescript@5.9.3))
 
-  vxe-table@4.6.25(vue@3.5.25(typescript@5.9.3)):
+  vxe-table@4.8.16(vue@3.5.25(typescript@5.9.3)):
     dependencies:
-      dom-zindex: 1.0.6
-      vue: 3.5.25(typescript@5.9.3)
-      xe-utils: 3.7.9
+      vxe-pc-ui: 4.10.31(vue@3.5.25(typescript@5.9.3))
+    transitivePeerDependencies:
+      - vue
 
   warning@4.0.3:
     dependencies:
