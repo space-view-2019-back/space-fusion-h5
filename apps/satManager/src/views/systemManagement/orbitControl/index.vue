@@ -4,7 +4,7 @@
       <Search @search="onSearch" />
     </div>
 
-    <div class="h-[calc(100%-20px)] mt-[10px]">
+    <div class="mt-[10px] h-[calc(100%-20px)]">
       <Table ref="tableRef" />
     </div>
   </div>

@@ -9,6 +9,7 @@ import VueTippy from 'vue-tippy'
 import { VxeTooltip, VxeUI } from 'vxe-pc-ui'
 import VxeTable from 'vxe-table'
 import 'vxe-table/lib/style.css'
+import 'vxe-pc-ui/es/style.css'
 
 import { createApp } from 'vue'
 

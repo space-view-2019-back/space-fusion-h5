@@ -40,4 +40,3 @@ export default {
     return axios.postJson(`${SERVICE_PREFIX}/taskData/handleTaskData`, config)
   },
 }
-

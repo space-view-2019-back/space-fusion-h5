@@ -62,14 +62,16 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue'
 import { cloneDeep } from 'lodash-es'
+
+import { ref, watch } from 'vue'
+
 import {
+  ElDatePicker,
+  ElOption,
+  ElSelect,
   ElSlider,
   ElSwitch,
-  ElDatePicker,
-  ElSelect,
-  ElOption,
 } from 'element-plus'
 
 const props = defineProps<{
@@ -100,4 +102,3 @@ watch(
   { deep: true }
 )
 </script>
-

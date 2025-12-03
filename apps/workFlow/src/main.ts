@@ -8,6 +8,7 @@ import VueTippy from 'vue-tippy'
 import VxeTable from 'vxe-table'
 import VXETablePluginExportXLSX from 'vxe-table-plugin-export-xlsx'
 import 'vxe-table/lib/style.css'
+import 'vxe-pc-ui/es/style.css'
 
 import { createApp } from 'vue'
 

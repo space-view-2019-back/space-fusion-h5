@@ -10,10 +10,7 @@ export default {
    * @param endTime 结束时间
    */
   getOrbitCtlPlanList(data: any) {
-    return axios.postJson(
-      `${baseUrl}/alnesOrbitCtl/listPage`,
-      data
-    )
+    return axios.postJson(`${baseUrl}/alnesOrbitCtl/listPage`, data)
   },
 
   /**
@@ -30,14 +27,10 @@ export default {
    * @param key 数据KEY
    */
   downloadOrbitCtlPlanFile(data: any) {
-    return axios.postJson<any>(
-      `${baseUrl}/alnesOrbitCtl/generateFile`,
-      data,
-      {
-        headers: { 'content-type': 'application/json;charset=UTF-8' },
-        responseType: 'blob',
-      }
-    )
+    return axios.postJson<any>(`${baseUrl}/alnesOrbitCtl/generateFile`, data, {
+      headers: { 'content-type': 'application/json;charset=UTF-8' },
+      responseType: 'blob',
+    })
   },
 
   /**
@@ -58,9 +51,6 @@ export default {
    * @param firstControlOrbitNumber 首控圈号
    */
   manualCalc(data: any) {
-    return axios.postJson(
-      `${baseUrl}/alnesOrbitCtl/manualCalc`,
-      data
-    )
+    return axios.postJson(`${baseUrl}/alnesOrbitCtl/manualCalc`, data)
   },
 }

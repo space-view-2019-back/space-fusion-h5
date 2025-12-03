@@ -38,6 +38,15 @@ import {
   UserSequenceControllerApi,
   WatchRuleControllerApi,
 } from '@/api/generated/sat-basic'
+import {
+  InstructionApplicationControllerApi,
+  Configuration as InstructionConfiguration,
+  InstructionControllerApi as InstructionControllerApiInstruction,
+  InstructionLogControllerApi,
+  InstructionQueueControllerApi,
+  InstructionRuleControllerApi,
+  InstructionTemplateControllerApi,
+} from '@/api/generated/sat-instruction'
 // 导入 sat-telemetry-statistics 模块的 API
 import {
   AlnesOrbitCtlControllerApi,
@@ -121,7 +130,14 @@ const telemetryApiConfiguration = new TelemetryConfiguration({
   basePath: `${baseURL}/sat-telemetry-statistics`,
 })
 
+// 创建 sat-instruction 模块的 API 配置
+const instructionApiConfiguration = new InstructionConfiguration({
+  // 设置完整的微服务路径（包含基础 URL + 微服务名称）
+  basePath: `${baseURL}/sat-instruction`,
+})
+
 // ==================== sat-basic 模块 API 实例 ====================
+
 export const authRangeApi = new AuthRangeControllerApi(
   basicApiConfiguration,
   undefined,
@@ -281,6 +297,50 @@ export const packageDataApi = new PackageDataControllerApi(
 
 export const paramDataApi = new ParamDataControllerApi(
   telemetryApiConfiguration,
+  undefined,
+  axiosInstance
+)
+
+// ==================== sat-instruction 模块 API 实例 ====================
+export const instructionApplicationApi =
+  new InstructionApplicationControllerApi(
+    instructionApiConfiguration,
+    undefined,
+    axiosInstance
+  )
+export const instructionControllerApi = new InstructionControllerApi(
+  instructionApiConfiguration,
+  undefined,
+  axiosInstance
+)
+
+export const instructionLogApi = new InstructionLogControllerApi(
+  instructionApiConfiguration,
+  undefined,
+  axiosInstance
+)
+
+export const instructionControllerApiInstruction =
+  new InstructionControllerApiInstruction(
+    instructionApiConfiguration,
+    undefined,
+    axiosInstance
+  )
+
+export const instructionQueueApi = new InstructionQueueControllerApi(
+  instructionApiConfiguration,
+  undefined,
+  axiosInstance
+)
+
+export const instructionRuleApi = new InstructionRuleControllerApi(
+  instructionApiConfiguration,
+  undefined,
+  axiosInstance
+)
+
+export const instructionTemplateApi = new InstructionTemplateControllerApi(
+  instructionApiConfiguration,
   undefined,
   axiosInstance
 )

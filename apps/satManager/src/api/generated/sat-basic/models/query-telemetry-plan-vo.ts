@@ -17,7 +17,7 @@ import type { PageObject } from './page-object'
 
 export interface QueryTelemetryPlanVO {
   satelliteId?: string
-  menuId: string
+  menuId?: string
   stationId?: string
   startTime: string
   endTime: string

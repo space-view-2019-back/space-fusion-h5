@@ -5,6 +5,7 @@ import 'element-plus/theme-chalk/display.css'
 import 'virtual:svg-icons-register'
 import VxeTable from 'vxe-table'
 import 'vxe-table/lib/style.css'
+import 'vxe-pc-ui/es/style.css'
 
 import { createApp } from 'vue'
 

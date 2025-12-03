@@ -10,7 +10,7 @@ export default {
    * @param satelliteId 卫星id
    * @param templateType 任务指令模板类型
    */
-  getInstructionTemplateDetails(satelliteId: string, templateType: number) {
+  getInstructionTemplateDetails(satelliteId: string, templateType: string | number | null | undefined) {
     return axios.postJson(
       `${SERVICE_PREFIX}/instructionTemplate/getInstructionTemplateDetails`,
       {
@@ -100,7 +100,15 @@ export default {
    * @param type 模板类型 1-指令模板 2-指令块模板 3-数据块模板 4-数据块数据域模板
    * @param id 被删除模板的id
    * */
-  removeTemplate({ type, id, satelliteId }: { type: number; id: string; satelliteId: string }) {
+  removeTemplate({
+    type,
+    id,
+    satelliteId,
+  }: {
+    type: number
+    id: string
+    satelliteId: string
+  }) {
     return axios.postJson(`${SERVICE_PREFIX}/instructionTemplate/remove`, {
       type,
       id,

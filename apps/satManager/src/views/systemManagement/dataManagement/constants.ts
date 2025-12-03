@@ -19,12 +19,16 @@ export const FilePathEnum = {
 }
 
 export const getHandleStatusLabel = (value: number) => {
-  const found = Object.values(HandleStatusEnum).find((item) => item.value === value)
+  const found = Object.values(HandleStatusEnum).find(
+    (item) => item.value === value
+  )
   return found ? found.label : ''
 }
 
 export const getHandleStatusColor = (value: number) => {
-  const found = Object.values(HandleStatusEnum).find((item) => item.value === value)
+  const found = Object.values(HandleStatusEnum).find(
+    (item) => item.value === value
+  )
   return found ? found.color : ''
 }
 
@@ -37,4 +41,3 @@ export const getFilePathLabel = (value: number) => {
   const found = Object.values(FilePathEnum).find((item) => item.value === value)
   return found ? found.label : ''
 }
-

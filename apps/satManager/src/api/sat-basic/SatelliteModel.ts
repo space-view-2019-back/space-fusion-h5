@@ -19,10 +19,20 @@ export default {
    * type = 9,即查询轨控卫星集合
    */
   querySatelliteGroup(type?: number) {
+    return axios.post(`${SERVICE_PREFIX}/satellite/querySatelliteGroup`, {
+      type,
+    })
+  },
+  /**
+   * 获取卫星指令虚拟信道识别字
+   * @param satelliteId
+   */
+  getInstructionVirtualChannel(satelliteId: string) {
     return axios.post(
-      `${SERVICE_PREFIX}/satellite/querySatelliteGroup`,
-      { type }
+      `${SERVICE_PREFIX}/satellite/getInstructionVirtualChannel`,
+      {
+        satelliteId,
+      }
     )
   },
 }
-
