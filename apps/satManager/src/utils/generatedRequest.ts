@@ -9,7 +9,6 @@ import axios from 'axios'
 import { ElMessage } from 'element-plus'
 
 import { clearToken, getToken, redirectToAuthCenter } from '@monorepo/auth'
-import { isIPAddress } from '@monorepo/utils'
 
 import {
   AuthRangeControllerApi,
@@ -38,6 +37,23 @@ import {
   UserSequenceControllerApi,
   WatchRuleControllerApi,
 } from '@/api/generated/sat-basic'
+// 导入 sat-information 模块的 API
+import {
+  DefaultApi,
+  Configuration as InformationConfiguration,
+  TCPApi,
+} from '@/api/generated/sat-information'
+// 导入 sat-space-dynamics 模块的 API
+import {
+  CesiumControllerApi,
+  GnssOrbitDeterminateControllerApi,
+  OrbitControllerApi,
+  OrekitControllerApi,
+  PropagateControllerApi,
+  SatellteRaanConfigControllerApi,
+  Configuration as SpaceDynamicsConfiguration,
+  TleControllerApi,
+} from '@/api/generated/sat-space-dynamics'
 // 导入 sat-telemetry-statistics 模块的 API
 import {
   AlnesOrbitCtlControllerApi,
@@ -119,6 +135,18 @@ const basicApiConfiguration = new BasicConfiguration({
 const telemetryApiConfiguration = new TelemetryConfiguration({
   // 设置完整的微服务路径（包含基础 URL + 微服务名称）
   basePath: `${baseURL}/sat-telemetry-statistics`,
+})
+
+// 创建 sat-space-dynamics 模块的 API 配置
+const spaceDynamicsApiConfiguration = new SpaceDynamicsConfiguration({
+  // 设置完整的微服务路径（包含基础 URL + 微服务名称）
+  basePath: `${baseURL}/sat-space-dynamics`,
+})
+
+// 创建 sat-information 模块的 API 配置
+const informationApiConfiguration = new InformationConfiguration({
+  // 设置完整的微服务路径（包含基础 URL + 微服务名称）
+  basePath: `${baseURL}/sat-information`,
 })
 
 // ==================== sat-basic 模块 API 实例 ====================
@@ -281,6 +309,62 @@ export const packageDataApi = new PackageDataControllerApi(
 
 export const paramDataApi = new ParamDataControllerApi(
   telemetryApiConfiguration,
+  undefined,
+  axiosInstance
+)
+
+// ==================== sat-space-dynamics 模块 API 实例 ====================
+export const cesiumApi = new CesiumControllerApi(
+  spaceDynamicsApiConfiguration,
+  undefined,
+  axiosInstance
+)
+
+export const gnssOrbitDeterminateApi = new GnssOrbitDeterminateControllerApi(
+  spaceDynamicsApiConfiguration,
+  undefined,
+  axiosInstance
+)
+
+export const orekitApi = new OrekitControllerApi(
+  spaceDynamicsApiConfiguration,
+  undefined,
+  axiosInstance
+)
+
+export const orbitApi = new OrbitControllerApi(
+  spaceDynamicsApiConfiguration,
+  undefined,
+  axiosInstance
+)
+
+export const propagateApi = new PropagateControllerApi(
+  spaceDynamicsApiConfiguration,
+  undefined,
+  axiosInstance
+)
+
+export const satellteRaanConfigApi = new SatellteRaanConfigControllerApi(
+  spaceDynamicsApiConfiguration,
+  undefined,
+  axiosInstance
+)
+
+export const tleApi = new TleControllerApi(
+  spaceDynamicsApiConfiguration,
+  undefined,
+  axiosInstance
+)
+
+// ==================== sat-information 模块 API 实例 ====================
+export const defaultApi = new DefaultApi(
+  informationApiConfiguration,
+  undefined,
+  axiosInstance
+)
+
+export const tcpApi = new TCPApi(
+  informationApiConfiguration,
   undefined,
   axiosInstance
 )

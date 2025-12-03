@@ -40,10 +40,22 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive } from 'vue'
 import { cloneDeep } from 'lodash-es'
-import { ElMessage, ElDialog, ElForm, ElFormItem, ElSelect, ElOption, ElButton } from 'element-plus'
+
+import { reactive, ref } from 'vue'
+
+import {
+  ElButton,
+  ElDialog,
+  ElForm,
+  ElFormItem,
+  ElMessage,
+  ElOption,
+  ElSelect,
+} from 'element-plus'
+
 import TaskDataModel from '@/api/sat-basic/TaskDataModel'
+
 import HandleConfigComponentAdapter from './HandleConfigComponentAdapter.vue'
 
 const visible = ref(false)
@@ -65,7 +77,7 @@ const open = (data: any, options: any[]) => {
     selectedConfig.value = configOptions.value[0]
     form.handleType = selectedConfig.value.name
     if (taskData.value) {
-       selectedConfig.value.selected = [taskData.value.id]
+      selectedConfig.value.selected = [taskData.value.id]
     }
   }
 
@@ -77,7 +89,7 @@ const onHandleTypeChange = (value: string) => {
   if (found) {
     selectedConfig.value = cloneDeep(found)
     if (taskData.value) {
-        selectedConfig.value.selected = [taskData.value.id]
+      selectedConfig.value.selected = [taskData.value.id]
     }
   }
 }
@@ -120,4 +132,3 @@ defineExpose({
   }
 }
 </style>
-

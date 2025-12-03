@@ -16,9 +16,12 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
 import { cloneDeep } from 'lodash-es'
+
+import { ref } from 'vue'
+
 import { ElDialog, ElForm, ElFormItem } from 'element-plus'
+
 import HandleConfigComponentAdapter from './HandleConfigComponentAdapter.vue'
 
 const visible = ref(false)
@@ -54,4 +57,3 @@ defineExpose({
   }
 }
 </style>
-
