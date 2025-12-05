@@ -11,7 +11,7 @@ import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 interface ChartDataItem {
   sat: string
   key1: number
-  key2: number
+  key2?: number
 }
 
 const props = defineProps<{
@@ -114,16 +114,16 @@ const initChart = () => {
         type: 'scatter',
         symbolSize: 10,
         symbol:
-          item.key2 > 0 ? 'triangle' : item.key2 < 0 ? 'triangle' : 'circle',
-        symbolRotate: item.key2 > 0 ? 0 : item.key2 < 0 ? 180 : 0,
+          item.key2! > 0 ? 'triangle' : item.key2! < 0 ? 'triangle' : 'circle',
+        symbolRotate: item.key2! > 0 ? 0 : item.key2! < 0 ? 180 : 0,
         itemStyle: {
           color:
-            item.key2 > 0 ? '#ee6666' : item.key2 < 0 ? '#43b682' : '#5470c6',
+            item.key2! > 0 ? '#ee6666' : item.key2! < 0 ? '#43b682' : '#5470c6',
         },
         data: [[item.sat, item.key1]],
         label: {
           show: item.key1 !== 0,
-          position: item.key2 >= 0 ? 'top' : 'bottom',
+          position: item.key2! >= 0 ? 'top' : 'bottom',
           formatter: item.key1.toFixed(4) + '°',
           fontSize: 10,
         },

@@ -1,21 +1,22 @@
 # InsAppRejectDto
 
+
 ## Properties
 
-| Name            | Type       | Description | Notes                  |
-| --------------- | ---------- | ----------- | ---------------------- |
-| **dataId**      | **string** |             | [default to undefined] |
-| **description** | **string** |             | [default to undefined] |
+Name | Type | Description | Notes
+------------ | ------------- | ------------- | -------------
+**dataId** | **string** |  | [default to undefined]
+**description** | **string** |  | [default to undefined]
 
 ## Example
 
 ```typescript
-import { InsAppRejectDto } from './api'
+import { InsAppRejectDto } from './api';
 
 const instance: InsAppRejectDto = {
-  dataId,
-  description,
-}
+    dataId,
+    description,
+};
 ```
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)

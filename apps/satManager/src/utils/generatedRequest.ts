@@ -39,10 +39,22 @@ import {
 } from '@/api/generated/sat-basic'
 // 导入 sat-information 模块的 API
 import {
-  DefaultApi,
+  DingRobotControllerApi,
   Configuration as InformationConfiguration,
-  TCPApi,
+  ProviderControllerApi as InformationProviderControllerApi,
+  MemoryControllerApi,
+  TcpServiceControllerApi,
 } from '@/api/generated/sat-information'
+// 导入 sat-instruction 模块的 API
+import {
+  InstructionApplicationControllerApi,
+  Configuration as InstructionConfiguration,
+  InstructionControllerApi as InstructionControllerApiInstruction,
+  InstructionLogControllerApi,
+  InstructionQueueControllerApi,
+  InstructionRuleControllerApi,
+  InstructionTemplateControllerApi,
+} from '@/api/generated/sat-instruction'
 // 导入 sat-space-dynamics 模块的 API
 import {
   CesiumControllerApi,
@@ -137,19 +149,26 @@ const telemetryApiConfiguration = new TelemetryConfiguration({
   basePath: `${baseURL}/sat-telemetry-statistics`,
 })
 
-// 创建 sat-space-dynamics 模块的 API 配置
-const spaceDynamicsApiConfiguration = new SpaceDynamicsConfiguration({
-  // 设置完整的微服务路径（包含基础 URL + 微服务名称）
-  basePath: `${baseURL}/sat-space-dynamics`,
-})
-
 // 创建 sat-information 模块的 API 配置
 const informationApiConfiguration = new InformationConfiguration({
   // 设置完整的微服务路径（包含基础 URL + 微服务名称）
   basePath: `${baseURL}/sat-information`,
 })
 
+// 创建 sat-instruction 模块的 API 配置
+const instructionApiConfiguration = new InstructionConfiguration({
+  // 设置完整的微服务路径（包含基础 URL + 微服务名称）
+  basePath: `${baseURL}/sat-instruction`,
+})
+
+// 创建 sat-space-dynamics 模块的 API 配置
+const spaceDynamicsApiConfiguration = new SpaceDynamicsConfiguration({
+  // 设置完整的微服务路径（包含基础 URL + 微服务名称）
+  basePath: `${baseURL}/sat-space-dynamics`,
+})
+
 // ==================== sat-basic 模块 API 实例 ====================
+
 export const authRangeApi = new AuthRangeControllerApi(
   basicApiConfiguration,
   undefined,
@@ -313,6 +332,70 @@ export const paramDataApi = new ParamDataControllerApi(
   axiosInstance
 )
 
+// ==================== sat-information 模块 API 实例 ====================
+export const dingRobotApi = new DingRobotControllerApi(
+  informationApiConfiguration,
+  undefined,
+  axiosInstance
+)
+
+export const memoryApi = new MemoryControllerApi(
+  informationApiConfiguration,
+  undefined,
+  axiosInstance
+)
+
+export const informationProviderApi = new InformationProviderControllerApi(
+  informationApiConfiguration,
+  undefined,
+  axiosInstance
+)
+
+export const tcpServiceApi = new TcpServiceControllerApi(
+  informationApiConfiguration,
+  undefined,
+  axiosInstance
+)
+
+// ==================== sat-instruction 模块 API 实例 ====================
+export const instructionApplicationApi =
+  new InstructionApplicationControllerApi(
+    instructionApiConfiguration,
+    undefined,
+    axiosInstance
+  )
+
+export const instructionControllerApiInstruction =
+  new InstructionControllerApiInstruction(
+    instructionApiConfiguration,
+    undefined,
+    axiosInstance
+  )
+
+export const instructionLogApi = new InstructionLogControllerApi(
+  instructionApiConfiguration,
+  undefined,
+  axiosInstance
+)
+
+export const instructionQueueApi = new InstructionQueueControllerApi(
+  instructionApiConfiguration,
+  undefined,
+  axiosInstance
+)
+
+export const instructionRuleApi = new InstructionRuleControllerApi(
+  instructionApiConfiguration,
+  undefined,
+  axiosInstance
+)
+
+export const instructionTemplateApi = new InstructionTemplateControllerApi(
+  instructionApiConfiguration,
+  undefined,
+  axiosInstance
+)
+
 // ==================== sat-space-dynamics 模块 API 实例 ====================
 export const cesiumApi = new CesiumControllerApi(
   spaceDynamicsApiConfiguration,
@@ -355,19 +438,3 @@ export const tleApi = new TleControllerApi(
   undefined,
   axiosInstance
 )
-
-// ==================== sat-information 模块 API 实例 ====================
-export const defaultApi = new DefaultApi(
-  informationApiConfiguration,
-  undefined,
-  axiosInstance
-)
-
-export const tcpApi = new TCPApi(
-  informationApiConfiguration,
-  undefined,
-  axiosInstance
-)
-
-// 默认导出卫星控制器 API（最常用的 API）
-export default satelliteApi

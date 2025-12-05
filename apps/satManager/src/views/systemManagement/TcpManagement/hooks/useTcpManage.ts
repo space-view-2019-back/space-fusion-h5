@@ -9,8 +9,7 @@ import type {
 } from '@/api/generated/sat-information'
 // @ts-ignore
 import StationModel from '@/api/sat-basic/StationModel'
-import { tcpApi } from '@/utils/generatedRequest'
-import { satelliteApi } from '@/utils/generatedRequest'
+import { satelliteApi, tcpServiceApi } from '@/utils/generatedRequest'
 
 export function useTcpManage() {
   const loading = ref(false)
@@ -46,7 +45,7 @@ export function useTcpManage() {
   const getData = async (query: QueryTcpListDTO) => {
     loading.value = true
     try {
-      const response = await tcpApi.tcpServiceControllerList(query)
+      const response = await tcpServiceApi.tcpServiceControllerList(query)
       if (response.data.status && response.data.info) {
         tableData.value = response.data.info
       }
@@ -66,7 +65,7 @@ export function useTcpManage() {
         type: 'warning',
       })
 
-      const response = await tcpApi.tcpServiceControllerRemove(tcpId)
+      const response = await tcpServiceApi.tcpServiceControllerRemove(tcpId)
       if (response.data.status) {
         ElMessage.success('删除成功')
         return true
@@ -96,7 +95,7 @@ export function useTcpManage() {
 
       let successCount = 0
       for (const tcpId of tcpIds) {
-        const response = await tcpApi.tcpServiceControllerRemove(tcpId)
+        const response = await tcpServiceApi.tcpServiceControllerRemove(tcpId)
         if (response.data.status) {
           successCount++
         }
@@ -119,7 +118,7 @@ export function useTcpManage() {
   // 更新状态
   const updateStatus = async (tcpId: string, enable: boolean) => {
     try {
-      const response = await tcpApi.tcpServiceControllerOperateStatus({
+      const response = await tcpServiceApi.tcpServiceControllerOperateStatus({
         tcpId,
         enable,
       })
@@ -175,7 +174,8 @@ export function useTcpManage() {
   // 保存或更新 TCP
   const saveTcp = async (data: ProviderTcpDTO) => {
     try {
-      const response = await tcpApi.tcpServiceControllerSaveOrUpdate(data)
+      const response =
+        await tcpServiceApi.tcpServiceControllerSaveOrUpdate(data)
       if (response.data.status) {
         ElMessage.success('保存成功')
         return true

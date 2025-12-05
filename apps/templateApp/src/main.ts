@@ -3,6 +3,7 @@ import 'animate.css'
 import 'element-plus/theme-chalk/dark/css-vars.css'
 import 'element-plus/theme-chalk/display.css'
 import 'virtual:svg-icons-register'
+import 'vxe-pc-ui/es/style.css'
 
 import { createApp } from 'vue'
 

@@ -2,35 +2,41 @@
 
 All URIs are relative to *http://10.67.206.150:32101/sat-telemetry-statistics*
 
-| Method                            | HTTP request                         | Description |
-| --------------------------------- | ------------------------------------ | ----------- |
-| [**autoCalc**](#autocalc)         | **POST** /alnesOrbitCtl/autoCalc     |             |
-| [**generateFile**](#generatefile) | **POST** /alnesOrbitCtl/generateFile |             |
-| [**listPage1**](#listpage1)       | **POST** /alnesOrbitCtl/listPage     |             |
-| [**manualCalc**](#manualcalc)     | **POST** /alnesOrbitCtl/manualCalc   |             |
+|Method | HTTP request | Description|
+|------------- | ------------- | -------------|
+|[**alnesOrbitCtlControllerAutoCalc**](#alnesorbitctlcontrollerautocalc) | **POST** /alnesOrbitCtl/autoCalc | |
+|[**alnesOrbitCtlControllerGenerateFile**](#alnesorbitctlcontrollergeneratefile) | **POST** /alnesOrbitCtl/generateFile | |
+|[**alnesOrbitCtlControllerListPage**](#alnesorbitctlcontrollerlistpage) | **POST** /alnesOrbitCtl/listPage | |
+|[**alnesOrbitCtlControllerManualCalc**](#alnesorbitctlcontrollermanualcalc) | **POST** /alnesOrbitCtl/manualCalc | |
 
-# **autoCalc**
+# **alnesOrbitCtlControllerAutoCalc**
+> CommonResponseObject alnesOrbitCtlControllerAutoCalc()
 
-> CommonResponseObject autoCalc()
 
 ### Example
 
 ```typescript
-import { AlnesOrbitCtlControllerApi, Configuration } from './api'
+import {
+    AlnesOrbitCtlControllerApi,
+    Configuration
+} from './api';
 
-const configuration = new Configuration()
-const apiInstance = new AlnesOrbitCtlControllerApi(configuration)
+const configuration = new Configuration();
+const apiInstance = new AlnesOrbitCtlControllerApi(configuration);
 
-let telemetryPlanId: string // (default to undefined)
+let telemetryPlanId: string; // (default to undefined)
 
-const { status, data } = await apiInstance.autoCalc(telemetryPlanId)
+const { status, data } = await apiInstance.alnesOrbitCtlControllerAutoCalc(
+    telemetryPlanId
+);
 ```
 
 ### Parameters
 
-| Name                | Type         | Description | Notes                 |
-| ------------------- | ------------ | ----------- | --------------------- |
-| **telemetryPlanId** | [**string**] |             | defaults to undefined |
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **telemetryPlanId** | [**string**] |  | defaults to undefined|
+
 
 ### Return type
 
@@ -42,45 +48,46 @@ No authorization required
 
 ### HTTP request headers
 
-- **Content-Type**: Not defined
-- **Accept**: _/_
+ - **Content-Type**: Not defined
+ - **Accept**: */*
+
 
 ### HTTP response details
-
 | Status code | Description | Response headers |
-| ----------- | ----------- | ---------------- |
-| **200**     | OK          | -                |
+|-------------|-------------|------------------|
+|**200** | OK |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
-# **generateFile**
+# **alnesOrbitCtlControllerGenerateFile**
+> CommonResponseObject alnesOrbitCtlControllerGenerateFile(generateOrbitalCtlPlanDTO)
 
-> CommonResponseObject generateFile(generateOrbitalCtlPlanDTO)
 
 ### Example
 
 ```typescript
 import {
-  AlnesOrbitCtlControllerApi,
-  Configuration,
-  GenerateOrbitalCtlPlanDTO,
-} from './api'
+    AlnesOrbitCtlControllerApi,
+    Configuration,
+    GenerateOrbitalCtlPlanDTO
+} from './api';
 
-const configuration = new Configuration()
-const apiInstance = new AlnesOrbitCtlControllerApi(configuration)
+const configuration = new Configuration();
+const apiInstance = new AlnesOrbitCtlControllerApi(configuration);
 
-let generateOrbitalCtlPlanDTO: GenerateOrbitalCtlPlanDTO //
+let generateOrbitalCtlPlanDTO: GenerateOrbitalCtlPlanDTO; //
 
-const { status, data } = await apiInstance.generateFile(
-  generateOrbitalCtlPlanDTO
-)
+const { status, data } = await apiInstance.alnesOrbitCtlControllerGenerateFile(
+    generateOrbitalCtlPlanDTO
+);
 ```
 
 ### Parameters
 
-| Name                          | Type                          | Description | Notes |
-| ----------------------------- | ----------------------------- | ----------- | ----- |
-| **generateOrbitalCtlPlanDTO** | **GenerateOrbitalCtlPlanDTO** |             |       |
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **generateOrbitalCtlPlanDTO** | **GenerateOrbitalCtlPlanDTO**|  | |
+
 
 ### Return type
 
@@ -92,43 +99,46 @@ No authorization required
 
 ### HTTP request headers
 
-- **Content-Type**: application/json
-- **Accept**: _/_
+ - **Content-Type**: application/json
+ - **Accept**: */*
+
 
 ### HTTP response details
-
 | Status code | Description | Response headers |
-| ----------- | ----------- | ---------------- |
-| **200**     | OK          | -                |
+|-------------|-------------|------------------|
+|**200** | OK |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
-# **listPage1**
+# **alnesOrbitCtlControllerListPage**
+> CommonResponsePageBAlnesOrbitCtl alnesOrbitCtlControllerListPage(queryOrbitalCtlCalcDTO)
 
-> CommonResponsePageBAlnesOrbitCtl listPage1(queryOrbitalCtlCalcDTO)
 
 ### Example
 
 ```typescript
 import {
-  AlnesOrbitCtlControllerApi,
-  Configuration,
-  QueryOrbitalCtlCalcDTO,
-} from './api'
+    AlnesOrbitCtlControllerApi,
+    Configuration,
+    QueryOrbitalCtlCalcDTO
+} from './api';
 
-const configuration = new Configuration()
-const apiInstance = new AlnesOrbitCtlControllerApi(configuration)
+const configuration = new Configuration();
+const apiInstance = new AlnesOrbitCtlControllerApi(configuration);
 
-let queryOrbitalCtlCalcDTO: QueryOrbitalCtlCalcDTO //
+let queryOrbitalCtlCalcDTO: QueryOrbitalCtlCalcDTO; //
 
-const { status, data } = await apiInstance.listPage1(queryOrbitalCtlCalcDTO)
+const { status, data } = await apiInstance.alnesOrbitCtlControllerListPage(
+    queryOrbitalCtlCalcDTO
+);
 ```
 
 ### Parameters
 
-| Name                       | Type                       | Description | Notes |
-| -------------------------- | -------------------------- | ----------- | ----- |
-| **queryOrbitalCtlCalcDTO** | **QueryOrbitalCtlCalcDTO** |             |       |
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **queryOrbitalCtlCalcDTO** | **QueryOrbitalCtlCalcDTO**|  | |
+
 
 ### Return type
 
@@ -140,45 +150,46 @@ No authorization required
 
 ### HTTP request headers
 
-- **Content-Type**: application/json
-- **Accept**: _/_
+ - **Content-Type**: application/json
+ - **Accept**: */*
+
 
 ### HTTP response details
-
 | Status code | Description | Response headers |
-| ----------- | ----------- | ---------------- |
-| **200**     | OK          | -                |
+|-------------|-------------|------------------|
+|**200** | OK |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
-# **manualCalc**
+# **alnesOrbitCtlControllerManualCalc**
+> CommonResponseObject alnesOrbitCtlControllerManualCalc(orbitalCtlManualCalcParamDTO)
 
-> CommonResponseObject manualCalc(orbitalCtlManualCalcParamDTO)
 
 ### Example
 
 ```typescript
 import {
-  AlnesOrbitCtlControllerApi,
-  Configuration,
-  OrbitalCtlManualCalcParamDTO,
-} from './api'
+    AlnesOrbitCtlControllerApi,
+    Configuration,
+    OrbitalCtlManualCalcParamDTO
+} from './api';
 
-const configuration = new Configuration()
-const apiInstance = new AlnesOrbitCtlControllerApi(configuration)
+const configuration = new Configuration();
+const apiInstance = new AlnesOrbitCtlControllerApi(configuration);
 
-let orbitalCtlManualCalcParamDTO: OrbitalCtlManualCalcParamDTO //
+let orbitalCtlManualCalcParamDTO: OrbitalCtlManualCalcParamDTO; //
 
-const { status, data } = await apiInstance.manualCalc(
-  orbitalCtlManualCalcParamDTO
-)
+const { status, data } = await apiInstance.alnesOrbitCtlControllerManualCalc(
+    orbitalCtlManualCalcParamDTO
+);
 ```
 
 ### Parameters
 
-| Name                             | Type                             | Description | Notes |
-| -------------------------------- | -------------------------------- | ----------- | ----- |
-| **orbitalCtlManualCalcParamDTO** | **OrbitalCtlManualCalcParamDTO** |             |       |
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **orbitalCtlManualCalcParamDTO** | **OrbitalCtlManualCalcParamDTO**|  | |
+
 
 ### Return type
 
@@ -190,13 +201,14 @@ No authorization required
 
 ### HTTP request headers
 
-- **Content-Type**: application/json
-- **Accept**: _/_
+ - **Content-Type**: application/json
+ - **Accept**: */*
+
 
 ### HTTP response details
-
 | Status code | Description | Response headers |
-| ----------- | ----------- | ---------------- |
-| **200**     | OK          | -                |
+|-------------|-------------|------------------|
+|**200** | OK |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+

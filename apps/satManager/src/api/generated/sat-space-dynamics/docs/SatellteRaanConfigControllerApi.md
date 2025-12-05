@@ -2,39 +2,41 @@
 
 All URIs are relative to *http://10.67.206.150:32101/sat-space-dynamics*
 
-| Method                                                                      | HTTP request              | Description |
-| --------------------------------------------------------------------------- | ------------------------- | ----------- |
-| [**satellteRaanConfigControllerList**](#satellteraanconfigcontrollerlist)   | **POST** /raanConfig/list |             |
-| [**satellteRaanConfigControllerQuery**](#satellteraanconfigcontrollerquery) | **POST** /raanConfig/save |             |
+|Method | HTTP request | Description|
+|------------- | ------------- | -------------|
+|[**satellteRaanConfigControllerList**](#satellteraanconfigcontrollerlist) | **POST** /raanConfig/list | 查询升交点赤经配置列表|
+|[**satellteRaanConfigControllerQuery**](#satellteraanconfigcontrollerquery) | **POST** /raanConfig/save | 保存升交点赤经配置|
 
 # **satellteRaanConfigControllerList**
-
 > CommonResponseListBSatelliteDegConfig satellteRaanConfigControllerList(querySatelliteDegConfigDTO)
+
+根据条件查询升交点赤经配置列表
 
 ### Example
 
 ```typescript
 import {
-  Configuration,
-  QuerySatelliteDegConfigDTO,
-  SatellteRaanConfigControllerApi,
-} from './api'
+    SatellteRaanConfigControllerApi,
+    Configuration,
+    QuerySatelliteDegConfigDTO
+} from './api';
 
-const configuration = new Configuration()
-const apiInstance = new SatellteRaanConfigControllerApi(configuration)
+const configuration = new Configuration();
+const apiInstance = new SatellteRaanConfigControllerApi(configuration);
 
-let querySatelliteDegConfigDTO: QuerySatelliteDegConfigDTO //
+let querySatelliteDegConfigDTO: QuerySatelliteDegConfigDTO; //
 
 const { status, data } = await apiInstance.satellteRaanConfigControllerList(
-  querySatelliteDegConfigDTO
-)
+    querySatelliteDegConfigDTO
+);
 ```
 
 ### Parameters
 
-| Name                           | Type                           | Description | Notes |
-| ------------------------------ | ------------------------------ | ----------- | ----- |
-| **querySatelliteDegConfigDTO** | **QuerySatelliteDegConfigDTO** |             |       |
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **querySatelliteDegConfigDTO** | **QuerySatelliteDegConfigDTO**|  | |
+
 
 ### Return type
 
@@ -46,45 +48,47 @@ No authorization required
 
 ### HTTP request headers
 
-- **Content-Type**: application/json
-- **Accept**: _/_
+ - **Content-Type**: application/json
+ - **Accept**: */*
+
 
 ### HTTP response details
-
 | Status code | Description | Response headers |
-| ----------- | ----------- | ---------------- |
-| **200**     | OK          | -                |
+|-------------|-------------|------------------|
+|**200** | OK |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **satellteRaanConfigControllerQuery**
-
 > CommonResponseObject satellteRaanConfigControllerQuery(satelliteDegConfigDTO)
+
+保存或更新卫星的升交点赤经配置
 
 ### Example
 
 ```typescript
 import {
-  Configuration,
-  SatelliteDegConfigDTO,
-  SatellteRaanConfigControllerApi,
-} from './api'
+    SatellteRaanConfigControllerApi,
+    Configuration,
+    SatelliteDegConfigDTO
+} from './api';
 
-const configuration = new Configuration()
-const apiInstance = new SatellteRaanConfigControllerApi(configuration)
+const configuration = new Configuration();
+const apiInstance = new SatellteRaanConfigControllerApi(configuration);
 
-let satelliteDegConfigDTO: SatelliteDegConfigDTO //
+let satelliteDegConfigDTO: SatelliteDegConfigDTO; //
 
 const { status, data } = await apiInstance.satellteRaanConfigControllerQuery(
-  satelliteDegConfigDTO
-)
+    satelliteDegConfigDTO
+);
 ```
 
 ### Parameters
 
-| Name                      | Type                      | Description | Notes |
-| ------------------------- | ------------------------- | ----------- | ----- |
-| **satelliteDegConfigDTO** | **SatelliteDegConfigDTO** |             |       |
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **satelliteDegConfigDTO** | **SatelliteDegConfigDTO**|  | |
+
 
 ### Return type
 
@@ -96,13 +100,14 @@ No authorization required
 
 ### HTTP request headers
 
-- **Content-Type**: application/json
-- **Accept**: _/_
+ - **Content-Type**: application/json
+ - **Accept**: */*
+
 
 ### HTTP response details
-
 | Status code | Description | Response headers |
-| ----------- | ----------- | ---------------- |
-| **200**     | OK          | -                |
+|-------------|-------------|------------------|
+|**200** | OK |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+

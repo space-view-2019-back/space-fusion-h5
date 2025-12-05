@@ -1,19 +1,20 @@
 # QuerySatellitesDTO
 
+
 ## Properties
 
-| Name             | Type                    | Description | Notes                  |
-| ---------------- | ----------------------- | ----------- | ---------------------- |
-| **satelliteIds** | **Array&lt;string&gt;** |             | [default to undefined] |
+Name | Type | Description | Notes
+------------ | ------------- | ------------- | -------------
+**satelliteIds** | **Array&lt;string&gt;** |  | [default to undefined]
 
 ## Example
 
 ```typescript
-import { QuerySatellitesDTO } from './api'
+import { QuerySatellitesDTO } from './api';
 
 const instance: QuerySatellitesDTO = {
-  satelliteIds,
-}
+    satelliteIds,
+};
 ```
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)

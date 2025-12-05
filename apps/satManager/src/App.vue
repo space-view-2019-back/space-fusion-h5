@@ -1,5 +1,6 @@
 <template>
   <router-view />
+  <ExceedTooltip />
 </template>
 
 <script setup lang="ts">
@@ -10,6 +11,8 @@ import { onMounted } from 'vue'
 import { isMobileDevice } from '@monorepo/utils'
 
 import { useAppStore, useThemeStore } from '@/store'
+
+import ExceedTooltip from './components/ExceedTooltip.vue'
 
 const appStore = useAppStore()
 

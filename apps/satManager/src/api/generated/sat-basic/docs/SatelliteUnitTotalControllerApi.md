@@ -2,40 +2,40 @@
 
 All URIs are relative to *http://10.67.206.150:32101/sat-basic*
 
-| Method                                                                                  | HTTP request                             | Description |
-| --------------------------------------------------------------------------------------- | ---------------------------------------- | ----------- |
-| [**satelliteUnitTotalControllerTotalDetail**](#satelliteunittotalcontrollertotaldetail) | **POST** /satelliteUnitTotal/totalDetail |             |
-| [**satelliteUnitTotalControllerTotalInfo**](#satelliteunittotalcontrollertotalinfo)     | **POST** /satelliteUnitTotal/totalInfo   |             |
+|Method | HTTP request | Description|
+|------------- | ------------- | -------------|
+|[**satelliteUnitTotalControllerTotalDetail**](#satelliteunittotalcontrollertotaldetail) | **POST** /satelliteUnitTotal/totalDetail | |
+|[**satelliteUnitTotalControllerTotalInfo**](#satelliteunittotalcontrollertotalinfo) | **POST** /satelliteUnitTotal/totalInfo | |
 
 # **satelliteUnitTotalControllerTotalDetail**
-
 > CommonResponseShowSatUnitTotalDetail satelliteUnitTotalControllerTotalDetail(querySatUnitTotalDetail)
+
 
 ### Example
 
 ```typescript
 import {
-  Configuration,
-  QuerySatUnitTotalDetail,
-  SatelliteUnitTotalControllerApi,
-} from './api'
+    SatelliteUnitTotalControllerApi,
+    Configuration,
+    QuerySatUnitTotalDetail
+} from './api';
 
-const configuration = new Configuration()
-const apiInstance = new SatelliteUnitTotalControllerApi(configuration)
+const configuration = new Configuration();
+const apiInstance = new SatelliteUnitTotalControllerApi(configuration);
 
-let querySatUnitTotalDetail: QuerySatUnitTotalDetail //
+let querySatUnitTotalDetail: QuerySatUnitTotalDetail; //
 
-const { status, data } =
-  await apiInstance.satelliteUnitTotalControllerTotalDetail(
+const { status, data } = await apiInstance.satelliteUnitTotalControllerTotalDetail(
     querySatUnitTotalDetail
-  )
+);
 ```
 
 ### Parameters
 
-| Name                        | Type                        | Description | Notes |
-| --------------------------- | --------------------------- | ----------- | ----- |
-| **querySatUnitTotalDetail** | **QuerySatUnitTotalDetail** |             |       |
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **querySatUnitTotalDetail** | **QuerySatUnitTotalDetail**|  | |
+
 
 ### Return type
 
@@ -47,46 +47,46 @@ No authorization required
 
 ### HTTP request headers
 
-- **Content-Type**: application/json
-- **Accept**: _/_
+ - **Content-Type**: application/json
+ - **Accept**: */*
+
 
 ### HTTP response details
-
 | Status code | Description | Response headers |
-| ----------- | ----------- | ---------------- |
-| **200**     | OK          | -                |
+|-------------|-------------|------------------|
+|**200** | OK |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **satelliteUnitTotalControllerTotalInfo**
-
 > CommonResponseShowSatelliteUnitTotal satelliteUnitTotalControllerTotalInfo(querySatelliteUnitTotal)
+
 
 ### Example
 
 ```typescript
 import {
-  Configuration,
-  QuerySatelliteUnitTotal,
-  SatelliteUnitTotalControllerApi,
-} from './api'
+    SatelliteUnitTotalControllerApi,
+    Configuration,
+    QuerySatelliteUnitTotal
+} from './api';
 
-const configuration = new Configuration()
-const apiInstance = new SatelliteUnitTotalControllerApi(configuration)
+const configuration = new Configuration();
+const apiInstance = new SatelliteUnitTotalControllerApi(configuration);
 
-let querySatelliteUnitTotal: QuerySatelliteUnitTotal //
+let querySatelliteUnitTotal: QuerySatelliteUnitTotal; //
 
-const { status, data } =
-  await apiInstance.satelliteUnitTotalControllerTotalInfo(
+const { status, data } = await apiInstance.satelliteUnitTotalControllerTotalInfo(
     querySatelliteUnitTotal
-  )
+);
 ```
 
 ### Parameters
 
-| Name                        | Type                        | Description | Notes |
-| --------------------------- | --------------------------- | ----------- | ----- |
-| **querySatelliteUnitTotal** | **QuerySatelliteUnitTotal** |             |       |
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **querySatelliteUnitTotal** | **QuerySatelliteUnitTotal**|  | |
+
 
 ### Return type
 
@@ -98,13 +98,14 @@ No authorization required
 
 ### HTTP request headers
 
-- **Content-Type**: application/json
-- **Accept**: _/_
+ - **Content-Type**: application/json
+ - **Accept**: */*
+
 
 ### HTTP response details
-
 | Status code | Description | Response headers |
-| ----------- | ----------- | ---------------- |
-| **200**     | OK          | -                |
+|-------------|-------------|------------------|
+|**200** | OK |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+

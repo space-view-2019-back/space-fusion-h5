@@ -11,7 +11,7 @@ import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 interface ChartDataItem {
   sat: string
   key1: number
-  key2: number
+  key2?: number
 }
 
 const props = defineProps<{

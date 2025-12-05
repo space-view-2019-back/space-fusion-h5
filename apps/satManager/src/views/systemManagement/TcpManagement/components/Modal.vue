@@ -248,9 +248,11 @@ const formData = ref<ProviderTcpDTO>({
   providerId: '',
   host: '',
   port: 0,
-  type: '1',
+  // @ts-ignore
+  type: '',
   server: false,
-  dataType: '1',
+  // @ts-ignore
+  dataType: '',
   dataHandle: '',
   tcpConfigs: [],
 })
@@ -327,9 +329,9 @@ watch(
           providerId: props.initData.providerId || '',
           host: props.initData.host || '',
           port: props.initData.port || 0,
-          type: props.initData.type || '1',
+          type: props.initData.type || '',
           server: props.initData.server ?? false,
-          dataType: props.initData.dataType || '1',
+          dataType: props.initData.dataType || '',
           dataHandle: props.initData.dataHandle || '',
           tcpConfigs:
             props.initData.tcpConfigs?.map((config) => ({
@@ -354,9 +356,11 @@ watch(
           providerId: '',
           host: '',
           port: 0,
-          type: '1',
+          // @ts-ignore
+          type: '',
           server: false,
-          dataType: '1',
+          // @ts-ignore
+          dataType: '',
           dataHandle: '',
           tcpConfigs: [
             {

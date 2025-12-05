@@ -5,9 +5,9 @@
       :generateWindowConfig="generateWindowConfig"
       v-model:windowListSync="windowList"
       v-model:activeTabKeySync="activeTabKey"
-      @closeWindow="onCloseWindow"
+      @close-window="onCloseWindow"
       @resize="onResize"
-      @dragEnd="onDragend"
+      @drag-end="onDragend"
     >
       <template #Tab="win">
         <div class="text-regular text-12px">{{ win.label }}</div>

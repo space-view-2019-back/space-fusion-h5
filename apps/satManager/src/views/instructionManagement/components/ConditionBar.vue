@@ -227,7 +227,7 @@ const getApplyInfoMap = async () => {
   try {
     const response = await instructionApi.instructionControllerGetOperateUser({
       satelliteId: satelliteId.value!,
-      operateType: GetOperateUserOperateTypeEnum._1, // 添加
+      operateType: GetOperateUserOperateTypeEnum.ADD, // 添加
     })
     if (response.data.status && response.data.info) {
       return response.data.info

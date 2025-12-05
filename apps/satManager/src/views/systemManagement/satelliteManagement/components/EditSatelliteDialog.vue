@@ -504,7 +504,6 @@ const formData = ref<
   constellationId: '',
   signCode: '',
   sort: 0,
-  chiefDesigner: '',
   chiefDesignerList: [],
   operationsManager: '',
   satelliteExpInfo: {
@@ -619,7 +618,9 @@ const handleAvatarChange = async (file: any) => {
 
     const { data } = await satelliteApi.satelliteControllerUpdateAvatar(
       formData.value.id!,
-      rawFile,
+      {
+        file: rawFile,
+      },
       {
         data: formDataUpload,
         // 不要手动设置 Content-Type，让浏览器自动添加正确的 boundary

@@ -51,7 +51,7 @@
         <template #default="{ row }">
           <div
             class="flex cursor-pointer items-center justify-center"
-            @click.stop="emit('changeStatus', row)"
+            @click.stop
           >
             <Switch
               :model-value="row.status"

@@ -129,31 +129,31 @@
             :column-config="{ resizable: true }"
             align="center"
           >
-            <vxe-column type="seq" label="序号" width="60"></vxe-column>
+            <vxe-column type="seq" label="序号" width="60" />
             <vxe-column
               field="electricStartTime"
               title="电推启动时刻"
               min-width="160"
               show-overflow-tooltip
-            ></vxe-column>
+            />
             <vxe-column
               field="ignitionStartTime"
               title="电推点火开始时刻"
               min-width="160"
               show-overflow-tooltip
-            ></vxe-column>
+            />
             <vxe-column
               field="ignitionEndTime"
               title="电推点火结束时刻"
               min-width="160"
               show-overflow-tooltip
-            ></vxe-column>
+            />
             <vxe-column
               field="fileName"
               title="文件名称"
               min-width="150"
               show-overflow-tooltip
-            ></vxe-column>
+            />
             <vxe-column title="操作" width="100" fixed="right">
               <template #default="{ row }">
                 <Button
@@ -180,13 +180,7 @@ import { ref } from 'vue'
 
 import { ElMessage } from 'element-plus'
 
-import {
-  Button,
-  Descriptions,
-  DescriptionsItem,
-  Dialog,
-  Tag,
-} from '@monorepo/ui'
+import { Button, Dialog, Tag } from '@monorepo/ui'
 
 const OCStore = orbitControlStore()
 

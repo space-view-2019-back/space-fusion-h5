@@ -1,5 +1,6 @@
 .gitignore
 .npmignore
+.openapi-generator-ignore
 api.ts
 apis/auth-range-controller-api.ts
 apis/channel-data-controller-api.ts
@@ -84,6 +85,7 @@ docs/CommonResponseListBUserSequence.md
 docs/CommonResponseListInstructionJoinParamVo.md
 docs/CommonResponseListInstructionLogVo.md
 docs/CommonResponseListPackageGroup.md
+docs/CommonResponseListQueryWatchGroupVo.md
 docs/CommonResponseListRTelemetryPlanInstruction.md
 docs/CommonResponseListSDingTalkLog.md
 docs/CommonResponseListScreenProviderVo.md
@@ -106,7 +108,6 @@ docs/CommonResponsePageBHtqgkclParam.md
 docs/CommonResponsePageBSatelliteUnit.md
 docs/CommonResponsePageBWatchApplyCache.md
 docs/CommonResponsePageInstructionRecordVo.md
-docs/CommonResponsePageQueryWatchVo.md
 docs/CommonResponseParamTotalVo.md
 docs/CommonResponseRuleCalcExpVo.md
 docs/CommonResponseSatelliteTotalVo.md
@@ -165,7 +166,6 @@ docs/PageBWatchRule.md
 docs/PageInstructionApplyLog.md
 docs/PageInstructionRecordVo.md
 docs/PageObject.md
-docs/PageQueryWatchVo.md
 docs/PageRTelemetryPlanInstruction.md
 docs/ParamControllerApi.md
 docs/ParamImageControllerApi.md
@@ -196,6 +196,8 @@ docs/QueryStationDTO.md
 docs/QueryTelemetryInsDto.md
 docs/QueryTelemetryListDto.md
 docs/QueryTelemetryPlanVO.md
+docs/QueryWatchGroupVo.md
+docs/QueryWatchV2Vo.md
 docs/QueryWatchVo.md
 docs/RDataBlockInstructionCategoryType.md
 docs/RStationDetail.md
@@ -217,6 +219,7 @@ docs/SDingTalkLog.md
 docs/SInstructionUpdateLog.md
 docs/STelemetryPlanInstructionLog.md
 docs/SatelliteControllerApi.md
+docs/SatelliteControllerUpdateAvatarRequest.md
 docs/SatelliteExpInfo.md
 docs/SatelliteScreenVo.md
 docs/SatelliteStationControllerApi.md
@@ -328,6 +331,7 @@ models/common-response-list-buser-sequence.ts
 models/common-response-list-instruction-join-param-vo.ts
 models/common-response-list-instruction-log-vo.ts
 models/common-response-list-package-group.ts
+models/common-response-list-query-watch-group-vo.ts
 models/common-response-list-rtelemetry-plan-instruction.ts
 models/common-response-list-screen-provider-vo.ts
 models/common-response-list-sding-talk-log.ts
@@ -350,7 +354,6 @@ models/common-response-page-bhtqgkcl-param.ts
 models/common-response-page-bsatellite-unit.ts
 models/common-response-page-bwatch-apply-cache.ts
 models/common-response-page-instruction-record-vo.ts
-models/common-response-page-query-watch-vo.ts
 models/common-response-param-total-vo.ts
 models/common-response-rule-calc-exp-vo.ts
 models/common-response-satellite-total-vo.ts
@@ -403,7 +406,6 @@ models/page-bwatch-rule.ts
 models/page-instruction-apply-log.ts
 models/page-instruction-record-vo.ts
 models/page-object.ts
-models/page-query-watch-vo.ts
 models/page-rtelemetry-plan-instruction.ts
 models/param-total-vo.ts
 models/query-any-satellite-dto.ts
@@ -431,6 +433,8 @@ models/query-station-dto.ts
 models/query-telemetry-ins-dto.ts
 models/query-telemetry-list-dto.ts
 models/query-telemetry-plan-vo.ts
+models/query-watch-group-vo.ts
+models/query-watch-v2-vo.ts
 models/query-watch-vo.ts
 models/rdata-block-instruction-category-type.ts
 models/recommendation.ts
@@ -448,6 +452,7 @@ models/rule-apply-transmit-dto.ts
 models/rule-calc-exp-vo.ts
 models/rule-param-vo.ts
 models/ruser-sequence-instruction.ts
+models/satellite-controller-update-avatar-request.ts
 models/satellite-exp-info.ts
 models/satellite-screen-vo.ts
 models/satellite-total-vo.ts

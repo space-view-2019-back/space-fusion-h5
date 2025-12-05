@@ -2,34 +2,42 @@
 
 All URIs are relative to *http://10.67.206.150:32101/sat-space-dynamics*
 
-| Method                                                  | HTTP request             | Description |
-| ------------------------------------------------------- | ------------------------ | ----------- |
-| [**tleControllerQuery**](#tlecontrollerquery)           | **POST** /tle/query      |             |
-| [**tleControllerQueryByZte**](#tlecontrollerquerybyzte) | **POST** /tle/queryByZte |             |
-| [**tleControllerTest**](#tlecontrollertest)             | **POST** /tle/test       |             |
+|Method | HTTP request | Description|
+|------------- | ------------- | -------------|
+|[**tleControllerQuery**](#tlecontrollerquery) | **POST** /tle/query | 查询TLE数据|
+|[**tleControllerQueryByZte**](#tlecontrollerquerybyzte) | **POST** /tle/queryByZte | 根据ZTE条件查询TLE|
+|[**tleControllerTest**](#tlecontrollertest) | **POST** /tle/test | TLE测试|
 
 # **tleControllerQuery**
-
 > CommonResponseListBTle tleControllerQuery(queryTleDTO)
+
+查询指定卫星在固定时间段内的TLE数据
 
 ### Example
 
 ```typescript
-import { Configuration, QueryTleDTO, TleControllerApi } from './api'
+import {
+    TleControllerApi,
+    Configuration,
+    QueryTleDTO
+} from './api';
 
-const configuration = new Configuration()
-const apiInstance = new TleControllerApi(configuration)
+const configuration = new Configuration();
+const apiInstance = new TleControllerApi(configuration);
 
-let queryTleDTO: QueryTleDTO //
+let queryTleDTO: QueryTleDTO; //
 
-const { status, data } = await apiInstance.tleControllerQuery(queryTleDTO)
+const { status, data } = await apiInstance.tleControllerQuery(
+    queryTleDTO
+);
 ```
 
 ### Parameters
 
-| Name            | Type            | Description | Notes |
-| --------------- | --------------- | ----------- | ----- |
-| **queryTleDTO** | **QueryTleDTO** |             |       |
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **queryTleDTO** | **QueryTleDTO**|  | |
+
 
 ### Return type
 
@@ -41,40 +49,47 @@ No authorization required
 
 ### HTTP request headers
 
-- **Content-Type**: application/json
-- **Accept**: _/_
+ - **Content-Type**: application/json
+ - **Accept**: */*
+
 
 ### HTTP response details
-
 | Status code | Description | Response headers |
-| ----------- | ----------- | ---------------- |
-| **200**     | OK          | -                |
+|-------------|-------------|------------------|
+|**200** | OK |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **tleControllerQueryByZte**
-
 > ZteBatchTleDataVo tleControllerQueryByZte(zteTleQueryVo)
+
+根据ZTE系统的条件查询TLE数据
 
 ### Example
 
 ```typescript
-import { Configuration, TleControllerApi, ZteTleQueryVo } from './api'
+import {
+    TleControllerApi,
+    Configuration,
+    ZteTleQueryVo
+} from './api';
 
-const configuration = new Configuration()
-const apiInstance = new TleControllerApi(configuration)
+const configuration = new Configuration();
+const apiInstance = new TleControllerApi(configuration);
 
-let zteTleQueryVo: ZteTleQueryVo //
+let zteTleQueryVo: ZteTleQueryVo; //
 
-const { status, data } =
-  await apiInstance.tleControllerQueryByZte(zteTleQueryVo)
+const { status, data } = await apiInstance.tleControllerQueryByZte(
+    zteTleQueryVo
+);
 ```
 
 ### Parameters
 
-| Name              | Type              | Description | Notes |
-| ----------------- | ----------------- | ----------- | ----- |
-| **zteTleQueryVo** | **ZteTleQueryVo** |             |       |
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **zteTleQueryVo** | **ZteTleQueryVo**|  | |
+
 
 ### Return type
 
@@ -86,39 +101,46 @@ No authorization required
 
 ### HTTP request headers
 
-- **Content-Type**: application/json
-- **Accept**: _/_
+ - **Content-Type**: application/json
+ - **Accept**: */*
+
 
 ### HTTP response details
-
 | Status code | Description | Response headers |
-| ----------- | ----------- | ---------------- |
-| **200**     | OK          | -                |
+|-------------|-------------|------------------|
+|**200** | OK |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **tleControllerTest**
-
 > CommonResponseObject tleControllerTest()
+
+TLE数据测试接口
 
 ### Example
 
 ```typescript
-import { Configuration, TleControllerApi } from './api'
+import {
+    TleControllerApi,
+    Configuration
+} from './api';
 
-const configuration = new Configuration()
-const apiInstance = new TleControllerApi(configuration)
+const configuration = new Configuration();
+const apiInstance = new TleControllerApi(configuration);
 
-let satelliteId: string // (default to undefined)
+let satelliteId: string; // (default to undefined)
 
-const { status, data } = await apiInstance.tleControllerTest(satelliteId)
+const { status, data } = await apiInstance.tleControllerTest(
+    satelliteId
+);
 ```
 
 ### Parameters
 
-| Name            | Type         | Description | Notes                 |
-| --------------- | ------------ | ----------- | --------------------- |
-| **satelliteId** | [**string**] |             | defaults to undefined |
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **satelliteId** | [**string**] |  | defaults to undefined|
+
 
 ### Return type
 
@@ -130,13 +152,14 @@ No authorization required
 
 ### HTTP request headers
 
-- **Content-Type**: Not defined
-- **Accept**: _/_
+ - **Content-Type**: Not defined
+ - **Accept**: */*
+
 
 ### HTTP response details
-
 | Status code | Description | Response headers |
-| ----------- | ----------- | ---------------- |
-| **200**     | OK          | -                |
+|-------------|-------------|------------------|
+|**200** | OK |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
