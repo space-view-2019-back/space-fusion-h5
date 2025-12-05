@@ -25,17 +25,17 @@ export interface CommonResponseListInstructionListVo {
 }
 
 export const CommonResponseListInstructionListVoCodeEnum = {
-    _200: '200',
-    _403: '403',
-    _404: '404',
-    _503: '503',
-    _500: '500',
-    _20011: '20011',
-    _50001: '50001',
-    _90003: '90003',
-    _90004: '90004',
-    _40002: '40002',
-    _99999: '99999'
+    OK: '200',
+    FORBIDDEN: '403',
+    NOT_FOUND: '404',
+    SERVICE_UNAVAILABLE: '503',
+    WRONG_REQUEST_METHOD: '500',
+    UNAUTHORIZED: '20011',
+    OPERATION_CONFIRM: '50001',
+    VALIDATE_FAILED: '90003',
+    UPDATE_FAILED: '90004',
+    EXPIRE_PROCESS: '40002',
+    FAILED: '99999'
 } as const;
 
 export type CommonResponseListInstructionListVoCodeEnum = typeof CommonResponseListInstructionListVoCodeEnum[keyof typeof CommonResponseListInstructionListVoCodeEnum];

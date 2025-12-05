@@ -21,10 +21,10 @@ export interface InsertInsCustomBlockVo {
 }
 
 export const InsertInsCustomBlockVoInsTypeEnum = {
-    _1: '1',
-    _2: '2',
-    _3: '3',
-    _4: '4'
+    DIRECT_INSTRUCTION: '1',
+    INDIRECT_INSTRUCTION: '2',
+    PROGRAM_CONTROL_INSTRUCTION_BLOCK: '3',
+    PROGRAM_CONTROL_DATA_BLOCK: '4'
 } as const;
 
 export type InsertInsCustomBlockVoInsTypeEnum = typeof InsertInsCustomBlockVoInsTypeEnum[keyof typeof InsertInsCustomBlockVoInsTypeEnum];

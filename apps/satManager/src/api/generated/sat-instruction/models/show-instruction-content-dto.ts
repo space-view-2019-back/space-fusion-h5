@@ -14,8 +14,14 @@
 
 
 
+/**
+ * 显示指令内容请求参数
+ */
 export interface ShowInstructionContentDTO {
     'satelliteId': string;
-    'instructionIds'?: Array<string>;
+    /**
+     * 指令ID列表
+     */
+    'instructionIds': Array<string>;
 }
 

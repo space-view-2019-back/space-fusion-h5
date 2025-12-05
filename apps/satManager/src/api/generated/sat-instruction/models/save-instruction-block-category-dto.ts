@@ -28,8 +28,8 @@ export interface SaveInstructionBlockCategoryDTO {
 }
 
 export const SaveInstructionBlockCategoryDTOTypeEnum = {
-    _1: '1',
-    _2: '2'
+    INSTRUCTION_BLOCK: '1',
+    DATA_BLOCK: '2'
 } as const;
 
 export type SaveInstructionBlockCategoryDTOTypeEnum = typeof SaveInstructionBlockCategoryDTOTypeEnum[keyof typeof SaveInstructionBlockCategoryDTOTypeEnum];

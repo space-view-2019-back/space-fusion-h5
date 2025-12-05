@@ -356,12 +356,7 @@ import {
 } from '@monorepo/ui'
 
 import instructionTemplateModel from '@/api/sat-instruction/InstructionTemplateModel'
-import {
-  instructionApi,
-  instructionControllerApi,
-  instructionControllerApiInstruction,
-  instructionTemplateApi,
-} from '@/utils/generatedRequest'
+import { instructionControllerApiInstruction } from '@/utils/generatedRequest'
 
 const props = defineProps<{
   data: any
@@ -608,18 +603,22 @@ const checkDataBlockTypeDetailList = () => {
       msg += (i.description || '未命名') + '【字节长度】不能为空; '
     }
     switch (String(i.valueType)) {
-      case '4': // 数据块
+      case '4': {
+        // 数据块
         const dataBlockReg = /^[0-9a-fA-F]+$/
         if (!dataBlockReg.test(i.valueOption)) {
           msg += (i.description || '未命名') + '【内容】输入有误; '
         }
         break
-      case '5': // 角度转换
+      }
+      case '5': {
+        // 角度转换
         const angleReg = /^-?\d+(\.\d+)?$/
         if (!angleReg.test(i.valueOption)) {
           msg += (i.description || '未命名') + '【内容】输入有误; '
         }
         break
+      }
       default:
         break
     }

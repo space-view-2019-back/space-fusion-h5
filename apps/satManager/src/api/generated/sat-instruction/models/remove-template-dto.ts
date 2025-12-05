@@ -22,19 +22,19 @@ export interface RemoveTemplateDTO {
 }
 
 export const RemoveTemplateDTOTemplateTypeEnum = {
-    _1: '1',
-    _2: '2',
-    _3: '3',
-    _4: '4',
-    _5: '5'
+    DATA_TRANS: '1',
+    IMAGE: '2',
+    OTHER: '3',
+    LOAD_TASK: '4',
+    LOAD_WORK: '5'
 } as const;
 
 export type RemoveTemplateDTOTemplateTypeEnum = typeof RemoveTemplateDTOTemplateTypeEnum[keyof typeof RemoveTemplateDTOTemplateTypeEnum];
 export const RemoveTemplateDTOTypeEnum = {
-    _1: '1',
-    _2: '2',
-    _3: '3',
-    _4: '4'
+    INSTRUCTION_TEMPLATE: '1',
+    INSTRUCTION_BLOCK_TEMPLATE: '2',
+    DATA_BLOCK_TEMPLATE: '3',
+    DATA_BLOCK_FIELD_TEMPLATE: '4'
 } as const;
 
 export type RemoveTemplateDTOTypeEnum = typeof RemoveTemplateDTOTypeEnum[keyof typeof RemoveTemplateDTOTypeEnum];

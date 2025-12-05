@@ -110,7 +110,7 @@ export function useInstructionGenerator() {
           if (templateInstruction.includes('@')) {
             // 多段指令内容
             templateInstruction.split('@').forEach((code, i) => {
-              let [_code, produceId] = code.split(':')
+              const [_code, produceId] = code.split(':')
               instructionContent +=
                 blockName + ` [${i + 1}]${produceId ? '*' : ''}` + '\r\n'
               instructionContent += _code + '\r\n\r\n'
@@ -119,7 +119,7 @@ export function useInstructionGenerator() {
               }
             })
           } else {
-            let [_code, produceId] = templateInstruction.split(':')
+            const [_code, produceId] = templateInstruction.split(':')
             instructionContent += blockName + (produceId ? '*' : '') + '\r\n'
             instructionContent += _code + '\r\n\r\n'
             if (produceId) {

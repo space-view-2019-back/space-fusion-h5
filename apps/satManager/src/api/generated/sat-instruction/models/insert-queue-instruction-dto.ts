@@ -26,8 +26,8 @@ export interface InsertQueueInstructionDTO {
 }
 
 export const InsertQueueInstructionDTOInsertTypeEnum = {
-    _1: '1',
-    _2: '2'
+    FIRST_NODE: '1',
+    LAST_NODE: '2'
 } as const;
 
 export type InsertQueueInstructionDTOInsertTypeEnum = typeof InsertQueueInstructionDTOInsertTypeEnum[keyof typeof InsertQueueInstructionDTOInsertTypeEnum];

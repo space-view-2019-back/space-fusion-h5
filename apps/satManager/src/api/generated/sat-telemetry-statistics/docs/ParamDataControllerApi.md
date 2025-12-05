@@ -2,53 +2,50 @@
 
 All URIs are relative to *http://10.67.206.150:32101/sat-telemetry-statistics*
 
-| Method                                  | HTTP request                        | Description |
-| --------------------------------------- | ----------------------------------- | ----------- |
-| [**analyze**](#analyze)                 | **GET** /paramData/analyze          |             |
-| [**analyze1**](#analyze1)               | **HEAD** /paramData/analyze         |             |
-| [**analyze2**](#analyze2)               | **POST** /paramData/analyze         |             |
-| [**analyze3**](#analyze3)               | **PUT** /paramData/analyze          |             |
-| [**analyze4**](#analyze4)               | **PATCH** /paramData/analyze        |             |
-| [**analyze5**](#analyze5)               | **DELETE** /paramData/analyze       |             |
-| [**analyze6**](#analyze6)               | **OPTIONS** /paramData/analyze      |             |
-| [**exportToExcel**](#exporttoexcel)     | **POST** /paramData/exportToExcel   |             |
-| [**imageGenerate**](#imagegenerate)     | **POST** /paramData/imageGenerate   |             |
-| [**joinParam**](#joinparam)             | **POST** /paramData/joinParam       |             |
-| [**joinParam1**](#joinparam1)           | **POST** /paramData/joiInstruction  |             |
-| [**paramList**](#paramlist)             | **POST** /paramData/paramList       |             |
-| [**query**](#query)                     | **POST** /paramData/query           |             |
-| [**queryForEcharts**](#queryforecharts) | **POST** /paramData/queryForEcharts |             |
-| [**queryForTable**](#queryfortable)     | **POST** /paramData/queryForTable   |             |
-| [**queryParam**](#queryparam)           | **POST** /paramData/queryParam      |             |
-| [**sbtParamData**](#sbtparamdata)       | **POST** /paramData/sbtQuery        |             |
-| [**unpackPackage**](#unpackpackage)     | **POST** /paramData/unpackPackage   |             |
+|Method | HTTP request | Description|
+|------------- | ------------- | -------------|
+|[**paramDataControllerAnalyze**](#paramdatacontrolleranalyze) | **POST** /paramData/analyze | |
+|[**paramDataControllerExportToExcel**](#paramdatacontrollerexporttoexcel) | **POST** /paramData/exportToExcel | |
+|[**paramDataControllerImageGenerate**](#paramdatacontrollerimagegenerate) | **POST** /paramData/imageGenerate | |
+|[**paramDataControllerJoinParam**](#paramdatacontrollerjoinparam) | **POST** /paramData/joinParam | |
+|[**paramDataControllerJoinParam_0**](#paramdatacontrollerjoinparam_0) | **POST** /paramData/joiInstruction | |
+|[**paramDataControllerParamList**](#paramdatacontrollerparamlist) | **POST** /paramData/paramList | |
+|[**paramDataControllerQuery**](#paramdatacontrollerquery) | **POST** /paramData/query | |
+|[**paramDataControllerQueryForEcharts**](#paramdatacontrollerqueryforecharts) | **POST** /paramData/queryForEcharts | |
+|[**paramDataControllerQueryForTable**](#paramdatacontrollerqueryfortable) | **POST** /paramData/queryForTable | |
+|[**paramDataControllerQueryParam**](#paramdatacontrollerqueryparam) | **POST** /paramData/queryParam | |
+|[**paramDataControllerSbtParamData**](#paramdatacontrollersbtparamdata) | **POST** /paramData/sbtQuery | |
+|[**paramDataControllerUnpackPackage**](#paramdatacontrollerunpackpackage) | **POST** /paramData/unpackPackage | |
 
-# **analyze**
+# **paramDataControllerAnalyze**
+> CommonResponseMapLongMapStringListParamReportVO paramDataControllerAnalyze(batchParamAnalyzeDTO)
 
-> CommonResponseMapLongMapStringListParamReportVO analyze()
 
 ### Example
 
 ```typescript
 import {
-  BatchParamAnalyzeDTO,
-  Configuration,
-  ParamDataControllerApi,
-} from './api'
+    ParamDataControllerApi,
+    Configuration,
+    BatchParamAnalyzeDTO
+} from './api';
 
-const configuration = new Configuration()
-const apiInstance = new ParamDataControllerApi(configuration)
+const configuration = new Configuration();
+const apiInstance = new ParamDataControllerApi(configuration);
 
-let batchParamAnalyzeDTO: BatchParamAnalyzeDTO // (default to undefined)
+let batchParamAnalyzeDTO: BatchParamAnalyzeDTO; //
 
-const { status, data } = await apiInstance.analyze(batchParamAnalyzeDTO)
+const { status, data } = await apiInstance.paramDataControllerAnalyze(
+    batchParamAnalyzeDTO
+);
 ```
 
 ### Parameters
 
-| Name                     | Type                     | Description | Notes                 |
-| ------------------------ | ------------------------ | ----------- | --------------------- |
-| **batchParamAnalyzeDTO** | **BatchParamAnalyzeDTO** |             | defaults to undefined |
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **batchParamAnalyzeDTO** | **BatchParamAnalyzeDTO**|  | |
+
 
 ### Return type
 
@@ -60,333 +57,46 @@ No authorization required
 
 ### HTTP request headers
 
-- **Content-Type**: Not defined
-- **Accept**: _/_
+ - **Content-Type**: application/json
+ - **Accept**: */*
+
 
 ### HTTP response details
-
 | Status code | Description | Response headers |
-| ----------- | ----------- | ---------------- |
-| **200**     | OK          | -                |
+|-------------|-------------|------------------|
+|**200** | OK |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
-# **analyze1**
+# **paramDataControllerExportToExcel**
+> paramDataControllerExportToExcel(paramDataQueryConditionDTO)
 
-> CommonResponseMapLongMapStringListParamReportVO analyze1(batchParamAnalyzeDTO)
 
 ### Example
 
 ```typescript
 import {
-  BatchParamAnalyzeDTO,
-  Configuration,
-  ParamDataControllerApi,
-} from './api'
+    ParamDataControllerApi,
+    Configuration,
+    ParamDataQueryConditionDTO
+} from './api';
 
-const configuration = new Configuration()
-const apiInstance = new ParamDataControllerApi(configuration)
+const configuration = new Configuration();
+const apiInstance = new ParamDataControllerApi(configuration);
 
-let batchParamAnalyzeDTO: BatchParamAnalyzeDTO //
+let paramDataQueryConditionDTO: ParamDataQueryConditionDTO; //
 
-const { status, data } = await apiInstance.analyze1(batchParamAnalyzeDTO)
+const { status, data } = await apiInstance.paramDataControllerExportToExcel(
+    paramDataQueryConditionDTO
+);
 ```
 
 ### Parameters
 
-| Name                     | Type                     | Description | Notes |
-| ------------------------ | ------------------------ | ----------- | ----- |
-| **batchParamAnalyzeDTO** | **BatchParamAnalyzeDTO** |             |       |
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **paramDataQueryConditionDTO** | **ParamDataQueryConditionDTO**|  | |
 
-### Return type
-
-**CommonResponseMapLongMapStringListParamReportVO**
-
-### Authorization
-
-No authorization required
-
-### HTTP request headers
-
-- **Content-Type**: application/json
-- **Accept**: _/_
-
-### HTTP response details
-
-| Status code | Description | Response headers |
-| ----------- | ----------- | ---------------- |
-| **200**     | OK          | -                |
-
-[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
-
-# **analyze2**
-
-> CommonResponseMapLongMapStringListParamReportVO analyze2(batchParamAnalyzeDTO)
-
-### Example
-
-```typescript
-import {
-  BatchParamAnalyzeDTO,
-  Configuration,
-  ParamDataControllerApi,
-} from './api'
-
-const configuration = new Configuration()
-const apiInstance = new ParamDataControllerApi(configuration)
-
-let batchParamAnalyzeDTO: BatchParamAnalyzeDTO //
-
-const { status, data } = await apiInstance.analyze2(batchParamAnalyzeDTO)
-```
-
-### Parameters
-
-| Name                     | Type                     | Description | Notes |
-| ------------------------ | ------------------------ | ----------- | ----- |
-| **batchParamAnalyzeDTO** | **BatchParamAnalyzeDTO** |             |       |
-
-### Return type
-
-**CommonResponseMapLongMapStringListParamReportVO**
-
-### Authorization
-
-No authorization required
-
-### HTTP request headers
-
-- **Content-Type**: application/json
-- **Accept**: _/_
-
-### HTTP response details
-
-| Status code | Description | Response headers |
-| ----------- | ----------- | ---------------- |
-| **200**     | OK          | -                |
-
-[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
-
-# **analyze3**
-
-> CommonResponseMapLongMapStringListParamReportVO analyze3(batchParamAnalyzeDTO)
-
-### Example
-
-```typescript
-import {
-  BatchParamAnalyzeDTO,
-  Configuration,
-  ParamDataControllerApi,
-} from './api'
-
-const configuration = new Configuration()
-const apiInstance = new ParamDataControllerApi(configuration)
-
-let batchParamAnalyzeDTO: BatchParamAnalyzeDTO //
-
-const { status, data } = await apiInstance.analyze3(batchParamAnalyzeDTO)
-```
-
-### Parameters
-
-| Name                     | Type                     | Description | Notes |
-| ------------------------ | ------------------------ | ----------- | ----- |
-| **batchParamAnalyzeDTO** | **BatchParamAnalyzeDTO** |             |       |
-
-### Return type
-
-**CommonResponseMapLongMapStringListParamReportVO**
-
-### Authorization
-
-No authorization required
-
-### HTTP request headers
-
-- **Content-Type**: application/json
-- **Accept**: _/_
-
-### HTTP response details
-
-| Status code | Description | Response headers |
-| ----------- | ----------- | ---------------- |
-| **200**     | OK          | -                |
-
-[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
-
-# **analyze4**
-
-> CommonResponseMapLongMapStringListParamReportVO analyze4(batchParamAnalyzeDTO)
-
-### Example
-
-```typescript
-import {
-  BatchParamAnalyzeDTO,
-  Configuration,
-  ParamDataControllerApi,
-} from './api'
-
-const configuration = new Configuration()
-const apiInstance = new ParamDataControllerApi(configuration)
-
-let batchParamAnalyzeDTO: BatchParamAnalyzeDTO //
-
-const { status, data } = await apiInstance.analyze4(batchParamAnalyzeDTO)
-```
-
-### Parameters
-
-| Name                     | Type                     | Description | Notes |
-| ------------------------ | ------------------------ | ----------- | ----- |
-| **batchParamAnalyzeDTO** | **BatchParamAnalyzeDTO** |             |       |
-
-### Return type
-
-**CommonResponseMapLongMapStringListParamReportVO**
-
-### Authorization
-
-No authorization required
-
-### HTTP request headers
-
-- **Content-Type**: application/json
-- **Accept**: _/_
-
-### HTTP response details
-
-| Status code | Description | Response headers |
-| ----------- | ----------- | ---------------- |
-| **200**     | OK          | -                |
-
-[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
-
-# **analyze5**
-
-> CommonResponseMapLongMapStringListParamReportVO analyze5(batchParamAnalyzeDTO)
-
-### Example
-
-```typescript
-import {
-  BatchParamAnalyzeDTO,
-  Configuration,
-  ParamDataControllerApi,
-} from './api'
-
-const configuration = new Configuration()
-const apiInstance = new ParamDataControllerApi(configuration)
-
-let batchParamAnalyzeDTO: BatchParamAnalyzeDTO //
-
-const { status, data } = await apiInstance.analyze5(batchParamAnalyzeDTO)
-```
-
-### Parameters
-
-| Name                     | Type                     | Description | Notes |
-| ------------------------ | ------------------------ | ----------- | ----- |
-| **batchParamAnalyzeDTO** | **BatchParamAnalyzeDTO** |             |       |
-
-### Return type
-
-**CommonResponseMapLongMapStringListParamReportVO**
-
-### Authorization
-
-No authorization required
-
-### HTTP request headers
-
-- **Content-Type**: application/json
-- **Accept**: _/_
-
-### HTTP response details
-
-| Status code | Description | Response headers |
-| ----------- | ----------- | ---------------- |
-| **200**     | OK          | -                |
-
-[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
-
-# **analyze6**
-
-> CommonResponseMapLongMapStringListParamReportVO analyze6(batchParamAnalyzeDTO)
-
-### Example
-
-```typescript
-import {
-  BatchParamAnalyzeDTO,
-  Configuration,
-  ParamDataControllerApi,
-} from './api'
-
-const configuration = new Configuration()
-const apiInstance = new ParamDataControllerApi(configuration)
-
-let batchParamAnalyzeDTO: BatchParamAnalyzeDTO //
-
-const { status, data } = await apiInstance.analyze6(batchParamAnalyzeDTO)
-```
-
-### Parameters
-
-| Name                     | Type                     | Description | Notes |
-| ------------------------ | ------------------------ | ----------- | ----- |
-| **batchParamAnalyzeDTO** | **BatchParamAnalyzeDTO** |             |       |
-
-### Return type
-
-**CommonResponseMapLongMapStringListParamReportVO**
-
-### Authorization
-
-No authorization required
-
-### HTTP request headers
-
-- **Content-Type**: application/json
-- **Accept**: _/_
-
-### HTTP response details
-
-| Status code | Description | Response headers |
-| ----------- | ----------- | ---------------- |
-| **200**     | OK          | -                |
-
-[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
-
-# **exportToExcel**
-
-> exportToExcel(paramDataQueryConditionDTO)
-
-### Example
-
-```typescript
-import {
-  Configuration,
-  ParamDataControllerApi,
-  ParamDataQueryConditionDTO,
-} from './api'
-
-const configuration = new Configuration()
-const apiInstance = new ParamDataControllerApi(configuration)
-
-let paramDataQueryConditionDTO: ParamDataQueryConditionDTO //
-
-const { status, data } = await apiInstance.exportToExcel(
-  paramDataQueryConditionDTO
-)
-```
-
-### Parameters
-
-| Name                           | Type                           | Description | Notes |
-| ------------------------------ | ------------------------------ | ----------- | ----- |
-| **paramDataQueryConditionDTO** | **ParamDataQueryConditionDTO** |             |       |
 
 ### Return type
 
@@ -398,39 +108,46 @@ No authorization required
 
 ### HTTP request headers
 
-- **Content-Type**: application/json
-- **Accept**: Not defined
+ - **Content-Type**: application/json
+ - **Accept**: Not defined
+
 
 ### HTTP response details
-
 | Status code | Description | Response headers |
-| ----------- | ----------- | ---------------- |
-| **200**     | OK          | -                |
+|-------------|-------------|------------------|
+|**200** | OK |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
-# **imageGenerate**
+# **paramDataControllerImageGenerate**
+> CommonResponseObject paramDataControllerImageGenerate(bTelemetryPlan)
 
-> CommonResponseObject imageGenerate(bTelemetryPlan)
 
 ### Example
 
 ```typescript
-import { BTelemetryPlan, Configuration, ParamDataControllerApi } from './api'
+import {
+    ParamDataControllerApi,
+    Configuration,
+    BTelemetryPlan
+} from './api';
 
-const configuration = new Configuration()
-const apiInstance = new ParamDataControllerApi(configuration)
+const configuration = new Configuration();
+const apiInstance = new ParamDataControllerApi(configuration);
 
-let bTelemetryPlan: BTelemetryPlan //
+let bTelemetryPlan: BTelemetryPlan; //
 
-const { status, data } = await apiInstance.imageGenerate(bTelemetryPlan)
+const { status, data } = await apiInstance.paramDataControllerImageGenerate(
+    bTelemetryPlan
+);
 ```
 
 ### Parameters
 
-| Name               | Type               | Description | Notes |
-| ------------------ | ------------------ | ----------- | ----- |
-| **bTelemetryPlan** | **BTelemetryPlan** |             |       |
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **bTelemetryPlan** | **BTelemetryPlan**|  | |
+
 
 ### Return type
 
@@ -442,39 +159,46 @@ No authorization required
 
 ### HTTP request headers
 
-- **Content-Type**: application/json
-- **Accept**: _/_
+ - **Content-Type**: application/json
+ - **Accept**: */*
+
 
 ### HTTP response details
-
 | Status code | Description | Response headers |
-| ----------- | ----------- | ---------------- |
-| **200**     | OK          | -                |
+|-------------|-------------|------------------|
+|**200** | OK |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
-# **joinParam**
+# **paramDataControllerJoinParam**
+> CommonResponseListParamJoinParamVo paramDataControllerJoinParam(paramJoinParamDTO)
 
-> CommonResponseListParamJoinParamVo joinParam(paramJoinParamDTO)
 
 ### Example
 
 ```typescript
-import { Configuration, ParamDataControllerApi, ParamJoinParamDTO } from './api'
+import {
+    ParamDataControllerApi,
+    Configuration,
+    ParamJoinParamDTO
+} from './api';
 
-const configuration = new Configuration()
-const apiInstance = new ParamDataControllerApi(configuration)
+const configuration = new Configuration();
+const apiInstance = new ParamDataControllerApi(configuration);
 
-let paramJoinParamDTO: ParamJoinParamDTO //
+let paramJoinParamDTO: ParamJoinParamDTO; //
 
-const { status, data } = await apiInstance.joinParam(paramJoinParamDTO)
+const { status, data } = await apiInstance.paramDataControllerJoinParam(
+    paramJoinParamDTO
+);
 ```
 
 ### Parameters
 
-| Name                  | Type                  | Description | Notes |
-| --------------------- | --------------------- | ----------- | ----- |
-| **paramJoinParamDTO** | **ParamJoinParamDTO** |             |       |
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **paramJoinParamDTO** | **ParamJoinParamDTO**|  | |
+
 
 ### Return type
 
@@ -486,43 +210,46 @@ No authorization required
 
 ### HTTP request headers
 
-- **Content-Type**: application/json
-- **Accept**: _/_
+ - **Content-Type**: application/json
+ - **Accept**: */*
+
 
 ### HTTP response details
-
 | Status code | Description | Response headers |
-| ----------- | ----------- | ---------------- |
-| **200**     | OK          | -                |
+|-------------|-------------|------------------|
+|**200** | OK |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
-# **joinParam1**
+# **paramDataControllerJoinParam_0**
+> CommonResponsePageInstructionJoinParamVo paramDataControllerJoinParam_0(instructionJoinParamDTO)
 
-> CommonResponsePageInstructionJoinParamVo joinParam1(instructionJoinParamDTO)
 
 ### Example
 
 ```typescript
 import {
-  Configuration,
-  InstructionJoinParamDTO,
-  ParamDataControllerApi,
-} from './api'
+    ParamDataControllerApi,
+    Configuration,
+    InstructionJoinParamDTO
+} from './api';
 
-const configuration = new Configuration()
-const apiInstance = new ParamDataControllerApi(configuration)
+const configuration = new Configuration();
+const apiInstance = new ParamDataControllerApi(configuration);
 
-let instructionJoinParamDTO: InstructionJoinParamDTO //
+let instructionJoinParamDTO: InstructionJoinParamDTO; //
 
-const { status, data } = await apiInstance.joinParam1(instructionJoinParamDTO)
+const { status, data } = await apiInstance.paramDataControllerJoinParam_0(
+    instructionJoinParamDTO
+);
 ```
 
 ### Parameters
 
-| Name                        | Type                        | Description | Notes |
-| --------------------------- | --------------------------- | ----------- | ----- |
-| **instructionJoinParamDTO** | **InstructionJoinParamDTO** |             |       |
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **instructionJoinParamDTO** | **InstructionJoinParamDTO**|  | |
+
 
 ### Return type
 
@@ -534,39 +261,46 @@ No authorization required
 
 ### HTTP request headers
 
-- **Content-Type**: application/json
-- **Accept**: _/_
+ - **Content-Type**: application/json
+ - **Accept**: */*
+
 
 ### HTTP response details
-
 | Status code | Description | Response headers |
-| ----------- | ----------- | ---------------- |
-| **200**     | OK          | -                |
+|-------------|-------------|------------------|
+|**200** | OK |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
-# **paramList**
+# **paramDataControllerParamList**
+> CommonResponseListAnomalyAnalyzeParamVo paramDataControllerParamList(queryParamDataDTO)
 
-> CommonResponseListAnomalyAnalyzeParamVo paramList(queryParamDataDTO)
 
 ### Example
 
 ```typescript
-import { Configuration, ParamDataControllerApi, QueryParamDataDTO } from './api'
+import {
+    ParamDataControllerApi,
+    Configuration,
+    QueryParamDataDTO
+} from './api';
 
-const configuration = new Configuration()
-const apiInstance = new ParamDataControllerApi(configuration)
+const configuration = new Configuration();
+const apiInstance = new ParamDataControllerApi(configuration);
 
-let queryParamDataDTO: QueryParamDataDTO //
+let queryParamDataDTO: QueryParamDataDTO; //
 
-const { status, data } = await apiInstance.paramList(queryParamDataDTO)
+const { status, data } = await apiInstance.paramDataControllerParamList(
+    queryParamDataDTO
+);
 ```
 
 ### Parameters
 
-| Name                  | Type                  | Description | Notes |
-| --------------------- | --------------------- | ----------- | ----- |
-| **queryParamDataDTO** | **QueryParamDataDTO** |             |       |
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **queryParamDataDTO** | **QueryParamDataDTO**|  | |
+
 
 ### Return type
 
@@ -578,43 +312,46 @@ No authorization required
 
 ### HTTP request headers
 
-- **Content-Type**: application/json
-- **Accept**: _/_
+ - **Content-Type**: application/json
+ - **Accept**: */*
+
 
 ### HTTP response details
-
 | Status code | Description | Response headers |
-| ----------- | ----------- | ---------------- |
-| **200**     | OK          | -                |
+|-------------|-------------|------------------|
+|**200** | OK |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
-# **query**
+# **paramDataControllerQuery**
+> CommonResponseObject paramDataControllerQuery(paramDataQueryConditionDTO)
 
-> CommonResponseObject query(paramDataQueryConditionDTO)
 
 ### Example
 
 ```typescript
 import {
-  Configuration,
-  ParamDataControllerApi,
-  ParamDataQueryConditionDTO,
-} from './api'
+    ParamDataControllerApi,
+    Configuration,
+    ParamDataQueryConditionDTO
+} from './api';
 
-const configuration = new Configuration()
-const apiInstance = new ParamDataControllerApi(configuration)
+const configuration = new Configuration();
+const apiInstance = new ParamDataControllerApi(configuration);
 
-let paramDataQueryConditionDTO: ParamDataQueryConditionDTO //
+let paramDataQueryConditionDTO: ParamDataQueryConditionDTO; //
 
-const { status, data } = await apiInstance.query(paramDataQueryConditionDTO)
+const { status, data } = await apiInstance.paramDataControllerQuery(
+    paramDataQueryConditionDTO
+);
 ```
 
 ### Parameters
 
-| Name                           | Type                           | Description | Notes |
-| ------------------------------ | ------------------------------ | ----------- | ----- |
-| **paramDataQueryConditionDTO** | **ParamDataQueryConditionDTO** |             |       |
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **paramDataQueryConditionDTO** | **ParamDataQueryConditionDTO**|  | |
+
 
 ### Return type
 
@@ -626,45 +363,46 @@ No authorization required
 
 ### HTTP request headers
 
-- **Content-Type**: application/json
-- **Accept**: _/_
+ - **Content-Type**: application/json
+ - **Accept**: */*
+
 
 ### HTTP response details
-
 | Status code | Description | Response headers |
-| ----------- | ----------- | ---------------- |
-| **200**     | OK          | -                |
+|-------------|-------------|------------------|
+|**200** | OK |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
-# **queryForEcharts**
+# **paramDataControllerQueryForEcharts**
+> CommonResponseObject paramDataControllerQueryForEcharts(paramDataQueryConditionDTO)
 
-> CommonResponseObject queryForEcharts(paramDataQueryConditionDTO)
 
 ### Example
 
 ```typescript
 import {
-  Configuration,
-  ParamDataControllerApi,
-  ParamDataQueryConditionDTO,
-} from './api'
+    ParamDataControllerApi,
+    Configuration,
+    ParamDataQueryConditionDTO
+} from './api';
 
-const configuration = new Configuration()
-const apiInstance = new ParamDataControllerApi(configuration)
+const configuration = new Configuration();
+const apiInstance = new ParamDataControllerApi(configuration);
 
-let paramDataQueryConditionDTO: ParamDataQueryConditionDTO //
+let paramDataQueryConditionDTO: ParamDataQueryConditionDTO; //
 
-const { status, data } = await apiInstance.queryForEcharts(
-  paramDataQueryConditionDTO
-)
+const { status, data } = await apiInstance.paramDataControllerQueryForEcharts(
+    paramDataQueryConditionDTO
+);
 ```
 
 ### Parameters
 
-| Name                           | Type                           | Description | Notes |
-| ------------------------------ | ------------------------------ | ----------- | ----- |
-| **paramDataQueryConditionDTO** | **ParamDataQueryConditionDTO** |             |       |
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **paramDataQueryConditionDTO** | **ParamDataQueryConditionDTO**|  | |
+
 
 ### Return type
 
@@ -676,45 +414,46 @@ No authorization required
 
 ### HTTP request headers
 
-- **Content-Type**: application/json
-- **Accept**: _/_
+ - **Content-Type**: application/json
+ - **Accept**: */*
+
 
 ### HTTP response details
-
 | Status code | Description | Response headers |
-| ----------- | ----------- | ---------------- |
-| **200**     | OK          | -                |
+|-------------|-------------|------------------|
+|**200** | OK |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
-# **queryForTable**
+# **paramDataControllerQueryForTable**
+> CommonResponseListMapStringObject paramDataControllerQueryForTable(paramDataQueryConditionDTO)
 
-> CommonResponseListMapStringObject queryForTable(paramDataQueryConditionDTO)
 
 ### Example
 
 ```typescript
 import {
-  Configuration,
-  ParamDataControllerApi,
-  ParamDataQueryConditionDTO,
-} from './api'
+    ParamDataControllerApi,
+    Configuration,
+    ParamDataQueryConditionDTO
+} from './api';
 
-const configuration = new Configuration()
-const apiInstance = new ParamDataControllerApi(configuration)
+const configuration = new Configuration();
+const apiInstance = new ParamDataControllerApi(configuration);
 
-let paramDataQueryConditionDTO: ParamDataQueryConditionDTO //
+let paramDataQueryConditionDTO: ParamDataQueryConditionDTO; //
 
-const { status, data } = await apiInstance.queryForTable(
-  paramDataQueryConditionDTO
-)
+const { status, data } = await apiInstance.paramDataControllerQueryForTable(
+    paramDataQueryConditionDTO
+);
 ```
 
 ### Parameters
 
-| Name                           | Type                           | Description | Notes |
-| ------------------------------ | ------------------------------ | ----------- | ----- |
-| **paramDataQueryConditionDTO** | **ParamDataQueryConditionDTO** |             |       |
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **paramDataQueryConditionDTO** | **ParamDataQueryConditionDTO**|  | |
+
 
 ### Return type
 
@@ -726,39 +465,46 @@ No authorization required
 
 ### HTTP request headers
 
-- **Content-Type**: application/json
-- **Accept**: _/_
+ - **Content-Type**: application/json
+ - **Accept**: */*
+
 
 ### HTTP response details
-
 | Status code | Description | Response headers |
-| ----------- | ----------- | ---------------- |
-| **200**     | OK          | -                |
+|-------------|-------------|------------------|
+|**200** | OK |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
-# **queryParam**
+# **paramDataControllerQueryParam**
+> CommonResponseMapStringListBParamData paramDataControllerQueryParam(queryParamDataDTO)
 
-> CommonResponseMapStringListBParamData queryParam(queryParamDataDTO)
 
 ### Example
 
 ```typescript
-import { Configuration, ParamDataControllerApi, QueryParamDataDTO } from './api'
+import {
+    ParamDataControllerApi,
+    Configuration,
+    QueryParamDataDTO
+} from './api';
 
-const configuration = new Configuration()
-const apiInstance = new ParamDataControllerApi(configuration)
+const configuration = new Configuration();
+const apiInstance = new ParamDataControllerApi(configuration);
 
-let queryParamDataDTO: QueryParamDataDTO //
+let queryParamDataDTO: QueryParamDataDTO; //
 
-const { status, data } = await apiInstance.queryParam(queryParamDataDTO)
+const { status, data } = await apiInstance.paramDataControllerQueryParam(
+    queryParamDataDTO
+);
 ```
 
 ### Parameters
 
-| Name                  | Type                  | Description | Notes |
-| --------------------- | --------------------- | ----------- | ----- |
-| **queryParamDataDTO** | **QueryParamDataDTO** |             |       |
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **queryParamDataDTO** | **QueryParamDataDTO**|  | |
+
 
 ### Return type
 
@@ -770,43 +516,46 @@ No authorization required
 
 ### HTTP request headers
 
-- **Content-Type**: application/json
-- **Accept**: _/_
+ - **Content-Type**: application/json
+ - **Accept**: */*
+
 
 ### HTTP response details
-
 | Status code | Description | Response headers |
-| ----------- | ----------- | ---------------- |
-| **200**     | OK          | -                |
+|-------------|-------------|------------------|
+|**200** | OK |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
-# **sbtParamData**
+# **paramDataControllerSbtParamData**
+> CommonResponseObject paramDataControllerSbtParamData(querySbtParamDataDTO)
 
-> CommonResponseObject sbtParamData(querySbtParamDataDTO)
 
 ### Example
 
 ```typescript
 import {
-  Configuration,
-  ParamDataControllerApi,
-  QuerySbtParamDataDTO,
-} from './api'
+    ParamDataControllerApi,
+    Configuration,
+    QuerySbtParamDataDTO
+} from './api';
 
-const configuration = new Configuration()
-const apiInstance = new ParamDataControllerApi(configuration)
+const configuration = new Configuration();
+const apiInstance = new ParamDataControllerApi(configuration);
 
-let querySbtParamDataDTO: QuerySbtParamDataDTO //
+let querySbtParamDataDTO: QuerySbtParamDataDTO; //
 
-const { status, data } = await apiInstance.sbtParamData(querySbtParamDataDTO)
+const { status, data } = await apiInstance.paramDataControllerSbtParamData(
+    querySbtParamDataDTO
+);
 ```
 
 ### Parameters
 
-| Name                     | Type                     | Description | Notes |
-| ------------------------ | ------------------------ | ----------- | ----- |
-| **querySbtParamDataDTO** | **QuerySbtParamDataDTO** |             |       |
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **querySbtParamDataDTO** | **QuerySbtParamDataDTO**|  | |
+
 
 ### Return type
 
@@ -818,43 +567,46 @@ No authorization required
 
 ### HTTP request headers
 
-- **Content-Type**: application/json
-- **Accept**: _/_
+ - **Content-Type**: application/json
+ - **Accept**: */*
+
 
 ### HTTP response details
-
 | Status code | Description | Response headers |
-| ----------- | ----------- | ---------------- |
-| **200**     | OK          | -                |
+|-------------|-------------|------------------|
+|**200** | OK |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
-# **unpackPackage**
+# **paramDataControllerUnpackPackage**
+> CommonResponseListPackageParamVo paramDataControllerUnpackPackage(queryPackageParamDTO)
 
-> CommonResponseListPackageParamVo unpackPackage(queryPackageParamDTO)
 
 ### Example
 
 ```typescript
 import {
-  Configuration,
-  ParamDataControllerApi,
-  QueryPackageParamDTO,
-} from './api'
+    ParamDataControllerApi,
+    Configuration,
+    QueryPackageParamDTO
+} from './api';
 
-const configuration = new Configuration()
-const apiInstance = new ParamDataControllerApi(configuration)
+const configuration = new Configuration();
+const apiInstance = new ParamDataControllerApi(configuration);
 
-let queryPackageParamDTO: QueryPackageParamDTO //
+let queryPackageParamDTO: QueryPackageParamDTO; //
 
-const { status, data } = await apiInstance.unpackPackage(queryPackageParamDTO)
+const { status, data } = await apiInstance.paramDataControllerUnpackPackage(
+    queryPackageParamDTO
+);
 ```
 
 ### Parameters
 
-| Name                     | Type                     | Description | Notes |
-| ------------------------ | ------------------------ | ----------- | ----- |
-| **queryPackageParamDTO** | **QueryPackageParamDTO** |             |       |
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **queryPackageParamDTO** | **QueryPackageParamDTO**|  | |
+
 
 ### Return type
 
@@ -866,13 +618,14 @@ No authorization required
 
 ### HTTP request headers
 
-- **Content-Type**: application/json
-- **Accept**: _/_
+ - **Content-Type**: application/json
+ - **Accept**: */*
+
 
 ### HTTP response details
-
 | Status code | Description | Response headers |
-| ----------- | ----------- | ---------------- |
-| **200**     | OK          | -                |
+|-------------|-------------|------------------|
+|**200** | OK |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+

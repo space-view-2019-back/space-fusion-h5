@@ -179,7 +179,7 @@ const editInstruction = async (row: Instruction) => {
     const response = await instructionApi.instructionControllerGetOperateUser({
       dataId: row.id,
       satelliteId: satelliteId.value!,
-      operateType: GetOperateUserOperateTypeEnum._2, // 修改
+      operateType: GetOperateUserOperateTypeEnum.UPDATE, // 修改
     })
     if (response.data.status && response.data.info) {
       eventbus.$emit('editInstruction', row, response.data.info)

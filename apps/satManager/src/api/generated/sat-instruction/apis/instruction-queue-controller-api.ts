@@ -39,7 +39,8 @@ import type { RemoveQueueInstructionDTO } from '../models';
 export const InstructionQueueControllerApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
         /**
-         * 
+         * 根据遥测计划ID获取指令发送队列，并推送队列信息到WebSocket
+         * @summary 获取指令发送队列
          * @param {OperationQueueDTO} operationQueueDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -74,7 +75,8 @@ export const InstructionQueueControllerApiAxiosParamCreator = function (configur
             };
         },
         /**
-         * 
+         * 插入盲发指令到指令队列，如果不存在正在过境的遥测计划则创建新的
+         * @summary 插入盲发指令
          * @param {InsertQueueBlindInstructionDTO} insertQueueBlindInstructionDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -109,7 +111,8 @@ export const InstructionQueueControllerApiAxiosParamCreator = function (configur
             };
         },
         /**
-         * 
+         * 将指定的指令插入到指令队列中，支持在队首或队尾插入
+         * @summary 插入指令至指令队列
          * @param {InsertQueueInstructionDTO} insertQueueInstructionDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -144,7 +147,8 @@ export const InstructionQueueControllerApiAxiosParamCreator = function (configur
             };
         },
         /**
-         * 
+         * 从指令队列中移除指定的指令，只有在暂停状态下才允许移除
+         * @summary 移除指令队列中的指令
          * @param {RemoveQueueInstructionDTO} removeQueueInstructionDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -179,7 +183,8 @@ export const InstructionQueueControllerApiAxiosParamCreator = function (configur
             };
         },
         /**
-         * 
+         * 继续指定遥测计划的指令队列发送
+         * @summary 继续指令队列
          * @param {OperationQueueDTO} operationQueueDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -214,7 +219,8 @@ export const InstructionQueueControllerApiAxiosParamCreator = function (configur
             };
         },
         /**
-         * 
+         * 跳过当前指令的判断，直接继续执行下一个指令
+         * @summary 跳过当前指令
          * @param {OperationQueueDTO} operationQueueDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -249,7 +255,8 @@ export const InstructionQueueControllerApiAxiosParamCreator = function (configur
             };
         },
         /**
-         * 
+         * 手动终止指定遥测计划的指令队列发送
+         * @summary 终止指令队列
          * @param {OperationQueueDTO} operationQueueDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -284,7 +291,8 @@ export const InstructionQueueControllerApiAxiosParamCreator = function (configur
             };
         },
         /**
-         * 
+         * 暂停指定遥测计划的指令队列发送
+         * @summary 暂停指令队列
          * @param {OperationQueueDTO} operationQueueDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -328,7 +336,8 @@ export const InstructionQueueControllerApiFp = function(configuration?: Configur
     const localVarAxiosParamCreator = InstructionQueueControllerApiAxiosParamCreator(configuration)
     return {
         /**
-         * 
+         * 根据遥测计划ID获取指令发送队列，并推送队列信息到WebSocket
+         * @summary 获取指令发送队列
          * @param {OperationQueueDTO} operationQueueDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -340,7 +349,8 @@ export const InstructionQueueControllerApiFp = function(configuration?: Configur
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 插入盲发指令到指令队列，如果不存在正在过境的遥测计划则创建新的
+         * @summary 插入盲发指令
          * @param {InsertQueueBlindInstructionDTO} insertQueueBlindInstructionDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -352,7 +362,8 @@ export const InstructionQueueControllerApiFp = function(configuration?: Configur
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 将指定的指令插入到指令队列中，支持在队首或队尾插入
+         * @summary 插入指令至指令队列
          * @param {InsertQueueInstructionDTO} insertQueueInstructionDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -364,7 +375,8 @@ export const InstructionQueueControllerApiFp = function(configuration?: Configur
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 从指令队列中移除指定的指令，只有在暂停状态下才允许移除
+         * @summary 移除指令队列中的指令
          * @param {RemoveQueueInstructionDTO} removeQueueInstructionDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -376,7 +388,8 @@ export const InstructionQueueControllerApiFp = function(configuration?: Configur
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 继续指定遥测计划的指令队列发送
+         * @summary 继续指令队列
          * @param {OperationQueueDTO} operationQueueDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -388,7 +401,8 @@ export const InstructionQueueControllerApiFp = function(configuration?: Configur
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 跳过当前指令的判断，直接继续执行下一个指令
+         * @summary 跳过当前指令
          * @param {OperationQueueDTO} operationQueueDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -400,7 +414,8 @@ export const InstructionQueueControllerApiFp = function(configuration?: Configur
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 手动终止指定遥测计划的指令队列发送
+         * @summary 终止指令队列
          * @param {OperationQueueDTO} operationQueueDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -412,7 +427,8 @@ export const InstructionQueueControllerApiFp = function(configuration?: Configur
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 暂停指定遥测计划的指令队列发送
+         * @summary 暂停指令队列
          * @param {OperationQueueDTO} operationQueueDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -433,7 +449,8 @@ export const InstructionQueueControllerApiFactory = function (configuration?: Co
     const localVarFp = InstructionQueueControllerApiFp(configuration)
     return {
         /**
-         * 
+         * 根据遥测计划ID获取指令发送队列，并推送队列信息到WebSocket
+         * @summary 获取指令发送队列
          * @param {OperationQueueDTO} operationQueueDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -442,7 +459,8 @@ export const InstructionQueueControllerApiFactory = function (configuration?: Co
             return localVarFp.instructionQueueControllerGetInsList(operationQueueDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 插入盲发指令到指令队列，如果不存在正在过境的遥测计划则创建新的
+         * @summary 插入盲发指令
          * @param {InsertQueueBlindInstructionDTO} insertQueueBlindInstructionDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -451,7 +469,8 @@ export const InstructionQueueControllerApiFactory = function (configuration?: Co
             return localVarFp.instructionQueueControllerInsertBlindIns(insertQueueBlindInstructionDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 将指定的指令插入到指令队列中，支持在队首或队尾插入
+         * @summary 插入指令至指令队列
          * @param {InsertQueueInstructionDTO} insertQueueInstructionDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -460,7 +479,8 @@ export const InstructionQueueControllerApiFactory = function (configuration?: Co
             return localVarFp.instructionQueueControllerInsertQueueInstruction(insertQueueInstructionDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 从指令队列中移除指定的指令，只有在暂停状态下才允许移除
+         * @summary 移除指令队列中的指令
          * @param {RemoveQueueInstructionDTO} removeQueueInstructionDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -469,7 +489,8 @@ export const InstructionQueueControllerApiFactory = function (configuration?: Co
             return localVarFp.instructionQueueControllerRemoveIns(removeQueueInstructionDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 继续指定遥测计划的指令队列发送
+         * @summary 继续指令队列
          * @param {OperationQueueDTO} operationQueueDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -478,7 +499,8 @@ export const InstructionQueueControllerApiFactory = function (configuration?: Co
             return localVarFp.instructionQueueControllerResumeInsSending(operationQueueDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 跳过当前指令的判断，直接继续执行下一个指令
+         * @summary 跳过当前指令
          * @param {OperationQueueDTO} operationQueueDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -487,7 +509,8 @@ export const InstructionQueueControllerApiFactory = function (configuration?: Co
             return localVarFp.instructionQueueControllerSkipJudge(operationQueueDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 手动终止指定遥测计划的指令队列发送
+         * @summary 终止指令队列
          * @param {OperationQueueDTO} operationQueueDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -496,7 +519,8 @@ export const InstructionQueueControllerApiFactory = function (configuration?: Co
             return localVarFp.instructionQueueControllerStopInsSending(operationQueueDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 暂停指定遥测计划的指令队列发送
+         * @summary 暂停指令队列
          * @param {OperationQueueDTO} operationQueueDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -512,7 +536,8 @@ export const InstructionQueueControllerApiFactory = function (configuration?: Co
  */
 export interface InstructionQueueControllerApiInterface {
     /**
-     * 
+     * 根据遥测计划ID获取指令发送队列，并推送队列信息到WebSocket
+     * @summary 获取指令发送队列
      * @param {OperationQueueDTO} operationQueueDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -520,7 +545,8 @@ export interface InstructionQueueControllerApiInterface {
     instructionQueueControllerGetInsList(operationQueueDTO: OperationQueueDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
 
     /**
-     * 
+     * 插入盲发指令到指令队列，如果不存在正在过境的遥测计划则创建新的
+     * @summary 插入盲发指令
      * @param {InsertQueueBlindInstructionDTO} insertQueueBlindInstructionDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -528,7 +554,8 @@ export interface InstructionQueueControllerApiInterface {
     instructionQueueControllerInsertBlindIns(insertQueueBlindInstructionDTO: InsertQueueBlindInstructionDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseBTelemetryPlan>;
 
     /**
-     * 
+     * 将指定的指令插入到指令队列中，支持在队首或队尾插入
+     * @summary 插入指令至指令队列
      * @param {InsertQueueInstructionDTO} insertQueueInstructionDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -536,7 +563,8 @@ export interface InstructionQueueControllerApiInterface {
     instructionQueueControllerInsertQueueInstruction(insertQueueInstructionDTO: InsertQueueInstructionDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
 
     /**
-     * 
+     * 从指令队列中移除指定的指令，只有在暂停状态下才允许移除
+     * @summary 移除指令队列中的指令
      * @param {RemoveQueueInstructionDTO} removeQueueInstructionDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -544,7 +572,8 @@ export interface InstructionQueueControllerApiInterface {
     instructionQueueControllerRemoveIns(removeQueueInstructionDTO: RemoveQueueInstructionDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
 
     /**
-     * 
+     * 继续指定遥测计划的指令队列发送
+     * @summary 继续指令队列
      * @param {OperationQueueDTO} operationQueueDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -552,7 +581,8 @@ export interface InstructionQueueControllerApiInterface {
     instructionQueueControllerResumeInsSending(operationQueueDTO: OperationQueueDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
 
     /**
-     * 
+     * 跳过当前指令的判断，直接继续执行下一个指令
+     * @summary 跳过当前指令
      * @param {OperationQueueDTO} operationQueueDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -560,7 +590,8 @@ export interface InstructionQueueControllerApiInterface {
     instructionQueueControllerSkipJudge(operationQueueDTO: OperationQueueDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
 
     /**
-     * 
+     * 手动终止指定遥测计划的指令队列发送
+     * @summary 终止指令队列
      * @param {OperationQueueDTO} operationQueueDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -568,7 +599,8 @@ export interface InstructionQueueControllerApiInterface {
     instructionQueueControllerStopInsSending(operationQueueDTO: OperationQueueDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
 
     /**
-     * 
+     * 暂停指定遥测计划的指令队列发送
+     * @summary 暂停指令队列
      * @param {OperationQueueDTO} operationQueueDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -582,7 +614,8 @@ export interface InstructionQueueControllerApiInterface {
  */
 export class InstructionQueueControllerApi extends BaseAPI implements InstructionQueueControllerApiInterface {
     /**
-     * 
+     * 根据遥测计划ID获取指令发送队列，并推送队列信息到WebSocket
+     * @summary 获取指令发送队列
      * @param {OperationQueueDTO} operationQueueDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -592,7 +625,8 @@ export class InstructionQueueControllerApi extends BaseAPI implements Instructio
     }
 
     /**
-     * 
+     * 插入盲发指令到指令队列，如果不存在正在过境的遥测计划则创建新的
+     * @summary 插入盲发指令
      * @param {InsertQueueBlindInstructionDTO} insertQueueBlindInstructionDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -602,7 +636,8 @@ export class InstructionQueueControllerApi extends BaseAPI implements Instructio
     }
 
     /**
-     * 
+     * 将指定的指令插入到指令队列中，支持在队首或队尾插入
+     * @summary 插入指令至指令队列
      * @param {InsertQueueInstructionDTO} insertQueueInstructionDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -612,7 +647,8 @@ export class InstructionQueueControllerApi extends BaseAPI implements Instructio
     }
 
     /**
-     * 
+     * 从指令队列中移除指定的指令，只有在暂停状态下才允许移除
+     * @summary 移除指令队列中的指令
      * @param {RemoveQueueInstructionDTO} removeQueueInstructionDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -622,7 +658,8 @@ export class InstructionQueueControllerApi extends BaseAPI implements Instructio
     }
 
     /**
-     * 
+     * 继续指定遥测计划的指令队列发送
+     * @summary 继续指令队列
      * @param {OperationQueueDTO} operationQueueDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -632,7 +669,8 @@ export class InstructionQueueControllerApi extends BaseAPI implements Instructio
     }
 
     /**
-     * 
+     * 跳过当前指令的判断，直接继续执行下一个指令
+     * @summary 跳过当前指令
      * @param {OperationQueueDTO} operationQueueDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -642,7 +680,8 @@ export class InstructionQueueControllerApi extends BaseAPI implements Instructio
     }
 
     /**
-     * 
+     * 手动终止指定遥测计划的指令队列发送
+     * @summary 终止指令队列
      * @param {OperationQueueDTO} operationQueueDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -652,7 +691,8 @@ export class InstructionQueueControllerApi extends BaseAPI implements Instructio
     }
 
     /**
-     * 
+     * 暂停指定遥测计划的指令队列发送
+     * @summary 暂停指令队列
      * @param {OperationQueueDTO} operationQueueDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}

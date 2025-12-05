@@ -32,9 +32,9 @@ export interface BInstructionBlockCategoryDetail {
 }
 
 export const BInstructionBlockCategoryDetailInstructionTypeEnum = {
-    _1: '1',
-    _2: '2',
-    _3: '3'
+    FIXED_COMMAND: '1',
+    OPTIONAL_COMMAND: '2',
+    USER_INPUT_COMMAND: '3'
 } as const;
 
 export type BInstructionBlockCategoryDetailInstructionTypeEnum = typeof BInstructionBlockCategoryDetailInstructionTypeEnum[keyof typeof BInstructionBlockCategoryDetailInstructionTypeEnum];

@@ -22,8 +22,8 @@ export interface FovConfig {
 }
 
 export const FovConfigSensorTypeEnum = {
-    Rectangular: 'RECTANGULAR',
-    Circle: 'CIRCLE'
+    RECTANGULAR: 'RECTANGULAR',
+    CIRCLE: 'CIRCLE'
 } as const;
 
 export type FovConfigSensorTypeEnum = typeof FovConfigSensorTypeEnum[keyof typeof FovConfigSensorTypeEnum];

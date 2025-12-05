@@ -4,18 +4,19 @@ All URIs are relative to *http://10.67.206.150:32101/sat-instruction*
 
 |Method | HTTP request | Description|
 |------------- | ------------- | -------------|
-|[**instructionQueueControllerGetInsList**](#instructionqueuecontrollergetinslist) | **POST** /instructionQueue/getSendList | |
-|[**instructionQueueControllerInsertBlindIns**](#instructionqueuecontrollerinsertblindins) | **POST** /instructionQueue/insertBlindIns | |
-|[**instructionQueueControllerInsertQueueInstruction**](#instructionqueuecontrollerinsertqueueinstruction) | **POST** /instructionQueue/insertIns | |
-|[**instructionQueueControllerRemoveIns**](#instructionqueuecontrollerremoveins) | **POST** /instructionQueue/removeIns | |
-|[**instructionQueueControllerResumeInsSending**](#instructionqueuecontrollerresumeinssending) | **POST** /instructionQueue/resumeInsSending | |
-|[**instructionQueueControllerSkipJudge**](#instructionqueuecontrollerskipjudge) | **POST** /instructionQueue/skipJudge | |
-|[**instructionQueueControllerStopInsSending**](#instructionqueuecontrollerstopinssending) | **POST** /instructionQueue/stopInsSending | |
-|[**instructionQueueControllerSuspendInsSending**](#instructionqueuecontrollersuspendinssending) | **POST** /instructionQueue/suspendInsSending | |
+|[**instructionQueueControllerGetInsList**](#instructionqueuecontrollergetinslist) | **POST** /instructionQueue/getSendList | 获取指令发送队列|
+|[**instructionQueueControllerInsertBlindIns**](#instructionqueuecontrollerinsertblindins) | **POST** /instructionQueue/insertBlindIns | 插入盲发指令|
+|[**instructionQueueControllerInsertQueueInstruction**](#instructionqueuecontrollerinsertqueueinstruction) | **POST** /instructionQueue/insertIns | 插入指令至指令队列|
+|[**instructionQueueControllerRemoveIns**](#instructionqueuecontrollerremoveins) | **POST** /instructionQueue/removeIns | 移除指令队列中的指令|
+|[**instructionQueueControllerResumeInsSending**](#instructionqueuecontrollerresumeinssending) | **POST** /instructionQueue/resumeInsSending | 继续指令队列|
+|[**instructionQueueControllerSkipJudge**](#instructionqueuecontrollerskipjudge) | **POST** /instructionQueue/skipJudge | 跳过当前指令|
+|[**instructionQueueControllerStopInsSending**](#instructionqueuecontrollerstopinssending) | **POST** /instructionQueue/stopInsSending | 终止指令队列|
+|[**instructionQueueControllerSuspendInsSending**](#instructionqueuecontrollersuspendinssending) | **POST** /instructionQueue/suspendInsSending | 暂停指令队列|
 
 # **instructionQueueControllerGetInsList**
 > CommonResponseObject instructionQueueControllerGetInsList(operationQueueDTO)
 
+根据遥测计划ID获取指令发送队列，并推送队列信息到WebSocket
 
 ### Example
 
@@ -67,6 +68,7 @@ No authorization required
 # **instructionQueueControllerInsertBlindIns**
 > CommonResponseBTelemetryPlan instructionQueueControllerInsertBlindIns(insertQueueBlindInstructionDTO)
 
+插入盲发指令到指令队列，如果不存在正在过境的遥测计划则创建新的
 
 ### Example
 
@@ -118,6 +120,7 @@ No authorization required
 # **instructionQueueControllerInsertQueueInstruction**
 > CommonResponseObject instructionQueueControllerInsertQueueInstruction(insertQueueInstructionDTO)
 
+将指定的指令插入到指令队列中，支持在队首或队尾插入
 
 ### Example
 
@@ -169,6 +172,7 @@ No authorization required
 # **instructionQueueControllerRemoveIns**
 > CommonResponseObject instructionQueueControllerRemoveIns(removeQueueInstructionDTO)
 
+从指令队列中移除指定的指令，只有在暂停状态下才允许移除
 
 ### Example
 
@@ -220,6 +224,7 @@ No authorization required
 # **instructionQueueControllerResumeInsSending**
 > CommonResponseObject instructionQueueControllerResumeInsSending(operationQueueDTO)
 
+继续指定遥测计划的指令队列发送
 
 ### Example
 
@@ -271,6 +276,7 @@ No authorization required
 # **instructionQueueControllerSkipJudge**
 > CommonResponseObject instructionQueueControllerSkipJudge(operationQueueDTO)
 
+跳过当前指令的判断，直接继续执行下一个指令
 
 ### Example
 
@@ -322,6 +328,7 @@ No authorization required
 # **instructionQueueControllerStopInsSending**
 > CommonResponseObject instructionQueueControllerStopInsSending(operationQueueDTO)
 
+手动终止指定遥测计划的指令队列发送
 
 ### Example
 
@@ -373,6 +380,7 @@ No authorization required
 # **instructionQueueControllerSuspendInsSending**
 > CommonResponseObject instructionQueueControllerSuspendInsSending(operationQueueDTO)
 
+暂停指定遥测计划的指令队列发送
 
 ### Example
 

@@ -91,9 +91,9 @@ export interface BSatellite {
 }
 
 export const BSatelliteFrameTypeEnum = {
-    Null: 'NULL',
-    _1: '1',
-    _2: '2'
+    NULL: 'NULL',
+    REGULAR: '1',
+    ALNES: '2'
 } as const;
 
 export type BSatelliteFrameTypeEnum = typeof BSatelliteFrameTypeEnum[keyof typeof BSatelliteFrameTypeEnum];

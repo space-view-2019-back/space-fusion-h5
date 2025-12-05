@@ -33,8 +33,8 @@ export interface BBlockCategory {
 }
 
 export const BBlockCategoryTypeEnum = {
-    _1: '1',
-    _2: '2'
+    INSTRUCTION_BLOCK: '1',
+    DATA_BLOCK: '2'
 } as const;
 
 export type BBlockCategoryTypeEnum = typeof BBlockCategoryTypeEnum[keyof typeof BBlockCategoryTypeEnum];

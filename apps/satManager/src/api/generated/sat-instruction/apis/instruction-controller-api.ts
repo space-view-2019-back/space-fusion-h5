@@ -43,49 +43,15 @@ import type { SyncInstructionDTO } from '../models';
 export const InstructionControllerApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
         /**
-         * 
-         * @param {SyncInstructionDTO} syncInstructionDTO 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        instructionControllerBlockRegexp: async (syncInstructionDTO: SyncInstructionDTO, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            // verify required parameter 'syncInstructionDTO' is not null or undefined
-            assertParamExists('instructionControllerBlockRegexp', 'syncInstructionDTO', syncInstructionDTO)
-            const localVarPath = `/instruction/syncInstruction`;
-            // use dummy base URL string because the URL constructor only accepts absolute URLs.
-            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
-            let baseOptions;
-            if (configuration) {
-                baseOptions = configuration.baseOptions;
-            }
-
-            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
-            const localVarHeaderParameter = {} as any;
-            const localVarQueryParameter = {} as any;
-
-
-    
-            localVarHeaderParameter['Content-Type'] = 'application/json';
-
-            setSearchParams(localVarUrlObj, localVarQueryParameter);
-            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
-            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-            localVarRequestOptions.data = serializeDataIfNeeded(syncInstructionDTO, localVarRequestOptions, configuration)
-
-            return {
-                url: toPathString(localVarUrlObj),
-                options: localVarRequestOptions,
-            };
-        },
-        /**
-         * 
+         * 根据卫星ID生成基于该卫星指令码的正则表达式，用于验证指令块格式
+         * @summary 获取卫星的指令块正则表达式
          * @param {QuerySatelliteDTO} querySatelliteDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        instructionControllerBlockRegexp_1: async (querySatelliteDTO: QuerySatelliteDTO, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        instructionControllerBlockRegexp: async (querySatelliteDTO: QuerySatelliteDTO, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'querySatelliteDTO' is not null or undefined
-            assertParamExists('instructionControllerBlockRegexp_1', 'querySatelliteDTO', querySatelliteDTO)
+            assertParamExists('instructionControllerBlockRegexp', 'querySatelliteDTO', querySatelliteDTO)
             const localVarPath = `/instruction/blockRegexp`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -113,7 +79,8 @@ export const InstructionControllerApiAxiosParamCreator = function (configuration
             };
         },
         /**
-         * 
+         * 根据传入的卫星ID、指令内容和指令类型，生成包装后的指令内容
+         * @summary 根据卫星ID包装指令内容
          * @param {string} satelliteId 
          * @param {string} content 
          * @param {number} insType 
@@ -163,7 +130,8 @@ export const InstructionControllerApiAxiosParamCreator = function (configuration
             };
         },
         /**
-         * 
+         * 将遥控注入数据中的数据域包装为遥控注入数据
+         * @summary 遥控注入数据生成
          * @param {string} satelliteId 
          * @param {string} channel 
          * @param {string} data 
@@ -213,7 +181,8 @@ export const InstructionControllerApiAxiosParamCreator = function (configuration
             };
         },
         /**
-         * 
+         * 根据卫星ID获取该卫星的所有间接指令列表
+         * @summary 获取卫星间接指令
          * @param {QuerySatelliteDTO} querySatelliteDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -248,7 +217,8 @@ export const InstructionControllerApiAxiosParamCreator = function (configuration
             };
         },
         /**
-         * 
+         * 根据卫星ID查询可用的指令分组，返回按指令类型分组的指令列表
+         * @summary 获取指令分组
          * @param {QuerySatelliteDTO} satelliteDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -286,7 +256,8 @@ export const InstructionControllerApiAxiosParamCreator = function (configuration
             };
         },
         /**
-         * 
+         * 根据传入的指令ID列表，查询数据库中的指令记录，并生成指令内容的包装块
+         * @summary 显示指令包装内容
          * @param {ShowInstructionContentDTO} showInstructionContentDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -320,6 +291,42 @@ export const InstructionControllerApiAxiosParamCreator = function (configuration
                 options: localVarRequestOptions,
             };
         },
+        /**
+         * 同步指令信息，更新指令缓存映射
+         * @summary 指令同步
+         * @param {SyncInstructionDTO} syncInstructionDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        instructionControllerSyncInstruction: async (syncInstructionDTO: SyncInstructionDTO, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'syncInstructionDTO' is not null or undefined
+            assertParamExists('instructionControllerSyncInstruction', 'syncInstructionDTO', syncInstructionDTO)
+            const localVarPath = `/instruction/syncInstruction`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(syncInstructionDTO, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
     }
 };
 
@@ -330,31 +337,21 @@ export const InstructionControllerApiFp = function(configuration?: Configuration
     const localVarAxiosParamCreator = InstructionControllerApiAxiosParamCreator(configuration)
     return {
         /**
-         * 
-         * @param {SyncInstructionDTO} syncInstructionDTO 
+         * 根据卫星ID生成基于该卫星指令码的正则表达式，用于验证指令块格式
+         * @summary 获取卫星的指令块正则表达式
+         * @param {QuerySatelliteDTO} querySatelliteDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async instructionControllerBlockRegexp(syncInstructionDTO: SyncInstructionDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseString>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.instructionControllerBlockRegexp(syncInstructionDTO, options);
+        async instructionControllerBlockRegexp(querySatelliteDTO: QuerySatelliteDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseString>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.instructionControllerBlockRegexp(querySatelliteDTO, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['InstructionControllerApi.instructionControllerBlockRegexp']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
-         * @param {QuerySatelliteDTO} querySatelliteDTO 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        async instructionControllerBlockRegexp_1(querySatelliteDTO: QuerySatelliteDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseString>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.instructionControllerBlockRegexp_1(querySatelliteDTO, options);
-            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
-            const localVarOperationServerBasePath = operationServerMap['InstructionControllerApi.instructionControllerBlockRegexp_1']?.[localVarOperationServerIndex]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
-        },
-        /**
-         * 
+         * 根据传入的卫星ID、指令内容和指令类型，生成包装后的指令内容
+         * @summary 根据卫星ID包装指令内容
          * @param {string} satelliteId 
          * @param {string} content 
          * @param {number} insType 
@@ -368,7 +365,8 @@ export const InstructionControllerApiFp = function(configuration?: Configuration
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 将遥控注入数据中的数据域包装为遥控注入数据
+         * @summary 遥控注入数据生成
          * @param {string} satelliteId 
          * @param {string} channel 
          * @param {string} data 
@@ -382,7 +380,8 @@ export const InstructionControllerApiFp = function(configuration?: Configuration
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 根据卫星ID获取该卫星的所有间接指令列表
+         * @summary 获取卫星间接指令
          * @param {QuerySatelliteDTO} querySatelliteDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -394,7 +393,8 @@ export const InstructionControllerApiFp = function(configuration?: Configuration
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 根据卫星ID查询可用的指令分组，返回按指令类型分组的指令列表
+         * @summary 获取指令分组
          * @param {QuerySatelliteDTO} satelliteDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -406,7 +406,8 @@ export const InstructionControllerApiFp = function(configuration?: Configuration
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 根据传入的指令ID列表，查询数据库中的指令记录，并生成指令内容的包装块
+         * @summary 显示指令包装内容
          * @param {ShowInstructionContentDTO} showInstructionContentDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -415,6 +416,19 @@ export const InstructionControllerApiFp = function(configuration?: Configuration
             const localVarAxiosArgs = await localVarAxiosParamCreator.instructionControllerShowInsContent(showInstructionContentDTO, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['InstructionControllerApi.instructionControllerShowInsContent']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 同步指令信息，更新指令缓存映射
+         * @summary 指令同步
+         * @param {SyncInstructionDTO} syncInstructionDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async instructionControllerSyncInstruction(syncInstructionDTO: SyncInstructionDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseString>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.instructionControllerSyncInstruction(syncInstructionDTO, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['InstructionControllerApi.instructionControllerSyncInstruction']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
     }
@@ -427,25 +441,18 @@ export const InstructionControllerApiFactory = function (configuration?: Configu
     const localVarFp = InstructionControllerApiFp(configuration)
     return {
         /**
-         * 
-         * @param {SyncInstructionDTO} syncInstructionDTO 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        instructionControllerBlockRegexp(syncInstructionDTO: SyncInstructionDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseString> {
-            return localVarFp.instructionControllerBlockRegexp(syncInstructionDTO, options).then((request) => request(axios, basePath));
-        },
-        /**
-         * 
+         * 根据卫星ID生成基于该卫星指令码的正则表达式，用于验证指令块格式
+         * @summary 获取卫星的指令块正则表达式
          * @param {QuerySatelliteDTO} querySatelliteDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        instructionControllerBlockRegexp_1(querySatelliteDTO: QuerySatelliteDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseString> {
-            return localVarFp.instructionControllerBlockRegexp_1(querySatelliteDTO, options).then((request) => request(axios, basePath));
+        instructionControllerBlockRegexp(querySatelliteDTO: QuerySatelliteDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseString> {
+            return localVarFp.instructionControllerBlockRegexp(querySatelliteDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 根据传入的卫星ID、指令内容和指令类型，生成包装后的指令内容
+         * @summary 根据卫星ID包装指令内容
          * @param {string} satelliteId 
          * @param {string} content 
          * @param {number} insType 
@@ -456,7 +463,8 @@ export const InstructionControllerApiFactory = function (configuration?: Configu
             return localVarFp.instructionControllerGenerateInstruction(satelliteId, content, insType, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 将遥控注入数据中的数据域包装为遥控注入数据
+         * @summary 遥控注入数据生成
          * @param {string} satelliteId 
          * @param {string} channel 
          * @param {string} data 
@@ -467,7 +475,8 @@ export const InstructionControllerApiFactory = function (configuration?: Configu
             return localVarFp.instructionControllerGenerateInstructionBlock(satelliteId, channel, data, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 根据卫星ID获取该卫星的所有间接指令列表
+         * @summary 获取卫星间接指令
          * @param {QuerySatelliteDTO} querySatelliteDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -476,7 +485,8 @@ export const InstructionControllerApiFactory = function (configuration?: Configu
             return localVarFp.instructionControllerGetIndirectInstruction(querySatelliteDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 根据卫星ID查询可用的指令分组，返回按指令类型分组的指令列表
+         * @summary 获取指令分组
          * @param {QuerySatelliteDTO} satelliteDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -485,13 +495,24 @@ export const InstructionControllerApiFactory = function (configuration?: Configu
             return localVarFp.instructionControllerQueryInstructionGroupBySatelliteId(satelliteDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 根据传入的指令ID列表，查询数据库中的指令记录，并生成指令内容的包装块
+         * @summary 显示指令包装内容
          * @param {ShowInstructionContentDTO} showInstructionContentDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
         instructionControllerShowInsContent(showInstructionContentDTO: ShowInstructionContentDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListBInstruction> {
             return localVarFp.instructionControllerShowInsContent(showInstructionContentDTO, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 同步指令信息，更新指令缓存映射
+         * @summary 指令同步
+         * @param {SyncInstructionDTO} syncInstructionDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        instructionControllerSyncInstruction(syncInstructionDTO: SyncInstructionDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseString> {
+            return localVarFp.instructionControllerSyncInstruction(syncInstructionDTO, options).then((request) => request(axios, basePath));
         },
     };
 };
@@ -501,23 +522,17 @@ export const InstructionControllerApiFactory = function (configuration?: Configu
  */
 export interface InstructionControllerApiInterface {
     /**
-     * 
-     * @param {SyncInstructionDTO} syncInstructionDTO 
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
-    instructionControllerBlockRegexp(syncInstructionDTO: SyncInstructionDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseString>;
-
-    /**
-     * 
+     * 根据卫星ID生成基于该卫星指令码的正则表达式，用于验证指令块格式
+     * @summary 获取卫星的指令块正则表达式
      * @param {QuerySatelliteDTO} querySatelliteDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    instructionControllerBlockRegexp_1(querySatelliteDTO: QuerySatelliteDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseString>;
+    instructionControllerBlockRegexp(querySatelliteDTO: QuerySatelliteDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseString>;
 
     /**
-     * 
+     * 根据传入的卫星ID、指令内容和指令类型，生成包装后的指令内容
+     * @summary 根据卫星ID包装指令内容
      * @param {string} satelliteId 
      * @param {string} content 
      * @param {number} insType 
@@ -527,7 +542,8 @@ export interface InstructionControllerApiInterface {
     instructionControllerGenerateInstruction(satelliteId: string, content: string, insType: number, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseString>;
 
     /**
-     * 
+     * 将遥控注入数据中的数据域包装为遥控注入数据
+     * @summary 遥控注入数据生成
      * @param {string} satelliteId 
      * @param {string} channel 
      * @param {string} data 
@@ -537,7 +553,8 @@ export interface InstructionControllerApiInterface {
     instructionControllerGenerateInstructionBlock(satelliteId: string, channel: string, data: string, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
 
     /**
-     * 
+     * 根据卫星ID获取该卫星的所有间接指令列表
+     * @summary 获取卫星间接指令
      * @param {QuerySatelliteDTO} querySatelliteDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -545,7 +562,8 @@ export interface InstructionControllerApiInterface {
     instructionControllerGetIndirectInstruction(querySatelliteDTO: QuerySatelliteDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListInstructionListVo>;
 
     /**
-     * 
+     * 根据卫星ID查询可用的指令分组，返回按指令类型分组的指令列表
+     * @summary 获取指令分组
      * @param {QuerySatelliteDTO} satelliteDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -553,12 +571,22 @@ export interface InstructionControllerApiInterface {
     instructionControllerQueryInstructionGroupBySatelliteId(satelliteDTO: QuerySatelliteDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseMapStringListBInstruction>;
 
     /**
-     * 
+     * 根据传入的指令ID列表，查询数据库中的指令记录，并生成指令内容的包装块
+     * @summary 显示指令包装内容
      * @param {ShowInstructionContentDTO} showInstructionContentDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     instructionControllerShowInsContent(showInstructionContentDTO: ShowInstructionContentDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListBInstruction>;
+
+    /**
+     * 同步指令信息，更新指令缓存映射
+     * @summary 指令同步
+     * @param {SyncInstructionDTO} syncInstructionDTO 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    instructionControllerSyncInstruction(syncInstructionDTO: SyncInstructionDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseString>;
 
 }
 
@@ -567,27 +595,19 @@ export interface InstructionControllerApiInterface {
  */
 export class InstructionControllerApi extends BaseAPI implements InstructionControllerApiInterface {
     /**
-     * 
-     * @param {SyncInstructionDTO} syncInstructionDTO 
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
-    public instructionControllerBlockRegexp(syncInstructionDTO: SyncInstructionDTO, options?: RawAxiosRequestConfig) {
-        return InstructionControllerApiFp(this.configuration).instructionControllerBlockRegexp(syncInstructionDTO, options).then((request) => request(this.axios, this.basePath));
-    }
-
-    /**
-     * 
+     * 根据卫星ID生成基于该卫星指令码的正则表达式，用于验证指令块格式
+     * @summary 获取卫星的指令块正则表达式
      * @param {QuerySatelliteDTO} querySatelliteDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public instructionControllerBlockRegexp_1(querySatelliteDTO: QuerySatelliteDTO, options?: RawAxiosRequestConfig) {
-        return InstructionControllerApiFp(this.configuration).instructionControllerBlockRegexp_1(querySatelliteDTO, options).then((request) => request(this.axios, this.basePath));
+    public instructionControllerBlockRegexp(querySatelliteDTO: QuerySatelliteDTO, options?: RawAxiosRequestConfig) {
+        return InstructionControllerApiFp(this.configuration).instructionControllerBlockRegexp(querySatelliteDTO, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
-     * 
+     * 根据传入的卫星ID、指令内容和指令类型，生成包装后的指令内容
+     * @summary 根据卫星ID包装指令内容
      * @param {string} satelliteId 
      * @param {string} content 
      * @param {number} insType 
@@ -599,7 +619,8 @@ export class InstructionControllerApi extends BaseAPI implements InstructionCont
     }
 
     /**
-     * 
+     * 将遥控注入数据中的数据域包装为遥控注入数据
+     * @summary 遥控注入数据生成
      * @param {string} satelliteId 
      * @param {string} channel 
      * @param {string} data 
@@ -611,7 +632,8 @@ export class InstructionControllerApi extends BaseAPI implements InstructionCont
     }
 
     /**
-     * 
+     * 根据卫星ID获取该卫星的所有间接指令列表
+     * @summary 获取卫星间接指令
      * @param {QuerySatelliteDTO} querySatelliteDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -621,7 +643,8 @@ export class InstructionControllerApi extends BaseAPI implements InstructionCont
     }
 
     /**
-     * 
+     * 根据卫星ID查询可用的指令分组，返回按指令类型分组的指令列表
+     * @summary 获取指令分组
      * @param {QuerySatelliteDTO} satelliteDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -631,13 +654,25 @@ export class InstructionControllerApi extends BaseAPI implements InstructionCont
     }
 
     /**
-     * 
+     * 根据传入的指令ID列表，查询数据库中的指令记录，并生成指令内容的包装块
+     * @summary 显示指令包装内容
      * @param {ShowInstructionContentDTO} showInstructionContentDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     public instructionControllerShowInsContent(showInstructionContentDTO: ShowInstructionContentDTO, options?: RawAxiosRequestConfig) {
         return InstructionControllerApiFp(this.configuration).instructionControllerShowInsContent(showInstructionContentDTO, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 同步指令信息，更新指令缓存映射
+     * @summary 指令同步
+     * @param {SyncInstructionDTO} syncInstructionDTO 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public instructionControllerSyncInstruction(syncInstructionDTO: SyncInstructionDTO, options?: RawAxiosRequestConfig) {
+        return InstructionControllerApiFp(this.configuration).instructionControllerSyncInstruction(syncInstructionDTO, options).then((request) => request(this.axios, this.basePath));
     }
 }
 

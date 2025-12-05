@@ -28,8 +28,8 @@ export interface EfBlockCategoryVo {
 }
 
 export const EfBlockCategoryVoTypeEnum = {
-    _1: '1',
-    _2: '2'
+    INSTRUCTION_BLOCK: '1',
+    DATA_BLOCK: '2'
 } as const;
 
 export type EfBlockCategoryVoTypeEnum = typeof EfBlockCategoryVoTypeEnum[keyof typeof EfBlockCategoryVoTypeEnum];

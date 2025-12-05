@@ -25,9 +25,9 @@ export interface SaveInstructionBlockCategoryDetailDTO {
 }
 
 export const SaveInstructionBlockCategoryDetailDTOInstructionTypeEnum = {
-    _1: '1',
-    _2: '2',
-    _3: '3'
+    FIXED_COMMAND: '1',
+    OPTIONAL_COMMAND: '2',
+    USER_INPUT_COMMAND: '3'
 } as const;
 
 export type SaveInstructionBlockCategoryDetailDTOInstructionTypeEnum = typeof SaveInstructionBlockCategoryDetailDTOInstructionTypeEnum[keyof typeof SaveInstructionBlockCategoryDetailDTOInstructionTypeEnum];

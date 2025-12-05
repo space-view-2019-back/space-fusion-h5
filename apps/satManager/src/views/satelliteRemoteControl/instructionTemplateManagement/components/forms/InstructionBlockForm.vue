@@ -98,11 +98,7 @@
               </Select>
             </template>
           </vxe-column>
-          <vxe-column
-            title="内容"
-            width="150"
-            show-overflow="tooltip"
-          >
+          <vxe-column title="内容" width="150" show-overflow="tooltip">
             <template #default="{ row }">
               <div v-if="row.instructionType === 1">
                 <Button
@@ -276,7 +272,7 @@
       </vxe-column>
       <vxe-column title="代码" field="code" width="140" />
       <vxe-column title="指令名称" field="name" />
-      <vxe-column title="指令内容" field="content" width="400"></vxe-column>
+      <vxe-column title="指令内容" field="content" width="400" />
       <vxe-column title="操作" width="80" v-if="showType !== 'detail'">
         <template #default="{ row }">
           <Button type="primary" link @click="confirmInstructionSelection(row)">

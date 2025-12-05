@@ -24,7 +24,7 @@
       </vxe-column>
 
       <!-- Special handling for Task Type if it's not a simple prop (old code uses render function) -->
-      <!-- Since we can't easily pass render functions to el-table-column in template without functional components, 
+      <!-- Since we can't easily pass render functions to el-table-column in template without functional components,
            we might just hardcode the columns or use slots for specific ones.
            For simplicity, I will use slots for custom content if columns are dynamic.
        -->
@@ -59,7 +59,6 @@ const props = defineProps<{
   tableData: any[]
   loading: boolean
   columns: any[]
-  height?: string | number
 }>()
 
 const emit = defineEmits(['detail', 'edit', 'delete'])

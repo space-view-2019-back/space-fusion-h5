@@ -24,7 +24,7 @@
           max-height="300"
         >
           <vxe-column type="seq" title="序号" width="50" align="center" />
-          
+
           <vxe-column title="星时偏移基准" min-width="120" align="center">
             <template #default="{ row }">
               {{ getTimeLabel(row.offsetTimeType) }}
@@ -37,9 +37,9 @@
             min-width="100"
             align="center"
           />
-          
+
           <vxe-column field="description" title="描述" min-width="180" />
-          
+
           <vxe-column title="内容" min-width="250">
             <template #default="{ row }">
               <!-- 固定指令 -->
@@ -50,9 +50,14 @@
               </div>
 
               <!-- 可选指令 -->
-              <div v-else-if="row.instructionType === UserOptionType.SELECTABLE_VALUE" class="w-full py-0.5">
-                 <!-- 仅展示模式，使用 Input 模拟 -->
-                 <Input
+              <div
+                v-else-if="
+                  row.instructionType === UserOptionType.SELECTABLE_VALUE
+                "
+                class="w-full py-0.5"
+              >
+                <!-- 仅展示模式，使用 Input 模拟 -->
+                <Input
                   disabled
                   size="small"
                   :model-value="userOptions[row.id]"
@@ -63,7 +68,10 @@
               </div>
 
               <!-- 用户自定义输入 -->
-              <div v-else-if="row.instructionType === UserOptionType.INPUT_VALUE" class="w-full py-0.5">
+              <div
+                v-else-if="row.instructionType === UserOptionType.INPUT_VALUE"
+                class="w-full py-0.5"
+              >
                 <Input
                   disabled
                   size="small"
@@ -82,7 +90,9 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+
 import { Input } from '@monorepo/ui'
+
 // 假设 ArrowDown 图标如果需要可能需要从某处导入，或者这里只是示意。
 // 这里暂时不导入图标，Input 组件可能支持 string 类型的 suffix-icon 或者 slot
 
@@ -107,7 +117,9 @@ const timeMap: Record<number, string> = {
 const getTimeLabel = (val: number) => timeMap[val] || val
 
 const getPlaceholder = (row: any) => {
-  let text = row.instructionDefault ? `选填，默认值：${row.instructionDefault}` : '必填'
+  let text = row.instructionDefault
+    ? `选填，默认值：${row.instructionDefault}`
+    : '必填'
   if (row.instructionType === UserOptionType.INPUT_VALUE) {
     text += ' (Hex)'
   }
@@ -218,4 +230,3 @@ const getPlaceholder = (row: any) => {
   }
 }
 </style>
-

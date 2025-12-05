@@ -1,12 +1,13 @@
 # ShowInstructionContentDTO
 
+显示指令内容请求参数
 
 ## Properties
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **satelliteId** | **string** |  | [default to undefined]
-**instructionIds** | **Array&lt;string&gt;** |  | [optional] [default to undefined]
+**instructionIds** | **Array&lt;string&gt;** | 指令ID列表 | [default to undefined]
 
 ## Example
 

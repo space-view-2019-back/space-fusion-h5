@@ -2,42 +2,46 @@
 
 All URIs are relative to *http://10.67.206.150:32101/sat-basic*
 
-| Method                                                                                                  | HTTP request                                     | Description |
-| ------------------------------------------------------------------------------------------------------- | ------------------------------------------------ | ----------- |
-| [**satelliteControllerGetInstructionVirtualChannel**](#satellitecontrollergetinstructionvirtualchannel) | **POST** /satellite/getInstructionVirtualChannel |             |
-| [**satelliteControllerList**](#satellitecontrollerlist)                                                 | **POST** /satellite/list                         |             |
-| [**satelliteControllerLockStatus**](#satellitecontrollerlockstatus)                                     | **GET** /satellite/lockStatus                    |             |
-| [**satelliteControllerQueryAuthedSatellite**](#satellitecontrollerqueryauthedsatellite)                 | **GET** /satellite/queryAuthedSatellite          |             |
-| [**satelliteControllerToggleSatelliteStatus**](#satellitecontrollertogglesatellitestatus)               | **POST** /satellite/toggleSatelliteStatus        |             |
-| [**satelliteControllerTotalInfo**](#satellitecontrollertotalinfo)                                       | **GET** /satellite/totalInfo                     |             |
-| [**satelliteControllerUpdateAvatar**](#satellitecontrollerupdateavatar)                                 | **POST** /satellite/updateAvatar                 |             |
-| [**satelliteControllerUpdateSatellite**](#satellitecontrollerupdatesatellite)                           | **POST** /satellite/updateSatellite              |             |
+|Method | HTTP request | Description|
+|------------- | ------------- | -------------|
+|[**satelliteControllerGetInstructionVirtualChannel**](#satellitecontrollergetinstructionvirtualchannel) | **POST** /satellite/getInstructionVirtualChannel | |
+|[**satelliteControllerList**](#satellitecontrollerlist) | **POST** /satellite/list | |
+|[**satelliteControllerLockStatus**](#satellitecontrollerlockstatus) | **GET** /satellite/lockStatus | |
+|[**satelliteControllerQueryAuthedSatellite**](#satellitecontrollerqueryauthedsatellite) | **GET** /satellite/queryAuthedSatellite | |
+|[**satelliteControllerToggleSatelliteStatus**](#satellitecontrollertogglesatellitestatus) | **POST** /satellite/toggleSatelliteStatus | |
+|[**satelliteControllerTotalInfo**](#satellitecontrollertotalinfo) | **GET** /satellite/totalInfo | |
+|[**satelliteControllerUpdateAvatar**](#satellitecontrollerupdateavatar) | **POST** /satellite/updateAvatar | |
+|[**satelliteControllerUpdateSatellite**](#satellitecontrollerupdatesatellite) | **POST** /satellite/updateSatellite | |
 
 # **satelliteControllerGetInstructionVirtualChannel**
-
 > CommonResponseMapStringString satelliteControllerGetInstructionVirtualChannel(querySatelliteDTO)
+
 
 ### Example
 
 ```typescript
-import { Configuration, QuerySatelliteDTO, SatelliteControllerApi } from './api'
+import {
+    SatelliteControllerApi,
+    Configuration,
+    QuerySatelliteDTO
+} from './api';
 
-const configuration = new Configuration()
-const apiInstance = new SatelliteControllerApi(configuration)
+const configuration = new Configuration();
+const apiInstance = new SatelliteControllerApi(configuration);
 
-let querySatelliteDTO: QuerySatelliteDTO //
+let querySatelliteDTO: QuerySatelliteDTO; //
 
-const { status, data } =
-  await apiInstance.satelliteControllerGetInstructionVirtualChannel(
+const { status, data } = await apiInstance.satelliteControllerGetInstructionVirtualChannel(
     querySatelliteDTO
-  )
+);
 ```
 
 ### Parameters
 
-| Name                  | Type                  | Description | Notes |
-| --------------------- | --------------------- | ----------- | ----- |
-| **querySatelliteDTO** | **QuerySatelliteDTO** |             |       |
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **querySatelliteDTO** | **QuerySatelliteDTO**|  | |
+
 
 ### Return type
 
@@ -49,45 +53,46 @@ No authorization required
 
 ### HTTP request headers
 
-- **Content-Type**: application/json
-- **Accept**: _/_
+ - **Content-Type**: application/json
+ - **Accept**: */*
+
 
 ### HTTP response details
-
 | Status code | Description | Response headers |
-| ----------- | ----------- | ---------------- |
-| **200**     | OK          | -                |
+|-------------|-------------|------------------|
+|**200** | OK |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **satelliteControllerList**
-
 > CommonResponseListShowSatelliteVo satelliteControllerList(querySatelliteListDTO)
+
 
 ### Example
 
 ```typescript
 import {
-  Configuration,
-  QuerySatelliteListDTO,
-  SatelliteControllerApi,
-} from './api'
+    SatelliteControllerApi,
+    Configuration,
+    QuerySatelliteListDTO
+} from './api';
 
-const configuration = new Configuration()
-const apiInstance = new SatelliteControllerApi(configuration)
+const configuration = new Configuration();
+const apiInstance = new SatelliteControllerApi(configuration);
 
-let querySatelliteListDTO: QuerySatelliteListDTO //
+let querySatelliteListDTO: QuerySatelliteListDTO; //
 
 const { status, data } = await apiInstance.satelliteControllerList(
-  querySatelliteListDTO
-)
+    querySatelliteListDTO
+);
 ```
 
 ### Parameters
 
-| Name                      | Type                      | Description | Notes |
-| ------------------------- | ------------------------- | ----------- | ----- |
-| **querySatelliteListDTO** | **QuerySatelliteListDTO** |             |       |
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **querySatelliteListDTO** | **QuerySatelliteListDTO**|  | |
+
 
 ### Return type
 
@@ -99,40 +104,46 @@ No authorization required
 
 ### HTTP request headers
 
-- **Content-Type**: application/json
-- **Accept**: _/_
+ - **Content-Type**: application/json
+ - **Accept**: */*
+
 
 ### HTTP response details
-
 | Status code | Description | Response headers |
-| ----------- | ----------- | ---------------- |
-| **200**     | OK          | -                |
+|-------------|-------------|------------------|
+|**200** | OK |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **satelliteControllerLockStatus**
-
 > CommonResponseBoolean satelliteControllerLockStatus()
+
 
 ### Example
 
 ```typescript
-import { Configuration, QuerySatelliteDTO, SatelliteControllerApi } from './api'
+import {
+    SatelliteControllerApi,
+    Configuration,
+    QuerySatelliteDTO
+} from './api';
 
-const configuration = new Configuration()
-const apiInstance = new SatelliteControllerApi(configuration)
+const configuration = new Configuration();
+const apiInstance = new SatelliteControllerApi(configuration);
 
-let satelliteDTO: QuerySatelliteDTO // (default to undefined)
+let satelliteDTO: QuerySatelliteDTO; // (default to undefined)
 
-const { status, data } =
-  await apiInstance.satelliteControllerLockStatus(satelliteDTO)
+const { status, data } = await apiInstance.satelliteControllerLockStatus(
+    satelliteDTO
+);
 ```
 
 ### Parameters
 
-| Name             | Type                  | Description | Notes                 |
-| ---------------- | --------------------- | ----------- | --------------------- |
-| **satelliteDTO** | **QuerySatelliteDTO** |             | defaults to undefined |
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **satelliteDTO** | **QuerySatelliteDTO** |  | defaults to undefined|
+
 
 ### Return type
 
@@ -144,40 +155,45 @@ No authorization required
 
 ### HTTP request headers
 
-- **Content-Type**: Not defined
-- **Accept**: _/_
+ - **Content-Type**: Not defined
+ - **Accept**: */*
+
 
 ### HTTP response details
-
 | Status code | Description | Response headers |
-| ----------- | ----------- | ---------------- |
-| **200**     | OK          | -                |
+|-------------|-------------|------------------|
+|**200** | OK |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **satelliteControllerQueryAuthedSatellite**
-
 > CommonResponseMapStringListBSatellite satelliteControllerQueryAuthedSatellite()
+
 
 ### Example
 
 ```typescript
-import { Configuration, SatelliteControllerApi } from './api'
+import {
+    SatelliteControllerApi,
+    Configuration
+} from './api';
 
-const configuration = new Configuration()
-const apiInstance = new SatelliteControllerApi(configuration)
+const configuration = new Configuration();
+const apiInstance = new SatelliteControllerApi(configuration);
 
-let type: number // (optional) (default to undefined)
+let type: number; // (optional) (default to undefined)
 
-const { status, data } =
-  await apiInstance.satelliteControllerQueryAuthedSatellite(type)
+const { status, data } = await apiInstance.satelliteControllerQueryAuthedSatellite(
+    type
+);
 ```
 
 ### Parameters
 
-| Name     | Type         | Description | Notes                            |
-| -------- | ------------ | ----------- | -------------------------------- |
-| **type** | [**number**] |             | (optional) defaults to undefined |
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **type** | [**number**] |  | (optional) defaults to undefined|
+
 
 ### Return type
 
@@ -189,40 +205,46 @@ No authorization required
 
 ### HTTP request headers
 
-- **Content-Type**: Not defined
-- **Accept**: _/_
+ - **Content-Type**: Not defined
+ - **Accept**: */*
+
 
 ### HTTP response details
-
 | Status code | Description | Response headers |
-| ----------- | ----------- | ---------------- |
-| **200**     | OK          | -                |
+|-------------|-------------|------------------|
+|**200** | OK |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **satelliteControllerToggleSatelliteStatus**
-
 > CommonResponseObject satelliteControllerToggleSatelliteStatus(querySatelliteDTO)
+
 
 ### Example
 
 ```typescript
-import { Configuration, QuerySatelliteDTO, SatelliteControllerApi } from './api'
+import {
+    SatelliteControllerApi,
+    Configuration,
+    QuerySatelliteDTO
+} from './api';
 
-const configuration = new Configuration()
-const apiInstance = new SatelliteControllerApi(configuration)
+const configuration = new Configuration();
+const apiInstance = new SatelliteControllerApi(configuration);
 
-let querySatelliteDTO: QuerySatelliteDTO //
+let querySatelliteDTO: QuerySatelliteDTO; //
 
-const { status, data } =
-  await apiInstance.satelliteControllerToggleSatelliteStatus(querySatelliteDTO)
+const { status, data } = await apiInstance.satelliteControllerToggleSatelliteStatus(
+    querySatelliteDTO
+);
 ```
 
 ### Parameters
 
-| Name                  | Type                  | Description | Notes |
-| --------------------- | --------------------- | ----------- | ----- |
-| **querySatelliteDTO** | **QuerySatelliteDTO** |             |       |
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **querySatelliteDTO** | **QuerySatelliteDTO**|  | |
+
 
 ### Return type
 
@@ -234,35 +256,38 @@ No authorization required
 
 ### HTTP request headers
 
-- **Content-Type**: application/json
-- **Accept**: _/_
+ - **Content-Type**: application/json
+ - **Accept**: */*
+
 
 ### HTTP response details
-
 | Status code | Description | Response headers |
-| ----------- | ----------- | ---------------- |
-| **200**     | OK          | -                |
+|-------------|-------------|------------------|
+|**200** | OK |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **satelliteControllerTotalInfo**
-
 > CommonResponseSatelliteTotalVo satelliteControllerTotalInfo()
+
 
 ### Example
 
 ```typescript
-import { Configuration, SatelliteControllerApi } from './api'
+import {
+    SatelliteControllerApi,
+    Configuration
+} from './api';
 
-const configuration = new Configuration()
-const apiInstance = new SatelliteControllerApi(configuration)
+const configuration = new Configuration();
+const apiInstance = new SatelliteControllerApi(configuration);
 
-const { status, data } = await apiInstance.satelliteControllerTotalInfo()
+const { status, data } = await apiInstance.satelliteControllerTotalInfo();
 ```
 
 ### Parameters
-
 This endpoint does not have any parameters.
+
 
 ### Return type
 
@@ -274,44 +299,49 @@ No authorization required
 
 ### HTTP request headers
 
-- **Content-Type**: Not defined
-- **Accept**: _/_
+ - **Content-Type**: Not defined
+ - **Accept**: */*
+
 
 ### HTTP response details
-
 | Status code | Description | Response headers |
-| ----------- | ----------- | ---------------- |
-| **200**     | OK          | -                |
+|-------------|-------------|------------------|
+|**200** | OK |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **satelliteControllerUpdateAvatar**
-
 > CommonResponseString satelliteControllerUpdateAvatar()
+
 
 ### Example
 
 ```typescript
-import { Configuration, SatelliteControllerApi } from './api'
+import {
+    SatelliteControllerApi,
+    Configuration,
+    SatelliteControllerUpdateAvatarRequest
+} from './api';
 
-const configuration = new Configuration()
-const apiInstance = new SatelliteControllerApi(configuration)
+const configuration = new Configuration();
+const apiInstance = new SatelliteControllerApi(configuration);
 
-let satelliteId: string // (default to undefined)
-let file: File // (default to undefined)
+let satelliteId: string; // (default to undefined)
+let satelliteControllerUpdateAvatarRequest: SatelliteControllerUpdateAvatarRequest; // (optional)
 
 const { status, data } = await apiInstance.satelliteControllerUpdateAvatar(
-  satelliteId,
-  file
-)
+    satelliteId,
+    satelliteControllerUpdateAvatarRequest
+);
 ```
 
 ### Parameters
 
-| Name            | Type         | Description | Notes                 |
-| --------------- | ------------ | ----------- | --------------------- |
-| **satelliteId** | [**string**] |             | defaults to undefined |
-| **file**        | [**File**]   |             | defaults to undefined |
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **satelliteControllerUpdateAvatarRequest** | **SatelliteControllerUpdateAvatarRequest**|  | |
+| **satelliteId** | [**string**] |  | defaults to undefined|
+
 
 ### Return type
 
@@ -323,40 +353,46 @@ No authorization required
 
 ### HTTP request headers
 
-- **Content-Type**: Not defined
-- **Accept**: _/_
+ - **Content-Type**: application/json
+ - **Accept**: */*
+
 
 ### HTTP response details
-
 | Status code | Description | Response headers |
-| ----------- | ----------- | ---------------- |
-| **200**     | OK          | -                |
+|-------------|-------------|------------------|
+|**200** | OK |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **satelliteControllerUpdateSatellite**
-
 > CommonResponse satelliteControllerUpdateSatellite(saveSatelliteVo)
+
 
 ### Example
 
 ```typescript
-import { Configuration, SatelliteControllerApi, SaveSatelliteVo } from './api'
+import {
+    SatelliteControllerApi,
+    Configuration,
+    SaveSatelliteVo
+} from './api';
 
-const configuration = new Configuration()
-const apiInstance = new SatelliteControllerApi(configuration)
+const configuration = new Configuration();
+const apiInstance = new SatelliteControllerApi(configuration);
 
-let saveSatelliteVo: SaveSatelliteVo //
+let saveSatelliteVo: SaveSatelliteVo; //
 
-const { status, data } =
-  await apiInstance.satelliteControllerUpdateSatellite(saveSatelliteVo)
+const { status, data } = await apiInstance.satelliteControllerUpdateSatellite(
+    saveSatelliteVo
+);
 ```
 
 ### Parameters
 
-| Name                | Type                | Description | Notes |
-| ------------------- | ------------------- | ----------- | ----- |
-| **saveSatelliteVo** | **SaveSatelliteVo** |             |       |
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **saveSatelliteVo** | **SaveSatelliteVo**|  | |
+
 
 ### Return type
 
@@ -368,13 +404,14 @@ No authorization required
 
 ### HTTP request headers
 
-- **Content-Type**: application/json
-- **Accept**: _/_
+ - **Content-Type**: application/json
+ - **Accept**: */*
+
 
 ### HTTP response details
-
 | Status code | Description | Response headers |
-| ----------- | ----------- | ---------------- |
-| **200**     | OK          | -                |
+|-------------|-------------|------------------|
+|**200** | OK |  -  |
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+

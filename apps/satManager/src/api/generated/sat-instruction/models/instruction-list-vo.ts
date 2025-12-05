@@ -14,10 +14,25 @@
 
 
 
+/**
+ * 指令列表视图对象
+ */
 export interface InstructionListVo {
+    /**
+     * 指令代号
+     */
     'code'?: string;
+    /**
+     * 指令名称
+     */
     'name'?: string;
+    /**
+     * 指令内容
+     */
     'content'?: string;
+    /**
+     * 指令类型
+     */
     'category'?: string;
 }
 

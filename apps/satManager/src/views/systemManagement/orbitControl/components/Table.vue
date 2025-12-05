@@ -11,7 +11,7 @@
       show-overflow
       :scroll-y="{ enabled: true }"
     >
-      <vxe-column type="seq" width="50" title="序号"></vxe-column>
+      <vxe-column type="seq" width="50" title="序号" />
       <vxe-column field="satelliteName" title="卫星名称">
         <template #default="{ row }">
           {{ OCStore.satelliteIdToNameMap[row.satelliteId] }}
@@ -40,8 +40,8 @@
           {{ getConditionValue(row.condition, 'firstControlOrbitNumber') }}
         </template>
       </vxe-column>
-      <vxe-column field="startTime" title="开始时间" width="160"></vxe-column>
-      <vxe-column field="endTime" title="结束时间" width="160"></vxe-column>
+      <vxe-column field="startTime" title="开始时间" width="160" />
+      <vxe-column field="endTime" title="结束时间" width="160" />
       <vxe-column field="status" title="状态" width="100">
         <template #default="{ row }">
           <Tag v-if="row.status === 0" type="warning" size="small">规划中</Tag>
@@ -59,8 +59,8 @@
           <span v-else>-</span>
         </template>
       </vxe-column>
-      <vxe-column field="createBy" title="创建人"></vxe-column>
-      <vxe-column field="createAt" title="创建时间" width="160"></vxe-column>
+      <vxe-column field="createBy" title="创建人" />
+      <vxe-column field="createAt" title="创建时间" width="160" />
       <vxe-column title="操作" width="150" fixed="right">
         <template #default="{ row }">
           <Button type="primary" link @click="viewDetail(row)">查看</Button>

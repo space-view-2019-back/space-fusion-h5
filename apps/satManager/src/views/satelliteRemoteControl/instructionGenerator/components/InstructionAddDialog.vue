@@ -209,7 +209,7 @@ const openPlanSelectPage = async () => {
   try {
     const { data } = await taskPlanApi.taskPlanControllerListPage({
       satelliteId: state.satellite?.id || '',
-      missionType: QueryTelemetryPlanVOMissionTypeEnum._1,
+      missionType: QueryTelemetryPlanVOMissionTypeEnum.TELEMETRY_PLAN,
       startTime: dayjs().add(-10, 'day').format('YYYY-MM-DD HH:mm:ss'),
       endTime: dayjs().add(15, 'day').format('YYYY-MM-DD HH:mm:ss'),
       page: {

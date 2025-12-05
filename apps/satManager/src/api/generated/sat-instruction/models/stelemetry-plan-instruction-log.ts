@@ -31,36 +31,36 @@ export interface STelemetryPlanInstructionLog {
 }
 
 export const STelemetryPlanInstructionLogOldValueEnum = {
-    _0: '0',
-    _12: '12',
-    _13: '13',
-    _21: '21',
-    _23: '23',
-    _24: '24',
-    _25: '25',
-    _26: '26',
-    _34: '34',
-    _41: '41',
-    _51: '51',
-    _52: '52',
-    _53: '53'
+    HANDLE_WAITING: '0',
+    BEFORE_JUDGE_ING: '12',
+    BEFORE_JUDGE_SUCCESS: '13',
+    SEND_WAITING: '21',
+    STATION_SUCCESS: '23',
+    STATION_ERROR: '24',
+    SEND_SUCCESS: '25',
+    SEND_ERROR: '26',
+    AFTER_JUDGE_ERROR: '34',
+    HANDLE_SUCCESS: '41',
+    STOP_SEND: '51',
+    REMOVE: '52',
+    SKIP_SEND: '53'
 } as const;
 
 export type STelemetryPlanInstructionLogOldValueEnum = typeof STelemetryPlanInstructionLogOldValueEnum[keyof typeof STelemetryPlanInstructionLogOldValueEnum];
 export const STelemetryPlanInstructionLogNewValueEnum = {
-    _0: '0',
-    _12: '12',
-    _13: '13',
-    _21: '21',
-    _23: '23',
-    _24: '24',
-    _25: '25',
-    _26: '26',
-    _34: '34',
-    _41: '41',
-    _51: '51',
-    _52: '52',
-    _53: '53'
+    HANDLE_WAITING: '0',
+    BEFORE_JUDGE_ING: '12',
+    BEFORE_JUDGE_SUCCESS: '13',
+    SEND_WAITING: '21',
+    STATION_SUCCESS: '23',
+    STATION_ERROR: '24',
+    SEND_SUCCESS: '25',
+    SEND_ERROR: '26',
+    AFTER_JUDGE_ERROR: '34',
+    HANDLE_SUCCESS: '41',
+    STOP_SEND: '51',
+    REMOVE: '52',
+    SKIP_SEND: '53'
 } as const;
 
 export type STelemetryPlanInstructionLogNewValueEnum = typeof STelemetryPlanInstructionLogNewValueEnum[keyof typeof STelemetryPlanInstructionLogNewValueEnum];

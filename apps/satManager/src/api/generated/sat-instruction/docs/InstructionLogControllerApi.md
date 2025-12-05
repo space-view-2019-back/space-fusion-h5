@@ -4,11 +4,12 @@ All URIs are relative to *http://10.67.206.150:32101/sat-instruction*
 
 |Method | HTTP request | Description|
 |------------- | ------------- | -------------|
-|[**instructionLogControllerQuery**](#instructionlogcontrollerquery) | **POST** /instructionLog/query | |
+|[**instructionLogControllerQuery**](#instructionlogcontrollerquery) | **POST** /instructionLog/query | 查询指令日志|
 
 # **instructionLogControllerQuery**
 > CommonResponseListSTelemetryPlanInstructionLog instructionLogControllerQuery()
 
+根据卫星ID和时间范围查询指令日志（指令日志中包含指令信息）
 
 ### Example
 

@@ -24,9 +24,17 @@ import { BASE_PATH, COLLECTION_FORMATS, type RequestArgs, BaseAPI, RequiredError
 // @ts-ignore
 import type { ChangeTemplateOpenStatusDTO } from '../models';
 // @ts-ignore
+import type { CommonResponseListBBlockCategory } from '../models';
+// @ts-ignore
+import type { CommonResponseListBDataBlockType } from '../models';
+// @ts-ignore
+import type { CommonResponseListBInstructionTemplate } from '../models';
+// @ts-ignore
 import type { CommonResponseListEfInsTempVo } from '../models';
 // @ts-ignore
-import type { CommonResponseObject } from '../models';
+import type { CommonResponseListString } from '../models';
+// @ts-ignore
+import type { CommonResponseString } from '../models';
 // @ts-ignore
 import type { GenerateTempCustomInstructionDTO } from '../models';
 // @ts-ignore
@@ -53,7 +61,8 @@ import type { SaveInstructionTemplateDTO } from '../models';
 export const InstructionTemplateControllerApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
         /**
-         * 
+         * 修改指令模板的对外开放状态
+         * @summary 改变对外开放类型
          * @param {ChangeTemplateOpenStatusDTO} changeTemplateOpenStatusDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -88,7 +97,8 @@ export const InstructionTemplateControllerApiAxiosParamCreator = function (confi
             };
         },
         /**
-         * 
+         * 根据自定义的指令模板参数生成指令列表
+         * @summary 根据指令模板生成自定义指令
          * @param {GenerateTempCustomInstructionDTO} generateTempCustomInstructionDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -123,7 +133,8 @@ export const InstructionTemplateControllerApiAxiosParamCreator = function (confi
             };
         },
         /**
-         * 
+         * 根据指令模板和参数生成指令列表
+         * @summary 根据指令模板生成模板指令
          * @param {GenerateTempInstructionDTO} generateTempInstructionDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -158,7 +169,8 @@ export const InstructionTemplateControllerApiAxiosParamCreator = function (confi
             };
         },
         /**
-         * 
+         * 根据条件查询对外开放的指令模板列表，用于外部系统调用
+         * @summary 获取分配列表
          * @param {QueryEfTemplateDetailDto} queryEfTemplateDetailDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -193,7 +205,8 @@ export const InstructionTemplateControllerApiAxiosParamCreator = function (confi
             };
         },
         /**
-         * 
+         * 根据卫星ID查询数据块数据域模板列表，包含数据域详情
+         * @summary 根据卫星ID获取数据块数据域模板及详情
          * @param {QuerySatelliteDTO} querySatelliteDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -228,7 +241,8 @@ export const InstructionTemplateControllerApiAxiosParamCreator = function (confi
             };
         },
         /**
-         * 
+         * 根据卫星ID查询数据块模板列表，包含数据块类型详情
+         * @summary 根据卫星ID获取数据块模板及详情
          * @param {QuerySatelliteDTO} querySatelliteDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -263,7 +277,8 @@ export const InstructionTemplateControllerApiAxiosParamCreator = function (confi
             };
         },
         /**
-         * 
+         * 根据卫星ID查询指令块模板列表，包含指令块详情
+         * @summary 根据卫星ID获取指令块模板及详情
          * @param {QuerySatelliteDTO} querySatelliteDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -298,7 +313,8 @@ export const InstructionTemplateControllerApiAxiosParamCreator = function (confi
             };
         },
         /**
-         * 
+         * 根据卫星ID查询指令模板列表，包含指令模板块类详情、数据块类型详情等完整信息
+         * @summary 根据卫星ID获取指令模板及模板详情
          * @param {QueryTemplateDetailDTO} queryTemplateDetailDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -333,7 +349,8 @@ export const InstructionTemplateControllerApiAxiosParamCreator = function (confi
             };
         },
         /**
-         * 
+         * 删除指定类型的指令模板，支持删除指令模板、指令块模板、数据块模板、数据块数据域模板
+         * @summary 删除指令模板
          * @param {RemoveTemplateDTO} removeTemplateDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -368,49 +385,15 @@ export const InstructionTemplateControllerApiAxiosParamCreator = function (confi
             };
         },
         /**
-         * 
-         * @param {SaveDataBlockCategoryDTO} saveDataBlockCategoryDTO 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        instructionTemplateControllerSaveOrUpdateDataBlockContentTemplate: async (saveDataBlockCategoryDTO: SaveDataBlockCategoryDTO, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            // verify required parameter 'saveDataBlockCategoryDTO' is not null or undefined
-            assertParamExists('instructionTemplateControllerSaveOrUpdateDataBlockContentTemplate', 'saveDataBlockCategoryDTO', saveDataBlockCategoryDTO)
-            const localVarPath = `/instructionTemplate/saveOrUpdateDataBlockTemplate`;
-            // use dummy base URL string because the URL constructor only accepts absolute URLs.
-            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
-            let baseOptions;
-            if (configuration) {
-                baseOptions = configuration.baseOptions;
-            }
-
-            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
-            const localVarHeaderParameter = {} as any;
-            const localVarQueryParameter = {} as any;
-
-
-    
-            localVarHeaderParameter['Content-Type'] = 'application/json';
-
-            setSearchParams(localVarUrlObj, localVarQueryParameter);
-            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
-            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-            localVarRequestOptions.data = serializeDataIfNeeded(saveDataBlockCategoryDTO, localVarRequestOptions, configuration)
-
-            return {
-                url: toPathString(localVarUrlObj),
-                options: localVarRequestOptions,
-            };
-        },
-        /**
-         * 
+         * 保存或更新数据块数据域模板，如果模板ID存在则更新，否则创建新模板
+         * @summary 添加或更新数据块数据域模板
          * @param {SaveDataBlockTypeDTO} saveDataBlockTypeDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        instructionTemplateControllerSaveOrUpdateDataBlockContentTemplate_1: async (saveDataBlockTypeDTO: SaveDataBlockTypeDTO, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        instructionTemplateControllerSaveOrUpdateDataBlockContentTemplate: async (saveDataBlockTypeDTO: SaveDataBlockTypeDTO, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'saveDataBlockTypeDTO' is not null or undefined
-            assertParamExists('instructionTemplateControllerSaveOrUpdateDataBlockContentTemplate_1', 'saveDataBlockTypeDTO', saveDataBlockTypeDTO)
+            assertParamExists('instructionTemplateControllerSaveOrUpdateDataBlockContentTemplate', 'saveDataBlockTypeDTO', saveDataBlockTypeDTO)
             const localVarPath = `/instructionTemplate/saveOrUpdateDataBlockContentTemplate`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -438,7 +421,44 @@ export const InstructionTemplateControllerApiAxiosParamCreator = function (confi
             };
         },
         /**
-         * 
+         * 保存或更新数据块模板，如果模板ID存在则更新，否则创建新模板
+         * @summary 添加或更新数据块模板
+         * @param {SaveDataBlockCategoryDTO} saveDataBlockCategoryDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        instructionTemplateControllerSaveOrUpdateDataBlockTemplate: async (saveDataBlockCategoryDTO: SaveDataBlockCategoryDTO, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'saveDataBlockCategoryDTO' is not null or undefined
+            assertParamExists('instructionTemplateControllerSaveOrUpdateDataBlockTemplate', 'saveDataBlockCategoryDTO', saveDataBlockCategoryDTO)
+            const localVarPath = `/instructionTemplate/saveOrUpdateDataBlockTemplate`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(saveDataBlockCategoryDTO, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 保存或更新指令块模板，如果模板ID存在则更新，否则创建新模板
+         * @summary 添加或更新指令块模板
          * @param {SaveInstructionBlockCategoryDTO} saveInstructionBlockCategoryDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -473,7 +493,8 @@ export const InstructionTemplateControllerApiAxiosParamCreator = function (confi
             };
         },
         /**
-         * 
+         * 保存或更新指令模板，如果模板ID存在则更新，否则创建新模板
+         * @summary 添加或更新指令模板
          * @param {SaveInstructionTemplateDTO} saveInstructionTemplateDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -517,43 +538,47 @@ export const InstructionTemplateControllerApiFp = function(configuration?: Confi
     const localVarAxiosParamCreator = InstructionTemplateControllerApiAxiosParamCreator(configuration)
     return {
         /**
-         * 
+         * 修改指令模板的对外开放状态
+         * @summary 改变对外开放类型
          * @param {ChangeTemplateOpenStatusDTO} changeTemplateOpenStatusDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async instructionTemplateControllerChangeOpenApiStatus(changeTemplateOpenStatusDTO: ChangeTemplateOpenStatusDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseObject>> {
+        async instructionTemplateControllerChangeOpenApiStatus(changeTemplateOpenStatusDTO: ChangeTemplateOpenStatusDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseString>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.instructionTemplateControllerChangeOpenApiStatus(changeTemplateOpenStatusDTO, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['InstructionTemplateControllerApi.instructionTemplateControllerChangeOpenApiStatus']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 根据自定义的指令模板参数生成指令列表
+         * @summary 根据指令模板生成自定义指令
          * @param {GenerateTempCustomInstructionDTO} generateTempCustomInstructionDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async instructionTemplateControllerGenerateCustomTemplateInstruction(generateTempCustomInstructionDTO: GenerateTempCustomInstructionDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseObject>> {
+        async instructionTemplateControllerGenerateCustomTemplateInstruction(generateTempCustomInstructionDTO: GenerateTempCustomInstructionDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseListString>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.instructionTemplateControllerGenerateCustomTemplateInstruction(generateTempCustomInstructionDTO, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['InstructionTemplateControllerApi.instructionTemplateControllerGenerateCustomTemplateInstruction']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 根据指令模板和参数生成指令列表
+         * @summary 根据指令模板生成模板指令
          * @param {GenerateTempInstructionDTO} generateTempInstructionDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async instructionTemplateControllerGenerateTemplateInstruction(generateTempInstructionDTO: GenerateTempInstructionDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseObject>> {
+        async instructionTemplateControllerGenerateTemplateInstruction(generateTempInstructionDTO: GenerateTempInstructionDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseListString>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.instructionTemplateControllerGenerateTemplateInstruction(generateTempInstructionDTO, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['InstructionTemplateControllerApi.instructionTemplateControllerGenerateTemplateInstruction']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 根据条件查询对外开放的指令模板列表，用于外部系统调用
+         * @summary 获取分配列表
          * @param {QueryEfTemplateDetailDto} queryEfTemplateDetailDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -565,108 +590,117 @@ export const InstructionTemplateControllerApiFp = function(configuration?: Confi
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 根据卫星ID查询数据块数据域模板列表，包含数据域详情
+         * @summary 根据卫星ID获取数据块数据域模板及详情
          * @param {QuerySatelliteDTO} querySatelliteDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async instructionTemplateControllerGetDataBlockContentTemplateDetails(querySatelliteDTO: QuerySatelliteDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseObject>> {
+        async instructionTemplateControllerGetDataBlockContentTemplateDetails(querySatelliteDTO: QuerySatelliteDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseListBDataBlockType>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.instructionTemplateControllerGetDataBlockContentTemplateDetails(querySatelliteDTO, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['InstructionTemplateControllerApi.instructionTemplateControllerGetDataBlockContentTemplateDetails']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 根据卫星ID查询数据块模板列表，包含数据块类型详情
+         * @summary 根据卫星ID获取数据块模板及详情
          * @param {QuerySatelliteDTO} querySatelliteDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async instructionTemplateControllerGetDataBlockTemplateDetails(querySatelliteDTO: QuerySatelliteDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseObject>> {
+        async instructionTemplateControllerGetDataBlockTemplateDetails(querySatelliteDTO: QuerySatelliteDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseListBBlockCategory>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.instructionTemplateControllerGetDataBlockTemplateDetails(querySatelliteDTO, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['InstructionTemplateControllerApi.instructionTemplateControllerGetDataBlockTemplateDetails']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 根据卫星ID查询指令块模板列表，包含指令块详情
+         * @summary 根据卫星ID获取指令块模板及详情
          * @param {QuerySatelliteDTO} querySatelliteDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async instructionTemplateControllerGetInstructionBlockTemplateDetails(querySatelliteDTO: QuerySatelliteDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseObject>> {
+        async instructionTemplateControllerGetInstructionBlockTemplateDetails(querySatelliteDTO: QuerySatelliteDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseListBBlockCategory>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.instructionTemplateControllerGetInstructionBlockTemplateDetails(querySatelliteDTO, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['InstructionTemplateControllerApi.instructionTemplateControllerGetInstructionBlockTemplateDetails']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 根据卫星ID查询指令模板列表，包含指令模板块类详情、数据块类型详情等完整信息
+         * @summary 根据卫星ID获取指令模板及模板详情
          * @param {QueryTemplateDetailDTO} queryTemplateDetailDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async instructionTemplateControllerGetInstructionTemplateDetails(queryTemplateDetailDTO: QueryTemplateDetailDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseObject>> {
+        async instructionTemplateControllerGetInstructionTemplateDetails(queryTemplateDetailDTO: QueryTemplateDetailDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseListBInstructionTemplate>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.instructionTemplateControllerGetInstructionTemplateDetails(queryTemplateDetailDTO, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['InstructionTemplateControllerApi.instructionTemplateControllerGetInstructionTemplateDetails']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 删除指定类型的指令模板，支持删除指令模板、指令块模板、数据块模板、数据块数据域模板
+         * @summary 删除指令模板
          * @param {RemoveTemplateDTO} removeTemplateDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async instructionTemplateControllerRemove(removeTemplateDTO: RemoveTemplateDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseObject>> {
+        async instructionTemplateControllerRemove(removeTemplateDTO: RemoveTemplateDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseString>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.instructionTemplateControllerRemove(removeTemplateDTO, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['InstructionTemplateControllerApi.instructionTemplateControllerRemove']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
-         * @param {SaveDataBlockCategoryDTO} saveDataBlockCategoryDTO 
+         * 保存或更新数据块数据域模板，如果模板ID存在则更新，否则创建新模板
+         * @summary 添加或更新数据块数据域模板
+         * @param {SaveDataBlockTypeDTO} saveDataBlockTypeDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async instructionTemplateControllerSaveOrUpdateDataBlockContentTemplate(saveDataBlockCategoryDTO: SaveDataBlockCategoryDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseObject>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.instructionTemplateControllerSaveOrUpdateDataBlockContentTemplate(saveDataBlockCategoryDTO, options);
+        async instructionTemplateControllerSaveOrUpdateDataBlockContentTemplate(saveDataBlockTypeDTO: SaveDataBlockTypeDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseString>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.instructionTemplateControllerSaveOrUpdateDataBlockContentTemplate(saveDataBlockTypeDTO, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['InstructionTemplateControllerApi.instructionTemplateControllerSaveOrUpdateDataBlockContentTemplate']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
-         * @param {SaveDataBlockTypeDTO} saveDataBlockTypeDTO 
+         * 保存或更新数据块模板，如果模板ID存在则更新，否则创建新模板
+         * @summary 添加或更新数据块模板
+         * @param {SaveDataBlockCategoryDTO} saveDataBlockCategoryDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async instructionTemplateControllerSaveOrUpdateDataBlockContentTemplate_1(saveDataBlockTypeDTO: SaveDataBlockTypeDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseObject>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.instructionTemplateControllerSaveOrUpdateDataBlockContentTemplate_1(saveDataBlockTypeDTO, options);
+        async instructionTemplateControllerSaveOrUpdateDataBlockTemplate(saveDataBlockCategoryDTO: SaveDataBlockCategoryDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseString>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.instructionTemplateControllerSaveOrUpdateDataBlockTemplate(saveDataBlockCategoryDTO, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
-            const localVarOperationServerBasePath = operationServerMap['InstructionTemplateControllerApi.instructionTemplateControllerSaveOrUpdateDataBlockContentTemplate_1']?.[localVarOperationServerIndex]?.url;
+            const localVarOperationServerBasePath = operationServerMap['InstructionTemplateControllerApi.instructionTemplateControllerSaveOrUpdateDataBlockTemplate']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 保存或更新指令块模板，如果模板ID存在则更新，否则创建新模板
+         * @summary 添加或更新指令块模板
          * @param {SaveInstructionBlockCategoryDTO} saveInstructionBlockCategoryDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async instructionTemplateControllerSaveOrUpdateInstructionBlockTemplate(saveInstructionBlockCategoryDTO: SaveInstructionBlockCategoryDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseObject>> {
+        async instructionTemplateControllerSaveOrUpdateInstructionBlockTemplate(saveInstructionBlockCategoryDTO: SaveInstructionBlockCategoryDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseString>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.instructionTemplateControllerSaveOrUpdateInstructionBlockTemplate(saveInstructionBlockCategoryDTO, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['InstructionTemplateControllerApi.instructionTemplateControllerSaveOrUpdateInstructionBlockTemplate']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 保存或更新指令模板，如果模板ID存在则更新，否则创建新模板
+         * @summary 添加或更新指令模板
          * @param {SaveInstructionTemplateDTO} saveInstructionTemplateDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async instructionTemplateControllerSaveOrUpdateInstructionTemplate(saveInstructionTemplateDTO: SaveInstructionTemplateDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseObject>> {
+        async instructionTemplateControllerSaveOrUpdateInstructionTemplate(saveInstructionTemplateDTO: SaveInstructionTemplateDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseString>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.instructionTemplateControllerSaveOrUpdateInstructionTemplate(saveInstructionTemplateDTO, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['InstructionTemplateControllerApi.instructionTemplateControllerSaveOrUpdateInstructionTemplate']?.[localVarOperationServerIndex]?.url;
@@ -682,34 +716,38 @@ export const InstructionTemplateControllerApiFactory = function (configuration?:
     const localVarFp = InstructionTemplateControllerApiFp(configuration)
     return {
         /**
-         * 
+         * 修改指令模板的对外开放状态
+         * @summary 改变对外开放类型
          * @param {ChangeTemplateOpenStatusDTO} changeTemplateOpenStatusDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        instructionTemplateControllerChangeOpenApiStatus(changeTemplateOpenStatusDTO: ChangeTemplateOpenStatusDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject> {
+        instructionTemplateControllerChangeOpenApiStatus(changeTemplateOpenStatusDTO: ChangeTemplateOpenStatusDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseString> {
             return localVarFp.instructionTemplateControllerChangeOpenApiStatus(changeTemplateOpenStatusDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 根据自定义的指令模板参数生成指令列表
+         * @summary 根据指令模板生成自定义指令
          * @param {GenerateTempCustomInstructionDTO} generateTempCustomInstructionDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        instructionTemplateControllerGenerateCustomTemplateInstruction(generateTempCustomInstructionDTO: GenerateTempCustomInstructionDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject> {
+        instructionTemplateControllerGenerateCustomTemplateInstruction(generateTempCustomInstructionDTO: GenerateTempCustomInstructionDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListString> {
             return localVarFp.instructionTemplateControllerGenerateCustomTemplateInstruction(generateTempCustomInstructionDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 根据指令模板和参数生成指令列表
+         * @summary 根据指令模板生成模板指令
          * @param {GenerateTempInstructionDTO} generateTempInstructionDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        instructionTemplateControllerGenerateTemplateInstruction(generateTempInstructionDTO: GenerateTempInstructionDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject> {
+        instructionTemplateControllerGenerateTemplateInstruction(generateTempInstructionDTO: GenerateTempInstructionDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListString> {
             return localVarFp.instructionTemplateControllerGenerateTemplateInstruction(generateTempInstructionDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 根据条件查询对外开放的指令模板列表，用于外部系统调用
+         * @summary 获取分配列表
          * @param {QueryEfTemplateDetailDto} queryEfTemplateDetailDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -718,84 +756,93 @@ export const InstructionTemplateControllerApiFactory = function (configuration?:
             return localVarFp.instructionTemplateControllerGetAssignList(queryEfTemplateDetailDto, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 根据卫星ID查询数据块数据域模板列表，包含数据域详情
+         * @summary 根据卫星ID获取数据块数据域模板及详情
          * @param {QuerySatelliteDTO} querySatelliteDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        instructionTemplateControllerGetDataBlockContentTemplateDetails(querySatelliteDTO: QuerySatelliteDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject> {
+        instructionTemplateControllerGetDataBlockContentTemplateDetails(querySatelliteDTO: QuerySatelliteDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListBDataBlockType> {
             return localVarFp.instructionTemplateControllerGetDataBlockContentTemplateDetails(querySatelliteDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 根据卫星ID查询数据块模板列表，包含数据块类型详情
+         * @summary 根据卫星ID获取数据块模板及详情
          * @param {QuerySatelliteDTO} querySatelliteDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        instructionTemplateControllerGetDataBlockTemplateDetails(querySatelliteDTO: QuerySatelliteDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject> {
+        instructionTemplateControllerGetDataBlockTemplateDetails(querySatelliteDTO: QuerySatelliteDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListBBlockCategory> {
             return localVarFp.instructionTemplateControllerGetDataBlockTemplateDetails(querySatelliteDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 根据卫星ID查询指令块模板列表，包含指令块详情
+         * @summary 根据卫星ID获取指令块模板及详情
          * @param {QuerySatelliteDTO} querySatelliteDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        instructionTemplateControllerGetInstructionBlockTemplateDetails(querySatelliteDTO: QuerySatelliteDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject> {
+        instructionTemplateControllerGetInstructionBlockTemplateDetails(querySatelliteDTO: QuerySatelliteDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListBBlockCategory> {
             return localVarFp.instructionTemplateControllerGetInstructionBlockTemplateDetails(querySatelliteDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 根据卫星ID查询指令模板列表，包含指令模板块类详情、数据块类型详情等完整信息
+         * @summary 根据卫星ID获取指令模板及模板详情
          * @param {QueryTemplateDetailDTO} queryTemplateDetailDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        instructionTemplateControllerGetInstructionTemplateDetails(queryTemplateDetailDTO: QueryTemplateDetailDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject> {
+        instructionTemplateControllerGetInstructionTemplateDetails(queryTemplateDetailDTO: QueryTemplateDetailDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListBInstructionTemplate> {
             return localVarFp.instructionTemplateControllerGetInstructionTemplateDetails(queryTemplateDetailDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 删除指定类型的指令模板，支持删除指令模板、指令块模板、数据块模板、数据块数据域模板
+         * @summary 删除指令模板
          * @param {RemoveTemplateDTO} removeTemplateDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        instructionTemplateControllerRemove(removeTemplateDTO: RemoveTemplateDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject> {
+        instructionTemplateControllerRemove(removeTemplateDTO: RemoveTemplateDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseString> {
             return localVarFp.instructionTemplateControllerRemove(removeTemplateDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
-         * @param {SaveDataBlockCategoryDTO} saveDataBlockCategoryDTO 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        instructionTemplateControllerSaveOrUpdateDataBlockContentTemplate(saveDataBlockCategoryDTO: SaveDataBlockCategoryDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject> {
-            return localVarFp.instructionTemplateControllerSaveOrUpdateDataBlockContentTemplate(saveDataBlockCategoryDTO, options).then((request) => request(axios, basePath));
-        },
-        /**
-         * 
+         * 保存或更新数据块数据域模板，如果模板ID存在则更新，否则创建新模板
+         * @summary 添加或更新数据块数据域模板
          * @param {SaveDataBlockTypeDTO} saveDataBlockTypeDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        instructionTemplateControllerSaveOrUpdateDataBlockContentTemplate_1(saveDataBlockTypeDTO: SaveDataBlockTypeDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject> {
-            return localVarFp.instructionTemplateControllerSaveOrUpdateDataBlockContentTemplate_1(saveDataBlockTypeDTO, options).then((request) => request(axios, basePath));
+        instructionTemplateControllerSaveOrUpdateDataBlockContentTemplate(saveDataBlockTypeDTO: SaveDataBlockTypeDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseString> {
+            return localVarFp.instructionTemplateControllerSaveOrUpdateDataBlockContentTemplate(saveDataBlockTypeDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 保存或更新数据块模板，如果模板ID存在则更新，否则创建新模板
+         * @summary 添加或更新数据块模板
+         * @param {SaveDataBlockCategoryDTO} saveDataBlockCategoryDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        instructionTemplateControllerSaveOrUpdateDataBlockTemplate(saveDataBlockCategoryDTO: SaveDataBlockCategoryDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseString> {
+            return localVarFp.instructionTemplateControllerSaveOrUpdateDataBlockTemplate(saveDataBlockCategoryDTO, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 保存或更新指令块模板，如果模板ID存在则更新，否则创建新模板
+         * @summary 添加或更新指令块模板
          * @param {SaveInstructionBlockCategoryDTO} saveInstructionBlockCategoryDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        instructionTemplateControllerSaveOrUpdateInstructionBlockTemplate(saveInstructionBlockCategoryDTO: SaveInstructionBlockCategoryDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject> {
+        instructionTemplateControllerSaveOrUpdateInstructionBlockTemplate(saveInstructionBlockCategoryDTO: SaveInstructionBlockCategoryDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseString> {
             return localVarFp.instructionTemplateControllerSaveOrUpdateInstructionBlockTemplate(saveInstructionBlockCategoryDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 保存或更新指令模板，如果模板ID存在则更新，否则创建新模板
+         * @summary 添加或更新指令模板
          * @param {SaveInstructionTemplateDTO} saveInstructionTemplateDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        instructionTemplateControllerSaveOrUpdateInstructionTemplate(saveInstructionTemplateDTO: SaveInstructionTemplateDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject> {
+        instructionTemplateControllerSaveOrUpdateInstructionTemplate(saveInstructionTemplateDTO: SaveInstructionTemplateDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseString> {
             return localVarFp.instructionTemplateControllerSaveOrUpdateInstructionTemplate(saveInstructionTemplateDTO, options).then((request) => request(axios, basePath));
         },
     };
@@ -806,31 +853,35 @@ export const InstructionTemplateControllerApiFactory = function (configuration?:
  */
 export interface InstructionTemplateControllerApiInterface {
     /**
-     * 
+     * 修改指令模板的对外开放状态
+     * @summary 改变对外开放类型
      * @param {ChangeTemplateOpenStatusDTO} changeTemplateOpenStatusDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    instructionTemplateControllerChangeOpenApiStatus(changeTemplateOpenStatusDTO: ChangeTemplateOpenStatusDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
+    instructionTemplateControllerChangeOpenApiStatus(changeTemplateOpenStatusDTO: ChangeTemplateOpenStatusDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseString>;
 
     /**
-     * 
+     * 根据自定义的指令模板参数生成指令列表
+     * @summary 根据指令模板生成自定义指令
      * @param {GenerateTempCustomInstructionDTO} generateTempCustomInstructionDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    instructionTemplateControllerGenerateCustomTemplateInstruction(generateTempCustomInstructionDTO: GenerateTempCustomInstructionDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
+    instructionTemplateControllerGenerateCustomTemplateInstruction(generateTempCustomInstructionDTO: GenerateTempCustomInstructionDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListString>;
 
     /**
-     * 
+     * 根据指令模板和参数生成指令列表
+     * @summary 根据指令模板生成模板指令
      * @param {GenerateTempInstructionDTO} generateTempInstructionDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    instructionTemplateControllerGenerateTemplateInstruction(generateTempInstructionDTO: GenerateTempInstructionDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
+    instructionTemplateControllerGenerateTemplateInstruction(generateTempInstructionDTO: GenerateTempInstructionDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListString>;
 
     /**
-     * 
+     * 根据条件查询对外开放的指令模板列表，用于外部系统调用
+     * @summary 获取分配列表
      * @param {QueryEfTemplateDetailDto} queryEfTemplateDetailDto 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -838,76 +889,85 @@ export interface InstructionTemplateControllerApiInterface {
     instructionTemplateControllerGetAssignList(queryEfTemplateDetailDto: QueryEfTemplateDetailDto, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListEfInsTempVo>;
 
     /**
-     * 
+     * 根据卫星ID查询数据块数据域模板列表，包含数据域详情
+     * @summary 根据卫星ID获取数据块数据域模板及详情
      * @param {QuerySatelliteDTO} querySatelliteDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    instructionTemplateControllerGetDataBlockContentTemplateDetails(querySatelliteDTO: QuerySatelliteDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
+    instructionTemplateControllerGetDataBlockContentTemplateDetails(querySatelliteDTO: QuerySatelliteDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListBDataBlockType>;
 
     /**
-     * 
+     * 根据卫星ID查询数据块模板列表，包含数据块类型详情
+     * @summary 根据卫星ID获取数据块模板及详情
      * @param {QuerySatelliteDTO} querySatelliteDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    instructionTemplateControllerGetDataBlockTemplateDetails(querySatelliteDTO: QuerySatelliteDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
+    instructionTemplateControllerGetDataBlockTemplateDetails(querySatelliteDTO: QuerySatelliteDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListBBlockCategory>;
 
     /**
-     * 
+     * 根据卫星ID查询指令块模板列表，包含指令块详情
+     * @summary 根据卫星ID获取指令块模板及详情
      * @param {QuerySatelliteDTO} querySatelliteDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    instructionTemplateControllerGetInstructionBlockTemplateDetails(querySatelliteDTO: QuerySatelliteDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
+    instructionTemplateControllerGetInstructionBlockTemplateDetails(querySatelliteDTO: QuerySatelliteDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListBBlockCategory>;
 
     /**
-     * 
+     * 根据卫星ID查询指令模板列表，包含指令模板块类详情、数据块类型详情等完整信息
+     * @summary 根据卫星ID获取指令模板及模板详情
      * @param {QueryTemplateDetailDTO} queryTemplateDetailDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    instructionTemplateControllerGetInstructionTemplateDetails(queryTemplateDetailDTO: QueryTemplateDetailDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
+    instructionTemplateControllerGetInstructionTemplateDetails(queryTemplateDetailDTO: QueryTemplateDetailDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListBInstructionTemplate>;
 
     /**
-     * 
+     * 删除指定类型的指令模板，支持删除指令模板、指令块模板、数据块模板、数据块数据域模板
+     * @summary 删除指令模板
      * @param {RemoveTemplateDTO} removeTemplateDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    instructionTemplateControllerRemove(removeTemplateDTO: RemoveTemplateDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
+    instructionTemplateControllerRemove(removeTemplateDTO: RemoveTemplateDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseString>;
 
     /**
-     * 
-     * @param {SaveDataBlockCategoryDTO} saveDataBlockCategoryDTO 
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
-    instructionTemplateControllerSaveOrUpdateDataBlockContentTemplate(saveDataBlockCategoryDTO: SaveDataBlockCategoryDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
-
-    /**
-     * 
+     * 保存或更新数据块数据域模板，如果模板ID存在则更新，否则创建新模板
+     * @summary 添加或更新数据块数据域模板
      * @param {SaveDataBlockTypeDTO} saveDataBlockTypeDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    instructionTemplateControllerSaveOrUpdateDataBlockContentTemplate_1(saveDataBlockTypeDTO: SaveDataBlockTypeDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
+    instructionTemplateControllerSaveOrUpdateDataBlockContentTemplate(saveDataBlockTypeDTO: SaveDataBlockTypeDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseString>;
 
     /**
-     * 
+     * 保存或更新数据块模板，如果模板ID存在则更新，否则创建新模板
+     * @summary 添加或更新数据块模板
+     * @param {SaveDataBlockCategoryDTO} saveDataBlockCategoryDTO 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    instructionTemplateControllerSaveOrUpdateDataBlockTemplate(saveDataBlockCategoryDTO: SaveDataBlockCategoryDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseString>;
+
+    /**
+     * 保存或更新指令块模板，如果模板ID存在则更新，否则创建新模板
+     * @summary 添加或更新指令块模板
      * @param {SaveInstructionBlockCategoryDTO} saveInstructionBlockCategoryDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    instructionTemplateControllerSaveOrUpdateInstructionBlockTemplate(saveInstructionBlockCategoryDTO: SaveInstructionBlockCategoryDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
+    instructionTemplateControllerSaveOrUpdateInstructionBlockTemplate(saveInstructionBlockCategoryDTO: SaveInstructionBlockCategoryDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseString>;
 
     /**
-     * 
+     * 保存或更新指令模板，如果模板ID存在则更新，否则创建新模板
+     * @summary 添加或更新指令模板
      * @param {SaveInstructionTemplateDTO} saveInstructionTemplateDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    instructionTemplateControllerSaveOrUpdateInstructionTemplate(saveInstructionTemplateDTO: SaveInstructionTemplateDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
+    instructionTemplateControllerSaveOrUpdateInstructionTemplate(saveInstructionTemplateDTO: SaveInstructionTemplateDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseString>;
 
 }
 
@@ -916,7 +976,8 @@ export interface InstructionTemplateControllerApiInterface {
  */
 export class InstructionTemplateControllerApi extends BaseAPI implements InstructionTemplateControllerApiInterface {
     /**
-     * 
+     * 修改指令模板的对外开放状态
+     * @summary 改变对外开放类型
      * @param {ChangeTemplateOpenStatusDTO} changeTemplateOpenStatusDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -926,7 +987,8 @@ export class InstructionTemplateControllerApi extends BaseAPI implements Instruc
     }
 
     /**
-     * 
+     * 根据自定义的指令模板参数生成指令列表
+     * @summary 根据指令模板生成自定义指令
      * @param {GenerateTempCustomInstructionDTO} generateTempCustomInstructionDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -936,7 +998,8 @@ export class InstructionTemplateControllerApi extends BaseAPI implements Instruc
     }
 
     /**
-     * 
+     * 根据指令模板和参数生成指令列表
+     * @summary 根据指令模板生成模板指令
      * @param {GenerateTempInstructionDTO} generateTempInstructionDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -946,7 +1009,8 @@ export class InstructionTemplateControllerApi extends BaseAPI implements Instruc
     }
 
     /**
-     * 
+     * 根据条件查询对外开放的指令模板列表，用于外部系统调用
+     * @summary 获取分配列表
      * @param {QueryEfTemplateDetailDto} queryEfTemplateDetailDto 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -956,7 +1020,8 @@ export class InstructionTemplateControllerApi extends BaseAPI implements Instruc
     }
 
     /**
-     * 
+     * 根据卫星ID查询数据块数据域模板列表，包含数据域详情
+     * @summary 根据卫星ID获取数据块数据域模板及详情
      * @param {QuerySatelliteDTO} querySatelliteDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -966,7 +1031,8 @@ export class InstructionTemplateControllerApi extends BaseAPI implements Instruc
     }
 
     /**
-     * 
+     * 根据卫星ID查询数据块模板列表，包含数据块类型详情
+     * @summary 根据卫星ID获取数据块模板及详情
      * @param {QuerySatelliteDTO} querySatelliteDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -976,7 +1042,8 @@ export class InstructionTemplateControllerApi extends BaseAPI implements Instruc
     }
 
     /**
-     * 
+     * 根据卫星ID查询指令块模板列表，包含指令块详情
+     * @summary 根据卫星ID获取指令块模板及详情
      * @param {QuerySatelliteDTO} querySatelliteDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -986,7 +1053,8 @@ export class InstructionTemplateControllerApi extends BaseAPI implements Instruc
     }
 
     /**
-     * 
+     * 根据卫星ID查询指令模板列表，包含指令模板块类详情、数据块类型详情等完整信息
+     * @summary 根据卫星ID获取指令模板及模板详情
      * @param {QueryTemplateDetailDTO} queryTemplateDetailDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -996,7 +1064,8 @@ export class InstructionTemplateControllerApi extends BaseAPI implements Instruc
     }
 
     /**
-     * 
+     * 删除指定类型的指令模板，支持删除指令模板、指令块模板、数据块模板、数据块数据域模板
+     * @summary 删除指令模板
      * @param {RemoveTemplateDTO} removeTemplateDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1006,27 +1075,30 @@ export class InstructionTemplateControllerApi extends BaseAPI implements Instruc
     }
 
     /**
-     * 
-     * @param {SaveDataBlockCategoryDTO} saveDataBlockCategoryDTO 
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
-    public instructionTemplateControllerSaveOrUpdateDataBlockContentTemplate(saveDataBlockCategoryDTO: SaveDataBlockCategoryDTO, options?: RawAxiosRequestConfig) {
-        return InstructionTemplateControllerApiFp(this.configuration).instructionTemplateControllerSaveOrUpdateDataBlockContentTemplate(saveDataBlockCategoryDTO, options).then((request) => request(this.axios, this.basePath));
-    }
-
-    /**
-     * 
+     * 保存或更新数据块数据域模板，如果模板ID存在则更新，否则创建新模板
+     * @summary 添加或更新数据块数据域模板
      * @param {SaveDataBlockTypeDTO} saveDataBlockTypeDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public instructionTemplateControllerSaveOrUpdateDataBlockContentTemplate_1(saveDataBlockTypeDTO: SaveDataBlockTypeDTO, options?: RawAxiosRequestConfig) {
-        return InstructionTemplateControllerApiFp(this.configuration).instructionTemplateControllerSaveOrUpdateDataBlockContentTemplate_1(saveDataBlockTypeDTO, options).then((request) => request(this.axios, this.basePath));
+    public instructionTemplateControllerSaveOrUpdateDataBlockContentTemplate(saveDataBlockTypeDTO: SaveDataBlockTypeDTO, options?: RawAxiosRequestConfig) {
+        return InstructionTemplateControllerApiFp(this.configuration).instructionTemplateControllerSaveOrUpdateDataBlockContentTemplate(saveDataBlockTypeDTO, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
-     * 
+     * 保存或更新数据块模板，如果模板ID存在则更新，否则创建新模板
+     * @summary 添加或更新数据块模板
+     * @param {SaveDataBlockCategoryDTO} saveDataBlockCategoryDTO 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public instructionTemplateControllerSaveOrUpdateDataBlockTemplate(saveDataBlockCategoryDTO: SaveDataBlockCategoryDTO, options?: RawAxiosRequestConfig) {
+        return InstructionTemplateControllerApiFp(this.configuration).instructionTemplateControllerSaveOrUpdateDataBlockTemplate(saveDataBlockCategoryDTO, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 保存或更新指令块模板，如果模板ID存在则更新，否则创建新模板
+     * @summary 添加或更新指令块模板
      * @param {SaveInstructionBlockCategoryDTO} saveInstructionBlockCategoryDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1036,7 +1108,8 @@ export class InstructionTemplateControllerApi extends BaseAPI implements Instruc
     }
 
     /**
-     * 
+     * 保存或更新指令模板，如果模板ID存在则更新，否则创建新模板
+     * @summary 添加或更新指令模板
      * @param {SaveInstructionTemplateDTO} saveInstructionTemplateDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}

@@ -70,7 +70,7 @@ export function useStationManage() {
 
   const deleteStation = async (ids: string, names: string[] | string) => {
     try {
-      let str = Array.isArray(names) ? names.join('，') : names
+      const str = Array.isArray(names) ? names.join('，') : names
       await ElMessageBox.confirm(
         `此操作将删除以下地面站: ${str}， 是否继续?`,
         '提示',

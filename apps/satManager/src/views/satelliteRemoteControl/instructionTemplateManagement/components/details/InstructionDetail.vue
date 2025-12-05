@@ -15,6 +15,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
+
 import InstructionBlockDetail from './InstructionBlockDetail.vue'
 import InstructionDataDetail from './InstructionDataDetail.vue'
 
@@ -30,5 +31,4 @@ const BlockCategoryEnum = {
 const blockCategory = computed(() => props.data || {})
 </script>
 
-<style scoped lang="scss">
-</style>
+<style scoped lang="scss"></style>

@@ -53,41 +53,41 @@ export interface BParam {
 }
 
 export const BParamProcIdEnum = {
-    _0: '0',
-    _67: '67',
-    _68: '68',
-    _69: '69',
-    _70: '70',
-    _77: '77',
-    _82: '82',
-    _84: '84',
-    _87: '87',
-    _88: '88',
-    _90: '90',
-    _91: '91',
-    _92: '92'
+    UNKNOWN: '0',
+    COMPLEMENT: '67',
+    DOUBLE: '68',
+    CURVE: '69',
+    FLOAT: '70',
+    DESCRIPTION: '77',
+    UNSIGNED_INT: '82',
+    TEMPERATURE: '84',
+    ASCII: '87',
+    COMPLEMENT_CURVE: '88',
+    FUNCTION: '90',
+    FORMULA: '91',
+    SOURCE_CODE: '92'
 } as const;
 
 export type BParamProcIdEnum = typeof BParamProcIdEnum[keyof typeof BParamProcIdEnum];
 export const BParamParamTypeEnum = {
-    _1: '1',
-    _2: '2',
-    _3: '3',
-    _4: '4',
-    _5: '5',
-    _6: '6',
-    _7: '7',
-    _8: '8',
-    _9: '9',
-    _10: '10',
-    _11: '11'
+    NUMERIC: '1',
+    STATUS_BINARY: '2',
+    STATUS_MULTI: '3',
+    STATUS_HEALTH: '4',
+    STATUS_NO_DESC: '5',
+    MEMORY: '6',
+    TIME: '7',
+    COUNTER_NORMAL: '8',
+    COUNTER_ERROR: '9',
+    SYSTEM: '10',
+    USELESS: '11'
 } as const;
 
 export type BParamParamTypeEnum = typeof BParamParamTypeEnum[keyof typeof BParamParamTypeEnum];
 export const BParamCategoryTypeEnum = {
-    _1: '1',
-    _2: '2',
-    _3: '3'
+    TELEMETRY: '1',
+    DATA_TRANSMISSION: '2',
+    CUSTOM: '3'
 } as const;
 
 export type BParamCategoryTypeEnum = typeof BParamCategoryTypeEnum[keyof typeof BParamCategoryTypeEnum];

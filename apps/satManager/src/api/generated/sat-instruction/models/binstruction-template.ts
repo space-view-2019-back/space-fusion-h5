@@ -38,11 +38,11 @@ export interface BInstructionTemplate {
 }
 
 export const BInstructionTemplateTypeEnum = {
-    _1: '1',
-    _2: '2',
-    _3: '3',
-    _4: '4',
-    _5: '5'
+    DATA_TRANS: '1',
+    IMAGE: '2',
+    OTHER: '3',
+    LOAD_TASK: '4',
+    LOAD_WORK: '5'
 } as const;
 
 export type BInstructionTemplateTypeEnum = typeof BInstructionTemplateTypeEnum[keyof typeof BInstructionTemplateTypeEnum];

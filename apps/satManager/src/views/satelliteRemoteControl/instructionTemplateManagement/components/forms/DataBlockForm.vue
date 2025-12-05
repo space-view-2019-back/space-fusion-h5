@@ -210,7 +210,6 @@ import { instructionTemplateApi, satelliteApi } from '@/utils/generatedRequest'
 
 const props = defineProps<{
   data: any
-  satelliteList: any[]
   showType: string
 }>()
 

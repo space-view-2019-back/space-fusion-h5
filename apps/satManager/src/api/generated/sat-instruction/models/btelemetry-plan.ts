@@ -79,19 +79,19 @@ export interface BTelemetryPlan {
 }
 
 export const BTelemetryPlanStatusEnum = {
-    _1: '1',
-    _2: '2',
-    _3: '3'
+    NORMAL: '1',
+    CANCEL: '2',
+    UN_EDIT: '3'
 } as const;
 
 export type BTelemetryPlanStatusEnum = typeof BTelemetryPlanStatusEnum[keyof typeof BTelemetryPlanStatusEnum];
 export const BTelemetryPlanTaskTypeEnum = {
-    _0: '0',
-    _1: '1',
-    _2: '2',
-    _3: '3',
-    _4: '4',
-    _5: '5'
+    ANY: '0',
+    TELEMETRY_PLAN: '1',
+    DATA_TRANSMISSION_TASK: '2',
+    IMAGING_TASK: '3',
+    REMOTE_SENSING_TASK: '4',
+    METEOROLOGICAL_TASK: '5'
 } as const;
 
 export type BTelemetryPlanTaskTypeEnum = typeof BTelemetryPlanTaskTypeEnum[keyof typeof BTelemetryPlanTaskTypeEnum];

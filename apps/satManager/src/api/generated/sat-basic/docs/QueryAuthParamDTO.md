@@ -1,21 +1,22 @@
 # QueryAuthParamDTO
 
+
 ## Properties
 
-| Name            | Type        | Description | Notes                             |
-| --------------- | ----------- | ----------- | --------------------------------- |
-| **satelliteId** | **string**  |             | [default to undefined]            |
-| **onlyPackage** | **boolean** |             | [optional] [default to undefined] |
+Name | Type | Description | Notes
+------------ | ------------- | ------------- | -------------
+**satelliteId** | **string** |  | [default to undefined]
+**onlyPackage** | **boolean** |  | [optional] [default to undefined]
 
 ## Example
 
 ```typescript
-import { QueryAuthParamDTO } from './api'
+import { QueryAuthParamDTO } from './api';
 
 const instance: QueryAuthParamDTO = {
-  satelliteId,
-  onlyPackage,
-}
+    satelliteId,
+    onlyPackage,
+};
 ```
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)

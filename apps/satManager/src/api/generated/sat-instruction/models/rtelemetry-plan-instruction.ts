@@ -43,51 +43,51 @@ export interface RTelemetryPlanInstruction {
 }
 
 export const RTelemetryPlanInstructionInstructionTypeEnum = {
-    _1: '1',
-    _2: '2',
-    _3: '3',
-    _4: '4'
+    DIRECT_INSTRUCTION: '1',
+    INDIRECT_INSTRUCTION: '2',
+    PROGRAM_CONTROL_INSTRUCTION_BLOCK: '3',
+    PROGRAM_CONTROL_DATA_BLOCK: '4'
 } as const;
 
 export type RTelemetryPlanInstructionInstructionTypeEnum = typeof RTelemetryPlanInstructionInstructionTypeEnum[keyof typeof RTelemetryPlanInstructionInstructionTypeEnum];
 export const RTelemetryPlanInstructionSendStatusEnum = {
-    _0: '0',
-    _12: '12',
-    _13: '13',
-    _21: '21',
-    _23: '23',
-    _24: '24',
-    _25: '25',
-    _26: '26',
-    _34: '34',
-    _41: '41',
-    _51: '51',
-    _52: '52',
-    _53: '53'
+    HANDLE_WAITING: '0',
+    BEFORE_JUDGE_ING: '12',
+    BEFORE_JUDGE_SUCCESS: '13',
+    SEND_WAITING: '21',
+    STATION_SUCCESS: '23',
+    STATION_ERROR: '24',
+    SEND_SUCCESS: '25',
+    SEND_ERROR: '26',
+    AFTER_JUDGE_ERROR: '34',
+    HANDLE_SUCCESS: '41',
+    STOP_SEND: '51',
+    REMOVE: '52',
+    SKIP_SEND: '53'
 } as const;
 
 export type RTelemetryPlanInstructionSendStatusEnum = typeof RTelemetryPlanInstructionSendStatusEnum[keyof typeof RTelemetryPlanInstructionSendStatusEnum];
 export const RTelemetryPlanInstructionTaskTypeEnum = {
-    _0: '0',
-    _1: '1',
-    _2: '2',
-    _3: '3',
-    _4: '4',
-    _5: '5'
+    ANY: '0',
+    TELEMETRY_PLAN: '1',
+    DATA_TRANSMISSION_TASK: '2',
+    IMAGING_TASK: '3',
+    REMOTE_SENSING_TASK: '4',
+    METEOROLOGICAL_TASK: '5'
 } as const;
 
 export type RTelemetryPlanInstructionTaskTypeEnum = typeof RTelemetryPlanInstructionTaskTypeEnum[keyof typeof RTelemetryPlanInstructionTaskTypeEnum];
 export const RTelemetryPlanInstructionSendTypeEnum = {
-    _0: '0',
-    _1: '1'
+    NORMAL_UPLOAD: '0',
+    SOFTWARE_UPLOAD: '1'
 } as const;
 
 export type RTelemetryPlanInstructionSendTypeEnum = typeof RTelemetryPlanInstructionSendTypeEnum[keyof typeof RTelemetryPlanInstructionSendTypeEnum];
 export const RTelemetryPlanInstructionInstructionSendTypeEnum = {
-    _1: '1',
-    _3: '3',
-    _5: '5',
-    _6: '6'
+    AUTO: '1',
+    UN_SEND: '3',
+    BLIND_SEND: '5',
+    UPLOAD_SEND: '6'
 } as const;
 
 export type RTelemetryPlanInstructionInstructionSendTypeEnum = typeof RTelemetryPlanInstructionInstructionSendTypeEnum[keyof typeof RTelemetryPlanInstructionInstructionSendTypeEnum];

@@ -39,7 +39,7 @@
               @detail="handleDetail"
               @edit="handleEdit"
               @delete="deleteItem"
-              @updateStatus="updateStatus"
+              @update-status="updateStatus"
             />
           </div>
         </TabPane>

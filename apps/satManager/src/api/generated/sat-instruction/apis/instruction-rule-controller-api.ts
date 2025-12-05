@@ -31,7 +31,8 @@ import type { CommonResponseString } from '../models';
 export const InstructionRuleControllerApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
         /**
-         * 
+         * 对指定卫星的指令规则进行校验，包括通用前判、通用后判等
+         * @summary 规则校验
          * @param {string} satelliteId 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -67,7 +68,8 @@ export const InstructionRuleControllerApiAxiosParamCreator = function (configura
             };
         },
         /**
-         * 
+         * 根据卫星ID打印所有指令规则信息，用于调试和查看
+         * @summary 打印规则信息
          * @param {string} satId 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -112,7 +114,8 @@ export const InstructionRuleControllerApiFp = function(configuration?: Configura
     const localVarAxiosParamCreator = InstructionRuleControllerApiAxiosParamCreator(configuration)
     return {
         /**
-         * 
+         * 对指定卫星的指令规则进行校验，包括通用前判、通用后判等
+         * @summary 规则校验
          * @param {string} satelliteId 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -124,7 +127,8 @@ export const InstructionRuleControllerApiFp = function(configuration?: Configura
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 根据卫星ID打印所有指令规则信息，用于调试和查看
+         * @summary 打印规则信息
          * @param {string} satId 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -145,7 +149,8 @@ export const InstructionRuleControllerApiFactory = function (configuration?: Con
     const localVarFp = InstructionRuleControllerApiFp(configuration)
     return {
         /**
-         * 
+         * 对指定卫星的指令规则进行校验，包括通用前判、通用后判等
+         * @summary 规则校验
          * @param {string} satelliteId 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -154,7 +159,8 @@ export const InstructionRuleControllerApiFactory = function (configuration?: Con
             return localVarFp.instructionRuleControllerCheck(satelliteId, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 根据卫星ID打印所有指令规则信息，用于调试和查看
+         * @summary 打印规则信息
          * @param {string} satId 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -170,7 +176,8 @@ export const InstructionRuleControllerApiFactory = function (configuration?: Con
  */
 export interface InstructionRuleControllerApiInterface {
     /**
-     * 
+     * 对指定卫星的指令规则进行校验，包括通用前判、通用后判等
+     * @summary 规则校验
      * @param {string} satelliteId 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -178,7 +185,8 @@ export interface InstructionRuleControllerApiInterface {
     instructionRuleControllerCheck(satelliteId: string, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
 
     /**
-     * 
+     * 根据卫星ID打印所有指令规则信息，用于调试和查看
+     * @summary 打印规则信息
      * @param {string} satId 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -192,7 +200,8 @@ export interface InstructionRuleControllerApiInterface {
  */
 export class InstructionRuleControllerApi extends BaseAPI implements InstructionRuleControllerApiInterface {
     /**
-     * 
+     * 对指定卫星的指令规则进行校验，包括通用前判、通用后判等
+     * @summary 规则校验
      * @param {string} satelliteId 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -202,7 +211,8 @@ export class InstructionRuleControllerApi extends BaseAPI implements Instruction
     }
 
     /**
-     * 
+     * 根据卫星ID打印所有指令规则信息，用于调试和查看
+     * @summary 打印规则信息
      * @param {string} satId 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}

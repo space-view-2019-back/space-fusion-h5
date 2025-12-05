@@ -53,7 +53,6 @@ const props = defineProps<{
   tableData: any[]
   loading: boolean
   columns: any[]
-  height?: string | number
 }>()
 
 const emit = defineEmits(['detail', 'edit', 'delete'])

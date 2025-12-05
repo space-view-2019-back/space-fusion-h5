@@ -45,7 +45,8 @@ import type { SendEfTemplateRequestDto } from '../models';
 export const InstructionApplicationControllerApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
         /**
-         * 
+         * 根据申请ID获取指令上注申请的审批结果
+         * @summary 获取指令申请审批结果
          * @param {string} applicationId 
          * @param {boolean} notifyEf 
          * @param {*} [options] Override http request option.
@@ -88,7 +89,8 @@ export const InstructionApplicationControllerApiAxiosParamCreator = function (co
             };
         },
         /**
-         * 
+         * 分页查询指令上注申请列表
+         * @summary 分页查询指令申请
          * @param {QueryInsAppDto} queryInsAppDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -123,7 +125,8 @@ export const InstructionApplicationControllerApiAxiosParamCreator = function (co
             };
         },
         /**
-         * 
+         * 拒绝指令上注申请，并清除相关指令
+         * @summary 拒绝指令申请
          * @param {InsAppRejectDto} insAppRejectDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -237,7 +240,8 @@ export const InstructionApplicationControllerApiAxiosParamCreator = function (co
             };
         },
         /**
-         * 
+         * 提交指令上注申请，支持通过指令模板生成指令并提交申请
+         * @summary 提交指令上注申请
          * @param {SendEfTemplateRequestDto} sendEfTemplateRequestDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -272,7 +276,8 @@ export const InstructionApplicationControllerApiAxiosParamCreator = function (co
             };
         },
         /**
-         * 
+         * 查询未处理的指令上注申请数量
+         * @summary 获取待处理申请数量
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -310,7 +315,8 @@ export const InstructionApplicationControllerApiFp = function(configuration?: Co
     const localVarAxiosParamCreator = InstructionApplicationControllerApiAxiosParamCreator(configuration)
     return {
         /**
-         * 
+         * 根据申请ID获取指令上注申请的审批结果
+         * @summary 获取指令申请审批结果
          * @param {string} applicationId 
          * @param {boolean} notifyEf 
          * @param {*} [options] Override http request option.
@@ -323,7 +329,8 @@ export const InstructionApplicationControllerApiFp = function(configuration?: Co
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 分页查询指令上注申请列表
+         * @summary 分页查询指令申请
          * @param {QueryInsAppDto} queryInsAppDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -335,7 +342,8 @@ export const InstructionApplicationControllerApiFp = function(configuration?: Co
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 拒绝指令上注申请，并清除相关指令
+         * @summary 拒绝指令申请
          * @param {InsAppRejectDto} insAppRejectDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -372,7 +380,8 @@ export const InstructionApplicationControllerApiFp = function(configuration?: Co
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 提交指令上注申请，支持通过指令模板生成指令并提交申请
+         * @summary 提交指令上注申请
          * @param {SendEfTemplateRequestDto} sendEfTemplateRequestDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -384,7 +393,8 @@ export const InstructionApplicationControllerApiFp = function(configuration?: Co
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 查询未处理的指令上注申请数量
+         * @summary 获取待处理申请数量
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -404,7 +414,8 @@ export const InstructionApplicationControllerApiFactory = function (configuratio
     const localVarFp = InstructionApplicationControllerApiFp(configuration)
     return {
         /**
-         * 
+         * 根据申请ID获取指令上注申请的审批结果
+         * @summary 获取指令申请审批结果
          * @param {string} applicationId 
          * @param {boolean} notifyEf 
          * @param {*} [options] Override http request option.
@@ -414,7 +425,8 @@ export const InstructionApplicationControllerApiFactory = function (configuratio
             return localVarFp.instructionApplicationControllerAcceptResult(applicationId, notifyEf, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 分页查询指令上注申请列表
+         * @summary 分页查询指令申请
          * @param {QueryInsAppDto} queryInsAppDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -423,7 +435,8 @@ export const InstructionApplicationControllerApiFactory = function (configuratio
             return localVarFp.instructionApplicationControllerListPage(queryInsAppDto, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 拒绝指令上注申请，并清除相关指令
+         * @summary 拒绝指令申请
          * @param {InsAppRejectDto} insAppRejectDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -451,7 +464,8 @@ export const InstructionApplicationControllerApiFactory = function (configuratio
             return localVarFp.instructionApplicationControllerSendResult(applicationId, notifyEf, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 提交指令上注申请，支持通过指令模板生成指令并提交申请
+         * @summary 提交指令上注申请
          * @param {SendEfTemplateRequestDto} sendEfTemplateRequestDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -460,7 +474,8 @@ export const InstructionApplicationControllerApiFactory = function (configuratio
             return localVarFp.instructionApplicationControllerSubmit(sendEfTemplateRequestDto, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 查询未处理的指令上注申请数量
+         * @summary 获取待处理申请数量
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -475,7 +490,8 @@ export const InstructionApplicationControllerApiFactory = function (configuratio
  */
 export interface InstructionApplicationControllerApiInterface {
     /**
-     * 
+     * 根据申请ID获取指令上注申请的审批结果
+     * @summary 获取指令申请审批结果
      * @param {string} applicationId 
      * @param {boolean} notifyEf 
      * @param {*} [options] Override http request option.
@@ -484,7 +500,8 @@ export interface InstructionApplicationControllerApiInterface {
     instructionApplicationControllerAcceptResult(applicationId: string, notifyEf: boolean, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseAppAcceptResultVo>;
 
     /**
-     * 
+     * 分页查询指令上注申请列表
+     * @summary 分页查询指令申请
      * @param {QueryInsAppDto} queryInsAppDto 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -492,7 +509,8 @@ export interface InstructionApplicationControllerApiInterface {
     instructionApplicationControllerListPage(queryInsAppDto: QueryInsAppDto, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponsePageBInstructionApplication>;
 
     /**
-     * 
+     * 拒绝指令上注申请，并清除相关指令
+     * @summary 拒绝指令申请
      * @param {InsAppRejectDto} insAppRejectDto 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -517,7 +535,8 @@ export interface InstructionApplicationControllerApiInterface {
     instructionApplicationControllerSendResult(applicationId: string, notifyEf: boolean, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseAppSendResultVo>;
 
     /**
-     * 
+     * 提交指令上注申请，支持通过指令模板生成指令并提交申请
+     * @summary 提交指令上注申请
      * @param {SendEfTemplateRequestDto} sendEfTemplateRequestDto 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -525,7 +544,8 @@ export interface InstructionApplicationControllerApiInterface {
     instructionApplicationControllerSubmit(sendEfTemplateRequestDto: SendEfTemplateRequestDto, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseAppSendResultVo>;
 
     /**
-     * 
+     * 查询未处理的指令上注申请数量
+     * @summary 获取待处理申请数量
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
@@ -538,7 +558,8 @@ export interface InstructionApplicationControllerApiInterface {
  */
 export class InstructionApplicationControllerApi extends BaseAPI implements InstructionApplicationControllerApiInterface {
     /**
-     * 
+     * 根据申请ID获取指令上注申请的审批结果
+     * @summary 获取指令申请审批结果
      * @param {string} applicationId 
      * @param {boolean} notifyEf 
      * @param {*} [options] Override http request option.
@@ -549,7 +570,8 @@ export class InstructionApplicationControllerApi extends BaseAPI implements Inst
     }
 
     /**
-     * 
+     * 分页查询指令上注申请列表
+     * @summary 分页查询指令申请
      * @param {QueryInsAppDto} queryInsAppDto 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -559,7 +581,8 @@ export class InstructionApplicationControllerApi extends BaseAPI implements Inst
     }
 
     /**
-     * 
+     * 拒绝指令上注申请，并清除相关指令
+     * @summary 拒绝指令申请
      * @param {InsAppRejectDto} insAppRejectDto 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -590,7 +613,8 @@ export class InstructionApplicationControllerApi extends BaseAPI implements Inst
     }
 
     /**
-     * 
+     * 提交指令上注申请，支持通过指令模板生成指令并提交申请
+     * @summary 提交指令上注申请
      * @param {SendEfTemplateRequestDto} sendEfTemplateRequestDto 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -600,7 +624,8 @@ export class InstructionApplicationControllerApi extends BaseAPI implements Inst
     }
 
     /**
-     * 
+     * 查询未处理的指令上注申请数量
+     * @summary 获取待处理申请数量
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */

@@ -791,7 +791,7 @@ const onCustomDialogConfirm = () => {
     const items = content.split('\n')
 
     items.forEach((item) => {
-      const match = item.match(/([0-9\+\-T]+)\s+(.*?)\s+([0-9a-zA-Z]{8})(\n?)/)
+      const match = item.match(/([0-9+\-T]+)\s+(.*?)\s+([0-9a-zA-Z]{8})(\n?)/)
       if (!match) return
 
       const timeOffset = match[1].replace('T0', '0')

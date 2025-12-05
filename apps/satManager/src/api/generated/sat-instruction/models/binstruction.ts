@@ -48,34 +48,34 @@ export interface BInstruction {
 }
 
 export const BInstructionTypeEnum = {
-    _1: '1',
-    _2: '2',
-    _3: '3',
-    _4: '4'
+    DIRECT_INSTRUCTION: '1',
+    INDIRECT_INSTRUCTION: '2',
+    PROGRAM_CONTROL_INSTRUCTION_BLOCK: '3',
+    PROGRAM_CONTROL_DATA_BLOCK: '4'
 } as const;
 
 export type BInstructionTypeEnum = typeof BInstructionTypeEnum[keyof typeof BInstructionTypeEnum];
 export const BInstructionStatusEnum = {
-    _0: '0',
-    _1: '1',
-    _2: '2',
-    _3: '3',
-    _4: '4',
-    _5: '5',
-    _6: '6'
+    UN_COMMIT: '0',
+    VERIFY: '1',
+    VERIFY_FAIL: '2',
+    APPLY: '3',
+    APPLY_FAIL: '4',
+    APPLY_SUCCESS: '5',
+    CANCEL: '6'
 } as const;
 
 export type BInstructionStatusEnum = typeof BInstructionStatusEnum[keyof typeof BInstructionStatusEnum];
 export const BInstructionOperateTypeEnum = {
-    _1: '1',
-    _2: '2',
-    _3: '3',
-    _4: '4',
-    _5: '5',
-    _6: '6',
-    _7: '7',
-    _8: '8',
-    _9: '9'
+    ADD: '1',
+    UPDATE: '2',
+    DELETE: '3',
+    DISABLE: '4',
+    ENABLE: '5',
+    CANCEL: '6',
+    TRANSMIT: '7',
+    VERIFY: '8',
+    APPLY: '9'
 } as const;
 
 export type BInstructionOperateTypeEnum = typeof BInstructionOperateTypeEnum[keyof typeof BInstructionOperateTypeEnum];

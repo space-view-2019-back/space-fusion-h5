@@ -1,14 +1,15 @@
 # InstructionListVo
 
+指令列表视图对象
 
 ## Properties
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**code** | **string** |  | [optional] [default to undefined]
-**name** | **string** |  | [optional] [default to undefined]
-**content** | **string** |  | [optional] [default to undefined]
-**category** | **string** |  | [optional] [default to undefined]
+**code** | **string** | 指令代号 | [optional] [default to undefined]
+**name** | **string** | 指令名称 | [optional] [default to undefined]
+**content** | **string** | 指令内容 | [optional] [default to undefined]
+**category** | **string** | 指令类型 | [optional] [default to undefined]
 
 ## Example
 

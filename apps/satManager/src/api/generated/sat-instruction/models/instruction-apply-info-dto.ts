@@ -22,13 +22,13 @@ export interface InstructionApplyInfoDTO {
 }
 
 export const InstructionApplyInfoDTOStatusEnum = {
-    _0: '0',
-    _1: '1',
-    _2: '2',
-    _3: '3',
-    _4: '4',
-    _5: '5',
-    _6: '6'
+    UN_COMMIT: '0',
+    VERIFY: '1',
+    VERIFY_FAIL: '2',
+    APPLY: '3',
+    APPLY_FAIL: '4',
+    APPLY_SUCCESS: '5',
+    CANCEL: '6'
 } as const;
 
 export type InstructionApplyInfoDTOStatusEnum = typeof InstructionApplyInfoDTOStatusEnum[keyof typeof InstructionApplyInfoDTOStatusEnum];

@@ -33,26 +33,26 @@ export interface SInstructionUpdateLog {
 }
 
 export const SInstructionUpdateLogInsStatusEnum = {
-    _0: '0',
-    _1: '1',
-    _2: '2',
-    _3: '3',
-    _4: '4',
-    _5: '5',
-    _6: '6'
+    UN_COMMIT: '0',
+    VERIFY: '1',
+    VERIFY_FAIL: '2',
+    APPLY: '3',
+    APPLY_FAIL: '4',
+    APPLY_SUCCESS: '5',
+    CANCEL: '6'
 } as const;
 
 export type SInstructionUpdateLogInsStatusEnum = typeof SInstructionUpdateLogInsStatusEnum[keyof typeof SInstructionUpdateLogInsStatusEnum];
 export const SInstructionUpdateLogOperateTypeEnum = {
-    _1: '1',
-    _2: '2',
-    _3: '3',
-    _4: '4',
-    _5: '5',
-    _6: '6',
-    _7: '7',
-    _8: '8',
-    _9: '9'
+    ADD: '1',
+    UPDATE: '2',
+    DELETE: '3',
+    DISABLE: '4',
+    ENABLE: '5',
+    CANCEL: '6',
+    TRANSMIT: '7',
+    VERIFY: '8',
+    APPLY: '9'
 } as const;
 
 export type SInstructionUpdateLogOperateTypeEnum = typeof SInstructionUpdateLogOperateTypeEnum[keyof typeof SInstructionUpdateLogOperateTypeEnum];

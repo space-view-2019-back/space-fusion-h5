@@ -4,23 +4,24 @@ All URIs are relative to *http://10.67.206.150:32101/sat-instruction*
 
 |Method | HTTP request | Description|
 |------------- | ------------- | -------------|
-|[**instructionTemplateControllerChangeOpenApiStatus**](#instructiontemplatecontrollerchangeopenapistatus) | **POST** /instructionTemplate/changeOpenApiStatus | |
-|[**instructionTemplateControllerGenerateCustomTemplateInstruction**](#instructiontemplatecontrollergeneratecustomtemplateinstruction) | **POST** /instructionTemplate/generateCustomTemplateInstruction | |
-|[**instructionTemplateControllerGenerateTemplateInstruction**](#instructiontemplatecontrollergeneratetemplateinstruction) | **POST** /instructionTemplate/generateTemplateInstruction | |
-|[**instructionTemplateControllerGetAssignList**](#instructiontemplatecontrollergetassignlist) | **POST** /instructionTemplate/getAssignList | |
-|[**instructionTemplateControllerGetDataBlockContentTemplateDetails**](#instructiontemplatecontrollergetdatablockcontenttemplatedetails) | **POST** /instructionTemplate/getDataBlockContentTemplateDetails | |
-|[**instructionTemplateControllerGetDataBlockTemplateDetails**](#instructiontemplatecontrollergetdatablocktemplatedetails) | **POST** /instructionTemplate/getDataBlockTemplateDetails | |
-|[**instructionTemplateControllerGetInstructionBlockTemplateDetails**](#instructiontemplatecontrollergetinstructionblocktemplatedetails) | **POST** /instructionTemplate/getInstructionBlockTemplateDetails | |
-|[**instructionTemplateControllerGetInstructionTemplateDetails**](#instructiontemplatecontrollergetinstructiontemplatedetails) | **POST** /instructionTemplate/getInstructionTemplateDetails | |
-|[**instructionTemplateControllerRemove**](#instructiontemplatecontrollerremove) | **POST** /instructionTemplate/remove | |
-|[**instructionTemplateControllerSaveOrUpdateDataBlockContentTemplate**](#instructiontemplatecontrollersaveorupdatedatablockcontenttemplate) | **POST** /instructionTemplate/saveOrUpdateDataBlockTemplate | |
-|[**instructionTemplateControllerSaveOrUpdateDataBlockContentTemplate_0**](#instructiontemplatecontrollersaveorupdatedatablockcontenttemplate_0) | **POST** /instructionTemplate/saveOrUpdateDataBlockContentTemplate | |
-|[**instructionTemplateControllerSaveOrUpdateInstructionBlockTemplate**](#instructiontemplatecontrollersaveorupdateinstructionblocktemplate) | **POST** /instructionTemplate/saveOrUpdateInstructionBlockTemplate | |
-|[**instructionTemplateControllerSaveOrUpdateInstructionTemplate**](#instructiontemplatecontrollersaveorupdateinstructiontemplate) | **POST** /instructionTemplate/saveOrUpdateInstructionTemplate | |
+|[**instructionTemplateControllerChangeOpenApiStatus**](#instructiontemplatecontrollerchangeopenapistatus) | **POST** /instructionTemplate/changeOpenApiStatus | 改变对外开放类型|
+|[**instructionTemplateControllerGenerateCustomTemplateInstruction**](#instructiontemplatecontrollergeneratecustomtemplateinstruction) | **POST** /instructionTemplate/generateCustomTemplateInstruction | 根据指令模板生成自定义指令|
+|[**instructionTemplateControllerGenerateTemplateInstruction**](#instructiontemplatecontrollergeneratetemplateinstruction) | **POST** /instructionTemplate/generateTemplateInstruction | 根据指令模板生成模板指令|
+|[**instructionTemplateControllerGetAssignList**](#instructiontemplatecontrollergetassignlist) | **POST** /instructionTemplate/getAssignList | 获取分配列表|
+|[**instructionTemplateControllerGetDataBlockContentTemplateDetails**](#instructiontemplatecontrollergetdatablockcontenttemplatedetails) | **POST** /instructionTemplate/getDataBlockContentTemplateDetails | 根据卫星ID获取数据块数据域模板及详情|
+|[**instructionTemplateControllerGetDataBlockTemplateDetails**](#instructiontemplatecontrollergetdatablocktemplatedetails) | **POST** /instructionTemplate/getDataBlockTemplateDetails | 根据卫星ID获取数据块模板及详情|
+|[**instructionTemplateControllerGetInstructionBlockTemplateDetails**](#instructiontemplatecontrollergetinstructionblocktemplatedetails) | **POST** /instructionTemplate/getInstructionBlockTemplateDetails | 根据卫星ID获取指令块模板及详情|
+|[**instructionTemplateControllerGetInstructionTemplateDetails**](#instructiontemplatecontrollergetinstructiontemplatedetails) | **POST** /instructionTemplate/getInstructionTemplateDetails | 根据卫星ID获取指令模板及模板详情|
+|[**instructionTemplateControllerRemove**](#instructiontemplatecontrollerremove) | **POST** /instructionTemplate/remove | 删除指令模板|
+|[**instructionTemplateControllerSaveOrUpdateDataBlockContentTemplate**](#instructiontemplatecontrollersaveorupdatedatablockcontenttemplate) | **POST** /instructionTemplate/saveOrUpdateDataBlockContentTemplate | 添加或更新数据块数据域模板|
+|[**instructionTemplateControllerSaveOrUpdateDataBlockTemplate**](#instructiontemplatecontrollersaveorupdatedatablocktemplate) | **POST** /instructionTemplate/saveOrUpdateDataBlockTemplate | 添加或更新数据块模板|
+|[**instructionTemplateControllerSaveOrUpdateInstructionBlockTemplate**](#instructiontemplatecontrollersaveorupdateinstructionblocktemplate) | **POST** /instructionTemplate/saveOrUpdateInstructionBlockTemplate | 添加或更新指令块模板|
+|[**instructionTemplateControllerSaveOrUpdateInstructionTemplate**](#instructiontemplatecontrollersaveorupdateinstructiontemplate) | **POST** /instructionTemplate/saveOrUpdateInstructionTemplate | 添加或更新指令模板|
 
 # **instructionTemplateControllerChangeOpenApiStatus**
-> CommonResponseObject instructionTemplateControllerChangeOpenApiStatus(changeTemplateOpenStatusDTO)
+> CommonResponseString instructionTemplateControllerChangeOpenApiStatus(changeTemplateOpenStatusDTO)
 
+修改指令模板的对外开放状态
 
 ### Example
 
@@ -50,7 +51,7 @@ const { status, data } = await apiInstance.instructionTemplateControllerChangeOp
 
 ### Return type
 
-**CommonResponseObject**
+**CommonResponseString**
 
 ### Authorization
 
@@ -70,8 +71,9 @@ No authorization required
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **instructionTemplateControllerGenerateCustomTemplateInstruction**
-> CommonResponseObject instructionTemplateControllerGenerateCustomTemplateInstruction(generateTempCustomInstructionDTO)
+> CommonResponseListString instructionTemplateControllerGenerateCustomTemplateInstruction(generateTempCustomInstructionDTO)
 
+根据自定义的指令模板参数生成指令列表
 
 ### Example
 
@@ -101,7 +103,7 @@ const { status, data } = await apiInstance.instructionTemplateControllerGenerate
 
 ### Return type
 
-**CommonResponseObject**
+**CommonResponseListString**
 
 ### Authorization
 
@@ -121,8 +123,9 @@ No authorization required
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **instructionTemplateControllerGenerateTemplateInstruction**
-> CommonResponseObject instructionTemplateControllerGenerateTemplateInstruction(generateTempInstructionDTO)
+> CommonResponseListString instructionTemplateControllerGenerateTemplateInstruction(generateTempInstructionDTO)
 
+根据指令模板和参数生成指令列表
 
 ### Example
 
@@ -152,7 +155,7 @@ const { status, data } = await apiInstance.instructionTemplateControllerGenerate
 
 ### Return type
 
-**CommonResponseObject**
+**CommonResponseListString**
 
 ### Authorization
 
@@ -174,6 +177,7 @@ No authorization required
 # **instructionTemplateControllerGetAssignList**
 > CommonResponseListEfInsTempVo instructionTemplateControllerGetAssignList(queryEfTemplateDetailDto)
 
+根据条件查询对外开放的指令模板列表，用于外部系统调用
 
 ### Example
 
@@ -223,8 +227,9 @@ No authorization required
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **instructionTemplateControllerGetDataBlockContentTemplateDetails**
-> CommonResponseObject instructionTemplateControllerGetDataBlockContentTemplateDetails(querySatelliteDTO)
+> CommonResponseListBDataBlockType instructionTemplateControllerGetDataBlockContentTemplateDetails(querySatelliteDTO)
 
+根据卫星ID查询数据块数据域模板列表，包含数据域详情
 
 ### Example
 
@@ -254,7 +259,7 @@ const { status, data } = await apiInstance.instructionTemplateControllerGetDataB
 
 ### Return type
 
-**CommonResponseObject**
+**CommonResponseListBDataBlockType**
 
 ### Authorization
 
@@ -274,8 +279,9 @@ No authorization required
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **instructionTemplateControllerGetDataBlockTemplateDetails**
-> CommonResponseObject instructionTemplateControllerGetDataBlockTemplateDetails(querySatelliteDTO)
+> CommonResponseListBBlockCategory instructionTemplateControllerGetDataBlockTemplateDetails(querySatelliteDTO)
 
+根据卫星ID查询数据块模板列表，包含数据块类型详情
 
 ### Example
 
@@ -305,7 +311,7 @@ const { status, data } = await apiInstance.instructionTemplateControllerGetDataB
 
 ### Return type
 
-**CommonResponseObject**
+**CommonResponseListBBlockCategory**
 
 ### Authorization
 
@@ -325,8 +331,9 @@ No authorization required
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **instructionTemplateControllerGetInstructionBlockTemplateDetails**
-> CommonResponseObject instructionTemplateControllerGetInstructionBlockTemplateDetails(querySatelliteDTO)
+> CommonResponseListBBlockCategory instructionTemplateControllerGetInstructionBlockTemplateDetails(querySatelliteDTO)
 
+根据卫星ID查询指令块模板列表，包含指令块详情
 
 ### Example
 
@@ -356,7 +363,7 @@ const { status, data } = await apiInstance.instructionTemplateControllerGetInstr
 
 ### Return type
 
-**CommonResponseObject**
+**CommonResponseListBBlockCategory**
 
 ### Authorization
 
@@ -376,8 +383,9 @@ No authorization required
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **instructionTemplateControllerGetInstructionTemplateDetails**
-> CommonResponseObject instructionTemplateControllerGetInstructionTemplateDetails(queryTemplateDetailDTO)
+> CommonResponseListBInstructionTemplate instructionTemplateControllerGetInstructionTemplateDetails(queryTemplateDetailDTO)
 
+根据卫星ID查询指令模板列表，包含指令模板块类详情、数据块类型详情等完整信息
 
 ### Example
 
@@ -407,7 +415,7 @@ const { status, data } = await apiInstance.instructionTemplateControllerGetInstr
 
 ### Return type
 
-**CommonResponseObject**
+**CommonResponseListBInstructionTemplate**
 
 ### Authorization
 
@@ -427,8 +435,9 @@ No authorization required
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **instructionTemplateControllerRemove**
-> CommonResponseObject instructionTemplateControllerRemove(removeTemplateDTO)
+> CommonResponseString instructionTemplateControllerRemove(removeTemplateDTO)
 
+删除指定类型的指令模板，支持删除指令模板、指令块模板、数据块模板、数据块数据域模板
 
 ### Example
 
@@ -458,7 +467,7 @@ const { status, data } = await apiInstance.instructionTemplateControllerRemove(
 
 ### Return type
 
-**CommonResponseObject**
+**CommonResponseString**
 
 ### Authorization
 
@@ -478,8 +487,9 @@ No authorization required
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **instructionTemplateControllerSaveOrUpdateDataBlockContentTemplate**
-> CommonResponseObject instructionTemplateControllerSaveOrUpdateDataBlockContentTemplate(saveDataBlockCategoryDTO)
+> CommonResponseString instructionTemplateControllerSaveOrUpdateDataBlockContentTemplate(saveDataBlockTypeDTO)
 
+保存或更新数据块数据域模板，如果模板ID存在则更新，否则创建新模板
 
 ### Example
 
@@ -487,16 +497,16 @@ No authorization required
 import {
     InstructionTemplateControllerApi,
     Configuration,
-    SaveDataBlockCategoryDTO
+    SaveDataBlockTypeDTO
 } from './api';
 
 const configuration = new Configuration();
 const apiInstance = new InstructionTemplateControllerApi(configuration);
 
-let saveDataBlockCategoryDTO: SaveDataBlockCategoryDTO; //
+let saveDataBlockTypeDTO: SaveDataBlockTypeDTO; //
 
 const { status, data } = await apiInstance.instructionTemplateControllerSaveOrUpdateDataBlockContentTemplate(
-    saveDataBlockCategoryDTO
+    saveDataBlockTypeDTO
 );
 ```
 
@@ -504,12 +514,12 @@ const { status, data } = await apiInstance.instructionTemplateControllerSaveOrUp
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
-| **saveDataBlockCategoryDTO** | **SaveDataBlockCategoryDTO**|  | |
+| **saveDataBlockTypeDTO** | **SaveDataBlockTypeDTO**|  | |
 
 
 ### Return type
 
-**CommonResponseObject**
+**CommonResponseString**
 
 ### Authorization
 
@@ -528,9 +538,10 @@ No authorization required
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
-# **instructionTemplateControllerSaveOrUpdateDataBlockContentTemplate_0**
-> CommonResponseObject instructionTemplateControllerSaveOrUpdateDataBlockContentTemplate_0(saveDataBlockTypeDTO)
+# **instructionTemplateControllerSaveOrUpdateDataBlockTemplate**
+> CommonResponseString instructionTemplateControllerSaveOrUpdateDataBlockTemplate(saveDataBlockCategoryDTO)
 
+保存或更新数据块模板，如果模板ID存在则更新，否则创建新模板
 
 ### Example
 
@@ -538,16 +549,16 @@ No authorization required
 import {
     InstructionTemplateControllerApi,
     Configuration,
-    SaveDataBlockTypeDTO
+    SaveDataBlockCategoryDTO
 } from './api';
 
 const configuration = new Configuration();
 const apiInstance = new InstructionTemplateControllerApi(configuration);
 
-let saveDataBlockTypeDTO: SaveDataBlockTypeDTO; //
+let saveDataBlockCategoryDTO: SaveDataBlockCategoryDTO; //
 
-const { status, data } = await apiInstance.instructionTemplateControllerSaveOrUpdateDataBlockContentTemplate_0(
-    saveDataBlockTypeDTO
+const { status, data } = await apiInstance.instructionTemplateControllerSaveOrUpdateDataBlockTemplate(
+    saveDataBlockCategoryDTO
 );
 ```
 
@@ -555,12 +566,12 @@ const { status, data } = await apiInstance.instructionTemplateControllerSaveOrUp
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
-| **saveDataBlockTypeDTO** | **SaveDataBlockTypeDTO**|  | |
+| **saveDataBlockCategoryDTO** | **SaveDataBlockCategoryDTO**|  | |
 
 
 ### Return type
 
-**CommonResponseObject**
+**CommonResponseString**
 
 ### Authorization
 
@@ -580,8 +591,9 @@ No authorization required
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **instructionTemplateControllerSaveOrUpdateInstructionBlockTemplate**
-> CommonResponseObject instructionTemplateControllerSaveOrUpdateInstructionBlockTemplate(saveInstructionBlockCategoryDTO)
+> CommonResponseString instructionTemplateControllerSaveOrUpdateInstructionBlockTemplate(saveInstructionBlockCategoryDTO)
 
+保存或更新指令块模板，如果模板ID存在则更新，否则创建新模板
 
 ### Example
 
@@ -611,7 +623,7 @@ const { status, data } = await apiInstance.instructionTemplateControllerSaveOrUp
 
 ### Return type
 
-**CommonResponseObject**
+**CommonResponseString**
 
 ### Authorization
 
@@ -631,8 +643,9 @@ No authorization required
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **instructionTemplateControllerSaveOrUpdateInstructionTemplate**
-> CommonResponseObject instructionTemplateControllerSaveOrUpdateInstructionTemplate(saveInstructionTemplateDTO)
+> CommonResponseString instructionTemplateControllerSaveOrUpdateInstructionTemplate(saveInstructionTemplateDTO)
 
+保存或更新指令模板，如果模板ID存在则更新，否则创建新模板
 
 ### Example
 
@@ -662,7 +675,7 @@ const { status, data } = await apiInstance.instructionTemplateControllerSaveOrUp
 
 ### Return type
 
-**CommonResponseObject**
+**CommonResponseString**
 
 ### Authorization
 

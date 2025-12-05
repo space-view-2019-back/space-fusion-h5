@@ -29,7 +29,8 @@ import type { CommonResponseListSTelemetryPlanInstructionLog } from '../models';
 export const InstructionLogControllerApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
         /**
-         * 
+         * 根据卫星ID和时间范围查询指令日志（指令日志中包含指令信息）
+         * @summary 查询指令日志
          * @param {string} satelliteId 
          * @param {string} startTime 
          * @param {string} endTime 
@@ -92,7 +93,8 @@ export const InstructionLogControllerApiFp = function(configuration?: Configurat
     const localVarAxiosParamCreator = InstructionLogControllerApiAxiosParamCreator(configuration)
     return {
         /**
-         * 
+         * 根据卫星ID和时间范围查询指令日志（指令日志中包含指令信息）
+         * @summary 查询指令日志
          * @param {string} satelliteId 
          * @param {string} startTime 
          * @param {string} endTime 
@@ -115,7 +117,8 @@ export const InstructionLogControllerApiFactory = function (configuration?: Conf
     const localVarFp = InstructionLogControllerApiFp(configuration)
     return {
         /**
-         * 
+         * 根据卫星ID和时间范围查询指令日志（指令日志中包含指令信息）
+         * @summary 查询指令日志
          * @param {string} satelliteId 
          * @param {string} startTime 
          * @param {string} endTime 
@@ -133,7 +136,8 @@ export const InstructionLogControllerApiFactory = function (configuration?: Conf
  */
 export interface InstructionLogControllerApiInterface {
     /**
-     * 
+     * 根据卫星ID和时间范围查询指令日志（指令日志中包含指令信息）
+     * @summary 查询指令日志
      * @param {string} satelliteId 
      * @param {string} startTime 
      * @param {string} endTime 
@@ -149,7 +153,8 @@ export interface InstructionLogControllerApiInterface {
  */
 export class InstructionLogControllerApi extends BaseAPI implements InstructionLogControllerApiInterface {
     /**
-     * 
+     * 根据卫星ID和时间范围查询指令日志（指令日志中包含指令信息）
+     * @summary 查询指令日志
      * @param {string} satelliteId 
      * @param {string} startTime 
      * @param {string} endTime 

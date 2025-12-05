@@ -25,11 +25,11 @@ export interface EfInsTempVo {
 }
 
 export const EfInsTempVoTypeEnum = {
-    _1: '1',
-    _2: '2',
-    _3: '3',
-    _4: '4',
-    _5: '5'
+    DATA_TRANS: '1',
+    IMAGE: '2',
+    OTHER: '3',
+    LOAD_TASK: '4',
+    LOAD_WORK: '5'
 } as const;
 
 export type EfInsTempVoTypeEnum = typeof EfInsTempVoTypeEnum[keyof typeof EfInsTempVoTypeEnum];

@@ -24,10 +24,10 @@ export interface InsertInstructionVo {
 }
 
 export const InsertInstructionVoSendTypeEnum = {
-    _1: '1',
-    _3: '3',
-    _5: '5',
-    _6: '6'
+    AUTO: '1',
+    UN_SEND: '3',
+    BLIND_SEND: '5',
+    UPLOAD_SEND: '6'
 } as const;
 
 export type InsertInstructionVoSendTypeEnum = typeof InsertInstructionVoSendTypeEnum[keyof typeof InsertInstructionVoSendTypeEnum];

@@ -4,17 +4,18 @@ All URIs are relative to *http://10.67.206.150:32101/sat-instruction*
 
 |Method | HTTP request | Description|
 |------------- | ------------- | -------------|
-|[**instructionApplicationControllerAcceptResult**](#instructionapplicationcontrolleracceptresult) | **GET** /instructionApplication/acceptResult | |
-|[**instructionApplicationControllerListPage**](#instructionapplicationcontrollerlistpage) | **POST** /instructionApplication/listPage | |
-|[**instructionApplicationControllerReject**](#instructionapplicationcontrollerreject) | **POST** /instructionApplication/reject | |
+|[**instructionApplicationControllerAcceptResult**](#instructionapplicationcontrolleracceptresult) | **GET** /instructionApplication/acceptResult | 获取指令申请审批结果|
+|[**instructionApplicationControllerListPage**](#instructionapplicationcontrollerlistpage) | **POST** /instructionApplication/listPage | 分页查询指令申请|
+|[**instructionApplicationControllerReject**](#instructionapplicationcontrollerreject) | **POST** /instructionApplication/reject | 拒绝指令申请|
 |[**instructionApplicationControllerSendAcceptResult**](#instructionapplicationcontrollersendacceptresult) | **GET** /instructionApplication/sendAcceptResult | |
 |[**instructionApplicationControllerSendResult**](#instructionapplicationcontrollersendresult) | **GET** /instructionApplication/sendResult | |
-|[**instructionApplicationControllerSubmit**](#instructionapplicationcontrollersubmit) | **POST** /instructionApplication/submit | |
-|[**instructionApplicationControllerUnHandleCount**](#instructionapplicationcontrollerunhandlecount) | **GET** /instructionApplication/unHandleCount | |
+|[**instructionApplicationControllerSubmit**](#instructionapplicationcontrollersubmit) | **POST** /instructionApplication/submit | 提交指令上注申请|
+|[**instructionApplicationControllerUnHandleCount**](#instructionapplicationcontrollerunhandlecount) | **GET** /instructionApplication/unHandleCount | 获取待处理申请数量|
 
 # **instructionApplicationControllerAcceptResult**
 > CommonResponseAppAcceptResultVo instructionApplicationControllerAcceptResult()
 
+根据申请ID获取指令上注申请的审批结果
 
 ### Example
 
@@ -68,6 +69,7 @@ No authorization required
 # **instructionApplicationControllerListPage**
 > CommonResponsePageBInstructionApplication instructionApplicationControllerListPage(queryInsAppDto)
 
+分页查询指令上注申请列表
 
 ### Example
 
@@ -119,6 +121,7 @@ No authorization required
 # **instructionApplicationControllerReject**
 > CommonResponseObject instructionApplicationControllerReject(insAppRejectDto)
 
+拒绝指令上注申请，并清除相关指令
 
 ### Example
 
@@ -273,6 +276,7 @@ No authorization required
 # **instructionApplicationControllerSubmit**
 > CommonResponseAppSendResultVo instructionApplicationControllerSubmit(sendEfTemplateRequestDto)
 
+提交指令上注申请，支持通过指令模板生成指令并提交申请
 
 ### Example
 
@@ -324,6 +328,7 @@ No authorization required
 # **instructionApplicationControllerUnHandleCount**
 > CommonResponseLong instructionApplicationControllerUnHandleCount()
 
+查询未处理的指令上注申请数量
 
 ### Example
 

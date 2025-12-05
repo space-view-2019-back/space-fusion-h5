@@ -4,12 +4,13 @@ All URIs are relative to *http://10.67.206.150:32101/sat-instruction*
 
 |Method | HTTP request | Description|
 |------------- | ------------- | -------------|
-|[**instructionRuleControllerCheck**](#instructionrulecontrollercheck) | **POST** /insRule/check | |
-|[**instructionRuleControllerPrintRuleInfo**](#instructionrulecontrollerprintruleinfo) | **POST** /insRule/printRuleInfo | |
+|[**instructionRuleControllerCheck**](#instructionrulecontrollercheck) | **POST** /insRule/check | 规则校验|
+|[**instructionRuleControllerPrintRuleInfo**](#instructionrulecontrollerprintruleinfo) | **POST** /insRule/printRuleInfo | 打印规则信息|
 
 # **instructionRuleControllerCheck**
 > CommonResponseObject instructionRuleControllerCheck()
 
+对指定卫星的指令规则进行校验，包括通用前判、通用后判等
 
 ### Example
 
@@ -60,6 +61,7 @@ No authorization required
 # **instructionRuleControllerPrintRuleInfo**
 > CommonResponseString instructionRuleControllerPrintRuleInfo()
 
+根据卫星ID打印所有指令规则信息，用于调试和查看
 
 ### Example
 

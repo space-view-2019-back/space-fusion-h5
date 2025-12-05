@@ -10,7 +10,10 @@ export default {
    * @param satelliteId 卫星id
    * @param templateType 任务指令模板类型
    */
-  getInstructionTemplateDetails(satelliteId: string, templateType: string | number | null | undefined) {
+  getInstructionTemplateDetails(
+    satelliteId: string,
+    templateType: string | number | null | undefined
+  ) {
     return axios.postJson(
       `${SERVICE_PREFIX}/instructionTemplate/getInstructionTemplateDetails`,
       {

@@ -40,10 +40,11 @@ export function useInstructionManage() {
         case 1: // Instruction Template
           res = await instructionTemplateModel.getInstructionTemplateDetails(
             satelliteId,
-            taskType 
+            taskType
           ) // Default taskType to 1 if null? Old code passes form.templateType.
           break
-        case 2: // Instruction Block Template
+        case 2: {
+          // Instruction Block Template
           const _data =
             await instructionTemplateApi.instructionTemplateControllerGetInstructionBlockTemplateDetails(
               {
@@ -57,6 +58,7 @@ export function useInstructionManage() {
           //     satelliteId
           //   )
           break
+        }
         case 3: // Data Block Template
           res =
             await instructionTemplateModel.getDataBlockTemplateDetails(

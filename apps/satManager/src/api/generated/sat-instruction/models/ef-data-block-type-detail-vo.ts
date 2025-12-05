@@ -24,12 +24,12 @@ export interface EfDataBlockTypeDetailVo {
 }
 
 export const EfDataBlockTypeDetailVoValueTypeEnum = {
-    _1: '1',
-    _2: '2',
-    _3: '3',
-    _4: '4',
-    _5: '5',
-    _6: '6'
+    FIXED: '1',
+    SELECT: '2',
+    CUSTOM_INPUT: '3',
+    DATA_BLOCK: '4',
+    ANGLE_CONVERT: '5',
+    INSTRUCTION: '6'
 } as const;
 
 export type EfDataBlockTypeDetailVoValueTypeEnum = typeof EfDataBlockTypeDetailVoValueTypeEnum[keyof typeof EfDataBlockTypeDetailVoValueTypeEnum];
