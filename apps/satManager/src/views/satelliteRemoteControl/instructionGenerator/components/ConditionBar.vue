@@ -7,6 +7,7 @@
           placeholder="请选择任务模板"
           size="small"
           style="width: 300px"
+          clearable
           @change="handleTemplateChange"
         >
           <SelectOption
@@ -71,7 +72,17 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, toRefs, watch } from 'vue'
+import { useInstructionGeneratorStore } from '@satManager/store/modules/instructionGenerator'
+
+import {
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  reactive,
+  ref,
+  toRefs,
+  watch,
+} from 'vue'
 
 import { ElMessage } from 'element-plus'
 
@@ -88,15 +99,51 @@ import { useInstructionGenerator } from '../hooks/useInstructionGenerator'
 
 const emit = defineEmits(['generate'])
 
-const { state, getInstructionTemplates, setTemplateDetail } =
-  useInstructionGenerator()
-const { condition, instructionTemplates, satellite } = toRefs(state)
+const { getInstructionTemplates, setTemplateDetail } = useInstructionGenerator()
+const instructionGeneratorStore = useInstructionGeneratorStore()
+const { condition, instructionTemplates, satellite } = toRefs(
+  instructionGeneratorStore
+)
+
+// 添加调试日志，检查 store 对象
+console.log('ConditionBar - initialized at:', new Date().toISOString())
+console.log(
+  'ConditionBar - instructionGeneratorStore:',
+  instructionGeneratorStore
+)
+console.log(
+  'ConditionBar - instructionGeneratorStore.templateDetail:',
+  instructionGeneratorStore.templateDetail
+)
+
+// 监听 instructionTemplates 的变化
+watch(
+  instructionTemplates,
+  (newVal) => {
+    console.log(
+      'ConditionBar - instructionTemplates changed at:',
+      new Date().toISOString()
+    )
+    console.log('ConditionBar - instructionTemplates:', newVal)
+  },
+  { immediate: true, deep: true }
+)
 
 const handleTemplateChange = (val: any) => {
+  console.log('handleTemplateChange called at:', new Date().toISOString())
+  console.log('instructionTemplates.value:', instructionTemplates.value)
+
   const template = instructionTemplates.value.find(
     (item: any) => item.id === val
   )
-  setTemplateDetail(template)
+
+  console.log('template', template)
+  console.log('val', val)
+
+  // 使用 nextTick 确保 DOM 更新完成
+  nextTick(() => {
+    setTemplateDetail(template)
+  })
 }
 
 const handleGenerateClick = () => {
@@ -138,6 +185,14 @@ watch(
     getInstructionTemplates()
   }
 )
+
+onBeforeUnmount(() => {
+  // 清空选择器中的值
+  condition.value.templateId = ''
+  condition.value.startTime = ''
+  condition.value.endTime = ''
+  condition.value.timeDuration = null
+})
 </script>
 
 <style scoped lang="scss">

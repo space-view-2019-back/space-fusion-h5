@@ -1,31 +1,13 @@
 import { useAppStore } from '@common/store'
+import { useInstructionGeneratorStore } from '@satManager/store/modules/instructionGenerator'
 
-import { computed, reactive, ref } from 'vue'
+import { nextTick, ref } from 'vue'
 
 import InstructionTemplateModel from '@/api/sat-instruction/InstructionTemplateModel'
 import { instructionTemplateApi } from '@/utils/generatedRequest'
 
 const appStore = useAppStore()
-
-// Shared state
-const state = reactive({
-  satellite: computed(() => appStore.satellite),
-  condition: {
-    templateId: '' as string | number | null,
-    timeType: 1, // 1-duration, 2-end time
-    timeDuration: null as number | null,
-    startTime: '',
-    endTime: '',
-    applicationId: null,
-  },
-  instructionTemplates: [] as any[],
-  templateDetail: null as any,
-  isCheck: false,
-  checkDataId: null as string | null,
-  templateInstruction: '' as string, // The generated result
-  idMap: {} as Record<string, any>,
-  isReject: true, // From old store, seems to track if it can be rejected/added // 是否可以拒绝/添加
-})
+const instructionGeneratorStore = useInstructionGeneratorStore()
 
 // Local enums helper to support logic ported from TemplateDisplay.vue
 const enums = {
@@ -47,15 +29,17 @@ export function useInstructionGenerator() {
   const loading = ref(false)
 
   const getInstructionTemplates = async () => {
-    if (!state.satellite?.id) return
+    if (!instructionGeneratorStore.satellite?.id) return
     loading.value = true
     try {
       const res = await InstructionTemplateModel.getInstructionTemplateDetails(
-        state.satellite.id,
+        instructionGeneratorStore.satellite.id,
         null
       )
       if (res.status) {
-        state.instructionTemplates = (res.info as any[]) || []
+        instructionGeneratorStore.setInstructionTemplates(
+          (res.info as any[]) || []
+        )
       }
     } catch (error) {
       console.error('Failed to load instruction templates', error)
@@ -65,34 +49,35 @@ export function useInstructionGenerator() {
   }
 
   const setTemplateDetail = (detail: any) => {
-    state.templateDetail = detail
+    console.log('Hook setTemplateDetail called with:', detail)
+    instructionGeneratorStore.setTemplateDetail(detail)
   }
 
   const setIsCheck = (isCheck: boolean) => {
-    if (!isCheck) {
-      state.checkDataId = null
-      state.isReject = true
-      state.idMap = {}
-    }
-    state.isCheck = isCheck
+    instructionGeneratorStore.setIsCheck(isCheck)
   }
 
   const setCheckDataId = (dataId: string | null) => {
-    state.checkDataId = dataId
+    instructionGeneratorStore.setCheckDataId(dataId)
   }
 
   const setIsReject = (isReject: boolean) => {
-    state.isReject = isReject
+    instructionGeneratorStore.setIsReject(isReject)
   }
 
   const generateInstruction = async (userOptions: any) => {
-    if (!state.satellite?.id) return
+    if (!instructionGeneratorStore.satellite?.id) return
 
-    state.templateInstruction = '指令生成中...'
+    instructionGeneratorStore.setTemplateInstruction('指令生成中...')
 
     /* 生成指令前校验内容 */
-    if (!state.condition.startTime || !state.condition.endTime) {
-      state.templateInstruction = '选项校验不通过: 任务时间为空！'
+    if (
+      !instructionGeneratorStore.condition.startTime ||
+      !instructionGeneratorStore.condition.endTime
+    ) {
+      instructionGeneratorStore.setTemplateInstruction(
+        '选项校验不通过: 任务时间为空！'
+      )
       return
     }
 
@@ -100,12 +85,12 @@ export function useInstructionGenerator() {
       const { data: res } =
         await instructionTemplateApi.instructionTemplateControllerGenerateCustomTemplateInstruction(
           {
-            satelliteId: state.satellite.id,
-            instructionTemplate: state.templateDetail,
-            startTime: state.condition.startTime,
-            endTime: state.condition.endTime,
+            satelliteId: instructionGeneratorStore.satellite.id,
+            instructionTemplate: instructionGeneratorStore.templateDetail,
+            startTime: instructionGeneratorStore.condition.startTime,
+            endTime: instructionGeneratorStore.condition.endTime,
             idSelectedOptionMap: userOptions,
-            applicationId: state.checkDataId || '',
+            applicationId: instructionGeneratorStore.checkDataId || '',
           }
         )
 
@@ -116,10 +101,11 @@ export function useInstructionGenerator() {
         const infoList = (res.info as any[]) || []
 
         infoList.forEach((templateInstruction: string, index: number) => {
-          const blockCategory = state.templateDetail.blockCategoryList[index]
-          const blockName = `${getBlockCategoryLabel(blockCategory.type)}_${
+          let blockCategory =
+            instructionGeneratorStore.templateDetail.blockCategoryList[index]
+          let blockName = `${getBlockCategoryLabel(blockCategory.type)}_${
             blockCategory.name
-          } ${state.condition.startTime}`
+          } ${instructionGeneratorStore.condition.startTime}`
 
           if (templateInstruction.includes('@')) {
             // 多段指令内容
@@ -142,21 +128,23 @@ export function useInstructionGenerator() {
           }
         })
 
-        state.templateInstruction = instructionContent
-        state.idMap = idMap
+        instructionGeneratorStore.setTemplateInstruction(instructionContent)
+        instructionGeneratorStore.setIdMap(idMap)
 
         return res.info
       } else {
-        state.templateInstruction = '生成失败: ' + (res.msg || '未知错误')
+        instructionGeneratorStore.setTemplateInstruction(
+          '生成失败: ' + (res.msg || '未知错误')
+        )
       }
     } catch (error) {
-      state.templateInstruction = '生成失败'
+      instructionGeneratorStore.setTemplateInstruction('生成失败')
       console.error(error)
     }
   }
 
   return {
-    state,
+    state: instructionGeneratorStore,
     loading,
     getInstructionTemplates,
     setTemplateDetail,

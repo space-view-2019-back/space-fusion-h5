@@ -55,6 +55,15 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  // 清空 store 中的数据
+  InstructionGenerator.setTemplateDetail(null)
+  InstructionGenerator.setTemplateInstruction('')
+  InstructionGenerator.setIdMap({})
+  InstructionGenerator.setIsCheck(false)
+  InstructionGenerator.setCheckDataId(null)
+  InstructionGenerator.setIsReject(true)
+
+
   appStore.setConstellationPageHeaderVisible(false)
 })
 </script>
