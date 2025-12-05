@@ -111,7 +111,7 @@ const handleSearch = () => {
   }
 
   .select-status {
-    width: 160px !important;
+    width: 180px !important;
   }
 }
 </style>

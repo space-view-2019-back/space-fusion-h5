@@ -19,6 +19,7 @@
         @change-status="handleStatusChange"
         @delete="handleDelete"
         @selection-change="handleSelectionChange"
+        @copy="handleCopy"
       />
     </div>
 
@@ -36,7 +37,11 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 
-import type { ProviderTcpDTO } from '@/api/generated/sat-information'
+import {
+  type ProviderTcpDTO,
+  ProviderTcpDTODataTypeEnum,
+  ProviderTcpDTOTypeEnum,
+} from '@/api/generated/sat-information'
 
 import Modal from './components/Modal.vue'
 import SearchBar from './components/SearchBar.vue'
@@ -90,9 +95,29 @@ const handleEdit = (row: any) => {
     providerId: row.providerId || '',
     host: row.host || '',
     port: row.port || 0,
-    type: row.type || '1',
+    type: row.type || ProviderTcpDTOTypeEnum.RECEIVE_TELEMETRY,
     server: row.server ?? false,
-    dataType: row.dataType || '1',
+    dataType: row.dataType || ProviderTcpDTODataTypeEnum.SOURCE,
+    dataHandle: row.dataHandle || '',
+    tcpConfigs:
+      row.tcpConfigs?.map((config: any) => ({
+        satelliteId: config.satelliteId || '',
+        satelliteCode: config.satelliteCode || '',
+      })) || [],
+  }
+  dialogVisible.value = true
+}
+
+const handleCopy = (row: any) => {
+  dialogTitle.value = '新增TCP配置'
+  // 复制数据，移除 id
+  currentData.value = {
+    providerId: row.providerId || '',
+    host: row.host || '',
+    port: row.port || 0,
+    type: row.type || ProviderTcpDTOTypeEnum.RECEIVE_TELEMETRY,
+    server: row.server ?? false,
+    dataType: row.dataType || ProviderTcpDTODataTypeEnum.SOURCE,
     dataHandle: row.dataHandle || '',
     tcpConfigs:
       row.tcpConfigs?.map((config: any) => ({
