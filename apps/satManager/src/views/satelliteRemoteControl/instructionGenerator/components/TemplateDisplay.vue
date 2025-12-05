@@ -62,10 +62,7 @@
             >
               <vxe-column type="seq" title="序号" width="60" />
 
-              <vxe-column
-                title="星时偏移基准"
-                min-width="140"
-              >
+              <vxe-column title="星时偏移基准" min-width="140">
                 <template #default="{ row }">
                   <Select
                     v-model="row.offsetTimeType"
@@ -112,11 +109,7 @@
                 show-overflow
               />
 
-              <vxe-column
-                field="content"
-                title="内容"
-                min-width="280"
-              >
+              <vxe-column field="content" title="内容" min-width="280">
                 <template #default="{ row }">
                   <!-- Fixed Value -->
                   <div
@@ -336,11 +329,7 @@
                     show-overflow
                   />
 
-                  <vxe-column
-                    field="content"
-                    title="内容"
-                    min-width="300"
-                  >
+                  <vxe-column field="content" title="内容" min-width="300">
                     <template #default="{ row }">
                       <!-- Fixed / Instruction -->
                       <span
@@ -511,7 +500,19 @@
 import { ArrowDown, Edit } from '@element-plus/icons-vue'
 import { cloneDeep } from 'lodash-es'
 
-import { computed, nextTick, reactive, ref, toRefs, watch } from 'vue'
+import { useInstructionGeneratorStore } from '@satManager/store/modules/instructionGenerator'
+
+import {
+  computed,
+  nextTick,
+  onMounted,
+  onUnmounted,
+  reactive,
+  ref,
+  toRefs,
+  watch,
+  watchEffect,
+} from 'vue'
 
 import {
   ElCollapse,
@@ -528,10 +529,90 @@ import { Button, Select, SelectOption } from '@monorepo/ui'
 
 import { useInstructionGenerator } from '../hooks/useInstructionGenerator'
 
-const { state, generateInstruction } = useInstructionGenerator()
-const { templateDetail } = toRefs(state)
+const { generateInstruction } = useInstructionGenerator()
+const instructionGeneratorStore = useInstructionGeneratorStore()
+const { templateDetail } = toRefs(instructionGeneratorStore)
+
+// 添加调试日志，检查 store 对象
+console.log('TemplateDisplay - initialized at:', new Date().toISOString())
+console.log('TemplateDisplay - instructionGeneratorStore:', instructionGeneratorStore)
+console.log(
+  'TemplateDisplay - instructionGeneratorStore.templateDetail:',
+  instructionGeneratorStore.templateDetail
+)
 
 const activeItems = ref<string[]>([])
+
+// 添加调试日志，检查 templateDetail 的值
+watch(
+  templateDetail,
+  (newVal) => {
+    console.log(
+      'TemplateDisplay - templateDetail changed at:',
+      new Date().toISOString()
+    )
+    console.log('TemplateDisplay - templateDetail changed:', newVal)
+    if (newVal && newVal.blockCategoryList) {
+      activeItems.value = newVal.blockCategoryList.map((e: any) => e.id)
+    }
+  },
+  { immediate: true, deep: true }
+)
+
+// 使用 watchEffect 来监听 templateDetail 的变化
+watchEffect(() => {
+  console.log(
+    'TemplateDisplay - watchEffect triggered at:',
+    new Date().toISOString()
+  )
+  console.log(
+    'TemplateDisplay - current instructionGeneratorStore.templateDetail:',
+    instructionGeneratorStore.templateDetail
+  )
+
+  if (instructionGeneratorStore.templateDetail && instructionGeneratorStore.templateDetail.blockCategoryList) {
+    activeItems.value = instructionGeneratorStore.templateDetail.blockCategoryList.map(
+      (e: any) => e.id
+    )
+    console.log('TemplateDisplay - activeItems set to:', activeItems.value)
+  }
+})
+
+// 在组件挂载后再次检查 templateDetail
+onMounted(() => {
+  console.log('TemplateDisplay - mounted at:', new Date().toISOString())
+  console.log(
+    'TemplateDisplay - instructionGeneratorStore.templateDetail on mounted:',
+    instructionGeneratorStore.templateDetail
+  )
+
+  // 如果 templateDetail 有值，但 activeItems 为空，手动设置 activeItems
+  if (
+    instructionGeneratorStore.templateDetail &&
+    instructionGeneratorStore.templateDetail.blockCategoryList &&
+    activeItems.value.length === 0
+  ) {
+    activeItems.value = instructionGeneratorStore.templateDetail.blockCategoryList.map(
+      (e: any) => e.id
+    )
+    console.log(
+      'TemplateDisplay - manually set activeItems:',
+      activeItems.value
+    )
+  }
+})
+
+// 添加一个定时器，定期检查 templateDetail 的值
+const checkInterval = setInterval(() => {
+  console.log('TemplateDisplay - periodic check at:', new Date().toISOString())
+  console.log('TemplateDisplay - current instructionGeneratorStore.templateDetail:', instructionGeneratorStore.templateDetail)
+}, 2000)
+
+// 在组件卸载时清除定时器
+onUnmounted(() => {
+  clearInterval(checkInterval)
+})
+
 const userOptions = reactive<Record<string, any>>({})
 
 // 表格引用
@@ -765,20 +846,6 @@ const generate = async () => {
     console.error('表单校验失败:', err)
   }
 }
-
-watch(
-  () => templateDetail.value,
-  (newVal) => {
-    if (newVal && newVal.blockCategoryList) {
-      activeItems.value = newVal.blockCategoryList.map((e: any) => e.id)
-      // Reset userOptions?
-      // Object.keys(userOptions).forEach(key => delete userOptions[key])
-      // Or keep them if id matches? Better to reset or carefully merge.
-      // For now, partial reset or keep is fine as long as IDs are unique per template load.
-    }
-  },
-  { immediate: true }
-)
 
 defineExpose({
   generate,
