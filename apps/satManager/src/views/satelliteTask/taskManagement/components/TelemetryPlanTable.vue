@@ -25,7 +25,7 @@
 
       <vxe-column field="code" title="任务代号" width="140" />
 
-      <vxe-column field="satellite.cnName" title="所属卫星" width="80" />
+      <vxe-column field="satelliteName" title="所属卫星" width="110" />
 
       <vxe-column title="任务圈号" width="80">
         <template #default="{ row }">
@@ -113,15 +113,7 @@
         </template>
       </vxe-column>
 
-      <vxe-column title="状态" min-width="100">
-        <template #default="{ row }">
-          <Tag :type="getStatusType(row.status)">
-            {{ getStatusText(row.status) }}
-          </Tag>
-        </template>
-      </vxe-column>
-
-      <vxe-column title="操作" width="180" fixed="right" align="center">
+      <vxe-column title="操作" width="210" fixed="right" align="center">
         <template #default="{ row }">
           <div class="flex items-center justify-center">
             <Button type="primary" link @click="showDetailDialog(row)">
@@ -129,6 +121,9 @@
             </Button>
             <Button type="primary" link @click="editTelemetryPlan(row)">
               管理
+            </Button>
+            <Button type="primary" link @click="showLogDialog(row)">
+              日志
             </Button>
             <Button type="danger" link @click="emit('delete', row)">
               删除
@@ -139,6 +134,7 @@
     </vxe-table>
   </div>
   <DetailDialog ref="detailDialog" />
+  <LogDetailDialog ref="logDetailDialog" @success="handleSuccess" />
 </template>
 
 <script setup lang="ts">
@@ -151,6 +147,7 @@ import { Button, Tag, Tooltip } from '@monorepo/ui'
 import objectUtil from '@/utils/objectUtil'
 
 import DetailDialog from './DetailDialog.vue'
+import LogDetailDialog from './LogDetailDialog.vue'
 import TableExpandBlock from './TableExpandBlock.vue'
 
 const props = defineProps<{
@@ -161,11 +158,11 @@ const props = defineProps<{
   currentPage?: number
 }>()
 
-const emit = defineEmits(['detail', 'edit', 'delete', 'page-change'])
+const emit = defineEmits(['detail', 'edit', 'delete', 'page-change', 'success'])
 
 const tableContainer = ref<HTMLElement | null>(null)
 const detailDialog = ref()
-
+const logDetailDialog = ref()
 const { height } = useElementSize(tableContainer)
 
 // 分页相关
@@ -221,6 +218,15 @@ const editTelemetryPlan = (row: any) => {
   console.log(row, 'row')
 
   emit('edit', row)
+}
+
+const logDialog = ref<any>(null)
+const showLogDialog = (row: any) => {
+  logDetailDialog.value.showDialog(row)
+}
+
+const handleSuccess = () => {
+  emit('success')
 }
 
 let timer: number | null = null
@@ -325,6 +331,10 @@ onBeforeUnmount(() => {
   flex-direction: column;
   width: 100%;
   height: calc(100% - 30px);
+
+  :deep(.vxe-cell) {
+    font-size: var(--text-12);
+  }
 
   .vxe-table {
     width: 100%;

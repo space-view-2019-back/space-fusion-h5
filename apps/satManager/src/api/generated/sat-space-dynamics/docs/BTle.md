@@ -14,8 +14,8 @@ Name | Type | Description | Notes
 **satelliteId** | **string** |  | [optional] [default to undefined]
 **valid** | **boolean** |  | [optional] [default to undefined]
 **source** | **string** |  | [optional] [default to undefined]
-**totalOrbitalPeriod** | **number** |  | [optional] [default to undefined]
 **orbitalPeriod** | **string** |  | [optional] [default to undefined]
+**totalOrbitalPeriod** | **number** |  | [optional] [default to undefined]
 
 ## Example
 
@@ -32,8 +32,8 @@ const instance: BTle = {
     satelliteId,
     valid,
     source,
-    totalOrbitalPeriod,
     orbitalPeriod,
+    totalOrbitalPeriod,
 };
 ```
 

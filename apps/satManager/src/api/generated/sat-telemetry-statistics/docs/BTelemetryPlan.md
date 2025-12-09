@@ -30,7 +30,7 @@ Name | Type | Description | Notes
 **dutyLog** | **string** |  | [optional] [default to undefined]
 **uploadFlag** | **boolean** |  | [optional] [default to undefined]
 **periodNum** | **number** |  | [optional] [default to undefined]
-**satellite** | [**BSatellite**](BSatellite.md) |  | [optional] [default to undefined]
+**satelliteName** | **string** |  | [optional] [default to undefined]
 **hasError** | **boolean** |  | [optional] [default to undefined]
 **caretakerUser** | [**UserBasicInfoVo**](UserBasicInfoVo.md) |  | [optional] [default to undefined]
 **caretakerUserName** | **string** |  | [optional] [default to undefined]
@@ -83,7 +83,7 @@ const instance: BTelemetryPlan = {
     dutyLog,
     uploadFlag,
     periodNum,
-    satellite,
+    satelliteName,
     hasError,
     caretakerUser,
     caretakerUserName,

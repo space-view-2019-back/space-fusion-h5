@@ -8,7 +8,7 @@ Name | Type | Description | Notes
 **targetName** | **string** |  | [optional] [default to undefined]
 **targetType** | **number** |  | [optional] [default to undefined]
 **targetId** | **string** |  | [optional] [default to undefined]
-**targetProvider** | [**BProvider**](BProvider.md) |  | [optional] [default to undefined]
+**targetProvider** | **string** |  | [optional] [default to undefined]
 **startTime** | **string** |  | [optional] [default to undefined]
 **endTime** | **string** |  | [optional] [default to undefined]
 **duration** | **number** |  | [optional] [default to undefined]

@@ -47,7 +47,8 @@ import type { SearchParamDTO } from '../models';
 export const ParamControllerApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
         /**
-         * 
+         * 获取授权范围参数
+         * @summary 获取授权范围参数
          * @param {QuerySatelliteDTO} querySatelliteDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -82,7 +83,8 @@ export const ParamControllerApiAxiosParamCreator = function (configuration?: Con
             };
         },
         /**
-         * 
+         * 获取当前卫星的报警参数
+         * @summary 获取当前卫星的报警参数
          * @param {QuerySatelliteDTO} querySatelliteDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -117,7 +119,8 @@ export const ParamControllerApiAxiosParamCreator = function (configuration?: Con
             };
         },
         /**
-         * 
+         * 获取用户参数分配信息
+         * @summary 获取用户参数分配信息
          * @param {QueryAuthParamDTO} queryAuthParamDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -152,7 +155,8 @@ export const ParamControllerApiAxiosParamCreator = function (configuration?: Con
             };
         },
         /**
-         * 
+         * 获取卫星参数统计信息
+         * @summary 获取卫星参数统计
          * @param {QueryAnySatelliteDTO} queryAnySatelliteDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -187,7 +191,8 @@ export const ParamControllerApiAxiosParamCreator = function (configuration?: Con
             };
         },
         /**
-         * 
+         * 获取参数包分组
+         * @summary 获取参数包分组
          * @param {QuerySatellitesDTO} querySatellitesDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -258,7 +263,8 @@ export const ParamControllerApiAxiosParamCreator = function (configuration?: Con
             };
         },
         /**
-         * 
+         * 根据条件检索参数
+         * @summary 参数检索
          * @param {SearchParamDTO} searchParamDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -302,7 +308,8 @@ export const ParamControllerApiFp = function(configuration?: Configuration) {
     const localVarAxiosParamCreator = ParamControllerApiAxiosParamCreator(configuration)
     return {
         /**
-         * 
+         * 获取授权范围参数
+         * @summary 获取授权范围参数
          * @param {QuerySatelliteDTO} querySatelliteDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -314,7 +321,8 @@ export const ParamControllerApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 获取当前卫星的报警参数
+         * @summary 获取当前卫星的报警参数
          * @param {QuerySatelliteDTO} querySatelliteDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -326,7 +334,8 @@ export const ParamControllerApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 获取用户参数分配信息
+         * @summary 获取用户参数分配信息
          * @param {QueryAuthParamDTO} queryAuthParamDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -338,7 +347,8 @@ export const ParamControllerApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 获取卫星参数统计信息
+         * @summary 获取卫星参数统计
          * @param {QueryAnySatelliteDTO} queryAnySatelliteDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -350,7 +360,8 @@ export const ParamControllerApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 获取参数包分组
+         * @summary 获取参数包分组
          * @param {QuerySatellitesDTO} querySatellitesDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -374,7 +385,8 @@ export const ParamControllerApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 根据条件检索参数
+         * @summary 参数检索
          * @param {SearchParamDTO} searchParamDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -395,7 +407,8 @@ export const ParamControllerApiFactory = function (configuration?: Configuration
     const localVarFp = ParamControllerApiFp(configuration)
     return {
         /**
-         * 
+         * 获取授权范围参数
+         * @summary 获取授权范围参数
          * @param {QuerySatelliteDTO} querySatelliteDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -404,7 +417,8 @@ export const ParamControllerApiFactory = function (configuration?: Configuration
             return localVarFp.paramControllerGetAuthRangeParam(querySatelliteDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 获取当前卫星的报警参数
+         * @summary 获取当前卫星的报警参数
          * @param {QuerySatelliteDTO} querySatelliteDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -413,7 +427,8 @@ export const ParamControllerApiFactory = function (configuration?: Configuration
             return localVarFp.paramControllerGetErrorParam(querySatelliteDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 获取用户参数分配信息
+         * @summary 获取用户参数分配信息
          * @param {QueryAuthParamDTO} queryAuthParamDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -422,7 +437,8 @@ export const ParamControllerApiFactory = function (configuration?: Configuration
             return localVarFp.paramControllerGetParamAssignInfo(queryAuthParamDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 获取卫星参数统计信息
+         * @summary 获取卫星参数统计
          * @param {QueryAnySatelliteDTO} queryAnySatelliteDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -431,7 +447,8 @@ export const ParamControllerApiFactory = function (configuration?: Configuration
             return localVarFp.paramControllerGetParamTotal(queryAnySatelliteDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 获取参数包分组
+         * @summary 获取参数包分组
          * @param {QuerySatellitesDTO} querySatellitesDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -449,7 +466,8 @@ export const ParamControllerApiFactory = function (configuration?: Configuration
             return localVarFp.paramControllerRefreshParamCache(data, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 根据条件检索参数
+         * @summary 参数检索
          * @param {SearchParamDTO} searchParamDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -465,7 +483,8 @@ export const ParamControllerApiFactory = function (configuration?: Configuration
  */
 export interface ParamControllerApiInterface {
     /**
-     * 
+     * 获取授权范围参数
+     * @summary 获取授权范围参数
      * @param {QuerySatelliteDTO} querySatelliteDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -473,7 +492,8 @@ export interface ParamControllerApiInterface {
     paramControllerGetAuthRangeParam(querySatelliteDTO: QuerySatelliteDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListVueBigSelectVO>;
 
     /**
-     * 
+     * 获取当前卫星的报警参数
+     * @summary 获取当前卫星的报警参数
      * @param {QuerySatelliteDTO} querySatelliteDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -481,7 +501,8 @@ export interface ParamControllerApiInterface {
     paramControllerGetErrorParam(querySatelliteDTO: QuerySatelliteDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListVueBigSelectVO>;
 
     /**
-     * 
+     * 获取用户参数分配信息
+     * @summary 获取用户参数分配信息
      * @param {QueryAuthParamDTO} queryAuthParamDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -489,7 +510,8 @@ export interface ParamControllerApiInterface {
     paramControllerGetParamAssignInfo(queryAuthParamDTO: QueryAuthParamDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListVueBigSelectVO>;
 
     /**
-     * 
+     * 获取卫星参数统计信息
+     * @summary 获取卫星参数统计
      * @param {QueryAnySatelliteDTO} queryAnySatelliteDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -497,7 +519,8 @@ export interface ParamControllerApiInterface {
     paramControllerGetParamTotal(queryAnySatelliteDTO: QueryAnySatelliteDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseParamTotalVo>;
 
     /**
-     * 
+     * 获取参数包分组
+     * @summary 获取参数包分组
      * @param {QuerySatellitesDTO} querySatellitesDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -513,7 +536,8 @@ export interface ParamControllerApiInterface {
     paramControllerRefreshParamCache(data: string, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
 
     /**
-     * 
+     * 根据条件检索参数
+     * @summary 参数检索
      * @param {SearchParamDTO} searchParamDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -527,7 +551,8 @@ export interface ParamControllerApiInterface {
  */
 export class ParamControllerApi extends BaseAPI implements ParamControllerApiInterface {
     /**
-     * 
+     * 获取授权范围参数
+     * @summary 获取授权范围参数
      * @param {QuerySatelliteDTO} querySatelliteDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -537,7 +562,8 @@ export class ParamControllerApi extends BaseAPI implements ParamControllerApiInt
     }
 
     /**
-     * 
+     * 获取当前卫星的报警参数
+     * @summary 获取当前卫星的报警参数
      * @param {QuerySatelliteDTO} querySatelliteDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -547,7 +573,8 @@ export class ParamControllerApi extends BaseAPI implements ParamControllerApiInt
     }
 
     /**
-     * 
+     * 获取用户参数分配信息
+     * @summary 获取用户参数分配信息
      * @param {QueryAuthParamDTO} queryAuthParamDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -557,7 +584,8 @@ export class ParamControllerApi extends BaseAPI implements ParamControllerApiInt
     }
 
     /**
-     * 
+     * 获取卫星参数统计信息
+     * @summary 获取卫星参数统计
      * @param {QueryAnySatelliteDTO} queryAnySatelliteDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -567,7 +595,8 @@ export class ParamControllerApi extends BaseAPI implements ParamControllerApiInt
     }
 
     /**
-     * 
+     * 获取参数包分组
+     * @summary 获取参数包分组
      * @param {QuerySatellitesDTO} querySatellitesDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -587,7 +616,8 @@ export class ParamControllerApi extends BaseAPI implements ParamControllerApiInt
     }
 
     /**
-     * 
+     * 根据条件检索参数
+     * @summary 参数检索
      * @param {SearchParamDTO} searchParamDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}

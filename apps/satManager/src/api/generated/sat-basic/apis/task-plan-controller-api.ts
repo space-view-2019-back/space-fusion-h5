@@ -105,7 +105,8 @@ export const TaskPlanControllerApiAxiosParamCreator = function (configuration?: 
             };
         },
         /**
-         * 
+         * 查询数传、测控、成像等任务列表，支持按时间、卫星、地面站等条件筛选
+         * @summary 查询任务列表
          * @param {QueryTelemetryPlanVO} queryTelemetryPlanVO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -208,7 +209,8 @@ export const TaskPlanControllerApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 查询数传、测控、成像等任务列表，支持按时间、卫星、地面站等条件筛选
+         * @summary 查询任务列表
          * @param {QueryTelemetryPlanVO} queryTelemetryPlanVO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -259,7 +261,8 @@ export const TaskPlanControllerApiFactory = function (configuration?: Configurat
             return localVarFp.taskPlanControllerCheckConflictBatch(batchCheckConflictPlanBO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 查询数传、测控、成像等任务列表，支持按时间、卫星、地面站等条件筛选
+         * @summary 查询任务列表
          * @param {QueryTelemetryPlanVO} queryTelemetryPlanVO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -300,7 +303,8 @@ export interface TaskPlanControllerApiInterface {
     taskPlanControllerCheckConflictBatch(batchCheckConflictPlanBO: BatchCheckConflictPlanBO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
 
     /**
-     * 
+     * 查询数传、测控、成像等任务列表，支持按时间、卫星、地面站等条件筛选
+     * @summary 查询任务列表
      * @param {QueryTelemetryPlanVO} queryTelemetryPlanVO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -342,7 +346,8 @@ export class TaskPlanControllerApi extends BaseAPI implements TaskPlanController
     }
 
     /**
-     * 
+     * 查询数传、测控、成像等任务列表，支持按时间、卫星、地面站等条件筛选
+     * @summary 查询任务列表
      * @param {QueryTelemetryPlanVO} queryTelemetryPlanVO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}

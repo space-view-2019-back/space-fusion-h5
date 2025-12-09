@@ -26,6 +26,8 @@ import type { CommonResponseObject } from '../models';
 // @ts-ignore
 import type { CommonResponsePageBDataTransmissionTask } from '../models';
 // @ts-ignore
+import type { CommonResponseString } from '../models';
+// @ts-ignore
 import type { DataTransmissionTaskEditVO } from '../models';
 // @ts-ignore
 import type { QueryDataTransDto } from '../models';
@@ -177,7 +179,8 @@ export const DataTransmissionTaskControllerApiAxiosParamCreator = function (conf
             };
         },
         /**
-         * 
+         * 批量保存多个数传任务，支持一次性创建或更新多个数传任务
+         * @summary 批量保存数传任务
          * @param {Array<DataTransmissionTaskEditVO>} dataTransmissionTaskEditVO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -212,7 +215,8 @@ export const DataTransmissionTaskControllerApiAxiosParamCreator = function (conf
             };
         },
         /**
-         * 
+         * 更新单个数传任务的信息，包括任务时间、关联的测控计划、指令模板等
+         * @summary 更新数传任务
          * @param {DataTransmissionTaskEditVO} dataTransmissionTaskEditVO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -304,7 +308,8 @@ export const DataTransmissionTaskControllerApiFp = function(configuration?: Conf
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 批量保存多个数传任务，支持一次性创建或更新多个数传任务
+         * @summary 批量保存数传任务
          * @param {Array<DataTransmissionTaskEditVO>} dataTransmissionTaskEditVO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -316,12 +321,13 @@ export const DataTransmissionTaskControllerApiFp = function(configuration?: Conf
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 更新单个数传任务的信息，包括任务时间、关联的测控计划、指令模板等
+         * @summary 更新数传任务
          * @param {DataTransmissionTaskEditVO} dataTransmissionTaskEditVO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async dataTransmissionTaskControllerUpdate(dataTransmissionTaskEditVO: DataTransmissionTaskEditVO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseObject>> {
+        async dataTransmissionTaskControllerUpdate(dataTransmissionTaskEditVO: DataTransmissionTaskEditVO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseString>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.dataTransmissionTaskControllerUpdate(dataTransmissionTaskEditVO, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DataTransmissionTaskControllerApi.dataTransmissionTaskControllerUpdate']?.[localVarOperationServerIndex]?.url;
@@ -373,7 +379,8 @@ export const DataTransmissionTaskControllerApiFactory = function (configuration?
             return localVarFp.dataTransmissionTaskControllerListPaging(dataTransmissionTaskEditVO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 批量保存多个数传任务，支持一次性创建或更新多个数传任务
+         * @summary 批量保存数传任务
          * @param {Array<DataTransmissionTaskEditVO>} dataTransmissionTaskEditVO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -382,12 +389,13 @@ export const DataTransmissionTaskControllerApiFactory = function (configuration?
             return localVarFp.dataTransmissionTaskControllerSaveBatch(dataTransmissionTaskEditVO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 更新单个数传任务的信息，包括任务时间、关联的测控计划、指令模板等
+         * @summary 更新数传任务
          * @param {DataTransmissionTaskEditVO} dataTransmissionTaskEditVO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        dataTransmissionTaskControllerUpdate(dataTransmissionTaskEditVO: DataTransmissionTaskEditVO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject> {
+        dataTransmissionTaskControllerUpdate(dataTransmissionTaskEditVO: DataTransmissionTaskEditVO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseString> {
             return localVarFp.dataTransmissionTaskControllerUpdate(dataTransmissionTaskEditVO, options).then((request) => request(axios, basePath));
         },
     };
@@ -430,7 +438,8 @@ export interface DataTransmissionTaskControllerApiInterface {
     dataTransmissionTaskControllerListPaging(dataTransmissionTaskEditVO: DataTransmissionTaskEditVO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
 
     /**
-     * 
+     * 批量保存多个数传任务，支持一次性创建或更新多个数传任务
+     * @summary 批量保存数传任务
      * @param {Array<DataTransmissionTaskEditVO>} dataTransmissionTaskEditVO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -438,12 +447,13 @@ export interface DataTransmissionTaskControllerApiInterface {
     dataTransmissionTaskControllerSaveBatch(dataTransmissionTaskEditVO: Array<DataTransmissionTaskEditVO>, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
 
     /**
-     * 
+     * 更新单个数传任务的信息，包括任务时间、关联的测控计划、指令模板等
+     * @summary 更新数传任务
      * @param {DataTransmissionTaskEditVO} dataTransmissionTaskEditVO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    dataTransmissionTaskControllerUpdate(dataTransmissionTaskEditVO: DataTransmissionTaskEditVO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
+    dataTransmissionTaskControllerUpdate(dataTransmissionTaskEditVO: DataTransmissionTaskEditVO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseString>;
 
 }
 
@@ -492,7 +502,8 @@ export class DataTransmissionTaskControllerApi extends BaseAPI implements DataTr
     }
 
     /**
-     * 
+     * 批量保存多个数传任务，支持一次性创建或更新多个数传任务
+     * @summary 批量保存数传任务
      * @param {Array<DataTransmissionTaskEditVO>} dataTransmissionTaskEditVO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -502,7 +513,8 @@ export class DataTransmissionTaskControllerApi extends BaseAPI implements DataTr
     }
 
     /**
-     * 
+     * 更新单个数传任务的信息，包括任务时间、关联的测控计划、指令模板等
+     * @summary 更新数传任务
      * @param {DataTransmissionTaskEditVO} dataTransmissionTaskEditVO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}

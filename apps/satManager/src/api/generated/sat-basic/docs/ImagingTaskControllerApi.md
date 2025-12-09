@@ -6,9 +6,9 @@ All URIs are relative to *http://10.67.206.150:32101/sat-basic*
 |------------- | ------------- | -------------|
 |[**imagingTaskControllerDelete**](#imagingtaskcontrollerdelete) | **POST** /imagingTask/delete | |
 |[**imagingTaskControllerListPaging**](#imagingtaskcontrollerlistpaging) | **POST** /imagingTask/listPaging | |
-|[**imagingTaskControllerSaveBatch**](#imagingtaskcontrollersavebatch) | **POST** /imagingTask/saveBatch | |
+|[**imagingTaskControllerSaveBatch**](#imagingtaskcontrollersavebatch) | **POST** /imagingTask/saveBatch | 批量保存成像任务|
 |[**imagingTaskControllerShowDetail**](#imagingtaskcontrollershowdetail) | **POST** /imagingTask/showDetail | |
-|[**imagingTaskControllerUpdate**](#imagingtaskcontrollerupdate) | **POST** /imagingTask/update | |
+|[**imagingTaskControllerUpdate**](#imagingtaskcontrollerupdate) | **POST** /imagingTask/update | 更新成像任务|
 
 # **imagingTaskControllerDelete**
 > CommonResponseObject imagingTaskControllerDelete()
@@ -114,6 +114,7 @@ No authorization required
 # **imagingTaskControllerSaveBatch**
 > CommonResponseObject imagingTaskControllerSaveBatch(imagingTaskEditVO)
 
+批量保存多个成像任务，支持一次性创建或更新多个成像任务
 
 ### Example
 
@@ -214,6 +215,7 @@ No authorization required
 # **imagingTaskControllerUpdate**
 > CommonResponseObject imagingTaskControllerUpdate(imagingTaskEditVO)
 
+更新单个成像任务的信息，包括任务时间、关联的测控计划、指令模板等
 
 ### Example
 

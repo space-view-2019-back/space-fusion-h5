@@ -4,18 +4,19 @@ All URIs are relative to *http://10.67.206.150:32101/sat-basic*
 
 |Method | HTTP request | Description|
 |------------- | ------------- | -------------|
-|[**satelliteControllerGetInstructionVirtualChannel**](#satellitecontrollergetinstructionvirtualchannel) | **POST** /satellite/getInstructionVirtualChannel | |
-|[**satelliteControllerList**](#satellitecontrollerlist) | **POST** /satellite/list | |
-|[**satelliteControllerLockStatus**](#satellitecontrollerlockstatus) | **GET** /satellite/lockStatus | |
-|[**satelliteControllerQueryAuthedSatellite**](#satellitecontrollerqueryauthedsatellite) | **GET** /satellite/queryAuthedSatellite | |
-|[**satelliteControllerToggleSatelliteStatus**](#satellitecontrollertogglesatellitestatus) | **POST** /satellite/toggleSatelliteStatus | |
-|[**satelliteControllerTotalInfo**](#satellitecontrollertotalinfo) | **GET** /satellite/totalInfo | |
-|[**satelliteControllerUpdateAvatar**](#satellitecontrollerupdateavatar) | **POST** /satellite/updateAvatar | |
-|[**satelliteControllerUpdateSatellite**](#satellitecontrollerupdatesatellite) | **POST** /satellite/updateSatellite | |
+|[**satelliteControllerGetInstructionVirtualChannel**](#satellitecontrollergetinstructionvirtualchannel) | **POST** /satellite/getInstructionVirtualChannel | 获取卫星指令发送虚拟信道识别字|
+|[**satelliteControllerList**](#satellitecontrollerlist) | **POST** /satellite/list | 卫星列表|
+|[**satelliteControllerLockStatus**](#satellitecontrollerlockstatus) | **GET** /satellite/lockStatus | 卫星上行锁定状态|
+|[**satelliteControllerQueryAuthedSatellite**](#satellitecontrollerqueryauthedsatellite) | **GET** /satellite/queryAuthedSatellite | 卫星授权分组信息|
+|[**satelliteControllerToggleSatelliteStatus**](#satellitecontrollertogglesatellitestatus) | **POST** /satellite/toggleSatelliteStatus | 启用/禁用卫星|
+|[**satelliteControllerTotalInfo**](#satellitecontrollertotalinfo) | **GET** /satellite/totalInfo | 卫星统计|
+|[**satelliteControllerUpdateAvatar**](#satellitecontrollerupdateavatar) | **POST** /satellite/updateAvatar | 更新卫星头像|
+|[**satelliteControllerUpdateSatellite**](#satellitecontrollerupdatesatellite) | **POST** /satellite/updateSatellite | 更新卫星信息|
 
 # **satelliteControllerGetInstructionVirtualChannel**
 > CommonResponseMapStringString satelliteControllerGetInstructionVirtualChannel(querySatelliteDTO)
 
+获取卫星指令发送虚拟信道识别字
 
 ### Example
 
@@ -67,6 +68,7 @@ No authorization required
 # **satelliteControllerList**
 > CommonResponseListShowSatelliteVo satelliteControllerList(querySatelliteListDTO)
 
+查询卫星列表
 
 ### Example
 
@@ -118,6 +120,7 @@ No authorization required
 # **satelliteControllerLockStatus**
 > CommonResponseBoolean satelliteControllerLockStatus()
 
+查询卫星上行锁定状态
 
 ### Example
 
@@ -169,6 +172,7 @@ No authorization required
 # **satelliteControllerQueryAuthedSatellite**
 > CommonResponseMapStringListBSatellite satelliteControllerQueryAuthedSatellite()
 
+查询卫星授权分组信息
 
 ### Example
 
@@ -219,6 +223,7 @@ No authorization required
 # **satelliteControllerToggleSatelliteStatus**
 > CommonResponseObject satelliteControllerToggleSatelliteStatus(querySatelliteDTO)
 
+启用/禁用卫星
 
 ### Example
 
@@ -270,6 +275,7 @@ No authorization required
 # **satelliteControllerTotalInfo**
 > CommonResponseSatelliteTotalVo satelliteControllerTotalInfo()
 
+查询卫星统计信息
 
 ### Example
 
@@ -313,6 +319,7 @@ No authorization required
 # **satelliteControllerUpdateAvatar**
 > CommonResponseString satelliteControllerUpdateAvatar()
 
+更新卫星头像
 
 ### Example
 
@@ -367,6 +374,7 @@ No authorization required
 # **satelliteControllerUpdateSatellite**
 > CommonResponse satelliteControllerUpdateSatellite(saveSatelliteVo)
 
+更新卫星信息
 
 ### Example
 

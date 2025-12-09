@@ -29,5 +29,7 @@ export interface SaveTelemetryPlanDto {
     'detailList'?: Array<TaskPlanDetailVO>;
     'caretakerUserId'?: string;
     'mergeId'?: string;
+    'actualStartTime'?: string;
+    'actualEndTime'?: string;
 }
 

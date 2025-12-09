@@ -22,7 +22,7 @@ import type { BTelemetryPlan } from './btelemetry-plan';
 
 export interface BImagingTask {
     'id'?: string;
-    'type'?: string [];
+    'type'?: string;
     'code'?: string;
     'demandId'?: string;
     'scheduledStartTime'?: string;

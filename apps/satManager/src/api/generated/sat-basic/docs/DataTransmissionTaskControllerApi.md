@@ -8,8 +8,8 @@ All URIs are relative to *http://10.67.206.150:32101/sat-basic*
 |[**dataTransmissionTaskControllerGetVirtualChannelQuality**](#datatransmissiontaskcontrollergetvirtualchannelquality) | **POST** /dataTransmissionTask/getVirtualChannelQuality | |
 |[**dataTransmissionTaskControllerListPageByYjz**](#datatransmissiontaskcontrollerlistpagebyyjz) | **POST** /dataTransmissionTask/listPageByYjz | |
 |[**dataTransmissionTaskControllerListPaging**](#datatransmissiontaskcontrollerlistpaging) | **POST** /dataTransmissionTask/listPaging | |
-|[**dataTransmissionTaskControllerSaveBatch**](#datatransmissiontaskcontrollersavebatch) | **POST** /dataTransmissionTask/saveBatch | |
-|[**dataTransmissionTaskControllerUpdate**](#datatransmissiontaskcontrollerupdate) | **POST** /dataTransmissionTask/update | |
+|[**dataTransmissionTaskControllerSaveBatch**](#datatransmissiontaskcontrollersavebatch) | **POST** /dataTransmissionTask/saveBatch | 批量保存数传任务|
+|[**dataTransmissionTaskControllerUpdate**](#datatransmissiontaskcontrollerupdate) | **POST** /dataTransmissionTask/update | 更新数传任务|
 
 # **dataTransmissionTaskControllerDelete**
 > CommonResponseObject dataTransmissionTaskControllerDelete()
@@ -216,6 +216,7 @@ No authorization required
 # **dataTransmissionTaskControllerSaveBatch**
 > CommonResponseObject dataTransmissionTaskControllerSaveBatch(dataTransmissionTaskEditVO)
 
+批量保存多个数传任务，支持一次性创建或更新多个数传任务
 
 ### Example
 
@@ -264,8 +265,9 @@ No authorization required
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **dataTransmissionTaskControllerUpdate**
-> CommonResponseObject dataTransmissionTaskControllerUpdate(dataTransmissionTaskEditVO)
+> CommonResponseString dataTransmissionTaskControllerUpdate(dataTransmissionTaskEditVO)
 
+更新单个数传任务的信息，包括任务时间、关联的测控计划、指令模板等
 
 ### Example
 
@@ -295,7 +297,7 @@ const { status, data } = await apiInstance.dataTransmissionTaskControllerUpdate(
 
 ### Return type
 
-**CommonResponseObject**
+**CommonResponseString**
 
 ### Authorization
 

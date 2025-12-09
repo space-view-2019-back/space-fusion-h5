@@ -4,17 +4,18 @@ All URIs are relative to *http://10.67.206.150:32101/sat-basic*
 
 |Method | HTTP request | Description|
 |------------- | ------------- | -------------|
-|[**paramControllerGetAuthRangeParam**](#paramcontrollergetauthrangeparam) | **POST** /param/getAuthRangeParam | |
-|[**paramControllerGetErrorParam**](#paramcontrollergeterrorparam) | **POST** /param/getErrorParam | |
-|[**paramControllerGetParamAssignInfo**](#paramcontrollergetparamassigninfo) | **POST** /param/getParamAssignInfo | |
-|[**paramControllerGetParamTotal**](#paramcontrollergetparamtotal) | **POST** /param/getParamTotal | |
-|[**paramControllerParamGroup**](#paramcontrollerparamgroup) | **POST** /param/paramGroup | |
+|[**paramControllerGetAuthRangeParam**](#paramcontrollergetauthrangeparam) | **POST** /param/getAuthRangeParam | 获取授权范围参数|
+|[**paramControllerGetErrorParam**](#paramcontrollergeterrorparam) | **POST** /param/getErrorParam | 获取当前卫星的报警参数|
+|[**paramControllerGetParamAssignInfo**](#paramcontrollergetparamassigninfo) | **POST** /param/getParamAssignInfo | 获取用户参数分配信息|
+|[**paramControllerGetParamTotal**](#paramcontrollergetparamtotal) | **POST** /param/getParamTotal | 获取卫星参数统计|
+|[**paramControllerParamGroup**](#paramcontrollerparamgroup) | **POST** /param/paramGroup | 获取参数包分组|
 |[**paramControllerRefreshParamCache**](#paramcontrollerrefreshparamcache) | **POST** /param/refreshParamCache | |
-|[**paramControllerSearchParam**](#paramcontrollersearchparam) | **POST** /param/searchParam | |
+|[**paramControllerSearchParam**](#paramcontrollersearchparam) | **POST** /param/searchParam | 参数检索|
 
 # **paramControllerGetAuthRangeParam**
 > CommonResponseListVueBigSelectVO paramControllerGetAuthRangeParam(querySatelliteDTO)
 
+获取授权范围参数
 
 ### Example
 
@@ -66,6 +67,7 @@ No authorization required
 # **paramControllerGetErrorParam**
 > CommonResponseListVueBigSelectVO paramControllerGetErrorParam(querySatelliteDTO)
 
+获取当前卫星的报警参数
 
 ### Example
 
@@ -117,6 +119,7 @@ No authorization required
 # **paramControllerGetParamAssignInfo**
 > CommonResponseListVueBigSelectVO paramControllerGetParamAssignInfo(queryAuthParamDTO)
 
+获取用户参数分配信息
 
 ### Example
 
@@ -168,6 +171,7 @@ No authorization required
 # **paramControllerGetParamTotal**
 > CommonResponseParamTotalVo paramControllerGetParamTotal(queryAnySatelliteDTO)
 
+获取卫星参数统计信息
 
 ### Example
 
@@ -219,6 +223,7 @@ No authorization required
 # **paramControllerParamGroup**
 > CommonResponseListPackageGroup paramControllerParamGroup(querySatellitesDTO)
 
+获取参数包分组
 
 ### Example
 
@@ -320,6 +325,7 @@ No authorization required
 # **paramControllerSearchParam**
 > CommonResponseListSearchParamVo paramControllerSearchParam(searchParamDTO)
 
+根据条件检索参数
 
 ### Example
 

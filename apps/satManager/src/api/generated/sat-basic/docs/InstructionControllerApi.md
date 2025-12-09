@@ -6,7 +6,7 @@ All URIs are relative to *http://10.67.206.150:32101/sat-basic*
 |------------- | ------------- | -------------|
 |[**instructionControllerChangeStatus**](#instructioncontrollerchangestatus) | **POST** /instruction/changeStatus | |
 |[**instructionControllerExcelBatchImport**](#instructioncontrollerexcelbatchimport) | **POST** /instruction/excelBatchImport | |
-|[**instructionControllerExportExcel**](#instructioncontrollerexportexcel) | **POST** /instruction/exportExcel | |
+|[**instructionControllerExportExcel**](#instructioncontrollerexportexcel) | **POST** /instruction/exportExcel | 根据指令模板生成自定义指令|
 |[**instructionControllerGetExcelTemplate**](#instructioncontrollergetexceltemplate) | **POST** /instruction/getExcelTemplate | |
 |[**instructionControllerGetInsLogList**](#instructioncontrollergetinsloglist) | **POST** /instruction/getInsLogList | |
 |[**instructionControllerGetList**](#instructioncontrollergetlist) | **POST** /instruction/getList | |
@@ -20,7 +20,7 @@ All URIs are relative to *http://10.67.206.150:32101/sat-basic*
 |[**instructionControllerMyApplyList**](#instructioncontrollermyapplylist) | **POST** /instruction/myApplyList | |
 |[**instructionControllerOperateIns**](#instructioncontrolleroperateins) | **POST** /instruction/operateIns | |
 |[**instructionControllerRemove**](#instructioncontrollerremove) | **POST** /instruction/remove | |
-|[**instructionControllerSaveOrUpdate**](#instructioncontrollersaveorupdate) | **POST** /instruction/saveOrUpdate | |
+|[**instructionControllerSaveOrUpdate**](#instructioncontrollersaveorupdate) | **POST** /instruction/saveOrUpdate | 添加或更新指令|
 |[**instructionControllerSendList**](#instructioncontrollersendlist) | **POST** /instruction/sendList | |
 |[**instructionControllerTelemetryList**](#instructioncontrollertelemetrylist) | **POST** /instruction/telemetryList | |
 |[**instructionControllerYgUser**](#instructioncontrolleryguser) | **POST** /instruction/ygUser | |
@@ -130,6 +130,7 @@ No authorization required
 # **instructionControllerExportExcel**
 > CommonResponseObject instructionControllerExportExcel()
 
+通过Excel模板批量导入指令数据，生成自定义指令
 
 ### Example
 
@@ -838,6 +839,7 @@ No authorization required
 # **instructionControllerSaveOrUpdate**
 > CommonResponseObject instructionControllerSaveOrUpdate(saveInsDTO)
 
+添加新指令或更新现有指令信息，包括指令的基本信息、审核流程等
 
 ### Example
 

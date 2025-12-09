@@ -145,7 +145,8 @@ export const InstructionControllerApiAxiosParamCreator = function (configuration
             };
         },
         /**
-         * 
+         * 通过Excel模板批量导入指令数据，生成自定义指令
+         * @summary 根据指令模板生成自定义指令
          * @param {File} file 
          * @param {string} satelliteId 
          * @param {*} [options] Override http request option.
@@ -647,7 +648,8 @@ export const InstructionControllerApiAxiosParamCreator = function (configuration
             };
         },
         /**
-         * 
+         * 添加新指令或更新现有指令信息，包括指令的基本信息、审核流程等
+         * @summary 添加或更新指令
          * @param {SaveInsDTO} saveInsDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -814,7 +816,8 @@ export const InstructionControllerApiFp = function(configuration?: Configuration
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 通过Excel模板批量导入指令数据，生成自定义指令
+         * @summary 根据指令模板生成自定义指令
          * @param {File} file 
          * @param {string} satelliteId 
          * @param {*} [options] Override http request option.
@@ -983,7 +986,8 @@ export const InstructionControllerApiFp = function(configuration?: Configuration
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 添加新指令或更新现有指令信息，包括指令的基本信息、审核流程等
+         * @summary 添加或更新指令
          * @param {SaveInsDTO} saveInsDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -1057,7 +1061,8 @@ export const InstructionControllerApiFactory = function (configuration?: Configu
             return localVarFp.instructionControllerExcelBatchImport(batchSaveInsDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 通过Excel模板批量导入指令数据，生成自定义指令
+         * @summary 根据指令模板生成自定义指令
          * @param {File} file 
          * @param {string} satelliteId 
          * @param {*} [options] Override http request option.
@@ -1184,7 +1189,8 @@ export const InstructionControllerApiFactory = function (configuration?: Configu
             return localVarFp.instructionControllerRemove(batchRemoveInsDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 添加新指令或更新现有指令信息，包括指令的基本信息、审核流程等
+         * @summary 添加或更新指令
          * @param {SaveInsDTO} saveInsDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -1242,7 +1248,8 @@ export interface InstructionControllerApiInterface {
     instructionControllerExcelBatchImport(batchSaveInsDTO: BatchSaveInsDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
 
     /**
-     * 
+     * 通过Excel模板批量导入指令数据，生成自定义指令
+     * @summary 根据指令模板生成自定义指令
      * @param {File} file 
      * @param {string} satelliteId 
      * @param {*} [options] Override http request option.
@@ -1355,7 +1362,8 @@ export interface InstructionControllerApiInterface {
     instructionControllerRemove(batchRemoveInsDTO: BatchRemoveInsDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
 
     /**
-     * 
+     * 添加新指令或更新现有指令信息，包括指令的基本信息、审核流程等
+     * @summary 添加或更新指令
      * @param {SaveInsDTO} saveInsDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1412,7 +1420,8 @@ export class InstructionControllerApi extends BaseAPI implements InstructionCont
     }
 
     /**
-     * 
+     * 通过Excel模板批量导入指令数据，生成自定义指令
+     * @summary 根据指令模板生成自定义指令
      * @param {File} file 
      * @param {string} satelliteId 
      * @param {*} [options] Override http request option.
@@ -1553,7 +1562,8 @@ export class InstructionControllerApi extends BaseAPI implements InstructionCont
     }
 
     /**
-     * 
+     * 添加新指令或更新现有指令信息，包括指令的基本信息、审核流程等
+     * @summary 添加或更新指令
      * @param {SaveInsDTO} saveInsDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}

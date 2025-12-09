@@ -26,7 +26,6 @@ import {
   ParamImageControllerApi,
   ProviderControllerApi,
   SatelliteControllerApi,
-  SatelliteStationControllerApi,
   SatelliteUnitControllerApi,
   SatelliteUnitTotalControllerApi,
   StationControllerApi,
@@ -94,7 +93,6 @@ axiosInstance.interceptors.request.use(
       config.headers.Authorization = accessToken
     }
 
-    console.log(config, 'config')
     return config
   },
   (error) => {
@@ -111,7 +109,6 @@ const centerUrl = import.meta.env.PROD
 
 axiosInstance.interceptors.response.use(
   (response) => {
-    console.log(response, 'response')
     // 处理错误码，但仍然返回完整的 response
     const { code, msg } = response.data
     if (code === 404) {
@@ -251,12 +248,6 @@ export const providerApi = new ProviderControllerApi(
 )
 
 export const satelliteApi = new SatelliteControllerApi(
-  basicApiConfiguration,
-  undefined,
-  axiosInstance
-)
-
-export const satelliteStationApi = new SatelliteStationControllerApi(
   basicApiConfiguration,
   undefined,
   axiosInstance

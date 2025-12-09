@@ -4,18 +4,19 @@ All URIs are relative to *http://10.67.206.150:32101/sat-basic*
 
 |Method | HTTP request | Description|
 |------------- | ------------- | -------------|
-|[**stationControllerChange**](#stationcontrollerchange) | **POST** /station/change | |
+|[**stationControllerChange**](#stationcontrollerchange) | **POST** /station/change | 接收站点切换|
 |[**stationControllerChangeDetailStatus**](#stationcontrollerchangedetailstatus) | **POST** /station/changeDetailStatus | |
-|[**stationControllerChangeStatus**](#stationcontrollerchangestatus) | **POST** /station/changeStatus | |
-|[**stationControllerList**](#stationcontrollerlist) | **POST** /station/list | |
-|[**stationControllerReceiveInfo**](#stationcontrollerreceiveinfo) | **POST** /station/receiveInfo | |
-|[**stationControllerRemoveStation**](#stationcontrollerremovestation) | **POST** /station/removeStation | |
-|[**stationControllerSaveOrUpdateStation**](#stationcontrollersaveorupdatestation) | **POST** /station/saveOrUpdateStation | |
-|[**stationControllerSelectList**](#stationcontrollerselectlist) | **POST** /station/selectList | |
+|[**stationControllerChangeStatus**](#stationcontrollerchangestatus) | **POST** /station/changeStatus | 状态切换|
+|[**stationControllerList**](#stationcontrollerlist) | **POST** /station/list | 地面站列表|
+|[**stationControllerReceiveInfo**](#stationcontrollerreceiveinfo) | **POST** /station/receiveInfo | 站点接收详情|
+|[**stationControllerRemoveStation**](#stationcontrollerremovestation) | **POST** /station/removeStation | 删除站点|
+|[**stationControllerSaveOrUpdateStation**](#stationcontrollersaveorupdatestation) | **POST** /station/saveOrUpdateStation | 添加或修改地面站|
+|[**stationControllerSelectList**](#stationcontrollerselectlist) | **POST** /station/selectList | 获取卫星站点列表|
 
 # **stationControllerChange**
 > CommonResponseObject stationControllerChange()
 
+切换接收站点
 
 ### Example
 
@@ -120,6 +121,7 @@ No authorization required
 # **stationControllerChangeStatus**
 > CommonResponseObject stationControllerChangeStatus(stationChangeStatus)
 
+切换地面站状态
 
 ### Example
 
@@ -171,6 +173,7 @@ No authorization required
 # **stationControllerList**
 > CommonResponseListBStation stationControllerList(queryStationDTO)
 
+查询地面站列表
 
 ### Example
 
@@ -222,6 +225,7 @@ No authorization required
 # **stationControllerReceiveInfo**
 > CommonResponseStationVO stationControllerReceiveInfo(stationReceiveDTO)
 
+查询站点接收详情
 
 ### Example
 
@@ -273,6 +277,7 @@ No authorization required
 # **stationControllerRemoveStation**
 > CommonResponseObject stationControllerRemoveStation()
 
+删除指定的地面站
 
 ### Example
 
@@ -323,6 +328,7 @@ No authorization required
 # **stationControllerSaveOrUpdateStation**
 > CommonResponseObject stationControllerSaveOrUpdateStation(saveStationDTO)
 
+添加或修改地面站信息
 
 ### Example
 
@@ -372,8 +378,9 @@ No authorization required
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **stationControllerSelectList**
-> CommonResponseListScreenProviderVo stationControllerSelectList(querySatelliteDTO)
+> CommonResponseListScreenProviderVo stationControllerSelectList(queryStationFunctionDTO)
 
+获取卫星站点列表
 
 ### Example
 
@@ -381,16 +388,16 @@ No authorization required
 import {
     StationControllerApi,
     Configuration,
-    QuerySatelliteDTO
+    QueryStationFunctionDTO
 } from './api';
 
 const configuration = new Configuration();
 const apiInstance = new StationControllerApi(configuration);
 
-let querySatelliteDTO: QuerySatelliteDTO; //
+let queryStationFunctionDTO: QueryStationFunctionDTO; //
 
 const { status, data } = await apiInstance.stationControllerSelectList(
-    querySatelliteDTO
+    queryStationFunctionDTO
 );
 ```
 
@@ -398,7 +405,7 @@ const { status, data } = await apiInstance.stationControllerSelectList(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
-| **querySatelliteDTO** | **QuerySatelliteDTO**|  | |
+| **queryStationFunctionDTO** | **QueryStationFunctionDTO**|  | |
 
 
 ### Return type

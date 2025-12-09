@@ -4,22 +4,24 @@ All URIs are relative to *http://10.67.206.150:32101/sat-basic*
 
 |Method | HTTP request | Description|
 |------------- | ------------- | -------------|
-|[**telemetryPlanControllerBatchRemove**](#telemetryplancontrollerbatchremove) | **POST** /telemetryPlan/batchRemove | |
-|[**telemetryPlanControllerBatchSavePlanIns**](#telemetryplancontrollerbatchsaveplanins) | **POST** /telemetryPlan/batchSavePlanIns | |
-|[**telemetryPlanControllerGetInstructionsByPlanId**](#telemetryplancontrollergetinstructionsbyplanid) | **POST** /telemetryPlan/getInstructionsByPlanId | |
-|[**telemetryPlanControllerGetLastTelemetryPlan**](#telemetryplancontrollergetlasttelemetryplan) | **POST** /telemetryPlan/getLastTelemetryPlan | |
-|[**telemetryPlanControllerGetTelemetryPlanIns**](#telemetryplancontrollergettelemetryplanins) | **POST** /telemetryPlan/getTelemetryPlanIns | |
-|[**telemetryPlanControllerGetTelemetryPlanTotal**](#telemetryplancontrollergettelemetryplantotal) | **POST** /telemetryPlan/getTelemetryPlanTotal | |
-|[**telemetryPlanControllerGetUploadInstructions**](#telemetryplancontrollergetuploadinstructions) | **POST** /telemetryPlan/getUploadInstructions | |
-|[**telemetryPlanControllerRemovePlanIns**](#telemetryplancontrollerremoveplanins) | **POST** /telemetryPlan/removePlanIns | |
-|[**telemetryPlanControllerSaveBatch**](#telemetryplancontrollersavebatch) | **POST** /telemetryPlan/saveBatch | |
-|[**telemetryPlanControllerSaveOrUpdatePlanIns**](#telemetryplancontrollersaveorupdateplanins) | **POST** /telemetryPlan/saveOrUpdatePlanIns | |
-|[**telemetryPlanControllerUpdate**](#telemetryplancontrollerupdate) | **POST** /telemetryPlan/update | |
-|[**telemetryPlanControllerUpdateDesc**](#telemetryplancontrollerupdatedesc) | **POST** /telemetryPlan/updateDesc | |
+|[**telemetryPlanControllerBatchRemove**](#telemetryplancontrollerbatchremove) | **POST** /telemetryPlan/batchRemove | 批量删除测控任务|
+|[**telemetryPlanControllerBatchSavePlanIns**](#telemetryplancontrollerbatchsaveplanins) | **POST** /telemetryPlan/batchSavePlanIns | 批量添加圈次指令|
+|[**telemetryPlanControllerGetInstructionsByPlanId**](#telemetryplancontrollergetinstructionsbyplanid) | **POST** /telemetryPlan/getInstructionsByPlanId | 获取测控圈次对应的上注指令|
+|[**telemetryPlanControllerGetLastTelemetryPlan**](#telemetryplancontrollergetlasttelemetryplan) | **POST** /telemetryPlan/getLastTelemetryPlan | 获取卫星最近的圈次信息|
+|[**telemetryPlanControllerGetTelemetryPlanIns**](#telemetryplancontrollergettelemetryplanins) | **POST** /telemetryPlan/getTelemetryPlanIns | 获取测控计划指令|
+|[**telemetryPlanControllerGetTelemetryPlanTotal**](#telemetryplancontrollergettelemetryplantotal) | **POST** /telemetryPlan/getTelemetryPlanTotal | 获取过境圈次统计信息|
+|[**telemetryPlanControllerGetUploadInstructions**](#telemetryplancontrollergetuploadinstructions) | **POST** /telemetryPlan/getUploadInstructions | 获取软件上注指令|
+|[**telemetryPlanControllerRemovePlanIns**](#telemetryplancontrollerremoveplanins) | **POST** /telemetryPlan/removePlanIns | 删除圈次指令|
+|[**telemetryPlanControllerSaveBatch**](#telemetryplancontrollersavebatch) | **POST** /telemetryPlan/saveBatch | 批量保存测控任务|
+|[**telemetryPlanControllerSaveOrUpdatePlanIns**](#telemetryplancontrollersaveorupdateplanins) | **POST** /telemetryPlan/saveOrUpdatePlanIns | 添加/编辑圈次指令|
+|[**telemetryPlanControllerUpdate**](#telemetryplancontrollerupdate) | **POST** /telemetryPlan/update | 添加或修改测控任务|
+|[**telemetryPlanControllerUpdateDesc**](#telemetryplancontrollerupdatedesc) | **POST** /telemetryPlan/updateDesc | 添加或修改圈次描述|
+|[**telemetryPlanControllerUpdateDutyLog**](#telemetryplancontrollerupdatedutylog) | **POST** /telemetryPlan/updateDutyLog | 更新测控值班日志|
 
 # **telemetryPlanControllerBatchRemove**
 > CommonResponseObject telemetryPlanControllerBatchRemove(batchRemoveDTO)
 
+批量删除测控任务
 
 ### Example
 
@@ -71,6 +73,7 @@ No authorization required
 # **telemetryPlanControllerBatchSavePlanIns**
 > CommonResponseObject telemetryPlanControllerBatchSavePlanIns(batchSaveTelemetryInsDTO)
 
+批量添加或编辑圈次指令
 
 ### Example
 
@@ -122,6 +125,7 @@ No authorization required
 # **telemetryPlanControllerGetInstructionsByPlanId**
 > CommonResponseListRTelemetryPlanInstruction telemetryPlanControllerGetInstructionsByPlanId(queryTelemetryInsDto)
 
+根据测控圈次ID获取对应的上注指令
 
 ### Example
 
@@ -173,6 +177,7 @@ No authorization required
 # **telemetryPlanControllerGetLastTelemetryPlan**
 > CommonResponseLastTelemetryPlanVO telemetryPlanControllerGetLastTelemetryPlan(querySatelliteDTO)
 
+根据提供的卫星ID，查询并返回该卫星的最近一次已开始的遥测圈次信息
 
 ### Example
 
@@ -224,6 +229,7 @@ No authorization required
 # **telemetryPlanControllerGetTelemetryPlanIns**
 > CommonResponseListRTelemetryPlanInstruction telemetryPlanControllerGetTelemetryPlanIns(queryDataDTO)
 
+获取测控计划指令列表
 
 ### Example
 
@@ -275,6 +281,7 @@ No authorization required
 # **telemetryPlanControllerGetTelemetryPlanTotal**
 > CommonResponseTelemetryTotalVo telemetryPlanControllerGetTelemetryPlanTotal(queryAnySatelliteDTO)
 
+根据传入的卫星信息筛选出相关的圈次数据，统计各个状态下的圈次数量
 
 ### Example
 
@@ -326,6 +333,7 @@ No authorization required
 # **telemetryPlanControllerGetUploadInstructions**
 > CommonResponseObject telemetryPlanControllerGetUploadInstructions(querySatelliteDTO)
 
+获取软件上注指令列表
 
 ### Example
 
@@ -377,6 +385,7 @@ No authorization required
 # **telemetryPlanControllerRemovePlanIns**
 > CommonResponseObject telemetryPlanControllerRemovePlanIns(removeTelemetryInsDto)
 
+删除指定的圈次指令
 
 ### Example
 
@@ -428,6 +437,7 @@ No authorization required
 # **telemetryPlanControllerSaveBatch**
 > CommonResponseObject telemetryPlanControllerSaveBatch(batchSaveTelemetryPlanDto)
 
+批量保存多个测控任务，接收来自前端的任务计划数据列表，并进行数据校验、排序和手动合并处理后保存
 
 ### Example
 
@@ -479,6 +489,7 @@ No authorization required
 # **telemetryPlanControllerSaveOrUpdatePlanIns**
 > CommonResponseObject telemetryPlanControllerSaveOrUpdatePlanIns(saveTelemetryPlanInstructionDto)
 
+添加或编辑圈次指令
 
 ### Example
 
@@ -530,6 +541,7 @@ No authorization required
 # **telemetryPlanControllerUpdate**
 > CommonResponseObject telemetryPlanControllerUpdate(saveTelemetryPlanDto)
 
+添加或修改测控任务，接收来自前端的任务计划信息，并批量保存测控任务数据
 
 ### Example
 
@@ -581,6 +593,7 @@ No authorization required
 # **telemetryPlanControllerUpdateDesc**
 > CommonResponseObject telemetryPlanControllerUpdateDesc(updateTaskDescDTO)
 
+添加或修改圈次描述
 
 ### Example
 
@@ -611,6 +624,58 @@ const { status, data } = await apiInstance.telemetryPlanControllerUpdateDesc(
 ### Return type
 
 **CommonResponseObject**
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: */*
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+|**200** | OK |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **telemetryPlanControllerUpdateDutyLog**
+> CommonResponseBoolean telemetryPlanControllerUpdateDutyLog(updateTelemetryDutyLogDto)
+
+更新指定圈次的值班日志
+
+### Example
+
+```typescript
+import {
+    TelemetryPlanControllerApi,
+    Configuration,
+    UpdateTelemetryDutyLogDto
+} from './api';
+
+const configuration = new Configuration();
+const apiInstance = new TelemetryPlanControllerApi(configuration);
+
+let updateTelemetryDutyLogDto: UpdateTelemetryDutyLogDto; //
+
+const { status, data } = await apiInstance.telemetryPlanControllerUpdateDutyLog(
+    updateTelemetryDutyLogDto
+);
+```
+
+### Parameters
+
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **updateTelemetryDutyLogDto** | **UpdateTelemetryDutyLogDto**|  | |
+
+
+### Return type
+
+**CommonResponseBoolean**
 
 ### Authorization
 

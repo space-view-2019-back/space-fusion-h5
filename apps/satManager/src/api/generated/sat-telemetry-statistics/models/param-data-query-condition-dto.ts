@@ -15,8 +15,7 @@
 
 
 export interface ParamDataQueryConditionDTO {
-    'constellationId'?: string;
-    'cnName'?: string;
+    'satelliteId': string;
     'paramIds'?: Array<string>;
     'paramTypes'?: Array<ParamDataQueryConditionDTOParamTypesEnum>;
     'timeType'?: ParamDataQueryConditionDTOTimeTypeEnum;

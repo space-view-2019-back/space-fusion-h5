@@ -104,35 +104,6 @@ export const ProviderControllerApiAxiosParamCreator = function (configuration?: 
         },
         /**
          * 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        providerControllerStationList: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/provider/stationList`;
-            // use dummy base URL string because the URL constructor only accepts absolute URLs.
-            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
-            let baseOptions;
-            if (configuration) {
-                baseOptions = configuration.baseOptions;
-            }
-
-            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
-            const localVarHeaderParameter = {} as any;
-            const localVarQueryParameter = {} as any;
-
-
-    
-            setSearchParams(localVarUrlObj, localVarQueryParameter);
-            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
-            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-
-            return {
-                url: toPathString(localVarUrlObj),
-                options: localVarRequestOptions,
-            };
-        },
-        /**
-         * 
          * @param {string} menuId 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -293,17 +264,6 @@ export const ProviderControllerApiFp = function(configuration?: Configuration) {
         },
         /**
          * 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        async providerControllerStationList(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseListScreenProviderVo>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.providerControllerStationList(options);
-            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
-            const localVarOperationServerBasePath = operationServerMap['ProviderControllerApi.providerControllerStationList']?.[localVarOperationServerIndex]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
-        },
-        /**
-         * 
          * @param {string} menuId 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -369,14 +329,6 @@ export const ProviderControllerApiFactory = function (configuration?: Configurat
         },
         /**
          * 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        providerControllerStationList(options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListScreenProviderVo> {
-            return localVarFp.providerControllerStationList(options).then((request) => request(axios, basePath));
-        },
-        /**
-         * 
          * @param {string} menuId 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -429,13 +381,6 @@ export interface ProviderControllerApiInterface {
 
     /**
      * 
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
-    providerControllerStationList(options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListScreenProviderVo>;
-
-    /**
-     * 
      * @param {string} menuId 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -484,15 +429,6 @@ export class ProviderControllerApi extends BaseAPI implements ProviderController
      */
     public providerControllerSendInstruction(respEmergencyApplyHeaderVO: RespEmergencyApplyHeaderVO, options?: RawAxiosRequestConfig) {
         return ProviderControllerApiFp(this.configuration).providerControllerSendInstruction(respEmergencyApplyHeaderVO, options).then((request) => request(this.axios, this.basePath));
-    }
-
-    /**
-     * 
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
-    public providerControllerStationList(options?: RawAxiosRequestConfig) {
-        return ProviderControllerApiFp(this.configuration).providerControllerStationList(options).then((request) => request(this.axios, this.basePath));
     }
 
     /**

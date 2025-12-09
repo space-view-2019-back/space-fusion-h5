@@ -29,6 +29,7 @@ Name | Type | Description | Notes
 **minElevation** | **number** |  | [optional] [default to undefined]
 **frequencyChannels** | **Set&lt;string&gt;** |  | [optional] [default to undefined]
 **functions** | **Set&lt;string&gt;** |  | [optional] [default to undefined]
+**functionInfo** | **string** |  | [optional] [default to undefined]
 **maxElevation** | **number** |  | [optional] [default to undefined]
 **taskType** | **string** |  | [optional] [default to undefined]
 **connectionStatus** | **boolean** |  | [optional] [default to undefined]
@@ -65,6 +66,7 @@ const instance: BStation = {
     minElevation,
     frequencyChannels,
     functions,
+    functionInfo,
     maxElevation,
     taskType,
     connectionStatus,

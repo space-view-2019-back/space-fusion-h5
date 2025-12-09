@@ -28,7 +28,6 @@ export * from './apis/param-controller-api';
 export * from './apis/param-image-controller-api';
 export * from './apis/provider-controller-api';
 export * from './apis/satellite-controller-api';
-export * from './apis/satellite-station-controller-api';
 export * from './apis/satellite-unit-controller-api';
 export * from './apis/satellite-unit-total-controller-api';
 export * from './apis/station-controller-api';

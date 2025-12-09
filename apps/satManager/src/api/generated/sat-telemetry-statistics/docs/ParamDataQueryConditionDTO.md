@@ -5,8 +5,7 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**constellationId** | **string** |  | [optional] [default to undefined]
-**cnName** | **string** |  | [optional] [default to undefined]
+**satelliteId** | **string** |  | [default to undefined]
 **paramIds** | **Array&lt;string&gt;** |  | [optional] [default to undefined]
 **paramTypes** | **Array&lt;string&gt;** |  | [optional] [default to undefined]
 **timeType** | **string** |  | [optional] [default to undefined]
@@ -27,8 +26,7 @@ Name | Type | Description | Notes
 import { ParamDataQueryConditionDTO } from './api';
 
 const instance: ParamDataQueryConditionDTO = {
-    constellationId,
-    cnName,
+    satelliteId,
     paramIds,
     paramTypes,
     timeType,

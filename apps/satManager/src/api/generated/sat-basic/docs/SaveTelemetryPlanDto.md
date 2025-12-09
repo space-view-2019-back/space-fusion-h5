@@ -16,6 +16,8 @@ Name | Type | Description | Notes
 **detailList** | [**Array&lt;TaskPlanDetailVO&gt;**](TaskPlanDetailVO.md) |  | [optional] [default to undefined]
 **caretakerUserId** | **string** |  | [optional] [default to undefined]
 **mergeId** | **string** |  | [optional] [default to undefined]
+**actualStartTime** | **string** |  | [optional] [default to undefined]
+**actualEndTime** | **string** |  | [optional] [default to undefined]
 
 ## Example
 
@@ -34,6 +36,8 @@ const instance: SaveTelemetryPlanDto = {
     detailList,
     caretakerUserId,
     mergeId,
+    actualStartTime,
+    actualEndTime,
 };
 ```
 

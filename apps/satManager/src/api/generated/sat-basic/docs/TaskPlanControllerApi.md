@@ -6,7 +6,7 @@ All URIs are relative to *http://10.67.206.150:32101/sat-basic*
 |------------- | ------------- | -------------|
 |[**taskPlanControllerCheckConflict**](#taskplancontrollercheckconflict) | **POST** /taskPlan/checkConflict | |
 |[**taskPlanControllerCheckConflictBatch**](#taskplancontrollercheckconflictbatch) | **POST** /taskPlan/checkConflictBatch | |
-|[**taskPlanControllerList**](#taskplancontrollerlist) | **POST** /taskPlan/list | |
+|[**taskPlanControllerList**](#taskplancontrollerlist) | **POST** /taskPlan/list | 查询任务列表|
 |[**taskPlanControllerListPage**](#taskplancontrollerlistpage) | **POST** /taskPlan/listPage | |
 
 # **taskPlanControllerCheckConflict**
@@ -114,6 +114,7 @@ No authorization required
 # **taskPlanControllerList**
 > CommonResponseObject taskPlanControllerList(queryTelemetryPlanVO)
 
+查询数传、测控、成像等任务列表，支持按时间、卫星、地面站等条件筛选
 
 ### Example
 

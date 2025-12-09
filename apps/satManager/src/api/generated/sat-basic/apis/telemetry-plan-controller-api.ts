@@ -28,6 +28,8 @@ import type { BatchSaveTelemetryInsDTO } from '../models';
 // @ts-ignore
 import type { BatchSaveTelemetryPlanDto } from '../models';
 // @ts-ignore
+import type { CommonResponseBoolean } from '../models';
+// @ts-ignore
 import type { CommonResponseLastTelemetryPlanVO } from '../models';
 // @ts-ignore
 import type { CommonResponseListRTelemetryPlanInstruction } from '../models';
@@ -51,13 +53,16 @@ import type { SaveTelemetryPlanDto } from '../models';
 import type { SaveTelemetryPlanInstructionDto } from '../models';
 // @ts-ignore
 import type { UpdateTaskDescDTO } from '../models';
+// @ts-ignore
+import type { UpdateTelemetryDutyLogDto } from '../models';
 /**
  * TelemetryPlanControllerApi - axios parameter creator
  */
 export const TelemetryPlanControllerApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
         /**
-         * 
+         * 批量删除测控任务
+         * @summary 批量删除测控任务
          * @param {BatchRemoveDTO} batchRemoveDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -92,7 +97,8 @@ export const TelemetryPlanControllerApiAxiosParamCreator = function (configurati
             };
         },
         /**
-         * 
+         * 批量添加或编辑圈次指令
+         * @summary 批量添加圈次指令
          * @param {BatchSaveTelemetryInsDTO} batchSaveTelemetryInsDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -127,7 +133,8 @@ export const TelemetryPlanControllerApiAxiosParamCreator = function (configurati
             };
         },
         /**
-         * 
+         * 根据测控圈次ID获取对应的上注指令
+         * @summary 获取测控圈次对应的上注指令
          * @param {QueryTelemetryInsDto} queryTelemetryInsDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -162,7 +169,8 @@ export const TelemetryPlanControllerApiAxiosParamCreator = function (configurati
             };
         },
         /**
-         * 
+         * 根据提供的卫星ID，查询并返回该卫星的最近一次已开始的遥测圈次信息
+         * @summary 获取卫星最近的圈次信息
          * @param {QuerySatelliteDTO} querySatelliteDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -197,7 +205,8 @@ export const TelemetryPlanControllerApiAxiosParamCreator = function (configurati
             };
         },
         /**
-         * 
+         * 获取测控计划指令列表
+         * @summary 获取测控计划指令
          * @param {QueryDataDTO} queryDataDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -232,7 +241,8 @@ export const TelemetryPlanControllerApiAxiosParamCreator = function (configurati
             };
         },
         /**
-         * 
+         * 根据传入的卫星信息筛选出相关的圈次数据，统计各个状态下的圈次数量
+         * @summary 获取过境圈次统计信息
          * @param {QueryAnySatelliteDTO} queryAnySatelliteDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -267,7 +277,8 @@ export const TelemetryPlanControllerApiAxiosParamCreator = function (configurati
             };
         },
         /**
-         * 
+         * 获取软件上注指令列表
+         * @summary 获取软件上注指令
          * @param {QuerySatelliteDTO} querySatelliteDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -302,7 +313,8 @@ export const TelemetryPlanControllerApiAxiosParamCreator = function (configurati
             };
         },
         /**
-         * 
+         * 删除指定的圈次指令
+         * @summary 删除圈次指令
          * @param {RemoveTelemetryInsDto} removeTelemetryInsDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -337,7 +349,8 @@ export const TelemetryPlanControllerApiAxiosParamCreator = function (configurati
             };
         },
         /**
-         * 
+         * 批量保存多个测控任务，接收来自前端的任务计划数据列表，并进行数据校验、排序和手动合并处理后保存
+         * @summary 批量保存测控任务
          * @param {BatchSaveTelemetryPlanDto} batchSaveTelemetryPlanDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -372,7 +385,8 @@ export const TelemetryPlanControllerApiAxiosParamCreator = function (configurati
             };
         },
         /**
-         * 
+         * 添加或编辑圈次指令
+         * @summary 添加/编辑圈次指令
          * @param {SaveTelemetryPlanInstructionDto} saveTelemetryPlanInstructionDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -407,7 +421,8 @@ export const TelemetryPlanControllerApiAxiosParamCreator = function (configurati
             };
         },
         /**
-         * 
+         * 添加或修改测控任务，接收来自前端的任务计划信息，并批量保存测控任务数据
+         * @summary 添加或修改测控任务
          * @param {SaveTelemetryPlanDto} saveTelemetryPlanDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -442,7 +457,8 @@ export const TelemetryPlanControllerApiAxiosParamCreator = function (configurati
             };
         },
         /**
-         * 
+         * 添加或修改圈次描述
+         * @summary 添加或修改圈次描述
          * @param {UpdateTaskDescDTO} updateTaskDescDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -476,6 +492,42 @@ export const TelemetryPlanControllerApiAxiosParamCreator = function (configurati
                 options: localVarRequestOptions,
             };
         },
+        /**
+         * 更新指定圈次的值班日志
+         * @summary 更新测控值班日志
+         * @param {UpdateTelemetryDutyLogDto} updateTelemetryDutyLogDto 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        telemetryPlanControllerUpdateDutyLog: async (updateTelemetryDutyLogDto: UpdateTelemetryDutyLogDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'updateTelemetryDutyLogDto' is not null or undefined
+            assertParamExists('telemetryPlanControllerUpdateDutyLog', 'updateTelemetryDutyLogDto', updateTelemetryDutyLogDto)
+            const localVarPath = `/telemetryPlan/updateDutyLog`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(updateTelemetryDutyLogDto, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
     }
 };
 
@@ -486,7 +538,8 @@ export const TelemetryPlanControllerApiFp = function(configuration?: Configurati
     const localVarAxiosParamCreator = TelemetryPlanControllerApiAxiosParamCreator(configuration)
     return {
         /**
-         * 
+         * 批量删除测控任务
+         * @summary 批量删除测控任务
          * @param {BatchRemoveDTO} batchRemoveDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -498,7 +551,8 @@ export const TelemetryPlanControllerApiFp = function(configuration?: Configurati
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 批量添加或编辑圈次指令
+         * @summary 批量添加圈次指令
          * @param {BatchSaveTelemetryInsDTO} batchSaveTelemetryInsDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -510,7 +564,8 @@ export const TelemetryPlanControllerApiFp = function(configuration?: Configurati
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 根据测控圈次ID获取对应的上注指令
+         * @summary 获取测控圈次对应的上注指令
          * @param {QueryTelemetryInsDto} queryTelemetryInsDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -522,7 +577,8 @@ export const TelemetryPlanControllerApiFp = function(configuration?: Configurati
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 根据提供的卫星ID，查询并返回该卫星的最近一次已开始的遥测圈次信息
+         * @summary 获取卫星最近的圈次信息
          * @param {QuerySatelliteDTO} querySatelliteDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -534,7 +590,8 @@ export const TelemetryPlanControllerApiFp = function(configuration?: Configurati
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 获取测控计划指令列表
+         * @summary 获取测控计划指令
          * @param {QueryDataDTO} queryDataDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -546,7 +603,8 @@ export const TelemetryPlanControllerApiFp = function(configuration?: Configurati
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 根据传入的卫星信息筛选出相关的圈次数据，统计各个状态下的圈次数量
+         * @summary 获取过境圈次统计信息
          * @param {QueryAnySatelliteDTO} queryAnySatelliteDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -558,7 +616,8 @@ export const TelemetryPlanControllerApiFp = function(configuration?: Configurati
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 获取软件上注指令列表
+         * @summary 获取软件上注指令
          * @param {QuerySatelliteDTO} querySatelliteDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -570,7 +629,8 @@ export const TelemetryPlanControllerApiFp = function(configuration?: Configurati
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 删除指定的圈次指令
+         * @summary 删除圈次指令
          * @param {RemoveTelemetryInsDto} removeTelemetryInsDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -582,7 +642,8 @@ export const TelemetryPlanControllerApiFp = function(configuration?: Configurati
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 批量保存多个测控任务，接收来自前端的任务计划数据列表，并进行数据校验、排序和手动合并处理后保存
+         * @summary 批量保存测控任务
          * @param {BatchSaveTelemetryPlanDto} batchSaveTelemetryPlanDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -594,7 +655,8 @@ export const TelemetryPlanControllerApiFp = function(configuration?: Configurati
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 添加或编辑圈次指令
+         * @summary 添加/编辑圈次指令
          * @param {SaveTelemetryPlanInstructionDto} saveTelemetryPlanInstructionDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -606,7 +668,8 @@ export const TelemetryPlanControllerApiFp = function(configuration?: Configurati
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 添加或修改测控任务，接收来自前端的任务计划信息，并批量保存测控任务数据
+         * @summary 添加或修改测控任务
          * @param {SaveTelemetryPlanDto} saveTelemetryPlanDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -618,7 +681,8 @@ export const TelemetryPlanControllerApiFp = function(configuration?: Configurati
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 添加或修改圈次描述
+         * @summary 添加或修改圈次描述
          * @param {UpdateTaskDescDTO} updateTaskDescDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -627,6 +691,19 @@ export const TelemetryPlanControllerApiFp = function(configuration?: Configurati
             const localVarAxiosArgs = await localVarAxiosParamCreator.telemetryPlanControllerUpdateDesc(updateTaskDescDTO, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['TelemetryPlanControllerApi.telemetryPlanControllerUpdateDesc']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 更新指定圈次的值班日志
+         * @summary 更新测控值班日志
+         * @param {UpdateTelemetryDutyLogDto} updateTelemetryDutyLogDto 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async telemetryPlanControllerUpdateDutyLog(updateTelemetryDutyLogDto: UpdateTelemetryDutyLogDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseBoolean>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.telemetryPlanControllerUpdateDutyLog(updateTelemetryDutyLogDto, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['TelemetryPlanControllerApi.telemetryPlanControllerUpdateDutyLog']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
     }
@@ -639,7 +716,8 @@ export const TelemetryPlanControllerApiFactory = function (configuration?: Confi
     const localVarFp = TelemetryPlanControllerApiFp(configuration)
     return {
         /**
-         * 
+         * 批量删除测控任务
+         * @summary 批量删除测控任务
          * @param {BatchRemoveDTO} batchRemoveDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -648,7 +726,8 @@ export const TelemetryPlanControllerApiFactory = function (configuration?: Confi
             return localVarFp.telemetryPlanControllerBatchRemove(batchRemoveDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 批量添加或编辑圈次指令
+         * @summary 批量添加圈次指令
          * @param {BatchSaveTelemetryInsDTO} batchSaveTelemetryInsDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -657,7 +736,8 @@ export const TelemetryPlanControllerApiFactory = function (configuration?: Confi
             return localVarFp.telemetryPlanControllerBatchSavePlanIns(batchSaveTelemetryInsDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 根据测控圈次ID获取对应的上注指令
+         * @summary 获取测控圈次对应的上注指令
          * @param {QueryTelemetryInsDto} queryTelemetryInsDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -666,7 +746,8 @@ export const TelemetryPlanControllerApiFactory = function (configuration?: Confi
             return localVarFp.telemetryPlanControllerGetInstructionsByPlanId(queryTelemetryInsDto, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 根据提供的卫星ID，查询并返回该卫星的最近一次已开始的遥测圈次信息
+         * @summary 获取卫星最近的圈次信息
          * @param {QuerySatelliteDTO} querySatelliteDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -675,7 +756,8 @@ export const TelemetryPlanControllerApiFactory = function (configuration?: Confi
             return localVarFp.telemetryPlanControllerGetLastTelemetryPlan(querySatelliteDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 获取测控计划指令列表
+         * @summary 获取测控计划指令
          * @param {QueryDataDTO} queryDataDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -684,7 +766,8 @@ export const TelemetryPlanControllerApiFactory = function (configuration?: Confi
             return localVarFp.telemetryPlanControllerGetTelemetryPlanIns(queryDataDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 根据传入的卫星信息筛选出相关的圈次数据，统计各个状态下的圈次数量
+         * @summary 获取过境圈次统计信息
          * @param {QueryAnySatelliteDTO} queryAnySatelliteDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -693,7 +776,8 @@ export const TelemetryPlanControllerApiFactory = function (configuration?: Confi
             return localVarFp.telemetryPlanControllerGetTelemetryPlanTotal(queryAnySatelliteDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 获取软件上注指令列表
+         * @summary 获取软件上注指令
          * @param {QuerySatelliteDTO} querySatelliteDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -702,7 +786,8 @@ export const TelemetryPlanControllerApiFactory = function (configuration?: Confi
             return localVarFp.telemetryPlanControllerGetUploadInstructions(querySatelliteDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 删除指定的圈次指令
+         * @summary 删除圈次指令
          * @param {RemoveTelemetryInsDto} removeTelemetryInsDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -711,7 +796,8 @@ export const TelemetryPlanControllerApiFactory = function (configuration?: Confi
             return localVarFp.telemetryPlanControllerRemovePlanIns(removeTelemetryInsDto, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 批量保存多个测控任务，接收来自前端的任务计划数据列表，并进行数据校验、排序和手动合并处理后保存
+         * @summary 批量保存测控任务
          * @param {BatchSaveTelemetryPlanDto} batchSaveTelemetryPlanDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -720,7 +806,8 @@ export const TelemetryPlanControllerApiFactory = function (configuration?: Confi
             return localVarFp.telemetryPlanControllerSaveBatch(batchSaveTelemetryPlanDto, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 添加或编辑圈次指令
+         * @summary 添加/编辑圈次指令
          * @param {SaveTelemetryPlanInstructionDto} saveTelemetryPlanInstructionDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -729,7 +816,8 @@ export const TelemetryPlanControllerApiFactory = function (configuration?: Confi
             return localVarFp.telemetryPlanControllerSaveOrUpdatePlanIns(saveTelemetryPlanInstructionDto, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 添加或修改测控任务，接收来自前端的任务计划信息，并批量保存测控任务数据
+         * @summary 添加或修改测控任务
          * @param {SaveTelemetryPlanDto} saveTelemetryPlanDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -738,13 +826,24 @@ export const TelemetryPlanControllerApiFactory = function (configuration?: Confi
             return localVarFp.telemetryPlanControllerUpdate(saveTelemetryPlanDto, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 添加或修改圈次描述
+         * @summary 添加或修改圈次描述
          * @param {UpdateTaskDescDTO} updateTaskDescDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
         telemetryPlanControllerUpdateDesc(updateTaskDescDTO: UpdateTaskDescDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject> {
             return localVarFp.telemetryPlanControllerUpdateDesc(updateTaskDescDTO, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 更新指定圈次的值班日志
+         * @summary 更新测控值班日志
+         * @param {UpdateTelemetryDutyLogDto} updateTelemetryDutyLogDto 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        telemetryPlanControllerUpdateDutyLog(updateTelemetryDutyLogDto: UpdateTelemetryDutyLogDto, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseBoolean> {
+            return localVarFp.telemetryPlanControllerUpdateDutyLog(updateTelemetryDutyLogDto, options).then((request) => request(axios, basePath));
         },
     };
 };
@@ -754,7 +853,8 @@ export const TelemetryPlanControllerApiFactory = function (configuration?: Confi
  */
 export interface TelemetryPlanControllerApiInterface {
     /**
-     * 
+     * 批量删除测控任务
+     * @summary 批量删除测控任务
      * @param {BatchRemoveDTO} batchRemoveDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -762,7 +862,8 @@ export interface TelemetryPlanControllerApiInterface {
     telemetryPlanControllerBatchRemove(batchRemoveDTO: BatchRemoveDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
 
     /**
-     * 
+     * 批量添加或编辑圈次指令
+     * @summary 批量添加圈次指令
      * @param {BatchSaveTelemetryInsDTO} batchSaveTelemetryInsDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -770,7 +871,8 @@ export interface TelemetryPlanControllerApiInterface {
     telemetryPlanControllerBatchSavePlanIns(batchSaveTelemetryInsDTO: BatchSaveTelemetryInsDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
 
     /**
-     * 
+     * 根据测控圈次ID获取对应的上注指令
+     * @summary 获取测控圈次对应的上注指令
      * @param {QueryTelemetryInsDto} queryTelemetryInsDto 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -778,7 +880,8 @@ export interface TelemetryPlanControllerApiInterface {
     telemetryPlanControllerGetInstructionsByPlanId(queryTelemetryInsDto: QueryTelemetryInsDto, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListRTelemetryPlanInstruction>;
 
     /**
-     * 
+     * 根据提供的卫星ID，查询并返回该卫星的最近一次已开始的遥测圈次信息
+     * @summary 获取卫星最近的圈次信息
      * @param {QuerySatelliteDTO} querySatelliteDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -786,7 +889,8 @@ export interface TelemetryPlanControllerApiInterface {
     telemetryPlanControllerGetLastTelemetryPlan(querySatelliteDTO: QuerySatelliteDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseLastTelemetryPlanVO>;
 
     /**
-     * 
+     * 获取测控计划指令列表
+     * @summary 获取测控计划指令
      * @param {QueryDataDTO} queryDataDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -794,7 +898,8 @@ export interface TelemetryPlanControllerApiInterface {
     telemetryPlanControllerGetTelemetryPlanIns(queryDataDTO: QueryDataDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListRTelemetryPlanInstruction>;
 
     /**
-     * 
+     * 根据传入的卫星信息筛选出相关的圈次数据，统计各个状态下的圈次数量
+     * @summary 获取过境圈次统计信息
      * @param {QueryAnySatelliteDTO} queryAnySatelliteDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -802,7 +907,8 @@ export interface TelemetryPlanControllerApiInterface {
     telemetryPlanControllerGetTelemetryPlanTotal(queryAnySatelliteDTO: QueryAnySatelliteDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseTelemetryTotalVo>;
 
     /**
-     * 
+     * 获取软件上注指令列表
+     * @summary 获取软件上注指令
      * @param {QuerySatelliteDTO} querySatelliteDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -810,7 +916,8 @@ export interface TelemetryPlanControllerApiInterface {
     telemetryPlanControllerGetUploadInstructions(querySatelliteDTO: QuerySatelliteDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
 
     /**
-     * 
+     * 删除指定的圈次指令
+     * @summary 删除圈次指令
      * @param {RemoveTelemetryInsDto} removeTelemetryInsDto 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -818,7 +925,8 @@ export interface TelemetryPlanControllerApiInterface {
     telemetryPlanControllerRemovePlanIns(removeTelemetryInsDto: RemoveTelemetryInsDto, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
 
     /**
-     * 
+     * 批量保存多个测控任务，接收来自前端的任务计划数据列表，并进行数据校验、排序和手动合并处理后保存
+     * @summary 批量保存测控任务
      * @param {BatchSaveTelemetryPlanDto} batchSaveTelemetryPlanDto 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -826,7 +934,8 @@ export interface TelemetryPlanControllerApiInterface {
     telemetryPlanControllerSaveBatch(batchSaveTelemetryPlanDto: BatchSaveTelemetryPlanDto, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
 
     /**
-     * 
+     * 添加或编辑圈次指令
+     * @summary 添加/编辑圈次指令
      * @param {SaveTelemetryPlanInstructionDto} saveTelemetryPlanInstructionDto 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -834,7 +943,8 @@ export interface TelemetryPlanControllerApiInterface {
     telemetryPlanControllerSaveOrUpdatePlanIns(saveTelemetryPlanInstructionDto: SaveTelemetryPlanInstructionDto, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
 
     /**
-     * 
+     * 添加或修改测控任务，接收来自前端的任务计划信息，并批量保存测控任务数据
+     * @summary 添加或修改测控任务
      * @param {SaveTelemetryPlanDto} saveTelemetryPlanDto 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -842,12 +952,22 @@ export interface TelemetryPlanControllerApiInterface {
     telemetryPlanControllerUpdate(saveTelemetryPlanDto: SaveTelemetryPlanDto, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
 
     /**
-     * 
+     * 添加或修改圈次描述
+     * @summary 添加或修改圈次描述
      * @param {UpdateTaskDescDTO} updateTaskDescDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     telemetryPlanControllerUpdateDesc(updateTaskDescDTO: UpdateTaskDescDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
+
+    /**
+     * 更新指定圈次的值班日志
+     * @summary 更新测控值班日志
+     * @param {UpdateTelemetryDutyLogDto} updateTelemetryDutyLogDto 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    telemetryPlanControllerUpdateDutyLog(updateTelemetryDutyLogDto: UpdateTelemetryDutyLogDto, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseBoolean>;
 
 }
 
@@ -856,7 +976,8 @@ export interface TelemetryPlanControllerApiInterface {
  */
 export class TelemetryPlanControllerApi extends BaseAPI implements TelemetryPlanControllerApiInterface {
     /**
-     * 
+     * 批量删除测控任务
+     * @summary 批量删除测控任务
      * @param {BatchRemoveDTO} batchRemoveDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -866,7 +987,8 @@ export class TelemetryPlanControllerApi extends BaseAPI implements TelemetryPlan
     }
 
     /**
-     * 
+     * 批量添加或编辑圈次指令
+     * @summary 批量添加圈次指令
      * @param {BatchSaveTelemetryInsDTO} batchSaveTelemetryInsDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -876,7 +998,8 @@ export class TelemetryPlanControllerApi extends BaseAPI implements TelemetryPlan
     }
 
     /**
-     * 
+     * 根据测控圈次ID获取对应的上注指令
+     * @summary 获取测控圈次对应的上注指令
      * @param {QueryTelemetryInsDto} queryTelemetryInsDto 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -886,7 +1009,8 @@ export class TelemetryPlanControllerApi extends BaseAPI implements TelemetryPlan
     }
 
     /**
-     * 
+     * 根据提供的卫星ID，查询并返回该卫星的最近一次已开始的遥测圈次信息
+     * @summary 获取卫星最近的圈次信息
      * @param {QuerySatelliteDTO} querySatelliteDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -896,7 +1020,8 @@ export class TelemetryPlanControllerApi extends BaseAPI implements TelemetryPlan
     }
 
     /**
-     * 
+     * 获取测控计划指令列表
+     * @summary 获取测控计划指令
      * @param {QueryDataDTO} queryDataDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -906,7 +1031,8 @@ export class TelemetryPlanControllerApi extends BaseAPI implements TelemetryPlan
     }
 
     /**
-     * 
+     * 根据传入的卫星信息筛选出相关的圈次数据，统计各个状态下的圈次数量
+     * @summary 获取过境圈次统计信息
      * @param {QueryAnySatelliteDTO} queryAnySatelliteDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -916,7 +1042,8 @@ export class TelemetryPlanControllerApi extends BaseAPI implements TelemetryPlan
     }
 
     /**
-     * 
+     * 获取软件上注指令列表
+     * @summary 获取软件上注指令
      * @param {QuerySatelliteDTO} querySatelliteDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -926,7 +1053,8 @@ export class TelemetryPlanControllerApi extends BaseAPI implements TelemetryPlan
     }
 
     /**
-     * 
+     * 删除指定的圈次指令
+     * @summary 删除圈次指令
      * @param {RemoveTelemetryInsDto} removeTelemetryInsDto 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -936,7 +1064,8 @@ export class TelemetryPlanControllerApi extends BaseAPI implements TelemetryPlan
     }
 
     /**
-     * 
+     * 批量保存多个测控任务，接收来自前端的任务计划数据列表，并进行数据校验、排序和手动合并处理后保存
+     * @summary 批量保存测控任务
      * @param {BatchSaveTelemetryPlanDto} batchSaveTelemetryPlanDto 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -946,7 +1075,8 @@ export class TelemetryPlanControllerApi extends BaseAPI implements TelemetryPlan
     }
 
     /**
-     * 
+     * 添加或编辑圈次指令
+     * @summary 添加/编辑圈次指令
      * @param {SaveTelemetryPlanInstructionDto} saveTelemetryPlanInstructionDto 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -956,7 +1086,8 @@ export class TelemetryPlanControllerApi extends BaseAPI implements TelemetryPlan
     }
 
     /**
-     * 
+     * 添加或修改测控任务，接收来自前端的任务计划信息，并批量保存测控任务数据
+     * @summary 添加或修改测控任务
      * @param {SaveTelemetryPlanDto} saveTelemetryPlanDto 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -966,13 +1097,25 @@ export class TelemetryPlanControllerApi extends BaseAPI implements TelemetryPlan
     }
 
     /**
-     * 
+     * 添加或修改圈次描述
+     * @summary 添加或修改圈次描述
      * @param {UpdateTaskDescDTO} updateTaskDescDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     public telemetryPlanControllerUpdateDesc(updateTaskDescDTO: UpdateTaskDescDTO, options?: RawAxiosRequestConfig) {
         return TelemetryPlanControllerApiFp(this.configuration).telemetryPlanControllerUpdateDesc(updateTaskDescDTO, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 更新指定圈次的值班日志
+     * @summary 更新测控值班日志
+     * @param {UpdateTelemetryDutyLogDto} updateTelemetryDutyLogDto 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public telemetryPlanControllerUpdateDutyLog(updateTelemetryDutyLogDto: UpdateTelemetryDutyLogDto, options?: RawAxiosRequestConfig) {
+        return TelemetryPlanControllerApiFp(this.configuration).telemetryPlanControllerUpdateDutyLog(updateTelemetryDutyLogDto, options).then((request) => request(this.axios, this.basePath));
     }
 }
 

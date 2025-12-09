@@ -51,7 +51,8 @@ import type { SaveSatelliteVo } from '../models';
 export const SatelliteControllerApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
         /**
-         * 
+         * 获取卫星指令发送虚拟信道识别字
+         * @summary 获取卫星指令发送虚拟信道识别字
          * @param {QuerySatelliteDTO} querySatelliteDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -86,7 +87,8 @@ export const SatelliteControllerApiAxiosParamCreator = function (configuration?:
             };
         },
         /**
-         * 
+         * 查询卫星列表
+         * @summary 卫星列表
          * @param {QuerySatelliteListDTO} querySatelliteListDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -121,7 +123,8 @@ export const SatelliteControllerApiAxiosParamCreator = function (configuration?:
             };
         },
         /**
-         * 
+         * 查询卫星上行锁定状态
+         * @summary 卫星上行锁定状态
          * @param {QuerySatelliteDTO} satelliteDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -159,7 +162,8 @@ export const SatelliteControllerApiAxiosParamCreator = function (configuration?:
             };
         },
         /**
-         * 
+         * 查询卫星授权分组信息
+         * @summary 卫星授权分组信息
          * @param {number} [type] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -193,7 +197,8 @@ export const SatelliteControllerApiAxiosParamCreator = function (configuration?:
             };
         },
         /**
-         * 
+         * 启用/禁用卫星
+         * @summary 启用/禁用卫星
          * @param {QuerySatelliteDTO} querySatelliteDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -228,7 +233,8 @@ export const SatelliteControllerApiAxiosParamCreator = function (configuration?:
             };
         },
         /**
-         * 
+         * 查询卫星统计信息
+         * @summary 卫星统计
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -257,7 +263,8 @@ export const SatelliteControllerApiAxiosParamCreator = function (configuration?:
             };
         },
         /**
-         * 
+         * 更新卫星头像
+         * @summary 更新卫星头像
          * @param {string} satelliteId 
          * @param {SatelliteControllerUpdateAvatarRequest} [satelliteControllerUpdateAvatarRequest] 
          * @param {*} [options] Override http request option.
@@ -297,7 +304,8 @@ export const SatelliteControllerApiAxiosParamCreator = function (configuration?:
             };
         },
         /**
-         * 
+         * 更新卫星信息
+         * @summary 更新卫星信息
          * @param {SaveSatelliteVo} saveSatelliteVo 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -341,7 +349,8 @@ export const SatelliteControllerApiFp = function(configuration?: Configuration) 
     const localVarAxiosParamCreator = SatelliteControllerApiAxiosParamCreator(configuration)
     return {
         /**
-         * 
+         * 获取卫星指令发送虚拟信道识别字
+         * @summary 获取卫星指令发送虚拟信道识别字
          * @param {QuerySatelliteDTO} querySatelliteDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -353,7 +362,8 @@ export const SatelliteControllerApiFp = function(configuration?: Configuration) 
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 查询卫星列表
+         * @summary 卫星列表
          * @param {QuerySatelliteListDTO} querySatelliteListDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -365,7 +375,8 @@ export const SatelliteControllerApiFp = function(configuration?: Configuration) 
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 查询卫星上行锁定状态
+         * @summary 卫星上行锁定状态
          * @param {QuerySatelliteDTO} satelliteDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -377,7 +388,8 @@ export const SatelliteControllerApiFp = function(configuration?: Configuration) 
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 查询卫星授权分组信息
+         * @summary 卫星授权分组信息
          * @param {number} [type] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -389,7 +401,8 @@ export const SatelliteControllerApiFp = function(configuration?: Configuration) 
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 启用/禁用卫星
+         * @summary 启用/禁用卫星
          * @param {QuerySatelliteDTO} querySatelliteDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -401,7 +414,8 @@ export const SatelliteControllerApiFp = function(configuration?: Configuration) 
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 查询卫星统计信息
+         * @summary 卫星统计
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -412,7 +426,8 @@ export const SatelliteControllerApiFp = function(configuration?: Configuration) 
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 更新卫星头像
+         * @summary 更新卫星头像
          * @param {string} satelliteId 
          * @param {SatelliteControllerUpdateAvatarRequest} [satelliteControllerUpdateAvatarRequest] 
          * @param {*} [options] Override http request option.
@@ -425,7 +440,8 @@ export const SatelliteControllerApiFp = function(configuration?: Configuration) 
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 更新卫星信息
+         * @summary 更新卫星信息
          * @param {SaveSatelliteVo} saveSatelliteVo 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -446,7 +462,8 @@ export const SatelliteControllerApiFactory = function (configuration?: Configura
     const localVarFp = SatelliteControllerApiFp(configuration)
     return {
         /**
-         * 
+         * 获取卫星指令发送虚拟信道识别字
+         * @summary 获取卫星指令发送虚拟信道识别字
          * @param {QuerySatelliteDTO} querySatelliteDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -455,7 +472,8 @@ export const SatelliteControllerApiFactory = function (configuration?: Configura
             return localVarFp.satelliteControllerGetInstructionVirtualChannel(querySatelliteDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 查询卫星列表
+         * @summary 卫星列表
          * @param {QuerySatelliteListDTO} querySatelliteListDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -464,7 +482,8 @@ export const SatelliteControllerApiFactory = function (configuration?: Configura
             return localVarFp.satelliteControllerList(querySatelliteListDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 查询卫星上行锁定状态
+         * @summary 卫星上行锁定状态
          * @param {QuerySatelliteDTO} satelliteDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -473,7 +492,8 @@ export const SatelliteControllerApiFactory = function (configuration?: Configura
             return localVarFp.satelliteControllerLockStatus(satelliteDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 查询卫星授权分组信息
+         * @summary 卫星授权分组信息
          * @param {number} [type] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -482,7 +502,8 @@ export const SatelliteControllerApiFactory = function (configuration?: Configura
             return localVarFp.satelliteControllerQueryAuthedSatellite(type, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 启用/禁用卫星
+         * @summary 启用/禁用卫星
          * @param {QuerySatelliteDTO} querySatelliteDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -491,7 +512,8 @@ export const SatelliteControllerApiFactory = function (configuration?: Configura
             return localVarFp.satelliteControllerToggleSatelliteStatus(querySatelliteDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 查询卫星统计信息
+         * @summary 卫星统计
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -499,7 +521,8 @@ export const SatelliteControllerApiFactory = function (configuration?: Configura
             return localVarFp.satelliteControllerTotalInfo(options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 更新卫星头像
+         * @summary 更新卫星头像
          * @param {string} satelliteId 
          * @param {SatelliteControllerUpdateAvatarRequest} [satelliteControllerUpdateAvatarRequest] 
          * @param {*} [options] Override http request option.
@@ -509,7 +532,8 @@ export const SatelliteControllerApiFactory = function (configuration?: Configura
             return localVarFp.satelliteControllerUpdateAvatar(satelliteId, satelliteControllerUpdateAvatarRequest, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 更新卫星信息
+         * @summary 更新卫星信息
          * @param {SaveSatelliteVo} saveSatelliteVo 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -525,7 +549,8 @@ export const SatelliteControllerApiFactory = function (configuration?: Configura
  */
 export interface SatelliteControllerApiInterface {
     /**
-     * 
+     * 获取卫星指令发送虚拟信道识别字
+     * @summary 获取卫星指令发送虚拟信道识别字
      * @param {QuerySatelliteDTO} querySatelliteDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -533,7 +558,8 @@ export interface SatelliteControllerApiInterface {
     satelliteControllerGetInstructionVirtualChannel(querySatelliteDTO: QuerySatelliteDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseMapStringString>;
 
     /**
-     * 
+     * 查询卫星列表
+     * @summary 卫星列表
      * @param {QuerySatelliteListDTO} querySatelliteListDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -541,7 +567,8 @@ export interface SatelliteControllerApiInterface {
     satelliteControllerList(querySatelliteListDTO: QuerySatelliteListDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListShowSatelliteVo>;
 
     /**
-     * 
+     * 查询卫星上行锁定状态
+     * @summary 卫星上行锁定状态
      * @param {QuerySatelliteDTO} satelliteDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -549,7 +576,8 @@ export interface SatelliteControllerApiInterface {
     satelliteControllerLockStatus(satelliteDTO: QuerySatelliteDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseBoolean>;
 
     /**
-     * 
+     * 查询卫星授权分组信息
+     * @summary 卫星授权分组信息
      * @param {number} [type] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -557,7 +585,8 @@ export interface SatelliteControllerApiInterface {
     satelliteControllerQueryAuthedSatellite(type?: number, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseMapStringListBSatellite>;
 
     /**
-     * 
+     * 启用/禁用卫星
+     * @summary 启用/禁用卫星
      * @param {QuerySatelliteDTO} querySatelliteDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -565,14 +594,16 @@ export interface SatelliteControllerApiInterface {
     satelliteControllerToggleSatelliteStatus(querySatelliteDTO: QuerySatelliteDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
 
     /**
-     * 
+     * 查询卫星统计信息
+     * @summary 卫星统计
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     satelliteControllerTotalInfo(options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseSatelliteTotalVo>;
 
     /**
-     * 
+     * 更新卫星头像
+     * @summary 更新卫星头像
      * @param {string} satelliteId 
      * @param {SatelliteControllerUpdateAvatarRequest} [satelliteControllerUpdateAvatarRequest] 
      * @param {*} [options] Override http request option.
@@ -581,7 +612,8 @@ export interface SatelliteControllerApiInterface {
     satelliteControllerUpdateAvatar(satelliteId: string, satelliteControllerUpdateAvatarRequest?: SatelliteControllerUpdateAvatarRequest, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseString>;
 
     /**
-     * 
+     * 更新卫星信息
+     * @summary 更新卫星信息
      * @param {SaveSatelliteVo} saveSatelliteVo 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -595,7 +627,8 @@ export interface SatelliteControllerApiInterface {
  */
 export class SatelliteControllerApi extends BaseAPI implements SatelliteControllerApiInterface {
     /**
-     * 
+     * 获取卫星指令发送虚拟信道识别字
+     * @summary 获取卫星指令发送虚拟信道识别字
      * @param {QuerySatelliteDTO} querySatelliteDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -605,7 +638,8 @@ export class SatelliteControllerApi extends BaseAPI implements SatelliteControll
     }
 
     /**
-     * 
+     * 查询卫星列表
+     * @summary 卫星列表
      * @param {QuerySatelliteListDTO} querySatelliteListDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -615,7 +649,8 @@ export class SatelliteControllerApi extends BaseAPI implements SatelliteControll
     }
 
     /**
-     * 
+     * 查询卫星上行锁定状态
+     * @summary 卫星上行锁定状态
      * @param {QuerySatelliteDTO} satelliteDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -625,7 +660,8 @@ export class SatelliteControllerApi extends BaseAPI implements SatelliteControll
     }
 
     /**
-     * 
+     * 查询卫星授权分组信息
+     * @summary 卫星授权分组信息
      * @param {number} [type] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -635,7 +671,8 @@ export class SatelliteControllerApi extends BaseAPI implements SatelliteControll
     }
 
     /**
-     * 
+     * 启用/禁用卫星
+     * @summary 启用/禁用卫星
      * @param {QuerySatelliteDTO} querySatelliteDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -645,7 +682,8 @@ export class SatelliteControllerApi extends BaseAPI implements SatelliteControll
     }
 
     /**
-     * 
+     * 查询卫星统计信息
+     * @summary 卫星统计
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
@@ -654,7 +692,8 @@ export class SatelliteControllerApi extends BaseAPI implements SatelliteControll
     }
 
     /**
-     * 
+     * 更新卫星头像
+     * @summary 更新卫星头像
      * @param {string} satelliteId 
      * @param {SatelliteControllerUpdateAvatarRequest} [satelliteControllerUpdateAvatarRequest] 
      * @param {*} [options] Override http request option.
@@ -665,7 +704,8 @@ export class SatelliteControllerApi extends BaseAPI implements SatelliteControll
     }
 
     /**
-     * 
+     * 更新卫星信息
+     * @summary 更新卫星信息
      * @param {SaveSatelliteVo} saveSatelliteVo 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}

@@ -25,11 +25,11 @@
             </div>
             <div class="info-row">
               <span class="label">卫星名称</span>
-              <span class="value">{{ plan.satellite?.cnName || '-' }}</span>
+              <span class="value">{{ plan.satelliteName || '-' }}</span>
             </div>
             <div class="info-row">
               <span class="label">任务圈号</span>
-              <span class="value">{{ plan.periodNum || '-' }}</span>
+              <span class="value">{{ plan.code || '-' }}</span>
             </div>
             <div class="info-row">
               <span class="label">圈次类型</span>
@@ -76,11 +76,8 @@
               <span class="label">值班人员</span>
               <span class="value">
                 {{ plan.caretakerUser?.nickname || '-' }}
+                ({{ plan.caretakerUser?.mobile || '-' }})
               </span>
-            </div>
-            <div class="info-row" v-if="plan.caretakerUser">
-              <span class="label">手机号</span>
-              <span class="value">{{ plan.caretakerUser?.mobile || '-' }}</span>
             </div>
           </div>
         </div>
@@ -266,15 +263,25 @@
       width="80%"
       class="instruction-picker-dialog"
     >
-      <InstructionPicker
-        v-if="satellite"
-        ref="instructionPickerRef"
-        :satellite-id="String(satellite.id)"
-        :is-show-ins-content="true"
-        :table-height="getInstructionPickerHeight"
-        @on-ins-selected="onInsSelected"
-        @on-batch-ins-selected="onBatchInsSelected"
-      />
+      <div class="instruction-picker-content h-full">
+        <InstructionPicker
+          v-if="satellite"
+          ref="instructionPickerRef"
+          :satellite-id="String(satellite.id)"
+          :is-show-ins-content="true"
+          @on-ins-selected="onInsSelected"
+          @on-batch-ins-selected="onBatchInsSelected"
+        />
+      </div>
+
+      <template #footer>
+        <Button size="small" @click="instructionPickerVisible = false">
+          取消
+        </Button>
+        <Button type="primary" size="small" @click="handleAddInstruction">
+          确认添加
+        </Button>
+      </template>
     </Dialog>
   </Dialog>
 </template>
@@ -319,10 +326,6 @@ const instructionPickerVisible = ref(false)
 const instructionPickerRef = ref<any>(null)
 
 const satellite = computed(() => app.satellite)
-
-const getInstructionPickerHeight = computed(() => {
-  return document.body.offsetHeight * 0.8 - 90
-})
 
 const showDialog = (planData: any) => {
   plan.value = planData
@@ -455,8 +458,22 @@ const onInsSelected = async (ins: any) => {
     description: ins.name,
     taskType: 1,
     telemetryPlanId: plan.value.id,
+    satelliteId: satellite.value?.id,
   }
+
+  console.log(planIns, 'planIns')
+
   await savePlanIns(planIns)
+}
+
+const handleAddInstruction = async () => {
+  if (!plan.value?.id) {
+    return
+  }
+  const currentIns = instructionPickerRef.value?.getCurrentEvent()
+  if (currentIns) {
+    await onInsSelected(currentIns)
+  }
 }
 
 /**
@@ -931,5 +948,12 @@ defineExpose({
     }
   }
 }
+</style>
 
+<style lang="scss">
+.instruction-picker-dialog {
+  .el-dialog__body {
+    height: 75vh;
+  }
+}
 </style>

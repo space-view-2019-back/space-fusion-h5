@@ -11,7 +11,7 @@ import { dataTransmissionTaskApi } from '@/utils/generatedRequest'
 import { imagingTaskApi } from '@/utils/generatedRequest'
 import {
   instructionApi,
-  satelliteStationApi,
+  stationApi,
   taskPlanApi,
   telemetryPlanApi,
 } from '@/utils/generatedRequest'
@@ -40,6 +40,7 @@ export const shortcuts = ref([
 
 export const pageSizeOptions = ref([10, 20, 50, 100])
 
+let timer: null | number = null
 export function useTaskManage() {
   const loading = ref(false)
   const tableData = ref<any[]>([])
@@ -66,7 +67,7 @@ export function useTaskManage() {
     satelliteId: '',
     taskType: 1 as number, // 1=测控任务, 2=数传任务, 3=成像任务
     timeRange: [
-      dayjs().subtract(7, 'day').format('YYYY-MM-DD HH:mm:ss'),
+      dayjs().subtract(30, 'day').format('YYYY-MM-DD HH:mm:ss'),
       dayjs().format('YYYY-MM-DD HH:mm:ss'),
     ] as string[],
     page: {
@@ -77,89 +78,99 @@ export function useTaskManage() {
   })
 
   const getData = async () => {
-    if (!appStore.satellite?.id) return
-    loading.value = true
-    tableData.value = []
-    try {
-      const { taskType, timeRange } = searchQuery.value
-      const satelliteId = appStore.satellite?.id
-
-      pageParamMap[taskType || 1].current = searchQuery.value.page.current
-      pageParamMap[taskType || 1].size = searchQuery.value.page.size
-
-      let res
-
-      switch (taskType) {
-        case 1: // 测控任务
-          // 地面站信息
-          getStationList('测控')
-          // res = await satelliteStationApi.telemetryPlanControllerListPaging({
-          //   telemetryPlan: {
-          //     satelliteId,
-          //   },
-          //   page: {
-          //     current: 1,
-          //     size: 100,
-          //   },
-          // })
-
-          res = (await taskPlanApi.taskPlanControllerListPage({
-            satelliteId,
-            startTime: timeRange[0],
-            endTime: timeRange[1],
-            page: {
-              current: String(searchQuery.value.page.current),
-              size: String(searchQuery.value.page.size),
-            },
-            missionType: QueryTelemetryPlanVOMissionTypeEnum.TELEMETRY_PLAN,
-          })) as any
-          break
-        case 2: // 数传任务
-          res =
-            await dataTransmissionTaskApi.dataTransmissionTaskControllerListPaging(
-              {
-                dataTransmissionTask: {
-                  satelliteId,
-                },
-                page: {
-                  current: searchQuery.value.page.current,
-                  size: searchQuery.value.page.size,
-                },
-              }
-            )
-          break
-        case 3: // 成像任务
-          res = await imagingTaskApi.imagingTaskControllerListPaging({
-            imagingTask: {
-              satelliteId,
-            },
-            page: {
-              current: 1,
-              size: 100,
-            },
-          })
-          break
-      }
-
-      if (res?.data?.status) {
-        // @ts-ignore
-        tableData.value = res.data.info?.records || []
-        searchQuery.value.page.total = res.data.info?.total || 0
-      }
-    } catch (error) {
-      console.error('Failed to load data', error)
-      ElMessage.error('获取数据失败')
-    } finally {
-      loading.value = false
+    if (timer) {
+      clearTimeout(timer)
     }
+    timer = setTimeout(async () => {
+      if (!appStore.satellite?.id || !searchQuery.value.timeRange.length) return
+      loading.value = true
+      tableData.value = []
+      try {
+        const { taskType, timeRange } = searchQuery.value
+        const satelliteId = appStore.satellite?.id
+
+        pageParamMap[taskType || 1].current = searchQuery.value.page.current
+        pageParamMap[taskType || 1].size = searchQuery.value.page.size
+
+        let res
+
+        switch (taskType) {
+          case 1: // 测控任务
+            // 地面站信息
+            getStationList('测控')
+            // res = await satelliteStationApi.telemetryPlanControllerListPaging({
+            //   telemetryPlan: {
+            //     satelliteId,
+            //   },
+            //   page: {
+            //     current: 1,
+            //     size: 100,
+            //   },
+            // })
+
+            res = (await taskPlanApi.taskPlanControllerListPage({
+              satelliteId,
+              startTime: timeRange[0],
+              endTime: timeRange[1],
+              page: {
+                current: String(searchQuery.value.page.current),
+                size: String(searchQuery.value.page.size),
+              },
+              missionType: QueryTelemetryPlanVOMissionTypeEnum.TELEMETRY_PLAN,
+            })) as any
+            break
+          case 2: // 数传任务
+            res =
+              await dataTransmissionTaskApi.dataTransmissionTaskControllerListPaging(
+                {
+                  dataTransmissionTask: {
+                    satelliteId,
+                  },
+                  page: {
+                    current: String(searchQuery.value.page.current),
+                    size: String(searchQuery.value.page.size),
+                  },
+                }
+              )
+            break
+          case 3: // 成像任务
+            res = await imagingTaskApi.imagingTaskControllerListPaging({
+              imagingTask: {
+                satelliteId,
+              },
+              page: {
+                current: String(1),
+                size: String(100),
+              },
+            })
+            break
+        }
+
+        if (res?.data?.status) {
+          // @ts-ignore
+          tableData.value = res.data.info?.records || []
+          searchQuery.value.page.total = res.data.info?.total || 0
+        }
+      } catch (error) {
+        console.error('Failed to load data', error)
+        ElMessage.error('获取数据失败')
+      } finally {
+        loading.value = false
+      }
+    }, 30)
   }
 
   watch(
-    [() => appStore.satellite, () => searchQuery.value],
+    [
+      () => appStore.satellite?.id,
+      () => searchQuery.value.taskType,
+      () => searchQuery.value.timeRange,
+      () => searchQuery.value.page.current,
+      () => searchQuery.value.page.size,
+    ],
     () => {
       getData()
-    },
-    { deep: true }
+    }
   )
 
   const deleteItem = async (row: any) => {
@@ -211,11 +222,16 @@ export function useTaskManage() {
 
   // 获取地面站列表
   const getStationList = async (type: '测控' | '数传' | '成像') => {
-    const res =
-      await satelliteStationApi.satelliteStationControllerGetStationBySatelliteIdAndFunction(
-        appStore.satellite?.id || '',
-        type
-      )
+    const res = await stationApi.stationControllerSelectList({
+      functions: type,
+      satelliteIds: [appStore.satellite?.id || ''],
+    })
+
+    // const res =
+    //   await satelliteStationApi.satelliteStationControllerGetStationBySatelliteIdAndFunction(
+    //     appStore.satellite?.id || '',
+    //     type
+    //   )
     if (res?.data?.status) {
       taskManageStore.setStationList(res.data.info || [])
     }

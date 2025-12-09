@@ -67,7 +67,8 @@ import type { UseAnomalyResultDTO } from '../models';
 export const WatchRuleControllerApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
         /**
-         * 
+         * 解析给定的表达式，返回其结构化表示
+         * @summary 解析表达式
          * @param {TransExpDto} transExpDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -102,7 +103,8 @@ export const WatchRuleControllerApiAxiosParamCreator = function (configuration?:
             };
         },
         /**
-         * 
+         * 查询当前登录用户的申请中心（我的待办）列表
+         * @summary 查询申请中心
          * @param {QueryApplyCenterWatchDTO} queryApplyCenterWatchDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -137,7 +139,8 @@ export const WatchRuleControllerApiAxiosParamCreator = function (configuration?:
             };
         },
         /**
-         * 
+         * 将一个待处理的规则申请转交给其他用户
+         * @summary 转交规则申请
          * @param {RuleApplyTransmitDTO} ruleApplyTransmitDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -172,7 +175,8 @@ export const WatchRuleControllerApiAxiosParamCreator = function (configuration?:
             };
         },
         /**
-         * 
+         * 撤销一个处于待校验或待审批状态的规则申请
+         * @summary 撤销规则申请
          * @param {string} versionId 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -208,7 +212,8 @@ export const WatchRuleControllerApiAxiosParamCreator = function (configuration?:
             };
         },
         /**
-         * 
+         * 提交一个变更规则状态（启用/禁用）的申请
+         * @summary 变更规则状态
          * @param {UpdateWatchRuleStatusDTO} updateWatchRuleStatusDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -243,7 +248,8 @@ export const WatchRuleControllerApiAxiosParamCreator = function (configuration?:
             };
         },
         /**
-         * 
+         * 异常结果规则生成
+         * @summary 异常结果规则生成
          * @param {GenerateAnomalyAnalyzeTask} generateAnomalyAnalyzeTask 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -278,7 +284,8 @@ export const WatchRuleControllerApiAxiosParamCreator = function (configuration?:
             };
         },
         /**
-         * 
+         * 对规则进行操作（审批/校验）
+         * @summary 操作（审批/校验）规则
          * @param {OperateRuleDTO} operateRuleDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -313,7 +320,8 @@ export const WatchRuleControllerApiAxiosParamCreator = function (configuration?:
             };
         },
         /**
-         * 
+         * 根据版本ID查询规则的申请与操作日志
+         * @summary 查询规则申请日志
          * @param {QueryApplyLogDTO} queryApplyLogDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -348,7 +356,8 @@ export const WatchRuleControllerApiAxiosParamCreator = function (configuration?:
             };
         },
         /**
-         * 
+         * 查询判读规则列表
+         * @summary 查询判读规则列表
          * @param {QueryJudeRuleDTO} queryJudeRuleDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -383,7 +392,8 @@ export const WatchRuleControllerApiAxiosParamCreator = function (configuration?:
             };
         },
         /**
-         * 
+         * 根据卫星ID获取配置的遥测参数集合，并按参数类型ID进行分组
+         * @summary 根据卫星ID获取配置的遥测参数集合
          * @param {QuerySatelliteDTO} querySatelliteDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -418,7 +428,8 @@ export const WatchRuleControllerApiAxiosParamCreator = function (configuration?:
             };
         },
         /**
-         * 
+         * 根据参数ID获取正确的阈值范围
+         * @summary 根据参数ID获取正确的阈值范围
          * @param {QueryParamWatchRuleDTO} queryParamWatchRuleDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -453,7 +464,8 @@ export const WatchRuleControllerApiAxiosParamCreator = function (configuration?:
             };
         },
         /**
-         * 
+         * 提交一个删除判读规则的申请
+         * @summary 申请删除规则
          * @param {string} versionId 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -489,7 +501,8 @@ export const WatchRuleControllerApiAxiosParamCreator = function (configuration?:
             };
         },
         /**
-         * 
+         * 获取所有参数判读规则类型，并按类型分组
+         * @summary 获取规则类型列表
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -518,7 +531,8 @@ export const WatchRuleControllerApiAxiosParamCreator = function (configuration?:
             };
         },
         /**
-         * 
+         * 批量保存或更新判读规则配置
+         * @summary 保存或更新规则配置
          * @param {Array<SaveWatchRuleConfigDTO>} saveWatchRuleConfigDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -553,7 +567,8 @@ export const WatchRuleControllerApiAxiosParamCreator = function (configuration?:
             };
         },
         /**
-         * 
+         * 根据错误ID查询并显示错误的详细信息
+         * @summary 查询错误信息详情
          * @param {string} errorId 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -589,7 +604,8 @@ export const WatchRuleControllerApiAxiosParamCreator = function (configuration?:
             };
         },
         /**
-         * 
+         * 将规则表达式转换为中文可读格式
+         * @summary 规则表达式转中文
          * @param {RuleCalcExpVo} ruleCalcExpVo 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -624,7 +640,8 @@ export const WatchRuleControllerApiAxiosParamCreator = function (configuration?:
             };
         },
         /**
-         * 
+         * 将中文可读的表达式转换为系统后台表达式
+         * @summary 中文表达式转规则
          * @param {RuleCalcExpVo} ruleCalcExpVo 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -659,7 +676,8 @@ export const WatchRuleControllerApiAxiosParamCreator = function (configuration?:
             };
         },
         /**
-         * 
+         * 查询当前登录用户的待处理（待办）规则申请数量
+         * @summary 查询待办规则数量
          * @param {QueryJudeRuleDTO} queryJudeRuleDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -694,7 +712,8 @@ export const WatchRuleControllerApiAxiosParamCreator = function (configuration?:
             };
         },
         /**
-         * 
+         * 异常结果规则应用
+         * @summary 异常结果规则应用
          * @param {UseAnomalyResultDTO} useAnomalyResultDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -738,7 +757,8 @@ export const WatchRuleControllerApiFp = function(configuration?: Configuration) 
     const localVarAxiosParamCreator = WatchRuleControllerApiAxiosParamCreator(configuration)
     return {
         /**
-         * 
+         * 解析给定的表达式，返回其结构化表示
+         * @summary 解析表达式
          * @param {TransExpDto} transExpDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -750,7 +770,8 @@ export const WatchRuleControllerApiFp = function(configuration?: Configuration) 
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 查询当前登录用户的申请中心（我的待办）列表
+         * @summary 查询申请中心
          * @param {QueryApplyCenterWatchDTO} queryApplyCenterWatchDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -762,7 +783,8 @@ export const WatchRuleControllerApiFp = function(configuration?: Configuration) 
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 将一个待处理的规则申请转交给其他用户
+         * @summary 转交规则申请
          * @param {RuleApplyTransmitDTO} ruleApplyTransmitDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -774,7 +796,8 @@ export const WatchRuleControllerApiFp = function(configuration?: Configuration) 
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 撤销一个处于待校验或待审批状态的规则申请
+         * @summary 撤销规则申请
          * @param {string} versionId 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -786,7 +809,8 @@ export const WatchRuleControllerApiFp = function(configuration?: Configuration) 
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 提交一个变更规则状态（启用/禁用）的申请
+         * @summary 变更规则状态
          * @param {UpdateWatchRuleStatusDTO} updateWatchRuleStatusDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -798,7 +822,8 @@ export const WatchRuleControllerApiFp = function(configuration?: Configuration) 
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 异常结果规则生成
+         * @summary 异常结果规则生成
          * @param {GenerateAnomalyAnalyzeTask} generateAnomalyAnalyzeTask 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -810,7 +835,8 @@ export const WatchRuleControllerApiFp = function(configuration?: Configuration) 
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 对规则进行操作（审批/校验）
+         * @summary 操作（审批/校验）规则
          * @param {OperateRuleDTO} operateRuleDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -822,7 +848,8 @@ export const WatchRuleControllerApiFp = function(configuration?: Configuration) 
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 根据版本ID查询规则的申请与操作日志
+         * @summary 查询规则申请日志
          * @param {QueryApplyLogDTO} queryApplyLogDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -834,7 +861,8 @@ export const WatchRuleControllerApiFp = function(configuration?: Configuration) 
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 查询判读规则列表
+         * @summary 查询判读规则列表
          * @param {QueryJudeRuleDTO} queryJudeRuleDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -846,7 +874,8 @@ export const WatchRuleControllerApiFp = function(configuration?: Configuration) 
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 根据卫星ID获取配置的遥测参数集合，并按参数类型ID进行分组
+         * @summary 根据卫星ID获取配置的遥测参数集合
          * @param {QuerySatelliteDTO} querySatelliteDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -858,7 +887,8 @@ export const WatchRuleControllerApiFp = function(configuration?: Configuration) 
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 根据参数ID获取正确的阈值范围
+         * @summary 根据参数ID获取正确的阈值范围
          * @param {QueryParamWatchRuleDTO} queryParamWatchRuleDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -870,7 +900,8 @@ export const WatchRuleControllerApiFp = function(configuration?: Configuration) 
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 提交一个删除判读规则的申请
+         * @summary 申请删除规则
          * @param {string} versionId 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -882,7 +913,8 @@ export const WatchRuleControllerApiFp = function(configuration?: Configuration) 
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 获取所有参数判读规则类型，并按类型分组
+         * @summary 获取规则类型列表
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -893,7 +925,8 @@ export const WatchRuleControllerApiFp = function(configuration?: Configuration) 
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 批量保存或更新判读规则配置
+         * @summary 保存或更新规则配置
          * @param {Array<SaveWatchRuleConfigDTO>} saveWatchRuleConfigDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -905,7 +938,8 @@ export const WatchRuleControllerApiFp = function(configuration?: Configuration) 
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 根据错误ID查询并显示错误的详细信息
+         * @summary 查询错误信息详情
          * @param {string} errorId 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -917,7 +951,8 @@ export const WatchRuleControllerApiFp = function(configuration?: Configuration) 
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 将规则表达式转换为中文可读格式
+         * @summary 规则表达式转中文
          * @param {RuleCalcExpVo} ruleCalcExpVo 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -929,7 +964,8 @@ export const WatchRuleControllerApiFp = function(configuration?: Configuration) 
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 将中文可读的表达式转换为系统后台表达式
+         * @summary 中文表达式转规则
          * @param {RuleCalcExpVo} ruleCalcExpVo 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -941,7 +977,8 @@ export const WatchRuleControllerApiFp = function(configuration?: Configuration) 
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 查询当前登录用户的待处理（待办）规则申请数量
+         * @summary 查询待办规则数量
          * @param {QueryJudeRuleDTO} queryJudeRuleDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -953,7 +990,8 @@ export const WatchRuleControllerApiFp = function(configuration?: Configuration) 
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 异常结果规则应用
+         * @summary 异常结果规则应用
          * @param {UseAnomalyResultDTO} useAnomalyResultDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -974,7 +1012,8 @@ export const WatchRuleControllerApiFactory = function (configuration?: Configura
     const localVarFp = WatchRuleControllerApiFp(configuration)
     return {
         /**
-         * 
+         * 解析给定的表达式，返回其结构化表示
+         * @summary 解析表达式
          * @param {TransExpDto} transExpDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -983,7 +1022,8 @@ export const WatchRuleControllerApiFactory = function (configuration?: Configura
             return localVarFp.watchRuleControllerAnalysisExp(transExpDto, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 查询当前登录用户的申请中心（我的待办）列表
+         * @summary 查询申请中心
          * @param {QueryApplyCenterWatchDTO} queryApplyCenterWatchDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -992,7 +1032,8 @@ export const WatchRuleControllerApiFactory = function (configuration?: Configura
             return localVarFp.watchRuleControllerApplyCenter(queryApplyCenterWatchDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 将一个待处理的规则申请转交给其他用户
+         * @summary 转交规则申请
          * @param {RuleApplyTransmitDTO} ruleApplyTransmitDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -1001,7 +1042,8 @@ export const WatchRuleControllerApiFactory = function (configuration?: Configura
             return localVarFp.watchRuleControllerApplyTransfer(ruleApplyTransmitDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 撤销一个处于待校验或待审批状态的规则申请
+         * @summary 撤销规则申请
          * @param {string} versionId 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -1010,7 +1052,8 @@ export const WatchRuleControllerApiFactory = function (configuration?: Configura
             return localVarFp.watchRuleControllerCancelApply(versionId, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 提交一个变更规则状态（启用/禁用）的申请
+         * @summary 变更规则状态
          * @param {UpdateWatchRuleStatusDTO} updateWatchRuleStatusDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -1019,7 +1062,8 @@ export const WatchRuleControllerApiFactory = function (configuration?: Configura
             return localVarFp.watchRuleControllerChangeStatus(updateWatchRuleStatusDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 异常结果规则生成
+         * @summary 异常结果规则生成
          * @param {GenerateAnomalyAnalyzeTask} generateAnomalyAnalyzeTask 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -1028,7 +1072,8 @@ export const WatchRuleControllerApiFactory = function (configuration?: Configura
             return localVarFp.watchRuleControllerGenerateAnomalyResult(generateAnomalyAnalyzeTask, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 对规则进行操作（审批/校验）
+         * @summary 操作（审批/校验）规则
          * @param {OperateRuleDTO} operateRuleDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -1037,7 +1082,8 @@ export const WatchRuleControllerApiFactory = function (configuration?: Configura
             return localVarFp.watchRuleControllerOperateRule(operateRuleDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 根据版本ID查询规则的申请与操作日志
+         * @summary 查询规则申请日志
          * @param {QueryApplyLogDTO} queryApplyLogDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -1046,7 +1092,8 @@ export const WatchRuleControllerApiFactory = function (configuration?: Configura
             return localVarFp.watchRuleControllerQueryApplyLog(queryApplyLogDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 查询判读规则列表
+         * @summary 查询判读规则列表
          * @param {QueryJudeRuleDTO} queryJudeRuleDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -1055,7 +1102,8 @@ export const WatchRuleControllerApiFactory = function (configuration?: Configura
             return localVarFp.watchRuleControllerQueryList(queryJudeRuleDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 根据卫星ID获取配置的遥测参数集合，并按参数类型ID进行分组
+         * @summary 根据卫星ID获取配置的遥测参数集合
          * @param {QuerySatelliteDTO} querySatelliteDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -1064,7 +1112,8 @@ export const WatchRuleControllerApiFactory = function (configuration?: Configura
             return localVarFp.watchRuleControllerQuerySatelliteParam(querySatelliteDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 根据参数ID获取正确的阈值范围
+         * @summary 根据参数ID获取正确的阈值范围
          * @param {QueryParamWatchRuleDTO} queryParamWatchRuleDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -1073,7 +1122,8 @@ export const WatchRuleControllerApiFactory = function (configuration?: Configura
             return localVarFp.watchRuleControllerQuerySatelliteParam_1(queryParamWatchRuleDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 提交一个删除判读规则的申请
+         * @summary 申请删除规则
          * @param {string} versionId 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -1082,7 +1132,8 @@ export const WatchRuleControllerApiFactory = function (configuration?: Configura
             return localVarFp.watchRuleControllerRemove(versionId, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 获取所有参数判读规则类型，并按类型分组
+         * @summary 获取规则类型列表
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -1090,7 +1141,8 @@ export const WatchRuleControllerApiFactory = function (configuration?: Configura
             return localVarFp.watchRuleControllerRuleTypeList(options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 批量保存或更新判读规则配置
+         * @summary 保存或更新规则配置
          * @param {Array<SaveWatchRuleConfigDTO>} saveWatchRuleConfigDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -1099,7 +1151,8 @@ export const WatchRuleControllerApiFactory = function (configuration?: Configura
             return localVarFp.watchRuleControllerSaveOrUpdateList(saveWatchRuleConfigDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 根据错误ID查询并显示错误的详细信息
+         * @summary 查询错误信息详情
          * @param {string} errorId 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -1108,7 +1161,8 @@ export const WatchRuleControllerApiFactory = function (configuration?: Configura
             return localVarFp.watchRuleControllerShowErrorInfo(errorId, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 将规则表达式转换为中文可读格式
+         * @summary 规则表达式转中文
          * @param {RuleCalcExpVo} ruleCalcExpVo 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -1117,7 +1171,8 @@ export const WatchRuleControllerApiFactory = function (configuration?: Configura
             return localVarFp.watchRuleControllerTransToChineseExp(ruleCalcExpVo, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 将中文可读的表达式转换为系统后台表达式
+         * @summary 中文表达式转规则
          * @param {RuleCalcExpVo} ruleCalcExpVo 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -1126,7 +1181,8 @@ export const WatchRuleControllerApiFactory = function (configuration?: Configura
             return localVarFp.watchRuleControllerTransToExp(ruleCalcExpVo, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 查询当前登录用户的待处理（待办）规则申请数量
+         * @summary 查询待办规则数量
          * @param {QueryJudeRuleDTO} queryJudeRuleDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -1135,7 +1191,8 @@ export const WatchRuleControllerApiFactory = function (configuration?: Configura
             return localVarFp.watchRuleControllerUnHandleCount(queryJudeRuleDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 异常结果规则应用
+         * @summary 异常结果规则应用
          * @param {UseAnomalyResultDTO} useAnomalyResultDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -1151,7 +1208,8 @@ export const WatchRuleControllerApiFactory = function (configuration?: Configura
  */
 export interface WatchRuleControllerApiInterface {
     /**
-     * 
+     * 解析给定的表达式，返回其结构化表示
+     * @summary 解析表达式
      * @param {TransExpDto} transExpDto 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1159,7 +1217,8 @@ export interface WatchRuleControllerApiInterface {
     watchRuleControllerAnalysisExp(transExpDto: TransExpDto, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseRuleCalcExpVo>;
 
     /**
-     * 
+     * 查询当前登录用户的申请中心（我的待办）列表
+     * @summary 查询申请中心
      * @param {QueryApplyCenterWatchDTO} queryApplyCenterWatchDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1167,7 +1226,8 @@ export interface WatchRuleControllerApiInterface {
     watchRuleControllerApplyCenter(queryApplyCenterWatchDTO: QueryApplyCenterWatchDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponsePageBWatchApplyCache>;
 
     /**
-     * 
+     * 将一个待处理的规则申请转交给其他用户
+     * @summary 转交规则申请
      * @param {RuleApplyTransmitDTO} ruleApplyTransmitDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1175,7 +1235,8 @@ export interface WatchRuleControllerApiInterface {
     watchRuleControllerApplyTransfer(ruleApplyTransmitDTO: RuleApplyTransmitDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
 
     /**
-     * 
+     * 撤销一个处于待校验或待审批状态的规则申请
+     * @summary 撤销规则申请
      * @param {string} versionId 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1183,7 +1244,8 @@ export interface WatchRuleControllerApiInterface {
     watchRuleControllerCancelApply(versionId: string, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
 
     /**
-     * 
+     * 提交一个变更规则状态（启用/禁用）的申请
+     * @summary 变更规则状态
      * @param {UpdateWatchRuleStatusDTO} updateWatchRuleStatusDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1191,7 +1253,8 @@ export interface WatchRuleControllerApiInterface {
     watchRuleControllerChangeStatus(updateWatchRuleStatusDTO: UpdateWatchRuleStatusDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
 
     /**
-     * 
+     * 异常结果规则生成
+     * @summary 异常结果规则生成
      * @param {GenerateAnomalyAnalyzeTask} generateAnomalyAnalyzeTask 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1199,7 +1262,8 @@ export interface WatchRuleControllerApiInterface {
     watchRuleControllerGenerateAnomalyResult(generateAnomalyAnalyzeTask: GenerateAnomalyAnalyzeTask, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
 
     /**
-     * 
+     * 对规则进行操作（审批/校验）
+     * @summary 操作（审批/校验）规则
      * @param {OperateRuleDTO} operateRuleDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1207,7 +1271,8 @@ export interface WatchRuleControllerApiInterface {
     watchRuleControllerOperateRule(operateRuleDTO: OperateRuleDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
 
     /**
-     * 
+     * 根据版本ID查询规则的申请与操作日志
+     * @summary 查询规则申请日志
      * @param {QueryApplyLogDTO} queryApplyLogDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1215,7 +1280,8 @@ export interface WatchRuleControllerApiInterface {
     watchRuleControllerQueryApplyLog(queryApplyLogDTO: QueryApplyLogDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
 
     /**
-     * 
+     * 查询判读规则列表
+     * @summary 查询判读规则列表
      * @param {QueryJudeRuleDTO} queryJudeRuleDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1223,7 +1289,8 @@ export interface WatchRuleControllerApiInterface {
     watchRuleControllerQueryList(queryJudeRuleDTO: QueryJudeRuleDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListQueryWatchGroupVo>;
 
     /**
-     * 
+     * 根据卫星ID获取配置的遥测参数集合，并按参数类型ID进行分组
+     * @summary 根据卫星ID获取配置的遥测参数集合
      * @param {QuerySatelliteDTO} querySatelliteDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1231,7 +1298,8 @@ export interface WatchRuleControllerApiInterface {
     watchRuleControllerQuerySatelliteParam(querySatelliteDTO: QuerySatelliteDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseMapLongListString>;
 
     /**
-     * 
+     * 根据参数ID获取正确的阈值范围
+     * @summary 根据参数ID获取正确的阈值范围
      * @param {QueryParamWatchRuleDTO} queryParamWatchRuleDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1239,7 +1307,8 @@ export interface WatchRuleControllerApiInterface {
     watchRuleControllerQuerySatelliteParam_1(queryParamWatchRuleDTO: QueryParamWatchRuleDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseMapLongListRuleParamVo>;
 
     /**
-     * 
+     * 提交一个删除判读规则的申请
+     * @summary 申请删除规则
      * @param {string} versionId 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1247,14 +1316,16 @@ export interface WatchRuleControllerApiInterface {
     watchRuleControllerRemove(versionId: string, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
 
     /**
-     * 
+     * 获取所有参数判读规则类型，并按类型分组
+     * @summary 获取规则类型列表
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
     watchRuleControllerRuleTypeList(options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
 
     /**
-     * 
+     * 批量保存或更新判读规则配置
+     * @summary 保存或更新规则配置
      * @param {Array<SaveWatchRuleConfigDTO>} saveWatchRuleConfigDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1262,7 +1333,8 @@ export interface WatchRuleControllerApiInterface {
     watchRuleControllerSaveOrUpdateList(saveWatchRuleConfigDTO: Array<SaveWatchRuleConfigDTO>, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
 
     /**
-     * 
+     * 根据错误ID查询并显示错误的详细信息
+     * @summary 查询错误信息详情
      * @param {string} errorId 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1270,7 +1342,8 @@ export interface WatchRuleControllerApiInterface {
     watchRuleControllerShowErrorInfo(errorId: string, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
 
     /**
-     * 
+     * 将规则表达式转换为中文可读格式
+     * @summary 规则表达式转中文
      * @param {RuleCalcExpVo} ruleCalcExpVo 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1278,7 +1351,8 @@ export interface WatchRuleControllerApiInterface {
     watchRuleControllerTransToChineseExp(ruleCalcExpVo: RuleCalcExpVo, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseString>;
 
     /**
-     * 
+     * 将中文可读的表达式转换为系统后台表达式
+     * @summary 中文表达式转规则
      * @param {RuleCalcExpVo} ruleCalcExpVo 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1286,7 +1360,8 @@ export interface WatchRuleControllerApiInterface {
     watchRuleControllerTransToExp(ruleCalcExpVo: RuleCalcExpVo, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseString>;
 
     /**
-     * 
+     * 查询当前登录用户的待处理（待办）规则申请数量
+     * @summary 查询待办规则数量
      * @param {QueryJudeRuleDTO} queryJudeRuleDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1294,7 +1369,8 @@ export interface WatchRuleControllerApiInterface {
     watchRuleControllerUnHandleCount(queryJudeRuleDTO: QueryJudeRuleDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
 
     /**
-     * 
+     * 异常结果规则应用
+     * @summary 异常结果规则应用
      * @param {UseAnomalyResultDTO} useAnomalyResultDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1308,7 +1384,8 @@ export interface WatchRuleControllerApiInterface {
  */
 export class WatchRuleControllerApi extends BaseAPI implements WatchRuleControllerApiInterface {
     /**
-     * 
+     * 解析给定的表达式，返回其结构化表示
+     * @summary 解析表达式
      * @param {TransExpDto} transExpDto 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1318,7 +1395,8 @@ export class WatchRuleControllerApi extends BaseAPI implements WatchRuleControll
     }
 
     /**
-     * 
+     * 查询当前登录用户的申请中心（我的待办）列表
+     * @summary 查询申请中心
      * @param {QueryApplyCenterWatchDTO} queryApplyCenterWatchDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1328,7 +1406,8 @@ export class WatchRuleControllerApi extends BaseAPI implements WatchRuleControll
     }
 
     /**
-     * 
+     * 将一个待处理的规则申请转交给其他用户
+     * @summary 转交规则申请
      * @param {RuleApplyTransmitDTO} ruleApplyTransmitDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1338,7 +1417,8 @@ export class WatchRuleControllerApi extends BaseAPI implements WatchRuleControll
     }
 
     /**
-     * 
+     * 撤销一个处于待校验或待审批状态的规则申请
+     * @summary 撤销规则申请
      * @param {string} versionId 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1348,7 +1428,8 @@ export class WatchRuleControllerApi extends BaseAPI implements WatchRuleControll
     }
 
     /**
-     * 
+     * 提交一个变更规则状态（启用/禁用）的申请
+     * @summary 变更规则状态
      * @param {UpdateWatchRuleStatusDTO} updateWatchRuleStatusDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1358,7 +1439,8 @@ export class WatchRuleControllerApi extends BaseAPI implements WatchRuleControll
     }
 
     /**
-     * 
+     * 异常结果规则生成
+     * @summary 异常结果规则生成
      * @param {GenerateAnomalyAnalyzeTask} generateAnomalyAnalyzeTask 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1368,7 +1450,8 @@ export class WatchRuleControllerApi extends BaseAPI implements WatchRuleControll
     }
 
     /**
-     * 
+     * 对规则进行操作（审批/校验）
+     * @summary 操作（审批/校验）规则
      * @param {OperateRuleDTO} operateRuleDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1378,7 +1461,8 @@ export class WatchRuleControllerApi extends BaseAPI implements WatchRuleControll
     }
 
     /**
-     * 
+     * 根据版本ID查询规则的申请与操作日志
+     * @summary 查询规则申请日志
      * @param {QueryApplyLogDTO} queryApplyLogDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1388,7 +1472,8 @@ export class WatchRuleControllerApi extends BaseAPI implements WatchRuleControll
     }
 
     /**
-     * 
+     * 查询判读规则列表
+     * @summary 查询判读规则列表
      * @param {QueryJudeRuleDTO} queryJudeRuleDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1398,7 +1483,8 @@ export class WatchRuleControllerApi extends BaseAPI implements WatchRuleControll
     }
 
     /**
-     * 
+     * 根据卫星ID获取配置的遥测参数集合，并按参数类型ID进行分组
+     * @summary 根据卫星ID获取配置的遥测参数集合
      * @param {QuerySatelliteDTO} querySatelliteDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1408,7 +1494,8 @@ export class WatchRuleControllerApi extends BaseAPI implements WatchRuleControll
     }
 
     /**
-     * 
+     * 根据参数ID获取正确的阈值范围
+     * @summary 根据参数ID获取正确的阈值范围
      * @param {QueryParamWatchRuleDTO} queryParamWatchRuleDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1418,7 +1505,8 @@ export class WatchRuleControllerApi extends BaseAPI implements WatchRuleControll
     }
 
     /**
-     * 
+     * 提交一个删除判读规则的申请
+     * @summary 申请删除规则
      * @param {string} versionId 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1428,7 +1516,8 @@ export class WatchRuleControllerApi extends BaseAPI implements WatchRuleControll
     }
 
     /**
-     * 
+     * 获取所有参数判读规则类型，并按类型分组
+     * @summary 获取规则类型列表
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
@@ -1437,7 +1526,8 @@ export class WatchRuleControllerApi extends BaseAPI implements WatchRuleControll
     }
 
     /**
-     * 
+     * 批量保存或更新判读规则配置
+     * @summary 保存或更新规则配置
      * @param {Array<SaveWatchRuleConfigDTO>} saveWatchRuleConfigDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1447,7 +1537,8 @@ export class WatchRuleControllerApi extends BaseAPI implements WatchRuleControll
     }
 
     /**
-     * 
+     * 根据错误ID查询并显示错误的详细信息
+     * @summary 查询错误信息详情
      * @param {string} errorId 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1457,7 +1548,8 @@ export class WatchRuleControllerApi extends BaseAPI implements WatchRuleControll
     }
 
     /**
-     * 
+     * 将规则表达式转换为中文可读格式
+     * @summary 规则表达式转中文
      * @param {RuleCalcExpVo} ruleCalcExpVo 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1467,7 +1559,8 @@ export class WatchRuleControllerApi extends BaseAPI implements WatchRuleControll
     }
 
     /**
-     * 
+     * 将中文可读的表达式转换为系统后台表达式
+     * @summary 中文表达式转规则
      * @param {RuleCalcExpVo} ruleCalcExpVo 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1477,7 +1570,8 @@ export class WatchRuleControllerApi extends BaseAPI implements WatchRuleControll
     }
 
     /**
-     * 
+     * 查询当前登录用户的待处理（待办）规则申请数量
+     * @summary 查询待办规则数量
      * @param {QueryJudeRuleDTO} queryJudeRuleDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1487,7 +1581,8 @@ export class WatchRuleControllerApi extends BaseAPI implements WatchRuleControll
     }
 
     /**
-     * 
+     * 异常结果规则应用
+     * @summary 异常结果规则应用
      * @param {UseAnomalyResultDTO} useAnomalyResultDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}

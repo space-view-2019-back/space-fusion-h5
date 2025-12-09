@@ -4,22 +4,23 @@ All URIs are relative to *http://10.67.206.150:32101/sat-telemetry-statistics*
 
 |Method | HTTP request | Description|
 |------------- | ------------- | -------------|
-|[**paramDataControllerAnalyze**](#paramdatacontrolleranalyze) | **POST** /paramData/analyze | |
-|[**paramDataControllerExportToExcel**](#paramdatacontrollerexporttoexcel) | **POST** /paramData/exportToExcel | |
-|[**paramDataControllerImageGenerate**](#paramdatacontrollerimagegenerate) | **POST** /paramData/imageGenerate | |
-|[**paramDataControllerJoinParam**](#paramdatacontrollerjoinparam) | **POST** /paramData/joinParam | |
-|[**paramDataControllerJoinParam_0**](#paramdatacontrollerjoinparam_0) | **POST** /paramData/joiInstruction | |
-|[**paramDataControllerParamList**](#paramdatacontrollerparamlist) | **POST** /paramData/paramList | |
-|[**paramDataControllerQuery**](#paramdatacontrollerquery) | **POST** /paramData/query | |
-|[**paramDataControllerQueryForEcharts**](#paramdatacontrollerqueryforecharts) | **POST** /paramData/queryForEcharts | |
-|[**paramDataControllerQueryForTable**](#paramdatacontrollerqueryfortable) | **POST** /paramData/queryForTable | |
-|[**paramDataControllerQueryParam**](#paramdatacontrollerqueryparam) | **POST** /paramData/queryParam | |
-|[**paramDataControllerSbtParamData**](#paramdatacontrollersbtparamdata) | **POST** /paramData/sbtQuery | |
-|[**paramDataControllerUnpackPackage**](#paramdatacontrollerunpackpackage) | **POST** /paramData/unpackPackage | |
+|[**paramDataControllerAnalyze**](#paramdatacontrolleranalyze) | **POST** /paramData/analyze | 历史数据统计|
+|[**paramDataControllerExportToExcel**](#paramdatacontrollerexporttoexcel) | **POST** /paramData/exportToExcel | 历史遥测导出Excel|
+|[**paramDataControllerImageGenerate**](#paramdatacontrollerimagegenerate) | **POST** /paramData/imageGenerate | 图像生成|
+|[**paramDataControllerJoinParam**](#paramdatacontrollerjoinparam) | **POST** /paramData/joinParam | 参数关联参数|
+|[**paramDataControllerJoinParam_0**](#paramdatacontrollerjoinparam_0) | **POST** /paramData/joiInstruction | 指令关联参数查询|
+|[**paramDataControllerParamList**](#paramdatacontrollerparamlist) | **POST** /paramData/paramList | 参数列表查询|
+|[**paramDataControllerQuery**](#paramdatacontrollerquery) | **POST** /paramData/query | 历史遥测参数数据(按照星时分组)|
+|[**paramDataControllerQueryForEcharts**](#paramdatacontrollerqueryforecharts) | **POST** /paramData/queryForEcharts | 获得历史遥测参数数据(为Echarts显示特殊优化)|
+|[**paramDataControllerQueryForTable**](#paramdatacontrollerqueryfortable) | **POST** /paramData/queryForTable | 获得历史遥测参数数据(为Table显示特殊优化)|
+|[**paramDataControllerQueryParam**](#paramdatacontrollerqueryparam) | **POST** /paramData/queryParam | 查询参数数据|
+|[**paramDataControllerSbtParamData**](#paramdatacontrollersbtparamdata) | **POST** /paramData/sbtQuery | SBT参数数据查询|
+|[**paramDataControllerUnpackPackage**](#paramdatacontrollerunpackpackage) | **POST** /paramData/unpackPackage | 遥测包解析|
 
 # **paramDataControllerAnalyze**
 > CommonResponseMapLongMapStringListParamReportVO paramDataControllerAnalyze(batchParamAnalyzeDTO)
 
+对历史遥测参数数据进行统计分析
 
 ### Example
 
@@ -71,6 +72,7 @@ No authorization required
 # **paramDataControllerExportToExcel**
 > paramDataControllerExportToExcel(paramDataQueryConditionDTO)
 
+导出历史遥测参数数据到Excel文件
 
 ### Example
 
@@ -122,6 +124,7 @@ No authorization required
 # **paramDataControllerImageGenerate**
 > CommonResponseObject paramDataControllerImageGenerate(bTelemetryPlan)
 
+根据遥测计划生成图像
 
 ### Example
 
@@ -173,6 +176,7 @@ No authorization required
 # **paramDataControllerJoinParam**
 > CommonResponseListParamJoinParamVo paramDataControllerJoinParam(paramJoinParamDTO)
 
+参数关联参数查询
 
 ### Example
 
@@ -224,6 +228,7 @@ No authorization required
 # **paramDataControllerJoinParam_0**
 > CommonResponsePageInstructionJoinParamVo paramDataControllerJoinParam_0(instructionJoinParamDTO)
 
+查询指令关联的参数数据
 
 ### Example
 
@@ -275,6 +280,7 @@ No authorization required
 # **paramDataControllerParamList**
 > CommonResponseListAnomalyAnalyzeParamVo paramDataControllerParamList(queryParamDataDTO)
 
+查询参数列表
 
 ### Example
 
@@ -326,6 +332,7 @@ No authorization required
 # **paramDataControllerQuery**
 > CommonResponseObject paramDataControllerQuery(paramDataQueryConditionDTO)
 
+查询历史遥测参数数据，按照星时分组
 
 ### Example
 
@@ -375,8 +382,9 @@ No authorization required
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **paramDataControllerQueryForEcharts**
-> CommonResponseObject paramDataControllerQueryForEcharts(paramDataQueryConditionDTO)
+> CommonResponseMapStringParamChartInfoVO paramDataControllerQueryForEcharts(paramDataQueryConditionDTO)
 
+获得历史遥测参数数据，为Echarts显示特殊优化，遥测参数曲线页面专用
 
 ### Example
 
@@ -406,7 +414,7 @@ const { status, data } = await apiInstance.paramDataControllerQueryForEcharts(
 
 ### Return type
 
-**CommonResponseObject**
+**CommonResponseMapStringParamChartInfoVO**
 
 ### Authorization
 
@@ -428,6 +436,7 @@ No authorization required
 # **paramDataControllerQueryForTable**
 > CommonResponseListMapStringObject paramDataControllerQueryForTable(paramDataQueryConditionDTO)
 
+获得历史遥测参数数据，为Table显示特殊优化，遥测参数查询页面专用
 
 ### Example
 
@@ -479,6 +488,7 @@ No authorization required
 # **paramDataControllerQueryParam**
 > CommonResponseMapStringListBParamData paramDataControllerQueryParam(queryParamDataDTO)
 
+查询参数数据
 
 ### Example
 
@@ -530,6 +540,7 @@ No authorization required
 # **paramDataControllerSbtParamData**
 > CommonResponseObject paramDataControllerSbtParamData(querySbtParamDataDTO)
 
+SBT参数数据查询
 
 ### Example
 
@@ -581,6 +592,7 @@ No authorization required
 # **paramDataControllerUnpackPackage**
 > CommonResponseListPackageParamVo paramDataControllerUnpackPackage(queryPackageParamDTO)
 
+解析遥测包数据，返回参数列表
 
 ### Example
 

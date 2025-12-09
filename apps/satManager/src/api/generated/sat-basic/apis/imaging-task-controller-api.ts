@@ -102,7 +102,8 @@ export const ImagingTaskControllerApiAxiosParamCreator = function (configuration
             };
         },
         /**
-         * 
+         * 批量保存多个成像任务，支持一次性创建或更新多个成像任务
+         * @summary 批量保存成像任务
          * @param {Array<ImagingTaskEditVO>} imagingTaskEditVO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -173,7 +174,8 @@ export const ImagingTaskControllerApiAxiosParamCreator = function (configuration
             };
         },
         /**
-         * 
+         * 更新单个成像任务的信息，包括任务时间、关联的测控计划、指令模板等
+         * @summary 更新成像任务
          * @param {ImagingTaskEditVO} imagingTaskEditVO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -241,7 +243,8 @@ export const ImagingTaskControllerApiFp = function(configuration?: Configuration
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 批量保存多个成像任务，支持一次性创建或更新多个成像任务
+         * @summary 批量保存成像任务
          * @param {Array<ImagingTaskEditVO>} imagingTaskEditVO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -265,7 +268,8 @@ export const ImagingTaskControllerApiFp = function(configuration?: Configuration
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 更新单个成像任务的信息，包括任务时间、关联的测控计划、指令模板等
+         * @summary 更新成像任务
          * @param {ImagingTaskEditVO} imagingTaskEditVO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -304,7 +308,8 @@ export const ImagingTaskControllerApiFactory = function (configuration?: Configu
             return localVarFp.imagingTaskControllerListPaging(imagingTaskEditVO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 批量保存多个成像任务，支持一次性创建或更新多个成像任务
+         * @summary 批量保存成像任务
          * @param {Array<ImagingTaskEditVO>} imagingTaskEditVO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -322,7 +327,8 @@ export const ImagingTaskControllerApiFactory = function (configuration?: Configu
             return localVarFp.imagingTaskControllerShowDetail(id, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 更新单个成像任务的信息，包括任务时间、关联的测控计划、指令模板等
+         * @summary 更新成像任务
          * @param {ImagingTaskEditVO} imagingTaskEditVO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -354,7 +360,8 @@ export interface ImagingTaskControllerApiInterface {
     imagingTaskControllerListPaging(imagingTaskEditVO: ImagingTaskEditVO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
 
     /**
-     * 
+     * 批量保存多个成像任务，支持一次性创建或更新多个成像任务
+     * @summary 批量保存成像任务
      * @param {Array<ImagingTaskEditVO>} imagingTaskEditVO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -370,7 +377,8 @@ export interface ImagingTaskControllerApiInterface {
     imagingTaskControllerShowDetail(id: string, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
 
     /**
-     * 
+     * 更新单个成像任务的信息，包括任务时间、关联的测控计划、指令模板等
+     * @summary 更新成像任务
      * @param {ImagingTaskEditVO} imagingTaskEditVO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -404,7 +412,8 @@ export class ImagingTaskControllerApi extends BaseAPI implements ImagingTaskCont
     }
 
     /**
-     * 
+     * 批量保存多个成像任务，支持一次性创建或更新多个成像任务
+     * @summary 批量保存成像任务
      * @param {Array<ImagingTaskEditVO>} imagingTaskEditVO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -424,7 +433,8 @@ export class ImagingTaskControllerApi extends BaseAPI implements ImagingTaskCont
     }
 
     /**
-     * 
+     * 更新单个成像任务的信息，包括任务时间、关联的测控计划、指令模板等
+     * @summary 更新成像任务
      * @param {ImagingTaskEditVO} imagingTaskEditVO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}

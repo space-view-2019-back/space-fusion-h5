@@ -1,6 +1,6 @@
 <template>
-  <div class="instruction-picker-container">
-    <Tabs
+  <div class="instruction-picker-container" ref="instructionPickerContainerRef">
+    <el-tabs
       v-loading="isLoading"
       element-loading-text="拼命加载中..."
       class="tab-container"
@@ -8,98 +8,88 @@
       v-model="currentInsType"
       @tab-click="onCurrentInsTypeChange"
     >
-      <TabPane
-        v-for="item in insTypes"
-        :key="item"
-        :name="item"
-        :label="item"
-      >
+      <TabPane v-for="item in insTypes" :key="item" :name="item" :label="item">
         <el-card shadow="never" :body-style="{ padding: '0px' }">
           <!-- 指令搜索框 -->
-          <div class="ins-search-container">
+          <div class="ins-search-container h-[60px]">
             <p>指令查询</p>
-            <el-input
+            <Input
               v-model="searchContent"
               @input="queryInsListByName"
               placeholder="请输入指令名称"
+              style="width: 100%"
             />
           </div>
 
           <!--  指令选择Table -->
-          <el-table
+          <vxe-table
             :data="insList"
             stripe
-            size="small"
+            :height="instructionPickerContainerHeight - 60"
+            show-overflow
             empty-text="暂无数据..."
-            :height="tableHeight"
-            show-overflow="tooltip"
+            align="center"
             class="ins-table"
+            ref="tableRef"
+            :row-config="{ isCurrent: true, isHover: true }"
+            :scroll-y="{ enabled: true, gt: 0 }"
           >
-            <el-table-column label="指令代号" align="center" width="70">
+            <vxe-column title="指令代号" align="center" width="120">
               <template #default="{ row }">
-                <div
-                  v-text="row.code"
-                  @dblclick="onInsSelected(row)"
-                  style="cursor: pointer"
-                />
+                <div v-text="row.code" style="cursor: pointer" />
               </template>
-            </el-table-column>
+            </vxe-column>
 
-            <el-table-column
-              label="星上代号"
-              prop="fileCode"
+            <vxe-column
+              title="星上代号"
+              field="fileCode"
               align="center"
-              width="70"
+              width="120"
             />
 
-            <el-table-column label="指令名称" align="center" min-width="200">
+            <vxe-column title="指令名称" align="center" min-width="200">
               <template #default="{ row }">
                 <div
                   v-text="row.name"
                   :class="{ instructionDisabled: row.isDisable }"
-                  @dblclick="onInsSelected(row)"
                   style="cursor: pointer"
                 />
               </template>
-            </el-table-column>
+            </vxe-column>
 
-            <el-table-column
+            <vxe-column
               v-if="isShowInsContent"
-              label="指令数据 "
+              title="指令数据 "
               align="center"
               min-width="100"
             >
               <template #default="{ row }">
-                <div
-                  v-text="row.content"
-                  @dblclick="onInsSelected(row)"
-                  style="cursor: pointer"
-                />
+                <div v-text="row.content" style="cursor: pointer" />
               </template>
-            </el-table-column>
-          </el-table>
+            </vxe-column>
+          </vxe-table>
         </el-card>
       </TabPane>
 
       <!-- 自定义注入数据 -->
       <TabPane
-        style="padding: 15px"
+        class="custom-data-pane"
         name="自定义注入数据"
         label="自定义注入数据"
         key="自定义注入数据"
       >
-        <el-form label-width="75px" size="medium">
+        <el-form label-width="75px" size="medium" class="custom-form">
           <el-form-item label="数据类型:">
-            <el-select v-model="dataBlock.type">
-              <el-option :key="3" label="程控指令块" :value="3" />
-              <el-option :key="4" label="程控数据块" :value="4" />
-            </el-select>
+            <Select v-model="dataBlock.type">
+              <SelectOption :key="3" label="程控指令块" :value="3" />
+              <SelectOption :key="4" label="程控数据块" :value="4" />
+            </Select>
           </el-form-item>
           <el-form-item label="数据描述:">
-            <el-input size="medium" v-model="dataBlock.description" />
+            <Input v-model="dataBlock.description" />
           </el-form-item>
           <el-form-item label="数据内容:">
-            <el-input
+            <Input
               type="textarea"
               :rows="15"
               v-model="dataBlock.content"
@@ -107,16 +97,15 @@
             />
           </el-form-item>
         </el-form>
-        <div style="float: right">
-          <el-button type="primary" size="small" @click="addDataBlock">
+        <div class="form-actions">
+          <Button type="primary" size="small" @click="addDataBlock">
             确认添加
-          </el-button>
+          </Button>
         </div>
       </TabPane>
 
       <!-- 批量添加指令 -->
       <TabPane
-        style="padding: 15px"
         class="batch-ins-pane"
         name="批量添加指令"
         label="批量添加指令"
@@ -145,7 +134,9 @@
             :data="tableData"
             max-height="50%"
             show-overflow
-            style="margin-bottom: 15px"
+            class="batch-table"
+            stripe
+            :row-config="{ height: 40, isHover: true }"
           >
             <vxe-column type="seq" width="60" title="序号" />
             <vxe-column field="instructionType" width="100" title="指令类型">
@@ -157,26 +148,36 @@
             <vxe-column field="content" title="指令内容" />
           </vxe-table>
         </div>
-        <div style="float: right">
-          <el-button type="primary" size="small" @click="addBatchInstruction">
+        <div class="form-actions">
+          <Button type="primary" size="small" @click="addBatchInstruction">
             添加指令
-          </el-button>
+          </Button>
         </div>
       </TabPane>
-    </Tabs>
+    </el-tabs>
   </div>
 </template>
 
 <script setup lang="ts">
 import { useAppStore } from '@common/store'
-import { instructionApi, instructionControllerApiInstruction } from '@satManager/utils/generatedRequest'
+import {
+  instructionApi,
+  instructionControllerApiInstruction,
+} from '@satManager/utils/generatedRequest'
+import { useElementSize } from '@vueuse/core'
 
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 
 import { ElMessage } from 'element-plus'
 
-import { TabPane, Tabs } from '@monorepo/ui'
-
+import {
+  Button,
+  Input,
+  Select,
+  SelectOption,
+  TabPane,
+  Tabs,
+} from '@monorepo/ui'
 
 const props = defineProps<{
   satelliteId: string
@@ -199,6 +200,10 @@ const searchContent = ref('')
 const insList = ref<any[]>([])
 const formRef = ref<any>(null)
 
+const instructionPickerContainerRef = ref<any>(null)
+const { height: instructionPickerContainerHeight } = useElementSize(
+  instructionPickerContainerRef
+)
 const dataBlock = ref({
   description: '',
   type: 3,
@@ -255,13 +260,15 @@ const satellite = computed(() => app.satellite)
 const getInstructionGroup = async (jumpToFirst = true) => {
   isLoading.value = true
   try {
-
-    const res = await instructionControllerApiInstruction.instructionControllerQueryInstructionGroupBySatelliteId({
-      satelliteId: props.satelliteId,
-    })
+    const res =
+      await instructionControllerApiInstruction.instructionControllerQueryInstructionGroupBySatelliteId(
+        {
+          satelliteId: props.satelliteId,
+        }
+      )
 
     console.log(res, 'res')
- 
+
     const result = res.data
     if (!result.status) {
       ElMessage.error(`获取指令信息失败,原因${result.msg}`)
@@ -278,12 +285,8 @@ const getInstructionGroup = async (jumpToFirst = true) => {
     //   ElMessage.error(`获取指令信息失败,原因${result.msg}`)
     //   return
     // }
-    // insTypeInsListMap.value = result.info
-    // insTypes.value = Object.keys(insTypeInsListMap.value)
-
-    // 临时数据，实际需要调用 API
-    insTypeInsListMap.value = {}
-    insTypes.value = []
+    insTypeInsListMap.value = result.info
+    insTypes.value = Object.keys(insTypeInsListMap.value)
 
     if (jumpToFirst && insTypes.value.length > 0) {
       currentInsType.value = insTypes.value[0]
@@ -300,7 +303,9 @@ const getInstructionGroup = async (jumpToFirst = true) => {
  * 指令类型Tab Change时触发
  */
 const onCurrentInsTypeChange = () => {
-  insList.value = insTypeInsListMap.value[currentInsType.value] || []
+  nextTick(() => {
+    insList.value = insTypeInsListMap.value[currentInsType.value] || []
+  })
 }
 
 /**
@@ -476,6 +481,23 @@ const handleInput = (value: string) => {
   }, 500)
 }
 
+const tableRef = ref<any>(null)
+
+const getCurrentEvent = () => {
+  const $table = tableRef.value
+
+  console.log($table, 'tableRef')
+  if ($table) {
+    if (Array.isArray($table)) {
+      return $table[
+        insTypes.value.findIndex((item) => item === currentInsType.value)
+      ].getCurrentRecord()
+    }
+
+    return $table.getCurrentRecord()
+  }
+}
+
 watch(
   () => props.satelliteId,
   () => {
@@ -490,6 +512,7 @@ onMounted(() => {
 
 defineExpose({
   resultFeedback,
+  getCurrentEvent,
 })
 </script>
 
@@ -497,68 +520,224 @@ defineExpose({
 .tab-container {
   height: 100% !important;
 }
+
 .instruction-picker-container {
-  height: 80vh;
+  height: 100% !important;
+  display: flex;
+  flex-direction: column;
+  background: var(--fill-base);
+
+  :deep(.row--current) {
+    background: var(--warning-color-8) !important;
+  }
 }
 
 /* 标红被禁用的指令 */
 .instructionDisabled {
   width: 100%;
   height: 100%;
-  color: darkred;
+  color: var(--error-color);
+  font-weight: 500;
+  position: relative;
+
+  &::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: 100%;
+    height: 1px;
+    background: var(--error-color);
+    opacity: 0.6;
+  }
 }
 
 /* 指令搜索框 */
 .ins-search-container {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 10px;
-  height: 30px;
+  padding: 16px 20px;
+  background: linear-gradient(
+    135deg,
+    var(--fill-light) 0%,
+    var(--fill-base) 100%
+  );
+  border-bottom: 1px solid var(--border-dark);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
 
   p {
-    font-size: 13px;
-    font-weight: bold;
-    color: #515a6e;
-    vertical-align: middle;
-    margin-right: 2%;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 0;
+    margin-right: 16px;
+    white-space: nowrap;
+    letter-spacing: 0.3px;
   }
 
-  .el-input {
-    width: 85%;
+  :deep(.el-input) {
+    flex: 1;
 
-    input {
-      height: 36px;
-      width: 100%;
-    }
-  }
-}
+    .el-input__wrapper {
+      border-radius: 6px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+      border: 1px solid var(--form-border);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 
-/* 指令table */
-.ins-table {
-  :deep(td) {
-    .cell {
-      height: 100%;
-      padding: 0 !important;
-      user-select: none;
-      cursor: pointer;
+      &:hover {
+        border-color: var(--el-color-primary);
+        box-shadow: 0 2px 8px rgba(12, 140, 233, 0.15);
+      }
 
-      div {
-        height: 100%;
-        width: 100%;
-        display: flex;
-        justify-content: center;
-        align-items: center;
+      &.is-focus {
+        border-color: var(--el-color-primary);
+        box-shadow: 0 0 0 2px rgba(12, 140, 233, 0.1);
       }
     }
   }
 }
 
+/* 批量表格样式 */
+.batch-table {
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+
+  :deep(.vxe-table--header-wrapper) {
+    background: linear-gradient(
+      135deg,
+      var(--fill-light) 0%,
+      var(--bg-page) 100%
+    );
+  }
+
+  :deep(.vxe-table--body-wrapper) {
+    &::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background: linear-gradient(
+        135deg,
+        var(--fill-darker) 0%,
+        var(--text-placeholder) 100%
+      );
+      border-radius: 4px;
+    }
+
+    &::-webkit-scrollbar-track {
+      background: var(--bg-page);
+    }
+  }
+
+  :deep(.vxe-body--row) {
+    &:hover {
+      background: var(--reply-color) !important;
+    }
+  }
+}
+
+/* 表单样式 */
+.custom-form {
+  margin-bottom: 20px;
+
+  :deep(.el-form-item) {
+    margin-bottom: 24px;
+
+    .el-form-item__label {
+      font-weight: 500;
+      color: var(--text-primary);
+      font-size: 14px;
+    }
+  }
+}
+
+/* 表单操作按钮 */
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  padding-top: 20px;
+  border-top: 1px solid var(--border-dark);
+  margin-top: 20px;
+
+  :deep(.el-button) {
+    border-radius: 6px;
+    padding: 10px 24px;
+    font-weight: 500;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+    transition: all 0.3s;
+
+    &:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.12);
+    }
+
+    &:active {
+      transform: translateY(0);
+    }
+  }
+}
+
+/* 自定义数据面板 */
+.custom-data-pane {
+  padding: 24px;
+  background: var(--fill-base);
+}
+
+/* 批量添加指令面板 */
+.batch-ins-pane {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--fill-base);
+
+  .batch-ins-pane-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding-right: 12px;
+    margin-bottom: 20px;
+
+    &::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background: linear-gradient(
+        135deg,
+        var(--fill-darker) 0%,
+        var(--text-placeholder) 100%
+      );
+      border-radius: 4px;
+    }
+
+    &::-webkit-scrollbar-track {
+      background: var(--bg-page);
+      border-radius: 4px;
+    }
+  }
+}
+
 /* el-tabs样式 */
+:deep(.el-tabs) {
+  background: var(--fill-base);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
 :deep(.el-tabs__header) {
   height: 100%;
-  min-width: 100px;
-  margin-right: 1px !important;
+  min-width: 140px;
+  margin-right: 0 !important;
+  background: linear-gradient(
+    180deg,
+    var(--fill-light) 0%,
+    var(--bg-page) 100%
+  );
+  border-right: 1px solid var(--border-dark);
+  padding: 12px 0;
 
   .el-tabs__nav-wrap {
     padding: 0 !important;
@@ -571,24 +750,83 @@ defineExpose({
 
   .el-tabs__nav {
     height: 100%;
-    overflow-y: scroll;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 0 8px;
+
+    &::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background: linear-gradient(
+        135deg,
+        var(--fill-darker) 0%,
+        var(--text-placeholder) 100%
+      );
+      border-radius: 3px;
+    }
+
+    &::-webkit-scrollbar-track {
+      background: transparent;
+    }
   }
 }
 
 :deep(.el-tabs__content) {
-  height: 99%;
-  .batch-ins-pane {
-    height: 100%;
-    .batch-ins-pane-scroll {
-      height: calc(100% - 60px);
-      overflow: auto;
-    }
+  height: 100%;
+  padding: 0;
+  background: var(--fill-base);
+}
+
+/* Card 样式优化 */
+:deep(.el-card) {
+  border-radius: 0;
+  box-shadow: none;
+  border: none;
+  overflow: hidden;
+  background: var(--fill-base);
+}
+
+:deep(.el-card__body) {
+  padding: 0 !important;
+}
+
+/* 输入框样式优化 */
+:deep(.el-input__wrapper) {
+  border-radius: 6px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  border: 1px solid var(--form-border);
+
+  &:hover {
+    border-color: var(--el-color-primary);
+    box-shadow: 0 2px 8px rgba(12, 140, 233, 0.15);
+  }
+
+  &.is-focus {
+    border-color: var(--el-color-primary);
+    box-shadow: 0 0 0 2px rgba(12, 140, 233, 0.1);
   }
 }
-/* el-tabs中的选项item */
-:deep(.el-tabs__item) {
-  color: gray;
-  font-size: 12px;
-  text-align: center !important;
+
+:deep(.el-textarea__inner) {
+  border-radius: 6px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  border: 1px solid var(--form-border);
+
+  &:focus {
+    border-color: var(--el-color-primary);
+    box-shadow: 0 0 0 2px rgba(12, 140, 233, 0.1);
+  }
+}
+
+/* Select 样式优化 */
+:deep(.el-select) {
+  .el-input__wrapper {
+    border-radius: 6px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  }
 }
 </style>

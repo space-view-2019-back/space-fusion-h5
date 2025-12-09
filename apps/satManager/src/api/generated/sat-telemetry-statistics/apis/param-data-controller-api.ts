@@ -38,6 +38,8 @@ import type { CommonResponseMapLongMapStringListParamReportVO } from '../models'
 // @ts-ignore
 import type { CommonResponseMapStringListBParamData } from '../models';
 // @ts-ignore
+import type { CommonResponseMapStringParamChartInfoVO } from '../models';
+// @ts-ignore
 import type { CommonResponseObject } from '../models';
 // @ts-ignore
 import type { CommonResponsePageInstructionJoinParamVo } from '../models';
@@ -59,7 +61,8 @@ import type { QuerySbtParamDataDTO } from '../models';
 export const ParamDataControllerApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
         /**
-         * 
+         * 对历史遥测参数数据进行统计分析
+         * @summary 历史数据统计
          * @param {BatchParamAnalyzeDTO} batchParamAnalyzeDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -94,7 +97,8 @@ export const ParamDataControllerApiAxiosParamCreator = function (configuration?:
             };
         },
         /**
-         * 
+         * 导出历史遥测参数数据到Excel文件
+         * @summary 历史遥测导出Excel
          * @param {ParamDataQueryConditionDTO} paramDataQueryConditionDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -129,7 +133,8 @@ export const ParamDataControllerApiAxiosParamCreator = function (configuration?:
             };
         },
         /**
-         * 
+         * 根据遥测计划生成图像
+         * @summary 图像生成
          * @param {BTelemetryPlan} bTelemetryPlan 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -164,7 +169,8 @@ export const ParamDataControllerApiAxiosParamCreator = function (configuration?:
             };
         },
         /**
-         * 
+         * 参数关联参数查询
+         * @summary 参数关联参数
          * @param {ParamJoinParamDTO} paramJoinParamDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -199,7 +205,8 @@ export const ParamDataControllerApiAxiosParamCreator = function (configuration?:
             };
         },
         /**
-         * 
+         * 查询指令关联的参数数据
+         * @summary 指令关联参数查询
          * @param {InstructionJoinParamDTO} instructionJoinParamDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -234,7 +241,8 @@ export const ParamDataControllerApiAxiosParamCreator = function (configuration?:
             };
         },
         /**
-         * 
+         * 查询参数列表
+         * @summary 参数列表查询
          * @param {QueryParamDataDTO} queryParamDataDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -269,7 +277,8 @@ export const ParamDataControllerApiAxiosParamCreator = function (configuration?:
             };
         },
         /**
-         * 
+         * 查询历史遥测参数数据，按照星时分组
+         * @summary 历史遥测参数数据(按照星时分组)
          * @param {ParamDataQueryConditionDTO} paramDataQueryConditionDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -304,7 +313,8 @@ export const ParamDataControllerApiAxiosParamCreator = function (configuration?:
             };
         },
         /**
-         * 
+         * 获得历史遥测参数数据，为Echarts显示特殊优化，遥测参数曲线页面专用
+         * @summary 获得历史遥测参数数据(为Echarts显示特殊优化)
          * @param {ParamDataQueryConditionDTO} paramDataQueryConditionDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -339,7 +349,8 @@ export const ParamDataControllerApiAxiosParamCreator = function (configuration?:
             };
         },
         /**
-         * 
+         * 获得历史遥测参数数据，为Table显示特殊优化，遥测参数查询页面专用
+         * @summary 获得历史遥测参数数据(为Table显示特殊优化)
          * @param {ParamDataQueryConditionDTO} paramDataQueryConditionDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -374,7 +385,8 @@ export const ParamDataControllerApiAxiosParamCreator = function (configuration?:
             };
         },
         /**
-         * 
+         * 查询参数数据
+         * @summary 查询参数数据
          * @param {QueryParamDataDTO} queryParamDataDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -409,7 +421,8 @@ export const ParamDataControllerApiAxiosParamCreator = function (configuration?:
             };
         },
         /**
-         * 
+         * SBT参数数据查询
+         * @summary SBT参数数据查询
          * @param {QuerySbtParamDataDTO} querySbtParamDataDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -444,7 +457,8 @@ export const ParamDataControllerApiAxiosParamCreator = function (configuration?:
             };
         },
         /**
-         * 
+         * 解析遥测包数据，返回参数列表
+         * @summary 遥测包解析
          * @param {QueryPackageParamDTO} queryPackageParamDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -488,7 +502,8 @@ export const ParamDataControllerApiFp = function(configuration?: Configuration) 
     const localVarAxiosParamCreator = ParamDataControllerApiAxiosParamCreator(configuration)
     return {
         /**
-         * 
+         * 对历史遥测参数数据进行统计分析
+         * @summary 历史数据统计
          * @param {BatchParamAnalyzeDTO} batchParamAnalyzeDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -500,7 +515,8 @@ export const ParamDataControllerApiFp = function(configuration?: Configuration) 
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 导出历史遥测参数数据到Excel文件
+         * @summary 历史遥测导出Excel
          * @param {ParamDataQueryConditionDTO} paramDataQueryConditionDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -512,7 +528,8 @@ export const ParamDataControllerApiFp = function(configuration?: Configuration) 
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 根据遥测计划生成图像
+         * @summary 图像生成
          * @param {BTelemetryPlan} bTelemetryPlan 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -524,7 +541,8 @@ export const ParamDataControllerApiFp = function(configuration?: Configuration) 
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 参数关联参数查询
+         * @summary 参数关联参数
          * @param {ParamJoinParamDTO} paramJoinParamDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -536,7 +554,8 @@ export const ParamDataControllerApiFp = function(configuration?: Configuration) 
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 查询指令关联的参数数据
+         * @summary 指令关联参数查询
          * @param {InstructionJoinParamDTO} instructionJoinParamDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -548,7 +567,8 @@ export const ParamDataControllerApiFp = function(configuration?: Configuration) 
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 查询参数列表
+         * @summary 参数列表查询
          * @param {QueryParamDataDTO} queryParamDataDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -560,7 +580,8 @@ export const ParamDataControllerApiFp = function(configuration?: Configuration) 
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 查询历史遥测参数数据，按照星时分组
+         * @summary 历史遥测参数数据(按照星时分组)
          * @param {ParamDataQueryConditionDTO} paramDataQueryConditionDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -572,19 +593,21 @@ export const ParamDataControllerApiFp = function(configuration?: Configuration) 
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 获得历史遥测参数数据，为Echarts显示特殊优化，遥测参数曲线页面专用
+         * @summary 获得历史遥测参数数据(为Echarts显示特殊优化)
          * @param {ParamDataQueryConditionDTO} paramDataQueryConditionDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async paramDataControllerQueryForEcharts(paramDataQueryConditionDTO: ParamDataQueryConditionDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseObject>> {
+        async paramDataControllerQueryForEcharts(paramDataQueryConditionDTO: ParamDataQueryConditionDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseMapStringParamChartInfoVO>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.paramDataControllerQueryForEcharts(paramDataQueryConditionDTO, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['ParamDataControllerApi.paramDataControllerQueryForEcharts']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 获得历史遥测参数数据，为Table显示特殊优化，遥测参数查询页面专用
+         * @summary 获得历史遥测参数数据(为Table显示特殊优化)
          * @param {ParamDataQueryConditionDTO} paramDataQueryConditionDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -596,7 +619,8 @@ export const ParamDataControllerApiFp = function(configuration?: Configuration) 
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 查询参数数据
+         * @summary 查询参数数据
          * @param {QueryParamDataDTO} queryParamDataDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -608,7 +632,8 @@ export const ParamDataControllerApiFp = function(configuration?: Configuration) 
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * SBT参数数据查询
+         * @summary SBT参数数据查询
          * @param {QuerySbtParamDataDTO} querySbtParamDataDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -620,7 +645,8 @@ export const ParamDataControllerApiFp = function(configuration?: Configuration) 
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 解析遥测包数据，返回参数列表
+         * @summary 遥测包解析
          * @param {QueryPackageParamDTO} queryPackageParamDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -641,7 +667,8 @@ export const ParamDataControllerApiFactory = function (configuration?: Configura
     const localVarFp = ParamDataControllerApiFp(configuration)
     return {
         /**
-         * 
+         * 对历史遥测参数数据进行统计分析
+         * @summary 历史数据统计
          * @param {BatchParamAnalyzeDTO} batchParamAnalyzeDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -650,7 +677,8 @@ export const ParamDataControllerApiFactory = function (configuration?: Configura
             return localVarFp.paramDataControllerAnalyze(batchParamAnalyzeDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 导出历史遥测参数数据到Excel文件
+         * @summary 历史遥测导出Excel
          * @param {ParamDataQueryConditionDTO} paramDataQueryConditionDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -659,7 +687,8 @@ export const ParamDataControllerApiFactory = function (configuration?: Configura
             return localVarFp.paramDataControllerExportToExcel(paramDataQueryConditionDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 根据遥测计划生成图像
+         * @summary 图像生成
          * @param {BTelemetryPlan} bTelemetryPlan 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -668,7 +697,8 @@ export const ParamDataControllerApiFactory = function (configuration?: Configura
             return localVarFp.paramDataControllerImageGenerate(bTelemetryPlan, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 参数关联参数查询
+         * @summary 参数关联参数
          * @param {ParamJoinParamDTO} paramJoinParamDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -677,7 +707,8 @@ export const ParamDataControllerApiFactory = function (configuration?: Configura
             return localVarFp.paramDataControllerJoinParam(paramJoinParamDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 查询指令关联的参数数据
+         * @summary 指令关联参数查询
          * @param {InstructionJoinParamDTO} instructionJoinParamDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -686,7 +717,8 @@ export const ParamDataControllerApiFactory = function (configuration?: Configura
             return localVarFp.paramDataControllerJoinParam_1(instructionJoinParamDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 查询参数列表
+         * @summary 参数列表查询
          * @param {QueryParamDataDTO} queryParamDataDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -695,7 +727,8 @@ export const ParamDataControllerApiFactory = function (configuration?: Configura
             return localVarFp.paramDataControllerParamList(queryParamDataDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 查询历史遥测参数数据，按照星时分组
+         * @summary 历史遥测参数数据(按照星时分组)
          * @param {ParamDataQueryConditionDTO} paramDataQueryConditionDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -704,16 +737,18 @@ export const ParamDataControllerApiFactory = function (configuration?: Configura
             return localVarFp.paramDataControllerQuery(paramDataQueryConditionDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 获得历史遥测参数数据，为Echarts显示特殊优化，遥测参数曲线页面专用
+         * @summary 获得历史遥测参数数据(为Echarts显示特殊优化)
          * @param {ParamDataQueryConditionDTO} paramDataQueryConditionDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        paramDataControllerQueryForEcharts(paramDataQueryConditionDTO: ParamDataQueryConditionDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject> {
+        paramDataControllerQueryForEcharts(paramDataQueryConditionDTO: ParamDataQueryConditionDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseMapStringParamChartInfoVO> {
             return localVarFp.paramDataControllerQueryForEcharts(paramDataQueryConditionDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 获得历史遥测参数数据，为Table显示特殊优化，遥测参数查询页面专用
+         * @summary 获得历史遥测参数数据(为Table显示特殊优化)
          * @param {ParamDataQueryConditionDTO} paramDataQueryConditionDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -722,7 +757,8 @@ export const ParamDataControllerApiFactory = function (configuration?: Configura
             return localVarFp.paramDataControllerQueryForTable(paramDataQueryConditionDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 查询参数数据
+         * @summary 查询参数数据
          * @param {QueryParamDataDTO} queryParamDataDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -731,7 +767,8 @@ export const ParamDataControllerApiFactory = function (configuration?: Configura
             return localVarFp.paramDataControllerQueryParam(queryParamDataDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * SBT参数数据查询
+         * @summary SBT参数数据查询
          * @param {QuerySbtParamDataDTO} querySbtParamDataDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -740,7 +777,8 @@ export const ParamDataControllerApiFactory = function (configuration?: Configura
             return localVarFp.paramDataControllerSbtParamData(querySbtParamDataDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 解析遥测包数据，返回参数列表
+         * @summary 遥测包解析
          * @param {QueryPackageParamDTO} queryPackageParamDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -756,7 +794,8 @@ export const ParamDataControllerApiFactory = function (configuration?: Configura
  */
 export interface ParamDataControllerApiInterface {
     /**
-     * 
+     * 对历史遥测参数数据进行统计分析
+     * @summary 历史数据统计
      * @param {BatchParamAnalyzeDTO} batchParamAnalyzeDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -764,7 +803,8 @@ export interface ParamDataControllerApiInterface {
     paramDataControllerAnalyze(batchParamAnalyzeDTO: BatchParamAnalyzeDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseMapLongMapStringListParamReportVO>;
 
     /**
-     * 
+     * 导出历史遥测参数数据到Excel文件
+     * @summary 历史遥测导出Excel
      * @param {ParamDataQueryConditionDTO} paramDataQueryConditionDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -772,7 +812,8 @@ export interface ParamDataControllerApiInterface {
     paramDataControllerExportToExcel(paramDataQueryConditionDTO: ParamDataQueryConditionDTO, options?: RawAxiosRequestConfig): AxiosPromise<void>;
 
     /**
-     * 
+     * 根据遥测计划生成图像
+     * @summary 图像生成
      * @param {BTelemetryPlan} bTelemetryPlan 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -780,7 +821,8 @@ export interface ParamDataControllerApiInterface {
     paramDataControllerImageGenerate(bTelemetryPlan: BTelemetryPlan, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
 
     /**
-     * 
+     * 参数关联参数查询
+     * @summary 参数关联参数
      * @param {ParamJoinParamDTO} paramJoinParamDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -788,7 +830,8 @@ export interface ParamDataControllerApiInterface {
     paramDataControllerJoinParam(paramJoinParamDTO: ParamJoinParamDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListParamJoinParamVo>;
 
     /**
-     * 
+     * 查询指令关联的参数数据
+     * @summary 指令关联参数查询
      * @param {InstructionJoinParamDTO} instructionJoinParamDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -796,7 +839,8 @@ export interface ParamDataControllerApiInterface {
     paramDataControllerJoinParam_1(instructionJoinParamDTO: InstructionJoinParamDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponsePageInstructionJoinParamVo>;
 
     /**
-     * 
+     * 查询参数列表
+     * @summary 参数列表查询
      * @param {QueryParamDataDTO} queryParamDataDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -804,7 +848,8 @@ export interface ParamDataControllerApiInterface {
     paramDataControllerParamList(queryParamDataDTO: QueryParamDataDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListAnomalyAnalyzeParamVo>;
 
     /**
-     * 
+     * 查询历史遥测参数数据，按照星时分组
+     * @summary 历史遥测参数数据(按照星时分组)
      * @param {ParamDataQueryConditionDTO} paramDataQueryConditionDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -812,15 +857,17 @@ export interface ParamDataControllerApiInterface {
     paramDataControllerQuery(paramDataQueryConditionDTO: ParamDataQueryConditionDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
 
     /**
-     * 
+     * 获得历史遥测参数数据，为Echarts显示特殊优化，遥测参数曲线页面专用
+     * @summary 获得历史遥测参数数据(为Echarts显示特殊优化)
      * @param {ParamDataQueryConditionDTO} paramDataQueryConditionDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    paramDataControllerQueryForEcharts(paramDataQueryConditionDTO: ParamDataQueryConditionDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
+    paramDataControllerQueryForEcharts(paramDataQueryConditionDTO: ParamDataQueryConditionDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseMapStringParamChartInfoVO>;
 
     /**
-     * 
+     * 获得历史遥测参数数据，为Table显示特殊优化，遥测参数查询页面专用
+     * @summary 获得历史遥测参数数据(为Table显示特殊优化)
      * @param {ParamDataQueryConditionDTO} paramDataQueryConditionDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -828,7 +875,8 @@ export interface ParamDataControllerApiInterface {
     paramDataControllerQueryForTable(paramDataQueryConditionDTO: ParamDataQueryConditionDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListMapStringObject>;
 
     /**
-     * 
+     * 查询参数数据
+     * @summary 查询参数数据
      * @param {QueryParamDataDTO} queryParamDataDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -836,7 +884,8 @@ export interface ParamDataControllerApiInterface {
     paramDataControllerQueryParam(queryParamDataDTO: QueryParamDataDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseMapStringListBParamData>;
 
     /**
-     * 
+     * SBT参数数据查询
+     * @summary SBT参数数据查询
      * @param {QuerySbtParamDataDTO} querySbtParamDataDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -844,7 +893,8 @@ export interface ParamDataControllerApiInterface {
     paramDataControllerSbtParamData(querySbtParamDataDTO: QuerySbtParamDataDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
 
     /**
-     * 
+     * 解析遥测包数据，返回参数列表
+     * @summary 遥测包解析
      * @param {QueryPackageParamDTO} queryPackageParamDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -858,7 +908,8 @@ export interface ParamDataControllerApiInterface {
  */
 export class ParamDataControllerApi extends BaseAPI implements ParamDataControllerApiInterface {
     /**
-     * 
+     * 对历史遥测参数数据进行统计分析
+     * @summary 历史数据统计
      * @param {BatchParamAnalyzeDTO} batchParamAnalyzeDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -868,7 +919,8 @@ export class ParamDataControllerApi extends BaseAPI implements ParamDataControll
     }
 
     /**
-     * 
+     * 导出历史遥测参数数据到Excel文件
+     * @summary 历史遥测导出Excel
      * @param {ParamDataQueryConditionDTO} paramDataQueryConditionDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -878,7 +930,8 @@ export class ParamDataControllerApi extends BaseAPI implements ParamDataControll
     }
 
     /**
-     * 
+     * 根据遥测计划生成图像
+     * @summary 图像生成
      * @param {BTelemetryPlan} bTelemetryPlan 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -888,7 +941,8 @@ export class ParamDataControllerApi extends BaseAPI implements ParamDataControll
     }
 
     /**
-     * 
+     * 参数关联参数查询
+     * @summary 参数关联参数
      * @param {ParamJoinParamDTO} paramJoinParamDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -898,7 +952,8 @@ export class ParamDataControllerApi extends BaseAPI implements ParamDataControll
     }
 
     /**
-     * 
+     * 查询指令关联的参数数据
+     * @summary 指令关联参数查询
      * @param {InstructionJoinParamDTO} instructionJoinParamDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -908,7 +963,8 @@ export class ParamDataControllerApi extends BaseAPI implements ParamDataControll
     }
 
     /**
-     * 
+     * 查询参数列表
+     * @summary 参数列表查询
      * @param {QueryParamDataDTO} queryParamDataDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -918,7 +974,8 @@ export class ParamDataControllerApi extends BaseAPI implements ParamDataControll
     }
 
     /**
-     * 
+     * 查询历史遥测参数数据，按照星时分组
+     * @summary 历史遥测参数数据(按照星时分组)
      * @param {ParamDataQueryConditionDTO} paramDataQueryConditionDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -928,7 +985,8 @@ export class ParamDataControllerApi extends BaseAPI implements ParamDataControll
     }
 
     /**
-     * 
+     * 获得历史遥测参数数据，为Echarts显示特殊优化，遥测参数曲线页面专用
+     * @summary 获得历史遥测参数数据(为Echarts显示特殊优化)
      * @param {ParamDataQueryConditionDTO} paramDataQueryConditionDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -938,7 +996,8 @@ export class ParamDataControllerApi extends BaseAPI implements ParamDataControll
     }
 
     /**
-     * 
+     * 获得历史遥测参数数据，为Table显示特殊优化，遥测参数查询页面专用
+     * @summary 获得历史遥测参数数据(为Table显示特殊优化)
      * @param {ParamDataQueryConditionDTO} paramDataQueryConditionDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -948,7 +1007,8 @@ export class ParamDataControllerApi extends BaseAPI implements ParamDataControll
     }
 
     /**
-     * 
+     * 查询参数数据
+     * @summary 查询参数数据
      * @param {QueryParamDataDTO} queryParamDataDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -958,7 +1018,8 @@ export class ParamDataControllerApi extends BaseAPI implements ParamDataControll
     }
 
     /**
-     * 
+     * SBT参数数据查询
+     * @summary SBT参数数据查询
      * @param {QuerySbtParamDataDTO} querySbtParamDataDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -968,7 +1029,8 @@ export class ParamDataControllerApi extends BaseAPI implements ParamDataControll
     }
 
     /**
-     * 
+     * 解析遥测包数据，返回参数列表
+     * @summary 遥测包解析
      * @param {QueryPackageParamDTO} queryPackageParamDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}

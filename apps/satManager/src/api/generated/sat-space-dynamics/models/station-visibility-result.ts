@@ -15,16 +15,13 @@
 
 // May contain unused imports in some cases
 // @ts-ignore
-import type { BProvider } from './bprovider';
-// May contain unused imports in some cases
-// @ts-ignore
 import type { BTle } from './btle';
 
 export interface StationVisibilityResult {
     'targetName'?: string;
     'targetType'?: number;
     'targetId'?: string;
-    'targetProvider'?: BProvider;
+    'targetProvider'?: string;
     'startTime'?: string;
     'endTime'?: string;
     'duration'?: number;

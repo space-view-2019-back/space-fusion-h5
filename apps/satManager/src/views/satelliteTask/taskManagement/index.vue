@@ -30,7 +30,6 @@
                 size="small"
                 :shortcuts="shortcuts"
                 class="w-[360px]"
-                clearable
               />
             </FormLabel>
 
@@ -38,13 +37,18 @@
               新建任务
             </Button>
           </div>
-          <div class="flex-1" style="overflow: visible" v-if="activeTab === '1'">
+          <div
+            class="flex-1"
+            style="overflow: visible"
+            v-if="activeTab === '1'"
+          >
             <TelemetryPlanTable
               :table-data="tableData"
               :loading="loading"
               @detail="handleDetail"
               @edit="handleEdit"
               @delete="deleteItem"
+              @success="getData"
             />
             <div
               class="pagination-container flex h-[30px] items-center justify-center"
@@ -56,6 +60,7 @@
                 :page-sizes="pageSizeOptions"
                 :total="searchQuery.page.total"
                 background
+                @size-change="handleSizeChange"
                 layout="total, sizes, prev, pager, next, jumper"
               />
             </div>
@@ -83,7 +88,6 @@
                 size="small"
                 :shortcuts="shortcuts"
                 class="w-[360px]"
-                clearable
               />
             </FormLabel>
 
@@ -137,7 +141,6 @@
                 size="small"
                 :shortcuts="shortcuts"
                 class="w-[360px]"
-                clearable
               />
             </FormLabel>
 
@@ -231,10 +234,15 @@ const getInitialTab = () => {
 
 const activeTab = ref(getInitialTab())
 
+const handleSizeChange = (size: number) => {
+  searchQuery.value.page.size = size
+  getData()
+}
+
 const handleTabChange = (name: any) => {
   // Save current tab to localStorage
   localStorage.setItem(localCurrentTabKey, name)
-  
+
   const type = Number(name)
   dialogType.value = type
   searchQuery.value.taskType = type
@@ -250,11 +258,6 @@ const handleTabChange = (name: any) => {
   } else {
     searchQuery.value.taskType = type
   }
-  getData()
-}
-
-const handleTaskTypeChange = () => {
-  searchQuery.value.taskType = Number(currentTaskType.value) || 1
   getData()
 }
 
@@ -290,21 +293,21 @@ onMounted(() => {
   app.getSatelliteGroup()
   app.setConstellationPageHeaderVisible(true)
   userStore.getUserListAndMap()
-  
+
   // Restore tab state and trigger data load
   const restoredTab = activeTab.value
   if (restoredTab) {
     const type = Number(restoredTab)
     dialogType.value = type
     searchQuery.value.taskType = type
-    
+
     if (type === 1) {
       searchQuery.value.taskType = Number(currentTaskType.value) || 1
     } else {
       searchQuery.value.taskType = type
     }
   }
-  
+
   getData()
   getCaretakerList()
 })

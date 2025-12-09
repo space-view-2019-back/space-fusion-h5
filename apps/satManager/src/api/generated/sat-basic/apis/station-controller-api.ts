@@ -30,9 +30,9 @@ import type { CommonResponseObject } from '../models';
 // @ts-ignore
 import type { CommonResponseStationVO } from '../models';
 // @ts-ignore
-import type { QuerySatelliteDTO } from '../models';
-// @ts-ignore
 import type { QueryStationDTO } from '../models';
+// @ts-ignore
+import type { QueryStationFunctionDTO } from '../models';
 // @ts-ignore
 import type { SaveStationDTO } from '../models';
 // @ts-ignore
@@ -45,7 +45,8 @@ import type { StationReceiveDTO } from '../models';
 export const StationControllerApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
         /**
-         * 
+         * 切换接收站点
+         * @summary 接收站点切换
          * @param {string} telemetryPlanId 
          * @param {string} stationId 
          * @param {*} [options] Override http request option.
@@ -123,7 +124,8 @@ export const StationControllerApiAxiosParamCreator = function (configuration?: C
             };
         },
         /**
-         * 
+         * 切换地面站状态
+         * @summary 状态切换
          * @param {StationChangeStatus} stationChangeStatus 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -158,7 +160,8 @@ export const StationControllerApiAxiosParamCreator = function (configuration?: C
             };
         },
         /**
-         * 
+         * 查询地面站列表
+         * @summary 地面站列表
          * @param {QueryStationDTO} queryStationDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -193,7 +196,8 @@ export const StationControllerApiAxiosParamCreator = function (configuration?: C
             };
         },
         /**
-         * 
+         * 查询站点接收详情
+         * @summary 站点接收详情
          * @param {StationReceiveDTO} stationReceiveDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -228,7 +232,8 @@ export const StationControllerApiAxiosParamCreator = function (configuration?: C
             };
         },
         /**
-         * 
+         * 删除指定的地面站
+         * @summary 删除站点
          * @param {Array<string>} id 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -264,7 +269,8 @@ export const StationControllerApiAxiosParamCreator = function (configuration?: C
             };
         },
         /**
-         * 
+         * 添加或修改地面站信息
+         * @summary 添加或修改地面站
          * @param {SaveStationDTO} saveStationDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -299,14 +305,15 @@ export const StationControllerApiAxiosParamCreator = function (configuration?: C
             };
         },
         /**
-         * 
-         * @param {QuerySatelliteDTO} querySatelliteDTO 
+         * 获取卫星站点列表
+         * @summary 获取卫星站点列表
+         * @param {QueryStationFunctionDTO} queryStationFunctionDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        stationControllerSelectList: async (querySatelliteDTO: QuerySatelliteDTO, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            // verify required parameter 'querySatelliteDTO' is not null or undefined
-            assertParamExists('stationControllerSelectList', 'querySatelliteDTO', querySatelliteDTO)
+        stationControllerSelectList: async (queryStationFunctionDTO: QueryStationFunctionDTO, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'queryStationFunctionDTO' is not null or undefined
+            assertParamExists('stationControllerSelectList', 'queryStationFunctionDTO', queryStationFunctionDTO)
             const localVarPath = `/station/selectList`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -326,7 +333,7 @@ export const StationControllerApiAxiosParamCreator = function (configuration?: C
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-            localVarRequestOptions.data = serializeDataIfNeeded(querySatelliteDTO, localVarRequestOptions, configuration)
+            localVarRequestOptions.data = serializeDataIfNeeded(queryStationFunctionDTO, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -343,7 +350,8 @@ export const StationControllerApiFp = function(configuration?: Configuration) {
     const localVarAxiosParamCreator = StationControllerApiAxiosParamCreator(configuration)
     return {
         /**
-         * 
+         * 切换接收站点
+         * @summary 接收站点切换
          * @param {string} telemetryPlanId 
          * @param {string} stationId 
          * @param {*} [options] Override http request option.
@@ -368,7 +376,8 @@ export const StationControllerApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 切换地面站状态
+         * @summary 状态切换
          * @param {StationChangeStatus} stationChangeStatus 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -380,7 +389,8 @@ export const StationControllerApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 查询地面站列表
+         * @summary 地面站列表
          * @param {QueryStationDTO} queryStationDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -392,7 +402,8 @@ export const StationControllerApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 查询站点接收详情
+         * @summary 站点接收详情
          * @param {StationReceiveDTO} stationReceiveDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -404,7 +415,8 @@ export const StationControllerApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 删除指定的地面站
+         * @summary 删除站点
          * @param {Array<string>} id 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -416,7 +428,8 @@ export const StationControllerApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
+         * 添加或修改地面站信息
+         * @summary 添加或修改地面站
          * @param {SaveStationDTO} saveStationDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -428,13 +441,14 @@ export const StationControllerApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 
-         * @param {QuerySatelliteDTO} querySatelliteDTO 
+         * 获取卫星站点列表
+         * @summary 获取卫星站点列表
+         * @param {QueryStationFunctionDTO} queryStationFunctionDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async stationControllerSelectList(querySatelliteDTO: QuerySatelliteDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseListScreenProviderVo>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.stationControllerSelectList(querySatelliteDTO, options);
+        async stationControllerSelectList(queryStationFunctionDTO: QueryStationFunctionDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseListScreenProviderVo>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.stationControllerSelectList(queryStationFunctionDTO, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['StationControllerApi.stationControllerSelectList']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -449,7 +463,8 @@ export const StationControllerApiFactory = function (configuration?: Configurati
     const localVarFp = StationControllerApiFp(configuration)
     return {
         /**
-         * 
+         * 切换接收站点
+         * @summary 接收站点切换
          * @param {string} telemetryPlanId 
          * @param {string} stationId 
          * @param {*} [options] Override http request option.
@@ -468,7 +483,8 @@ export const StationControllerApiFactory = function (configuration?: Configurati
             return localVarFp.stationControllerChangeDetailStatus(stationChangeStatus, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 切换地面站状态
+         * @summary 状态切换
          * @param {StationChangeStatus} stationChangeStatus 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -477,7 +493,8 @@ export const StationControllerApiFactory = function (configuration?: Configurati
             return localVarFp.stationControllerChangeStatus(stationChangeStatus, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 查询地面站列表
+         * @summary 地面站列表
          * @param {QueryStationDTO} queryStationDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -486,7 +503,8 @@ export const StationControllerApiFactory = function (configuration?: Configurati
             return localVarFp.stationControllerList(queryStationDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 查询站点接收详情
+         * @summary 站点接收详情
          * @param {StationReceiveDTO} stationReceiveDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -495,7 +513,8 @@ export const StationControllerApiFactory = function (configuration?: Configurati
             return localVarFp.stationControllerReceiveInfo(stationReceiveDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 删除指定的地面站
+         * @summary 删除站点
          * @param {Array<string>} id 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -504,7 +523,8 @@ export const StationControllerApiFactory = function (configuration?: Configurati
             return localVarFp.stationControllerRemoveStation(id, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
+         * 添加或修改地面站信息
+         * @summary 添加或修改地面站
          * @param {SaveStationDTO} saveStationDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -513,13 +533,14 @@ export const StationControllerApiFactory = function (configuration?: Configurati
             return localVarFp.stationControllerSaveOrUpdateStation(saveStationDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
-         * @param {QuerySatelliteDTO} querySatelliteDTO 
+         * 获取卫星站点列表
+         * @summary 获取卫星站点列表
+         * @param {QueryStationFunctionDTO} queryStationFunctionDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        stationControllerSelectList(querySatelliteDTO: QuerySatelliteDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListScreenProviderVo> {
-            return localVarFp.stationControllerSelectList(querySatelliteDTO, options).then((request) => request(axios, basePath));
+        stationControllerSelectList(queryStationFunctionDTO: QueryStationFunctionDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListScreenProviderVo> {
+            return localVarFp.stationControllerSelectList(queryStationFunctionDTO, options).then((request) => request(axios, basePath));
         },
     };
 };
@@ -529,7 +550,8 @@ export const StationControllerApiFactory = function (configuration?: Configurati
  */
 export interface StationControllerApiInterface {
     /**
-     * 
+     * 切换接收站点
+     * @summary 接收站点切换
      * @param {string} telemetryPlanId 
      * @param {string} stationId 
      * @param {*} [options] Override http request option.
@@ -546,7 +568,8 @@ export interface StationControllerApiInterface {
     stationControllerChangeDetailStatus(stationChangeStatus: StationChangeStatus, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
 
     /**
-     * 
+     * 切换地面站状态
+     * @summary 状态切换
      * @param {StationChangeStatus} stationChangeStatus 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -554,7 +577,8 @@ export interface StationControllerApiInterface {
     stationControllerChangeStatus(stationChangeStatus: StationChangeStatus, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
 
     /**
-     * 
+     * 查询地面站列表
+     * @summary 地面站列表
      * @param {QueryStationDTO} queryStationDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -562,7 +586,8 @@ export interface StationControllerApiInterface {
     stationControllerList(queryStationDTO: QueryStationDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListBStation>;
 
     /**
-     * 
+     * 查询站点接收详情
+     * @summary 站点接收详情
      * @param {StationReceiveDTO} stationReceiveDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -570,7 +595,8 @@ export interface StationControllerApiInterface {
     stationControllerReceiveInfo(stationReceiveDTO: StationReceiveDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseStationVO>;
 
     /**
-     * 
+     * 删除指定的地面站
+     * @summary 删除站点
      * @param {Array<string>} id 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -578,7 +604,8 @@ export interface StationControllerApiInterface {
     stationControllerRemoveStation(id: Array<string>, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
 
     /**
-     * 
+     * 添加或修改地面站信息
+     * @summary 添加或修改地面站
      * @param {SaveStationDTO} saveStationDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -586,12 +613,13 @@ export interface StationControllerApiInterface {
     stationControllerSaveOrUpdateStation(saveStationDTO: SaveStationDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
 
     /**
-     * 
-     * @param {QuerySatelliteDTO} querySatelliteDTO 
+     * 获取卫星站点列表
+     * @summary 获取卫星站点列表
+     * @param {QueryStationFunctionDTO} queryStationFunctionDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    stationControllerSelectList(querySatelliteDTO: QuerySatelliteDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListScreenProviderVo>;
+    stationControllerSelectList(queryStationFunctionDTO: QueryStationFunctionDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListScreenProviderVo>;
 
 }
 
@@ -600,7 +628,8 @@ export interface StationControllerApiInterface {
  */
 export class StationControllerApi extends BaseAPI implements StationControllerApiInterface {
     /**
-     * 
+     * 切换接收站点
+     * @summary 接收站点切换
      * @param {string} telemetryPlanId 
      * @param {string} stationId 
      * @param {*} [options] Override http request option.
@@ -621,7 +650,8 @@ export class StationControllerApi extends BaseAPI implements StationControllerAp
     }
 
     /**
-     * 
+     * 切换地面站状态
+     * @summary 状态切换
      * @param {StationChangeStatus} stationChangeStatus 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -631,7 +661,8 @@ export class StationControllerApi extends BaseAPI implements StationControllerAp
     }
 
     /**
-     * 
+     * 查询地面站列表
+     * @summary 地面站列表
      * @param {QueryStationDTO} queryStationDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -641,7 +672,8 @@ export class StationControllerApi extends BaseAPI implements StationControllerAp
     }
 
     /**
-     * 
+     * 查询站点接收详情
+     * @summary 站点接收详情
      * @param {StationReceiveDTO} stationReceiveDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -651,7 +683,8 @@ export class StationControllerApi extends BaseAPI implements StationControllerAp
     }
 
     /**
-     * 
+     * 删除指定的地面站
+     * @summary 删除站点
      * @param {Array<string>} id 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -661,7 +694,8 @@ export class StationControllerApi extends BaseAPI implements StationControllerAp
     }
 
     /**
-     * 
+     * 添加或修改地面站信息
+     * @summary 添加或修改地面站
      * @param {SaveStationDTO} saveStationDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -671,13 +705,14 @@ export class StationControllerApi extends BaseAPI implements StationControllerAp
     }
 
     /**
-     * 
-     * @param {QuerySatelliteDTO} querySatelliteDTO 
+     * 获取卫星站点列表
+     * @summary 获取卫星站点列表
+     * @param {QueryStationFunctionDTO} queryStationFunctionDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public stationControllerSelectList(querySatelliteDTO: QuerySatelliteDTO, options?: RawAxiosRequestConfig) {
-        return StationControllerApiFp(this.configuration).stationControllerSelectList(querySatelliteDTO, options).then((request) => request(this.axios, this.basePath));
+    public stationControllerSelectList(queryStationFunctionDTO: QueryStationFunctionDTO, options?: RawAxiosRequestConfig) {
+        return StationControllerApiFp(this.configuration).stationControllerSelectList(queryStationFunctionDTO, options).then((request) => request(this.axios, this.basePath));
     }
 }
 

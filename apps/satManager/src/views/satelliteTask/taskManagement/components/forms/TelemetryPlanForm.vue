@@ -56,8 +56,8 @@
           prop="receiveStationId"
           showType="dialog"
           filterable
-          :selectProps="{ label: 'name', value: 'id' }"
-          form-type="select"
+          form-type="cascader"
+          :props="{ label: 'name', value: 'id', children: 'stationList' }"
           :options="taskManageStore.stationList"
           :showSelectBorder="true"
           :inputFullWidth="true"
@@ -72,8 +72,8 @@
           filterable
           :selectProps="{ label: 'name', value: 'id' }"
           v-model="formData.sendStationId"
-          form-type="select"
-          :props="{ label: 'name', value: 'id' }"
+          form-type="cascader"
+          :props="{ label: 'name', value: 'id', children: 'stationList' }"
           showType="dialog"
           :options="taskManageStore.stationList"
           :showSelectBorder="true"
@@ -88,6 +88,7 @@
           prop="scheduledStartTime"
           v-model="formData.scheduledStartTime"
           form-type="datePicker"
+          type="datetime"
           :showSelectBorder="true"
           showType="dialog"
           :inputFullWidth="true"
@@ -103,6 +104,7 @@
           prop="scheduledEndTime"
           v-model="formData.scheduledEndTime"
           form-type="datePicker"
+          type="datetime"
           :showSelectBorder="true"
           :inputFullWidth="true"
           label-position="top"
@@ -131,6 +133,7 @@
           prop="actualStartTime"
           v-model="formData.actualStartTime"
           form-type="datePicker"
+          type="datetime"
           :showSelectBorder="true"
           :inputFullWidth="true"
           label-position="top"
@@ -146,6 +149,7 @@
           prop="actualEndTime"
           v-model="formData.actualEndTime"
           form-type="datePicker"
+          type="datetime"
           :showSelectBorder="true"
           :inputFullWidth="true"
           label-position="top"
@@ -275,18 +279,7 @@ const rules = {
   scheduledEndTime: [
     { required: true, message: '请选择预计结束时间', trigger: 'change' },
   ],
-  actualStartTime: [
-    { required: true, message: '请选择实际开始时间', trigger: 'change' },
-  ],
-  actualEndTime: [
-    { required: true, message: '请选择实际结束时间', trigger: 'change' },
-  ],
-  minElevation: [
-    { required: true, message: '请输入最低仰角', trigger: 'blur' },
-  ],
-  maxElevation: [
-    { required: true, message: '请输入最高仰角', trigger: 'blur' },
-  ],
+
   caretakerUserId: [
     { required: true, message: '请选择值班人员', trigger: 'change' },
   ],
@@ -335,6 +328,10 @@ const handleSubmit = async () => {
         telemetryPlanDtoList: [
           {
             ...formData,
+            sendStationId:
+              formData.sendStationId[formData.sendStationId.length - 1],
+            receiveStationId:
+              formData.receiveStationId[formData.receiveStationId.length - 1],
           },
         ],
       }
@@ -352,6 +349,12 @@ const handleSubmit = async () => {
         telemetryPlan: {
           ...formData,
           taskType: 1,
+          sendStationId: Array.isArray(formData.sendStationId)
+            ? formData.sendStationId[formData.sendStationId.length - 1]
+            : formData.sendStationId,
+          receiveStationId: Array.isArray(formData.receiveStationId)
+            ? formData.receiveStationId[formData.receiveStationId.length - 1]
+            : formData.receiveStationId,
         },
       }
       res = await telemetryPlanApi.telemetryPlanControllerUpdate({

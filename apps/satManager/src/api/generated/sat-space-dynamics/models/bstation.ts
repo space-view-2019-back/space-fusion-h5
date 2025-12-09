@@ -47,6 +47,7 @@ export interface BStation {
     'minElevation'?: number;
     'frequencyChannels'?: Set<string>;
     'functions'?: Set<string>;
+    'functionInfo'?: string;
     'maxElevation'?: number;
     'taskType'?: string;
     'connectionStatus'?: boolean;

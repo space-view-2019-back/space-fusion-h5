@@ -18,9 +18,6 @@
 import type { BProvider } from './bprovider';
 // May contain unused imports in some cases
 // @ts-ignore
-import type { BSatellite } from './bsatellite';
-// May contain unused imports in some cases
-// @ts-ignore
 import type { BStation } from './bstation';
 // May contain unused imports in some cases
 // @ts-ignore
@@ -55,7 +52,7 @@ export interface BTelemetryPlan {
     'dutyLog'?: string;
     'uploadFlag'?: boolean;
     'periodNum'?: number;
-    'satellite'?: BSatellite;
+    'satelliteName'?: string;
     'hasError'?: boolean;
     'caretakerUser'?: UserBasicInfoVo;
     'caretakerUserName'?: string;

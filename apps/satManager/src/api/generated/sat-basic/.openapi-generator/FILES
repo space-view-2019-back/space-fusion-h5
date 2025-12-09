@@ -15,7 +15,6 @@ apis/param-controller-api.ts
 apis/param-image-controller-api.ts
 apis/provider-controller-api.ts
 apis/satellite-controller-api.ts
-apis/satellite-station-controller-api.ts
 apis/satellite-unit-controller-api.ts
 apis/satellite-unit-total-controller-api.ts
 apis/station-controller-api.ts
@@ -192,6 +191,7 @@ docs/QuerySatelliteUnitBo.md
 docs/QuerySatelliteUnitTotal.md
 docs/QuerySatellitesDTO.md
 docs/QueryStationDTO.md
+docs/QueryStationFunctionDTO.md
 docs/QueryTelemetryInsDto.md
 docs/QueryTelemetryListDto.md
 docs/QueryTelemetryPlanVO.md
@@ -221,7 +221,6 @@ docs/SatelliteControllerApi.md
 docs/SatelliteControllerUpdateAvatarRequest.md
 docs/SatelliteExpInfo.md
 docs/SatelliteScreenVo.md
-docs/SatelliteStationControllerApi.md
 docs/SatelliteTotalVo.md
 docs/SatelliteUnitControllerApi.md
 docs/SatelliteUnitPersonInfoBo.md
@@ -265,6 +264,7 @@ docs/UnitPlanDetailVo.md
 docs/UnitPlanRangeDetailVo.md
 docs/UpdateInsUseStatusDTO.md
 docs/UpdateTaskDescDTO.md
+docs/UpdateTelemetryDutyLogDto.md
 docs/UpdateWatchRuleStatusDTO.md
 docs/UseAnomalyResultDTO.md
 docs/UserBasicInfoVo.md
@@ -429,6 +429,7 @@ models/query-satellite-unit-bo.ts
 models/query-satellite-unit-total.ts
 models/query-satellites-dto.ts
 models/query-station-dto.ts
+models/query-station-function-dto.ts
 models/query-telemetry-ins-dto.ts
 models/query-telemetry-list-dto.ts
 models/query-telemetry-plan-vo.ts
@@ -493,6 +494,7 @@ models/unit-plan-detail-vo.ts
 models/unit-plan-range-detail-vo.ts
 models/update-ins-use-status-dto.ts
 models/update-task-desc-dto.ts
+models/update-telemetry-duty-log-dto.ts
 models/update-watch-rule-status-dto.ts
 models/use-anomaly-result-dto.ts
 models/user-basic-info-vo.ts
