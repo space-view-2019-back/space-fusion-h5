@@ -182,12 +182,16 @@
               <CustomFormItem
                 :prop="`tcpConfigs.${rowIndex}.satelliteCode`"
                 :rules="rules.satelliteCode"
-                v-model="row.satelliteCode"
+                :model-value="row.satelliteCode"
                 form-type="input"
                 :input-full-width="true"
                 showType="dialog"
                 required
                 placeholder="请输入卫星标识(4-6位16进制)"
+                @update:model-value="
+                  (val: string) =>
+                    (row.satelliteCode = val?.toUpperCase() || '')
+                "
               />
             </template>
           </vxe-column>
@@ -370,9 +374,11 @@ watch(
           ],
         }
         // 清除验证
-        nextTick(() => {
-          formRef.value?.clearValidate()
-        })
+        setTimeout(() => {
+          nextTick(() => {
+            formRef.value?.clearValidate()
+          })
+        }, 100)
       }
     }
   }

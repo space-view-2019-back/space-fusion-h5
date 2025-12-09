@@ -104,6 +104,9 @@
           <Button link type="primary" @click.stop="emit('edit', row)">
             编辑
           </Button>
+          <Button link type="success" @click.stop="emit('copy', row)">
+            复制
+          </Button>
           <Button link type="danger" @click.stop="handleDelete(row)">
             删除
           </Button>
@@ -114,25 +117,27 @@
 </template>
 
 <script setup lang="ts">
-import { useAppStore } from '@common/store'
 import { useElementSize } from '@vueuse/core'
-import { debounce } from 'lodash-es'
-import type { VxeTableInstance } from 'vxe-table'
+import { VxeTableInstance } from 'vxe-pc-ui/types/components/table'
 
-import { defineExpose, ref, watch } from 'vue'
+import { defineExpose, ref } from 'vue'
 
 import { Button, Switch, Tag } from '@monorepo/ui'
 
 import type { ProviderTcpVo } from '@/api/generated/sat-information'
 
-const props = defineProps<{
+defineProps<{
   tableData: ProviderTcpVo[]
   loading: boolean
 }>()
 
-const emit = defineEmits(['edit', 'changeStatus', 'selectionChange', 'delete'])
-
-const app = useAppStore()
+const emit = defineEmits([
+  'edit',
+  'changeStatus',
+  'selectionChange',
+  'copy',
+  'delete',
+])
 
 const xTable = ref<VxeTableInstance>()
 const tableContainer = ref<HTMLElement>()
