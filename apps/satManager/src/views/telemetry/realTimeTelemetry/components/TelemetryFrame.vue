@@ -88,6 +88,7 @@
     </div>
 
     <WebSocket
+      v-if="dataSource === 'websocket'"
       ref="webSocket"
       :pageName="'[实时遥测帧]'"
       url="socket/sat-info"
@@ -133,9 +134,16 @@ import {
 
 type PropsType = {
   tableWidth: number
+  // 数据源类型：'websocket' 使用 WebSocket 推送实时数据，'http' 使用 HTTP 请求历史数据
+  dataSource?: 'websocket' | 'http'
+  // HTTP 模式下的历史数据
+  historyData?: queryTelemetryFrameQualityData
+  // HTTP 模式下的遥测计划信息（可选，如果不提供则使用 store 中的数据）
+  telemetryPlan?: LastTelemetryPlan
 }
 const props = withDefaults(defineProps<PropsType>(), {
   tableWidth: 0,
+  dataSource: 'websocket',
 })
 
 /**
@@ -214,10 +222,15 @@ const targetPoints = computed(() => {
 })
 
 /**
- * WebSocket
+ * WebSocket（仅在 websocket 模式下使用）
  */
 const { onWSMessage, reconnectSocket, webSocket, socketData } =
-  useTelemetryFrameWebsocket()
+  props.dataSource === 'websocket' ? useTelemetryFrameWebsocket() : {
+    onWSMessage: () => {},
+    reconnectSocket: () => {},
+    webSocket: ref(),
+    socketData: ref(),
+  }
 
 // 数据高度
 const dataHeight = ref(0)
@@ -460,13 +473,22 @@ watch(
 
 /**
  * 获取数据更新图表
+ * WebSocket 模式：监听 socketData
+ * HTTP 模式：监听 historyData prop
  */
-watch([() => socketData.value], () => {
+const currentData = computed(() => {
+  if (props.dataSource === 'http') {
+    return props.historyData
+  }
+  return socketData.value
+})
+
+watch([() => currentData.value], () => {
   updateChart()
 })
 
 const updateChart = async () => {
-  chartData.value = socketData.value
+  chartData.value = currentData.value
   if (!chartData.value) return
 
   const options = chart.value?.getOption()
@@ -543,6 +565,11 @@ const getZoomStart = (totalPoints: number) => {
 
 let autoTimer = 0
 const autoUpdateChart = () => {
+  // HTTP 模式下不需要自动更新遥测计划
+  if (props.dataSource === 'http') {
+    return
+  }
+
   if (!lastTelemetryPlan.value || !lastTelemetryPlan.value.id) {
     return setTimeout(() => {
       autoUpdateChart()
@@ -589,10 +616,22 @@ function checkArrayLength(arr: number[] | string[]) {
 
 /**
  * 获取当前卫星圈次信息
+ * HTTP 模式下可以使用传入的 telemetryPlan prop，或继续从 API 获取
  */
 const lastTelemetryPlan = ref<LastTelemetryPlan>()
 let lastTelemetryPlanTimer = 0
 const getLastTelemetryPlan = async () => {
+  // HTTP 模式下，如果传入了 telemetryPlan prop，优先使用
+  if (props.dataSource === 'http' && props.telemetryPlan) {
+    lastTelemetryPlan.value = props.telemetryPlan
+    RTTStore.setLastTelemetryPlan({
+      ...props.telemetryPlan,
+      satelliteId: app.satellite?.id || props.telemetryPlan.satelliteId,
+    })
+    return
+  }
+
+  // WebSocket 模式或未传入 telemetryPlan 时，从 API 获取
   if (app.satellite?.id) {
     try {
       const res = await getLastTelemetryPlanApi(app.satellite.id)
@@ -627,6 +666,12 @@ const formatPercentage = (percentage: number) => {
 }
 
 watch([() => app.satellite?.id], () => {
+  // HTTP 模式下，如果数据由外部传入，不需要重置
+  if (props.dataSource === 'http') {
+    getLastTelemetryPlan()
+    return
+  }
+
   chartData.value = {
     timeList: [],
     rightList: [],
@@ -637,6 +682,13 @@ watch([() => app.satellite?.id], () => {
   setTimeout(() => {
     initChart()
   }, 300)
+})
+
+// HTTP 模式下，监听 telemetryPlan prop 的变化
+watch([() => props.telemetryPlan], () => {
+  if (props.dataSource === 'http') {
+    getLastTelemetryPlan()
+  }
 })
 
 const chart = ref()

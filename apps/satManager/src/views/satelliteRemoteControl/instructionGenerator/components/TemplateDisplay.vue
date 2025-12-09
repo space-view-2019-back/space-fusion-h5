@@ -498,9 +498,8 @@
 
 <script setup lang="ts">
 import { ArrowDown, Edit } from '@element-plus/icons-vue'
-import { cloneDeep } from 'lodash-es'
-
 import { useInstructionGeneratorStore } from '@satManager/store/modules/instructionGenerator'
+import { cloneDeep, truncate } from 'lodash-es'
 
 import {
   computed,
@@ -533,25 +532,12 @@ const { generateInstruction } = useInstructionGenerator()
 const instructionGeneratorStore = useInstructionGeneratorStore()
 const { templateDetail } = toRefs(instructionGeneratorStore)
 
-// 添加调试日志，检查 store 对象
-console.log('TemplateDisplay - initialized at:', new Date().toISOString())
-console.log('TemplateDisplay - instructionGeneratorStore:', instructionGeneratorStore)
-console.log(
-  'TemplateDisplay - instructionGeneratorStore.templateDetail:',
-  instructionGeneratorStore.templateDetail
-)
-
 const activeItems = ref<string[]>([])
 
 // 添加调试日志，检查 templateDetail 的值
 watch(
   templateDetail,
   (newVal) => {
-    console.log(
-      'TemplateDisplay - templateDetail changed at:',
-      new Date().toISOString()
-    )
-    console.log('TemplateDisplay - templateDetail changed:', newVal)
     if (newVal && newVal.blockCategoryList) {
       activeItems.value = newVal.blockCategoryList.map((e: any) => e.id)
     }
@@ -561,56 +547,30 @@ watch(
 
 // 使用 watchEffect 来监听 templateDetail 的变化
 watchEffect(() => {
-  console.log(
-    'TemplateDisplay - watchEffect triggered at:',
-    new Date().toISOString()
-  )
-  console.log(
-    'TemplateDisplay - current instructionGeneratorStore.templateDetail:',
-    instructionGeneratorStore.templateDetail
-  )
-
-  if (instructionGeneratorStore.templateDetail && instructionGeneratorStore.templateDetail.blockCategoryList) {
-    activeItems.value = instructionGeneratorStore.templateDetail.blockCategoryList.map(
-      (e: any) => e.id
-    )
-    console.log('TemplateDisplay - activeItems set to:', activeItems.value)
+  if (
+    instructionGeneratorStore.templateDetail &&
+    instructionGeneratorStore.templateDetail.blockCategoryList
+  ) {
+    activeItems.value =
+      instructionGeneratorStore.templateDetail.blockCategoryList.map(
+        (e: any) => e.id
+      )
   }
 })
 
 // 在组件挂载后再次检查 templateDetail
 onMounted(() => {
-  console.log('TemplateDisplay - mounted at:', new Date().toISOString())
-  console.log(
-    'TemplateDisplay - instructionGeneratorStore.templateDetail on mounted:',
-    instructionGeneratorStore.templateDetail
-  )
-
   // 如果 templateDetail 有值，但 activeItems 为空，手动设置 activeItems
   if (
     instructionGeneratorStore.templateDetail &&
     instructionGeneratorStore.templateDetail.blockCategoryList &&
     activeItems.value.length === 0
   ) {
-    activeItems.value = instructionGeneratorStore.templateDetail.blockCategoryList.map(
-      (e: any) => e.id
-    )
-    console.log(
-      'TemplateDisplay - manually set activeItems:',
-      activeItems.value
-    )
+    activeItems.value =
+      instructionGeneratorStore.templateDetail.blockCategoryList.map(
+        (e: any) => e.id
+      )
   }
-})
-
-// 添加一个定时器，定期检查 templateDetail 的值
-const checkInterval = setInterval(() => {
-  console.log('TemplateDisplay - periodic check at:', new Date().toISOString())
-  console.log('TemplateDisplay - current instructionGeneratorStore.templateDetail:', instructionGeneratorStore.templateDetail)
-}, 2000)
-
-// 在组件卸载时清除定时器
-onUnmounted(() => {
-  clearInterval(checkInterval)
 })
 
 const userOptions = reactive<Record<string, any>>({})
@@ -820,7 +780,7 @@ const onCustomDialogConfirm = () => {
   customDialog.isVisible = false
 }
 
-const generate = async () => {
+const generate = async (isGenerate = true) => {
   try {
     // 验证所有表格
     for (const refId in dataBlockTableRefs.value) {
@@ -840,7 +800,10 @@ const generate = async () => {
     }
 
     // 所有校验通过，生成指令
-    generateInstruction(userOptions)
+    if (isGenerate) {
+      generateInstruction(userOptions)
+    }
+    return true
   } catch (err) {
     // 校验失败，不执行生成指令
     console.error('表单校验失败:', err)
@@ -849,6 +812,7 @@ const generate = async () => {
 
 defineExpose({
   generate,
+  userOptions,
 })
 </script>
 

@@ -1,6 +1,5 @@
 .gitignore
 .npmignore
-.openapi-generator-ignore
 api.ts
 apis/instruction-application-controller-api.ts
 apis/instruction-controller-api.ts

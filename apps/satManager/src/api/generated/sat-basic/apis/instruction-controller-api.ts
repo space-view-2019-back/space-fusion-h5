@@ -38,6 +38,8 @@ import type { CommonResponseListTelemetryVO } from '../models';
 // @ts-ignore
 import type { CommonResponseListVueBigSelectVO } from '../models';
 // @ts-ignore
+import type { CommonResponseListVueSelectVO } from '../models';
+// @ts-ignore
 import type { CommonResponseMapApplyStatusListVueSelectVO } from '../models';
 // @ts-ignore
 import type { CommonResponseObject } from '../models';
@@ -749,6 +751,35 @@ export const InstructionControllerApiAxiosParamCreator = function (configuration
                 options: localVarRequestOptions,
             };
         },
+        /**
+         * 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        instructionControllerYgUser: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/instruction/ygUser`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
     }
 };
 
@@ -987,6 +1018,17 @@ export const InstructionControllerApiFp = function(configuration?: Configuration
             const localVarOperationServerBasePath = operationServerMap['InstructionControllerApi.instructionControllerTelemetryList']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
+        /**
+         * 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async instructionControllerYgUser(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseListVueSelectVO>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.instructionControllerYgUser(options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['InstructionControllerApi.instructionControllerYgUser']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
     }
 };
 
@@ -1168,6 +1210,14 @@ export const InstructionControllerApiFactory = function (configuration?: Configu
         instructionControllerTelemetryList(queryTelemetryListDto: QueryTelemetryListDto, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListTelemetryVO> {
             return localVarFp.instructionControllerTelemetryList(queryTelemetryListDto, options).then((request) => request(axios, basePath));
         },
+        /**
+         * 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        instructionControllerYgUser(options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListVueSelectVO> {
+            return localVarFp.instructionControllerYgUser(options).then((request) => request(axios, basePath));
+        },
     };
 };
 
@@ -1327,6 +1377,13 @@ export interface InstructionControllerApiInterface {
      * @throws {RequiredError}
      */
     instructionControllerTelemetryList(queryTelemetryListDto: QueryTelemetryListDto, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListTelemetryVO>;
+
+    /**
+     * 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    instructionControllerYgUser(options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListVueSelectVO>;
 
 }
 
@@ -1523,6 +1580,15 @@ export class InstructionControllerApi extends BaseAPI implements InstructionCont
      */
     public instructionControllerTelemetryList(queryTelemetryListDto: QueryTelemetryListDto, options?: RawAxiosRequestConfig) {
         return InstructionControllerApiFp(this.configuration).instructionControllerTelemetryList(queryTelemetryListDto, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public instructionControllerYgUser(options?: RawAxiosRequestConfig) {
+        return InstructionControllerApiFp(this.configuration).instructionControllerYgUser(options).then((request) => request(this.axios, this.basePath));
     }
 }
 

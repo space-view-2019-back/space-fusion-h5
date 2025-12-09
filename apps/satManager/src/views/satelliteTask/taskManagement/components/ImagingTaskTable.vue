@@ -1,28 +1,59 @@
 <template>
-  <Table
-    :table-data="tableData"
-    :loading="loading"
-    :columns="columns"
-    height="100%"
-    @detail="emit('detail', $event)"
-    @edit="emit('edit', $event)"
-    @delete="emit('delete', $event)"
-  >
-    <template #status="{ row }">
-      <el-tag :type="getStatusType(row.status)">
-        {{ getStatusText(row.status) }}
-      </el-tag>
-    </template>
-    <template #instructionSendFlag="{ row }">
-      <el-tag :type="getInstructionSendFlagType(row.instructionSendFlag)">
-        {{ getInstructionSendFlagText(row.instructionSendFlag) }}
-      </el-tag>
-    </template>
-  </Table>
+  <div class="h-[calc(100%-30px)]" ref="tableContainer">
+    <vxe-table
+      :data="tableData"
+      :loading="loading"
+      :height="height"
+      show-overflow
+      :row-config="{ isHover: true }"
+      align="center"
+      :scroll-y="{ enabled: true, gt: 0 }"
+      border="none"
+    >
+      <vxe-column
+        v-for="col in columns"
+        :key="col.prop || col.label"
+        :field="col.prop"
+        :title="col.label"
+        :width="col.width"
+        :formatter="col.formatter ? formatAdapter(col.formatter) : undefined"
+      >
+        <template #default="{ row }" v-if="col.slot">
+          <template v-if="col.slot === 'status'">
+            <el-tag :type="getStatusType(row.status)">
+              {{ getStatusText(row.status) }}
+            </el-tag>
+          </template>
+          <template v-else-if="col.slot === 'instructionSendFlag'">
+            <el-tag :type="getInstructionSendFlagType(row.instructionSendFlag)">
+              {{ getInstructionSendFlagText(row.instructionSendFlag) }}
+            </el-tag>
+          </template>
+        </template>
+      </vxe-column>
+
+      <vxe-column title="操作" width="250" fixed="right" align="center">
+        <template #default="{ row }">
+          <div class="flex items-center justify-center">
+            <el-button type="primary" link @click="emit('detail', row)">
+              详情
+            </el-button>
+            <el-button type="primary" link @click="emit('edit', row)">
+              编辑
+            </el-button>
+            <el-button type="danger" link @click="emit('delete', row)">
+              删除
+            </el-button>
+          </div>
+        </template>
+      </vxe-column>
+    </vxe-table>
+  </div>
 </template>
 
 <script setup lang="ts">
-import Table from './Table.vue'
+import { useElementSize } from '@vueuse/core'
+import { ref } from 'vue'
 
 defineProps<{
   tableData: any[]
@@ -110,4 +141,14 @@ const getInstructionSendFlagText = (flag: number) => {
       return '未知'
   }
 }
+
+const formatAdapter = (formatter: any) => {
+  return ({ row, column, cellValue }: any) => {
+    return formatter(row, column, cellValue)
+  }
+}
+
+const tableContainer = ref<HTMLElement | null>(null)
+
+const { height } = useElementSize(tableContainer)
 </script>

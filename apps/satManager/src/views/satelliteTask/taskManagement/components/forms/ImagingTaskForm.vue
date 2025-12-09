@@ -1,191 +1,244 @@
 <template>
-  <el-form
+  <Form
     ref="formRef"
     :model="formData"
     :rules="rules"
     label-width="120px"
     :disabled="showType === 'detail'"
   >
-    <el-form-item label="卫星型号" prop="satelliteId">
-      <el-select
-        v-model="formData.satelliteId"
-        placeholder="请选择卫星型号"
-        style="width: 100%"
-        disabled
-      >
-        <SelectOption
-          v-for="item in satelliteList"
-          :key="item.value"
-          :label="item.label"
-          :value="item.value"
+    <FormItemTitle title="任务管理" :defaultMarginTop="false" />
+    <div class="flex flex-wrap justify-between pl-[8px]">
+      <div :class="fromClass">
+        <CustomFormItem
+          label="卫星型号"
+          prop="satelliteId"
+          v-model="formData.satelliteId"
+          form-type="select"
+          showType="dialog"
+          :disabled="true"
+          :options="satelliteList"
+          :inputFullWidth="true"
+          :showSelectBorder="true"
+          label-position="top"
         />
-      </el-select>
-    </el-form-item>
+      </div>
 
-    <el-form-item label="任务类型" prop="type">
-      <el-select
-        v-model="formData.type"
-        multiple
-        placeholder="请选择任务类型"
-        style="width: 100%"
-      >
-        <el-option
-          v-for="item in taskTypeOptions"
-          :key="item.value"
-          :label="item.label"
-          :value="item.value"
+      <div :class="fromClass">
+        <CustomFormItem
+          label="任务类型"
+          prop="type"
+          v-model="formData.type"
+          form-type="select"
+          showType="dialog"
+          :options="taskTypeOptions"
+          :inputFullWidth="true"
+          :showSelectBorder="true"
+          label-position="top"
+          multiple
         />
-      </el-select>
-    </el-form-item>
+      </div>
 
-    <el-form-item label="预计开始时间" prop="scheduledStartTime">
-      <el-date-picker
-        v-model="formData.scheduledStartTime"
-        type="datetime"
-        placeholder="选择日期时间"
-        style="width: 100%"
-        format="YYYY-MM-DD HH:mm:ss"
-        value-format="YYYY-MM-DD HH:mm:ss"
-      />
-    </el-form-item>
-
-    <el-form-item label="预计结束时间" prop="scheduledEndTime">
-      <el-date-picker
-        v-model="formData.scheduledEndTime"
-        type="datetime"
-        placeholder="选择日期时间"
-        style="width: 100%"
-        format="YYYY-MM-DD HH:mm:ss"
-        value-format="YYYY-MM-DD HH:mm:ss"
-      />
-    </el-form-item>
-
-    <el-form-item label="侧摆角" prop="rollAngle">
-      <el-input v-model="formData.rollAngle" placeholder="请输入侧摆角" />
-    </el-form-item>
-
-    <el-form-item label="俯仰" prop="pitchAngle">
-      <el-input v-model="formData.pitchAngle" placeholder="请输入俯仰" />
-    </el-form-item>
-
-    <el-form-item label="偏航" prop="headingAngle">
-      <el-input v-model="formData.headingAngle" placeholder="请输入偏航" />
-    </el-form-item>
-
-    <el-form-item
-      v-if="showType === 'edit'"
-      label="实际开始时间"
-      prop="actualStartTime"
-    >
-      <el-date-picker
-        v-model="formData.actualStartTime"
-        type="datetime"
-        placeholder="选择日期时间"
-        style="width: 100%"
-        format="YYYY-MM-DD HH:mm:ss"
-        value-format="YYYY-MM-DD HH:mm:ss"
-      />
-    </el-form-item>
-
-    <el-form-item
-      v-if="showType === 'edit'"
-      label="实际结束时间"
-      prop="actualEndTime"
-    >
-      <el-date-picker
-        v-model="formData.actualEndTime"
-        type="datetime"
-        placeholder="选择日期时间"
-        style="width: 100%"
-        format="YYYY-MM-DD HH:mm:ss"
-        value-format="YYYY-MM-DD HH:mm:ss"
-      />
-    </el-form-item>
-
-    <el-form-item label="任务描述" prop="description">
-      <el-input
-        v-model="formData.description"
-        type="textarea"
-        :rows="3"
-        placeholder="请输入任务描述"
-      />
-    </el-form-item>
-
-    <el-form-item label="指定测控圈次" prop="isNeedTelemetryPlan">
-      <el-switch v-model="formData.isNeedTelemetryPlan" />
-    </el-form-item>
-
-    <el-form-item
-      v-if="formData.isNeedTelemetryPlan"
-      label="测控圈次"
-      prop="telemetryPlanId"
-    >
-      <el-select
-        v-model="formData.telemetryPlanId"
-        placeholder="请选择测控圈次"
-        style="width: 100%"
-      >
-        <el-option
-          v-for="item in telemetryPlanList"
-          :key="item.id"
-          :label="item.code"
-          :value="item.id"
+      <div :class="fromClass">
+        <CustomFormItem
+          label="预计开始时间"
+          prop="scheduledStartTime"
+          v-model="formData.scheduledStartTime"
+          form-type="datePicker"
+          :showSelectBorder="true"
+          showType="dialog"
+          :inputFullWidth="true"
+          label-position="top"
+          format="YYYY-MM-DD HH:mm:ss"
+          value-format="YYYY-MM-DD HH:mm:ss"
+          type="datetime"
         />
-      </el-select>
-    </el-form-item>
+      </div>
 
-    <el-form-item
-      v-if="formData.isNeedTelemetryPlan"
-      label="指定指令模板"
-      prop="isNeedInstruction"
-    >
-      <el-switch v-model="formData.isNeedInstruction" />
-    </el-form-item>
-
-    <el-form-item
-      v-if="formData.isNeedInstruction"
-      label="指令模板"
-      prop="instructionTemplateId"
-    >
-      <el-select
-        v-model="formData.instructionTemplateId"
-        placeholder="请选择指令模板"
-        style="width: 100%"
-      >
-        <el-option
-          v-for="item in instructionTemplateList"
-          :key="item.id"
-          :label="item.name"
-          :value="item.id"
+      <div :class="fromClass">
+        <CustomFormItem
+          label="预计结束时间"
+          prop="scheduledEndTime"
+          v-model="formData.scheduledEndTime"
+          form-type="datePicker"
+          :showSelectBorder="true"
+          :inputFullWidth="true"
+          label-position="top"
+          format="YYYY-MM-DD HH:mm:ss"
+          value-format="YYYY-MM-DD HH:mm:ss"
+          type="datetime"
+          showType="dialog"
         />
-      </el-select>
-    </el-form-item>
+      </div>
 
-    <el-form-item v-if="showType !== 'detail'">
-      <el-button type="primary" @click="handleSubmit">提交</el-button>
-      <el-button @click="handleCancel">取消</el-button>
-    </el-form-item>
-  </el-form>
+      <div :class="fromClass">
+        <CustomFormItem
+          label="侧摆角"
+          prop="rollAngle"
+          v-model="formData.rollAngle"
+          form-type="input"
+          :inputFullWidth="true"
+          label-position="top"
+          showType="dialog"
+          placeholder="请输入侧摆角"
+        />
+      </div>
+
+      <div :class="fromClass">
+        <CustomFormItem
+          label="俯仰"
+          prop="pitchAngle"
+          v-model="formData.pitchAngle"
+          form-type="input"
+          :inputFullWidth="true"
+          label-position="top"
+          showType="dialog"
+          placeholder="请输入俯仰"
+        />
+      </div>
+
+      <div :class="fromClass">
+        <CustomFormItem
+          label="偏航"
+          prop="headingAngle"
+          v-model="formData.headingAngle"
+          form-type="input"
+          :inputFullWidth="true"
+          label-position="top"
+          showType="dialog"
+          placeholder="请输入偏航"
+        />
+      </div>
+
+      <div :class="fromClass" v-if="showType === 'edit'">
+        <CustomFormItem
+          label="实际开始时间"
+          prop="actualStartTime"
+          v-model="formData.actualStartTime"
+          form-type="datePicker"
+          :showSelectBorder="true"
+          :inputFullWidth="true"
+          label-position="top"
+          format="YYYY-MM-DD HH:mm:ss"
+          value-format="YYYY-MM-DD HH:mm:ss"
+          type="datetime"
+          showType="dialog"
+        />
+      </div>
+
+      <div :class="fromClass" v-if="showType === 'edit'">
+        <CustomFormItem
+          label="实际结束时间"
+          prop="actualEndTime"
+          v-model="formData.actualEndTime"
+          form-type="datePicker"
+          :showSelectBorder="true"
+          :inputFullWidth="true"
+          label-position="top"
+          format="YYYY-MM-DD HH:mm:ss"
+          value-format="YYYY-MM-DD HH:mm:ss"
+          type="datetime"
+          showType="dialog"
+        />
+      </div>
+
+      <div :class="fromClass">
+        <CustomFormItem
+          label="任务描述"
+          prop="description"
+          v-model="formData.description"
+          form-type="input"
+          :inputFullWidth="true"
+          label-position="top"
+          showType="dialog"
+          placeholder="请输入任务描述"
+        />
+      </div>
+
+      <div :class="fromClass">
+        <CustomFormItem
+          label="指定测控圈次"
+          prop="isNeedTelemetryPlan"
+          v-model="formData.isNeedTelemetryPlan"
+          form-type=""
+          :inputFullWidth="true"
+          label-position="top"
+          showType="dialog"
+        >
+          <div class="flex items-center justify-end">
+            <Button
+              type="primary"
+              size="small"
+              text
+              @click="handleAddTelemetryPlan"
+            >
+              {{ selectedPlan ? selectedPlan.code : '添加测控圈次' }}
+            </Button>
+          </div>
+        </CustomFormItem>
+      </div>
+
+      <div :class="fromClass" v-if="selectedPlan">
+        <CustomFormItem
+          label="指令模板"
+          prop="instructionTemplateId"
+          v-model="formData.instructionTemplateId"
+          form-type="select"
+          showType="dialog"
+          :selectProps="{ label: 'name', value: 'id' }"
+          :options="instructionTemplateList"
+          :inputFullWidth="true"
+          :showSelectBorder="true"
+          label-position="top"
+          @change="handleInstructionTemplateChange"
+        />
+      </div>
+
+      <div v-if="formData.instructionTemplateId" class="w-full">
+        <TemplateDisplay
+          ref="templateDisplayRef"
+          :template-detail="selectedPlan.templateDetail"
+        />
+      </div>
+    </div>
+  </Form>
+
+  <PlanSelectDialog
+    ref="planSelectDialogRef"
+    v-model="isInstructionAddDialogVisible"
+    :satellite-id="formData.satelliteId"
+    @plan-selected="handlePlanSelected"
+  />
 </template>
 
 <script setup lang="ts">
-import { reactive, ref, watch } from 'vue'
+import { useAppStore } from '@common/store'
+import { useInstructionGeneratorStore } from '@satManager/store/modules/instructionGenerator'
+import PlanSelectDialog from '@satManager/views/satelliteRemoteControl/instructionGenerator/components/PlanSelectDialog.vue'
+import TemplateDisplay from '@satManager/views/satelliteRemoteControl/instructionGenerator/components/TemplateDisplay.vue'
+
+import { computed, onMounted, reactive, ref, watch } from 'vue'
 
 import { ElMessage } from 'element-plus'
 
 import {
   Button,
+  CustomFormItem,
   DatePicker,
   Dialog,
   Form,
   FormItem,
+  FormItemTitle,
   Input,
   Select,
   SelectOption,
   Switch,
 } from '@monorepo/ui'
 
-import { imagingTaskApi } from '@/utils/generatedRequest'
+import { ImagingTaskEditVO } from '@/api/generated/sat-basic/models/imaging-task-edit-vo'
+import {
+  imagingTaskApi,
+  instructionTemplateApi,
+} from '@/utils/generatedRequest'
 
 const props = defineProps<{
   data: any
@@ -193,6 +246,8 @@ const props = defineProps<{
   satelliteList: any[]
 }>()
 
+const app = useAppStore()
+const instructionGeneratorStore = useInstructionGeneratorStore()
 const emit = defineEmits(['success', 'cancel'])
 
 const formRef = ref()
@@ -212,6 +267,8 @@ const taskTypeOptions = ref([
     label: '应急任务 ',
   },
 ])
+const isInstructionAddDialogVisible = ref(false)
+const selectedPlan = ref<any>(null)
 const formData = reactive({
   id: '',
   satelliteId: '',
@@ -228,6 +285,14 @@ const formData = reactive({
   telemetryPlanId: '',
   isNeedInstruction: false,
   instructionTemplateId: '',
+})
+
+const fromClass = computed(() => {
+  if (app.isMobile) {
+    return 'w-full'
+  }
+
+  return 'w-[calc(50%-12px)] mb-[24px]'
 })
 
 const rules = {
@@ -253,14 +318,17 @@ watch(
   (newVal) => {
     if (newVal) {
       Object.keys(formData).forEach((key) => {
-        if (newVal[key] !== undefined) {
-          formData[key] = newVal[key]
+        if (newVal[key as keyof typeof newVal] !== undefined) {
+          ;(formData as any)[key] = newVal[key as keyof typeof newVal]
         }
       })
     }
   },
   { immediate: true, deep: true }
 )
+
+const templateDisplayRef = ref()
+const planSelectDialogRef = ref()
 
 const handleSubmit = async () => {
   if (!formRef.value) return
@@ -270,20 +338,40 @@ const handleSubmit = async () => {
 
     let res
     if (props.showType === 'add') {
-      res = await imagingTaskApi.imagingTaskControllerSaveBatch({
-        imagingTasks: [formData],
-      })
+      const submitData: ImagingTaskEditVO = {
+        imagingTask: {
+          ...formData,
+          rollAngle: Number(formData.rollAngle),
+          pitchAngle: Number(formData.pitchAngle),
+          headingAngle: Number(formData.headingAngle),
+          type: formData.type.join(',') as any,
+        },
+      }
+
+      if (instructionGeneratorStore.templateDetail) {
+        const isGenerate = await templateDisplayRef.value?.generate(false)
+        if (!isGenerate) {
+          return
+        }
+
+        submitData.instructionTemplate =
+          instructionGeneratorStore.templateDetail
+
+        submitData.templateOptions = templateDisplayRef.value?.userOptions
+
+        submitData.isNeedInstruction = true
+      }
+
+      res = await imagingTaskApi.imagingTaskControllerSaveBatch([submitData])
     } else {
-      res = await imagingTaskApi.imagingTaskControllerUpdate({
-        imagingTask: formData,
-      })
+      // res = await imagingTaskApi.imagingTaskControllerUpdate([submitData])
     }
 
     if (res?.data?.status) {
       ElMessage.success(props.showType === 'add' ? '创建成功' : '更新成功')
       emit('success')
     } else {
-      ElMessage.error(res?.data?.message || '操作失败')
+      ElMessage.error(res?.data?.msg || '操作失败')
     }
   } catch (error) {
     console.error('表单验证失败', error)
@@ -293,4 +381,46 @@ const handleSubmit = async () => {
 const handleCancel = () => {
   emit('cancel')
 }
+
+const handleAddTelemetryPlan = () => {
+  isInstructionAddDialogVisible.value = true
+}
+
+// 指定测控圈次
+const handlePlanSelected = (plan: any) => {
+  selectedPlan.value = plan
+}
+
+// 获取指令模板
+const getInstructionTemplate = async () => {
+  const { data } =
+    await instructionTemplateApi.instructionTemplateControllerGetInstructionTemplateDetails(
+      {
+        satelliteId: formData.satelliteId,
+      }
+    )
+
+  console.log(data, 'data')
+
+  if (data.status) {
+    instructionTemplateList.value = (data.info as any[]) || []
+  }
+}
+
+const handleInstructionTemplateChange = (template: any) => {
+  const templateDetail = instructionTemplateList.value.find(
+    (item: any) => item.id === template
+  )
+  instructionGeneratorStore.setTemplateDetail(templateDetail)
+}
+
+onMounted(() => {
+  // 获取指令模板
+  getInstructionTemplate()
+})
+
+defineExpose({
+  handleSubmit,
+  handleCancel,
+})
 </script>

@@ -1,25 +1,79 @@
 import { useAppStore, useUserStore } from '@common/store'
+import dayjs from 'dayjs'
 
 import { onMounted, ref, watch } from 'vue'
 
 import { ElMessage, ElMessageBox } from 'element-plus'
 
+import { QueryTelemetryPlanVOMissionTypeEnum } from '@/api/generated/sat-basic/models/query-telemetry-plan-vo'
+import { useTaskManageStore } from '@/store'
 import { dataTransmissionTaskApi } from '@/utils/generatedRequest'
 import { imagingTaskApi } from '@/utils/generatedRequest'
-import { satelliteStationApi, telemetryPlanApi } from '@/utils/generatedRequest'
+import {
+  instructionApi,
+  satelliteStationApi,
+  taskPlanApi,
+  telemetryPlanApi,
+} from '@/utils/generatedRequest'
 
 const appStore = useAppStore()
-const userStore = useUserStore()
+const taskManageStore = useTaskManageStore()
+
+export const shortcuts = ref([
+  {
+    text: '最近7天',
+    value: [dayjs().subtract(7, 'day').toISOString(), dayjs().toISOString()],
+  },
+  {
+    text: '最近1个月',
+    value: [dayjs().subtract(1, 'month').toISOString(), dayjs().toISOString()],
+  },
+  {
+    text: '最近3个月',
+    value: [dayjs().subtract(3, 'month').toISOString(), dayjs().toISOString()],
+  },
+  {
+    text: '最近半年',
+    value: [dayjs().subtract(6, 'month').toISOString(), dayjs().toISOString()],
+  },
+])
+
+export const pageSizeOptions = ref([10, 20, 50, 100])
 
 export function useTaskManage() {
   const loading = ref(false)
   const tableData = ref<any[]>([])
   const satelliteList = ref<any[]>([])
 
+  // 分页参数Map
+  const pageParamMap: Record<number, { current: number; size: number }> = {
+    1: {
+      current: 1,
+      size: 10,
+    },
+    2: {
+      current: 1,
+      size: 10,
+    },
+    3: {
+      current: 1,
+      size: 10,
+    },
+  }
+
   // Search params
   const searchQuery = ref({
     satelliteId: '',
     taskType: 1 as number, // 1=测控任务, 2=数传任务, 3=成像任务
+    timeRange: [
+      dayjs().subtract(7, 'day').format('YYYY-MM-DD HH:mm:ss'),
+      dayjs().format('YYYY-MM-DD HH:mm:ss'),
+    ] as string[],
+    page: {
+      current: pageParamMap[1].current,
+      size: pageParamMap[1].size,
+      total: 0,
+    },
   })
 
   const getData = async () => {
@@ -27,17 +81,18 @@ export function useTaskManage() {
     loading.value = true
     tableData.value = []
     try {
-      const { taskType } = searchQuery.value
+      const { taskType, timeRange } = searchQuery.value
       const satelliteId = appStore.satellite?.id
+
+      pageParamMap[taskType || 1].current = searchQuery.value.page.current
+      pageParamMap[taskType || 1].size = searchQuery.value.page.size
+
       let res
 
       switch (taskType) {
         case 1: // 测控任务
-          res =
-            await satelliteStationApi.satelliteStationControllerGetStationBySatelliteIdAndFunction(
-              satelliteId,
-              '测控'
-            )
+          // 地面站信息
+          getStationList('测控')
           // res = await satelliteStationApi.telemetryPlanControllerListPaging({
           //   telemetryPlan: {
           //     satelliteId,
@@ -47,6 +102,17 @@ export function useTaskManage() {
           //     size: 100,
           //   },
           // })
+
+          res = (await taskPlanApi.taskPlanControllerListPage({
+            satelliteId,
+            startTime: timeRange[0],
+            endTime: timeRange[1],
+            page: {
+              current: String(searchQuery.value.page.current),
+              size: String(searchQuery.value.page.size),
+            },
+            missionType: QueryTelemetryPlanVOMissionTypeEnum.TELEMETRY_PLAN,
+          })) as any
           break
         case 2: // 数传任务
           res =
@@ -56,8 +122,8 @@ export function useTaskManage() {
                   satelliteId,
                 },
                 page: {
-                  current: 1,
-                  size: 100,
+                  current: searchQuery.value.page.current,
+                  size: searchQuery.value.page.size,
                 },
               }
             )
@@ -76,7 +142,9 @@ export function useTaskManage() {
       }
 
       if (res?.data?.status) {
-        tableData.value = res.data.data?.records || []
+        // @ts-ignore
+        tableData.value = res.data.info?.records || []
+        searchQuery.value.page.total = res.data.info?.total || 0
       }
     } catch (error) {
       console.error('Failed to load data', error)
@@ -86,9 +154,13 @@ export function useTaskManage() {
     }
   }
 
-  watch([() => appStore.satellite], () => {
-    getData()
-  })
+  watch(
+    [() => appStore.satellite, () => searchQuery.value],
+    () => {
+      getData()
+    },
+    { deep: true }
+  )
 
   const deleteItem = async (row: any) => {
     try {
@@ -104,7 +176,8 @@ export function useTaskManage() {
       switch (taskType) {
         case 1: // 测控任务
           res = await telemetryPlanApi.telemetryPlanControllerBatchRemove({
-            ids: [row.id],
+            dataIds: [row.id],
+            satelliteId: appStore.satellite?.id || '',
           })
           break
         case 2: // 数传任务
@@ -128,12 +201,34 @@ export function useTaskManage() {
     }
   }
 
+  // 获取运管人员
+  const getCaretakerList = async () => {
+    const res = await instructionApi.instructionControllerYgUser()
+    if (res?.data?.status) {
+      taskManageStore.setCaretakerList(res.data.info || [])
+    }
+  }
+
+  // 获取地面站列表
+  const getStationList = async (type: '测控' | '数传' | '成像') => {
+    const res =
+      await satelliteStationApi.satelliteStationControllerGetStationBySatelliteIdAndFunction(
+        appStore.satellite?.id || '',
+        type
+      )
+    if (res?.data?.status) {
+      taskManageStore.setStationList(res.data.info || [])
+    }
+  }
+
   return {
     loading,
     tableData,
     satelliteList,
     searchQuery,
+    pageParamMap,
     getData,
     deleteItem,
+    getCaretakerList,
   }
 }

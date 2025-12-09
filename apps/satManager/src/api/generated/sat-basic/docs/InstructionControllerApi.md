@@ -23,6 +23,7 @@ All URIs are relative to *http://10.67.206.150:32101/sat-basic*
 |[**instructionControllerSaveOrUpdate**](#instructioncontrollersaveorupdate) | **POST** /instruction/saveOrUpdate | |
 |[**instructionControllerSendList**](#instructioncontrollersendlist) | **POST** /instruction/sendList | |
 |[**instructionControllerTelemetryList**](#instructioncontrollertelemetrylist) | **POST** /instruction/telemetryList | |
+|[**instructionControllerYgUser**](#instructioncontrolleryguser) | **POST** /instruction/ygUser | |
 
 # **instructionControllerChangeStatus**
 > CommonResponseObject instructionControllerChangeStatus(updateInsUseStatusDTO)
@@ -977,6 +978,49 @@ No authorization required
 ### HTTP request headers
 
  - **Content-Type**: application/json
+ - **Accept**: */*
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+|**200** | OK |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **instructionControllerYgUser**
+> CommonResponseListVueSelectVO instructionControllerYgUser()
+
+
+### Example
+
+```typescript
+import {
+    InstructionControllerApi,
+    Configuration
+} from './api';
+
+const configuration = new Configuration();
+const apiInstance = new InstructionControllerApi(configuration);
+
+const { status, data } = await apiInstance.instructionControllerYgUser();
+```
+
+### Parameters
+This endpoint does not have any parameters.
+
+
+### Return type
+
+**CommonResponseListVueSelectVO**
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
  - **Accept**: */*
 
 

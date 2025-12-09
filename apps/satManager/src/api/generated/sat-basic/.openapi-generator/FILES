@@ -1,6 +1,5 @@
 .gitignore
 .npmignore
-.openapi-generator-ignore
 api.ts
 apis/auth-range-controller-api.ts
 apis/channel-data-controller-api.ts

@@ -2,271 +2,278 @@
   <Dialog
     :title="title"
     :visible="visible"
-    width="60%"
     :fullscreen="true"
     :before-close="handleClose"
     @update:visible="(val) => emit('update:visible', val)"
     class="station-dialog"
   >
-    <Form
-      ref="formRef"
-      :model="formData"
-      :rules="rules"
-      :label-width="120"
-      label-position="left"
-      v-auto-animate
-      require-asterisk-position="left"
-      :autoItemWidth="true"
-      :scrollToError="true"
-      :scroll-into-view-options="{
-        block: 'center',
-        behavior: 'smooth',
-      }"
-      class="dialog-body"
-    >
+    <div class="dialog-content h-full w-full overflow-y-auto">
       <div
-        class="mt-[38px] mb-[16px] flex items-center border-b border-(--border-dark) pb-[22px] font-bold text-(--text-primary)"
+        class="mx-auto h-full"
+        :style="{
+          width: dialogWidth,
+        }"
       >
-        <span
-          class="mr-[8px] h-[8px] w-[8px] rounded-full bg-(--primary-color)"
-        ></span>
-        基本信息
-      </div>
-      <div class="flex flex-wrap justify-between pl-[8px]">
-        <div :class="fromClass">
-          <CustomFormItem
-            label="地面站名称"
-            prop="name"
-            v-model="formData.name"
-            form-type="input"
-            showType="dialog"
-            required
-            label-position="top"
-            :input-full-width="true"
-          />
-        </div>
-
-        <div :class="fromClass">
-          <CustomFormItem
-            label="标识"
-            prop="bitMark"
-            v-model="formData.bitMark"
-            form-type="input"
-            showType="dialog"
-            label-position="top"
-            :input-full-width="true"
-          />
-        </div>
-
-        <div :class="fromClass">
-          <CustomFormItem
-            label="经度"
-            prop="longitude"
-            v-model="formData.longitude"
-            form-type="input"
-            showType="dialog"
-            required
-            label-position="top"
-            :input-full-width="true"
-          />
-        </div>
-
-        <div :class="fromClass">
-          <CustomFormItem
-            label="纬度"
-            prop="latitude"
-            v-model="formData.latitude"
-            form-type="input"
-            :input-full-width="true"
-            showType="dialog"
-            required
-            label-position="top"
-          />
-        </div>
-
-        <div :class="fromClass">
-          <CustomFormItem
-            label="运营商"
-            prop="providerId"
-            v-model="formData.providerId"
-            form-type="select"
-            :options="providerOptions"
-            :input-full-width="true"
-            showType="dialog"
-            required
-            placeholder="请选择运营商"
-            label-position="top"
-          />
-        </div>
-
-        <div :class="fromClass">
-          <CustomFormItem
-            label="负责人"
-            prop="manager"
-            v-model="formData.manager"
-            form-type="input"
-            :input-full-width="true"
-            showType="dialog"
-            required
-            label-position="top"
-          />
-        </div>
-
-        <div :class="fromClass">
-          <CustomFormItem
-            label="地面站描述"
-            prop="description"
-            v-model="formData.description"
-            form-type="input"
-            :input-full-width="true"
-            label-position="top"
-            showType="dialog"
-          />
-        </div>
-
-        <div :class="fromClass">
-          <CustomFormItem
-            label="负责人联系方式"
-            prop="managerMobile"
-            v-model="formData.managerMobile"
-            form-type="input"
-            :input-full-width="true"
-            label-position="top"
-            showType="dialog"
-            required
-          />
-        </div>
-
-        <div :class="fromClass">
-          <CustomFormItem
-            label="高程(m)"
-            prop="altitude"
-            v-model="formData.altitude"
-            form-type="input"
-            :input-full-width="true"
-            label-position="top"
-            showType="dialog"
-            required
-          />
-        </div>
-        <div :class="fromClass">
-          <CustomFormItem
-            label="天线口径(m)"
-            label-position="top"
-            prop="antennaAperture"
-            v-model="formData.antennaAperture"
-            form-type="input"
-            :input-full-width="true"
-            showType="dialog"
-            required
-          />
-        </div>
-      </div>
-
-      <div>
-        <div
-          class="mt-[38px] mb-[16px] flex items-center justify-between border-b border-(--border-dark) pb-[22px] font-bold text-(--text-primary)"
-        >
-          <div class="flex items-center">
-            <span
-              class="mr-[8px] inline-block h-[8px] w-[8px] rounded-full bg-(--primary-color)"
-            ></span>
-            <div>自定义参数 ({{ formData.stationDetails.length }})</div>
-          </div>
-          <Button @click="addItem" size="small">新增参数</Button>
-        </div>
-
-        <div
-          v-for="(item, index) in formData.stationDetails"
-          :key="index"
-          class="relative mb-4 rounded-lg border border-(--border-lighter) bg-(--fill-light) p-4 transition-all hover:shadow-sm"
+        <Form
+          ref="formRef"
+          :model="formData"
+          :rules="rules"
+          :label-width="120"
+          label-position="left"
+          v-auto-animate
+          require-asterisk-position="left"
+          :autoItemWidth="true"
+          :scrollToError="true"
+          :scroll-into-view-options="{
+            block: 'center',
+            behavior: 'smooth',
+          }"
+          class="dialog-body"
         >
           <div
-            class="mb-3 flex items-center justify-between border-b border-(--border-lighter) pb-2"
+            class="mt-[38px] mb-[16px] flex items-center border-b border-(--border-dark) pb-[22px] font-bold text-(--text-primary)"
           >
-            <span class="text-sm font-bold text-(--text-primary)">
-              参数 {{ index + 1 }}
-            </span>
-            <Button
-              link
-              type="danger"
-              @click="deleteItem(index)"
-              :disabled="formData.stationDetails.length <= 1"
-            >
-              删除
-            </Button>
+            <span
+              class="mr-[8px] h-[8px] w-[8px] rounded-full bg-(--primary-color)"
+            ></span>
+            基本信息
           </div>
           <div class="flex flex-wrap justify-between pl-[8px]">
             <div :class="fromClass">
               <CustomFormItem
-                label="最低仰角(°)"
-                :prop="`stationDetails.${index}.minElevation`"
-                :rules="rules.minElevation"
-                v-model="item.minElevation"
+                label="地面站名称"
+                prop="name"
+                v-model="formData.name"
+                form-type="input"
+                showType="dialog"
+                required
+                label-position="top"
+                :input-full-width="true"
+              />
+            </div>
+
+            <div :class="fromClass">
+              <CustomFormItem
+                label="标识"
+                prop="bitMark"
+                v-model="formData.bitMark"
+                form-type="input"
+                showType="dialog"
+                label-position="top"
+                :input-full-width="true"
+              />
+            </div>
+
+            <div :class="fromClass">
+              <CustomFormItem
+                label="经度"
+                prop="longitude"
+                v-model="formData.longitude"
+                form-type="input"
+                showType="dialog"
+                required
+                label-position="top"
+                :input-full-width="true"
+              />
+            </div>
+
+            <div :class="fromClass">
+              <CustomFormItem
+                label="纬度"
+                prop="latitude"
+                v-model="formData.latitude"
                 form-type="input"
                 :input-full-width="true"
                 showType="dialog"
+                required
+                label-position="top"
               />
             </div>
+
             <div :class="fromClass">
               <CustomFormItem
-                label="最高仰角(°)"
-                :prop="`stationDetails.${index}.maxElevation`"
-                :rules="rules.maxElevation"
-                v-model="item.maxElevation"
+                label="运营商"
+                prop="providerId"
+                v-model="formData.providerId"
+                form-type="select"
+                :options="providerOptions"
+                :input-full-width="true"
+                showType="dialog"
+                required
+                placeholder="请选择运营商"
+                label-position="top"
+              />
+            </div>
+
+            <div :class="fromClass">
+              <CustomFormItem
+                label="负责人"
+                prop="manager"
+                v-model="formData.manager"
                 form-type="input"
                 :input-full-width="true"
                 showType="dialog"
+                required
+                label-position="top"
+              />
+            </div>
+
+            <div :class="fromClass">
+              <CustomFormItem
+                label="地面站描述"
+                prop="description"
+                v-model="formData.description"
+                form-type="input"
+                :input-full-width="true"
+                label-position="top"
+                showType="dialog"
+              />
+            </div>
+
+            <div :class="fromClass">
+              <CustomFormItem
+                label="负责人联系方式"
+                prop="managerMobile"
+                v-model="formData.managerMobile"
+                form-type="input"
+                :input-full-width="true"
+                label-position="top"
+                showType="dialog"
+                required
+              />
+            </div>
+
+            <div :class="fromClass">
+              <CustomFormItem
+                label="高程(m)"
+                prop="altitude"
+                v-model="formData.altitude"
+                form-type="input"
+                :input-full-width="true"
+                label-position="top"
+                showType="dialog"
+                required
               />
             </div>
             <div :class="fromClass">
               <CustomFormItem
-                label="频段"
-                :prop="`stationDetails.${index}.frequencyChannel`"
-                :rules="rules.frequencyChannel"
-                v-model="item.frequencyChannel"
-                form-type="select"
-                multiple
-                :options="[
-                  {
-                    label: 'X',
-                    value: 'X',
-                  },
-                  {
-                    label: 'S',
-                    value: 'S',
-                  },
-                ]"
+                label="天线口径(m)"
+                label-position="top"
+                prop="antennaAperture"
+                v-model="formData.antennaAperture"
+                form-type="input"
                 :input-full-width="true"
                 showType="dialog"
-              />
-            </div>
-            <div :class="fromClass">
-              <CustomFormItem
-                label="功能"
-                :prop="`stationDetails.${index}.function`"
-                :rules="rules.function"
-                v-model="item.function"
-                form-type="select"
-                :input-full-width="true"
-                showType="dialog"
-                :options="[
-                  {
-                    label: '测控',
-                    value: '测控',
-                  },
-                  {
-                    label: '数传',
-                    value: '数传',
-                  },
-                ]"
+                required
               />
             </div>
           </div>
-        </div>
-      </div>
-    </Form>
 
+          <div>
+            <div
+              class="mt-[38px] mb-[16px] flex items-center justify-between border-b border-(--border-dark) pb-[22px] font-bold text-(--text-primary)"
+            >
+              <div class="flex items-center">
+                <span
+                  class="mr-[8px] inline-block h-[8px] w-[8px] rounded-full bg-(--primary-color)"
+                ></span>
+                <div>自定义参数 ({{ formData.stationDetails.length }})</div>
+              </div>
+              <Button @click="addItem" size="small">新增参数</Button>
+            </div>
+
+            <div
+              v-for="(item, index) in formData.stationDetails"
+              :key="index"
+              class="relative mb-4 rounded-lg border border-(--border-lighter) bg-(--fill-light) p-4 transition-all hover:shadow-sm"
+            >
+              <div
+                class="mb-3 flex items-center justify-between border-b border-(--border-lighter) pb-2"
+              >
+                <span class="text-sm font-bold text-(--text-primary)">
+                  参数 {{ index + 1 }}
+                </span>
+                <Button
+                  link
+                  type="danger"
+                  @click="deleteItem(index)"
+                  :disabled="formData.stationDetails.length <= 1"
+                >
+                  删除
+                </Button>
+              </div>
+              <div class="flex flex-wrap justify-between pl-[8px]">
+                <div :class="fromClass">
+                  <CustomFormItem
+                    label="最低仰角(°)"
+                    :prop="`stationDetails.${index}.minElevation`"
+                    :rules="rules.minElevation"
+                    v-model="item.minElevation"
+                    form-type="input"
+                    :input-full-width="true"
+                    showType="dialog"
+                  />
+                </div>
+                <div :class="fromClass">
+                  <CustomFormItem
+                    label="最高仰角(°)"
+                    :prop="`stationDetails.${index}.maxElevation`"
+                    :rules="rules.maxElevation"
+                    v-model="item.maxElevation"
+                    form-type="input"
+                    :input-full-width="true"
+                    showType="dialog"
+                  />
+                </div>
+                <div :class="fromClass">
+                  <CustomFormItem
+                    label="频段"
+                    :prop="`stationDetails.${index}.frequencyChannel`"
+                    :rules="rules.frequencyChannel"
+                    v-model="item.frequencyChannel"
+                    form-type="select"
+                    multiple
+                    :options="[
+                      {
+                        label: 'X',
+                        value: 'X',
+                      },
+                      {
+                        label: 'S',
+                        value: 'S',
+                      },
+                    ]"
+                    :input-full-width="true"
+                    showType="dialog"
+                  />
+                </div>
+                <div :class="fromClass">
+                  <CustomFormItem
+                    label="功能"
+                    :prop="`stationDetails.${index}.function`"
+                    :rules="rules.function"
+                    v-model="item.function"
+                    form-type="select"
+                    :input-full-width="true"
+                    showType="dialog"
+                    :options="[
+                      {
+                        label: '测控',
+                        value: '测控',
+                      },
+                      {
+                        label: '数传',
+                        value: '数传',
+                      },
+                    ]"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </Form>
+      </div>
+    </div>
     <template #footer>
       <span class="dialog-footer">
         <Button @click="handleClose" size="small">取 消</Button>
@@ -283,7 +290,7 @@ import { computed, ref, watch } from 'vue'
 
 import { Button, CustomFormItem, Dialog, Form, FormItem } from '@monorepo/ui'
 
-const appStore = useAppStore()
+const app = useAppStore()
 
 const props = defineProps<{
   visible: boolean
@@ -307,6 +314,13 @@ const providerOptions = computed(() => {
       value: item.id,
     })) || []
   )
+})
+
+const dialogWidth = computed(() => {
+  if (app.isMobile) {
+    return '100%'
+  }
+  return '930px'
 })
 
 watch(
@@ -361,7 +375,7 @@ const roleValid = (rule: any, value: any, callback: any) => {
 }
 
 const fromClass = computed(() => {
-  if (appStore.isMobile) {
+  if (app.isMobile) {
     return 'w-full'
   }
 
@@ -430,14 +444,8 @@ const handleSave = () => {
     height: calc(100% - 80px);
   }
 }
-.dialog-body {
-  height: 100%;
-  width: 100%;
-  padding-bottom: 30px;
-  padding-left: 20px;
-  overflow-y: auto;
-  overflow-x: hidden;
 
+.dialog-content {
   scrollbar-width: thin;
   scrollbar-color: var(--fill-darker) var(--fill-light);
 
@@ -468,9 +476,20 @@ const handleSave = () => {
       ) !important;
     }
   }
+}
+
+.dialog-body {
+  height: 100%;
+  width: 100%;
+  padding-bottom: 30px;
+  padding-left: 20px;
 
   :deep(.dialog-form-item) {
     padding-top: 0 !important;
   }
+}
+
+:deep(.el-dialog__body) {
+  height: calc(100% - 80px);
 }
 </style>

@@ -6,156 +6,201 @@
     label-width="120px"
     :disabled="showType === 'detail'"
   >
-    <FormItem label="卫星型号" prop="satelliteId">
-      <Select
-        v-model="formData.satelliteId"
-        placeholder="请选择卫星型号"
-        style="width: 100%"
-        :disabled="true"
-      >
-        <SelectOption
-          v-for="item in satelliteList"
-          :key="item.value"
-          :label="item.label"
-          :value="item.value"
+    <FormItemTitle title="任务信息" :defaultMarginTop="false" />
+    <div class="flex flex-wrap justify-between pl-[8px]">
+      <div :class="fromClass">
+        <CustomFormItem
+          label="卫星型号"
+          prop="satelliteId"
+          v-model="formData.satelliteId"
+          form-type="select"
+          showType="dialog"
+          :disabled="true"
+          :options="satelliteList"
+          :inputFullWidth="true"
+          :showSelectBorder="true"
+          label-position="top"
         />
-      </Select>
-    </FormItem>
-
-    <FormItem label="圈次代号" prop="code" v-if="showType === 'edit'">
-      <el-input
-        v-model="formData.code"
-        placeholder="请输入圈次代号"
-        :disabled="showType === 'edit'"
-      />
-    </FormItem>
-
-    <FormItem label="数据上注圈次" prop="uploadFlag">
-      <el-switch v-model="formData.uploadFlag" />
-    </FormItem>
-
-    <FormItem label="遥测接收地面站" prop="receiveStationId">
-      <el-select
-        v-model="formData.receiveStationId"
-        placeholder="请选择遥测接收地面站"
-        style="width: 100%"
-      >
-        <el-option
-          v-for="item in stationList"
-          :key="item.id"
-          :label="item.name"
-          :value="item.id"
-        />
-      </el-select>
-    </FormItem>
-
-    <FormItem label="指令发送地面站" prop="sendStationId">
-      <el-select
-        v-model="formData.sendStationId"
-        placeholder="请选择指令发送地面站"
-        style="width: 100%"
-      >
-        <el-option
-          v-for="item in stationList"
-          :key="item.id"
-          :label="item.name"
-          :value="item.id"
-        />
-      </el-select>
-    </FormItem>
-
-    <FormItem label="预计开始时间" prop="scheduledStartTime">
-      <DatePicker
-        v-model="formData.scheduledStartTime"
-        type="datetime"
-        placeholder="选择开始时间"
-        style="width: 100%"
-        format="YYYY-MM-DD HH:mm:ss"
-        value-format="YYYY-MM-DD HH:mm:ss"
-      />
-    </FormItem>
-
-    <FormItem label="预计结束时间" prop="scheduledEndTime">
-      <DatePicker
-        v-model="formData.scheduledEndTime"
-        type="datetime"
-        placeholder="选择结束时间"
-        style="width: 100%"
-        format="YYYY-MM-DD HH:mm:ss"
-        value-format="YYYY-MM-DD HH:mm:ss"
-      />
-    </FormItem>
-
-    <FormItem label="时长(min)" prop="scheduledDuration">
-      <el-input v-model="formData.scheduledDuration" disabled />
-    </FormItem>
-
-    <FormItem
-      v-if="showType === 'edit'"
-      label="实际开始时间"
-      prop="actualStartTime"
-    >
-      <DatePicker
-        v-model="formData.actualStartTime"
-        type="datetime"
-        placeholder="选择开始时间"
-        style="width: 100%"
-        format="YYYY-MM-DD HH:mm:ss"
-        value-format="YYYY-MM-DD HH:mm:ss"
-      />
-    </FormItem>
-
-    <FormItem
-      v-if="showType === 'edit'"
-      label="实际结束时间"
-      prop="actualEndTime"
-    >
-      <DatePicker
-        v-model="formData.actualEndTime"
-        type="datetime"
-        placeholder="选择结束时间"
-        style="width: 100%"
-        format="YYYY-MM-DD HH:mm:ss"
-        value-format="YYYY-MM-DD HH:mm:ss"
-      />
-    </FormItem>
-
-    <FormItem label="最低仰角(°)" prop="minElevation">
-      <el-input v-model="formData.minElevation" placeholder="请输入最低仰角" />
-    </FormItem>
-
-    <FormItem label="最高仰角(°)" prop="maxElevation">
-      <el-input v-model="formData.maxElevation" placeholder="请输入最高仰角" />
-    </FormItem>
-
-    <FormItem label="值班人员" prop="caretakerUserId">
-      <el-select
-        v-model="formData.caretakerUserId"
-        placeholder="请选择值班人员"
-        style="width: 100%"
-      >
-        <el-option
-          v-for="item in caretakerList"
-          :key="item.id"
-          :label="item.nickname"
-          :value="item.id"
-        />
-      </el-select>
-    </FormItem>
-
-    <FormItem v-if="showType !== 'detail'">
-      <div class="flex w-full justify-end">
-        <el-button @click="handleCancel" size="small">取消</el-button>
-        <el-button type="primary" @click="handleSubmit" size="small">
-          提交
-        </el-button>
       </div>
-    </FormItem>
+
+      <div :class="fromClass">
+        <CustomFormItem
+          label="圈次代号"
+          showType="dialog"
+          prop="code"
+          v-model="formData.code"
+          :showSelectBorder="true"
+          :inputFullWidth="true"
+          form-type="input"
+          label-position="top"
+          :disabled="showType === 'edit'"
+        />
+      </div>
+
+      <div :class="fromClass">
+        <CustomFormItem
+          label="数据上注圈次"
+          prop="uploadFlag"
+          v-model="formData.uploadFlag"
+          form-type="switch"
+          :inputFullWidth="true"
+          label-position="top"
+          showType="dialog"
+        />
+      </div>
+
+      <div :class="fromClass">
+        <CustomFormItem
+          v-model="formData.receiveStationId"
+          label="遥测接收地面站"
+          prop="receiveStationId"
+          showType="dialog"
+          filterable
+          :selectProps="{ label: 'name', value: 'id' }"
+          form-type="select"
+          :options="taskManageStore.stationList"
+          :showSelectBorder="true"
+          :inputFullWidth="true"
+          label-position="top"
+        />
+      </div>
+
+      <div :class="fromClass">
+        <CustomFormItem
+          label="指令发送地面站"
+          prop="sendStationId"
+          filterable
+          :selectProps="{ label: 'name', value: 'id' }"
+          v-model="formData.sendStationId"
+          form-type="select"
+          :props="{ label: 'name', value: 'id' }"
+          showType="dialog"
+          :options="taskManageStore.stationList"
+          :showSelectBorder="true"
+          :inputFullWidth="true"
+          label-position="top"
+        />
+      </div>
+
+      <div :class="fromClass">
+        <CustomFormItem
+          label="预计开始时间"
+          prop="scheduledStartTime"
+          v-model="formData.scheduledStartTime"
+          form-type="datePicker"
+          :showSelectBorder="true"
+          showType="dialog"
+          :inputFullWidth="true"
+          label-position="top"
+          format="YYYY-MM-DD HH:mm:ss"
+          value-format="YYYY-MM-DD HH:mm:ss"
+        />
+      </div>
+
+      <div :class="fromClass">
+        <CustomFormItem
+          label="预计结束时间"
+          prop="scheduledEndTime"
+          v-model="formData.scheduledEndTime"
+          form-type="datePicker"
+          :showSelectBorder="true"
+          :inputFullWidth="true"
+          label-position="top"
+          format="YYYY-MM-DD HH:mm:ss"
+          value-format="YYYY-MM-DD HH:mm:ss"
+          showType="dialog"
+        />
+      </div>
+
+      <div :class="fromClass">
+        <CustomFormItem
+          label="时长(min)"
+          prop="scheduledDuration"
+          v-model="formData.scheduledDuration"
+          form-type="input"
+          :inputFullWidth="true"
+          label-position="top"
+          showType="dialog"
+          disabled
+        />
+      </div>
+
+      <div :class="fromClass" v-if="showType === 'edit'">
+        <CustomFormItem
+          label="实际开始时间"
+          prop="actualStartTime"
+          v-model="formData.actualStartTime"
+          form-type="datePicker"
+          :showSelectBorder="true"
+          :inputFullWidth="true"
+          label-position="top"
+          format="YYYY-MM-DD HH:mm:ss"
+          value-format="YYYY-MM-DD HH:mm:ss"
+          showType="dialog"
+        />
+      </div>
+
+      <div :class="fromClass" v-if="showType === 'edit'">
+        <CustomFormItem
+          label="实际结束时间"
+          prop="actualEndTime"
+          v-model="formData.actualEndTime"
+          form-type="datePicker"
+          :showSelectBorder="true"
+          :inputFullWidth="true"
+          label-position="top"
+          format="YYYY-MM-DD HH:mm:ss"
+          value-format="YYYY-MM-DD HH:mm:ss"
+          showType="dialog"
+        />
+      </div>
+
+      <div :class="fromClass">
+        <CustomFormItem
+          label="最低仰角(°)"
+          prop="minElevation"
+          v-model="formData.minElevation"
+          form-type="input"
+          :inputFullWidth="true"
+          label-position="top"
+          showType="dialog"
+        />
+      </div>
+
+      <div :class="fromClass">
+        <CustomFormItem
+          v-model="formData.maxElevation"
+          label="最高仰角(°)"
+          prop="maxElevation"
+          showType="dialog"
+          form-type="input"
+          :inputFullWidth="true"
+          label-position="top"
+        />
+      </div>
+
+      <div :class="fromClass">
+        <CustomFormItem
+          label="值班人员"
+          prop="caretakerUserId"
+          v-model="formData.caretakerUserId"
+          form-type="userSelectSearch"
+          :options="taskManageStore.caretakerList"
+          :userNicknameMap="userStore.idNicknameMap"
+          :showSelectBorder="true"
+          :inputFullWidth="true"
+          label-position="top"
+          showType="dialog"
+        />
+      </div>
+    </div>
   </Form>
 </template>
 
 <script setup lang="ts">
 import { useAppStore } from '@common/store'
+import { useUserStore } from '@common/store'
+import { useTaskManageStore } from '@satManager/store'
 
 import { computed, reactive, ref, watch } from 'vue'
 
@@ -163,10 +208,12 @@ import { ElMessage } from 'element-plus'
 
 import {
   Button,
+  CustomFormItem,
   DatePicker,
   Dialog,
   Form,
   FormItem,
+  FormItemTitle,
   Input,
   Select,
   SelectOption,
@@ -181,12 +228,11 @@ const props = defineProps<{
 }>()
 
 const app = useAppStore()
-
+const taskManageStore = useTaskManageStore()
 const emit = defineEmits(['success', 'cancel'])
+const userStore = useUserStore()
 
 const formRef = ref()
-const stationList = ref<any[]>([])
-const caretakerList = ref<any[]>([])
 const formData = reactive({
   id: '',
   code: '',
@@ -202,6 +248,14 @@ const formData = reactive({
   maxElevation: '',
   caretakerUserId: '',
   uploadFlag: false,
+})
+
+const fromClass = computed(() => {
+  if (app.isMobile) {
+    return 'w-full'
+  }
+
+  return 'w-[calc(50%-12px)] mb-[24px]'
 })
 
 const rules = {
@@ -220,6 +274,12 @@ const rules = {
   ],
   scheduledEndTime: [
     { required: true, message: '请选择预计结束时间', trigger: 'change' },
+  ],
+  actualStartTime: [
+    { required: true, message: '请选择实际开始时间', trigger: 'change' },
+  ],
+  actualEndTime: [
+    { required: true, message: '请选择实际结束时间', trigger: 'change' },
   ],
   minElevation: [
     { required: true, message: '请输入最低仰角', trigger: 'blur' },
@@ -258,7 +318,8 @@ watch(
     } else {
       formData.scheduledDuration = ''
     }
-  }
+  },
+  { immediate: true }
 )
 
 const handleSubmit = async () => {
@@ -269,14 +330,22 @@ const handleSubmit = async () => {
 
     let res
     if (props.showType === 'add') {
-      const submitData: any = {
-        telemetryPlans: [
+      const submitData = {
+        satelliteId: formData.satelliteId,
+        telemetryPlanDtoList: [
           {
             ...formData,
-            taskType: 1,
           },
         ],
       }
+
+      submitData.telemetryPlanDtoList = submitData.telemetryPlanDtoList.map(
+        (item: any) => {
+          delete item.id
+          return item
+        }
+      )
+
       res = await telemetryPlanApi.telemetryPlanControllerSaveBatch(submitData)
     } else {
       const submitData: any = {
@@ -285,7 +354,9 @@ const handleSubmit = async () => {
           taskType: 1,
         },
       }
-      res = await telemetryPlanApi.telemetryPlanControllerUpdate(submitData)
+      res = await telemetryPlanApi.telemetryPlanControllerUpdate({
+        ...formData,
+      })
     }
 
     if (res?.data?.status) {
@@ -316,4 +387,9 @@ const satelliteList = computed(() => {
 const handleCancel = () => {
   emit('cancel')
 }
+
+defineExpose({
+  handleSubmit,
+  handleCancel,
+})
 </script>

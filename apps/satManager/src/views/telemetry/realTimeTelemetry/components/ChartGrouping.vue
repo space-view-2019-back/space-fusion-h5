@@ -732,6 +732,7 @@ const autoUpdate = () => {
  *  更新图表数据
  */
 const appendDataToChart = (domId: string) => {
+
   if (!chartsMap.value[domId]) return
 
   chartsMap.value[domId].setOption({

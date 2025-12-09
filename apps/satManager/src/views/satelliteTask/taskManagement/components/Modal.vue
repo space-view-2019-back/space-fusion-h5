@@ -1,49 +1,68 @@
 <template>
-  <el-dialog
-    v-model="visible"
+  <Dialog
+    v-model:visible="visible"
     :title="dialogTitle"
-    width="800px"
     :close-on-click-modal="false"
     destroy-on-close
+    :fullscreen="true"
   >
-    <div class="dialog-content">
-      <!-- 测控任务表单 -->
-      <TelemetryPlanForm
-        v-if="type === 1"
-        :data="data"
-        :show-type="showType"
-        :satellite-list="satelliteList"
-        @success="handleSuccess"
-        @cancel="handleCancel"
-      />
+    <div class="dialog-content h-full w-full overflow-y-auto">
+      <div
+        class="mx-auto h-full"
+        :style="{
+          width: dialogWidth,
+        }"
+      >
+        <!-- 测控任务表单 -->
+        <TelemetryPlanForm
+          ref="telemetryPlanFormRef"
+          v-if="type === 1"
+          :data="data"
+          :show-type="showType"
+          :satellite-list="satelliteList"
+          @success="handleSuccess"
+          @cancel="handleCancel"
+        />
 
-      <!-- 数传任务表单 -->
-      <DataTransmissionTaskForm
-        v-else-if="type === 2"
-        :data="data"
-        :show-type="showType"
-        :satellite-list="satelliteList"
-        @success="handleSuccess"
-        @cancel="handleCancel"
-      />
+        <!-- 数传任务表单 -->
+        <DataTransmissionTaskForm
+          ref="dataTransmissionTaskFormRef"
+          v-else-if="type === 2"
+          :data="data"
+          :show-type="showType"
+          :satellite-list="satelliteList"
+          @success="handleSuccess"
+          @cancel="handleCancel"
+        />
 
-      <!-- 成像任务表单 -->
-      <ImagingTaskForm
-        v-else-if="type === 3"
-        :data="data"
-        :show-type="showType"
-        :satellite-list="satelliteList"
-        @success="handleSuccess"
-        @cancel="handleCancel"
-      />
+        <!-- 成像任务表单 -->
+        <ImagingTaskForm
+          ref="imagingTaskFormRef"
+          v-else-if="type === 3"
+          :data="data"
+          :show-type="showType"
+          :satellite-list="satelliteList"
+          @success="handleSuccess"
+          @cancel="handleCancel"
+        />
+      </div>
     </div>
-  </el-dialog>
+
+    <template #footer>
+      <div class="flex justify-end">
+        <Button @click="handleCancel" size="small">取消</Button>
+        <Button type="primary" @click="handleSubmit" size="small">确定</Button>
+      </div>
+    </template>
+  </Dialog>
 </template>
 
 <script setup lang="ts">
 import { useAppStore } from '@common/store'
 
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
+
+import { Button, Dialog } from '@monorepo/ui'
 
 import DataTransmissionTaskForm from './forms/DataTransmissionTaskForm.vue'
 import ImagingTaskForm from './forms/ImagingTaskForm.vue'
@@ -60,6 +79,10 @@ const app = useAppStore()
 
 const emit = defineEmits(['update:modelValue', 'success'])
 
+const telemetryPlanFormRef = ref<InstanceType<typeof TelemetryPlanForm>>()
+const dataTransmissionTaskFormRef =
+  ref<InstanceType<typeof DataTransmissionTaskForm>>()
+const imagingTaskFormRef = ref<InstanceType<typeof ImagingTaskForm>>()
 const visible = computed({
   get: () => props.modelValue,
   set: (value) => emit('update:modelValue', value),
@@ -81,6 +104,13 @@ const dialogTitle = computed(() => {
   return `${actionMap[props.showType]}${typeMap[props.type]}`
 })
 
+const dialogWidth = computed(() => {
+  if (app.isMobile) {
+    return '100%'
+  }
+  return '930px'
+})
+
 const satelliteList = computed(() => {
   const result = Object.values(app.satelliteGroup)
     .map((group: any) => {
@@ -95,6 +125,16 @@ const satelliteList = computed(() => {
   return result
 })
 
+const handleSubmit = () => {
+  if (props.type === 1) {
+    telemetryPlanFormRef.value?.handleSubmit()
+  } else if (props.type === 2) {
+    dataTransmissionTaskFormRef.value?.handleSubmit()
+  } else if (props.type === 3) {
+    imagingTaskFormRef.value?.handleSubmit()
+  }
+}
+
 const handleSuccess = () => {
   emit('success')
   visible.value = false
@@ -107,7 +147,42 @@ const handleCancel = () => {
 
 <style scoped lang="scss">
 .dialog-content {
-  max-height: 70vh;
-  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--fill-darker) var(--fill-light);
+
+  &::-webkit-scrollbar {
+    width: 8px !important;
+    height: 8px !important;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: var(--fill-light) !important;
+    border-radius: 4px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: linear-gradient(
+      135deg,
+      var(--fill-darker) 0%,
+      var(--border-dark) 100%
+    ) !important;
+    border-radius: 4px;
+    transition: background 0.3s ease;
+
+    &:hover {
+      background: linear-gradient(
+        135deg,
+        var(--text-regular) 0%,
+        var(--fill-darker) 100%
+      ) !important;
+    }
+  }
+}
+
+:deep(.el-dialog__body) {
+  height: calc(100% - 80px);
+  .dialog-form-item {
+    padding-top: 0 !important;
+  }
 }
 </style>

@@ -1,28 +1,146 @@
 <template>
-  <Table
-    :table-data="tableData"
-    :loading="loading"
-    :columns="columns"
-    height="100%"
-    @detail="emit('detail', $event)"
-    @edit="emit('edit', $event)"
-    @delete="emit('delete', $event)"
+  <div
+    class="data-transmission-task-table h-[calc(100%-30px)]"
+    ref="tableContainer"
   >
-    <template #status="{ row }">
-      <el-tag :type="getStatusType(row.status)">
-        {{ getStatusText(row.status) }}
-      </el-tag>
-    </template>
-    <template #instructionSendFlag="{ row }">
-      <el-tag :type="getInstructionSendFlagType(row.instructionSendFlag)">
-        {{ getInstructionSendFlagText(row.instructionSendFlag) }}
-      </el-tag>
-    </template>
-  </Table>
+    <vxe-table
+      :data="tableData"
+      :loading="loading"
+      :height="height"
+      show-overflow
+      :row-config="{ isHover: true }"
+      align="center"
+      :scroll-y="{ enabled: true, gt: 0 }"
+      border="none"
+    >
+      <vxe-column type="seq" title="序号" width="50" />
+
+      <vxe-column field="code" title="任务代号" width="140" />
+
+      <vxe-column title="所属卫星" min-width="105">
+        <template #default="{ row }">
+          {{ row.satellite?.cnName || '-' }}
+        </template>
+      </vxe-column>
+
+      <vxe-column title="任务圈号" width="80">
+        <template #default="{ row }">
+          <span v-if="!row.periodNum" style="color: grey">-</span>
+          <span v-else>{{ row.periodNum }}</span>
+        </template>
+      </vxe-column>
+
+      <vxe-column title="地面站" width="100">
+        <template #default="{ row }">
+          <Tag size="small">
+            {{ row.station ? row.station.name : '未设置' }}
+          </Tag>
+        </template>
+      </vxe-column>
+
+      <vxe-column
+        field="scheduledStartTime"
+        title="计划开始时间"
+        min-width="130"
+      ></vxe-column>
+
+      <vxe-column
+        field="scheduledEndTime"
+        title="计划结束时间"
+        min-width="130"
+      ></vxe-column>
+
+      <vxe-column field="scheduledDuration" title="计划时长(秒)" width="110" />
+
+      <vxe-column title="计划上注圈次" min-width="130">
+        <template #default="{ row }">
+          <el-link v-if="row.telemetryPlan" type="primary">
+            {{ row.telemetryPlan.code }}
+          </el-link>
+          <span v-else>未设定</span>
+        </template>
+      </vxe-column>
+
+      <vxe-column title="正确率" width="65">
+        <template #default="{ row }">
+          {{
+            row.datFileQualityDetail
+              ? getDatFileQualityDetail(row.datFileQualityDetail)
+              : '暂无'
+          }}
+        </template>
+      </vxe-column>
+
+      <vxe-column title="接收率" width="65">
+        <template #default="{ row }">
+          {{ getAcceptanceRate(row) }}
+        </template>
+      </vxe-column>
+
+      <vxe-column title="指令上注状态" width="110">
+        <template #default="{ row }">
+          <el-tag :type="getInstructionSendFlagType(row.instructionSendFlag)">
+            {{ getInstructionSendFlagText(row.instructionSendFlag) }}
+          </el-tag>
+        </template>
+      </vxe-column>
+
+      <vxe-column title="数传解析状态" width="110">
+        <template #default="{ row }">
+          <span v-if="row.datFileParseFlag === 0" style="color: darkred">
+            未处理
+          </span>
+          <span
+            v-else-if="row.datFileParseFlag === 1"
+            style="color: dodgerblue"
+          >
+            分包中
+          </span>
+          <span v-else-if="row.datFileParseFlag === 2" style="color: green">
+            分包成功
+          </span>
+          <span v-else-if="row.datFileParseFlag === 3" style="color: red">
+            分包失败
+          </span>
+          <span v-else>未知</span>
+        </template>
+      </vxe-column>
+
+      <vxe-column title="指令模板" min-width="180">
+        <template #default="{ row }">
+          {{ row.instructionTemplateName || '无' }}
+        </template>
+      </vxe-column>
+
+      <vxe-column field="description" title="描述" min-width="180" />
+
+      <vxe-column title="操作" width="150" fixed="right" align="center">
+        <template #default="{ row }">
+          <div class="flex items-center justify-center">
+            <Button type="primary" link @click="showDetailDialog(row)">
+              任务详情
+            </Button>
+            <Button type="primary" link @click="emit('edit', row)">编辑</Button>
+            <Button type="danger" link @click="emit('delete', row)">
+              删除
+            </Button>
+          </div>
+        </template>
+      </vxe-column>
+    </vxe-table>
+  </div>
+  <DataTransmissionTaskDetailDialog ref="detailDialog" />
 </template>
 
 <script setup lang="ts">
-import Table from './Table.vue'
+import { useAppStore } from '@common/store'
+import { useElementSize } from '@vueuse/core'
+
+import { ref } from 'vue'
+
+import { Button, Tag } from '@monorepo/ui'
+
+import DataTransmissionTaskDetailDialog from './DataTransmissionTaskDetailDialog.vue'
 
 defineProps<{
   tableData: any[]
@@ -31,28 +149,7 @@ defineProps<{
 
 const emit = defineEmits(['detail', 'edit', 'delete'])
 
-const columns = [
-  { prop: 'taskName', label: '任务名称' },
-  { prop: 'satelliteName', label: '卫星名称' },
-  { prop: 'startTime', label: '开始时间' },
-  { prop: 'endTime', label: '结束时间' },
-  { prop: 'dataSize', label: '数据量(MB)' },
-  {
-    label: '状态',
-    slot: 'status',
-    width: 100,
-  },
-  {
-    label: '指令上注状态',
-    slot: 'instructionSendFlag',
-    width: 120,
-  },
-  {
-    label: '创建人',
-    formatter: (row: any) => row.createUser?.nickname || '无',
-  },
-  { prop: 'createTime', label: '创建时间' },
-]
+const appStore = useAppStore()
 
 const getStatusType = (status: number) => {
   switch (status) {
@@ -109,4 +206,61 @@ const getInstructionSendFlagText = (flag: number) => {
       return '未知'
   }
 }
+
+/**
+ * 获取正确率详情
+ */
+const getDatFileQualityDetail = (datFileQualityDetail: string) => {
+  try {
+    const { totalCount, rightCount } = JSON.parse(datFileQualityDetail)
+    if (totalCount && totalCount > 0) {
+      return `${((rightCount / totalCount) * 100).toFixed(2)}%`
+    }
+    return '暂无'
+  } catch (e) {
+    return '暂无'
+  }
+}
+
+/**
+ * 计算接收率（实际文件大小/预计文件大小）
+ */
+const getAcceptanceRate = (task: any) => {
+  // 获取校正秒值（从卫星配置中获取）
+  let second = 0
+  if (appStore.satellite?.id) {
+    // 这里需要从 API 获取 FIX_TRANS_DATA_TIME_LIST，暂时使用 0
+    // 如果需要完整实现，可以从 store 或 props 传入 satelliteIdSecondMaps
+    second = 0
+  }
+
+  if (task.datFileSize && task.scheduledDuration && task.codeRate) {
+    const scheduledFileSize =
+      (task.scheduledDuration - second) * task.codeRate * 0.125
+    if (scheduledFileSize > 0) {
+      const fileRate = task.datFileSize / 1024 / 1024 / scheduledFileSize
+      const fileRateCorrect = fileRate > 1 ? 1 : fileRate
+      return `${(fileRateCorrect * 100).toFixed(2)}%`
+    }
+  }
+  return '暂无'
+}
+
+const tableContainer = ref<HTMLElement | null>(null)
+
+const { height } = useElementSize(tableContainer)
+
+const detailDialog = ref<any>(null)
+const showDetailDialog = (row: any) => {
+  if (!detailDialog.value) return
+  detailDialog.value.showDialog(row)
+}
 </script>
+
+<style scoped lang="scss">
+.data-transmission-task-table {
+  :deep(.vxe-cell) {
+    font-size: var(--text-12);
+  }
+}
+</style>

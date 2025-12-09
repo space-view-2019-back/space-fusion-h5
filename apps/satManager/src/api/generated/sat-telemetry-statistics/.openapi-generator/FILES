@@ -1,6 +1,5 @@
 .gitignore
 .npmignore
-.openapi-generator-ignore
 api.ts
 apis/alnes-orbit-ctl-controller-api.ts
 apis/package-data-controller-api.ts

@@ -1,49 +1,187 @@
 <template>
-  <Table
-    :table-data="tableData"
-    :loading="loading"
-    :columns="columns"
-    height="100%"
-    @detail="emit('detail', $event)"
-    @edit="emit('edit', $event)"
-    @delete="emit('delete', $event)"
-  >
-    <template #status="{ row }">
-      <el-tag :type="getStatusType(row.status)">
-        {{ getStatusText(row.status) }}
-      </el-tag>
-    </template>
-  </Table>
+  <div class="telemetry-plan-table-container" ref="tableContainer">
+    <vxe-table
+      :data="tableData"
+      :loading="loading"
+      :height="height"
+      show-overflow
+      :row-config="{ isHover: true }"
+      :scroll-x="{ enabled: true }"
+      :scroll-y="{ enabled: true }"
+      align="center"
+      border="none"
+      :row-class-name="({ row }: any) => markPassingTask({ row })"
+      style="min-width: 1400px"
+    >
+      <vxe-column type="seq" title="序号" width="55" />
+
+      <vxe-column title="圈次类型" width="80">
+        <template #default="{ row }">
+          <Tag type="warning" v-if="row.mergeDetail">合并圈次</Tag>
+          <Tag type="warning" v-if="row.uploadFlag">数据上注</Tag>
+          <Tag v-if="!row.mergeDetail && !row.uploadFlag">普通圈次</Tag>
+        </template>
+      </vxe-column>
+
+      <vxe-column field="code" title="任务代号" width="140" />
+
+      <vxe-column field="satellite.cnName" title="所属卫星" width="80" />
+
+      <vxe-column title="任务圈号" width="80">
+        <template #default="{ row }">
+          <span v-if="!row.periodNum" style="color: grey">-</span>
+          {{ row.periodNum }}
+        </template>
+      </vxe-column>
+
+      <vxe-column
+        field="receiveStation.name"
+        title="遥测接收地面站"
+        width="120"
+      />
+
+      <vxe-column field="sendStation.name" title="指令发送地面站" width="120" />
+
+      <vxe-column
+        field="scheduledStartTime"
+        title="计划开始时间"
+        min-width="135"
+      />
+
+      <vxe-column
+        field="scheduledEndTime"
+        title="计划结束时间"
+        min-width="135"
+      />
+
+      <vxe-column title="圈次进度" width="90">
+        <template #default="{ row }">
+          <el-progress
+            :text-inside="true"
+            :stroke-width="21"
+            :percentage="getProgressPercentage(row)"
+            :color="percentageColors"
+            class="plan-progress"
+          />
+        </template>
+      </vxe-column>
+
+      <vxe-column title="实际开始时间" min-width="135">
+        <template #default="{ row }">
+          <span v-if="row.actualStartTime">{{ row.actualStartTime }}</span>
+          <span v-else style="color: gray">无</span>
+        </template>
+      </vxe-column>
+
+      <vxe-column title="实际结束时间" min-width="135">
+        <template #default="{ row }">
+          <span v-if="row.actualEndTime">{{ row.actualEndTime }}</span>
+          <span v-else style="color: gray">无</span>
+        </template>
+      </vxe-column>
+
+      <vxe-column title="值班人员" width="80">
+        <template #default="{ row }">
+          <Tooltip
+            v-if="row.caretakerUser"
+            :content="'手机号:' + (row.caretakerUser.mobile || '-')"
+            placement="bottom"
+          >
+            <Tag>{{ row.caretakerUser.nickname }}</Tag>
+          </Tooltip>
+          <span v-else style="color: gray">暂未设定</span>
+        </template>
+      </vxe-column>
+
+      <vxe-column title="圈次详情" width="140">
+        <template #default="{ row }">
+          <div class="flex items-center justify-center">
+            <span>异常</span>
+            <el-badge
+              :value="
+                row.errorLog ? Object.keys(JSON.parse(row.errorLog)).length : 0
+              "
+              class="h-[13px] w-[13px]"
+            />
+            <span>日志</span>
+            <el-badge
+              type="success"
+              :value="row.dutyLog ? 1 : 0"
+              class="h-[13px] w-[13px]"
+            />
+          </div>
+        </template>
+      </vxe-column>
+
+      <vxe-column title="状态" min-width="100">
+        <template #default="{ row }">
+          <Tag :type="getStatusType(row.status)">
+            {{ getStatusText(row.status) }}
+          </Tag>
+        </template>
+      </vxe-column>
+
+      <vxe-column title="操作" width="180" fixed="right" align="center">
+        <template #default="{ row }">
+          <div class="flex items-center justify-center">
+            <Button type="primary" link @click="showDetailDialog(row)">
+              查看详情
+            </Button>
+            <Button type="primary" link @click="editTelemetryPlan(row)">
+              管理
+            </Button>
+            <Button type="danger" link @click="emit('delete', row)">
+              删除
+            </Button>
+          </div>
+        </template>
+      </vxe-column>
+    </vxe-table>
+  </div>
+  <DetailDialog ref="detailDialog" />
 </template>
 
 <script setup lang="ts">
-import Table from './Table.vue'
+import { useElementSize } from '@vueuse/core'
 
-defineProps<{
+import { computed, onBeforeUnmount, ref } from 'vue'
+
+import { Button, Tag, Tooltip } from '@monorepo/ui'
+
+import objectUtil from '@/utils/objectUtil'
+
+import DetailDialog from './DetailDialog.vue'
+import TableExpandBlock from './TableExpandBlock.vue'
+
+const props = defineProps<{
   tableData: any[]
   loading: boolean
+  pageSize?: number
+  total?: number
+  currentPage?: number
 }>()
 
-const emit = defineEmits(['detail', 'edit', 'delete'])
+const emit = defineEmits(['detail', 'edit', 'delete', 'page-change'])
 
-const columns = [
-  { prop: 'planName', label: '计划名称' },
-  { prop: 'satelliteName', label: '卫星名称' },
-  { prop: 'startTime', label: '开始时间' },
-  { prop: 'endTime', label: '结束时间' },
-  { prop: 'duration', label: '持续时间' },
-  {
-    label: '状态',
-    slot: 'status',
-    width: 100,
-  },
-  {
-    label: '创建人',
-    formatter: (row: any) => row.createUser?.nickname || '无',
-  },
-  { prop: 'createTime', label: '创建时间' },
-]
+const tableContainer = ref<HTMLElement | null>(null)
+const detailDialog = ref()
 
+const { height } = useElementSize(tableContainer)
+
+// 分页相关
+const pageSize = computed(() => props.pageSize || 50)
+const total = computed(() => props.total || 0)
+const currentPage = computed(() => props.currentPage || 1)
+
+// 标明正过境圈次
+const markPassingTask = ({ row }: any): string | undefined => {
+  if (row.actualStartTime && !row.actualEndTime) {
+    return 'passing-task'
+  }
+  return undefined
+}
+
+// 状态相关
 const getStatusType = (status: number) => {
   switch (status) {
     case 0:
@@ -73,4 +211,154 @@ const getStatusText = (status: number) => {
       return '未知'
   }
 }
+
+// 事件处理
+const showDetailDialog = (row: any) => {
+  detailDialog.value.showDialog(row)
+}
+
+const editTelemetryPlan = (row: any) => {
+  console.log(row, 'row')
+
+  emit('edit', row)
+}
+
+let timer: number | null = null
+const useProgressPercentage = (): any => {
+  const currentTime = ref<Date | null>(null)
+  // 计算两个时间点之间的时间间隔（毫秒）
+  const getDuration = (startTime: string, endTime: string | Date): number => {
+    const start = new Date(startTime).getTime()
+    const end =
+      typeof endTime === 'string'
+        ? new Date(endTime).getTime()
+        : endTime.getTime()
+    return end - start
+  }
+
+  // 定期获取当前时间
+  const startTimer = () => {
+    currentTime.value = new Date()
+    timer = window.setInterval(() => {
+      currentTime.value = new Date()
+    }, 1000)
+  }
+
+  // 计算进度百分比
+  const getProgressPercentage = (row: any): number => {
+    let plan = row
+
+    if (row.mergeDetail) {
+      plan = JSON.parse(row.mergeDetail)
+      if (Array.isArray(plan)) {
+        plan = plan[0]
+      }
+    }
+
+    if (!currentTime.value) {
+      startTimer()
+    }
+
+    const { scheduledStartTime, scheduledEndTime } = plan
+
+    // 获取当前时间与预计开始时间的时间间隔
+    const currentAndStartDuration = getDuration(
+      scheduledStartTime,
+      currentTime.value as Date
+    )
+    if (currentAndStartDuration < 0) {
+      // 尚未过境
+      return 0
+    }
+
+    if (getDuration(scheduledEndTime, currentTime.value as Date) > 0) {
+      // 已出境
+      return 100
+    }
+
+    let percentage = Number(
+      (
+        (currentAndStartDuration /
+          getDuration(scheduledStartTime, scheduledEndTime)) *
+        100
+      ).toFixed(2)
+    )
+
+    // 过境中
+    return percentage
+  }
+
+  const percentageColors = [
+    {
+      color: '#5cb87a',
+      percentage: 60,
+    },
+    {
+      color: '#e6a23c',
+      percentage: 80,
+    },
+    {
+      color: '#f56c6c',
+      percentage: 100,
+    },
+  ]
+
+  return {
+    getProgressPercentage,
+    percentageColors,
+  }
+}
+
+const { getProgressPercentage, percentageColors } = useProgressPercentage()
+
+onBeforeUnmount(() => {
+  if (timer) {
+    clearInterval(timer)
+    timer = null
+  }
+})
 </script>
+
+<style lang="scss" scoped>
+.telemetry-plan-table-container {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: calc(100% - 30px);
+
+  .vxe-table {
+    width: 100%;
+    height: 100%;
+
+    // 确保表格宽度超过容器，从而触发水平滚动条
+    min-width: max-content;
+
+    .vxe-body--row {
+      .vxe-body--column {
+        padding: 0 !important;
+      }
+    }
+  }
+
+  /* 标明正过境圈次 */
+  .passing-task {
+    $borderWidth: 1px;
+    $borderColor: orange;
+    $animationDuration: 2s;
+
+    .vxe-body--column {
+      border: none;
+      background: #ffb9a9 !important;
+      animation: pulse;
+      -webkit-animation-duration: $animationDuration;
+      animation-duration: $animationDuration;
+      -webkit-animation-iteration-count: infinite;
+      animation-iteration-count: infinite;
+    }
+  }
+
+  .pagination-container {
+    padding-top: 10px;
+  }
+}
+</style>

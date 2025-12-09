@@ -29,12 +29,12 @@ export interface QueryTelemetryPlanVO {
 }
 
 export const QueryTelemetryPlanVOMissionTypeEnum = {
-    ANY: '0',
-    TELEMETRY_PLAN: '1',
-    DATA_TRANSMISSION_TASK: '2',
-    IMAGING_TASK: '3',
-    REMOTE_SENSING_TASK: '4',
-    METEOROLOGICAL_TASK: '5'
+    ANY: '0', // 所有任务
+    TELEMETRY_PLAN: '1', // 测控任务
+    DATA_TRANSMISSION_TASK: '2', // 数传任务
+    IMAGING_TASK: '3', // 成像任务
+    REMOTE_SENSING_TASK: '4', // 遥感任务
+    METEOROLOGICAL_TASK: '5', // 气象任务
 } as const;
 
 export type QueryTelemetryPlanVOMissionTypeEnum = typeof QueryTelemetryPlanVOMissionTypeEnum[keyof typeof QueryTelemetryPlanVOMissionTypeEnum];
