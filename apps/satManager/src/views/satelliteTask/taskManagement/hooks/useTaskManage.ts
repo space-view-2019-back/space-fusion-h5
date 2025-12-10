@@ -68,7 +68,7 @@ export function useTaskManage() {
     taskType: 1 as number, // 1=测控任务, 2=数传任务, 3=成像任务
     timeRange: [
       dayjs().subtract(30, 'day').format('YYYY-MM-DD HH:mm:ss'),
-      dayjs().format('YYYY-MM-DD HH:mm:ss'),
+      dayjs().subtract(-1, 'day').format('YYYY-MM-DD HH:mm:ss'),
     ] as string[],
     page: {
       current: pageParamMap[1].current,
@@ -84,7 +84,6 @@ export function useTaskManage() {
     timer = setTimeout(async () => {
       if (!appStore.satellite?.id || !searchQuery.value.timeRange.length) return
       loading.value = true
-      tableData.value = []
       try {
         const { taskType, timeRange } = searchQuery.value
         const satelliteId = appStore.satellite?.id
@@ -120,11 +119,15 @@ export function useTaskManage() {
             })) as any
             break
           case 2: // 数传任务
+            getStationList('数传')
+
             res =
               await dataTransmissionTaskApi.dataTransmissionTaskControllerListPaging(
                 {
                   dataTransmissionTask: {
                     satelliteId,
+                    scheduledEndTime: timeRange[1],
+                    scheduledStartTime: timeRange[0],
                   },
                   page: {
                     current: String(searchQuery.value.page.current),
@@ -137,10 +140,12 @@ export function useTaskManage() {
             res = await imagingTaskApi.imagingTaskControllerListPaging({
               imagingTask: {
                 satelliteId,
+                scheduledEndTime: timeRange[1],
+                scheduledStartTime: timeRange[0],
               },
               page: {
-                current: String(1),
-                size: String(100),
+                current: String(searchQuery.value.page.current),
+                size: String(searchQuery.value.page.size),
               },
             })
             break
@@ -148,12 +153,17 @@ export function useTaskManage() {
 
         if (res?.data?.status) {
           // @ts-ignore
+          // 直接赋值新数组，由于表格已配置 row-key，Vue 会进行高效的 diff 更新
           tableData.value = res.data.info?.records || []
           searchQuery.value.page.total = res.data.info?.total || 0
+        } else {
+          // 如果请求失败，清空数据
+          tableData.value = []
         }
       } catch (error) {
         console.error('Failed to load data', error)
         ElMessage.error('获取数据失败')
+        tableData.value = []
       } finally {
         loading.value = false
       }
@@ -221,17 +231,17 @@ export function useTaskManage() {
   }
 
   // 获取地面站列表
-  const getStationList = async (type: '测控' | '数传' | '成像') => {
+  const getStationList = async (type: '测控' | '数传' | '成像' | '' = '') => {
+    if (!appStore.satellite?.id)
+      return setTimeout(() => {
+        getStationList(type)
+      }, 300)
+
     const res = await stationApi.stationControllerSelectList({
       functions: type,
       satelliteIds: [appStore.satellite?.id || ''],
     })
 
-    // const res =
-    //   await satelliteStationApi.satelliteStationControllerGetStationBySatelliteIdAndFunction(
-    //     appStore.satellite?.id || '',
-    //     type
-    //   )
     if (res?.data?.status) {
       taskManageStore.setStationList(res.data.info || [])
     }
@@ -246,5 +256,6 @@ export function useTaskManage() {
     getData,
     deleteItem,
     getCaretakerList,
+    getStationList,
   }
 }

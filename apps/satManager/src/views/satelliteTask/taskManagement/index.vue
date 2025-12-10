@@ -1,5 +1,5 @@
 <template>
-  <div class="flex h-full flex-col">
+  <div class="flex h-full flex-col overflow-hidden">
     <div
       class="flex flex-1 flex-col overflow-hidden rounded-[3px] bg-(--fill-dark)"
     >
@@ -37,11 +37,7 @@
               新建任务
             </Button>
           </div>
-          <div
-            class="flex-1"
-            style="overflow: visible"
-            v-if="activeTab === '1'"
-          >
+          <div class="flex-1 overflow-hidden" v-if="activeTab === '1'">
             <TelemetryPlanTable
               :table-data="tableData"
               :loading="loading"
@@ -102,6 +98,7 @@
               @detail="handleDetail"
               @edit="handleEdit"
               @delete="deleteItem"
+              @refresh="getData"
             />
 
             <div
@@ -113,6 +110,7 @@
                 :page-size="searchQuery.page.size"
                 :page-sizes="pageSizeOptions"
                 :total="searchQuery.page.total"
+                @size-change="handleSizeChange"
                 background
                 layout="total, sizes, prev, pager, next, jumper"
               />
@@ -124,7 +122,7 @@
         <TabPane
           label="成像任务"
           name="3"
-          class="flex h-full flex-col"
+          class="flex h-full flex-col overflow-hidden"
           v-if="commentList.includes('3')"
         >
           <div class="mb-[10px] flex justify-between">
@@ -156,6 +154,21 @@
               @edit="handleEdit"
               @delete="deleteItem"
             />
+
+            <div
+              class="pagination-container flex h-[30px] items-center justify-center"
+            >
+              <Pagination
+                v-model:current-page="searchQuery.page.current"
+                size="small"
+                :page-size="searchQuery.page.size"
+                :page-sizes="pageSizeOptions"
+                :total="searchQuery.page.total"
+                @size-change="handleSizeChange"
+                background
+                layout="total, sizes, prev, pager, next, jumper"
+              />
+            </div>
           </div>
         </TabPane>
       </Tabs>
@@ -176,7 +189,7 @@
 import { useAppStore } from '@common/store'
 import { useUserStore } from '@common/store'
 
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 
 import {
   Button,
@@ -211,6 +224,7 @@ const {
   deleteItem,
   getCaretakerList,
   pageParamMap,
+  getStationList,
 } = useTaskManage()
 
 const userStore = useUserStore()
@@ -240,6 +254,7 @@ const handleSizeChange = (size: number) => {
 }
 
 const handleTabChange = (name: any) => {
+  tableData.value = []
   // Save current tab to localStorage
   localStorage.setItem(localCurrentTabKey, name)
 
@@ -261,28 +276,45 @@ const handleTabChange = (name: any) => {
   getData()
 }
 
+// 强制刷新Dom
+const refreshIndex = ref(0)
+const refreshDom = () => {
+  refreshIndex.value++
+}
+
 const handleAdd = (type: number) => {
-  showType.value = 'add'
-  dialogType.value = type
-  // Pre-fill satelliteId
-  currentData.value = {
-    satelliteId: app.satellite?.id,
-  }
-  dialogVisible.value = true
+  refreshDom()
+
+  nextTick(() => {
+    showType.value = 'add'
+    dialogType.value = type
+    // Pre-fill satelliteId
+    currentData.value = {
+      satelliteId: app.satellite?.id,
+    }
+    dialogVisible.value = true
+  })
 }
 
 const showType = ref<'add' | 'edit' | 'detail'>('add')
 const handleEdit = (row: any) => {
-  dialogType.value = searchQuery.value.taskType as number
-  currentData.value = row
-  showType.value = 'edit'
-  dialogVisible.value = true
+  refreshDom()
+
+  nextTick(() => {
+    dialogType.value = searchQuery.value.taskType as number
+    currentData.value = row
+    showType.value = 'edit'
+    dialogVisible.value = true
+  })
 }
 
 const handleDetail = (row: any) => {
-  showType.value = 'detail'
-  currentData.value = row
-  dialogVisible.value = true
+  refreshDom()
+  nextTick(() => {
+    showType.value = 'detail'
+    currentData.value = row
+    dialogVisible.value = true
+  })
 }
 
 const handleSuccess = () => {
@@ -310,6 +342,7 @@ onMounted(() => {
 
   getData()
   getCaretakerList()
+  getStationList()
 })
 
 onBeforeUnmount(() => {

@@ -13,7 +13,33 @@ export const useTaskManageStore = defineStore('taskManage', () => {
   const stationList = ref<any[]>([])
   const setStationList = (params: any[]) => {
     stationList.value = params
+    setStationIdMap(params)
   }
 
-  return { caretakerList, setCaretakerList, stationList, setStationList }
+  // 地面站IdMap
+  const stationIdMap = ref<{ [key: string]: any }>({})
+  const setStationIdMap = (params: any[]) => {
+    params.forEach((item: any) => {
+      if (item.stationList) {
+        item.stationList.forEach((station: any) => {
+          stationIdMap.value[station.id] = station
+        })
+      }
+    })
+  }
+
+  const systemTime = ref<string>('')
+  const setSystemTime = (params: string) => {
+    systemTime.value = params
+  }
+
+  return {
+    caretakerList,
+    setCaretakerList,
+    stationList,
+    setStationList,
+    systemTime,
+    setSystemTime,
+    stationIdMap,
+  }
 })

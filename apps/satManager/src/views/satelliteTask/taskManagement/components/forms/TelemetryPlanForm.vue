@@ -315,7 +315,7 @@ watch(
   { immediate: true }
 )
 
-const handleSubmit = async () => {
+const handleSubmit = async (callback: () => void) => {
   if (!formRef.value) return
 
   try {
@@ -345,20 +345,15 @@ const handleSubmit = async () => {
 
       res = await telemetryPlanApi.telemetryPlanControllerSaveBatch(submitData)
     } else {
-      const submitData: any = {
-        telemetryPlan: {
-          ...formData,
-          taskType: 1,
-          sendStationId: Array.isArray(formData.sendStationId)
-            ? formData.sendStationId[formData.sendStationId.length - 1]
-            : formData.sendStationId,
-          receiveStationId: Array.isArray(formData.receiveStationId)
-            ? formData.receiveStationId[formData.receiveStationId.length - 1]
-            : formData.receiveStationId,
-        },
-      }
+
       res = await telemetryPlanApi.telemetryPlanControllerUpdate({
         ...formData,
+        sendStationId: Array.isArray(formData.sendStationId)
+          ? formData.sendStationId[formData.sendStationId.length - 1]
+          : formData.sendStationId,
+        receiveStationId: Array.isArray(formData.receiveStationId)
+          ? formData.receiveStationId[formData.receiveStationId.length - 1]
+          : formData.receiveStationId,
       })
     }
 
@@ -370,6 +365,8 @@ const handleSubmit = async () => {
     }
   } catch (error) {
     console.error('表单验证失败', error)
+  } finally {
+    callback()
   }
 }
 

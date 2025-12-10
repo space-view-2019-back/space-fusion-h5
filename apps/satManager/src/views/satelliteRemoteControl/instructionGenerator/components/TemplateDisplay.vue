@@ -56,7 +56,17 @@
               :row-config="{ isHover: true }"
               :ref="
                 (el: any) => {
-                  if (el) dataBlockTableRefs[blockCategory.id] = el
+                  if (!dataBlockTableRefs.value) {
+                    dataBlockTableRefs.value = {}
+                  }
+                  if (el) {
+                    dataBlockTableRefs.value[blockCategory.id] = el
+                  } else {
+                    // 组件卸载时清理引用
+                    if (dataBlockTableRefs.value) {
+                      delete dataBlockTableRefs.value[blockCategory.id]
+                    }
+                  }
                 }
               "
             >
@@ -307,7 +317,17 @@
                   }"
                   :ref="
                     (el: any) => {
-                      if (el) dataBlockTableRefs[categoryType.id] = el
+                      if (!dataBlockTableRefs.value) {
+                        dataBlockTableRefs.value = {}
+                      }
+                      if (el) {
+                        dataBlockTableRefs.value[categoryType.id] = el
+                      } else {
+                        // 组件卸载时清理引用
+                        if (dataBlockTableRefs.value) {
+                          delete dataBlockTableRefs.value[categoryType.id]
+                        }
+                      }
                     }
                   "
                 >
@@ -534,12 +554,44 @@ const { templateDetail } = toRefs(instructionGeneratorStore)
 
 const activeItems = ref<string[]>([])
 
+// 表格引用 - 必须在 watch 之前定义
+const instructionTableRef = ref()
+const dataBlockTableRefs = ref<Record<string, any>>({})
+
 // 添加调试日志，检查 templateDetail 的值
 watch(
   templateDetail,
-  (newVal) => {
+  (newVal, oldVal) => {
     if (newVal && newVal.blockCategoryList) {
       activeItems.value = newVal.blockCategoryList.map((e: any) => e.id)
+      
+      // 清理旧的表格引用，只保留当前数据中存在的引用
+      if (oldVal && oldVal.blockCategoryList) {
+        const newIds = new Set(newVal.blockCategoryList.map((e: any) => e.id))
+        const oldIds = oldVal.blockCategoryList.map((e: any) => e.id)
+        
+        // 清理不再存在的 blockCategory 引用
+        oldIds.forEach((id: string) => {
+          if (!newIds.has(id) && dataBlockTableRefs.value[id]) {
+            delete dataBlockTableRefs.value[id]
+          }
+        })
+        
+        // 对于数据块，还需要清理 categoryType 的引用（数据块的 type 是 2）
+        oldVal.blockCategoryList.forEach((blockCategory: any) => {
+          if (blockCategory.type === 2) {
+            // 数据块类型
+            blockCategory.dataBlockInstructionCategoryTypeList?.forEach((categoryType: any) => {
+              if (!newIds.has(blockCategory.id) && dataBlockTableRefs.value[categoryType.id]) {
+                delete dataBlockTableRefs.value[categoryType.id]
+              }
+            })
+          }
+        })
+      }
+    } else {
+      // 如果新数据为空，清理所有引用
+      dataBlockTableRefs.value = {}
     }
   },
   { immediate: true, deep: true }
@@ -575,9 +627,15 @@ onMounted(() => {
 
 const userOptions = reactive<Record<string, any>>({})
 
-// 表格引用
-const instructionTableRef = ref()
-const dataBlockTableRefs = ref<Record<string, any>>({})
+const initUserOptions = (options: any) => {
+  console.log(options, 'options------------')
+  if (!options) return
+  Object.keys(options).forEach((key) => {
+    userOptions[key] = options[key]
+  })
+
+  console.log(userOptions, 'userOptions------------')
+}
 
 const customDialog = reactive({
   isVisible: false,
@@ -782,11 +840,38 @@ const onCustomDialogConfirm = () => {
 
 const generate = async (isGenerate = true) => {
   try {
-    // 验证所有表格
-    for (const refId in dataBlockTableRefs.value) {
-      if (dataBlockTableRefs.value[refId]) {
-        const tableRef = dataBlockTableRefs.value[refId]
+    // 等待 DOM 更新完成
+    await nextTick()
+    await new Promise((resolve) => setTimeout(resolve, 50))
 
+    // 验证所有表格
+    for (const refId in dataBlockTableRefs.value.value) {
+      const tableRef = dataBlockTableRefs.value.value[refId]
+      
+      // 检查表格引用是否有效
+      if (!tableRef) {
+        console.warn(`表格 ${refId} 引用无效，跳过`)
+        continue
+      }
+
+      // 检查是否是有效的 vxe-table 实例
+      if (typeof tableRef.clearValidate !== 'function' || typeof tableRef.validate !== 'function') {
+        console.warn(`表格 ${refId} 不是有效的 vxe-table 实例，跳过`, {
+          hasClearValidate: typeof tableRef.clearValidate === 'function',
+          hasValidate: typeof tableRef.validate === 'function',
+          tableRefType: typeof tableRef,
+          tableRefKeys: Object.keys(tableRef || {})
+        })
+        continue
+      }
+
+      // 检查表格是否已挂载到 DOM
+      if (!tableRef.$el) {
+        console.warn(`表格 ${refId} DOM 未挂载，跳过`)
+        continue
+      }
+
+      try {
         // 先清除所有校验错误
         await tableRef.clearValidate()
 
@@ -794,8 +879,32 @@ const generate = async (isGenerate = true) => {
         const errMap = await tableRef.validate(true)
         if (errMap) {
           console.log(errMap, 'errMap')
-          return // 校验失败，不执行生成指令
+          if (errMap.content) {
+            if (Array.isArray(errMap.content)) {
+              ElMessage.warning(
+                errMap.content[0]?.row?.description + '不能为空'
+              )
+            }
+          }
+          return false // 校验失败，不执行生成指令
         }
+      } catch (tableErr: any) {
+        // 捕获单个表格验证错误
+        const errorMessage = tableErr?.message || String(tableErr || '')
+        console.error(`表格 ${refId} 验证失败:`, tableErr)
+        
+        // 如果是 DOM 相关的错误，跳过该表格
+        if (
+          errorMessage.includes('$el') ||
+          errorMessage.includes('null') ||
+          errorMessage.includes('Cannot read')
+        ) {
+          console.warn(`表格 ${refId} 验证时出现 DOM 错误，跳过`)
+          continue
+        }
+        
+        // 其他错误重新抛出
+        throw tableErr
       }
     }
 
@@ -807,12 +916,14 @@ const generate = async (isGenerate = true) => {
   } catch (err) {
     // 校验失败，不执行生成指令
     console.error('表单校验失败:', err)
+    return false
   }
 }
 
 defineExpose({
   generate,
   userOptions,
+  initUserOptions,
 })
 </script>
 

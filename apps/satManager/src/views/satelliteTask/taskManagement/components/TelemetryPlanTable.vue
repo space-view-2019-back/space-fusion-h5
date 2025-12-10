@@ -2,16 +2,14 @@
   <div class="telemetry-plan-table-container" ref="tableContainer">
     <vxe-table
       :data="tableData"
-      :loading="loading"
       :height="height"
       show-overflow
-      :row-config="{ isHover: true }"
-      :scroll-x="{ enabled: true }"
+      :row-config="{ isHover: true, useKey: true, keyField: 'id' }"
       :scroll-y="{ enabled: true }"
+      :scroll-x="{ enabled: true }"
       align="center"
       border="none"
       :row-class-name="({ row }: any) => markPassingTask({ row })"
-      style="min-width: 1400px"
     >
       <vxe-column type="seq" title="序号" width="55" />
 
@@ -23,7 +21,7 @@
         </template>
       </vxe-column>
 
-      <vxe-column field="code" title="任务代号" width="140" />
+      <vxe-column field="code" title="任务代号" width="150" />
 
       <vxe-column field="satelliteName" title="所属卫星" width="110" />
 
@@ -95,37 +93,61 @@
 
       <vxe-column title="圈次详情" width="140">
         <template #default="{ row }">
-          <div class="flex items-center justify-center">
+          <div
+            class="flex items-center justify-center"
+            v-if="row.errorLog || row.dutyLog"
+          >
             <span>异常</span>
             <el-badge
+              v-if="row.errorLog"
               :value="
                 row.errorLog ? Object.keys(JSON.parse(row.errorLog)).length : 0
               "
               class="h-[13px] w-[13px]"
             />
+            <span v-else class="ml-[2px]">-</span>
             <span>日志</span>
             <el-badge
               type="success"
+              v-if="row.dutyLog"
               :value="row.dutyLog ? 1 : 0"
               class="h-[13px] w-[13px]"
             />
+            <span v-else class="ml-[2px]">-</span>
           </div>
+
+          <span v-else>-</span>
         </template>
       </vxe-column>
 
-      <vxe-column title="操作" width="210" fixed="right" align="center">
+      <vxe-column title="操作" width="220" fixed="right" align="center">
         <template #default="{ row }">
           <div class="flex items-center justify-center">
             <Button type="primary" link @click="showDetailDialog(row)">
               查看详情
             </Button>
-            <Button type="primary" link @click="editTelemetryPlan(row)">
+            <Button
+              type="primary"
+              link
+              @click="editTelemetryPlan(row)"
+              class="!ml-[5px]"
+            >
               管理
             </Button>
-            <Button type="primary" link @click="showLogDialog(row)">
+            <Button
+              type="primary"
+              link
+              @click="showLogDialog(row)"
+              class="!ml-[5px]"
+            >
               日志
             </Button>
-            <Button type="danger" link @click="emit('delete', row)">
+            <Button
+              type="danger"
+              link
+              @click="emit('delete', row)"
+              class="!ml-[5px]"
+            >
               删除
             </Button>
           </div>
@@ -134,21 +156,47 @@
     </vxe-table>
   </div>
   <DetailDialog ref="detailDialog" />
-  <LogDetailDialog ref="logDetailDialog" @success="handleSuccess" />
+  <LogDetailDialog
+    ref="logDetailDialog"
+    @success="handleSuccess"
+    type="telemetryPlan"
+  />
 </template>
 
 <script setup lang="ts">
+import { getSystemTimeApi } from '@common/api/space-cloud-office-platform/documentManage'
+import { useTaskManageStore } from '@satManager/store/modules/taskManage'
 import { useElementSize } from '@vueuse/core'
+import dayjs from 'dayjs'
 
-import { computed, onBeforeUnmount, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
 import { Button, Tag, Tooltip } from '@monorepo/ui'
 
-import objectUtil from '@/utils/objectUtil'
-
 import DetailDialog from './DetailDialog.vue'
 import LogDetailDialog from './LogDetailDialog.vue'
-import TableExpandBlock from './TableExpandBlock.vue'
+
+const taskManageStore = useTaskManageStore()
+
+let timer2: number | null = null
+const getSystemTime = async () => {
+  const res = await getSystemTimeApi()
+  taskManageStore.setSystemTime(res.info)
+}
+
+let tableUpdateTimer: number | null = null
+onMounted(() => {
+  timer2 && clearInterval(timer2)
+  getSystemTime()
+  timer2 = setInterval(() => {
+    getSystemTime()
+  }, 1000)
+
+  tableUpdateTimer && clearInterval(tableUpdateTimer)
+  tableUpdateTimer = setInterval(() => {
+    emit('success')
+  }, 3000)
+})
 
 const props = defineProps<{
   tableData: any[]
@@ -158,17 +206,14 @@ const props = defineProps<{
   currentPage?: number
 }>()
 
-const emit = defineEmits(['detail', 'edit', 'delete', 'page-change', 'success'])
-
-const tableContainer = ref<HTMLElement | null>(null)
-const detailDialog = ref()
-const logDetailDialog = ref()
-const { height } = useElementSize(tableContainer)
-
-// 分页相关
-const pageSize = computed(() => props.pageSize || 50)
-const total = computed(() => props.total || 0)
-const currentPage = computed(() => props.currentPage || 1)
+const emit = defineEmits([
+  'detail',
+  'edit',
+  'delete',
+  'page-change',
+  'success',
+  'refresh',
+])
 
 // 标明正过境圈次
 const markPassingTask = ({ row }: any): string | undefined => {
@@ -178,36 +223,10 @@ const markPassingTask = ({ row }: any): string | undefined => {
   return undefined
 }
 
-// 状态相关
-const getStatusType = (status: number) => {
-  switch (status) {
-    case 0:
-      return 'info'
-    case 1:
-      return 'warning'
-    case 2:
-      return 'success'
-    case 3:
-      return 'danger'
-    default:
-      return 'info'
-  }
-}
-
-const getStatusText = (status: number) => {
-  switch (status) {
-    case 0:
-      return '未开始'
-    case 1:
-      return '执行中'
-    case 2:
-      return '已完成'
-    case 3:
-      return '已取消'
-    default:
-      return '未知'
-  }
-}
+const tableContainer = ref<HTMLElement | null>(null)
+const detailDialog = ref()
+const logDetailDialog = ref()
+const { height } = useElementSize(tableContainer)
 
 // 事件处理
 const showDetailDialog = (row: any) => {
@@ -215,41 +234,19 @@ const showDetailDialog = (row: any) => {
 }
 
 const editTelemetryPlan = (row: any) => {
-  console.log(row, 'row')
-
   emit('edit', row)
 }
 
-const logDialog = ref<any>(null)
 const showLogDialog = (row: any) => {
   logDetailDialog.value.showDialog(row)
 }
 
 const handleSuccess = () => {
-  emit('success')
+  emit('refresh')
 }
 
 let timer: number | null = null
 const useProgressPercentage = (): any => {
-  const currentTime = ref<Date | null>(null)
-  // 计算两个时间点之间的时间间隔（毫秒）
-  const getDuration = (startTime: string, endTime: string | Date): number => {
-    const start = new Date(startTime).getTime()
-    const end =
-      typeof endTime === 'string'
-        ? new Date(endTime).getTime()
-        : endTime.getTime()
-    return end - start
-  }
-
-  // 定期获取当前时间
-  const startTimer = () => {
-    currentTime.value = new Date()
-    timer = window.setInterval(() => {
-      currentTime.value = new Date()
-    }, 1000)
-  }
-
   // 计算进度百分比
   const getProgressPercentage = (row: any): number => {
     let plan = row
@@ -261,37 +258,48 @@ const useProgressPercentage = (): any => {
       }
     }
 
-    if (!currentTime.value) {
-      startTimer()
-    }
-
-    const { scheduledStartTime, scheduledEndTime } = plan
-
-    // 获取当前时间与预计开始时间的时间间隔
-    const currentAndStartDuration = getDuration(
+    const currentTime = new Date(taskManageStore.systemTime)
+    const {
+      scheduledEndTime,
+      actualEndTime,
       scheduledStartTime,
-      currentTime.value as Date
-    )
-    if (currentAndStartDuration < 0) {
-      // 尚未过境
+      actualStartTime,
+    } = plan
+
+    if (!actualStartTime) {
       return 0
     }
 
-    if (getDuration(scheduledEndTime, currentTime.value as Date) > 0) {
-      // 已出境
+    if (actualEndTime) {
       return 100
     }
 
-    let percentage = Number(
-      (
-        (currentAndStartDuration /
-          getDuration(scheduledStartTime, scheduledEndTime)) *
-        100
-      ).toFixed(2)
-    )
+    if (
+      scheduledEndTime &&
+      dayjs(currentTime).isAfter(dayjs(scheduledEndTime))
+    ) {
+      return 100
+    }
 
-    // 过境中
-    return percentage
+    if (scheduledEndTime && scheduledStartTime) {
+      const actualStart = dayjs(actualStartTime)
+      const scheduledEnd = dayjs(scheduledEndTime)
+      const current = dayjs(currentTime)
+
+      const elapsedTime = current.diff(actualStart, 'millisecond')
+      const expectedTime = scheduledEnd.diff(actualStart, 'millisecond')
+
+      if (expectedTime <= 0) {
+        return 100
+      }
+
+      const progress = (elapsedTime / expectedTime) * 100
+      return Math.min(progress, 100) > 0
+        ? Number(Math.min(progress, 100).toFixed(2))
+        : 0
+    }
+
+    return 0
   }
 
   const percentageColors = [
@@ -318,18 +326,17 @@ const useProgressPercentage = (): any => {
 const { getProgressPercentage, percentageColors } = useProgressPercentage()
 
 onBeforeUnmount(() => {
-  if (timer) {
-    clearInterval(timer)
-    timer = null
-  }
+  timer && clearInterval(timer)
+  timer = null
+  tableUpdateTimer && clearInterval(tableUpdateTimer)
+  tableUpdateTimer = null
+  timer2 && clearInterval(timer2)
+  timer2 = null
 })
 </script>
 
 <style lang="scss" scoped>
 .telemetry-plan-table-container {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
   height: calc(100% - 30px);
 
   :deep(.vxe-cell) {
@@ -337,12 +344,6 @@ onBeforeUnmount(() => {
   }
 
   .vxe-table {
-    width: 100%;
-    height: 100%;
-
-    // 确保表格宽度超过容器，从而触发水平滚动条
-    min-width: max-content;
-
     .vxe-body--row {
       .vxe-body--column {
         padding: 0 !important;
@@ -351,19 +352,13 @@ onBeforeUnmount(() => {
   }
 
   /* 标明正过境圈次 */
-  .passing-task {
+  :deep(.passing-task) {
     $borderWidth: 1px;
-    $borderColor: orange;
     $animationDuration: 2s;
 
     .vxe-body--column {
       border: none;
-      background: #ffb9a9 !important;
-      animation: pulse;
-      -webkit-animation-duration: $animationDuration;
-      animation-duration: $animationDuration;
-      -webkit-animation-iteration-count: infinite;
-      animation-iteration-count: infinite;
+      background: var(--warning-color-8) !important;
     }
   }
 

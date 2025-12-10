@@ -22,6 +22,8 @@ import { DUMMY_BASE_URL, assertParamExists, setApiKeyToObject, setBasicAuthToObj
 // @ts-ignore
 import { BASE_PATH, COLLECTION_FORMATS, type RequestArgs, BaseAPI, RequiredError, operationServerMap } from '../base';
 // @ts-ignore
+import type { CommonResponseBoolean } from '../models';
+// @ts-ignore
 import type { CommonResponseObject } from '../models';
 // @ts-ignore
 import type { CommonResponsePageBDataTransmissionTask } from '../models';
@@ -31,6 +33,8 @@ import type { CommonResponseString } from '../models';
 import type { DataTransmissionTaskEditVO } from '../models';
 // @ts-ignore
 import type { QueryDataTransDto } from '../models';
+// @ts-ignore
+import type { UpdateTelemetryDutyLogDto } from '../models';
 /**
  * DataTransmissionTaskControllerApi - axios parameter creator
  */
@@ -250,6 +254,42 @@ export const DataTransmissionTaskControllerApiAxiosParamCreator = function (conf
                 options: localVarRequestOptions,
             };
         },
+        /**
+         * 更新指定传值的值班日志
+         * @summary 更新数传值班日志
+         * @param {UpdateTelemetryDutyLogDto} updateTelemetryDutyLogDto 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        dataTransmissionTaskControllerUpdateDutyLog: async (updateTelemetryDutyLogDto: UpdateTelemetryDutyLogDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'updateTelemetryDutyLogDto' is not null or undefined
+            assertParamExists('dataTransmissionTaskControllerUpdateDutyLog', 'updateTelemetryDutyLogDto', updateTelemetryDutyLogDto)
+            const localVarPath = `/dataTransmissionTask/updateDutyLog`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(updateTelemetryDutyLogDto, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
     }
 };
 
@@ -333,6 +373,19 @@ export const DataTransmissionTaskControllerApiFp = function(configuration?: Conf
             const localVarOperationServerBasePath = operationServerMap['DataTransmissionTaskControllerApi.dataTransmissionTaskControllerUpdate']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
+        /**
+         * 更新指定传值的值班日志
+         * @summary 更新数传值班日志
+         * @param {UpdateTelemetryDutyLogDto} updateTelemetryDutyLogDto 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async dataTransmissionTaskControllerUpdateDutyLog(updateTelemetryDutyLogDto: UpdateTelemetryDutyLogDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseBoolean>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.dataTransmissionTaskControllerUpdateDutyLog(updateTelemetryDutyLogDto, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['DataTransmissionTaskControllerApi.dataTransmissionTaskControllerUpdateDutyLog']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
     }
 };
 
@@ -398,6 +451,16 @@ export const DataTransmissionTaskControllerApiFactory = function (configuration?
         dataTransmissionTaskControllerUpdate(dataTransmissionTaskEditVO: DataTransmissionTaskEditVO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseString> {
             return localVarFp.dataTransmissionTaskControllerUpdate(dataTransmissionTaskEditVO, options).then((request) => request(axios, basePath));
         },
+        /**
+         * 更新指定传值的值班日志
+         * @summary 更新数传值班日志
+         * @param {UpdateTelemetryDutyLogDto} updateTelemetryDutyLogDto 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        dataTransmissionTaskControllerUpdateDutyLog(updateTelemetryDutyLogDto: UpdateTelemetryDutyLogDto, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseBoolean> {
+            return localVarFp.dataTransmissionTaskControllerUpdateDutyLog(updateTelemetryDutyLogDto, options).then((request) => request(axios, basePath));
+        },
     };
 };
 
@@ -454,6 +517,15 @@ export interface DataTransmissionTaskControllerApiInterface {
      * @throws {RequiredError}
      */
     dataTransmissionTaskControllerUpdate(dataTransmissionTaskEditVO: DataTransmissionTaskEditVO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseString>;
+
+    /**
+     * 更新指定传值的值班日志
+     * @summary 更新数传值班日志
+     * @param {UpdateTelemetryDutyLogDto} updateTelemetryDutyLogDto 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    dataTransmissionTaskControllerUpdateDutyLog(updateTelemetryDutyLogDto: UpdateTelemetryDutyLogDto, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseBoolean>;
 
 }
 
@@ -521,6 +593,17 @@ export class DataTransmissionTaskControllerApi extends BaseAPI implements DataTr
      */
     public dataTransmissionTaskControllerUpdate(dataTransmissionTaskEditVO: DataTransmissionTaskEditVO, options?: RawAxiosRequestConfig) {
         return DataTransmissionTaskControllerApiFp(this.configuration).dataTransmissionTaskControllerUpdate(dataTransmissionTaskEditVO, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 更新指定传值的值班日志
+     * @summary 更新数传值班日志
+     * @param {UpdateTelemetryDutyLogDto} updateTelemetryDutyLogDto 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public dataTransmissionTaskControllerUpdateDutyLog(updateTelemetryDutyLogDto: UpdateTelemetryDutyLogDto, options?: RawAxiosRequestConfig) {
+        return DataTransmissionTaskControllerApiFp(this.configuration).dataTransmissionTaskControllerUpdateDutyLog(updateTelemetryDutyLogDto, options).then((request) => request(this.axios, this.basePath));
     }
 }
 

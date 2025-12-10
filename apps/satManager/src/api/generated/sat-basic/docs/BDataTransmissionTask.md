@@ -39,7 +39,7 @@ Name | Type | Description | Notes
 **periodNum** | **number** |  | [optional] [default to undefined]
 **isTest** | **boolean** |  | [optional] [default to undefined]
 **status** | **number** |  | [optional] [default to undefined]
-**satellite** | [**BSatellite**](BSatellite.md) |  | [optional] [default to undefined]
+**satelliteName** | **string** |  | [optional] [default to undefined]
 **station** | [**BStation**](BStation.md) |  | [optional] [default to undefined]
 **telemetryPlan** | [**BTelemetryPlan**](BTelemetryPlan.md) |  | [optional] [default to undefined]
 **provider** | [**BProvider**](BProvider.md) |  | [optional] [default to undefined]
@@ -89,7 +89,7 @@ const instance: BDataTransmissionTask = {
     periodNum,
     isTest,
     status,
-    satellite,
+    satelliteName,
     station,
     telemetryPlan,
     provider,

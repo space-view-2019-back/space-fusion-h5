@@ -18,9 +18,6 @@
 import type { BProvider } from './bprovider';
 // May contain unused imports in some cases
 // @ts-ignore
-import type { BSatellite } from './bsatellite';
-// May contain unused imports in some cases
-// @ts-ignore
 import type { BStation } from './bstation';
 // May contain unused imports in some cases
 // @ts-ignore
@@ -67,7 +64,7 @@ export interface BDataTransmissionTask {
     'periodNum'?: number;
     'isTest'?: boolean;
     'status'?: number;
-    'satellite'?: BSatellite;
+    'satelliteName'?: string;
     'station'?: BStation;
     'telemetryPlan'?: BTelemetryPlan;
     'provider'?: BProvider;

@@ -28,9 +28,9 @@
           label="地面站"
           prop="stationId"
           v-model="formData.stationId"
-          form-type="select"
+          form-type="cascader"
+          :props="{ label: 'name', value: 'id', children: 'stationList' }"
           showType="dialog"
-          :selectProps="{ label: 'name', value: 'id' }"
           :options="taskManageStore.stationList"
           :inputFullWidth="true"
           :showSelectBorder="true"
@@ -196,10 +196,7 @@
       </div>
 
       <div v-if="formData.instructionTemplateId" class="w-full">
-        <TemplateDisplay
-          ref="templateDisplayRef"
-          :template-detail="selectedPlan.templateDetail"
-        />
+        <TemplateDisplay ref="templateDisplayRef" />
       </div>
     </div>
 
@@ -308,12 +305,7 @@ const rules = {
   scheduledEndTime: [
     { required: true, message: '请选择预计结束时间', trigger: 'change' },
   ],
-  minElevation: [
-    { required: true, message: '请输入最低仰角', trigger: 'blur' },
-  ],
-  maxElevation: [
-    { required: true, message: '请输入最高仰角', trigger: 'blur' },
-  ],
+
   description: [{ required: true, message: '请输入任务描述', trigger: 'blur' }],
   codeRate: [
     { required: true, message: '请输入数传码速率', trigger: 'change' },
@@ -322,6 +314,37 @@ const rules = {
 
 const instructionGeneratorStore = useInstructionGeneratorStore()
 
+const setTemplateDetail = async () => {
+  if (!instructionTemplateList.value.length) {
+    return setTimeout(() => {
+      setTemplateDetail()
+    }, 300)
+  }
+
+  const templateDetail = instructionTemplateList.value.find(
+    (item) => item.id === formData.instructionTemplateId
+  )
+
+  if (templateDetail) {
+    instructionGeneratorStore.setTemplateDetail(templateDetail)
+  }
+}
+
+const setUserOptions = (instructionConfig: any) => {
+  if (!templateDisplayRef.value)
+    return setTimeout(() => {
+      setUserOptions(instructionConfig)
+    }, 300)
+
+  // @ts-ignore
+  if (!instructionConfig) return
+  templateDisplayRef.value.initUserOptions(
+    // @ts-ignore
+    JSON.parse(instructionConfig as string)
+  )
+}
+
+const selectedPlan = ref<any>(null)
 // 监听props.data变化，初始化表单数据
 watch(
   () => props.data,
@@ -332,65 +355,72 @@ watch(
           ;(formData as any)[key] = newVal[key as keyof typeof newVal]
         }
       })
+
+      if (newVal.telemetryPlanId) {
+        selectedPlan.value = newVal.telemetryPlan
+        setTemplateDetail()
+        setUserOptions(newVal.instructionConfig)
+      }
     }
   },
   { immediate: true, deep: true }
 )
 
-const handleSubmit = async () => {
+const handleSubmit = async (callback: () => void) => {
   if (!formRef.value) return
 
   try {
-    await formRef.value.validate()
-
-    let res
-    if (props.showType === 'add') {
-      delete (formData as any).id
-
-      const submitData: DataTransmissionTaskEditVO = {
-        dataTransmissionTask: {
-          ...formData,
-          minElevation: Number(formData.minElevation),
-          maxElevation: Number(formData.maxElevation),
-          codeRate: Number(formData.codeRate),
-        },
-      }
-
-      if (instructionGeneratorStore.templateDetail) {
-        const isGenerate = await templateDisplayRef.value?.generate(false)
-        if (!isGenerate) {
-          return
+    formRef.value.validate(async (valid: boolean) => {
+      if (valid) {
+        const submitData: DataTransmissionTaskEditVO = {
+          dataTransmissionTask: {
+            ...formData,
+            stationId: Array.isArray(formData.stationId)
+              ? formData.stationId[formData.stationId.length - 1]
+              : formData.stationId,
+            minElevation: Number(formData.minElevation),
+            maxElevation: Number(formData.maxElevation),
+            telemetryPlanId: selectedPlan.value?.id,
+            codeRate: Number(formData.codeRate),
+          },
         }
 
-        submitData.instructionTemplate =
-          instructionGeneratorStore.templateDetail
+        if (instructionGeneratorStore.templateDetail) {
+          const isGenerate = await templateDisplayRef.value?.generate(false)
+          if (!isGenerate) {
+            return
+          }
 
-        submitData.templateOptions = templateDisplayRef.value?.userOptions
+          submitData.instructionTemplate =
+            instructionGeneratorStore.templateDetail
+          submitData.templateOptions = templateDisplayRef.value?.userOptions
+          submitData.isNeedInstruction = true
+        }
 
-        submitData.isNeedInstruction = true
+        let res
+        if (props.showType === 'add') {
+          delete (formData as any).id
+
+          res =
+            await dataTransmissionTaskApi.dataTransmissionTaskControllerSaveBatch(
+              [submitData]
+            )
+        } else {
+          res =
+            await dataTransmissionTaskApi.dataTransmissionTaskControllerUpdate({
+              ...submitData,
+            })
+        }
+
+        if (res?.data?.status) {
+          ElMessage.success(props.showType === 'add' ? '创建成功' : '更新成功')
+          emit('success')
+          callback()
+        } else {
+          ElMessage.error(res?.data?.msg || '操作失败')
+        }
       }
-
-      res =
-        await dataTransmissionTaskApi.dataTransmissionTaskControllerSaveBatch([
-          submitData,
-        ])
-    } else {
-      res = await dataTransmissionTaskApi.dataTransmissionTaskControllerUpdate({
-        dataTransmissionTask: {
-          ...formData,
-          minElevation: Number(formData.minElevation),
-          maxElevation: Number(formData.maxElevation),
-          codeRate: Number(formData.codeRate),
-        },
-      })
-    }
-
-    if (res?.data?.status) {
-      ElMessage.success(props.showType === 'add' ? '创建成功' : '更新成功')
-      emit('success')
-    } else {
-      ElMessage.error(res?.data?.msg || '操作失败')
-    }
+    })
   } catch (error) {
     console.error('表单验证失败', error)
   }
@@ -401,7 +431,6 @@ const handleAddTelemetryPlan = () => {
 }
 
 // 指定测控圈次
-const selectedPlan = ref<any>(null)
 const handlePlanSelected = (plan: any) => {
   selectedPlan.value = plan
 }
