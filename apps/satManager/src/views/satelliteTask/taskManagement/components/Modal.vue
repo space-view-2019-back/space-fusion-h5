@@ -3,8 +3,8 @@
     v-model:visible="visible"
     :title="dialogTitle"
     :close-on-click-modal="false"
-    destroy-on-close
     :fullscreen="true"
+    destroy-on-close
   >
     <div class="dialog-content h-full w-full overflow-y-auto">
       <div
@@ -51,7 +51,14 @@
     <template #footer>
       <div class="flex justify-end">
         <Button @click="handleCancel" size="small">取消</Button>
-        <Button type="primary" @click="handleSubmit" size="small">确定</Button>
+        <Button
+          type="primary"
+          @click="handleSubmit"
+          size="small"
+          :loading="loading"
+        >
+          确定
+        </Button>
       </div>
     </template>
   </Dialog>
@@ -100,8 +107,7 @@ const dialogTitle = computed(() => {
     edit: '编辑',
     detail: '详情',
   }
-
-  return `${actionMap[props.showType]}${typeMap[props.type]}`
+  return `${actionMap[props.showType]}${typeMap[props.type]} - ${props.data?.code || ''}`
 })
 
 const dialogWidth = computed(() => {
@@ -125,13 +131,28 @@ const satelliteList = computed(() => {
   return result
 })
 
+const loading = ref(false)
+
 const handleSubmit = () => {
-  if (props.type === 1) {
-    telemetryPlanFormRef.value?.handleSubmit()
-  } else if (props.type === 2) {
-    dataTransmissionTaskFormRef.value?.handleSubmit()
-  } else if (props.type === 3) {
-    imagingTaskFormRef.value?.handleSubmit()
+  loading.value = true
+  try {
+    if (props.type === 1) {
+      telemetryPlanFormRef.value?.handleSubmit(() => {
+        loading.value = false
+      })
+    } else if (props.type === 2) {
+      dataTransmissionTaskFormRef.value?.handleSubmit(() => {
+        loading.value = false
+      })
+    } else if (props.type === 3) {
+      imagingTaskFormRef.value?.handleSubmit(() => {
+        loading.value = false
+      })
+    }
+  } catch (error) {
+    console.error(error)
+  } finally {
+    loading.value = false
   }
 }
 

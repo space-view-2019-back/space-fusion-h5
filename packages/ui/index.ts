@@ -67,6 +67,7 @@ import UploadImage from './components/Upload/UploadImage.vue'
 import ApprovalItem from './components/Form/ApprovalItem.vue'
 import LowCodeExamineProcess from './components/ExamineProcess/LowCodeExamineProcess.vue'
 import LowCodeExamine from './components/ExamineProcess/LowCodeExamine.vue'
+import Empty from './components/Empty/index.vue'
 
 export {
   VxeTableSearch,
@@ -134,6 +135,7 @@ export {
   ApprovalItem,
   LowCodeExamineProcess,
   LowCodeExamine,
+  Empty,
 }
 
 // 导出组件类型
@@ -202,6 +204,7 @@ export type MUploadImageInstance = InstanceType<typeof UploadImage>
 export type MApprovalItemInstance = InstanceType<typeof ApprovalItem>
 export type MLowCodeExamineProcessInstance = InstanceType<typeof LowCodeExamineProcess>
 export type MLowCodeExamineInstance = InstanceType<typeof LowCodeExamine>
+export type MEmptyInstance = InstanceType<typeof Empty>
 /**
  * 全局注册组件
  * 其他项目的mian.ts引入：

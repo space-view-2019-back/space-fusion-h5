@@ -6,7 +6,7 @@
     :before-close="handleClose"
     :show-footer="false"
     class="detail-dialog"
-    top="2vh"
+    top="5vh"
   >
     <div
       v-if="task"
@@ -14,21 +14,23 @@
       v-loading="isLoading"
       element-loading-text="加载中..."
     >
-      <!-- 统一的信息表格 - 所有信息在一个表格中 -->
+      <!-- 数传任务详情 -->
       <div class="info-container">
         <div class="info-table">
+          <div class="section-title">数传任务详情</div>
           <!-- 任务基本信息 -->
           <div class="table-row">
             <span class="row-label">任务代号</span>
-            <span class="row-value" :class="{ primary: task.code, empty: !task.code }">
+            <span
+              class="row-value"
+              :class="{ primary: task.code, empty: !task.code }"
+            >
               {{ task.code || '暂无' }}
             </span>
             <span class="row-label">所属卫星</span>
             <span class="row-value" :class="{ empty: !task.satellite?.cnName }">
               {{ task.satellite?.cnName || '暂无' }}
             </span>
-          </div>
-          <div class="table-row">
             <span class="row-label">任务圈号</span>
             <span class="row-value" :class="{ empty: !task.periodNum }">
               {{ task.periodNum || '暂无' }}
@@ -40,18 +42,21 @@
           </div>
           <div class="table-row">
             <span class="row-label">计划开始时间</span>
-            <span class="row-value" :class="{ empty: !task.scheduledStartTime }">
+            <span
+              class="row-value"
+              :class="{ empty: !task.scheduledStartTime }"
+            >
               {{ task.scheduledStartTime || '暂无' }}
             </span>
             <span class="row-label">计划结束时间</span>
             <span class="row-value" :class="{ empty: !task.scheduledEndTime }">
               {{ task.scheduledEndTime || '暂无' }}
             </span>
-          </div>
-          <div class="table-row">
             <span class="row-label">计划时长</span>
             <span class="row-value" :class="{ empty: !task.scheduledDuration }">
-              {{ task.scheduledDuration ? task.scheduledDuration + '秒' : '暂无' }}
+              {{
+                task.scheduledDuration ? task.scheduledDuration + '秒' : '暂无'
+              }}
             </span>
             <span class="row-label">实际开始时间</span>
             <span class="row-value" :class="{ empty: !task.actualStartTime }">
@@ -67,45 +72,219 @@
             <span class="row-value" :class="{ empty: !task.actualDuration }">
               {{ task.actualDuration ? task.actualDuration + '秒' : '暂无' }}
             </span>
-          </div>
-          <div class="table-row">
             <span class="row-label">最低仰角</span>
-            <span class="row-value">{{ task.minElevation }}°</span>
+            <span class="row-value" v-if="task.minElevation">
+              {{ task.minElevation }}°
+            </span>
+            <span class="row-value" v-else>暂无</span>
             <span class="row-label">最高仰角</span>
-            <span class="row-value">{{ task.maxElevation }}°</span>
+            <span class="row-value" v-if="task.maxElevation">
+              {{ task.maxElevation }}°
+            </span>
+            <span class="row-value" v-else>暂无</span>
           </div>
+        </div>
+      </div>
 
-          <!-- 卫星信息 -->
-          <template v-if="task.satellite">
-            <div class="table-row section-divider">
-              <span class="row-label">卫星名称</span>
-              <span class="row-value" :class="{ primary: task.satellite.cnName || task.satellite.name, empty: !task.satellite.cnName && !task.satellite.name }">
-                {{ task.satellite.cnName || task.satellite.name || '暂无' }}
+      <!-- 数传数据详情 -->
+      <div class="info-container">
+        <div class="info-table">
+          <div class="section-title">数传数据详情</div>
+          <!-- 文件路径信息 -->
+          <template v-if="task.datFilePath">
+            <div class="table-row">
+              <span class="row-label">文件名</span>
+              <span
+                class="row-value file-name"
+                :class="{ primary: task.datFilePath }"
+              >
+                {{
+                  task.datFilePath.substr(task.datFilePath.lastIndexOf('/') + 1)
+                }}
               </span>
-              <span class="row-label">卫星代号</span>
-              <span class="row-value" :class="{ empty: !task.satellite.code }">
-                {{ task.satellite.code || '暂无' }}
+              <span class="row-label"></span>
+              <span class="row-value"></span>
+            </div>
+            <div class="file-path-row table-row">
+              <span class="row-label">数传文件路径</span>
+              <span class="row-value file-path">
+                {{ task.datFilePath }}
               </span>
             </div>
           </template>
+          <!-- 数传数据信息 -->
+          <div class="table-row">
+            <span class="row-label">文件大小</span>
+            <span
+              class="row-value"
+              :class="{ primary: task.datFileSize, empty: !task.datFileSize }"
+            >
+              {{
+                task.datFileSize
+                  ? formatFileSize(task.datFileSize / 1024 / 1024)
+                  : '暂无'
+              }}
+            </span>
+            <span class="row-label">预计文件大小</span>
+            <span
+              class="row-value"
+              :class="{ empty: getScheduledFileSize(task) === '未知' }"
+            >
+              {{ getScheduledFileSize(task) }}
+            </span>
+            <span class="row-label">接收率</span>
+            <span
+              class="row-value"
+              :class="{
+                primary: getAcceptanceRate(task) !== '暂无',
+                empty: getAcceptanceRate(task) === '暂无',
+              }"
+            >
+              {{ getAcceptanceRate(task) }}
+            </span>
+            <span class="row-label">处理情况</span>
+            <span class="row-value">
+              <el-tag
+                :type="getParseFlagType(task.datFileParseFlag)"
+                size="small"
+              >
+                {{ getParseFlagText(task.datFileParseFlag) }}
+              </el-tag>
+            </span>
+          </div>
+          <div class="table-row">
+            <span class="row-label">数据质量</span>
+            <span
+              class="row-value"
+              :class="{ empty: task.datFileQuality === undefined }"
+            >
+              {{
+                task.datFileQuality !== undefined ? task.datFileQuality : '暂无'
+              }}
+            </span>
+            <span class="row-label">接收站</span>
+            <span class="row-value" :class="{ empty: !task.receiveStation }">
+              {{ task.receiveStation || '暂无' }}
+            </span>
+            <span class="row-label">帧起始地址</span>
+            <span
+              class="row-value"
+              :class="{ empty: !task.datFileFrameStartAddress }"
+            >
+              {{ task.datFileFrameStartAddress || '暂无' }}
+            </span>
+            <span class="row-label">帧结束地址</span>
+            <span
+              class="row-value"
+              :class="{ empty: !task.datFileFrameEndAddress }"
+            >
+              {{ task.datFileFrameEndAddress || '暂无' }}
+            </span>
+          </div>
+          <div class="table-row">
+            <span class="row-label">总帧数量</span>
+            <span
+              class="row-value"
+              :class="{ empty: !task.datFileQualityDetail }"
+            >
+              {{
+                task.datFileQualityDetail
+                  ? JSON.parse(task.datFileQualityDetail).totalCount
+                  : '暂无'
+              }}
+            </span>
+            <span class="row-label">正确帧数量</span>
+            <span
+              class="row-value"
+              :class="{
+                success: task.datFileQualityDetail,
+                empty: !task.datFileQualityDetail,
+              }"
+            >
+              {{
+                task.datFileQualityDetail
+                  ? JSON.parse(task.datFileQualityDetail).rightCount
+                  : '暂无'
+              }}
+            </span>
+            <span class="row-label">错误帧数量</span>
+            <span
+              class="row-value"
+              :class="{
+                error: task.datFileQualityDetail,
+                empty: !task.datFileQualityDetail,
+              }"
+            >
+              {{
+                task.datFileQualityDetail
+                  ? JSON.parse(task.datFileQualityDetail).errorCount
+                  : '暂无'
+              }}
+            </span>
+            <span class="row-label">正确率</span>
+            <span
+              class="row-value"
+              :class="{
+                primary:
+                  task.datFileQualityDetail &&
+                  getDatFileQualityDetail(task.datFileQualityDetail) !== '暂无',
+                success:
+                  task.datFileQualityDetail &&
+                  getDatFileQualityDetail(task.datFileQualityDetail) !== '暂无',
+                empty:
+                  !task.datFileQualityDetail ||
+                  getDatFileQualityDetail(task.datFileQualityDetail) === '暂无',
+              }"
+            >
+              {{
+                task.datFileQualityDetail
+                  ? getDatFileQualityDetail(task.datFileQualityDetail)
+                  : '暂无'
+              }}
+            </span>
+          </div>
+        </div>
 
-          <!-- 地面站信息 -->
-          <template v-if="task.station">
-            <div class="table-row section-divider">
+        <!-- 图表区域 -->
+        <div
+          v-if="visible && task.datFileQualityDetail"
+          class="chart-container"
+        >
+          <QualityChart
+            class="quality-chart"
+            :right-count="
+              Number(JSON.parse(task.datFileQualityDetail).rightCount)
+            "
+            :error-count="
+              Number(JSON.parse(task.datFileQualityDetail).errorCount)
+            "
+          />
+        </div>
+      </div>
+
+      <!-- 地面站详情 -->
+      <template v-if="task.station">
+        <div class="info-container">
+          <div class="info-table">
+            <div class="section-title">地面站详情</div>
+            <div class="table-row">
               <span class="row-label">地面站名称</span>
               <span class="row-value">{{ task.station.name }}</span>
               <span class="row-label">运营商</span>
               <span class="row-value">
-                <el-tag type="info" size="small">{{ task.provider?.name || '暂无' }}</el-tag>
+                <el-tag type="info" size="small">
+                  {{ task.provider?.name || '暂无' }}
+                </el-tag>
               </span>
-            </div>
-            <div class="table-row">
               <span class="row-label">负责人</span>
               <span class="row-value" :class="{ empty: !task.station.manager }">
                 {{ task.station.manager || '暂无' }}
               </span>
               <span class="row-label">负责人电话</span>
-              <span class="row-value" :class="{ empty: !task.station.managerMobile }">
+              <span
+                class="row-value"
+                :class="{ empty: !task.station.managerMobile }"
+              >
                 {{ task.station.managerMobile || '暂无' }}
               </span>
             </div>
@@ -114,137 +293,73 @@
               <span class="row-value">{{ task.station.longitude }}°</span>
               <span class="row-label">纬度</span>
               <span class="row-value">{{ task.station.latitude }}°</span>
-            </div>
-            <div class="table-row">
               <span class="row-label">高程</span>
               <span class="row-value">{{ task.station.altitude }}m</span>
               <span class="row-label">天线口径</span>
               <span class="row-value">{{ task.station.antennaAperture }}°</span>
             </div>
-          </template>
+          </div>
+        </div>
+      </template>
 
-          <!-- 测控圈次信息 -->
-          <template v-if="task.telemetryPlan">
-            <div class="table-row section-divider">
+      <!-- 测控圈次详情 -->
+      <template v-if="task.telemetryPlan">
+        <div class="info-container">
+          <div class="info-table">
+            <div class="section-title">测控圈次详情</div>
+            <div class="table-row">
               <span class="row-label">圈次代号</span>
-              <span class="row-value" :class="{ primary: task.telemetryPlan.code, empty: !task.telemetryPlan.code }">
+              <span
+                class="row-value"
+                :class="{
+                  primary: task.telemetryPlan.code,
+                  empty: !task.telemetryPlan.code,
+                }"
+              >
                 {{ task.telemetryPlan.code || '暂无' }}
               </span>
               <span class="row-label">最高仰角</span>
-              <span class="row-value">{{ task.telemetryPlan.maxElevation }}°</span>
-            </div>
-            <div class="table-row">
+              <span class="row-value" v-if="task.telemetryPlan.maxElevation">
+                {{ task.telemetryPlan.maxElevation }}°
+              </span>
+              <span class="row-value" v-else>暂无</span>
               <span class="row-label">最低仰角</span>
-              <span class="row-value">{{ task.telemetryPlan.minElevation }}°</span>
+              <span class="row-value" v-if="task.telemetryPlan.minElevation">
+                {{ task.telemetryPlan.minElevation }}°
+              </span>
+              <span class="row-value" v-else>暂无</span>
               <span class="row-label">值班人员</span>
-              <span class="row-value">{{ task.telemetryPlan.caretakerUserName || '未设定' }}</span>
+              <span class="row-value">
+                {{ task.telemetryPlan.caretakerUserName || '未设定' }}
+              </span>
             </div>
             <div class="table-row">
               <span class="row-label">预计开始时间</span>
-              <span class="row-value">{{ task.telemetryPlan.scheduledStartTime }}</span>
+              <span class="row-value">
+                {{ task.telemetryPlan.scheduledStartTime }}
+              </span>
               <span class="row-label">预计结束时间</span>
-              <span class="row-value">{{ task.telemetryPlan.scheduledEndTime }}</span>
-            </div>
-            <div class="table-row">
+              <span class="row-value">
+                {{ task.telemetryPlan.scheduledEndTime }}
+              </span>
               <span class="row-label">实际开始时间</span>
-              <span class="row-value" :class="{ empty: !task.telemetryPlan.actualStartTime }">
+              <span
+                class="row-value"
+                :class="{ empty: !task.telemetryPlan.actualStartTime }"
+              >
                 {{ task.telemetryPlan.actualStartTime || '无' }}
               </span>
               <span class="row-label">实际结束时间</span>
-              <span class="row-value" :class="{ empty: !task.telemetryPlan.actualEndTime }">
+              <span
+                class="row-value"
+                :class="{ empty: !task.telemetryPlan.actualEndTime }"
+              >
                 {{ task.telemetryPlan.actualEndTime || '无' }}
               </span>
             </div>
-          </template>
-
-          <!-- 数传数据信息 -->
-          <div class="table-row section-divider">
-            <span class="row-label">文件大小</span>
-            <span class="row-value" :class="{ primary: task.datFileSize, empty: !task.datFileSize }">
-              {{ task.datFileSize ? (task.datFileSize / 1024 / 1024).toFixed(2) + 'MB' : '暂无' }}
-            </span>
-            <span class="row-label">预计文件大小</span>
-            <span class="row-value" :class="{ empty: getScheduledFileSize(task) === '未知' }">
-              {{ getScheduledFileSize(task) }}
-            </span>
-          </div>
-          <div class="table-row">
-            <span class="row-label">接收率</span>
-            <span class="row-value" :class="{ primary: getAcceptanceRate(task) !== '暂无', empty: getAcceptanceRate(task) === '暂无' }">
-              {{ getAcceptanceRate(task) }}
-            </span>
-            <span class="row-label">处理情况</span>
-            <span class="row-value">
-              <el-tag :type="getParseFlagType(task.datFileParseFlag)" size="small">
-                {{ getParseFlagText(task.datFileParseFlag) }}
-              </el-tag>
-            </span>
-          </div>
-          <div class="table-row">
-            <span class="row-label">数据质量</span>
-            <span class="row-value" :class="{ empty: task.datFileQuality === undefined }">
-              {{ task.datFileQuality !== undefined ? task.datFileQuality : '暂无' }}
-            </span>
-            <span class="row-label">接收站</span>
-            <span class="row-value" :class="{ empty: !task.receiveStation }">
-              {{ task.receiveStation || '暂无' }}
-            </span>
-          </div>
-          <div class="table-row">
-            <span class="row-label">帧起始地址</span>
-            <span class="row-value" :class="{ empty: !task.datFileFrameStartAddress }">
-              {{ task.datFileFrameStartAddress || '暂无' }}
-            </span>
-            <span class="row-label">帧结束地址</span>
-            <span class="row-value" :class="{ empty: !task.datFileFrameEndAddress }">
-              {{ task.datFileFrameEndAddress || '暂无' }}
-            </span>
-          </div>
-          <div class="table-row">
-            <span class="row-label">总帧数量</span>
-            <span class="row-value" :class="{ empty: !task.datFileQualityDetail }">
-              {{ task.datFileQualityDetail ? JSON.parse(task.datFileQualityDetail).totalCount : '暂无' }}
-            </span>
-            <span class="row-label">正确帧数量</span>
-            <span class="row-value" :class="{ success: task.datFileQualityDetail, empty: !task.datFileQualityDetail }">
-              {{ task.datFileQualityDetail ? JSON.parse(task.datFileQualityDetail).rightCount : '暂无' }}
-            </span>
-          </div>
-          <div class="table-row">
-            <span class="row-label">错误帧数量</span>
-            <span class="row-value" :class="{ error: task.datFileQualityDetail, empty: !task.datFileQualityDetail }">
-              {{ task.datFileQualityDetail ? JSON.parse(task.datFileQualityDetail).errorCount : '暂无' }}
-            </span>
-            <span class="row-label">正确率</span>
-            <span class="row-value" :class="{ primary: task.datFileQualityDetail && getDatFileQualityDetail(task.datFileQualityDetail) !== '暂无', success: task.datFileQualityDetail && getDatFileQualityDetail(task.datFileQualityDetail) !== '暂无', empty: !task.datFileQualityDetail || getDatFileQualityDetail(task.datFileQualityDetail) === '暂无' }">
-              {{ task.datFileQualityDetail ? getDatFileQualityDetail(task.datFileQualityDetail) : '暂无' }}
-            </span>
           </div>
         </div>
-
-        <!-- 图表区域 -->
-        <div v-if="visible && task.datFileQualityDetail" class="chart-container">
-          <QualityChart
-            class="quality-chart"
-            :right-count="Number(JSON.parse(task.datFileQualityDetail).rightCount)"
-            :error-count="Number(JSON.parse(task.datFileQualityDetail).errorCount)"
-          />
-        </div>
-      </div>
-
-      <!-- 文件路径信息 -->
-      <div v-if="task.datFilePath" class="file-info">
-        <div class="file-item">
-          <span class="file-label">文件名</span>
-          <span class="file-value file-name">
-            {{ task.datFilePath.substr(task.datFilePath.lastIndexOf('/') + 1) }}
-          </span>
-        </div>
-        <div class="file-item">
-          <span class="file-label">数传文件路径</span>
-          <span class="file-value file-path">{{ task.datFilePath }}</span>
-        </div>
-      </div>
+      </template>
 
       <!-- 任务描述和值班日志 -->
       <div v-if="task.description || task.dutyLog" class="text-info">
@@ -286,7 +401,7 @@
       </div>
 
       <!-- 虚拟信道质量图表 -->
-      <div v-if="virtualChannelQuality" class="channel-section">
+      <!-- <div v-if="virtualChannelQuality" class="channel-section">
         <div class="section-title">虚拟信道质量分析</div>
         <div
           v-for="fileName in Object.keys(virtualChannelQuality)"
@@ -305,7 +420,7 @@
             />
           </div>
         </div>
-      </div>
+      </div> -->
     </div>
   </Dialog>
 </template>
@@ -327,13 +442,32 @@ const virtualChannelQuality = ref<any>(null)
 const second = ref(0) // 校正秒值
 
 /**
+ * 格式化文件大小（自动选择单位：MB、GB、TB）
+ */
+const formatFileSize = (sizeInMB: number) => {
+  // 转换为 TB
+  if (sizeInMB >= 1024 * 1024) {
+    const sizeInTB = sizeInMB / (1024 * 1024)
+    return `${sizeInTB.toFixed(3)}TB`
+  }
+
+  // 转换为 GB
+  if (sizeInMB >= 1024) {
+    const sizeInGB = sizeInMB / 1024
+    return `${sizeInGB.toFixed(2)}GB`
+  }
+
+  // 保持 MB
+  return `${sizeInMB.toFixed(2)}MB`
+}
+
+/**
  * 计算预计文件大小
  */
 const getScheduledFileSize = (task: any) => {
   if (task.scheduledDuration && task.codeRate) {
-    return (
-      (task.scheduledDuration * task.codeRate * 0.125).toLocaleString() + 'MB'
-    )
+    const sizeInMB = task.scheduledDuration * task.codeRate * 0.125
+    return formatFileSize(sizeInMB)
   }
   return '未知'
 }
@@ -449,8 +583,10 @@ defineExpose({
 .detail-content {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px;
   max-width: 100%;
+  max-height: 80vh;
+  overflow-y: auto;
 }
 
 /* 信息容器 - 主表格和图表并排 */
@@ -459,6 +595,7 @@ defineExpose({
   grid-template-columns: 1fr auto;
   gap: 16px;
   align-items: start;
+  margin-bottom: 0;
 
   @media (max-width: 1400px) {
     grid-template-columns: 1fr;
@@ -472,12 +609,34 @@ defineExpose({
   border: 1px solid var(--border-dark);
   border-radius: 4px;
   overflow: hidden;
-  background: var(--fill-base);
+  background: var(--bg-page);
+}
+
+/* 分组标题 */
+.section-title {
+  padding: 7px 8px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+  background: var(--fill-dark);
+  border-bottom: 1px solid var(--border-dark);
+  margin: 0;
+  position: relative;
+
+  &::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    background: var(--bg-page);
+  }
 }
 
 .table-row {
   display: grid;
-  grid-template-columns: 120px 1fr 120px 1fr;
+  grid-template-columns: 100px 1fr 100px 1fr 100px 1fr 100px 1fr;
   min-height: 38px;
   border-bottom: 1px solid var(--border-dark);
   align-items: center;
@@ -491,24 +650,32 @@ defineExpose({
     background: var(--fill-light);
   }
 
-  &.section-divider {
-    border-top: 2px solid var(--border-dark);
-    margin-top: 2px;
+  &.file-path-row {
+    grid-template-columns: 100px 1fr;
+
+    .row-value {
+      grid-column: 2;
+    }
   }
 
   .row-label {
-    padding: 10px 14px;
+    padding: 10px 10px;
     font-size: 13px;
     color: var(--text-regular);
     font-weight: 500;
-    background: var(--fill-light);
+    background: var(--fill-dark);
     border-right: 1px solid var(--border-dark);
     text-align: right;
     white-space: nowrap;
+
+    &:empty {
+      background: transparent;
+      border-right: none;
+    }
   }
 
   .row-value {
-    padding: 10px 14px;
+    padding: 10px 10px;
     font-size: 13px;
     color: var(--text-primary);
     word-break: break-all;
@@ -516,6 +683,11 @@ defineExpose({
     border-right: 1px solid var(--border-dark);
 
     &:last-child {
+      border-right: none;
+    }
+
+    &:empty {
+      background: transparent;
       border-right: none;
     }
 
@@ -537,6 +709,19 @@ defineExpose({
     &.empty {
       color: var(--text-placeholder);
       font-style: italic;
+    }
+
+    &.file-name {
+      font-weight: 500;
+      color: var(--el-color-primary);
+      font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+    }
+
+    &.file-path {
+      font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+      font-size: 12px;
+      color: var(--text-regular);
+      word-break: break-all;
     }
   }
 }

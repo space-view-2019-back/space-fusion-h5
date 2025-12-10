@@ -15,15 +15,15 @@
     >
       <vxe-column type="seq" title="序号" width="50" />
 
-      <vxe-column field="code" title="任务代号" width="140" />
+      <vxe-column field="code" title="任务代号" width="130" />
 
-      <vxe-column title="所属卫星" min-width="105">
+      <vxe-column title="所属卫星" width="100">
         <template #default="{ row }">
-          {{ row.satellite?.cnName || '-' }}
+          {{ row.satelliteName || '-' }}
         </template>
       </vxe-column>
 
-      <vxe-column title="任务圈号" width="80">
+      <vxe-column title="任务圈号" width="70">
         <template #default="{ row }">
           <span v-if="!row.periodNum" style="color: grey">-</span>
           <span v-else>{{ row.periodNum }}</span>
@@ -41,18 +41,18 @@
       <vxe-column
         field="scheduledStartTime"
         title="计划开始时间"
-        min-width="130"
+        width="140"
       ></vxe-column>
 
       <vxe-column
         field="scheduledEndTime"
         title="计划结束时间"
-        min-width="130"
+        width="140"
       ></vxe-column>
 
-      <vxe-column field="scheduledDuration" title="计划时长(秒)" width="110" />
+      <vxe-column field="scheduledDuration" title="计划时长(秒)" width="100" />
 
-      <vxe-column title="计划上注圈次" min-width="130">
+      <vxe-column title="计划上注圈次" width="130">
         <template #default="{ row }">
           <el-link v-if="row.telemetryPlan" type="primary">
             {{ row.telemetryPlan.code }}
@@ -77,7 +77,7 @@
         </template>
       </vxe-column>
 
-      <vxe-column title="指令上注状态" width="110">
+      <vxe-column title="上注状态" width="80">
         <template #default="{ row }">
           <el-tag :type="getInstructionSendFlagType(row.instructionSendFlag)">
             {{ getInstructionSendFlagText(row.instructionSendFlag) }}
@@ -85,7 +85,7 @@
         </template>
       </vxe-column>
 
-      <vxe-column title="数传解析状态" width="110">
+      <vxe-column title="解析状态" width="80">
         <template #default="{ row }">
           <span v-if="row.datFileParseFlag === 0" style="color: darkred">
             未处理
@@ -112,15 +112,19 @@
         </template>
       </vxe-column>
 
-      <vxe-column field="description" title="描述" min-width="180" />
+      <vxe-column field="description" title="描述" min-width="170" />
+      <vxe-column field="dutyLog" title="值班日志" min-width="170" />
 
-      <vxe-column title="操作" width="150" fixed="right" align="center">
+      <vxe-column title="操作" width="220" fixed="right" align="center">
         <template #default="{ row }">
           <div class="flex items-center justify-center">
             <Button type="primary" link @click="showDetailDialog(row)">
               任务详情
             </Button>
-            <Button type="primary" link @click="emit('edit', row)">编辑</Button>
+            <Button type="primary" link @click="emit('edit', row)">管理</Button>
+            <Button type="primary" link @click="showLogDialog(row)">
+              日志
+            </Button>
             <Button type="danger" link @click="emit('delete', row)">
               删除
             </Button>
@@ -130,6 +134,11 @@
     </vxe-table>
   </div>
   <DataTransmissionTaskDetailDialog ref="detailDialog" />
+  <LogDetailDialog
+    ref="logDetailDialog"
+    @success="handleSuccess"
+    type="dataTransmissionTask"
+  />
 </template>
 
 <script setup lang="ts">
@@ -141,45 +150,16 @@ import { ref } from 'vue'
 import { Button, Tag } from '@monorepo/ui'
 
 import DataTransmissionTaskDetailDialog from './DataTransmissionTaskDetailDialog.vue'
+import LogDetailDialog from './LogDetailDialog.vue'
 
 defineProps<{
   tableData: any[]
   loading: boolean
 }>()
 
-const emit = defineEmits(['detail', 'edit', 'delete'])
+const emit = defineEmits(['detail', 'edit', 'delete', 'refresh'])
 
 const appStore = useAppStore()
-
-const getStatusType = (status: number) => {
-  switch (status) {
-    case 0:
-      return 'info'
-    case 1:
-      return 'warning'
-    case 2:
-      return 'success'
-    case 3:
-      return 'danger'
-    default:
-      return 'info'
-  }
-}
-
-const getStatusText = (status: number) => {
-  switch (status) {
-    case 0:
-      return '未开始'
-    case 1:
-      return '执行中'
-    case 2:
-      return '已完成'
-    case 3:
-      return '已取消'
-    default:
-      return '未知'
-  }
-}
 
 const getInstructionSendFlagType = (flag: number) => {
   switch (flag) {
@@ -249,6 +229,15 @@ const getAcceptanceRate = (task: any) => {
 const tableContainer = ref<HTMLElement | null>(null)
 
 const { height } = useElementSize(tableContainer)
+
+const logDetailDialog = ref<any>(null)
+const showLogDialog = (row: any) => {
+  logDetailDialog.value.showDialog(row)
+}
+
+const handleSuccess = () => {
+  emit('refresh')
+}
 
 const detailDialog = ref<any>(null)
 const showDetailDialog = (row: any) => {

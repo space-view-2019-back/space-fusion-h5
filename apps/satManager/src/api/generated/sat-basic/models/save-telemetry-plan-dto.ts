@@ -22,8 +22,8 @@ export interface SaveTelemetryPlanDto {
     'satelliteId': string;
     'receiveStationId': string;
     'sendStationId': string;
-    'maxElevation': string;
-    'minElevation': string;
+    'maxElevation'?: string;
+    'minElevation'?: string;
     'scheduledStartTime': string;
     'scheduledEndTime': string;
     'detailList'?: Array<TaskPlanDetailVO>;

@@ -180,8 +180,8 @@
       <div :class="fromClass" v-if="selectedPlan">
         <CustomFormItem
           label="指令模板"
-          prop="instructionTemplateId"
-          v-model="formData.instructionTemplateId"
+          prop="templateId"
+          v-model="formData.templateId"
           form-type="select"
           showType="dialog"
           :selectProps="{ label: 'name', value: 'id' }"
@@ -193,11 +193,8 @@
         />
       </div>
 
-      <div v-if="formData.instructionTemplateId" class="w-full">
-        <TemplateDisplay
-          ref="templateDisplayRef"
-          :template-detail="selectedPlan.templateDetail"
-        />
+      <div v-if="formData.templateId" class="w-full">
+        <TemplateDisplay ref="templateDisplayRef" />
       </div>
     </div>
   </Form>
@@ -284,7 +281,7 @@ const formData = reactive({
   isNeedTelemetryPlan: false,
   telemetryPlanId: '',
   isNeedInstruction: false,
-  instructionTemplateId: '',
+  templateId: '',
 })
 
 const fromClass = computed(() => {
@@ -306,10 +303,40 @@ const rules = {
   scheduledEndTime: [
     { required: true, message: '请选择预计结束时间', trigger: 'change' },
   ],
-  rollAngle: [{ required: true, message: '请输入侧摆角', trigger: 'blur' }],
-  pitchAngle: [{ required: true, message: '请输入俯仰', trigger: 'blur' }],
-  headingAngle: [{ required: true, message: '请输入偏航', trigger: 'blur' }],
   description: [{ required: true, message: '请输入任务描述', trigger: 'blur' }],
+}
+
+const setTemplateDetail = async () => {
+  if (!instructionTemplateList.value.length) {
+    return setTimeout(() => {
+      setTemplateDetail()
+    }, 300)
+  }
+
+  const templateDetail = instructionTemplateList.value.find(
+    (item) => item.id === formData.templateId
+  )
+
+  console.log(templateDetail, 'templateDetail------------')
+
+  if (templateDetail) {
+    instructionGeneratorStore.setTemplateDetail(templateDetail)
+  }
+}
+
+const templateDisplayRef = ref()
+const setUserOptions = (instructionConfig: any) => {
+  if (!templateDisplayRef.value)
+    return setTimeout(() => {
+      setUserOptions(instructionConfig)
+    }, 300)
+
+  // @ts-ignore
+  if (!instructionConfig) return
+  templateDisplayRef.value.initUserOptions(
+    // @ts-ignore
+    JSON.parse(instructionConfig as string)
+  )
 }
 
 // 监听props.data变化，初始化表单数据
@@ -322,59 +349,79 @@ watch(
           ;(formData as any)[key] = newVal[key as keyof typeof newVal]
         }
       })
+
+      if (newVal.type) {
+        formData.type = newVal.type.split(',')
+      }
+
+      if (newVal.telemetryPlanId) {
+        selectedPlan.value = newVal.telemetryPlan
+        setTemplateDetail()
+        setUserOptions(newVal.templateConfig)
+      }
     }
   },
   { immediate: true, deep: true }
 )
 
-const templateDisplayRef = ref()
 const planSelectDialogRef = ref()
 
-const handleSubmit = async () => {
+const handleSubmit = async (callback: () => void) => {
   if (!formRef.value) return
 
   try {
-    await formRef.value.validate()
-
-    let res
-    if (props.showType === 'add') {
-      const submitData: ImagingTaskEditVO = {
-        imagingTask: {
-          ...formData,
-          rollAngle: Number(formData.rollAngle),
-          pitchAngle: Number(formData.pitchAngle),
-          headingAngle: Number(formData.headingAngle),
-          type: formData.type.join(',') as any,
-        },
-      }
-
-      if (instructionGeneratorStore.templateDetail) {
-        const isGenerate = await templateDisplayRef.value?.generate(false)
-        if (!isGenerate) {
-          return
+    formRef.value.validate(async (valid: boolean) => {
+      if (valid) {
+        const submitData: ImagingTaskEditVO = {
+          imagingTask: {
+            ...formData,
+            rollAngle: Number(formData.rollAngle),
+            pitchAngle: Number(formData.pitchAngle),
+            headingAngle: Number(formData.headingAngle),
+            type: Array.isArray(formData.type)
+              ? (formData.type.join(',') as any)
+              : (formData.type as any),
+            telemetryPlanId: selectedPlan.value?.id,
+          },
         }
 
-        submitData.instructionTemplate =
-          instructionGeneratorStore.templateDetail
+        if (instructionGeneratorStore.templateDetail) {
+          const isGenerate = await templateDisplayRef.value?.generate(false)
+          if (!isGenerate) {
+            return
+          }
 
-        submitData.templateOptions = templateDisplayRef.value?.userOptions
+          submitData.instructionTemplate =
+            instructionGeneratorStore.templateDetail
 
-        submitData.isNeedInstruction = true
+          submitData.templateOptions = templateDisplayRef.value?.userOptions
+
+          submitData.isNeedInstruction = true
+        }
+
+        let res
+        if (props.showType === 'add') {
+          res = await imagingTaskApi.imagingTaskControllerSaveBatch([
+            submitData,
+          ])
+        } else {
+          res = await imagingTaskApi.imagingTaskControllerUpdate({
+            ...submitData,
+          })
+        }
+
+        if (res?.data?.status) {
+          ElMessage.success(props.showType === 'add' ? '创建成功' : '更新成功')
+          emit('success')
+        } else {
+          ElMessage.error(res?.data?.msg || '操作失败')
+        }
       }
-
-      res = await imagingTaskApi.imagingTaskControllerSaveBatch([submitData])
-    } else {
-      // res = await imagingTaskApi.imagingTaskControllerUpdate([submitData])
-    }
-
-    if (res?.data?.status) {
-      ElMessage.success(props.showType === 'add' ? '创建成功' : '更新成功')
-      emit('success')
-    } else {
-      ElMessage.error(res?.data?.msg || '操作失败')
-    }
+    })
   } catch (error) {
     console.error('表单验证失败', error)
+  } finally {
+    callback()
   }
 }
 

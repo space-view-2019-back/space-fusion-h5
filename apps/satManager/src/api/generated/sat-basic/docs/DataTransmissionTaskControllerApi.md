@@ -10,6 +10,7 @@ All URIs are relative to *http://10.67.206.150:32101/sat-basic*
 |[**dataTransmissionTaskControllerListPaging**](#datatransmissiontaskcontrollerlistpaging) | **POST** /dataTransmissionTask/listPaging | |
 |[**dataTransmissionTaskControllerSaveBatch**](#datatransmissiontaskcontrollersavebatch) | **POST** /dataTransmissionTask/saveBatch | 批量保存数传任务|
 |[**dataTransmissionTaskControllerUpdate**](#datatransmissiontaskcontrollerupdate) | **POST** /dataTransmissionTask/update | 更新数传任务|
+|[**dataTransmissionTaskControllerUpdateDutyLog**](#datatransmissiontaskcontrollerupdatedutylog) | **POST** /dataTransmissionTask/updateDutyLog | 更新数传值班日志|
 
 # **dataTransmissionTaskControllerDelete**
 > CommonResponseObject dataTransmissionTaskControllerDelete()
@@ -298,6 +299,58 @@ const { status, data } = await apiInstance.dataTransmissionTaskControllerUpdate(
 ### Return type
 
 **CommonResponseString**
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: */*
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+|**200** | OK |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **dataTransmissionTaskControllerUpdateDutyLog**
+> CommonResponseBoolean dataTransmissionTaskControllerUpdateDutyLog(updateTelemetryDutyLogDto)
+
+更新指定传值的值班日志
+
+### Example
+
+```typescript
+import {
+    DataTransmissionTaskControllerApi,
+    Configuration,
+    UpdateTelemetryDutyLogDto
+} from './api';
+
+const configuration = new Configuration();
+const apiInstance = new DataTransmissionTaskControllerApi(configuration);
+
+let updateTelemetryDutyLogDto: UpdateTelemetryDutyLogDto; //
+
+const { status, data } = await apiInstance.dataTransmissionTaskControllerUpdateDutyLog(
+    updateTelemetryDutyLogDto
+);
+```
+
+### Parameters
+
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **updateTelemetryDutyLogDto** | **UpdateTelemetryDutyLogDto**|  | |
+
+
+### Return type
+
+**CommonResponseBoolean**
 
 ### Authorization
 

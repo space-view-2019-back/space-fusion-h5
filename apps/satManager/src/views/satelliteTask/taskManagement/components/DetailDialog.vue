@@ -241,8 +241,18 @@
                 size="small"
                 @click="instructionPickerVisible = true"
                 class="add-button"
+                v-if="!plan.actualEndTime && !plan.actualStartTime"
               >
                 新增圈次指令
+              </Button>
+              <Button size="small" disabled v-else>
+                {{
+                  plan.actualEndTime
+                    ? '圈次（已结束）'
+                    : plan.actualStartTime
+                      ? '圈次（已开始）'
+                      : ''
+                }}
               </Button>
             </div>
             <PlanInstructionTable

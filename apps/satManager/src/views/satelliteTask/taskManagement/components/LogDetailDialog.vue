@@ -9,7 +9,7 @@
   >
     <div class="dialog-content">
       <el-form label-position="right" label-width="120px" class="log-form">
-        <el-form-item label="分系统异常" required>
+        <el-form-item label="分系统异常" v-if="type === 'telemetryPlan'">
           <div class="error-log-container border">
             <div
               class="error-log-item"
@@ -65,7 +65,7 @@
           </div>
         </el-form-item>
 
-        <el-form-item label="值班日志" required>
+        <el-form-item label="值班日志">
           <Input
             class="duty-log-textarea"
             type="textarea"
@@ -86,7 +86,10 @@
 
 <script setup lang="ts">
 // import {} from '@staMa'
-import { telemetryPlanApi } from '@satManager/utils/generatedRequest'
+import {
+  dataTransmissionTaskApi,
+  telemetryPlanApi,
+} from '@satManager/utils/generatedRequest'
 
 import { ref, watch } from 'vue'
 
@@ -95,6 +98,10 @@ import { ElMessage } from 'element-plus'
 import { Button, Dialog, Input, Select, SelectOption } from '@monorepo/ui'
 
 import { getUUID } from '@/utils/globalFunction'
+
+const props = defineProps<{
+  type: 'telemetryPlan' | 'dataTransmissionTask'
+}>()
 
 interface SystemLogItem {
   type: string | null
@@ -231,12 +238,26 @@ const handleConfirm = async () => {
     return
   }
 
-  const res = await telemetryPlanApi.telemetryPlanControllerUpdateDutyLog({
-    id: plan.value.id,
-    dutyLog: dutyLog.value,
-    satelliteId: plan.value.satelliteId,
-    errorLog,
-  })
+  let res
+
+  if (props.type === 'telemetryPlan') {
+    res = await telemetryPlanApi.telemetryPlanControllerUpdateDutyLog({
+      id: plan.value.id,
+      dutyLog: dutyLog.value,
+      satelliteId: plan.value.satelliteId,
+      errorLog,
+    })
+  } else if (props.type === 'dataTransmissionTask') {
+    res =
+      await dataTransmissionTaskApi.dataTransmissionTaskControllerUpdateDutyLog(
+        {
+          id: plan.value.id,
+          dutyLog: dutyLog.value,
+          satelliteId: plan.value.satelliteId,
+          errorLog,
+        }
+      )
+  }
 
   if (res?.data?.status) {
     ElMessage.success('更新成功')
