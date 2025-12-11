@@ -51,6 +51,10 @@ service.interceptors.response.use(
       return response
     }
 
+    if (response.request?.responseType === 'blob') {
+      return response
+    }
+
     const { code, msg } = response.data
     if (code === 404) {
       ElMessage.error('资源不存在')

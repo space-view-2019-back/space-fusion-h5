@@ -187,3 +187,9 @@ div:focus {
     transform: translate(-50%, -50%) rotate(360deg);
   }
 }
+
+
+  /* 将vxe-tooltip的z-index提高到最高 */
+.vxe-tooltip--wrapper {
+  z-index: 99999 !important;
+}

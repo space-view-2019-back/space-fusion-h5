@@ -8,6 +8,7 @@ import ConfirmationService from 'primevue/confirmationservice'
 import 'virtual:svg-icons-register'
 import VueTippy from 'vue-tippy'
 import { VxeTooltip, VxeUI } from 'vxe-pc-ui'
+import 'vxe-pc-ui/es/style.css'
 import VxeTable from 'vxe-table'
 import 'vxe-table/lib/style.css'
 

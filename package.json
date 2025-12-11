@@ -15,6 +15,7 @@
   "devDependencies": {
     "@commitlint/cli": "^18.6.1",
     "@commitlint/config-conventional": "17.6.7",
+    "@openapitools/openapi-generator-cli": "^2.25.2",
     "@tailwindcss/vite": "^4.0.12",
     "@trivago/prettier-plugin-sort-imports": "^5.2.2",
     "@types/leaflet": "^1.9.16",
@@ -129,7 +130,7 @@
     "vue-waterfall-plugin-next": "^2.6.5",
     "vue3-pdf-app": "^1.0.3",
     "vxe-pc-ui": "^4.3.80",
-    "vxe-table": "~4.6.21",
+    "vxe-table": "~4.8.1",
     "vxe-table-plugin-export-xlsx": "4.0.1",
     "xe-utils": "^3.7.8"
   },

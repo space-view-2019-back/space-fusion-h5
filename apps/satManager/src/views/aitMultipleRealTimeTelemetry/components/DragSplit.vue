@@ -16,6 +16,7 @@
           clearable
           filterable
           collapse-tags
+          :show-all-levels="false"
           :max-collapse-tags="5"
           style="width: 100% !important"
           tag-type="primary"
@@ -49,9 +50,9 @@
       :generateWindowConfig="generateWindowConfig"
       v-model:windowListSync="windowList"
       v-model:activeTabKeySync="activeTabKey"
-      @closeWindow="onCloseWindow"
+      @close-window="onCloseWindow"
       @resize="onResize"
-      @dragEnd="onDragend"
+      @drag-end="onDragend"
     >
       <template #Tab="win">
         <div class="text-regular text-12px">{{ win.label }}</div>
@@ -474,7 +475,7 @@ function onDragend(params: any) {
 
         &.label_active {
           color: var(--text-white) !important;
-          background: var(--el-color-primary) !important;
+          background: var(--primary-color) !important;
           .close_inner {
             color: var(--text-white) !important;
 

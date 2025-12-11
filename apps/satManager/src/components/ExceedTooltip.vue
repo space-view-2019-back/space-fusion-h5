@@ -4,17 +4,21 @@
       ref="tooltipRef"
       :visible="textVisible"
       append-to="body"
+      placement="top"
       :popper-options="{
         modifiers: [
           {
             name: 'computeStyles',
+            className: 'exceed-tooltip',
             options: {
               adaptive: false,
               enabled: false,
             },
           },
         ],
+        className: 'exceed-tooltip',
       }"
+      popperClass="exceed-tooltip"
       :virtual-ref="textRef"
       virtual-triggering
     >
@@ -85,4 +89,8 @@ onBeforeUnmount(() => {
 })
 </script>
 
-<style scoped lang="scss"></style>
+<style lang="scss">
+.exceed-tooltip {
+  z-index: 99999 !important;
+}
+</style>

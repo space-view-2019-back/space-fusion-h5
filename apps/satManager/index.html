@@ -1,58 +1,59 @@
 <!doctype html>
 <html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" href="/public/favicon.ico" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <meta name="description" content="更新日志" />
+    <meta name="keywords" content="更新日志" />
+    <title>更新日志</title>
+  </head>
 
-<head>
-  <meta charset="UTF-8" />
-  <link rel="icon" href="/public/favicon.ico" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="description" content="更新日志" />
-  <meta name="keywords" content="更新日志" />
-  <title>更新日志</title>
-</head>
+  <body>
+    <div id="app">
+      <div class="loader"></div>
+    </div>
+  </body>
 
-<body>
-  <div id="app">
-    <div class="loader"></div>
-  </div>
-</body>
+  <script type="module" src="/src/main.ts"></script>
 
-<script type="module" src="/src/main.ts"></script>
-
-<style>
-  html,
-  body,
-  #app {
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    height: 100%;
-  }
-
-  .loader {
-    --d: 22px;
-
-    width: 4px;
-    height: 4px;
-    color: #818181;
-    border-radius: 50%;
-    box-shadow:
-      calc(1 * var(--d)) calc(0 * var(--d)) 0 0,
-      calc(0.707 * var(--d)) calc(0.707 * var(--d)) 0 1px,
-      calc(0 * var(--d)) calc(1 * var(--d)) 0 2px,
-      calc(-0.707 * var(--d)) calc(0.707 * var(--d)) 0 3px,
-      calc(-1 * var(--d)) calc(0 * var(--d)) 0 4px,
-      calc(-0.707 * var(--d)) calc(-0.707 * var(--d)) 0 5px,
-      calc(0 * var(--d)) calc(-1 * var(--d)) 0 6px;
-    animation: l27 1s infinite steps(8);
-  }
-
-  @keyframes l27 {
-    100% {
-      transform: rotate(1turn);
+  <style>
+    html,
+    body,
+    #app {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
     }
-  }
-</style>
 
+    .loader {
+      --d: 22px;
+
+      width: 4px;
+      height: 4px;
+      color: #818181;
+      border-radius: 50%;
+      box-shadow:
+        calc(1 * var(--d)) calc(0 * var(--d)) 0 0,
+        calc(0.707 * var(--d)) calc(0.707 * var(--d)) 0 1px,
+        calc(0 * var(--d)) calc(1 * var(--d)) 0 2px,
+        calc(-0.707 * var(--d)) calc(0.707 * var(--d)) 0 3px,
+        calc(-1 * var(--d)) calc(0 * var(--d)) 0 4px,
+        calc(-0.707 * var(--d)) calc(-0.707 * var(--d)) 0 5px,
+        calc(0 * var(--d)) calc(-1 * var(--d)) 0 6px;
+      animation: l27 1s infinite steps(8);
+    }
+
+    @keyframes l27 {
+      100% {
+        transform: rotate(1turn);
+      }
+    }
+  </style>
 </html>

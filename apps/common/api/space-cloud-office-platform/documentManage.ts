@@ -206,3 +206,13 @@ export const handApplyCenterApi = (data: any) => {
     }
   )
 }
+
+/**
+ * 获取系统时间
+ */
+export const getSystemTimeApi = () => {
+  return axios.get<string>(
+    `/space-cloud-office-platform/meeting/getSystemTime`,
+    {}
+  )
+}

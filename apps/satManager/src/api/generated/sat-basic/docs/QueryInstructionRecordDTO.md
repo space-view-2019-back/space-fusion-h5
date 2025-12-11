@@ -1,0 +1,60 @@
+# QueryInstructionRecordDTO
+
+
+## Properties
+
+Name | Type | Description | Notes
+------------ | ------------- | ------------- | -------------
+**records** | **Array&lt;object&gt;** |  | [optional] [default to undefined]
+**total** | **string** |  | [optional] [default to undefined]
+**size** | **string** |  | [optional] [default to undefined]
+**current** | **string** |  | [optional] [default to undefined]
+**orders** | [**Array&lt;OrderItem&gt;**](OrderItem.md) |  | [optional] [default to undefined]
+**optimizeCountSql** | [**PageObject**](PageObject.md) |  | [optional] [default to undefined]
+**searchCount** | [**PageObject**](PageObject.md) |  | [optional] [default to undefined]
+**optimizeJoinOfCountSql** | **boolean** |  | [optional] [default to undefined]
+**maxLimit** | **string** |  | [optional] [default to undefined]
+**countId** | **string** |  | [optional] [default to undefined]
+**timeType** | **string** |  | [optional] [default to undefined]
+**startTime** | **string** |  | [optional] [default to undefined]
+**endTime** | **string** |  | [optional] [default to undefined]
+**insertStartTime** | **string** |  | [optional] [default to undefined]
+**insertEndTime** | **string** |  | [optional] [default to undefined]
+**satStartTime** | **string** |  | [optional] [default to undefined]
+**satEndTime** | **string** |  | [optional] [default to undefined]
+**satelliteId** | **string** |  | [default to undefined]
+**instructionIds** | **Array&lt;string&gt;** |  | [default to undefined]
+**systemInstruction** | **boolean** |  | [optional] [default to undefined]
+**pages** | **string** |  | [optional] [default to undefined]
+
+## Example
+
+```typescript
+import { QueryInstructionRecordDTO } from './api';
+
+const instance: QueryInstructionRecordDTO = {
+    records,
+    total,
+    size,
+    current,
+    orders,
+    optimizeCountSql,
+    searchCount,
+    optimizeJoinOfCountSql,
+    maxLimit,
+    countId,
+    timeType,
+    startTime,
+    endTime,
+    insertStartTime,
+    insertEndTime,
+    satStartTime,
+    satEndTime,
+    satelliteId,
+    instructionIds,
+    systemInstruction,
+    pages,
+};
+```
+
+[[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)

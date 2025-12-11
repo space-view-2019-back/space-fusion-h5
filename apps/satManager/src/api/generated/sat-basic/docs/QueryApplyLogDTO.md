@@ -1,0 +1,20 @@
+# QueryApplyLogDTO
+
+
+## Properties
+
+Name | Type | Description | Notes
+------------ | ------------- | ------------- | -------------
+**versionId** | **string** |  | [default to undefined]
+
+## Example
+
+```typescript
+import { QueryApplyLogDTO } from './api';
+
+const instance: QueryApplyLogDTO = {
+    versionId,
+};
+```
+
+[[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)

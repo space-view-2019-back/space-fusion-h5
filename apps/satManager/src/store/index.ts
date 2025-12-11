@@ -16,4 +16,6 @@ export * from './modules/dataQuery'
 export * from './modules/realTimeTelemetry'
 export * from './modules/paramQuery'
 export * from './modules/faultManagement'
+export * from './modules/instructionManagement'
+export * from './modules/taskManage'
 export { store }
