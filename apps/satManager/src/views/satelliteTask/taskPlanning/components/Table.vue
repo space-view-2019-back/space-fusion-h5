@@ -10,7 +10,13 @@
         <div class="h-[10px] w-[10px] bg-(--warning-color)"></div>
         <span>有冲突的任务</span>
       </div>
-      <Button type="primary" size="small" @click="handleAddTask">
+      <Button
+        type="primary"
+        plain
+        class="ml-auto"
+        size="small"
+        @click="handleAddTask"
+      >
         添加任务
       </Button>
     </div>
@@ -256,7 +262,8 @@ const setConflictResult = async (
 
     if (item.targetId && item.startTime && item.endTime) {
       checkConflictPlans.push({
-        key: getRandomId(), // 生成唯一key
+        // @ts-ignore
+        key: item.fakeId, // 生成唯一key
         type: type,
         satelliteId: satelliteId,
         stationId: item.targetId,
@@ -273,12 +280,11 @@ const setConflictResult = async (
     satelliteId: satelliteId,
     conflictPlanBOList: checkConflictPlans,
   })
-
   // 将冲突结果设置到每个数据项
   if (conflictResultMap) {
-    data.forEach((item, index) => {
+    data.forEach((item) => {
       // @ts-ignore
-      const conflictResult = conflictResultMap[item.key]
+      const conflictResult = conflictResultMap[item.fakeId]
       if (conflictResult) {
         // @ts-ignore
         item.conflictResult = conflictResult
@@ -391,7 +397,6 @@ const saveDataTransmissionTasks = async (tasks: any[]) => {
     taskTemp.scheduledStartTime = task.startTime
     taskTemp.scheduledEndTime = task.endTime
     taskTemp.telemetryPlanId = task.settings.telemetryPlanId
-    debugger
     delete taskTemp.id
 
     params.push({
@@ -448,7 +453,6 @@ const showConflictDetail = (conflictResult: any) => {
     dataTransmissionTasks: conflictResult.dataTransmissionTasks || [],
     imagingTasks: conflictResult.imagingTasks || [],
   }
-  console.log(conflictCheckResult.value)
   conflictDialogVisible.value = true
 }
 
@@ -491,7 +495,6 @@ const onTelemetryPlanSettingConfirmed = (fakeId: string, insList: any) => {
 // 数传设置确认后的处理
 const onDataTransmissionSettingConfirmed = (settings: any) => {
   if (!settings || !settings.taskRow) {
-    console.error('数传设置数据无效')
     ElMessage.error('数传设置数据无效')
     return
   }
@@ -502,7 +505,6 @@ const onDataTransmissionSettingConfirmed = (settings: any) => {
   )
 
   if (!task) {
-    console.error('未找到对应的任务')
     ElMessage.error('未找到对应的任务')
     return
   }
