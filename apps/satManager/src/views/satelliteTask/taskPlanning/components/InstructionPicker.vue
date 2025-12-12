@@ -4,6 +4,7 @@
       v-loading="isLoading"
       element-loading-text="拼命加载中..."
       class="tab-container"
+      :style="{ height: `${tableHeight}px` }"
       tab-position="left"
       v-model="currentInsType"
       @tab-click="onCurrentInsTypeChange"
@@ -26,7 +27,7 @@
           <vxe-table
             :data="insList"
             stripe
-            :height="instructionPickerContainerHeight - 60"
+            :height="tableHeight ? tableHeight - 60 : 600"
             show-overflow
             empty-text="暂无数据..."
             align="center"
@@ -116,6 +117,7 @@ import { getRandomId } from '@monorepo/utils'
 const props = defineProps<{
   satelliteId: string
   isShowInsContent?: boolean
+  tableHeight?: number
 }>()
 
 const emit = defineEmits<{
@@ -346,20 +348,12 @@ defineExpose({
 </script>
 
 <style lang="scss" scoped>
-.tab-container {
-  height: 100% !important;
-}
-
 .instruction-picker-container {
   height: 100% !important;
   overflow: hidden;
   display: flex;
   flex-direction: column;
   background: var(--fill-base);
-
-  :deep(.row--current) {
-    background: var(--warning-color-8) !important;
-  }
 }
 
 /* 标红被禁用的指令 */
@@ -558,7 +552,6 @@ defineExpose({
 }
 
 :deep(.el-tabs__header) {
-  height: 100%;
   min-width: 140px;
   margin-right: 0 !important;
   background: linear-gradient(

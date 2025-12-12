@@ -183,11 +183,11 @@ importers:
         specifier: ^4.3.80
         version: 4.6.33(vue@3.5.17)
       vxe-table:
-        specifier: ~4.8.1
-        version: 4.8.16(vue@3.5.17)
+        specifier: ^4.17.28
+        version: 4.17.28(vue@3.5.17)
       vxe-table-plugin-export-xlsx:
         specifier: 4.0.1
-        version: 4.0.1(vxe-table@4.8.16)
+        version: 4.0.1(vxe-table@4.17.28)
       xe-utils:
         specifier: ^3.7.8
         version: 3.7.8
@@ -4488,6 +4488,16 @@ packages:
       dom-zindex: 1.0.6
       vue: 3.5.17(typescript@5.8.3)
       xe-utils: 3.7.8
+    dev: false
+
+  /@vxe-ui/core@4.2.16(vue@3.5.17):
+    resolution: {integrity: sha512-clfS0UcW15I+vWDVv7+D7ifYb1UgG1As3lUPPyROSN01bDiAzbDEoyOg4bLlvjhySN+m4qbSb+SEV6gosbo9yA==}
+    peerDependencies:
+      vue: ^3.2.0
+    dependencies:
+      dom-zindex: 1.0.6
+      vue: 3.5.17(typescript@5.8.3)
+      xe-utils: 3.8.0
     dev: false
 
   /@webgpu/types@0.1.61:
@@ -12844,6 +12854,14 @@ packages:
       typescript: 5.8.3
     dev: false
 
+  /vxe-pc-ui@4.11.1(vue@3.5.17):
+    resolution: {integrity: sha512-5hb8F9FTBGTPOpJTrh9Y6NmDwWhzsybVQiMx8oJcsyiBZvD3k9dz6C0rbVaFyzpu8p0F4gmcXnqppHBxhvooLw==}
+    dependencies:
+      '@vxe-ui/core': 4.2.16(vue@3.5.17)
+    transitivePeerDependencies:
+      - vue
+    dev: false
+
   /vxe-pc-ui@4.6.33(vue@3.5.17):
     resolution: {integrity: sha512-0WFxo20YQWdcvLVLUIrK4ThS87zp2HszoMZagyADe7wZcax53rE7Ul/EmFdCsW3lVDy31yW5zg4bDeoonVAwcw==}
     dependencies:
@@ -12852,18 +12870,18 @@ packages:
       - vue
     dev: false
 
-  /vxe-table-plugin-export-xlsx@4.0.1(vxe-table@4.8.16):
+  /vxe-table-plugin-export-xlsx@4.0.1(vxe-table@4.17.28):
     resolution: {integrity: sha512-puUOUfptu5ciEiFqTlVni3twLICSbkl87uXOsjZzrEyXJHJS9dYu7ZTD7/DRMqyuWyU3Idg7AekfcdcslP4Y/A==}
     peerDependencies:
       vxe-table: ^4.5.0
     dependencies:
-      vxe-table: 4.8.16(vue@3.5.17)
+      vxe-table: 4.17.28(vue@3.5.17)
     dev: false
 
-  /vxe-table@4.8.16(vue@3.5.17):
-    resolution: {integrity: sha512-99GK4QZqf9kbvIWB0W9QXfygaAim6cqmdV6801LFg8xtWarjq0IhtEif0DNMhoOBZyLZaqR9QdNK3bARccKKAw==}
+  /vxe-table@4.17.28(vue@3.5.17):
+    resolution: {integrity: sha512-PmFaRZC3fvSncqMMubZLEC2cig+BJrjN4TV6xmuf/0ITz++EXVsx2B7ovm1/LSW4gBDngVQXf+HnA6p9xwdSzw==}
     dependencies:
-      vxe-pc-ui: 4.6.33(vue@3.5.17)
+      vxe-pc-ui: 4.11.1(vue@3.5.17)
     transitivePeerDependencies:
       - vue
     dev: false
@@ -13063,6 +13081,10 @@ packages:
 
   /xe-utils@3.7.8:
     resolution: {integrity: sha512-V/k6B/ASYir6yLYhp62DnM17po9u1N9mou/rn4if5WoFCsAO49JpCiVpkDpwCv4zxGfWmhWgzmz4FytWF+pDVw==}
+
+  /xe-utils@3.8.0:
+    resolution: {integrity: sha512-eziNd3IyxzUBAZByQhNuxcd9UUKN2yqR0w2zjPMtXWzzM3GFg6ztjRH76aSfxIZCco1o53TX3uJ7EY3jNpVo/A==}
+    dev: false
 
   /xlsx@0.18.5:
     resolution: {integrity: sha512-dmg3LCjBPHZnQp5/F/+nnTa+miPJxUXB6vtk42YjBBKayDNagxGEeIdWApkYPOf3Z3pm3k62Knjzp7lMeTEtFQ==}

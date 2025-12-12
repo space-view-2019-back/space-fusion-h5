@@ -27,15 +27,18 @@
       :height="tableHeight - 48"
       :auto-resize="false"
       :data="tableData"
+      show-overflow
+      show-header-overflow
+      show-footer-overflow
       :loading="loading"
-      :row-config="{ isHover: true, keyField: 'id' }"
-      :scroll-y="{ enabled: true, gt: 40 }"
+      :row-config="{ isHover: true, useKey: true, keyField: 'fakeId' }"
+      :virtual-y-config="{ enabled: true, gt: 0 }"
       :checkbox-config="{ trigger: 'row' }"
       :row-class-name="rowClassName"
       @checkbox-change="handleSelectionChange"
       @checkbox-all="handleSelectionChange"
     >
-      <vxe-column type="checkbox" width="55" fixed="left" />
+      <vxe-column type="checkbox" width="80" fixed="left" />
 
       <vxe-column type="seq" width="70" title="序号" />
 
@@ -109,20 +112,9 @@
 
       <vxe-column field="tle" title="使用两行" min-width="150">
         <template #default="{ row }">
-          <Popover trigger="hover" placement="top" width="540px">
-            <div class="flex flex-col gap-[4px]">
-              <div>两行数详情：</div>
-              <div>两行时间：{{ row.tle?.tleTime }}</div>
-              <div>爬取时间：{{ row.tle?.insertTime }}</div>
-              <div>line1：{{ row.tle?.tleLine1 }}</div>
-              <div>line2：{{ row.tle?.tleLine2 }}</div>
-            </div>
-            <template #reference>
-              <Button type="primary" link>
-                {{ row.tle?.tleTime || row.tle?.name }}
-              </Button>
-            </template>
-          </Popover>
+          <Button type="primary" link @click.stop="showTleDialog(row)">
+            {{ row.tle?.tleTime || row.tle?.name }}
+          </Button>
         </template>
       </vxe-column>
 
@@ -169,6 +161,17 @@
     <InstructionSelectDialog />
     <!-- 数传设置 -->
     <DataTransmissionTaskSettingDialog />
+
+    <!-- TLE详情对话框 -->
+    <Dialog v-model:visible="tleDialogVisible" title="两行数详情" width="540px">
+      <div class="flex flex-col gap-[4px]">
+        <div>两行数详情：</div>
+        <div>两行时间：{{ currentTleData?.tleTime }}</div>
+        <div>爬取时间：{{ currentTleData?.insertTime }}</div>
+        <div>line1：{{ currentTleData?.tleLine1 }}</div>
+        <div>line2：{{ currentTleData?.tleLine2 }}</div>
+      </div>
+    </Dialog>
   </div>
 </template>
 
@@ -182,7 +185,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
 import { ElMessage } from 'element-plus'
 
-import { Button, Popover, Tag } from '@monorepo/ui'
+import { Button, Dialog, Popover, Tag } from '@monorepo/ui'
 import { getRandomId } from '@monorepo/utils'
 
 import type {
@@ -443,6 +446,10 @@ const rowClassName = ({ row }: { row: any }) => {
 const conflictDialogVisible = ref(false)
 const conflictCheckResult = ref<any>(null)
 
+// TLE详情对话框
+const tleDialogVisible = ref(false)
+const currentTleData = ref<any>(null)
+
 // 显示冲突详情
 const showConflictDetail = (conflictResult: any) => {
   if (!conflictResult) return
@@ -542,6 +549,14 @@ const onDataTransmissionSettingConfirmed = (settings: any) => {
   }
 }
 
+// 显示TLE详情对话框
+const showTleDialog = (row: any) => {
+  if (row.tle) {
+    currentTleData.value = row.tle
+    tleDialogVisible.value = true
+  }
+}
+
 onMounted(() => {
   eventbus.$on('getVisibilityResult', getVisibilityResult)
   eventbus.$on(
@@ -563,7 +578,6 @@ onBeforeUnmount(() => {
 
 <style scoped lang="scss">
 :deep(.vxe-table--body-wrapper) {
-  scrollbar-width: thin !important;
   .configured-telemetry-plan {
     background-color: var(--primary-color-8);
   }
