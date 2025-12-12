@@ -296,7 +296,7 @@ const setSatelliteMultiSelectList = (data: any) => {
 
   console.log(statelliteList, 'statelliteList')
 
-  AITStore.setSatelliteIds(statelliteIds)
+  // AITStore.setSatelliteIds(statelliteIds)
   AITStore.setSelectedSatelliteList(statelliteList)
 }
 
@@ -307,9 +307,15 @@ const init = () => {
     }, 30)
   }
 
-  const statelliteList = AITStore.satelliteIds.map(
-    (i: string) => AITStore.satelliteIdMap[i]
-  )
+  // const statelliteList = AITStore.satelliteIds.map(
+  //   (i: string) => AITStore.satelliteIdMap[i]
+  // )
+
+  const statelliteList = AITStore.satelliteIds
+    .map((i) => i[i.length - 1])
+    .filter(Boolean)
+    .map((i) => AITStore.satelliteIdMap[i])
+
   AITStore.setSelectedSatelliteList(statelliteList)
 }
 
