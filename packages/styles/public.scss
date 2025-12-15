@@ -3,9 +3,6 @@
 ::after {
   box-sizing: inherit;
 
-  /* 隐藏FireFox滚动条 */
-  scrollbar-width: none;
-
   /* tailwindcss配置 */
   --text-xs: 1rem;
   --text-sm: 1.167rem;
@@ -16,10 +13,13 @@
   --text-3xl: 2.333rem;
 }
 
-/* 所有元素默认隐藏滚动条 */
+/* 全局隐藏 */
+* {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
 *::-webkit-scrollbar {
-  width: 0;
-  height: 0;
+  display: none;
 }
 
 html {
@@ -188,8 +188,17 @@ div:focus {
   }
 }
 
-
-  /* 将vxe-tooltip的z-index提高到最高 */
+/* 将vxe-tooltip的z-index提高到最高 */
 .vxe-tooltip--wrapper {
   z-index: 99999 !important;
+}
+
+/* vxe-table 恢复 */
+.vxe-table {
+  .vxe-table--scroll-y-handle {
+    scrollbar-width: thin !important;
+  }
+  .vxe-table--scroll-x-handle {
+    scrollbar-width: thin !important;
+  }
 }

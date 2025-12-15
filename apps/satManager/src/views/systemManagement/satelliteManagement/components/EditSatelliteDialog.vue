@@ -535,7 +535,7 @@ const formData = ref<
 const stationOptions = ref<BStation[]>([])
 
 onMounted(() => {
-  stationApi.stationControllerList({}).then((res) => {
+  stationApi.stationControllerSelectList({}).then((res) => {
     stationOptions.value = res.data.info || []
   })
 })
