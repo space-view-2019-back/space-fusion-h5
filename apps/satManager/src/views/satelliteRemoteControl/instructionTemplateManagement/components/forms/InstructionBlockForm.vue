@@ -449,7 +449,14 @@ const filterIndirectInstruction = computed(() => {
 const confirmInstructionSelection = (row: any) => {
   if (selectorContext.value) {
     selectorContext.value.target[selectorContext.value.prop] = row.content
+
+    // @ts-ignore
+    if (!selectorContext.value?.description) {
+      // @ts-ignore
+      selectorContext.value.target.description = row.name
+    }
   }
+
   instructionSelectorVisible.value = false
 }
 

@@ -23,6 +23,7 @@ import {
   SatelliteParamCascadeSelect,
 } from '../../api/sat-basic/types/UserModelTypes'
 import { queryAuthedSatelliteGroup } from '../../api/sat-basic/UserModel'
+import { getSystemTimeApi } from '../../api/space-cloud-office-platform/documentManage'
 import { SYSTEM_ID_KEY, SYSTEM_LIST_KEY } from '../../enums/CacheEnum'
 
 export const useAppStore = defineStore('app', () => {
@@ -263,6 +264,21 @@ export const useAppStore = defineStore('app', () => {
     })
   }
 
+  // 获取系统时间
+  const systemTime = ref<string>('')
+  const setSystemTime = (time: string) => {
+    systemTime.value = time
+  }
+
+  // 获取系统时间
+  const getSystemTime = async () => {
+    const { status, info } = await getSystemTimeApi()
+    if (status) {
+      setSystemTime(info)
+    }
+    return info
+  }
+
   return {
     systemId,
     setSystemId,
@@ -299,5 +315,7 @@ export const useAppStore = defineStore('app', () => {
     setSatelliteMultiSelect,
     satelliteMultiSelectList,
     setSatelliteMultiSelectList,
+    systemTime,
+    getSystemTime,
   }
 })

@@ -33,8 +33,13 @@
             ref="tableRef"
             :row-config="{ isCurrent: true, isHover: true }"
             :scroll-y="{ enabled: true, gt: 0 }"
+            @cell-dblclick="handleCellDblclick"
           >
-            <vxe-column title="指令代号" align="center" width="120">
+            <vxe-column
+              title="指令代号"
+              align="center"
+              :width="columnWidth.code"
+            >
               <template #default="{ row }">
                 <div v-text="row.code" style="cursor: pointer" />
               </template>
@@ -44,10 +49,14 @@
               title="星上代号"
               field="fileCode"
               align="center"
-              width="120"
+              :width="columnWidth.fileCode"
             />
 
-            <vxe-column title="指令名称" align="center" min-width="200">
+            <vxe-column
+              title="指令名称"
+              align="center"
+              :min-width="columnWidth.name"
+            >
               <template #default="{ row }">
                 <div
                   v-text="row.name"
@@ -61,7 +70,8 @@
               v-if="isShowInsContent"
               title="指令数据 "
               align="center"
-              min-width="100"
+              :min-width="columnWidth.content"
+              field="content"
             >
               <template #default="{ row }">
                 <div v-text="row.content" style="cursor: pointer" />
@@ -183,6 +193,7 @@ const props = defineProps<{
   satelliteId: string
   isShowInsContent?: boolean
   tableHeight?: number
+  isSendInstruction?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -208,6 +219,25 @@ const dataBlock = ref({
   description: '',
   type: 3,
   content: '',
+})
+
+const columnWidth = computed(() => {
+  // 指令内容展示
+  if (props.isShowInsContent) {
+    return {
+      code: 80,
+      fileCode: 80,
+      name: 150,
+      content: 150,
+    }
+  }
+
+  return {
+    code: 120,
+    fileCode: 120,
+    name: 200,
+    content: 100,
+  }
 })
 
 const placeholder =
@@ -446,6 +476,10 @@ const onInsSelected = (ins: any) => {
     return
   }
   emit('onInsSelected', ins)
+}
+
+const handleCellDblclick = ({ row }: { row: any }) => {
+  onInsSelected(row)
 }
 
 /**

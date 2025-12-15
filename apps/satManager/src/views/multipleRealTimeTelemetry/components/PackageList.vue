@@ -3,6 +3,20 @@
     class="flex h-full w-[280px] flex-col overflow-hidden rounded-2xl border border-(--border-dark) bg-(--fill-dark)"
   >
     <div class="flex flex-col justify-around p-[8px] py-2">
+      <!-- 频段选择 -->
+      <div>
+        <FormLabel label="频段选择">
+          <Select v-model="frequencyChannel" size="small">
+            <SelectOption
+              v-for="option in frequencyChannelOptions"
+              :key="option.value"
+              :label="option.label"
+              :value="option.value"
+            />
+          </Select>
+        </FormLabel>
+      </div>
+
       <div class="search-bold-container">
         <CustomInput v-model="search" />
       </div>
@@ -33,6 +47,8 @@ import PinyinMatch from 'pinyin-match'
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 
 import { ElMessage } from 'element-plus'
+
+import { FormLabel, Select, SelectOption } from '@monorepo/ui'
 
 import CustomInput from '@/components/CustomInput.vue'
 
@@ -65,7 +81,7 @@ const handleClick = (item: ParamGroupRes) => {
 
 const init = () => {
   paramList.value.forEach((item: any) => {
-    item.packageGroups.forEach((node: any) => {
+    item.packageGroups?.forEach((node: any) => {
       if (selectedItems.value.includes(node.pkgCode)) {
         selectedNodes.value.push(node)
         AITStore.setSelectedPackages(selectedNodes.value)
@@ -74,6 +90,12 @@ const init = () => {
   })
 }
 
+const frequencyChannel = ref('X')
+
+const frequencyChannelOptions = [
+  { label: 'X', value: 'X' },
+  { label: 'S', value: 'S' },
+]
 const clearSelected = () => {
   selectedItems.value = []
   selectedNodes.value = []

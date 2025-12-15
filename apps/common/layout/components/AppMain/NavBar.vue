@@ -291,10 +291,15 @@ const setSatelliteMultiSelectList = (
   type?: 'default' | 'popover' | ''
 ) => {
   currentConstellation.value.satellite = data
+
+  let multiSelectList = app.satelliteMultiSelectList.filter(
+    (item) => app.satelliteIdNameMap[item.id]
+  )
+
   // 初始化
   if (type == 'default') {
     breadcrumb.value = [
-      ...app.satelliteMultiSelectList.map((item) => ({ label: item.cnName })),
+      ...multiSelectList.map((item) => ({ label: item.cnName })),
     ]
     return
   }
@@ -306,8 +311,13 @@ const setSatelliteMultiSelectList = (
   } else {
     app.setSatelliteMultiSelectList([...app.satelliteMultiSelectList, data])
   }
+
+  multiSelectList = app.satelliteMultiSelectList.filter(
+    (item) => app.satelliteIdNameMap[item.id]
+  )
+
   breadcrumb.value = [
-    ...app.satelliteMultiSelectList.map((item) => ({ label: item.cnName })),
+    ...multiSelectList.map((item) => ({ label: item.cnName })),
   ]
 }
 
@@ -322,6 +332,7 @@ const setCurrentSatelliteId = (data: Satellite, type?: 'default' | '') => {
     setSatelliteMultiSelectList(data, type)
     return
   }
+  // satelliteIdNameMap
 
   currentConstellation.value.satellite = data
   app.setSatellite(data)

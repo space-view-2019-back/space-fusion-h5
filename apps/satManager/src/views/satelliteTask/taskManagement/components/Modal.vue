@@ -107,7 +107,7 @@ const dialogTitle = computed(() => {
     edit: '编辑',
     detail: '详情',
   }
-  return `${actionMap[props.showType]}${typeMap[props.type]} - ${props.data?.code || ''}`
+  return `${actionMap[props.showType]}${typeMap[props.type]} ${props.data?.code ? `- ${props.data?.code}` : ''}`
 })
 
 const dialogWidth = computed(() => {

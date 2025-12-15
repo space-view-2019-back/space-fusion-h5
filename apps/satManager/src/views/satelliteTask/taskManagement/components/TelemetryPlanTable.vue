@@ -356,9 +356,48 @@ onBeforeUnmount(() => {
     $borderWidth: 1px;
     $animationDuration: 2s;
 
+    position: relative;
+    isolation: isolate;
+    clip-path: inset(0);
+
     .vxe-body--column {
       border: none;
       background: var(--warning-color-8) !important;
+      // 数据接收动画 - 脉冲效果
+    }
+  }
+
+  // 脉冲动画 - 模拟数据接收的活跃状态
+  @keyframes dataReceivePulse {
+    0%,
+    100% {
+      background: var(--warning-color-8) !important;
+    }
+    50% {
+      background: var(--warning-color-7) !important;
+    }
+  }
+
+  // 流动光波动画 - 使用背景位置动画，不影响布局
+  @keyframes dataFlowWave {
+    0% {
+      background-position: -100% 0;
+    }
+    100% {
+      background-position: 100% 0;
+    }
+  }
+
+  // 数据点闪烁动画 - 表示数据接收状态
+  @keyframes dataPointBlink {
+    0%,
+    100% {
+      opacity: 1;
+      transform: translateY(-50%) scale(1);
+    }
+    50% {
+      opacity: 0.5;
+      transform: translateY(-50%) scale(1.2);
     }
   }
 

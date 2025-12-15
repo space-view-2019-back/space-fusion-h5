@@ -368,7 +368,7 @@ onBeforeUnmount(() => {
 
 /* 默认显示所有vxe-table的滚动条 */
 :deep(.vxe-table--body-wrapper) {
-  scrollbar-width: auto !important;
+  scrollbar-width: thin !important;
 
   &::-webkit-scrollbar {
     width: 10px !important;

@@ -26,7 +26,7 @@
 
     <WebSocket
       ref="webSocket"
-      :pageName="'[Test 测试窗口]'"
+      :pageName="'[多星实时遥测]'"
       url="socket/sat-info"
       @reconnect="reconnectSocket"
       @on-w-s-message="onWSMessage"

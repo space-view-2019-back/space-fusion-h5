@@ -7,8 +7,8 @@
       show-overflow
       :row-config="{ isHover: true }"
       align="center"
-      :scroll-y="{ enabled: true }"
-      :scroll-x="{ enabled: true }"
+      :scroll-y="{ enabled: true, gt: 0 }"
+      :scroll-x="{ enabled: true, gt: 0 }"
       border="none"
     >
       <vxe-column type="seq" title="序号" width="55" />

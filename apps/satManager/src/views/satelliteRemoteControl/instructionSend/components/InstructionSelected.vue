@@ -1,5 +1,5 @@
 <template>
-  <div class="h-full w-full">
+  <div class="h-[calc(100%-40px)] w-full" ref="insSelectedTableContainerRef">
     <div class="flex h-full flex-col">
       <!-- 已选指令 -->
       <vxe-table
@@ -9,13 +9,13 @@
         show-overflow="tooltip"
         border="none"
         :row-config="{ height: 40 }"
-        :height="getInsSelectedTableHeight"
+        :height="insSelectedTableHeight - 40"
         :row-class-name="markFixedInstruction"
         :scroll-y="{ enabled: true }"
         align="center"
       >
-        <vxe-column type="seq" title="序号" align="center" width="45" />
-        <vxe-column title="固定" align="center" width="45">
+        <vxe-column type="seq" title="序号" align="center" width="60" />
+        <vxe-column title="固定" align="center" width="50">
           <template #default="{ row }">
             <svg
               v-if="row.isFixed"
@@ -50,7 +50,12 @@
           </template>
         </vxe-column>
         <vxe-column field="code" title="代号" align="center" width="50" />
-        <vxe-column field="name" title="指令名称" align="center" min-width="140" />
+        <vxe-column
+          field="name"
+          title="指令名称"
+          align="center"
+          min-width="140"
+        />
         <vxe-column
           v-if="canManage"
           field="content"
@@ -71,7 +76,7 @@
           <template #default="{ row }">
             <Button
               v-if="canSendDirectly"
-              class="operation-button"
+              class="operation-button ml-[5px]"
               type="warning"
               size="small"
               :disabled="queueStatus === 2"
@@ -82,7 +87,7 @@
             <Button
               size="small"
               type="danger"
-              class="operation-button"
+              class="operation-button !ml-[5px]"
               @click="removeSelectedInstruction(row.uuid)"
             >
               移除
@@ -91,12 +96,17 @@
         </vxe-column>
       </vxe-table>
 
-      <div v-if="canManage" class="mt-[10px] flex h-[5%] items-center justify-between">
+      <div
+        v-if="canManage"
+        class="mt-[10px] flex h-[5%] items-center justify-between"
+      >
         <!-- 插入方式选择 -->
         <div class="ml-[10px] flex items-center">
           <p class="mr-[10px]">指令插入位置：</p>
-          <Radio v-model="insertMethod" :label="1">当前位置</Radio>
-          <Radio v-model="insertMethod" :label="2">队列末尾</Radio>
+          <RadioGroup v-model="insertMethod" size="small">
+            <Radio :label="1" value="1">当前位置</Radio>
+            <Radio :label="2" value="2">队列末尾</Radio>
+          </RadioGroup>
         </div>
 
         <!-- 发送-保存-导入 快速序列 -->
@@ -132,22 +142,41 @@
     <!-- 直接发送Dialog -->
     <SendConfirmDialog ref="sendConfirmDialogRef" />
 
-    <!-- 导入快速序列 -->
-    <!-- TODO: 需要创建 ImportInstructionSequence 组件 -->
-    <!-- <ImportInstructionSequence /> -->
+    <!-- 保存快速序列 -->
+    <SequenceEditDialog
+      v-model:visible="editDialog.isVisible"
+      v-model:name="editDialog.name"
+      v-model:description="editDialog.description"
+      :data="editDialog.data"
+      :is-modify="editDialog.isModify"
+      :sequence-options="sequenceOptions"
+      @change="onEditDialogInsSequenceChange"
+      @save="saveInsSequence"
+      @cancel="editDialog.isVisible = false"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useAppStore } from '@common/store'
+import { useElementSize } from '@vueuse/core'
+import { cloneDeep } from 'lodash-es'
 import Sortable from 'sortablejs'
+
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+
 import { ElMessage } from 'element-plus'
 
-import { useAppStore } from '@common/store'
-import { useInstructionSendStore } from '../store/useInstructionSendStore'
-import { Switch, Button, Radio } from '@monorepo/ui'
+import { Button, Radio, RadioGroup, Switch } from '@monorepo/ui'
+
+import eventbus from '@/utils/eventbus'
+import { userSequenceApi } from '@/utils/generatedRequest'
+
 import enums from '../enums/enums'
+import { useInstructionSendStore } from '../store/useInstructionSendStore'
 import SendConfirmDialog from './SendConfirmDialog.vue'
+import SequenceEditDialog from './SequenceEditDialog.vue'
+
 // TODO: 需要找到新项目中的工具函数和 API
 // import { getUUID, deepClone } from '@/utils/...'
 // import InstructionModel from '@/api/...'
@@ -165,6 +194,21 @@ const table = ref<{ data: any[]; key: string }>({
 const insertMethod = ref(1)
 let sortable: any = null
 
+const sequenceOptions = ref<any[]>([])
+const editDialog = ref({
+  isModify: false,
+  id: null as number | null,
+  isVisible: false,
+  name: '',
+  description: '',
+  data: [] as any[],
+})
+
+const insSelectedTableContainerRef = ref()
+const { height: insSelectedTableHeight } = useElementSize(
+  insSelectedTableContainerRef
+)
+
 const satellite = computed(() => appStore.satellite)
 const currentPlan = computed(() => instructionSendStore.currentPlan)
 const queueStatus = computed(() => instructionSendStore.queueStatus)
@@ -178,10 +222,6 @@ const canManage = computed(() => {
 const canSendDirectly = computed(() => {
   // return auth('sendDirectly', route, satellite.value)
   return true
-})
-
-const getInsSelectedTableHeight = computed(() => {
-  return document.body.offsetHeight * 0.54 - 70
 })
 
 // TODO: 需要实现事件总线或使用 provide/inject
@@ -221,7 +261,9 @@ const initInsSelectedTableDrag = () => {
     if (!insSelectedTable) return
 
     // vxe-table 的 body 选择器
-    const tbody = insSelectedTable.$el?.querySelector('.vxe-table--body-wrapper tbody')
+    const tbody = insSelectedTable.$el?.querySelector(
+      '.vxe-table--body-wrapper tbody'
+    )
     if (!tbody) return
 
     sortable = Sortable.create(tbody, {
@@ -304,9 +346,110 @@ const insertInsList = async (stationId: number) => {
   // }
 }
 
+/**
+ * 打开指令序列编辑Dialog
+ */
 const openInsSequenceDialog = () => {
-  // TODO: 实现事件总线
-  // eventBus.emit('openInsSequenceDialog', table.value.data)
+  // 清空原值
+  editDialog.value = {
+    isModify: false,
+    id: null,
+    isVisible: true,
+    name: '',
+    description: '',
+    data: [],
+  }
+
+  // 获取当前已选指令
+  editDialog.value.data = cloneDeep(table.value.data)
+}
+
+/**
+ * 用户序列编辑框中选中序列变更触发事件
+ */
+const onEditDialogInsSequenceChange = (sequenceName: string) => {
+  const sequence = sequenceOptions.value.find((e) => e.name === sequenceName)
+  editDialog.value.description = sequence ? sequence.description : ''
+  editDialog.value.isModify = !!sequence
+}
+
+/**
+ * 查询快速序列
+ */
+const queryInsSequence = async () => {
+  if (!satellite.value?.id) {
+    sequenceOptions.value = []
+    return
+  }
+  try {
+    const response = await userSequenceApi.userSequenceControllerList({
+      satelliteId: String(satellite.value.id),
+    })
+    if (response.data?.status && response.data?.info) {
+      sequenceOptions.value = response.data.info
+    } else {
+      sequenceOptions.value = []
+    }
+  } catch (error) {
+    console.error('查询快速序列失败:', error)
+    sequenceOptions.value = []
+  }
+}
+
+/**
+ * 保存快速序列事件
+ */
+const saveInsSequence = async () => {
+  if (!editDialog.value.name) {
+    ElMessage.error('未指定序列名称!')
+    return
+  }
+
+  if (!satellite.value?.id) {
+    ElMessage.error('未选择卫星!')
+    return
+  }
+
+  // 判断是是否是修改快速序列
+  const sequence = sequenceOptions.value.find(
+    (e) => e.name === editDialog.value.name
+  )
+
+  const insSeqDTOList = editDialog.value.data.map((sequenceIns) => {
+    return {
+      type: String(sequenceIns.type) as any,
+      code: sequenceIns.code || '',
+      name: sequenceIns.name || '',
+      content: sequenceIns.content || '',
+      instructionId: sequenceIns.id ? String(sequenceIns.id) : undefined,
+    }
+  })
+
+  try {
+    const response = await userSequenceApi.userSequenceControllerSaveOrUpdate({
+      id: sequence ? String(sequence.id) : undefined,
+      name: editDialog.value.name,
+      description: editDialog.value.description || undefined,
+      satelliteId: String(satellite.value.id),
+      insSeqDTOList: insSeqDTOList,
+    })
+
+    editDialog.value.isVisible = false
+
+    if (response.data?.status) {
+      await queryInsSequence()
+      ElMessage.success('快速序列保存成功！')
+      // 通知 InstructionSequence 组件更新序列列表
+      eventbus.$emit('batchSaveInsSequence')
+    } else {
+      ElMessage.error(
+        `快速序列保存失败！原因：${response.data?.msg || '未知错误'}`
+      )
+    }
+  } catch (error) {
+    console.error('保存快速序列失败:', error)
+    ElMessage.error('快速序列保存失败！')
+  }
 }
 
 const showSendConfirmDialog = (type: number, insList: any[]) => {
@@ -404,6 +547,26 @@ const getSelectedInstruction = () => {
 
 onMounted(() => {
   initInsSelectedTableDrag()
+  // 查询快速序列
+  queryInsSequence()
+  // 监听打开序列编辑对话框事件
+  eventbus.$on('openInsSequenceDialog', (selectedInsList: any[]) => {
+    editDialog.value = {
+      isModify: false,
+      id: null,
+      isVisible: true,
+      name: '',
+      description: '',
+      data: cloneDeep(selectedInsList || table.value.data),
+    }
+  })
+  // 监听设置已选指令事件（当切换指令序列时触发）
+  eventbus.$on('setSelectedInstruction', setSelectedInstruction)
+})
+
+onBeforeUnmount(() => {
+  eventbus.$off('openInsSequenceDialog')
+  eventbus.$off('setSelectedInstruction')
 })
 
 watch(
@@ -414,7 +577,10 @@ watch(
     }
     // 清空已选择指令
     setSelectedInstruction([])
-  }
+    // 查询快速序列
+    queryInsSequence()
+  },
+  { immediate: true }
 )
 
 defineExpose({
@@ -432,6 +598,10 @@ defineExpose({
 <style scoped lang="scss">
 .operation-button {
   padding: 6px 10px;
+}
+
+.vxe-table {
+  font-size: 12px !important;
 }
 
 /* 高亮显示被固定的指令 */

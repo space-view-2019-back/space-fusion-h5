@@ -1,5 +1,5 @@
 <template>
-  <div class="ml-[4px] h-full">
+  <div class="h-full">
     <el-card shadow="never" :body-style="{ padding: '0px', height: '100%' }">
       <div class="flex h-[10%] items-center justify-between px-[4%]">
         <p class="text-base font-bold text-[#5A5A5A]">指令队列进度</p>

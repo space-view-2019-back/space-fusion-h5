@@ -1,9 +1,26 @@
 <template>
   <div class="mt-[8px] table h-full overflow-hidden px-[12px]">
     <div class="header flex items-center">
-      <div
-        class="title flex flex-1 items-center truncate text-[16px] select-none"
-      >
+      <div class="title flex flex-1 items-center text-[16px] select-none">
+        <div class="text-[12px]">
+          <FormLabel label="频段选择">
+            <Select
+              v-model="frequencyChannel"
+              :options="frequencyChannelOptions"
+              size="small"
+              style="width: 150px"
+              append-to="body"
+            >
+              <SelectOption
+                v-for="item in frequencyChannelOptions"
+                :key="item.value"
+                :value="item.value"
+                :label="item.label"
+              />
+            </Select>
+          </FormLabel>
+        </div>
+
         <div
           class="ml-[12px] flex items-center text-sm"
           v-if="RTTStore.packType == 'system'"
@@ -232,7 +249,6 @@
 <script lang="ts" setup>
 import { debounce } from 'lodash-es'
 import { useConfirm } from 'primevue/useconfirm'
-import { VXETable } from 'vxe-table'
 
 import {
   computed,
@@ -247,6 +263,7 @@ import {
 import { SvgIcon } from '@monorepo/svgIcon'
 import { ConfirmDialog, Tag } from '@monorepo/ui'
 import { WebSocket } from '@monorepo/ui'
+import { FormLabel, Select, SelectOption } from '@monorepo/ui'
 
 import {
   ErrorParamA,
@@ -292,6 +309,13 @@ const RTTStore = useRealTimeTelemetryStore()
 const app = useAppStore()
 
 const tableLoading = ref(false)
+
+const frequencyChannel = ref('X')
+
+const frequencyChannelOptions = [
+  { label: 'X', value: 'X' },
+  { label: 'S', value: 'S' },
+]
 
 /**
  *   滚动定位参数
