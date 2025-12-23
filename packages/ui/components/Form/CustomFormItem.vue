@@ -530,6 +530,11 @@ watch(
         return
       }
 
+      // 禁用状态下不进行处理
+      if (props.disabled) {
+        return
+      }
+
       if (
         typeof props.modelValue == 'object' &&
         Array.isArray(props.modelValue)
