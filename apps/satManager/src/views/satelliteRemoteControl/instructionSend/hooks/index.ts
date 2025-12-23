@@ -81,7 +81,7 @@ export const useTableWebSocket = () => {
     if (!data) {
       return
     }
-    Bus.$emit('onWSMessage', data)
+    Bus.$emit('onInstructionSendWSMessage', data)
   }
 
   let timer: any = 0
@@ -96,14 +96,12 @@ export const useTableWebSocket = () => {
   const reconnectSocket = () => {
     const data: WebSocketMessage = {
       type: MessageType.Command,
-      params: ISStore.currentPlan?.id || '',
+      params: `${ISStore.currentPlan?.id || ''}`,
     }
 
-    if (!data.params) {
+    if (!data.params ) {
       return
     }
-    console.log('发送事件:', data)
-    console.log('webSocket.value:', webSocket.value)
 
     webSocket.value?.sendMessage(data)
   }

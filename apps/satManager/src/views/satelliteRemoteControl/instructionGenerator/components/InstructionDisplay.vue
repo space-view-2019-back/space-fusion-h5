@@ -1,5 +1,5 @@
 <template>
-  <div class="instruction-display flex h-full flex-col border p-[10px]">
+  <div class="instruction-display flex h-full flex-col p-[10px]">
     <el-input
       type="textarea"
       :model-value="templateInstruction"

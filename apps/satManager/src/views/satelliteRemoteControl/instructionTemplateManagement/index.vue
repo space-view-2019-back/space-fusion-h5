@@ -234,4 +234,27 @@ onBeforeUnmount(() => {
 :deep(.custom-select) {
   width: 150px;
 }
+
+:deep(.vxe-table--render-wrapper) {
+  .vxe-table--header-wrapper {
+    background-color: var(--fill-dark) !important;
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+  }
+
+  color: var(--text-primary);
+  background-color: var(--fill-dark) !important;
+  .vxe-header--column {
+    background-color: var(--bg-page) !important;
+  }
+  .vxe-table--header-inner-wrapper {
+    background-color: var(--fill-dark) !important;
+  }
+  .vxe-table--body-inner-wrapper {
+    background-color: var(--fill-dark) !important;
+  }
+  .vxe-table--scroll-y-virtual {
+    display: none;
+  }
+}
 </style>

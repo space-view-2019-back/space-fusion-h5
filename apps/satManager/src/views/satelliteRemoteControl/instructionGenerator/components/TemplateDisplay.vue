@@ -46,7 +46,6 @@
             <vxe-table
               border
               round
-              show-overflow
               keep-source
               align="center"
               :data="blockCategory.instructionBlockCategoryDetailList"
@@ -564,28 +563,33 @@ watch(
   (newVal, oldVal) => {
     if (newVal && newVal.blockCategoryList) {
       activeItems.value = newVal.blockCategoryList.map((e: any) => e.id)
-      
+
       // 清理旧的表格引用，只保留当前数据中存在的引用
       if (oldVal && oldVal.blockCategoryList) {
         const newIds = new Set(newVal.blockCategoryList.map((e: any) => e.id))
         const oldIds = oldVal.blockCategoryList.map((e: any) => e.id)
-        
+
         // 清理不再存在的 blockCategory 引用
         oldIds.forEach((id: string) => {
           if (!newIds.has(id) && dataBlockTableRefs.value[id]) {
             delete dataBlockTableRefs.value[id]
           }
         })
-        
+
         // 对于数据块，还需要清理 categoryType 的引用（数据块的 type 是 2）
         oldVal.blockCategoryList.forEach((blockCategory: any) => {
           if (blockCategory.type === 2) {
             // 数据块类型
-            blockCategory.dataBlockInstructionCategoryTypeList?.forEach((categoryType: any) => {
-              if (!newIds.has(blockCategory.id) && dataBlockTableRefs.value[categoryType.id]) {
-                delete dataBlockTableRefs.value[categoryType.id]
+            blockCategory.dataBlockInstructionCategoryTypeList?.forEach(
+              (categoryType: any) => {
+                if (
+                  !newIds.has(blockCategory.id) &&
+                  dataBlockTableRefs.value[categoryType.id]
+                ) {
+                  delete dataBlockTableRefs.value[categoryType.id]
+                }
               }
-            })
+            )
           }
         })
       }
@@ -745,6 +749,17 @@ const instructionBlockRules = computed(() => {
             )
           }
         }
+
+        // 输入框都添加校验规则
+        if (row.instructionType === enums.userOptionType.INPUT_VALUE.value) {
+          const userValue = userOptions[row.id]
+
+          if (userValue && userValue.length !== row.instructionDefault.length) {
+            return new Error(
+              `请填写指令块中「${row.description || '未命名参数'}」的长度预期不符`
+            )
+          }
+        }
         return true
       },
       trigger: 'blur',
@@ -788,6 +803,16 @@ const dataBlockRules = computed(() => {
           if (isEmptyValue(userValue)) {
             return new Error(
               `请填写数据块中「${row.description || '未命名参数'}」的必填内容`
+            )
+          }
+        }
+
+        // 输入框 如果输入则校验 是否长度 等于 提示长度
+        if (row.valueType === enums.userOptionType.INPUT_VALUE.value) {
+          const userValue = userOptions[row.id]
+          if (userValue && userValue.length !== row.valueDefault.length) {
+            return new Error(
+              `填写数据块中「${row.description || '未命名参数'}」的长度预期不符`
             )
           }
         }
@@ -847,7 +872,7 @@ const generate = async (isGenerate = true) => {
     // 验证所有表格
     for (const refId in dataBlockTableRefs.value.value) {
       const tableRef = dataBlockTableRefs.value.value[refId]
-      
+
       // 检查表格引用是否有效
       if (!tableRef) {
         console.warn(`表格 ${refId} 引用无效，跳过`)
@@ -855,12 +880,15 @@ const generate = async (isGenerate = true) => {
       }
 
       // 检查是否是有效的 vxe-table 实例
-      if (typeof tableRef.clearValidate !== 'function' || typeof tableRef.validate !== 'function') {
+      if (
+        typeof tableRef.clearValidate !== 'function' ||
+        typeof tableRef.validate !== 'function'
+      ) {
         console.warn(`表格 ${refId} 不是有效的 vxe-table 实例，跳过`, {
           hasClearValidate: typeof tableRef.clearValidate === 'function',
           hasValidate: typeof tableRef.validate === 'function',
           tableRefType: typeof tableRef,
-          tableRefKeys: Object.keys(tableRef || {})
+          tableRefKeys: Object.keys(tableRef || {}),
         })
         continue
       }
@@ -878,11 +906,17 @@ const generate = async (isGenerate = true) => {
         // 校验所有单元格，包括未编辑的
         const errMap = await tableRef.validate(true)
         if (errMap) {
-          console.log(errMap, 'errMap')
           if (errMap.content) {
             if (Array.isArray(errMap.content)) {
+              const description = errMap.content[0]?.row?.description
+              const type =
+                errMap.content[0]?.row?.instructionType ||
+                errMap.content[0]?.row?.valueType
               ElMessage.warning(
-                errMap.content[0]?.row?.description + '不能为空'
+                description +
+                  (type === enums.userOptionType.INPUT_VALUE.value
+                    ? '的长度预期不符'
+                    : '不能为空')
               )
             }
           }
@@ -892,7 +926,7 @@ const generate = async (isGenerate = true) => {
         // 捕获单个表格验证错误
         const errorMessage = tableErr?.message || String(tableErr || '')
         console.error(`表格 ${refId} 验证失败:`, tableErr)
-        
+
         // 如果是 DOM 相关的错误，跳过该表格
         if (
           errorMessage.includes('$el') ||
@@ -902,7 +936,7 @@ const generate = async (isGenerate = true) => {
           console.warn(`表格 ${refId} 验证时出现 DOM 错误，跳过`)
           continue
         }
-        
+
         // 其他错误重新抛出
         throw tableErr
       }

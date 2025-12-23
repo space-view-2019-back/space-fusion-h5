@@ -2,18 +2,7 @@ import { useAppStore } from '@satManager/store/index'
 import { useInstructionSendStore } from '@satManager/store/modules/InstructionSend'
 import Bus from '@satManager/utils/eventbus'
 
-import {
-  computed,
-  ComputedRef,
-  onBeforeUnmount,
-  onMounted,
-  ref,
-  watch,
-} from 'vue'
-
-import { multipleRealTimeTelemetryStore } from '@/store/modules/multipleRealTimeTelemetry'
-
-import { instructionSendType } from './../enums/enums'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 /**
  * 获取表格数据
@@ -84,12 +73,18 @@ export const useRealTimeWebSocket = () => {
 
   // 数据接收
   const onWSMessage = (data: any) => {
-    if (!data) {
+   
+    if (!data || !data.timeList) {
+      realTimeData.value = {
+        timeList: [],
+        rightList: [],
+        emptyList: [],
+        tags: [],
+      }
+
       return
     }
     realTimeData.value = data
-
-    console.log('realTimeData.value:', realTimeData.value)
     Bus.$emit('onRealTimeWSMessage', data)
   }
 
@@ -108,10 +103,16 @@ export const useRealTimeWebSocket = () => {
       params: ISStore.currentPlan?.id || '',
     }
 
+    console.log('reconnectSocket params:', data.params)
+
     if (!data.params) {
       return
     }
 
+    console.log('sending message to telemetryWebSocket:', data)
+    if (!telemetryWebSocket.value) {
+      console.warn('telemetryWebSocket ref is null')
+    }
     telemetryWebSocket.value?.sendMessage(data)
   }
 

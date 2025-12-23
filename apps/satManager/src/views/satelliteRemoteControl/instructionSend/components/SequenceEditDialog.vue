@@ -1,16 +1,22 @@
 <template>
   <Dialog v-model:visible="dialogVisible" title="快速序列" width="60%">
-    <el-form label-width="80px">
-      <el-form-item label="序列名称">
+    <Form
+      ref="formRef"
+      :model="props"
+      :rules="rules"
+      label-width="80px"
+    >
+      <FormItem label="序列名称" prop="name">
         <el-select
           :model-value="name"
           filterable
           allow-create
           clearable
+          placement="bottom"
           placeholder="请选择或输入序列名称"
           @change="onSequenceNameChange"
         >
-          <el-option
+          <SelectOption
             v-for="item in sequenceOptions"
             :key="item.id"
             :label="item.name"
@@ -24,7 +30,7 @@
                 </span>
               </span>
             </div>
-          </el-option>
+          </SelectOption>
         </el-select>
         <span :class="isModify ? 'modify-tips' : 'create-tips'">
           {{
@@ -33,17 +39,17 @@
               : '当前操作将创建新的指令序列'
           }}
         </span>
-      </el-form-item>
+      </FormItem>
 
-      <el-form-item label="序列描述">
+      <FormItem label="序列描述">
         <el-input
           :model-value="description"
           placeholder="请输入序列描述"
           @update:model-value="onDescriptionChange"
         />
-      </el-form-item>
+      </FormItem>
 
-      <el-form-item label="序列内容">
+      <FormItem label="序列内容">
         <div class="w-full">
           <vxe-table
             :data="data"
@@ -80,20 +86,20 @@
             />
           </vxe-table>
         </div>
-      </el-form-item>
-    </el-form>
+      </FormItem>
+    </Form>
 
     <template #footer>
-      <Button @click="handleCancel">取 消</Button>
-      <Button type="primary" @click="handleSave">保存序列</Button>
+      <Button @click="handleCancel" size="small">取 消</Button>
+      <Button type="primary" @click="handleSave" size="small">保存序列</Button>
     </template>
   </Dialog>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 
-import { Button, Dialog } from '@monorepo/ui'
+import { Button, Dialog, Form, FormItem, Select, SelectOption } from '@monorepo/ui'
 
 import enums from '../enums/enums'
 
@@ -128,6 +134,11 @@ const dialogVisible = computed({
   get: () => props.visible,
   set: (value) => emit('update:visible', value),
 })
+
+const formRef = ref()
+const rules = {
+  name: [{ required: true, message: '请选择或输入序列名称', trigger: 'change' }],
+}
 
 /**
  * 序列名称变更处理
@@ -164,7 +175,11 @@ const getInstructionTypeLabel = (type: number) => {
  * 保存序列
  */
 const handleSave = () => {
-  emit('save')
+  formRef.value?.validate((valid: boolean) => {
+    if (valid) {
+      emit('save')
+    }
+  })
 }
 
 /**

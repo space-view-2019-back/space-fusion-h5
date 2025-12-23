@@ -4,6 +4,7 @@
     :title="dialogTitle"
     :close-on-click-modal="false"
     :fullscreen="true"
+    
     destroy-on-close
   >
     <div class="dialog-content h-full w-full overflow-y-auto">

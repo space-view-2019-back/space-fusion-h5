@@ -14,7 +14,11 @@ import {
   ParamAssignInfo,
 } from '../../api/sat-basic/constellation'
 import { dingSnsAuthApi } from '../../api/sat-basic/ding'
-import { assignListApi, SystemVo } from '../../api/sat-basic/System'
+import {
+  assignListApi,
+  getSystemTimeApi,
+  SystemVo,
+} from '../../api/sat-basic/System'
 import { SystemTypeEnum } from '../../api/sat-basic/types/ResourceTypes'
 import {
   AuthMenuItem,
@@ -23,7 +27,6 @@ import {
   SatelliteParamCascadeSelect,
 } from '../../api/sat-basic/types/UserModelTypes'
 import { queryAuthedSatelliteGroup } from '../../api/sat-basic/UserModel'
-import { getSystemTimeApi } from '../../api/space-cloud-office-platform/documentManage'
 import { SYSTEM_ID_KEY, SYSTEM_LIST_KEY } from '../../enums/CacheEnum'
 
 export const useAppStore = defineStore('app', () => {
@@ -274,7 +277,7 @@ export const useAppStore = defineStore('app', () => {
   const getSystemTime = async () => {
     const { status, info } = await getSystemTimeApi()
     if (status) {
-      setSystemTime(info)
+      setSystemTime(info as string)
     }
     return info
   }

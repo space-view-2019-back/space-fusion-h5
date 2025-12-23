@@ -11,18 +11,12 @@
 </template>
 
 <script setup lang="ts">
-import { useElementSize } from '@vueuse/core'
-
 import { onMounted, ref } from 'vue'
 
 import Search from './components/Search.vue'
 import Table from './components/Table.vue'
 
-const searchRef = ref<HTMLElement>()
 const tableRef = ref()
-
-// 监听Search高度，用于动态计算Table高度
-const { height } = useElementSize(searchRef)
 
 const onSearch = (params: any) => {
   tableRef.value?.handleSearch(params)

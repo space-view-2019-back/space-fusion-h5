@@ -239,7 +239,7 @@ export function useTaskManage() {
 
     const res = await stationApi.stationControllerSelectList({
       functions: type,
-      satelliteIds: [appStore.satellite?.id || ''],
+      satelliteIds: [appStore.satellite?.id || '测控'],
     })
 
     if (res?.data?.status) {

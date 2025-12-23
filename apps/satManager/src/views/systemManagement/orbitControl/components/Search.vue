@@ -92,7 +92,7 @@
           label="卫星选择"
           prop="satelliteIds"
           placeholder="请选择卫星"
-          :inputFullWidth="true"
+          :formItemWidth="true"
           required
         />
 
@@ -113,7 +113,7 @@
           date-format="YYYY-MM-DD"
           time-format="HH:mm"
           clearable
-          :input-full-width="true"
+          :formItemWidth="true"
           :default-time="[
             new Date(2000, 1, 1, 0, 0, 0),
             new Date(2000, 2, 1, 23, 59, 59),
@@ -130,7 +130,7 @@
           required
           :min="0"
           :step="1"
-          :input-full-width="true"
+          :formItemWidth="true"
         />
 
         <CustomFormItem
@@ -143,7 +143,7 @@
           required
           :min="1"
           :step="1"
-          :input-full-width="true"
+          :formItemWidth="true"
         />
 
         <CustomFormItem
@@ -156,7 +156,7 @@
           required
           :min="1"
           :step="1"
-          :input-full-width="true"
+          :formItemWidth="true"
         />
       </Form>
       <template #footer>

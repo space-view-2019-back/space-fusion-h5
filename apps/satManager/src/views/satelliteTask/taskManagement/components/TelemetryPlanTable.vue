@@ -2,10 +2,10 @@
   <div class="telemetry-plan-table-container" ref="tableContainer">
     <vxe-table
       :data="tableData"
-      :height="height"
+      :height="tableHeight"
       show-overflow
       :row-config="{ isHover: true, useKey: true, keyField: 'id' }"
-      :scroll-y="{ enabled: true }"
+      :scroll-y="{ enabled: true, gt: 20 }"
       :scroll-x="{ enabled: true }"
       align="center"
       border="none"
@@ -164,12 +164,12 @@
 </template>
 
 <script setup lang="ts">
-import { getSystemTimeApi } from '@common/api/space-cloud-office-platform/documentManage'
+import { useAppStore } from '@common/store'
 import { useTaskManageStore } from '@satManager/store/modules/taskManage'
 import { useElementSize } from '@vueuse/core'
 import dayjs from 'dayjs'
 
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import { Button, Tag, Tooltip } from '@monorepo/ui'
 
@@ -178,10 +178,12 @@ import LogDetailDialog from './LogDetailDialog.vue'
 
 const taskManageStore = useTaskManageStore()
 
+const app = useAppStore()
+
 let timer2: number | null = null
 const getSystemTime = async () => {
-  const res = await getSystemTimeApi()
-  taskManageStore.setSystemTime(res.info)
+  await app.getSystemTime()
+  taskManageStore.setSystemTime(app.systemTime)
 }
 
 let tableUpdateTimer: number | null = null
@@ -227,6 +229,16 @@ const tableContainer = ref<HTMLElement | null>(null)
 const detailDialog = ref()
 const logDetailDialog = ref()
 const { height } = useElementSize(tableContainer)
+
+watch(height, (newVal) => {
+  if (!newVal) return
+  console.log('newVal', newVal)
+  taskManageStore.setTableHeight(newVal)
+})
+
+const tableHeight = computed(() => {
+  return taskManageStore.tableHeight
+})
 
 // 事件处理
 const showDetailDialog = (row: any) => {

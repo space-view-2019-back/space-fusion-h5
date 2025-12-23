@@ -26,6 +26,8 @@ import type { CommonResponseBTelemetryPlan } from '../models';
 // @ts-ignore
 import type { CommonResponseObject } from '../models';
 // @ts-ignore
+import type { CommonResponseString } from '../models';
+// @ts-ignore
 import type { InsertQueueBlindInstructionDTO } from '../models';
 // @ts-ignore
 import type { InsertQueueInstructionDTO } from '../models';
@@ -342,7 +344,7 @@ export const InstructionQueueControllerApiFp = function(configuration?: Configur
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async instructionQueueControllerGetInsList(operationQueueDTO: OperationQueueDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseObject>> {
+        async instructionQueueControllerGetInsList(operationQueueDTO: OperationQueueDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseString>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.instructionQueueControllerGetInsList(operationQueueDTO, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['InstructionQueueControllerApi.instructionQueueControllerGetInsList']?.[localVarOperationServerIndex]?.url;
@@ -455,7 +457,7 @@ export const InstructionQueueControllerApiFactory = function (configuration?: Co
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        instructionQueueControllerGetInsList(operationQueueDTO: OperationQueueDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject> {
+        instructionQueueControllerGetInsList(operationQueueDTO: OperationQueueDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseString> {
             return localVarFp.instructionQueueControllerGetInsList(operationQueueDTO, options).then((request) => request(axios, basePath));
         },
         /**
@@ -542,7 +544,7 @@ export interface InstructionQueueControllerApiInterface {
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    instructionQueueControllerGetInsList(operationQueueDTO: OperationQueueDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
+    instructionQueueControllerGetInsList(operationQueueDTO: OperationQueueDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseString>;
 
     /**
      * 插入盲发指令到指令队列，如果不存在正在过境的遥测计划则创建新的

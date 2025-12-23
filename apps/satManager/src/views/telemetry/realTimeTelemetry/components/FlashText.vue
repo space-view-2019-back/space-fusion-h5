@@ -25,8 +25,6 @@ watch(
 
     if (flag) {
       flag = false
-      console.log('初始化 ===================')
-
       return
     }
 

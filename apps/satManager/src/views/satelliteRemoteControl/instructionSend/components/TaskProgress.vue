@@ -34,7 +34,7 @@
 
 <script setup lang="ts">
 import { useAppStore } from '@common/store'
-import PlanSelectDialog from '@satManager/views/satelliteRemoteControl/instructionGenerator/components/PlanSelectDialog.vue'
+import PlanSelectDialog from '@satManager/components/PlanSelectDialog.vue'
 
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 

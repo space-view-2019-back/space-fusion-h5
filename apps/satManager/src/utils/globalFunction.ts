@@ -86,7 +86,13 @@ export const useProgressPercentage = (): any => {
       }
     }
 
-    const currentTime = new Date(systemTime)
+    let currentTime = new Date().toISOString()
+    if (systemTime) {
+      currentTime = dayjs(Number(systemTime) * 1000)
+        .add(8, 'hour')
+        .format('YYYY-MM-DD HH:mm:ss')
+    }
+
     const {
       scheduledEndTime,
       actualEndTime,
@@ -122,6 +128,7 @@ export const useProgressPercentage = (): any => {
       }
 
       const progress = (elapsedTime / expectedTime) * 100
+
       return Math.min(progress, 100) > 0
         ? Number(Math.min(progress, 100).toFixed(2))
         : 0

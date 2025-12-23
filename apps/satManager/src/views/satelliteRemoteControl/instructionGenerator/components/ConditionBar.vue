@@ -38,6 +38,7 @@
             value-format="YYYY-MM-DD HH:mm:ss"
             format="YYYY-MM-DD HH:mm:ss"
             size="small"
+            :editable="true"
             style="width: 220px"
             class="time-start-date-picker"
           />
@@ -49,6 +50,7 @@
             placeholder="结束时间"
             value-format="YYYY-MM-DD HH:mm:ss"
             format="YYYY-MM-DD HH:mm:ss"
+            :editable="true"
             size="small"
             style="width: 220px"
             class="time-end-date-picker"

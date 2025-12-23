@@ -10,7 +10,7 @@
       <div class="display-panel h-full w-[60%] overflow-hidden">
         <TemplateDisplay ref="templateDisplayRef" />
       </div>
-      <div class="display-panel ml-[1%] h-full w-[39%] overflow-hidden">
+      <div class="display-panel ml-[3px] h-full flex-1 overflow-hidden">
         <InstructionDisplay />
       </div>
     </div>
@@ -62,7 +62,6 @@ onBeforeUnmount(() => {
   InstructionGenerator.setIsCheck(false)
   InstructionGenerator.setCheckDataId(null)
   InstructionGenerator.setIsReject(true)
-
 
   appStore.setConstellationPageHeaderVisible(false)
 })

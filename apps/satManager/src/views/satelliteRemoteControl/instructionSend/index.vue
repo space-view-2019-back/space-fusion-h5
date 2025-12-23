@@ -9,10 +9,14 @@
         <!-- 实时遥测帧柱状图 -->
         <TelemetryFrame
           class="h-full w-full"
-          :data="{
-            chartData: realTimeData,
-            telemetryPlan: instructionSendStore.currentPlan,
-          }"
+          :data="telemetryFrameData"
+          :systemTime="app.systemTime"
+          :isPlanSelect="true"
+          :isStationSelect="true"
+          :stationInfo="stationInfo"
+          :stationOptions="stationOptions"
+          @plan-selected="handlePlanSelected"
+          @station-selected="handleStationSelected"
         />
       </div>
     </div>
@@ -20,31 +24,31 @@
     <!-- 指令内容container -->
     <div class="flex h-[65%] w-full gap-[8px]">
       <!-- 指令选择框 -->
-      <InstructionChose class="w-[70%] border border-(--border-dark)" />
+      <InstructionChose class="w-[70%] overflow-hidden" />
 
       <!-- 指令进度队列 -->
       <SendTimeLine
-        class="w-[30%] rounded-[4px] border border-(--border-dark)"
+        class="w-[30%] overflow-hidden rounded-[4px] border border-(--border-dark)"
+      />
+
+      <WebSocket
+        ref="webSocket"
+        :pageName="'[指令发送]'"
+        url="socket/sat-info"
+        @reconnect="reconnectSocket"
+        @on-w-s-message="onWSMessage"
+        @on-ws-open="reconnectSocket"
+      />
+
+      <WebSocket
+        ref="telemetryWebSocket"
+        :pageName="'[实时遥测]'"
+        url="socket/sat-info"
+        @reconnect="onRealTimeReconnectSocket"
+        @on-w-s-message="onRealTimeWSMessage"
+        @on-ws-open="onRealTimeReconnectSocket"
       />
     </div>
-
-    <WebSocket
-      ref="webSocket"
-      :pageName="'[指令发送]'"
-      url="socket/sat-info"
-      @reconnect="reconnectSocket"
-      @on-w-s-message="onWSMessage"
-      @on-ws-open="reconnectSocket"
-    />
-
-    <WebSocket
-      ref="telemetryWebSocket"
-      :pageName="'[实时遥测]'"
-      url="socket/sat-info"
-      @reconnect="onRealTimeReconnectSocket"
-      @on-w-s-message="onRealTimeWSMessage"
-      @on-ws-open="onRealTimeReconnectSocket"
-    />
   </div>
 </template>
 
@@ -52,21 +56,19 @@
 import { useAppStore } from '@common/store'
 import TelemetryFrame from '@satManager/components/TelemetryFrame/index.vue'
 import { useInstructionSendStore } from '@satManager/store/modules/InstructionSend'
-import { telemetryPlanApi } from '@satManager/utils/generatedRequest'
 
-import { computed, onBeforeUnmount, onMounted, watch } from 'vue'
-
-import { ElMessage } from 'element-plus'
+import { computed, onBeforeUnmount, onMounted } from 'vue'
 
 import { WebSocket } from '@monorepo/ui'
 
 import InstructionChose from './components/InstructionChose.vue'
 import RealTimeData from './components/RealTimeData.vue'
-import RealTimeFrame from './components/RealTimeFrame.vue'
 import SendTimeLine from './components/SendTimeline.vue'
-import TaskProgress from './components/TaskProgress.vue'
 import { useTableWebSocket } from './hooks'
 import { useRealTimeWebSocket } from './hooks/useRealTimeTelemetry'
+import { useStationInfo } from './hooks/useStationInfo'
+import { useSystemTime } from './hooks/useSystemTime'
+import { useTelemetryPlan } from './hooks/useTelemetryPlan'
 
 const instructionSendStore = useInstructionSendStore()
 const app = useAppStore()
@@ -80,93 +82,53 @@ const {
   realTimeData,
 } = useRealTimeWebSocket()
 
-const satellite = computed(() => app.satellite)
+const { handlePlanSelected } = useTelemetryPlan()
 
-/**
- * 获取当前卫星的圈次并设置到 store
- */
-const getCurrentPlan = async () => {
-  if (!satellite.value?.id) {
-    instructionSendStore.setCurrentPlan(null)
-    return
+const { stationOptions, handleStationSelected, stationInfo } = useStationInfo()
+
+useSystemTime()
+
+const telemetryFrameData = computed(() => {
+  return {
+    chartData: realTimeData.value,
+    telemetryPlan: instructionSendStore.currentPlan,
   }
+})
 
-  try {
-    const { data } =
-      await telemetryPlanApi.telemetryPlanControllerGetLastTelemetryPlan({
-        satelliteId: satellite.value.id,
-      })
-
-    if (data.status && data.info) {
-      instructionSendStore.setCurrentPlan(data.info)
-      console.log(data.info, 'data.info')
-
-      if (data.info.scheduledEndTime) {
-        clearTimeout(timer)
-        timer = null
-      }
-    } else {
-      ElMessage.warning('当前卫星无上一圈或正过境圈次！')
-      instructionSendStore.setCurrentPlan(null)
-    }
-  } catch (error) {
-    console.error('获取圈次失败:', error)
-    instructionSendStore.setCurrentPlan(null)
-  }
-}
-
-const handleSatelliteChange = (satellite: any) => {
-  // 卫星切换时获取新卫星的圈次
-  getCurrentPlan()
-}
-
-// 监听卫星变化
-watch(
-  () => satellite.value?.id,
-  () => {
-    getCurrentPlan()
-  }
-)
-
-// 获取系统时间
-let systemTimeTimer: any = null
-const getSystemTime = async () => {
-  const res = await app.getSystemTime()
-  if (!res) {
-    return
-  }
-
-  systemTimeTimer = setTimeout(() => {
-    getSystemTime()
-  }, 1000)
-}
-
-let timer: any = null
 onMounted(() => {
   app.getSatelliteGroup()
   app.setConstellationPageHeaderVisible(true)
-  // 页面加载时，如果有选中的卫星，获取圈次
-  getCurrentPlan()
-  timer = setTimeout(() => {
-    getCurrentPlan()
-  }, 1000)
-
-  getSystemTime()
 })
 
 onBeforeUnmount(() => {
   instructionSendStore.setQueueStatus(null)
-  instructionSendStore.setCurrentPlan(null)
   app.setConstellationPageHeaderVisible(false)
-  if (timer) {
-    clearTimeout(timer)
-    timer = null
-  }
-  if (systemTimeTimer) {
-    clearTimeout(systemTimeTimer)
-    systemTimeTimer = null
-  }
 })
 </script>
 
-<style scoped lang="scss"></style>
+<style scoped lang="scss">
+:deep(.vxe-table--render-wrapper) {
+  .vxe-table--header-wrapper {
+    background-color: var(--fill-base) !important;
+  }
+
+  color: var(--text-primary);
+  background-color: var(--fill-base) !important;
+  .vxe-header--column {
+    background-color: var(--fill-base) !important;
+  }
+  .vxe-table--header-inner-wrapper {
+    background-color: var(--fill-base) !important;
+  }
+  .vxe-table--body-inner-wrapper {
+    background-color: var(--fill-base) !important;
+  }
+  .vxe-table--scroll-y-virtual {
+    display: none;
+  }
+
+  .vxe-table--body-wrapper {
+    background-color: var(--fill-base) !important;
+  }
+}
+</style>

@@ -45,6 +45,11 @@ const PLATFORM_CONFIG = {
     port: 5179,
     path: '/sf-biz-ops',
   },
+  aitMultipleRealTimeTelemetry: {
+    name: 'AIT多星实时遥测',
+    port: 8123,
+    path: '/ait-multiple-real-time-telemetry',
+  },
 }
 
 // 后端环境配置 - 支持添加新的@@RE002@@环境
@@ -64,6 +69,11 @@ const BACKEND_ENVIRONMENTS = {
     apiUrl: 'http://10.67.206.11:32101',
     websocketUrl: 'ws://10.67.206.11:32101',
   },
+  AIT: {
+    name: 'AIT多星实时遥测',
+    apiUrl: 'http://10.67.206.150:8123',
+    websocketUrl: 'ws://10.67.206.150:8123',
+  },
   PROD: {
     name: '线上环境',
     apiUrl: 'https://fusion.qxsjcloud.com:9988/sf-api',
@@ -74,7 +84,7 @@ const BACKEND_ENVIRONMENTS = {
 // 默认配置
 const DEFAULT_CONFIG = {
   host: 'auto', // 'auto' 表示自动获取内网IP，也可以指定具体IP
-  environment: 'WH',
+  environment: 'AIT',
   outputFile: '.env.development',
   includeComments: true,
   includeOtherEnvironments: true,

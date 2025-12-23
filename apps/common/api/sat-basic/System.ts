@@ -115,3 +115,8 @@ export const saveLogsUpdateApi = (logData: string) => {
     logData,
   })
 }
+
+// 获取系统时间
+export const getSystemTimeApi = () => {
+  return axios.postJson<string>('/space-fusion-basic/system/secTime', {})
+}

@@ -5,7 +5,7 @@
     :fullscreen="true"
     :before-close="handleClose"
     :show-footer="false"
-    class="detail-dialog"
+    class="task-management-detail-dialog"
   >
     <div v-if="plan" class="detail-content">
       <!-- 左侧：任务信息 -->
@@ -473,7 +473,7 @@ const onInsSelected = async (ins: any) => {
 
   console.log(planIns, 'planIns')
 
-  await savePlanIns(planIns)
+  await savePlanIns(planIns, ins.name)
 }
 
 const handleAddInstruction = async () => {
@@ -524,7 +524,7 @@ const onBatchInsSelected = async (insArr: any[]) => {
 /**
  * 新增圈次指令
  */
-const savePlanIns = async (ins: any) => {
+const savePlanIns = async (ins: any, description: string) => {
   if (!plan.value?.id) {
     return
   }
@@ -532,8 +532,10 @@ const savePlanIns = async (ins: any) => {
     const response =
       await telemetryPlanApi.telemetryPlanControllerSaveOrUpdatePlanIns(ins)
     if (response.data?.status) {
-      ElMessage.success('圈次指令添加成功!')
-      instructionPickerVisible.value = false
+      ElMessage.success(`${description}指令添加成功!`)
+
+      instructionPickerRef.value?.cancelCurrentRow()
+
       await getPlanInstructions()
     }
   } catch (error) {
@@ -547,6 +549,12 @@ defineExpose({
 </script>
 
 <style lang="scss" scoped>
+:deep(.task-management-detail-dialog) {
+  .el-dialog__footer {
+    display: none;
+  }
+}
+
 .el-dialog__body {
   height: 100%;
 }
