@@ -27,7 +27,7 @@ const handlePackageListChange = (params: string[]) => {
 
 onMounted(() => {
   // 获取卫星组
-  AITStore.getSatelliteGroup()
+  // AITStore.getSatelliteGroup()
 })
 
 onBeforeUnmount(() => {

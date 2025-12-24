@@ -31,8 +31,8 @@
 </template>
 
 <script setup lang="ts">
-import ParamAPI from '@common/api/sat-basic/param'
-import { ParamGroupRes } from '@common/api/sat-basic/types/ParamTypes'
+import ParamAPI from '@ait/api/param'
+import { ParamGroupRes } from '@ait/api/types/ParamTypes'
 import { Search } from '@element-plus/icons-vue'
 import Bus from '@satManager/utils/eventbus'
 import PinyinMatch from 'pinyin-match'
@@ -120,25 +120,25 @@ const getParamGroup = async () => {
     return
   }
 
-  // const res = await ParamAPI.getAitParamGroup(AITStore.satelliteIds.map((i) => i[i.length - 1]))
-  // if (res.status) {
-  //   paramList.value = res.info
+  const res = await ParamAPI.getAitParamGroup(AITStore.satelliteIds.map((i) => i[i.length - 1]))
+  if (res.status) {
+    paramList.value = res.info
 
-  //   // 重新赋值
-  //   AITStore.selectedPackages = AITStore.selectedPackages.map((item) => {
-  //     let newData = paramList.value.find((i) => i.pkgCode == item.pkgCode)
-  //     return newData || item
-  //   })
+    // 重新赋值
+    AITStore.selectedPackages = AITStore.selectedPackages.map((item) => {
+      let newData = paramList.value.find((i) => i.pkgCode == item.pkgCode)
+      return newData || item
+    })
 
-  //   if (!paramList.value.length) {
-  //     clearSelected()
-  //   }
+    if (!paramList.value.length) {
+      clearSelected()
+    }
 
-  //   if (isFirst.value) {
-  //     init()
-  //     isFirst.value = false
-  //   }
-  // }
+    if (isFirst.value) {
+      init()
+      isFirst.value = false
+    }
+  }
 }
 
 const getGroupPackageGroups = (group: any) => {

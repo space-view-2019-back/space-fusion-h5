@@ -4,7 +4,7 @@
 
   <div class="flex h-full w-full flex-col p-4" ref="containerRef">
     <div
-      class="flex h-[48px] w-full flex-nowrap items-center overflow-x-scroll rounded-tl-[8px] rounded-tr-[8px] border-b border-(--border-dark) bg-(--bg-page) px-[10px] pt-[10px]"
+      class="flex h-[48px] w-full flex-nowrap items-center overflow-x-scroll rounded-tl-[8px] rounded-tr-[8px] border-b border-(--border-dark) bg-(--bg-page) px-[10px] pt-[10px] pb-[8px]"
     >
       <Checkbox
         v-model="checkAll"

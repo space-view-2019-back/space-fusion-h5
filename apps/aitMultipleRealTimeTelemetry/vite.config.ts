@@ -114,6 +114,7 @@ export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
     },
     // 构建配置
     build: {
+      outDir: 'dist_ait',
       chunkSizeWarningLimit: 2000,
       minify: 'terser',
       terserOptions: {

@@ -47,7 +47,7 @@ const PLATFORM_CONFIG = {
   },
   aitMultipleRealTimeTelemetry: {
     name: 'AIT多星实时遥测',
-    port: 8123,
+    port: 5180,
     path: '/ait-multiple-real-time-telemetry',
   },
 }

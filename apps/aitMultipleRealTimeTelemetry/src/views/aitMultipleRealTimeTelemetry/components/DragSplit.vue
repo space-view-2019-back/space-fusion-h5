@@ -9,20 +9,22 @@
         pickerLabelClass="mr-[32px]"
         style="width: calc(100% - 200px) !important"
       >
-        <Cascader
-          v-model="AITStore.satelliteIds"
-          :options="authedSatellite"
-          :props="{ multiple: true, expandTrigger: 'hover' }"
-          clearable
-          filterable
-          collapse-tags
-          :show-all-levels="false"
-          :max-collapse-tags="5"
-          style="width: 100% !important"
-          tag-type="primary"
-          placeholder="请选择卫星"
-          @change="setSatelliteMultiSelectList"
-        />
+        <div ref="cascaderContainerRef" class="w-full">
+          <Cascader
+            v-model="AITStore.satelliteIds"
+            :options="authedSatellite"
+            :props="{ multiple: true, expandTrigger: 'hover' }"
+            clearable
+            filterable
+            collapse-tags
+            :show-all-levels="false"
+            :max-collapse-tags="maxTags"
+            style="width: 100% !important"
+            tag-type="primary"
+            placeholder="请选择卫星"
+            @change="setSatelliteMultiSelectList"
+          />
+        </div>
       </FormLabel>
       <div class="w-200px">
         <FormLabel
@@ -86,10 +88,13 @@ import { ParamGroupRes } from '@common/api/sat-basic/types/ParamTypes'
 import { querySatelliteGroup } from '@ait/api/index'
 import Bus from '@satManager/utils/eventbus'
 import { VueDragSplit } from 'vue-drag-split'
+
+import { useElementSize } from '@vueuse/core'
+
 // 引入样式文件
 import 'vue-drag-split/dist/style.css'
 
-import { nextTick, onMounted, ref, watch } from 'vue'
+import { nextTick, onMounted, ref, watch, computed } from 'vue'
 
 import { Cascader, FormLabel, Switch, WebSocket } from '@monorepo/ui'
 
@@ -107,6 +112,86 @@ const AITStore = aitMultipleRealTimeTelemetryStore()
 const activeTabKey = ref('')
 const windowList = ref<any[]>([])
 const VueDragSplitRef = ref<any>(null)
+
+const cascaderContainerRef = ref(null)
+const { width: cascaderWidth } = useElementSize(cascaderContainerRef)
+
+// 创建 Canvas 上下文用于测量文本宽度
+let canvasContext: CanvasRenderingContext2D | null = null
+const measureTextWidth = (
+  text: string,
+  font = '12px "Helvetica Neue", Helvetica, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "微软雅黑", Arial, sans-serif'
+) => {
+  if (!canvasContext) {
+    const canvas = document.createElement('canvas')
+    canvasContext = canvas.getContext('2d')
+  }
+  if (canvasContext) {
+    canvasContext.font = font
+    return canvasContext.measureText(text).width
+  }
+  return 0
+}
+
+const maxTags = computed(() => {
+  const width = cascaderWidth.value
+  if (!width) return 1
+
+  const ids = AITStore.satelliteIds || []
+  const total = ids.length
+  if (total === 0) return 1
+
+  const map = AITStore.satelliteIdMap
+
+  // 常量定义 (px)
+  const CONTAINER_PADDING = 280 // 输入框左右内边距 + 箭头图标 + 清除图标
+  const TAG_PADDING = 30 // Tag 内边距 + 关闭图标
+  const TAG_GAP = 6 // Tag 之间的间距
+  const REST_TAG_WIDTH = 45 // "+ N" Tag 的预估宽度
+
+  const available = width - CONTAINER_PADDING
+  let currentWidth = 0
+  let count = 0
+
+  for (let i = 0; i < total; i++) {
+    const path = ids[i]
+    // 兼容 id 为数组或字符串的情况
+    const id = Array.isArray(path) ? path[path.length - 1] : path
+    const item = map?.[id]
+    // 获取 label，优先使用 map 中的数据，否则尝试直接展示 id (仅作为兜底)
+    const label =
+      item?.label || item?.name || (typeof id === 'string' ? id : 'Item')
+
+    const textWidth = measureTextWidth(label)
+    const tagWidth = textWidth + TAG_PADDING
+
+    if (i === total - 1) {
+      // 如果是最后一个 Tag，不需要预留 "+ N" 的空间
+      if (currentWidth + tagWidth <= available) {
+        count++
+      }
+    } else {
+      // 如果不是最后一个，需要判断放下当前 Tag 后，是否还有空间放 "+ N"
+      // 计算方式：当前累加宽度 + 当前Tag宽度 + 间距 + "+ N"宽度
+      const widthNeeded = currentWidth + tagWidth + TAG_GAP + REST_TAG_WIDTH
+      if (widthNeeded <= available) {
+        currentWidth += tagWidth + TAG_GAP
+        count++
+      } else {
+        // 放不下了，停止计算
+        break
+      }
+    }
+  }
+
+  // 当小于最大宽度时（即无法全部展示时），最大展示个数 + 1
+  if (count < total) {
+    count++
+  }
+
+  // 至少显示 1 个
+  return Math.max(1, count)
+})
 
 const { onWSMessage, reconnectSocket, webSocket, telemetryType } =
   useTableWebSocket()
@@ -295,8 +380,6 @@ const setSatelliteMultiSelectList = (data: any) => {
   )
 
   console.log(statelliteList, 'statelliteList')
-
-  // AITStore.setSatelliteIds(statelliteIds)
   AITStore.setSelectedSatelliteList(statelliteList)
 }
 

@@ -1,8 +1,10 @@
+import { SystemTypeEnum } from '@common/api/sat-basic/types/ResourceTypes'
+
 import type { App } from 'vue'
 
 import { createRouter, createWebHashHistory, RouteRecordRaw } from 'vue-router'
 
-export const Layout = () => import('@common/layout/index.vue')
+export const Layout = () => import('@/layout/index.vue')
 
 // 静态路由
 export const constantRoutes: RouteRecordRaw[] = [
@@ -12,17 +14,23 @@ export const constantRoutes: RouteRecordRaw[] = [
     meta: { hidden: true },
   },
   {
-    path: '/aitMultipleRealTimeTelemetry',
-    component: () => import('@/views/aitMultipleRealTimeTelemetry/index.vue'),
-    meta: { title: 'AIT多星实时遥测' },
-  },
-
-  // 默认进入AIT多星实时遥测页面
-  {
     path: '/',
+    component: Layout,
     redirect: '/aitMultipleRealTimeTelemetry',
+    children: [
+      // AIT多星遥测
+      {
+        path: '/aitMultipleRealTimeTelemetry',
+        name: 'AIT多星遥测',
+        component: () =>
+          import('@/views/aitMultipleRealTimeTelemetry/index.vue'),
+        meta: {
+          title: 'AIT多星遥测',
+          systemType: SystemTypeEnum.SAT_MANGER,
+        },
+      },
+    ],
   },
-
   {
     path: '/:W+',
     component: () => import('@/views/error-page/404.vue'),
