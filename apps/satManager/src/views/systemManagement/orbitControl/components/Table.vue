@@ -9,7 +9,7 @@
       auto-resize
       :row-config="{ isHover: true }"
       show-overflow
-      :scroll-y="{ enabled: true }"
+      :scroll-y="{ enabled: true, gt: 20 }"
     >
       <vxe-column type="seq" width="50" title="序号" />
       <vxe-column field="satelliteName" title="卫星名称">

@@ -45,6 +45,11 @@ const PLATFORM_CONFIG = {
     port: 5179,
     path: '/sf-biz-ops',
   },
+  aitMultipleRealTimeTelemetry: {
+    name: 'AIT多星实时遥测',
+    port: 5180,
+    path: '/ait-multiple-real-time-telemetry',
+  },
 }
 
 // 后端环境配置 - 支持添加新的@@RE002@@环境
@@ -63,6 +68,11 @@ const BACKEND_ENVIRONMENTS = {
     name: '陈沛华',
     apiUrl: 'http://10.67.206.11:32101',
     websocketUrl: 'ws://10.67.206.11:32101',
+  },
+  AIT: {
+    name: 'AIT多星实时遥测',
+    apiUrl: 'http://10.67.206.150:8123',
+    websocketUrl: 'ws://10.67.206.150:8123',
   },
   PROD: {
     name: '线上环境',

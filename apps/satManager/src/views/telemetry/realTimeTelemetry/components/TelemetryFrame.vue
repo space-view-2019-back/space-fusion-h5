@@ -7,14 +7,16 @@
   >
     <div class="telemetry-frame-info mb-[4px] flex justify-between">
       <div>
-        <Tag
-          labelClassName="text-[10px]"
-          class="plan min-w-[130px]"
-          size="small"
-          effect="light"
-        >
-          {{ RTTStore.lastTelemetryPlan?.code || '未匹配到圈次' }}
-        </Tag>
+        <div class="flex items-center gap-[4px]">
+          <Tag
+            labelClassName="text-[10px]"
+            class="plan min-w-[130px]"
+            size="small"
+            effect="light"
+          >
+            {{ RTTStore.lastTelemetryPlan?.code || '未匹配到圈次' }}
+          </Tag>
+        </div>
       </div>
       <div>
         <Tag
@@ -61,7 +63,7 @@
         class="progress-bar"
         :percentage="getPercentage"
         :format="formatPercentage"
-        :status="timeDesc === '正在过境' ? 'success' : ''"
+        :status="percentageColors"
       >
         <div class="text-xs">{{ getPercentage }}%</div>
       </Progress>
@@ -120,12 +122,12 @@ import {
 
 import { SvgIcon } from '@monorepo/svgIcon'
 import { Progress, Tag } from '@monorepo/ui'
-import { WebSocket } from '@monorepo/ui'
+import { FormLabel, Select, SelectOption, WebSocket } from '@monorepo/ui'
 
 import { queryTelemetryFrameQualityData } from '@/api/sat-telemetry/types/TelemetryFrameModelTypes'
 import { useAppStore, useRealTimeTelemetryStore, useThemeStore } from '@/store'
 import { duration } from '@/utils/dateUtils'
-import { urlDownload } from '@/utils/globalFunction'
+import { urlDownload, useProgressPercentage } from '@/utils/globalFunction'
 
 import {
   TagsTypeMap,
@@ -154,6 +156,9 @@ const props = withDefaults(defineProps<PropsType>(), {
 const app = useAppStore()
 const themeStore = useThemeStore()
 const RTTStore = useRealTimeTelemetryStore()
+
+// 使用进度百分比计算函数
+const { getProgressPercentage, percentageColors } = useProgressPercentage()
 
 // 图表面板显示状态 - 改为控制图表面板
 const showChartPanel = ref(false)
@@ -225,12 +230,14 @@ const targetPoints = computed(() => {
  * WebSocket（仅在 websocket 模式下使用）
  */
 const { onWSMessage, reconnectSocket, webSocket, socketData } =
-  props.dataSource === 'websocket' ? useTelemetryFrameWebsocket() : {
-    onWSMessage: () => {},
-    reconnectSocket: () => {},
-    webSocket: ref(),
-    socketData: ref(),
-  }
+  props.dataSource === 'websocket'
+    ? useTelemetryFrameWebsocket()
+    : {
+        onWSMessage: () => {},
+        reconnectSocket: () => {},
+        webSocket: ref(),
+        socketData: ref(),
+      }
 
 // 数据高度
 const dataHeight = ref(0)
@@ -761,19 +768,15 @@ const getPercentage = computed(() => {
   if (!RTTStore.lastTelemetryPlan) {
     return 0
   }
-  if (RTTStore.lastTelemetryPlan.actualEndTime) return 100
-  if (RTTStore.lastTelemetryPlan.actualStartTime) {
-    const actualTimeDiff = dayjs().diff(
-      dayjs(RTTStore.lastTelemetryPlan.actualStartTime),
-      'second'
-    )
-    const scheduleTimeDiff = dayjs(
-      RTTStore.lastTelemetryPlan.scheduledEndTime
-    ).diff(dayjs(RTTStore.lastTelemetryPlan.scheduledStartTime), 'second')
-    const percentage = Math.floor((actualTimeDiff / scheduleTimeDiff) * 100)
-    return percentage > 100 ? 100 : percentage > 0 ? percentage : 0
+  let systemTime = new Date().toISOString()
+
+  if (app.systemTime) {
+    systemTime = app.systemTime
   }
-  return 0
+
+  return Math.floor(
+    getProgressPercentage(RTTStore.lastTelemetryPlan, systemTime)
+  )
 })
 
 const timeDesc = computed(() => {

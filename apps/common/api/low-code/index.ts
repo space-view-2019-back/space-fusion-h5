@@ -246,3 +246,26 @@ export default class lowCodeAPI {
     return axios.postJson<any>(`${baseUrl}/wave-process/rollbackNode`, data)
   }
 }
+
+
+// 导出表单模板
+export const exportTemplateApi = (formId: string | number) => {
+  return axios.postJson<any>(
+    `${baseUrl}/dynamic-data/exportTemplate?formId=${formId}`,
+    {},
+    {
+      responseType: 'blob',
+      responseRaw: true,
+    }
+  )
+}
+
+// 导入表单数据
+export const importFormDataApi = (formId: string | number, file: File) => {
+  const formData = new FormData()
+  formData.append('file', file)
+  return axios.postFile<any>(
+    `${baseUrl}/dynamic-data/parseImportData?formId=${formId}`,
+    formData
+  )
+}

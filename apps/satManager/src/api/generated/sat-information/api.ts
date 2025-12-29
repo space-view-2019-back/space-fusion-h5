@@ -18,4 +18,5 @@ export * from './apis/ding-robot-controller-api';
 export * from './apis/memory-controller-api';
 export * from './apis/provider-controller-api';
 export * from './apis/tcp-service-controller-api';
+export * from './apis/vehicle-sensor-data-controller-api';
 

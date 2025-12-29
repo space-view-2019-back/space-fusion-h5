@@ -1,5 +1,5 @@
 <template>
-  <div class="h-full w-full">
+  <div class="h-[calc(100%-35px)] w-full" ref="insSelectedTableContainerRef">
     <div class="flex h-full flex-col">
       <!-- 已选指令 -->
       <vxe-table
@@ -8,14 +8,19 @@
         empty-text="暂无数据..."
         show-overflow="tooltip"
         border="none"
-        :row-config="{ height: 40 }"
-        :height="getInsSelectedTableHeight"
+        :row-config="{
+          height: 40,
+          useKey: true,
+          keyField: 'uuid',
+          isHover: true,
+        }"
+        :height="insSelectedTableHeight - 40"
         :row-class-name="markFixedInstruction"
-        :scroll-y="{ enabled: true }"
+        :scroll-y="{ enabled: true, gt: 20 }"
         align="center"
       >
-        <vxe-column type="seq" title="序号" align="center" width="45" />
-        <vxe-column title="固定" align="center" width="45">
+        <vxe-column type="seq" title="序号" align="center" width="50" />
+        <vxe-column title="固定" align="center" width="50">
           <template #default="{ row }">
             <svg
               v-if="row.isFixed"
@@ -49,8 +54,13 @@
             </svg>
           </template>
         </vxe-column>
-        <vxe-column field="code" title="代号" align="center" width="50" />
-        <vxe-column field="name" title="指令名称" align="center" min-width="140" />
+        <vxe-column field="code" title="代号" align="center" width="70" />
+        <vxe-column
+          field="name"
+          title="指令名称"
+          align="center"
+          min-width="130"
+        />
         <vxe-column
           v-if="canManage"
           field="content"
@@ -62,6 +72,7 @@
           <template #default="{ row }">
             <Switch
               v-model="row.instructionSendType"
+              size="small"
               :active-value="enums.instructionSendType.AUTO_SEND.value"
               :inactive-value="enums.instructionSendType.MANUAL_SEND.value"
             />
@@ -71,7 +82,7 @@
           <template #default="{ row }">
             <Button
               v-if="canSendDirectly"
-              class="operation-button"
+              class="operation-button ml-[5px]"
               type="warning"
               size="small"
               :disabled="queueStatus === 2"
@@ -82,7 +93,7 @@
             <Button
               size="small"
               type="danger"
-              class="operation-button"
+              class="operation-button !ml-[5px]"
               @click="removeSelectedInstruction(row.uuid)"
             >
               移除
@@ -91,12 +102,14 @@
         </vxe-column>
       </vxe-table>
 
-      <div v-if="canManage" class="mt-[10px] flex h-[5%] items-center justify-between">
+      <div v-if="canManage" class="flex items-center justify-between p-[5px]">
         <!-- 插入方式选择 -->
         <div class="ml-[10px] flex items-center">
           <p class="mr-[10px]">指令插入位置：</p>
-          <Radio v-model="insertMethod" :label="1">当前位置</Radio>
-          <Radio v-model="insertMethod" :label="2">队列末尾</Radio>
+          <RadioGroup v-model="insertMethod" size="small">
+            <Radio :label="1" :value="1" size="small">当前位置</Radio>
+            <Radio :label="2" :value="2" size="small">队列末尾</Radio>
+          </RadioGroup>
         </div>
 
         <!-- 发送-保存-导入 快速序列 -->
@@ -120,8 +133,8 @@
           <Button
             size="small"
             type="primary"
-            @click="showSendConfirmDialog(2, table.data)"
             :disabled="!queueStatus || !table.data.length"
+            @click="showSendConfirmDialog(2, table.data)"
           >
             发送序列
           </Button>
@@ -130,26 +143,54 @@
     </div>
 
     <!-- 直接发送Dialog -->
-    <SendConfirmDialog ref="sendConfirmDialogRef" />
+    <SendConfirmDialog
+      ref="sendConfirmDialogRef"
+      @sendInsDirectly="sendInsDirectly"
+      @sendBlockDirectly="sendBlockDirectly"
+      @insertInsList="insertInsList"
+    />
 
     <!-- 导入快速序列 -->
-    <!-- TODO: 需要创建 ImportInstructionSequence 组件 -->
-    <!-- <ImportInstructionSequence /> -->
+    <ImportInstructionSequence v-model:visible="importDialogVisible" />
+
+    <!-- 保存快速序列 -->
+    <SequenceEditDialog
+      v-model:visible="editDialog.isVisible"
+      v-model:name="editDialog.name"
+      v-model:description="editDialog.description"
+      :data="editDialog.data"
+      :is-modify="editDialog.isModify"
+      :sequence-options="sequenceOptions"
+      @change="onEditDialogInsSequenceChange"
+      @save="saveInsSequence"
+      @cancel="editDialog.isVisible = false"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useAppStore } from '@common/store'
+// TODO: 需要找到新项目中的工具函数和 API
+import { getUUID } from '@satManager/utils/globalFunction'
+import { useElementSize } from '@vueuse/core'
+import { cloneDeep } from 'lodash-es'
 import Sortable from 'sortablejs'
+
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+
 import { ElMessage } from 'element-plus'
 
-import { useAppStore } from '@common/store'
-import { useInstructionSendStore } from '../store/useInstructionSendStore'
-import { Switch, Button, Radio } from '@monorepo/ui'
+import { Button, Radio, RadioGroup, Switch } from '@monorepo/ui'
+
+import eventbus from '@/utils/eventbus'
+import { instructionQueueApi, userSequenceApi } from '@/utils/generatedRequest'
+
 import enums from '../enums/enums'
+import { useInstructionSendStore } from '../store/useInstructionSendStore'
+import ImportInstructionSequence from './ImportInstructionSequence.vue'
 import SendConfirmDialog from './SendConfirmDialog.vue'
-// TODO: 需要找到新项目中的工具函数和 API
-// import { getUUID, deepClone } from '@/utils/...'
+import SequenceEditDialog from './SequenceEditDialog.vue'
+
 // import InstructionModel from '@/api/...'
 
 const appStore = useAppStore()
@@ -157,6 +198,7 @@ const instructionSendStore = useInstructionSendStore()
 
 const insSelectedTableRef = ref()
 const sendConfirmDialogRef = ref()
+const importDialogVisible = ref(false)
 
 const table = ref<{ data: any[]; key: string }>({
   data: [],
@@ -164,6 +206,21 @@ const table = ref<{ data: any[]; key: string }>({
 })
 const insertMethod = ref(1)
 let sortable: any = null
+
+const sequenceOptions = ref<any[]>([])
+const editDialog = ref({
+  isModify: false,
+  id: null as number | null,
+  isVisible: false,
+  name: '',
+  description: '',
+  data: [] as any[],
+})
+
+const insSelectedTableContainerRef = ref()
+const { height: insSelectedTableHeight } = useElementSize(
+  insSelectedTableContainerRef
+)
 
 const satellite = computed(() => appStore.satellite)
 const currentPlan = computed(() => instructionSendStore.currentPlan)
@@ -180,32 +237,26 @@ const canSendDirectly = computed(() => {
   return true
 })
 
-const getInsSelectedTableHeight = computed(() => {
-  return document.body.offsetHeight * 0.54 - 70
-})
-
 // TODO: 需要实现事件总线或使用 provide/inject
 // const eventBus = useEventBus()
 
 const openImportInstructionSequenceDialog = () => {
-  // TODO: 实现事件总线
-  // eventBus.emit('openImportInstructionSequenceDialog')
+  importDialogVisible.value = true
 }
 
 const addSelectedInstruction = (ins: any) => {
-  // TODO: 需要实现 getUUID 和 deepClone
-  // ins.uuid = getUUID()
-  ins.uuid = `${Date.now()}-${Math.random()}`
+  ins.uuid = getUUID()
   ins.instructionSendType = enums.instructionSendType.AUTO_SEND.value
   // table.value.data.push(deepClone(ins))
   table.value.data.push(JSON.parse(JSON.stringify(ins)))
   setSelectedInstruction(table.value.data)
+
+  console.log(table.value, 'table.value')
 }
 
 const batchAddSelectedInstruction = (insArr: any[]) => {
   insArr.forEach((e) => {
-    // e.uuid = getUUID()
-    e.uuid = `${Date.now()}-${Math.random()}`
+    e.uuid = getUUID()
     e.code = '-'
     e.name = e.description
     e.instructionSendType = 1
@@ -221,7 +272,9 @@ const initInsSelectedTableDrag = () => {
     if (!insSelectedTable) return
 
     // vxe-table 的 body 选择器
-    const tbody = insSelectedTable.$el?.querySelector('.vxe-table--body-wrapper tbody')
+    const tbody = insSelectedTable.$el?.querySelector(
+      '.vxe-table--body-wrapper tbody'
+    )
     if (!tbody) return
 
     sortable = Sortable.create(tbody, {
@@ -265,48 +318,165 @@ const insertInsList = async (stationId: number) => {
     return
   }
 
-  // TODO: 实现 API 调用
-  // const suspendPromise = await InstructionModel.suspendInsSending(currentPlan.value.id)
-  // if (!suspendPromise.data.status) {
-  //   return
-  // }
+  const suspendPromise =
+    await instructionQueueApi.instructionQueueControllerSuspendInsSending({
+      telemetryPlanId: String(currentPlan.value.id),
+      satelliteId: satellite.value?.id || '',
+    })
+  if (!suspendPromise.data.status) {
+    return
+  }
 
-  // const insList = []
-  // table.value.data.forEach((item) => {
-  //   if (item.id) {
-  //     insList.push({
-  //       id: item.id,
-  //       sendType: item.instructionSendType,
-  //     })
-  //   } else {
-  //     insList.push({
-  //       sendType: item.instructionSendType,
-  //       dataBlock: {
-  //         insType: item.type,
-  //         content: item.content,
-  //         description: item.name,
-  //       },
-  //     })
-  //   }
-  // })
+  const insList: any[] = []
+  table.value.data.forEach((item) => {
+    if (item.id) {
+      insList.push({
+        id: item.id,
+        sendType: item.instructionSendType,
+      })
+    } else {
+      insList.push({
+        sendType: item.instructionSendType,
+        dataBlock: {
+          insType: String(item.type) as any,
+          content: item.content,
+          description: item.name,
+        },
+      })
+    }
+  })
 
-  // const promise = await InstructionModel.insertIns(
-  //   currentPlan.value.id,
-  //   insertMethod.value,
-  //   insList,
-  //   stationId
-  // )
-  // if (promise.data.status) {
-  //   instructionSendStore.setCurrentPlan(promise.data.info)
-  //   ElMessage.success('序列发送成功！')
-  //   const fixedIns = table.value.data.filter((item) => item.isFixed)
-  //   setSelectedInstruction(fixedIns)
-  // }
+  const promise =
+    await instructionQueueApi.instructionQueueControllerInsertQueueInstruction({
+      telemetryPlanId: String(currentPlan.value.id),
+      insertType: String(insertMethod.value) as any,
+      instructionVos: insList,
+      stationId: getNewStationId(stationId),
+      satelliteId: satellite.value?.id || '',
+    })
+  if (promise.data.status) {
+    // instructionSendStore.setCurrentPlan(promise.data.info)
+    ElMessage.success('序列发送成功！')
+    const fixedIns = table.value.data.filter((item) => item.isFixed)
+    setSelectedInstruction(fixedIns)
+  }
 }
 
+const getNewStationId = (stationId: any) => {
+  if (stationId) {
+    if (Array.isArray(stationId)) {
+      return stationId[stationId.length - 1]
+    }
+
+    return stationId
+  }
+  return instructionSendStore.currentPlan?.sendStationId || ''
+}
+
+/**
+ * 打开指令序列编辑Dialog
+ */
 const openInsSequenceDialog = () => {
-  // TODO: 实现事件总线
-  // eventBus.emit('openInsSequenceDialog', table.value.data)
+  // 清空原值
+  editDialog.value = {
+    isModify: false,
+    id: null,
+    isVisible: true,
+    name: '',
+    description: '',
+    data: [],
+  }
+
+  // 获取当前已选指令
+  editDialog.value.data = cloneDeep(table.value.data)
+}
+
+/**
+ * 用户序列编辑框中选中序列变更触发事件
+ */
+const onEditDialogInsSequenceChange = (sequenceName: string) => {
+  const sequence = sequenceOptions.value.find((e) => e.name === sequenceName)
+  editDialog.value.description = sequence ? sequence.description : ''
+  editDialog.value.isModify = !!sequence
+}
+
+/**
+ * 查询快速序列
+ */
+const queryInsSequence = async () => {
+  if (!satellite.value?.id) {
+    sequenceOptions.value = []
+    return
+  }
+  try {
+    const response = await userSequenceApi.userSequenceControllerList({
+      satelliteId: String(satellite.value.id),
+    })
+    if (response.data?.status && response.data?.info) {
+      sequenceOptions.value = response.data.info
+    } else {
+      sequenceOptions.value = []
+    }
+  } catch (error) {
+    console.error('查询快速序列失败:', error)
+    sequenceOptions.value = []
+  }
+}
+
+/**
+ * 保存快速序列事件
+ */
+const saveInsSequence = async () => {
+  if (!editDialog.value.name) {
+    ElMessage.error('未指定序列名称!')
+    return
+  }
+
+  if (!satellite.value?.id) {
+    ElMessage.error('未选择卫星!')
+    return
+  }
+
+  // 判断是是否是修改快速序列
+  const sequence = sequenceOptions.value.find(
+    (e) => e.name === editDialog.value.name
+  )
+
+  const insSeqDTOList = editDialog.value.data.map((sequenceIns) => {
+    return {
+      type: String(sequenceIns.type) as any,
+      code: sequenceIns.code || '',
+      name: sequenceIns.name || '',
+      content: sequenceIns.content || '',
+      instructionId: sequenceIns.id ? String(sequenceIns.id) : undefined,
+    }
+  })
+
+  try {
+    const response = await userSequenceApi.userSequenceControllerSaveOrUpdate({
+      id: sequence ? String(sequence.id) : undefined,
+      name: editDialog.value.name,
+      description: editDialog.value.description || undefined,
+      satelliteId: String(satellite.value.id),
+      insSeqDTOList: insSeqDTOList,
+    })
+
+    editDialog.value.isVisible = false
+
+    if (response.data?.status) {
+      await queryInsSequence()
+      ElMessage.success('快速序列保存成功！')
+      // 通知 InstructionSequence 组件更新序列列表
+      eventbus.$emit('batchSaveInsSequence')
+    } else {
+      ElMessage.error(
+        `快速序列保存失败！原因：${response.data?.msg || '未知错误'}`
+      )
+    }
+  } catch (error) {
+    console.error('保存快速序列失败:', error)
+    ElMessage.error('快速序列保存失败！')
+  }
 }
 
 const showSendConfirmDialog = (type: number, insList: any[]) => {
@@ -318,42 +488,39 @@ const showSendConfirmDialog = (type: number, insList: any[]) => {
 }
 
 const sendInsDirectly = async (stationId: number, row: any) => {
-  // TODO: 实现 API 调用
-  // const promise = await InstructionModel.insertBlindIns(
-  //   currentPlan.value.id,
-  //   row.id,
-  //   stationId,
-  //   satellite.value.id
-  // )
-  // if (promise.data.status) {
-  //   instructionSendStore.setCurrentPlan(promise.data.info)
-  //   ElMessage.success(`${row.name} 指令,直接发送成功！`)
-  //   if (!row.isFixed) {
-  //     removeSelectedInstruction(row.uuid)
-  //   }
-  // }
+  const promise =
+    await instructionQueueApi.instructionQueueControllerInsertBlindIns({
+      satelliteId: satellite.value?.id || '',
+      stationId: getNewStationId(stationId),
+      instructionId: row.id,
+    })
+  if (promise.data.status) {
+    // instructionSendStore.setCurrentPlan(promise.data.info)
+    ElMessage.success(`${row.name} 指令,直接发送成功！`)
+    if (!row.isFixed) {
+      removeSelectedInstruction(row.uuid)
+    }
+  }
 }
 
 const sendBlockDirectly = async (stationId: number, row: any) => {
-  // TODO: 实现 API 调用
-  // const insInfo = {
-  //   content: row.content,
-  //   description: row.name,
-  //   insType: row.type,
-  // }
-  // const promise = await InstructionModel.insertBlindBlockIns(
-  //   currentPlan.value.id,
-  //   insInfo,
-  //   stationId,
-  //   satellite.value.id
-  // )
-  // if (promise.data.status) {
-  //   instructionSendStore.setCurrentPlan(promise.data.info)
-  //   ElMessage.success(`${row.name} 指令,直接发送成功！`)
-  //   if (!row.isFixed) {
-  //     removeSelectedInstruction(row.uuid)
-  //   }
-  // }
+  const dataBlock = {
+    content: row.content,
+    description: row.name,
+    insType: String(row.type) as any,
+  }
+  const promise =
+    await instructionQueueApi.instructionQueueControllerInsertBlindIns({
+      satelliteId: satellite.value?.id || '',
+      stationId: getNewStationId(stationId),
+      dataBlock: dataBlock,
+    })
+  if (promise.data.status) {
+    ElMessage.success(`${row.name} 指令,直接发送成功！`)
+    if (!row.isFixed) {
+      removeSelectedInstruction(row.uuid)
+    }
+  }
 }
 
 const fixedInstruction = (row: any) => {
@@ -380,30 +547,45 @@ const refreshSelectedInsTable = () => {
 }
 
 const setSelectedInstruction = (data: any[]) => {
-  table.value.data = data
-  // vxe-table 会自动响应 data 变化
+  table.value.data = data.map((i) => i)
+
+  console.log(table.value.data, 'table.value.data')
 }
 
 const getSelectedInstruction = () => {
   return table.value.data
 }
 
-// TODO: 需要实现事件总线监听
-// onMounted(() => {
-//   eventBus.on('refreshSelectedInsTable', refreshSelectedInsTable)
-//   eventBus.on('getSelectedInstruction', getSelectedInstruction)
-//   eventBus.on('setSelectedInstruction', setSelectedInstruction)
-//   initInsSelectedTableDrag()
-// })
-
-// onBeforeUnmount(() => {
-//   eventBus.off('refreshSelectedInsTable')
-//   eventBus.off('getSelectedInstruction')
-//   eventBus.off('setSelectedInstruction')
-// })
-
 onMounted(() => {
   initInsSelectedTableDrag()
+  // 查询快速序列
+  queryInsSequence()
+  // 监听打开序列编辑对话框事件
+  eventbus.$on('openInsSequenceDialog', (selectedInsList: any[]) => {
+    editDialog.value = {
+      isModify: false,
+      id: null,
+      isVisible: true,
+      name: '',
+      description: '',
+      data: cloneDeep(selectedInsList || table.value.data),
+    }
+  })
+  // 监听设置已选指令事件（当切换指令序列时触发）
+  eventbus.$on('setSelectedInstruction', setSelectedInstruction)
+
+  // 监听设置固定所有指令事件
+  eventbus.$on('setFixedAll', (isFixed: boolean) => {
+    table.value.data.forEach((item) => {
+      item.isFixed = isFixed
+    })
+  })
+})
+
+onBeforeUnmount(() => {
+  eventbus.$off('openInsSequenceDialog')
+  eventbus.$off('setSelectedInstruction')
+  eventbus.$off('setFixedAll')
 })
 
 watch(
@@ -414,7 +596,10 @@ watch(
     }
     // 清空已选择指令
     setSelectedInstruction([])
-  }
+    // 查询快速序列
+    queryInsSequence()
+  },
+  { immediate: true }
 )
 
 defineExpose({
@@ -434,9 +619,13 @@ defineExpose({
   padding: 6px 10px;
 }
 
+.vxe-table {
+  font-size: 12px !important;
+}
+
 /* 高亮显示被固定的指令 */
 :deep(.fixed-instruction) {
-  background: linen !important;
+  background: var(--fill-darker) !important;
 
   td {
     background: unset !important;

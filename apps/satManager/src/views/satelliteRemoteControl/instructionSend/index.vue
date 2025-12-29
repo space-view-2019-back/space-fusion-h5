@@ -1,57 +1,134 @@
 <template>
-  <div class="flex h-full flex-col">
-    <!-- 星座选择头 -->
-    <PageHeader class="bg-white" @on-satellite-change="handleSatelliteChange" />
-
+  <div class="flex h-full flex-col gap-[8px]">
     <!-- 遥测内容container -->
-    <div class="mt-[3px] flex h-[35%] w-full">
+    <div class="flex h-[35%] w-full gap-[8px]">
       <!--  实时遥测  -->
       <RealTimeData class="w-1/2" />
 
-      <div class="ml-[4px] flex h-full w-[calc(50%-3px)] flex-col">
-        <!-- 过境进度 -->
-        <div class="mb-[3px] h-[15%]">
-          <TaskProgress class="h-full w-full" />
-        </div>
+      <div class="flex h-full w-[calc(50%-3px)] flex-col">
         <!-- 实时遥测帧柱状图 -->
-        <div class="h-[85%]">
-          <RealTimeFrame class="h-full w-full" />
-        </div>
+        <TelemetryFrame
+          class="h-full w-full"
+          :data="telemetryFrameData"
+          :systemTime="app.systemTime"
+          :isPlanSelect="true"
+          :isStationSelect="true"
+          :stationInfo="stationInfo"
+          :stationOptions="stationOptions"
+          @plan-selected="handlePlanSelected"
+          @station-selected="handleStationSelected"
+        />
       </div>
     </div>
 
     <!-- 指令内容container -->
-    <div class="mt-[3px] flex h-[60%] w-full">
+    <div class="flex h-[65%] w-full gap-[8px]">
       <!-- 指令选择框 -->
-      <InstructionChose class="w-[70%]" />
+      <InstructionChose class="w-[70%] overflow-hidden" />
 
       <!-- 指令进度队列 -->
-      <SendTimeLine class="ml-[4px] w-[30%]" />
+      <SendTimeLine
+        class="w-[30%] overflow-hidden rounded-[4px] border border-(--border-dark)"
+      />
+
+      <WebSocket
+        ref="webSocket"
+        :pageName="'[指令发送]'"
+        url="socket/sat-info"
+        @reconnect="reconnectSocket"
+        @on-w-s-message="onWSMessage"
+        @on-ws-open="reconnectSocket"
+      />
+
+      <WebSocket
+        ref="telemetryWebSocket"
+        :pageName="'[实时遥测]'"
+        url="socket/sat-info"
+        @reconnect="onRealTimeReconnectSocket"
+        @on-w-s-message="onRealTimeWSMessage"
+        @on-ws-open="onRealTimeReconnectSocket"
+      />
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount } from 'vue'
+import { useAppStore } from '@common/store'
+import TelemetryFrame from '@satManager/components/TelemetryFrame/index.vue'
+import { useInstructionSendStore } from '@satManager/store/modules/InstructionSend'
 
-import { useInstructionSendStore } from './store/useInstructionSendStore'
+import { computed, onBeforeUnmount, onMounted } from 'vue'
+
+import { WebSocket } from '@monorepo/ui'
+
 import InstructionChose from './components/InstructionChose.vue'
-import PageHeader from './components/PageHeader.vue'
 import RealTimeData from './components/RealTimeData.vue'
-import RealTimeFrame from './components/RealTimeFrame.vue'
 import SendTimeLine from './components/SendTimeline.vue'
-import TaskProgress from './components/TaskProgress.vue'
+import { useTableWebSocket } from './hooks'
+import { useRealTimeWebSocket } from './hooks/useRealTimeTelemetry'
+import { useStationInfo } from './hooks/useStationInfo'
+import { useSystemTime } from './hooks/useSystemTime'
+import { useTelemetryPlan } from './hooks/useTelemetryPlan'
 
 const instructionSendStore = useInstructionSendStore()
+const app = useAppStore()
 
-const handleSatelliteChange = (satellite: any) => {
-  // 处理卫星切换逻辑
-}
+const { onWSMessage, reconnectSocket, webSocket } = useTableWebSocket()
+
+const {
+  onWSMessage: onRealTimeWSMessage,
+  reconnectSocket: onRealTimeReconnectSocket,
+  telemetryWebSocket,
+  realTimeData,
+} = useRealTimeWebSocket()
+
+const { handlePlanSelected } = useTelemetryPlan()
+
+const { stationOptions, handleStationSelected, stationInfo } = useStationInfo()
+
+useSystemTime()
+
+const telemetryFrameData = computed(() => {
+  return {
+    chartData: realTimeData.value,
+    telemetryPlan: instructionSendStore.currentPlan,
+  }
+})
+
+onMounted(() => {
+  app.getSatelliteGroup()
+  app.setConstellationPageHeaderVisible(true)
+})
 
 onBeforeUnmount(() => {
   instructionSendStore.setQueueStatus(null)
-  instructionSendStore.setCurrentPlan(null)
+  app.setConstellationPageHeaderVisible(false)
 })
 </script>
 
-<style scoped lang="scss"></style>
+<style scoped lang="scss">
+:deep(.vxe-table--render-wrapper) {
+  .vxe-table--header-wrapper {
+    background-color: var(--fill-base) !important;
+  }
+
+  color: var(--text-primary);
+  background-color: var(--fill-base) !important;
+  .vxe-header--column {
+    background-color: var(--fill-base) !important;
+  }
+  .vxe-table--header-inner-wrapper {
+    background-color: var(--fill-base) !important;
+  }
+  .vxe-table--body-inner-wrapper {
+    background-color: var(--fill-base) !important;
+  }
+  .vxe-table--scroll-y-virtual {
+    display: none;
+  }
+
+  .vxe-table--body-wrapper {
+    background-color: var(--fill-base) !important;
+  }
+}
+</style>

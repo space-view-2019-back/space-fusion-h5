@@ -1,22 +1,29 @@
 <template>
-  <div class="flex h-full w-full flex-nowrap">
+  <div class="instruction-chose-container flex h-full flex-nowrap gap-[8px]">
     <!-- 指令挑选框 -->
-    <div class="h-full w-1/2 border border-[#EBEEF5] bg-white">
-      <instruction-picker
+    <div
+      class="h-full w-1/2 overflow-hidden rounded-[4px] border border-(--border-dark)"
+    >
+      <InstructionPicker
         v-if="satellite"
+        :isSendInstruction="true"
+        :table-height="getInsChoseTableHeight"
         :satellite-id="String(satellite.id)"
         :is-show-ins-content="isShowInstructionContent"
         :has-manage-permissions="isShowInstructionContent"
-        :table-height="getInsChoseTableHeight"
         @on-ins-selected="onInsSelected"
         @on-batch-ins-selected="onBatchInsSelected"
       />
     </div>
 
     <!-- 已选指令框 -->
-    <div class="ml-[4px] h-full w-1/2 border border-[#EBEEF5] bg-white">
+    <div
+      class="instruction-selected-container h-full w-1/2 rounded-[4px] border border-(--border-dark)"
+    >
       <!-- 操作快速序列 -->
-      <instruction-sequence />
+      <div class="py-[5px] px-[10px] border-b border-(--border-dark)">
+        <InstructionSequence />
+      </div>
 
       <!-- 已选指令 -->
       <instruction-selected ref="instructionSelectedRef" />
@@ -25,13 +32,13 @@
 </template>
 
 <script setup lang="ts">
+import { useAppStore } from '@common/store'
+import InstructionPicker from '@satManager/components/InstructionPicker.vue'
+
 import { computed, ref } from 'vue'
 
-import { useAppStore } from '@common/store'
-// TODO: 需要找到新项目中的 InstructionPicker 和 InstructionSequence 组件
-// import InstructionPicker from '@/components/InstructionPicker.vue'
-// import InstructionSequence from '@/components/InstructionSequence.vue'
 import InstructionSelected from './InstructionSelected.vue'
+import InstructionSequence from './InstructionSequence.vue'
 
 const appStore = useAppStore()
 
@@ -58,4 +65,27 @@ const onBatchInsSelected = (insArr: any[]) => {
 }
 </script>
 
-<style scoped lang="scss"></style>
+<style scoped lang="scss">
+.instruction-selected-container {
+  background-color: var(--fill-base);
+}
+
+:deep(.el-tabs) {
+  font-size: 12px !important;
+  .vxe-table {
+    font-size: 12px !important;
+  }
+}
+
+:deep(.el-tabs__header) {
+  min-width: auto !important;
+
+  .el-tabs__nav {
+    padding: 0 !important;
+  }
+
+  .el-tabs__item {
+    padding: 0 !important;
+  }
+}
+</style>

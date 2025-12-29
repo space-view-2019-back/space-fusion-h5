@@ -10,7 +10,7 @@ export const judgeStatus = {
 
 export const queueStatus = {
   INTERRUPTED: { label: '圈次中止', value: 0 },
-  STOPPED: { label: '圈次中止', value: 1 },
+  STOPPED: { label: '圈次暂停', value: 1 },
   STARTED: { label: '已开始', value: 2 },
   NOT_START: { label: '未开始', value: 3 },
 }

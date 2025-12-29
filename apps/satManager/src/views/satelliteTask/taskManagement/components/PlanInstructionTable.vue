@@ -6,7 +6,7 @@
       stripe
       show-overflow="tooltip"
       :height="tableContainerHeight - 10"
-      :scroll-y="{ enabled: true }"
+      :scroll-y="{ enabled: true, gt: 20 }"
       :row-config="{ height: 100 }"
       empty-text="暂无数据..."
       class="instruction-table"

@@ -4,6 +4,7 @@
     :class="{
       'use-required use-label': labelInfo,
       'input-full-width': inputFullWidth,
+      'form-item-width': formItemWidth,
     }"
   >
     <template #label>
@@ -414,6 +415,7 @@ const props = withDefaults(
     inputFullWidth?: boolean
     rightLabel?: string
     systemId?: string
+    formItemWidth?: boolean
 
     _key?: string // 调试组件标识
     selectProps?: {
@@ -445,6 +447,7 @@ const props = withDefaults(
     showSelectInput: false,
     rightLabel: '',
     systemId: '',
+    formItemWidth: false,
   }
 )
 
@@ -524,6 +527,11 @@ watch(
         JSON.stringify(newDefaultUser[0]) ===
         JSON.stringify(oldDefaultUser?.[0])
       ) {
+        return
+      }
+
+      // 禁用状态下不进行处理
+      if (props.disabled) {
         return
       }
 
@@ -927,6 +935,7 @@ const getSelectText = (item?: any) => {
   justify-content: flex-start;
 }
 
+/* label在他头部使用 */
 .input-full-width {
   :deep(.el-form-item__content) {
     & > div {
@@ -954,6 +963,27 @@ const getSelectText = (item?: any) => {
   &.el-form-item--label-top {
     :deep(.el-form-item__label) {
       margin-bottom: 16px !important;
+
+      & > div {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+  }
+}
+
+.form-item-width {
+  :deep(.el-form-item__content) {
+    & > div {
+      width: 100% !important;
+      max-width: 100% !important;
+
+      .el-date-editor,
+      .el-cascader,
+      .el-cascader {
+        width: 100% !important;
+      }
     }
   }
 }

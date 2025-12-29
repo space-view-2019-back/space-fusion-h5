@@ -1,3 +1,5 @@
+import dayjs from 'dayjs'
+
 /**
  * 生成 UUID v4 (使用 crypto.getRandomValues)
  * 这是最推荐的方法，因为它使用密码学安全的随机数生成器
@@ -69,4 +71,89 @@ export function randomWarmColor() {
   const g = getRandomNum(0, 230)
   const b = getRandomNum(0, 200)
   return `rgb(${r},${g},${b})`
+}
+
+// 计算进度百分比
+export const useProgressPercentage = (): any => {
+  // 计算进度百分比
+  const getProgressPercentage = (row: any, systemTime: string): number => {
+    let plan = row
+
+    if (row.mergeDetail) {
+      plan = JSON.parse(row.mergeDetail)
+      if (Array.isArray(plan)) {
+        plan = plan[0]
+      }
+    }
+
+    let currentTime = new Date().toISOString()
+    if (systemTime) {
+      currentTime = dayjs(Number(systemTime) * 1000)
+        .add(8, 'hour')
+        .format('YYYY-MM-DD HH:mm:ss')
+    }
+
+    const {
+      scheduledEndTime,
+      actualEndTime,
+      scheduledStartTime,
+      actualStartTime,
+    } = plan
+
+    if (!actualStartTime) {
+      return 0
+    }
+
+    if (actualEndTime) {
+      return 100
+    }
+
+    if (
+      scheduledEndTime &&
+      dayjs(currentTime).isAfter(dayjs(scheduledEndTime))
+    ) {
+      return 100
+    }
+
+    if (scheduledEndTime && scheduledStartTime) {
+      const actualStart = dayjs(actualStartTime)
+      const scheduledEnd = dayjs(scheduledEndTime)
+      const current = dayjs(currentTime)
+
+      const elapsedTime = current.diff(actualStart, 'millisecond')
+      const expectedTime = scheduledEnd.diff(actualStart, 'millisecond')
+
+      if (expectedTime <= 0) {
+        return 100
+      }
+
+      const progress = (elapsedTime / expectedTime) * 100
+
+      return Math.min(progress, 100) > 0
+        ? Number(Math.min(progress, 100).toFixed(2))
+        : 0
+    }
+
+    return 0
+  }
+
+  const percentageColors = [
+    {
+      color: '#5cb87a',
+      percentage: 60,
+    },
+    {
+      color: '#e6a23c',
+      percentage: 80,
+    },
+    {
+      color: '#f56c6c',
+      percentage: 100,
+    },
+  ]
+
+  return {
+    getProgressPercentage,
+    percentageColors,
+  }
 }

@@ -13,6 +13,7 @@
       :device-list="deviceList"
       :model-subsystem-list="modelSubsystemList"
     />
+    <BatchImportModelSubsystemDeviceDialog />
   </div>
 </template>
 
@@ -27,6 +28,7 @@ import { getAllSubsystemListApi } from '@/api/wave/satelliteSubsystem'
 import DeviceDialog from './components/DeviceDialog.vue'
 import DeviceTable from './components/DeviceTable.vue'
 import SearchBar from './components/SearchBar.vue'
+import BatchImportModelSubsystemDeviceDialog from './components/BatchImportModelSubsystemDeviceDialog.vue'
 
 /**
  * 型号列表

@@ -3,12 +3,12 @@
     <vxe-table
       :data="tableData"
       :loading="loading"
-      :height="height"
+      :height="tableHeight"
       show-overflow
       :row-config="{ isHover: true }"
       align="center"
-      :scroll-y="{ enabled: true }"
-      :scroll-x="{ enabled: true }"
+      :scroll-y="{ enabled: true, gt: 0 }"
+      :scroll-x="{ enabled: true, gt: 0 }"
       border="none"
     >
       <vxe-column type="seq" title="序号" width="55" />
@@ -85,14 +85,17 @@
 </template>
 
 <script setup lang="ts">
+import { useTaskManageStore } from '@satManager/store/modules/taskManage'
 import { useElementSize } from '@vueuse/core'
 import dayjs from 'dayjs'
 
-import { ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 
 import { Button } from '@monorepo/ui'
 
 import ImagingTaskDetailDialog from './ImagingTaskDetailDialog.vue'
+
+const taskManageStore = useTaskManageStore()
 
 defineProps<{
   tableData: any[]
@@ -105,6 +108,16 @@ const tableContainer = ref<HTMLElement | null>(null)
 const detailDialog = ref<any>(null)
 
 const { height } = useElementSize(tableContainer)
+
+watch(height, (newVal) => {
+  if (!newVal) return
+  console.log('newVal', newVal)
+  taskManageStore.setTableHeight(newVal)
+})
+
+const tableHeight = computed(() => {
+  return taskManageStore.tableHeight
+})
 
 const getScheduledDuration = (row: any) => {
   if (!row.scheduledStartTime || !row.scheduledEndTime) {

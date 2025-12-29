@@ -33,6 +33,13 @@ export const useTaskManageStore = defineStore('taskManage', () => {
     systemTime.value = params
   }
 
+
+  // 表格高度
+  const tableHeight = ref<number>(0)
+  const setTableHeight = (params: number) => {
+    tableHeight.value = params
+  }
+
   return {
     caretakerList,
     setCaretakerList,
@@ -41,5 +48,7 @@ export const useTaskManageStore = defineStore('taskManage', () => {
     systemTime,
     setSystemTime,
     stationIdMap,
+    tableHeight,
+    setTableHeight,
   }
 })

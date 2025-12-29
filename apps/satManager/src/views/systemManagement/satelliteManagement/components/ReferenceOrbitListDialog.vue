@@ -89,7 +89,7 @@
         :loading="loading"
         :data="meanOrbitList"
         :row-config="{ height: 48, isHover: true }"
-        :scroll-y="{ enabled: true }"
+        :scroll-y="{ enabled: true, gt: 20 }"
         stripe
         align="center"
       >

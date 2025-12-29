@@ -28,6 +28,8 @@ import type { CommonResponseBoolean } from '../models';
 // @ts-ignore
 import type { CommonResponseListShowSatelliteVo } from '../models';
 // @ts-ignore
+import type { CommonResponseMapLongString } from '../models';
+// @ts-ignore
 import type { CommonResponseMapStringListBSatellite } from '../models';
 // @ts-ignore
 import type { CommonResponseMapStringString } from '../models';
@@ -80,6 +82,36 @@ export const SatelliteControllerApiAxiosParamCreator = function (configuration?:
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
             localVarRequestOptions.data = serializeDataIfNeeded(querySatelliteDTO, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 获取历史在管卫星（包含退役卫星）
+         * @summary 获取历史在管卫星
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        satelliteControllerHistoryMap: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/satellite/historyMap`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -362,6 +394,18 @@ export const SatelliteControllerApiFp = function(configuration?: Configuration) 
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
+         * 获取历史在管卫星（包含退役卫星）
+         * @summary 获取历史在管卫星
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async satelliteControllerHistoryMap(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseMapLongString>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.satelliteControllerHistoryMap(options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SatelliteControllerApi.satelliteControllerHistoryMap']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
          * 查询卫星列表
          * @summary 卫星列表
          * @param {QuerySatelliteListDTO} querySatelliteListDTO 
@@ -472,6 +516,15 @@ export const SatelliteControllerApiFactory = function (configuration?: Configura
             return localVarFp.satelliteControllerGetInstructionVirtualChannel(querySatelliteDTO, options).then((request) => request(axios, basePath));
         },
         /**
+         * 获取历史在管卫星（包含退役卫星）
+         * @summary 获取历史在管卫星
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        satelliteControllerHistoryMap(options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseMapLongString> {
+            return localVarFp.satelliteControllerHistoryMap(options).then((request) => request(axios, basePath));
+        },
+        /**
          * 查询卫星列表
          * @summary 卫星列表
          * @param {QuerySatelliteListDTO} querySatelliteListDTO 
@@ -558,6 +611,14 @@ export interface SatelliteControllerApiInterface {
     satelliteControllerGetInstructionVirtualChannel(querySatelliteDTO: QuerySatelliteDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseMapStringString>;
 
     /**
+     * 获取历史在管卫星（包含退役卫星）
+     * @summary 获取历史在管卫星
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    satelliteControllerHistoryMap(options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseMapLongString>;
+
+    /**
      * 查询卫星列表
      * @summary 卫星列表
      * @param {QuerySatelliteListDTO} querySatelliteListDTO 
@@ -635,6 +696,16 @@ export class SatelliteControllerApi extends BaseAPI implements SatelliteControll
      */
     public satelliteControllerGetInstructionVirtualChannel(querySatelliteDTO: QuerySatelliteDTO, options?: RawAxiosRequestConfig) {
         return SatelliteControllerApiFp(this.configuration).satelliteControllerGetInstructionVirtualChannel(querySatelliteDTO, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 获取历史在管卫星（包含退役卫星）
+     * @summary 获取历史在管卫星
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public satelliteControllerHistoryMap(options?: RawAxiosRequestConfig) {
+        return SatelliteControllerApiFp(this.configuration).satelliteControllerHistoryMap(options).then((request) => request(this.axios, this.basePath));
     }
 
     /**

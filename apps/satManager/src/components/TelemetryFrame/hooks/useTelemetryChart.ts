@@ -1,0 +1,457 @@
+import * as echarts from 'echarts'
+import { useAppStore } from '@common/store'
+import { useElementSize } from '@vueuse/core'
+
+import { markRaw, nextTick, onBeforeUnmount, ref, type Ref, watch } from 'vue'
+
+import { urlDownload } from '@/utils/globalFunction'
+
+const app = useAppStore()
+
+// 中文映射
+const TagsTypeMap = {
+  1: {
+    label: '前',
+    color: '#5bb1a6',
+  },
+  2: {
+    label: '令',
+    color: '#5bb1a6',
+  },
+  21: {
+    label: '令', // 等待
+    color: '#fff066',
+  },
+  3: {
+    label: '令',
+    color: '#e0727a',
+  },
+  4: {
+    label: '站',
+    color: '#5bb1a6',
+  },
+  5: {
+    label: '站',
+    color: '#e0727a',
+  },
+  6: {
+    label: '后',
+    color: '#5bb1a6',
+  },
+  7: {
+    label: '警',
+    color: '#e0727a',
+  },
+  61: {
+    label: '后',
+    color: '#e0727a',
+  },
+}
+
+export const useTelemetryChart = (
+  props: any,
+  themeColors: Ref<any>,
+  telemetryFrameRef: Ref<HTMLElement | undefined>
+) => {
+  const chart = ref()
+  const dataHeight = ref(0)
+  const barWidth = 10 + 2
+  const borderRadius = 2
+
+  const { width } = useElementSize(telemetryFrameRef)
+
+  const targetPoints = ref(0)
+
+  watch(
+    () => width.value,
+    (newWidth) => {
+      targetPoints.value = (newWidth * 0.88) / barWidth || 0
+    },
+    { immediate: true }
+  )
+
+  let MAX_RETRIES = 0
+
+  const setDataHeight = () => {
+    if (MAX_RETRIES > 30) {
+      return
+    }
+    const chartContainer = document.querySelector('.chart-container')
+    const height = chartContainer?.clientHeight || 0
+
+    if (!height) {
+      return setTimeout(() => {
+        MAX_RETRIES += 1
+        setDataHeight()
+      }, 100)
+    }
+    MAX_RETRIES = 0
+    dataHeight.value = height
+  }
+
+  const checkArrayLength = (arr: number[] | string[]) => {
+    const length = arr.length
+    if (length <= targetPoints.value) {
+      return 100
+    }
+    const percentage = Number(((targetPoints.value / length) * 100).toFixed(3))
+    return percentage
+  }
+
+  const getZoomStart = (totalPoints: number) => {
+    if (totalPoints <= targetPoints.value) {
+      return 0
+    }
+    return Math.max(0, 100 - (targetPoints.value / totalPoints) * 100)
+  }
+
+  const initChart = () => {
+    if (MAX_RETRIES > 30) {
+      return
+    }
+    if (chart.value) {
+      chart.value.dispose()
+    }
+
+    if (!props.data?.chartData) {
+      return setTimeout(() => {
+        MAX_RETRIES += 1
+        initChart()
+      }, 100)
+    }
+
+    const chartContainer = document.querySelector('.chart-container')
+    if (!chartContainer) {
+      return setTimeout(() => {
+        initChart()
+      }, 100)
+    }
+
+    chart.value = markRaw(echarts.init(chartContainer as HTMLElement))
+    const height = dataHeight.value
+    if (!height) {
+      return setTimeout(() => {
+        initChart()
+      }, 100)
+    }
+
+    const maxHeight = height - height * 0.2 - height * 0.3 - height * 0.1
+    let options = {
+      legend: {
+        top: '3%',
+        right: '100',
+        itemWidth: 10,
+        itemHeight: 10,
+        textStyle: {
+          color: themeColors.value.legendTextColor,
+          fontSize: 10,
+        },
+      },
+      tooltip: {
+        trigger: 'axis',
+        axisPointer: {
+          type: 'shadow',
+        },
+        padding: 0,
+        borderColor: 'rgba(000,000,000,0.3)',
+        backgroundColor: themeColors.value.tooltipBg,
+        formatter: (param: any[]) => {
+          const item = param.find((i) => i.data)
+          const mapColor: any = {
+            正常帧: themeColors.value.normalFrameColor,
+            错误帧: themeColors.value.errorFrameColor,
+            异常帧: themeColors.value.abnormalFrameColor,
+          }
+          return `<div style="min-width: 200px; backdrop-filter: blur(10px);padding: 10px; color: ${themeColors.value.textColor}">
+          <div class="flex">${param[0].axisValue}</div>
+            <div> <span style="display:inline-block;margin-right:4px;border-radius:2px;width:10px;height:10px;background-color:${mapColor[item?.seriesName]};"></span>  ${item?.seriesName} </div>
+        </div>`
+        },
+      },
+      backgroundColor: themeColors.value.backgroundColor,
+      grid: {
+        top: '30%',
+        left: '0%',
+        right: '1%',
+        bottom: '15%',
+        containLabel: true,
+      },
+      xAxis: [
+        {
+          type: 'category',
+          boundaryGap: false,
+          data: props.data.chartData.timeList,
+          axisTick: {
+            show: false,
+          },
+          axisLine: {
+            onZero: false,
+          },
+          min: 0,
+        },
+      ],
+      yAxis: {
+        type: 'value',
+        show: false,
+        max: maxHeight,
+        min: -1,
+        splitLine: {
+          show: false,
+        },
+        axisTick: {
+          show: false,
+        },
+        axisLine: {
+          lineStyle: {
+            show: false,
+            color: '#E5E5E5',
+            width: 1,
+          },
+        },
+      },
+      series: [
+        {
+          name: '正常帧',
+          type: 'bar',
+          stack: 'total',
+          barMinWidth: barWidth,
+          barMaxWidth: barWidth,
+          barCategoryGap: '0',
+          itemStyle: {
+            borderRadius: borderRadius,
+            borderColor: 'transparent',
+            borderWidth: 1,
+            color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+              { offset: 0, color: themeColors.value.normalFrameColor },
+              { offset: 1, color: themeColors.value.normalFrameColor },
+            ]),
+          },
+          data: props.data.chartData.rightList.map((i: any) =>
+            i ? barWidth : 0
+          ),
+          markPoint: {
+            symbolSize: 1,
+            data: props.data.chartData.tags
+              ?.map((i: any) => {
+                return i.types
+                  .map((v: any, index: number) => {
+                    if (
+                      !TagsTypeMap[v as unknown as keyof typeof TagsTypeMap]
+                    ) {
+                      return
+                    }
+                    return {
+                      coord: [i.idx, (3 - index) * 20 + 10],
+                      value:
+                        TagsTypeMap[v as unknown as keyof typeof TagsTypeMap]
+                          .label,
+                      itemStyle: { color: 'transparent' },
+                      label: {
+                        fontSize: 10,
+                        offset: [0, -20],
+                        padding: 0,
+                        color: '#29282d',
+                        backgroundColor:
+                          TagsTypeMap[v as unknown as keyof typeof TagsTypeMap]
+                            .color,
+                      },
+                    }
+                  })
+                  .filter((i: any) => i)
+              })
+              .flat(),
+          },
+        },
+        {
+          name: '异常帧',
+          type: 'bar',
+          stack: 'total',
+          itemStyle: {
+            borderRadius: borderRadius,
+            borderColor: 'transparent',
+            borderWidth: 1,
+            color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+              { offset: 0, color: themeColors.value.abnormalFrameColor },
+              { offset: 1, color: themeColors.value.abnormalFrameColor },
+            ]),
+          },
+          data: props.data.chartData.emptyList.map((i: any) =>
+            i ? barWidth : 0
+          ),
+        },
+      ],
+    }
+
+    const dataZoom = [
+      {
+        type: 'slider',
+        xAxisIndex: 0,
+        height: 20,
+        bottom: '5%',
+        start: Math.max(
+          0,
+          100 - (targetPoints.value / options.series[0].data.length) * 100
+        ),
+        end: 100,
+        maxSpan: checkArrayLength(options.series[0].data),
+        zoomLock: true,
+        borderColor: 'transparent',
+        backgroundColor: themeColors.value.dataZoomBg,
+        brushSelect: false,
+        showDataShadow: false,
+      },
+      {
+        type: 'inside',
+        xAxisIndex: 0,
+        height: 20,
+        bottom: '5%',
+        zoomLock: true,
+      },
+    ]
+
+    // @ts-ignore
+    options['dataZoom'] = dataZoom
+    if (options.series[0].data.length <= targetPoints.value) {
+      // @ts-ignore
+      options.xAxis[0].max = targetPoints.value
+    }
+
+    chart.value.setOption(options, true)
+  }
+
+  const updateChart = async () => {
+    // console.log(props.stationId, '---------------updateChart---------------')
+
+    if (!props.data?.chartData) return
+
+    const options = chart.value?.getOption()
+    if (!options) {
+      initChart()
+      return
+    }
+
+    const totalPoints = props.data.chartData.timeList.length
+    const visiblePoints = targetPoints.value
+
+    // 更新数据
+    options.xAxis[0].data = props.data.chartData.timeList
+    options.series[0].data = props.data.chartData.rightList.map((i: any) =>
+      i ? barWidth : 0
+    )
+    options.series[1].data = props.data.chartData.emptyList.map((i: any) =>
+      i ? barWidth : 0
+    )
+    if (!options.series[0].markPoint) {
+      options.series[0].markPoint = {
+        symbolSize: 1,
+        data: [],
+      }
+    }
+
+    options.series[0].markPoint.data = (props.data.chartData.tags || [])
+      .map((i: any) => {
+        return i.types
+          .map((v: any, index: number) => {
+            if (!TagsTypeMap[v as unknown as keyof typeof TagsTypeMap]) {
+              return
+            }
+            return {
+              coord: [i.idx, (3 - index) * 20 + 10],
+              value:
+                TagsTypeMap[v as unknown as keyof typeof TagsTypeMap].label,
+              itemStyle: { color: 'transparent' },
+              label: {
+                fontSize: 10,
+                offset: [0, -20],
+                padding: 0,
+                color: '#29282d',
+                backgroundColor:
+                  TagsTypeMap[v as unknown as keyof typeof TagsTypeMap].color,
+              },
+            }
+          })
+          .filter((i: any) => i)
+      })
+      .flat()
+
+    // 计算新的缩放范围
+    const newStart = getZoomStart(totalPoints)
+
+    options.dataZoom[0].start = newStart
+    options.dataZoom[0].end = 100
+
+    // 如果数据点数小于目标显示点数，设置 x 轴的最大值
+    if (totalPoints <= visiblePoints) {
+      options.xAxis[0].max = visiblePoints
+    } else {
+      options.xAxis[0].max = undefined
+    }
+
+    chart.value.setOption(options, true)
+  }
+
+  // 下载图片
+  const downloadChart = (data: any) => {
+    const src = chart.value.getDataURL({
+      pixelRatio: 2,
+      backgroundColor: themeColors.value.backgroundColor,
+    })
+    urlDownload(src, data?.paraName || 'chart')
+  }
+
+  // 重绘
+  let timer: any
+  const resizeChart = () => {
+    clearTimeout(timer)
+    timer = setTimeout(() => {
+      setDataHeight()
+      initChart()
+      chart.value?.resize()
+    }, 100)
+  }
+
+  let mainWidthTimer: any
+  const restoreChart = () => {
+    clearTimeout(mainWidthTimer)
+    mainWidthTimer = setTimeout(() => {
+      if (app.containerSize.width > 100) {
+        MAX_RETRIES = 0
+        resizeChart()
+        setDataHeight()
+      }
+    }, 100)
+  }
+
+  watch(
+    () => props.data,
+    () => {
+      updateChart()
+    },
+    { deep: true, immediate: true }
+  )
+
+  watch([() => width.value, () => themeColors.value], () => {
+    restoreChart()
+  })
+
+  onBeforeUnmount(() => {
+    if (chart.value) {
+      chart.value.dispose()
+    }
+    nextTick(() => {
+      clearTimeout(timer)
+      clearTimeout(mainWidthTimer)
+    })
+  })
+
+  return {
+    chart,
+    initChart,
+    updateChart,
+    resizeChart,
+    restoreChart,
+    downloadChart,
+    setDataHeight,
+    targetPoints,
+  }
+}

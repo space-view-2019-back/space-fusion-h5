@@ -17,6 +17,7 @@ enum MessageType {
   ParameterInterpretationRule = 6, // 参数判读规则
   VersionLog = 7, // 版本日志
   realTimeTelemetryFrame = 8, // 实时遥测帧
+  RealTimePackage = 21, // 实时遥测包
 }
 
 // 中文映射

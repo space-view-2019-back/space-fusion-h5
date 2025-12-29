@@ -67,6 +67,7 @@
         type="primary"
         link
         style="margin-left: auto"
+        size="small"
       >
         取消
       </Button>
@@ -74,6 +75,7 @@
         type="primary"
         :loading="loading"
         @click="handleConfirm(ruleFormRef)"
+        size="small"
       >
         确定
       </Button>

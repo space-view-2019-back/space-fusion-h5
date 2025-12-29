@@ -14,7 +14,7 @@ All URIs are relative to *http://10.67.206.150:32101/sat-instruction*
 |[**instructionQueueControllerSuspendInsSending**](#instructionqueuecontrollersuspendinssending) | **POST** /instructionQueue/suspendInsSending | 暂停指令队列|
 
 # **instructionQueueControllerGetInsList**
-> CommonResponseObject instructionQueueControllerGetInsList(operationQueueDTO)
+> CommonResponseString instructionQueueControllerGetInsList(operationQueueDTO)
 
 根据遥测计划ID获取指令发送队列，并推送队列信息到WebSocket
 
@@ -46,7 +46,7 @@ const { status, data } = await apiInstance.instructionQueueControllerGetInsList(
 
 ### Return type
 
-**CommonResponseObject**
+**CommonResponseString**
 
 ### Authorization
 

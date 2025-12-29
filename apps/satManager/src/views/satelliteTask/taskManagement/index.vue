@@ -33,8 +33,8 @@
               />
             </FormLabel>
 
-            <Button type="primary" size="small" @click="handleAdd(1)">
-              新建任务
+            <Button size="small" @click="handleAdd(1)">
+              新建测控任务
             </Button>
           </div>
           <div class="flex-1 overflow-hidden" v-if="activeTab === '1'">
@@ -87,8 +87,8 @@
               />
             </FormLabel>
 
-            <Button type="primary" size="small" @click="handleAdd(2)">
-              新建任务
+            <Button size="small" @click="handleAdd(2)">
+              新建数传任务
             </Button>
           </div>
           <div class="flex-1 overflow-hidden" v-if="activeTab === '2'">
@@ -142,8 +142,8 @@
               />
             </FormLabel>
 
-            <Button type="primary" size="small" @click="handleAdd(3)">
-              新建任务
+            <Button  size="small" @click="handleAdd(3)">
+              新建成像任务
             </Button>
           </div>
           <div class="flex-1 overflow-hidden" v-if="activeTab === '3'">
@@ -368,7 +368,7 @@ onBeforeUnmount(() => {
 
 /* 默认显示所有vxe-table的滚动条 */
 :deep(.vxe-table--body-wrapper) {
-  scrollbar-width: auto !important;
+  scrollbar-width: thin !important;
 
   &::-webkit-scrollbar {
     width: 10px !important;

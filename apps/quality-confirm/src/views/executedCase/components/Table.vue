@@ -8,6 +8,7 @@
       :height="height - 10"
       :loading="loading"
       :row-config="{ isHover: true }"
+      :virtual-y-config="{ enabled: true, gt: 0 }"
       :auto-resize="false"
       show-overflow
     >
@@ -59,19 +60,24 @@ import {
   getProcessPlanExecutionNodeApprovalStatusDetailApi,
 } from '@quality/api/process'
 import { ExecutedCaseListRecord } from '@quality/api/process/types'
+import { useAppStore } from '@quality/store'
 import { useProcessPlanningStore } from '@quality/store/modules/processPlanning'
 import eventbus from '@quality/utils/eventbus'
 import { useElementSize } from '@vueuse/core'
 import PinyinMatch from 'pinyin-match'
+import { VxeTableInstance } from 'vxe-table'
 
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import { Button, Tag } from '@monorepo/ui'
 
 import InfoDialog from './InfoDialog.vue'
 
 const QCStore = useProcessPlanningStore()
+const app = useAppStore()
 
+const Table = ref<VxeTableInstance>()
+const timer = ref<any>()
 const tableData = ref<ExecutedCaseListRecord[]>([])
 const loading = ref(false)
 
@@ -124,6 +130,13 @@ const tableDataList = computed(() => {
       return item
     }
   })
+})
+
+watch([() => app.containerSize.width], () => {
+  clearTimeout(timer.value)
+  timer.value = setTimeout(() => {
+    Table.value?.recalculate(true)
+  }, 200)
 })
 
 onMounted(() => {

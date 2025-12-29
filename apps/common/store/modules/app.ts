@@ -14,7 +14,11 @@ import {
   ParamAssignInfo,
 } from '../../api/sat-basic/constellation'
 import { dingSnsAuthApi } from '../../api/sat-basic/ding'
-import { assignListApi, SystemVo } from '../../api/sat-basic/System'
+import {
+  assignListApi,
+  getSystemTimeApi,
+  SystemVo,
+} from '../../api/sat-basic/System'
 import { SystemTypeEnum } from '../../api/sat-basic/types/ResourceTypes'
 import {
   AuthMenuItem,
@@ -263,6 +267,21 @@ export const useAppStore = defineStore('app', () => {
     })
   }
 
+  // 获取系统时间
+  const systemTime = ref<string>('')
+  const setSystemTime = (time: string) => {
+    systemTime.value = time
+  }
+
+  // 获取系统时间
+  const getSystemTime = async () => {
+    const { status, info } = await getSystemTimeApi()
+    if (status) {
+      setSystemTime(info as string)
+    }
+    return info
+  }
+
   return {
     systemId,
     setSystemId,
@@ -299,5 +318,7 @@ export const useAppStore = defineStore('app', () => {
     setSatelliteMultiSelect,
     satelliteMultiSelectList,
     setSatelliteMultiSelectList,
+    systemTime,
+    getSystemTime,
   }
 })

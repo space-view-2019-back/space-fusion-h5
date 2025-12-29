@@ -44,6 +44,7 @@
                 label="地面站名称"
                 prop="name"
                 v-model="formData.name"
+                placeholder="请输入地面站名称"
                 form-type="input"
                 showType="dialog"
                 required
@@ -59,6 +60,7 @@
                 v-model="formData.bitMark"
                 form-type="input"
                 showType="dialog"
+                placeholder="请输入16进制，长度8位的标识"
                 label-position="top"
                 :input-full-width="true"
               />
@@ -71,6 +73,7 @@
                 v-model="formData.longitude"
                 form-type="input"
                 showType="dialog"
+                placeholder="请输入经度"
                 required
                 label-position="top"
                 :input-full-width="true"
@@ -83,6 +86,7 @@
                 prop="latitude"
                 v-model="formData.latitude"
                 form-type="input"
+                placeholder="请输入纬度"
                 :input-full-width="true"
                 showType="dialog"
                 required
@@ -115,6 +119,7 @@
                 showType="dialog"
                 required
                 label-position="top"
+                placeholder="请选择负责人"
               />
             </div>
 
@@ -127,6 +132,7 @@
                 :input-full-width="true"
                 label-position="top"
                 showType="dialog"
+                placeholder="输入地面站描述"
               />
             </div>
 
@@ -140,6 +146,7 @@
                 label-position="top"
                 showType="dialog"
                 required
+                placeholder="请输入负责人联系方式"
               />
             </div>
 
@@ -153,6 +160,7 @@
                 label-position="top"
                 showType="dialog"
                 required
+                placeholder="请输入高程"
               />
             </div>
             <div :class="fromClass">
@@ -165,6 +173,7 @@
                 :input-full-width="true"
                 showType="dialog"
                 required
+                placeholder="请输入天线口径"
               />
             </div>
           </div>
@@ -210,8 +219,9 @@
                     :rules="rules.minElevation"
                     v-model="item.minElevation"
                     form-type="input"
-                    :input-full-width="true"
+                    :formItemWidth="true"
                     showType="dialog"
+                    placeholder="请输入最低仰角"
                   />
                 </div>
                 <div :class="fromClass">
@@ -221,8 +231,9 @@
                     :rules="rules.maxElevation"
                     v-model="item.maxElevation"
                     form-type="input"
-                    :input-full-width="true"
+                    :formItemWidth="true"
                     showType="dialog"
+                    placeholder="请输入最高仰角"
                   />
                 </div>
                 <div :class="fromClass">
@@ -243,8 +254,9 @@
                         value: 'S',
                       },
                     ]"
-                    :input-full-width="true"
+                    :formItemWidth="true"
                     showType="dialog"
+                    placeholder="请选择频段"
                   />
                 </div>
                 <div :class="fromClass">
@@ -254,7 +266,7 @@
                     :rules="rules.function"
                     v-model="item.function"
                     form-type="select"
-                    :input-full-width="true"
+                    :formItemWidth="true"
                     showType="dialog"
                     :options="[
                       {
@@ -266,6 +278,7 @@
                         value: '数传',
                       },
                     ]"
+                    placeholder="请选择功能"
                   />
                 </div>
               </div>

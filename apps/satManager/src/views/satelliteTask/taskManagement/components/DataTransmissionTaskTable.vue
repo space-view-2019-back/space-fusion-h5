@@ -6,11 +6,11 @@
     <vxe-table
       :data="tableData"
       :loading="loading"
-      :height="height"
+      :height="tableHeight"
       show-overflow
       :row-config="{ isHover: true }"
       align="center"
-      :scroll-y="{ enabled: true, gt: 0 }"
+      :scroll-y="{ enabled: true, gt: 20 }"
       border="none"
     >
       <vxe-column type="seq" title="序号" width="50" />
@@ -143,9 +143,10 @@
 
 <script setup lang="ts">
 import { useAppStore } from '@common/store'
+import { useTaskManageStore } from '@satManager/store/modules/taskManage'
 import { useElementSize } from '@vueuse/core'
 
-import { ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 
 import { Button, Tag } from '@monorepo/ui'
 
@@ -160,7 +161,7 @@ defineProps<{
 const emit = defineEmits(['detail', 'edit', 'delete', 'refresh'])
 
 const appStore = useAppStore()
-
+const taskManageStore = useTaskManageStore()
 const getInstructionSendFlagType = (flag: number) => {
   switch (flag) {
     case 0:
@@ -227,8 +228,17 @@ const getAcceptanceRate = (task: any) => {
 }
 
 const tableContainer = ref<HTMLElement | null>(null)
-
 const { height } = useElementSize(tableContainer)
+
+watch(height, (newVal) => {
+  if (!newVal) return
+  console.log('newVal', newVal)
+  taskManageStore.setTableHeight(newVal)
+})
+
+const tableHeight = computed(() => {
+  return taskManageStore.tableHeight
+})
 
 const logDetailDialog = ref<any>(null)
 const showLogDialog = (row: any) => {

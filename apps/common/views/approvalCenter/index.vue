@@ -613,6 +613,7 @@ onBeforeUnmount(() => {
           padding: 16px 12px !important;
           border-right: 1px solid var(--border-lighter) !important;
           max-height: none !important;
+          height: auto !important;
 
           &:last-child {
             border-right: none !important;

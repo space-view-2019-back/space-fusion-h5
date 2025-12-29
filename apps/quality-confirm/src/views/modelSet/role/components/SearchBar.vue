@@ -13,17 +13,17 @@
           style="width: 220px"
           @clear="handleSearch"
           @keyup.enter="handleSearch"
+          size="small"
         />
       </FormLabel>
 
-      <Button @click="handleReset">重置</Button>
+      <Button @click="handleReset" size="small">重置</Button>
     </div>
-    <Button type="info" plain :icon="Plus" @click="createRole">新增角色</Button>
+    <Button plain @click="createRole" size="small">新增角色</Button>
   </div>
 </template>
 
 <script setup lang="ts">
-import { Plus } from '@element-plus/icons-vue'
 import eventbus from '@quality/utils/eventbus'
 
 import { reactive, watch } from 'vue'

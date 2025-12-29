@@ -1,15 +1,13 @@
 <template>
   <div class="table-container" ref="tableContainer">
     <vxe-table
-      stripe
-      border="inner"
+      border="none"
       show-overflow
       show-header-overflow
       ref="xTable"
       height="100%"
       :data="tableData"
-      :row-config="{ isCurrent: true, isHover: true, useKey: true, height: 60 }"
-      :column-config="{ resizable: true }"
+      :row-config="{ isCurrent: true, isHover: true, useKey: true, height: 40}"
       :loading="tableLoading"
       :sort-config="{ trigger: 'cell' }"
       :checkbox-config="{
@@ -20,8 +18,7 @@
       @checkbox-change="handleCheckboxChange"
       @checkbox-all="handleCheckboxAll"
     >
-      <vxe-column type="checkbox" width="60" fixed="left" />
-      <vxe-column type="seq" width="70" fixed="left" title="序号" />
+       <vxe-column type="seq" width="70" fixed="left" title="序号" />
       <vxe-column field="modelName" title="型号名称" min-width="150" />
       <vxe-column field="subsystemName" title="分系统名称" min-width="200" />
       <vxe-column field="deviceName" title="设备名称" min-width="200" />
@@ -36,7 +33,7 @@
       <vxe-column field="remark" title="备注" min-width="200" />
       <vxe-column field="createAt" title="创建时间" min-width="180" />
       <vxe-column field="updateAt" title="更新时间" min-width="180" />
-      <vxe-column title="操作" min-width="200" fixed="right">
+      <vxe-column title="操作" width="200" fixed="right">
         <template #default="{ row }">
           <Button type="primary" link @click="handleEdit(row)">编辑</Button>
           <Button
@@ -63,6 +60,7 @@
       :total="total"
       :page-sizes="[10, 20, 30, 50]"
       @change="updateTable"
+      size="small"
     />
   </div>
 </template>
@@ -241,7 +239,6 @@ const handleBatchDelete = async () => {
   align-items: center;
   border-bottom-left-radius: 8px;
   border-bottom-right-radius: 8px;
-  padding: 8px;
   background-color: var(--fill-dark);
 }
 

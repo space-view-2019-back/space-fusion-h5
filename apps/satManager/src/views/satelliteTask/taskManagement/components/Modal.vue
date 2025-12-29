@@ -4,6 +4,7 @@
     :title="dialogTitle"
     :close-on-click-modal="false"
     :fullscreen="true"
+    
     destroy-on-close
   >
     <div class="dialog-content h-full w-full overflow-y-auto">
@@ -107,7 +108,7 @@ const dialogTitle = computed(() => {
     edit: '编辑',
     detail: '详情',
   }
-  return `${actionMap[props.showType]}${typeMap[props.type]} - ${props.data?.code || ''}`
+  return `${actionMap[props.showType]}${typeMap[props.type]} ${props.data?.code ? `- ${props.data?.code}` : ''}`
 })
 
 const dialogWidth = computed(() => {

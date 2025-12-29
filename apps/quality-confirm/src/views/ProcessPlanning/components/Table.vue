@@ -8,6 +8,7 @@
       :height="height - 10"
       :loading="loading"
       :row-config="{ isHover: true }"
+      :virtual-y-config="{ enabled: true, gt: 0 }"
       :auto-resize="false"
       show-overflow
     >

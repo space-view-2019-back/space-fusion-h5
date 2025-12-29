@@ -28,9 +28,9 @@
         </template>
       </vxe-column>
       <vxe-column field="code" title="代号" min-width="100" />
-      <vxe-column title="所属卫星" width="80">
+      <vxe-column title="所属卫星" width="120">
         <template #default="{ row }">
-          {{ row.satellite?.cnName || '-' }}
+          {{ row.satelliteName || '-' }}
         </template>
       </vxe-column>
       <vxe-column title="遥测接收地面站" min-width="80">

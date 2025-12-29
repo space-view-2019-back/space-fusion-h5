@@ -2,10 +2,10 @@
   <div class="telemetry-plan-table-container" ref="tableContainer">
     <vxe-table
       :data="tableData"
-      :height="height"
+      :height="tableHeight"
       show-overflow
       :row-config="{ isHover: true, useKey: true, keyField: 'id' }"
-      :scroll-y="{ enabled: true }"
+      :scroll-y="{ enabled: true, gt: 20 }"
       :scroll-x="{ enabled: true }"
       align="center"
       border="none"
@@ -164,12 +164,12 @@
 </template>
 
 <script setup lang="ts">
-import { getSystemTimeApi } from '@common/api/space-cloud-office-platform/documentManage'
+import { useAppStore } from '@common/store'
 import { useTaskManageStore } from '@satManager/store/modules/taskManage'
 import { useElementSize } from '@vueuse/core'
 import dayjs from 'dayjs'
 
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import { Button, Tag, Tooltip } from '@monorepo/ui'
 
@@ -178,10 +178,12 @@ import LogDetailDialog from './LogDetailDialog.vue'
 
 const taskManageStore = useTaskManageStore()
 
+const app = useAppStore()
+
 let timer2: number | null = null
 const getSystemTime = async () => {
-  const res = await getSystemTimeApi()
-  taskManageStore.setSystemTime(res.info)
+  await app.getSystemTime()
+  taskManageStore.setSystemTime(app.systemTime)
 }
 
 let tableUpdateTimer: number | null = null
@@ -227,6 +229,16 @@ const tableContainer = ref<HTMLElement | null>(null)
 const detailDialog = ref()
 const logDetailDialog = ref()
 const { height } = useElementSize(tableContainer)
+
+watch(height, (newVal) => {
+  if (!newVal) return
+  console.log('newVal', newVal)
+  taskManageStore.setTableHeight(newVal)
+})
+
+const tableHeight = computed(() => {
+  return taskManageStore.tableHeight
+})
 
 // 事件处理
 const showDetailDialog = (row: any) => {
@@ -356,9 +368,48 @@ onBeforeUnmount(() => {
     $borderWidth: 1px;
     $animationDuration: 2s;
 
+    position: relative;
+    isolation: isolate;
+    clip-path: inset(0);
+
     .vxe-body--column {
       border: none;
       background: var(--warning-color-8) !important;
+      // 数据接收动画 - 脉冲效果
+    }
+  }
+
+  // 脉冲动画 - 模拟数据接收的活跃状态
+  @keyframes dataReceivePulse {
+    0%,
+    100% {
+      background: var(--warning-color-8) !important;
+    }
+    50% {
+      background: var(--warning-color-7) !important;
+    }
+  }
+
+  // 流动光波动画 - 使用背景位置动画，不影响布局
+  @keyframes dataFlowWave {
+    0% {
+      background-position: -100% 0;
+    }
+    100% {
+      background-position: 100% 0;
+    }
+  }
+
+  // 数据点闪烁动画 - 表示数据接收状态
+  @keyframes dataPointBlink {
+    0%,
+    100% {
+      opacity: 1;
+      transform: translateY(-50%) scale(1);
+    }
+    50% {
+      opacity: 0.5;
+      transform: translateY(-50%) scale(1.2);
     }
   }
 

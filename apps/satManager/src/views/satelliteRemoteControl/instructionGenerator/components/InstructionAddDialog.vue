@@ -65,7 +65,9 @@ import {
 import { telemetryPlanApi } from '@/utils/generatedRequest'
 
 import { useInstructionGenerator } from '../hooks/useInstructionGenerator'
-import PlanSelectDialog from './PlanSelectDialog.vue'
+import PlanSelectDialog from '@satManager/components/PlanSelectDialog.vue'
+
+
 
 // 状态管理
 const { state } = useInstructionGenerator()

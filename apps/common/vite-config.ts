@@ -32,5 +32,6 @@ export function getSharedAliases() {
     '@satManager': resolve(monorepoRoot, 'apps/satManager/src'),
     '@bizOps': resolve(monorepoRoot, 'apps/bizOps/src'),
     '@quality': resolve(monorepoRoot, 'apps/quality-confirm/src'),
+    '@ait': resolve(monorepoRoot, 'apps/aitMultipleRealTimeTelemetry/src'),
   }
 }

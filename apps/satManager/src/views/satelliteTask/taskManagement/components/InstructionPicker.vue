@@ -22,52 +22,60 @@
           </div>
 
           <!--  指令选择Table -->
-          <vxe-table
-            :data="insList"
-            stripe
-            :height="instructionPickerContainerHeight - 60"
-            show-overflow
-            empty-text="暂无数据..."
-            align="center"
-            class="ins-table"
-            ref="tableRef"
-            :row-config="{ isCurrent: true, isHover: true }"
-            :scroll-y="{ enabled: true, gt: 0 }"
-          >
-            <vxe-column title="指令代号" align="center" width="120">
-              <template #default="{ row }">
-                <div v-text="row.code" style="cursor: pointer" />
-              </template>
-            </vxe-column>
-
-            <vxe-column
-              title="星上代号"
-              field="fileCode"
+          <div class="w-full select-none">
+            <vxe-table
+              :data="insList"
+              stripe
+              :height="instructionPickerContainerHeight - 60"
+              show-overflow
+              empty-text="暂无数据..."
               align="center"
-              width="120"
-            />
-
-            <vxe-column title="指令名称" align="center" min-width="200">
-              <template #default="{ row }">
-                <div
-                  v-text="row.name"
-                  :class="{ instructionDisabled: row.isDisable }"
-                  style="cursor: pointer"
-                />
-              </template>
-            </vxe-column>
-
-            <vxe-column
-              v-if="isShowInsContent"
-              title="指令数据 "
-              align="center"
-              min-width="100"
+              class="ins-table"
+              ref="tableRef"
+              :row-config="{ isCurrent: true, isHover: true }"
+              :scroll-y="{ enabled: true, gt: 0 }"
+              @cell-dblclick="handleCellDblclick"
             >
-              <template #default="{ row }">
-                <div v-text="row.content" style="cursor: pointer" />
-              </template>
-            </vxe-column>
-          </vxe-table>
+              <vxe-column
+                title="指令代号"
+                align="center"
+                :width="columnWidth.code"
+              >
+                <template #default="{ row }">
+                  <div v-text="row.code" style="cursor: pointer" />
+                </template>
+              </vxe-column>
+
+              <vxe-column
+                title="星上代号"
+                field="fileCode"
+                align="center"
+                :width="columnWidth.fileCode"
+              />
+
+              <vxe-column
+                title="指令名称"
+                align="center"
+                :min-width="columnWidth.name"
+              >
+                <template #default="{ row }">
+                  <div
+                    v-text="row.name"
+                    :class="{ instructionDisabled: row.isDisable }"
+                    style="cursor: pointer"
+                  />
+                </template>
+              </vxe-column>
+
+              <vxe-column
+                v-if="isShowInsContent"
+                title="指令数据 "
+                align="center"
+                :min-width="columnWidth.content"
+                field="content"
+              />
+            </vxe-table>
+          </div>
         </el-card>
       </TabPane>
 
@@ -91,7 +99,7 @@
           <el-form-item label="数据内容:">
             <Input
               type="textarea"
-              :rows="15"
+              :autosize="{ minRows: 6, maxRows: 12, rows: 6 }"
               v-model="dataBlock.content"
               placeholder="请输入遥测注入数据"
             />
@@ -124,8 +132,7 @@
                 v-model="batchInsForm.instructions"
                 :placeholder="placeholder"
                 @input="handleInput"
-                :rows="6"
-                :autosize="{ minRows: 2, maxRows: 7 }"
+                :autosize="{ minRows: 4, maxRows: 8 }"
               />
             </el-form-item>
           </el-form>
@@ -165,6 +172,7 @@ import {
   instructionControllerApiInstruction,
 } from '@satManager/utils/generatedRequest'
 import { useElementSize } from '@vueuse/core'
+import PinyinMatch from 'pinyin-match'
 
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 
@@ -183,6 +191,7 @@ const props = defineProps<{
   satelliteId: string
   isShowInsContent?: boolean
   tableHeight?: number
+  isSendInstruction?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -208,6 +217,25 @@ const dataBlock = ref({
   description: '',
   type: 3,
   content: '',
+})
+
+const columnWidth = computed(() => {
+  // 指令内容展示
+  if (props.isShowInsContent) {
+    return {
+      code: 80,
+      fileCode: 80,
+      name: 150,
+      content: 150,
+    }
+  }
+
+  return {
+    code: 120,
+    fileCode: 120,
+    name: 200,
+    content: 100,
+  }
 })
 
 const placeholder =
@@ -322,9 +350,13 @@ const queryInsListByName = () => {
     results.push(
       ...insListArr.filter((ins) => {
         return (
-          ins.name?.indexOf(insName) !== -1 ||
-          ins.code?.includes(insName) ||
-          ins.fileCode?.includes(insName)
+          PinyinMatch.match(ins.name, insName) ||
+          PinyinMatch.match(ins.code, insName) ||
+          PinyinMatch.match(ins.fileCode, insName)
+
+          // ins.name?.indexOf(insName) !== -1 ||
+          // ins.code?.includes(insName) ||
+          // ins.fileCode?.includes(insName)
         )
       })
     )
@@ -337,6 +369,7 @@ const queryInsListByName = () => {
  */
 const addDataBlock = () => {
   let content = dataBlock.value.content.replaceAll(/\s*/g, '')
+  // @ts-ignore
   const insSatelliteCode = '0' + satellite.value?.['instructionSatelliteCode']
   if (!content.startsWith(insSatelliteCode)) {
     ElMessage.error(`自定义上注数据格式错误，不以${insSatelliteCode}开头,`)
@@ -388,6 +421,7 @@ const resultFeedback = (status: boolean) => {
  * 校检批量添加指令数据
  */
 const checkBatchIns = (table: any[]): boolean => {
+  // @ts-ignore
   const insSatelliteCode = '0' + satellite.value?.['instructionSatelliteCode']
   if (!table.length) {
     ElMessage.error(`指令列表为空`)
@@ -448,6 +482,14 @@ const onInsSelected = (ins: any) => {
   emit('onInsSelected', ins)
 }
 
+const handleCellDblclick = ({ row }: { row: any }) => {
+  if (!props.isSendInstruction) {
+    return
+  }
+
+  onInsSelected(row)
+}
+
 /**
  * 批量添加指令输入框
  */
@@ -483,6 +525,21 @@ const handleInput = (value: string) => {
 
 const tableRef = ref<any>(null)
 
+// 取消当前行
+const cancelCurrentRow = () => {
+  const $table = tableRef.value
+  console.log($table, 'tableRef')
+  if ($table) {
+    if (Array.isArray($table)) {
+      return $table[
+        insTypes.value.findIndex((item) => item === currentInsType.value)
+      ].clearCurrentRow()
+    }
+
+    return $table.clearCurrentRow()
+  }
+}
+
 const getCurrentEvent = () => {
   const $table = tableRef.value
 
@@ -513,6 +570,7 @@ onMounted(() => {
 defineExpose({
   resultFeedback,
   getCurrentEvent,
+  cancelCurrentRow,
 })
 </script>
 
@@ -528,7 +586,8 @@ defineExpose({
   background: var(--fill-base);
 
   :deep(.row--current) {
-    background: var(--warning-color-8) !important;
+    background: var(--tag-border-success) !important;
+    color: var(--text-white) !important;
   }
 }
 

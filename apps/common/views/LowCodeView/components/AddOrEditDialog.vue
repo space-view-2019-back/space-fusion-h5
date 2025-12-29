@@ -13,10 +13,22 @@
       "
     >
       <template #right-header>
-        <div class="flex-1">
+        <div class="flex flex-1 items-center">
           <div class="text-xl font-bold text-(--text-primary)">
             {{ form.id ? '详情' : '新增' }}
             {{ lowCodeStore.formDetail?.formName }}
+          </div>
+
+          <div class="export-btn-group">
+            <Tag
+              plain
+              @click="importVisible = true"
+              size="small"
+              type="success"
+              effect="plain"
+            >
+              数据录入
+            </Tag>
           </div>
         </div>
       </template>
@@ -166,6 +178,8 @@
           :loading="loadLoading"
           @confirm="handleSubmitConfirm"
         />
+
+        <BatchImportDialog v-model:visible="importVisible" />
       </div>
 
       <template #footer>
@@ -198,14 +212,7 @@
 </template>
 
 <script setup lang="ts">
-import {
-  computed,
-  defineEmits,
-  nextTick,
-  onBeforeUnmount,
-  ref,
-  watch,
-} from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 
 import { ElMessage, FormInstance } from 'element-plus'
 import { ElMessageBox } from 'element-plus'
@@ -218,6 +225,7 @@ import {
   Form,
   FormItemTitle,
   LowCodeExamineProcess,
+  Tag,
 } from '@monorepo/ui'
 
 import lowCodeAPI from '../../../api/low-code'
@@ -232,6 +240,7 @@ import { useFormSubmit } from '../hooks/useFormSubmit'
 import { useFormValidation } from '../hooks/useFormValidation'
 import { useProcessFlow } from '../hooks/useProcessFlow'
 import { useSubTable } from '../hooks/useSubTable'
+import BatchImportDialog from './BatchImportDialog.vue'
 import SubTable from './SubTable.vue'
 
 // ==================== 组件属性和事件 ====================
@@ -239,7 +248,10 @@ const props = withDefaults(
   defineProps<{
     visible: boolean
     planExecute?: any
+    // 隐藏提交按钮
     hideSubmitBtn?: boolean
+    // 预填写表单
+    expectedToBeFilledIn?: boolean
   }>(),
   {}
 )
@@ -256,6 +268,7 @@ const container = ref<HTMLDivElement>()
 const formRef = ref<FormInstance>()
 const subTableRefs = ref<any[]>([])
 const lowCodeExamineProcessVisible = ref(false)
+const importVisible = ref(false)
 
 // ==================== 使用 Hooks ====================
 // 表单数据管理
@@ -440,6 +453,11 @@ const handleSubmit = async () => {
     // 验证表单
     formRef.value?.validate(async (valid: any) => {
       if (valid) {
+        // 预填写表单不走流程审批
+        if (props.expectedToBeFilledIn) {
+          return
+        }
+
         // 不走流程审批
         if (!lowCodeStore.processDetail || isonlyStart.value) {
           const success = await submitConfirm()
@@ -632,5 +650,17 @@ onBeforeUnmount(() => {
 .dialog-footer {
   display: flex;
   justify-content: space-between;
+}
+
+.export-btn-group {
+  display: flex;
+  gap: 10px;
+  margin-left: auto;
+  margin-right: 20px;
+  user-select: none;
+
+  span {
+    cursor: pointer;
+  }
 }
 </style>

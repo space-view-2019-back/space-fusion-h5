@@ -212,7 +212,7 @@
 import { useAppStore } from '@common/store'
 import { useTaskManageStore } from '@satManager/store'
 import { useInstructionGeneratorStore } from '@satManager/store/modules/instructionGenerator'
-import PlanSelectDialog from '@satManager/views/satelliteRemoteControl/instructionGenerator/components/PlanSelectDialog.vue'
+import PlanSelectDialog from '@satManager/components/PlanSelectDialog.vue'
 import TemplateDisplay from '@satManager/views/satelliteRemoteControl/instructionGenerator/components/TemplateDisplay.vue'
 
 import { computed, onMounted, reactive, ref, watch } from 'vue'

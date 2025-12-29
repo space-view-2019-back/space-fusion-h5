@@ -22,7 +22,7 @@ import zhCn from 'element-plus/es/locale/lang/zh-cn'
 
 import { computed, onBeforeMount } from 'vue'
 
-import { ElConfigProvider, ElMessage } from 'element-plus'
+import { ElConfigProvider, ElMessage, ElNotification } from 'element-plus'
 
 import { WebSocket } from '@monorepo/ui'
 import { sleep } from '@monorepo/utils'
@@ -30,6 +30,9 @@ import { sleep } from '@monorepo/utils'
 import { useAppStore, useThemeStore } from '../store'
 import AppMain from './components/AppMain/index.vue'
 import Sidebar from './components/sidebar/index.vue'
+import { useGlobalSocket } from './hooks/useGlobalSocket'
+
+const { globalSocket, onWSMessage } = useGlobalSocket()
 
 const appStore = useAppStore()
 
@@ -41,14 +44,18 @@ onBeforeMount(() => {
 
 const size = computed(() => (theme.fontSize === '12px' ? 'default' : 'large'))
 
-const onWSMessage = async (msg: { content: string; type: number }) => {
-  if (msg?.type === 1) {
-    await sleep(1000)
-    ElMessage.success('权限发生变更，即将开始刷新页面')
-    await sleep(1000)
-    window.location.reload()
-  }
-}
+// const onWSMessage = async (msg: { content: string; type: number }) => {
+//   if (msg?.type === 1) {
+//     await sleep(1000)
+//     ElMessage.success('权限发生变更，即将开始刷新页面')
+//     await sleep(1000)
+//     window.location.reload()
+//   }
+
+//   onGlobalWSMessage(msg)
+// }
+
+
 </script>
 <style lang="scss" scoped>
 .layout-container {

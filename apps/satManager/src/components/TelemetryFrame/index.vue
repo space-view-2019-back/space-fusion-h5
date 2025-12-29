@@ -1,0 +1,291 @@
+<template>
+  <div
+    class="chart telemetry-frame h-[268px] rounded-[4px] border border-(--border-dark) p-[10px] pb-0"
+    id="telemetry-frame"
+    ref="telemetryFrameRef"
+  >
+    <div class="telemetry-frame-info mb-[4px] flex justify-between">
+      <div class="flex-1">
+        <div class="flex items-center gap-[4px]">
+          <Tag
+            labelClassName="text-[10px]"
+            class="plan min-w-[130px]"
+            :class="{ 'cursor-pointer': isPlanSelect }"
+            size="small"
+            effect="light"
+            @click="showPlanSelectDialog"
+          >
+            {{ data?.telemetryPlan?.code || '未匹配到圈次' }}
+          </Tag>
+        </div>
+      </div>
+
+      <div class="flex-1 text-center">
+        <Cascader
+          v-if="isStationSelect"
+          :model-value="data?.telemetryPlan?.sendStationId"
+          :options="stationOptions"
+          :props="{ label: 'name', value: 'id', children: 'stationList' }"
+          @change="onStationChange"
+          :show-all-levels="false"
+          size="small"
+        >
+          <template #default="{ node, data }">
+            <span>{{ data.name }}</span>
+            <span v-if="data.info" class="ml-[5px] text-[#ff8f00]">
+              {{ data.info }}
+            </span>
+          </template>
+        </Cascader>
+      </div>
+
+      <div class="flex-1 text-right">
+        <Tag
+          labelClassName="text-[10px]"
+          class="plan"
+          size="small"
+          :type="timeDesc === '正在过境' ? 'success' : 'info'"
+          effect="light"
+        >
+          {{ timeDesc || '未过境' }}
+        </Tag>
+      </div>
+    </div>
+
+    <div
+      class="header mt-[4px] flex items-center justify-between"
+      v-if="data?.telemetryPlan"
+    >
+      <div class="time time-start text-xxxs">
+        {{ data.telemetryPlan.scheduledStartTime }}
+      </div>
+      <div class="time time-end text-xxxs">
+        {{ data.telemetryPlan.scheduledEndTime }}
+      </div>
+    </div>
+
+    <!-- 进度条 -->
+    <div class="progress-panel p-2">
+      <Progress
+        class="progress-bar"
+        :percentage="getPercentage"
+        :format="formatPercentage"
+        :color="percentageColors"
+      >
+        <div class="text-xs">{{ getPercentage }}%</div>
+      </Progress>
+    </div>
+
+    <!-- 图表面板 -->
+    <div class="chart-panel relative" style="height: calc(100% - 90px)">
+      <div id="chart" class="chart-container"></div>
+      <div
+        @click="downloadChart(data)"
+        class="down-img absolute top-[9px] right-[10px] flex items-center justify-center"
+      >
+        <svg-icon
+          class="top-1 scale-75"
+          icon-class="down"
+          size="11px"
+          :color="themeColors.iconColor"
+        />
+      </div>
+    </div>
+
+    <PlanSelectDialog
+      v-model="isPlanSelectDialogVisible"
+      :satellite-id="app.satellite?.id"
+      @plan-selected="handlePlanSelected"
+    />
+  </div>
+</template>
+
+<script lang="ts" setup>
+import { useAppStore, useThemeStore } from '@common/store'
+import PlanSelectDialog from '@satManager/components/PlanSelectDialog.vue'
+
+import { computed, onMounted, ref } from 'vue'
+
+import { SvgIcon } from '@monorepo/svgIcon'
+import { Cascader, Progress, Tag } from '@monorepo/ui'
+
+import { useTelemetryChart } from './hooks/useTelemetryChart'
+import { useTelemetryInteraction } from './hooks/useTelemetryInteraction'
+import { useTelemetryStatus } from './hooks/useTelemetryStatus'
+
+// Props 类型定义
+type ChartDataType = {
+  timeList: string[]
+  rightList: number[]
+  emptyList: number[]
+  tags?: Array<{
+    idx: number
+    types: string[]
+  }>
+}
+
+type TelemetryPlanType = {
+  code?: string
+  scheduledStartTime?: string
+  scheduledEndTime?: string
+  actualStartTime?: string
+  actualEndTime?: string
+  sendStationId?: string
+}
+
+type PropsType = {
+  // 组件数据
+  data?: {
+    chartData?: ChartDataType
+    telemetryPlan?: TelemetryPlanType
+  }
+  // 可选择地面站
+  isStationSelect?: boolean
+  stationOptions?: any[] // 地面站列表
+  stationId?: string | number // 新地面站ID
+  // 可选择圈次
+  isPlanSelect?: boolean
+  // 表格宽度（用于计算图表宽度）
+  tableWidth?: number
+  // 容器宽度（用于响应式）
+  containerWidth?: number
+}
+
+const props = withDefaults(defineProps<PropsType>(), {
+  tableWidth: 0,
+  containerWidth: 0,
+  isPlanSelect: false,
+  stationOptions: () => [],
+  stationId: '',
+  stationInfo: '',
+})
+
+const emit = defineEmits<{
+  'plan-selected': any
+  'station-selected': any
+}>()
+
+const themeStore = useThemeStore()
+const app = useAppStore()
+const telemetryFrameRef = ref<HTMLElement>()
+
+// 主题颜色配置
+const themeColors = computed(() => {
+  const isDark = themeStore.theme === 'dark'
+
+  return {
+    backgroundColor: isDark ? '#0e0f11' : '#f5f7fa',
+    textColor: isDark ? '#ffffff' : '#333333',
+    legendTextColor: isDark ? '#e7eff9' : '#333333',
+    iconColor: isDark ? '#8e8e8e' : '#666666',
+    tooltipBg: isDark ? 'rgba(0,0,0,0.8)' : 'rgba(255,255,255,0.95)',
+    downloadBg: isDark ? '#3d3c40' : '#f5f5f5',
+    dataZoomBg: isDark ? '#242424' : '#f0f0f0',
+    normalFrameColor: '#5bb1a6',
+    errorFrameColor: '#f56c6c',
+    abnormalFrameColor: '#e0b83e',
+  }
+})
+
+// Hooks
+const { updateChart, downloadChart, setDataHeight } = useTelemetryChart(
+  props,
+  themeColors,
+  telemetryFrameRef
+)
+
+const { percentageColors, getPercentage, timeDesc } = useTelemetryStatus(
+  props,
+  app
+)
+
+const {
+  isPlanSelectDialogVisible,
+  showPlanSelectDialog,
+  handlePlanSelected,
+  onStationChange,
+} = useTelemetryInteraction(props, emit)
+
+const formatPercentage = (percentage: number) => {
+  return `${percentage}%`
+}
+
+onMounted(() => {
+  updateChart()
+  setDataHeight()
+})
+</script>
+
+<style scoped lang="scss">
+.chart {
+  padding: 16px 12px 0;
+  border: 1px solid var(--border-dark);
+  transition: height 0.3s ease;
+
+  background-color: var(--fill-base);
+
+  .header {
+    height: 22px;
+
+    .time {
+      min-width: 78px;
+    }
+
+    .status {
+      min-width: 70px;
+    }
+  }
+
+  .progress-panel {
+    padding: 8px 16px;
+
+    .progress-bar {
+      width: 100%;
+    }
+  }
+
+  .chart-panel {
+    transition: height 0.3s ease;
+    overflow: hidden;
+
+    .chart-container {
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+    }
+  }
+
+  .down-img {
+    width: 28px;
+    height: 16px;
+    margin-left: 8px;
+    line-height: 16px;
+    text-align: center;
+    cursor: pointer;
+    background-color: v-bind('themeColors.downloadBg');
+    border-radius: 24px;
+
+    &:hover {
+      :deep(use) {
+        fill: v-bind('themeColors.textColor') !important;
+      }
+    }
+  }
+}
+
+.telemetry-frame-info {
+  :deep(.p-button) {
+    border-radius: 4px !important;
+
+    &.plan {
+      background: #323137 !important;
+      border-color: #323137 !important;
+    }
+
+    &.admit {
+      padding-right: 0 !important;
+      padding-left: 0 !important;
+    }
+  }
+}
+</style>
