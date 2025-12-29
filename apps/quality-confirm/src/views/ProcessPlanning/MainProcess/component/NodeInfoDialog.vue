@@ -60,7 +60,7 @@
               </div>
             </div>
 
-            <div class="form-list h-[calc(100%-40px)] overflow-y-auto">
+            <div class="form-list h-[calc(100%-110px)] overflow-y-auto">
               <div
                 v-for="item in form.processPlanNodeJoinList"
                 :key="item.targetFormId"
@@ -158,6 +158,52 @@
                 暂无关联表单
               </div>
             </div>
+
+            <!-- 批量切换审批人 -->
+            <div class="flex gap-[10px]" v-if="showType === 'process' && form.processPlanNodeJoinList?.length">
+              <div class="flex-1">
+                <div class="mb-[4px] text-[13px]">批量检查/记录:</div>
+                <UserSelectSearch
+                  :options="modelRoleList"
+                  v-model="batchCheckRecordUserIdList"
+                  :Base="ProcessPlanning"
+                  :user-nickname-map="ProcessPlanning.userNicknameMap"
+                  :isMobile="false"
+                  userDialogTitle="检查/记录人员"
+                  :inputFull="true"
+                  :left-border-radius="true"
+                  placeholder="批量设置"
+                />
+              </div>
+              <div class="flex-1">
+                <div class="mb-[4px] text-[13px]">批量复核:</div>
+                <UserSelectSearch
+                  :options="modelRoleList"
+                  v-model="batchReviewUserIdList"
+                  :Base="ProcessPlanning"
+                  :user-nickname-map="ProcessPlanning.userNicknameMap"
+                  userDialogTitle="复核人员"
+                  :isMobile="false"
+                  :inputFull="true"
+                  :left-border-radius="true"
+                  placeholder="批量设置"
+                />
+              </div>
+              <div class="flex-1">
+                <div class="mb-[4px] text-[13px]">批量批准:</div>
+                <UserSelectSearch
+                  :options="modelRoleList"
+                  v-model="batchApproveUserIdList"
+                  :Base="ProcessPlanning"
+                  :user-nickname-map="ProcessPlanning.userNicknameMap"
+                  userDialogTitle="批准人员"
+                  :isMobile="false"
+                  :inputFull="true"
+                  :left-border-radius="true"
+                  placeholder="批量设置"
+                />
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -182,7 +228,8 @@
     <FillInFormDialog
       v-model:visible="fillInFormDialogVisible"
       :data="fillInFormData"
-      :hideSubmitBtn="true"
+      :hideSubmitBtn="false"
+      :expectedToBeFilledIn="true"
     />
   </div>
 </template>
@@ -274,9 +321,7 @@ watch([() => props.visible], () => {
 })
 
 const getProcessPlanNodeJoinList = (processPlanNodeJoinList: any[]) => {
-
-  console.log(processPlanNodeJoinList,'processPlanNodeJoinList');
-  
+  console.log(processPlanNodeJoinList, 'processPlanNodeJoinList')
 
   // 如果form.value中有数据, 则除去props.node.processPlanNodeJoinList中相同的数据
   const newProcessPlanNodeJoinList = processPlanNodeJoinList.filter(
@@ -325,6 +370,47 @@ const form = ref<{
 const rules = ref({
   label: [{ required: true, message: '请输入节点名称', trigger: 'blur' }],
   code: [{ required: true, message: '请输入节点编码', trigger: 'blur' }],
+})
+
+/**
+ * 批量设置人员
+ */
+const batchCheckRecordUserIdList = ref([])
+const batchReviewUserIdList = ref([])
+const batchApproveUserIdList = ref([])
+
+// 监听批量设置变化
+watch(batchCheckRecordUserIdList, (val) => {
+  if (form.value.processPlanNodeJoinList?.length) {
+    form.value.processPlanNodeJoinList.forEach((item) => {
+      item.checkRecordUserIdList = [...val]
+    })
+  }
+})
+
+watch(batchReviewUserIdList, (val) => {
+  if (form.value.processPlanNodeJoinList?.length) {
+    form.value.processPlanNodeJoinList.forEach((item) => {
+      item.reviewUserIdList = [...val]
+    })
+  }
+})
+
+watch(batchApproveUserIdList, (val) => {
+  if (form.value.processPlanNodeJoinList?.length) {
+    form.value.processPlanNodeJoinList.forEach((item) => {
+      item.approveUserIdList = [...val]
+    })
+  }
+})
+
+// 监听弹窗关闭清空批量选择
+watch(_visible, (val) => {
+  if (!val) {
+    batchCheckRecordUserIdList.value = []
+    batchReviewUserIdList.value = []
+    batchApproveUserIdList.value = []
+  }
 })
 
 const formRef = ref<FormInstance>()
@@ -429,7 +515,7 @@ const handleSubmit = () => {
           processPlanNodeJoinList: form.value.processPlanNodeJoinList,
         }
 
-        console.log(updatedNode,'updatedNode');
+        console.log(updatedNode, 'updatedNode')
         emit('save', updatedNode)
         _visible.value = false
       }

@@ -13,6 +13,7 @@
           style="width: 220px"
           @clear="handleSearch"
           @keyup.enter="handleSearch"
+          size="small"
         />
       </FormLabel>
 
@@ -28,12 +29,13 @@
           style="width: 220px"
           @clear="handleSearch"
           @keyup.enter="handleSearch"
+          size="small"
         />
       </FormLabel>
 
-      <Button @click="handleReset">重置</Button>
+      <Button @click="handleReset" size="small">重置</Button>
     </div>
-    <Button type="info" plain :icon="Plus" @click="createDevice">
+    <Button plain @click="createDevice" size="small">
       新增设备
     </Button>
   </div>

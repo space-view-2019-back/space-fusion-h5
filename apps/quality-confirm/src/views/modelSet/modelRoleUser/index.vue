@@ -6,6 +6,7 @@
       :model-role-list="modelRoleList"
       :user-store="userStore"
     />
+    <BatchImportModelRoleUserDialog />
   </div>
 </template>
 
@@ -19,6 +20,7 @@ import { inputEmits } from 'element-plus'
 import { getModelRolePageApi } from '@/api/wave/modelRole'
 import { getModelRoleUserPageApi } from '@/api/wave/modelRoleUser'
 
+import BatchImportModelRoleUserDialog from './components/BatchImportModelRoleUserDialog.vue'
 import ModelRoleUserDialog from './components/ModelRoleUserDialog.vue'
 import ModelRoleUserTable from './components/ModelRoleUserTable.vue'
 import SearchBar from './components/SearchBar.vue'

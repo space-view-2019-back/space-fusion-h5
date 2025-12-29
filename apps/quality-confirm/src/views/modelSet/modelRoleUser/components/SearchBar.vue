@@ -15,6 +15,7 @@
           :show-all-levels="false"
           style="width: 220px"
           @clear="handleSearch"
+          size="small"
         />
       </FormLabel>
 
@@ -30,6 +31,7 @@
           style="width: 220px"
           @clear="handleSearch"
           @keyup.enter="handleSearch"
+          size="small"
         />
       </FormLabel>
 
@@ -45,12 +47,16 @@
           style="width: 220px"
           @clear="handleSearch"
           @keyup.enter="handleSearch"
+          size="small"
         />
       </FormLabel>
 
-      <Button @click="handleReset">重置</Button>
+      <Button @click="handleReset" size="small">重置</Button>
     </div>
-    <Button type="info" plain :icon="Plus" @click="createModelRoleUser">
+    <Button plain @click="batchImportModelRoleUser" size="small" type="success">
+      批量导入
+    </Button>
+    <Button plain @click="createModelRoleUser" size="small" type="primary">
       新增型号角色用户
     </Button>
   </div>
@@ -58,7 +64,6 @@
 
 <script setup lang="ts">
 import { useUserStore } from '@common/store'
-import { Plus } from '@element-plus/icons-vue'
 import eventbus from '@quality/utils/eventbus'
 
 import { reactive, watch } from 'vue'
@@ -82,6 +87,10 @@ watch(
     deep: true,
   }
 )
+
+const batchImportModelRoleUser = () => {
+  eventbus.$emit('openBatchImportModelRoleUserDialog')
+}
 
 const createModelRoleUser = () => {
   eventbus.$emit('openModelRoleUserDialog', { mode: 'create' })
