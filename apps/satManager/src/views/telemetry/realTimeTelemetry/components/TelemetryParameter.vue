@@ -49,7 +49,7 @@ const { satelliteParamList, removeParam, setCheckAll } = useSatelliteParam()
 const updateValue = (tab: any) => {
   const currentItem = paramGroup.value.find((i) => i.v == tab)
   if (currentItem) {
-    RTTStore.setPackType(currentItem.type)
+    // 只需要设置 currentTab，packType 会通过 Table.vue 中的 watch 自动同步
     RTTStore.setCurrentTab(tab)
   }
 }

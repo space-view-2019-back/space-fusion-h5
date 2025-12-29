@@ -165,26 +165,26 @@ const showChartPanel = ref(false)
 
 // 手动切换图表面板
 const toggleChartPanel = () => {
-  if (!chart.value) {
-    MAX_RETRIES = 0
-    initChart()
-    setTimeout(() => {
-      toggleChartPanel()
-    }, 300)
-    return
-  }
-
   showChartPanel.value = !showChartPanel.value
-
-  // 等待DOM更新后重新计算图表尺寸
-  nextTick(() => {
-    setTimeout(() => {
-      if (showChartPanel.value) {
-        resizeChart()
-      }
-    }, 300) // 等待动画完成
-  })
 }
+
+// 监听图表面板显示状态
+watch(
+  () => showChartPanel.value,
+  (val) => {
+    if (val) {
+      // 等待DOM更新后重新计算图表尺寸
+      nextTick(() => {
+        setTimeout(() => {
+          MAX_RETRIES = 0
+          setDataHeight()
+          initChart()
+          chart.value?.resize()
+        }, 300) // 等待动画完成
+      })
+    }
+  }
+)
 
 // 主题颜色配置
 const themeColors = computed(() => {
@@ -243,6 +243,9 @@ const { onWSMessage, reconnectSocket, webSocket, socketData } =
 const dataHeight = ref(0)
 let MAX_RETRIES = 0
 const setDataHeight = () => {
+  if (!showChartPanel.value) {
+    return
+  }
   if (MAX_RETRIES > 30) {
     return
   }
@@ -262,6 +265,8 @@ const setDataHeight = () => {
 
 const chartData = ref<queryTelemetryFrameQualityData>()
 const initChart = () => {
+  console.log('111111111111');
+  
   if (MAX_RETRIES > 30) {
     return
   }
@@ -282,6 +287,20 @@ const initChart = () => {
       initChart()
     }, 100)
   }
+
+  // 确保容器可见且有尺寸
+  if (chartContainer.clientWidth === 0 || chartContainer.clientHeight === 0) {
+    // 如果面板应该显示但还没有尺寸，重试
+    if (showChartPanel.value) {
+      return setTimeout(() => {
+        initChart()
+      }, 100)
+    }
+    // 如果面板隐藏，则不初始化
+    return
+  }
+
+  console.log(chartContainer, 'chartContainer')
 
   chart.value = markRaw(echarts.init(chartContainer as HTMLElement))
   const height = dataHeight.value

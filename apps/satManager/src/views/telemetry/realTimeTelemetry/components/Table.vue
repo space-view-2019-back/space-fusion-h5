@@ -88,7 +88,7 @@
           :height="tableHeight - 105"
           :data="tableData"
           show-overflow
-          :scroll-y="{ enabled: true, gt: 100 }"
+          :scroll-y="{ enabled: true, gt: 0 }"
           :loading="tableLoading"
           :row-config="{
             height: 48,
@@ -368,37 +368,58 @@ watch(
 )
 
 /**
+ * 监听 currentTab 变化，同步更新 packType
+ * 从 computed 中移除副作用操作，避免循环响应式更新
+ */
+watch(
+  () => RTTStore.currentTab,
+  () => {
+    const currentPackType = RTTStore.packNodes[RTTStore.currentTab]?.type || 'system'
+    // 只有在类型真正变化时才更新，避免不必要的响应式触发
+    if (RTTStore.packType !== currentPackType) {
+      RTTStore.setPackType(currentPackType)
+    }
+  },
+  { immediate: true }
+)
+
+/**
  * 表格数据
  */
 const tableData = computed(() => {
   const data = RTTStore.packNodes[RTTStore.currentTab]?.c || []
-  RTTStore.setPackType(
-    RTTStore.packNodes[RTTStore.currentTab]?.type || 'system'
-  )
-  const dataMap: Record<string, any> = {}
-  // 构建索引映射
-  data.forEach((item) => {
-    dataMap[item.v] = item
+  
+  // 如果没有WebSocket数据，直接返回原始数据
+  if (!RTTStore.webSocketData?.paramDataList?.length) {
+    return data
+  }
+  
+  // 构建参数ID到WebSocket数据的映射，避免双重循环
+  const wsDataMap: Record<string, any> = {}
+  RTTStore.webSocketData.paramDataList.forEach((i: any) => {
+    wsDataMap[i.paramId] = i
   })
 
-  RTTStore.webSocketData?.paramDataList?.forEach((i: any) => {
-    const item = dataMap[i.paramId]
-    /**
-     * 工程值 paramValue
-     * 源码值 rawValue
-     */
-    if (item) {
-      item.rawValue = i.rawValue
-      item.paramValue = i.paramValue
-      item.insertTime = i.insertTime
-      item.satelliteTime = i.satelliteTime
-      item.paraCode = item.l?.split('_')[0]
-      item.paraName = item.l?.split('_')[1]
-      item.packageId = i.packageId
-      item.k = i.packageId
+  // 构建新数组，避免直接修改原对象
+  return data.map((item) => {
+    const wsData = wsDataMap[item.v]
+    if (!wsData) {
+      return item
+    }
+    
+    // 创建新对象，避免修改原始数据引发额外的响应式更新
+    return {
+      ...item,
+      rawValue: wsData.rawValue,
+      paramValue: wsData.paramValue,
+      insertTime: wsData.insertTime,
+      satelliteTime: wsData.satelliteTime,
+      paraCode: item.l?.split('_')[0],
+      paraName: item.l?.split('_')[1],
+      packageId: wsData.packageId,
+      k: wsData.packageId,
     }
   })
-  return data
 })
 
 /**
