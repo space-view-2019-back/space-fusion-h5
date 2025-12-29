@@ -87,7 +87,6 @@
           v-model="manualForm.satelliteIds"
           form-type="cascader"
           :options="satelliteOptions"
-          showType="dialog"
           multiple
           label="卫星选择"
           prop="satelliteIds"
@@ -101,7 +100,7 @@
           form-type="datePicker"
           type="datetimerange"
           prop="timeRange"
-          showType="dialog"
+ 
           label="时间范围"
           placeholder="请选择时间范围"
           required
@@ -124,7 +123,7 @@
           v-model="manualForm.electricThrusterDuration"
           form-type="inputNumber"
           prop="electricThrusterDuration"
-          showType="dialog"
+ 
           label="电推工作时长(s)"
           placeholder="请输入电推工作时长"
           required
@@ -137,7 +136,7 @@
           v-model="manualForm.controlOrbitCount"
           form-type="inputNumber"
           prop="controlOrbitCount"
-          showType="dialog"
+ 
           label="轨控圈数(圈)"
           placeholder="请输入轨控圈数"
           required
@@ -150,7 +149,7 @@
           v-model="manualForm.firstControlOrbitNumber"
           form-type="inputNumber"
           prop="firstControlOrbitNumber"
-          showType="dialog"
+ 
           label="首控圈号"
           placeholder="请输入首控圈号"
           required
