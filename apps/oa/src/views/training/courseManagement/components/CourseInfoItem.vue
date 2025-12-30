@@ -1,6 +1,7 @@
 <template>
   <div
-    class="relative mt-2 flex h-[98px] w-[260px] flex-col overflow-hidden rounded-lg border-[2px] border-(--border-dark) p-2"
+    class="relative mt-2 flex !h-[98px] flex-col overflow-hidden rounded-lg border-[2px] border-(--border-dark) p-2"
+    :class="isMobile ? 'w-full' : 'w-[260px]'"
   >
     <div class="absolute -top-[1px] -left-[1px]" v-if="!item.subId">
       <SvgIcon icon-class="new" size="24" />
@@ -45,12 +46,15 @@
 </template>
 <script setup lang="ts">
 import { Delete, Warning } from '@element-plus/icons-vue'
+import { ContentTypeEnum, CourseUploadRes } from '@oa/api/course'
+import { useAppStore } from '@oa/store'
 
-import { PropType, ref } from 'vue'
+import { computed, PropType, ref } from 'vue'
 
 import { Button, Popconfirm } from '@monorepo/ui'
 
-import { ContentTypeEnum, CourseUploadRes } from '@oa/api/course'
+const appStore = useAppStore()
+const isMobile = computed(() => appStore.isMobile)
 
 const props = defineProps({
   item: {

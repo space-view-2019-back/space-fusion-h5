@@ -1,7 +1,58 @@
 <template>
   <div class="h-full" ref="courseContainer">
     <div class="px-[12px]">
-      <div class="mb-[12px] flex items-center justify-between">
+      <!-- 移动端布局 -->
+      <div v-if="isMobile" class="mb-[12px]">
+        <div class="flex flex-col gap-[10px]">
+          <div class="flex items-center gap-[8px]">
+            <Button
+              size="small"
+              @click="addOrUpdateCourseDialogVisible = true"
+              class="flex-shrink-0"
+            >
+              <el-icon class="rotate-[48deg]"><CloseBold /></el-icon>
+              <span class="ml-[4px]">新增</span>
+            </Button>
+            <div class="min-w-0 flex-1">
+              <Input
+                v-model="search"
+                placeholder="课程名称"
+                size="small"
+                :prefix-icon="Search"
+                clearable
+              />
+            </div>
+          </div>
+          <div class="flex items-center gap-[8px]">
+            <div class="min-w-0 flex-1">
+              <Cascader
+                v-model="select"
+                size="small"
+                clearable
+                placeholder="分类选择"
+                :options="courseClassifyList"
+                :show-all-levels="false"
+                :props="{
+                  value: 'id',
+                  label: 'name',
+                  children: 'children',
+                }"
+              />
+            </div>
+            <Button
+              size="small"
+              @click="classifyDialogVisible = true"
+              class="flex-shrink-0"
+            >
+              <el-icon><Setting /></el-icon>
+              <span class="ml-[4px]">分类设置</span>
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PC端布局 -->
+      <div v-else class="mb-[12px] flex items-center justify-between">
         <div class="flex items-center gap-[10px]">
           <Button size="small" @click="addOrUpdateCourseDialogVisible = true">
             <el-icon class="rotate-[48deg]"><CloseBold /></el-icon>
@@ -43,7 +94,8 @@
 
     <div
       ref="scrollContainer"
-      class="overflow-auto pr-[24px]"
+      class="overflow-auto"
+      :class="{ 'pr-[24px]': !isMobile }"
       :style="{ height: height - 82 + 'px' }"
       v-loading="loading"
     >
@@ -62,7 +114,7 @@
             height: `${virtualRow.size}px`,
             transform: `translateY(${virtualRow.start}px)`,
           }"
-          class="mx-[12px] flex gap-[12px]"
+          :class="isMobile ? 'flex' : 'mx-[12px] flex gap-[12px]'"
         >
           <CourseCard
             v-for="obj in filteredList[virtualRow.index]?.items || []"
@@ -92,6 +144,15 @@
 
 <script setup lang="ts">
 import { CloseBold, Search, Setting } from '@element-plus/icons-vue'
+import {
+  BCourse,
+  deleteCourseApi,
+  getCourseListApi,
+  showCourseDetailApi,
+} from '@oa/api/course'
+import { DictTypeEnum } from '@oa/api/exam/types'
+import { useAppStore } from '@oa/store'
+import eventbus from '@oa/utils/eventbus'
 import { useVirtualizer } from '@tanstack/vue-virtual'
 import { useElementSize } from '@vueuse/core'
 import { cloneDeep } from 'lodash-es'
@@ -110,20 +171,13 @@ import { ElMessage } from 'element-plus'
 
 import { Button, Cascader, Input } from '@monorepo/ui'
 
-import {
-  BCourse,
-  deleteCourseApi,
-  getCourseListApi,
-  showCourseDetailApi,
-} from '@oa/api/course'
-import { DictTypeEnum } from '@oa/api/exam/types'
-import eventbus from '@oa/utils/eventbus'
-
 import CourseCard from '../components/CourseCard.vue'
 import { useHooks } from '../hooks'
 import AddOrUpdateCourseDialog from './components/AddOrUpdateCourseDialog.vue'
 import ClassifyDialog from './components/ClassifyDialog.vue'
 
+const appStore = useAppStore()
+const isMobile = computed(() => appStore.isMobile)
 const search = ref('')
 const select = ref('')
 
@@ -133,11 +187,16 @@ const scrollContainer = ref<HTMLElement>()
 const { width, height } = useElementSize(courseContainer)
 
 // 每行可显示的卡片数量（每个卡片宽度约280px + 间距）
-const cardWidth = 280
-const gapWidth = 12
-const domWidth = cardWidth + gapWidth
+const cardWidth = computed(() => (isMobile.value ? width.value - 24 : 280))
+const gapWidth = computed(() => (isMobile.value ? 8 : 12))
+const domWidth = computed(() => cardWidth.value + gapWidth.value)
 
-const lineSize = computed(() => Math.max(1, Math.floor(width.value / domWidth)))
+const lineSize = computed(() => {
+  if (isMobile.value) {
+    return 1 // 移动端每行显示1个
+  }
+  return Math.max(1, Math.floor(width.value / domWidth.value))
+})
 
 // 课程数据
 const tableData = ref<BCourse[]>([])
@@ -192,7 +251,7 @@ const filteredList = computed(() => {
 const virtualizerOptions = computed(() => ({
   count: filteredList.value.length,
   getScrollElement: () => scrollContainer.value || null,
-  estimateSize: () => 198, // 每行的高度 (卡片高度180px + 间距18px)
+  estimateSize: () => (isMobile.value ? 188 : 198), // 移动端卡片高度稍高 (卡片高度180px + 间距18px)
   overscan: 5, // 预渲染的行数
 }))
 

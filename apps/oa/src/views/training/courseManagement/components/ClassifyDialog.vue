@@ -2,8 +2,8 @@
   <div>
     <BaseDialog
       v-model:visible="_visible"
-      :showFullScreen="true"
-      :isFullScreen="false"
+      :showFullScreen="!isMobile"
+      :isFullScreen="isMobile"
       destroy-on-close
       customClass="classify-dialog"
     >
@@ -13,7 +13,31 @@
         </div>
       </template>
       <div class="mt-[12px] h-[calc(100%-20px)]" ref="container">
-        <div class="flex items-center justify-between">
+        <!-- 移动端布局 -->
+        <div v-if="isMobile" class="flex flex-col gap-[10px]">
+          <Button
+            size="small"
+            @click="addEvent"
+            v-auth="['新增分类', route]"
+            class="w-full"
+          >
+            <svg-icon icon-class="add" size="12" />
+            <span class="ml-[4px]">新增分类</span>
+          </Button>
+          <div class="w-full">
+            <Input
+              v-model="searchText"
+              placeholder="输入分类名称"
+              size="small"
+              :prefix-icon="Search"
+              @change="searchEvent"
+              @keyup="searchEvent"
+            />
+          </div>
+        </div>
+
+        <!-- PC端布局 -->
+        <div v-else class="flex items-center justify-between">
           <div class="flex items-center gap-[10px]">
             <Button size="small" @click="addEvent" v-auth="['新增分类', route]">
               <svg-icon icon-class="add" size="12" />
@@ -24,6 +48,7 @@
                 v-model="searchText"
                 placeholder="输入分类名称"
                 size="small"
+                clearable
                 :prefix-icon="Search"
                 @change="searchEvent"
                 @keyup="searchEvent"
@@ -36,7 +61,7 @@
           <vxe-table
             ref="xTableRef"
             show-overflow
-            :height="height - 40"
+            :height="isMobile ? height - 110 : height - 40"
             :data="list"
             border="none"
             align="center"
@@ -48,13 +73,13 @@
             :edit-config="{ trigger: 'click', mode: 'row' }"
             :scroll-y="{ enabled: true }"
           >
-            <vxe-column type="checkbox" width="60" />
+            <vxe-column v-if="!isMobile" type="checkbox" width="60" />
             <vxe-column
               field="path"
               title="序号"
               tree-node
               align="left"
-              width="150"
+              :width="isMobile ? 80 : 150"
             />
             <vxe-column
               field="name"
@@ -79,34 +104,38 @@
               </template>
             </vxe-column>
 
-            <vxe-column title="操作" width="150">
+            <vxe-column title="操作" :width="isMobile ? 120 : 150">
               <template #default="{ row }">
-                <Button
-                  type="primary"
-                  link
-                  @click="insertEvent(row)"
-                  v-if="row.id && row.level < 3"
-                  v-auth="['新增分类', route]"
-                >
-                  插入
-                </Button>
-                <el-popconfirm
-                  v-if="row.id"
-                  :title="`是否确认删除${row.name}?`"
-                  @confirm="remove(row)"
-                  width="200"
-                >
-                  <template #reference>
-                    <Button
-                      type="danger"
-                      link
-                      :loading="row.removeLoading"
-                      v-auth="['删除分类', route]"
-                    >
-                      删除
-                    </Button>
-                  </template>
-                </el-popconfirm>
+                <div :class="isMobile ? 'flex gap-2' : 'flex gap-2'">
+                  <Button
+                    type="primary"
+                    link
+                    @click="insertEvent(row)"
+                    v-if="row.id && row.level < 3"
+                    v-auth="['新增分类', route]"
+                    size="small"
+                  >
+                    插入
+                  </Button>
+                  <el-popconfirm
+                    v-if="row.id"
+                    :title="`是否确认删除${row.name}?`"
+                    @confirm="remove(row)"
+                    width="200"
+                  >
+                    <template #reference>
+                      <Button
+                        type="danger"
+                        link
+                        :loading="row.removeLoading"
+                        v-auth="['删除分类', route]"
+                        size="small"
+                      >
+                        删除
+                      </Button>
+                    </template>
+                  </el-popconfirm>
+                </div>
               </template>
             </vxe-column>
           </vxe-table>
@@ -120,9 +149,10 @@
 import { hasAuth } from '@common/directive/vAuth'
 import { Search } from '@element-plus/icons-vue'
 import { DictTypeEnum } from '@oa/api/exam/types'
+import { useAppStore } from '@oa/store'
 import { useElementSize } from '@vueuse/core'
 
-import { nextTick, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 
 import { useRoute } from 'vue-router'
 
@@ -133,6 +163,8 @@ import { useClassifyList } from '../hooks/classify'
 const container = ref<HTMLDivElement>()
 const { height } = useElementSize(container)
 const route = useRoute()
+const appStore = useAppStore()
+const isMobile = computed(() => appStore.isMobile)
 
 const props = withDefaults(
   defineProps<{
@@ -238,6 +270,12 @@ const insertEvent = async (row: any) => {
     overflow: hidden;
     border-radius: 0 !important;
     background-color: var(--bg-page) !important;
+
+    // 移动端样式优化
+    @media (max-width: 768px) {
+      padding: 16px 12px !important;
+    }
+
     .vxe-table--header {
       border-bottom: 1px solid var(--border-dark) !important;
     }
@@ -265,6 +303,22 @@ const insertEvent = async (row: any) => {
   &.custom-dialog-full-screen {
     .el-dialog {
       border-radius: 0 !important;
+    }
+  }
+
+  // 移动端表格样式优化
+  @media (max-width: 768px) {
+    .vxe-table {
+      font-size: 12px;
+
+      .vxe-cell {
+        padding: 4px 8px !important;
+      }
+    }
+
+    // 移动端按钮优化
+    .vxe-column--tree-node {
+      padding-left: 8px !important;
     }
   }
 }
