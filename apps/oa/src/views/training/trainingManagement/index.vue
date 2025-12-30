@@ -1,6 +1,59 @@
 <template>
   <div ref="questionBankContainer">
-    <div class="flex items-center justify-between">
+    <!-- 移动端布局 -->
+    <div v-if="isMobile" class="mb-[12px]">
+      <div class="flex flex-col gap-[10px]">
+        <div class="flex items-center gap-[8px]">
+          <Button
+            size="small"
+            @click="addOrUpdateQuestionBankDialogVisible = true"
+            v-auth="['新增或编辑培训', route]"
+            class="flex-shrink-0"
+          >
+            <el-icon class="rotate-[48deg]"><CloseBold /></el-icon>
+            <span class="ml-[4px]">新增</span>
+          </Button>
+          <div class="min-w-0 flex-1">
+            <Input
+              v-model="search"
+              placeholder="培训名称"
+              size="small"
+              :prefix-icon="Search"
+              clearable
+            />
+          </div>
+        </div>
+        <div class="flex items-center gap-[8px]">
+          <div class="min-w-0 flex-1">
+            <Cascader
+              v-model="select"
+              size="small"
+              clearable
+              placeholder="分类选择"
+              :options="trainingClassifyList"
+              :show-all-levels="false"
+              :props="{
+                value: 'id',
+                label: 'name',
+                children: 'children',
+              }"
+            />
+          </div>
+          <Button
+            v-auth="['培训分类设置', route]"
+            size="small"
+            @click="classifyDialogVisible = true"
+            class="flex-shrink-0"
+          >
+            <el-icon><Setting /></el-icon>
+            <span class="ml-[4px]">分类设置</span>
+          </Button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PC端布局 -->
+    <div v-else class="flex items-center justify-between">
       <div class="flex items-center gap-[10px]">
         <Button
           size="small"
@@ -16,6 +69,7 @@
             placeholder="输入培训名称"
             size="small"
             :prefix-icon="Search"
+            clearable
           />
         </div>
         <div class="w-[100px]">
@@ -50,7 +104,7 @@
       <vxe-table
         class="question-bank-container-table"
         :data="list"
-        :height="height - 40"
+        :height="isMobile ? height - 110 : height - 40"
         :scroll-y="{ enabled: true, gt: 100 }"
         align="center"
         :row-config="{ isHover: true }"
@@ -59,30 +113,35 @@
         border="none"
       >
         <vxe-column type="seq" width="80" title="序号" />
-        <vxe-column field="title" title="名称" />
-        <vxe-column field="categoryId" title="分类">
+        <vxe-column field="title" title="名称" min-width="180" />
+        <vxe-column field="categoryId" title="分类" min-width="120">
           <template #default="{ row }">
             {{ trainingClassifyMap[row.categoryId] || '-' }}
           </template>
         </vxe-column>
-        <vxe-column field="createUserId" title="创建用户">
+        <vxe-column field="createUserId" title="创建用户" min-width="120">
           <template #default="{ row }">
             <Tag type="primary" size="small" effect="plain">
               {{ userSelectMap[row.createdBy] || '-' }}
             </Tag>
           </template>
         </vxe-column>
-        <vxe-column field="createdAt" title="创建时间" />
-        <vxe-column field="trainStartTime" title="培训开始时间" />
-        <vxe-column field="trainEndTime" title="培训结束时间" />
-        <vxe-column title="状态" width="200" fixed="right">
+        <vxe-column field="createdAt" title="创建时间" min-width="160" />
+        <vxe-column
+          field="trainStartTime"
+          title="培训开始时间"
+          min-width="160"
+        />
+        <vxe-column field="trainEndTime" title="培训结束时间" min-width="160" />
+        <vxe-column title="状态" width="160">
           <template #default="{ row }">
-            <el-dropdown placement="bottom">
+            <el-dropdown placement="bottom" size="small">
               <Button
                 :type="
                   row.status === PublicStatusEnum.PUBLISHED ? 'primary' : 'info'
                 "
                 v-auth="['培训发布', route]"
+                size="small"
               >
                 <span class="mr-2">{{ getStatusName(row.status) }}</span>
                 <el-icon><ArrowDown /></el-icon>
@@ -111,6 +170,28 @@
         </vxe-column>
         <vxe-column title="操作" width="200" fixed="right">
           <template #default="{ row }">
+            <Button
+              type="primary"
+              size="small"
+              link
+              @click="handlePreview(row)"
+            >
+              查看人员
+            </Button>
+            <Button type="success" size="small" link @click="handleEdit(row)">
+              编辑
+            </Button>
+            <Button
+              type="danger"
+              size="small"
+              link
+              @click="deleteTraining(row)"
+              v-auth="['删除培训', route]"
+            >
+              删除
+            </Button>
+          </template>
+          <!-- <template #default="{ row }">
             <el-dropdown placement="left">
               <Button link>
                 <svg-icon icon-class="more" size="22" />
@@ -135,7 +216,7 @@
                 </el-dropdown-menu>
               </template>
             </el-dropdown>
-          </template>
+          </template> -->
         </vxe-column>
       </vxe-table>
     </div>
@@ -168,6 +249,18 @@
 
 <script setup lang="ts">
 import { ArrowDown, CloseBold, Search, Setting } from '@element-plus/icons-vue'
+import { BCourse, getCourseListApi } from '@oa/api/course'
+import { DictTypeEnum } from '@oa/api/exam/types'
+import {
+  BTraining,
+  deleteTrainingApi,
+  getTrainingListApi,
+  KpiExamPlanRangeInfoDTO,
+  PublicStatusEnum,
+  pushTrainingApi,
+} from '@oa/api/training'
+import { useAppStore } from '@oa/store'
+import eventbus from '@oa/utils/eventbus'
 import { useElementSize } from '@vueuse/core'
 import { cloneDeep } from 'lodash-es'
 import PinyinMatch from 'pinyin-match'
@@ -184,21 +277,7 @@ import {
   ElMessageBox,
 } from 'element-plus'
 
-import { SvgIcon } from '@monorepo/svgIcon'
 import { Button, Cascader, Input, Tag, UserSelect } from '@monorepo/ui'
-
-import { BCourse, getCourseListApi } from '@oa/api/course'
-import { DictTypeEnum } from '@oa/api/exam/types'
-import {
-  BTraining,
-  deleteTrainingApi,
-  getTrainingListApi,
-  KpiExamPlanRangeInfoDTO,
-  PublicStatusEnum,
-  pushTrainingApi,
-} from '@oa/api/training'
-import { useAppStore } from '@oa/store'
-import eventbus from '@oa/utils/eventbus'
 
 import { useHooks } from '../hooks'
 import AddOrUpdateTrainingDialog from './components/AddOrUpdateTrainingDialog.vue'
