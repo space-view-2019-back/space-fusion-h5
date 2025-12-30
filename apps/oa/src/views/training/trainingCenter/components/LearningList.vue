@@ -1,17 +1,21 @@
 <template>
-  <div class="learning-container">
+  <div class="learning-container" :class="{ 'is-mobile': isMobile }">
     <div class="play-container">
       <!-- 顶部控制栏 -->
-      <div class="mb-4 flex items-center justify-between">
+      <div
+        class="mb-4 flex items-center justify-between"
+        :class="{ 'flex-wrap gap-2': isMobile }"
+      >
         <Button
           v-if="!currentTraining.isFromDingtalk"
           type="primary"
           @click="handleBack"
           :icon="ArrowLeft"
+          :size="isMobile ? 'small' : 'default'"
         >
-          返回
+          {{ isMobile ? '返回' : '返回' }}
         </Button>
-        <div class="ml-auto flex items-center">
+        <div class="ml-auto flex flex-wrap items-center gap-2">
           <Tag
             :type="
               currentChapter?.contentStatus == ContentStatusEnum.ING
@@ -33,15 +37,17 @@
               loading &&
               currentPngIndex === (currentChapter?.filePath?.length ?? 0) - 1
             "
-            class="ml-2 w-[100px] text-center"
+            :class="isMobile ? 'text-xs' : 'ml-2 w-[100px]'"
+            class="text-center"
           >
             <el-icon class="is-loading">
               <Loading />
             </el-icon>
-            等待课时上传中
+            {{ isMobile ? '上传中' : '等待课时上传中' }}
           </div>
           <div
-            class="ml-2 min-w-[100px] text-center"
+            :class="isMobile ? 'text-xs' : 'ml-2 min-w-[100px]'"
+            class="text-center"
             v-if="currentChapter?.contentType == 0"
           >
             <span class="text-sm">
@@ -97,8 +103,25 @@
     </div>
 
     <!-- 课程章节列表 -->
-    <div class="course-info">
-      <div class="chapter-list">
+    <div
+      class="course-info"
+      :class="{ 'mobile-drawer': isMobile && !showChapterList }"
+    >
+      <!-- 移动端展开/收起按钮 -->
+      <div
+        v-if="isMobile"
+        class="mobile-toggle-btn"
+        @click="showChapterList = !showChapterList"
+      >
+        <el-icon :size="16">
+          <ArrowDown v-if="showChapterList" />
+          <ArrowUp v-else />
+        </el-icon>
+        <span class="ml-2">
+          {{ showChapterList ? '收起章节' : '展开章节' }}
+        </span>
+      </div>
+      <div class="chapter-list" v-show="!isMobile || showChapterList">
         <div
           v-for="(course, i) in currentTraining.courseVOS"
           :key="course.courseId"
@@ -160,7 +183,13 @@
 </template>
 
 <script setup lang="ts">
-import { ArrowLeft, Loading, SuccessFilled } from '@element-plus/icons-vue'
+import {
+  ArrowDown,
+  ArrowLeft,
+  ArrowUp,
+  Loading,
+  SuccessFilled,
+} from '@element-plus/icons-vue'
 import {
   ContentStatusEnum,
   ContentTypeEnum,
@@ -169,6 +198,7 @@ import {
   TransCodingStatusEnum,
 } from '@oa/api/course'
 import { PlayTrainingVO } from '@oa/api/training'
+import { useAppStore } from '@oa/store'
 import { debounce } from 'lodash-es'
 
 import {
@@ -186,6 +216,10 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { getToken } from '@monorepo/auth'
 import { Button, Tag } from '@monorepo/ui'
 import { isIPAddress, sleep } from '@monorepo/utils'
+
+const appStore = useAppStore()
+const isMobile = computed(() => appStore.isMobile)
+const showChapterList = ref(false) // 移动端章节列表显示状态
 
 const props = defineProps({
   currentTraining: {
@@ -270,7 +304,7 @@ const initDocumentData = async () => {
     const containerHeight = container.clientHeight
     // 小于的时候没有滚动事件，所以需要加1，也就是说把最后一页也直接发送websocket信息
     if (contentHeight <= containerHeight + 30) {
-      totalPages += 1
+      // totalPages += 1
       currentPngIndex.value = totalPages - 1
       console.log('totalPages', totalPages)
     }
@@ -355,6 +389,7 @@ const currentMediaUrl = computed(() => {
     return ''
   }
   return currentChapter.value?.filePath?.[0]
+  // return 'http://devimages.apple.com.edgekey.net/streaming/examples/bipbop_4x3/gear2/prog_index.m3u8'
 })
 
 // 视频播放器引用
@@ -450,6 +485,7 @@ const onScroll = () => {
 watch(
   () => currentPngIndex.value,
   (val) => {
+    // console.log('发送结束消息给后端', val + 1)
     if (
       !websocket.value ||
       val === null ||
@@ -636,6 +672,49 @@ onBeforeUnmount(() => {
   display: flex;
   height: 100%;
 
+  // 移动端布局
+  &.is-mobile {
+    flex-direction: column;
+
+    .play-container {
+      flex: 1;
+      min-height: 0;
+      padding: 12px;
+
+      .mb-4 {
+        margin-bottom: 8px !important;
+      }
+    }
+
+    .course-info {
+      width: 100% !important;
+      max-height: 60%;
+      border-left: none !important;
+      border-top: 1px solid var(--border-light);
+      transition: max-height 0.3s ease;
+      padding: 12px;
+
+      &.mobile-drawer {
+        max-height: 48px;
+        overflow: hidden;
+      }
+
+      .chapter-list {
+        .chapter-item {
+          padding: 6px 10px;
+
+          .flex {
+            font-size: 13px;
+          }
+
+          .ml-6 {
+            margin-left: 1rem;
+          }
+        }
+      }
+    }
+  }
+
   .play-container {
     display: flex;
     flex-direction: column;
@@ -729,6 +808,28 @@ onBeforeUnmount(() => {
     padding: 16px;
     overflow-y: auto;
     border-left: 1px solid var(--border-light);
+
+    .mobile-toggle-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+      margin-bottom: 12px;
+      background-color: var(--fill-base);
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-size: 14px;
+      color: var(--text-primary);
+
+      &:hover {
+        background-color: var(--fill-light);
+      }
+
+      &:active {
+        transform: scale(0.98);
+      }
+    }
 
     h2 {
       margin-top: 0;
