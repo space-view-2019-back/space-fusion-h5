@@ -1,4 +1,4 @@
-import { ref } from 'vue'
+import { onBeforeUnmount, ref } from 'vue'
 
 import { ElMessage, ElMessageBox } from 'element-plus'
 
@@ -16,6 +16,10 @@ export function useTcpManage() {
   const tableData = ref<ProviderTcpVo[]>([])
   const providerList = ref<any[]>([])
   const satelliteList = ref<any[]>([])
+
+  // 定时器
+  let timer: number | null = null
+  let currentQuery: QueryTcpListDTO | null = null
 
   // 获取供应商列表
   const getProviderList = async () => {
@@ -43,6 +47,7 @@ export function useTcpManage() {
 
   // 获取 TCP 列表
   const getData = async (query: QueryTcpListDTO) => {
+    currentQuery = query
     loading.value = true
     try {
       const response = await tcpServiceApi.tcpServiceControllerList(query)
@@ -55,6 +60,32 @@ export function useTcpManage() {
       loading.value = false
     }
   }
+
+  // 启动定时刷新
+  const startAutoRefresh = (query: QueryTcpListDTO) => {
+    // 先清除已存在的定时器
+    stopAutoRefresh()
+
+    // 设置定时器，每10秒刷新一次
+    timer = window.setInterval(() => {
+      if (currentQuery) {
+        getData(currentQuery)
+      }
+    }, 10000)
+  }
+
+  // 停止定时刷新
+  const stopAutoRefresh = () => {
+    if (timer) {
+      window.clearInterval(timer)
+      timer = null
+    }
+  }
+
+  // 组件销毁时清除定时器
+  onBeforeUnmount(() => {
+    stopAutoRefresh()
+  })
 
   // 删除 TCP
   const deleteTcp = async (tcpId: string) => {
@@ -196,6 +227,8 @@ export function useTcpManage() {
     getProviderList,
     getSatelliteList,
     getData,
+    startAutoRefresh,
+    stopAutoRefresh,
     deleteTcp,
     deleteTcpList,
     updateStatus,

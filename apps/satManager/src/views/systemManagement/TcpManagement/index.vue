@@ -27,7 +27,6 @@
       v-model:visible="dialogVisible"
       :title="dialogTitle"
       :provider-list="providerList"
-      :satellite-list="satelliteList"
       :init-data="currentData"
       @save="handleSave"
     />
@@ -35,6 +34,8 @@
 </template>
 
 <script setup lang="ts">
+import { useAppStore } from '@common/store'
+
 import { onMounted, ref } from 'vue'
 
 import {
@@ -52,10 +53,10 @@ const {
   loading,
   tableData,
   providerList,
-  satelliteList,
   getProviderList,
   getSatelliteList,
   getData,
+  startAutoRefresh,
   deleteTcp,
   deleteTcpList,
   updateStatus,
@@ -63,6 +64,8 @@ const {
   disableStatus,
   saveTcp,
 } = useTcpManage()
+
+const appStore = useAppStore()
 
 const dialogVisible = ref(false)
 const dialogTitle = ref('TCP配置')
@@ -75,11 +78,16 @@ onMounted(() => {
   getProviderList()
   getSatelliteList()
   getData({ satelliteId: '' })
+  appStore.getSatelliteGroup()
+  // 启动定时刷新
+  startAutoRefresh({ satelliteId: '' })
 })
 
 const handleSearch = (query: any) => {
   searchQuery.value = { ...query, satelliteId: '' }
   getData(searchQuery.value)
+  // 重新启动定时刷新，使用新的查询参数
+  startAutoRefresh(searchQuery.value)
 }
 
 const handleAdd = () => {
