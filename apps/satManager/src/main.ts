@@ -7,7 +7,6 @@ import 'virtual:svg-icons-register'
 // 导入vue-cesium
 import VueCesium from 'vue-cesium'
 // 导入vue-cesium样式
-import 'vue-cesium/dist/index.css'
 import VueTippy from 'vue-tippy'
 import { VxeTooltip, VxeUI } from 'vxe-pc-ui'
 import 'vxe-pc-ui/es/style.css'
