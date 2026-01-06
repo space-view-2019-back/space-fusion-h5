@@ -1,5 +1,5 @@
 <template>
-  <span ref="el" class="flash-text">{{ value }}</span>
+  <span ref="el" class="flash-text" :title="title">{{ value }}</span>
 </template>
 
 <script setup>
@@ -9,6 +9,7 @@ const props = defineProps({
   value: [String, Number],
   color: { type: String, default: 'var(--success-color)' },
   textColor: { type: String, default: 'var(--text-primary)' },
+  title: { type: String, default: '' },
 })
 
 const el = ref()

@@ -71,8 +71,8 @@ const BACKEND_ENVIRONMENTS = {
   },
   AIT: {
     name: 'AIT多星实时遥测',
-    apiUrl: 'http://10.67.206.150:8123',
-    websocketUrl: 'ws://10.67.206.150:8123',
+    apiUrl: 'http://10.67.206.150:8124',
+    websocketUrl: 'ws://10.67.206.150:8224',
   },
   PROD: {
     name: '线上环境',

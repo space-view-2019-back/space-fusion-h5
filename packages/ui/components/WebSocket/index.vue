@@ -23,6 +23,10 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
+  sleep: {
+    type: Number,
+    default: 1000,
+  }
 })
 
 enum MessageType {
@@ -215,7 +219,7 @@ const keepAlive = async () => {
         // 只有在没有进行重试且未超过最大重试次数时才初始化连接
         init()
       }
-      await sleep(1000)
+      await sleep(props.sleep)
     } catch (error) {
       console.error('KeepAlive error:', error)
     }

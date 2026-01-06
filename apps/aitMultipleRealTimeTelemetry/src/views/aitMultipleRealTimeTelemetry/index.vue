@@ -3,6 +3,7 @@
     <PackageList @change="handlePackageListChange" />
     <DragSplit :selectedParams="selectedParams" />
   </div>
+  <!-- <Test /> -->
 </template>
 
 <script setup lang="ts">
@@ -40,4 +41,37 @@ onBeforeUnmount(() => {
 })
 </script>
 
-<style scoped lang="scss"></style>
+<style scoped lang="scss">
+:deep(.el-tabs__nav-wrap::after) {
+  background-color: transparent !important;
+}
+
+:deep(.vxe-table--render-wrapper) {
+  .vxe-table--header-wrapper {
+    background-color: var(--tb-bg-page) !important;
+    .vxe-table--column {
+      border-bottom: 1px solid var(--border-dark);
+    }
+  }
+
+  // color: var(--text-primary);
+  font-size: var(--text-12);
+  background-color: var(--tb-bg-page) !important;
+  .vxe-header--column {
+    background-color: var(--tb-bg-page) !important;
+  }
+  .vxe-table--header-inner-wrapper {
+    background-color: var(--tb-bg-page) !important;
+  }
+  .vxe-table--body-inner-wrapper {
+    background-color: var(--tb-bg-page) !important;
+  }
+  .vxe-table--scroll-y-virtual {
+    display: none;
+  }
+
+  .vxe-table--body-wrapper {
+    background-color: var(--tb-bg-page) !important;
+  }
+}
+</style>
