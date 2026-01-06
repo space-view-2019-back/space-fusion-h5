@@ -79,6 +79,11 @@ const BACKEND_ENVIRONMENTS = {
     apiUrl: 'https://fusion.qxsjcloud.com:9988/sf-api',
     websocketUrl: 'wss://fusion.qxsjcloud.com:9988/sf-api',
   },
+  TestSatManager: {
+    name: '测试星云卫星平台',
+    apiUrl: 'http://10.67.194.38:31745',
+    websocketUrl: 'ws://10.67.194.38:31745',
+  },
 }
 
 // 默认配置

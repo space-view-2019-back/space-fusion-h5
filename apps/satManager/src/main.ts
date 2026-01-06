@@ -12,6 +12,8 @@ import { VxeTooltip, VxeUI } from 'vxe-pc-ui'
 import 'vxe-pc-ui/es/style.css'
 import VxeTable from 'vxe-table'
 import 'vxe-table/lib/style.css'
+import PrimeVue from 'primevue/config'
+import ConfirmationService from 'primevue/confirmationservice'
 
 import { createApp } from 'vue'
 
@@ -33,9 +35,9 @@ app
   .use(setupPlugins)
   .use(autoAnimatePlugin)
   .use(IconsPlugin)
+  .use(ConfirmationService)
   .use(VxeTable)
-  // .use(PrimeVue)
-  // .use(VueCesium)
+  .use(PrimeVue)
   .use(VueCesium, {
     cesiumPath: 'https://unpkg.com/cesium@1.104.0/Build/Cesium/Cesium.js',
     accessToken:
