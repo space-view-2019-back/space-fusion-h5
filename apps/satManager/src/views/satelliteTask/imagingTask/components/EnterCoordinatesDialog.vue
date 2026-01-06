@@ -63,6 +63,8 @@ interface Form {
   content: string
 }
 
+const emit = defineEmits(['close'])
+
 const ruleFormRef = ref()
 const visible = ref(false)
 const form = ref<Form>({
@@ -107,8 +109,7 @@ const getPlaceholder = computed(() => {
 })
 
 const close = () => {
-  // TODO: 需要实现 cancelActiveAllDrawTool
-  // this.$parent.cancelActiveAllDrawTool()
+  emit('close')
 }
 
 const toggleDialogVisible = () => {

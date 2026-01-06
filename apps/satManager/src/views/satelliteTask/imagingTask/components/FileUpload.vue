@@ -106,11 +106,11 @@ const uploadShp = (file: File) => {
   fileReader.readAsArrayBuffer(file)
   fileReader.onload = function () {
     // @ts-ignore
-    import('shapefile').then((shapefile) => {
-      shapefile.read(this.result).then((geojson: any) => {
-        emit('uploadFile', 'shp', geojson)
-      })
-    })
+    // import('shapefile').then((shapefile) => {
+    //   shapefile.read(this.result).then((geojson: any) => {
+    //     emit('uploadFile', 'shp', geojson)
+    //   })
+    // })
   }
 }
 

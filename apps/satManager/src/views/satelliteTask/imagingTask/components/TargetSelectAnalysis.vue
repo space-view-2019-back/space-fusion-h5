@@ -18,12 +18,17 @@
         </el-button>
       </div>
       <div class="header-label">
-        <el-date-picker
+        <DatePicker
           v-model="timeRange"
           type="datetimerange"
           range-separator="至"
+          :shortcuts="shortcuts"
           start-placeholder="开始日期"
           end-placeholder="结束日期"
+          value-format="YYYY-MM-DD HH:mm:ss"
+          format="YYYY-MM-DD HH:mm:ss"
+          date-format="YYYY-MM-DD HH:mm:ss"
+          time-format="HH:mm:ss"
           align="right"
         />
       </div>
@@ -50,9 +55,8 @@
       <TargetSelectTable v-if="currentStep === 1" ref="targetSelectRef" />
       <TargetAnalysisTable v-if="currentStep === 2" ref="targetAnalysisRef" />
     </div>
-
-    <!-- <TaskPlanningDialog ref="taskPlanningDialogRef" /> -->
   </div>
+  <TaskPlanningDialog ref="taskPlanningDialogRef" />
 </template>
 
 <script setup lang="ts">
@@ -66,7 +70,7 @@ import { computed, nextTick, ref } from 'vue'
 
 import { ElMessage } from 'element-plus'
 
-import { SvgIcon } from '@monorepo/svgIcon'
+import { DatePicker } from '@monorepo/ui'
 import { getRandomId } from '@monorepo/utils'
 
 import { useImagingPlanningStore } from '@/store/modules/imagingPlanning'
@@ -75,13 +79,16 @@ import {
   cartesianToDegrees,
 } from '@/utils/cesiumUtil'
 import eventbus from '@/utils/eventbus'
-import { orekitApi } from '@/utils/generatedRequest'
+import {
+  dataTransmissionTaskApi,
+  imagingTaskApi,
+  orekitApi,
+} from '@/utils/generatedRequest'
 
 import SwitchButton from './SwitchButton.vue'
 import TargetAnalysisTable from './TargetAnalysisTable.vue'
 import TargetSelectTable from './TargetSelectTable.vue'
-
-// import TaskPlanningDialog from './TaskPlanningDialog.vue'
+import TaskPlanningDialog from './TaskPlanningDialog.vue'
 
 const appStore = useAppStore()
 const imagingPlanningStore = useImagingPlanningStore()
@@ -90,8 +97,8 @@ const targetSelectRef = ref()
 const targetAnalysisRef = ref()
 const taskPlanningDialogRef = ref()
 
-const currentStep = ref(1)
-const timeRange = ref<Date[]>([])
+const currentStep = computed(() => imagingPlanningStore.currentStep)
+const timeRange = ref<string[]>([])
 const loading = ref(false)
 const loadingText = ref('正在进行初步分析...')
 const cacheTargetSelectCheckboxKeys = ref<string[]>([])
@@ -101,24 +108,190 @@ const satellite = computed(() => appStore.satellite)
 const featureList = computed(() => imagingPlanningStore.featureList)
 const roughList = computed(() => imagingPlanningStore.roughList)
 
+// 生成日期快捷选项
+const createShortcut = (days: number, text: string) => ({
+  text,
+  value: () => [
+    dayjs().format('YYYY-MM-DD HH:mm:ss'),
+    dayjs().add(days, 'day').format('YYYY-MM-DD HH:mm:ss'),
+  ],
+})
+
+const shortcuts = [
+  ...[1, 2, 3, 4, 5, 6].map((day) => createShortcut(day, `近${day}天`)),
+  createShortcut(7, '近1周'),
+  createShortcut(14, '近2周'),
+]
+
 /**
  * 保存结果
  */
 const saveResult = async () => {
   if (currentStep.value === 1) {
-    // 步骤一的保存行为是进入详细分析
-    ElMessage.info('目标分析功能待实现')
-    // TODO: 实现分析逻辑
-    // const flag = await analysisBatch()
-    // if (!flag) return
-    // imagingPlanningStore.setCurrentStep(2)
-    // currentStep.value = 2
+    const flag = await analysisBatch()
+    if (!flag) return
+    imagingPlanningStore.setCurrentStep(2)
+    paintRoughVisibleAreas()
   } else {
     // 步骤二的保存行为是存入数据库
-    ElMessage.info('保存结果功能待实现')
-    // TODO: 实现保存逻辑
-    // await saveResultBatch()
+    await saveResultBatch()
   }
+}
+
+/**
+ * 成像任务和数传任务的详细设计结果入库
+ */
+const saveResultBatch = async () => {
+  // 获取选中的记录
+  let selectedResults = targetAnalysisRef.value?.getCheckboxRecords() || []
+  const keys = selectedResults.map((e: any) => e.key)
+
+  // 避免表格勾选不及时，从 roughList 中获取最新数据
+  selectedResults = roughList.value.filter((e: any) => keys.includes(e.key))
+
+  if (keys.length === 0) {
+    ElMessage.error('请选择待保存结果！')
+    return
+  }
+
+  /* 校验结果是否正常 */
+  for (const result of selectedResults) {
+    if (keys.includes(result.key) && !result.taskDetail?.settings) {
+      console.log(result.taskDetail)
+      ElMessage.error(`任务"${result.name}"未进行详细设置`)
+      return
+    }
+  }
+
+  /* 数传任务归类入库 */
+  const dataTransmissionTaskParams: any[] = []
+  selectedResults
+    .filter((e: any) => e.taskType === '数传任务')
+    .forEach((result: any) => {
+      const taskDetail = result.taskDetail
+      const settings = taskDetail?.settings
+
+      const task = {
+        satelliteId: satellite.value?.id,
+        description: '成像任务规划创建的数传任务',
+        taskType: 2,
+        stationId: taskDetail.targetId,
+        scheduledStartTime: taskDetail.startTime,
+        scheduledEndTime: taskDetail.endTime,
+        telemetryPlanId: settings?.telemetryPlanId,
+        imagingTaskIds: result.associatedTasks
+          ?.map((e: any) => e.key)
+          .join(','),
+        minElevation: taskDetail.minElevation,
+        maxElevation: taskDetail.maxElevation,
+        codeRate: result.visibleDetail?.codeRate,
+      }
+
+      dataTransmissionTaskParams.push({
+        presetId: taskDetail.id,
+        isNeedInstruction: !!settings?.instructionTemplate,
+        instructionTemplate: settings?.instructionTemplate,
+        templateOptions: settings?.templateUserOptions,
+        dataTransmissionTask: task,
+      })
+    })
+
+  if (dataTransmissionTaskParams.length > 0) {
+    try {
+      const response =
+        await dataTransmissionTaskApi.dataTransmissionTaskControllerSaveBatch(
+          dataTransmissionTaskParams
+        )
+      if (response.data.status) {
+        ElMessage.success('数传任务添加成功！')
+        eventbus.$emit('checkConflictBatch', '成像任务')
+      }
+    } catch (error) {
+      console.error('数传任务保存失败', error)
+      ElMessage.error('数传任务保存失败')
+    }
+  }
+
+  /* 成像任务归类入库 */
+  const imagingTaskParams: any[] = []
+  selectedResults
+    .filter((e: any) => e.taskType !== '数传任务')
+    .forEach((result: any) => {
+      const visibleDetail = result.visibleDetail
+      const settings = result.taskDetail?.settings
+
+      const task = {
+        satelliteId: satellite.value?.id,
+        type: 1,
+        taskType: 3,
+        scheduledStartTime: visibleDetail?.startTime,
+        scheduledEndTime: visibleDetail?.endTime,
+        description: result.description,
+        telemetryPlanId: settings?.telemetryPlanId,
+        rollAngle: settings?.taskRow?.yawAngle,
+        headingAngle: settings?.taskRow?.headingAngle,
+        pitchAngle: settings?.taskRow?.pitchAngle,
+        dataTransmissionTaskIds: result.dataTransmissionTaskIds
+          ? Array.from(result.dataTransmissionTaskIds).join(',')
+          : undefined,
+        demandId: result.demandDetail?.id,
+      }
+
+      imagingTaskParams.push({
+        presetId: result.key,
+        isNeedInstruction: !!settings?.instructionTemplate,
+        instructionTemplate: settings?.instructionTemplate,
+        templateOptions: settings?.templateUserOptions,
+        imagingTask: task,
+      })
+    })
+
+  if (imagingTaskParams.length > 0) {
+    try {
+      const response =
+        await imagingTaskApi.imagingTaskControllerSaveBatch(imagingTaskParams)
+      if (response.data.status) {
+        ElMessage.success('成像任务添加成功！')
+        eventbus.$emit('checkConflictBatch', '数传任务')
+      }
+    } catch (error) {
+      console.error('成像任务保存失败', error)
+    }
+  }
+}
+
+/**
+ * 删除目标分析所有数据
+ */
+const removeTargetAnalysis = () => {
+  // 获取所有 roughList 的 keys
+  const keys = roughList.value.map((e: any) => e.key)
+  if (keys.length > 0) {
+    // 通过事件总线通知 EarthView 删除所有可见区域
+    eventbus.$emit('removeAllTargetAnalysis', keys)
+  }
+  // 清空 roughList
+  imagingPlanningStore.setRoughList([])
+}
+
+/**
+ * 切到目标选择
+ */
+const changeToTargetSelect = () => {
+  // 删除目标分析所有数据
+  removeTargetAnalysis()
+
+  // 回显目标选择勾选
+  const checkRows = featureList.value.filter((e: any) =>
+    cacheTargetSelectCheckboxKeys.value.includes(e.key)
+  )
+
+  imagingPlanningStore.setCurrentStep(1)
+
+  nextTick(() => {
+    targetSelectRef.value?.setCheckboxRow(checkRows, true)
+    cacheTargetSelectCheckboxKeys.value = []
+  })
 }
 
 /**
@@ -127,9 +300,7 @@ const saveResult = async () => {
 const switchStep = async (val: number) => {
   if (currentStep.value === val) return
   if (val === 1) {
-    // 切到目标选择
-    ElMessage.info('切换到目标选择')
-    imagingPlanningStore.setCurrentStep(1)
+    changeToTargetSelect()
   } else if (val === 2) {
     await changeToTargetAnalysis()
   }
@@ -294,8 +465,8 @@ const changeToTargetAnalysis = async () => {
   if (!flag) {
     return
   }
-  currentStep.value = 2
-  imagingPlanningStore.setCurrentStep(currentStep.value)
+
+  imagingPlanningStore.setCurrentStep(2)
   paintRoughVisibleAreas()
 }
 /* 绘制区域 */
@@ -303,7 +474,9 @@ const paintRoughVisibleAreas = () => {
   nextTick(() => {
     if (currentStep.value === 1) return
     if (targetAnalysisRef.value) {
-      targetAnalysisRef.value.setAllCheckboxRow(true)
+      setTimeout(() => {
+        targetAnalysisRef.value.setAllCheckboxRow(true)
+      }, 500)
       const keys = roughList.value.map((e: any) => e.key)
       eventbus.$emit('paintRoughVisibleAreas', keys)
     } else {
@@ -319,9 +492,16 @@ const collapseTarget = () => {
 }
 
 const showTaskPlanningDialog = () => {
-  ElMessage.info('任务规划对话框待实现')
-  // TODO: 显示任务规划对话框
-  // taskPlanningDialogRef.value?.showDialog()
+  // 获取选中的成像任务
+  const roughList = targetAnalysisRef.value?.getCheckboxRecords() || []
+  if (roughList.length === 0) {
+    ElMessage.warning('请先选择要关联的成像任务')
+    return
+  }
+
+  taskPlanningDialogRef.value?.showDialog(
+    roughList.filter((e: any) => e.dataType !== '数传任务')
+  )
 }
 </script>
 

@@ -88,7 +88,7 @@
       </div>
     </vc-viewer>
 
-    <EnterCoordinatesDialog />
+    <EnterCoordinatesDialog @close="cancelActiveAllDrawTool" />
     <FavoriteList />
   </div>
 </template>
@@ -803,6 +803,14 @@ const addNewFeatureToEarth = (feature: any) => {
   }
 }
 
+const flyToLocation = (longitude: number, latitude: number) => {
+  viewer.value.camera.flyTo({
+    destination: Cesium.Cartesian3.fromDegrees(longitude, latitude, 1500),
+    duration: 1,
+    zoom: 15,
+  })
+}
+
 onMounted(() => {
   eventbus.$on('cancelActiveToolByKey', cancelActiveToolByKey)
   eventbus.$on('addCustomTarget', (featureType: any, lngLatArr: any) => {
@@ -842,6 +850,7 @@ onMounted(() => {
   eventbus.$on('removeAllTargetAnalysis', removeAllTargetAnalysis)
   eventbus.$on('changeLabelName', changeLabelName)
   eventbus.$on('addNewFeatureToEarth', addNewFeatureToEarth)
+  eventbus.$on('flyToLocation', flyToLocation)
 })
 
 onBeforeUnmount(() => {
@@ -862,6 +871,7 @@ onBeforeUnmount(() => {
   eventbus.$off('removeAllTargetAnalysis')
   eventbus.$off('changeLabelName')
   eventbus.$off('addNewFeatureToEarth')
+  eventbus.$off('flyToLocation')
 })
 </script>
 

@@ -26,28 +26,14 @@ interface RoughFeature extends TargetFeature {
   associatedTasks?: any[]
 }
 
-interface Satellite {
-  id: string
-  cnName: string
-  constellation?: string
-}
-
 export const useImagingPlanningStore = defineStore('imagingPlanning', {
   state: () => ({
-    isCollapse: true,
+    isCollapse: false,
     currentStep: 1,
     featureList: [] as TargetFeature[],
     roughList: [] as RoughFeature[],
   }),
   actions: {
-    onOpen() {
-      // Logic for opening sidebar or related actions
-      console.log('Imaging Planning opened')
-    },
-    onExit() {
-      // Logic for exiting sidebar or related actions
-      console.log('Imaging Planning exited')
-    },
     setIsCollapse(value: boolean) {
       this.isCollapse = value
     },
