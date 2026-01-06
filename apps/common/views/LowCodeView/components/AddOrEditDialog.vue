@@ -24,7 +24,7 @@
               plain
               @click="importVisible = true"
               size="small"
-              type="success"
+              type="primary"
               effect="plain"
             >
               数据录入
@@ -399,13 +399,23 @@ watch([() => _visible.value, () => lowCodeStore.processDetail], () => {
   if (!_visible.value) {
     resetForm()
     resetSubTableData()
-  } else if (!form.value?.id) {
-    setDefaultValues()
-    initSubDataList()
-  }
-
-  if (_visible.value) {
-    initSubDataList()
+  } else {
+    // 打开对话框时，先清空子表格数据，避免上一个表单的数据被缓存
+    resetSubTableData()
+    // 清除表单校验状态，避免打开时触发校验
+    nextTick(() => {
+      formRef.value?.clearValidate()
+      // 清除子表格的校验状态
+      subTableRefs.value.forEach((ref: any) => {
+        ref?.clearValidate?.()
+      })
+    })
+    if (!form.value?.id) {
+      setDefaultValues()
+      initSubDataList()
+    } else {
+      initSubDataList()
+    }
   }
 })
 
@@ -498,11 +508,19 @@ eventbus.$on('addOrEditDialog', () => {
 eventbus.$on('editForm', (data: any) => {
   console.log(data, 'data ----------')
 
+  // 先清空子表格数据，避免上一个表单的数据被缓存
+  resetSubTableData()
   loadEditData(data)
   currentProcessId.value = data.processId
   getApproval(data.id)
 
   nextTick(() => {
+    // 清除表单校验状态，避免打开时触发校验
+    formRef.value?.clearValidate()
+    // 清除子表格的校验状态
+    subTableRefs.value.forEach((ref: any) => {
+      ref?.clearValidate?.()
+    })
     loadSubTableData(data.subDataList)
   })
   _visible.value = true
