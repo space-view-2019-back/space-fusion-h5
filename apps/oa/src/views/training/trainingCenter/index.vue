@@ -1,5 +1,5 @@
 <template>
-  <div class="h-full w-full">
+  <div class="training-center-container h-full w-full">
     <!-- 根据当前页面显示不同组件 -->
     <TrainingList
       v-if="currentPage === 'course'"
@@ -14,9 +14,9 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
-
 import { PlayTrainingVO } from '@oa/api/training'
+
+import { ref } from 'vue'
 
 import LearningList from './components/LearningList.vue'
 import TrainingList from './components/TrainingList.vue'
@@ -34,3 +34,11 @@ const handleToCourse = () => {
   currentTraining.value = void 0
 }
 </script>
+
+<style scoped lang="scss">
+.training-center-container {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+</style>

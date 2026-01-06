@@ -1,3 +1,4 @@
+import eventbus from '@common/utils/eventbus'
 import { cloneDeep } from 'lodash-es'
 
 import { computed, ref } from 'vue'
@@ -15,6 +16,12 @@ export function useFormData() {
   const currentRowId = ref('')
   const currentProcessId = ref('')
   const currentNodeId = ref<string | number>('')
+
+  eventbus.$on('fileToData', (data: any) => {
+    Object.keys(data).forEach((key: string) => {
+      form.value[key] = data[key]
+    })
+  })
 
   // 系统自带字段过滤
   const systemFields = [

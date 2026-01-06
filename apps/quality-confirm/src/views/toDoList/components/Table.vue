@@ -4,10 +4,11 @@
       ref="Table"
       align="center"
       border="none"
-      :data="tableData"
+      :data="tableDataList"
       :height="height - 10"
       :loading="loading"
       :row-config="{ isHover: true }"
+      :virtual-y-config="{ enabled: true, gt: 0 }"
       :auto-resize="false"
       show-overflow
     >
@@ -31,6 +32,7 @@
         </template>
       </vxe-column>
     </vxe-table>
+
     <FillInFormDialog
       v-model:visible="fillInFormDialogVisible"
       :data="fillInFormData"
@@ -41,14 +43,19 @@
 <script setup lang="ts">
 import { getToDoListApi } from '@quality/api/process'
 import { ToDoListRecord } from '@quality/api/process/types'
+import { useAppStore } from '@quality/store'
 import eventbus from '@quality/utils/eventbus'
 import { useElementSize } from '@vueuse/core'
+import PinyinMatch from 'pinyin-match'
+import { VxeTableInstance } from 'vxe-table'
 
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import { Button } from '@monorepo/ui'
 
 import FillInFormDialog from './FillInFormDialog.vue'
+
+const app = useAppStore()
 
 const tableData = ref<ToDoListRecord[]>([])
 const loading = ref(false)
@@ -72,11 +79,37 @@ const fillInForm = (row: ToDoListRecord) => {
   fillInFormData.value = row
 }
 
+const Table = ref<VxeTableInstance>()
+const timer = ref<any>()
+watch([() => app.containerSize.width], () => {
+  clearTimeout(timer.value)
+  timer.value = setTimeout(() => {
+    Table.value?.recalculate(true)
+  }, 200)
+})
+
+const search = ref('')
+const tableDataList = computed(() => {
+  return tableData.value.filter((item: any) => {
+    if (!search.value) {
+      return item
+    }
+    if (
+      PinyinMatch.match(item.executionTitle, search.value) ||
+      PinyinMatch.match(item.nodeName, search.value) ||
+      PinyinMatch.match(item.definitionName, search.value) ||
+      PinyinMatch.match(item.targetFormName, search.value)
+    ) {
+      return item
+    }
+  })
+})
+
 onMounted(() => {
   getList()
 
-  eventbus.$on('searchToDoList', (data: any) => {
-    getList()
+  eventbus.$on('searchToDoList', ({ searchContent }: any) => {
+    search.value = searchContent
   })
 })
 

@@ -2,8 +2,8 @@
   <div>
     <BaseDialog
       v-model:visible="_visible"
-      :isFullScreen="true"
-      :showFullScreen="true"
+      :isFullScreen="isMobile"
+      :showFullScreen="!isMobile"
       destroy-on-close
       customClass="classify-dialog"
       @confirm="handleConfirm"
@@ -14,8 +14,43 @@
         </div>
       </template>
       <div class="h-[calc(100%-40px)] pt-[12px]" ref="container">
-        <!-- 搜索和筛选区域 -->
-        <div class="mb-[12px] flex items-center justify-between">
+        <!-- 移动端搜索和筛选区域 -->
+        <div v-if="isMobile" class="mb-[12px]">
+          <div class="flex flex-col gap-[10px]">
+            <div class="flex items-center gap-[8px]">
+              <div class="min-w-0 flex-1">
+                <Input
+                  v-model="search"
+                  placeholder="课程名称"
+                  size="small"
+                  :prefix-icon="Search"
+                  clearable
+                />
+              </div>
+              <div class="min-w-0 flex-1">
+                <Cascader
+                  v-model="select"
+                  size="small"
+                  clearable
+                  placeholder="分类选择"
+                  :options="courseList"
+                  :show-all-levels="false"
+                  :props="{
+                    value: 'id',
+                    label: 'name',
+                    children: 'children',
+                  }"
+                />
+              </div>
+            </div>
+            <div class="text-center text-sm text-(--text-secondary)">
+              已选择 {{ selectedCourses.length }} 个课程
+            </div>
+          </div>
+        </div>
+
+        <!-- PC端搜索和筛选区域 -->
+        <div v-else class="mb-[12px] flex items-center justify-between">
           <div class="flex items-center gap-[10px]">
             <div>
               <Input
@@ -48,12 +83,12 @@
         </div>
 
         <!-- 课程列表表格 -->
-        <div class="h-[calc(100%-70px)]">
+        <div :class="isMobile ? 'h-[calc(100%-90px)]' : 'h-[calc(100%-70px)]'">
           <vxe-table
             ref="tableRef"
             class="course-dialog-table"
             :data="filteredList"
-            :height="height - 70"
+            :height="isMobile ? height - 120 : height - 70"
             :scroll-y="{ enabled: true, gt: 100 }"
             align="center"
             :row-config="{ isHover: true }"
@@ -64,15 +99,15 @@
             @checkbox-change="onCheckboxChange"
             @checkbox-all="onCheckboxAll"
           >
-            <vxe-column type="checkbox" width="50" />
-            <vxe-column type="seq" width="80" title="序号" />
+            <vxe-column type="checkbox" :width="isMobile ? 40 : 50" />
+            <vxe-column v-if="!isMobile" type="seq" width="80" title="序号" />
             <vxe-column field="title" title="课程名称" />
-            <vxe-column field="categoryId" title="分类">
+            <vxe-column v-if="!isMobile" field="categoryId" title="分类">
               <template #default="{ row }">
                 {{ courseClassifyMap[row.categoryId] || '-' }}
               </template>
             </vxe-column>
-            <vxe-column field="createUserId" title="创建用户">
+            <vxe-column field="createUserId" title="创建用户" width="120">
               <template #default="{ row }">
                 <div class="flex items-center justify-center gap-[6px]">
                   <img
@@ -84,7 +119,7 @@
                 </div>
               </template>
             </vxe-column>
-            <vxe-column field="createdAt" title="创建时间" />
+            <vxe-column v-if="!isMobile" field="createdAt" title="创建时间" />
           </vxe-table>
         </div>
       </div>
@@ -94,6 +129,8 @@
 
 <script setup lang="ts">
 import { Search } from '@element-plus/icons-vue'
+import { BCourse, getCourseListApi } from '@oa/api/course'
+import { useAppStore } from '@oa/store'
 import { useElementSize } from '@vueuse/core'
 import PinyinMatch from 'pinyin-match'
 
@@ -101,7 +138,8 @@ import { computed, ref, watch } from 'vue'
 
 import { BaseDialog, Cascader, Input } from '@monorepo/ui'
 
-import { BCourse, getCourseListApi } from '@oa/api/course'
+const appStore = useAppStore()
+const isMobile = computed(() => appStore.isMobile)
 
 // 搜索和筛选
 const search = ref('')
@@ -269,6 +307,33 @@ watch(
   }
   .vxe-table--scroll-y-virtual {
     display: none;
+  }
+}
+
+:deep(.custom-dialog) {
+  .right-container {
+    @media (max-width: 768px) {
+      padding: 16px 12px !important;
+    }
+  }
+}
+
+:deep(.classify-dialog) {
+  &.custom-dialog-full-screen {
+    .el-dialog {
+      border-radius: 0 !important;
+    }
+  }
+
+  // 移动端表格样式优化
+  @media (max-width: 768px) {
+    .vxe-table {
+      font-size: 12px;
+
+      .vxe-cell {
+        padding: 4px 6px !important;
+      }
+    }
   }
 }
 </style>

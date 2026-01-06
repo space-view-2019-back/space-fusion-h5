@@ -34,6 +34,8 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 
+import { ElMessage } from 'element-plus'
+
 import Modal from './components/Modal.vue'
 import Search from './components/Search.vue'
 import Table from './components/Table.vue'
@@ -116,6 +118,11 @@ const handleStatusChange = async (row: any) => {
 }
 
 const handleEnable = async () => {
+  if (!tableRef.value.getSelection().length) {
+    ElMessage.warning('请选择要启用的地面站')
+    return
+  }
+
   const success = await enableStatus(
     tableRef.value.getSelection().map((item: any) => item.id)
   )
@@ -125,6 +132,11 @@ const handleEnable = async () => {
 }
 
 const handleDisable = async () => {
+  if (!tableRef.value.getSelection().length) {
+    ElMessage.warning('请选择要禁用的地面站')
+    return
+  }
+
   const success = await disableStatus(
     tableRef.value.getSelection().map((item: any) => item.id)
   )
@@ -146,6 +158,11 @@ const handleDelete = async (row: any) => {
 }
 
 const handleDeleteList = async () => {
+  if (!tableRef.value.getSelection().length) {
+    ElMessage.warning('请选择要删除的地面站')
+    return
+  }
+
   const success = await deleteStation(
     tableRef.value.getSelection().map((item: any) => item.id),
     tableRef.value.getSelection().map((item: any) => item.name)

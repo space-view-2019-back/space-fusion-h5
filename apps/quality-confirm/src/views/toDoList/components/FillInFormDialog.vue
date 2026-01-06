@@ -4,6 +4,7 @@
       v-model:visible="_visible"
       :planExecute="data"
       :hideSubmitBtn="hideSubmitBtn"
+      :expectedToBeFilledIn="expectedToBeFilledIn"
     />
   </div>
 </template>
@@ -17,7 +18,9 @@ const props = withDefaults(
   defineProps<{
     visible: boolean
     data: any
-    hideSubmitBtn: boolean
+    hideSubmitBtn?: boolean
+    // 预填写表单
+    expectedToBeFilledIn?: boolean
   }>(),
   {
     data: {

@@ -53,16 +53,17 @@
       <div>时间：{{ data.createdAt }}</div>
       <div
         class="inline-flex items-center justify-end gap-1 opacity-0 transition-opacity group-hover:opacity-100"
+        :class="isMobile ? 'opacity-100' : 'opacity-0'"
         v-if="type === 'courseManagement'"
       >
         <Button
           type="info"
           size="small"
           link
-          @click.stop="$emit('edit', data)"
+          @click.stop="handleEdit"
           :loading="data.loading"
         >
-          <svg-icon icon-class="edit" size="16" color="var(--icon-primary)" />
+          <svg-icon icon-class="edit" size="16" color="var(--primary-color)" />
         </Button>
 
         <Popconfirm
@@ -90,6 +91,7 @@
 
 <script setup lang="ts">
 import type { BCourse } from '@oa/api/course'
+import { useAppStore } from '@oa/store'
 
 import { computed, PropType } from 'vue'
 
@@ -97,6 +99,9 @@ import { useRoute } from 'vue-router'
 
 import { SvgIcon } from '@monorepo/svgIcon'
 import { Button, Popconfirm, Tag } from '@monorepo/ui'
+
+const appStore = useAppStore()
+const isMobile = computed(() => appStore.isMobile)
 
 const props = defineProps({
   data: {
@@ -130,6 +135,11 @@ const emit = defineEmits<{
 
 const delConfirm = () => {
   emit('delete', props.data)
+}
+
+const handleEdit = () => {
+  console.log(props.data)
+  emit('edit', props.data)
 }
 </script>
 

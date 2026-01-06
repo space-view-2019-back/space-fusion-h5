@@ -1,15 +1,13 @@
 <template>
   <div class="table-container" ref="tableContainer">
     <vxe-table
-      stripe
-      border="inner"
+      border="none"
       show-overflow
       show-header-overflow
       ref="xTable"
       height="100%"
       :data="tableData"
-      :row-config="{ isCurrent: true, isHover: true, useKey: true, height: 60 }"
-      :column-config="{ resizable: true }"
+      :row-config="{ isCurrent: true, isHover: true, useKey: true, height: 40}"
       :loading="tableLoading"
       :sort-config="{ trigger: 'cell' }"
       :checkbox-config="{
@@ -20,8 +18,7 @@
       @checkbox-change="handleCheckboxChange"
       @checkbox-all="handleCheckboxAll"
     >
-      <vxe-column type="checkbox" width="60" fixed="left" />
-      <vxe-column type="seq" width="70" fixed="left" title="序号" />
+       <vxe-column type="seq" width="70" fixed="left" title="序号" />
       <vxe-column title="用户" min-width="120">
         <template #default="{ row }">
           <Tag type="primary" effect="plain">
@@ -33,7 +30,7 @@
       <vxe-column title="角色名称" field="roleName" min-width="200" />
       <vxe-column field="createAt" title="创建时间" min-width="180" />
       <vxe-column field="updateAt" title="更新时间" min-width="180" />
-      <vxe-column title="操作" min-width="200" fixed="right">
+      <vxe-column title="操作" width="200" fixed="right">
         <template #default="{ row }">
           <Button type="primary" link @click="handleEdit(row)">编辑</Button>
           <Button
@@ -60,6 +57,7 @@
       :total="total"
       :page-sizes="[10, 20, 30, 50]"
       @change="updateTable"
+      size="small"
     />
   </div>
 </template>
@@ -102,11 +100,18 @@ onMounted(async () => {
     updateTable()
   })
   await updateTable()
+
+
+  eventbus.$on('modelRoleUserRefresh', async () => {
+    await updateTable()
+  })
+
 })
 
 onUnmounted(() => {
   eventbus.$off('queryModelRoleUserTable')
   eventbus.$off('searchModelRoleUser')
+  eventbus.$off('modelRoleUserRefresh')
 })
 
 /**

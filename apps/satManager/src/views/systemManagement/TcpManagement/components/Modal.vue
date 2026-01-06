@@ -120,18 +120,55 @@
           />
         </div>
 
-        <div :class="fromClass">
-          <CustomFormItem
-            label="数据协议处理配置"
-            prop="dataHandle"
-            v-model="formData.dataHandle"
-            form-type="input"
-            :input-full-width="true"
-            showType="dialog"
-            placeholder="请输入数据协议处理配置（可选）"
-            label-position="top"
-          />
-        </div>
+        <!-- 直连协议配置 -->
+        <template v-if="formData.dataType == ProviderTcpDTODataTypeEnum.SOURCE">
+          <div :class="fromClass">
+            <CustomFormItem
+              label="引导头"
+              prop="guide"
+              v-model="formData.guide"
+              form-type="input"
+              :input-full-width="true"
+              showType="dialog"
+              required
+              placeholder="请输入引导头（如：1ACFFC1D）"
+              label-position="top"
+            />
+          </div>
+
+          <div :class="fromClass">
+            <CustomFormItem
+              label="遥测帧长度(字节)"
+              prop="telemLength"
+              v-model="formData.telemLength"
+              form-type="input"
+              :input-full-width="true"
+              showType="dialog"
+              required
+              placeholder="请输入遥测帧长度"
+              label-position="top"
+            />
+          </div>
+        </template>
+
+        <!-- 运营商协议-加密配置 -->
+        <template
+          v-if="formData.dataType == ProviderTcpDTODataTypeEnum.STATION_SECRECY"
+        >
+          <div :class="fromClass">
+            <CustomFormItem
+              label="密钥（XorForHex）"
+              prop="secretKey"
+              v-model="formData.secretKey"
+              form-type="input"
+              :input-full-width="true"
+              showType="dialog"
+              required
+              placeholder="请输入16进制密钥"
+              label-position="top"
+            />
+          </div>
+        </template>
       </div>
 
       <div>
@@ -162,7 +199,7 @@
                 :prop="`tcpConfigs.${rowIndex}.satelliteId`"
                 :rules="rules.satelliteId"
                 v-model="row.satelliteId"
-                form-type="select"
+                form-type="cascader"
                 :options="satelliteOptions"
                 :input-full-width="true"
                 showType="dialog"
@@ -223,6 +260,7 @@
 
 <script setup lang="ts">
 import { useAppStore } from '@common/store'
+import { cloneDeep } from 'lodash-es'
 
 import { computed, nextTick, ref, watch } from 'vue'
 
@@ -241,14 +279,19 @@ const props = defineProps<{
   visible: boolean
   title: string
   providerList: any[]
-  satelliteList: any[]
   initData?: ProviderTcpDTO | null
 }>()
 
 const emit = defineEmits(['update:visible', 'save'])
 
 const formRef = ref()
-const formData = ref<ProviderTcpDTO>({
+const formData = ref<
+  ProviderTcpDTO & {
+    guide?: string
+    telemLength?: number
+    secretKey?: string
+  }
+>({
   providerId: '',
   host: '',
   port: 0,
@@ -259,6 +302,11 @@ const formData = ref<ProviderTcpDTO>({
   dataType: '',
   dataHandle: '',
   tcpConfigs: [],
+  // 直连配置
+  guide: '',
+  telemLength: undefined,
+  // 运营商协议-加密配置
+  secretKey: '',
 })
 
 const providerOptions = computed(() => {
@@ -270,14 +318,7 @@ const providerOptions = computed(() => {
   )
 })
 
-const satelliteOptions = computed(() => {
-  return (
-    props.satelliteList?.map((item) => ({
-      label: item.cnName || item.enName || item.id,
-      value: item.id,
-    })) || []
-  )
-})
+const satelliteOptions = computed(() => appStore.satelliteGroupCascader)
 
 const typeOptions = [
   {
@@ -289,7 +330,7 @@ const typeOptions = [
     label: '实时数传接收',
     value: Number(ProviderTcpDTOTypeEnum.RECEIVE_DATA_TRANS),
   },
-  { label: '实时数传接收', value: Number(ProviderTcpDTOTypeEnum.WEBSOCKET) },
+  { label: 'WebSocket', value: Number(ProviderTcpDTOTypeEnum.WEBSOCKET) },
   { label: '其他', value: Number(ProviderTcpDTOTypeEnum.TEST_DATA) },
 ]
 
@@ -300,16 +341,11 @@ const serverOptions = [
 
 const dataTypeOptions = [
   { label: '直连', value: Number(ProviderTcpDTODataTypeEnum.SOURCE) },
-  {
-    label: '直连(加密)',
-    value: Number(ProviderTcpDTODataTypeEnum.SOURCE_SECRECY),
-  },
   { label: '运营商协议', value: Number(ProviderTcpDTODataTypeEnum.STATION) },
   {
     label: '运营商协议(加密)',
     value: Number(ProviderTcpDTODataTypeEnum.STATION_SECRECY),
   },
-  { label: '自定义', value: Number(ProviderTcpDTODataTypeEnum.QXSJ) },
 ]
 
 // 当 TCP 类型为服务端时，强制主机为 127.0.0.1
@@ -319,6 +355,20 @@ watch(
     if (val === true) {
       formData.value.host = '127.0.0.1'
     }
+  }
+)
+
+// 当协议类型改变时，清空相关配置字段
+watch(
+  () => formData.value.dataType,
+  () => {
+    formData.value.guide = '1ACFFC1D'
+    formData.value.telemLength = undefined
+    formData.value.secretKey = ''
+    // 清除相关字段的验证错误
+    nextTick(() => {
+      formRef.value?.clearValidate(['guide', 'telemLength', 'secretKey'])
+    })
   }
 )
 
@@ -342,7 +392,30 @@ watch(
               satelliteId: config.satelliteId || '',
               satelliteCode: config.satelliteCode || '',
             })) || [],
+          guide: '',
+          telemLength: undefined,
+          secretKey: '',
         }
+
+        // 拆解 dataHandle
+        if (props.initData.dataHandle) {
+          const [preDataHandle, postDataHandle] =
+            props.initData.dataHandle.split('_')
+
+          // 直连协议：guide_telemLength
+          if (props.initData.dataType == ProviderTcpDTODataTypeEnum.SOURCE) {
+            formData.value.guide = preDataHandle
+            formData.value.telemLength = Number(postDataHandle)
+          }
+          // 运营商协议-加密：XorForHex_secretKey
+          else if (
+            props.initData.dataType ==
+            ProviderTcpDTODataTypeEnum.STATION_SECRECY
+          ) {
+            formData.value.secretKey = postDataHandle
+          }
+        }
+
         if (
           !formData.value.tcpConfigs ||
           formData.value.tcpConfigs.length === 0
@@ -372,6 +445,9 @@ watch(
               satelliteCode: '',
             },
           ],
+          guide: '1ACFFC1D',
+          telemLength: undefined,
+          secretKey: '',
         }
         // 清除验证
         setTimeout(() => {
@@ -412,6 +488,26 @@ const checkSatelliteCode = (rule: any, value: any, callback: any) => {
   }
 }
 
+const checkTelemLength = (rule: any, value: any, callback: any) => {
+  if (!value && value !== 0) {
+    callback(new Error('不能为空'))
+  } else if (isNaN(value) || value <= 0) {
+    callback(new Error('遥测帧长度必须为正整数'))
+  } else {
+    callback()
+  }
+}
+
+const checkHex = (rule: any, value: any, callback: any) => {
+  if (!value || value.trim().length === 0) {
+    callback(new Error('不能为空'))
+  } else if (!/^[0-9A-Fa-f]+$/.test(value)) {
+    callback(new Error('密钥必须为16进制'))
+  } else {
+    callback()
+  }
+}
+
 const fromClass = computed(() => {
   if (appStore.isMobile) {
     return 'w-full'
@@ -425,6 +521,11 @@ const rules = {
   port: [{ required: true, validator: checkPort, trigger: 'blur' }],
   type: [{ required: true, message: '请选择使用类型', trigger: 'change' }],
   dataType: [{ required: true, message: '请选择协议类型', trigger: 'change' }],
+  guide: [{ required: true, message: '请输入引导头', trigger: 'blur' }],
+  telemLength: [
+    { required: true, validator: checkTelemLength, trigger: 'blur' },
+  ],
+  secretKey: [{ required: true, validator: checkHex, trigger: 'blur' }],
   satelliteId: [
     { required: true, validator: checkRequired, trigger: ['blur', 'change'] },
   ],
@@ -450,13 +551,6 @@ const deleteItem = (index: number) => {
   formData.value.tcpConfigs.splice(index, 1)
 }
 
-const handleSatelliteChange = (index: number, satelliteId: string) => {
-  const satellite = props.satelliteList.find((s) => s.id === satelliteId)
-  if (satellite && formData.value.tcpConfigs[index]) {
-    // 可以自动填充一些信息，如果需要的话
-  }
-}
-
 const handleClose = () => {
   emit('update:visible', false)
 }
@@ -464,7 +558,35 @@ const handleClose = () => {
 const handleSave = () => {
   formRef.value?.validate((valid: boolean) => {
     if (valid) {
-      emit('save', formData.value)
+      // 根据协议类型组装 dataHandle
+      const submitData = cloneDeep(formData.value)
+      submitData.tcpConfigs.forEach((item) => {
+        if (Array.isArray(item.satelliteId) && item.satelliteId.length > 0) {
+          item.satelliteId = item.satelliteId[item.satelliteId.length - 1]
+        }
+      })
+
+      // 直连协议：guide_telemLength
+      if (formData.value.dataType == ProviderTcpDTODataTypeEnum.SOURCE) {
+        submitData.dataHandle = `${formData.value.guide}_${formData.value.telemLength}`
+      }
+      // 运营商协议-加密：XorForHex_secretKey
+      else if (
+        formData.value.dataType == ProviderTcpDTODataTypeEnum.STATION_SECRECY
+      ) {
+        submitData.dataHandle = `XorForHex_${formData.value.secretKey}`
+      }
+      // 运营商协议：无配置
+      else {
+        submitData.dataHandle = ''
+      }
+
+      // 删除临时字段
+      delete submitData.guide
+      delete submitData.telemLength
+      delete submitData.secretKey
+
+      emit('save', submitData)
     }
   })
 }

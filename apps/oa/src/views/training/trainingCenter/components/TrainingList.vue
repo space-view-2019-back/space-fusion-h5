@@ -1,12 +1,43 @@
 <template>
   <div class="h-full" ref="courseContainer">
     <div class="px-[12px]">
-      <div class="mb-[12px] flex items-center justify-between">
+      <!-- 移动端布局 -->
+      <div v-if="isMobile" class="mb-[12px]">
+        <div class="flex flex-col gap-[10px]">
+          <div class="min-w-0 flex-1">
+            <Input
+              v-model="search"
+              placeholder="培训名称"
+              size="small"
+              :prefix-icon="Search"
+              clearable
+            />
+          </div>
+          <div class="min-w-0 flex-1">
+            <Cascader
+              v-model="select"
+              size="small"
+              clearable
+              placeholder="分类选择"
+              :options="trainingClassifyList"
+              :show-all-levels="false"
+              :props="{
+                value: 'id',
+                label: 'name',
+                children: 'children',
+              }"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- PC端布局 -->
+      <div v-else class="mb-[12px] flex items-center justify-between">
         <div class="flex items-center gap-[10px]">
           <div>
             <Input
               v-model="search"
-              placeholder="输入课程名称"
+              placeholder="输入培训名称"
               size="small"
               :prefix-icon="Search"
               clearable
@@ -33,24 +64,14 @@
 
     <div
       ref="scrollContainer"
-      class="overflow-auto pr-[24px]"
+      class="overflow-auto"
+      :class="{ 'pr-[24px]': !isMobile }"
       :style="{ height: height - 82 + 'px' }"
+      v-loading="loading"
     >
-      <!-- 数据加载中显示骨架屏 -->
-      <div v-if="loading" class="loading-skeleton">
-        <div v-for="n in 5" :key="n" class="skeleton-row mb-4 flex gap-4">
-          <LoadingSkeleton
-            v-for="m in Math.max(lineSize || 6)"
-            :key="m"
-            class="!h-[180px] border border-(--border-dark)"
-          />
-        </div>
-      </div>
-
       <!-- 虚拟滚动内容 -->
       <div
-        v-else
-        :style="{ height: `${virtualizer?.getTotalSize() || 0}px` }"
+        :style="{ height: `${virtualizer?.getTotalSize()}px` }"
         class="relative"
       >
         <div
@@ -64,7 +85,7 @@
             height: `${virtualRow.size}px`,
             transform: `translateY(${virtualRow.start}px)`,
           }"
-          class="mx-[12px] flex gap-[16px]"
+          :class="isMobile ? 'flex' : 'mx-[12px] flex gap-[12px]'"
         >
           <CourseCard
             v-for="obj in filteredList[virtualRow.index]?.items || []"
@@ -88,6 +109,7 @@ import {
   getTrainingListApi,
   showTrainingPlayDetailApi,
 } from '@oa/api/training'
+import { useAppStore } from '@oa/store'
 import eventbus from '@oa/utils/eventbus'
 import { useVirtualizer } from '@tanstack/vue-virtual'
 import { useElementSize } from '@vueuse/core'
@@ -106,10 +128,13 @@ import { useRoute } from 'vue-router'
 
 import { ElMessage } from 'element-plus'
 
-import { Cascader, Input, LoadingSkeleton } from '@monorepo/ui'
+import { Cascader, Input } from '@monorepo/ui'
 
 import CourseCard from '../../components/CourseCard.vue'
 import { useHooks } from '../../hooks'
+
+const appStore = useAppStore()
+const isMobile = computed(() => appStore.isMobile)
 
 const search = ref('')
 const select = ref('')
@@ -120,14 +145,16 @@ const scrollContainer = ref<HTMLElement>()
 const { width, height } = useElementSize(courseContainer)
 
 // 每行可显示的卡片数量（每个卡片宽度约280px + 间距）
-const cardWidth = 280
-const gapWidth = 12
-const domWidth = cardWidth + gapWidth
+const cardWidth = computed(() => (isMobile.value ? width.value - 24 : 280))
+const gapWidth = computed(() => (isMobile.value ? 8 : 12))
+const domWidth = computed(() => cardWidth.value + gapWidth.value)
 
 const lineSize = computed(() => {
-  // 添加最小宽度检查，避免除零错误
-  const validWidth = Math.max(width.value, domWidth)
-  return Math.max(1, Math.floor(validWidth / domWidth))
+  if (isMobile.value) {
+    return 1 // 移动端每行显示1个
+  }
+  // PC端按原有逻辑计算
+  return Math.max(1, Math.floor(width.value / domWidth.value))
 })
 
 // 课程数据
@@ -183,30 +210,17 @@ const filteredList = computed(() => {
 const virtualizerOptions = computed(() => ({
   count: filteredList.value.length,
   getScrollElement: () => scrollContainer.value || null,
-  estimateSize: () => 198, // 每行的高度 (卡片高度180px + 间距18px)
-  overscan: 2, // 减少预渲染行数，从5改为2
-  scrollMargin: 0, // 减少滚动边距
+  estimateSize: () => (isMobile.value ? 188 : 198), // 移动端卡片高度稍高 (卡片高度180px + 间距)
+  overscan: 5, // 预渲染的行数
 }))
 
 const loading = ref(false)
-// 添加延迟初始化标志
-const isVirtualizerReady = ref(false)
 
-// 创建虚拟滚动实例，添加条件判断
-const virtualizer = computed(() => {
-  if (!isVirtualizerReady.value || loading.value || !scrollContainer.value) {
-    return null
-  }
-  return useVirtualizer(virtualizerOptions.value).value
-})
+// 创建虚拟滚动实例
+const virtualizer = useVirtualizer(virtualizerOptions)
 
-// 获取虚拟项目，添加安全检查
-const virtualItems = computed(() => {
-  if (!virtualizer.value || loading.value) {
-    return []
-  }
-  return virtualizer.value.getVirtualItems() || []
-})
+// 获取虚拟项目
+const virtualItems = computed(() => virtualizer.value?.getVirtualItems() || [])
 
 const getList = async () => {
   loading.value = true
@@ -219,11 +233,6 @@ const getList = async () => {
     tableData.value = info.records || []
   }
   loading.value = false
-
-  // 延迟启用虚拟滚动，给DOM渲染时间
-  setTimeout(() => {
-    isVirtualizerReady.value = true
-  }, 100)
 }
 
 watch([() => select.value], () => {
@@ -281,31 +290,6 @@ onMounted(async () => {
 </script>
 
 <style lang="scss" scoped>
-// 骨架屏样式
-.loading-skeleton {
-  padding: 12px;
-
-  .skeleton-card {
-    background: linear-gradient(
-      90deg,
-      var(--fill-light) 25%,
-      var(--fill-base) 50%,
-      var(--fill-light) 75%
-    );
-    background-size: 200% 100%;
-    animation: shimmer 1.5s infinite;
-  }
-}
-
-@keyframes shimmer {
-  0% {
-    background-position: -200% 0;
-  }
-  100% {
-    background-position: 200% 0;
-  }
-}
-
 // 虚拟滚动容器优化
 .overflow-auto {
   // 启用GPU加速

@@ -2,8 +2,8 @@
   <div>
     <BaseDialog
       v-model:visible="_visible"
-      :showFullScreen="true"
-      :isFullScreen="false"
+      :showFullScreen="!isMobile"
+      :isFullScreen="isMobile"
       destroy-on-close
       customClass="classify-dialog"
       @confirm="handleSubmit"
@@ -21,13 +21,16 @@
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-[10px]"></div>
         </div>
-        <div class="mt-[12px] flex h-[calc(100%-40px)] flex-col pl-[10px]">
+        <div
+          class="mt-[12px] flex h-[calc(100%-40px)] flex-col overflow-auto"
+          :class="isMobile ? 'pr-[4px] pl-[4px]' : 'pl-[10px]'"
+        >
           <Form
             ref="formRef"
             :model="form"
             :rules="rules"
-            label-width="200px"
-            label-position="left"
+            :label-width="isMobile ? 'auto' : '200px'"
+            :label-position="isMobile ? 'top' : 'left'"
             v-auto-animate
             :autoItemWidth="true"
             require-asterisk-position="left"
@@ -139,7 +142,8 @@
             />
           </Form>
           <div
-            class="ml-[80px] flex flex-1 flex-col items-start overflow-hidden"
+            :class="isMobile ? 'mt-[12px] ml-0' : 'ml-[80px]'"
+            class="flex flex-col items-start"
           >
             <Button
               type="primary"
@@ -156,17 +160,21 @@
               class="hidden"
               @change="handleFileChange"
             />
-            <div class="mt-[10px] text-xs text-(--text-regular)">
+            <div
+              class="mt-[10px] text-xs text-(--text-regular)"
+              :class="isMobile ? 'px-[8px]' : ''"
+            >
               <div>提示:</div>
               <div>
                 本地上传音视频最大支持3GB（文档最大支持200M），mp4
                 H.264格式、ppt、pptx、pdf、doc、docx、xls、xlsx格式文件；
               </div>
             </div>
-            <div class="mt-4 flex-1 overflow-hidden">
+            <div class="mt-4" :class="isMobile ? 'w-full px-[8px]' : ''">
               <div
                 ref="courseListContainer"
-                class="flex h-full w-full flex-wrap content-start gap-3 overflow-y-auto"
+                :class="isMobile ? 'flex-col gap-2' : 'flex-wrap gap-3'"
+                class="flex h-full w-full content-start overflow-y-auto"
                 v-auto-animate
               >
                 <CourseInfoItem
@@ -190,17 +198,19 @@
 
 <script setup lang="ts">
 import { hasAuth } from '@common/directive/vAuth'
+import {
+  CourseContentDTO,
+  courseUploadApi,
+  CourseUploadRes,
+  KpiExamPlanRangeInfoDTO,
+} from '@oa/api/course'
+import { getLevelDictListApi } from '@oa/api/exam'
+import { DictTypeEnum } from '@oa/api/exam/types'
+import { useAppStore } from '@oa/store'
+import eventbus from '@oa/utils/eventbus'
 import Sortable from 'sortablejs'
 
-import {
-  computed,
-  defineEmits,
-  nextTick,
-  onBeforeUnmount,
-  onMounted,
-  ref,
-  watch,
-} from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import { useRoute } from 'vue-router'
 
@@ -214,17 +224,6 @@ import {
   Tag,
   UserSelect,
 } from '@monorepo/ui'
-
-import {
-  CourseContentDTO,
-  courseUploadApi,
-  CourseUploadRes,
-  KpiExamPlanRangeInfoDTO,
-} from '@oa/api/course'
-import { getLevelDictListApi } from '@oa/api/exam'
-import { DictTypeEnum } from '@oa/api/exam/types'
-import { useAppStore } from '@oa/store'
-import eventbus from '@oa/utils/eventbus'
 
 import { useQuestionBank } from '../hooks/question'
 import CourseInfoItem from './CourseInfoItem.vue'
@@ -635,6 +634,13 @@ const updateCourse = (updatedItem: CourseUploadRes) => {
   &.custom-dialog-full-screen {
     .el-dialog {
       border-radius: 0 !important;
+    }
+  }
+
+  // 移动端样式优化
+  .right-container {
+    @media (max-width: 768px) {
+      padding: 16px 12px !important;
     }
   }
 }

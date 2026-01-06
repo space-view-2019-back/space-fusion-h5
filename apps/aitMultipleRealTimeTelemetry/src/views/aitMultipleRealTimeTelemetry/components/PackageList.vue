@@ -12,7 +12,8 @@
         <TabPane
           :label="group.sysCode"
           :name="group.sysCode"
-          v-for="group in paramList"
+          v-for="(group, index) in paramList"
+          :key="index"
           class="h-full overflow-y-auto"
         >
           <div
@@ -121,7 +122,9 @@ const getParamGroup = async () => {
     return
   }
 
-  const res = await ParamAPI.getAitParamGroup(AITStore.satelliteIds.map((i) => i[i.length - 1]))
+  const res = await ParamAPI.getAitParamGroup(
+    AITStore.satelliteIds.map((i) => i[i.length - 1])
+  )
   if (res.status) {
     paramList.value = res.info
 

@@ -230,7 +230,7 @@ const columnWidth = computed(() => {
       code: 80,
       fileCode: 80,
       name: 150,
-      content: 150,
+      content: 130,
     }
   }
 

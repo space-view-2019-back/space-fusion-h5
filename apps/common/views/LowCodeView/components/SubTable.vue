@@ -2,7 +2,21 @@
   <div class="sub-table-container" ref="subTableContainer">
     <!-- 表格标题 -->
     <div class="sub-table-label" v-if="props.showType != 'create'">
-      {{ config.label }}
+      <span>{{ config.label }}</span>
+
+      <!-- 表单数据录入 -->
+
+      <!-- <span class="sub-table-label-icon">
+        <Tooltip content="表单数据录入" placement="bottom">
+          <Button size="small" link @click="handleShowFileToDataDialog">
+            <svg-icon
+              icon-class="plus"
+              size="14px"
+              color="var(--text-primary)"
+            />
+          </Button>
+        </Tooltip>
+      </span> -->
     </div>
 
     <!-- 表格容器（相对定位，用于蒙层定位） -->
@@ -332,25 +346,17 @@
         </div>
       </template>
     </Dialog>
+
+    <!-- 文件转数据对话框 -->
   </div>
 </template>
 
 <script setup lang="ts">
-import { useElementSize } from '@vueuse/core'
 import { cloneDeep } from 'lodash-es'
 
-import {
-  computed,
-  defineEmits,
-  defineExpose,
-  nextTick,
-  onMounted,
-  onUnmounted,
-  ref,
-  watch,
-} from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 
-import SvgIcon from '@monorepo/svgIcon'
+import { SvgIcon } from '@monorepo/svgIcon'
 import {
   Button,
   CustomFormItem,
@@ -360,6 +366,7 @@ import {
   Input,
   InputNumber,
   SelectV2,
+  Tooltip,
   UserSelectSearch,
 } from '@monorepo/ui'
 
@@ -399,7 +406,7 @@ const subTableContainer = ref<any>(null)
 const tableWrapper = ref<any>(null)
 const gridRef = ref<any>(null)
 const formRef = ref<any>(null)
-
+const fileToDataDialogRef = ref<any>(null)
 // ==================== 表格数据管理 ====================
 
 const tableData = ref<any[]>([])
@@ -947,13 +954,13 @@ const updateCellDimensions = () => {
           const headerWrapper = tableRef.$el.querySelector(
             '.vxe-table--header-wrapper'
           )
-          
+
           // 安全获取 header 高度
           let headerHeight = 0
           if (headerWrapper && headerWrapper.offsetHeight !== undefined) {
             headerHeight = headerWrapper.offsetHeight
           }
-          
+
           overlayRef.value.style.top = `${headerHeight}px`
           overlayRef.value.style.left = `0px`
 
@@ -1139,7 +1146,7 @@ watch(
           }, 200)
           return
         }
-        
+
         updateCellDimensions()
         bindScrollListener()
         // 立即同步滚动条位置
@@ -1421,48 +1428,63 @@ const handleAutoScroll = () => {
 
   // 获取容器的边界信息
   const rect = overlayRef.value.getBoundingClientRect()
-  
+
   // 计算鼠标相对于容器的位置
   const mouseRelativeX = currentMouseX - rect.left
   const mouseRelativeY = currentMouseY - rect.top
-  
+
   // 判断是否需要滚动
   let scrollDeltaX = 0
   let scrollDeltaY = 0
-  
+
   // 水平滚动检测（包括鼠标在容器外的情况）
   if (mouseRelativeX < EDGE_THRESHOLD) {
     // 靠近左边缘或在左侧外部，向左滚动
     const distance = Math.max(0, EDGE_THRESHOLD - mouseRelativeX)
-    scrollDeltaX = -Math.min(SCROLL_SPEED * (1 + distance / EDGE_THRESHOLD), SCROLL_SPEED * 3)
+    scrollDeltaX = -Math.min(
+      SCROLL_SPEED * (1 + distance / EDGE_THRESHOLD),
+      SCROLL_SPEED * 3
+    )
   } else if (mouseRelativeX > rect.width - EDGE_THRESHOLD) {
     // 靠近右边缘或在右侧外部，向右滚动
     const distance = Math.max(0, mouseRelativeX - (rect.width - EDGE_THRESHOLD))
-    scrollDeltaX = Math.min(SCROLL_SPEED * (1 + distance / EDGE_THRESHOLD), SCROLL_SPEED * 3)
+    scrollDeltaX = Math.min(
+      SCROLL_SPEED * (1 + distance / EDGE_THRESHOLD),
+      SCROLL_SPEED * 3
+    )
   }
-  
+
   // 垂直滚动检测（包括鼠标在容器外的情况）
   if (mouseRelativeY < EDGE_THRESHOLD) {
     // 靠近上边缘或在上方外部，向上滚动
     const distance = Math.max(0, EDGE_THRESHOLD - mouseRelativeY)
-    scrollDeltaY = -Math.min(SCROLL_SPEED * (1 + distance / EDGE_THRESHOLD), SCROLL_SPEED * 3)
+    scrollDeltaY = -Math.min(
+      SCROLL_SPEED * (1 + distance / EDGE_THRESHOLD),
+      SCROLL_SPEED * 3
+    )
   } else if (mouseRelativeY > rect.height - EDGE_THRESHOLD) {
     // 靠近下边缘或在下方外部，向下滚动
-    const distance = Math.max(0, mouseRelativeY - (rect.height - EDGE_THRESHOLD))
-    scrollDeltaY = Math.min(SCROLL_SPEED * (1 + distance / EDGE_THRESHOLD), SCROLL_SPEED * 3)
+    const distance = Math.max(
+      0,
+      mouseRelativeY - (rect.height - EDGE_THRESHOLD)
+    )
+    scrollDeltaY = Math.min(
+      SCROLL_SPEED * (1 + distance / EDGE_THRESHOLD),
+      SCROLL_SPEED * 3
+    )
   }
-  
+
   // 执行滚动
   if (scrollDeltaX !== 0 || scrollDeltaY !== 0) {
     tableBodyWrapper.scrollLeft += scrollDeltaX
     tableBodyWrapper.scrollTop += scrollDeltaY
-    
+
     // 同步蒙层滚动
     if (overlayRef.value) {
       overlayRef.value.scrollLeft = tableBodyWrapper.scrollLeft
       overlayRef.value.scrollTop = tableBodyWrapper.scrollTop
     }
-    
+
     // 继续自动滚动
     autoScrollTimer = requestAnimationFrame(handleAutoScroll)
   } else {
@@ -1478,17 +1500,17 @@ const handleAutoScroll = () => {
  */
 const handleGlobalMouseMove = (event: MouseEvent) => {
   if (!cellMerge.isDragging.value) return
-  
+
   // 更新鼠标位置
   currentMouseX = event.clientX
   currentMouseY = event.clientY
-  
+
   // 尝试获取单元格位置并更新选择
   const position = getCellPosition(event)
   if (position) {
     cellMerge.updateSelection(position.row, position.col)
   }
-  
+
   // 如果还没有启动自动滚动，启动它
   if (autoScrollTimer === null) {
     autoScrollTimer = requestAnimationFrame(handleAutoScroll)
@@ -1501,7 +1523,7 @@ const handleGlobalMouseMove = (event: MouseEvent) => {
 const handleGlobalMouseUp = () => {
   stopAutoScroll()
   cellMerge.endSelection()
-  
+
   // 移除全局监听器
   document.removeEventListener('mousemove', handleGlobalMouseMove)
   document.removeEventListener('mouseup', handleGlobalMouseUp)
@@ -1515,11 +1537,11 @@ const handleOverlayMouseDown = (event: MouseEvent) => {
   if (!position) return
 
   cellMerge.startSelection(position.row, position.col)
-  
+
   // 记录初始鼠标位置
   currentMouseX = event.clientX
   currentMouseY = event.clientY
-  
+
   // 添加全局监听器（这样即使鼠标移出容器也能继续跟踪）
   document.addEventListener('mousemove', handleGlobalMouseMove)
   document.addEventListener('mouseup', handleGlobalMouseUp)
@@ -1547,7 +1569,7 @@ const handleOverlayMouseMove = (event: MouseEvent) => {
 const handleOverlayMouseUp = () => {
   stopAutoScroll()
   cellMerge.endSelection()
-  
+
   // 移除全局监听器
   document.removeEventListener('mousemove', handleGlobalMouseMove)
   document.removeEventListener('mouseup', handleGlobalMouseUp)
@@ -1587,9 +1609,22 @@ defineExpose({
 
   /* 表格标题 */
   .sub-table-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
     font-size: 16px;
     font-weight: bold;
     margin-bottom: 10px;
+
+    .sub-table-label-icon {
+      cursor: pointer;
+
+      &:hover {
+        color: var(--el-color-primary);
+        transform: scale(1.1);
+        transition: all 0.2s ease;
+      }
+    }
   }
 
   /* 表格包装器 */

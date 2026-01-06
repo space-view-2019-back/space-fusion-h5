@@ -19,8 +19,8 @@
         :scroll-y="{ enabled: true, gt: 20 }"
         align="center"
       >
-        <vxe-column type="seq" title="序号" align="center" width="50" />
-        <vxe-column title="固定" align="center" width="50">
+        <vxe-column type="seq" title="序号" align="center" width="45" />
+        <vxe-column title="固定" align="center" width="45">
           <template #default="{ row }">
             <svg
               v-if="row.isFixed"

@@ -7,15 +7,6 @@
           返回
         </Button>
         <div class="flex items-center">
-          <!-- <el-icon><Clock /></el-icon>
-          <span class="ml-2 text-sm text-(--text-regular)">累计观看时长：</span>
-          <span class="text-sm text-(--primary-color)">
-            {{ formatTime(currentChapter?.accumulatedSeconds ?? 0) }}
-          </span>
-          <span class="mr-14 text-sm text-(--text-regular)">
-            （要求时长：
-            {{ formatTime(currentChapter?.requiredViewSeconds ?? 0) }}）
-          </span> -->
           <Tag
             :type="
               currentChapter?.contentStatus == ContentStatusEnum.ING
@@ -126,6 +117,12 @@
 
 <script setup lang="ts">
 import { ArrowLeft, SuccessFilled } from '@element-plus/icons-vue'
+import {
+  ContentStatusEnum,
+  ContentTypeEnum,
+  PlayCourseVO,
+  TransCodingStatusEnum,
+} from '@oa/api/course'
 import { debounce } from 'lodash-es'
 
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
@@ -135,13 +132,6 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { getToken } from '@monorepo/auth'
 import { Button, Tag } from '@monorepo/ui'
 import { isIPAddress, sleep } from '@monorepo/utils'
-
-import {
-  ContentStatusEnum,
-  ContentTypeEnum,
-  PlayCourseVO,
-  TransCodingStatusEnum,
-} from '@oa/api/course'
 
 const props = defineProps({
   currentCourse: {

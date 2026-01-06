@@ -2,8 +2,8 @@
   <div>
     <BaseDialog
       v-model:visible="_visible"
-      :showFullScreen="true"
-      :isFullScreen="false"
+      :showFullScreen="!isMobile"
+      :isFullScreen="isMobile"
       destroy-on-close
       customClass="classify-dialog"
       @confirm="handleSubmit"
@@ -20,13 +20,16 @@
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-[10px]"></div>
         </div>
-        <div class="mt-[12px] flex h-[calc(100%-40px)] flex-col pl-[10px]">
+        <div
+          class="mt-[12px] flex h-[calc(100%-40px)] flex-col"
+          :class="isMobile ? 'pr-[4px] pl-[4px]' : 'pl-[10px]'"
+        >
           <Form
             ref="formRef"
             :model="form"
             :rules="rules"
-            label-width="200px"
-            label-position="left"
+            :label-width="isMobile ? 'auto' : '200px'"
+            :label-position="isMobile ? 'top' : 'left'"
             v-auto-animate
             :autoItemWidth="true"
             require-asterisk-position="left"
@@ -68,16 +71,26 @@
               required
               className="!w-full"
             >
-              <div class="ml-auto flex w-1/2 items-center">
+              <div
+                :class="
+                  isMobile
+                    ? 'flex w-full flex-col gap-2'
+                    : 'ml-auto flex w-1/2 items-center'
+                "
+              >
                 <Button
                   type="primary"
                   link
                   @click="openCourseDialog"
                   v-auth="['新增或编辑培训', route]"
+                  :class="isMobile ? 'w-full justify-center' : ''"
                 >
                   {{ form.courseList.length ? '重新选择' : '选择课程' }}
                 </Button>
-                <span class="ml-auto text-sm text-(--text-primary)">
+                <span
+                  :class="isMobile ? 'text-center' : 'ml-auto'"
+                  class="text-sm text-(--text-primary)"
+                >
                   已选课程{{ form.courseList.length }} 个
                 </span>
               </div>
@@ -88,13 +101,17 @@
                 :max-height="300"
                 :scroll-y="{ enabled: true, gt: 100 }"
                 align="center"
-                show-overflow
+                :show-overflow="false"
                 border="none"
               >
-                <vxe-column type="seq" width="80" title="序号" />
+                <vxe-column
+                  type="seq"
+                  width="80"
+                  title="序号"
+                  v-if="!isMobile"
+                />
                 <vxe-column field="title" title="课程名称">
                   <template #default="{ row }">
-                    <!-- <Input v-model="row.title" /> -->
                     {{ row.title }}
                   </template>
                 </vxe-column>
@@ -118,7 +135,9 @@
                 <vxe-column field="createdAt" title="创建时间" />
               </vxe-table>
             </CustomFormItem>
+            <!-- PC端：时间段选择器 -->
             <CustomFormItem
+              v-if="!isMobile"
               v-model="form.dateRange"
               prop="dateRange"
               form-type="datePicker"
@@ -134,6 +153,36 @@
               end-placeholder="结束日期"
               :disabled="!hasEditAuth"
             />
+
+            <!-- 移动端：分开的开始和结束时间 -->
+            <template v-else>
+              <CustomFormItem
+                v-model="startTime"
+                prop="dateRange"
+                form-type="datePicker"
+                type="datetime"
+                label="培训开始时间"
+                placeholder="请选择开始时间"
+                showType="dialog"
+                format="YYYY-MM-DD HH:mm:ss"
+                value-format="YYYY-MM-DD HH:mm:ss"
+                required
+                :disabled="!hasEditAuth"
+              />
+              <CustomFormItem
+                v-model="endTime"
+                prop="dateRange"
+                form-type="datePicker"
+                type="datetime"
+                label="培训结束时间"
+                placeholder="请选择结束时间"
+                showType="dialog"
+                format="YYYY-MM-DD HH:mm:ss"
+                value-format="YYYY-MM-DD HH:mm:ss"
+                required
+                :disabled="!hasEditAuth"
+              />
+            </template>
             <CustomFormItem
               v-model="form.assignAll"
               showType="dialog"
@@ -227,12 +276,16 @@
 
 <script setup lang="ts">
 import { hasAuth } from '@common/directive/vAuth'
+import { BCourse, KpiExamPlanRangeInfoDTO } from '@oa/api/course'
+import { getLevelDictListApi } from '@oa/api/exam'
+import { DictTypeEnum } from '@oa/api/exam/types'
+import { useAppStore } from '@oa/store'
+import eventbus from '@oa/utils/eventbus'
 import { cloneDeep } from 'lodash-es'
 import { VXETable } from 'vxe-table'
 
 import {
   computed,
-  defineEmits,
   nextTick,
   onBeforeUnmount,
   onMounted,
@@ -255,21 +308,39 @@ import {
 } from '@monorepo/ui'
 import { recursiveTree } from '@monorepo/utils'
 
-import { BCourse, KpiExamPlanRangeInfoDTO } from '@oa/api/course'
-import { getLevelDictListApi } from '@oa/api/exam'
-import { DictTypeEnum } from '@oa/api/exam/types'
-import { useAppStore } from '@oa/store'
-import eventbus from '@oa/utils/eventbus'
-
 import { useQuestionBank } from '../hooks/question'
 import CourseDialog from './CourseDialog.vue'
 
 const appStore = useAppStore()
 
 const isMobile = computed(() => appStore.isMobile)
-const container = ref<HTMLDivElement>()
 const route = useRoute()
 const hasEditAuth = computed(() => hasAuth('新增或编辑培训', route))
+
+// 移动端时间处理
+const startTime = computed({
+  get() {
+    return form.value.dateRange?.[0] || ''
+  },
+  set(value) {
+    if (!form.value.dateRange) {
+      form.value.dateRange = ['', '']
+    }
+    form.value.dateRange[0] = value
+  },
+})
+
+const endTime = computed({
+  get() {
+    return form.value.dateRange?.[1] || ''
+  },
+  set(value) {
+    if (!form.value.dateRange) {
+      form.value.dateRange = ['', '']
+    }
+    form.value.dateRange[1] = value
+  },
+})
 
 // 设置全局z-index
 VXETable.setConfig({
@@ -484,6 +555,13 @@ onBeforeUnmount(() => {
   &.custom-dialog-full-screen {
     .el-dialog {
       border-radius: 0 !important;
+    }
+  }
+
+  // 移动端样式优化
+  .right-container {
+    @media (max-width: 768px) {
+      padding: 16px 12px !important;
     }
   }
 }

@@ -40,9 +40,9 @@
         </template>
       </vxe-column>
 
-      <vxe-column field="dataType" title="协议类型" width="120">
+      <vxe-column field="dataType" title="协议类型" width="140">
         <template #default="{ row }">
-          <Tag type="info" size="small">
+          <Tag :type="getTypeTagType(row.dataType)" size="small">
             {{ getDataTypeLabel(row.dataType) }}
           </Tag>
         </template>
@@ -120,7 +120,7 @@
 import { useElementSize } from '@vueuse/core'
 import { VxeTableInstance } from 'vxe-pc-ui/types/components/table'
 
-import { defineExpose, ref } from 'vue'
+import { ref } from 'vue'
 
 import { Button, Switch, Tag } from '@monorepo/ui'
 
@@ -161,7 +161,7 @@ const getTypeTagType = (type?: string): any => {
     '1': 'primary',
     '2': 'success',
     '3': 'warning',
-    '4': 'warning',
+    '4': 'info',
     '9': 'info',
   }
   return typeMap[type || ''] || 'info'

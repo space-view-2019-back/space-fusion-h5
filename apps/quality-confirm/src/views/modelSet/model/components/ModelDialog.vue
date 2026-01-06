@@ -38,11 +38,13 @@
         type="primary"
         link
         style="margin-left: auto"
+        size="small"
       >
         取消
       </Button>
       <Button
         type="primary"
+        size="small"
         :loading="loading"
         @click="handleConfirm(ruleFormRef)"
       >

@@ -8,7 +8,7 @@
       ref="xTable"
       height="100%"
       :data="tableData"
-      :row-config="{ isCurrent: true, isHover: true, useKey: true, height: 60 }"
+      :row-config="{ isCurrent: true, isHover: true, useKey: true, height: 40}"
       :column-config="{ resizable: true }"
       :loading="tableLoading"
       :sort-config="{ trigger: 'cell' }"
