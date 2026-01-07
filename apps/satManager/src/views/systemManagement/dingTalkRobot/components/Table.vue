@@ -42,39 +42,36 @@
         </template>
       </vxe-column>
 
-      <vxe-column field="configList" title="关联卫星" min-width="200">
+      <vxe-column
+        field="configList"
+        title="关联卫星 / 消息类型"
+        min-width="320"
+      >
         <template #default="{ row }">
           <div v-if="row.configList && row.configList.length > 0">
-            <Tag
-              v-for="(config, index) in row.configList"
-              :key="index"
-              size="small"
-              class="mr-1"
-            >
-              {{ getSatelliteName(config.satelliteId) }}
-            </Tag>
-          </div>
-          <span v-else>-</span>
-        </template>
-      </vxe-column>
-
-      <vxe-column field="configList" title="消息类型" min-width="220">
-        <template #default="{ row }">
-          <div v-if="row.configList && row.configList.length > 0">
-            <div
-              v-for="(config, index) in row.configList"
-              :key="index"
-              class="mb-1"
-            >
-              <Tag
-                v-for="(msgType, msgIndex) in getMsgTypeList(config.msgCfg)"
-                :key="msgIndex"
-                size="small"
-                class="mr-1"
-              >
-                {{ getMsgTypeLabel(msgType) }}
-              </Tag>
-            </div>
+            <table class="inner-config-table">
+              <tbody>
+                <tr v-for="(config, index) in row.configList" :key="index">
+                  <td class="inner-config-sat">
+                    <Tag size="small" class="mr-1 mb-1">
+                      {{ getSatelliteName(config.satelliteId) }}
+                    </Tag>
+                  </td>
+                  <td class="inner-config-msg">
+                    <Tag
+                      v-for="(msgType, msgIndex) in getMsgTypeList(
+                        config.msgCfg
+                      )"
+                      :key="msgIndex"
+                      size="small"
+                      class="mr-1 mb-1"
+                    >
+                      {{ getMsgTypeLabel(msgType) }}
+                    </Tag>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
           </div>
           <span v-else>-</span>
         </template>
@@ -98,7 +95,7 @@
 import { useElementSize } from '@vueuse/core'
 import { VxeTableInstance } from 'vxe-pc-ui/types/components/table'
 
-import { defineExpose, ref } from 'vue'
+import { ref } from 'vue'
 
 import { Button, Tag } from '@monorepo/ui'
 
@@ -159,5 +156,27 @@ defineExpose({
 <style scoped lang="scss">
 :deep(.vxe-table--body-wrapper) {
   scrollbar-width: thin !important;
+  .inner-config-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .inner-config-table td {
+    padding: 2px 4px;
+    vertical-align: top;
+    border-bottom: 1px solid var(--border-dark); // 行与行之间的横向内边框
+  }
+
+  .inner-config-sat {
+    width: 180px;
+    text-align: left;
+    white-space: nowrap;
+    border-right: 1px solid var(--border-dark);
+  }
+
+  .inner-config-msg {
+    width: calc(100% - 180px);
+    text-align: left;
+  }
 }
 </style>

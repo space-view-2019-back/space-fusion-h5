@@ -72,8 +72,6 @@
 </template>
 
 <script setup lang="ts">
-import dayjs from 'dayjs'
-
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 
 import { ElMessage } from 'element-plus'
@@ -112,10 +110,7 @@ const query = reactive<{
 }>({
   satelliteId: satelliteId.value,
   stationIds: [],
-  taskTime: [
-    dayjs().subtract(3, 'day').format('YYYY-MM-DD HH:mm:ss'),
-    dayjs().format('YYYY-MM-DD HH:mm:ss'),
-  ],
+  taskTime: [],
 })
 
 const shortcuts = [

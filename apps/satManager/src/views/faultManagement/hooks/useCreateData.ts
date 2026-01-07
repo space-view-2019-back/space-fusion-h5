@@ -20,7 +20,7 @@ export const createTemplate = () => {
     }, // 判读失败执行措施
     formulaResult: true, // 预期执行结果
     satelliteId: '', // 卫星ID
-    validCount: 1, //持续校验次数
+    validCount: 3, //持续校验次数
     unitId: '', // 关联部件
     formula: '',
     formulaInfo: {

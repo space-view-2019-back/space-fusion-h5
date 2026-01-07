@@ -30,6 +30,14 @@
         @cell-click="cellClick"
       >
         <vxe-column type="seq" width="90" title="序号" />
+        <vxe-column title="所属卫星">
+          <template #default="{ row }">
+            {{
+              appStore.satelliteIdNameMap &&
+              appStore.satelliteIdNameMap[row.satelliteId]?.cnName
+            }}
+          </template>
+        </vxe-column>
         <vxe-column field="dataType" title="规则分类">
           <template #default="{ row }">
             <Tag effect="plain" size="small">
