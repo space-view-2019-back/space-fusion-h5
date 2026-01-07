@@ -130,7 +130,8 @@ defineOptions({
       height: calc(100% - 6px);
       padding: 8px 12px;
       font-size: var(--text-12);
-      border-radius: 8px;
+      border-top-left-radius: 8px;
+      border-top-right-radius: 8px;
     }
   }
 

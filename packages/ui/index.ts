@@ -1,73 +1,309 @@
 // import ElementPlus from 'element-plus'
 import 'element-plus/dist/index.css'
 
-// import { App } from 'vue'
-import AudioPlayer from './components/AudioPlayer/index.vue'
-import Breadcrumb from './components/Breadcrumb/index.vue'
-import Button from './components/Button/index.vue'
-import Cascader from './components/Cascader/index.vue'
-import CheckboxGroup from './components/Checkbox/CheckboxGroup.vue'
-import Checkbox from './components/Checkbox/index.vue'
-import DatePicker from './components/DatePicker/index.vue'
-import BaseDialog from './components/Dialog/BaseDialog.vue'
-import ConfirmDialog from './components/Dialog/ConfirmDialog.vue'
-import Dialog from './components/Dialog/index.vue'
-import DocxPreview from './components/DocxPreview/index.vue'
-import DocxPreviewPhone from './components/DocxPreview/Phone.vue'
-import Drawer from './components/Drawer/index.vue'
-import EditableText from './components/EditableText/index.vue'
-import Avatar from './components/ExamineProcess/Avatar.vue'
-import Examine from './components/ExamineProcess/Examine.vue'
-import ExamineProcess from './components/ExamineProcess/index.vue'
-import ExcelPreview from './components/ExcelPreview/index.vue'
-import CustomFormItem from './components/Form/CustomFormItem.vue'
-import FormItem from './components/Form/FormItem.vue'
-import FormItemTitle from './components/Form/FormItemTitle.vue'
-import FormLabel from './components/Form/FormLabel.vue'
-import Form from './components/Form/index.vue'
-import Input from './components/Input/index.vue'
-import InputNumber from './components/InputNumber/index.vue'
-import InputOtp from './components/InputOtp/index.vue'
-import LoadingSkeleton from './components/LoadingSkeleton/index.vue'
-import Pagination from './components/Pagination/index.vue'
-import PdfPreview from './components/PdfPreview/index.vue'
-import PDFPreview from './components/PdfPreview/index.vue'
-import Popconfirm from './components/Popconfirm/index.vue'
-import Popover from './components/Popover/index.vue'
-import Progress from './components/Progress/index.vue'
-import Radio from './components/Radio/index.vue'
-import RadioButton from './components/Radio/RadioButton.vue'
-import RadioGroup from './components/RadioGroup/index.vue'
-import Select from './components/Select/index.vue'
-import SelectOption from './components/Select/SelectOption.vue'
-import SelectV2 from './components/Select/SelectV2.vue'
-import Slider from './components/Slider/index.vue'
-import Steps from './components/Steps/index.vue'
-import Step from './components/Steps/Step.vue'
-import SvgUpload from './components/SvgUpload/index.vue'
-import Switch from './components/Switch/index.vue'
-import TabPane from './components/TabPane/index.vue'
-import Tabs from './components/Tabs/index.vue'
-import Tag from './components/Tag/index.vue'
-import TimeLine from './components/TimeLine/index.vue'
-import TimerLineItem from './components/TimeLine/TimerLineItem.vue'
-import TimePicker from './components/TimePicker/index.vue'
-import Tooltip from './components/Tooltip/index.vue'
-import Tree from './components/Tree/index.vue'
-import TreeSelect from './components/TreeSelect/index.vue'
-import TreeV2 from './components/TreeV2/index.vue'
-import Upload from './components/Upload/index.vue'
-import UploadList from './components/Upload/UploadList.vue'
-import UserSelect from './components/UserSelect/index.vue'
-import UserSelectSearch from './components/UserSelect/UserSelectSearch.vue'
-import Vditor from './components/Vditor/index.vue'
-import VxeTableSearch from './components/VxeTableSearch/index.vue'
-import WebSocket from './components/WebSocket/index.vue'
-import UploadImage from './components/Upload/UploadImage.vue'
-import ApprovalItem from './components/Form/ApprovalItem.vue'
-import LowCodeExamineProcess from './components/ExamineProcess/LowCodeExamineProcess.vue'
-import LowCodeExamine from './components/ExamineProcess/LowCodeExamine.vue'
-import Empty from './components/Empty/index.vue'
+// 动态导入所有组件，按需加载，优化性能
+import { defineAsyncComponent } from 'vue'
+
+// 音频播放器
+const AudioPlayer = defineAsyncComponent(
+  () => import('./components/AudioPlayer/index.vue')
+)
+
+// 面包屑
+const Breadcrumb = defineAsyncComponent(
+  () => import('./components/Breadcrumb/index.vue')
+)
+
+// 按钮
+const Button = defineAsyncComponent(
+  () => import('./components/Button/index.vue')
+)
+
+// 级联选择器
+const Cascader = defineAsyncComponent(
+  () => import('./components/Cascader/index.vue')
+)
+
+// 复选框
+const CheckboxGroup = defineAsyncComponent(
+  () => import('./components/Checkbox/CheckboxGroup.vue')
+)
+
+const Checkbox = defineAsyncComponent(
+  () => import('./components/Checkbox/index.vue')
+)
+
+// 日期选择器
+const DatePicker = defineAsyncComponent(
+  () => import('./components/DatePicker/index.vue')
+)
+
+// 对话框
+const BaseDialog = defineAsyncComponent(
+  () => import('./components/Dialog/BaseDialog.vue')
+)
+
+const ConfirmDialog = defineAsyncComponent(
+  () => import('./components/Dialog/ConfirmDialog.vue')
+)
+
+const Dialog = defineAsyncComponent(
+  () => import('./components/Dialog/index.vue')
+)
+
+// 文档预览
+const DocxPreview = defineAsyncComponent(
+  () => import('./components/DocxPreview/index.vue')
+)
+
+const DocxPreviewPhone = defineAsyncComponent(
+  () => import('./components/DocxPreview/Phone.vue')
+)
+
+// 抽屉
+const Drawer = defineAsyncComponent(
+  () => import('./components/Drawer/index.vue')
+)
+
+// 可编辑文本
+const EditableText = defineAsyncComponent(
+  () => import('./components/EditableText/index.vue')
+)
+
+// 审批流程
+const Avatar = defineAsyncComponent(
+  () => import('./components/ExamineProcess/Avatar.vue')
+)
+
+const Examine = defineAsyncComponent(
+  () => import('./components/ExamineProcess/Examine.vue')
+)
+
+const ExamineProcess = defineAsyncComponent(
+  () => import('./components/ExamineProcess/index.vue')
+)
+
+const LowCodeExamineProcess = defineAsyncComponent(
+  () => import('./components/ExamineProcess/LowCodeExamineProcess.vue')
+)
+
+const LowCodeExamine = defineAsyncComponent(
+  () => import('./components/ExamineProcess/LowCodeExamine.vue')
+)
+
+// Excel 预览
+const ExcelPreview = defineAsyncComponent(
+  () => import('./components/ExcelPreview/index.vue')
+)
+
+// 表单
+const CustomFormItem = defineAsyncComponent(
+  () => import('./components/Form/CustomFormItem.vue')
+)
+
+const FormItem = defineAsyncComponent(
+  () => import('./components/Form/FormItem.vue')
+)
+
+const FormItemTitle = defineAsyncComponent(
+  () => import('./components/Form/FormItemTitle.vue')
+)
+
+const FormLabel = defineAsyncComponent(
+  () => import('./components/Form/FormLabel.vue')
+)
+
+const Form = defineAsyncComponent(
+  () => import('./components/Form/index.vue')
+)
+
+const ApprovalItem = defineAsyncComponent(
+  () => import('./components/Form/ApprovalItem.vue')
+)
+
+// 输入框
+const Input = defineAsyncComponent(
+  () => import('./components/Input/index.vue')
+)
+
+const InputNumber = defineAsyncComponent(
+  () => import('./components/InputNumber/index.vue')
+)
+
+const InputOtp = defineAsyncComponent(
+  () => import('./components/InputOtp/index.vue')
+)
+
+// 加载骨架屏
+const LoadingSkeleton = defineAsyncComponent(
+  () => import('./components/LoadingSkeleton/index.vue')
+)
+
+// 分页
+const Pagination = defineAsyncComponent(
+  () => import('./components/Pagination/index.vue')
+)
+
+// PDF 预览
+const PdfPreview = defineAsyncComponent(
+  () => import('./components/PdfPreview/index.vue')
+)
+
+const PDFPreview = defineAsyncComponent(
+  () => import('./components/PdfPreview/index.vue')
+)
+
+// 气泡确认框
+const Popconfirm = defineAsyncComponent(
+  () => import('./components/Popconfirm/index.vue')
+)
+
+const Popover = defineAsyncComponent(
+  () => import('./components/Popover/index.vue')
+)
+
+// 进度条
+const Progress = defineAsyncComponent(
+  () => import('./components/Progress/index.vue')
+)
+
+// 单选框
+const Radio = defineAsyncComponent(
+  () => import('./components/Radio/index.vue')
+)
+
+const RadioButton = defineAsyncComponent(
+  () => import('./components/Radio/RadioButton.vue')
+)
+
+const RadioGroup = defineAsyncComponent(
+  () => import('./components/RadioGroup/index.vue')
+)
+
+// 选择器
+const Select = defineAsyncComponent(
+  () => import('./components/Select/index.vue')
+)
+
+const SelectOption = defineAsyncComponent(
+  () => import('./components/Select/SelectOption.vue')
+)
+
+const SelectV2 = defineAsyncComponent(
+  () => import('./components/Select/SelectV2.vue')
+)
+
+// 滑块
+const Slider = defineAsyncComponent(
+  () => import('./components/Slider/index.vue')
+)
+
+// 步骤条
+const Steps = defineAsyncComponent(
+  () => import('./components/Steps/index.vue')
+)
+
+const Step = defineAsyncComponent(
+  () => import('./components/Steps/Step.vue')
+)
+
+// SVG 上传
+const SvgUpload = defineAsyncComponent(
+  () => import('./components/SvgUpload/index.vue')
+)
+
+// 开关
+const Switch = defineAsyncComponent(
+  () => import('./components/Switch/index.vue')
+)
+
+// 标签页
+const TabPane = defineAsyncComponent(
+  () => import('./components/TabPane/index.vue')
+)
+
+const Tabs = defineAsyncComponent(
+  () => import('./components/Tabs/index.vue')
+)
+
+// 标签
+const Tag = defineAsyncComponent(
+  () => import('./components/Tag/index.vue')
+)
+
+// 时间线
+const TimeLine = defineAsyncComponent(
+  () => import('./components/TimeLine/index.vue')
+)
+
+const TimerLineItem = defineAsyncComponent(
+  () => import('./components/TimeLine/TimerLineItem.vue')
+)
+
+// 时间选择器
+const TimePicker = defineAsyncComponent(
+  () => import('./components/TimePicker/index.vue')
+)
+
+// 文字提示
+const Tooltip = defineAsyncComponent(
+  () => import('./components/Tooltip/index.vue')
+)
+
+// 树形控件
+const Tree = defineAsyncComponent(
+  () => import('./components/Tree/index.vue')
+)
+
+const TreeSelect = defineAsyncComponent(
+  () => import('./components/TreeSelect/index.vue')
+)
+
+const TreeV2 = defineAsyncComponent(
+  () => import('./components/TreeV2/index.vue')
+)
+
+// 上传
+const Upload = defineAsyncComponent(
+  () => import('./components/Upload/index.vue')
+)
+
+const UploadList = defineAsyncComponent(
+  () => import('./components/Upload/UploadList.vue')
+)
+
+const UploadImage = defineAsyncComponent(
+  () => import('./components/Upload/UploadImage.vue')
+)
+
+// 用户选择器
+const UserSelect = defineAsyncComponent(
+  () => import('./components/UserSelect/index.vue')
+)
+
+const UserSelectSearch = defineAsyncComponent(
+  () => import('./components/UserSelect/UserSelectSearch.vue')
+)
+
+// 富文本编辑器
+const Vditor = defineAsyncComponent(
+  () => import('./components/Vditor/index.vue')
+)
+
+// 表格搜索
+const VxeTableSearch = defineAsyncComponent(
+  () => import('./components/VxeTableSearch/index.vue')
+)
+
+// WebSocket
+const WebSocket = defineAsyncComponent(
+  () => import('./components/WebSocket/index.vue')
+)
+
+// 空状态
+const Empty = defineAsyncComponent(
+  () => import('./components/Empty/index.vue')
+)
 
 export {
   VxeTableSearch,

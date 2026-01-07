@@ -1,12 +1,15 @@
 <template>
-  <div class="w-full">
+  <div
+    class="relative h-full w-full overflow-hidden"
+    :style="{ height: `${app.containerSize.height}px` }"
+  >
     <div
       class="flex min-h-[50px] w-full justify-between rounded-[12px] border border-(--border-dark) bg-(--fill-dark) px-[12px] py-[10px] select-none"
     >
       <FormLabel
         label="卫星"
         pickerLabelTextClass=" w-[70px] !bg-(--text-white) !text-(--text-secondary)"
-        pickerLabelClass="mr-[32px]"
+        pickerLabelClass="mr-[10px]"
         style="width: calc(100% - 200px) !important"
       >
         <div ref="cascaderContainerRef" class="w-full">
@@ -30,7 +33,7 @@
         <FormLabel
           label="遥测类型"
           pickerLabelTextClass=" w-[70px] !bg-(--text-white) !text-(--text-secondary)"
-          pickerLabelClass="mr-[32px]"
+          pickerLabelClass="mr-[10px]"
           style="width: 100% !important"
         >
           <div
@@ -45,36 +48,77 @@
           </div>
         </FormLabel>
       </div>
+
+      <div class="w-200px">
+        <FormLabel
+          label="显示类型"
+          pickerLabelTextClass=" w-[70px] !bg-(--text-white) !text-(--text-secondary)"
+          pickerLabelClass="mr-[10px]"
+          style="width: 100% !important"
+        >
+          <div
+            class="flex w-[100px] items-center justify-center rounded-br-[4px]"
+          >
+            <Select v-model="AITStore.showType" @change="handleShowTypeChange">
+              <SelectOption value="paramValue" label="工程值" />
+              <SelectOption value="rawValue" label="源码值" />
+              <SelectOption
+                value="paramValueAndRawValue"
+                label="工程值 + 源码值"
+              />
+            </Select>
+          </div>
+        </FormLabel>
+      </div>
     </div>
 
-    <VueDragSplit
-      ref="VueDragSplitRef"
-      :generateWindowConfig="generateWindowConfig"
-      v-model:windowListSync="windowList"
-      v-model:activeTabKeySync="activeTabKey"
-      @close-window="onCloseWindow"
-      @resize="onResize"
-      @drag-end="onDragend"
+    <div
+      class="mt-[10px]"
+      :style="{
+        height: `${app.containerSize.height - 66}px`,
+      }"
     >
-      <template #Tab="win">
-        <div class="text-regular text-12px">{{ win.label }}</div>
-      </template>
-      <template #TabView="win">
-        <WindowContent :win="win" :key="`${win.key}_${refreshCounter}`" />
-        <div></div>
-      </template>
+      <el-splitter layout="vertical">
+        <el-splitter-panel>
+          <VueDragSplit
+            ref="VueDragSplitRef"
+            :generateWindowConfig="generateWindowConfig"
+            v-model:windowListSync="windowList"
+            v-model:activeTabKeySync="activeTabKey"
+            @close-window="onCloseWindow"
+            @resize="onResize"
+            @drag-end="onDragend"
+            style="height: 100%"
+          >
+            <template #Tab="win">
+              <div class="text-regular text-12px">{{ win.label }}</div>
+            </template>
+            <template #TabView="win">
+              <WindowContent
+                :win="win"
+                :key="`${win.key}_${refreshCounter}`"
+                :showType="showType"
+              />
+            </template>
 
-      <template #placeHolder>
-        <div class="placeholder_cus">
-          <div>点击遥测包新增窗口</div>
-        </div>
-      </template>
-    </VueDragSplit>
+            <template #placeHolder>
+              <div class="placeholder_cus">
+                <div>点击遥测包新增窗口</div>
+              </div>
+            </template>
+          </VueDragSplit>
+        </el-splitter-panel>
+        <el-splitter-panel :min="0" size="200px" collapsible>
+          <Surveillance ref="surveillanceRef" />
+        </el-splitter-panel>
+      </el-splitter>
+    </div>
 
     <WebSocket
       ref="webSocket"
-      :pageName="'[Test 测试窗口]'"
-      url="ws://10.67.206.150:8223/socket/ait-info"
+      pageName="AIT多星实时遥测"
+      :url="`${websocketUrl}/socket/ait-info`"
+      :sleep="10000"
       @reconnect="reconnectSocket"
       @on-w-s-message="onWSMessage"
       @on-ws-open="reconnectSocket"
@@ -84,34 +128,55 @@
 
 <script setup lang="ts">
 // 引入组件
-import { ParamGroupRes } from '@common/api/sat-basic/types/ParamTypes'
 import { querySatelliteGroup } from '@ait/api/index'
+import { useAppStore } from '@ait/store'
+import { ParamGroupRes } from '@common/api/sat-basic/types/ParamTypes'
 import Bus from '@satManager/utils/eventbus'
-import { VueDragSplit } from 'vue-drag-split'
-
 import { useElementSize } from '@vueuse/core'
-
+import { VueDragSplit } from 'vue-drag-split'
 // 引入样式文件
 import 'vue-drag-split/dist/style.css'
 
-import { nextTick, onMounted, ref, watch, computed } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 
-import { Cascader, FormLabel, Switch, WebSocket } from '@monorepo/ui'
+import {
+  Cascader,
+  FormLabel,
+  Select,
+  SelectOption,
+  Switch,
+  WebSocket,
+} from '@monorepo/ui'
+import { isIPAddress } from '@monorepo/utils'
 
 import { aitMultipleRealTimeTelemetryStore } from '@/store/modules/aitMultipleRealTimeTelemetry'
 
 import { useTableWebSocket } from '../hooks/table'
+import Surveillance from './Surveillance.vue'
 import WindowContent from './WindowContent.vue'
+
+// 商密网环境使用VITE_APP_WEBSOCKET_SM_URL
+const websocketUrl =
+  import.meta.env.PROD && isIPAddress()
+    ? import.meta.env.VITE_APP_WEBSOCKET_SM_URL
+    : import.meta.env.VITE_APP_WEBSOCKET_URL
 
 // 接收父组件传递的选中参数列表
 const props = defineProps<{
   selectedParams: string[]
 }>()
 
+const app = useAppStore()
+const size = ref(app.containerSize.width - 500 - 100)
+
 const AITStore = aitMultipleRealTimeTelemetryStore()
+
 const activeTabKey = ref('')
 const windowList = ref<any[]>([])
 const VueDragSplitRef = ref<any>(null)
+const surveillanceRef = ref<any>(null)
+
+const showType = ref('paramValue')
 
 const cascaderContainerRef = ref(null)
 const { width: cascaderWidth } = useElementSize(cascaderContainerRef)
@@ -151,7 +216,7 @@ const maxTags = computed(() => {
 
   const available = width - CONTAINER_PADDING
   let currentWidth = 0
-  let count = 0
+  let count = 1
 
   for (let i = 0; i < total; i++) {
     const path = ids[i]
@@ -162,11 +227,17 @@ const maxTags = computed(() => {
     const label =
       item?.label || item?.name || (typeof id === 'string' ? id : 'Item')
 
+    console.log(label, 'label')
+
     const textWidth = measureTextWidth(label)
+
+    console.log(textWidth, 'textWidth')
+
     const tagWidth = textWidth + TAG_PADDING
 
     if (i === total - 1) {
       // 如果是最后一个 Tag，不需要预留 "+ N" 的空间
+
       if (currentWidth + tagWidth <= available) {
         count++
       }
@@ -174,6 +245,7 @@ const maxTags = computed(() => {
       // 如果不是最后一个，需要判断放下当前 Tag 后，是否还有空间放 "+ N"
       // 计算方式：当前累加宽度 + 当前Tag宽度 + 间距 + "+ N"宽度
       const widthNeeded = currentWidth + tagWidth + TAG_GAP + REST_TAG_WIDTH
+
       if (widthNeeded <= available) {
         currentWidth += tagWidth + TAG_GAP
         count++
@@ -185,13 +257,22 @@ const maxTags = computed(() => {
   }
 
   // 当小于最大宽度时（即无法全部展示时），最大展示个数 + 1
-  if (count < total) {
+  if (count < total && count < 5) {
     count++
   }
+
+  console.log(count, 'count')
+  console.log(Math.max(1, count), 'Math.max(1, count)')
 
   // 至少显示 1 个
   return Math.max(1, count)
 })
+
+const handleShowTypeChange = (
+  value: 'paramValue' | 'rawValue' | 'paramValueAndRawValue' | any
+) => {
+  AITStore.setShowType(value)
+}
 
 const { onWSMessage, reconnectSocket, webSocket, telemetryType } =
   useTableWebSocket()
@@ -208,6 +289,8 @@ const refreshAllWindows = () => {
 
 // 监听选中参数的变化，更新 windowList
 const handleChangePackageList = async (params: ParamGroupRes[]) => {
+  console.log(params, 'params --------------')
+
   if (!VueDragSplitRef.value) {
     return
   }
@@ -215,15 +298,30 @@ const handleChangePackageList = async (params: ParamGroupRes[]) => {
   // 获取当前选中参数的 key 集合
   const selectedKeys = new Set(params.map((node) => node.pkgCode))
 
+  // 同步 existingWindowKeys 与实际的 windowList，避免状态不一致
+  existingWindowKeys.value = new Set(
+    windowList.value.map((win) => win.key || win.value)
+  )
+
   // 找出需要关闭的窗口（之前存在但现在不在选中列表中的）
   const keysToClose = Array.from(existingWindowKeys.value).filter(
     (key) => !selectedKeys.has(key)
   )
 
   // 找出需要新建的窗口（现在选中但之前不存在的）
-  const nodesToAdd = params.filter(
-    (node) => !existingWindowKeys.value.has(node.pkgCode)
-  )
+  // 双重检查：既要检查 existingWindowKeys，也要检查实际的 windowList
+  const nodesToAdd = params.filter((node) => {
+    const pkgCode = node.pkgCode
+    // 检查是否在跟踪集合中
+    if (existingWindowKeys.value.has(pkgCode)) {
+      return false
+    }
+    // 检查是否在实际窗口列表中
+    const existsInList = windowList.value.some(
+      (win) => win.key === pkgCode || win.value === pkgCode
+    )
+    return !existsInList
+  })
 
   // 先关闭不再选中的窗口
   if (keysToClose.length > 0) {
@@ -246,19 +344,14 @@ const handleChangePackageList = async (params: ParamGroupRes[]) => {
       await nextTick()
       await new Promise((resolve) => setTimeout(resolve, 50))
     } else {
-      // 创建新的数组，过滤掉需要关闭的窗口，确保触发响应式更新
-      // 使用展开运算符创建全新的数组引用
-      const currentList = [...windowList.value]
-      const newWindowList = currentList.filter((win) => {
+      // 过滤掉需要关闭的窗口，filter 返回新数组自动触发响应式更新
+      windowList.value = windowList.value.filter((win) => {
         const shouldKeep = !keysToClose.some((key) => {
           // 匹配 key 或 label
           return win.key === key || win.label === key
         })
         return shouldKeep
       })
-
-      // 直接替换整个数组引用，确保触发响应式更新
-      windowList.value = [...newWindowList]
 
       // 从已存在的窗口集合中移除
       keysToClose.forEach((key) => {
@@ -272,15 +365,34 @@ const handleChangePackageList = async (params: ParamGroupRes[]) => {
   }
 
   // 为新选中的参数创建窗口（在关闭窗口之后）
+  console.log(
+    '准备添加的窗口:',
+    nodesToAdd.map((n) => n.pkgCode)
+  )
+
   for (const node of nodesToAdd) {
+    const pkgCode = node.pkgCode
+
+    // 最后一次检查：确保窗口不存在
+    const alreadyExists = windowList.value.some(
+      (win) => win.key === pkgCode || win.value === pkgCode
+    )
+
+    if (alreadyExists) {
+      console.warn(`窗口 ${pkgCode} 已存在，跳过创建`)
+      existingWindowKeys.value.add(pkgCode)
+      continue
+    }
+
     // 使用 newWindow 方法创建窗口，传递完整的窗口配置
-    // 确保 key 是字符串或数字类型
     const windowConfig = {
-      key: node.pkgCode || Date.now().toString(),
-      label: node.pkgCode || '未命名参数',
-      value: node.pkgCode || '',
+      key: pkgCode || Date.now().toString(),
+      label: pkgCode || '未命名参数',
+      value: pkgCode || '',
       count: 1,
     }
+
+    console.log('创建新窗口:', windowConfig)
 
     // 添加安全检查，确保组件状态正常
     try {
@@ -289,7 +401,7 @@ const handleChangePackageList = async (params: ParamGroupRes[]) => {
         typeof VueDragSplitRef.value.newWindow === 'function'
       ) {
         VueDragSplitRef.value.newWindow(windowConfig)
-        existingWindowKeys.value.add(node.pkgCode)
+        existingWindowKeys.value.add(pkgCode)
         // 每次创建窗口后等待一下，确保组件有时间处理
         await nextTick()
       }
@@ -316,6 +428,21 @@ function generateWindowConfig(params: any) {
   }
 }
 
+// 监听 windowList 变化，同步 existingWindowKeys
+watch(
+  () => windowList.value,
+  (newList) => {
+    // 每次 windowList 变化时，同步更新 existingWindowKeys
+    const currentKeys = new Set(
+      newList.map((win) => win.key || win.value).filter(Boolean)
+    )
+    existingWindowKeys.value = currentKeys
+  },
+  {
+    deep: true,
+  }
+)
+
 watch(
   [() => activeTabKey.value],
   () => {
@@ -327,9 +454,9 @@ watch(
 )
 
 watch(
-  [() => AITStore.selectedPackages],
-  () => {
-    handleChangePackageList(AITStore.selectedPackages)
+  () => AITStore.selectedPackages,
+  (newPackages) => {
+    handleChangePackageList(newPackages)
   },
   {
     deep: true,
@@ -398,6 +525,9 @@ const init = () => {
     .map((i) => i[i.length - 1])
     .filter(Boolean)
     .map((i) => AITStore.satelliteIdMap[i])
+    .filter(Boolean)
+
+  console.log(statelliteList, 'statelliteList 2')
 
   AITStore.setSelectedSatelliteList(statelliteList)
 }
@@ -426,8 +556,14 @@ onMounted(() => {
 function onCloseWindow(params: any) {
   refreshAllWindows()
   Bus.$emit('closeWindow', params)
-  if (params && params.value) {
-    existingWindowKeys.value.delete(params.value)
+  if (params) {
+    // 同时检查 key 和 value，确保正确删除
+    if (params.key) {
+      existingWindowKeys.value.delete(params.key)
+    }
+    if (params.value) {
+      existingWindowKeys.value.delete(params.value)
+    }
   }
 }
 
@@ -443,6 +579,16 @@ function onDragend(params: any) {
 </script>
 
 <style scoped lang="scss">
+:deep(.el-splitter-panel) {
+  overflow: hidden;
+}
+
+:deep(.el-select__selected-item) {
+  span {
+    font-size: var(--text-12) !important;
+  }
+}
+
 .placeholder_cus {
   display: flex;
   justify-content: center;
@@ -456,49 +602,49 @@ function onDragend(params: any) {
 }
 
 #split_window {
-  height: calc(100% - 60px);
   background: none !important;
 }
 
 :deep(.split_container) {
   .split_view_label_box {
-    // max-width: 100%;
-    // overflow-x: auto;
-    // overflow-y: hidden;
-    // scrollbar-width: thin;
-    // scrollbar-color: var(--fill-darker) var(--fill-light);
+    max-width: 100%;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    scrollbar-width: thin !important;
+    align-items: center;
+    scrollbar-color: var(--fill-darker) var(--fill-light);
 
-    // &::-webkit-scrollbar {
-    //   width: 8px !important;
-    //   height: 8px !important;
-    // }
+    &::-webkit-scrollbar {
+      width: 8px !important;
+      height: 8px !important;
+    }
 
-    // &::-webkit-scrollbar-track {
-    //   background: var(--fill-light) !important;
-    //   border-radius: 4px;
-    // }
+    &::-webkit-scrollbar-track {
+      background: var(--fill-light) !important;
+      border-radius: 4px;
+    }
 
-    // &::-webkit-scrollbar-thumb {
-    //   background: linear-gradient(
-    //     135deg,
-    //     var(--fill-darker) 0%,
-    //     var(--border-dark) 100%
-    //   ) !important;
-    //   border-radius: 4px;
-    //   transition: background 0.3s ease;
+    &::-webkit-scrollbar-thumb {
+      background: linear-gradient(
+        135deg,
+        var(--fill-darker) 0%,
+        var(--border-dark) 100%
+      ) !important;
+      border-radius: 4px;
+      transition: background 0.3s ease;
 
-    //   &:hover {
-    //     background: linear-gradient(
-    //       135deg,
-    //       var(--text-regular) 0%,
-    //       var(--fill-darker) 100%
-    //     ) !important;
-    //   }
-    // }
+      &:hover {
+        background: linear-gradient(
+          135deg,
+          var(--text-regular) 0%,
+          var(--fill-darker) 100%
+        ) !important;
+      }
+    }
 
-    // .header_item {
-    //   min-width: 160px !important;
-    // }
+    .header_item {
+      min-width: 160px !important;
+    }
   }
 
   .Resizer.horizontal {
@@ -532,7 +678,8 @@ function onDragend(params: any) {
     }
 
     .split_view_label_wrapper {
-      padding: 9px 8px;
+      padding: 4px 8px 0;
+
       height: 48px !important;
       border-top-left-radius: 8px !important;
       border-top-right-radius: 8px !important;
@@ -547,6 +694,7 @@ function onDragend(params: any) {
         margin-right: 8px;
         background: none !important;
         border: 1px solid var(--border-dark);
+        max-width: none !important;
 
         .text-regular {
           font-size: var(--text-12);

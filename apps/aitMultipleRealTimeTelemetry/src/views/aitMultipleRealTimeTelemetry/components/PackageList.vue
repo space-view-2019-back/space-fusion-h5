@@ -22,6 +22,7 @@
             class="package-list-item"
             :class="{ selected: selectedItems.includes(item.pkgCode) }"
             @click="handleClick(item)"
+            :title="item.pkgCode"
           >
             {{ item.pkgCode }}
           </div>
@@ -166,6 +167,9 @@ watch(
 )
 
 Bus.$on('closeWindow', (params: any) => {
+
+  console.log(params, 'params --------------')
+
   selectedItems.value = selectedItems.value.filter(
     (item) => item !== params.value
   )
@@ -197,10 +201,11 @@ onBeforeUnmount(() => {
 }
 
 .package-list-item {
-  display: flex;
+  display: block;
   align-items: center;
   justify-content: flex-end;
   height: 32px;
+  line-height: 32px;
   padding: 0 8px;
   font-size: var(--text-14);
   cursor: pointer;
@@ -208,6 +213,11 @@ onBeforeUnmount(() => {
   border-right: 2px solid transparent;
   color: var(--text-regular);
   transition: all 0.2s ease;
+
+  // 单行
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 
   &:hover {
     background-color: var(--fill-darker);

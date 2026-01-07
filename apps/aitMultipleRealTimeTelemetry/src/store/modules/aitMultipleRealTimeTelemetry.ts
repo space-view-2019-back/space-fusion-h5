@@ -21,6 +21,12 @@ export const aitMultipleRealTimeTelemetryStore = defineStore(
       selectedPackages.value = params
     }
 
+    // 数据显示类型
+    const showType = ref<'paramValue' | 'rawValue' | 'paramValueAndRawValue'>('paramValue')
+    const setShowType = (type: 'paramValue' | 'rawValue' | 'paramValueAndRawValue') => {
+      showType.value = type
+    }
+
     const satelliteIdsLocalKey = 'aitSatelliteIds'
     const satelliteIds = useStorage<string[]>(satelliteIdsLocalKey, [])
     const setSatelliteIds = (data: string[]) => {
@@ -176,6 +182,8 @@ export const aitMultipleRealTimeTelemetryStore = defineStore(
     return {
       selectedPackages,
       setSelectedPackages,
+      showType,
+      setShowType,
       refreshCounter,
       setRefreshCounter,
       currentWindow,

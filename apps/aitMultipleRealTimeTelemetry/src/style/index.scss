@@ -1,0 +1,14 @@
+body {
+  &::after {
+    top: 0;
+    text-align: right !important;
+  }
+}
+
+:root {
+  --tb-bg-page: #ffffff;
+}
+
+:root.dark {
+  --tb-bg-page: #0e0f11;
+}
