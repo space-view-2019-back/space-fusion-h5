@@ -213,13 +213,13 @@
             @confirm="removeResult(row)"
           >
             <template #reference>
-              <el-button size="small" link>删除</el-button>
+              <el-button size="small" type="danger" link>删除</el-button>
             </template>
           </el-popconfirm>
           <el-button
             size="small"
             link
-            class="def-primary"
+            type="primary"
             @click="showSettingDialog(row)"
           >
             配置
@@ -687,7 +687,7 @@ const checkConflictBatch = async (taskType: string) => {
       conflictPlanBOList.push({
         key: result.key,
         type: 3,
-        satellite: satellite.value?.id,
+        satelliteId: satellite.value?.id,
         startTime: result.visibleDetail.startTime,
         endTime: result.visibleDetail.endTime,
       })
@@ -739,10 +739,15 @@ defineExpose({
   setAllCheckboxRow: (value: boolean) => {
     xTable.value?.setAllCheckboxRow(value)
   },
+  getCheckboxRecords: () => {
+    return xTable.value?.getCheckboxRecords()
+  },
 })
 </script>
 
 <style lang="scss" scoped>
+@import 'vue-cesium/dist/index.css';
+
 .target-analysis-table {
   .vxe-table {
     :deep(.el-input__inner) {

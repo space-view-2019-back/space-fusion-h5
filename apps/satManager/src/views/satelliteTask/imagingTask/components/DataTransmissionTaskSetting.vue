@@ -1,28 +1,28 @@
 <!-- 数传任务的设置界面 -->
 <template>
-  <el-dialog
-    v-model="isVisible"
+  <Dialog
+    v-model:visible="isVisible"
+    title="数传任务设置"
     :close-on-click-modal="false"
-    custom-class="main-dialog"
-    append-to-body
+    class="data-transmission-task-setting-dialog"
     destroy-on-close
+    append-to-body
   >
-    <template #header>
-      <div class="title">数传任务设置</div>
-    </template>
     <div
-      class="dialog-body"
+      class="flex h-full gap-4 overflow-hidden"
+      ref="dialogBodyRef"
       v-loading="isLoading"
       element-loading-text="数据加载中，请稍后..."
     >
-      <div class="plan-select">
+      <!-- 左侧：圈次选择表格 -->
+      <div class="flex w-1/2 flex-col">
         <vxe-table
           ref="planTable"
           :data="table.data"
-          :height="getTableHeight"
-          border="none"
+          :height="dialogBodyHeight - 40"
           align="center"
-          highlight-hover-row
+          show-overflow
+          border
           :row-class-name="markSelectedPlan"
         >
           <vxe-column type="seq" title="序号" width="50" />
@@ -30,15 +30,19 @@
           <vxe-column
             field="satellite.cnName"
             title="所属卫星"
-            min-width="80"
+            min-width="90"
           />
+          <vxe-column field="receiveStation.name" title="站点" min-width="90" />
           <vxe-column
-            field="receiveStation.name"
-            title="站点"
+            field="scheduledStartTime"
+            title="计划开始"
             min-width="110"
           />
-          <vxe-column field="scheduledStartTime" title="计划开始" width="95" />
-          <vxe-column field="scheduledEndTime" title="计划结束" width="95" />
+          <vxe-column
+            field="scheduledEndTime"
+            title="计划结束"
+            min-width="110"
+          />
           <vxe-column title="值班人" min-width="80">
             <template #default="{ row }">
               <el-tooltip
@@ -51,99 +55,83 @@
               <span v-else style="color: gray">暂未设定</span>
             </template>
           </vxe-column>
-          <vxe-column title="选择" min-width="100">
+          <vxe-column title="选择" width="80">
             <template #default="{ row }">
-              <el-button
+              <Button
                 type="primary"
+                size="small"
                 @click="onPlanSelected(row)"
-                class="circle-button"
                 :class="{ 'active-button': row.currentSelected }"
               >
                 选择
-              </el-button>
+              </Button>
             </template>
           </vxe-column>
         </vxe-table>
       </div>
 
-      <!-- 任务模板选择 -->
-      <div class="template-select">
-        <!-- 模板指令配置设定 -->
-        <el-form>
-          <el-form-item>
-            <el-row>
-              <el-col :span="4">数传时间</el-col>
-              <el-col :span="8">
-                <el-date-picker
-                  class="el-date-picker-dark"
-                  popper-class="time-popover-date-picker-dark"
-                  v-model="setting.taskRow.startTime"
-                  size="small"
-                  type="datetime"
-                  placeholder="开始时间"
-                  value-format="YYYY-MM-DD HH:mm:ss"
-                />
-              </el-col>
-              <el-col :span="8" :offset="1">
-                <el-date-picker
-                  class="el-date-picker-dark"
-                  popper-class="time-popover-date-picker-dark"
-                  v-model="setting.taskRow.endTime"
-                  size="small"
-                  type="datetime"
-                  placeholder="结束时间"
-                  value-format="YYYY-MM-DD HH:mm:ss"
-                />
-              </el-col>
-            </el-row>
-          </el-form-item>
-
-          <el-form-item>
-            <el-row>
-              <el-col :span="4">任务模板</el-col>
-              <el-col :span="17">
-                <el-select
-                  class="el-select-dark"
-                  style="width: 100%"
-                  size="small"
-                  v-model="template.id"
-                  placeholder="请选择任务模板"
-                  @change="onTemplateChange"
-                >
-                  <el-option
-                    v-for="item in template.options"
-                    :key="item.id"
-                    :label="item.name"
-                    :value="item.id"
-                  />
-                </el-select>
-              </el-col>
-            </el-row>
-          </el-form-item>
-          <el-form-item>
-            <el-row>
-              <el-col :span="4">数传码速率(Mbps)</el-col>
-              <el-col :span="17">
-                <el-select
-                  class="el-select-dark"
-                  style="width: 100%"
-                  size="small"
-                  filterable
-                  allow-create
-                  default-first-option
-                  v-model="template.codeRate"
-                >
-                  <el-option
-                    v-for="item in codeRates"
-                    :key="item.id"
-                    :label="item.label"
-                    :value="item.id"
-                  />
-                </el-select>
-              </el-col>
-            </el-row>
-          </el-form-item>
-        </el-form>
+      <!-- 右侧：任务模板选择 -->
+      <div class="h-full flex-1 overflow-auto">
+        <el-row :gutter="10" class="mb-2">
+          <el-col :span="4">数传时间</el-col>
+          <el-col :span="9">
+            <el-date-picker
+              v-model="setting.taskRow.startTime"
+              size="small"
+              type="datetime"
+              placeholder="开始时间"
+              value-format="YYYY-MM-DD HH:mm:ss"
+            />
+          </el-col>
+          <el-col :span="9" :offset="2">
+            <el-date-picker
+              v-model="setting.taskRow.endTime"
+              size="small"
+              type="datetime"
+              placeholder="结束时间"
+              value-format="YYYY-MM-DD HH:mm:ss"
+            />
+          </el-col>
+        </el-row>
+        <el-row :gutter="10" class="mb-2">
+          <el-col :span="4">任务模板</el-col>
+          <el-col :span="17">
+            <el-select
+              style="width: 100%"
+              size="small"
+              v-model="template.id"
+              placeholder="请选择任务模板"
+              @change="onTemplateChange"
+            >
+              <el-option
+                v-for="item in template.options"
+                :key="item.id"
+                :label="item.name"
+                :value="item.id"
+              />
+            </el-select>
+          </el-col>
+        </el-row>
+        <el-row :gutter="10" class="mb-2">
+          <el-col :span="4">数传码速率(Mbps)</el-col>
+          <el-col :span="17">
+            <el-select
+              style="width: 100%"
+              size="small"
+              filterable
+              allow-create
+              default-first-option
+              v-model="template.codeRate"
+            >
+              <el-option
+                v-for="item in codeRates"
+                :key="item.id"
+                :label="item.label"
+                :value="item.id"
+              />
+            </el-select>
+          </el-col>
+        </el-row>
 
         <!-- 模板指令详情设定 -->
         <TemplateDisplay
@@ -155,14 +143,15 @@
     </div>
 
     <template #footer>
-      <el-button type="info" @click="isVisible = false">取 消</el-button>
-      <el-button type="primary" @click="onConfirm">确 定</el-button>
+      <Button @click="isVisible = false">取 消</Button>
+      <Button type="primary" @click="onConfirm">确 定</Button>
     </template>
-  </el-dialog>
+  </Dialog>
 </template>
 
 <script setup lang="ts">
 import { useAppStore } from '@common/store'
+import { useElementSize } from '@vueuse/core'
 import dayjs from 'dayjs'
 import { cloneDeep } from 'lodash-es'
 
@@ -178,6 +167,8 @@ import {
 
 import { ElMessage } from 'element-plus'
 
+import { Button, Dialog } from '@monorepo/ui'
+
 import eventbus from '@/utils/eventbus'
 import { instructionTemplateApi, taskPlanApi } from '@/utils/generatedRequest'
 
@@ -187,6 +178,7 @@ const appStore = useAppStore()
 
 const isVisible = ref(false)
 const isLoading = ref(false)
+const dialogBodyRef = ref()
 const planTable = ref()
 const templateDisplay = ref()
 
@@ -215,9 +207,7 @@ const setting = reactive<any>({
 
 const satellite = computed(() => appStore.satellite)
 
-const getTableHeight = computed(() => {
-  return document.body.clientHeight * 0.8 - 130
-})
+const { height: dialogBodyHeight } = useElementSize(dialogBodyRef)
 
 /**
  * 显示数传任务设置
@@ -452,116 +442,19 @@ onBeforeUnmount(() => {
 })
 </script>
 
-<style rel="stylesheet/scss" lang="scss" scoped>
-:deep(.main-dialog) {
-  width: max(90%, 1500px) !important;
+<style lang="scss">
+.data-transmission-task-setting-dialog {
   margin-top: 10vh !important;
-  height: 80vh !important;
-  background: rgba($color: #1c1c1c, $alpha: 0.7);
-  backdrop-filter: blur(8px);
-  border-radius: 10px;
-  padding: 8px;
-  .el-dialog__header {
-    height: 37px;
-    padding: 0;
-    .title {
-      height: 21px;
-      line-height: 21px;
-      display: inline-block;
-      color: #fff;
-      padding: 8px 16px;
-      font-size: 14px;
-      border-radius: 8px 8px 0px 0px;
-      background: rgba($color: #262626, $alpha: 0.7);
-    }
-  }
+  width: 90vw;
+  min-width: 1800px;
   .el-dialog__body {
-    padding: 8px;
-    background: rgba($color: #262626, $alpha: 0.7);
-    .plan-select {
-      width: 50%;
-      height: 100%;
-      .plTableBox {
-        height: 70vh !important;
-        background: transparent !important;
-        .el-table {
-          height: 100%;
-          background: transparent !important;
-          .el-table__header-wrapper {
-            background: transparent !important;
-            border-bottom: 1px solid #203737;
-            tr,
-            th {
-              color: rgba($color: #ffffff, $alpha: 0.85);
-              background: transparent !important;
-            }
-          }
-          .el-table__body-wrapper {
-            tr,
-            th {
-              color: rgba($color: #ffffff, $alpha: 0.85);
-              background: transparent !important;
-            }
-            td {
-              border: none !important;
-            }
-          }
-        }
-      }
-    }
-  }
-  .el-loading-mask {
-    background-color: rgba($color: #fff, $alpha: 0.3) !important;
-    .circular .path {
-      stroke: #6dffe9;
-    }
-    .el-loading-text {
-      color: #6dffe9;
-    }
-  }
-  .dialog-body {
-    display: flex;
-    height: calc(80vh - 37px - 48px - 40px);
+    height: calc(80vh - 140px);
+    padding: 20px;
+    overflow: hidden;
   }
   .el-dialog__footer {
     padding: 8px;
     background: rgba($color: #262626, $alpha: 0.7);
-  }
-  .el-button {
-    padding: 8px 12px;
-    background: transparent !important;
-    border: none !important;
-  }
-  .el-button--info {
-    color: #909399;
-  }
-  .el-button--primary {
-    color: #6dffe9;
-    border: 1px solid #6dffe9;
-  }
-  .circle-button {
-    color: #fff;
-    padding: 2px 4px;
-    border: 1px solid #a9dfd8 !important;
-    background: rgba($color: #a9dfd8, $alpha: 0.12) !important;
-    &.active-button {
-      color: #1c1c1c;
-      background: #a9dfd8 !important;
-    }
-  }
-  .el-row .el-col {
-    color: #c7c5c5;
-  }
-
-  .template-select {
-    width: 45%;
-    height: 100%;
-    margin-left: 5%;
-    overflow: scroll;
-
-    .el-form-item {
-      margin-bottom: 4px !important;
-    }
   }
 
   .selected-telemetry-plan {

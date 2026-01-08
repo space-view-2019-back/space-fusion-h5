@@ -180,7 +180,7 @@ export const useAppStore = defineStore('app', () => {
 
   // 获取卫星星座信息
   // 获取信息
-  function getSatelliteGroup() {
+  function getSatelliteGroup(showDesc: boolean = false) {
     const route = useRoute()
     console.log(route, 'menuId, systemType')
     const { id: menuId, systemType } = route.meta
@@ -190,7 +190,7 @@ export const useAppStore = defineStore('app', () => {
       queryAuthedSatelliteGroup(menuId as string)
         .then((data: any) => {
           if (!data) {
-            getParamAssignInfo()
+            getParamAssignInfo(showDesc)
             reject()
             return
           }
@@ -209,13 +209,14 @@ export const useAppStore = defineStore('app', () => {
    */
   const satelliteParamList = shallowRef<ParamAssignInfo[]>([])
   const packageIdNameMaps = shallowRef<Record<string, string>>({})
-  const getParamAssignInfo = async () => {
+  const getParamAssignInfo = async (showDesc: boolean = false) => {
     const _satelliteParamList: ParamAssignInfo[] = []
     const _packageIdNameMaps: Record<string, string> = {}
     const processBatch = (res: any) => {
       const batchProcess = () => {
         res.info.forEach((i: any) => {
           i.c.forEach((obj: any) => {
+            obj.optionsStr = obj.k
             obj.k = i.v // 异步给每个对象添加自定义属性
             obj.p = i.l
             _packageIdNameMaps[obj.v] = obj.l
@@ -228,7 +229,11 @@ export const useAppStore = defineStore('app', () => {
 
     if (satellite.value?.id) {
       try {
-        const res = await getParamAssignInfoApi(satellite.value.id)
+        const res = await getParamAssignInfoApi(
+          satellite.value.id,
+          false,
+          showDesc
+        )
         if (res.status) {
           processBatch(res)
           packageIdNameMaps.value = _packageIdNameMaps
@@ -299,6 +304,7 @@ export const useAppStore = defineStore('app', () => {
     satelliteGroup,
     setSatelliteGroup,
     getSatelliteGroup,
+    getParamAssignInfo,
     satellite,
     setSatellite,
     constellation,

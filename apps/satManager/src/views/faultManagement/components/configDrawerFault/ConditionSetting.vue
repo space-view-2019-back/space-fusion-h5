@@ -82,7 +82,7 @@ const props = withDefaults(
 const FMStore = useFaultManagementStore()
 
 const data = ref<any>({})
-const times = ref<number>(1)
+const times = ref<number>(3)
 const categoryOptions = ref<any[]>([])
 const ruleTypeMaps = ref<any>({})
 

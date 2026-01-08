@@ -266,6 +266,13 @@ defineExpose({
   getCheckboxRecords: () => {
     return xTableRef.value?.getCheckboxRecords()
   },
+  setCheckboxRow: (rows: any[], checked: boolean) => {
+    if (xTableRef.value) {
+      rows.forEach((row) => {
+        xTableRef.value?.setCheckboxRow(row, checked)
+      })
+    }
+  },
 })
 </script>
 

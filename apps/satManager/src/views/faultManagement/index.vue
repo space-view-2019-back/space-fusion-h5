@@ -39,9 +39,13 @@ const route = useRoute()
 const menuList = ref<Resource[]>([])
 user.getUserListAndMap()
 
-onMounted(() => {
-  app.getSatelliteGroup()
+onMounted(async () => {
   app.setConstellationPageHeaderVisible(true)
+
+  await app.getSatelliteGroup(true)
+  setTimeout(() => {
+    app.getParamAssignInfo(true)
+  }, 1000)
 })
 onBeforeUnmount(() => {
   app.setConstellationPageHeaderVisible(false)

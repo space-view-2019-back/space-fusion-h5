@@ -163,6 +163,9 @@ async function getAssignList() {
         if (target[0]) {
           await handleSelectSystem(target[0])
         }
+      } else if (apps.value.length === 1) {
+        await sleep(500)
+        await handleSelectSystem(apps.value[0])
       }
     } catch (error) {
       alert('error: ' + JSON.stringify(error))
