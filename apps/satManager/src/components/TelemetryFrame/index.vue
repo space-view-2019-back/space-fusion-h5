@@ -1,8 +1,9 @@
 <template>
   <div
-    class="chart telemetry-frame h-[268px] rounded-[4px] border border-(--border-dark) p-[10px] pb-0"
+    class="chart telemetry-frame rounded-[4px] border border-(--border-dark) p-[10px] pb-0"
     id="telemetry-frame"
     ref="telemetryFrameRef"
+    :class="[showChartPanel ? 'h-[268px]' : 'h-[118px]']"
   >
     <div class="telemetry-frame-info mb-[4px] flex justify-between">
       <div class="flex-1">
@@ -49,6 +50,20 @@
         >
           {{ timeDesc || '未过境' }}
         </Tag>
+
+        <!-- 展开收起按钮 -->
+        <button
+          v-if="showCollapseBtn"
+          @click="toggleChartPanel"
+          class="collapse-btn ml-[10px] rounded border px-2 py-1 text-[10px]"
+          :title="showChartPanel ? '折叠图表' : '展开图表'"
+        >
+          <svg-icon
+            icon-class="expand"
+            size="12px"
+            :color="themeColors.iconColor"
+          />
+        </button>
       </div>
     </div>
 
@@ -76,8 +91,12 @@
       </Progress>
     </div>
 
-    <!-- 图表面板 -->
-    <div class="chart-panel relative" style="height: calc(100% - 90px)">
+    <!-- 图表面板 - 可折叠 -->
+    <div
+      v-show="showChartPanel"
+      class="chart-panel relative"
+      :style="{ height: showChartPanel ? 'calc(100% - 90px)' : '0px' }"
+    >
       <div id="chart" class="chart-container"></div>
       <div
         @click="downloadChart(data)"
@@ -109,6 +128,7 @@ import { computed, onMounted, ref } from 'vue'
 import { SvgIcon } from '@monorepo/svgIcon'
 import { Cascader, Progress, Tag } from '@monorepo/ui'
 
+import { useChartPanelControl } from './hooks/useChartPanelControl'
 import { useTelemetryChart } from './hooks/useTelemetryChart'
 import { useTelemetryInteraction } from './hooks/useTelemetryInteraction'
 import { useTelemetryStatus } from './hooks/useTelemetryStatus'
@@ -149,6 +169,10 @@ type PropsType = {
   tableWidth?: number
   // 容器宽度（用于响应式）
   containerWidth?: number
+  // 默认图表面板显示状态
+  defaultShowChartPanel?: boolean
+  // 是否展示展开收起按钮
+  showCollapseBtn?: boolean
 }
 
 const props = withDefaults(defineProps<PropsType>(), {
@@ -158,6 +182,8 @@ const props = withDefaults(defineProps<PropsType>(), {
   stationOptions: () => [],
   stationId: '',
   stationInfo: '',
+  defaultShowChartPanel: false,
+  showCollapseBtn: false,
 })
 
 const emit = defineEmits<{
@@ -187,18 +213,24 @@ const themeColors = computed(() => {
   }
 })
 
-// Hooks
-const { updateChart, downloadChart, setDataHeight } = useTelemetryChart(
-  props,
-  themeColors,
-  telemetryFrameRef
-)
+// 遥测图表 Hooks
+const { updateChart, downloadChart, setDataHeight, initChart, chart } =
+  useTelemetryChart(props, themeColors, telemetryFrameRef)
 
+// 遥测状态 Hooks
 const { percentageColors, getPercentage, timeDesc } = useTelemetryStatus(
   props,
   app
 )
 
+// 图表面板控制 Hooks
+const { showChartPanel, toggleChartPanel } = useChartPanelControl(
+  initChart,
+  chart,
+  props.defaultShowChartPanel || false
+)
+
+// 遥测交互 Hooks
 const {
   isPlanSelectDialogVisible,
   showPlanSelectDialog,
@@ -233,6 +265,21 @@ onMounted(() => {
 
     .status {
       min-width: 70px;
+    }
+  }
+
+  // 折叠按钮样式
+  .collapse-btn {
+    background-color: var(--fill-base);
+    border-color: var(--form-border);
+    color: v-bind('themeColors.textColor');
+    transition: all 0.3s ease;
+    cursor: pointer;
+
+    &:hover {
+      background-color: var(--PrimaryColor);
+      border-color: var(--border-dark);
+      color: #ced0d7;
     }
   }
 

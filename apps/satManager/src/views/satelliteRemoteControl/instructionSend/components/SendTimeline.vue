@@ -602,6 +602,8 @@ watch([() => currentPlan.value?.id], () => {
 const onWSMessage = (_data: any) => {
   let data = _data
 
+  console.log(data, ' onWSMessage  data')
+
   if (!data) {
     queueStatus.value = enums.queueStatus.NOT_START.value
     queueStatusDesc.value = ''
@@ -621,6 +623,11 @@ const onWSMessage = (_data: any) => {
 onWSMessage({})
 
 const onSendStart = async () => {
+  if (!currentPlan.value?.id) {
+    ElMessage.error('无过境圈次！')
+    return
+  }
+
   const resumePromise =
     await instructionQueueApi.instructionQueueControllerResumeInsSending({
       telemetryPlanId: currentPlan.value.id,
@@ -635,6 +642,11 @@ const onSendStart = async () => {
 }
 
 const onSendPause = async () => {
+  if (!currentPlan.value?.id) {
+    ElMessage.error('无过境圈次！')
+    return
+  }
+
   // 暂停圈次
   const suspendPromise =
     await instructionQueueApi.instructionQueueControllerSuspendInsSending({
@@ -650,8 +662,6 @@ const onSendPause = async () => {
 }
 
 const onRemoveIns = async (insId: number) => {
-  console.log(insId, 'insId')
-
   // 暂停圈次
   const suspendPromise =
     await instructionQueueApi.instructionQueueControllerSuspendInsSending({
@@ -718,6 +728,10 @@ const onMouseLeave = () => {
 const startAutoFocusOnCurrentIns = async () => {
   while (true) {
     if (isExit.value) {
+      break
+    }
+
+    if (queueStatusDesc.value.includes('遥测接收-终止')) {
       break
     }
 

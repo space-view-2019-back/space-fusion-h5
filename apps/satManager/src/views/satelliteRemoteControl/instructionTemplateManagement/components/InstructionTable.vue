@@ -53,7 +53,7 @@ const columns = [
   },
   { prop: 'updateTime', label: '修改时间' },
   {
-    label: '开放',
+    label: '开放Api',
     slot: 'instructionChangeStatus',
     width: 100,
   },

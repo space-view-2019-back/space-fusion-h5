@@ -562,14 +562,12 @@ defineExpose({
 :deep(.el-dialog__header) {
   margin: 0;
   .el-dialog__title {
-    color: var(--text-white);
     font-size: 18px;
     font-weight: 600;
   }
 
   .el-dialog__headerbtn {
     .el-dialog__close {
-      color: var(--text-white);
       font-size: 20px;
       opacity: 1;
       transition: opacity 0.3s ease;
@@ -699,7 +697,6 @@ defineExpose({
 
         .label {
           font-size: 13px;
-          color: var(--text-placeholder);
           font-weight: 500;
           white-space: nowrap;
         }

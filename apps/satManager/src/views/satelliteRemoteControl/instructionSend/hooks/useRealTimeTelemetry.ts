@@ -73,7 +73,6 @@ export const useRealTimeWebSocket = () => {
 
   // 数据接收
   const onWSMessage = (data: any) => {
-   
     if (!data || !data.timeList) {
       realTimeData.value = {
         timeList: [],
@@ -87,6 +86,18 @@ export const useRealTimeWebSocket = () => {
     realTimeData.value = data
     Bus.$emit('onRealTimeWSMessage', data)
   }
+
+  watch(
+    () => appStore.satellite?.id,
+    () => {
+      realTimeData.value = {
+        timeList: [],
+        rightList: [],
+        emptyList: [],
+        tags: [],
+      }
+    }
+  )
 
   let timer: any = 0
   watch([() => appStore.satellite?.id, () => ISStore.currentPlan?.id], () => {

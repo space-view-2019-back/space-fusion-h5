@@ -7,8 +7,18 @@
         @resizeend="onResizeEnd"
       >
         <SplitterPanel id="telemetry-parameter-content" :size="tableSize">
-          <div>
-            <TelemetryFrame ref="splitterPanelRef" :tableWidth="panelWidth" />
+          <div class="h-full">
+            <!-- <TelemetryFrame ref="splitterPanelRef" :tableWidth="panelWidth" /> -->
+            <!-- 实时遥测帧柱状图 -->
+            <TelemetryFrame
+              ref="splitterPanelRef"
+              :data="telemetryFrameData"
+              :systemTime="app.systemTime"
+              :isPlanSelect="false"
+              :isStationSelect="false"
+              :defaultShowChartPanel="true"
+              :showCollapseBtn="true"
+            />
 
             <TelemetryParameter
               class="mt-[8px] rounded-[12px] border border-(--border-dark)"
@@ -37,14 +47,27 @@
 
     <!-- 设置收藏分组弹窗 -->
     <SetCurveGroupDialog />
+
+    <WebSocket
+      ref="webSocket"
+      :pageName="'[实时遥测]'"
+      url="socket/sat-info"
+      @reconnect="onRealTimeReconnectSocket"
+      @on-w-s-message="onRealTimeWSMessage"
+      @on-ws-open="onRealTimeReconnectSocket"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
+// import TelemetryFrame from './components/TelemetryFrame.vue'
+import TelemetryFrame from '@satManager/components/TelemetryFrame/index.vue'
 import { useElementSize } from '@vueuse/core'
 import { Splitter, SplitterPanel } from 'primevue'
 
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+
+import { WebSocket } from '@monorepo/ui'
 
 import { useAppStore, useRealTimeTelemetryStore } from '@/store'
 
@@ -53,10 +76,10 @@ import CollectDialog from './components/CollectDialog.vue'
 import PackageList from './components/PackageList.vue'
 // import ConstellationParam from './components/ConstellationParam.vue'
 import SetCurveGroupDialog from './components/SetCurveGroupDialog.vue'
-import TelemetryFrame from './components/TelemetryFrame.vue'
 import TelemetryParameter from './components/TelemetryParameter.vue'
 import { useQueryAuthedParamGroup } from './hooks/index'
 import { useSplitter } from './hooks/splitter'
+import { useTelemetryFrameWebsocket } from './hooks/TelemetryFrame'
 
 const app = useAppStore()
 
@@ -76,17 +99,30 @@ const splitterPanelRef = ref(null)
 const { height: panelHeight, width: panelWidth } =
   useElementSize(splitterPanelRef)
 const tableHeight = computed(() => {
-  return app.containerSize.height - panelHeight.value - 50
+  return app.containerSize.height - panelHeight.value - 30
 })
 
 const isShowCurveGroup = computed(() => {
   return app.containerSize.width > panelWidth.value + 40
 })
 
-// 获取收藏参数
-useQueryAuthedParamGroup()
+const {
+  onWSMessage: onRealTimeWSMessage,
+  reconnectSocket: onRealTimeReconnectSocket,
+  socketData: realTimeData,
+  webSocket,
+} = useTelemetryFrameWebsocket()
 
 const RTTStore = useRealTimeTelemetryStore()
+const telemetryFrameData = computed(() => {
+  return {
+    chartData: realTimeData.value,
+    telemetryPlan: RTTStore.lastTelemetryPlan,
+  }
+})
+
+// 获取收藏参数
+useQueryAuthedParamGroup()
 
 onMounted(() => {
   app.setConstellationPageHeaderVisible(true)
@@ -101,6 +137,10 @@ onBeforeUnmount(() => {
   height: 100%;
   background-color: var(--bg-page) !important;
   border: none !important;
+
+  :deep(.p-splitterpanel) {
+    height: 100%;
+  }
 
   :deep(.p-splitter-gutter) {
     width: 8px !important;

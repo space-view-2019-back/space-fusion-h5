@@ -254,10 +254,10 @@
 
     <!-- 表格底部操作栏 -->
     <div class="sub-table-footer" v-if="isShowAddBtn">
-      <button @click="addRow" class="add-row-btn">
+      <div  class="add-row-btn">
         <svg-icon icon-class="plus" size="14px" />
         添加行
-      </button>
+      </div>
     </div>
 
     <!-- 行编辑对话框（移动端） -->
@@ -597,52 +597,69 @@ watch(
   { deep: true }
 )
 
+const initTableData = () => {
+  generateBaseData()
+
+  if (!props.subDataList) {
+    return
+  }
+
+  const tableName = getTableName()
+  const defaultData = [cloneDeep(baseData.value) || {}]
+
+  // 创建模式：直接使用数据
+  if (props.showType == 'create') {
+    tableData.value =
+      props.subDataList[props.config.tableConfig.tableName] || defaultData
+    return
+  }
+
+  // 新增模式：清空模板字段
+  if (props.showType == 'add') {
+    const data = props.subDataList[tableName] || defaultData
+
+    if (Array.isArray(data)) {
+      tableData.value = data.map((item) => {
+        const newObj: { [key: string]: any } = {}
+        Object.keys(item).forEach((key) => {
+          // 如果是模板字段，清空值
+          if (key != 'templateMap' && parseBlankTemplate(item[key]).isValid) {
+            newObj[key] = ''
+          } else {
+            newObj[key] = item[key]
+          }
+        })
+        return newObj
+      })
+    }
+    return
+  }
+
+  // 编辑模式：直接回显数据
+  if (props.showType == 'edit') {
+    tableData.value = props.subDataList[tableName] || defaultData
+    console.log(props.subDataList, 'props.subDataList')
+  }
+}
+
+watch(
+  [() => props.config?.tableName],
+  (newVal, oldVal) => {
+    if (newVal[0] != oldVal[0]) {
+      initTableData()
+    }
+  },
+  {
+    deep: true,
+    immediate: true,
+  }
+)
+
 // 监听配置和数据变化，更新表格数据
 watch(
-  [() => props.config, () => props.subDataList, () => props.visible],
+  [() => () => props.subDataList, () => props.visible],
   () => {
-    generateBaseData()
-
-    if (!props.subDataList) {
-      return
-    }
-
-    const tableName = getTableName()
-    const defaultData = [cloneDeep(baseData.value) || {}]
-
-    // 创建模式：直接使用数据
-    if (props.showType == 'create') {
-      tableData.value =
-        props.subDataList[props.config.tableConfig.tableName] || defaultData
-      return
-    }
-
-    // 新增模式：清空模板字段
-    if (props.showType == 'add') {
-      const data = props.subDataList[tableName] || defaultData
-
-      if (Array.isArray(data)) {
-        tableData.value = data.map((item) => {
-          const newObj: { [key: string]: any } = {}
-          Object.keys(item).forEach((key) => {
-            // 如果是模板字段，清空值
-            if (key != 'templateMap' && parseBlankTemplate(item[key]).isValid) {
-              newObj[key] = ''
-            } else {
-              newObj[key] = item[key]
-            }
-          })
-          return newObj
-        })
-      }
-      return
-    }
-
-    // 编辑模式：直接回显数据
-    if (props.showType == 'edit') {
-      tableData.value = props.subDataList[tableName] || defaultData
-      console.log(props.subDataList, 'props.subDataList')
-    }
+    initTableData()
   },
   {
     deep: true,
@@ -1770,6 +1787,7 @@ defineExpose({
       cursor: pointer;
       transition: all 0.2s ease;
       font-size: 14px;
+      user-select: none;
 
       &:hover {
         border-color: var(--primary-color);

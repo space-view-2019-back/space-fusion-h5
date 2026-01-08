@@ -51,10 +51,10 @@ export function useDataManagement() {
   const getHandleConfigs = async () => {
     if (!satelliteId.value) return
     try {
-      // const res = await TaskDataModel.getHandleConfig(satelliteId.value)
-      // if (res.status && res.info) {
-      //   handleConfigs.value = JSON.parse(res.info)
-      // }
+      const res = await TaskDataModel.getHandleConfig(satelliteId.value)
+      if (res.status && res.info) {
+        handleConfigs.value = JSON.parse(res.info)
+      }
     } catch (error) {
       console.error(error)
     }

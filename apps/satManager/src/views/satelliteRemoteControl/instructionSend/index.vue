@@ -1,11 +1,11 @@
 <template>
-  <div class="flex h-full flex-col gap-[8px]">
+  <div class="flex h-full flex-initial flex-col gap-[8px]">
     <!-- 遥测内容container -->
     <div class="flex h-[35%] w-full gap-[8px]">
       <!--  实时遥测  -->
       <RealTimeData class="w-1/2" />
 
-      <div class="flex h-full w-[calc(50%-3px)] flex-col">
+      <div class="flex h-full w-[calc(50%-8px)] flex-col">
         <!-- 实时遥测帧柱状图 -->
         <TelemetryFrame
           class="h-full w-full"
@@ -13,6 +13,7 @@
           :systemTime="app.systemTime"
           :isPlanSelect="true"
           :isStationSelect="true"
+          :defaultShowChartPanel="true"
           :stationInfo="stationInfo"
           :stationOptions="stationOptions"
           @plan-selected="handlePlanSelected"

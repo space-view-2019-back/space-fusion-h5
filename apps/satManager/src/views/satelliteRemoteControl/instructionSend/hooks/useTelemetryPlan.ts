@@ -67,7 +67,7 @@ export const useTelemetryPlan = () => {
           timer = null
         }
       } else {
-        ElMessage.warning('当前卫星无上一圈或正过境圈次！')
+        ElMessage.warning('当前卫星近期无过境圈次！')
         instructionSendStore.setCurrentPlan(null)
       }
     } catch (error) {

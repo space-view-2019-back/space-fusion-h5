@@ -301,13 +301,15 @@ const columns = computed(() => {
       headerCellRenderer: () => {
         // 获取当前时间，格式化为 YYYY-MM-DD HH:mm:ss
 
-        console.log(item, 'checkedSatelliteList item')
-        console.log(tableData.value, 'checkedSatelliteList item')
+        console.log(MSGMap.value, 'MSGMap.value')
+        console.log(satelliteToPackId.value, 'satelliteToPackId.value')
+        console.log(item.id, 'item.id')
+        console.log(item.cnName, 'item.cnName')
 
         let time = '-'
         try {
           if (MSGMap.value[satelliteToPackId.value[item.id]]) {
-            time = MSGMap.value[satelliteToPackId.value[item.id]].satelliteTime
+            time = MSGMap.value[satelliteToPackId.value[item.id]].obj.satelliteTime
           }
         } catch (error) {
           console.log(error)
@@ -326,7 +328,16 @@ const columns = computed(() => {
 
       cellRenderer: ({ rowData }: { rowData: any }) => {
         const key = rowData.paramIdMap[item.id]
-        const data = dataMap.value[key]
+        let data: any = ''
+
+        try {
+          if (MSGMap.value[satelliteToPackId.value[item.id]]) {
+            data = MSGMap.value[satelliteToPackId.value[item.id]].dataMap[key]
+          }
+        } catch (error) {
+          console.log(error)
+        }
+
         let value = '-'
         if (data) {
           if (data.rawValue) {
@@ -411,15 +422,31 @@ const scrollChange = (data: any) => {
 // const satelliteTime = ref('')
 // const insertTime = ref('')
 // const packageId = ref('')
-const MSGMap = ref<{ [key: string]: onWSAitMessageOBJ }>({})
+const MSGMap = ref<{
+  [key: string]: {
+    obj: onWSAitMessageOBJ
+    dataMap: {
+      [key: string]: { paramValue: string | number; rawValue: string | number }
+    }
+  }
+}>({})
 
 const changeData = (data: onWSAitMessageOBJ) => {
-  MSGMap.value[data.packageId] = data
+  MSGMap.value[data.packageId] = {
+    obj: data,
+    dataMap: {},
+  }
   data.paramDataList.forEach((item) => {
-    dataMap.value[item.paramId] = {
+
+    MSGMap.value[data.packageId].dataMap[item.paramId] = {
       paramValue: item.paramValue,
       rawValue: item.rawValue,
     }
+
+    // dataMap.value[item.paramId] = {
+    //   paramValue: item.paramValue,
+    //   rawValue: item.rawValue,
+    // }
   })
 }
 
@@ -435,7 +462,6 @@ Bus.$on('onWSMessage', (data: onWSAitMessageOBJ) => {
 
 Bus.$on('changeTelemetryType', () => {
   MSGMap.value = {}
-  dataMap.value = {}
   console.log('----------changeTelemetryType----------')
 })
 </script>

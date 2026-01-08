@@ -318,6 +318,11 @@ const insertInsList = async (stationId: number) => {
     return
   }
 
+  if (!currentPlan.value?.id) {
+    ElMessage.error('近期无过境圈次！')
+    return
+  }
+
   const suspendPromise =
     await instructionQueueApi.instructionQueueControllerSuspendInsSending({
       telemetryPlanId: String(currentPlan.value.id),
@@ -345,6 +350,11 @@ const insertInsList = async (stationId: number) => {
       })
     }
   })
+
+  if (!currentPlan.value?.id) {
+    ElMessage.error('近期无过境圈次！')
+    return
+  }
 
   const promise =
     await instructionQueueApi.instructionQueueControllerInsertQueueInstruction({

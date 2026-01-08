@@ -400,6 +400,13 @@ watch(
   },
   { deep: true, immediate: true }
 )
+
+watch(
+  () => app.satelliteMultiSelect,
+  () => {
+    setDefaultConstellation()
+  }
+)
 </script>
 
 <style scoped lang="scss">

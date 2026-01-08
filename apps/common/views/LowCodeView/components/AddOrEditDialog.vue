@@ -19,7 +19,7 @@
             {{ lowCodeStore.formDetail?.formName }}
           </div>
 
-          <div class="export-btn-group">
+          <div class="export-btn-group" v-if="formList?.length">
             <Tag
               plain
               @click="importVisible = true"

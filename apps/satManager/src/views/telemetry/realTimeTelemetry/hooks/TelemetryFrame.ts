@@ -1,3 +1,7 @@
+import {
+  getLastTelemetryPlanApi,
+  LastTelemetryPlan,
+} from '@common/api/sat-basic/constellation'
 import dayjs from 'dayjs'
 
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
@@ -104,6 +108,7 @@ export const useTelemetryFrameWebsocket = () => {
   watch([() => app.satellite?.id], () => {
     sendId.value = ''
     sendSatelliteId.value = ''
+    getLastTelemetryPlan()
   })
 
   function addTwoSeconds(timeArray: string[], second: number) {
@@ -131,6 +136,16 @@ export const useTelemetryFrameWebsocket = () => {
     webSocket.value?.sendMessage(connectKey)
   }
 
+  watch(
+    [() => RTTStore.lastTelemetryPlan],
+    () => {
+      reconnectSocket()
+    },
+    {
+      deep: true,
+    }
+  )
+
   // 数据接收
   const socketData = ref<WebSocketData>()
   const onWSMessage = (data: WebSocketData) => {
@@ -146,7 +161,21 @@ export const useTelemetryFrameWebsocket = () => {
     socketData.value = data
   }
 
+  /**
+   * 获取当前卫星圈次信息
+   */
+  const getLastTelemetryPlan = async () => {
+    if (!app.satellite?.id) {
+      return
+    }
+    const res = await getLastTelemetryPlanApi(app.satellite?.id)
+    if (res.status) {
+      RTTStore.setLastTelemetryPlan(res.info)
+    }
+  }
+
   onMounted(() => {
+    getLastTelemetryPlan()
     reconnectSocket()
   })
 

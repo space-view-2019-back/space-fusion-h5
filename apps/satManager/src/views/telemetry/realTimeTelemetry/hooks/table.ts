@@ -98,6 +98,9 @@ export const useTableSocket = () => {
       return
     }
 
+    console.log(data, ' --- dat  ')
+    console.log(RTTStore.packType, 'RTTStore.packType')
+
     switch (RTTStore.packType) {
       case 'user':
         if (!data) {
