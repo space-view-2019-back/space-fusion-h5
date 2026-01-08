@@ -209,6 +209,7 @@ const gridOptions = computed(() => {
       useKey: true,
       keyField: 'rankNo',
       isHover: true,
+      height: 40,
     },
     columnConfig: {
       resizable: true,
@@ -327,7 +328,7 @@ watch(
 .statistics-table {
   background-color: var(--fill-dark);
   :deep(.vxe-cell) {
-    height: auto !important;
+    // height: auto !important;
   }
 
   :deep(.vxe-table--render-wrapper) {
@@ -352,21 +353,7 @@ watch(
   }
 
   // 表格滚动条样式
-  :deep(.vxe-table--body-wrapper) {
-    &::-webkit-scrollbar {
-      width: 8px !important;
-      height: 8px !important;
-    }
 
-    &::-webkit-scrollbar-thumb {
-      background: var(--text-placeholder) !important;
-      border-radius: 4px;
-    }
-
-    &::-webkit-scrollbar-track {
-      background: var(--fill-light) !important;
-    }
-  }
 }
 
 :deep(.btns) {

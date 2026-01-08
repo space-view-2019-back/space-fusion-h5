@@ -38,13 +38,13 @@
         :height="height - 40"
         :scroll-y="{ enabled: true, gt: 100 }"
         align="center"
-        :row-config="{ isHover: true }"
+        :row-config="{ isHover: true, height: 40 }"
         show-overflow
         :loading="loading"
         border="none"
       >
         <vxe-column type="seq" width="80" title="序号" />
-        <vxe-column field="name" title="模板名称" />
+        <vxe-column field="name" title="模板名称" min-width="180" resizable />
         <vxe-column field="createUserId" title="指标计分方式" width="300">
           <template #default="{ row }">
             <div>
@@ -142,6 +142,10 @@
 <script setup lang="ts">
 import { CloseBold, Plus, Search, Setting } from '@element-plus/icons-vue'
 import { View } from '@element-plus/icons-vue'
+import { updateExamQuestionBankStatusApi } from '@oa/api/exam'
+import { deleteTemplateApi, listIndicatorTemplatePageApi } from '@oa/api/kpiInd'
+import { useExamStore, useUserStore } from '@oa/store'
+import eventbus from '@oa/utils/eventbus'
 import { useElementSize } from '@vueuse/core'
 import PinyinMatch from 'pinyin-match'
 
@@ -162,11 +166,6 @@ import {
   Switch,
   Tag,
 } from '@monorepo/ui'
-
-import { updateExamQuestionBankStatusApi } from '@oa/api/exam'
-import { deleteTemplateApi, listIndicatorTemplatePageApi } from '@oa/api/kpiInd'
-import { useExamStore, useUserStore } from '@oa/store'
-import eventbus from '@oa/utils/eventbus'
 
 import { scoringMethodEnum } from '../hooks/enum'
 import PerformanceMouldDialog from './PerformanceMouldDialog.vue'
@@ -273,7 +272,7 @@ onBeforeUnmount(() => {
 .question-bank-container-table {
   background-color: var(--fill-dark);
   :deep(.vxe-cell) {
-    height: auto !important;
+    // height: auto !important;
   }
 }
 
