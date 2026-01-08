@@ -128,11 +128,16 @@ export const useTelemetryFrameWebsocket = () => {
     if (!RTTStore.lastTelemetryPlan?.id) {
       return
     }
+
     const connectKey = {
       type: MessageType.realTimeTelemetryFrame,
       params: RTTStore.lastTelemetryPlan.id,
     }
-    console.log('连接数据推送 T : ', connectKey)
+    if (!webSocket.value) {
+      return setTimeout(() => {
+        reconnectSocket()
+      }, 10)
+    }
     webSocket.value?.sendMessage(connectKey)
   }
 
@@ -143,6 +148,7 @@ export const useTelemetryFrameWebsocket = () => {
     },
     {
       deep: true,
+      immediate: true,
     }
   )
 
