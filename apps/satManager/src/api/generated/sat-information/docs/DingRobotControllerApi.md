@@ -8,6 +8,7 @@ All URIs are relative to *http://10.67.206.150:32101/sat-information*
 |[**dingRobotControllerMsgTypeList**](#dingrobotcontrollermsgtypelist) | **GET** /dingRobot/msgTypeList | 获取机器人消息类型列表|
 |[**dingRobotControllerRemove**](#dingrobotcontrollerremove) | **POST** /dingRobot/remove | 删除钉钉机器人|
 |[**dingRobotControllerSave**](#dingrobotcontrollersave) | **POST** /dingRobot/save | 保存钉钉机器人配置|
+|[**dingRobotControllerTest**](#dingrobotcontrollertest) | **POST** /dingRobot/test | 机器人测试|
 
 # **dingRobotControllerList**
 > CommonResponseListDingBootVo dingRobotControllerList(queryDingBootDTO)
@@ -198,6 +199,57 @@ No authorization required
 ### HTTP request headers
 
  - **Content-Type**: application/json
+ - **Accept**: */*
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+|**200** | OK |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **dingRobotControllerTest**
+> CommonResponseObject dingRobotControllerTest()
+
+测试机器人配置是否正常
+
+### Example
+
+```typescript
+import {
+    DingRobotControllerApi,
+    Configuration
+} from './api';
+
+const configuration = new Configuration();
+const apiInstance = new DingRobotControllerApi(configuration);
+
+let dataId: string; // (default to undefined)
+
+const { status, data } = await apiInstance.dingRobotControllerTest(
+    dataId
+);
+```
+
+### Parameters
+
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **dataId** | [**string**] |  | defaults to undefined|
+
+
+### Return type
+
+**CommonResponseObject**
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
  - **Accept**: */*
 
 
