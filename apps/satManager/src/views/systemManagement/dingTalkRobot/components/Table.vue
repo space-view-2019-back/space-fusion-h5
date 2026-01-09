@@ -77,8 +77,16 @@
         </template>
       </vxe-column>
 
-      <vxe-column title="操作" width="120" field="action" fixed="right">
+      <vxe-column title="操作" width="180" field="action" fixed="right">
         <template #default="{ row }">
+          <Button
+            link
+            type="warning"
+            :loading="row.loading"
+            @click.stop="testDingRobot(row)"
+          >
+            测试
+          </Button>
           <Button link type="primary" @click.stop="emit('edit', row)">
             编辑
           </Button>
@@ -97,9 +105,12 @@ import { VxeTableInstance } from 'vxe-pc-ui/types/components/table'
 
 import { ref } from 'vue'
 
+import { ElMessage } from 'element-plus'
+
 import { Button, Tag } from '@monorepo/ui'
 
 import type { DingBootVo } from '@/api/generated/sat-information'
+import { dingRobotApi } from '@/utils/generatedRequest'
 
 const props = defineProps<{
   tableData: DingBootVo[]
@@ -144,6 +155,20 @@ const handleSelectionChange = () => {
 
 const handleDelete = (row: DingBootVo) => {
   emit('delete', row)
+}
+
+const testDingRobot = async (row: any) => {
+  row.loading = true
+  try {
+    const response = await dingRobotApi.dingRobotControllerTest(row.id!)
+    if (response.data.status) {
+      ElMessage.success('测试成功')
+    } else {
+      ElMessage.error('测试失败')
+    }
+  } finally {
+    row.loading = false
+  }
 }
 
 defineExpose({
