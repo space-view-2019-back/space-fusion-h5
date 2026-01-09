@@ -746,8 +746,6 @@ defineExpose({
 </script>
 
 <style lang="scss" scoped>
-@import 'vue-cesium/dist/index.css';
-
 .target-analysis-table {
   .vxe-table {
     :deep(.el-input__inner) {

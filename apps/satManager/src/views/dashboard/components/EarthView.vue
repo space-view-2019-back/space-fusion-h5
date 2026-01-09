@@ -4,16 +4,16 @@
     :class="{ 'viewer-container-full': !isShowKeyInformations }"
   >
     <!-- TODO: 需要实现 Cesium 地球视图 -->
-    <!-- <vc-viewer ref="vcViewer" v-bind="viewerOptions" @ready="ready">
-      <vc-datasource-czml
+    <vc-viewer ref="vcViewer" v-bind="viewerOptions" @ready="ready">
+      <!-- <vc-datasource-czml
         :czml="czml"
         @click="clickCzml"
         @ready="readyCzml"
         @clickout="clickCzmlOut"
         :show="true"
         v-if="czml"
-      ></vc-datasource-czml>
-    </vc-viewer> -->
+      ></vc-datasource-czml> -->
+    </vc-viewer>
     <div class="placeholder">地球视图 - 待完善</div>
     <!-- TODO: 需要迁移以下组件 -->
     <!-- 动画 -->
@@ -40,6 +40,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import { shallowRef } from 'vue'
 
 import { useMonitorCenterStore } from '@/store/modules/monitorCenter'
 import eventbus from '@/utils/eventbus'
@@ -49,17 +50,35 @@ const monitorCenterStore = useMonitorCenterStore()
 const isShowKeyInformations = computed(
   () => monitorCenterStore.isShowKeyInformations
 )
+const viewer = shallowRef<any>(null)
 
-// TODO: 需要实现以下功能
-// - Cesium 地球视图初始化
-// - 加载 CZML 数据 (使用 cesiumApi.cesiumControllerGetCzmlByCondition 或 tleApi)
-// - 添加地面站标记
-// - 卫星覆盖范围显示
-// - 动画控制
-// - 场景模式切换
+const viewerOptions = {
+  animation: false,
+  baseLayerPicker: false,
+  infoBox: false,
+  shouldAnimate: false,
+  scene3DOnly: false,
+  sceneModePicker: false,
+  logo: false,
+  homeButton: false,
+  timeline: false,
+  selectionIndicator: false,
+}
+
+const ready = (cesiumInstance: any) => {
+  const { Cesium: cesium, viewer: v } = cesiumInstance
+  viewer.value = v
+
+  // 关闭HDR
+  v.scene.highDynamicRange = false
+  v.scene.globe.enableLighting = true
+  v.scene.globe.depthTestAgainstTerrain = true
+}
 </script>
 
 <style lang="scss" scoped>
+@import 'vue-cesium/dist/index.css';
+
 .viewer-container {
   height: 100vh;
   width: 100%;

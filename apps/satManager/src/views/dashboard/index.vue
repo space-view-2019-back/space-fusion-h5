@@ -2,7 +2,6 @@
   <div
     id="big-screen"
     v-loading="loading"
-    element-loading-spinner="el-icon-loading"
     element-loading-background="rgba(0, 0, 0, 0.5)"
   >
     <Nav />
@@ -25,31 +24,14 @@ import Nav from './components/Nav.vue'
 import Right from './components/Right.vue'
 import TransitInformation from './components/transitInformation/index.vue'
 
-// TODO: 需要实现 getUserSubscribeList 方法
-// import SubscribeModel from '@/api/sat-basic/SubscribeModel'
-
 const monitorCenterStore = useMonitorCenterStore()
 const showTransitInformation = computed(
   () => monitorCenterStore.showTransitInformation
 )
 
 const loading = ref(true)
-const subscribeSatelliteIds = ref<string[]>([])
-
-// TODO: 需要实现获取用户订阅列表的方法
-// const getUserSubscribeList = async () => {
-//   try {
-//     const res = await SubscribeModel.getUserSubscribeList()
-//     if (res.status) {
-//       subscribeSatelliteIds.value = res.info || []
-//     }
-//   } catch (error) {
-//     console.error(error)
-//   }
-// }
 
 onMounted(async () => {
-  // await getUserSubscribeList()
   setTimeout(() => {
     nextTick(() => {
       loading.value = false

@@ -5,77 +5,32 @@
   >
     <div class="header-container-left">
       <img :src="logoUrl" class="qxsj-logo" @click="goHome" alt="" />
-      <!-- TODO: 需要实现卫星级联选择器组件 -->
-      <!-- <el-popover
-        popper-class="satellite-popover"
-        placement="bottom-start"
-        trigger="hover"
-        :visible-arrow="false"
-        :disabled="showTransitInformation"
-      >
-        <def-cascader
-          v-model="satelliteSelect"
-          :props="{ multiple: true }"
-          :options="satelliteoptions"
-        >
-          <template slot-scope="{ node, data }">
-            <div class="slot-container">
-              <span>{{ data.label }}</span>
-              <span v-if="!node.isLeaf && data.children">
-                {{ data.children.length }}
-              </span>
-            </div>
-          </template>
-        </def-cascader>
-        <div
-          class="info-item"
-          :class="{
-            'info-item-active': satelliteSelect.length > 0,
-            '--disabled-item': showTransitInformation,
-          }"
-          slot="reference"
-        >
-          <svg-icon icon="satellite" />
-          <span class="info-item-title">卫星 {{ getSatelliteRatio }}</span>
-        </div>
-      </el-popover> -->
-      <!-- TODO: 需要实现地面站级联选择器组件 -->
-      <!-- <el-popover
-        popper-class="station-popover"
-        placement="bottom-start"
-        trigger="hover"
-        :visible-arrow="false"
-        :disabled="showTransitInformation"
-      >
-        <def-cascader
-          ref="stationCascader"
+      <el-popover placement="bottom" width="326px" trigger="click">
+        <template #reference>
+          <div class="info-item">
+            <svg-icon icon="station" />
+            <span class="info-item-title">地面站 {{ getRatio }}</span>
+          </div>
+        </template>
+        <el-cascader
           v-model="stationSelect"
           icon="station"
-          :props="{ multiple: true }"
-          :options="stationOptions"
-          @change="changeStation"
-        >
-          <template slot-scope="{ node, data }">
-            <div class="slot-container">
-              <span>{{ data.label }}</span>
-              <span v-if="!node.isLeaf && data.children">
-                {{ data.children.length }}
-              </span>
-            </div>
-          </template>
-        </def-cascader>
-        <div
-          class="info-item"
-          :class="{
-            'info-item-active': stationSelect.length > 0,
-            '--disabled-item': showTransitInformation,
+          :props="{
+            multiple: true,
+            value: 'id',
+            label: 'name',
+            children: 'stationList',
           }"
-          slot="reference"
-        >
-          <svg-icon icon="station" />
-          <span class="info-item-title">地面站 {{ getRatio }}</span>
-        </div>
-      </el-popover> -->
+          :options="stationOptions"
+          collapse-tags
+          :max-collapse-tags="10"
+          :show-all-levels="false"
+          clearable
+          @change="changeStation"
+          class="w-[300px]"
+        />
+      </el-popover>
+
       <div
         class="info-item no-word-select"
         :class="{
@@ -114,24 +69,19 @@
 </template>
 
 <script setup lang="ts">
-import { groupBy } from 'lodash-es'
-
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref, shallowRef, watch } from 'vue'
 
 import { useRouter } from 'vue-router'
 
-import StationModel from '@/api/sat-basic/StationModel'
+import { BStation, ScreenProviderVo } from '@/api/generated/sat-basic'
+import logoUrl from '@/assets/images/logo.png'
 import { useMonitorCenterStore } from '@/store/modules/monitorCenter'
 import eventbus from '@/utils/eventbus'
 import { stationApi } from '@/utils/generatedRequest'
 
-// TODO: 需要实现 UserModel 和获取 logo 的方法
-// import UserModel from '@/api/sat-basic/UserModel'
-
 const router = useRouter()
 const monitorCenterStore = useMonitorCenterStore()
 
-const logoUrl = ref('')
 const date = ref({
   dateStr: '',
   timeStr: '',
@@ -140,8 +90,8 @@ const currentSatelliteId = ref<number | null>(null)
 const satelliteSelect = ref<any[]>([])
 const satelliteoptions = ref<any[]>([])
 const stationSelect = ref<any[]>([])
-const stationOptions = ref<any[]>([])
-const idStationMaps = ref<Record<string, any>>({})
+const stationOptions = ref<ScreenProviderVo[]>([])
+const idStationMaps = shallowRef<Record<string, BStation>>({})
 
 const satellite = computed(() => monitorCenterStore.satellite)
 const isShowKeyInformations = computed(
@@ -150,12 +100,6 @@ const isShowKeyInformations = computed(
 const showTransitInformation = computed(
   () => monitorCenterStore.showTransitInformation
 )
-
-const getSatelliteRatio = computed(() => {
-  const num1 = satelliteSelect.value.length
-  const num2 = getAllLeafCount(satelliteoptions.value)
-  return `${num1}/${num2}`
-})
 
 const getRatio = computed(() => {
   const num1 = stationSelect.value.length
@@ -173,12 +117,12 @@ watch(
 )
 
 // 获取所有叶子节点数量
-const getAllLeafCount = (options: any[]): number => {
+const getAllLeafCount = (options: ScreenProviderVo[]): number => {
   function traverse(node: any): number {
-    if (!node.children || node.children.length === 0) {
+    if (!node.stationList || node.stationList.length === 0) {
       return 1
     }
-    return node.children.reduce(
+    return node.stationList.reduce(
       (sum: number, child: any) => sum + traverse(child),
       0
     )
@@ -207,48 +151,19 @@ const flattenOptions = (options: any[]) => {
   }, [])
 }
 
-// 获取 Logo
-const getLogoUrl = async () => {
-  // TODO: 需要实现获取 logo 的 API
-  // try {
-  //   const promise = await UserModel.getLogoInfo()
-  //   if (promise.data.status) {
-  //     logoUrl.value = promise.data.info.screenLogo
-  //   }
-  // } catch (error) {
-  //   console.error(error)
-  // }
-}
-
 // 获取所有地面站
 const getAllStation = async () => {
   try {
-    const promise = await StationModel.getProviderList()
-    if (promise?.status) {
-      const providerList = promise.info
-      // TODO: 需要确认新版本 API 中是否有 listStationsByCondition 方法
-      // 如果没有，可能需要使用 stationApi.stationControllerList 方法
-      const res = await stationApi.stationControllerList({
-        providerIds: providerList.map((e: any) => e.id),
-      })
-      if (res.data.status) {
-        const info = res.data.info || []
-        const idStationMapsTemp: Record<string, any> = {}
-        info.forEach((e: any) => {
-          idStationMapsTemp[e.id] = e
+    const res = await stationApi.stationControllerSelectList({})
+    if (res.data.status) {
+      stationOptions.value = res.data.info || []
+      const idStationMapsTemp: Record<string, any> = {}
+      stationOptions.value.forEach((e) => {
+        e.stationList?.forEach((item) => {
+          item.id && (idStationMapsTemp[item.id] = item)
         })
-        idStationMaps.value = Object.freeze(idStationMapsTemp)
-        // 获取所有地面站
-        const group = groupBy(info, 'providerId')
-        stationOptions.value = providerList.map((e: any) => ({
-          value: e.id,
-          label: e.name,
-          children: (group[e.id] || []).map((item: any) => ({
-            value: item.id,
-            label: item.name,
-          })),
-        }))
-      }
+      })
+      idStationMaps.value = idStationMapsTemp
     }
   } catch (error) {
     console.error(error)
@@ -292,66 +207,11 @@ const updateTime = () => {
   date.value.timeStr = `${hours}:${minutes}:${seconds}`
 }
 
-// 全选
-const selectAll = (key: string, optionsData: any[]) => {
-  let selectedOptions: any[] = []
-  const traverseOptions = (options: any[], path: any[] = []) => {
-    options.forEach((option: any) => {
-      const currentPath = [...path, option.value]
-      if (!option.children || option.children.length === 0) {
-        selectedOptions.push(currentPath)
-      }
-      if (option.children) {
-        traverseOptions(option.children, currentPath)
-      }
-    })
-  }
-  traverseOptions(optionsData)
-  if (key === 'satelliteSelect') {
-    satelliteSelect.value = selectedOptions
-  }
-}
-
-// 查询星座卫星信息
-const queryAuthedSatelliteGroup = async () => {
-  // TODO: 需要实现查询授权卫星组的 API
-  // try {
-  //   const route = useRoute()
-  //   let res = await UserModel.queryAuthedSatelliteGroup(route.meta.menuId)
-  //   if (res.data.status) {
-  //     satelliteoptions.value = formatOptions(res.data.info)
-  //   }
-  //   selectAll('satelliteSelect', satelliteoptions.value)
-  // } catch (error) {
-  //   console.error(error)
-  // }
-}
-
-// 格式化选项
-const formatOptions = (obj: Record<string, any[]>) => {
-  const options: any[] = []
-  Object.keys(obj).forEach((key) => {
-    if (obj[key].length > 0) {
-      options.push({
-        value: key,
-        label: key,
-        children: obj[key].map((item: any) => ({
-          value: item.id,
-          label: item.cnName,
-        })),
-      })
-    }
-  })
-  return options
-}
-
 onMounted(() => {
-  getLogoUrl()
   getAllStation()
   const timer = setInterval(() => {
     updateTime()
   }, 1000)
-  queryAuthedSatelliteGroup()
 
   // 清理定时器
   return () => {
@@ -365,7 +225,7 @@ $color-gray: #b6b8bd;
 .header-container {
   position: absolute;
   top: 0px;
-  width: calc(100% - 40px);
+  width: 100%;
   height: 72px;
   display: flex;
   justify-content: space-between;
