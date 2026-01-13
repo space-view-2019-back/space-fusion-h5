@@ -52,6 +52,7 @@
       </div>
 
       <div
+        ref="scrollContainerRef"
         class="scroll-container h-[calc(100%-45px)] overflow-y-scroll px-[8px] pt-[12px] pb-[2%]"
         @mouseenter="onMouseEnter"
         @mouseleave="onMouseLeave"
@@ -79,7 +80,8 @@
                 <el-icon
                   :class="{
                     'is-loading':
-                      item.processing || isStepLoading(0, item.sendStatus),
+                      queueStatus != enums.queueStatus.INTERRUPTED.value &&
+                      (item.processing || isStepLoading(0, item.sendStatus)),
                     'is-waiting':
                       item.sendStatus === enums.sendStatus.HANDLE_WAITING.value,
                   }"
@@ -106,16 +108,17 @@
                 <div class="instruction-item__header-left">
                   <!-- 序号 -->
                   <span class="instruction-item__sort">
-                    {{ item.sort + 1 }}
+                    {{ item.sort }}
                   </span>
 
                   <Button
                     size="small"
-                    class="!px-[5px]"
+                    class="px-[5px]!"
                     @click.stop="onRemoveIns(item.id)"
                     v-if="
-                      queueStatus == enums.queueStatus.STARTED.value &&
-                      queueStatus == enums.queueStatus.STOPPED.value
+                      queueStatus == enums.queueStatus.STOPPED.value &&
+                      isRemovable(item.sendStatus) &&
+                      item.instructionSendType != 4
                     "
                   >
                     <el-icon class="instruction-item__delete-btn" size="small">
@@ -158,6 +161,7 @@
                   <Step
                     title="指令前判"
                     :status="getStepStatus(0, item.sendStatus)"
+                    v-if="item.instructionSendType != 4"
                   >
                     <template #icon>
                       <el-icon
@@ -284,6 +288,7 @@
                   <Step
                     title="指令后判"
                     :status="getStepStatus(2, item.sendStatus)"
+                    v-if="item.instructionSendType != 4"
                   >
                     <template #icon>
                       <el-icon
@@ -385,6 +390,7 @@ const queueStatus = ref(0)
 const queueStatusDesc = ref('')
 const insTimeline = ref<{ data: any[] }>({ data: [] })
 const timelineContainerRef = ref<HTMLElement | null>(null)
+const scrollContainerRef = ref<HTMLElement | null>(null)
 const currentPlan = computed(() => instructionSendStore.currentPlan)
 
 // TODO: 需要实现权限检查逻辑
@@ -711,6 +717,19 @@ const smoothScrollTo = (
   animateScroll()
 }
 
+// 滚动到底部
+const scrollToBottom = () => {
+  if (scrollContainerRef.value) {
+    const targetScrollTop =
+      scrollContainerRef.value.scrollHeight -
+      scrollContainerRef.value.clientHeight
+
+    smoothScrollTo(scrollContainerRef.value, targetScrollTop, 300)
+  }
+}
+
+Bus.$on('scrollToBottom', scrollToBottom)
+
 const onMouseEnter = () => {
   isHoverPaused.value = true
   if (hoverTimer) {
@@ -808,6 +827,16 @@ const smartSuspendAutoFocus = () => {
   }
 }
 
+// 是否可移除
+const isRemovable = (status: number) => {
+  return ![
+    enums.sendStatus.STOP_SEND.value,
+    enums.sendStatus.REMOVE.value,
+    enums.sendStatus.SKIP_SEND.value,
+    enums.sendStatus.HANDLE_SUCCESS.value,
+  ].includes(status)
+}
+
 const subscribePlanWSData = (planId: number) => {
   // 通知后端页面订阅卫星
   const connectKey = {
@@ -849,6 +878,7 @@ onBeforeUnmount(() => {
   if (hoverTimer) {
     clearTimeout(hoverTimer)
   }
+  Bus.$off('scrollToBottom')
 })
 </script>
 

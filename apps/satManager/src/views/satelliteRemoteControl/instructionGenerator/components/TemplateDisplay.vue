@@ -507,8 +507,12 @@
       />
       <template #footer>
         <div class="dialog-footer">
-          <Button @click="customDialog.isVisible = false">取 消</Button>
-          <Button type="primary" @click="onCustomDialogConfirm">确 定</Button>
+          <Button @click="customDialog.isVisible = false" size="small">
+            取 消
+          </Button>
+          <Button type="primary" @click="onCustomDialogConfirm" size="small">
+            确 定
+          </Button>
         </div>
       </template>
     </el-dialog>

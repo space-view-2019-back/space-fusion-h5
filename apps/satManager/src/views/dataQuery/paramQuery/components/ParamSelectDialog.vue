@@ -10,7 +10,7 @@
   >
     <div class="param-select flex">
       <!-- 配置列表 -->
-      <div class="config-list mr-[8px] flex w-[312px] flex-col pr-[8px]">
+      <div class="config-list mr-[8px] flex w-[312px] flex-col px-[8px]">
         <div
           class="flex h-[40px] items-center justify-between leading-[40px] select-none"
         >
@@ -139,7 +139,7 @@
           <div class="param-list flex-1">
             <div class="herder h-[36px]">
               <div
-                class="flex h-[36px] items-center border-b-[1px] border-[#565656]"
+                class="flex h-[36px] items-center border-b border-(--border-dark)"
               >
                 <div class="code ml-[8px] flex items-center">
                   <label for="ingredient1" class="ml-[20px]">参数代号</label>
@@ -147,56 +147,76 @@
                 <div class="code-name ml-[6px] flex-1 text-left">参数名称</div>
               </div>
             </div>
-            <ListBox
-              :options="paramList"
-              optionLabel="name"
-              style="height: 300px"
-              listStyle="max-height: 400px"
-              :virtualScrollerOptions="{ itemSize: 38 }"
+            <div
+              ref="paramListScrollContainer"
+              class="param-list-scroll-container"
+              style="height: 264px; overflow: auto"
             >
-              <template #option="slotProps">
-                <div class="param flex items-center">
-                  <div class="flex w-full flex-1 items-center">
-                    <Checkbox
-                      v-model="slotProps.option.checked"
-                      :binary="true"
-                      :inputId="slotProps.option.l"
-                      @change="changeParams(slotProps.option)"
-                      style="flex: 1"
-                    >
-                      <div class="ml-2 flex flex-1">
-                        <div
-                          class="code cursor-pointer text-xs"
-                          @mouseover="
-                            Bus.$emit('exceed-tooltip', {
-                              e: $event,
-                              text: slotProps.option.l.split('_')[0],
-                              fontSize: 12,
-                            })
-                          "
-                          @mouseleave="Bus.$emit('exceed-tooltip-leave')"
-                        >
-                          {{ slotProps.option.l.split('_')[0] }}
+              <div
+                :style="{
+                  height: `${virtualListTotalSize}px`,
+                  position: 'relative',
+                }"
+              >
+                <div
+                  v-for="virtualItem in virtualListItems"
+                  :key="String(virtualItem.key)"
+                  :style="{
+                    position: 'absolute',
+                    top: 0,
+                    left: 0,
+                    width: '100%',
+                    height: `${virtualItem.size}px`,
+                    transform: `translateY(${virtualItem.start}px)`,
+                  }"
+                >
+                  <div class="param flex items-center">
+                    <div class="flex w-full flex-1 items-center">
+                      <Checkbox
+                        v-model="paramList[virtualItem.index].checked"
+                        :binary="true"
+                        :inputId="paramList[virtualItem.index].l"
+                        @change="changeParams(paramList[virtualItem.index])"
+                        style="flex: 1"
+                      >
+                        <div class="ml-2 flex flex-1">
+                          <div
+                            class="code cursor-pointer text-xs"
+                            @mouseover="
+                              Bus.$emit('exceed-tooltip', {
+                                e: $event,
+                                text: paramList[virtualItem.index].l.split(
+                                  '_'
+                                )[0],
+                                fontSize: 12,
+                              })
+                            "
+                            @mouseleave="Bus.$emit('exceed-tooltip-leave')"
+                          >
+                            {{ paramList[virtualItem.index].l.split('_')[0] }}
+                          </div>
+                          <div
+                            class="name flex-1 cursor-pointer"
+                            @mouseover="
+                              Bus.$emit('exceed-tooltip', {
+                                e: $event,
+                                text: paramList[virtualItem.index].l.split(
+                                  '_'
+                                )[1],
+                                fontSize: 12,
+                              })
+                            "
+                            @mouseleave="Bus.$emit('exceed-tooltip-leave')"
+                          >
+                            {{ paramList[virtualItem.index].l.split('_')[1] }}
+                          </div>
                         </div>
-                        <div
-                          class="name flex-1 cursor-pointer text-xs"
-                          @mouseover="
-                            Bus.$emit('exceed-tooltip', {
-                              e: $event,
-                              text: slotProps.option.l.split('_')[1],
-                              fontSize: 12,
-                            })
-                          "
-                          @mouseleave="Bus.$emit('exceed-tooltip-leave')"
-                        >
-                          {{ slotProps.option.l.split('_')[1] }}
-                        </div>
-                      </div>
-                    </Checkbox>
+                      </Checkbox>
+                    </div>
                   </div>
                 </div>
-              </template>
-            </ListBox>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -321,7 +341,6 @@
 <script setup lang="ts">
 import { ParamAssignInfo } from '@common/api/sat-basic/constellation'
 import { Calendar, Search } from '@element-plus/icons-vue'
-import ListBox from 'primevue/listbox'
 
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
@@ -345,6 +364,7 @@ import { randomWarmColor } from '@/utils/globalFunction'
 import { resetSelectedKeyStatus } from '../fun/index'
 import { useConfigList } from '../hooks/configList'
 import { useSelectDialog } from '../hooks/search'
+import { useVirtualList } from '../hooks/useVirtualList'
 
 const visible = ref(false)
 const PQStore = useParamQueryStore()
@@ -375,6 +395,13 @@ const {
   expandedKeys,
   nodeExpand,
 } = useSelectDialog()
+
+// 参数列表滚动容器
+const paramListScrollContainer = ref<HTMLElement>()
+
+// 使用虚拟列表 hook
+const { virtualItems: virtualListItems, totalSize: virtualListTotalSize } =
+  useVirtualList(paramListScrollContainer, paramList, 30, 2)
 
 const groupOptions = ref<{ id: number; label: string }[]>([])
 
@@ -889,8 +916,6 @@ onBeforeUnmount(() => {
     .param {
       font-size: var(--text-12);
     }
-
-    --p-listbox-option-focus-background: #000;
   }
 
   .config-list {
@@ -1001,34 +1026,6 @@ onBeforeUnmount(() => {
       margin-top: 8px;
       user-select: none;
 
-      .p-listbox {
-        width: 140px !important;
-        height: 294px !important;
-        background: transparent;
-        border: 0;
-
-        :deep(.p-listbox-option) {
-          height: auto !important;
-          padding: 0 !important;
-          cursor: auto !important;
-
-          .param {
-            width: 100%;
-            height: 32px;
-
-            label {
-              height: 100%;
-              line-height: 32px;
-            }
-          }
-        }
-      }
-
-      :deep(.p-virtualscroller) {
-        height: 294px !important;
-        max-height: 294px !important;
-      }
-
       .param-list {
         border: 0;
         border-left: 1px solid var(--border-dark);
@@ -1041,67 +1038,40 @@ onBeforeUnmount(() => {
           }
         }
 
-        :deep(.p-listbox-option-selected) {
-          color: #fff !important;
-          border: 0 !important;
-        }
-
-        .p-listbox {
-          width: 100% !important;
-          height: 254px !important;
+        .param-list-scroll-container {
+          width: 100%;
           background: transparent;
-          border: 0;
 
-          .code {
-            width: 69px;
-          }
+          .param {
+            width: 100%;
+            height: 38px;
+            padding-left: 14px;
 
-          :deep(.p-listbox-option) {
-            height: auto !important;
-            padding: 0 !important;
-            padding-left: 14px !important;
-            cursor: auto !important;
+            & > div {
+              height: 100%;
+            }
 
-            .param {
-              width: 100%;
-              height: 32px;
+            label {
+              height: 100%;
+              font-weight: 400;
+              line-height: 38px;
+            }
 
-              & > div {
-                height: 100%;
-              }
+            .code {
+              width: 69px;
+            }
 
-              label {
-                height: 100%;
-                line-height: 32px;
-              }
-
-              .name {
-                width: 130px;
-                max-width: 130px;
-                overflow: hidden; // 超出隐藏
-                text-overflow: ellipsis; // 省略号
-                white-space: nowrap; // 强制一行显示
-              }
+            .name {
+              width: 130px;
+              max-width: 130px;
+              font-weight: 400;
+              font-size: var(--text-12);
+              color: var(--text-primary);
+              overflow: hidden; // 超出隐藏
+              text-overflow: ellipsis; // 省略号
+              white-space: nowrap; // 强制一行显示
             }
           }
-
-          :deep(.p-listbox-option-selected) {
-            --p-listbox-option-selected-color: #fff !important;
-          }
-        }
-
-        :deep(.p-virtualscroller) {
-          height: 253px !important;
-          max-height: 253px !important;
-        }
-      }
-
-      :deep(.p-listbox-list) {
-        padding-right: 0;
-
-        .p-listbox-option-selected {
-          border-right: 1px solid var(--primary-color);
-          border-radius: 0;
         }
       }
     }
@@ -1237,6 +1207,10 @@ onBeforeUnmount(() => {
           font-size: var(--text-10);
         }
       }
+    }
+
+    .label {
+      font-size: var(--text-12);
     }
 
     .p-tree {

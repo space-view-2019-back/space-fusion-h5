@@ -1,5 +1,5 @@
 import * as echarts from 'echarts'
-import { useAppStore } from '@common/store'
+import { useAppStore, useThemeStore } from '@common/store'
 import { useElementSize } from '@vueuse/core'
 
 import { markRaw, nextTick, onBeforeUnmount, ref, type Ref, watch } from 'vue'
@@ -7,6 +7,7 @@ import { markRaw, nextTick, onBeforeUnmount, ref, type Ref, watch } from 'vue'
 import { urlDownload } from '@/utils/globalFunction'
 
 const app = useAppStore()
+const theme = useThemeStore()
 
 // 中文映射
 const TagsTypeMap = {
@@ -58,7 +59,7 @@ export const useTelemetryChart = (
   const barWidth = 10 + 2
   const borderRadius = 2
 
-  const { width } = useElementSize(telemetryFrameRef)
+  const { width, height } = useElementSize(telemetryFrameRef)
 
   const targetPoints = ref(0)
 
@@ -173,7 +174,7 @@ export const useTelemetryChart = (
         top: '30%',
         left: '0%',
         right: '1%',
-        bottom: '15%',
+        bottom: '20%',
         containLabel: true,
       },
       xAxis: [
@@ -249,8 +250,8 @@ export const useTelemetryChart = (
                       label: {
                         fontSize: 10,
                         offset: [0, -20],
-                        padding: 0,
-                        color: '#29282d',
+                        padding: 2,
+                        color: theme.theme === 'dark' ? '#fafafa' : '#333333',
                         backgroundColor:
                           TagsTypeMap[v as unknown as keyof typeof TagsTypeMap]
                             .color,
@@ -320,8 +321,6 @@ export const useTelemetryChart = (
   }
 
   const updateChart = async () => {
-    // console.log(props.stationId, '---------------updateChart---------------')
-
     if (!props.data?.chartData) return
 
     const options = chart.value?.getOption()
@@ -430,9 +429,12 @@ export const useTelemetryChart = (
     { deep: true, immediate: true }
   )
 
-  watch([() => width.value, () => themeColors.value], () => {
-    restoreChart()
-  })
+  watch(
+    [() => width.value, () => height.value, () => themeColors.value],
+    () => {
+      restoreChart()
+    }
+  )
 
   onBeforeUnmount(() => {
     if (chart.value) {

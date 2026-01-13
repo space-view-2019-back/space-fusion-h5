@@ -108,6 +108,12 @@ export const useTelemetryFrameWebsocket = () => {
   watch([() => app.satellite?.id], () => {
     sendId.value = ''
     sendSatelliteId.value = ''
+    socketData.value = {
+      timeList: [],
+      rightList: [],
+      emptyList: [],
+      tags: [],
+    }
     getLastTelemetryPlan()
   })
 
@@ -158,7 +164,7 @@ export const useTelemetryFrameWebsocket = () => {
     if (!data) {
       return
     }
-    if (data.emptyList.length || data.rightList.length) {
+    if (data.emptyList?.length || data.rightList?.length) {
       data.emptyList.push(...[0, 0])
       data.rightList.push(...[0, 0])
       data.timeList.push(addTwoSeconds(data.timeList, 1))
@@ -167,6 +173,7 @@ export const useTelemetryFrameWebsocket = () => {
     socketData.value = data
   }
 
+ 
   /**
    * 获取当前卫星圈次信息
    */

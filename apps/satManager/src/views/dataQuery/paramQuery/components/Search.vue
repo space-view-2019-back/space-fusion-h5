@@ -21,7 +21,8 @@
         class="!h-[26px] !w-[200px] rounded-none"
         :multiple="true"
         :showAllLevels="false"
-        :collapseTags="true"
+        :collapseTags="false"
+        tag-type="primary"
       >
         <SelectOption
           :value="item.code"

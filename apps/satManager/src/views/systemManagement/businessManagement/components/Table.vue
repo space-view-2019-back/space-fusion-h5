@@ -82,12 +82,22 @@
         </template>
       </vxe-column>
 
-      <vxe-column title="操作" width="180" field="action" fixed="right">
+      <vxe-column title="操作" width="140" field="action" fixed="right">
         <template #default="{ row }">
-          <Button link type="primary" @click.stop="emit('edit', row)">
+          <Button
+            link
+            type="primary"
+            @click.stop="emit('edit', row)"
+            v-auth="['编辑地面站', route]"
+          >
             编辑
           </Button>
-          <Button link type="danger" @click.stop="handleDelete(row)">
+          <Button
+            link
+            type="danger"
+            @click.stop="handleDelete(row)"
+            v-auth="['删除地面站', route]"
+          >
             删除
           </Button>
         </template>
@@ -101,7 +111,9 @@ import { useAppStore } from '@common/store'
 import { debounce } from 'lodash-es'
 import type { VxeTableInstance, VxeTablePropTypes } from 'vxe-table'
 
-import { computed, defineExpose, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
+
+import { useRoute } from 'vue-router'
 
 import { Button, Select, SelectOption, Switch, Tag } from '@monorepo/ui'
 
@@ -113,7 +125,7 @@ const props = defineProps<{
 const emit = defineEmits(['edit', 'changeStatus', 'selectionChange', 'delete'])
 
 const app = useAppStore()
-
+const route = useRoute()
 const xTable = ref<VxeTableInstance>()
 const tableContainer = ref<HTMLElement>()
 

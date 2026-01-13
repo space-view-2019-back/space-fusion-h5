@@ -5,6 +5,7 @@
     width="75%"
     :close-on-click-modal="false"
     destroy-on-close
+    footer-class="add-modal-footer"
   >
     <div class="max-h-[600px] overflow-y-auto">
       <component
@@ -16,6 +17,7 @@
         @cancel="visible = false"
       />
     </div>
+
   </Dialog>
 </template>
 
@@ -93,3 +95,9 @@ const handleSuccess = () => {
   emit('success')
 }
 </script>
+
+<style scoped lang="scss">
+:deep(.add-modal-footer) {
+  padding: 0 !important;
+}
+</style>

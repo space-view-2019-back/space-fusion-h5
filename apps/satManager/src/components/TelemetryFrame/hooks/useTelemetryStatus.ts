@@ -1,5 +1,7 @@
-import { computed } from 'vue'
 import dayjs from 'dayjs'
+
+import { computed } from 'vue'
+
 import { useProgressPercentage } from '@/utils/globalFunction'
 
 export const useTelemetryStatus = (props: any, appStore: any) => {
@@ -10,9 +12,10 @@ export const useTelemetryStatus = (props: any, appStore: any) => {
     if (!props.data?.telemetryPlan) {
       return 0
     }
+
     let systemTime = new Date().toISOString()
     if (appStore.systemTime) {
-      systemTime = dayjs.unix(Number(appStore.systemTime)).toISOString()
+      systemTime = appStore.systemTime
     }
 
     return getProgressPercentage(props.data.telemetryPlan, systemTime)

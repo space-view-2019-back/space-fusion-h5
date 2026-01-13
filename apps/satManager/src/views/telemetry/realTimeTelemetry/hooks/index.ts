@@ -181,8 +181,8 @@ export const useSatelliteParam = () => {
       const data = JSON.parse(localData)
       if (data[app.satellite.id]) {
         const item = data[app.satellite.id]
-        RTTStore.setCurrentTab(item.tab)
         RTTStore.setPackType(item.type)
+        RTTStore.setCurrentTab(item.tab)
         return
       }
     }

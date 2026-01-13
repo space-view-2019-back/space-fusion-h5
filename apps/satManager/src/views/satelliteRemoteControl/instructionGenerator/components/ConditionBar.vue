@@ -66,7 +66,12 @@
         </div>
       </FormLabel>
 
-      <Button type="primary" size="small" @click="handleGenerateClick">
+      <Button
+        type="primary"
+        size="small"
+        @click="handleGenerateClick"
+        v-auth="['生成指令', route]"
+      >
         生成指令
       </Button>
     </div>
@@ -86,6 +91,8 @@ import {
   watch,
 } from 'vue'
 
+import { useRoute } from 'vue-router'
+
 import { ElMessage } from 'element-plus'
 
 import {
@@ -99,6 +106,7 @@ import {
 
 import { useInstructionGenerator } from '../hooks/useInstructionGenerator'
 
+const route = useRoute()
 const emit = defineEmits(['generate'])
 
 const { getInstructionTemplates, setTemplateDetail } = useInstructionGenerator()

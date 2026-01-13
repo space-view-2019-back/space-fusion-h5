@@ -204,7 +204,7 @@
         </vxe-column>
         <vxe-column title="操作" width="150" v-if="showType != 'detail'">
           <template #default="{ row, rowIndex }">
-            <div class="flex items-center">
+            <div class="flex items-center justify-center">
               <Button type="danger" link @click="removeField(rowIndex)">
                 删除
               </Button>
@@ -225,12 +225,13 @@
 
     <FormItem>
       <div class="w-full text-right">
-        <Button @click="$emit('cancel')">取消</Button>
+        <Button @click="$emit('cancel')" size="small">取消</Button>
         <Button
           type="primary"
           :loading="loading"
           @click="onSubmit"
           v-if="showType != 'detail'"
+          size="small"
         >
           保存
         </Button>
@@ -662,7 +663,8 @@ const onSubmit = async () => {
 
 <style scoped lang="scss">
 :deep(.cursor-move) {
-  .vxe-cell {
+  .vxe-cell,
+  .vxe-cell--wrapper {
     display: flex;
     align-items: center;
     justify-content: center;

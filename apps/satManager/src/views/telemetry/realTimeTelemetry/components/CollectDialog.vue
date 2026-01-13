@@ -1,32 +1,21 @@
 <template>
   <div>
-    <BaseDialog
-      v-model:visible="visible"
-      modal
-      title="添加分组"
-      description="分组信息设置与可见范围控制"
-      :tabs="[
-        {
-          name: 'default',
-          label: '分组条件',
-          icon: 'file-circle',
-        },
-      ]"
-      @confirm="submit"
-    >
+    <Dialog v-model:visible="visible" modal title="添加分组" width="700px">
       <div class="from px-[48px] pt-[20px] pb-[30px]">
         <CustomFormItem
           v-model="form.collect"
           label="组名"
           :required="true"
           form-type="select"
+          :label-width="100"
           filterable
           allow-create
           showType="dialog"
           :options="groupList"
+          :input-full-width="true"
         />
 
-        <CustomFormItem
+        <!-- <CustomFormItem
           v-model="form.visibleType"
           label="可见范围"
           form-type="radio"
@@ -37,9 +26,13 @@
               value: '0',
             },
           ]"
-        />
+        /> -->
       </div>
-    </BaseDialog>
+      <template #footer>
+        <Button @click="visible = false" size="small">取消</Button>
+        <Button type="primary" @click="submit" size="small">确定</Button>
+      </template>
+    </Dialog>
   </div>
 </template>
 
@@ -48,7 +41,7 @@ import { onBeforeMount, onBeforeUnmount, reactive, ref, watch } from 'vue'
 
 import { ElMessage } from 'element-plus'
 
-import { BaseDialog, Button, CustomFormItem, Form, Input } from '@monorepo/ui'
+import { BaseDialog, Button, CustomFormItem, Dialog, Form } from '@monorepo/ui'
 
 import {
   querySubscribeGroup,

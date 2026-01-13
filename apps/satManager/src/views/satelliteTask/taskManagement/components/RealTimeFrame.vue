@@ -1,27 +1,47 @@
 <!-- 实时遥测帧echarts组件 -->
 <template>
   <div class="real-time-frame">
+    <!-- 实时遥测帧柱状图 -->
     <TelemetryFrame
-      v-if="historyData"
-      :table-width="0"
-      data-source="http"
-      :history-data="historyData"
-      :telemetry-plan="plan"
+      v-if="realTimeData"
+      ref="splitterPanelRef"
+      :data="telemetryFrameData"
+      :systemTime="app.systemTime"
+      :isPlanSelect="false"
+      :isStationSelect="false"
+      :defaultShowChartPanel="true"
+      :showCollapseBtn="true"
     />
     <div v-else class="loading-container">
       <el-empty description="暂无数据" />
     </div>
+
+    <WebSocket
+      ref="webSocket"
+      :pageName="'[实时遥测]'"
+      url="socket/sat-info"
+      @reconnect="onRealTimeReconnectSocket"
+      @on-w-s-message="onRealTimeWSMessage"
+      @on-ws-open="onRealTimeReconnectSocket"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
+import TelemetryFrame from '@satManager/components/TelemetryFrame/index.vue'
 import { paramDataApi } from '@satManager/utils/generatedRequest'
 
-import { onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref } from 'vue'
+
+import { WebSocket } from '@monorepo/ui'
 
 import { queryTelemetryFrameQualityDataApi } from '@/api/sat-telemetry/TelemetryFrameModel'
 import type { queryTelemetryFrameQualityData } from '@/api/sat-telemetry/types/TelemetryFrameModelTypes'
-import TelemetryFrame from '@/views/telemetry/realTimeTelemetry/components/TelemetryFrame.vue'
+import { useAppStore } from '@/store'
+
+import { useTelemetryFrameWebsocket } from '../hooks/TelemetryFrame'
+
+const app = useAppStore()
 
 interface Props {
   // plan 对象，至少需要包含 id 属性
@@ -34,48 +54,20 @@ const props = withDefaults(defineProps<Props>(), {
   satelliteId: undefined,
 })
 
-const historyData = ref<queryTelemetryFrameQualityData>()
+const {
+  onWSMessage: onRealTimeWSMessage,
+  reconnectSocket: onRealTimeReconnectSocket,
+  webSocket,
+  socketData: realTimeData,
+} = useTelemetryFrameWebsocket(props)
 
-/**
- * 获取遥测帧质量历史数据
- */
-const fetchHistoryData = async () => {
-  if (!props.plan?.id || !props.satelliteId) {
-    historyData.value = undefined
-    return
+const telemetryFrameData = computed(() => {
+  console.log(realTimeData.value, '------');
+  
+  return {
+    chartData: realTimeData.value,
+    telemetryPlan: props.plan,
   }
-
-  try {
-    // const response = await paramDataApi.paramDataControllerQueryForEcharts({
-    //   satelliteId: props.satelliteId,
-    //   telemetryPlanId: String(props.plan.id),
-    // })
-    // const response = await queryTelemetryFrameQualityDataApi({
-    //   satelliteId: props.satelliteId,
-    //   telemetryPlanId: String(props.plan.id),
-    // })
-    // if (response.data) {
-    //   historyData.value = response.data
-    // } else {
-    //   historyData.value = undefined
-    // }
-  } catch (error) {
-    console.error('获取遥测帧质量数据失败:', error)
-    historyData.value = undefined
-  }
-}
-
-// 监听 plan 和 satelliteId 变化，重新获取数据
-watch(
-  [() => props.plan?.id, () => props.satelliteId],
-  () => {
-    fetchHistoryData()
-  },
-  { immediate: true }
-)
-
-onMounted(() => {
-  fetchHistoryData()
 })
 </script>
 

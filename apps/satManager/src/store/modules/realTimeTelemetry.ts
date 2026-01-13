@@ -237,8 +237,8 @@ export const useRealTimeTelemetryStore = defineStore(
 
           if (tabs && app.satellite.id) {
             const tab = JSON.parse(tabs)[app.satellite.id]
-            setCurrentTab(tab.tab)
             setPackType(tab.type)
+            setCurrentTab(tab.tab)
           }
         }
       }
@@ -319,9 +319,6 @@ export const useRealTimeTelemetryStore = defineStore(
         return
       }
       const tabs = localStorage.getItem(localCurrentTabKey)
-
-      console.log(packType.value, 'packType.value')
-
       if (tabs) {
         const localData = JSON.parse(tabs)
         localData[app.satellite.id] = {

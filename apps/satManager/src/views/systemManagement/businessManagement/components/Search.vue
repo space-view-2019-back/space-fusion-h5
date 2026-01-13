@@ -48,18 +48,46 @@
     </div>
 
     <div class="ml-auto flex gap-2">
-      <Button type="primary" size="small" @click="$emit('add')">新增</Button>
-      <Button type="success" size="small" @click="$emit('enable')">启用</Button>
-      <Button type="warning" size="small" @click="$emit('disable')">
+      <Button
+        type="primary"
+        size="small"
+        @click="$emit('add')"
+        v-auth="['新增地面站', route]"
+      >
+        新增
+      </Button>
+      <Button
+        type="success"
+        size="small"
+        @click="$emit('enable')"
+        v-auth="['启用地面站', route]"
+      >
+        启用
+      </Button>
+      <Button
+        type="warning"
+        size="small"
+        @click="$emit('disable')"
+        v-auth="['禁用地面站', route]"
+      >
         禁用
       </Button>
-      <Button type="danger" size="small" @click="$emit('delete')">删除</Button>
+      <Button
+        type="danger"
+        size="small"
+        @click="$emit('delete')"
+        v-auth="['删除地面站', route]"
+      >
+        删除
+      </Button>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { reactive, watch } from 'vue'
+
+import { useRoute } from 'vue-router'
 
 import { Button, FormLabel, Input, Select, SelectOption } from '@monorepo/ui'
 
@@ -68,6 +96,8 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits(['search', 'add', 'enable', 'disable', 'delete'])
+
+const route = useRoute()
 
 const query = reactive({
   name: '',

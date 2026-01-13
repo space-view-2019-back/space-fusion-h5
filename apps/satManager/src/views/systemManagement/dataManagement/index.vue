@@ -91,20 +91,20 @@ onBeforeUnmount(() => {
   app.setConstellationPageHeaderVisible(false)
 })
 
-watch(
-  satelliteId,
-  (newVal) => {
-    if (newVal) {
-      getHandleConfigs()
-    }
-  },
-  { immediate: true }
-)
+// watch(
+//   satelliteId,
+//   (newVal) => {
+//     if (newVal) {
+//       getHandleConfigs()
+//     }
+//   },
+//   { immediate: true }
+// )
 
 const onHandle = (row: any) => {
   if (!handleConfigs.value || handleConfigs.value.length === 0) {
     ElMessage.error('未获取到处理配置！')
-    getHandleConfigs() // Try fetching again
+    // getHandleConfigs() // Try fetching again
     return
   }
 

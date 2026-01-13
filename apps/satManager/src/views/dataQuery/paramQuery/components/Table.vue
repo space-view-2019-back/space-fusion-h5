@@ -37,6 +37,7 @@
         :loading="tableLoading"
         :row-config="{
           isHover: true,
+          height: 40,
         }"
         element-loading-text="参数查询中..."
       />
@@ -57,7 +58,7 @@
             </SelectOption>
           </Select>
         </div>
-        <el-pagination
+        <Pagination
           v-model:current-page="tablePage.currentPage"
           v-model:page-size="pageSize"
           size="small"
@@ -66,7 +67,7 @@
           :total="tablePage.pageCount"
           @size-change="handleSizeChange"
           @current-change="handleCurrentChange"
-        ></el-pagination>
+        ></Pagination>
       </div>
     </div>
     <canvas v-show="false"></canvas>
@@ -211,13 +212,34 @@ const produceColumns = () => {
     title: '序号',
     type: 'seq',
     align: 'center',
-    width: '100',
+    width: '60',
+    fixed: 'left',
   })
+
+  /* 根据搜索条件决定第二列是显示星上时间还是插入时间 */
+  const timeType = query.value.timeType
+  if (timeType == '0') {
+    columns.push({
+      title: '星上时间',
+      field: 'satelliteTime',
+      align: 'center',
+      width: '150',
+      fixed: 'left',
+    })
+  } else if (timeType == '1') {
+    columns.push({
+      title: '入库时间',
+      field: 'insertTime',
+      align: 'center',
+      width: '150',
+      fixed: 'left',
+    })
+  }
+
   columns.push({
     title: '所属星',
     align: 'center',
     width: '200',
-
     slots: {
       default: ({ row }: { row: ParamDataJoiInstructionInfo }) => {
         if (!query.value.satelliteId) {
@@ -241,25 +263,8 @@ const produceColumns = () => {
       },
     },
   })
-  /* 根据搜索条件决定第二列是显示星上时间还是插入时间 */
-  const timeType = query.value.timeType
-  if (timeType == '0') {
-    columns.push({
-      title: '星上时间',
-      field: 'satelliteTime',
-      align: 'center',
-      minWidth: '150',
-    })
-  } else if (timeType == '1') {
-    columns.push({
-      title: '入库时间',
-      field: 'insertTime',
-      align: 'center',
-      minWidth: '150',
-    })
-  }
+
   const { showTypes } = searchQuery
-  console.log(searchQuery, 'searchQuery=----')
   if (!query.value.params) {
     return
   }
@@ -504,14 +509,14 @@ const getColumnWidth = (paraName: string) => {
     return 400
   }
 
-  if (paraName.includes('星上时间') || paraName.includes('入库时间')) {
-    return 200
-  }
+  const isTime = paraName.includes('星上时间') || paraName.includes('入库时间')
 
   const font =
     '700 13px -apple-system,BlinkMacSystemFont,Segoe UI,Roboto,PingFang SC,Hiragino Sans GB,Source Han Sans SC,Noto Sans CJK SC,Helvetica Neue,Helvetica,Arial,sans-serif,Apple Color Emoji,Segoe UI Emoji,Noto Color Emoji'
   // 计算出的长度 + table cell padding 20px + 1px余量
-  return Number(Math.ceil(getTextWidth(paraName, font)) + 20 + 1)
+  return Number(
+    Math.ceil(getTextWidth(paraName, font)) + (isTime ? 60 : 30) + 1
+  )
 }
 /**
  * 使用Canvas计算字符宽度

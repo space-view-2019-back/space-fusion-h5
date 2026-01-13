@@ -17,10 +17,37 @@
         inline-prompt
       />
     </template>
+    <template #templateActions="{ row }">
+      <div class="flex items-center justify-center">
+        <slot name="actions" :row="row">
+          <Button type="primary" link @click="emit('detail', row)">详情</Button>
+          <Button
+            type="primary"
+            link
+            @click="emit('edit', row)"
+            v-auth="['编辑模板', route]"
+          >
+            编辑
+          </Button>
+          <Button
+            type="danger"
+            link
+            @click="emit('delete', row)"
+            v-auth="['删除模板', route]"
+          >
+            删除
+          </Button>
+        </slot>
+      </div>
+    </template>
   </Table>
 </template>
 
 <script setup lang="ts">
+import { useRoute } from 'vue-router'
+
+import { Button } from '@monorepo/ui'
+
 import Table from './Table.vue'
 
 defineProps<{
@@ -29,6 +56,8 @@ defineProps<{
 }>()
 
 const emit = defineEmits(['detail', 'edit', 'delete', 'updateStatus'])
+
+const route = useRoute()
 
 const columns = [
   {
@@ -56,6 +85,11 @@ const columns = [
     label: '开放Api',
     slot: 'instructionChangeStatus',
     width: 100,
+  },
+  {
+    label: '操作',
+    slot: 'templateActions',
+    width: 200,
   },
 ]
 </script>

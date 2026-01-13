@@ -28,7 +28,12 @@
                 />
               </Select>
             </FormLabel>
-            <Button type="primary" size="small" @click="handleAdd(1)">
+            <Button
+              type="primary"
+              size="small"
+              @click="handleAdd(1)"
+              v-auth="['新增模版', route]"
+            >
               新建模板
             </Button>
           </div>
@@ -47,7 +52,12 @@
         <!-- Tab 2: 指令块模板 -->
         <TabPane label="指令块模板" name="2" class="flex h-full flex-col">
           <div class="mb-[10px] flex justify-end">
-            <Button type="primary" size="small" @click="handleAdd(2)">
+            <Button
+              type="primary"
+              size="small"
+              @click="handleAdd(2)"
+              v-auth="['添加指令块', route]"
+            >
               新建指令块
             </Button>
           </div>
@@ -65,7 +75,12 @@
         <!-- Tab 3: 数据块模板 -->
         <TabPane label="数据块模板" name="3" class="flex h-full flex-col">
           <div class="mb-[10px] flex justify-end">
-            <Button type="primary" size="small" @click="handleAdd(3)">
+            <Button
+              type="primary"
+              size="small"
+              @click="handleAdd(3)"
+              v-auth="['新建数据块', route]"
+            >
               新建数据块
             </Button>
           </div>
@@ -83,7 +98,12 @@
         <!-- Tab 4: 数据块数据域模板 -->
         <TabPane label="数据块数据域模板" name="4" class="flex h-full flex-col">
           <div class="mb-[10px] flex justify-end">
-            <Button type="primary" size="small" @click="handleAdd(4)">
+            <Button
+              type="primary"
+              size="small"
+              @click="handleAdd(4)"
+              v-auth="['添加数据块数据域', route]"
+            >
               新建数据块数据域
             </Button>
           </div>
@@ -112,6 +132,7 @@
 </template>
 
 <script setup lang="ts">
+import { useMenuList } from '@common/hooks/useMenuList'
 import { useAppStore } from '@common/store'
 
 import { onBeforeUnmount, onMounted, ref } from 'vue'
@@ -148,7 +169,7 @@ const {
 const dialogVisible = ref(false)
 const dialogType = ref(1)
 const currentData = ref<any>(null)
-const activeTab = ref('1')
+// const activeTab = ref('1')
 const currentTaskType = ref<string | number | null>()
 
 const taskTypeOptions = [
@@ -207,6 +228,9 @@ const handleDetail = (row: any) => {
 const handleSuccess = () => {
   getData()
 }
+
+// 菜单权限hooks
+const { activeTab, commentList, route } = useMenuList('1')
 
 onMounted(() => {
   app.getSatelliteGroup()

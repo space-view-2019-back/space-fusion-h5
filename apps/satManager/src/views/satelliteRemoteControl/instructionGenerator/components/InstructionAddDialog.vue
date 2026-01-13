@@ -33,11 +33,16 @@
           </vxe-table>
         </div>
       </FormItem>
-      <FormItem>
-        <Button type="primary" @click="onSaveConfirmed">确认添加</Button>
-        <Button @click="closeDialog">取消</Button>
-      </FormItem>
     </Form>
+
+    <template #footer>
+      <div class="flex w-full items-center justify-end">
+        <Button @click="closeDialog" size="small">取消</Button>
+        <Button type="primary" @click="onSaveConfirmed" size="small">
+          确认添加
+        </Button>
+      </div>
+    </template>
 
     <!-- 圈次选择对话框组件 -->
     <PlanSelectDialog
@@ -50,24 +55,17 @@
 
 <script setup lang="ts">
 import { useUserStore } from '@common/store'
+import PlanSelectDialog from '@satManager/components/PlanSelectDialog.vue'
 
 import { ref } from 'vue'
 
 import { ElMessage } from 'element-plus'
 
-import {
-  Button,
-  Dialog,
-  Form,
-  FormItem,
-} from '@monorepo/ui'
+import { Button, Dialog, Form, FormItem } from '@monorepo/ui'
 
 import { telemetryPlanApi } from '@/utils/generatedRequest'
 
 import { useInstructionGenerator } from '../hooks/useInstructionGenerator'
-import PlanSelectDialog from '@satManager/components/PlanSelectDialog.vue'
-
-
 
 // 状态管理
 const { state } = useInstructionGenerator()

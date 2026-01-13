@@ -369,6 +369,11 @@ const insertInsList = async (stationId: number) => {
     ElMessage.success('序列发送成功！')
     const fixedIns = table.value.data.filter((item) => item.isFixed)
     setSelectedInstruction(fixedIns)
+
+    // 指令队列进度滚动到底部
+    setTimeout(() => {
+      eventbus.$emit('scrollToBottom')
+    }, 1000)
   }
 }
 
@@ -510,6 +515,19 @@ const sendInsDirectly = async (stationId: number, row: any) => {
     if (!row.isFixed) {
       removeSelectedInstruction(row.uuid)
     }
+
+    // 判断响应圈次和当前圈次是否一致
+    const responsePlan = promise.data.info
+    const currentPlan = instructionSendStore.currentPlan
+    if (responsePlan?.id != currentPlan.id) {
+      // 切换圈次
+      instructionSendStore.setCurrentPlan(responsePlan)
+    }
+
+    // 指令队列进度滚动到底部
+    setTimeout(() => {
+      eventbus.$emit('scrollToBottom')
+    }, 1000)
   }
 }
 
@@ -530,6 +548,11 @@ const sendBlockDirectly = async (stationId: number, row: any) => {
     if (!row.isFixed) {
       removeSelectedInstruction(row.uuid)
     }
+
+    // 指令队列进度滚动到底部
+    setTimeout(() => {
+      eventbus.$emit('scrollToBottom')
+    }, 1000)
   }
 }
 

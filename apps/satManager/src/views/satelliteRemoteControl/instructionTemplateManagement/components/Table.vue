@@ -29,7 +29,7 @@
            For simplicity, I will use slots for custom content if columns are dynamic.
        -->
 
-      <vxe-column title="操作" width="250" fixed="right" align="center">
+      <!-- <vxe-column title="操作" width="250" fixed="right" align="center">
         <template #default="{ row }">
           <div class="flex items-center justify-center">
             <slot name="actions" :row="row">
@@ -45,7 +45,7 @@
             </slot>
           </div>
         </template>
-      </vxe-column>
+      </vxe-column> -->
     </vxe-table>
   </div>
 </template>
@@ -62,6 +62,7 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits(['detail', 'edit', 'delete'])
+
 
 const formatAdapter = (formatter: any) => {
   return ({ row, column, cellValue }: any) => {

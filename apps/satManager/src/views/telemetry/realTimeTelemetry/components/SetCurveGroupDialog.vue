@@ -1,18 +1,11 @@
 <template>
   <div>
-    <BaseDialog
+    <Dialog
       v-model:visible="visible"
       modal
       title="曲线分组 "
-      description="曲线展示信息"
-      :tabs="[
-        {
-          name: 'default',
-          label: '分组条件',
-          icon: 'file-circle',
-        },
-      ]"
       @confirm="submit"
+      width="700px"
     >
       <div class="from px-[48px] pt-[20px] pb-[30px]">
         <CustomFormItem
@@ -20,13 +13,15 @@
           label="组名"
           :required="true"
           form-type="select"
+          :label-width="100"
           filterable
           allow-create
           showType="dialog"
           :options="options"
+          :input-full-width="true"
         />
 
-        <CustomFormItem
+        <!-- <CustomFormItem
           v-model="visibleType"
           label="可见范围"
           form-type="radio"
@@ -37,9 +32,13 @@
               value: '0',
             },
           ]"
-        />
+        /> -->
       </div>
-    </BaseDialog>
+      <template #footer>
+        <Button @click="clone" size="small">取消</Button>
+        <Button type="primary" @click="submit" size="small">确定</Button>
+      </template>
+    </Dialog>
   </div>
 </template>
 
@@ -47,7 +46,7 @@
 // import CustomSelect from '@/components/CustomSelect/index.vue'
 import { computed, onBeforeMount, onBeforeUnmount, ref, watch } from 'vue'
 
-import { BaseDialog, CustomFormItem } from '@monorepo/ui'
+import { Button, CustomFormItem, Dialog } from '@monorepo/ui'
 
 // import { useFormItem } from '@/hooks/FormItem'
 import { useAppStore, useRealTimeTelemetryStore } from '@/store'
