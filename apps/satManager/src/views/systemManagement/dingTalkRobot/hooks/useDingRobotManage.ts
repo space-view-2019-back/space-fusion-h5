@@ -55,10 +55,10 @@ export function useDingRobotManage() {
   }
 
   // 删除钉钉机器人
-  const deleteDingRobot = async (dataId: string) => {
+  const deleteDingRobot = async (row: DingBootVo) => {
     try {
       await ElMessageBox.confirm(
-        '此操作将删除该钉钉机器人配置，是否继续?',
+        `此操作将删除【${row.name}】钉钉机器人，是否继续?`,
         '提示',
         {
           confirmButtonText: '确定',
@@ -67,7 +67,7 @@ export function useDingRobotManage() {
         }
       )
 
-      const response = await dingRobotApi.dingRobotControllerRemove(dataId)
+      const response = await dingRobotApi.dingRobotControllerRemove(row.id!)
       if (response.data.status) {
         ElMessage.success('删除成功')
         return true

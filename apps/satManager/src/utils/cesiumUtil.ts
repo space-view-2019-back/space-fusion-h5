@@ -5,6 +5,302 @@ import { getRandomId } from '@monorepo/utils'
 import pointIcon from '@/assets/images/point.png'
 
 /**
+ * 绑定雷达效果
+ */
+export const bindRendering = () => {
+  /*
+    流动纹理线
+    color 颜色
+    duration 持续时间 毫秒
+  */
+  // 定义 EllipsoidFadeMaterialProperty 的接口类型
+  interface EllipsoidFadeMaterialPropertyType {
+    _definitionChanged: Cesium.Event
+    _color: Cesium.Color | Cesium.Property | undefined
+    _colorSubscription: (() => void) | undefined
+    color: Cesium.Color | Cesium.Property
+    duration: number
+    _time: number
+    _phase: number
+    isConstant: boolean
+    definitionChanged: Cesium.Event
+    getType(time: any): string
+    getValue(time: any, result: any): any
+    equals(other: any): boolean
+  }
+
+  function EllipsoidFadeMaterialProperty(
+    this: EllipsoidFadeMaterialPropertyType,
+    color: Cesium.Color,
+    duration: number,
+    phase = 0
+  ) {
+    this._definitionChanged = new Cesium.Event()
+    this._color = undefined
+    this._colorSubscription = undefined
+    this.color = color
+    this.duration = duration
+    this._time = new Date().getTime()
+    this._phase = phase // 相位偏移
+  }
+  // 使用 Object.defineProperty 替代已废弃的 Cesium.defineProperties
+  Object.defineProperty(EllipsoidFadeMaterialProperty.prototype, 'isConstant', {
+    get: function (this: EllipsoidFadeMaterialPropertyType) {
+      return false
+    },
+    configurable: true,
+    enumerable: true,
+  })
+
+  Object.defineProperty(
+    EllipsoidFadeMaterialProperty.prototype,
+    'definitionChanged',
+    {
+      get: function (this: EllipsoidFadeMaterialPropertyType) {
+        return this._definitionChanged
+      },
+      configurable: true,
+      enumerable: true,
+    }
+  )
+
+  // 手动实现 color 属性的 getter 和 setter，替代 Cesium.createPropertyDescriptor
+  Object.defineProperty(EllipsoidFadeMaterialProperty.prototype, 'color', {
+    get: function (this: EllipsoidFadeMaterialPropertyType) {
+      return this._color
+    },
+    set: function (
+      this: EllipsoidFadeMaterialPropertyType,
+      value: Cesium.Color | Cesium.Property
+    ) {
+      const oldValue = this._color
+      if (oldValue !== value) {
+        // 取消旧的订阅
+        if (Cesium.defined(this._colorSubscription)) {
+          if (typeof this._colorSubscription === 'function') {
+            this._colorSubscription()
+          }
+          this._colorSubscription = undefined
+        }
+        // 设置新值
+        this._color = value
+        // 如果新值是 Property 对象，订阅其变化
+        if (
+          Cesium.defined(value) &&
+          'definitionChanged' in value &&
+          Cesium.defined((value as Cesium.Property).definitionChanged)
+        ) {
+          this._colorSubscription = (
+            value as Cesium.Property
+          ).definitionChanged.addEventListener(() => {
+            this._definitionChanged.raiseEvent(this)
+          })
+        }
+        // 触发定义变化事件
+        this._definitionChanged.raiseEvent(this)
+      }
+    },
+    configurable: true,
+    enumerable: true,
+  })
+  EllipsoidFadeMaterialProperty.prototype.getType = function (
+    this: EllipsoidFadeMaterialPropertyType,
+    time: any
+  ) {
+    return 'EllipsoidFade'
+  }
+  EllipsoidFadeMaterialProperty.prototype.getValue = function (
+    this: EllipsoidFadeMaterialPropertyType,
+    time: any,
+    result: any
+  ) {
+    if (!Cesium.defined(result)) {
+      result = {}
+    }
+    // 处理 color 属性，支持 Property 对象或直接值
+    if (Cesium.defined(this._color)) {
+      if (
+        'getValue' in this._color &&
+        Cesium.defined((this._color as Cesium.Property).getValue) &&
+        typeof (this._color as Cesium.Property).getValue === 'function'
+      ) {
+        // 如果是 Property 对象，调用其 getValue 方法
+        result.color = (this._color as Cesium.Property).getValue(
+          time,
+          result.color
+        )
+      } else {
+        // 如果是直接值，克隆它
+        result.color = Cesium.Color.clone(
+          this._color as Cesium.Color,
+          result.color || new Cesium.Color()
+        )
+      }
+    } else {
+      result.color = Cesium.Color.clone(
+        Cesium.Color.WHITE,
+        result.color || new Cesium.Color()
+      )
+    }
+    // result.time = ((new Date().getTime() - this._time) % this.duration) / this.duration
+    const timeSinceStart = (new Date().getTime() - this._time) % this.duration
+    result.time = (timeSinceStart / this.duration + this._phase) % 1 // 应用相位偏移
+    return result
+  }
+  EllipsoidFadeMaterialProperty.prototype.equals = function (
+    this: EllipsoidFadeMaterialPropertyType,
+    other: any
+  ) {
+    if (this === other) {
+      return true
+    }
+    if (!(other instanceof EllipsoidFadeMaterialProperty)) {
+      return false
+    }
+    // 手动比较 color 属性
+    const thisColor = this._color
+    const otherColor = (other as EllipsoidFadeMaterialPropertyType)._color
+    if (thisColor === otherColor) {
+      return true
+    }
+    if (!Cesium.defined(thisColor) || !Cesium.defined(otherColor)) {
+      return false
+    }
+    // 如果都是 Color 对象，使用 equals 方法
+    if (
+      Cesium.defined(thisColor.equals) &&
+      typeof thisColor.equals === 'function'
+    ) {
+      return (
+        (thisColor as any).equals(otherColor) &&
+        this._phase === (other as EllipsoidFadeMaterialPropertyType)._phase
+      )
+    }
+    // 否则直接比较
+    return (
+      Cesium.Color.equals(
+        thisColor as Cesium.Color,
+        otherColor as Cesium.Color
+      ) && this._phase === (other as EllipsoidFadeMaterialPropertyType)._phase
+    )
+  }
+  // @ts-ignore - 动态扩展 Cesium 对象
+  Cesium.EllipsoidFadeMaterialProperty = EllipsoidFadeMaterialProperty
+  // @ts-ignore - 动态扩展 Material 类型
+  Cesium.Material.EllipsoidFadeType = 'EllipsoidFade'
+  // @ts-ignore - 动态扩展 Material 类型
+  Cesium.Material.EllipsoidFadeSource =
+    'czm_material czm_getMaterial(czm_materialInput materialInput)\n' +
+    '{\n' +
+    'czm_material material = czm_getDefaultMaterial(materialInput);\n' +
+    'material.diffuse = 1.5 * color.rgb;\n' +
+    'vec2 st = materialInput.st;\n' +
+    'float dis = distance(st, vec2(0.5, 0.5));\n' +
+    'float per = fract(time);\n' +
+    'if(dis > per * 0.5){\n' +
+    'material.alpha = 0.0;\n' +
+    'discard;\n' +
+    '}else {\n' +
+    'material.alpha = color.a  * dis / per / 1.0;\n' +
+    '}\n' +
+    'return material;\n' +
+    '}'
+  // @ts-ignore - 动态扩展 Material 类型，访问内部 _materialCache
+  Cesium.Material._materialCache.addMaterial(
+    // @ts-ignore
+    Cesium.Material.EllipsoidFadeType,
+    {
+      fabric: {
+        // @ts-ignore
+        type: Cesium.Material.EllipsoidFadeType,
+        uniforms: {
+          color: new Cesium.Color(1.0, 0.0, 0.0, 1),
+          time: 0,
+        },
+        // @ts-ignore
+        source: Cesium.Material.EllipsoidFadeSource,
+      },
+      translucent: function (material: any) {
+        return true
+      },
+    }
+  )
+}
+
+export const timeFormat = (viewer: Cesium.Viewer) => {
+  //cesium时钟时间格式化
+  function CesiumTimeFormatter(datetime: Cesium.JulianDate, viewModel: any) {
+    const julianDT = new Cesium.JulianDate()
+    Cesium.JulianDate.addHours(datetime, 8, julianDT)
+    const gregorianDT = Cesium.JulianDate.toGregorianDate(julianDT)
+
+    const hour = gregorianDT.hour + ''
+    const minute = gregorianDT.minute + ''
+    const second = gregorianDT.second + ''
+    return `${hour.padStart(2, '0')}:${minute.padStart(2, '0')}:${second.padStart(
+      2,
+      '0'
+    )}`
+  }
+  //cesium时钟日期格式化
+  function CesiumDateFormatter(
+    datetime: Cesium.JulianDate,
+    viewModel: any,
+    ignoredate: boolean
+  ) {
+    const julianDT = new Cesium.JulianDate()
+    Cesium.JulianDate.addHours(datetime, 8, julianDT)
+    const gregorianDT = Cesium.JulianDate.toGregorianDate(julianDT)
+
+    return `${gregorianDT.year}年${gregorianDT.month}月${gregorianDT.day}日`
+  }
+
+  function twoDigits(str: number) {
+    return String(str).length < 2 ? '0' + str : str
+  }
+  //cesium时间轴格式化
+  function CesiumDateTimeFormatter(
+    datetime: Cesium.JulianDate,
+    viewModel: any,
+    ignoredate: boolean
+  ) {
+    const date = new Date()
+    const h = 0 - date.getTimezoneOffset()
+    const dateZone = Cesium.JulianDate.addMinutes(
+      datetime,
+      h,
+      new Cesium.JulianDate()
+    )
+    const t = Cesium.JulianDate.toGregorianDate(dateZone)
+    const i = t.millisecond
+    let r = ' UTC'
+    // @ts-ignore
+    if (0 < i && this._timeBarSecondsSpan < 3600) {
+      for (r = Math.floor(i).toString(); r.length < 3; ) r = '0' + r
+      r = '.' + r
+    }
+    //这里就是设置格式的地方
+    return (
+      t.year +
+      '-' +
+      t.month +
+      '-' +
+      t.day +
+      ' ' +
+      twoDigits(t.hour) +
+      ':' +
+      twoDigits(t.minute) +
+      ':' +
+      twoDigits(t.second)
+    )
+  }
+  // @ts-ignore
+  viewer.timeline.makeLabel = CesiumDateTimeFormatter
+  viewer.animation.viewModel.dateFormatter = CesiumDateFormatter as any
+  viewer.animation.viewModel.timeFormatter = CesiumTimeFormatter
+}
+
+/**
  * 将笛卡尔坐标转换为经纬度坐标
  * @param cartesian3 笛卡尔坐标
  * @returns 经纬度坐标对象，包含longitude和latitude属性

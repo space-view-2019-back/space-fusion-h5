@@ -4,30 +4,28 @@
     :class="{ 'viewer-container-full': !isShowKeyInformations }"
   >
     <!-- TODO: 需要实现 Cesium 地球视图 -->
-    <!-- <vc-viewer ref="vcViewer" v-bind="viewerOptions" @ready="ready">
+    <vc-viewer ref="vcViewer" v-bind="viewerOptions" @ready="ready">
       <vc-datasource-czml
         :czml="czml"
         @click="clickCzml"
         @ready="readyCzml"
         @clickout="clickCzmlOut"
-        :show="true"
-        v-if="czml"
-      ></vc-datasource-czml>
-    </vc-viewer> -->
+      />
+    </vc-viewer>
     <div class="placeholder">地球视图 - 待完善</div>
     <!-- TODO: 需要迁移以下组件 -->
     <!-- 动画 -->
-    <!-- <Animation
+    <Animation
       class="animation-constainer"
       :isPaused="isPaused"
       :dateTime="dateTime"
-      @updateMultiplier="updateMultiplier"
-      @resetTime="resetTime"
-      @pauseAnimation="pauseAnimation"
-    /> -->
+      @update-multiplier="updateMultiplier"
+      @reset-time="resetTime"
+      @pause-animation="pauseAnimation"
+    />
     <!-- 功能列表 -->
     <!-- <div class="cesium-btns">
-      <el-button type="text" @click="toggleSceneMode">...</el-button>
+      <el-button link @click="toggleSceneMode">...</el-button>
     </div> -->
     <!-- 鹰眼地图 -->
     <!-- <eye-view
@@ -39,46 +37,423 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, watch } from 'vue'
+import { shallowRef } from 'vue'
+import { ref } from 'vue'
 
+import { useRoute } from 'vue-router'
+
+import baseStationIcon from '@/assets/images/bigScreen/base-station2.png'
 import { useMonitorCenterStore } from '@/store/modules/monitorCenter'
+import { bindRendering, timeFormat } from '@/utils/cesiumUtil'
 import eventbus from '@/utils/eventbus'
-import { cesiumApi, tleApi } from '@/utils/generatedRequest'
+import { cesiumApi } from '@/utils/generatedRequest'
+
+import Animation from './Animation.vue'
 
 const monitorCenterStore = useMonitorCenterStore()
+const route = useRoute()
 const isShowKeyInformations = computed(
   () => monitorCenterStore.isShowKeyInformations
 )
+const viewer = shallowRef<any>(null)
 
-// TODO: 需要实现以下功能
-// - Cesium 地球视图初始化
-// - 加载 CZML 数据 (使用 cesiumApi.cesiumControllerGetCzmlByCondition 或 tleApi)
-// - 添加地面站标记
-// - 卫星覆盖范围显示
-// - 动画控制
-// - 场景模式切换
+const viewerOptions = {
+  animation: true,
+  baseLayerPicker: false,
+  infoBox: false,
+  shouldAnimate: true,
+  scene3DOnly: false,
+  sceneModePicker: false,
+  logo: false,
+  homeButton: false,
+  timeline: true,
+  selectionIndicator: false,
+}
+const isPaused = ref(false)
+const dateTime = ref<string[]>([])
+const multiplier = ref(1)
+const updateMultiplier = (_multiplier: number) => {
+  viewer.value.clockViewModel.multiplier = _multiplier
+  multiplier.value = _multiplier
+  updateTime()
+  viewer.value.clockViewModel.shouldAnimate = true
+}
+
+const updateTime = () => {
+  const currentTime = viewer.value.clock.currentTime
+  const newTime = Cesium.JulianDate.addHours(
+    currentTime,
+    8,
+    new Cesium.JulianDate()
+  ) // 直接加8小时
+  const updatedIsoString = Cesium.JulianDate.toIso8601(newTime)
+  dateTime.value = updatedIsoString.slice(0, 19).split('T')
+}
+
+const resetTime = () => {
+  isPaused.value = false
+  viewer.value.clockViewModel.currentTime = Cesium.JulianDate.now()
+  updateTime()
+}
+const pauseAnimation = (value: boolean) => {
+  isPaused.value = value
+  viewer.value.clockViewModel.shouldAnimate = !value
+}
+const czml = shallowRef<any[]>([])
+const clickCzml = (e: any) => {
+  console.log(e)
+}
+const readyCzml = (e: any) => {
+  console.log(e)
+}
+const clickCzmlOut = (e: any) => {
+  console.log(e)
+}
+const czmlLoading = ref(false)
+const getCzmlData = async (satelliteIds: string[]) => {
+  czmlLoading.value = true
+  let result = await cesiumApi.cesiumControllerGetCzmlByCondition({
+    satelliteIds: satelliteIds,
+    menuId: route.meta.id!,
+  })
+  czml.value = handleCzml(result.data.info!)
+  czmlLoading.value = false
+}
+
+const handleCzml = (czmlStr: string) => {
+  try {
+    const czml = JSON.parse(czmlStr)
+    czml.forEach((e: any) => {
+      if (e.path) {
+        e.path.material.solidColor.color.rgba = [137, 198, 215, 240]
+      }
+      const labelOffset = e?.label?.pixelOffset
+      if (labelOffset?.cartesian2) {
+        labelOffset.cartesian2 = [0, -45]
+        e.label.verticalOrigin = 'BOTTOM'
+        e.label.horizontalOrigin = 'CENTER'
+      }
+    })
+    return czml
+  } catch (error) {
+    console.error(error)
+    return []
+  }
+}
+
+const addBaseStation = (
+  stationList: {
+    id: string
+    name: string
+    providerId: string
+    longitude: number
+    latitude: number
+    altitude: number
+  }[]
+) => {
+  const stationIdList: string[] = []
+  const baseStationEntities = stationList.map((e) => {
+    stationIdList.push(e.id)
+    const phaseOffset = Math.random()
+    return {
+      id: e.id,
+      name: '基站图标',
+      position: Cesium.Cartesian3.fromDegrees(e.longitude, e.latitude, 55000.0),
+      label: {
+        text: e.name,
+        scale: 0.5,
+        font: '24px Helvetica',
+        fillColor: Cesium.Color.WHITE,
+        outlineColor: Cesium.Color.BLACK,
+        outlineWidth: 2,
+        style: Cesium.LabelStyle.FILL_AND_OUTLINE,
+        pixelOffset: new Cesium.Cartesian2(0, 6),
+      },
+      billboard: {
+        image: baseStationIcon,
+        scale: 1.0,
+        width: 24,
+        height: 39,
+        scaleByDistance: new Cesium.NearFarScalar(1.5e2, 2.0, 1.5e7, 0.5),
+      },
+      ellipse: {
+        height: 12,
+        semiMinorAxis: 1700000.0,
+        semiMajorAxis: 1700000.0,
+        material: new (Cesium as any).EllipsoidFadeMaterialProperty(
+          new Cesium.Color(24 / 255, 1, 240 / 255, 0.4),
+          3000,
+          phaseOffset
+        ),
+      },
+      raw: e,
+    }
+  })
+  // 删除entities中不存在的id
+  const removeIdList: string[] = []
+  viewer.value.entities.values.forEach((entity: any) => {
+    const { id } = entity.defParams || {}
+    if (!stationIdList.includes(entity.id) && entity.name === '基站图标') {
+      removeIdList.push(entity.id)
+    }
+  })
+  removeIdList.forEach((id) => {
+    viewer.value.entities.removeById(id)
+  })
+
+  // 添加entities中不存在的id
+  baseStationEntities.forEach((e) => {
+    if (!viewer.value.entities.getById(e.id)) {
+      let entity = viewer.value.entities.add(e)
+      entity.addProperty('defParams')
+      entity.defParams = {
+        id: e.id,
+        name: e.name,
+        providerId: e.raw.providerId,
+        longitude: e.raw.longitude,
+        latitude: e.raw.latitude,
+        altitude: e.raw.altitude,
+      }
+    }
+  })
+}
+
+onMounted(() => {
+  eventbus.$on('satelliteSelectChange', getCzmlData)
+  eventbus.$on('stationSelectChange', addBaseStation)
+})
+
+onBeforeUnmount(() => {
+  eventbus.$off('satelliteSelectChange')
+  eventbus.$off('stationSelectChange')
+})
+const ready = (cesiumInstance: any) => {
+  const { Cesium: cesium, viewer: v } = cesiumInstance
+  viewer.value = v
+
+  // 关闭HDR
+  v.scene.highDynamicRange = false
+  v.scene.globe.depthTestAgainstTerrain = false
+  v.scene.globe.enableLighting = true
+  v.scene.postProcessStages.fxaa.enabled = false
+
+  // 绑定雷达渲染事件
+  bindRendering()
+  timeFormat(v)
+  // 监听速率
+  monitoring()
+  // 其余操作
+  setTimeout(() => {
+    // othersOperation(v)
+  }, 1000)
+}
+
+const isDestroy = ref(false)
+const monitoring = async () => {
+  while (!isDestroy.value) {
+    isPaused.value = !viewer.value.clockViewModel.shouldAnimate
+    updateTime()
+    await new Promise((resolve) => setTimeout(resolve, 1000))
+  }
+}
+onBeforeUnmount(() => {
+  isDestroy.value = true
+})
+
+const othersOperation = (viewer: any) => {
+  // //  加载中国地图多线
+  // loadGeoJson(viewer, '/chinaFill.json', {
+  //   stroke: new Cesium.Color(174 / 255, 231 / 255, 1, 1),
+  //   strokeWidth: 1,
+  //   fill: new Cesium.Color(14 / 255, 28 / 255, 60 / 255, 0.5),
+  // })
+  // // 动态范围墙
+  // const walls = [mainland, hainan, taiwan]
+  // walls.forEach((item) => {
+  //   dynamicWall(viewer, item)
+  // })
+  // // 更换_selectionIndicator样式
+  // changeSelectionIndicator(viewer)
+}
+
+watch(isShowKeyInformations, () => {
+  nextTick(() => {
+    viewer.value.timeline?.resize()
+  })
+})
 </script>
 
 <style lang="scss" scoped>
+@import 'vue-cesium/dist/index.css';
+
 .viewer-container {
-  height: 100vh;
   width: 100%;
-  position: fixed;
-  z-index: 2;
-  top: 0;
-  left: 0;
-  overflow: hidden;
-  .placeholder {
-    padding: 20px;
-    color: #fff;
-    text-align: center;
-    height: 100%;
+  height: 100%;
+  :deep(.cesium-viewer-bottom) {
+    display: none !important;
+  }
+
+  :deep(.cesium-viewer-animationContainer) {
+    display: none;
+  }
+  .animation-constainer {
+    position: absolute;
+    left: 416px;
+    bottom: 7px;
+    width: 200px;
+    height: 90px;
+    overflow: hidden;
+    z-index: 4;
+  }
+  :deep(.cesium-viewer-timelineContainer) {
+    left: calc(396px + 130px + 90px) !important;
+    bottom: 22px;
+    width: calc(100% - 376 * 2px - 169px - 110px);
+    z-index: 4;
+    height: 42px;
+    .cesium-timeline-main {
+      height: 100%;
+      border: none;
+      .cesium-timeline-bar {
+        height: 100%;
+        background: none;
+        .cesium-timeline-ticTiny {
+          top: 20px !important;
+          height: 6px;
+        }
+        .cesium-timeline-ticSub,
+        .cesium-timeline-ticMain {
+          top: 14px !important;
+          height: 12px;
+        }
+        .cesium-timeline-icon16 {
+          top: -1px;
+          background-image: url('@/assets/images/bigScreen/timeline.png');
+          background-size: 11px 12px;
+          margin-left: 3px;
+          background-position: 0px 0px !important;
+        }
+        .cesium-timeline-ticLabel {
+          top: 26px;
+          // 禁止文字被选中
+          -webkit-user-select: none;
+          -moz-user-select: none;
+          -ms-user-select: none;
+          user-select: none;
+        }
+      }
+      .cesium-timeline-trackContainer {
+        top: -16px;
+        border-color: #5c5c5c;
+      }
+      .cesium-timeline-needle {
+        top: 14px;
+        height: 12px;
+        width: 1px;
+        background: #00c2c2;
+      }
+      .cesium-timeline-ruler {
+        z-index: 9 !important;
+      }
+    }
+  }
+
+  .cesium-btns {
+    position: absolute;
     display: flex;
+    flex-direction: column;
     align-items: center;
-    justify-content: center;
+    justify-content: space-between;
+    top: 100px;
+    right: 386px;
+    width: 34px;
+    padding: 5px 0px;
+    background-color: rgba($color: #212837, $alpha: 0.8);
+    border-radius: 17px;
+    z-index: 3;
+    transition: right 0.3s;
+    .el-button {
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      margin: 2px 0;
+      cursor: pointer !important;
+
+      :hover {
+        color: #6dffe9;
+      }
+    }
+
+    .icon {
+      color: #fff;
+      width: 23px;
+      height: 23px;
+      margin-right: 0px;
+    }
+
+    .isActive {
+      color: #6dffe9;
+    }
+  }
+
+  .eye-view {
+    position: absolute;
+    width: 216px;
+    height: 216px;
+    z-index: 4;
+    bottom: 60px;
+    right: 386px;
+  }
+
+  .edit-angle-panel {
+    position: absolute;
+    width: 220px;
+    z-index: 4;
+    top: 80px;
+    left: 400px;
+    padding: 4px;
+    border-radius: 6px;
+    background-color: rgba($color: #000000, $alpha: 0.4);
+  }
+
+  .bottom-mask {
+    position: absolute;
+    pointer-events: none;
+    bottom: 0;
+    right: 0;
+    width: 100vw;
+    height: 232px;
+    background: url('@/assets/images/bigScreen/background-bottom.png') no-repeat
+      0;
+    background-size: 100% 100%;
+    z-index: 3;
+  }
+  .def-cascader {
+    position: fixed;
+    left: 400px;
+    top: 100px;
+    z-index: 9999;
   }
 }
+
 .viewer-container-full {
-  // 全屏样式
+  .animation-constainer {
+    position: absolute;
+    left: 20px;
+    bottom: 7px;
+    width: 190px;
+    height: 90px;
+    overflow: hidden;
+    z-index: 4;
+  }
+  :deep(.cesium-viewer-timelineContainer) {
+    left: calc(130px + 80px) !important;
+    width: calc(100% - 169px - 80px);
+  }
+  .cesium-btns {
+    right: 20px;
+    transition: right 0.3s;
+  }
 }
 </style>

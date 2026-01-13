@@ -26,6 +26,8 @@ onBeforeUnmount(() => {
 </script>
 
 <style lang="scss" scoped>
+@import 'vue-cesium/dist/index.css';
+
 .imaging-task-container {
   position: relative;
   width: 100%;

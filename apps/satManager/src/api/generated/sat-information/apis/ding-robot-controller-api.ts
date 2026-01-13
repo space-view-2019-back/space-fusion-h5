@@ -175,6 +175,43 @@ export const DingRobotControllerApiAxiosParamCreator = function (configuration?:
                 options: localVarRequestOptions,
             };
         },
+        /**
+         * 测试机器人配置是否正常
+         * @summary 机器人测试
+         * @param {string} dataId 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        dingRobotControllerTest: async (dataId: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'dataId' is not null or undefined
+            assertParamExists('dingRobotControllerTest', 'dataId', dataId)
+            const localVarPath = `/dingRobot/test`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            if (dataId !== undefined) {
+                localVarQueryParameter['dataId'] = dataId;
+            }
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
     }
 };
 
@@ -235,6 +272,19 @@ export const DingRobotControllerApiFp = function(configuration?: Configuration) 
             const localVarOperationServerBasePath = operationServerMap['DingRobotControllerApi.dingRobotControllerSave']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
+        /**
+         * 测试机器人配置是否正常
+         * @summary 机器人测试
+         * @param {string} dataId 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async dingRobotControllerTest(dataId: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseObject>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.dingRobotControllerTest(dataId, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['DingRobotControllerApi.dingRobotControllerTest']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
     }
 };
 
@@ -283,6 +333,16 @@ export const DingRobotControllerApiFactory = function (configuration?: Configura
         dingRobotControllerSave(saveDingBootDTO: SaveDingBootDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject> {
             return localVarFp.dingRobotControllerSave(saveDingBootDTO, options).then((request) => request(axios, basePath));
         },
+        /**
+         * 测试机器人配置是否正常
+         * @summary 机器人测试
+         * @param {string} dataId 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        dingRobotControllerTest(dataId: string, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject> {
+            return localVarFp.dingRobotControllerTest(dataId, options).then((request) => request(axios, basePath));
+        },
     };
 };
 
@@ -324,6 +384,15 @@ export interface DingRobotControllerApiInterface {
      * @throws {RequiredError}
      */
     dingRobotControllerSave(saveDingBootDTO: SaveDingBootDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
+
+    /**
+     * 测试机器人配置是否正常
+     * @summary 机器人测试
+     * @param {string} dataId 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    dingRobotControllerTest(dataId: string, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
 
 }
 
@@ -372,6 +441,17 @@ export class DingRobotControllerApi extends BaseAPI implements DingRobotControll
      */
     public dingRobotControllerSave(saveDingBootDTO: SaveDingBootDTO, options?: RawAxiosRequestConfig) {
         return DingRobotControllerApiFp(this.configuration).dingRobotControllerSave(saveDingBootDTO, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 测试机器人配置是否正常
+     * @summary 机器人测试
+     * @param {string} dataId 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public dingRobotControllerTest(dataId: string, options?: RawAxiosRequestConfig) {
+        return DingRobotControllerApiFp(this.configuration).dingRobotControllerTest(dataId, options).then((request) => request(this.axios, this.basePath));
     }
 }
 

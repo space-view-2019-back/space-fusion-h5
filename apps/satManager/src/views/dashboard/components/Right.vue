@@ -4,51 +4,181 @@
     :class="{ 'hidden-right': !isShowKeyInformations }"
   >
     <!-- TODO: 需要迁移以下组件 -->
-    <!-- <title-box
+    <title-box
       iconUrl="transit"
       titleCn="过境圈次信息"
       titleEn="Satellite list of Constellation"
-    /> -->
+    />
     <!-- 多星过境统计 -->
-    <!-- <div class="multiple-transit-statistics" v-if="!isSingleTransitDetails">
+    <div class="multiple-transit-statistics" v-if="!isSingleTransitDetails">
       <transit-statistics class="transit-statistics" :statistics="statistics" />
-      <div class="information-scroll-container">
+      <div
+        ref="informationScrollContainerRef"
+        class="information-scroll-container"
+        @mouseover="isAutoFocus = false"
+        @mouseout="isAutoFocus = true"
+      >
         <transit-information
           v-for="(item, index) in transitDetailsArr"
           :serial="index"
           :key="index"
           showTopInfo
           :transitDetails="item"
-          @goSingleTransitDetails="goSingleTransitDetails(item)"
+          @go-single-transit-details="goSingleTransitDetails(item)"
         />
       </div>
-    </div> -->
+    </div>
     <!-- 单星详情 -->
-    <!-- <SingleSatelliteTransit
+    <SingleSatelliteTransit
       v-else
       :transitDetailsArr="getSingleTransitDetailsArr"
       :currentPlan="currentPlan"
-      @goMultipleTransitDetails="goMultipleTransitDetails"
-    /> -->
-    <div class="placeholder">右侧面板 - 待完善</div>
+      @go-multiple-transit-details="goMultipleTransitDetails"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onMounted, ref } from 'vue'
+
+import { useRoute } from 'vue-router'
+
+import { getRandomId } from '@monorepo/utils'
 
 import { useMonitorCenterStore } from '@/store/modules/monitorCenter'
+import eventbus from '@/utils/eventbus'
 import { telemetryPlanApi } from '@/utils/generatedRequest'
 
+import SingleSatelliteTransit from './SingleSatelliteTransit.vue'
+import TitleBox from './TitleBox.vue'
+import TransitInformation from './TransitInformation.vue'
+import TransitStatistics from './TransitStatistics.vue'
+
 const monitorCenterStore = useMonitorCenterStore()
+const route = useRoute()
 const isShowKeyInformations = computed(
   () => monitorCenterStore.isShowKeyInformations
 )
+const showTransitInformation = computed(
+  () => monitorCenterStore.showTransitInformation
+)
 
-// TODO: 需要实现以下功能
-// - 获取过境圈次统计信息 (使用 telemetryPlanApi.telemetryPlanControllerGetTelemetryPlanTotal)
-// - 自动聚焦到过境中的圈次
-// - 单星详情切换
+const isExit = ref(false)
+const isAutoFocus = ref(true)
+
+const currentPlan = ref<any>(null)
+
+const isSingleTransitDetails = ref(false)
+const statistics = ref<any[]>([
+  {
+    title: '已过境',
+    key: 'endCount',
+    value: null,
+  },
+  {
+    title: '过境中',
+    key: 'startCount',
+    value: null,
+  },
+  {
+    title: '即将过境',
+    key: 'soonStartCount',
+    value: null,
+  },
+  {
+    title: '未过境',
+    key: 'unStartCount',
+    value: null,
+  },
+])
+
+const transitDetailsArr = ref<any[]>([])
+
+const getSingleTransitDetailsArr = computed(() => {
+  if (currentPlan.value?.id) {
+    return transitDetailsArr.value.filter((e) => e.id === currentPlan.value?.id)
+  } else {
+    return transitDetailsArr.value
+  }
+})
+
+const messageId = ref('')
+const getTelemetryPlanTotal = async (satelliteIds: string[]) => {
+  const _messageId = getRandomId()
+  messageId.value = _messageId
+
+  while (!isExit.value && messageId.value === _messageId) {
+    if (showTransitInformation.value) {
+      await new Promise((resolve) => setTimeout(resolve, 1000 * 3))
+      continue
+    }
+    const promise =
+      await telemetryPlanApi.telemetryPlanControllerGetTelemetryPlanTotal({
+        satelliteIds: satelliteIds,
+        menuId: route.meta.id,
+      } as any)
+
+    if (promise?.data?.status) {
+      transitDetailsArr.value = promise.data.info?.planList || []
+
+      statistics.value.forEach((e) => {
+        // @ts-ignore
+        e.value = promise.data.info?.[e.key] || 0
+      })
+    }
+    await new Promise((resolve) => setTimeout(resolve, 1000 * 3))
+  }
+}
+
+const startAutoFocusOnTransiting = async () => {
+  while (!isExit.value) {
+    if (showTransitInformation.value) {
+      await new Promise((resolve) => setTimeout(resolve, 5000))
+      continue
+    }
+    if (isAutoFocus.value) {
+      const transitingElement = document.querySelector('.transiting')
+      const noTransitingElement = document.querySelector('.no-transit')
+      let target = (transitingElement || noTransitingElement)?.parentNode
+        ?.parentNode
+      if (!target) {
+        target =
+          document.querySelector('.overtime-transit')?.parentNode?.parentNode
+      }
+      if (!target) {
+        await new Promise((resolve) => setTimeout(resolve, 300))
+        continue
+      }
+      ;(target as HTMLElement).scrollIntoView({
+        behavior: 'smooth',
+        block: 'start',
+      })
+    }
+    await new Promise((resolve) => setTimeout(resolve, 5000))
+  }
+}
+
+onMounted(() => {
+  eventbus.$on('satelliteSelectChange', (satelliteIds: string[]) => {
+    getTelemetryPlanTotal(satelliteIds)
+  })
+  setTimeout(() => {
+    startAutoFocusOnTransiting()
+  }, 4000)
+})
+
+/**
+ * 切换到单星详情
+ */
+const goSingleTransitDetails = (item: any) => {
+  currentPlan.value = item
+  isSingleTransitDetails.value = true
+}
+
+const goMultipleTransitDetails = () => {
+  currentPlan.value = null
+  isSingleTransitDetails.value = false
+}
 </script>
 
 <style lang="scss" scoped>
@@ -59,7 +189,7 @@ const isShowKeyInformations = computed(
   padding: 16px 4px;
   margin: 16px;
   width: calc(360px - 4 * 2px);
-  height: calc(100vh - 72px - 16 * 2px - 16 * 2px);
+  height: calc(100vh - 72px - 16 * 2px);
   border-radius: 12px;
   z-index: 9;
   background: #1b1b1bb2;

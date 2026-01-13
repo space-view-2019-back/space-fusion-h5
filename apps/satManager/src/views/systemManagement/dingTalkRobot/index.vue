@@ -103,7 +103,7 @@ const handleEdit = (row: any) => {
 }
 
 const handleDelete = async (row: any) => {
-  const success = await deleteDingRobot(row.id)
+  const success = await deleteDingRobot(row)
   if (success) {
     getData(searchQuery.value)
   }
