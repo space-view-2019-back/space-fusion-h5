@@ -6,44 +6,216 @@
     >
       <!-- TODO: 需要迁移以下组件 -->
       <!-- 卫星统计 -->
-      <!-- <sat-statistic :totalInfo="totalInfo" /> -->
+      <sat-statistic :totalInfo="totalInfo" />
       <!-- 关键信息 -->
-      <!-- <title-box iconUrl="key" titleCn="关键信息" titleEn="Key Messages" /> -->
+      <title-box iconUrl="key" titleCn="关键信息" titleEn="Key Messages" />
       <!-- 状态总览 -->
-      <!-- <status-overview :overview="overview" /> -->
+      <status-overview :overview="overview" />
       <!-- 卫星信息 -->
-      <!-- <key-information
+      <key-information
         class="key-information"
-        :currentSatelliteId="currentSatelliteId"
-        :keyInformations="keyInformations"
-        :satelliteOptions="satelliteOptions"
-        @changeSatelliteId="changeSatelliteId"
-        @mouseover.native="isAutoFocus = false"
-        @mouseout.native="isAutoFocus = true"
-        @curveQuery="curveQuery"
-      /> -->
+        :key-informations="keyInformations"
+        :satellite-options="satelliteOptions"
+        @mouse-over="isAutoFocus = false"
+        @mouse-out="isAutoFocus = true"
+        @curve-query="curveQuery"
+      />
       <!-- 报警信息图表 -->
       <!-- <alarm-chart /> -->
-      <div class="placeholder">左侧面板 - 待完善</div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 
+import { useRoute } from 'vue-router'
+
+import { getRandomId } from '@monorepo/utils'
+
+import { useAppStore } from '@/store'
 import { useMonitorCenterStore } from '@/store/modules/monitorCenter'
+import eventbus from '@/utils/eventbus'
+import { dingApi, paramApi, satelliteApi } from '@/utils/generatedRequest'
+
+import KeyInformation from './KeyInformation.vue'
+import SatStatistic from './SatStatistic.vue'
+import StatusOverview from './StatusOverview.vue'
+import TitleBox from './TitleBox.vue'
+
+const appStore = useAppStore()
+const totalInfo = ref<any>({
+  runCount: 0,
+  runTime: '0',
+  runTime0: '-',
+  runTime1: '-',
+  satelliteList: [],
+  totalCount: 0,
+  totalTime: '0',
+  totalTime0: '-',
+  totalTime1: '-',
+})
+
+const isExit = ref(false)
 
 const monitorCenterStore = useMonitorCenterStore()
 const isShowKeyInformations = computed(
   () => monitorCenterStore.isShowKeyInformations
 )
+const showTransitInformation = computed(
+  () => monitorCenterStore.showTransitInformation
+)
 
-// TODO: 需要实现以下功能
-// - 获取卫星汇总信息
-// - 获取参数统计信息
-// - 获取关键信息
-// - 自动聚焦功能
+const getTotalInfo = async () => {
+  while (!isExit.value) {
+    const { status, data } = await satelliteApi.satelliteControllerTotalInfo()
+    if (status === 200 && data.status) {
+      totalInfo.value = data.info
+      const [runTime0, runTime1] = conversionMinute(
+        Number(totalInfo.value.runTime)
+      )
+      const [totalTime0, totalTime1] = conversionMinute(
+        Number(totalInfo.value.totalTime)
+      )
+      totalInfo.value.runTime0 = runTime0
+      totalInfo.value.runTime1 = runTime1
+      totalInfo.value.totalTime0 = totalTime0
+      totalInfo.value.totalTime1 = totalTime1
+    }
+    await new Promise((resolve) => setTimeout(resolve, 1000 * 60))
+  }
+}
+
+/**
+ * 分钟 转成 x年x天 x小时x分
+ * @param { Number } minutes
+ */
+const conversionMinute = (minutes: number) => {
+  const years = Math.floor(minutes / 60 / 24 / 365)
+  const days = Math.floor((minutes - years * 60 * 24 * 365) / 60 / 24)
+  const hours = Math.floor(
+    (minutes - years * 60 * 24 * 365 - days * 60 * 24) / 60
+  )
+  const mins = minutes - years * 60 * 24 * 365 - days * 60 * 24 - hours * 60
+  return [`${years}年${days}天`, `${hours}小时${mins}分`]
+}
+onMounted(() => {
+  getTotalInfo()
+})
+
+const overview = ref<any[]>([
+  {
+    title: '正常',
+    key: 'normalCount',
+    value: 0,
+  },
+  {
+    title: '警告',
+    key: 'warningCount',
+    value: 0,
+  },
+  {
+    title: '异常',
+    key: 'exceptionCount',
+    value: 0,
+  },
+  {
+    title: '故障',
+    key: 'errorCount',
+    value: 0,
+  },
+])
+
+const route = useRoute()
+
+const getOverview = async () => {
+  while (!isExit.value) {
+    if (showTransitInformation.value) {
+      await new Promise((resolve) => setTimeout(resolve, 1000 * 12))
+      continue
+    }
+    const { status, data } = await paramApi.paramControllerGetParamTotal({
+      satelliteId: '',
+      menuId: route.meta.id,
+    })
+    if (status === 200 && data.status) {
+      overview.value.forEach((item) => {
+        // @ts-ignore
+        item.value = data.info?.[item.key]
+      })
+    }
+    await new Promise((resolve) => setTimeout(resolve, 1000 * 12))
+  }
+}
+
+const scrollBottom = () => {
+  nextTick(() => {
+    const target = document.querySelector('.key-information .last-one')
+    target?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  })
+}
+
+const startAutoFocusOnBottom = async () => {
+  while (!isExit.value) {
+    if (showTransitInformation.value) {
+      await new Promise((resolve) => setTimeout(resolve, 1000 * 5))
+      continue
+    }
+    if (isAutoFocus.value) {
+      scrollBottom()
+    }
+    await new Promise((resolve) => setTimeout(resolve, 1000 * 5))
+  }
+}
+
+onMounted(() => {
+  getOverview()
+  setTimeout(() => {
+    startAutoFocusOnBottom()
+  }, 5000)
+})
+onBeforeUnmount(() => {
+  isExit.value = true
+})
+
+const keyInformations = ref<any[]>([])
+const satelliteOptions = computed(() => appStore.satelliteGroupCascader)
+const isAutoFocus = ref(true)
+const messageId = ref('')
+
+const startAutoGetUserMessage = async (satelliteIds: string[]) => {
+  const _messageId = getRandomId()
+  messageId.value = _messageId
+
+  while (!isExit.value && messageId.value === _messageId) {
+    if (showTransitInformation.value) {
+      await new Promise((resolve) => setTimeout(resolve, 1000 * 12))
+      continue
+    }
+    const promise = await dingApi.dingControllerMessageList({
+      satelliteIds: satelliteIds,
+      menuId: route.meta.id,
+    } as any)
+    if (promise?.data?.status) {
+      keyInformations.value = promise.data.info || []
+    }
+    await new Promise((resolve) => setTimeout(resolve, 1000 * 3))
+  }
+}
+
+const curveQuery = (item: any) => {
+  eventbus.$emit('openAlarmChart', item)
+}
+
+onMounted(() => {
+  eventbus.$on('satelliteSelectChange', (satelliteIds: string[]) => {
+    startAutoGetUserMessage(satelliteIds)
+  })
+})
+
+onBeforeUnmount(() => {
+  isExit.value = true
+})
 </script>
 
 <style lang="scss" scoped>
@@ -54,17 +226,16 @@ const isShowKeyInformations = computed(
   padding: 16px 4px;
   margin: 16px;
   width: calc(360px - 4 * 2px);
-  height: calc(100vh - 72px - 16 * 2px - 16 * 2px);
+  height: calc(100vh - 72px - 16 * 2px);
   border-radius: 12px;
   z-index: 8;
   background: #1b1b1bb2;
   backdrop-filter: blur(8px);
   font-family: 'Open Sans';
   transition: left 0.3s;
-  .placeholder {
-    padding: 20px;
-    color: #fff;
-    text-align: center;
+  .key-information {
+    width: 100%;
+    height: calc(100% - 226px - 43px - 76px);
   }
 }
 .hidden-left {

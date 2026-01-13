@@ -14,6 +14,8 @@
 </template>
 
 <script setup lang="ts">
+import { useAppStore } from '@common/store'
+
 import { computed, nextTick, onMounted, ref } from 'vue'
 
 import { useMonitorCenterStore } from '@/store/modules/monitorCenter'
@@ -24,6 +26,7 @@ import Nav from './components/Nav.vue'
 import Right from './components/Right.vue'
 import TransitInformation from './components/transitInformation/index.vue'
 
+const appStore = useAppStore()
 const monitorCenterStore = useMonitorCenterStore()
 const showTransitInformation = computed(
   () => monitorCenterStore.showTransitInformation
@@ -32,11 +35,12 @@ const showTransitInformation = computed(
 const loading = ref(true)
 
 onMounted(async () => {
+  appStore.getSatelliteGroup()
   setTimeout(() => {
     nextTick(() => {
       loading.value = false
     })
-  }, 2000)
+  }, 1000)
 })
 </script>
 

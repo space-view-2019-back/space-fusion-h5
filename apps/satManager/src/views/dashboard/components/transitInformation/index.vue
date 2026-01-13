@@ -1,8 +1,7 @@
 <template>
   <div class="transit-information-container">
-    <!-- TODO: 需要迁移以下组件 -->
-    <!-- <TransitTable v-if="height > 0" :height="height" /> -->
-    <!-- <TransitInformationDetail /> -->
+    <TransitTable v-if="height > 0" :height="height" />
+    <TransitInformationDetail />
     <div class="placeholder">运控中心 - 待完善</div>
   </div>
 </template>

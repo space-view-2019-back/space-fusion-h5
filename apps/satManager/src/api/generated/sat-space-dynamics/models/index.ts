@@ -15,7 +15,7 @@ export * from './gnss-predict-dto';
 export * from './imaging-analysis-condition-dto';
 export * from './orbital-period-dto';
 export * from './period-number-dto';
-export * from './query-any-satellite-dto';
+export * from './query-any-satellites-dto';
 export * from './query-mean-orbit-dto';
 export * from './query-mean-orbit-element-dto';
 export * from './query-sate-formation-dto';

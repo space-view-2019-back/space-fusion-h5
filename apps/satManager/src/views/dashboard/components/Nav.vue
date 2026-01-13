@@ -8,13 +8,40 @@
       <el-popover placement="bottom" width="326px" trigger="click">
         <template #reference>
           <div class="info-item">
-            <svg-icon icon="station" />
+            <svg-icon icon-class="station" />
+            <span class="info-item-title">卫星 {{ getSatelliteRatio }}</span>
+          </div>
+        </template>
+        <FormItem label="全选">
+          <el-checkbox
+            v-model="selectAllSatellite"
+            @change="changeSelectAllSatellite"
+          />
+        </FormItem>
+
+        <el-cascader
+          v-model="satelliteSelect"
+          :props="{
+            multiple: true,
+          }"
+          :options="satelliteoptions"
+          collapse-tags
+          :max-collapse-tags="10"
+          :show-all-levels="false"
+          clearable
+          @change="changeSatellite"
+          class="w-[300px]"
+        />
+      </el-popover>
+      <el-popover placement="bottom" width="326px" trigger="click">
+        <template #reference>
+          <div class="info-item">
+            <svg-icon icon-class="station" />
             <span class="info-item-title">地面站 {{ getRatio }}</span>
           </div>
         </template>
         <el-cascader
           v-model="stationSelect"
-          icon="station"
           :props="{
             multiple: true,
             value: 'id',
@@ -39,8 +66,7 @@
         }"
         @click="setKeyInformations"
       >
-        <!-- TODO: 需要实现 svg-icon 组件 -->
-        <!-- <svg-icon icon="menu" /> -->
+        <svg-icon icon-class="menu" />
         <span class="info-item-title">关键信息</span>
       </div>
       <div
@@ -48,7 +74,7 @@
         @click="openTransitDialog"
         :class="{ 'info-item-active': showTransitInformation }"
       >
-        <!-- <svg-icon icon="center" /> -->
+        <svg-icon icon-class="center" />
         <span class="info-item-title">运控中心</span>
       </div>
     </div>
@@ -69,9 +95,13 @@
 </template>
 
 <script setup lang="ts">
+import { useAppStore } from '@common/store'
+
 import { computed, onMounted, ref, shallowRef, watch } from 'vue'
 
 import { useRouter } from 'vue-router'
+
+import { FormItem } from '@monorepo/ui'
 
 import { BStation, ScreenProviderVo } from '@/api/generated/sat-basic'
 import logoUrl from '@/assets/images/logo.png'
@@ -82,16 +112,18 @@ import { stationApi } from '@/utils/generatedRequest'
 const router = useRouter()
 const monitorCenterStore = useMonitorCenterStore()
 
+const appStore = useAppStore()
 const date = ref({
   dateStr: '',
   timeStr: '',
 })
 const currentSatelliteId = ref<number | null>(null)
 const satelliteSelect = ref<any[]>([])
-const satelliteoptions = ref<any[]>([])
+const satelliteoptions = computed(() => appStore.satelliteGroupCascader || [])
 const stationSelect = ref<any[]>([])
 const stationOptions = ref<ScreenProviderVo[]>([])
 const idStationMaps = shallowRef<Record<string, BStation>>({})
+const selectAllSatellite = ref(false)
 
 const satellite = computed(() => monitorCenterStore.satellite)
 const isShowKeyInformations = computed(
@@ -101,28 +133,28 @@ const showTransitInformation = computed(
   () => monitorCenterStore.showTransitInformation
 )
 
-const getRatio = computed(() => {
-  const num1 = stationSelect.value.length
-  const num2 = getAllLeafCount(stationOptions.value)
+const getSatelliteRatio = computed(() => {
+  const num1 = satelliteSelect.value.length
+  const num2 = getAllLeafCount(satelliteoptions.value, 'children')
   return `${num1}/${num2}`
 })
 
-// 监听卫星选择变化
-watch(
-  () => satelliteSelect.value,
-  () => {
-    const satelliteSelectOptions = filterOptions()
-    eventbus.$emit('satelliteSelectChange', satelliteSelectOptions)
-  }
-)
+const getRatio = computed(() => {
+  const num1 = stationSelect.value.length
+  const num2 = getAllLeafCount(stationOptions.value, 'stationList')
+  return `${num1}/${num2}`
+})
 
 // 获取所有叶子节点数量
-const getAllLeafCount = (options: ScreenProviderVo[]): number => {
+const getAllLeafCount = (
+  options: any[],
+  childrenKey: string = 'children'
+): number => {
   function traverse(node: any): number {
-    if (!node.stationList || node.stationList.length === 0) {
+    if (!node[childrenKey] || node[childrenKey].length === 0) {
       return 1
     }
-    return node.stationList.reduce(
+    return node[childrenKey].reduce(
       (sum: number, child: any) => sum + traverse(child),
       0
     )
@@ -130,25 +162,31 @@ const getAllLeafCount = (options: ScreenProviderVo[]): number => {
   return options.reduce((sum: number, option: any) => sum + traverse(option), 0)
 }
 
-// 过滤选项
-const filterOptions = () => {
-  const selectedValues = satelliteSelect.value.map(
-    (option) => option[option.length - 1]
-  )
-  const flatOptions = flattenOptions(satelliteoptions.value)
-  return flatOptions.filter((option) => selectedValues.includes(option.value))
+// 获取所有卫星选项的路径数组（用于全选）
+const getAllSatellitePaths = (options: any[]): any[] => {
+  const paths: any[] = []
+  options.forEach((parent) => {
+    if (parent.children && parent.children.length > 0) {
+      parent.children.forEach((child: any) => {
+        paths.push([parent.value, child.value])
+      })
+    }
+  })
+  return paths
 }
 
-// 扁平化选项
-const flattenOptions = (options: any[]) => {
-  return options.reduce((acc: any[], option: any) => {
-    if (option.children) {
-      acc.push(...flattenOptions(option.children))
-    } else {
-      acc.push({ label: option.label, value: option.value })
-    }
-    return acc
-  }, [])
+// 全选/反选卫星
+const changeSelectAllSatellite = (checked: boolean) => {
+  if (checked) {
+    // 全选：获取所有卫星路径
+    const allPaths = getAllSatellitePaths(satelliteoptions.value)
+    satelliteSelect.value = allPaths
+    changeSatellite(allPaths)
+  } else {
+    // 反选：清空选择
+    satelliteSelect.value = []
+    changeSatellite([])
+  }
 }
 
 // 获取所有地面站
@@ -175,6 +213,19 @@ const changeStation = (e: any[]) => {
   const stationIdList = e.map((e) => e[e.length - 1])
   const stationList = stationIdList.map((id) => idStationMaps.value[id])
   eventbus.$emit('stationSelectChange', stationList)
+}
+
+const changeSatellite = (e: any[]) => {
+  const satelliteIdList = e.map((e) => e[e.length - 1])
+  eventbus.$emit('satelliteSelectChange', satelliteIdList)
+}
+
+// 更新全选状态
+const updateSelectAllStatus = () => {
+  const allPaths = getAllSatellitePaths(satelliteoptions.value)
+  const selectedCount = satelliteSelect.value.length
+  const totalCount = allPaths.length
+  selectAllSatellite.value = totalCount > 0 && selectedCount === totalCount
 }
 
 // 跳转到首页
@@ -206,6 +257,29 @@ const updateTime = () => {
   date.value.dateStr = `${year}年${month}月${day}日`
   date.value.timeStr = `${hours}:${minutes}:${seconds}`
 }
+
+// 监听卫星选项变化，默认全选
+watch(
+  satelliteoptions,
+  (newOptions) => {
+    if (newOptions && newOptions.length > 0) {
+      // 延迟执行，确保级联选择器已初始化
+      setTimeout(() => {
+        const allPaths = getAllSatellitePaths(newOptions)
+        if (allPaths.length > 0 && satelliteSelect.value.length === 0) {
+          satelliteSelect.value = allPaths
+          changeSatellite(allPaths)
+        }
+      }, 100)
+    }
+  },
+  { immediate: true, deep: true }
+)
+
+// 监听选择变化，同步全选状态
+watch(satelliteSelect, () => {
+  updateSelectAllStatus()
+})
 
 onMounted(() => {
   getAllStation()
