@@ -35,8 +35,7 @@ export const TaskPlanDetailVOInsTypeEnum = {
 export type TaskPlanDetailVOInsTypeEnum = typeof TaskPlanDetailVOInsTypeEnum[keyof typeof TaskPlanDetailVOInsTypeEnum];
 export const TaskPlanDetailVOInstructionSendTypeEnum = {
     AUTO: '1',
-    UN_SEND: '3',
-    BLIND_SEND: '5',
+    MANUAL_SEND: '4',
     UPLOAD_SEND: '6'
 } as const;
 

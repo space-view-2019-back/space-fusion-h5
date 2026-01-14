@@ -1,6 +1,7 @@
 <template>
   <Form ref="formRef" :model="form" label-width="100px" :rules="rules">
     <FormItem label="卫星" v-if="showType !== 'detail'">
+      {{ console.log(satelliteList, 'satelliteList') }}
       <Select
         v-model="form.satelliteId"
         disabled

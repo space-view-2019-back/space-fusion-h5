@@ -87,6 +87,7 @@
               size="small"
               :disabled="queueStatus === 2"
               @click="showSendConfirmDialog(1, [row])"
+              v-auth="['指令发送', route, satellite?.id]"
             >
               发送
             </Button>
@@ -118,6 +119,7 @@
             v-if="table.data.length"
             size="small"
             @click="openInsSequenceDialog"
+            v-auth="['保存快速序列', route, satellite?.id]"
           >
             保存为快速序列
           </Button>
@@ -135,6 +137,7 @@
             type="primary"
             :disabled="!queueStatus || !table.data.length"
             @click="showSendConfirmDialog(2, table.data)"
+            v-auth="['指令发送', route, satellite?.id]"
           >
             发送序列
           </Button>
@@ -178,6 +181,8 @@ import Sortable from 'sortablejs'
 
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
+import { useRoute } from 'vue-router'
+
 import { ElMessage } from 'element-plus'
 
 import { Button, Radio, RadioGroup, Switch } from '@monorepo/ui'
@@ -192,7 +197,7 @@ import SendConfirmDialog from './SendConfirmDialog.vue'
 import SequenceEditDialog from './SequenceEditDialog.vue'
 
 // import InstructionModel from '@/api/...'
-
+const route = useRoute()
 const appStore = useAppStore()
 const instructionSendStore = useInstructionSendStore()
 

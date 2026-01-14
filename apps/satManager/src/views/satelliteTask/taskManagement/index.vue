@@ -33,7 +33,11 @@
               />
             </FormLabel>
 
-            <Button size="small" @click="handleAdd(1)">
+            <Button
+              size="small"
+              @click="handleAdd(1)"
+              v-auth="['新建测控任务', route, app.satellite?.id]"
+            >
               新建测控任务
             </Button>
           </div>
@@ -87,7 +91,11 @@
               />
             </FormLabel>
 
-            <Button size="small" @click="handleAdd(2)">
+            <Button
+              size="small"
+              @click="handleAdd(2)"
+              v-auth="['新建数传任务', route, app.satellite?.id]"
+            >
               新建数传任务
             </Button>
           </div>
@@ -142,9 +150,7 @@
               />
             </FormLabel>
 
-            <Button  size="small" @click="handleAdd(3)">
-              新建成像任务
-            </Button>
+            <Button size="small" @click="handleAdd(3)">新建成像任务</Button>
           </div>
           <div class="flex-1 overflow-hidden" v-if="activeTab === '3'">
             <ImagingTaskTable
@@ -191,6 +197,8 @@ import { useUserStore } from '@common/store'
 
 import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 
+import { useRoute } from 'vue-router'
+
 import {
   Button,
   DatePicker,
@@ -228,6 +236,8 @@ const {
 } = useTaskManage()
 
 const userStore = useUserStore()
+
+const route = useRoute()
 
 const dialogVisible = ref(false)
 const dialogType = ref(1)

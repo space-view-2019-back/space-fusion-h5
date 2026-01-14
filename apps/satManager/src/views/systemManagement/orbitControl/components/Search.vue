@@ -88,7 +88,9 @@
           v-model="manualForm.satelliteIds"
           form-type="cascader"
           :options="satelliteOptions"
-          multiple
+          :props="{
+            multiple: true,
+          }"
           label="卫星选择"
           prop="satelliteIds"
           placeholder="请选择卫星"
@@ -124,7 +126,6 @@
           v-model="manualForm.electricThrusterDuration"
           form-type="inputNumber"
           prop="electricThrusterDuration"
- 
           label="电推工作时长(s)"
           placeholder="请输入电推工作时长"
           required
@@ -137,7 +138,6 @@
           v-model="manualForm.controlOrbitCount"
           form-type="inputNumber"
           prop="controlOrbitCount"
- 
           label="轨控圈数(圈)"
           placeholder="请输入轨控圈数"
           required
@@ -150,7 +150,6 @@
           v-model="manualForm.firstControlOrbitNumber"
           form-type="inputNumber"
           prop="firstControlOrbitNumber"
- 
           label="首控圈号"
           placeholder="请输入首控圈号"
           required
@@ -179,10 +178,11 @@ import { queryAuthedSatelliteGroup } from '@common/api/sat-basic/UserModel'
 // @ts-ignore
 import OrbitCtlPlanModel from '@satManager/api/sat-space-dynamics/orbitCtlPlanModel'
 import { orbitControlStore } from '@satManager/store/modules/orbitControl'
-
 import { shortcuts } from '@satManager/views/satelliteTask/taskManagement/hooks/useTaskManage'
 
 import { onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
+
+import { useRoute } from 'vue-router'
 
 import { ElLoading, ElMessage } from 'element-plus'
 
@@ -203,6 +203,8 @@ import {
 const emit = defineEmits(['search'])
 
 const OCStore = orbitControlStore()
+
+const route = useRoute()
 
 const formatDate = (date: Date) => {
   const y = date.getFullYear()
@@ -264,7 +266,9 @@ const rules = {
 // 获取卫星列表
 const getSatelliteOptions = async () => {
   try {
-    const res = await queryAuthedSatelliteGroup('', 9)
+    console.log('getSatelliteOptions', route)
+
+    const res = await queryAuthedSatelliteGroup(route.meta.id as string, 9)
     if (res.status) {
       const satelliteIdToNameMap: Record<string, string> = {}
       satelliteOptions.value = Object.keys(res.info).map((key, index) => {
@@ -336,6 +340,8 @@ const handleClose = (done: any) => {
 
 const submitManualCalc = () => {
   if (!manualFormRef.value) return
+  console.log(manualForm.satelliteIds, 'manualForm.satelliteIds')
+
   manualFormRef.value.validate(async (valid: boolean) => {
     if (valid) {
       try {
@@ -346,7 +352,9 @@ const submitManualCalc = () => {
         })
 
         const params = {
-          satelliteIds: manualForm.satelliteIds,
+          satelliteIds: manualForm.satelliteIds.map((item: any) =>
+            Array.isArray(item) ? item[item.length - 1] : item
+          ),
           startTime: manualForm.timeRange ? manualForm.timeRange[0] : null,
           endTime: manualForm.timeRange ? manualForm.timeRange[1] : null,
           electricThrusterDuration: manualForm.electricThrusterDuration,

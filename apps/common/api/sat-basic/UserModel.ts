@@ -29,7 +29,7 @@ export const queryAuthedParamGroup = (data?: queryAuthedParamGroupQuery) => {
  * @param menuId 可选，若传入，则传入对应页面用户拥有权限的星座卫星信息
  */
 export const queryAuthedSatelliteGroup = (menuId: string, type?: number) => {
-  return axios.get<queryAuthedSatelliteGroupRES>(
+  return axios.postJson<queryAuthedSatelliteGroupRES>(
     `/sat-basic/satellite/queryAuthedSatellite`,
     { menuId, type }
   )

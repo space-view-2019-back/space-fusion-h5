@@ -11,7 +11,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { ref } from 'vue'
 
 import Search from './components/Search.vue'
 import Table from './components/Table.vue'
@@ -21,12 +21,6 @@ const tableRef = ref()
 const onSearch = (params: any) => {
   tableRef.value?.handleSearch(params)
 }
-
-onMounted(() => {
-  // Search component will trigger initial search via its auto-refresh/mounted logic if configured,
-  // or we can trigger it here manually if needed.
-  // Based on Search.vue logic, it has a timer that calls onSearch, which emits 'search'.
-})
 </script>
 
 <style scoped></style>

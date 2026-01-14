@@ -11,6 +11,7 @@ Name | Type | Description | Notes
 **titleInfo** | **string** |  | [optional] [default to undefined]
 **detailInfo** | **string** |  | [optional] [default to undefined]
 **versionId** | **string** |  | [optional] [default to undefined]
+**satelliteId** | **string** |  | [optional] [default to undefined]
 **operateType** | **string** |  | [optional] [default to undefined]
 **applyStatus** | **string** |  | [optional] [default to undefined]
 **commitUserId** | **string** |  | [optional] [default to undefined]
@@ -31,6 +32,7 @@ const instance: BWatchApplyCache = {
     titleInfo,
     detailInfo,
     versionId,
+    satelliteId,
     operateType,
     applyStatus,
     commitUserId,

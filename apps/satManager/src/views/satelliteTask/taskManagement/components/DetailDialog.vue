@@ -206,6 +206,7 @@
               <Button
                 size="small"
                 @click="instructionPickerVisible = true"
+                v-auth="['新增圈次指令', route, app.satellite?.id]"
                 class="add-button"
                 v-if="!plan.actualEndTime && !plan.actualStartTime"
               >
@@ -269,6 +270,8 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue'
 
 import { ElMessage } from 'element-plus'
 
+import { useRoute } from 'vue-router'
+
 import { Button, Dialog } from '@monorepo/ui'
 
 import { queryFrameQualityData2 } from '@/api/sat-telemetry/TelemetryFrameModel'
@@ -277,6 +280,9 @@ import { telemetryPlanApi } from '@/utils/generatedRequest'
 import InstructionPicker from './InstructionPicker.vue'
 import PlanInstructionTable from './PlanInstructionTable.vue'
 import RealTimeFrame from './RealTimeFrame.vue'
+
+
+const route = useRoute()
 
 const app = useAppStore()
 

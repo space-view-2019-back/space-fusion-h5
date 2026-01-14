@@ -148,7 +148,7 @@ const fetchPlanList = async () => {
   loading.value = true
   try {
     const { data } = await taskPlanApi.taskPlanControllerListPage({
-      satelliteId: props.satelliteId,
+      satelliteIds: [props.satelliteId],
       missionType: QueryTelemetryPlanVOMissionTypeEnum.TELEMETRY_PLAN,
       startTime: dayjs().add(-10, 'day').format('YYYY-MM-DD HH:mm:ss'),
       endTime: dayjs().add(15, 'day').format('YYYY-MM-DD HH:mm:ss'),

@@ -30,6 +30,8 @@ import type { CommonResponseListScreenProviderVo } from '../models';
 // @ts-ignore
 import type { CommonResponseObject } from '../models';
 // @ts-ignore
+import type { QueryMenuSatelliteDTO } from '../models';
+// @ts-ignore
 import type { ReqWorkPlanVO } from '../models';
 // @ts-ignore
 import type { RespEmergencyApplyHeaderVO } from '../models';
@@ -104,13 +106,13 @@ export const ProviderControllerApiAxiosParamCreator = function (configuration?: 
         },
         /**
          * 
-         * @param {string} menuId 
+         * @param {QueryMenuSatelliteDTO} queryMenuSatelliteDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        providerControllerTotalInfo: async (menuId: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            // verify required parameter 'menuId' is not null or undefined
-            assertParamExists('providerControllerTotalInfo', 'menuId', menuId)
+        providerControllerTotalInfo: async (queryMenuSatelliteDTO: QueryMenuSatelliteDTO, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'queryMenuSatelliteDTO' is not null or undefined
+            assertParamExists('providerControllerTotalInfo', 'queryMenuSatelliteDTO', queryMenuSatelliteDTO)
             const localVarPath = `/provider/screenList`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -119,19 +121,18 @@ export const ProviderControllerApiAxiosParamCreator = function (configuration?: 
                 baseOptions = configuration.baseOptions;
             }
 
-            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
-            if (menuId !== undefined) {
-                localVarQueryParameter['menuId'] = menuId;
-            }
-
 
     
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(queryMenuSatelliteDTO, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -264,12 +265,12 @@ export const ProviderControllerApiFp = function(configuration?: Configuration) {
         },
         /**
          * 
-         * @param {string} menuId 
+         * @param {QueryMenuSatelliteDTO} queryMenuSatelliteDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async providerControllerTotalInfo(menuId: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseListScreenProviderVo>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.providerControllerTotalInfo(menuId, options);
+        async providerControllerTotalInfo(queryMenuSatelliteDTO: QueryMenuSatelliteDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseListScreenProviderVo>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.providerControllerTotalInfo(queryMenuSatelliteDTO, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['ProviderControllerApi.providerControllerTotalInfo']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -329,12 +330,12 @@ export const ProviderControllerApiFactory = function (configuration?: Configurat
         },
         /**
          * 
-         * @param {string} menuId 
+         * @param {QueryMenuSatelliteDTO} queryMenuSatelliteDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        providerControllerTotalInfo(menuId: string, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListScreenProviderVo> {
-            return localVarFp.providerControllerTotalInfo(menuId, options).then((request) => request(axios, basePath));
+        providerControllerTotalInfo(queryMenuSatelliteDTO: QueryMenuSatelliteDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListScreenProviderVo> {
+            return localVarFp.providerControllerTotalInfo(queryMenuSatelliteDTO, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -381,11 +382,11 @@ export interface ProviderControllerApiInterface {
 
     /**
      * 
-     * @param {string} menuId 
+     * @param {QueryMenuSatelliteDTO} queryMenuSatelliteDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    providerControllerTotalInfo(menuId: string, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListScreenProviderVo>;
+    providerControllerTotalInfo(queryMenuSatelliteDTO: QueryMenuSatelliteDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListScreenProviderVo>;
 
     /**
      * 
@@ -433,12 +434,12 @@ export class ProviderControllerApi extends BaseAPI implements ProviderController
 
     /**
      * 
-     * @param {string} menuId 
+     * @param {QueryMenuSatelliteDTO} queryMenuSatelliteDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public providerControllerTotalInfo(menuId: string, options?: RawAxiosRequestConfig) {
-        return ProviderControllerApiFp(this.configuration).providerControllerTotalInfo(menuId, options).then((request) => request(this.axios, this.basePath));
+    public providerControllerTotalInfo(queryMenuSatelliteDTO: QueryMenuSatelliteDTO, options?: RawAxiosRequestConfig) {
+        return ProviderControllerApiFp(this.configuration).providerControllerTotalInfo(queryMenuSatelliteDTO, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**

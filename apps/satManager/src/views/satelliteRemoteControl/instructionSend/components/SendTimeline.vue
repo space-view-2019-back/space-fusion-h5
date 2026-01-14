@@ -36,6 +36,7 @@
             type="primary"
             plain
             @click="onSendStart"
+            v-auth="['暂停继续', route, appStore.satellite?.id]"
           >
             继续
           </Button>
@@ -45,6 +46,7 @@
             type="primary"
             plain
             @click="onSendPause"
+            v-auth="['暂停继续', route, appStore.satellite?.id]"
           >
             暂停
           </Button>
@@ -115,6 +117,7 @@
                     size="small"
                     class="px-[5px]!"
                     @click.stop="onRemoveIns(item.id)"
+                    v-auth="['移除指令', route, appStore.satellite?.id]"
                     v-if="
                       queueStatus == enums.queueStatus.STOPPED.value &&
                       isRemovable(item.sendStatus) &&
@@ -370,6 +373,8 @@ import { useElementSize } from '@vueuse/core'
 
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
+import { useRoute } from 'vue-router'
+
 import { ElMessage } from 'element-plus'
 import { ElIcon, ElTag } from 'element-plus'
 
@@ -380,7 +385,7 @@ import { useInstructionSendStore } from '../store/useInstructionSendStore'
 
 const appStore = useAppStore()
 const instructionSendStore = useInstructionSendStore()
-
+const route = useRoute()
 const isAutoFocus = ref(true)
 let autoFocusTimeoutId: any = null
 const isHoverPaused = ref(false)

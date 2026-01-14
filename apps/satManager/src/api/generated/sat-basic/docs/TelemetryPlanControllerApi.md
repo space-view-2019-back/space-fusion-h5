@@ -279,7 +279,7 @@ No authorization required
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **telemetryPlanControllerGetTelemetryPlanTotal**
-> CommonResponseTelemetryTotalVo telemetryPlanControllerGetTelemetryPlanTotal(queryAnySatelliteDTO)
+> CommonResponseTelemetryTotalVo telemetryPlanControllerGetTelemetryPlanTotal(querySatellitesDTO)
 
 根据传入的卫星信息筛选出相关的圈次数据，统计各个状态下的圈次数量
 
@@ -289,16 +289,16 @@ No authorization required
 import {
     TelemetryPlanControllerApi,
     Configuration,
-    QueryAnySatelliteDTO
+    QuerySatellitesDTO
 } from './api';
 
 const configuration = new Configuration();
 const apiInstance = new TelemetryPlanControllerApi(configuration);
 
-let queryAnySatelliteDTO: QueryAnySatelliteDTO; //
+let querySatellitesDTO: QuerySatellitesDTO; //
 
 const { status, data } = await apiInstance.telemetryPlanControllerGetTelemetryPlanTotal(
-    queryAnySatelliteDTO
+    querySatellitesDTO
 );
 ```
 
@@ -306,7 +306,7 @@ const { status, data } = await apiInstance.telemetryPlanControllerGetTelemetryPl
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
-| **queryAnySatelliteDTO** | **QueryAnySatelliteDTO**|  | |
+| **querySatellitesDTO** | **QuerySatellitesDTO**|  | |
 
 
 ### Return type

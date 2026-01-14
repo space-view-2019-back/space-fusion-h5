@@ -16,7 +16,7 @@
 
 export interface SDingTalkLog {
     'id'?: string;
-    'type'?: number;
+    'type'?: SDingTalkLogTypeEnum;
     'title'?: string;
     'content'?: string;
     'webhook'?: string;
@@ -24,8 +24,32 @@ export interface SDingTalkLog {
     'robotId'?: string;
     'isSendSuccess'?: boolean;
     'insertTime'?: string;
-    'satelliteTime'?: string;
     'refId'?: string;
     'timeRange'?: Array<string>;
 }
+
+export const SDingTalkLogTypeEnum = {
+    PARAM_ERROR: '1',
+    EXIT_ENTRY: '2',
+    SERVICE_DISCONNECT: '3',
+    PARAM_LOG: '4',
+    APPROVAL_LOG: '5',
+    AFTER_JUDGE_ERROR: '6',
+    SEND_TO_STATION: '7',
+    TASK_REMIND: '8',
+    TELEMETRY_SUMMARY: '9',
+    DATA_TRANS_SUMMARY: '11',
+    STATION_EXCEPTION: '12',
+    DATA_TRANS_MATCH_ERROR: '13',
+    DEPART_USER: '14',
+    INS_UPLOAD_APP: '15',
+    INS_HIGH_SPEED_UPLOAD_APP: '16',
+    PLAN_STATION_HY_APP: '17',
+    AIS_RECEIVE_ERROR: '18',
+    HY_TASK_PUSH: '19',
+    ORBIT_RAAN_EXCEPTION: '20'
+} as const;
+
+export type SDingTalkLogTypeEnum = typeof SDingTalkLogTypeEnum[keyof typeof SDingTalkLogTypeEnum];
+
 

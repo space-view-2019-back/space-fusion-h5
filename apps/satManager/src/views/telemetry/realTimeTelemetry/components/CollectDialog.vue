@@ -86,10 +86,13 @@ const getSubscribeParamGroup = async () => {
       authType: '0',
     })
     if (res.status) {
-      groupList.value = res.info
+      groupList.value = res.info || []
+    } else {
+      groupList.value = []
     }
   } catch (error) {
     console.log(error)
+    groupList.value = []
   }
 }
 
@@ -123,15 +126,14 @@ const submit = async () => {
     }
     const res = await saveAuthRange(query)
     if (res.status) {
-      // ToastUtil.success('保存成功')
       ElMessage.success('保存成功')
       Emits.$emit('saveAuthedParamInfo')
+      visible.value = false
     }
   } catch (error) {
     console.log(error)
   } finally {
     saveLoading.value = false
-    visible.value = false
   }
 }
 </script>

@@ -30,6 +30,7 @@
             @change="onStationChange"
             :show-all-levels="false"
             size="small"
+            v-auth="['地面站切换', route, app.satellite?.id]"
           >
             <template #default="{ node, data }">
               <span>{{ data.name }}</span>
@@ -116,6 +117,7 @@
       v-model="isPlanSelectDialogVisible"
       :satellite-id="app.satellite?.id"
       @plan-selected="handlePlanSelected"
+      v-auth="['圈次切换', route, app.satellite?.id]"
     />
   </div>
 </template>
@@ -127,6 +129,8 @@ import { useElementSize } from '@vueuse/core'
 
 import { computed, onMounted, ref } from 'vue'
 
+import { useRoute } from 'vue-router'
+
 import { SvgIcon } from '@monorepo/svgIcon'
 import { Cascader, Progress, Tag } from '@monorepo/ui'
 
@@ -134,6 +138,8 @@ import { useChartPanelControl } from './hooks/useChartPanelControl'
 import { useTelemetryChart } from './hooks/useTelemetryChart'
 import { useTelemetryInteraction } from './hooks/useTelemetryInteraction'
 import { useTelemetryStatus } from './hooks/useTelemetryStatus'
+
+const route = useRoute()
 
 // Props 类型定义
 type ChartDataType = {

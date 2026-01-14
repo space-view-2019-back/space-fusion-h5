@@ -70,7 +70,7 @@
         type="primary"
         size="small"
         @click="handleGenerateClick"
-        v-auth="['生成指令', route]"
+        v-auth="['生成指令', route, app.satellite?.id]"
       >
         生成指令
       </Button>
@@ -95,6 +95,7 @@ import { useRoute } from 'vue-router'
 
 import { ElMessage } from 'element-plus'
 
+import { useAppStore } from '@common/store/index'
 import {
   Button,
   DatePicker,
@@ -107,6 +108,7 @@ import {
 import { useInstructionGenerator } from '../hooks/useInstructionGenerator'
 
 const route = useRoute()
+const app = useAppStore()
 const emit = defineEmits(['generate'])
 
 const { getInstructionTemplates, setTemplateDetail } = useInstructionGenerator()

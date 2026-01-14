@@ -191,6 +191,7 @@
                   class="icon ml-[12px]"
                   :class="{ active: row.id == '1788051403579875332' }"
                   @click="addCollect(row)"
+                  v-auth="['添加收藏', route, app.satellite?.id]"
                   v-if="RTTStore.packType != 'user'"
                 >
                   <svg-icon
@@ -205,6 +206,7 @@
                   class="icon ml-[12px]"
                   :class="{ active: row.id == '1788051403579875332' }"
                   @click="removeCollectConfirmation($event, row)"
+                  v-auth="['添加收藏', route, app.satellite?.id]"
                 >
                   <svg-icon icon-class="collect" size="12px" color="#fff" />
                 </span>
@@ -260,6 +262,8 @@ import {
   watch,
 } from 'vue'
 
+import { useRoute } from 'vue-router'
+
 import { SvgIcon } from '@monorepo/svgIcon'
 import { ConfirmDialog, Tag } from '@monorepo/ui'
 import { WebSocket } from '@monorepo/ui'
@@ -290,6 +294,8 @@ const props = withDefaults(defineProps<PropsType>(), {
   tableHeight: 0,
   tableWidth: 0,
 })
+
+const route = useRoute()
 
 const Table = ref()
 watch(

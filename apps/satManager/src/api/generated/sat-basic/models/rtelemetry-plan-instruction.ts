@@ -85,8 +85,7 @@ export const RTelemetryPlanInstructionSendTypeEnum = {
 export type RTelemetryPlanInstructionSendTypeEnum = typeof RTelemetryPlanInstructionSendTypeEnum[keyof typeof RTelemetryPlanInstructionSendTypeEnum];
 export const RTelemetryPlanInstructionInstructionSendTypeEnum = {
     AUTO: '1',
-    UN_SEND: '3',
-    BLIND_SEND: '5',
+    MANUAL_SEND: '4',
     UPLOAD_SEND: '6'
 } as const;
 

@@ -25,7 +25,7 @@
             type="primary"
             link
             @click="emit('edit', row)"
-            v-auth="['编辑模板', route]"
+            v-auth="['编辑模板', route, app.satellite?.id]"
           >
             编辑
           </Button>
@@ -33,7 +33,7 @@
             type="danger"
             link
             @click="emit('delete', row)"
-            v-auth="['删除模板', route]"
+            v-auth="['删除模板', route, app.satellite?.id]"
           >
             删除
           </Button>
@@ -50,6 +50,8 @@ import { Button } from '@monorepo/ui'
 
 import Table from './Table.vue'
 
+import { useAppStore } from '@common/store/index'
+
 defineProps<{
   tableData: any[]
   loading: boolean
@@ -59,6 +61,7 @@ const emit = defineEmits(['detail', 'edit', 'delete', 'updateStatus'])
 
 const route = useRoute()
 
+const app = useAppStore()
 const columns = [
   {
     label: '任务类型',

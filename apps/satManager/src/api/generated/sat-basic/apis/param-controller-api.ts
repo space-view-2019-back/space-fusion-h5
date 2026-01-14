@@ -32,8 +32,6 @@ import type { CommonResponseObject } from '../models';
 // @ts-ignore
 import type { CommonResponseParamTotalVo } from '../models';
 // @ts-ignore
-import type { QueryAnySatelliteDTO } from '../models';
-// @ts-ignore
 import type { QueryAuthParamDTO } from '../models';
 // @ts-ignore
 import type { QuerySatelliteDTO } from '../models';
@@ -157,13 +155,13 @@ export const ParamControllerApiAxiosParamCreator = function (configuration?: Con
         /**
          * 获取卫星参数统计信息
          * @summary 获取卫星参数统计
-         * @param {QueryAnySatelliteDTO} queryAnySatelliteDTO 
+         * @param {QuerySatellitesDTO} querySatellitesDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        paramControllerGetParamTotal: async (queryAnySatelliteDTO: QueryAnySatelliteDTO, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            // verify required parameter 'queryAnySatelliteDTO' is not null or undefined
-            assertParamExists('paramControllerGetParamTotal', 'queryAnySatelliteDTO', queryAnySatelliteDTO)
+        paramControllerGetParamTotal: async (querySatellitesDTO: QuerySatellitesDTO, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'querySatellitesDTO' is not null or undefined
+            assertParamExists('paramControllerGetParamTotal', 'querySatellitesDTO', querySatellitesDTO)
             const localVarPath = `/param/getParamTotal`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -183,7 +181,7 @@ export const ParamControllerApiAxiosParamCreator = function (configuration?: Con
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-            localVarRequestOptions.data = serializeDataIfNeeded(queryAnySatelliteDTO, localVarRequestOptions, configuration)
+            localVarRequestOptions.data = serializeDataIfNeeded(querySatellitesDTO, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -349,12 +347,12 @@ export const ParamControllerApiFp = function(configuration?: Configuration) {
         /**
          * 获取卫星参数统计信息
          * @summary 获取卫星参数统计
-         * @param {QueryAnySatelliteDTO} queryAnySatelliteDTO 
+         * @param {QuerySatellitesDTO} querySatellitesDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async paramControllerGetParamTotal(queryAnySatelliteDTO: QueryAnySatelliteDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseParamTotalVo>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.paramControllerGetParamTotal(queryAnySatelliteDTO, options);
+        async paramControllerGetParamTotal(querySatellitesDTO: QuerySatellitesDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseParamTotalVo>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.paramControllerGetParamTotal(querySatellitesDTO, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['ParamControllerApi.paramControllerGetParamTotal']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -439,12 +437,12 @@ export const ParamControllerApiFactory = function (configuration?: Configuration
         /**
          * 获取卫星参数统计信息
          * @summary 获取卫星参数统计
-         * @param {QueryAnySatelliteDTO} queryAnySatelliteDTO 
+         * @param {QuerySatellitesDTO} querySatellitesDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        paramControllerGetParamTotal(queryAnySatelliteDTO: QueryAnySatelliteDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseParamTotalVo> {
-            return localVarFp.paramControllerGetParamTotal(queryAnySatelliteDTO, options).then((request) => request(axios, basePath));
+        paramControllerGetParamTotal(querySatellitesDTO: QuerySatellitesDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseParamTotalVo> {
+            return localVarFp.paramControllerGetParamTotal(querySatellitesDTO, options).then((request) => request(axios, basePath));
         },
         /**
          * 获取参数包分组
@@ -512,11 +510,11 @@ export interface ParamControllerApiInterface {
     /**
      * 获取卫星参数统计信息
      * @summary 获取卫星参数统计
-     * @param {QueryAnySatelliteDTO} queryAnySatelliteDTO 
+     * @param {QuerySatellitesDTO} querySatellitesDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    paramControllerGetParamTotal(queryAnySatelliteDTO: QueryAnySatelliteDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseParamTotalVo>;
+    paramControllerGetParamTotal(querySatellitesDTO: QuerySatellitesDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseParamTotalVo>;
 
     /**
      * 获取参数包分组
@@ -586,12 +584,12 @@ export class ParamControllerApi extends BaseAPI implements ParamControllerApiInt
     /**
      * 获取卫星参数统计信息
      * @summary 获取卫星参数统计
-     * @param {QueryAnySatelliteDTO} queryAnySatelliteDTO 
+     * @param {QuerySatellitesDTO} querySatellitesDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public paramControllerGetParamTotal(queryAnySatelliteDTO: QueryAnySatelliteDTO, options?: RawAxiosRequestConfig) {
-        return ParamControllerApiFp(this.configuration).paramControllerGetParamTotal(queryAnySatelliteDTO, options).then((request) => request(this.axios, this.basePath));
+    public paramControllerGetParamTotal(querySatellitesDTO: QuerySatellitesDTO, options?: RawAxiosRequestConfig) {
+        return ParamControllerApiFp(this.configuration).paramControllerGetParamTotal(querySatellitesDTO, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**

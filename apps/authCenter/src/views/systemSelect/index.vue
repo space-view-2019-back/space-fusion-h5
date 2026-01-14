@@ -189,7 +189,7 @@ onBeforeMount(async () => {
 const SYSTEM_URL_MAP: Record<string, string> = {
   'space-cloud-office-platform': `${import.meta.env.VITE_OA_URL}/sf-oa/#/`,
   insight: `${import.meta.env.VITE_INSIGHT_URL}/sf-insight/#/`,
-  'space-cloud-satellite': `${import.meta.env.VITE_SAT_MANAGER_URL}/sf-sat/#/`,
+  'space-fusion-satellite': `${import.meta.env.VITE_SAT_MANAGER_URL}/sf-sat/#/`,
   'space-fusion-production-planning': `${import.meta.env.VITE_PLAN_MANAGE_URL}/sf-plan/#/`,
   'space-cloud-wfms': `${import.meta.env.VITE_WORK_FLOW_URL}/sf-wfms/#/`,
   'space-fusion-biz-ops': `${import.meta.env.VITE_BIZ_OPS_URL}/sf-biz-ops/#/`,
@@ -218,6 +218,8 @@ const handleSelectSystem = async (app: SystemVo) => {
   if (import.meta.env.DEV) {
     // 开发环境：使用环境变量配置的URL
     const baseUrl = SYSTEM_URL_MAP[app.sysCode]
+    console.log(SYSTEM_URL_MAP, 'SYSTEM_URL_MAP')
+
     if (!baseUrl) {
       console.error(`未找到系统 ${app.sysCode} 的URL配置`)
       return

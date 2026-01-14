@@ -13,17 +13,17 @@
         <Button type="primary" link @click="emit('detail', row)">详情</Button>
         <Button
           type="primary"
+          v-auth="['编辑数据块数据域', route, app.satellite?.id]"
           link
           @click="emit('edit', row)"
-          v-auth="['编辑数据块数据域', route]"
         >
           编辑
         </Button>
         <Button
           type="danger"
           link
+          v-auth="['删除数据块数据域', route, app.satellite?.id]"
           @click="emit('delete', row)"
-          v-auth="['删除数据块数据域', route]"
         >
           删除
         </Button>
@@ -33,6 +33,8 @@
 </template>
 
 <script setup lang="ts">
+import { useAppStore } from '@common/store/index'
+
 import { useRoute } from 'vue-router'
 
 import { Button } from '@monorepo/ui'
@@ -48,6 +50,7 @@ const emit = defineEmits(['detail', 'edit', 'delete'])
 
 const route = useRoute()
 
+const app = useAppStore()
 const columns = [
   { prop: 'name', label: '模板名称' },
   { prop: 'description', label: '模板描述' },

@@ -32,7 +32,7 @@
               type="primary"
               size="small"
               @click="handleAdd(1)"
-              v-auth="['新增模版', route]"
+              v-auth="['新增模版', route, app.satellite?.id]"
             >
               新建模板
             </Button>
@@ -56,7 +56,7 @@
               type="primary"
               size="small"
               @click="handleAdd(2)"
-              v-auth="['添加指令块', route]"
+              v-auth="['添加指令块', route, app.satellite?.id]"
             >
               新建指令块
             </Button>
@@ -79,7 +79,7 @@
               type="primary"
               size="small"
               @click="handleAdd(3)"
-              v-auth="['新建数据块', route]"
+              v-auth="['新建数据块', route, app.satellite?.id]"
             >
               新建数据块
             </Button>
@@ -102,7 +102,7 @@
               type="primary"
               size="small"
               @click="handleAdd(4)"
-              v-auth="['添加数据块数据域', route]"
+              v-auth="['新建数据块数据域', route, app.satellite?.id]"
             >
               新建数据块数据域
             </Button>

@@ -22,8 +22,6 @@ import { DUMMY_BASE_URL, assertParamExists, setApiKeyToObject, setBasicAuthToObj
 // @ts-ignore
 import { BASE_PATH, COLLECTION_FORMATS, type RequestArgs, BaseAPI, RequiredError, operationServerMap } from '../base';
 // @ts-ignore
-import type { CommonResponse } from '../models';
-// @ts-ignore
 import type { CommonResponseBoolean } from '../models';
 // @ts-ignore
 import type { CommonResponseListShowSatelliteVo } from '../models';
@@ -39,6 +37,8 @@ import type { CommonResponseObject } from '../models';
 import type { CommonResponseSatelliteTotalVo } from '../models';
 // @ts-ignore
 import type { CommonResponseString } from '../models';
+// @ts-ignore
+import type { QueryMenuSatelliteDTO } from '../models';
 // @ts-ignore
 import type { QuerySatelliteDTO } from '../models';
 // @ts-ignore
@@ -196,11 +196,13 @@ export const SatelliteControllerApiAxiosParamCreator = function (configuration?:
         /**
          * 查询卫星授权分组信息
          * @summary 卫星授权分组信息
-         * @param {number} [type] 
+         * @param {QueryMenuSatelliteDTO} queryMenuSatelliteDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        satelliteControllerQueryAuthedSatellite: async (type?: number, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        satelliteControllerQueryAuthedSatellite: async (queryMenuSatelliteDTO: QueryMenuSatelliteDTO, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'queryMenuSatelliteDTO' is not null or undefined
+            assertParamExists('satelliteControllerQueryAuthedSatellite', 'queryMenuSatelliteDTO', queryMenuSatelliteDTO)
             const localVarPath = `/satellite/queryAuthedSatellite`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -209,19 +211,18 @@ export const SatelliteControllerApiAxiosParamCreator = function (configuration?:
                 baseOptions = configuration.baseOptions;
             }
 
-            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
-            if (type !== undefined) {
-                localVarQueryParameter['type'] = type;
-            }
-
 
     
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(queryMenuSatelliteDTO, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -434,12 +435,12 @@ export const SatelliteControllerApiFp = function(configuration?: Configuration) 
         /**
          * 查询卫星授权分组信息
          * @summary 卫星授权分组信息
-         * @param {number} [type] 
+         * @param {QueryMenuSatelliteDTO} queryMenuSatelliteDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async satelliteControllerQueryAuthedSatellite(type?: number, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseMapStringListBSatellite>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.satelliteControllerQueryAuthedSatellite(type, options);
+        async satelliteControllerQueryAuthedSatellite(queryMenuSatelliteDTO: QueryMenuSatelliteDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseMapStringListBSatellite>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.satelliteControllerQueryAuthedSatellite(queryMenuSatelliteDTO, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['SatelliteControllerApi.satelliteControllerQueryAuthedSatellite']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -490,7 +491,7 @@ export const SatelliteControllerApiFp = function(configuration?: Configuration) 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async satelliteControllerUpdateSatellite(saveSatelliteVo: SaveSatelliteVo, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponse>> {
+        async satelliteControllerUpdateSatellite(saveSatelliteVo: SaveSatelliteVo, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseString>> {
             const localVarAxiosArgs = await localVarAxiosParamCreator.satelliteControllerUpdateSatellite(saveSatelliteVo, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['SatelliteControllerApi.satelliteControllerUpdateSatellite']?.[localVarOperationServerIndex]?.url;
@@ -547,12 +548,12 @@ export const SatelliteControllerApiFactory = function (configuration?: Configura
         /**
          * 查询卫星授权分组信息
          * @summary 卫星授权分组信息
-         * @param {number} [type] 
+         * @param {QueryMenuSatelliteDTO} queryMenuSatelliteDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        satelliteControllerQueryAuthedSatellite(type?: number, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseMapStringListBSatellite> {
-            return localVarFp.satelliteControllerQueryAuthedSatellite(type, options).then((request) => request(axios, basePath));
+        satelliteControllerQueryAuthedSatellite(queryMenuSatelliteDTO: QueryMenuSatelliteDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseMapStringListBSatellite> {
+            return localVarFp.satelliteControllerQueryAuthedSatellite(queryMenuSatelliteDTO, options).then((request) => request(axios, basePath));
         },
         /**
          * 启用/禁用卫星
@@ -591,7 +592,7 @@ export const SatelliteControllerApiFactory = function (configuration?: Configura
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        satelliteControllerUpdateSatellite(saveSatelliteVo: SaveSatelliteVo, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponse> {
+        satelliteControllerUpdateSatellite(saveSatelliteVo: SaveSatelliteVo, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseString> {
             return localVarFp.satelliteControllerUpdateSatellite(saveSatelliteVo, options).then((request) => request(axios, basePath));
         },
     };
@@ -639,11 +640,11 @@ export interface SatelliteControllerApiInterface {
     /**
      * 查询卫星授权分组信息
      * @summary 卫星授权分组信息
-     * @param {number} [type] 
+     * @param {QueryMenuSatelliteDTO} queryMenuSatelliteDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    satelliteControllerQueryAuthedSatellite(type?: number, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseMapStringListBSatellite>;
+    satelliteControllerQueryAuthedSatellite(queryMenuSatelliteDTO: QueryMenuSatelliteDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseMapStringListBSatellite>;
 
     /**
      * 启用/禁用卫星
@@ -679,7 +680,7 @@ export interface SatelliteControllerApiInterface {
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    satelliteControllerUpdateSatellite(saveSatelliteVo: SaveSatelliteVo, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponse>;
+    satelliteControllerUpdateSatellite(saveSatelliteVo: SaveSatelliteVo, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseString>;
 
 }
 
@@ -733,12 +734,12 @@ export class SatelliteControllerApi extends BaseAPI implements SatelliteControll
     /**
      * 查询卫星授权分组信息
      * @summary 卫星授权分组信息
-     * @param {number} [type] 
+     * @param {QueryMenuSatelliteDTO} queryMenuSatelliteDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public satelliteControllerQueryAuthedSatellite(type?: number, options?: RawAxiosRequestConfig) {
-        return SatelliteControllerApiFp(this.configuration).satelliteControllerQueryAuthedSatellite(type, options).then((request) => request(this.axios, this.basePath));
+    public satelliteControllerQueryAuthedSatellite(queryMenuSatelliteDTO: QueryMenuSatelliteDTO, options?: RawAxiosRequestConfig) {
+        return SatelliteControllerApiFp(this.configuration).satelliteControllerQueryAuthedSatellite(queryMenuSatelliteDTO, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**

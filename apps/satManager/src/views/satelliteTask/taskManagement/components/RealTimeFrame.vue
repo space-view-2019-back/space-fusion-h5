@@ -10,7 +10,7 @@
       :isPlanSelect="false"
       :isStationSelect="false"
       :defaultShowChartPanel="true"
-      :showCollapseBtn="true"
+      :showCollapseBtn="false"
       :height="realTimeFrameHeight"
     />
     <div v-else class="loading-container">

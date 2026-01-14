@@ -7,7 +7,7 @@ All URIs are relative to *http://10.67.206.150:32101/sat-basic*
 |[**dingControllerMessageList**](#dingcontrollermessagelist) | **POST** /ding/messageList | |
 
 # **dingControllerMessageList**
-> CommonResponseListSDingTalkLog dingControllerMessageList(queryAnySatelliteDTO)
+> CommonResponseListSDingTalkLog dingControllerMessageList(querySatellitesDTO)
 
 
 ### Example
@@ -16,16 +16,16 @@ All URIs are relative to *http://10.67.206.150:32101/sat-basic*
 import {
     DingControllerApi,
     Configuration,
-    QueryAnySatelliteDTO
+    QuerySatellitesDTO
 } from './api';
 
 const configuration = new Configuration();
 const apiInstance = new DingControllerApi(configuration);
 
-let queryAnySatelliteDTO: QueryAnySatelliteDTO; //
+let querySatellitesDTO: QuerySatellitesDTO; //
 
 const { status, data } = await apiInstance.dingControllerMessageList(
-    queryAnySatelliteDTO
+    querySatellitesDTO
 );
 ```
 
@@ -33,7 +33,7 @@ const { status, data } = await apiInstance.dingControllerMessageList(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
-| **queryAnySatelliteDTO** | **QueryAnySatelliteDTO**|  | |
+| **querySatellitesDTO** | **QuerySatellitesDTO**|  | |
 
 
 ### Return type

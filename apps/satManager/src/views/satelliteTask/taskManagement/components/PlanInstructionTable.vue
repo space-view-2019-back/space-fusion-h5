@@ -26,7 +26,13 @@
       </vxe-column>
       <vxe-column title="操作" width="80" align="center">
         <template #default="{ row }">
-          <Button type="text" @click="removePlanIns(row)">删除</Button>
+          <Button
+            type="text"
+            @click="removePlanIns(row)"
+            v-auth="['删除圈次指令', route, app.satellite?.id]"
+          >
+            删除
+          </Button>
         </template>
       </vxe-column>
     </vxe-table>
@@ -40,6 +46,8 @@ import { useElementSize } from '@vueuse/core'
 
 import { ref } from 'vue'
 
+import { useRoute } from 'vue-router'
+
 import { ElMessage } from 'element-plus'
 
 import { Button } from '@monorepo/ui'
@@ -47,6 +55,8 @@ import { Button } from '@monorepo/ui'
 import { TelemetryPlanControllerApi } from '@/api/generated/sat-basic/apis/telemetry-plan-controller-api'
 
 import InstructionSteps from './InstructionSteps.vue'
+
+const route = useRoute()
 
 const props = defineProps<{
   data: any[]

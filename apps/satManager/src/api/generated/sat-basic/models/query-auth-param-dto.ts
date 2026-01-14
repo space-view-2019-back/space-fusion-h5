@@ -17,5 +17,6 @@
 export interface QueryAuthParamDTO {
     'satelliteId': string;
     'onlyPackage'?: boolean;
+    'showDesc'?: boolean;
 }
 

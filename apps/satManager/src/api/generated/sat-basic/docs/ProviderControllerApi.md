@@ -6,7 +6,7 @@ All URIs are relative to *http://10.67.206.150:32101/sat-basic*
 |------------- | ------------- | -------------|
 |[**providerControllerList**](#providercontrollerlist) | **GET** /provider/list | |
 |[**providerControllerSendInstruction**](#providercontrollersendinstruction) | **POST** /provider/emergencyApply/notify | |
-|[**providerControllerTotalInfo**](#providercontrollertotalinfo) | **GET** /provider/screenList | |
+|[**providerControllerTotalInfo**](#providercontrollertotalinfo) | **POST** /provider/screenList | |
 |[**providerControllerWorkPlanChange**](#providercontrollerworkplanchange) | **POST** /provider/workPlanChange/notify | |
 |[**providerControllerWorkPlanList**](#providercontrollerworkplanlist) | **POST** /provider/workPlan/List | |
 
@@ -105,7 +105,7 @@ No authorization required
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **providerControllerTotalInfo**
-> CommonResponseListScreenProviderVo providerControllerTotalInfo()
+> CommonResponseListScreenProviderVo providerControllerTotalInfo(queryMenuSatelliteDTO)
 
 
 ### Example
@@ -113,16 +113,17 @@ No authorization required
 ```typescript
 import {
     ProviderControllerApi,
-    Configuration
+    Configuration,
+    QueryMenuSatelliteDTO
 } from './api';
 
 const configuration = new Configuration();
 const apiInstance = new ProviderControllerApi(configuration);
 
-let menuId: string; // (default to undefined)
+let queryMenuSatelliteDTO: QueryMenuSatelliteDTO; //
 
 const { status, data } = await apiInstance.providerControllerTotalInfo(
-    menuId
+    queryMenuSatelliteDTO
 );
 ```
 
@@ -130,7 +131,7 @@ const { status, data } = await apiInstance.providerControllerTotalInfo(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
-| **menuId** | [**string**] |  | defaults to undefined|
+| **queryMenuSatelliteDTO** | **QueryMenuSatelliteDTO**|  | |
 
 
 ### Return type
@@ -143,7 +144,7 @@ No authorization required
 
 ### HTTP request headers
 
- - **Content-Type**: Not defined
+ - **Content-Type**: application/json
  - **Accept**: */*
 
 

@@ -108,7 +108,7 @@ export function useTaskManage() {
             // })
 
             res = (await taskPlanApi.taskPlanControllerListPage({
-              satelliteId,
+              satelliteIds: [satelliteId || ''],
               startTime: timeRange[0],
               endTime: timeRange[1],
               page: {

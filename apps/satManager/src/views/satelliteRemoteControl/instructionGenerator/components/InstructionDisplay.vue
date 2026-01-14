@@ -18,7 +18,7 @@
           size="small"
           @click="showInsAddDialog"
           v-if="isReject"
-          v-auth="['添加到任务', route]"
+          v-auth="['添加到任务', route, app.satellite?.id]"
         >
           添加到任务
         </Button>
@@ -31,6 +31,8 @@
 </template>
 
 <script setup lang="ts">
+import { useAppStore } from '@common/store/index'
+
 import { ref, toRefs } from 'vue'
 
 import { useRoute } from 'vue-router'
@@ -43,7 +45,7 @@ import { useInstructionGenerator } from '../hooks/useInstructionGenerator'
 import InstructionAddDialog from './InstructionAddDialog.vue'
 
 const route = useRoute()
-
+const app = useAppStore()
 const { state } = useInstructionGenerator()
 const { templateInstruction, isReject, idMap } = toRefs(state)
 
