@@ -106,7 +106,7 @@
             link
             type="primary"
             @click.stop="emit('edit', row)"
-            v-auth="['编辑TCP', route]"
+            v-auth="['新增或编辑TCP', route]"
           >
             编辑
           </Button>
@@ -114,7 +114,7 @@
             link
             type="success"
             @click.stop="emit('copy', row)"
-            v-auth="['复制TCP', route]"
+            v-auth="['新增或编辑TCP', route]"
           >
             复制
           </Button>

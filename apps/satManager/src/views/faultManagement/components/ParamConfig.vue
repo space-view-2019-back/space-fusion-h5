@@ -16,7 +16,7 @@
         type="info"
         size="small"
         @click="openConfigDrawer()"
-        v-auth="['新增规则', route, satelliteId]"
+        v-auth="['新增或编辑规则', route, satelliteId]"
       >
         新增规则
       </Button>
@@ -73,6 +73,7 @@
               <div
                 class="flex h-[30px] w-[188px] cursor-pointer items-center justify-center gap-2 rounded border border-(--border-dark) select-none hover:bg-(--fill-darker)"
                 @click="openConfigDrawer(row.paramId)"
+                v-auth="['新增或编辑规则', route, satelliteId]"
               >
                 <el-icon color="var(--text-primary)">
                   <Plus />

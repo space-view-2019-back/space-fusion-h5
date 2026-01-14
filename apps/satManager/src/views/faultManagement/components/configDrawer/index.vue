@@ -21,7 +21,7 @@
               size="small"
               @click="saveConfig"
               :loading="loading"
-              v-auth="['编辑参数配置规则', route, satelliteId]"
+              v-auth="['新增或编辑规则', route, satelliteId]"
             >
               保存
             </Button>

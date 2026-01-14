@@ -45,14 +45,18 @@
     </div>
 
     <div class="ml-auto flex">
-      <Button type="primary" @click="$emit('add')" v-auth="['新增TCP', route]">
+      <Button
+        type="primary"
+        @click="$emit('add')"
+        v-auth="['新增或编辑TCP', route]"
+      >
         新增
       </Button>
       <Button
         type="success"
         @click="$emit('enable')"
         :disabled="selectedLength === 0"
-        v-auth="['启用TCP', route]"
+        v-auth="['启用/禁用TCP', route]"
       >
         启用
       </Button>
@@ -60,7 +64,7 @@
         type="warning"
         @click="$emit('disable')"
         :disabled="selectedLength === 0"
-        v-auth="['禁用TCP', route]"
+        v-auth="['启用/禁用TCP', route]"
       >
         禁用
       </Button>

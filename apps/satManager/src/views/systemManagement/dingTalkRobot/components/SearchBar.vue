@@ -36,7 +36,7 @@
       <Button
         type="primary"
         @click="$emit('add')"
-        v-auth="['新增钉钉机器人', route]"
+        v-auth="['新增或编辑钉钉机器人', route]"
       >
         新增
       </Button>

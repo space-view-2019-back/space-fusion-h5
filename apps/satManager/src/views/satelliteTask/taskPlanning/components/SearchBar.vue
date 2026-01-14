@@ -66,13 +66,7 @@
     </div>
 
     <div class="ml-auto flex">
-      <Button
-        type="primary"
-        @click="handleSearch"
-        v-auth="['开始分析任务', route, satelliteId]"
-      >
-        开始分析
-      </Button>
+      <Button type="primary" @click="handleSearch">开始分析</Button>
     </div>
   </div>
 </template>

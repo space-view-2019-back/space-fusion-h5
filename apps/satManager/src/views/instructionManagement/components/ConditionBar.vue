@@ -48,7 +48,7 @@
           plain
           :icon="Plus"
           :loading="addInsLoading"
-          v-auth="['添加指令', route, satelliteId]"
+          v-auth="['新增或编辑指令', route, satelliteId]"
           @click="handleInstruction('addInstruction')"
         >
           添加指令

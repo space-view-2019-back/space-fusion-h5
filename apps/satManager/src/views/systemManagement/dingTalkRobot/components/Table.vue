@@ -92,7 +92,7 @@
             link
             type="primary"
             @click.stop="emit('edit', row)"
-            v-auth="['编辑钉钉机器人', route]"
+            v-auth="['新增或编辑钉钉机器人', route]"
           >
             编辑
           </Button>

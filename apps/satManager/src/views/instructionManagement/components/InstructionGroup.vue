@@ -27,7 +27,7 @@
           <el-button
             link
             :icon="Edit"
-            v-auth="['编辑指令分组', route, satellite?.id]"
+            v-auth="['新增或编辑指令分组', route, satellite?.id]"
             @click.stop="addOrEditGroup(item)"
           />
         </div>
@@ -38,7 +38,7 @@
           link
           :icon="CirclePlus"
           @click="addOrEditGroup({})"
-          v-auth="['编辑指令分组', route, satellite?.id]"
+          v-auth="['新增或编辑指令分组', route, satellite?.id]"
         >
           添加分组
         </el-button>

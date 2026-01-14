@@ -118,7 +118,12 @@
         />
         <vxe-column title="操作" min-width="120" fixed="right">
           <template #default="{ row }">
-            <el-button type="primary" link @click="handleEdit(row)">
+            <el-button
+              type="primary"
+              link
+              @click="handleEdit(row)"
+              v-auth="['编辑卫星构型配置', route]"
+            >
               编辑
             </el-button>
           </template>
@@ -246,6 +251,8 @@ import type { VxeTableInstance } from 'vxe-table'
 
 import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 
+import { useRoute } from 'vue-router'
+
 import type { FormInstance } from 'element-plus'
 import { ElMessage } from 'element-plus'
 
@@ -260,6 +267,7 @@ import eventbus from '@/utils/eventbus'
 import { satellteRaanConfigApi } from '@/utils/generatedRequest'
 
 const app = useAppStore()
+const route = useRoute()
 
 // 对话框相关
 const dialogVisible = ref(false)

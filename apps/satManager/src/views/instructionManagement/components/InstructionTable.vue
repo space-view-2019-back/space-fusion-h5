@@ -67,7 +67,7 @@
             link
             :loading="row.editLoading"
             @click="editInstruction(row)"
-            v-auth="['编辑指令', route, satelliteId]"
+            v-auth="['新增或编辑指令', route, satelliteId]"
           >
             编辑
           </Button>
