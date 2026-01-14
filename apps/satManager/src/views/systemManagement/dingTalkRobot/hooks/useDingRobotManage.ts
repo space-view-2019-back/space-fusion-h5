@@ -12,20 +12,7 @@ import { dingRobotApi, satelliteApi } from '@/utils/generatedRequest'
 export function useDingRobotManage() {
   const loading = ref(false)
   const tableData = ref<DingBootVo[]>([])
-  const satelliteList = ref<any[]>([])
   const msgTypeList = ref<any[]>([])
-
-  // 获取卫星列表
-  const getSatelliteList = async () => {
-    try {
-      const response = await satelliteApi.satelliteControllerList({})
-      if (response.data.status && response.data.info) {
-        satelliteList.value = response.data.info || []
-      }
-    } catch (error) {
-      console.error(error)
-    }
-  }
 
   // 获取消息类型列表
   const getMsgTypeList = async () => {
@@ -136,9 +123,7 @@ export function useDingRobotManage() {
   return {
     loading,
     tableData,
-    satelliteList,
     msgTypeList,
-    getSatelliteList,
     getMsgTypeList,
     getData,
     deleteDingRobot,

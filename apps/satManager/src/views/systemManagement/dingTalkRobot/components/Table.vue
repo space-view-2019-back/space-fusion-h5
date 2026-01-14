@@ -111,6 +111,7 @@
 </template>
 
 <script setup lang="ts">
+import { useAppStore } from '@common/store'
 import { useElementSize } from '@vueuse/core'
 import { VxeTableInstance } from 'vxe-pc-ui/types/components/table'
 
@@ -130,7 +131,6 @@ const route = useRoute()
 const props = defineProps<{
   tableData: DingBootVo[]
   loading: boolean
-  satelliteList: any[]
   msgTypeList: any[]
 }>()
 
@@ -138,14 +138,14 @@ const emit = defineEmits(['edit', 'selectionChange', 'delete'])
 
 const xTable = ref<VxeTableInstance>()
 const tableContainer = ref<HTMLElement>()
+const appStore = useAppStore()
 
 const { height: tableHeight } = useElementSize(tableContainer)
 
 // 获取卫星名称
 const getSatelliteName = (satelliteId?: string) => {
   if (!satelliteId) return '-'
-  const satellite = props.satelliteList.find((s) => s.id === satelliteId)
-  return satellite ? satellite.cnName || satellite.enName || satellite.id : '-'
+  return appStore.satelliteIdNameMap[satelliteId]?.cnName || '-'
 }
 
 const getMsgTypeList = (msgCfg?: string) => {

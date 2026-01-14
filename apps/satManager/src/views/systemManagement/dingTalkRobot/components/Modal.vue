@@ -103,7 +103,7 @@
                 :prop="`configList.${rowIndex}.satelliteId`"
                 :rules="rules.satelliteId"
                 v-model="row.satelliteId"
-                form-type="select"
+                form-type="cascader"
                 :options="satelliteOptions"
                 :input-full-width="true"
                 showType="dialog"
@@ -158,22 +158,19 @@
 
 <script setup lang="ts">
 import { useAppStore } from '@common/store'
+import { cloneDeep } from 'lodash-es'
 
 import { computed, nextTick, ref, watch } from 'vue'
 
 import { Button, CustomFormItem, Dialog, Form } from '@monorepo/ui'
 
-import type {
-  DingMsgConfigVo,
-  SaveDingBootDTO,
-} from '@/api/generated/sat-information'
+import type { SaveDingBootDTO } from '@/api/generated/sat-information'
 
 const appStore = useAppStore()
 
 const props = defineProps<{
   visible: boolean
   title: string
-  satelliteList: any[]
   msgTypeList: any[]
   initData?: SaveDingBootDTO | null
 }>()
@@ -189,14 +186,7 @@ const formData = ref<SaveDingBootDTO>({
   configList: [],
 })
 
-const satelliteOptions = computed(() => {
-  return (
-    props.satelliteList?.map((item) => ({
-      label: item.cnName || item.enName || item.id,
-      value: item.id,
-    })) || []
-  )
-})
+const satelliteOptions = computed(() => appStore.satelliteGroupCascader)
 
 const msgTypeOptions = computed(() => {
   return props.msgTypeList || []
@@ -312,7 +302,13 @@ const handleClose = () => {
 const handleSave = () => {
   formRef.value?.validate((valid: boolean) => {
     if (valid) {
-      emit('save', formData.value)
+      const _formData = cloneDeep(formData.value)
+      _formData.configList?.forEach((item: any) => {
+        if (Array.isArray(item.satelliteId) && item.satelliteId.length > 0) {
+          item.satelliteId = item.satelliteId[item.satelliteId.length - 1]
+        }
+      })
+      emit('save', _formData)
     }
   })
 }

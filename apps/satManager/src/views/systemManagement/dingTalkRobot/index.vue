@@ -1,7 +1,6 @@
 <template>
   <div class="flex h-full flex-col">
     <SearchBar
-      :satellite-list="satelliteList"
       :msg-type-list="msgTypeList"
       :selected-length="selection.length"
       @search="handleSearch"
@@ -14,7 +13,6 @@
         ref="tableRef"
         :table-data="tableData"
         :loading="loading"
-        :satellite-list="satelliteList"
         :msg-type-list="msgTypeList"
         @edit="handleEdit"
         @delete="handleDelete"
@@ -25,7 +23,6 @@
     <Modal
       v-model:visible="dialogVisible"
       :title="dialogTitle"
-      :satellite-list="satelliteList"
       :msg-type-list="msgTypeList"
       :init-data="currentData"
       @save="handleSave"
@@ -34,12 +31,13 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 
 import type {
   DingMsgConfigVo,
   SaveDingBootDTO,
 } from '@/api/generated/sat-information'
+import { useAppStore } from '@/store'
 
 import Modal from './components/Modal.vue'
 import SearchBar from './components/SearchBar.vue'
@@ -49,15 +47,14 @@ import { useDingRobotManage } from './hooks/useDingRobotManage'
 const {
   loading,
   tableData,
-  satelliteList,
   msgTypeList,
-  getSatelliteList,
   getMsgTypeList,
   getData,
   deleteDingRobot,
   deleteDingRobotList,
   saveDingRobot,
 } = useDingRobotManage()
+const appStore = useAppStore()
 
 const dialogVisible = ref(false)
 const dialogTitle = ref('钉钉机器人配置')
@@ -65,10 +62,11 @@ const currentData = ref<SaveDingBootDTO | null>(null)
 const selection = ref<any[]>([])
 const searchQuery = ref<any>({})
 const tableRef = ref<any>(null)
+const satelliteList = computed(() => appStore.satelliteGroupCascader)
 
 onMounted(() => {
-  getSatelliteList()
   getMsgTypeList()
+  appStore.getSatelliteGroup()
   getData({})
 })
 
