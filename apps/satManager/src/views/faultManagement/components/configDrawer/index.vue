@@ -21,6 +21,7 @@
               size="small"
               @click="saveConfig"
               :loading="loading"
+              v-auth="['编辑参数配置规则', route, satelliteId]"
             >
               保存
             </Button>
@@ -104,11 +105,13 @@ import { ArrowLeft } from '@element-plus/icons-vue'
 
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
 
+import { useRoute } from 'vue-router'
+
 import { ElMessage, ElMessageBox } from 'element-plus'
 
 import { Button, Drawer } from '@monorepo/ui'
 
-import { useFaultManagementStore } from '@/store'
+import { useAppStore, useFaultManagementStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 
 import BasicInfoFault from './BasicInfoFault.vue'
@@ -121,7 +124,9 @@ import TimeLineInstruction from './TimeLineInstruction.vue'
 import VerifyApplyForm from './VerifyApplyForm.vue'
 
 const FMStore = useFaultManagementStore()
-
+const route = useRoute()
+const satelliteId = computed(() => appStore.satellite?.id)
+const appStore = useAppStore()
 const drawerVisible = computed({
   get: () => FMStore.drawerVisible,
   set: (value: boolean) => {

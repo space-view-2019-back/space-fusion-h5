@@ -66,13 +66,21 @@
     </div>
 
     <div class="ml-auto flex">
-      <Button type="primary" @click="handleSearch">开始分析</Button>
+      <Button
+        type="primary"
+        @click="handleSearch"
+        v-auth="['开始分析任务', route, satelliteId]"
+      >
+        开始分析
+      </Button>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref, watch } from 'vue'
+
+import { useRoute } from 'vue-router'
 
 import { ElMessage } from 'element-plus'
 
@@ -91,7 +99,7 @@ import eventbus from '@/utils/eventbus'
 import { stationApi } from '@/utils/generatedRequest'
 
 const appStore = useAppStore()
-
+const route = useRoute()
 const stationList = ref<ScreenProviderVo[]>([])
 
 const satelliteId = computed(() => appStore.satellite?.id || '')

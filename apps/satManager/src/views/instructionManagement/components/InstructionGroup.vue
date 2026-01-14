@@ -25,15 +25,21 @@
             </template>
           </el-popover>
           <el-button
-            type="text"
+            link
             :icon="Edit"
+            v-auth="['编辑指令分组', route, satellite?.id]"
             @click.stop="addOrEditGroup(item)"
           />
         </div>
         <div class="group-content-title">{{ item.groupInfo }}</div>
       </div>
       <div class="group-content add-group">
-        <el-button type="text" :icon="CirclePlus" @click="addOrEditGroup({})">
+        <el-button
+          link
+          :icon="CirclePlus"
+          @click="addOrEditGroup({})"
+          v-auth="['编辑指令分组', route, satellite?.id]"
+        >
           添加分组
         </el-button>
       </div>
@@ -46,6 +52,8 @@ import { CirclePlus, Edit, InfoFilled } from '@element-plus/icons-vue'
 
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 
+import { useRoute } from 'vue-router'
+
 import { storeToRefs } from 'pinia'
 
 import { useAppStore, useInstructionManagementStore } from '@/store'
@@ -57,7 +65,7 @@ import type { InstructionGroup } from '../types'
 const appStore = useAppStore()
 const instructionManagementStore = useInstructionManagementStore()
 const { satellite } = storeToRefs(appStore)
-
+const route = useRoute()
 const groupList = computed(() => instructionManagementStore.groupList)
 const activeGroupId = computed(() => instructionManagementStore.activeGroupId)
 

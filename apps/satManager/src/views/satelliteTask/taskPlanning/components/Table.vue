@@ -16,6 +16,7 @@
         class="ml-auto"
         size="small"
         @click="handleAddTask"
+        v-auth="['添加任务', route, satelliteId]"
       >
         添加任务
       </Button>
@@ -135,6 +136,7 @@
             v-if="row.taskType === '测控'"
             link
             @click.stop="showInstructionSelectDialog(row)"
+            v-auth="['编辑指令', route, satelliteId]"
           >
             编辑指令
           </Button>
@@ -144,6 +146,7 @@
             v-if="row.taskType === '数传'"
             link
             @click.stop="editDataTransmissionSetting(row)"
+            v-auth="['数传设置', route, satelliteId]"
           >
             数传设置
           </Button>
@@ -183,6 +186,8 @@ import { VxeTableInstance } from 'vxe-pc-ui/types/components/table'
 
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
+import { useRoute } from 'vue-router'
+
 import { ElMessage } from 'element-plus'
 
 import { Button, Dialog, Popover, Tag } from '@monorepo/ui'
@@ -214,7 +219,7 @@ const loading = ref(false)
 const tableContainer = ref<HTMLElement>()
 const app = useAppStore()
 const satelliteId = computed(() => app.satellite?.id)
-
+const route = useRoute()
 const { height: tableHeight } = useElementSize(tableContainer)
 
 const tableData = ref<(StationVisibilityResult & { conflictResult?: any })[]>(

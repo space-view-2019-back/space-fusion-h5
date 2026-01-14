@@ -84,13 +84,24 @@
             type="warning"
             :loading="row.loading"
             @click.stop="testDingRobot(row)"
+            v-auth="['测试钉钉机器人', route]"
           >
             测试
           </Button>
-          <Button link type="primary" @click.stop="emit('edit', row)">
+          <Button
+            link
+            type="primary"
+            @click.stop="emit('edit', row)"
+            v-auth="['编辑钉钉机器人', route]"
+          >
             编辑
           </Button>
-          <Button link type="danger" @click.stop="handleDelete(row)">
+          <Button
+            link
+            type="danger"
+            @click.stop="handleDelete(row)"
+            v-auth="['删除钉钉机器人', route]"
+          >
             删除
           </Button>
         </template>
@@ -105,12 +116,16 @@ import { VxeTableInstance } from 'vxe-pc-ui/types/components/table'
 
 import { ref } from 'vue'
 
+import { useRoute } from 'vue-router'
+
 import { ElMessage } from 'element-plus'
 
 import { Button, Tag } from '@monorepo/ui'
 
 import type { DingBootVo } from '@/api/generated/sat-information'
 import { dingRobotApi } from '@/utils/generatedRequest'
+
+const route = useRoute()
 
 const props = defineProps<{
   tableData: DingBootVo[]

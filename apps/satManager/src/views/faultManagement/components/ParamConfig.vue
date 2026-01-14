@@ -16,6 +16,7 @@
         type="info"
         size="small"
         @click="openConfigDrawer()"
+        v-auth="['新增规则', route, satelliteId]"
       >
         新增规则
       </Button>
@@ -24,6 +25,7 @@
         type="primary"
         @click="aiRecommend"
         class="ai-badge !text-sm"
+        v-auth="['AI判读推荐', route, satelliteId]"
       >
         AI判读推荐
       </Button>
@@ -119,6 +121,7 @@
                     size="small"
                     @click.stop="deleteRule(item.watchRule)"
                     :icon="Delete"
+                    v-auth="['删除规则', route, satelliteId]"
                   />
                 </div>
               </div>
@@ -164,6 +167,8 @@ import PinyinMatch from 'pinyin-match'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { watch } from 'vue'
 
+import { useRoute } from 'vue-router'
+
 import { ElMessage, ElMessageBox } from 'element-plus'
 
 import { Button, Input, Tag } from '@monorepo/ui'
@@ -179,7 +184,8 @@ import BacktrackDialog from './BacktrackDialog.vue'
 
 const appStore = useAppStore()
 const FMStore = useFaultManagementStore()
-
+const route = useRoute()
+const satelliteId = computed(() => appStore.satellite?.id)
 const search = ref('')
 
 // 添加定时器引用

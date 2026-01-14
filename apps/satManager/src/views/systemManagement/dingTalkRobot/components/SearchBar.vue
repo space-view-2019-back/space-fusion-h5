@@ -33,11 +33,18 @@
     </div>
 
     <div class="ml-auto flex">
-      <Button type="primary" @click="$emit('add')">新增</Button>
+      <Button
+        type="primary"
+        @click="$emit('add')"
+        v-auth="['新增钉钉机器人', route]"
+      >
+        新增
+      </Button>
       <Button
         type="danger"
         @click="$emit('delete')"
         :disabled="selectedLength === 0"
+        v-auth="['删除钉钉机器人', route]"
       >
         删除
       </Button>
@@ -48,7 +55,11 @@
 <script setup lang="ts">
 import { reactive, watch } from 'vue'
 
+import { useRoute } from 'vue-router'
+
 import { Button, FormLabel, Input, Select, SelectOption } from '@monorepo/ui'
+
+const route = useRoute()
 
 const props = defineProps<{
   satelliteList: any[]

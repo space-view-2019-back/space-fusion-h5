@@ -45,11 +45,14 @@
     </div>
 
     <div class="ml-auto flex">
-      <Button type="primary" @click="$emit('add')">新增</Button>
+      <Button type="primary" @click="$emit('add')" v-auth="['新增TCP', route]">
+        新增
+      </Button>
       <Button
         type="success"
         @click="$emit('enable')"
         :disabled="selectedLength === 0"
+        v-auth="['启用TCP', route]"
       >
         启用
       </Button>
@@ -57,6 +60,7 @@
         type="warning"
         @click="$emit('disable')"
         :disabled="selectedLength === 0"
+        v-auth="['禁用TCP', route]"
       >
         禁用
       </Button>
@@ -64,6 +68,7 @@
         type="danger"
         @click="$emit('delete')"
         :disabled="selectedLength === 0"
+        v-auth="['删除TCP', route]"
       >
         删除
       </Button>
@@ -74,7 +79,11 @@
 <script setup lang="ts">
 import { reactive, watch } from 'vue'
 
+import { useRoute } from 'vue-router'
+
 import { Button, FormLabel, Input, Select, SelectOption } from '@monorepo/ui'
+
+const route = useRoute()
 
 const props = defineProps<{
   providerList: any[]
