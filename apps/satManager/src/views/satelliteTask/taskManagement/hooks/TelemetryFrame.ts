@@ -119,6 +119,16 @@ export const useTelemetryFrameWebsocket = (props: any) => {
     tags: [],
   })
   const onWSMessage = (data: WebSocketData) => {
+    if (!Object.keys(data).length) {
+      socketData.value = {
+        timeList: [],
+        rightList: [],
+        emptyList: [],
+        tags: [],
+      }
+      return
+    }
+
     if (!data) {
       return
     }

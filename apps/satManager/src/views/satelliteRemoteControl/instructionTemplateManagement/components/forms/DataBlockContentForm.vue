@@ -302,12 +302,12 @@
     append-to-body
     width="60%"
   >
-    <div class="mb-2 flex">
+    <div class="mb-2 flex w-full">
       <Input
         v-model="filterText"
         placeholder="筛选条件"
         clearable
-        style="width: 200px; margin-right: 10px"
+        style="width: 100%"
       />
     </div>
     <vxe-table
@@ -340,6 +340,7 @@
 <script setup lang="ts">
 import { useAppStore, useUserStore } from '@common/store'
 import { cloneDeep } from 'lodash-es'
+import PinyinMatch from 'pinyin-match'
 
 import { computed, nextTick, ref, watch } from 'vue'
 
@@ -565,13 +566,22 @@ const filterIndirectInstruction = computed(() => {
   if (!val) {
     return cloneDeep(indirectInstructionList.value)
   }
-  return indirectInstructionList.value.filter(
-    (v) =>
-      v?.category?.includes(val) ||
-      v?.code?.includes(val) ||
-      v?.name?.includes(val) ||
-      v?.content?.includes(val)
-  )
+  // return indirectInstructionList.value.filter(
+  //   (v) =>
+  //     v?.category?.includes(val) ||
+  //     v?.code?.includes(val) ||
+  //     v?.name?.includes(val) ||
+  //     v?.content?.includes(val)
+  // )
+
+  return indirectInstructionList.value.filter((v) => {
+    return (
+      PinyinMatch.match(v?.category, val) ||
+      PinyinMatch.match(v?.code, val) ||
+      PinyinMatch.match(v?.name, val) ||
+      PinyinMatch.match(v?.content, val)
+    )
+  })
 })
 
 const confirmInstructionSelection = (codeData: any) => {

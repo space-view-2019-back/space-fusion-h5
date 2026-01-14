@@ -8,17 +8,19 @@
       >
         <SplitterPanel id="telemetry-parameter-content" :size="tableSize">
           <div class="h-full">
-            <!-- <TelemetryFrame ref="splitterPanelRef" :tableWidth="panelWidth" /> -->
             <!-- 实时遥测帧柱状图 -->
-            <TelemetryFrame
-              ref="splitterPanelRef"
-              :data="telemetryFrameData"
-              :systemTime="app.systemTime"
-              :isPlanSelect="false"
-              :isStationSelect="false"
-              :defaultShowChartPanel="true"
-              :showCollapseBtn="true"
-            />
+            <div class="max-h-[278px]">
+              <TelemetryFrame
+                ref="splitterPanelRef"
+                :data="telemetryFrameData"
+                :systemTime="app.systemTime"
+                :isPlanSelect="false"
+                :isStationSelect="false"
+                :defaultShowChartPanel="true"
+                :showCollapseBtn="true"
+                :expandHeight="258"
+              />
+            </div>
 
             <TelemetryParameter
               class="mt-[8px] rounded-[12px] border border-(--border-dark)"

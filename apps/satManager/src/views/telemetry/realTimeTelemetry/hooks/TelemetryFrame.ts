@@ -159,8 +159,23 @@ export const useTelemetryFrameWebsocket = () => {
   )
 
   // 数据接收
-  const socketData = ref<WebSocketData>()
+  const socketData = ref<WebSocketData>({
+    timeList: [],
+    rightList: [],
+    emptyList: [],
+    tags: [],
+  })
   const onWSMessage = (data: WebSocketData) => {
+    if (!Object.keys(data).length) {
+      socketData.value = {
+        timeList: [],
+        rightList: [],
+        emptyList: [],
+        tags: [],
+      }
+      return
+    }
+
     if (!data) {
       return
     }
@@ -173,7 +188,6 @@ export const useTelemetryFrameWebsocket = () => {
     socketData.value = data
   }
 
- 
   /**
    * 获取当前卫星圈次信息
    */

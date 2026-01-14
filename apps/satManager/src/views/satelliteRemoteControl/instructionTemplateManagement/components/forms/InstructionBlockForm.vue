@@ -241,12 +241,12 @@
     width="60%"
     append-to="body"
   >
-    <div class="mb-2 flex">
+    <div class="mb-2 flex w-full">
       <Input
         v-model="filterText"
         placeholder="筛选条件"
         clearable
-        style="width: 200px; margin-right: 10px"
+        style="width: 100%"
       />
     </div>
     <vxe-table
@@ -257,7 +257,7 @@
       show-footer
       show-overflow
       border
-      :scroll-y="{ enabled: true, gt: 0 }"
+      :scroll-y="{ enabled: true, gt: 10 }"
       :row-config="{
         isHover: true,
       }"
@@ -287,6 +287,7 @@
 <script setup lang="ts">
 import { useAppStore, useUserStore } from '@common/store'
 import { cloneDeep } from 'lodash-es'
+import PinyinMatch from 'pinyin-match'
 
 import { computed, ref, watch } from 'vue'
 
@@ -437,13 +438,15 @@ const filterIndirectInstruction = computed(() => {
   if (!val) {
     return cloneDeep(indirectInstructionList.value)
   }
-  return indirectInstructionList.value.filter(
-    (v) =>
-      v?.category?.includes(val) ||
-      v?.code?.includes(val) ||
-      v?.name?.includes(val) ||
-      v?.content?.includes(val)
-  )
+
+  return indirectInstructionList.value.filter((v) => {
+    return (
+      PinyinMatch.match(v?.category, val) ||
+      PinyinMatch.match(v?.code, val) ||
+      PinyinMatch.match(v?.name, val) ||
+      PinyinMatch.match(v?.content, val)
+    )
+  })
 })
 
 const confirmInstructionSelection = (row: any) => {
@@ -554,7 +557,8 @@ const onSubmit = async () => {
 
 <style lang="scss" scoped>
 :deep(.cursor-move) {
-  .vxe-cell {
+  .vxe-cell,
+  .vxe-cell--wrapper {
     display: flex;
     align-items: center;
     justify-content: center;
