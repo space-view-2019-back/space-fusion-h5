@@ -72,6 +72,7 @@
 import { useElementSize } from '@vueuse/core'
 import { cloneDeep, debounce } from 'lodash-es'
 import { VxeTableInstance } from 'vxe-table'
+import { VxeTable } from 'vxe-table'
 
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
@@ -90,7 +91,6 @@ import {
 } from '../../../api/sat-basic/types/TeamModelTypes'
 import { useAppStore, useProject } from '../../../store'
 import eventbus from '../../../utils/eventbus'
-import { VxeTable } from 'vxe-table'
 
 interface Node {
   l: string
@@ -213,6 +213,33 @@ const selectAllTelemetry = (checked: boolean) => {
 }
 
 /**
+ * 递归检查树形结构中是否存在被勾选的节点（支持任意深度）
+ * @param nodes 节点数组
+ * @returns 是否存在被勾选的节点
+ */
+const checkAnyNodeChecked = (nodes: Node[]): boolean => {
+  if (!nodes || nodes.length === 0) {
+    return false
+  }
+
+  for (const node of nodes) {
+    // 如果当前节点被勾选，返回 true
+    if (node.atv) {
+      return true
+    }
+    // 如果有子节点，递归检查
+    if (node.c && node.c.length > 0) {
+      const hasCheckedChild = checkAnyNodeChecked(node.c)
+      if (hasCheckedChild) {
+        return true
+      }
+    }
+  }
+
+  return false
+}
+
+/**
  * 获取资源列表的变更情况
  */
 const getResourceList = () => {
@@ -249,14 +276,8 @@ const getResourceList = () => {
        * 如果找不到子节点存在勾选的情况，就删除父
        */
       if (e.initAtv && !e.atv) {
-        const findChecked = e.c.find((v) => {
-          if (v.atv) {
-            return true
-          } else if (v.c && v.c.length) {
-            return v.c.find((k) => k.atv)
-          }
-        })
-        if (!findChecked) {
+        const hasCheckedNode = checkAnyNodeChecked(e.c)
+        if (!hasCheckedNode) {
           resourceList.push({
             id: e.k,
             dataId: e.v,
@@ -271,14 +292,8 @@ const getResourceList = () => {
        * 找到就新增，否则就不变
        */
       if (!e.initAtv && !e.atv) {
-        const findChecked = e.c.find((v) => {
-          if (v.atv) {
-            return true
-          } else if (v.c && v.c.length) {
-            return v.c.find((k) => k.atv)
-          }
-        })
-        if (findChecked) {
+        const hasCheckedNode = checkAnyNodeChecked(e.c)
+        if (hasCheckedNode) {
           resourceList.push({
             id: e.k,
             dataId: e.v,
@@ -297,8 +312,9 @@ const getResourceList = () => {
  */
 const saveLoading = ref(false)
 const save = async () => {
-  saveLoading.value = true
   const resourceList: ManageProjectItem[] = getResourceList()
+  saveLoading.value = true
+
   if (resourceList.length === 0) {
     ElMessage.info('没有变更的资源')
     saveLoading.value = false
