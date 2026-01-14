@@ -57,6 +57,7 @@
             <Switch
               :model-value="row.enable"
               @change="emit('changeStatus', row)"
+              v-auth="['启用/禁用TCP', route]"
               inline-prompt
               active-text="启用"
               size="small"
@@ -101,13 +102,28 @@
 
       <vxe-column title="操作" width="180" field="action" fixed="right">
         <template #default="{ row }">
-          <Button link type="primary" @click.stop="emit('edit', row)">
+          <Button
+            link
+            type="primary"
+            @click.stop="emit('edit', row)"
+            v-auth="['新增或编辑TCP', route]"
+          >
             编辑
           </Button>
-          <Button link type="success" @click.stop="emit('copy', row)">
+          <Button
+            link
+            type="success"
+            @click.stop="emit('copy', row)"
+            v-auth="['新增或编辑TCP', route]"
+          >
             复制
           </Button>
-          <Button link type="danger" @click.stop="handleDelete(row)">
+          <Button
+            link
+            type="danger"
+            @click.stop="handleDelete(row)"
+            v-auth="['删除TCP', route]"
+          >
             删除
           </Button>
         </template>
@@ -122,9 +138,13 @@ import { VxeTableInstance } from 'vxe-pc-ui/types/components/table'
 
 import { ref } from 'vue'
 
+import { useRoute } from 'vue-router'
+
 import { Button, Switch, Tag } from '@monorepo/ui'
 
 import type { ProviderTcpVo } from '@/api/generated/sat-information'
+
+const route = useRoute()
 
 defineProps<{
   tableData: ProviderTcpVo[]

@@ -293,7 +293,7 @@ const initPlanTable = async () => {
       endTime: setting.taskRow.startTime,
       page: {
         current: '1',
-        size: '1000',
+        size: '10000',
       },
     })
     table.data = (promise.data.info as any) || []

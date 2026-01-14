@@ -48,6 +48,7 @@
           plain
           :icon="Plus"
           :loading="addInsLoading"
+          v-auth="['新增或编辑指令', route, satelliteId]"
           @click="handleInstruction('addInstruction')"
         >
           添加指令
@@ -58,7 +59,6 @@
           :max="99"
         >
           <Button
-            v-if="satelliteId"
             size="small"
             plain
             :loading="loading"
@@ -74,6 +74,7 @@
         >
           <template #reference>
             <Button
+              v-auth="['删除指令', route, satelliteId]"
               size="small"
               plain
               class="confirm-button"
@@ -87,6 +88,7 @@
         <Button
           size="small"
           plain
+          v-auth="['导出指令', route, satelliteId]"
           :icon="Download"
           @click="handleInstruction('exportInstruction')"
           class="!m-0"
@@ -109,6 +111,8 @@ import {
 
 import { computed, onMounted, onUnmounted, reactive, ref } from 'vue'
 
+import { useRoute } from 'vue-router'
+
 import { Button, Checkbox, Form, Input, SelectV2 } from '@monorepo/ui'
 
 import { GetOperateUserOperateTypeEnum } from '@/api/generated/sat-basic'
@@ -119,6 +123,7 @@ import { instructionApi, instructionGroupApi } from '@/utils/generatedRequest'
 import type { SearchCondition } from '../types'
 
 const appStore = useAppStore()
+const route = useRoute()
 const satelliteId = computed(() => appStore.satellite?.id)
 
 const condition = reactive<SearchCondition>({
@@ -200,15 +205,12 @@ const handleInstruction = async (
         current: '1',
         size: '10',
       })
-      const promise2 =
-        await instructionGroupApi.instructionGroupControllerGetMapping()
-      if (promise1.data.status && promise2.data.status && promise1.data.info) {
-        // checkOrApproveCount.value = Number(promise1.data.info.total) || 0
-        // eventbus.$emit(
-        //   'checkOrApproveInstruction',
-        //   promise1.data.info,
-        //   promise2.data.info
-        // )
+      // const promise2 =
+      //   await instructionGroupApi.instructionGroupControllerGetMapping()
+      if (promise1.data.status) {
+        // @ts-ignore
+        checkOrApproveCount.value = promise1.data.info?.total || 0
+        eventbus.$emit('checkOrApproveInstruction', promise1.data.info)
       }
     } catch (error) {
       console.error('获取校对审批列表失败:', error)

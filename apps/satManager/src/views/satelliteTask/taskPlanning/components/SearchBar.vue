@@ -74,6 +74,8 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 
+import { useRoute } from 'vue-router'
+
 import { ElMessage } from 'element-plus'
 
 import {
@@ -91,7 +93,7 @@ import eventbus from '@/utils/eventbus'
 import { stationApi } from '@/utils/generatedRequest'
 
 const appStore = useAppStore()
-
+const route = useRoute()
 const stationList = ref<ScreenProviderVo[]>([])
 
 const satelliteId = computed(() => appStore.satellite?.id || '')

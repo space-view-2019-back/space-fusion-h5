@@ -6,6 +6,8 @@
       :data="displayTableList"
       :height="getTableHeight"
       :scroll-y="{ enabled: true, gt: 0 }"
+      :column-config="{ resizable: true }"
+      :auto-resize="false"
       :checkbox-config="{ checkMethod: checkSelectable }"
       stripe
       border
@@ -65,6 +67,7 @@
             link
             :loading="row.editLoading"
             @click="editInstruction(row)"
+            v-auth="['新增或编辑指令', route, satelliteId]"
           >
             编辑
           </Button>
@@ -80,6 +83,7 @@
                 link
                 class="confirm-button"
                 :loading="row.statusLoading"
+                v-auth="['禁用/启用指令', route, satelliteId]"
               >
                 {{ row.isDisable ? '启用' : '禁用' }}
               </Button>
@@ -104,9 +108,12 @@
 </template>
 
 <script setup lang="ts">
+import { debounce } from 'lodash-es'
 import type { VxeTableInstance } from 'vxe-table'
 
-import { computed, onMounted, onUnmounted, ref, shallowRef } from 'vue'
+import { computed, onMounted, onUnmounted, ref, shallowRef, watch } from 'vue'
+
+import { useRoute } from 'vue-router'
 
 import { ElMessage } from 'element-plus'
 
@@ -128,7 +135,7 @@ import type { Instruction, SearchCondition } from '../types'
 const appStore = useAppStore()
 const satelliteId = computed(() => appStore.satellite?.id)
 const instructionManagementStore = useInstructionManagementStore()
-
+const route = useRoute()
 const { getInsType, getInsStatus, getTagType } = useInstructionCommon()
 
 const tableRef = ref<VxeTableInstance>()
@@ -363,6 +370,13 @@ const handleExportInstruction = () => {
     },
   })
 }
+
+watch(
+  [() => appStore.containerSize.width],
+  debounce(() => {
+    tableRef.value?.recalculate(true)
+  }, 100)
+)
 
 onMounted(() => {
   eventbus.$on('batchDeleteInstruction', handleBatchDelete)
