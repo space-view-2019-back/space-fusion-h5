@@ -228,6 +228,9 @@ const handleMessage = () => {
 let timer: any = null
 const applyCount = ref(0)
 const getHandApplyCount = async () => {
+  if (import.meta.env.DEV) {
+    return
+  }
   timer = setInterval(async () => {
     const res = await handApplyCountApi()
     applyCount.value = res.info
