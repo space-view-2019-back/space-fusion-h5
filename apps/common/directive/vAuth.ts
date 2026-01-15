@@ -42,7 +42,7 @@ export const hasAuth = (
   }
 
   let hasPermission = false
-  if (relatedType === RelatedTypeEnum.SATELLITE) {
+  if (relatedType === RelatedTypeEnum.SATELLITE && satelliteId) {
     hasPermission = Boolean(
       satelliteId &&
         Object.prototype.hasOwnProperty.call(
