@@ -5,6 +5,10 @@
   >
     <!-- TODO: 需要实现 Cesium 地球视图 -->
     <vc-viewer ref="vcViewer" v-bind="viewerOptions" @ready="ready">
+      <!-- 单张图片 -->
+      <vc-layer-imagery :brightness="1" :contrast="1.0">
+        <vc-imagery-provider-singletile :url="earthUrl" />
+      </vc-layer-imagery>
       <vc-datasource-czml
         :czml="czml"
         @click="clickCzml"
@@ -12,8 +16,6 @@
         @clickout="clickCzmlOut"
       />
     </vc-viewer>
-    <div class="placeholder">地球视图 - 待完善</div>
-    <!-- TODO: 需要迁移以下组件 -->
     <!-- 动画 -->
     <Animation
       class="animation-constainer"
@@ -24,31 +26,47 @@
       @pause-animation="pauseAnimation"
     />
     <!-- 功能列表 -->
-    <!-- <div class="cesium-btns">
-      <el-button link @click="toggleSceneMode">...</el-button>
-    </div> -->
+    <div class="cesium-btns">
+      <Button link :icon="HomeFilled" @click="resetView" />
+      <!-- <Button link>
+        <svg-icon icon-class="satellite-related" />
+      </Button> -->
+    </div>
     <!-- 鹰眼地图 -->
     <!-- <eye-view
       class="eye-view"
       :currentClickedCzml="currentClickedCzml"
       :multiplier="multiplier"
     /> -->
+    <div class="bottom-mask"></div>
   </div>
 </template>
 
 <script setup lang="ts">
+import { HomeFilled, Refresh } from '@element-plus/icons-vue'
+
 import { computed, nextTick, onBeforeUnmount, onMounted, watch } from 'vue'
 import { shallowRef } from 'vue'
 import { ref } from 'vue'
 
 import { useRoute } from 'vue-router'
 
+import { Button } from '@monorepo/ui'
+
 import baseStationIcon from '@/assets/images/bigScreen/base-station2.png'
+import earthUrl from '@/assets/images/bigScreen/earth_bg.png'
 import { useMonitorCenterStore } from '@/store/modules/monitorCenter'
-import { bindRendering, timeFormat } from '@/utils/cesiumUtil'
+import {
+  addBlinkingPoint,
+  bindRendering,
+  dynamicWall,
+  loadGeoJson,
+  timeFormat,
+} from '@/utils/cesiumUtil'
 import eventbus from '@/utils/eventbus'
 import { cesiumApi } from '@/utils/generatedRequest'
 
+import { hainan, mainland, taiwan } from '../config/bounds'
 import Animation from './Animation.vue'
 
 const monitorCenterStore = useMonitorCenterStore()
@@ -99,6 +117,22 @@ const resetTime = () => {
 const pauseAnimation = (value: boolean) => {
   isPaused.value = value
   viewer.value.clockViewModel.shouldAnimate = !value
+}
+const resetView = () => {
+  if (!viewer.value) return
+  viewer.value.camera.flyTo({
+    destination: {
+      x: -5702903.510657856,
+      y: 21283525.65243803,
+      z: 12700157.984028917,
+    },
+    orientation: {
+      heading: 6.283185307179586,
+      pitch: -1.5707963267948966,
+      roll: 0,
+    },
+  })
+  viewer.value.trackedEntity = undefined
 }
 const czml = shallowRef<any[]>([])
 const clickCzml = (e: any) => {
@@ -245,7 +279,7 @@ const ready = (cesiumInstance: any) => {
   monitoring()
   // 其余操作
   setTimeout(() => {
-    // othersOperation(v)
+    othersOperation(v)
   }, 1000)
 }
 
@@ -263,18 +297,26 @@ onBeforeUnmount(() => {
 
 const othersOperation = (viewer: any) => {
   // //  加载中国地图多线
-  // loadGeoJson(viewer, '/chinaFill.json', {
-  //   stroke: new Cesium.Color(174 / 255, 231 / 255, 1, 1),
-  //   strokeWidth: 1,
-  //   fill: new Cesium.Color(14 / 255, 28 / 255, 60 / 255, 0.5),
-  // })
-  // // 动态范围墙
-  // const walls = [mainland, hainan, taiwan]
-  // walls.forEach((item) => {
-  //   dynamicWall(viewer, item)
-  // })
-  // // 更换_selectionIndicator样式
-  // changeSelectionIndicator(viewer)
+  loadGeoJson(viewer, '/sf-sat/chinaFill.json', {
+    stroke: new Cesium.Color(174 / 255, 231 / 255, 1, 1),
+    strokeWidth: 1,
+    fill: new Cesium.Color(14 / 255, 28 / 255, 60 / 255, 0.5),
+  })
+  // 动态范围墙
+  const walls = [mainland, hainan, taiwan]
+  walls.forEach((item: any) => {
+    dynamicWall(viewer, item)
+  })
+  // 添加闪烁点
+  addBlinkingPoint(
+    viewer,
+    113.934969,
+    22.528265,
+    55000,
+    '#6dffe9',
+    10,
+    'blinking-point'
+  )
 }
 
 watch(isShowKeyInformations, () => {
@@ -367,33 +409,16 @@ watch(isShowKeyInformations, () => {
     justify-content: space-between;
     top: 100px;
     right: 386px;
-    width: 34px;
-    padding: 5px 0px;
+    padding: 5px;
     background-color: rgba($color: #212837, $alpha: 0.8);
-    border-radius: 17px;
+    border-radius: 16px;
     z-index: 3;
     transition: right 0.3s;
     .el-button {
       width: 24px;
       height: 24px;
-      padding: 0;
-      margin: 2px 0;
-      cursor: pointer !important;
-
-      :hover {
-        color: #6dffe9;
-      }
-    }
-
-    .icon {
-      color: #fff;
-      width: 23px;
-      height: 23px;
-      margin-right: 0px;
-    }
-
-    .isActive {
-      color: #6dffe9;
+      margin-left: 4px;
+      padding: 2px !important;
     }
   }
 

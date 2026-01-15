@@ -127,16 +127,18 @@ const overview = ref<any[]>([
 ])
 
 const route = useRoute()
+const messageId2 = ref('')
 
-const getOverview = async () => {
-  while (!isExit.value) {
+const getOverview = async (satelliteIds: string[]) => {
+  const _messageId = getRandomId()
+  messageId2.value = _messageId
+  while (!isExit.value && messageId2.value === _messageId) {
     if (showTransitInformation.value) {
       await new Promise((resolve) => setTimeout(resolve, 1000 * 12))
       continue
     }
     const { status, data } = await paramApi.paramControllerGetParamTotal({
-      satelliteId: '',
-      menuId: route.meta.id,
+      satelliteIds: satelliteIds,
     })
     if (status === 200 && data.status) {
       overview.value.forEach((item) => {
@@ -169,7 +171,6 @@ const startAutoFocusOnBottom = async () => {
 }
 
 onMounted(() => {
-  getOverview()
   setTimeout(() => {
     startAutoFocusOnBottom()
   }, 5000)
@@ -181,13 +182,13 @@ onBeforeUnmount(() => {
 const keyInformations = ref<any[]>([])
 const satelliteOptions = computed(() => appStore.satelliteGroupCascader)
 const isAutoFocus = ref(true)
-const messageId = ref('')
+const messageId1 = ref('')
 
 const startAutoGetUserMessage = async (satelliteIds: string[]) => {
   const _messageId = getRandomId()
-  messageId.value = _messageId
+  messageId1.value = _messageId
 
-  while (!isExit.value && messageId.value === _messageId) {
+  while (!isExit.value && messageId1.value === _messageId) {
     if (showTransitInformation.value) {
       await new Promise((resolve) => setTimeout(resolve, 1000 * 12))
       continue
@@ -210,6 +211,7 @@ const curveQuery = (item: any) => {
 onMounted(() => {
   eventbus.$on('satelliteSelectChange', (satelliteIds: string[]) => {
     startAutoGetUserMessage(satelliteIds)
+    getOverview(satelliteIds)
   })
 })
 

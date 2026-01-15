@@ -2,6 +2,7 @@ import * as turf from '@turf/turf'
 
 import { getRandomId } from '@monorepo/utils'
 
+import backgroundBottom from '@/assets/images/bigScreen/background-bottom.png'
 import pointIcon from '@/assets/images/point.png'
 
 /**
@@ -1553,4 +1554,123 @@ export function formatByDefault(date: Date): string {
  */
 export function generateSnowflakeId(): string {
   return Date.now().toString(36) + Math.random().toString(36).substr(2)
+}
+
+/**
+ * 加载geoJson
+ */
+export function loadGeoJson(viewer: Cesium.Viewer, url: string, options: any) {
+  fetch(url) // 注意路径是相对于网站根目录的
+    .then((response) => {
+      if (!response.ok) {
+        throw new Error('Network response was not ok ' + response.statusText)
+      }
+      return response.json()
+    })
+    .then((json) => {
+      addToViewer(json)
+    })
+    .catch((error) => {
+      console.error(
+        'There has been a problem with your fetch operation:',
+        error
+      )
+    })
+
+  function addToViewer(json: any) {
+    viewer.dataSources
+      .add(Cesium.GeoJsonDataSource.load(json, options))
+      .then(function (dataSource) {
+        const entities = dataSource.entities.values
+        for (let i = 0; i < entities.length; i++) {
+          const entity = entities[i]
+          // @ts-ignore
+          entity.polygon && (entity.polygon.extrudedHeight = 50000.0)
+          // 添加一个自定义属性来标识该实体不应被选中
+          // entity.isSelectable = false
+        }
+      })
+  }
+}
+
+export const dynamicWall = (viewer: Cesium.Viewer, positions: number[][]) => {
+  const maximumHeights = Array(positions.length).fill(80000)
+  const minimumHeights = Array(positions.length).fill(0)
+  const dayMaximumHeights = Array(minimumHeights.length).fill(80000)
+  viewer.entities.add({
+    id: generateSnowflakeId(),
+    name: '动态墙',
+    show: true,
+    wall: {
+      positions: Cesium.Cartesian3.fromDegreesArray(positions.flat()),
+      maximumHeights: new Cesium.CallbackProperty(() => {
+        for (let i = 0; i < minimumHeights.length; i++) {
+          dayMaximumHeights[i] += maximumHeights[i] * 0.01
+          if (dayMaximumHeights[i] > maximumHeights[i]) {
+            dayMaximumHeights[i] = minimumHeights[i]
+          }
+        }
+        return dayMaximumHeights
+      }, false),
+      minimumHeights,
+      material: new Cesium.ImageMaterialProperty({
+        // @ts-ignore
+        color: new Cesium.Color.fromCssColorString('#00ffff99'),
+        image: backgroundBottom,
+      }),
+    },
+  })
+}
+
+/**
+ * 添加闪烁点
+ * @param viewer Cesium.Viewer 实例
+ * @param lng 经度
+ * @param lat 纬度
+ * @param height 高度
+ * @param color 颜色 (支持 hex 或 rgb 字符串，如 '#6dffe9')
+ * @param radius 半径（米）
+ * @param id 可选的点 ID
+ */
+export const addBlinkingPoint = (
+  viewer: Cesium.Viewer,
+  lng: number,
+  lat: number,
+  height: number,
+  color: string,
+  radius: number,
+  id?: string
+) => {
+  // 解析颜色
+  const cesiumColor = Cesium.Color.fromCssColorString(color)
+
+  // 创建闪烁效果的回调属性
+  let alpha = 1
+  let direction = -1
+  const blinkSpeed = 0.02
+
+  viewer.entities.add({
+    id: id || `blinking-point-${generateSnowflakeId()}`,
+    name: '闪烁点',
+    position: Cesium.Cartesian3.fromDegrees(lng, lat, height),
+    point: {
+      pixelSize: new Cesium.CallbackProperty(() => {
+        // 通过改变大小和透明度实现闪烁效果
+        alpha += direction * blinkSpeed
+        if (alpha <= 0.3) {
+          alpha = 0.3
+          direction = 1
+        } else if (alpha >= 1) {
+          alpha = 1
+          direction = -1
+        }
+        return radius
+      }, false),
+      color: new Cesium.CallbackProperty(() => {
+        return cesiumColor.withAlpha(alpha)
+      }, false),
+      outlineColor: cesiumColor,
+      outlineWidth: 2,
+    },
+  })
 }

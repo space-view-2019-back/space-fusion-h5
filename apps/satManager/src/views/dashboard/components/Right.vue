@@ -39,7 +39,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
 import { useRoute } from 'vue-router'
 
@@ -165,6 +165,12 @@ onMounted(() => {
   setTimeout(() => {
     startAutoFocusOnTransiting()
   }, 4000)
+})
+
+onBeforeUnmount(() => {
+  isExit.value = true
+  messageId.value = ''
+  eventbus.$off('satelliteSelectChange')
 })
 
 /**

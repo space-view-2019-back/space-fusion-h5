@@ -136,7 +136,6 @@
             v-if="row.taskType === '测控'"
             link
             @click.stop="showInstructionSelectDialog(row)"
-            v-auth="['编辑指令', route, satelliteId]"
           >
             编辑指令
           </Button>
@@ -181,16 +180,17 @@
 <script setup lang="ts">
 import { useAppStore } from '@common/store'
 import { useElementSize } from '@vueuse/core'
-import { cloneDeep } from 'lodash-es'
+import { cloneDeep, debounce } from 'lodash-es'
 import { VxeTableInstance } from 'vxe-pc-ui/types/components/table'
 
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { watch } from 'vue'
 
 import { useRoute } from 'vue-router'
 
 import { ElMessage } from 'element-plus'
 
-import { Button, Dialog, Popover, Tag } from '@monorepo/ui'
+import { Button, Dialog, Tag } from '@monorepo/ui'
 import { getRandomId } from '@monorepo/utils'
 
 import type {
@@ -579,6 +579,14 @@ onBeforeUnmount(() => {
   eventbus.$off('onTelemetryPlanSettingConfirmed')
   eventbus.$off('onDataTransmissionSettingConfirmed')
 })
+
+const appStore = useAppStore()
+watch(
+  [() => appStore.containerSize.width],
+  debounce(() => {
+    xTable.value?.recalculate(true)
+  }, 100)
+)
 </script>
 
 <style scoped lang="scss">
