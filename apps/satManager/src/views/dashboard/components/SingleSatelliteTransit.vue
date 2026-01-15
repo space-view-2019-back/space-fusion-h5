@@ -111,7 +111,7 @@ onBeforeUnmount(() => {
   }
   .real-time-frame {
     width: 100%;
-    height: 800px;
+    height: 400px;
     margin-top: 16px;
   }
   .instruction-queue {

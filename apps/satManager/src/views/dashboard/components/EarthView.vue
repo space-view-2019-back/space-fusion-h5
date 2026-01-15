@@ -28,9 +28,6 @@
     <!-- 功能列表 -->
     <div class="cesium-btns">
       <Button link :icon="HomeFilled" @click="resetView" />
-      <!-- <Button link>
-        <svg-icon icon-class="satellite-related" />
-      </Button> -->
     </div>
     <!-- 鹰眼地图 -->
     <!-- <eye-view
@@ -43,7 +40,7 @@
 </template>
 
 <script setup lang="ts">
-import { HomeFilled, Refresh } from '@element-plus/icons-vue'
+import { HomeFilled } from '@element-plus/icons-vue'
 
 import { computed, nextTick, onBeforeUnmount, onMounted, watch } from 'vue'
 import { shallowRef } from 'vue'
@@ -409,7 +406,7 @@ watch(isShowKeyInformations, () => {
     justify-content: space-between;
     top: 100px;
     right: 386px;
-    padding: 5px;
+    padding: 3px;
     background-color: rgba($color: #212837, $alpha: 0.8);
     border-radius: 16px;
     z-index: 3;
@@ -417,7 +414,7 @@ watch(isShowKeyInformations, () => {
     .el-button {
       width: 24px;
       height: 24px;
-      margin-left: 4px;
+      margin-left: 5px;
       padding: 2px !important;
     }
   }

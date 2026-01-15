@@ -217,6 +217,7 @@ const changeStation = (e: any[]) => {
 
 const changeSatellite = (e: any[]) => {
   const satelliteIdList = e.map((e) => e[e.length - 1])
+  monitorCenterStore.setSatelliteIds(satelliteIdList)
   eventbus.$emit('satelliteSelectChange', satelliteIdList)
 }
 

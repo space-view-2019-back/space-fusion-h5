@@ -14,7 +14,7 @@
       :scrollY="{ enabled: true, gt: 20 }"
     >
       <template #satName="{ row }">
-        {{ row.satellite.cnName }}
+        {{ row.satelliteName }}
       </template>
       <template #satNameFilter="{ $panel, column }">
         <template v-for="(option, index) in column.filters" :key="index">
@@ -48,17 +48,19 @@
 import dayjs from 'dayjs'
 import type { VxeGridInstance } from 'vxe-table'
 
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
-import { sleep } from '@monorepo/utils'
+import { useRoute } from 'vue-router'
 
+import { getRandomId, sleep } from '@monorepo/utils'
+
+import { useMonitorCenterStore } from '@/store/modules/monitorCenter'
 import eventbus from '@/utils/eventbus'
 import { telemetryPlanApi } from '@/utils/generatedRequest'
 
 import TitleBox from '../TitleBox.vue'
 
-// TODO: 需要查找 TelemetryPlanModel.getTelemetryPlanTotal 的替代方案
-// import TelemetryPlanModel from '@/api/sat-basic/TelemetryPlanModel'
+const route = useRoute()
 
 interface Satellite {
   cnName: string
@@ -85,11 +87,13 @@ const props = withDefaults(defineProps<Props>(), {
 })
 
 const vxeGridRef = ref<VxeGridInstance>()
-
+const monitorCenterStore = useMonitorCenterStore()
 const isAutoFocus = ref(true) // 是否自动聚焦
 const autoFocusTimeoutId = ref<ReturnType<typeof setTimeout> | null>(null) // 自动启用聚焦功能的定时器
 const isExit = ref(false)
 const selectedRow = ref<PlanRow | null>(null) // 选中的卫星所在行
+
+const satelliteIds = computed(() => monitorCenterStore.satelliteIds)
 
 const gridOptions = ref<any>({
   class: 'table-control',
@@ -167,45 +171,61 @@ const getClass = (row: PlanRow) => {
   return ''
 }
 
+const id = ref('')
 const getTelemetryPlanTotal = async () => {
-  while (!isExit.value) {
+  const _id = getRandomId()
+  id.value = _id
+  while (!isExit.value && id.value === _id) {
     // TODO: 需要重新实现接口请求
-    // const promise =
-    //   await telemetryPlanApi.telemetryPlanControllerGetTelemetryPlanTotal(true)
-    // if (promise?.data?.status) {
-    //   const planList = promise.data.info.planList || []
-    //   let alternativeRow: PlanRow | null = null
-    //   planList.forEach((e) => {
-    //     if (!alternativeRow && e.betweenMinutes > 0 && !e.actualEndTime) {
-    //       alternativeRow = e
-    //     }
-    //     if (selectedRow.value) {
-    //       /* 如果已经选择卫星, 刷新selectedRow最新数据 */
-    //       if (e.id === selectedRow.value.id) {
-    //         selectedRow.value = e
-    //       }
-    //     } else {
-    //       /* 初始化时，selectedRow为空，默认选中正在过境的卫星，如果没有就选择即将过境的卫星 */
-    //       if (alternativeRow) {
-    //         selectedRow.value = alternativeRow
-    //         eventbus.$emit('setSelectedSatellite', selectedRow.value)
-    //       }
-    //     }
-    //   })
-    //   /* 如果循环结束，没有找到e.id === selectedRow.value.id，则使用替补或最后一个子元素代替 */
-    //   if (!selectedRow.value) {
-    //     if (alternativeRow) {
-    //       selectedRow.value = alternativeRow
-    //     } else if (planList.length > 0) {
-    //       selectedRow.value = planList[planList.length - 1]
-    //     }
-    //   }
-    //   eventbus.$emit('setSelectedSatellite', selectedRow.value)
-    //   gridOptions.value.data = planList
-    // }
+
+    const promise =
+      await telemetryPlanApi.telemetryPlanControllerGetTelemetryPlanTotal({
+        satelliteIds: satelliteIds.value,
+        menuId: route.meta.id,
+      } as any)
+    if (promise?.data?.status) {
+      // @ts-ignore
+      const planList = promise.data.info.planList || []
+      let alternativeRow: any | null = null
+      planList.forEach((e) => {
+        // @ts-ignore
+        if (!alternativeRow && e.betweenMinutes > 0 && !e.actualEndTime) {
+          alternativeRow = e
+        }
+        if (selectedRow.value) {
+          /* 如果已经选择卫星, 刷新selectedRow最新数据 */
+          if (e.id === selectedRow.value.id) {
+            selectedRow.value = e as any
+          }
+        } else {
+          /* 初始化时，selectedRow为空，默认选中正在过境的卫星，如果没有就选择即将过境的卫星 */
+          if (alternativeRow) {
+            selectedRow.value = alternativeRow
+            eventbus.$emit('setSelectedSatellite', selectedRow.value)
+          }
+        }
+      })
+      /* 如果循环结束，没有找到e.id === selectedRow.value.id，则使用替补或最后一个子元素代替 */
+      if (!selectedRow.value) {
+        if (alternativeRow) {
+          selectedRow.value = alternativeRow
+        } else if (planList.length > 0) {
+          selectedRow.value = planList[planList.length - 1] as any
+        }
+      }
+      eventbus.$emit('setSelectedSatellite', selectedRow.value)
+      gridOptions.value.data = planList
+    }
     await sleep(1000 * 3)
   }
 }
+
+watch(
+  () => satelliteIds.value,
+  () => {
+    getTelemetryPlanTotal()
+  }
+)
 
 /**
  * 获取百分比

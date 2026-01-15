@@ -2,12 +2,14 @@
   <div class="transit-information-container">
     <TransitTable v-if="height > 0" :height="height" />
     <TransitInformationDetail />
-    <div class="placeholder">运控中心 - 待完善</div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue'
+
+import TransitInformationDetail from './TransitInformationDetail.vue'
+import TransitTable from './TransitTable.vue'
 
 const height = ref(0)
 
@@ -36,7 +38,7 @@ onBeforeUnmount(() => {
 .transit-information-container {
   position: absolute;
   width: calc(100% - 32px);
-  height: calc(100vh - 72px - 16 * 2px);
+  height: calc(100vh - 72px);
   padding: 16px;
   left: 0;
   top: 0;

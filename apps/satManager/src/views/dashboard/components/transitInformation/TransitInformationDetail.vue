@@ -71,11 +71,12 @@
 import dayjs from 'dayjs'
 import type { VxeGridInstance } from 'vxe-table'
 
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref } from 'vue'
 
 import { getRandomId, sleep } from '@monorepo/utils'
 
 import eventbus from '@/utils/eventbus'
+import { tcpServiceApi } from '@/utils/generatedRequest'
 
 import InstructionQueue from '../InstructionQueue.vue'
 import MessageBox from '../MessageBox.vue'
@@ -189,12 +190,14 @@ const typeOptions: TypeOption[] = [
  */
 const getListTcpServer = async () => {
   while (!isExit.value) {
-    const satelliteId = currentPlan.value?.satelliteId || undefined
+    const satelliteId = currentPlan.value?.satelliteId || ''
     // TODO: 需要查找 TcpServerModel.listTcpServer 的替代方案
-    // const promise = await TcpServerModel.listTcpServer(satelliteId, false)
-    // if (promise?.data?.status) {
-    //   gridOptions.value.data = promise.data.info
-    // }
+    const promise = await tcpServiceApi.tcpServiceControllerList({
+      satelliteId,
+    })
+    if (promise?.data?.status) {
+      gridOptions.value.data = promise.data.info
+    }
     gridOptions.value.loading = false
     await sleep(1000 * 1)
   }
@@ -272,8 +275,6 @@ onMounted(() => {
     startAutoGetUserMessage()
   })
   startAutoFocusOnBottom()
-  /* 获取报警信息 */
-  // startAutoGetUserMessage()
 })
 
 onBeforeUnmount(() => {
@@ -312,7 +313,9 @@ onBeforeUnmount(() => {
   .providerAndDutystaff {
     display: flex;
     justify-content: space-between;
-    height: 142px;
+    align-items: center;
+    height: 150px;
+    padding: 4px 0;
     // table
     .vxe-grid {
       width: 400px;
@@ -322,7 +325,6 @@ onBeforeUnmount(() => {
           color: #fff;
           font-size: 14px;
           font-weight: 400 !important;
-          font-family: 'Microsoft YaHei';
         }
         .vxe-table--header-border-line {
           display: block;

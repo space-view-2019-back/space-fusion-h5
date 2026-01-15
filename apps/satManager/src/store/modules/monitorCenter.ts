@@ -22,9 +22,9 @@ export const useMonitorCenterStore = defineStore('monitorCenter', () => {
   }
 
   // 卫星选项列表
-  const satelliteOptions = ref<any[]>([])
-  const setSatelliteOptions = (options: any[]) => {
-    satelliteOptions.value = options
+  const satelliteIds = ref<string[]>([])
+  const setSatelliteIds = (ids: string[]) => {
+    satelliteIds.value = ids
   }
 
   return {
@@ -34,7 +34,7 @@ export const useMonitorCenterStore = defineStore('monitorCenter', () => {
     setIsShowKeyInformations,
     showTransitInformation,
     setShowTransitInformation,
-    satelliteOptions,
-    setSatelliteOptions,
+    satelliteIds,
+    setSatelliteIds,
   }
 })
