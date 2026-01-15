@@ -24,6 +24,7 @@ import type { BInstructionTemplate } from './binstruction-template';
 import type { PageBImagingTask } from './page-bimaging-task';
 
 export interface ImagingTaskEditVO {
+    'satelliteId': string;
     'presetId'?: string;
     'imagingTask'?: BImagingTask;
     'isNeedInstruction'?: boolean;

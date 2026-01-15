@@ -340,8 +340,6 @@ const handleClose = (done: any) => {
 
 const submitManualCalc = () => {
   if (!manualFormRef.value) return
-  console.log(manualForm.satelliteIds, 'manualForm.satelliteIds')
-
   manualFormRef.value.validate(async (valid: boolean) => {
     if (valid) {
       try {

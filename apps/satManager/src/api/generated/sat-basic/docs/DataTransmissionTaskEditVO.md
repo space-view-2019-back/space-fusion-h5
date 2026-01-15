@@ -5,6 +5,7 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
+**satelliteId** | **string** |  | [default to undefined]
 **presetId** | **string** |  | [optional] [default to undefined]
 **dataTransmissionTask** | [**BDataTransmissionTask**](BDataTransmissionTask.md) |  | [optional] [default to undefined]
 **isNeedInstruction** | **boolean** |  | [optional] [default to undefined]
@@ -18,6 +19,7 @@ Name | Type | Description | Notes
 import { DataTransmissionTaskEditVO } from './api';
 
 const instance: DataTransmissionTaskEditVO = {
+    satelliteId,
     presetId,
     dataTransmissionTask,
     isNeedInstruction,

@@ -22,6 +22,8 @@ import { DUMMY_BASE_URL, assertParamExists, setApiKeyToObject, setBasicAuthToObj
 // @ts-ignore
 import { BASE_PATH, COLLECTION_FORMATS, type RequestArgs, BaseAPI, RequiredError, operationServerMap } from '../base';
 // @ts-ignore
+import type { BatchDataTransmissionTaskEditVO } from '../models';
+// @ts-ignore
 import type { CommonResponseBoolean } from '../models';
 // @ts-ignore
 import type { CommonResponseObject } from '../models';
@@ -185,13 +187,13 @@ export const DataTransmissionTaskControllerApiAxiosParamCreator = function (conf
         /**
          * 批量保存多个数传任务，支持一次性创建或更新多个数传任务
          * @summary 批量保存数传任务
-         * @param {Array<DataTransmissionTaskEditVO>} dataTransmissionTaskEditVO 
+         * @param {BatchDataTransmissionTaskEditVO} batchDataTransmissionTaskEditVO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        dataTransmissionTaskControllerSaveBatch: async (dataTransmissionTaskEditVO: Array<DataTransmissionTaskEditVO>, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            // verify required parameter 'dataTransmissionTaskEditVO' is not null or undefined
-            assertParamExists('dataTransmissionTaskControllerSaveBatch', 'dataTransmissionTaskEditVO', dataTransmissionTaskEditVO)
+        dataTransmissionTaskControllerSaveBatch: async (batchDataTransmissionTaskEditVO: BatchDataTransmissionTaskEditVO, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'batchDataTransmissionTaskEditVO' is not null or undefined
+            assertParamExists('dataTransmissionTaskControllerSaveBatch', 'batchDataTransmissionTaskEditVO', batchDataTransmissionTaskEditVO)
             const localVarPath = `/dataTransmissionTask/saveBatch`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -211,7 +213,7 @@ export const DataTransmissionTaskControllerApiAxiosParamCreator = function (conf
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-            localVarRequestOptions.data = serializeDataIfNeeded(dataTransmissionTaskEditVO, localVarRequestOptions, configuration)
+            localVarRequestOptions.data = serializeDataIfNeeded(batchDataTransmissionTaskEditVO, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -350,12 +352,12 @@ export const DataTransmissionTaskControllerApiFp = function(configuration?: Conf
         /**
          * 批量保存多个数传任务，支持一次性创建或更新多个数传任务
          * @summary 批量保存数传任务
-         * @param {Array<DataTransmissionTaskEditVO>} dataTransmissionTaskEditVO 
+         * @param {BatchDataTransmissionTaskEditVO} batchDataTransmissionTaskEditVO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async dataTransmissionTaskControllerSaveBatch(dataTransmissionTaskEditVO: Array<DataTransmissionTaskEditVO>, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseObject>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.dataTransmissionTaskControllerSaveBatch(dataTransmissionTaskEditVO, options);
+        async dataTransmissionTaskControllerSaveBatch(batchDataTransmissionTaskEditVO: BatchDataTransmissionTaskEditVO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseObject>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.dataTransmissionTaskControllerSaveBatch(batchDataTransmissionTaskEditVO, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DataTransmissionTaskControllerApi.dataTransmissionTaskControllerSaveBatch']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -434,12 +436,12 @@ export const DataTransmissionTaskControllerApiFactory = function (configuration?
         /**
          * 批量保存多个数传任务，支持一次性创建或更新多个数传任务
          * @summary 批量保存数传任务
-         * @param {Array<DataTransmissionTaskEditVO>} dataTransmissionTaskEditVO 
+         * @param {BatchDataTransmissionTaskEditVO} batchDataTransmissionTaskEditVO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        dataTransmissionTaskControllerSaveBatch(dataTransmissionTaskEditVO: Array<DataTransmissionTaskEditVO>, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject> {
-            return localVarFp.dataTransmissionTaskControllerSaveBatch(dataTransmissionTaskEditVO, options).then((request) => request(axios, basePath));
+        dataTransmissionTaskControllerSaveBatch(batchDataTransmissionTaskEditVO: BatchDataTransmissionTaskEditVO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject> {
+            return localVarFp.dataTransmissionTaskControllerSaveBatch(batchDataTransmissionTaskEditVO, options).then((request) => request(axios, basePath));
         },
         /**
          * 更新单个数传任务的信息，包括任务时间、关联的测控计划、指令模板等
@@ -503,11 +505,11 @@ export interface DataTransmissionTaskControllerApiInterface {
     /**
      * 批量保存多个数传任务，支持一次性创建或更新多个数传任务
      * @summary 批量保存数传任务
-     * @param {Array<DataTransmissionTaskEditVO>} dataTransmissionTaskEditVO 
+     * @param {BatchDataTransmissionTaskEditVO} batchDataTransmissionTaskEditVO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    dataTransmissionTaskControllerSaveBatch(dataTransmissionTaskEditVO: Array<DataTransmissionTaskEditVO>, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
+    dataTransmissionTaskControllerSaveBatch(batchDataTransmissionTaskEditVO: BatchDataTransmissionTaskEditVO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
 
     /**
      * 更新单个数传任务的信息，包括任务时间、关联的测控计划、指令模板等
@@ -576,12 +578,12 @@ export class DataTransmissionTaskControllerApi extends BaseAPI implements DataTr
     /**
      * 批量保存多个数传任务，支持一次性创建或更新多个数传任务
      * @summary 批量保存数传任务
-     * @param {Array<DataTransmissionTaskEditVO>} dataTransmissionTaskEditVO 
+     * @param {BatchDataTransmissionTaskEditVO} batchDataTransmissionTaskEditVO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public dataTransmissionTaskControllerSaveBatch(dataTransmissionTaskEditVO: Array<DataTransmissionTaskEditVO>, options?: RawAxiosRequestConfig) {
-        return DataTransmissionTaskControllerApiFp(this.configuration).dataTransmissionTaskControllerSaveBatch(dataTransmissionTaskEditVO, options).then((request) => request(this.axios, this.basePath));
+    public dataTransmissionTaskControllerSaveBatch(batchDataTransmissionTaskEditVO: BatchDataTransmissionTaskEditVO, options?: RawAxiosRequestConfig) {
+        return DataTransmissionTaskControllerApiFp(this.configuration).dataTransmissionTaskControllerSaveBatch(batchDataTransmissionTaskEditVO, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**

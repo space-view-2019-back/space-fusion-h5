@@ -210,9 +210,9 @@
 
 <script setup lang="ts">
 import { useAppStore } from '@common/store'
+import PlanSelectDialog from '@satManager/components/PlanSelectDialog.vue'
 import { useTaskManageStore } from '@satManager/store'
 import { useInstructionGeneratorStore } from '@satManager/store/modules/instructionGenerator'
-import PlanSelectDialog from '@satManager/components/PlanSelectDialog.vue'
 import TemplateDisplay from '@satManager/views/satelliteRemoteControl/instructionGenerator/components/TemplateDisplay.vue'
 
 import { computed, onMounted, reactive, ref, watch } from 'vue'
@@ -368,7 +368,6 @@ watch(
 
 const handleSubmit = async (callback: () => void) => {
   if (!formRef.value) return
-
   try {
     formRef.value.validate(async (valid: boolean) => {
       if (valid) {
@@ -403,12 +402,16 @@ const handleSubmit = async (callback: () => void) => {
 
           res =
             await dataTransmissionTaskApi.dataTransmissionTaskControllerSaveBatch(
-              [submitData]
+              {
+                satelliteId: app.satellite?.id || '',
+                dataTransmissionTasks: [submitData],
+              }
             )
         } else {
           res =
             await dataTransmissionTaskApi.dataTransmissionTaskControllerUpdate({
               ...submitData,
+              satelliteId: app.satellite?.id || '',
             })
         }
 

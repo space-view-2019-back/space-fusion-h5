@@ -75,8 +75,22 @@
           <Button type="primary" link @click="showDetailDialog(row)">
             详情
           </Button>
-          <Button type="primary" link @click="emit('edit', row)">管理</Button>
-          <Button type="danger" link @click="emit('delete', row)">删除</Button>
+          <Button
+            type="primary"
+            link
+            @click="emit('edit', row)"
+            v-auth="['新建编辑成像任务', route, app.satellite?.id]"
+          >
+            管理
+          </Button>
+          <Button
+            type="danger"
+            link
+            @click="emit('delete', row)"
+            v-auth="['删除成像任务', route, app.satellite?.id]"
+          >
+            删除
+          </Button>
         </template>
       </vxe-column>
     </vxe-table>
@@ -85,17 +99,24 @@
 </template>
 
 <script setup lang="ts">
+import { useAppStore } from '@common/store'
 import { useTaskManageStore } from '@satManager/store/modules/taskManage'
 import { useElementSize } from '@vueuse/core'
 import dayjs from 'dayjs'
 
 import { computed, ref, watch } from 'vue'
 
+import { useRoute } from 'vue-router'
+
 import { Button } from '@monorepo/ui'
 
 import ImagingTaskDetailDialog from './ImagingTaskDetailDialog.vue'
 
 const taskManageStore = useTaskManageStore()
+
+const route = useRoute()
+
+const app = useAppStore()
 
 defineProps<{
   tableData: any[]

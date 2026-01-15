@@ -4,8 +4,8 @@
     :title="dialogTitle"
     :close-on-click-modal="false"
     :fullscreen="true"
-    
     destroy-on-close
+    @close="handleCancel"
   >
     <div class="dialog-content h-full w-full overflow-y-auto">
       <div
@@ -67,6 +67,7 @@
 
 <script setup lang="ts">
 import { useAppStore } from '@common/store'
+import { useInstructionGeneratorStore } from '@satManager/store/modules/instructionGenerator'
 
 import { computed, ref } from 'vue'
 
@@ -86,6 +87,7 @@ const props = defineProps<{
 const app = useAppStore()
 
 const emit = defineEmits(['update:modelValue', 'success'])
+const instructionGeneratorStore = useInstructionGeneratorStore()
 
 const telemetryPlanFormRef = ref<InstanceType<typeof TelemetryPlanForm>>()
 const dataTransmissionTaskFormRef =
@@ -164,6 +166,7 @@ const handleSuccess = () => {
 
 const handleCancel = () => {
   visible.value = false
+  instructionGeneratorStore.setTemplateDetail(null)
 }
 </script>
 
