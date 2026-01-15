@@ -61,12 +61,20 @@
       </span>
     </div>
 
+    <Button
+      class="ml-auto"
+      @click="openMyGroup"
+      :size="appStore.isMobile ? 'small' : undefined"
+    >
+      我的群组
+    </Button>
+
     <template v-if="hasLockBtnAuth && !isReselect">
       <Button
         :type="isAllLock ? 'danger' : ''"
-        class="ml-auto"
         :class="{
           '!h-[25px] !p-[4px] !text-[12px] !leading-[25px]': appStore.isMobile,
+          '!ml-2': isMobile,
         }"
         :loading="loading"
         @click="handleLock"
@@ -145,12 +153,17 @@
         <Button type="primary" @click="confirmLock">确定</Button>
       </template>
     </Dialog>
+    <MyGroupDialog v-model:visible="myGroupDialogVisible" />
   </div>
 </template>
 
 <script setup lang="ts">
 import { hasAuth } from '@common/directive/vAuth'
 import { ArrowDownBold, Search } from '@element-plus/icons-vue'
+import { lockMeetingApi } from '@oa/api/space-cloud-office-platform/meetingRoom'
+import { LockTypeEnum } from '@oa/api/space-cloud-office-platform/types/meetingRoomType'
+import { useAppStore, useMeetingSystemStore, useUserStore } from '@oa/store'
+import eventbus from '@oa/utils/eventbus'
 
 import { computed, onMounted, PropType, ref } from 'vue'
 
@@ -168,10 +181,8 @@ import {
   Switch,
 } from '@monorepo/ui'
 
-import { lockMeetingApi } from '@oa/api/space-cloud-office-platform/meetingRoom'
-import { LockTypeEnum } from '@oa/api/space-cloud-office-platform/types/meetingRoomType'
-import { useAppStore, useMeetingSystemStore, useUserStore } from '@oa/store'
-import eventbus from '@oa/utils/eventbus'
+import useMyGroup from '../hooks/myGroup'
+import MyGroupDialog from './MyGroupDialog.vue'
 
 const appStore = useAppStore()
 const props = defineProps({
@@ -216,6 +227,8 @@ const MSStore = useMeetingSystemStore()
 const meetingDeviceConfigList = computed(() => {
   return MSStore.meetingDeviceConfigList
 })
+
+const { myGroupList, openMyGroup, myGroupDialogVisible } = useMyGroup()
 
 const lockForm = ref({
   visible: false,
