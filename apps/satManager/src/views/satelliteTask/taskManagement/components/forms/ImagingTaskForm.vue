@@ -209,8 +209,8 @@
 
 <script setup lang="ts">
 import { useAppStore } from '@common/store'
-import { useInstructionGeneratorStore } from '@satManager/store/modules/instructionGenerator'
 import PlanSelectDialog from '@satManager/components/PlanSelectDialog.vue'
+import { useInstructionGeneratorStore } from '@satManager/store/modules/instructionGenerator'
 import TemplateDisplay from '@satManager/views/satelliteRemoteControl/instructionGenerator/components/TemplateDisplay.vue'
 
 import { computed, onMounted, reactive, ref, watch } from 'vue'
@@ -401,12 +401,14 @@ const handleSubmit = async (callback: () => void) => {
 
         let res
         if (props.showType === 'add') {
-          res = await imagingTaskApi.imagingTaskControllerSaveBatch([
-            submitData,
-          ])
+          res = await imagingTaskApi.imagingTaskControllerSaveBatch({
+            satelliteId: app.satellite?.id || '',
+            imagingTaskList: [submitData],
+          })
         } else {
           res = await imagingTaskApi.imagingTaskControllerUpdate({
             ...submitData,
+            satelliteId: app.satellite?.id || '',
           })
         }
 

@@ -290,7 +290,14 @@
     <template #footer>
       <span class="dialog-footer">
         <Button @click="handleClose" size="small">取 消</Button>
-        <Button type="primary" @click="handleSave" size="small">确 定</Button>
+        <Button
+          type="primary"
+          @click="handleSave"
+          size="small"
+          :loading="loading"
+        >
+          确 定
+        </Button>
       </span>
     </template>
   </Dialog>
@@ -441,11 +448,17 @@ const handleClose = () => {
   emit('update:visible', false)
 }
 
+const loading = ref(false)
 const handleSave = () => {
+  loading.value = true
   formRef.value?.validate((valid: boolean) => {
     if (valid) {
-      emit('save', formData.value)
-    }
+      emit('save', formData.value, () => {
+        loading.value = false
+      })
+    } else {
+      loading.value = false
+    } 
   })
 }
 </script>

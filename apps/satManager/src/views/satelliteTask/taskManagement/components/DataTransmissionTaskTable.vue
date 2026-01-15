@@ -30,7 +30,7 @@
         </template>
       </vxe-column>
 
-      <vxe-column title="地面站" width="100">
+      <vxe-column title="地面站" width="140">
         <template #default="{ row }">
           <Tag size="small">
             {{ row.station ? row.station.name : '未设置' }}
@@ -121,11 +121,28 @@
             <Button type="primary" link @click="showDetailDialog(row)">
               任务详情
             </Button>
-            <Button type="primary" link @click="emit('edit', row)">管理</Button>
-            <Button type="primary" link @click="showLogDialog(row)">
+            <Button
+              type="primary"
+              link
+              @click="emit('edit', row)"
+              v-auth="['新建编辑数传任务', route, appStore.satellite?.id]"
+            >
+              管理
+            </Button>
+            <Button
+              type="primary"
+              link
+              @click="showLogDialog(row)"
+              v-auth="['数传任务日志', route, appStore.satellite?.id]"
+            >
               日志
             </Button>
-            <Button type="danger" link @click="emit('delete', row)">
+            <Button
+              type="danger"
+              link
+              @click="emit('delete', row)"
+              v-auth="['删除数传任务', route, appStore.satellite?.id]"
+            >
               删除
             </Button>
           </div>
@@ -149,9 +166,14 @@ import { useElementSize } from '@vueuse/core'
 import { computed, ref, watch } from 'vue'
 
 import { Button, Tag } from '@monorepo/ui'
+import { useRoute } from 'vue-router'
 
 import DataTransmissionTaskDetailDialog from './DataTransmissionTaskDetailDialog.vue'
 import LogDetailDialog from './LogDetailDialog.vue'
+
+
+const route = useRoute()
+
 
 defineProps<{
   tableData: any[]

@@ -94,7 +94,7 @@
             <Button
               size="small"
               @click="handleAdd(2)"
-              v-auth="['新建数传任务', route, app.satellite?.id]"
+              v-auth="['新建编辑数传任务', route, app.satellite?.id]"
             >
               新建数传任务
             </Button>
@@ -150,7 +150,13 @@
               />
             </FormLabel>
 
-            <Button size="small" @click="handleAdd(3)">新建成像任务</Button>
+            <Button
+              size="small"
+              @click="handleAdd(3)"
+              v-auth="['新建编辑成像任务', route, app.satellite?.id]"
+            >
+              新建成像任务
+            </Button>
           </div>
           <div class="flex-1 overflow-hidden" v-if="activeTab === '3'">
             <ImagingTaskTable

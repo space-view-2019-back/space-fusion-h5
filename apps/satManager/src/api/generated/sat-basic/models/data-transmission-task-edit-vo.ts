@@ -24,6 +24,7 @@ import type { BInstructionTemplate } from './binstruction-template';
 import type { PageBDataTransmissionTask } from './page-bdata-transmission-task';
 
 export interface DataTransmissionTaskEditVO {
+    'satelliteId': string;
     'presetId'?: string;
     'dataTransmissionTask'?: BDataTransmissionTask;
     'isNeedInstruction'?: boolean;

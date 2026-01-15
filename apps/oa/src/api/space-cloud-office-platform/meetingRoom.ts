@@ -63,3 +63,64 @@ export const getMeetingRoomDetailApi = (meetingRoomId: string) => {
     id: meetingRoomId,
   })
 }
+
+/**
+ * 新增会议用户群组
+ */
+export interface SaveMeetingUserGroupType {
+  id?: number | string
+  groupName: string
+  groupUserIdList: string[]
+}
+export const saveMeetingUserGroupApi = (data: SaveMeetingUserGroupType) => {
+  return axios.postJson<any>(
+    '/space-cloud-office-platform/meetingUserGroup/add',
+    data
+  )
+}
+
+/**
+ * 分页查询会议用户群组列表
+ */
+export interface ListPageMeetingUserGroupType {
+  id: string
+  createAt: string
+  createBy: string
+  groupName: string
+  groupUserIds: string
+  userId: string
+  groupUserIdList: string[]
+}
+export const listPageMeetingUserGroupApi = (data: any) => {
+  return axios.postJson<{
+    records: ListPageMeetingUserGroupType[]
+    total: number
+    size: number
+    current: number
+    pages: number
+  }>('/space-cloud-office-platform/meetingUserGroup/listPageData', data)
+}
+
+/**
+ * 编辑会议用户群组
+ */
+export const editMeetingUserGroupApi = (data: {
+  id: string
+  groupUserIdList: string[]
+  groupName: string
+}) => {
+  return axios.postJson<any>(
+    '/space-cloud-office-platform/meetingUserGroup/edit',
+    data
+  )
+}
+
+/**
+ * 批量删除会议用户群组
+ */
+export const deleteMeetingUserGroupApi = (ids: string[]) => {
+  return axios.postJson(
+    '/space-cloud-office-platform/meetingUserGroup/delete',
+    ids
+  )
+}
