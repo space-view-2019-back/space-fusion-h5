@@ -81,7 +81,7 @@
                   size="small"
                   type="primary"
                   :loading="applicationLoading"
-                  v-auth="['AI应用推荐', route, satelliteId]"
+                  v-auth="['AI应用推荐', route, satelliteId, 'paramConfig']"
                 >
                   应用
                 </Button>
@@ -92,7 +92,7 @@
               type="primary"
               :loading="backtrackLoading"
               @click="backtrack"
-              v-auth="['回溯', route, satelliteId]"
+              v-auth="['回溯', route, satelliteId, 'paramConfig']"
             >
               回溯
             </Button>
