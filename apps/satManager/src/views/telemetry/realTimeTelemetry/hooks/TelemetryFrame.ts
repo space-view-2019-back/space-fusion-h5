@@ -166,6 +166,11 @@ export const useTelemetryFrameWebsocket = () => {
     tags: [],
   })
   const onWSMessage = (data: WebSocketData) => {
+    // 如果没有订阅ID，说明当前没有有效的订阅，忽略所有消息
+    if (!sendId.value) {
+      return
+    }
+
     if (!Object.keys(data).length) {
       socketData.value = {
         timeList: [],
@@ -179,6 +184,7 @@ export const useTelemetryFrameWebsocket = () => {
     if (!data) {
       return
     }
+
     if (data.emptyList?.length || data.rightList?.length) {
       data.emptyList.push(...[0, 0])
       data.rightList.push(...[0, 0])
@@ -197,7 +203,25 @@ export const useTelemetryFrameWebsocket = () => {
     }
     const res = await getLastTelemetryPlanApi(app.satellite?.id)
     if (res.status) {
-      RTTStore.setLastTelemetryPlan(res.info)
+      if (!res.info) {
+        // 清空之前的数据和订阅ID，防止使用旧数据
+        socketData.value = {
+          timeList: [],
+          rightList: [],
+          emptyList: [],
+          tags: [],
+        }
+        sendId.value = ''
+        RTTStore.setLastTelemetryPlan({
+          satelliteId: app.satellite?.id,
+        } as LastTelemetryPlan)
+        return
+      }
+
+      RTTStore.setLastTelemetryPlan({
+        ...res.info,
+        satelliteId: app.satellite?.id,
+      })
     }
   }
 

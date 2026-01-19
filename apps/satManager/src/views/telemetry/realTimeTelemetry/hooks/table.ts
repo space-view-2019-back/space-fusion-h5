@@ -92,14 +92,45 @@ export const useTableSocket = () => {
     }
   }
 
-  // 数据接收
+
+  // 临时容器 - 存储user类型的数据
+  const tempParamDataList = ref<ParamDataList[]>([])
+
+  // 定时器 - 每100毫秒批量更新一次
+  let updateTimer: any = null
+
+  // 启动定时更新
+  const startBatchUpdate = () => {
+    if (updateTimer) {
+      return
+    }
+
+    updateTimer = setInterval(() => {
+      if (tempParamDataList.value.length > 0) {
+        RTTStore.setWebSocketData({
+          packageId: '',
+          insertTime: '',
+          satelliteTime: '',
+          paramDataList: [...tempParamDataList.value],
+        })
+        // 清空临时容器
+        tempParamDataList.value = []
+      }
+    }, 100)
+  }
+
+  // 停止定时更新
+  const stopBatchUpdate = () => {
+    if (updateTimer) {
+      clearInterval(updateTimer)
+      updateTimer = null
+    }
+  }
+
   const onWSMessage = (data: any) => {
     if (!data) {
       return
     }
-
-    console.log(data, ' --- dat  ')
-    console.log(RTTStore.packType, 'RTTStore.packType')
 
     switch (RTTStore.packType) {
       case 'user':
@@ -107,20 +138,22 @@ export const useTableSocket = () => {
           return
         }
 
+        // 启动定时批量更新
+        startBatchUpdate()
+
+        // 将数据推入临时容器
         if (typeof data == 'string') {
-          RTTStore.setWebSocketData({
-            packageId: '',
-            insertTime: '',
-            satelliteTime: '',
-            paramDataList: [JSON.parse(data)],
-          })
+          tempParamDataList.value.push(JSON.parse(data))
         } else {
-          RTTStore.setWebSocketData(data)
+          tempParamDataList.value.push(data)
         }
 
         break
 
       case 'error': {
+        // 切换到error类型时停止批量更新
+        stopBatchUpdate()
+
         if (!RTTStore.packNodes[RTTStore.currentTab]) {
           break
         }
@@ -144,6 +177,8 @@ export const useTableSocket = () => {
       }
 
       case 'system':
+        // 切换到system类型时停止批量更新
+        stopBatchUpdate()
         RTTStore.setWebSocketData(data)
         break
     }
@@ -154,6 +189,9 @@ export const useTableSocket = () => {
   })
 
   onBeforeUnmount(() => {
+    // 清理定时器和临时数据
+    stopBatchUpdate()
+    tempParamDataList.value = []
     webSocket.value?.safeClose()
   })
 

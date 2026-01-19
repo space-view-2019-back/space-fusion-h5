@@ -259,6 +259,7 @@ import {
   onBeforeUnmount,
   onMounted,
   ref,
+  toRaw,
   watch,
 } from 'vue'
 
@@ -388,57 +389,74 @@ watch(
  * 监听 currentTab 变化，同步更新 packType
  * 从 computed 中移除副作用操作，避免循环响应式更新
  */
+// watch(
+//   () => RTTStore.currentTab,
+//   () => {
+//     const currentPackType =
+//       RTTStore.packNodes[RTTStore.currentTab]?.type || 'system'
+//     // 只有在类型真正变化时才更 新，避免不必要的响应式触发
+//     if (RTTStore.packType !== currentPackType) {
+//       RTTStore.setPackType(currentPackType)
+//     }
+//   },
+//   { immediate: true }
+// )
+
+/**
+ * 表格数据 - 使用 ref 保持引用稳定，只修改内部属性
+ */
+const tableData = ref<any[]>([])
+
+// 构建索引映射，用于快速查找
+let dataIndexMap = new Map<string, number>()
+
+// 监听 Tab 切换，重新加载数据
 watch(
-  () => RTTStore.currentTab,
-  () => {
-    const currentPackType =
-      RTTStore.packNodes[RTTStore.currentTab]?.type || 'system'
-    // 只有在类型真正变化时才更新，避免不必要的响应式触发
-    if (RTTStore.packType !== currentPackType) {
-      RTTStore.setPackType(currentPackType)
+  () => RTTStore.packNodes[RTTStore.currentTab]?.c,
+  (newData) => {
+    if (!newData) {
+      tableData.value = []
+      dataIndexMap.clear()
+      return
     }
+
+    // 使用 toRaw 去除响应式，创建新的普通对象数组
+    const rawData = toRaw(newData)
+    tableData.value = rawData.map((item: any) => ({ ...item }))
+
+    // 重建索引映射
+    dataIndexMap.clear()
+    tableData.value.forEach((item, index) => {
+      dataIndexMap.set(item.v, index)
+    })
   },
   { immediate: true }
 )
 
-/**
- * 表格数据
- */
-const tableData = computed(() => {
-  const data = RTTStore.packNodes[RTTStore.currentTab]?.c || []
+// 监听 WebSocket 数据，直接修改已有对象的属性（不改变数组引用）
+watch(
+  () => RTTStore.webSocketData?.paramDataList,
+  (paramDataList) => {
+    if (!paramDataList?.length || !tableData.value.length) {
+      return
+    }
 
-  // 如果没有WebSocket数据，直接返回原始数据
-  if (!RTTStore.webSocketData?.paramDataList?.length) {
-    return data
+    // 遍历 WebSocket 数据，更新对应的表格项
+    paramDataList.forEach((wsItem: any) => {
+      const index = dataIndexMap.get(wsItem.paramId)
+      if (index !== undefined) {
+        const dataItem = tableData.value[index]
+        dataItem.rawValue = wsItem.rawValue
+        dataItem.paramValue = wsItem.paramValue
+        dataItem.k = wsItem.packageId
+        dataItem.paraCode = wsItem.l?.split('_')[0]
+        dataItem.paraName = wsItem.l?.split('_')[1]
+        dataItem.insertTime = wsItem.insertTime
+        dataItem.satelliteTime = wsItem.satelliteTime
+      }
+    })
   }
-
-  // 构建参数ID到WebSocket数据的映射，避免双重循环
-  const wsDataMap: Record<string, any> = {}
-  RTTStore.webSocketData.paramDataList.forEach((i: any) => {
-    wsDataMap[i.paramId] = i
-  })
-
-  // 构建新数组，避免直接修改原对象
-  return data.map((item) => {
-    const wsData = wsDataMap[item.v]
-    if (!wsData) {
-      return item
-    }
-
-    // 创建新对象，避免修改原始数据引发额外的响应式更新
-    return {
-      ...item,
-      rawValue: wsData.rawValue,
-      paramValue: wsData.paramValue,
-      insertTime: wsData.insertTime,
-      satelliteTime: wsData.satelliteTime,
-      paraCode: item.l?.split('_')[0],
-      paraName: item.l?.split('_')[1],
-      packageId: wsData.packageId,
-      k: wsData.packageId,
-    }
-  })
-})
+)
 
 /**
  * 跨包查询

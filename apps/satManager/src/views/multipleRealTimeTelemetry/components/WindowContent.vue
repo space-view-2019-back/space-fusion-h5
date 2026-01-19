@@ -1,7 +1,4 @@
 <template>
-  <!-- 注册 VxeTooltip 组件供 VxeTable 使用 -->
-  <VxeTooltip v-if="false" />
-
   <div class="flex h-full w-full flex-col p-4" ref="containerRef">
     <div
       class="flex h-[48px] w-full flex-nowrap items-center overflow-x-scroll rounded-tl-[8px] rounded-tr-[8px] border-b border-(--border-dark) bg-(--bg-page) px-[10px] pt-[10px]"

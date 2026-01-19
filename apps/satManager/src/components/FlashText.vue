@@ -3,7 +3,7 @@
 </template>
 
 <script setup>
-import { ref, watch } from 'vue'
+import { ref, watch, onMounted } from 'vue'
 
 const props = defineProps({
   value: [String, Number],
@@ -28,7 +28,11 @@ watch(
       return
     }
 
+    console.log(newVal, oldVal, 'newVal, oldVal')
+
     if (newVal !== oldVal && el.value) {
+      console.log('触发闪烁 -----')
+
       el.value.style.background = props.color
       el.value.style.color = props.textColor
       clearTimeout(timer)
@@ -44,6 +48,10 @@ watch(
     }
   }
 )
+
+onMounted(() => {
+  console.log('el.value ---------------------')
+})
 </script>
 
 <style scoped>

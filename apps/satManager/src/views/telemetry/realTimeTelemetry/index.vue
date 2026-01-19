@@ -82,6 +82,7 @@ import TelemetryParameter from './components/TelemetryParameter.vue'
 import { useQueryAuthedParamGroup } from './hooks/index'
 import { useSplitter } from './hooks/splitter'
 import { useTelemetryFrameWebsocket } from './hooks/TelemetryFrame'
+import { useSystemTime } from './hooks/useSystemTime'
 
 const app = useAppStore()
 
@@ -107,6 +108,9 @@ const tableHeight = computed(() => {
 const isShowCurveGroup = computed(() => {
   return app.containerSize.width > panelWidth.value + 40
 })
+
+// 获取系统时间
+useSystemTime()
 
 const {
   onWSMessage: onRealTimeWSMessage,

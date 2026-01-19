@@ -197,6 +197,7 @@
 
 <script lang="ts" setup>
 import { onClickOutside } from '@vueuse/core'
+import { cloneDeep } from 'lodash-es'
 
 import { computed, nextTick, ref, watch } from 'vue'
 
@@ -288,41 +289,69 @@ const isSatelliteInMultiSelectList = (data: Satellite) => {
 // 设置多选卫星列表
 const setSatelliteMultiSelectList = (
   data: Satellite,
-  type?: 'default' | 'popover' | ''
+  type?: 'default' | 'popover'
 ) => {
-  currentConstellation.value.satellite = data
+  if (Object.keys(app.satelliteIdNameMap).length === 0) {
+    return setTimeout(() => {
+      setSatelliteMultiSelectList(data, type)
+    }, 100)
+  }
 
-  let multiSelectList = app.satelliteMultiSelectList.filter(
-    (item) => app.satelliteIdNameMap[item.id]
-  )
-
-  // 初始化
-  if (type == 'default') {
+  // 初始化模式
+  if (type === 'default') {
+    const multiSelectList = app.satelliteMultiSelectList.filter(
+      (item) => app.satelliteIdNameMap[item.id]
+    )
     breadcrumb.value = [
       ...multiSelectList.map((item) => ({ label: item.cnName })),
     ]
+    // 设置当前卫星为第一个选中的卫星
+    if (multiSelectList.length > 0) {
+      currentConstellation.value.satellite = multiSelectList[0]
+    }
     return
   }
 
+  // 添加/删除逻辑
   if (isSatelliteInMultiSelectList(data)) {
+    // 移除卫星
     app.setSatelliteMultiSelectList(
       app.satelliteMultiSelectList.filter((item) => item.id !== data.id)
     )
   } else {
-    app.setSatelliteMultiSelectList([...app.satelliteMultiSelectList, data])
+    // 添加卫星
+    app.setSatelliteMultiSelectList([
+      ...app.satelliteMultiSelectList,
+      cloneDeep(data),
+    ])
+    // 只在添加时更新当前卫星
+    currentConstellation.value.satellite = data
   }
 
-  multiSelectList = app.satelliteMultiSelectList.filter(
+  // 更新面包屑
+  const multiSelectList = app.satelliteMultiSelectList.filter(
     (item) => app.satelliteIdNameMap[item.id]
   )
 
   breadcrumb.value = [
     ...multiSelectList.map((item) => ({ label: item.cnName })),
   ]
+
+  // 如果列表被清空，重置当前卫星
+  if (multiSelectList.length === 0) {
+    currentConstellation.value.satellite = { id: '' }
+  } else if (
+    !multiSelectList.some(
+      (item) => item.id === currentConstellation.value.satellite.id
+    )
+  ) {
+    // 如果当前卫星不在列表中，设置为第一个
+    currentConstellation.value.satellite = multiSelectList[0]
+  }
 }
 
 // 设置卫星
-const setCurrentSatelliteId = (data: Satellite, type?: 'default' | '') => {
+const setCurrentSatelliteId = (data: Satellite, type?: 'default') => {
   if (!data) {
     return
   }
@@ -340,10 +369,6 @@ const setCurrentSatelliteId = (data: Satellite, type?: 'default' | '') => {
     { label: currentConstellation.value.constellation },
     { label: data.cnName },
   ]
-  localStorage.setItem(
-    'constellation-satellite',
-    JSON.stringify(currentConstellation.value)
-  )
   Emits('changeSatellite', currentConstellation.value.satellite)
 }
 
@@ -402,9 +427,13 @@ watch(
 )
 
 watch(
-  () => app.satelliteMultiSelect,
+  [() => app.satelliteMultiSelect],
   () => {
     setDefaultConstellation()
+  },
+  {
+    deep: true,
+    immediate: true,
   }
 )
 </script>
