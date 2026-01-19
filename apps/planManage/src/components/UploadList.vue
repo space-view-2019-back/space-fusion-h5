@@ -368,7 +368,7 @@ const handleDeleteConfirm = async () => {
     }
   }
   .left-container {
-    display: none;
+    display: none !important;
   }
 }
 

@@ -398,7 +398,7 @@ watch([() => _visible.value, () => visibleExamineProcess.value], () => {
     }
   }
   .left-container {
-    display: none;
+    display: none !important;
   }
 }
 

@@ -291,7 +291,7 @@ const getEvaluationStatusClass = (value: any) => {
     }
   }
   .left-container {
-    display: none;
+    display: none !important;
   }
 }
 

@@ -213,7 +213,7 @@ eventbus.$on('editForm', (row: any) => {
     }
   }
   .left-container {
-    display: none;
+    display: none !important;
   }
 }
 

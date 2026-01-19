@@ -377,7 +377,7 @@ const resetForm = () => {
     }
   }
   .left-container {
-    display: none;
+    display: none !important;
   }
 }
 

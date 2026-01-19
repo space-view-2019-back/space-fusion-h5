@@ -231,7 +231,7 @@ const handleSelect = (row: any) => {
     }
   }
   .left-container {
-    display: none;
+    display: none !important;
   }
 }
 

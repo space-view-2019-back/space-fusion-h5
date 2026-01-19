@@ -444,8 +444,10 @@ const uploadFileApi = (file: File) => {
     }
   }
   .left-container {
-    display: none;
+    display: none !important;
   }
+
+
 }
 
 :deep(.classify-dialog) {
@@ -484,7 +486,8 @@ const uploadFileApi = (file: File) => {
 }
 
 .show-scrollbar {
-  padding-right: 8px;
+  padding-right: 10px;
+  scrollbar-width: thin !important;
   &::-webkit-scrollbar {
     width: 8px !important;
     height: 8px !important;

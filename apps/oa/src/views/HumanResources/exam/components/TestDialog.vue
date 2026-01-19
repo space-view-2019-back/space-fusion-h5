@@ -217,7 +217,7 @@ const handleSubmit = async () => {
     }
   }
   .left-container {
-    display: none;
+    display: none !important;
   }
 }
 
