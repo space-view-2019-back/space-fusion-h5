@@ -24,7 +24,7 @@
     <div
       class="verify-apply-right"
       v-if="queryType == '1'"
-      v-auth="['校对审批', route, satelliteId]"
+      v-auth="['校对审批', route, satelliteId, 'verifyApply']"
     >
       <Input
         v-model="description"

@@ -5,21 +5,12 @@
   >
     <div class="header-container-left">
       <img :src="logoUrl" class="qxsj-logo" @click="goHome" alt="" />
-      <el-popover placement="bottom" width="326px" trigger="click">
-        <template #reference>
-          <div class="info-item">
-            <svg-icon icon-class="station" />
-            <span class="info-item-title">卫星 {{ getSatelliteRatio }}</span>
-          </div>
-        </template>
-        <FormItem label="全选">
-          <el-checkbox
-            v-model="selectAllSatellite"
-            @change="changeSelectAllSatellite"
-          />
-        </FormItem>
-
+      <div class="info-item" @click.stop="toggleSatellitePanel">
+        <svg-icon icon-class="station" />
+        <span class="info-item-title">卫星 {{ getSatelliteRatio }}</span>
+        <!-- 隐藏的级联选择器，用于触发下拉面板 -->
         <el-cascader
+          ref="satelliteCascaderRef"
           v-model="satelliteSelect"
           :props="{
             multiple: true,
@@ -28,19 +19,20 @@
           collapse-tags
           :max-collapse-tags="10"
           :show-all-levels="false"
+          arrow-visible="false"
           clearable
           @change="changeSatellite"
-          class="w-[300px]"
+          @visible-change="handleSatelliteVisibleChange"
+          class="satellite-cascader-hidden"
+          :popper-class="'satellite-cascader-popper'"
         />
-      </el-popover>
-      <el-popover placement="bottom" width="326px" trigger="click">
-        <template #reference>
-          <div class="info-item">
-            <svg-icon icon-class="station" />
-            <span class="info-item-title">地面站 {{ getRatio }}</span>
-          </div>
-        </template>
+      </div>
+
+      <div class="info-item" @click.stop="toggleStationPanel">
+        <svg-icon icon-class="station" />
+        <span class="info-item-title">地面站 {{ getRatio }}</span>
         <el-cascader
+          ref="stationCascaderRef"
           v-model="stationSelect"
           :props="{
             multiple: true,
@@ -54,9 +46,11 @@
           :show-all-levels="false"
           clearable
           @change="changeStation"
-          class="w-[300px]"
+          @visible-change="handleStationVisibleChange"
+          class="station-cascader-hidden"
+          :popper-class="'station-cascader-popper'"
         />
-      </el-popover>
+      </div>
 
       <div
         class="info-item no-word-select"
@@ -97,7 +91,7 @@
 <script setup lang="ts">
 import { useAppStore } from '@common/store'
 
-import { computed, onMounted, ref, shallowRef, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, shallowRef, watch } from 'vue'
 
 import { useRouter } from 'vue-router'
 
@@ -124,6 +118,10 @@ const stationSelect = ref<any[]>([])
 const stationOptions = ref<ScreenProviderVo[]>([])
 const idStationMaps = shallowRef<Record<string, BStation>>({})
 const selectAllSatellite = ref(false)
+const satelliteCascaderRef = ref()
+const showSatellitePanel = ref(false)
+const stationCascaderRef = ref()
+const showStationPanel = ref(false)
 
 const satellite = computed(() => monitorCenterStore.satellite)
 const isShowKeyInformations = computed(
@@ -217,6 +215,7 @@ const changeStation = (e: any[]) => {
 
 const changeSatellite = (e: any[]) => {
   const satelliteIdList = e.map((e) => e[e.length - 1])
+  monitorCenterStore.setSatelliteIds(satelliteIdList)
   eventbus.$emit('satelliteSelectChange', satelliteIdList)
 }
 
@@ -242,6 +241,45 @@ const setKeyInformations = () => {
 // 打开过境信息dialog
 const openTransitDialog = () => {
   monitorCenterStore.setShowTransitInformation(!showTransitInformation.value)
+}
+
+// 切换卫星选择面板
+const toggleSatellitePanel = () => {
+  showSatellitePanel.value = !showSatellitePanel.value
+  if (showSatellitePanel.value) {
+    // 当面板显示时，同时显示级联选择器的下拉面板
+    nextTick(() => {
+      if (satelliteCascaderRef.value) {
+        satelliteCascaderRef.value.togglePopperVisible(true)
+      }
+    })
+  }
+}
+
+// 处理级联选择器可见性变化
+const handleSatelliteVisibleChange = (visible: boolean) => {
+  if (!visible) {
+    showSatellitePanel.value = false
+  }
+}
+
+// 切换地面站选择面板
+const toggleStationPanel = () => {
+  showStationPanel.value = !showStationPanel.value
+  if (showStationPanel.value) {
+    nextTick(() => {
+      if (stationCascaderRef.value) {
+        stationCascaderRef.value.togglePopperVisible(true)
+      }
+    })
+  }
+}
+
+// 处理地面站级联选择器可见性变化
+const handleStationVisibleChange = (visible: boolean) => {
+  if (!visible) {
+    showStationPanel.value = false
+  }
 }
 
 // 更新时间
@@ -424,6 +462,12 @@ $color-gray: #b6b8bd;
   background: inherit;
   backdrop-filter: inherit;
 }
+
+// 隐藏级联选择器的输入框和标签
+:deep(.satellite-cascader-hidden),
+:deep(.station-cascader-hidden) {
+  display: none !important;
+}
 </style>
 <style lang="scss">
 .screen-el-select {
@@ -456,6 +500,74 @@ $color-gray: #b6b8bd;
     display: flex;
     align-items: center;
     justify-content: space-between;
+  }
+}
+
+// 卫星级联选择器下拉面板样式
+.satellite-cascader-popper {
+  top: 60px !important;
+  left: 180px !important;
+  min-width: 326px !important;
+  background-color: #1c1c1c !important;
+  border: none !important;
+  .popper__arrow {
+    display: none !important;
+  }
+  .el-cascader-menu {
+    background-color: #1c1c1c !important;
+    border: none !important;
+    color: #b6b8bd;
+    &:first-child {
+      border-right: 1px solid #333 !important;
+    }
+    .el-cascader-node {
+      &:hover {
+        background-color: #203737 !important;
+      }
+      &.is-active {
+        color: #fff;
+      }
+      &.is-selectable.in-active-path {
+        color: #b6b8bd;
+      }
+    }
+  }
+  .el-cascader-panel {
+    background-color: #1c1c1c !important;
+  }
+}
+
+// 地面站级联选择器下拉面板样式
+.station-cascader-popper {
+  top: 60px !important;
+  left: 280px !important;
+  min-width: 326px !important;
+  background-color: #1c1c1c !important;
+  border: none !important;
+  .popper__arrow {
+    display: none !important;
+  }
+  .el-cascader-menu {
+    background-color: #1c1c1c !important;
+    border: none !important;
+    color: #b6b8bd;
+    &:first-child {
+      border-right: 1px solid #333 !important;
+    }
+    .el-cascader-node {
+      &:hover {
+        background-color: #203737 !important;
+      }
+      &.is-active {
+        color: #fff;
+      }
+      &.is-selectable.in-active-path {
+        color: #b6b8bd;
+      }
+    }
+  }
+  .el-cascader-panel {
+    background-color: #1c1c1c !important;
   }
 }
 </style>

@@ -16,7 +16,7 @@
         type="info"
         size="small"
         @click="openConfigDrawer()"
-        v-auth="['新增或编辑规则', route, satelliteId]"
+        v-auth="['新增或编辑规则', route, satelliteId, 'paramConfig']"
       >
         新增规则
       </Button>
@@ -25,7 +25,7 @@
         type="primary"
         @click="aiRecommend"
         class="ai-badge !text-sm"
-        v-auth="['AI判读推荐', route, satelliteId]"
+        v-auth="['AI判读推荐', route, satelliteId, 'paramConfig']"
       >
         AI判读推荐
       </Button>
@@ -73,7 +73,7 @@
               <div
                 class="flex h-[30px] w-[188px] cursor-pointer items-center justify-center gap-2 rounded border border-(--border-dark) select-none hover:bg-(--fill-darker)"
                 @click="openConfigDrawer(row.paramId)"
-                v-auth="['新增或编辑规则', route, satelliteId]"
+                v-auth="['新增或编辑规则', route, satelliteId, 'paramConfig']"
               >
                 <el-icon color="var(--text-primary)">
                   <Plus />
@@ -122,7 +122,7 @@
                     size="small"
                     @click.stop="deleteRule(item.watchRule)"
                     :icon="Delete"
-                    v-auth="['删除规则', route, satelliteId]"
+                    v-auth="['删除规则', route, satelliteId, 'paramConfig']"
                   />
                 </div>
               </div>

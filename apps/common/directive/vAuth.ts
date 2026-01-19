@@ -11,8 +11,8 @@ import { RelatedTypeEnum } from '../api/sat-basic/types/ResourceTypes'
 export const vAuth: Directive = {
   mounted(el: HTMLElement, binding: DirectiveBinding) {
     const checkAuth = () => {
-      const [code, route, satelliteId] = binding.value
-      const hasPermission = hasAuth(code, route, satelliteId)
+      const [code, route, satelliteId, tabName] = binding.value
+      const hasPermission = hasAuth(code, route, satelliteId, tabName)
 
       if (!hasPermission) {
         // 如果没有权限，移除元素
@@ -30,15 +30,19 @@ export const vAuth: Directive = {
 export const hasAuth = (
   code: string,
   route: Omit<RouteRecordRaw, 'redirect'>,
-  satelliteId?: string
+  satelliteId?: string,
+  tabName?: string
 ) => {
   let { buttons: permissions } = route.meta as RouteMeta
 
   const { relatedType } = route.meta as RouteMeta
-
   if (route?.meta?.isTabRouter) {
-    // @ts-ignore
-    permissions = route.meta[satelliteId || '']?.buttons || {}
+    if (tabName) {
+      permissions = (route.meta as any)[tabName]?.buttons || {}
+    } else {
+      // @ts-ignore
+      permissions = route.meta[satelliteId || '']?.buttons || {}
+    }
   }
 
   let hasPermission = false
