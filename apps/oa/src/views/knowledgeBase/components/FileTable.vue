@@ -60,8 +60,9 @@
       <vxe-column
         field="name"
         title="名称"
-        :min-width="AppStore.isMobile ? 300 : 200"
+        :min-width="AppStore.isMobile ? 400 : 300"
         align="left"
+        resizable
       >
         <template #default="{ row }">
           <div class="flex items-center">
@@ -1037,7 +1038,7 @@ onBeforeUnmount(() => {
 
 .data-base-file-list-table {
   :deep(.vxe-cell) {
-    height: auto !important;
+    // height: auto !important;
   }
 }
 

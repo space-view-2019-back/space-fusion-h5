@@ -278,7 +278,7 @@ const handleTableLoaded = () => {
     }
   }
   .left-container {
-    display: none;
+    display: none !important;
   }
 }
 

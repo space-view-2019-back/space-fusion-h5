@@ -427,7 +427,7 @@ const deleteConfirm = async () => {
     }
   }
   .left-container {
-    display: none;
+    display: none !important;
   }
 }
 

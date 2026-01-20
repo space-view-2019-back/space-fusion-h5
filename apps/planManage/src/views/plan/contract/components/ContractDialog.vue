@@ -783,7 +783,7 @@ defineExpose({
     background-color: var(--bg-page) !important;
   }
   .left-container {
-    display: none;
+    display: none !important;
   }
 }
 

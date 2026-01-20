@@ -1,27 +1,14 @@
 <template>
   <div>
-    <CustomDialog
-      v-model:visible="visible"
-      modal
-      :title="title"
-      description=" "
-      :tabs="[
-        {
-          name: 'default',
-          label: title == '添加用户' ? '添加条件' : '编辑条件',
-          icon: 'file-circle',
-        },
-      ]"
-      @confirm="submit"
-      :class="[loading ? 'use-vxe-loading' : '']"
-    >
-      <Form
-        ref="formRef"
-        :model="form"
-        label-width="100"
-        label-position="left"
-        :rules="rules"
-      >
+    <CustomDialog v-model:visible="visible" modal :title="title" description=" " :tabs="[
+      {
+        name: 'default',
+        label: title == '添加用户' ? '添加条件' : '编辑条件',
+        icon: 'file-circle',
+      },
+    ]" @confirm="submit" :class="[loading ? 'use-vxe-loading' : '']">
+      <Form ref="formRef" :model="form" label-width="100" label-position="left" :rules="rules" v-auto-animate
+        class="user-addOrUpdate-dialog-form">
         <FormItem label="手机号" prop="mobile" showType="dialog">
           <Input v-model="form.mobile" />
         </FormItem>
@@ -30,70 +17,51 @@
         </FormItem>
         <FormItem label="性别" prop="gender" required showType="dialog">
           <RadioGroup v-model="form.gender">
-            <Radio :value="1" label="男" />
-            <Radio :value="2" label="女" />
+            <Radio :value="0" label="男" />
+            <Radio :value="1" label="女" />
           </RadioGroup>
         </FormItem>
         <FormItem label="部门" prop="dept" showType="dialog">
-          <Cascader
-            v-model="form.dept"
-            :options="deptList"
-            :props="{
-              label: 'deptName',
-              value: 'id',
-            }"
-            style="width: 100% !important"
-          />
+          <Cascader v-model="form.dept" :options="deptList" :props="{
+            label: 'deptName',
+            value: 'id',
+          }" style="width: 100% !important" />
         </FormItem>
         <FormItem label="职位" prop="position" showType="dialog">
           <Input v-model="form.position" />
         </FormItem>
         <FormItem label="角色" prop="role" showType="dialog">
           <Select v-model="form.role">
-            <SelectOption
-              v-for="item in User.roleList"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            />
+            <SelectOption v-for="item in User.roleList" :key="item.value" :label="item.label" :value="item.value" />
           </Select>
         </FormItem>
         <FormItem label="来源" prop="source" showType="dialog">
-          <Select
-            v-model="form.source"
-            filterable
-            allow-create
-            default-first-option
-            :reserve-keyword="false"
-          >
-            <SelectOption
-              v-for="item in User.sourceList"
-              :key="item.value"
-              :label="item.label"
-              :value="item.value"
-            />
+          <Select v-model="form.source" filterable allow-create default-first-option :reserve-keyword="false">
+            <SelectOption v-for="item in User.sourceList" :key="item.value" :label="item.label" :value="item.value" />
           </Select>
         </FormItem>
         <FormItem label="钉钉号" prop="dingId" showType="dialog">
           <Input v-model="form.dingId" />
         </FormItem>
-        <FormItem label="启用API" prop="api" required>
+        <FormItem label="启用API" prop="api">
           <Switch v-model="form.api" />
         </FormItem>
-        <FormItem label="API账号" prop="username" showType="dialog">
+        <FormItem label="API账号" prop="username" showType="dialog" v-if="form.api">
           <Input v-model="form.username" />
         </FormItem>
-        <FormItem label="API密码" prop="password" showType="dialog">
+        <FormItem label="API密码" prop="password" showType="dialog" v-if="form.api">
           <Input type="password" v-model="form.password" />
         </FormItem>
-        <FormItem label="申请人" prop="applyAt" showType="dialog">
-          <Cascader
-            v-model="form.applyAt"
-            :options="userSelect"
-            style="width: 100% !important"
-          />
-        </FormItem>
+        <!-- <FormItem label="申请人" prop="applyAt" showType="dialog">
+          <Cascader v-model="form.applyAt" :options="userSelect" style="width: 100% !important" filterable />
+        </FormItem> -->
       </Form>
+
+      <template #footer>
+        <div class="user-dialog-footer">
+          <Button type="primary" @click="submit" size="small">保存</Button>
+        </div>
+      </template>
     </CustomDialog>
   </div>
 </template>
@@ -121,6 +89,7 @@ import {
   Select,
   SelectOption,
   Switch,
+  Button
 } from '@monorepo/ui'
 
 import { deptListApi } from '../../../api/sat-basic/dept'
@@ -205,13 +174,13 @@ const rules = ref<FormRules>({
   ],
   role: [{ required: true, message: '请选择角色', trigger: 'change' }],
   source: [{ required: true, message: '请选择来源', trigger: 'change' }],
-  dingId: [
-    {
-      required: true,
-      message: '请输入钉钉号',
-      trigger: 'blur',
-    },
-  ],
+  // dingId: [
+  //   {
+  //     required: true,
+  //     message: '请输入钉钉号',
+  //     trigger: 'blur',
+  //   },
+  // ],
   username: [
     {
       required: false,
@@ -255,7 +224,7 @@ onBeforeUnmount(() => {
 const getDDInfo = async () => {
   if (form.mobile) {
     const res = await getDingInfoApi(form.mobile)
-    if (res.status) {
+    if (res.status && res.info) {
       form.position = res.info.position
       form.nickname = res.info.nickName
       form.dept = res.info.deptPathList
@@ -265,7 +234,9 @@ const getDDInfo = async () => {
       form.avatar = res.info.avatar
       // form.source = data.source
       // form.dept = deptList.value.find((i: any) => i.dingId == data.dingId)
-    } else {
+    }
+
+    if (!res.status) {
       ElMessage.error(res.msg)
     }
   }
@@ -279,7 +250,6 @@ const checkUserUnique = async () => {
     const res = await checkUserUniqueApi(form.mobile, form.id)
 
     if (res.info) {
-      form.mobile = ''
       ElMessage.error('该手机号已存在')
     } else if (title.value == '添加用户') {
       getDDInfo()
@@ -391,7 +361,8 @@ const setData = (data: any) => {
   form.source = data.source
   form.gender = data.gender
   form.avatar = data.avatar
-  form.dept = data.deptPathList
+  // form.dept = data.deptPathList
+  form.dept = data.deptId
   form.id = data.id
 
   if (form.role || form.role == '0') {
@@ -446,3 +417,22 @@ const getSourceList = async () => {
   }
 }
 </script>
+
+
+<style scoped lang="scss">
+.user-addOrUpdate-dialog-form {
+  padding-left: 20px !important;
+
+}
+
+.user-dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 10px;
+
+  :deep(button) {
+    width: 120px;
+    height: 28px;
+  }
+}
+</style>

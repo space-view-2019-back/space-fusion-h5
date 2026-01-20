@@ -96,7 +96,6 @@ export const useTelemetryFrameWebsocket = () => {
       if (RTTStore.lastTelemetryPlan.satelliteId != app.satellite?.id) {
         return
       }
-      sendId.value = RTTStore.lastTelemetryPlan?.id
       sendSatelliteId.value = app.satellite?.id
       reconnectSocket()
     },
@@ -144,6 +143,8 @@ export const useTelemetryFrameWebsocket = () => {
         reconnectSocket()
       }, 10)
     }
+
+    sendId.value = RTTStore.lastTelemetryPlan?.id
     webSocket.value?.sendMessage(connectKey)
   }
 

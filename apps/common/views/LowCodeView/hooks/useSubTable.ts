@@ -15,8 +15,6 @@ export function useSubTable(form: any, formList: any) {
    * 初始化子表格数据
    */
   const initSubDataList = () => {
-    console.log(formList.value, 'item.props.defaultTableMergeCells')
-
     setTimeout(() => {
       formList.value
         .filter((item: any) => item.controlType == 'CUSTOM_TABLE')
@@ -79,10 +77,14 @@ export function useSubTable(form: any, formList: any) {
     }, 300)
   }
 
+  // 锁定子表格数据变更
+  let isResetting = false
+
   /**
    * 处理表格数据变更
    */
   const handleChangeTableData = (data: any) => {
+    if (isResetting) return
     subTableData.value[data.tableName] = data.tableData
   }
 
@@ -90,8 +92,12 @@ export function useSubTable(form: any, formList: any) {
    * 重置子表格数据
    */
   const resetSubTableData = () => {
+    isResetting = true
     subTableData.value = {}
     subDataList.value = {}
+    setTimeout(() => {
+      isResetting = false
+    }, 0)
   }
 
   /**

@@ -1,7 +1,7 @@
 <template>
   <div>
     <Dialog v-model:visible="visible" modal title="添加分组" width="700px">
-      <div class="from px-[48px] pt-[20px] pb-[30px]">
+      <div class="from px-[20px] pt-[10px] pb-[30px]">
         <CustomFormItem
           v-model="form.collect"
           label="组名"

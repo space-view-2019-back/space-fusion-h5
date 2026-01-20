@@ -4,7 +4,6 @@
       <Search />
     </div>
     <div :style="{ height: `calc(100% - ${height}px)` }" class="mt-[10px]">
-      <!-- <MainProcess /> -->
       <Table />
     </div>
   </div>

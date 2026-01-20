@@ -3,7 +3,6 @@
     <vxe-table
       ref="Table"
       align="center"
-      border="none"
       :data="tableDataList"
       :height="height - 10"
       :loading="loading"
@@ -13,20 +12,25 @@
       show-overflow
     >
       <vxe-column type="seq" width="50" title="序号" fixed="left" />
-      <vxe-column field="executionTitle" title="执行标题" min-width="160" />
-      <vxe-column field="createAt" title="创建时间" min-width="160" />
-      <vxe-column field="createBy" title="创建人" min-width="160">
-        <template #default="{ row }">
-          <Tag>{{ QCStore.userNicknameMap[row.createBy] }}</Tag>
-        </template>
-      </vxe-column>
+      <vxe-column
+        field="executionTitle"
+        title="执行标题"
+        min-width="160"
+        resizable
+      />
+
       <vxe-column field="remark" title="备注" min-width="160">
         <template #default="{ row }">
           <span>{{ row.remark }}</span>
         </template>
       </vxe-column>
-
-      <vxe-column field="approvalStatus" title="审批状态" min-width="160">
+      <vxe-column field="createAt" title="创建时间" width="160" />
+      <vxe-column field="createBy" title="创建人" width="160">
+        <template #default="{ row }">
+          <Tag>{{ QCStore.userNicknameMap[row.createBy] }}</Tag>
+        </template>
+      </vxe-column>
+      <vxe-column field="approvalStatus" title="审批状态" width="80">
         <template #default="{ row }">
           <Tag
             :type="row.approvalStatus == '1' ? 'success' : 'primary'"
@@ -36,7 +40,7 @@
           </Tag>
         </template>
       </vxe-column>
-      <vxe-column field="action" title="操作" width="300">
+      <vxe-column field="action" title="操作" width="120">
         <template #default="{ row }">
           <div class="flex items-center justify-center">
             <Button type="primary" size="small" @click="handleDetail(row)">

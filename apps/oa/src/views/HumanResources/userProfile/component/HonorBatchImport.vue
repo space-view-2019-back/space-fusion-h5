@@ -186,7 +186,7 @@ const handleDownloadTemplate = async () => {
     }
   }
   .left-container {
-    display: none;
+    display: none !important;
   }
 }
 

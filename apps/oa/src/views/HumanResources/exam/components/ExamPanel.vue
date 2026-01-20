@@ -39,7 +39,7 @@
         border="none"
       >
         <vxe-column field="seq" type="seq" width="70" />
-        <vxe-column field="name" title="试卷名称" />
+        <vxe-column field="name" title="试卷名称" min-width="180" resizable />
         <vxe-column field="type" title="试卷类型" width="200">
           <template #default="{ row }">
             <Tag

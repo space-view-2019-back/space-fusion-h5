@@ -53,13 +53,13 @@
         :height="height - 40"
         :scroll-y="{ enabled: true, gt: 100 }"
         align="center"
-        :row-config="{ isHover: true }"
+        :row-config="{ isHover: true, height: 40 }"
         show-overflow
         :loading="loading"
         border="none"
       >
         <vxe-column type="seq" width="80" title="序号" />
-        <vxe-column field="name" title="名称" />
+        <vxe-column field="name" title="名称" min-width="180" resizable />
         <vxe-column field="categoryId" title="分类" width="200">
           <template #default="{ row }">
             {{ Exam.classifyMap[row.categoryId]?.name || '-' }}
@@ -393,8 +393,15 @@ onMounted(() => {
 .question-bank-container-table {
   background-color: var(--fill-dark);
   :deep(.vxe-cell) {
-    height: auto !important;
+    // height: auto !important;
   }
+}
+
+:deep(.vxe-cell--col-resizable) {
+  &::before {
+    background-color: var(--fill-dark);
+  }
+
 }
 
 :deep(.vxe-table--render-wrapper) {

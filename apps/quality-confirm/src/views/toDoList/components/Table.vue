@@ -13,11 +13,21 @@
       show-overflow
     >
       <vxe-column type="seq" width="50" title="序号" fixed="left" />
-      <vxe-column field="executionTitle" title="执行标题" min-width="160" />
-      <vxe-column field="nodeName" title="节点名称" min-width="160" />
+      <vxe-column
+        field="executionTitle"
+        title="执行标题"
+        min-width="160"
+        resizable
+      />
+      <vxe-column field="nodeName" title="节点名称" min-width="160 " />
       <vxe-column field="definitionName" title="定义名称" min-width="160" />
-      <vxe-column field="targetFormName" title="目标表单名称" min-width="160" />
-      <vxe-column field="action" title="操作" width="300">
+      <vxe-column
+        field="targetFormName"
+        title="目标表单名称"
+        min-width="160"
+        resizable
+      />
+      <vxe-column field="action" title="操作" width="200">
         <template #default="{ row }">
           <div class="flex items-center justify-center">
             <Button
@@ -25,6 +35,7 @@
               size="small"
               @click="fillInForm(row)"
               v-if="row.executionNodeId"
+              :loading="btnLoading === row.processPlanNodeJoinId"
             >
               填写表单
             </Button>
@@ -36,12 +47,16 @@
     <FillInFormDialog
       v-model:visible="fillInFormDialogVisible"
       :data="fillInFormData"
+      @refresh="getList"
     />
   </div>
 </template>
 
 <script setup lang="ts">
-import { getToDoListApi } from '@quality/api/process'
+import {
+  getToDoListApi,
+  queryNodeJoinDefaultValuesApi,
+} from '@quality/api/process'
 import { ToDoListRecord } from '@quality/api/process/types'
 import { useAppStore } from '@quality/store'
 import eventbus from '@quality/utils/eventbus'
@@ -74,9 +89,21 @@ const getList = async () => {
 
 const fillInFormDialogVisible = ref(false)
 const fillInFormData = ref<ToDoListRecord>()
-const fillInForm = (row: ToDoListRecord) => {
-  fillInFormDialogVisible.value = true
-  fillInFormData.value = row
+const btnLoading = ref('')
+const fillInForm = async (row: ToDoListRecord) => {
+  btnLoading.value = row.processPlanNodeJoinId
+  const res = await queryNodeJoinDefaultValuesApi(
+    String(row.processPlanNodeJoinId)
+  )
+  if (res.status) {
+    fillInFormData.value = {
+      ...row,
+      // @ts-ignore
+      defaultValueList: res.info,
+    }
+    fillInFormDialogVisible.value = true
+    btnLoading.value = ''
+  }
 }
 
 const Table = ref<VxeTableInstance>()
@@ -110,6 +137,9 @@ onMounted(() => {
 
   eventbus.$on('searchToDoList', ({ searchContent }: any) => {
     search.value = searchContent
+  })
+  eventbus.$on('submitEmbedFormSuccess', () => {
+    getList()
   })
 })
 

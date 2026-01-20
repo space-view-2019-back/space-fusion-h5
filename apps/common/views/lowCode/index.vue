@@ -3,7 +3,7 @@
     <div ref="searchRef">
       <Search />
     </div>
-    <div :style="{ height: `calc(100% - ${height}px)` }">
+    <div :style="{ height: `calc(100% - ${height - 10}px)` }">
       <Table />
     </div>
   </div>
@@ -17,10 +17,10 @@ import { onMounted, ref } from 'vue'
 import lowCodeAPI from '../../api/low-code'
 import { getRoleTreeListApi } from '../../api/sat-basic/role'
 import { getUserSelectList } from '../../api/sat-basic/UserModel'
+import { useAppStore } from '../../store/modules/app'
 import { useLowCode } from '../../store/modules/lowCode'
 import Search from './components/Search.vue'
 import Table from './components/Table.vue'
-import { useAppStore } from '../../store/modules/app'
 
 const searchRef = ref<HTMLElement>()
 // 监听Search高度

@@ -422,7 +422,7 @@ const handleBack = () => {
     }
   }
   .left-container {
-    display: none;
+    display: none !important;
   }
 }
 

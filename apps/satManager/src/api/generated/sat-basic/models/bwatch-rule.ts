@@ -37,6 +37,7 @@ export interface BWatchRule {
     'anomalyResult'?: string;
     'anomalyResultTime'?: string;
     'unitId'?: string;
+    'taskId'?: string;
     'handleFlag'?: number;
     'applyStatus'?: BWatchRuleApplyStatusEnum;
     'verifyList'?: Array<InstructionApplyInfoDTO>;

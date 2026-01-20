@@ -320,6 +320,42 @@ export const WatchRuleControllerApiAxiosParamCreator = function (configuration?:
             };
         },
         /**
+         * 根据参数名称进行参数分类
+         * @summary 参数分类
+         * @param {QuerySatelliteDTO} querySatelliteDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        watchRuleControllerParamClassify: async (querySatelliteDTO: QuerySatelliteDTO, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'querySatelliteDTO' is not null or undefined
+            assertParamExists('watchRuleControllerParamClassify', 'querySatelliteDTO', querySatelliteDTO)
+            const localVarPath = `/watchRule/paramClassify`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(querySatelliteDTO, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
          * 根据版本ID查询规则的申请与操作日志
          * @summary 查询规则申请日志
          * @param {QueryApplyLogDTO} queryApplyLogDTO 
@@ -848,6 +884,19 @@ export const WatchRuleControllerApiFp = function(configuration?: Configuration) 
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
+         * 根据参数名称进行参数分类
+         * @summary 参数分类
+         * @param {QuerySatelliteDTO} querySatelliteDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async watchRuleControllerParamClassify(querySatelliteDTO: QuerySatelliteDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseString>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.watchRuleControllerParamClassify(querySatelliteDTO, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['WatchRuleControllerApi.watchRuleControllerParamClassify']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
          * 根据版本ID查询规则的申请与操作日志
          * @summary 查询规则申请日志
          * @param {QueryApplyLogDTO} queryApplyLogDTO 
@@ -1082,6 +1131,16 @@ export const WatchRuleControllerApiFactory = function (configuration?: Configura
             return localVarFp.watchRuleControllerOperateRule(operateRuleDTO, options).then((request) => request(axios, basePath));
         },
         /**
+         * 根据参数名称进行参数分类
+         * @summary 参数分类
+         * @param {QuerySatelliteDTO} querySatelliteDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        watchRuleControllerParamClassify(querySatelliteDTO: QuerySatelliteDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseString> {
+            return localVarFp.watchRuleControllerParamClassify(querySatelliteDTO, options).then((request) => request(axios, basePath));
+        },
+        /**
          * 根据版本ID查询规则的申请与操作日志
          * @summary 查询规则申请日志
          * @param {QueryApplyLogDTO} queryApplyLogDTO 
@@ -1271,6 +1330,15 @@ export interface WatchRuleControllerApiInterface {
     watchRuleControllerOperateRule(operateRuleDTO: OperateRuleDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
 
     /**
+     * 根据参数名称进行参数分类
+     * @summary 参数分类
+     * @param {QuerySatelliteDTO} querySatelliteDTO 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    watchRuleControllerParamClassify(querySatelliteDTO: QuerySatelliteDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseString>;
+
+    /**
      * 根据版本ID查询规则的申请与操作日志
      * @summary 查询规则申请日志
      * @param {QueryApplyLogDTO} queryApplyLogDTO 
@@ -1458,6 +1526,17 @@ export class WatchRuleControllerApi extends BaseAPI implements WatchRuleControll
      */
     public watchRuleControllerOperateRule(operateRuleDTO: OperateRuleDTO, options?: RawAxiosRequestConfig) {
         return WatchRuleControllerApiFp(this.configuration).watchRuleControllerOperateRule(operateRuleDTO, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 根据参数名称进行参数分类
+     * @summary 参数分类
+     * @param {QuerySatelliteDTO} querySatelliteDTO 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public watchRuleControllerParamClassify(querySatelliteDTO: QuerySatelliteDTO, options?: RawAxiosRequestConfig) {
+        return WatchRuleControllerApiFp(this.configuration).watchRuleControllerParamClassify(querySatelliteDTO, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**

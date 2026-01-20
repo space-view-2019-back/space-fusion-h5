@@ -163,14 +163,23 @@ export function useCellMerge(options: {
   }
 
   /**
-   * 检查某个单元格是否是拖拽起点
+   * 检查某个单元格是否是拖拽起点或合并配置的起始单元格
    */
   const isCellStartingPoint = (row: number, col: number) => {
-    return selectedRange.startRow === row && selectedRange.startCol === col
+    // 检查是否是当前拖拽的起点
+    if (selectedRange.startRow === row && selectedRange.startCol === col) {
+      return true
+    }
+
+    // 检查是否是合并配置的起始单元格
+    return mergeList.value.some(
+      (merge) => merge.row === row && merge.col === col
+    )
   }
 
   /**
-   * 检查某个单元格是否被合并
+   * 检查某个单元格是否被合并（非起始单元格）
+   * 起始单元格不在被合并范围内，允许用户从合并区域的起始点开始拖动
    */
   const isCellMerged = (row: number, col: number) => {
     return mergeList.value.some((merge) => {
@@ -179,8 +188,9 @@ export function useCellMerge(options: {
         row >= merge.row && row < merge.row + (merge.rowspan || 1)
       const inColRange =
         col >= merge.col && col < merge.col + (merge.colspan || 1)
-      // 如果在范围内但不是起始单元格，则被合并
-      return inRowRange && inColRange
+      // 如果在范围内且不是起始单元格，则被合并
+      const isStartCell = row === merge.row && col === merge.col
+      return inRowRange && inColRange && !isStartCell
     })
   }
 

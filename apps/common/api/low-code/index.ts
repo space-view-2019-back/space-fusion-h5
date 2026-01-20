@@ -187,6 +187,16 @@ export default class lowCodeAPI {
     )
   }
 
+  /**
+   * 查询节点关联的默认值配置列表
+   */
+  static queryNodeJoinDefaultValues(processPlanNodeJoinId: string) {
+    return axios.postJson<any>(
+      `${baseUrl}/wave-process-plan-execution/queryNodeJoinDefaultValues`,
+      { processPlanNodeJoinId }
+    )
+  }
+
   // ---------------------------  获取流程详情  -------------------------------
   static getProcessDetail(busId: string | number) {
     return axios.postJson<any>(
@@ -246,7 +256,6 @@ export default class lowCodeAPI {
     return axios.postJson<any>(`${baseUrl}/wave-process/rollbackNode`, data)
   }
 }
-
 
 // 导出表单模板
 export const exportTemplateApi = (formId: string | number) => {

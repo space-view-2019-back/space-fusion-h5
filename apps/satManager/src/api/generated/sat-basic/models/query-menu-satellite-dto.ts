@@ -17,5 +17,6 @@
 export interface QueryMenuSatelliteDTO {
     'menuId': string;
     'type'?: number;
+    'manage'?: boolean;
 }
 

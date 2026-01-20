@@ -250,7 +250,7 @@ onBeforeUnmount(() => {
     }
   }
   .left-container {
-    display: none;
+    display: none !important;
   }
 }
 
@@ -291,7 +291,7 @@ onBeforeUnmount(() => {
     background-color: var(--fill-dark);
   }
   .vxe-table--scroll-y-virtual {
-    display: none;
+    display: none !important;
   }
 }
 </style>

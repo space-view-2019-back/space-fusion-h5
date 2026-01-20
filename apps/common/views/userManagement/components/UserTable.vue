@@ -1,72 +1,47 @@
 <template>
   <div class="user-table">
     <div class="user-search">
-      <Form inline label-position="left" label-width="40px">
-        <FormItem label="昵称">
-          <Input
-            v-model="search.name"
-            class="search-input"
-            clearable
-            placeholder="请输入昵称"
-          />
-        </FormItem>
-        <FormItem label="角色">
-          <SelectV2
-            v-model="search.role"
-            class="search-input"
-            clearable
-            :options="User.roleList"
-          />
-        </FormItem>
-        <FormItem label="状态">
-          <SelectV2
-            placeholder="所有用户"
-            v-model="search.status"
-            :options="statusTypes"
-            class="search-input"
-            clearable
-          />
-        </FormItem>
-      </Form>
+      <div class="user-search-form">
 
-      <div
-        class="add-user"
-        @click="addUserDialog"
-        v-auth="['用户编辑', useRoute()]"
-      >
-        <span class="icon-text-button">
+        <FormLabel label="昵称" labWidth="80px"><Input v-model="search.name" class="search-input" clearable
+            placeholder="请输入昵称" size="small" />
+        </FormLabel>
+
+        <FormLabel label="角色">
+          <SelectV2 v-model="search.role" class="search-input" clearable :options="User.roleList" size="small" />
+        </FormLabel>
+
+        <FormLabel label="状态">
+          <SelectV2 placeholder="所有用户" v-model="search.status" :options="statusTypes" class="search-input" size="small"
+            clearable />
+        </FormLabel>
+        <!-- <Form inline label-position="left" label-width="40px">
+          <FormItem label="昵称">
+          </FormItem>
+          <FormItem label="角色">
+          </FormItem>
+          <FormItem label="状态">
+    
+          </FormItem>
+        </Form> -->
+      </div>
+
+      <div class="add-user" @click="addUserDialog" v-auth="['用户编辑', useRoute()]">
+        <Button size="small">
           <span>
-            <svg-icon
-              class="add-user-icon"
-              icon-class="add-user"
-              size="16px"
-              color="var(--icon-primary)"
-            />
+            <svg-icon class="add-user-icon" icon-class="add-user" size="16px" color="var(--icon-primary)" />
           </span>
           添加用户
-        </span>
+        </Button>
       </div>
     </div>
-    <vxe-table
-      :data="tableData"
-      :height="tableHeight"
-      :loading="loading"
-      :scroll-y="{ enabled: true, gt: 0 }"
-      :auto-resize="false"
-      ref="Table"
-      align="center"
-      border="none"
-    >
+    <vxe-table :data="tableData" :height="tableHeight" :loading="loading" :scroll-y="{ enabled: true, gt: 0 }"
+      :auto-resize="false" ref="Table" align="center" border="none">
       <vxe-column type="seq" width="50" />
       <vxe-column field="avatar" title="头像" width="80">
         <template #default="{ row }">
           <div class="avatar">
-            <img
-              v-if="row.avatar"
-              :src="row.avatar"
-              alt=""
-              class="avatar-img"
-            />
+            <img v-if="row.avatar" :src="row.avatar" alt="" class="avatar-img" />
           </div>
         </template>
       </vxe-column>
@@ -82,7 +57,7 @@
       <vxe-column field="position" title="职位">
         <template #default="{ row }">
           <div class="cell-center" v-if="row.position">
-            <Tag type="success">轨道工程师</Tag>
+            <Tag type="success" size="small">{{ row.position }}</Tag>
           </div>
           <div v-else class="cell-center">-</div>
         </template>
@@ -94,10 +69,21 @@
           </div>
         </template>
       </vxe-column>
+
+      <vxe-column field="source" title="来源">
+      </vxe-column>
+
+      <vxe-column field="api" title="启用api">
+        <template #default="{ row }">
+          <Tag type="primary" size="small" v-if="row.api">是</Tag>
+          <Tag type="info" size="small" v-else>否</Tag>
+        </template>
+      </vxe-column>
+
       <vxe-column field="status" title="状态">
         <template #default="{ row }">
-          <Tag type="success" v-if="row.onLine">正常</Tag>
-          <Tag type="danger" v-else>离线</Tag>
+          <Tag type="success" size="small" v-if="row.onLine">正常</Tag>
+          <Tag type="danger" size="small" v-else>离线</Tag>
         </template>
       </vxe-column>
       <vxe-column field="loginInfo" title="最后登录信息" width="200">
@@ -112,46 +98,21 @@
       <vxe-column field="operate" title="操作" width="260">
         <template #default="{ row }">
           <div class="operate-buttons">
-            <Button
-              type="primary"
-              @click="editUser(row)"
-              v-auth="['用户编辑', useRoute()]"
-              size="small"
-            >
+            <Button type="primary" @click="editUser(row)" v-auth="['用户编辑', useRoute()]" size="small">
               编辑
             </Button>
-            <div
-              class="status-select"
-              :class="{
-                normal: row.status === 1,
-                disable: row.status === 0,
-                danger: row.status === 2,
-              }"
-            >
-              <SelectV2
-                v-model="row.status"
-                class="status"
-                popper-class="status-popper"
-                popper-append-to-body
-                v-auth="['状态修改', useRoute()]"
-                :options="statusTypes"
-                @change="setStatus(row)"
-                size="small"
-              />
+            <div class="status-select" :class="{
+              normal: row.status === 1,
+              disable: row.status === 0,
+              danger: row.status === 2,
+            }">
+              <SelectV2 v-model="row.status" class="status" popper-class="status-popper" popper-append-to-body
+                v-auth="['状态修改', useRoute()]" :options="statusTypes" @change="setStatus(row)" size="small" />
             </div>
-            <Popconfirm
-              placement="bottom-end"
-              width="200px"
-              :title="`确定要注销【${row.nickname}】吗？`"
-              trigger="click"
-              @confirm="logoutUser(row)"
-            >
+            <Popconfirm placement="bottom-end" width="200px" :title="`确定要注销【${row.nickname}】吗？`" trigger="click"
+              @confirm="logoutUser(row)">
               <template #reference>
-                <Button
-                  type="danger"
-                  v-auth="['注销用户', useRoute()]"
-                  size="small"
-                >
+                <Button type="danger" v-auth="['注销用户', useRoute()]" size="small">
                   注销
                 </Button>
               </template>
@@ -181,6 +142,7 @@ import {
   Popconfirm,
   SelectV2,
   Tag,
+  FormLabel
 } from '@monorepo/ui'
 
 import { getUserListRES } from '../../../api/sat-basic/types/UserModelTypes'
@@ -330,8 +292,11 @@ const logoutUser = async (row: any) => {
  * 获取部门名称
  */
 const getDeptName = (row: any) => {
-  const names = User.gteDeptName(row.deptPathList)
-  return names[names.length - 1] || '-'
+  console.log(row.deptList, 'row.deptList')
+
+  if (Array.isArray(row.deptList)) {
+    return row.deptList.join('-')
+  }
 }
 
 onMounted(() => {
@@ -374,7 +339,22 @@ const tableData = ref<getUserListRES[]>([])
   border-top-right-radius: 12px;
   display: flex;
   align-items: center;
-  height: 56px;
+  height: 48px;
+  justify-content: space-between;
+
+  :deep(.el-form-item) {
+    margin-bottom: 0;
+  }
+
+  .user-search-form {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    :deep(.el-select__wrapper) {
+      min-height: 26px;
+    }
+  }
 }
 
 .search-input {
@@ -396,28 +376,28 @@ const tableData = ref<getUserListRES[]>([])
 }
 
 .add-user {
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: 76px;
+  // position: absolute;
+  // top: 0;
+  // right: 0;
+  // width: 76px;
 
-  .add-user-btn {
-    display: flex;
-    gap: 0;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    height: 100%;
-    padding: 0 8px !important;
-    font-size: var(--text-12);
-    color: #fff;
-    background-color: var(--fill-darker) !important;
-    border: none !important;
-    border-radius: 24px;
+  // .add-user-btn {
+  //   display: flex;
+  //   gap: 0;
+  //   align-items: center;
+  //   justify-content: center;
+  //   width: 100%;
+  //   height: 100%;
+  //   padding: 0 8px !important;
+  //   font-size: var(--text-12);
+  //   color: #fff;
+  //   background-color: var(--fill-darker) !important;
+  //   border: none !important;
+  //   border-radius: 24px;
 
-    --p-button-primary-hover-background: var(--icon-disabled) !important;
-    --p-button-primary-hover-color: var(--text-white) !important;
-  }
+  //   --p-button-primary-hover-background: var(--icon-disabled) !important;
+  //   --p-button-primary-hover-color: var(--text-white) !important;
+  // }
 }
 
 .icon-text-button {
@@ -495,6 +475,7 @@ const tableData = ref<getUserListRES[]>([])
 
 :deep(.vxe-body--column) {
   overflow: visible !important;
+
   .vxe-cell {
     overflow: visible !important;
   }
@@ -507,12 +488,15 @@ const tableData = ref<getUserListRES[]>([])
 }
 
 :deep(.status-popper) {
+
   .el-select-dropdown,
   .el-select-dropdown__list {
     width: 98px !important;
   }
+
   .el-select-dropdown__item {
     width: 100px !important;
+
     &:hover {
       background-color: var(--form-label) !important;
     }

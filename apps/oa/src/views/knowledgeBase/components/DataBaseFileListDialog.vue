@@ -361,7 +361,7 @@ const batchDownloadFiles = () => {
     }
   }
   .left-container {
-    display: none;
+    display: none !important;
   }
 }
 

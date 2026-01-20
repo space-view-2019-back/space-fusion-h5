@@ -16,7 +16,7 @@
     </div>
 
     <!-- 树形结构 -->
-    <div class="tree-wrapper custom-scrollbar">
+    <div class="tree-wrapper custom-scrollbar" ref="treeWrapperRef">
       <vxe-table
         ref="treeTableRef"
         :data="displayData"
@@ -26,7 +26,7 @@
           keyField: 'id',
           isHover: true,
           isCurrent: true,
-          height: 30,
+          height: 40,
         }"
         :tree-config="{
           transform: false,
@@ -34,10 +34,12 @@
           parentField: 'parentId',
           children: 'children',
           expandAll: true,
-          showLine: true,
+          // showLine: true,
         }"
+        show-overflow
+        :scroll-y="{ enabled: true, gt: 0 }"
         class="custom-vxe-tree"
-        height="auto"
+        :height="treeWrapperHeight"
         @cell-click="handleCellClick"
       >
         <vxe-column field="label" tree-node>
@@ -59,7 +61,7 @@
 <script setup lang="ts">
 import { Files, Search } from '@element-plus/icons-vue'
 import Bus from '@quality/utils/eventbus'
-
+import { useElementSize } from '@vueuse/core'
 
 import { computed, nextTick, ref, watch } from 'vue'
 
@@ -71,7 +73,8 @@ const props = defineProps<Props>()
 
 const searchText = ref('')
 const treeTableRef = ref()
-
+const treeWrapperRef = ref()
+const { height: treeWrapperHeight } = useElementSize(treeWrapperRef)
 // 简单的递归过滤函数
 const filterTreeData = (nodes: any[], query: string): any[] => {
   return nodes.reduce((acc, node) => {

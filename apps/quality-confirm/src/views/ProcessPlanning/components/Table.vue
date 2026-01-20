@@ -8,32 +8,29 @@
       :height="height - 10"
       :loading="loading"
       :row-config="{ isHover: true }"
-      :virtual-y-config="{ enabled: true, gt: 0 }"
+      :virtual-y-config="{ enabled: true, gt: 10 }"
       :auto-resize="false"
+      :min-height="400"
       show-overflow
     >
       <vxe-column type="seq" width="50" title="序号" fixed="left" />
-      <vxe-column field="modelId" title="型号" min-width="160">
+      <vxe-column field="modelId" title="型号" min-width="100" resizable>
         <template #default="{ row }">
           <div>{{ getModelName(row) }}</div>
         </template>
       </vxe-column>
-      <vxe-column field="name" title="名称" min-width="160" />
-      <vxe-column field="description" title="描述" min-width="160" />
-      <vxe-column field="createAt" title="创建时间" min-width="160" />
-      <vxe-column field="updateAt" title="更新时间" min-width="160" />
-      <vxe-column field="latestVersion" title="最新版本号" min-width="160" />
-      <vxe-column
-        field="totalVersionCount"
-        title="总版本数量"
-        min-width="160"
-      />
+      <vxe-column field="name" title="名称" min-width="120" resizable />
+      <vxe-column field="description" title="描述" min-width="160" resizable />
+      <vxe-column field="createAt" title="创建时间" width="160" />
+      <vxe-column field="updateAt" title="更新时间" width="160" />
+      <vxe-column field="latestVersion" title="最新版本号" width="100" />
+      <vxe-column field="totalVersionCount" title="总版本数量" width="100" />
       <vxe-column
         field="publishedVersionCount"
         title="已发布版本数量"
-        min-width="160"
+        width="120"
       />
-      <vxe-column field="action" title="操作" width="300">
+      <vxe-column field="action" title="操作" width="200">
         <template #default="{ row }">
           <div class="flex items-center justify-center">
             <Button type="primary" size="small" @click="showProcessDialog(row)">
@@ -152,7 +149,6 @@ const deleteProcess = (row: ProcessDefinitionRecord) => {
     cancelButtonText: '取消',
     type: 'error',
     buttonSize: 'small',
-
   }).then(() => {})
 }
 eventbus.$on('refreshProcessList', () => {

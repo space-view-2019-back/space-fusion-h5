@@ -221,7 +221,7 @@ watch(
 
 <style scoped lang="scss">
 .list {
-  margin-top: 15px;
+  margin-top: 8px;
   padding: 0 16px;
   height: calc(100% - 20px);
   border-radius: 12px !important;

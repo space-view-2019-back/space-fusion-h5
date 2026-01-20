@@ -549,12 +549,15 @@ import {
 
 import { Button, Select, SelectOption } from '@monorepo/ui'
 
+
+import { useAppStore } from '@common/store/index'
 import { useInstructionGenerator } from '../hooks/useInstructionGenerator'
+ 
 
 const { generateInstruction } = useInstructionGenerator()
 const instructionGeneratorStore = useInstructionGeneratorStore()
 const { templateDetail } = toRefs(instructionGeneratorStore)
-
+const appStore = useAppStore()
 const activeItems = ref<string[]>([])
 
 // 表格引用 - 必须在 watch 之前定义
@@ -616,6 +619,10 @@ watchEffect(() => {
         (e: any) => e.id
       )
   }
+})
+
+watch(() => appStore.satellite, () => {
+    instructionGeneratorStore.resetTemplateDetail()
 })
 
 // 在组件挂载后再次检查 templateDetail

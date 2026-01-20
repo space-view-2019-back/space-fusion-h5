@@ -124,10 +124,9 @@ export const useSearchConference = () => {
       statusShowEnums: searchData.value.statusShowEnums,
       whetherVideo: searchData.value.whetherVideo,
       meetingRoomIdList: searchData.value.meetingRoomIdList,
-      meetingJoinUserIdsList: [
-        ...ids,
-        ...searchData.value.meetingJoinUserIdsList,
-      ],
+      meetingJoinUserIdsList: [...searchData.value.meetingJoinUserIdsList],
+      // 领导参会
+      leaderMeetingJoinUserIdsList: ids,
       chargeDeptId: searchData.value.chargeDeptId,
     }
 

@@ -185,7 +185,7 @@ const handleAdd = () => {
     }
   }
   .left-container {
-    display: none;
+    display: none !important;
   }
 }
 

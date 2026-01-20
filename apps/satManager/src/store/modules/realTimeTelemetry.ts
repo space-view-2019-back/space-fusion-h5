@@ -48,8 +48,15 @@ export const useRealTimeTelemetryStore = defineStore(
      * 收藏的参数
      */
     const authParam = ref<ParamAssignInfo[]>([])
+    const authParamMap = ref<Record<string, ParamAssignInfo>>({})
     const setAuthParam = (data: ParamAssignInfo[]) => {
+      authParamMap.value = {}
       authParam.value = data
+      data.forEach((i) => {
+        i.c.forEach((j) => {
+          authParamMap.value[j.v] = i
+        })
+      })
     }
 
     /**
@@ -468,6 +475,7 @@ export const useRealTimeTelemetryStore = defineStore(
       setErrorParam,
       authParam,
       setAuthParam,
+      authParamMap,
       webSocketData,
       setWebSocketData,
       packType,

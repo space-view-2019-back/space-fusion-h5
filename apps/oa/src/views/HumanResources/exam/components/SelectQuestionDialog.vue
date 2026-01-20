@@ -210,7 +210,7 @@ watch(
     }
   }
   .left-container {
-    display: none;
+    display: none !important;
   }
 }
 

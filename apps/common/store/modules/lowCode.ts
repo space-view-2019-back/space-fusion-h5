@@ -3,6 +3,7 @@ import { ref, shallowRef } from 'vue'
 import { defineStore } from 'pinia'
 
 import { recursiveTree } from '@monorepo/utils'
+import { cloneDeep } from 'lodash-es'
 
 import { FormDetailRes } from '../../api/low-code/types'
 
@@ -136,8 +137,7 @@ export const useLowCode = defineStore('lowCode', () => {
 
   const embedFormDetail = ref<any>({})
   const setEmbedFormDetail = (data: any) => {
-    embedFormDetail.value = data
-    
+    embedFormDetail.value = cloneDeep(data)
   }
 
   // 部门列表
