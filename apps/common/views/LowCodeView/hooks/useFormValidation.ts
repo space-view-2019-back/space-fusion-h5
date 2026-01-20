@@ -145,9 +145,15 @@ export function useFormValidation(formList: any) {
           // 文本输入框验证
           if (item.required) {
             fieldRules.push({
-              min: 1,
-              max: 200,
-              message: '长度在 1 到 200 个字符',
+              validator: (rule: any, value: any, callback: any) => {
+                // 将值转换为字符串再验证长度
+                const strValue = value != null ? String(value) : ''
+                if (strValue.length < 1 || strValue.length > 200) {
+                  callback(new Error('长度在 1 到 200 个字符'))
+                } else {
+                  callback()
+                }
+              },
               trigger: 'blur',
             })
           }

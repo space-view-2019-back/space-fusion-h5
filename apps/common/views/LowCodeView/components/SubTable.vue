@@ -422,7 +422,9 @@ const generateBaseData = () => {
 
   const baseObj: any = {}
   props.config.tableConfig.controls.forEach((control: any) => {
-    baseObj[control.fieldName] = control.controlConfig.multiple ? [] : ''
+    // 安全检查：确保 controlConfig 存在且有 multiple 属性
+    const isMultiple = control.controlConfig?.multiple
+    baseObj[control.fieldName] = isMultiple ? [] : ''
   })
 
   baseData.value = baseObj
@@ -536,6 +538,8 @@ const getMergedColumnKey = (row: any) => {
  * 发送表格数据变更消息
  */
 const sendMsg = () => {
+  if (isUnmounted.value) return
+
   const key =
     props.config.controlType == 'CUSTOM_TABLE'
       ? props.config.fieldName
@@ -578,6 +582,8 @@ const sendMsg = () => {
 }
 
 // ==================== 生命周期 & 监听器 ====================
+
+const isUnmounted = ref(false)
 
 onMounted(() => {
   sendMsg()
@@ -808,6 +814,11 @@ const editRules = computed(() => {
  * 根据控制项类型获取最小宽度
  */
 const getMinWidth = (controlConfig: any) => {
+  // 安全检查：如果 controlConfig 不存在，返回默认宽度
+  if (!controlConfig) {
+    return 220
+  }
+
   const widthMap: Record<string, number> = {
     datePicker: controlConfig.props?.type === 'daterange' ? 360 : 260,
     userSelectSearch: 300,
@@ -832,19 +843,22 @@ const tableColumns = computed(() => {
     },
     ...props.config.tableConfig.controls
       .filter((control: any) => control.print !== false)
-      .map((control: any) => ({
-        field: control.fieldName,
-        title: control.label,
-        minWidth: getMinWidth(control.controlConfig),
-        align:
-          control.controlConfig.type === 'input' ? 'left' : ('center' as const),
-        showOverflow: true,
-        params: {
-          ...control.controlConfig,
-          tableName: getTableName(),
-        },
-        slots: { default: control.controlConfig.type },
-      }))
+      .map((control: any) => {
+        // 安全获取 controlConfig
+        const controlConfig = control.controlConfig || control
+        return {
+          field: control.fieldName,
+          title: control.label,
+          minWidth: getMinWidth(controlConfig),
+          align: controlConfig.type === 'input' ? 'left' : ('center' as const),
+          showOverflow: true,
+          params: {
+            ...controlConfig,
+            tableName: getTableName(),
+          },
+          slots: { default: controlConfig.type },
+        }
+      })
       .filter((control: any) => isShowControl(control)),
     {
       field: 'operate',
@@ -878,6 +892,8 @@ const cellMerge = useCellMerge({
   mergeCells: computed(() => props.mergeCells),
   getTableRef: () => gridRef.value,
   onMergeChange: (newMergeCells) => {
+    if (isUnmounted.value) return
+
     console.log('合并配置变更:', newMergeCells)
     // 触发事件通知父组件更新合并配置
     emits('changeTableData', {
@@ -1189,6 +1205,7 @@ watch(
 
 // 组件卸载时清理
 onUnmounted(() => {
+  isUnmounted.value = true
   stopAutoScroll()
   unbindScrollListener()
   document.removeEventListener('mousemove', handleGlobalMouseMove)
@@ -1246,10 +1263,14 @@ const handleRowClick = (row: any) => {
   addOrEditDialogVisible.value = true
 
   // 初始化行控件配置
-  infoRowControls.value = props.config.tableConfig.controls.map((i: any) => ({
-    ...i.controlConfig,
-    fieldName: i.controlConfig.fieldName || i.fieldName,
-  }))
+  infoRowControls.value = props.config.tableConfig.controls.map((i: any) => {
+    // 安全获取 controlConfig
+    const controlConfig = i.controlConfig || i
+    return {
+      ...controlConfig,
+      fieldName: controlConfig.fieldName || i.fieldName,
+    }
+  })
 
   // 设置校验规则
   rowDataRules.value = {}
@@ -1709,7 +1730,11 @@ defineExpose({
 
       &.merged {
         background-color: rgba(103, 194, 58, 0.15);
-        pointer-events: none;
+
+        // 已合并区域的非起始单元格不响应鼠标事件
+        &:not(.starting-point) {
+          pointer-events: none;
+        }
       }
 
       &.operate {

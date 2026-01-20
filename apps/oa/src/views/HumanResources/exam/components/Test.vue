@@ -43,7 +43,7 @@
         :loading="loading"
       >
         <vxe-column field="seq" type="seq" width="70" />
-        <vxe-column field="title" title="考试名称" />
+        <vxe-column field="title" title="考试名称" min-width="180" resizable />
         <vxe-column title="考试人员" width="100">
           <template #default="{ row }">
             <Button

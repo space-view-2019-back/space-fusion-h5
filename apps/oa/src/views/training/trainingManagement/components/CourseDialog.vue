@@ -290,7 +290,7 @@ watch(
 .course-dialog-table {
   background-color: var(--fill-dark);
   :deep(.vxe-cell) {
-    height: auto !important;
+    // height: auto !important;
   }
 }
 

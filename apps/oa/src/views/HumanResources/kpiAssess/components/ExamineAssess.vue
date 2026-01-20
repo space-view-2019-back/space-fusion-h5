@@ -48,7 +48,7 @@
         :height="height - 40"
         :scroll-y="{ enabled: true, gt: 10 }"
         align="center"
-        :row-config="{ isHover: true, height: 54 }"
+        :row-config="{ isHover: true, height: 40 }"
         show-overflow
         :loading="loading"
         border="none"
@@ -535,7 +535,7 @@ watch([() => select.value, () => name.value], () => {
 .question-bank-container-table {
   background-color: var(--fill-dark);
   :deep(.vxe-cell) {
-    height: auto !important;
+    //  height: auto !important;
   }
 }
 

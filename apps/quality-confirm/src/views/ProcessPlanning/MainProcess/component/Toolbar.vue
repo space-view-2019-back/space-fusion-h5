@@ -211,14 +211,20 @@ const currentVersion = ref<any>({})
 
 const handleVersionMetaClick = async (item: any) => {
   currentVersion.value = item
-
   if (!item.id) {
+    eventbus.$emit('changeTargetVersion', {
+      processPlanNodeJoinList: [],
+    })
     return
   }
+
+
+
 
   const { status, info } = await getProcessPlanDefinitionVersionDetailApi(
     item.id
   )
+
   if (status) {
     eventbus.$emit('changeTargetVersion', {
       ...info,

@@ -19,7 +19,8 @@ export function useFormSubmit(
   subTableData: any,
   _processJson: any,
   currentNodeId: any,
-  currentRowId: any
+  currentRowId: any,
+  emit: any
 ) {
   const appStore = useAppStore()
   const lowCodeStore = useLowCode()
@@ -183,7 +184,7 @@ export function useFormSubmit(
     )
     if (res.status) {
       ElMessage.success('保存成功')
-      eventbus.$emit('refreshTableData')
+      emit('submitEmbedFormSuccess')
       return true
     }
     return false

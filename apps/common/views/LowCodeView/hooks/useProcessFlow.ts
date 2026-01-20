@@ -287,7 +287,6 @@ export function useProcessFlow(form: any, currentNodeId: any) {
     }
     _processJson.value = _processJson.value.childNode
 
-    console.log(_processJson.value, '_processJson.value')
     userItemMap.value = {}
   }
 

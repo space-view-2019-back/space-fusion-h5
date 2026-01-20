@@ -107,7 +107,7 @@
         :height="isMobile ? height - 110 : height - 40"
         :scroll-y="{ enabled: true, gt: 100 }"
         align="center"
-        :row-config="{ isHover: true }"
+        :row-config="{ isHover: true, height: 40 }"
         show-overflow
         :loading="loading"
         border="none"
@@ -474,7 +474,7 @@ const currentTrainingData = ref<any>(null)
 .question-bank-container-table {
   background-color: var(--fill-dark);
   :deep(.vxe-cell) {
-    height: auto !important;
+    // height: auto !important;
   }
 }
 

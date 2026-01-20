@@ -1,0 +1,6 @@
+/* 表格列宽调整边框样式 */
+.vxe-cell--col-resizable {
+  &::before {
+    background-color: var(--border-dark) !important;
+  }
+}

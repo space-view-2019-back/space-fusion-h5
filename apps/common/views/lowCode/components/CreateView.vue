@@ -41,7 +41,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, defineEmits, ref, shallowRef } from 'vue'
+import { computed, ref, shallowRef } from 'vue'
 
 import { ElMessage, ElMessageBox } from 'element-plus'
 
