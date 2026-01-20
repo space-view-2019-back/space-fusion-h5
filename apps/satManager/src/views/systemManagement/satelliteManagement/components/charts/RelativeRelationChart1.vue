@@ -16,6 +16,7 @@ interface ChartDataItem {
 
 const props = defineProps<{
   chartData: ChartDataItem[]
+  isDark?: boolean
 }>()
 
 const chartContainerRef = ref<HTMLDivElement>()
@@ -27,7 +28,10 @@ const initChart = () => {
   if (chart) {
     chart.dispose()
   }
-  chart = echarts.init(chartContainerRef.value)
+  chart = echarts.init(
+    chartContainerRef.value,
+    props.isDark ? 'dark' : undefined
+  )
 
   const legendData: string[] = []
   const seriesData: any[] = []
@@ -67,7 +71,7 @@ const initChart = () => {
       itemStyle: {
         color: 'auto',
         borderWidth: 2,
-        borderColor: '#fff',
+        borderColor: props.isDark ? '#333' : '#fff',
       },
       z: 2,
     })
@@ -88,6 +92,9 @@ const initChart = () => {
       left: 0,
       top: 'middle',
       orient: 'vertical',
+      textStyle: {
+        color: props.isDark ? '#ccc' : '#333',
+      },
     },
     polar: {
       center: ['50%', '50%'],
@@ -170,6 +177,6 @@ onBeforeUnmount(() => {
 .relative-relation-chart {
   width: 100%;
   height: 100%;
-  background-color: #fff;
+  background-color: transparent;
 }
 </style>
