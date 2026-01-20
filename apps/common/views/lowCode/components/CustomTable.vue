@@ -272,6 +272,14 @@
               >
                 复制输入模板
               </Button>
+
+              <Button
+                size="small"
+                @click.stop="handleAddColumn"
+                v-if="!cellMergeInstance?.isMergeMode?.value"
+              >
+                添加列
+              </Button>
             </div>
           </div>
 
@@ -427,14 +435,7 @@
 <script setup lang="ts">
 import { useElementSize } from '@vueuse/core'
 
-import {
-  computed,
-  defineEmits,
-  defineProps,
-  onMounted,
-  reactive,
-  ref,
-} from 'vue'
+import { computed, nextTick, onMounted, reactive, ref } from 'vue'
 
 import { ElMessage, rowProps } from 'element-plus'
 
@@ -982,6 +983,128 @@ const copyColumnTemplate = () => {
   }
 }
 
+/**
+ * 添加新列
+ */
+const handleAddColumn = () => {
+  // 防止重复触发
+  if (isAddingColumn) {
+    return
+  }
+  isAddingColumn = true
+
+  // 获取当前列数作为新列标签
+  const columnCount = props.config.tableConfig?.controls?.length || 0
+  const newColumnLabel = `列${columnCount + 1}`
+
+  // 创建新列组件（默认为 input 类型，支持模板表格的 textarea）
+  let newColumnType = 'input'
+  let newColumnProps: any = {
+    autosize: {
+      minRows: 1,
+      maxRows: 12,
+    },
+    type: 'textarea',
+    dataType: 'custom',
+    print: true,
+  }
+
+  // 如果是模板表格，默认使用 textarea
+  if (props.config.props?.type === 'templateTable') {
+    newColumnProps.type = 'textarea'
+  }
+
+  const newFieldName = generateId()
+  const newColumnId = generateId()
+
+  // 创建完整的列对象
+  const newColumn = {
+    id: newColumnId,
+    type: newColumnType,
+    label: newColumnLabel,
+    placeholder: `请输入${newColumnLabel}`,
+    required: false,
+    print: true,
+    fieldName: newFieldName,
+    // controlConfig 应该是整个列对象的副本（与 showSubTableDialog 中的逻辑一致）
+    controlConfig: {
+      type: newColumnType,
+      label: newColumnLabel,
+      placeholder: `请输入${newColumnLabel}`,
+      required: false,
+      props: { ...newColumnProps },
+      multiple: false,
+    },
+    props: newColumnProps,
+  }
+
+  // 创建新列的 tableComponent 版本
+  const newTableComponent: TableComponent = {
+    id: newColumnId,
+    type: newColumnType,
+    label: newColumn.label,
+    placeholder: newColumn.placeholder,
+    required: false,
+    print: true,
+    props: { ...newColumnProps },
+  }
+
+  // 添加列配置（使用不可变更新）
+  const updatedSubTableComponents = [
+    ...(props.config.subTableComponents || []),
+    newColumn,
+  ]
+
+  // 同时更新 tableComponents
+  const updatedTableComponents = [...tableComponents.value, newTableComponent]
+
+  // 一次性更新所有数据，避免触发多次响应式更新
+  props.config.subTableComponents = updatedSubTableComponents
+  tableComponents.value = updatedTableComponents
+
+  // 更新表格配置（在新对象上更新）
+  props.config.tableConfig = {
+    tableName: props.config.tableConfig?.tableName || generateId(),
+    controls: updatedSubTableComponents,
+  }
+
+  // 如果对话框已打开，更新默认表格数据
+  if (dialogVisible.value) {
+    // 为每一行数据添加新字段
+    let updatedDefaultTableData: any[] = []
+    if (defaultTableData.value && Array.isArray(defaultTableData.value)) {
+      updatedDefaultTableData = defaultTableData.value.map((row: any) => ({
+        ...row,
+        [newFieldName]: '',
+        _id: row._id || generateId(), // 确保每行有唯一 ID
+      }))
+    } else {
+      // 如果没有数据，创建默认行
+      updatedDefaultTableData = [
+        {
+          _id: generateId(),
+          [newFieldName]: '',
+        },
+      ]
+    }
+
+    defaultTableData.value = updatedDefaultTableData
+
+    // 更新 subDataList
+    if (props.config.props) {
+      props.config.props = {
+        ...props.config.props,
+        defaultTableData: [...updatedDefaultTableData],
+      }
+    }
+  }
+
+  // 重置防抖标志（延迟一下，确保不会立即再次触发）
+  setTimeout(() => {
+    isAddingColumn = false
+  }, 500)
+}
+
 const addComponent = () => {
   // 添加默认组件
   const newComponent: TableComponent = {
@@ -995,6 +1118,9 @@ const addComponent = () => {
   tableComponents.value = [...tableComponents.value, newComponent]
   selectedComponent.value = newComponent
 }
+
+// 防止重复添加列的标志
+let isAddingColumn = false
 
 const copyTable = () => {
   console.log('复制表格')

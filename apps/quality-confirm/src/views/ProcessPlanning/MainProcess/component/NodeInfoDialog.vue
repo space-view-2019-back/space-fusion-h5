@@ -160,7 +160,12 @@
             </div>
 
             <!-- 批量切换审批人 -->
-            <div class="flex gap-[10px]" v-if="showType === 'process' && form.processPlanNodeJoinList?.length">
+            <div
+              class="flex gap-[10px]"
+              v-if="
+                showType === 'process' && form.processPlanNodeJoinList?.length
+              "
+            >
               <div class="flex-1">
                 <div class="mb-[4px] text-[13px]">批量检查/记录:</div>
                 <UserSelectSearch
@@ -230,6 +235,7 @@
       :data="fillInFormData"
       :hideSubmitBtn="false"
       :expectedToBeFilledIn="true"
+      @submitExpectedToBeFilledIn="handleSubmitExpectedToBeFilledIn"
     />
   </div>
 </template>
@@ -240,6 +246,7 @@ import { ProcessStatus } from '@oa/views/documentManage/enum'
 import { getUserIdListApi } from '@quality/api/process'
 import { useProcessPlanningStore } from '@quality/store/modules/processPlanning'
 import { useElementSize } from '@vueuse/core'
+import { cloneDeep } from 'lodash-es'
 
 import { onMounted, ref, watch } from 'vue'
 
@@ -434,19 +441,60 @@ const fillInFormData = ref({
   executionNodeId: '',
   approveUserIdList: [],
   reviewUserIdList: [],
+  defaultValueList: {},
 })
 const handleFormNameClick = (targetFormId: string) => {
   if (props.showType === 'process') {
     fillInFormDialogVisible.value = true
     fillInFormData.value = {
       targetFormId,
-      executionNodeId: '111',
+      executionNodeId: '',
       approveUserIdList: [],
       reviewUserIdList: [],
+      defaultValueList:
+        form.value.processPlanNodeJoinList.find(
+          (item) => item.targetFormId === targetFormId
+        )?.defaultValueList || {},
     }
     return
   }
   router.push(`/LowCodeView/${targetFormId}`)
+}
+
+/**
+ * 序列化默认值：如果是对象则JSON序列化，如果是字符串则直接返回
+ */
+const serializeDefaultValue = (value: any): string => {
+  if (typeof value === 'object' && value !== null) {
+    return JSON.stringify(value)
+  }
+  return String(value)
+}
+
+/**
+ * 预填写表单提交
+ */
+const handleSubmitExpectedToBeFilledIn = (data: any) => {
+  form.value.processPlanNodeJoinList.forEach((item) => {
+    if (item.targetFormId === fillInFormData.value.targetFormId) {
+      item.defaultValueList = []
+      Object.keys(data.subTableData).forEach((key) => {
+        item.defaultValueList.push({
+          fieldName: key,
+          defaultValue: serializeDefaultValue(data.subTableData[key]),
+        })
+      })
+
+      Object.keys(data.formData).forEach((key) => {
+        item.defaultValueList.push({
+          fieldName: key,
+          defaultValue: serializeDefaultValue(data.formData[key]),
+        })
+      })
+    }
+  })
+
+  fillInFormDialogVisible.value = false
 }
 
 /**

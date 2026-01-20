@@ -272,7 +272,9 @@ onMounted(() => {
     getWorkProgressList()
     if (
       row.overdueMinute &&
+      // 有逾期时间
       row.overdueMinute > 0 &&
+      // 状态不是提前完成
       row.status != PlanStatusEnum.COMPLETE_IN_ADVANCE
     ) {
       isOverdue.value = true
@@ -377,7 +379,7 @@ const resetForm = () => {
     }
   }
   .left-container {
-    display: none;
+    display: none !important;
   }
 }
 

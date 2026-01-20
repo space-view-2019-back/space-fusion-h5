@@ -236,3 +236,15 @@ export const getUserIdListApi = (modelId: string, needAllData?: boolean) => {
     modelId,
   })
 }
+
+/**
+ * 查询节点关联的默认值配置列表
+ */
+export const queryNodeJoinDefaultValuesApi = (
+  processPlanNodeJoinId: string
+) => {
+  return axios.postJson<any>(
+    `${baseUrl}/wave-process-plan-execution/queryNodeJoinDefaultValues`,
+    { processPlanNodeJoinId }
+  )
+}

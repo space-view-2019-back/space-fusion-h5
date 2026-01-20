@@ -151,7 +151,11 @@
 
               <div
                 :class="[fromClass, 'w-full']"
-                v-if="_processJson && _processJson.childNode"
+                v-if="
+                  _processJson &&
+                  _processJson.childNode &&
+                  !expectedToBeFilledIn
+                "
               >
                 <FormItemTitle title="审批信息" />
               </div>
@@ -258,6 +262,12 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   (e: 'update:visible', visible: boolean): void
+
+  // 预填写表单提交
+  (e: 'submitExpectedToBeFilledIn', data: any): void
+
+  // 嵌入填写表单提交成功
+  (e: 'submitEmbedFormSuccess'): void
 }>()
 
 // ==================== Store 和基础 Ref ====================
@@ -326,16 +336,58 @@ const { loadLoading, submitConfirm, deleteFormData } = useFormSubmit(
   subTableData,
   _processJson,
   currentNodeId,
-  currentRowId
+  currentRowId,
+  emit
 )
 
 // 将组件嵌入到其他页面时 该hook执行获取表单数据
 const { getDetail, userSelectList } = useFormInit()
 
+/**
+ * 反序列化默认值：尝试JSON解析，如果失败则直接返回原字符串
+ */
+const deserializeDefaultValue = (value: string): any => {
+  try {
+    // 尝试解析 JSON
+    const parsed = JSON.parse(value)
+    return parsed
+  } catch (e) {
+    // 解析失败，说明是普通字符串，直接返回
+    return value
+  }
+}
+
+const setDefaultFormData = () => {
+  // 设置默认值
+  if (props.planExecute.defaultValueList?.length) {
+    formList.value.forEach((item: any) => {
+      const defaultItem = props.planExecute.defaultValueList.find(
+        (dItem: any) =>
+          dItem.fieldName ==
+          (item.fieldName || (item.controlType == 'TABLE' && item.tableName))
+      )
+
+      if (defaultItem) {
+        if (item.controlType == 'TABLE') {
+          subDataList.value[item.tableName] = deserializeDefaultValue(
+            defaultItem.defaultValue
+          )
+        } else {
+          form.value[item.fieldName] = deserializeDefaultValue(
+            defaultItem.defaultValue
+          )
+        }
+      }
+    })
+  }
+}
+
 const initEmbedForm = async (formId: string) => {
   lowCodeStore.setEmbedFormDetail(props.planExecute)
   await userSelectList()
   await getDetail(formId)
+
+  setDefaultFormData()
 }
 // 辅助功能
 const { handleDownloadTemplate } = useDialogHelpers()
@@ -376,14 +428,13 @@ watch(
 
 // 监听formId变化
 watch(
-  () => props.planExecute,
-  (newVal) => {
-    if (newVal && props.planExecute?.targetFormId) {
+  [() => props.planExecute?.targetFormId, () => _visible.value],
+  () => {
+    if (_visible.value && props.planExecute?.targetFormId) {
       initEmbedForm(props.planExecute.targetFormId)
     }
   },
   {
-    deep: true,
     immediate: true,
   }
 )
@@ -448,6 +499,15 @@ const handleDelete = () => {
 const handleSubmit = async () => {
   if (!formRef.value) return
 
+  // 预填写表单不走流程审批 且 不走表单验证
+  if (props.expectedToBeFilledIn) {
+    emit('submitExpectedToBeFilledIn', {
+      formData: form.value,
+      subTableData: subTableData.value,
+    })
+    return
+  }
+
   // 验证子表单
   const subTableValid = await Promise.all(
     subTableRefs.value.map((item: any) => {
@@ -461,13 +521,8 @@ const handleSubmit = async () => {
 
   try {
     // 验证表单
-    formRef.value?.validate(async (valid: any) => {
+    formRef.value?.validate(async (valid: any, fields: any) => {
       if (valid) {
-        // 预填写表单不走流程审批
-        if (props.expectedToBeFilledIn) {
-          return
-        }
-
         // 不走流程审批
         if (!lowCodeStore.processDetail || isonlyStart.value) {
           const success = await submitConfirm()
@@ -567,6 +622,12 @@ onBeforeUnmount(() => {
   }
   .left-container {
     display: none !important;
+  }
+}
+
+:deep(.vxe-cell--col-resizable) {
+  &::before {
+    background-color: var(--fill-dark);
   }
 }
 

@@ -10,12 +10,20 @@
       customClass="classify-dialog"
     >
       <div class="mt-[12px] h-[60vh]" ref="container">
+        <div class="mb-[12px]">
+          <Input
+            v-model="search"
+            placeholder="输入表单名称"
+            :prefix-icon="Search"
+          />
+        </div>
+
         <vxe-table
           ref="tableRef"
           border="none"
-          :data="tableData"
-          :height="height - 20"
-          :scroll-y="{ enabled: true, gt: 100 }"
+          :data="tableDataList"
+          :height="height - 36"
+          :scroll-y="{ enabled: true, gt: 10 }"
           :row-config="{ isHover: true }"
         >
           <vxe-column type="checkbox" width="60" />
@@ -27,6 +35,7 @@
               <Button
                 type="primary"
                 size="small"
+                link
                 @click="handleSelect(row)"
                 v-if="
                   !checkedNodeId.includes(row.id) &&
@@ -38,6 +47,7 @@
               <Button
                 type="success"
                 size="small"
+                link
                 @click="handleUnselect(row)"
                 v-else
               >
@@ -62,16 +72,9 @@ import { useAppStore } from '@quality/store'
 import { useProcessPlanningStore } from '@quality/store/modules/ProcessPlanning'
 import eventbus from '@quality/utils/eventbus'
 import { useElementSize } from '@vueuse/core'
+import PinyinMatch from 'pinyin-match'
 
-import {
-  computed,
-  defineEmits,
-  nextTick,
-  onBeforeUnmount,
-  onMounted,
-  ref,
-  watch,
-} from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import { ElMessage } from 'element-plus'
 
@@ -93,6 +96,16 @@ const props = withDefaults(
 )
 
 const appStore = useAppStore()
+
+const search = ref('')
+const tableDataList = computed(() => {
+  return tableData.value.filter((item: any) => {
+    if (!search.value) {
+      return item
+    }
+    return PinyinMatch.match(item.formName, search.value)
+  })
+})
 
 const tableData = ref([])
 const loading = ref(false)
@@ -159,6 +172,7 @@ watch(_visible, (newVal) => {
   } else {
     checkedNodeId.value = []
     selectNodeIds.value = []
+    search.value = ''
   }
 })
 
