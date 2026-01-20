@@ -369,6 +369,10 @@ const setCurrentSatelliteId = (data: Satellite, type?: 'default') => {
     { label: currentConstellation.value.constellation },
     { label: data.cnName },
   ]
+  localStorage.setItem(
+    'constellation-satellite',
+    JSON.stringify(currentConstellation.value)
+  )
   Emits('changeSatellite', currentConstellation.value.satellite)
 }
 

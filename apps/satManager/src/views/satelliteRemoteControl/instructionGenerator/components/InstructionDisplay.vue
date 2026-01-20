@@ -3,7 +3,7 @@
     <Input
       type="textarea"
       :model-value="templateInstruction"
-      :autosize="{ minRows: 25, maxRows: 32 }"
+      :autosize="{ minRows: 22, maxRows: 32 }"
       readonly
       class="mb-[15px] flex-1"
     />

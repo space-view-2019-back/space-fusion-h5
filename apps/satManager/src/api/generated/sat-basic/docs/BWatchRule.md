@@ -24,6 +24,7 @@ Name | Type | Description | Notes
 **anomalyResult** | **string** |  | [optional] [default to undefined]
 **anomalyResultTime** | **string** |  | [optional] [default to undefined]
 **unitId** | **string** |  | [optional] [default to undefined]
+**taskId** | **string** |  | [optional] [default to undefined]
 **handleFlag** | **number** |  | [optional] [default to undefined]
 **applyStatus** | **string** |  | [optional] [default to undefined]
 **verifyList** | [**Array&lt;InstructionApplyInfoDTO&gt;**](InstructionApplyInfoDTO.md) |  | [optional] [default to undefined]
@@ -59,6 +60,7 @@ const instance: BWatchRule = {
     anomalyResult,
     anomalyResultTime,
     unitId,
+    taskId,
     handleFlag,
     applyStatus,
     verifyList,

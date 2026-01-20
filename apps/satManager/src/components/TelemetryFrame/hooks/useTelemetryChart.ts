@@ -1,6 +1,7 @@
 import * as echarts from 'echarts'
 import { useAppStore, useThemeStore } from '@common/store'
 import { useElementSize } from '@vueuse/core'
+import { debounce } from 'lodash-es'
 
 import { markRaw, nextTick, onBeforeUnmount, ref, type Ref, watch } from 'vue'
 
@@ -71,6 +72,13 @@ export const useTelemetryChart = (
     { immediate: true }
   )
 
+  // 数据缓存，避免重复处理
+  let cachedRightList: number[] | null = null
+  let cachedEmptyList: number[] | null = null
+  let cachedTagsData: any[] | null = null
+  let cachedDataRef: any = null
+  let prevTotalPoints = 0
+
   let MAX_RETRIES = 0
 
   const setDataHeight = () => {
@@ -114,6 +122,13 @@ export const useTelemetryChart = (
       chart.value.dispose()
     }
 
+    // 清除缓存，初始化时重新计算
+    cachedRightList = null
+    cachedEmptyList = null
+    cachedTagsData = null
+    cachedDataRef = null
+    prevTotalPoints = 0
+
     if (!props.data?.chartData) {
       return setTimeout(() => {
         MAX_RETRIES += 1
@@ -138,6 +153,7 @@ export const useTelemetryChart = (
 
     const maxHeight = height - height * 0.2 - height * 0.3 - height * 0.1
     let options = {
+      animation: false, // 关闭动画以提升大数据渲染性能
       legend: {
         top: '3%',
         right: '100',
@@ -218,6 +234,9 @@ export const useTelemetryChart = (
           barMinWidth: barWidth,
           barMaxWidth: barWidth,
           barCategoryGap: '0',
+          large: true,
+          progressive: 2000, // 每批渲染2000个数据点
+          progressiveThreshold: 5000, // 超过5000个点时启用渐进式渲染
           itemStyle: {
             borderRadius: borderRadius,
             borderColor: 'transparent',
@@ -267,6 +286,9 @@ export const useTelemetryChart = (
           name: '异常帧',
           type: 'bar',
           stack: 'total',
+          large: true,
+          progressive: 2000, // 每批渲染2000个数据点
+          progressiveThreshold: 5000, // 超过5000个点时启用渐进式渲染
           itemStyle: {
             borderRadius: borderRadius,
             borderColor: 'transparent',
@@ -320,39 +342,21 @@ export const useTelemetryChart = (
     chart.value.setOption(options, true)
   }
 
-  const updateChart = async () => {
-    if (!props.data?.chartData) return
-
-    const options = chart.value?.getOption()
-    if (!options) {
-      initChart()
-      return
+  // 处理 tags 数据的辅助函数（带缓存）
+  const processTagsData = (tags: any[], currentDataRef: any) => {
+    if (!tags || tags.length === 0) return []
+    
+    // 如果 tags 数据未变化，返回缓存结果
+    if (cachedTagsData && currentDataRef && cachedDataRef?.tags === currentDataRef.tags) {
+      return cachedTagsData
     }
 
-    const totalPoints = props.data.chartData.timeList.length
-    const visiblePoints = targetPoints.value
-
-    // 更新数据
-    options.xAxis[0].data = props.data.chartData.timeList
-    options.series[0].data = props.data.chartData.rightList.map((i: any) =>
-      i ? barWidth : 0
-    )
-    options.series[1].data = props.data.chartData.emptyList.map((i: any) =>
-      i ? barWidth : 0
-    )
-    if (!options.series[0].markPoint) {
-      options.series[0].markPoint = {
-        symbolSize: 1,
-        data: [],
-      }
-    }
-
-    options.series[0].markPoint.data = (props.data.chartData.tags || [])
+    const result = tags
       .map((i: any) => {
         return i.types
           .map((v: any, index: number) => {
             if (!TagsTypeMap[v as unknown as keyof typeof TagsTypeMap]) {
-              return
+              return null
             }
             return {
               coord: [i.idx, (3 - index) * 20 + 10],
@@ -369,9 +373,63 @@ export const useTelemetryChart = (
               },
             }
           })
-          .filter((i: any) => i)
+          .filter((i: any) => i !== null)
       })
       .flat()
+
+    // 缓存结果
+    cachedTagsData = result
+    return result
+  }
+
+  const updateChart = async () => {
+    if (!props.data?.chartData) return
+
+    const chartData = props.data.chartData
+    
+    // 检查数据是否真正变化
+    if (cachedDataRef === chartData) {
+      return // 数据未变化，跳过更新
+    }
+
+    const options = chart.value?.getOption()
+    if (!options) {
+      initChart()
+      return
+    }
+
+    const totalPoints = chartData.timeList.length
+    const visiblePoints = targetPoints.value
+
+    // 判断是否需要全量更新（数据长度变化或首次加载）
+    const needFullUpdate = totalPoints !== prevTotalPoints || !cachedDataRef
+
+    // 缓存数据处理结果，避免重复 map 操作
+    if (!cachedRightList || cachedDataRef?.rightList !== chartData.rightList) {
+      cachedRightList = chartData.rightList.map((i: any) =>
+        i ? barWidth : 0
+      )
+    }
+    if (!cachedEmptyList || cachedDataRef?.emptyList !== chartData.emptyList) {
+      cachedEmptyList = chartData.emptyList.map((i: any) =>
+        i ? barWidth : 0
+      )
+    }
+
+    // 更新数据（使用缓存结果）
+    options.xAxis[0].data = chartData.timeList
+    options.series[0].data = cachedRightList
+    options.series[1].data = cachedEmptyList
+    
+    if (!options.series[0].markPoint) {
+      options.series[0].markPoint = {
+        symbolSize: 1,
+        data: [],
+      }
+    }
+
+    // 处理 tags 数据（带缓存）
+    options.series[0].markPoint.data = processTagsData(chartData.tags || [], chartData)
 
     // 计算新的缩放范围
     const newStart = getZoomStart(totalPoints)
@@ -386,7 +444,12 @@ export const useTelemetryChart = (
       options.xAxis[0].max = undefined
     }
 
-    chart.value.setOption(options, true)
+    // 根据数据变化情况决定是否全量更新
+    chart.value.setOption(options, needFullUpdate)
+
+    // 更新缓存引用
+    cachedDataRef = chartData
+    prevTotalPoints = totalPoints
   }
 
   // 下载图片
@@ -421,12 +484,26 @@ export const useTelemetryChart = (
     }, 100)
   }
 
+  // 防抖处理 updateChart
+  const debouncedUpdateChart = debounce(updateChart, 150)
+
+  // 优化 watch 监听，改为监听具体属性而非深度监听
   watch(
-    () => props.data,
-    () => {
-      updateChart()
+    () => props.data?.chartData,
+    (newChartData, oldChartData) => {
+      // 检查数据是否真正变化（引用或长度变化）
+      if (
+        newChartData &&
+        (newChartData !== oldChartData ||
+          newChartData.timeList?.length !== oldChartData?.timeList?.length ||
+          newChartData.rightList !== oldChartData?.rightList ||
+          newChartData.emptyList !== oldChartData?.emptyList ||
+          newChartData.tags !== oldChartData?.tags)
+      ) {
+        debouncedUpdateChart()
+      }
     },
-    { deep: true, immediate: true }
+    { immediate: true }
   )
 
   watch(
@@ -437,6 +514,8 @@ export const useTelemetryChart = (
   )
 
   onBeforeUnmount(() => {
+    // 取消防抖
+    debouncedUpdateChart.cancel()
     if (chart.value) {
       chart.value.dispose()
     }

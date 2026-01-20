@@ -3,6 +3,7 @@ export * from './aes-param-parse-config';
 export * from './aes-parse-config';
 export * from './anomaly-result';
 export * from './auth-range-vo';
+export * from './auth-sort-change-dto';
 export * from './bblock-category';
 export * from './bconstellation';
 export * from './bcurve';

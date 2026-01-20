@@ -13,7 +13,9 @@ export const useTelemetryStatus = (props: any, appStore: any) => {
       return 0
     }
 
-    let systemTime = new Date().toISOString()
+    // 获取当前秒值
+    let systemTime = Math.floor(Date.now() / 1000)
+
     if (appStore.systemTime) {
       systemTime = appStore.systemTime
     }

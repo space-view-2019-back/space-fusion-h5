@@ -95,10 +95,12 @@
             isHover: true,
             useKey: true,
             keyField: 'v',
+            drag: true,
           }"
           :row-class-name="scrollClass"
+          @row-dragend="rowDragendEvent"
         >
-          <vxe-column type="seq" width="70" min-width="50" />
+          <vxe-column type="seq" width="70" min-width="80" :drag-sort="RTTStore.packType == 'user'" />
           <vxe-column field="paraCode" title="参数代号" min-width="70">
             <template #default="{ row }">
               <div
@@ -189,7 +191,6 @@
                 </span>
                 <span
                   class="icon ml-[12px]"
-                  :class="{ active: row.id == '1788051403579875332' }"
                   @click="addCollect(row)"
                   v-auth="['添加收藏', route, app.satellite?.id]"
                   v-if="RTTStore.packType != 'user'"
@@ -204,7 +205,7 @@
                 <span
                   v-else
                   class="icon ml-[12px]"
-                  :class="{ active: row.id == '1788051403579875332' }"
+                  :class="{ active: RTTStore.authParamMap[row.v] }"
                   @click="removeCollectConfirmation($event, row)"
                   v-auth="['添加收藏', route, app.satellite?.id]"
                 >
@@ -265,6 +266,7 @@ import {
 
 import { useRoute } from 'vue-router'
 
+
 import { SvgIcon } from '@monorepo/svgIcon'
 import { ConfirmDialog, Tag } from '@monorepo/ui'
 import { WebSocket } from '@monorepo/ui'
@@ -275,6 +277,9 @@ import {
   queryAuthedParamInfo,
   watchRuleSatelliteParamApi,
 } from '@/api/sat-telemetry/TelemetryFrameModel'
+
+import { authRangeApi } from '@satManager/utils/generatedRequest'
+
 import { useAppStore, useRealTimeTelemetryStore } from '@/store'
 import { SatelliteParam } from '@/views/telemetry/realTimeTelemetry/hooks/index'
 
@@ -592,6 +597,20 @@ const getParamConfig = async () => {
   RTTStore.setRuleParams(res.info)
 }
 
+const rowDragendEvent = () => {
+  nextTick(() => {
+    console.log(tableData.value, 'tableData.value')
+    const data =  Table.value?.getTableData()
+    if (data?.tableData) {
+      authRangeApi.authRangeControllerSortChange({
+        satelliteId: app.satellite?.id || '',
+        id: RTTStore.currentTab,
+        refIds: data.tableData.map((item: any) => item.v),
+      })
+    }
+  })
+}
+
 watch([() => app.satellite?.id], () => {
   getParamConfig()
 })
@@ -620,7 +639,7 @@ onMounted(() => {
 
     .active {
       use {
-        fill: var(--primary-color) !important;
+        fill: var(--warning-color) !important;
       }
     }
   }

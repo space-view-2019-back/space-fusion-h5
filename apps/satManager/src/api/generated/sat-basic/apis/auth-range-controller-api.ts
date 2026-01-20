@@ -22,6 +22,8 @@ import { DUMMY_BASE_URL, assertParamExists, setApiKeyToObject, setBasicAuthToObj
 // @ts-ignore
 import { BASE_PATH, COLLECTION_FORMATS, type RequestArgs, BaseAPI, RequiredError, operationServerMap } from '../base';
 // @ts-ignore
+import type { AuthSortChangeDto } from '../models';
+// @ts-ignore
 import type { CancelAuthRangeDto } from '../models';
 // @ts-ignore
 import type { CommonResponseListAuthRangeVo } from '../models';
@@ -213,6 +215,41 @@ export const AuthRangeControllerApiAxiosParamCreator = function (configuration?:
                 options: localVarRequestOptions,
             };
         },
+        /**
+         * 
+         * @param {AuthSortChangeDto} authSortChangeDto 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        authRangeControllerSortChange: async (authSortChangeDto: AuthSortChangeDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'authSortChangeDto' is not null or undefined
+            assertParamExists('authRangeControllerSortChange', 'authSortChangeDto', authSortChangeDto)
+            const localVarPath = `/authRange/sortChange`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(authSortChangeDto, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
     }
 };
 
@@ -282,6 +319,18 @@ export const AuthRangeControllerApiFp = function(configuration?: Configuration) 
             const localVarOperationServerBasePath = operationServerMap['AuthRangeControllerApi.authRangeControllerSave']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
+        /**
+         * 
+         * @param {AuthSortChangeDto} authSortChangeDto 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async authRangeControllerSortChange(authSortChangeDto: AuthSortChangeDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseListVueSelectVO>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.authRangeControllerSortChange(authSortChangeDto, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AuthRangeControllerApi.authRangeControllerSortChange']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
     }
 };
 
@@ -336,6 +385,15 @@ export const AuthRangeControllerApiFactory = function (configuration?: Configura
         authRangeControllerSave(saveAuthRangeDto: SaveAuthRangeDto, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListVueSelectVO> {
             return localVarFp.authRangeControllerSave(saveAuthRangeDto, options).then((request) => request(axios, basePath));
         },
+        /**
+         * 
+         * @param {AuthSortChangeDto} authSortChangeDto 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        authRangeControllerSortChange(authSortChangeDto: AuthSortChangeDto, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListVueSelectVO> {
+            return localVarFp.authRangeControllerSortChange(authSortChangeDto, options).then((request) => request(axios, basePath));
+        },
     };
 };
 
@@ -382,6 +440,14 @@ export interface AuthRangeControllerApiInterface {
      * @throws {RequiredError}
      */
     authRangeControllerSave(saveAuthRangeDto: SaveAuthRangeDto, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListVueSelectVO>;
+
+    /**
+     * 
+     * @param {AuthSortChangeDto} authSortChangeDto 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    authRangeControllerSortChange(authSortChangeDto: AuthSortChangeDto, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListVueSelectVO>;
 
 }
 
@@ -437,6 +503,16 @@ export class AuthRangeControllerApi extends BaseAPI implements AuthRangeControll
      */
     public authRangeControllerSave(saveAuthRangeDto: SaveAuthRangeDto, options?: RawAxiosRequestConfig) {
         return AuthRangeControllerApiFp(this.configuration).authRangeControllerSave(saveAuthRangeDto, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @param {AuthSortChangeDto} authSortChangeDto 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public authRangeControllerSortChange(authSortChangeDto: AuthSortChangeDto, options?: RawAxiosRequestConfig) {
+        return AuthRangeControllerApiFp(this.configuration).authRangeControllerSortChange(authSortChangeDto, options).then((request) => request(this.axios, this.basePath));
     }
 }
 

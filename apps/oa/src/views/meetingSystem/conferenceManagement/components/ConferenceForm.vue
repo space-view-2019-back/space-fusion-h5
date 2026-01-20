@@ -98,6 +98,7 @@
 
     <!-- 群组选择 -->
     <CustomFormItem
+      v-if="type != 'update'"
       v-model="groupId"
       form-type="select"
       label="群组选择"
@@ -719,8 +720,6 @@ import { computed, onBeforeUnmount, ref, shallowRef, toRaw, watch } from 'vue'
 
 import { CascaderValue, ElMessage, ElNotification } from 'element-plus'
 
-import { useMyGroup } from '../hooks/myGroup'
-
 import {
   Button,
   Cascader,
@@ -740,6 +739,7 @@ import { findCascadePaths } from '@monorepo/utils'
 
 import { NodeType, WarnWaysMap } from '../enum/index'
 import { getStatusTagType } from '../hooks'
+import { useMyGroup } from '../hooks/myGroup'
 import ReceptionForm from './ReceptionForm.vue'
 import UniteForm from './UniteForm.vue'
 
@@ -1180,7 +1180,9 @@ watch(
 
 const groupId = ref()
 const handleChangeMeetingJoinUserIdsList = (val: any) => {
-  const options = myGroupOptions.value.find((item) => item.value == val)?.options
+  const options = myGroupOptions.value.find(
+    (item) => item.value == val
+  )?.options
   if (options) {
     props.form.meetingJoinUserIdsList = options
   }

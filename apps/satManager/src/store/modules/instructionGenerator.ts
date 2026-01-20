@@ -10,7 +10,7 @@ export const useInstructionGeneratorStore = defineStore(
   'instructionGenerator',
   () => {
     const appStore = useAppStore()
-    
+
     // 用户相关状态
     const userSelect = shallowRef<any>([])
     const setUserSelect = (data: any) => {
@@ -54,7 +54,7 @@ export const useInstructionGeneratorStore = defineStore(
         }
       })
     }
-    
+
     // 指令生成器相关状态
     const condition = reactive({
       templateId: '' as string | number | null,
@@ -64,7 +64,7 @@ export const useInstructionGeneratorStore = defineStore(
       endTime: '',
       applicationId: null,
     })
-    
+
     const instructionTemplates = ref<any[]>([])
     const templateDetail = ref<any>(null)
     const isCheck = ref(false)
@@ -72,25 +72,38 @@ export const useInstructionGeneratorStore = defineStore(
     const templateInstruction = ref('') // The generated result
     const idMap = ref<Record<string, any>>({})
     const isReject = ref(true) // From old store, seems to track if it can be rejected/added // 是否可以拒绝/添加
-    
+
     // 计算属性
     const satellite = computed(() => appStore.satellite)
-    
+
     // 设置方法
     const setCondition = (newCondition: any) => {
       Object.assign(condition, newCondition)
     }
-    
+
+    // 重置条件
+    const resetCondition = () => {
+      condition.templateId = ''
+      condition.timeType = 1
+      condition.timeDuration = null
+      condition.startTime = ''
+      condition.endTime = ''
+      condition.applicationId = null
+    }
+
     const setInstructionTemplates = (templates: any[]) => {
       instructionTemplates.value = templates
     }
-    
+
     const setTemplateDetail = (detail: any) => {
-      console.log('Store setTemplateDetail called with:', detail)
       templateDetail.value = detail
-      console.log('Store templateDetail after set:', templateDetail.value)
     }
-    
+
+    const resetTemplateDetail = () => {
+      templateDetail.value = null
+    }
+
+
     const setIsCheck = (check: boolean) => {
       if (!check) {
         checkDataId.value = null
@@ -99,19 +112,23 @@ export const useInstructionGeneratorStore = defineStore(
       }
       isCheck.value = check
     }
-    
+
     const setCheckDataId = (dataId: string | null) => {
       checkDataId.value = dataId
     }
-    
+
     const setIsReject = (reject: boolean) => {
       isReject.value = reject
     }
-    
+
     const setTemplateInstruction = (instruction: string) => {
       templateInstruction.value = instruction
     }
-    
+
+    const resetTemplateInstruction = () => {
+      templateInstruction.value = ''
+    }
+
     const setIdMap = (map: Record<string, any>) => {
       idMap.value = map
     }
@@ -127,7 +144,7 @@ export const useInstructionGeneratorStore = defineStore(
       userNicknameMap,
       userMap,
       setUserNicknameMap,
-      
+
       // 指令生成器相关
       satellite,
       condition,
@@ -138,7 +155,7 @@ export const useInstructionGeneratorStore = defineStore(
       templateInstruction,
       idMap,
       isReject,
-      
+
       // 设置方法
       setCondition,
       setInstructionTemplates,
@@ -148,6 +165,9 @@ export const useInstructionGeneratorStore = defineStore(
       setIsReject,
       setTemplateInstruction,
       setIdMap,
+      resetCondition,
+      resetTemplateInstruction,
+      resetTemplateDetail,
     }
   }
 )

@@ -1,7 +1,7 @@
 import { useAppStore } from '@common/store'
 import { useInstructionGeneratorStore } from '@satManager/store/modules/instructionGenerator'
 
-import { nextTick, ref } from 'vue'
+import { nextTick, ref, watch } from 'vue'
 
 import InstructionTemplateModel from '@/api/sat-instruction/InstructionTemplateModel'
 import { instructionTemplateApi } from '@/utils/generatedRequest'
@@ -142,6 +142,11 @@ export function useInstructionGenerator() {
       console.error(error)
     }
   }
+
+
+  watch(() => appStore.satellite, () => {
+    instructionGeneratorStore.resetTemplateInstruction()
+  })
 
   return {
     state: instructionGeneratorStore,

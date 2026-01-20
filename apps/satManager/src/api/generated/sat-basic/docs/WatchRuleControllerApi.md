@@ -11,6 +11,7 @@ All URIs are relative to *http://10.67.206.150:32101/sat-basic*
 |[**watchRuleControllerChangeStatus**](#watchrulecontrollerchangestatus) | **POST** /watchRule/changeStatus | 变更规则状态|
 |[**watchRuleControllerGenerateAnomalyResult**](#watchrulecontrollergenerateanomalyresult) | **POST** /watchRule/generateAnomalyResult | 异常结果规则生成|
 |[**watchRuleControllerOperateRule**](#watchrulecontrolleroperaterule) | **POST** /watchRule/operateRule | 操作（审批/校验）规则|
+|[**watchRuleControllerParamClassify**](#watchrulecontrollerparamclassify) | **POST** /watchRule/paramClassify | 参数分类|
 |[**watchRuleControllerQueryApplyLog**](#watchrulecontrollerqueryapplylog) | **POST** /watchRule/queryApplyLog | 查询规则申请日志|
 |[**watchRuleControllerQueryList**](#watchrulecontrollerquerylist) | **POST** /watchRule/queryList | 查询判读规则列表|
 |[**watchRuleControllerQuerySatelliteParam**](#watchrulecontrollerquerysatelliteparam) | **POST** /watchRule/querySatelliteParam | 根据卫星ID获取配置的遥测参数集合|
@@ -369,6 +370,58 @@ const { status, data } = await apiInstance.watchRuleControllerOperateRule(
 ### Return type
 
 **CommonResponseObject**
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: */*
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+|**200** | OK |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **watchRuleControllerParamClassify**
+> CommonResponseString watchRuleControllerParamClassify(querySatelliteDTO)
+
+根据参数名称进行参数分类
+
+### Example
+
+```typescript
+import {
+    WatchRuleControllerApi,
+    Configuration,
+    QuerySatelliteDTO
+} from './api';
+
+const configuration = new Configuration();
+const apiInstance = new WatchRuleControllerApi(configuration);
+
+let querySatelliteDTO: QuerySatelliteDTO; //
+
+const { status, data } = await apiInstance.watchRuleControllerParamClassify(
+    querySatelliteDTO
+);
+```
+
+### Parameters
+
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **querySatelliteDTO** | **QuerySatelliteDTO**|  | |
+
+
+### Return type
+
+**CommonResponseString**
 
 ### Authorization
 

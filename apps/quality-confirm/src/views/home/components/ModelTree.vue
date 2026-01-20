@@ -60,7 +60,6 @@
 import { Files, Search } from '@element-plus/icons-vue'
 import Bus from '@quality/utils/eventbus'
 
-
 import { computed, nextTick, ref, watch } from 'vue'
 
 interface Props {

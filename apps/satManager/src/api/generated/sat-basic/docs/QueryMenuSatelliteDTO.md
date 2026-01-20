@@ -7,6 +7,7 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **menuId** | **string** |  | [default to undefined]
 **type** | **number** |  | [optional] [default to undefined]
+**manage** | **boolean** |  | [optional] [default to undefined]
 
 ## Example
 
@@ -16,6 +17,7 @@ import { QueryMenuSatelliteDTO } from './api';
 const instance: QueryMenuSatelliteDTO = {
     menuId,
     type,
+    manage,
 };
 ```
 

@@ -33,6 +33,7 @@ docs/AesParseConfig.md
 docs/AnomalyResult.md
 docs/AuthRangeControllerApi.md
 docs/AuthRangeVo.md
+docs/AuthSortChangeDto.md
 docs/BBlockCategory.md
 docs/BConstellation.md
 docs/BCurve.md
@@ -284,6 +285,7 @@ models/aes-parse-config.ts
 models/alnesframe-parse-config.ts
 models/anomaly-result.ts
 models/auth-range-vo.ts
+models/auth-sort-change-dto.ts
 models/batch-check-conflict-plan-bo.ts
 models/batch-data-transmission-task-edit-vo.ts
 models/batch-remove-dto.ts
