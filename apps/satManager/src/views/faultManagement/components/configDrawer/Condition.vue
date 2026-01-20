@@ -58,7 +58,7 @@
             :placeholder="item.placeholder"
             v-if="item.component === 'select'"
             @change="changeValue($event, index)"
-            v-model="formCondition.values[index]"
+            v-model="formCondition.values[i]"
             :disabled="readonly"
             multiple
             clearable
@@ -177,6 +177,22 @@ const getRule = (component: any) => {
           trigger: ['blur', 'change'],
         },
       ]
+    case 'select':
+      return [
+        {
+          required: true,
+          message: '请选择值',
+          trigger: ['blur', 'change'],
+        },
+      ]
+    case 'switch':
+      return [
+        {
+          required: true,
+          message: '请选择值',
+          trigger: ['blur', 'change'],
+        },
+      ]
     default:
       return [{ required: true, message: '不能为空' }]
   }
@@ -207,6 +223,7 @@ const getPackageNameByParamCode = (paramId: any) => {
     })
     if (findParam) {
       /* 回显级联 */
+      props.data.form.paramCode = findParam.l.split('_')[0]
       formCondition.value.paramValue.push(findParam.k, paramId)
       /* 如果values是可选值，回显procDescOptions */
       if (findParam.optionsStr?.includes('-')) {

@@ -170,11 +170,12 @@ async function operateRuleAction(success: boolean) {
   const flowMainData = FMStore.flowMainData
   // @ts-ignore
   const versionIdList = Object.values(flowMainData)[0].versionId
-  const { status } = await operateRule(
-    [versionIdList],
+  const { status } = await operateRule({
+    satelliteId: satelliteId.value,
+    versionIdList: [versionIdList],
     success,
-    description.value
-  )
+    description: description.value,
+  })
   loadings.value[loadingKey] = false
   if (status) {
     ElMessage.success('操作成功')

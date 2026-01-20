@@ -54,10 +54,10 @@
           <template #default="{ row }">
             <div class="abstract">
               <div class="abstract-item">
-                规则参数：{{ getTitleInfo(row.titleInfo, 'paramInfo') }}
+                规则参数：{{ getTitleInfo('paramInfo', row.titleInfo) }}
               </div>
               <div class="abstract-item">
-                参数代号：{{ getTitleInfo(row.titleInfo, 'unitInfo') }}
+                参数代号：{{ getTitleInfo('unitInfo', row.titleInfo) }}
               </div>
             </div>
           </template>
@@ -100,12 +100,19 @@
                 popper-class="def-el-popover"
               >
                 <template #reference>
-                  <Tag class="mx-1" effect="plain">
+                  <Tag
+                    class="mx-1"
+                    effect="plain"
+                    :type="getApplyStatusType(item.status)"
+                  >
                     {{ userStore.idNicknameMap[item.userId] }}
                   </Tag>
                 </template>
                 <div>
                   <div class="mb-1">校对时间：{{ item.applyTime }}</div>
+                  <div class="mb-1">
+                    校对状态：{{ getApplyStatus(item.status) }}
+                  </div>
                   <div>校对描述：{{ item.desc }}</div>
                 </div>
               </Popover>
@@ -124,12 +131,19 @@
                 popper-class="def-el-popover"
               >
                 <template #reference>
-                  <Tag class="mx-1" effect="plain">
+                  <Tag
+                    class="mx-1"
+                    effect="plain"
+                    :type="getApplyStatusType(item.status)"
+                  >
                     {{ userStore.idNicknameMap[item.userId] }}
                   </Tag>
                 </template>
                 <div>
                   <div class="mb-1">校对时间：{{ item.applyTime }}</div>
+                  <div class="mb-1">
+                    校对状态：{{ getApplyStatus(item.status) }}
+                  </div>
                   <div>校对描述：{{ item.desc }}</div>
                 </div>
               </Popover>
@@ -138,6 +152,23 @@
         </vxe-column>
         <vxe-column field="createTime" title="发起时间" width="160" sortable />
         <vxe-column field="updateTime" title="更新时间" width="160" sortable />
+        <vxe-column title="操作" width="160" v-if="radioValue == '3'">
+          <template #default="{ row }">
+            <span @click.stop>
+              <el-popconfirm title="是否确认撤销" @confirm="cancelApply(row)">
+                <template #reference>
+                  <el-button
+                    type="primary"
+                    size="small"
+                    :disabled="![1, 3].includes(row.applyStatus)"
+                  >
+                    撤销规则申请
+                  </el-button>
+                </template>
+              </el-popconfirm>
+            </span>
+          </template>
+        </vxe-column>
       </vxe-table>
     </div>
     <div
@@ -167,9 +198,9 @@ import {
   getApplyCenter,
 } from '@common/api/sat-basic/WatchRuleModel'
 import { Search } from '@element-plus/icons-vue'
+import type { VxeTableInstance } from 'vxe-table'
 
-import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
-import { watch } from 'vue'
+import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import { ElMessage } from 'element-plus'
 
@@ -182,8 +213,16 @@ import {
   Tag,
 } from '@monorepo/ui'
 
+import type { BWatchApplyCache } from '@/api/generated/sat-basic/models/bwatch-apply-cache'
 import { useAppStore, useFaultManagementStore, useUserStore } from '@/store'
 import eventbus from '@/utils/eventbus'
+import { watchRuleApi } from '@/utils/generatedRequest'
+
+interface RuleItem extends BWatchApplyCache {
+  queryType?: string
+  loading?: boolean
+  formulaResult?: boolean
+}
 
 const userStore = useUserStore()
 const appStore = useAppStore()
@@ -191,7 +230,7 @@ const FMStore = useFaultManagementStore()
 
 const radioValue = ref('1')
 
-const tableRef = ref<any>()
+const tableRef = ref<VxeTableInstance>()
 const tableLoading = ref(false)
 const page = ref({
   currentPage: 1,
@@ -208,7 +247,7 @@ const pageChange = async (val: number) => {
 
 onMounted(() => {
   queryRuleList()
-  eventbus.$on('updateRuleList', queryRuleList)
+  eventbus.$on('updateRuleList', queryRuleList as any)
 })
 
 onBeforeUnmount(() => {
@@ -224,7 +263,7 @@ watch(
   }
 )
 
-const timer = ref<any>()
+const timer = ref<ReturnType<typeof setTimeout>>()
 watch(
   () => search.value,
   () => {
@@ -235,7 +274,7 @@ watch(
   }
 )
 
-const tableData = ref<any[]>([])
+const tableData = ref<RuleItem[]>([])
 const queryRuleList = async () => {
   tableData.value = []
   tableLoading.value = true
@@ -253,7 +292,7 @@ const queryRuleList = async () => {
   tableLoading.value = false
 }
 
-const processTableData = (records: any[]) => {
+const processTableData = (records: RuleItem[]) => {
   records.forEach((e) => {
     e.queryType = radioValue.value
   })
@@ -264,13 +303,15 @@ const processTableData = (records: any[]) => {
  * 表格筛选（前端）
  */
 const filterTable = (filterText: string) => {
-  let _tableData: any[] = []
+  let _tableData: RuleItem[] = []
   if (filterText === '') {
     _tableData = tableData.value
   } else {
     try {
       _tableData = tableData.value.filter((e) => {
-        const { ruleTitle, paramInfo, unitInfo } = JSON.parse(e.titleInfo)
+        const { ruleTitle, paramInfo, unitInfo } = JSON.parse(
+          e.titleInfo || '{}'
+        )
         const ruleTitleUpperCase = ruleTitle?.toUpperCase()
         const paramInfoUpperCase = paramInfo?.toUpperCase()
         const unitInfoUpperCase = unitInfo?.toUpperCase()
@@ -286,7 +327,7 @@ const filterTable = (filterText: string) => {
     }
   }
   nextTick(() => {
-    tableRef.value.reloadData(_tableData)
+    tableRef.value?.reloadData(_tableData)
   })
 }
 
@@ -295,8 +336,11 @@ const pageSizeChange = async (val: number) => {
   await queryRuleList()
 }
 
-const getStatusType = (applyStatus: number): any => {
-  switch (applyStatus) {
+const getStatusType = (applyStatus?: number | string): any => {
+  if (applyStatus === undefined) return 'info'
+  const status =
+    typeof applyStatus === 'string' ? parseInt(applyStatus) : applyStatus
+  switch (status) {
     case 0:
       return 'warning'
     case 1:
@@ -311,8 +355,33 @@ const getStatusType = (applyStatus: number): any => {
       return 'success'
   }
 }
-const getApplyStatus = (applyStatus: number): any => {
-  switch (applyStatus) {
+
+const getApplyStatusType = (status?: number | string): any => {
+  if (status === undefined) return 'info'
+  const _status = typeof status === 'string' ? parseInt(status) : status
+  switch (_status) {
+    case 0:
+      return 'info'
+    case 1:
+      return 'info'
+    case 2:
+      return 'danger'
+    case 3:
+      return 'info'
+    case 4:
+      return 'danger'
+    case 5:
+      return 'success'
+    case 6:
+      return 'warning'
+  }
+}
+
+const getApplyStatus = (applyStatus?: number | string): any => {
+  if (applyStatus === undefined) return ''
+  const status =
+    typeof applyStatus === 'string' ? parseInt(applyStatus) : applyStatus
+  switch (status) {
     case 0:
       return '待提交'
     case 1:
@@ -325,11 +394,15 @@ const getApplyStatus = (applyStatus: number): any => {
       return '审核失败'
     case 5:
       return '审核通过'
+    case 6:
+      return '取消'
   }
 }
 
-const getDataType = (dataType: number) => {
-  switch (dataType) {
+const getDataType = (dataType?: number | string) => {
+  if (dataType === undefined) return ''
+  const _dataType = typeof dataType === 'string' ? parseInt(dataType) : dataType
+  switch (_dataType) {
     case 1:
       return '指令'
     case 2:
@@ -339,8 +412,10 @@ const getDataType = (dataType: number) => {
   }
 }
 
-const getOperationType = (operateType: number) => {
-  switch (operateType) {
+const getOperationType = (operateType: number | string) => {
+  const type =
+    typeof operateType === 'string' ? parseInt(operateType) : operateType
+  switch (type) {
     case 1:
       return '添加'
     case 2:
@@ -362,14 +437,35 @@ const getOperationType = (operateType: number) => {
   }
 }
 
-const getRuleTitle = (titleInfo: string) => {
-  if (titleInfo) {
-    const { ruleTitle } = JSON.parse(titleInfo)
-    return ruleTitle
+const cancelApply = async (row: RuleItem) => {
+  if (
+    row.applyStatus === undefined ||
+    ![1, 3].includes(parseInt(row.applyStatus as string))
+  ) {
+    ElMessage.error('当前状态不能撤销')
+    return
+  }
+  const promise = await watchRuleApi.watchRuleControllerCancelApply(
+    row.versionId || ''
+  )
+  if (promise?.data?.status) {
+    ElMessage.success('撤销成功')
+    await queryRuleList()
   }
 }
 
-const getTitleInfo = (titleInfo: string, key: string) => {
+const getRuleTitle = (titleInfo?: string) => {
+  if (titleInfo) {
+    try {
+      const { ruleTitle } = JSON.parse(titleInfo)
+      return ruleTitle
+    } catch (e) {
+      return ''
+    }
+  }
+}
+
+const getTitleInfo = (key: string, titleInfo?: string) => {
   try {
     if (titleInfo) {
       const obj = JSON.parse(titleInfo)
@@ -395,15 +491,15 @@ const cellClick = (params: any) => {
   }, 200)
 }
 
-const editFlow = async (row: any) => {
+const editFlow = async (row: RuleItem) => {
   tableLoading.value = true
   try {
-    let detailInfoList = JSON.parse(row.detailInfo)
-    const watchMap: any = {}
+    let detailInfoList = JSON.parse(row.detailInfo || '[]')
+    const watchMap: Record<string, any> = {}
     detailInfoList.forEach((item: any) => {
       watchMap[item.type] = item
     })
-    let promiseList: any[] = []
+    let promiseList: Promise<any>[] = []
     detailInfoList.forEach((item: any) => {
       if (item.failHandleConfig) {
         item.failHandleConfig = JSON.parse(item.failHandleConfig)
@@ -424,8 +520,9 @@ const editFlow = async (row: any) => {
     let isAllValid = true
     try {
       isAllValid = promise.every((e, index) => {
-        // @ts-ignore
-        Object.values(watchMap)[index]['formulaInfo'] = e?.info
+        if (detailInfoList[index]) {
+          detailInfoList[index].formulaInfo = e?.info
+        }
         return e.status
       })
     } finally {
