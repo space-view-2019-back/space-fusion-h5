@@ -121,7 +121,7 @@ const FMStore = useFaultManagementStore()
 
 const data = ref<any>({})
 const formulaResult = ref<boolean>(true)
-const times = ref<number>(1)
+const times = ref<number>(3)
 const loading = ref<boolean>(false)
 const categoryOptions = ref<any[]>([])
 

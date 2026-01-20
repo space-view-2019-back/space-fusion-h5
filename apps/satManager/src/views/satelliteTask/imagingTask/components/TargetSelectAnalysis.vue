@@ -37,6 +37,7 @@
         first="目标选择"
         second="目标分析"
         @switch-step="switchStep"
+        v-auth="['目标分析', route]"
       />
       <div class="right-header">
         <div v-if="currentStep === 2" class="result-tip">
@@ -45,8 +46,18 @@
           <div class="green-square"></div>
           <div class="result-tip-text">完成设置任务</div>
         </div>
-        <el-button size="small" @click="saveResult">保存结果</el-button>
-        <el-button size="small" @click="showTaskPlanningDialog">
+        <el-button
+          size="small"
+          @click="saveResult"
+          v-auth="['保存结果', route]"
+        >
+          保存结果
+        </el-button>
+        <el-button
+          size="small"
+          @click="showTaskPlanningDialog"
+          v-auth="['插入数传', route]"
+        >
           插入数传
         </el-button>
       </div>
@@ -67,6 +78,8 @@ import dayjs from 'dayjs'
 import { cloneDeep } from 'lodash-es'
 
 import { computed, nextTick, ref } from 'vue'
+
+import { useRoute } from 'vue-router'
 
 import { ElMessage } from 'element-plus'
 
@@ -91,6 +104,7 @@ import TargetSelectTable from './TargetSelectTable.vue'
 import TaskPlanningDialog from './TaskPlanningDialog.vue'
 
 const appStore = useAppStore()
+const route = useRoute()
 const imagingPlanningStore = useImagingPlanningStore()
 
 const targetSelectRef = ref()

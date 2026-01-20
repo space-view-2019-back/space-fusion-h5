@@ -67,6 +67,7 @@ export const usePermissionStore = defineStore('permission', () => {
         name: menuItem.name,
         component: modules[`../../views/${menuItem.component}.vue`],
         meta: {
+          ...menuItem,
           id: menuItem.id,
           buttons: menuItem.buttons,
           icon: menuItem.icon,
@@ -116,6 +117,12 @@ export const usePermissionStore = defineStore('permission', () => {
             if (e.layoutType == 1 && e.resources.length > 0) {
               // Tab类型，只保留第一个子菜单，其他子菜单不加入到路由里面
               const firstChild = e.resources[0]
+              // @ts-ignore
+              firstChild['isTabRouter'] = true
+              e.resources.forEach((item: Resource) => {
+                // @ts-ignore
+                firstChild[item.path] = item
+              })
               firstChild.systemType = e.systemType
               allResources.push(firstChild)
             } else {

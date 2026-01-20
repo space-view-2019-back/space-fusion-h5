@@ -87,9 +87,6 @@ const getApiList = async () => {
   }
   const { status, info } = await ResourceAPI.getApiList(selectSystemId.value)
   if (status) {
-    info.sort((a, b) => {
-      return a.path.length - b.path.length
-    })
     pathDescMap.value = generateLeafNodeMap(info)
     apiList.value = info
   }

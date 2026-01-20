@@ -24,6 +24,7 @@ export interface BWatchApplyCache {
     'titleInfo'?: string;
     'detailInfo'?: string;
     'versionId'?: string;
+    'satelliteId'?: string;
     'operateType'?: BWatchApplyCacheOperateTypeEnum;
     'applyStatus'?: BWatchApplyCacheApplyStatusEnum;
     'commitUserId'?: string;

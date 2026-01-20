@@ -97,18 +97,9 @@ export function useTaskManage() {
           case 1: // 测控任务
             // 地面站信息
             getStationList('测控')
-            // res = await satelliteStationApi.telemetryPlanControllerListPaging({
-            //   telemetryPlan: {
-            //     satelliteId,
-            //   },
-            //   page: {
-            //     current: 1,
-            //     size: 100,
-            //   },
-            // })
 
             res = (await taskPlanApi.taskPlanControllerListPage({
-              satelliteId,
+              satelliteIds: [satelliteId || ''],
               startTime: timeRange[0],
               endTime: timeRange[1],
               page: {
@@ -124,6 +115,7 @@ export function useTaskManage() {
             res =
               await dataTransmissionTaskApi.dataTransmissionTaskControllerListPaging(
                 {
+                  satelliteId: appStore.satellite?.id || '',
                   dataTransmissionTask: {
                     satelliteId,
                     scheduledEndTime: timeRange[1],
@@ -138,8 +130,8 @@ export function useTaskManage() {
             break
           case 3: // 成像任务
             res = await imagingTaskApi.imagingTaskControllerListPaging({
+              satelliteId: appStore.satellite?.id || '',
               imagingTask: {
-                satelliteId,
                 scheduledEndTime: timeRange[1],
                 scheduledStartTime: timeRange[0],
               },

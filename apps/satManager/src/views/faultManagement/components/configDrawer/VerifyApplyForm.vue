@@ -1,6 +1,6 @@
 <template>
   <div>
-    <div class="verify-apply-left">
+    <div class="verify-apply-left" v-auth="['校对审批', route, satelliteId]">
       <div
         class="item transfer"
         v-if="queryType == '1'"
@@ -21,7 +21,11 @@
       </Popconfirm>
     </div>
 
-    <div class="verify-apply-right" v-if="queryType == '1'">
+    <div
+      class="verify-apply-right"
+      v-if="queryType == '1'"
+      v-auth="['校对审批', route, satelliteId, 'verifyApply']"
+    >
       <Input
         v-model="description"
         placeholder="请输入描述"
@@ -112,10 +116,12 @@ import {
   Popconfirm,
 } from '@monorepo/ui'
 
-import { useFaultManagementStore, useUserStore } from '@/store'
+import { useAppStore, useFaultManagementStore, useUserStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 
 const route = useRoute()
+const appStore = useAppStore()
+const satelliteId = computed(() => appStore.satellite?.id)
 // 假设使用自定义 UI 组件
 
 const props = withDefaults(

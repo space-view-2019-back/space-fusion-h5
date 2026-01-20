@@ -22,6 +22,8 @@ import { DUMMY_BASE_URL, assertParamExists, setApiKeyToObject, setBasicAuthToObj
 // @ts-ignore
 import { BASE_PATH, COLLECTION_FORMATS, type RequestArgs, BaseAPI, RequiredError, operationServerMap } from '../base';
 // @ts-ignore
+import type { BatchSaveImagingTaskEditVO } from '../models';
+// @ts-ignore
 import type { CommonResponseObject } from '../models';
 // @ts-ignore
 import type { ImagingTaskEditVO } from '../models';
@@ -104,13 +106,13 @@ export const ImagingTaskControllerApiAxiosParamCreator = function (configuration
         /**
          * 批量保存多个成像任务，支持一次性创建或更新多个成像任务
          * @summary 批量保存成像任务
-         * @param {Array<ImagingTaskEditVO>} imagingTaskEditVO 
+         * @param {BatchSaveImagingTaskEditVO} batchSaveImagingTaskEditVO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        imagingTaskControllerSaveBatch: async (imagingTaskEditVO: Array<ImagingTaskEditVO>, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            // verify required parameter 'imagingTaskEditVO' is not null or undefined
-            assertParamExists('imagingTaskControllerSaveBatch', 'imagingTaskEditVO', imagingTaskEditVO)
+        imagingTaskControllerSaveBatch: async (batchSaveImagingTaskEditVO: BatchSaveImagingTaskEditVO, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'batchSaveImagingTaskEditVO' is not null or undefined
+            assertParamExists('imagingTaskControllerSaveBatch', 'batchSaveImagingTaskEditVO', batchSaveImagingTaskEditVO)
             const localVarPath = `/imagingTask/saveBatch`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -130,7 +132,7 @@ export const ImagingTaskControllerApiAxiosParamCreator = function (configuration
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-            localVarRequestOptions.data = serializeDataIfNeeded(imagingTaskEditVO, localVarRequestOptions, configuration)
+            localVarRequestOptions.data = serializeDataIfNeeded(batchSaveImagingTaskEditVO, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -245,12 +247,12 @@ export const ImagingTaskControllerApiFp = function(configuration?: Configuration
         /**
          * 批量保存多个成像任务，支持一次性创建或更新多个成像任务
          * @summary 批量保存成像任务
-         * @param {Array<ImagingTaskEditVO>} imagingTaskEditVO 
+         * @param {BatchSaveImagingTaskEditVO} batchSaveImagingTaskEditVO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async imagingTaskControllerSaveBatch(imagingTaskEditVO: Array<ImagingTaskEditVO>, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseObject>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.imagingTaskControllerSaveBatch(imagingTaskEditVO, options);
+        async imagingTaskControllerSaveBatch(batchSaveImagingTaskEditVO: BatchSaveImagingTaskEditVO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseObject>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.imagingTaskControllerSaveBatch(batchSaveImagingTaskEditVO, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['ImagingTaskControllerApi.imagingTaskControllerSaveBatch']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -310,12 +312,12 @@ export const ImagingTaskControllerApiFactory = function (configuration?: Configu
         /**
          * 批量保存多个成像任务，支持一次性创建或更新多个成像任务
          * @summary 批量保存成像任务
-         * @param {Array<ImagingTaskEditVO>} imagingTaskEditVO 
+         * @param {BatchSaveImagingTaskEditVO} batchSaveImagingTaskEditVO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        imagingTaskControllerSaveBatch(imagingTaskEditVO: Array<ImagingTaskEditVO>, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject> {
-            return localVarFp.imagingTaskControllerSaveBatch(imagingTaskEditVO, options).then((request) => request(axios, basePath));
+        imagingTaskControllerSaveBatch(batchSaveImagingTaskEditVO: BatchSaveImagingTaskEditVO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject> {
+            return localVarFp.imagingTaskControllerSaveBatch(batchSaveImagingTaskEditVO, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -362,11 +364,11 @@ export interface ImagingTaskControllerApiInterface {
     /**
      * 批量保存多个成像任务，支持一次性创建或更新多个成像任务
      * @summary 批量保存成像任务
-     * @param {Array<ImagingTaskEditVO>} imagingTaskEditVO 
+     * @param {BatchSaveImagingTaskEditVO} batchSaveImagingTaskEditVO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    imagingTaskControllerSaveBatch(imagingTaskEditVO: Array<ImagingTaskEditVO>, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
+    imagingTaskControllerSaveBatch(batchSaveImagingTaskEditVO: BatchSaveImagingTaskEditVO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
 
     /**
      * 
@@ -414,12 +416,12 @@ export class ImagingTaskControllerApi extends BaseAPI implements ImagingTaskCont
     /**
      * 批量保存多个成像任务，支持一次性创建或更新多个成像任务
      * @summary 批量保存成像任务
-     * @param {Array<ImagingTaskEditVO>} imagingTaskEditVO 
+     * @param {BatchSaveImagingTaskEditVO} batchSaveImagingTaskEditVO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public imagingTaskControllerSaveBatch(imagingTaskEditVO: Array<ImagingTaskEditVO>, options?: RawAxiosRequestConfig) {
-        return ImagingTaskControllerApiFp(this.configuration).imagingTaskControllerSaveBatch(imagingTaskEditVO, options).then((request) => request(this.axios, this.basePath));
+    public imagingTaskControllerSaveBatch(batchSaveImagingTaskEditVO: BatchSaveImagingTaskEditVO, options?: RawAxiosRequestConfig) {
+        return ImagingTaskControllerApiFp(this.configuration).imagingTaskControllerSaveBatch(batchSaveImagingTaskEditVO, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**

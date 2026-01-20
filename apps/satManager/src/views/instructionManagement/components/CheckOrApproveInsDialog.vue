@@ -171,6 +171,7 @@
               size="small"
               :loading="checkLoading"
               @click="handleCheck"
+              v-auth="['校对审批指令', route, satelliteId]"
             >
               确 定
             </el-button>
@@ -185,15 +186,19 @@
 import { InfoFilled, UserFilled } from '@element-plus/icons-vue'
 import type { VxeTableInstance } from 'vxe-table'
 
-import { onMounted, onUnmounted, reactive, ref } from 'vue'
+import { computed, onMounted, onUnmounted, reactive, ref } from 'vue'
+
+import { useRoute } from 'vue-router'
 
 import { ElMessage } from 'element-plus'
 
+import { useAppStore } from '@/store'
 import eventbus from '@/utils/eventbus'
-import { instructionApi, instructionGroupApi } from '@/utils/generatedRequest'
+import { instructionApi } from '@/utils/generatedRequest'
 
 import { getOperateTypeName } from '../hooks/useInstructionUtils'
 
+const appStore = useAppStore()
 const outerVisible = ref(false)
 const innerVisible = ref(false)
 const loading = ref(false)
@@ -201,7 +206,8 @@ const receiveLoading = ref(false)
 const launchLoading = ref(false)
 const checkLoading = ref(false)
 const isReceived = ref(true)
-
+const route = useRoute()
+const satelliteId = computed(() => appStore.satellite?.id)
 const outerTableRef = ref<VxeTableInstance>()
 const innerTableRef = ref<VxeTableInstance>()
 
@@ -363,7 +369,7 @@ const handlePageChange = async () => {
 /**
  * 打开校对审批对话框
  */
-const handleCheckOrApproveInstruction = async (info: any, idGroupMaps: any) => {
+const handleCheckOrApproveInstruction = async (info: any) => {
   outerVisible.value = true
   isReceived.value = true
   if (info && info.records) {

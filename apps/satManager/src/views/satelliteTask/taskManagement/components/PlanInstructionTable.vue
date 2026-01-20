@@ -26,7 +26,13 @@
       </vxe-column>
       <vxe-column title="操作" width="80" align="center">
         <template #default="{ row }">
-          <el-button type="text" @click="removePlanIns(row.id)">删除</el-button>
+          <Button
+            type="text"
+            @click="removePlanIns(row)"
+            v-auth="['删除圈次指令', route, app.satellite?.id]"
+          >
+            删除
+          </Button>
         </template>
       </vxe-column>
     </vxe-table>
@@ -34,16 +40,23 @@
 </template>
 
 <script setup lang="ts">
+import { useAppStore } from '@common/store'
 import { telemetryPlanApi } from '@satManager/utils/generatedRequest'
 import { useElementSize } from '@vueuse/core'
 
 import { ref } from 'vue'
 
+import { useRoute } from 'vue-router'
+
 import { ElMessage } from 'element-plus'
+
+import { Button } from '@monorepo/ui'
 
 import { TelemetryPlanControllerApi } from '@/api/generated/sat-basic/apis/telemetry-plan-controller-api'
 
 import InstructionSteps from './InstructionSteps.vue'
+
+const route = useRoute()
 
 const props = defineProps<{
   data: any[]
@@ -56,25 +69,23 @@ const emit = defineEmits<{
 const tableContainer = ref<any>(null)
 const { height: tableContainerHeight } = useElementSize(tableContainer)
 
+const app = useAppStore()
 /**
  * 删除圈次指令  sat-basic/telemetryPlan/getTelemetryPlanIns
  */
-const removePlanIns = async (id: number | string) => {
+const removePlanIns = async (row: any) => {
+  console.log(row, '-----')
+
   try {
     const response =
       await telemetryPlanApi.telemetryPlanControllerRemovePlanIns({
-        satelliteId: String(id),
-        insId: String(id),
+        satelliteId: String(row.satelliteId),
+        insId: String(row.id),
       })
-
-    // const api = new TelemetryPlanControllerApi()
-    // const response = await api.telemetryPlanControllerRemovePlanIns({
-    //   id: String(id),
-    // })
-    // if (response.data?.status) {
-    //   ElMessage.success('圈次指令删除成功!')
-    //   emit('refreshData')
-    // }
+    if (response.data?.status) {
+      ElMessage.success('圈次指令删除成功!')
+      emit('refreshData')
+    }
   } catch (error) {
     console.error('删除圈次指令失败:', error)
   }

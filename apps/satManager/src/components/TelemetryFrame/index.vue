@@ -1,94 +1,115 @@
 <template>
   <div
-    class="chart telemetry-frame h-[268px] rounded-[4px] border border-(--border-dark) p-[10px] pb-0"
+    class="chart telemetry-frame h-full rounded-[4px] border border-(--border-dark) p-[10px] pb-0"
     id="telemetry-frame"
     ref="telemetryFrameRef"
   >
-    <div class="telemetry-frame-info mb-[4px] flex justify-between">
-      <div class="flex-1">
-        <div class="flex items-center gap-[4px]">
+    <div :style="{ height: chartHeight }">
+      <div class="telemetry-frame-info mb-[4px] flex justify-between">
+        <div class="flex-1">
+          <div class="flex items-center gap-[4px]">
+            <Tag
+              labelClassName="text-[10px]"
+              class="plan min-w-[130px]"
+              :class="{ 'cursor-pointer': isPlanSelect }"
+              size="small"
+              effect="light"
+              @click="showPlanSelectDialog"
+            >
+              {{ data?.telemetryPlan?.code || '未匹配到圈次' }}
+            </Tag>
+          </div>
+        </div>
+
+        <div class="flex-1 text-center">
+          <Cascader
+            v-if="isStationSelect"
+            :model-value="data?.telemetryPlan?.sendStationId"
+            :options="stationOptions"
+            :props="{ label: 'name', value: 'id', children: 'stationList' }"
+            @change="onStationChange"
+            :show-all-levels="false"
+            size="small"
+            v-auth="['地面站切换', route, app.satellite?.id]"
+          >
+            <template #default="{ node, data }">
+              <span>{{ data.name }}</span>
+              <span v-if="data.info" class="ml-[5px] text-[#ff8f00]">
+                {{ data.info }}
+              </span>
+            </template>
+          </Cascader>
+        </div>
+
+        <div class="flex-1 text-right">
           <Tag
             labelClassName="text-[10px]"
-            class="plan min-w-[130px]"
-            :class="{ 'cursor-pointer': isPlanSelect }"
+            class="plan"
             size="small"
+            :type="timeDesc === '正在过境' ? 'success' : 'info'"
             effect="light"
-            @click="showPlanSelectDialog"
           >
-            {{ data?.telemetryPlan?.code || '未匹配到圈次' }}
+            {{ timeDesc || '未过境' }}
           </Tag>
+
+          <!-- 展开收起按钮 -->
+          <button
+            v-if="showCollapseBtn"
+            @click="toggleChartPanel"
+            class="collapse-btn ml-[10px] rounded border px-2 py-1 text-[10px]"
+            :title="showChartPanel ? '折叠图表' : '展开图表'"
+          >
+            <svg-icon
+              icon-class="expand"
+              size="12px"
+              :color="themeColors.iconColor"
+            />
+          </button>
         </div>
       </div>
 
-      <div class="flex-1 text-center">
-        <Cascader
-          v-if="isStationSelect"
-          :model-value="data?.telemetryPlan?.sendStationId"
-          :options="stationOptions"
-          :props="{ label: 'name', value: 'id', children: 'stationList' }"
-          @change="onStationChange"
-          :show-all-levels="false"
-          size="small"
-        >
-          <template #default="{ node, data }">
-            <span>{{ data.name }}</span>
-            <span v-if="data.info" class="ml-[5px] text-[#ff8f00]">
-              {{ data.info }}
-            </span>
-          </template>
-        </Cascader>
-      </div>
-
-      <div class="flex-1 text-right">
-        <Tag
-          labelClassName="text-[10px]"
-          class="plan"
-          size="small"
-          :type="timeDesc === '正在过境' ? 'success' : 'info'"
-          effect="light"
-        >
-          {{ timeDesc || '未过境' }}
-        </Tag>
-      </div>
-    </div>
-
-    <div
-      class="header mt-[4px] flex items-center justify-between"
-      v-if="data?.telemetryPlan"
-    >
-      <div class="time time-start text-xxxs">
-        {{ data.telemetryPlan.scheduledStartTime }}
-      </div>
-      <div class="time time-end text-xxxs">
-        {{ data.telemetryPlan.scheduledEndTime }}
-      </div>
-    </div>
-
-    <!-- 进度条 -->
-    <div class="progress-panel p-2">
-      <Progress
-        class="progress-bar"
-        :percentage="getPercentage"
-        :format="formatPercentage"
-        :color="percentageColors"
-      >
-        <div class="text-xs">{{ getPercentage }}%</div>
-      </Progress>
-    </div>
-
-    <!-- 图表面板 -->
-    <div class="chart-panel relative" style="height: calc(100% - 90px)">
-      <div id="chart" class="chart-container"></div>
       <div
-        @click="downloadChart(data)"
-        class="down-img absolute top-[9px] right-[10px] flex items-center justify-center"
+        class="header mt-[4px] flex items-center justify-between"
+        v-if="data?.telemetryPlan"
       >
-        <svg-icon
-          class="top-1 scale-75"
-          icon-class="down"
-          size="11px"
-          :color="themeColors.iconColor"
-        />
+        <div class="time time-start text-xxxs">
+          {{ data.telemetryPlan.scheduledStartTime }}
+        </div>
+        <div class="time time-end text-xxxs">
+          {{ data.telemetryPlan.scheduledEndTime }}
+        </div>
+      </div>
+
+      <!-- 进度条 -->
+      <div class="progress-panel p-2">
+        <Progress
+          class="progress-bar"
+          :percentage="getPercentage"
+          :format="formatPercentage"
+          :color="percentageColors"
+        >
+          <div class="text-xs">{{ getPercentage }}%</div>
+        </Progress>
+      </div>
+
+      <!-- 图表面板 - 可折叠 -->
+      <div
+        v-show="showChartPanel"
+        class="chart-panel relative"
+        :style="{ height: showChartPanel ? 'calc(100% - 90px)' : '0px' }"
+      >
+        <div id="chart" class="chart-container"></div>
+        <div
+          @click="downloadChart(data)"
+          class="down-img absolute top-[9px] right-[10px] flex items-center justify-center"
+        >
+          <svg-icon
+            class="top-1 scale-75"
+            icon-class="down"
+            size="11px"
+            :color="themeColors.iconColor"
+          />
+        </div>
       </div>
     </div>
 
@@ -96,6 +117,7 @@
       v-model="isPlanSelectDialogVisible"
       :satellite-id="app.satellite?.id"
       @plan-selected="handlePlanSelected"
+      v-auth="['圈次切换', route, app.satellite?.id]"
     />
   </div>
 </template>
@@ -103,15 +125,21 @@
 <script lang="ts" setup>
 import { useAppStore, useThemeStore } from '@common/store'
 import PlanSelectDialog from '@satManager/components/PlanSelectDialog.vue'
+import { useElementSize } from '@vueuse/core'
 
 import { computed, onMounted, ref } from 'vue'
+
+import { useRoute } from 'vue-router'
 
 import { SvgIcon } from '@monorepo/svgIcon'
 import { Cascader, Progress, Tag } from '@monorepo/ui'
 
+import { useChartPanelControl } from './hooks/useChartPanelControl'
 import { useTelemetryChart } from './hooks/useTelemetryChart'
 import { useTelemetryInteraction } from './hooks/useTelemetryInteraction'
 import { useTelemetryStatus } from './hooks/useTelemetryStatus'
+
+const route = useRoute()
 
 // Props 类型定义
 type ChartDataType = {
@@ -149,6 +177,12 @@ type PropsType = {
   tableWidth?: number
   // 容器宽度（用于响应式）
   containerWidth?: number
+  // 默认图表面板显示状态
+  defaultShowChartPanel?: boolean
+  // 是否展示展开收起按钮
+  showCollapseBtn?: boolean
+  // 展开高度
+  expandHeight?: number
 }
 
 const props = withDefaults(defineProps<PropsType>(), {
@@ -158,6 +192,9 @@ const props = withDefaults(defineProps<PropsType>(), {
   stationOptions: () => [],
   stationId: '',
   stationInfo: '',
+  defaultShowChartPanel: false,
+  showCollapseBtn: false,
+  expandHeight: 0,
 })
 
 const emit = defineEmits<{
@@ -168,6 +205,14 @@ const emit = defineEmits<{
 const themeStore = useThemeStore()
 const app = useAppStore()
 const telemetryFrameRef = ref<HTMLElement>()
+const { height: telemetryFrameHeight } = useElementSize(telemetryFrameRef)
+const chartHeight = computed(() => {
+  if (showChartPanel.value) {
+    return (props.expandHeight || telemetryFrameHeight.value) + 'px'
+  }
+
+  return '118px'
+})
 
 // 主题颜色配置
 const themeColors = computed(() => {
@@ -187,18 +232,24 @@ const themeColors = computed(() => {
   }
 })
 
-// Hooks
-const { updateChart, downloadChart, setDataHeight } = useTelemetryChart(
-  props,
-  themeColors,
-  telemetryFrameRef
-)
+// 遥测图表 Hooks
+const { updateChart, downloadChart, setDataHeight, initChart, chart } =
+  useTelemetryChart(props, themeColors, telemetryFrameRef)
 
+// 遥测状态 Hooks
 const { percentageColors, getPercentage, timeDesc } = useTelemetryStatus(
   props,
   app
 )
 
+// 图表面板控制 Hooks
+const { showChartPanel, toggleChartPanel } = useChartPanelControl(
+  initChart,
+  chart,
+  props.defaultShowChartPanel || false
+)
+
+// 遥测交互 Hooks
 const {
   isPlanSelectDialogVisible,
   showPlanSelectDialog,
@@ -233,6 +284,21 @@ onMounted(() => {
 
     .status {
       min-width: 70px;
+    }
+  }
+
+  // 折叠按钮样式
+  .collapse-btn {
+    background-color: var(--fill-base);
+    border-color: var(--form-border);
+    color: v-bind('themeColors.textColor');
+    transition: all 0.3s ease;
+    cursor: pointer;
+
+    &:hover {
+      background-color: var(--PrimaryColor);
+      border-color: var(--border-dark);
+      color: #ced0d7;
     }
   }
 

@@ -70,13 +70,13 @@ export const useStationInfo = () => {
 
   let timer: any = null
   const getPlanStationInfo = async () => {
-    if (!app.satellite?.id || !instructionSendStore.currentPlan?.id) return
-
     if (timer) {
       clearTimeout(timer)
       timer = null
     }
     timer = setTimeout(async () => {
+      if (!app.satellite?.id || !instructionSendStore.currentPlan?.id) return
+
       try {
         const res = await stationApi.stationControllerReceiveInfo({
           satelliteId: app.satellite?.id || '',

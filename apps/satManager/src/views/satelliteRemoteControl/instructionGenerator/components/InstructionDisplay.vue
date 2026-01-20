@@ -1,6 +1,6 @@
 <template>
   <div class="instruction-display flex h-full flex-col p-[10px]">
-    <el-input
+    <Input
       type="textarea"
       :model-value="templateInstruction"
       :autosize="{ minRows: 25, maxRows: 32 }"
@@ -14,7 +14,12 @@
         <Button type="primary" size="small" class="mr-2" @click="handleCopy">
           一键复制
         </Button>
-        <Button size="small" @click="showInsAddDialog" v-if="isReject">
+        <Button
+          size="small"
+          @click="showInsAddDialog"
+          v-if="isReject"
+          v-auth="['添加到任务', route, app.satellite?.id]"
+        >
           添加到任务
         </Button>
       </div>
@@ -26,15 +31,21 @@
 </template>
 
 <script setup lang="ts">
+import { useAppStore } from '@common/store/index'
+
 import { ref, toRefs } from 'vue'
+
+import { useRoute } from 'vue-router'
 
 import { ElInput, ElMessage } from 'element-plus'
 
-import { Button } from '@monorepo/ui'
+import { Button, Input } from '@monorepo/ui'
 
 import { useInstructionGenerator } from '../hooks/useInstructionGenerator'
 import InstructionAddDialog from './InstructionAddDialog.vue'
 
+const route = useRoute()
+const app = useAppStore()
 const { state } = useInstructionGenerator()
 const { templateInstruction, isReject, idMap } = toRefs(state)
 

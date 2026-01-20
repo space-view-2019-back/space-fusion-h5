@@ -204,7 +204,7 @@
         </vxe-column>
         <vxe-column title="操作" width="150" v-if="showType != 'detail'">
           <template #default="{ row, rowIndex }">
-            <div class="flex items-center">
+            <div class="flex items-center justify-center">
               <Button type="danger" link @click="removeField(rowIndex)">
                 删除
               </Button>
@@ -225,12 +225,13 @@
 
     <FormItem>
       <div class="w-full text-right">
-        <Button @click="$emit('cancel')">取消</Button>
+        <Button @click="$emit('cancel')" size="small">取消</Button>
         <Button
           type="primary"
           :loading="loading"
           @click="onSubmit"
           v-if="showType != 'detail'"
+          size="small"
         >
           保存
         </Button>
@@ -301,12 +302,12 @@
     append-to-body
     width="60%"
   >
-    <div class="mb-2 flex">
+    <div class="mb-2 flex w-full">
       <Input
         v-model="filterText"
         placeholder="筛选条件"
         clearable
-        style="width: 200px; margin-right: 10px"
+        style="width: 100%"
       />
     </div>
     <vxe-table
@@ -339,6 +340,7 @@
 <script setup lang="ts">
 import { useAppStore, useUserStore } from '@common/store'
 import { cloneDeep } from 'lodash-es'
+import PinyinMatch from 'pinyin-match'
 
 import { computed, nextTick, ref, watch } from 'vue'
 
@@ -564,13 +566,22 @@ const filterIndirectInstruction = computed(() => {
   if (!val) {
     return cloneDeep(indirectInstructionList.value)
   }
-  return indirectInstructionList.value.filter(
-    (v) =>
-      v?.category?.includes(val) ||
-      v?.code?.includes(val) ||
-      v?.name?.includes(val) ||
-      v?.content?.includes(val)
-  )
+  // return indirectInstructionList.value.filter(
+  //   (v) =>
+  //     v?.category?.includes(val) ||
+  //     v?.code?.includes(val) ||
+  //     v?.name?.includes(val) ||
+  //     v?.content?.includes(val)
+  // )
+
+  return indirectInstructionList.value.filter((v) => {
+    return (
+      PinyinMatch.match(v?.category, val) ||
+      PinyinMatch.match(v?.code, val) ||
+      PinyinMatch.match(v?.name, val) ||
+      PinyinMatch.match(v?.content, val)
+    )
+  })
 })
 
 const confirmInstructionSelection = (codeData: any) => {
@@ -662,7 +673,8 @@ const onSubmit = async () => {
 
 <style scoped lang="scss">
 :deep(.cursor-move) {
-  .vxe-cell {
+  .vxe-cell,
+  .vxe-cell--wrapper {
     display: flex;
     align-items: center;
     justify-content: center;

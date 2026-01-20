@@ -169,7 +169,7 @@ No authorization required
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **paramControllerGetParamTotal**
-> CommonResponseParamTotalVo paramControllerGetParamTotal(queryAnySatelliteDTO)
+> CommonResponseParamTotalVo paramControllerGetParamTotal(querySatellitesDTO)
 
 获取卫星参数统计信息
 
@@ -179,16 +179,16 @@ No authorization required
 import {
     ParamControllerApi,
     Configuration,
-    QueryAnySatelliteDTO
+    QuerySatellitesDTO
 } from './api';
 
 const configuration = new Configuration();
 const apiInstance = new ParamControllerApi(configuration);
 
-let queryAnySatelliteDTO: QueryAnySatelliteDTO; //
+let querySatellitesDTO: QuerySatellitesDTO; //
 
 const { status, data } = await apiInstance.paramControllerGetParamTotal(
-    queryAnySatelliteDTO
+    querySatellitesDTO
 );
 ```
 
@@ -196,7 +196,7 @@ const { status, data } = await apiInstance.paramControllerGetParamTotal(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
-| **queryAnySatelliteDTO** | **QueryAnySatelliteDTO**|  | |
+| **querySatellitesDTO** | **QuerySatellitesDTO**|  | |
 
 
 ### Return type

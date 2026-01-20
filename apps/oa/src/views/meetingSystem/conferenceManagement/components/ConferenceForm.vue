@@ -96,6 +96,18 @@
       </div>
     </FormItem>
 
+    <!-- 群组选择 -->
+    <CustomFormItem
+      v-model="groupId"
+      form-type="select"
+      label="群组选择"
+      placeholder="请选择"
+      filterable
+      :options="myGroupOptions"
+      showType="dialog"
+      @change="handleChangeMeetingJoinUserIdsList"
+    ></CustomFormItem>
+
     <!-- 内部参会人员 -->
     <CustomFormItem
       v-model="form.meetingJoinUserIdsList"
@@ -707,6 +719,8 @@ import { computed, onBeforeUnmount, ref, shallowRef, toRaw, watch } from 'vue'
 
 import { CascaderValue, ElMessage, ElNotification } from 'element-plus'
 
+import { useMyGroup } from '../hooks/myGroup'
+
 import {
   Button,
   Cascader,
@@ -740,6 +754,7 @@ const props = defineProps<{
 
 const MSStore = useMeetingSystemStore()
 const appStore = useAppStore()
+const { myGroupOptions, getMyGroupOptions } = useMyGroup(props)
 const formRef = ref<any>(null)
 const emit = defineEmits<{
   (e: 'changeRoomDetails', data: MeetingRoomItemTransform): void
@@ -992,7 +1007,6 @@ const mobileHandleChangeJoinUser = async (data: any) => {
 
 const notification = ref()
 const handleChangeJoinUser = async () => {
-  console.log(props.form.meetingJoinUserIdsList, 'props.form.meetingJoinUserIdsList')
   if (appStore.isMobile) {
     mobileHandleChangeJoinUser(props.form.meetingJoinUserIdsList)
     return
@@ -1163,6 +1177,14 @@ watch(
     immediate: true,
   }
 )
+
+const groupId = ref()
+const handleChangeMeetingJoinUserIdsList = (val: any) => {
+  const options = myGroupOptions.value.find((item) => item.value == val)?.options
+  if (options) {
+    props.form.meetingJoinUserIdsList = options
+  }
+}
 
 defineExpose({
   validate: (callback: (valid: boolean) => void) => {

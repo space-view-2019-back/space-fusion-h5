@@ -81,6 +81,7 @@
                   size="small"
                   type="primary"
                   :loading="applicationLoading"
+                  v-auth="['AI应用推荐', route, satelliteId, 'paramConfig']"
                 >
                   应用
                 </Button>
@@ -91,6 +92,7 @@
               type="primary"
               :loading="backtrackLoading"
               @click="backtrack"
+              v-auth="['回溯', route, satelliteId, 'paramConfig']"
             >
               回溯
             </Button>
@@ -108,13 +110,20 @@ import { cloneDeep } from 'lodash-es'
 
 import { computed, ref } from 'vue'
 
+import { useRoute } from 'vue-router'
+
 import { ElMessage } from 'element-plus'
 
 import { Button, Popconfirm } from '@monorepo/ui'
 
 import { queryHistoryTelemetryApi } from '@/api/sat-telemetry/TelemetryFrameModel'
 import chatbot from '@/assets/images/chatbot.png'
+import { useAppStore } from '@/store'
 import eventbus from '@/utils/eventbus'
+
+const route = useRoute()
+const satelliteId = computed(() => appStore.satellite?.id)
+const appStore = useAppStore()
 
 const props = defineProps({
   aiWatchRule: {

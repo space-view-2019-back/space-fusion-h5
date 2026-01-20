@@ -65,6 +65,7 @@
         <el-form
           ref="formRef"
           :model="formData"
+          :rules="rules"
           label-width="140px"
           label-position="left"
         >
@@ -190,20 +191,19 @@
                 </el-col>
                 <el-col :span="24">
                   <el-form-item label="可用地面站" prop="stationIdList">
-                    <el-select
+                    <el-cascader
                       style="width: 100%"
                       v-model="formData.stationIdList"
                       placeholder="请选择可用地面站"
-                      multiple
                       filterable
-                    >
-                      <el-option
-                        v-for="item in stationOptions"
-                        :key="item.id"
-                        :label="item.name"
-                        :value="item.id"
-                      />
-                    </el-select>
+                      :options="stationOptions"
+                      :props="{
+                        label: 'name',
+                        value: 'id',
+                        children: 'stationList',
+                        multiple: true,
+                      }"
+                    />
                   </el-form-item>
                 </el-col>
                 <el-col :span="24">
@@ -532,6 +532,17 @@ const formData = ref<
   },
 })
 
+// 表单校验规则
+const rules = {
+  chiefDesignerList: [
+    {
+      required: true,
+      message: '请选择主任设计师',
+      trigger: 'change',
+    },
+  ],
+}
+
 const stationOptions = ref<BStation[]>([])
 
 onMounted(() => {
@@ -640,6 +651,17 @@ const handleAvatarChange = async (file: any) => {
 
 // 保存数据
 const handleSave = async () => {
+  if (formRef.value) {
+    const valid = await formRef.value.validate((valid) => {
+      if (!valid) {
+        ElMessage.error('请选择主任设计师')
+        return
+      }
+    })
+    if (!valid) {
+      return
+    }
+  }
   try {
     saveLoading.value = true
 
@@ -679,7 +701,10 @@ const handleSave = async () => {
       chiefDesignerList: chiefDesignerList,
       operationsManager: operationsManager,
       satelliteExpInfo: formData.value.satelliteExpInfo!,
-      stationIdList: formData.value.stationIdList || [],
+      stationIdList:
+        formData.value.stationIdList?.map((item) =>
+          Array.isArray(item) ? item[item.length - 1] : item
+        ) || [],
     } as SaveSatelliteVo
 
     const { data } =

@@ -4,6 +4,7 @@
       stripe
       border="inner"
       ref="xTable"
+      :auto-resize="false"
       :height="height"
       :data="tableData"
       :row-config="{ isCurrent: true, isHover: true, useKey: true, height: 60 }"
@@ -65,7 +66,13 @@
           >
             平根轨道图
           </el-button>
-          <el-button type="primary" link size="small" @click="handleEdit(row)">
+          <el-button
+            type="primary"
+            link
+            size="small"
+            @click="handleEdit(row)"
+            v-auth="['编辑卫星', route]"
+          >
             编辑
           </el-button>
           <el-popconfirm
@@ -77,6 +84,7 @@
                 :type="row.status ? 'danger' : 'success'"
                 link
                 size="small"
+                v-auth="['禁用/启用卫星', route]"
               >
                 {{ row.status ? '禁用' : '启用' }}
               </el-button>
@@ -90,8 +98,14 @@
 
 <script lang="ts" setup>
 import { useElementSize } from '@vueuse/core'
+import { debounce } from 'lodash-es'
+import { VxeTableInstance } from 'vxe-table'
 
 import { onMounted, onUnmounted, ref, shallowRef } from 'vue'
+import { computed } from 'vue'
+import { watch } from 'vue'
+
+import { useRoute } from 'vue-router'
 
 import { ElMessage } from 'element-plus'
 
@@ -103,7 +117,7 @@ import { satelliteApi } from '@/utils/generatedRequest'
 const tableContainer = ref<HTMLElement>()
 const app = useAppStore()
 const { height } = useElementSize(tableContainer)
-
+const route = useRoute()
 /**
  * 更新表格数据
  */
@@ -210,6 +224,14 @@ const handleDisable = async (row: ShowSatelliteVo & { [key: string]: any }) => {
     await updateTable()
   }
 }
+
+const xTable = ref<VxeTableInstance>()
+watch(
+  [() => app.containerSize.width],
+  debounce(() => {
+    xTable.value?.recalculate(true)
+  }, 100)
+)
 </script>
 <style lang="scss" scoped>
 .table-container {

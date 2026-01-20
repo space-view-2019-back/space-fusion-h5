@@ -21,7 +21,8 @@
         class="!h-[26px] !w-[200px] rounded-none"
         :multiple="true"
         :showAllLevels="false"
-        :collapseTags="true"
+        :collapseTags="false"
+        tag-type="primary"
       >
         <SelectOption
           :value="item.code"
@@ -59,6 +60,7 @@
         date-format="YYYY-MM-DD HH:mm:ss"
         time-format="HH:mm:ss"
         size="small"
+        :shortcuts="datePickerShortcuts"
         style="width: 360px"
         clearable
       />
@@ -181,7 +183,7 @@ import {
   SelectOption,
 } from '@monorepo/ui'
 
-import FormItem from '@/components/CustomForm/FormItem.vue'
+import FormItem from '@satManager/components/CustomForm/FormItem.vue'
 
 import { useAppStore, useParamQueryStore } from '@/store'
 import Bus from '@/utils/eventbus'
@@ -191,6 +193,7 @@ import { TreeProcessorFun } from '../fun/index'
 import { useSearch } from '../hooks/search'
 import ParamSelectDialog from './ParamSelectDialog.vue'
 import SaveDialog from './SaveDialog.vue'
+import { datePickerShortcuts } from '@satManager/utils/dateUtils'
 
 const AppStore = useAppStore()
 const PQStore = useParamQueryStore()

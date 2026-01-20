@@ -507,7 +507,7 @@ onBeforeUnmount(() => {
     }
   }
   .left-container {
-    display: none;
+    display: none !important;
   }
 }
 .form-item {

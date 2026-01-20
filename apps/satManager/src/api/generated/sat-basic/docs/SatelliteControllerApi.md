@@ -8,7 +8,7 @@ All URIs are relative to *http://10.67.206.150:32101/sat-basic*
 |[**satelliteControllerHistoryMap**](#satellitecontrollerhistorymap) | **POST** /satellite/historyMap | 获取历史在管卫星|
 |[**satelliteControllerList**](#satellitecontrollerlist) | **POST** /satellite/list | 卫星列表|
 |[**satelliteControllerLockStatus**](#satellitecontrollerlockstatus) | **GET** /satellite/lockStatus | 卫星上行锁定状态|
-|[**satelliteControllerQueryAuthedSatellite**](#satellitecontrollerqueryauthedsatellite) | **GET** /satellite/queryAuthedSatellite | 卫星授权分组信息|
+|[**satelliteControllerQueryAuthedSatellite**](#satellitecontrollerqueryauthedsatellite) | **POST** /satellite/queryAuthedSatellite | 卫星授权分组信息|
 |[**satelliteControllerToggleSatelliteStatus**](#satellitecontrollertogglesatellitestatus) | **POST** /satellite/toggleSatelliteStatus | 启用/禁用卫星|
 |[**satelliteControllerTotalInfo**](#satellitecontrollertotalinfo) | **GET** /satellite/totalInfo | 卫星统计|
 |[**satelliteControllerUpdateAvatar**](#satellitecontrollerupdateavatar) | **POST** /satellite/updateAvatar | 更新卫星头像|
@@ -215,7 +215,7 @@ No authorization required
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **satelliteControllerQueryAuthedSatellite**
-> CommonResponseMapStringListBSatellite satelliteControllerQueryAuthedSatellite()
+> CommonResponseMapStringListBSatellite satelliteControllerQueryAuthedSatellite(queryMenuSatelliteDTO)
 
 查询卫星授权分组信息
 
@@ -224,16 +224,17 @@ No authorization required
 ```typescript
 import {
     SatelliteControllerApi,
-    Configuration
+    Configuration,
+    QueryMenuSatelliteDTO
 } from './api';
 
 const configuration = new Configuration();
 const apiInstance = new SatelliteControllerApi(configuration);
 
-let type: number; // (optional) (default to undefined)
+let queryMenuSatelliteDTO: QueryMenuSatelliteDTO; //
 
 const { status, data } = await apiInstance.satelliteControllerQueryAuthedSatellite(
-    type
+    queryMenuSatelliteDTO
 );
 ```
 
@@ -241,7 +242,7 @@ const { status, data } = await apiInstance.satelliteControllerQueryAuthedSatelli
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
-| **type** | [**number**] |  | (optional) defaults to undefined|
+| **queryMenuSatelliteDTO** | **QueryMenuSatelliteDTO**|  | |
 
 
 ### Return type
@@ -254,7 +255,7 @@ No authorization required
 
 ### HTTP request headers
 
- - **Content-Type**: Not defined
+ - **Content-Type**: application/json
  - **Accept**: */*
 
 
@@ -417,7 +418,7 @@ No authorization required
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **satelliteControllerUpdateSatellite**
-> CommonResponse satelliteControllerUpdateSatellite(saveSatelliteVo)
+> CommonResponseString satelliteControllerUpdateSatellite(saveSatelliteVo)
 
 更新卫星信息
 
@@ -449,7 +450,7 @@ const { status, data } = await apiInstance.satelliteControllerUpdateSatellite(
 
 ### Return type
 
-**CommonResponse**
+**CommonResponseString**
 
 ### Authorization
 

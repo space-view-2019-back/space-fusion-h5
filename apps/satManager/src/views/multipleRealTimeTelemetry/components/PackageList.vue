@@ -4,7 +4,7 @@
   >
     <div class="flex flex-col justify-around p-[8px] py-2">
       <!-- 频段选择 -->
-      <div>
+      <div v-if="isShowFrequencyChannel">
         <FormLabel label="频段选择">
           <Select v-model="frequencyChannel" size="small">
             <SelectOption
@@ -40,7 +40,6 @@
 <script setup lang="ts">
 import ParamAPI from '@common/api/sat-basic/param'
 import { ParamGroupRes } from '@common/api/sat-basic/types/ParamTypes'
-import { Search } from '@element-plus/icons-vue'
 import Bus from '@satManager/utils/eventbus'
 import PinyinMatch from 'pinyin-match'
 
@@ -164,6 +163,19 @@ Bus.$on('closeWindow', (params: any) => {
 
 onBeforeUnmount(() => {
   Bus.$off('closeWindow')
+})
+
+// 是否展示频段选择
+const isShowFrequencyChannel = computed(() => {
+  // 微厘的卫星展示
+  if (
+    // 包含一个都为true
+    appStore.satelliteMultiSelectList.some((item) =>
+      item.cnName.includes('微厘')
+    )
+  ) {
+    return true
+  }
 })
 </script>
 

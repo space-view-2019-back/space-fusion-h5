@@ -586,8 +586,8 @@ defineExpose({
   background: var(--fill-base);
 
   :deep(.row--current) {
-    background: var(--tag-border-success) !important;
-    color: var(--text-white) !important;
+    background: var(--reply-color) !important;
+    color: var(--primary-color) !important;
   }
 }
 

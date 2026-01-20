@@ -97,7 +97,7 @@
               class="merge-item"
             >
               <div class="merge-item-header">
-                <span>圈次 {{ index + 1 }}</span>
+                <span>圈次 {{ Number(index) + 1 }}</span>
               </div>
               <div class="merge-item-content">
                 <div class="info-row">
@@ -187,40 +187,6 @@
               </h3>
             </div>
             <div class="frame-content">
-              <div class="frame-stats">
-                <div class="stat-item">
-                  <div class="stat-label">总帧数</div>
-                  <div class="stat-value primary">
-                    {{ frameQuality.summary?.totalCount || 0 }}
-                  </div>
-                </div>
-                <div class="stat-item">
-                  <div class="stat-label">正确帧</div>
-                  <div class="stat-value success">
-                    {{ frameQuality.summary?.rightCount || 0 }}
-                  </div>
-                </div>
-                <div class="stat-item">
-                  <div class="stat-label">异常帧</div>
-                  <div class="stat-value error">
-                    {{ frameQuality.summary?.errorCount || 0 }}
-                  </div>
-                </div>
-                <div class="stat-item">
-                  <div class="stat-label">帧质量</div>
-                  <div class="stat-value quality">
-                    {{
-                      frameQuality.summary?.totalCount
-                        ? (
-                            (frameQuality.summary.rightCount /
-                              frameQuality.summary.totalCount) *
-                            100
-                          ).toFixed(2)
-                        : 0
-                    }}%
-                  </div>
-                </div>
-              </div>
               <RealTimeFrame
                 v-if="visible && plan && satellite"
                 class="frame-quality-chart"
@@ -240,6 +206,7 @@
               <Button
                 size="small"
                 @click="instructionPickerVisible = true"
+                v-auth="['新增圈次指令', route, app.satellite?.id]"
                 class="add-button"
                 v-if="!plan.actualEndTime && !plan.actualStartTime"
               >
@@ -303,6 +270,8 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue'
 
 import { ElMessage } from 'element-plus'
 
+import { useRoute } from 'vue-router'
+
 import { Button, Dialog } from '@monorepo/ui'
 
 import { queryFrameQualityData2 } from '@/api/sat-telemetry/TelemetryFrameModel'
@@ -312,25 +281,14 @@ import InstructionPicker from './InstructionPicker.vue'
 import PlanInstructionTable from './PlanInstructionTable.vue'
 import RealTimeFrame from './RealTimeFrame.vue'
 
+
+const route = useRoute()
+
 const app = useAppStore()
 
 const visible = ref(false)
 const plan = ref<any>(null)
-const frameQuality = ref<{
-  summary: {
-    totalCount: number
-    rightCount: number
-    errorCount: number
-  }
-  detail: any[]
-}>({
-  summary: {
-    totalCount: 0,
-    rightCount: 0,
-    errorCount: 0,
-  },
-  detail: [],
-})
+
 const insList = ref<any[]>([])
 const instructionPickerVisible = ref(false)
 const instructionPickerRef = ref<any>(null)
@@ -341,7 +299,6 @@ const showDialog = (planData: any) => {
   plan.value = planData
   visible.value = true
   if (planData) {
-    getFrameQuality()
     getPlanInstructions()
   }
 }
@@ -375,49 +332,6 @@ const parseMergeDetail = (mergeDetail: string) => {
     return JSON.parse(mergeDetail)
   } catch (e) {
     return []
-  }
-}
-
-/**
- * 获取遥测帧质量
- */
-const getFrameQuality = async () => {
-  if (!plan.value?.id || !satellite.value?.id) {
-    return
-  }
-  try {
-    const response = await queryFrameQualityData2(
-      String(satellite.value.id),
-      String(plan.value.id)
-    )
-    // queryFrameQualityDataRES 直接返回数据，需要计算统计信息
-    const data = response.data
-    if (data) {
-      const rightCountList = data.rightCountList || []
-      const wrongCountList = data.wrongCountList || []
-      const emptyCountList = data.emptyCountList || []
-
-      const totalCount =
-        rightCountList.reduce((a: number, b: number) => a + b, 0) +
-        wrongCountList.reduce((a: number, b: number) => a + b, 0) +
-        emptyCountList.reduce((a: number, b: number) => a + b, 0)
-      const rightCount = rightCountList.reduce(
-        (a: number, b: number) => a + b,
-        0
-      )
-      const errorCount = wrongCountList.reduce(
-        (a: number, b: number) => a + b,
-        0
-      )
-
-      frameQuality.value.summary = {
-        totalCount,
-        rightCount,
-        errorCount,
-      }
-    }
-  } catch (error) {
-    console.error('获取遥测帧质量失败:', error)
   }
 }
 
@@ -562,14 +476,12 @@ defineExpose({
 :deep(.el-dialog__header) {
   margin: 0;
   .el-dialog__title {
-    color: var(--text-white);
     font-size: 18px;
     font-weight: 600;
   }
 
   .el-dialog__headerbtn {
     .el-dialog__close {
-      color: var(--text-white);
       font-size: 20px;
       opacity: 1;
       transition: opacity 0.3s ease;
@@ -699,7 +611,6 @@ defineExpose({
 
         .label {
           font-size: 13px;
-          color: var(--text-placeholder);
           font-weight: 500;
           white-space: nowrap;
         }

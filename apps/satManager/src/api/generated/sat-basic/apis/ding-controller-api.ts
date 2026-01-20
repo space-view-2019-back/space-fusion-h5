@@ -24,7 +24,7 @@ import { BASE_PATH, COLLECTION_FORMATS, type RequestArgs, BaseAPI, RequiredError
 // @ts-ignore
 import type { CommonResponseListSDingTalkLog } from '../models';
 // @ts-ignore
-import type { QueryAnySatelliteDTO } from '../models';
+import type { QuerySatellitesDTO } from '../models';
 /**
  * DingControllerApi - axios parameter creator
  */
@@ -32,13 +32,13 @@ export const DingControllerApiAxiosParamCreator = function (configuration?: Conf
     return {
         /**
          * 
-         * @param {QueryAnySatelliteDTO} queryAnySatelliteDTO 
+         * @param {QuerySatellitesDTO} querySatellitesDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        dingControllerMessageList: async (queryAnySatelliteDTO: QueryAnySatelliteDTO, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            // verify required parameter 'queryAnySatelliteDTO' is not null or undefined
-            assertParamExists('dingControllerMessageList', 'queryAnySatelliteDTO', queryAnySatelliteDTO)
+        dingControllerMessageList: async (querySatellitesDTO: QuerySatellitesDTO, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'querySatellitesDTO' is not null or undefined
+            assertParamExists('dingControllerMessageList', 'querySatellitesDTO', querySatellitesDTO)
             const localVarPath = `/ding/messageList`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -58,7 +58,7 @@ export const DingControllerApiAxiosParamCreator = function (configuration?: Conf
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-            localVarRequestOptions.data = serializeDataIfNeeded(queryAnySatelliteDTO, localVarRequestOptions, configuration)
+            localVarRequestOptions.data = serializeDataIfNeeded(querySatellitesDTO, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -76,12 +76,12 @@ export const DingControllerApiFp = function(configuration?: Configuration) {
     return {
         /**
          * 
-         * @param {QueryAnySatelliteDTO} queryAnySatelliteDTO 
+         * @param {QuerySatellitesDTO} querySatellitesDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async dingControllerMessageList(queryAnySatelliteDTO: QueryAnySatelliteDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseListSDingTalkLog>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.dingControllerMessageList(queryAnySatelliteDTO, options);
+        async dingControllerMessageList(querySatellitesDTO: QuerySatellitesDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseListSDingTalkLog>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.dingControllerMessageList(querySatellitesDTO, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['DingControllerApi.dingControllerMessageList']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -97,12 +97,12 @@ export const DingControllerApiFactory = function (configuration?: Configuration,
     return {
         /**
          * 
-         * @param {QueryAnySatelliteDTO} queryAnySatelliteDTO 
+         * @param {QuerySatellitesDTO} querySatellitesDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        dingControllerMessageList(queryAnySatelliteDTO: QueryAnySatelliteDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListSDingTalkLog> {
-            return localVarFp.dingControllerMessageList(queryAnySatelliteDTO, options).then((request) => request(axios, basePath));
+        dingControllerMessageList(querySatellitesDTO: QuerySatellitesDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListSDingTalkLog> {
+            return localVarFp.dingControllerMessageList(querySatellitesDTO, options).then((request) => request(axios, basePath));
         },
     };
 };
@@ -113,11 +113,11 @@ export const DingControllerApiFactory = function (configuration?: Configuration,
 export interface DingControllerApiInterface {
     /**
      * 
-     * @param {QueryAnySatelliteDTO} queryAnySatelliteDTO 
+     * @param {QuerySatellitesDTO} querySatellitesDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    dingControllerMessageList(queryAnySatelliteDTO: QueryAnySatelliteDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListSDingTalkLog>;
+    dingControllerMessageList(querySatellitesDTO: QuerySatellitesDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListSDingTalkLog>;
 
 }
 
@@ -127,12 +127,12 @@ export interface DingControllerApiInterface {
 export class DingControllerApi extends BaseAPI implements DingControllerApiInterface {
     /**
      * 
-     * @param {QueryAnySatelliteDTO} queryAnySatelliteDTO 
+     * @param {QuerySatellitesDTO} querySatellitesDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public dingControllerMessageList(queryAnySatelliteDTO: QueryAnySatelliteDTO, options?: RawAxiosRequestConfig) {
-        return DingControllerApiFp(this.configuration).dingControllerMessageList(queryAnySatelliteDTO, options).then((request) => request(this.axios, this.basePath));
+    public dingControllerMessageList(querySatellitesDTO: QuerySatellitesDTO, options?: RawAxiosRequestConfig) {
+        return DingControllerApiFp(this.configuration).dingControllerMessageList(querySatellitesDTO, options).then((request) => request(this.axios, this.basePath));
     }
 }
 

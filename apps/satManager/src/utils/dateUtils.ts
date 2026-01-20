@@ -131,3 +131,72 @@ export const compareTimeOnly = (startTimeStr: string, endTimeStr: string) => {
 export const getStartOfDay = (dateStr: string | Date) => {
   return new Date(new Date(new Date(dateStr).toLocaleDateString()).getTime())
 }
+
+/**
+ * Element UI 时间选择器快捷选项（日期范围）
+ */
+export const datePickerShortcuts = [
+  {
+    text: '近3小时',
+    value: () => {
+      const end = new Date()
+      const start = new Date()
+      start.setTime(start.getTime() - 3600 * 1000 * 3)
+      return [start, end]
+    },
+  },
+  {
+    text: '近6小时',
+    value: () => {
+      const end = new Date()
+      const start = new Date()
+      start.setTime(start.getTime() - 3600 * 1000 * 6)
+      return [start, end]
+    },
+  },
+  {
+    text: '近12小时',
+    value: () => {
+      const end = new Date()
+      const start = new Date()
+      start.setTime(start.getTime() - 3600 * 1000 * 12)
+      return [start, end]
+    },
+  },
+  {
+    text: '1天前',
+    value: () => {
+      const end = new Date()
+      const start = new Date()
+      start.setTime(start.getTime() - 3600 * 1000 * 24)
+      return [start, end]
+    },
+  },
+  {
+    text: '2天前',
+    value: () => {
+      const end = new Date()
+      const start = new Date()
+      start.setTime(start.getTime() - 3600 * 1000 * 24 * 2)
+      return [start, end]
+    },
+  },
+  {
+    text: '一周前',
+    value: () => {
+      const end = new Date()
+      const start = new Date()
+      start.setTime(start.getTime() - 3600 * 1000 * 24 * 7)
+      return [start, end]
+    },
+  },
+  {
+    text: '一个月前',
+    value: () => {
+      const end = new Date()
+      const start = new Date()
+      start.setTime(start.getTime() - 3600 * 1000 * 24 * 30)
+      return [start, end]
+    },
+  },
+]

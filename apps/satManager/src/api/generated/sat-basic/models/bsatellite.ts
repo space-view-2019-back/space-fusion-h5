@@ -87,7 +87,6 @@ export interface BSatellite {
     'robotIds'?: Array<string>;
     'regularFrameParseConfig'?: RegularFrameParseConfig;
     'alnesFrameParseConfig'?: ALNESFrameParseConfig;
-    'bsatelliteDetails'?: Array<BSatellite>;
 }
 
 export const BSatelliteFrameTypeEnum = {

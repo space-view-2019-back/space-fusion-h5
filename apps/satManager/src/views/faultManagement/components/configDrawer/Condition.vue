@@ -40,7 +40,7 @@
         >
           <Switch
             v-if="item.component === 'switch'"
-            @change="changeValue($event, i)"
+            @change="changeValue($event, i as number)"
             v-model="formCondition.values[i]"
             :disabled="readonly"
           />
@@ -48,14 +48,13 @@
             style="width: 120px"
             :placeholder="item.placeholder"
             v-if="item.component === 'input'"
-            @change="changeValue($event, i)"
+            @change="changeValue($event, i as number)"
             v-model.trim="formCondition.values[i]"
             :readonly="readonly"
             clearable
           />
           <SelectV2
             style="width: 240px"
-            popper-class="def-el-select"
             :placeholder="item.placeholder"
             v-if="item.component === 'select'"
             @change="changeValue($event, index)"
@@ -210,13 +209,13 @@ const getPackageNameByParamCode = (paramId: any) => {
       /* 回显级联 */
       formCondition.value.paramValue.push(findParam.k, paramId)
       /* 如果values是可选值，回显procDescOptions */
-      if (findParam.v.includes('|')) {
-        let procDesc = findParam.l
-        let procDescOptions = procDesc.split('|').map((e: any) => {
-          let [key, label] = e.split('-')
-          return { key, label }
+      if (findParam.optionsStr?.includes('-')) {
+        const procDesc = findParam.optionsStr || ''
+        let _procDescOptions = procDesc.split('|').map((e: any) => {
+          let [value, label] = e.split('-')
+          return { value, label }
         })
-        procDescOptions.value = procDescOptions
+        procDescOptions.value = _procDescOptions
       }
       return true
     }
@@ -275,16 +274,20 @@ const changeParam = (value: any) => {
     props.data.form.paramId = ''
     return
   }
-  const lable = appStore.packageIdNameMaps[value[1]]
-  if (!lable) return
-  let [paramCode, procDesc] = lable.split('_')
+  const pkg = appStore.satelliteParamList.find((e) => e.v === value[0])
+  const param = pkg?.c.find((e) => e.v === value[1])
+
+  if (!param || !param.l) return
+  let [paramCode] = param.l.split('_')
   props.data.form.paramCode = paramCode
   props.data.form.paramId = value[1]
   let _procDescOptions: any[] = []
+  // @ts-ignore
+  const procDesc = param.optionsStr || ''
   if (procDesc && procDesc.includes('-')) {
     _procDescOptions = procDesc.split('|').map((e: any) => {
-      let [key, label] = e.split('-')
-      return { key, label }
+      let [value, label] = e.split('-')
+      return { value, label }
     })
   }
   procDescOptions.value = _procDescOptions
@@ -377,9 +380,9 @@ const addCondition = (fakeId: any, logic: any) => {
     :deep(.el-form-item__label) {
       white-space: nowrap;
     }
-    *:nth-child(n + 2) {
-      margin-left: 10px;
-    }
+    // *:nth-child(n + 2) {
+    //   margin-left: 10px;
+    // }
   }
   .rule-times {
     display: flex;

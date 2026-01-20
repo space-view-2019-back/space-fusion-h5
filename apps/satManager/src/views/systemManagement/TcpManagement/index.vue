@@ -54,7 +54,6 @@ const {
   tableData,
   providerList,
   getProviderList,
-  getSatelliteList,
   getData,
   startAutoRefresh,
   deleteTcp,
@@ -76,7 +75,6 @@ const tableRef = ref<any>(null)
 
 onMounted(() => {
   getProviderList()
-  getSatelliteList()
   getData({ satelliteId: '' })
   appStore.getSatelliteGroup()
   // 启动定时刷新

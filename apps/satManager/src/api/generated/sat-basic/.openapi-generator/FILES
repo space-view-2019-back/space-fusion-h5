@@ -60,8 +60,10 @@ docs/BUserSequence.md
 docs/BWatchApplyCache.md
 docs/BWatchRule.md
 docs/BatchCheckConflictPlanBO.md
+docs/BatchDataTransmissionTaskEditVO.md
 docs/BatchRemoveDTO.md
 docs/BatchRemoveInsDTO.md
+docs/BatchSaveImagingTaskEditVO.md
 docs/BatchSaveInsDTO.md
 docs/BatchSaveInstructionSeqDTO.md
 docs/BatchSaveTelemetryInsDTO.md
@@ -169,7 +171,6 @@ docs/ParamControllerApi.md
 docs/ParamImageControllerApi.md
 docs/ParamTotalVo.md
 docs/ProviderControllerApi.md
-docs/QueryAnySatelliteDTO.md
 docs/QueryApplyCenterInsDTO.md
 docs/QueryApplyCenterWatchDTO.md
 docs/QueryApplyInsDTO.md
@@ -182,6 +183,7 @@ docs/QueryHtqgkclParamDto.md
 docs/QueryInsDTO.md
 docs/QueryInstructionRecordDTO.md
 docs/QueryJudeRuleDTO.md
+docs/QueryMenuSatelliteDTO.md
 docs/QueryParamImageDto.md
 docs/QueryParamWatchRuleDTO.md
 docs/QuerySatUnitTotalDetail.md
@@ -283,8 +285,10 @@ models/alnesframe-parse-config.ts
 models/anomaly-result.ts
 models/auth-range-vo.ts
 models/batch-check-conflict-plan-bo.ts
+models/batch-data-transmission-task-edit-vo.ts
 models/batch-remove-dto.ts
 models/batch-remove-ins-dto.ts
+models/batch-save-imaging-task-edit-vo.ts
 models/batch-save-ins-dto.ts
 models/batch-save-instruction-seq-dto.ts
 models/batch-save-telemetry-ins-dto.ts
@@ -407,7 +411,6 @@ models/page-instruction-record-vo.ts
 models/page-object.ts
 models/page-rtelemetry-plan-instruction.ts
 models/param-total-vo.ts
-models/query-any-satellite-dto.ts
 models/query-apply-center-ins-dto.ts
 models/query-apply-center-watch-dto.ts
 models/query-apply-ins-dto.ts
@@ -420,6 +423,7 @@ models/query-htqgkcl-param-dto.ts
 models/query-ins-dto.ts
 models/query-instruction-record-dto.ts
 models/query-jude-rule-dto.ts
+models/query-menu-satellite-dto.ts
 models/query-param-image-dto.ts
 models/query-param-watch-rule-dto.ts
 models/query-sat-unit-total-detail.ts

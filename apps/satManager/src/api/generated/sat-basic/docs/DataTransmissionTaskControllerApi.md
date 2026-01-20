@@ -215,7 +215,7 @@ No authorization required
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **dataTransmissionTaskControllerSaveBatch**
-> CommonResponseObject dataTransmissionTaskControllerSaveBatch(dataTransmissionTaskEditVO)
+> CommonResponseObject dataTransmissionTaskControllerSaveBatch(batchDataTransmissionTaskEditVO)
 
 批量保存多个数传任务，支持一次性创建或更新多个数传任务
 
@@ -224,16 +224,17 @@ No authorization required
 ```typescript
 import {
     DataTransmissionTaskControllerApi,
-    Configuration
+    Configuration,
+    BatchDataTransmissionTaskEditVO
 } from './api';
 
 const configuration = new Configuration();
 const apiInstance = new DataTransmissionTaskControllerApi(configuration);
 
-let dataTransmissionTaskEditVO: Array<DataTransmissionTaskEditVO>; //
+let batchDataTransmissionTaskEditVO: BatchDataTransmissionTaskEditVO; //
 
 const { status, data } = await apiInstance.dataTransmissionTaskControllerSaveBatch(
-    dataTransmissionTaskEditVO
+    batchDataTransmissionTaskEditVO
 );
 ```
 
@@ -241,7 +242,7 @@ const { status, data } = await apiInstance.dataTransmissionTaskControllerSaveBat
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
-| **dataTransmissionTaskEditVO** | **Array<DataTransmissionTaskEditVO>**|  | |
+| **batchDataTransmissionTaskEditVO** | **BatchDataTransmissionTaskEditVO**|  | |
 
 
 ### Return type

@@ -554,7 +554,7 @@ const handleSelectTestPaper = (row: TestListRecord) => {
     }
   }
   .left-container {
-    display: none;
+    display: none !important;
   }
 }
 

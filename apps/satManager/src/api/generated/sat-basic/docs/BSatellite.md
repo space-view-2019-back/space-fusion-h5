@@ -62,7 +62,6 @@ Name | Type | Description | Notes
 **robotIds** | **Array&lt;string&gt;** |  | [optional] [default to undefined]
 **regularFrameParseConfig** | [**RegularFrameParseConfig**](RegularFrameParseConfig.md) |  | [optional] [default to undefined]
 **alnesFrameParseConfig** | [**ALNESFrameParseConfig**](ALNESFrameParseConfig.md) |  | [optional] [default to undefined]
-**bsatelliteDetails** | [**Array&lt;BSatellite&gt;**](BSatellite.md) |  | [optional] [default to undefined]
 
 ## Example
 
@@ -127,7 +126,6 @@ const instance: BSatellite = {
     robotIds,
     regularFrameParseConfig,
     alnesFrameParseConfig,
-    bsatelliteDetails,
 };
 ```
 

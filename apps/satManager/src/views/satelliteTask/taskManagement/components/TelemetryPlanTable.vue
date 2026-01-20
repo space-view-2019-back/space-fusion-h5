@@ -13,7 +13,7 @@
     >
       <vxe-column type="seq" title="序号" width="55" />
 
-      <vxe-column title="圈次类型" width="80">
+      <vxe-column title="圈次类型" width="100">
         <template #default="{ row }">
           <Tag type="warning" v-if="row.mergeDetail">合并圈次</Tag>
           <Tag type="warning" v-if="row.uploadFlag">数据上注</Tag>
@@ -130,6 +130,7 @@
               type="primary"
               link
               @click="editTelemetryPlan(row)"
+              v-auth="['编辑测控任务', route, app.satellite?.id]"
               class="!ml-[5px]"
             >
               管理
@@ -138,15 +139,17 @@
               type="primary"
               link
               @click="showLogDialog(row)"
-              class="!ml-[5px]"
+              class="ml-[5px]!"
+              v-auth="['测控任务日志', route, app.satellite?.id]"
             >
               日志
             </Button>
-            <Button
+              <!-- v-auth="['删除测控任务', route, app.satellite?.id]" -->
+              <Button
               type="danger"
               link
               @click="emit('delete', row)"
-              class="!ml-[5px]"
+              class="ml-[5px]!"
             >
               删除
             </Button>
@@ -171,12 +174,16 @@ import dayjs from 'dayjs'
 
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
+import { useRoute } from 'vue-router'
+
 import { Button, Tag, Tooltip } from '@monorepo/ui'
 
 import DetailDialog from './DetailDialog.vue'
 import LogDetailDialog from './LogDetailDialog.vue'
 
 const taskManageStore = useTaskManageStore()
+
+const route = useRoute()
 
 const app = useAppStore()
 

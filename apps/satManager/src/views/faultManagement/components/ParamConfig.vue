@@ -16,6 +16,7 @@
         type="info"
         size="small"
         @click="openConfigDrawer()"
+        v-auth="['新增或编辑规则', route, satelliteId, 'paramConfig']"
       >
         新增规则
       </Button>
@@ -24,6 +25,7 @@
         type="primary"
         @click="aiRecommend"
         class="ai-badge !text-sm"
+        v-auth="['AI判读推荐', route, satelliteId, 'paramConfig']"
       >
         AI判读推荐
       </Button>
@@ -71,6 +73,7 @@
               <div
                 class="flex h-[30px] w-[188px] cursor-pointer items-center justify-center gap-2 rounded border border-(--border-dark) select-none hover:bg-(--fill-darker)"
                 @click="openConfigDrawer(row.paramId)"
+                v-auth="['新增或编辑规则', route, satelliteId, 'paramConfig']"
               >
                 <el-icon color="var(--text-primary)">
                   <Plus />
@@ -97,7 +100,30 @@
                   >
                     人工
                   </div>
-                  <span>{{ item.watchRule.ruleTitle }}</span>
+                  <span class="flex-1">{{ item.watchRule.ruleTitle }}</span>
+                  <Tag
+                    v-if="
+                      item.watchRule && item.watchRule.applyStatus !== undefined
+                    "
+                    effect="plain"
+                    size="small"
+                    :type="getStatusType(item.watchRule.applyStatus)"
+                  >
+                    {{ getApplyStatus(item.watchRule.applyStatus) }}
+                  </Tag>
+                  <!-- 加个删除按钮，除了校对中和审核中不允许删除，其他的都显示删除按钮 -->
+                  <Button
+                    link
+                    v-if="
+                      item.watchRule &&
+                      ![1, 3].includes(item.watchRule?.applyStatus)
+                    "
+                    type="danger"
+                    size="small"
+                    @click.stop="deleteRule(item.watchRule)"
+                    :icon="Delete"
+                    v-auth="['删除规则', route, satelliteId, 'paramConfig']"
+                  />
                 </div>
               </div>
             </div>
@@ -134,7 +160,7 @@ import {
   queryRuleList,
   removeRuleApi,
 } from '@common/api/sat-basic/WatchRuleModel'
-import { Plus, Search } from '@element-plus/icons-vue'
+import { Delete, Plus, Search } from '@element-plus/icons-vue'
 import { useElementSize } from '@vueuse/core'
 import { cloneDeep } from 'lodash-es'
 import PinyinMatch from 'pinyin-match'
@@ -142,9 +168,11 @@ import PinyinMatch from 'pinyin-match'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { watch } from 'vue'
 
-import { ElMessage } from 'element-plus'
+import { useRoute } from 'vue-router'
 
-import { Button, Input } from '@monorepo/ui'
+import { ElMessage, ElMessageBox } from 'element-plus'
+
+import { Button, Input, Tag } from '@monorepo/ui'
 
 import { useAppStore, useFaultManagementStore } from '@/store'
 import eventbus from '@/utils/eventbus'
@@ -157,7 +185,8 @@ import BacktrackDialog from './BacktrackDialog.vue'
 
 const appStore = useAppStore()
 const FMStore = useFaultManagementStore()
-
+const route = useRoute()
+const satelliteId = computed(() => appStore.satellite?.id)
 const search = ref('')
 
 // 添加定时器引用
@@ -268,8 +297,7 @@ const getParamType = (paramType: string) => {
   return paramTypeMap[paramType] || '--'
 }
 
-const getStatusType = (row: any) => {
-  const applyStatus = row?.applyStatus
+const getStatusType = (applyStatus: number) => {
   switch (applyStatus) {
     case 0:
       return 'warning'
@@ -288,8 +316,7 @@ const getStatusType = (row: any) => {
   }
 }
 
-const getApplyStatus = (row: any) => {
-  let applyStatus = row?.applyStatus
+const getApplyStatus = (applyStatus: number) => {
   switch (applyStatus) {
     case 0:
       return '待提交'
@@ -360,13 +387,26 @@ const editFlow = async (watchRule: any) => {
   })
   eventbus.$emit('showApplication', true)
 }
-const deleteConfig = async (row: any) => {
-  const applyStatus = row.applyStatus
-  if (applyStatus === 1 || applyStatus === 3) {
+
+const deleteRule = async (watchRule: any) => {
+  const applyStatus = watchRule.applyStatus
+  if ([1, 3].includes(applyStatus)) {
     ElMessage.error('当前规则正在校对或审核中，无法删除')
     return
   }
-  const { status } = await removeRuleApi(row.versionId)
+
+  try {
+    await ElMessageBox.confirm('确定删除该规则？', '提示', {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning',
+    })
+  } catch {
+    // 用户取消
+    return
+  }
+
+  const { status } = await removeRuleApi(watchRule.versionId)
   if (status) {
     ElMessage.success('删除成功')
     await fetchData()

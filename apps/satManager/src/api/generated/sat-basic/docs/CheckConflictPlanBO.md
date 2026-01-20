@@ -8,7 +8,7 @@ Name | Type | Description | Notes
 **satelliteId** | **string** |  | [default to undefined]
 **key** | **string** |  | [optional] [default to undefined]
 **type** | **string** |  | [default to undefined]
-**stationId** | **string** |  | [default to undefined]
+**stationId** | **string** |  | [optional] [default to undefined]
 **startTime** | **string** |  | [default to undefined]
 **endTime** | **string** |  | [default to undefined]
 

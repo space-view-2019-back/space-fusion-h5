@@ -297,8 +297,6 @@ const filterParams = () => {
 const filteredItems = computed<Array<any>>(() => {
   const packs = filterPacks()
   const params = filterParams()
-  // @ts-ignore
-  console.log(packs.concat(params), 'packs.concat(params)')
 
   // @ts-ignore
   return packs.concat(params)
@@ -316,9 +314,9 @@ const visibleItems = computed(() => {
     filteredItems.value.length
   )
 
-  console.log(filteredItems.value, '----')
-
-  return filteredItems.value.slice(startIndex.value, endIndex)
+  return filteredItems.value
+    .slice(startIndex.value, endIndex)
+    .filter((i) => i.l || i.title)
 })
 
 // 处理滚动事件

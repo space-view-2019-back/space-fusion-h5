@@ -18,7 +18,7 @@ export interface CheckConflictPlanBO {
     'satelliteId': string;
     'key'?: string;
     'type': CheckConflictPlanBOTypeEnum;
-    'stationId': string;
+    'stationId'?: string;
     'startTime': string;
     'endTime': string;
 }

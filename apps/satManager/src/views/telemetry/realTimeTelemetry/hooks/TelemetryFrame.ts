@@ -1,3 +1,7 @@
+import {
+  getLastTelemetryPlanApi,
+  LastTelemetryPlan,
+} from '@common/api/sat-basic/constellation'
 import dayjs from 'dayjs'
 
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
@@ -104,6 +108,13 @@ export const useTelemetryFrameWebsocket = () => {
   watch([() => app.satellite?.id], () => {
     sendId.value = ''
     sendSatelliteId.value = ''
+    socketData.value = {
+      timeList: [],
+      rightList: [],
+      emptyList: [],
+      tags: [],
+    }
+    getLastTelemetryPlan()
   })
 
   function addTwoSeconds(timeArray: string[], second: number) {
@@ -123,21 +134,58 @@ export const useTelemetryFrameWebsocket = () => {
     if (!RTTStore.lastTelemetryPlan?.id) {
       return
     }
+
     const connectKey = {
       type: MessageType.realTimeTelemetryFrame,
       params: RTTStore.lastTelemetryPlan.id,
     }
-    console.log('连接数据推送 T : ', connectKey)
+    if (!webSocket.value) {
+      return setTimeout(() => {
+        reconnectSocket()
+      }, 10)
+    }
     webSocket.value?.sendMessage(connectKey)
   }
 
+  watch(
+    [() => RTTStore.lastTelemetryPlan],
+    () => {
+      reconnectSocket()
+    },
+    {
+      deep: true,
+      immediate: true,
+    }
+  )
+
   // 数据接收
-  const socketData = ref<WebSocketData>()
+  const socketData = ref<WebSocketData>({
+    timeList: [],
+    rightList: [],
+    emptyList: [],
+    tags: [],
+  })
   const onWSMessage = (data: WebSocketData) => {
+    // 如果没有订阅ID，说明当前没有有效的订阅，忽略所有消息
+    if (!sendId.value) {
+      return
+    }
+
+    if (!Object.keys(data).length) {
+      socketData.value = {
+        timeList: [],
+        rightList: [],
+        emptyList: [],
+        tags: [],
+      }
+      return
+    }
+
     if (!data) {
       return
     }
-    if (data.emptyList.length || data.rightList.length) {
+
+    if (data.emptyList?.length || data.rightList?.length) {
       data.emptyList.push(...[0, 0])
       data.rightList.push(...[0, 0])
       data.timeList.push(addTwoSeconds(data.timeList, 1))
@@ -146,7 +194,39 @@ export const useTelemetryFrameWebsocket = () => {
     socketData.value = data
   }
 
+  /**
+   * 获取当前卫星圈次信息
+   */
+  const getLastTelemetryPlan = async () => {
+    if (!app.satellite?.id) {
+      return
+    }
+    const res = await getLastTelemetryPlanApi(app.satellite?.id)
+    if (res.status) {
+      if (!res.info) {
+        // 清空之前的数据和订阅ID，防止使用旧数据
+        socketData.value = {
+          timeList: [],
+          rightList: [],
+          emptyList: [],
+          tags: [],
+        }
+        sendId.value = ''
+        RTTStore.setLastTelemetryPlan({
+          satelliteId: app.satellite?.id,
+        } as LastTelemetryPlan)
+        return
+      }
+
+      RTTStore.setLastTelemetryPlan({
+        ...res.info,
+        satelliteId: app.satellite?.id,
+      })
+    }
+  }
+
   onMounted(() => {
+    getLastTelemetryPlan()
     reconnectSocket()
   })
 

@@ -112,7 +112,7 @@ No authorization required
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **imagingTaskControllerSaveBatch**
-> CommonResponseObject imagingTaskControllerSaveBatch(imagingTaskEditVO)
+> CommonResponseObject imagingTaskControllerSaveBatch(batchSaveImagingTaskEditVO)
 
 批量保存多个成像任务，支持一次性创建或更新多个成像任务
 
@@ -121,16 +121,17 @@ No authorization required
 ```typescript
 import {
     ImagingTaskControllerApi,
-    Configuration
+    Configuration,
+    BatchSaveImagingTaskEditVO
 } from './api';
 
 const configuration = new Configuration();
 const apiInstance = new ImagingTaskControllerApi(configuration);
 
-let imagingTaskEditVO: Array<ImagingTaskEditVO>; //
+let batchSaveImagingTaskEditVO: BatchSaveImagingTaskEditVO; //
 
 const { status, data } = await apiInstance.imagingTaskControllerSaveBatch(
-    imagingTaskEditVO
+    batchSaveImagingTaskEditVO
 );
 ```
 
@@ -138,7 +139,7 @@ const { status, data } = await apiInstance.imagingTaskControllerSaveBatch(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
-| **imagingTaskEditVO** | **Array<ImagingTaskEditVO>**|  | |
+| **batchSaveImagingTaskEditVO** | **BatchSaveImagingTaskEditVO**|  | |
 
 
 ### Return type

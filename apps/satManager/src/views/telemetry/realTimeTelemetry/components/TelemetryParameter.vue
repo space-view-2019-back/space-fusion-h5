@@ -50,6 +50,7 @@ const updateValue = (tab: any) => {
   const currentItem = paramGroup.value.find((i) => i.v == tab)
   if (currentItem) {
     // 只需要设置 currentTab，packType 会通过 Table.vue 中的 watch 自动同步
+    RTTStore.setPackType(currentItem.type)
     RTTStore.setCurrentTab(tab)
   }
 }

@@ -14,9 +14,9 @@
         >
           <SelectOption
             v-for="item in satelliteList"
-            :key="item.id"
-            :label="item.cnName || item.enName || item.id"
-            :value="item.id"
+            :key="item.value"
+            :label="item.label"
+            :value="item.value"
           />
         </Select>
       </FormLabel>
@@ -33,11 +33,18 @@
     </div>
 
     <div class="ml-auto flex">
-      <Button type="primary" @click="$emit('add')">新增</Button>
+      <Button
+        type="primary"
+        @click="$emit('add')"
+        v-auth="['新增或编辑钉钉机器人', route]"
+      >
+        新增
+      </Button>
       <Button
         type="danger"
         @click="$emit('delete')"
         :disabled="selectedLength === 0"
+        v-auth="['删除钉钉机器人', route]"
       >
         删除
       </Button>
@@ -46,14 +53,23 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, watch } from 'vue'
+import { computed, reactive, watch } from 'vue'
+
+import { useRoute } from 'vue-router'
 
 import { Button, FormLabel, Input, Select, SelectOption } from '@monorepo/ui'
 
+import { useAppStore } from '@/store'
+
+const route = useRoute()
+
 const props = defineProps<{
-  satelliteList: any[]
   selectedLength: number
 }>()
+
+const appStore = useAppStore()
+
+const satelliteList = computed(() => appStore.satelliteGroupCascader)
 
 const emit = defineEmits(['search', 'add', 'delete'])
 

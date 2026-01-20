@@ -25,7 +25,12 @@
             @confirm="removeGroup(form.id)"
           >
             <template #reference>
-              <el-button class="del-button" type="danger" size="small">
+              <el-button
+                class="del-button"
+                type="danger"
+                size="small"
+                v-auth="['删除指令分组', route, satellite?.id]"
+              >
                 删除
               </el-button>
             </template>
@@ -36,6 +41,7 @@
             size="small"
             :loading="loading"
             @click="saveOrUpdateGroup"
+            v-auth="['新增或编辑指令分组', route, satellite?.id]"
           >
             确 定
           </el-button>
@@ -48,6 +54,8 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, reactive, ref } from 'vue'
 
+import { useRoute } from 'vue-router'
+
 import type { FormInstance, FormRules } from 'element-plus'
 import { ElMessage } from 'element-plus'
 
@@ -59,7 +67,7 @@ import type { InstructionGroup } from '../types'
 
 const appStore = useAppStore()
 const satellite = computed(() => appStore.satellite)
-
+const route = useRoute()
 const formRef = ref<FormInstance>()
 const visible = ref(false)
 const loading = ref(false)

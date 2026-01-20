@@ -5,6 +5,7 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
+**satelliteId** | **string** |  | [default to undefined]
 **presetId** | **string** |  | [optional] [default to undefined]
 **imagingTask** | [**BImagingTask**](BImagingTask.md) |  | [optional] [default to undefined]
 **isNeedInstruction** | **boolean** |  | [optional] [default to undefined]
@@ -18,6 +19,7 @@ Name | Type | Description | Notes
 import { ImagingTaskEditVO } from './api';
 
 const instance: ImagingTaskEditVO = {
+    satelliteId,
     presetId,
     imagingTask,
     isNeedInstruction,

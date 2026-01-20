@@ -47,6 +47,7 @@
 
 <script setup lang="ts">
 import { Search } from '@element-plus/icons-vue'
+import PinyinMatch from 'pinyin-match'
 
 import { computed, ref } from 'vue'
 
@@ -80,10 +81,6 @@ interface Node {
   k: string
 }
 
-const handleClick = (e: Node) => {
-  //   currentPkgId.value = e.v
-}
-
 const changeNode = (node: any) => {
   if (node.label == '本圈报警' || node.l == '本圈报警') {
     return
@@ -110,7 +107,9 @@ const changeNode = (node: any) => {
 const satelliteParamList = computed(() => {
   if (search.value) {
     return RTTStore.satelliteParamList.filter(
-      (i) => i.label.includes(search.value) || i.l.includes(search.value)
+      (i) =>
+        PinyinMatch.match(i.l, search.value) ||
+        PinyinMatch.match(i.label, search.value)
     )
   }
   return RTTStore.satelliteParamList

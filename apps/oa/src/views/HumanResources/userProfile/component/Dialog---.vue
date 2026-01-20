@@ -116,7 +116,7 @@ watch([() => props.visible], () => {
     }
   }
   .left-container {
-    display: none;
+    display: none !important;
   }
 }
 

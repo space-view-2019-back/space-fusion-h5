@@ -41,13 +41,15 @@ export interface PackParam {
 }
 export const getParamAssignInfoApi = (
   satelliteId: number | string,
-  onlyPackage?: boolean
+  onlyPackage: boolean = false,
+  showDesc: boolean = false
 ) => {
   return axios.postJson<ParamAssignInfo[]>(
     `/sat-basic/param/getParamAssignInfo`,
     {
       satelliteId,
       onlyPackage,
+      showDesc,
     }
   )
 }

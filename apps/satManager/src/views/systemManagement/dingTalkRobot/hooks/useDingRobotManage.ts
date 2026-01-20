@@ -12,20 +12,7 @@ import { dingRobotApi, satelliteApi } from '@/utils/generatedRequest'
 export function useDingRobotManage() {
   const loading = ref(false)
   const tableData = ref<DingBootVo[]>([])
-  const satelliteList = ref<any[]>([])
   const msgTypeList = ref<any[]>([])
-
-  // 获取卫星列表
-  const getSatelliteList = async () => {
-    try {
-      const response = await satelliteApi.satelliteControllerList({})
-      if (response.data.status && response.data.info) {
-        satelliteList.value = response.data.info || []
-      }
-    } catch (error) {
-      console.error(error)
-    }
-  }
 
   // 获取消息类型列表
   const getMsgTypeList = async () => {
@@ -55,10 +42,10 @@ export function useDingRobotManage() {
   }
 
   // 删除钉钉机器人
-  const deleteDingRobot = async (dataId: string) => {
+  const deleteDingRobot = async (row: DingBootVo) => {
     try {
       await ElMessageBox.confirm(
-        '此操作将删除该钉钉机器人配置，是否继续?',
+        `此操作将删除【${row.name}】钉钉机器人，是否继续?`,
         '提示',
         {
           confirmButtonText: '确定',
@@ -67,7 +54,7 @@ export function useDingRobotManage() {
         }
       )
 
-      const response = await dingRobotApi.dingRobotControllerRemove(dataId)
+      const response = await dingRobotApi.dingRobotControllerRemove(row.id!)
       if (response.data.status) {
         ElMessage.success('删除成功')
         return true
@@ -136,9 +123,7 @@ export function useDingRobotManage() {
   return {
     loading,
     tableData,
-    satelliteList,
     msgTypeList,
-    getSatelliteList,
     getMsgTypeList,
     getData,
     deleteDingRobot,

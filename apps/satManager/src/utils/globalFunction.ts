@@ -75,6 +75,11 @@ export function randomWarmColor() {
 
 // 计算进度百分比
 export const useProgressPercentage = (): any => {
+  function isTimestamp(input: string | number) {
+    const str = String(input)
+    return /^\d{10}$/.test(str) // 只检查是否为10位纯数字
+  }
+
   // 计算进度百分比
   const getProgressPercentage = (row: any, systemTime: string): number => {
     let plan = row
@@ -88,9 +93,14 @@ export const useProgressPercentage = (): any => {
 
     let currentTime = new Date().toISOString()
     if (systemTime) {
-      currentTime = dayjs(Number(systemTime) * 1000)
-        .add(8, 'hour')
-        .format('YYYY-MM-DD HH:mm:ss')
+      if (isTimestamp(systemTime)) {
+        currentTime = dayjs(Number(systemTime) * 1000)
+          .format('YYYY-MM-DD HH:mm:ss')
+      } else {
+        currentTime = dayjs(systemTime)
+          .add(8, 'hour')
+          .format('YYYY-MM-DD HH:mm:ss')
+      }
     }
 
     const {

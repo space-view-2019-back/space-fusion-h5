@@ -106,8 +106,6 @@ export const useSatelliteParam = () => {
   const setPackNodes = () => {
     RTTStore.initUserSelectParam()
     const ids = Object.keys(RTTStore.localParamsId)
-    console.log(ids, 'ids')
-
     const packType = RTTStore.packType
 
     nextTick(() => {
@@ -153,10 +151,12 @@ export const useSatelliteParam = () => {
           RTTStore.localParamsId[i.v] || paramGroup.value[i.v]?.check || false,
       })),
     ]
+
     RTTStore.setPackNodes(
       satelliteParamList.value[0].v,
       satelliteParamList.value[0]
     )
+
     RTTStore.setSatelliteParamList(satelliteParamList.value)
 
     if (!RTTStore.currentTab) {
@@ -171,6 +171,22 @@ export const useSatelliteParam = () => {
     if (!satelliteParamList.value[0]) {
       return
     }
+    if (!app.satellite?.id) {
+      return
+    }
+    // 判断内存中是否存在当前卫星的参数
+    const localData = localStorage.getItem(RTTStore.localCurrentTabKey)
+
+    if (localData) {
+      const data = JSON.parse(localData)
+      if (data[app.satellite.id]) {
+        const item = data[app.satellite.id]
+        RTTStore.setPackType(item.type)
+        RTTStore.setCurrentTab(item.tab)
+        return
+      }
+    }
+
     const item = satelliteParamList.value[0]
     item.check = true
     RTTStore.currentTab = item.v

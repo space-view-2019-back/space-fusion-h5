@@ -246,6 +246,11 @@ const convertFileSize = (size: number) => {
     size /= 1024
     index++
   }
+
+  if (typeof size !== 'number') {
+    return '-'
+  }
+
   return size.toFixed(2) + ' ' + units[index]
 }
 

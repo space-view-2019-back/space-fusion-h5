@@ -16,7 +16,7 @@
       >
         <template #default="{ text }">
           <div class="resource-name-text">
-            {{ text }}
+            {{ text }}  {{ listItem.id }}
           </div>
         </template>
       </EditableText>

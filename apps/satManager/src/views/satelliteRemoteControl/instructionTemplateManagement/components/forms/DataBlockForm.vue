@@ -57,6 +57,8 @@
           align="center"
           size="small"
           max-height="300"
+          min-height="200"
+          :scroll-y="{ enabled: true, gt: 0 }"
         >
           <vxe-column
             type="seq"
@@ -71,6 +73,7 @@
                 v-model="row.channelCode"
                 placeholder="请选择类型"
                 size="small"
+                :teleported="true"
               >
                 <SelectOption
                   v-for="item in channelOptions"
@@ -87,6 +90,7 @@
                 v-model="row.offsetTimeType"
                 placeholder="请选择基准"
                 size="small"
+                :teleported="true"
               >
                 <SelectOption
                   v-for="item in timeOptions"

@@ -36,6 +36,7 @@
             type="primary"
             plain
             @click="onSendStart"
+            v-auth="['暂停继续', route, appStore.satellite?.id]"
           >
             继续
           </Button>
@@ -45,6 +46,7 @@
             type="primary"
             plain
             @click="onSendPause"
+            v-auth="['暂停继续', route, appStore.satellite?.id]"
           >
             暂停
           </Button>
@@ -52,6 +54,7 @@
       </div>
 
       <div
+        ref="scrollContainerRef"
         class="scroll-container h-[calc(100%-45px)] overflow-y-scroll px-[8px] pt-[12px] pb-[2%]"
         @mouseenter="onMouseEnter"
         @mouseleave="onMouseLeave"
@@ -79,7 +82,8 @@
                 <el-icon
                   :class="{
                     'is-loading':
-                      item.processing || isStepLoading(0, item.sendStatus),
+                      queueStatus != enums.queueStatus.INTERRUPTED.value &&
+                      (item.processing || isStepLoading(0, item.sendStatus)),
                     'is-waiting':
                       item.sendStatus === enums.sendStatus.HANDLE_WAITING.value,
                   }"
@@ -106,16 +110,18 @@
                 <div class="instruction-item__header-left">
                   <!-- 序号 -->
                   <span class="instruction-item__sort">
-                    {{ item.sort + 1 }}
+                    {{ item.sort }}
                   </span>
 
                   <Button
                     size="small"
-                    class="!px-[5px]"
+                    class="px-[5px]!"
                     @click.stop="onRemoveIns(item.id)"
+                    v-auth="['移除指令', route, appStore.satellite?.id]"
                     v-if="
-                      queueStatus == enums.queueStatus.STARTED.value &&
-                      queueStatus == enums.queueStatus.STOPPED.value
+                      queueStatus == enums.queueStatus.STOPPED.value &&
+                      isRemovable(item.sendStatus) &&
+                      item.instructionSendType != 4
                     "
                   >
                     <el-icon class="instruction-item__delete-btn" size="small">
@@ -158,6 +164,7 @@
                   <Step
                     title="指令前判"
                     :status="getStepStatus(0, item.sendStatus)"
+                    v-if="item.instructionSendType != 4"
                   >
                     <template #icon>
                       <el-icon
@@ -284,6 +291,7 @@
                   <Step
                     title="指令后判"
                     :status="getStepStatus(2, item.sendStatus)"
+                    v-if="item.instructionSendType != 4"
                   >
                     <template #icon>
                       <el-icon
@@ -365,6 +373,8 @@ import { useElementSize } from '@vueuse/core'
 
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
+import { useRoute } from 'vue-router'
+
 import { ElMessage } from 'element-plus'
 import { ElIcon, ElTag } from 'element-plus'
 
@@ -375,7 +385,7 @@ import { useInstructionSendStore } from '../store/useInstructionSendStore'
 
 const appStore = useAppStore()
 const instructionSendStore = useInstructionSendStore()
-
+const route = useRoute()
 const isAutoFocus = ref(true)
 let autoFocusTimeoutId: any = null
 const isHoverPaused = ref(false)
@@ -385,6 +395,7 @@ const queueStatus = ref(0)
 const queueStatusDesc = ref('')
 const insTimeline = ref<{ data: any[] }>({ data: [] })
 const timelineContainerRef = ref<HTMLElement | null>(null)
+const scrollContainerRef = ref<HTMLElement | null>(null)
 const currentPlan = computed(() => instructionSendStore.currentPlan)
 
 // TODO: 需要实现权限检查逻辑
@@ -602,6 +613,8 @@ watch([() => currentPlan.value?.id], () => {
 const onWSMessage = (_data: any) => {
   let data = _data
 
+  console.log(data, ' onWSMessage  data')
+
   if (!data) {
     queueStatus.value = enums.queueStatus.NOT_START.value
     queueStatusDesc.value = ''
@@ -621,6 +634,11 @@ const onWSMessage = (_data: any) => {
 onWSMessage({})
 
 const onSendStart = async () => {
+  if (!currentPlan.value?.id) {
+    ElMessage.error('无过境圈次！')
+    return
+  }
+
   const resumePromise =
     await instructionQueueApi.instructionQueueControllerResumeInsSending({
       telemetryPlanId: currentPlan.value.id,
@@ -635,6 +653,11 @@ const onSendStart = async () => {
 }
 
 const onSendPause = async () => {
+  if (!currentPlan.value?.id) {
+    ElMessage.error('无过境圈次！')
+    return
+  }
+
   // 暂停圈次
   const suspendPromise =
     await instructionQueueApi.instructionQueueControllerSuspendInsSending({
@@ -650,8 +673,6 @@ const onSendPause = async () => {
 }
 
 const onRemoveIns = async (insId: number) => {
-  console.log(insId, 'insId')
-
   // 暂停圈次
   const suspendPromise =
     await instructionQueueApi.instructionQueueControllerSuspendInsSending({
@@ -701,6 +722,19 @@ const smoothScrollTo = (
   animateScroll()
 }
 
+// 滚动到底部
+const scrollToBottom = () => {
+  if (scrollContainerRef.value) {
+    const targetScrollTop =
+      scrollContainerRef.value.scrollHeight -
+      scrollContainerRef.value.clientHeight
+
+    smoothScrollTo(scrollContainerRef.value, targetScrollTop, 300)
+  }
+}
+
+Bus.$on('scrollToBottom', scrollToBottom)
+
 const onMouseEnter = () => {
   isHoverPaused.value = true
   if (hoverTimer) {
@@ -718,6 +752,10 @@ const onMouseLeave = () => {
 const startAutoFocusOnCurrentIns = async () => {
   while (true) {
     if (isExit.value) {
+      break
+    }
+
+    if (queueStatusDesc.value.includes('遥测接收-终止')) {
       break
     }
 
@@ -794,6 +832,16 @@ const smartSuspendAutoFocus = () => {
   }
 }
 
+// 是否可移除
+const isRemovable = (status: number) => {
+  return ![
+    enums.sendStatus.STOP_SEND.value,
+    enums.sendStatus.REMOVE.value,
+    enums.sendStatus.SKIP_SEND.value,
+    enums.sendStatus.HANDLE_SUCCESS.value,
+  ].includes(status)
+}
+
 const subscribePlanWSData = (planId: number) => {
   // 通知后端页面订阅卫星
   const connectKey = {
@@ -835,6 +883,7 @@ onBeforeUnmount(() => {
   if (hoverTimer) {
     clearTimeout(hoverTimer)
   }
+  Bus.$off('scrollToBottom')
 })
 </script>
 

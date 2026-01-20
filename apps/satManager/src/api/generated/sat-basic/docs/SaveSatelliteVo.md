@@ -16,7 +16,7 @@ Name | Type | Description | Notes
 **expInfo** | **string** |  | [optional] [default to undefined]
 **description** | **string** |  | [optional] [default to undefined]
 **lifeYear** | **number** |  | [optional] [default to undefined]
-**chiefDesignerList** | **Array&lt;string&gt;** |  | [optional] [default to undefined]
+**chiefDesignerList** | **Array&lt;string&gt;** |  | [default to undefined]
 **chiefDesigner** | **string** |  | [optional] [default to undefined]
 **operationsManager** | **string** |  | [optional] [default to undefined]
 **satelliteExpInfo** | [**SatelliteExpInfo**](SatelliteExpInfo.md) |  | [default to undefined]

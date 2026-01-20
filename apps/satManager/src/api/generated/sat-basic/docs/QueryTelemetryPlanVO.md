@@ -5,8 +5,7 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**satelliteId** | **string** |  | [default to undefined]
-**menuId** | **string** |  | [optional] [default to undefined]
+**satelliteIds** | **Array&lt;string&gt;** |  | [default to undefined]
 **stationId** | **string** |  | [optional] [default to undefined]
 **startTime** | **string** |  | [default to undefined]
 **endTime** | **string** |  | [default to undefined]
@@ -20,8 +19,7 @@ Name | Type | Description | Notes
 import { QueryTelemetryPlanVO } from './api';
 
 const instance: QueryTelemetryPlanVO = {
-    satelliteId,
-    menuId,
+    satelliteIds,
     stationId,
     startTime,
     endTime,

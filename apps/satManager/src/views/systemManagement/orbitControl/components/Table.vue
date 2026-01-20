@@ -69,6 +69,7 @@
             link
             v-if="row.status === 1"
             @click="downloadFile(row.id)"
+            v-auth="['轨控任务下载', route, app.satellite?.id]"
           >
             下载
           </Button>
@@ -86,11 +87,14 @@
 </template>
 
 <script setup lang="ts">
+import { useAppStore } from '@common/store'
 import OrbitCtlPlanModel from '@satManager/api/sat-space-dynamics/orbitCtlPlanModel'
 import { orbitControlStore } from '@satManager/store/modules/orbitControl'
 import { useElementSize } from '@vueuse/core'
 
 import { onMounted, reactive, ref } from 'vue'
+
+import { useRoute } from 'vue-router'
 
 import { ElMessage } from 'element-plus'
 
@@ -99,6 +103,10 @@ import { Button, Tag, Tooltip } from '@monorepo/ui'
 import DetailDialog from './DetailDialog.vue'
 
 const OCStore = orbitControlStore()
+
+const route = useRoute()
+
+const app = useAppStore()
 
 // Refs & Data
 const tableRef = ref<HTMLElement>()

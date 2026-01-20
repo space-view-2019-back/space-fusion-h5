@@ -1,6 +1,7 @@
 <template>
   <Form ref="formRef" :model="form" label-width="100px" :rules="rules">
     <FormItem label="卫星" v-if="showType !== 'detail'">
+      {{ console.log(satelliteList, 'satelliteList') }}
       <Select
         v-model="form.satelliteId"
         disabled
@@ -87,8 +88,13 @@
 
     <FormItem>
       <div class="w-full text-right">
-        <Button @click="$emit('cancel')">取消</Button>
-        <Button type="primary" :loading="loading" @click="onSubmit">
+        <Button @click="$emit('cancel')" size="small">取消</Button>
+        <Button
+          type="primary"
+          :loading="loading"
+          @click="onSubmit"
+          size="small"
+        >
           保存
         </Button>
       </div>
@@ -96,9 +102,15 @@
   </Form>
 
   <!-- Block Selector Dialog (Placeholder) -->
-  <Dialog v-model:visible="selectorVisible" title="选择模板" append-to-body>
+  <Dialog v-model:visible="selectorVisible" :title="`选择${currentBlockType === 1 ? '指令' : '数据'}块模板`" append-to-body>
     <!-- Simple list to select -->
-    <vxe-table :data="selectableBlocks">
+    <vxe-table
+      :data="selectableBlocks"
+      height="600"
+      show-overflow
+      :row-config="{ isHover: true, height: 40 }"
+    >
+      <vxe-column type="seq" title="序号" width="60" align="center" />
       <vxe-column field="name" title="名称" />
       <vxe-column field="description" title="描述" />
       <vxe-column title="操作" width="100" align="center">

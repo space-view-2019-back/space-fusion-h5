@@ -2,7 +2,7 @@
   <div class="mt-[8px] table h-full overflow-hidden px-[12px]">
     <div class="header flex items-center">
       <div class="title flex flex-1 items-center text-[16px] select-none">
-        <div class="text-[12px]">
+        <div class="text-[12px]" v-if="isShowFrequencyChannel">
           <FormLabel label="频段选择">
             <Select
               v-model="frequencyChannel"
@@ -93,6 +93,7 @@
           :row-config="{
             height: 48,
             isHover: true,
+            useKey: true,
             keyField: 'v',
           }"
           :row-class-name="scrollClass"
@@ -109,7 +110,7 @@
                     <template #content>
                       <span>{{ RTTStore.ruleParams[row.v] }}</span>
                     </template>
-                    <Tag effect="light" size="small">
+                    <div class="param-tag param-tag--has-rule">
                       <span class="flex cursor-pointer items-center">
                         <svg-icon
                           icon-class="monitor-3"
@@ -118,18 +119,17 @@
                         />
                         <span>{{ row.paraCode || row.l.split('_')[0] }}</span>
                       </span>
-                    </Tag>
+                    </div>
                   </el-tooltip>
                 </div>
 
-                <Tag
-                  @click="requireConfirmation($event, row)"
-                  effect="light"
-                  size="small"
+                <div
+                  class="param-tag"
                   v-else
+                  @click="requireConfirmation($event, row)"
                 >
                   {{ row.paraCode || row.l.split('_')[0] }}
-                </Tag>
+                </div>
               </div>
             </template>
           </vxe-column>
@@ -191,6 +191,7 @@
                   class="icon ml-[12px]"
                   :class="{ active: row.id == '1788051403579875332' }"
                   @click="addCollect(row)"
+                  v-auth="['添加收藏', route, app.satellite?.id]"
                   v-if="RTTStore.packType != 'user'"
                 >
                   <svg-icon
@@ -205,6 +206,7 @@
                   class="icon ml-[12px]"
                   :class="{ active: row.id == '1788051403579875332' }"
                   @click="removeCollectConfirmation($event, row)"
+                  v-auth="['添加收藏', route, app.satellite?.id]"
                 >
                   <svg-icon icon-class="collect" size="12px" color="#fff" />
                 </span>
@@ -257,8 +259,11 @@ import {
   onBeforeUnmount,
   onMounted,
   ref,
+  toRaw,
   watch,
 } from 'vue'
+
+import { useRoute } from 'vue-router'
 
 import { SvgIcon } from '@monorepo/svgIcon'
 import { ConfirmDialog, Tag } from '@monorepo/ui'
@@ -291,6 +296,8 @@ const props = withDefaults(defineProps<PropsType>(), {
   tableWidth: 0,
 })
 
+const route = useRoute()
+
 const Table = ref()
 watch(
   [() => props.tableWidth],
@@ -316,6 +323,17 @@ const frequencyChannelOptions = [
   { label: 'X', value: 'X' },
   { label: 'S', value: 'S' },
 ]
+
+// 是否展示频段选择
+const isShowFrequencyChannel = computed(() => {
+  // 微厘的卫星展示
+  if (
+    // 包含一个都为true
+    app.satellite?.cnName.includes('微厘')
+  ) {
+    return true
+  }
+})
 
 /**
  *   滚动定位参数
@@ -371,56 +389,74 @@ watch(
  * 监听 currentTab 变化，同步更新 packType
  * 从 computed 中移除副作用操作，避免循环响应式更新
  */
+// watch(
+//   () => RTTStore.currentTab,
+//   () => {
+//     const currentPackType =
+//       RTTStore.packNodes[RTTStore.currentTab]?.type || 'system'
+//     // 只有在类型真正变化时才更 新，避免不必要的响应式触发
+//     if (RTTStore.packType !== currentPackType) {
+//       RTTStore.setPackType(currentPackType)
+//     }
+//   },
+//   { immediate: true }
+// )
+
+/**
+ * 表格数据 - 使用 ref 保持引用稳定，只修改内部属性
+ */
+const tableData = ref<any[]>([])
+
+// 构建索引映射，用于快速查找
+let dataIndexMap = new Map<string, number>()
+
+// 监听 Tab 切换，重新加载数据
 watch(
-  () => RTTStore.currentTab,
-  () => {
-    const currentPackType = RTTStore.packNodes[RTTStore.currentTab]?.type || 'system'
-    // 只有在类型真正变化时才更新，避免不必要的响应式触发
-    if (RTTStore.packType !== currentPackType) {
-      RTTStore.setPackType(currentPackType)
+  () => RTTStore.packNodes[RTTStore.currentTab]?.c,
+  (newData) => {
+    if (!newData) {
+      tableData.value = []
+      dataIndexMap.clear()
+      return
     }
+
+    // 使用 toRaw 去除响应式，创建新的普通对象数组
+    const rawData = toRaw(newData)
+    tableData.value = rawData.map((item: any) => ({ ...item }))
+
+    // 重建索引映射
+    dataIndexMap.clear()
+    tableData.value.forEach((item, index) => {
+      dataIndexMap.set(item.v, index)
+    })
   },
   { immediate: true }
 )
 
-/**
- * 表格数据
- */
-const tableData = computed(() => {
-  const data = RTTStore.packNodes[RTTStore.currentTab]?.c || []
-  
-  // 如果没有WebSocket数据，直接返回原始数据
-  if (!RTTStore.webSocketData?.paramDataList?.length) {
-    return data
-  }
-  
-  // 构建参数ID到WebSocket数据的映射，避免双重循环
-  const wsDataMap: Record<string, any> = {}
-  RTTStore.webSocketData.paramDataList.forEach((i: any) => {
-    wsDataMap[i.paramId] = i
-  })
+// 监听 WebSocket 数据，直接修改已有对象的属性（不改变数组引用）
+watch(
+  () => RTTStore.webSocketData?.paramDataList,
+  (paramDataList) => {
+    if (!paramDataList?.length || !tableData.value.length) {
+      return
+    }
 
-  // 构建新数组，避免直接修改原对象
-  return data.map((item) => {
-    const wsData = wsDataMap[item.v]
-    if (!wsData) {
-      return item
-    }
-    
-    // 创建新对象，避免修改原始数据引发额外的响应式更新
-    return {
-      ...item,
-      rawValue: wsData.rawValue,
-      paramValue: wsData.paramValue,
-      insertTime: wsData.insertTime,
-      satelliteTime: wsData.satelliteTime,
-      paraCode: item.l?.split('_')[0],
-      paraName: item.l?.split('_')[1],
-      packageId: wsData.packageId,
-      k: wsData.packageId,
-    }
-  })
-})
+    // 遍历 WebSocket 数据，更新对应的表格项
+    paramDataList.forEach((wsItem: any) => {
+      const index = dataIndexMap.get(wsItem.paramId)
+      if (index !== undefined) {
+        const dataItem = tableData.value[index]
+        dataItem.rawValue = wsItem.rawValue
+        dataItem.paramValue = wsItem.paramValue
+        dataItem.k = wsItem.packageId
+        dataItem.paraCode = wsItem.l?.split('_')[0]
+        dataItem.paraName = wsItem.l?.split('_')[1]
+        dataItem.insertTime = wsItem.insertTime
+        dataItem.satelliteTime = wsItem.satelliteTime
+      }
+    })
+  }
+)
 
 /**
  * 跨包查询
@@ -599,6 +635,28 @@ onMounted(() => {
       border-top-right-radius: 4px;
       border-bottom-right-radius: 4px;
     }
+  }
+
+  // 模拟 Tag 样式，避免使用 el-tag 带来的闪缩
+  :deep(.param-tag) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2px 8px;
+    font-size: 12px;
+    line-height: 1;
+    border-radius: 4px;
+    border: 1px solid var(--border-dark);
+    background-color: var(--primary-color-8);
+    color: var(--el-color-primary);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  :deep(.param-tag--has-rule) {
+    border-color: var(--primary-color-8);
+    color: var(--primary-color);
+    background-color: var(--primary-color-9);
   }
 }
 

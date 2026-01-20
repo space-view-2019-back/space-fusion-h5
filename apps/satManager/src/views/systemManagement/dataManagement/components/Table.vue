@@ -104,11 +104,11 @@
 
       <vxe-column title="操作" width="140" fixed="right" align="center">
         <template #default="{ row }">
-          <div class="flex items-center justify-center space-x-2">
+          <div class="flex items-center justify-center">
             <!-- <Button link type="primary" @click="emit('handle', row)">
               处理
             </Button> -->
-            <el-divider direction="vertical" />
+            <!-- <el-divider direction="vertical" /> -->
             <Button link type="primary" @click="emit('detail', row)">
               详情
             </Button>

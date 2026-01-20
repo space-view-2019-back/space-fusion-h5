@@ -787,6 +787,7 @@ const getPercentage = computed(() => {
   if (!RTTStore.lastTelemetryPlan) {
     return 0
   }
+
   let systemTime = new Date().toISOString()
 
   if (app.systemTime) {

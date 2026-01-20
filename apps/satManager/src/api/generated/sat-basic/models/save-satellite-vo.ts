@@ -29,7 +29,7 @@ export interface SaveSatelliteVo {
     'expInfo'?: string;
     'description'?: string;
     'lifeYear'?: number;
-    'chiefDesignerList'?: Array<string>;
+    'chiefDesignerList': Array<string>;
     'chiefDesigner'?: string;
     'operationsManager'?: string;
     'satelliteExpInfo': SatelliteExpInfo;

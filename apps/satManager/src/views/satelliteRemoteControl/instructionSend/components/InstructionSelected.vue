@@ -87,6 +87,7 @@
               size="small"
               :disabled="queueStatus === 2"
               @click="showSendConfirmDialog(1, [row])"
+              v-auth="['指令发送', route, satellite?.id]"
             >
               发送
             </Button>
@@ -118,6 +119,7 @@
             v-if="table.data.length"
             size="small"
             @click="openInsSequenceDialog"
+            v-auth="['保存快速序列', route, satellite?.id]"
           >
             保存为快速序列
           </Button>
@@ -135,6 +137,7 @@
             type="primary"
             :disabled="!queueStatus || !table.data.length"
             @click="showSendConfirmDialog(2, table.data)"
+            v-auth="['指令发送', route, satellite?.id]"
           >
             发送序列
           </Button>
@@ -178,6 +181,8 @@ import Sortable from 'sortablejs'
 
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
+import { useRoute } from 'vue-router'
+
 import { ElMessage } from 'element-plus'
 
 import { Button, Radio, RadioGroup, Switch } from '@monorepo/ui'
@@ -192,7 +197,7 @@ import SendConfirmDialog from './SendConfirmDialog.vue'
 import SequenceEditDialog from './SequenceEditDialog.vue'
 
 // import InstructionModel from '@/api/...'
-
+const route = useRoute()
 const appStore = useAppStore()
 const instructionSendStore = useInstructionSendStore()
 
@@ -318,6 +323,11 @@ const insertInsList = async (stationId: number) => {
     return
   }
 
+  if (!currentPlan.value?.id) {
+    ElMessage.error('近期无过境圈次！')
+    return
+  }
+
   const suspendPromise =
     await instructionQueueApi.instructionQueueControllerSuspendInsSending({
       telemetryPlanId: String(currentPlan.value.id),
@@ -346,6 +356,11 @@ const insertInsList = async (stationId: number) => {
     }
   })
 
+  if (!currentPlan.value?.id) {
+    ElMessage.error('近期无过境圈次！')
+    return
+  }
+
   const promise =
     await instructionQueueApi.instructionQueueControllerInsertQueueInstruction({
       telemetryPlanId: String(currentPlan.value.id),
@@ -359,6 +374,11 @@ const insertInsList = async (stationId: number) => {
     ElMessage.success('序列发送成功！')
     const fixedIns = table.value.data.filter((item) => item.isFixed)
     setSelectedInstruction(fixedIns)
+
+    // 指令队列进度滚动到底部
+    setTimeout(() => {
+      eventbus.$emit('scrollToBottom')
+    }, 1000)
   }
 }
 
@@ -500,6 +520,19 @@ const sendInsDirectly = async (stationId: number, row: any) => {
     if (!row.isFixed) {
       removeSelectedInstruction(row.uuid)
     }
+
+    // 判断响应圈次和当前圈次是否一致
+    const responsePlan = promise.data.info
+    const currentPlan = instructionSendStore.currentPlan
+    if (responsePlan?.id != currentPlan.id) {
+      // 切换圈次
+      instructionSendStore.setCurrentPlan(responsePlan)
+    }
+
+    // 指令队列进度滚动到底部
+    setTimeout(() => {
+      eventbus.$emit('scrollToBottom')
+    }, 1000)
   }
 }
 
@@ -520,6 +553,11 @@ const sendBlockDirectly = async (stationId: number, row: any) => {
     if (!row.isFixed) {
       removeSelectedInstruction(row.uuid)
     }
+
+    // 指令队列进度滚动到底部
+    setTimeout(() => {
+      eventbus.$emit('scrollToBottom')
+    }, 1000)
   }
 }
 

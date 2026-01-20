@@ -33,7 +33,7 @@ docs/OrbitalPeriodDTO.md
 docs/OrekitControllerApi.md
 docs/PeriodNumberDTO.md
 docs/PropagateControllerApi.md
-docs/QueryAnySatelliteDTO.md
+docs/QueryAnySatellitesDTO.md
 docs/QueryMeanOrbitDTO.md
 docs/QueryMeanOrbitElementDTO.md
 docs/QuerySateFormationDto.md
@@ -70,7 +70,7 @@ models/imaging-analysis-condition-dto.ts
 models/index.ts
 models/orbital-period-dto.ts
 models/period-number-dto.ts
-models/query-any-satellite-dto.ts
+models/query-any-satellites-dto.ts
 models/query-mean-orbit-dto.ts
 models/query-mean-orbit-element-dto.ts
 models/query-sate-formation-dto.ts

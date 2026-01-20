@@ -16,6 +16,7 @@
         class="ml-auto"
         size="small"
         @click="handleAddTask"
+        v-auth="['添加任务', route, satelliteId]"
       >
         添加任务
       </Button>
@@ -144,6 +145,7 @@
             v-if="row.taskType === '数传'"
             link
             @click.stop="editDataTransmissionSetting(row)"
+            v-auth="['数传设置', route, satelliteId]"
           >
             数传设置
           </Button>
@@ -178,14 +180,17 @@
 <script setup lang="ts">
 import { useAppStore } from '@common/store'
 import { useElementSize } from '@vueuse/core'
-import { cloneDeep } from 'lodash-es'
+import { cloneDeep, debounce } from 'lodash-es'
 import { VxeTableInstance } from 'vxe-pc-ui/types/components/table'
 
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { watch } from 'vue'
+
+import { useRoute } from 'vue-router'
 
 import { ElMessage } from 'element-plus'
 
-import { Button, Dialog, Popover, Tag } from '@monorepo/ui'
+import { Button, Dialog, Tag } from '@monorepo/ui'
 import { getRandomId } from '@monorepo/utils'
 
 import type {
@@ -214,7 +219,7 @@ const loading = ref(false)
 const tableContainer = ref<HTMLElement>()
 const app = useAppStore()
 const satelliteId = computed(() => app.satellite?.id)
-
+const route = useRoute()
 const { height: tableHeight } = useElementSize(tableContainer)
 
 const tableData = ref<(StationVisibilityResult & { conflictResult?: any })[]>(
@@ -574,6 +579,14 @@ onBeforeUnmount(() => {
   eventbus.$off('onTelemetryPlanSettingConfirmed')
   eventbus.$off('onDataTransmissionSettingConfirmed')
 })
+
+const appStore = useAppStore()
+watch(
+  [() => appStore.containerSize.width],
+  debounce(() => {
+    xTable.value?.recalculate(true)
+  }, 100)
+)
 </script>
 
 <style scoped lang="scss">

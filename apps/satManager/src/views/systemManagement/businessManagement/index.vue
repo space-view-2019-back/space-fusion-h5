@@ -172,12 +172,13 @@ const handleDeleteList = async () => {
   }
 }
 
-const handleSave = async (formData: any) => {
+const handleSave = async (formData: any, fun?: () => void) => {
   const success = await saveStation(formData)
   if (success) {
     dialogVisible.value = false
     getData(searchQuery.value)
   }
+  fun?.()
 }
 
 const handleSelectionChange = (val: any[]) => {

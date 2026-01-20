@@ -24,7 +24,7 @@ export const useTelemetryPlan = () => {
   const fetchPlanList = async () => {
     try {
       const { data } = await taskPlanApi.taskPlanControllerListPage({
-        satelliteId: app.satellite?.id || '',
+        satelliteIds: [app.satellite?.id || ''],
         missionType: QueryTelemetryPlanVOMissionTypeEnum.TELEMETRY_PLAN,
         startTime: dayjs().add(-15, 'day').format('YYYY-MM-DD HH:mm:ss'),
         endTime: dayjs().add(15, 'day').format('YYYY-MM-DD HH:mm:ss'),
@@ -67,7 +67,7 @@ export const useTelemetryPlan = () => {
           timer = null
         }
       } else {
-        ElMessage.warning('当前卫星无上一圈或正过境圈次！')
+        ElMessage.warning('当前卫星近期无过境圈次！')
         instructionSendStore.setCurrentPlan(null)
       }
     } catch (error) {
