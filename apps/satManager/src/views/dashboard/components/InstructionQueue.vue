@@ -96,8 +96,10 @@
     <WebSocket
       ref="webSocket"
       :pageName="'[指令队列]'"
+      url="socket/sat-info"
       @reconnect="reconnectSocket"
       @on-w-s-message="onWSMessage"
+      @on-ws-open="reconnectSocket"
     />
   </div>
 </template>
@@ -111,9 +113,6 @@ import { WebSocket } from '@monorepo/ui'
 import { sleep } from '@monorepo/utils'
 
 import { useInstructionSendStore } from '@/store/modules/InstructionSend'
-
-// TODO: 需要查找 InstructionModel.getInsList 的替代方案
-// import InstructionModel from '@/api/sat-instruction/InstructionModel'
 
 interface CurrentPlan {
   satelliteId?: string
@@ -181,15 +180,6 @@ const reconnectSocket = () => {
 }
 
 /**
- * 用于页面刷新时，恢复页面状态
- */
-const getInsList = () => {
-  if (!props.currentPlan || !props.currentPlan.id) return
-  // TODO: 需要查找 InstructionModel.getInsList 的替代方案
-  // InstructionModel.getInsList(props.currentPlan.id)
-}
-
-/**
  * 数据接收
  */
 const onWSMessage = (data: WSData) => {
@@ -254,11 +244,16 @@ const startAutoFocusOnCurrentIns = async () => {
  * 订阅当前圈次WebSocket数据
  */
 const subscribePlanWSData = (planId?: string) => {
-  if (!planId || !webSocket.value) return
+  if (!planId) return
   /* 通知后端页面订阅卫星 */
   const connectKey = {
     type: 1, // MessageType.Command
     params: planId,
+  }
+  if (!webSocket.value) {
+    return setTimeout(() => {
+      reconnectSocket()
+    }, 10)
   }
   webSocket.value.sendMessage(connectKey)
 }
@@ -293,7 +288,6 @@ watch(
   () => props.currentPlan,
   async (newValue) => {
     if (!newValue || !newValue.satelliteId || !newValue.id) return
-    getInsList()
     subscribePlanWSData(newValue.id)
   },
   { immediate: true, deep: true }
@@ -304,7 +298,6 @@ onMounted(async () => {
   await sleep(1000)
   subscribePlanWSData(props.currentPlan?.id)
   /* 获取页面指令进度与实时判读遥测数据 */
-  getInsList()
   startAutoFocusOnCurrentIns()
 })
 

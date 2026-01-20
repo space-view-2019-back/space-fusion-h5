@@ -1,14 +1,17 @@
 <template>
   <div class="message-box">
     <div class="time">{{ keyInformation.insertTime }}</div>
-    <pre>
-      <div class="message" v-html="getHtml(keyInformation.content)"></div>
-    </pre>
+    <div ref="previewRef" class="message-preview"></div>
   </div>
 </template>
 
 <script setup lang="ts">
-withDefaults(
+import Vditor from 'vditor'
+import 'vditor/dist/index.css'
+
+import { onMounted, ref, watch } from 'vue'
+
+const props = withDefaults(
   defineProps<{
     keyInformation: any
   }>(),
@@ -16,15 +19,39 @@ withDefaults(
     keyInformation: () => ({
       insertTime: '',
       title: '',
+      content: '',
       message: '',
     }),
   }
 )
 
-const getHtml = (content: string) => {
-  const html = content.replace(/\n\n|\r\n\r\n/g, '\r\n')
-  return html
+const previewRef = ref<HTMLDivElement | null>(null)
+
+const renderMarkdown = () => {
+  if (previewRef.value && props.keyInformation.content) {
+    Vditor.preview(previewRef.value, props.keyInformation.content, {
+      mode: 'dark',
+      anchor: 0,
+      speech: {
+        enable: false,
+      },
+      hljs: {
+        style: 'github',
+      },
+    })
+  }
 }
+
+onMounted(() => {
+  renderMarkdown()
+})
+
+watch(
+  () => props.keyInformation.content,
+  () => {
+    renderMarkdown()
+  }
+)
 </script>
 
 <style lang="scss" scoped>
@@ -34,6 +61,7 @@ const getHtml = (content: string) => {
   padding-right: 8px;
   color: #fff;
   margin-top: 12px;
+
   &::before {
     position: absolute;
     content: '';
@@ -43,35 +71,62 @@ const getHtml = (content: string) => {
     width: 1px;
     background: #5d5d5d;
   }
+
   .time {
     position: relative;
     height: 0;
     color: #fff;
     font-size: 12px;
     margin-top: 12px;
+
     &::before {
       position: absolute;
       content: '';
       left: -25px;
       top: 8px;
       width: 13px;
-      height: 4px;
+      height: 2px;
       background: #6dffe9;
     }
   }
-  pre {
-    margin: 0;
-    white-space: pre-wrap; /* 保留换行符但允许自动换行 */
-    word-wrap: break-word; /* 允许在单词内换行 */
-    overflow-wrap: break-word; /* 现代浏览器推荐使用 */
-  }
-  .title,
-  .message {
+
+  .message-preview {
     color: #ffffff99;
     font-size: 12px;
-    word-wrap: break-word; /* 允许在单词内换行 */
-    overflow-wrap: break-word; /* 现代浏览器推荐使用 */
-    white-space: pre-wrap; /* 保留换行符但允许自动换行 */
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+
+    :deep(.vditor-reset) {
+      color: #ffffff99 !important;
+      font-size: 12px !important;
+      background-color: transparent !important;
+      padding: 0 !important;
+      line-height: 1.5;
+
+      p {
+        margin-bottom: 8px;
+        &:last-child {
+          margin-bottom: 0;
+        }
+      }
+
+      a {
+        color: #6dffe9 !important;
+      }
+
+      code {
+        background-color: rgba(255, 255, 255, 0.1);
+        padding: 2px 4px;
+        border-radius: 3px;
+      }
+
+      pre {
+        background-color: rgba(255, 255, 255, 0.05);
+        padding: 8px;
+        border-radius: 4px;
+        overflow-x: auto;
+      }
+    }
   }
 }
 </style>

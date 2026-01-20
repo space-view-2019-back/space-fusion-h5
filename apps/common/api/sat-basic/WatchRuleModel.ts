@@ -78,16 +78,8 @@ export const getApplyCenter = (
  * @param {Boolean} success
  * @param {String} description
  */
-export const operateRule = (
-  versionIdList: string[],
-  success: boolean,
-  description: string
-) => {
-  return axios.postJson(`/sat-basic/watchRule/operateRule`, {
-    versionIdList,
-    success,
-    description,
-  })
+export const operateRule = (data: any) => {
+  return axios.postJson(`/sat-basic/watchRule/operateRule`, data)
 }
 /**
  * 审批移交
