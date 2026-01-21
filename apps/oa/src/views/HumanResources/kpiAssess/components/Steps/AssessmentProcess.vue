@@ -353,12 +353,29 @@ const handleSubmit = () => {
           }),
         }
 
-        // 权重任意一个不能为空
-        const weight = data.examPlanDetails.some(
-          (item) => !item.weight && item.nodeType != '0'
-        )
+        // 权重任意一个不能为空 且 不为负数
+        const weight = data.examPlanDetails.some((item) => {
+          // 检查是否为空
+          if (
+            item.weight === null ||
+            item.weight === undefined ||
+            item.weight === ''
+          ) {
+            return true // 存在空值
+          }
+
+          // 检查是否为负数
+          const weightNum = Number(item.weight)
+          // 注意：NaN也会被视为无效，0是有效的
+          if (isNaN(weightNum) || weightNum < 0) {
+            return true
+          }
+
+          return false
+        })
+
         if (weight) {
-          ElMessage.warning('权重不能为空')
+          ElMessage.warning('权重配置异常')
           return
         }
         // @ts-ignore
