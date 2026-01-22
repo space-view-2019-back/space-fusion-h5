@@ -1,169 +1,233 @@
 <template>
   <div class="dept-bar">
-    <div class="dept-header">
-      <div class="dept-title">组织架构</div>
-      <div class="add-btn" @click="addDept" v-auth="['部门编辑', useRoute()]">
-        <svg-icon icon-class="plus" size="12px" color="var(--icon-primary)" />
+    <div>
+      <div class="dept-header">
+        <div class="dept-title">组织架构</div>
+        <div class="add-btn" @click="addDept" v-auth="['部门编辑', useRoute()]">
+          <svg-icon icon-class="plus" size="12px" color="var(--icon-primary)" />
+        </div>
       </div>
     </div>
-    <!-- 部门树 -->
-    <div class="tree-container">
-      <PrimeTree
-        :value="deptList"
-        class="tree-wrapper"
-        v-model:expandedKeys="expandedKeys"
-        id="treeRef"
-        :class="{ 'use-vxe-loading': loading }"
+
+    <div class="dept-content">
+      <el-menu
+        ref="deptMenu"
+        class="overflow-auto select-none"
+        @open="handleOpen"
+        @close="handleClose"
+        :style="{ height: `${props.height - 20}px` }"
+        @select="handleClick"
       >
-        <template #default="slotProps">
-          <div
-            @contextmenu.prevent="
-              openContextMenu(
-                slotProps.node,
-                $event,
-                `dept-${slotProps.node.id}`
-              )
-            "
-            @click="
-              setCurrentDept(
-                slotProps.node,
-                $event,
-                `dept-${slotProps.node.id}`
-              )
-            "
-            class="tree-node"
-            :id="`dept-${slotProps.node.id}`"
-            :style="{
-              'padding-left': `${slotProps.node.level * 28}px`,
-            }"
-          >
-            <span class="node-content">
-              <span class="sort">{{ slotProps.node.index }}</span>
-              <span class="dept">{{ slotProps.node.label }}</span>
-            </span>
-
-            <!-- 右键菜单 -->
-            <div
-              v-if="showMenu && slotProps.node.value === currentNode.value"
-              :style="menuPosition"
-              class="tree-context-menu"
-              v-auth="['部门编辑', useRoute()]"
-            >
-              <div class="menu-item" @click.stop="handleAdd(slotProps.node)">
-                添加
-              </div>
+        <div v-for="item in deptList" :key="item.id || item.key">
+          <el-sub-menu :index="item.id" v-if="item.children">
+            <template #title>
               <div
-                class="menu-item"
-                @click.stop="handleEdit(slotProps.node, 'dept')"
+                @contextmenu.prevent="
+                  openContextMenu(item, $event, `dept-${item.id}`)
+                "
+                @click.stop="setCurrentDept(item, $event, `dept-${item.id}`)"
+                class="relative w-full border border-transparent select-none"
+                :id="`dept-${item.id}`"
+                :style="{
+                  'padding-left': `${item.level * 28}px`,
+                }"
               >
-                编辑
-              </div>
-              <div class="menu-item" @click.stop="handleDelete(slotProps.node)">
-                删除
-              </div>
-            </div>
-          </div>
-        </template>
-        <template #childrenNode="slotProps">
-          <div
-            @contextmenu.prevent="
-              openContextMenu(
-                slotProps.node,
-                $event,
-                `children-${slotProps.node.id}`
-              )
-            "
-            @click="
-              setCurrentDept(
-                slotProps.node,
-                $event,
-                `children-${slotProps.node.id}`
-              )
-            "
-            :id="`children-${slotProps.node.id}`"
-            class="tree-node"
-            :style="{
-              'padding-left': `${slotProps.node.level * 28}px`,
-            }"
-          >
-            <span class="label">{{ slotProps.node.label }}</span>
+                <div
+                  :style="{
+                    'padding-left': `${item.level * 28}px`,
+                  }"
+                >
+                  <div v-if="item.type == 'add'" class="relative">
+                    <el-input
+                      type="text"
+                      class="add-input"
+                      ref="addDeptInput"
+                      v-model="item.label"
+                      @blur="handleSave(item)"
+                      @keydown.enter="inputEnter"
+                    />
+                  </div>
+                  <div v-else-if="item.type == 'edit'">
+                    <el-input
+                      autofocus
+                      ref="editDeptInput"
+                      v-model="item.label"
+                      @blur="handleEditSave(item)"
+                      @keydown.enter="inputEnter"
+                    />
+                  </div>
+                  <div v-else class="flex items-center justify-between">
+                    <div class="flex-1">
+                      <span class="flex items-center justify-start px-[16px]">
+                        <span class="sort">{{ item.index }}</span>
+                        <span class="dept">{{ item.label }}</span>
+                      </span>
+                    </div>
 
-            <div
-              v-if="showMenu && slotProps.node.key === currentNode.key"
-              :style="menuPosition"
-              class="tree-context-menu"
-              v-auth="['部门编辑', useRoute()]"
+                    <div
+                      class="flex h-[40px] w-[40px] items-center justify-center"
+                      @click.stop="openDept(item)"
+                    >
+                      <svg-icon
+                        class="menu-check-svg transition-all duration-300"
+                        :class="{
+                          'rotate-90': openIds.includes(item.id),
+                          'rotate-[270deg]': !openIds.includes(item.id),
+                        }"
+                        icon-class="arrowtriangle"
+                        size="12px"
+                        color="#8e8e8e"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 右键菜单 -->
+                <div
+                  v-if="showMenu && item.value === currentNode.value"
+                  :style="menuPosition"
+                  class="tree-context-menu fixed"
+                >
+                  <div class="menu-item" @click.stop="handleAdd(item)">
+                    添加
+                  </div>
+                  <div class="menu-item" @click.stop="handleEdit(item, 'dept')">
+                    编辑
+                  </div>
+                  <div class="menu-item" @click.stop="handleDelete(item)">
+                    删除
+                  </div>
+                </div>
+              </div>
+            </template>
+            <el-menu-item
+              :index="child.id"
+              v-for="child in item.children"
+              :key="child.id"
             >
-              <div class="menu-item" @click.stop="handleAdd(slotProps.node)">
-                添加
-              </div>
               <div
-                class="menu-item"
-                @click.stop="handleEdit(slotProps.node, 'group')"
+                @contextmenu.prevent="
+                  openContextMenu(child, $event, `dept-${child.id}`)
+                "
+                @click.stop="setCurrentDept(child, $event, `dept-${child.id}`)"
+                class="relative w-full select-none"
+                :id="`dept-${child.id}`"
+                :style="{
+                  'padding-left': `${child.level * 28}px`,
+                }"
               >
-                编辑
+                <div v-if="child.type == 'add'" class="relative">
+                  <el-input
+                    type="text"
+                    class="add-input"
+                    ref="addDeptInput"
+                    v-model="child.label"
+                    @blur="handleSave(child)"
+                    @keydown.enter="inputEnter"
+                  />
+                </div>
+                <div
+                  v-else-if="child.type == 'edit'"
+                  class="flex h-full w-full items-center"
+                >
+                  <el-input
+                    v-model="child.label"
+                    ref="editDeptInput"
+                    @blur="handleEditSave(child)"
+                    @keydown.enter="inputEnter"
+                  />
+                </div>
+                <div v-else>
+                  {{ child.label }}
+                </div>
+
+                <div
+                  v-if="showMenu && child.key === currentNode.key"
+                  :style="menuPosition"
+                  class="tree-context-menu fixed select-none"
+                >
+                  <div
+                    class="menu-item"
+                    @click.stop="handleEdit(child, 'group')"
+                  >
+                    编辑
+                  </div>
+                  <div class="menu-item" @click.stop="handleDelete(child)">
+                    删除
+                  </div>
+                </div>
               </div>
-              <div class="menu-item" @click.stop="handleDelete(slotProps.node)">
-                删除
-              </div>
-            </div>
-          </div>
-        </template>
+            </el-menu-item>
+          </el-sub-menu>
 
-        <!-- 新增部门 | 科室 -->
-        <template #add="slotProps">
-          <div class="add-node">
-            <input
-              type="text"
-              class="add-input"
-              autofocus
-              ref="addDeptInput"
-              v-model="slotProps.node.label"
-              @blur="handleSave(slotProps.node)"
-              @keydown.enter="inputEnter"
-            />
-          </div>
-        </template>
-
-        <!-- 编辑 部门 | 科室 -->
-        <template #edit="slotProps">
-          <div class="edit-node">
-            <input
-              type="text"
-              class="add-input"
-              ref="editDeptInput"
-              autofocus
-              v-model="slotProps.node.label"
-              @blur="handleEditSave(slotProps.node)"
-              @keydown.enter="inputEnter"
-            />
-          </div>
-        </template>
-
-        <template #nodetoggleicon="data">
-          <div>
-            <svg-icon
-              class="toggle-icon"
-              :class="{
-                expanded: data.expanded,
-                collapsed: !data.expanded,
+          <el-menu-item :index="item.id || item.key" v-else>
+            <div
+              @contextmenu.prevent="
+                openContextMenu(item, $event, `dept-${item.id || item.key}`)
+              "
+              @click.stop="
+                setCurrentDept(item, $event, `dept-${item.id || item.key}`)
+              "
+              class="relative w-full border border-transparent select-none"
+              :id="`dept-${item.id || item.key}`"
+              :style="{
+                'padding-left': `${item.level * 28}px`,
               }"
-              icon-class="arrowtriangle"
-              size="12px"
-              color="var(--text-regular)"
-            />
-          </div>
-        </template>
-      </PrimeTree>
-    </div>
+            >
+              <div v-if="item.type == 'add'" class="relative">
+                <el-input
+                  type="text"
+                  class="add-input"
+                  ref="addDeptInput"
+                  v-model="item.label"
+                  @blur="handleSave(item)"
+                  @keydown.enter="inputEnter"
+                />
+              </div>
+              <div
+                v-else-if="item.type == 'edit'"
+                class="flex h-full w-full items-center"
+                @click.stop
+              >
+                <el-input
+                  v-model="item.label"
+                  ref="editDeptInput"
+                  class="w-full"
+                  @blur="handleEditSave(item)"
+                  @keydown.enter="inputEnter"
+                />
+              </div>
+              <span class="flex w-full items-center justify-start" v-else>
+                <span class="sort">{{ item.index }}</span>
+                <span class="dept">{{ item.label }}</span>
+              </span>
 
-    <!-- 部门新增 | 编辑 -->
-    <DeptDialog />
+              <!-- 右键菜单 -->
+              <div
+                v-if="showMenu && item.value === currentNode.value"
+                :style="menuPosition"
+                class="tree-context-menu fixed"
+              >
+                <div class="menu-item" @click.stop="handleAdd(item)">添加</div>
+                <div class="menu-item" @click.stop="handleEdit(item, 'dept')">
+                  编辑
+                </div>
+                <div class="menu-item" @click.stop="handleDelete(item)">
+                  删除
+                </div>
+              </div>
+            </div>
+          </el-menu-item>
+        </div>
+      </el-menu>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import PrimeTree from 'primevue/tree'
+import { deptDelete, deptListApi, deptSave } from '@common/api/sat-basic/dept'
+import { deptListRES, DeptVo } from '@common/api/sat-basic/types/deptModel'
+import { useUserStore } from '@oa/store'
 
 import { nextTick, onMounted, reactive, ref } from 'vue'
 
@@ -174,26 +238,79 @@ import { ElMessage } from 'element-plus'
 import { SvgIcon } from '@monorepo/svgIcon'
 import { getRandomId } from '@monorepo/utils'
 
-import { deptDelete, deptListApi, deptSave } from '../../../api/sat-basic/dept'
-import { deptListRES, DeptVo } from '../../../api/sat-basic/types/deptModel'
-import { useUserStore } from '../../../store'
-import DeptDialog from './userDialog.vue'
-
 const User = useUserStore()
 
 const showMenu = ref(false)
 const loading = ref(false)
 const menuPosition = reactive({ top: '0px', left: '0px' })
-
 // 分组类型
 const organizationType = ref<'dept' | 'group'>('dept')
 
+const props = defineProps<{
+  height: number
+  disabled?: boolean
+}>()
+
+const handleClick = (key: string, keyPath: string[]) => {
+  console.log(key, keyPath, 1011)
+}
+
+const handleOpen = (key: string, keyPath: string[]) => {
+  console.log(key, keyPath)
+}
+const handleClose = (key: string, keyPath: string[]) => {
+  console.log(key, keyPath)
+}
+
+/**
+ * 获取部门列表
+ */
+onMounted(() => {
+  getDeptList()
+})
+const deptList = ref<deptListRES[]>([])
+const getDeptList = async () => {
+  const res = await deptListApi()
+  if (res.status) {
+    // @ts-ignore
+    deptList.value = mapDeptList(res.info, 'init', 0, null)
+
+    console.log(deptList.value, 1000000011)
+    useUserStore().setDeptList(res.info)
+  }
+}
+
+/**
+ * tree列表
+ */
+function mapDeptList(
+  deptArray: deptListRES[],
+  type: string = '',
+  level: number = 0,
+  parentId: number | null
+): any[] {
+  return deptArray.map((i, index) => ({
+    ...i,
+    label: i.deptName,
+    value: i.id,
+    key: i.id,
+    index: type == 'init' ? index + 1 : '',
+    type: type == 'init' ? '' : 'childrenNode',
+    level,
+    parentId,
+    children: i.children?.length
+      ? mapDeptList(i.children, '', level + 1, i.id) // 递归处理 children
+      : undefined,
+  }))
+}
+
 // 当前操作的node
 const currentNode = ref()
-// 展开的key
-const expandedKeys = ref({})
+const openContextMenu: any = (node: any, event: MouseEvent, nodeId: string) => {
+  if (props.disabled) {
+    return
+  }
 
-const openContextMenu = (node: any, event: MouseEvent, nodeId: string) => {
   document.querySelectorAll('.openContextMenu-active').forEach((item) => {
     item.classList.remove('openContextMenu-active')
   })
@@ -230,7 +347,12 @@ const openContextMenu = (node: any, event: MouseEvent, nodeId: string) => {
   })
 }
 
-const setCurrentDept = (node: any, event: MouseEvent, nodeId: string) => {
+const setCurrentDept: any = (
+  node: any,
+  event: MouseEvent,
+  nodeId: string,
+  type?: 'menu-item' | ''
+) => {
   document.querySelectorAll('.current-active').forEach((item) => {
     item.classList.remove('current-active')
   })
@@ -241,7 +363,8 @@ const setCurrentDept = (node: any, event: MouseEvent, nodeId: string) => {
 
   nextTick(() => {
     const El = document.getElementById(nodeId)
-    El?.parentElement?.parentElement?.classList.add('current-active')
+    El?.parentElement?.classList.add('current-active')
+
     User.setCurrentDept(node.id)
     event.preventDefault()
   })
@@ -250,6 +373,8 @@ const setCurrentDept = (node: any, event: MouseEvent, nodeId: string) => {
 /**
  * 科室新增
  */
+const deptMenu = ref()
+const addDeptInput = ref()
 const handleAdd = (node: any) => {
   organizationType.value = 'group'
   currentNode.value = node
@@ -278,16 +403,66 @@ const handleAdd = (node: any) => {
     ]
   }
 
-  // @ts-ignore
-  expandedKeys.value[node.key] = true
+  //   expandedKeys.value[node.key] = true
+  deptMenu.value?.open(node.id)
 
   nextTick(() => {
-    addDeptInput.value.focus()
+    if (addDeptInput.value) {
+      if (Array.isArray(addDeptInput.value)) {
+        addDeptInput.value[0].focus()
+      } else {
+        addDeptInput.value.focus()
+      }
+    }
   })
 
   showMenu.value = false
 }
 
+const addDept = () => {
+  organizationType.value = 'dept'
+  // 判断是否已经存在新增的部门节点
+  const existingAddNode = deptList.value.find(
+    // @ts-ignore
+    (node) => node.type === 'add'
+  )
+  if (existingAddNode) {
+    return
+  }
+  const newKey = getRandomId()
+  deptList.value.unshift({
+    label: '',
+    value: '',
+    // @ts-ignore
+    type: 'add',
+    key: newKey,
+    level: 0,
+  })
+  nextTick(() => {
+    if (addDeptInput.value) {
+      if (Array.isArray(addDeptInput.value)) {
+        addDeptInput.value[0].focus()
+      } else {
+        addDeptInput.value.focus()
+      }
+    }
+  })
+}
+
+const openIds = ref<string[]>([])
+const openDept = (node: any) => {
+  if (openIds.value.includes(node.id)) {
+    deptMenu.value?.close(node.id)
+    openIds.value = openIds.value.filter((id) => id !== node.id)
+  } else if (node.children) {
+    deptMenu.value?.open(node.id)
+    openIds.value.push(node.id)
+  }
+}
+
+/**
+ * 编辑部门
+ */
 const editDeptInput = ref()
 const handleEdit = (node: any, type: 'dept' | 'group') => {
   organizationType.value = type
@@ -295,11 +470,20 @@ const handleEdit = (node: any, type: 'dept' | 'group') => {
   node.type = 'edit'
 
   nextTick(() => {
-    editDeptInput.value.focus()
+    if (editDeptInput.value) {
+      if (Array.isArray(editDeptInput.value)) {
+        editDeptInput.value[0].focus()
+      } else {
+        editDeptInput.value.focus()
+      }
+    }
   })
   showMenu.value = false
 }
 
+/**
+ * 删除部门
+ */
 const handleDelete = async (node: any) => {
   if (!node.id) return
   loading.value = true
@@ -318,39 +502,10 @@ const handleDelete = async (node: any) => {
 }
 
 /**
- * 新增部门输入框
- */
-const addDeptInput = ref()
-const addDept = () => {
-  organizationType.value = 'dept'
-  // 判断是否已经存在新增的部门节点
-  const existingAddNode = deptList.value.find(
-    // @ts-ignore
-    (node) => node.type === 'add'
-  )
-  if (existingAddNode) {
-    return
-  }
-  deptList.value.unshift({
-    label: '',
-    value: '',
-    // @ts-ignore
-    type: 'add',
-    key: getRandomId(),
-  })
-  nextTick(() => {
-    addDeptInput.value.focus()
-  })
-}
-
-const inputEnter = () => {
-  addDeptInput.value?.blur()
-  editDeptInput.value?.blur()
-}
-/**
  * 保存
  */
 const handleSave = (node: DeptVo) => {
+  console.log(node, 1011)
   nextTick(() => {
     if (organizationType.value == 'dept') {
       saveDept(node)
@@ -383,6 +538,39 @@ const saveDept = async (node: DeptVo) => {
   } finally {
     loading.value = false
   }
+}
+
+/**
+ * 保存科室
+ */
+const saveGroup = async (node: DeptVo) => {
+  if (!node.label) {
+    if (currentNode.value.children.length > 1) {
+      currentNode.value.children = currentNode.value.children.filter(
+        (i: DeptVo) => i.type != 'add'
+      )
+    } else if (currentNode.value.children.length == 1) {
+      delete currentNode.value.children
+    }
+    return
+  }
+  loading.value = true
+
+  const res = await deptSave({
+    deptName: node.label,
+    parentId: currentNode.value.value,
+  })
+
+  if (res.status) {
+    getDeptList()
+    ElMessage.success('添加部门成功')
+  }
+  loading.value = false
+}
+
+const inputEnter = () => {
+  addDeptInput.value?.blur()
+  editDeptInput.value?.blur()
 }
 
 /**
@@ -448,72 +636,9 @@ const editGroup = async (node: any) => {
   loading.value = false
 }
 
-/**
- * 保存科室
- */
-const saveGroup = async (node: DeptVo) => {
-  if (!node.label) {
-    if (currentNode.value.children.length > 1) {
-      currentNode.value.children = currentNode.value.children.filter(
-        (i: DeptVo) => i.type != 'add'
-      )
-    } else if (currentNode.value.children.length == 1) {
-      delete currentNode.value.children
-    }
-    return
-  }
-  loading.value = true
-
-  const res = await deptSave({
-    deptName: node.label,
-    parentId: currentNode.value.value,
-  })
-
-  if (res.status) {
-    getDeptList()
-    ElMessage.success('添加部门成功')
-  }
-  loading.value = false
-}
-
-/**
- * 获取部门列表
- */
-onMounted(() => {
-  getDeptList()
-})
-const deptList = ref<deptListRES[]>([])
-const getDeptList = async () => {
-  const res = await deptListApi()
-  if (res.status) {
-    // @ts-ignore
-    deptList.value = mapDeptList(res.info, 'init', 0, null)
-    useUserStore().setDeptList(res.info)
-  }
-}
-
-/**
- * tree列表
- */
-function mapDeptList(
-  deptArray: deptListRES[],
-  type: string = '',
-  level: number = 0,
-  parentId: number | null
-): any[] {
-  return deptArray.map((i, index) => ({
-    ...i,
-    label: i.deptName,
-    value: i.id,
-    key: i.id,
-    index: type == 'init' ? index + 1 : '',
-    type: type == 'init' ? '' : 'childrenNode',
-    level,
-    parentId,
-    children: i.children?.length
-      ? mapDeptList(i.children, '', level + 1, i.id) // 递归处理 children
-      : [],
-  }))
+// 获取部门下用户数量
+const getUserLength = (node: any) => {
+  console.log(node, 'node')
 }
 </script>
 
@@ -523,6 +648,26 @@ function mapDeptList(
   height: 100%;
   flex-direction: column;
   width: 240px !important;
+  background: var(--border-dark);
+  border-top-left-radius: 12px;
+  border-top-right-radius: 12px;
+  padding: 0 5px;
+}
+
+:deep(.el-menu) {
+  border: none !important;
+}
+
+:deep(.el-sub-menu__title) {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  height: 40px !important;
+  line-height: 40px !important;
+  font-size: 12px !important;
+  border-radius: 4px !important;
+  &:hover {
+    background: var(--fill-light);
+  }
 }
 
 .dept-header {
@@ -530,87 +675,50 @@ function mapDeptList(
   height: 40px;
   align-items: center;
   justify-content: space-between;
-  border-top-left-radius: 12px;
-  border-top-right-radius: 12px;
-  background: var(--border-dark);
   padding: 4px 16px;
 }
 
-.dept-title {
-  user-select: none;
+:deep(.el-menu-item) {
+  padding-left: 16px !important;
+  padding-right: 16px !important;
+  height: 40px !important;
+  line-height: 40px !important;
+  font-size: 12px !important;
+  border-radius: 4px !important;
+  border: 1px solid transparent !important;
+
+  &:hover {
+    background: var(--fill-light);
+  }
+}
+
+.sort {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  margin-right: 10px;
+  font-weight: bold;
+  line-height: 16px;
+  color: #000;
+  text-align: center;
+  background-color: #fff;
+  border-radius: 50%;
+}
+
+.dept {
+  // width: calc(100% - 60px);
+  width: 140px;
+  overflow: hidden; /* 超出部分隐藏 */
+  text-overflow: ellipsis; /* 超出部分显示省略号 */
+  white-space: nowrap; /* 禁止换行 */
   color: var(--text-primary);
 }
 
-.add-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 24px;
-  width: 24px;
-  cursor: pointer;
-  border-radius: 50%;
-  background: var(--fill-dark);
-  text-align: center;
-  line-height: 22px;
-}
-
-.tree-wrapper {
-  width: 100%;
-}
-
-.tree-node {
-  position: relative;
-  width: 100%;
-  user-select: none;
-}
-
-.node-content {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-}
-
-.add-node {
-  width: 100%;
-  color: var(--text-regular);
-}
-
-.edit-node {
-  position: relative;
-  width: 100%;
-  color: var(--text-regular);
-}
-
-.toggle-icon {
-  transition: all 0.3s ease;
-
-  &.expanded {
-    transform: rotate(90deg);
-  }
-
-  &.collapsed {
-    transform: rotate(270deg);
-  }
-}
-
-:deep(.p-panelmenu) {
-  gap: 0;
-  user-select: none;
-
-  .p-panelmenu-panel {
-    padding: 0 !important;
-    border: 0 !important;
-
-    .menu-item {
-      height: 40px;
-      padding-left: 20px;
-      line-height: 40px;
-    }
-  }
+:deep(.el-icon) {
+  display: none;
 }
 
 .tree-context-menu {
-  position: fixed;
   z-index: 10;
   width: 120px;
   height: 108px;
@@ -618,7 +726,7 @@ function mapDeptList(
   background: var(--fill-dark) !important;
   backdrop-filter: blur(4px);
   // overflow: hidden;
-  border: 1px solid var(--border-color) !important;
+  border: 1px solid var(--text-placeholder) !important;
   border-radius: 12px;
 
   .menu-item {
@@ -634,116 +742,32 @@ function mapDeptList(
   }
 }
 
-.tree-container {
-  position: relative;
-  width: 100%;
-  flex: 1;
-  height: 100%;
-  padding-top: 12px;
-  // padding-right: 0;
-  padding-right: 0;
-  overflow: auto;
-  background: var(--border-dark);
-  border-bottom-left-radius: 12px;
-  border-bottom-right-radius: 12px;
-
-  --p-tree-transition-duration: 0.2s;
-
-  .sort {
-    display: inline-block;
-    width: 16px;
-    height: 16px;
-    margin-right: 10px;
-    font-weight: bold;
-    line-height: 16px;
-    color: var(--fill-dark);
-    text-align: center;
-    background-color: var(--text-primary);
-    border-radius: 50%;
-  }
-
-  .dept {
-    // width: calc(100% - 60px);
-    width: 140px;
-    overflow: hidden; /* 超出部分隐藏 */
-    text-overflow: ellipsis; /* 超出部分显示省略号 */
-    white-space: nowrap; /* 禁止换行 */
-    color: var(--text-primary);
-  }
-
-  :deep(.p-tree) {
-    padding: 0 !important;
-    background: var(--border-dark);
-  }
-
-  :deep(.p-tree-root) {
-    overflow: unset;
-  }
-
-  :deep(.p-tree-node) {
-    .p-tree-node-content {
-      padding-left: 20px !important;
-      border: 1px solid transparent;
-
-      &:hover {
-        background: rgb(140 140 141 / 20%);
-      }
-    }
-  }
-
-  :deep(.p-tree-node-content) {
-    display: flex;
-    flex-direction: row-reverse;
-    height: 40px;
-    padding: 0 !important;
-    padding-right: 10px !important;
-
-    .p-tree-node-label {
-      display: inline-block;
-      width: 100%;
-      height: 100%;
-      line-height: 40px;
-      cursor: pointer;
-
-      .label {
-        display: inline-block;
-        width: 100%;
-        height: 100%;
-        overflow: hidden; /* 超出部分隐藏 */
-        text-overflow: ellipsis; /* 超出部分显示省略号 */
-        white-space: nowrap; /* 禁止换行 */
-      }
-
-      & > div {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        width: 100%;
-        height: 100%;
-      }
-    }
-  }
-
-  :deep(.p-tree-node-children) {
-    padding: 0 !important;
-  }
-}
-
 :deep(.add-input) {
   width: 100%;
-  height: 100%;
+  height: 40px;
   padding: 0 10px;
+  line-height: 40px;
   color: var(--text-primary);
   background: transparent;
   border: none;
   outline: none;
 }
 
-:deep(.openContextMenu-active) {
-  border: 1px solid var(--primary-color) !important;
+:deep(.el-sub-menu) {
+  border: 1px solid transparent !important;
+  .el-sub-menu__title {
+    padding-left: 16px !important;
+  }
+
+  .menu-check-svg {
+    use {
+      fill: var(--icon-regular) !important;
+    }
+  }
 }
 
 :deep(.current-active) {
-  border: 1px solid var(--primary-color) !important;
+  // border: 1px solid var(--primary-color) !important;
+  transition: none !important;
 }
 </style>

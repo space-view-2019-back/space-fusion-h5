@@ -4,3 +4,12 @@
     background-color: var(--border-dark) !important;
   }
 }
+
+/* oa表格滚动条样式 */
+.vxe-table--body-wrapper {
+  .vxe-table--body-inner-wrapper {
+    overflow-y: auto !important;
+    scrollbar-width: thin !important;
+    overflow-x: hidden !important;
+  }
+}

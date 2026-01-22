@@ -1,4 +1,4 @@
-import { onMounted } from 'vue'
+import { nextTick, onMounted } from 'vue'
 
 import { authRangeMoveRefApi } from '@/api/sat-telemetry/TelemetryFrameModel'
 import { useAppStore, useRealTimeTelemetryStore } from '@/store'
@@ -26,11 +26,16 @@ export const useCollect = () => {
       RTTStore.packNodes[RTTStore.currentTab].c = RTTStore.packNodes[
         RTTStore.currentTab
       ].c.filter((i: any) => i.v !== row.v)
+      Emits.$emit('updateTableData')
+
+      if (!RTTStore.packNodes[RTTStore.currentTab].c.length) {
+        Emits.$emit('saveAuthedParamInfo')
+        Emits.$emit('removePackNodeItem', RTTStore.currentTab)
+      }
     }
   }
 
   const addViews = (row: any) => {
-    console.log(row, '--row---')
     Emits.$emit('showCurveGroupDialog', row)
   }
 

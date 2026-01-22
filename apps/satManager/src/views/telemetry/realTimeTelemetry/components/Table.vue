@@ -283,6 +283,7 @@ import {
   watchRuleSatelliteParamApi,
 } from '@/api/sat-telemetry/TelemetryFrameModel'
 import { useAppStore, useRealTimeTelemetryStore } from '@/store'
+import Emits from '@/utils/eventbus'
 import { SatelliteParam } from '@/views/telemetry/realTimeTelemetry/hooks/index'
 
 // 新增收藏
@@ -418,29 +419,68 @@ const tableData = ref<any[]>([])
 let dataIndexMap = new Map<string, number>()
 
 // 监听 Tab 切换，重新加载数据
+const loadTableData = () => {
+  if (!RTTStore.packNodes[RTTStore.currentTab]?.c) {
+    tableData.value = []
+    dataIndexMap.clear()
+    return
+  }
+
+  // 使用 toRaw 去除响应式，创建新的普通对象数组
+  const rawData = toRaw(RTTStore.packNodes[RTTStore.currentTab]?.c)
+  tableData.value = rawData.map((item: any) => ({ ...item }))
+
+  // 重建索引映射
+  dataIndexMap.clear()
+  tableData.value.forEach((item, index) => {
+    dataIndexMap.set(item.v, index)
+  })
+}
+
+Emits.$on('loadTableData', () => {
+  loadTableData()
+})
+
+onBeforeUnmount(() => {
+  Emits.$off('loadTableData')
+  Emits.$off('updateTableData')
+})
+
 watch(
   () => RTTStore.packNodes[RTTStore.currentTab]?.c,
-  (newData) => {
-    if (!newData) {
-      tableData.value = []
-      dataIndexMap.clear()
-      return
-    }
-
-    // 使用 toRaw 去除响应式，创建新的普通对象数组
-    const rawData = toRaw(newData)
-    tableData.value = rawData.map((item: any) => ({ ...item }))
-
-    // 重建索引映射
-    dataIndexMap.clear()
-    tableData.value.forEach((item, index) => {
-      dataIndexMap.set(item.v, index)
-    })
+  () => {
+    loadTableData()
   },
   { immediate: true }
 )
 
 // 监听 WebSocket 数据，直接修改已有对象的属性（不改变数组引用）
+const updateTableData = () => {
+  const paramDataList = RTTStore.webSocketData?.paramDataList
+  if (!paramDataList?.length || !tableData.value.length) {
+    return
+  }
+
+  // 遍历 WebSocket 数据，更新对应的表格项
+  paramDataList.forEach((wsItem: any) => {
+    const index = dataIndexMap.get(wsItem.paramId)
+    if (index !== undefined) {
+      const dataItem = tableData.value[index]
+      dataItem.rawValue = wsItem.rawValue
+      dataItem.paramValue = wsItem.paramValue
+      dataItem.k = wsItem.packageId
+      dataItem.paraCode = wsItem.l?.split('_')[0]
+      dataItem.paraName = wsItem.l?.split('_')[1]
+      dataItem.insertTime = wsItem.insertTime
+      dataItem.satelliteTime = wsItem.satelliteTime
+    }
+  })
+}
+
+Emits.$on('updateTableData', () => {
+  updateTableData()
+})
+
 watch(
   () => RTTStore.webSocketData?.paramDataList,
   (paramDataList) => {

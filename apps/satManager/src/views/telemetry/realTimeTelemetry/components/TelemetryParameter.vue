@@ -27,6 +27,7 @@ import { computed } from 'vue'
 import { TabPane, Tabs } from '@monorepo/ui'
 
 import { useRealTimeTelemetryStore } from '@/store'
+import Emits from '@/utils/eventbus'
 
 import { useSatelliteParam } from '../hooks/index'
 import Table from './Table.vue'
@@ -59,6 +60,22 @@ const updateValue = (tab: any) => {
 // 已选参数
 const paramGroup = computed(() => {
   return RTTStore.packNodeItems
+})
+
+Emits.$on('removePackNodeItem', (tab: string) => {
+  const item = RTTStore.packNodeItems.find((i) => i.v == tab)
+  if (!item) {
+    return
+  }
+  RTTStore.packNodeItems.splice(
+    RTTStore.packNodeItems.findIndex((i) => i.v == tab),
+    1
+  )
+
+  if (tab == RTTStore.currentTab) {
+    RTTStore.setPackType(RTTStore.packNodeItems[0].type)
+    RTTStore.setCurrentTab(RTTStore.packNodeItems[0].v)
+  }
 })
 
 // 删除参数
