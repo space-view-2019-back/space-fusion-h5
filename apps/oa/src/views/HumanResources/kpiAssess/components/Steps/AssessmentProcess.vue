@@ -228,7 +228,9 @@ const addProcess = () => {
   searchEvent()
 }
 
-const currentRow = ref({})
+const currentRow = ref({
+  assessUserId: '',
+})
 const showLeaderSelectDialog = (row: any) => {
   showLeaderSelect.value = true
   currentRow.value = row
@@ -236,6 +238,7 @@ const showLeaderSelectDialog = (row: any) => {
 
 const showLeaderSelect = ref(false)
 const handleLeaderSelect = (row: any, value: string) => {
+  currentRow.value = row
   // @ts-ignore
   currentRow.value['assessUserId'] = value
   showLeaderSelect.value = false
