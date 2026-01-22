@@ -59,7 +59,12 @@
       <template #footer>
         <div class="dialog-footer">
           <Button type="info" @click="visible = false">取消</Button>
-          <Button type="primary" :loading="saveLoading" @click="save">
+          <Button
+            type="primary"
+            :loading="saveLoading"
+            @click="save"
+            v-auth="['权限分配', route]"
+          >
             保存
           </Button>
         </div>
@@ -75,6 +80,8 @@ import { VxeTableInstance } from 'vxe-table'
 import { VxeTable } from 'vxe-table'
 
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+
+import { useRoute } from 'vue-router'
 
 import { ElMessage } from 'element-plus'
 
@@ -105,6 +112,7 @@ interface Node {
 const visible = ref(false)
 
 const appStore = useAppStore()
+const route = useRoute()
 const projectStore = useProject()
 const systemId = computed(() => appStore.selectSystemId || appStore.systemId)
 

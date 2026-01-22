@@ -20,7 +20,7 @@
 <script setup lang="ts">
 import { Resource } from '@common/api/sat-basic/types/UserModelTypes'
 
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import { useRoute } from 'vue-router'
 
@@ -50,6 +50,15 @@ onMounted(async () => {
 onBeforeUnmount(() => {
   app.setConstellationPageHeaderVisible(false)
 })
+
+watch(
+  () => app.satellite?.id,
+  () => {
+    setTimeout(() => {
+      app.getParamAssignInfo(true)
+    }, 1000)
+  }
+)
 
 const components = {
   paramConfig: ParamWrapper,
