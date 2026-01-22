@@ -16,6 +16,7 @@ interface ChartDataItem {
 
 const props = defineProps<{
   chartData: ChartDataItem[]
+  isDark?: boolean
 }>()
 
 const chartContainerRef = ref<HTMLDivElement>()
@@ -38,7 +39,10 @@ const initChart = () => {
   if (chart) {
     chart.dispose()
   }
-  chart = echarts.init(chartContainerRef.value)
+  chart = echarts.init(
+    chartContainerRef.value,
+    props.isDark ? 'dark' : undefined
+  )
 
   const option = {
     title: {
@@ -76,6 +80,7 @@ const initChart = () => {
       itemGap: 30,
       textStyle: {
         fontSize: 12,
+        color: props.isDark ? '#ccc' : '#333',
       },
     },
     grid: {
@@ -175,6 +180,6 @@ onBeforeUnmount(() => {
 .relative-relation-chart {
   width: 100%;
   height: 100%;
-  background-color: #fff;
+  background-color: transparent;
 }
 </style>

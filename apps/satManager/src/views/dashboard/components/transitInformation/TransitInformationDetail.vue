@@ -32,8 +32,8 @@
       showTime
     />
     <RealTimeFrame
-      :currentPlan="currentPlan"
-      identify="transit"
+      :plan="currentPlan"
+      :satelliteId="currentPlan?.satelliteId"
       class="real-time-frame"
       v-if="currentPlan"
     />
@@ -380,7 +380,7 @@ onBeforeUnmount(() => {
   }
   .real-time-frame {
     width: 100%;
-    height: 150px;
+    height: 400px;
     margin-top: 16px;
   }
   .alarm-instruction_queue {

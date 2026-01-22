@@ -35,7 +35,9 @@ const emit = defineEmits<{
 }>()
 
 const curveQuery = (item: any) => {
-  emit('curveQuery', item)
+  if (item.msgType === 4) {
+    emit('curveQuery', item)
+  }
 }
 </script>
 

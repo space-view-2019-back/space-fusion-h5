@@ -15,6 +15,7 @@ interface ChartDataItem {
 
 const props = defineProps<{
   chartData: ChartDataItem[]
+  isDark?: boolean
 }>()
 
 const chartContainerRef = ref<HTMLDivElement>()
@@ -26,7 +27,10 @@ const initChart = () => {
   if (chart) {
     chart.dispose()
   }
-  chart = echarts.init(chartContainerRef.value)
+  chart = echarts.init(
+    chartContainerRef.value,
+    props.isDark ? 'dark' : undefined
+  )
 
   const satName = props.chartData.map((item) => item.sat)
   const data = props.chartData.map((item) => item.key1)
@@ -36,6 +40,10 @@ const initChart = () => {
       text: '平均轨道高度',
       left: 'center',
       top: 10,
+      textStyle: {
+        fontSize: 12,
+        color: props.isDark ? '#ccc' : '#333',
+      },
     },
     tooltip: {
       trigger: 'axis',
@@ -85,7 +93,7 @@ const initChart = () => {
             return params.value.toFixed(3)
           },
           fontSize: 10,
-          color: '#333',
+          color: props.isDark ? '#ccc' : '#333',
         },
       },
     ],
@@ -124,6 +132,6 @@ onBeforeUnmount(() => {
 .relative-relation-chart {
   width: 100%;
   height: 100%;
-  background-color: #fff;
+  background-color: transparent;
 }
 </style>

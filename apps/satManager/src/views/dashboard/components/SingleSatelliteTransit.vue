@@ -14,10 +14,9 @@
       />
     </div>
     <RealTimeFrame
-      :stopUpdate="showTransitInformation"
-      :currentPlan="currentPlan"
       class="real-time-frame"
-      identify="single"
+      :plan="currentPlan"
+      :satelliteId="currentPlan?.satelliteId"
     />
     <div
       class="instruction-queue"
@@ -78,9 +77,6 @@ const emit = defineEmits<{
 }>()
 
 const monitorCenterStore = useMonitorCenterStore()
-const showTransitInformation = computed(
-  () => monitorCenterStore.showTransitInformation
-)
 
 const isExit = ref(false) // 是否退出组件
 

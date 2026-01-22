@@ -58,12 +58,12 @@
       </div>
     </div>
     <div class="dialog__body-relative-relation-container">
-      <RelativeRelationChart1 :chart-data="chart1Data" />
-      <RelativeRelationChart2 :chart-data="chart2Data" />
-      <RelativeRelationChart3 :chart-data="chart3Data" />
-      <RelativeRelationChart4 :chart-data="chart4Data" />
-      <RelativeRelationChart5 :chart-data="chart5Data" />
-      <RelativeRelationChart6 :chart-data="chart6Data" />
+      <RelativeRelationChart1 :chart-data="chart1Data" :is-dark="isDark" />
+      <RelativeRelationChart2 :chart-data="chart2Data" :is-dark="isDark" />
+      <RelativeRelationChart3 :chart-data="chart3Data" :is-dark="isDark" />
+      <RelativeRelationChart4 :chart-data="chart4Data" :is-dark="isDark" />
+      <RelativeRelationChart5 :chart-data="chart5Data" :is-dark="isDark" />
+      <RelativeRelationChart6 :chart-data="chart6Data" :is-dark="isDark" />
     </div>
     <template #footer>
       <span class="dialog-footer">
@@ -76,17 +76,18 @@
 </template>
 
 <script setup lang="ts">
+import { ThemeEnum } from '@common/enums/ThemeEnum'
 import { ArrowLeft, ArrowRight, Search } from '@element-plus/icons-vue'
 import dayjs from 'dayjs'
 
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { nextTick } from 'vue'
 
 import { ElMessage } from 'element-plus'
 
 import { Dialog } from '@monorepo/ui'
 
-import { useAppStore } from '@/store'
+import { useAppStore, useThemeStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 import { orbitApi } from '@/utils/generatedRequest'
 
@@ -105,6 +106,8 @@ interface ChartDataItem {
 }
 
 const app = useAppStore()
+const theme = useThemeStore()
+const isDark = computed(() => theme.theme === ThemeEnum.DARK)
 
 // 对话框相关
 const dialogVisible = ref(false)

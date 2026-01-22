@@ -21,7 +21,7 @@
         @curve-query="curveQuery"
       />
       <!-- 报警信息图表 -->
-      <!-- <alarm-chart /> -->
+      <alarm-chart />
     </div>
   </div>
 </template>
@@ -38,6 +38,7 @@ import { useMonitorCenterStore } from '@/store/modules/monitorCenter'
 import eventbus from '@/utils/eventbus'
 import { dingApi, paramApi, satelliteApi } from '@/utils/generatedRequest'
 
+import AlarmChart from './AlarmChart.vue'
 import KeyInformation from './KeyInformation.vue'
 import SatStatistic from './SatStatistic.vue'
 import StatusOverview from './StatusOverview.vue'

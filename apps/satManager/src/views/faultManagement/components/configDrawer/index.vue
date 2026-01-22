@@ -113,6 +113,7 @@ import { Button, Drawer } from '@monorepo/ui'
 
 import { useAppStore, useFaultManagementStore } from '@/store'
 import eventbus from '@/utils/eventbus'
+import { watchRuleApi } from '@/utils/generatedRequest'
 
 import BasicInfoFault from './BasicInfoFault.vue'
 import BasicInfoInstruction from './BasicInfoInstruction.vue'
@@ -245,8 +246,11 @@ const saveConfig = async () => {
   }
   loading.value = true
   const flow = Object.values(flowMainData.value)
-  const { status } = await saveOrUpdateList(flow)
-  if (status) {
+  const promise = await watchRuleApi.watchRuleControllerSaveOrUpdateList({
+    satelliteId: satelliteId.value,
+    watchRuleConfigs: flow,
+  } as any)
+  if (promise?.data?.status) {
     FMStore.setDrawerVisible(false)
     flowMainDataBackup.value = null
     ElMessage.success('提交成功')

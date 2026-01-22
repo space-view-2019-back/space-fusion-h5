@@ -267,13 +267,17 @@ const formulaPreview = async () => {
   if (readonly.value) return
   const { formulaInfo, typeId } = props.judge
   const findTypeId = validFormulaInfo(formulaInfo, typeId)
-  if (!findTypeId) return
+  if (!findTypeId) {
+    props.judge.formula = ''
+    return
+  }
   const { status, info } = await transToExp(formulaInfo)
   if (status) {
     props.judge.formula = info
   }
 }
 
+// 返回true的时候，校验通过
 const validFormulaInfo = (formulaInfo: any, typeId: any) => {
   // 故障预案201 和指令规则21-42 先不校验 #临时修改
   if ([201, 21, 22, 31, 32, 41, 42].includes(props.judge.type)) {
@@ -283,28 +287,74 @@ const validFormulaInfo = (formulaInfo: any, typeId: any) => {
     return
   }
   /*********************/
-
+  // 下面三个条件均为true的时候，校验通过
+  // 条件1：formulaInfo中存在typeId对应的paramId
   let findTypeId: boolean = false
+  // 条件二，不允许存在非空的param，也就是说form.paramCode和form.paramId都得有值
+  let validParamCode: boolean = true
+  // 条件三，不允许存在非空的ruleType，也就是说form.ruleType得有值
+  let validRuleType: boolean = true
+  // 条件四，不允许存在非空的values，也就是说form.values得有值
+  let validValues: boolean = true
   function check(array: any) {
-    if (findTypeId) return true
     for (let i = 0; i < array.length; i++) {
       const element = array[i]
       if (element.type === 'branch') {
         check(element.children)
-      } else if (
-        element.type === 'condition' &&
-        element.form.paramId === typeId
-      ) {
-        findTypeId = true
-        break
+      } else if (element.type === 'condition') {
+        if (element.form.paramId === typeId && !findTypeId) {
+          findTypeId = true
+        }
+        if (
+          (!element.form.paramCode || !element.form.paramId) &&
+          validParamCode
+        ) {
+          validParamCode = false
+        }
+        if (!element.form.ruleType && validRuleType) {
+          validRuleType = false
+        }
+        if (
+          [
+            'modularAdd',
+            'rangeChange',
+            'at',
+            'notIn',
+            'gt',
+            'ge',
+            'lt',
+            'le',
+            'eq',
+            'ne',
+            'between',
+            'notBetween',
+          ].includes(element.form.ruleType) &&
+          element.form.values?.length === 0 &&
+          validValues
+        ) {
+          validValues = false
+        }
       }
     }
   }
   check(formulaInfo.children)
   if (!findTypeId) {
     ElMessage.error('公式生成失败，规则参数未包含在表单中')
+    return false
   }
-  return findTypeId
+  if (!validParamCode) {
+    ElMessage.error('公式生成失败，规则参数为空')
+    return false
+  }
+  if (!validRuleType) {
+    ElMessage.error('公式生成失败，参数类型未填')
+    return false
+  }
+  if (!validValues) {
+    ElMessage.error('公式生成失败，参数值为空')
+    return false
+  }
+  return true
 }
 
 const timer = ref<any>(null)
