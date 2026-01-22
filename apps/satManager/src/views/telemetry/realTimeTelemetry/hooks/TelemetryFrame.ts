@@ -2,6 +2,7 @@ import {
   getLastTelemetryPlanApi,
   LastTelemetryPlan,
 } from '@common/api/sat-basic/constellation'
+import eventbus from '@common/utils/eventbus'
 import dayjs from 'dayjs'
 
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
@@ -225,6 +226,15 @@ export const useTelemetryFrameWebsocket = () => {
       })
     }
   }
+
+  // 遥测入境提醒
+  eventbus.$on('onTelemetryReceiveStart', () => {
+    setTimeout(() => {
+      console.log('遥测入境提醒 onTelemetryReceiveStart')
+
+      getLastTelemetryPlan()
+    }, 1000)
+  })
 
   onMounted(() => {
     getLastTelemetryPlan()

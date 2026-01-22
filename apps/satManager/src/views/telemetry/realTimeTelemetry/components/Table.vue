@@ -100,7 +100,12 @@
           :row-class-name="scrollClass"
           @row-dragend="rowDragendEvent"
         >
-          <vxe-column type="seq" width="70" min-width="80" :drag-sort="RTTStore.packType == 'user'" />
+          <vxe-column
+            type="seq"
+            width="70"
+            min-width="80"
+            :drag-sort="RTTStore.packType == 'user'"
+          />
           <vxe-column field="paraCode" title="参数代号" min-width="70">
             <template #default="{ row }">
               <div
@@ -170,7 +175,7 @@
           <vxe-column
             field="address"
             title="操作"
-            min-width="100"
+            min-width="120"
             fixed="right"
           >
             <template #default="{ row }">
@@ -250,6 +255,7 @@
 </template>
 
 <script lang="ts" setup>
+import { authRangeApi } from '@satManager/utils/generatedRequest'
 import { debounce } from 'lodash-es'
 import { useConfirm } from 'primevue/useconfirm'
 
@@ -266,7 +272,6 @@ import {
 
 import { useRoute } from 'vue-router'
 
-
 import { SvgIcon } from '@monorepo/svgIcon'
 import { ConfirmDialog, Tag } from '@monorepo/ui'
 import { WebSocket } from '@monorepo/ui'
@@ -277,9 +282,6 @@ import {
   queryAuthedParamInfo,
   watchRuleSatelliteParamApi,
 } from '@/api/sat-telemetry/TelemetryFrameModel'
-
-import { authRangeApi } from '@satManager/utils/generatedRequest'
-
 import { useAppStore, useRealTimeTelemetryStore } from '@/store'
 import { SatelliteParam } from '@/views/telemetry/realTimeTelemetry/hooks/index'
 
@@ -600,7 +602,7 @@ const getParamConfig = async () => {
 const rowDragendEvent = () => {
   nextTick(() => {
     console.log(tableData.value, 'tableData.value')
-    const data =  Table.value?.getTableData()
+    const data = Table.value?.getTableData()
     if (data?.tableData) {
       authRangeApi.authRangeControllerSortChange({
         satelliteId: app.satellite?.id || '',

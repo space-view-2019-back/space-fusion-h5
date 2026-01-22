@@ -100,7 +100,8 @@ const changeNode = (node: any) => {
 
   // 移除后，选中第一个
   if (node.v == RTTStore.currentTab && !node.check) {
-    RTTStore.currentTab = RTTStore.packNodeItems[0].v
+    RTTStore.setPackType(RTTStore.packNodeItems[0].type)
+    RTTStore.setCurrentTab(RTTStore.packNodeItems[0].v)
   }
 }
 

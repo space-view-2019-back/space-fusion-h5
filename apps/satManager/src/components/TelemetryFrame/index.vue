@@ -4,7 +4,7 @@
     id="telemetry-frame"
     ref="telemetryFrameRef"
   >
-    <div :style="{ height: chartHeight }">
+    <div :style="{ height: chartHeight }" class="transition-all duration-300">
       <div class="telemetry-frame-info mb-[4px] flex justify-between">
         <div class="flex-1">
           <div class="flex items-center gap-[4px]">
@@ -211,7 +211,7 @@ const chartHeight = computed(() => {
     return (props.expandHeight || telemetryFrameHeight.value) + 'px'
   }
 
-  return '118px'
+  return '88px'
 })
 
 // 主题颜色配置
