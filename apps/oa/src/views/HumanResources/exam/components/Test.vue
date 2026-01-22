@@ -35,7 +35,7 @@
       <vxe-table
         :data="list"
         :height="height - 40"
-        :scroll-y="{ enabled: true, gt: 100 }"
+        :scroll-y="{ enabled: true, gt: 20 }"
         align="center"
         border="none"
         :row-config="{ isHover: true, height: 60 }"
@@ -223,17 +223,6 @@ import {
   Search,
   Setting,
 } from '@element-plus/icons-vue'
-import { useElementSize } from '@vueuse/core'
-import PinyinMatch from 'pinyin-match'
-
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-
-import { useRoute } from 'vue-router'
-
-import { ElMessage } from 'element-plus'
-
-import { Button, ConfirmDialog, Input, Tag } from '@monorepo/ui'
-
 import {
   deleteExamTaskApi,
   getExamTaskListApi,
@@ -244,6 +233,16 @@ import {
 import { QueryTypeEnum, TestListRecord } from '@oa/api/exam/types'
 import { useExamStore } from '@oa/store/modules/exam'
 import eventbus from '@oa/utils/eventbus'
+import { useElementSize } from '@vueuse/core'
+import PinyinMatch from 'pinyin-match'
+
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+
+import { useRoute } from 'vue-router'
+
+import { ElMessage } from 'element-plus'
+
+import { Button, ConfirmDialog, Input, Tag } from '@monorepo/ui'
 
 import { ExamType, TestPaperType } from '../enum'
 import ClassifyDialog from './ClassifyDialog.vue'

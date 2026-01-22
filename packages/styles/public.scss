@@ -201,6 +201,14 @@ div:focus {
   .vxe-table--scroll-x-handle {
     scrollbar-width: thin !important;
   }
+
+  .vxe-table--body-wrapper {
+    .vxe-table--body-inner-wrapper {
+      overflow-y: auto !important;
+      scrollbar-width: thin !important;
+      overflow-x: hidden !important;
+    }
+  }
 }
 
 /* 表格列宽调整边框样式 */

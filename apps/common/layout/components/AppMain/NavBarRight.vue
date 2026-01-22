@@ -228,10 +228,10 @@ const handleMessage = () => {
 let timer: any = null
 const applyCount = ref(0)
 const getHandApplyCount = async () => {
-  // timer = setInterval(async () => {
-  //   const res = await handApplyCountApi()
-  //   applyCount.value = res.info
-  // }, 3000)
+  timer = setInterval(async () => {
+    const res = await handApplyCountApi()
+    applyCount.value = res.info
+  }, 3000)
 }
 
 const logout = () => {

@@ -19,7 +19,7 @@
         :height="height - 40"
         :scroll-y="{ enabled: true, gt: 100 }"
         align="center"
-        :row-config="{ isHover: true, height: 60 }"
+        :row-config="{ isHover: true, height: 40 }"
         show-overflow
         :loading="loading"
         border="none"
@@ -102,17 +102,16 @@
 
 <script setup lang="ts">
 import { Search } from '@element-plus/icons-vue'
+import { getListShowPageApi, getTestListApi } from '@oa/api/exam'
+import { QueryTypeEnum, TestListRecord } from '@oa/api/exam/types'
+import { useExamStore } from '@oa/store/modules/exam'
+import eventbus from '@oa/utils/eventbus'
 import { useElementSize } from '@vueuse/core'
 import PinyinMatch from 'pinyin-match'
 
 import { computed, onMounted, ref } from 'vue'
 
 import { Button, Input, Tag } from '@monorepo/ui'
-
-import { getListShowPageApi, getTestListApi } from '@oa/api/exam'
-import { QueryTypeEnum, TestListRecord } from '@oa/api/exam/types'
-import { useExamStore } from '@oa/store/modules/exam'
-import eventbus from '@oa/utils/eventbus'
 
 import DeptStatisticsDialog from './DeptStatisticsDialog.vue'
 import TestUserListDialog from './TestUserListDialog.vue'

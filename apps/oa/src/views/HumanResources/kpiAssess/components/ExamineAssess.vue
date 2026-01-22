@@ -396,7 +396,7 @@ const handleEdit = async (row: any, type?: 'edit' | 'view') => {
 
   const res = await kpiUserDetailApi({
     id: isParentComment ? row.parentIsCommentUserKpiDetailId : row.id,
-    queryType: '1',
+    queryType: isParentComment ? '2' : '1',
   })
   if (res.status) {
     eventbus.$emit('editIndicator', {
@@ -570,6 +570,16 @@ watch([() => select.value, () => name.value], () => {
 
   &::-webkit-scrollbar-track {
     background: var(--fill-light) !important;
+  }
+}
+
+/* vxe-table 恢复 */
+:deep(.vxe-table) {
+  .vxe-table--scroll-y-handle {
+    scrollbar-width: thin !important;
+  }
+  .vxe-table--scroll-x-handle {
+    scrollbar-width: thin !important;
   }
 }
 
