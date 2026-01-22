@@ -3,6 +3,7 @@
     <div class="h-[40px] w-full">
       <Tabs
         v-model="RTTStore.currentTab"
+        :value="RTTStore.currentTab"
         @tab-change="updateValue"
         @tab-remove="removeParamFun"
       >
@@ -77,7 +78,8 @@ const removeParamFun = (key: any) => {
 
   // 移除后，选中第一个
   if (item.v == RTTStore.currentTab) {
-    RTTStore.currentTab = RTTStore.packNodeItems[0].v
+    RTTStore.setPackType(RTTStore.packNodeItems[0].type)
+    RTTStore.setCurrentTab(RTTStore.packNodeItems[0].v)
   }
 
   RTTStore.delPackNodes(item.v)

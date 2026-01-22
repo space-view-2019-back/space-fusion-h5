@@ -51,7 +51,7 @@ export const useChartPanelControl = (
             setDataHeight()
             initChart()
             chart.value?.resize()
-          }, 300) // 等待动画完成
+          }, 350) // 等待动画完成
         })
       }
     }

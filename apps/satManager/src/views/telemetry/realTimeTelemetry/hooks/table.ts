@@ -92,7 +92,6 @@ export const useTableSocket = () => {
     }
   }
 
-
   // 临时容器 - 存储user类型的数据
   const tempParamDataList = ref<ParamDataList[]>([])
 
@@ -151,14 +150,11 @@ export const useTableSocket = () => {
         break
 
       case 'error': {
-        // 切换到error类型时停止批量更新
-        stopBatchUpdate()
-
         if (!RTTStore.packNodes[RTTStore.currentTab]) {
           break
         }
 
-        const errorParam = data.paramDataList.map((i: any) => ({
+        const errorParam = (data.paramDataList || []).map((i: any) => ({
           ...i,
           l: `${i.paraCode}_${i.paraName}`,
           v: i.paramId,
@@ -166,7 +162,6 @@ export const useTableSocket = () => {
         }))
 
         RTTStore.packNodes[RTTStore.currentTab].c = errorParam
-        RTTStore.setErrorParam(errorParam)
         RTTStore.setWebSocketData({
           packageId: '',
           insertTime: '',

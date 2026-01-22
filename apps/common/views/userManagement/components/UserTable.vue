@@ -2,18 +2,35 @@
   <div class="user-table">
     <div class="user-search">
       <div class="user-search-form">
-
-        <FormLabel label="昵称" labWidth="80px"><Input v-model="search.name" class="search-input" clearable
-            placeholder="请输入昵称" size="small" />
+        <FormLabel label="昵称" labWidth="80px">
+          <Input
+            v-model="search.name"
+            class="search-input"
+            clearable
+            placeholder="请输入昵称"
+            size="small"
+          />
         </FormLabel>
 
         <FormLabel label="角色">
-          <SelectV2 v-model="search.role" class="search-input" clearable :options="User.roleList" size="small" />
+          <SelectV2
+            v-model="search.role"
+            class="search-input"
+            clearable
+            :options="User.roleList"
+            size="small"
+          />
         </FormLabel>
 
         <FormLabel label="状态">
-          <SelectV2 placeholder="所有用户" v-model="search.status" :options="statusTypes" class="search-input" size="small"
-            clearable />
+          <SelectV2
+            placeholder="所有用户"
+            v-model="search.status"
+            :options="statusTypes"
+            class="search-input"
+            size="small"
+            clearable
+          />
         </FormLabel>
         <!-- <Form inline label-position="left" label-width="40px">
           <FormItem label="昵称">
@@ -26,22 +43,46 @@
         </Form> -->
       </div>
 
-      <div class="add-user" @click="addUserDialog" v-auth="['用户编辑', useRoute()]">
+      <div
+        class="add-user"
+        @click="addUserDialog"
+        v-auth="['用户编辑', useRoute()]"
+      >
         <Button size="small">
           <span>
-            <svg-icon class="add-user-icon" icon-class="add-user" size="16px" color="var(--icon-primary)" />
+            <svg-icon
+              class="add-user-icon"
+              icon-class="add-user"
+              size="16px"
+              color="var(--icon-primary)"
+            />
           </span>
           添加用户
         </Button>
       </div>
     </div>
-    <vxe-table :data="tableData" :height="tableHeight" :loading="loading" :scroll-y="{ enabled: true, gt: 0 }"
-      :auto-resize="false" ref="Table" align="center" border="none">
+    <vxe-table
+      :data="tableData"
+      :height="tableHeight"
+      :loading="loading"
+      :scroll-y="{ enabled: true, gt: 0 }"
+      :row-config="{ isHover: true, height: 48 }"
+      :auto-resize="false"
+      ref="Table"
+      show-overflow
+      align="center"
+      border="none"
+    >
       <vxe-column type="seq" width="50" />
       <vxe-column field="avatar" title="头像" width="80">
         <template #default="{ row }">
           <div class="avatar">
-            <img v-if="row.avatar" :src="row.avatar" alt="" class="avatar-img" />
+            <img
+              v-if="row.avatar"
+              :src="row.avatar"
+              alt=""
+              class="avatar-img"
+            />
           </div>
         </template>
       </vxe-column>
@@ -54,7 +95,7 @@
           </div>
         </template>
       </vxe-column>
-      <vxe-column field="position" title="职位">
+      <vxe-column field="position" title="职位" width="140">
         <template #default="{ row }">
           <div class="cell-center" v-if="row.position">
             <Tag type="success" size="small">{{ row.position }}</Tag>
@@ -62,7 +103,7 @@
           <div v-else class="cell-center">-</div>
         </template>
       </vxe-column>
-      <vxe-column field="role" title="角色" width="100">
+      <vxe-column field="role" title="角色" width="80">
         <template #default="{ row }">
           <div class="cell-center">
             <div>{{ getRole(row.role) }}</div>
@@ -70,10 +111,9 @@
         </template>
       </vxe-column>
 
-      <vxe-column field="source" title="来源">
-      </vxe-column>
+      <vxe-column field="source" title="来源" width="120"></vxe-column>
 
-      <vxe-column field="api" title="启用api">
+      <vxe-column field="api" title="启用api" width="80">
         <template #default="{ row }">
           <Tag type="primary" size="small" v-if="row.api">是</Tag>
           <Tag type="info" size="small" v-else>否</Tag>
@@ -98,21 +138,47 @@
       <vxe-column field="operate" title="操作" width="260">
         <template #default="{ row }">
           <div class="operate-buttons">
-            <Button type="primary" @click="editUser(row)" v-auth="['用户编辑', useRoute()]" size="small">
+            <Button
+              type="primary"
+              @click="editUser(row)"
+              v-auth="['用户编辑', useRoute()]"
+              size="small"
+              v-if="row.source != '公司内部'"
+            >
               编辑
             </Button>
-            <div class="status-select" :class="{
-              normal: row.status === 1,
-              disable: row.status === 0,
-              danger: row.status === 2,
-            }">
-              <SelectV2 v-model="row.status" class="status" popper-class="status-popper" popper-append-to-body
-                v-auth="['状态修改', useRoute()]" :options="statusTypes" @change="setStatus(row)" size="small" />
+            <div
+              class="status-select"
+              :class="{
+                normal: row.status === 1,
+                disable: row.status === 0,
+                danger: row.status === 2,
+              }"
+            >
+              <SelectV2
+                v-model="row.status"
+                class="status"
+                popper-class="status-popper"
+                popper-append-to-body
+                v-auth="['状态修改', useRoute()]"
+                :options="statusTypes"
+                @change="setStatus(row)"
+                size="small"
+              />
             </div>
-            <Popconfirm placement="bottom-end" width="200px" :title="`确定要注销【${row.nickname}】吗？`" trigger="click"
-              @confirm="logoutUser(row)">
+            <Popconfirm
+              placement="bottom-end"
+              width="200px"
+              :title="`确定要注销【${row.nickname}】吗？`"
+              trigger="click"
+              @confirm="logoutUser(row)"
+            >
               <template #reference>
-                <Button type="danger" v-auth="['注销用户', useRoute()]" size="small">
+                <Button
+                  type="danger"
+                  v-auth="['注销用户', useRoute()]"
+                  size="small"
+                >
                   注销
                 </Button>
               </template>
@@ -138,11 +204,11 @@ import {
   Button,
   Form,
   FormItem,
+  FormLabel,
   Input,
   Popconfirm,
   SelectV2,
   Tag,
-  FormLabel
 } from '@monorepo/ui'
 
 import { getUserListRES } from '../../../api/sat-basic/types/UserModelTypes'
@@ -488,7 +554,6 @@ const tableData = ref<getUserListRES[]>([])
 }
 
 :deep(.status-popper) {
-
   .el-select-dropdown,
   .el-select-dropdown__list {
     width: 98px !important;
