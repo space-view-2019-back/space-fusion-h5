@@ -189,7 +189,7 @@ export const useSatelliteParam = () => {
 
     const item = satelliteParamList.value[0]
     item.check = true
-    RTTStore.currentTab = item.v
+    RTTStore.setCurrentTab(item.v)
     RTTStore.setPackNodes(item.v, item)
     RTTStore.setPackType(item.type)
   }
