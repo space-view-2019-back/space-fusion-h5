@@ -29,7 +29,6 @@
               </Select>
             </FormLabel>
             <Button
-              type="primary"
               size="small"
               @click="handleAdd(1)"
               v-auth="['新增模版', route, app.satellite?.id]"
@@ -53,7 +52,6 @@
         <TabPane label="指令块模板" name="2" class="flex h-full flex-col">
           <div class="mb-[10px] flex justify-end">
             <Button
-              type="primary"
               size="small"
               @click="handleAdd(2)"
               v-auth="['添加指令块', route, app.satellite?.id]"
@@ -76,7 +74,6 @@
         <TabPane label="数据块模板" name="3" class="flex h-full flex-col">
           <div class="mb-[10px] flex justify-end">
             <Button
-              type="primary"
               size="small"
               @click="handleAdd(3)"
               v-auth="['新建数据块', route, app.satellite?.id]"
@@ -99,7 +96,6 @@
         <TabPane label="数据块数据域模板" name="4" class="flex h-full flex-col">
           <div class="mb-[10px] flex justify-end">
             <Button
-              type="primary"
               size="small"
               @click="handleAdd(4)"
               v-auth="['新建数据块数据域', route, app.satellite?.id]"

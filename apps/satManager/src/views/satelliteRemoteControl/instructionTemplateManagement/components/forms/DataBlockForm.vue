@@ -378,7 +378,7 @@ const onSubmit = async () => {
         //   await instructionTemplateModel.saveOrUpdateDataBlockTemplate(payload)
 
         const res: any =
-          await instructionTemplateApi.instructionTemplateControllerSaveOrUpdateDataBlockContentTemplate(
+          await instructionTemplateApi.instructionTemplateControllerSaveOrUpdateDataBlockTemplate(
             {
               ...payload,
             }

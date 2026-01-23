@@ -10,9 +10,9 @@
         v-model="search"
         placeholder="请输入规则参数"
         clearable
+        class="mr-auto"
       />
       <Button
-        class="ml-auto"
         type="info"
         size="small"
         @click="openConfigDrawer()"
@@ -438,25 +438,28 @@ const aiRecommend = async () => {
 }
 </script>
 
-<style scoped>
+<style scoped lang="scss">
 .ai-badge {
-  background: linear-gradient(
-    135deg,
-    #667eea 0%,
-    #764ba2 25%,
-    #f093fb 50%,
-    #4facfe 100%
-  );
-  background-size: 300% 300%;
-  background-clip: text;
-  -webkit-background-clip: text;
-  color: transparent;
   font-weight: bold;
-  font-size: var(--text-16);
   letter-spacing: 1px;
-  animation: gradientShift 3s ease-in-out infinite;
   position: relative;
   text-transform: uppercase;
+
+  :deep(span) {
+    background: linear-gradient(
+      135deg,
+      #667eea 0%,
+      #764ba2 25%,
+      #f093fb 50%,
+      #4facfe 100%
+    );
+    background-size: 300% 300%;
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent !important;
+    -webkit-text-fill-color: transparent;
+    animation: gradientShift 3s ease-in-out infinite;
+  }
 }
 
 /* 渐变动画 */

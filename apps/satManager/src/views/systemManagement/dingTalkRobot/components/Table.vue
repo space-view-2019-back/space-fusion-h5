@@ -178,8 +178,6 @@ const testDingRobot = async (row: any) => {
     const response = await dingRobotApi.dingRobotControllerTest(row.id!)
     if (response.data.status) {
       ElMessage.success('测试成功')
-    } else {
-      ElMessage.error('测试失败')
     }
   } finally {
     row.loading = false

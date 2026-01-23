@@ -68,7 +68,7 @@ export function useDataManagement() {
 
     const condition = {
       taskDataType: query.dataType ? Number(query.dataType) : null,
-      taskDataStatus: query.status ? Number(query.status) : null,
+      taskDataStatus: String(query.status) ? Number(query.status) : null,
       timeRange: query.timeRange,
       satelliteId: satelliteId.value,
       page: {

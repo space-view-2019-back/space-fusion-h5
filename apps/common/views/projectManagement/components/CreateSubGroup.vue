@@ -1,7 +1,7 @@
 <template>
   <Dialog
     v-model:visible="visible"
-    :title="`添加【${currentBreadcrumb?.label}】子组`"
+    :title="`添加${currentBreadcrumb?.label ? `【${currentBreadcrumb?.label}】` : ''}子组`"
     width="800px"
     @close="handleClose"
   >

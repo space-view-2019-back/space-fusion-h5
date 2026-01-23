@@ -256,7 +256,7 @@
 
 <script lang="ts" setup>
 import { authRangeApi } from '@satManager/utils/generatedRequest'
-import { debounce } from 'lodash-es'
+import { cloneDeep, debounce } from 'lodash-es'
 import { useConfirm } from 'primevue/useconfirm'
 
 import {
@@ -479,29 +479,13 @@ const updateTableData = () => {
 
 Emits.$on('updateTableData', () => {
   updateTableData()
+  tableData.value = cloneDeep(tableData.value)
 })
 
 watch(
   () => RTTStore.webSocketData?.paramDataList,
-  (paramDataList) => {
-    if (!paramDataList?.length || !tableData.value.length) {
-      return
-    }
-
-    // 遍历 WebSocket 数据，更新对应的表格项
-    paramDataList.forEach((wsItem: any) => {
-      const index = dataIndexMap.get(wsItem.paramId)
-      if (index !== undefined) {
-        const dataItem = tableData.value[index]
-        dataItem.rawValue = wsItem.rawValue
-        dataItem.paramValue = wsItem.paramValue
-        dataItem.k = wsItem.packageId
-        dataItem.paraCode = wsItem.l?.split('_')[0]
-        dataItem.paraName = wsItem.l?.split('_')[1]
-        dataItem.insertTime = wsItem.insertTime
-        dataItem.satelliteTime = wsItem.satelliteTime
-      }
-    })
+  () => {
+    updateTableData()
   }
 )
 
