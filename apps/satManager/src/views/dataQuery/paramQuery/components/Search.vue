@@ -21,8 +21,9 @@
         class="!h-[26px] !w-[200px] rounded-none"
         :multiple="true"
         :showAllLevels="false"
-        :collapseTags="false"
+        :collapseTags="true"
         tag-type="primary"
+        :maxCollapseTags="1"
       >
         <SelectOption
           :value="item.code"
@@ -168,6 +169,8 @@
 </template>
 
 <script setup lang="ts">
+import FormItem from '@satManager/components/CustomForm/FormItem.vue'
+import { datePickerShortcuts } from '@satManager/utils/dateUtils'
 import { debounce } from 'lodash-es'
 
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
@@ -183,8 +186,6 @@ import {
   SelectOption,
 } from '@monorepo/ui'
 
-import FormItem from '@satManager/components/CustomForm/FormItem.vue'
-
 import { useAppStore, useParamQueryStore } from '@/store'
 import Bus from '@/utils/eventbus'
 
@@ -193,7 +194,6 @@ import { TreeProcessorFun } from '../fun/index'
 import { useSearch } from '../hooks/search'
 import ParamSelectDialog from './ParamSelectDialog.vue'
 import SaveDialog from './SaveDialog.vue'
-import { datePickerShortcuts } from '@satManager/utils/dateUtils'
 
 const AppStore = useAppStore()
 const PQStore = useParamQueryStore()

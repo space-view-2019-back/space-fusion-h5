@@ -193,7 +193,7 @@
           </template>
         </vxe-column>
         <vxe-column
-          title="开放"
+          title="开放Api"
           field="openApi"
           width="80"
           v-if="showType != 'detail'"

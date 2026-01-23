@@ -1,7 +1,6 @@
 <template>
   <Form ref="formRef" :model="form" label-width="100px" :rules="rules">
     <FormItem label="卫星" v-if="showType !== 'detail'">
-      {{ console.log(satelliteList, 'satelliteList') }}
       <Select
         v-model="form.satelliteId"
         disabled
@@ -21,7 +20,7 @@
       <Input v-model="form.name" />
     </FormItem>
 
-    <FormItem label="类型">
+    <FormItem label="类型" required prop="type">
       <Select v-model="form.type" placeholder="请选择类型" class="w-full">
         <SelectOption
           v-for="item in taskType"
@@ -102,7 +101,11 @@
   </Form>
 
   <!-- Block Selector Dialog (Placeholder) -->
-  <Dialog v-model:visible="selectorVisible" :title="`选择${currentBlockType === 1 ? '指令' : '数据'}块模板`" append-to-body>
+  <Dialog
+    v-model:visible="selectorVisible"
+    :title="`选择${currentBlockType === 1 ? '指令' : '数据'}块模板`"
+    append-to-body
+  >
     <!-- Simple list to select -->
     <vxe-table
       :data="selectableBlocks"
@@ -160,6 +163,7 @@ const form = ref<any>({
 
 const rules = ref<any>({
   name: [{ required: true, message: '请输入名称' }],
+  type: [{ required: true, message: '请选择类型' }],
 })
 
 const loading = ref(false)
@@ -265,40 +269,52 @@ const selectBlock = (row: any) => {
 
 const userStore = useUserStore()
 
+const formRef = ref<any>(null)
 const onSubmit = async () => {
-  loading.value = true
-  try {
-    // Reformat blockCategoryList as needed by API (sort order etc.)
-    const blocks = form.value.blockCategoryList.map(
-      (v: any, index: number) => ({
-        id: v.id,
-        sort: index + 1,
-      })
-    )
+  formRef.value?.validate(async (valid: boolean) => {
+    if (valid) {
+      loading.value = true
+      try {
+        // Reformat blockCategoryList as needed by API (sort order etc.)
+        const blocks = form.value.blockCategoryList.map(
+          (v: any, index: number) => ({
+            id: v.id,
+            sort: index + 1,
+          })
+        )
 
-    const payload = {
-      ...form.value,
-      blockCategoryList: blocks,
-      createUserId: form.value.createUserId || userStore.userInfo?.id,
-      updateUserId: userStore.userInfo?.id,
+        if (!blocks.length) {
+          ElMessage.warning('请至少选择一个指令块/数据块')
+          return
+        }
+
+        const payload = {
+          ...form.value,
+          blockCategoryList: blocks,
+          createUserId: form.value.createUserId || userStore.userInfo?.id,
+          updateUserId: userStore.userInfo?.id,
+        }
+
+        // Fix: userStore structure might differ.
+        // Old code: store.state.user.id
+
+        const res: any =
+          await instructionTemplateModel.saveOrUpdateInstructionTemplate(
+            payload
+          )
+        if (res.status || res.data?.status) {
+          ElMessage.success('保存成功')
+          emit('success')
+        } else {
+          ElMessage.error('保存失败')
+        }
+      } catch (e) {
+        console.error(e)
+        ElMessage.error('保存失败')
+      } finally {
+        loading.value = false
+      }
     }
-
-    // Fix: userStore structure might differ.
-    // Old code: store.state.user.id
-
-    const res: any =
-      await instructionTemplateModel.saveOrUpdateInstructionTemplate(payload)
-    if (res.status || res.data?.status) {
-      ElMessage.success('保存成功')
-      emit('success')
-    } else {
-      ElMessage.error('保存失败')
-    }
-  } catch (e) {
-    console.error(e)
-    ElMessage.error('保存失败')
-  } finally {
-    loading.value = false
-  }
+  })
 }
 </script>

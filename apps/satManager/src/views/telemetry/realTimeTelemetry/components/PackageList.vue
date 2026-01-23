@@ -88,6 +88,7 @@ const changeNode = (node: any) => {
 
   node.check = !node.check
   if (node.check) {
+    RTTStore.setPackType(node.type)
     RTTStore.setCurrentTab(node.v)
     RTTStore.setPackNodes(node.v, node)
     // 本地缓存参数

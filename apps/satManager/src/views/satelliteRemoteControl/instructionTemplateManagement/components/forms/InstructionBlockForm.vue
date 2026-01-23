@@ -131,7 +131,7 @@
               </div>
             </template>
           </vxe-column>
-          <vxe-column title="开放" width="80" v-if="showType !== 'detail'">
+          <vxe-column title="开放Api" width="80" v-if="showType !== 'detail'">
             <template #default="{ row }">
               <Switch v-model="row.openApi" size="small" />
             </template>
