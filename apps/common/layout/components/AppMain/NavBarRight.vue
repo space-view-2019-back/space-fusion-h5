@@ -9,7 +9,13 @@
       v-if="!appStore.isMobile"
     >
       <!-- 按钮：打开审批中心消息弹窗 -->
-      <Button circle text class="message-button" @click="handleMessage">
+      <Button
+        circle
+        text
+        class="message-button"
+        @click="handleMessage"
+        v-if="showApplyCount"
+      >
         <svg-icon icon-class="message" color="var(--icon-primary)" size="14" />
       </Button>
     </el-badge>
@@ -189,7 +195,7 @@ const userStore = useUserStore()
 const themeStore = useThemeStore()
 const appStore = useAppStore()
 const { isFullscreen, toggle } = useFullscreen()
-
+const showApplyCount = computed(() => appStore.showApplyCount)
 const isDark = computed(() => themeStore.theme === ThemeEnum.DARK)
 const changeTheme = () => {
   themeStore.changeTheme(isDark.value ? ThemeEnum.LIGHT : ThemeEnum.DARK)
@@ -214,7 +220,9 @@ onMounted(() => {
     currenFontSize.value
   )
 
-  getHandApplyCount()
+  setTimeout(() => {
+    getHandApplyCount()
+  }, 2000)
 })
 
 const isHoveredBell = ref(false)
@@ -228,6 +236,7 @@ const handleMessage = () => {
 let timer: any = null
 const applyCount = ref(0)
 const getHandApplyCount = async () => {
+  if (!showApplyCount.value) return
   timer = setInterval(async () => {
     const res = await handApplyCountApi()
     applyCount.value = res.info

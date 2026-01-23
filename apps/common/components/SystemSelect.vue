@@ -13,7 +13,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, PropType } from 'vue'
+import { computed, PropType, watch } from 'vue'
 
 import { TabPaneName } from 'element-plus'
 
@@ -22,7 +22,7 @@ import { TabPane, Tabs } from '@monorepo/ui'
 import { SystemVo } from '../api/sat-basic/System'
 import { useAppStore } from '../store'
 
-defineProps({
+const props = defineProps({
   selectList: {
     type: Array as PropType<SystemVo[]>,
     default: () => [],
@@ -38,6 +38,23 @@ const handleChange = (value: TabPaneName) => {
   appStore.setSelectSystemId(value as string)
   emit('change', value as string)
 }
+
+watch(
+  () => props.selectList,
+  () => {
+    if (
+      !appStore.selectSystemId ||
+      props.selectList.findIndex(
+        (item) => item.id === appStore.selectSystemId
+      ) === -1
+    ) {
+      const firstSystem = props.selectList[0]
+      if (firstSystem) {
+        appStore.setSelectSystemId(firstSystem.id as string)
+      }
+    }
+  }
+)
 </script>
 
 <style scoped lang="scss">

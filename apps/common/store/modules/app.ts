@@ -41,6 +41,10 @@ export const useAppStore = defineStore('app', () => {
     systemId.value = id
   }
 
+  const showApplyCount = ref(true)
+  const setShowApplyCount = (value: boolean) => {
+    showApplyCount.value = value
+  }
   /**
    * 选择系统id,
    * 用于在菜单管理、团队管理等页面中，临时切换系统
@@ -301,6 +305,8 @@ export const useAppStore = defineStore('app', () => {
     setConstellationPageHeaderVisible,
     containerSize,
     setContainerSize,
+    showApplyCount,
+    setShowApplyCount,
     satelliteGroup,
     setSatelliteGroup,
     getSatelliteGroup,

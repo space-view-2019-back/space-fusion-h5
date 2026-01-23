@@ -6,7 +6,7 @@
 <script setup lang="ts">
 import { ThemeEnum } from '@common/enums/ThemeEnum'
 
-import { onMounted } from 'vue'
+import { onMounted, onUnmounted } from 'vue'
 
 import { isMobileDevice } from '@monorepo/utils'
 
@@ -15,6 +15,8 @@ import { useAppStore, useThemeStore } from '@/store'
 import ExceedTooltip from './components/ExceedTooltip.vue'
 
 const appStore = useAppStore()
+
+appStore.setShowApplyCount(false)
 
 window.addEventListener('resize', () => {
   appStore.setIsMobile(isMobileDevice())
@@ -47,6 +49,10 @@ onMounted(() => {
 
   // 阻止双指缩放
   document.addEventListener('touchmove', preventZoom, { passive: false })
+})
+
+onUnmounted(() => {
+  appStore.setShowApplyCount(true)
 })
 </script>
 

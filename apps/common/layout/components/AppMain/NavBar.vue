@@ -422,7 +422,8 @@ watch(
     // 如果展开未选择星座下 默认选一个
     if (
       !currentConstellation.value.constellation &&
-      app.constellationPageHeaderVisible
+      app.constellationPageHeaderVisible &&
+      !app.satelliteMultiSelect
     ) {
       setDefaultConstellation()
     }
@@ -433,7 +434,9 @@ watch(
 watch(
   [() => app.satelliteMultiSelect],
   () => {
-    setDefaultConstellation()
+    if (app.constellationPageHeaderVisible && app.satelliteMultiSelect) {
+      setDefaultConstellation()
+    }
   },
   {
     deep: true,
