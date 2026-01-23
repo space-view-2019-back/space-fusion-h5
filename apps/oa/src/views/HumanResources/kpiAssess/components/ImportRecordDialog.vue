@@ -186,7 +186,14 @@ const handleSubmit = async () => {
         const api = form.value.id
           ? editKpiImportRecordApi
           : addKpiImportRecordApi
-        const res = await api(form.value)
+
+        const query = {
+          ...form.value,
+          // 获取到年
+          period: `${new Date(form.value.period).getFullYear()}全年度`,
+        }
+
+        const res = await api(query)
         if (res.status) {
           ElMessage.success(form.value.id ? '编辑成功' : '新增成功')
           _visible.value = false

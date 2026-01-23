@@ -56,7 +56,15 @@
       >
         <vxe-column type="seq" width="80" title="序号" />
         <vxe-column field="planName" title="计划名称" min-width="200" />
-        <vxe-column field="period" title="考核周期" width="150" />
+        <vxe-column field="period" title="考核周期" width="220">
+          <template #default="{ row }">
+            <div class="flex justify-center">
+              <div>{{ row.examStartDate }}</div>
+              <div class="mx-[5px]">~</div>
+              <div>{{ row.examEndDate }}</div>
+            </div>
+          </template>
+        </vxe-column>
         <vxe-column field="examUserId" title="被考核人" width="150">
           <template #default="{ row }">
             {{
@@ -207,7 +215,10 @@ const addRecord = () => {
 }
 
 const handleEdit = (row: any) => {
-  eventbus.$emit('editImportRecord', row)
+  eventbus.$emit('editImportRecord', {
+    ...row,
+    period: row.examStartDate,
+  })
 }
 
 const handleDelete = (row: any) => {
