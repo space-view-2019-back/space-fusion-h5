@@ -190,6 +190,18 @@ export const deleteExamPlanApi = (id: number | string) => {
   )
 }
 
+// KPI考核计划编辑（目前仅支持编辑评估起止时间）
+export const planEditApi = (data: {
+  id: number | string
+  commentStartDate: string
+  commentEndDate: string
+}) => {
+  return axios.postJson<any>(
+    `/space-cloud-office-platform/kpiInd/planEdit`,
+    data
+  )
+}
+
 //  ------------------------------- KPI用户绩效考核控制器 -------------------------------
 export interface KpiUserListPageApiResRecord {
   id: string
@@ -517,6 +529,61 @@ export const getKpiReportProcessProgressApi = (kpiPlanId: string | number) => {
       kpiPlanId,
       current: 1,
       size: 100000,
+    }
+  )
+}
+
+// ------------------------------- 考核导入 -------------------------------
+
+// 导入KPI记录
+export const importKpiRecordApi = (file: any) => {
+  const formData = new FormData()
+  formData.append('file', file)
+  return axios.postFile<any>(
+    `/space-cloud-office-platform/kpiImportRecord/import`,
+    formData
+  )
+}
+
+// 新增KPI导入记录
+export interface AddKpiImportRecordApiData {
+  id?: string
+  planName: string
+  period: string
+  examUserId: string
+  level: string
+}
+export const addKpiImportRecordApi = (data: AddKpiImportRecordApiData) => {
+  return axios.postJson<any>(
+    `/space-cloud-office-platform/kpiImportRecord/add`,
+    data
+  )
+}
+
+// 编辑KPI导入记录
+export const editKpiImportRecordApi = (data: AddKpiImportRecordApiData) => {
+  return axios.postJson<any>(
+    `/space-cloud-office-platform/kpiImportRecord/edit`,
+    data
+  )
+}
+
+// 批量删除KPI导入记录
+export const deleteKpiImportRecordApi = (data: string[]) => {
+  return axios.postJson<any>(
+    `/space-cloud-office-platform/kpiImportRecord/delete`,
+    data
+  )
+}
+
+// 分页查询KPI导入记录列表
+export const getKpiImportRecordListApi = (data: any) => {
+  return axios.postJson<any>(
+    `/space-cloud-office-platform/kpiImportRecord/listPage`,
+    {
+      ...data,
+      current: 1,
+      size: 10000,
     }
   )
 }
