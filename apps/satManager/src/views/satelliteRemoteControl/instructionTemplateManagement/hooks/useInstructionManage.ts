@@ -128,9 +128,9 @@ export function useInstructionManage() {
         )
       if (data?.status) {
         if (row.openApi) {
-          ElMessage.success(`已开放`)
+          ElMessage.success(`已开放${row.name}Api`)
         } else {
-          ElMessage.warning(`已关闭`)
+          ElMessage.warning(`已关闭${row.name}Api`)
         }
         getData()
       }

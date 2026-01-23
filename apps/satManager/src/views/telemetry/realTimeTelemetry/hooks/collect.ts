@@ -26,12 +26,15 @@ export const useCollect = () => {
       RTTStore.packNodes[RTTStore.currentTab].c = RTTStore.packNodes[
         RTTStore.currentTab
       ].c.filter((i: any) => i.v !== row.v)
-      Emits.$emit('updateTableData')
 
       if (!RTTStore.packNodes[RTTStore.currentTab].c.length) {
         Emits.$emit('saveAuthedParamInfo')
         Emits.$emit('removePackNodeItem', RTTStore.currentTab)
       }
+
+      nextTick(() => {
+        Emits.$emit('updateTableData')
+      })
     }
   }
 

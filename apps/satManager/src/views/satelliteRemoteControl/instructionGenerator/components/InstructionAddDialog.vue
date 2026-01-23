@@ -107,7 +107,12 @@ const handlePlanSelected = (plan: any) => {
 // 确认添加
 const onSaveConfirmed = async () => {
   if (!selectedPlan.value) {
-    ElMessage.error('请先选择测控圈次！')
+    ElMessage.warning('请先选择测控圈次！')
+    return
+  }
+
+  if (!planInstructions.value.length) {
+    ElMessage.warning('指令内容不能为空！')
     return
   }
 

@@ -253,7 +253,7 @@
 
       <template #footer>
         <Button size="small" @click="instructionPickerVisible = false">
-          取消
+          关闭
         </Button>
         <Button type="primary" size="small" @click="handleAddInstruction">
           确认添加
@@ -268,9 +268,9 @@ import { useAppStore } from '@common/store'
 
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 
-import { ElMessage } from 'element-plus'
-
 import { useRoute } from 'vue-router'
+
+import { ElMessage } from 'element-plus'
 
 import { Button, Dialog } from '@monorepo/ui'
 
@@ -280,7 +280,6 @@ import { telemetryPlanApi } from '@/utils/generatedRequest'
 import InstructionPicker from './InstructionPicker.vue'
 import PlanInstructionTable from './PlanInstructionTable.vue'
 import RealTimeFrame from './RealTimeFrame.vue'
-
 
 const route = useRoute()
 
