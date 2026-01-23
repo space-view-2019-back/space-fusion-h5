@@ -35,6 +35,7 @@
             :height="height"
             show-overflow
             border="none"
+            @checkbox-change="checkboxChange"
             :row-config="{ useKey: true, keyField: 'v' }"
             :column-config="{ resizable: true }"
             :checkbox-config="{
@@ -115,10 +116,16 @@ const appStore = useAppStore()
 const route = useRoute()
 const projectStore = useProject()
 const systemId = computed(() => appStore.selectSystemId || appStore.systemId)
+const isUpdate = ref(false)
 
 const init = async () => {
   visible.value = true
+  isUpdate.value = false
   await initResource()
+}
+
+const checkboxChange = () => {
+  isUpdate.value = true
 }
 
 onMounted(() => {
@@ -221,94 +228,79 @@ const selectAllTelemetry = (checked: boolean) => {
 }
 
 /**
- * 递归检查树形结构中是否存在被勾选的节点（支持任意深度）
+ * 一次性递归检查树形结构中的状态（是否存在勾选、是否存在变更）
  * @param nodes 节点数组
- * @returns 是否存在被勾选的节点
+ * @returns { hasChecked: boolean, hasChanged: boolean }
  */
-const checkAnyNodeChecked = (nodes: Node[]): boolean => {
+const checkNodesStatus = (
+  nodes: Node[]
+): { hasChecked: boolean; hasChanged: boolean } => {
+  const status = { hasChecked: false, hasChanged: false }
+
   if (!nodes || nodes.length === 0) {
-    return false
+    return status
   }
 
   for (const node of nodes) {
-    // 如果当前节点被勾选，返回 true
+    // 检查当前节点
     if (node.atv) {
-      return true
+      status.hasChecked = true
     }
-    // 如果有子节点，递归检查
+    if (node.initAtv !== node.atv) {
+      status.hasChanged = true
+    }
+
+    // 如果两个状态都已经为 true，可以提前结束当前层循环
+    if (status.hasChecked && status.hasChanged) {
+      return status
+    }
+
+    // 递归检查子节点
     if (node.c && node.c.length > 0) {
-      const hasCheckedChild = checkAnyNodeChecked(node.c)
-      if (hasCheckedChild) {
-        return true
+      const childStatus = checkNodesStatus(node.c)
+      if (childStatus.hasChecked) {
+        status.hasChecked = true
       }
+      if (childStatus.hasChanged) {
+        status.hasChanged = true
+      }
+    }
+
+    // 再次检查是否可以提前退出整个递归
+    if (status.hasChecked && status.hasChanged) {
+      return status
     }
   }
 
-  return false
+  return status
 }
 
 /**
  * 获取资源列表的变更情况
+ * 0-新增 1-删除
  */
 const getResourceList = () => {
   const resourceData = resourceRef.value?.getData()
   const resourceList: ManageProjectItem[] = []
+  console.log(resourceData, 'resourceData')
+  // 帮我写个函数，遍历resourceData，把全选的和半选的都添加到resourceList中
   resourceData!.forEach((e: Node) => {
-    if (!e.c || e.c.length === 0) {
-      // 叶子节点的状态发生了变化
-      if (e.initAtv != e.atv) {
-        resourceList.push({
-          id: e.k,
-          dataId: e.v,
-          type: ResourceTypeEnum.Resource,
-          changeType: e.atv ? 0 : 1,
-        })
-      }
-    } else if (e.c && e.c.length > 0) {
-      // 1.【有-有】如果父级之前被勾选了，现在也是勾选状态，那么不处理
-      if (e.initAtv && e.atv) {
-        return
-      }
-      // 2.【无-有】如果父级之前没有勾选，现在勾选了，直接添加
-      if (!e.initAtv && e.atv) {
+    if (e.atv) {
+      resourceList.push({
+        id: e.k,
+        dataId: e.v,
+        type: ResourceTypeEnum.Resource,
+        changeType: 0,
+      })
+    } else {
+      const { hasChecked: hasCheckedNode } = checkNodesStatus(e.c || [])
+      if (hasCheckedNode) {
         resourceList.push({
           id: e.k,
           dataId: e.v,
           type: ResourceTypeEnum.Resource,
           changeType: 0,
         })
-      }
-      /**
-       * 3.【有-无】如果父级之前被勾选了，现在不勾选了，
-       * 如果找到子节点存在勾选的情况，就不变
-       * 如果找不到子节点存在勾选的情况，就删除父
-       */
-      if (e.initAtv && !e.atv) {
-        const hasCheckedNode = checkAnyNodeChecked(e.c)
-        if (!hasCheckedNode) {
-          resourceList.push({
-            id: e.k,
-            dataId: e.v,
-            type: ResourceTypeEnum.Resource,
-            changeType: 1,
-          })
-        }
-      }
-      /**
-       * 4.【无-无】如果父级之前没有被勾选，现在也没有勾选，
-       * 那么需要判断children或孙子节点是否存在被勾选,
-       * 找到就新增，否则就不变
-       */
-      if (!e.initAtv && !e.atv) {
-        const hasCheckedNode = checkAnyNodeChecked(e.c)
-        if (hasCheckedNode) {
-          resourceList.push({
-            id: e.k,
-            dataId: e.v,
-            type: ResourceTypeEnum.Resource,
-            changeType: 0,
-          })
-        }
       }
     }
   })
@@ -320,6 +312,10 @@ const getResourceList = () => {
  */
 const saveLoading = ref(false)
 const save = async () => {
+  if (!isUpdate.value) {
+    ElMessage.info('没有变更的资源')
+    return
+  }
   const resourceList: ManageProjectItem[] = getResourceList()
   saveLoading.value = true
 
@@ -342,6 +338,8 @@ const save = async () => {
     permissionIds,
     permissionType,
     resourceList,
+    update: true,
+    systemId: systemId.value,
   } as ManageProject
   try {
     const { status } = await TeamAPI.assignPermission(data)

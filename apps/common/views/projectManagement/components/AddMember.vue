@@ -1,7 +1,7 @@
 <template>
   <Dialog
     v-model:visible="visible"
-    :title="`添加【${currentBreadcrumb?.label}】授权`"
+    :title="`添加${currentBreadcrumb?.label ? `【${currentBreadcrumb?.label}】` : ''}授权`"
     width="800px"
     @close="handleClose"
   >
