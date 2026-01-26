@@ -85,11 +85,20 @@ onBeforeUnmount(() => {
 })
 
 const insList = ref<any[]>([])
-const fakeId = ref<string>('')
+const currentTaskRow = ref<any>(null)
+
 const onInsSelected = (ins: any) => {
+  // 检查是否为禁止的指令
+  if (ins.isDisable) {
+    ElMessage.error('此指令已禁发！')
+    return
+  }
+
+  // 为指令添加唯一标识
   insList.value.push({
     ...cloneDeep(ins),
     instructionSendType: true,
+    fakeId: getRandomId(), // 添加唯一标识
   })
 }
 
@@ -97,19 +106,38 @@ const onInsRemove = (row: any) => {
   insList.value = insList.value.filter((item) => item.fakeId !== row.fakeId)
 }
 
-const showInstructionSelectDialog = (value: string) => {
-  fakeId.value = value
+const showInstructionSelectDialog = (taskRow: any) => {
+  currentTaskRow.value = taskRow
   visible.value = true
-  insList.value = []
+
+  // 恢复已选指令列表
+  if (taskRow.instructionList && taskRow.instructionList.length > 0) {
+    insList.value = cloneDeep(taskRow.instructionList).map((ins: any) => ({
+      ...ins,
+      fakeId: ins.fakeId || getRandomId(), // 确保每个指令都有 fakeId
+    }))
+  } else {
+    insList.value = []
+  }
 }
 
 const handleClose = () => {
   visible.value = false
   insList.value = []
+  currentTaskRow.value = null
 }
 
 const handleConfirm = () => {
-  eventbus.$emit('onTelemetryPlanSettingConfirmed', fakeId.value, insList.value)
+  if (!currentTaskRow.value) {
+    ElMessage.error('任务数据无效')
+    return
+  }
+
+  eventbus.$emit(
+    'onTelemetryPlanSettingConfirmed',
+    currentTaskRow.value.fakeId,
+    insList.value
+  )
   ElMessage.success('圈次指令设置成功！')
   handleClose()
 }
