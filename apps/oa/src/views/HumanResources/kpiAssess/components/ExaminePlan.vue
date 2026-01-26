@@ -86,7 +86,7 @@
           </template>
         </vxe-column>
 
-        <vxe-column title="操作" width="350" fixed="right">
+        <vxe-column title="操作" width="390" fixed="right">
           <template #default="{ row }">
             <div class="btns">
               <Button
@@ -123,6 +123,18 @@
                   <span>评估进度</span>
                 </Button>
               </template>
+
+              <Button
+                type="primary"
+                size="small"
+                text
+                class="!p-[5px]"
+                v-if="row.pushStatus == 1"
+                v-auth="['修改评估时间', route, 'plan']"
+                @click="handleEditPlanTime(row)"
+              >
+                <span>评估时间</span>
+              </Button>
 
               <!-- 撤回 -->
               <Button
@@ -244,6 +256,12 @@
       v-model:visible="fillinProgressDialogVisible"
       :data="fillinProgressData"
     />
+
+    <EditPlanTimeDialog
+      v-model:visible="editPlanTimeDialogVisible"
+      :data="editPlanTimeData"
+      @refresh="getList"
+    />
   </div>
 </template>
 
@@ -282,6 +300,7 @@ import {
 
 import AddExaminePlanDialog from './AddExaminePlanDialog.vue'
 import ClassifyDialog from './ClassifyDialog.vue'
+import EditPlanTimeDialog from './EditPlanTimeDialog.vue'
 import FillinProgressDialog from './FillinProgressDialog.vue'
 import ScrollBox from './ScrollBox.vue'
 import StatisticsDialog from './StatisticsDialog.vue'
@@ -316,6 +335,14 @@ const fillinProgressData = ref()
 const handleFillinProgress = (row: any) => {
   fillinProgressData.value = row
   fillinProgressDialogVisible.value = true
+}
+
+// 修改评估时间
+const editPlanTimeDialogVisible = ref(false)
+const editPlanTimeData = ref()
+const handleEditPlanTime = (row: any) => {
+  editPlanTimeData.value = row
+  editPlanTimeDialogVisible.value = true
 }
 
 const deleteData = ref()
