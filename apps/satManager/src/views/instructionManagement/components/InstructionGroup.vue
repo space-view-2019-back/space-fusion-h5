@@ -33,13 +33,11 @@
         </div>
         <div class="group-content-title">{{ item.groupInfo }}</div>
       </div>
-      <div class="group-content add-group">
-        <el-button
-          link
-          :icon="CirclePlus"
-          @click="addOrEditGroup({})"
-          v-auth="['新增或编辑指令分组', route, satellite?.id]"
-        >
+      <div
+        class="group-content add-group"
+        v-auth="['新增或编辑指令分组', route, satellite?.id]"
+      >
+        <el-button link :icon="CirclePlus" @click="addOrEditGroup({})">
           添加分组
         </el-button>
       </div>

@@ -89,9 +89,6 @@
               </Button>
             </template>
           </el-popconfirm>
-          <span v-else class="text-disable">
-            {{ row.isDisable ? '启用' : '禁用' }}
-          </span>
           <Button
             size="small"
             link

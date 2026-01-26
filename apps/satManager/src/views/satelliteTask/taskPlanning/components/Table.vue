@@ -409,6 +409,7 @@ const saveDataTransmissionTasks = async (tasks: any[]) => {
     delete taskTemp.id
 
     params.push({
+      satelliteId: satelliteId.value,
       isNeedInstruction: true,
       instructionTemplate: taskTemp.instructionTemplate,
       templateOptions: taskTemp.settings.templateUserOptions,
@@ -418,9 +419,10 @@ const saveDataTransmissionTasks = async (tasks: any[]) => {
   // await DataTransmissionTaskModel.saveBatch(params)
   try {
     const response =
-      await dataTransmissionTaskApi.dataTransmissionTaskControllerSaveBatch(
-        params as any
-      )
+      await dataTransmissionTaskApi.dataTransmissionTaskControllerSaveBatch({
+        satelliteId: satelliteId.value!,
+        dataTransmissionTasks: params,
+      })
     if (response.data.status) {
       ElMessage.success('数传任务保存成功')
       getVisibilityResult(cacheQuery.value!)
