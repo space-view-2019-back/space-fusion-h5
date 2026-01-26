@@ -135,6 +135,7 @@
             size="small"
             v-if="row.taskType === '测控'"
             link
+            v-auth="['编辑指令', route, satelliteId]"
             @click.stop="showInstructionSelectDialog(row)"
           >
             编辑指令
@@ -418,7 +419,7 @@ const saveDataTransmissionTasks = async (tasks: any[]) => {
   try {
     const response =
       await dataTransmissionTaskApi.dataTransmissionTaskControllerSaveBatch(
-        params
+        params as any
       )
     if (response.data.status) {
       ElMessage.success('数传任务保存成功')
@@ -469,7 +470,7 @@ const showConflictDetail = (conflictResult: any) => {
 }
 
 const showInstructionSelectDialog = (row: any) => {
-  eventbus.$emit('showInstructionSelectDialog', row.fakeId)
+  eventbus.$emit('showInstructionSelectDialog', row)
 }
 
 const editDataTransmissionSetting = (row: any) => {
