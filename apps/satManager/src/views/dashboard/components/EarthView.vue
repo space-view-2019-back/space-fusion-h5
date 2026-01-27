@@ -421,6 +421,7 @@ watch(isShowKeyInformations, () => {
       height: 24px;
       margin-left: 5px;
       padding: 2px !important;
+      cursor: pointer;
     }
   }
 
