@@ -43,7 +43,9 @@ const renderMarkdown = () => {
 }
 
 onMounted(() => {
-  renderMarkdown()
+  setTimeout(() => {
+    renderMarkdown()
+  }, 300)
 })
 
 watch(

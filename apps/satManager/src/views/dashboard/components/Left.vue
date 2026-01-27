@@ -138,6 +138,13 @@ const getOverview = async (satelliteIds: string[]) => {
       await new Promise((resolve) => setTimeout(resolve, 1000 * 12))
       continue
     }
+    if (satelliteIds.length === 0) {
+      overview.value.forEach((item) => {
+        item.value = 0
+      })
+      await new Promise((resolve) => setTimeout(resolve, 1000 * 3))
+      continue
+    }
     const { status, data } = await paramApi.paramControllerGetParamTotal({
       satelliteIds: satelliteIds,
     })
@@ -192,6 +199,11 @@ const startAutoGetUserMessage = async (satelliteIds: string[]) => {
   while (!isExit.value && messageId1.value === _messageId) {
     if (showTransitInformation.value) {
       await new Promise((resolve) => setTimeout(resolve, 1000 * 12))
+      continue
+    }
+    if (satelliteIds.length === 0) {
+      keyInformations.value = []
+      await new Promise((resolve) => setTimeout(resolve, 1000 * 3))
       continue
     }
     const promise = await dingApi.dingControllerMessageList({

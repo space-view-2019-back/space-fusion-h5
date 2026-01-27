@@ -143,6 +143,11 @@ const clickCzmlOut = (e: any) => {
 }
 const czmlLoading = ref(false)
 const getCzmlData = async (satelliteIds: string[]) => {
+  if (satelliteIds.length === 0) {
+    czml.value = []
+    czmlLoading.value = false
+    return
+  }
   czmlLoading.value = true
   let result = await cesiumApi.cesiumControllerGetCzmlByCondition({
     satelliteIds: satelliteIds,

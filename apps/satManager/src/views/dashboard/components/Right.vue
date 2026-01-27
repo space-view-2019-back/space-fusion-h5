@@ -112,6 +112,14 @@ const getTelemetryPlanTotal = async (satelliteIds: string[]) => {
       await new Promise((resolve) => setTimeout(resolve, 1000 * 3))
       continue
     }
+    if (satelliteIds.length === 0) {
+      transitDetailsArr.value = []
+      statistics.value.forEach((e) => {
+        e.value = 0
+      })
+      await new Promise((resolve) => setTimeout(resolve, 1000 * 3))
+      continue
+    }
     const promise =
       await telemetryPlanApi.telemetryPlanControllerGetTelemetryPlanTotal({
         satelliteIds: satelliteIds,
