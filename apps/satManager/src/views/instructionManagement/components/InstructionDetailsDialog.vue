@@ -154,7 +154,7 @@ import { cloneDeep } from 'lodash-es'
 
 import { computed, onMounted, onUnmounted, reactive, ref } from 'vue'
 
-import { useUserStore } from '@/store'
+import { useInstructionManagementStore, useUserStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 
 import { useInstructionCommon } from '../hooks/useInstructionCommon'
@@ -166,10 +166,11 @@ import type { ApplyUser, Instruction, LogRecord } from '../types'
 
 const { getInsType, getInsStatus, getTagType } = useInstructionCommon()
 
+const instructionManagementStore = useInstructionManagementStore()
 const visible = ref(false)
 const insDetails = ref<Partial<Instruction>>({})
 const logList = ref<LogRecord[]>([])
-const idGroupMaps = ref<Record<string, any>>({})
+const idGroupMaps = computed(() => instructionManagementStore.idGroupMaps)
 const user = useUserStore()
 const idUserMaps = computed(() => user.idNicknameMap)
 
