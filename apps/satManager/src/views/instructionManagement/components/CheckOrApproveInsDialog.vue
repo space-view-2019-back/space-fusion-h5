@@ -145,15 +145,15 @@
           />
         </vxe-table>
         <template #footer>
-          <div class="footer-idea">
-            <span>意见：</span>
+          <div class="mt-2 flex items-center gap-2">
+            <span class="w-20">意见：</span>
             <el-radio-group v-model="checkForm.success">
               <el-radio :label="true">同意</el-radio>
               <el-radio :label="false">不同意</el-radio>
             </el-radio-group>
           </div>
-          <div class="footer-comment">
-            <span>评论：</span>
+          <div class="mt-2 flex items-center gap-2">
+            <span class="w-20">评论：</span>
             <el-input
               v-model="checkForm.description"
               type="textarea"
@@ -162,7 +162,7 @@
               placeholder="请输入内容"
             />
           </div>
-          <div class="footer-btns">
+          <div class="mt-4">
             <el-button size="small" @click="innerVisible = false">
               取 消
             </el-button>
@@ -478,6 +478,7 @@ onUnmounted(() => {
   }
 
   .footer-btns {
+    margin-top: 12px;
     text-align: right;
   }
 }

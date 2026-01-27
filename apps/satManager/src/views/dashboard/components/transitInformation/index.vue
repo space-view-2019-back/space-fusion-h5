@@ -36,7 +36,7 @@ onBeforeUnmount(() => {
 
 <style lang="scss" scoped>
 .transit-information-container {
-  position: absolute;
+  position: fixed;
   width: 100%;
   height: calc(100vh - 72px);
   padding: 16px;

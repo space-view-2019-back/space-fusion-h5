@@ -135,6 +135,7 @@
             size="small"
             v-if="row.taskType === '测控'"
             link
+            v-auth="['编辑指令', route, satelliteId]"
             @click.stop="showInstructionSelectDialog(row)"
           >
             编辑指令
@@ -408,6 +409,7 @@ const saveDataTransmissionTasks = async (tasks: any[]) => {
     delete taskTemp.id
 
     params.push({
+      satelliteId: satelliteId.value,
       isNeedInstruction: true,
       instructionTemplate: taskTemp.instructionTemplate,
       templateOptions: taskTemp.settings.templateUserOptions,
@@ -417,9 +419,10 @@ const saveDataTransmissionTasks = async (tasks: any[]) => {
   // await DataTransmissionTaskModel.saveBatch(params)
   try {
     const response =
-      await dataTransmissionTaskApi.dataTransmissionTaskControllerSaveBatch(
-        params
-      )
+      await dataTransmissionTaskApi.dataTransmissionTaskControllerSaveBatch({
+        satelliteId: satelliteId.value!,
+        dataTransmissionTasks: params,
+      })
     if (response.data.status) {
       ElMessage.success('数传任务保存成功')
       getVisibilityResult(cacheQuery.value!)
@@ -469,7 +472,7 @@ const showConflictDetail = (conflictResult: any) => {
 }
 
 const showInstructionSelectDialog = (row: any) => {
-  eventbus.$emit('showInstructionSelectDialog', row.fakeId)
+  eventbus.$emit('showInstructionSelectDialog', row)
 }
 
 const editDataTransmissionSetting = (row: any) => {

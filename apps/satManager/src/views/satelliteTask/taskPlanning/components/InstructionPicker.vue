@@ -268,6 +268,11 @@ const queryInsListByName = () => {
 }
 
 const handleCellClick = ({ row }: any) => {
+  // 检查指令是否被禁止
+  if (row.isDisable) {
+    ElMessage.error('此指令已禁发！')
+    return
+  }
   emit('onInsSelected', row)
 }
 
@@ -336,10 +341,6 @@ watch(
   },
   { immediate: true }
 )
-
-onMounted(() => {
-  getInstructionGroup()
-})
 
 defineExpose({
   resultFeedback,

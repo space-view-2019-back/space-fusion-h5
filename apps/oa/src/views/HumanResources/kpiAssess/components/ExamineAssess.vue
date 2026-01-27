@@ -164,12 +164,16 @@
                 v-else-if="
                   row.status != KpiStatus['待复核'] &&
                   row.status != KpiStatus['待被评人确认'] &&
-                  row.status != KpiStatus['被评人有异议']
+                  row.status != KpiStatus['被评人有异议'] &&
+                  row.hasDetail
                 "
                 @click="handleEdit(row, 'edit')"
               >
                 <span>编辑</span>
               </Button>
+              <div v-else>
+                <span>-</span>
+              </div>
             </div>
           </template>
         </vxe-column>
@@ -440,10 +444,14 @@ const getStatus = async () => {
 
 const scoreStandard = ref<any[]>([])
 const getScoreStandard = async () => {
+  if (KpiInd.scoreStandard.length) {
+    return
+  }
   const res = await getScoreStandardApi()
   if (res.status) {
     // @ts-ignore
     scoreStandard.value = res.info
+    KpiInd.setScoreStandard(res.info)
   }
 }
 

@@ -228,6 +228,7 @@ const initPlanTable = async () => {
       dayjs().add(15, 'day').format('YYYY-MM-DD HH:mm:ss')
     const { data } =
       await dataTransmissionTaskApi.dataTransmissionTaskControllerListPaging({
+        satelliteId: satelliteId.value,
         dataTransmissionTask: {
           satelliteId: satelliteId.value,
           scheduledStartTime: dayjs().format('YYYY-MM-DD HH:mm:ss'),

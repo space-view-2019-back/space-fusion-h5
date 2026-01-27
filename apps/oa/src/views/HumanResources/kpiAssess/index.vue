@@ -51,6 +51,18 @@
       >
         <Statistics class="h-full p-[12px]" v-if="activeTab === 'statistics'" />
       </TabPane>
+
+      <TabPane
+        label="考核导入"
+        name="import"
+        class="h-full"
+        v-if="commentList.includes('import')"
+      >
+        <AssessmentImport
+          class="h-full p-[12px]"
+          v-if="activeTab === 'import'"
+        />
+      </TabPane>
     </Tabs>
   </div>
 </template>
@@ -70,6 +82,7 @@ import { useRoute } from 'vue-router'
 
 import { TabPane, Tabs } from '@monorepo/ui'
 
+import AssessmentImport from './components/AssessmentImport.vue'
 import ExamineAssess from './components/ExamineAssess.vue'
 import ExaminePlan from './components/ExaminePlan.vue'
 import IndicatorLibrary from './components/IndicatorLibrary.vue'

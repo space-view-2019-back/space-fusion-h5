@@ -5,20 +5,15 @@
     <div class="flex items-center gap-4">
       <!-- 卫星 -->
       <FormLabel label="卫星" pickerLabelClass="mr-[12px]">
-        <Select
+        <Cascader
           v-model="query.satelliteId"
           placeholder="请选择卫星"
           clearable
           class="!w-[180px]"
           filterable
-        >
-          <SelectOption
-            v-for="item in satelliteList"
-            :key="item.value"
-            :label="item.label"
-            :value="item.value"
-          />
-        </Select>
+          @change="handleSatelliteChange"
+          :options="satelliteList"
+        />
       </FormLabel>
 
       <!-- 匹配信息 -->
@@ -27,6 +22,7 @@
           v-model="query.queryInfo"
           placeholder="机器人名称/webhook/签名密钥"
           clearable
+          @input="handleQueryInfoChange"
           class="!w-[240px]"
         />
       </FormLabel>
@@ -57,7 +53,14 @@ import { computed, reactive, watch } from 'vue'
 
 import { useRoute } from 'vue-router'
 
-import { Button, FormLabel, Input, Select, SelectOption } from '@monorepo/ui'
+import {
+  Button,
+  Cascader,
+  FormLabel,
+  Input,
+  Select,
+  SelectOption,
+} from '@monorepo/ui'
 
 import { useAppStore } from '@/store'
 
@@ -74,16 +77,24 @@ const satelliteList = computed(() => appStore.satelliteGroupCascader)
 const emit = defineEmits(['search', 'add', 'delete'])
 
 const query = reactive({
-  satelliteId: '',
+  satelliteId: [],
   queryInfo: '',
 })
 
-watch(query, () => {
+const handleSatelliteChange = () => {
   handleSearch()
-})
+}
+
+const handleQueryInfoChange = () => {
+  handleSearch()
+}
 
 const handleSearch = () => {
-  emit('search', { ...query })
+  let satelliteId = ''
+  if (query.satelliteId?.length > 0) {
+    satelliteId = query.satelliteId[query.satelliteId.length - 1]
+  }
+  emit('search', { ...query, satelliteId })
 }
 </script>
 

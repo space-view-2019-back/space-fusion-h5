@@ -229,7 +229,7 @@ const initPlanTable = async () => {
 
   try {
     const promise = await taskPlanApi.taskPlanControllerList({
-      satelliteId: satellite.value.id,
+      satelliteIds: [satellite.value.id],
       missionType: '2', // enums.taskType.TELEMETRY_PLAN.value
       startTime: dayjs().format('YYYY-MM-DD HH:mm:ss'),
       endTime: setting.taskRow.startTime,

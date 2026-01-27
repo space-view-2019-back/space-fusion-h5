@@ -1,8 +1,8 @@
+import { store } from '@oa/store'
+
 import { ref, shallowRef } from 'vue'
 
 import { defineStore } from 'pinia'
-
-import { store } from '@oa/store'
 
 export const useKpiIndStore = defineStore('kpiInd', () => {
   const classifyMap = ref<any>({})
@@ -131,6 +131,11 @@ export const useKpiIndStore = defineStore('kpiInd', () => {
     taskId.value = data
   }
 
+  const scoreStandard = ref<any[]>([])
+  const setScoreStandard = (data: any) => {
+    scoreStandard.value = data
+  }
+
   return {
     classifyMap,
     setClassifyMap,
@@ -155,6 +160,8 @@ export const useKpiIndStore = defineStore('kpiInd', () => {
     setTaskId,
     setUserListAll,
     userListAllMap,
+    scoreStandard,
+    setScoreStandard,
   }
 })
 
