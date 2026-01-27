@@ -122,7 +122,7 @@ export const useAppStore = defineStore('app', () => {
   const satellite = ref<Satellite>()
   const setSatellite = (_satellite: Satellite) => {
     satellite.value = _satellite
-    getParamAssignInfo()
+    // getParamAssignInfo()
   }
 
   // 当前星座

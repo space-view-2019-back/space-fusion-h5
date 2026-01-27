@@ -71,10 +71,6 @@ export const useSearch = () => {
     showTypes.value.push(type)
   }
 
-  onBeforeMount(() => {
-    AppStore.getSatelliteGroup()
-  })
-
   /**
    * 校验参数
    */
@@ -950,6 +946,14 @@ export const useSelectDialog = (satelliteMultiple: boolean = false) => {
   /**
    * 卫星 Id变化 获取当前卫星参数
    */
+  watch([() => AppStore.satellite?.id], () => {
+    if (AppStore.satellite?.id) {
+      AppStore.getParamAssignInfo()
+
+      getParamAssignInfo(AppStore.satelliteParamList)
+    }
+  })
+
   watch([() => AppStore.satelliteParamList], () => {
     if (AppStore.satelliteParamList.length) {
       getParamAssignInfo(AppStore.satelliteParamList)
@@ -1085,6 +1089,7 @@ export const useSelectDialog = (satelliteMultiple: boolean = false) => {
 
   onMounted(() => {
     AppStore.getSatelliteGroup()
+    AppStore.getParamAssignInfo()
     getParamAssignInfo(AppStore.satelliteParamList)
     Bus.$on('configChange', (data: any[]) => {
       if (!Array.isArray(data)) {

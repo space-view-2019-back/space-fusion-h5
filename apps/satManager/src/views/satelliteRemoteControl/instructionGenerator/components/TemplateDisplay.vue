@@ -1,10 +1,6 @@
 <template>
   <div class="template-display h-full overflow-auto p-5">
-    <el-collapse
-      v-if="templateDetail"
-      v-model="activeItems"
-      class="border-none"
-    >
+    <el-collapse v-if="templateDetail" v-model="activeItems" class="border-0!">
       <el-collapse-item
         v-for="blockCategory in templateDetail.blockCategoryList"
         :key="blockCategory.id"
@@ -520,6 +516,7 @@
 </template>
 
 <script setup lang="ts">
+import { useAppStore } from '@common/store/index'
 import { ArrowDown, Edit } from '@element-plus/icons-vue'
 import { useInstructionGeneratorStore } from '@satManager/store/modules/instructionGenerator'
 import { cloneDeep, truncate } from 'lodash-es'
@@ -549,10 +546,7 @@ import {
 
 import { Button, Select, SelectOption } from '@monorepo/ui'
 
-
-import { useAppStore } from '@common/store/index'
 import { useInstructionGenerator } from '../hooks/useInstructionGenerator'
- 
 
 const { generateInstruction } = useInstructionGenerator()
 const instructionGeneratorStore = useInstructionGeneratorStore()
@@ -621,9 +615,12 @@ watchEffect(() => {
   }
 })
 
-watch(() => appStore.satellite, () => {
+watch(
+  () => appStore.satellite,
+  () => {
     instructionGeneratorStore.resetTemplateDetail()
-})
+  }
+)
 
 // 在组件挂载后再次检查 templateDetail
 onMounted(() => {

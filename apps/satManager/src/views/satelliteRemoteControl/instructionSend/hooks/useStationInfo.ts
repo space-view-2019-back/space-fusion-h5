@@ -111,15 +111,13 @@ export const useStationInfo = () => {
   }
 
   const handleStationSelected = async (station: any) => {
-    console.log(station, 'station')
-
     if (!station || station.length === 0) return
 
-    const res = await stationApi.stationControllerChange(
-      instructionSendStore.currentPlan?.id || '',
-      station[station.length - 1]
-    )
-    console.log(res, 'res')
+    const res = await stationApi.stationControllerChange({
+      satelliteId: app.satellite?.id || '',
+      telemetryPlanId: instructionSendStore.currentPlan?.id || '',
+      stationId: station[station.length - 1] || '',
+    })
   }
 
   watch(

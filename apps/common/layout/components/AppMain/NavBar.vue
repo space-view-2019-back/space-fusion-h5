@@ -394,8 +394,8 @@ const clickBreadcrumbContainer = (e: Event) => {
 
 const breadcrumb = ref<{ label: string }[]>([])
 // 默认选中
-const local = localStorage.getItem('constellation-satellite')
 const setDefaultConstellation = () => {
+  const local = localStorage.getItem('constellation-satellite')
   if (local) {
     const data = JSON.parse(local)
     setCurrentConstellation(data.constellation)
@@ -433,10 +433,12 @@ watch(
 
 watch(
   [() => app.satelliteMultiSelect],
-  () => {
-    if (app.constellationPageHeaderVisible && app.satelliteMultiSelect) {
+  (newValue, oldValue) => {
+    if (!newValue && oldValue) {
       setDefaultConstellation()
+      return
     }
+    setDefaultConstellation()
   },
   {
     deep: true,

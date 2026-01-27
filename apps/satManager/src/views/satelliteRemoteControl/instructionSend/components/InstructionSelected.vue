@@ -307,14 +307,18 @@ const removeSelectedInstruction = (uuid: string) => {
   const selectedInsArr = table.value.data
   const index = selectedInsArr.findIndex((item) => item.uuid === uuid)
   if (index === -1) return
-
   const currentIns = selectedInsArr[index]
   if (currentIns.isFixed) {
     ElMessage.warning(`指令 ${currentIns.name} 已被固定，请解除固定后移除！`)
     return
   }
 
-  selectedInsArr.splice(index, 1)
+  console.log(selectedInsArr, 'selectedInsArr')
+  console.log(index, 'index')
+
+  if (selectedInsArr.length) {
+    selectedInsArr.splice(index, 1)
+  }
 }
 
 const insertInsList = async (stationId: number) => {

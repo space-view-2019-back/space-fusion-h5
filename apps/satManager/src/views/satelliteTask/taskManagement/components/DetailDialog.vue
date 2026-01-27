@@ -180,7 +180,7 @@
         <div class="charts-container">
           <!-- 遥测帧详情和图表 -->
           <div class="info-card frame-card">
-            <div class="card-header">
+            <div class="card-header mb-0!">
               <h3 class="card-title">
                 <i class="el-icon-data-line"></i>
                 遥测帧详情

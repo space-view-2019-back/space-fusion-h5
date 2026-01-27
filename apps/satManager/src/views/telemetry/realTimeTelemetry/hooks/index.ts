@@ -25,6 +25,7 @@ const app = useAppStore()
  */
 export const useQueryAuthedParamGroup = () => {
   watch([() => app.satellite?.id], () => {
+    app.getParamAssignInfo()
     getErrorParam()
     getParamAssignInfo()
   })

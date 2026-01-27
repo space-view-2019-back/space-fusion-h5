@@ -72,6 +72,16 @@ export const useTelemetryChart = (
     { immediate: true }
   )
 
+  // 圈次更新后重新获取targetPoints
+  watch(
+    () => props.data?.telemetryPlan?.id,
+    () => {
+      if (width.value) {
+        restoreChart()
+      }
+    }
+  )
+
   // 数据缓存，避免重复处理
   let cachedRightList: number[] | null = null
   let cachedEmptyList: number[] | null = null

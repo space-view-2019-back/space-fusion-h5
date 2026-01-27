@@ -16,6 +16,7 @@ Name | Type | Description | Notes
 **authIds** | **string** |  | [optional] [default to undefined]
 **edit** | **boolean** |  | [optional] [default to undefined]
 **createAt** | **string** |  | [optional] [default to undefined]
+**createUser** | **string** |  | [optional] [default to undefined]
 
 ## Example
 
@@ -34,6 +35,7 @@ const instance: AuthRangeVo = {
     authIds,
     edit,
     createAt,
+    createUser,
 };
 ```
 

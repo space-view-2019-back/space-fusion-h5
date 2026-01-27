@@ -5,6 +5,7 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
+**satelliteId** | **string** |  | [default to undefined]
 **versionIdList** | **Array&lt;string&gt;** |  | [default to undefined]
 **success** | **boolean** |  | [default to undefined]
 **loginId** | **string** |  | [optional] [default to undefined]
@@ -18,6 +19,7 @@ Name | Type | Description | Notes
 import { OperateRuleDTO } from './api';
 
 const instance: OperateRuleDTO = {
+    satelliteId,
     versionIdList,
     success,
     loginId,

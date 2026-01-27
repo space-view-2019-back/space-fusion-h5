@@ -34,6 +34,8 @@ import type { QueryStationDTO } from '../models';
 // @ts-ignore
 import type { QueryStationFunctionDTO } from '../models';
 // @ts-ignore
+import type { ReceiveStationChangeDTO } from '../models';
+// @ts-ignore
 import type { SaveStationDTO } from '../models';
 // @ts-ignore
 import type { StationChangeStatus } from '../models';
@@ -47,16 +49,13 @@ export const StationControllerApiAxiosParamCreator = function (configuration?: C
         /**
          * 切换接收站点
          * @summary 接收站点切换
-         * @param {string} telemetryPlanId 
-         * @param {string} stationId 
+         * @param {ReceiveStationChangeDTO} receiveStationChangeDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        stationControllerChange: async (telemetryPlanId: string, stationId: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            // verify required parameter 'telemetryPlanId' is not null or undefined
-            assertParamExists('stationControllerChange', 'telemetryPlanId', telemetryPlanId)
-            // verify required parameter 'stationId' is not null or undefined
-            assertParamExists('stationControllerChange', 'stationId', stationId)
+        stationControllerChange: async (receiveStationChangeDTO: ReceiveStationChangeDTO, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'receiveStationChangeDTO' is not null or undefined
+            assertParamExists('stationControllerChange', 'receiveStationChangeDTO', receiveStationChangeDTO)
             const localVarPath = `/station/change`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -69,19 +68,14 @@ export const StationControllerApiAxiosParamCreator = function (configuration?: C
             const localVarHeaderParameter = {} as any;
             const localVarQueryParameter = {} as any;
 
-            if (telemetryPlanId !== undefined) {
-                localVarQueryParameter['telemetryPlanId'] = telemetryPlanId;
-            }
-
-            if (stationId !== undefined) {
-                localVarQueryParameter['stationId'] = stationId;
-            }
-
 
     
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(receiveStationChangeDTO, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -352,13 +346,12 @@ export const StationControllerApiFp = function(configuration?: Configuration) {
         /**
          * 切换接收站点
          * @summary 接收站点切换
-         * @param {string} telemetryPlanId 
-         * @param {string} stationId 
+         * @param {ReceiveStationChangeDTO} receiveStationChangeDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async stationControllerChange(telemetryPlanId: string, stationId: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseObject>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.stationControllerChange(telemetryPlanId, stationId, options);
+        async stationControllerChange(receiveStationChangeDTO: ReceiveStationChangeDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseObject>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.stationControllerChange(receiveStationChangeDTO, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['StationControllerApi.stationControllerChange']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -465,13 +458,12 @@ export const StationControllerApiFactory = function (configuration?: Configurati
         /**
          * 切换接收站点
          * @summary 接收站点切换
-         * @param {string} telemetryPlanId 
-         * @param {string} stationId 
+         * @param {ReceiveStationChangeDTO} receiveStationChangeDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        stationControllerChange(telemetryPlanId: string, stationId: string, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject> {
-            return localVarFp.stationControllerChange(telemetryPlanId, stationId, options).then((request) => request(axios, basePath));
+        stationControllerChange(receiveStationChangeDTO: ReceiveStationChangeDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject> {
+            return localVarFp.stationControllerChange(receiveStationChangeDTO, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -552,12 +544,11 @@ export interface StationControllerApiInterface {
     /**
      * 切换接收站点
      * @summary 接收站点切换
-     * @param {string} telemetryPlanId 
-     * @param {string} stationId 
+     * @param {ReceiveStationChangeDTO} receiveStationChangeDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    stationControllerChange(telemetryPlanId: string, stationId: string, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
+    stationControllerChange(receiveStationChangeDTO: ReceiveStationChangeDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
 
     /**
      * 
@@ -630,13 +621,12 @@ export class StationControllerApi extends BaseAPI implements StationControllerAp
     /**
      * 切换接收站点
      * @summary 接收站点切换
-     * @param {string} telemetryPlanId 
-     * @param {string} stationId 
+     * @param {ReceiveStationChangeDTO} receiveStationChangeDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public stationControllerChange(telemetryPlanId: string, stationId: string, options?: RawAxiosRequestConfig) {
-        return StationControllerApiFp(this.configuration).stationControllerChange(telemetryPlanId, stationId, options).then((request) => request(this.axios, this.basePath));
+    public stationControllerChange(receiveStationChangeDTO: ReceiveStationChangeDTO, options?: RawAxiosRequestConfig) {
+        return StationControllerApiFp(this.configuration).stationControllerChange(receiveStationChangeDTO, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**

@@ -1,16 +1,16 @@
 import { Resource } from '@common/api/sat-basic/types/UserModelTypes'
 import { useAppStore } from '@common/store'
+import { useStorage } from '@vueuse/core'
 
-import { onMounted, ref, watch } from 'vue'
+import { onMounted, ref } from 'vue'
 
-import { useRoute, useRouter } from 'vue-router'
+import { useRoute } from 'vue-router'
 
 export const useMenuList = (defaultTab: string = '') => {
   const appStore = useAppStore()
-  const router = useRouter()
   const route = useRoute()
 
-  const activeTab = ref(defaultTab)
+  const activeTab = useStorage(`active_tab_${route.path}`, defaultTab)
 
   const menuList = ref<Resource[]>([])
   const commentList = ref<string[]>([])
@@ -23,31 +23,22 @@ export const useMenuList = (defaultTab: string = '') => {
 
     commentList.value = menuList.value.map((i) => i.path)
 
-    console.log(commentList.value, 'commentList.value__');
-    
+    console.log(commentList.value, 'commentList.value__')
   }
 
   const getInitialTab = () => {
     const tabFromQuery = route.query.tab as string
     const validTabs = commentList.value
-    if (!activeTab.value) {
-      activeTab.value = defaultTab || commentList.value[0]
+
+    if (tabFromQuery && validTabs.includes(tabFromQuery)) {
+      return tabFromQuery
     }
 
-    return validTabs.includes(tabFromQuery) ? tabFromQuery : activeTab.value
+    return activeTab.value || defaultTab || validTabs[0]
   }
 
-  watch(activeTab, (newTab) => {
-    router.replace({
-      query: {
-        ...route.query,
-        tab: newTab,
-      },
-    })
-  })
-
-  onMounted(() => {
-    getMenuList()
+  onMounted(async () => {
+    await getMenuList()
     activeTab.value = getInitialTab()
   })
 
