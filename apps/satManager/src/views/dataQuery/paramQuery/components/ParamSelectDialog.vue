@@ -54,10 +54,10 @@
             </template>
           </vxe-column>
           <vxe-column field="authName" title="配置名称" show-overflow />
-          <vxe-column field="createAt" title="配置人" show-overflow>
+          <vxe-column field="createUser" title="配置人" show-overflow>
             <template #default="{ row }">
               <div>
-                <CustomTag :value="row.createAt" severity="success" />
+                <CustomTag :value="row.createUser" severity="success" />
               </div>
             </template>
           </vxe-column>

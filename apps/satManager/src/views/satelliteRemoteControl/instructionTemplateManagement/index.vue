@@ -131,7 +131,9 @@
 import { useMenuList } from '@common/hooks/useMenuList'
 import { useAppStore } from '@common/store'
 
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+
+import { useRoute } from 'vue-router'
 
 import {
   Button,
@@ -178,12 +180,12 @@ const taskTypeOptions = [
 
 const handleTabChange = (name: any) => {
   const type = parseInt(name)
+  if (dialogType.value == type) {
+    return
+  }
   dialogType.value = type
 
   searchQuery.value.templateType = type
-  // Reset task type when switching away from tab 1?
-  // Maybe keep it if user switches back.
-  // But if switching TO tab 1, we should use currentTaskType.
   if (type === 1) {
     searchQuery.value.taskType = currentTaskType.value
   } else {
@@ -227,6 +229,18 @@ const handleSuccess = () => {
 
 // 菜单权限hooks
 const { activeTab, commentList, route } = useMenuList('1')
+watch
+watch(
+  [() => activeTab.value],
+  () => {
+    if (activeTab.value) {
+      handleTabChange(activeTab.value)
+    }
+  },
+  {
+    immediate: true,
+  }
+)
 
 onMounted(() => {
   app.getSatelliteGroup()

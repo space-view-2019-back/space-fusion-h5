@@ -24,7 +24,7 @@ export interface SDingTalkLog {
     'robotId'?: string;
     'isSendSuccess'?: boolean;
     'insertTime'?: string;
-    'refId'?: string;
+    'refInfo'?: string;
     'timeRange'?: Array<string>;
 }
 

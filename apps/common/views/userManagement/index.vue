@@ -2,6 +2,8 @@
   <div class="index-container">
     <Sidebar />
     <UserTable />
+
+    <UserDialog />
   </div>
 </template>
 
@@ -11,6 +13,7 @@ import { onMounted } from 'vue'
 import { getRoleListApi, getSourceListApi } from '../../api/sat-basic/UserModel'
 import { useUserStore } from '../../store'
 import Sidebar from './components/Sidebar.vue'
+import UserDialog from './components/userDialog.vue'
 import UserTable from './components/UserTable.vue'
 
 const User = useUserStore()

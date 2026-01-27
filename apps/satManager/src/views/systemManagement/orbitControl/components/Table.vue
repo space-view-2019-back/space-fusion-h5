@@ -44,17 +44,31 @@
       <vxe-column field="endTime" title="结束时间" width="160" />
       <vxe-column field="status" title="状态" width="100">
         <template #default="{ row }">
-          <Tag v-if="row.status === 0" type="warning" size="small">规划中</Tag>
-          <Tag v-else-if="row.status === 1" type="success" size="small">
+          <Button
+            v-if="row.status === 0"
+            type="warning"
+            size="small"
+            class="cursor-auto!"
+          >
+            规划中
+          </Button>
+          <Button
+            v-else-if="row.status === 1"
+            type="success"
+            size="small"
+            class="cursor-auto!"
+          >
             规划成功
-          </Tag>
+          </Button>
           <Tooltip
             v-else-if="row.status === 2"
             :content="row.description || '无详细信息'"
             placement="top"
             effect="light"
           >
-            <Tag type="danger" size="small">规划失败</Tag>
+            <Button type="danger" size="small" class="cursor-auto!">
+              规划失败
+            </Button>
           </Tooltip>
           <span v-else>-</span>
         </template>

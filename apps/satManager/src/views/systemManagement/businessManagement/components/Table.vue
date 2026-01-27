@@ -47,7 +47,7 @@
         </template>
       </vxe-column>
 
-      <vxe-column title="状态" width="100">
+      <vxe-column title="状态" width="100" v-auth="['启用地面站', route]">
         <template #default="{ row }">
           <div
             class="flex cursor-pointer items-center justify-center"

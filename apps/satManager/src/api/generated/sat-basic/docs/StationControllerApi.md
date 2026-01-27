@@ -14,7 +14,7 @@ All URIs are relative to *http://10.67.206.150:32101/sat-basic*
 |[**stationControllerSelectList**](#stationcontrollerselectlist) | **POST** /station/selectList | 获取卫星站点列表|
 
 # **stationControllerChange**
-> CommonResponseObject stationControllerChange()
+> CommonResponseObject stationControllerChange(receiveStationChangeDTO)
 
 切换接收站点
 
@@ -23,18 +23,17 @@ All URIs are relative to *http://10.67.206.150:32101/sat-basic*
 ```typescript
 import {
     StationControllerApi,
-    Configuration
+    Configuration,
+    ReceiveStationChangeDTO
 } from './api';
 
 const configuration = new Configuration();
 const apiInstance = new StationControllerApi(configuration);
 
-let telemetryPlanId: string; // (default to undefined)
-let stationId: string; // (default to undefined)
+let receiveStationChangeDTO: ReceiveStationChangeDTO; //
 
 const { status, data } = await apiInstance.stationControllerChange(
-    telemetryPlanId,
-    stationId
+    receiveStationChangeDTO
 );
 ```
 
@@ -42,8 +41,7 @@ const { status, data } = await apiInstance.stationControllerChange(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
-| **telemetryPlanId** | [**string**] |  | defaults to undefined|
-| **stationId** | [**string**] |  | defaults to undefined|
+| **receiveStationChangeDTO** | **ReceiveStationChangeDTO**|  | |
 
 
 ### Return type
@@ -56,7 +54,7 @@ No authorization required
 
 ### HTTP request headers
 
- - **Content-Type**: Not defined
+ - **Content-Type**: application/json
  - **Accept**: */*
 
 

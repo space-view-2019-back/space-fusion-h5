@@ -69,9 +69,9 @@
       :row-config="{ isHover: true, height: 48 }"
       :auto-resize="false"
       ref="Table"
-      show-overflow
       align="center"
       border="none"
+      show-overflow
     >
       <vxe-column type="seq" width="50" />
       <vxe-column field="avatar" title="头像" width="80">
@@ -98,7 +98,9 @@
       <vxe-column field="position" title="职位" width="140">
         <template #default="{ row }">
           <div class="cell-center" v-if="row.position">
-            <Tag type="success" size="small">{{ row.position }}</Tag>
+            <Button type="success" size="small" class="cursor-auto!">
+              {{ row.position }}
+            </Button>
           </div>
           <div v-else class="cell-center">-</div>
         </template>
@@ -115,15 +117,33 @@
 
       <vxe-column field="api" title="启用api" width="80">
         <template #default="{ row }">
-          <Tag type="primary" size="small" v-if="row.api">是</Tag>
-          <Tag type="info" size="small" v-else>否</Tag>
+          <Button
+            type="primary"
+            size="small"
+            v-if="row.api"
+            class="cursor-auto!"
+          >
+            是
+          </Button>
+          <Button type="info" size="small" v-else class="cursor-auto!">
+            否
+          </Button>
         </template>
       </vxe-column>
 
       <vxe-column field="status" title="状态">
         <template #default="{ row }">
-          <Tag type="success" size="small" v-if="row.onLine">正常</Tag>
-          <Tag type="danger" size="small" v-else>离线</Tag>
+          <Button
+            type="success"
+            size="small"
+            v-if="row.onLine"
+            class="cursor-auto!"
+          >
+            正常
+          </Button>
+          <Button type="danger" size="small" v-else class="cursor-auto!">
+            离线
+          </Button>
         </template>
       </vxe-column>
       <vxe-column field="loginInfo" title="最后登录信息" width="200">
@@ -135,7 +155,12 @@
           <div v-else class="cell-center">-</div>
         </template>
       </vxe-column>
-      <vxe-column field="operate" title="操作" width="260">
+      <vxe-column
+        field="operate"
+        title="操作"
+        width="260"
+        :show-overflow="false"
+      >
         <template #default="{ row }">
           <div class="operate-buttons">
             <Button
@@ -441,31 +466,6 @@ const tableData = ref<getUserListRES[]>([])
   border: 1px solid var(--icon-disabled);
 }
 
-.add-user {
-  // position: absolute;
-  // top: 0;
-  // right: 0;
-  // width: 76px;
-
-  // .add-user-btn {
-  //   display: flex;
-  //   gap: 0;
-  //   align-items: center;
-  //   justify-content: center;
-  //   width: 100%;
-  //   height: 100%;
-  //   padding: 0 8px !important;
-  //   font-size: var(--text-12);
-  //   color: #fff;
-  //   background-color: var(--fill-darker) !important;
-  //   border: none !important;
-  //   border-radius: 24px;
-
-  //   --p-button-primary-hover-background: var(--icon-disabled) !important;
-  //   --p-button-primary-hover-color: var(--text-white) !important;
-  // }
-}
-
 .icon-text-button {
   display: flex;
   align-items: center;
@@ -496,14 +496,18 @@ const tableData = ref<getUserListRES[]>([])
 
 .normal {
   .el-select {
-    background-color: var(--warning-color);
+    background-color: var(--success-color);
     border-radius: 4px;
+
+    :deep(.el-select__wrapper) {
+      background-color: var(--success-color);
+    }
 
     :deep(.el-select__wrapper) {
       box-shadow: none;
 
       .el-select__selected-item {
-        color: var(--fill-light);
+        color: #fff;
       }
     }
   }
@@ -516,9 +520,10 @@ const tableData = ref<getUserListRES[]>([])
 
     :deep(.el-select__wrapper) {
       box-shadow: none;
+      background-color: var(--text-regular);
 
       .el-select__selected-item {
-        color: var(--fill-light);
+        color: #fff;
       }
     }
   }
@@ -526,10 +531,11 @@ const tableData = ref<getUserListRES[]>([])
 
 .danger {
   .el-select {
-    background-color: #f56c6c;
+    background-color: var(--error-color);
     border-radius: 4px;
 
     :deep(.el-select__wrapper) {
+      background-color: var(--error-color);
       box-shadow: none;
 
       .el-select__selected-item {

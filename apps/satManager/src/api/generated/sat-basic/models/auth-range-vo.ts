@@ -26,6 +26,7 @@ export interface AuthRangeVo {
     'authIds'?: string;
     'edit'?: boolean;
     'createAt'?: string;
+    'createUser'?: string;
 }
 
 export const AuthRangeVoAuthTypeEnum = {

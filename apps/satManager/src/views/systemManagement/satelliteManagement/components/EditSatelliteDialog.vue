@@ -470,6 +470,7 @@ import type {
 } from '@/api/generated/sat-basic'
 import eventbus from '@/utils/eventbus'
 import { satelliteApi, stationApi } from '@/utils/generatedRequest'
+import request from '@/utils/request'
 
 const dialogVisible = ref(false)
 const activeTab = ref('basic')
@@ -627,23 +628,21 @@ const handleAvatarChange = async (file: any) => {
     const formDataUpload = new FormData()
     formDataUpload.append('file', rawFile)
 
-    const { data } = await satelliteApi.satelliteControllerUpdateAvatar(
-      formData.value.id!,
-      {
-        file: rawFile,
-      },
-      {
-        data: formDataUpload,
-        // 不要手动设置 Content-Type，让浏览器自动添加正确的 boundary
-        transformRequest: [(data) => data], // 防止 axios 转换 FormData
-      }
+    // 使用项目提供的 postFile 方法进行文件上传
+    const data = await request.postFile(
+      `sat-basic/satellite/updateAvatar?satelliteId=${formData.value.id}`,
+      formDataUpload
     )
 
+    // @ts-ignore - data 类型需要根据实际返回值调整
     if (data.status) {
       ElMessage.success('图片上传成功')
+      // @ts-ignore
       formData.value.avatar = data.info
       eventbus.$emit('searchSatellite')
     }
+  } catch (error: any) {
+    console.error('上传失败:', error)
   } finally {
     uploadLoading.value = false
   }

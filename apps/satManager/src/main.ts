@@ -2,6 +2,8 @@ import { autoAnimatePlugin } from '@formkit/auto-animate/vue'
 import 'animate.css'
 import 'element-plus/theme-chalk/dark/css-vars.css'
 import 'element-plus/theme-chalk/display.css'
+import PrimeVue from 'primevue/config'
+import ConfirmationService from 'primevue/confirmationservice'
 // 引入样式
 import 'virtual:svg-icons-register'
 // 导入vue-cesium
@@ -12,8 +14,6 @@ import { VxeTooltip, VxeUI } from 'vxe-pc-ui'
 import 'vxe-pc-ui/es/style.css'
 import VxeTable from 'vxe-table'
 import 'vxe-table/lib/style.css'
-import PrimeVue from 'primevue/config'
-import ConfirmationService from 'primevue/confirmationservice'
 
 import { createApp } from 'vue'
 
@@ -21,6 +21,7 @@ import '@monorepo/styles'
 import IconsPlugin from '@monorepo/svgIcon'
 
 import setupPlugins from '@/plugins'
+import '@/styles/index.scss'
 import '@/styles/primevue.scss'
 
 import App from './App.vue'

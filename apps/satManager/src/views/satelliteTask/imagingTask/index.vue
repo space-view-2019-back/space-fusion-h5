@@ -10,10 +10,13 @@ import { useAppStore } from '@common/store'
 
 import { onBeforeUnmount, onMounted } from 'vue'
 
+import { useImagingPlanningStore } from '@/store'
+
 import EarthView from './components/EarthView.vue'
 import TargetSelectAnalysis from './components/TargetSelectAnalysis.vue'
 
 const appStore = useAppStore()
+const imagingPlanningStore = useImagingPlanningStore()
 
 onMounted(async () => {
   appStore.getSatelliteGroup()
@@ -22,6 +25,9 @@ onMounted(async () => {
 
 onBeforeUnmount(() => {
   appStore.setConstellationPageHeaderVisible(false)
+  imagingPlanningStore.setRoughList([])
+  imagingPlanningStore.setFeatureList([])
+  imagingPlanningStore.setCurrentStep(1)
 })
 </script>
 

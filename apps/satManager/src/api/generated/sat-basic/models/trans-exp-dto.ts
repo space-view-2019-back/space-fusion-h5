@@ -15,7 +15,7 @@
 
 
 export interface TransExpDto {
-    'satelliteId'?: string;
+    'satelliteId': string;
     'exp': string;
 }
 

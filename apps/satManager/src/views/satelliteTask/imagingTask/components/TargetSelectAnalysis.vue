@@ -37,7 +37,7 @@
         first="目标选择"
         second="目标分析"
         @switch-step="switchStep"
-        v-auth="['目标分析', route]"
+        v-auth="['目标分析', route, satellite?.id]"
       />
       <div class="right-header">
         <div v-if="currentStep === 2" class="result-tip">
@@ -48,15 +48,17 @@
         </div>
         <el-button
           size="small"
+          type="primary"
           @click="saveResult"
-          v-auth="['保存结果', route]"
+          v-auth="['保存结果', route, satellite?.id]"
         >
           保存结果
         </el-button>
         <el-button
           size="small"
+          type="primary"
           @click="showTaskPlanningDialog"
-          v-auth="['插入数传', route]"
+          v-auth="['插入数传', route, satellite?.id]"
         >
           插入数传
         </el-button>
@@ -213,9 +215,10 @@ const saveResultBatch = async () => {
   if (dataTransmissionTaskParams.length > 0) {
     try {
       const response =
-        await dataTransmissionTaskApi.dataTransmissionTaskControllerSaveBatch(
-          dataTransmissionTaskParams
-        )
+        await dataTransmissionTaskApi.dataTransmissionTaskControllerSaveBatch({
+          satelliteId: satellite.value!.id,
+          dataTransmissionTasks: dataTransmissionTaskParams,
+        })
       if (response.data.status) {
         ElMessage.success('数传任务添加成功！')
         eventbus.$emit('checkConflictBatch', '成像任务')
@@ -262,8 +265,10 @@ const saveResultBatch = async () => {
 
   if (imagingTaskParams.length > 0) {
     try {
-      const response =
-        await imagingTaskApi.imagingTaskControllerSaveBatch(imagingTaskParams)
+      const response = await imagingTaskApi.imagingTaskControllerSaveBatch({
+        satelliteId: satellite.value!.id,
+        imagingTaskList: imagingTaskParams,
+      })
       if (response.data.status) {
         ElMessage.success('成像任务添加成功！')
         eventbus.$emit('checkConflictBatch', '数传任务')
@@ -385,7 +390,10 @@ const analysisBatch = async () => {
   })
   loading.value = true
   const promise =
-    await orekitApi.orekitControllerAnalyseAllYawAngleVisibilityBatch(params)
+    await orekitApi.orekitControllerAnalyseAllYawAngleVisibilityBatch({
+      satelliteId: satellite.value!.id,
+      analysiList: params,
+    } as any)
   if (!promise.data.status) {
     loading.value = false
     return

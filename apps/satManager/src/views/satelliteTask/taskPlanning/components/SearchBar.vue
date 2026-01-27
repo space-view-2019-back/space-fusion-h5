@@ -2,7 +2,7 @@
   <div
     class="search-form flex min-h-[50px] items-center justify-between rounded-[12px] border border-(--border-dark) bg-(--fill-dark) px-[12px] py-[10px] select-none"
   >
-    <div class="flex items-center gap-4">
+    <div class="flex flex-1 items-center gap-4">
       <!-- 任务类型 -->
       <FormLabel label="任务类型" pickerLabelClass="mr-[12px]">
         <Select
@@ -21,13 +21,13 @@
       </FormLabel>
 
       <!-- 测站 -->
-      <FormLabel label="测站" pickerLabelClass="mr-[12px]">
+      <FormLabel label="测站" pickerLabelClass="mr-[12px] flex-1">
         <Cascader
           v-model="query.stationIds"
           filterable
           :show-all-levels="false"
           collapse-tags
-          :max-collapse-tags="1"
+          :max-collapse-tags="20"
           clearable
           :options="
             stationList.map((item) => ({
@@ -43,7 +43,7 @@
           "
           :props="cascaderProps"
           placeholder="请选择测站"
-          class="!w-[220px]"
+          class="!w-[calc(100%-220px)]"
         />
       </FormLabel>
 
@@ -65,7 +65,7 @@
       </FormLabel>
     </div>
 
-    <div class="ml-auto flex">
+    <div class="flex">
       <Button type="primary" @click="handleSearch">开始分析</Button>
     </div>
   </div>
@@ -119,45 +119,45 @@ const shortcuts = [
   {
     text: '近1天',
     value: () => {
-      const end = new Date()
       const start = new Date()
-      start.setTime(start.getTime() - 3600 * 1000 * 24)
+      const end = new Date()
+      end.setTime(start.getTime() + 3600 * 1000 * 24)
       return [start, end]
     },
   },
   {
     text: '近2天',
     value: () => {
-      const end = new Date()
       const start = new Date()
-      start.setTime(start.getTime() - 3600 * 1000 * 24 * 2)
+      const end = new Date()
+      end.setTime(start.getTime() + 3600 * 1000 * 24 * 2)
       return [start, end]
     },
   },
   {
     text: '近3天',
     value: () => {
-      const end = new Date()
       const start = new Date()
-      start.setTime(start.getTime() - 3600 * 1000 * 24 * 3)
+      const end = new Date()
+      end.setTime(start.getTime() + 3600 * 1000 * 24 * 3)
       return [start, end]
     },
   },
   {
     text: '近1周',
     value: () => {
-      const end = new Date()
       const start = new Date()
-      start.setTime(start.getTime() - 3600 * 1000 * 24 * 7)
+      const end = new Date()
+      end.setTime(start.getTime() + 3600 * 1000 * 24 * 7)
       return [start, end]
     },
   },
   {
     text: '近2周',
     value: () => {
-      const end = new Date()
       const start = new Date()
-      start.setTime(start.getTime() - 3600 * 1000 * 24 * 14)
+      const end = new Date()
+      end.setTime(start.getTime() + 3600 * 1000 * 24 * 14)
       return [start, end]
     },
   },

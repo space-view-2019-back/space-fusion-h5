@@ -15,6 +15,7 @@
 
 
 export interface OperateRuleDTO {
+    'satelliteId': string;
     'versionIdList': Array<string>;
     'success': boolean;
     'loginId'?: string;

@@ -2,11 +2,7 @@ import { useAppStore } from '@common/store'
 
 import { computed, reactive, ref, watch } from 'vue'
 
-import { ElMessage } from 'element-plus'
-
 import TaskDataModel from '@/api/sat-basic/TaskDataModel'
-
-import { HandleStatusEnum } from '../constants'
 
 export function useDataManagement() {
   const appStore = useAppStore()
@@ -21,10 +17,6 @@ export function useDataManagement() {
     total: 0,
   })
 
-  watch(page, () => {
-    getData(searchQuery.value)
-  })
-
   const searchQuery = ref<any>({})
 
   const handleConfigs = ref<any[]>([])
@@ -36,9 +28,9 @@ export function useDataManagement() {
     try {
       const res = await TaskDataModel.getTaskDataType()
       if (res.status && res.info) {
-        dataTypeOptions.value = res.info
+        dataTypeOptions.value = res.info as any[]
         const map = new Map()
-        res.info.forEach((item: any) => {
+        dataTypeOptions.value.forEach((item: any) => {
           map.set(Number(item.value), item.label)
         })
         dataTypeMap.value = map
@@ -72,7 +64,7 @@ export function useDataManagement() {
       timeRange: query.timeRange,
       satelliteId: satelliteId.value,
       page: {
-        current: page.current,
+        current: page.current || 1,
         size: page.size,
       },
     }
@@ -80,7 +72,9 @@ export function useDataManagement() {
     try {
       const res = await TaskDataModel.listPaging(condition)
       if (res.status && res.info) {
+        // @ts-ignore
         tableData.value = res.info.records || []
+        // @ts-ignore
         page.total = res.info.total || 0
       } else {
         tableData.value = []
@@ -111,15 +105,21 @@ export function useDataManagement() {
   }
 
   // Initial data load when satelliteId changes
+  watch(satelliteId, (newVal) => {
+    if (newVal) {
+      page.current = 1
+      getData(searchQuery.value)
+    }
+  })
+
   watch(
-    satelliteId,
-    (newVal) => {
-      if (newVal) {
-        page.current = 1
-        getData(searchQuery.value)
-      }
+    [() => page.current, () => page.size],
+    () => {
+      getData(searchQuery.value)
     },
-    { immediate: true }
+    {
+      immediate: true,
+    }
   )
 
   return {

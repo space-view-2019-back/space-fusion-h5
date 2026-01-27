@@ -14,7 +14,7 @@ Name | Type | Description | Notes
 **robotId** | **string** |  | [optional] [default to undefined]
 **isSendSuccess** | **boolean** |  | [optional] [default to undefined]
 **insertTime** | **string** |  | [optional] [default to undefined]
-**refId** | **string** |  | [optional] [default to undefined]
+**refInfo** | **string** |  | [optional] [default to undefined]
 **timeRange** | **Array&lt;string&gt;** |  | [optional] [default to undefined]
 
 ## Example
@@ -32,7 +32,7 @@ const instance: SDingTalkLog = {
     robotId,
     isSendSuccess,
     insertTime,
-    refId,
+    refInfo,
     timeRange,
 };
 ```

@@ -13,6 +13,7 @@ Name | Type | Description | Notes
 **dingUnionId** | **string** |  | [optional] [default to undefined]
 **deptId** | **string** |  | [optional] [default to undefined]
 **position** | **string** |  | [optional] [default to undefined]
+**mobile** | **string** |  | [optional] [default to undefined]
 **parentId** | **string** |  | [optional] [default to undefined]
 **buParentId** | **string** |  | [optional] [default to undefined]
 
@@ -30,6 +31,7 @@ const instance: UserBasicInfoVo = {
     dingUnionId,
     deptId,
     position,
+    mobile,
     parentId,
     buParentId,
 };

@@ -5,7 +5,7 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**satelliteId** | **string** |  | [optional] [default to undefined]
+**satelliteId** | **string** |  | [default to undefined]
 **exp** | **string** |  | [default to undefined]
 
 ## Example

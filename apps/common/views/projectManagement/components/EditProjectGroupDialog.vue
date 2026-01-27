@@ -212,6 +212,7 @@ watch(
  * 全选和反选
  */
 const selectAllTelemetry = (checked: boolean) => {
+  isUpdate.value = true
   let info = [] as Node[]
 
   resourceRef.value?.setAllCheckboxRow(checked)

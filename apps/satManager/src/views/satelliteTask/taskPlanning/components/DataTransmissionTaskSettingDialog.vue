@@ -226,21 +226,19 @@ const initPlanTable = async () => {
     const endTime =
       setting.taskRow.startTime ||
       dayjs().add(15, 'day').format('YYYY-MM-DD HH:mm:ss')
-    const { data } =
-      await dataTransmissionTaskApi.dataTransmissionTaskControllerListPaging({
-        dataTransmissionTask: {
-          satelliteId: satelliteId.value,
-          scheduledStartTime: dayjs().format('YYYY-MM-DD HH:mm:ss'),
-          scheduledEndTime: endTime,
-        },
-        page: {
-          current: '1',
-          size: '999999',
-        },
-      })
 
+    const { data } = await taskPlanApi.taskPlanControllerList({
+      satelliteIds: [satelliteId.value],
+      missionType: QueryTelemetryPlanVOMissionTypeEnum.TELEMETRY_PLAN,
+      startTime: dayjs().format('YYYY-MM-DD HH:mm:ss'),
+      endTime: endTime,
+      page: {
+        current: '1',
+        size: '999999',
+      },
+    })
     if (data.status) {
-      planList.value = (data.info as any)?.records || []
+      planList.value = (data.info as any[]) || []
     }
   } catch (error) {
     console.error('获取测控圈次列表失败', error)
