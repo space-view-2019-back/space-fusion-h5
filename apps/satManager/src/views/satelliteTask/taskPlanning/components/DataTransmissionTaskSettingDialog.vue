@@ -16,22 +16,22 @@
         :row-class-name="markSelectedPlan"
         class="w-1/2"
         align="center"
-        show-overflow
         border
       >
         <vxe-column type="seq" title="序号" width="50" />
         <vxe-column field="code" title="代号" min-width="90" />
-        <vxe-column title="站点" min-width="110">
+        <vxe-column title="遥测接收地面站" min-width="80">
           <template #default="{ row }">
-            {{ row.station?.name || '-' }}
+            {{ row.receiveStation?.name || '-' }}
           </template>
         </vxe-column>
-        <vxe-column
-          field="scheduledStartTime"
-          title="计划开始"
-          min-width="110"
-        />
-        <vxe-column field="scheduledEndTime" title="计划结束" min-width="110" />
+        <vxe-column title="指令发送地面站" min-width="80">
+          <template #default="{ row }">
+            {{ row.sendStation?.name || '-' }}
+          </template>
+        </vxe-column>
+        <vxe-column field="scheduledStartTime" title="计划开始" width="160" />
+        <vxe-column field="scheduledEndTime" title="计划结束" width="160" />
         <vxe-column title="选择" width="80">
           <template #default="{ row }">
             <Button type="primary" size="small" @click="onPlanSelected(row)">
@@ -453,7 +453,7 @@ onBeforeUnmount(() => {
 <style scoped lang="scss">
 :deep(.el-dialog.data-transmission-setting-dialog) {
   margin-top: 10vh !important;
-  width: 80vw;
+  width: 90vw;
   min-width: 1800px;
   .el-dialog__body {
     height: calc(80vh - 140px);
