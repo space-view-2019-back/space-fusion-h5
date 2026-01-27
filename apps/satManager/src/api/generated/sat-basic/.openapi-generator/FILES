@@ -69,6 +69,7 @@ docs/BatchSaveInsDTO.md
 docs/BatchSaveInstructionSeqDTO.md
 docs/BatchSaveTelemetryInsDTO.md
 docs/BatchSaveTelemetryPlanDto.md
+docs/BatchSaveWatchRuleConfigDTO.md
 docs/CancelAuthRangeDto.md
 docs/ChannelDataControllerApi.md
 docs/ChannelDataNotifyDto.md
@@ -205,6 +206,7 @@ docs/RDataBlockInstructionCategoryType.md
 docs/RStationDetail.md
 docs/RTelemetryPlanInstruction.md
 docs/RUserSequenceInstruction.md
+docs/ReceiveStationChangeDTO.md
 docs/Recommendation.md
 docs/RegularFrameParseConfig.md
 docs/RemoveTelemetryInsDto.md
@@ -295,6 +297,7 @@ models/batch-save-ins-dto.ts
 models/batch-save-instruction-seq-dto.ts
 models/batch-save-telemetry-ins-dto.ts
 models/batch-save-telemetry-plan-dto.ts
+models/batch-save-watch-rule-config-dto.ts
 models/bblock-category.ts
 models/bconstellation.ts
 models/bcurve-point.ts
@@ -443,6 +446,7 @@ models/query-watch-group-vo.ts
 models/query-watch-v2-vo.ts
 models/query-watch-vo.ts
 models/rdata-block-instruction-category-type.ts
+models/receive-station-change-dto.ts
 models/recommendation.ts
 models/regular-frame-parse-config.ts
 models/remove-telemetry-ins-dto.ts

@@ -22,6 +22,8 @@ import { DUMMY_BASE_URL, assertParamExists, setApiKeyToObject, setBasicAuthToObj
 // @ts-ignore
 import { BASE_PATH, COLLECTION_FORMATS, type RequestArgs, BaseAPI, RequiredError, operationServerMap } from '../base';
 // @ts-ignore
+import type { BatchSaveWatchRuleConfigDTO } from '../models';
+// @ts-ignore
 import type { CommonResponseListQueryWatchGroupVo } from '../models';
 // @ts-ignore
 import type { CommonResponseMapLongListRuleParamVo } from '../models';
@@ -53,8 +55,6 @@ import type { QuerySatelliteDTO } from '../models';
 import type { RuleApplyTransmitDTO } from '../models';
 // @ts-ignore
 import type { RuleCalcExpVo } from '../models';
-// @ts-ignore
-import type { SaveWatchRuleConfigDTO } from '../models';
 // @ts-ignore
 import type { TransExpDto } from '../models';
 // @ts-ignore
@@ -569,13 +569,13 @@ export const WatchRuleControllerApiAxiosParamCreator = function (configuration?:
         /**
          * 批量保存或更新判读规则配置
          * @summary 保存或更新规则配置
-         * @param {Array<SaveWatchRuleConfigDTO>} saveWatchRuleConfigDTO 
+         * @param {BatchSaveWatchRuleConfigDTO} batchSaveWatchRuleConfigDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        watchRuleControllerSaveOrUpdateList: async (saveWatchRuleConfigDTO: Array<SaveWatchRuleConfigDTO>, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            // verify required parameter 'saveWatchRuleConfigDTO' is not null or undefined
-            assertParamExists('watchRuleControllerSaveOrUpdateList', 'saveWatchRuleConfigDTO', saveWatchRuleConfigDTO)
+        watchRuleControllerSaveOrUpdateList: async (batchSaveWatchRuleConfigDTO: BatchSaveWatchRuleConfigDTO, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'batchSaveWatchRuleConfigDTO' is not null or undefined
+            assertParamExists('watchRuleControllerSaveOrUpdateList', 'batchSaveWatchRuleConfigDTO', batchSaveWatchRuleConfigDTO)
             const localVarPath = `/watchRule/saveOrUpdateList`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -595,7 +595,7 @@ export const WatchRuleControllerApiAxiosParamCreator = function (configuration?:
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-            localVarRequestOptions.data = serializeDataIfNeeded(saveWatchRuleConfigDTO, localVarRequestOptions, configuration)
+            localVarRequestOptions.data = serializeDataIfNeeded(batchSaveWatchRuleConfigDTO, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -976,12 +976,12 @@ export const WatchRuleControllerApiFp = function(configuration?: Configuration) 
         /**
          * 批量保存或更新判读规则配置
          * @summary 保存或更新规则配置
-         * @param {Array<SaveWatchRuleConfigDTO>} saveWatchRuleConfigDTO 
+         * @param {BatchSaveWatchRuleConfigDTO} batchSaveWatchRuleConfigDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async watchRuleControllerSaveOrUpdateList(saveWatchRuleConfigDTO: Array<SaveWatchRuleConfigDTO>, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseObject>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.watchRuleControllerSaveOrUpdateList(saveWatchRuleConfigDTO, options);
+        async watchRuleControllerSaveOrUpdateList(batchSaveWatchRuleConfigDTO: BatchSaveWatchRuleConfigDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseObject>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.watchRuleControllerSaveOrUpdateList(batchSaveWatchRuleConfigDTO, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['WatchRuleControllerApi.watchRuleControllerSaveOrUpdateList']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -1202,12 +1202,12 @@ export const WatchRuleControllerApiFactory = function (configuration?: Configura
         /**
          * 批量保存或更新判读规则配置
          * @summary 保存或更新规则配置
-         * @param {Array<SaveWatchRuleConfigDTO>} saveWatchRuleConfigDTO 
+         * @param {BatchSaveWatchRuleConfigDTO} batchSaveWatchRuleConfigDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        watchRuleControllerSaveOrUpdateList(saveWatchRuleConfigDTO: Array<SaveWatchRuleConfigDTO>, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject> {
-            return localVarFp.watchRuleControllerSaveOrUpdateList(saveWatchRuleConfigDTO, options).then((request) => request(axios, basePath));
+        watchRuleControllerSaveOrUpdateList(batchSaveWatchRuleConfigDTO: BatchSaveWatchRuleConfigDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject> {
+            return localVarFp.watchRuleControllerSaveOrUpdateList(batchSaveWatchRuleConfigDTO, options).then((request) => request(axios, basePath));
         },
         /**
          * 根据错误ID查询并显示错误的详细信息
@@ -1394,11 +1394,11 @@ export interface WatchRuleControllerApiInterface {
     /**
      * 批量保存或更新判读规则配置
      * @summary 保存或更新规则配置
-     * @param {Array<SaveWatchRuleConfigDTO>} saveWatchRuleConfigDTO 
+     * @param {BatchSaveWatchRuleConfigDTO} batchSaveWatchRuleConfigDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    watchRuleControllerSaveOrUpdateList(saveWatchRuleConfigDTO: Array<SaveWatchRuleConfigDTO>, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
+    watchRuleControllerSaveOrUpdateList(batchSaveWatchRuleConfigDTO: BatchSaveWatchRuleConfigDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
 
     /**
      * 根据错误ID查询并显示错误的详细信息
@@ -1607,12 +1607,12 @@ export class WatchRuleControllerApi extends BaseAPI implements WatchRuleControll
     /**
      * 批量保存或更新判读规则配置
      * @summary 保存或更新规则配置
-     * @param {Array<SaveWatchRuleConfigDTO>} saveWatchRuleConfigDTO 
+     * @param {BatchSaveWatchRuleConfigDTO} batchSaveWatchRuleConfigDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public watchRuleControllerSaveOrUpdateList(saveWatchRuleConfigDTO: Array<SaveWatchRuleConfigDTO>, options?: RawAxiosRequestConfig) {
-        return WatchRuleControllerApiFp(this.configuration).watchRuleControllerSaveOrUpdateList(saveWatchRuleConfigDTO, options).then((request) => request(this.axios, this.basePath));
+    public watchRuleControllerSaveOrUpdateList(batchSaveWatchRuleConfigDTO: BatchSaveWatchRuleConfigDTO, options?: RawAxiosRequestConfig) {
+        return WatchRuleControllerApiFp(this.configuration).watchRuleControllerSaveOrUpdateList(batchSaveWatchRuleConfigDTO, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**

@@ -1,10 +1,11 @@
 <template>
-  <!-- 注册 VxeTooltip 组件供 VxeTable 使用 -->
-  <VxeTooltip v-if="false" />
-
-  <div class="flex h-full w-full flex-col p-4" ref="containerRef">
+  <div
+    :class="['flex h-full w-full flex-col p-4', rootClass]"
+    ref="containerRef"
+    :id="uniqueId"
+  >
     <div
-      class="flex h-[48px] w-full flex-nowrap items-center overflow-x-scroll rounded-tl-[8px] rounded-tr-[8px] border-b border-(--border-dark) bg-(--bg-page) px-[10px] pt-[10px]"
+      class="flex h-[48px] w-full flex-nowrap items-center overflow-x-scroll rounded-tl-[8px] rounded-tr-[8px] border-b border-(--border-dark) bg-(--bg-page) px-[10px] pt-[10px] pb-[8px]"
     >
       <Checkbox
         v-model="checkAll"
@@ -31,45 +32,45 @@
       </CheckboxGroup>
     </div>
 
-    <div class="select-none">
-      <el-table-v2
-        ref="TableRef"
-        :columns="columns"
-        :data="tableData"
-        :estimated-row-height="48"
-        :width="_width"
-        :height="_height - 50"
-        fixed
-        @scroll="scrollChange"
-      />
+    <div class="h-full w-full select-none">
+      <el-auto-resizer>
+        <template #default="{ height, width }">
+          <el-table-v2
+            ref="TableRef"
+            :cell-props="cellProps"
+            :columns="columns"
+            :data="tableData"
+            row-key="_uniqueKey"
+            :width="width"
+            :height="height - 5"
+            :row-height="40"
+            fixed
+            @scroll="scrollChange"
+          />
+        </template>
+      </el-auto-resizer>
     </div>
   </div>
 </template>
 
 <script setup lang="tsx">
-import {
-  onWSAitMessageOBJ,
-  ParamGroupRes,
-} from '@common/api/sat-basic/types/ParamTypes'
-import Bus from '@satManager/utils/eventbus'
-import { useElementSize } from '@vueuse/core'
-import { debounce } from 'lodash-es'
-import { VxeTooltip } from 'vxe-pc-ui'
-import 'vxe-pc-ui/lib/style.css'
-import { VxeColumn, VxeTable } from 'vxe-table'
-import 'vxe-table/lib/style.css'
+import { ParamGroupRes } from '@common/api/sat-basic/types/ParamTypes'
 
-import { computed, h, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
-
-import { ElTooltip } from 'element-plus'
+import { computed, ref, watch } from 'vue'
 
 import { Checkbox, CheckboxGroup } from '@monorepo/ui'
+import { getUUID } from '@monorepo/utils'
 
 import { useAppStore } from '@/store'
 import { aitMultipleRealTimeTelemetryStore } from '@/store/modules/aitRealTimeTelemetry'
 
-import FlashText from '../../telemetry/realTimeTelemetry/components/FlashText.vue'
 import { useTableSocket } from '../hooks/table'
+import { useColumnResize } from '../hooks/useColumnResize'
+import { useHoverHighlight } from '../hooks/useHoverHighlight'
+import { useSatelliteSelection } from '../hooks/useSatelliteSelection'
+import { useTableColumns } from '../hooks/useTableColumns'
+import { useTableData } from '../hooks/useTableData'
+import { useTableScroll } from '../hooks/useTableScroll'
 
 const appStore = useAppStore()
 
@@ -80,368 +81,88 @@ const props = defineProps<{
 const AITStore = aitMultipleRealTimeTelemetryStore()
 
 const containerRef = ref<HTMLElement>()
-const { height, width } = useElementSize(containerRef)
-
-const _height = ref(0)
-const _width = ref(0)
-watch(
-  [() => height.value, () => width.value],
-  debounce(() => {
-    _height.value = height.value
-    _width.value = width.value
-  }, 20)
-)
 
 const TableRef = ref<any>(null)
 
+// 使用表格 Socket Hook
 const { checkedSatellite, checkedSatelliteList } = useTableSocket()
 
-const packId = ref<string[]>([])
+// 使用列宽调整 Hook
+const { columnWidths, createResizableHeader, initSatelliteColumnWidth } =
+  useColumnResize()
 
-const selectedSatelliteList = computed(() => {
-  if (!currentPack.value) {
-    return []
-  }
-
-  const ids = Object.keys(currentPack.value.pkgId)
-  // 去除没有包的卫星
-  return AITStore.selectedSatelliteList.filter((i) => ids.includes(i.value))
-})
-
-// 卫星 包映射
-const satelliteToPackId = ref<{ [key: string]: string }>({})
-const addSubscribedPackages = (satelliteId: string[]) => {
-  satelliteId.forEach((item) => {
-    const _pkgId =
-      AITStore.selectedPackages.find((e) => e.pkgCode == props.win.value)
-        ?.pkgId[item] || ''
-
-    packId.value.push(_pkgId)
-    try {
-      satelliteToPackId.value[item] = _pkgId
-    } catch (error) {
-      console.log(error)
-    }
-
-    if (
-      AITStore.subscribedPackages[item] &&
-      Array.isArray(AITStore.subscribedPackages[item])
-    ) {
-      if (_pkgId) {
-        if (!AITStore.subscribedPackages[item].includes(_pkgId)) {
-          AITStore.subscribedPackages[item].push(_pkgId)
-        }
-      } else {
-        console.error('未找到包Id', {
-          satelliteId: item,
-          pkgCode: props.win.value,
-        })
-      }
-    } else {
-      if (_pkgId) {
-        AITStore.subscribedPackages[item] = [_pkgId]
-      } else {
-        console.error('未找到包Id', {
-          satelliteId: item,
-          pkgCode: props.win.value,
-        })
-      }
-    }
-  })
-}
-
-// 删除
-const deleteSubscribedPackages = (deletedSatelliteId: string[]) => {
-  deletedSatelliteId.forEach((item) => {
-    const _pkgId =
-      AITStore.selectedPackages.find((e) => e.pkgCode == props.win.value)
-        ?.pkgId[item] || ''
-
-    packId.value = packId.value.filter((i) => i != _pkgId)
-
-    if (
-      AITStore.subscribedPackages[item] &&
-      Array.isArray(AITStore.subscribedPackages[item])
-    ) {
-      if (_pkgId) {
-        if (AITStore.subscribedPackages[item].includes(_pkgId)) {
-          AITStore.subscribedPackages[item] = AITStore.subscribedPackages[
-            item
-          ].filter((i) => i != _pkgId)
-        }
-      } else {
-        console.error('未找到包Id', {
-          satelliteId: item,
-          pkgCode: props.win.value,
-        })
-      }
-    }
-  })
-}
-
-const isFirst = ref(true)
+// 初始化卫星列的宽度
 watch(
-  [() => AITStore.selectedSatelliteList],
+  [() => checkedSatelliteList.value],
   () => {
-    if (isFirst.value) {
-      setTimeout(() => {
-        checkAll.value = true
-        changeAll()
-      }, 200)
-    }
-  },
-  {
-    immediate: true,
-  }
-)
-
-watch([() => checkedSatellite.value], (newVal, oldVal) => {
-  const _newVal = newVal.flat()
-  const _oldVal = oldVal.flat()
-
-  // 判断是新增
-  if (_newVal.length > _oldVal.length) {
-    // 新增
-    const newSatelliteId = _newVal.filter((item) => !_oldVal.includes(item))
-    addSubscribedPackages(newSatelliteId)
-  } else {
-    // 删除
-    const deletedSatelliteId = _oldVal.filter((item) => !_newVal.includes(item))
-    deleteSubscribedPackages(deletedSatelliteId)
-  }
-
-  Bus.$emit('changeSubscribedPackages')
-})
-
-const dataMap = ref<{
-  [key: string]: {
-    paramValue: string | number
-    rawValue: string | number
-  }
-}>({})
-
-const isIndeterminate = ref(true)
-const handleCheckedCitiesChange = (value: any[]) => {
-  const checkedCount = value.length
-  checkAll.value = checkedCount === selectedSatelliteList.value.length
-  isIndeterminate.value =
-    checkedCount > 0 && checkedCount < selectedSatelliteList.value.length
-}
-
-const checkAll = ref(false)
-const changeAll = () => {
-  isIndeterminate.value = false
-  nextTick(() => {
-    if (checkAll.value) {
-      checkedSatellite.value = selectedSatelliteList.value.map((i) => i.value)
-    } else {
-      checkedSatellite.value = []
-    }
-  })
-}
-
-watch([() => checkedSatelliteList.value], (newData, oldData) => {
-  tableData.value.forEach((i) => {
-    Object.values(i.paramIdMap).forEach((valKey) => {
-      dataMap.value[valKey] = {
-        paramValue: '-',
-        rawValue: '',
-      }
+    checkedSatelliteList.value.forEach((item) => {
+      initSatelliteColumnWidth(item.id)
     })
-  })
-})
-
-const columns = computed(() => {
-  const columns = []
-
-  columns.push({
-    key: 'column-n-1',
-    width: 80,
-    title: '序号',
-    class: 'param-name-column',
-    cellRenderer: ({ rowIndex }: { rowIndex: number }) => `${rowIndex + 1}`,
-    align: 'center',
-  })
-
-  columns.push({
-    key: 'code',
-    width: 80,
-    title: '参数代号',
-    class: 'param-name-column',
-    dataKey: 'code',
-    cellRenderer: ({ rowData }: { rowData: any }) => rowData.pc || '-',
-    align: 'center',
-  })
-
-  columns.push({
-    key: 'name',
-    width: 150,
-    title: '参数名',
-    dataKey: 'name',
-    class: 'param-name-column',
-    align: 'center',
-    cellRenderer: ({ rowData }: { rowData: any }) => {
-      const text = rowData.pn || '-'
-
-      if (text.length < 10) {
-        return text
-      }
-
-      return h(
-        ElTooltip,
-        {
-          content: text,
-          placement: 'top',
-          effect: 'dark',
-        },
-        {
-          default: () => h('div', { class: 'param-name-column' }, text),
-        }
-      )
-    },
-  })
-
-  checkedSatelliteList.value.forEach((item) => {
-    columns.push({
-      key: `satelliteId_${item.id}`,
-      width: 160,
-      title: item.cnName,
-      dataKey: `satelliteId_${item.id}`,
-      class: 'param-name-column',
-      align: 'center',
-      // 自定义表头：上面显示卫星名称，下面显示时间
-      headerCellRenderer: () => {
-        // 获取当前时间，格式化为 YYYY-MM-DD HH:mm:ss
-        let time = '-'
-
-        try {
-          if (MSGMap.value[satelliteToPackId.value[item.value]]) {
-            time =
-              MSGMap.value[satelliteToPackId.value[item.value]].satelliteTime
-          }
-        } catch (error) {
-          console.log(error)
-        }
-        return h(
-          'div',
-          {
-            class: 'satellite-header-wrapper',
-          },
-          [
-            h('div', { class: 'satellite-name' }, item.label),
-            h('div', { class: 'satellite-time' }, time),
-          ]
-        )
-      },
-
-      cellRenderer: ({ rowData }: { rowData: any }) => {
-        const key = rowData.paramIdMap[item.value]
-        const data = dataMap.value[key]
-        let value = '-'
-        if (data) {
-          if (data.rawValue) {
-            value = `${data.paramValue} (${data.rawValue}) `
-          } else {
-            value = `${data.paramValue}`
-          }
-        }
-
-        if (value.length < 2) {
-          return value
-        }
-        return h(FlashText, {
-          value: value,
-        })
-      },
-    })
-  })
-
-  return columns
-})
-
-// 处理动态插槽缓存 + 虚拟滚动的数据展示异常
-const handleScrollToTop = () => {
-  setTimeout(() => {
-    if (TableRef.value) {
-      TableRef.value.scrollToTop(scrollTop.value + 1)
-
-      setTimeout(() => {
-        TableRef.value.scrollToTop(scrollTop.value - 1)
-      }, 1)
-    } else {
-      return handleScrollToTop()
-    }
-  }, 1)
-}
-
-watch(
-  [() => AITStore.refreshCounter],
-  () => {
-    handleScrollToTop()
   },
-  {
-    deep: true,
-    immediate: true,
-  }
+  { immediate: true }
 )
 
-const currentPack = ref()
-let timer: any
-watch(
-  [() => AITStore.selectedPackages, () => AITStore.selectedSatelliteList],
-  () => {
-    clearTimeout(timer)
-    timer = setTimeout(() => {
-      currentPack.value = AITStore.selectedPackages.find(
-        (item) => item.pkgCode == props.win.value
-      )
-    }, 100)
-  },
-  {
-    deep: true,
-    immediate: true,
-  }
-)
+// 使用悬停高亮 Hook
+const { hoveringRow, hoveringCol, rootClass, uniqueId, cellProps } =
+  useHoverHighlight()
 
+// 使用卫星选择 Hook
+const {
+  packId,
+  satelliteToPackId,
+  selectedSatelliteList,
+  currentPack,
+  checkAll,
+  isIndeterminate,
+  changeAll,
+  handleCheckedCitiesChange,
+} = useSatelliteSelection({ win: props.win, checkedSatellite })
+
+// 计算表格数据
 const tableData = computed(() => {
-  return (
+  const paramList =
     AITStore.selectedPackages.find(
       (e: ParamGroupRes) => e.pkgCode === props.win.value
     )?.paramList || []
-  )
+
+  return paramList.map((item) => ({
+    ...item,
+    _uniqueKey: getUUID(),
+  }))
 })
 
-// 记录滚动位置
-const scrollTop = ref(0)
-const scrollChange = (data: any) => {
-  scrollTop.value = data.scrollTop
-}
-
-// const satelliteTime = ref('')
-// const insertTime = ref('')
-// const packageId = ref('')
-const MSGMap = ref<{ [key: string]: onWSAitMessageOBJ }>({})
-
-const changeData = (data: onWSAitMessageOBJ) => {
-  MSGMap.value[data.packageId] = data
-  data.paramDataList.forEach((item) => {
-    dataMap.value[item.paramId] = {
-      paramValue: item.paramValue,
-      rawValue: item.rawValue,
-    }
-  })
-}
-
-Bus.$on('onWSMessage', (data: onWSAitMessageOBJ) => {
-  if (packId.value.includes(data.packageId)) {
-    changeData(data)
-  }
+// 使用表格数据 Hook
+const { dataMap, MSGMap, getTableData } = useTableData({
+  win: props.win,
+  packId,
+  tableData,
 })
 
-Bus.$on('changeTelemetryType', () => {
-  MSGMap.value = {}
-  dataMap.value = {}
+// 使用表格列配置 Hook
+const { columns } = useTableColumns({
+  columnWidths,
+  createResizableHeader,
+  checkedSatelliteList,
+  satelliteToPackId,
+  MSGMap,
+  dataMap,
 })
+
+// 使用表格滚动 Hook
+const { scrollTop, scrollChange, handleScrollToTop } = useTableScroll(TableRef)
+
+// 调试：检查列配置
+watch(
+  () => columns.value,
+  (newColumns) => {
+    console.log('列配置更新:', newColumns.length, '列')
+    console.log('列宽配置:', columnWidths.value)
+  },
+  { immediate: true }
+)
+
+// scrollTop, scrollChange, MSGMap, dataMap 等已经在各个 Hook 中定义
+// 旧的逻辑已经被 Hook 替代，这里保留必要的事件监听
 </script>
 
 <style scoped lang="scss">
@@ -451,7 +172,7 @@ Bus.$on('changeTelemetryType', () => {
 
 :deep(.el-table-v2__table),
 :deep(.el-table-v2__header-cell) {
-  background-color: var(--bg-page) !important;
+  background-color: var(--tb-bg-page) !important;
 }
 
 :deep(.el-table-v2__table) {
@@ -494,7 +215,6 @@ Bus.$on('changeTelemetryType', () => {
   }
 }
 
-:deep(.param-name-column),
 :deep(.el-checkbox__label) {
   display: block;
   line-height: 40px;
@@ -505,11 +225,44 @@ Bus.$on('changeTelemetryType', () => {
   color: var(--text-regular);
 }
 
+:deep(.param-name-column) {
+  display: block;
+  // 单行文本
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-regular);
+  line-height: 40px;
+
+  // 超出鼠标悬浮显示浏览器原生tooltip
+  // 配合cellRenderer中返回的带title属性的元素，浏览器会自动显示原生tooltip
+  cursor: default;
+}
+
 .text-ellipsis {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   width: 100%;
+}
+
+:deep(.el-table-v2__row) {
+  position: relative;
+  transition: none !important;
+
+  border: none !important;
+
+  &::after {
+    content: ' ';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background: var(--border-dark);
+    // 去除鼠标事件
+    pointer-events: none;
+  }
 }
 
 // 卫星表头样式
@@ -532,6 +285,75 @@ Bus.$on('changeTelemetryType', () => {
     font-size: 12px;
     color: var(--success-color);
     line-height: 1.2;
+  }
+}
+
+// 列宽调整相关样式
+:deep(.resizable-header-wrapper) {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+:deep(.column-resize-handle) {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 8px;
+  cursor: col-resize;
+  z-index: 10;
+  background: transparent;
+  transition: background 0.2s;
+
+  &:hover {
+    background: rgba(64, 158, 255, 0.3);
+  }
+
+  &::before {
+    content: '';
+    position: absolute;
+    right: 3px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 2px;
+    height: 20px;
+    background: var(--el-color-primary);
+    opacity: 0.3;
+    transition: all 0.2s;
+  }
+
+  &:hover::before {
+    opacity: 1;
+    background: var(--el-color-primary);
+  }
+}
+
+:deep([data-col='0']) {
+  user-select: none;
+  pointer-events: none;
+}
+
+:deep(.el-table-v2__row) {
+  transition: none !important;
+
+  &:hover {
+    span {
+      color: var(--text-primary) !important;
+    }
+  }
+}
+
+// 高性能悬停样式 - 使用单个 CSS 规则 + JavaScript 动态类名
+// 不再需要循环生成大量 CSS 规则，极大提升性能
+:deep(.cell-hover) {
+  background: var(--el-table-row-hover-bg-color) !important;
+
+  span {
+    color: var(--text-primary) !important;
   }
 }
 </style>

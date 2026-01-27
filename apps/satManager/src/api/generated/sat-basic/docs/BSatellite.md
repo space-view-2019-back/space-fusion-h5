@@ -20,7 +20,7 @@ Name | Type | Description | Notes
 **payloadBootTimeLimit** | **string** |  | [optional] [default to undefined]
 **dataTransmitBootTimeLimit** | **string** |  | [optional] [default to undefined]
 **payloadTransmitIntervalLimit** | **string** |  | [optional] [default to undefined]
-**delayOffsetRange** | **string** |  | [optional] [default to undefined]
+**realTimeOffsetRange** | **string** |  | [optional] [default to undefined]
 **constellationId** | **string** |  | [optional] [default to undefined]
 **alias** | **string** |  | [optional] [default to undefined]
 **orbitDip** | **string** |  | [optional] [default to undefined]
@@ -84,7 +84,7 @@ const instance: BSatellite = {
     payloadBootTimeLimit,
     dataTransmitBootTimeLimit,
     payloadTransmitIntervalLimit,
-    delayOffsetRange,
+    realTimeOffsetRange,
     constellationId,
     alias,
     orbitDip,

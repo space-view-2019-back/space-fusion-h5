@@ -744,7 +744,7 @@ No authorization required
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **watchRuleControllerSaveOrUpdateList**
-> CommonResponseObject watchRuleControllerSaveOrUpdateList(saveWatchRuleConfigDTO)
+> CommonResponseObject watchRuleControllerSaveOrUpdateList(batchSaveWatchRuleConfigDTO)
 
 批量保存或更新判读规则配置
 
@@ -753,16 +753,17 @@ No authorization required
 ```typescript
 import {
     WatchRuleControllerApi,
-    Configuration
+    Configuration,
+    BatchSaveWatchRuleConfigDTO
 } from './api';
 
 const configuration = new Configuration();
 const apiInstance = new WatchRuleControllerApi(configuration);
 
-let saveWatchRuleConfigDTO: Array<SaveWatchRuleConfigDTO>; //
+let batchSaveWatchRuleConfigDTO: BatchSaveWatchRuleConfigDTO; //
 
 const { status, data } = await apiInstance.watchRuleControllerSaveOrUpdateList(
-    saveWatchRuleConfigDTO
+    batchSaveWatchRuleConfigDTO
 );
 ```
 
@@ -770,7 +771,7 @@ const { status, data } = await apiInstance.watchRuleControllerSaveOrUpdateList(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
-| **saveWatchRuleConfigDTO** | **Array<SaveWatchRuleConfigDTO>**|  | |
+| **batchSaveWatchRuleConfigDTO** | **BatchSaveWatchRuleConfigDTO**|  | |
 
 
 ### Return type

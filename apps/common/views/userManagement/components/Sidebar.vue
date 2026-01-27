@@ -87,6 +87,7 @@
                   v-if="showMenu && item.value === currentNode.value"
                   :style="menuPosition"
                   class="tree-context-menu fixed"
+                  v-auth="['部门编辑', useRoute()]"
                 >
                   <div class="menu-item" @click.stop="handleAdd(item)">
                     添加
@@ -145,6 +146,7 @@
                   v-if="showMenu && child.key === currentNode.key"
                   :style="menuPosition"
                   class="tree-context-menu fixed select-none"
+                  v-auth="['部门编辑', useRoute()]"
                 >
                   <div
                     class="menu-item"
@@ -207,6 +209,7 @@
                 v-if="showMenu && item.value === currentNode.value"
                 :style="menuPosition"
                 class="tree-context-menu fixed"
+                v-auth="['部门编辑', useRoute()]"
               >
                 <div class="menu-item" @click.stop="handleAdd(item)">添加</div>
                 <div class="menu-item" @click.stop="handleEdit(item, 'dept')">
@@ -648,7 +651,7 @@ const getUserLength = (node: any) => {
   height: 100%;
   flex-direction: column;
   width: 240px !important;
-  background: var(--border-dark);
+  // background: var(--border-dark);
   border-top-left-radius: 12px;
   border-top-right-radius: 12px;
   padding: 0 5px;
@@ -656,6 +659,8 @@ const getUserLength = (node: any) => {
 
 :deep(.el-menu) {
   border: none !important;
+  overflow: auto;
+  height: calc(100% - 10px);
 }
 
 :deep(.el-sub-menu__title) {
@@ -718,6 +723,11 @@ const getUserLength = (node: any) => {
   display: none;
 }
 
+.dept-content {
+  overflow: auto;
+  height: 100%;
+}
+
 .tree-context-menu {
   z-index: 10;
   width: 120px;
@@ -767,7 +777,7 @@ const getUserLength = (node: any) => {
 }
 
 :deep(.current-active) {
-  // border: 1px solid var(--primary-color) !important;
+  border: 1px solid var(--primary-color) !important;
   transition: none !important;
 }
 </style>

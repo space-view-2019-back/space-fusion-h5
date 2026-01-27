@@ -45,7 +45,7 @@ export interface BSatellite {
     'payloadBootTimeLimit'?: string;
     'dataTransmitBootTimeLimit'?: string;
     'payloadTransmitIntervalLimit'?: string;
-    'delayOffsetRange'?: string;
+    'realTimeOffsetRange'?: string;
     'constellationId'?: string;
     'alias'?: string;
     'orbitDip'?: string;

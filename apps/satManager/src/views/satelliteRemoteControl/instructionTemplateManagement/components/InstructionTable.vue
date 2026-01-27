@@ -10,6 +10,7 @@
   >
     <template #instructionChangeStatus="{ row }">
       <el-switch
+        v-auth="['开放Api', route, app.satellite?.id]"
         v-model="row.openApi"
         @change="emit('updateStatus', row)"
         active-text="开"
@@ -44,13 +45,13 @@
 </template>
 
 <script setup lang="ts">
+import { useAppStore } from '@common/store/index'
+
 import { useRoute } from 'vue-router'
 
 import { Button } from '@monorepo/ui'
 
 import Table from './Table.vue'
-
-import { useAppStore } from '@common/store/index'
 
 defineProps<{
   tableData: any[]

@@ -23,6 +23,7 @@ export interface UserBasicInfoVo {
     'dingUnionId'?: string;
     'deptId'?: string;
     'position'?: string;
+    'mobile'?: string;
     'parentId'?: string;
     'buParentId'?: string;
 }
