@@ -55,13 +55,16 @@
           title="两行数第一行"
           min-width="300"
           cell-type="string"
-        />
-        <vxe-column
-          field="tleLine2"
-          title="两行数第二行"
-          min-width="300"
-          cell-type="string"
-        />
+        >
+          <template #default="{ row }">
+            <span>{{ row.tleLine1.replace(/ /g, '&nbsp;') }}</span>
+          </template>
+        </vxe-column>
+        <vxe-column field="tleLine2" title="两行数第二行" min-width="300">
+          <template #default="{ row }">
+            <span>{{ row.tleLine2.replace(/ /g, '&nbsp;') }}</span>
+          </template>
+        </vxe-column>
       </vxe-table>
     </div>
     <template #footer>
