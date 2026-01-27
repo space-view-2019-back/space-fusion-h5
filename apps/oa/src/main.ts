@@ -7,10 +7,13 @@ import 'element-plus/theme-chalk/dark/css-vars.css'
 import 'element-plus/theme-chalk/display.css'
 import 'virtual:svg-icons-register'
 import VueTippy from 'vue-tippy'
-import { VxeTooltip, VxeUI } from 'vxe-pc-ui'
-import VxeTable from 'vxe-table'
-import 'vxe-table/lib/style.css'
+import VxeUIBase from 'vxe-pc-ui'
 import 'vxe-pc-ui/es/style.css'
+import 'vxe-pc-ui/styles/cssvar.scss'
+import VxeUITable from 'vxe-table'
+import 'vxe-table/es/style.css'
+import 'vxe-table/lib/style.css'
+import 'vxe-table/styles/cssvar.scss'
 
 import { createApp } from 'vue'
 
@@ -19,15 +22,13 @@ import IconsPlugin from '@monorepo/svgIcon'
 
 import App from './App.vue'
 
-// 注册插件
-VxeUI.component(VxeTooltip)
-
 const app = createApp(App)
 app
   .use(setupPlugins)
   .use(autoAnimatePlugin)
-  .use(VxeTable)
   .use(IconsPlugin)
+  .use(VxeUITable)
+  .use(VxeUIBase)
   .use(VueTippy, {
     directive: 'tippy',
     component: 'tippy',
