@@ -34,7 +34,7 @@
     <!-- 数据查询配置曲线分组弹起 -->
     <div
       v-if="!PQStore.tableExpand && queryType == 'chart'"
-      class="expand-btn absolute right-[50%] bottom-0 z-10 flex -translate-x-1/2 cursor-pointer items-center justify-center"
+      class="expand-btn absolute right-[-10px] bottom-0 z-10 flex -translate-x-1/2 cursor-pointer items-center justify-center"
       @click="PQStore.setTableExpand"
     >
       <div class="expand-btn-icon rotate-90">

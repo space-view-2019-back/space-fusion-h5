@@ -51,10 +51,24 @@
           align="center"
           height="300"
           :border="showType == 'detail' ? 'none' : 'inner'"
+          :scroll-y="{ enabled: true, gt: 10 }"
           :row-config="{ drag: true }"
+          :edit-config="
+            showType !== 'detail'
+              ? { trigger: 'click', mode: 'row', showStatus: true }
+              : undefined
+          "
         >
-          <vxe-column title="时间基准" field="offsetTimeType" width="140">
+          <vxe-column
+            title="时间基准"
+            field="offsetTimeType"
+            width="140"
+            :edit-render="{}"
+          >
             <template #default="{ row }">
+              {{ row.offsetTimeType === 1 ? '任务开始时间' : '任务结束时间' }}
+            </template>
+            <template #edit="{ row }">
               <Select
                 v-model="row.offsetTimeType"
                 size="small"
@@ -70,8 +84,12 @@
             width="130"
             :drag-sort="showType !== 'detail'"
             class-name="cursor-move"
+            :edit-render="{}"
           >
             <template #default="{ row }">
+              <span class="ml-[10px]">{{ row.offsetTime }}</span>
+            </template>
+            <template #edit="{ row }">
               <Input
                 v-model="row.offsetTime"
                 size="small"
@@ -80,8 +98,11 @@
               />
             </template>
           </vxe-column>
-          <vxe-column title="描述" field="description">
+          <vxe-column title="描述" field="description" :edit-render="{}">
             <template #default="{ row }">
+              {{ row.description }}
+            </template>
+            <template #edit="{ row }">
               <Input
                 v-model="row.description"
                 size="small"
@@ -89,8 +110,23 @@
               />
             </template>
           </vxe-column>
-          <vxe-column title="类型" width="120" v-if="showType !== 'detail'">
+          <vxe-column
+            title="类型"
+            width="120"
+            v-if="showType !== 'detail'"
+            :edit-render="{}"
+            :show-overflow="false"
+          >
             <template #default="{ row }">
+              {{
+                row.instructionType === 1
+                  ? '固定值'
+                  : row.instructionType === 2
+                    ? '可选值'
+                    : '自定义值'
+              }}
+            </template>
+            <template #edit="{ row }">
               <Select v-model="row.instructionType" size="small">
                 <SelectOption :value="1" label="固定值" />
                 <SelectOption :value="2" label="可选值" />
@@ -98,8 +134,44 @@
               </Select>
             </template>
           </vxe-column>
-          <vxe-column title="内容" width="150" show-overflow="tooltip">
+          <vxe-column
+            title="内容"
+            width="150"
+            show-overflow="tooltip"
+            :edit-render="{}"
+          >
             <template #default="{ row }">
+              <div v-if="row.instructionType === 1">
+                <Button
+                  type="primary"
+                  link
+                  @click="openInstructionSelectorForMain(row)"
+                  :disabled="showType === 'detail'"
+                >
+                  <span v-if="!row.instructionOption">选择固定值</span>
+                  <span
+                    v-else
+                    class="inline-block w-[140px] overflow-hidden text-ellipsis whitespace-nowrap"
+                  >
+                    {{ row.instructionOption }}
+                  </span>
+                </Button>
+              </div>
+              <div v-else-if="row.instructionType === 2">
+                <Button
+                  type="primary"
+                  link
+                  @click="openOptionsConfig(row)"
+                  :disabled="showType === 'detail'"
+                >
+                  {{ showType === 'detail' ? '自选值' : '设置自选值' }}
+                </Button>
+              </div>
+              <div v-else>
+                {{ row.instructionOption }}
+              </div>
+            </template>
+            <template #edit="{ row }">
               <div v-if="row.instructionType === 1">
                 <Button
                   type="primary"
@@ -131,13 +203,28 @@
               </div>
             </template>
           </vxe-column>
-          <vxe-column title="开放Api" width="80" v-if="showType !== 'detail'">
+          <vxe-column
+            title="开放Api"
+            width="100"
+            v-if="showType !== 'detail'"
+            :edit-render="{}"
+          >
             <template #default="{ row }">
+              <Switch v-model="row.openApi" size="small" disabled />
+            </template>
+            <template #edit="{ row }">
               <Switch v-model="row.openApi" size="small" />
             </template>
           </vxe-column>
-          <vxe-column title="默认值" v-if="showType !== 'detail'">
+          <vxe-column
+            title="默认值"
+            v-if="showType !== 'detail'"
+            :edit-render="{}"
+          >
             <template #default="{ row }">
+              {{ row.instructionDefault }}
+            </template>
+            <template #edit="{ row }">
               <Select
                 v-if="row.instructionType === 2"
                 v-model="row.instructionDefault"

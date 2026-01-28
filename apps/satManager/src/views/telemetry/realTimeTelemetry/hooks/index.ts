@@ -24,12 +24,6 @@ const app = useAppStore()
  * 获取收藏参数
  */
 export const useQueryAuthedParamGroup = () => {
-  watch([() => app.satellite?.id], () => {
-    app.getParamAssignInfo()
-    getErrorParam()
-    getParamAssignInfo()
-  })
-
   // 获取当前卫星错误参数
   const getErrorParam = async () => {
     if (!app.satellite?.id) {
@@ -64,6 +58,22 @@ export const useQueryAuthedParamGroup = () => {
       console.log(error)
     }
   }
+
+  watch(
+    [() => app.satellite?.id],
+    () => {
+      if (!app.satellite?.id) {
+        return
+      }
+
+      app.getParamAssignInfo()
+      getErrorParam()
+      getParamAssignInfo()
+    },
+    {
+      immediate: true,
+    }
+  )
 
   onBeforeMount(() => {
     getErrorParam()

@@ -99,7 +99,6 @@ export const useTableWebSocket = () => {
 
   Bus.$on('changeSubscribedPackages', () => {
     sendPackageId.value = Object.values(aitStore.subscribedPackages).flat()
-    console.log('触发: sendPackageId', sendPackageId.value)
   })
 
   // 重连socket

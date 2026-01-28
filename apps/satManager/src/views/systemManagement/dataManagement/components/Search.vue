@@ -27,6 +27,7 @@
           v-model="query.timeRange"
           type="datetimerange"
           align="center"
+          :shortcuts="shortcuts"
           range-separator="至"
           start-placeholder="开始时间"
           end-placeholder="结束时间"
@@ -61,7 +62,9 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, watch } from 'vue'
+import dayjs from 'dayjs'
+
+import { reactive, ref, watch } from 'vue'
 
 import { ElDatePicker } from 'element-plus'
 
@@ -87,6 +90,25 @@ watch(query, () => {
 const handleSearch = () => {
   emit('search', { ...query })
 }
+
+const shortcuts = ref([
+  {
+    text: '最近7天',
+    value: [dayjs().subtract(7, 'day').toISOString(), dayjs().toISOString()],
+  },
+  {
+    text: '最近1个月',
+    value: [dayjs().subtract(1, 'month').toISOString(), dayjs().toISOString()],
+  },
+  {
+    text: '最近3个月',
+    value: [dayjs().subtract(3, 'month').toISOString(), dayjs().toISOString()],
+  },
+  {
+    text: '最近半年',
+    value: [dayjs().subtract(6, 'month').toISOString(), dayjs().toISOString()],
+  },
+])
 </script>
 
 <style scoped lang="scss">

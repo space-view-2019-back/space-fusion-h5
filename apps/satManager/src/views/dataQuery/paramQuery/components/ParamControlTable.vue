@@ -362,8 +362,8 @@ const changeColor = (row: any) => {
     top: 6px;
     right: 10px;
     z-index: 999;
-    width: 32px;
-    height: 20px;
+    width: 48px;
+    height: 13px;
     cursor: pointer;
     background-color: #3d3c40;
     border-radius: 24px;
