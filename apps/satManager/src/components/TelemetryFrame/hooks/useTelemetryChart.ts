@@ -477,9 +477,13 @@ export const useTelemetryChart = (
       chartData
     )
 
-    // 更新多帧数据
     // 去除索引1后面的多帧数据
     options.series.splice(2, options.series.length - 1)
+
+    // 更新多帧数据
+    options.series[0].markPoint.data = getMarkPoint.value.concat(
+      multiFrameMask.value
+    )
 
     // 计算新的缩放范围
     const newStart = getZoomStart(totalPoints)

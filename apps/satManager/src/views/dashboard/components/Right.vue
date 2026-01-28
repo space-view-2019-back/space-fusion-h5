@@ -185,10 +185,6 @@ onMounted(() => {
   eventbus.$on('satelliteSelectChange', (satelliteIds: string[]) => {
     getTelemetryPlanTotal(satelliteIds)
   })
-  // websocket重连
-  eventbus.$on('onInstructionSendWSMessage', () => {
-    reconnectSocket()
-  })
 
   setTimeout(() => {
     startAutoFocusOnTransiting()
