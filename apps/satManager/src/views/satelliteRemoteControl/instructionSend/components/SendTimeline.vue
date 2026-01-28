@@ -768,27 +768,33 @@ const startAutoFocusOnCurrentIns = async () => {
       break
     }
 
+    console.log(1)
+
     if (queueStatusDesc.value.includes('遥测接收-终止')) {
       break
     }
 
+    // console.log(2)
     if (isAutoFocus.value && !isHoverPaused.value) {
       await nextTick()
       const timeLineContainer = timelineContainerRef.value?.querySelector(
         '.scroll-container'
       ) as HTMLElement
-
+      // console.log(3)
       if (!timeLineContainer) {
         await new Promise((resolve) => setTimeout(resolve, 1000))
         continue
       }
 
+      // console.log(4)
       const scrollToContainer = timeLineContainer.querySelector(
         '#currentSendingInstruction'
       ) as HTMLElement
 
+      // console.log(5)
       if (scrollToContainer) {
         // 自动聚焦
+        // console.log(6)
         const containerRect = timeLineContainer.getBoundingClientRect()
         const targetRect = scrollToContainer.getBoundingClientRect()
         const targetScrollTop =
@@ -800,6 +806,7 @@ const startAutoFocusOnCurrentIns = async () => {
       } else {
         // 如果整个都判断完成则滚动到末尾
         const data = insTimeline.value.data
+        // console.log(7)
         if (data && data.length > 0) {
           const lastItem = data[data.length - 1]
           // 判断最后一个节点是否处于完成状态
@@ -811,6 +818,8 @@ const startAutoFocusOnCurrentIns = async () => {
             lastItem.sendStatus === enums.sendStatus.STOP_SEND.value ||
             lastItem.sendStatus === enums.sendStatus.REMOVE.value ||
             lastItem.sendStatus === enums.sendStatus.SKIP_SEND.value
+
+          console.log(isCompleted, 'isCompleted')
 
           if (isCompleted) {
             smoothScrollTo(
