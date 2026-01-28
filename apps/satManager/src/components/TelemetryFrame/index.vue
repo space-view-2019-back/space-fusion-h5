@@ -1,11 +1,17 @@
 <template>
   <div
     class="chart telemetry-frame h-full rounded-[4px] border border-(--border-dark) p-[10px] pb-0"
+    :class="{
+      '!p-0': onlyShowChart,
+    }"
     id="telemetry-frame"
     ref="telemetryFrameRef"
   >
     <div :style="{ height: chartHeight }" class="transition-all duration-300">
-      <div class="telemetry-frame-info mb-[4px] flex justify-between">
+      <div
+        v-if="!onlyShowChart"
+        class="telemetry-frame-info mb-[4px] flex justify-between"
+      >
         <div class="flex-1">
           <div class="flex items-center gap-[4px]">
             <Tag
@@ -70,7 +76,7 @@
 
       <div
         class="header mt-[4px] flex items-center justify-between"
-        v-if="data?.telemetryPlan"
+        v-if="data?.telemetryPlan && !onlyShowChart"
       >
         <div class="time time-start text-xxxs">
           {{ data.telemetryPlan.scheduledStartTime }}
@@ -81,7 +87,7 @@
       </div>
 
       <!-- 进度条 -->
-      <div class="progress-panel p-2">
+      <div v-if="!onlyShowChart" class="progress-panel p-2">
         <Progress
           class="progress-bar"
           :percentage="getPercentage"
@@ -96,7 +102,11 @@
       <div
         v-show="showChartPanel"
         class="chart-panel relative"
-        :style="{ height: showChartPanel ? 'calc(100% - 90px)' : '0px' }"
+        :class="{
+          'h-[calc(100%-90px)]': showChartPanel && !onlyShowChart,
+          'h-full': showChartPanel && onlyShowChart,
+          'h-0': !showChartPanel,
+        }"
       >
         <div id="chart" class="chart-container"></div>
         <div
@@ -162,6 +172,7 @@ type TelemetryPlanType = {
 }
 
 type PropsType = {
+  onlyShowChart?: boolean
   // 组件数据
   data?: {
     chartData?: ChartDataType
@@ -186,6 +197,7 @@ type PropsType = {
 }
 
 const props = withDefaults(defineProps<PropsType>(), {
+  onlyShowChart: false,
   tableWidth: 0,
   containerWidth: 0,
   isPlanSelect: false,

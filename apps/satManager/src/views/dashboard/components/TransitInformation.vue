@@ -2,7 +2,12 @@
   <div class="transit-information" @click="emit('goSingleTransitDetails')">
     <div class="top-info" v-show="showTopInfo">
       <svg-icon icon-class="transit2" />
-      <div class="serial-num" :class="getClass">
+      <div
+        class="serial-num"
+        :class="{
+          transiting: getTimeDesc === '正在过境',
+        }"
+      >
         [{{ getSerialNum(serial) }}]
       </div>
       <div class="sat-name" :style="{ color: getColor }">
@@ -10,12 +15,19 @@
       </div>
       <div class="station-info">{{ transitDetails.stationInfo }}</div>
     </div>
-    <div class="time" :class="getClass" v-html="getTimeDesc"></div>
+    <div
+      class="time"
+      :class="{
+        transiting: getTimeDesc === '正在过境',
+      }"
+    >
+      {{ getTimeDesc }}
+    </div>
     <div class="progress">
       <el-progress
         :text-inside="true"
         :stroke-width="8"
-        :percentage="getPercentage(transitDetails)"
+        :percentage="getPercentage"
       />
     </div>
     <div class="time-range" v-show="showTime">
@@ -35,6 +47,8 @@
 import dayjs from 'dayjs'
 
 import { computed } from 'vue'
+
+import { useAppStore } from '@/store'
 
 interface Satellite {
   cnName: string
@@ -63,36 +77,65 @@ const props = withDefaults(defineProps<Props>(), {
   showTopInfo: false,
 })
 
+const appStore = useAppStore()
+
 const emit = defineEmits<{
   goSingleTransitDetails: []
 }>()
 
+function minutesFromNow(dateTimeString: string) {
+  const inputTime = new Date(dateTimeString)
+  let currentTime = new Date()
+  if (appStore.systemTime) {
+    currentTime = dayjs.unix(Number(appStore.systemTime)).toDate()
+  }
+
+  // @ts-ignore
+  const diffInMilliseconds = currentTime - inputTime
+  const diffInMinutes = Math.floor(diffInMilliseconds / 1000 / 60)
+
+  // 判断是否超过 24 小时
+  if (diffInMinutes >= 1440) {
+    const days = Math.abs(Math.floor(diffInMinutes / 1440))
+    return `${days} 天`
+  }
+  // 判断是否超过 60 分钟
+  else if (diffInMinutes >= 60) {
+    const hours = Math.abs(Math.floor(diffInMinutes / 60))
+    return `${hours} 小时`
+  }
+  // 小于 60 分钟
+  else {
+    return `${Math.abs(diffInMinutes)} 分钟`
+  }
+}
+
 const getTimeDesc = computed(() => {
   const { transitDetails } = props
+  let systemTime = new Date().toISOString()
 
-  if (transitDetails.betweenMinutes < 0) {
-    return `超时未过境`
+  if (appStore.systemTime) {
+    systemTime = dayjs.unix(Number(appStore.systemTime)).toISOString()
   }
+  // 已经到达预计开始时间 但 无实际开始时间
+  if (
+    dayjs(systemTime).isAfter(dayjs(transitDetails.scheduledStartTime)) &&
+    !transitDetails.actualStartTime
+  ) {
+    return `未过境`
+  }
+
+  // 如果实际开始时间为空，显示预计开始时间
+  if (!transitDetails.actualStartTime && transitDetails.scheduledStartTime) {
+    return `预计过境${minutesFromNow(transitDetails.scheduledStartTime)}`
+  }
+
   if (transitDetails.actualEndTime) {
-    /* 已过境 */
-    return `【已过境】<span class="transit-type">${transitDetails.betweenMinutes}</span>分钟`
+    return `已过境${minutesFromNow(transitDetails.actualEndTime)}`
   } else if (transitDetails.actualStartTime) {
-    return '【正在过境】'
-  } else {
-    return `【距离过境】<span class="transit-type">${transitDetails.betweenMinutes}</span>分钟`
+    return '正在过境'
   }
-})
 
-const getClass = computed(() => {
-  const { transitDetails } = props
-  if (transitDetails.betweenMinutes < 0) {
-    return 'overtime-transit'
-  }
-  if (!transitDetails.actualEndTime && transitDetails.actualStartTime) {
-    return 'transiting'
-  } else if (!transitDetails.actualEndTime && !transitDetails.actualStartTime) {
-    return 'no-transit'
-  }
   return ''
 })
 
@@ -113,36 +156,75 @@ const getSerialNum = (serial: number) => {
   }
 }
 
+function isTimestamp(input: string | number) {
+  const str = String(input)
+  return /^\d{10}$/.test(str) // 只检查是否为10位纯数字
+}
+
 /**
  * 获取百分比
  */
-const getPercentage = (transitDetails: TransitDetails) => {
-  if (transitDetails.betweenMinutes < 0) {
-    return 0
+const getPercentage = computed(() => {
+  let currentTime = new Date().toISOString()
+
+  let systemTime = Math.floor(Date.now() / 1000)
+
+  if (appStore.systemTime) {
+    systemTime = Number(appStore.systemTime)
   }
-  if (transitDetails.actualEndTime) {
-    return 100
-  } else if (transitDetails.actualStartTime) {
-    const actualStartTimeStamp = dayjs(transitDetails.actualStartTime)
-    const actualTimeDiff = dayjs().diff(actualStartTimeStamp, 'second')
-    const scheduledStartTimeStamp = dayjs(transitDetails.scheduledStartTime)
-    const scheduledEndTimeStamp = dayjs(transitDetails.scheduledEndTime)
-    const scheduleTimeDiff = scheduledEndTimeStamp.diff(
-      scheduledStartTimeStamp,
-      'second'
-    )
-    const percentage = Math.floor((actualTimeDiff / scheduleTimeDiff) * 100)
-    if (percentage > 100) {
-      return 100
-    } else if (percentage > 0) {
-      return percentage
+
+  if (systemTime) {
+    if (isTimestamp(systemTime)) {
+      currentTime = dayjs(Number(systemTime) * 1000).format(
+        'YYYY-MM-DD HH:mm:ss'
+      )
     } else {
-      return 0
+      currentTime = dayjs(systemTime)
+        .add(8, 'hour')
+        .format('YYYY-MM-DD HH:mm:ss')
     }
-  } else {
+  }
+  const { transitDetails } = props
+
+  const {
+    scheduledEndTime,
+    actualEndTime,
+    scheduledStartTime,
+    actualStartTime,
+  } = transitDetails
+  if (!actualStartTime) {
     return 0
   }
-}
+
+  if (actualEndTime) {
+    return 100
+  }
+
+  if (scheduledEndTime && dayjs(currentTime).isAfter(dayjs(scheduledEndTime))) {
+    return 100
+  }
+
+  if (scheduledEndTime && scheduledStartTime) {
+    const actualStart = dayjs(actualStartTime)
+    const scheduledEnd = dayjs(scheduledEndTime)
+    const current = dayjs(currentTime)
+
+    const elapsedTime = current.diff(actualStart, 'millisecond')
+    const expectedTime = scheduledEnd.diff(actualStart, 'millisecond')
+
+    if (expectedTime <= 0) {
+      return 100
+    }
+
+    const progress = (elapsedTime / expectedTime) * 100
+
+    return Math.min(progress, 100) > 0
+      ? Number(Math.min(progress, 100).toFixed(2))
+      : 0
+  }
+
+  return 0
+})
 </script>
 
 <style lang="scss" scoped>

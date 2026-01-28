@@ -626,8 +626,6 @@ watch([() => currentPlan.value?.id], () => {
 const onWSMessage = (_data: any) => {
   let data = _data
 
-  console.log(data, ' onWSMessage  data')
-
   if (!data) {
     queueStatus.value = enums.queueStatus.NOT_START.value
     queueStatusDesc.value = ''
