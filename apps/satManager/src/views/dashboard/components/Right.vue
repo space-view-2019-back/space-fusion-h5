@@ -35,6 +35,14 @@
       :currentPlan="currentPlan"
       @go-multiple-transit-details="goMultipleTransitDetails"
     />
+    <WebSocket
+      ref="webSocket"
+      :pageName="'[指令发送]'"
+      url="socket/sat-info"
+      @reconnect="reconnectSocket"
+      @on-w-s-message="onWSMessage"
+      @on-ws-open="reconnectSocket"
+    />
   </div>
 </template>
 
@@ -43,12 +51,15 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
 import { useRoute } from 'vue-router'
 
+import { WebSocket } from '@monorepo/ui'
 import { getRandomId } from '@monorepo/utils'
 
+import { useInstructionSendStore } from '@/store/modules/InstructionSend'
 import { useMonitorCenterStore } from '@/store/modules/monitorCenter'
 import eventbus from '@/utils/eventbus'
 import { telemetryPlanApi } from '@/utils/generatedRequest'
 
+import { useTableWebSocket } from '../hooks'
 import SingleSatelliteTransit from './SingleSatelliteTransit.vue'
 import TitleBox from './TitleBox.vue'
 import TransitInformation from './TransitInformation.vue'
@@ -62,6 +73,10 @@ const isShowKeyInformations = computed(
 const showTransitInformation = computed(
   () => monitorCenterStore.showTransitInformation
 )
+
+const { onWSMessage, reconnectSocket, webSocket } = useTableWebSocket()
+
+const instructionSendStore = useInstructionSendStore()
 
 const isExit = ref(false)
 const isAutoFocus = ref(true)
@@ -170,6 +185,11 @@ onMounted(() => {
   eventbus.$on('satelliteSelectChange', (satelliteIds: string[]) => {
     getTelemetryPlanTotal(satelliteIds)
   })
+  // websocket重连
+  eventbus.$on('onInstructionSendWSMessage', () => {
+    reconnectSocket()
+  })
+
   setTimeout(() => {
     startAutoFocusOnTransiting()
   }, 4000)
@@ -179,6 +199,7 @@ onBeforeUnmount(() => {
   isExit.value = true
   messageId.value = ''
   eventbus.$off('satelliteSelectChange')
+  eventbus.$off('onInstructionSendWSMessage')
 })
 
 /**
@@ -186,6 +207,8 @@ onBeforeUnmount(() => {
  */
 const goSingleTransitDetails = (item: any) => {
   currentPlan.value = item
+  instructionSendStore.setCurrentPlan(item)
+  reconnectSocket()
   isSingleTransitDetails.value = true
 }
 
@@ -202,7 +225,7 @@ const goMultipleTransitDetails = () => {
   top: 72px;
   padding: 16px 4px;
   margin: 16px;
-  width: calc(360px - 4 * 2px);
+  width: calc(400px - 4 * 2px);
   height: calc(100vh - 72px - 16 * 2px);
   border-radius: 12px;
   z-index: 9;
@@ -218,8 +241,7 @@ const goMultipleTransitDetails = () => {
     height: calc(100% - 43px);
     .information-scroll-container {
       width: 100%;
-      height: calc(100% - 76px - 30px - 8px);
-      padding-bottom: 30px;
+      height: calc(100% - 76px - 8px);
       overflow: auto;
     }
   }

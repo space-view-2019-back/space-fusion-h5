@@ -6,8 +6,21 @@
     <!-- TODO: 需要实现 Cesium 地球视图 -->
     <vc-viewer ref="vcViewer" v-bind="viewerOptions" @ready="ready">
       <!-- 单张图片 -->
-      <vc-layer-imagery :brightness="1" :contrast="1.0">
+      <!-- <vc-layer-imagery :brightness="1" :contrast="1.0">
         <vc-imagery-provider-singletile :url="earthUrl" />
+      </vc-layer-imagery> -->
+      <vc-layer-imagery :sort-order="20">
+        <vc-imagery-provider-tianditu
+          map-style="cva_c"
+          token="d5bfee021b7bd548a4c24cd3fe22031c"
+        />
+      </vc-layer-imagery>
+      <vc-layer-imagery :sort-order="10">
+        <vc-imagery-provider-tianditu
+          map-style="img_w"
+          token="d5bfee021b7bd548a4c24cd3fe22031c"
+          ref="provider"
+        />
       </vc-layer-imagery>
       <vc-datasource-czml
         :czml="czml"
@@ -51,7 +64,7 @@ import { useRoute } from 'vue-router'
 import { Button } from '@monorepo/ui'
 
 import baseStationIcon from '@/assets/images/bigScreen/base-station2.png'
-import earthUrl from '@/assets/images/bigScreen/earth_bg.png'
+// import earthUrl from '@/assets/images/bigScreen/earth_bg.png'
 import { useMonitorCenterStore } from '@/store/modules/monitorCenter'
 import {
   addBlinkingPoint,
@@ -142,6 +155,9 @@ const clickCzmlOut = (e: any) => {
   console.log(e)
 }
 const czmlLoading = ref(false)
+/** 当前选中的卫星 ID，用于每小时定时刷新 */
+const currentSatelliteIds = ref<string[]>([])
+
 const getCzmlData = async (satelliteIds: string[]) => {
   if (satelliteIds.length === 0) {
     czml.value = []
@@ -156,6 +172,15 @@ const getCzmlData = async (satelliteIds: string[]) => {
   czml.value = handleCzml(result.data.info!)
   czmlLoading.value = false
 }
+
+/** 卫星选择变更：更新缓存的 ID 并请求 CZML，同时供每小时定时器使用 */
+const onSatelliteSelectChange = (satelliteIds: string[]) => {
+  currentSatelliteIds.value = satelliteIds
+  getCzmlData(satelliteIds)
+}
+
+/** 每小时刷新 CZML 的定时器句柄 */
+let czmlRefreshTimer: ReturnType<typeof setInterval> | undefined
 
 const handleCzml = (czmlStr: string) => {
   try {
@@ -256,13 +281,21 @@ const addBaseStation = (
 }
 
 onMounted(() => {
-  eventbus.$on('satelliteSelectChange', getCzmlData)
+  eventbus.$on('satelliteSelectChange', onSatelliteSelectChange)
   eventbus.$on('stationSelectChange', addBaseStation)
+  // 每隔一小时请求一次 CZML 数据
+  czmlRefreshTimer = setInterval(
+    () => {
+      getCzmlData(currentSatelliteIds.value)
+    },
+    60 * 60 * 1000
+  )
 })
 
 onBeforeUnmount(() => {
   eventbus.$off('satelliteSelectChange')
   eventbus.$off('stationSelectChange')
+  if (czmlRefreshTimer) clearInterval(czmlRefreshTimer)
 })
 const ready = (cesiumInstance: any) => {
   const { Cesium: cesium, viewer: v } = cesiumInstance
@@ -410,7 +443,7 @@ watch(isShowKeyInformations, () => {
     align-items: center;
     justify-content: space-between;
     top: 100px;
-    right: 386px;
+    right: 426px;
     padding: 3px;
     background-color: rgba($color: #212837, $alpha: 0.8);
     border-radius: 16px;

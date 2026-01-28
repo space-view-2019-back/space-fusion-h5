@@ -148,7 +148,7 @@ const getPercentage = (transitDetails: TransitDetails) => {
 <style lang="scss" scoped>
 .transit-information {
   color: #fff;
-  width: calc(100% - 8 * 2px);
+  width: 100%;
   padding: 0 8px;
   margin-bottom: 16px;
   cursor: pointer;

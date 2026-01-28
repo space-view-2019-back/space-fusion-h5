@@ -38,6 +38,10 @@ const renderMarkdown = () => {
       hljs: {
         style: 'github',
       },
+      cdn:
+        window.location.origin + window.location.pathname
+          ? window.location.pathname.slice(0, -1)
+          : '',
     })
   }
 }

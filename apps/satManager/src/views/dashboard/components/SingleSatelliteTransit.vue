@@ -18,11 +18,9 @@
       :plan="currentPlan"
       :satelliteId="currentPlan?.satelliteId"
     />
-    <div
-      class="instruction-queue"
-      :class="{ 'instruction-queue-larger': getDutyPersons.length === 0 }"
-    >
-      <InstructionQueue :currentPlan="currentPlan" identify="single" />
+    <div class="instruction-queue">
+      <!-- <InstructionQueue :currentPlan="currentPlan" identify="single" /> -->
+      <SendTimeline class="w-full" />
     </div>
     <el-button link @click="emit('goMultipleTransitDetails')">
       <svg-icon icon-class="back" />
@@ -31,12 +29,11 @@
 </template>
 
 <script setup lang="ts">
+import SendTimeline from '@satManager/views/satelliteRemoteControl/instructionSend/components/SendTimeline.vue'
+
 import { computed, onBeforeUnmount, ref } from 'vue'
 
-import { useMonitorCenterStore } from '@/store/modules/monitorCenter'
-
 import DutyStaff from './DutyStaff.vue'
-import InstructionQueue from './InstructionQueue.vue'
 import RealTimeFrame from './RealTimeFrame.vue'
 import TransitInformation from './TransitInformation.vue'
 
@@ -76,8 +73,6 @@ const emit = defineEmits<{
   goMultipleTransitDetails: []
 }>()
 
-const monitorCenterStore = useMonitorCenterStore()
-
 const isExit = ref(false) // 是否退出组件
 
 const getDutyPersons = computed(() => {
@@ -90,7 +85,12 @@ onBeforeUnmount(() => {
 </script>
 
 <style lang="scss" scoped>
+:deep(.instruction-item) {
+  margin-left: -12px !important;
+}
 .right-container-single {
+  display: flex;
+  flex-direction: column;
   position: relative;
   margin-top: 20px;
   height: calc(100% - 43px - 20px);
@@ -112,11 +112,9 @@ onBeforeUnmount(() => {
   }
   .instruction-queue {
     margin-top: 8px;
-    height: calc(100% - 394px);
+    flex: 1;
   }
-  .instruction-queue-larger {
-    height: calc(100% - 394px + 116px);
-  }
+
   .el-button {
     position: absolute;
     bottom: 10px;

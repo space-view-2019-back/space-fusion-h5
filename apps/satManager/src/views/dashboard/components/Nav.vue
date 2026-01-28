@@ -241,6 +241,9 @@ const setKeyInformations = () => {
 // 打开过境信息dialog
 const openTransitDialog = () => {
   monitorCenterStore.setShowTransitInformation(!showTransitInformation.value)
+  if (!showTransitInformation.value) {
+    eventbus.$emit('onInstructionSendWSMessage')
+  }
 }
 
 // 切换卫星选择面板

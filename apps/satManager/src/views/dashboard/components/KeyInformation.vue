@@ -50,7 +50,7 @@ const curveQuery = (item: any) => {
     height: 100%;
     overflow: auto;
     .last-one {
-      margin-bottom: 48px;
+      margin-bottom: 8px;
       &::before {
         display: none !important;
       }
