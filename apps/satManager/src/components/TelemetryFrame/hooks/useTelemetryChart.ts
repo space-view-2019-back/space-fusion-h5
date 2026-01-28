@@ -3,7 +3,15 @@ import { useAppStore, useThemeStore } from '@common/store'
 import { useElementSize } from '@vueuse/core'
 import { debounce } from 'lodash-es'
 
-import { markRaw, nextTick, onBeforeUnmount, ref, type Ref, watch } from 'vue'
+import {
+  computed,
+  markRaw,
+  nextTick,
+  onBeforeUnmount,
+  ref,
+  type Ref,
+  watch,
+} from 'vue'
 
 import { urlDownload } from '@/utils/globalFunction'
 
@@ -162,6 +170,7 @@ export const useTelemetryChart = (
     }
 
     const maxHeight = height - height * 0.2 - height * 0.3 - height * 0.1
+    // const multiFrameMaskMap = getMultiFrameData(props.data.chartData.tags)
     let options = {
       animation: false, // 关闭动画以提升大数据渲染性能
       legend: {
@@ -261,35 +270,7 @@ export const useTelemetryChart = (
           ),
           markPoint: {
             symbolSize: 1,
-            data: props.data.chartData.tags
-              ?.map((i: any) => {
-                return i.types
-                  .map((v: any, index: number) => {
-                    if (
-                      !TagsTypeMap[v as unknown as keyof typeof TagsTypeMap]
-                    ) {
-                      return
-                    }
-                    return {
-                      coord: [i.idx, (3 - index) * 20 + 10],
-                      value:
-                        TagsTypeMap[v as unknown as keyof typeof TagsTypeMap]
-                          .label,
-                      itemStyle: { color: 'transparent' },
-                      label: {
-                        fontSize: 10,
-                        offset: [0, -20],
-                        padding: 2,
-                        color: theme.theme === 'dark' ? '#efefef' : '#333333',
-                        backgroundColor:
-                          TagsTypeMap[v as unknown as keyof typeof TagsTypeMap]
-                            .color,
-                      },
-                    }
-                  })
-                  .filter((i: any) => i)
-              })
-              .flat(),
+            data: getMarkPoint.value.concat(multiFrameMask.value),
           },
         },
         {
@@ -314,9 +295,6 @@ export const useTelemetryChart = (
         },
       ],
     }
-
-    const multiFrameData = getMultiFrameData(props.data.chartData.tags)
-    options.series.push(...multiFrameData)
 
     const dataZoom = [
       {
@@ -355,69 +333,57 @@ export const useTelemetryChart = (
     chart.value.setOption(options, true)
   }
 
-  const getMultiFrameData = (tags: { idx: number; types: number[] }[]) => {
-    // 获取包含0的节点
-    const zeroNodes = tags.filter((tag) => tag.types.includes(0))
-    if (!zeroNodes.length) {
-      return []
-    }
-
-    //  获取tags中 types中包含0数量最多的节点
-    const maxTypes = zeroNodes.reduce((max, tag) => {
-      return Math.max(max, tag.types.filter((v: number) => v === 0).length)
-    }, 0)
-
-    if (!maxTypes) {
-      return []
-    }
-
-    // 将types中不为0的去掉
-    const nodes = zeroNodes.map((tag) => {
-      return {
-        idx: tag.idx,
-        types: tag.types.filter((v: number) => v == 0),
-      }
-    })
-
-    // 创建一个多针数据长度数组
-
-    const nodeArr = []
-    for (let i = 0; i < maxTypes; i++) {
-      // 计算当前这一帧需要覆盖到的最大下标
-      const maxIdx = Math.max(...nodes.map((n) => n.idx))
-      const len = Math.max(
-        maxIdx + 1,
-        props.data.chartData?.rightList?.length || 0
-      )
-
-      // 默认全部填充为 0，避免稀疏数组产生空属性
-      const multiFrameData: number[] = Array.from({ length: len }, () => 0)
-
-      nodes.forEach((node) => {
-        multiFrameData[node.idx] = node.types[i] === 0 ? barWidth : 0
+  // 遥测帧标记点
+  const getMarkPoint = computed(() => {
+    return props.data.chartData.tags
+      ?.map((i: any) => {
+        return i.types
+          .map((v: any, index: number) => {
+            if (!TagsTypeMap[v as unknown as keyof typeof TagsTypeMap]) {
+              return
+            }
+            return {
+              coord: [i.idx, (3 - index) * 20 + 10],
+              value:
+                TagsTypeMap[v as unknown as keyof typeof TagsTypeMap].label,
+              itemStyle: { color: 'transparent' },
+              label: {
+                fontSize: 10,
+                offset: [0, -20],
+                padding: 2,
+                color: theme.theme === 'dark' ? '#efefef' : '#333333',
+                backgroundColor:
+                  TagsTypeMap[v as unknown as keyof typeof TagsTypeMap].color,
+              },
+            }
+          })
+          .filter((i: any) => i)
       })
+      .flat()
+  })
 
-      nodeArr.push({
-        name: `多帧${i + 1}`,
-        type: 'bar',
-        stack: 'total',
-        large: true,
-        progressive: 2000, // 每批渲染2000个数据点
-        progressiveThreshold: 5000, // 超过5000个点时启用渐进式渲染
-        itemStyle: {
-          borderRadius: borderRadius,
-          borderColor: 'transparent',
-          borderWidth: 1,
-          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-            { offset: 0, color: themeColors.value.normalFrameColor },
-            { offset: 1, color: themeColors.value.normalFrameColor },
-          ]),
-        },
-        data: multiFrameData,
+  // 多帧标记点
+  const multiFrameMask = computed(() => {
+    return props.data.chartData.tags
+      ?.map((i: any) => {
+        if (i.types.includes(0)) {
+          return {
+            coord: [i.idx, 0],
+            value: i.types.filter((v: number) => v === 0).length + 1,
+            itemStyle: { color: 'transparent' },
+            label: {
+              fontSize: 10,
+              offset: [0, -20],
+              padding: 2,
+              color: theme.theme === 'dark' ? '#efefef' : '#333333',
+            },
+          }
+        }
+        return null
       })
-    }
-    return nodeArr
-  }
+      .filter((i: any) => i)
+      .flat()
+  })
 
   // 处理 tags 数据的辅助函数（带缓存）
   const processTagsData = (tags: any[], currentDataRef: any) => {
@@ -514,8 +480,6 @@ export const useTelemetryChart = (
     // 更新多帧数据
     // 去除索引1后面的多帧数据
     options.series.splice(2, options.series.length - 1)
-    const multiFrameData = getMultiFrameData(chartData.tags)
-    options.series.push(...multiFrameData)
 
     // 计算新的缩放范围
     const newStart = getZoomStart(totalPoints)
