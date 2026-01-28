@@ -32,6 +32,17 @@
           </el-breadcrumb-item>
           <template #separator>/</template>
         </Breadcrumb>
+
+        <!-- 多选状态下空列表 -->
+        <div
+          v-if="app.satelliteMultiSelect && breadcrumb.length === 0"
+          class="empty-list"
+        >
+          <div class="empty-list-content">
+            <span class="empty-list-text">请选择卫星</span>
+          </div>
+        </div>
+
         <!-- 解锁状态 -->
         <div v-show="!isLocked" class="unlocked-container">
           <!-- 星座Popover -->

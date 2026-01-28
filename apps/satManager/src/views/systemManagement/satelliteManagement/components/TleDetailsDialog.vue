@@ -50,8 +50,21 @@
         <vxe-column field="name" title="名称" width="220" />
         <vxe-column field="insertTime" title="两行数获取时间" width="220" />
         <vxe-column field="tleTime" title="两行数星历时间" width="220" />
-        <vxe-column field="tleLine1" title="两行数第一行" min-width="300" />
-        <vxe-column field="tleLine2" title="两行数第二行" min-width="300" />
+        <vxe-column
+          field="tleLine1"
+          title="两行数第一行"
+          min-width="300"
+          cell-type="string"
+        >
+          <template #default="{ row }">
+            <span>{{ row.tleLine1.replace(/ /g, '&nbsp;') }}</span>
+          </template>
+        </vxe-column>
+        <vxe-column field="tleLine2" title="两行数第二行" min-width="300">
+          <template #default="{ row }">
+            <span>{{ row.tleLine2.replace(/ /g, '&nbsp;') }}</span>
+          </template>
+        </vxe-column>
       </vxe-table>
     </div>
     <template #footer>
@@ -190,7 +203,10 @@ const getTLE = async () => {
 
 // 导出TLE数据
 const exportTLE = () => {
-  satelliteTableRef.value?.exportData()
+  satelliteTableRef.value?.exportData({
+    type: 'csv',
+    original: true,
+  })
 }
 </script>
 

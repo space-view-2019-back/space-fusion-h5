@@ -67,21 +67,6 @@
               />
             </el-select>
           </el-form-item>
-          <el-form-item label="主任设计师" prop="applyInfoMap">
-            <el-select
-              v-model="form.applyInfoMap"
-              placeholder="请选择主任设计师"
-              filterable
-              multiple
-            >
-              <el-option
-                v-for="item in userList"
-                :key="item.value"
-                :label="item.label"
-                :value="item.value"
-              />
-            </el-select>
-          </el-form-item>
         </template>
         <!-- 批量添加 -->
         <template v-if="form.addType === 'batch'">
@@ -349,20 +334,9 @@ const confirmAddIns = async () => {
     if (form.addType === 'single') {
       loading.value = true
       try {
-        const applyInfoList = form.applyInfoMap.map((value) => {
-          const currentUser = userList.value.find(
-            (user) => user.value === value
-          )
-          return {
-            value,
-            user: currentUser?.label || '',
-          }
-        })
-
         const params = {
           ...form,
           satelliteId: satelliteId.value!,
-          applyInfoList,
         } as SaveInsDTO
 
         const response =
@@ -577,7 +551,6 @@ const resetForm = () => {
   form.content = ''
   form.fileList = []
   form.verifyId = ''
-  form.applyInfoMap = []
   nextTick(() => {
     formRef.value?.clearValidate()
   })
@@ -596,7 +569,6 @@ const closeDialog = () => {
  */
 const handleAddInstruction = (users: any) => {
   userList.value = users['1'] || []
-  form.applyInfoMap = (users['3'] || []).map((e: any) => e.value)
   form.groupId = activeGroupId.value
   visible.value = true
 }

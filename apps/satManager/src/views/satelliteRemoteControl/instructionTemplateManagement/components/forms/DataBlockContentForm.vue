@@ -403,6 +403,9 @@ watch(
   () => props.data,
   (val) => {
     if (val) {
+      // val.satelliteId = app.satellite?.id
+      // form.value = cloneDeep(val)
+
       form.value = JSON.parse(
         JSON.stringify({
           ...val,
