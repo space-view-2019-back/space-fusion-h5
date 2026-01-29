@@ -24,9 +24,6 @@
             </el-icon>
           </div>
         </template>
-        <template #isReceive="{ row }">
-          <div class="active-status" :class="{ close: !row.isReceive }"></div>
-        </template>
         <template #isConnect="{ row }">
           <div class="active-status" :class="{ close: !row.connect }"></div>
         </template>
@@ -44,7 +41,6 @@
       :plan="currentPlan"
       :satelliteId="currentPlan?.satelliteId"
       class="real-time-frame"
-      v-if="currentPlan"
     />
     <div class="alarm-instruction_queue">
       <div id="alarm-instruction_queue-alarm">
@@ -141,12 +137,12 @@ const gridOptions = ref<any>({
       width: 130,
       slots: { default: 'satellite' },
     },
-    {
-      field: 'isReceive',
-      title: '传输状态',
-      width: 78,
-      slots: { default: 'isReceive' },
-    },
+    // {
+    //   field: 'isReceive',
+    //   title: '传输状态',
+    //   width: 78,
+    //   slots: { default: 'isReceive' },
+    // },
     {
       field: 'isConnect',
       title: '连接状态',
@@ -270,7 +266,6 @@ onMounted(() => {
     }
     currentPlan.value = plan // 注意可能为null
     instructionSendStore.setCurrentPlan(plan)
-    eventbus.$emit('onInstructionSendWSMessage')
     startAutoGetUserMessage()
   })
   startAutoFocusOnBottom()

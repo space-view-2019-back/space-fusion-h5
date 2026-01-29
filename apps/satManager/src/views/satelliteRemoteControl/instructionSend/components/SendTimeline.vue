@@ -59,7 +59,9 @@
         @mouseenter="onMouseEnter"
         @mouseleave="onMouseLeave"
       >
-        <TimeLine>
+        <TimeLine
+          v-if="insTimeline && insTimeline.data && insTimeline.data.length > 0"
+        >
           <TimerLineItem
             v-for="item in insTimeline.data"
             :key="item.id"
@@ -356,7 +358,7 @@
 
         <div
           v-if="
-            insTimeline && insTimeline.data && insTimeline.data.length === 0
+            !insTimeline || !insTimeline.data || insTimeline.data.length === 0
           "
           class="flex h-full items-center justify-center"
         >
@@ -623,9 +625,8 @@ watch([() => currentPlan.value?.id], () => {
   onWSMessage({})
 })
 
-const onWSMessage = (_data: any) => {
-  let data = _data
-
+const onWSMessage = (data: any) => {
+  console.log(data, 'onWSMessagedata')
   if (!data) {
     queueStatus.value = enums.queueStatus.NOT_START.value
     queueStatusDesc.value = ''
@@ -765,8 +766,6 @@ const startAutoFocusOnCurrentIns = async () => {
     if (isExit.value) {
       break
     }
-
-    console.log(1)
 
     if (queueStatusDesc.value.includes('遥测接收-终止')) {
       break
