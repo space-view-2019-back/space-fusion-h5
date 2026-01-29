@@ -6,8 +6,10 @@ import { Ref } from 'vue'
 export const useChartPanelControl = (
   initChart: () => void,
   chart: Ref<echarts.ECharts | undefined>,
-  defaultShowChartPanel: boolean = false
+  defaultShowChartPanel: boolean = false,
+  _className?: string
 ) => {
+  const className = _className || 'chart-container'
   const showChartPanel = ref(defaultShowChartPanel)
 
   // 数据高度
@@ -21,7 +23,7 @@ export const useChartPanelControl = (
       return
     }
     // 获取图表容器的高度
-    const chartContainer = document.querySelector('.chart-container')
+    const chartContainer = document.querySelector(`.${className}`)
     const height = chartContainer?.clientHeight || 0
 
     if (!height) {

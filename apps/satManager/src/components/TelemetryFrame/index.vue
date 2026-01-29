@@ -108,7 +108,7 @@
           'h-0': !showChartPanel,
         }"
       >
-        <div id="chart" class="chart-container"></div>
+        <div id="chart" :class="chartClassName"></div>
         <div
           @click="downloadChart(data)"
           class="down-img absolute top-[9px] right-[10px] flex items-center justify-center"
@@ -143,6 +143,7 @@ import { useRoute } from 'vue-router'
 
 import { SvgIcon } from '@monorepo/svgIcon'
 import { Cascader, Progress, Tag } from '@monorepo/ui'
+import { getRandomId } from '@monorepo/utils'
 
 import { useChartPanelControl } from './hooks/useChartPanelControl'
 import { useTelemetryChart } from './hooks/useTelemetryChart'
@@ -214,6 +215,8 @@ const emit = defineEmits<{
   'station-selected': any
 }>()
 
+const chartClassName = `chart-container-${getRandomId()}`
+
 const themeStore = useThemeStore()
 const app = useAppStore()
 const telemetryFrameRef = ref<HTMLElement>()
@@ -246,7 +249,7 @@ const themeColors = computed(() => {
 
 // 遥测图表 Hooks
 const { updateChart, downloadChart, setDataHeight, initChart, chart } =
-  useTelemetryChart(props, themeColors, telemetryFrameRef)
+  useTelemetryChart(props, themeColors, telemetryFrameRef, chartClassName)
 
 // 遥测状态 Hooks
 const { percentageColors, getPercentage, timeDesc } = useTelemetryStatus(
@@ -258,7 +261,8 @@ const { percentageColors, getPercentage, timeDesc } = useTelemetryStatus(
 const { showChartPanel, toggleChartPanel } = useChartPanelControl(
   initChart,
   chart,
-  props.defaultShowChartPanel || false
+  props.defaultShowChartPanel || false,
+  chartClassName
 )
 
 // 遥测交互 Hooks
@@ -326,7 +330,8 @@ onMounted(() => {
     transition: height 0.3s ease;
     overflow: hidden;
 
-    .chart-container {
+    // 使用属性选择器匹配所有以 chart-container 开头的类名
+    [class^='chart-container'] {
       width: 100%;
       height: 100%;
       min-height: 0;
