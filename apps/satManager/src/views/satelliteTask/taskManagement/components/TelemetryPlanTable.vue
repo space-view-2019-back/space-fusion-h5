@@ -250,7 +250,6 @@ const { height } = useElementSize(tableContainer)
 
 watch(height, (newVal) => {
   if (!newVal) return
-  console.log('newVal', newVal)
   taskManageStore.setTableHeight(newVal)
 })
 

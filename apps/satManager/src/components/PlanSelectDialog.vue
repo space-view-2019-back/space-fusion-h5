@@ -4,13 +4,14 @@
     title="选择圈次"
     width="70%"
     append-to-body
+    class="plan-select-dialog"
   >
     <vxe-table
       :data="planList"
       :checkbox-config="{ highlight: true }"
       align="center"
       :row-config="{ isHover: true }"
-      :height="500"
+      :height="530"
       :scroll-y="{ enabled: true, gt: 0 }"
       :loading="loading"
       show-overflow
@@ -213,5 +214,3 @@ const handleSizeChange = (val: number) => {
   fetchPlanList()
 }
 </script>
-
-<style scoped lang="scss"></style>

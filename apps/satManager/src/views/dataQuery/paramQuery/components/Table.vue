@@ -37,7 +37,6 @@
         :loading="tableLoading"
         :row-config="{
           isHover: true,
-          height: 40,
         }"
         element-loading-text="参数查询中..."
       />
