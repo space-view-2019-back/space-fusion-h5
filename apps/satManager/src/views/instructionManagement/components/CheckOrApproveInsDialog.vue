@@ -126,7 +126,7 @@
             <div class="duty-user">
               <el-popover
                 placement="top-start"
-                v-for="item in getUser(row.applyInfoList)"
+                v-for="item in getUser(row.verifyList)"
                 :key="item.userId"
                 :width="200"
                 trigger="hover"
@@ -627,7 +627,7 @@ const setRowStripe = (tableList: any[]) => {
         treeList.push(afterInsInfo)
       }
     } else {
-      if (row.changeData) {
+      if (row.changeData && row.changeData.fileCode) {
         row.isHasBefore = true
         const afterInsInfo = { ...row.changeData }
         afterInsInfo.parentId = true
@@ -997,6 +997,9 @@ onUnmounted(() => {
 </script>
 
 <style scoped lang="scss">
+:deep(.vxe-table--body-inner-wrapper) {
+  min-height: 64px;
+}
 :deep(.check-instruction-outer) {
   margin-top: 8vh !important;
 
@@ -1058,32 +1061,6 @@ onUnmounted(() => {
     .font-color-green {
       color: #1da650;
     }
-
-    .el-tag {
-      padding: 0 12px;
-      color: #2a67eb;
-      background-color: #dbeafe;
-    }
-
-    .el-tag--success {
-      color: #16a34a;
-      background-color: #dcfce7;
-    }
-
-    .el-tag--danger {
-      color: #dc2626;
-      background-color: #fee2e2;
-    }
-
-    .el-tag--warning {
-      color: #e37318;
-      background-color: #fff1e9;
-    }
-
-    .el-tag--info {
-      color: #979797;
-      background-color: #d8d8d8;
-    }
   }
 }
 
@@ -1132,32 +1109,6 @@ onUnmounted(() => {
     &::-webkit-scrollbar {
       display: none !important;
     }
-  }
-
-  .el-tag {
-    padding: 0 12px;
-    color: #2a67eb;
-    background-color: #dbeafe;
-  }
-
-  .el-tag--success {
-    color: #16a34a;
-    background-color: #dcfce7;
-  }
-
-  .el-tag--danger {
-    color: #dc2626;
-    background-color: #fee2e2;
-  }
-
-  .el-tag--warning {
-    color: #e37318;
-    background-color: #fff1e9;
-  }
-
-  .el-tag--info {
-    color: #979797;
-    background-color: #d8d8d8;
   }
 }
 

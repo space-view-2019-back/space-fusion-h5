@@ -41,28 +41,26 @@
             v-model="form.verifyId"
             placeholder="请选择校对人"
             filterable
-            multiple
           >
             <el-option
               v-for="item in verifyOptions"
-              :key="item.id"
+              :key="item.value"
               :label="item.label"
-              :value="item.id"
+              :value="item.value"
             />
           </el-select>
         </el-form-item>
-        <el-form-item label="主任设计师" prop="applyInfoMap">
+        <el-form-item label="主任设计师" prop="applyInfoId">
           <el-select
-            v-model="form.applyInfoMap"
+            v-model="form.applyInfoId"
             placeholder="请选择主任设计师"
             filterable
-            multiple
           >
             <el-option
               v-for="item in applyOptions"
-              :key="item.id"
+              :key="item.value"
               :label="item.label"
-              :value="item.id"
+              :value="item.value"
             />
           </el-select>
         </el-form-item>
@@ -138,7 +136,7 @@ const form = reactive<Partial<Instruction>>({
   verifyId: '',
   isDisable: false,
   status: undefined,
-  applyInfoMap: [],
+  applyInfoId: '',
 })
 
 const verifyOptions = ref<ApplyUser[]>([])
@@ -167,9 +165,7 @@ const rules = reactive<FormRules>({
     { required: true, validator: checkInsContent, trigger: ['blur', 'change'] },
   ],
   verifyId: [{ required: true, message: '请选择校对人', trigger: 'change' }],
-  applyInfoMap: [
-    { required: true, message: '请选择审批人', trigger: 'change' },
-  ],
+  applyInfoId: [{ required: true, message: '请选择审批人', trigger: 'change' }],
 })
 
 /**
@@ -182,19 +178,9 @@ const confirmEditIns = async () => {
 
     loading.value = true
     try {
-      const applyInfoList = form.applyInfoMap.map((id: string) => {
-        const currentUser = applyOptions.value.find((user) => user.id === id)
-        return {
-          id,
-          user: currentUser?.label || '',
-        }
-      })
-
       const params = {
         ...form,
         satelliteId: satelliteId.value!,
-        applyInfoList,
-        verifyId: undefined,
       }
 
       const response = await instructionApi.instructionControllerSaveOrUpdate(
@@ -243,18 +229,18 @@ const removeIns = async (id?: string) => {
 const handleEditInstruction = (row: Instruction, users: any) => {
   Object.assign(form, {
     ...row,
-    verifyId: [],
-    applyInfoMap: [],
+    verifyId: '',
+    applyInfoId: '',
   })
 
   verifyOptions.value = users['1'] || []
   if (users['1'] && users['1'].length > 0) {
-    form.verifyId = users['1'].map((e: ApplyUser) => e.id)
+    form.verifyId = users['1'][0].value
   }
 
   applyOptions.value = users['3'] || []
   if (users['3'] && users['3'].length > 0) {
-    form.applyInfoMap = users['3'].map((e: ApplyUser) => e.id)
+    form.applyInfoId = users['3'][0].value
   }
 
   visible.value = true
