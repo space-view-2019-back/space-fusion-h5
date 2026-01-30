@@ -61,8 +61,10 @@ const TagsTypeMap = {
 export const useTelemetryChart = (
   props: any,
   themeColors: Ref<any>,
-  telemetryFrameRef: Ref<HTMLElement | undefined>
+  telemetryFrameRef: Ref<HTMLElement | undefined>,
+  _className?: string
 ) => {
+  const className = _className || 'chart-container'
   const chart = ref()
   const dataHeight = ref(0)
   const barWidth = 10 + 2
@@ -103,7 +105,7 @@ export const useTelemetryChart = (
     if (MAX_RETRIES > 30) {
       return
     }
-    const chartContainer = document.querySelector('.chart-container')
+    const chartContainer = document.querySelector(`.${className}`)
     const height = chartContainer?.clientHeight || 0
 
     if (!height) {
@@ -154,7 +156,7 @@ export const useTelemetryChart = (
       }, 100)
     }
 
-    const chartContainer = document.querySelector('.chart-container')
+    const chartContainer = document.querySelector(`.${className}`)
     if (!chartContainer) {
       return setTimeout(() => {
         initChart()
@@ -329,7 +331,6 @@ export const useTelemetryChart = (
       // @ts-ignore
       options.xAxis[0].max = targetPoints.value
     }
-
     chart.value.setOption(options, true)
   }
 

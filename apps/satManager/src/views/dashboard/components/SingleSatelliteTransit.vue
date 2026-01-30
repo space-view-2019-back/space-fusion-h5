@@ -107,12 +107,13 @@ onBeforeUnmount(() => {
   }
   .real-time-frame {
     width: 100%;
-    height: 400px;
+    height: 320px;
     margin-top: 16px;
   }
   .instruction-queue {
     margin-top: 8px;
     flex: 1;
+    overflow: hidden;
   }
 
   .el-button {

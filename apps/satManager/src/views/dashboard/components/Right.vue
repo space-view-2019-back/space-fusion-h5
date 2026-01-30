@@ -195,7 +195,6 @@ onBeforeUnmount(() => {
   isExit.value = true
   messageId.value = ''
   eventbus.$off('satelliteSelectChange')
-  eventbus.$off('onInstructionSendWSMessage')
 })
 
 /**
@@ -207,6 +206,17 @@ const goSingleTransitDetails = (item: any) => {
   reconnectSocket()
   isSingleTransitDetails.value = true
 }
+
+onMounted(() => {
+  eventbus.$on('reconnectSocket', () => {
+    instructionSendStore.setCurrentPlan(currentPlan.value)
+    reconnectSocket()
+  })
+})
+
+onBeforeUnmount(() => {
+  eventbus.$off('reconnectSocket')
+})
 
 const goMultipleTransitDetails = () => {
   currentPlan.value = null
