@@ -285,46 +285,42 @@ const satellite = computed(() => app.satellite)
 /**
  * 根据卫星ID获取指令组
  */
+let timerInstructionGroup: any = null
 const getInstructionGroup = async (jumpToFirst = true) => {
   isLoading.value = true
-  try {
-    const res =
-      await instructionControllerApiInstruction.instructionControllerQueryInstructionGroupBySatelliteId(
-        {
-          satelliteId: props.satelliteId,
-        }
-      )
+  clearTimeout(timerInstructionGroup)
+  timerInstructionGroup = setTimeout(async () => {
+    try {
+      const res =
+        await instructionControllerApiInstruction.instructionControllerQueryInstructionGroupBySatelliteId(
+          {
+            satelliteId: props.satelliteId,
+          }
+        )
 
-    console.log(res, 'res')
+      console.log(res, 'res')
 
-    const result = res.data
-    if (!result.status) {
-      ElMessage.error(`获取指令信息失败,原因${result.msg}`)
-      return
+      const result = res.data
+      if (!result.status) {
+        ElMessage.error(`获取指令信息失败,原因${result.msg}`)
+        return
+      }
+      insTypeInsListMap.value = result.info || {}
+
+      // @ts-ignore
+      insTypeInsListMap.value = result.info
+      insTypes.value = Object.keys(insTypeInsListMap.value)
+
+      if (jumpToFirst && insTypes.value.length > 0) {
+        currentInsType.value = insTypes.value[0]
+      }
+      onCurrentInsTypeChange()
+      isLoading.value = false
+    } catch (error) {
+      console.error('获取指令组失败:', error)
+      isLoading.value = false
     }
-    insTypeInsListMap.value = result.info || {}
-
-    // TODO: 需要实现获取指令组的 API
-    // const res = await InstructionModel.queryInstructionGroupBySatelliteId(
-    //   props.satelliteId
-    // )
-    // const result = res.data
-    // if (!result.status) {
-    //   ElMessage.error(`获取指令信息失败,原因${result.msg}`)
-    //   return
-    // }
-    insTypeInsListMap.value = result.info
-    insTypes.value = Object.keys(insTypeInsListMap.value)
-
-    if (jumpToFirst && insTypes.value.length > 0) {
-      currentInsType.value = insTypes.value[0]
-    }
-    onCurrentInsTypeChange()
-    isLoading.value = false
-  } catch (error) {
-    console.error('获取指令组失败:', error)
-    isLoading.value = false
-  }
+  }, 300)
 }
 
 /**
@@ -571,6 +567,7 @@ defineExpose({
   resultFeedback,
   getCurrentEvent,
   cancelCurrentRow,
+  getInstructionGroup,
 })
 </script>
 

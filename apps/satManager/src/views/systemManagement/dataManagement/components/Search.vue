@@ -27,7 +27,7 @@
           v-model="query.timeRange"
           type="datetimerange"
           align="center"
-          :shortcuts="shortcuts"
+          :shortcuts="frontAndBackShortcuts"
           range-separator="至"
           start-placeholder="开始时间"
           end-placeholder="结束时间"
@@ -62,7 +62,7 @@
 </template>
 
 <script setup lang="ts">
-import dayjs from 'dayjs'
+import { frontAndBackShortcuts } from '@satManager/utils/dateUtils'
 
 import { reactive, ref, watch } from 'vue'
 
@@ -90,25 +90,6 @@ watch(query, () => {
 const handleSearch = () => {
   emit('search', { ...query })
 }
-
-const shortcuts = ref([
-  {
-    text: '最近7天',
-    value: [dayjs().subtract(7, 'day').toISOString(), dayjs().toISOString()],
-  },
-  {
-    text: '最近1个月',
-    value: [dayjs().subtract(1, 'month').toISOString(), dayjs().toISOString()],
-  },
-  {
-    text: '最近3个月',
-    value: [dayjs().subtract(3, 'month').toISOString(), dayjs().toISOString()],
-  },
-  {
-    text: '最近半年',
-    value: [dayjs().subtract(6, 'month').toISOString(), dayjs().toISOString()],
-  },
-])
 </script>
 
 <style scoped lang="scss">

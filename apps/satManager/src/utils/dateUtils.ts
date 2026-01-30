@@ -1,3 +1,5 @@
+import dayjs from 'dayjs'
+
 import objectUtil from '@/utils/objectUtil'
 
 /**
@@ -132,71 +134,37 @@ export const getStartOfDay = (dateStr: string | Date) => {
   return new Date(new Date(new Date(dateStr).toLocaleDateString()).getTime())
 }
 
-/**
- * Element UI 时间选择器快捷选项（日期范围）
- */
-export const datePickerShortcuts = [
+export const frontAndBackShortcuts = [
   {
-    text: '近3小时',
-    value: () => {
-      const end = new Date()
-      const start = new Date()
-      start.setTime(start.getTime() - 3600 * 1000 * 3)
-      return [start, end]
-    },
+    text: '前7天',
+    value: [dayjs().subtract(7, 'day').toISOString(), dayjs().toISOString()],
   },
   {
-    text: '近6小时',
-    value: () => {
-      const end = new Date()
-      const start = new Date()
-      start.setTime(start.getTime() - 3600 * 1000 * 6)
-      return [start, end]
-    },
+    text: '前1个月',
+    value: [dayjs().subtract(1, 'month').toISOString(), dayjs().toISOString()],
   },
   {
-    text: '近12小时',
-    value: () => {
-      const end = new Date()
-      const start = new Date()
-      start.setTime(start.getTime() - 3600 * 1000 * 12)
-      return [start, end]
-    },
+    text: '前3个月',
+    value: [dayjs().subtract(3, 'month').toISOString(), dayjs().toISOString()],
   },
   {
-    text: '1天前',
-    value: () => {
-      const end = new Date()
-      const start = new Date()
-      start.setTime(start.getTime() - 3600 * 1000 * 24)
-      return [start, end]
-    },
+    text: '前半年',
+    value: [dayjs().subtract(6, 'month').toISOString(), dayjs().toISOString()],
   },
   {
-    text: '2天前',
-    value: () => {
-      const end = new Date()
-      const start = new Date()
-      start.setTime(start.getTime() - 3600 * 1000 * 24 * 2)
-      return [start, end]
-    },
+    text: '后7天',
+    value: [dayjs().toISOString(), dayjs().add(7, 'day').toISOString()],
   },
   {
-    text: '一周前',
-    value: () => {
-      const end = new Date()
-      const start = new Date()
-      start.setTime(start.getTime() - 3600 * 1000 * 24 * 7)
-      return [start, end]
-    },
+    text: '后1个月',
+    value: [dayjs().toISOString(), dayjs().add(1, 'month').toISOString()],
   },
   {
-    text: '一个月前',
-    value: () => {
-      const end = new Date()
-      const start = new Date()
-      start.setTime(start.getTime() - 3600 * 1000 * 24 * 30)
-      return [start, end]
-    },
+    text: '后3个月',
+    value: [dayjs().toISOString(), dayjs().add(3, 'month').toISOString()],
+  },
+  {
+    text: '后半年',
+    value: [dayjs().toISOString(), dayjs().add(6, 'month').toISOString()],
   },
 ]

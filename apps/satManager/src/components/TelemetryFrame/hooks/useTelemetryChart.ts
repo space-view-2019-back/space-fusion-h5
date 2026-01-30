@@ -370,7 +370,7 @@ export const useTelemetryChart = (
         if (i.types.includes(0)) {
           return {
             coord: [i.idx, 0],
-            value: i.types.filter((v: number) => v === 0).length + 1,
+            value: i.types.filter((v: number) => v === 0).length,
             itemStyle: { color: 'transparent' },
             label: {
               fontSize: 10,
