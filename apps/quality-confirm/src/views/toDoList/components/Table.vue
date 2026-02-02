@@ -30,7 +30,11 @@
 
       <vxe-column field="status" title="状态" min-width="160" resizable>
         <template #default="{ row }">
-          <Button :type="statusMap[row.status].type" size="small">
+          <Button
+            :type="statusMap[row.status].type"
+            size="small"
+            class="cursor-auto!"
+          >
             {{ statusMap[row.status].label }}
           </Button>
         </template>
@@ -75,6 +79,8 @@ import { VxeTableInstance } from 'vxe-table'
 
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
+import { useRoute } from 'vue-router'
+
 import { Button } from '@monorepo/ui'
 
 import FillInFormDialog from './FillInFormDialog.vue'
@@ -94,6 +100,14 @@ const getList = async () => {
   })
   if (res.status) {
     tableData.value = res.info.records
+    if (todoId.value) {
+      const todo = tableData.value.find(
+        (item: any) => item.executionNodeId === todoId.value
+      )
+      if (todo) {
+        fillInForm(todo)
+      }
+    }
   }
   loading.value = false
 }
@@ -116,6 +130,14 @@ const fillInForm = async (row: ToDoListRecord) => {
     btnLoading.value = ''
   }
 }
+
+const todoId = ref('')
+onMounted(() => {
+  const route = useRoute()
+  if (route.params?.todoId) {
+    todoId.value = route.params.todoId as string
+  }
+})
 
 const statusMap: Record<string, { label: string; type: string }> = {
   0: {

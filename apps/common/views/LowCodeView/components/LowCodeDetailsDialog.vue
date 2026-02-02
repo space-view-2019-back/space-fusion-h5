@@ -503,11 +503,13 @@ const initSubDataList = (formConfig: any) => {
   }, 300)
 }
 
+const systemFieldMap = ref<{ [key: string]: any }>({})
 const getFormConfig = (data: any) => {
   if (data) {
     if (data.mainData) {
       systemFields.forEach((field) => {
         if (data.mainData) {
+          systemFieldMap.value[field] = data.mainData[field]
           delete data.mainData[field]
         }
       })
@@ -1039,8 +1041,8 @@ const openApprovalDrawer = async () => {
 }
 
 const isRollBackToPending = computed(() => {
-  if (detailsData.value.mainData?.data_source) {
-    if (detailsData.value.mainData?.data_source == DATA_SOURCE) {
+  if (systemFieldMap.value.data_source) {
+    if (systemFieldMap.value.data_source == DATA_SOURCE) {
       return true
     }
   }
