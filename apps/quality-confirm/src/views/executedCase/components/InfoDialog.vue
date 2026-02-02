@@ -11,14 +11,21 @@
           <MainProcess
             :processPlanDefinition="processPlanDefinition"
             showType="info"
+            @open-low-code-details-dialog="handleOpenLowCodeDetailsDialog"
           />
         </div>
       </div>
     </Dialog>
+    <LowCodeDetailsDialog
+      v-model:visible="lowCodeDetailsDialogVisible"
+      showType="details"
+      ref="lowCodeDetailsDialogRef"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
+import LowCodeDetailsDialog from '@common/views/LowCodeView/components/LowCodeDetailsDialog.vue'
 import { Search } from '@element-plus/icons-vue'
 import { executeProcessPlanVersionApi } from '@quality/api/process'
 import { ProcessDefinitionRecord } from '@quality/api/process/types'
@@ -26,15 +33,7 @@ import eventbus from '@quality/utils/eventbus'
 import MainProcess from '@quality/views/ProcessPlanning/MainProcess/index.vue'
 import { useElementSize } from '@vueuse/core'
 
-import {
-  computed,
-  defineEmits,
-  onBeforeUnmount,
-  onMounted,
-  ref,
-  watch,
-  nextTick,
-} from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import { ElMessage, FormInstance } from 'element-plus'
 
@@ -43,6 +42,8 @@ import { Button, CustomFormItem, Dialog, Form } from '@monorepo/ui'
 const container = ref<HTMLDivElement>()
 const { height } = useElementSize(container)
 
+const lowCodeDetailsDialogVisible = ref(false)
+const lowCodeDetailsDialogRef = ref<InstanceType<typeof LowCodeDetailsDialog>>()
 const props = withDefaults(
   defineProps<{
     visible: boolean
@@ -69,6 +70,13 @@ watch(_visible, (newVal) => {
 watch([() => props.visible], () => {
   _visible.value = props.visible
 })
+
+const handleOpenLowCodeDetailsDialog = (data: any) => {
+  lowCodeDetailsDialogRef.value?.getApproval({
+    ...data,
+    processId: data.waveProcessId,
+  })
+}
 </script>
 
 <style scoped lang="scss"></style>

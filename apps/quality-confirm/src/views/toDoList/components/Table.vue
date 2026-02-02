@@ -27,6 +27,15 @@
         min-width="160"
         resizable
       />
+
+      <vxe-column field="status" title="状态" min-width="160" resizable>
+        <template #default="{ row }">
+          <Button :type="statusMap[row.status].type" size="small">
+            {{ statusMap[row.status].label }}
+          </Button>
+        </template>
+      </vxe-column>
+
       <vxe-column field="action" title="操作" width="200">
         <template #default="{ row }">
           <div class="flex items-center justify-center">
@@ -80,7 +89,9 @@ const { height } = useElementSize(tableRef)
 
 const getList = async () => {
   loading.value = true
-  const res = await getToDoListApi()
+  const res = await getToDoListApi({
+    status: status.value === '-1' ? null : status.value,
+  })
   if (res.status) {
     tableData.value = res.info.records
   }
@@ -104,6 +115,25 @@ const fillInForm = async (row: ToDoListRecord) => {
     fillInFormDialogVisible.value = true
     btnLoading.value = ''
   }
+}
+
+const statusMap: Record<string, { label: string; type: string }> = {
+  0: {
+    label: '发布失败',
+    type: 'danger',
+  },
+  1: {
+    label: '待填写',
+    type: 'primary',
+  },
+  2: {
+    label: '已填写',
+    type: 'success',
+  },
+  3: {
+    label: '已回退',
+    type: 'warning',
+  },
 }
 
 const Table = ref<VxeTableInstance>()
@@ -132,12 +162,19 @@ const tableDataList = computed(() => {
   })
 })
 
+const status = ref('-1')
+
 onMounted(() => {
   getList()
-
   eventbus.$on('searchToDoList', ({ searchContent }: any) => {
     search.value = searchContent
   })
+
+  eventbus.$on('getToDoList', (data: any) => {
+    status.value = data.status
+    getList()
+  })
+
   eventbus.$on('submitEmbedFormSuccess', () => {
     getList()
   })
@@ -145,6 +182,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   eventbus.$off('searchToDoList')
+  eventbus.$off('getToDoList')
 })
 </script>
 

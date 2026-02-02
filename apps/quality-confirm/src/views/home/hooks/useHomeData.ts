@@ -1,19 +1,18 @@
 import { useThemeStore } from '@common/store'
 import {
+  getModelImplementationStatisticsApi,
   getModelStatisticsApi,
   getOnlineModelStatisticsApi,
   getPendingInspectionStatisticsApi,
-  getModelImplementationStatisticsApi,
-  OnlineModelStatisticsResponse,
   ModelImplementationStatisticsResponse,
   ModelStatisticsResponse,
+  OnlineModelStatisticsResponse,
   PendingInspectionStatisticsResponse,
-
 } from '@quality/api/wave/dashboard'
 import { getAllModelListApi } from '@quality/api/wave/mode'
 import Bus from '@quality/utils/eventbus'
 
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref } from 'vue'
 
 export function useHomeData() {
   const themeStore = useThemeStore()
@@ -148,6 +147,10 @@ export function useHomeData() {
     getModelStatistics(row.id)
     getPendingInspectionStatistics(row.id)
     getModelImplementationStatistics(row.id)
+  })
+
+  onBeforeUnmount(() => {
+    Bus.$off('node-click')
   })
 
   // 获取型号情况统计

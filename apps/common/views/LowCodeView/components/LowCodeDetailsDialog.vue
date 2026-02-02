@@ -123,6 +123,7 @@
                       :currentNode="currentNode"
                       :mergeCells="defaultTableMergeCellsMap"
                       showType="edit"
+                      :isDetails="showType === 'details'"
                       :subDataList="subDataList"
                       :isEndProcess="isEndProcess"
                       @change-table-data="handleChangeTableData"
@@ -170,6 +171,7 @@
               <div class="decision-options">
                 <div class="radio-group">
                   <label
+                    v-if="agreeNodes.includes(LowCodeAgreeStatus.APPROVE)"
                     class="radio-option agree"
                     :class="{
                       active: agreeType === LowCodeAgreeStatus.APPROVE,
@@ -185,6 +187,7 @@
                   </label>
 
                   <label
+                    v-if="agreeNodes.includes(LowCodeAgreeStatus.ROLLBACK)"
                     class="radio-option warning"
                     :class="{
                       active: agreeType === LowCodeAgreeStatus.ROLLBACK,
@@ -200,6 +203,7 @@
                   </label>
 
                   <label
+                    v-if="agreeNodes.includes(LowCodeAgreeStatus.TRANSFER)"
                     class="radio-option success"
                     :class="{
                       active: agreeType === LowCodeAgreeStatus.TRANSFER,
@@ -215,6 +219,7 @@
                   </label>
 
                   <label
+                    v-if="agreeNodes.includes(LowCodeAgreeStatus.REJECT)"
                     class="radio-option error"
                     :class="{ active: agreeType === LowCodeAgreeStatus.REJECT }"
                     @click="agreeType = LowCodeAgreeStatus.REJECT"
@@ -224,6 +229,27 @@
                         <div class="radio-dot"></div>
                       </div>
                       <div class="radio-title">拒绝</div>
+                    </div>
+                  </label>
+
+                  <label
+                    v-if="
+                      agreeNodes.includes(
+                        LowCodeAgreeStatus.ROLLBACK_TO_PENDING
+                      )
+                    "
+                    class="radio-option warning"
+                    :class="{
+                      active:
+                        agreeType === LowCodeAgreeStatus.ROLLBACK_TO_PENDING,
+                    }"
+                    @click="agreeType = LowCodeAgreeStatus.ROLLBACK_TO_PENDING"
+                  >
+                    <div class="radio-content warning">
+                      <div class="radio-custom">
+                        <div class="radio-dot"></div>
+                      </div>
+                      <div class="radio-title">回退至待办</div>
                     </div>
                   </label>
                 </div>
@@ -280,7 +306,10 @@
                 </Form>
               </div>
 
-              <div class="comment-section">
+              <div
+                class="comment-section"
+                v-if="agreeType != LowCodeAgreeStatus.ROLLBACK_TO_PENDING"
+              >
                 <div class="comment-label">
                   <span>审批意见</span>
                   <span class="comment-optional">(选填)</span>
@@ -316,10 +345,12 @@
       </div>
 
       <template #footer>
-        <div class="approval-footer-wrapper">
+        <div class="approval-footer-wrapper" v-if="!drawerVisible">
           <div>
             <Button
-              v-if="!appStore.isMobile"
+              v-if="
+                !appStore.isMobile && showType !== 'details' && !drawerVisible
+              "
               @click="handleDelete"
               type="danger"
               size="small"
@@ -327,10 +358,7 @@
               删除
             </Button>
           </div>
-          <div
-            class="approval-actions"
-            v-if="detailsData.nodeId && !drawerVisible"
-          >
+          <div class="approval-actions" v-if="detailsData.nodeId">
             <Button
               @click="visible = false"
               class="close-btn"
@@ -339,7 +367,12 @@
             >
               关闭
             </Button>
-            <Button @click="openApprovalDrawer" type="primary" size="small">
+            <Button
+              @click="openApprovalDrawer"
+              type="primary"
+              size="small"
+              v-if="showType !== 'details'"
+            >
               审批
             </Button>
           </div>
@@ -353,7 +386,7 @@
 import { useElementSize } from '@vueuse/core'
 import { cloneDeep } from 'lodash-es'
 
-import { computed, defineExpose, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 
 import { ElMessage, FormInstance } from 'element-plus'
 import { ElMessageBox } from 'element-plus'
@@ -369,6 +402,7 @@ import {
 
 import { ProcessStatus } from '../../../../oa/src/views/H5/enum/index'
 import lowCodeAPI from '../../../api/low-code'
+import { backToWaitingApi } from '../../../api/low-code'
 import dictionaryAPI from '../../../api/low-code/dictionary'
 import { deptListApi } from '../../../api/sat-basic/dept'
 import { uploadFileApi } from '../../../api/sat-basic/file'
@@ -378,12 +412,14 @@ import eventbus from '../../../utils/eventbus'
 import { FormOperationPermissionEnum } from '../../lowCodeProcess/config'
 import { LowCodeAgreeStatus, LowCodeProcessType } from '../config'
 import { LogicOperatorEnum } from '../config'
+import { DATA_SOURCE, systemFields } from '../config'
 import { processToData } from '../hooks'
 import SubTable from './SubTable.vue'
 
 const props = withDefaults(
   defineProps<{
-    showType?: '' | 'h5'
+    // details 预览模式
+    showType?: '' | 'h5' | 'details'
   }>(),
   {
     showType: '',
@@ -470,6 +506,11 @@ const initSubDataList = (formConfig: any) => {
 const getFormConfig = (data: any) => {
   if (data) {
     if (data.mainData) {
+      systemFields.forEach((field) => {
+        if (data.mainData) {
+          delete data.mainData[field]
+        }
+      })
       formData.value = data.mainData
     }
 
@@ -997,6 +1038,43 @@ const openApprovalDrawer = async () => {
   approvalRemark.value = ''
 }
 
+const isRollBackToPending = computed(() => {
+  if (detailsData.value.mainData?.data_source) {
+    if (detailsData.value.mainData?.data_source == DATA_SOURCE) {
+      return true
+    }
+  }
+  return false
+})
+
+const agreeNodes = computed(() => {
+  if (isRollBackToPending.value) {
+    return [
+      // 回退至待办
+      LowCodeAgreeStatus.ROLLBACK_TO_PENDING,
+      // 转交
+      LowCodeAgreeStatus.TRANSFER,
+      // 同意
+      LowCodeAgreeStatus.APPROVE,
+      // 拒绝
+      LowCodeAgreeStatus.REJECT,
+    ]
+  }
+
+  return [
+    // 同意
+    LowCodeAgreeStatus.APPROVE,
+    // 转交
+    LowCodeAgreeStatus.TRANSFER,
+    // 同意
+    LowCodeAgreeStatus.APPROVE,
+    // 拒绝
+    LowCodeAgreeStatus.REJECT,
+    // 回退
+    LowCodeAgreeStatus.ROLLBACK,
+  ]
+})
+
 const transferRef = ref<FormInstance>()
 const transferUser = async () => {
   const res = await lowCodeAPI.transferNode({
@@ -1211,7 +1289,24 @@ const updateFormData = async (obj: any, processNodeConfig: any) => {
   }
 }
 
+// 回退到待办
+const backToWaiting = async () => {
+  const res = await backToWaitingApi({
+    formId: lowCodeStore.formDetail?.id || '',
+    mainDataId: formData.value.id || '',
+  })
+  if (res.status) {
+    ElMessage.success('回退成功')
+  }
+  drawerVisible.value = false
+}
+
 const handleSubmitApproval = async () => {
+  if (agreeType.value == LowCodeAgreeStatus.ROLLBACK_TO_PENDING) {
+    backToWaiting()
+    return
+  }
+
   if (!agreeType.value) {
     // 提示用户选择审批类型
     console.log('请选择审批类型')
@@ -1565,6 +1660,10 @@ const getBase = (item: any) => {
 }
 
 const FormItemIsDisable = (row: any) => {
+  if (props.showType == 'details') {
+    return true
+  }
+
   if (!detailsData.value.nodeId) {
     return true
   }
@@ -1994,7 +2093,7 @@ defineExpose({
 
         &.error {
           &:hover {
-            border-color: var(--color-error) !important;
+            border-color: var(--error-color) !important;
             box-shadow: 0 4px 12px rgba(255, 0, 0, 0.1) !important;
           }
         }
@@ -2008,7 +2107,7 @@ defineExpose({
 
         &.success {
           &:hover {
-            border-color: var(--color-success) !important;
+            border-color: var(--success-color) !important;
             box-shadow: 0 4px 12px rgba(7, 138, 90, 0.1) !important;
           }
         }
@@ -2023,11 +2122,11 @@ defineExpose({
           }
 
           &.error {
-            border-color: var(--color-error) !important;
+            border-color: var(--error-color) !important;
             box-shadow: 0 4px 12px rgba(255, 0, 0, 0.1) !important;
             .radio-dot {
               transform: translate(-50%, -50%) scale(1);
-              background-color: var(--color-error);
+              background-color: var(--error-color);
             }
           }
 
@@ -2041,11 +2140,11 @@ defineExpose({
           }
 
           &.success {
-            border-color: var(--color-success) !important;
+            border-color: var(--success-color) !important;
             box-shadow: 0 4px 12px rgba(7, 138, 90, 0.1) !important;
             .radio-dot {
               transform: translate(-50%, -50%) scale(1);
-              background-color: var(--color-success);
+              background-color: var(--success-color);
             }
           }
           &.agree {
@@ -2112,14 +2211,14 @@ defineExpose({
           transition: all 0.3s ease;
 
           &.agree-icon {
-            background: var(--color-success);
+            background: var(--success-color);
             mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z'/%3E%3C/svg%3E")
               no-repeat center;
             mask-size: contain;
           }
 
           &.reject-icon {
-            background: var(--color-error);
+            background: var(--error-color);
             mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41z'/%3E%3C/svg%3E")
               no-repeat center;
             mask-size: contain;

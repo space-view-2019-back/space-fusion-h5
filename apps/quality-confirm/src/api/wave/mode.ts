@@ -60,3 +60,10 @@ export const checkModelCodeUniqueApi = (
     excludeId,
   })
 }
+
+// 获取型号绑定的分系统及设备列表
+export const getModelSubsystemAndDeviceListApi = (modelId: number | string) => {
+  return axios.postJson(`${baseUrl}/wave/model/subsystem/list`, {
+    modelId,
+  })
+}

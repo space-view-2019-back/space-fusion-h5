@@ -195,6 +195,7 @@
       @delete="handleNodeDelete"
       @add-form="handleOpenSelectForm"
       @remove-form="handleRemoveForm"
+      @open-low-code-details-dialog="handleOpenLowCodeDetailsDialog"
     />
 
     <!-- 选择表单弹窗 -->
@@ -294,6 +295,10 @@ watch(
     immediate: true,
   }
 )
+
+const emit = defineEmits<{
+  (e: 'open-low-code-details-dialog', data: any): void
+}>()
 
 // 节点列表
 const nodes = ref<Node[]>([])
@@ -995,7 +1000,15 @@ const handleRemoveForm = (targetFormId: string) => {
     ) || []
 }
 
+const handleOpenLowCodeDetailsDialog = (data: any) => {
+  emit('open-low-code-details-dialog', data)
+}
+
 const getTemplateConfig = async () => {
+  if (props.showType == 'info') {
+    return
+  }
+
   const { status, info } = await getTemplateConfigApi({
     templateType: '6',
     systemId: appStore.systemId,

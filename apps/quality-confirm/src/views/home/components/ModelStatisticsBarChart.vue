@@ -52,7 +52,12 @@ const chartRef = ref<HTMLElement>()
 let chart: echarts.ECharts | null = null
 
 const initChart = () => {
-  if (!chartRef.value || !props.data || !Array.isArray(props.data)) return
+  if (!chartRef.value || !props.data || !Array.isArray(props.data)) {
+    // 清空图表数据
+    chart?.dispose()
+    chart = null
+    return
+  }
 
   // Dispose existing instance if any
   if (chart) {
@@ -74,6 +79,17 @@ const initChart = () => {
       axisPointer: {
         type: 'shadow',
       },
+      formatter: (params: any) => {
+        if (!params || params.length === 0) return ''
+        const dataIndex = params[0].dataIndex
+        const item = props.data[dataIndex]
+        const fullName = `${item.processPlanName}_${item.executionTitle}`
+        let result = `<div style="font-weight:bold;margin-bottom:5px;">${fullName}</div>`
+        params.forEach((param: any) => {
+          result += `${param.marker} ${param.seriesName}: ${param.value}<br/>`
+        })
+        return result
+      },
     },
     legend: {
       data: ['策划中', '采集中', '已完成'],
@@ -89,7 +105,7 @@ const initChart = () => {
     grid: {
       left: '3%',
       right: '4%',
-      bottom: '3%',
+      bottom: '10%',
       containLabel: true,
     },
     xAxis: {
@@ -111,7 +127,10 @@ const initChart = () => {
       axisLabel: {
         interval: 0,
         color: colors.textColor,
-        rotate: 0,
+        rotate: 30,
+        width: 60,
+        overflow: 'truncate',
+        ellipsis: '...',
       },
     },
     yAxis: {
@@ -128,6 +147,15 @@ const initChart = () => {
     },
     series: [
       {
+        name: '已完成',
+        type: 'bar',
+        stack: 'total',
+        barMaxWidth: 30,
+        barMinWidth: 20,
+        itemStyle: { color: colors.barCompleted },
+        data: props.data.map((item: any) => item.completedFormCount),
+      },
+      {
         name: '采集中',
         type: 'bar',
         stack: 'total',
@@ -136,14 +164,20 @@ const initChart = () => {
         itemStyle: { color: colors.barCollecting },
         data: props.data.map((item: any) => item.collectingFormCount),
       },
+    ],
+
+    dataZoom: [
       {
-        name: '已完成',
-        type: 'bar',
-        stack: 'total',
-        barMaxWidth: 30,
-        barMinWidth: 20,
-        itemStyle: { color: colors.barCompleted },
-        data: props.data.map((item: any) => item.completedFormCount),
+        show: true,
+        start: 0,
+        end: 100,
+        height: 20,
+      },
+      {
+        type: 'inside',
+        start: 0,
+        end: 100,
+        height: 20,
       },
     ],
   }
@@ -158,7 +192,6 @@ const resizeChart = () => {
 watch(
   [() => props.data, () => themeStore.theme, () => app.containerSize.width],
   () => {
-    console.log('props.data', props.data)
     initChart()
   },
   { deep: true }

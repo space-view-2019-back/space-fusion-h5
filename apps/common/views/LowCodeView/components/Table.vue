@@ -10,6 +10,17 @@
       :loading="tableLoading"
       @cell-click="handleCellClick"
     >
+      <!-- 数据来源 -->
+      <template #data_source="{ row }">
+        <Button
+          :type="DATA_SOURCE_MAP[row.data_source]?.type"
+          size="small"
+          link
+        >
+          {{ DATA_SOURCE_MAP[row.data_source]?.label }}
+        </Button>
+      </template>
+
       <!-- 图片列自定义插槽 -->
       <template #image="{ row, column }">
         <div v-if="row[column.field]" class="image-cell">
@@ -82,6 +93,7 @@ import { computed, nextTick, onBeforeUnmount, ref } from 'vue'
 import { Button, Tag } from '../../../../../packages/ui'
 import { useLowCode } from '../../../store/modules/lowCode'
 import eventbus from '../../../utils/eventbus'
+import { DATA_SOURCE_MAP } from '../config'
 import { useTable } from '../hooks'
 import { useTableExport } from '../hooks/useTableExport'
 import { getProcessStatusTag } from '../utils/formatCellValue'
