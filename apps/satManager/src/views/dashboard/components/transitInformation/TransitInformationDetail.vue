@@ -12,14 +12,20 @@
         <template #type="{ row }">
           {{ (typeOptions.find((e) => e.id === row.type) || {}).name }}
         </template>
-        <template #isReceive="{ row }">
-          <div class="active-status" :class="{ close: !row.isReceive }"></div>
+        <template #satellite="{ row }">
+          <div class="flex items-center justify-center gap-2">
+            <span>{{ row.tcpConfigs[0]?.satelliteName }}</span>
+            <el-icon
+              :size="12"
+              :color="row.tcpConfigs[0]?.receive ? '#00c2c2' : '#f53636'"
+            >
+              <CircleCheck v-if="row.tcpConfigs[0]?.receive" />
+              <CircleClose v-else />
+            </el-icon>
+          </div>
         </template>
         <template #isConnect="{ row }">
-          <div class="active-status" :class="{ close: !row.isConnect }"></div>
-        </template>
-        <template #isDisable="{ row }">
-          <div class="active-status" :class="{ close: row.isDisable }"></div>
+          <div class="active-status" :class="{ close: !row.connect }"></div>
         </template>
       </vxe-grid>
       <!-- 值班人员 -->
@@ -35,7 +41,6 @@
       :plan="currentPlan"
       :satelliteId="currentPlan?.satelliteId"
       class="real-time-frame"
-      v-if="currentPlan"
     />
     <div class="alarm-instruction_queue">
       <div id="alarm-instruction_queue-alarm">
@@ -58,16 +63,15 @@
         </div>
       </div>
       <div class="scroll-queue-container">
-        <InstructionQueue
-          :currentPlan="currentPlan || undefined"
-          identify="transit"
-        />
+        <SendTimeline class="w-full" />
       </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
+import { CircleCheck, CircleClose } from '@element-plus/icons-vue'
+import SendTimeline from '@satManager/views/satelliteRemoteControl/instructionSend/components/SendTimeline.vue'
 import dayjs from 'dayjs'
 import type { VxeGridInstance } from 'vxe-table'
 
@@ -75,10 +79,11 @@ import { onBeforeUnmount, onMounted, ref } from 'vue'
 
 import { getRandomId, sleep } from '@monorepo/utils'
 
+import { useInstructionSendStore } from '@/store/modules/InstructionSend'
 import eventbus from '@/utils/eventbus'
 import { tcpServiceApi } from '@/utils/generatedRequest'
 
-import InstructionQueue from '../InstructionQueue.vue'
+// import InstructionQueue from '../InstructionQueue.vue'
 import MessageBox from '../MessageBox.vue'
 import RealTimeFrame from '../RealTimeFrame.vue'
 import TitleBox from '../TitleBox.vue'
@@ -103,17 +108,7 @@ interface TypeOption {
   name: string
 }
 
-interface GridRow {
-  provider: {
-    name: string
-  }
-  type: number
-  isReceive: boolean
-  isConnect: boolean
-  isDisable: boolean
-}
-
-const vxeGridRef = ref<VxeGridInstance>()
+const instructionSendStore = useInstructionSendStore()
 
 const isExit = ref(false)
 const isAutoFocus = ref(true)
@@ -123,15 +118,14 @@ const messageId = ref('')
 
 const gridOptions = ref<any>({
   class: 'table-provider',
-  showOverflow: true,
+  showOverflow: false,
   border: 'none',
   align: 'center',
   height: '100%',
-  rowConfig: { height: 32 },
   data: [],
   loading: false,
   columns: [
-    { field: 'provider.name', title: '供应商', className: 'white-front' },
+    { field: 'providerName', title: '供应商', className: 'white-front' },
     {
       field: 'type',
       title: '使用类型',
@@ -139,22 +133,21 @@ const gridOptions = ref<any>({
       className: 'white-front',
     },
     {
-      field: 'isReceive',
-      title: '传输状态',
-      width: 78,
-      slots: { default: 'isReceive' },
+      title: '卫星',
+      width: 130,
+      slots: { default: 'satellite' },
     },
+    // {
+    //   field: 'isReceive',
+    //   title: '传输状态',
+    //   width: 78,
+    //   slots: { default: 'isReceive' },
+    // },
     {
       field: 'isConnect',
       title: '连接状态',
       width: 78,
       slots: { default: 'isConnect' },
-    },
-    {
-      field: 'isDisable',
-      title: '屏蔽状态',
-      width: 78,
-      slots: { default: 'isDisable' },
     },
   ],
 })
@@ -272,6 +265,7 @@ onMounted(() => {
       gridOptions.value.loading = true
     }
     currentPlan.value = plan // 注意可能为null
+    instructionSendStore.setCurrentPlan(plan)
     startAutoGetUserMessage()
   })
   startAutoFocusOnBottom()
@@ -285,7 +279,9 @@ onBeforeUnmount(() => {
 
 <style lang="scss" scoped>
 .transit-information-detail {
-  width: 666px;
+  display: flex;
+  flex-direction: column;
+  width: 766px;
   :deep(.title-box) {
     height: 37px;
     padding-top: 0;
@@ -318,7 +314,7 @@ onBeforeUnmount(() => {
     padding: 4px 0;
     // table
     .vxe-grid {
-      width: 400px;
+      width: 490px;
       :deep(.vxe-table--header-wrapper) {
         background-color: transparent !important;
         .vxe-header--row {
@@ -387,7 +383,8 @@ onBeforeUnmount(() => {
     display: flex;
     justify-content: space-between;
     align-items: stretch;
-    height: calc(100% - 37px - 142px - 70px - 150px - 16px);
+    flex: 1;
+    overflow: hidden;
     margin-top: 16px;
     &-title {
       font-size: 12px;
@@ -397,6 +394,7 @@ onBeforeUnmount(() => {
     }
     .scroll-queue-container {
       width: 358px;
+      flex: 1;
     }
     #alarm-instruction_queue-alarm {
       width: 284px;

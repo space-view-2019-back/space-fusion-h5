@@ -71,6 +71,7 @@ export interface ApplyUser {
   userId?: string
   user: string
   label?: string
+  value?: string
   nickname?: string
   status?: number
   applyTime?: string

@@ -59,7 +59,9 @@
         @mouseenter="onMouseEnter"
         @mouseleave="onMouseLeave"
       >
-        <TimeLine>
+        <TimeLine
+          v-if="insTimeline && insTimeline.data && insTimeline.data.length > 0"
+        >
           <TimerLineItem
             v-for="item in insTimeline.data"
             :key="item.id"
@@ -353,6 +355,19 @@
             </div>
           </TimerLineItem>
         </TimeLine>
+
+        <div
+          v-if="
+            !insTimeline || !insTimeline.data || insTimeline.data.length === 0
+          "
+          class="flex h-full items-center justify-center"
+        >
+          <div class="text-center">
+            <p class="text-xs text-(--vxe-ui-input-placeholder-color)">
+              暂无数据...
+            </p>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -610,11 +625,8 @@ watch([() => currentPlan.value?.id], () => {
   onWSMessage({})
 })
 
-const onWSMessage = (_data: any) => {
-  let data = _data
-
-  console.log(data, ' onWSMessage  data')
-
+const onWSMessage = (data: any) => {
+  console.log(data, 'onWSMessagedata')
   if (!data) {
     queueStatus.value = enums.queueStatus.NOT_START.value
     queueStatusDesc.value = ''
@@ -759,23 +771,27 @@ const startAutoFocusOnCurrentIns = async () => {
       break
     }
 
+    // console.log(2)
     if (isAutoFocus.value && !isHoverPaused.value) {
       await nextTick()
       const timeLineContainer = timelineContainerRef.value?.querySelector(
         '.scroll-container'
       ) as HTMLElement
-
+      // console.log(3)
       if (!timeLineContainer) {
         await new Promise((resolve) => setTimeout(resolve, 1000))
         continue
       }
 
+      // console.log(4)
       const scrollToContainer = timeLineContainer.querySelector(
         '#currentSendingInstruction'
       ) as HTMLElement
 
+      // console.log(5)
       if (scrollToContainer) {
         // 自动聚焦
+        // console.log(6)
         const containerRect = timeLineContainer.getBoundingClientRect()
         const targetRect = scrollToContainer.getBoundingClientRect()
         const targetScrollTop =
@@ -787,6 +803,7 @@ const startAutoFocusOnCurrentIns = async () => {
       } else {
         // 如果整个都判断完成则滚动到末尾
         const data = insTimeline.value.data
+        // console.log(7)
         if (data && data.length > 0) {
           const lastItem = data[data.length - 1]
           // 判断最后一个节点是否处于完成状态
@@ -798,6 +815,8 @@ const startAutoFocusOnCurrentIns = async () => {
             lastItem.sendStatus === enums.sendStatus.STOP_SEND.value ||
             lastItem.sendStatus === enums.sendStatus.REMOVE.value ||
             lastItem.sendStatus === enums.sendStatus.SKIP_SEND.value
+
+          console.log(isCompleted, 'isCompleted')
 
           if (isCompleted) {
             smoothScrollTo(

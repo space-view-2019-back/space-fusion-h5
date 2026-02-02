@@ -61,7 +61,7 @@
         date-format="YYYY-MM-DD HH:mm:ss"
         time-format="HH:mm:ss"
         size="small"
-        :shortcuts="datePickerShortcuts"
+        :shortcuts="frontAndBackShortcuts"
         style="width: 360px"
         clearable
       />
@@ -170,7 +170,7 @@
 
 <script setup lang="ts">
 import FormItem from '@satManager/components/CustomForm/FormItem.vue'
-import { datePickerShortcuts } from '@satManager/utils/dateUtils'
+import { frontAndBackShortcuts } from '@satManager/utils/dateUtils'
 import { debounce } from 'lodash-es'
 
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'

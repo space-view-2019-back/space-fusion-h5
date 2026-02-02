@@ -205,7 +205,7 @@
               </h3>
               <Button
                 size="small"
-                @click="instructionPickerVisible = true"
+                @click="showInstructionPickerDialog"
                 v-auth="['新增圈次指令', route, app.satellite?.id]"
                 class="add-button"
                 v-if="!plan.actualEndTime && !plan.actualStartTime"
@@ -454,6 +454,11 @@ const savePlanIns = async (ins: any, description: string) => {
   } catch (error) {
     console.error('添加圈次指令失败:', error)
   }
+}
+
+const showInstructionPickerDialog = () => {
+  instructionPickerVisible.value = true
+  instructionPickerRef.value?.getInstructionGroup()
 }
 
 defineExpose({

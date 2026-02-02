@@ -23,7 +23,7 @@
         v-model="searchForm.timeRange"
         size="small"
         type="datetimerange"
-        :shortcuts="shortcuts"
+        :shortcuts="frontAndBackShortcuts"
         range-separator="至"
         start-placeholder="开始日期"
         end-placeholder="结束日期"
@@ -103,7 +103,7 @@
           form-type="datePicker"
           type="datetimerange"
           prop="timeRange"
-          :shortcuts="shortcuts"
+          :shortcuts="frontAndBackShortcuts"
           label="时间范围"
           placeholder="请选择时间范围"
           required
@@ -171,14 +171,12 @@
 </template>
 
 <script setup lang="ts">
-// @ts-ignore
 import SatelliteModel from '@common/api/sat-basic/SatelliteModel'
 import { SatelliteGroup } from '@common/api/sat-basic/types/UserModelTypes'
 import { queryAuthedSatelliteGroup } from '@common/api/sat-basic/UserModel'
-// @ts-ignore
 import OrbitCtlPlanModel from '@satManager/api/sat-space-dynamics/orbitCtlPlanModel'
 import { orbitControlStore } from '@satManager/store/modules/orbitControl'
-import { shortcuts } from '@satManager/views/satelliteTask/taskManagement/hooks/useTaskManage'
+import { frontAndBackShortcuts } from '@satManager/utils/dateUtils'
 
 import { onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 

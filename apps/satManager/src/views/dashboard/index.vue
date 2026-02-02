@@ -25,8 +25,10 @@ import Left from './components/Left.vue'
 import Nav from './components/Nav.vue'
 import Right from './components/Right.vue'
 import TransitInformation from './components/transitInformation/index.vue'
+import { useSystemTime } from './hooks/useSystemTime'
 
 const appStore = useAppStore()
+useSystemTime()
 const monitorCenterStore = useMonitorCenterStore()
 const showTransitInformation = computed(
   () => monitorCenterStore.showTransitInformation

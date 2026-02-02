@@ -40,7 +40,8 @@ app
   .use(VxeTable)
   .use(PrimeVue)
   .use(VueCesium, {
-    cesiumPath: 'https://unpkg.com/cesium@1.104.0/Build/Cesium/Cesium.js',
+    cesiumPath:
+      'https://cesium.com/downloads/cesiumjs/releases/1.104/Build/Cesium/Cesium.js',
     accessToken:
       'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJqdGkiOiIzNTg0MGMwNS04ODk0LTRhMzYtYjgyZS0wNGM3NDAwYzU1N2EiLCJpZCI6MTMyNTM1LCJpYXQiOjE2ODA4MzE0MDZ9.ZhpSsurrCfNNOLdSRUTcVytET3lWlAPGnvLvU6pLJFE',
   })

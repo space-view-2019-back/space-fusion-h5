@@ -12,6 +12,7 @@
       :defaultShowChartPanel="true"
       :showCollapseBtn="false"
       :height="realTimeFrameHeight"
+      :onlyShowChart="true"
     />
     <div v-else class="loading-container">
       <el-empty description="暂无数据" />

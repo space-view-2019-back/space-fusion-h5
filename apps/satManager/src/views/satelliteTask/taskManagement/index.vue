@@ -6,7 +6,7 @@
       <Tabs
         v-model="activeTab"
         @tab-change="handleTabChange"
-        class="flex flex-1 flex-col"
+        class="flex flex-1 flex-col overflow-hidden"
       >
         <!-- Tab 1: 测控任务 -->
         <TabPane
@@ -28,7 +28,7 @@
                 start-placeholder="开始时间"
                 end-placeholder="结束时间"
                 size="small"
-                :shortcuts="shortcuts"
+                :shortcuts="frontAndBackShortcuts"
                 class="w-[360px]"
               />
             </FormLabel>
@@ -86,7 +86,7 @@
                 start-placeholder="开始时间"
                 end-placeholder="结束时间"
                 size="small"
-                :shortcuts="shortcuts"
+                :shortcuts="frontAndBackShortcuts"
                 class="w-[360px]"
               />
             </FormLabel>
@@ -145,7 +145,7 @@
                 start-placeholder="开始时间"
                 end-placeholder="结束时间"
                 size="small"
-                :shortcuts="shortcuts"
+                :shortcuts="frontAndBackShortcuts"
                 class="w-[360px]"
               />
             </FormLabel>
@@ -200,8 +200,9 @@
 <script setup lang="ts">
 import { useAppStore } from '@common/store'
 import { useUserStore } from '@common/store'
+import { frontAndBackShortcuts } from '@satManager/utils/dateUtils'
 
-import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 
 import { useRoute } from 'vue-router'
 
@@ -218,7 +219,6 @@ import {
 
 import {
   pageSizeOptions,
-  shortcuts,
   useTaskManage,
 } from '@/views/satelliteTask/taskManagement/hooks/useTaskManage'
 

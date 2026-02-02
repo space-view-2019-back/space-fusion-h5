@@ -95,8 +95,6 @@ import { computed, nextTick, onMounted, ref, shallowRef, watch } from 'vue'
 
 import { useRouter } from 'vue-router'
 
-import { FormItem } from '@monorepo/ui'
-
 import { BStation, ScreenProviderVo } from '@/api/generated/sat-basic'
 import logoUrl from '@/assets/images/logo.png'
 import { useMonitorCenterStore } from '@/store/modules/monitorCenter'
@@ -241,6 +239,7 @@ const setKeyInformations = () => {
 // 打开过境信息dialog
 const openTransitDialog = () => {
   monitorCenterStore.setShowTransitInformation(!showTransitInformation.value)
+  eventbus.$emit('reconnectSocket')
 }
 
 // 切换卫星选择面板

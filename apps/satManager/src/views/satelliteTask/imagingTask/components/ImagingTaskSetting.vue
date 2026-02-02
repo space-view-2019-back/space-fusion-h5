@@ -42,12 +42,17 @@
         >
           <vxe-column type="seq" title="序号" width="50" />
           <vxe-column field="code" title="代号" min-width="90" />
-          <vxe-column
-            field="satellite.cnName"
-            title="所属卫星"
-            min-width="90"
-          />
-          <vxe-column field="stationInfo.name" title="站点" min-width="70" />
+          <vxe-column field="satelliteName" title="所属卫星" min-width="90" />
+          <vxe-column title="遥测接收地面站" min-width="80">
+            <template #default="{ row }">
+              {{ row.receiveStation?.name || '-' }}
+            </template>
+          </vxe-column>
+          <vxe-column title="指令发送地面站" min-width="80">
+            <template #default="{ row }">
+              {{ row.sendStation?.name || '-' }}
+            </template>
+          </vxe-column>
           <vxe-column
             field="scheduledStartTime"
             title="计划开始"
@@ -59,8 +64,8 @@
             min-width="110"
           />
           <vxe-column
-            field="scheduledDuration"
-            title="计划时长"
+            field="betweenMinutes"
+            title="计划时长（分钟）"
             min-width="90"
           />
           <vxe-column title="值班人" min-width="80">
