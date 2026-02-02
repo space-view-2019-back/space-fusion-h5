@@ -518,8 +518,6 @@ const getFormConfig = (data: any) => {
 
     if (data.formMetadata && data.formMetadata.formConfig) {
       const formConfig = JSON.parse(data.formMetadata.formConfig)
-      console.log(formConfig, '------formConfig')
-
       userSetSubDataList.value = data.subDataList
 
       initSubDataList(formConfig)
@@ -1299,6 +1297,11 @@ const backToWaiting = async () => {
   })
   if (res.status) {
     ElMessage.success('回退成功')
+    visible.value = false
+    drawerVisible.value = false
+    eventbus.$emit('refreshTableData')
+    emit('refresh')
+    return
   }
   drawerVisible.value = false
 }

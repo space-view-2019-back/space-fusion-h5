@@ -110,9 +110,7 @@ const init = () => {
     '<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0;" name="viewport" />'
   // 监听屏幕尺寸变化
   window.addEventListener('resize', setRem)
-  // initDD()
-  isLogin.value = true
-  handleApplyNodeSuccess()
+  initDD()
 }
 
 /**
