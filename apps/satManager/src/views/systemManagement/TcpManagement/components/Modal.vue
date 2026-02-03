@@ -115,6 +115,7 @@
             :input-full-width="true"
             showType="dialog"
             required
+            @change="handleDataTypeChange"
             placeholder="请选择协议类型"
             label-position="top"
           />
@@ -358,19 +359,14 @@ watch(
   }
 )
 
-// 当协议类型改变时，清空相关配置字段
-watch(
-  () => formData.value.dataType,
-  () => {
-    formData.value.guide = '1ACFFC1D'
-    formData.value.telemLength = undefined
-    formData.value.secretKey = ''
-    // 清除相关字段的验证错误
-    nextTick(() => {
-      formRef.value?.clearValidate(['guide', 'telemLength', 'secretKey'])
-    })
-  }
-)
+const handleDataTypeChange = () => {
+  formData.value.guide = '1ACFFC1D'
+  formData.value.telemLength = undefined
+  formData.value.secretKey = ''
+  nextTick(() => {
+    formRef.value?.clearValidate(['guide', 'telemLength', 'secretKey'])
+  })
+}
 
 watch(
   () => props.visible,
@@ -449,13 +445,13 @@ watch(
           telemLength: undefined,
           secretKey: '',
         }
-        // 清除验证
-        setTimeout(() => {
-          nextTick(() => {
-            formRef.value?.clearValidate()
-          })
-        }, 100)
       }
+      // 清除验证
+      setTimeout(() => {
+        nextTick(() => {
+          formRef.value?.clearValidate()
+        })
+      }, 100)
     }
   }
 )
