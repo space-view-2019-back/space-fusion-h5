@@ -18,7 +18,8 @@
       @checkbox-change="handleCheckboxChange"
       @checkbox-all="handleCheckboxAll"
     >
-       <vxe-column type="seq" width="70" fixed="left" title="序号" />
+      <vxe-column type="checkbox" width="50" fixed="left" />
+      <vxe-column type="seq" width="70" fixed="left" title="序号" />
       <vxe-column field="subsystemCode" title="分系统代字" min-width="150" />
       <vxe-column field="subsystemName" title="分系统名称" min-width="200" />
       <vxe-column field="remark" title="备注" min-width="200" />
@@ -41,7 +42,7 @@
   </div>
   <div class="pagination-container">
     <div class="batch-actions" v-if="selectedRowIds.length > 0">
-      <Button type="danger" plain @click="handleBatchDelete">
+      <Button type="danger" plain @click="handleBatchDelete" size="small">
         批量删除 ({{ selectedRowIds.length }})
       </Button>
     </div>

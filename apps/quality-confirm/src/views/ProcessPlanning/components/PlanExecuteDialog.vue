@@ -91,6 +91,13 @@ const emit = defineEmits<{
 const _visible = ref(props.visible)
 watch(_visible, (newVal) => {
   emit('update:visible', newVal)
+
+  if (!_visible.value) {
+    form.value = {
+      executionTitle: '',
+      remark: '',
+    }
+  }
 })
 
 watch([() => props.visible], () => {

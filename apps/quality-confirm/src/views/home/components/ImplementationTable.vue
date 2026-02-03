@@ -36,12 +36,33 @@
             </div>
           </template>
         </vxe-column>
+
         <vxe-column
           field="processPlanName"
           title="型号名称"
           min-width="150"
           align="left"
         ></vxe-column>
+
+        <vxe-column
+          field="executionTitle"
+          title="策划标题"
+          min-width="150"
+          align="left"
+        >
+          <template #default="{ row }">
+            <div>
+              <Button
+                size="small"
+                link
+                type="primary"
+                @click="handleClick(row)"
+              >
+                {{ row.executionTitle }}
+              </Button>
+            </div>
+          </template>
+        </vxe-column>
         <vxe-column field="completedNodeCount" title="节点" width="120">
           <template #default="{ row }">
             <span>{{ row.completedNodeCount }}/{{ row.totalNodeCount }}</span>
@@ -54,17 +75,27 @@
         </vxe-column>
       </vxe-table>
     </div>
+
+    <InfoDialog
+      v-model:visible="infoDialogVisible"
+      :processPlanDefinition="processPlanDefinition"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
+import {
+  getExecutedCaseListApi,
+  getProcessPlanExecutionNodeApprovalStatusDetailApi,
+} from '@quality/api/process'
 import { useAppStore } from '@quality/store'
+import InfoDialog from '@quality/views/executedCase/components/InfoDialog.vue'
 import { useElementSize } from '@vueuse/core'
 import { VxeTableInstance } from 'vxe-table'
 
 import { ref, watch } from 'vue'
 
-import { Tag } from '@monorepo/ui'
+import { Button, Tag } from '@monorepo/ui'
 
 const app = useAppStore()
 const tableRef = ref<HTMLElement>()
@@ -92,6 +123,33 @@ watch([() => app.containerSize.width], () => {
     Table.value?.recalculate(true)
   }, 200)
 })
+
+const infoDialogVisible = ref(false)
+const processPlanDefinition = ref<any>(null)
+const handleClick = async (row: any) => {
+  const res = await getProcessPlanExecutionNodeApprovalStatusDetailApi(
+    row.processPlanExecutionId
+  )
+  if (res.status) {
+    infoDialogVisible.value = true
+    if (!res.info) {
+      return
+    }
+
+    processPlanDefinition.value = {
+      ...res.info,
+      processPlanNodeList: res.info.processPlanNodeList.map((item: any) => ({
+        ...item,
+        processPlanNodeJoinList: item.processPlanNodeJoinList.map((j: any) => ({
+          ...j,
+          approveUserIdList: JSON.parse(j.approveUserIds),
+          checkRecordUserIdList: JSON.parse(j.checkRecordUserIds),
+          reviewUserIdList: JSON.parse(j.reviewUserIds),
+        })),
+      })),
+    }
+  }
+}
 </script>
 
 <style scoped lang="scss">

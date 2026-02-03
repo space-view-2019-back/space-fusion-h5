@@ -43,10 +43,25 @@ const initChart = () => {
   // 统一管理饼图中心坐标，方便同时控制饼图和中间文字的位置
   const pieCenter = ['60%', '50%']
 
+  const colors =
+    themeStore.theme === 'dark'
+      ? {
+          tooltipBg: 'rgba(0,0,0,0.8)',
+          textColor: '#ffffff',
+        }
+      : {
+          tooltipBg: 'rgba(255,255,255,0.95)',
+          textColor: '#333333',
+        }
+
   const option = {
     color: ['#409EFF', '#67C23A', '#E6A23C', '#F56C6C', '#909399'],
     tooltip: {
       trigger: 'item',
+      backgroundColor: colors.tooltipBg,
+      textStyle: {
+        color: colors.textColor,
+      },
     },
     legend: {
       orient: 'vertical',

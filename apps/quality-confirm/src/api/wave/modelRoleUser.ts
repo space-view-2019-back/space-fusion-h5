@@ -95,6 +95,14 @@ export const batchDeleteModelRoleUserApi = (ids: (string | number)[]) => {
   return axios.postJson<any>(`${baseUrl}/wave/model/role/user/batchDelete`, ids)
 }
 
+/**
+ * 注释:
+ * 批量删除型号绑定角色（逻辑删除）
+ */
+// export const batchDeleteModelRoleUserApi = (ids: (string | number)[]) => {
+//   return axios.postJson<any>(`${baseUrl}/wave/model/role/user/batchDelete`, ids)
+// }
+
 export interface WaveModelRoleUserQueryDTO {
   countId?: string
   current?: number

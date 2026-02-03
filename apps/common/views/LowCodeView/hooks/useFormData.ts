@@ -5,6 +5,7 @@ import { computed, ref } from 'vue'
 
 import dictionaryAPI from '../../../api/low-code/dictionary'
 import { useLowCode } from '../../../store/modules/lowCode'
+import { systemFields } from '../config'
 
 /**
  * 表单数据管理 Hook
@@ -22,16 +23,6 @@ export function useFormData() {
       form.value[key] = data[key]
     })
   })
-
-  // 系统自带字段过滤
-  const systemFields = [
-    'user_id',
-    'create_by',
-    'create_time',
-    'update_by',
-    'update_time',
-    'del_flag',
-  ]
 
   /**
    * 获取表单配置列表

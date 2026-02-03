@@ -7,6 +7,20 @@ export const showSearchType = [
   'datePicker',
 ]
 
+// 待办提交数据
+export const DATA_SOURCE = 'QUALITY_CONFIRM'
+
+// 数据来源
+export const DATA_SOURCE_MAP: any = {
+  WAVE_FORM: {
+    label: '默认',
+    type: '',
+  },
+  QUALITY_CONFIRM: {
+    label: '质量确认',
+    type: 'success',
+  },
+}
 
 export enum LowCodeAgreeStatus {
   APPROVE = 4, // 同意
@@ -17,8 +31,18 @@ export enum LowCodeAgreeStatus {
   RESUME = 'RESUME', // 恢复
   TERMINATE = 'TERMINATE', // 终止
   TRANSFER = 'TRANSFER', // 转交
+  ROLLBACK_TO_PENDING = 'ROLLBACK_TO_PENDING', // 回退至待办
 }
-
+// 系统自带字段过滤
+export const systemFields = [
+  'user_id',
+  'create_by',
+  'create_time',
+  'update_by',
+  'update_time',
+  'del_flag',
+  'data_source',
+]
 
 export enum LowCodeProcessType {
   APPROVED = 'APPROVED', // 同意
@@ -35,7 +59,7 @@ export const ProcessTypeEnum = {
   SELF: 'self', // 发起人
   ROUTE: 'route', // 路由
   APPROVER: 'approver', // 审批人
-  NOTIFIER: "notifier", // 抄送人
+  NOTIFIER: 'notifier', // 抄送人
   ROLE: 'role', // 角色
 }
 

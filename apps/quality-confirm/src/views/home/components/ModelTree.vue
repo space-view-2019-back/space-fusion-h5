@@ -102,7 +102,15 @@ const filterTreeData = (nodes: any[], query: string): any[] => {
 }
 
 const displayData = computed(() => {
-  if (!searchText.value) return props.data
+  if (!searchText.value)
+    return [
+      {
+        id: '',
+        modelId: '',
+        label: '全部',
+        children: [],
+      },
+    ].concat(props.data)
   return filterTreeData(props.data, searchText.value)
 })
 
@@ -135,7 +143,7 @@ const restoreSelection = () => {
 
   // 如果没找到（无记录或记录ID不存在），默认第一行
   if (!targetRow) {
-    targetRow = props.data[0]
+    targetRow = displayData.value[0]
     // 更新记录为默认行
     if (targetRow) {
       localStorage.setItem(STORAGE_KEY, targetRow.id)
@@ -145,12 +153,12 @@ const restoreSelection = () => {
   if (targetRow) {
     $table.setCurrentRow(targetRow)
     // 触发选中事件，保持逻辑一致
-    Bus.$emit('node-click', targetRow)
+    handleCellClick({ row: targetRow })
   }
 }
 
 watch(
-  () => props.data,
+  () => displayData.value,
   (val) => {
     if (val && val.length > 0) {
       nextTick(() => {
@@ -162,6 +170,14 @@ watch(
 )
 
 const handleCellClick = ({ row }: any) => {
+  if (row.label == '全部') {
+    Bus.$emit('node-click', {
+      ...row,
+      id: '',
+    })
+    localStorage.setItem(STORAGE_KEY, '')
+    return
+  }
   localStorage.setItem(STORAGE_KEY, row.id)
   Bus.$emit('node-click', row)
 }

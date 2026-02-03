@@ -7,7 +7,7 @@
       ref="xTable"
       height="100%"
       :data="tableData"
-      :row-config="{ isCurrent: true, isHover: true, useKey: true, height: 40}"
+      :row-config="{ isCurrent: true, isHover: true, useKey: true, height: 40 }"
       :loading="tableLoading"
       :sort-config="{ trigger: 'cell' }"
       :checkbox-config="{
@@ -18,7 +18,9 @@
       @checkbox-change="handleCheckboxChange"
       @checkbox-all="handleCheckboxAll"
     >
-       <vxe-column type="seq" width="70" fixed="left" title="序号" />
+      <vxe-column type="checkbox" width="50" fixed="left" />
+
+      <vxe-column type="seq" width="70" fixed="left" title="序号" />
       <vxe-column title="用户" min-width="120">
         <template #default="{ row }">
           <Tag type="primary" effect="plain">
@@ -47,7 +49,7 @@
   </div>
   <div class="pagination-container">
     <div class="batch-actions" v-if="selectedRowIds.length > 0">
-      <Button type="danger" plain @click="handleBatchDelete">
+      <Button type="danger" plain @click="handleBatchDelete" size="small">
         批量删除 ({{ selectedRowIds.length }})
       </Button>
     </div>
@@ -101,11 +103,9 @@ onMounted(async () => {
   })
   await updateTable()
 
-
   eventbus.$on('modelRoleUserRefresh', async () => {
     await updateTable()
   })
-
 })
 
 onUnmounted(() => {
