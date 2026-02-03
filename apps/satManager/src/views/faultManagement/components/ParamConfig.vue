@@ -421,14 +421,12 @@ const openConfigDrawer = (typeId?: string) => {
   FMStore.initData()
   FMStore.setReadonly(false)
   const flowMainData: any = {}
-  let preJudge: any = createTemplate()
-  if (FMStore.activeTab === '参数规则') {
-    preJudge.type = 101
-    preJudge.satelliteId = appStore.satellite.id
-    preJudge.typeId = typeId || ''
-    preJudge.formulaInfo.children[0].form.paramId = typeId || ''
-    flowMainData['101'] = preJudge
-  }
+  const preJudge: any = createTemplate()
+  preJudge.type = 101
+  preJudge.satelliteId = appStore.satellite.id
+  preJudge.typeId = typeId || ''
+  preJudge.formulaInfo.children[0].form.paramId = typeId || ''
+  flowMainData['101'] = preJudge
   FMStore.setFlowMainData(flowMainData)
   eventbus.$emit('showApplication', true)
 }

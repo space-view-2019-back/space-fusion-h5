@@ -46,14 +46,14 @@
         </FormItem>
       </div>
       <!-- 暂停队列, 只有故障预案才显示 -->
-      <div class="card-item" v-if="activeTab === '故障预案'">
+      <div class="card-item" v-if="activeTab === '故障判读'">
         <div class="title-form-item">
           <span class="title">暂停队列</span>
           <Switch v-model="ruleForm.isPauseQueue" />
         </div>
       </div>
       <!-- 暂停队列, 只有故障预案才显示 -->
-      <div class="card-item" v-if="activeTab === '故障预案'">
+      <div class="card-item" v-if="activeTab === '故障判读'">
         <div class="title-form-item">
           <span class="title">自动处置</span>
           <Switch v-model="ruleForm.config.open" />
@@ -71,14 +71,14 @@
             :close-on-press-escape="false"
             :destroy-on-close="true"
             :show-close="false"
-            custom-class="instruction-config-inner-drawer"
+            class="instruction-config-inner-drawer"
           >
             <template #header>
               <div class="title-container">
                 <div class="title-left">
                   <Button
-                    icon="el-icon-back"
-                    type="text"
+                    :icon="ArrowLeft"
+                    link
                     size="small"
                     @click="cancelConfig"
                   />
@@ -92,7 +92,7 @@
               </div>
             </template>
             <div class="instruction-config-content">
-              <!-- <flowMainFault :faultInsConfig="faultInsConfig" /> -->
+              <flowMainFault :faultInsConfig="faultInsConfig" />
             </div>
           </Drawer>
         </div>
@@ -102,6 +102,7 @@
 </template>
 
 <script lang="ts" setup>
+import { ArrowLeft } from '@element-plus/icons-vue'
 import { cloneDeep } from 'lodash-es'
 
 import { computed, onMounted, ref } from 'vue'
@@ -109,6 +110,8 @@ import { computed, onMounted, ref } from 'vue'
 import { Button, Cascader, Drawer, Form, FormItem, Switch } from '@monorepo/ui'
 
 import { useFaultManagementStore, useUserStore } from '@/store'
+
+import flowMainFault from '../flowMainFault/index.vue'
 
 const props = withDefaults(
   defineProps<{
@@ -164,7 +167,7 @@ const activeTab = computed(() => FMStore.activeTab)
 const readonly = computed(() => FMStore.readonly)
 
 onMounted(() => {
-  if (activeTab.value === '故障预案') {
+  if (activeTab.value === '故障判读') {
     ruleForm.value = cloneDeep(props.judge.handleConfig)
     faultInsConfig.value = props.judge.handleConfig.config?.content || []
     faultInsConfigBackup.value = cloneDeep(faultInsConfig.value)
