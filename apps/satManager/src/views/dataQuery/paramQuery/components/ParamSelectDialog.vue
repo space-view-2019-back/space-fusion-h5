@@ -1,14 +1,20 @@
 <template>
-  <Dialog
+  <BaseDialog
     v-model:visible="visible"
-    modal
+    :showFullScreen="true"
+    :isFullScreen="false"
     :showHeader="false"
     contentClass="upload-dialog"
     class="param-select-dialog"
     :dismissableMask="true"
     width="80%"
   >
-    <div class="param-select flex">
+    <template #right-header>
+      <div class="flex-1">
+        <div class="text-xl font-bold text-(--text-primary)">参数选择</div>
+      </div>
+    </template>
+    <div class="param-select flex" ref="paramSelectContainer">
       <!-- 配置列表 -->
       <div class="config-list mr-[8px] flex w-[312px] flex-col px-[8px]">
         <div
@@ -38,7 +44,7 @@
         <vxe-table
           :data="PQStore.configList"
           border="none"
-          height="300"
+          :height="containerHeight - 90"
           align="center"
           class="flex-1"
           :scroll-y="{ enabled: true, gt: 0 }"
@@ -65,7 +71,7 @@
       </div>
 
       <!-- 遥测参数 -->
-      <div class="realTimeTelemetry-param w-[400px]">
+      <div class="realTimeTelemetry-param min-w-[400px] flex-1">
         <div class="constellation-satellite-title flex items-center">
           <!-- <Checkbox
             v-model="checkedParamsAll"
@@ -99,7 +105,13 @@
         <div class="satellite-param-list flex">
           <!-- 遥测包 -->
           <div class="project-list">
-            <div class="max-h-[300px] max-w-[150px] overflow-y-auto">
+            <div
+              :style="{
+                height: containerHeight - 100 + 'px',
+                paddingBottom: '8px',
+                overflow: 'auto',
+              }"
+            >
               <div
                 v-for="item in satelliteParamList"
                 :key="item.v"
@@ -137,91 +149,42 @@
             </div>
           </div>
           <div class="param-list flex-1">
-            <div class="herder h-[36px]">
-              <div
-                class="flex h-[36px] items-center border-b border-(--border-dark)"
-              >
-                <div class="code ml-[8px] flex items-center">
-                  <label for="ingredient1" class="ml-[20px]">参数代号</label>
-                </div>
-                <div class="code-name ml-[6px] flex-1 text-left">参数名称</div>
-              </div>
-            </div>
-            <div
-              ref="paramListScrollContainer"
-              class="param-list-scroll-container"
-              style="height: 264px; overflow: auto"
+            <vxe-table
+              border="none"
+              :data="paramList"
+              :height="containerHeight - 100"
+              :scroll-y="{ enabled: true, gt: 0 }"
+              :row-config="{ height: 38, isHover: true }"
+              @cell-click="handleParamCellClick"
+              :show-header="true"
+              size="mini"
             >
-              <div
-                :style="{
-                  height: `${virtualListTotalSize}px`,
-                  position: 'relative',
-                }"
-              >
-                <div
-                  v-for="virtualItem in virtualListItems"
-                  :key="String(virtualItem.key)"
-                  :style="{
-                    position: 'absolute',
-                    top: 0,
-                    left: 0,
-                    width: '100%',
-                    height: `${virtualItem.size}px`,
-                    transform: `translateY(${virtualItem.start}px)`,
-                  }"
-                >
-                  <div class="param flex items-center">
-                    <div class="flex w-full flex-1 items-center">
-                      <Checkbox
-                        v-model="paramList[virtualItem.index].checked"
-                        :binary="true"
-                        :inputId="paramList[virtualItem.index].l"
-                        @change="changeParams(paramList[virtualItem.index])"
-                        style="flex: 1"
-                      >
-                        <div class="ml-2 flex flex-1">
-                          <div
-                            class="code cursor-pointer text-xs"
-                            @mouseover="
-                              Bus.$emit('exceed-tooltip', {
-                                e: $event,
-                                text: paramList[virtualItem.index].l.split(
-                                  '_'
-                                )[0],
-                                fontSize: 12,
-                              })
-                            "
-                            @mouseleave="Bus.$emit('exceed-tooltip-leave')"
-                          >
-                            {{ paramList[virtualItem.index].l.split('_')[0] }}
-                          </div>
-                          <div
-                            class="name flex-1 cursor-pointer"
-                            @mouseover="
-                              Bus.$emit('exceed-tooltip', {
-                                e: $event,
-                                text: paramList[virtualItem.index].l.split(
-                                  '_'
-                                )[1],
-                                fontSize: 12,
-                              })
-                            "
-                            @mouseleave="Bus.$emit('exceed-tooltip-leave')"
-                          >
-                            {{ paramList[virtualItem.index].l.split('_')[1] }}
-                          </div>
-                        </div>
-                      </Checkbox>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
+              <vxe-column width="40" align="center" fixed="left">
+                <template #default="{ row }">
+                  <Checkbox
+                    v-model="row.checked"
+                    :binary="true"
+                    @change="changeParams(row)"
+                    @click.stop
+                  />
+                </template>
+              </vxe-column>
+              <vxe-column title="参数代号" width="100" show-overflow>
+                <template #default="{ row }">
+                  <span>{{ row.l.split('_')[0] }}</span>
+                </template>
+              </vxe-column>
+              <vxe-column title="参数名称" min-width="120" show-overflow>
+                <template #default="{ row }">
+                  <span>{{ row.l.split('_')[1] }}</span>
+                </template>
+              </vxe-column>
+            </vxe-table>
           </div>
         </div>
       </div>
       <!-- 已选参数 -->
-      <div class="checked-param w-[428px]">
+      <div class="checked-param min-w-[428px] flex-1">
         <div class="header flex w-full items-center">
           <div class="label flex-1">已选参数</div>
           <div class="cunt">
@@ -231,7 +194,13 @@
           </div>
         </div>
 
-        <div class="param-list tree flex w-full">
+        <div
+          class="param-list tree flex w-full"
+          :style="{
+            height: containerHeight - 100 + 'px',
+            overflow: 'auto',
+          }"
+        >
           <Tree
             style="min-width: 200px; width: 100%"
             :data="_selectedParamTree"
@@ -277,7 +246,13 @@
         </div>
       </div>
       <!-- 分组预览 -->
-      <div class="grouping-view !min-w-[320px] flex-1">
+      <div
+        class="grouping-view !min-w-[320px] flex-1"
+        :style="{
+          height: containerHeight + 'px',
+          overflow: 'auto',
+        }"
+      >
         <div class="header flex w-full items-center justify-between">
           <div class="label flex-1">分组预览</div>
 
@@ -335,17 +310,19 @@
         </div>
       </div>
     </div>
-  </Dialog>
+  </BaseDialog>
 </template>
 
 <script setup lang="ts">
 import { ParamAssignInfo } from '@common/api/sat-basic/constellation'
 import { Calendar, Search } from '@element-plus/icons-vue'
+import { useElementSize } from '@vueuse/core'
 
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import { SvgIcon } from '@monorepo/svgIcon'
 import {
+  BaseDialog,
   Button,
   Checkbox,
   Dialog,
@@ -364,7 +341,6 @@ import { randomWarmColor } from '@/utils/globalFunction'
 import { resetSelectedKeyStatus } from '../fun/index'
 import { useConfigList } from '../hooks/configList'
 import { useSelectDialog } from '../hooks/search'
-import { useVirtualList } from '../hooks/useVirtualList'
 
 const visible = ref(false)
 const PQStore = useParamQueryStore()
@@ -396,12 +372,8 @@ const {
   nodeExpand,
 } = useSelectDialog()
 
-// 参数列表滚动容器
-const paramListScrollContainer = ref<HTMLElement>()
-
-// 使用虚拟列表 hook
-const { virtualItems: virtualListItems, totalSize: virtualListTotalSize } =
-  useVirtualList(paramListScrollContainer, paramList, 30, 2)
+const paramSelectContainer = ref<HTMLElement>()
+const { height: containerHeight } = useElementSize(paramSelectContainer)
 
 const groupOptions = ref<{ id: number; label: string }[]>([])
 
@@ -725,6 +697,15 @@ const changePack = (e: ParamAssignInfo) => {
   }
 }
 
+const handleParamCellClick = ({ row, column }: any) => {
+  // Prevent toggling if clicking on the checkbox column itself, as it's handled by the checkbox
+  if (column.type === 'seq' || column.type === 'checkbox' || !column.title) {
+    return
+  }
+  row.checked = !row.checked
+  changeParams(row)
+}
+
 const changeParams = (e: {
   l: string
   v: string
@@ -890,7 +871,41 @@ onBeforeUnmount(() => {
 
 <style scoped lang="scss">
 :deep(.param-select-dialog) {
-  background: var(--fill-dark) !important;
+  .vxe-table--scroll-y-top-corner {
+    display: none !important;
+  }
+  .right-header {
+    background: var(--fill-dark) !important;
+  }
+  .right-footer {
+    display: none !important;
+  }
+  .right-container {
+    padding: 31px 64px;
+    width: 100%;
+    overflow: hidden;
+    border-radius: 0 !important;
+    .vxe-table--header {
+      border-bottom: 1px solid var(--border-dark) !important;
+    }
+
+    .vxe-table--body-inner-wrapper {
+      background-color: var(--fill-dark) !important;
+    }
+    .vxe-header--row {
+      background-color: var(--bg-page) !important;
+    }
+
+    .vxe-cell {
+      .el-tag--success {
+        color: var(--success-color) !important;
+        border: 1px solid var(--tag-border-success) !important;
+      }
+    }
+  }
+  .left-container {
+    display: none !important;
+  }
 }
 
 :deep(.el-tree-node) {
@@ -904,7 +919,7 @@ onBeforeUnmount(() => {
 }
 
 .param-select {
-  height: 384px;
+  height: 100%;
   background: var(--fill-dark);
   :deep(.el-input__wrapper) {
     border: 0 !important;
@@ -1029,50 +1044,6 @@ onBeforeUnmount(() => {
       .param-list {
         border: 0;
         border-left: 1px solid var(--border-dark);
-
-        .herder {
-          padding-left: 10px;
-
-          .code {
-            width: 86px;
-          }
-        }
-
-        .param-list-scroll-container {
-          width: 100%;
-          background: transparent;
-
-          .param {
-            width: 100%;
-            height: 38px;
-            padding-left: 14px;
-
-            & > div {
-              height: 100%;
-            }
-
-            label {
-              height: 100%;
-              font-weight: 400;
-              line-height: 38px;
-            }
-
-            .code {
-              width: 69px;
-            }
-
-            .name {
-              width: 130px;
-              max-width: 130px;
-              font-weight: 400;
-              font-size: var(--text-12);
-              color: var(--text-primary);
-              overflow: hidden; // 超出隐藏
-              text-overflow: ellipsis; // 省略号
-              white-space: nowrap; // 强制一行显示
-            }
-          }
-        }
       }
     }
   }
@@ -1092,8 +1063,6 @@ onBeforeUnmount(() => {
     }
 
     .param-list {
-      height: 297px !important;
-
       :deep(.p-tree) {
         width: 100%;
         padding-right: 0;
@@ -1221,6 +1190,31 @@ onBeforeUnmount(() => {
     }
   }
 }
+
+// :deep(.vxe-table) {
+//   .vxe-table--header-wrapper {
+//     background-color: var(--bg-page) !important;
+//   }
+
+//   color: var(--text-primary);
+//   background-color: var(--bg-page) !important;
+//   .vxe-header--column {
+//     background-color: var(--bg-page) !important;
+//   }
+//   .vxe-table--header-inner-wrapper {
+//     background-color: var(--bg-page) !important;
+//   }
+//   .vxe-table--body-inner-wrapper {
+//     background-color: var(--bg-page) !important;
+//   }
+//   .vxe-table--scroll-y-virtual {
+//     display: none;
+//   }
+
+//   .vxe-table--body-wrapper {
+//     background-color: var(--bg-page) !important;
+//   }
+// }
 </style>
 
 <style lang="scss">
@@ -1234,20 +1228,8 @@ onBeforeUnmount(() => {
   }
 
   .tree {
-    height: 315px;
     margin-top: 8px;
     overflow: auto;
-
-    .p-tree {
-      background: transparent;
-
-      .p-tree-node-content {
-        padding-left: 0;
-
-        --p-tree-node-toggle-button-hover-background: transparent !important;
-        --p-tree-node-hover-background: transparent !important;
-      }
-    }
   }
 }
 </style>

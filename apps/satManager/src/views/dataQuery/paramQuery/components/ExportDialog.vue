@@ -1,335 +1,251 @@
 <template>
-  <div>
-    <Dialog
-      v-model:visible="visible"
-      modal
-      :style="{ width: '40%' }"
-      :showHeader="false"
-      contentClass="export-dialog"
-      class="save-param-dialog"
-    >
-      <div class="export-dialog-content">
-        <div class="header">
-          <span>数据导出</span>
-          <span class="close-icon cursor-pointer" @click="visible = false">
-            <svg-icon icon-class="close" size="16px" color="#8e8e8e" />
-          </span>
-        </div>
-        <div class="body">
-          <div class="export-type">
-            <div class="export-type-select">
-              <FormItem label="导出格式" class="y-mr32 y-pl4" offset="8">
-                <Select
-                  v-model="form.exportType"
-                  :options="exportTypeList"
-                  optionLabel="label"
-                  placeholder="请选择"
-                  class="w-full md:w-56"
-                  style="width: 160px"
-                  :showClear="Boolean(form.exportType)"
-                  dropdownIcon="pi pi-sort-down-fill"
-                  overlayClass="y-data-select"
-                >
-                  <template #option="data">
-                    <div class="flex w-full items-center justify-between">
-                      <span>{{ data.option.label }}</span>
-                      <span class="ml-2" v-show="data.selected">
-                        <svg-icon
-                          class="check"
-                          icon-class="check"
-                          size="16px"
-                          color="#a9dfd8"
-                        />
-                      </span>
-                    </div>
-                  </template>
-                </Select>
-              </FormItem>
-            </div>
+  <Dialog
+    title="数据导出"
+    :visible="visible"
+    :width="dialogWidth"
+    :before-close="handleClose"
+    @update:visible="(val) => (visible = val)"
+    class="export-dialog"
+  >
+    <div class="dialog-content h-full w-full overflow-y-auto">
+      <Form
+        ref="formRef"
+        :model="formData"
+        :rules="rules"
+        :label-width="100"
+        label-position="top"
+        class="dialog-body"
+      >
+        <div class="flex flex-wrap justify-between">
+          <div class="mb-[24px] w-full">
+            <CustomFormItem
+              label="导出格式"
+              prop="exportType"
+              v-model="formData.exportType"
+              form-type="select"
+              :options="exportTypeList"
+              :input-full-width="true"
+              showType="dialog"
+              required
+              placeholder="请选择导出格式"
+              label-position="top"
+            />
           </div>
-          <div class="export-config">
-            <div class="title">导出配置</div>
-            <div class="list flex flex-wrap">
-              <div
-                v-for="config of exportConfigList"
-                :key="config.key"
-                class="query-type flex items-center"
+
+          <div class="mb-[24px] w-full">
+            <CustomFormItem
+              label="导出配置"
+              prop="config"
+              form-type=""
+              showType="dialog"
+              required
+              :input-full-width="true"
+              label-position="top"
+            >
+              <CheckboxGroup
+                v-model="formData.config"
+                class="flex flex-wrap gap-4 pt-2"
               >
-                <Checkbox
-                  v-model="form.config"
-                  :inputId="config.key"
-                  name="config"
-                  :value="config.name"
-                />
-                <label
-                  :for="config.key"
-                  class="config-label ml-3 cursor-pointer select-none"
+                <div
+                  v-for="config of exportConfigList"
+                  :key="config.name"
+                  class="mr-4 flex items-center"
                 >
-                  {{ config.name }}
-                </label>
-              </div>
-            </div>
-          </div>
-          <div class="export-param export-config">
-            <div class="title">导出参数</div>
-            <div class="check-all flex items-center">
-              <Checkbox
-                v-model="paramCheckedAll"
-                inputId="param-checked-all"
-                name="param-checked-all"
-                value="全选"
-              />
-              <label
-                class="config-label ml-3 cursor-pointer select-none"
-                for="param-checked-all"
-              >
-                全选
-              </label>
-            </div>
-            <div class="default flex items-center">
-              <Checkbox
-                v-model="form.config"
-                name="default"
-                inputId="default"
-                value="默认分组"
-              />
-              <label
-                class="config-label ml-3 cursor-pointer select-none"
-                for="default"
-              >
-                默认分组
-              </label>
-            </div>
-            <div class="list flex flex-wrap">
-              <div
-                v-for="config of exportConfigList"
-                :key="config.key"
-                class="query-type flex items-center"
-              >
-                <Checkbox
-                  v-model="form.config"
-                  :inputId="config.key"
-                  name="config"
-                  :value="config.name"
-                />
-                <label
-                  :for="config.key"
-                  class="config-label ml-3 cursor-pointer select-none"
-                >
-                  {{ config.name }}
-                </label>
-              </div>
-            </div>
+                  <Checkbox
+                    :inputId="config.name"
+                    name="config"
+                    :value="config.name"
+                    :label="config.label"
+                  >
+                    {{ config.label }}
+                  </Checkbox>
+                </div>
+              </CheckboxGroup>
+            </CustomFormItem>
           </div>
         </div>
-        <div class="footer flex w-full justify-end">
-          <div class="export-btn">
-            <Button type="primary" class="cancel" @click="visible = false">
-              取消
-            </Button>
-            <Button type="primary" class="export">确定</Button>
-          </div>
-        </div>
-      </div>
-    </Dialog>
-  </div>
+      </Form>
+    </div>
+    <template #footer>
+      <span class="dialog-footer">
+        <Button @click="handleClose" class="mr-3" size="small">取 消</Button>
+        <Button
+          type="primary"
+          @click="handleSave"
+          :loading="loading"
+          size="small"
+        >
+          确 定
+        </Button>
+      </span>
+    </template>
+  </Dialog>
 </template>
 
 <script setup lang="ts">
-import { Button } from 'primevue'
+import { useAppStore } from '@common/store/modules/app'
 
-import { onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 
-import FormItem from '@/components/CustomForm/FormItem.vue'
+import {
+  BaseDialog,
+  Button,
+  Checkbox,
+  CheckboxGroup,
+  CustomFormItem,
+  Dialog,
+  Form,
+  FormItem,
+} from '@monorepo/ui'
 
 import Bus from '@/utils/eventbus'
 
+const app = useAppStore()
 const visible = ref(false)
-
+const formRef = ref()
+const loading = ref(false)
 const paramCheckedAll = ref(false)
 
-const form = reactive({
+const formData = reactive({
   exportType: '',
-  config: '',
+  config: [] as string[],
+  params: [] as string[],
 })
 
 const exportTypeList = [
   {
-    label: '遥测数据',
-    value: 'telemetry',
+    label: 'Excel表格',
+    value: 'excel',
   },
   {
-    label: '卫星数据',
-    value: 'satellite',
+    label: '二进制文件',
+    value: 'binary',
   },
 ]
 
 const exportConfigList = [
-  { name: '指令日志', key: '11' },
-  { name: '星上毫秒值', key: '22' },
-  { name: '星时错误数据', key: '33' },
-  { name: '星时错误数据', key: '33' },
-  { name: '星时错误数据', key: '33' },
-  { name: '星时错误数据', key: '33' },
-  { name: '星时错误数据', key: '33' },
-  { name: '星时错误数据', key: '33' },
-  { name: '星时错误数据', key: '33' },
-  { name: '星时错误数据', key: '33' },
+  {
+    name: 'seq',
+    label: '序号',
+    disabled: true,
+    defaultValue: true,
+  },
+  {
+    name: 'satellite',
+    label: '所属星',
+    disabled: true,
+    defaultValue: true,
+  },
+  {
+    name: 'warehousingTime',
+    label: '入库时间',
+    disabled: true,
+    defaultValue: true,
+  },
+  {
+    name: 'onboardTime',
+    label: '星上时间',
+    disabled: false,
+    defaultValue: false,
+  },
+  {
+    name: 'frameLength',
+    label: '帧长度',
+    disabled: false,
+    defaultValue: false,
+  },
+  {
+    name: 'frameData',
+    label: '帧数据',
+    disabled: false,
+    defaultValue: false,
+  },
+  {
+    name: 'describe',
+    label: '包描述',
+    disabled: false,
+    defaultValue: false,
+  },
+  {
+    name: 'package',
+    label: '包数据',
+    disabled: false,
+    defaultValue: false,
+  },
 ]
+
+const rules = {
+  exportType: [
+    { required: true, message: '请选择导出格式', trigger: 'change' },
+  ],
+  config: [{ required: true, message: '请选择导出配置', trigger: 'change' }],
+}
+
+const dialogWidth = computed(() => {
+  if (app.isMobile) {
+    return '100%'
+  }
+  return '600px'
+})
+
+const handleCheckAll = () => {
+  if (paramCheckedAll.value) {
+    formData.params = ['默认分组', ...exportConfigList.map((item) => item.name)]
+  } else {
+    formData.params = []
+  }
+}
+
+// 监听 params 变化以更新全选状态
+watch(
+  () => formData.params,
+  (val) => {
+    const allValues = ['默认分组', ...exportConfigList.map((item) => item.name)]
+    paramCheckedAll.value = val.length === allValues.length
+  }
+)
+
+const handleClose = () => {
+  visible.value = false
+  resetForm()
+}
+
+const resetForm = () => {
+  formData.exportType = ''
+  formData.config = []
+  formData.params = []
+  paramCheckedAll.value = false
+  formRef.value?.resetFields()
+}
+
+const handleSave = () => {
+  formRef.value?.validate((valid: boolean) => {
+    if (valid) {
+      loading.value = true
+    }
+  })
+}
 
 onMounted(() => {
   // 接受查询参数
   Bus.$on('openExportDialog', (query: any) => {
     visible.value = true
+    // 如果有传入参数，可以在这里初始化 formData
   })
 })
 
 onBeforeUnmount(() => {
-  // 移除事件监听器
   Bus.$off('openExportDialog')
 })
 </script>
 
 <style scoped lang="scss">
-.export-dialog-content {
-  user-select: none;
+.dialog-content {
+  padding: 20px;
 
-  .header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 16px;
-
-    span {
-      padding: 1px 4px;
-      font-size: 16px;
-      text-align: center;
-      border-radius: 2px;
-      transform: translateY(-1px);
-    }
-  }
-
-  .body {
-    padding: 0 32px;
-    margin: 12px 0;
-
-    .form-item {
-      :deep(label) {
-        color: #8e8e8e;
-      }
-    }
-
-    .p-checkbox-checked + .config-label {
-      color: #e7eff9 !important;
-    }
-
-    .title {
-      color: #8e8e8e;
-    }
-
-    .export-config {
-      padding-left: 4px;
-      margin-top: 16px;
-
-      .list {
-        padding-top: 14px;
-        padding-left: 12px;
-
-        .config-label {
-          margin-right: 20px;
-          color: #8e8e8e;
-        }
-      }
-
-      .query-type {
-        margin-bottom: 18px;
-      }
-    }
-
-    .check-all {
-      margin-top: 10px;
-      margin-bottom: 10px;
-    }
-
-    .check-all,
-    .default {
-      padding-left: 12px;
-
-      .config-label {
-        color: #8e8e8e;
-      }
-    }
-
-    .default {
-      margin-bottom: 2px;
-    }
-
-    .export-param {
-      .list {
-        padding-top: 4px;
-
-        .query-type {
-          margin-bottom: 4px;
-        }
-      }
-    }
-  }
-
-  .footer {
-    padding: 12px 16px;
-
-    button:first-child {
-      margin-right: 12px;
-    }
-
-    .export-btn {
-      .cancel {
-        font-size: var(--text-10);
-        font-style: normal;
-        font-weight: 700;
-        color: #8e8e8e;
-        background-color: transparent;
-        border: 0;
-
-        &:hover {
-          color: #fff;
-        }
-      }
-
-      .export {
-        width: 44px;
-        height: 24px;
-        font-size: var(--text-10);
-        font-weight: 700;
-        background-color: #a9dfd8;
-        border: 0;
-        border-radius: 4px;
-
-        &:hover {
-          background-color: #79d3c4;
-        }
-      }
-    }
-  }
-}
-</style>
-
-<style lang="scss">
-.save-param-dialog {
-  padding: 0 !important;
-
-  .export-dialog {
-    padding: 0 !important;
-  }
-
-  .close-icon {
-    &:hover {
-      .svg-icon {
-        use {
-          fill: #fff;
-        }
-      }
-    }
+  :deep(.el-form-item__label) {
+    color: var(--text-primary);
+    font-weight: 500;
   }
 }
 </style>

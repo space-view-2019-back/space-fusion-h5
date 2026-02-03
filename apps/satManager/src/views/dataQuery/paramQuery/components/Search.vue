@@ -61,7 +61,7 @@
         date-format="YYYY-MM-DD HH:mm:ss"
         time-format="HH:mm:ss"
         size="small"
-        :shortcuts="frontAndBackShortcuts"
+        :shortcuts="shortcuts"
         style="width: 360px"
         clearable
       />
@@ -111,8 +111,8 @@
     </FormItem>
 
     <div class="btns flex flex-1 items-center justify-end">
-      <div class="mr-[12px]" @click="saveParam">
-        <Button size="small" class="!px-[5px]">
+      <div class="mr-[5px]" @click="saveParam">
+        <Button size="small">
           <template #icon>
             <SvgIcon icon-class="save" size="18px" />
           </template>
@@ -120,8 +120,8 @@
         </Button>
       </div>
 
-      <div class="mr-[12px]" @click="showTable">
-        <Button size="small" class="!px-[5px]">
+      <div class="mr-[5px]" @click="showTable">
+        <Button size="small">
           <template #icon>
             <SvgIcon icon-class="search-2" size="12px" />
           </template>
@@ -129,8 +129,8 @@
         </Button>
       </div>
 
-      <div class="mr-[12px]" @click="showCharts">
-        <Button size="small" class="!px-[5px]">
+      <div class="mr-[5px]" @click="showCharts">
+        <Button size="small">
           <template #icon>
             <SvgIcon icon-class="display" size="10px" />
           </template>
@@ -138,8 +138,8 @@
         </Button>
       </div>
 
-      <div class="" @click="showChartsInterval">
-        <Button size="small" class="!px-[5px]">
+      <div @click="showChartsInterval" class="mr-[5px]">
+        <Button size="small">
           <template #icon>
             <SvgIcon icon-class="范围" size="10px" />
           </template>
@@ -147,8 +147,8 @@
         </Button>
       </div>
 
-      <!-- <div @click="openExportDialog">
-        <Button size="small" class="!px-[5px]">
+      <!-- <div @click="openExportDialog" class="mr-[5px]">
+        <Button size="small">
           <template #icon>
             <SvgIcon icon-class="export" size="16px" />
           </template>
@@ -171,9 +171,10 @@
 <script setup lang="ts">
 import FormItem from '@satManager/components/CustomForm/FormItem.vue'
 import { frontAndBackShortcuts } from '@satManager/utils/dateUtils'
+import dayjs from 'dayjs'
 import { debounce } from 'lodash-es'
 
-import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import { ElMessage } from 'element-plus'
 
@@ -192,6 +193,7 @@ import Bus from '@/utils/eventbus'
 import { telemetryTypes } from '../config/index'
 import { TreeProcessorFun } from '../fun/index'
 import { useSearch } from '../hooks/search'
+import ExportDialog from './ExportDialog.vue'
 import ParamSelectDialog from './ParamSelectDialog.vue'
 import SaveDialog from './SaveDialog.vue'
 
@@ -200,6 +202,49 @@ const PQStore = useParamQueryStore()
 
 const { form, typeList, queryTypeList, showTypes, setQueryType, validate } =
   useSearch()
+
+const shortcuts = computed(() => {
+  return [
+    {
+      text: '近3小时',
+      value: [dayjs().subtract(1, 'hour').toISOString(), dayjs().toISOString()],
+    },
+    {
+      text: '近6小时',
+      value: [dayjs().subtract(6, 'hour').toISOString(), dayjs().toISOString()],
+    },
+    {
+      text: '近12小时',
+      value: [
+        dayjs().subtract(12, 'hour').toISOString(),
+        dayjs().toISOString(),
+      ],
+    },
+    {
+      text: '近1天',
+      value: [dayjs().subtract(1, 'day').toISOString(), dayjs().toISOString()],
+    },
+    {
+      text: '近2天',
+      value: [dayjs().subtract(2, 'day').toISOString(), dayjs().toISOString()],
+    },
+    {
+      text: '近3天',
+      value: [dayjs().subtract(3, 'day').toISOString(), dayjs().toISOString()],
+    },
+    {
+      text: '近1周',
+      value: [dayjs().subtract(1, 'week').toISOString(), dayjs().toISOString()],
+    },
+    {
+      text: '近1月',
+      value: [
+        dayjs().subtract(1, 'month').toISOString(),
+        dayjs().toISOString(),
+      ],
+    },
+  ]
+})
 
 const showChartsInterval = () => {
   if (validate()) {

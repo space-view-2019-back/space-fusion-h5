@@ -32,7 +32,7 @@
               border="none"
               class="ins-table"
               ref="tableRef"
-              :row-config="{ isCurrent: true, height: 40, isHover: true }"
+              :row-config="{ height: 40, isHover: true }"
               :scroll-y="{ enabled: true, gt: 0 }"
               @cell-dblclick="handleCellDblclick"
             >
@@ -575,12 +575,6 @@ defineExpose({
   display: flex;
   flex-direction: column;
   background: var(--fill-base);
-
-  :deep(.row--current) {
-    background: var(--reply-color) !important;
-    color: var(--primary-color) !important;
-    font-weight: 500;
-  }
 }
 
 /* 标红被禁用的指令 */
