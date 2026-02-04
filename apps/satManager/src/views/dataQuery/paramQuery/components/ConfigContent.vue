@@ -57,7 +57,7 @@
               <div class="text-center">配置名称</div>
             </template>
           </vxe-column>
-          <vxe-column field="createAt" title="配置人" />
+          <vxe-column field="createUser" title="配置人" />
           <vxe-column field="age2" title="可见范围" width="100px">
             <template #default="{ row }">
               <div>
@@ -156,7 +156,6 @@ const setConfig = (row: authQueryListRES) => {
   }
   PQStore.setCurrentConfig(row)
   const config = JSON.parse(row.authDetail)
-  console.log('🚀 ~ setConfig ~ config:', config)
   Bus.$emit('configChange', config.paramTree)
   Bus.$emit('searchParamsChange', config)
 
@@ -165,6 +164,23 @@ const setConfig = (row: authQueryListRES) => {
     Bus.$emit('refreshChart')
   })
 }
+
+const setCheckMap = () => {
+  checkMap.value = {}
+  if (!PQStore.currentConfig) {
+    return
+  }
+  checkMap.value[PQStore.currentConfig.id] = true
+}
+
+watch([() => PQStore.currentConfig], () => {
+  setCheckMap()
+})
+
+onMounted(() => {
+  setCheckMap()
+})
+
 const setRowClassName = ({ row }: { row: authQueryListRES }) => {
   if (checkMap.value[row.id]) {
     return 'active-row'

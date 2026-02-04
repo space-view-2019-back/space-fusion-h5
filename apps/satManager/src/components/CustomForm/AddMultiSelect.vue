@@ -7,7 +7,7 @@
       @click="toggleDropdown(true)"
     >
       <div
-        class="input-box flex flex-wrap gap-2"
+        class="input-box flex flex-wrap items-center gap-2"
         :class="{ 'justify-center': !isFocused }"
       >
         <!-- 已选择的标签 -->
@@ -35,7 +35,7 @@
           v-if="isFocused || !selectedItems.length"
           class=""
           :class="[
-            'h-[16px] bg-transparent text-center text-white transition-all duration-200 outline-none',
+            'h-[16px] bg-transparent text-center text-(--text-primary) transition-all duration-200 outline-none',
             !selectedItems.length && !isFocused ? 'min-w-20' : 'w-16',
           ]"
           :placeholder="

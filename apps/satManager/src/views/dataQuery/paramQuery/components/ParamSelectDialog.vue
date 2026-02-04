@@ -247,7 +247,7 @@
       </div>
       <!-- 分组预览 -->
       <div
-        class="grouping-view !min-w-[320px] flex-1"
+        class="grouping-view min-w-[320px]! flex-1"
         :style="{
           height: containerHeight + 'px',
           overflow: 'auto',
@@ -256,7 +256,7 @@
         <div class="header flex w-full items-center justify-between">
           <div class="label flex-1">分组预览</div>
 
-          <div>
+          <div class="w-[130px] text-right">
             <Button size="small" @click="addGroup">添加分组</Button>
           </div>
         </div>
@@ -920,6 +920,7 @@ onBeforeUnmount(() => {
 
 .param-select {
   height: 100%;
+  width: 100%;
   background: var(--fill-dark);
   :deep(.el-input__wrapper) {
     border: 0 !important;
@@ -1141,7 +1142,6 @@ onBeforeUnmount(() => {
   }
 
   .grouping-view {
-    width: 238px;
     padding: 8px;
     padding-top: 0;
     border-left: 1px solid var(--border-dark);

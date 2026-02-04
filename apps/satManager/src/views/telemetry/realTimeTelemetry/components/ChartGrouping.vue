@@ -540,7 +540,7 @@ const initChart = async (param: any) => {
             return obj
           },
           axisPointer: {
-            type: 'line',
+            type: 'cross',
             lineStyle: {
               color: themeColors.value.axisPointerColor,
             },

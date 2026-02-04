@@ -147,14 +147,14 @@
         </Button>
       </div>
 
-      <!-- <div @click="openExportDialog" class="mr-[5px]">
+      <div @click="openExportDialog" class="mr-[5px]">
         <Button size="small">
           <template #icon>
             <SvgIcon icon-class="export" size="16px" />
           </template>
           <span class="ml-[4px]">数据导出</span>
         </Button>
-      </div> -->
+      </div>
     </div>
 
     <!-- 参数选择 -->
@@ -164,7 +164,7 @@
     <SaveDialog :validate="validate" />
 
     <!-- 数据导出 -->
-    <!-- <ExportDialog /> -->
+    <ExportDialog />
   </div>
 </template>
 
@@ -335,7 +335,10 @@ const openParamSelectDialog = () => {
 }
 
 const openExportDialog = () => {
-  Bus.$emit('openExportDialog')
+  Bus.$emit('openExportDialog', {
+    ...form.value,
+    showTypes: showTypes.value,
+  })
 }
 
 const saveParam = () => {

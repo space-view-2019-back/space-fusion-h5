@@ -17,7 +17,7 @@
         class="dialog-body"
       >
         <div class="flex flex-wrap justify-between">
-          <div class="mb-[24px] w-full">
+          <!-- <div class="mb-[24px] w-full">
             <CustomFormItem
               label="导出格式"
               prop="exportType"
@@ -30,7 +30,7 @@
               placeholder="请选择导出格式"
               label-position="top"
             />
-          </div>
+          </div> -->
 
           <div class="mb-[24px] w-full">
             <CustomFormItem
@@ -48,13 +48,13 @@
               >
                 <div
                   v-for="config of exportConfigList"
-                  :key="config.name"
+                  :key="config.value"
                   class="mr-4 flex items-center"
                 >
                   <Checkbox
-                    :inputId="config.name"
+                    :inputId="config.value"
                     name="config"
-                    :value="config.name"
+                    :value="config.value"
                     :label="config.label"
                   >
                     {{ config.label }}
@@ -84,18 +84,18 @@
 
 <script setup lang="ts">
 import { useAppStore } from '@common/store/modules/app'
+import { useExportOrUpload } from '@common/views/LowCodeView/hooks/exportOrUpload'
+import { paramDataApi } from '@satManager/utils/generatedRequest'
 
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 
 import {
-  BaseDialog,
   Button,
   Checkbox,
   CheckboxGroup,
   CustomFormItem,
   Dialog,
   Form,
-  FormItem,
 } from '@monorepo/ui'
 
 import Bus from '@/utils/eventbus'
@@ -112,65 +112,38 @@ const formData = reactive({
   params: [] as string[],
 })
 
-const exportTypeList = [
-  {
-    label: 'Excel表格',
-    value: 'excel',
-  },
-  {
-    label: '二进制文件',
-    value: 'binary',
-  },
-]
-
 const exportConfigList = [
   {
-    name: 'seq',
-    label: '序号',
-    disabled: true,
-    defaultValue: true,
+    label: '关联指令查询',
+    value: 'showInstructionInfo',
   },
   {
-    name: 'satellite',
-    label: '所属星',
-    disabled: true,
-    defaultValue: true,
+    label: '显示源码值',
+    value: 'showRawValue',
   },
   {
-    name: 'warehousingTime',
-    label: '入库时间',
-    disabled: true,
-    defaultValue: true,
+    label: '显示工程值（不带单位）',
+    value: 'showParamValue',
   },
   {
-    name: 'onboardTime',
-    label: '星上时间',
-    disabled: false,
-    defaultValue: false,
+    label: '显示工程值（带单位）',
+    value: 'showParamValueDetail',
   },
   {
-    name: 'frameLength',
-    label: '帧长度',
-    disabled: false,
-    defaultValue: false,
+    label: '显示插入时间',
+    value: 'showInsertTime',
   },
   {
-    name: 'frameData',
-    label: '帧数据',
-    disabled: false,
-    defaultValue: false,
+    label: '显示星上时间',
+    value: 'showSatelliteTime',
   },
   {
-    name: 'describe',
-    label: '包描述',
-    disabled: false,
-    defaultValue: false,
+    label: '显示精确的星上时间',
+    value: 'accurateSatelliteTime',
   },
   {
-    name: 'package',
-    label: '包数据',
-    disabled: false,
-    defaultValue: false,
+    label: '显示星时错误数据',
+    value: 'showErrorSatelliteTimeData',
   },
 ]
 
@@ -185,12 +158,15 @@ const dialogWidth = computed(() => {
   if (app.isMobile) {
     return '100%'
   }
-  return '600px'
+  return '800px'
 })
 
 const handleCheckAll = () => {
   if (paramCheckedAll.value) {
-    formData.params = ['默认分组', ...exportConfigList.map((item) => item.name)]
+    formData.params = [
+      '默认分组',
+      ...exportConfigList.map((item) => item.value),
+    ]
   } else {
     formData.params = []
   }
@@ -200,7 +176,10 @@ const handleCheckAll = () => {
 watch(
   () => formData.params,
   (val) => {
-    const allValues = ['默认分组', ...exportConfigList.map((item) => item.name)]
+    const allValues = [
+      '默认分组',
+      ...exportConfigList.map((item) => item.value),
+    ]
     paramCheckedAll.value = val.length === allValues.length
   }
 )
@@ -219,18 +198,66 @@ const resetForm = () => {
 }
 
 const handleSave = () => {
-  formRef.value?.validate((valid: boolean) => {
+  formRef.value?.validate(async (valid: boolean) => {
     if (valid) {
       loading.value = true
+      console.log(searchData.value, 'searchDatasearchData')
+
+      try {
+        const query: any = {
+          ...searchData.value,
+          paramTypes: searchData.value.paramTypes,
+          paramIds: searchData.value.params.map((i: any) => i.v),
+          searchTimeRange: searchData.value.time,
+        }
+        formData.config.forEach((item) => {
+          query[item] = true
+        })
+
+        const res = await paramDataApi.paramDataControllerExportToExcel(query, {
+          responseType: 'blob',
+        })
+        // @ts-ignore
+        if (res.data) {
+          // @ts-ignore
+          const blob = new Blob([res.data])
+          const url = window.URL.createObjectURL(blob)
+          const link = document.createElement('a')
+          link.style.display = 'none'
+          link.href = url
+          let fileName = 'template.xlsx'
+          const headers = (res as any).headers
+          if (headers && headers['content-disposition']) {
+            const match = headers['content-disposition'].match(/filename=(.*)/)
+            if (match && match[1]) {
+              fileName = decodeURIComponent(match[1].replace(/['"]/g, ''))
+            }
+          } else if (headers && headers['file-name']) {
+            fileName = decodeURIComponent(headers['file-name'])
+          }
+
+          link.setAttribute('download', fileName)
+          document.body.appendChild(link)
+          link.click()
+          document.body.removeChild(link)
+          window.URL.revokeObjectURL(url)
+          visible.value = false
+        }
+      } catch (error) {
+        console.log(error, 'error')
+      } finally {
+        loading.value = false
+      }
     }
   })
 }
 
+const searchData = ref<any>({})
 onMounted(() => {
   // 接受查询参数
   Bus.$on('openExportDialog', (query: any) => {
     visible.value = true
-    // 如果有传入参数，可以在这里初始化 formData
+    searchData.value = query
   })
 })
 
@@ -242,6 +269,7 @@ onBeforeUnmount(() => {
 <style scoped lang="scss">
 .dialog-content {
   padding: 20px;
+  padding-top: 0;
 
   :deep(.el-form-item__label) {
     color: var(--text-primary);

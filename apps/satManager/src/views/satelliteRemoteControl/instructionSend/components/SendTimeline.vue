@@ -62,7 +62,7 @@
         <TimeLine
           v-if="insTimeline && insTimeline.data && insTimeline.data.length > 0"
         >
-          <TimerLineItem
+          <el-timeline-item
             v-for="item in insTimeline.data"
             :key="item.id"
             placement="top"
@@ -353,7 +353,7 @@
                 </Steps>
               </div>
             </div>
-          </TimerLineItem>
+          </el-timeline-item>
         </TimeLine>
 
         <div
@@ -626,7 +626,6 @@ watch([() => currentPlan.value?.id], () => {
 })
 
 const onWSMessage = (data: any) => {
-  console.log(data, 'onWSMessagedata')
   if (!data) {
     queueStatus.value = enums.queueStatus.NOT_START.value
     queueStatusDesc.value = ''
@@ -641,6 +640,7 @@ const onWSMessage = (data: any) => {
   instructionSendStore.setQueueStatus(queueStatus.value)
   insTimeline.value.data = data.messageList
   instructionSendStore.setJudgeParamData(data.paramData)
+  console.log(insTimeline.value, 'onWSMessagedata')
 }
 
 onWSMessage({})
