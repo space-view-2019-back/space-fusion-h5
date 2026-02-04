@@ -129,6 +129,24 @@
       @plan-selected="handlePlanSelected"
       v-auth="['圈次切换', route, app.satellite?.id]"
     />
+
+    <!-- 标记点提示弹窗 -->
+    <Teleport to="body">
+      <div
+        v-if="markPointTooltip.visible"
+        class="mark-point-tooltip"
+        :style="{
+          left: markPointTooltip.x + 'px',
+          top: markPointTooltip.y + 'px',
+        }"
+        @click.stop
+      >
+        <div class="tooltip-content">
+          <div class="tooltip-title">{{ markPointTooltip.data?.typeName }}</div>
+          <div class="tooltip-time">{{ markPointTooltip.data?.time }}</div>
+        </div>
+      </div>
+    </Teleport>
   </div>
 </template>
 
@@ -244,12 +262,20 @@ const themeColors = computed(() => {
     normalFrameColor: '#5bb1a6',
     errorFrameColor: '#f56c6c',
     abnormalFrameColor: '#e0b83e',
+    splitLineColor: isDark ? '#6e7079' : '#6e7079',
   }
 })
 
 // 遥测图表 Hooks
-const { updateChart, downloadChart, setDataHeight, initChart, chart } =
-  useTelemetryChart(props, themeColors, telemetryFrameRef, chartClassName)
+const {
+  updateChart,
+  downloadChart,
+  setDataHeight,
+  initChart,
+  chart,
+  markPointTooltip,
+  hideMarkPointTooltip,
+} = useTelemetryChart(props, themeColors, telemetryFrameRef, chartClassName)
 
 // 遥测状态 Hooks
 const { percentageColors, getPercentage, timeDesc } = useTelemetryStatus(
@@ -369,6 +395,49 @@ onMounted(() => {
       padding-right: 0 !important;
       padding-left: 0 !important;
     }
+  }
+}
+
+// 标记点提示弹窗样式
+.mark-point-tooltip {
+  position: fixed;
+  z-index: 9999;
+  pointer-events: auto;
+  transform: translate(-50%, -100%) translateY(-10px);
+  animation: fadeIn 0.15s ease-in-out;
+
+  .tooltip-content {
+    min-width: 200px;
+    padding: 10px;
+    background: v-bind('themeColors.tooltipBg');
+    border: 1px solid rgba(0, 0, 0, 0.3);
+    border-radius: 4px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    backdrop-filter: blur(10px);
+    color: v-bind('themeColors.textColor');
+    font-size: 12px;
+  }
+
+  .tooltip-title {
+    margin-bottom: 4px;
+    font-size: 13px;
+    font-weight: normal;
+  }
+
+  .tooltip-time {
+    font-size: 12px;
+    opacity: 0.9;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -100%) translateY(-15px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -100%) translateY(-10px);
   }
 }
 </style>

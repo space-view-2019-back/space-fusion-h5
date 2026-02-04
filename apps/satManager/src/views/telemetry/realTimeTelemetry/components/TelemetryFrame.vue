@@ -348,15 +348,15 @@ const initChart = () => {
     backgroundColor: themeColors.value.backgroundColor,
     grid: {
       top: '30%',
-      left: '0%',
-      right: '1%',
+      left: '3%',
+      right: '2%',
       bottom: '20%',
       containLabel: true,
     },
     xAxis: [
       {
         type: 'category',
-        boundaryGap: false,
+        boundaryGap: true,
         data: chartData.value.timeList,
         axisTick: {
           show: false,

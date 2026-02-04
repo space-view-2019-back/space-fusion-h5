@@ -77,7 +77,7 @@
         </template>
       </vxe-column>
 
-      <vxe-column title="上注状态" width="80">
+      <vxe-column title="上注状态" width="100">
         <template #default="{ row }">
           <el-tag :type="getInstructionSendFlagType(row.instructionSendFlag)">
             {{ getInstructionSendFlagText(row.instructionSendFlag) }}
@@ -165,15 +165,14 @@ import { useElementSize } from '@vueuse/core'
 
 import { computed, ref, watch } from 'vue'
 
-import { Button, Tag } from '@monorepo/ui'
 import { useRoute } from 'vue-router'
+
+import { Button, Tag } from '@monorepo/ui'
 
 import DataTransmissionTaskDetailDialog from './DataTransmissionTaskDetailDialog.vue'
 import LogDetailDialog from './LogDetailDialog.vue'
 
-
 const route = useRoute()
-
 
 defineProps<{
   tableData: any[]
