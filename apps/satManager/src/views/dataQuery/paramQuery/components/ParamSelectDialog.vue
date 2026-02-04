@@ -169,7 +169,12 @@
                   />
                 </template>
               </vxe-column>
-              <vxe-column title="参数代号" width="100" show-overflow>
+              <vxe-column
+                title="参数代号"
+                width="80"
+                show-overflow
+                align="center"
+              >
                 <template #default="{ row }">
                   <span>{{ row.l.split('_')[0] }}</span>
                 </template>
@@ -1041,8 +1046,11 @@ onBeforeUnmount(() => {
     .satellite-param-list {
       margin-top: 8px;
       user-select: none;
+      max-width: 100%;
 
       .param-list {
+        width: calc(100% - 150px);
+        overflow-x: hidden;
         border: 0;
         border-left: 1px solid var(--border-dark);
       }

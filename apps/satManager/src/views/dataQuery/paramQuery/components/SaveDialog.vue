@@ -286,9 +286,9 @@ const saveParams = async () => {
         // 保存分组信息
         tableData: PQStore.tableData,
         paramTypes: searchParams.value.paramTypes,
-        time: searchParams.value.time,
-        timeType: searchParams.value.timeType,
-        showTypes: searchParams.value.showTypes,
+        // time: searchParams.value.time,
+        // timeType: searchParams.value.timeType,
+        // showTypes: searchParams.value.showTypes,
       }),
     }
 

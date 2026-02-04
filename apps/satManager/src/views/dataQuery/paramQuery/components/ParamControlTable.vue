@@ -213,7 +213,9 @@ const tableData = computed(() => {
  */
 watch([() => PQStore.contentHeight], () => {
   // getHeight()
-  requestAnimationFrame(Table.value.recalculate)
+  if (Table.value) {
+    requestAnimationFrame(Table.value?.recalculate)
+  }
 })
 
 /**
@@ -222,13 +224,15 @@ watch([() => PQStore.contentHeight], () => {
 
 const Table = ref()
 watch([() => width.value], () => {
-  requestAnimationFrame(Table.value.recalculate)
+  if (Table.value) {
+    requestAnimationFrame(Table.value?.recalculate)
+  }
 })
 
 watch([() => PQStore.showDataConfigContent], () => {
   if (Table.value) {
     intervalFun(() => {
-      requestAnimationFrame(Table.value.recalculate)
+      requestAnimationFrame(Table.value?.recalculate)
     }, 700)
   }
 })

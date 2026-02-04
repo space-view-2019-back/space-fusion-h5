@@ -422,7 +422,7 @@ watch(
     () => AppStore.sidebarWidth,
   ],
   () => {
-    requestAnimationFrame(Table.value.recalculate)
+    requestAnimationFrame(Table.value?.recalculate)
   }
 )
 
@@ -436,7 +436,7 @@ const tableWidth = computed(() => {
 watch([() => DQStore.showDataConfigContent], () => {
   if (Table.value) {
     intervalFun(() => {
-      requestAnimationFrame(Table.value.recalculate)
+      requestAnimationFrame(Table.value?.recalculate)
     }, 700)
   }
 })
