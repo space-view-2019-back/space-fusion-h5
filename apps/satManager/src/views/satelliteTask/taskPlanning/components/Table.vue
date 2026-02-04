@@ -405,18 +405,22 @@ const saveDataTransmissionTasks = async (tasks: any[]) => {
     taskTemp.stationId = task.targetId
     taskTemp.scheduledStartTime = task.startTime
     taskTemp.scheduledEndTime = task.endTime
-    taskTemp.telemetryPlanId = task.settings.telemetryPlanId
+    taskTemp.telemetryPlanId = task.settings?.telemetryPlanId
     delete taskTemp.id
-
-    params.push({
-      satelliteId: satelliteId.value,
-      isNeedInstruction: true,
-      instructionTemplate: taskTemp.instructionTemplate,
-      templateOptions: taskTemp.settings.templateUserOptions,
-      dataTransmissionTask: taskTemp,
-    })
+    if (task.settings) {
+      params.push({
+        satelliteId: satelliteId.value,
+        isNeedInstruction: true,
+        instructionTemplate: taskTemp.instructionTemplate,
+        templateOptions: taskTemp.settings.templateUserOptions,
+        dataTransmissionTask: taskTemp,
+      })
+    }
   })
-  // await DataTransmissionTaskModel.saveBatch(params)
+  if (params.length === 0) {
+    ElMessage.error('不存在需要保存的数传任务')
+    return
+  }
   try {
     const response =
       await dataTransmissionTaskApi.dataTransmissionTaskControllerSaveBatch({
