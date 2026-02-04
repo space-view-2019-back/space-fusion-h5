@@ -262,10 +262,13 @@ onMounted(() => {
     loop: true,
   })
 
-  // 初始化阿里云验证码（仅在生产环境且非IP访问时）
-  // if (import.meta.env.PROD && !isIPAddress() && !isLocalhost()) {
-  // }
-  initAliyunCaptcha()
+  // 判断是否为商密网环境
+  const isCommercialSecurityNetwork = isIPAddress() && import.meta.env.PROD
+
+  // 非商密网环境才初始化阿里云验证码
+  if (!isCommercialSecurityNetwork) {
+    initAliyunCaptcha()
+  }
 
   // 组件卸载时清理资源
   onUnmounted(() => {
@@ -389,9 +392,18 @@ const getVerificationCode = async () => {
     return
   }
 
-  // 所有环境都通过阿里云验证码验证
-  // 点击按钮会自动触发阿里云验证码（因为 button 参数绑定了 #get-code-button）
-  sendLoading.value = true
+  // 判断是否为商密网环境
+  const isCommercialSecurityNetwork = isIPAddress() && import.meta.env.PROD
+
+  if (isCommercialSecurityNetwork) {
+    // 商密网环境：直接调用简化的验证流程
+    const phone = mobile.value.replace(/\s+/g, '')
+    await getVerificationByIpAddress(phone)
+  } else {
+    // 非商密网环境：通过阿里云验证码验证
+    // 点击按钮会自动触发阿里云验证码（因为 button 参数绑定了 #get-code-button）
+    sendLoading.value = true
+  }
 }
 
 /**
