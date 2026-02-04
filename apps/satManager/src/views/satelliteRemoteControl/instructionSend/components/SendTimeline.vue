@@ -165,7 +165,7 @@
                   <!-- 指令前判 -->
                   <Step
                     title="指令前判"
-                    :status="getStepStatus(0, item.sendStatus)"
+                    :status="getStepStatus(item.judgeLog?.beforeJudge)"
                     v-if="item.instructionSendType != 4"
                   >
                     <template #icon>
@@ -229,7 +229,7 @@
                   <!-- 指令发送 -->
                   <Step
                     title="指令发送"
-                    :status="getStepStatus(1, item.sendStatus)"
+                    :status="getStepStatus(item.judgeLog?.sendStation)"
                   >
                     <template #icon>
                       <el-icon
@@ -292,7 +292,7 @@
                   <!-- 指令后判 -->
                   <Step
                     title="指令后判"
-                    :status="getStepStatus(2, item.sendStatus)"
+                    :status="getStepStatus(item.judgeLog?.afterJudge)"
                     v-if="item.instructionSendType != 4"
                   >
                     <template #icon>
@@ -578,43 +578,71 @@ const getStepsActive = (status: number) => {
   return 3 // HANDLE_SUCCESS (41) etc.
 }
 
-const getStepStatus = (stepIndex: number, status: number) => {
-  // Step 0: Pre-judge
-  if (stepIndex === 0) {
-    if (status === enums.sendStatus.PREJUDGE_GOING.value) return 'process'
-    if (status === enums.sendStatus.PREJUDGE_WRONG.value) return 'error'
-    if (status >= enums.sendStatus.PREJUDGE_SUCCESS.value) return 'success'
-    return 'wait'
-  }
-
-  // Step 1: Send
-  if (stepIndex === 1) {
-    if (status === enums.sendStatus.SEND_ERROR.value) return 'error'
-    if (status >= enums.sendStatus.SEND_SUCCESS.value) return 'success'
+const getStepStatus = (logList: any) => {
+  if (logList) {
+    // 包含等待中
     if (
-      status >= enums.sendStatus.PREJUDGE_SUCCESS.value &&
-      status < enums.sendStatus.SEND_SUCCESS.value
+      logList.some(
+        (item: any) => item.judgeStatus === enums.judgeStatus.JUDGING.value
+      )
     ) {
-      return 'process' // Active but waiting/sending
+      return 'process'
     }
-    return 'wait'
-  }
-
-  // Step 2: After-judge
-  if (stepIndex === 2) {
-    if (status === enums.sendStatus.AFTERJUDGE_GOING.value) return 'process'
-    if (status === enums.sendStatus.AFTERJUDGE_ERROR.value) return 'error'
-    if (status >= enums.sendStatus.HANDLE_SUCCESS.value) return 'success'
+    // 包含失败
     if (
-      status >= enums.sendStatus.SEND_SUCCESS.value &&
-      status < enums.sendStatus.HANDLE_SUCCESS.value
+      logList.some(
+        (item: any) => item.judgeStatus === enums.judgeStatus.FAIL.value
+      )
     ) {
-      return 'process' // Active but waiting
+      return 'error'
     }
-    return 'wait'
+    // 包含成功
+    if (
+      logList.some(
+        (item: any) => item.judgeStatus === enums.judgeStatus.SUCCESS.value
+      )
+    ) {
+      return 'success'
+    }
   }
-
   return 'wait'
+
+  // // Step 0: Pre-judge
+  // if (stepIndex === 0) {
+  //   if (status === enums.sendStatus.PREJUDGE_GOING.value) return 'process'
+  //   if (status === enums.sendStatus.PREJUDGE_WRONG.value) return 'error'
+  //   if (status >= enums.sendStatus.PREJUDGE_SUCCESS.value) return 'success'
+  //   return 'wait'
+  // }
+
+  // // Step 1: Send
+  // if (stepIndex === 1) {
+  //   if (status === enums.sendStatus.SEND_ERROR.value) return 'error'
+  //   if (status >= enums.sendStatus.SEND_SUCCESS.value) return 'success'
+  //   if (
+  //     status >= enums.sendStatus.PREJUDGE_SUCCESS.value &&
+  //     status < enums.sendStatus.SEND_SUCCESS.value
+  //   ) {
+  //     return 'process' // Active but waiting/sending
+  //   }
+  //   return 'wait'
+  // }
+
+  // // Step 2: After-judge
+  // if (stepIndex === 2) {
+  //   return 'process'
+
+  //   // if (status === enums.sendStatus.AFTERJUDGE_GOING.value) return 'process'
+  //   // if (status === enums.sendStatus.AFTERJUDGE_ERROR.value) return 'error'
+  //   // if (status >= enums.sendStatus.HANDLE_SUCCESS.value) return 'success'
+  //   // if (
+  //   //   status >= enums.sendStatus.SEND_SUCCESS.value &&
+  //   //   status < enums.sendStatus.HANDLE_SUCCESS.value
+  //   // ) {
+  //   //   return 'process' // Active but waiting
+  //   // }
+  //   // return 'wait'
+  // }
 }
 
 const reconnectSocket = () => {
