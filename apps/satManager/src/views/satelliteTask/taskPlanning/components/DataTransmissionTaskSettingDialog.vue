@@ -1,7 +1,7 @@
 <template>
   <Dialog
     v-model:visible="visible"
-    title="数传任务设置"
+    :title="isBatch ? '批量数传任务设置' : '数传任务设置'"
     :close-on-click-modal="false"
     class="data-transmission-setting-dialog"
   >
@@ -43,6 +43,16 @@
 
       <!-- 任务模板选择 -->
       <div class="h-full flex-1 overflow-auto">
+        <!-- 批量设置提示 -->
+        <div
+          v-if="isBatch"
+          class="mb-3 rounded bg-blue-50 px-3 py-2 text-sm text-blue-600"
+        >
+          <span class="font-medium">批量设置模式：</span>
+          正在为 {{ batchTaskRows.length }}
+          个任务进行批量设置，将统一应用测控圈次、指令模板和码速率
+        </div>
+
         <el-row :gutter="10" class="mb-2">
           <el-col :span="4">数传时间</el-col>
           <el-col :span="9">
@@ -163,6 +173,9 @@ import TemplateDisplay from './TemplateDisplay.vue'
 const app = useAppStore()
 const satelliteId = computed(() => app.satellite?.id || '')
 const satellite = computed(() => app.satellite)
+const isBatch = ref(false)
+// 批量任务列表
+const batchTaskRows = ref<any[]>([])
 
 const visible = ref(false)
 const isLoading = ref(true)
@@ -366,34 +379,64 @@ const resetData = () => {
   setting.template = null
   setting.instructionTemplate = null
   setting.templateUserOptions = {}
+
+  // 清空批量任务列表
+  batchTaskRows.value = []
+  isBatch.value = false
 }
 
 // 显示数传设置对话框
 const showDataTransmissionSetting = async (taskRow: any) => {
-  resetData()
-  visible.value = true
+  if (Array.isArray(taskRow)) {
+    // 批量任务设置
+    resetData()
+    isBatch.value = true
+    visible.value = true
 
-  // 设置任务行数据
-  const tempTaskRow = cloneDeep(taskRow)
-  setting.taskRow = {
-    ...tempTaskRow,
-    fakeId: tempTaskRow.fakeId,
+    // 保存批量任务列表
+    batchTaskRows.value = cloneDeep(taskRow)
+
+    // 使用第一个任务的时间范围来初始化
+    const firstTask = taskRow[0]
+    setting.taskRow = {
+      startTime: firstTask.startTime || '',
+      endTime: firstTask.endTime || '',
+    }
+
+    // 初始化数据
+    await Promise.all([initPlanTable(), initInstructionTemplates()])
+
+    nextTick(() => {
+      templateDisplayRef.value?.resetData?.()
+    })
+  } else {
+    // 单个任务设置
+    resetData()
+    isBatch.value = false
+    visible.value = true
+
+    // 设置任务行数据
+    const tempTaskRow = cloneDeep(taskRow)
+    setting.taskRow = {
+      ...tempTaskRow,
+      fakeId: tempTaskRow.fakeId,
+    }
+    // 默认任务开始时间为数传任务的预计开始时间
+    if (tempTaskRow.startTime) {
+      setting.taskRow.startTime = tempTaskRow.startTime
+    }
+
+    await Promise.all([initPlanTable(), initInstructionTemplates()])
+
+    // 已有设置恢复
+    if (tempTaskRow.settings) {
+      await recoverySetting(tempTaskRow.settings)
+    }
+
+    nextTick(() => {
+      templateDisplayRef.value?.resetData?.()
+    })
   }
-  // 默认任务开始时间为数传任务的预计开始时间
-  if (tempTaskRow.startTime) {
-    setting.taskRow.startTime = tempTaskRow.startTime
-  }
-
-  await Promise.all([initPlanTable(), initInstructionTemplates()])
-
-  // 已有设置恢复
-  if (tempTaskRow.settings) {
-    await recoverySetting(tempTaskRow.settings)
-  }
-
-  nextTick(() => {
-    templateDisplayRef.value?.resetData?.()
-  })
 }
 
 // 确认设置
@@ -406,22 +449,48 @@ const onConfirm = () => {
     return
   }
 
-  // 获取用户模板的选项
-  setting.template = tempTemplate
-  setting.instructionTemplate = tempTemplate.detail
-  setting.templateUserOptions = cloneDeep(
-    templateDisplayRef.value?.getUserOptions?.() || {}
-  )
-
   // 校验用户是否选择圈次
   if (!setting.telemetryPlanId) {
     ElMessage.error('未选择数传对应测控圈次！')
     return
   }
-  console.log(setting, 'setting')
 
-  // 将用户设置发送到可见性分析结果列表
-  eventbus.$emit('onDataTransmissionSettingConfirmed', cloneDeep(setting))
+  // 获取用户模板的选项
+  const templateUserOptions = cloneDeep(
+    templateDisplayRef.value?.getUserOptions?.() || {}
+  )
+
+  if (isBatch.value) {
+    // 批量设置：为每个任务创建独立的 setting，统一发送
+    const batchSettings = batchTaskRows.value.map((taskRow) => ({
+      taskRow: {
+        ...taskRow,
+        // 保持每个任务原有的时间
+        startTime: taskRow.startTime,
+        endTime: taskRow.endTime,
+      },
+      telemetryPlanId: setting.telemetryPlanId,
+      template: tempTemplate,
+      instructionTemplate: tempTemplate.detail,
+      templateUserOptions: cloneDeep(templateUserOptions),
+    }))
+
+    // 发送批量设置确认事件
+    eventbus.$emit('onBatchDataTransmissionSettingConfirmed', batchSettings)
+
+    ElMessage.success(`已为 ${batchTaskRows.value.length} 个任务应用设置`)
+  } else {
+    // 单个设置（原有逻辑）
+    setting.template = tempTemplate
+    setting.instructionTemplate = tempTemplate.detail
+    setting.templateUserOptions = templateUserOptions
+
+    console.log(setting, 'setting')
+
+    // 将用户设置发送到可见性分析结果列表
+    eventbus.$emit('onDataTransmissionSettingConfirmed', cloneDeep(setting))
+  }
+
   // 隐藏窗体
   visible.value = false
 }

@@ -3,17 +3,29 @@
     <div class="flex h-[48px] items-center gap-2 px-4">
       <span>仿真分析结果：</span>
       <div class="flex items-center gap-2">
-        <div class="h-[10px] w-[10px] bg-(--primary-color)"></div>
-        <span>已设置指令的任务</span>
+        <div class="h-[10px] w-[10px] bg-(--tag-bg-success-8)"></div>
+        <span>已勾选任务</span>
       </div>
       <div class="flex items-center gap-2">
-        <div class="h-[10px] w-[10px] bg-(--warning-color)"></div>
+        <div class="h-[10px] w-[10px] bg-(--primary-color-8)"></div>
+        <span>已设置指令的任务</span>
+      </div>
+      <div class="mr-auto flex items-center gap-2">
+        <div class="h-[10px] w-[10px] bg-(--warning-color-8)"></div>
         <span>有冲突的任务</span>
       </div>
       <Button
         type="primary"
+        size="small"
         plain
-        class="ml-auto"
+        @click.stop="batchEditDataTransmissionSetting"
+        v-auth="['数传设置', route, satelliteId]"
+      >
+        批量数传设置
+      </Button>
+      <Button
+        type="primary"
+        plain
         size="small"
         @click="handleAddTask"
         v-auth="['添加任务', route, satelliteId]"
@@ -32,9 +44,9 @@
       show-header-overflow
       show-footer-overflow
       :loading="loading"
-      :row-config="{ isHover: true, useKey: true, keyField: 'fakeId' }"
+      :row-config="{ useKey: true, keyField: 'fakeId' }"
       :virtual-y-config="{ enabled: true, gt: 0 }"
-      :checkbox-config="{ trigger: 'row' }"
+      :checkbox-config="{ trigger: 'cell' }"
       :row-class-name="rowClassName"
       @checkbox-change="handleSelectionChange"
       @checkbox-all="handleSelectionChange"
@@ -227,6 +239,9 @@ const tableData = ref<(StationVisibilityResult & { conflictResult?: any })[]>(
   []
 )
 
+// 记录已勾选的行的 fakeId
+const checkedRowIds = ref<Set<string>>(new Set())
+
 const cacheQuery = ref<StationVisibilityAnalysisDTO | null>(null)
 
 // 获取任务规划列表（分页）
@@ -241,6 +256,8 @@ const getVisibilityResult = async (query: StationVisibilityAnalysisDTO) => {
       await setConflictResult(data, query.satelliteId)
       tableData.value = data
       cacheQuery.value = query
+      // 清空勾选状态
+      checkedRowIds.value.clear()
     }
   } catch (error) {
     console.error('获取任务规划列表失败', error)
@@ -437,11 +454,19 @@ const saveDataTransmissionTasks = async (tasks: any[]) => {
 }
 
 const handleSelectionChange = () => {
-  const records = xTable.value?.getCheckboxRecords()
+  const records = xTable.value?.getCheckboxRecords() || []
+  // 更新已勾选的行ID集合
+  checkedRowIds.value = new Set(
+    records.map((record: any) => record.fakeId).filter(Boolean)
+  )
 }
 
 const rowClassName = ({ row }: { row: any }) => {
   const cssList = []
+  // 勾选状态 - 优先级最高
+  if (row.fakeId && checkedRowIds.value.has(row.fakeId)) {
+    cssList.push('checked-row')
+  }
   if (row.conflictResult?.isConflicting) {
     cssList.push('conflicting-task')
   }
@@ -477,6 +502,41 @@ const showConflictDetail = (conflictResult: any) => {
 
 const showInstructionSelectDialog = (row: any) => {
   eventbus.$emit('showInstructionSelectDialog', row)
+}
+
+const batchEditDataTransmissionSetting = () => {
+  const checkedRecords = xTable.value?.getCheckboxRecords() || []
+  if (checkedRecords.length === 0) {
+    ElMessage.warning('请先选择任务')
+    return
+  }
+  const taskType = checkedRecords[0].taskType
+  if (taskType !== '数传') {
+    ElMessage.warning('请选择数传任务')
+    return
+  }
+  const taskRowsList: any[] = []
+  checkedRecords.forEach((row) => {
+    if (!row.fakeId) {
+      // 如果没有标识符，生成一个临时的fakeId
+      row.fakeId = getRandomId()
+    }
+    // 传递完整的任务行数据，包括所有必要的字段
+    const taskRow = {
+      ...row,
+      // 确保时间字段存在
+      startTime: row.startTime || '',
+      endTime: row.endTime || '',
+      // 确保设置对象存在
+      settings: row.settings || {},
+      // 确保指令模板存在
+      instructionTemplate: row.instructionTemplate || null,
+      // 确保码速率存在
+      codeRate: row.codeRate || null,
+    }
+    taskRowsList.push(taskRow)
+  })
+  eventbus.$emit('showDataTransmissionSetting', taskRowsList)
 }
 
 const editDataTransmissionSetting = (row: any) => {
@@ -561,6 +621,75 @@ const onDataTransmissionSettingConfirmed = (settings: any) => {
   }
 }
 
+// 批量数传设置确认后的处理
+const onBatchDataTransmissionSettingConfirmed = (batchSettings: any[]) => {
+  if (!batchSettings || batchSettings.length === 0) {
+    ElMessage.error('批量设置数据无效')
+    return
+  }
+
+  let successCount = 0
+  let failCount = 0
+
+  batchSettings.forEach((settings) => {
+    if (!settings || !settings.taskRow) {
+      failCount++
+      return
+    }
+
+    // 根据 taskRow 的 fakeId 找到对应的任务
+    const task: any = tableData.value.find(
+      (item: any) => item.fakeId && item.fakeId === settings.taskRow.fakeId
+    )
+
+    if (!task) {
+      failCount++
+      return
+    }
+
+    try {
+      // 更新任务数据
+      if (settings.taskRow.startTime) {
+        task.startTime = settings.taskRow.startTime
+      }
+      if (settings.taskRow.endTime) {
+        task.endTime = settings.taskRow.endTime
+      }
+
+      // 保存完整的设置对象
+      task.settings = settings
+
+      // 保存指令模板
+      if (settings.instructionTemplate) {
+        task.instructionTemplate = settings.instructionTemplate
+      }
+
+      // 保存码速率
+      if (settings.template && settings.template.codeRate) {
+        task.codeRate = settings.template.codeRate
+      }
+
+      // 保存测控圈次ID
+      if (settings.telemetryPlanId) {
+        task.telemetryPlanId = settings.telemetryPlanId
+      }
+
+      successCount++
+    } catch (error) {
+      console.error('更新数传任务设置失败', error)
+      failCount++
+    }
+  })
+
+  if (failCount > 0) {
+    ElMessage.warning(
+      `批量更新完成：成功 ${successCount} 个，失败 ${failCount} 个`
+    )
+  } else {
+    ElMessage.success(`批量更新成功：已更新 ${successCount} 个任务`)
+  }
+}
+
 // 显示TLE详情对话框
 const showTleDialog = (row: any) => {
   if (row.tle) {
@@ -579,12 +708,17 @@ onMounted(() => {
     'onDataTransmissionSettingConfirmed',
     onDataTransmissionSettingConfirmed
   )
+  eventbus.$on(
+    'onBatchDataTransmissionSettingConfirmed',
+    onBatchDataTransmissionSettingConfirmed
+  )
 })
 
 onBeforeUnmount(() => {
   eventbus.$off('getVisibilityResult')
   eventbus.$off('onTelemetryPlanSettingConfirmed')
   eventbus.$off('onDataTransmissionSettingConfirmed')
+  eventbus.$off('onBatchDataTransmissionSettingConfirmed')
 })
 
 const appStore = useAppStore()
@@ -598,14 +732,17 @@ watch(
 
 <style scoped lang="scss">
 :deep(.vxe-table--body-wrapper) {
-  .configured-telemetry-plan {
-    background-color: var(--primary-color-8);
-  }
-  .configured-data-transmission-task {
-    background-color: var(--primary-color-8);
+  .checked-row {
+    background-color: var(--tag-bg-success-8);
   }
   .conflicting-task {
     background-color: var(--warning-color-8);
+  }
+  .configured-telemetry-plan {
+    background-color: var(--primary-color-8) !important;
+  }
+  .configured-data-transmission-task {
+    background-color: var(--primary-color-8) !important;
   }
 }
 </style>
