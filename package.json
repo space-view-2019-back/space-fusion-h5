@@ -126,7 +126,6 @@
     "vue": "^3.4.15",
     "vue-cesium": "3.2.9",
     "vue-drag-split": "^0.0.5",
-    "vue-recaptcha-v3": "^2.0.1",
     "vue-router": "^4.5.0",
     "vue-tippy": "v6",
     "vue-waterfall-plugin-next": "^2.6.5",
