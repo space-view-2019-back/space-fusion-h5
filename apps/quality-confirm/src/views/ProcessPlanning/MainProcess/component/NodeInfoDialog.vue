@@ -233,7 +233,7 @@
     <FillInFormDialog
       v-model:visible="fillInFormDialogVisible"
       :data="fillInFormData"
-      :hideSubmitBtn="false"
+      :hideSubmitBtn="hideSubmitBtn"
       :expectedToBeFilledIn="true"
       @submitExpectedToBeFilledIn="handleSubmitExpectedToBeFilledIn"
     />
@@ -291,6 +291,7 @@ const emit = defineEmits<{
   (e: 'delete', node: Node): void
   (e: 'add-form'): void
   (e: 'remove-form', targetFormId: string): void
+  (e: 'open-low-code-details-dialog', targetFormId: string): void
 }>()
 
 const _visible = ref(props.visible)
@@ -443,22 +444,42 @@ const fillInFormData = ref({
   reviewUserIdList: [],
   defaultValueList: {},
 })
+
+const showFillInFormDialog = (targetFormId: string) => {
+  fillInFormDialogVisible.value = true
+  fillInFormData.value = {
+    targetFormId,
+    executionNodeId: '',
+    approveUserIdList: [],
+    reviewUserIdList: [],
+    defaultValueList:
+      form.value.processPlanNodeJoinList.find(
+        (item) => item.targetFormId === targetFormId
+      )?.defaultValueList || {},
+  }
+}
+
+const hideSubmitBtn = ref(false)
 const handleFormNameClick = (targetFormId: string) => {
   if (props.showType === 'process') {
-    fillInFormDialogVisible.value = true
-    fillInFormData.value = {
-      targetFormId,
-      executionNodeId: '',
-      approveUserIdList: [],
-      reviewUserIdList: [],
-      defaultValueList:
-        form.value.processPlanNodeJoinList.find(
-          (item) => item.targetFormId === targetFormId
-        )?.defaultValueList || {},
-    }
+    hideSubmitBtn.value = false
+    showFillInFormDialog(targetFormId)
     return
   }
-  router.push(`/LowCodeView/${targetFormId}`)
+
+  if (props.showType === 'info') {
+    const targetNode = form.value.processPlanNodeJoinList.find(
+      (item) => item.targetFormId === targetFormId
+    )
+
+    if (!targetNode?.waveProcessId) {
+      hideSubmitBtn.value = true
+      showFillInFormDialog(targetFormId)
+      return
+    }
+
+    emit('open-low-code-details-dialog', targetNode)
+  }
 }
 
 /**

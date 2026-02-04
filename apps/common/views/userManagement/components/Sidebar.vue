@@ -12,7 +12,7 @@
     <div class="dept-content">
       <el-menu
         ref="deptMenu"
-        class="overflow-auto select-none"
+        class="dept-menu"
         @open="handleOpen"
         @close="handleClose"
         :style="{ height: `${props.height - 20}px` }"
@@ -26,7 +26,7 @@
                   openContextMenu(item, $event, `dept-${item.id}`)
                 "
                 @click.stop="setCurrentDept(item, $event, `dept-${item.id}`)"
-                class="relative w-full border border-transparent select-none"
+                class="node-container"
                 :id="`dept-${item.id}`"
                 :style="{
                   'padding-left': `${item.level * 28}px`,
@@ -37,7 +37,7 @@
                     'padding-left': `${item.level * 28}px`,
                   }"
                 >
-                  <div v-if="item.type == 'add'" class="relative">
+                  <div v-if="item.type == 'add'" class="add-container">
                     <el-input
                       type="text"
                       class="add-input"
@@ -56,23 +56,20 @@
                       @keydown.enter="inputEnter"
                     />
                   </div>
-                  <div v-else class="flex items-center justify-between">
+                  <div v-else class="node-content">
                     <div class="flex-1">
-                      <span class="flex items-center justify-start px-[16px]">
+                      <span class="label-container">
                         <span class="sort">{{ item.index }}</span>
                         <span class="dept">{{ item.label }}</span>
                       </span>
                     </div>
 
-                    <div
-                      class="flex h-[40px] w-[40px] items-center justify-center"
-                      @click.stop="openDept(item)"
-                    >
+                    <div class="icon-container" @click.stop="openDept(item)">
                       <svg-icon
-                        class="menu-check-svg transition-all duration-300"
+                        class="menu-check-svg"
                         :class="{
                           'rotate-90': openIds.includes(item.id),
-                          'rotate-[270deg]': !openIds.includes(item.id),
+                          'rotate-270': !openIds.includes(item.id),
                         }"
                         icon-class="arrowtriangle"
                         size="12px"
@@ -86,7 +83,7 @@
                 <div
                   v-if="showMenu && item.value === currentNode.value"
                   :style="menuPosition"
-                  class="tree-context-menu fixed"
+                  class="tree-context-menu"
                   v-auth="['部门编辑', useRoute()]"
                 >
                   <div class="menu-item" @click.stop="handleAdd(item)">
@@ -111,13 +108,13 @@
                   openContextMenu(child, $event, `dept-${child.id}`)
                 "
                 @click.stop="setCurrentDept(child, $event, `dept-${child.id}`)"
-                class="relative w-full select-none"
+                class="child-node-container"
                 :id="`dept-${child.id}`"
                 :style="{
                   'padding-left': `${child.level * 28}px`,
                 }"
               >
-                <div v-if="child.type == 'add'" class="relative">
+                <div v-if="child.type == 'add'" class="add-container">
                   <el-input
                     type="text"
                     class="add-input"
@@ -127,10 +124,7 @@
                     @keydown.enter="inputEnter"
                   />
                 </div>
-                <div
-                  v-else-if="child.type == 'edit'"
-                  class="flex h-full w-full items-center"
-                >
+                <div v-else-if="child.type == 'edit'" class="edit-container">
                   <el-input
                     v-model="child.label"
                     ref="editDeptInput"
@@ -145,7 +139,7 @@
                 <div
                   v-if="showMenu && child.key === currentNode.key"
                   :style="menuPosition"
-                  class="tree-context-menu fixed select-none"
+                  class="tree-context-menu"
                   v-auth="['部门编辑', useRoute()]"
                 >
                   <div
@@ -170,13 +164,13 @@
               @click.stop="
                 setCurrentDept(item, $event, `dept-${item.id || item.key}`)
               "
-              class="relative w-full border border-transparent select-none"
+              class="node-container"
               :id="`dept-${item.id || item.key}`"
               :style="{
                 'padding-left': `${item.level * 28}px`,
               }"
             >
-              <div v-if="item.type == 'add'" class="relative">
+              <div v-if="item.type == 'add'" class="add-container">
                 <el-input
                   type="text"
                   class="add-input"
@@ -188,7 +182,7 @@
               </div>
               <div
                 v-else-if="item.type == 'edit'"
-                class="flex h-full w-full items-center"
+                class="edit-container"
                 @click.stop
               >
                 <el-input
@@ -199,7 +193,7 @@
                   @keydown.enter="inputEnter"
                 />
               </div>
-              <span class="flex w-full items-center justify-start" v-else>
+              <span class="label-container full" v-else>
                 <span class="sort">{{ item.index }}</span>
                 <span class="dept">{{ item.label }}</span>
               </span>
@@ -208,7 +202,7 @@
               <div
                 v-if="showMenu && item.value === currentNode.value"
                 :style="menuPosition"
-                class="tree-context-menu fixed"
+                class="tree-context-menu"
                 v-auth="['部门编辑', useRoute()]"
               >
                 <div class="menu-item" @click.stop="handleAdd(item)">添加</div>
@@ -663,6 +657,81 @@ const getUserLength = (node: any) => {
   height: calc(100% - 10px);
 }
 
+.dept-menu {
+  overflow: auto;
+  user-select: none;
+}
+
+.node-container {
+  position: relative;
+  width: 100%;
+  border: 1px solid transparent;
+  user-select: none;
+}
+
+.add-container {
+  position: relative;
+}
+
+.node-content {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.flex-1 {
+  width: calc(100% - 16px);
+}
+
+.label-container {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 0 16px;
+
+  &.full {
+    width: 100%;
+  }
+}
+
+.icon-container {
+  display: flex;
+  width: 40px;
+  height: 40px;
+  align-items: center;
+  justify-content: center;
+}
+
+.menu-check-svg {
+  transition: all 0.3s;
+
+  &.rotate-90 {
+    transform: rotate(90deg);
+  }
+
+  &.rotate-270 {
+    transform: rotate(270deg);
+  }
+}
+
+.child-node-container {
+  position: relative;
+  width: 100%;
+  user-select: none;
+}
+
+.edit-container {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+}
+
+.w-full {
+  width: 100%;
+}
+
 :deep(.el-sub-menu__title) {
   padding-left: 0 !important;
   padding-right: 0 !important;
@@ -729,6 +798,7 @@ const getUserLength = (node: any) => {
 }
 
 .tree-context-menu {
+  position: fixed;
   z-index: 10;
   width: 120px;
   height: 108px;
@@ -738,6 +808,7 @@ const getUserLength = (node: any) => {
   // overflow: hidden;
   border: 1px solid var(--text-placeholder) !important;
   border-radius: 12px;
+  user-select: none;
 
   .menu-item {
     height: 28px;
@@ -767,6 +838,7 @@ const getUserLength = (node: any) => {
   border: 1px solid transparent !important;
   .el-sub-menu__title {
     padding-left: 16px !important;
+    padding-right: 16px !important;
   }
 
   .menu-check-svg {

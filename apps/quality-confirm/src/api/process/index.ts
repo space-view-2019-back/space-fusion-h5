@@ -199,10 +199,11 @@ export const executeProcessPlanVersionApi = (
   )
 }
 
-export const getToDoListApi = () => {
+export const getToDoListApi = (data: any) => {
   return axios.postJson<getToDoListInfo>(
     `${baseUrl}/wave-process-plan-execution/listPlanExecute`,
     {
+      ...data,
       size: 10000,
       current: 1,
     }

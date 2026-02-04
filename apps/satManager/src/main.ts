@@ -38,10 +38,10 @@ app
   .use(IconsPlugin)
   .use(ConfirmationService)
   .use(VxeTable)
+  // @ts-ignore
   .use(PrimeVue)
   .use(VueCesium, {
-    cesiumPath:
-      'https://cesium.com/downloads/cesiumjs/releases/1.104/Build/Cesium/Cesium.js',
+    cesiumPath: import.meta.env.BASE_URL + 'Cesium/Cesium.js',
     accessToken:
       'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJqdGkiOiIzNTg0MGMwNS04ODk0LTRhMzYtYjgyZS0wNGM3NDAwYzU1N2EiLCJpZCI6MTMyNTM1LCJpYXQiOjE2ODA4MzE0MDZ9.ZhpSsurrCfNNOLdSRUTcVytET3lWlAPGnvLvU6pLJFE',
   })

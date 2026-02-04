@@ -644,6 +644,15 @@ export const useTable = () => {
         slots: { default: 'processStartTime' },
       },
       {
+        // 数据来源
+        field: 'data_source',
+        title: '数据来源',
+        width: 160,
+        align: 'center' as const,
+        showOverflow: true,
+        slots: { default: 'data_source' },
+      },
+      {
         field: 'operate',
         title: '操作',
         width: 260,

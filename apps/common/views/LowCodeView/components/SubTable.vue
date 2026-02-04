@@ -254,7 +254,7 @@
 
     <!-- 表格底部操作栏 -->
     <div class="sub-table-footer" v-if="isShowAddBtn">
-      <div  class="add-row-btn">
+      <div class="add-row-btn">
         <svg-icon icon-class="plus" size="14px" />
         添加行
       </div>
@@ -391,6 +391,7 @@ const props = defineProps<{
   nodeId?: string
   userSetSubDataList?: any // 详情页面中回显的数据
   isEndProcess?: boolean
+  isDetails?: boolean
 }>()
 
 const emits = defineEmits<{
@@ -692,6 +693,10 @@ watch(
  * 判断表单项是否禁用
  */
 const FormItemIsDisable = (row: any) => {
+  if (props.isDetails) {
+    return true
+  }
+
   // 创建模式下不禁用
   if (props.showType == 'create') {
     return false

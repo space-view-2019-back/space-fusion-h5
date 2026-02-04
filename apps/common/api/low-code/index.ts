@@ -278,3 +278,14 @@ export const importFormDataApi = (formId: string | number, file: File) => {
     formData
   )
 }
+
+// 回退至待办
+export const backToWaitingApi = (data: {
+  formId: string | number
+  mainDataId: string | number
+}) => {
+  return axios.postJson<any>(
+    `/code-wave-quality-confirm/wave-process-plan-execution/backToWaiting`,
+    data
+  )
+}

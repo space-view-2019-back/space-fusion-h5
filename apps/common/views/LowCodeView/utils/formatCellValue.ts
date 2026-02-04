@@ -1,4 +1,4 @@
-import { useLowCode } from "../../../store/modules/lowCode"
+import { useLowCode } from '../../../store/modules/lowCode'
 
 /**
  * 格式化单个单元格的值
@@ -7,9 +7,13 @@ import { useLowCode } from "../../../store/modules/lowCode"
  * @param controlConfig 控件配置
  * @returns 格式化后的值
  */
-export const formatCellValue = (value: any, controlType: string, controlConfig: any): any => {
+export const formatCellValue = (
+  value: any,
+  controlType: string,
+  controlConfig: any
+): any => {
   const lowCode = useLowCode()
-  
+
   // 如果值为空，返回空字符串
   if (value === null || value === undefined || value === '') {
     return ''
@@ -78,7 +82,10 @@ export const formatCellValue = (value: any, controlType: string, controlConfig: 
       }
 
       // 处理普通选择
-      if (controlConfig?.props?.options && Array.isArray(controlConfig.props.options)) {
+      if (
+        controlConfig?.props?.options &&
+        Array.isArray(controlConfig.props.options)
+      ) {
         if (Array.isArray(value)) {
           return value
             .map((item: any) => {
@@ -179,28 +186,34 @@ export const formatCellValue = (value: any, controlType: string, controlConfig: 
  * @param status 审批状态（可以是字符串或数字）
  * @returns 标签配置
  */
-export const getProcessStatusTag = (status: string | number): { type: 'primary' | 'success' | 'warning' | 'info' | 'danger'; name: string } => {
+export const getProcessStatusTag = (
+  status: string | number
+): {
+  type: 'primary' | 'success' | 'warning' | 'info' | 'danger'
+  name: string
+} => {
   type StatusType = 'primary' | 'success' | 'warning' | 'info' | 'danger'
-  
+
   // 如果是数字类型的状态
   if (typeof status === 'number') {
-    const numberStatusMap: Record<number, { type: StatusType; name: string }> = {
-      0: { type: 'primary', name: '未开始' },
-      1: { type: 'primary', name: '流程中' },
-      2: { type: 'danger', name: '拒绝' },
-      3: { type: 'success', name: '完成' },
-      4: { type: 'danger', name: '撤销' },
-    }
+    const numberStatusMap: Record<number, { type: StatusType; name: string }> =
+      {
+        0: { type: 'danger', name: '已撤销' },
+        1: { type: 'primary', name: '未开始' },
+        2: { type: 'primary', name: '流程中' },
+        3: { type: 'danger', name: '已拒绝' },
+        4: { type: 'success', name: '已通过' },
+      }
     return numberStatusMap[status] || { type: 'info', name: '--' }
   }
 
   // 如果是字符串类型的状态
   const statusMap: Record<string, { type: StatusType; name: string }> = {
-    'PENDING': { type: 'warning', name: '待审批' },
-    'APPROVED': { type: 'success', name: '已通过' },
-    'REJECTED': { type: 'danger', name: '已驳回' },
-    'CANCELLED': { type: 'info', name: '已取消' },
-    'IN_PROGRESS': { type: 'primary', name: '审批中' },
+    PENDING: { type: 'warning', name: '待审批' },
+    APPROVED: { type: 'success', name: '已通过' },
+    REJECTED: { type: 'danger', name: '已拒绝' },
+    CANCELLED: { type: 'info', name: '已撤销' },
+    IN_PROGRESS: { type: 'primary', name: '流程中' },
   }
   return statusMap[status] || { type: 'info', name: status || '-' }
 }
@@ -213,4 +226,3 @@ export const getProcessStatusTag = (status: string | number): { type: 'primary' 
 export const formatProcessStatus = (status: string | number): string => {
   return getProcessStatusTag(status).name
 }
-

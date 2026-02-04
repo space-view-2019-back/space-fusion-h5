@@ -8,7 +8,7 @@
       ref="xTable"
       height="100%"
       :data="tableData"
-      :row-config="{ isCurrent: true, isHover: true, useKey: true, height: 40}"
+      :row-config="{ isCurrent: true, isHover: true, useKey: true, height: 40 }"
       :loading="tableLoading"
       :sort-config="{ trigger: 'cell' }"
       :checkbox-config="{
@@ -19,6 +19,7 @@
       @checkbox-change="handleCheckboxChange"
       @checkbox-all="handleCheckboxAll"
     >
+      <vxe-column type="checkbox" width="50" fixed="left" />
       <vxe-column type="seq" width="70" fixed="left" title="序号" />
       <vxe-column title="型号名称" field="modelName" min-width="200" />
       <vxe-column title="角色名称" field="roleName" min-width="200" />
@@ -41,7 +42,7 @@
   </div>
   <div class="pagination-container">
     <div class="batch-actions" v-if="selectedRowIds.length > 0">
-      <Button type="danger" plain @click="handleBatchDelete">
+      <Button type="danger" plain @click="handleBatchDelete" size="small">
         批量删除 ({{ selectedRowIds.length }})
       </Button>
     </div>

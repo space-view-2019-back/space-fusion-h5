@@ -17,6 +17,24 @@
           placeholder="输入名称搜索"
         />
       </FormLabel>
+
+      <!-- 状态 -->
+      <FormLabel
+        label="状态"
+        pickerLabelTextClass="w-[70px] !bg-(--text-white) !text-(--text-secondary)"
+        pickerLabelClass="mr-[32px]"
+      >
+        <Select
+          v-model="searchForm.status"
+          style="width: 160px"
+          size="small"
+          @change="getList"
+        >
+          <SelectOption label="全部" value="-1" />
+          <SelectOption label="未填写" value="1" />
+          <SelectOption label="已填写" value="2" />
+        </Select>
+      </FormLabel>
     </div>
   </div>
 </template>
@@ -26,15 +44,25 @@ import eventbus from '@quality/utils/eventbus'
 
 import { nextTick, ref, watch } from 'vue'
 
-import { FormLabel, Input } from '@monorepo/ui'
+import { FormLabel, Input, Select, SelectOption } from '@monorepo/ui'
 
 const searchForm = ref<any>({
   searchContent: '',
+  status: '-1',
 })
 
 const getList = () => {
   const data = {
     searchContent: searchForm.value.searchContent,
+    status: searchForm.value.status,
+  }
+  eventbus.$emit('getToDoList', data)
+}
+
+const searchList = () => {
+  const data = {
+    searchContent: searchForm.value.searchContent,
+    status: searchForm.value.status,
   }
 
   nextTick(() => {
@@ -45,11 +73,10 @@ const getList = () => {
 watch(
   [() => searchForm.value],
   () => {
-    getList()
+    searchList()
   },
   {
     deep: true,
-    immediate: true,
   }
 )
 </script>
