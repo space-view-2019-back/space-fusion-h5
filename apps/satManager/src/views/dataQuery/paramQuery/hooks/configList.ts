@@ -54,9 +54,11 @@ export const useConfigList = () => {
 
     Bus.$emit('searchParamsChange', config)
 
-    nextTick(() => {
-      Bus.$emit('refreshChart')
-    })
+    if (PQStore.showDataQueryType == 'chart') {
+      nextTick(() => {
+        Bus.$emit('refreshChart')
+      })
+    }
   }
 
   const instructRowClick = ({ row }: { row: authQueryListRES }) => {

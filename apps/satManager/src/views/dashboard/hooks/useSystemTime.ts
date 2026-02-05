@@ -6,10 +6,12 @@ export const useSystemTime = () => {
   const app = useAppStore()
 
   let systemTimeTimer: any = null
+  let isUnmounted = false
 
   const getSystemTime = async () => {
+    if (isUnmounted) return
     const res = await app.getSystemTime()
-    if (!res) {
+    if (!res || isUnmounted) {
       return
     }
 
@@ -23,6 +25,7 @@ export const useSystemTime = () => {
   })
 
   onBeforeUnmount(() => {
+    isUnmounted = true
     if (systemTimeTimer) {
       clearTimeout(systemTimeTimer)
       systemTimeTimer = null

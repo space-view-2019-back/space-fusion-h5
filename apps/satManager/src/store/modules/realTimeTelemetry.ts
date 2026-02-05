@@ -231,6 +231,16 @@ export const useRealTimeTelemetryStore = defineStore(
     const localCurrentTabKey = 'realTimeTelemetryCurrentTab'
     const localParamsId = ref<{ [key: string]: boolean }>({})
 
+    // 离开页面后要清空store缓存
+    const clearCache = () => {
+      console.log('执行清空store缓存')
+
+      localParamsId.value = {}
+      packNodes.value = {}
+      packNodeItems.value = []
+      userChartParam.value = {}
+    }
+
     const initUserSelectParam = () => {
       if (!app.satellite?.id) {
         return
@@ -241,7 +251,6 @@ export const useRealTimeTelemetryStore = defineStore(
         const localData = JSON.parse(data)
         if (localData[app.satellite.id]) {
           localParamsId.value = localData[app.satellite.id]
-
           if (tabs && app.satellite.id) {
             const tab = JSON.parse(tabs)[app.satellite.id]
             setPackType(tab.type)
@@ -487,6 +496,7 @@ export const useRealTimeTelemetryStore = defineStore(
       ruleParams,
       setRuleParams,
       localParamsId,
+      clearCache,
       setUserSelectParam,
       initUserSelectParam,
       removeSelectParam,

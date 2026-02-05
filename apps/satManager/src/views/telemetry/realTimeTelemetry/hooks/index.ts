@@ -86,6 +86,7 @@ export const useQueryAuthedParamGroup = () => {
 
   onBeforeUnmount(() => {
     Emits.$off('saveAuthedParamInfo')
+    RTTStore.clearCache()
   })
 }
 
