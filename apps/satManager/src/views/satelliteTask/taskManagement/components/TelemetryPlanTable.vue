@@ -15,9 +15,15 @@
 
       <vxe-column title="圈次类型" width="100">
         <template #default="{ row }">
-          <Tag type="warning" v-if="row.mergeDetail">合并圈次</Tag>
-          <Tag type="warning" v-if="row.uploadFlag">数据上注</Tag>
-          <Tag v-if="!row.mergeDetail && !row.uploadFlag">普通圈次</Tag>
+          <Button type="warning" v-if="row.mergeDetail" size="small">
+            合并圈次
+          </Button>
+          <Button type="warning" v-if="row.uploadFlag" size="small">
+            数据上注
+          </Button>
+          <Button v-if="!row.mergeDetail && !row.uploadFlag" size="small">
+            普通圈次
+          </Button>
         </template>
       </vxe-column>
 
