@@ -76,7 +76,7 @@
             </template>
           </vxe-column>
           <vxe-column field="satelliteName" title="所属卫星" />
-          <vxe-column field="l" title="参数名" />
+          <vxe-column field="l" title="参数名" show-overflow />
           <vxe-column field="data-query-search1" title="当前值">
             <template #default="{ row }">
               <div class="">{{ getCurrentValue(row) }}</div>

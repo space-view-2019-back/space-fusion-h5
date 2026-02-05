@@ -1,6 +1,6 @@
 <template>
   <div class="chart-content relative">
-    <div class="h-full w-full overflow-hidden">
+    <div class="h-full w-full">
       <div class="header absolute left-0 flex w-full justify-between p-[8px]">
         <div class="left">
           <div

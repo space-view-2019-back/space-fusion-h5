@@ -188,6 +188,7 @@ const getList = async () => {
     if (res.status) {
       tableData.value = res.info
       Table.value?.reloadData(tableData.value)
+      tablePage.value.totalResult = res.info.length
     }
   } catch (error) {
   } finally {

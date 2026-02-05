@@ -886,7 +886,7 @@ onBeforeUnmount(() => {
     display: none !important;
   }
   .right-container {
-    padding: 31px 64px;
+    padding: 31px;
     width: 100%;
     overflow: hidden;
     border-radius: 0 !important;
