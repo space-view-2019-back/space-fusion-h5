@@ -4,6 +4,7 @@
     title="指令发送确认"
     width="60%"
     class="main-dialog"
+    destroy-on-close
   >
     <Form label-width="120px">
       <FormItem label="任务类型:">
@@ -44,6 +45,7 @@
         <PlanStationSelect
           ref="planStationSelectRef"
           :plan-id="currentPlan?.id"
+          :stationOptions="stationOptions"
           :satellite-id="satellite?.id || ''"
         />
       </FormItem>
@@ -66,6 +68,8 @@ import { cloneDeep } from 'lodash-es'
 
 import { computed, ref } from 'vue'
 
+import { ElMessage } from 'element-plus'
+
 import {
   Button,
   CustomFormItem,
@@ -75,7 +79,7 @@ import {
   Radio,
   RadioGroup,
 } from '@monorepo/ui'
-import { ElMessage } from 'element-plus'
+
 import { instructionControllerApiInstruction } from '@/utils/generatedRequest'
 
 import { useInstructionSendStore } from '../store/useInstructionSendStore'
@@ -89,6 +93,10 @@ const emit = defineEmits([
   'sendBlockDirectly',
   'insertInsList',
 ])
+
+const props = defineProps<{
+  stationOptions: any[]
+}>()
 
 const planStationSelectRef = ref()
 
@@ -143,8 +151,6 @@ const showInsContent = async () => {
 }
 
 const onSendConfirm = () => {
-
-
   if (isChangeStation.value) {
     const newStationId = planStationSelectRef.value?.getNewStationId()
     if (!newStationId) {
