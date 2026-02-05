@@ -1,6 +1,6 @@
 import { authQueryListRES } from '@common/api/sat-basic/authRange'
 
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import { queryAuthRangeList } from '@/api/data-query'
 import { useAppStore, useParamQueryStore } from '@/store'
@@ -53,6 +53,10 @@ export const useConfigList = () => {
     Bus.$emit('configChange', config.paramTree)
 
     Bus.$emit('searchParamsChange', config)
+
+    nextTick(() => {
+      Bus.$emit('refreshChart')
+    })
   }
 
   const instructRowClick = ({ row }: { row: authQueryListRES }) => {

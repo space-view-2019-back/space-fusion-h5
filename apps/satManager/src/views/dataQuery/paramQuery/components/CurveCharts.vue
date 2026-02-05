@@ -216,6 +216,10 @@ onBeforeUnmount(() => {
       width: calc(50% - 4px); /* 默认情况下，每个组件宽度为25% */
       height: calc(50% - 4px);
       background-color: var(--fill-base);
+
+      &::before {
+        z-index: 10 !important;
+      }
     }
 
     .chart-component:only-child {
