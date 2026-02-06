@@ -251,7 +251,7 @@ const setEchartsEvents = () => {
 }
 
 watch(
-  [() => PQStore.tableData],
+  [() => PQStore.tableData, () => PQStore.chartDataMap],
   () => {
     if (chart.value) {
       console.log(option.value, 'option.value--------1')
@@ -276,20 +276,25 @@ const downloadChart = () => {
 }
 
 const tableData = computed(() => {
+  let baseTableData: any[] = []
+
   if (PQStore.showDataQueryType == 'chart') {
-    return (
+    baseTableData =
       PQStore.tableData.find((item) => item.value == props.groupName)
         ?.tableData || []
-    )
-  }
-
-  if (PQStore.showDataQueryType == 'interval') {
-    return (
+  } else if (PQStore.showDataQueryType == 'interval') {
+    baseTableData =
       PQStore.tableData.find((item) => item.value == '全部')?.tableData || []
-    )
   }
 
-  return []
+  // 从 chartDataMap 中获取数据并合并到 tableData 中
+  return baseTableData.map((item: any) => {
+    const chartData = PQStore.chartDataMap.get(String(item.v))
+    return {
+      ...item,
+      data: chartData || item.data, // 优先使用 chartDataMap 中的数据，fallback 到原有数据
+    }
+  })
 })
 
 /**

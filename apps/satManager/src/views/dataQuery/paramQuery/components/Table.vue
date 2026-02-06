@@ -87,6 +87,7 @@ import {
   onMounted,
   reactive,
   ref,
+  toRaw,
   watch,
 } from 'vue'
 
@@ -167,11 +168,13 @@ const getList = async () => {
     // @ts-ignore
     const timeRange = computeTimeRangeByPage(query.value.time)
 
+    // 使用 toRaw 移除响应式引用，避免循环引用问题
+    const rawQuery = toRaw(query.value)
     const _query = {
-      ...query.value,
+      ...rawQuery,
       // @ts-ignore
-      paramIds: query.value.params
-        .map((item: any) => item.v)
+      paramIds: rawQuery.params
+        .map((item: any) => toRaw(item).v)
         .filter((i) => i > 0),
       searchTimeRange: timeRange,
     }
@@ -183,6 +186,8 @@ const getList = async () => {
     delete _query.params
     // @ts-ignore
     delete _query.time
+    console.log(_query, '_query')
+
     const res = await queryHistoryTelemetryTableApi(_query)
 
     if (res.status) {
@@ -191,6 +196,8 @@ const getList = async () => {
       tablePage.value.totalResult = res.info.length
     }
   } catch (error) {
+    // 错误对象可能包含循环引用，安全打印
+    console.error('查询遥测数据失败:', error?.message || error)
   } finally {
     tableLoading.value = false
   }

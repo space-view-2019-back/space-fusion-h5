@@ -142,16 +142,11 @@ const getChartData = async () => {
         timeType: 2,
         searchTimeRange: [formatByDefault(start), formatByDefault(end)],
       })
-      // 此处可根据实际需求处理 res
-      PQStore.tableData.forEach((item) => {
-        item.tableData.forEach((i: any) => {
-          if (res.info[i.v]) {
-            i.data = res.info[i.v]
-          }
-        })
-      })
+      
+      // 将数据存储到 store 的 chartDataMap 中（会先清空原有数据）
+      PQStore.setChartDataMap(res.info || {})
 
-      console.log(PQStore.tableData, 'PQStore.tableData')
+      console.log(PQStore.chartDataMap, 'PQStore.chartDataMap')
 
       Bus.$emit('refresh')
     }
@@ -196,6 +191,8 @@ onMounted(() => {
 onBeforeUnmount(() => {
   // 组件卸载时移除事件监听，防止内存泄漏
   Bus.$off('queryHistoryTelemetryChart')
+  // 清空图表数据，释放内存
+  PQStore.clearChartDataMap()
 })
 </script>
 

@@ -527,9 +527,11 @@ const cancelCurrentRow = () => {
   console.log($table, 'tableRef')
   if ($table) {
     if (Array.isArray($table)) {
-      return $table[
-        insTypes.value.findIndex((item) => item === currentInsType.value)
-      ].clearCurrentRow()
+      const index = insTypes.value.findIndex((item) => item === currentInsType.value)
+      if (index !== -1 && $table[index]) {
+        return $table[index].clearCurrentRow()
+      }
+      return
     }
 
     return $table.clearCurrentRow()
@@ -542,9 +544,11 @@ const getCurrentEvent = () => {
   console.log($table, 'tableRef')
   if ($table) {
     if (Array.isArray($table)) {
-      return $table[
-        insTypes.value.findIndex((item) => item === currentInsType.value)
-      ].getCurrentRecord()
+      const index = insTypes.value.findIndex((item) => item === currentInsType.value)
+      if (index !== -1 && $table[index]) {
+        return $table[index].getCurrentRecord()
+      }
+      return null
     }
 
     return $table.getCurrentRecord()

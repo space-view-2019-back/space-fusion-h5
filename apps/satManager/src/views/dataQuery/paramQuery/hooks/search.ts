@@ -427,7 +427,7 @@ export const useSelectDialog = (satelliteMultiple: boolean = false) => {
 
     // 删除tableData 下所有分组中 对应的参数
     removeTableDataParam(param)
-    
+
     // 触发图表刷新
     nextTick(() => {
       Bus.$emit('refreshGroupChart')
@@ -728,6 +728,10 @@ export const useSelectDialog = (satelliteMultiple: boolean = false) => {
       })
 
       return filteredNodes
+    }
+
+    if (!treeData) {
+      return []
     }
 
     // 创建树数据的深拷贝，避免修改原数据
