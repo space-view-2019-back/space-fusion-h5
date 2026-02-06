@@ -221,7 +221,7 @@ onMounted(() => {
   tableUpdateTimer && clearInterval(tableUpdateTimer)
   tableUpdateTimer = setInterval(() => {
     emit('success')
-  }, 3000)
+  }, 5000)
 })
 
 const props = defineProps<{
