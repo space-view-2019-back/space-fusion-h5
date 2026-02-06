@@ -241,22 +241,38 @@ export const useRealTimeTelemetryStore = defineStore(
       userChartParam.value = {}
     }
 
+    const setErrorType = () => {
+      setPackType('error')
+      setCurrentTab('-1000')
+    }
+
     const initUserSelectParam = () => {
       if (!app.satellite?.id) {
         return
       }
       const data = localStorage.getItem(localParamsIdKey)
       const tabs = localStorage.getItem(localCurrentTabKey) || ''
-      if (data) {
-        const localData = JSON.parse(data)
-        if (localData[app.satellite.id]) {
-          localParamsId.value = localData[app.satellite.id]
-          if (tabs && app.satellite.id) {
-            const tab = JSON.parse(tabs)[app.satellite.id]
-            setPackType(tab.type)
-            setCurrentTab(tab.tab)
+
+      try {
+        if (data) {
+          const localData = JSON.parse(data)
+          if (localData[app.satellite.id]) {
+            localParamsId.value = localData[app.satellite.id]
+            if (tabs && app.satellite.id) {
+              const tab = JSON.parse(tabs)[app.satellite.id]
+              setPackType(tab.type)
+              setCurrentTab(tab.tab)
+            } else {
+              setErrorType()
+            }
+          } else {
+            setErrorType()
           }
+        } else {
+          setErrorType()
         }
+      } catch (error) {
+        setErrorType()
       }
     }
 

@@ -136,6 +136,9 @@ const themeColors = computed(() => {
 
     // 选择器背景
     selectorBg: isDark ? '#3d3c40' : '#e6e6e6',
+
+    // 数据缩放
+    dataZoomBg: isDark ? '#242424' : '#f0f0f0',
   }
 })
 
@@ -500,12 +503,31 @@ const option = computed(() => {
       },
     },
     grid: {
-      top: '60px',
-      left: '1%',
+      top: '20%',
+      left: '12px',
       right: '2%',
-      bottom: '1%',
+      bottom: 40,
       containLabel: true,
     },
+    dataZoom: [
+      {
+        type: 'slider',
+        xAxisIndex: 0,
+        height: 20,
+        bottom: 20,
+        end: 100,
+        borderColor: 'transparent',
+        backgroundColor: themeColors.value.dataZoomBg,
+        brushSelect: false,
+        showDataShadow: false,
+      },
+      {
+        type: 'inside',
+        xAxisIndex: 0,
+        height: 20,
+        bottom: 20,
+      },
+    ],
     series: [],
   }
 

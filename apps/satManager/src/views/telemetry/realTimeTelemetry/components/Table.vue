@@ -373,7 +373,7 @@ watch(
                 }
                 let target = Number(scrollIndex - 1) * 48
                 Table.value.scrollTo(0, target).then(() => {
-                  const _scroll = Table.value.getScroll()
+                  const _scroll = Table.value?.getScroll()
                   if (_scroll.scrollTop != target) {
                     return setTimeout(() => {
                       deepScroll()

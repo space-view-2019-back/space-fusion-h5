@@ -115,6 +115,7 @@ export const useSatelliteParam = () => {
     RTTStore.initUserSelectParam()
     setPackNodes()
   })
+
   const setPackNodes = () => {
     RTTStore.initUserSelectParam()
     const ids = Object.keys(RTTStore.localParamsId)
@@ -171,11 +172,10 @@ export const useSatelliteParam = () => {
 
     RTTStore.setSatelliteParamList(satelliteParamList.value)
 
+    setPackNodes()
     if (!RTTStore.currentTab) {
       defaultCheck()
     }
-
-    setPackNodes()
   }
 
   // 默认选中本圈报警
@@ -241,6 +241,7 @@ export const useSatelliteParam = () => {
     () => {
       clearTimeout(timer)
       timer = setTimeout(async () => {
+        console.log('执行getParamData -----------')
         getParamData()
       }, 100)
     }
