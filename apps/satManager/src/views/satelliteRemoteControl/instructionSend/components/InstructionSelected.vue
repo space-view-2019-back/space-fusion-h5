@@ -512,6 +512,8 @@ const showSendConfirmDialog = (type: number, insList: any[]) => {
 }
 
 const sendInsDirectly = async (stationId: number, row: any) => {
+  console.log(getNewStationId(stationId), 'getNewStationId(stationId)')
+
   const promise =
     await instructionQueueApi.instructionQueueControllerInsertBlindIns({
       satelliteId: satellite.value?.id || '',
@@ -546,6 +548,9 @@ const sendBlockDirectly = async (stationId: number, row: any) => {
     description: row.name,
     insType: String(row.type) as any,
   }
+
+  console.log(getNewStationId(stationId), 'getNewStationId(stationId)')
+
   const promise =
     await instructionQueueApi.instructionQueueControllerInsertBlindIns({
       satelliteId: satellite.value?.id || '',

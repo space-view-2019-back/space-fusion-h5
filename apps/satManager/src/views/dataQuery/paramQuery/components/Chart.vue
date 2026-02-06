@@ -211,10 +211,20 @@ onMounted(() => {
   Bus.$on('refresh', () => {
     requestAnimationFrame(chart.value.resize)
   })
+
+  // 监听分组参数更新事件，完全刷新图表
+  Bus.$on('refreshGroupChart', () => {
+    if (chart.value && PQStore.showDataQueryType == 'chart') {
+      initChart()
+    } else if (chart.value) {
+      chart.value.setOption(option.value, { notMerge: true })
+    }
+  })
 })
 
 onBeforeUnmount(() => {
   Bus.$off('refresh')
+  Bus.$off('refreshGroupChart')
   // 销毁
   chart.value?.dispose()
 })
@@ -224,7 +234,8 @@ const initChart = () => {
   chart.value?.clear()
   setTimeout(() => {
     option.value.legend.scrollDataIndex = scrollDataIndex.value
-    chart.value.setOption(option.value)
+    // 使用 notMerge: true 确保完全替换配置，删除旧的series
+    chart.value.setOption(option.value, { notMerge: true })
     chart.value?.resize()
     setEchartsEvents()
   }, 300)
@@ -243,18 +254,15 @@ watch(
   [() => PQStore.tableData],
   () => {
     if (chart.value) {
-      chart.value.setOption(option.value)
+      console.log(option.value, 'option.value--------1')
+
+      // 使用 notMerge: true 来完全替换配置，确保删除的参数曲线也会被移除
+      chart.value.setOption(option.value, { notMerge: true })
       setEchartsEvents()
     }
   },
   { deep: true }
 )
-
-onMounted(() => {
-  Bus.$on('refresh', () => {
-    chart.value.setOption(option.value)
-  })
-})
 
 /**
  * 下载图片

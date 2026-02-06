@@ -43,6 +43,7 @@ export const useConfigList = () => {
       return
     }
     PQStore.setCurrentConfig(row)
+
     const config = JSON.parse(row.authDetail)
 
     // 如果有TableData 则设置

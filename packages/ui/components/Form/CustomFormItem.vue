@@ -215,6 +215,7 @@
           :value="item.value"
           v-for="item in options"
           :key="item.value"
+          :disabled="item.disable"
         />
       </RadioGroup>
     </div>

@@ -386,6 +386,8 @@ type GroupOption = {
   id: number
   label: string
 }
+
+// 已选参数中生成选项
 const setGroupOptions = () => {
   const options: GroupOption[] = []
 
@@ -411,7 +413,35 @@ const setGroupOptions = () => {
       index ===
       self.findIndex((t: any) => t.id === value.id && t.label === value.label)
   )
+
+  console.log(groupOptions.value, 'groupOptions.value----')
 }
+
+const updataTableGroupOptions = () => {
+  // 根据TableData生成选项
+  const tableDataOptions: GroupOption[] = []
+  const allData = PQStore.tableData.find((item) => item.value == '全部')
+  allData.tableData.forEach((i: any) => {
+    if (i.group && i.group.length) {
+      i.group.forEach((j: any) => {
+        tableDataOptions.push({
+          id: j.value,
+          label: j.label,
+        })
+      })
+    }
+  })
+
+  groupOptions.value = tableDataOptions
+}
+Bus.$on('updataTableGroupOptions', () => {
+  updataTableGroupOptions()
+})
+
+onBeforeUnmount(() => {
+  Bus.$off('updataGroupOptions')
+})
+
 // 更改分组
 const changeGroup = (option: any, row: any) => {
   console.log(option, row, ' --changeGroup-- ')
@@ -432,10 +462,14 @@ const changeGroup = (option: any, row: any) => {
 const updateTableData = (option: any, row: any) => {
   if (option.checked) {
     addParamToGroup(option, row)
-    return
+  } else {
+    deleteGroupParam(option, row)
   }
-
-  deleteGroupParam(option, row)
+  
+  // 触发图表刷新，确保曲线图更新
+  nextTick(() => {
+    Bus.$emit('refreshGroupChart')
+  })
 }
 
 // 添加参数到分组
@@ -443,14 +477,24 @@ const addParamToGroup = (option: any, row: any) => {
   const group = PQStore.tableData.find(
     (item) => item.value == option.Option.label
   )
+  
+  // 从"全部"分组中查找对应的参数对象，确保使用同一个引用
+  const allGroup = PQStore.tableData.find((item) => item.value == '全部')
+  const originalParam = allGroup?.tableData.find((item: any) => item.v === row.node.data.v)
+  const paramToAdd = originalParam || row.node.data
+  
   // 判断是否是已有分组
   if (group) {
-    group.tableData.push({ ...row.node.data })
+    // 检查是否已经存在该参数
+    const exists = group.tableData.some((item: any) => item.v === paramToAdd.v)
+    if (!exists) {
+      group.tableData.push(paramToAdd)
+    }
   } else {
     PQStore.tableData.push({
       label: option.Option.label,
       value: option.Option.label,
-      tableData: [{ ...row.node.data }],
+      tableData: [paramToAdd],
     })
   }
 }
@@ -470,9 +514,15 @@ const deleteGroupParam = (option: string, row: any) => {
 
   // 删除分组
   if (group && group.tableData.length === 0) {
+    const groupValue = group.value
     PQStore.tableData = PQStore.tableData.filter((item: any) => {
-      return item.value !== group.value
+      return item.value !== groupValue
     })
+    
+    // 如果删除的是当前选中的分组，切换到"全部"分组
+    if (PQStore.currentGroup === groupValue) {
+      PQStore.setCurrentGroup('全部')
+    }
   }
 }
 
@@ -545,14 +595,34 @@ watch(
           // @ts-ignore
           return deepParm(item.children)
         } else {
-          tableData.push({ ...item, color: randomWarmColor() })
+          // 不使用浅拷贝，直接修改原对象，确保所有分组中的同一参数都指向同一个引用
+          if (!item.color) {
+            item.color = randomWarmColor()
+          }
+          tableData.push(item)
         }
       })
     }
     deepParm(_selectedParamTree.value)
-    PQStore.tableData.find((item) => {
-      if (item.value == '全部') {
-        item.tableData = tableData
+    
+    // 建立参数v到新对象的映射
+    const paramMap = new Map()
+    tableData.forEach((param: any) => {
+      paramMap.set(param.v, param)
+    })
+    
+    // 更新"全部"分组
+    const allGroup = PQStore.tableData.find((item) => item.value == '全部')
+    if (allGroup) {
+      allGroup.tableData = tableData
+    }
+    
+    // 同步更新其他分组中的参数对象引用
+    PQStore.tableData.forEach((group) => {
+      if (group.value !== '全部') {
+        group.tableData = group.tableData
+          .map((param: any) => paramMap.get(param.v))
+          .filter((param: any) => param !== undefined)
       }
     })
     // 如果没有数据分组，择默认赋全部分组
@@ -790,15 +860,23 @@ watch(
 )
 
 const removeTableDataParam = (key: string[]) => {
+  const removedGroups: string[] = []
+  
   PQStore.tableData = PQStore.tableData.filter((item) => {
     item.tableData = item.tableData.filter((i: any) => {
       return !key.includes(i.v)
     })
     if (!item.tableData.length) {
+      removedGroups.push(item.value)
       return false
     }
     return true
   })
+  
+  // 如果删除的分组包含当前选中的分组，切换到"全部"分组
+  if (removedGroups.includes(PQStore.currentGroup)) {
+    PQStore.setCurrentGroup('全部')
+  }
 }
 
 const removeParam = () => {
@@ -814,6 +892,9 @@ const removeParam = () => {
         selectedKeys.value = []
       }
     })
+    
+    // 触发图表刷新
+    Bus.$emit('refreshGroupChart')
   })
 }
 const _removeParamAll = () => {
@@ -832,6 +913,9 @@ const _removeParamAll = () => {
         selectedKeys.value = []
       }
     })
+    
+    // 触发图表刷新
+    Bus.$emit('refreshGroupChart')
   })
 }
 

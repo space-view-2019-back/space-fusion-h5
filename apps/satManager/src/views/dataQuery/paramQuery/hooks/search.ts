@@ -427,18 +427,31 @@ export const useSelectDialog = (satelliteMultiple: boolean = false) => {
 
     // 删除tableData 下所有分组中 对应的参数
     removeTableDataParam(param)
+    
+    // 触发图表刷新
+    nextTick(() => {
+      Bus.$emit('refreshGroupChart')
+    })
   }
 
   const removeTableDataParam = (param: Param) => {
+    const removedGroups: string[] = []
+
     PQStore.tableData = PQStore.tableData.filter((item) => {
       item.tableData = item.tableData.filter((i: any) => {
         return i.v != param.v
       })
       if (!item.tableData.length) {
+        removedGroups.push(item.value)
         return false
       }
       return true
     })
+
+    // 如果删除的分组包含当前选中的分组，切换到"全部"分组
+    if (removedGroups.includes(PQStore.currentGroup)) {
+      PQStore.setCurrentGroup('全部')
+    }
   }
 
   /**

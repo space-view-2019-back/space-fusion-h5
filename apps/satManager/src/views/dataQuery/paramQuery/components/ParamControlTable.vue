@@ -117,6 +117,7 @@ import { useElementSize } from '@vueuse/core'
 
 import {
   computed,
+  nextTick,
   onBeforeUnmount,
   onMounted,
   ref,
@@ -259,9 +260,16 @@ const updateTreeGroup = (row: any) => {
 const changeGroup = (option: any, row: any) => {
   if (option.checked) {
     addParamToGroup(option, row)
-    return
+  } else {
+    deleteGroupParam(option, row)
   }
-  deleteGroupParam(option, row)
+  Bus.$emit('updataTableGroupOptions')
+  updateTreeGroup(row)
+
+  // 触发图表刷新，确保曲线图更新
+  nextTick(() => {
+    Bus.$emit('refreshGroupChart')
+  })
 }
 
 // 添加参数到分组
@@ -269,14 +277,26 @@ const addParamToGroup = (option: any, row: any) => {
   const group = PQStore.tableData.find(
     (item) => item.value == option.Option.label
   )
+
+  // 从"全部"分组中查找对应的参数对象，确保使用同一个引用
+  const allGroup = PQStore.tableData.find((item) => item.value == '全部')
+  const originalParam = allGroup?.tableData.find(
+    (item: any) => item.v === row.v
+  )
+  const paramToAdd = originalParam || row
+
   // 判断是否是已有分组
   if (group) {
-    group.tableData.push(row)
+    // 检查是否已经存在该参数
+    const exists = group.tableData.some((item: any) => item.v === paramToAdd.v)
+    if (!exists) {
+      group.tableData.push(paramToAdd)
+    }
   } else {
     PQStore.tableData.push({
       label: option.Option.label,
       value: option.Option.label,
-      tableData: [{ ...row }],
+      tableData: [paramToAdd],
     })
   }
 }
@@ -288,16 +308,23 @@ const deleteGroupParam = (option: any, row: any) => {
   )
   // 判断是否是已有分组
   if (group) {
+    const beforeLength = group.tableData.length
     group.tableData = group.tableData.filter((item: any) => {
       return item.v !== row.v
     })
-  }
 
-  // 删除分组
-  if (group.tableData.length === 0) {
-    PQStore.tableData = PQStore.tableData.filter((item: any) => {
-      return item.value !== group.value
-    })
+    // 删除分组
+    if (group.tableData.length === 0) {
+      const groupValue = group.value
+      PQStore.tableData = PQStore.tableData.filter((item: any) => {
+        return item.value !== groupValue
+      })
+
+      // 如果删除的是当前选中的分组，切换到"全部"分组
+      if (PQStore.currentGroup === groupValue) {
+        PQStore.setCurrentGroup('全部')
+      }
+    }
   }
 }
 
