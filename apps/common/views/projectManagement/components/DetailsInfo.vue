@@ -220,7 +220,7 @@
                 link
                 v-if="
                   row.userRole === UserRoleEnum.COMMON &&
-                  hasAuth('设置管理员', route)
+                  hasAuth('设为管理员', route)
                 "
                 @click.stop="setAdmin(row, true)"
               >

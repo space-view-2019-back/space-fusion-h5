@@ -2,6 +2,7 @@ import * as DD from 'dingtalk-jsapi'
 import { cloneDeep } from 'lodash-es'
 
 import { ref, shallowRef } from 'vue'
+import { computed } from 'vue'
 
 import { useRouter } from 'vue-router'
 
@@ -25,16 +26,28 @@ import {
 } from '../../api/sat-basic/UserModel'
 import { ROUTES_KEY, SYSTEM_ID_KEY, USER_INFO_KEY } from '../../enums/CacheEnum'
 import { store } from '../../store'
+import { useAppStore } from './app'
 
 const router = useRouter()
 
 export const useUserStore = defineStore('user', () => {
+  const appStore = useAppStore()
+
   const userInfo = ref<userInfoRES | null>(null)
   const setUserInfo = (_userInfo: userInfoRES | null) => {
     userInfo.value = cloneDeep(_userInfo)
     localStorage.setItem(USER_INFO_KEY, JSON.stringify(userInfo.value))
   }
 
+  /**
+   * 当前系统是否为管理员
+   */
+  const isSubSystemAdmin = computed(() => {
+    const sysCode = appStore.systemList.find(
+      (item) => item.id === appStore.systemId
+    )?.sysCode
+    return userInfo.value?.adminSystemSet.includes(sysCode)
+  })
   /**
    * 角色列表
    */
@@ -314,6 +327,7 @@ export const useUserStore = defineStore('user', () => {
   }
 
   return {
+    isSubSystemAdmin,
     login,
     DDLogin,
     logout,
