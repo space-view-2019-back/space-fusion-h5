@@ -465,7 +465,7 @@ const updateTableData = (option: any, row: any) => {
   } else {
     deleteGroupParam(option, row)
   }
-  
+
   // 触发图表刷新，确保曲线图更新
   nextTick(() => {
     Bus.$emit('refreshGroupChart')
@@ -477,12 +477,14 @@ const addParamToGroup = (option: any, row: any) => {
   const group = PQStore.tableData.find(
     (item) => item.value == option.Option.label
   )
-  
+
   // 从"全部"分组中查找对应的参数对象，确保使用同一个引用
   const allGroup = PQStore.tableData.find((item) => item.value == '全部')
-  const originalParam = allGroup?.tableData.find((item: any) => item.v === row.node.data.v)
+  const originalParam = allGroup?.tableData.find(
+    (item: any) => item.v === row.node.data.v
+  )
   const paramToAdd = originalParam || row.node.data
-  
+
   // 判断是否是已有分组
   if (group) {
     // 检查是否已经存在该参数
@@ -518,7 +520,7 @@ const deleteGroupParam = (option: string, row: any) => {
     PQStore.tableData = PQStore.tableData.filter((item: any) => {
       return item.value !== groupValue
     })
-    
+
     // 如果删除的是当前选中的分组，切换到"全部"分组
     if (PQStore.currentGroup === groupValue) {
       PQStore.setCurrentGroup('全部')
@@ -569,6 +571,14 @@ const setCheckedParamsStatus = () => {
 }
 
 const checkNode = (row: any) => {
+  if (row.children && Array.isArray(row.children)) {
+    row.children.forEach((item: any) => {
+      selectedKey.value[item.v] = item.checked
+    })
+
+    return
+  }
+
   selectedKey.value[row.v] = row.checked
 }
 
@@ -604,19 +614,19 @@ watch(
       })
     }
     deepParm(_selectedParamTree.value)
-    
+
     // 建立参数v到新对象的映射
     const paramMap = new Map()
     tableData.forEach((param: any) => {
       paramMap.set(param.v, param)
     })
-    
+
     // 更新"全部"分组
     const allGroup = PQStore.tableData.find((item) => item.value == '全部')
     if (allGroup) {
       allGroup.tableData = tableData
     }
-    
+
     // 同步更新其他分组中的参数对象引用
     PQStore.tableData.forEach((group) => {
       if (group.value !== '全部') {
@@ -861,7 +871,7 @@ watch(
 
 const removeTableDataParam = (key: string[]) => {
   const removedGroups: string[] = []
-  
+
   PQStore.tableData = PQStore.tableData.filter((item) => {
     item.tableData = item.tableData.filter((i: any) => {
       return !key.includes(i.v)
@@ -872,7 +882,7 @@ const removeTableDataParam = (key: string[]) => {
     }
     return true
   })
-  
+
   // 如果删除的分组包含当前选中的分组，切换到"全部"分组
   if (removedGroups.includes(PQStore.currentGroup)) {
     PQStore.setCurrentGroup('全部')
@@ -892,7 +902,7 @@ const removeParam = () => {
         selectedKeys.value = []
       }
     })
-    
+
     // 触发图表刷新
     Bus.$emit('refreshGroupChart')
   })
@@ -913,7 +923,7 @@ const _removeParamAll = () => {
         selectedKeys.value = []
       }
     })
-    
+
     // 触发图表刷新
     Bus.$emit('refreshGroupChart')
   })
