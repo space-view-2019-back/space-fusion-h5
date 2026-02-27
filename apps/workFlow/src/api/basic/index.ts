@@ -47,8 +47,8 @@ export function updateEnumApi(data: any) {
  * 查询指定用户业务扩展数据
  */
 export function getUserBuExtInfoApi(userId: string) {
-  return axios.post<{
-    userId: string
-    techGroup: string
-  }>('/space-fusion-basic/userExt/getUserBuExtInfo', { userId })
+  return axios.post<string>(
+    '/space-cloud-wfms/userTechGroup/getUserTechGroup',
+    { userId }
+  )
 }

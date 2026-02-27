@@ -64,7 +64,7 @@
 <script setup lang="ts">
 import { Plus, Search, Setting } from '@element-plus/icons-vue'
 
-import { computed, nextTick, reactive, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 
 import { useRoute } from 'vue-router'
 
@@ -82,10 +82,10 @@ const route = useRoute()
 const proGroupOptions = computed(() => workFlowStore.userGroupList)
 
 const queryParams = reactive({
-  style: [],
-  techGroup: '',
-  name: '',
-  status: '',
+  style: (workFlowStore.searchParams.style as string[]) || [],
+  techGroup: workFlowStore.searchParams.techGroup || '',
+  name: workFlowStore.searchParams.name || '',
+  status: workFlowStore.searchParams.status || '',
 })
 
 const modelOptions = computed(() => workFlowStore.styleList)
@@ -97,6 +97,25 @@ const statusOptions = computed(() => [
   { label: '已启动', value: 2 },
   { label: '已完成', value: 4 },
 ])
+
+onMounted(() => {
+  const saved = workFlowStore.searchParams
+  const hasCondition =
+    (saved.style && (saved.style as string[]).length > 0) ||
+    saved.techGroup ||
+    saved.name ||
+    saved.status
+  if (hasCondition) {
+    nextTick(() => {
+      eventbus.$emit('queryTable', {
+        style: formatStyle(saved.style as string[] | null),
+        techGroup: saved.techGroup || null,
+        name: saved.name || null,
+        status: saved.status || null,
+      })
+    })
+  }
+})
 
 /**
  * 创建流程
@@ -127,6 +146,12 @@ watch(queryParams, (newValue) => {
       name: newValue.name || null,
       status: newValue.status || null,
     }
+    workFlowStore.setSearchParams({
+      style: newValue.style as string[] | null,
+      techGroup: newValue.techGroup || null,
+      name: newValue.name || null,
+      status: newValue.status || null,
+    })
     eventbus.$emit('queryTable', params)
   })
 })

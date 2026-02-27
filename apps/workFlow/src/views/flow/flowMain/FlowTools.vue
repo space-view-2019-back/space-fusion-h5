@@ -100,7 +100,7 @@
       v-if="Boolean(defaultConfig)"
       :width="456"
       :show-arrow="false"
-      placement="left-end"
+      placement="right-end"
     >
       <template #reference>
         <el-button :icon="Warning" @click="scrollToTop" />
@@ -123,7 +123,12 @@
         </div>
       </div>
     </el-popover>
-    <el-tooltip class="box-item" effect="light" content="返回" placement="left">
+    <el-tooltip
+      class="box-item"
+      effect="light"
+      content="返回"
+      placement="right"
+    >
       <el-button @click="handleBack" :loading="loading">
         <svg-icon icon-class="back" />
       </el-button>
@@ -140,7 +145,7 @@
       class="box-item"
       effect="light"
       content="刷新流程"
-      placement="left"
+      placement="right"
     >
       <el-button
         :icon="Refresh"
@@ -366,8 +371,8 @@ const refreshProcess = async () => {
 
   /* 返回到模板页面 */
   &-corner-buttons {
-    position: fixed;
-    right: 80px;
+    position: absolute;
+    left: 20px;
     bottom: 80px;
     z-index: 999;
     display: inline-flex;
@@ -375,8 +380,8 @@ const refreshProcess = async () => {
     align-items: center;
 
     .el-button {
-      height: 28px;
-      width: 28px;
+      height: 36px;
+      width: 36px;
       padding: 0px;
       margin: 0;
 

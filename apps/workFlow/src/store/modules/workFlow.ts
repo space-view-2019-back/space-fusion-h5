@@ -7,6 +7,7 @@ import { getUUID } from '@monorepo/utils'
 import {
   HolidayEnum,
   ProcessInfo,
+  QueryParams,
   SaveOrUpdateResult,
 } from '@/api/process/types'
 import { Record as FlowRecord } from '@/api/processExamine/types'
@@ -58,6 +59,12 @@ export const useWorkFlowStore = defineStore('workflow', () => {
   const isDrawerOpen = ref(false)
   const currentDrawerDataId = ref('')
   const userIdInfoMaps = ref<UserMap>({})
+  const searchParams = ref<QueryParams>({
+    style: null,
+    techGroup: null,
+    name: null,
+    status: null,
+  })
 
   // Getters
   const isJoinNodeWatchOnly = computed(() => {
@@ -246,6 +253,10 @@ export const useWorkFlowStore = defineStore('workflow', () => {
     userIdInfoMaps.value = value
   }
 
+  const setSearchParams = (value: QueryParams) => {
+    searchParams.value = { ...value }
+  }
+
   return {
     // State
     randomKey,
@@ -275,6 +286,7 @@ export const useWorkFlowStore = defineStore('workflow', () => {
     isDrawerOpen,
     currentDrawerDataId,
     userIdInfoMaps,
+    searchParams,
 
     // Getters
     isJoinNodeWatchOnly,
@@ -308,6 +320,7 @@ export const useWorkFlowStore = defineStore('workflow', () => {
     setDrawerOpen,
     setCurrentDrawerDataId,
     setUserIdInfoMaps,
+    setSearchParams,
   }
 })
 

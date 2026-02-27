@@ -16,6 +16,21 @@
           type="daterange"
         />
       </el-form-item>
+      <el-form-item label="节点状态">
+        <el-select
+          v-model="queryParams.nodeStatus"
+          placeholder="请选择节点状态"
+          clearable
+          class="w-[160px]!"
+        >
+          <el-option
+            v-for="item in ProcessStatusOptions"
+            :key="item.value"
+            :label="item.label"
+            :value="item.value"
+          />
+        </el-select>
+      </el-form-item>
     </el-form>
 
     <div class="ml-auto">
@@ -33,6 +48,7 @@
 import { Search } from '@element-plus/icons-vue'
 
 import { computed, nextTick, onMounted, reactive, watch } from 'vue'
+import { ref } from 'vue'
 
 import { modeListApi } from '@/api/work'
 import { useWorkFlowStore } from '@/store/modules/workFlow'
@@ -51,8 +67,18 @@ const queryParams = reactive({
   styleId: [],
   name: '',
   time: [],
+  nodeStatus: '',
 })
 
+const ProcessStatusOptions = ref([
+  { label: '未启动', value: 1 },
+  { label: '已启动', value: 2 },
+  { label: '节点提交', value: 3 },
+  { label: '已完成', value: 4 },
+  { label: '已延迟', value: 5 },
+  { label: '已驳回', value: 6 },
+  { label: '终止', value: 7 },
+])
 watch([() => props.currentMenu], () => {
   nextTick(() => {
     queryParams.styleId = []
@@ -79,6 +105,7 @@ watch(
       styleId: '',
       startTime: '',
       endTime: '',
+      nodeStatus: '',
       time: '',
     }
 
@@ -89,6 +116,9 @@ watch(
       query.startTime = queryParams.time[0]
       query.endTime = queryParams.time[1]
       query.time = ''
+    }
+    if (queryParams.nodeStatus) {
+      query.nodeStatus = queryParams.nodeStatus
     }
     Bus.$emit('changeParams', query)
   },

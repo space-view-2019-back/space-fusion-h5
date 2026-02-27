@@ -441,6 +441,16 @@ export type MApprovalItemInstance = InstanceType<typeof ApprovalItem>
 export type MLowCodeExamineProcessInstance = InstanceType<typeof LowCodeExamineProcess>
 export type MLowCodeExamineInstance = InstanceType<typeof LowCodeExamine>
 export type MEmptyInstance = InstanceType<typeof Empty>
+
+export type {
+  TimelineNode,
+  TimelineItemProps,
+  TimelineProps,
+  TimelineType,
+  TimelineSize,
+  HandleInfo,
+  NodeInfo,
+} from './components/TimeLine/types'
 /**
  * 全局注册组件
  * 其他项目的mian.ts引入：

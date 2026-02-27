@@ -47,6 +47,9 @@
               </div>
               <div class="larkflow-card-content-row1">
                 <span>{{ formatTime(data.scheduledStartTime) }}</span>
+                <span class="duty-user-name">
+                  {{ data.dutyUserId && user.idNicknameMap[data.dutyUserId] }}
+                </span>
                 <span>{{ formatTime(data.scheduledEndTime) }}</span>
                 <div
                   class="absolute -top-4 -left-4 scale-75 text-red-500"
@@ -130,6 +133,9 @@
               </div>
               <div class="larkflow-card-content-row1">
                 <span>{{ formatTime(data.scheduledStartTime) }}</span>
+                <span class="duty-user-name">
+                  {{ data.dutyUserId && user.idNicknameMap[data.dutyUserId] }}
+                </span>
                 <span>{{ formatTime(data.scheduledEndTime) }}</span>
                 <div
                   class="absolute -top-4 -left-4 scale-75 text-red-500"
@@ -714,6 +720,9 @@ function cardToBranch() {
       padding: 1px 2px;
       border-radius: 2px;
     }
+    .duty-user-name {
+      font-size: 12px;
+    }
   }
 
   &-row2 {
@@ -790,6 +799,9 @@ function cardToBranch() {
   .larkflow-card-content-row1 {
     position: relative;
     top: -4px;
+    .duty-user-name {
+      font-size: 12px;
+    }
   }
 
   .larkflow-card-content-row2 {
