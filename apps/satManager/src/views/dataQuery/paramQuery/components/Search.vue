@@ -271,6 +271,7 @@ const showChartsInterval = () => {
 
 const showCharts = () => {
   if (validate()) {
+    PQStore.setCurrentGroup('全部')
     PQStore.setShowDataQueryType('chart')
     // 查询选择
     queryTypeList.forEach((item) => {

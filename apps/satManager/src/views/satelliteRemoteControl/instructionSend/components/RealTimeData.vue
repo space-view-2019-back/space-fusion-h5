@@ -81,8 +81,6 @@ const currentPlan = computed(() => instructionSendStore.currentPlan)
 watch(
   () => judgeParamData.value,
   (newData) => {
-    console.log(newData, 'newData')
-
     tableData.value = newData || []
   }
 )

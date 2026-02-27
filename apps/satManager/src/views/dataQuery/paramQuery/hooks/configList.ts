@@ -1,6 +1,6 @@
 import { authQueryListRES } from '@common/api/sat-basic/authRange'
 
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import { queryAuthRangeList } from '@/api/data-query'
 import { useAppStore, useParamQueryStore } from '@/store'
@@ -43,6 +43,7 @@ export const useConfigList = () => {
       return
     }
     PQStore.setCurrentConfig(row)
+
     const config = JSON.parse(row.authDetail)
 
     // 如果有TableData 则设置
@@ -53,6 +54,12 @@ export const useConfigList = () => {
     Bus.$emit('configChange', config.paramTree)
 
     Bus.$emit('searchParamsChange', config)
+
+    if (PQStore.showDataQueryType == 'chart') {
+      nextTick(() => {
+        Bus.$emit('refreshChart')
+      })
+    }
   }
 
   const instructRowClick = ({ row }: { row: authQueryListRES }) => {

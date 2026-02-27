@@ -1,6 +1,6 @@
 <template>
   <div class="chart-content relative">
-    <div class="h-full w-full overflow-hidden">
+    <div class="h-full w-full">
       <div class="header absolute left-0 flex w-full justify-between p-[8px]">
         <div class="left">
           <div
@@ -136,6 +136,9 @@ const themeColors = computed(() => {
 
     // 选择器背景
     selectorBg: isDark ? '#3d3c40' : '#e6e6e6',
+
+    // 数据缩放
+    dataZoomBg: isDark ? '#242424' : '#f0f0f0',
   }
 })
 
@@ -208,10 +211,20 @@ onMounted(() => {
   Bus.$on('refresh', () => {
     requestAnimationFrame(chart.value.resize)
   })
+
+  // 监听分组参数更新事件，完全刷新图表
+  Bus.$on('refreshGroupChart', () => {
+    if (chart.value && PQStore.showDataQueryType == 'chart') {
+      initChart()
+    } else if (chart.value) {
+      chart.value.setOption(option.value, { notMerge: true })
+    }
+  })
 })
 
 onBeforeUnmount(() => {
   Bus.$off('refresh')
+  Bus.$off('refreshGroupChart')
   // 销毁
   chart.value?.dispose()
 })
@@ -221,7 +234,8 @@ const initChart = () => {
   chart.value?.clear()
   setTimeout(() => {
     option.value.legend.scrollDataIndex = scrollDataIndex.value
-    chart.value.setOption(option.value)
+    // 使用 notMerge: true 确保完全替换配置，删除旧的series
+    chart.value.setOption(option.value, { notMerge: true })
     chart.value?.resize()
     setEchartsEvents()
   }, 300)
@@ -237,21 +251,18 @@ const setEchartsEvents = () => {
 }
 
 watch(
-  [() => PQStore.tableData],
+  [() => PQStore.tableData, () => PQStore.chartDataMap],
   () => {
     if (chart.value) {
-      chart.value.setOption(option.value)
+      console.log(option.value, 'option.value--------1')
+
+      // 使用 notMerge: true 来完全替换配置，确保删除的参数曲线也会被移除
+      chart.value.setOption(option.value, { notMerge: true })
       setEchartsEvents()
     }
   },
   { deep: true }
 )
-
-onMounted(() => {
-  Bus.$on('refresh', () => {
-    chart.value.setOption(option.value)
-  })
-})
 
 /**
  * 下载图片
@@ -265,20 +276,25 @@ const downloadChart = () => {
 }
 
 const tableData = computed(() => {
+  let baseTableData: any[] = []
+
   if (PQStore.showDataQueryType == 'chart') {
-    return (
+    baseTableData =
       PQStore.tableData.find((item) => item.value == props.groupName)
         ?.tableData || []
-    )
-  }
-
-  if (PQStore.showDataQueryType == 'interval') {
-    return (
+  } else if (PQStore.showDataQueryType == 'interval') {
+    baseTableData =
       PQStore.tableData.find((item) => item.value == '全部')?.tableData || []
-    )
   }
 
-  return []
+  // 从 chartDataMap 中获取数据并合并到 tableData 中
+  return baseTableData.map((item: any) => {
+    const chartData = PQStore.chartDataMap.get(String(item.v))
+    return {
+      ...item,
+      data: chartData || item.data, // 优先使用 chartDataMap 中的数据，fallback 到原有数据
+    }
+  })
 })
 
 /**
@@ -500,12 +516,31 @@ const option = computed(() => {
       },
     },
     grid: {
-      top: '60px',
-      left: '1%',
+      top: '20%',
+      left: '12px',
       right: '2%',
-      bottom: '1%',
+      bottom: 40,
       containLabel: true,
     },
+    dataZoom: [
+      {
+        type: 'slider',
+        xAxisIndex: 0,
+        height: 20,
+        bottom: 20,
+        end: 100,
+        borderColor: 'transparent',
+        backgroundColor: themeColors.value.dataZoomBg,
+        brushSelect: false,
+        showDataShadow: false,
+      },
+      {
+        type: 'inside',
+        xAxisIndex: 0,
+        height: 20,
+        bottom: 20,
+      },
+    ],
     series: [],
   }
 

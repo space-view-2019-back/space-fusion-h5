@@ -53,7 +53,10 @@
               showType="dialog"
               :options="[
                 { label: '参数设置', value: '0' },
-                { label: '查询条件', value: '1' },
+                {
+                  label: '查询条件',
+                  value: '1',
+                },
               ]"
             />
 
@@ -159,7 +162,7 @@ const saveTypeList = computed(() => {
     {
       label: '覆盖原有配置',
       value: '1',
-      disable: PQStore.currentConfig.createAt != User.userInfo?.username,
+      disable: PQStore.currentConfig.createUser != User.userInfo?.username,
     },
   ]
 })
@@ -266,7 +269,32 @@ const saveParams = async () => {
       })
     })
 
+    // 递归清理树形结构中的data字段
+    const cleanTreeData = (tree: any[]): any[] => {
+      if (!tree || !Array.isArray(tree)) return tree
+      return tree.map((node: any) => {
+        const { data, ...nodeRest } = node
+        if (node.children && Array.isArray(node.children)) {
+          return {
+            ...nodeRest,
+            children: cleanTreeData(node.children),
+          }
+        }
+        return nodeRest
+      })
+    }
+
     const paramTree = searchParams.value.paramTree
+    const cleanParamTree = cleanTreeData(paramTree)
+
+    // 深拷贝并去除异步返回的data数据
+    const cleanTableData = PQStore.tableData.map((group: any) => ({
+      ...group,
+      tableData: group.tableData.map((param: any) => {
+        const { data, ...rest } = param
+        return rest
+      }),
+    }))
 
     const query: AuthRequest = {
       satelliteId: searchParams.value.satelliteId,
@@ -281,14 +309,14 @@ const saveParams = async () => {
       // JSON串
       authDetail: JSON.stringify({
         paramGroup: selectedParam,
-        paramTree,
+        paramTree: cleanParamTree, // 使用清理后的paramTree（去除data字段）
         saveType: 1, // 保存对象为1 时 仅仅保存弹窗汇中的参数
-        // 保存分组信息
-        tableData: PQStore.tableData,
+        // 保存分组信息（去除data数据）
+        tableData: cleanTableData,
         paramTypes: searchParams.value.paramTypes,
-        time: searchParams.value.time,
-        timeType: searchParams.value.timeType,
-        showTypes: searchParams.value.showTypes,
+        // time: searchParams.value.time,
+        // timeType: searchParams.value.timeType,
+        // showTypes: searchParams.value.showTypes,
       }),
     }
 
@@ -350,8 +378,31 @@ const submit = async () => {
       })
     })
 
-    // 曲线表格数据
-    const tableData = PQStore.tableData
+    // 递归清理树形结构中的data字段
+    const cleanTreeData = (tree: any[]): any[] => {
+      if (!tree || !Array.isArray(tree)) return tree
+      return tree.map((node: any) => {
+        const { data, ...nodeRest } = node
+        if (node.children && Array.isArray(node.children)) {
+          return {
+            ...nodeRest,
+            children: cleanTreeData(node.children),
+          }
+        }
+        return nodeRest
+      })
+    }
+
+    const cleanParamTree = cleanTreeData(searchParams.value.paramTree)
+
+    // 深拷贝并去除异步返回的data数据
+    const cleanTableData = PQStore.tableData.map((group: any) => ({
+      ...group,
+      tableData: group.tableData.map((param: any) => {
+        const { data, ...rest } = param
+        return rest
+      }),
+    }))
 
     const query: AuthRequest = {
       satelliteId: searchParams.value.satelliteId,
@@ -369,12 +420,17 @@ const submit = async () => {
         time: searchParams.value.time,
         timeType: searchParams.value.timeType,
         showTypes: searchParams.value.showTypes,
-        paramTree: searchParams.value.paramTree, // 参数树
-        tableData,
+        paramTree: cleanParamTree, // 使用清理后的paramTree（去除data字段）
+        tableData: cleanTableData, // 使用清理后的数据（去除data字段）
         saveType: 2, // 保存对象为2 时 则保存包括图表曲线颜色 | 分组
       }),
       authType: 1, // 默认
     }
+
+    console.log(
+      searchParams.value.paramTree,
+      'searchParams.value.paramTree----'
+    )
 
     // 覆盖
     if (fromData.saveType == '1') {

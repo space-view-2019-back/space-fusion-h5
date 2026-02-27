@@ -73,8 +73,6 @@ export const useTablePage = () => {
         tablePage.value.pageCount = Math.floor(days) + 2
       }
     }
-
-    console.log(tablePage.value.pageCount, '--tablePage.value.pageCount--')
   }
 
   /**

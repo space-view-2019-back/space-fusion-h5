@@ -281,6 +281,7 @@ const getChartData = async () => {
 
       // 重置图表
       Bus.$emit('refresh')
+      Bus.$emit('refreshGroupChart')
     }
   } catch (error) {
     console.log('🚀 ~ getChartData ~ error:', error)

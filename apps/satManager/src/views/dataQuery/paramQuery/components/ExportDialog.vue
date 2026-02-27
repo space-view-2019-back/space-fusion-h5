@@ -138,7 +138,7 @@ const exportConfigList = [
     value: 'showSatelliteTime',
   },
   {
-    label: '显示精确的星上时间',
+    label: '显示精确的星上时间(毫秒值)',
     value: 'accurateSatelliteTime',
   },
   {

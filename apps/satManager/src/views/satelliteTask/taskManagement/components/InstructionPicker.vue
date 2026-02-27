@@ -527,9 +527,11 @@ const cancelCurrentRow = () => {
   console.log($table, 'tableRef')
   if ($table) {
     if (Array.isArray($table)) {
-      return $table[
-        insTypes.value.findIndex((item) => item === currentInsType.value)
-      ].clearCurrentRow()
+      const index = insTypes.value.findIndex((item) => item === currentInsType.value)
+      if (index !== -1 && $table[index]) {
+        return $table[index].clearCurrentRow()
+      }
+      return
     }
 
     return $table.clearCurrentRow()
@@ -542,9 +544,11 @@ const getCurrentEvent = () => {
   console.log($table, 'tableRef')
   if ($table) {
     if (Array.isArray($table)) {
-      return $table[
-        insTypes.value.findIndex((item) => item === currentInsType.value)
-      ].getCurrentRecord()
+      const index = insTypes.value.findIndex((item) => item === currentInsType.value)
+      if (index !== -1 && $table[index]) {
+        return $table[index].getCurrentRecord()
+      }
+      return null
     }
 
     return $table.getCurrentRecord()
@@ -805,32 +809,11 @@ defineExpose({
   }
 
   .el-tabs__nav {
-    height: 100%;
-    overflow-y: auto;
-    overflow-x: hidden;
     padding: 0 8px;
-
-    &::-webkit-scrollbar {
-      width: 6px;
-    }
-
-    &::-webkit-scrollbar-thumb {
-      background: linear-gradient(
-        135deg,
-        var(--fill-darker) 0%,
-        var(--text-placeholder) 100%
-      );
-      border-radius: 3px;
-    }
-
-    &::-webkit-scrollbar-track {
-      background: transparent;
-    }
   }
 }
 
 :deep(.el-tabs__content) {
-  height: 100%;
   padding: 0;
   background: var(--fill-base);
 }

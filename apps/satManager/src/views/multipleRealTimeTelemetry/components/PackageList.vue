@@ -4,7 +4,7 @@
   >
     <div class="flex flex-col justify-around p-[8px] py-2">
       <!-- 频段选择 -->
-      <div v-if="isShowFrequencyChannel">
+      <!-- <div v-if="isShowFrequencyChannel">
         <FormLabel label="频段选择">
           <Select v-model="frequencyChannel" size="small">
             <SelectOption
@@ -15,7 +15,7 @@
             />
           </Select>
         </FormLabel>
-      </div>
+      </div> -->
 
       <div class="search-bold-container">
         <CustomInput v-model="search" />
@@ -65,17 +65,20 @@ const selectedItems = ref<string[]>([])
 
 const selectedNodes = ref<ParamGroupRes[]>([])
 const handleClick = (item: ParamGroupRes) => {
-  const index = selectedItems.value.indexOf(item.pkgCode)
-  if (index > -1) {
-    // 移除设置为选中
-    Bus.$emit('showPackage', item)
-  } else {
-    // 未选中，则添加到选中列表
-    selectedItems.value.push(item.pkgCode)
-    selectedNodes.value.push(item)
-  }
+  nextTick(() => {
+    const index = selectedItems.value.findIndex((i) => i == item.pkgCode)
+    if (index > -1) {
+      // 移除设置为选中
+      Bus.$emit('showPackage', item)
+    } else {
+      // 未选中，则添加到选中列表
+      selectedItems.value.push(item.pkgCode)
+      selectedNodes.value.push(item)
+    }
 
-  AITStore.setSelectedPackages(selectedNodes.value)
+    console.log(item, 'item --------------')
+    AITStore.setSelectedPackages(selectedNodes.value)
+  })
 }
 
 const init = () => {
@@ -159,6 +162,7 @@ Bus.$on('closeWindow', (params: any) => {
   selectedNodes.value = selectedNodes.value.filter(
     (node) => node.pkgCode !== params.value
   )
+  AITStore.setSelectedPackages(selectedNodes.value)
 })
 
 onBeforeUnmount(() => {
