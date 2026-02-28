@@ -63,7 +63,7 @@
           <el-progress
             :text-inside="true"
             :stroke-width="21"
-            :percentage="getProgressPercentage(row)"
+            :percentage="getProgressPercentage(row, app.systemTime)"
             :color="percentageColors"
             class="plan-progress"
           />
@@ -195,6 +195,8 @@ import { useRoute } from 'vue-router'
 
 import { Button, Tag, Tooltip } from '@monorepo/ui'
 
+import { useProgressPercentage } from '@/utils/globalFunction'
+
 import DetailDialog from './DetailDialog.vue'
 import LogDetailDialog from './LogDetailDialog.vue'
 
@@ -281,84 +283,86 @@ const handleSuccess = () => {
 }
 
 let timer: number | null = null
-const useProgressPercentage = (): any => {
-  // 计算进度百分比
-  const getProgressPercentage = (row: any): number => {
-    let plan = row
+// const useProgressPercentage = (): any => {
+//   // 计算进度百分比
+//   const getProgressPercentage = (row: any): number => {
+//     let plan = row
 
-    if (row.mergeDetail) {
-      plan = JSON.parse(row.mergeDetail)
-      if (Array.isArray(plan)) {
-        plan = plan[0]
-      }
-    }
+//     if (row.mergeDetail) {
+//       plan = JSON.parse(row.mergeDetail)
+//       if (Array.isArray(plan)) {
+//         plan = plan[0]
+//       }
+//     }
 
-    const currentTime = new Date(taskManageStore.systemTime)
-    const {
-      scheduledEndTime,
-      actualEndTime,
-      scheduledStartTime,
-      actualStartTime,
-    } = plan
+//     const currentTime = new Date(taskManageStore.systemTime)
+//     const {
+//       scheduledEndTime,
+//       actualEndTime,
+//       scheduledStartTime,
+//       actualStartTime,
+//     } = plan
 
-    if (!actualStartTime) {
-      return 0
-    }
+//     if (!actualStartTime) {
+//       return 0
+//     }
 
-    if (actualEndTime) {
-      return 100
-    }
+//     if (actualEndTime) {
+//       return 100
+//     }
 
-    if (
-      scheduledEndTime &&
-      dayjs(currentTime).isAfter(dayjs(scheduledEndTime))
-    ) {
-      return 100
-    }
+//     if (
+//       scheduledEndTime &&
+//       dayjs(currentTime).isAfter(dayjs(scheduledEndTime))
+//     ) {
+//       return 100
+//     }
 
-    if (scheduledEndTime && scheduledStartTime) {
-      const actualStart = dayjs(actualStartTime)
-      const scheduledEnd = dayjs(scheduledEndTime)
-      const current = dayjs(currentTime)
+//     if (scheduledEndTime && scheduledStartTime) {
+//       const actualStart = dayjs(actualStartTime)
+//       const scheduledEnd = dayjs(scheduledEndTime)
+//       const current = dayjs(currentTime)
 
-      const elapsedTime = current.diff(actualStart, 'millisecond')
-      const expectedTime = scheduledEnd.diff(actualStart, 'millisecond')
+//       const elapsedTime = current.diff(actualStart, 'millisecond')
+//       const expectedTime = scheduledEnd.diff(actualStart, 'millisecond')
 
-      if (expectedTime <= 0) {
-        return 100
-      }
+//       if (expectedTime <= 0) {
+//         return 100
+//       }
 
-      const progress = (elapsedTime / expectedTime) * 100
-      return Math.min(progress, 100) > 0
-        ? Number(Math.min(progress, 100).toFixed(2))
-        : 0
-    }
+//       const progress = (elapsedTime / expectedTime) * 100
+//       return Math.min(progress, 100) > 0
+//         ? Number(Math.min(progress, 100).toFixed(2))
+//         : 0
+//     }
 
-    return 0
-  }
+//     return 0
+//   }
 
-  const percentageColors = [
-    {
-      color: '#5cb87a',
-      percentage: 60,
-    },
-    {
-      color: '#e6a23c',
-      percentage: 80,
-    },
-    {
-      color: '#f56c6c',
-      percentage: 100,
-    },
-  ]
+//   const percentageColors = [
+//     {
+//       color: '#5cb87a',
+//       percentage: 60,
+//     },
+//     {
+//       color: '#e6a23c',
+//       percentage: 80,
+//     },
+//     {
+//       color: '#f56c6c',
+//       percentage: 100,
+//     },
+//   ]
 
-  return {
-    getProgressPercentage,
-    percentageColors,
-  }
-}
+//   return {
+//     getProgressPercentage,
+//     percentageColors,
+//   }
+// }
 
-const { getProgressPercentage, percentageColors } = useProgressPercentage()
+const { percentageColors, getProgressPercentage } = useProgressPercentage()
+
+// const { getProgressPercentage, percentageColors } = useProgressPercentage()
 
 onBeforeUnmount(() => {
   timer && clearInterval(timer)
