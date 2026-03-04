@@ -297,127 +297,6 @@
             />
           </div>
         </div>
-        <!-- <div class="merge-container">
-          <div class="merge-header">
-            <div class="merge-title">
-              <svg
-                class="merge-icon"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 0v10m0-10a2 2 0 012 2v6a2 2 0 01-2 2m-6 0H9"
-                />
-              </svg>
-              <span>合并配置</span>
-            </div>
-            <Button
-              size="small"
-              type="primary"
-              @click="addMergeRule"
-              class="add-merge-btn"
-            >
-              <svg
-                class="btn-icon"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M12 4v16m8-8H4"
-                />
-              </svg>
-              添加规则
-            </Button>
-          </div>
-
-          <div class="merge-content">
-            <div v-if="mergeData.length === 0" class="merge-empty">
-              <svg
-                class="empty-icon"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"
-                />
-              </svg>
-              <p class="empty-text">暂无合并规则</p>
-              <p class="empty-hint">点击"添加规则"开始配置</p>
-            </div>
-
-            <div v-else class="merge-list">
-              <div class="merge-list-header">
-                <div class="header-cell">行</div>
-                <div class="header-cell">列</div>
-                <div class="header-cell">行数</div>
-                <div class="header-cell">列数</div>
-                <div class="header-cell header-action">操作</div>
-              </div>
-
-              <div
-                class="merge-item"
-                v-for="(item, index) in mergeData"
-                :key="index"
-              >
-                <Input
-                  v-model.number="item.row"
-                  type="number"
-                  placeholder="0"
-                  class="merge-input"
-                />
-                <Input
-                  v-model.number="item.col"
-                  type="number"
-                  placeholder="0"
-                  class="merge-input"
-                />
-                <Input
-                  v-model.number="item.rowspan"
-                  type="number"
-                  placeholder="1"
-                  class="merge-input"
-                />
-                <Input
-                  v-model.number="item.colspan"
-                  type="number"
-                  placeholder="1"
-                  class="merge-input"
-                />
-                <button
-                  class="delete-merge-btn"
-                  @click="removeMergeRule(index)"
-                  title="删除"
-                >
-                  <svg
-                    class="delete-merge-icon"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="2"
-                      d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
-                    />
-                  </svg>
-                </button>
-              </div>
-            </div>
-          </div>
-        </div> -->
       </div>
 
       <template #footer>
@@ -1836,88 +1715,12 @@ defineExpose({
     }
   }
 
-  .merge-item {
-    display: grid;
-    grid-template-columns: 1fr 1fr 1fr 1fr 48px;
-    gap: 10px;
-    padding: 14px 16px;
-    background: var(--fill-base);
-    border-radius: 12px;
-    // border: 0.5px solid rgba(0, 0, 0, 0.08);
-    transition: all 0.3s cubic-bezier(0.28, 0.11, 0.32, 1);
-    align-items: center;
-    // box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-
-    &:hover {
-      border-color: rgba(0, 122, 255, 0.3);
-      box-shadow:
-        0 4px 12px rgba(0, 0, 0, 0.08),
-        0 0 0 1px rgba(0, 122, 255, 0.1);
-
-      .delete-merge-btn {
-        opacity: 1;
-      }
-    }
-
-    .merge-input {
-      width: 100%;
-      font-size: 14px;
-
-      :deep(input) {
-        text-align: center;
-        font-weight: 500;
-        border-radius: 8px;
-        // border: 1px solid rgba(0, 0, 0, 0.08);
-        font-family:
-          -apple-system, BlinkMacSystemFont, 'Segoe UI', 'SF Pro Display',
-          sans-serif;
-      }
-    }
-
-    .delete-merge-btn {
-      width: 32px;
-      height: 32px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border: none;
-      background: transparent;
-      cursor: pointer;
-      border-radius: 8px;
-      transition: all 0.3s cubic-bezier(0.28, 0.11, 0.32, 1);
-      opacity: 0.5;
-      margin: 0 auto;
-
-      &:hover {
-        opacity: 1;
-        background: rgba(255, 59, 48, 0.1);
-        transform: scale(1.1);
-
-        .delete-merge-icon {
-          color: var(--error-color);
-        }
-      }
-
-      &:active {
-        transform: scale(0.95);
-      }
-
-      .delete-merge-icon {
-        width: 18px;
-        height: 18px;
-        color: var(--text-regular);
-        transition: color 0.3s cubic-bezier(0.28, 0.11, 0.32, 1);
-      }
-    }
-  }
-
   /* 合并工具栏 */
   .merge-toolbar {
     display: flex;
     gap: 8px;
     padding: 12px 24px;
     background-color: var(--fill-light);
-    border-bottom: 0.5px solid rgba(0, 0, 0, 0.08);
     align-items: center;
     flex-wrap: wrap;
     transition: all 0.4s cubic-bezier(0.28, 0.11, 0.32, 1);
@@ -1954,7 +1757,7 @@ defineExpose({
       font-size: 14px;
       font-weight: 500;
       padding: 8px 16px;
-      color: var(--text-white);
+      color: var(--text-primary);
       border: none;
       border-radius: 10px;
       transition: all 0.3s cubic-bezier(0.28, 0.11, 0.32, 1);
