@@ -121,7 +121,7 @@ const satelliteId = ref('')
 const loading = ref(false)
 const chartData = ref<Record<string, Array<[string, number]>>>({})
 
-// 参数名称映射
+// 参数名称映射 - 使用更简洁的名称
 const paramNames: Record<string, string> = {
   inclination: '倾角(°)',
   argOfPerigee: '近地点幅角(°)',
@@ -256,6 +256,13 @@ const initChart = () => {
         return [item[0], item[1]]
       })
 
+      // 计算数据的最小值和最大值，用于设置Y轴范围
+      const values = data.map((item) => item[1])
+      const minValue = Math.min(...values.map(Number))
+      const maxValue = Math.max(...values.map(Number))
+      const range = maxValue - minValue
+      const padding = range * 0.1 // 添加10%的边距
+
       // 添加系列
       series.push({
         name: paramNames[key],
@@ -275,22 +282,42 @@ const initChart = () => {
       // 为每个参数创建Y轴
       yAxis.push({
         name: paramNames[key],
-        nameLocation: 'middle',
-        nameGap: 40,
-        nameRotate: 90, // 名称旋转90度
+        nameLocation: 'end', // 将名称放在Y轴的顶部
+        // nameGap: 10, // 减少名称与轴的距离
+        nameRotate: 0, // 名称不旋转，水平显示
+        nameTextStyle: {
+          fontSize: 12,
+          // align: index % 2 === 0 ? 'left' : 'right', // 根据左右位置调整文本对齐方式
+          // verticalAlign: 'top',
+          padding: [0, 20, 20, 0], // 添加底部内边距，使名称与数字有间距
+        },
         type: 'value',
         position: index % 2 === 0 ? 'left' : 'right', // 左右交替放置
-        offset: Math.floor(index / 2) * 60, // 错开放置
+        offset: Math.floor(index / 2) * 80, // 增加Y轴之间的偏移量
+        min: minValue - padding,
+        max: maxValue + padding,
         axisLine: {
           lineStyle: {
             color: colors[index],
           },
         },
         axisLabel: {
-          formatter: '{value}',
+          formatter: function (value: number) {
+            // 根据不同参数类型调整显示精度
+            if (key === 'eccentricity') {
+              return value.toFixed(4)
+            } else if (key === 'sma') {
+              return value.toFixed(1)
+            } else {
+              return value.toFixed(2)
+            }
+          },
           color: colors[index],
+          fontSize: 10, // 减小刻度标签字体大小
+          margin: 15, // 增加刻度标签与轴线的距离
         },
         splitLine: {
+          show: index === 0, // 只显示第一个Y轴的网格线，减少视觉混乱
           lineStyle: {
             type: 'dashed',
             color: 'rgba(0,0,0,0.05)',
@@ -332,8 +359,8 @@ const initChart = () => {
       top: 30,
     },
     grid: {
-      left: '6%',
-      right: '6%',
+      left: '15%',
+      right: '15%',
       bottom: '3%',
       top: '80px',
       containLabel: true,
