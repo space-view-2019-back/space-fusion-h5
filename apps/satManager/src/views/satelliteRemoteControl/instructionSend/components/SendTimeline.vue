@@ -668,7 +668,6 @@ const onWSMessage = (data: any) => {
   instructionSendStore.setQueueStatus(queueStatus.value)
   insTimeline.value.data = data.messageList
   instructionSendStore.setJudgeParamData(data.paramData)
-  console.log(insTimeline.value, 'onWSMessagedata')
 }
 
 onWSMessage({})
@@ -831,7 +830,7 @@ const startAutoFocusOnCurrentIns = async () => {
       } else {
         // 如果整个都判断完成则滚动到末尾
         const data = insTimeline.value.data
-        // console.log(7)
+        console.log(7)
         if (data && data.length > 0) {
           const lastItem = data[data.length - 1]
           // 判断最后一个节点是否处于完成状态
