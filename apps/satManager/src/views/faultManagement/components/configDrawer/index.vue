@@ -255,8 +255,16 @@ const saveConfig = async () => {
     ElMessage.warning('功能测试中，暂不支持保存！')
     return
   }
+  const flow: any[] = Object.values(flowMainData.value)
+  if (flow[0].verifyList?.length === 0) {
+    ElMessage.warning('请先选择校对人员！')
+    return
+  }
+  if (flow[0].applyList?.length === 0) {
+    ElMessage.warning('请先选择审批人员！')
+    return
+  }
   loading.value = true
-  const flow = Object.values(flowMainData.value)
   const promise = await watchRuleApi.watchRuleControllerSaveOrUpdateList({
     satelliteId: satelliteId.value,
     watchRuleConfigs: flow,
