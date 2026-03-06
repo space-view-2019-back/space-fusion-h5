@@ -38,8 +38,7 @@
       >
         <!-- 自定义序号列 -->
         <template #customSeq="{ $rowIndex }">
-          <div v-if="props.showType == 'create'">{{ $rowIndex }}</div>
-          <div v-else>{{ $rowIndex + 1 }}</div>
+          <div>{{ $rowIndex + 1 }}</div>
         </template>
 
         <!-- 空白填充输入框（支持模板） -->

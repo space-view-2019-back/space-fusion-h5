@@ -16,10 +16,10 @@
       </template>
       <div class="mt-[12px] h-[calc(100%-20px)]" ref="container">
         <div class="flex w-full items-center">
-          <div class="flex w-full items-center justify-between gap-[10px]">
+          <div class="flex w-full items-center justify-between gap-[10px] mb-[5px]">
             <div></div>
 
-            <Button size="small" @click="addEvent">
+            <Button size="small" @click="addEvent" >
               <svg-icon icon-class="add" size="12" />
               <span class="ml-[4px]">新增分系统</span>
             </Button>
@@ -69,7 +69,7 @@
 
           <vxe-column field="action" width="100" title="操作">
             <template #default="{ row }">
-              <Button size="small" @click="remove(row)">
+              <Button size="small" @click="remove(row)" type="danger">
                 <svg-icon icon-class="delete" size="12" />
               </Button>
             </template>
@@ -258,7 +258,7 @@ const saveAddData = async (data: any) => {
     }
   }
   .left-container {
-    display: none;
+    display: none !important;
   }
 }
 

@@ -36,14 +36,16 @@
           label="用户"
           pickerLabelTextClass="w-[70px] !bg-(--text-white) !text-(--text-secondary)"
         >
-          <UserSelectSearch
-            v-model="query.userList"
-            :options="props.deptList"
-            user-dialog-title="用户"
-            :Base="workingHoursStore"
-            :left-border-radius="false"
-            class="mr-[32px]"
-          />
+          <div class="max-[180px] overflow-hidden">
+            <UserSelectSearch
+              v-model="query.userList"
+              :options="props.deptList"
+              user-dialog-title="用户"
+              :Base="workingHoursStore"
+              :left-border-radius="false"
+              class="mr-[32px]"
+            />
+          </div>
         </FormLabel>
 
         <div class="search-time">
