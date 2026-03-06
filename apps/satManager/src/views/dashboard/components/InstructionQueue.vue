@@ -381,7 +381,7 @@ import { useRoute } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { ElIcon, ElTag } from 'element-plus'
 
-import { Button, Step, Steps, Tag, TimeLine, el-timeline-item } from '@monorepo/ui'
+import { Button, Step, Steps, Tag, TimeLine } from '@monorepo/ui'
 import { WebSocket } from '@monorepo/ui'
 
 import { useInstructionSendStore } from '@/store/modules/InstructionSend'
