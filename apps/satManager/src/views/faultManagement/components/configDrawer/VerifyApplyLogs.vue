@@ -1,7 +1,7 @@
 <template>
   <div class="w-full">
     <TimeLine v-loading="loading">
-      <TimerLineItem v-for="(item, index) in logList" :key="index">
+      <el-timeline-item v-for="(item, index) in logList" :key="index">
         <template #dot>
           <div class="avatar">
             <div class="avatar-img">{{ item.user?.slice(0, 1) }}</div>
@@ -26,7 +26,7 @@
             描述：{{ item.description }}
           </div>
         </div>
-      </TimerLineItem>
+      </el-timeline-item>
     </TimeLine>
   </div>
 </template>
@@ -36,7 +36,7 @@ import { queryApplyLog } from '@common/api/sat-basic/WatchRuleModel'
 
 import { computed, onMounted, ref } from 'vue'
 
-import { Tag, TimeLine, TimerLineItem } from '@monorepo/ui'
+import { Tag, TimeLine } from '@monorepo/ui'
 
 import errorUrl from '@/assets/images/error.png'
 import successUrl from '@/assets/images/success.png'

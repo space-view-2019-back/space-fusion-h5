@@ -2,7 +2,7 @@
   <div class="examine-process-container">
     <div class="timeline-container">
       <TimeLine class="timeline-padding">
-        <TimerLineItem
+        <el-timeline-item
           v-for="(item, index) in templateList"
           :key="index"
           :activity="item"
@@ -222,7 +222,7 @@
               </div>
             </div>
           </div>
-        </TimerLineItem>
+        </el-timeline-item>
       </TimeLine>
     </div>
   </div>
@@ -233,7 +233,6 @@ import { computed, withDefaults } from 'vue'
 
 import Button from '../Button/index.vue'
 import TimeLine from '../TimeLine/index.vue'
-import TimerLineItem from '../TimeLine/TimerLineItem.vue'
 import Avatar from './Avatar.vue'
 import {
   LowCodeProcessNodeColorMap,

@@ -393,7 +393,7 @@ import { useRoute } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { ElIcon, ElTag } from 'element-plus'
 
-import { Button, Step, Steps, Tag, TimeLine, TimerLineItem } from '@monorepo/ui'
+import { Button, Step, Steps, Tag, TimeLine } from '@monorepo/ui'
 
 import enums from '../enums/enums'
 import { useInstructionSendStore } from '../store/useInstructionSendStore'

@@ -272,7 +272,7 @@
           <div class="approval-progress">
             <div class="section-title mb-4">审批进度</div>
             <TimeLine>
-              <TimerLineItem
+              <el-timeline-item
                 v-for="(item, index) in processInfo.processNodeList"
                 :key="index"
                 :activity="item"
@@ -493,7 +493,7 @@
                     </div>
                   </div>
                 </div>
-              </TimerLineItem>
+              </el-timeline-item>
             </TimeLine>
           </div>
         </div>
@@ -615,7 +615,6 @@ import {
   Input,
   Tag,
   TimeLine,
-  TimerLineItem,
 } from '@monorepo/ui'
 
 import eventbus from '@/utils/eventbus'

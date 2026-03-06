@@ -256,7 +256,7 @@
     <!-- 审批进度 -->
     <div class="p-[10px]" v-if="showExamine">
       <TimeLine class="p-[10px]">
-        <TimerLineItem
+        <el-timeline-item
           v-for="(item, index) in processInfo.processNodeList"
           :key="index"
           :activity="item"
@@ -462,7 +462,7 @@
               </div>
             </div>
           </div>
-        </TimerLineItem>
+        </el-timeline-item>
       </TimeLine>
     </div>
     <!-- 审批 -->
@@ -565,14 +565,7 @@ import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 
 import { SvgIcon } from '@monorepo/svgIcon'
-import {
-  Button,
-  ConfirmDialog,
-  Input,
-  Tag,
-  TimeLine,
-  TimerLineItem,
-} from '@monorepo/ui'
+import { Button, ConfirmDialog, Input, Tag, TimeLine } from '@monorepo/ui'
 
 type TagType = 'primary' | 'success' | 'warning' | 'info' | 'danger'
 

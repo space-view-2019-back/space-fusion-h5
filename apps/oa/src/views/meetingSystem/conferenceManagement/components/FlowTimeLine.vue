@@ -3,7 +3,7 @@
     <div class="p-[10px]">
       <div class="mb-[10px] text-(--text-14)">流程</div>
       <TimeLine class="p-[10px]">
-        <TimerLineItem
+        <el-timeline-item
           v-for="(item, index) in templateList"
           :key="index"
           :activity="item"
@@ -257,7 +257,7 @@
               </div>
             </div>
           </div>
-        </TimerLineItem>
+        </el-timeline-item>
       </TimeLine>
     </div>
 
@@ -287,21 +287,23 @@
 </template>
 
 <script lang="ts" setup>
+import {
+  applyNodeApi,
+  sendDingApi,
+} from '@oa/api/space-cloud-office-platform/documentManage'
+import Avatar from '@oa/components/Avatar.vue'
+import { useUserStore } from '@oa/store'
+import {
+  ProcessNodeColorMap,
+  ProcessStatus,
+} from '@oa/views/documentManage/enum'
+
 import { ref, watch } from 'vue'
 
 import { ElMessage } from 'element-plus'
 
 import { SvgIcon } from '@monorepo/svgIcon'
-import { Button, Input, Tag, TimeLine, TimerLineItem } from '@monorepo/ui'
-
-import Avatar from '@oa/components/Avatar.vue'
-
-import {
-  applyNodeApi,
-  sendDingApi,
-} from '@oa/api/space-cloud-office-platform/documentManage'
-import { useUserStore } from '@oa/store'
-import { ProcessNodeColorMap, ProcessStatus } from '@oa/views/documentManage/enum'
+import { Button, Input, Tag, TimeLine } from '@monorepo/ui'
 
 const User = useUserStore()
 

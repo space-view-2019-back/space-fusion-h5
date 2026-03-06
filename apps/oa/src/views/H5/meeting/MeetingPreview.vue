@@ -50,7 +50,7 @@
       </div>
       <div class="p-[10px]" v-if="showExamine">
         <TimeLine class="p-[10px]">
-          <TimerLineItem
+          <el-timeline-item
             v-for="(item, index) in processInfo.processNodeList"
             :key="index"
             :activity="item"
@@ -278,7 +278,7 @@
                 </div>
               </div>
             </div>
-          </TimerLineItem>
+          </el-timeline-item>
         </TimeLine>
       </div>
       <!-- 审批 -->
@@ -361,28 +361,20 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, nextTick, onBeforeMount, ref, watch } from 'vue'
-
-import { ElMessage } from 'element-plus'
-
-import { SvgIcon } from '@monorepo/svgIcon'
-import {
-  Button,
-  ConfirmDialog,
-  Input,
-  Tag,
-  TimeLine,
-  TimerLineItem,
-} from '@monorepo/ui'
-
-import Avatar from '@oa/components/Avatar.vue'
-
 import {
   applyNodeApi,
   revokeProcessApi,
   sendDingApi,
 } from '@oa/api/space-cloud-office-platform/documentManage'
+import Avatar from '@oa/components/Avatar.vue'
 import { useUserStore } from '@oa/store'
+
+import { computed, nextTick, onBeforeMount, ref, watch } from 'vue'
+
+import { ElMessage } from 'element-plus'
+
+import { SvgIcon } from '@monorepo/svgIcon'
+import { Button, ConfirmDialog, Input, Tag, TimeLine } from '@monorepo/ui'
 
 import { ProcessNodeColorMap, ProcessStatus, ProcessStatusMap } from '../enum'
 import ConferenceFormDetails from './ConferenceFormDetails.vue'
