@@ -1,5 +1,5 @@
 <template>
-  <div class="h-full bg-(--fill-base)">
+  <div class="send-timeline-container h-full bg-(--fill-base)">
     <div class="h-full w-full" ref="timelineContainerRef">
       <div
         class="flex h-[40px] items-center justify-between border-b px-[10px] py-[5px]"

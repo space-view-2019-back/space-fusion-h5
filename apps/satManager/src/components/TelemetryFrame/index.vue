@@ -213,6 +213,8 @@ type PropsType = {
   showCollapseBtn?: boolean
   // 展开高度
   expandHeight?: number
+  // 背景颜色
+  backgroundColor?: string
 }
 
 const props = withDefaults(defineProps<PropsType>(), {
@@ -226,6 +228,7 @@ const props = withDefaults(defineProps<PropsType>(), {
   defaultShowChartPanel: false,
   showCollapseBtn: false,
   expandHeight: 0,
+  backgroundColor: '',
 })
 
 const emit = defineEmits<{
@@ -252,7 +255,7 @@ const themeColors = computed(() => {
   const isDark = themeStore.theme === 'dark'
 
   return {
-    backgroundColor: isDark ? '#0e0f11' : '#f5f7fa',
+    backgroundColor: props.backgroundColor || (isDark ? '#0e0f11' : '#f5f7fa'),
     textColor: isDark ? '#ffffff' : '#333333',
     legendTextColor: isDark ? '#e7eff9' : '#333333',
     iconColor: isDark ? '#8e8e8e' : '#666666',

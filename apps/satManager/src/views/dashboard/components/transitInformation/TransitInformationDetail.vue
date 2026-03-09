@@ -376,7 +376,7 @@ onBeforeUnmount(() => {
   }
   .real-time-frame {
     width: 100%;
-    height: 400px;
+    height: 300px;
     margin-top: 16px;
   }
   .alarm-instruction_queue {
@@ -395,6 +395,9 @@ onBeforeUnmount(() => {
     .scroll-queue-container {
       width: 358px;
       flex: 1;
+      :deep(.send-timeline-container) {
+        background: transparent !important;
+      }
     }
     #alarm-instruction_queue-alarm {
       width: 284px;
