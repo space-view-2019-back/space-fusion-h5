@@ -66,7 +66,7 @@
             v-for="item in insTimeline.data"
             :key="item.id"
             placement="top"
-            :timestamp="formatTime(item.updateTime)"
+            :timestamp="''"
             :color="getColorByStatus(item.sendStatus)"
             :id="getInstructionSendStatusId(item.processing)"
             :style="{ '--line-color': getColorByStatus(item.sendStatus) }"
@@ -103,28 +103,23 @@
                   item.sendStatus === enums.sendStatus.HANDLE_WAITING.value,
               }"
             >
-              <!-- <span
-                class="instruction-item__stripe"
-                :style="{ background: getColorByStatus(item.sendStatus) }"
-              /> -->
-              <!-- 指令头部信息 -->
-              <div class="instruction-item__header">
-                <div class="instruction-item__header-left">
-                  <!-- 序号 -->
-                  <span class="instruction-item__sort">
-                    {{ item.sort }}
+              <div class="instruction-item__timestamp">
+                <div>
+                  <span class="instruction-item__timestamp-text">
+                    {{ formatTime(item.updateTime) }}
                   </span>
-
+                  <!-- 
+                  
+                         v-if="
+                      queueStatus == enums.queueStatus.STOPPED.value &&
+                      isRemovable(item.sendStatus) &&
+                      item.instructionSendType != 4
+                    "-->
                   <Button
                     size="small"
                     class="px-[5px]!"
                     @click.stop="onRemoveIns(item.id)"
                     v-auth="['移除指令', route, appStore.satellite?.id]"
-                    v-if="
-                      queueStatus == enums.queueStatus.STOPPED.value &&
-                      isRemovable(item.sendStatus) &&
-                      item.instructionSendType != 4
-                    "
                   >
                     <el-icon class="instruction-item__delete-btn" size="small">
                       <CircleClose />
@@ -133,10 +128,16 @@
                     <span class="ml-1">移除</span>
                   </Button>
                 </div>
+
                 <div class="instruction-item__header-right">
                   <div class="instruction-item__meta-row">
                     <span class="instruction-item__meta">
-                      <span class="instruction-item__meta">
+                      <span class="mr-[5px]">序号:</span>
+                      <span class="font-bold text-(--primary-color)">
+                        {{ item.sort }}
+                      </span>
+
+                      <span class="instruction-item__meta ml-[5px]">
                         {{ getSendTypeLabel(item.instructionSendType) }}
                       </span>
                       <span class="ml-[5px]">次数:</span>
@@ -147,10 +148,22 @@
                   </div>
                 </div>
               </div>
+              <!-- <span
+                class="instruction-item__stripe"
+                :style="{ background: getColorByStatus(item.sendStatus) }"
+              /> -->
+              <!-- 指令头部信息 -->
+              <div class="instruction-item__header">
+                <!-- <div class="instruction-item__header-left">
+                  <span class="instruction-item__sort">
+                    {{ item.sort }}
+                  </span>
+                </div> -->
 
-              <!-- 指令描述 -->
-              <div class="instruction-item__description">
-                {{ item.description }}
+                <!-- 指令描述 -->
+                <div class="instruction-item__description">
+                  {{ item.description }}
+                </div>
               </div>
 
               <!-- 关键信息 -->
@@ -163,193 +176,137 @@
                   size="small"
                 >
                   <!-- 指令前判 -->
-                  <Step
-                    title="指令前判"
-                    :status="getStepStatus(item.judgeLog?.beforeJudge)"
-                    v-if="item.instructionSendType != 4"
+                  <div class="instruction-item__judge-title">指令前判</div>
+                  <div
+                    v-if="item.judgeLog && item.judgeLog.beforeJudge?.length"
                   >
-                    <template #icon>
+                    <div
+                      v-for="(judgeItem, idx) in item.judgeLog.beforeJudge"
+                      :key="idx"
+                      class="judge-item"
+                      :class="{
+                        'judge-item--success':
+                          judgeItem.judgeStatus ===
+                          enums.judgeStatus.SUCCESS.value,
+                        'judge-item--fail':
+                          judgeItem.judgeStatus ===
+                          enums.judgeStatus.FAIL.value,
+                        'judge-item--judging':
+                          judgeItem.judgeStatus ===
+                          enums.judgeStatus.JUDGING.value,
+                      }"
+                    >
                       <el-icon
+                        class="judge-item__icon"
                         :class="{
-                          'is-loading': isStepLoading(0, item.sendStatus),
+                          'is-loading':
+                            getInstructionJudgeStatusClass(
+                              judgeItem.judgeStatus
+                            ) === Loading,
                         }"
                       >
-                        <component :is="getStepIcon(0, item.sendStatus)" />
+                        <component
+                          :is="
+                            getInstructionJudgeStatusClass(
+                              judgeItem.judgeStatus
+                            )
+                          "
+                        />
                       </el-icon>
-                    </template>
-                    <template #description>
-                      <div
-                        v-if="
-                          item.judgeLog && item.judgeLog.beforeJudge?.length
-                        "
-                        class="pb-2"
-                      >
-                        <div
-                          v-for="(judgeItem, idx) in item.judgeLog.beforeJudge"
-                          :key="idx"
-                          class="judge-item"
-                          :class="{
-                            'judge-item--success':
-                              judgeItem.judgeStatus ===
-                              enums.judgeStatus.SUCCESS.value,
-                            'judge-item--fail':
-                              judgeItem.judgeStatus ===
-                              enums.judgeStatus.FAIL.value,
-                            'judge-item--judging':
-                              judgeItem.judgeStatus ===
-                              enums.judgeStatus.JUDGING.value,
-                          }"
-                        >
-                          <el-icon
-                            class="judge-item__icon"
-                            :class="{
-                              'is-loading':
-                                getInstructionJudgeStatusClass(
-                                  judgeItem.judgeStatus
-                                ) === Loading,
-                            }"
-                          >
-                            <component
-                              :is="
-                                getInstructionJudgeStatusClass(
-                                  judgeItem.judgeStatus
-                                )
-                              "
-                            />
-                          </el-icon>
-                          <span
-                            class="judge-item__text"
-                            v-html="judgeItem.description"
-                          />
-                        </div>
-                      </div>
-                    </template>
-                  </Step>
+                      <span
+                        class="judge-item__text"
+                        v-html="judgeItem.description"
+                      />
+                    </div>
+                  </div>
 
                   <!-- 指令发送 -->
-                  <Step
-                    title="指令发送"
-                    :status="getStepStatus(item.judgeLog?.sendStation)"
+                  <div class="instruction-item__judge-title">指令发送</div>
+                  <div
+                    v-if="item.judgeLog && item.judgeLog.sendStation?.length"
                   >
-                    <template #icon>
+                    <div
+                      v-for="(judgeItem, idx) in item.judgeLog.sendStation"
+                      :key="idx"
+                      class="judge-item"
+                      :class="{
+                        'judge-item--success':
+                          judgeItem.judgeStatus ===
+                          enums.judgeStatus.SUCCESS.value,
+                        'judge-item--fail':
+                          judgeItem.judgeStatus ===
+                          enums.judgeStatus.FAIL.value,
+                        'judge-item--judging':
+                          judgeItem.judgeStatus ===
+                          enums.judgeStatus.JUDGING.value,
+                      }"
+                    >
                       <el-icon
+                        class="judge-item__icon"
                         :class="{
-                          'is-loading': isStepLoading(1, item.sendStatus),
+                          'is-loading':
+                            getInstructionJudgeStatusClass(
+                              judgeItem.judgeStatus
+                            ) === Loading,
                         }"
                       >
-                        <component :is="getStepIcon(1, item.sendStatus)" />
+                        <component
+                          :is="
+                            getInstructionJudgeStatusClass(
+                              judgeItem.judgeStatus
+                            )
+                          "
+                        />
                       </el-icon>
-                    </template>
-                    <template #description>
-                      <div
-                        v-if="
-                          item.judgeLog && item.judgeLog.sendStation?.length
-                        "
-                        class="pb-2"
-                      >
-                        <div
-                          v-for="(judgeItem, idx) in item.judgeLog.sendStation"
-                          :key="idx"
-                          class="judge-item"
-                          :class="{
-                            'judge-item--success':
-                              judgeItem.judgeStatus ===
-                              enums.judgeStatus.SUCCESS.value,
-                            'judge-item--fail':
-                              judgeItem.judgeStatus ===
-                              enums.judgeStatus.FAIL.value,
-                            'judge-item--judging':
-                              judgeItem.judgeStatus ===
-                              enums.judgeStatus.JUDGING.value,
-                          }"
-                        >
-                          <el-icon
-                            class="judge-item__icon"
-                            :class="{
-                              'is-loading':
-                                getInstructionJudgeStatusClass(
-                                  judgeItem.judgeStatus
-                                ) === Loading,
-                            }"
-                          >
-                            <component
-                              :is="
-                                getInstructionJudgeStatusClass(
-                                  judgeItem.judgeStatus
-                                )
-                              "
-                            />
-                          </el-icon>
-                          <span
-                            class="judge-item__text"
-                            v-html="judgeItem.description"
-                          />
-                        </div>
-                      </div>
-                    </template>
-                  </Step>
+                      <span
+                        class="judge-item__text"
+                        v-html="judgeItem.description"
+                      />
+                    </div>
+                  </div>
 
                   <!-- 指令后判 -->
-                  <Step
-                    title="指令后判"
-                    :status="getStepStatus(item.judgeLog?.afterJudge)"
-                    v-if="item.instructionSendType != 4"
-                  >
-                    <template #icon>
+                  <div class="instruction-item__judge-title">指令后判</div>
+                  <div v-if="item.judgeLog && item.judgeLog.afterJudge?.length">
+                    <div
+                      v-for="(judgeItem, idx) in item.judgeLog.afterJudge"
+                      :key="idx"
+                      class="judge-item"
+                      :class="{
+                        'judge-item--success':
+                          judgeItem.judgeStatus ===
+                          enums.judgeStatus.SUCCESS.value,
+                        'judge-item--fail':
+                          judgeItem.judgeStatus ===
+                          enums.judgeStatus.FAIL.value,
+                        'judge-item--judging':
+                          judgeItem.judgeStatus ===
+                          enums.judgeStatus.JUDGING.value,
+                      }"
+                    >
                       <el-icon
+                        class="judge-item__icon"
                         :class="{
-                          'is-loading': isStepLoading(2, item.sendStatus),
+                          'is-loading':
+                            getInstructionJudgeStatusClass(
+                              judgeItem.judgeStatus
+                            ) === Loading,
                         }"
                       >
-                        <component :is="getStepIcon(2, item.sendStatus)" />
+                        <component
+                          :is="
+                            getInstructionJudgeStatusClass(
+                              judgeItem.judgeStatus
+                            )
+                          "
+                        />
                       </el-icon>
-                    </template>
-                    <template #description>
-                      <div
-                        v-if="item.judgeLog && item.judgeLog.afterJudge?.length"
-                        class="pb-2"
-                      >
-                        <div
-                          v-for="(judgeItem, idx) in item.judgeLog.afterJudge"
-                          :key="idx"
-                          class="judge-item"
-                          :class="{
-                            'judge-item--success':
-                              judgeItem.judgeStatus ===
-                              enums.judgeStatus.SUCCESS.value,
-                            'judge-item--fail':
-                              judgeItem.judgeStatus ===
-                              enums.judgeStatus.FAIL.value,
-                            'judge-item--judging':
-                              judgeItem.judgeStatus ===
-                              enums.judgeStatus.JUDGING.value,
-                          }"
-                        >
-                          <el-icon
-                            class="judge-item__icon"
-                            :class="{
-                              'is-loading':
-                                getInstructionJudgeStatusClass(
-                                  judgeItem.judgeStatus
-                                ) === Loading,
-                            }"
-                          >
-                            <component
-                              :is="
-                                getInstructionJudgeStatusClass(
-                                  judgeItem.judgeStatus
-                                )
-                              "
-                            />
-                          </el-icon>
-                          <span
-                            class="judge-item__text"
-                            v-html="judgeItem.description"
-                          />
-                        </div>
-                      </div>
-                    </template>
-                  </Step>
+                      <span
+                        class="judge-item__text"
+                        v-html="judgeItem.description"
+                      />
+                    </div>
+                  </div>
                 </Steps>
               </div>
             </div>
@@ -940,7 +897,8 @@ onBeforeUnmount(() => {
 }
 
 :deep(.el-timeline-item) {
-  padding: 0 0 16px 0;
+  padding: 0;
+  // padding-bottom: 20px;
   position: relative;
 
   .el-timeline-item__dot {
@@ -951,6 +909,10 @@ onBeforeUnmount(() => {
     left: 5px;
     border-left: 2px solid var(--line-color, var(--border-dark));
   }
+}
+
+:deep(.el-timeline-item__wrapper) {
+  padding-left: 22px !important;
 }
 
 .timeline-dot {
@@ -981,14 +943,40 @@ onBeforeUnmount(() => {
   }
 }
 
+:deep(.el-timeline-item__tail) {
+  display: block !important;
+}
+
 .instruction-item {
-  background: var(--bg-page);
-  border: 1px solid var(--border-dark);
   border-radius: 6px;
-  padding: 12px;
+  padding-right: 12px;
+  padding-left: 6px;
+  padding-top: 0;
+  padding-bottom: 0;
+  transform: translateY(-8px);
   margin-bottom: 8px;
   transition: all 0.3s;
   position: relative;
+
+  .instruction-item__timestamp {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    .instruction-item__timestamp-text {
+      font-size: var(--text-12);
+      font-weight: 500;
+      margin-right: 8px;
+    }
+  }
+
+  .instruction-item__judge {
+    .instruction-item__judge-title {
+      font-size: var(--text-12);
+      color: var(--primary-color);
+      margin-bottom: 2px;
+    }
+  }
 
   // &:hover {
   //   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
@@ -1004,20 +992,15 @@ onBeforeUnmount(() => {
   }
 
   &--processing {
-    background: var(--warning-color-9);
-    border-color: var(--warning-color-8);
   }
 
   &--pending {
-    background: var(--bg-page);
-    border-color: var(--border-lighter);
   }
 
   &__header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 8px;
   }
 
   &__header-left {
@@ -1073,10 +1056,9 @@ onBeforeUnmount(() => {
   }
 
   &__description {
-    font-size: 14px;
+    font-size: 12px;
     color: var(--text-primary);
     font-weight: 500;
-    margin-bottom: 12px;
     line-height: 1.5;
   }
 
@@ -1094,12 +1076,6 @@ onBeforeUnmount(() => {
     align-items: center;
     gap: 4px;
     color: var(--text-regular);
-  }
-
-  &__judge {
-    margin-top: 12px;
-    padding-top: 12px;
-    border-top: 1px solid var(--border-lighter);
   }
 }
 
@@ -1133,7 +1109,7 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  padding: 6px 0;
+  padding: 1px 0;
   font-size: 12px;
   line-height: 1.6;
 

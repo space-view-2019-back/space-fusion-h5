@@ -50,6 +50,7 @@
             id="alarm-scroll-content"
             @mouseover="isAutoFocus = false"
             @mouseout="isAutoFocus = true"
+            v-if="alarmList.length > 0"
           >
             <message-box
               v-for="(item, index) in alarmList"
@@ -59,6 +60,13 @@
                 'last-one': index === alarmList.length - 1,
               }"
             />
+          </div>
+          <div v-else class="flex h-full items-center justify-center">
+            <div class="text-center">
+              <p class="text-xs text-(--vxe-ui-input-placeholder-color)">
+                暂无数据...
+              </p>
+            </div>
           </div>
         </div>
       </div>
