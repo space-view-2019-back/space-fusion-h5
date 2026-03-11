@@ -265,8 +265,6 @@ const setDataHeight = () => {
 
 const chartData = ref<queryTelemetryFrameQualityData>()
 const initChart = () => {
-  console.log('111111111111');
-  
   if (MAX_RETRIES > 30) {
     return
   }
@@ -670,6 +668,14 @@ const getLastTelemetryPlan = async () => {
         ) {
           resizeChart()
         }
+
+        // 如果未过境则每分钟请求一次
+        if (!res.info.actualEndTime) {
+          setTimeout(() => {
+            getLastTelemetryPlan()
+          }, 1000 * 60)
+        }
+
         if (!res.info) {
           // @ts-ignore
           RTTStore.setLastTelemetryPlan({})
