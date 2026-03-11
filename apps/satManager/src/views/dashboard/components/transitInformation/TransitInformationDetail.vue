@@ -50,14 +50,14 @@
             id="alarm-scroll-content"
             @mouseover="isAutoFocus = false"
             @mouseout="isAutoFocus = true"
-            v-if="alarmList.length > 0"
+            v-if="keyInformations.length > 0"
           >
             <message-box
-              v-for="(item, index) in alarmList"
+              v-for="(item, index) in keyInformations"
               :key="index"
               :keyInformation="item"
               :class="{
-                'last-one': index === alarmList.length - 1,
+                'last-one': index === keyInformations.length - 1,
               }"
             />
           </div>
@@ -85,11 +85,13 @@ import type { VxeGridInstance } from 'vxe-table'
 
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 
+import { useRoute } from 'vue-router'
+
 import { getRandomId, sleep } from '@monorepo/utils'
 
 import { useInstructionSendStore } from '@/store/modules/InstructionSend'
 import eventbus from '@/utils/eventbus'
-import { tcpServiceApi } from '@/utils/generatedRequest'
+import { dingApi, tcpServiceApi } from '@/utils/generatedRequest'
 
 // import InstructionQueue from '../InstructionQueue.vue'
 import MessageBox from '../MessageBox.vue'
@@ -117,11 +119,12 @@ interface TypeOption {
 }
 
 const instructionSendStore = useInstructionSendStore()
+const route = useRoute()
 
 const isExit = ref(false)
 const isAutoFocus = ref(true)
 const currentPlan = ref<CurrentPlan | null>(null)
-const alarmList = ref<any[]>([])
+const keyInformations = ref<any[]>([])
 const messageId = ref('')
 
 const gridOptions = ref<any>({
@@ -227,27 +230,14 @@ const startAutoGetUserMessage = async () => {
       await sleep(1000 * 3)
       continue
     }
-    const satelliteName = currentPlan.value.satellite?.cnName
-    const scheduledStartTime = currentPlan.value.scheduledStartTime
-    const scheduledEndTime = currentPlan.value.scheduledEndTime
-
-    if (scheduledStartTime && scheduledEndTime) {
-      const startTime = dayjs(scheduledStartTime)
-        .subtract(5, 'minute')
-        .format('YYYY-MM-DD HH:mm:ss')
-      const endTime = dayjs(scheduledEndTime)
-        .add(5, 'minute')
-        .format('YYYY-MM-DD HH:mm:ss')
-
-      // TODO: 需要查找 UserModel.getUserScreenMessage 的替代方案
-      // const promise = await UserModel.getUserScreenMessage(
-      //   satelliteName,
-      //   startTime,
-      //   endTime
-      // )
-      // if (promise?.data?.status) {
-      //   alarmList.value = promise.data.info
-      // }
+    if (currentPlan.value?.satelliteId) {
+      const promise = await dingApi.dingControllerMessageList({
+        satelliteIds: [currentPlan.value.satelliteId],
+        menuId: route.meta.id,
+      } as any)
+      if (promise?.data?.status) {
+        keyInformations.value = promise.data.info || []
+      }
     }
     await sleep(1000 * 3)
   }
