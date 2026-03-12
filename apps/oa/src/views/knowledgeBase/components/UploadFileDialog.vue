@@ -39,7 +39,9 @@
           >
             <UploadList
               v-model:file-list="form.fileList"
-              tip="请上传docx/excel/pdf文件"
+              tip="请上传docx/excel/pdf文件，支持拖拽文件夹上传"
+              allow-folder
+              :max-height="300"
             />
           </FormItem>
         </Form>
@@ -107,8 +109,10 @@ const handleUploadFile = () => {
         uploadLoading.value = true
 
         const formData = new FormData()
-        form.value.fileList.forEach(async (file: any) => {
-          formData.append('files', file.raw)
+        form.value.fileList.forEach((file: any) => {
+          // 创建新的 File 对象，去掉 webkitRelativePath 路径信息
+          const newFile = new File([file.raw], file.raw.name, { type: file.raw.type })
+          formData.append('files', newFile)
         })
         const res = await uploadLegacyFile(
           props.datasetOutId as string,
@@ -177,7 +181,7 @@ eventbus.$on('handleCurrentFolderId', (folderId: string) => {
       background-color: var(--fill-dark) !important;
     }
     .left-container {
-      display: none;
+      display: none !important;
     }
   }
 
