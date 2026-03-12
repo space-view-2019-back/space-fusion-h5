@@ -85,10 +85,7 @@ const initChart = () => {
           show: true,
           formatter: function (params: any) {
             // 只在第一个扇形显示中心文本
-            if (params.dataIndex === 0) {
-              return `{title|总计} {title|${total}}`
-            }
-            return ''
+            return `{title|总计} {title|${total}}`
           },
           rich: {
             title: {

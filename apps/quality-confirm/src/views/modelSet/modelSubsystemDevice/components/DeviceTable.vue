@@ -50,11 +50,6 @@
     </vxe-table>
   </div>
   <div class="pagination-container">
-    <div class="batch-actions" v-if="selectedRowIds.length > 0">
-      <Button type="danger" plain @click="handleBatchDelete" size="small">
-        批量删除 ({{ selectedRowIds.length }})
-      </Button>
-    </div>
     <Pagination
       v-model:current="current"
       v-model:page-size="pageSize"
@@ -68,7 +63,6 @@
 
 <script lang="ts" setup>
 import {
-  batchDeleteModelSubsystemDeviceApi,
   deleteModelSubsystemDeviceApi,
   getModelSubsystemDevicePageApi,
   StatusEnum,
@@ -76,7 +70,7 @@ import {
 import eventbus from '@quality/utils/eventbus'
 import { VxeTableInstance } from 'vxe-table'
 
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 
 import { ElMessage, ElMessageBox } from 'element-plus'
 
@@ -121,12 +115,17 @@ onMounted(async () => {
     current.value = 1
     updateTable()
   })
+  eventbus.$on('deleteModelSubsystemDeviceSuccess', async () => {
+    xTable.value?.clearCheckboxRow()
+    await updateTable()
+  })
   await updateTable()
 })
 
 onUnmounted(() => {
   eventbus.$off('queryModelSubsystemDeviceTable')
   eventbus.$off('searchModelSubsystemDevice')
+  eventbus.$off('deleteModelSubsystemDeviceSuccess')
 })
 
 /**
@@ -195,34 +194,12 @@ const handleCheckboxAll = ({ records }: any) => {
   selectedRowIds.value = records.map((row: any) => row.id)
 }
 
-const handleBatchDelete = async () => {
-  if (selectedRowIds.value.length === 0) {
-    ElMessage.warning('请选择要删除的关联')
-    return
+watch(
+  () => selectedRowIds.value,
+  (ids) => {
+    eventbus.$emit('updateSelectedRowIds', ids)
   }
-  try {
-    await ElMessageBox.confirm(
-      `确认删除选中的 ${selectedRowIds.value.length} 个关联吗？`,
-      '提示',
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning',
-      }
-    )
-    const { status } = await batchDeleteModelSubsystemDeviceApi(
-      selectedRowIds.value
-    )
-    if (status) {
-      ElMessage.success('批量删除成功')
-      selectedRowIds.value = []
-      xTable.value?.clearCheckboxRow()
-      await updateTable()
-    }
-  } catch {
-    // 用户取消
-  }
-}
+)
 </script>
 
 <style lang="scss" scoped>
