@@ -31,25 +31,25 @@
       <SendTimeLine
         class="w-[30%] overflow-hidden rounded-[4px] border border-(--border-dark)"
       />
-
-      <WebSocket
-        ref="webSocket"
-        :pageName="'[指令发送]'"
-        url="socket/sat-info"
-        @reconnect="reconnectSocket"
-        @on-w-s-message="onWSMessage"
-        @on-ws-open="reconnectSocket"
-      />
-
-      <WebSocket
-        ref="telemetryWebSocket"
-        :pageName="'[实时遥测]'"
-        url="socket/sat-info"
-        @reconnect="onRealTimeReconnectSocket"
-        @on-w-s-message="onRealTimeWSMessage"
-        @on-ws-open="onRealTimeReconnectSocket"
-      />
     </div>
+
+    <WebSocket
+      ref="webSocket"
+      :pageName="'[指令发送]'"
+      url="socket/sat-info"
+      @reconnect="reconnectSocket"
+      @on-w-s-message="onWSMessage"
+      @on-ws-open="reconnectSocket"
+    />
+
+    <WebSocket
+      ref="telemetryWebSocket"
+      :pageName="'[实时遥测]'"
+      url="socket/sat-info"
+      @reconnect="onRealTimeReconnectSocket"
+      @on-w-s-message="onRealTimeWSMessage"
+      @on-ws-open="onRealTimeReconnectSocket"
+    />
   </div>
 </template>
 

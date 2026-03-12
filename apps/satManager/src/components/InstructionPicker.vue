@@ -32,7 +32,7 @@
               border="none"
               class="ins-table"
               ref="tableRef"
-              :row-config="{ isCurrent: true, height: 40, isHover: true }"
+              :row-config="{ height: 40, isHover: true }"
               :scroll-y="{ enabled: true, gt: 0 }"
               @cell-dblclick="handleCellDblclick"
             >
@@ -524,9 +524,13 @@ const cancelCurrentRow = () => {
   console.log($table, 'tableRef')
   if ($table) {
     if (Array.isArray($table)) {
-      return $table[
-        insTypes.value.findIndex((item) => item === currentInsType.value)
-      ].clearCurrentRow()
+      const index = insTypes.value.findIndex(
+        (item) => item === currentInsType.value
+      )
+      if (index !== -1 && $table[index]) {
+        return $table[index].clearCurrentRow()
+      }
+      return
     }
 
     return $table.clearCurrentRow()
@@ -537,9 +541,13 @@ const getCurrentEvent = () => {
   const $table = tableRef.value
   if ($table) {
     if (Array.isArray($table)) {
-      return $table[
-        insTypes.value.findIndex((item) => item === currentInsType.value)
-      ].getCurrentRecord()
+      const index = insTypes.value.findIndex(
+        (item) => item === currentInsType.value
+      )
+      if (index !== -1 && $table[index]) {
+        return $table[index].getCurrentRecord()
+      }
+      return null
     }
 
     return $table.getCurrentRecord()
@@ -575,12 +583,6 @@ defineExpose({
   display: flex;
   flex-direction: column;
   background: var(--fill-base);
-
-  :deep(.row--current) {
-    background: var(--reply-color) !important;
-    color: var(--primary-color) !important;
-    font-weight: 500;
-  }
 }
 
 /* 标红被禁用的指令 */
@@ -757,7 +759,6 @@ defineExpose({
 }
 
 :deep(.el-tabs__header) {
-  height: 100%;
   min-width: 100px;
 
   .custom-tab-pane-label-text {
@@ -784,27 +785,7 @@ defineExpose({
   }
 
   .el-tabs__nav {
-    height: 100%;
-    overflow-y: auto;
-    overflow-x: hidden;
     padding: 0 8px;
-
-    &::-webkit-scrollbar {
-      width: 6px;
-    }
-
-    &::-webkit-scrollbar-thumb {
-      background: linear-gradient(
-        135deg,
-        var(--fill-darker) 0%,
-        var(--text-placeholder) 100%
-      );
-      border-radius: 3px;
-    }
-
-    &::-webkit-scrollbar-track {
-      background: transparent;
-    }
   }
 }
 

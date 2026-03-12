@@ -66,7 +66,7 @@ watch(
   padding-left: 33px;
   padding-right: 8px;
   color: #fff;
-  margin-top: 12px;
+  margin-top: 6px;
 
   &::before {
     position: absolute;
@@ -101,38 +101,37 @@ watch(
     font-size: 12px;
     word-wrap: break-word;
     overflow-wrap: break-word;
+  }
+}
+:deep(.vditor-reset) {
+  color: #ffffff99 !important;
+  font-size: 12px !important;
+  background-color: transparent !important;
+  padding: 0 !important;
+  line-height: 1.5;
 
-    :deep(.vditor-reset) {
-      color: #ffffff99 !important;
-      font-size: 12px !important;
-      background-color: transparent !important;
-      padding: 0 !important;
-      line-height: 1.5;
-
-      p {
-        margin-bottom: 8px;
-        &:last-child {
-          margin-bottom: 0;
-        }
-      }
-
-      a {
-        color: #6dffe9 !important;
-      }
-
-      code {
-        background-color: rgba(255, 255, 255, 0.1);
-        padding: 2px 4px;
-        border-radius: 3px;
-      }
-
-      pre {
-        background-color: rgba(255, 255, 255, 0.05);
-        padding: 8px;
-        border-radius: 4px;
-        overflow-x: auto;
-      }
+  p {
+    margin-bottom: 0px !important;
+    &:last-child {
+      margin-bottom: 0;
     }
+  }
+
+  a {
+    color: #6dffe9 !important;
+  }
+
+  code {
+    background-color: rgba(255, 255, 255, 0.1);
+    padding: 2px 4px;
+    border-radius: 3px;
+  }
+
+  pre {
+    background-color: rgba(255, 255, 255, 0.05);
+    padding: 8px;
+    border-radius: 4px;
+    overflow-x: auto;
   }
 }
 </style>

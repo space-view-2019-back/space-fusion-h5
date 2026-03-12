@@ -11,6 +11,10 @@
   },
   "dependencies": {
     "@monorepo/ui": "workspace:*",
+    "vxe-table-plugin-export-xlsx": "4.0.1",
+    "exceljs": "4.4.0",
+    "vxe-pc-ui": "4.3.80",
+    "vxe-table": "~4.6.21",
     "xe-utils": "3.5.20"
   }
 }

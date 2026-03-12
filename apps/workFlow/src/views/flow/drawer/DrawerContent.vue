@@ -12,8 +12,8 @@
           :disabled="
             Boolean(
               workFlowStore.isJoinNodeWatchOnly ||
-                getDisableEdit ||
-                !hasEditAuth
+              getDisableEdit ||
+              !hasEditAuth
             )
           "
         >
@@ -79,9 +79,9 @@
                   :disabled="
                     Boolean(
                       workFlowStore.isJoinNodeWatchOnly ||
-                        form.accessStatus === AccessStatusEnum.NO_ACCESS ||
-                        getDisableEdit ||
-                        !hasEditAuth
+                      form.accessStatus === AccessStatusEnum.NO_ACCESS ||
+                      getDisableEdit ||
+                      !hasEditAuth
                     )
                   "
                 />
@@ -98,9 +98,9 @@
                   :disabled="
                     Boolean(
                       workFlowStore.isJoinNodeWatchOnly ||
-                        form.accessStatus === AccessStatusEnum.NO_ACCESS ||
-                        getDisableEdit ||
-                        !hasEditAuth
+                      form.accessStatus === AccessStatusEnum.NO_ACCESS ||
+                      getDisableEdit ||
+                      !hasEditAuth
                     )
                   "
                 />
@@ -246,15 +246,15 @@
           :disabled="
             Boolean(
               hasNodeJoin ||
-                workFlowStore.isJoinNodeWatchOnly ||
-                accessStatusLoading ||
-                [
-                  StatusEnum.START,
-                  StatusEnum.APPLY,
-                  StatusEnum.COMPLETE,
-                ].includes(nodeDetails.nodeStatus) ||
-                getDisableEdit ||
-                !hasEditAuth
+              workFlowStore.isJoinNodeWatchOnly ||
+              accessStatusLoading ||
+              [
+                StatusEnum.START,
+                StatusEnum.APPLY,
+                StatusEnum.COMPLETE,
+              ].includes(nodeDetails.nodeStatus) ||
+              getDisableEdit ||
+              !hasEditAuth
             )
           "
         />
@@ -665,7 +665,7 @@ const getAuth = computed(() => {
   // 对于COMPLETE状态，不需要额外的条件判断
   const isComplete = nodeStatus === StatusEnum.COMPLETE
 
-  return isDutyUser || isApproveUser || isComplete
+  return isDutyUser || isApproveUser || isComplete || user.isSubSystemAdmin
 })
 
 const getButtonText = computed(() => {
@@ -961,10 +961,11 @@ const changeDutyPerson = async (value: CascaderValue | CascaderValue[]) => {
     updateDialogVisible.value = true
     return
   }
+  // @ts-ignore
   const dutyUserId = value[value.length - 1]
   const { status, info } = await getUserBuExtInfoApi(dutyUserId as string)
   if (status) {
-    if (!info.techGroup) {
+    if (!info) {
       ElMessage.error('用户未设置专业组，请设置专业组之后再继续')
       await refreshCard()
       return
@@ -973,8 +974,8 @@ const changeDutyPerson = async (value: CascaderValue | CascaderValue[]) => {
     const params = {
       id: node.id!,
       dutyUserId: dutyUserId,
-      techGroup: info.techGroup,
-      techGroupType: getTechGroupType(info.techGroup),
+      techGroup: info,
+      techGroupType: getTechGroupType(info),
     } as UpdateNode
     const { status } = await updateNodeApi(params)
     if (status) {
@@ -1013,6 +1014,7 @@ const changeApprover = async (id: CascaderValue | CascaderValue[]) => {
   const node = props.nodeDetails
   const params = {
     id: node.id!,
+    // @ts-ignore
     approveUserId: id[id.length - 1],
   } as UpdateNode
 
@@ -1192,13 +1194,13 @@ const changeWorkDurationDisabled = computed(() => {
   const { accessStatus, nodeStatus } = props.nodeDetails
   return Boolean(
     accessStatus === AccessStatusEnum.NO_ACCESS ||
-      workFlowStore.isJoinNodeWatchOnly ||
-      hasJoinNode.value ||
-      hasJoinProcess.value ||
-      form.value.accessStatus === AccessStatusEnum.NO_ACCESS ||
-      [StatusEnum.START, StatusEnum.APPLY, StatusEnum.COMPLETE].includes(
-        nodeStatus
-      )
+    workFlowStore.isJoinNodeWatchOnly ||
+    hasJoinNode.value ||
+    hasJoinProcess.value ||
+    form.value.accessStatus === AccessStatusEnum.NO_ACCESS ||
+    [StatusEnum.START, StatusEnum.APPLY, StatusEnum.COMPLETE].includes(
+      nodeStatus
+    )
   )
 })
 

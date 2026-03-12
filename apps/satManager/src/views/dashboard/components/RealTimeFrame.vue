@@ -13,6 +13,7 @@
       :showCollapseBtn="false"
       :height="realTimeFrameHeight"
       :onlyShowChart="true"
+      backgroundColor="transparent"
     />
     <div v-else class="loading-container">
       <el-empty description="暂无数据" />
@@ -79,5 +80,9 @@ const telemetryFrameData = computed(() => {
   width: 100%;
   min-height: 0;
   min-width: 200px;
+}
+:deep(.chart) {
+  border: none !important;
+  background-color: transparent !important;
 }
 </style>

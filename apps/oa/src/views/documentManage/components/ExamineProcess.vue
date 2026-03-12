@@ -21,7 +21,7 @@
 
     <div class="max-h-[300px] overflow-y-auto p-[10px]">
       <TimeLine class="p-[10px]">
-        <TimerLineItem
+        <el-timeline-item
           v-for="(item, index) in _templateList"
           :key="index"
           :activity="item"
@@ -158,7 +158,7 @@
               </div>
             </div>
           </div>
-        </TimerLineItem>
+        </el-timeline-item>
       </TimeLine>
     </div>
 
@@ -176,21 +176,13 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, ref, watch } from 'vue'
-
-import {
-  Button,
-  Form,
-  FormItem,
-  Input,
-  TimeLine,
-  TimerLineItem,
-} from '@monorepo/ui'
-
 import Avatar from '@oa/components/Avatar.vue'
-
 import { useAppStore, useUserStore } from '@oa/store'
 import { ProcessNodeColorMap } from '@oa/views/documentManage/enum'
+
+import { computed, ref, watch } from 'vue'
+
+import { Button, Form, FormItem, Input, TimeLine } from '@monorepo/ui'
 
 const props = withDefaults(
   defineProps<{

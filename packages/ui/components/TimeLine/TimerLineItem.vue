@@ -1,5 +1,6 @@
 <template>
   <el-timeline-item
+    v-bind="$attrs"
     :icon="activity.icon"
     :type="activity.type"
     :color="activity.color || props.color"

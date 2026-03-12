@@ -63,8 +63,8 @@ importers:
         specifier: ^5.6.0
         version: 5.6.0
       element-plus:
-        specifier: 2.10.4
-        version: 2.10.4(vue@3.5.25(typescript@5.9.3))
+        specifier: 2.12.0
+        version: 2.12.0(vue@3.5.25(typescript@5.9.3))
       exceljs:
         specifier: 4.4.0
         version: 4.4.0
@@ -167,9 +167,6 @@ importers:
       vue-drag-split:
         specifier: ^0.0.5
         version: 0.0.5(@types/node@22.19.1)(vue@3.5.25(typescript@5.9.3))
-      vue-recaptcha-v3:
-        specifier: ^2.0.1
-        version: 2.0.1(vue@3.5.25(typescript@5.9.3))
       vue-router:
         specifier: ^4.5.0
         version: 4.6.3(vue@3.5.25(typescript@5.9.3))
@@ -439,6 +436,18 @@ importers:
       '@monorepo/ui':
         specifier: workspace:*
         version: link:../../packages/ui
+      exceljs:
+        specifier: 4.4.0
+        version: 4.4.0
+      vxe-pc-ui:
+        specifier: 4.3.80
+        version: 4.3.80(vue@3.5.25(typescript@5.9.3))
+      vxe-table:
+        specifier: ~4.6.21
+        version: 4.6.25(vue@3.5.25(typescript@5.9.3))
+      vxe-table-plugin-export-xlsx:
+        specifier: 4.0.1
+        version: 4.0.1(vxe-table@4.6.25(vue@3.5.25(typescript@5.9.3)))
       xe-utils:
         specifier: 3.5.20
         version: 3.5.20
@@ -2197,6 +2206,11 @@ packages:
     peerDependencies:
       vue: ^3.2.0
 
+  '@vxe-ui/core@4.4.0':
+    resolution: {integrity: sha512-3FcZmDFVq50Hzp3FJC+FAP+3hhTDYoHJ1DEWBG2EAU1WRw78Bc8evSw3Fs1KgLAGHeMvTVOpyZ57cxc9rGNjYQ==}
+    peerDependencies:
+      vue: ^3.2.0
+
   '@webgpu/types@0.1.66':
     resolution: {integrity: sha512-YA2hLrwLpDsRueNDXIMqN9NTzD6bCDkuXbOSe0heS+f8YE8usA6Gbv1prj81pzVHrbaAma7zObnIC+I6/sXJgA==}
 
@@ -3260,8 +3274,8 @@ packages:
   electron-to-chromium@1.5.260:
     resolution: {integrity: sha512-ov8rBoOBhVawpzdre+Cmz4FB+y66Eqrk6Gwqd8NGxuhv99GQ8XqMAr351KEkOt7gukXWDg6gJWEMKgL2RLMPtA==}
 
-  element-plus@2.10.4:
-    resolution: {integrity: sha512-UD4elWHrCnp1xlPhbXmVcaKFLCRaRAY6WWRwemGfGW3ceIjXm9fSYc9RNH3AiOEA6Ds1p9ZvhCs76CR9J8Vd+A==}
+  element-plus@2.12.0:
+    resolution: {integrity: sha512-M9YLSn2np9OnqrSKWsiXvGe3qnF8pd94+TScsHj1aTMCD+nSEvucXermf807qNt6hOP040le0e5Aft7E9ZfHmA==}
     peerDependencies:
       vue: ^3.2.0
 
@@ -3355,9 +3369,6 @@ packages:
   escalade@3.2.0:
     resolution: {integrity: sha512-WUj2qlxaQtO4g6Pq5c29GTcWGDyd8itL8zTlipgECz3JesAiiOKotd8JU6otB3PACgG6xkJUyVhboMS+bje/jA==}
     engines: {node: '>=6'}
-
-  escape-html@1.0.3:
-    resolution: {integrity: sha512-NiSupZ4OeuGwr68lGIeym/ksIZMJodUGOSCZ/FSnTxcrekbvqrgdUxlJOMpijaKZVjAJrWrGs/6Jy8OMuyj9ow==}
 
   escape-string-regexp@1.0.5:
     resolution: {integrity: sha512-vbRorB5FUQWvla16U8R/qgaFIya2qGzwDrNmCZuYKrbdSUMG6I1ZCGQRefkRVhuOkIGVne7BQ35DSfo1qvJqFg==}
@@ -5573,9 +5584,6 @@ packages:
     resolution: {integrity: sha512-hOS089on8RduqdbhvQ5Z37A0ESjsqz6qnRcffsMU3495FuTdqSm+7bhJ29JvIOsBDEEnan5DPu9t3To9VRlMzA==}
     engines: {node: '>=8.10.0'}
 
-  recaptcha-v3@1.11.3:
-    resolution: {integrity: sha512-sEE6J0RzUkS+sKEBpgCD/AqCU0ffrAVOADGjvAx9vcttN+VLK42SWMkj/J/I6vHu3Kew+xcfbBqDVb65N0QGDw==}
-
   recorder-core@1.3.25011100:
     resolution: {integrity: sha512-trXsCH0zurhoizT4Z22C0OsM0SDOW+2OvtgRxeLQFwxoFeqFjDjYZsbZEZUiKMJLhBvamI4K7Ic+qZ2LBo74TA==}
 
@@ -6709,11 +6717,6 @@ packages:
     peerDependencies:
       eslint: '>=6.0.0'
 
-  vue-recaptcha-v3@2.0.1:
-    resolution: {integrity: sha512-isEDtOfHU4wWRrZZuxciAELtQmPOeEEdicPNa0f1AOyLPy3sCcBEcpFt+FOcO3RQv5unJ3Yn5NlsWtXv9rXqjg==}
-    peerDependencies:
-      vue: ^3.0.11
-
   vue-router@4.6.3:
     resolution: {integrity: sha512-ARBedLm9YlbvQomnmq91Os7ck6efydTSpRP3nuOKCvgJOHNrhRoJDSKtee8kcL1Vf7nz6U+PMBL+hTvR3bTVQg==}
     peerDependencies:
@@ -6758,6 +6761,12 @@ packages:
   vxe-pc-ui@4.10.31:
     resolution: {integrity: sha512-I55GN1BhewtUsL6NddNgHx5GBat5lfLxtBUXnPQsk2wxTvAEP80vo2psn7LJB8DJWkf0MiF+2V6BrpnZUdPcKA==}
 
+  vxe-pc-ui@4.13.0:
+    resolution: {integrity: sha512-uhK4w6xfVfb8uioAECVbC0lkaXiklxw6Y+j7/ThorV7JFvo8p/6X7OA6IZMe819mq4EOeiZhkyDfWCUM4IszPw==}
+
+  vxe-pc-ui@4.3.80:
+    resolution: {integrity: sha512-sIwamEzbVHzVXggchylgiKjneU8cozu440ZNhQy8ZG10ENYY4CsdMlZukxAphk75Ygq96t2+JvN5+MRM+mcsCg==}
+
   vxe-table-plugin-export-xlsx@4.0.1:
     resolution: {integrity: sha512-puUOUfptu5ciEiFqTlVni3twLICSbkl87uXOsjZzrEyXJHJS9dYu7ZTD7/DRMqyuWyU3Idg7AekfcdcslP4Y/A==}
     peerDependencies:
@@ -6765,6 +6774,11 @@ packages:
 
   vxe-table@4.17.28:
     resolution: {integrity: sha512-PmFaRZC3fvSncqMMubZLEC2cig+BJrjN4TV6xmuf/0ITz++EXVsx2B7ovm1/LSW4gBDngVQXf+HnA6p9xwdSzw==}
+
+  vxe-table@4.6.25:
+    resolution: {integrity: sha512-rFhGh8w+420cdnIasQKisiKagz9F/iNieB/z6v0j4GcsMfGHEmSJ72YrHcXogQh4wNlCzKVfb7rl7nREL5eIOg==}
+    peerDependencies:
+      vue: ^3.2.28
 
   warning@4.0.3:
     resolution: {integrity: sha512-rpJyN222KWIvHJ/F53XSZv0Zl/accqHR8et1kpaMTD/fLCRxtV8iX8czMzY7sVZupTI3zcUTg8eycS2kNF9l6w==}
@@ -6861,6 +6875,9 @@ packages:
 
   xe-utils@3.7.9:
     resolution: {integrity: sha512-LWH6M7g+TKX8P2fqGxDPgJQygiULhbMtpmfxTMxJTUjuUv9y2+I45UCcVLh5AnmJSxDV1xTxsq7G5P9Eid06JQ==}
+
+  xe-utils@4.0.1:
+    resolution: {integrity: sha512-WyajUQi2WzMpakg4wGHN059/fUrTn2Wz7QXpRXtxmrI/czmcZuhOfbIZp3SSNJCaF66ApRHNHm7/3WvRlRpZSg==}
 
   xlsx@0.18.5:
     resolution: {integrity: sha512-dmg3LCjBPHZnQp5/F/+nnTa+miPJxUXB6vtk42YjBBKayDNagxGEeIdWApkYPOf3Z3pm3k62Knjzp7lMeTEtFQ==}
@@ -9637,6 +9654,12 @@ snapshots:
       vue: 3.5.25(typescript@5.9.3)
       xe-utils: 3.7.9
 
+  '@vxe-ui/core@4.4.0(vue@3.5.25(typescript@5.9.3))':
+    dependencies:
+      dom-zindex: 1.0.6
+      vue: 3.5.25(typescript@5.9.3)
+      xe-utils: 4.0.1
+
   '@webgpu/types@0.1.66': {}
 
   '@zip.js/zip.js@2.8.11': {}
@@ -10865,7 +10888,7 @@ snapshots:
 
   electron-to-chromium@1.5.260: {}
 
-  element-plus@2.10.4(vue@3.5.25(typescript@5.9.3)):
+  element-plus@2.12.0(vue@3.5.25(typescript@5.9.3)):
     dependencies:
       '@ctrl/tinycolor': 3.6.1
       '@element-plus/icons-vue': 2.3.2(vue@3.5.25(typescript@5.9.3))
@@ -10876,7 +10899,6 @@ snapshots:
       '@vueuse/core': 9.13.0(vue@3.5.25(typescript@5.9.3))
       async-validator: 4.2.5
       dayjs: 1.11.19
-      escape-html: 1.0.3
       lodash: 4.17.21
       lodash-es: 4.17.21
       lodash-unified: 1.0.3(@types/lodash-es@4.17.12)(lodash-es@4.17.21)(lodash@4.17.21)
@@ -11055,8 +11077,6 @@ snapshots:
       '@esbuild/win32-x64': 0.21.5
 
   escalade@3.2.0: {}
-
-  escape-html@1.0.3: {}
 
   escape-string-regexp@1.0.5: {}
 
@@ -13307,8 +13327,6 @@ snapshots:
     dependencies:
       picomatch: 2.3.1
 
-  recaptcha-v3@1.11.3: {}
-
   recorder-core@1.3.25011100: {}
 
   redent@3.0.0:
@@ -14634,11 +14652,6 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  vue-recaptcha-v3@2.0.1(vue@3.5.25(typescript@5.9.3)):
-    dependencies:
-      recaptcha-v3: 1.11.3
-      vue: 3.5.25(typescript@5.9.3)
-
   vue-router@4.6.3(vue@3.5.25(typescript@5.9.3)):
     dependencies:
       '@vue/devtools-api': 6.6.4
@@ -14688,15 +14701,37 @@ snapshots:
     transitivePeerDependencies:
       - vue
 
+  vxe-pc-ui@4.13.0(vue@3.5.25(typescript@5.9.3)):
+    dependencies:
+      '@vxe-ui/core': 4.4.0(vue@3.5.25(typescript@5.9.3))
+    transitivePeerDependencies:
+      - vue
+
+  vxe-pc-ui@4.3.80(vue@3.5.25(typescript@5.9.3)):
+    dependencies:
+      '@vxe-ui/core': 4.4.0(vue@3.5.25(typescript@5.9.3))
+    transitivePeerDependencies:
+      - vue
+
   vxe-table-plugin-export-xlsx@4.0.1(vxe-table@4.17.28(vue@3.5.25(typescript@5.9.3))):
     dependencies:
       vxe-table: 4.17.28(vue@3.5.25(typescript@5.9.3))
 
+  vxe-table-plugin-export-xlsx@4.0.1(vxe-table@4.6.25(vue@3.5.25(typescript@5.9.3))):
+    dependencies:
+      vxe-table: 4.6.25(vue@3.5.25(typescript@5.9.3))
+
   vxe-table@4.17.28(vue@3.5.25(typescript@5.9.3)):
     dependencies:
-      vxe-pc-ui: 4.10.31(vue@3.5.25(typescript@5.9.3))
+      vxe-pc-ui: 4.13.0(vue@3.5.25(typescript@5.9.3))
     transitivePeerDependencies:
       - vue
+
+  vxe-table@4.6.25(vue@3.5.25(typescript@5.9.3)):
+    dependencies:
+      dom-zindex: 1.0.6
+      vue: 3.5.25(typescript@5.9.3)
+      xe-utils: 3.7.9
 
   warning@4.0.3:
     dependencies:
@@ -14824,6 +14859,8 @@ snapshots:
   xe-utils@3.5.20: {}
 
   xe-utils@3.7.9: {}
+
+  xe-utils@4.0.1: {}
 
   xlsx@0.18.5:
     dependencies:

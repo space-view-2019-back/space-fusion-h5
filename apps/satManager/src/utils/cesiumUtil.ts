@@ -1585,7 +1585,7 @@ export function loadGeoJson(viewer: Cesium.Viewer, url: string, options: any) {
         for (let i = 0; i < entities.length; i++) {
           const entity = entities[i]
           // @ts-ignore
-          entity.polygon && (entity.polygon.extrudedHeight = 50000.0)
+          entity.polygon && (entity.polygon.extrudedHeight = 5000.0)
           // 添加一个自定义属性来标识该实体不应被选中
           // entity.isSelectable = false
         }

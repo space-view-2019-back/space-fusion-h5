@@ -27,7 +27,7 @@
           filterable
           :show-all-levels="false"
           collapse-tags
-          :max-collapse-tags="20"
+          :max-collapse-tags="12"
           clearable
           :options="
             stationList.map((item) => ({

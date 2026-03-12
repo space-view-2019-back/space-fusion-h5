@@ -12,7 +12,7 @@
         <div class="title">
           <div class="title-left">
             <Button :icon="ArrowLeft" link @click="drawerBefore" />
-            <span class="title-text">参数配置规则</span>
+            <span class="title-text">{{ title }}</span>
           </div>
           <div class="title-right">
             <Button
@@ -29,10 +29,12 @@
         </div>
       </template>
       <div class="drawer-body">
+        <!-- 左侧时间线 -->
         <div class="drawer-body-left">
           <TimeLineInstruction :flowMainData="flowMainData" v-if="getInsTab" />
           <TimeLine v-else :preJudge="getPreCondition" />
         </div>
+        <!-- 右侧基本信息 -->
         <div class="drawer-body-right">
           <BasicInfoParam
             :preJudge="getPreCondition"
@@ -140,7 +142,16 @@ const activeTab = computed(() => FMStore.activeTab)
 const currentStep = computed(() => FMStore.currentStep)
 const flowMainData = computed(() => FMStore.flowMainData)
 const readonly = computed(() => FMStore.readonly)
-
+const title = computed(() => {
+  if (activeTab.value === '参数规则') {
+    return '参数配置规则'
+  } else if (activeTab.value === '故障判读') {
+    return '故障判读配置规则'
+  } else if (activeTab.value === '指令规则') {
+    return '指令规则配置规则'
+  }
+  return '规则配置'
+})
 const queryType = computed(() => {
   const item = Object.values(flowMainData.value)[0] as any
   return item?.queryType
@@ -244,8 +255,16 @@ const saveConfig = async () => {
     ElMessage.warning('功能测试中，暂不支持保存！')
     return
   }
+  const flow: any[] = Object.values(flowMainData.value)
+  if (flow[0].verifyList?.length === 0) {
+    ElMessage.warning('请先选择校对人员！')
+    return
+  }
+  if (flow[0].applyList?.length === 0) {
+    ElMessage.warning('请先选择审批人员！')
+    return
+  }
   loading.value = true
-  const flow = Object.values(flowMainData.value)
   const promise = await watchRuleApi.watchRuleControllerSaveOrUpdateList({
     satelliteId: satelliteId.value,
     watchRuleConfigs: flow,

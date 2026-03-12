@@ -264,6 +264,22 @@
                 color="var(--icon-primary)"
               />
             </Button>
+            <!-- 文件夹下载按钮 -->
+            <Button
+              v-if="row.type === 'folder'"
+              type="info"
+              size="small"
+              text
+              class="!ml-[5px] !p-[6px]"
+              @click="handleFolderDownload(row)"
+            >
+              <svg-icon
+                icon-class="down"
+                size="14"
+                color="var(--icon-primary)"
+              />
+            </Button>
+            <!-- 文件下载按钮 -->
             <Button
               v-if="row.type === 'file'"
               type="info"
@@ -751,6 +767,62 @@ const handleDelete = async (row: Doc) => {
 
 const handleDownload = async (row: Doc) => {
   emit('handleDownload', row)
+}
+
+/**
+ * 递归获取文件夹内所有文件
+ */
+const getAllFilesInFolder = (folder: FolderItem): FileItem[] => {
+  const allFiles: FileItem[] = []
+
+  // 添加当前文件夹的文件
+  if (folder.files && folder.files.length > 0) {
+    allFiles.push(...folder.files)
+  }
+
+  // 递归处理子文件夹
+  if (folder.children && folder.children.length > 0) {
+    folder.children.forEach((child) => {
+      allFiles.push(...getAllFilesInFolder(child))
+    })
+  }
+
+  return allFiles
+}
+
+/**
+ * 下载文件夹内所有文件
+ */
+const handleFolderDownload = (row: FolderItem) => {
+  // 从 Data 中获取完整的文件夹数据（包含所有子文件夹和文件）
+  const targetFolder = findFolderById(Data.value, row.id)
+
+  if (!targetFolder) {
+    ElMessage.warning('未找到文件夹')
+    return
+  }
+
+  // 递归获取所有文件
+  const allFiles = getAllFilesInFolder(targetFolder)
+
+  if (allFiles.length === 0) {
+    ElMessage.info('该文件夹为空')
+    return
+  }
+
+  ElMessage.info(`开始下载 ${allFiles.length} 个文件`)
+
+  // 依次下载每个文件
+  allFiles.forEach((file, index) => {
+    setTimeout(() => {
+      emit('handleDownload', file as unknown as Doc)
+      if (index === allFiles.length - 1) {
+        setTimeout(() => {
+          ElMessage.success('下载完成')
+        }, 3000)
+      }
+    }, index * 100)
+  })
 }
 
 const handlePreview = async (item: Doc) => {

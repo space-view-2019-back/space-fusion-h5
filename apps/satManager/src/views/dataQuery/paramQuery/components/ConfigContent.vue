@@ -57,7 +57,7 @@
               <div class="text-center">配置名称</div>
             </template>
           </vxe-column>
-          <vxe-column field="createAt" title="配置人" />
+          <vxe-column field="createUser" title="配置人" />
           <vxe-column field="age2" title="可见范围" width="100px">
             <template #default="{ row }">
               <div>
@@ -144,11 +144,9 @@ const paramGroup = [
   },
 ]
 
-const searchTxt = ref('')
-
 const checkMap = ref<{ [key: string]: boolean }>({})
 const setConfig = (row: authQueryListRES) => {
-  console.log('🚀 ~ setConfig ~ row:', row)
+  PQStore.setCurrentGroup('全部')
   checkMap.value = {}
   checkMap.value[row.id] = true
   if (!row.authDetail) {
@@ -156,7 +154,12 @@ const setConfig = (row: authQueryListRES) => {
   }
   PQStore.setCurrentConfig(row)
   const config = JSON.parse(row.authDetail)
-  console.log('🚀 ~ setConfig ~ config:', config)
+
+  // 如果有TableData 则设置
+  if (config.tableData) {
+    PQStore.setTableData(config.tableData)
+  }
+
   Bus.$emit('configChange', config.paramTree)
   Bus.$emit('searchParamsChange', config)
 
@@ -165,6 +168,23 @@ const setConfig = (row: authQueryListRES) => {
     Bus.$emit('refreshChart')
   })
 }
+
+const setCheckMap = () => {
+  checkMap.value = {}
+  if (!PQStore.currentConfig) {
+    return
+  }
+  checkMap.value[PQStore.currentConfig.id] = true
+}
+
+watch([() => PQStore.currentConfig], () => {
+  setCheckMap()
+})
+
+onMounted(() => {
+  setCheckMap()
+})
+
 const setRowClassName = ({ row }: { row: authQueryListRES }) => {
   if (checkMap.value[row.id]) {
     return 'active-row'
@@ -213,8 +233,8 @@ const scrollTo = () => {
         return
       }
       let target = Number(index - 1) * 48
-      Table.value.scrollTo(0, target).then(() => {
-        const _scroll = Table.value.getScroll()
+      Table.value?.scrollTo(0, target).then(() => {
+        const _scroll = Table.value?.getScroll()
         if (_scroll.scrollTop != target) {
           return setTimeout(() => {
             deepScroll()
@@ -276,7 +296,7 @@ onMounted(() => {
 const Table = ref()
 watch([() => PQStore.contentHeight], () => {
   if (Table.value) {
-    requestAnimationFrame(Table.value.recalculate)
+    requestAnimationFrame(Table.value?.recalculate)
   }
 })
 

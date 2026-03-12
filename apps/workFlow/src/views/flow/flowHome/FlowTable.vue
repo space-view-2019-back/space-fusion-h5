@@ -7,6 +7,7 @@
       show-header-overflow
       ref="xTable"
       :height="height"
+      :auto-resize="false"
       :row-config="{ isCurrent: true, isHover: true, useKey: true, height: 60 }"
       :column-config="{ resizable: true }"
       :loading="tableLoading"
@@ -88,10 +89,10 @@
 
 <script lang="ts" setup>
 import { useElementSize } from '@vueuse/core'
-import { cloneDeep } from 'lodash-es'
+import { cloneDeep, debounce } from 'lodash-es'
 import { VxeTableInstance } from 'vxe-table'
 
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 
 import { useRoute } from 'vue-router'
 
@@ -107,7 +108,7 @@ import {
   getProcessTimeApi,
 } from '@/api/process'
 import { QueryParams, SaveOrUpdateResult } from '@/api/process/types'
-import { useUserStore, useWorkFlowStore } from '@/store'
+import { useAppStore, useUserStore, useWorkFlowStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 
 import { createFlowMainData, useMaps } from '../hooks/index'
@@ -116,6 +117,7 @@ import { StatusEnum } from '../types'
 const workFlowStore = useWorkFlowStore()
 const user = useUserStore()
 const route = useRoute()
+const app = useAppStore()
 
 const xTable = ref<VxeTableInstance>()
 const tableContainer = ref<HTMLElement>()
@@ -250,5 +252,12 @@ const changeProcessStatus = async (row: SaveOrUpdateResult) => {
     await updateTable(queryParams.value)
   }
 }
+
+watch(
+  [() => app.containerSize.width],
+  debounce(() => {
+    xTable.value?.recalculate(true)
+  }, 100)
+)
 </script>
 <style lang="scss" scoped></style>

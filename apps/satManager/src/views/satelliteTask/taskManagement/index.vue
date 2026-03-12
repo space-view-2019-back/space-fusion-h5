@@ -200,7 +200,9 @@
 <script setup lang="ts">
 import { useAppStore } from '@common/store'
 import { useUserStore } from '@common/store'
-import { frontAndBackShortcuts } from '@satManager/utils/dateUtils'
+import dayjs from 'dayjs'
+
+// import { frontAndBackShortcuts } from '@satManager/utils/dateUtils'
 
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 
@@ -363,6 +365,53 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   app.setConstellationPageHeaderVisible(false)
+})
+
+const frontAndBackShortcuts = computed(() => {
+  return [
+    {
+      text: '最近1天',
+      value: [
+        dayjs().subtract(1, 'day').toISOString(),
+        dayjs().add(1, 'day').toISOString(),
+      ],
+    },
+    {
+      text: '最近3天',
+      value: [
+        dayjs().subtract(3, 'day').toISOString(),
+        dayjs().add(3, 'day').toISOString(),
+      ],
+    },
+    {
+      text: '最近7天',
+      value: [
+        dayjs().subtract(7, 'day').toISOString(),
+        dayjs().add(7, 'day').toISOString(),
+      ],
+    },
+    {
+      text: '最近1个月',
+      value: [
+        dayjs().subtract(1, 'month').toISOString(),
+        dayjs().add(1, 'month').toISOString(),
+      ],
+    },
+    {
+      text: '最近3个月',
+      value: [
+        dayjs().subtract(3, 'month').toISOString(),
+        dayjs().add(3, 'month').toISOString(),
+      ],
+    },
+    {
+      text: '最近半年',
+      value: [
+        dayjs().subtract(6, 'month').toISOString(),
+        dayjs().add(6, 'month').toISOString(),
+      ],
+    },
+  ]
 })
 </script>
 

@@ -152,7 +152,7 @@
     <!-- 审批进度 -->
     <div class="p-[10px]" v-if="showExamine">
       <TimeLine class="p-[10px]">
-        <TimerLineItem
+        <el-timeline-item
           v-for="(item, index) in processInfo.processNodeList"
           :key="index"
           :activity="item"
@@ -362,7 +362,7 @@
               </div>
             </div>
           </div>
-        </TimerLineItem>
+        </el-timeline-item>
       </TimeLine>
     </div>
     <!-- 审批 -->
@@ -452,27 +452,20 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, nextTick, ref, watch } from 'vue'
-
-import type { TimelineItemProps } from 'element-plus'
-import { ElMessage } from 'element-plus'
-
-import { SvgIcon } from '@monorepo/svgIcon'
-import {
-  Button,
-  ConfirmDialog,
-  Input,
-  Tag,
-  TimeLine,
-  TimerLineItem,
-} from '@monorepo/ui'
-
 import {
   applyNodeApi,
   revokeProcessApi,
   sendDingApi,
 } from '@oa/api/space-cloud-office-platform/documentManage'
 import { useUserStore } from '@oa/store'
+
+import { computed, nextTick, ref, watch } from 'vue'
+
+import type { TimelineItemProps } from 'element-plus'
+import { ElMessage } from 'element-plus'
+
+import { SvgIcon } from '@monorepo/svgIcon'
+import { Button, ConfirmDialog, Input, Tag, TimeLine } from '@monorepo/ui'
 
 import { UrgencyMap } from '../enum'
 import { ProcessNodeColorMap, ProcessStatus, ProcessStatusMap } from '../enum'

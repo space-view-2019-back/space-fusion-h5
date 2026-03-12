@@ -1,7 +1,7 @@
 <template>
   <div>
     <TimeLine>
-      <TimerLineItem
+      <el-timeline-item
         @click="jump(1)"
         :class="{ 'active-item': currentStep === 1 }"
       >
@@ -71,8 +71,8 @@
             <span class="content">{{ getApplyList }}</span>
           </div>
         </div>
-      </TimerLineItem>
-      <TimerLineItem
+      </el-timeline-item>
+      <el-timeline-item
         @click="jump(2)"
         :class="{ 'active-item': currentStep === 2 }"
       >
@@ -97,8 +97,8 @@
             <span class="content">{{ preJudge.formula }}</span>
           </div>
         </div>
-      </TimerLineItem>
-      <TimerLineItem
+      </el-timeline-item>
+      <el-timeline-item
         @click="jump(3)"
         :class="{ 'active-item': currentStep === 3 }"
       >
@@ -134,13 +134,13 @@
             <span class="content">xxx</span>
           </div>
         </div>
-      </TimerLineItem>
-      <TimerLineItem>
+      </el-timeline-item>
+      <el-timeline-item>
         <template #dot>
           <img :src="endUrl" alt="" />
         </template>
         <div class="title">结束</div>
-      </TimerLineItem>
+      </el-timeline-item>
     </TimeLine>
   </div>
 </template>
@@ -148,7 +148,7 @@
 <script lang="ts" setup>
 import { computed } from 'vue'
 
-import { TimeLine, TimerLineItem } from '@monorepo/ui'
+import { TimeLine } from '@monorepo/ui'
 
 import conditionUrl from '@/assets/images/condition.png'
 import conditionActiveUrl from '@/assets/images/condition_active.png'

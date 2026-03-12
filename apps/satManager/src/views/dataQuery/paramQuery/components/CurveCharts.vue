@@ -3,10 +3,7 @@
     curve-charts 组件整体容器，ref="ChartRef" 用于后续动态获取高度，实现自适应布局。
   -->
   <div class="curve-charts" ref="ChartRef">
-    <div
-      class="h-full w-full overflow-auto"
-      :class="{ 'vxe-loading': loading }"
-    >
+    <div class="h-full w-full overflow-auto">
       <!--
         如果当前分组为“全部”，则遍历所有分组数据，渲染多个 Chart 组件。
         每个 Chart 组件对应一个分组。
@@ -21,12 +18,17 @@
           class="chart-component"
           :groupName="item.value"
           :height="height"
+          :class="{ 'use-vxe-loading': loading }"
         />
       </div>
       <!--
         否则只渲染当前选中的分组对应的 Chart 组件。
       -->
-      <div v-else-if="currentGroup" class="h-full w-full">
+      <div
+        v-else-if="currentGroup"
+        class="h-full w-full"
+        :class="{ 'use-vxe-loading': loading }"
+      >
         <Chart
           class="chart-component"
           :groupName="currentGroup"
@@ -136,20 +138,15 @@ const getChartData = async () => {
       const res = await queryHistoryTelemetryApi({
         satelliteId: app.satellite?.id || '',
         paramIds: ids,
-        paramTypes: [1, 2],
+        paramTypes: query.value.paramTypes,
         timeType: 2,
         searchTimeRange: [formatByDefault(start), formatByDefault(end)],
       })
-      // 此处可根据实际需求处理 res
-      PQStore.tableData.forEach((item) => {
-        item.tableData.forEach((i: any) => {
-          if (res.info[i.v]) {
-            i.data = res.info[i.v]
-          }
-        })
-      })
 
-      console.log(PQStore.tableData, 'PQStore.tableData')
+      // 将数据存储到 store 的 chartDataMap 中（会先清空原有数据）
+      PQStore.setChartDataMap(res.info || {})
+
+      console.log(PQStore.chartDataMap, 'PQStore.chartDataMap')
 
       Bus.$emit('refresh')
     }
@@ -161,15 +158,17 @@ const getChartData = async () => {
 }
 
 // 监听 tableData 变化，自动获取曲线数据
-watch(
-  [() => PQStore.tableData],
-  () => {
-    getChartData()
-  },
-  {
-    immediate: true, // 首次立即执行
-  }
-)
+// watch(
+//   [() => PQStore.tableData],
+//   () => {
+//     console.log('PQStore.tableData---------- 执行了 ')
+
+//     getChartData()
+//   },
+//   {
+//     immediate: true, // 首次立即执行
+//   }
+// )
 
 // 监听显示类型和分组变化，切换到“全部”时启用拖拽
 watchEffect(() => {
@@ -192,6 +191,8 @@ onMounted(() => {
 onBeforeUnmount(() => {
   // 组件卸载时移除事件监听，防止内存泄漏
   Bus.$off('queryHistoryTelemetryChart')
+  // 清空图表数据，释放内存
+  PQStore.clearChartDataMap()
 })
 </script>
 
@@ -212,6 +213,10 @@ onBeforeUnmount(() => {
       width: calc(50% - 4px); /* 默认情况下，每个组件宽度为25% */
       height: calc(50% - 4px);
       background-color: var(--fill-base);
+
+      &::before {
+        z-index: 10 !important;
+      }
     }
 
     .chart-component:only-child {

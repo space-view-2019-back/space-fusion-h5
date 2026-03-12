@@ -1,6 +1,6 @@
 <template>
   <div class="fault-management h-full w-full bg-(--bg-page)">
-    <Tabs v-model="activeTab" class="h-full">
+    <Tabs v-model="activeTab" @tab-change="handleTabChange" class="h-full">
       <TabPane
         v-for="item in menuList"
         :key="item.id"
@@ -26,15 +26,17 @@ import { useRoute } from 'vue-router'
 
 import { TabPane, Tabs } from '@monorepo/ui'
 
-import { useAppStore, useUserStore } from '@/store'
+import { useAppStore, useFaultManagementStore, useUserStore } from '@/store'
 
 import ConfigDrawer from './components/configDrawer/index.vue'
+import FaultPlan from './components/FaultPlan.vue'
+import InstructionRule from './components/InstructionRule.vue'
 import ParamWrapper from './components/ParamWrapper.vue'
 import VerifyApply from './components/VerifyApply.vue'
 
 const app = useAppStore()
 const user = useUserStore()
-
+const faultManagementStore = useFaultManagementStore()
 const route = useRoute()
 const menuList = ref<Resource[]>([])
 user.getUserListAndMap()
@@ -62,6 +64,8 @@ watch(
 
 const components = {
   paramConfig: ParamWrapper,
+  faultPlan: FaultPlan,
+  instructionRule: InstructionRule,
   verifyApply: VerifyApply,
 }
 
@@ -71,7 +75,13 @@ const getMenuList = async () => {
       menuList.value = e.resources.slice(1)
     }
   })
+
   activeTab.value = menuList.value[0].name
+}
+
+const handleTabChange = (tab: any) => {
+  activeTab.value = tab
+  faultManagementStore.setActiveTab(tab)
 }
 
 const activeTab = ref('')

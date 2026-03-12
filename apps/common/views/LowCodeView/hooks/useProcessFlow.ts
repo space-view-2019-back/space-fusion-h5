@@ -68,7 +68,12 @@ export function useProcessFlow(form: any, currentNodeId: any) {
    * 获取用户ID列表
    */
   const getUserID = (data: any[]) => {
-    if (!Array.isArray(data)) {
+    if (
+      !Array.isArray(data) ||
+      (Array.isArray(data) &&
+        !data.filter((item: any) => item.value || item.userId || item.id)
+          .length)
+    ) {
       return []
     }
     return data

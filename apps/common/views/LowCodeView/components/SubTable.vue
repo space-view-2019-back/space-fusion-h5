@@ -38,8 +38,7 @@
       >
         <!-- 自定义序号列 -->
         <template #customSeq="{ $rowIndex }">
-          <div v-if="props.showType == 'create'">{{ $rowIndex }}</div>
-          <div v-else>{{ $rowIndex + 1 }}</div>
+          <div>{{ $rowIndex + 1 }}</div>
         </template>
 
         <!-- 空白填充输入框（支持模板） -->
@@ -53,7 +52,7 @@
               :disabled="FormItemIsDisable(column)"
               :mode="FormItemIsDisable(column) ? 'view' : 'answer'"
               v-bind="column.params.props"
-              @blankFillChange="handleBlankFillInputChange(row, column)"
+              @blank-fill-change="handleBlankFillInputChange(row, column)"
             />
 
             <Input
@@ -83,7 +82,7 @@
               :mode="FormItemIsDisable(column) ? 'view' : 'answer'"
               :disabled="FormItemIsDisable(column)"
               v-bind="column.params.props"
-              @blankFillChange="handleBlankFillInputChange(row, column)"
+              @blank-fill-change="handleBlankFillInputChange(row, column)"
             />
 
             <!-- PC 端：普通输入框 -->
@@ -254,7 +253,7 @@
 
     <!-- 表格底部操作栏 -->
     <div class="sub-table-footer" v-if="isShowAddBtn">
-      <div class="add-row-btn">
+      <div class="add-row-btn" @click="addRow">
         <svg-icon icon-class="plus" size="14px" />
         添加行
       </div>

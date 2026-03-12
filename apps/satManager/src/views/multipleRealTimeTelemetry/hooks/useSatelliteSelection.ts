@@ -1,5 +1,8 @@
 import Bus from '@satManager/utils/eventbus'
+
 import { computed, nextTick, ref, watch } from 'vue'
+
+import { ElMessage } from 'element-plus'
 
 import { useAppStore } from '@/store'
 import { multipleRealTimeTelemetryStore } from '@/store/modules/multipleRealTimeTelemetry'
@@ -37,9 +40,18 @@ export const useSatelliteSelection = (props: {
   // 添加订阅包
   const addSubscribedPackages = (satelliteId: string[]) => {
     satelliteId.forEach((item) => {
-      const _pkgId =
-        AITStore.selectedPackages.find((e) => e.pkgCode == props.win.value)
-          ?.pkgId[item] || ''
+      let _pkgId = ''
+      // 优先使用 currentPack，因为 selectedSatelliteList 是基于它计算的，能确保包含该卫星的包ID
+      if (currentPack.value && currentPack.value.pkgCode == props.win.value) {
+        _pkgId = currentPack.value.pkgId?.[item] || ''
+      }
+
+      // 如果没有找到，再尝试从 store 中查找
+      if (!_pkgId) {
+        _pkgId =
+          AITStore.selectedPackages.find((e) => e.pkgCode == props.win.value)
+            ?.pkgId[item] || ''
+      }
 
       packId.value.push(_pkgId)
       try {
@@ -61,6 +73,11 @@ export const useSatelliteSelection = (props: {
             satelliteId: item,
             pkgCode: props.win.value,
           })
+          ElMessage.warning('未找到包Id')
+          // Bus.$emit('removePackId', {
+          //   satelliteId: item,
+          //   pkgCode: props.win.value,
+          // })
         }
       } else {
         if (_pkgId) {
@@ -70,6 +87,11 @@ export const useSatelliteSelection = (props: {
             satelliteId: item,
             pkgCode: props.win.value,
           })
+          ElMessage.warning('未找到包Id')
+          // Bus.$emit('removePackId', {
+          //   satelliteId: item,
+          //   pkgCode: props.win.value,
+          // })
         }
       }
     })
@@ -132,7 +154,9 @@ export const useSatelliteSelection = (props: {
       addSubscribedPackages(newSatelliteId)
     } else {
       // 删除
-      const deletedSatelliteId = _oldVal.filter((item) => !_newVal.includes(item))
+      const deletedSatelliteId = _oldVal.filter(
+        (item) => !_newVal.includes(item)
+      )
       deleteSubscribedPackages(deletedSatelliteId)
     }
 
@@ -162,7 +186,7 @@ export const useSatelliteSelection = (props: {
     isIndeterminate.value = false
     nextTick(() => {
       if (checkAll.value) {
-        props.checkedSatellite.value = appStore.satelliteMultiSelectList.map(
+        props.checkedSatellite.value = selectedSatelliteList.value.map(
           (i) => i.id
         )
       } else {
@@ -170,6 +194,16 @@ export const useSatelliteSelection = (props: {
       }
     })
   }
+
+  // 监听selectedSatelliteList变化，如果有新增的卫星且全选开启，则自动选中
+  watch(
+    () => selectedSatelliteList.value,
+    (newVal, oldVal) => {
+      if (checkAll.value) {
+        changeAll()
+      }
+    }
+  )
 
   // 处理复选框变化
   const handleCheckedCitiesChange = (value: any[]) => {

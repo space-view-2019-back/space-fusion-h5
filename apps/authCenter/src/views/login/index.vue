@@ -127,16 +127,22 @@
             </el-icon>
           </div>
 
-          <Button
+          <div
+            id="get-code-button"
             class="sms-button"
+            :class="{ 'is-disabled': isCodeSent }"
             @click="getVerificationCode"
-            size="small"
-            :disabled="isCodeSent"
-            :loading="sendLoading"
           >
-            {{ isCodeSent ? `${count}s后重试` : '获取验证码' }}
-          </Button>
+            <el-icon v-if="sendLoading" class="is-loading" size="16">
+              <Loading />
+            </el-icon>
+            <span v-else class="sms-button-text">
+              {{ isCodeSent ? `${count}s后重试` : '获取验证码' }}
+            </span>
+          </div>
         </div>
+        <!-- 阿里云验证码容器 -->
+        <div id="captcha-element" style="display: none"></div>
         <div
           class="mt-8 inline-flex h-[19px] items-center justify-center gap-8"
         >
@@ -155,7 +161,7 @@
           >
             <Button
               class="login-other-button"
-              text
+              link
               circle
               @click="getDingTalkLoginUrl"
             >
@@ -172,16 +178,8 @@
 <script setup lang="ts">
 import { Loading } from '@element-plus/icons-vue'
 import { useStorage } from '@vueuse/core'
-import { useReCaptcha } from 'vue-recaptcha-v3'
 
-import {
-  computed,
-  nextTick,
-  onBeforeMount,
-  onMounted,
-  onUnmounted,
-  ref,
-} from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
 
 import { ElMessage } from 'element-plus'
 
@@ -204,6 +202,17 @@ import { ThemeEnum } from '@/enums/ThemeEnum'
 import router from '@/router'
 import { useThemeStore, useUserStore } from '@/store'
 import { BlurGradientBg } from '@/utils/BlurGradientBg.module.js'
+
+// 阿里云验证码全局类型声明
+declare global {
+  interface Window {
+    initAliyunCaptcha: (config: any) => void
+    AliyunCaptchaConfig: {
+      region: string
+      prefix: string
+    }
+  }
+}
 
 // 颜色配置常量
 const LIGHT_COLORS = ['#FDCFE0', '#FFF8F1', '#CAE8F8', '#92CAF0']
@@ -252,6 +261,14 @@ onMounted(() => {
     colors: initialColors,
     loop: true,
   })
+
+  // 判断是否为商密网环境
+  const isCommercialSecurityNetwork = isIPAddress() && import.meta.env.PROD
+
+  // 非商密网环境才初始化阿里云验证码
+  if (!isCommercialSecurityNetwork) {
+    initAliyunCaptcha()
+  }
 
   // 组件卸载时清理资源
   onUnmounted(() => {
@@ -306,54 +323,51 @@ const rawPhone = ref('')
 const isCodeSent = ref(false)
 const count = ref(60)
 const sendLoading = ref(false)
-const getVerificationCode = async () => {
-  if (mobileValid()) {
-    ElMessage.error('请输入正确的手机号')
-    return
-  }
-  const phone = mobile.value.replace(/\s+/g, '')
-  if (isIPAddress() || isLocalhost()) {
-    await getVerificationByIpAddress(phone)
-  } else {
-    await getVerificationByDomainName(phone)
-  }
-}
 
-let _executeRecaptcha: any
-let _recaptchaLoaded: any
-
-onBeforeMount(() => {
-  if (isIPAddress() || isLocalhost()) return
-  // @ts-ignore
-  const { executeRecaptcha: temp1, recaptchaLoaded: temp2 } = useReCaptcha()
-  _executeRecaptcha = temp1
-  _recaptchaLoaded = temp2
-})
+// 阿里云验证码实例
+const aliyunCaptchaInstance = ref<any>(null)
 
 /**
- * 通过域名访问时获取短信验证码
- * @param phone - 手机号码
- * @description 当用户通过域名访问时，需要先完成Google reCAPTCHA人机验证，
- * 验证通过后调用API发送短信验证码
- * @returns {Promise<void>}
+ * 初始化阿里云验证码
  */
-const getVerificationByDomainName = async (phone: string) => {
+const initAliyunCaptcha = () => {
+  // 检查全局方法是否存在
+  if (!window.initAliyunCaptcha) {
+    console.error('阿里云验证码 SDK 未加载')
+    return
+  }
+
+  window.initAliyunCaptcha({
+    SceneId: '189ir68p',
+    mode: 'popup',
+    element: '#captcha-element',
+    button: '#get-code-button',
+    slideStyle: {
+      width: 360,
+      height: 40,
+    },
+    success: (captchaVerifyParam: string) => {
+      // 验证成功后的回调
+      handleCaptchaSuccess(captchaVerifyParam)
+    },
+    fail: (result: any) => {
+      console.error('验证失败:', result)
+      sendLoading.value = false
+    },
+    getInstance: (instance: any) => {
+      aliyunCaptchaInstance.value = instance
+    },
+  })
+}
+
+/**
+ * 处理验证码验证成功
+ * @param captchaVerifyParam - 阿里云验证码验签参数
+ */
+const handleCaptchaSuccess = async (captchaVerifyParam: string) => {
   try {
-    sendLoading.value = true
-    // @ts-ignore
-    console.log('_executeRecaptcha', _executeRecaptcha)
-    console.log('_recaptchaLoaded', _recaptchaLoaded)
-    if (!_executeRecaptcha || !_recaptchaLoaded) {
-      ElMessage.error('验证码服务加载失败，请刷新页面重试')
-      return
-    }
-    await _recaptchaLoaded()
-    const token = await _executeRecaptcha('login')
-    if (!token) {
-      ElMessage.error('请先完成人机验证')
-      return
-    }
-    const { status, info } = await reCaptcha(phone, token)
+    const phone = mobile.value.replace(/\s+/g, '')
+    const { status, info } = await reCaptcha(phone, captchaVerifyParam)
     if (status) {
       smsCodeDisabled.value = false
       authCode.value = info
@@ -363,9 +377,32 @@ const getVerificationByDomainName = async (phone: string) => {
       startCountdown()
     }
   } catch (error) {
-    console.error('错误:', error)
+    console.error('获取验证码失败:', error)
   } finally {
     sendLoading.value = false
+  }
+}
+
+/**
+ * 获取验证码统一入口
+ */
+const getVerificationCode = async () => {
+  if (mobileValid()) {
+    ElMessage.error('请输入正确的手机号')
+    return
+  }
+
+  // 判断是否为商密网环境
+  const isCommercialSecurityNetwork = isIPAddress() && import.meta.env.PROD
+
+  if (isCommercialSecurityNetwork) {
+    // 商密网环境：直接调用简化的验证流程
+    const phone = mobile.value.replace(/\s+/g, '')
+    await getVerificationByIpAddress(phone)
+  } else {
+    // 非商密网环境：通过阿里云验证码验证
+    // 点击按钮会自动触发阿里云验证码（因为 button 参数绑定了 #get-code-button）
+    sendLoading.value = true
   }
 }
 
@@ -651,11 +688,26 @@ async function handleValidSystemId(systemId: string) {
 .sms-button {
   flex: 1;
   height: 2.5rem;
-  padding: 0 4px;
+  padding: 0 8px;
   font-size: var(--text-14);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--fill-darker);
+  border-radius: 4px;
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.3s;
+  white-space: nowrap;
 
-  &[data-p-disabled='true'] {
+  &:hover:not(.is-disabled) {
+    opacity: 0.8;
+  }
+
+  &.is-disabled {
     cursor: not-allowed;
+    opacity: 0.6;
+    pointer-events: none;
   }
 }
 

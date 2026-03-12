@@ -14,9 +14,17 @@
 </template>
 
 <script setup lang="ts">
-import { useAppStore } from '@common/store'
+import { ThemeEnum } from '@common/enums/ThemeEnum'
+import { useAppStore, useThemeStore } from '@common/store'
 
-import { computed, nextTick, onMounted, ref } from 'vue'
+import {
+  computed,
+  nextTick,
+  onBeforeMount,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+} from 'vue'
 
 import { useMonitorCenterStore } from '@/store/modules/monitorCenter'
 
@@ -28,6 +36,17 @@ import TransitInformation from './components/transitInformation/index.vue'
 import { useSystemTime } from './hooks/useSystemTime'
 
 const appStore = useAppStore()
+const themeStore = useThemeStore()
+const cacheTheme = localStorage.getItem('theme')
+
+onBeforeMount(() => {
+  themeStore.changeTheme(ThemeEnum.DARK)
+})
+
+onBeforeUnmount(() => {
+  themeStore.changeTheme(cacheTheme as ThemeEnum)
+})
+
 useSystemTime()
 const monitorCenterStore = useMonitorCenterStore()
 const showTransitInformation = computed(

@@ -5,10 +5,10 @@ import 'element-plus/theme-chalk/display.css'
 import ExcelJS from 'exceljs'
 import 'virtual:svg-icons-register'
 import VueTippy from 'vue-tippy'
+import 'vxe-pc-ui/es/style.css'
 import VxeTable from 'vxe-table'
 import VXETablePluginExportXLSX from 'vxe-table-plugin-export-xlsx'
 import 'vxe-table/lib/style.css'
-import 'vxe-pc-ui/es/style.css'
 
 import { createApp } from 'vue'
 

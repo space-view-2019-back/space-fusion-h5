@@ -133,10 +133,12 @@
 </template>
 
 <script setup lang="ts">
+import { useAppStore } from '@common/store'
 import { useElementSize } from '@vueuse/core'
+import { debounce } from 'lodash-es'
 import { VxeTableInstance } from 'vxe-pc-ui/types/components/table'
 
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 
 import { useRoute } from 'vue-router'
 
@@ -146,6 +148,7 @@ import type { ProviderTcpVo } from '@/api/generated/sat-information'
 
 const route = useRoute()
 
+const app = useAppStore()
 defineProps<{
   tableData: ProviderTcpVo[]
   loading: boolean
@@ -213,6 +216,13 @@ defineExpose({
     return xTable.value?.getCheckboxRecords()
   },
 })
+
+watch(
+  [() => app.containerSize.width],
+  debounce(() => {
+    xTable.value?.recalculate(true)
+  }, 100)
+)
 </script>
 
 <style scoped lang="scss"></style>

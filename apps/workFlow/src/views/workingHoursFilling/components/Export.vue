@@ -36,14 +36,16 @@
           label="用户"
           pickerLabelTextClass="w-[70px] !bg-(--text-white) !text-(--text-secondary)"
         >
-          <UserSelectSearch
-            v-model="query.userList"
-            :options="props.deptList"
-            user-dialog-title="用户"
-            :Base="workingHoursStore"
-            :left-border-radius="false"
-            class="mr-[32px]"
-          />
+          <div class="max-[180px] overflow-hidden">
+            <UserSelectSearch
+              v-model="query.userList"
+              :options="props.deptList"
+              user-dialog-title="用户"
+              :Base="workingHoursStore"
+              :left-border-radius="false"
+              class="mr-[32px]"
+            />
+          </div>
         </FormLabel>
 
         <div class="search-time">
@@ -69,18 +71,22 @@
       </div>
     </div>
 
-    <div class="table-content" v-if="query.type != '4'">
+    <div
+      class="table-content"
+      v-if="query.type != '4'"
+      :class="{ 'use-vxe-loading': tableLoading }"
+    >
       <vxe-toolbar ref="xToolbar" class="xToolbar" />
-      <vxe-grid
-        v-bind="gridOptions"
-        ref="TableRef"
-        :height="tableHeight"
-        :loading="tableLoading"
-      />
+      <vxe-grid v-bind="gridOptions" ref="TableRef" :height="tableHeight" />
     </div>
 
     <!-- 单人工时统计 -->
-    <div class="table-content" v-if="query.type == '4'" ref="singleDataRef">
+    <div
+      class="table-content"
+      v-if="query.type == '4'"
+      ref="singleDataRef"
+      :class="{ 'use-vxe-loading': tableLoading }"
+    >
       <el-tabs
         tab-position="left"
         style="height: 100%"
@@ -96,12 +102,7 @@
           :key="item?.username + index"
         />
         <vxe-toolbar ref="xToolbar" class="xToolbar" />
-        <vxe-grid
-          v-bind="gridOptions"
-          ref="TableRef"
-          :height="height"
-          :loading="tableLoading"
-        />
+        <vxe-grid v-bind="gridOptions" ref="TableRef" :height="height" />
       </el-tabs>
     </div>
 
@@ -753,8 +754,8 @@ const exportEvent = () => {
   TableRef.value.setAllTreeExpand(true)
   setTimeout(() => {
     let label = ''
-    const getModelName = (list, value) => {
-      list.forEach((i) => {
+    const getModelName = (list: any[], value: any) => {
+      list.forEach((i: any) => {
         if (i.value == value) {
           label = i.label
         }
@@ -927,8 +928,8 @@ const backWorkingHours = () => {
   height: calc(100% - 60px);
 
   /* 默认显示所有vxe-table的滚动条 */
-  * {
-    scrollbar-width: auto !important;
+  .vxe-table--body-wrapper {
+    scrollbar-width: thin !important;
 
     &::-webkit-scrollbar {
       display: block;

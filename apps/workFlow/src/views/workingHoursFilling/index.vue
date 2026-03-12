@@ -502,9 +502,13 @@ const getWorkTimeRecordTotal = async () => {
   const query: any = {
     date: `${currentYear.value}-${month}-01`,
   }
+
   if (!queryParams.value.user) {
     query['userId'] = User.userInfo!.userId
+  } else {
+    query['userId'] = queryParams.value.user
   }
+
   calendarValue.value = new Date(query.date)
   // 获取当月的工时统计
   dayDetailMapKey.value.push(query.date)
@@ -545,6 +549,7 @@ const prevTotal = (query: any) => {
           : `0${currentMonth.value - 1}`
       query.date = `${currentYear.value}-${month}-01`
     }
+
     dayDetailMapKey.value.push(query.date)
     const prevRes = await workTimeRecordTotal(query)
     prevRes.info.dayDetailList.forEach((item: any) => {

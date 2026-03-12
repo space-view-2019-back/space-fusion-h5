@@ -485,7 +485,9 @@ const initChart = async (param: any) => {
     // 计算Y轴范围
     if (dom) {
       const base = title.length < 15 ? 2 : 1.5
-      chartsMap.value[domId] = markRaw(echarts.init(dom))
+      chartsMap.value[domId] = markRaw(
+        echarts.init(dom, null, { locale: 'ZH' })
+      )
       const option = {
         backgroundColor: themeColors.value.fillDark,
         color: themeColors.value.chartColors,
@@ -538,7 +540,7 @@ const initChart = async (param: any) => {
             return obj
           },
           axisPointer: {
-            type: 'line',
+            type: 'cross',
             lineStyle: {
               color: themeColors.value.axisPointerColor,
             },
@@ -732,7 +734,6 @@ const autoUpdate = () => {
  *  更新图表数据
  */
 const appendDataToChart = (domId: string) => {
-
   if (!chartsMap.value[domId]) return
 
   chartsMap.value[domId].setOption({

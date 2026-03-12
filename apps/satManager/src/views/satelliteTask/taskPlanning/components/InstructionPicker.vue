@@ -573,26 +573,10 @@ defineExpose({
   }
 
   .el-tabs__nav {
-    height: 100%;
-    overflow-y: auto;
-    overflow-x: hidden;
     padding: 0 8px;
 
     &::-webkit-scrollbar {
       width: 6px;
-    }
-
-    &::-webkit-scrollbar-thumb {
-      background: linear-gradient(
-        135deg,
-        var(--fill-darker) 0%,
-        var(--text-placeholder) 100%
-      );
-      border-radius: 3px;
-    }
-
-    &::-webkit-scrollbar-track {
-      background: transparent;
     }
   }
 }

@@ -467,8 +467,20 @@
         class="ml-auto max-w-1/2 gap-4"
         :disabled="type === 'update'"
       >
-        <Radio label="否" class="!mr-0" :value="false" border />
-        <Radio label="是" class="!mr-0" :value="true" border />
+        <Radio
+          label="否"
+          class="!mr-0"
+          :value="false"
+          border
+          :disabled="type === 'update'"
+        />
+        <Radio
+          label="是"
+          class="!mr-0"
+          :value="true"
+          border
+          :disabled="type === 'update'"
+        />
       </RadioGroup>
     </FormItem>
 
@@ -483,8 +495,20 @@
         class="ml-auto max-w-1/2 gap-4"
         :disabled="type === 'update'"
       >
-        <Radio label="否" class="!mr-0" :value="false" border />
-        <Radio label="是" class="!mr-0" :value="true" border />
+        <Radio
+          label="否"
+          class="!mr-0"
+          :value="false"
+          border
+          :disabled="type === 'update'"
+        />
+        <Radio
+          label="是"
+          class="!mr-0"
+          :value="true"
+          border
+          :disabled="type === 'update'"
+        />
       </RadioGroup>
     </FormItem>
 
@@ -494,8 +518,20 @@
         class="ml-auto max-w-1/2 gap-4"
         :disabled="type === 'update'"
       >
-        <Radio label="否" class="!mr-0" :value="false" border />
-        <Radio label="是" class="!mr-0" :value="true" border />
+        <Radio
+          label="否"
+          class="!mr-0"
+          :value="false"
+          border
+          :disabled="type === 'update'"
+        />
+        <Radio
+          label="是"
+          class="!mr-0"
+          :value="true"
+          border
+          :disabled="type === 'update'"
+        />
       </RadioGroup>
     </FormItem>
 
@@ -517,18 +553,21 @@
           class="!mr-0"
           :value="DoubleStreamType.ReceiveDoubleStream"
           border
+          :disabled="type === 'update'"
         />
         <Radio
           label="发送双流"
           class="!mr-0"
           :value="DoubleStreamType.SendDoubleStream"
           border
+          :disabled="type === 'update'"
         />
         <Radio
           label="收发双流"
           class="!mr-0"
           :value="DoubleStreamType.ReceiveSendDoubleStream"
           border
+          :disabled="type === 'update'"
         />
       </RadioGroup>
     </FormItem>
@@ -580,18 +619,21 @@
           class="!mr-0"
           :value="UnionDebugType.NoRecord"
           border
+          :disabled="type === 'update'"
         />
         <Radio
           class="!mr-0"
           label="院信息中心对接联调"
           :value="UnionDebugType.AcademyInfoCenterDockingDebugging"
           border
+          :disabled="type === 'update'"
         />
         <Radio
           class="!mr-0"
           label="深研院对接联调"
           :value="UnionDebugType.ShenzhenAcademyDockingDebugging"
           border
+          :disabled="type === 'update'"
         />
       </RadioGroup>
     </FormItem>
@@ -648,11 +690,23 @@
 
       <RadioGroup
         v-model="form.whetherSuperiorLeadersVisit"
-        class="justify-left ml-auto flex max-w-1/2 gap-4"
+        class="justify-left ml-auto flex h-full items-center gap-4"
         :disabled="type === 'update'"
       >
-        <Radio label="否" class="!mr-0" :value="false" border />
-        <Radio label="是" class="!mr-0" :value="true" border />
+        <Radio
+          label="否"
+          class="!mr-0"
+          :value="false"
+          border
+          :disabled="type === 'update'"
+        />
+        <Radio
+          label="是"
+          class="!mr-0"
+          :value="true"
+          border
+          :disabled="type === 'update'"
+        />
       </RadioGroup>
     </FormItem>
 

@@ -60,7 +60,7 @@
         @mouseleave="onMouseLeave"
       >
         <TimeLine>
-          <TimerLineItem
+          <el-timeline-item
             v-for="item in insTimeline.data"
             :key="item.id"
             placement="top"
@@ -345,7 +345,7 @@
                 </Steps>
               </div>
             </div>
-          </TimerLineItem>
+          </el-timeline-item>
         </TimeLine>
       </div>
     </div>
@@ -381,7 +381,7 @@ import { useRoute } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { ElIcon, ElTag } from 'element-plus'
 
-import { Button, Step, Steps, Tag, TimeLine, TimerLineItem } from '@monorepo/ui'
+import { Button, Step, Steps, TimeLine } from '@monorepo/ui'
 import { WebSocket } from '@monorepo/ui'
 
 import { useInstructionSendStore } from '@/store/modules/InstructionSend'

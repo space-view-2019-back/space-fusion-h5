@@ -21,8 +21,8 @@
     <div class="approval-title font-bold">审批流程</div>
 
     <div class="timeline-container">
-      <TimeLine class="timeline-padding">
-        <TimerLineItem
+      <el-timeline class="timeline-padding">
+        <el-timeline-item
           v-for="(item, index) in _templateList"
           :key="index"
           :activity="item"
@@ -267,15 +267,9 @@
               </div>
             </div>
           </div>
-        </TimerLineItem>
-      </TimeLine>
+        </el-timeline-item>
+      </el-timeline>
     </div>
-
-    <!-- <div class="mb-[10px]">
-        <Checkbox v-model="notice" @change="handleChangeNotice">
-          通过聊天发送给当前审批人: XXX
-        </Checkbox>
-      </div> -->
 
     <div class="button-container" v-if="showBtn">
       <Button type="default" size="small" @click="handleCancel">取消</Button>
@@ -285,14 +279,12 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, ref, watch } from 'vue'
+import { computed, ref } from 'vue'
 
 import Button from '../Button/index.vue'
 import FormItem from '../Form/FormItem.vue'
 import Form from '../Form/index.vue'
 import Input from '../Input/index.vue'
-import TimeLine from '../TimeLine/index.vue'
-import TimerLineItem from '../TimeLine/TimerLineItem.vue'
 import Avatar from './Avatar.vue'
 import { NodeInfo, ProcessNodeColorMap, ProcessStatus } from './types'
 

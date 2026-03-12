@@ -9,7 +9,7 @@
       auto-resize
       :row-config="{ isHover: true }"
       show-overflow
-      :scroll-y="{ enabled: true, gt: 20 }"
+      :scroll-y="{ enabled: true, gt: 0 }"
     >
       <vxe-column type="seq" width="50" title="序号" />
       <vxe-column field="satelliteName" title="卫星名称">
@@ -143,7 +143,6 @@ const searchParams = ref<any>({})
 // Methods
 const getList = async () => {
   loading.value = true
-  tableData.value = [] // Clear previous data
   const query = {
     satelliteId: searchParams.value.satelliteId,
     startTime: searchParams.value.startTime,

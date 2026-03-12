@@ -2,7 +2,7 @@
   <div class="mt-[8px] table h-full overflow-hidden px-[12px]">
     <div class="header flex items-center">
       <div class="title flex flex-1 items-center text-[16px] select-none">
-        <div class="text-[12px]" v-if="isShowFrequencyChannel">
+        <!-- <div class="text-[12px]" v-if="isShowFrequencyChannel">
           <FormLabel label="频段选择">
             <Select
               v-model="frequencyChannel"
@@ -19,7 +19,7 @@
               />
             </Select>
           </FormLabel>
-        </div>
+        </div> -->
 
         <div
           class="ml-[12px] flex items-center text-sm"
@@ -373,7 +373,7 @@ watch(
                 }
                 let target = Number(scrollIndex - 1) * 48
                 Table.value.scrollTo(0, target).then(() => {
-                  const _scroll = Table.value.getScroll()
+                  const _scroll = Table.value?.getScroll()
                   if (_scroll.scrollTop != target) {
                     return setTimeout(() => {
                       deepScroll()

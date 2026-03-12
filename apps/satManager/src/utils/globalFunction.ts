@@ -82,24 +82,13 @@ export const useProgressPercentage = (): any => {
 
   // 计算进度百分比
   const getProgressPercentage = (row: any, systemTime: string): number => {
-    let plan = row
+    console.log(systemTime, 'systemTime')
 
+    let plan = row
     if (row.mergeDetail) {
       plan = JSON.parse(row.mergeDetail)
       if (Array.isArray(plan)) {
         plan = plan[0]
-      }
-    }
-
-    let currentTime = new Date().toISOString()
-    if (systemTime) {
-      if (isTimestamp(systemTime)) {
-        currentTime = dayjs(Number(systemTime) * 1000)
-          .format('YYYY-MM-DD HH:mm:ss')
-      } else {
-        currentTime = dayjs(systemTime)
-          .add(8, 'hour')
-          .format('YYYY-MM-DD HH:mm:ss')
       }
     }
 
@@ -116,6 +105,19 @@ export const useProgressPercentage = (): any => {
 
     if (actualEndTime) {
       return 100
+    }
+
+    let currentTime = new Date().toISOString()
+    if (systemTime) {
+      if (isTimestamp(systemTime)) {
+        currentTime = dayjs(Number(systemTime) * 1000).format(
+          'YYYY-MM-DD HH:mm:ss'
+        )
+      } else {
+        currentTime = dayjs(systemTime)
+          .add(8, 'hour')
+          .format('YYYY-MM-DD HH:mm:ss')
+      }
     }
 
     if (

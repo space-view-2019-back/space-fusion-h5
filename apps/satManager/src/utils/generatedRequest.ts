@@ -110,6 +110,10 @@ const centerUrl = import.meta.env.PROD
 
 axiosInstance.interceptors.response.use(
   (response) => {
+    if (response.request?.responseType === 'blob') {
+      return response
+    }
+
     // 处理错误码，但仍然返回完整的 response
     const { code, msg } = response.data
     if (code === 404) {

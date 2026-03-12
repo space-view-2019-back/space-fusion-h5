@@ -265,8 +265,6 @@ const setDataHeight = () => {
 
 const chartData = ref<queryTelemetryFrameQualityData>()
 const initChart = () => {
-  console.log('111111111111');
-  
   if (MAX_RETRIES > 30) {
     return
   }
@@ -348,15 +346,15 @@ const initChart = () => {
     backgroundColor: themeColors.value.backgroundColor,
     grid: {
       top: '30%',
-      left: '0%',
-      right: '1%',
+      left: '3%',
+      right: '2%',
       bottom: '20%',
       containLabel: true,
     },
     xAxis: [
       {
         type: 'category',
-        boundaryGap: false,
+        boundaryGap: true,
         data: chartData.value.timeList,
         axisTick: {
           show: false,
@@ -670,6 +668,14 @@ const getLastTelemetryPlan = async () => {
         ) {
           resizeChart()
         }
+
+        // 如果未过境则每分钟请求一次
+        if (!res.info.actualEndTime) {
+          setTimeout(() => {
+            getLastTelemetryPlan()
+          }, 1000 * 60)
+        }
+
         if (!res.info) {
           // @ts-ignore
           RTTStore.setLastTelemetryPlan({})

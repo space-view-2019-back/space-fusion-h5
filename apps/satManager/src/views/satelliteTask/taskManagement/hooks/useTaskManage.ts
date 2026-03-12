@@ -50,15 +50,15 @@ export function useTaskManage() {
   const pageParamMap: Record<number, { current: number; size: number }> = {
     1: {
       current: 1,
-      size: 10,
+      size: 50,
     },
     2: {
       current: 1,
-      size: 10,
+      size: 50,
     },
     3: {
       current: 1,
-      size: 10,
+      size: 50,
     },
   }
 
@@ -67,8 +67,8 @@ export function useTaskManage() {
     satelliteId: '',
     taskType: 1 as number, // 1=测控任务, 2=数传任务, 3=成像任务
     timeRange: [
-      dayjs().subtract(30, 'day').format('YYYY-MM-DD HH:mm:ss'),
-      dayjs().subtract(-1, 'day').format('YYYY-MM-DD HH:mm:ss'),
+      dayjs().subtract(7, 'day').format('YYYY-MM-DD HH:mm:ss'),
+      dayjs().subtract(-7, 'day').format('YYYY-MM-DD HH:mm:ss'),
     ] as string[],
     page: {
       current: pageParamMap[1].current,
