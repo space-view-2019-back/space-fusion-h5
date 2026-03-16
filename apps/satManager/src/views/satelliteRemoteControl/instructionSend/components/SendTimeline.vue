@@ -108,17 +108,15 @@
                   <span class="instruction-item__timestamp-text">
                     {{ formatTime(item.updateTime) }}
                   </span>
-                  <!-- 
-                  
-                         v-if="
-                      queueStatus == enums.queueStatus.STOPPED.value &&
-                      isRemovable(item.sendStatus) &&
-                      item.instructionSendType != 4
-                    "-->
                   <Button
                     size="small"
                     class="px-[5px]!"
                     @click.stop="onRemoveIns(item.id)"
+                    v-if="
+                      queueStatus == enums.queueStatus.STOPPED.value &&
+                      isRemovable(item.sendStatus) &&
+                      item.instructionSendType != 4
+                    "
                     v-auth="['移除指令', route, appStore.satellite?.id]"
                   >
                     <el-icon class="instruction-item__delete-btn" size="small">

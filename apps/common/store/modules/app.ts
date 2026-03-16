@@ -219,7 +219,7 @@ export const useAppStore = defineStore('app', () => {
     const processBatch = (res: any) => {
       const batchProcess = () => {
         res.info.forEach((i: any) => {
-          i.c.forEach((obj: any) => {
+          i.c?.forEach((obj: any) => {
             obj.optionsStr = obj.k
             obj.k = i.v // 异步给每个对象添加自定义属性
             obj.p = i.l

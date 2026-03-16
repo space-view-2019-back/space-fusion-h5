@@ -35,6 +35,13 @@
 
       <Button @click="handleReset" size="small">重置</Button>
     </div>
+
+    <div class="batch-actions" v-if="selectedRowIds.length > 0">
+      <Button type="danger" plain @click="handleBatchDelete" size="small">
+        批量删除 ({{ selectedRowIds.length }})
+      </Button>
+    </div>
+
     <Button plain @click="createDevice" size="small">
       新增设备
     </Button>
@@ -42,10 +49,12 @@
 </template>
 
 <script setup lang="ts">
-import { Plus } from '@element-plus/icons-vue'
+import { batchDeleteDeviceApi } from '@quality/api/wave/satelliteDevice'
 import eventbus from '@quality/utils/eventbus'
 
-import { reactive, watch } from 'vue'
+import { onBeforeUnmount, reactive, ref, watch } from 'vue'
+
+import { ElMessage, ElMessageBox } from 'element-plus'
 
 import { Button, FormLabel, Input } from '@monorepo/ui'
 
@@ -77,6 +86,41 @@ const handleReset = () => {
   searchForm.deviceName = ''
   handleSearch()
 }
+
+const selectedRowIds = ref<string[]>([])
+eventbus.$on('updateSelectedRowIds', (ids: string[]) => {
+  selectedRowIds.value = ids
+})
+
+const handleBatchDelete = async () => {
+  if (selectedRowIds.value.length === 0) {
+    ElMessage.warning('请选择要删除的设备')
+    return
+  }
+  try {
+    await ElMessageBox.confirm(
+      `确认删除选中的 ${selectedRowIds.value.length} 个设备吗？`,
+      '提示',
+      {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning',
+      }
+    )
+    const { status } = await batchDeleteDeviceApi(selectedRowIds.value)
+    if (status) {
+      ElMessage.success('批量删除成功')
+      selectedRowIds.value = []
+      eventbus.$emit('deleteDeviceSuccess', selectedRowIds.value)
+    }
+  } catch {
+    // 用户取消
+  }
+}
+
+onBeforeUnmount(() => {
+  eventbus.$off('updateSelectedRowIds')
+})
 </script>
 
 <style lang="scss" scoped>

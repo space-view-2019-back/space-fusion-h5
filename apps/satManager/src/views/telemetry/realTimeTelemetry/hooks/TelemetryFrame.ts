@@ -220,6 +220,13 @@ export const useTelemetryFrameWebsocket = () => {
         return
       }
 
+      // 如果未过境则每分钟请求一次
+      if (!res.info.actualEndTime) {
+        setTimeout(() => {
+          getLastTelemetryPlan()
+        }, 1000 * 60)
+      }
+
       RTTStore.setLastTelemetryPlan({
         ...res.info,
         satelliteId: app.satellite?.id,

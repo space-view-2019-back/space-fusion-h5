@@ -61,6 +61,13 @@ export const useTelemetryPlan = () => {
           (item) => item.id == data.info?.id
         )
 
+        // 未过境则每分钟请求一次
+        if (!data.info.actualEndTime) {
+          setTimeout(() => {
+            getCurrentPlan()
+          }, 1000 * 60)
+        }
+
         instructionSendStore.setCurrentPlan(currentPlan)
         if (data.info.scheduledEndTime) {
           clearTimeout(timer)

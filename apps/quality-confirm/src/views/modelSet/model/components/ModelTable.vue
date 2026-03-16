@@ -19,7 +19,7 @@
       <vxe-column type="seq" width="120" fixed="left" title="序号" tree-node />
 
       <!-- 名称列（树形节点） -->
-      <vxe-column field="name" title="名称" min-width="250" align="left">
+      <vxe-column field="name" title="型号名称" min-width="250" align="left">
         <template #default="{ row }">
           <span>
             <template v-if="row.type === 'model'">
@@ -35,7 +35,7 @@
         </template>
       </vxe-column>
 
-      <vxe-column field="modelCode" title="型号编码" min-width="150">
+      <vxe-column field="modelCode" title="型号代号" min-width="150">
         <template #default="{ row }">
           {{ row.type === 'model' ? row.modelCode : '-' }}
         </template>
@@ -102,11 +102,6 @@
   </div>
 
   <div class="pagination-container">
-    <div class="batch-actions" v-if="selectedRowIds.length > 0">
-      <Button type="danger" plain @click="handleBatchDelete" size="small">
-        批量删除 ({{ selectedRowIds.length }})
-      </Button>
-    </div>
     <Pagination
       v-model:current="current"
       v-model:page-size="pageSize"
@@ -129,7 +124,7 @@ import { useModelStore } from '@quality/store/modules/model'
 import eventbus from '@quality/utils/eventbus'
 import { VxeTableInstance, VxeTablePropTypes } from 'vxe-table'
 
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 
 import { ElMessage, ElMessageBox } from 'element-plus'
 
@@ -138,7 +133,6 @@ import { Button, Pagination, Tag } from '@monorepo/ui'
 const ModelStore = useModelStore()
 
 const xTable = ref<VxeTableInstance>()
-const tableContainer = ref<HTMLElement>()
 
 const current = ref(1)
 const pageSize = ref(20)
@@ -155,12 +149,17 @@ onMounted(async () => {
     current.value = 1
     updateTable()
   })
+  eventbus.$on('deleteModelSuccess', async () => {
+    xTable.value?.clearCheckboxRow()
+    await updateTable()
+  })
   await updateTable()
 })
 
 onUnmounted(() => {
   eventbus.$off('queryModelTable')
   eventbus.$off('searchModel')
+  eventbus.$off('deleteModelSuccess')
 })
 
 const tableProps = computed<any>(() => ({
@@ -277,38 +276,14 @@ const handleCheckboxChange = ({ records }: any) => {
     .filter((r: any) => r.type === 'model')
     .map((row: any) => row.id)
 }
+watch([() => selectedRowIds.value], () => {
+  eventbus.$emit('updateSelectedRowIds', selectedRowIds.value)
+})
 
 const handleCheckboxAll = ({ records }: any) => {
   selectedRowIds.value = records
     .filter((r: any) => r.type === 'model')
     .map((row: any) => row.id)
-}
-
-const handleBatchDelete = async () => {
-  if (selectedRowIds.value.length === 0) {
-    ElMessage.warning('请选择要删除的型号')
-    return
-  }
-  try {
-    await ElMessageBox.confirm(
-      `确认删除选中的 ${selectedRowIds.value.length} 个型号吗？`,
-      '提示',
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning',
-      }
-    )
-    const { status } = await batchDeleteModelApi(selectedRowIds.value)
-    if (status) {
-      ElMessage.success('批量删除成功')
-      selectedRowIds.value = []
-      xTable.value?.clearCheckboxRow()
-      await updateTable()
-    }
-  } catch {
-    // 用户取消
-  }
 }
 
 /**

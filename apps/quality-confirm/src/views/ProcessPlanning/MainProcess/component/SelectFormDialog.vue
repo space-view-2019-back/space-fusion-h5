@@ -13,7 +13,7 @@
         <div class="mb-[12px]">
           <Input
             v-model="search"
-            placeholder="输入表单名称"
+            placeholder="输入组名|表单名称"
             :prefix-icon="Search"
           />
         </div>
@@ -25,9 +25,17 @@
           :height="height - 36"
           :scroll-y="{ enabled: true, gt: 10 }"
           :row-config="{ isHover: true }"
+          show-overflow
         >
-          <vxe-column type="checkbox" width="60" />
-          <vxe-column type="seq" width="70" />
+          <vxe-column type="checkbox" width="40" />
+          <vxe-column type="seq" width="50" align="center" />
+
+          <vxe-column
+            field="groupName"
+            title="组名"
+            width="150"
+            align="center"
+          />
           <vxe-column field="formName" title="表单名称" />
           <vxe-column field="formDescription" title="表单描述" />
           <vxe-column field="action" title="操作" width="100">
@@ -74,7 +82,7 @@ import eventbus from '@quality/utils/eventbus'
 import { useElementSize } from '@vueuse/core'
 import PinyinMatch from 'pinyin-match'
 
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, reactive, ref, watch } from 'vue'
 
 import { ElMessage } from 'element-plus'
 
@@ -103,7 +111,10 @@ const tableDataList = computed(() => {
     if (!search.value) {
       return item
     }
-    return PinyinMatch.match(item.formName, search.value)
+    return (
+      PinyinMatch.match(item.formName, search.value) ||
+      PinyinMatch.match(item.groupName, search.value)
+    )
   })
 })
 

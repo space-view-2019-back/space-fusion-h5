@@ -1,5 +1,6 @@
 <template>
   <el-upload
+    ref="uploadRef"
     class="upload-list-container"
     :class="{ 'mobile-upload': isMobile }"
     drag
@@ -16,6 +17,12 @@
         <div class="el-upload__tip">
           {{ props.tip }}
         </div>
+        <div v-if="props.allowFolder" class="folder-upload-btn mt-10">
+          <el-button type="primary" link @click.stop="triggerFolderSelect">
+            <el-icon><FolderOpened /></el-icon>
+            选择文件夹
+          </el-button>
+        </div>
       </div>
     </div>
     <div v-else class="mobile-upload-text">
@@ -25,8 +32,14 @@
     <template #tip>
       <div
         v-if="props.showList && uploadList.length"
-        class="upload-list mt-[10px] max-h-[200px] min-h-[30px] overflow-y-auto"
+        class="upload-list"
+        :style="{
+          maxHeight: maxHeight + 'px',
+        }"
       >
+        <div class="upload-count mb-10 text-(--text-regular)">
+          待上传文件：{{ uploadList.length }} 个
+        </div>
         <div v-for="item in uploadList" :key="item.uid" class="mb-10">
           <el-alert
             :title="item.name"
@@ -39,15 +52,26 @@
       </div>
     </template>
   </el-upload>
+  <!-- 隐藏的文件夹选择输入框 -->
+  <input
+    v-if="props.allowFolder"
+    ref="folderInputRef"
+    type="file"
+    webkitdirectory
+    directory
+    multiple
+    style="display: none"
+    @change="handleFolderSelect"
+  />
 </template>
 
 <script setup lang="ts">
-import { UploadFilled } from '@element-plus/icons-vue'
+import { FolderOpened, UploadFilled } from '@element-plus/icons-vue'
 
-import { ref, watch } from 'vue'
+import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 
 import { ElMessage, ElUpload } from 'element-plus'
-import type { UploadUserFile } from 'element-plus'
+import type { UploadInstance, UploadUserFile } from 'element-plus'
 
 const props = withDefaults(
   defineProps<{
@@ -61,6 +85,8 @@ const props = withDefaults(
     isMobile?: boolean
     limit?: number
     modelValue?: string[]
+    allowFolder?: boolean // 是否允许文件夹上传
+    maxHeight?: number
   }>(),
   {
     tip: 'jpg/png files with a size less than 500MB',
@@ -71,6 +97,8 @@ const props = withDefaults(
     single: false,
     isMobile: false,
     systemId: '',
+    allowFolder: false,
+    maxHeight: 200,
   }
 )
 
@@ -176,6 +204,150 @@ const handleClose = (item: UploadUserFile) => {
     emit('update:modelValue', urlList)
   }
 }
+
+// 文件夹上传相关
+const uploadRef = ref<UploadInstance>()
+const folderInputRef = ref<HTMLInputElement>()
+
+// 触发文件夹选择
+const triggerFolderSelect = () => {
+  folderInputRef.value?.click()
+}
+
+// 处理文件夹选择
+const handleFolderSelect = async (event: Event) => {
+  const input = event.target as HTMLInputElement
+  if (!input.files || input.files.length === 0) return
+
+  const files = Array.from(input.files)
+  addFilesToList(files)
+
+  // 重置 input 以允许重复选择同一文件夹
+  input.value = ''
+}
+
+// 递归遍历文件夹获取所有文件
+const traverseFileTree = (
+  item: FileSystemEntry,
+  path = ''
+): Promise<UploadUserFile[]> => {
+  return new Promise((resolve) => {
+    if (item.isFile) {
+      ;(item as FileSystemFileEntry).file((file) => {
+        const uploadFile: UploadUserFile = {
+          name: file.name,
+          size: file.size,
+          raw: file,
+          uid: Date.now() + Math.random(),
+          status: 'ready',
+        }
+        resolve([uploadFile])
+      })
+    } else if (item.isDirectory) {
+      const dirReader = (item as FileSystemDirectoryEntry).createReader()
+      dirReader.readEntries(async (entries) => {
+        const files = await Promise.all(
+          entries.map((entry) =>
+            traverseFileTree(entry, path + item.name + '/')
+          )
+        )
+        resolve(files.flat())
+      })
+    } else {
+      resolve([])
+    }
+  })
+}
+
+// 添加文件到列表
+const addFilesToList = (files: File[]) => {
+  if (props.limit && uploadList.value.length + files.length > props.limit) {
+    ElMessage.warning(`最多上传${props.limit}个文件`)
+    return
+  }
+
+  files.forEach((file) => {
+    // 校验文件大小
+    if (file.size && file.size > 500 * 1024 * 1024) {
+      ElMessage.warning(`文件 ${file.name} 大小超过500MB，已跳过`)
+      return
+    }
+
+    const uploadFile: UploadUserFile = {
+      name: file.name,
+      size: file.size,
+      raw: file,
+      uid: Date.now() + Math.random(),
+      status: 'ready',
+    }
+
+    if (props.single) {
+      uploadList.value = [uploadFile]
+    } else {
+      uploadList.value.push(uploadFile)
+    }
+  })
+
+  emit('update:fileList', uploadList.value)
+}
+
+// 处理拖拽事件（支持文件夹）
+const handleDrop = async (e: DragEvent) => {
+  if (props.disabled || !props.allowFolder) return
+
+  const items = e.dataTransfer?.items
+  if (!items) return
+
+  const allFiles: File[] = []
+
+  for (let i = 0; i < items.length; i++) {
+    const item = items[i]
+    if (item.kind === 'file') {
+      const entry = item.webkitGetAsEntry?.()
+      if (entry) {
+        const files = await traverseFileTree(entry)
+        files.forEach((f) => {
+          if (f.raw) allFiles.push(f.raw)
+        })
+      } else {
+        // 降级处理：直接获取文件（跳过目录）
+        const file = item.getAsFile()
+        // 检查是否为真实文件（目录的 size 通常为 0 且 type 为空）
+        if (file && file.size > 0) {
+          allFiles.push(file)
+        }
+      }
+    }
+  }
+
+  if (allFiles.length > 0) {
+    addFilesToList(allFiles)
+  }
+}
+
+// 监听拖拽事件
+let dropHandler: ((e: DragEvent) => void) | null = null
+
+onMounted(() => {
+  if (props.allowFolder) {
+    nextTick(() => {
+      const dragger = uploadRef.value?.$el?.querySelector('.el-upload-dragger')
+      if (dragger) {
+        dropHandler = handleDrop as (e: DragEvent) => void
+        dragger.addEventListener('drop', dropHandler as EventListener)
+      }
+    })
+  }
+})
+
+onUnmounted(() => {
+  if (dropHandler) {
+    const dragger = uploadRef.value?.$el?.querySelector('.el-upload-dragger')
+    if (dragger) {
+      dragger.removeEventListener('drop', dropHandler as EventListener)
+    }
+  }
+})
 </script>
 
 <style lang="scss" scoped>
@@ -238,7 +410,6 @@ const handleClose = (item: UploadUserFile) => {
   // 展示滚动条
   .upload-list {
     padding: 0 10px;
-    max-height: 200px;
     margin-top: 10px;
     overflow-y: auto;
 

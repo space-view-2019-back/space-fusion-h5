@@ -138,11 +138,11 @@ const getChartData = async () => {
       const res = await queryHistoryTelemetryApi({
         satelliteId: app.satellite?.id || '',
         paramIds: ids,
-        paramTypes: [1, 2],
+        paramTypes: query.value.paramTypes,
         timeType: 2,
         searchTimeRange: [formatByDefault(start), formatByDefault(end)],
       })
-      
+
       // 将数据存储到 store 的 chartDataMap 中（会先清空原有数据）
       PQStore.setChartDataMap(res.info || {})
 
