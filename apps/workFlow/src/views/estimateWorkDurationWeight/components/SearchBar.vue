@@ -33,7 +33,13 @@
     </div>
 
     <div class="ml-auto flex shrink-0 items-center gap-2">
-      <Button type="primary" :icon="Plus" size="small" @click="handleCreate">
+      <Button
+        type="primary"
+        :icon="Plus"
+        size="small"
+        @click="handleCreate"
+        v-auth="['新增或编辑', route]"
+      >
         新增
       </Button>
 
@@ -42,6 +48,7 @@
         type="danger"
         :disabled="!hasSelected"
         @click="handleBatchDelete"
+        v-auth="['删除', route]"
       >
         批量删除
       </Button>
@@ -54,6 +61,8 @@ import { Plus } from '@element-plus/icons-vue'
 
 import { onMounted, reactive, ref, watch } from 'vue'
 
+import { useRoute } from 'vue-router'
+
 import { Button, Cascader, SelectV2 } from '@monorepo/ui'
 
 import { WORK_TYPE_OPTIONS } from '@/api/estimateWorkDurationWeight/types'
@@ -63,6 +72,7 @@ import eventbus from '@/utils/eventbus'
 
 const styleOptions = ref<OptionType[]>([])
 const techGroupOptions = ref<{ label: string; value: number }[]>([])
+const route = useRoute()
 
 const queryParams = reactive({
   styleId: undefined as number | undefined,

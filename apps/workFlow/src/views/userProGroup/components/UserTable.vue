@@ -39,12 +39,19 @@
       </vxe-column>
       <vxe-column title="操作" width="160" fixed="right">
         <template #default="{ row }">
-          <Button link type="primary" @click.stop="handleEdit(row)">
+          <Button
+            link
+            type="primary"
+            @click.stop="handleEdit(row)"
+            v-auth="['新增或编辑', route]"
+          >
             编辑
           </Button>
           <Popconfirm title="确认删除该记录？" @confirm="handleDelete(row)">
             <template #reference>
-              <Button link type="danger" @click.stop>删除</Button>
+              <Button link type="danger" v-auth="['删除', route]" @click.stop>
+                删除
+              </Button>
             </template>
           </Popconfirm>
         </template>
@@ -71,6 +78,8 @@ import { useElementSize } from '@vueuse/core'
 import { debounce } from 'lodash-es'
 
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+
+import { useRoute } from 'vue-router'
 
 import { ElMessage, ElMessageBox } from 'element-plus'
 
@@ -101,6 +110,7 @@ const tableData = ref<UserTechGroupVo[]>([])
 const total = ref(0)
 const loading = ref(false)
 const selectedRows = ref<UserTechGroupVo[]>([])
+const route = useRoute()
 
 const queryParams = ref({
   current: 1,

@@ -24,7 +24,13 @@
     </div>
 
     <div class="ml-auto flex shrink-0 items-center gap-2">
-      <Button type="primary" :icon="Plus" size="small" @click="handleCreate">
+      <Button
+        type="primary"
+        :icon="Plus"
+        size="small"
+        @click="handleCreate"
+        v-auth="['新增或编辑', route]"
+      >
         新增
       </Button>
 
@@ -33,6 +39,7 @@
         :show-file-list="false"
         accept=".xlsx,.xls"
         :before-upload="handleImport"
+        v-auth="['新增或编辑', route]"
       >
         <Button size="small" :loading="importLoading" :icon="Upload">
           导入Excel
@@ -44,6 +51,7 @@
         type="warning"
         :disabled="!hasSelected"
         @click="handleBatchUpdate"
+        v-auth="['新增或编辑', route]"
       >
         批量修改专业组
       </Button>
@@ -53,6 +61,7 @@
         type="danger"
         :disabled="!hasSelected"
         @click="handleBatchDelete"
+        v-auth="['删除', route]"
       >
         批量删除
       </Button>
@@ -65,6 +74,8 @@ import { Plus, Upload } from '@element-plus/icons-vue'
 
 import { onMounted, reactive, ref, watch } from 'vue'
 
+import { useRoute } from 'vue-router'
+
 import { ElMessage } from 'element-plus'
 
 import { Button, Cascader, SelectV2 } from '@monorepo/ui'
@@ -75,6 +86,7 @@ import { useUserStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 
 const userStore = useUserStore()
+const route = useRoute()
 
 const uploadRef = ref()
 const importLoading = ref(false)

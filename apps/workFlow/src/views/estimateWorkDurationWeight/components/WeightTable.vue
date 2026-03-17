@@ -48,12 +48,19 @@
       </vxe-column>
       <vxe-column title="操作" width="160" fixed="right">
         <template #default="{ row }">
-          <Button link type="primary" @click.stop="handleEdit(row)">
+          <Button
+            link
+            type="primary"
+            @click.stop="handleEdit(row)"
+            v-auth="['新增或编辑', route]"
+          >
             编辑
           </Button>
           <Popconfirm title="确认删除该配置？" @confirm="handleDelete(row)">
             <template #reference>
-              <Button link type="danger" @click.stop>删除</Button>
+              <Button link type="danger" v-auth="['删除', route]" @click.stop>
+                删除
+              </Button>
             </template>
           </Popconfirm>
         </template>
@@ -80,6 +87,8 @@ import { debounce } from 'lodash-es'
 
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
+import { useRoute } from 'vue-router'
+
 import { ElMessage, ElMessageBox } from 'element-plus'
 
 import { Button, Popconfirm } from '@monorepo/ui'
@@ -100,6 +109,8 @@ import { useUserStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 
 import SaveDialog from './SaveDialog.vue'
+
+const route = useRoute()
 
 const userStore = useUserStore()
 const tableContainer = ref<HTMLElement>()

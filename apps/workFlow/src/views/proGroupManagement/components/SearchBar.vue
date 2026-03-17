@@ -12,7 +12,13 @@
     </div>
 
     <div class="ml-auto flex shrink-0 items-center gap-2">
-      <Button type="primary" :icon="Plus" size="small" @click="handleCreate">
+      <Button
+        type="primary"
+        :icon="Plus"
+        size="small"
+        @click="handleCreate"
+        v-auth="['新增或编辑', route]"
+      >
         新增
       </Button>
 
@@ -21,6 +27,7 @@
         type="danger"
         :disabled="!hasSelected"
         @click="handleBatchDelete"
+        v-auth="['删除', route]"
       >
         批量删除
       </Button>
@@ -33,9 +40,13 @@ import { Plus } from '@element-plus/icons-vue'
 
 import { reactive, ref, watch } from 'vue'
 
+import { useRoute } from 'vue-router'
+
 import { Button, Input } from '@monorepo/ui'
 
 import eventbus from '@/utils/eventbus'
+
+const route = useRoute()
 
 const queryParams = reactive({
   techGroup: '',
