@@ -489,6 +489,14 @@ const setWBSTable = (data: WbsReportTotalRES[]) => {
   const title = info[0]
   gridOptions.data = []
   gridOptions.border = 'none'
+  gridOptions.cellClassName = ({ row, column }: any) => {
+    if (
+      column.field === 'workTimeDeviationPercent' &&
+      row.workTimeDeviationWarning
+    ) {
+      return 'cell-warning-purple'
+    }
+  }
   gridOptions.columns = [
     {
       width: '150',
@@ -507,8 +515,28 @@ const setWBSTable = (data: WbsReportTotalRES[]) => {
       minWidth: 150,
     },
     {
+      title: '类型',
+      field: 'workTypeName',
+      minWidth: 150,
+    },
+    {
+      title: '通用工时',
+      field: 'generalEstimateWorkDuration',
+      minWidth: 150,
+    },
+    {
+      title: '估计工时',
+      field: 'estimatedWorkDuration',
+      minWidth: 150,
+    },
+    {
       title: title.workTimeTotal,
       field: 'workTimeTotal',
+      minWidth: 150,
+    },
+    {
+      title: '工时偏差百分比',
+      field: 'workTimeDeviationPercent',
       minWidth: 150,
     },
     ...title.detailDataList.map((item, index) => ({
@@ -656,6 +684,7 @@ function transformWorkTime(
       ...item,
       workTime: item.workTime == 0 ? '--' : item.workTime,
       workTimeOffset: item.workTimeOffset == 0 ? '--' : item.workTimeOffset,
+      workDurationDeviationPercent: '12%',
     }
 
     if (transformed.children && transformed.children.length > 0) {
@@ -673,6 +702,14 @@ function transformWorkTime(
 // WBS 工期及进展统计表
 const setWBSDurationStatistics = (data: WorkTimeReportTotalRES[]) => {
   const res = transformWorkTime(data)
+  gridOptions.cellClassName = ({ row, column }: any) => {
+    if (
+      column.field === 'workDurationDeviationPercent' &&
+      row.workDurationDeviationWarning
+    ) {
+      return 'cell-warning-purple'
+    }
+  }
   gridOptions.columns = [
     {
       type: 'seq',
@@ -688,7 +725,12 @@ const setWBSDurationStatistics = (data: WorkTimeReportTotalRES[]) => {
     { field: 'lastEndTime', title: '最晚完成时间' },
     { field: 'startTime', title: '实际开始时间' },
     { field: 'endTime', title: '实际完成时间' },
+    { field: 'plannedWorkDuration', title: '计划工期' },
     { field: 'workTime', title: '实际工期' },
+    {
+      field: 'workDurationDeviationPercent',
+      title: '实际工期与计划工期偏差百分比',
+    },
     { field: 'workTimeOffset', title: '完成时间偏差' },
     { field: 'handeUserList', title: '参与人员名单' },
   ]
@@ -705,7 +747,77 @@ const gridOptions = reactive<any>({
   align: 'center',
   border: 'none',
   stripe: true,
-  exportConfig: {},
+  exportConfig: {
+    sheetMethod(params: any) {
+      const { worksheet, $table } = params
+      const columns = $table?.getColumns() || []
+
+      // 找到目标列的索引
+      const findColumnIndex = (field: string) => {
+        return columns.findIndex((col: any) => col.field === field)
+      }
+
+      const workDurationColIndex = findColumnIndex(
+        'workDurationDeviationPercent'
+      )
+      const workTimeColIndex = findColumnIndex('workTimeDeviationPercent')
+
+      // 如果没有目标列，直接返回
+      if (workDurationColIndex < 0 && workTimeColIndex < 0) return
+
+      // 扁平化表格数据（处理树形结构）
+      const flatData: any[] = []
+      const flattenData = (data: any[]) => {
+        data.forEach((item) => {
+          flatData.push(item)
+          if (item.children?.length) {
+            flattenData(item.children)
+          }
+        })
+      }
+      const tableData = $table?.getTableData().fullData || []
+      flattenData(tableData)
+
+      // 遍历 Excel 行（rowIndex 从 1 开始，第 1 行是表头）
+      const headerRowCount = 1 // 表头行数
+      worksheet.eachRow((excelRow: any, rowIndex: number) => {
+        // 跳过表头
+        if (rowIndex <= headerRowCount) return
+
+        // 计算数据索引
+        const dataIndex = rowIndex - headerRowCount - 1
+        const rowData = flatData[dataIndex]
+
+        if (!rowData) return
+
+        // 检查 workDurationDeviationPercent 列
+        if (workDurationColIndex >= 0 && rowData.workDurationDeviationWarning) {
+          const cell = excelRow.getCell(workDurationColIndex + 1)
+          cell.fill = {
+            type: 'pattern',
+            pattern: 'solid',
+            fgColor: { argb: 'FFE6C8F0' },
+          }
+          cell.font = {
+            color: { argb: 'FF7B1FA2' },
+          }
+        }
+
+        // 检查 workTimeDeviationPercent 列
+        if (workTimeColIndex >= 0 && rowData.workTimeDeviationWarning) {
+          const cell = excelRow.getCell(workTimeColIndex + 1)
+          cell.fill = {
+            type: 'pattern',
+            pattern: 'solid',
+            fgColor: { argb: 'FFE6C8F0' },
+          }
+          cell.font = {
+            color: { argb: 'FF7B1FA2' },
+          }
+        }
+      })
+    },
+  },
   scrollY: { enabled: true },
   scrollX: { enabled: true },
   rowConfig: {
@@ -967,6 +1079,11 @@ const backWorkingHours = () => {
   .el-tabs__header {
     margin-right: 0;
     border-top: 1px solid var(--form-border);
+  }
+
+  .cell-warning-purple {
+    background-color: #e6c8f0 !important;
+    color: #7b1fa2;
   }
 }
 
