@@ -1,38 +1,39 @@
 export interface UserTechGroupVo {
-  id: string
-  userId: string
+  id: number
+  userId: number
+  techGroupId: number
   techGroup: string
-  createUserId: string
+  createUserId: number
   createTime: string
-  updateUserId: string
+  updateUserId: number
   updateTime: string
   deleteFlag: boolean
 }
 
 export interface QueryUserTechGroupDTO {
-  userId?: string
-  techGroup?: string
+  userId?: number
+  techGroupId?: number
   current: number
   size: number
 }
 
 export interface SaveUserTechGroupDTO {
-  id?: string
-  userId: string
-  techGroup: string
+  id?: number
+  userId: number
+  techGroupId: number
 }
 
 export interface BatchUpdateTechGroupDTO {
-  ids: string[]
-  techGroup: string
+  ids: number[]
+  techGroupId: number
 }
 
 export interface BatchDeleteDTO {
-  ids: string[]
+  ids: number[]
 }
 
 export interface RemoveUserTechGroupDTO {
-  id: string
+  id: number
 }
 
 export interface UserTechGroupPageRES {

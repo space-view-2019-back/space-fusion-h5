@@ -11,6 +11,7 @@
       show-header-overflow
       :scroll-y="{ enabled: true, gt: 0 }"
       :row-config="{ height: 60, useKey: true }"
+      :virtual-y-config="{ enabled: true, gt: 0 }"
       :checkbox-config="{ trigger: 'row', highlight: true }"
       :loading="loading"
       @checkbox-change="onSelectionChange"
@@ -105,7 +106,7 @@ const queryParams = ref({
   current: 1,
   size: 10,
   userId: undefined as number | undefined,
-  techGroup: '',
+  techGroupId: undefined as number | undefined,
 })
 
 function getUserName(userId: number) {
@@ -123,8 +124,8 @@ const debounceGetList = debounce(async () => {
     const res = await getUserTechGroupListPageApi({
       current: queryParams.value.current,
       size: queryParams.value.size,
-      userId: queryParams.value.userId as string | undefined,
-      techGroup: queryParams.value.techGroup || undefined,
+      userId: queryParams.value.userId,
+      techGroupId: queryParams.value.techGroupId,
     })
     if (res.status) {
       tableData.value = res.info.records

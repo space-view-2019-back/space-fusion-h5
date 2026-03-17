@@ -23,11 +23,13 @@
           class="w-full"
         />
       </el-form-item>
-      <el-form-item label="专业组" prop="techGroup">
-        <Input
-          v-model="formData.techGroup"
-          placeholder="请输入专业组"
+      <el-form-item label="专业组" prop="techGroupId">
+        <SelectV2
+          v-model="formData.techGroupId"
+          :options="techGroupOptions"
+          filterable
           clearable
+          placeholder="请选择专业组"
           class="w-full"
         />
       </el-form-item>
@@ -43,12 +45,13 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 
 import { ElMessage } from 'element-plus'
 
-import { Cascader, Input, SelectV2 } from '@monorepo/ui'
+import { Cascader, SelectV2 } from '@monorepo/ui'
 
+import { getAllTechGroupListApi } from '@/api/techGroup'
 import { saveOrUpdateUserTechGroupApi } from '@/api/userTechGroup'
 import { UserTechGroupVo } from '@/api/userTechGroup/types'
 import { useUserStore } from '@/store'
@@ -59,18 +62,30 @@ const userStore = useUserStore()
 const visible = ref(false)
 const submitLoading = ref(false)
 const formRef = ref()
-const currentId = ref<string | undefined>()
+const currentId = ref<number | undefined>()
 
 const isEdit = computed(() => !!currentId.value)
 
 const formData = reactive({
-  userId: undefined as string[] | string | undefined,
-  techGroup: '',
+  userId: undefined as number[] | number | undefined,
+  techGroupId: undefined as number | undefined,
 })
+
+const techGroupOptions = ref<{ label: string; value: number }[]>([])
 
 const rules = {
   userId: [{ required: true, message: '请选择用户', trigger: 'change' }],
-  techGroup: [{ required: true, message: '请输入专业组', trigger: 'blur' }],
+  techGroupId: [{ required: true, message: '请选择专业组', trigger: 'change' }],
+}
+
+async function loadTechGroupOptions() {
+  const res = await getAllTechGroupListApi()
+  if (res.status) {
+    techGroupOptions.value = res.info.map((item) => ({
+      label: item.techGroup,
+      value: item.id,
+    }))
+  }
 }
 
 function open(row: UserTechGroupVo | null) {
@@ -78,7 +93,7 @@ function open(row: UserTechGroupVo | null) {
   if (row) {
     currentId.value = row.id
     formData.userId = row.userId
-    formData.techGroup = row.techGroup
+    formData.techGroupId = row.techGroupId
   } else {
     currentId.value = undefined
   }
@@ -87,7 +102,7 @@ function open(row: UserTechGroupVo | null) {
 function resetForm() {
   formRef.value?.resetFields()
   formData.userId = undefined
-  formData.techGroup = ''
+  formData.techGroupId = undefined
   currentId.value = undefined
 }
 
@@ -97,11 +112,11 @@ async function handleSubmit() {
   try {
     const userId = Array.isArray(formData.userId)
       ? formData.userId[formData.userId.length - 1]
-      : formData.userId || ''
+      : formData.userId
     const res = await saveOrUpdateUserTechGroupApi({
       id: currentId.value,
-      userId: userId,
-      techGroup: formData.techGroup,
+      userId: userId!,
+      techGroupId: formData.techGroupId!,
     })
     if (res.status) {
       ElMessage.success(isEdit.value ? '编辑成功' : '新增成功')
@@ -112,6 +127,10 @@ async function handleSubmit() {
     submitLoading.value = false
   }
 }
+
+onMounted(() => {
+  loadTechGroupOptions()
+})
 
 defineExpose({ open })
 </script>

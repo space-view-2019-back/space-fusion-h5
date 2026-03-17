@@ -10,12 +10,15 @@
         clearable
         :show-all-levels="false"
         placeholder="请选择用户"
+        style="width: 180px"
       />
       <span class="mr-2 ml-4">专业组</span>
-      <Input
-        v-model="queryParams.techGroup"
-        placeholder="请输入专业组"
+      <SelectV2
+        v-model="queryParams.techGroupId"
+        :options="techGroupOptions"
+        filterable
         clearable
+        placeholder="请选择专业组"
         style="width: 180px"
       />
     </div>
@@ -60,12 +63,13 @@
 <script setup lang="ts">
 import { Plus, Upload } from '@element-plus/icons-vue'
 
-import { computed, reactive, ref, watch } from 'vue'
+import { onMounted, reactive, ref, watch } from 'vue'
 
 import { ElMessage } from 'element-plus'
 
-import { Button, Cascader, Input, SelectV2 } from '@monorepo/ui'
+import { Button, Cascader, SelectV2 } from '@monorepo/ui'
 
+import { getAllTechGroupListApi } from '@/api/techGroup'
 import { importExcelUserTechGroupApi } from '@/api/userTechGroup'
 import { useUserStore } from '@/store'
 import eventbus from '@/utils/eventbus'
@@ -74,20 +78,28 @@ const userStore = useUserStore()
 
 const uploadRef = ref()
 const importLoading = ref(false)
-
-const userOptions = computed(() =>
-  userStore.userList.map((item: any) => ({
-    label: item.label,
-    value: item.value,
-  }))
-)
+const techGroupOptions = ref<{ label: string; value: number }[]>([])
 
 const queryParams = reactive({
   userId: undefined as number | undefined,
-  techGroup: '',
+  techGroupId: undefined as number | undefined,
 })
 
 const hasSelected = ref(false)
+
+async function loadTechGroupOptions() {
+  const res = await getAllTechGroupListApi()
+  if (res.status) {
+    techGroupOptions.value = res.info.map((item) => ({
+      label: item.techGroup,
+      value: item.id,
+    }))
+  }
+}
+
+onMounted(() => {
+  loadTechGroupOptions()
+})
 
 eventbus.$on('selectionChange', (rows: any[]) => {
   hasSelected.value = rows.length > 0
@@ -125,8 +137,9 @@ watch(
   () => {
     const userId = Array.isArray(queryParams.userId)
       ? queryParams.userId[queryParams.userId.length - 1]
-      : queryParams.userId || ''
+      : queryParams.userId
     queryParams.userId = userId
+    console.log(queryParams)
     eventbus.$emit('queryUserTechGroup', { ...queryParams })
   },
   { deep: true }
