@@ -109,7 +109,6 @@
             :props="copySendProps"
             filterable
             collapse-tags
-            collapse-tags-tooltip
             :max-collapse-tags="3"
             clearable
           />
