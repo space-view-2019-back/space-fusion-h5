@@ -243,6 +243,8 @@ export interface Card {
   accessStatus: AccessStatusEnum
   techGroupType: TechGroupTypeEnum
   techGroup: string
+  workType?: number // 工作类型
+  estimateWorkDuration?: number // 预计工时（分钟）
   id?: string
   updateTime?: string
   children: any[]

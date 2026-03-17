@@ -10,6 +10,7 @@
       :auto-resize="false"
       :row-config="{ isCurrent: true, isHover: true, useKey: true, height: 60 }"
       :column-config="{ resizable: true }"
+      :virtual-y-config="{ enabled: true, gt: 0 }"
       :loading="tableLoading"
       :sort-config="{ trigger: 'cell' }"
       align="center"

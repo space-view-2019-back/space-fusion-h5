@@ -41,11 +41,15 @@ export function useNode() {
   async function isNodeLatest(
     node: Card
   ): Promise<{ isLatest: boolean; updateTime: string } | undefined> {
-    const { id, updateTime: oldTime } = node
-    const { status, info } = await getNodeUpdateTime(id!)
-    if (status) {
-      const isLatest = info && info === oldTime
-      return { isLatest, updateTime: info }
+    try {
+      const { id, updateTime: oldTime } = node
+      const { status, info } = await getNodeUpdateTime(id!)
+      if (status) {
+        const isLatest = info && info === oldTime
+        return { isLatest, updateTime: info }
+      }
+    } catch (error) {
+      console.log(error)
     }
   }
 

@@ -32,7 +32,6 @@ app
   .use(autoAnimatePlugin)
   .use(IconsPlugin)
   .use(VxeTable)
-  .use(IconsPlugin)
   .use(VueTippy, {
     directive: 'tippy',
     component: 'tippy',

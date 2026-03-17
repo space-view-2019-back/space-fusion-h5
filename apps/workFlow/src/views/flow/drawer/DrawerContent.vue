@@ -2,18 +2,18 @@
   <div class="drawer-content" ref="drawRef" @mousewheel="scrollChange">
     <div class="ml-4 text-base font-bold">节点信息</div>
     <Form :model="form" label-width="140px" label-position="left">
-      <FormItem label="类型：">
+      <FormItem label="类型：" label-width="98">
         <span>{{ getNodeTypeLabel(nodeDetails.nodeType) }}</span>
       </FormItem>
-      <FormItem label="名称：">
+      <FormItem label="名称：" label-width="98">
         <Input
           v-model="form.name"
           @change="changeProcessName"
           :disabled="
             Boolean(
               workFlowStore.isJoinNodeWatchOnly ||
-              getDisableEdit ||
-              !hasEditAuth
+                getDisableEdit ||
+                !hasEditAuth
             )
           "
         >
@@ -34,9 +34,50 @@
       </FormItem>
       <FormItem
         label="节点专业组："
+        label-width="98"
         v-if="nodeDetails.nodeType !== NodeTypeEnum.MILEPOST"
       >
         <span>{{ getTechGroup(nodeDetails.techGroup) }}</span>
+      </FormItem>
+      <!-- 工作类型和预计工时放在这里 -->
+      <FormItem
+        label="工作类型："
+        label-width="98"
+        v-if="nodeDetails.nodeType !== NodeTypeEnum.MILEPOST"
+      >
+        <el-select
+          v-model="workTypeValue"
+          placeholder="请选择工作类型"
+          clearable
+          @change="changeWorkType"
+          :disabled="Boolean(changeWorkDurationDisabled || getDisableEdit)"
+        >
+          <el-option
+            v-for="item in workTypeOptions"
+            :key="item.value"
+            :label="item.label"
+            :value="item.value"
+          />
+        </el-select>
+      </FormItem>
+      <FormItem
+        label="预计工时："
+        label-width="98"
+        v-if="nodeDetails.nodeType !== NodeTypeEnum.MILEPOST"
+      >
+        <div class="estimate-work-duration-form">
+          <el-input-number
+            v-model="estimateWorkDurationValue"
+            :min="0"
+            :max="9999"
+            :precision="1"
+            :step="0.5"
+            controls-position="right"
+            @change="changeEstimateWorkDuration"
+            :disabled="Boolean(changeWorkDurationDisabled || getDisableEdit)"
+          />
+          <span class="ml-2">小时</span>
+        </div>
       </FormItem>
       <FormItem
         label=""
@@ -79,9 +120,9 @@
                   :disabled="
                     Boolean(
                       workFlowStore.isJoinNodeWatchOnly ||
-                      form.accessStatus === AccessStatusEnum.NO_ACCESS ||
-                      getDisableEdit ||
-                      !hasEditAuth
+                        form.accessStatus === AccessStatusEnum.NO_ACCESS ||
+                        getDisableEdit ||
+                        !hasEditAuth
                     )
                   "
                 />
@@ -98,9 +139,9 @@
                   :disabled="
                     Boolean(
                       workFlowStore.isJoinNodeWatchOnly ||
-                      form.accessStatus === AccessStatusEnum.NO_ACCESS ||
-                      getDisableEdit ||
-                      !hasEditAuth
+                        form.accessStatus === AccessStatusEnum.NO_ACCESS ||
+                        getDisableEdit ||
+                        !hasEditAuth
                     )
                   "
                 />
@@ -246,15 +287,15 @@
           :disabled="
             Boolean(
               hasNodeJoin ||
-              workFlowStore.isJoinNodeWatchOnly ||
-              accessStatusLoading ||
-              [
-                StatusEnum.START,
-                StatusEnum.APPLY,
-                StatusEnum.COMPLETE,
-              ].includes(nodeDetails.nodeStatus) ||
-              getDisableEdit ||
-              !hasEditAuth
+                workFlowStore.isJoinNodeWatchOnly ||
+                accessStatusLoading ||
+                [
+                  StatusEnum.START,
+                  StatusEnum.APPLY,
+                  StatusEnum.COMPLETE,
+                ].includes(nodeDetails.nodeStatus) ||
+                getDisableEdit ||
+                !hasEditAuth
             )
           "
         />
@@ -543,7 +584,7 @@ import {
   setNodeAccessApi,
   updateNodeApi,
 } from '@/api/node'
-import { NodeLogsType, UpdateNode } from '@/api/node/types'
+import { NodeLogsType, UpdateNode, WorkTypeEnum } from '@/api/node/types'
 import {
   getProcessById,
   getProcessTimeApi,
@@ -749,6 +790,9 @@ const handleSubmit = async () => {
   loading.value = true
   try {
     const promise = await isNodeLatest(props.nodeDetails)
+    if (!promise) {
+      return
+    }
     if (promise && !promise.isLatest) {
       updateDialogVisible.value = true
       return
@@ -843,6 +887,9 @@ const asyncStatusListener = async (node: any) => {
  */
 const handleWarningStatus = async () => {
   const promise = await isNodeLatest(props.nodeDetails)
+  if (!promise) {
+    return
+  }
   if (promise && !promise.isLatest) {
     updateDialogVisible.value = true
     return
@@ -881,6 +928,18 @@ const initForm = (newValue: Card) => {
   estimatedDuration.value.hours = Number(
     ((workDuration % (24 * 60)) / 60).toFixed(1)
   )
+
+  // 回显工作类型
+  workTypeValue.value = newValue.workType
+
+  // 回显预计工时（后端返回分钟，转为小时显示）
+  if (newValue.estimateWorkDuration) {
+    estimateWorkDurationValue.value = Number(
+      (newValue.estimateWorkDuration / 60).toFixed(1)
+    )
+  } else {
+    estimateWorkDurationValue.value = undefined
+  }
 
   // 表单回显
   form.value.techGroup = newValue.techGroup as TechGroupTypeEnum
@@ -932,6 +991,9 @@ const changeAccessStatus = async (val: string | number | boolean) => {
 
   try {
     const promise = await isNodeLatest(props.nodeDetails)
+    if (!promise) {
+      return
+    }
     if (promise && !promise.isLatest) {
       updateDialogVisible.value = true
       return
@@ -957,6 +1019,9 @@ const changeDutyPerson = async (value: CascaderValue | CascaderValue[]) => {
   if (workFlowStore.isJoinNodeWatchOnly) return
 
   const promise = await isNodeLatest(props.nodeDetails)
+  if (!promise) {
+    return
+  }
   if (promise && !promise.isLatest) {
     updateDialogVisible.value = true
     return
@@ -974,7 +1039,7 @@ const changeDutyPerson = async (value: CascaderValue | CascaderValue[]) => {
     const params = {
       id: node.id!,
       dutyUserId: dutyUserId,
-      techGroup: info,
+      techGroupId: info,
       techGroupType: getTechGroupType(info),
     } as UpdateNode
     const { status } = await updateNodeApi(params)
@@ -1006,6 +1071,9 @@ const changeApprover = async (id: CascaderValue | CascaderValue[]) => {
   if (workFlowStore.isJoinNodeWatchOnly) return
 
   const promise = await isNodeLatest(props.nodeDetails)
+  if (!promise) {
+    return
+  }
   if (promise && !promise.isLatest) {
     updateDialogVisible.value = true
     return
@@ -1094,6 +1162,75 @@ const estimatedDuration = ref({
   hours: 0,
 })
 const durationLoading = ref(false)
+
+/**
+ * 工作类型
+ */
+const workTypeOptions = [
+  { label: '研制', value: WorkTypeEnum.DEVELOP },
+  { label: 'AIT及飞控在轨', value: WorkTypeEnum.AIT_FLIGHT },
+]
+const workTypeValue = ref<WorkTypeEnum | undefined>()
+
+/**
+ * 预计工时（小时）
+ */
+const estimateWorkDurationValue = ref<number | undefined>()
+
+/**
+ * 修改工作类型
+ */
+const changeWorkType = async (value: WorkTypeEnum | undefined) => {
+  if (changeWorkDurationDisabled.value) {
+    return
+  }
+  const promise = await isNodeLatest(props.nodeDetails)
+  if (!promise) {
+    return
+  }
+  if (promise && !promise.isLatest) {
+    updateDialogVisible.value = true
+    return
+  }
+  const params = {
+    id: props.nodeDetails.id!,
+    workType: value,
+  } as UpdateNode
+  const { status } = await updateNodeApi(params)
+  if (status) {
+    ElMessage.success('工作类型更新成功')
+    await refreshCard()
+  }
+}
+
+/**
+ * 修改预计工时
+ */
+const changeEstimateWorkDuration = async (value: number | undefined) => {
+  if (changeWorkDurationDisabled.value) {
+    return
+  }
+  const promise = await isNodeLatest(props.nodeDetails)
+  if (!promise) {
+    return
+  }
+  if (promise && !promise.isLatest) {
+    updateDialogVisible.value = true
+    return
+  }
+  // 输入小时，转为分钟传给后端
+  const estimateWorkDuration = value ? Math.round(value * 60) : undefined
+  const params = {
+    id: props.nodeDetails.id!,
+    estimateWorkDuration,
+  } as UpdateNode
+  const { status } = await updateNodeApi(params)
+  if (status) {
+    ElMessage.success('预计工时更新成功')
+    await refreshCard()
+  }
+}
+
 const changeWorkDuration = async (
   value: number | undefined,
   type: 'day' | 'hour'
@@ -1105,6 +1242,9 @@ const changeWorkDuration = async (
 
   // 判断是否是最新数据
   const promise = await isNodeLatest(props.nodeDetails)
+  if (!promise) {
+    return
+  }
   if (promise && !promise.isLatest) {
     updateDialogVisible.value = true
     return
@@ -1194,13 +1334,13 @@ const changeWorkDurationDisabled = computed(() => {
   const { accessStatus, nodeStatus } = props.nodeDetails
   return Boolean(
     accessStatus === AccessStatusEnum.NO_ACCESS ||
-    workFlowStore.isJoinNodeWatchOnly ||
-    hasJoinNode.value ||
-    hasJoinProcess.value ||
-    form.value.accessStatus === AccessStatusEnum.NO_ACCESS ||
-    [StatusEnum.START, StatusEnum.APPLY, StatusEnum.COMPLETE].includes(
-      nodeStatus
-    )
+      workFlowStore.isJoinNodeWatchOnly ||
+      hasJoinNode.value ||
+      hasJoinProcess.value ||
+      form.value.accessStatus === AccessStatusEnum.NO_ACCESS ||
+      [StatusEnum.START, StatusEnum.APPLY, StatusEnum.COMPLETE].includes(
+        nodeStatus
+      )
   )
 })
 
@@ -1616,6 +1756,27 @@ async function refreshCard() {
 
               span {
                 margin-left: 6px;
+              }
+            }
+
+            .estimate-work-duration {
+              margin-left: 6px;
+
+              .el-input-number {
+                width: 98px;
+              }
+
+              span {
+                margin-left: 6px;
+              }
+            }
+
+            .estimate-work-duration-form {
+              display: flex;
+              align-items: center;
+
+              .el-input-number {
+                width: 150px;
               }
             }
 
