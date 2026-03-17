@@ -37,6 +37,14 @@ export enum LogTypeEnum {
   ACCESS_STATUS,
 }
 
+/**
+ * 工作类型枚举
+ */
+export enum WorkTypeEnum {
+  DEVELOP = 0, // 研制
+  AIT_FLIGHT = 1, // AIT及飞控在轨
+}
+
 export interface UpdateNode {
   approveUserId?: string
   dutyUserId?: string
@@ -44,4 +52,6 @@ export interface UpdateNode {
   name?: string
   techGroup?: string
   techGroupType?: string
+  workType?: WorkTypeEnum // 工作类型
+  estimateWorkDuration?: number // 预计工时（分钟）
 }
