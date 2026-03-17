@@ -47,6 +47,7 @@ export interface SaveOrUpdateResult extends saveOrUpdate {
   systemGroup: string
   endTime?: string
   status: StatusEnum
+  copySendUserIdList?: string[]
 }
 
 /**

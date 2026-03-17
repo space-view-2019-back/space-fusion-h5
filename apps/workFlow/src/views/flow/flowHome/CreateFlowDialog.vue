@@ -100,6 +100,20 @@
             clearable
           />
         </FormItem>
+        <FormItem label="抄送人：" prop="copySendUserIdList">
+          <Cascader
+            class="w-full"
+            :options="userStore.userList"
+            v-model="form.copySendUserIdList"
+            :show-all-levels="false"
+            :props="copySendProps"
+            filterable
+            collapse-tags
+            collapse-tags-tooltip
+            :max-collapse-tags="3"
+            clearable
+          />
+        </FormItem>
       </Form>
     </div>
     <template #footer>
@@ -199,6 +213,10 @@ const getMode = computed(() => {
   }
 })
 
+const copySendProps = {
+  multiple: true,
+}
+
 const dialogFormVisible = ref(false)
 const ruleFormRef = ref<FormInstance>()
 const rules = reactive<FormRules>({
@@ -283,6 +301,13 @@ const rules = reactive<FormRules>({
       trigger: 'change',
     },
   ],
+  copySendUserIdList: [
+    {
+      required: false,
+      message: '请选择抄送人',
+      trigger: 'change',
+    },
+  ],
 })
 
 /**
@@ -305,6 +330,7 @@ const baseForm = {
   triangleDesc:
     '表示跨专业组、跨部门的工作项目，原则上总体专业设计部内部的工作项目自行闭环，跨部门的工作项目由室 (中心) 专项调度，必要时由项目办计划助理协助。',
   defApplyUserId: [],
+  copySendUserIdList: [],
 }
 const form = ref<any>(cloneDeep(baseForm))
 
@@ -455,8 +481,13 @@ function formatFormData(formData: any): saveOrUpdateType {
     cloneForm.sourceId = sourceId
     cloneForm.styleId = cloneForm.style[cloneForm.style.length - 1]
   }
-  cloneForm.defApplyUserId =
-    cloneForm.defApplyUserId[cloneForm.defApplyUserId.length - 1]
+  cloneForm.defApplyUserId = Array.isArray(cloneForm.defApplyUserId)
+    ? cloneForm.defApplyUserId[cloneForm.defApplyUserId.length - 1]
+    : cloneForm.defApplyUserId
+  cloneForm.defApplyUserId[cloneForm.defApplyUserId.length - 1]
+  cloneForm.copySendUserIdList = cloneForm.copySendUserIdList.map(
+    (e: string[] | string[][]) => (Array.isArray(e) ? e[e.length - 1] : e)
+  )
   delete cloneForm.style
   return cloneForm
 }
@@ -526,15 +557,9 @@ onMounted(() => {
       mode.value = 'modify'
       form.value = { ...process.row }
       form.value.style = findParents(modelOptions.value, process.row!.styleId!)
-      const defApplyUserId = process.row!.defApplyUserId
-      form.value.defApplyUserId =
-        workFlowStore.userIdInfoMaps[defApplyUserId]?.ids || []
     } else if (process.mode === 'copy') {
       mode.value = 'copy'
       form.value = { ...process.row, style: [], name: '' }
-      const defApplyUserId = process.row!.defApplyUserId
-      form.value.defApplyUserId =
-        workFlowStore.userIdInfoMaps[defApplyUserId]?.ids || []
     }
     setTimeout(() => {
       nextTick(() => {
@@ -550,16 +575,22 @@ onMounted(() => {
     mode.value = 'createChildFlow'
     form.value = cloneDeep(baseForm)
     form.value.nodeId = card.id!
-    const { styleId, techGroup, systemGroup, holidayCfg, defApplyUserId } =
-      workFlowStore.getConfig || {}
+    const {
+      styleId,
+      techGroup,
+      systemGroup,
+      holidayCfg,
+      defApplyUserId,
+      copySendUserIdList,
+    } = workFlowStore.getConfig || {}
     form.value.style = findParents(modelOptions.value, styleId!)
     form.value.techGroup = techGroup
     form.value.systemGroup = systemGroup
     form.value.holidayCfg = holidayCfg.map((e: HolidayEnum) => Number(e))
     form.value.startTime = card.scheduledStartTime
     form.value.endTime = card.scheduledStartTime
-    form.value.defApplyUserId =
-      workFlowStore.userIdInfoMaps[defApplyUserId]?.ids || []
+    form.value.defApplyUserId = defApplyUserId
+    form.value.copySendUserIdList = copySendUserIdList || []
     dialogFormVisible.value = true
     setTimeout(() => {
       nextTick(() => {
