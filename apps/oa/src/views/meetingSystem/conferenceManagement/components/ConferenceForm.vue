@@ -310,7 +310,19 @@
       </div>
     </FormItem>
 
-    <FormItem
+    <CustomFormItem
+      v-model="form.applyCopyUserIds"
+      form-type="userSelect"
+      label="抄送人员"
+      placeholder="请选择"
+      showType="dialog"
+      :isMobile="appStore.isMobile"
+      :disabled="type == 'update' || showType == 'h5'"
+      prop="applyCopyUserIds"
+      :options="MSStore.userSelect"
+      :userNicknameMap="MSStore.userNicknameMap"
+    />
+    <!-- <FormItem
       label="抄送人员"
       prop="applyCopyUserIds"
       showType="dialog"
@@ -368,7 +380,7 @@
         </Tag>
         <span v-if="!form.applyCopyUserIds?.length">无</span>
       </div>
-    </FormItem>
+    </FormItem> -->
 
     <template v-for="(item, index) in meetingTemplate" :key="item.id">
       <FormItem
@@ -1238,7 +1250,10 @@ const handleChangeMeetingJoinUserIdsList = (val: any) => {
     (item) => item.value == val
   )?.options
   if (options) {
-    props.form.meetingJoinUserIdsList = options
+    props.form.meetingJoinUserIdsList = [
+      // 先用 Set 去重，再转回数组
+      ...new Set([...options, props.form.hostUserId as string]),
+    ]
   }
 }
 
