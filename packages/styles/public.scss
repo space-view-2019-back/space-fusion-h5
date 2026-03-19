@@ -202,9 +202,6 @@ div:focus {
   .vxe-table--scroll-x-handle {
     scrollbar-width: thin !important;
   }
-
-  .vxe-table--body-wrapper {
-  }
 }
 
 /* 表格列宽调整边框样式 */
@@ -212,4 +209,9 @@ div:focus {
   &::before {
     background-color: var(--border-dark) !important;
   }
+}
+
+/* 最大popper弹窗宽度 */
+.el-popper {
+  max-width: 40% !important;
 }
