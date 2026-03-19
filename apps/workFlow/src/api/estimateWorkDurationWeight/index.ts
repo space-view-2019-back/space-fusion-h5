@@ -53,3 +53,15 @@ export function batchRemoveEstimateWorkDurationWeightApi(
 ) {
   return axios.postJson<null>(`${BASE}/batchRemove`, data)
 }
+
+/**
+ * 预计工时加权配置
+ */
+export function importExcelExpectedHourWeightedAllocation(file: File) {
+  const formData = new FormData()
+  formData.append('file', file)
+  return axios.postFile<ResponseData<null>>(
+    `space-cloud-wfms/estimateWorkDurationWeight/importExcel`,
+    formData
+  )
+}
