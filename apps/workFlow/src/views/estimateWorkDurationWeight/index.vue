@@ -21,6 +21,7 @@ userStore.getUserListAndMap()
 
 onBeforeUnmount(() => {
   eventbus.$off('queryWeight')
+  eventbus.$off('refreshWeightTable')
   eventbus.$off('openSaveDialog')
   eventbus.$off('triggerBatchDelete')
 })

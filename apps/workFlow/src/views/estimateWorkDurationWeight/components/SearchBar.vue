@@ -37,6 +37,17 @@
         新增
       </Button>
 
+      <el-upload
+        ref="uploadRef"
+        :show-file-list="false"
+        accept=".xlsx,.xls"
+        :before-upload="handleImport"
+      >
+        <Button size="small" :loading="importLoading" :icon="Upload">
+          导入Excel
+        </Button>
+      </el-upload>
+
       <Button
         size="small"
         type="danger"
@@ -50,19 +61,25 @@
 </template>
 
 <script setup lang="ts">
-import { Plus } from '@element-plus/icons-vue'
+import { Plus, Upload } from '@element-plus/icons-vue'
 
 import { onMounted, reactive, ref, watch } from 'vue'
+
+import { ElMessage } from 'element-plus'
 
 import { Button, Cascader, SelectV2 } from '@monorepo/ui'
 
 import { WORK_TYPE_OPTIONS } from '@/api/estimateWorkDurationWeight/types'
 import { getAllTechGroupListApi } from '@/api/techGroup'
+import { importExcelExpectedHourWeightedAllocation } from '@/api/estimateWorkDurationWeight'
 import { modeListApi } from '@/api/work'
 import eventbus from '@/utils/eventbus'
 
 const styleOptions = ref<OptionType[]>([])
 const techGroupOptions = ref<{ label: string; value: number }[]>([])
+
+const uploadRef = ref()
+const importLoading = ref(false)
 
 const queryParams = reactive({
   styleId: undefined as number | undefined,
@@ -100,6 +117,21 @@ eventbus.$on('selectionChange', (rows: any[]) => {
 
 function handleCreate() {
   eventbus.$emit('openSaveDialog', null)
+}
+
+async function handleImport(file: File) {
+  importLoading.value = true
+  try {
+    const res = await importExcelExpectedHourWeightedAllocation(file)
+    if (res.status) {
+      ElMessage.success('导入成功')
+      eventbus.$emit('refreshWeightTable')
+    }
+  } finally {
+    importLoading.value = false
+    uploadRef.value?.clearFiles()
+  }
+  return false
 }
 
 function handleBatchDelete() {
