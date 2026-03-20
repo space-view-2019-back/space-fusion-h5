@@ -108,7 +108,17 @@ const getSubscribeParamGroup = async () => {
 
       if (!form.collect) {
         form.collect = groupList.value[0]?.value || ''
+      } else {
+        // 检测是否是对应的包
+        const isExist = groupList.value.find(
+          (i: any) => i.label == form.collect
+        )
+        if (isExist) {
+          form.collect = isExist.value
+        }
       }
+
+      console.log(form.collect, '--form.collect---')
     } else {
       groupList.value = []
     }
