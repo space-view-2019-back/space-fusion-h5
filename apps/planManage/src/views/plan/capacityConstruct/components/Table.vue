@@ -31,10 +31,10 @@
       <vxe-column field="planLabel" title="计划标签" min-width="120">
         <template #default="{ row }">
           <CustomTag
-            :customType="row.planLabel == '1' ? 'primary' : 'warning'"
+            :customType="row.planLabel == '考核' ? 'primary' : 'warning'"
             :padding="10"
           >
-            {{ row.planLabel == '1' ? '考核' : '调度' }}
+            {{ row.planLabel }}
           </CustomTag>
         </template>
       </vxe-column>
