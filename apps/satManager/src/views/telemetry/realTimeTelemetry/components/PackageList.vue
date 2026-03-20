@@ -29,19 +29,41 @@
         }"
         @click="changeNode(item)"
       >
-        <Checkbox
-          v-model="item.check"
-          :inputId="item.value"
-          :name="item.label"
-          :binary="true"
-          :label="item.label"
-          :disabled="item.label == '本圈报警' || item.l == '本圈报警'"
-          :class="{
-            'text-error': item.label == '本圈报警' || item.l == '本圈报警',
-          }"
-        />
+        <div class="relative w-full">
+          <Checkbox
+            v-model="item.check"
+            :inputId="item.value"
+            :name="item.label"
+            :binary="true"
+            :label="item.label"
+            :disabled="item.label == '本圈报警' || item.l == '本圈报警'"
+            :class="{
+              'text-error': item.label == '本圈报警' || item.l == '本圈报警',
+            }"
+          />
+          <div
+            class="absolute top-1/2 right-0 h-[18px] translate-y-[-50%]"
+            v-if="item.type == 'user'"
+            title="复制"
+            @click.stop="copyUserParam(item)"
+          >
+            <svg-icon
+              class="copy3 user-copy-icon"
+              icon-class="copy3"
+              size="14px"
+              color="var(--text-placeholder)"
+            />
+          </div>
+        </div>
       </div>
     </div>
+
+    <!-- 复制弹窗 -->
+    <CopyPackageDialog
+      v-model="showCopyDialog"
+      :package-item="currentPackageItem"
+      @confirm="handleCopyConfirm"
+    />
   </div>
 </template>
 
@@ -51,9 +73,12 @@ import PinyinMatch from 'pinyin-match'
 
 import { computed, ref } from 'vue'
 
+import { SvgIcon } from '@monorepo/svgIcon'
 import { Checkbox, Input } from '@monorepo/ui'
 
 import { useRealTimeTelemetryStore } from '@/store'
+
+import CopyPackageDialog from './CopyPackageDialog.vue'
 
 const props = defineProps<{
   pkgIds?: string[]
@@ -67,6 +92,10 @@ const emit = defineEmits<{
 }>()
 
 const search = ref('')
+
+// 复制弹窗状态
+const showCopyDialog = ref(false)
+const currentPackageItem = ref<any>(null)
 
 const currentPkgIds = computed({
   get: () => props.pkgIds || [],
@@ -116,6 +145,20 @@ const satelliteParamList = computed(() => {
   }
   return RTTStore.satelliteParamList
 })
+
+// 打开复制弹窗
+const copyUserParam = (item: any) => {
+  currentPackageItem.value = item
+  showCopyDialog.value = true
+}
+
+// 确认复制
+const handleCopyConfirm = (selectedSatellites: string[]) => {
+  console.log('复制参数包到卫星:', selectedSatellites)
+  // TODO: 调用复制 API
+  // const item = currentPackageItem.value
+  // await copyPackageApi(item.v, selectedSatellites)
+}
 </script>
 
 <style lang="scss" scoped>
@@ -126,6 +169,14 @@ const satelliteParamList = computed(() => {
 :deep(.text-error) {
   .el-checkbox__label {
     color: var(--error-color) !important;
+  }
+}
+
+.user-copy-icon {
+  &:hover {
+    :deep(use) {
+      fill: #a9dfd8 !important;
+    }
   }
 }
 </style>

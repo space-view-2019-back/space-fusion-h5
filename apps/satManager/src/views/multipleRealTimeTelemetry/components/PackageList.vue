@@ -4,10 +4,15 @@
   >
     <div class="flex flex-col justify-around p-[8px] py-2">
       <!-- 频段选择 -->
-      <!-- <div v-if="isShowFrequencyChannel">
+      <div v-if="isShowFrequencyChannel">
         <FormLabel label="频段选择">
-          <Select v-model="frequencyChannel" size="small">
+          <Select
+            v-model="frequencyChannel"
+            size="small"
+            @change="handleFrequencyChannelChange"
+          >
             <SelectOption
+              v-auth="['虚拟信道切换', route, appStore?.satellite?.id]"
               v-for="option in frequencyChannelOptions"
               :key="option.value"
               :label="option.label"
@@ -15,7 +20,7 @@
             />
           </Select>
         </FormLabel>
-      </div> -->
+      </div>
 
       <div class="search-bold-container">
         <CustomInput v-model="search" />
@@ -43,7 +48,9 @@ import { ParamGroupRes } from '@common/api/sat-basic/types/ParamTypes'
 import Bus from '@satManager/utils/eventbus'
 import PinyinMatch from 'pinyin-match'
 
-import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+
+import { useRoute } from 'vue-router'
 
 import { ElMessage } from 'element-plus'
 
@@ -51,8 +58,14 @@ import { FormLabel, Select, SelectOption } from '@monorepo/ui'
 
 import CustomInput from '@/components/CustomInput.vue'
 
+import {
+  getCurrentPushChannel,
+  updateAlnesPushChannel,
+} from '@/api/sat-telemetry/TelemetryFrameModel'
 import { useAppStore } from '@/store'
 import { multipleRealTimeTelemetryStore } from '@/store/modules/multipleRealTimeTelemetry'
+
+const route = useRoute()
 
 const emit = defineEmits<{
   (e: 'change', v: string[]): void
@@ -95,8 +108,9 @@ const init = () => {
 const frequencyChannel = ref('X')
 
 const frequencyChannelOptions = [
-  { label: 'X', value: 'X' },
-  { label: 'S', value: 'S' },
+  { label: '全部', value: '' },
+  { label: 'S频道', value: '01' },
+  { label: 'X频道', value: '06' },
 ]
 const clearSelected = () => {
   selectedItems.value = []
@@ -180,6 +194,43 @@ const isShowFrequencyChannel = computed(() => {
   ) {
     return true
   }
+})
+
+const handleFrequencyChannelChange = (value: any) => {
+  console.log(value, 'value')
+  // if (!this.updateFrequencyBand) return
+  //     const res = await SatTelemetryConsumer.updateAlnesPushChannel({
+  //       pushChannel: this.frequencyBandValue,
+  //       satelliteId: this.satellite.id,
+  //     })
+  //     if (res.data.status) {
+  //       this.$message.success('更新成功')
+  //     }
+}
+
+const getCurrentPushChannelData = async () => {
+  if (!appStore.satellite?.id || !appStore.satelliteMultiSelectList.length) {
+    return
+  }
+
+  const res = await getCurrentPushChannel({
+    satelliteIds: appStore.satelliteMultiSelectList
+      .filter((item) => item.cnName.includes('微厘'))
+      .map((i) => i.id),
+  })
+  if (res.status) {
+    frequencyChannel.value = res.info.pushChannel
+  }
+}
+watch(
+  [() => appStore.satellite?.id, () => appStore.satelliteMultiSelectList],
+  () => {
+    getCurrentPushChannelData()
+  }
+)
+
+onMounted(() => {
+  getCurrentPushChannelData()
 })
 </script>
 

@@ -41,6 +41,7 @@ enum MessageType {
   LapExceptionParameter = 5, // 圈次异常参数
   ParameterInterpretationRule = 6, // 参数判读规则
   VersionLog = 7, // 版本日志
+  ComputedParameter = 9, // 计算参数
 }
 
 type WebSocketMessage = {
@@ -62,6 +63,12 @@ export const useTableSocket = () => {
   watch([() => RTTStore.currentTab], () => {
     clearTimeout(timer)
     timer = setTimeout(() => {
+      if (RTTStore.webSocketData?.satelliteTime) {
+        RTTStore.webSocketData.satelliteTime = ''
+      }
+      if (RTTStore.webSocketData?.insertTime) {
+        RTTStore.webSocketData.insertTime = ''
+      }
       reconnectSocket()
     }, 300)
   })
@@ -82,6 +89,11 @@ export const useTableSocket = () => {
       if (paramGroup.value.type == 'user') {
         data.params = paramGroup.value.c.map((i) => i.v).toString()
         data.type = MessageType.Parameter
+      }
+
+      if (paramGroup.value.type == 'computed') {
+        data.params = paramGroup.value.c.map((i) => i.v).toString()
+        data.type = MessageType.ComputedParameter
       }
 
       webSocket.value?.sendMessage(data)
@@ -175,6 +187,18 @@ export const useTableSocket = () => {
         // 切换到system类型时停止批量更新
         stopBatchUpdate()
         RTTStore.setWebSocketData(data)
+        break
+
+      case 'computed':
+        RTTStore.setWebSocketData({
+          packageId: data.packageId,
+          paramDataList: data.paramDataList.map((i: any) => {
+            return {
+              ...i,
+              packageId: data.packageId,
+            }
+          }),
+        })
         break
     }
   }

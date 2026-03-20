@@ -35,4 +35,17 @@ export default {
       }
     )
   },
+  /**
+   * 收藏参数权限复制
+   * @param id
+   * @param authName
+   * @param tarSatelliteIds
+   */
+  copyParamAuth(id: string, authName: string, tarSatelliteIds: string[]) {
+    return axios.postJson(`${SERVICE_PREFIX}/authRange/copy`, {
+      id,
+      authName,
+      tarSatelliteIds,
+    })
+  },
 }

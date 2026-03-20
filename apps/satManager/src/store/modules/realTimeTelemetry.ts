@@ -48,13 +48,13 @@ export const useRealTimeTelemetryStore = defineStore(
      * 收藏的参数
      */
     const authParam = ref<ParamAssignInfo[]>([])
-    const authParamMap = ref<Record<string, ParamAssignInfo>>({})
+    const authParamMap = ref<Record<string, any>>({})
     const setAuthParam = (data: ParamAssignInfo[]) => {
       authParamMap.value = {}
       authParam.value = data
       data.forEach((i) => {
         i.c.forEach((j) => {
-          authParamMap.value[j.v] = i
+          authParamMap.value[j.v] = j
         })
       })
     }
@@ -76,6 +76,7 @@ export const useRealTimeTelemetryStore = defineStore(
       if (!app.satellite?.id) {
         return
       }
+
       const params = userChartParam.value[app.satellite.id]
       if (!params) {
         userChartParam.value[app.satellite.id] = [
@@ -155,8 +156,10 @@ export const useRealTimeTelemetryStore = defineStore(
     }
 
     // 当前包类型 系统包 | 报错参数包 | 用户收藏包
-    const packType = ref<'user' | 'error' | 'system'>('system')
-    const setPackType = (type: 'user' | 'error' | 'system' = 'system') => {
+    const packType = ref<'user' | 'error' | 'system' | 'computed'>('system')
+    const setPackType = (
+      type: 'user' | 'error' | 'system' | 'computed' = 'system'
+    ) => {
       packType.value = type
     }
 

@@ -170,14 +170,35 @@ const getList = async () => {
 
     // 使用 toRaw 移除响应式引用，避免循环引用问题
     const rawQuery = toRaw(query.value)
+
+    // selectedParam
+
+    let paramIds = rawQuery.params
+      .map((item: any) => toRaw(item).v)
+      .filter((i) => i > 0)
+
+    let algorithmParamIds = []
+
+    // 判断是否包含 -101 的参数
+    const hasAlgorithmParam = rawQuery.selectedParam['-101']
+    if (hasAlgorithmParam) {
+      algorithmParamIds = hasAlgorithmParam.map((item: any) => item.v)
+      // 去除 paramIds 中包含 algorithmParamIds 的参数
+      paramIds = paramIds.filter((i) => !algorithmParamIds.includes(i))
+    }
+
     const _query = {
       ...rawQuery,
       // @ts-ignore
-      paramIds: rawQuery.params
-        .map((item: any) => toRaw(item).v)
-        .filter((i) => i > 0),
+      paramIds,
       searchTimeRange: timeRange,
     }
+
+    if (algorithmParamIds.length) {
+      // @ts-ignore
+      _query.algorithmParamIds = algorithmParamIds
+    }
+
     if (!_query.paramTypes) {
       _query.paramTypes = []
     }

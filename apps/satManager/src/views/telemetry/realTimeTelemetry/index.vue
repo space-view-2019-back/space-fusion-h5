@@ -16,9 +16,9 @@
                 :systemTime="app.systemTime"
                 :isPlanSelect="false"
                 :isStationSelect="false"
-                :defaultShowChartPanel="true"
+                :defaultShowChartPanel="false"
                 :showCollapseBtn="true"
-                :expandHeight="258"
+                :expandHeight="238"
               />
             </div>
 
@@ -34,7 +34,6 @@
           <div class="h-full">
             <!-- 图表分组 -->
             <ChartGrouping
-              :tableHeight="800"
               v-show="isShowCurveGroup"
               class="overflow-hidden"
               @curve-group-length="curveGroupLength"
@@ -67,7 +66,7 @@ import TelemetryFrame from '@satManager/components/TelemetryFrame/index.vue'
 import { useElementSize } from '@vueuse/core'
 import { Splitter, SplitterPanel } from 'primevue'
 
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import { WebSocket } from '@monorepo/ui'
 
@@ -102,7 +101,7 @@ const splitterPanelRef = ref(null)
 const { height: panelHeight, width: panelWidth } =
   useElementSize(splitterPanelRef)
 const tableHeight = computed(() => {
-  return app.containerSize.height - panelHeight.value - 30
+  return app.containerSize.height - panelHeight.value - 25
 })
 
 const isShowCurveGroup = computed(() => {
@@ -125,6 +124,13 @@ const telemetryFrameData = computed(() => {
     chartData: realTimeData.value,
     telemetryPlan: RTTStore.lastTelemetryPlan,
   }
+})
+
+watch([() => app.satellite?.id], () => {
+  if (!app.satellite?.id) {
+    return
+  }
+  sessionStorage.removeItem('collect-group')
 })
 
 // 获取收藏参数

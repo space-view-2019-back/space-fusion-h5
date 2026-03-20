@@ -191,6 +191,23 @@ export const queryHistoryTelemetryApi = (data: {
 }
 
 /**
+ * 算法计算曲线图数据
+ *
+ * */
+export const queryAlgorithmForEchartsApi = (data: {
+  satelliteId: string
+  paramIds: string[]
+  paramTypes: number[]
+  timeType: number
+  searchTimeRange: string[]
+}) => {
+  return axios.postJson<ParamDataQueryRES>(
+    `/sat-telemetry-statistics/algorithm/queryAlgorithmForEcharts`,
+    data
+  )
+}
+
+/**
  * 参数检索。
  */
 export interface QueryParamInfo {
@@ -380,4 +397,30 @@ export const paramDataJoinParamApi = (data: ParamDataJoiInstruction) => {
     `/sat-telemetry/paramData/joinParam`,
     data
   )
+}
+
+interface AlnesPushChannelParams {
+  satelliteIds: string[] | number[]
+  pushChannel?: string
+}
+
+/**
+ *  卫星ID
+ *  private List<Long> satelliteIds;
+ *  微厘数推送渠道 (01:S频道, 06:X频道，如果为空，推送全部)
+ *  private String pushChannel;
+ */
+export const updateAlnesPushChannel = (data: AlnesPushChannelParams) => {
+  return axios.postJson<paramDataJoinParamRES[]>(
+    `/sat-telemetry-processing/telemetryFrame/updateAlnesPushChannel`,
+    data
+  )
+}
+
+// 获取当前推送渠道
+export const getCurrentPushChannel = (data: AlnesPushChannelParams) => {
+  return axios.postJson<{
+    pushChannel: string
+    update: boolean
+  }>(`/sat-telemetry-processing/telemetryFrame/getAlnesPushChannel`, data)
 }

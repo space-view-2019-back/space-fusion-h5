@@ -82,8 +82,6 @@ export const useProgressPercentage = (): any => {
 
   // 计算进度百分比
   const getProgressPercentage = (row: any, systemTime: string): number => {
-    console.log(systemTime, 'systemTime')
-
     let plan = row
     if (row.mergeDetail) {
       plan = JSON.parse(row.mergeDetail)

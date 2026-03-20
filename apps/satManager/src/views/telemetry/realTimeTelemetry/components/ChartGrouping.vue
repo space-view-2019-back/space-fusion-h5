@@ -68,6 +68,7 @@
 
 <script setup lang="ts">
 import * as echarts from 'echarts'
+import { log } from 'vxe-table'
 
 import {
   computed,
@@ -83,7 +84,10 @@ import { SvgIcon } from '@monorepo/svgIcon'
 import { TabPane, Tabs } from '@monorepo/ui'
 
 import { getWatchRuleByParam } from '@/api/data-query'
-import { queryHistoryTelemetryApi } from '@/api/sat-telemetry/TelemetryFrameModel'
+import {
+  queryAlgorithmForEchartsApi,
+  queryHistoryTelemetryApi,
+} from '@/api/sat-telemetry/TelemetryFrameModel'
 import { useAppStore, useRealTimeTelemetryStore, useThemeStore } from '@/store'
 import { format, plusDay } from '@/utils/dateUtils'
 import { duration } from '@/utils/dateUtils'
@@ -91,13 +95,6 @@ import EventBus from '@/utils/eventbus'
 import { urlDownload } from '@/utils/globalFunction'
 
 import { useChartGrouping, useSortable } from '../hooks/chartGrouping'
-
-type PropsType = {
-  tableHeight: number
-}
-const props = withDefaults(defineProps<PropsType>(), {
-  tableHeight: 0,
-})
 
 const Emits = defineEmits(['curveGroupLength'])
 
@@ -433,27 +430,56 @@ const getChartDataMap = async () => {
     const date = plusDay(Date.now(), -3)
     const start = format(date, 'yyyy-MM-dd HH:mm:ss')
     const end = format(new Date(), 'yyyy-MM-dd HH:mm:ss')
-    const ids = curveGroup.value.map((i) => i.v)
-    const domIds = curveGroup.value.map((i) => i.id)
-    if (!ids.length) {
+
+    if (!curveGroup.value.length) {
       return
     }
+
+    // 分离包含 -101 的参数和普通参数
+    const algorithmParams = curveGroup.value.filter(
+      (i: any) => i.k && String(i.k).includes('-101')
+    )
+    const normalParams = curveGroup.value.filter(
+      (i: any) => !i.k || !String(i.k).includes('-101')
+    )
+
+    const requestParams = {
+      satelliteId: app.satellite?.id || '',
+      paramTypes: [1, 2],
+      timeType: 2,
+      searchTimeRange: [start, end],
+    }
+
     try {
-      const res = await queryHistoryTelemetryApi({
-        satelliteId: app.satellite?.id || '',
-        paramIds: ids,
-        paramTypes: [1, 2],
-        timeType: 2,
-        searchTimeRange: [start, end],
-        // searchTimeRange: ['2025-08-04 10:00:00', '2025-08-05 10:00:00'],
-      })
-      if (res.status) {
-        Object.keys(res.info).map((i, index) => {
-          // @ts-ignore
-          tableData.value[domIds[index]] = res.info[i]
+      // 并行请求两个接口
+      const [algorithmRes, normalRes] = await Promise.all([
+        algorithmParams.length > 0
+          ? queryAlgorithmForEchartsApi({
+              ...requestParams,
+              paramIds: algorithmParams.map((i: any) => i.v),
+            })
+          : Promise.resolve(null),
+        normalParams.length > 0
+          ? queryHistoryTelemetryApi({
+              ...requestParams,
+              paramIds: normalParams.map((i: any) => i.v),
+            })
+          : Promise.resolve(null),
+      ])
+
+      // 处理算法参数结果
+      if (algorithmRes?.status && algorithmParams.length > 0) {
+        Object.keys(algorithmRes.info).forEach((key, index) => {
+          tableData.value[algorithmParams[index].id] = algorithmRes.info[key]
+          appendDataToChart(algorithmParams[index].id)
         })
-        curveGroup.value.forEach((i) => {
-          appendDataToChart(i.id)
+      }
+
+      // 处理普通参数结果
+      if (normalRes?.status && normalParams.length > 0) {
+        Object.keys(normalRes.info).forEach((key, index) => {
+          tableData.value[normalParams[index].id] = normalRes.info[key]
+          appendDataToChart(normalParams[index].id)
         })
       }
     } catch (error) {
@@ -750,7 +776,6 @@ const appendDataToChart = (domId: string) => {
 
   setTimeout(() => {
     chartsMap.value[domId]?.resize()
-    const options = chartsMap.value[domId].getOption()
   }, 300)
 }
 
