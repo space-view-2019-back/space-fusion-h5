@@ -141,6 +141,7 @@ onMounted(() => {
 })
 onBeforeUnmount(() => {
   app.setConstellationPageHeaderVisible(false)
+  sessionStorage.removeItem('collect-group')
 })
 </script>
 

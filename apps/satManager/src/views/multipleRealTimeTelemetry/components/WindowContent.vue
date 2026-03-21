@@ -84,6 +84,17 @@ const containerRef = ref<HTMLElement>()
 
 const TableRef = ref<any>(null)
 
+const customParamMap = computed(() => {
+  return (
+    AITStore.selectedPackages.find((e) => e.pkgCode === props.win.value)
+      ?.customParamMap || {}
+  )
+})
+
+const isCustomParam = computed(() => {
+  return Object.keys(customParamMap.value).length > 0
+})
+
 // 使用表格 Socket Hook
 const { checkedSatellite, checkedSatelliteList } = useTableSocket()
 
@@ -115,7 +126,11 @@ const {
   isIndeterminate,
   changeAll,
   handleCheckedCitiesChange,
-} = useSatelliteSelection({ win: props.win, checkedSatellite })
+} = useSatelliteSelection({
+  win: props.win,
+  checkedSatellite,
+  customParamMap: customParamMap,
+})
 
 // 计算表格数据
 const tableData = computed(() => {
@@ -145,6 +160,7 @@ const { columns } = useTableColumns({
   satelliteToPackId,
   MSGMap,
   dataMap: ref({}), // 这个页面中 dataMap 嵌套在 MSGMap 中，传个空的即可
+  isCustomParam: isCustomParam.value,
 })
 
 // 使用表格滚动 Hook

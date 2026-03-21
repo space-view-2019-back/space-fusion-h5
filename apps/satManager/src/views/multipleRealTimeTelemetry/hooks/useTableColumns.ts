@@ -1,8 +1,10 @@
 import { computed, h } from 'vue'
+
 import { TableV2FixedDir } from 'element-plus'
 
-import FlashText from '../../telemetry/realTimeTelemetry/components/FlashText.vue'
 import { multipleRealTimeTelemetryStore } from '@/store/modules/multipleRealTimeTelemetry'
+
+import FlashText from '../../telemetry/realTimeTelemetry/components/FlashText.vue'
 
 /**
  * 表格列配置 Hook
@@ -14,11 +16,16 @@ export const useTableColumns = (options: {
   satelliteToPackId: any
   MSGMap: any
   dataMap: any
+  isCustomParam: boolean
 }) => {
   const AITStore = multipleRealTimeTelemetryStore()
 
   const columns = computed(() => {
     const columns = []
+
+    // 显式读取 customParamDataList，建立响应式依赖
+    // 这样当 store 中的数据更新时，会触发 columns 重新计算
+    const _customParamDataList = AITStore.customParamDataList
 
     // 序号列
     columns.push({
@@ -70,12 +77,16 @@ export const useTableColumns = (options: {
     // 卫星列
     options.checkedSatelliteList.value.forEach((item: any) => {
       const columnKey = `satelliteId_${item.id}`
+      // let width = options.columnWidths.value[columnKey] || 160
+      // if (Object.keys(options.customParamDataList).length) {
+      //   width = 240
+      // }
       columns.push({
         key: columnKey,
         width: options.columnWidths.value[columnKey] || 160,
         title: item.cnName,
         dataKey: columnKey,
-        class: 'param-name-column',
+        class: options.isCustomParam ? '' : 'param-name-column',
         align: 'center',
         // 自定义表头：上面显示卫星名称，下面显示时间，支持列宽调整
         headerCellRenderer: options.createResizableHeader(
@@ -84,7 +95,9 @@ export const useTableColumns = (options: {
             let time = '-'
 
             try {
-              if (options.MSGMap.value[options.satelliteToPackId.value[item.id]]) {
+              if (
+                options.MSGMap.value[options.satelliteToPackId.value[item.id]]
+              ) {
                 time =
                   options.MSGMap.value[options.satelliteToPackId.value[item.id]]
                     .obj.satelliteTime
@@ -112,24 +125,64 @@ export const useTableColumns = (options: {
           let data: any = ''
 
           try {
-            if (options.MSGMap.value[options.satelliteToPackId.value[item.id]]) {
-              data = options.MSGMap.value[options.satelliteToPackId.value[item.id]].dataMap[key]
+            if (
+              options.MSGMap.value[options.satelliteToPackId.value[item.id]]
+            ) {
+              data =
+                options.MSGMap.value[options.satelliteToPackId.value[item.id]]
+                  .dataMap[key]
             }
           } catch (error) {
             console.log(error)
           }
 
           let value = '-'
-          if (data) {
+
+          if (options.isCustomParam) {
+            let customData: any = {}
+            try {
+              customData =
+                _customParamDataList[rowData.paramIdMap[item.id]] || {}
+              if (customData.rawValue) {
+                value =
+                  `${customData.paramValue} (${customData.rawValue})` || '-'
+              } else {
+                value = `${customData.paramValue ? customData.paramValue : '-'}`
+              }
+            } catch (error) {
+              console.log(error)
+            }
+
+            return h(
+              'div',
+              {
+                class: 'satellite-header-wrapper',
+              },
+              [
+                h('div', { title: value, class: 'satellite-value' }, value),
+                h(
+                  'div',
+                  { class: 'satellite-time' },
+                  customData?.satelliteTime
+                ),
+              ]
+            )
+          } else if (data) {
             if (data.rawValue) {
-              value = `${data.paramValue} (${data.rawValue}) `
+              value = `${data.paramValue} (${data.rawValue})`
             } else {
               value = `${data.paramValue}`
             }
           }
 
           if (value.length < 2) {
-            return h('span', { title: value }, value)
+            return h(
+              'div',
+              {
+                title: value,
+              },
+              value
+            )
           }
           return h(FlashText, {
             value: value,

@@ -422,7 +422,9 @@ watch(
 
       // 默认选中第一个星座
       if (constellationList.value.length > 0) {
-        selectConstellation(constellationList.value[0])
+        selectConstellation(
+          appStore.constellation || constellationList.value[0]
+        )
       }
     }
   }

@@ -1,4 +1,5 @@
 import { ParamGroupRes } from '@common/api/sat-basic/types/ParamTypes'
+import { CustomParamDataList } from '@common/api/sat-basic/types/ParamTypes'
 import { useStorage } from '@vueuse/core'
 
 import { ref } from 'vue'
@@ -33,6 +34,16 @@ export const multipleRealTimeTelemetryStore = defineStore(
       subscribedPackages.value = packages
     }
 
+    const customParamMap = ref<Record<string, string[]>>({})
+    const setCustomParamMap = (satelliteId: string, paramIds: string[]) => {
+      customParamMap.value[satelliteId] = paramIds
+    }
+
+    const customParamDataList = ref<{ [key: string]: CustomParamDataList }>({})
+    const setCustomParamDataList = (data: CustomParamDataList) => {
+      customParamDataList.value[data.paramId] = data
+    }
+
     return {
       selectedPackages,
       setSelectedPackages,
@@ -42,6 +53,10 @@ export const multipleRealTimeTelemetryStore = defineStore(
       setCurrentWindow,
       subscribedPackages,
       setSubscribedPackages,
+      customParamMap,
+      setCustomParamMap,
+      customParamDataList,
+      setCustomParamDataList,
     }
   }
 )

@@ -89,7 +89,7 @@ const handleClick = (item: ParamGroupRes) => {
       selectedNodes.value.push(item)
     }
 
-    console.log(item, 'item --------------')
+    console.log(selectedNodes.value, 'selectedNodes.value --------------')
     AITStore.setSelectedPackages(selectedNodes.value)
   })
 }
@@ -132,11 +132,20 @@ const getParamGroup = async () => {
   if (res.status) {
     paramList.value = res.info
 
-    // 重新赋值
-    AITStore.selectedPackages = AITStore.selectedPackages.map((item) => {
-      let newData = paramList.value.find((i) => i.pkgCode == item.pkgCode)
+    // 过滤并同步 selectedNodes 和 selectedItems，只保留新数据中存在的选项
+    const validPkgCodes = new Set(paramList.value.map((i) => i.pkgCode))
+    selectedNodes.value = selectedNodes.value.filter((node) =>
+      validPkgCodes.has(node.pkgCode)
+    )
+    selectedItems.value = selectedNodes.value.map((node) => node.pkgCode)
+
+    // 用新数据替换 selectedNodes 中的旧对象
+    selectedNodes.value = selectedNodes.value.map((item) => {
+      const newData = paramList.value.find((i) => i.pkgCode === item.pkgCode)
       return newData || item
     })
+
+    AITStore.setSelectedPackages(selectedNodes.value)
 
     if (!paramList.value.length) {
       clearSelected()
@@ -196,16 +205,24 @@ const isShowFrequencyChannel = computed(() => {
   }
 })
 
-const handleFrequencyChannelChange = (value: any) => {
-  console.log(value, 'value')
-  // if (!this.updateFrequencyBand) return
-  //     const res = await SatTelemetryConsumer.updateAlnesPushChannel({
-  //       pushChannel: this.frequencyBandValue,
-  //       satelliteId: this.satellite.id,
-  //     })
-  //     if (res.data.status) {
-  //       this.$message.success('更新成功')
-  //     }
+const handleFrequencyChannelChange = async (value: any) => {
+  const satelliteIds = appStore.satelliteMultiSelectList
+    .filter((item) => item.cnName.includes('微厘'))
+    .map((i) => i.id)
+
+  if (!satelliteIds.length) {
+    ElMessage.warning('请先选择卫星')
+    return
+  }
+
+  const res = await updateAlnesPushChannel({
+    satelliteIds,
+    pushChannel: value,
+  })
+
+  if (res.status) {
+    ElMessage.success('更新成功')
+  }
 }
 
 const getCurrentPushChannelData = async () => {
@@ -213,10 +230,16 @@ const getCurrentPushChannelData = async () => {
     return
   }
 
+  const satelliteIds = appStore.satelliteMultiSelectList
+    .filter((item) => item.cnName.includes('微厘'))
+    .map((i) => i.id)
+
+  if (!satelliteIds.length) {
+    return
+  }
+
   const res = await getCurrentPushChannel({
-    satelliteIds: appStore.satelliteMultiSelectList
-      .filter((item) => item.cnName.includes('微厘'))
-      .map((i) => i.id),
+    satelliteIds,
   })
   if (res.status) {
     frequencyChannel.value = res.info.pushChannel

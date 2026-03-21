@@ -1,17 +1,24 @@
 import {
+  CustomParamDataList,
   onWSAitMessageOBJ,
   ParamGroupRes,
 } from '@common/api/sat-basic/types/ParamTypes'
 import Bus from '@satManager/utils/eventbus'
-import { getUUID } from '@monorepo/utils'
+
 import { computed, onUnmounted, ref, watch } from 'vue'
+
+import { getUUID } from '@monorepo/utils'
 
 import { multipleRealTimeTelemetryStore } from '@/store/modules/multipleRealTimeTelemetry'
 
 /**
  * 表格数据管理 Hook
  */
-export const useTableData = (props: { win: any; packId: any; tableData: any }) => {
+export const useTableData = (props: {
+  win: any
+  packId: any
+  tableData: any
+}) => {
   const AITStore = multipleRealTimeTelemetryStore()
 
   // 消息映射
@@ -19,7 +26,10 @@ export const useTableData = (props: { win: any; packId: any; tableData: any }) =
     [key: string]: {
       obj: onWSAitMessageOBJ
       dataMap: {
-        [key: string]: { paramValue: string | number; rawValue: string | number }
+        [key: string]: {
+          paramValue: string | number
+          rawValue: string | number
+        }
       }
     }
   }>({})
@@ -39,9 +49,13 @@ export const useTableData = (props: { win: any; packId: any; tableData: any }) =
   }
 
   // 监听 WebSocket 消息
-  Bus.$on('onWSMessage', (data: onWSAitMessageOBJ) => {
-    if (props.packId.value.includes(data.packageId)) {
-      changeData(data)
+  Bus.$on('onWSMessage', (data: onWSAitMessageOBJ | CustomParamDataList) => {
+    if ((data as onWSAitMessageOBJ).paramDataList) {
+      if (props.packId.value.includes(data.packageId)) {
+        changeData(data as onWSAitMessageOBJ)
+      }
+    } else {
+      AITStore.setCustomParamDataList(data as CustomParamDataList)
     }
   })
 

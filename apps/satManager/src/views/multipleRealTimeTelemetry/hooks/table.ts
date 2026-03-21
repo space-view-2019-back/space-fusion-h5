@@ -83,8 +83,10 @@ export const useTableWebSocket = () => {
 
   const sendPackageId = ref<string[]>([])
 
+  const sendCustomParams = ref<string[]>([])
+
   let timer: any = 0
-  watch([() => sendPackageId.value], () => {
+  watch([() => sendPackageId.value, () => sendCustomParams.value], () => {
     clearTimeout(timer)
     timer = setTimeout(() => {
       reconnectSocket()
@@ -93,6 +95,9 @@ export const useTableWebSocket = () => {
 
   Bus.$on('changeSubscribedPackages', () => {
     sendPackageId.value = Object.values(aitStore.subscribedPackages).flat()
+
+    sendCustomParams.value = Object.values(aitStore.customParamMap).flat()
+
     console.log('触发: sendPackageId', sendPackageId.value)
   })
 
@@ -103,12 +108,20 @@ export const useTableWebSocket = () => {
       params: sendPackageId.value.join(','),
     }
 
-    if (!data.params) {
-      return
+    if (data.params) {
+      console.log('发送事件 遥测包:', data)
+      webSocket.value?.sendMessage(data)
     }
-    console.log('发送事件:', data)
 
-    webSocket.value?.sendMessage(data)
+    const customData: WebSocketMessage = {
+      type: MessageType.Parameter,
+      params: sendCustomParams.value.join(','),
+    }
+
+    if (customData.params) {
+      console.log('发送事件 自定义包参数:', customData)
+      webSocket.value?.sendMessage(customData)
+    }
   }
 
   onMounted(() => {
