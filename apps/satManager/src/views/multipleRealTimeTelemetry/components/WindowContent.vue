@@ -288,6 +288,12 @@ const { scrollChange } = useTableScroll(TableRef)
     line-height: 1.2;
   }
 
+  .satellite-value {
+    font-size: 12px;
+    color: var(--text-regular);
+    line-height: 1.2;
+  }
+
   .satellite-time {
     font-size: 12px;
     color: var(--success-color);
@@ -359,8 +365,13 @@ const { scrollChange } = useTableScroll(TableRef)
 :deep(.cell-hover) {
   background: var(--el-table-row-hover-bg-color) !important;
 
-  span {
+  span,
+  div {
     color: var(--text-primary) !important;
+
+    &.satellite-time {
+      color: var(--success-color) !important;
+    }
   }
 }
 </style>

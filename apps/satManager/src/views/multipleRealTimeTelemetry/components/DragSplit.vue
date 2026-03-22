@@ -141,8 +141,6 @@ const handleChangePackageList = async (params: ParamGroupRes[]) => {
 
   // 为新选中的参数创建窗口（在关闭窗口之后）
   for (const node of nodesToAdd) {
-    console.log(node, '----node---- 多星')
-
     // 使用 newWindow 方法创建窗口，传递完整的窗口配置
     // 确保 key 是字符串或数字类型
     const windowConfig: any = {
