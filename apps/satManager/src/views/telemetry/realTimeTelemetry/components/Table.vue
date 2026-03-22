@@ -809,13 +809,13 @@ const getParamConfig = async () => {
 
 const rowDragendEvent = () => {
   nextTick(() => {
-    console.log(tableData.value, 'tableData.value')
-    const data = Table.value?.getTableData()
-    if (data?.tableData) {
+    // 使用 getData() 获取完整数据，避免虚拟滚动时只获取可见区域数据
+    const fullData = Table.value?.getData()
+    if (fullData?.length) {
       authRangeApi.authRangeControllerSortChange({
         satelliteId: app.satellite?.id || '',
         id: RTTStore.currentTab,
-        refIds: data.tableData.map((item: any) => item.v),
+        refIds: fullData.map((item: any) => item.v),
       })
     }
   })

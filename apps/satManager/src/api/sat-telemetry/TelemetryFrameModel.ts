@@ -161,6 +161,16 @@ export const authRangeMoveRefApi = (data: {
 }
 
 /**
+ * 移除授权（删除自定义参数包）
+ */
+export const authRangeMoveAuthApi = (data: {
+  satelliteId: string | number
+  id: string | number
+}) => {
+  return axios.postJson<void>(`/sat-basic/authRange/moveAuth`, data)
+}
+
+/**
  * 历史遥测（Echarts）
  * @param satelliteId  卫星id
  * @param paramIds  参数id数组
