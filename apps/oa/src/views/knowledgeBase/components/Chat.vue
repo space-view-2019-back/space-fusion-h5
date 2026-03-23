@@ -160,14 +160,14 @@
                 </span>
               </div>
               <div>
-                <Button
+                <!-- <Button
                   class="rounded-lg text-center"
                   @click.stop="handleDownload(item)"
                   circle
                   text
                 >
                   <el-icon><Download /></el-icon>
-                </Button>
+                </Button> -->
               </div>
             </div>
           </div>
@@ -703,7 +703,7 @@ const handlePreview = async (item: any) => {
   const type = getIcon(item.doc_name || item.document_name)
   if (!type) {
     ElMessage.info('该类型文件暂不支持预览')
-    handleDownload(item)
+    // handleDownload(item)
     return
   }
   const res: any = await downloadRegDatasetFile({

@@ -120,14 +120,14 @@
                 </div>
 
                 <div class="ml-[12px]">
-                  <Button
+                  <!-- <Button
                     class="rounded-lg text-center"
                     @click.stop="handleDownload(item)"
                     circle
                     text
                   >
                     <el-icon><Download /></el-icon>
-                  </Button>
+                  </Button> -->
                 </div>
               </div>
             </div>
@@ -171,6 +171,14 @@
 
 <script setup lang="ts">
 import { Close, Download, Loading, Tools } from '@element-plus/icons-vue'
+import {
+  downloadRegDatasetFile,
+  searchRegDatasetFile,
+} from '@oa/api/reg-dataset'
+import { searchRegDatasetFileRES } from '@oa/api/reg-dataset/types'
+import { useAppStore } from '@oa/store'
+import { useDataBaseStore } from '@oa/store/modules/DataBase'
+import eventbus from '@oa/utils/eventbus'
 import { marked } from 'marked'
 
 import { computed, onMounted, ref, watch } from 'vue'
@@ -179,12 +187,6 @@ import { ElMessage } from 'element-plus'
 
 import { SvgIcon } from '@monorepo/svgIcon'
 import { Button, Drawer, Input } from '@monorepo/ui'
-
-import { downloadRegDatasetFile, searchRegDatasetFile } from '@oa/api/reg-dataset'
-import { searchRegDatasetFileRES } from '@oa/api/reg-dataset/types'
-import { useAppStore } from '@oa/store'
-import { useDataBaseStore } from '@oa/store/modules/DataBase'
-import eventbus from '@oa/utils/eventbus'
 
 import Preview from '../../documentManage/components/Preview.vue'
 import DataBaseTree from './DataBaseTree.vue'
@@ -299,7 +301,7 @@ const handlePreview = async (item: any) => {
   const type = getIcon(item.document_keyword)
   if (!type) {
     ElMessage.info('该类型文件暂不支持预览')
-    handleDownload(item)
+    // handleDownload(item)
     return
   }
 
