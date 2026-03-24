@@ -398,6 +398,7 @@ const setCurrentSatelliteIdByPopover = (data: Satellite) => {
 const clickBreadcrumbContainer = (e: Event) => {
   if (!isLocked.value || app.satelliteMultiSelectModal) {
     if (app.satelliteMultiSelectModal) {
+      showPagerMain.value = false
       eventbus.$emit('showSatelliteMultiSelectModal')
     }
     return
@@ -468,12 +469,13 @@ watch(
     if (app.satelliteMultiSelect && app.satelliteMultiSelectModal) {
       // 更新面包屑
       breadcrumb.value = newList.map((item) => ({ label: item.cnName }))
-      // 更新当前卫星
-      if (newList.length > 0) {
-        currentConstellation.value.satellite = newList[0]
-      } else {
-        currentConstellation.value.satellite = { id: '' }
-      }
+
+      // // 更新当前卫星
+      // if (newList.length > 0) {
+      //   currentConstellation.value.satellite = newList[0]
+      // } else {
+      //   currentConstellation.value.satellite = { id: '' }
+      // }
     }
   },
   { deep: true }

@@ -8,11 +8,12 @@
 </template>
 
 <script setup lang="ts">
+import eventbus from '@common/utils/eventbus'
+
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 
 import { useAppStore } from '@/store'
 import { multipleRealTimeTelemetryStore } from '@/store/modules/multipleRealTimeTelemetry'
-import eventbus from '@common/utils/eventbus'
 
 import DragSplit from './components/DragSplit.vue'
 import PackageList from './components/PackageList.vue'
@@ -56,6 +57,7 @@ onBeforeUnmount(() => {
   app.setConstellationPageHeaderVisible(false)
   // 设置卫星多选
   app.setSatelliteMultiSelect(false)
+  app.setSatelliteMultiSelectModal(false)
   // 清空已选的包参数
   AITStore.setSelectedPackages([])
   // 取消监听事件
