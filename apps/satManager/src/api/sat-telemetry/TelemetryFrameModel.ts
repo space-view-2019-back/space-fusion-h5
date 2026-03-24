@@ -191,6 +191,7 @@ export const queryHistoryTelemetryApi = (data: {
   satelliteId: string
   paramIds: string[]
   paramTypes: number[]
+  algorithmParamIds: string[]
   timeType: number
   searchTimeRange: string[]
 }) => {
