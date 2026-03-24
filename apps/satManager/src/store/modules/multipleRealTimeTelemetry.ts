@@ -15,6 +15,10 @@ export const multipleRealTimeTelemetryStore = defineStore(
       selectedPackages.value = params
     }
 
+    // 闪烁配置（本地持久化）
+    const flashEnabled = useStorage('multipleRealTimeTelemetry-flashEnabled', true)
+    const flashDuration = useStorage('multipleRealTimeTelemetry-flashDuration', 1000) // 单位：毫秒
+
     // 动态更新标记
     const refreshCounter = ref<number>(0)
     const setRefreshCounter = (counter: number) => {
@@ -47,6 +51,8 @@ export const multipleRealTimeTelemetryStore = defineStore(
     return {
       selectedPackages,
       setSelectedPackages,
+      flashEnabled,
+      flashDuration,
       refreshCounter,
       setRefreshCounter,
       currentWindow,

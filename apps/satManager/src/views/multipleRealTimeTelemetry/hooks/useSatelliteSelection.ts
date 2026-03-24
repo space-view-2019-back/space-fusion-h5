@@ -190,7 +190,13 @@ export const useSatelliteSelection = (props: {
       )
       deleteSubscribedPackages(deletedSatelliteId)
     }
-    Bus.$emit('changeSubscribedPackages')
+
+    // 根据是否有自定义参数，触发不同的事件
+    if (Object.keys(props.customParamMap.value).length > 0) {
+      Bus.$emit('changeCustomParams')
+    } else {
+      Bus.$emit('changeSubscribedPackages')
+    }
   })
 
   // 监听当前包变化

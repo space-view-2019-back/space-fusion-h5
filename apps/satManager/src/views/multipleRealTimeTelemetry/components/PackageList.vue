@@ -7,6 +7,24 @@
 
     <!-- 主内容区域 -->
     <div class="package-list-content">
+      <div class="flash-config">
+        <div class="flash-config-item">
+          <span class="config-label">闪烁</span>
+          <Switch v-model="flashEnabled" size="small" />
+        </div>
+        <div class="flash-config-item" :class="{ disabled: !flashEnabled }">
+          <span class="config-label ml-1">高亮时间(ms)</span>
+          <InputNumber
+            v-model="flashDuration"
+            :min="100"
+            :step="100"
+            size="small"
+            style="width: 90px;"
+            :controls="false"
+            :disabled="!flashEnabled"
+          />
+        </div>
+      </div>
       <div class="flex flex-col justify-around p-[8px] py-2">
         <!-- 频段选择 -->
         <div v-if="isShowFrequencyChannel">
@@ -78,7 +96,13 @@ import { useRoute } from 'vue-router'
 
 import { ElMessage } from 'element-plus'
 
-import { FormLabel, Select, SelectOption } from '@monorepo/ui'
+import {
+  FormLabel,
+  InputNumber,
+  Select,
+  SelectOption,
+  Switch,
+} from '@monorepo/ui'
 
 import CustomInput from '@/components/CustomInput.vue'
 
@@ -128,12 +152,29 @@ const handleKeydown = (event: KeyboardEvent) => {
   }
 }
 
-// 闪烁动画相关
+// 闪烁动画相关（直接使用 store 的响应式引用）
+const flashEnabled = computed({
+  get: () => AITStore.flashEnabled,
+  set: (val) => {
+    AITStore.flashEnabled = val
+  },
+})
+const flashDuration = computed({
+  get: () => AITStore.flashDuration,
+  set: (val) => {
+    AITStore.flashDuration = val
+  },
+})
 const flashPkgCode = ref<string | null>(null)
 let flashTimer: ReturnType<typeof setTimeout> | null = null
 
 // 滚动定位到指定包
 const scrollToPackage = (pkgCode: string) => {
+  // 如果闪烁功能未启用，直接返回
+  if (!flashEnabled.value) {
+    return
+  }
+
   // 设置闪烁状态
   flashPkgCode.value = pkgCode
 
@@ -142,10 +183,10 @@ const scrollToPackage = (pkgCode: string) => {
     clearTimeout(flashTimer)
   }
 
-  // 5秒后清除闪烁状态
+  // 根据配置的时间清除闪烁状态
   flashTimer = setTimeout(() => {
     flashPkgCode.value = null
-  }, 5000)
+  }, flashDuration.value)
 }
 
 // 存储列表项的DOM引用
@@ -482,6 +523,35 @@ onMounted(() => {
   flex-direction: column;
   opacity: 1;
   transition: opacity 0.2s ease;
+}
+
+.flash-config {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: 8px;
+  border-bottom: 1px solid var(--border-dark);
+
+  .flash-config-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+
+    &.disabled {
+      opacity: 0.5;
+    }
+
+    .config-label {
+      font-size: 12px;
+      color: var(--text-regular);
+      white-space: nowrap;
+    }
+
+    .config-unit {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+  }
 }
 
 .search-bold-container {

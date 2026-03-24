@@ -12,6 +12,7 @@ const props = defineProps({
   color: { type: String, default: 'var(--success-color)' },
   textColor: { type: String, default: 'var(--text-primary)' },
   duration: { type: Number, default: 3000 },
+  enabled: { type: Boolean, default: true },
 })
 
 const isFlashing = ref(false)
@@ -49,6 +50,11 @@ let flag = true
 watch(
   () => props.value,
   (newVal, oldVal) => {
+    // 闪烁功能禁用时直接返回
+    if (!props.enabled) {
+      return
+    }
+
     if (!el.value) {
       console.log('闪烁dom未找到')
       return

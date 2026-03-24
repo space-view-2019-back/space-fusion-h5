@@ -48,15 +48,18 @@ export const useTableData = (props: {
     })
   }
 
-  // 监听 WebSocket 消息
-  Bus.$on('onWSMessage', (data: onWSAitMessageOBJ | CustomParamDataList) => {
-    if ((data as onWSAitMessageOBJ).paramDataList) {
+  // 监听 WebSocket 消息（遥测包数据）
+  Bus.$on('onWSMessage', (data: onWSAitMessageOBJ) => {
+    if (data.paramDataList) {
       if (props.packId.value.includes(data.packageId)) {
-        changeData(data as onWSAitMessageOBJ)
+        changeData(data)
       }
-    } else {
-      AITStore.setCustomParamDataList(data as CustomParamDataList)
     }
+  })
+
+  // 监听 WebSocket 消息（自选参数数据）
+  Bus.$on('onCustomParamWSMessage', (data: CustomParamDataList) => {
+    AITStore.setCustomParamDataList(data)
   })
 
   // 监听遥测类型变化
@@ -92,6 +95,7 @@ export const useTableData = (props: {
   // 组件卸载时清理事件监听
   onUnmounted(() => {
     Bus.$off('onWSMessage')
+    Bus.$off('onCustomParamWSMessage')
     Bus.$off('changeTelemetryType')
   })
 

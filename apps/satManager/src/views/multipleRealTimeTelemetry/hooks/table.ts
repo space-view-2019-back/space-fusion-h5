@@ -71,9 +71,13 @@ export const useTableSocket = () => {
 }
 
 export const useTableWebSocket = () => {
+  // 遥测包 WebSocket
   const webSocket = ref()
 
-  // 数据接收
+  // 自选参数 WebSocket
+  const customParamWebSocket = ref()
+
+  // 遥测包数据接收
   const onWSMessage = (data: any) => {
     if (!data) {
       return
@@ -81,27 +85,48 @@ export const useTableWebSocket = () => {
     Bus.$emit('onWSMessage', data)
   }
 
-  const sendPackageId = ref<string[]>([])
+  // 自选参数数据接收
+  const onCustomParamWSMessage = (data: any) => {
+    if (!data) {
+      return
+    }
+    Bus.$emit('onCustomParamWSMessage', data)
+  }
 
+  const sendPackageId = ref<string[]>([])
   const sendCustomParams = ref<string[]>([])
 
+  // 遥测包订阅变化监听
   let timer: any = 0
-  watch([() => sendPackageId.value, () => sendCustomParams.value], () => {
+  watch([() => sendPackageId.value], () => {
     clearTimeout(timer)
     timer = setTimeout(() => {
       reconnectSocket()
     }, 300)
   })
 
+  // 自选参数订阅变化监听
+  let customParamTimer: any = 0
+  watch([() => sendCustomParams.value], () => {
+    clearTimeout(customParamTimer)
+    customParamTimer = setTimeout(() => {
+      reconnectCustomParamSocket()
+    }, 300)
+  })
+
+  // 遥测包订阅事件
   Bus.$on('changeSubscribedPackages', () => {
     sendPackageId.value = Object.values(aitStore.subscribedPackages).flat()
-
-    sendCustomParams.value = Object.values(aitStore.customParamMap).flat()
-
     console.log('触发: sendPackageId', sendPackageId.value)
   })
 
-  // 重连socket
+  // 自选参数订阅事件
+  Bus.$on('changeCustomParams', () => {
+    sendCustomParams.value = Object.values(aitStore.customParamMap).flat()
+    console.log('触发: sendCustomParams', sendCustomParams.value)
+  })
+
+  // 重连遥测包 socket
   const reconnectSocket = () => {
     const data: WebSocketMessage = {
       type: MessageType.TelemetryPackage,
@@ -112,7 +137,10 @@ export const useTableWebSocket = () => {
       console.log('发送事件 遥测包:', data)
       webSocket.value?.sendMessage(data)
     }
+  }
 
+  // 重连自选参数 socket
+  const reconnectCustomParamSocket = () => {
     const customData: WebSocketMessage = {
       type: MessageType.Parameter,
       params: sendCustomParams.value.join(','),
@@ -120,22 +148,28 @@ export const useTableWebSocket = () => {
 
     if (customData.params) {
       console.log('发送事件 自定义包参数:', customData)
-      webSocket.value?.sendMessage(customData)
+      customParamWebSocket.value?.sendMessage(customData)
     }
   }
 
   onMounted(() => {
     reconnectSocket()
+    reconnectCustomParamSocket()
   })
 
   onBeforeUnmount(() => {
     webSocket.value?.safeClose()
+    customParamWebSocket.value?.safeClose()
     Bus.$off('changeSubscribedPackages')
+    Bus.$off('changeCustomParams')
   })
 
   return {
     onWSMessage,
     reconnectSocket,
     webSocket,
+    onCustomParamWSMessage,
+    reconnectCustomParamSocket,
+    customParamWebSocket,
   }
 }

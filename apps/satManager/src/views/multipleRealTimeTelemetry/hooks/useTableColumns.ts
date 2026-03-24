@@ -23,6 +23,10 @@ export const useTableColumns = (options: {
   const columns = computed(() => {
     const columns = []
 
+    // 显式读取闪烁配置，建立响应式依赖
+    const flashEnabled = AITStore.flashEnabled
+    const flashDuration = AITStore.flashDuration // 毫秒
+
     // 显式读取 customParamDataList，建立响应式依赖
     // 这样当 store 中的数据更新时，会触发 columns 重新计算
     const _customParamDataList = AITStore.customParamDataList
@@ -110,7 +114,8 @@ export const useTableColumns = (options: {
                     value: time,
                     title: time,
                     class: 'satellite-time',
-                    duration: 500,
+                    duration: flashDuration,
+                    enabled: flashEnabled,
                   })
 
             return h('div', { class: 'satellite-header-wrapper' }, [
@@ -136,7 +141,8 @@ export const useTableColumns = (options: {
                     value,
                     title: value,
                     class: 'satellite-value',
-                    duration: 500,
+                    duration: flashDuration,
+                    enabled: flashEnabled,
                   })
 
             const timeNode =
@@ -146,7 +152,8 @@ export const useTableColumns = (options: {
                     value: time,
                     title: time,
                     class: 'satellite-time',
-                    duration: 500,
+                    duration: flashDuration,
+                    enabled: flashEnabled,
                   })
 
             return h('div', { class: 'satellite-header-wrapper' }, [
@@ -161,7 +168,12 @@ export const useTableColumns = (options: {
           const value = formatValue(data)
 
           if (value === '-') return h('div', { title: value }, value)
-          return h(FlashText, { value, title: value, duration: 500 })
+          return h(FlashText, {
+            value,
+            title: value,
+            duration: flashDuration,
+            enabled: flashEnabled,
+          })
         },
       })
     })
