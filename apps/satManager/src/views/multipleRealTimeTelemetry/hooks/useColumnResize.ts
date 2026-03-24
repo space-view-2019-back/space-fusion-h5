@@ -94,7 +94,7 @@ export const useColumnResize = () => {
   const initSatelliteColumnWidth = (satelliteId: string) => {
     const key = `satelliteId_${satelliteId}`
     if (!columnWidths.value[key]) {
-      columnWidths.value[key] = 160
+      columnWidths.value[key] = 180
     }
   }
 

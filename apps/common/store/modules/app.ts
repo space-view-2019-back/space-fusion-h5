@@ -110,6 +110,13 @@ export const useAppStore = defineStore('app', () => {
   const setSatelliteMultiSelect = (value: boolean) => {
     satelliteMultiSelect.value = value
   }
+
+  // 卫星多选弹窗 禁用卫星折叠板
+  const satelliteMultiSelectModal = ref<boolean>(false)
+  const setSatelliteMultiSelectModal = (value: boolean) => {
+    satelliteMultiSelectModal.value = value
+  }
+
   // 卫星多选列表
   const localKey = 'satelliteMultiSelectList'
   const satelliteMultiSelectList = useStorage<Satellite[]>(localKey, [])
@@ -332,5 +339,7 @@ export const useAppStore = defineStore('app', () => {
     setSatelliteMultiSelectList,
     systemTime,
     getSystemTime,
+    satelliteMultiSelectModal,
+    setSatelliteMultiSelectModal,
   }
 })

@@ -31,6 +31,7 @@ watch(
     if (newVal !== oldVal && el.value) {
       el.value.style.background = props.color
       el.value.style.color = props.textColor
+
       clearTimeout(timer)
       timer = setTimeout(() => {
         if (!el.value) {
@@ -40,7 +41,7 @@ watch(
 
         el.value.style.background = ''
         el.value.style.color = ''
-      }, 3000)
+      }, 500)
     }
   }
 )
@@ -48,7 +49,7 @@ watch(
 
 <style scoped>
 .flash-text {
-  transition: background-color 0.5s;
+  transition: background-color 0.1s;
   padding: 2px 4px;
   border-radius: 4px;
 }

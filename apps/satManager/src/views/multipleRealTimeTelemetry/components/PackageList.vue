@@ -1,43 +1,67 @@
 <template>
-  <div
-    class="flex h-full w-[280px] flex-col overflow-hidden rounded-2xl border border-(--border-dark) bg-(--fill-dark)"
-  >
-    <div class="flex flex-col justify-around p-[8px] py-2">
-      <!-- 频段选择 -->
-      <div v-if="isShowFrequencyChannel">
-        <FormLabel label="频段选择">
-          <Select
-            v-model="frequencyChannel"
-            size="small"
-            @change="handleFrequencyChannelChange"
-          >
-            <SelectOption
-              v-auth="['虚拟信道切换', route, appStore?.satellite?.id]"
-              v-for="option in frequencyChannelOptions"
-              :key="option.value"
-              :label="option.label"
-              :value="option.value"
-            />
-          </Select>
-        </FormLabel>
+  <div class="package-list-container" :class="{ collapsed: isCollapsed }">
+    <!-- 折叠按钮 -->
+    <div class="collapse-btn" @click="toggleCollapse">
+      <span class="collapse-arrow" />
+    </div>
+
+    <!-- 主内容区域 -->
+    <div class="package-list-content">
+      <div class="flex flex-col justify-around p-[8px] py-2">
+        <!-- 频段选择 -->
+        <div v-if="isShowFrequencyChannel">
+          <FormLabel label="频段选择">
+            <Select
+              v-model="frequencyChannel"
+              size="small"
+              @change="handleFrequencyChannelChange"
+            >
+              <SelectOption
+                v-auth="['虚拟信道切换', route, appStore?.satellite?.id]"
+                v-for="option in frequencyChannelOptions"
+                :key="option.value"
+                :label="option.label"
+                :value="option.value"
+              />
+            </Select>
+          </FormLabel>
+        </div>
+
+        <div class="search-bold-container">
+          <CustomInput v-model="search" placeholder="遥测包搜索" />
+          <!-- 快捷键部分 - 点击仅检索参数 -->
+          <div class="shortcut-tag" @click.stop="openSearchDialogParamOnly">
+            参数Ctrl
+            <span class="ml-[2px]">K</span>
+          </div>
+        </div>
+      </div>
+      <div class="flex-1 overflow-auto">
+        <div
+          v-for="item in _paramList"
+          :key="item.pkgCode"
+          :ref="(el) => setItemRef(el, item.pkgCode)"
+          class="package-list-item"
+          :class="{
+            selected: selectedItems.includes(item.pkgCode),
+            'flash-animate': flashPkgCode === item.pkgCode,
+          }"
+          :title="item.pkgCode"
+          @click="handleClick(item)"
+        >
+          <span class="truncate select-none">
+            {{ item.pkgCode }}
+          </span>
+        </div>
       </div>
 
-      <div class="search-bold-container">
-        <CustomInput v-model="search" />
-      </div>
-    </div>
-    <div class="flex-1 overflow-auto">
-      <div
-        v-for="item in _paramList"
-        :key="item.pkgCode"
-        class="package-list-item"
-        :class="{ selected: selectedItems.includes(item.pkgCode) }"
-        @click="handleClick(item)"
-      >
-        <span class="truncate select-none">
-          {{ item.pkgCode }}
-        </span>
-      </div>
+      <!-- 搜索对话框 -->
+      <SearchPackageDialog
+        v-model="showSearchDialog"
+        :packages="paramList"
+        :tag-mode="searchDialogTagMode"
+        @select="handleSearchSelect"
+      />
     </div>
   </div>
 </template>
@@ -65,16 +89,130 @@ import {
 import { useAppStore } from '@/store'
 import { multipleRealTimeTelemetryStore } from '@/store/modules/multipleRealTimeTelemetry'
 
+import SearchPackageDialog from './SearchPackageDialog.vue'
+
 const route = useRoute()
 
 const emit = defineEmits<{
   (e: 'change', v: string[]): void
 }>()
 
+// 折叠状态
+const isCollapsed = ref(false)
+
+const toggleCollapse = () => {
+  isCollapsed.value = !isCollapsed.value
+}
+
 const appStore = useAppStore()
 const AITStore = multipleRealTimeTelemetryStore()
 const search = ref('')
 const selectedItems = ref<string[]>([])
+
+// 搜索对话框相关
+const showSearchDialog = ref(false)
+const searchDialogTagMode = ref<'both' | 'param-only'>('both')
+
+// 点击快捷键标签 - 仅检索参数
+const openSearchDialogParamOnly = () => {
+  searchDialogTagMode.value = 'param-only'
+  showSearchDialog.value = true
+}
+
+// 快捷键监听
+const handleKeydown = (event: KeyboardEvent) => {
+  if (event.ctrlKey && event.key === 'k') {
+    event.preventDefault()
+    // 快捷键打开时也仅检索参数
+    openSearchDialogParamOnly()
+  }
+}
+
+// 闪烁动画相关
+const flashPkgCode = ref<string | null>(null)
+let flashTimer: ReturnType<typeof setTimeout> | null = null
+
+// 滚动定位到指定包
+const scrollToPackage = (pkgCode: string) => {
+  // 设置闪烁状态
+  flashPkgCode.value = pkgCode
+
+  // 清除之前的定时器
+  if (flashTimer) {
+    clearTimeout(flashTimer)
+  }
+
+  // 5秒后清除闪烁状态
+  flashTimer = setTimeout(() => {
+    flashPkgCode.value = null
+  }, 5000)
+}
+
+// 存储列表项的DOM引用
+const itemRefs = new Map<string, HTMLElement>()
+
+const setItemRef = (el: any, pkgCode: string) => {
+  if (el) {
+    itemRefs.set(pkgCode, el as HTMLElement)
+  }
+}
+
+// 处理搜索选择
+const handleSearchSelect = (item: {
+  type: 'package' | 'param'
+  pkgCode: string
+  paramData?: any
+}) => {
+  if (item.pkgCode) {
+    // 滚动到指定包并闪烁
+    scrollToPackage(item.pkgCode)
+
+    // 找到对应的包数据
+    const pkg = paramList.value.find((p) => p.pkgCode === item.pkgCode)
+    // 检查包是否已选中（用于后续延迟判断）
+    const isPkgSelected = selectedItems.value.includes(item.pkgCode)
+
+    if (pkg) {
+      // 模拟点击包，调用 handleClick
+      handleClick(pkg)
+    }
+
+    // 使用 nextTick 确保 DOM 更新后再滚动
+    nextTick(() => {
+      const el = itemRefs.get(item.pkgCode)
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      }
+    })
+
+    // 如果是参数选择，发送定位事件
+    if (item.type === 'param' && item.paramData) {
+      // 如果包刚被选中，需要等待窗口创建
+      // 延迟时间需要足够长，确保 WindowContent 组件完全挂载并注册了事件监听
+      const delay = isPkgSelected ? 200 : 800
+      setTimeout(() => {
+        // paramIdMap 是 { satelliteId: paramId } 映射，取第一个值
+        const paramId = item.paramData?.paramIdMap
+          ? Object.values(item.paramData.paramIdMap)[0]
+          : undefined
+
+        console.log('PackageList emit locateParam:', {
+          pkgCode: item.pkgCode,
+          paramId,
+          pc: item.paramData?.pc,
+          pn: item.paramData?.pn,
+        })
+
+        Bus.$emit('locateParam', {
+          pkgCode: item.pkgCode,
+          paramId,
+          pc: item.paramData?.pc,
+          pn: item.paramData?.pn,
+        })
+      }, delay)
+    }
+  }
+}
 
 const selectedNodes = ref<ParamGroupRes[]>([])
 const handleClick = (item: ParamGroupRes) => {
@@ -169,12 +307,19 @@ const _paramList = computed(() => {
 })
 
 watch(
-  [() => appStore.satelliteMultiSelectList],
-  () => {
+  () => appStore.satelliteMultiSelectList,
+  (newList) => {
+    // 卫星选择数量为 0 时，清空组件列表数据
+    if (!newList || newList.length === 0) {
+      paramList.value = []
+      clearSelected()
+      return
+    }
     getParamGroup()
   },
   {
     immediate: true,
+    deep: true,
   }
 )
 
@@ -190,6 +335,10 @@ Bus.$on('closeWindow', (params: any) => {
 
 onBeforeUnmount(() => {
   Bus.$off('closeWindow')
+  document.removeEventListener('keydown', handleKeydown)
+  if (flashTimer) {
+    clearTimeout(flashTimer)
+  }
 })
 
 // 是否展示频段选择
@@ -254,21 +403,115 @@ watch(
 
 onMounted(() => {
   getCurrentPushChannelData()
+  document.addEventListener('keydown', handleKeydown)
 })
 </script>
 
 <style scoped lang="scss">
+.package-list-container {
+  position: relative;
+  display: flex;
+  height: 100%;
+  width: 250px;
+  flex-direction: row;
+  // overflow: hidden;
+  border-radius: 16px;
+  border: 1px solid var(--border-dark);
+  background: var(--fill-dark);
+  transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+  &.collapsed {
+    width: 0;
+    border: 0;
+    .collapse-btn {
+      border-left: 1px solid var(--border-dark);
+    }
+
+    .package-list-content {
+      opacity: 0;
+      pointer-events: none;
+    }
+  }
+}
+
+.collapse-btn {
+  position: absolute;
+  top: 50%;
+  right: -25px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 48px;
+  transform: translateY(-50%);
+  cursor: pointer;
+  background: var(--fill-dark);
+  border: 1px solid var(--border-dark);
+  border-left: 0;
+  border-radius: 0 8px 8px 0;
+  transition: all 0.2s ease;
+
+  &:hover {
+    background: var(--el-color-primary);
+
+    .collapse-arrow {
+      border-color: #fff;
+    }
+  }
+
+  .collapse-arrow {
+    width: 8px;
+    height: 8px;
+    border-top: 2px solid var(--text-regular);
+    border-right: 2px solid var(--text-regular);
+    transform: rotate(45deg);
+    transition: all 0.3s ease;
+  }
+}
+
+.package-list-container.collapsed {
+  .collapse-arrow {
+    transform: rotate(-135deg);
+  }
+}
+
+.package-list-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  opacity: 1;
+  transition: opacity 0.2s ease;
+}
+
 .search-bold-container {
   position: relative;
   height: 48px;
   display: flex;
   align-items: center;
+  cursor: pointer;
+
   .search-bold {
     position: absolute;
     left: 0;
     top: 0;
     width: 20px;
     height: 20px;
+  }
+
+  .shortcut-tag {
+    position: absolute;
+    right: 8px;
+    display: flex;
+    align-items: center;
+    height: 21px;
+    padding: 0 4px;
+    font-size: 10px;
+    line-height: 10px;
+    color: var(--text-white);
+    background: var(--text-secondary);
+    border-radius: 0 12px 12px 0;
+    user-select: none;
   }
 }
 
@@ -284,6 +527,14 @@ onMounted(() => {
   border-right: 2px solid transparent;
   color: var(--text-regular);
   transition: all 0.2s ease;
+  width: 250px;
+
+  span {
+    width: 250px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
 
   &:hover {
     background-color: var(--fill-darker);
@@ -292,6 +543,25 @@ onMounted(() => {
   &.selected {
     border-right-color: var(--primary-color);
     color: var(--text-primary);
+  }
+
+  &.flash-animate {
+    animation: flashAnimation 2s infinite alternate;
+  }
+}
+
+/* 闪烁动画 */
+@keyframes flashAnimation {
+  0% {
+    background-color: #a9dfd817;
+  }
+
+  50% {
+    background-color: #a9dfd893;
+  }
+
+  100% {
+    background-color: #a9dfd817;
   }
 }
 </style>

@@ -45,6 +45,7 @@
             :height="height - 5"
             :row-height="40"
             fixed
+            :row-class="rowClass"
             @scroll="scrollChange"
           />
         </template>
@@ -67,6 +68,7 @@ import { multipleRealTimeTelemetryStore } from '@/store/modules/multipleRealTime
 import { useTableSocket } from '../hooks/table'
 import { useColumnResize } from '../hooks/useColumnResize'
 import { useHoverHighlight } from '../hooks/useHoverHighlight'
+import { useParamFlash } from '../hooks/useParamFlash'
 import { useSatelliteSelection } from '../hooks/useSatelliteSelection'
 import { useTableColumns } from '../hooks/useTableColumns'
 import { useTableData } from '../hooks/useTableData'
@@ -144,6 +146,15 @@ const tableData = computed(() => {
     _uniqueKey: getUUID(),
   }))
 })
+
+// 使用参数闪烁 Hook
+const { flashIndex } = useParamFlash(TableRef, tableData, () => props.win.value)
+const rowClass = ({ rowIndex }: any) => {
+  if (rowIndex == flashIndex.value) {
+    return 'flash-param-row'
+  }
+  return ''
+}
 
 // 使用表格数据 Hook
 const { MSGMap } = useTableData({
@@ -292,12 +303,19 @@ const { scrollChange } = useTableScroll(TableRef)
     font-size: 12px;
     color: var(--text-regular);
     line-height: 1.2;
+    &.flashing {
+      color: var(--text-primary) !important;
+    }
   }
 
   .satellite-time {
     font-size: 12px;
     color: var(--success-color);
     line-height: 1.2;
+
+    &.flashing {
+      color: var(--text-primary) !important;
+    }
   }
 }
 
@@ -372,6 +390,27 @@ const { scrollChange } = useTableScroll(TableRef)
     &.satellite-time {
       color: var(--success-color) !important;
     }
+  }
+}
+
+// 参数闪烁动画
+:deep(.flash-param-row),
+:deep(tr.flash-param-row),
+:deep(.el-virtual-table__row.flash-param-row) {
+  animation: flashParamAnimation 2s infinite alternate !important;
+}
+
+@keyframes flashParamAnimation {
+  0% {
+    background-color: #a9dfd817;
+  }
+
+  50% {
+    background-color: #a9dfd893;
+  }
+
+  100% {
+    background-color: #a9dfd817;
   }
 }
 </style>

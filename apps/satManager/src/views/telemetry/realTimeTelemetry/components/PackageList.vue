@@ -77,7 +77,6 @@
     <CopyPackageDialog
       v-model="showCopyDialog"
       :package-item="currentPackageItem"
-      @confirm="handleCopyConfirm"
     />
   </div>
 </template>
@@ -222,13 +221,7 @@ const removeUserParamm = async (item: any) => {
   }
 }
 
-// 确认复制
-const handleCopyConfirm = (selectedSatellites: string[]) => {
-  console.log('复制参数包到卫星:', selectedSatellites)
-  // TODO: 调用复制 API
-  // const item = currentPackageItem.value
-  // await copyPackageApi(item.v, selectedSatellites)
-}
+
 </script>
 
 <style lang="scss" scoped>
