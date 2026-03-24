@@ -127,17 +127,28 @@ const getChartData = async () => {
     // 查找“全部”分组，批量获取所有参数 ID
     const paramAll = PQStore.tableData.find((i) => i.value == '全部')
 
+    console.log(paramAll, 'paramAll')
+
     if (paramAll) {
-      const ids = paramAll.tableData.map((i: { v: string }) => i.v)
-      if (!ids.length) {
+      const ids = paramAll.tableData
+        .filter((i: any) => i.k != '-101')
+        .map((i: { v: string }) => i.v)
+
+      const algorithmIds = paramAll.tableData
+        .filter((i: any) => i.k == '-101')
+        .map((i: { v: string }) => i.v)
+
+      if (!ids.length && !algorithmIds.length) {
         return
       }
+
       const start = new Date(query.value.time[0])
       const end = new Date(query.value.time[1])
       // 发起历史遥测数据查询
       const res = await queryHistoryTelemetryApi({
         satelliteId: app.satellite?.id || '',
         paramIds: ids,
+        algorithmParamIds: algorithmIds,
         paramTypes: query.value.paramTypes,
         timeType: 2,
         searchTimeRange: [formatByDefault(start), formatByDefault(end)],
