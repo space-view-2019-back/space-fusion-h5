@@ -97,7 +97,13 @@
       </vxe-column>
       <vxe-column field="createdAt" sortable title="创建时间" width="180" />
 
-      <vxe-column field="planLabel" title="计划标签" min-width="120">
+      <vxe-column
+        field="planLabel"
+        title="计划标签"
+        min-width="120"
+        :filters="planLabelFilters"
+        :filter-method="planLabelFilterMethod"
+      >
         <template #default="{ row }">
           <CustomTag
             v-if="row.planLabel == '1' || row.planLabel == '2'"
@@ -128,7 +134,7 @@
       <vxe-column
         field="endDate"
         title="计划结束时间"
-        width="120"
+        width="100"
         :fixed="appStore.isMobile ? '' : 'right'"
       />
 
@@ -173,7 +179,7 @@
       <vxe-column
         field="status"
         title="计划状态"
-        width="100"
+        width="80"
         :fixed="appStore.isMobile ? '' : 'right'"
       >
         <template #default="scope">
@@ -213,7 +219,7 @@
       >
         <template #default="{ row }">
           <div class="flex items-center justify-center">
-            <Tag
+            <CustomTag
               effect="plain"
               size="small"
               :type="ProcessTypeTag(row.processType).type"
@@ -223,7 +229,7 @@
                   row.processType as keyof typeof ProcessTypeMap
                 ] || '-'
               }}
-            </Tag>
+            </CustomTag>
           </div>
         </template>
       </vxe-column>
@@ -452,6 +458,15 @@ const adjustTypeMap = {
   PERSON: '6',
 }
 const adjustType = ref('')
+
+const planLabelFilters = [
+  { label: '考核', value: '1' },
+  { label: '调度', value: '2' },
+]
+
+const planLabelFilterMethod: any = ({ value, row }: any) => {
+  return row.planLabel === value
+}
 
 /**
  * 表格对齐方式

@@ -10,7 +10,8 @@
       :export-config="{ data: exportData }"
       border="none"
       :row-config="{ isHover: true }"
-      :scroll-y="{ enabled: true, gt: 0 }"
+      :scroll-y="{ enabled: true, gt: 10 }"
+      :scroll-x="{ enabled: true, gt: 10 }"
       :auto-resize="false"
     >
       <vxe-column type="seq" width="50" title="序号" fixed="left" />
@@ -86,7 +87,7 @@
       <vxe-column
         field="endDate"
         title="计划结束时间"
-        width="120"
+        width="100"
         fixed="right"
       />
 
@@ -128,7 +129,7 @@
         </template>
       </vxe-column>
 
-      <vxe-column field="status" title="计划状态" width="100" fixed="right">
+      <vxe-column field="status" title="计划状态" width="80" fixed="right">
         <template #default="scope">
           <div class="flex items-center justify-center">
             <CustomTag
@@ -161,7 +162,7 @@
       <vxe-column field="processType" title="操作类型" width="80" fixed="right">
         <template #default="{ row }">
           <div class="flex items-center justify-center">
-            <Tag
+            <CustomTag
               effect="plain"
               size="small"
               :type="ProcessTypeTag(row.processType).type"
@@ -171,7 +172,7 @@
                   row.processType as keyof typeof ProcessTypeMap
                 ] || '-'
               }}
-            </Tag>
+            </CustomTag>
           </div>
         </template>
       </vxe-column>
