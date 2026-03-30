@@ -232,7 +232,7 @@
                 v-else-if="
                   (row.userRole === UserRoleEnum.SUB_ADMIN ||
                     row.userRole === UserRoleEnum.ADMIN) &&
-                  hasAuth('设置管理员', route)
+                  hasAuth('设为管理员', route)
                 "
                 @click.stop="setAdmin(row, false)"
               >
