@@ -217,6 +217,7 @@ import { Breadcrumb, Button, Popover, Tooltip } from '@monorepo/ui'
 
 import { Satellite } from '../../../api/sat-basic/types/UserModelTypes'
 import { useAppStore } from '../../../store'
+import eventbus from '../../../utils/eventbus'
 import NavBarRight from './NavBarRight.vue'
 
 const app = useAppStore()
@@ -395,7 +396,11 @@ const setCurrentSatelliteIdByPopover = (data: Satellite) => {
 
 // 取消面包屑跳转
 const clickBreadcrumbContainer = (e: Event) => {
-  if (!isLocked.value) {
+  if (!isLocked.value || app.satelliteMultiSelectModal) {
+    if (app.satelliteMultiSelectModal) {
+      showPagerMain.value = false
+      eventbus.$emit('showSatelliteMultiSelectModal')
+    }
     return
   }
   e.preventDefault()
@@ -455,6 +460,25 @@ watch(
     deep: true,
     immediate: true,
   }
+)
+
+// 监听多选卫星列表变化，同步更新面包屑（弹窗确认后触发）
+watch(
+  () => app.satelliteMultiSelectList,
+  (newList) => {
+    if (app.satelliteMultiSelect && app.satelliteMultiSelectModal) {
+      // 更新面包屑
+      breadcrumb.value = newList.map((item) => ({ label: item.cnName }))
+
+      // // 更新当前卫星
+      // if (newList.length > 0) {
+      //   currentConstellation.value.satellite = newList[0]
+      // } else {
+      //   currentConstellation.value.satellite = { id: '' }
+      // }
+    }
+  },
+  { deep: true }
 )
 </script>
 

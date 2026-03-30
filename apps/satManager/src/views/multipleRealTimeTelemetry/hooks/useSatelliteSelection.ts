@@ -1,6 +1,6 @@
 import Bus from '@satManager/utils/eventbus'
 
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, nextTick, Ref, ref, watch } from 'vue'
 
 import { ElMessage } from 'element-plus'
 
@@ -13,6 +13,7 @@ import { multipleRealTimeTelemetryStore } from '@/store/modules/multipleRealTime
 export const useSatelliteSelection = (props: {
   win: any
   checkedSatellite: any
+  customParamMap: Ref<Record<string, string[]>>
 }) => {
   const appStore = useAppStore()
   const AITStore = multipleRealTimeTelemetryStore()
@@ -33,12 +34,28 @@ export const useSatelliteSelection = (props: {
       return []
     }
 
+    console.log(currentPack.value, 'currentPack.value.pkgId')
+
     const ids = Object.keys(currentPack.value.pkgId)
     return appStore.satelliteMultiSelectList.filter((i) => ids.includes(i.id))
   })
 
+  // 添加自定义包参数
+  const addCustomParamMap = (satelliteId: string[]) => {
+    satelliteId.forEach((item) => {
+      if (props.customParamMap.value[item]) {
+        AITStore.setCustomParamMap(item, props.customParamMap.value[item])
+      }
+    })
+  }
+
   // 添加订阅包
   const addSubscribedPackages = (satelliteId: string[]) => {
+    if (Object.keys(props.customParamMap.value).length > 0) {
+      addCustomParamMap(satelliteId)
+      return
+    }
+
     satelliteId.forEach((item) => {
       let _pkgId = ''
       // 优先使用 currentPack，因为 selectedSatelliteList 是基于它计算的，能确保包含该卫星的包ID
@@ -97,8 +114,22 @@ export const useSatelliteSelection = (props: {
     })
   }
 
+  // 删除自定义包参数
+  const deleteCustomParamMap = (satelliteId: string[]) => {
+    satelliteId.forEach((item) => {
+      if (props.customParamMap.value[item] && AITStore.customParamMap[item]) {
+        delete AITStore.customParamMap[item]
+      }
+    })
+  }
+
   // 删除订阅包
   const deleteSubscribedPackages = (deletedSatelliteId: string[]) => {
+    if (Object.keys(props.customParamMap.value).length > 0) {
+      deleteCustomParamMap(deletedSatelliteId)
+      return
+    }
+
     deletedSatelliteId.forEach((item) => {
       const _pkgId =
         AITStore.selectedPackages.find((e) => e.pkgCode == props.win.value)
@@ -160,7 +191,12 @@ export const useSatelliteSelection = (props: {
       deleteSubscribedPackages(deletedSatelliteId)
     }
 
-    Bus.$emit('changeSubscribedPackages')
+    // 根据是否有自定义参数，触发不同的事件
+    if (Object.keys(props.customParamMap.value).length > 0) {
+      Bus.$emit('changeCustomParams')
+    } else {
+      Bus.$emit('changeSubscribedPackages')
+    }
   })
 
   // 监听当前包变化

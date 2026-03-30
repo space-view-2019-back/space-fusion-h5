@@ -97,7 +97,7 @@ export interface SatelliteParam extends ParamAssignInfo {
   label: string
   value: string
   check: boolean
-  type?: 'user' | 'error' | 'system'
+  type?: 'user' | 'error' | 'system' | 'computed'
   p?: string
 }
 
@@ -155,14 +155,28 @@ export const useSatelliteParam = () => {
         type: 'user',
       })),
       // @ts-ignore
-      ...app.satelliteParamList.map((i) => ({
-        ...i,
-        label: i.l,
-        value: i.v,
-        type: 'system',
-        check:
-          RTTStore.localParamsId[i.v] || paramGroup.value[i.v]?.check || false,
-      })),
+      ...app.satelliteParamList
+        .filter((i) => i.v != '-101')
+        .map((i) => ({
+          ...i,
+          label: i.l,
+          value: i.v,
+          type: 'system',
+          check:
+            RTTStore.localParamsId[i.v] ||
+            paramGroup.value[i.v]?.check ||
+            false,
+        })),
+      // @ts-ignore
+      ...app.satelliteParamList
+        .filter((i) => i.v == '-101')
+        .map((i) => ({
+          ...i,
+          label: i.l,
+          value: i.v,
+          type: 'computed',
+          check: false,
+        })),
     ]
 
     RTTStore.setPackNodes(

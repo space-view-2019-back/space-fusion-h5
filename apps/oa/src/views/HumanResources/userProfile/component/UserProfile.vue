@@ -1011,6 +1011,12 @@ onBeforeUnmount(() => {
   }
 }
 
+:deep(.fixed-left--wrapper) {
+  .vxe-table--body-inner-wrapper {
+    scrollbar-width: none !important;
+  }
+}
+
 // 表格滚动条样式
 :deep(.vxe-table--body-wrapper) {
   &::-webkit-scrollbar {

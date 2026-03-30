@@ -1,44 +1,69 @@
 <template>
-  <Tag
+  <div
     v-bind="$attrs"
-    effect="plain"
-    size="small"
-    :type="type"
-    :class="[customType, 'custom-tag']"
+    :class="[
+      customType,
+      'custom-tag',
+      `custom-tag--${size}`,
+      `custom-tag--${effect}`,
+    ]"
     :style="{
-      paddingLeft: `${padding}px`,
-      paddingRight: `${padding}px`,
+      paddingLeft: `${padding}px !important`,
+      paddingRight: `${padding}px !important`,
     }"
   >
     <slot></slot>
-  </Tag>
+  </div>
 </template>
 
 <script setup lang="ts">
-import { Tag } from '@monorepo/ui'
-
 const props = withDefaults(
   defineProps<{
     type?: 'primary' | 'success' | 'warning' | 'info' | 'danger'
     // 自定义类型
     customType?: 'primary' | 'warning' | 'success' | 'info' | 'danger'
+    // 尺寸
+    size?: 'large' | 'default' | 'small'
+    // 效果
+    effect?: 'plain' | 'light' | 'dark'
     // 内边距
     padding?: number
   }>(),
   {
     type: 'info',
     customType: 'primary',
-    padding: 22,
+    size: 'small',
+    effect: 'light',
+    padding: 10,
   }
 )
 </script>
 
 <style scoped lang="scss">
-// .custom-tag {
-//   display: flex;
-//   align-items: center;
-//   justify-content: center;
-// }
+.custom-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  white-space: nowrap;
+  line-height: 1;
+  box-sizing: border-box;
+
+  &.custom-tag--small {
+    height: 20px;
+    font-size: 12px;
+  }
+
+  &.custom-tag--default {
+    height: 24px;
+    font-size: 14px;
+  }
+
+  &.custom-tag--large {
+    height: 32px;
+    font-size: 14px;
+  }
+}
 
 .primary {
   border: 1px solid var(--color-primary-8);
@@ -74,5 +99,50 @@ const props = withDefaults(
   border: 1px solid var(--complete-in-advance-8);
   color: var(--complete-in-advance);
   background-color: var(--complete-in-advance-9);
+}
+
+// dark effect：实色背景 + 白色文字
+.custom-tag--dark {
+  &.primary {
+    background-color: var(--color-primary);
+    border-color: var(--color-primary);
+    color: #fff;
+  }
+
+  &.warning {
+    background-color: var(--color-warning);
+    border-color: var(--color-warning);
+    color: #fff;
+  }
+
+  &.success {
+    background-color: var(--color-success);
+    border-color: var(--color-success);
+    color: #fff;
+  }
+
+  &.info {
+    background-color: var(--color-info-dark);
+    border-color: var(--color-info-dark);
+    color: #fff;
+  }
+
+  &.danger {
+    background-color: var(--color-error);
+    border-color: var(--color-error);
+    color: #fff;
+  }
+
+  &.complete-in-advance {
+    background-color: var(--complete-in-advance);
+    border-color: var(--complete-in-advance);
+    color: #fff;
+  }
+}
+
+.custom-tag--plain {
+  border: 1px solid var(--el-color-primary);
+  color: var(--el-color-primary);
+  background-color: transparent;
 }
 </style>

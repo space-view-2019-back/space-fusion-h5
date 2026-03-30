@@ -265,7 +265,7 @@
               />
             </Button>
             <!-- 文件夹下载按钮 -->
-            <Button
+            <!-- <Button
               v-if="row.type === 'folder'"
               type="info"
               size="small"
@@ -278,9 +278,9 @@
                 size="14"
                 color="var(--icon-primary)"
               />
-            </Button>
+            </Button> -->
             <!-- 文件下载按钮 -->
-            <Button
+            <!-- <Button
               v-if="row.type === 'file'"
               type="info"
               size="small"
@@ -293,7 +293,7 @@
                 size="14"
                 color="var(--icon-primary)"
               />
-            </Button>
+            </Button> -->
             <Button
               v-if="dataBase.canEdit"
               type="info"

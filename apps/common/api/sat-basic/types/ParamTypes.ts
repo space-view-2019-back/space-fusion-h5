@@ -20,6 +20,7 @@ export interface ParamGroupRes {
   sysCode: string
   pkgId: ParamIdMap
   paramList: ParamList[]
+  customParamMap?: Record<string, string[]>
 }
 
 export interface ParamList {
@@ -40,4 +41,15 @@ export interface onWSAitMessageOBJ {
   satelliteTime: string
   insertTime: string
   paramDataList: ParamDataList[]
+}
+
+export interface CustomParamDataList {
+  paramId: string
+  rawValue: string
+  paramValue: string
+  satelliteTime: string
+  insertTime: string
+  paraCode: string
+  paraName: string
+  packageId: string
 }

@@ -1,8 +1,8 @@
 <template>
   <div
-    class="chart telemetry-frame h-full rounded-[4px] border border-(--border-dark) p-[10px] pb-0"
+    class="chart telemetry-frame h-full rounded-[4px] border border-(--border-dark) pb-0"
     :class="{
-      '!p-0': onlyShowChart,
+      'p-0!': onlyShowChart,
     }"
     id="telemetry-frame"
     ref="telemetryFrameRef"
@@ -78,24 +78,25 @@
         class="header mt-[4px] flex items-center justify-between"
         v-if="data?.telemetryPlan && !onlyShowChart"
       >
-        <div class="time time-start text-xxxs">
+        <div class="time time-start text-xxs">
           {{ data.telemetryPlan.scheduledStartTime }}
         </div>
-        <div class="time time-end text-xxxs">
+
+        <!-- 进度条 -->
+        <div v-if="!onlyShowChart" class="progress-panel">
+          <Progress
+            class="progress-bar"
+            :percentage="getPercentage"
+            :format="formatPercentage"
+            :color="percentageColors"
+          >
+            <div class="text-xs">{{ getPercentage }}%</div>
+          </Progress>
+        </div>
+
+        <div class="time time-end text-xxs">
           {{ data.telemetryPlan.scheduledEndTime }}
         </div>
-      </div>
-
-      <!-- 进度条 -->
-      <div v-if="!onlyShowChart" class="progress-panel p-2">
-        <Progress
-          class="progress-bar"
-          :percentage="getPercentage"
-          :format="formatPercentage"
-          :color="percentageColors"
-        >
-          <div class="text-xs">{{ getPercentage }}%</div>
-        </Progress>
       </div>
 
       <!-- 图表面板 - 可折叠 -->
@@ -103,7 +104,7 @@
         v-show="showChartPanel"
         class="chart-panel relative"
         :class="{
-          'h-[calc(100%-90px)]': showChartPanel && !onlyShowChart,
+          'h-[calc(100%-60px)]': showChartPanel && !onlyShowChart,
           'h-full': showChartPanel && onlyShowChart,
           'h-0': !showChartPanel,
         }"
@@ -247,7 +248,7 @@ const chartHeight = computed(() => {
     return (props.expandHeight || telemetryFrameHeight.value) + 'px'
   }
 
-  return '88px'
+  return '58px'
 })
 
 // 主题颜色配置
@@ -314,7 +315,7 @@ onMounted(() => {
 
 <style scoped lang="scss">
 .chart {
-  padding: 16px 12px 0;
+  padding: 12px 12px 0;
   border: 1px solid var(--border-dark);
   transition: height 0.3s ease;
 
@@ -322,10 +323,6 @@ onMounted(() => {
 
   .header {
     height: 22px;
-
-    .time {
-      min-width: 78px;
-    }
 
     .status {
       min-width: 70px;
@@ -349,6 +346,7 @@ onMounted(() => {
 
   .progress-panel {
     padding: 8px 16px;
+    flex: 1;
 
     .progress-bar {
       width: 100%;

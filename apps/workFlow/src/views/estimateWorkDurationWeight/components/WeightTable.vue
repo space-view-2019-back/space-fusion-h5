@@ -266,6 +266,9 @@ onMounted(() => {
     }
     getList()
   })
+  eventbus.$on('refreshWeightTable', () => {
+    getList()
+  })
   eventbus.$on('openSaveDialog', (row: EstimateWorkDurationWeightVo | null) => {
     saveDialogRef.value?.open(row)
   })
@@ -277,6 +280,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   eventbus.$off('queryWeight')
+  eventbus.$off('refreshWeightTable')
   eventbus.$off('openSaveDialog')
   eventbus.$off('triggerBatchDelete')
   eventbus.$off('selectionChange')

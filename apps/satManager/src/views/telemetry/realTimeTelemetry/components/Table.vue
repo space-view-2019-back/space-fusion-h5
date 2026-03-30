@@ -2,16 +2,20 @@
   <div class="mt-[8px] table h-full overflow-hidden px-[12px]">
     <div class="header flex items-center">
       <div class="title flex flex-1 items-center text-[16px] select-none">
-        <!-- <div class="text-[12px]" v-if="isShowFrequencyChannel">
+        <div
+          class="text-[12px]"
+          v-if="isShowFrequencyChannel && currentSatelliteId"
+        >
           <FormLabel label="频段选择">
             <Select
               v-model="frequencyChannel"
-              :options="frequencyChannelOptions"
               size="small"
               style="width: 150px"
               append-to="body"
+              @change="handleFrequencyChannelChange"
             >
               <SelectOption
+                v-auth="['虚拟信道切换', route, currentSatelliteId]"
                 v-for="item in frequencyChannelOptions"
                 :key="item.value"
                 :value="item.value"
@@ -19,26 +23,39 @@
               />
             </Select>
           </FormLabel>
-        </div> -->
+        </div>
 
         <div
           class="ml-[12px] flex items-center text-sm"
           v-if="RTTStore.packType == 'system'"
         >
-          <span class="mr-[4px] text-(--text-placeholder)">星上时间：</span>
-          <span>
-            {{ RTTStore.webSocketData?.satelliteTime || '-- : -- : --' }}
-          </span>
-          <span class="mx-[4px] ml-[12px] text-(--text-placeholder)">
-            更新时间：
-          </span>
-          <span>
-            {{ RTTStore.webSocketData?.insertTime || '-- : -- : --' }}
-          </span>
+          <Checkbox v-model="showSatelliteTime">
+            <span class="mr-1 text-(--text-placeholder)">星上时间：</span>
+            <span>
+              {{ RTTStore.webSocketData?.satelliteTime || '-- : -- : --' }}
+            </span>
+          </Checkbox>
+
+          <Checkbox v-model="showInsertTime" class="mx-2 ml-3">
+            <span class="mx-1 text-(--text-placeholder)">更新时间：</span>
+            <span>
+              {{ RTTStore.webSocketData?.insertTime || '-- : -- : --' }}
+            </span>
+          </Checkbox>
         </div>
       </div>
       <div class="search">
         <div class="flex items-center rounded-lg">
+          <!-- 批量收藏按钮 -->
+          <Button
+            v-if="selectedRowIds.length > 0"
+            size="small"
+            class="mr-2"
+            @click="handleBatchCollect"
+            v-auth="['添加收藏', route, app.satellite?.id]"
+          >
+            批量收藏 ({{ selectedRowIds.length }})
+          </Button>
           <!-- 搜索框部分 -->
           <div
             class="relative flex w-[160px] items-center rounded-[12px] bg-(--fill-darker) px-[8px] py-[5px]"
@@ -99,7 +116,14 @@
           }"
           :row-class-name="scrollClass"
           @row-dragend="rowDragendEvent"
+          @checkbox-change="handleCheckboxChange"
+          @checkbox-all="handleCheckboxAll"
         >
+          <vxe-column
+            type="checkbox"
+            width="50"
+            v-if="RTTStore.packType == 'system'"
+          />
           <vxe-column
             type="seq"
             width="70"
@@ -113,7 +137,10 @@
                 class="flex w-full items-center justify-center"
               >
                 <div v-if="RTTStore.ruleParams && RTTStore.ruleParams[row.v]">
-                  <el-tooltip placement="top">
+                  <el-tooltip
+                    placement="top"
+                    popper-class="telemetry-paraCode-tag-tooltip"
+                  >
                     <template #content>
                       <span>{{ RTTStore.ruleParams[row.v] }}</span>
                     </template>
@@ -152,7 +179,13 @@
           </vxe-column>
           <vxe-column field="rawValue" title="源码值" min-width="70">
             <template #default="{ row }">
-              <FlashText :value="row.rawValue" />
+              <span
+                class="cursor-pointer rounded px-1 transition-colors hover:bg-(--fill-darker)"
+                @click="copyToClipboard(row.rawValue)"
+                :title="row.rawValue"
+              >
+                <FlashText :value="row.rawValue" />
+              </span>
             </template>
           </vxe-column>
           <vxe-column field="paramValue" title="工程值" min-width="70">
@@ -161,17 +194,36 @@
             </template>
           </vxe-column>
           <vxe-column
-            v-if="RTTStore.packType != 'system'"
+            v-if="
+              (RTTStore.packType != 'system' || showSatelliteTime) &&
+              RTTStore.packType != 'computed'
+            "
             field="satelliteTime"
             title="星上时间"
             min-width="140"
-          />
+          >
+            <template #default="{ row }">
+              {{
+                RTTStore.packType === 'system'
+                  ? RTTStore.webSocketData?.satelliteTime || '-- : -- : --'
+                  : row.satelliteTime || '-- : -- : --'
+              }}
+            </template>
+          </vxe-column>
           <vxe-column
-            v-if="RTTStore.packType != 'system'"
+            v-if="RTTStore.packType != 'system' || showInsertTime"
             field="insertTime"
             title="更新时间"
             min-width="140"
-          />
+          >
+            <template #default="{ row }">
+              {{
+                RTTStore.packType === 'system'
+                  ? RTTStore.webSocketData?.insertTime || '-- : -- : --'
+                  : row.insertTime || '-- : -- : --'
+              }}
+            </template>
+          </vxe-column>
           <vxe-column
             field="address"
             title="操作"
@@ -185,7 +237,10 @@
               >
                 <span
                   class="icon ml-[12px]"
-                  v-if="RTTStore.packType != 'system'"
+                  v-if="
+                    RTTStore.packType != 'system' &&
+                    RTTStore.packType != 'computed'
+                  "
                   @click="locateParam(row)"
                 >
                   <svg-icon
@@ -198,9 +253,13 @@
                   class="icon ml-[12px]"
                   @click="addCollect(row)"
                   v-auth="['添加收藏', route, app.satellite?.id]"
-                  v-if="RTTStore.packType != 'user'"
+                  v-if="
+                    RTTStore.packType != 'user' &&
+                    RTTStore.packType != 'computed'
+                  "
                 >
                   <svg-icon
+                    :class="{ active: RTTStore.authParamMap[row.v] }"
                     icon-class="collect"
                     size="12px"
                     color="var(--text-primary)"
@@ -208,7 +267,7 @@
                 </span>
 
                 <span
-                  v-else
+                  v-else-if="RTTStore.packType != 'computed'"
                   class="icon ml-[12px]"
                   :class="{ active: RTTStore.authParamMap[row.v] }"
                   @click="removeCollectConfirmation($event, row)"
@@ -272,15 +331,26 @@ import {
 
 import { useRoute } from 'vue-router'
 
+import { ElMessage } from 'element-plus'
+
 import { SvgIcon } from '@monorepo/svgIcon'
-import { ConfirmDialog, Tag } from '@monorepo/ui'
-import { WebSocket } from '@monorepo/ui'
-import { FormLabel, Select, SelectOption } from '@monorepo/ui'
+import { Button, ConfirmDialog, Tag } from '@monorepo/ui'
+import {
+  Checkbox,
+  FormLabel,
+  Select,
+  SelectOption,
+  WebSocket,
+} from '@monorepo/ui'
 
 import {
   ErrorParamA,
   queryAuthedParamInfo,
   watchRuleSatelliteParamApi,
+} from '@/api/sat-telemetry/TelemetryFrameModel'
+import {
+  getCurrentPushChannel,
+  updateAlnesPushChannel,
 } from '@/api/sat-telemetry/TelemetryFrameModel'
 import { useAppStore, useRealTimeTelemetryStore } from '@/store'
 import Emits from '@/utils/eventbus'
@@ -306,31 +376,44 @@ const props = withDefaults(defineProps<PropsType>(), {
 
 const route = useRoute()
 
-const Table = ref()
-watch(
-  [() => props.tableWidth],
-  debounce(() => {
-    Table.value?.recalculate(true)
-  }, 100)
-)
-
-const { text, showParamModel, searchFocus } = useSearchInput()
-
-const { addCollect, removeCollect, addViews } = useCollect()
-
-const { reconnectSocket, onWSMessage, webSocket } = useTableSocket()
-
 const RTTStore = useRealTimeTelemetryStore()
 const app = useAppStore()
 
-const tableLoading = ref(false)
+// 复制到剪贴板（兼容性处理）
+const copyToClipboard = async (text: string | number) => {
+  const str = String(text)
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(str)
+    } else {
+      // 降级方案：execCommand
+      const textarea = document.createElement('textarea')
+      textarea.value = str
+      textarea.style.cssText = 'position:fixed;left:-9999px;top:-9999px'
+      document.body.appendChild(textarea)
+      textarea.select()
+      document.execCommand('copy')
+      document.body.removeChild(textarea)
+    }
+    ElMessage.success('已复制')
+  } catch {
+    ElMessage.error('复制失败')
+  }
+}
 
-const frequencyChannel = ref('X')
+const handleFrequencyChannelChange = async (value: any) => {
+  if (!app.satellite?.id) {
+    return
+  }
+  const res = await updateAlnesPushChannel({
+    satelliteIds: [app.satellite?.id as string],
+    pushChannel: value,
+  })
 
-const frequencyChannelOptions = [
-  { label: 'X', value: 'X' },
-  { label: 'S', value: 'S' },
-]
+  if (res.status) {
+    ElMessage.success('更新成功')
+  }
+}
 
 // 是否展示频段选择
 const isShowFrequencyChannel = computed(() => {
@@ -342,6 +425,106 @@ const isShowFrequencyChannel = computed(() => {
     return true
   }
 })
+
+const getCurrentPushChannelData = async () => {
+  if (!app.satellite?.id || !isShowFrequencyChannel.value) {
+    return
+  }
+  const res = await getCurrentPushChannel({
+    satelliteIds: [app.satellite?.id as string],
+  })
+  if (res.status) {
+    frequencyChannel.value = res.info.pushChannel
+  }
+}
+
+watch([() => app.satellite?.id, () => isShowFrequencyChannel.value], () => {
+  getCurrentPushChannelData()
+})
+
+onMounted(() => {
+  getCurrentPushChannelData()
+})
+
+const Table = ref()
+watch(
+  [() => props.tableWidth],
+  debounce(() => {
+    Table.value?.recalculate(true)
+  }, 100)
+)
+
+const { text, showParamModel, searchFocus } = useSearchInput()
+
+const { addCollect, batchAddCollect, removeCollect, addViews } = useCollect()
+
+// 表格多选状态
+const selectedRowIds = ref<string[]>([])
+
+// 表格勾选变化
+const handleCheckboxChange = ({ checked, row }: any) => {
+  if (checked) {
+    if (!selectedRowIds.value.includes(row.v)) {
+      selectedRowIds.value.push(row.v)
+    }
+  } else {
+    selectedRowIds.value = selectedRowIds.value.filter((id) => id !== row.v)
+  }
+}
+
+// 表格全选/取消全选
+const handleCheckboxAll = ({ checked }: any) => {
+  if (checked) {
+    selectedRowIds.value = tableData.value.map((row: any) => row.v)
+  } else {
+    selectedRowIds.value = []
+  }
+}
+
+// 批量收藏
+const handleBatchCollect = () => {
+  if (selectedRowIds.value.length === 0) {
+    ElMessage.warning('请选择要收藏的参数')
+    return
+  }
+  batchAddCollect(selectedRowIds.value)
+}
+
+// 监听 tab 切换清空选中
+watch(
+  () => RTTStore.currentTab,
+  () => {
+    clearSelectedRows()
+  }
+)
+
+// 清空勾选状态
+const clearSelectedRows = () => {
+  selectedRowIds.value = []
+  if (Table.value) {
+    Table.value.clearCheckboxRow()
+  }
+}
+
+// 监听收藏成功事件
+Emits.$on('collectSuccess', () => {
+  clearSelectedRows()
+})
+
+const { reconnectSocket, onWSMessage, webSocket } = useTableSocket()
+
+const tableLoading = ref(false)
+
+const showSatelliteTime = ref(false)
+const showInsertTime = ref(false)
+
+const frequencyChannel = ref('')
+
+const frequencyChannelOptions = [
+  { label: '全部', value: '' },
+  { label: 'S频道', value: '01' },
+  { label: 'X频道', value: '06' },
+]
 
 /**
  *   滚动定位参数
@@ -444,6 +627,7 @@ Emits.$on('loadTableData', () => {
 onBeforeUnmount(() => {
   Emits.$off('loadTableData')
   Emits.$off('updateTableData')
+  Emits.$off('collectSuccess')
 })
 
 watch(
@@ -625,17 +809,21 @@ const getParamConfig = async () => {
 
 const rowDragendEvent = () => {
   nextTick(() => {
-    console.log(tableData.value, 'tableData.value')
-    const data = Table.value?.getTableData()
-    if (data?.tableData) {
+    // 使用 getData() 获取完整数据，避免虚拟滚动时只获取可见区域数据
+    const fullData = Table.value?.getData()
+    if (fullData?.length) {
       authRangeApi.authRangeControllerSortChange({
         satelliteId: app.satellite?.id || '',
         id: RTTStore.currentTab,
-        refIds: data.tableData.map((item: any) => item.v),
+        refIds: fullData.map((item: any) => item.v),
       })
     }
   })
 }
+
+const currentSatelliteId = computed(() => {
+  return app?.satellite?.id
+})
 
 watch([() => app.satellite?.id], () => {
   getParamConfig()
@@ -819,5 +1007,9 @@ onMounted(() => {
     border: 1px solid #a9dfd8;
     border-radius: 8px;
   }
+}
+
+.telemetry-paraCode-tag-tooltip {
+  max-width: 40% !important;
 }
 </style>

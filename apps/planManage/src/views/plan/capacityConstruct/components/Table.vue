@@ -10,7 +10,8 @@
       :export-config="{ data: exportData }"
       border="none"
       :row-config="{ isHover: true }"
-      :scroll-y="{ enabled: true, gt: 0 }"
+      :scroll-y="{ enabled: true, gt: 10 }"
+      :scroll-x="{ enabled: true, gt: 10 }"
       :auto-resize="false"
     >
       <vxe-column type="seq" width="50" title="序号" fixed="left" />
@@ -21,25 +22,29 @@
         fixed="left"
         align="left"
       />
-      <vxe-column field="projectInfo" title="所属项目" min-width="200">
-        <template #default="{ row }">
-          <div class="flex items-center justify-center">
-            {{ row.projectInfo || '-' }}
-          </div>
-        </template>
-      </vxe-column>
-      <vxe-column field="planLabel" title="计划标签" min-width="120">
+      <vxe-column
+        field="projectInfo"
+        title="所属项目"
+        min-width="200"
+      ></vxe-column>
+      <vxe-column
+        field="planLabel"
+        title="计划标签"
+        min-width="100"
+        :filters="planLabelFilters"
+        :filter-method="planLabelFilterMethod"
+      >
         <template #default="{ row }">
           <CustomTag
-            :customType="row.planLabel == '1' ? 'primary' : 'warning'"
+            :customType="row.planLabel == '考核' ? 'primary' : 'warning'"
             :padding="10"
           >
-            {{ row.planLabel == '1' ? '考核' : '调度' }}
+            {{ row.planLabel }}
           </CustomTag>
         </template>
       </vxe-column>
 
-      <vxe-column title="完成形式" field="completionFormat" min-width="100">
+      <vxe-column title="完成形式" field="completionFormat" min-width="120">
         <template #default="{ row }">
           <div class="flex items-center justify-center">
             <CustomTag
@@ -54,9 +59,9 @@
 
       <vxe-column field="responsibleDepartmentId" title="责任部门" width="120">
         <template #default="{ row }">
-          <Tag effect="plain" size="small">
+          <CustomTag effect="plain" size="small" :padding="10">
             {{ Base.deptListMap[row.responsibleDepartmentId]?.deptName || '-' }}
-          </Tag>
+          </CustomTag>
         </template>
       </vxe-column>
       <vxe-column field="responsiblePersonId" title="责任人" width="120">
@@ -95,7 +100,7 @@
       <vxe-column
         field="endDate"
         title="计划结束时间"
-        width="120"
+        width="100"
         fixed="right"
       />
 
@@ -138,7 +143,7 @@
         </template>
       </vxe-column>
 
-      <vxe-column field="status" title="计划状态" width="100" fixed="right">
+      <vxe-column field="status" title="计划状态" width="80" fixed="right">
         <template #default="scope">
           <div class="flex items-center justify-center">
             <CustomTag
@@ -171,7 +176,7 @@
       <vxe-column field="processType" title="操作类型" width="80" fixed="right">
         <template #default="{ row }">
           <div class="flex items-center justify-center">
-            <Tag
+            <CustomTag
               effect="plain"
               size="small"
               :type="ProcessTypeTag(row.processType).type"
@@ -181,7 +186,7 @@
                   row.processType as keyof typeof ProcessTypeMap
                 ] || '-'
               }}
-            </Tag>
+            </CustomTag>
           </div>
         </template>
       </vxe-column>
@@ -361,6 +366,15 @@ import { Button, ConfirmDialog, Tag } from '@monorepo/ui'
 import CapacityConstructForm from './CapacityConstructForm.vue'
 
 const emit = defineEmits(['showInfo'])
+
+const planLabelFilters = [
+  { label: '考核', value: '考核' },
+  { label: '调度', value: '调度' },
+]
+
+const planLabelFilterMethod: any = ({ value, row }: any) => {
+  return row.planLabel === value
+}
 const loading = ref(false)
 const tableRef = ref<HTMLElement>()
 const { height } = useElementSize(tableRef)
@@ -550,6 +564,13 @@ const {
 
   :deep(.vxe-table--border-line) {
     border: none;
+  }
+}
+
+:deep(.vxe-table--fixed-right-wrapper) {
+  .vxe-table--body-inner-wrapper {
+    // scrollbar-width: thin !important;
+    overflow-x: hidden;
   }
 }
 

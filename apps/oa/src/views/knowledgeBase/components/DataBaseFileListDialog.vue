@@ -50,9 +50,9 @@
           </div>
 
           <div>
-            <Button type="primary" size="small" @click="batchDownloadFiles">
+            <!-- <Button type="primary" size="small" @click="batchDownloadFiles">
               批量下载
-            </Button>
+            </Button> -->
             <span v-if="dataBase.canEdit" class="ml-[10px]">
               <Button type="danger" size="small" @click="batchDeleteFiles">
                 批量删除

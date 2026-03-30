@@ -814,7 +814,7 @@ export const useSelectDialog = (satelliteMultiple: boolean = false) => {
         }
       }
     })
-    satelliteParamList.value = info
+    satelliteParamList.value = info.filter((i) => i.c)
     // 默认第一个包
     if (info.length) {
       setSatellitePackage(info[0])
@@ -822,7 +822,10 @@ export const useSelectDialog = (satelliteMultiple: boolean = false) => {
       ElMessage.error('未查询到参数')
     }
 
-    paramCunt.value = info.reduce((total, item) => total + item.c.length, 0)
+    paramCunt.value = info.reduce(
+      (total, item) => total + (item.c?.length || 0),
+      0
+    )
   }
 
   // 分组预览

@@ -12,6 +12,11 @@ export const useCollect = () => {
     Emits.$emit('showCollectDialog', data)
   }
 
+  // 批量收藏
+  const batchAddCollect = (refIds: string[]) => {
+    Emits.$emit('showBatchCollectDialog', refIds)
+  }
+
   const removeCollect = async (row: any) => {
     if (!app.satellite?.id) {
       return
@@ -46,5 +51,5 @@ export const useCollect = () => {
     RTTStore.initUserChartParam()
   })
 
-  return { addCollect, removeCollect, addViews }
+  return { addCollect, batchAddCollect, removeCollect, addViews }
 }

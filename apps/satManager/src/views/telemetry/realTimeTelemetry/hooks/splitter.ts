@@ -28,7 +28,7 @@ export const useSplitter = () => {
 
   let isInit = true
   const adjustSize = () => {
-    if (!chartLength.value) {
+    if (chartLength.value <= 0) {
       leftPanelSize.value = 100
       tableSize.value = leftPanelSize.value
       chartGroupSize.value = 101 - leftPanelSize.value
@@ -54,6 +54,7 @@ export const useSplitter = () => {
   }
 
   onMounted(() => {
+    adjustSize()
     Bus.$on('saveCurveGroup', () => {
       if (leftPanelSize.value > 80) {
         tableSize.value = leftPanelSize.value

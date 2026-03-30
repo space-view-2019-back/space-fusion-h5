@@ -24,13 +24,24 @@
       </template>
     </VueDragSplit>
 
+    <!-- 遥测包订阅 -->
     <WebSocket
       ref="webSocket"
-      :pageName="'[多星实时遥测]'"
+      :pageName="'[多星实时遥测-遥测包]'"
       url="socket/sat-info"
       @reconnect="reconnectSocket"
       @on-w-s-message="onWSMessage"
       @on-ws-open="reconnectSocket"
+    />
+
+    <!-- 自选参数订阅 -->
+    <WebSocket
+      ref="customParamWebSocket"
+      :pageName="'[多星实时遥测-自选参数]'"
+      url="socket/sat-info"
+      @reconnect="reconnectCustomParamSocket"
+      @on-w-s-message="onCustomParamWSMessage"
+      @on-ws-open="reconnectCustomParamSocket"
     />
   </div>
 </template>
@@ -62,7 +73,14 @@ const activeTabKey = ref('')
 const windowList = ref<any[]>([])
 const VueDragSplitRef = ref<any>(null)
 
-const { onWSMessage, reconnectSocket, webSocket } = useTableWebSocket()
+const {
+  onWSMessage,
+  reconnectSocket,
+  webSocket,
+  onCustomParamWSMessage,
+  reconnectCustomParamSocket,
+  customParamWebSocket,
+} = useTableWebSocket()
 
 // 已存在的窗口 key 集合，用于跟踪当前打开的窗口
 const existingWindowKeys = ref<Set<string>>(new Set())
@@ -143,7 +161,7 @@ const handleChangePackageList = async (params: ParamGroupRes[]) => {
   for (const node of nodesToAdd) {
     // 使用 newWindow 方法创建窗口，传递完整的窗口配置
     // 确保 key 是字符串或数字类型
-    const windowConfig = {
+    const windowConfig: any = {
       key: node.pkgCode || Date.now().toString(),
       label: node.pkgCode || '未命名参数',
       value: node.pkgCode || '',

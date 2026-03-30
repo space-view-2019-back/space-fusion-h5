@@ -10,7 +10,7 @@
     <input
       v-model="inputValue"
       type="text"
-      placeholder="搜索"
+      :placeholder="placeholder"
       class="custom-input"
       @input="handleInput"
       @change="handleChange"

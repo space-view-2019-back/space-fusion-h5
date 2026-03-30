@@ -44,7 +44,7 @@
         align="left"
       />
 
-      <vxe-column title="完成形式" field="completionFormat" min-width="100">
+      <vxe-column title="完成形式" field="completionFormat" min-width="120">
         <template #default="{ row }">
           <div class="flex items-center justify-center">
             <CustomTag
@@ -57,7 +57,7 @@
         </template>
       </vxe-column>
 
-      <vxe-column field="responsibleDepartmentId" title="责任部门" width="120">
+      <vxe-column field="responsibleDepartmentId" title="责任部门" width="100">
         <template #default="{ row }">
           <div class="flex items-center justify-center">
             <Tag effect="plain" size="small">
@@ -131,7 +131,7 @@
         field="endDate"
         title="计划结束时间"
         fixed="right"
-        width="120"
+        width="100"
       />
 
       <!--   <vxe-column field="completeStartDate" title="实际开始时间" width="140">
@@ -154,7 +154,7 @@
         </template>
       </vxe-column>
 
-      <vxe-column field="status" title="计划状态" width="100" fixed="right">
+      <vxe-column field="status" title="计划状态" width="80" fixed="right">
         <template #default="scope">
           <div class="flex items-center justify-center">
             <CustomTag
@@ -183,12 +183,7 @@
           </div>
         </template>
       </vxe-column>
-      <vxe-column
-        field="processType"
-        title="操作类型"
-        width="100"
-        fixed="right"
-      >
+      <vxe-column field="processType" title="操作类型" width="80" fixed="right">
         <template #default="{ row }">
           <div class="flex items-center justify-center">
             <Tag

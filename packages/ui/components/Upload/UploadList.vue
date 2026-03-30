@@ -245,7 +245,24 @@ const traverseFileTree = (
       })
     } else if (item.isDirectory) {
       const dirReader = (item as FileSystemDirectoryEntry).createReader()
-      dirReader.readEntries(async (entries) => {
+      // readEntries 可能需要多次调用才能读取完所有条目
+      const readAllEntries = (): Promise<FileSystemEntry[]> => {
+        return new Promise((res) => {
+          const allEntries: FileSystemEntry[] = []
+          const readBatch = () => {
+            dirReader.readEntries((entries) => {
+              if (entries.length === 0) {
+                res(allEntries)
+              } else {
+                allEntries.push(...entries)
+                readBatch() // 继续读取下一批
+              }
+            })
+          }
+          readBatch()
+        })
+      }
+      readAllEntries().then(async (entries) => {
         const files = await Promise.all(
           entries.map((entry) =>
             traverseFileTree(entry, path + item.name + '/')
@@ -293,6 +310,10 @@ const addFilesToList = (files: File[]) => {
 
 // 处理拖拽事件（支持文件夹）
 const handleDrop = async (e: DragEvent) => {
+  // 阻止 el-upload 的默认处理
+  e.preventDefault()
+  e.stopPropagation()
+
   if (props.disabled || !props.allowFolder) return
 
   const items = e.dataTransfer?.items
@@ -305,17 +326,16 @@ const handleDrop = async (e: DragEvent) => {
     if (item.kind === 'file') {
       const entry = item.webkitGetAsEntry?.()
       if (entry) {
+        // 如果是目录，递归获取文件；如果是文件，直接获取
         const files = await traverseFileTree(entry)
         files.forEach((f) => {
           if (f.raw) allFiles.push(f.raw)
         })
       } else {
-        // 降级处理：直接获取文件（跳过目录）
-        const file = item.getAsFile()
-        // 检查是否为真实文件（目录的 size 通常为 0 且 type 为空）
-        if (file && file.size > 0) {
-          allFiles.push(file)
-        }
+        // 降级处理：无法通过 webkitGetAsEntry 获取 entry
+        // 此时无法准确区分文件和文件夹，跳过该项目
+        // 文件夹上传应通过"选择文件夹"按钮或支持 webkitGetAsEntry 的浏览器
+        console.warn('无法识别拖拽项目类型，请使用"选择文件夹"按钮上传')
       }
     }
   }
@@ -334,7 +354,8 @@ onMounted(() => {
       const dragger = uploadRef.value?.$el?.querySelector('.el-upload-dragger')
       if (dragger) {
         dropHandler = handleDrop as (e: DragEvent) => void
-        dragger.addEventListener('drop', dropHandler as EventListener)
+        // 使用捕获阶段（第三个参数为 true）确保优先于 el-upload 的默认处理
+        dragger.addEventListener('drop', dropHandler as EventListener, true)
       }
     })
   }
@@ -344,7 +365,7 @@ onUnmounted(() => {
   if (dropHandler) {
     const dragger = uploadRef.value?.$el?.querySelector('.el-upload-dragger')
     if (dragger) {
-      dragger.removeEventListener('drop', dropHandler as EventListener)
+      dragger.removeEventListener('drop', dropHandler as EventListener, true)
     }
   }
 })

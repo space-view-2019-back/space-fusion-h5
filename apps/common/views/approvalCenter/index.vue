@@ -8,21 +8,18 @@
             :options="systemOptions"
             style="width: 160px"
             clearable
-            size="small"
           />
         </FormLabel>
       </div>
       <div class="btn">
-        <Button type="primary" size="small" @click="handleBatch">
-          批量审批
-        </Button>
+        <Button type="primary" @click="handleBatch">批量审批</Button>
       </div>
     </div>
     <div class="table-container">
       <vxe-table
         align="center"
         :data="list"
-        :height="height - 30"
+        :height="height - 40"
         :loading="loading"
         ref="Table"
         show-overflow
@@ -554,7 +551,8 @@ onBeforeUnmount(() => {
   }
 
   .table-container {
-    height: 100%;
+    margin-top: 10px;
+    height: calc(100% - 30px);
     border-radius: 16px;
     overflow: hidden;
     box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);

@@ -204,10 +204,21 @@ const handleSave = () => {
       console.log(searchData.value, 'searchDatasearchData')
 
       try {
+        // 区分普通参数和算法计算参数
+        // k == '-101' 为算法计算参数，其他为普通参数
+        const paramIds = searchData.value.params
+          .filter((i: any) => i.k != '-101')
+          .map((i: any) => i.v)
+
+        const algorithmParamIds = searchData.value.params
+          .filter((i: any) => i.k == '-101')
+          .map((i: any) => i.v)
+
         const query: any = {
           ...searchData.value,
           paramTypes: searchData.value.paramTypes,
-          paramIds: searchData.value.params.map((i: any) => i.v),
+          paramIds,
+          algorithmParamIds,
           searchTimeRange: searchData.value.time,
         }
         formData.config.forEach((item) => {

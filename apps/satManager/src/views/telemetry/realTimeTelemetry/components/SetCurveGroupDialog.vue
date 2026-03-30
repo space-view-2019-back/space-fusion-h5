@@ -123,6 +123,7 @@ const submit = () => {
     data: {
       ...currentRow.value,
       id: currentRow.value.paramId || currentRow.value.v,
+      paramType: RTTStore.packType,
     },
   }
 

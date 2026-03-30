@@ -30,7 +30,14 @@
       </div>
       <template #footer>
         <Button @click="visible = false" size="small">取消</Button>
-        <Button type="primary" @click="submit" size="small">确定</Button>
+        <Button
+          type="primary"
+          @click="submit"
+          size="small"
+          :loading="saveLoading"
+        >
+          确定
+        </Button>
       </template>
     </Dialog>
   </div>
@@ -61,13 +68,24 @@ const form = reactive({
 const visible = ref(false)
 watch([() => visible.value], () => {
   form.collect = ''
+  form.collect = sessionStorage.getItem('collect-group') || ''
 })
 
 const _data = ref()
+const _refIds = ref<string[]>([])
+const isBatch = ref(false)
 onBeforeMount(() => {
   Emits.$on('showCollectDialog', (data: any) => {
     visible.value = true
     _data.value = data
+    isBatch.value = false
+    getSubscribeParamGroup()
+  })
+
+  Emits.$on('showBatchCollectDialog', (refIds: string[]) => {
+    visible.value = true
+    _refIds.value = refIds
+    isBatch.value = true
     getSubscribeParamGroup()
   })
 })
@@ -87,6 +105,20 @@ const getSubscribeParamGroup = async () => {
     })
     if (res.status) {
       groupList.value = res.info || []
+
+      if (!form.collect) {
+        form.collect = groupList.value[0]?.value || ''
+      } else {
+        // 检测是否是对应的包
+        const isExist = groupList.value.find(
+          (i: any) => i.label == form.collect
+        )
+        if (isExist) {
+          form.collect = isExist.value
+        }
+      }
+
+      console.log(form.collect, '--form.collect---')
     } else {
       groupList.value = []
     }
@@ -98,23 +130,31 @@ const getSubscribeParamGroup = async () => {
 
 onBeforeUnmount(() => {
   Emits.$off('showCollectDialog')
+  Emits.$off('showBatchCollectDialog')
 })
 
 // 保存分组
 const saveLoading = ref(false)
 const submit = async () => {
+  if (saveLoading.value) {
+    return
+  }
   if (!form.collect) {
     ElMessage.warning('请输入组名')
     return
   }
   saveLoading.value = true
   try {
+    // 批量收藏使用 refIds 数组，单个收藏使用 refId
+    const refIds = isBatch.value
+      ? _refIds.value
+      : [_data.value.v || _data.value?.paramId]
+
     const query = {
       satelliteId: app.satellite?.id || -1,
-      // id: 0,
       authType: '0',
       authRange: 0,
-      refId: _data.value.v || _data.value?.paramId,
+      refIds: refIds,
       authName:
         groupList.value.find((i: any) => i.value == form.collect)?.label ||
         form.collect,
@@ -126,8 +166,10 @@ const submit = async () => {
     }
     const res = await saveAuthRange(query)
     if (res.status) {
-      ElMessage.success('保存成功')
+      ElMessage.success(isBatch.value ? '批量收藏成功' : '保存成功')
       Emits.$emit('saveAuthedParamInfo')
+      Emits.$emit('collectSuccess')
+      sessionStorage.setItem('collect-group', form.collect)
       visible.value = false
     }
   } catch (error) {
