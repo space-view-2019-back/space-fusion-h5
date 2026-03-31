@@ -64,6 +64,7 @@
             field="offsetTimeType"
             width="140"
             :edit-render="{}"
+            class-name="show-column"
           >
             <template #default="{ row }">
               {{ row.offsetTimeType === 1 ? '任务开始时间' : '任务结束时间' }}
@@ -116,6 +117,7 @@
             v-if="showType !== 'detail'"
             :edit-render="{}"
             :show-overflow="false"
+            class-name="show-column"
           >
             <template #default="{ row }">
               {{
@@ -643,6 +645,12 @@ const onSubmit = async () => {
 </script>
 
 <style lang="scss" scoped>
+:deep(.show-column) {
+  overflow: visible !important;
+  .vxe-cell {
+    overflow: visible !important;
+  }
+}
 :deep(.cursor-move) {
   .vxe-cell,
   .vxe-cell--wrapper {
