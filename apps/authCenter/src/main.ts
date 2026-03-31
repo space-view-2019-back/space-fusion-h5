@@ -8,6 +8,7 @@ import { createApp } from 'vue'
 import { clearToken, getToken } from '@monorepo/auth'
 import '@monorepo/styles'
 import IconsPlugin from '@monorepo/svgIcon'
+import { isIPAddress } from '@monorepo/utils'
 
 import setupPlugins from '@/plugins'
 
@@ -20,12 +21,44 @@ import { handleRedirect } from './utils/routing'
 const app = createApp(App)
 
 /**
+ * 动态加载阿里云验证码 SDK
+ * @description 仅在非商密网环境（非IP地址访问或开发环境）下异步加载阿里云验证码 SDK，
+ * 避免在商密网环境下因无法访问外网 CDN 而阻塞页面渲染
+ */
+function loadAliyunCaptchaIfNeeded() {
+  // 商密网环境：通过IP访问 + 生产环境，不加载阿里云验证码
+  const isCommercialSecurityNetwork = isIPAddress() && import.meta.env.PROD
+
+  if (isCommercialSecurityNetwork) {
+    console.log('商密网环境，跳过阿里云验证码 SDK 加载')
+    return
+  }
+
+  // 设置阿里云验证码配置
+  window.AliyunCaptchaConfig = {
+    region: 'cn',
+    prefix: 'j1z8ta',
+  }
+
+  // 异步加载阿里云验证码 SDK
+  const script = document.createElement('script')
+  script.type = 'text/javascript'
+  script.src = 'https://o.alicdn.com/captcha-frontend/aliyunCaptcha/AliyunCaptcha.js'
+  script.async = true // 异步加载，不阻塞页面渲染
+  script.onerror = () => {
+    console.warn('阿里云验证码 SDK 加载失败，可能无法使用验证码功能')
+  }
+  document.head.appendChild(script)
+}
+
+/**
  * 应用初始化入口
  * @description 安装Vue插件，处理URL参数，挂载Vue应用实例
  */
 async function initializeApp() {
   try {
-    // 阿里云验证码已在 index.html 中全局引入，无需额外加载
+    // 异步加载阿里云验证码 SDK（仅非商密网环境）
+    loadAliyunCaptchaIfNeeded()
 
     // 安装基础插件
     app.use(setupPlugins).use(IconsPlugin)

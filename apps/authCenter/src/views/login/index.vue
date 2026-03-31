@@ -329,12 +329,13 @@ const aliyunCaptchaInstance = ref<any>(null)
 
 /**
  * 初始化阿里云验证码
+ * @description 检查阿里云验证码 SDK 是否已加载，如果未加载则跳过初始化
  */
 const initAliyunCaptcha = () => {
   // 检查全局方法是否存在
   if (!window.initAliyunCaptcha) {
-    console.error('阿里云验证码 SDK 未加载')
-    return
+    console.warn('阿里云验证码 SDK 未加载，跳过初始化')
+    return false
   }
 
   window.initAliyunCaptcha({
@@ -358,6 +359,8 @@ const initAliyunCaptcha = () => {
       aliyunCaptchaInstance.value = instance
     },
   })
+
+  return true
 }
 
 /**
