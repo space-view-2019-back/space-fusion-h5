@@ -46,9 +46,19 @@
       </div>
       <div class="search">
         <div class="flex items-center rounded-lg">
-          <!-- 批量收藏按钮 -->
+          <!-- 批量取消订阅按钮（自定义包） -->
           <Button
-            v-if="selectedRowIds.length > 0"
+            v-if="selectedRowIds.length > 0 && RTTStore.packType == 'user'"
+            size="small"
+            class="mr-2"
+            severity="danger"
+            @click="handleBatchRemoveCollect"
+          >
+            批量取消订阅 ({{ selectedRowIds.length }})
+          </Button>
+          <!-- 批量收藏按钮（系统包） -->
+          <Button
+            v-if="selectedRowIds.length > 0 && RTTStore.packType == 'system'"
             size="small"
             class="mr-2"
             @click="handleBatchCollect"
@@ -88,7 +98,7 @@
     </div>
 
     <div
-      class="mt-[12px] flex h-[calc(100%-100px)] overflow-hidden select-none"
+      class="mt-[12px] flex h-[calc(100%-100px)] overflow-hidden"
       :style="{ width: props.tableWidth + 'px' }"
     >
       <PackageList
@@ -122,7 +132,7 @@
           <vxe-column
             type="checkbox"
             width="50"
-            v-if="RTTStore.packType == 'system'"
+            v-if="RTTStore.packType == 'system' || RTTStore.packType == 'user'"
           />
           <vxe-column
             type="seq"
@@ -304,7 +314,7 @@
     <ConfirmDialog
       v-model:visible="confirmDialogVisible"
       :confirm-text="`确定`"
-      :title="`确定取消收藏【${deleteData?.l}】吗？`"
+      :title="getDeleteDialogTitle()"
       :confirm-type="`danger`"
       @confirm="deleteTestPaper"
       :loading="deleteLoading"
@@ -456,7 +466,7 @@ watch(
 
 const { text, showParamModel, searchFocus } = useSearchInput()
 
-const { addCollect, batchAddCollect, removeCollect, addViews } = useCollect()
+const { addCollect, batchAddCollect, removeCollect, batchRemoveCollect, addViews } = useCollect()
 
 // 表格多选状态
 const selectedRowIds = ref<string[]>([])
@@ -481,13 +491,23 @@ const handleCheckboxAll = ({ checked }: any) => {
   }
 }
 
-// 批量收藏
+// 批量收藏（系统包）
 const handleBatchCollect = () => {
   if (selectedRowIds.value.length === 0) {
     ElMessage.warning('请选择要收藏的参数')
     return
   }
   batchAddCollect(selectedRowIds.value)
+}
+
+// 批量取消订阅（自定义包）
+const handleBatchRemoveCollect = () => {
+  if (selectedRowIds.value.length === 0) {
+    ElMessage.warning('请选择要取消订阅的参数')
+    return
+  }
+  confirmDialogVisible.value = true
+  deleteData.value = { isBatch: true, count: selectedRowIds.value.length }
 }
 
 // 监听 tab 切换清空选中
@@ -789,9 +809,30 @@ const removeCollectConfirmation = (event: any, row: any) => {
 }
 
 const deleteLoading = ref(false)
-const deleteTestPaper = () => {
+const deleteProgress = ref(0)
+
+// 获取删除确认对话框标题
+const getDeleteDialogTitle = () => {
+  if (deleteData.value?.isBatch) {
+    if (deleteLoading.value) {
+      return `正在取消订阅... (${deleteProgress.value}/${deleteData.value?.count})`
+    }
+    return `确定取消订阅选中的 ${deleteData.value?.count} 个参数吗？`
+  }
+  return `确定取消收藏【${deleteData.value?.l}】吗？`
+}
+
+const deleteTestPaper = async () => {
   deleteLoading.value = true
-  removeCollect(deleteData.value)
+  deleteProgress.value = 0
+  if (deleteData.value?.isBatch) {
+    await batchRemoveCollect(selectedRowIds.value, (current) => {
+      deleteProgress.value = current
+    })
+    clearSelectedRows()
+  } else {
+    removeCollect(deleteData.value)
+  }
   deleteLoading.value = false
   confirmDialogVisible.value = false
 }

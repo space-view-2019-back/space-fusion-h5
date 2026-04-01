@@ -136,12 +136,19 @@ watch([() => app.satellite?.id], () => {
 // 获取收藏参数
 useQueryAuthedParamGroup()
 
+// 处理页面刷新/关闭时清除 collect-group
+const handleBeforeUnload = () => {
+  sessionStorage.removeItem('collect-group')
+}
+
 onMounted(() => {
   app.setConstellationPageHeaderVisible(true)
+  window.addEventListener('beforeunload', handleBeforeUnload)
 })
 onBeforeUnmount(() => {
   app.setConstellationPageHeaderVisible(false)
   sessionStorage.removeItem('collect-group')
+  window.removeEventListener('beforeunload', handleBeforeUnload)
 })
 </script>
 
