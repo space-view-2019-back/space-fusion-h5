@@ -189,8 +189,10 @@ export const useFormDesign = () => {
           tableLabel: component.label,
           tableName: component.tableConfig?.tableName,
           controls: component.subTableComponents.map((item: any) => {
+            // 移除旧的 controlConfig，避免嵌套传递旧值
+            const { controlConfig: oldControlConfig, ...restItem } = item
             return {
-              ...item,
+              ...restItem,
               defaultValue: '',
               // 基础属性
               controlType: getControlType(item),
@@ -199,7 +201,7 @@ export const useFormDesign = () => {
               visible: item.print,
               mainTableField: true,
 
-              controlConfig: item,
+              controlConfig: restItem, // 使用清理后的最新数据
               dateConfig: getDateConfig(item),
               fillBlankConfig: getFillBlankConfig(item),
             }

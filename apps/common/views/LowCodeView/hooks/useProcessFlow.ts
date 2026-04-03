@@ -71,13 +71,13 @@ export function useProcessFlow(form: any, currentNodeId: any) {
     if (
       !Array.isArray(data) ||
       (Array.isArray(data) &&
-        !data.filter((item: any) => item.value || item.userId || item.id)
+        !data.filter((item: any) => item?.value || item?.userId || item?.id)
           .length)
     ) {
       return []
     }
     return data
-      .map((item: any) => item.value || item.userId || item.id)
+      .map((item: any) => item?.value || item?.userId || item?.id)
       .filter((i) => i)
   }
 
