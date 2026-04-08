@@ -1,5 +1,9 @@
 <template>
-  <div class="sub-table-container" ref="subTableContainer">
+  <div
+    class="sub-table-container"
+    ref="subTableContainer"
+    :style="containerStyle"
+  >
     <!-- 表格标题 -->
     <div class="sub-table-label" v-if="props.showType != 'create'">
       <span>{{ config.label }}</span>
@@ -20,7 +24,14 @@
     </div>
 
     <!-- 表格容器（相对定位，用于蒙层定位） -->
-    <div class="table-wrapper" ref="tableWrapper">
+    <div
+      class="table-wrapper"
+      :class="{
+        showFooter: isShowAddBtn,
+        detailTable: showType == 'edit',
+      }"
+      ref="tableWrapper"
+    >
       <!-- 表格主体 -->
       <vxe-grid
         ref="gridRef"
@@ -28,13 +39,15 @@
         :columns="tableColumns"
         border="none"
         :edit-rules="editRules"
+        :height="tableHeight"
         :merge-cells="cellMerge.mergeList.value"
-        show-overflow
         :row-config="{
           isHover: true,
           keyField: '_id',
+          drag: props.showType === 'create',
         }"
         @cell-click="handleRowClick"
+        @row-dragend="handleRowDragEnd"
       >
         <!-- 自定义序号列 -->
         <template #customSeq="{ $rowIndex }">
@@ -88,7 +101,11 @@
             <!-- PC 端：普通输入框 -->
             <Input
               v-model="row[column.field]"
-              placeholder="请输入"
+              :placeholder="
+                FormItemIsDisable(column)
+                  ? '-'
+                  : column.params.placeholder || '请输入'
+              "
               :disabled="FormItemIsDisable(column)"
               v-bind="column.params.props"
               v-else-if="!appStore.isMobile"
@@ -172,6 +189,126 @@
           </div>
         </template>
 
+        <!-- 图片上传 -->
+        <template #uploadImage="{ row, column }">
+          <div class="sub-table-upload-compact">
+            <!-- 可编辑状态：紧凑按钮 -->
+            <template v-if="!FormItemIsDisable(column) && !appStore.isMobile">
+              <el-popover
+                placement="bottom"
+                :width="280"
+                trigger="click"
+                popper-class="upload-popover"
+              >
+                <template #reference>
+                  <el-button size="small" type="primary" link>
+                    <el-icon><Picture /></el-icon>
+                    {{
+                      row[column.field]?.length
+                        ? `${row[column.field].length}张图片`
+                        : '上传图片'
+                    }}
+                  </el-button>
+                </template>
+                <UploadImage
+                  v-model="row[column.field]"
+                  :system-id="appStore.systemId"
+                  :is-mobile="false"
+                  :disabled="false"
+                  v-bind="column.params.props"
+                />
+              </el-popover>
+            </template>
+            <!-- 只读状态：紧凑预览 -->
+            <div v-else class="compact-preview">
+              <el-popover
+                v-if="row[column.field] && row[column.field].length"
+                placement="bottom"
+                :width="200"
+                trigger="hover"
+              >
+                <template #reference>
+                  <el-button size="small" type="primary" link>
+                    <el-icon><Picture /></el-icon>
+                    {{ row[column.field].length }}张图片
+                  </el-button>
+                </template>
+                <div class="image-preview-grid">
+                  <img
+                    v-for="(url, index) in row[column.field]"
+                    :key="index"
+                    :src="url"
+                    class="preview-thumb-small"
+                    @click="handlePreviewImage(url)"
+                  />
+                </div>
+              </el-popover>
+              <span v-else class="empty-text">-</span>
+            </div>
+          </div>
+        </template>
+
+        <!-- 文件上传 -->
+        <template #uploadFile="{ row, column }">
+          <div class="sub-table-upload-compact">
+            <!-- 可编辑状态：紧凑按钮 -->
+            <template v-if="!FormItemIsDisable(column) && !appStore.isMobile">
+              <el-popover
+                placement="bottom"
+                :width="320"
+                trigger="click"
+                popper-class="upload-popover"
+              >
+                <template #reference>
+                  <el-button size="small" type="primary" link>
+                    <el-icon><Document /></el-icon>
+                    {{ getFileCount(row[column.field]) }}
+                  </el-button>
+                </template>
+                <UploadList
+                  :file-list="row[column.field]"
+                  :system-id="appStore.systemId"
+                  :is-mobile="false"
+                  :disabled="false"
+                  v-bind="column.params.props"
+                  :max-height="150"
+                  @update:file-list="handleUpdateFileList(row, column, $event)"
+                />
+              </el-popover>
+            </template>
+            <!-- 只读状态：紧凑预览 -->
+            <div v-else class="compact-preview">
+              <el-popover
+                v-if="row[column.field] && row[column.field].length"
+                placement="bottom"
+                :width="240"
+                trigger="hover"
+              >
+                <template #reference>
+                  <el-button size="small" type="primary" link>
+                    <el-icon><Document /></el-icon>
+                    {{ getFileCount(row[column.field]) }}
+                  </el-button>
+                </template>
+                <div class="file-preview-list-compact">
+                  <div
+                    v-for="(url, index) in row[column.field]"
+                    :key="index"
+                    class="file-item-compact"
+                    @click="handlePreviewFile(url)"
+                  >
+                    <el-icon><Document /></el-icon>
+                    <span class="file-name-compact">
+                      {{ extractFilename(url) }}
+                    </span>
+                  </div>
+                </div>
+              </el-popover>
+              <span v-else class="empty-text">-</span>
+            </div>
+          </div>
+        </template>
+
         <!-- 序号列 -->
         <template #seq="data">
           <div>{{ data.$rowIndex + 1 }}</div>
@@ -196,6 +333,7 @@
         @mousemove.prevent="handleOverlayMouseMove"
         @mouseup.prevent="handleOverlayMouseUp"
         @mouseleave="handleOverlayMouseLeave"
+        @wheel.prevent="handleOverlayWheel"
       >
         <div
           v-for="(_, rowIndex) in cellMerge.gridRows.value"
@@ -326,6 +464,7 @@
                   :input-full-width="true"
                   :system-id="appStore.systemId"
                   :userDialogTitle="item.placeholder"
+                  :viewType="showType === 'edit' ? 'details' : 'add'"
                 />
               </div>
             </template>
@@ -346,12 +485,29 @@
       </template>
     </Dialog>
 
+    <!-- 图片预览对话框 -->
+    <Dialog
+      v-model:visible="previewVisible"
+      title="图片预览"
+      append-to-body
+      width="600px"
+      class="image-preview-dialog"
+    >
+      <div class="preview-image-container">
+        <img :src="previewUrl" alt="预览图片" class="preview-image-full" />
+      </div>
+    </Dialog>
+
     <!-- 文件转数据对话框 -->
   </div>
 </template>
 
 <script setup lang="ts">
+import { Document, Picture } from '@element-plus/icons-vue'
+import { useElementSize } from '@vueuse/core'
+import { fi } from 'element-plus/es/locale'
 import { cloneDeep } from 'lodash-es'
+import { log } from 'vxe-table'
 
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 
@@ -366,14 +522,21 @@ import {
   InputNumber,
   SelectV2,
   Tooltip,
+  UploadImage,
+  UploadList,
   UserSelectSearch,
 } from '@monorepo/ui'
 
 import { useLowCode } from '../../../store'
 import { useAppStore } from '../../../store/modules/app'
 import { FormOperationPermissionEnum } from '../../lowCodeProcess/config'
-import { parseBlankTemplate } from '../hooks'
+import { parseBlankTemplate, useAutoRowHeight } from '../hooks'
 import { useCellMerge } from '../hooks/useCellMerge'
+import {
+  extractFilename,
+  uploadPendingFiles,
+  useUploadPreview,
+} from '../hooks/useUploadPreview'
 import BlankFillInput from './BlankFillInput.vue'
 
 // ==================== Props & Emits ====================
@@ -383,7 +546,7 @@ const props = defineProps<{
   subDataList: any
   disabled?: boolean
   showType?: 'add' | 'edit' | 'create' // edit 审批详情页
-  height?: number
+  height?: number | string // 支持数字或字符串如 '80vh'
   mergeCells?: any[]
   visible?: boolean
   currentNode?: any[]
@@ -407,6 +570,24 @@ const tableWrapper = ref<any>(null)
 const gridRef = ref<any>(null)
 const formRef = ref<any>(null)
 const fileToDataDialogRef = ref<any>(null)
+
+// 容器动态样式
+const containerStyle = computed(() => {
+  if (props.height) {
+    // 如果传入了高度，使用传入的高度
+    const heightValue =
+      typeof props.height === 'number' ? `${props.height}px` : props.height
+    return { height: heightValue }
+  }
+  return {}
+})
+
+// 表格高度
+const { height: tableHeight } = useElementSize(tableWrapper)
+
+// 自动行高同步（解决 fixed 列不对齐问题）
+const { syncFixedRowHeight, initResizeObserver } = useAutoRowHeight(gridRef)
+
 // ==================== 表格数据管理 ====================
 
 const tableData = ref<any[]>([])
@@ -422,9 +603,16 @@ const generateBaseData = () => {
 
   const baseObj: any = {}
   props.config.tableConfig.controls.forEach((control: any) => {
-    // 安全检查：确保 controlConfig 存在且有 multiple 属性
-    const isMultiple = control.controlConfig?.multiple
-    baseObj[control.fieldName] = isMultiple ? [] : ''
+    // 获取控件类型
+    const controlType = control.controlConfig?.type || control.type
+    // 上传组件始终使用数组
+    if (controlType === 'uploadImage' || controlType === 'uploadFile') {
+      baseObj[control.fieldName] = []
+    } else {
+      // 安全检查：确保 controlConfig 存在且有 multiple 属性
+      const isMultiple = control.controlConfig?.multiple
+      baseObj[control.fieldName] = isMultiple ? [] : ''
+    }
   })
 
   baseData.value = baseObj
@@ -535,9 +723,54 @@ const getMergedColumnKey = (row: any) => {
 // ==================== 数据同步 ====================
 
 /**
- * 发送表格数据变更消息
+ * 获取上传字段列表
  */
-const sendMsg = () => {
+const uploadFields = computed(() => {
+  if (!props.config.tableConfig?.controls) return []
+
+  return props.config.tableConfig.controls
+    .filter((control: any) => {
+      const controlType = control.controlConfig?.type || control.type
+      return controlType === 'uploadImage' || controlType === 'uploadFile'
+    })
+    .map((control: any) => ({
+      fieldName: control.fieldName,
+      type: control.controlConfig?.type || control.type,
+    }))
+})
+
+/**
+ * 处理单行数据的待上传文件
+ */
+const processRowPendingFiles = async (rowData: any): Promise<any> => {
+  const processedData = { ...rowData }
+
+  for (const field of uploadFields.value) {
+    const fieldValue = processedData[field.fieldName]
+
+    if (Array.isArray(fieldValue) && fieldValue.length > 0) {
+      // 检查是否有待上传的文件（有 raw 但没有 url）
+      const hasPendingFiles = fieldValue.some(
+        (item: any) => item && item.raw && !item.url
+      )
+
+      if (hasPendingFiles) {
+        // 上传待上传的文件，返回 URL 数组
+        processedData[field.fieldName] = await uploadPendingFiles(
+          appStore.systemId,
+          fieldValue
+        )
+      }
+    }
+  }
+
+  return processedData
+}
+
+/**
+ * 发送表格数据变更消息（异步，先处理待上传文件）
+ */
+const sendMsg = async () => {
   if (isUnmounted.value) return
 
   const key =
@@ -545,22 +778,25 @@ const sendMsg = () => {
       ? props.config.fieldName
       : props.config.tableConfig.tableName
 
-  emits('changeTableData', {
-    tableName: key,
-    tableData: tableData.value.map((item: any) => {
+  // 处理每行数据的待上传文件
+  const processedTableData = await Promise.all(
+    tableData.value.map(async (item: any, index: number) => {
+      // 先处理待上传文件
+      const processedItem = await processRowPendingFiles(item)
+
       // 清理临时字段
-      Object.keys(item).forEach((key) => {
+      Object.keys(processedItem).forEach((key) => {
         if (key.includes('_KEY')) {
-          delete item[key]
+          delete processedItem[key]
         }
       })
 
       // 处理模板数据，生成 data 属性
-      if (item.templateMap) {
-        Object.keys(item.templateMap).forEach((fieldName) => {
-          const templateInfo = item.templateMap[fieldName]
+      if (processedItem.templateMap) {
+        Object.keys(processedItem.templateMap).forEach((fieldName) => {
+          const templateInfo = processedItem.templateMap[fieldName]
           if (templateInfo && templateInfo.isTemplate && templateInfo.value) {
-            const fieldData = item[fieldName]
+            const fieldData = processedItem[fieldName]
             if (Array.isArray(fieldData)) {
               // 将模板中的 {{{bank}}} 占位符替换为数组中的值
               let processedValue = templateInfo.value
@@ -570,14 +806,28 @@ const sendMsg = () => {
                   value || ''
                 )
               })
-              item[`${fieldName}_data`] = processedValue
+              processedItem[`${fieldName}_data`] = processedValue
             }
           }
         })
       }
 
-      return item
-    }),
+      return processedItem
+    })
+  )
+
+  // 更新本地数据（将处理后的 URL 回写到 tableData）
+  processedTableData.forEach((processedItem, index) => {
+    for (const field of uploadFields.value) {
+      if (processedItem[field.fieldName]) {
+        tableData.value[index][field.fieldName] = processedItem[field.fieldName]
+      }
+    }
+  })
+
+  emits('changeTableData', {
+    tableName: key,
+    tableData: processedTableData,
   })
 }
 
@@ -585,10 +835,15 @@ const sendMsg = () => {
 
 const isUnmounted = ref(false)
 
+// ResizeObserver 监听行高变化
 onMounted(() => {
   sendMsg()
   // 在数据加载后刷新合并单元格
   applyMergeCells(200)
+  // 初始化 ResizeObserver（自动行高同步）
+  nextTick(() => {
+    initResizeObserver()
+  })
 })
 
 // 监听 mergeCells 变化
@@ -615,8 +870,24 @@ const initTableData = () => {
 
   // 创建模式：直接使用数据
   if (props.showType == 'create') {
-    tableData.value =
-      props.subDataList[props.config.tableConfig.tableName] || defaultData
+    const sourceData = props.subDataList[props.config.tableConfig.tableName] || defaultData
+
+    // 如果 tableData 已有数据且长度一致，保持当前顺序（避免拖拽排序后回滚）
+    // 只更新数据内容，不改变顺序
+    if (tableData.value.length > 0 && tableData.value.length === sourceData.length) {
+      // 按 _id 匹配更新数据内容
+      tableData.value = tableData.value.map((currentRow: any) => {
+        const sourceRow = sourceData.find((row: any) => row._id === currentRow._id)
+        if (sourceRow) {
+          // 保持当前行的顺序，但更新内容
+          return { ...sourceRow, _id: currentRow._id }
+        }
+        return currentRow
+      })
+    } else {
+      // 首次初始化或数据长度变化，直接使用源数据
+      tableData.value = sourceData
+    }
     return
   }
 
@@ -644,7 +915,7 @@ const initTableData = () => {
   // 编辑模式：直接回显数据
   if (props.showType == 'edit') {
     tableData.value = props.subDataList[tableName] || defaultData
-    console.log(props.subDataList, 'props.subDataList')
+    console.log(props.subDataList, tableName, 'props.subDataList-------------')
   }
 }
 
@@ -663,9 +934,10 @@ watch(
 
 // 监听配置和数据变化，更新表格数据
 watch(
-  [() => () => props.subDataList, () => props.visible],
+  [() => props.subDataList, () => props.visible],
   () => {
     initTableData()
+    console.log(props.subDataList, '------props.subDataList-------1111111')
   },
   {
     deep: true,
@@ -827,6 +1099,8 @@ const getMinWidth = (controlConfig: any) => {
     datePicker: controlConfig.props?.type === 'daterange' ? 360 : 260,
     userSelectSearch: 300,
     input: controlConfig.props?.type === 'textarea' ? 300 : 220,
+    uploadImage: 280,
+    uploadFile: 300,
   }
 
   return widthMap[controlConfig.type] || 220
@@ -838,17 +1112,17 @@ const getMinWidth = (controlConfig: any) => {
 const tableColumns = computed(() => {
   let columns = [
     {
-      field: '_seq',
+      type: 'seq',
       title: '序号',
       width: 60,
       align: 'center' as const,
       showOverflow: true,
-      slots: { default: 'customSeq' },
+      dragSort: props.showType === 'create',
     },
     ...props.config.tableConfig.controls
       .filter((control: any) => control.print !== false)
       .map((control: any) => {
-        // 安全获取 controlConfig
+        // 安全获取 controlConfig，但使用 control 的最新值覆盖
         const controlConfig = control.controlConfig || control
         return {
           field: control.fieldName,
@@ -857,7 +1131,8 @@ const tableColumns = computed(() => {
           align: controlConfig.type === 'input' ? 'left' : ('center' as const),
           showOverflow: true,
           params: {
-            ...controlConfig,
+            ...controlConfig, // 先展开 controlConfig（可能包含额外配置）
+            ...control,       // 再展开 control，确保使用最新值（如 placeholder、label）
             tableName: getTableName(),
           },
           slots: { default: controlConfig.type },
@@ -870,6 +1145,7 @@ const tableColumns = computed(() => {
       minWidth: 100,
       align: 'center' as const,
       showOverflow: true,
+      fixed: props.showType == 'add' ? ('right' as const) : undefined,
       slots: { default: 'operate' },
     },
   ]
@@ -887,6 +1163,16 @@ const tableColumns = computed(() => {
 
   return columns
 })
+
+// ==================== 上传预览功能 ====================
+
+const {
+  previewVisible,
+  previewUrl,
+  previewType,
+  handlePreviewImage,
+  handlePreviewFile,
+} = useUploadPreview()
 
 // ==================== 单元格合并功能 ====================
 
@@ -1063,9 +1349,109 @@ watch(
 // 滚动同步的 RAF ID
 let scrollRafId: number | null = null
 
+// 持续同步定时器（用于滚动条拖拽等非事件触发的情况）
+let continuousSyncTimer: number | null = null
+
 // 上次的滚动位置
 let lastScrollLeft = 0
 let lastScrollTop = 0
+
+/**
+ * 获取 vxe-table 的滚动容器（vxe-table 4.x 的滚动容器是 body-inner-wrapper）
+ */
+const getScrollContainer = () => {
+  if (!gridRef.value) return null
+
+  // vxe-table 4.x: 滚动容器是 .vxe-table--body-inner-wrapper
+  const scrollContainer = gridRef.value.$el?.querySelector(
+    '.vxe-table--body-inner-wrapper'
+  )
+
+  // 兼容旧版本：如果找不到，尝试使用 body-wrapper
+  if (!scrollContainer) {
+    return gridRef.value.$el?.querySelector('.vxe-table--body-wrapper')
+  }
+
+  return scrollContainer
+}
+
+/**
+ * 强制同步蒙层位置（不依赖事件触发）
+ * 关键：确保滚动条拖拽时蒙层正确吸附
+ */
+const forceSyncOverlayPosition = () => {
+  if (!overlayRef.value || !gridRef.value) return
+
+  try {
+    const tableBodyWrapper = getScrollContainer()
+    const headerWrapper = gridRef.value.$el?.querySelector(
+      '.vxe-table--header-wrapper'
+    )
+
+    if (!tableBodyWrapper) return
+
+    // 获取当前滚动位置
+    const scrollLeft = tableBodyWrapper.scrollLeft
+    const scrollTop = tableBodyWrapper.scrollTop
+
+    // 同步蒙层滚动位置（强制同步，不判断是否变化）
+    overlayRef.value.scrollLeft = scrollLeft
+    overlayRef.value.scrollTop = scrollTop
+
+    // 更新记录的滚动位置
+    lastScrollLeft = scrollLeft
+    lastScrollTop = scrollTop
+
+    // 同步蒙层的尺寸和位置（确保对齐）
+    if (headerWrapper) {
+      const headerHeight = headerWrapper.offsetHeight || 0
+      overlayRef.value.style.top = `${headerHeight}px`
+      overlayRef.value.style.left = '0px'
+
+      // 使用外层容器的尺寸
+      const outerWrapper = gridRef.value.$el?.querySelector(
+        '.vxe-table--body-wrapper'
+      )
+      const wrapperWidth =
+        outerWrapper?.clientWidth || tableBodyWrapper.clientWidth || 0
+      const wrapperHeight =
+        outerWrapper?.clientHeight || tableBodyWrapper.clientHeight || 0
+      overlayRef.value.style.width = `${wrapperWidth}px`
+      overlayRef.value.style.height = `${wrapperHeight}px`
+    }
+  } catch (error) {
+    console.error('强制同步蒙层位置失败:', error)
+  }
+}
+
+/**
+ * 启动持续同步（在合并模式下持续监听滚动变化）
+ * 关键：解决滚动条拖拽不触发 scroll 事件的问题
+ */
+const startContinuousSync = () => {
+  if (continuousSyncTimer !== null) {
+    clearInterval(continuousSyncTimer)
+  }
+
+  // 每 50ms 检查一次滚动位置（平衡性能和响应速度）
+  continuousSyncTimer = setInterval(() => {
+    if (!cellMerge.isMergeMode.value) {
+      stopContinuousSync()
+      return
+    }
+    forceSyncOverlayPosition()
+  }, 50)
+}
+
+/**
+ * 停止持续同步
+ */
+const stopContinuousSync = () => {
+  if (continuousSyncTimer !== null) {
+    clearInterval(continuousSyncTimer)
+    continuousSyncTimer = null
+  }
+}
 
 /**
  * 同步蒙层滚动（使用 RAF 优化）
@@ -1073,37 +1459,13 @@ let lastScrollTop = 0
 const syncOverlayScroll = () => {
   if (!overlayRef.value || !gridRef.value) return
 
-  // 取消之前的 RAF
   if (scrollRafId !== null) {
     cancelAnimationFrame(scrollRafId)
   }
 
   scrollRafId = requestAnimationFrame(() => {
-    try {
-      if (!overlayRef.value || !gridRef.value) return
-
-      // 获取表格的滚动容器
-      const tableBodyWrapper = gridRef.value.$el?.querySelector(
-        '.vxe-table--body-wrapper'
-      )
-      if (!tableBodyWrapper) return
-
-      const scrollLeft = tableBodyWrapper.scrollLeft
-      const scrollTop = tableBodyWrapper.scrollTop
-
-      // 只在滚动位置真正变化时才更新
-      if (scrollLeft !== lastScrollLeft || scrollTop !== lastScrollTop) {
-        overlayRef.value.scrollLeft = scrollLeft
-        overlayRef.value.scrollTop = scrollTop
-        lastScrollLeft = scrollLeft
-        lastScrollTop = scrollTop
-      }
-
-      scrollRafId = null
-    } catch (error) {
-      console.error('同步滚动失败:', error)
-      scrollRafId = null
-    }
+    forceSyncOverlayPosition()
+    scrollRafId = null
   })
 }
 
@@ -1114,9 +1476,7 @@ const bindScrollListener = () => {
   if (!gridRef.value) return
 
   try {
-    const tableBodyWrapper = gridRef.value.$el?.querySelector(
-      '.vxe-table--body-wrapper'
-    )
+    const tableBodyWrapper = getScrollContainer()
     if (!tableBodyWrapper) return
 
     // 监听表格滚动事件（使用 passive 提升性能）
@@ -1145,9 +1505,10 @@ const unbindScrollListener = () => {
       scrollRafId = null
     }
 
-    const tableBodyWrapper = gridRef.value.$el?.querySelector(
-      '.vxe-table--body-wrapper'
-    )
+    // 停止持续同步
+    stopContinuousSync()
+
+    const tableBodyWrapper = getScrollContainer()
     if (!tableBodyWrapper) return
 
     // 移除滚动事件监听
@@ -1167,18 +1528,17 @@ watch(
         clearTimeout(dimensionUpdateTimer)
       }
 
-      // 延迟一下确保表格渲染完成
+      // 延迟确保表格渲染完成
       dimensionUpdateTimer = setTimeout(() => {
         // 检查必要的元素是否存在
         if (!gridRef.value || !gridRef.value.$el) {
           console.warn('表格未完全渲染，延迟初始化')
-          // 再延迟一次
           dimensionUpdateTimer = setTimeout(() => {
             updateCellDimensions()
             bindScrollListener()
-            requestAnimationFrame(() => {
-              syncOverlayScroll()
-            })
+            // 启动持续同步（关键：解决滚动条拖拽时蒙层错位）
+            startContinuousSync()
+            forceSyncOverlayPosition()
             dimensionUpdateTimer = null
           }, 200)
           return
@@ -1186,19 +1546,16 @@ watch(
 
         updateCellDimensions()
         bindScrollListener()
-        // 立即同步滚动条位置
-        requestAnimationFrame(() => {
-          syncOverlayScroll()
-        })
+        // 启动持续同步（关键：解决滚动条拖拽时蒙层错位）
+        startContinuousSync()
+        forceSyncOverlayPosition()
         dimensionUpdateTimer = null
       }, 150)
     } else {
       unbindScrollListener()
-      stopAutoScroll() // 停止自动滚动
-      // 移除全局监听器
+      stopAutoScroll()
       document.removeEventListener('mousemove', handleGlobalMouseMove)
       document.removeEventListener('mouseup', handleGlobalMouseUp)
-      // 清除定时器
       if (dimensionUpdateTimer) {
         clearTimeout(dimensionUpdateTimer)
         dimensionUpdateTimer = null
@@ -1211,6 +1568,7 @@ watch(
 onUnmounted(() => {
   isUnmounted.value = true
   stopAutoScroll()
+  stopContinuousSync()
   unbindScrollListener()
   document.removeEventListener('mousemove', handleGlobalMouseMove)
   document.removeEventListener('mouseup', handleGlobalMouseUp)
@@ -1234,6 +1592,10 @@ const addRow = () => {
     if (cellMerge.isMergeMode.value) {
       updateCellDimensions()
     }
+    // 同步固定列行高
+    syncFixedRowHeight()
+    // 更新 ResizeObserver 监听新行
+    initResizeObserver()
   })
 }
 
@@ -1244,6 +1606,31 @@ const handleDelete = (row: any) => {
   tableData.value = tableData.value.filter(
     (item: any) => (item._id || item.id) !== (row._id || row.id)
   )
+  // 同步固定列行高
+  nextTick(() => {
+    syncFixedRowHeight()
+  })
+}
+
+/**
+ * 处理行拖拽结束
+ * vxe-grid 的拖拽只是视觉排序，需要从表格获取实际顺序并更新 tableData
+ */
+const handleRowDragEnd = (event: any) => {
+  console.log('行拖拽结束事件:', event)
+
+  // 从 vxe-grid 获取当前排序后的数据
+  if (gridRef.value) {
+    const sortedData = gridRef.value.getTableData?.()?.fullData ||
+                       gridRef.value.getData?.() ||
+                       []
+
+    if (sortedData && sortedData.length > 0) {
+      // 更新 tableData 为排序后的顺序
+      tableData.value = [...sortedData]
+      console.log('拖拽排序后数据已更新:', tableData.value)
+    }
+  }
 }
 
 // ==================== 行编辑对话框 ====================
@@ -1370,6 +1757,9 @@ const handleInputChange = (row: any, column: any) => {
     value: row[column.field],
     isTemplate: templateResult.isValid,
   }
+
+  // 同步固定列行高
+  syncFixedRowHeight()
 }
 
 /**
@@ -1425,23 +1815,118 @@ const getFormItemTemplate = (row: any) => {
 // 自动滚动相关变量
 let autoScrollTimer: number | null = null
 const SCROLL_SPEED = 10 // 滚动速度
-const EDGE_THRESHOLD = 50 // 边缘触发阈值（像素）
+const EDGE_THRESHOLD = 80 // 边缘触发阈值（像素）- 增大触发区域
 let currentMouseX = 0 // 当前鼠标X坐标
 let currentMouseY = 0 // 当前鼠标Y坐标
 
 /**
- * 获取单元格位置信息
+ * 根据鼠标坐标计算单元格位置（支持鼠标在蒙层外）
+ * 关键：当鼠标移出蒙层区域后，也能正确计算目标单元格
+ */
+const calculateCellFromCoordinates = (mouseX: number, mouseY: number) => {
+  if (!overlayRef.value || !gridRef.value) return null
+
+  const tableBodyWrapper = gridRef.value.$el?.querySelector(
+    '.vxe-table--body-wrapper'
+  )
+  if (!tableBodyWrapper) return null
+
+  // 获取蒙层边界（不含滚动偏移）
+  const overlayRect = overlayRef.value.getBoundingClientRect()
+
+  // 获取表头高度
+  const headerWrapper = gridRef.value.$el?.querySelector(
+    '.vxe-table--header-wrapper'
+  )
+  let headerHeight = 0
+  if (headerWrapper) {
+    headerHeight = headerWrapper.offsetHeight || 0
+  }
+
+  // 计算鼠标相对于蒙层可视区域的位置
+  const mouseRelativeX = mouseX - overlayRect.left
+  const mouseRelativeY = mouseY - overlayRect.top
+
+  // 考虑滚动偏移，计算实际内容区域位置
+  const scrollLeft = overlayRef.value.scrollLeft
+  const scrollTop = overlayRef.value.scrollTop
+
+  // 实际内容区域的 X 坐标（加上滚动偏移）
+  const contentX = mouseRelativeX + scrollLeft
+  // 实际内容区域的 Y 坐标（加上滚动偏移）
+  const contentY = mouseRelativeY + scrollTop
+
+  // 计算列位置
+  let totalWidth = 0
+  let colIndex = -1
+  for (let i = 0; i < columnWidths.value.length; i++) {
+    const colWidth = columnWidths.value[i]?.width || 100
+    if (contentX >= totalWidth && contentX < totalWidth + colWidth) {
+      colIndex = i
+      break
+    }
+    totalWidth += colWidth
+  }
+
+  // 鼠标在左侧外部 - 设置为第一列
+  if (colIndex === -1 && contentX < 0) {
+    colIndex = 0
+  }
+  // 鼠标在右侧外部 - 设置为最后一列
+  if (colIndex === -1 && contentX >= totalWidth) {
+    colIndex = columnWidths.value.length - 1
+  }
+
+  // 计算行位置
+  let totalHeight = 0
+  let rowIndex = -1
+  for (let i = 0; i < rowHeights.value.length; i++) {
+    const rowHeight = rowHeights.value[i] || 40
+    if (contentY >= totalHeight && contentY < totalHeight + rowHeight) {
+      rowIndex = i
+      break
+    }
+    totalHeight += rowHeight
+  }
+
+  // 鼠标在上方外部 - 设置为第一行
+  if (rowIndex === -1 && contentY < 0) {
+    rowIndex = 0
+  }
+  // 鼠标在下方外部 - 设置为最后一行
+  if (rowIndex === -1 && contentY >= totalHeight) {
+    rowIndex = rowHeights.value.length - 1
+  }
+
+  // 验证索引有效性
+  if (
+    rowIndex >= 0 &&
+    rowIndex < rowHeights.value.length &&
+    colIndex >= 0 &&
+    colIndex < columnWidths.value.length
+  ) {
+    return { row: rowIndex, col: colIndex }
+  }
+
+  return null
+}
+
+/**
+ * 获取单元格位置信息（优先从事件目标，其次从坐标计算）
  */
 const getCellPosition = (event: MouseEvent) => {
   const target = event.target as HTMLElement
   const cell = target.closest('.merge-overlay-cell') as HTMLElement
 
-  if (!cell) return null
+  // 如果能从 DOM 获取，优先使用
+  if (cell) {
+    const row = parseInt(cell.dataset.row || '-1')
+    const col = parseInt(cell.dataset.col || '-1')
+    return { row, col }
+  }
 
-  const row = parseInt(cell.dataset.row || '-1')
-  const col = parseInt(cell.dataset.col || '-1')
-
-  return { row, col }
+  // DOM 获取失败时，从坐标计算（支持鼠标在蒙层外）
+  return calculateCellFromCoordinates(event.clientX, event.clientY)
 }
 
 /**
@@ -1455,7 +1940,8 @@ const stopAutoScroll = () => {
 }
 
 /**
- * 处理自动滚动（使用当前记录的鼠标位置）
+ * 处理自动滚动（改进：鼠标在容器外也能触发滚动）
+ * 关键：无论鼠标在容器内部还是外部，都能正确检测并触发滚动
  */
 const handleAutoScroll = () => {
   if (!gridRef.value || !overlayRef.value || !cellMerge.isDragging.value) {
@@ -1463,76 +1949,105 @@ const handleAutoScroll = () => {
     return
   }
 
-  const tableBodyWrapper = gridRef.value.$el?.querySelector(
-    '.vxe-table--body-wrapper'
-  )
-  if (!tableBodyWrapper) return
+  const tableBodyWrapper = getScrollContainer()
+  if (!tableBodyWrapper) {
+    stopAutoScroll()
+    return
+  }
 
-  // 获取容器的边界信息
-  const rect = overlayRef.value.getBoundingClientRect()
+  // 获取蒙层的边界信息（可视区域）
+  const overlayRect = overlayRef.value.getBoundingClientRect()
 
-  // 计算鼠标相对于容器的位置
-  const mouseRelativeX = currentMouseX - rect.left
-  const mouseRelativeY = currentMouseY - rect.top
+  // 计算鼠标相对于蒙层可视区域的位置
+  // 注意：当鼠标在蒙层外时，relativeX/Y 可能为负值或超过 width/height
+  const relativeX = currentMouseX - overlayRect.left
+  const relativeY = currentMouseY - overlayRect.top
 
   // 判断是否需要滚动
   let scrollDeltaX = 0
   let scrollDeltaY = 0
 
-  // 水平滚动检测（包括鼠标在容器外的情况）
-  if (mouseRelativeX < EDGE_THRESHOLD) {
-    // 靠近左边缘或在左侧外部，向左滚动
-    const distance = Math.max(0, EDGE_THRESHOLD - mouseRelativeX)
+  // ===== 水平滚动检测 =====
+  // 鼠标在左侧边缘或左侧外部（relativeX < EDGE_THRESHOLD 或 relativeX < 0）
+  if (relativeX < EDGE_THRESHOLD) {
+    // 计算滚动速度：距离边缘越远，速度越快
+    const distance = Math.max(1, EDGE_THRESHOLD - Math.max(relativeX, 0))
     scrollDeltaX = -Math.min(
       SCROLL_SPEED * (1 + distance / EDGE_THRESHOLD),
-      SCROLL_SPEED * 3
+      SCROLL_SPEED * 4
     )
-  } else if (mouseRelativeX > rect.width - EDGE_THRESHOLD) {
-    // 靠近右边缘或在右侧外部，向右滚动
-    const distance = Math.max(0, mouseRelativeX - (rect.width - EDGE_THRESHOLD))
+  }
+  // 鼠标在右侧边缘或右侧外部
+  else if (relativeX > overlayRect.width - EDGE_THRESHOLD) {
+    const distance = Math.max(
+      1,
+      Math.min(relativeX, overlayRect.width) -
+        (overlayRect.width - EDGE_THRESHOLD)
+    )
     scrollDeltaX = Math.min(
       SCROLL_SPEED * (1 + distance / EDGE_THRESHOLD),
-      SCROLL_SPEED * 3
+      SCROLL_SPEED * 4
     )
   }
 
-  // 垂直滚动检测（包括鼠标在容器外的情况）
-  if (mouseRelativeY < EDGE_THRESHOLD) {
-    // 靠近上边缘或在上方外部，向上滚动
-    const distance = Math.max(0, EDGE_THRESHOLD - mouseRelativeY)
+  // ===== 垂直滚动检测 =====
+  // 鼠标在上侧边缘或上侧外部
+  if (relativeY < EDGE_THRESHOLD) {
+    const distance = Math.max(1, EDGE_THRESHOLD - Math.max(relativeY, 0))
     scrollDeltaY = -Math.min(
       SCROLL_SPEED * (1 + distance / EDGE_THRESHOLD),
-      SCROLL_SPEED * 3
+      SCROLL_SPEED * 4
     )
-  } else if (mouseRelativeY > rect.height - EDGE_THRESHOLD) {
-    // 靠近下边缘或在下方外部，向下滚动
+  }
+  // 鼠标在下侧边缘或下侧外部
+  else if (relativeY > overlayRect.height - EDGE_THRESHOLD) {
     const distance = Math.max(
-      0,
-      mouseRelativeY - (rect.height - EDGE_THRESHOLD)
+      1,
+      Math.min(relativeY, overlayRect.height) -
+        (overlayRect.height - EDGE_THRESHOLD)
     )
     scrollDeltaY = Math.min(
       SCROLL_SPEED * (1 + distance / EDGE_THRESHOLD),
-      SCROLL_SPEED * 3
+      SCROLL_SPEED * 4
     )
   }
 
-  // 执行滚动
-  if (scrollDeltaX !== 0 || scrollDeltaY !== 0) {
-    tableBodyWrapper.scrollLeft += scrollDeltaX
-    tableBodyWrapper.scrollTop += scrollDeltaY
+  // 检查是否可以继续滚动（避免无效滚动）
+  const canScrollX =
+    (scrollDeltaX < 0 && tableBodyWrapper.scrollLeft > 0) ||
+    (scrollDeltaX > 0 &&
+      tableBodyWrapper.scrollLeft <
+        tableBodyWrapper.scrollWidth - tableBodyWrapper.clientWidth)
+  const canScrollY =
+    (scrollDeltaY < 0 && tableBodyWrapper.scrollTop > 0) ||
+    (scrollDeltaY > 0 &&
+      tableBodyWrapper.scrollTop <
+        tableBodyWrapper.scrollHeight - tableBodyWrapper.clientHeight)
 
-    // 同步蒙层滚动
-    if (overlayRef.value) {
-      overlayRef.value.scrollLeft = tableBodyWrapper.scrollLeft
-      overlayRef.value.scrollTop = tableBodyWrapper.scrollTop
+  // 执行滚动
+  if (
+    (scrollDeltaX !== 0 && canScrollX) ||
+    (scrollDeltaY !== 0 && canScrollY)
+  ) {
+    if (canScrollX) {
+      tableBodyWrapper.scrollLeft += scrollDeltaX
     }
+    if (canScrollY) {
+      tableBodyWrapper.scrollTop += scrollDeltaY
+    }
+
+    // 立即同步蒙层滚动（不依赖事件）
+    overlayRef.value.scrollLeft = tableBodyWrapper.scrollLeft
+    overlayRef.value.scrollTop = tableBodyWrapper.scrollTop
 
     // 继续自动滚动
     autoScrollTimer = requestAnimationFrame(handleAutoScroll)
   } else {
-    // 不需要滚动，但仍在拖动状态，继续检测
+    // 不需要滚动，但仍在拖动状态，继续检测（保持循环）
     if (cellMerge.isDragging.value) {
       autoScrollTimer = requestAnimationFrame(handleAutoScroll)
+    } else {
+      stopAutoScroll()
     }
   }
 }
@@ -1625,6 +2140,26 @@ const handleOverlayMouseLeave = () => {
   // 全局的 mouseup 会在松开时清理
 }
 
+/**
+ * 蒙层滚轮事件处理（将滚轮事件转发到表格滚动容器）
+ * 关键：解决合并模式下蒙层遮挡导致无法滚动的问题
+ */
+const handleOverlayWheel = (event: WheelEvent) => {
+  const scrollContainer = getScrollContainer()
+  if (!scrollContainer) return
+
+  // 将滚轮事件转发到表格滚动容器
+  // deltaY > 0 表示向下滚动，deltaY < 0 表示向上滚动
+  scrollContainer.scrollTop += event.deltaY
+  scrollContainer.scrollLeft += event.deltaX
+
+  // 立即同步蒙层滚动位置
+  if (overlayRef.value) {
+    overlayRef.value.scrollTop = scrollContainer.scrollTop
+    overlayRef.value.scrollLeft = scrollContainer.scrollLeft
+  }
+}
+
 // ==================== 工具函数 ====================
 
 /**
@@ -1634,12 +2169,84 @@ const getOptions = (column: any) => {
   return column.params?.props?.options || []
 }
 
+/**
+ * 获取文件数量显示文本
+ */
+const getFileCount = (fileList: any[]): string => {
+  if (!Array.isArray(fileList) || fileList.length === 0) {
+    return '上传文件'
+  }
+
+  // 计算待上传和已上传的数量
+  const pendingCount = fileList.filter(
+    (item: any) => item && item.raw && !item.url
+  ).length
+  const uploadedCount = fileList.filter(
+    (item: any) => typeof item === 'string' || (item && item.url)
+  ).length
+
+  if (pendingCount > 0) {
+    return `${uploadedCount}个文件 (${pendingCount}待上传)`
+  }
+  return `${uploadedCount}个文件`
+}
+
+/**
+ * 处理文件列表更新
+ */
+const handleUpdateFileList = (row: any, column: any, newList: any[]) => {
+  // 直接更新行数据中的字段
+  row[column.field] = newList
+}
+
+/**
+ * 处理文件变化
+ */
+const handleFileChange = (
+  _row: any,
+  _column: any,
+  event: { file: any; uploadList: any[] }
+) => {
+  // 文件列表已经在 v-model:file-list 中自动更新
+  // 这里可以添加额外的处理逻辑
+  console.log('文件变化:', event.file.name, event.uploadList.length)
+}
+
 // ==================== 对外暴露 ====================
+
+/**
+ * 获取当前表格数据（包括拖拽排序后的顺序）
+ * vxe-grid 的拖拽只是视觉排序，需要从表格内部获取实际顺序
+ */
+const getSortedTableData = () => {
+  if (!gridRef.value) {
+    return tableData.value
+  }
+
+  // 从 vxe-grid 获取当前显示顺序的数据
+  const tableInstance = gridRef.value
+  const fullData = tableInstance.getTableData?.()?.fullData || tableInstance.getData?.() || tableData.value
+
+  return fullData
+}
+
+/**
+ * 处理所有待上传文件并返回处理后的数据
+ * 在保存前调用此方法确保所有文件已上传
+ */
+const processAllPendingFiles = async () => {
+  console.log('processAllPendingFiles called, tableData:', tableData.value)
+  await sendMsg()
+  console.log('sendMsg completed, tableData after:', tableData.value)
+  return tableData.value
+}
 
 defineExpose({
   tableData,
   fullValidEvent,
   cellMergeInstance: cellMerge,
+  processAllPendingFiles,
+  getSortedTableData,
 })
 </script>
 
@@ -1647,8 +2254,6 @@ defineExpose({
 /* ==================== 子表格容器 ==================== */
 .sub-table-container {
   width: 100%;
-  margin-top: 24px;
-
   /* 表格标题 */
   .sub-table-label {
     display: flex;
@@ -1673,6 +2278,15 @@ defineExpose({
   .table-wrapper {
     position: relative;
     width: 100%;
+    height: 100%;
+  }
+
+  .showFooter {
+    height: calc(100% - 110px);
+  }
+
+  .detailTable {
+    height: calc(100% - 40px);
   }
 
   /* 单元格溢出处理 */
@@ -1808,8 +2422,10 @@ defineExpose({
       justify-content: center;
       gap: 6px;
       width: 100%;
+      height: 100%;
       padding: 12px;
       border: 1px dashed var(--border-dark);
+      background-color: #fff;
       border-radius: 6px;
       background: none;
       color: var(--text-regular);
@@ -1832,6 +2448,81 @@ defineExpose({
   /* 下拉选择框样式 */
   .sub-table-select {
     width: 100%;
+  }
+
+  /* 紧凑型上传组件样式 */
+  .sub-table-upload-compact {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 32px;
+
+    .compact-preview {
+      display: flex;
+      align-items: center;
+    }
+
+    .empty-text {
+      color: var(--text-placeholder);
+      font-size: 14px;
+    }
+  }
+}
+
+/* ==================== 上传弹出框样式 ==================== */
+.upload-popover {
+  .image-preview-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    .preview-thumb-small {
+      width: 50px;
+      height: 50px;
+      border-radius: 4px;
+      object-fit: cover;
+      cursor: pointer;
+      border: 1px solid var(--border-dark);
+      transition: all 0.2s ease;
+
+      &:hover {
+        border-color: var(--primary-color);
+        transform: scale(1.1);
+      }
+    }
+  }
+
+  .file-preview-list-compact {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-height: 150px;
+    overflow-y: auto;
+
+    .file-item-compact {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      background-color: var(--fill-light);
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+
+      &:hover {
+        background-color: var(--primary-color-8);
+      }
+
+      .file-name-compact {
+        flex: 1;
+        font-size: 12px;
+        color: var(--text-primary);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+    }
   }
 }
 
@@ -1872,42 +2563,30 @@ defineExpose({
 }
 
 /* ==================== 滚动条样式 ==================== */
-:deep(.vxe-table--body-wrapper) {
-  scrollbar-width: auto;
-  scrollbar-color: var(--fill-darker) var(--fill-light);
+:deep(.vxe-table--body-inner-wrapper) {
+  scrollbar-width: thin;
+
+  overflow-x: hidden !important;
 
   &::-webkit-scrollbar {
     width: 10px !important;
     height: 10px !important;
   }
-
-  &::-webkit-scrollbar-track {
-    background: var(--fill-light) !important;
-    border-radius: 4px;
-  }
-
-  &::-webkit-scrollbar-thumb {
-    background: linear-gradient(
-      135deg,
-      var(--fill-darker) 0%,
-      var(--border-dark) 100%
-    ) !important;
-    border-radius: 4px;
-    transition: background 0.3s ease;
-
-    &:hover {
-      background: linear-gradient(
-        135deg,
-        var(--text-regular) 0%,
-        var(--fill-darker) 100%
-      ) !important;
-    }
-  }
 }
 
-/* 单元格高度 */
+/* 单元格高度自动撑开 */
+:deep(.vxe-body--row) {
+  height: auto !important;
+}
+
+:deep(.vxe-body--column) {
+  height: auto !important;
+}
+
 :deep(.vxe-cell) {
   max-height: none !important;
+  height: auto !important;
+  white-space: pre-wrap !important;
 }
 
 /* 固定列样式 */
@@ -1946,6 +2625,28 @@ defineExpose({
       padding: 10px;
       border-radius: 4px;
       border: 1px solid var(--border-dark);
+    }
+  }
+}
+
+/* ==================== 图片预览对话框样式 ==================== */
+.image-preview-dialog {
+  .el-dialog__body {
+    padding: 0;
+  }
+
+  .preview-image-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: var(--fill-dark);
+    border-radius: 8px;
+    overflow: hidden;
+
+    .preview-image-full {
+      max-width: 100%;
+      max-height: 70vh;
+      object-fit: contain;
     }
   }
 }

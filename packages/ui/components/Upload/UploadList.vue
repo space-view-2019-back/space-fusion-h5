@@ -8,20 +8,23 @@
     :auto-upload="false"
     :on-change="handleChange"
     :disabled="disabled"
+    v-if="viewType == 'add'"
   >
     <div v-if="!isMobile">
-      <el-icon class="el-icon--upload"><upload-filled /></el-icon>
-      <div class="el-upload__text">
-        将文件拖放到此处或
-        <em>点击上传</em>
-        <div class="el-upload__tip">
-          {{ props.tip }}
-        </div>
-        <div v-if="props.allowFolder" class="folder-upload-btn mt-10">
-          <el-button type="primary" link @click.stop="triggerFolderSelect">
-            <el-icon><FolderOpened /></el-icon>
-            选择文件夹
-          </el-button>
+      <div>
+        <el-icon class="el-icon--upload"><upload-filled /></el-icon>
+        <div class="el-upload__text">
+          将文件拖放到此处或
+          <em>点击上传</em>
+          <div class="el-upload__tip">
+            {{ props.tip }}
+          </div>
+          <div v-if="props.allowFolder" class="folder-upload-btn mt-10">
+            <el-button type="primary" link @click.stop="triggerFolderSelect">
+              <el-icon><FolderOpened /></el-icon>
+              选择文件夹
+            </el-button>
+          </div>
         </div>
       </div>
     </div>
@@ -37,9 +40,6 @@
           maxHeight: maxHeight + 'px',
         }"
       >
-        <div class="upload-count mb-10 text-(--text-regular)">
-          待上传文件：{{ uploadList.length }} 个
-        </div>
         <div v-for="item in uploadList" :key="item.uid" class="mb-10">
           <el-alert
             :title="item.name"
@@ -52,6 +52,30 @@
       </div>
     </template>
   </el-upload>
+
+  <div
+    v-if="viewType == 'details' && props.showList && uploadList.length"
+    class="upload-list"
+    :style="{
+      maxHeight: maxHeight + 'px',
+    }"
+  >
+    <div v-for="item in uploadList" :key="item.uid" class="upload-list-item">
+      <div class="file-item">
+        <el-icon class="file-icon"><Document /></el-icon>
+        <span class="file-name">{{ item.name }}</span>
+        <el-button
+          type="primary"
+          link
+          class="download-btn"
+          @click.stop="handleDownload(item)"
+        >
+          <el-icon><Download /></el-icon>
+        </el-button>
+      </div>
+    </div>
+  </div>
+
   <!-- 隐藏的文件夹选择输入框 -->
   <input
     v-if="props.allowFolder"
@@ -66,7 +90,7 @@
 </template>
 
 <script setup lang="ts">
-import { FolderOpened, UploadFilled } from '@element-plus/icons-vue'
+import { Document, Download, FolderOpened, UploadFilled } from '@element-plus/icons-vue'
 
 import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 
@@ -87,6 +111,7 @@ const props = withDefaults(
     modelValue?: string[]
     allowFolder?: boolean // 是否允许文件夹上传
     maxHeight?: number
+    viewType: 'details' | 'add' | 'edit'
   }>(),
   {
     tip: 'jpg/png files with a size less than 500MB',
@@ -99,6 +124,7 @@ const props = withDefaults(
     systemId: '',
     allowFolder: false,
     maxHeight: 200,
+    viewType: 'add',
   }
 )
 
@@ -194,15 +220,32 @@ const handleChange = (file: UploadUserFile) => {
 
 const handleClose = (item: UploadUserFile) => {
   uploadList.value = uploadList.value.filter((i) => i.uid !== item.uid)
+
+  // 始终 emit update:fileList
   emit('update:fileList', uploadList.value)
 
-  // 如果原始数据是字符串数组，也要更新 modelValue
-  if (isStringArray(props.fileList)) {
-    const urlList = uploadList.value
-      .map((file) => file.url)
-      .filter((url): url is string => Boolean(url))
-    emit('update:modelValue', urlList)
+  // 同时更新 modelValue（返回 URL 数组）
+  const urlList = uploadList.value
+    .map((file) => file.url)
+    .filter((url): url is string => Boolean(url))
+  emit('update:modelValue', urlList)
+}
+
+// 下载文件
+const handleDownload = (item: UploadUserFile) => {
+  if (!item.url) {
+    ElMessage.warning('该文件无可用的下载链接')
+    return
   }
+
+  // 创建隐藏的 a 标签进行下载
+  const link = document.createElement('a')
+  link.href = item.url
+  link.download = item.name || 'download'
+  link.target = '_blank'
+  document.body.appendChild(link)
+  link.click()
+  document.body.removeChild(link)
 }
 
 // 文件夹上传相关
@@ -372,6 +415,47 @@ onUnmounted(() => {
 </script>
 
 <style lang="scss" scoped>
+.upload-list-item {
+  margin-bottom: 4px;
+
+  .file-item {
+    display: flex;
+    align-items: center;
+    padding: 8px 12px;
+    background-color: var(--el-color-info-light-9);
+    border-radius: 4px;
+    transition: background-color 0.2s;
+
+    &:hover {
+      background-color: var(--el-color-info-light-7);
+    }
+
+    .file-icon {
+      color: var(--el-color-info);
+      margin-right: 8px;
+      font-size: 16px;
+    }
+
+    .file-name {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--el-text-color-primary);
+      font-size: 14px;
+    }
+
+    .download-btn {
+      margin-left: 8px;
+      padding: 4px;
+
+      :deep(.el-icon) {
+        font-size: 14px;
+      }
+    }
+  }
+}
+
 .upload-list-container {
   width: 100%;
   height: 100%;

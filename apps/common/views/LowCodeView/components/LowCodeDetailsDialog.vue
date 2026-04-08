@@ -114,6 +114,8 @@
                   <div
                     v-else-if="isShowTable(item)"
                     :class="[fromClass, getClass(item)]"
+                    class="sub-table-container"
+                    :style="isOnlySingleTable ? { height: '80vh' } : undefined"
                   >
                     <SubTable
                       ref="subTableRefs"
@@ -126,6 +128,7 @@
                       :isDetails="showType === 'details'"
                       :subDataList="subDataList"
                       :isEndProcess="isEndProcess"
+                      :height="isOnlySingleTable ? '80vh' : undefined"
                       @change-table-data="handleChangeTableData"
                     />
                   </div>
@@ -1714,6 +1717,29 @@ const isShowTable = (row: any) => {
   return false
 }
 
+// 判断是否只有一个组件且是表格
+const isOnlySingleTable = computed(() => {
+  const formConfig = detailsData.value.formConfig
+  if (!formConfig || !Array.isArray(formConfig)) return false
+
+  // 过滤出实际显示的组件（排除标题等）
+  const visibleComponents = formConfig.filter((item: any) => {
+    // 排除标题类型
+    if (item.type === 'title') return false
+    // 排除隐藏的组件
+    if (!isShowFormItem(item) && !isShowTable(item)) return false
+    return true
+  })
+
+  // 只有一个可见组件，且是表格类型
+  if (visibleComponents.length === 1) {
+    const item = visibleComponents[0]
+    return item.controlType === 'TABLE' || item.controlType === 'CUSTOM_TABLE'
+  }
+
+  return false
+})
+
 const subTableData = ref<any>({})
 const handleChangeTableData = (data: any) => {
   console.log('------------', data)
@@ -1831,7 +1857,6 @@ defineExpose({
 // 容器样式
 .dialog-container {
   position: relative;
-  margin-top: 12px;
   height: calc(100% - 20px);
   overflow-y: auto;
   padding-bottom: 20px;
@@ -1873,6 +1898,10 @@ defineExpose({
   height: 100%;
 }
 
+.sub-table-container {
+  height: 300px;
+}
+
 :deep(.low-code-details-dialog) {
   .vxe-table--scroll-y-top-corner {
     display: none !important;
@@ -1887,6 +1916,9 @@ defineExpose({
         padding-left: 40px;
       }
     }
+
+
+
 
     // padding: 31px 64px;
     padding: 0;

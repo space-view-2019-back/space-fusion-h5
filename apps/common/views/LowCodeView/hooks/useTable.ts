@@ -252,14 +252,34 @@ export const useTable = () => {
         columnConfig.minWidth = 120
         columnConfig.formatter = ({ cellValue }: any) => {
           if (!cellValue) return ''
-          try {
-            const files = JSON.parse(cellValue)
-            return Array.isArray(files) ? `${files.length}个文件` : '1个文件'
-          } catch (e) {
-            console.error(e)
 
-            return '1个文件'
+          // 如果是数组，直接返回数量
+          if (Array.isArray(cellValue)) {
+            return `${cellValue.length}个文件`
           }
+
+          // 如果是字符串
+          if (typeof cellValue === 'string') {
+            // 检查是否是 URL（以 http 开头）
+            if (cellValue.startsWith('http')) {
+              // 可能是逗号分隔的多个 URL
+              const urls = cellValue.split(',').filter(Boolean)
+              return `${urls.length}个文件`
+            }
+
+            // 尝试解析 JSON
+            try {
+              const files = JSON.parse(cellValue)
+              return Array.isArray(files) ? `${files.length}个文件` : '1个文件'
+            } catch {
+              // 解析失败，当作单个文件
+              console.log('解析失败，当作单个文件', cellValue)
+
+              return '1个文件'
+            }
+          }
+
+          return ''
         }
         break
       case 'DESCRIPTION':
@@ -297,191 +317,8 @@ export const useTable = () => {
     return columnConfig
   }
 
-  /**
-   * 计算表格单元格合并配置
-   *
-   * 该函数用于计算 vxe-grid 表格中需要合并的单元格配置。
-   * 主要功能：
-   * 1. 根据主表字段的值相同性，计算需要合并的行范围
-   * 2. 为主表字段、审批状态、发起人等列生成合并配置
-   * 3. 返回符合 vxe-grid mergeCells 格式的配置数组
-   *
-   * 合并逻辑：
-   * - 以第一个主表字段作为合并基准
-   * - 当连续行的基准字段值相同时，进行垂直合并
-   * - 合并范围包括：所有主表字段 + 审批状态列 + 发起人列
-   *
-   * 数据结构说明：
-   * - tableData.value: 表格行数据数组
-   * - mainTableFields: 主表字段配置（排除 TABLE 和 CUSTOM_TABLE 类型）
-   * - subTableConfigs: 子表和自定义表格配置
-   *
-   * 返回值格式：
-   * [{
-   *   row: number,      // 起始行索引
-   *   col: number,      // 列索引
-   *   rowspan: number,  // 合并的行数
-   *   colspan: number   // 合并的列数（固定为1）
-   * }]
-   *
-   * @returns {Array} 合并单元格配置数组，目前返回空数组（功能已禁用）
-   */
-  const calculateMergeCells = () => {
-    // 存储合并配置的数组
-    const merges: any[] = []
-    // 获取当前表格数据
-    const data = tableData.value
-
-    console.log(data, 'calculateMergeCells data')
-
-    // 如果没有数据，直接返回空配置
-    if (data.length === 0) return merges
-
-    // 获取主表字段配置
-    // 过滤条件：字段可见 且 不是表格类型（TABLE/CUSTOM_TABLE）
-    const mainTableFields =
-      lowCode.formDetail?.formConfig.controlConfigs.filter(
-        (item: any) =>
-          item.visible &&
-          item.controlType !== 'TABLE' &&
-          item.controlType !== 'CUSTOM_TABLE'
-      ) || []
-
-    // 获取主表字段的字段名列表
-    const mergeKey = mainTableFields
-      .map(
-        (item: any) =>
-          item.controlConfig?.fieldName ||
-          item.controlConfig?.field ||
-          item.fieldName
-      )
-      .filter(Boolean)
-
-    console.log(mergeKey, 'mergeKey')
-    console.log(mainTableFields, 'mainTableFields')
-
-    // 如果没有需要合并的字段，直接返回空配置
-    if (mergeKey.length === 0) return merges
-
-    // 使用第一个字段作为合并基准
-    const baseField = mergeKey[0]
-
-    // 分组数据：根据基准字段的值将连续相同的行分组
-    const groups: { startRow: number; endRow: number; value: any }[] = []
-    let currentValue = data[0]?.[baseField]
-    let startRow = 0
-
-    for (let i = 1; i <= data.length; i++) {
-      const nextValue = data[i]?.[baseField]
-
-      // 如果值不同或到达最后一行，结束当前分组
-      if (i === data.length || nextValue !== currentValue) {
-        groups.push({
-          startRow,
-          endRow: i - 1,
-          value: currentValue,
-        })
-
-        if (i < data.length) {
-          currentValue = nextValue
-          startRow = i
-        }
-      }
-    }
-
-    console.log('分组结果:', groups)
-
-    // 为每个分组生成合并配置
-    groups.forEach((group) => {
-      const rowCount = group.endRow - group.startRow + 1
-
-      // 只有当行数大于1时才需要合并
-      if (rowCount > 1) {
-        // 1. 为主表字段生成合并配置
-        mainTableFields.forEach((field: any, colIndex: number) => {
-          const fieldName =
-            field.controlConfig?.fieldName ||
-            field.controlConfig?.field ||
-            field.fieldName
-
-          if (fieldName && mergeKey.includes(fieldName)) {
-            merges.push({
-              row: group.startRow, // 起始行
-              col: colIndex, // 列索引（按主表字段在配置中的顺序）
-              rowspan: rowCount, // 合并行数
-              colspan: 1, // 合并列数（固定为1，只跨行不跨列）
-            })
-          }
-        })
-
-        // 2. 为固定列（审批状态、发起人）生成合并配置
-        // 计算固定列的索引：主表字段数 + 子表字段数
-        const controlConfigs = lowCode.formDetail?.formConfig.controlConfigs
-        const subTableConfigs = Array.isArray(controlConfigs)
-          ? controlConfigs.filter(
-              (item: any) =>
-                item.controlType === 'TABLE' ||
-                item.controlType === 'CUSTOM_TABLE'
-            )
-          : []
-
-        // 计算子表列数（包括多级表头的子列）
-        let subTableColumnCount = 0
-        subTableConfigs.forEach((table: any) => {
-          if (table.tableConfig?.controls) {
-            subTableColumnCount += table.tableConfig.controls.filter(
-              (item: any) => item.visible
-            ).length
-          }
-        })
-
-        const processStatusColumnIndex =
-          mainTableFields.length + subTableColumnCount
-        const createByColumnIndex = processStatusColumnIndex + 1
-        const processStartTimeColumnIndex = createByColumnIndex + 1
-        const operateColumnIndex = processStartTimeColumnIndex + 1
-
-        // 添加审批状态列的合并配置
-        merges.push({
-          row: group.startRow,
-          col: processStatusColumnIndex,
-          rowspan: rowCount,
-          colspan: 1,
-        })
-
-        // 添加发起人列的合并配置
-        merges.push({
-          row: group.startRow,
-          col: createByColumnIndex,
-          rowspan: rowCount,
-          colspan: 1,
-        })
-
-        // 添加操作列的合并配置
-        merges.push({
-          row: group.startRow,
-          col: operateColumnIndex,
-          rowspan: rowCount,
-          colspan: 1,
-        })
-
-        // 添加发起时间列的合并配置
-        merges.push({
-          row: group.startRow,
-          col: processStartTimeColumnIndex,
-          rowspan: rowCount,
-          colspan: 1,
-        })
-      }
-    })
-
-    console.log(merges, 'merges-----')
-    console.log('合并配置数量:', merges.length)
-
-    return merges
-  }
-
-  const createTable = computed(() => {
+  // 创建列配置 - 独立computed，避免循环依赖
+  const createColumns = computed(() => {
     const controlConfigList = lowCode.formDetail?.formConfig
       .controlConfigs as ControlConfig[]
 
@@ -617,8 +454,8 @@ export const useTable = () => {
       }
     )
 
-    // 合并所有列并添加操作列
-    const columns = [...mainTableColumns, ...subTableColumns].concat([
+    // 合并所有列并添加固定列
+    return [...mainTableColumns, ...subTableColumns].concat([
       {
         field: 'processStatus',
         title: '审批状态',
@@ -662,6 +499,202 @@ export const useTable = () => {
         slots: { default: 'operate' },
       },
     ])
+  })
+
+  /**
+   * 计算表格单元格合并配置
+   * 依赖：createColumns（列配置）+ tableData（行数据）
+   */
+  const calculateMergeCells = () => {
+    // 存储合并配置的数组
+    const merges: any[] = []
+    // 获取当前表格数据
+    const data = tableData.value
+
+    console.log(data, 'calculateMergeCells data')
+
+    // 如果没有数据，直接返回空配置
+    if (data.length === 0) return merges
+
+    // ==================== 第一部分：主表字段合并 ====================
+    // 获取主表字段配置
+    // 过滤条件：字段可见 且 不是表格类型（TABLE/CUSTOM_TABLE）
+    const controlConfigs = lowCode.formDetail?.formConfig.controlConfigs
+    const mainTableFields = Array.isArray(controlConfigs)
+      ? controlConfigs.filter(
+          (item: any) =>
+            item.visible &&
+            item.controlType !== 'TABLE' &&
+            item.controlType !== 'CUSTOM_TABLE'
+        )
+      : []
+
+    // 获取主表字段的字段名列表
+    const mergeKey = mainTableFields
+      .map(
+        (item: any) =>
+          item.controlConfig?.fieldName ||
+          item.controlConfig?.field ||
+          item.fieldName
+      )
+      .filter(Boolean)
+
+    console.log(mergeKey, 'mergeKey')
+    console.log(mainTableFields, 'mainTableFields')
+
+    // 如果有主表字段需要合并
+    if (mergeKey.length > 0) {
+      // 使用第一个字段作为合并基准
+      const baseField = mergeKey[0]
+
+      // 分组数据：根据基准字段的值将连续相同的行分组
+      const mainTableGroups: {
+        startRow: number
+        endRow: number
+        value: any
+      }[] = []
+      let currentValue = data[0]?.[baseField]
+      let startRow = 0
+
+      for (let i = 1; i <= data.length; i++) {
+        const nextValue = data[i]?.[baseField]
+
+        // 如果值不同或到达最后一行，结束当前分组
+        if (i === data.length || nextValue !== currentValue) {
+          mainTableGroups.push({
+            startRow,
+            endRow: i - 1,
+            value: currentValue,
+          })
+
+          if (i < data.length) {
+            currentValue = nextValue
+            startRow = i
+          }
+        }
+      }
+
+      // 为每个分组生成主表字段的合并配置
+      mainTableGroups.forEach((group) => {
+        const rowCount = group.endRow - group.startRow + 1
+
+        // 只有当行数大于1时才需要合并
+        if (rowCount > 1) {
+          // 为主表字段生成合并配置
+          mainTableFields.forEach((field: any, colIndex: number) => {
+            const fieldName =
+              field.controlConfig?.fieldName ||
+              field.controlConfig?.field ||
+              field.fieldName
+
+            if (fieldName && mergeKey.includes(fieldName)) {
+              merges.push({
+                row: group.startRow,
+                col: colIndex,
+                rowspan: rowCount,
+                colspan: 1,
+              })
+            }
+          })
+        }
+      })
+    }
+
+    // ==================== 第二部分：固定列合并（基于 _originalId） ====================
+    // 使用 _originalId 作为合并基准
+    // 分组数据：根据 _originalId 将连续相同的行分组
+    const fixedGroups: { startRow: number; endRow: number; originalId: any }[] =
+      []
+    let currentOriginalId = data[0]?.['_originalId']
+    let fixedStartRow = 0
+
+    for (let i = 1; i <= data.length; i++) {
+      const nextOriginalId = data[i]?.['_originalId']
+
+      // 如果 _originalId 不同或到达最后一行，结束当前分组
+      if (i === data.length || nextOriginalId !== currentOriginalId) {
+        fixedGroups.push({
+          startRow: fixedStartRow,
+          endRow: i - 1,
+          originalId: currentOriginalId,
+        })
+
+        if (i < data.length) {
+          currentOriginalId = nextOriginalId
+          fixedStartRow = i
+        }
+      }
+    }
+
+    // 获取表格列配置
+    const columns = createColumns.value || []
+
+    // 计算固定列的索引位置
+    // 固定列顺序：审批状态、发起人、流程发起时间、数据来源、操作
+    const fixedColumns = [
+      'processStatus',
+      'createBy',
+      'processStartTime',
+      'data_source',
+      'operate',
+    ]
+
+    // 计算每个固定列的实际索引位置
+    const fixedColumnIndexes: { field: string; index: number }[] = []
+
+    // 遍历列配置，找到固定列的索引
+    // 注意：子表可能是多级表头，需要考虑子列占用的列数
+    let colIndex = 0
+    for (const col of columns) {
+      if (col.children && Array.isArray(col.children)) {
+        // 多级表头，每个子列占据一个列索引
+        col.children.forEach(() => {
+          colIndex++
+        })
+      } else {
+        // 普通列
+        const field = col.field
+        if (fixedColumns.includes(field)) {
+          fixedColumnIndexes.push({ field, index: colIndex })
+        }
+        colIndex++
+      }
+    }
+
+    // 为每个分组生成固定列的合并配置
+    fixedGroups.forEach((group) => {
+      const rowCount = group.endRow - group.startRow + 1
+
+      // 只有当行数大于1时才需要合并
+      if (rowCount > 1) {
+        // 为每个固定列生成合并配置
+        fixedColumnIndexes.forEach(({ index }) => {
+          merges.push({
+            row: group.startRow,
+            col: index,
+            rowspan: rowCount,
+            colspan: 1,
+          })
+        })
+      }
+    })
+
+    console.log(merges, 'merges-----')
+    console.log('合并配置数量:', merges.length)
+
+    return merges
+  }
+
+  // 合并单元格配置 - 独立computed，确保每次tableData变化时重新计算
+  const mergeCellsConfig = computed(() => calculateMergeCells())
+
+  // 创建表格完整配置 - 使用 createColumns 和 mergeCellsConfig
+  const createTable = computed(() => {
+    const columns = createColumns.value
+
+    if (!columns || columns.length === 0) {
+      return []
+    }
 
     // 返回完整的表格配置
     return {
@@ -671,7 +704,7 @@ export const useTable = () => {
       stripe: true,
       align: 'center' as const,
       showOverflow: true,
-      mergeCells: calculateMergeCells(),
+      mergeCells: mergeCellsConfig.value,
       rowConfig: {
         isHover: true,
         useKey: true,

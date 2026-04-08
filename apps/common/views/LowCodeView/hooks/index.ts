@@ -12,6 +12,8 @@ export { useFormInit } from './useFormInit'
 export { useCellMerge } from './useCellMerge'
 export { useSearch } from './useSearch'
 export { useTable } from './useTable'
+export { useUploadPreview } from './useUploadPreview'
+export { useAutoRowHeight } from './useAutoRowHeight'
 
 /**
  * 节点属性（显式结构化）

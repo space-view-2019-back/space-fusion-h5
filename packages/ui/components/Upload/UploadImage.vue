@@ -1,6 +1,8 @@
 <template>
   <div :class="{ 'mobile-upload-image': isMobile }">
+    <!-- 编辑模式：显示上传组件 -->
     <el-upload
+      v-if="viewType === 'add'"
       v-model:file-list="fileList"
       list-type="picture-card"
       :auto-upload="false"
@@ -12,6 +14,18 @@
     >
       <el-icon><Plus /></el-icon>
     </el-upload>
+
+    <!-- 详情模式：只展示图片列表 -->
+    <div v-if="viewType === 'details' && imageUrls.length" class="image-preview-list">
+      <div
+        v-for="(url, index) in imageUrls"
+        :key="index"
+        class="image-preview-item"
+        @click="handlePreviewUrl(url)"
+      >
+        <img :src="url" alt="图片预览" />
+      </div>
+    </div>
 
     <el-dialog
       v-model="dialogVisible"
@@ -37,13 +51,19 @@ import { ref, watch } from 'vue'
 import type { UploadProps, UploadUserFile } from 'element-plus'
 import { ElMessage } from 'element-plus'
 
-const props = defineProps<{
-  systemId: string
-  modelValue?: string[]
-  limit?: number
-  isMobile: boolean
-  disabled: boolean
-}>()
+const props = withDefaults(
+  defineProps<{
+    systemId: string
+    modelValue?: string[]
+    limit?: number
+    isMobile: boolean
+    disabled: boolean
+    viewType?: 'details' | 'add'
+  }>(),
+  {
+    viewType: 'add',
+  }
+)
 
 const emit = defineEmits<{
   'update:modelValue': [value: string[]]
@@ -82,6 +102,12 @@ const handleRemove: UploadProps['onRemove'] = (uploadFile) => {
 
 const handlePictureCardPreview: UploadProps['onPreview'] = (uploadFile) => {
   dialogImageUrl.value = uploadFile.url!
+  dialogVisible.value = true
+}
+
+// 详情模式点击图片预览
+const handlePreviewUrl = (url: string) => {
+  dialogImageUrl.value = url
   dialogVisible.value = true
 }
 
@@ -179,5 +205,32 @@ watch(
 :deep(.el-upload--picture-card) {
   width: 100px;
   height: 100px;
+}
+
+// 详情模式图片预览列表样式
+.image-preview-list {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+
+  .image-preview-item {
+    width: 100px;
+    height: 100px;
+    border-radius: 4px;
+    overflow: hidden;
+    cursor: pointer;
+    border: 1px solid var(--el-border-color-lighter);
+    transition: border-color 0.2s;
+
+    &:hover {
+      border-color: var(--el-color-primary);
+    }
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
 }
 </style>
