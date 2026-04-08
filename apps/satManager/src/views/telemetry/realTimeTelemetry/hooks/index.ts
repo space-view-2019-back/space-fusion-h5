@@ -156,6 +156,16 @@ export const useSatelliteParam = () => {
       })),
       // @ts-ignore
       ...app.satelliteParamList
+        .filter((i) => i.v == '-101')
+        .map((i) => ({
+          ...i,
+          label: i.l,
+          value: i.v,
+          type: 'computed',
+          check: false,
+        })),
+      // @ts-ignore
+      ...app.satelliteParamList
         .filter((i) => i.v != '-101')
         .map((i) => ({
           ...i,
@@ -166,16 +176,6 @@ export const useSatelliteParam = () => {
             RTTStore.localParamsId[i.v] ||
             paramGroup.value[i.v]?.check ||
             false,
-        })),
-      // @ts-ignore
-      ...app.satelliteParamList
-        .filter((i) => i.v == '-101')
-        .map((i) => ({
-          ...i,
-          label: i.l,
-          value: i.v,
-          type: 'computed',
-          check: false,
         })),
     ]
 
