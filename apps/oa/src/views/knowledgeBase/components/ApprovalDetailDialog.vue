@@ -792,7 +792,7 @@ const revokeLoading = ref(false)
 const handleRevokeConfirm = async () => {
   try {
     revokeLoading.value = true
-    const res = await revokeProcessApi(props.nodeId || processInfo.value.nodeId)
+    const res = await revokeProcessApi(processInfo.value.processId)
     if (res.status) {
       ElMessage.success('撤销成功')
       handleApplyNodeSuccess()
