@@ -20,6 +20,15 @@
         <el-icon class="mr-[10px]"><Back /></el-icon>
         返回上一层
       </Button>
+      <Button
+        v-if="selectedFiles.length > 0"
+        type="primary"
+        size="small"
+        class="ml-2.5"
+        @click="handleDownloadApply"
+      >
+        申请下载 ( {{ selectedFiles.length }} )
+      </Button>
     </div>
 
     <vxe-table
@@ -33,6 +42,7 @@
       :row-config="{ isHover: true }"
       class="data-base-file-list-table"
       @cell-dblclick="handleCellDblClick"
+      @checkbox-all="handleCheckboxAll"
     >
       <vxe-column type="checkbox" width="50">
         <template #checkbox="data">
@@ -295,6 +305,20 @@
               />
             </Button> -->
             <Button
+              v-if="row.type === 'file'"
+              type="info"
+              size="small"
+              text
+              class="!ml-[5px] !p-[6px]"
+              @click="handleSingleDownloadApply(row)"
+            >
+              <svg-icon
+                icon-class="down"
+                size="14"
+                color="var(--icon-primary)"
+              />
+            </Button>
+            <Button
               v-if="dataBase.canEdit"
               type="info"
               size="small"
@@ -312,6 +336,15 @@
         </template>
       </vxe-column>
     </vxe-table>
+
+    <DownloadApplyDialog
+      v-model:visible="downloadApplyVisible"
+      :dataBase="dataBase"
+      :selectedFiles="selectedFiles"
+      :singleFile="singleFile"
+      @success="handleDownloadApplySuccess"
+      @remove-file="handleRemoveFileFromApply"
+    />
   </div>
 </template>
 
@@ -340,6 +373,7 @@ import XEUtils from 'xe-utils'
 import {
   computed,
   defineEmits,
+  nextTick,
   onBeforeUnmount,
   onMounted,
   ref,
@@ -360,6 +394,8 @@ import {
   Pagination,
   Tag,
 } from '@monorepo/ui'
+
+import DownloadApplyDialog from './DownloadApplyDialog.vue'
 
 const props = withDefaults(
   defineProps<{
@@ -412,6 +448,51 @@ const toggleCheckboxEvent = (row: any) => {
   const $table = fileTable.value
   if ($table) {
     $table.toggleCheckboxRow(row)
+    // 同步到持久化选中列表
+    const isChecked = $table.isCheckedByCheckboxRow(row)
+    const fileId = row.fileOutId || row.id
+    if (isChecked && row.type === 'file') {
+      // 避免重复添加
+      if (
+        !selectedFiles.value.some((f: any) => (f.fileOutId || f.id) === fileId)
+      ) {
+        selectedFiles.value.push(row)
+      }
+    } else {
+      selectedFiles.value = selectedFiles.value.filter(
+        (f: any) => (f.fileOutId || f.id) !== fileId
+      )
+    }
+  }
+}
+
+// 处理全选/取消全选事件
+const handleCheckboxAll = ({ checked, records }: any) => {
+  const $table = fileTable.value
+  if (!$table) return
+
+  if (checked) {
+    // 全选：将所有文件添加到下载申请列表（排除文件夹）
+    const fileRecords = records.filter((row: any) => row.type === 'file')
+    const selectedFileIds = new Set(
+      selectedFiles.value.map((f: any) => f.fileOutId || f.id)
+    )
+    fileRecords.forEach((row: any) => {
+      const fileId = row.fileOutId || row.id
+      if (!selectedFileIds.has(fileId)) {
+        selectedFiles.value.push(row)
+      }
+    })
+  } else {
+    // 取消全选：将当前页面的所有文件从下载申请列表移除
+    const currentPageFileIds = new Set(
+      list.value
+        .filter((row: any) => row.type === 'file')
+        .map((row: any) => row.fileOutId || row.id)
+    )
+    selectedFiles.value = selectedFiles.value.filter(
+      (f: any) => !currentPageFileIds.has(f.fileOutId || f.id)
+    )
   }
 }
 
@@ -466,8 +547,29 @@ const loadCurrentDirectory = async (repeatRequest?: boolean) => {
         }, 3000)
       }
 
+      const selectedFileIds = new Set(
+        selectedFiles.value.map((f: any) => f.fileOutId || f.id)
+      )
+
+      // 标记需要恢复 checkbox 状态的文件行
+      const rowsToCheck: any[] = []
+      fileItems.forEach((item: any) => {
+        if (selectedFileIds.has(item.fileOutId || item.id)) {
+          item.checked = true
+          rowsToCheck.push(item)
+        }
+      })
+
       tableData.value = [...folderItems, ...fileItems]
       searchEvent()
+
+      // 等待表格渲染后恢复 checkbox 视觉状态
+      nextTick(() => {
+        const $table = fileTable.value
+        if ($table && rowsToCheck.length > 0) {
+          $table.setCheckboxRow(rowsToCheck, true)
+        }
+      })
     } else {
       tableData.value = []
       searchEvent()
@@ -672,6 +774,74 @@ const handleBlur = (row: Doc) => {
 
 // 拖拽相关
 const dragItem = ref<any>(null)
+
+// 下载申请相关
+const downloadApplyVisible = ref(false)
+const selectedFiles = ref<any[]>([])
+const singleFile = ref<any>(null) // 单个文件申请，不影响多选列表
+
+const getSelectedFileCount = () => {
+  return selectedFiles.value.length
+}
+
+const handleDownloadApply = () => {
+  if (selectedFiles.value.length === 0) {
+    ElMessage.info('请选择要下载的文件')
+    return
+  }
+  downloadApplyVisible.value = true
+}
+
+// 单个文件发起下载申请
+const handleSingleDownloadApply = (row: any) => {
+  if (row.type !== 'file') {
+    return
+  }
+  // 使用单个文件申请模式，不影响多选列表
+  singleFile.value = row
+  downloadApplyVisible.value = true
+}
+
+const handleDownloadApplySuccess = () => {
+  // 根据是否为单个文件申请，决定清空策略
+  if (singleFile.value) {
+    // 单个文件申请成功，只清空单个文件状态，保留多选列表
+    singleFile.value = null
+  } else {
+    // 多选申请成功，清空已选文件
+    selectedFiles.value = []
+    // 清除表格勾选状态
+    const $table = fileTable.value
+    if ($table) {
+      $table.clearCheckboxRow()
+    }
+  }
+}
+
+// 从下载申请中移除文件后，同步取消表格勾选
+const handleRemoveFileFromApply = (file: any) => {
+  // 单个文件申请模式下移除文件，关闭对话框
+  if (singleFile.value) {
+    downloadApplyVisible.value = false
+    singleFile.value = null
+    return
+  }
+
+  // 多选模式下，同步取消表格勾选
+  const fileId = file.fileOutId || file.id
+  selectedFiles.value = selectedFiles.value.filter(
+    (f: any) => (f.fileOutId || f.id) !== fileId
+  )
+  const $table = fileTable.value
+  if (!$table || !file) return
+  const records = $table.getCheckboxRecords() || []
+  const match = records.find(
+    (r: any) => r.fileOutId === file.fileOutId || r.id === file.id
+  )
+  if (match) {
+    $table.toggleCheckboxRow(match)
+  }
+}
 
 // 开始拖拽
 const handleDragStart = (row: any) => {
@@ -1002,6 +1172,13 @@ watch(
     immediate: true,
   }
 )
+
+// 监听下载申请对话框关闭，清空单个文件状态
+watch(downloadApplyVisible, (val) => {
+  if (!val) {
+    singleFile.value = null
+  }
+})
 
 onMounted(() => {
   eventbus.$on('autoAnalysis', (fileList: Doc[]) => {

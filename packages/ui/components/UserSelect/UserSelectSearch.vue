@@ -18,12 +18,12 @@
       class="leader-tags"
     >
       <span v-for="(item, index) in searchForm.leader" :key="item.name">
-        <Tag effect="plain" :type="item.type" size="small" v-if="index < 2">
+        <Tag effect="plain" :type="item.type" size="small" v-if="Number(index) < maxTags">
           {{ item.name }}
         </Tag>
-        <span v-if="index === 2">
+        <span v-if="index === maxTags">
           <Tag effect="plain" type="primary" size="small">
-            +{{ searchForm.leader.length - 2 }}
+            +{{ searchForm.leader.length - maxTags }}
           </Tag>
         </span>
       </span>
@@ -81,6 +81,7 @@ const props = withDefaults(
     disabled?: boolean
     className?: string
     isMobile?: boolean
+    maxTags?: number,
     // @ts-ignore
     Base: {
       // 在职 id 对应 name
@@ -101,6 +102,7 @@ const props = withDefaults(
     disabled: false,
     className: '',
     isMobile: false,
+    maxTags: 2
   }
 )
 
