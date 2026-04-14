@@ -313,6 +313,9 @@ watch(
   () => props.visible,
   (val) => {
     if (val) {
+      if (applyOptions.value.length === 0) {
+        ElMessage.warning('暂无可选审批人，请联系知识库管理员配置')
+      }
       // 单个文件申请时使用 singleFile，否则使用多选列表
       if (props.singleFile) {
         selectedFiles.value = [props.singleFile]
@@ -362,7 +365,6 @@ watch(
     padding: 8px;
     max-height: 300px;
     overflow-y: auto;
-
 
     .file-item {
       display: flex;
