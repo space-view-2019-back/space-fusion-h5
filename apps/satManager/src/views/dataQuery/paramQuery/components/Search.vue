@@ -207,7 +207,7 @@ const shortcuts = computed(() => {
   return [
     {
       text: '近3小时',
-      value: [dayjs().subtract(1, 'hour').toISOString(), dayjs().toISOString()],
+      value: [dayjs().subtract(3, 'hour').toISOString(), dayjs().toISOString()],
     },
     {
       text: '近6小时',

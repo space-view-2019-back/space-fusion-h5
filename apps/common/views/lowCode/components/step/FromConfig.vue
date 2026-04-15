@@ -251,6 +251,34 @@ const props = defineProps<{
 
 const appStore = useAppStore()
 
+// 同步更新 controlConfig 中的字段（支持嵌套的 controlConfig）
+watch(
+  () => props.selectedComponent?.placeholder,
+  (newVal) => {
+    if (props.selectedComponent?.controlConfig) {
+      props.selectedComponent.controlConfig.placeholder = newVal
+    }
+    // 也同步更新嵌套的 controlConfig.controlConfig
+    if (props.selectedComponent?.controlConfig?.controlConfig) {
+      props.selectedComponent.controlConfig.controlConfig.placeholder = newVal
+    }
+  },
+  { immediate: true }
+)
+
+watch(
+  () => props.selectedComponent?.label,
+  (newVal) => {
+    if (props.selectedComponent?.controlConfig) {
+      props.selectedComponent.controlConfig.label = newVal
+    }
+    if (props.selectedComponent?.controlConfig?.controlConfig) {
+      props.selectedComponent.controlConfig.controlConfig.label = newVal
+    }
+  },
+  { immediate: true }
+)
+
 watch(
   () => props.selectedComponent,
   () => {

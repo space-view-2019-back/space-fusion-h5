@@ -6,6 +6,7 @@ export interface GetTemplateConfigData {
 
 export interface GetTemplateConfigRES {
   id: number
+  applyKey: string
   templateId: number
   nodeName: string
   nodeStatus: null

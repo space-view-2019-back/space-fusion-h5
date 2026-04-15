@@ -6,7 +6,7 @@
           v-for="(item, index) in templateList"
           :key="index"
           :activity="item"
-          :color="getColor(item.approvalStatus)"
+          :color="getColor(item.approvalStatus || item.nodeStatus)"
         >
           <!-- 单人审批 -->
           <div

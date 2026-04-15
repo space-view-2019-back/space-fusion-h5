@@ -1,6 +1,6 @@
-import { getToken } from '@monorepo/auth'
-
 import request from '@oa/utils/request'
+
+import { getToken } from '@monorepo/auth'
 
 import type {
   ChatAssistantDatasetRES,
@@ -291,5 +291,110 @@ export const stopBatchParseRegDatasetFile = (data: {
   return request.postJson(
     `/space-cloud-office-platform/ragDatasetFile/batchStopParse?datasetOutId=${data.datasetOutId}`,
     data.fileOutIds
+  )
+}
+
+// 获取知识库文件权限列表
+export const getDatasetFileAccessList = (data: {
+  current?: number
+  size?: number
+  deptId?: number
+}) => {
+  return request.postJson(
+    '/space-cloud-office-platform/ragDatasetFileAccessApplyUser/getListPage',
+    data
+  )
+}
+
+// 保存/修改知识库文件权限（id 为空时新增，不为空时修改）
+export const saveDatasetFileAccess = (data: {
+  id?: number
+  deptId: number
+  userList: number[]
+}) => {
+  return request.postJson(
+    '/space-cloud-office-platform/ragDatasetFileAccessApplyUser/saveOrUpdate',
+    data
+  )
+}
+
+// 删除单条权限
+export const removeDatasetFileAccess = (id: number) => {
+  return request.postJson(
+    `/space-cloud-office-platform/ragDatasetFileAccessApplyUser/remove?id=${id}`,
+    {}
+  )
+}
+
+// 批量删除权限
+export const batchRemoveDatasetFileAccess = (ids: number[]) => {
+  return request.postJson(
+    '/space-cloud-office-platform/ragDatasetFileAccessApplyUser/batchRemove',
+    { ids }
+  )
+}
+
+// 发起知识库文件下载申请
+export const startDatasetFileAccessApply = (data: {
+  fileIdList: string[]
+  datasetId: string | number
+  applyReason: string
+  nodeVos?: any[]
+}) => {
+  return request.postJson(
+    '/space-cloud-office-platform/ragDatasetFileAccessApply/startProcess',
+    data
+  )
+}
+
+// 获取允许的审批用户ID列表
+export const getAllowedApprovalUserIds = () => {
+  return request.postJson<string[]>(
+    '/space-cloud-office-platform/ragDatasetFileAccessApply/getAllowedApprovalUserIds',
+    {}
+  )
+}
+
+// 预览文件（访问文件接口）
+export const accessRegDatasetFile = (
+  fileId: string,
+  type: string = 'view',
+  accessApplyId?: string
+) => {
+  return request.postJson(
+    `/space-cloud-office-platform/ragDatasetFile/accessFile?fileId=${fileId}&accessApplyId=${accessApplyId}`,
+    {},
+    {
+      headers: {
+        'down-access-mode': type, // view: 预览，down: 下载
+      },
+      responseType: 'blob',
+      responseRaw: true,
+    }
+  )
+}
+
+// 获取知识库文件下载申请审批列表
+export const getDatasetFileApprovalList = (data: {
+  current: number
+  size: number
+  systemId: string
+  type: '1' | '2' | '4' // 1待我处理, 2我已处理, 4我发起的
+  dataKey?: string // 搜索关键词
+  applyStatus?: '0' | '1' | '2' | '3' // 审批状态: 0待审批, 1已通过, 2已拒绝, 3已取消
+}) => {
+  return request.postJson(
+    '/space-cloud-office-platform/ragDatasetFileAccessApply/getListPage',
+    {
+      ...data,
+    }
+  )
+}
+
+// 获取知识库文件下载申请审批详情
+export const getDatasetFileApprovalDetail = (dataId: string | number) => {
+  return request.postJson(
+    `/space-cloud-office-platform/process/detail?dataId=${dataId}`,
+    {}
   )
 }

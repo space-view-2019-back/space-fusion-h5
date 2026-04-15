@@ -46,6 +46,21 @@
               <div class="ml-[8px] text-xs">添加</div>
             </div>
           </Button>
+          <Button
+            class="add-button !ml-[8px] !border-none !bg-(--info-color) !py-[4px]"
+            @click="openPermissionConfig"
+            v-if="!AppStore.isMobile"
+            v-auth="['权限配置', useRoute()]"
+          >
+            <div class="flex items-center">
+              <div
+                class="flex h-[16px] w-[16px] items-center justify-center rounded-full bg-(--fill-dark) text-base font-normal"
+              >
+                <el-icon :size="12"><Lock /></el-icon>
+              </div>
+              <div class="ml-[8px] text-xs">审批配置</div>
+            </div>
+          </Button>
         </div>
       </div>
     </div>
@@ -90,27 +105,31 @@
     </div>
     <AddOrUpdateDataBase v-model:visible="visible" />
     <DataBaseFileListDialog v-model:visible="isDataBaseFileListDialog" />
+    <PermissionConfigDialog v-model:visible="permissionDialogVisible" />
   </div>
 </template>
 
 <script setup lang="ts">
+import { Lock } from '@element-plus/icons-vue'
+import { getRegDatasetList } from '@oa/api/reg-dataset'
+import type { DatasetRecord } from '@oa/api/reg-dataset/types'
+import { useAppStore, useDataBaseStore } from '@oa/store'
+import eventbus from '@oa/utils/eventbus'
 import { useVirtualizer } from '@tanstack/vue-virtual'
 import { useElementSize } from '@vueuse/core'
 
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
+import { useRoute } from 'vue-router'
+
 import { SvgIcon } from '@monorepo/svgIcon'
 import { Button, Input } from '@monorepo/ui'
-
-import { getRegDatasetList } from '@oa/api/reg-dataset'
-import type { DatasetRecord } from '@oa/api/reg-dataset/types'
-import { useAppStore, useDataBaseStore } from '@oa/store'
-import eventbus from '@oa/utils/eventbus'
 
 import AddOrUpdateDataBase from './AddOrUpdateDataBase.vue'
 import DataBaseFileListDialog from './DataBaseFileListDialog.vue'
 import KnowledgeCard from './KnowledgeCard.vue'
 import KnowledgeCardMobile from './KnowledgeCardMobile.vue'
+import PermissionConfigDialog from './PermissionConfigDialog.vue'
 
 const DataBaseStore = useDataBaseStore()
 const AppStore = useAppStore()
@@ -258,6 +277,11 @@ const addDataBase = () => {
 }
 
 const isDataBaseFileListDialog = ref(false)
+
+const permissionDialogVisible = ref(false)
+const openPermissionConfig = () => {
+  permissionDialogVisible.value = true
+}
 </script>
 
 <style scoped lang="scss">

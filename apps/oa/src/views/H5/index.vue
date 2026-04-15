@@ -118,6 +118,10 @@ const BudgetReporting = defineAsyncComponent(
   () => import('@bizOps/views/projectBudget/budgetreporting/h5/index.vue')
 )
 
+const ApprovalDetailDialog = defineAsyncComponent(
+  () => import('@oa/views/knowledgeBase/components/ApprovalDetailDialog.vue')
+)
+
 const props = defineProps({
   // 是否是在公共消息中使用
   isPublicManage: {
@@ -333,6 +337,12 @@ const handleDetail = async (processId: string) => {
           currentComponent.value = BudgetReporting
         }
 
+        break
+      }
+
+      /* 星云智库文件下载申请 */
+      case 7: {
+        currentComponent.value = ApprovalDetailDialog
         break
       }
 

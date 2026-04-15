@@ -19,72 +19,89 @@
         </div>
       </template>
       <div class="h-full" ref="container">
-        <div class="text-(--text-regular)">
-          上传并管理知识库的数据集，解析成功后才能进行问答
-        </div>
+        <!-- Tabs 容器 -->
+        <Tabs v-model="activeTab" class="h-full">
+          <!-- 文件列表 Tab -->
+          <TabPane label="文档数据" name="fileList" class="h-full">
+            <div class="flex h-full flex-col">
+              <div class="pt-[10px] text-(--text-regular)">
+                上传并管理知识库的数据集，解析成功后才能进行问答
+              </div>
 
-        <!-- 搜索栏 -->
-        <div class="mt-[14px] flex items-center justify-between">
-          <div class="flex h-[28px] w-[480px]">
-            <div class="mr-[20px] w-[240px]">
-              <FormLabel label="筛选范围">
-                <SelectV2
-                  v-model="searchRange"
-                  placeholder="请选择筛选范围"
-                  :options="[
-                    {
-                      label: '当前目录',
-                      value: 'current',
-                    },
-                    {
-                      label: '全部目录',
-                      value: 'all',
-                    },
-                  ]"
+              <!-- 搜索栏 -->
+              <div class="mt-[14px] flex items-center justify-between">
+                <div class="flex h-[28px] w-[480px]">
+                  <div class="mr-[20px] w-[240px]">
+                    <FormLabel label="筛选范围">
+                      <SelectV2
+                        v-model="searchRange"
+                        placeholder="请选择筛选范围"
+                        :options="[
+                          {
+                            label: '当前目录',
+                            value: 'current',
+                          },
+                          {
+                            label: '全部目录',
+                            value: 'all',
+                          },
+                        ]"
+                      />
+                    </FormLabel>
+                  </div>
+                  <FormLabel label="文件名称">
+                    <Input v-model="name" size="small" />
+                  </FormLabel>
+                </div>
+
+                <div>
+                  <!-- <Button type="primary" size="small" @click="batchDownloadFiles">
+                    批量下载
+                  </Button> -->
+                  <span v-if="dataBase.canEdit" class="ml-[10px]">
+                    <Button
+                      type="danger"
+                      size="small"
+                      @click="batchDeleteFiles"
+                    >
+                      批量删除
+                    </Button>
+                    <Button
+                      type="info"
+                      class="!border-none !bg-(--border-dark)"
+                      size="small"
+                      @click="handleUploadFile"
+                    >
+                      <span class="text-(--text-primary)">上传文件</span>
+                    </Button>
+                  </span>
+                </div>
+              </div>
+
+              <!-- 表格 -->
+              <div class="text-(-text-primary) mt-[30px] h-[calc(100%-100px)]">
+                <FileTable
+                  :dataBase="dataBase"
+                  :name="name"
+                  :visible="visible"
+                  :searchRange="searchRange"
+                  @handle-upload="handleUploadFile"
+                  @handle-preview="handlePreview"
+                  @handle-delete="handleDelete"
+                  @handle-download="handleDownload"
+                  @handle-save-name="handleSaveName"
+                  @handle-edit="handleEdit"
+                  @handle-analyze="handleAnalyze"
                 />
-              </FormLabel>
+              </div>
             </div>
-            <FormLabel label="文件名称">
-              <Input v-model="name" size="small" />
-            </FormLabel>
-          </div>
+          </TabPane>
 
-          <div>
-            <!-- <Button type="primary" size="small" @click="batchDownloadFiles">
-              批量下载
-            </Button> -->
-            <span v-if="dataBase.canEdit" class="ml-[10px]">
-              <Button type="danger" size="small" @click="batchDeleteFiles">
-                批量删除
-              </Button>
-              <Button
-                type="info"
-                class="!border-none !bg-(--border-dark)"
-                size="small"
-                @click="handleUploadFile"
-              >
-                <span class="text-(--text-primary)">上传文件</span>
-              </Button>
-            </span>
-          </div>
-        </div>
-
-        <!-- 表格 -->
-        <div class="text-(-text-primary) mt-[30px] h-[calc(100%-100px)]">
-          <FileTable
-            :dataBase="dataBase"
-            :name="name"
-            :visible="visible"
-            :searchRange="searchRange"
-            @handle-upload="handleUploadFile"
-            @handle-preview="handlePreview"
-            @handle-delete="handleDelete"
-            @handle-download="handleDownload"
-            @handle-save-name="handleSaveName"
-            @handle-edit="handleEdit"
-            @handle-analyze="handleAnalyze"
-          />
-        </div>
+          <!-- 审批列表 Tab -->
+          <TabPane label="审批列表" name="approvalList" class="h-full">
+            <ApprovalList :dataBase="dataBase" :visible="visible" />
+          </TabPane>
+        </Tabs>
       </div>
       <!-- 文件上传 -->
       <UploadFileDialog
@@ -116,6 +133,7 @@
 
 <script setup lang="ts">
 import {
+  accessRegDatasetFile,
   deleteRegDatasetFile,
   downloadRegDatasetFile,
   getRegDatasetFileList,
@@ -145,11 +163,14 @@ import {
   FormLabel,
   Input,
   SelectV2,
+  TabPane,
+  Tabs,
 } from '@monorepo/ui'
 import { BaseDialog } from '@monorepo/ui'
 
 import Preview from '../../documentManage/components/Preview.vue'
 import { getIcon } from '../utils'
+import ApprovalList from './ApprovalList.vue'
 import FileTable from './FileTable.vue'
 import UploadFileDialog from './UploadFileDialog.vue'
 
@@ -181,6 +202,14 @@ watch([() => props.visible], () => {
 const name = ref('')
 
 const searchRange = ref('current')
+
+const activeTab = ref('fileList')
+
+watch(activeTab, (val) => {
+  if (val === 'approvalList') {
+    eventbus.$emit('getApprovalList')
+  }
+})
 
 const dataBase = ref({
   id: '',
@@ -297,9 +326,8 @@ const handlePreview = async (item: any) => {
     return
   }
 
-  const res: any = await downloadRegDatasetFile({
-    fileOutId: item.fileOutId,
-  })
+  // 使用预览接口，请求头添加 X-Access-Mode: view
+  const res: any = await accessRegDatasetFile(item.fileOutId)
   // @ts-ignore
   const url = window.URL.createObjectURL(new Blob([res.data]))
   previewUrl.value = url
@@ -329,6 +357,9 @@ const batchDownloadFiles = () => {
 </script>
 
 <style scoped lang="scss">
+.picker-label {
+  height: 32px;
+}
 :deep(.custom-dialog) {
   .vxe-table--scroll-y-top-corner {
     display: none !important;

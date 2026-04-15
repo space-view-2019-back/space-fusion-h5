@@ -377,6 +377,7 @@ import { SvgIcon } from '@monorepo/svgIcon'
 import { Button, CustomFormItem, Dialog, FormItemTitle } from '@monorepo/ui'
 
 import { useAppStore, useLowCode } from '../../../../store'
+import lowCodeAPI from '../../../../api/low-code'
 import type {
   ComponentType,
   DynamicFormConfig,
@@ -1214,6 +1215,13 @@ const handleSaveConfig = async () => {
     ElMessage.warning('请先添加组件')
     return
   }
+
+  // 刷新分组数据
+  const res = await lowCodeAPI.pageFormGroup({ systemId: appStore.systemId })
+  if (res.status) {
+    lowCode.setGroupSelect(res.info.records)
+  }
+
   saveDialogVisible.value = true
 }
 

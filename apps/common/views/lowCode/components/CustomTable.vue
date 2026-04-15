@@ -406,10 +406,7 @@ const handleChangeTableData = (data: any) => {
   // 同步合并数据到合并配置中
   if (data.mergeCells !== undefined) {
     mergeData.value = data.mergeCells || []
-    console.log('合并配置已同步:', mergeData.value)
   }
-
-  console.log(defaultTableData.value, '==defaultTableData.value==')
 }
 
 // 生成随机id
@@ -418,12 +415,17 @@ const generateId = () =>
 
 const showSubTableDialog = () => {
   props.config.subTableComponents.forEach((item: any) => {
+    // 确保 fieldName 存在
     if (!item.fieldName) {
       item.fieldName = generateId()
-      item.controlConfig = { ...item }
     }
+    // 每次打开弹窗时都更新 controlConfig，确保使用最新的数据
+    // 移除旧的 controlConfig 避免嵌套
+    const { controlConfig: _, ...restItem } = item
+    item.controlConfig = { ...restItem }
   })
 
+  // 直接引用 subTableComponents，这样修改会同步
   props.config.tableConfig = {
     tableName: props.config.tableConfig?.tableName || generateId(),
     controls: props.config.subTableComponents,
@@ -438,9 +440,20 @@ const togglePrint = (index: number) => {
   tableComponents.value[index].print = !tableComponents.value[index].print
 }
 
-const handleSaveDefaultTableData = () => {
-  console.log(defaultTableData.value, 'defaultTableData.value')
-  const data = JSON.parse(JSON.stringify(defaultTableData.value))
+const handleSaveDefaultTableData = async () => {
+  // 从 SubTable 组件获取当前表格数据（包括拖拽排序后的顺序）
+  let data: any[]
+
+  if (subTableRef.value && subTableRef.value.getSortedTableData) {
+    // 获取 vxe-grid 当前显示的数据顺序
+    const currentTableData = subTableRef.value.getSortedTableData()
+    data = JSON.parse(JSON.stringify(currentTableData))
+  } else {
+    data = JSON.parse(JSON.stringify(defaultTableData.value))
+  }
+
+  console.log(data, '保存的表格数据')
+
   dialogVisible.value = false
   setTimeout(() => {
     props.config.props = {
@@ -539,27 +552,26 @@ const validateTemplateComponentForTable = (component: any): boolean => {
     return true
   }
 
-  // 检查是否在禁止的组件类型列表中
-  if (component.type == 'input') {
-    if (component.defaultProps.type != 'textarea') {
-      ElMessage.warning('模板表格中只支持文本域')
+  // 模板表格支持的控件类型：文本域和文件上传
+  const supportedTypes = ['textarea', 'uploadFile']
+
+  // 检查是否是支持的控件类型
+  if (component.type === 'input') {
+    if (!supportedTypes.includes(component.defaultProps.type)) {
+      ElMessage.warning('模板表格中只支持文本域和文件上传控件')
       return false
     }
+  } else if (component.type === 'uploadFile') {
+    // 文件上传控件直接支持
+    return true
   } else {
-    ElMessage.warning('模板表格中只支持文本域')
+    ElMessage.warning('模板表格中只支持文本域和文件上传控件')
     return false
   }
   return true
 }
 
-const stopComponentTypes = [
-  'title',
-  'subTable',
-  'radio',
-  'checkbox',
-  'uploadImage',
-  'uploadFile',
-]
+const stopComponentTypes = ['title', 'subTable', 'radio', 'checkbox']
 const handleTableDrop = (event: DragEvent) => {
   // 阻止事件冒泡，防止上级组件也处理相同事件
   event.stopPropagation()
@@ -814,7 +826,8 @@ const handleTailDrop = (event: DragEvent) => {
           label: component.label,
           placeholder: `请输入${component.label}`,
           required: false,
-          props: { ...component.defaultProps },
+          print: true,
+          props: { ...component.defaultProps, print: true },
         }
 
         tableComponents.value = [...tableComponents.value, newComponent]
@@ -992,7 +1005,8 @@ const addComponent = () => {
     label: '单行输入框',
     placeholder: '请输入',
     required: false,
-    props: {},
+    print: true,
+    props: { print: true },
   }
   tableComponents.value = [...tableComponents.value, newComponent]
   selectedComponent.value = newComponent

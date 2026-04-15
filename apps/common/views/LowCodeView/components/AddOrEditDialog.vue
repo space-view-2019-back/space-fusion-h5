@@ -38,7 +38,7 @@
         ref="container"
         :class="[loadLoading ? 'use-vxe-loading' : '']"
       >
-        <div>
+        <div class="h-full">
           <Form
             ref="formRef"
             :model="form"
@@ -72,7 +72,9 @@
                 <div
                   v-else-if="isShowTable(item)"
                   :class="[fromClass, getClass(item)]"
+                  class="sub-table-container"
                 >
+                  {{ console.log(item, 'item ----------') }}
                   <SubTable
                     ref="subTableRefs"
                     :config="item"
@@ -519,6 +521,15 @@ const handleSubmit = async () => {
     return
   }
 
+  // 处理子表格中待上传的文件
+  await Promise.all(
+    subTableRefs.value.map(async (item: any, index: number) => {
+      if (item.processAllPendingFiles) {
+        await item.processAllPendingFiles()
+      }
+    })
+  )
+
   try {
     // 验证表单
     formRef.value?.validate(async (valid: any, fields: any) => {
@@ -587,6 +598,12 @@ onBeforeUnmount(() => {
   eventbus.$off('editForm')
 })
 </script>
+
+<style lang="scss" scoped>
+.sub-table-container {
+  height: 500px !important;
+}
+</style>
 
 <style lang="scss">
 .low-code-classify-dialog {
