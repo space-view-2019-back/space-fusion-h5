@@ -1,0 +1,383 @@
+<template>
+  <div class="orbit-control-tab" ref="tabContainer">
+    <!-- 工具栏 -->
+    <div class="toolbar">
+      <FormLabel label="卫星选择" pickerLabelClass="mr-[32px]">
+        <SelectV2
+          size="small"
+          v-model="searchForm.satelliteId"
+          :options="satelliteOptions"
+          clearable
+          filterable
+          placeholder="请选择卫星"
+          class="w-full"
+        />
+      </FormLabel>
+      <FormLabel label="时间范围" pickerLabelClass="mr-[32px]">
+        <DatePicker
+          v-model="searchForm.timeRange"
+          size="small"
+          type="datetimerange"
+          :shortcuts="frontAndBackShortcuts"
+          range-separator="至"
+          start-placeholder="开始日期"
+          end-placeholder="结束日期"
+          value-format="YYYY-MM-DD HH:mm:ss"
+          class="w-[360px]"
+        />
+      </FormLabel>
+      <FormLabel label="规划状态" pickerLabelClass="mr-[32px]">
+        <Select
+          v-model="searchForm.status"
+          size="small"
+          placeholder="请选择规划状态"
+          clearable
+          class="w-[120px]!"
+        >
+          <SelectOption label="规划中" :value="0" />
+          <SelectOption label="规划成功" :value="1" />
+          <SelectOption label="规划失败" :value="2" />
+        </Select>
+      </FormLabel>
+      <Button type="primary" size="small" @click="handleManualPlan">
+        手动规划
+      </Button>
+    </div>
+
+    <div class="flex-1 overflow-hidden" ref="tableContainer">
+      <vxe-table
+        border
+        :height="height"
+        :data="tableData"
+        :row-config="{ useKey: true, keyField: 'id' }"
+        :scroll-y="{ enabled: true, gt: 20 }"
+        :scroll-x="{ enabled: true }"
+        :loading="loading"
+        align="center"
+        class="orbit-table"
+      >
+        <vxe-column type="seq" title="序号" width="60" />
+        <vxe-column field="satelliteName" title="卫星名称" min-width="120" />
+        <vxe-column field="type" title="规划类型" width="100">
+          <template #default="{ row }">
+            <Tag :type="row.type === 0 ? 'primary' : 'success'">
+              {{ getTypeLabel(row.type) }}
+            </Tag>
+          </template>
+        </vxe-column>
+        <vxe-column field="status" title="规划状态" width="100">
+          <template #default="{ row }">
+            <Tag :type="getStatusTagType(row.status)">
+              {{ getStatusLabel(row.status) }}
+            </Tag>
+          </template>
+        </vxe-column>
+        <vxe-column field="startTime" title="开始时间" min-width="160" />
+        <vxe-column field="endTime" title="结束时间" min-width="160" />
+        <vxe-column
+          field="conditionDetail.fureq13OrbitControlResult.ignitionCount"
+          title="批次内点火次数"
+          min-width="120"
+        />
+        <vxe-column
+          field="conditionDetail.fureq13OrbitControlResult.plannedDeltaA"
+          title="批次内预计变轨量（m）"
+          min-width="120"
+        />
+        <vxe-column
+          field="conditionDetail.fureq13OrbitControlResult.estimatedFuelConsumption"
+          title="预估燃料消耗（g）"
+          min-width="160"
+        />
+        <vxe-column field="createBy" title="创建者" min-width="100" />
+        <vxe-column field="createAt" title="创建时间" min-width="160" />
+        <vxe-column field="description" title="描述" min-width="160" />
+        <vxe-column title="操作" width="100" fixed="right">
+          <template #default="{ row }">
+            <Button type="primary" link size="small" @click="handleDetail(row)">
+              详情
+            </Button>
+          </template>
+        </vxe-column>
+      </vxe-table>
+    </div>
+
+    <!-- 分页 -->
+    <div class="flex items-center justify-center pt-2">
+      <Pagination
+        v-model:current-page="current"
+        v-model:page-size="pageSize"
+        :total="total"
+        :page-sizes="[10, 20, 30]"
+        @change="fetchTableData"
+      />
+    </div>
+
+    <!-- 手动规划对话框 -->
+    <PlanDialog v-model="planDialogVisible" @success="handlePlanSuccess" />
+
+    <!-- 详情对话框 -->
+    <OrbitDetailDialog
+      v-model="detailDialogVisible"
+      :detail-data="currentDetailData"
+    />
+  </div>
+</template>
+
+<script lang="ts" setup>
+import { frontAndBackShortcuts } from '@satManager/utils/dateUtils'
+import { useElementSize } from '@vueuse/core'
+
+import { onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
+
+import {
+  Button,
+  DatePicker,
+  FormLabel,
+  Pagination,
+  Select,
+  SelectOption,
+  SelectV2,
+  Tag,
+} from '@monorepo/ui'
+
+import type {
+  BAlnesOrbitCtl,
+  QueryOrbitalCtlDTO,
+} from '@/api/generated/sat-space-dynamics'
+import {
+  AlnesOrbitCalcApi,
+  satelliteFormationParamApi,
+} from '@/utils/generatedRequest'
+
+import OrbitDetailDialog from './OrbitDetailDialog.vue'
+import PlanDialog from './PlanDialog.vue'
+
+// 卫星选项类型
+interface SatelliteOption {
+  label: string
+  value: string
+}
+
+const tableContainer = ref<HTMLElement>()
+const { height } = useElementSize(tableContainer)
+
+const loading = ref(false)
+
+// 详情对话框
+const detailDialogVisible = ref(false)
+const currentDetailData = ref<BAlnesOrbitCtl | null>(null)
+
+// 分页数据
+const current = ref(1)
+const pageSize = ref(20)
+const total = ref(0)
+const tableData = ref<BAlnesOrbitCtl[]>([])
+
+// 搜索表单
+const searchForm = reactive({
+  satelliteId: '' as string | undefined,
+  timeRange: [] as string[],
+  status: undefined as number | undefined,
+})
+
+// 卫星选项列表
+const satelliteOptions = ref<SatelliteOption[]>([])
+
+// 手动规划对话框
+const planDialogVisible = ref(false)
+
+// 定时刷新定时器
+let refreshTimer: ReturnType<typeof setInterval> | null = null
+
+// 获取卫星列表
+const fetchSatelliteList = async () => {
+  try {
+    const response: any =
+      await satelliteFormationParamApi.satelliteFormationParamControllerSatelliteList(
+        {}
+      )
+    if (response.data.status && response.data.info) {
+      satelliteOptions.value = response.data.info.map((e: any) => ({
+        label: e.cnName!,
+        value: e.id!,
+      }))
+    }
+  } catch (error) {
+    console.error('获取卫星列表失败:', error)
+  }
+}
+
+// 规划类型枚举
+const getTypeLabel = (type: number): string => {
+  const typeMap: Record<number, string> = {
+    0: '自动规划',
+    1: '手动规划',
+  }
+  return typeMap[type] ?? '-'
+}
+
+// 规划状态枚举
+const getStatusLabel = (status: number): string => {
+  const statusMap: Record<number, string> = {
+    0: '规划中',
+    1: '规划成功',
+    2: '规划失败',
+  }
+  return statusMap[status] ?? '-'
+}
+
+// 规划状态标签类型
+const getStatusTagType = (
+  status: number
+): 'primary' | 'success' | 'warning' | 'info' | 'danger' => {
+  const typeMap: Record<number, 'primary' | 'success' | 'warning' | 'danger'> =
+    {
+      0: 'primary',
+      1: 'success',
+      2: 'danger',
+    }
+  return typeMap[status] ?? 'info'
+}
+
+// 获取表格数据
+const fetchTableData = async () => {
+  loading.value = true
+  try {
+    const params: QueryOrbitalCtlDTO = {
+      current: String(current.value),
+      size: String(pageSize.value),
+    }
+    // 卫星选择
+    if (searchForm.satelliteId) {
+      params.satelliteIdList = [searchForm.satelliteId]
+    }
+    // 规划状态
+    if (searchForm.status !== undefined) {
+      params.status = searchForm.status
+    }
+    // 时间范围
+    if (searchForm.timeRange && searchForm.timeRange.length === 2) {
+      params.startTime = searchForm.timeRange[0]
+      params.endTime = searchForm.timeRange[1]
+    }
+
+    const { data } =
+      await AlnesOrbitCalcApi.alnesOrbitCalcControllerListPage(params)
+    if (data?.status && data.info) {
+      const info = data.info
+      tableData.value = info.records || []
+      total.value = Number(info.total) || 0
+    }
+  } catch (error) {
+    console.error('获取数据失败:', error)
+  } finally {
+    loading.value = false
+  }
+}
+
+// 手动规划
+const handleManualPlan = () => {
+  planDialogVisible.value = true
+}
+
+// 规划成功回调
+const handlePlanSuccess = () => {
+  fetchTableData()
+}
+
+// 查看详情
+const handleDetail = (row: BAlnesOrbitCtl) => {
+  currentDetailData.value = row
+  detailDialogVisible.value = true
+}
+
+// 启动定时刷新
+const startAutoRefresh = () => {
+  if (refreshTimer) return
+  refreshTimer = setInterval(() => {
+    fetchTableData()
+  }, 10000) // 每10秒刷新一次
+}
+
+// 停止定时刷新
+const stopAutoRefresh = () => {
+  if (refreshTimer) {
+    clearInterval(refreshTimer)
+    refreshTimer = null
+  }
+}
+
+// 监听 searchForm 变化，自动触发查询
+watch(
+  () => ({
+    satelliteId: searchForm.satelliteId,
+    timeRange: searchForm.timeRange,
+    status: searchForm.status,
+  }),
+  () => {
+    current.value = 1
+    fetchTableData()
+  },
+  { deep: true }
+)
+
+onMounted(() => {
+  fetchSatelliteList()
+  fetchTableData()
+  startAutoRefresh()
+})
+
+onBeforeUnmount(() => {
+  stopAutoRefresh()
+})
+
+defineExpose({
+  updateHeight: () => {},
+})
+</script>
+
+<style lang="scss" scoped>
+.orbit-control-tab {
+  height: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 12px;
+
+  .toolbar {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 10px 0;
+  }
+
+  .orbit-table {
+    flex: 1;
+    overflow: hidden;
+
+    :deep(.vxe-table--header) {
+      .vxe-header--column {
+        background-color: var(--fill-light);
+        font-weight: 600;
+      }
+
+      .vxe-header--column.col--group {
+        background-color: var(--primary-color-9);
+        font-size: 14px;
+        letter-spacing: 1px;
+        border-bottom: 2px solid var(--border-lighter);
+      }
+    }
+
+    :deep(.vxe-body--column) {
+      vertical-align: middle;
+    }
+
+    :deep(.vxe-body--row) {
+      background-color: var(--vxe-body-row);
+    }
+  }
+}
+</style>
