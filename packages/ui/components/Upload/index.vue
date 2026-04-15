@@ -91,8 +91,8 @@ import type {
   UploadFile,
   UploadFiles,
   UploadInstance,
-  UploadProps,
   UploadRawFile,
+  UploadUserFile,
 } from 'element-plus'
 
 // 定义属性
@@ -111,7 +111,7 @@ const props = withDefaults(
     limit?: number
 
     // 文件列表相关
-    fileList?: UploadFiles
+    fileList?: UploadUserFile[]
     showFileList?: boolean
     listType?: 'text' | 'picture' | 'picture-card'
 
@@ -167,14 +167,24 @@ const props = withDefaults(
 // 定义事件
 const emit = defineEmits<{
   // 文件状态变更事件
-  (e: 'update:fileList', fileList: UploadFiles): void
-  (e: 'change', file: UploadFile, fileList: UploadFiles): void
-  (e: 'success', response: any, file: UploadFile, fileList: UploadFiles): void
-  (e: 'error', error: Error, file: UploadFile, fileList: UploadFiles): void
-  (e: 'progress', event: any, file: UploadFile, fileList: UploadFiles): void
+  (e: 'update:fileList', fileList: UploadUserFile[]): void
+  (e: 'change', file: UploadFile, fileList: UploadUserFile[]): void
+  (
+    e: 'success',
+    response: any,
+    file: UploadFile,
+    fileList: UploadUserFile[]
+  ): void
+  (e: 'error', error: Error, file: UploadFile, fileList: UploadUserFile[]): void
+  (
+    e: 'progress',
+    event: any,
+    file: UploadFile,
+    fileList: UploadUserFile[]
+  ): void
   (e: 'preview', file: UploadFile): void
-  (e: 'remove', file: UploadFile, fileList: UploadFiles): void
-  (e: 'exceed', files: File[], fileList: UploadFiles): void
+  (e: 'remove', file: UploadFile, fileList: UploadUserFile[]): void
+  (e: 'exceed', files: File[], fileList: UploadUserFile[]): void
   (
     e: 'beforeUpload',
     file: UploadRawFile
@@ -185,7 +195,7 @@ const emit = defineEmits<{
 const slots = useSlots()
 
 // 文件列表响应式处理
-const fileList = ref<UploadFiles>(props.fileList || [])
+const fileList = ref<UploadUserFile[]>(props.fileList || [])
 
 // 上传实例引用
 const uploadRef = ref<UploadInstance>()
@@ -212,7 +222,7 @@ const uploadAttrs = computed(() => {
 watch(
   () => props.fileList,
   (val) => {
-    fileList.value = val || []
+    fileList.value = val
   },
   { deep: true }
 )

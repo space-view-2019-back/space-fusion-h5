@@ -64,7 +64,7 @@ export default defineComponent({
     // 尺寸
     size: {
       type: String as () => TagProps['size'],
-      default: '',
+      default: 'default',
     },
     // 主题
     effect: {

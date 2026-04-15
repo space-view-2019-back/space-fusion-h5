@@ -13,6 +13,7 @@
     :next-text="nextText"
     :next-icon="nextIcon"
     :pager-count="pagerCount"
+    :size="size"
     :default-page-size="defaultPageSize"
     :default-current-page="defaultCurrentPage"
     :max-page-count="maxPageCount"
@@ -70,6 +71,7 @@ interface PaginationProps {
   teleported?: boolean
   // 弹出框的自定义类名
   popperClass?: string
+  size?: 'large' | 'default' | 'small'
 }
 
 // 定义组件的emits
@@ -107,6 +109,7 @@ const props = withDefaults(defineProps<PaginationProps>(), {
   maxPageCount: 5,
   teleported: true,
   popperClass: '',
+  size: 'default',
 })
 
 // 使用ref创建内部状态，用于v-model双向绑定

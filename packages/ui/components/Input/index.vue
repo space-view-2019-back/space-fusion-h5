@@ -98,6 +98,7 @@ withDefaults(defineProps<Props>(), {
   readonly: false,
   showCount: false,
   resize: 'none',
+  size: 'default',
   autofocus: false,
   validateEvent: true,
 })

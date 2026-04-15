@@ -163,6 +163,7 @@ const props = withDefaults(defineProps<Props>(), {
   validateEvent: true,
   label: '',
   containerClass: '',
+  size: 'default',
   isPinyinMatch: true,
 })
 

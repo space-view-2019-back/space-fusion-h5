@@ -77,6 +77,7 @@ const props = withDefaults(defineProps<Props>(), {
   plain: false,
   text: false,
   bg: false,
+  size: 'default',
   link: false,
   round: false,
   circle: false,
