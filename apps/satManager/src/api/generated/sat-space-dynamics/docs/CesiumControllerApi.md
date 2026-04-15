@@ -7,7 +7,7 @@ All URIs are relative to *http://10.67.206.150:32101/sat-space-dynamics*
 |[**cesiumControllerGetCzmlByCondition**](#cesiumcontrollergetczmlbycondition) | **POST** /cesium/getCzmlByCondition | 生成CZML数据|
 
 # **cesiumControllerGetCzmlByCondition**
-> CommonResponseString cesiumControllerGetCzmlByCondition(queryAnySatellitesDTO)
+> CommonResponseString cesiumControllerGetCzmlByCondition(querySatellitesDTO)
 
 根据卫星ID生成CZML格式的数据，用于Cesium三维可视化展示
 
@@ -17,16 +17,16 @@ All URIs are relative to *http://10.67.206.150:32101/sat-space-dynamics*
 import {
     CesiumControllerApi,
     Configuration,
-    QueryAnySatellitesDTO
+    QuerySatellitesDTO
 } from './api';
 
 const configuration = new Configuration();
 const apiInstance = new CesiumControllerApi(configuration);
 
-let queryAnySatellitesDTO: QueryAnySatellitesDTO; //
+let querySatellitesDTO: QuerySatellitesDTO; //
 
 const { status, data } = await apiInstance.cesiumControllerGetCzmlByCondition(
-    queryAnySatellitesDTO
+    querySatellitesDTO
 );
 ```
 
@@ -34,7 +34,7 @@ const { status, data } = await apiInstance.cesiumControllerGetCzmlByCondition(
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
-| **queryAnySatellitesDTO** | **QueryAnySatellitesDTO**|  | |
+| **querySatellitesDTO** | **QuerySatellitesDTO**|  | |
 
 
 ### Return type

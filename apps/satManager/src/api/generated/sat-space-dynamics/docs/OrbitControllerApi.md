@@ -4,12 +4,65 @@ All URIs are relative to *http://10.67.206.150:32101/sat-space-dynamics*
 
 |Method | HTTP request | Description|
 |------------- | ------------- | -------------|
+|[**orbitControllerEvolutionAnalysis**](#orbitcontrollerevolutionanalysis) | **POST** /orbit/evolutionAnalysis | 获取某时刻的相对相位图|
 |[**orbitControllerMeanOrbitChart**](#orbitcontrollermeanorbitchart) | **POST** /orbit/meanOrbitChart | 获取平根轨道图表|
 |[**orbitControllerMeanOrbitElementChart**](#orbitcontrollermeanorbitelementchart) | **POST** /orbit/meanOrbitElementChart | 获取相对相位图|
 |[**orbitControllerMeanOrbitList**](#orbitcontrollermeanorbitlist) | **POST** /orbit/meanOrbitList | 获取平根轨道列表|
 |[**orbitControllerSateFormation**](#orbitcontrollersateformation) | **POST** /orbit/sateFormation | 卫星编队|
 |[**orbitControllerSateFormationTest**](#orbitcontrollersateformationtest) | **POST** /orbit/sateFormationTest | 卫星编队测试|
 |[**orbitControllerTest**](#orbitcontrollertest) | **POST** /orbit/test2 | 测试内部接口|
+
+# **orbitControllerEvolutionAnalysis**
+> CommonResponseObject orbitControllerEvolutionAnalysis(querySatellitesDTO)
+
+利用当前卫星进行轨道状态参数计算
+
+### Example
+
+```typescript
+import {
+    OrbitControllerApi,
+    Configuration,
+    QuerySatellitesDTO
+} from './api';
+
+const configuration = new Configuration();
+const apiInstance = new OrbitControllerApi(configuration);
+
+let querySatellitesDTO: QuerySatellitesDTO; //
+
+const { status, data } = await apiInstance.orbitControllerEvolutionAnalysis(
+    querySatellitesDTO
+);
+```
+
+### Parameters
+
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **querySatellitesDTO** | **QuerySatellitesDTO**|  | |
+
+
+### Return type
+
+**CommonResponseObject**
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: */*
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+|**200** | OK |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **orbitControllerMeanOrbitChart**
 > CommonResponseObject orbitControllerMeanOrbitChart(querySignSatMeanOrbitDTO)

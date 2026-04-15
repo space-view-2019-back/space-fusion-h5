@@ -24,7 +24,7 @@ import { BASE_PATH, COLLECTION_FORMATS, type RequestArgs, BaseAPI, RequiredError
 // @ts-ignore
 import type { CommonResponseString } from '../models';
 // @ts-ignore
-import type { QueryAnySatellitesDTO } from '../models';
+import type { QuerySatellitesDTO } from '../models';
 /**
  * CesiumControllerApi - axios parameter creator
  */
@@ -33,13 +33,13 @@ export const CesiumControllerApiAxiosParamCreator = function (configuration?: Co
         /**
          * 根据卫星ID生成CZML格式的数据，用于Cesium三维可视化展示
          * @summary 生成CZML数据
-         * @param {QueryAnySatellitesDTO} queryAnySatellitesDTO 
+         * @param {QuerySatellitesDTO} querySatellitesDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        cesiumControllerGetCzmlByCondition: async (queryAnySatellitesDTO: QueryAnySatellitesDTO, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            // verify required parameter 'queryAnySatellitesDTO' is not null or undefined
-            assertParamExists('cesiumControllerGetCzmlByCondition', 'queryAnySatellitesDTO', queryAnySatellitesDTO)
+        cesiumControllerGetCzmlByCondition: async (querySatellitesDTO: QuerySatellitesDTO, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'querySatellitesDTO' is not null or undefined
+            assertParamExists('cesiumControllerGetCzmlByCondition', 'querySatellitesDTO', querySatellitesDTO)
             const localVarPath = `/cesium/getCzmlByCondition`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -59,7 +59,7 @@ export const CesiumControllerApiAxiosParamCreator = function (configuration?: Co
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-            localVarRequestOptions.data = serializeDataIfNeeded(queryAnySatellitesDTO, localVarRequestOptions, configuration)
+            localVarRequestOptions.data = serializeDataIfNeeded(querySatellitesDTO, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -78,12 +78,12 @@ export const CesiumControllerApiFp = function(configuration?: Configuration) {
         /**
          * 根据卫星ID生成CZML格式的数据，用于Cesium三维可视化展示
          * @summary 生成CZML数据
-         * @param {QueryAnySatellitesDTO} queryAnySatellitesDTO 
+         * @param {QuerySatellitesDTO} querySatellitesDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async cesiumControllerGetCzmlByCondition(queryAnySatellitesDTO: QueryAnySatellitesDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseString>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.cesiumControllerGetCzmlByCondition(queryAnySatellitesDTO, options);
+        async cesiumControllerGetCzmlByCondition(querySatellitesDTO: QuerySatellitesDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseString>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.cesiumControllerGetCzmlByCondition(querySatellitesDTO, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['CesiumControllerApi.cesiumControllerGetCzmlByCondition']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -100,12 +100,12 @@ export const CesiumControllerApiFactory = function (configuration?: Configuratio
         /**
          * 根据卫星ID生成CZML格式的数据，用于Cesium三维可视化展示
          * @summary 生成CZML数据
-         * @param {QueryAnySatellitesDTO} queryAnySatellitesDTO 
+         * @param {QuerySatellitesDTO} querySatellitesDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        cesiumControllerGetCzmlByCondition(queryAnySatellitesDTO: QueryAnySatellitesDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseString> {
-            return localVarFp.cesiumControllerGetCzmlByCondition(queryAnySatellitesDTO, options).then((request) => request(axios, basePath));
+        cesiumControllerGetCzmlByCondition(querySatellitesDTO: QuerySatellitesDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseString> {
+            return localVarFp.cesiumControllerGetCzmlByCondition(querySatellitesDTO, options).then((request) => request(axios, basePath));
         },
     };
 };
@@ -117,11 +117,11 @@ export interface CesiumControllerApiInterface {
     /**
      * 根据卫星ID生成CZML格式的数据，用于Cesium三维可视化展示
      * @summary 生成CZML数据
-     * @param {QueryAnySatellitesDTO} queryAnySatellitesDTO 
+     * @param {QuerySatellitesDTO} querySatellitesDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    cesiumControllerGetCzmlByCondition(queryAnySatellitesDTO: QueryAnySatellitesDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseString>;
+    cesiumControllerGetCzmlByCondition(querySatellitesDTO: QuerySatellitesDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseString>;
 
 }
 
@@ -132,12 +132,12 @@ export class CesiumControllerApi extends BaseAPI implements CesiumControllerApiI
     /**
      * 根据卫星ID生成CZML格式的数据，用于Cesium三维可视化展示
      * @summary 生成CZML数据
-     * @param {QueryAnySatellitesDTO} queryAnySatellitesDTO 
+     * @param {QuerySatellitesDTO} querySatellitesDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public cesiumControllerGetCzmlByCondition(queryAnySatellitesDTO: QueryAnySatellitesDTO, options?: RawAxiosRequestConfig) {
-        return CesiumControllerApiFp(this.configuration).cesiumControllerGetCzmlByCondition(queryAnySatellitesDTO, options).then((request) => request(this.axios, this.basePath));
+    public cesiumControllerGetCzmlByCondition(querySatellitesDTO: QuerySatellitesDTO, options?: RawAxiosRequestConfig) {
+        return CesiumControllerApiFp(this.configuration).cesiumControllerGetCzmlByCondition(querySatellitesDTO, options).then((request) => request(this.axios, this.basePath));
     }
 }
 

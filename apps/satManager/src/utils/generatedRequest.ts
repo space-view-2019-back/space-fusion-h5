@@ -57,11 +57,13 @@ import {
 } from '@/api/generated/sat-instruction'
 // 导入 sat-space-dynamics 模块的 API
 import {
+  AlnesOrbitCalcControllerApi,
   CesiumControllerApi,
   GnssOrbitDeterminateControllerApi,
   OrbitControllerApi,
   OrekitControllerApi,
   PropagateControllerApi,
+  SatelliteFormationParamControllerApi,
   SatellteRaanConfigControllerApi,
   Configuration as SpaceDynamicsConfiguration,
   TleControllerApi,
@@ -431,6 +433,19 @@ export const propagateApi = new PropagateControllerApi(
   undefined,
   axiosInstance
 )
+
+export const AlnesOrbitCalcApi = new AlnesOrbitCalcControllerApi(
+  spaceDynamicsApiConfiguration,
+  undefined,
+  axiosInstance
+)
+
+export const satelliteFormationParamApi =
+  new SatelliteFormationParamControllerApi(
+    spaceDynamicsApiConfiguration,
+    undefined,
+    axiosInstance
+  )
 
 export const satellteRaanConfigApi = new SatellteRaanConfigControllerApi(
   spaceDynamicsApiConfiguration,

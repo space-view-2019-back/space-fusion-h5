@@ -22,11 +22,17 @@ import { DUMMY_BASE_URL, assertParamExists, setApiKeyToObject, setBasicAuthToObj
 // @ts-ignore
 import { BASE_PATH, COLLECTION_FORMATS, type RequestArgs, BaseAPI, RequiredError, operationServerMap } from '../base';
 // @ts-ignore
+import type { CommonResponseEclipseCycleResultVO } from '../models';
+// @ts-ignore
 import type { CommonResponseListStationVisibilityResult } from '../models';
 // @ts-ignore
 import type { CommonResponseObject } from '../models';
 // @ts-ignore
+import type { EclipseCycleQueryDTO } from '../models';
+// @ts-ignore
 import type { ImagingAnalysisConditionDTO } from '../models';
+// @ts-ignore
+import type { ImagingBatchAnalysisConditionDTO } from '../models';
 // @ts-ignore
 import type { StationVisibilityAnalysisDTO } from '../models';
 /**
@@ -37,13 +43,13 @@ export const OrekitControllerApiAxiosParamCreator = function (configuration?: Co
         /**
          * 批量分析多个目标的成像区域可见性
          * @summary 批量成像区域可见性分析
-         * @param {Array<ImagingAnalysisConditionDTO>} imagingAnalysisConditionDTO 
+         * @param {ImagingBatchAnalysisConditionDTO} imagingBatchAnalysisConditionDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        orekitControllerAnalyseAllYawAngleVisibilityBatch: async (imagingAnalysisConditionDTO: Array<ImagingAnalysisConditionDTO>, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            // verify required parameter 'imagingAnalysisConditionDTO' is not null or undefined
-            assertParamExists('orekitControllerAnalyseAllYawAngleVisibilityBatch', 'imagingAnalysisConditionDTO', imagingAnalysisConditionDTO)
+        orekitControllerAnalyseAllYawAngleVisibilityBatch: async (imagingBatchAnalysisConditionDTO: ImagingBatchAnalysisConditionDTO, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'imagingBatchAnalysisConditionDTO' is not null or undefined
+            assertParamExists('orekitControllerAnalyseAllYawAngleVisibilityBatch', 'imagingBatchAnalysisConditionDTO', imagingBatchAnalysisConditionDTO)
             const localVarPath = `/orekit/analyseAllYawAngleVisibilityBatch`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -63,7 +69,7 @@ export const OrekitControllerApiAxiosParamCreator = function (configuration?: Co
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-            localVarRequestOptions.data = serializeDataIfNeeded(imagingAnalysisConditionDTO, localVarRequestOptions, configuration)
+            localVarRequestOptions.data = serializeDataIfNeeded(imagingBatchAnalysisConditionDTO, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -214,6 +220,42 @@ export const OrekitControllerApiAxiosParamCreator = function (configuration?: Co
                 options: localVarRequestOptions,
             };
         },
+        /**
+         * 计算指定时间段内卫星各圈的地影进出时间及阳照时长，返回轨道切片列表
+         * @summary 查询卫星地影周期
+         * @param {EclipseCycleQueryDTO} eclipseCycleQueryDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        orekitControllerCalculateEclipseCycles: async (eclipseCycleQueryDTO: EclipseCycleQueryDTO, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'eclipseCycleQueryDTO' is not null or undefined
+            assertParamExists('orekitControllerCalculateEclipseCycles', 'eclipseCycleQueryDTO', eclipseCycleQueryDTO)
+            const localVarPath = `/orekit/calculateEclipseCycles`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(eclipseCycleQueryDTO, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
     }
 };
 
@@ -226,12 +268,12 @@ export const OrekitControllerApiFp = function(configuration?: Configuration) {
         /**
          * 批量分析多个目标的成像区域可见性
          * @summary 批量成像区域可见性分析
-         * @param {Array<ImagingAnalysisConditionDTO>} imagingAnalysisConditionDTO 
+         * @param {ImagingBatchAnalysisConditionDTO} imagingBatchAnalysisConditionDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async orekitControllerAnalyseAllYawAngleVisibilityBatch(imagingAnalysisConditionDTO: Array<ImagingAnalysisConditionDTO>, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseObject>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.orekitControllerAnalyseAllYawAngleVisibilityBatch(imagingAnalysisConditionDTO, options);
+        async orekitControllerAnalyseAllYawAngleVisibilityBatch(imagingBatchAnalysisConditionDTO: ImagingBatchAnalysisConditionDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseObject>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.orekitControllerAnalyseAllYawAngleVisibilityBatch(imagingBatchAnalysisConditionDTO, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['OrekitControllerApi.orekitControllerAnalyseAllYawAngleVisibilityBatch']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
@@ -288,6 +330,19 @@ export const OrekitControllerApiFp = function(configuration?: Configuration) {
             const localVarOperationServerBasePath = operationServerMap['OrekitControllerApi.orekitControllerAnalyseYawAngleRange']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
+        /**
+         * 计算指定时间段内卫星各圈的地影进出时间及阳照时长，返回轨道切片列表
+         * @summary 查询卫星地影周期
+         * @param {EclipseCycleQueryDTO} eclipseCycleQueryDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async orekitControllerCalculateEclipseCycles(eclipseCycleQueryDTO: EclipseCycleQueryDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseEclipseCycleResultVO>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.orekitControllerCalculateEclipseCycles(eclipseCycleQueryDTO, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['OrekitControllerApi.orekitControllerCalculateEclipseCycles']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
     }
 };
 
@@ -300,12 +355,12 @@ export const OrekitControllerApiFactory = function (configuration?: Configuratio
         /**
          * 批量分析多个目标的成像区域可见性
          * @summary 批量成像区域可见性分析
-         * @param {Array<ImagingAnalysisConditionDTO>} imagingAnalysisConditionDTO 
+         * @param {ImagingBatchAnalysisConditionDTO} imagingBatchAnalysisConditionDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        orekitControllerAnalyseAllYawAngleVisibilityBatch(imagingAnalysisConditionDTO: Array<ImagingAnalysisConditionDTO>, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject> {
-            return localVarFp.orekitControllerAnalyseAllYawAngleVisibilityBatch(imagingAnalysisConditionDTO, options).then((request) => request(axios, basePath));
+        orekitControllerAnalyseAllYawAngleVisibilityBatch(imagingBatchAnalysisConditionDTO: ImagingBatchAnalysisConditionDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject> {
+            return localVarFp.orekitControllerAnalyseAllYawAngleVisibilityBatch(imagingBatchAnalysisConditionDTO, options).then((request) => request(axios, basePath));
         },
         /**
          * 分析卫星对指定目标区域的成像可见性
@@ -347,6 +402,16 @@ export const OrekitControllerApiFactory = function (configuration?: Configuratio
         orekitControllerAnalyseYawAngleRange(imagingAnalysisConditionDTO: ImagingAnalysisConditionDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject> {
             return localVarFp.orekitControllerAnalyseYawAngleRange(imagingAnalysisConditionDTO, options).then((request) => request(axios, basePath));
         },
+        /**
+         * 计算指定时间段内卫星各圈的地影进出时间及阳照时长，返回轨道切片列表
+         * @summary 查询卫星地影周期
+         * @param {EclipseCycleQueryDTO} eclipseCycleQueryDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        orekitControllerCalculateEclipseCycles(eclipseCycleQueryDTO: EclipseCycleQueryDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseEclipseCycleResultVO> {
+            return localVarFp.orekitControllerCalculateEclipseCycles(eclipseCycleQueryDTO, options).then((request) => request(axios, basePath));
+        },
     };
 };
 
@@ -357,11 +422,11 @@ export interface OrekitControllerApiInterface {
     /**
      * 批量分析多个目标的成像区域可见性
      * @summary 批量成像区域可见性分析
-     * @param {Array<ImagingAnalysisConditionDTO>} imagingAnalysisConditionDTO 
+     * @param {ImagingBatchAnalysisConditionDTO} imagingBatchAnalysisConditionDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    orekitControllerAnalyseAllYawAngleVisibilityBatch(imagingAnalysisConditionDTO: Array<ImagingAnalysisConditionDTO>, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
+    orekitControllerAnalyseAllYawAngleVisibilityBatch(imagingBatchAnalysisConditionDTO: ImagingBatchAnalysisConditionDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
 
     /**
      * 分析卫星对指定目标区域的成像可见性
@@ -399,6 +464,15 @@ export interface OrekitControllerApiInterface {
      */
     orekitControllerAnalyseYawAngleRange(imagingAnalysisConditionDTO: ImagingAnalysisConditionDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
 
+    /**
+     * 计算指定时间段内卫星各圈的地影进出时间及阳照时长，返回轨道切片列表
+     * @summary 查询卫星地影周期
+     * @param {EclipseCycleQueryDTO} eclipseCycleQueryDTO 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    orekitControllerCalculateEclipseCycles(eclipseCycleQueryDTO: EclipseCycleQueryDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseEclipseCycleResultVO>;
+
 }
 
 /**
@@ -408,12 +482,12 @@ export class OrekitControllerApi extends BaseAPI implements OrekitControllerApiI
     /**
      * 批量分析多个目标的成像区域可见性
      * @summary 批量成像区域可见性分析
-     * @param {Array<ImagingAnalysisConditionDTO>} imagingAnalysisConditionDTO 
+     * @param {ImagingBatchAnalysisConditionDTO} imagingBatchAnalysisConditionDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public orekitControllerAnalyseAllYawAngleVisibilityBatch(imagingAnalysisConditionDTO: Array<ImagingAnalysisConditionDTO>, options?: RawAxiosRequestConfig) {
-        return OrekitControllerApiFp(this.configuration).orekitControllerAnalyseAllYawAngleVisibilityBatch(imagingAnalysisConditionDTO, options).then((request) => request(this.axios, this.basePath));
+    public orekitControllerAnalyseAllYawAngleVisibilityBatch(imagingBatchAnalysisConditionDTO: ImagingBatchAnalysisConditionDTO, options?: RawAxiosRequestConfig) {
+        return OrekitControllerApiFp(this.configuration).orekitControllerAnalyseAllYawAngleVisibilityBatch(imagingBatchAnalysisConditionDTO, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -458,6 +532,17 @@ export class OrekitControllerApi extends BaseAPI implements OrekitControllerApiI
      */
     public orekitControllerAnalyseYawAngleRange(imagingAnalysisConditionDTO: ImagingAnalysisConditionDTO, options?: RawAxiosRequestConfig) {
         return OrekitControllerApiFp(this.configuration).orekitControllerAnalyseYawAngleRange(imagingAnalysisConditionDTO, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 计算指定时间段内卫星各圈的地影进出时间及阳照时长，返回轨道切片列表
+     * @summary 查询卫星地影周期
+     * @param {EclipseCycleQueryDTO} eclipseCycleQueryDTO 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public orekitControllerCalculateEclipseCycles(eclipseCycleQueryDTO: EclipseCycleQueryDTO, options?: RawAxiosRequestConfig) {
+        return OrekitControllerApiFp(this.configuration).orekitControllerCalculateEclipseCycles(eclipseCycleQueryDTO, options).then((request) => request(this.axios, this.basePath));
     }
 }
 
