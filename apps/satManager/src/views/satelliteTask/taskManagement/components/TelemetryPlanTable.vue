@@ -137,9 +137,18 @@
         </template>
       </vxe-column>
 
-      <vxe-column title="操作" width="220" fixed="right" align="center">
+      <vxe-column title="操作" width="280" fixed="right" align="center">
         <template #default="{ row }">
           <div class="flex items-center justify-center">
+            <Button
+              type="primary"
+              link
+              @click="handleManualEndPlan(row)"
+              v-auth="['圈次出境', route, app.satellite?.id]"
+              :loading="manualEndPlanLoadingIds.has(row.id)"
+            >
+              圈次出境
+            </Button>
             <Button type="primary" link @click="showDetailDialog(row)">
               查看详情
             </Button>
@@ -193,8 +202,15 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import { useRoute } from 'vue-router'
 
+import { ElMessage, ElMessageBox } from 'element-plus'
+
 import { Button, Tag, Tooltip } from '@monorepo/ui'
 
+import {
+  AlnesOrbitCalcApi,
+  alnesOrbitCtlApi,
+  orbitApi,
+} from '@/utils/generatedRequest'
 import { useProgressPercentage } from '@/utils/globalFunction'
 
 import DetailDialog from './DetailDialog.vue'
@@ -361,6 +377,30 @@ let timer: number | null = null
 // }
 
 const { percentageColors, getProgressPercentage } = useProgressPercentage()
+
+// 圈次出境 loading 状态管理
+const manualEndPlanLoadingIds = ref(new Set<string>())
+
+// 手动触发圈次出境
+const handleManualEndPlan = async (row: any) => {
+  try {
+    await ElMessageBox.confirm('确定要手动触发圈次出境吗？', '提示', {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning',
+    })
+    manualEndPlanLoadingIds.value.add(row.id)
+    const res = await AlnesOrbitCalcApi.alnesOrbitCalcControllerManualEndPlan({
+      satelliteId: app.satellite?.id || '',
+      telemetryPlanId: row.id,
+    })
+    if (res.data?.status) {
+      ElMessage.success('圈次出境操作成功')
+    }
+  } finally {
+    manualEndPlanLoadingIds.value.delete(row.id)
+  }
+}
 
 // const { getProgressPercentage, percentageColors } = useProgressPercentage()
 
