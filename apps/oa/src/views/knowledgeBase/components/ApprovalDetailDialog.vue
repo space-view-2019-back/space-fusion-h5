@@ -678,11 +678,7 @@ const initFileList = () => {
   localFileList.value = files
 }
 
-watch(
-  processInfo,
-  () => initFileList(),
-  { immediate: true, deep: true }
-)
+watch(processInfo, () => initFileList(), { immediate: true, deep: true })
 
 const rowData = computed(() => props.rowData)
 const fileList = computed(() => localFileList.value)
@@ -750,13 +746,15 @@ const handleApplyNode = async () => {
 }
 
 // 审批成功回调
-const handleApplyNodeSuccess = async () => {
+const handleApplyNodeSuccess = async (msg: string = '审批成功') => {
   setTimeout(() => {
-    ElMessage.success('审批成功')
+    ElMessage.success(msg)
     applyText.value = ''
     examine.value = false
     agreeType.value = undefined
     submitLoading.value = false
+    revokeLoading.value = false
+    revokeDialogVisible.value = false
     emit('apply-node-success')
     emit('apply-node')
     getDetail()
@@ -794,16 +792,10 @@ const handleRevokeConfirm = async () => {
     revokeLoading.value = true
     const res = await revokeProcessApi(processInfo.value.processId)
     if (res.status) {
-      ElMessage.success('撤销成功')
-      handleApplyNodeSuccess()
-    } else {
-      ElMessage.error(res.msg)
+      handleApplyNodeSuccess('撤销成功')
     }
   } catch {
     ElMessage.error('撤销失败')
-  } finally {
-    revokeLoading.value = false
-    revokeDialogVisible.value = false
   }
 }
 
@@ -816,6 +808,7 @@ const showRevoke = computed(() => {
     processInfo.value.processStatus !== ProcessStatus.COMPLETED
   )
 })
+
 
 // 是否显示审批按钮
 const showApprovalButtons = computed(() => {
