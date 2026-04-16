@@ -75,23 +75,23 @@
         <vxe-column field="startTime" title="开始时间" min-width="160" />
         <vxe-column field="endTime" title="结束时间" min-width="160" />
         <vxe-column
-          field="conditionDetail.fureq13OrbitControlResult.ignitionCount"
+          field="conditionDetail.firstPlan.fureq13OrbitControlResult.ignitionCount"
           title="批次内点火次数"
           min-width="120"
         />
         <vxe-column
-          field="conditionDetail.fureq13OrbitControlResult.plannedDeltaA"
+          field="conditionDetail.firstPlan.fureq13OrbitControlResult.plannedDeltaA"
           title="批次内预计变轨量（m）"
           min-width="120"
         />
         <vxe-column
-          field="conditionDetail.fureq13OrbitControlResult.estimatedFuelConsumption"
+          field="conditionDetail.firstPlan.fureq13OrbitControlResult.estimatedFuelConsumption"
           title="预估燃料消耗（g）"
           min-width="160"
         />
         <vxe-column field="createBy" title="创建者" min-width="100" />
         <vxe-column field="createAt" title="创建时间" min-width="160" />
-        <vxe-column field="description" title="描述" min-width="160" />
+        <vxe-column field="description" title="描述" min-width="220" />
         <vxe-column title="操作" width="100" fixed="right">
           <template #default="{ row }">
             <Button type="primary" link size="small" @click="handleDetail(row)">

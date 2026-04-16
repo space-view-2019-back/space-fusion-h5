@@ -62,7 +62,7 @@
           />
           <vxe-column
             field="controlCycle"
-            title="单批次升轨控制周期(天)"
+            title="单批次升轨控制周期(s)"
             min-width="180"
           />
           <vxe-column
@@ -210,7 +210,7 @@
           style="width: 100%"
         />
       </el-form-item>
-      <el-form-item label="单批次升轨控制周期(天)" prop="controlCycle">
+      <el-form-item label="单批次升轨控制周期(s)" prop="controlCycle">
         <InputNumber
           v-model="addForm.controlCycle"
           :precision="2"
@@ -352,7 +352,7 @@ interface DeploymentParams {
   autoOrbitControlDuration?: number // 自主轨控规划时长(天)
   emergencyReportCycle?: number // 应急报送周期(小时)
   semiMajorAxisOffset?: number // 升轨目标轨道半长轴偏置量(m)
-  controlCycle?: number // 单批次升轨控制周期(天)
+  controlCycle?: number // 单批次升轨控制周期(s)
   planedOrbitRise?: number // 单批次升轨控制周期内计划升轨量(m)
   phaseOffset?: number // 升轨目标相位偏置量(°)
   phaseThresholdUpper?: number // 升轨目标相位精控阈值上限(°)

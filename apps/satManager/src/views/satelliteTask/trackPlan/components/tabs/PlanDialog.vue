@@ -240,7 +240,7 @@
         </el-col>
         <el-col :span="6">
           <el-form-item
-            label="单批次升轨控制周期(天)"
+            label="单批次升轨控制周期(s)"
             prop="localControlConfig.batRaiseCycD"
           >
             <InputNumber
@@ -1029,9 +1029,11 @@ watch(
           localSatellite.value = orbit
           ElMessage.success('本星轨道平根数已更新')
         }
-      } else {
+      } else if (formData.localSatelliteId) {
         localSatellite.value = await getLastMeanOrbit(formData.localSatelliteId)
-        ElMessage.success('本星轨道平根数已更新')
+        if (localSatellite.value) {
+          ElMessage.success('本星轨道平根数已更新')
+        }
       }
     }, 150)
   },

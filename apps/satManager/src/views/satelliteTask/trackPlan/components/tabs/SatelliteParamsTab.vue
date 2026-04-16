@@ -280,7 +280,7 @@
           </vxe-column>
           <vxe-column
             field="planConfig.batRaiseCycD"
-            title="单批次升轨控制周期(天)"
+            title="单批次升轨控制周期(s)"
             min-width="180"
           >
             <template #default="{ row }">

@@ -4,6 +4,7 @@
     v-model:visible="visible"
     fullscreen
     destroy-on-close
+    @close="handleClose"
     class="orbit-detail-dialog"
   >
     <div v-if="detailData" class="orbit-detail-content">
@@ -35,106 +36,11 @@
           {{ detailData.createAt }}
         </el-descriptions-item>
         <el-descriptions-item label="描述" :span="4">
-          {{ detailData.description || '-' }}
+          <span :class="{ 'text-(--error-color)': detailData.status === 2 }">
+            {{ detailData.description }}
+          </span>
         </el-descriptions-item>
       </el-descriptions>
-
-      <!-- 失败原因 -->
-      <div
-        v-if="detailData.status === 2 && detailData.description"
-        class="mt-4"
-      >
-        <el-alert
-          :title="detailData.description"
-          type="error"
-          show-icon
-          :closable="false"
-        />
-      </div>
-
-      <!-- 基准星轨道根数 -->
-      <div class="section-row">
-        <div class="section-title">基准星轨道根数</div>
-        <div class="orbit-params-block">
-          <div class="orbit-param-item text-(--primary-color)!">
-            <span class="param-label text-(--primary-color)!">
-              轨道平根数（TOD）：
-            </span>
-            <span class="param-value text-(--primary-color)!">
-              {{ formatOrbitalElements(conditionDetail?.basicOrbit) }}
-            </span>
-          </div>
-          <div class="orbit-param-item text-(--success-color)!">
-            <span class="param-label">轨道平根数（J2000）：</span>
-            <span class="param-value text-(--success-color)!">
-              {{
-                formatOrbitalElements(
-                  conditionDetail?.basicOrbit?.orbitalElements
-                )
-              }}
-            </span>
-          </div>
-        </div>
-      </div>
-
-      <!-- 本星轨道根数 -->
-      <div class="section-row">
-        <div class="section-title">本星轨道根数</div>
-        <div class="orbit-params-block">
-          <div class="orbit-param-item text-(--primary-color)!">
-            <span class="param-label">轨道平根数（TOD）：</span>
-            <span class="param-value">
-              {{ formatOrbitalElements(conditionDetail?.localOrbit) }}
-            </span>
-          </div>
-          <div class="orbit-param-item text-(--success-color)!">
-            <span class="param-label">轨道平根数（J2000）：</span>
-            <span class="param-value">
-              {{
-                formatOrbitalElements(
-                  conditionDetail?.localOrbit?.orbitalElements
-                )
-              }}
-            </span>
-          </div>
-        </div>
-      </div>
-
-      <!-- 标称轨道 -->
-      <div class="section-row">
-        <div class="section-title">标称轨道</div>
-        <div class="section-content">
-          <div class="orbit-param-item mb-2">
-            <span class="param-label text-sm! text-(--warning-color)">
-              轨道平根数（TOD）：
-            </span>
-            <span class="param-value text-sm! text-(--warning-color)!">
-              {{
-                formatOrbitalElements(
-                  conditionDetail?.calculationResult?.elements
-                ) +
-                `, 历元时间=${conditionDetail?.calculationResult?.satelliteAt}`
-              }}
-            </span>
-          </div>
-          <el-descriptions :column="4" border class="flex-1">
-            <el-descriptions-item label="半长轴差">
-              {{ conditionDetail?.calculationResult?.deltaA?.toFixed(6) }}
-            </el-descriptions-item>
-            <el-descriptions-item label="纬度幅角差">
-              {{
-                conditionDetail?.calculationResult?.deltaArgOfLat?.toFixed(6)
-              }}
-            </el-descriptions-item>
-            <el-descriptions-item label="升交点赤经差">
-              {{ conditionDetail?.calculationResult?.deltaRAAN?.toFixed(6) }}
-            </el-descriptions-item>
-            <el-descriptions-item label="纬度幅角 (°)">
-              {{ conditionDetail?.calculationResult?.lambdaTODref?.toFixed(6) }}
-            </el-descriptions-item>
-          </el-descriptions>
-        </div>
-      </div>
 
       <!-- 相对轨位参数 -->
       <div class="section-row">
@@ -189,81 +95,14 @@
         </el-descriptions>
       </div>
 
-      <!-- 轨控结果 -->
-      <template v-if="orbitControlResult">
-        <div class="section-row">
-          <div class="section-title">轨控结果</div>
-          <div class="section-content">
-            <el-descriptions :column="4" border class="flex-1">
-              <el-descriptions-item label="批次内点火次数">
-                {{ formatNum(orbitControlResult.ignitionCount) }}
-              </el-descriptions-item>
-              <el-descriptions-item label="批次内预计变轨量（m）">
-                {{ formatNum(orbitControlResult.plannedDeltaA) }}
-              </el-descriptions-item>
-              <el-descriptions-item label="预估燃料消耗（g）">
-                {{ orbitControlResult.estimatedFuelConsumption?.toFixed(6) }}
-              </el-descriptions-item>
-            </el-descriptions>
-            <!-- 轨控时段计算结果 -->
-            <div v-if="ignitionTimings.length > 0" class="mt-3">
-              <div class="subsection-title">轨控时段计算结果：</div>
-              <vxe-table
-                :data="ignitionTimings"
-                border
-                align="center"
-                max-height="300"
-              >
-                <vxe-column type="seq" title="序号" width="60" />
-                <vxe-column
-                  field="ignitionIndex"
-                  title="批次内点火序号"
-                  min-width="140"
-                />
-                <vxe-column
-                  field="thrusterStartTime"
-                  title="电推启动时刻"
-                  min-width="180"
-                />
-                <vxe-column
-                  field="ignitionStartTime"
-                  title="电推点火开始时刻"
-                  min-width="180"
-                />
-                <vxe-column
-                  field="ignitionEndTime"
-                  title="电推点火结束时刻"
-                  min-width="180"
-                />
-              </vxe-table>
-            </div>
-          </div>
-        </div>
-      </template>
-
-      <!-- 升轨结果 -->
-      <template v-if="orbitRaisingResult">
-        <div class="section-row">
-          <div class="section-title">升轨结果</div>
-          <el-descriptions :column="4" border>
-            <el-descriptions-item label="ΔΩ误差 (°)">
-              {{ formatNum(orbitRaisingResult.deltaOmegaErrDeg) }}
-            </el-descriptions-item>
-            <el-descriptions-item label="是否启用升轨">
-              {{ orbitRaisingResult.ascensionStartFlag ? '是' : '否' }}
-            </el-descriptions-item>
-            <el-descriptions-item label="半长轴偏差 (m)">
-              {{ formatNum(orbitRaisingResult.deltaBarAmM) }}
-            </el-descriptions-item>
-            <el-descriptions-item label="轨控开始时间">
-              {{ orbitRaisingResult.maneuverStartTime || '-' }}
-            </el-descriptions-item>
-            <el-descriptions-item label="轨控结束时间">
-              {{ orbitRaisingResult.maneuverEndTime || '-' }}
-            </el-descriptions-item>
-          </el-descriptions>
-        </div>
-      </template>
+      <el-tabs v-model="activeTab">
+        <el-tab-pane label="首批次轨控" name="firstPlan">
+          <OrbitPlanContent :plan-data="conditionDetail?.firstPlan" />
+        </el-tab-pane>
+        <el-tab-pane label="预报周期轨控" name="forecastPlan">
+          <OrbitPlanContent :plan-data="conditionDetail?.forecastPlan" />
+        </el-tab-pane>
+      </el-tabs>
     </div>
 
     <template #footer>
@@ -275,11 +114,13 @@
 </template>
 
 <script lang="ts" setup>
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 
 import { Button, Dialog, Tag } from '@monorepo/ui'
 
 import type { BAlnesOrbitCtl } from '@/api/generated/sat-space-dynamics'
+
+import OrbitPlanContent from './OrbitPlanContent.vue'
 
 interface Props {
   modelValue: boolean
@@ -297,6 +138,8 @@ const visible = computed({
   get: () => props.modelValue,
   set: (val) => emit('update:modelValue', val),
 })
+
+const activeTab = ref('firstPlan')
 
 // 解析 conditionDetail（兼容 condition JSON 字符串）
 const conditionDetail = computed(() => {
@@ -317,23 +160,6 @@ const conditionDetail = computed(() => {
 const formatNum = (val: number | undefined): string => {
   if (val === undefined || val === null) return '-'
   return String(val)
-}
-
-// 格式化轨道平根数显示（与 SatelliteParamsTab 一致）
-const formatOrbitalElements = (orbit: any): string => {
-  if (!orbit) return '-'
-  const { satelliteAt, createAt } = orbit
-
-  const a = orbit.semiMajorAxis.toFixed(6) ?? '-'
-  const e = orbit.eccentricity.toFixed(6) ?? '-'
-  const i = orbit.inclination.toFixed(6) ?? '-'
-  const omega = orbit.rightAscensionOfAscendingNode.toFixed(6) ?? '-'
-  const w = orbit.argumentOfPerigee.toFixed(6) ?? '-'
-  const m = orbit.meanAnomaly.toFixed(6) ?? '-'
-  let str = `a=${a}km, e=${e}, i=${i}°, Ω=${omega}°, ω=${w}°, M=${m}°`
-  if (satelliteAt) str += `, 历元时间=${satelliteAt}`
-  if (createAt) str += `, 创建时间=${createAt}`
-  return str
 }
 
 // ==================== 枚举映射 ====================
@@ -390,7 +216,7 @@ const planConfigItems = computed(() => {
       value: formatNum(cfg.tgtSmaBiasM),
     },
     {
-      label: '单批次升轨控制周期 (天)',
+      label: '单批次升轨控制周期 (s)',
       value: formatNum(cfg.batRaiseCycD),
     },
     {
@@ -426,21 +252,9 @@ const orbitControlConfig = computed(() => {
   return conditionDetail.value?.ctlDeployDTO?.orbitControlConfig || null
 })
 
-// ==================== 轨控结果 ====================
-
-const orbitControlResult = computed(() => {
-  return conditionDetail.value?.fureq13OrbitControlResult || null
-})
-
-const ignitionTimings = computed(() => {
-  return orbitControlResult.value?.ignitionTimings || []
-})
-
-// ==================== 升轨结果 ====================
-
-const orbitRaisingResult = computed(() => {
-  return conditionDetail.value?.fureq9OrbitRaisingResult || null
-})
+const handleClose = () => {
+  activeTab.value = 'firstPlan'
+}
 </script>
 
 <style lang="scss" scoped>
@@ -449,6 +263,12 @@ const orbitRaisingResult = computed(() => {
     height: calc(100vh - 130px);
     overflow-y: auto;
     padding: 10px 36px;
+  }
+
+  .el-tabs {
+    .el-tabs__content {
+      padding: 12px 24px;
+    }
   }
 
   .orbit-detail-content {
@@ -476,6 +296,17 @@ const orbitRaisingResult = computed(() => {
       padding-left: 8px;
     }
 
+    .section-title {
+      flex-shrink: 0;
+      width: 120px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--primary-color);
+      padding-top: 10px;
+      text-align: left;
+      padding-right: 12px;
+    }
+
     .section-row {
       position: relative;
       display: flex;
@@ -491,50 +322,6 @@ const orbitRaisingResult = computed(() => {
         width: 100%;
         height: 1px;
         background-color: var(--primary-color-8);
-      }
-
-      .section-title {
-        flex-shrink: 0;
-        width: 120px;
-        font-size: 15px;
-        font-weight: 600;
-        color: var(--primary-color);
-        padding-top: 10px;
-        text-align: left;
-        // border-right: 2px solid var(--primary-color);
-        padding-right: 12px;
-      }
-
-      .section-content {
-        flex: 1;
-        min-width: 0;
-      }
-
-      :deep(.el-descriptions) {
-        flex: 1;
-      }
-    }
-
-    .orbit-params-block {
-      border-radius: 8px;
-      padding: 0 16px;
-
-      .orbit-param-item {
-        display: flex;
-        align-items: center;
-        padding: 4px 0;
-        gap: 4px;
-
-        .param-label {
-          display: inline-block;
-          flex-shrink: 0;
-          font-size: var(--text-14) !important;
-          width: 146px;
-        }
-
-        .param-value {
-          font-size: var(--text-14) !important;
-        }
       }
     }
   }
