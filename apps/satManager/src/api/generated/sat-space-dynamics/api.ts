@@ -14,11 +14,13 @@
 
 
 
+export * from './apis/alnes-orbit-calc-controller-api';
 export * from './apis/cesium-controller-api';
 export * from './apis/gnss-orbit-determinate-controller-api';
 export * from './apis/orbit-controller-api';
 export * from './apis/orekit-controller-api';
 export * from './apis/propagate-controller-api';
+export * from './apis/satellite-formation-param-controller-api';
 export * from './apis/satellte-raan-config-controller-api';
 export * from './apis/tle-controller-api';
 

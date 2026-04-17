@@ -41,7 +41,7 @@ const props = defineProps({
   },
   size: {
     type: String as () => 'large' | 'default' | 'small',
-    default: '',
+    default: 'default',
   },
 })
 

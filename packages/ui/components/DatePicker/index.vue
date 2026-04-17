@@ -60,6 +60,7 @@
       v-model="dateValue"
       :format="format"
       :type="type"
+      :size="size"
       :disabled-date="disabledDate"
       :disabled="disabled"
       :readonly="readonly"

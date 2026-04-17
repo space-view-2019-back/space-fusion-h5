@@ -1,40 +1,29 @@
 <template>
   <div class="search-bar">
-    <div class="flex flex-1 items-center">
-      <Input
-        v-model="searchName"
-        placeholder="请输入名称筛选"
-        clearable
-        style="width: 200px"
-        @input="handleSearch"
-      />
-    </div>
+    <Button
+      @click="handleAlternativeReferenceSat"
+      type="primary"
+      size="default"
+    >
+      备选基准星
+    </Button>
     <Button @click="handleAscendingNode" type="primary">升交点赤经配置</Button>
-    <Button @click="handleRelativePhase" type="primary">相对相位配置</Button>
+    <Button @click="handleRelativePhase" type="primary">相对纬度幅角</Button>
     <Button @click="handleDeploymentParams" type="primary">部署参数配置</Button>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
-
-import { Button, Input } from '@monorepo/ui'
+import { Button } from '@monorepo/ui'
 
 import eventbus from '@/utils/eventbus'
-
-const searchName = ref('')
-
-// 名称筛选（前端筛选）
-const handleSearch = () => {
-  eventbus.$emit('filterTrackPlan', searchName.value)
-}
 
 // 打开升交点赤经配置对话框
 const handleAscendingNode = () => {
   eventbus.$emit('openAscendingNodeDialog')
 }
 
-// 打开相对相位配置对话框
+// 打开相对纬度幅角对话框
 const handleRelativePhase = () => {
   eventbus.$emit('openRelativePhaseDialog')
 }
@@ -43,6 +32,11 @@ const handleRelativePhase = () => {
 const handleDeploymentParams = () => {
   eventbus.$emit('openDeploymentParamsDialog')
 }
+
+// 打开备选基准星对话框
+const handleAlternativeReferenceSat = () => {
+  eventbus.$emit('openAlternativeReferenceSatDialog')
+}
 </script>
 
 <style lang="scss" scoped>
@@ -50,9 +44,9 @@ const handleDeploymentParams = () => {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 12px;
   height: 50px;
   padding: 0 16px;
+  margin-bottom: 8px;
   border-radius: 8px;
   background-color: var(--fill-dark);
 }

@@ -29,14 +29,10 @@
             :before-upload="beforeAvatarUpload"
             accept="image/*"
           >
-            <el-button
-              type="primary"
-              :icon="Upload"
-              :loading="uploadLoading"
-              class="upload-btn"
-            >
+            <Button type="primary" :loading="uploadLoading" class="upload-btn">
+              <el-icon class="mr-1"><Upload /></el-icon>
               更换图片
-            </el-button>
+            </Button>
           </el-upload>
         </div>
         <div class="satellite-basic-info">
@@ -75,7 +71,7 @@
               <el-row :gutter="20">
                 <el-col :span="12">
                   <el-form-item label="中文名称" prop="cnName">
-                    <el-input
+                    <Input
                       v-model="formData.cnName"
                       placeholder="请输入中文名称"
                     />
@@ -83,7 +79,7 @@
                 </el-col>
                 <el-col :span="12">
                   <el-form-item label="英文名称" prop="enName">
-                    <el-input
+                    <Input
                       v-model="formData.enName"
                       placeholder="请输入英文名称"
                     />
@@ -91,7 +87,7 @@
                 </el-col>
                 <el-col :span="12">
                   <el-form-item label="两行数编号" prop="catalogNumber">
-                    <el-input
+                    <Input
                       v-model="formData.catalogNumber"
                       placeholder="请输入两行数编号"
                     />
@@ -102,7 +98,7 @@
                     label="地面站分类标识"
                     prop="stationCatalogNumber"
                   >
-                    <el-input
+                    <Input
                       v-model="formData.stationCatalogNumber"
                       placeholder="请输入地面站分类标识"
                     />
@@ -110,7 +106,7 @@
                 </el-col>
                 <el-col :span="12">
                   <el-form-item label="轨道倾角" prop="orbitDip">
-                    <el-input
+                    <Input
                       v-model="formData.orbitDip"
                       placeholder="请输入轨道倾角"
                     />
@@ -118,7 +114,7 @@
                 </el-col>
                 <el-col :span="12">
                   <el-form-item label="轨道高度" prop="orbitHeight">
-                    <el-input
+                    <Input
                       v-model="formData.orbitHeight"
                       placeholder="请输入轨道高度"
                     />
@@ -126,7 +122,7 @@
                 </el-col>
                 <el-col :span="12">
                   <el-form-item label="发射时间" prop="launchTime">
-                    <el-date-picker
+                    <DatePicker
                       v-model="formData.launchTime"
                       type="date"
                       placeholder="选择发射时间"
@@ -137,17 +133,14 @@
                 </el-col>
                 <el-col :span="12">
                   <el-form-item label="在轨寿命" prop="lifeYear">
-                    <el-input
-                      v-model="formData.lifeYear"
-                      placeholder="在轨寿命"
-                    >
+                    <Input v-model="formData.lifeYear" placeholder="在轨寿命">
                       <template #suffix>年</template>
-                    </el-input>
+                    </Input>
                   </el-form-item>
                 </el-col>
                 <el-col :span="12">
                   <el-form-item label="信令码" prop="signCode">
-                    <el-input
+                    <Input
                       v-model="formData.signCode"
                       placeholder="请输入信令码"
                     />
@@ -155,7 +148,7 @@
                 </el-col>
                 <el-col :span="12">
                   <el-form-item label="排序" prop="sort">
-                    <el-input-number
+                    <InputNumber
                       v-model="formData.sort"
                       :min="0"
                       style="width: 100%"
@@ -164,7 +157,7 @@
                 </el-col>
                 <el-col :span="12">
                   <el-form-item label="主任设计师" prop="chiefDesignerList">
-                    <el-cascader
+                    <Cascader
                       v-model="formData.chiefDesignerList"
                       :props="cascaderProps"
                       filterable
@@ -178,7 +171,7 @@
                 </el-col>
                 <el-col :span="12">
                   <el-form-item label="运管负责人" prop="operationsManager">
-                    <el-cascader
+                    <Cascader
                       v-model="formData.operationsManager"
                       filterable
                       clearable
@@ -189,9 +182,31 @@
                     />
                   </el-form-item>
                 </el-col>
+                <el-col :span="12">
+                  <el-form-item label="任务阶段" prop="taskStage">
+                    <SelectV2
+                      v-model="formData.taskStage"
+                      :options="taskStageOptions"
+                      placeholder="请选择任务阶段"
+                      class="w-full"
+                      clearable
+                    />
+                  </el-form-item>
+                </el-col>
+                <el-col :span="12">
+                  <el-form-item label="离轨时间" prop="deorbitedTime">
+                    <DatePicker
+                      v-model="formData.deorbitedTime"
+                      type="datetime"
+                      placeholder="选择离轨时间"
+                      value-format="YYYY-MM-DD HH:mm:ss"
+                      style="width: 100%"
+                    />
+                  </el-form-item>
+                </el-col>
                 <el-col :span="24">
                   <el-form-item label="可用地面站" prop="stationIdList">
-                    <el-cascader
+                    <Cascader
                       style="width: 100%"
                       v-model="formData.stationIdList"
                       placeholder="请选择可用地面站"
@@ -208,7 +223,7 @@
                 </el-col>
                 <el-col :span="24">
                   <el-form-item label="描述" prop="description">
-                    <el-input
+                    <Input
                       v-model="formData.description"
                       type="textarea"
                       :rows="3"
@@ -224,7 +239,7 @@
               <el-row :gutter="20">
                 <el-col :span="12">
                   <el-form-item label="卫星净重(kg)">
-                    <el-input
+                    <Input
                       v-model="
                         formData.satelliteExpInfo!.factoryParameters!
                           .satelliteWeight
@@ -232,24 +247,24 @@
                       placeholder="请输入卫星净重"
                     >
                       <template #suffix>Kg</template>
-                    </el-input>
+                    </Input>
                   </el-form-item>
                 </el-col>
                 <el-col :span="12">
                   <el-form-item label="燃料质量(kg)">
-                    <el-input
+                    <Input
                       v-model="
                         formData.satelliteExpInfo!.factoryParameters!.fuelMass
                       "
                       placeholder="请输入燃料质量"
                     >
                       <template #suffix>Kg</template>
-                    </el-input>
+                    </Input>
                   </el-form-item>
                 </el-col>
                 <el-col :span="12">
                   <el-form-item label="迎风面积">
-                    <el-input
+                    <Input
                       v-model="
                         formData.satelliteExpInfo!.factoryParameters!
                           .windwardArea
@@ -260,12 +275,12 @@
                         m
                         <sup>2</sup>
                       </template>
-                    </el-input>
+                    </Input>
                   </el-form-item>
                 </el-col>
                 <el-col :span="12">
                   <el-form-item label="气阻系数">
-                    <el-input
+                    <Input
                       v-model="
                         formData.satelliteExpInfo!.factoryParameters!
                           .dragCoefficient
@@ -276,7 +291,7 @@
                 </el-col>
                 <el-col :span="12">
                   <el-form-item label="光压面积">
-                    <el-input
+                    <Input
                       v-model="
                         formData.satelliteExpInfo!.factoryParameters!
                           .solarPressureArea
@@ -287,12 +302,12 @@
                         m
                         <sup>2</sup>
                       </template>
-                    </el-input>
+                    </Input>
                   </el-form-item>
                 </el-col>
                 <el-col :span="12">
                   <el-form-item label="光压系数">
-                    <el-input
+                    <Input
                       v-model="
                         formData.satelliteExpInfo!.factoryParameters!
                           .solarPressureCoefficient
@@ -301,9 +316,22 @@
                     />
                   </el-form-item>
                 </el-col>
+                <el-col :span="12">
+                  <el-form-item label="剩余燃料临界量(kg)">
+                    <Input
+                      v-model="
+                        formData.satelliteExpInfo!.factoryParameters!
+                          .minFuelMass
+                      "
+                      placeholder="请输入剩余燃料临界量"
+                    >
+                      <template #suffix>Kg</template>
+                    </Input>
+                  </el-form-item>
+                </el-col>
                 <el-col :span="24">
                   <el-form-item label="任务描述">
-                    <el-input
+                    <Input
                       v-model="
                         formData.satelliteExpInfo!.factoryParameters!
                           .taskDescription
@@ -322,7 +350,7 @@
               <el-row :gutter="20">
                 <el-col :span="12">
                   <el-form-item label="TLE编码">
-                    <el-input
+                    <Input
                       v-model="formData.satelliteExpInfo!.inOrbit!.tleCode"
                       placeholder="请输入TLE编码"
                     />
@@ -330,7 +358,7 @@
                 </el-col>
                 <el-col :span="12">
                   <el-form-item label="国内代码">
-                    <el-input
+                    <Input
                       v-model="formData.satelliteExpInfo!.inOrbit!.domesticCode"
                       placeholder="请输入国内代码"
                     />
@@ -338,7 +366,7 @@
                 </el-col>
                 <el-col :span="24">
                   <el-form-item label="轨道描述">
-                    <el-input
+                    <Input
                       v-model="
                         formData.satelliteExpInfo!.inOrbit!.orbitDescription
                       "
@@ -356,75 +384,95 @@
               <el-row :gutter="20">
                 <el-col :span="12">
                   <el-form-item label="推力F">
-                    <el-input
+                    <Input
                       v-model="formData.satelliteExpInfo!.orbitControl!.thrust"
                       placeholder="请输入推力F"
                     >
                       <template #suffix>mN</template>
-                    </el-input>
+                    </Input>
                   </el-form-item>
                 </el-col>
                 <el-col :span="12">
-                  <el-form-item label="连续工作时间(h)">
-                    <el-input
+                  <el-form-item label="比冲">
+                    <InputNumber
                       v-model="
-                        formData.satelliteExpInfo!.orbitControl!
-                          .continuousOperationTime
+                        formData.satelliteExpInfo!.orbitControl!.specificImpulse
                       "
+                      :min="0"
+                      :precision="1"
                       style="width: 100%"
-                      placeholder="请输入连续工作时间"
-                    >
-                      <template #prefix>
-                        <span>≤</span>
-                      </template>
-                      <template #suffix>
-                        <span>s</span>
-                      </template>
-                    </el-input>
+                      placeholder="请输入比冲"
+                    />
                   </el-form-item>
                 </el-col>
                 <el-col :span="12">
-                  <el-form-item label="可变轨能力Δa">
-                    <el-input
+                  <el-form-item label="单次点火最大时长(s)">
+                    <InputNumber
                       v-model="
-                        formData.satelliteExpInfo!.orbitControl!
-                          .variableOrbitCapability
+                        formData.satelliteExpInfo!.orbitControl!.maxIgnTime
                       "
-                      placeholder="请输入可变轨能力Δa"
-                    >
-                      <template #suffix>m/轨</template>
-                    </el-input>
+                      :min="0"
+                      :precision="0"
+                      style="width: 100%"
+                      placeholder="请输入"
+                    />
                   </el-form-item>
                 </el-col>
                 <el-col :span="12">
-                  <el-form-item label="每轨可提供ΔI">
-                    <el-input
+                  <el-form-item label="单次点火最小时长(s)">
+                    <InputNumber
                       v-model="
-                        formData.satelliteExpInfo!.orbitControl!
-                          .numberOfPropulsion
+                        formData.satelliteExpInfo!.orbitControl!.minIgnTime
                       "
-                      placeholder="请输入每轨可提供ΔI"
-                    >
-                      <template #suffix>Ns/轨</template>
-                    </el-input>
+                      :min="0"
+                      :precision="0"
+                      style="width: 100%"
+                      placeholder="请输入"
+                    />
                   </el-form-item>
                 </el-col>
                 <el-col :span="12">
-                  <el-form-item label="剩余冲量(N·s)">
-                    <el-input
+                  <el-form-item label="连续轨控最多圈数">
+                    <InputNumber
+                      v-model="
+                        formData.satelliteExpInfo!.orbitControl!.maxTkOrbits
+                      "
+                      :min="0"
+                      style="width: 100%"
+                      placeholder="请输入"
+                    />
+                  </el-form-item>
+                </el-col>
+                <el-col :span="12">
+                  <el-form-item label="电推启动延时(s)">
+                    <InputNumber
+                      v-model="
+                        formData.satelliteExpInfo!.orbitControl!.epStartDelay
+                      "
+                      :min="0"
+                      :precision="0"
+                      style="width: 100%"
+                      placeholder="请输入"
+                    />
+                  </el-form-item>
+                </el-col>
+                <el-col :span="12">
+                  <el-form-item label="地影区许用时长(s)">
+                    <InputNumber
                       v-model="
                         formData.satelliteExpInfo!.orbitControl!
-                          .remainingImpulse
+                          .eclipseAllowTime
                       "
-                      placeholder="请输入剩余总冲"
-                    >
-                      <template #suffix>(N·s)</template>
-                    </el-input>
+                      :min="0"
+                      :precision="0"
+                      style="width: 100%"
+                      placeholder="请输入"
+                    />
                   </el-form-item>
                 </el-col>
                 <el-col :span="24">
                   <el-form-item label="备注">
-                    <el-input
+                    <Input
                       v-model="formData.satelliteExpInfo!.orbitControl!.remark"
                       type="textarea"
                       :rows="4"
@@ -441,10 +489,10 @@
 
     <template #footer>
       <span class="dialog-footer">
-        <el-button @click="handleClose">取消</el-button>
-        <el-button type="primary" @click="handleSave" :loading="saveLoading">
+        <Button @click="handleClose">取消</Button>
+        <Button type="primary" @click="handleSave" :loading="saveLoading">
           保存
-        </el-button>
+        </Button>
       </span>
     </template>
   </Dialog>
@@ -460,8 +508,15 @@ import { onBeforeUnmount, onMounted, ref } from 'vue'
 import type { FormInstance } from 'element-plus'
 import { ElMessage } from 'element-plus'
 
-import { Dialog } from '@monorepo/ui'
-import { findCascadePaths } from '@monorepo/utils'
+import {
+  Button,
+  Cascader,
+  DatePicker,
+  Dialog,
+  Input,
+  InputNumber,
+  SelectV2,
+} from '@monorepo/ui'
 
 import type {
   BStation,
@@ -484,12 +539,18 @@ const defaultAvatar =
   'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgZmlsbD0iI2Y1ZjVmNSIvPjx0ZXh0IHg9IjUwJSIgeT0iNTAlIiBmb250LXNpemU9IjE0IiBmaWxsPSIjOTk5IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBkeT0iLjNlbSI+5Y2r5pif5Zu+54mHPC90ZXh0Pjwvc3ZnPg=='
 
 const cascaderProps = { multiple: true }
+
+// 任务阶段选项
+const taskStageOptions = [
+  { label: '飞控测试段', value: 1 },
+  { label: '在轨部署段', value: 2 },
+  { label: '任务段', value: 3 },
+  { label: '离轨段', value: 4 },
+  { label: '已离轨', value: 5 },
+]
+
 // 表单数据
-const formData = ref<
-  ShowSatelliteVo & {
-    chiefDesignerList?: string[]
-  }
->({
+const formData = ref<any>({
   id: '',
   cnName: '',
   avatar: '',
@@ -507,6 +568,8 @@ const formData = ref<
   sort: 0,
   chiefDesignerList: [],
   operationsManager: '',
+  taskStage: undefined,
+  deorbitedTime: '',
   satelliteExpInfo: {
     factoryParameters: {
       satelliteWeight: undefined,
@@ -516,6 +579,7 @@ const formData = ref<
       solarPressureArea: undefined,
       solarPressureCoefficient: undefined,
       taskDescription: '',
+      minFuelMass: undefined,
     },
     inOrbit: {
       tleCode: '',
@@ -529,6 +593,12 @@ const formData = ref<
       numberOfPropulsion: undefined,
       remainingImpulse: undefined,
       remark: '',
+      specificImpulse: undefined,
+      maxIgnTime: undefined,
+      minIgnTime: undefined,
+      maxTkOrbits: undefined,
+      epStartDelay: undefined,
+      eclipseAllowTime: undefined,
     },
   },
 })
@@ -539,6 +609,13 @@ const rules = {
     {
       required: true,
       message: '请选择主任设计师',
+      trigger: 'change',
+    },
+  ],
+  taskStage: [
+    {
+      required: true,
+      message: '请选择任务阶段',
       trigger: 'change',
     },
   ],
@@ -559,13 +636,19 @@ const handleClose = () => {
 }
 
 const openDialog = (
-  row: ShowSatelliteVo & { chiefDesignerList?: string[] }
+  row: ShowSatelliteVo & {
+    chiefDesignerList?: string[]
+    taskStage?: number
+    deorbitedTime?: string
+  }
 ) => {
   dialogVisible.value = true
   // 深拷贝数据并确保所有嵌套对象都存在
   formData.value = cloneDeep({
     ...row,
     chiefDesignerList: row.chiefDesignerList || [],
+    taskStage: row.taskStage,
+    deorbitedTime: row.deorbitedTime,
     satelliteExpInfo: {
       factoryParameters: {
         satelliteWeight: undefined,
@@ -575,6 +658,7 @@ const openDialog = (
         solarPressureArea: undefined,
         solarPressureCoefficient: undefined,
         taskDescription: '',
+        minFuelMass: undefined,
         ...row.satelliteExpInfo?.factoryParameters,
       },
       inOrbit: {
@@ -590,6 +674,12 @@ const openDialog = (
         numberOfPropulsion: undefined,
         remainingImpulse: undefined,
         remark: '',
+        specificImpulse: undefined,
+        maxIgnTime: undefined,
+        minIgnTime: undefined,
+        maxTkOrbits: undefined,
+        epStartDelay: undefined,
+        eclipseAllowTime: undefined,
         ...row.satelliteExpInfo?.orbitControl,
       },
     },
@@ -653,7 +743,7 @@ const handleSave = async () => {
   if (formRef.value) {
     const valid = await formRef.value.validate((valid) => {
       if (!valid) {
-        ElMessage.error('请选择主任设计师')
+        ElMessage.error('请检查基础配置')
         return
       }
     })
@@ -680,7 +770,7 @@ const handleSave = async () => {
       Array.isArray(formData.value.chiefDesignerList[0])
     ) {
       chiefDesignerList = formData.value.chiefDesignerList.map(
-        (item) => item[item.length - 1]
+        (item: any) => item[item.length - 1]
       )
     } else {
       chiefDesignerList = formData.value.chiefDesignerList || []
@@ -699,9 +789,11 @@ const handleSave = async () => {
       lifeYear: formData.value.lifeYear,
       chiefDesignerList: chiefDesignerList,
       operationsManager: operationsManager,
+      taskStage: formData.value.taskStage,
+      deorbitedTime: formData.value.deorbitedTime,
       satelliteExpInfo: formData.value.satelliteExpInfo!,
       stationIdList:
-        formData.value.stationIdList?.map((item) =>
+        formData.value.stationIdList?.map((item: any) =>
           Array.isArray(item) ? item[item.length - 1] : item
         ) || [],
     } as SaveSatelliteVo

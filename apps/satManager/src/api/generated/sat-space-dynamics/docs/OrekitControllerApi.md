@@ -9,9 +9,10 @@ All URIs are relative to *http://10.67.206.150:32101/sat-space-dynamics*
 |[**orekitControllerAnalyseFovTrack**](#orekitcontrolleranalysefovtrack) | **POST** /orekit/analyseFovTrack | 获取卫星视场轨迹|
 |[**orekitControllerAnalyseStationVisibility**](#orekitcontrolleranalysestationvisibility) | **POST** /orekit/analyseStationVisibility | 测控分析可见性|
 |[**orekitControllerAnalyseYawAngleRange**](#orekitcontrolleranalyseyawanglerange) | **POST** /orekit/analyseYawAngleRange | 分析可见侧摆角范围|
+|[**orekitControllerCalculateEclipseCycles**](#orekitcontrollercalculateeclipsecycles) | **POST** /orekit/calculateEclipseCycles | 查询卫星地影周期|
 
 # **orekitControllerAnalyseAllYawAngleVisibilityBatch**
-> CommonResponseObject orekitControllerAnalyseAllYawAngleVisibilityBatch(imagingAnalysisConditionDTO)
+> CommonResponseObject orekitControllerAnalyseAllYawAngleVisibilityBatch(imagingBatchAnalysisConditionDTO)
 
 批量分析多个目标的成像区域可见性
 
@@ -20,16 +21,17 @@ All URIs are relative to *http://10.67.206.150:32101/sat-space-dynamics*
 ```typescript
 import {
     OrekitControllerApi,
-    Configuration
+    Configuration,
+    ImagingBatchAnalysisConditionDTO
 } from './api';
 
 const configuration = new Configuration();
 const apiInstance = new OrekitControllerApi(configuration);
 
-let imagingAnalysisConditionDTO: Array<ImagingAnalysisConditionDTO>; //
+let imagingBatchAnalysisConditionDTO: ImagingBatchAnalysisConditionDTO; //
 
 const { status, data } = await apiInstance.orekitControllerAnalyseAllYawAngleVisibilityBatch(
-    imagingAnalysisConditionDTO
+    imagingBatchAnalysisConditionDTO
 );
 ```
 
@@ -37,7 +39,7 @@ const { status, data } = await apiInstance.orekitControllerAnalyseAllYawAngleVis
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
-| **imagingAnalysisConditionDTO** | **Array<ImagingAnalysisConditionDTO>**|  | |
+| **imagingBatchAnalysisConditionDTO** | **ImagingBatchAnalysisConditionDTO**|  | |
 
 
 ### Return type
@@ -251,6 +253,58 @@ const { status, data } = await apiInstance.orekitControllerAnalyseYawAngleRange(
 ### Return type
 
 **CommonResponseObject**
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: */*
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+|**200** | OK |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **orekitControllerCalculateEclipseCycles**
+> CommonResponseEclipseCycleResultVO orekitControllerCalculateEclipseCycles(eclipseCycleQueryDTO)
+
+计算指定时间段内卫星各圈的地影进出时间及阳照时长，返回轨道切片列表
+
+### Example
+
+```typescript
+import {
+    OrekitControllerApi,
+    Configuration,
+    EclipseCycleQueryDTO
+} from './api';
+
+const configuration = new Configuration();
+const apiInstance = new OrekitControllerApi(configuration);
+
+let eclipseCycleQueryDTO: EclipseCycleQueryDTO; //
+
+const { status, data } = await apiInstance.orekitControllerCalculateEclipseCycles(
+    eclipseCycleQueryDTO
+);
+```
+
+### Parameters
+
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **eclipseCycleQueryDTO** | **EclipseCycleQueryDTO**|  | |
+
+
+### Return type
+
+**CommonResponseEclipseCycleResultVO**
 
 ### Authorization
 

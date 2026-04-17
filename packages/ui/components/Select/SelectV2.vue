@@ -237,6 +237,7 @@ interface Props {
 const props = withDefaults(defineProps<Props>(), {
   modelValue: undefined,
   placeholder: '请选择',
+  size: 'default',
 })
 
 // 定义所有事件
