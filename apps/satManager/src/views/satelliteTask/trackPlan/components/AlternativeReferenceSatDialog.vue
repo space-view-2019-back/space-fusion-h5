@@ -36,7 +36,7 @@
           <vxe-column title="轨控部署" width="100" fixed="right">
             <template #default="{ row }">
               <el-switch
-                v-auth="['轨控部署', route]"
+                v-auth="['部署卫星配置', route]"
                 v-model="row.isSatelliteSelected"
                 @change="handleSwitchChange(row, false)"
               />
@@ -45,7 +45,7 @@
           <vxe-column title="基准星计算" width="100" fixed="right">
             <template #default="{ row }">
               <el-switch
-                v-auth="['基准星计算', route]"
+                v-auth="['部署卫星配置', route]"
                 v-model="row.isRefSatelliteSelected"
                 @change="handleSwitchChange(row, true)"
               />
