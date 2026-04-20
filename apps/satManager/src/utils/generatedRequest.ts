@@ -110,9 +110,19 @@ const centerUrl = import.meta.env.PROD
   ? window.location.origin
   : import.meta.env.VITE_AUTH_CENTER_URL
 
+const exportUrl = [
+  'alnesOrbitCalc/downloadOrbitListenExcel',
+  'alnesOrbitCalc/downloadOrbitTxt',
+  'alnesOrbitCalc/downloadCtlFile',
+]
+
 axiosInstance.interceptors.response.use(
   (response) => {
     if (response.request?.responseType === 'blob') {
+      return response
+    }
+
+    if (exportUrl.find((e) => response.config.url?.includes(e))) {
       return response
     }
 

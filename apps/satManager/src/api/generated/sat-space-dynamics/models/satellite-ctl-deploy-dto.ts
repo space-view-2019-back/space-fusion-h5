@@ -15,6 +15,9 @@
 
 // May contain unused imports in some cases
 // @ts-ignore
+import type { FactoryParameters } from './factory-parameters';
+// May contain unused imports in some cases
+// @ts-ignore
 import type { OrbitControlConfig } from './orbit-control-config';
 // May contain unused imports in some cases
 // @ts-ignore
@@ -25,8 +28,9 @@ export interface SatelliteCtlDeployDTO {
     'localSatelliteId'?: string;
     'deltaRAANRef'?: number;
     'deltaArgOfLatRef'?: number;
-    'localControlConfig': OrbitControlPlanConfig;
+    'planControlConfig': OrbitControlPlanConfig;
     'orbitControlConfig': OrbitControlConfig;
+    'factoryParameters': FactoryParameters;
     'orbitCtlId'?: string;
     'stationId'?: string;
 }

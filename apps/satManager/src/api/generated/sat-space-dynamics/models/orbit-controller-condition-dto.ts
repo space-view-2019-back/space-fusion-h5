@@ -21,7 +21,7 @@ import type { BAlnesMeanOrbit } from './balnes-mean-orbit';
 import type { CalculationResult } from './calculation-result';
 // May contain unused imports in some cases
 // @ts-ignore
-import type { FUREQ9OrbitRaiseTimeResult } from './fureq9-orbit-raise-time-result';
+import type { FUREQ13OrbitControlResultDTO } from './fureq13-orbit-control-result-dto';
 // May contain unused imports in some cases
 // @ts-ignore
 import type { SatelliteCtlDeployDTO } from './satellite-ctl-deploy-dto';
@@ -31,6 +31,6 @@ export interface OrbitControllerConditionDTO {
     'localOrbit'?: BAlnesMeanOrbit;
     'ctlDeployDTO'?: SatelliteCtlDeployDTO;
     'calculationResult'?: CalculationResult;
-    'fureq9OrbitRaisingResult'?: FUREQ9OrbitRaiseTimeResult;
+    'fureq13OrbitControlResult'?: FUREQ13OrbitControlResultDTO;
 }
 

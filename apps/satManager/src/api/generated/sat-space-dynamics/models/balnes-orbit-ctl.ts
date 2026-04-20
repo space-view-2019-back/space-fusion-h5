@@ -15,7 +15,7 @@
 
 // May contain unused imports in some cases
 // @ts-ignore
-import type { OrbitControllerConditionDTO } from './orbit-controller-condition-dto';
+import type { OrbitControllerResultDTO } from './orbit-controller-result-dto';
 
 export interface BAlnesOrbitCtl {
     'id'?: string;
@@ -28,11 +28,14 @@ export interface BAlnesOrbitCtl {
     'planDetail'?: string;
     'createAt'?: string;
     'createBy'?: string;
+    'useData'?: boolean;
     'startTime'?: string;
     'groupPlan'?: boolean;
     'endTime'?: string;
+    'calcEndTime'?: string;
+    'calcSec'?: string;
     'planList'?: object;
     'satelliteName'?: string;
-    'conditionDetail'?: OrbitControllerConditionDTO;
+    'conditionDetail'?: OrbitControllerResultDTO;
 }
 

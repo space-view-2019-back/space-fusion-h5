@@ -15,9 +15,10 @@
 
 
 export interface OrbitControlPlanConfig {
-    'tolTh': number;
+    'sateCode': string;
+    'insAddr': string;
     'minRevFirstAuto': number;
-    'autoPlanDur': string;
+    'autoPlanDur': number;
     'emgRptCyc': number;
     'tgtSmaBiasM': number;
     'batRaiseCycD': number;
@@ -26,6 +27,7 @@ export interface OrbitControlPlanConfig {
     'raiseTgtPhFineHiDeg': number;
     'raiseTgtPhFineLoDeg': number;
     'relRaanTolDeg': number;
+    'forecastDataDay': number;
     'depStage': OrbitControlPlanConfigDepStageEnum;
 }
 

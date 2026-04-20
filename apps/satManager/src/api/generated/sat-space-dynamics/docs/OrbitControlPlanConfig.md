@@ -5,9 +5,10 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**tolTh** | **number** |  | [default to undefined]
+**sateCode** | **string** |  | [default to undefined]
+**insAddr** | **string** |  | [default to undefined]
 **minRevFirstAuto** | **number** |  | [default to undefined]
-**autoPlanDur** | **string** |  | [default to undefined]
+**autoPlanDur** | **number** |  | [default to undefined]
 **emgRptCyc** | **number** |  | [default to undefined]
 **tgtSmaBiasM** | **number** |  | [default to undefined]
 **batRaiseCycD** | **number** |  | [default to undefined]
@@ -16,6 +17,7 @@ Name | Type | Description | Notes
 **raiseTgtPhFineHiDeg** | **number** |  | [default to undefined]
 **raiseTgtPhFineLoDeg** | **number** |  | [default to undefined]
 **relRaanTolDeg** | **number** |  | [default to undefined]
+**forecastDataDay** | **number** |  | [default to undefined]
 **depStage** | **string** |  | [default to undefined]
 
 ## Example
@@ -24,7 +26,8 @@ Name | Type | Description | Notes
 import { OrbitControlPlanConfig } from './api';
 
 const instance: OrbitControlPlanConfig = {
-    tolTh,
+    sateCode,
+    insAddr,
     minRevFirstAuto,
     autoPlanDur,
     emgRptCyc,
@@ -35,6 +38,7 @@ const instance: OrbitControlPlanConfig = {
     raiseTgtPhFineHiDeg,
     raiseTgtPhFineLoDeg,
     relRaanTolDeg,
+    forecastDataDay,
     depStage,
 };
 ```

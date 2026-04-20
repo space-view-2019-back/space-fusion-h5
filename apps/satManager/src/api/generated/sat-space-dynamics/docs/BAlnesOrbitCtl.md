@@ -15,12 +15,15 @@ Name | Type | Description | Notes
 **planDetail** | **string** |  | [optional] [default to undefined]
 **createAt** | **string** |  | [optional] [default to undefined]
 **createBy** | **string** |  | [optional] [default to undefined]
+**useData** | **boolean** |  | [optional] [default to undefined]
 **startTime** | **string** |  | [optional] [default to undefined]
 **groupPlan** | **boolean** |  | [optional] [default to undefined]
 **endTime** | **string** |  | [optional] [default to undefined]
+**calcEndTime** | **string** |  | [optional] [default to undefined]
+**calcSec** | **string** |  | [optional] [default to undefined]
 **planList** | **object** |  | [optional] [default to undefined]
 **satelliteName** | **string** |  | [optional] [default to undefined]
-**conditionDetail** | [**OrbitControllerConditionDTO**](OrbitControllerConditionDTO.md) |  | [optional] [default to undefined]
+**conditionDetail** | [**OrbitControllerResultDTO**](OrbitControllerResultDTO.md) |  | [optional] [default to undefined]
 
 ## Example
 
@@ -38,9 +41,12 @@ const instance: BAlnesOrbitCtl = {
     planDetail,
     createAt,
     createBy,
+    useData,
     startTime,
     groupPlan,
     endTime,
+    calcEndTime,
+    calcSec,
     planList,
     satelliteName,
     conditionDetail,

@@ -17,6 +17,7 @@ Name | Type | Description | Notes
 **argumentOfPerigee** | **number** |  | [optional] [default to undefined]
 **meanAnomaly** | **number** |  | [optional] [default to undefined]
 **argOfLat** | **number** |  | [optional] [default to undefined]
+**lastGnssData** | **string** |  | [optional] [default to undefined]
 **orbitalElements** | [**OrbitalElements**](OrbitalElements.md) |  | [optional] [default to undefined]
 **j2000Orbit** | **string** |  | [optional] [default to undefined]
 **semiMajorAxisM** | **number** |  | [optional] [default to undefined]
@@ -39,6 +40,7 @@ const instance: BAlnesMeanOrbit = {
     argumentOfPerigee,
     meanAnomaly,
     argOfLat,
+    lastGnssData,
     orbitalElements,
     j2000Orbit,
     semiMajorAxisM,

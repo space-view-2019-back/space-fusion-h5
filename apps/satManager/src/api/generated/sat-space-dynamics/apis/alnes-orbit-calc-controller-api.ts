@@ -22,21 +22,29 @@ import { DUMMY_BASE_URL, assertParamExists, setApiKeyToObject, setBasicAuthToObj
 // @ts-ignore
 import { BASE_PATH, COLLECTION_FORMATS, type RequestArgs, BaseAPI, RequiredError, operationServerMap } from '../base';
 // @ts-ignore
-import type { AlnesOrbitCalcControllerCalcMeanOrbitRequest } from '../models';
+import type { AlnesOrbitCalcControllerCalcMeanOrbitByFileRequest } from '../models';
 // @ts-ignore
 import type { CalcMeanOrbitDTO } from '../models';
 // @ts-ignore
 import type { CommonResponseBAlnesMeanOrbit } from '../models';
 // @ts-ignore
+import type { CommonResponseListEclipseCycle } from '../models';
+// @ts-ignore
 import type { CommonResponseObject } from '../models';
 // @ts-ignore
 import type { CommonResponsePageBAlnesOrbitCtl } from '../models';
 // @ts-ignore
+import type { GenerateOrbitalFileDTO } from '../models';
+// @ts-ignore
 import type { ManualSatelliteDTO } from '../models';
+// @ts-ignore
+import type { QueryEclipseDataDTO } from '../models';
 // @ts-ignore
 import type { QueryOrbitalCtlDTO } from '../models';
 // @ts-ignore
 import type { SatelliteManualDeployDTO } from '../models';
+// @ts-ignore
+import type { UseOrbitalDataDTO } from '../models';
 /**
  * AlnesOrbitCalcControllerApi - axios parameter creator
  */
@@ -82,13 +90,13 @@ export const AlnesOrbitCalcControllerApiAxiosParamCreator = function (configurat
          * 
          * @summary 根据GNSS文件计算的卫星轨道平根
          * @param {string} satelliteId 
-         * @param {AlnesOrbitCalcControllerCalcMeanOrbitRequest} [alnesOrbitCalcControllerCalcMeanOrbitRequest] 
+         * @param {AlnesOrbitCalcControllerCalcMeanOrbitByFileRequest} [alnesOrbitCalcControllerCalcMeanOrbitByFileRequest] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        alnesOrbitCalcControllerCalcMeanOrbit_1: async (satelliteId: string, alnesOrbitCalcControllerCalcMeanOrbitRequest?: AlnesOrbitCalcControllerCalcMeanOrbitRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        alnesOrbitCalcControllerCalcMeanOrbitByFile: async (satelliteId: string, alnesOrbitCalcControllerCalcMeanOrbitByFileRequest?: AlnesOrbitCalcControllerCalcMeanOrbitByFileRequest, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'satelliteId' is not null or undefined
-            assertParamExists('alnesOrbitCalcControllerCalcMeanOrbit_1', 'satelliteId', satelliteId)
+            assertParamExists('alnesOrbitCalcControllerCalcMeanOrbitByFile', 'satelliteId', satelliteId)
             const localVarPath = `/alnesOrbitCalc/calcMeanOrbitByFile`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -112,7 +120,113 @@ export const AlnesOrbitCalcControllerApiAxiosParamCreator = function (configurat
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-            localVarRequestOptions.data = serializeDataIfNeeded(alnesOrbitCalcControllerCalcMeanOrbitRequest, localVarRequestOptions, configuration)
+            localVarRequestOptions.data = serializeDataIfNeeded(alnesOrbitCalcControllerCalcMeanOrbitByFileRequest, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @param {GenerateOrbitalFileDTO} generateOrbitalFileDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        alnesOrbitCalcControllerDownloadCtlFile: async (generateOrbitalFileDTO: GenerateOrbitalFileDTO, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'generateOrbitalFileDTO' is not null or undefined
+            assertParamExists('alnesOrbitCalcControllerDownloadCtlFile', 'generateOrbitalFileDTO', generateOrbitalFileDTO)
+            const localVarPath = `/alnesOrbitCalc/downloadCtlFile`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(generateOrbitalFileDTO, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @param {GenerateOrbitalFileDTO} generateOrbitalFileDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        alnesOrbitCalcControllerDownloadOrbitTxt: async (generateOrbitalFileDTO: GenerateOrbitalFileDTO, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'generateOrbitalFileDTO' is not null or undefined
+            assertParamExists('alnesOrbitCalcControllerDownloadOrbitTxt', 'generateOrbitalFileDTO', generateOrbitalFileDTO)
+            const localVarPath = `/alnesOrbitCalc/downloadOrbitTxt`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(generateOrbitalFileDTO, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary 获取卫星地影数据
+         * @param {QueryEclipseDataDTO} queryEclipseDataDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        alnesOrbitCalcControllerGetEclipseData: async (queryEclipseDataDTO: QueryEclipseDataDTO, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'queryEclipseDataDTO' is not null or undefined
+            assertParamExists('alnesOrbitCalcControllerGetEclipseData', 'queryEclipseDataDTO', queryEclipseDataDTO)
+            const localVarPath = `/alnesOrbitCalc/getEclipseData`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(queryEclipseDataDTO, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -225,6 +339,76 @@ export const AlnesOrbitCalcControllerApiAxiosParamCreator = function (configurat
                 options: localVarRequestOptions,
             };
         },
+        /**
+         * 
+         * @param {GenerateOrbitalFileDTO} generateOrbitalFileDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        alnesOrbitCalcControllerOrbitListenExcel: async (generateOrbitalFileDTO: GenerateOrbitalFileDTO, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'generateOrbitalFileDTO' is not null or undefined
+            assertParamExists('alnesOrbitCalcControllerOrbitListenExcel', 'generateOrbitalFileDTO', generateOrbitalFileDTO)
+            const localVarPath = `/alnesOrbitCalc/downloadOrbitListenExcel`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(generateOrbitalFileDTO, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @param {UseOrbitalDataDTO} useOrbitalDataDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        alnesOrbitCalcControllerUseCtlData: async (useOrbitalDataDTO: UseOrbitalDataDTO, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'useOrbitalDataDTO' is not null or undefined
+            assertParamExists('alnesOrbitCalcControllerUseCtlData', 'useOrbitalDataDTO', useOrbitalDataDTO)
+            const localVarPath = `/alnesOrbitCalc/useCtlData`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(useOrbitalDataDTO, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
     }
 };
 
@@ -251,14 +435,51 @@ export const AlnesOrbitCalcControllerApiFp = function(configuration?: Configurat
          * 
          * @summary 根据GNSS文件计算的卫星轨道平根
          * @param {string} satelliteId 
-         * @param {AlnesOrbitCalcControllerCalcMeanOrbitRequest} [alnesOrbitCalcControllerCalcMeanOrbitRequest] 
+         * @param {AlnesOrbitCalcControllerCalcMeanOrbitByFileRequest} [alnesOrbitCalcControllerCalcMeanOrbitByFileRequest] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async alnesOrbitCalcControllerCalcMeanOrbit_1(satelliteId: string, alnesOrbitCalcControllerCalcMeanOrbitRequest?: AlnesOrbitCalcControllerCalcMeanOrbitRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseBAlnesMeanOrbit>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.alnesOrbitCalcControllerCalcMeanOrbit_1(satelliteId, alnesOrbitCalcControllerCalcMeanOrbitRequest, options);
+        async alnesOrbitCalcControllerCalcMeanOrbitByFile(satelliteId: string, alnesOrbitCalcControllerCalcMeanOrbitByFileRequest?: AlnesOrbitCalcControllerCalcMeanOrbitByFileRequest, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseBAlnesMeanOrbit>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.alnesOrbitCalcControllerCalcMeanOrbitByFile(satelliteId, alnesOrbitCalcControllerCalcMeanOrbitByFileRequest, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
-            const localVarOperationServerBasePath = operationServerMap['AlnesOrbitCalcControllerApi.alnesOrbitCalcControllerCalcMeanOrbit_1']?.[localVarOperationServerIndex]?.url;
+            const localVarOperationServerBasePath = operationServerMap['AlnesOrbitCalcControllerApi.alnesOrbitCalcControllerCalcMeanOrbitByFile']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @param {GenerateOrbitalFileDTO} generateOrbitalFileDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async alnesOrbitCalcControllerDownloadCtlFile(generateOrbitalFileDTO: GenerateOrbitalFileDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseObject>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.alnesOrbitCalcControllerDownloadCtlFile(generateOrbitalFileDTO, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AlnesOrbitCalcControllerApi.alnesOrbitCalcControllerDownloadCtlFile']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @param {GenerateOrbitalFileDTO} generateOrbitalFileDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async alnesOrbitCalcControllerDownloadOrbitTxt(generateOrbitalFileDTO: GenerateOrbitalFileDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseObject>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.alnesOrbitCalcControllerDownloadOrbitTxt(generateOrbitalFileDTO, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AlnesOrbitCalcControllerApi.alnesOrbitCalcControllerDownloadOrbitTxt']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary 获取卫星地影数据
+         * @param {QueryEclipseDataDTO} queryEclipseDataDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async alnesOrbitCalcControllerGetEclipseData(queryEclipseDataDTO: QueryEclipseDataDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseListEclipseCycle>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.alnesOrbitCalcControllerGetEclipseData(queryEclipseDataDTO, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AlnesOrbitCalcControllerApi.alnesOrbitCalcControllerGetEclipseData']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
@@ -298,6 +519,30 @@ export const AlnesOrbitCalcControllerApiFp = function(configuration?: Configurat
             const localVarOperationServerBasePath = operationServerMap['AlnesOrbitCalcControllerApi.alnesOrbitCalcControllerManualEndPlan']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
+        /**
+         * 
+         * @param {GenerateOrbitalFileDTO} generateOrbitalFileDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async alnesOrbitCalcControllerOrbitListenExcel(generateOrbitalFileDTO: GenerateOrbitalFileDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseObject>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.alnesOrbitCalcControllerOrbitListenExcel(generateOrbitalFileDTO, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AlnesOrbitCalcControllerApi.alnesOrbitCalcControllerOrbitListenExcel']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @param {UseOrbitalDataDTO} useOrbitalDataDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async alnesOrbitCalcControllerUseCtlData(useOrbitalDataDTO: UseOrbitalDataDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseObject>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.alnesOrbitCalcControllerUseCtlData(useOrbitalDataDTO, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AlnesOrbitCalcControllerApi.alnesOrbitCalcControllerUseCtlData']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
     }
 };
 
@@ -321,12 +566,40 @@ export const AlnesOrbitCalcControllerApiFactory = function (configuration?: Conf
          * 
          * @summary 根据GNSS文件计算的卫星轨道平根
          * @param {string} satelliteId 
-         * @param {AlnesOrbitCalcControllerCalcMeanOrbitRequest} [alnesOrbitCalcControllerCalcMeanOrbitRequest] 
+         * @param {AlnesOrbitCalcControllerCalcMeanOrbitByFileRequest} [alnesOrbitCalcControllerCalcMeanOrbitByFileRequest] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        alnesOrbitCalcControllerCalcMeanOrbit_1(satelliteId: string, alnesOrbitCalcControllerCalcMeanOrbitRequest?: AlnesOrbitCalcControllerCalcMeanOrbitRequest, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseBAlnesMeanOrbit> {
-            return localVarFp.alnesOrbitCalcControllerCalcMeanOrbit_1(satelliteId, alnesOrbitCalcControllerCalcMeanOrbitRequest, options).then((request) => request(axios, basePath));
+        alnesOrbitCalcControllerCalcMeanOrbitByFile(satelliteId: string, alnesOrbitCalcControllerCalcMeanOrbitByFileRequest?: AlnesOrbitCalcControllerCalcMeanOrbitByFileRequest, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseBAlnesMeanOrbit> {
+            return localVarFp.alnesOrbitCalcControllerCalcMeanOrbitByFile(satelliteId, alnesOrbitCalcControllerCalcMeanOrbitByFileRequest, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @param {GenerateOrbitalFileDTO} generateOrbitalFileDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        alnesOrbitCalcControllerDownloadCtlFile(generateOrbitalFileDTO: GenerateOrbitalFileDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject> {
+            return localVarFp.alnesOrbitCalcControllerDownloadCtlFile(generateOrbitalFileDTO, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @param {GenerateOrbitalFileDTO} generateOrbitalFileDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        alnesOrbitCalcControllerDownloadOrbitTxt(generateOrbitalFileDTO: GenerateOrbitalFileDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject> {
+            return localVarFp.alnesOrbitCalcControllerDownloadOrbitTxt(generateOrbitalFileDTO, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary 获取卫星地影数据
+         * @param {QueryEclipseDataDTO} queryEclipseDataDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        alnesOrbitCalcControllerGetEclipseData(queryEclipseDataDTO: QueryEclipseDataDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListEclipseCycle> {
+            return localVarFp.alnesOrbitCalcControllerGetEclipseData(queryEclipseDataDTO, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -356,6 +629,24 @@ export const AlnesOrbitCalcControllerApiFactory = function (configuration?: Conf
         alnesOrbitCalcControllerManualEndPlan(manualSatelliteDTO: ManualSatelliteDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject> {
             return localVarFp.alnesOrbitCalcControllerManualEndPlan(manualSatelliteDTO, options).then((request) => request(axios, basePath));
         },
+        /**
+         * 
+         * @param {GenerateOrbitalFileDTO} generateOrbitalFileDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        alnesOrbitCalcControllerOrbitListenExcel(generateOrbitalFileDTO: GenerateOrbitalFileDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject> {
+            return localVarFp.alnesOrbitCalcControllerOrbitListenExcel(generateOrbitalFileDTO, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @param {UseOrbitalDataDTO} useOrbitalDataDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        alnesOrbitCalcControllerUseCtlData(useOrbitalDataDTO: UseOrbitalDataDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject> {
+            return localVarFp.alnesOrbitCalcControllerUseCtlData(useOrbitalDataDTO, options).then((request) => request(axios, basePath));
+        },
     };
 };
 
@@ -376,11 +667,36 @@ export interface AlnesOrbitCalcControllerApiInterface {
      * 
      * @summary 根据GNSS文件计算的卫星轨道平根
      * @param {string} satelliteId 
-     * @param {AlnesOrbitCalcControllerCalcMeanOrbitRequest} [alnesOrbitCalcControllerCalcMeanOrbitRequest] 
+     * @param {AlnesOrbitCalcControllerCalcMeanOrbitByFileRequest} [alnesOrbitCalcControllerCalcMeanOrbitByFileRequest] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    alnesOrbitCalcControllerCalcMeanOrbit_1(satelliteId: string, alnesOrbitCalcControllerCalcMeanOrbitRequest?: AlnesOrbitCalcControllerCalcMeanOrbitRequest, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseBAlnesMeanOrbit>;
+    alnesOrbitCalcControllerCalcMeanOrbitByFile(satelliteId: string, alnesOrbitCalcControllerCalcMeanOrbitByFileRequest?: AlnesOrbitCalcControllerCalcMeanOrbitByFileRequest, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseBAlnesMeanOrbit>;
+
+    /**
+     * 
+     * @param {GenerateOrbitalFileDTO} generateOrbitalFileDTO 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    alnesOrbitCalcControllerDownloadCtlFile(generateOrbitalFileDTO: GenerateOrbitalFileDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
+
+    /**
+     * 
+     * @param {GenerateOrbitalFileDTO} generateOrbitalFileDTO 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    alnesOrbitCalcControllerDownloadOrbitTxt(generateOrbitalFileDTO: GenerateOrbitalFileDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
+
+    /**
+     * 
+     * @summary 获取卫星地影数据
+     * @param {QueryEclipseDataDTO} queryEclipseDataDTO 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    alnesOrbitCalcControllerGetEclipseData(queryEclipseDataDTO: QueryEclipseDataDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListEclipseCycle>;
 
     /**
      * 
@@ -407,6 +723,22 @@ export interface AlnesOrbitCalcControllerApiInterface {
      */
     alnesOrbitCalcControllerManualEndPlan(manualSatelliteDTO: ManualSatelliteDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
 
+    /**
+     * 
+     * @param {GenerateOrbitalFileDTO} generateOrbitalFileDTO 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    alnesOrbitCalcControllerOrbitListenExcel(generateOrbitalFileDTO: GenerateOrbitalFileDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
+
+    /**
+     * 
+     * @param {UseOrbitalDataDTO} useOrbitalDataDTO 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    alnesOrbitCalcControllerUseCtlData(useOrbitalDataDTO: UseOrbitalDataDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
+
 }
 
 /**
@@ -428,12 +760,43 @@ export class AlnesOrbitCalcControllerApi extends BaseAPI implements AlnesOrbitCa
      * 
      * @summary 根据GNSS文件计算的卫星轨道平根
      * @param {string} satelliteId 
-     * @param {AlnesOrbitCalcControllerCalcMeanOrbitRequest} [alnesOrbitCalcControllerCalcMeanOrbitRequest] 
+     * @param {AlnesOrbitCalcControllerCalcMeanOrbitByFileRequest} [alnesOrbitCalcControllerCalcMeanOrbitByFileRequest] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public alnesOrbitCalcControllerCalcMeanOrbit_1(satelliteId: string, alnesOrbitCalcControllerCalcMeanOrbitRequest?: AlnesOrbitCalcControllerCalcMeanOrbitRequest, options?: RawAxiosRequestConfig) {
-        return AlnesOrbitCalcControllerApiFp(this.configuration).alnesOrbitCalcControllerCalcMeanOrbit_1(satelliteId, alnesOrbitCalcControllerCalcMeanOrbitRequest, options).then((request) => request(this.axios, this.basePath));
+    public alnesOrbitCalcControllerCalcMeanOrbitByFile(satelliteId: string, alnesOrbitCalcControllerCalcMeanOrbitByFileRequest?: AlnesOrbitCalcControllerCalcMeanOrbitByFileRequest, options?: RawAxiosRequestConfig) {
+        return AlnesOrbitCalcControllerApiFp(this.configuration).alnesOrbitCalcControllerCalcMeanOrbitByFile(satelliteId, alnesOrbitCalcControllerCalcMeanOrbitByFileRequest, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @param {GenerateOrbitalFileDTO} generateOrbitalFileDTO 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public alnesOrbitCalcControllerDownloadCtlFile(generateOrbitalFileDTO: GenerateOrbitalFileDTO, options?: RawAxiosRequestConfig) {
+        return AlnesOrbitCalcControllerApiFp(this.configuration).alnesOrbitCalcControllerDownloadCtlFile(generateOrbitalFileDTO, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @param {GenerateOrbitalFileDTO} generateOrbitalFileDTO 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public alnesOrbitCalcControllerDownloadOrbitTxt(generateOrbitalFileDTO: GenerateOrbitalFileDTO, options?: RawAxiosRequestConfig) {
+        return AlnesOrbitCalcControllerApiFp(this.configuration).alnesOrbitCalcControllerDownloadOrbitTxt(generateOrbitalFileDTO, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary 获取卫星地影数据
+     * @param {QueryEclipseDataDTO} queryEclipseDataDTO 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public alnesOrbitCalcControllerGetEclipseData(queryEclipseDataDTO: QueryEclipseDataDTO, options?: RawAxiosRequestConfig) {
+        return AlnesOrbitCalcControllerApiFp(this.configuration).alnesOrbitCalcControllerGetEclipseData(queryEclipseDataDTO, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -465,6 +828,26 @@ export class AlnesOrbitCalcControllerApi extends BaseAPI implements AlnesOrbitCa
      */
     public alnesOrbitCalcControllerManualEndPlan(manualSatelliteDTO: ManualSatelliteDTO, options?: RawAxiosRequestConfig) {
         return AlnesOrbitCalcControllerApiFp(this.configuration).alnesOrbitCalcControllerManualEndPlan(manualSatelliteDTO, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @param {GenerateOrbitalFileDTO} generateOrbitalFileDTO 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public alnesOrbitCalcControllerOrbitListenExcel(generateOrbitalFileDTO: GenerateOrbitalFileDTO, options?: RawAxiosRequestConfig) {
+        return AlnesOrbitCalcControllerApiFp(this.configuration).alnesOrbitCalcControllerOrbitListenExcel(generateOrbitalFileDTO, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @param {UseOrbitalDataDTO} useOrbitalDataDTO 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public alnesOrbitCalcControllerUseCtlData(useOrbitalDataDTO: UseOrbitalDataDTO, options?: RawAxiosRequestConfig) {
+        return AlnesOrbitCalcControllerApiFp(this.configuration).alnesOrbitCalcControllerUseCtlData(useOrbitalDataDTO, options).then((request) => request(this.axios, this.basePath));
     }
 }
 

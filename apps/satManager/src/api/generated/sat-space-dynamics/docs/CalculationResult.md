@@ -7,7 +7,6 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **satelliteAt** | **string** |  | [optional] [default to undefined]
 **elements** | [**BAlnesMeanOrbit**](BAlnesMeanOrbit.md) |  | [optional] [default to undefined]
-**lambdaTOD** | **number** |  | [optional] [default to undefined]
 **lambdaTODref** | **number** |  | [optional] [default to undefined]
 **deltaA** | **number** |  | [optional] [default to undefined]
 **deltaRAAN** | **number** |  | [optional] [default to undefined]
@@ -21,7 +20,6 @@ import { CalculationResult } from './api';
 const instance: CalculationResult = {
     satelliteAt,
     elements,
-    lambdaTOD,
     lambdaTODref,
     deltaA,
     deltaRAAN,

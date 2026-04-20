@@ -20,7 +20,6 @@ import type { BAlnesMeanOrbit } from './balnes-mean-orbit';
 export interface CalculationResult {
     'satelliteAt'?: string;
     'elements'?: BAlnesMeanOrbit;
-    'lambdaTOD'?: number;
     'lambdaTODref'?: number;
     'deltaA'?: number;
     'deltaRAAN'?: number;
