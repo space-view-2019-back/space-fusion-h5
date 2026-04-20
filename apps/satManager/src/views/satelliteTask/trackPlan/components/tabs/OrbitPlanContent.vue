@@ -52,19 +52,19 @@
             {{
               formatOrbitalElements(planData?.calculationResult?.elements) +
               (planData?.calculationResult?.satelliteAt
-                ? `, 历元时间=${planData?.calculationResult?.satelliteAt}`
+                ? `, GNSS时间=${planData?.calculationResult?.satelliteAt}`
                 : '')
             }}
           </span>
         </div>
         <el-descriptions :column="4" border class="flex-1">
-          <el-descriptions-item label="半长轴差">
+          <el-descriptions-item label="半长轴差（m）">
             {{ planData?.calculationResult?.deltaA?.toFixed(6) }}
           </el-descriptions-item>
-          <el-descriptions-item label="纬度幅角差">
+          <el-descriptions-item label="纬度幅角差 (°)">
             {{ planData?.calculationResult?.deltaArgOfLat?.toFixed(6) }}
           </el-descriptions-item>
-          <el-descriptions-item label="升交点赤经差">
+          <el-descriptions-item label="升交点赤经差 (°)">
             {{ planData?.calculationResult?.deltaRAAN?.toFixed(6) }}
           </el-descriptions-item>
           <el-descriptions-item label="纬度幅角 (°)">
@@ -81,6 +81,11 @@
         <el-descriptions :column="4" border class="flex-1">
           <el-descriptions-item label="批次内点火次数">
             {{ formatNum(planData?.fureq13OrbitControlResult?.ignitionCount) }}
+          </el-descriptions-item>
+          <el-descriptions-item label="累计点火时长（s）">
+            {{
+              formatNum(planData?.fureq13OrbitControlResult?.ignitionSecTotal)
+            }}
           </el-descriptions-item>
           <el-descriptions-item label="批次内预计变轨量（m）">
             {{ formatNum(planData?.fureq13OrbitControlResult?.plannedDeltaA) }}
@@ -126,6 +131,11 @@
             <vxe-column
               field="ignitionEndTime"
               title="电推点火结束时刻"
+              min-width="180"
+            />
+            <vxe-column
+              field="ignitionSec"
+              title="电推点火时长（s）"
               min-width="180"
             />
           </vxe-table>
@@ -190,8 +200,8 @@ const formatOrbitalElements = (orbit: any): string => {
   const w = orbit.argumentOfPerigee?.toFixed(6) ?? '-'
   const m = orbit.meanAnomaly?.toFixed(6) ?? '-'
   let str = `a=${a}km, e=${e}, i=${i}°, Ω=${omega}°, ω=${w}°, M=${m}°`
-  if (satelliteAt) str += `, 历元时间=${satelliteAt}`
-  if (createAt) str += `, 创建时间=${createAt}`
+  if (satelliteAt) str += `, GNSS时间=${satelliteAt}`
+  if (createAt) str += `, GNSS时间=${createAt}`
   return str
 }
 </script>
@@ -230,7 +240,7 @@ const formatOrbitalElements = (orbit: any): string => {
         display: inline-block;
         flex-shrink: 0;
         font-size: var(--text-14) !important;
-        width: 170px;
+        min-width: 170px;
         text-align: right;
       }
 

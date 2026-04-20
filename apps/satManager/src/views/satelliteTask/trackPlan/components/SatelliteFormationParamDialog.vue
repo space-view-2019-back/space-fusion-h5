@@ -16,7 +16,7 @@
       </div>
 
       <!-- 表格容器 -->
-      <div class="table-wrapper">
+      <div class="table-wrapper" ref="tableContainer">
         <vxe-table
           ref="tableRef"
           :data="tableData"
@@ -26,7 +26,7 @@
           align="center"
           border="full"
           :edit-config="{ trigger: 'click', mode: 'cell' }"
-          max-height="500"
+          :height="height"
           :loading="tableLoading"
         >
           <!-- 斜线表头列 -->
@@ -109,6 +109,7 @@
       label-width="120px"
       label-position="right"
       size="default"
+      class="px-[32px]"
     >
       <el-form-item label="本星" prop="satelliteId">
         <SelectV2
@@ -130,7 +131,12 @@
           class="w-full"
         />
       </el-form-item>
-      <el-form-item label="ΔΩref值" prop="value">
+      <el-form-item
+        :label="
+          eventName === 'openAscendingNodeDialog' ? '升交点赤经' : '纬度幅角'
+        "
+        prop="value"
+      >
         <InputNumber
           v-model="addForm.value"
           :min="-360"
@@ -159,6 +165,8 @@
 </template>
 
 <script lang="ts" setup>
+import { useElementSize } from '@vueuse/core'
+
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 
 import type { FormInstance, FormRules } from 'element-plus'
@@ -223,7 +231,8 @@ interface DynamicColumn {
 }
 
 const dialogVisible = ref(false)
-
+const tableContainer = ref<HTMLElement>()
+const { height } = useElementSize(tableContainer)
 // 卫星选项列表
 const satelliteOptions = ref<SatelliteOption[]>([])
 const satelliteIdNameMap = ref<Record<string, string>>({})
@@ -552,6 +561,8 @@ onBeforeUnmount(() => {
     height: calc(70vh - 120px);
   }
   .formation-param-config {
+    display: flex;
+    flex-direction: column;
     padding: 20px;
     height: 100%;
 
@@ -563,7 +574,8 @@ onBeforeUnmount(() => {
     }
 
     .table-wrapper {
-      overflow: auto;
+      flex: 1;
+      min-height: 0;
     }
 
     // 斜线表头样式

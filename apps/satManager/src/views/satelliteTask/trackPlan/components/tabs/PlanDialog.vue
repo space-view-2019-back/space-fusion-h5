@@ -19,40 +19,59 @@
       </el-form-item>
 
       <!-- 基准卫星 -->
-      <el-form-item label="基准卫星" prop="basicSatelliteId">
-        <SelectV2
-          v-model="formData.basicSatelliteId"
-          :options="basicSatelliteOptions"
-          clearable
-          filterable
-          placeholder="请选择基准卫星"
-          class="max-w-[240px]"
-          :disabled="isUseGNSS && basicOrbitFileList.length > 0"
-        />
-        <el-upload
-          v-if="isUseGNSS"
-          :show-file-list="true"
-          v-model:file-list="basicOrbitFileList"
-          :auto-upload="false"
-          class="ml-4 w-[280px]"
-          action=""
-          size="small"
-          :multiple="false"
-          :limit="1"
-          :on-change="handleBasicFileChange"
-          :on-remove="handleBasicFileRemove"
-          :disabled="!formData.basicSatelliteId || basicFileUploading"
-          v-loading="basicFileUploading"
-        >
-          <Button
-            type="primary"
-            link
-            :disabled="!formData.basicSatelliteId || basicFileUploading"
-          >
-            {{ basicFileUploading ? '解析中...' : '上传excel' }}
-          </Button>
-        </el-upload>
-      </el-form-item>
+      <el-row :gutter="0">
+        <el-col :span="isUseGNSS ? 24 : 12">
+          <el-form-item label="基准卫星" prop="basicSatelliteId">
+            <SelectV2
+              v-model="formData.basicSatelliteId"
+              :options="basicSatelliteOptions"
+              clearable
+              filterable
+              placeholder="请选择基准卫星"
+              class="flex-1"
+              :disabled="isUseGNSS && basicOrbitFileList.length > 0"
+            />
+            <el-upload
+              v-if="isUseGNSS"
+              :show-file-list="true"
+              v-model:file-list="basicOrbitFileList"
+              :auto-upload="false"
+              class="ml-4 w-[280px]"
+              action=""
+              size="small"
+              :multiple="false"
+              :limit="1"
+              :on-change="handleBasicFileChange"
+              :on-remove="handleBasicFileRemove"
+              :disabled="!formData.basicSatelliteId || basicFileUploading"
+              v-loading="basicFileUploading"
+            >
+              <Button
+                type="primary"
+                link
+                :disabled="!formData.basicSatelliteId || basicFileUploading"
+              >
+                {{ basicFileUploading ? '解析中...' : '上传excel' }}
+              </Button>
+            </el-upload>
+          </el-form-item>
+        </el-col>
+        <el-col :span="12" v-if="!isUseGNSS">
+          <el-form-item label="时间范围" prop="basicDatetimerange">
+            <DatePicker
+              v-model="formData.basicDatetimerange"
+              type="datetimerange"
+              :default-time="defaultTimeRange"
+              placeholder="请选择时间范围"
+              value-format="YYYY-MM-DD HH:mm:ss"
+              format="YYYY-MM-DD HH:mm:ss"
+              :disabled-date="disabledDate"
+              class="w-full!"
+            />
+          </el-form-item>
+        </el-col>
+      </el-row>
+
       <div>
         <span class="ml-[180px] inline-block w-[148px] text-(--primary-color)!">
           轨道平根数（TOD）：
@@ -86,7 +105,7 @@
               clearable
               filterable
               placeholder="请选择本星"
-              class="max-w-[240px]"
+              class="flex-1"
               :disabled="isUseGNSS && localOrbitFileList.length > 0"
             />
             <el-upload
@@ -121,6 +140,7 @@
               type="datetimerange"
               placeholder="请选择时间范围"
               value-format="YYYY-MM-DD HH:mm:ss"
+              :default-time="defaultTimeRange"
               format="YYYY-MM-DD HH:mm:ss"
               :disabled-date="disabledDate"
               class="w-full!"
@@ -147,7 +167,7 @@
       </div>
 
       <!-- 相对轨位参数 -->
-      <el-divider content-position="left">相对轨位参数</el-divider>
+      <el-divider content-position="left">标称相对基准星轨位参数</el-divider>
       <el-row :gutter="20">
         <el-col :span="12">
           <el-form-item label="相对升交点赤经(°)" prop="deltaRAANRef">
@@ -174,16 +194,6 @@
       <!-- 规划配置 -->
       <el-divider content-position="left">规划配置</el-divider>
       <el-row :gutter="20">
-        <el-col :span="6">
-          <el-form-item label="容差阈值" prop="localControlConfig.tolTh">
-            <InputNumber
-              v-model="formData.localControlConfig.tolTh"
-              :precision="2"
-              placeholder="请输入"
-              style="width: 100%"
-            />
-          </el-form-item>
-        </el-col>
         <el-col :span="6">
           <el-form-item
             label="首控最小圈号"
@@ -212,11 +222,24 @@
         </el-col>
         <el-col :span="6">
           <el-form-item
-            label="应急报送周期(小时)"
+            label="应急报送星历延时（天）"
             prop="localControlConfig.emgRptCyc"
           >
             <InputNumber
               v-model="formData.localControlConfig.emgRptCyc"
+              :min="0"
+              placeholder="请输入"
+              style="width: 100%"
+            />
+          </el-form-item>
+        </el-col>
+        <el-col :span="6">
+          <el-form-item
+            label="应急材料报送周期（天）"
+            prop="localControlConfig.forecastDataDay"
+          >
+            <InputNumber
+              v-model="formData.localControlConfig.forecastDataDay"
               :min="0"
               placeholder="请输入"
               style="width: 100%"
@@ -496,10 +519,10 @@ const visible = computed({
 // ==================== 默认配置常量 ====================
 
 const DEFAULT_PLAN_CONFIG = {
-  tolTh: undefined,
   minRevFirstAuto: undefined,
   autoPlanDur: undefined,
   emgRptCyc: undefined,
+  forecastDataDay: undefined,
   tgtSmaBiasM: undefined,
   batRaiseCycD: undefined,
   batPlanRaiseM: undefined,
@@ -509,6 +532,11 @@ const DEFAULT_PLAN_CONFIG = {
   relRaanTolDeg: undefined,
   depStage: '0',
 } as const
+
+const defaultTimeRange = [
+  new Date(2000, 0, 1, 0, 0, 0),
+  new Date(2000, 0, 1, 23, 59, 59),
+]
 
 const DEFAULT_ORBIT_CONFIG = {
   thrust: undefined,
@@ -563,10 +591,10 @@ const localSatelliteOptions = computed(() => {
 
 // 表单数据（内部统一用 number 类型绑定 InputNumber）
 interface FormPlanConfig {
-  tolTh: number | undefined
   minRevFirstAuto: number | undefined
   autoPlanDur: number | undefined
   emgRptCyc: number | undefined
+  forecastDataDay: number | undefined
   tgtSmaBiasM: number | undefined
   batRaiseCycD: number | undefined
   batPlanRaiseM: number | undefined
@@ -596,6 +624,7 @@ const formData = reactive<{
   startTime: string | undefined
   endTime: string | undefined
   datetimerange: string[]
+  basicDatetimerange: string[]
   orbitCtlId: string | undefined
   localControlConfig: FormPlanConfig
   orbitControlConfig: FormOrbitConfig
@@ -607,6 +636,7 @@ const formData = reactive<{
   startTime: undefined,
   endTime: undefined,
   datetimerange: [],
+  basicDatetimerange: [],
   orbitCtlId: undefined,
   localControlConfig: { ...DEFAULT_PLAN_CONFIG },
   orbitControlConfig: { ...DEFAULT_ORBIT_CONFIG },
@@ -643,8 +673,8 @@ const formatOrbitalElements = (orbit: BAlnesMeanOrbit | undefined): string => {
   const w = orbit.argumentOfPerigee?.toFixed(4) ?? '-'
   const m = orbit.meanAnomaly?.toFixed(4) ?? '-'
   let str = `a=${a}km, e=${e}, i=${i}°, Ω=${omega}°, ω=${w}°, M=${m}°`
-  if (satelliteAt) str += `, 历元时间=${satelliteAt}`
-  if (createAt) str += `, 创建时间=${createAt}`
+  if (satelliteAt) str += `, GNSS时间=${satelliteAt}`
+  if (createAt) str += `, GNSS时间=${createAt}`
   return str
 }
 
@@ -721,12 +751,12 @@ const fetchBasicParams = async () => {
     if (res.data?.status && res.data.info?.length > 0) {
       const jsonData = res.data.info[0].jsonData || {}
       formData.localControlConfig = {
-        tolTh: jsonData.tolTh ?? undefined,
         minRevFirstAuto: jsonData.minRevFirstAuto ?? undefined,
         autoPlanDur: jsonData.autoPlanDur
           ? Number(jsonData.autoPlanDur)
           : undefined,
         emgRptCyc: jsonData.emgRptCyc ?? undefined,
+        forecastDataDay: jsonData.forecastDataDay ?? undefined,
         tgtSmaBiasM: jsonData.tgtSmaBiasM ?? undefined,
         batRaiseCycD: jsonData.batRaiseCycD ?? undefined,
         batPlanRaiseM: jsonData.batPlanRaiseM ?? undefined,
@@ -913,12 +943,12 @@ const handleSubmit = async () => {
   try {
     // 将表单中的 number 类型字段转为后端期望的 string
     const planConfig = {
-      tolTh: formData.localControlConfig.tolTh,
       minRevFirstAuto: formData.localControlConfig.minRevFirstAuto,
       autoPlanDur: formData.localControlConfig.autoPlanDur
         ? String(formData.localControlConfig.autoPlanDur)
         : undefined,
       emgRptCyc: formData.localControlConfig.emgRptCyc,
+      forecastDataDay: formData.localControlConfig.forecastDataDay,
       tgtSmaBiasM: formData.localControlConfig.tgtSmaBiasM,
       batRaiseCycD: formData.localControlConfig.batRaiseCycD,
       batPlanRaiseM: formData.localControlConfig.batPlanRaiseM,
@@ -927,7 +957,7 @@ const handleSubmit = async () => {
       raiseTgtPhFineLoDeg: formData.localControlConfig.raiseTgtPhFineLoDeg,
       relRaanTolDeg: formData.localControlConfig.relRaanTolDeg,
       depStage: formData.localControlConfig.depStage,
-    } as OrbitControlPlanConfig
+    } as unknown as OrbitControlPlanConfig
     const orbitConfig = {
       thrust: formData.orbitControlConfig.thrust,
       specificImpulse: formData.orbitControlConfig.specificImpulse,
@@ -992,6 +1022,7 @@ let basicWatchTimer: ReturnType<typeof setTimeout> | null = null
 watch(
   () => [
     ...basicOrbitFileList.value.map((f) => f.uid),
+    formData.basicDatetimerange,
     formData.basicSatelliteId,
     isUseGNSS.value,
   ],
@@ -1000,8 +1031,24 @@ watch(
     basicWatchTimer = setTimeout(async () => {
       if (isUseGNSS.value && basicOrbitFileList.value.length > 0) return
       if (!formData.basicSatelliteId) return
-      basicSatellite.value = await getLastMeanOrbit(formData.basicSatelliteId)
-      ElMessage.success('基准星轨道平根数已更新')
+      if (
+        formData.basicDatetimerange &&
+        formData.basicDatetimerange.length > 0
+      ) {
+        const orbit = await fetchOrbitByTime(
+          formData.basicSatelliteId,
+          formData.basicDatetimerange
+        )
+        if (orbit) {
+          basicSatellite.value = orbit
+          ElMessage.success('基准星轨道平根数已更新')
+        }
+      } else {
+        basicSatellite.value = await getLastMeanOrbit(formData.basicSatelliteId)
+        if (localSatellite.value) {
+          ElMessage.success('基准星轨道平根数已更新')
+        }
+      }
     }, 150)
   },
   { deep: true }
@@ -1020,6 +1067,7 @@ watch(
     if (localWatchTimer) clearTimeout(localWatchTimer)
     localWatchTimer = setTimeout(async () => {
       if (isUseGNSS.value && localOrbitFileList.value.length > 0) return
+      if (!formData.localSatelliteId) return
       if (formData.datetimerange && formData.datetimerange.length > 0) {
         const orbit = await fetchOrbitByTime(
           formData.localSatelliteId,
@@ -1029,7 +1077,7 @@ watch(
           localSatellite.value = orbit
           ElMessage.success('本星轨道平根数已更新')
         }
-      } else if (formData.localSatelliteId) {
+      } else {
         localSatellite.value = await getLastMeanOrbit(formData.localSatelliteId)
         if (localSatellite.value) {
           ElMessage.success('本星轨道平根数已更新')

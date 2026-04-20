@@ -18,6 +18,7 @@
           v-model="searchForm.timeRange"
           size="small"
           type="datetimerange"
+          :default-time="defaultTimeRange"
           :shortcuts="frontAndBackShortcuts"
           range-separator="至"
           start-placeholder="开始日期"
@@ -39,7 +40,12 @@
           <SelectOption label="规划失败" :value="2" />
         </Select>
       </FormLabel>
-      <Button type="primary" size="small" @click="handleManualPlan">
+      <Button
+        type="primary"
+        size="small"
+        @click="handleManualPlan"
+        v-auth="['下载', route]"
+      >
         手动规划
       </Button>
     </div>
@@ -67,7 +73,7 @@
         </vxe-column>
         <vxe-column field="status" title="规划状态" width="100">
           <template #default="{ row }">
-            <Tag :type="getStatusTagType(row.status)">
+            <Tag :type="getStatusTagType(row.status)" effect="plain">
               {{ getStatusLabel(row.status) }}
             </Tag>
           </template>
@@ -92,10 +98,68 @@
         <vxe-column field="createBy" title="创建者" min-width="100" />
         <vxe-column field="createAt" title="创建时间" min-width="160" />
         <vxe-column field="description" title="描述" min-width="220" />
-        <vxe-column title="操作" width="100" fixed="right">
+        <vxe-column field="calcSec" title="规划耗时（s）" min-width="100" />
+        <vxe-column title="使用策略" width="140">
+          <template #default="{ row }">
+            <Switch
+              v-auth="['使用策略', route]"
+              szie="default"
+              v-model="row.useData"
+              active-text="是"
+              inactive-text="否"
+              @change="() => changeUseData(row)"
+              :disabled="row.status != '1'"
+            />
+          </template>
+        </vxe-column>
+        <vxe-column title="操作" width="320" fixed="right">
           <template #default="{ row }">
             <Button type="primary" link size="small" @click="handleDetail(row)">
               详情
+            </Button>
+            <Button
+              v-if="row.status === 1"
+              type="primary"
+              link
+              size="small"
+              :loading="row.downloadOrbitListenExcelLoading"
+              @click="downloadOrbitListenExcel(row)"
+              v-auth="['下载', route]"
+            >
+              下载轨控报送文件
+            </Button>
+            <Button
+              v-if="row.status === 1"
+              type="primary"
+              link
+              size="small"
+              :loading="row.downloadOrbitTxtLoading"
+              @click="downloadOrbitTxt(row)"
+              v-auth="['下载', route]"
+            >
+              下载星历txt文件
+            </Button>
+            <Button
+              v-if="row.status === 1"
+              type="primary"
+              link
+              size="small"
+              :loading="row.downloadCtlFileLoading"
+              @click="downloadCtlFile(row)"
+              v-auth="['下载', route]"
+            >
+              下载轨控计划文件
+            </Button>
+            <Button
+              v-if="row.status === 1"
+              type="primary"
+              link
+              size="small"
+              :loading="row.downloadOrbitListenExcelForecastDataLoading"
+              @click="downloadOrbitListenExcel(row, true)"
+              v-auth="['下载', route]"
+            >
+              下载轨控报送文件(含预报周期)
             </Button>
           </template>
         </vxe-column>
@@ -130,6 +194,10 @@ import { useElementSize } from '@vueuse/core'
 
 import { onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 
+import { useRoute } from 'vue-router'
+
+import { ElMessage } from 'element-plus'
+
 import {
   Button,
   DatePicker,
@@ -138,6 +206,7 @@ import {
   Select,
   SelectOption,
   SelectV2,
+  Switch,
   Tag,
 } from '@monorepo/ui'
 
@@ -145,6 +214,7 @@ import type {
   BAlnesOrbitCtl,
   QueryOrbitalCtlDTO,
 } from '@/api/generated/sat-space-dynamics'
+import { exportFile } from '@/utils/exportFile'
 import {
   AlnesOrbitCalcApi,
   satelliteFormationParamApi,
@@ -153,11 +223,21 @@ import {
 import OrbitDetailDialog from './OrbitDetailDialog.vue'
 import PlanDialog from './PlanDialog.vue'
 
+interface Props {
+  active?: boolean
+}
+
+const props = withDefaults(defineProps<Props>(), {
+  active: false,
+})
+
 // 卫星选项类型
 interface SatelliteOption {
   label: string
   value: string
 }
+
+const route = useRoute()
 
 const tableContainer = ref<HTMLElement>()
 const { height } = useElementSize(tableContainer)
@@ -178,7 +258,7 @@ const tableData = ref<BAlnesOrbitCtl[]>([])
 const searchForm = reactive({
   satelliteId: '' as string | undefined,
   timeRange: [] as string[],
-  status: undefined as number | undefined,
+  status: 1,
 })
 
 // 卫星选项列表
@@ -186,6 +266,11 @@ const satelliteOptions = ref<SatelliteOption[]>([])
 
 // 手动规划对话框
 const planDialogVisible = ref(false)
+
+const defaultTimeRange = [
+  new Date(2000, 0, 1, 0, 0, 0),
+  new Date(2000, 0, 1, 23, 59, 59),
+]
 
 // 定时刷新定时器
 let refreshTimer: ReturnType<typeof setInterval> | null = null
@@ -292,6 +377,97 @@ const handleDetail = (row: BAlnesOrbitCtl) => {
   detailDialogVisible.value = true
 }
 
+const changeUseData = async (row: BAlnesOrbitCtl) => {
+  if (row.status != 1) {
+    return
+  }
+  try {
+    const { data } = await AlnesOrbitCalcApi.alnesOrbitCalcControllerUseCtlData(
+      {
+        dataId: row.id!,
+        // @ts-ignore
+        useData: row.useData,
+      }
+    )
+    if (data.status) {
+      ElMessage.success('更新成功')
+    } else {
+      // @ts-ignore
+      row.useData = !row.useData
+    }
+  } catch {
+    // @ts-ignore
+    row.useData = !row.useData
+  }
+}
+
+const downloadOrbitListenExcel = async (
+  row: BAlnesOrbitCtl & {
+    downloadOrbitListenExcelLoading: boolean
+    downloadOrbitListenExcelForecastDataLoading: boolean
+  },
+  forecastData?: boolean
+) => {
+  if (forecastData) {
+    row.downloadOrbitListenExcelForecastDataLoading = true
+  } else {
+    row.downloadOrbitListenExcelLoading = true
+  }
+  try {
+    const res =
+      await AlnesOrbitCalcApi.alnesOrbitCalcControllerOrbitListenExcel(
+        {
+          dataId: row.id as string,
+          forecastData,
+        },
+        { responseType: 'blob' }
+      )
+    exportFile(res, '轨控报送文件', 'excel')
+  } finally {
+    if (forecastData) {
+      row.downloadOrbitListenExcelForecastDataLoading = false
+    } else {
+      row.downloadOrbitListenExcelLoading = false
+    }
+  }
+}
+
+const downloadOrbitTxt = async (
+  row: BAlnesOrbitCtl & {
+    downloadOrbitTxtLoading: boolean
+  }
+) => {
+  row.downloadOrbitTxtLoading = true
+  try {
+    const res =
+      await AlnesOrbitCalcApi.alnesOrbitCalcControllerDownloadOrbitTxt({
+        dataId: row.id as string,
+      })
+    exportFile(res, '星历文件', 'txt')
+  } finally {
+    row.downloadOrbitTxtLoading = false
+  }
+}
+
+const downloadCtlFile = async (
+  row: BAlnesOrbitCtl & {
+    downloadCtlFileLoading: boolean
+  }
+) => {
+  row.downloadCtlFileLoading = true
+  try {
+    const res = await AlnesOrbitCalcApi.alnesOrbitCalcControllerDownloadCtlFile(
+      {
+        dataId: row.id as string,
+      },
+      { responseType: 'blob' }
+    )
+    exportFile(res, '轨控计划文件', 'zip')
+  } finally {
+    row.downloadCtlFileLoading = false
+  }
+}
+
 // 启动定时刷新
 const startAutoRefresh = () => {
   if (refreshTimer) return
@@ -325,8 +501,19 @@ watch(
 onMounted(() => {
   fetchSatelliteList()
   fetchTableData()
-  startAutoRefresh()
 })
+
+watch(
+  () => props.active,
+  (active) => {
+    if (active) {
+      startAutoRefresh()
+      return
+    }
+    stopAutoRefresh()
+  },
+  { immediate: true }
+)
 
 onBeforeUnmount(() => {
   stopAutoRefresh()

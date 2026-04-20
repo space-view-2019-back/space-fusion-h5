@@ -8,44 +8,47 @@
     class="orbit-detail-dialog"
   >
     <div v-if="detailData" class="orbit-detail-content">
-      <!-- 基本信息 -->
-      <el-descriptions title="基本信息" :column="4" border class="mb-8">
-        <el-descriptions-item label="卫星名称">
-          {{ detailData.satelliteName }}
-        </el-descriptions-item>
-        <el-descriptions-item label="规划类型">
-          <Tag :type="detailData.type === 0 ? 'primary' : 'success'">
-            {{ getTypeLabel(detailData.type) }}
-          </Tag>
-        </el-descriptions-item>
-        <el-descriptions-item label="规划状态">
-          <Tag :type="getStatusTagType(detailData.status)">
-            {{ getStatusLabel(detailData.status) }}
-          </Tag>
-        </el-descriptions-item>
-        <el-descriptions-item label="开始时间">
-          {{ detailData.startTime }}
-        </el-descriptions-item>
-        <el-descriptions-item label="结束时间">
-          {{ detailData.endTime }}
-        </el-descriptions-item>
-        <el-descriptions-item label="创建者">
-          {{ detailData.createBy }}
-        </el-descriptions-item>
-        <el-descriptions-item label="创建时间">
-          {{ detailData.createAt }}
-        </el-descriptions-item>
-        <el-descriptions-item label="描述" :span="4">
-          <span :class="{ 'text-(--error-color)': detailData.status === 2 }">
-            {{ detailData.description }}
-          </span>
-        </el-descriptions-item>
-      </el-descriptions>
+      <div class="section-row">
+        <div class="section-title">基本信息</div>
+        <!-- 基本信息 -->
+        <el-descriptions :column="4" border class="mb-8 flex-1">
+          <el-descriptions-item label="卫星名称">
+            {{ detailData.satelliteName }}
+          </el-descriptions-item>
+          <el-descriptions-item label="规划类型">
+            <Tag :type="detailData.type === 0 ? 'primary' : 'success'">
+              {{ getTypeLabel(detailData.type) }}
+            </Tag>
+          </el-descriptions-item>
+          <el-descriptions-item label="规划状态">
+            <Tag :type="getStatusTagType(detailData.status)">
+              {{ getStatusLabel(detailData.status) }}
+            </Tag>
+          </el-descriptions-item>
+          <el-descriptions-item label="开始时间">
+            {{ detailData.startTime }}
+          </el-descriptions-item>
+          <el-descriptions-item label="结束时间">
+            {{ detailData.endTime }}
+          </el-descriptions-item>
+          <el-descriptions-item label="创建者">
+            {{ detailData.createBy }}
+          </el-descriptions-item>
+          <el-descriptions-item label="创建时间">
+            {{ detailData.createAt }}
+          </el-descriptions-item>
+          <el-descriptions-item label="描述" :span="4">
+            <span :class="{ 'text-(--error-color)': detailData.status === 2 }">
+              {{ detailData.description }}
+            </span>
+          </el-descriptions-item>
+        </el-descriptions>
+      </div>
 
       <!-- 相对轨位参数 -->
       <div class="section-row">
         <div class="section-title">相对轨位参数</div>
-        <el-descriptions :column="4" border class="flex-1">
+        <el-descriptions :column="2" border class="flex-1">
           <el-descriptions-item label="相对升交点赤经 (°)">
             {{ formatNum(conditionDetail?.ctlDeployDTO?.deltaRAANRef) }}
           </el-descriptions-item>
@@ -53,6 +56,7 @@
             {{ formatNum(conditionDetail?.ctlDeployDTO?.deltaArgOfLatRef) }}
           </el-descriptions-item>
         </el-descriptions>
+        <div class="-ml-[16px] flex-1"></div>
       </div>
 
       <!-- 规划配置 -->
@@ -107,6 +111,56 @@
 
     <template #footer>
       <span class="dialog-footer">
+        <Button
+          v-if="detailData?.status === 1 && activeTab === 'firstPlan'"
+          v-auth="['下载', route]"
+          type="primary"
+          size="small"
+          :loading="detailData?.downloadOrbitListenExcelLoading"
+          @click="downloadOrbitListenExcel(detailData)"
+        >
+          下载轨控报送文件
+        </Button>
+        <Button
+          v-if="detailData?.status === 1"
+          v-auth="['下载', route]"
+          type="primary"
+          size="small"
+          :loading="detailData?.downloadOrbitTxtLoading"
+          @click="downloadOrbitTxt(detailData)"
+        >
+          下载星历txt文件
+        </Button>
+        <Button
+          v-if="detailData?.status === 1 && activeTab === 'firstPlan'"
+          v-auth="['下载', route]"
+          type="primary"
+          size="small"
+          :loading="detailData?.downloadCtlFileLoading"
+          @click="downloadCtlFile(detailData)"
+        >
+          下载轨控计划文件
+        </Button>
+        <Button
+          v-if="detailData?.status === 1 && activeTab === 'forecastPlan'"
+          v-auth="['下载', route]"
+          type="primary"
+          size="small"
+          :loading="detailData?.downloadCtlFileForecastDataLoading"
+          @click="downloadCtlFile(detailData, true)"
+        >
+          下载轨控计划文件(预报周期)
+        </Button>
+        <Button
+          v-if="detailData?.status === 1 && activeTab === 'forecastPlan'"
+          v-auth="['下载', route]"
+          type="primary"
+          size="small"
+          :loading="detailData?.downloadOrbitListenExcelForecastDataLoading"
+          @click="downloadOrbitListenExcel(detailData, true)"
+        >
+          下载轨控报送文件(含预报周期)
+        </Button>
         <Button @click="visible = false">关 闭</Button>
       </span>
     </template>
@@ -116,20 +170,33 @@
 <script lang="ts" setup>
 import { computed, ref } from 'vue'
 
+import { useRoute } from 'vue-router'
+
 import { Button, Dialog, Tag } from '@monorepo/ui'
 
 import type { BAlnesOrbitCtl } from '@/api/generated/sat-space-dynamics'
+import { exportFile } from '@/utils/exportFile'
+import { AlnesOrbitCalcApi } from '@/utils/generatedRequest'
 
 import OrbitPlanContent from './OrbitPlanContent.vue'
 
 interface Props {
   modelValue: boolean
-  detailData: BAlnesOrbitCtl | null
+  detailData:
+    | (BAlnesOrbitCtl & {
+        downloadOrbitListenExcelLoading?: boolean
+        downloadOrbitListenExcelForecastDataLoading?: boolean
+        downloadOrbitTxtLoading?: boolean
+        downloadCtlFileLoading?: boolean
+        downloadCtlFileForecastDataLoading?: boolean
+      })
+    | null
 }
 
 interface Emits {
   (e: 'update:modelValue', value: boolean): void
 }
+const route = useRoute()
 
 const props = defineProps<Props>()
 const emit = defineEmits<Emits>()
@@ -204,13 +271,13 @@ const planConfigItems = computed(() => {
   }
 
   return [
-    { label: '容差阈值', value: formatNum(cfg.tolTh) },
     { label: '首控最小圈号', value: cfg.minRevFirstAuto ?? '-' },
     {
       label: '自主轨控规划时长 (天)',
       value: cfg.autoPlanDur ?? '-',
     },
-    { label: '应急报送周期 (小时)', value: cfg.emgRptCyc ?? '-' },
+    { label: '应急报送星历延时（天）', value: cfg.emgRptCyc ?? '-' },
+    { label: '应急材料报送周期（天）', value: cfg.forecastDataDay ?? '-' },
     {
       label: '升轨目标半长轴偏置量 (m)',
       value: formatNum(cfg.tgtSmaBiasM),
@@ -255,6 +322,84 @@ const orbitControlConfig = computed(() => {
 const handleClose = () => {
   activeTab.value = 'firstPlan'
 }
+
+const downloadOrbitListenExcel = async (
+  row: BAlnesOrbitCtl & {
+    downloadOrbitListenExcelLoading?: boolean
+    downloadOrbitListenExcelForecastDataLoading?: boolean
+  },
+  forecastData?: boolean
+) => {
+  if (forecastData) {
+    row.downloadOrbitListenExcelForecastDataLoading = true
+  } else {
+    row.downloadOrbitListenExcelLoading = true
+  }
+  try {
+    const res =
+      await AlnesOrbitCalcApi.alnesOrbitCalcControllerOrbitListenExcel(
+        {
+          dataId: row.id as string,
+          forecastData,
+        },
+        { responseType: 'blob' }
+      )
+    exportFile(res, '轨控报送文件', 'excel')
+  } finally {
+    if (forecastData) {
+      row.downloadOrbitListenExcelForecastDataLoading = false
+    } else {
+      row.downloadOrbitListenExcelLoading = false
+    }
+  }
+}
+
+const downloadOrbitTxt = async (
+  row: BAlnesOrbitCtl & {
+    downloadOrbitTxtLoading?: boolean
+  }
+) => {
+  row.downloadOrbitTxtLoading = true
+  try {
+    const res =
+      await AlnesOrbitCalcApi.alnesOrbitCalcControllerDownloadOrbitTxt({
+        dataId: row.id as string,
+      })
+    exportFile(res, '星历文件', 'txt')
+  } finally {
+    row.downloadOrbitTxtLoading = false
+  }
+}
+
+const downloadCtlFile = async (
+  row: BAlnesOrbitCtl & {
+    downloadCtlFileLoading?: boolean
+    downloadCtlFileForecastDataLoading?: boolean
+  },
+  forecastData?: boolean
+) => {
+  if (forecastData) {
+    row.downloadCtlFileForecastDataLoading = true
+  } else {
+    row.downloadCtlFileLoading = true
+  }
+  try {
+    const res = await AlnesOrbitCalcApi.alnesOrbitCalcControllerDownloadCtlFile(
+      {
+        dataId: row.id as string,
+        forecastData,
+      },
+      { responseType: 'blob' }
+    )
+    exportFile(res, '轨控计划文件', 'zip')
+  } finally {
+    if (forecastData) {
+      row.downloadCtlFileForecastDataLoading = false
+    } else {
+      row.downloadCtlFileLoading = false
+    }
+  }
+}
 </script>
 
 <style lang="scss" scoped>
@@ -271,15 +416,19 @@ const handleClose = () => {
     }
   }
 
+  .el-descriptions__label {
+    width: 200px;
+  }
+  .el-descriptions__content {
+    // width: calc((100% - 120px - 12px) / 4 - 200px);
+    width: 200px;
+  }
+
   .orbit-detail-content {
     :deep(.el-descriptions__title) {
       font-size: 16px;
       font-weight: 600;
       margin-bottom: 12px;
-    }
-
-    .el-descriptions__label {
-      width: 200px;
     }
 
     .el-divider__text {
