@@ -44,7 +44,7 @@
         type="primary"
         size="small"
         @click="handleManualPlan"
-        v-auth="['下载', route]"
+        v-auth="['手动规划', route]"
       >
         手动规划
       </Button>

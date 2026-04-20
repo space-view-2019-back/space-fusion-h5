@@ -36,6 +36,7 @@
           <vxe-column title="轨控部署" width="100" fixed="right">
             <template #default="{ row }">
               <el-switch
+                v-auth="['轨控部署', route]"
                 v-model="row.isSatelliteSelected"
                 @change="handleSwitchChange(row, false)"
               />
@@ -44,6 +45,7 @@
           <vxe-column title="基准星计算" width="100" fixed="right">
             <template #default="{ row }">
               <el-switch
+                v-auth="['基准星计算', route]"
                 v-model="row.isRefSatelliteSelected"
                 @change="handleSwitchChange(row, true)"
               />
@@ -67,11 +69,12 @@ import { useElementSize } from '@vueuse/core'
 
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
+import { useRoute } from 'vue-router'
+
 import { ElMessage } from 'element-plus'
 
 import { Button, Dialog, Input } from '@monorepo/ui'
 
-import { ShowSatelliteVo } from '@/api/generated/sat-basic'
 import type { SaveSatelliteFormationParamDTO } from '@/api/generated/sat-space-dynamics'
 import { SaveSatelliteFormationParamDTOTypeEnum } from '@/api/generated/sat-space-dynamics'
 import eventbus from '@/utils/eventbus'
@@ -95,6 +98,7 @@ const tableContainer = ref<HTMLElement | null>(null)
 
 // 使用 vueuse 计算容器高度
 const { height: containerHeight } = useElementSize(tableContainer)
+const route = useRoute()
 
 // 已选中的卫星列表（从接口获取）
 // const selectedSatellites = ref<TableRowData[]>([])

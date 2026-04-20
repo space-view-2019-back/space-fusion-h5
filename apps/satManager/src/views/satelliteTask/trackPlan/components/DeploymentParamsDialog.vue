@@ -109,12 +109,19 @@
           </vxe-column>
           <vxe-column title="操作" width="150" fixed="right">
             <template #default="{ row }">
-              <Button type="primary" link size="small" @click="handleEdit(row)">
+              <Button
+                type="primary"
+                v-auth="['新增或修改卫星相对参数', route]"
+                link
+                size="small"
+                @click="handleEdit(row)"
+              >
                 编辑
               </Button>
               <Button
                 type="danger"
                 link
+                v-auth="['删除卫星相对参数', route]"
                 size="small"
                 @click="handleDelete(row)"
               >

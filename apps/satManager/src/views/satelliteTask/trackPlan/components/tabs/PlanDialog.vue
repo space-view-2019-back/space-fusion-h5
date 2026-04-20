@@ -994,8 +994,6 @@ const handleSubmit = async () => {
     } else {
       ElMessage.error(res.data?.msg || '手动规划提交失败')
     }
-  } catch {
-    ElMessage.error('手动规划提交失败')
   } finally {
     submitLoading.value = false
   }

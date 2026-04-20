@@ -12,7 +12,13 @@
     <div class="formation-param-config">
       <!-- 标题栏 -->
       <div class="title-bar">
-        <Button type="primary" @click="handleAddData">新增数据</Button>
+        <Button
+          type="primary"
+          @click="handleAddData"
+          v-auth="['新增或修改卫星相对参数', route]"
+        >
+          新增数据
+        </Button>
       </div>
 
       <!-- 表格容器 -->
@@ -63,6 +69,7 @@
                   size="small"
                   link
                   type="danger"
+                  v-auth="['删除卫星相对参数', route]"
                 >
                   删除
                 </Button>
@@ -71,6 +78,7 @@
             </template>
             <template #edit="{ row }">
               <InputNumber
+                v-if="hasAuth('新增或修改卫星相对参数', route)"
                 v-model="row[col.field]"
                 :min="-360"
                 :max="360"
@@ -80,6 +88,7 @@
                 placeholder="请输入值"
                 @change="handleCellEdit(row, col)"
               />
+              <span v-else>{{ row[col.field] }}</span>
             </template>
           </vxe-column>
         </vxe-table>
@@ -165,9 +174,12 @@
 </template>
 
 <script lang="ts" setup>
+import { hasAuth } from '@common/directive/vAuth'
 import { useElementSize } from '@vueuse/core'
 
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
+
+import { useRoute } from 'vue-router'
 
 import type { FormInstance, FormRules } from 'element-plus'
 import { ElMessage, ElMessageBox } from 'element-plus'
@@ -178,6 +190,8 @@ import type { SaveSatelliteFormationParamDTO } from '@/api/generated/sat-space-d
 import { SaveSatelliteFormationParamDTOTypeEnum } from '@/api/generated/sat-space-dynamics'
 import eventbus from '@/utils/eventbus'
 import { satelliteFormationParamApi } from '@/utils/generatedRequest'
+
+const route = useRoute()
 
 // Props 定义
 interface Props {
