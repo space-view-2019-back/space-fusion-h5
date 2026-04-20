@@ -301,6 +301,7 @@ export function useProcessFlow(form: any, currentNodeId: any) {
   const setApprovalUser = (data: any) => {
     if (!data) return
 
+    let cunt = 0
     const deepData = (oldData: any) => {
       if (!oldData) return
       if (oldData.type == 'approver') {
@@ -319,6 +320,9 @@ export function useProcessFlow(form: any, currentNodeId: any) {
 
           oldData.value = lowCodeStore.embedFormDetail?.reviewUserIdList
         }
+
+        cunt += 1
+        oldData.name = cunt == 1 ? '复核人员' : '批准人员'
       }
 
       if (oldData.childNode) {

@@ -2,7 +2,7 @@
   <div class="approval-list h-full pt-[8px]" ref="TableContainerRef">
     <!-- 搜索栏 -->
     <div class="mt-[14px] flex items-center justify-between">
-      <div class="flex h-[28px] w-[700px]">
+      <div class="flex h-[28px]">
         <div class="mr-[20px] w-[240px]">
           <FormLabel label="审批状态">
             <SelectV2
@@ -29,14 +29,18 @@
           />
         </FormLabel>
       </div>
+      <Button @click="handleReset" class="p-[10px]!">
+        <svg-icon icon-class="refresh" size="12" color="var(--icon-primary)" />
+      </Button>
     </div>
 
     <div class="table-container">
       <vxe-table
         :data="tableData"
+        :loading="loading"
         show-overflow
         ref="TableRef"
-        :height="height - 100"
+        :height="_height"
         align="center"
         border="none"
         :row-config="{ isHover: true }"
@@ -107,10 +111,18 @@
         </vxe-column>
 
         <vxe-column
+          v-if="!props.isGlobalView"
           title="申请原因"
           width="300"
           field="applyReason"
         ></vxe-column>
+
+        <vxe-column
+          v-if="props.isGlobalView"
+          field="datasetName"
+          title="知识库"
+          width="220"
+        />
 
         <vxe-column title="下载时间段" width="250">
           <template #default="{ row }">
@@ -207,6 +219,8 @@ import PinyinMatch from 'pinyin-match'
 import type { VxeTableProps } from 'vxe-table'
 
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+
+import { useRoute, useRouter } from 'vue-router'
 
 import { ElMessage } from 'element-plus'
 
@@ -348,13 +362,22 @@ const TableContainerRef = ref<HTMLElement>()
 const TableRef = ref<VxeTableProps>()
 const { height } = useElementSize(TableContainerRef)
 
+const _height = computed(() => {
+  if (!height.value) {
+    return 300
+  }
+  return height.value - 100
+})
+
 const props = withDefaults(
   defineProps<{
-    dataBase: any
+    dataBase?: any
     visible: boolean
+    isGlobalView?: boolean
   }>(),
   {
     dataBase: () => ({}),
+    isGlobalView: false,
   }
 )
 
@@ -362,6 +385,8 @@ const emit = defineEmits(['handle-detail'])
 
 const app = useAppStore()
 const DBStore = useDataBaseStore()
+const route = useRoute()
+const router = useRouter()
 
 const form = ref({
   type: '1' as '1' | '2' | '4',
@@ -424,8 +449,6 @@ const tableData = computed(() => {
 
 const getList = debounce(async () => {
   loading.value = true
-  console.log(props, '破配送')
-
   try {
     const res = await getDatasetFileApprovalList({
       current: form.value.current,
@@ -434,7 +457,7 @@ const getList = debounce(async () => {
       type: form.value.type,
       dataKey: form.value.dataKey,
       applyStatus: form.value.approvalStatus || undefined,
-      datasetId: props.dataBase?.id,
+      ...(DBStore.taskId ? { id: DBStore.taskId } : {}),
     })
     if (res.status) {
       rawTableData.value = (res.info as any)?.records || []
@@ -448,6 +471,11 @@ const getList = debounce(async () => {
 // 文件搜索处理
 const handleFileSearch = () => {
   // 前端过滤，不需要调用 API
+}
+
+const handleReset = async () => {
+  DBStore.setTaskId('')
+  getList()
 }
 const pageSizes = ref([10, 20, 30, 40])
 const handleSizeChange = (size: number) => {

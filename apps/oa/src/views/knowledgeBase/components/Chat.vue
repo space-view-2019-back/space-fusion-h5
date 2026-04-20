@@ -319,7 +319,11 @@
 
 <script setup lang="ts">
 import { Close, Download, Loading } from '@element-plus/icons-vue'
-import { downloadRegDatasetFile } from '@oa/api/reg-dataset'
+import {
+  accessRegDatasetFile,
+  downloadRegDatasetFile,
+  getFileIdByFileOutId,
+} from '@oa/api/reg-dataset'
 import Avatar from '@oa/components/Avatar.vue'
 import { useAppStore, useDataBaseStore, useUserStore } from '@oa/store'
 import eventbus from '@oa/utils/eventbus'
@@ -706,9 +710,15 @@ const handlePreview = async (item: any) => {
     // handleDownload(item)
     return
   }
-  const res: any = await downloadRegDatasetFile({
-    fileOutId: item.doc_id || item.document_id,
-  })
+  const fileOutId = item.doc_id || item.document_id
+  const fileIdRes: any = await getFileIdByFileOutId(fileOutId)
+  const fileId = fileIdRes?.info
+  if (!fileId) {
+    ElMessage.warning('获取文件标识失败')
+    return
+  }
+
+  const res: any = await accessRegDatasetFile(fileId)
   // @ts-ignore
   const url = window.URL.createObjectURL(new Blob([res.data]))
   previewUrl.value = url

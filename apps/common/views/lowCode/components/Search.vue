@@ -29,14 +29,10 @@
 <script setup lang="ts">
 import { nextTick, ref, watch } from 'vue'
 
-import { useRoute } from 'vue-router'
-
 import { Button, FormLabel, Input } from '@monorepo/ui'
 
 import eventbus from '../../../utils/eventbus'
 import CreateView from './CreateView.vue'
-
-const route = useRoute()
 
 const searchForm = ref<any>({
   searchContent: '',

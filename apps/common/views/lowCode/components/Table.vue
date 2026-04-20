@@ -16,7 +16,13 @@
       <vxe-column field="formName" title="名称" min-width="160" />
       <vxe-column field="formDescription" title="描述" min-width="160" />
       <vxe-column field="createTime" title="创建时间" min-width="160" />
-      <vxe-column field="formStatusText" title="状态" min-width="160" />
+      <vxe-column field="formStatusText" title="状态" min-width="160">
+        <template #default="{ row }">
+          <div>
+            {{ lowCodeStore.userNicknameMap[row.createBy] }}
+          </div>
+        </template>
+      </vxe-column>
       <vxe-column field="action" title="操作" width="300">
         <template #default="{ row }">
           <div class="btns">
@@ -85,7 +91,7 @@ import { ElMessage } from 'element-plus'
 import { Button, ConfirmDialog, Switch } from '@monorepo/ui'
 
 import lowCodeAPI from '../../../api/low-code'
-import { useAppStore } from '../../../store'
+import { useAppStore, useLowCode } from '../../../store'
 import eventbus from '../../../utils/eventbus'
 import { FormStatus } from '../config/index'
 
@@ -93,6 +99,8 @@ const router = useRouter()
 
 const Table = ref()
 const tableData = ref([])
+
+const lowCodeStore = useLowCode()
 
 const tableRef = ref<HTMLElement>()
 const { height } = useElementSize(tableRef)

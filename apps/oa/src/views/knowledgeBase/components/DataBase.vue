@@ -61,6 +61,21 @@
               <div class="ml-[8px] text-xs">审批配置</div>
             </div>
           </Button>
+          <Button
+            class="add-button !ml-[8px] !border-none !bg-(--info-color) !py-[4px]"
+            @click="openApprovalListDialog"
+            v-if="!AppStore.isMobile"
+            v-auth="['权限配置', useRoute()]"
+          >
+            <div class="flex items-center">
+              <div
+                class="flex h-[16px] w-[16px] items-center justify-center rounded-full bg-(--fill-dark) text-base font-normal"
+              >
+                <el-icon :size="12"><Tickets /></el-icon>
+              </div>
+              <div class="ml-[8px] text-xs">审批列表</div>
+            </div>
+          </Button>
         </div>
       </div>
     </div>
@@ -106,11 +121,14 @@
     <AddOrUpdateDataBase v-model:visible="visible" />
     <DataBaseFileListDialog v-model:visible="isDataBaseFileListDialog" />
     <PermissionConfigDialog v-model:visible="permissionDialogVisible" />
+    <KnowledgeBaseApprovalListDialog
+      v-model:visible="approvalListDialogVisible"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
-import { Lock } from '@element-plus/icons-vue'
+import { Lock, Tickets } from '@element-plus/icons-vue'
 import { getRegDatasetList } from '@oa/api/reg-dataset'
 import type { DatasetRecord } from '@oa/api/reg-dataset/types'
 import { useAppStore, useDataBaseStore } from '@oa/store'
@@ -126,6 +144,7 @@ import { SvgIcon } from '@monorepo/svgIcon'
 import { Button, Input } from '@monorepo/ui'
 
 import AddOrUpdateDataBase from './AddOrUpdateDataBase.vue'
+import KnowledgeBaseApprovalListDialog from './KnowledgeBaseApprovalListDialog.vue'
 import DataBaseFileListDialog from './DataBaseFileListDialog.vue'
 import KnowledgeCard from './KnowledgeCard.vue'
 import KnowledgeCardMobile from './KnowledgeCardMobile.vue'
@@ -282,6 +301,21 @@ const permissionDialogVisible = ref(false)
 const openPermissionConfig = () => {
   permissionDialogVisible.value = true
 }
+
+const approvalListDialogVisible = ref(false)
+const openApprovalListDialog = () => {
+  approvalListDialogVisible.value = true
+}
+
+watch(
+  () => DataBaseStore.taskId,
+  (taskId) => {
+    if (taskId) {
+      approvalListDialogVisible.value = true
+    }
+  },
+  { immediate: true }
+)
 </script>
 
 <style scoped lang="scss">
