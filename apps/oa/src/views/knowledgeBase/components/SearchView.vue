@@ -15,7 +15,7 @@
     </div>
 
     <div
-      class="ml-[12px] flex h-full flex-1 px-[8px] pt-[12px]"
+      class="ml-[12px] flex h-full max-w-[calc(100%-240px)] flex-1 px-[8px] pt-[12px]"
       :class="{ '!ml-0 !p-0': AppStore.isMobile }"
     >
       <div
@@ -83,7 +83,7 @@
             >
               <div>
                 <div
-                  class="content-item line-clamp-2 inline-block overflow-hidden text-sm text-ellipsis text-(--text-primary)"
+                  class="content-item  w-full  text-sm break-all text-ellipsis text-(--text-primary)"
                   v-html="item.content"
                 ></div>
                 <!-- <Popover
@@ -172,7 +172,9 @@
 <script setup lang="ts">
 import { Close, Download, Loading, Tools } from '@element-plus/icons-vue'
 import {
+  accessRegDatasetFile,
   downloadRegDatasetFile,
+  getFileIdByFileOutId,
   searchRegDatasetFile,
 } from '@oa/api/reg-dataset'
 import { searchRegDatasetFileRES } from '@oa/api/reg-dataset/types'
@@ -305,9 +307,15 @@ const handlePreview = async (item: any) => {
     return
   }
 
-  const res: any = await downloadRegDatasetFile({
-    fileOutId: item.document_id,
-  })
+
+  console.log(item, 'item')
+  const fileIdRes: any = await getFileIdByFileOutId(item.document_id)
+  const fileId = fileIdRes?.info
+  if (!fileId) {
+    ElMessage.warning('获取文件标识失败')
+    return
+  }
+  const res: any = await accessRegDatasetFile(fileId)
   // @ts-ignore
   const url = window.URL.createObjectURL(new Blob([res.data]))
   previewUrl.value = url
@@ -344,6 +352,11 @@ const handleDownload = async (item: any) => {
 }
 
 :deep(.content-item) {
+  display: -webkit-box !important;
+  -webkit-box-orient: vertical;
+  text-overflow: ellipsis;
+  word-break: break-all;
+  width: 100%;
   em {
     color: var(--error-color);
     font-style: normal;

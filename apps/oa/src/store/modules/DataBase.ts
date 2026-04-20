@@ -1,8 +1,8 @@
+import { store } from '@oa/store'
+
 import { ref, shallowRef } from 'vue'
 
 import { defineStore } from 'pinia'
-
-import { store } from '@oa/store'
 
 export const useDataBaseStore = defineStore('dataBase', () => {
   const userSelect = shallowRef<any>([])
@@ -60,6 +60,12 @@ export const useDataBaseStore = defineStore('dataBase', () => {
     checkedDataIdList.value = data
   }
 
+  // 任务Id
+  const taskId = ref<any>('')
+  const setTaskId = (id: string) => {
+    taskId.value = id
+  }
+
   return {
     userSelect,
     setUserSelect,
@@ -76,6 +82,8 @@ export const useDataBaseStore = defineStore('dataBase', () => {
     setAvailableDataBaseList,
     checkedDataIdList,
     setCheckedDataIdList,
+    taskId,
+    setTaskId,
   }
 })
 

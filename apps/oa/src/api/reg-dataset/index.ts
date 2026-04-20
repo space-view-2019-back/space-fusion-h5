@@ -356,13 +356,33 @@ export const getAllowedApprovalUserIds = () => {
 }
 
 // 预览文件（访问文件接口）
+export const getFileIdByFileOutId = (fileOutId: string) => {
+  return request.postJson<string>(
+    `/space-cloud-office-platform/ragDatasetFile/getFileIdByFileOutId?fileOutId=${fileOutId}`,
+    {}
+  )
+}
+
+// 预览文件（访问文件接口）
 export const accessRegDatasetFile = (
-  fileId: string,
+  fileId: string = '',
   type: string = 'view',
-  accessApplyId?: string
+  accessApplyId: string = ''
 ) => {
+  const query = new URLSearchParams()
+  if (fileId) {
+    query.set('fileId', fileId)
+  }
+  if (accessApplyId) {
+    query.set('accessApplyId', accessApplyId)
+  }
+  const queryString = query.toString()
+  const requestUrl = queryString
+    ? `/space-cloud-office-platform/ragDatasetFile/accessFile?${queryString}`
+    : '/space-cloud-office-platform/ragDatasetFile/accessFile'
+
   return request.postJson(
-    `/space-cloud-office-platform/ragDatasetFile/accessFile?fileId=${fileId}&accessApplyId=${accessApplyId}`,
+    requestUrl,
     {},
     {
       headers: {

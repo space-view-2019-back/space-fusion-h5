@@ -16,17 +16,18 @@
 
 <script setup lang="ts">
 import { getUserSelectList } from '@common/api/sat-basic/UserModel'
-
-import { onBeforeMount, onBeforeUnmount, ref } from 'vue'
-
-import { TabPane, Tabs } from '@monorepo/ui'
-
 import {
   getAvailableRegDatasetList,
   queryRagAssistantId,
 } from '@oa/api/reg-dataset'
 import { useDataBaseStore } from '@oa/store'
 import eventbus from '@oa/utils/eventbus'
+
+import { onBeforeMount, onBeforeUnmount, ref } from 'vue'
+
+import { useRoute } from 'vue-router'
+
+import { TabPane, Tabs } from '@monorepo/ui'
 
 import ChatPanel from './components/ChatPanel.vue'
 import DataBase from './components/DataBase.vue'
@@ -35,6 +36,7 @@ import SearchView from './components/SearchView.vue'
 const DBStore = useDataBaseStore()
 
 const activeTab = ref('knowledgeBase')
+const route = useRoute()
 
 /**
  * 获取用户下拉列表
@@ -76,7 +78,25 @@ const init = () => {
   getAvailableDataBaseList()
 }
 
+const cleanupKnowledgeBaseUrl = () => {
+  const hash = window.location.hash
+  if (!hash.startsWith('#/knowledgeBase/')) {
+    return
+  }
+
+  const [pathPart, queryPart] = hash.split('?')
+  if (!pathPart) {
+    return
+  }
+
+  const query = queryPart ? `?${queryPart}` : ''
+  const cleanHash = `#/knowledgeBase${query}`
+  window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}${cleanHash}`)
+}
+
 onBeforeMount(() => {
+  DBStore.setTaskId(route.params.taskId as string)
+  cleanupKnowledgeBaseUrl()
   init()
   userSelectList()
   getQueryRagAssistantId()
