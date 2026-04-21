@@ -554,9 +554,12 @@ const getDeployStageTagType = (
   return typeMap[stage] || 'info'
 }
 
-// 获取数据
-const fetchData = async () => {
-  loading.value = true
+const REFRESH_INTERVAL_MS = 10 * 1000
+
+// 获取数据（silent：定时静默刷新，不显示表格 loading，避免每分钟闪烁）
+const fetchData = async (options?: { silent?: boolean }) => {
+  const silent = options?.silent === true
+  if (!silent) loading.value = true
   try {
     const res =
       await satelliteFormationParamApi.satelliteFormationParamControllerFormationParamList()
@@ -569,19 +572,28 @@ const fetchData = async () => {
   } catch (error) {
     console.error('获取数据失败:', error)
   } finally {
-    loading.value = false
+    if (!silent) loading.value = false
   }
 }
+
+let pollTimer: ReturnType<typeof setInterval> | null = null
 
 onMounted(() => {
   fetchData()
   // 监听刷新事件
-  eventbus.$on('refreshFormationParams', fetchData)
+  eventbus.$on('refreshFormationParams', () => fetchData())
+  pollTimer = setInterval(() => {
+    fetchData({ silent: true })
+  }, REFRESH_INTERVAL_MS)
 })
 
 // 组件卸载时取消订阅
 onBeforeUnmount(() => {
   eventbus.$off('refreshFormationParams')
+  if (pollTimer != null) {
+    clearInterval(pollTimer)
+    pollTimer = null
+  }
 })
 
 // 刷新数据
@@ -614,7 +626,9 @@ const fetchEclipseData = async (row: SatelliteDetailWithId, hour: number) => {
         hour,
       })
     if (res?.data?.status) {
-      eclipseDataList.value = Array.isArray(res?.data?.info) ? res.data.info : []
+      eclipseDataList.value = Array.isArray(res?.data?.info)
+        ? res.data.info
+        : []
       return
     }
     ElMessage.warning(res?.data?.message || '获取地影区数据失败')
