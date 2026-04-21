@@ -8,10 +8,8 @@ All URIs are relative to *http://10.67.206.150:32101/sat-space-dynamics*
 |[**satelliteFormationParamControllerGetById**](#satelliteformationparamcontrollergetbyid) | **GET** /satelliteFormationParam/getById | 根据ID查询|
 |[**satelliteFormationParamControllerLastMeanOrbit**](#satelliteformationparamcontrollerlastmeanorbit) | **POST** /satelliteFormationParam/lastMeanOrbit | 最新的卫星轨道平根|
 |[**satelliteFormationParamControllerList**](#satelliteformationparamcontrollerlist) | **POST** /satelliteFormationParam/list | 列表查询|
-|[**satelliteFormationParamControllerOrbitPlanRequest**](#satelliteformationparamcontrollerorbitplanrequest) | **POST** /satelliteFormationParam/orbitPlanRequest | 轨控规划|
 |[**satelliteFormationParamControllerRemove**](#satelliteformationparamcontrollerremove) | **POST** /satelliteFormationParam/remove | 删除卫星相对参数|
 |[**satelliteFormationParamControllerSatelliteList**](#satelliteformationparamcontrollersatellitelist) | **GET** /satelliteFormationParam/satelliteList | 备选基准星卫星选择列表|
-|[**satelliteFormationParamControllerSatelliteOrbitPreviewList**](#satelliteformationparamcontrollersatelliteorbitpreviewlist) | **POST** /satelliteFormationParam/satelliteOrbitPreviewList | 卫星轨道预览|
 |[**satelliteFormationParamControllerSaveOrUpdate**](#satelliteformationparamcontrollersaveorupdate) | **POST** /satelliteFormationParam/saveOrUpdate | 卫星构型参数|
 
 # **satelliteFormationParamControllerFormationParamList**
@@ -212,58 +210,6 @@ No authorization required
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
-# **satelliteFormationParamControllerOrbitPlanRequest**
-> CommonResponseListOrbitControlPlanPreviewVO satelliteFormationParamControllerOrbitPlanRequest()
-
-轨控规划
-
-### Example
-
-```typescript
-import {
-    SatelliteFormationParamControllerApi,
-    Configuration,
-    OrbitPlanRequestDTO
-} from './api';
-
-const configuration = new Configuration();
-const apiInstance = new SatelliteFormationParamControllerApi(configuration);
-
-let orbitPlanRequestDTO: OrbitPlanRequestDTO; // (optional)
-
-const { status, data } = await apiInstance.satelliteFormationParamControllerOrbitPlanRequest(
-    orbitPlanRequestDTO
-);
-```
-
-### Parameters
-
-|Name | Type | Description  | Notes|
-|------------- | ------------- | ------------- | -------------|
-| **orbitPlanRequestDTO** | **OrbitPlanRequestDTO**|  | |
-
-
-### Return type
-
-**CommonResponseListOrbitControlPlanPreviewVO**
-
-### Authorization
-
-No authorization required
-
-### HTTP request headers
-
- - **Content-Type**: application/json
- - **Accept**: */*
-
-
-### HTTP response details
-| Status code | Description | Response headers |
-|-------------|-------------|------------------|
-|**200** | OK |  -  |
-
-[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
-
 # **satelliteFormationParamControllerRemove**
 > CommonResponseObject satelliteFormationParamControllerRemove()
 
@@ -348,58 +294,6 @@ No authorization required
 ### HTTP request headers
 
  - **Content-Type**: Not defined
- - **Accept**: */*
-
-
-### HTTP response details
-| Status code | Description | Response headers |
-|-------------|-------------|------------------|
-|**200** | OK |  -  |
-
-[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
-
-# **satelliteFormationParamControllerSatelliteOrbitPreviewList**
-> CommonResponseListOrbitControlPlanPreviewVO satelliteFormationParamControllerSatelliteOrbitPreviewList()
-
-查询卫星轨道预览列表，不分页；Body 可选 satelliteId 不传则查全表
-
-### Example
-
-```typescript
-import {
-    SatelliteFormationParamControllerApi,
-    Configuration,
-    QuerySatelliteDTO
-} from './api';
-
-const configuration = new Configuration();
-const apiInstance = new SatelliteFormationParamControllerApi(configuration);
-
-let querySatelliteDTO: QuerySatelliteDTO; // (optional)
-
-const { status, data } = await apiInstance.satelliteFormationParamControllerSatelliteOrbitPreviewList(
-    querySatelliteDTO
-);
-```
-
-### Parameters
-
-|Name | Type | Description  | Notes|
-|------------- | ------------- | ------------- | -------------|
-| **querySatelliteDTO** | **QuerySatelliteDTO**|  | |
-
-
-### Return type
-
-**CommonResponseListOrbitControlPlanPreviewVO**
-
-### Authorization
-
-No authorization required
-
-### HTTP request headers
-
- - **Content-Type**: application/json
  - **Accept**: */*
 
 

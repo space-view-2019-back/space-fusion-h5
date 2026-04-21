@@ -30,13 +30,9 @@ import type { CommonResponseListBSatellite } from '../models';
 // @ts-ignore
 import type { CommonResponseListBSatelliteFormationParam } from '../models';
 // @ts-ignore
-import type { CommonResponseListOrbitControlPlanPreviewVO } from '../models';
-// @ts-ignore
 import type { CommonResponseObject } from '../models';
 // @ts-ignore
 import type { CommonResponseSatelliteFormationParamViewVO } from '../models';
-// @ts-ignore
-import type { OrbitPlanRequestDTO } from '../models';
 // @ts-ignore
 import type { QuerySatelliteDTO } from '../models';
 // @ts-ignore
@@ -186,40 +182,6 @@ export const SatelliteFormationParamControllerApiAxiosParamCreator = function (c
             };
         },
         /**
-         * 轨控规划
-         * @summary 轨控规划
-         * @param {OrbitPlanRequestDTO} [orbitPlanRequestDTO] 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        satelliteFormationParamControllerOrbitPlanRequest: async (orbitPlanRequestDTO?: OrbitPlanRequestDTO, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/satelliteFormationParam/orbitPlanRequest`;
-            // use dummy base URL string because the URL constructor only accepts absolute URLs.
-            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
-            let baseOptions;
-            if (configuration) {
-                baseOptions = configuration.baseOptions;
-            }
-
-            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
-            const localVarHeaderParameter = {} as any;
-            const localVarQueryParameter = {} as any;
-
-
-    
-            localVarHeaderParameter['Content-Type'] = 'application/json';
-
-            setSearchParams(localVarUrlObj, localVarQueryParameter);
-            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
-            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-            localVarRequestOptions.data = serializeDataIfNeeded(orbitPlanRequestDTO, localVarRequestOptions, configuration)
-
-            return {
-                url: toPathString(localVarUrlObj),
-                options: localVarRequestOptions,
-            };
-        },
-        /**
          * 根据 id 删除卫星相对参数
          * @summary 删除卫星相对参数
          * @param {string} id 
@@ -280,40 +242,6 @@ export const SatelliteFormationParamControllerApiAxiosParamCreator = function (c
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-
-            return {
-                url: toPathString(localVarUrlObj),
-                options: localVarRequestOptions,
-            };
-        },
-        /**
-         * 查询卫星轨道预览列表，不分页；Body 可选 satelliteId 不传则查全表
-         * @summary 卫星轨道预览
-         * @param {QuerySatelliteDTO} [querySatelliteDTO] 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        satelliteFormationParamControllerSatelliteOrbitPreviewList: async (querySatelliteDTO?: QuerySatelliteDTO, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/satelliteFormationParam/satelliteOrbitPreviewList`;
-            // use dummy base URL string because the URL constructor only accepts absolute URLs.
-            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
-            let baseOptions;
-            if (configuration) {
-                baseOptions = configuration.baseOptions;
-            }
-
-            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
-            const localVarHeaderParameter = {} as any;
-            const localVarQueryParameter = {} as any;
-
-
-    
-            localVarHeaderParameter['Content-Type'] = 'application/json';
-
-            setSearchParams(localVarUrlObj, localVarQueryParameter);
-            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
-            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-            localVarRequestOptions.data = serializeDataIfNeeded(querySatelliteDTO, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -417,19 +345,6 @@ export const SatelliteFormationParamControllerApiFp = function(configuration?: C
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
-         * 轨控规划
-         * @summary 轨控规划
-         * @param {OrbitPlanRequestDTO} [orbitPlanRequestDTO] 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        async satelliteFormationParamControllerOrbitPlanRequest(orbitPlanRequestDTO?: OrbitPlanRequestDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseListOrbitControlPlanPreviewVO>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.satelliteFormationParamControllerOrbitPlanRequest(orbitPlanRequestDTO, options);
-            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
-            const localVarOperationServerBasePath = operationServerMap['SatelliteFormationParamControllerApi.satelliteFormationParamControllerOrbitPlanRequest']?.[localVarOperationServerIndex]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
-        },
-        /**
          * 根据 id 删除卫星相对参数
          * @summary 删除卫星相对参数
          * @param {string} id 
@@ -452,19 +367,6 @@ export const SatelliteFormationParamControllerApiFp = function(configuration?: C
             const localVarAxiosArgs = await localVarAxiosParamCreator.satelliteFormationParamControllerSatelliteList(options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['SatelliteFormationParamControllerApi.satelliteFormationParamControllerSatelliteList']?.[localVarOperationServerIndex]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
-        },
-        /**
-         * 查询卫星轨道预览列表，不分页；Body 可选 satelliteId 不传则查全表
-         * @summary 卫星轨道预览
-         * @param {QuerySatelliteDTO} [querySatelliteDTO] 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        async satelliteFormationParamControllerSatelliteOrbitPreviewList(querySatelliteDTO?: QuerySatelliteDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseListOrbitControlPlanPreviewVO>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.satelliteFormationParamControllerSatelliteOrbitPreviewList(querySatelliteDTO, options);
-            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
-            const localVarOperationServerBasePath = operationServerMap['SatelliteFormationParamControllerApi.satelliteFormationParamControllerSatelliteOrbitPreviewList']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
@@ -529,16 +431,6 @@ export const SatelliteFormationParamControllerApiFactory = function (configurati
             return localVarFp.satelliteFormationParamControllerList(querySatelliteFormationParamDTO, options).then((request) => request(axios, basePath));
         },
         /**
-         * 轨控规划
-         * @summary 轨控规划
-         * @param {OrbitPlanRequestDTO} [orbitPlanRequestDTO] 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        satelliteFormationParamControllerOrbitPlanRequest(orbitPlanRequestDTO?: OrbitPlanRequestDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListOrbitControlPlanPreviewVO> {
-            return localVarFp.satelliteFormationParamControllerOrbitPlanRequest(orbitPlanRequestDTO, options).then((request) => request(axios, basePath));
-        },
-        /**
          * 根据 id 删除卫星相对参数
          * @summary 删除卫星相对参数
          * @param {string} id 
@@ -556,16 +448,6 @@ export const SatelliteFormationParamControllerApiFactory = function (configurati
          */
         satelliteFormationParamControllerSatelliteList(options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListBSatellite> {
             return localVarFp.satelliteFormationParamControllerSatelliteList(options).then((request) => request(axios, basePath));
-        },
-        /**
-         * 查询卫星轨道预览列表，不分页；Body 可选 satelliteId 不传则查全表
-         * @summary 卫星轨道预览
-         * @param {QuerySatelliteDTO} [querySatelliteDTO] 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        satelliteFormationParamControllerSatelliteOrbitPreviewList(querySatelliteDTO?: QuerySatelliteDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListOrbitControlPlanPreviewVO> {
-            return localVarFp.satelliteFormationParamControllerSatelliteOrbitPreviewList(querySatelliteDTO, options).then((request) => request(axios, basePath));
         },
         /**
          * id 为空为新增，id 不为空为更新
@@ -620,15 +502,6 @@ export interface SatelliteFormationParamControllerApiInterface {
     satelliteFormationParamControllerList(querySatelliteFormationParamDTO?: QuerySatelliteFormationParamDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListBSatelliteFormationParam>;
 
     /**
-     * 轨控规划
-     * @summary 轨控规划
-     * @param {OrbitPlanRequestDTO} [orbitPlanRequestDTO] 
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
-    satelliteFormationParamControllerOrbitPlanRequest(orbitPlanRequestDTO?: OrbitPlanRequestDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListOrbitControlPlanPreviewVO>;
-
-    /**
      * 根据 id 删除卫星相对参数
      * @summary 删除卫星相对参数
      * @param {string} id 
@@ -644,15 +517,6 @@ export interface SatelliteFormationParamControllerApiInterface {
      * @throws {RequiredError}
      */
     satelliteFormationParamControllerSatelliteList(options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListBSatellite>;
-
-    /**
-     * 查询卫星轨道预览列表，不分页；Body 可选 satelliteId 不传则查全表
-     * @summary 卫星轨道预览
-     * @param {QuerySatelliteDTO} [querySatelliteDTO] 
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
-    satelliteFormationParamControllerSatelliteOrbitPreviewList(querySatelliteDTO?: QuerySatelliteDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListOrbitControlPlanPreviewVO>;
 
     /**
      * id 为空为新增，id 不为空为更新
@@ -713,17 +577,6 @@ export class SatelliteFormationParamControllerApi extends BaseAPI implements Sat
     }
 
     /**
-     * 轨控规划
-     * @summary 轨控规划
-     * @param {OrbitPlanRequestDTO} [orbitPlanRequestDTO] 
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
-    public satelliteFormationParamControllerOrbitPlanRequest(orbitPlanRequestDTO?: OrbitPlanRequestDTO, options?: RawAxiosRequestConfig) {
-        return SatelliteFormationParamControllerApiFp(this.configuration).satelliteFormationParamControllerOrbitPlanRequest(orbitPlanRequestDTO, options).then((request) => request(this.axios, this.basePath));
-    }
-
-    /**
      * 根据 id 删除卫星相对参数
      * @summary 删除卫星相对参数
      * @param {string} id 
@@ -742,17 +595,6 @@ export class SatelliteFormationParamControllerApi extends BaseAPI implements Sat
      */
     public satelliteFormationParamControllerSatelliteList(options?: RawAxiosRequestConfig) {
         return SatelliteFormationParamControllerApiFp(this.configuration).satelliteFormationParamControllerSatelliteList(options).then((request) => request(this.axios, this.basePath));
-    }
-
-    /**
-     * 查询卫星轨道预览列表，不分页；Body 可选 satelliteId 不传则查全表
-     * @summary 卫星轨道预览
-     * @param {QuerySatelliteDTO} [querySatelliteDTO] 
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
-    public satelliteFormationParamControllerSatelliteOrbitPreviewList(querySatelliteDTO?: QuerySatelliteDTO, options?: RawAxiosRequestConfig) {
-        return SatelliteFormationParamControllerApiFp(this.configuration).satelliteFormationParamControllerSatelliteOrbitPreviewList(querySatelliteDTO, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**

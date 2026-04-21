@@ -26,7 +26,7 @@
       </div>
 
       <!-- 表格容器 -->
-      <div class="table-wrapper">
+      <div class="table-wrapper" ref="tableContainer">
         <vxe-table
           ref="tableRef"
           :data="tableData"
@@ -35,11 +35,12 @@
           align="center"
           border="inner"
           :loading="tableLoading"
-          max-height="500"
+          :height="height"
         >
           <vxe-column type="seq" title="序号" width="70" />
           <vxe-column field="satelliteName" title="卫星名称" min-width="120" />
           <vxe-column field="sateCode" title="用户卫星标识" min-width="120" />
+          <vxe-column field="insAddr" title="用户指令地址" min-width="120" />
           <vxe-column
             field="firstControlMinOrbit"
             title="轨控自主规划首控最小圈号"
@@ -52,7 +53,12 @@
           />
           <vxe-column
             field="emergencyReportCycle"
-            title="应急报送周期(小时)"
+            title="应急报送星历延时（天）"
+            min-width="160"
+          />
+          <vxe-column
+            field="forecastDataDay"
+            title="应急材料报送周期（天）"
             min-width="160"
           />
           <vxe-column
@@ -90,6 +96,17 @@
             title="相对升交点经度允许偏差(°)"
             min-width="190"
           />
+          <vxe-column
+            field="useRaanRule"
+            title="相对升交点赤经约束"
+            min-width="150"
+          >
+            <template #default="{ row }">
+              <Tag :type="row.useRaanRule ? 'success' : 'info'">
+                {{ row.useRaanRule ? '是' : '否' }}
+              </Tag>
+            </template>
+          </vxe-column>
           <vxe-column field="deployStage" title="部署阶段" min-width="100">
             <template #default="{ row }">
               <Tag :type="getDeployStageTagType(row.deployStage)">
@@ -103,12 +120,19 @@
           </vxe-column>
           <vxe-column title="操作" width="150" fixed="right">
             <template #default="{ row }">
-              <Button type="primary" link size="small" @click="handleEdit(row)">
+              <Button
+                type="primary"
+                v-auth="['新增或修改卫星相对参数', route]"
+                link
+                size="small"
+                @click="handleEdit(row)"
+              >
                 编辑
               </Button>
               <Button
                 type="danger"
                 link
+                v-auth="['删除卫星相对参数', route]"
                 size="small"
                 @click="handleDelete(row)"
               >
@@ -143,6 +167,7 @@
       label-width="260px"
       label-position="right"
       size="default"
+      class="px-[32px]"
     >
       <el-form-item label="卫星选择" prop="satelliteId">
         <SelectV2
@@ -161,11 +186,10 @@
           style="width: 100%"
         />
       </el-form-item>
-      <el-form-item label="容差阈值" prop="tolTh">
-        <InputNumber
-          v-model="addForm.tolTh"
-          :precision="2"
-          placeholder="请输入容差阈值"
+      <el-form-item label="用户指令地址" prop="insAddr">
+        <Input
+          v-model="addForm.insAddr"
+          placeholder="请输入用户指令地址"
           style="width: 100%"
         />
       </el-form-item>
@@ -191,14 +215,23 @@
           style="width: 100%"
         />
       </el-form-item>
-      <el-form-item label="应急报送周期(小时)" prop="emergencyReportCycle">
+      <el-form-item label="应急报送星历延时（天）" prop="emergencyReportCycle">
         <InputNumber
           v-model="addForm.emergencyReportCycle"
           :min="0"
-          placeholder="请输入报送周期"
+          placeholder="请输入应急报送星历延时（天）"
           style="width: 100%"
         />
       </el-form-item>
+      <el-form-item label="应急材料报送周期（天）" prop="forecastDataDay">
+        <InputNumber
+          v-model="addForm.forecastDataDay"
+          :min="0"
+          placeholder="请输入应急材料报送周期（天）"
+          style="width: 100%"
+        />
+      </el-form-item>
+
       <el-form-item
         label="升轨目标轨道半长轴偏置量(m)"
         prop="semiMajorAxisOffset"
@@ -270,6 +303,13 @@
           style="width: 100%"
         />
       </el-form-item>
+      <el-form-item label="相对升交点赤经约束" prop="useRaanRule">
+        <Switch
+          v-model="addForm.useRaanRule"
+          active-text="是"
+          inactive-text="否"
+        />
+      </el-form-item>
       <el-form-item label="部署阶段" prop="deployStage">
         <el-select v-model="addForm.deployStage" placeholder="请选择部署阶段">
           <el-option label="升轨" :value="DeployStageEnum.ASCENT" />
@@ -297,6 +337,7 @@
 
 <script lang="ts" setup>
 import { useAppStore } from '@common/store'
+import { useElementSize } from '@vueuse/core'
 
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 
@@ -305,7 +346,15 @@ import { useRoute } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
 
-import { Button, Dialog, Input, InputNumber, SelectV2, Tag } from '@monorepo/ui'
+import {
+  Button,
+  Dialog,
+  Input,
+  InputNumber,
+  SelectV2,
+  Switch,
+  Tag,
+} from '@monorepo/ui'
 
 import type { SaveSatelliteFormationParamDTO } from '@/api/generated/sat-space-dynamics'
 import { SaveSatelliteFormationParamDTOTypeEnum } from '@/api/generated/sat-space-dynamics'
@@ -322,6 +371,9 @@ interface SatelliteOption {
   value: string
 }
 const satelliteOptions = ref<SatelliteOption[]>([])
+
+const tableContainer = ref<HTMLElement>()
+const { height } = useElementSize(tableContainer)
 
 // 获取卫星列表
 const fetchSatelliteList = async () => {
@@ -346,11 +398,12 @@ interface DeploymentParams {
   id: string
   satelliteId: string // 卫星ID
   satelliteName: string // 卫星名称
-  tolTh?: number // 容差阈值
+  insAddr?: string
   sateCode?: string
   firstControlMinOrbit?: number // 轨控自主规划首控最小圈号
   autoOrbitControlDuration?: number // 自主轨控规划时长(天)
-  emergencyReportCycle?: number // 应急报送周期(小时)
+  emergencyReportCycle?: number // 应急报送星历延时（天）
+  forecastDataDay?: number
   semiMajorAxisOffset?: number // 升轨目标轨道半长轴偏置量(m)
   controlCycle?: number // 单批次升轨控制周期(s)
   planedOrbitRise?: number // 单批次升轨控制周期内计划升轨量(m)
@@ -358,6 +411,7 @@ interface DeploymentParams {
   phaseThresholdUpper?: number // 升轨目标相位精控阈值上限(°)
   phaseThresholdLower?: number // 升轨目标相位精控阈值下限(°)
   raanDeviation?: number // 相对升交点经度允许偏差(°)
+  useRaanRule?: boolean // 相对升交点赤经约束
   deployStage?: DeployStageEnum // 部署阶段
   valueJson?: string // 原始 JSON 数据
 }
@@ -421,11 +475,12 @@ const fetchTableData = async () => {
           satelliteName:
             app.satelliteIdNameMap[item.satelliteId]?.cnName ||
             item.satelliteId,
-          tolTh: jsonData.tolTh,
+          insAddr: jsonData.insAddr,
           sateCode: jsonData.sateCode,
           firstControlMinOrbit: jsonData.minRevFirstAuto,
           autoOrbitControlDuration: jsonData.autoPlanDur,
           emergencyReportCycle: jsonData.emgRptCyc,
+          forecastDataDay: jsonData.forecastDataDay,
           semiMajorAxisOffset: jsonData.tgtSmaBiasM,
           controlCycle: jsonData.batRaiseCycD,
           planedOrbitRise: jsonData.batPlanRaiseM,
@@ -433,6 +488,7 @@ const fetchTableData = async () => {
           phaseThresholdUpper: jsonData.raiseTgtPhFineHiDeg,
           phaseThresholdLower: jsonData.raiseTgtPhFineLoDeg,
           raanDeviation: jsonData.relRaanTolDeg,
+          useRaanRule: Boolean(jsonData.useRaanRule),
           deployStage: jsonData.depStage,
           valueJson: item.valueJson,
         }
@@ -462,11 +518,12 @@ const submitLoading = ref(false)
 // 表单数据
 const addForm = reactive({
   satelliteId: '' as string | undefined,
-  tolTh: undefined as number | undefined,
+  insAddr: undefined as string | undefined,
   sateCode: undefined as string | undefined,
   firstControlMinOrbit: undefined as number | undefined,
   autoOrbitControlDuration: undefined as number | undefined,
   emergencyReportCycle: undefined as number | undefined,
+  forecastDataDay: undefined as number | undefined,
   semiMajorAxisOffset: undefined as number | undefined,
   controlCycle: undefined as number | undefined,
   planedOrbitRise: undefined as number | undefined,
@@ -474,6 +531,7 @@ const addForm = reactive({
   phaseThresholdUpper: undefined as number | undefined,
   phaseThresholdLower: undefined as number | undefined,
   raanDeviation: undefined as number | undefined,
+  useRaanRule: false,
   deployStage: DeployStageEnum,
 })
 
@@ -482,8 +540,12 @@ const formRules: FormRules = {
   satelliteId: [
     { required: true, message: '请选择卫星', trigger: ['blur', 'change'] },
   ],
-  tolTh: [
-    { required: true, message: '请输入容差阈值', trigger: ['blur', 'change'] },
+  insAddr: [
+    {
+      required: true,
+      message: '请输入用户卫星标识',
+      trigger: ['blur', 'change'],
+    },
   ],
   sateCode: [
     {
@@ -503,6 +565,9 @@ const formRules: FormRules = {
     { required: true, message: '请输入规划时长', trigger: ['blur', 'change'] },
   ],
   emergencyReportCycle: [
+    { required: true, message: '请输入报送周期', trigger: ['blur', 'change'] },
+  ],
+  forecastDataDay: [
     { required: true, message: '请输入报送周期', trigger: ['blur', 'change'] },
   ],
   semiMajorAxisOffset: [
@@ -554,6 +619,13 @@ const formRules: FormRules = {
       trigger: ['blur', 'change'],
     },
   ],
+  useRaanRule: [
+    {
+      required: true,
+      message: '请选择相对升交点赤经约束',
+      trigger: ['blur', 'change'],
+    },
+  ],
   deployStage: [
     { required: true, message: '请选择部署阶段', trigger: 'change' },
   ],
@@ -562,11 +634,12 @@ const formRules: FormRules = {
 // 构建 valueJson 字符串
 const buildValueJson = (form: typeof addForm): string => {
   const valueJson = {
-    tolTh: form.tolTh,
+    insAddr: form.insAddr,
     sateCode: form.sateCode,
     minRevFirstAuto: form.firstControlMinOrbit,
     autoPlanDur: form.autoOrbitControlDuration,
     emgRptCyc: form.emergencyReportCycle,
+    forecastDataDay: form.forecastDataDay,
     tgtSmaBiasM: form.semiMajorAxisOffset,
     batRaiseCycD: form.controlCycle,
     batPlanRaiseM: form.planedOrbitRise,
@@ -574,6 +647,7 @@ const buildValueJson = (form: typeof addForm): string => {
     raiseTgtPhFineHiDeg: form.phaseThresholdUpper,
     raiseTgtPhFineLoDeg: form.phaseThresholdLower,
     relRaanTolDeg: form.raanDeviation,
+    useRaanRule: form.useRaanRule,
     depStage: form.deployStage,
   }
   return JSON.stringify(valueJson)
@@ -583,11 +657,12 @@ const buildValueJson = (form: typeof addForm): string => {
 const resetForm = () => {
   Object.assign(addForm, {
     satelliteId: '',
-    tolTh: undefined,
+    insAddr: undefined,
     sateCode: undefined,
     firstControlMinOrbit: undefined,
     autoOrbitControlDuration: undefined,
     emergencyReportCycle: undefined,
+    forecastDataDay: undefined,
     semiMajorAxisOffset: undefined,
     controlCycle: undefined,
     planedOrbitRise: undefined,
@@ -595,6 +670,7 @@ const resetForm = () => {
     phaseThresholdUpper: undefined,
     phaseThresholdLower: undefined,
     raanDeviation: undefined,
+    useRaanRule: false,
     deployStage: undefined,
   })
   editingId.value = ''
@@ -613,11 +689,12 @@ const handleEdit = (row: DeploymentParams) => {
   editingId.value = row.id
   Object.assign(addForm, {
     satelliteId: row.satelliteId,
-    tolTh: row.tolTh,
+    insAddr: row.insAddr,
     sateCode: row.sateCode,
     firstControlMinOrbit: row.firstControlMinOrbit,
     autoOrbitControlDuration: row.autoOrbitControlDuration,
     emergencyReportCycle: row.emergencyReportCycle,
+    forecastDataDay: row.forecastDataDay,
     semiMajorAxisOffset: row.semiMajorAxisOffset,
     controlCycle: row.controlCycle,
     planedOrbitRise: row.planedOrbitRise,
@@ -625,6 +702,7 @@ const handleEdit = (row: DeploymentParams) => {
     phaseThresholdUpper: row.phaseThresholdUpper,
     phaseThresholdLower: row.phaseThresholdLower,
     raanDeviation: row.raanDeviation,
+    useRaanRule: row.useRaanRule ?? false,
     deployStage: row.deployStage,
   })
   addDialogVisible.value = true
@@ -722,6 +800,8 @@ onBeforeUnmount(() => {
   }
 
   .deployment-params-config {
+    display: flex;
+    flex-direction: column;
     padding: 20px;
     height: 100%;
 
@@ -733,7 +813,8 @@ onBeforeUnmount(() => {
     }
 
     .table-wrapper {
-      overflow: auto;
+      flex: 1;
+      min-height: 0;
     }
   }
 }

@@ -9,8 +9,9 @@ Name | Type | Description | Notes
 **localSatelliteId** | **string** |  | [optional] [default to undefined]
 **deltaRAANRef** | **number** |  | [optional] [default to undefined]
 **deltaArgOfLatRef** | **number** |  | [optional] [default to undefined]
-**localControlConfig** | [**OrbitControlPlanConfig**](OrbitControlPlanConfig.md) |  | [default to undefined]
+**planControlConfig** | [**OrbitControlPlanConfig**](OrbitControlPlanConfig.md) |  | [default to undefined]
 **orbitControlConfig** | [**OrbitControlConfig**](OrbitControlConfig.md) |  | [default to undefined]
+**factoryParameters** | [**FactoryParameters**](FactoryParameters.md) |  | [default to undefined]
 **orbitCtlId** | **string** |  | [optional] [default to undefined]
 **stationId** | **string** |  | [optional] [default to undefined]
 
@@ -24,8 +25,9 @@ const instance: SatelliteCtlDeployDTO = {
     localSatelliteId,
     deltaRAANRef,
     deltaArgOfLatRef,
-    localControlConfig,
+    planControlConfig,
     orbitControlConfig,
+    factoryParameters,
     orbitCtlId,
     stationId,
 };

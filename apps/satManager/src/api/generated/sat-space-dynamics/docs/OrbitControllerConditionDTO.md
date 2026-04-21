@@ -9,7 +9,7 @@ Name | Type | Description | Notes
 **localOrbit** | [**BAlnesMeanOrbit**](BAlnesMeanOrbit.md) |  | [optional] [default to undefined]
 **ctlDeployDTO** | [**SatelliteCtlDeployDTO**](SatelliteCtlDeployDTO.md) |  | [optional] [default to undefined]
 **calculationResult** | [**CalculationResult**](CalculationResult.md) |  | [optional] [default to undefined]
-**fureq9OrbitRaisingResult** | [**FUREQ9OrbitRaiseTimeResult**](FUREQ9OrbitRaiseTimeResult.md) |  | [optional] [default to undefined]
+**fureq13OrbitControlResult** | [**FUREQ13OrbitControlResultDTO**](FUREQ13OrbitControlResultDTO.md) |  | [optional] [default to undefined]
 
 ## Example
 
@@ -21,7 +21,7 @@ const instance: OrbitControllerConditionDTO = {
     localOrbit,
     ctlDeployDTO,
     calculationResult,
-    fureq9OrbitRaisingResult,
+    fureq13OrbitControlResult,
 };
 ```
 

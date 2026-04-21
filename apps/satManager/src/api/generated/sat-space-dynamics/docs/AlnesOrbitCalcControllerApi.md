@@ -5,10 +5,15 @@ All URIs are relative to *http://10.67.206.150:32101/sat-space-dynamics*
 |Method | HTTP request | Description|
 |------------- | ------------- | -------------|
 |[**alnesOrbitCalcControllerCalcMeanOrbit**](#alnesorbitcalccontrollercalcmeanorbit) | **POST** /alnesOrbitCalc/calcMeanOrbit | 根据GNSS计算的卫星轨道平根|
-|[**alnesOrbitCalcControllerCalcMeanOrbit_0**](#alnesorbitcalccontrollercalcmeanorbit_0) | **POST** /alnesOrbitCalc/calcMeanOrbitByFile | 根据GNSS文件计算的卫星轨道平根|
+|[**alnesOrbitCalcControllerCalcMeanOrbitByFile**](#alnesorbitcalccontrollercalcmeanorbitbyfile) | **POST** /alnesOrbitCalc/calcMeanOrbitByFile | 根据GNSS文件计算的卫星轨道平根|
+|[**alnesOrbitCalcControllerDownloadCtlFile**](#alnesorbitcalccontrollerdownloadctlfile) | **POST** /alnesOrbitCalc/downloadCtlFile | |
+|[**alnesOrbitCalcControllerDownloadOrbitTxt**](#alnesorbitcalccontrollerdownloadorbittxt) | **POST** /alnesOrbitCalc/downloadOrbitTxt | |
+|[**alnesOrbitCalcControllerGetEclipseData**](#alnesorbitcalccontrollergeteclipsedata) | **POST** /alnesOrbitCalc/getEclipseData | 获取卫星地影数据|
 |[**alnesOrbitCalcControllerListPage**](#alnesorbitcalccontrollerlistpage) | **POST** /alnesOrbitCalc/listPage | |
 |[**alnesOrbitCalcControllerManualCalc**](#alnesorbitcalccontrollermanualcalc) | **POST** /alnesOrbitCalc/manualCalc | |
 |[**alnesOrbitCalcControllerManualEndPlan**](#alnesorbitcalccontrollermanualendplan) | **POST** /alnesOrbitCalc/manualEndPlan | 手动触发圈次出境|
+|[**alnesOrbitCalcControllerOrbitListenExcel**](#alnesorbitcalccontrollerorbitlistenexcel) | **POST** /alnesOrbitCalc/downloadOrbitListenExcel | |
+|[**alnesOrbitCalcControllerUseCtlData**](#alnesorbitcalccontrollerusectldata) | **POST** /alnesOrbitCalc/useCtlData | |
 
 # **alnesOrbitCalcControllerCalcMeanOrbit**
 > CommonResponseBAlnesMeanOrbit alnesOrbitCalcControllerCalcMeanOrbit(calcMeanOrbitDTO)
@@ -61,8 +66,8 @@ No authorization required
 
 [[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
-# **alnesOrbitCalcControllerCalcMeanOrbit_0**
-> CommonResponseBAlnesMeanOrbit alnesOrbitCalcControllerCalcMeanOrbit_0()
+# **alnesOrbitCalcControllerCalcMeanOrbitByFile**
+> CommonResponseBAlnesMeanOrbit alnesOrbitCalcControllerCalcMeanOrbitByFile()
 
 
 ### Example
@@ -71,18 +76,18 @@ No authorization required
 import {
     AlnesOrbitCalcControllerApi,
     Configuration,
-    AlnesOrbitCalcControllerCalcMeanOrbitRequest
+    AlnesOrbitCalcControllerCalcMeanOrbitByFileRequest
 } from './api';
 
 const configuration = new Configuration();
 const apiInstance = new AlnesOrbitCalcControllerApi(configuration);
 
 let satelliteId: string; // (default to undefined)
-let alnesOrbitCalcControllerCalcMeanOrbitRequest: AlnesOrbitCalcControllerCalcMeanOrbitRequest; // (optional)
+let alnesOrbitCalcControllerCalcMeanOrbitByFileRequest: AlnesOrbitCalcControllerCalcMeanOrbitByFileRequest; // (optional)
 
-const { status, data } = await apiInstance.alnesOrbitCalcControllerCalcMeanOrbit_0(
+const { status, data } = await apiInstance.alnesOrbitCalcControllerCalcMeanOrbitByFile(
     satelliteId,
-    alnesOrbitCalcControllerCalcMeanOrbitRequest
+    alnesOrbitCalcControllerCalcMeanOrbitByFileRequest
 );
 ```
 
@@ -90,13 +95,166 @@ const { status, data } = await apiInstance.alnesOrbitCalcControllerCalcMeanOrbit
 
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
-| **alnesOrbitCalcControllerCalcMeanOrbitRequest** | **AlnesOrbitCalcControllerCalcMeanOrbitRequest**|  | |
+| **alnesOrbitCalcControllerCalcMeanOrbitByFileRequest** | **AlnesOrbitCalcControllerCalcMeanOrbitByFileRequest**|  | |
 | **satelliteId** | [**string**] |  | defaults to undefined|
 
 
 ### Return type
 
 **CommonResponseBAlnesMeanOrbit**
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: */*
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+|**200** | OK |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **alnesOrbitCalcControllerDownloadCtlFile**
+> CommonResponseObject alnesOrbitCalcControllerDownloadCtlFile(generateOrbitalFileDTO)
+
+
+### Example
+
+```typescript
+import {
+    AlnesOrbitCalcControllerApi,
+    Configuration,
+    GenerateOrbitalFileDTO
+} from './api';
+
+const configuration = new Configuration();
+const apiInstance = new AlnesOrbitCalcControllerApi(configuration);
+
+let generateOrbitalFileDTO: GenerateOrbitalFileDTO; //
+
+const { status, data } = await apiInstance.alnesOrbitCalcControllerDownloadCtlFile(
+    generateOrbitalFileDTO
+);
+```
+
+### Parameters
+
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **generateOrbitalFileDTO** | **GenerateOrbitalFileDTO**|  | |
+
+
+### Return type
+
+**CommonResponseObject**
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: */*
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+|**200** | OK |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **alnesOrbitCalcControllerDownloadOrbitTxt**
+> CommonResponseObject alnesOrbitCalcControllerDownloadOrbitTxt(generateOrbitalFileDTO)
+
+
+### Example
+
+```typescript
+import {
+    AlnesOrbitCalcControllerApi,
+    Configuration,
+    GenerateOrbitalFileDTO
+} from './api';
+
+const configuration = new Configuration();
+const apiInstance = new AlnesOrbitCalcControllerApi(configuration);
+
+let generateOrbitalFileDTO: GenerateOrbitalFileDTO; //
+
+const { status, data } = await apiInstance.alnesOrbitCalcControllerDownloadOrbitTxt(
+    generateOrbitalFileDTO
+);
+```
+
+### Parameters
+
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **generateOrbitalFileDTO** | **GenerateOrbitalFileDTO**|  | |
+
+
+### Return type
+
+**CommonResponseObject**
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: */*
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+|**200** | OK |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **alnesOrbitCalcControllerGetEclipseData**
+> CommonResponseListEclipseCycle alnesOrbitCalcControllerGetEclipseData(queryEclipseDataDTO)
+
+
+### Example
+
+```typescript
+import {
+    AlnesOrbitCalcControllerApi,
+    Configuration,
+    QueryEclipseDataDTO
+} from './api';
+
+const configuration = new Configuration();
+const apiInstance = new AlnesOrbitCalcControllerApi(configuration);
+
+let queryEclipseDataDTO: QueryEclipseDataDTO; //
+
+const { status, data } = await apiInstance.alnesOrbitCalcControllerGetEclipseData(
+    queryEclipseDataDTO
+);
+```
+
+### Parameters
+
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **queryEclipseDataDTO** | **QueryEclipseDataDTO**|  | |
+
+
+### Return type
+
+**CommonResponseListEclipseCycle**
 
 ### Authorization
 
@@ -245,6 +403,108 @@ const { status, data } = await apiInstance.alnesOrbitCalcControllerManualEndPlan
 |Name | Type | Description  | Notes|
 |------------- | ------------- | ------------- | -------------|
 | **manualSatelliteDTO** | **ManualSatelliteDTO**|  | |
+
+
+### Return type
+
+**CommonResponseObject**
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: */*
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+|**200** | OK |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **alnesOrbitCalcControllerOrbitListenExcel**
+> CommonResponseObject alnesOrbitCalcControllerOrbitListenExcel(generateOrbitalFileDTO)
+
+
+### Example
+
+```typescript
+import {
+    AlnesOrbitCalcControllerApi,
+    Configuration,
+    GenerateOrbitalFileDTO
+} from './api';
+
+const configuration = new Configuration();
+const apiInstance = new AlnesOrbitCalcControllerApi(configuration);
+
+let generateOrbitalFileDTO: GenerateOrbitalFileDTO; //
+
+const { status, data } = await apiInstance.alnesOrbitCalcControllerOrbitListenExcel(
+    generateOrbitalFileDTO
+);
+```
+
+### Parameters
+
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **generateOrbitalFileDTO** | **GenerateOrbitalFileDTO**|  | |
+
+
+### Return type
+
+**CommonResponseObject**
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: */*
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+|**200** | OK |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **alnesOrbitCalcControllerUseCtlData**
+> CommonResponseObject alnesOrbitCalcControllerUseCtlData(useOrbitalDataDTO)
+
+
+### Example
+
+```typescript
+import {
+    AlnesOrbitCalcControllerApi,
+    Configuration,
+    UseOrbitalDataDTO
+} from './api';
+
+const configuration = new Configuration();
+const apiInstance = new AlnesOrbitCalcControllerApi(configuration);
+
+let useOrbitalDataDTO: UseOrbitalDataDTO; //
+
+const { status, data } = await apiInstance.alnesOrbitCalcControllerUseCtlData(
+    useOrbitalDataDTO
+);
+```
+
+### Parameters
+
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **useOrbitalDataDTO** | **UseOrbitalDataDTO**|  | |
 
 
 ### Return type

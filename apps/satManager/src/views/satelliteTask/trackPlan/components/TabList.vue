@@ -6,11 +6,7 @@
       </el-tab-pane>
 
       <el-tab-pane label="星部署轨控规划" name="orbitControl">
-        <OrbitControlTab />
-      </el-tab-pane>
-
-      <el-tab-pane label="历史规划记录" name="historyPlan">
-        <HistoryPlanTab />
+        <OrbitControlTab :active="activeTab === 'orbitControl'" />
       </el-tab-pane>
     </el-tabs>
   </div>
@@ -19,7 +15,6 @@
 <script lang="ts" setup>
 import { ref } from 'vue'
 
-import HistoryPlanTab from './tabs/HistoryPlanTab.vue'
 import OrbitControlTab from './tabs/OrbitControlTab.vue'
 import SatelliteParamsTab from './tabs/SatelliteParamsTab.vue'
 

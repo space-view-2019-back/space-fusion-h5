@@ -5,7 +5,7 @@
       type="primary"
       size="default"
     >
-      备选基准星
+      部署卫星配置
     </Button>
     <Button @click="handleAscendingNode" type="primary">升交点赤经配置</Button>
     <Button @click="handleRelativePhase" type="primary">相对纬度幅角</Button>
