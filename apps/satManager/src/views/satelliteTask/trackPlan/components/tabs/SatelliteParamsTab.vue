@@ -327,6 +327,17 @@
               {{ row.planConfig?.relRaanTolDeg ?? '-' }}
             </template>
           </vxe-column>
+          <vxe-column
+            field="planConfig.useRaanRule"
+            title="相对升交点赤经约束"
+            min-width="150"
+          >
+            <template #default="{ row }">
+              <Tag :type="row.planConfig?.useRaanRule ? 'success' : 'info'">
+                {{ row.planConfig?.useRaanRule ? '是' : '否' }}
+              </Tag>
+            </template>
+          </vxe-column>
         </vxe-colgroup>
 
         <!-- 轨控配置 -->
@@ -614,7 +625,9 @@ const fetchEclipseData = async (row: SatelliteDetailWithId, hour: number) => {
         hour,
       })
     if (res?.data?.status) {
-      eclipseDataList.value = Array.isArray(res?.data?.info) ? res.data.info : []
+      eclipseDataList.value = Array.isArray(res?.data?.info)
+        ? res.data.info
+        : []
       return
     }
     ElMessage.warning(res?.data?.message || '获取地影区数据失败')
@@ -633,12 +646,12 @@ const getEclipseData = async (row: SatelliteDetailWithId) => {
   eclipseDialogVisible.value = true
 }
 
-const handleEclipseHourChange = async (step: -1 | 1) => {
+const handleEclipseHourChange = async (nextHour: number) => {
   const row = eclipseDialogRow.value as SatelliteDetailWithId | null
   if (!row?.satelliteId) return
-  const nextHour = Math.min(240, Math.max(24, eclipseHour.value + step))
-  if (nextHour === eclipseHour.value) return
-  eclipseHour.value = nextHour
+  const normalizedHour = Math.min(240, Math.max(24, nextHour))
+  if (normalizedHour === eclipseHour.value) return
+  eclipseHour.value = normalizedHour
   await fetchEclipseData(row, eclipseHour.value)
 }
 

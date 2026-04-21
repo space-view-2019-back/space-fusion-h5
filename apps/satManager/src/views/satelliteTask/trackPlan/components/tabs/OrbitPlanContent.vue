@@ -113,6 +113,7 @@
             max-height="300"
           >
             <vxe-column type="seq" title="序号" width="60" />
+            <vxe-column field="batchNo" title="批次编号" min-width="140" />
             <vxe-column
               field="ignitionIndex"
               title="批次内点火序号"
@@ -201,7 +202,7 @@ const formatOrbitalElements = (orbit: any): string => {
   const m = orbit.meanAnomaly?.toFixed(6) ?? '-'
   let str = `a=${a}km, e=${e}, i=${i}°, Ω=${omega}°, ω=${w}°, M=${m}°`
   if (satelliteAt) str += `, GNSS时间=${satelliteAt}`
-  if (createAt) str += `, GNSS时间=${createAt}`
+  if (createAt) str += `, 创建时间=${createAt}`
   return str
 }
 </script>

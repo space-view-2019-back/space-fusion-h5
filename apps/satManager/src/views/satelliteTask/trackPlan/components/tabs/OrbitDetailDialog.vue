@@ -65,7 +65,13 @@
         <el-descriptions :column="4" border class="flex-1">
           <template v-for="item in planConfigItems" :key="item.label">
             <el-descriptions-item :label="item.label">
-              {{ item.value }}
+              <Tag
+                v-if="item.label === '相对升交点赤经约束'"
+                :type="item.value === '是' ? 'success' : 'info'"
+              >
+                {{ item.value }}
+              </Tag>
+              <template v-else>{{ item.value }}</template>
             </el-descriptions-item>
           </template>
         </el-descriptions>
@@ -303,8 +309,12 @@ const planConfigItems = computed(() => {
       value: formatNum(cfg.raiseTgtPhFineLoDeg),
     },
     {
-      label: '升交点经度允许偏差 (°)',
+      label: '相对升交点经度允许偏差(°)',
       value: formatNum(cfg.relRaanTolDeg),
+    },
+    {
+      label: '相对升交点赤经约束',
+      value: cfg.useRaanRule ? '是' : '否',
     },
     {
       label: '部署阶段',

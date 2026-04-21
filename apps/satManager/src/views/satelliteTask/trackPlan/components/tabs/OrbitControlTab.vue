@@ -40,6 +40,18 @@
           <SelectOption label="规划失败" :value="2" />
         </Select>
       </FormLabel>
+      <FormLabel label="是否使用该策略" pickerLabelClass="mr-[32px]">
+        <Select
+          v-model="searchForm.useData"
+          size="small"
+          placeholder="请选择"
+          clearable
+          class="w-[120px]!"
+        >
+          <SelectOption label="是" :value="true" />
+          <SelectOption label="否" :value="false" />
+        </Select>
+      </FormLabel>
       <Button
         type="primary"
         size="small"
@@ -259,6 +271,7 @@ const searchForm = reactive({
   satelliteId: '' as string | undefined,
   timeRange: [] as string[],
   status: 1,
+  useData: undefined,
 })
 
 // 卫星选项列表
@@ -341,6 +354,9 @@ const fetchTableData = async () => {
     if (searchForm.status !== undefined) {
       params.status = searchForm.status
     }
+    // 是否使用该策略
+    // @ts-ignore
+    params.useData = searchForm.useData
     // 时间范围
     if (searchForm.timeRange && searchForm.timeRange.length === 2) {
       params.startTime = searchForm.timeRange[0]
@@ -490,6 +506,7 @@ watch(
     satelliteId: searchForm.satelliteId,
     timeRange: searchForm.timeRange,
     status: searchForm.status,
+    useData: searchForm.useData,
   }),
   () => {
     current.value = 1

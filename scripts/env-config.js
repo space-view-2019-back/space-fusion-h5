@@ -77,19 +77,19 @@ const BACKEND_ENVIRONMENTS = {
   PROD: {
     name: '线上环境',
     apiUrl: 'https://fusion.qxsjcloud.com:9988/sf-api',
-    websocketUrl: 'wss://api.qxsjcloud.com',
+    websocketUrl: 'wss://fusion.qxsjcloud.com:9988/sf-api',
   },
   TestSatManager: {
     name: '测试星云卫星平台',
-    apiUrl: 'http://10.67.194.38:31745',
-    websocketUrl: 'ws://10.67.194.38:31745',
+    apiUrl: 'https://api.qxsjcloud.com',
+    websocketUrl: 'wss://api.qxsjcloud.com',
   },
 }
 
 // 默认配置
 const DEFAULT_CONFIG = {
   host: 'auto', // 'auto' 表示自动获取内网IP，也可以指定具体IP
-  environment: 'PROD',
+  environment: 'WH',
   outputFile: '.env.development',
   includeComments: true,
   includeOtherEnvironments: true,

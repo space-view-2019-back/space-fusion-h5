@@ -59,7 +59,7 @@
         <el-col :span="12" v-if="!isUseGNSS">
           <el-form-item label="时间范围" prop="basicDatetimerange">
             <DatePicker
-              v-model="formData.basicDatetimerange"
+              v-model="basicDatetimerangeDraft"
               type="datetimerange"
               :default-time="defaultTimeRange"
               :shortcuts="timeRangeShortcuts"
@@ -67,6 +67,7 @@
               value-format="YYYY-MM-DD HH:mm:ss"
               format="YYYY-MM-DD HH:mm:ss"
               :disabled-date="disabledDate"
+              @change="handleBasicRangeChange"
               class="w-full!"
             />
           </el-form-item>
@@ -137,7 +138,7 @@
         <el-col :span="12" v-if="!isUseGNSS">
           <el-form-item label="时间范围" prop="datetimerange">
             <DatePicker
-              v-model="formData.datetimerange"
+              v-model="datetimerangeDraft"
               type="datetimerange"
               placeholder="请选择时间范围"
               value-format="YYYY-MM-DD HH:mm:ss"
@@ -145,6 +146,7 @@
               :shortcuts="timeRangeShortcuts"
               format="YYYY-MM-DD HH:mm:ss"
               :disabled-date="disabledDate"
+              @change="handleLocalRangeChange"
               class="w-full!"
             />
           </el-form-item>
@@ -347,6 +349,20 @@
           </el-form-item>
         </el-col>
         <el-col :span="6">
+          <el-form-item
+            label="相对升交点赤经约束"
+            prop="localControlConfig.useRaanRule"
+          >
+            <Switch
+              v-model="formData.localControlConfig.useRaanRule"
+              active-text="是"
+              inactive-text="否"
+            />
+          </el-form-item>
+        </el-col>
+      </el-row>
+      <el-row :gutter="20">
+        <el-col :span="6">
           <el-form-item label="部署阶段" prop="localControlConfig.depStage">
             <el-select
               size="default"
@@ -532,6 +548,7 @@ const DEFAULT_PLAN_CONFIG = {
   raiseTgtPhFineHiDeg: undefined,
   raiseTgtPhFineLoDeg: undefined,
   relRaanTolDeg: undefined,
+  useRaanRule: false,
   depStage: '0',
 } as const
 
@@ -604,6 +621,7 @@ interface FormPlanConfig {
   raiseTgtPhFineHiDeg: number | undefined
   raiseTgtPhFineLoDeg: number | undefined
   relRaanTolDeg: number | undefined
+  useRaanRule: boolean
   depStage: string
 }
 
@@ -643,6 +661,9 @@ const formData = reactive<{
   localControlConfig: { ...DEFAULT_PLAN_CONFIG },
   orbitControlConfig: { ...DEFAULT_ORBIT_CONFIG },
 })
+
+const basicDatetimerangeDraft = ref<string[]>([])
+const datetimerangeDraft = ref<string[]>([])
 
 const formRules: FormRules = {
   basicSatelliteId: [
@@ -791,6 +812,7 @@ const fetchBasicParams = async () => {
         raiseTgtPhFineHiDeg: jsonData.raiseTgtPhFineHiDeg ?? undefined,
         raiseTgtPhFineLoDeg: jsonData.raiseTgtPhFineLoDeg ?? undefined,
         relRaanTolDeg: jsonData.relRaanTolDeg ?? undefined,
+        useRaanRule: Boolean(jsonData.useRaanRule),
         depStage: String(jsonData.depStage ?? 0) as any,
       }
     }
@@ -948,6 +970,22 @@ const handleLocalFileRemove = () => handleLocalFileRemoveFn(localSatellite)
 
 // ==================== 表单操作 ====================
 
+const handleBasicRangeChange = (
+  value: string | number | Date | (string | number | Date)[] | null
+) => {
+  formData.basicDatetimerange = Array.isArray(value)
+    ? value.filter((item): item is string => typeof item === 'string')
+    : []
+}
+
+const handleLocalRangeChange = (
+  value: string | number | Date | (string | number | Date)[] | null
+) => {
+  formData.datetimerange = Array.isArray(value)
+    ? value.filter((item): item is string => typeof item === 'string')
+    : []
+}
+
 const resetForm = () => {
   Object.assign(formData, {
     basicSatelliteId: '',
@@ -960,6 +998,8 @@ const resetForm = () => {
     localControlConfig: { ...DEFAULT_PLAN_CONFIG },
     orbitControlConfig: { ...DEFAULT_ORBIT_CONFIG },
   })
+  basicDatetimerangeDraft.value = []
+  datetimerangeDraft.value = []
 }
 
 const handleSubmit = async () => {
@@ -983,6 +1023,7 @@ const handleSubmit = async () => {
       raiseTgtPhFineHiDeg: formData.localControlConfig.raiseTgtPhFineHiDeg,
       raiseTgtPhFineLoDeg: formData.localControlConfig.raiseTgtPhFineLoDeg,
       relRaanTolDeg: formData.localControlConfig.relRaanTolDeg,
+      useRaanRule: formData.localControlConfig.useRaanRule,
       depStage: formData.localControlConfig.depStage,
     } as unknown as OrbitControlPlanConfig
     const orbitConfig = {
@@ -1060,6 +1101,7 @@ watch(
         formData.basicDatetimerange &&
         formData.basicDatetimerange.length > 0
       ) {
+        console.log(formData.basicDatetimerange)
         const orbit = await fetchOrbitByTime(
           formData.basicSatelliteId,
           formData.basicDatetimerange
