@@ -62,6 +62,7 @@
               v-model="formData.basicDatetimerange"
               type="datetimerange"
               :default-time="defaultTimeRange"
+              :shortcuts="timeRangeShortcuts"
               placeholder="请选择时间范围"
               value-format="YYYY-MM-DD HH:mm:ss"
               format="YYYY-MM-DD HH:mm:ss"
@@ -141,6 +142,7 @@
               placeholder="请选择时间范围"
               value-format="YYYY-MM-DD HH:mm:ss"
               :default-time="defaultTimeRange"
+              :shortcuts="timeRangeShortcuts"
               format="YYYY-MM-DD HH:mm:ss"
               :disabled-date="disabledDate"
               class="w-full!"
@@ -662,6 +664,31 @@ const formRules: FormRules = {
 const disabledDate = (time: Date) => {
   return time.getTime() > Date.now()
 }
+
+const createRecentHoursRange = (hours: number): [Date, Date] => {
+  const end = new Date()
+  const start = new Date(end.getTime() - hours * 60 * 60 * 1000)
+  return [start, end]
+}
+
+const timeRangeShortcuts = [
+  {
+    text: '3小时',
+    value: () => createRecentHoursRange(3),
+  },
+  {
+    text: '近6小时',
+    value: () => createRecentHoursRange(6),
+  },
+  {
+    text: '近12小时',
+    value: () => createRecentHoursRange(12),
+  },
+  {
+    text: '近1天',
+    value: () => createRecentHoursRange(24),
+  },
+]
 
 const formatOrbitalElements = (orbit: BAlnesMeanOrbit | undefined): string => {
   if (!orbit) return ''
