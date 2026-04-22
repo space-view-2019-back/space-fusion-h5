@@ -65,7 +65,6 @@
             class="add-button !ml-[8px] !border-none !bg-(--info-color) !py-[4px]"
             @click="openApprovalListDialog"
             v-if="!AppStore.isMobile"
-            v-auth="['权限配置', useRoute()]"
           >
             <div class="flex items-center">
               <div
@@ -144,8 +143,8 @@ import { SvgIcon } from '@monorepo/svgIcon'
 import { Button, Input } from '@monorepo/ui'
 
 import AddOrUpdateDataBase from './AddOrUpdateDataBase.vue'
-import KnowledgeBaseApprovalListDialog from './KnowledgeBaseApprovalListDialog.vue'
 import DataBaseFileListDialog from './DataBaseFileListDialog.vue'
+import KnowledgeBaseApprovalListDialog from './KnowledgeBaseApprovalListDialog.vue'
 import KnowledgeCard from './KnowledgeCard.vue'
 import KnowledgeCardMobile from './KnowledgeCardMobile.vue'
 import PermissionConfigDialog from './PermissionConfigDialog.vue'
