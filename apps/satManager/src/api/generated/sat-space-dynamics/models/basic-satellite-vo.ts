@@ -19,6 +19,7 @@ import type { BAlnesMeanOrbit } from './balnes-mean-orbit';
 
 export interface BasicSatelliteVO {
     'satelliteName'?: string;
+    'satelliteId'?: string;
     'catalogNumber'?: string;
     'epoch'?: string;
     'updateTime'?: string;

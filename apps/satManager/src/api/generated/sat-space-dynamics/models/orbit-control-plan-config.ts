@@ -29,6 +29,7 @@ export interface OrbitControlPlanConfig {
     'relRaanTolDeg': number;
     'forecastDataDay': number;
     'depStage': OrbitControlPlanConfigDepStageEnum;
+    'useRaanRule'?: boolean;
 }
 
 export const OrbitControlPlanConfigDepStageEnum = {

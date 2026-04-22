@@ -17,6 +17,7 @@ Name | Type | Description | Notes
 **countId** | **string** |  | [optional] [default to undefined]
 **satelliteIdList** | **Array&lt;string&gt;** |  | [optional] [default to undefined]
 **status** | **number** |  | [optional] [default to undefined]
+**useData** | **boolean** |  | [optional] [default to undefined]
 **startTime** | **string** |  | [optional] [default to undefined]
 **endTime** | **string** |  | [optional] [default to undefined]
 **pages** | **string** |  | [optional] [default to undefined]
@@ -39,6 +40,7 @@ const instance: QueryOrbitalCtlDTO = {
     countId,
     satelliteIdList,
     status,
+    useData,
     startTime,
     endTime,
     pages,

@@ -6,6 +6,7 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **ignitionIndex** | **number** |  | [optional] [default to undefined]
+**batchNo** | **string** |  | [optional] [default to undefined]
 **thrusterStartTime** | **string** |  | [optional] [default to undefined]
 **ignitionStartTime** | **string** |  | [optional] [default to undefined]
 **ignitionEndTime** | **string** |  | [optional] [default to undefined]
@@ -18,6 +19,7 @@ import { FUREQ13IgnitionTimingDTO } from './api';
 
 const instance: FUREQ13IgnitionTimingDTO = {
     ignitionIndex,
+    batchNo,
     thrusterStartTime,
     ignitionStartTime,
     ignitionEndTime,

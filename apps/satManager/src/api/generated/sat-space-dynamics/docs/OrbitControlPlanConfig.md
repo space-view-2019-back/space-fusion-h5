@@ -19,6 +19,7 @@ Name | Type | Description | Notes
 **relRaanTolDeg** | **number** |  | [default to undefined]
 **forecastDataDay** | **number** |  | [default to undefined]
 **depStage** | **string** |  | [default to undefined]
+**useRaanRule** | **boolean** |  | [optional] [default to undefined]
 
 ## Example
 
@@ -40,6 +41,7 @@ const instance: OrbitControlPlanConfig = {
     relRaanTolDeg,
     forecastDataDay,
     depStage,
+    useRaanRule,
 };
 ```
 
