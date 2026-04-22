@@ -95,8 +95,12 @@
             </Tag>
           </template>
         </vxe-column>
-        <vxe-column field="startTime" title="开始时间" min-width="160" />
-        <vxe-column field="endTime" title="轨控首次启动时刻" min-width="160">
+        <vxe-column title="轨道历元（BJT）" min-width="160">
+          <template #default="{ row }">
+            {{ row.conditionDetail?.firstPlan?.basicOrbit?.satelliteAt || '-' }}
+          </template>
+        </vxe-column>
+        <vxe-column title="轨控首次启动时刻（BJT）" min-width="160">
           <template #default="{ row }">
             {{
               row.conditionDetail?.firstPlan?.fureq13OrbitControlResult

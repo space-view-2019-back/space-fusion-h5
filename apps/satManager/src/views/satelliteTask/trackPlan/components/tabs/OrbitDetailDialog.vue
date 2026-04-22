@@ -25,11 +25,17 @@
               {{ getStatusLabel(detailData.status) }}
             </Tag>
           </el-descriptions-item>
-          <el-descriptions-item label="开始时间">
-            {{ detailData.startTime }}
+          <el-descriptions-item label="轨道历元（BJT）">
+            {{
+              detailData.conditionDetail?.firstPlan?.basicOrbit?.satelliteAt ||
+              '-'
+            }}
           </el-descriptions-item>
-          <el-descriptions-item label="结束时间">
-            {{ detailData.endTime }}
+          <el-descriptions-item label="轨控首次启动时刻（BJT）">
+            {{
+              detailData.conditionDetail?.firstPlan?.fureq13OrbitControlResult
+                ?.ignitionTimings?.[0]?.thrusterStartTime || '-'
+            }}
           </el-descriptions-item>
           <el-descriptions-item label="创建者">
             {{ detailData.createBy }}

@@ -121,17 +121,17 @@
             />
             <vxe-column
               field="thrusterStartTime"
-              title="电推启动时刻"
+              title="电推启动时刻（BJT）"
               min-width="180"
             />
             <vxe-column
               field="ignitionStartTime"
-              title="电推点火开始时刻"
+              title="电推点火开始时刻（BJT）"
               min-width="180"
             />
             <vxe-column
               field="ignitionEndTime"
-              title="电推点火结束时刻"
+              title="电推点火结束时刻（BJT）"
               min-width="180"
             />
             <vxe-column
