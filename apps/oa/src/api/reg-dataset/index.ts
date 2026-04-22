@@ -401,6 +401,7 @@ export const getDatasetFileApprovalList = (data: {
   systemId: string
   type: '1' | '2' | '4' // 1待我处理, 2我已处理, 4我发起的
   dataKey?: string // 搜索关键词
+  datasetId?: string // 知识库ID
   applyStatus?: '0' | '1' | '2' | '3' // 审批状态: 0待审批, 1已通过, 2已拒绝, 3已取消
 }) => {
   return request.postJson(
