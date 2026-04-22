@@ -30,13 +30,14 @@
 
       <vxe-column field="status" title="状态" min-width="160" resizable>
         <template #default="{ row }">
-          <Button
+          <Tag
             :type="statusMap[row.status].type"
             size="small"
             class="cursor-auto!"
+            effect="plain"
           >
             {{ statusMap[row.status].label }}
-          </Button>
+          </Tag>
         </template>
       </vxe-column>
 
@@ -81,7 +82,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import { useRoute } from 'vue-router'
 
-import { Button } from '@monorepo/ui'
+import { Button, Tag } from '@monorepo/ui'
 
 import FillInFormDialog from './FillInFormDialog.vue'
 

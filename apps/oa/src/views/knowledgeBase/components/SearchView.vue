@@ -16,7 +16,7 @@
 
     <div
       class="ml-[12px] flex h-full max-w-[calc(100%-240px)] flex-1 px-[8px] pt-[12px]"
-      :class="{ '!ml-0 !p-0': AppStore.isMobile }"
+      :class="{ '!ml-0 !p-0 !w-full !max-w-full': AppStore.isMobile }"
     >
       <div
         class="h-full w-full rounded-[8px] border border-(--border-dark) bg-(--fill-dark) p-[8px] pt-[32px]"
