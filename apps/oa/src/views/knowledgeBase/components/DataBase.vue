@@ -138,6 +138,7 @@ import { useElementSize } from '@vueuse/core'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import { useRoute } from 'vue-router'
+import PinyinMatch from 'pinyin-match'
 
 import { SvgIcon } from '@monorepo/svgIcon'
 import { Button, Input } from '@monorepo/ui'
@@ -169,7 +170,12 @@ const search = ref('')
 const tableList = ref<any[]>([])
 
 const searchList = computed(() => {
-  return tableList.value.filter((item) => item.name.includes(search.value))
+  const keyword = search.value.trim().toLowerCase()
+  if (!keyword) return tableList.value
+
+  return tableList.value.filter((item) =>
+    PinyinMatch.match(String(item.name || '').toLowerCase(), keyword)
+  )
 })
 
 const filteredList = computed(() => {

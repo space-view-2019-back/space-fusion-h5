@@ -456,6 +456,7 @@ const getList = debounce(async () => {
       systemId: app.systemId || '',
       type: form.value.type,
       dataKey: form.value.dataKey,
+      datasetId: props.dataBase.id,
       applyStatus: form.value.approvalStatus || undefined,
       ...(DBStore.taskId ? { id: DBStore.taskId } : {}),
     })
