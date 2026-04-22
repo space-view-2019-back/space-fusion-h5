@@ -66,7 +66,7 @@
           <template v-for="item in planConfigItems" :key="item.label">
             <el-descriptions-item :label="item.label">
               <Tag
-                v-if="item.label === '相对升交点赤经约束'"
+                v-if="item.label === '是否启用'"
                 :type="item.value === '是' ? 'success' : 'info'"
               >
                 {{ item.value }}
@@ -313,7 +313,7 @@ const planConfigItems = computed(() => {
       value: formatNum(cfg.relRaanTolDeg),
     },
     {
-      label: '相对升交点赤经约束',
+      label: '是否启用',
       value: cfg.useRaanRule ? '是' : '否',
     },
     {
