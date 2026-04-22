@@ -22,5 +22,6 @@ export * from './apis/orekit-controller-api';
 export * from './apis/propagate-controller-api';
 export * from './apis/satellite-formation-param-controller-api';
 export * from './apis/satellte-raan-config-controller-api';
+export * from './apis/tle-algorithm-controller-api';
 export * from './apis/tle-controller-api';
 

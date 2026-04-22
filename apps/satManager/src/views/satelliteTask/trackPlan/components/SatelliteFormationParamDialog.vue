@@ -12,12 +12,25 @@
     <div class="formation-param-config">
       <!-- 标题栏 -->
       <div class="title-bar">
-        <Button
+        <!-- <Button
           type="primary"
           @click="handleAddData"
           v-auth="['新增或修改卫星相对参数', route]"
         >
-          新增数据
+          新增数据 -->
+        <Button
+          type="primary"
+          @click="handleAddData(false)"
+          v-auth="['新增或修改卫星相对参数', route]"
+        >
+          新增本星配置
+        </Button>
+        <Button
+          type="primary"
+          @click="handleAddData(true)"
+          v-auth="['新增或修改卫星相对参数', route]"
+        >
+          新增基准星配置
         </Button>
       </div>
 
@@ -48,6 +61,16 @@
             </template>
             <template #default="{ row }">
               <span class="font-normal">{{ row.rowHeader }}</span>
+              <Button
+                @click.stop="handleBatchDelConfirm(row, false)"
+                class="ml-2"
+                size="small"
+                link
+                type="danger"
+                v-auth="['删除卫星相对参数', route]"
+              >
+                删除
+              </Button>
             </template>
           </vxe-column>
 
@@ -56,15 +79,15 @@
             v-for="col in dynamicColumns"
             :key="col.field"
             :field="col.field"
-            :title="col.title"
             min-width="200"
             :edit-render="{}"
+            :edit-config="{ showIcon: false }"
           >
-            <template #default="{ row }">
-              <span v-if="row[col.field] !== undefined">
-                <span>{{ row[col.field] }}</span>
+            <template #header>
+              <div class="flex items-center justify-center">
+                <div>{{ col.title }}</div>
                 <Button
-                  @click.stop="handleDelConfirm(row, col)"
+                  @click.stop="handleBatchDelConfirm(col, true)"
                   class="ml-2"
                   size="small"
                   link
@@ -73,6 +96,21 @@
                 >
                   删除
                 </Button>
+              </div>
+            </template>
+            <template #default="{ row }">
+              <span v-if="row[col.field] !== undefined">
+                <span>{{ row[col.field] }}</span>
+                <!-- <Button
+                  @click.stop="handleDelConfirm(row, col)"
+                  class="ml-2"
+                  size="small"
+                  link
+                  type="danger"
+                  v-auth="['删除卫星相对参数', route]"
+                >
+                  删除
+                </Button> -->
               </span>
               <span v-else class="text-gray-400">-</span>
             </template>
@@ -115,46 +153,19 @@
       ref="formRef"
       :model="addForm"
       :rules="formRules"
-      label-width="120px"
-      label-position="right"
+      label-width="80px"
+      label-position="left"
       size="default"
-      class="px-[32px]"
+      class="px-[24px]"
     >
-      <el-form-item label="本星" prop="satelliteId">
+      <el-form-item label="卫星" prop="satelliteId">
         <SelectV2
           v-model="addForm.satelliteId"
           :options="satelliteOptions"
           clearable
           filterable
-          placeholder="请选择本星"
+          placeholder="请选择卫星"
           class="w-full"
-        />
-      </el-form-item>
-      <el-form-item label="备选基准星" prop="refSatelliteId">
-        <SelectV2
-          v-model="addForm.refSatelliteId"
-          :options="satelliteOptions"
-          clearable
-          filterable
-          placeholder="请选择备选基准星"
-          class="w-full"
-        />
-      </el-form-item>
-      <el-form-item
-        :label="
-          eventName === 'openAscendingNodeDialog' ? '升交点赤经' : '纬度幅角'
-        "
-        prop="value"
-      >
-        <InputNumber
-          v-model="addForm.value"
-          :min="-360"
-          :max="360"
-          :precision="4"
-          :step="1"
-          size="default"
-          class="w-full!"
-          placeholder="请输入ΔΩref值"
         />
       </el-form-item>
     </el-form>
@@ -186,7 +197,10 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 
 import { Button, Dialog, InputNumber, SelectV2 } from '@monorepo/ui'
 
-import type { SaveSatelliteFormationParamDTO } from '@/api/generated/sat-space-dynamics'
+import type {
+  BatchSatelliteFormationParamDTO,
+  SaveSatelliteFormationParamDTO,
+} from '@/api/generated/sat-space-dynamics'
 import { SaveSatelliteFormationParamDTOTypeEnum } from '@/api/generated/sat-space-dynamics'
 import eventbus from '@/utils/eventbus'
 import { satelliteFormationParamApi } from '@/utils/generatedRequest'
@@ -414,25 +428,21 @@ const submitLoading = ref(false)
 // 新增表单数据
 const addForm = reactive({
   satelliteId: '',
-  refSatelliteId: '',
-  value: undefined,
+  type: SaveSatelliteFormationParamDTOTypeEnum.RELATIVE_RAAN,
+  basic: false,
 })
 
 // 表单验证规则
 const formRules: FormRules = {
-  satelliteId: [{ required: true, message: '请选择本星', trigger: 'change' }],
-  refSatelliteId: [
-    { required: true, message: '请选择备选基准星', trigger: 'change' },
-  ],
-  value: [{ required: true, message: '请输入ΔΩref值', trigger: 'blur' }],
+  satelliteId: [{ required: true, message: '请选择卫星', trigger: 'change' }],
 }
 
 // 打开新增对话框
-const handleAddData = () => {
+const handleAddData = (basic: boolean) => {
   Object.assign(addForm, {
     satelliteId: '',
-    refSatelliteId: '',
-    value: '',
+    type: props.type,
+    basic: basic,
   })
   fetchSatelliteList()
   addDialogVisible.value = true
@@ -451,15 +461,14 @@ const handleAddConfirm = async () => {
 
   submitLoading.value = true
   try {
-    const params: SaveSatelliteFormationParamDTO = {
+    const params: BatchSatelliteFormationParamDTO = {
       satelliteId: addForm.satelliteId,
-      refSatelliteId: addForm.refSatelliteId,
-      value: Number(addForm.value),
       type: props.type,
+      basic: addForm.basic,
     }
 
     const res =
-      await satelliteFormationParamApi.satelliteFormationParamControllerSaveOrUpdate(
+      await satelliteFormationParamApi.satelliteFormationParamControllerBatchSave(
         params
       )
     if (res.data?.status) {
@@ -558,6 +567,41 @@ const handleDelConfirm = async (row: TableRow, col: DynamicColumn) => {
   }
 }
 
+const handleBatchDelConfirm = async (
+  row: TableRow | DynamicColumn,
+  basic: boolean
+) => {
+  const satelliteId = row.satelliteId
+  if (!satelliteId) {
+    ElMessage.warning('未找到卫星ID')
+    return
+  }
+  try {
+    await ElMessageBox.confirm('确定删除该卫星的所有数据吗？', '提示', {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning',
+    })
+    const res =
+      await satelliteFormationParamApi.satelliteFormationParamControllerBatchRemove(
+        {
+          satelliteId: satelliteId,
+          type: props.type,
+          basic: basic,
+        }
+      )
+    if (res.data?.status) {
+      ElMessage.success('批量删除成功')
+      await fetchTableData()
+      initTableData()
+      // 通知 SatelliteParamsTab 刷新数据
+      eventbus.$emit('refreshFormationParams')
+    }
+  } catch (error) {
+    console.error('批量删除失败:', error)
+  }
+}
+
 // 监听打开事件
 onMounted(() => {
   eventbus.$on(props.eventName, openDialog)
@@ -574,6 +618,9 @@ onBeforeUnmount(() => {
   :deep(.el-dialog__body) {
     height: calc(70vh - 120px);
   }
+  :deep(.vxe-cell--edit-icon) {
+    display: none !important;
+  }
   .formation-param-config {
     display: flex;
     flex-direction: column;
@@ -582,7 +629,6 @@ onBeforeUnmount(() => {
 
     .title-bar {
       display: flex;
-      justify-content: space-between;
       align-items: center;
       margin-bottom: 20px;
     }

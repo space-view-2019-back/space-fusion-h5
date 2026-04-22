@@ -9,6 +9,7 @@ apis/orekit-controller-api.ts
 apis/propagate-controller-api.ts
 apis/satellite-formation-param-controller-api.ts
 apis/satellte-raan-config-controller-api.ts
+apis/tle-algorithm-controller-api.ts
 apis/tle-controller-api.ts
 base.ts
 common.ts
@@ -33,6 +34,7 @@ docs/BTemperature.md
 docs/BTle.md
 docs/BasicSatelliteDetail.md
 docs/BasicSatelliteVO.md
+docs/BatchSatelliteFormationParamDTO.md
 docs/CalcMeanOrbitDTO.md
 docs/CalculationResult.md
 docs/CesiumControllerApi.md
@@ -45,6 +47,7 @@ docs/CommonResponseListBSatelliteDegConfig.md
 docs/CommonResponseListBSatelliteFormationParam.md
 docs/CommonResponseListBTle.md
 docs/CommonResponseListEclipseCycle.md
+docs/CommonResponseListOrbitEvolutionAnalysisDTO.md
 docs/CommonResponseListStationVisibilityResult.md
 docs/CommonResponseLong.md
 docs/CommonResponseObject.md
@@ -72,6 +75,7 @@ docs/OrbitControlPlanConfig.md
 docs/OrbitControllerApi.md
 docs/OrbitControllerConditionDTO.md
 docs/OrbitControllerResultDTO.md
+docs/OrbitEvolutionAnalysisDTO.md
 docs/OrbitSliceVO.md
 docs/OrbitalElements.md
 docs/OrbitalPeriodDTO.md
@@ -103,6 +107,8 @@ docs/SatellteRaanConfigControllerApi.md
 docs/SaveSatelliteFormationParamDTO.md
 docs/StationVisibilityAnalysisDTO.md
 docs/StationVisibilityResult.md
+docs/TleAlgorithmControllerApi.md
+docs/TleBatchQueryAlgorithmCalcDTO.md
 docs/TleControllerApi.md
 docs/TleData.md
 docs/UseOrbitalDataDTO.md
@@ -118,6 +124,7 @@ models/balnes-mean-orbit.ts
 models/balnes-orbit-ctl.ts
 models/basic-satellite-detail.ts
 models/basic-satellite-vo.ts
+models/batch-satellite-formation-param-dto.ts
 models/bcurve-point.ts
 models/bcurve.ts
 models/bding-talk-robot.ts
@@ -140,6 +147,7 @@ models/common-response-list-bsatellite-formation-param.ts
 models/common-response-list-bsatellite.ts
 models/common-response-list-btle.ts
 models/common-response-list-eclipse-cycle.ts
+models/common-response-list-orbit-evolution-analysis-dto.ts
 models/common-response-list-station-visibility-result.ts
 models/common-response-long.ts
 models/common-response-object.ts
@@ -166,6 +174,7 @@ models/orbit-control-config.ts
 models/orbit-control-plan-config.ts
 models/orbit-controller-condition-dto.ts
 models/orbit-controller-result-dto.ts
+models/orbit-evolution-analysis-dto.ts
 models/orbit-slice-vo.ts
 models/orbital-elements.ts
 models/orbital-period-dto.ts
@@ -193,6 +202,7 @@ models/satellite-manual-deploy-dto.ts
 models/save-satellite-formation-param-dto.ts
 models/station-visibility-analysis-dto.ts
 models/station-visibility-result.ts
+models/tle-batch-query-algorithm-calc-dto.ts
 models/tle-data.ts
 models/use-orbital-data-dto.ts
 models/zte-batch-tle-data-vo.ts

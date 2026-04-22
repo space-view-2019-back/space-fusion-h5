@@ -16,6 +16,7 @@
 
 export interface FUREQ13IgnitionTimingDTO {
     'ignitionIndex'?: number;
+    'batchNo'?: string;
     'thrusterStartTime'?: string;
     'ignitionStartTime'?: string;
     'ignitionEndTime'?: string;

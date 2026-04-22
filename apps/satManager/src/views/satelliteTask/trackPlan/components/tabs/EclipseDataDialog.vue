@@ -23,12 +23,12 @@
 
       <div class="basic-info">
         <div class="info-item">
-          <span class="label">GNSS时间：</span>
-          <span class="value">{{ rowData?.epoch || '-' }}</span>
-        </div>
-        <div class="info-item">
           <span class="label">更新时间（BJT）：</span>
           <span class="value">{{ rowData?.updateTime || '-' }}</span>
+        </div>
+        <div class="info-item">
+          <span class="label">GNSS时间：</span>
+          <span class="value">{{ rowData?.epoch || '-' }}</span>
         </div>
         <div class="info-item orbit-info">
           <span class="label text-(--primary-color)!">轨道平根数（TOD）：</span>

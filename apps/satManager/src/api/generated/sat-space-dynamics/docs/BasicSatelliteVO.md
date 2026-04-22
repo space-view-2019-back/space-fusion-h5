@@ -6,6 +6,7 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **satelliteName** | **string** |  | [optional] [default to undefined]
+**satelliteId** | **string** |  | [optional] [default to undefined]
 **catalogNumber** | **string** |  | [optional] [default to undefined]
 **epoch** | **string** |  | [optional] [default to undefined]
 **updateTime** | **string** |  | [optional] [default to undefined]
@@ -20,6 +21,7 @@ import { BasicSatelliteVO } from './api';
 
 const instance: BasicSatelliteVO = {
     satelliteName,
+    satelliteId,
     catalogNumber,
     epoch,
     updateTime,

@@ -22,6 +22,8 @@ export interface BSatelliteFormationParam {
     'valueJson'?: string;
     'type'?: BSatelliteFormationParamTypeEnum;
     'jsonData'?: object;
+    'satelliteName'?: string;
+    'refSatelliteName'?: string;
 }
 
 export const BSatelliteFormationParamTypeEnum = {

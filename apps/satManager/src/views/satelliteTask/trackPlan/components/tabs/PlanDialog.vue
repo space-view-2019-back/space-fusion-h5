@@ -349,10 +349,7 @@
           </el-form-item>
         </el-col>
         <el-col :span="6">
-          <el-form-item
-            label="相对升交点赤经约束"
-            prop="localControlConfig.useRaanRule"
-          >
+          <el-form-item label="相对升交点赤经约束是否启用" prop="localControlConfig.useRaanRule">
             <Switch
               v-model="formData.localControlConfig.useRaanRule"
               active-text="是"

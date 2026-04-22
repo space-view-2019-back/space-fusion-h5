@@ -10,6 +10,7 @@ Name | Type | Description | Notes
 **plannedDeltaA** | **number** |  | [optional] [default to undefined]
 **estimatedFuelConsumption** | **number** |  | [optional] [default to undefined]
 **ignitionTimings** | [**Array&lt;FUREQ13IgnitionTimingDTO&gt;**](FUREQ13IgnitionTimingDTO.md) |  | [optional] [default to undefined]
+**batchNo** | **number** |  | [optional] [default to undefined]
 
 ## Example
 
@@ -22,6 +23,7 @@ const instance: FUREQ13OrbitControlResultDTO = {
     plannedDeltaA,
     estimatedFuelConsumption,
     ignitionTimings,
+    batchNo,
 };
 ```
 

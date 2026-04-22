@@ -23,5 +23,6 @@ export interface FUREQ13OrbitControlResultDTO {
     'plannedDeltaA'?: number;
     'estimatedFuelConsumption'?: number;
     'ignitionTimings'?: Array<FUREQ13IgnitionTimingDTO>;
+    'batchNo'?: number;
 }
 

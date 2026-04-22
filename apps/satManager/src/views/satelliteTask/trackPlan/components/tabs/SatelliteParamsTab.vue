@@ -38,12 +38,12 @@
           <span class="value">{{ basicSatellite.catalogNumber || '-' }}</span>
         </div>
         <div class="info-item">
-          <span class="label">GNSS时间：</span>
-          <span class="value">{{ basicSatellite.epoch || '-' }}</span>
+          <span class="label">更新时间（BJT）：</span>
+          <span class="value">{{ basicSatellite.updateTime || '-' }}</span>
         </div>
         <div class="info-item">
-          <span class="label">更新时间(BJT)：</span>
-          <span class="value">{{ basicSatellite.updateTime || '-' }}</span>
+          <span class="label">GNSS时间（BJT）：</span>
+          <span class="value">{{ basicSatellite.epoch || '-' }}</span>
         </div>
         <div class="info-item orbit-info" v-if="basicSatellite.meanOrbit">
           <span class="label text-(--primary-color)!">轨道平根数（TOD）：</span>
@@ -93,12 +93,12 @@
             min-width="120"
           />
           <vxe-column field="catalogNumber" title="NORAD编号" min-width="120" />
-          <vxe-column field="epoch" title="GNSS时间" min-width="150" />
           <vxe-column
             field="updateTime"
             title="更新时间（BJT）"
             min-width="160"
           />
+          <vxe-column field="epoch" title="GNSS时间（BJT）" min-width="150" />
         </vxe-colgroup>
 
         <!-- 基准星轨道参数 -->
@@ -327,11 +327,13 @@
               {{ row.planConfig?.relRaanTolDeg ?? '-' }}
             </template>
           </vxe-column>
-          <vxe-column
-            field="planConfig.useRaanRule"
-            title="相对升交点赤经约束"
-            min-width="150"
-          >
+          <vxe-column field="planConfig.useRaanRule" min-width="150">
+            <template #header>
+              <div class="flex flex-col items-center">
+                <span>相对升交点赤经约束</span>
+                <span>是否启用</span>
+              </div>
+            </template>
             <template #default="{ row }">
               <Tag :type="row.planConfig?.useRaanRule ? 'success' : 'info'">
                 {{ row.planConfig?.useRaanRule ? '是' : '否' }}
@@ -790,6 +792,7 @@ defineExpose({
     .detail-link {
       color: var(--primary-color);
       cursor: pointer;
+
       &:hover {
         text-decoration: underline;
       }

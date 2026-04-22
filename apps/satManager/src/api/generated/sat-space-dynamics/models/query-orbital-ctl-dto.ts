@@ -36,6 +36,7 @@ export interface QueryOrbitalCtlDTO {
     'countId'?: string;
     'satelliteIdList'?: Array<string>;
     'status'?: number;
+    'useData'?: boolean;
     'startTime'?: string;
     'endTime'?: string;
     'pages'?: string;
