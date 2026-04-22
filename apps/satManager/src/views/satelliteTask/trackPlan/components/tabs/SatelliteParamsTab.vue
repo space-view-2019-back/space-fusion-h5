@@ -2,25 +2,11 @@
   <div class="satellite-params-tab" ref="tabContainer">
     <!-- 工具栏 -->
     <div class="toolbar">
-      <Button
-        type="primary"
-        size="small"
-        plain
-        :loading="refreshing"
-        :icon="Refresh"
-        @click="handleRefresh"
-      >
+      <Button type="primary" size="small" plain :loading="refreshing" :icon="Refresh" @click="handleRefresh">
         刷新数据
       </Button>
 
-      <Button
-        class="ml-auto"
-        type="primary"
-        size="small"
-        plain
-        :icon="Download"
-        @click="exportEvent"
-      >
+      <Button class="ml-auto" type="primary" size="small" plain :icon="Download" @click="exportEvent">
         导出
       </Button>
     </div>
@@ -51,10 +37,7 @@
             {{ formatOrbitalElements(basicSatellite.meanOrbit) }}
           </span>
         </div>
-        <div
-          class="info-item orbit-info"
-          v-if="basicSatellite.meanOrbit?.orbitalElements"
-        >
+        <div class="info-item orbit-info" v-if="basicSatellite.meanOrbit?.orbitalElements">
           <span class="label text-(--success-color)!">
             轨道平根数（J2000）：
           </span>
@@ -71,33 +54,15 @@
     </div>
 
     <div class="flex-1 overflow-hidden" ref="tableContainer">
-      <vxe-table
-        ref="tableRef"
-        border
-        :data="tableList"
-        :height="height"
-        :row-config="{ useKey: true, keyField: 'satelliteId' }"
-        :scroll-y="{ enabled: true, gt: 20 }"
-        :scroll-x="{ enabled: true }"
-        :loading="loading"
-        :export-config="exportConfig"
-        align="center"
-        class="params-table"
-      >
+      <vxe-table ref="tableRef" border :data="tableList" :height="height"
+        :row-config="{ useKey: true, keyField: 'satelliteId' }" :scroll-y="{ enabled: true, gt: 20 }"
+        :scroll-x="{ enabled: true }" :loading="loading" :export-config="exportConfig" align="center"
+        class="params-table">
         <!-- 本星表 -->
         <vxe-colgroup title="本星表">
-          <vxe-column
-            field="satelliteName"
-            title="卫星名称"
-            fixed="left"
-            min-width="120"
-          />
+          <vxe-column field="satelliteName" title="卫星名称" fixed="left" min-width="120" />
           <vxe-column field="catalogNumber" title="NORAD编号" min-width="120" />
-          <vxe-column
-            field="updateTime"
-            title="更新时间（BJT）"
-            min-width="160"
-          />
+          <vxe-column field="updateTime" title="更新时间（BJT）" min-width="160" />
           <vxe-column field="epoch" title="GNSS时间" min-width="150" />
         </vxe-colgroup>
 
@@ -209,11 +174,7 @@
               {{ row.refRaan?.toFixed(4) || '-' }}
             </template>
           </vxe-column>
-          <vxe-column
-            title="相对纬度幅角(°)"
-            min-width="120"
-            field="refArgOfLat"
-          >
+          <vxe-column title="相对纬度幅角(°)" min-width="120" field="refArgOfLat">
             <template #default="{ row }">
               {{ row.refArgOfLat?.toFixed(4) || '-' }}
             </template>
@@ -222,40 +183,24 @@
 
         <!-- 规划配置 -->
         <vxe-colgroup title="规划配置">
-          <vxe-column
-            field="planConfig.depStage"
-            title="部署阶段"
-            min-width="100"
-          >
+          <vxe-column field="planConfig.depStage" title="部署阶段" min-width="100">
             <template #default="{ row }">
               <Tag :type="getDeployStageTagType(row.planConfig?.depStage)">
                 {{ getDeployStageLabel(row.planConfig?.depStage) }}
               </Tag>
             </template>
           </vxe-column>
-          <vxe-column
-            field="planConfig.minRevFirstAuto"
-            title="首控最小圈号"
-            min-width="120"
-          >
+          <vxe-column field="planConfig.minRevFirstAuto" title="首控最小圈号" min-width="120">
             <template #default="{ row }">
               {{ row.planConfig?.minRevFirstAuto ?? '-' }}
             </template>
           </vxe-column>
-          <vxe-column
-            field="planConfig.autoPlanDur"
-            title="自主轨控规划时长(天)"
-            min-width="160"
-          >
+          <vxe-column field="planConfig.autoPlanDur" title="自主轨控规划时长(天)" min-width="160">
             <template #default="{ row }">
               {{ row.planConfig?.autoPlanDur || '-' }}
             </template>
           </vxe-column>
-          <vxe-column
-            field="planConfig.emgRptCyc"
-            title="应急报送星历延时（天）"
-            min-width="160"
-          >
+          <vxe-column field="planConfig.emgRptCyc" title="应急报送星历延时（天）" min-width="160">
             <template #default="{ row }">
               {{ row.planConfig?.emgRptCyc ?? '-' }}
             </template>
@@ -264,74 +209,48 @@
 
         <!-- 轨控约束关键参数 -->
         <vxe-colgroup title="轨控约束关键参数">
-          <vxe-column
-            field="planConfig.tgtSmaBiasM"
-            title="升轨目标轨道半长轴偏置量(m)"
-            min-width="200"
-          >
+          <vxe-column field="planConfig.tgtSmaBiasM" title="升轨目标轨道半长轴偏置量(m)" min-width="200">
             <template #default="{ row }">
               {{ row.planConfig?.tgtSmaBiasM ?? '-' }}
             </template>
           </vxe-column>
-          <vxe-column
-            field="planConfig.batRaiseCycD"
-            title="单批次升轨控制周期(s)"
-            min-width="180"
-          >
+          <vxe-column field="planConfig.batRaiseCycD" title="单批次升轨控制周期(s)" min-width="180">
             <template #default="{ row }">
               {{ row.planConfig?.batRaiseCycD ?? '-' }}
             </template>
           </vxe-column>
-          <vxe-column
-            field="planConfig.batPlanRaiseM"
-            title="单批次升轨控制周期内计划升轨量(m)"
-            min-width="240"
-          >
+          <vxe-column field="planConfig.batPlanRaiseM" title="单批次升轨控制周期内计划升轨量(m)" min-width="240">
             <template #default="{ row }">
               {{ row.planConfig?.batPlanRaiseM ?? '-' }}
             </template>
           </vxe-column>
-          <vxe-column
-            field="planConfig.raiseTgtPhBiasDeg"
-            title="升轨目标相位偏置量(°)"
-            min-width="170"
-          >
+          <vxe-column field="planConfig.raiseTgtPhBiasDeg" title="升轨目标相位偏置量(°)" min-width="170">
             <template #default="{ row }">
               {{ row.planConfig?.raiseTgtPhBiasDeg ?? '-' }}
             </template>
           </vxe-column>
-          <vxe-column
-            field="planConfig.raiseTgtPhFineHiDeg"
-            title="升轨目标相位精控阈值上限(°)"
-            min-width="200"
-          >
+          <vxe-column field="planConfig.raiseTgtPhFineHiDeg" title="升轨目标相位精控阈值上限(°)" min-width="200">
             <template #default="{ row }">
               {{ row.planConfig?.raiseTgtPhFineHiDeg ?? '-' }}
             </template>
           </vxe-column>
-          <vxe-column
-            field="planConfig.raiseTgtPhFineLoDeg"
-            title="升轨目标相位精控阈值下限(°)"
-            min-width="200"
-          >
+          <vxe-column field="planConfig.raiseTgtPhFineLoDeg" title="升轨目标相位精控阈值下限(°)" min-width="200">
             <template #default="{ row }">
               {{ row.planConfig?.raiseTgtPhFineLoDeg ?? '-' }}
             </template>
           </vxe-column>
-          <vxe-column
-            field="planConfig.relRaanTolDeg"
-            title="相对升交点经度允许偏差(°)"
-            min-width="190"
-          >
+          <vxe-column field="planConfig.relRaanTolDeg" title="相对升交点经度允许偏差(°)" min-width="190">
             <template #default="{ row }">
               {{ row.planConfig?.relRaanTolDeg ?? '-' }}
             </template>
           </vxe-column>
-          <vxe-column
-            field="planConfig.useRaanRule"
-            title="是否启用"
-            min-width="150"
-          >
+          <vxe-column field="planConfig.useRaanRule" min-width="150">
+            <template #header>
+              <div class="flex flex-col items-center">
+                <span>相对升交点赤经约束</span>
+                <span>是否启用</span>
+              </div>
+            </template>
             <template #default="{ row }">
               <Tag :type="row.planConfig?.useRaanRule ? 'success' : 'info'">
                 {{ row.planConfig?.useRaanRule ? '是' : '否' }}
@@ -342,11 +261,7 @@
 
         <!-- 轨控配置 -->
         <vxe-colgroup title="轨控配置">
-          <vxe-column
-            field="orbitControlConfig.thrust"
-            title="推力(mN)"
-            min-width="100"
-          >
+          <vxe-column field="orbitControlConfig.thrust" title="推力(mN)" min-width="100">
             <template #default="{ row }">
               {{ row.orbitControlConfig?.thrust ?? '-' }}
             </template>
@@ -387,65 +302,37 @@
               {{ row.orbitControlConfig?.remainingImpulse ?? '-' }}
             </template>
           </vxe-column> -->
-          <vxe-column
-            field="orbitControlConfig.specificImpulse"
-            title="比冲(s)"
-            min-width="100"
-          >
+          <vxe-column field="orbitControlConfig.specificImpulse" title="比冲(s)" min-width="100">
             <template #default="{ row }">
               {{ row.orbitControlConfig?.specificImpulse ?? '-' }}
             </template>
           </vxe-column>
-          <vxe-column
-            field="orbitControlConfig.maxIgnTime"
-            title="单次点火最大时长(s)"
-            min-width="150"
-          >
+          <vxe-column field="orbitControlConfig.maxIgnTime" title="单次点火最大时长(s)" min-width="150">
             <template #default="{ row }">
               {{ row.orbitControlConfig?.maxIgnTime ?? '-' }}
             </template>
           </vxe-column>
-          <vxe-column
-            field="orbitControlConfig.minIgnTime"
-            title="单次点火最小时长(s)"
-            min-width="150"
-          >
+          <vxe-column field="orbitControlConfig.minIgnTime" title="单次点火最小时长(s)" min-width="150">
             <template #default="{ row }">
               {{ row.orbitControlConfig?.minIgnTime ?? '-' }}
             </template>
           </vxe-column>
-          <vxe-column
-            field="orbitControlConfig.maxTkOrbits"
-            title="连续轨控最多圈数"
-            min-width="140"
-          >
+          <vxe-column field="orbitControlConfig.maxTkOrbits" title="连续轨控最多圈数" min-width="140">
             <template #default="{ row }">
               {{ row.orbitControlConfig?.maxTkOrbits ?? '-' }}
             </template>
           </vxe-column>
-          <vxe-column
-            field="orbitControlConfig.epStartDelay"
-            title="电推启动延时(s)"
-            min-width="130"
-          >
+          <vxe-column field="orbitControlConfig.epStartDelay" title="电推启动延时(s)" min-width="130">
             <template #default="{ row }">
               {{ row.orbitControlConfig?.epStartDelay ?? '-' }}
             </template>
           </vxe-column>
-          <vxe-column
-            field="orbitControlConfig.eclipseAllowTime"
-            title="地影区许用时长(s)"
-            min-width="140"
-          >
+          <vxe-column field="orbitControlConfig.eclipseAllowTime" title="地影区许用时长(s)" min-width="140">
             <template #default="{ row }">
               {{ row.orbitControlConfig?.eclipseAllowTime ?? '-' }}
             </template>
           </vxe-column>
-          <vxe-column
-            field="orbitControlConfig.remark"
-            title="备注"
-            min-width="150"
-          >
+          <vxe-column field="orbitControlConfig.remark" title="备注" min-width="150">
             <template #default="{ row }">
               {{ row.orbitControlConfig?.remark || '-' }}
             </template>
@@ -453,12 +340,7 @@
         </vxe-colgroup>
         <vxe-column title="操作" width="120" fixed="right">
           <template #default="{ row }">
-            <Button
-              type="primary"
-              :disabled="!row.meanOrbit.orbitalElements"
-              link
-              @click="getEclipseData(row)"
-            >
+            <Button type="primary" :disabled="!row.meanOrbit.orbitalElements" link @click="getEclipseData(row)">
               地影区查看
             </Button>
           </template>
@@ -466,14 +348,8 @@
       </vxe-table>
     </div>
   </div>
-  <EclipseDataDialog
-    v-model="eclipseDialogVisible"
-    :row-data="eclipseDialogRow"
-    :eclipse-data="eclipseDataList"
-    :hour="eclipseHour"
-    :loading="eclipseLoading"
-    @hour-change="handleEclipseHourChange"
-  />
+  <EclipseDataDialog v-model="eclipseDialogVisible" :row-data="eclipseDialogRow" :eclipse-data="eclipseDataList"
+    :hour="eclipseHour" :loading="eclipseLoading" @hour-change="handleEclipseHourChange" />
 </template>
 
 <script lang="ts" setup>
@@ -668,7 +544,7 @@ const handleEclipseHourChange = async (nextHour: number) => {
 }
 
 defineExpose({
-  updateHeight: () => {},
+  updateHeight: () => { },
 })
 </script>
 
@@ -790,6 +666,7 @@ defineExpose({
     .detail-link {
       color: var(--primary-color);
       cursor: pointer;
+
       &:hover {
         text-decoration: underline;
       }

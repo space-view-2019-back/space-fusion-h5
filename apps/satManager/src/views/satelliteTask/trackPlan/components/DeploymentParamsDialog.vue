@@ -96,7 +96,7 @@
             title="相对升交点经度允许偏差(°)"
             min-width="190"
           />
-          <vxe-column field="useRaanRule" title="是否启用" min-width="150">
+          <vxe-column field="useRaanRule" title="相对升交点赤经约束是否启用" min-width="150">
             <template #default="{ row }">
               <Tag :type="row.useRaanRule ? 'success' : 'info'">
                 {{ row.useRaanRule ? '是' : '否' }}
@@ -299,7 +299,7 @@
           style="width: 100%"
         />
       </el-form-item>
-      <el-form-item label="是否启用" prop="useRaanRule">
+      <el-form-item label="相对升交点赤经约束是否启用" prop="useRaanRule">
         <Switch
           v-model="addForm.useRaanRule"
           active-text="是"
