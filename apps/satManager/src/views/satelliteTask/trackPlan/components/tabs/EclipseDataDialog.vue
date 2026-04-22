@@ -8,33 +8,27 @@
   >
     <div class="dialog-content">
       <div class="toolbar-row">
-        <Button
-          size="small"
-          :disabled="loading || hour <= 24"
-          :icon="ArrowLeft"
-          @click="emit('hour-change', -1)"
-        >
-          前一小时
-        </Button>
-        <Button
-          size="small"
-          :disabled="loading || hour >= 240"
-          @click="emit('hour-change', 1)"
-        >
-          后一小时
-          <el-icon class="el-icon--right"><ArrowRight /></el-icon>
-        </Button>
-        <span class="hour-tip">当前查询时长：{{ hour }} 小时</span>
+        <span class="hour-tip">当前查询时长（h）：</span>
+        <el-input-number
+          :model-value="hour"
+          :min="24"
+          :max="240"
+          :step="1"
+          :precision="0"
+          controls-position="right"
+          :disabled="loading"
+          @change="handleChange"
+        />
       </div>
 
       <div class="basic-info">
         <div class="info-item">
-          <span class="label">GNSS时间：</span>
-          <span class="value">{{ rowData?.epoch || '-' }}</span>
-        </div>
-        <div class="info-item">
           <span class="label">更新时间（BJT）：</span>
           <span class="value">{{ rowData?.updateTime || '-' }}</span>
+        </div>
+        <div class="info-item">
+          <span class="label">GNSS时间：</span>
+          <span class="value">{{ rowData?.epoch || '-' }}</span>
         </div>
         <div class="info-item orbit-info">
           <span class="label text-(--primary-color)!">轨道平根数（TOD）：</span>
@@ -77,7 +71,6 @@
 </template>
 
 <script lang="ts" setup>
-import { ArrowLeft, ArrowRight } from '@element-plus/icons-vue'
 import { useElementSize } from '@vueuse/core'
 
 import { computed, ref } from 'vue'
@@ -105,7 +98,7 @@ interface Props {
 
 interface Emits {
   (e: 'update:modelValue', value: boolean): void
-  (e: 'hour-change', step: -1 | 1): void
+  (e: 'hour-change', hour: number): void
 }
 
 const props = defineProps<Props>()
@@ -118,6 +111,11 @@ const visible = computed({
 
 const tableContainer = ref<HTMLElement>()
 const { height: tableHeight } = useElementSize(tableContainer)
+
+const handleChange = (value: number | string | undefined) => {
+  if (typeof value !== 'number' || Number.isNaN(value)) return
+  emit('hour-change', value)
+}
 
 const formatOrbitalElements = (orbit: OrbitalElements | undefined): string => {
   if (!orbit) return '-'

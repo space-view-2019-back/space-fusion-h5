@@ -25,11 +25,17 @@
               {{ getStatusLabel(detailData.status) }}
             </Tag>
           </el-descriptions-item>
-          <el-descriptions-item label="开始时间">
-            {{ detailData.startTime }}
+          <el-descriptions-item label="轨道历元（BJT）">
+            {{
+              detailData.conditionDetail?.firstPlan?.basicOrbit?.satelliteAt ||
+              '-'
+            }}
           </el-descriptions-item>
-          <el-descriptions-item label="结束时间">
-            {{ detailData.endTime }}
+          <el-descriptions-item label="轨控首次启动时刻（BJT）">
+            {{
+              detailData.conditionDetail?.firstPlan?.fureq13OrbitControlResult
+                ?.ignitionTimings?.[0]?.thrusterStartTime || '-'
+            }}
           </el-descriptions-item>
           <el-descriptions-item label="创建者">
             {{ detailData.createBy }}
@@ -65,7 +71,13 @@
         <el-descriptions :column="4" border class="flex-1">
           <template v-for="item in planConfigItems" :key="item.label">
             <el-descriptions-item :label="item.label">
-              {{ item.value }}
+              <Tag
+                v-if="item.label === '相对升交点赤经约束是否启用'"
+                :type="item.value === '是' ? 'success' : 'info'"
+              >
+                {{ item.value }}
+              </Tag>
+              <template v-else>{{ item.value }}</template>
             </el-descriptions-item>
           </template>
         </el-descriptions>
@@ -112,55 +124,72 @@
     <template #footer>
       <span class="dialog-footer">
         <Button
-          v-if="detailData?.status === 1 && activeTab === 'firstPlan'"
-          v-auth="['下载', route]"
-          type="primary"
+          v-if="detailData?.status === 1"
+          type="success"
+          link
           size="small"
-          :loading="detailData?.downloadOrbitListenExcelLoading"
-          @click="downloadOrbitListenExcel(detailData)"
+          v-auth="['下载', route]"
+          @click="downloadOrbitTxt(detailData as any)"
+          :loading="detailData.downloadOrbitTxtLoading"
         >
-          下载轨控报送文件
+          星历文件下载（首批）
         </Button>
         <Button
           v-if="detailData?.status === 1"
-          v-auth="['下载', route]"
-          type="primary"
+          type="success"
+          link
           size="small"
-          :loading="detailData?.downloadOrbitTxtLoading"
-          @click="downloadOrbitTxt(detailData)"
+          v-auth="['下载', route]"
+          :loading="detailData.downloadOrbitListenExcelLoading"
+          @click="downloadOrbitListenExcel(detailData as any)"
         >
-          下载星历txt文件
+          策略报表文件下载（首批）
         </Button>
         <Button
-          v-if="detailData?.status === 1 && activeTab === 'firstPlan'"
-          v-auth="['下载', route]"
-          type="primary"
+          v-if="detailData?.status === 1"
+          type="success"
+          link
           size="small"
-          :loading="detailData?.downloadCtlFileLoading"
-          @click="downloadCtlFile(detailData)"
+          v-auth="['下载', route]"
+          :loading="detailData.downloadCtlFileLoading"
+          @click="downloadCtlFile(detailData as any)"
         >
-          下载轨控计划文件
+          轨控指令文件下载（首批）
         </Button>
         <Button
-          v-if="detailData?.status === 1 && activeTab === 'forecastPlan'"
-          v-auth="['下载', route]"
+          v-if="detailData?.status === 1"
           type="primary"
+          link
           size="small"
-          :loading="detailData?.downloadCtlFileForecastDataLoading"
-          @click="downloadCtlFile(detailData, true)"
+          v-auth="['下载', route]"
+          :loading="detailData.downloadOrbitTxtForecastDataLoading"
+          @click="downloadOrbitTxt(detailData as any, true)"
         >
-          下载轨控计划文件(预报周期)
+          星历文件下载（预报）
         </Button>
         <Button
-          v-if="detailData?.status === 1 && activeTab === 'forecastPlan'"
-          v-auth="['下载', route]"
+          v-if="detailData?.status === 1"
           type="primary"
+          link
           size="small"
-          :loading="detailData?.downloadOrbitListenExcelForecastDataLoading"
-          @click="downloadOrbitListenExcel(detailData, true)"
+          v-auth="['下载', route]"
+          :loading="detailData.downloadOrbitListenExcelForecastDataLoading"
+          @click="downloadOrbitListenExcel(detailData as any, true)"
         >
-          下载轨控报送文件(含预报周期)
+          策略报表文件下载（预报）
         </Button>
+        <Button
+          v-if="detailData?.status === 1"
+          type="primary"
+          link
+          size="small"
+          v-auth="['下载', route]"
+          :loading="detailData.downloadCtlFileForecastDataLoading"
+          @click="downloadCtlFile(detailData as any, true)"
+        >
+          轨控指令文件下载（预报）
+        </Button>
+
         <Button @click="visible = false">关 闭</Button>
       </span>
     </template>
@@ -189,6 +218,7 @@ interface Props {
         downloadOrbitTxtLoading?: boolean
         downloadCtlFileLoading?: boolean
         downloadCtlFileForecastDataLoading?: boolean
+        downloadOrbitTxtForecastDataLoading?: boolean
       })
     | null
 }
@@ -303,8 +333,12 @@ const planConfigItems = computed(() => {
       value: formatNum(cfg.raiseTgtPhFineLoDeg),
     },
     {
-      label: '升交点经度允许偏差 (°)',
+      label: '相对升交点经度允许偏差(°)',
       value: formatNum(cfg.relRaanTolDeg),
+    },
+    {
+      label: '相对升交点赤经约束是否启用',
+      value: cfg.useRaanRule ? '是' : '否',
     },
     {
       label: '部署阶段',
@@ -325,8 +359,8 @@ const handleClose = () => {
 
 const downloadOrbitListenExcel = async (
   row: BAlnesOrbitCtl & {
-    downloadOrbitListenExcelLoading?: boolean
-    downloadOrbitListenExcelForecastDataLoading?: boolean
+    downloadOrbitListenExcelLoading: boolean
+    downloadOrbitListenExcelForecastDataLoading: boolean
   },
   forecastData?: boolean
 ) => {
@@ -356,25 +390,36 @@ const downloadOrbitListenExcel = async (
 
 const downloadOrbitTxt = async (
   row: BAlnesOrbitCtl & {
-    downloadOrbitTxtLoading?: boolean
-  }
+    downloadOrbitTxtLoading: boolean
+    downloadOrbitTxtForecastDataLoading: boolean
+  },
+  forecastData?: boolean
 ) => {
-  row.downloadOrbitTxtLoading = true
+  if (forecastData) {
+    row.downloadOrbitTxtForecastDataLoading = true
+  } else {
+    row.downloadOrbitTxtLoading = true
+  }
   try {
     const res =
       await AlnesOrbitCalcApi.alnesOrbitCalcControllerDownloadOrbitTxt({
         dataId: row.id as string,
+        forecastData,
       })
     exportFile(res, '星历文件', 'txt')
   } finally {
-    row.downloadOrbitTxtLoading = false
+    if (forecastData) {
+      row.downloadOrbitTxtForecastDataLoading = false
+    } else {
+      row.downloadOrbitTxtLoading = false
+    }
   }
 }
 
 const downloadCtlFile = async (
   row: BAlnesOrbitCtl & {
-    downloadCtlFileLoading?: boolean
-    downloadCtlFileForecastDataLoading?: boolean
+    downloadCtlFileLoading: boolean
+    downloadCtlFileForecastDataLoading: boolean
   },
   forecastData?: boolean
 ) => {
@@ -394,9 +439,9 @@ const downloadCtlFile = async (
     exportFile(res, '轨控计划文件', 'zip')
   } finally {
     if (forecastData) {
-      row.downloadCtlFileForecastDataLoading = false
+      row.downloadCtlFileForecastDataLoading = true
     } else {
-      row.downloadCtlFileLoading = false
+      row.downloadCtlFileLoading = true
     }
   }
 }

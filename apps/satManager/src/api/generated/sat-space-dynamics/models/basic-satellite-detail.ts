@@ -25,6 +25,7 @@ import type { OrbitControlPlanConfig } from './orbit-control-plan-config';
 
 export interface BasicSatelliteDetail {
     'satelliteName'?: string;
+    'satelliteId'?: string;
     'catalogNumber'?: string;
     'epoch'?: string;
     'updateTime'?: string;

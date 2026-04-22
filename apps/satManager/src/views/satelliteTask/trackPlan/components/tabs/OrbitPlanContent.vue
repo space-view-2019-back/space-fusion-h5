@@ -79,7 +79,7 @@
       <div class="section-title">轨控结果</div>
       <div class="section-content" v-if="planData?.fureq13OrbitControlResult">
         <el-descriptions :column="4" border class="flex-1">
-          <el-descriptions-item label="批次内点火次数">
+          <el-descriptions-item label="首批次点火次数">
             {{ formatNum(planData?.fureq13OrbitControlResult?.ignitionCount) }}
           </el-descriptions-item>
           <el-descriptions-item label="累计点火时长（s）">
@@ -87,13 +87,13 @@
               formatNum(planData?.fureq13OrbitControlResult?.ignitionSecTotal)
             }}
           </el-descriptions-item>
-          <el-descriptions-item label="批次内预计变轨量（m）">
+          <el-descriptions-item label="首批次预计变轨量（m）">
             {{ formatNum(planData?.fureq13OrbitControlResult?.plannedDeltaA) }}
           </el-descriptions-item>
-          <el-descriptions-item label="预估燃料消耗（g）">
+          <el-descriptions-item label="预估首批次变轨燃料消耗（g）">
             {{
               planData?.fureq13OrbitControlResult?.estimatedFuelConsumption?.toFixed(
-                6
+                3
               )
             }}
           </el-descriptions-item>
@@ -113,6 +113,7 @@
             max-height="300"
           >
             <vxe-column type="seq" title="序号" width="60" />
+            <vxe-column field="batchNo" title="批次编号" min-width="140" />
             <vxe-column
               field="ignitionIndex"
               title="批次内点火序号"
@@ -120,17 +121,17 @@
             />
             <vxe-column
               field="thrusterStartTime"
-              title="电推启动时刻"
+              title="电推启动时刻（BJT）"
               min-width="180"
             />
             <vxe-column
               field="ignitionStartTime"
-              title="电推点火开始时刻"
+              title="电推点火开始时刻（BJT）"
               min-width="180"
             />
             <vxe-column
               field="ignitionEndTime"
-              title="电推点火结束时刻"
+              title="电推点火结束时刻（BJT）"
               min-width="180"
             />
             <vxe-column
@@ -201,7 +202,7 @@ const formatOrbitalElements = (orbit: any): string => {
   const m = orbit.meanAnomaly?.toFixed(6) ?? '-'
   let str = `a=${a}km, e=${e}, i=${i}°, Ω=${omega}°, ω=${w}°, M=${m}°`
   if (satelliteAt) str += `, GNSS时间=${satelliteAt}`
-  if (createAt) str += `, GNSS时间=${createAt}`
+  if (createAt) str += `, 创建时间=${createAt}`
   return str
 }
 </script>

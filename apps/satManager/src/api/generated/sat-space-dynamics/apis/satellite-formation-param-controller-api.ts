@@ -22,6 +22,8 @@ import { DUMMY_BASE_URL, assertParamExists, setApiKeyToObject, setBasicAuthToObj
 // @ts-ignore
 import { BASE_PATH, COLLECTION_FORMATS, type RequestArgs, BaseAPI, RequiredError, operationServerMap } from '../base';
 // @ts-ignore
+import type { BatchSatelliteFormationParamDTO } from '../models';
+// @ts-ignore
 import type { CommonResponseBAlnesMeanOrbit } from '../models';
 // @ts-ignore
 import type { CommonResponseBSatelliteFormationParam } from '../models';
@@ -44,6 +46,78 @@ import type { SaveSatelliteFormationParamDTO } from '../models';
  */
 export const SatelliteFormationParamControllerApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
+        /**
+         * 
+         * @summary 批量删除卫星相对参数
+         * @param {BatchSatelliteFormationParamDTO} batchSatelliteFormationParamDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        satelliteFormationParamControllerBatchRemove: async (batchSatelliteFormationParamDTO: BatchSatelliteFormationParamDTO, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'batchSatelliteFormationParamDTO' is not null or undefined
+            assertParamExists('satelliteFormationParamControllerBatchRemove', 'batchSatelliteFormationParamDTO', batchSatelliteFormationParamDTO)
+            const localVarPath = `/satelliteFormationParam/batchRemove`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(batchSatelliteFormationParamDTO, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary 批量添加卫星相对参数
+         * @param {BatchSatelliteFormationParamDTO} batchSatelliteFormationParamDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        satelliteFormationParamControllerBatchSave: async (batchSatelliteFormationParamDTO: BatchSatelliteFormationParamDTO, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'batchSatelliteFormationParamDTO' is not null or undefined
+            assertParamExists('satelliteFormationParamControllerBatchSave', 'batchSatelliteFormationParamDTO', batchSatelliteFormationParamDTO)
+            const localVarPath = `/satelliteFormationParam/batchSave`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(batchSatelliteFormationParamDTO, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
         /**
          * 查询构型基础参数列表，不分页；Body 可选 satelliteId 不传则查全表
          * @summary 构型基础参数
@@ -294,6 +368,32 @@ export const SatelliteFormationParamControllerApiFp = function(configuration?: C
     const localVarAxiosParamCreator = SatelliteFormationParamControllerApiAxiosParamCreator(configuration)
     return {
         /**
+         * 
+         * @summary 批量删除卫星相对参数
+         * @param {BatchSatelliteFormationParamDTO} batchSatelliteFormationParamDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async satelliteFormationParamControllerBatchRemove(batchSatelliteFormationParamDTO: BatchSatelliteFormationParamDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseObject>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.satelliteFormationParamControllerBatchRemove(batchSatelliteFormationParamDTO, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SatelliteFormationParamControllerApi.satelliteFormationParamControllerBatchRemove']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary 批量添加卫星相对参数
+         * @param {BatchSatelliteFormationParamDTO} batchSatelliteFormationParamDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async satelliteFormationParamControllerBatchSave(batchSatelliteFormationParamDTO: BatchSatelliteFormationParamDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseObject>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.satelliteFormationParamControllerBatchSave(batchSatelliteFormationParamDTO, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SatelliteFormationParamControllerApi.satelliteFormationParamControllerBatchSave']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
          * 查询构型基础参数列表，不分页；Body 可选 satelliteId 不传则查全表
          * @summary 构型基础参数
          * @param {*} [options] Override http request option.
@@ -392,6 +492,26 @@ export const SatelliteFormationParamControllerApiFactory = function (configurati
     const localVarFp = SatelliteFormationParamControllerApiFp(configuration)
     return {
         /**
+         * 
+         * @summary 批量删除卫星相对参数
+         * @param {BatchSatelliteFormationParamDTO} batchSatelliteFormationParamDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        satelliteFormationParamControllerBatchRemove(batchSatelliteFormationParamDTO: BatchSatelliteFormationParamDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject> {
+            return localVarFp.satelliteFormationParamControllerBatchRemove(batchSatelliteFormationParamDTO, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary 批量添加卫星相对参数
+         * @param {BatchSatelliteFormationParamDTO} batchSatelliteFormationParamDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        satelliteFormationParamControllerBatchSave(batchSatelliteFormationParamDTO: BatchSatelliteFormationParamDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject> {
+            return localVarFp.satelliteFormationParamControllerBatchSave(batchSatelliteFormationParamDTO, options).then((request) => request(axios, basePath));
+        },
+        /**
          * 查询构型基础参数列表，不分页；Body 可选 satelliteId 不传则查全表
          * @summary 构型基础参数
          * @param {*} [options] Override http request option.
@@ -467,6 +587,24 @@ export const SatelliteFormationParamControllerApiFactory = function (configurati
  */
 export interface SatelliteFormationParamControllerApiInterface {
     /**
+     * 
+     * @summary 批量删除卫星相对参数
+     * @param {BatchSatelliteFormationParamDTO} batchSatelliteFormationParamDTO 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    satelliteFormationParamControllerBatchRemove(batchSatelliteFormationParamDTO: BatchSatelliteFormationParamDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
+
+    /**
+     * 
+     * @summary 批量添加卫星相对参数
+     * @param {BatchSatelliteFormationParamDTO} batchSatelliteFormationParamDTO 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    satelliteFormationParamControllerBatchSave(batchSatelliteFormationParamDTO: BatchSatelliteFormationParamDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
+
+    /**
      * 查询构型基础参数列表，不分页；Body 可选 satelliteId 不传则查全表
      * @summary 构型基础参数
      * @param {*} [options] Override http request option.
@@ -533,6 +671,28 @@ export interface SatelliteFormationParamControllerApiInterface {
  * SatelliteFormationParamControllerApi - object-oriented interface
  */
 export class SatelliteFormationParamControllerApi extends BaseAPI implements SatelliteFormationParamControllerApiInterface {
+    /**
+     * 
+     * @summary 批量删除卫星相对参数
+     * @param {BatchSatelliteFormationParamDTO} batchSatelliteFormationParamDTO 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public satelliteFormationParamControllerBatchRemove(batchSatelliteFormationParamDTO: BatchSatelliteFormationParamDTO, options?: RawAxiosRequestConfig) {
+        return SatelliteFormationParamControllerApiFp(this.configuration).satelliteFormationParamControllerBatchRemove(batchSatelliteFormationParamDTO, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary 批量添加卫星相对参数
+     * @param {BatchSatelliteFormationParamDTO} batchSatelliteFormationParamDTO 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public satelliteFormationParamControllerBatchSave(batchSatelliteFormationParamDTO: BatchSatelliteFormationParamDTO, options?: RawAxiosRequestConfig) {
+        return SatelliteFormationParamControllerApiFp(this.configuration).satelliteFormationParamControllerBatchSave(batchSatelliteFormationParamDTO, options).then((request) => request(this.axios, this.basePath));
+    }
+
     /**
      * 查询构型基础参数列表，不分页；Body 可选 satelliteId 不传则查全表
      * @summary 构型基础参数

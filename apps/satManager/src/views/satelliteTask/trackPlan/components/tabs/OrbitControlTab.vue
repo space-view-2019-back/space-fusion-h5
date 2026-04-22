@@ -40,6 +40,18 @@
           <SelectOption label="规划失败" :value="2" />
         </Select>
       </FormLabel>
+      <FormLabel label="已选用策略" pickerLabelClass="mr-[32px]">
+        <Select
+          v-model="searchForm.useData"
+          size="small"
+          placeholder="请选择"
+          clearable
+          class="w-[120px]!"
+        >
+          <SelectOption label="是" :value="true" />
+          <SelectOption label="否" :value="false" />
+        </Select>
+      </FormLabel>
       <Button
         type="primary"
         size="small"
@@ -62,8 +74,13 @@
         align="center"
         class="orbit-table"
       >
-        <vxe-column type="seq" title="序号" width="60" />
-        <vxe-column field="satelliteName" title="卫星名称" min-width="120" />
+        <vxe-column type="seq" title="序号" width="60" fixed="left" />
+        <vxe-column
+          field="satelliteName"
+          title="卫星名称"
+          min-width="120"
+          fixed="left"
+        />
         <vxe-column field="type" title="规划类型" width="100">
           <template #default="{ row }">
             <Tag :type="row.type === 0 ? 'primary' : 'success'">
@@ -78,23 +95,42 @@
             </Tag>
           </template>
         </vxe-column>
-        <vxe-column field="startTime" title="开始时间" min-width="160" />
-        <vxe-column field="endTime" title="结束时间" min-width="160" />
+        <vxe-column title="轨道历元（BJT）" min-width="160">
+          <template #default="{ row }">
+            {{ row.conditionDetail?.firstPlan?.basicOrbit?.satelliteAt || '-' }}
+          </template>
+        </vxe-column>
+        <vxe-column title="轨控首次启动时刻（BJT）" min-width="160">
+          <template #default="{ row }">
+            {{
+              row.conditionDetail?.firstPlan?.fureq13OrbitControlResult
+                ?.ignitionTimings?.[0]?.thrusterStartTime || '-'
+            }}
+          </template>
+        </vxe-column>
         <vxe-column
           field="conditionDetail.firstPlan.fureq13OrbitControlResult.ignitionCount"
-          title="批次内点火次数"
+          title="首批次点火次数"
           min-width="120"
         />
         <vxe-column
           field="conditionDetail.firstPlan.fureq13OrbitControlResult.plannedDeltaA"
-          title="批次内预计变轨量（m）"
+          title="首批次预计变轨量（m）"
           min-width="120"
         />
         <vxe-column
           field="conditionDetail.firstPlan.fureq13OrbitControlResult.estimatedFuelConsumption"
-          title="预估燃料消耗（g）"
+          title="预估首批次变轨燃料消耗（g）"
           min-width="160"
-        />
+        >
+          <template #default="{ row }">
+            {{
+              row.conditionDetail?.firstPlan?.fureq13OrbitControlResult?.estimatedFuelConsumption?.toFixed(
+                3
+              ) || '-'
+            }}
+          </template>
+        </vxe-column>
         <vxe-column field="createBy" title="创建者" min-width="100" />
         <vxe-column field="createAt" title="创建时间" min-width="160" />
         <vxe-column field="description" title="描述" min-width="220" />
@@ -112,54 +148,84 @@
             />
           </template>
         </vxe-column>
-        <vxe-column title="操作" width="320" fixed="right">
+        <vxe-column title="首批轨控" width="240" fixed="right">
           <template #default="{ row }">
-            <Button type="primary" link size="small" @click="handleDetail(row)">
-              详情
+            <Button
+              v-if="row.status === 1"
+              type="success"
+              link
+              size="small"
+              v-auth="['下载', route]"
+              @click="downloadOrbitTxt(row)"
+              :loading="row.downloadOrbitTxtLoading"
+            >
+              星历文件下载
             </Button>
             <Button
               v-if="row.status === 1"
-              type="primary"
+              type="success"
               link
               size="small"
+              v-auth="['下载', route]"
               :loading="row.downloadOrbitListenExcelLoading"
               @click="downloadOrbitListenExcel(row)"
-              v-auth="['下载', route]"
             >
-              下载轨控报送文件
+              策略报表文件下载
             </Button>
             <Button
               v-if="row.status === 1"
-              type="primary"
+              type="success"
               link
               size="small"
-              :loading="row.downloadOrbitTxtLoading"
-              @click="downloadOrbitTxt(row)"
               v-auth="['下载', route]"
-            >
-              下载星历txt文件
-            </Button>
-            <Button
-              v-if="row.status === 1"
-              type="primary"
-              link
-              size="small"
               :loading="row.downloadCtlFileLoading"
               @click="downloadCtlFile(row)"
-              v-auth="['下载', route]"
             >
-              下载轨控计划文件
+              轨控指令文件下载
+            </Button>
+          </template>
+        </vxe-column>
+        <vxe-column title="预报周期内" width="240" fixed="right">
+          <template #default="{ row }">
+            <Button
+              v-if="row.status === 1"
+              type="primary"
+              link
+              size="small"
+              v-auth="['下载', route]"
+              :loading="row.downloadOrbitTxtForecastDataLoading"
+              @click="downloadOrbitTxt(row, true)"
+            >
+              星历文件下载
             </Button>
             <Button
               v-if="row.status === 1"
               type="primary"
               link
               size="small"
+              v-auth="['下载', route]"
               :loading="row.downloadOrbitListenExcelForecastDataLoading"
               @click="downloadOrbitListenExcel(row, true)"
-              v-auth="['下载', route]"
             >
-              下载轨控报送文件(含预报周期)
+              策略报表文件下载
+            </Button>
+            <Button
+              v-if="row.status === 1"
+              type="primary"
+              link
+              size="small"
+              v-auth="['下载', route]"
+              :loading="row.downloadCtlFileForecastDataLoading"
+              @click="downloadCtlFile(row, true)"
+            >
+              轨控指令文件下载
+            </Button>
+          </template>
+        </vxe-column>
+        <vxe-column title="操作" width="100" fixed="right">
+          <template #default="{ row }">
+            <Button type="warning" link size="small" @click="handleDetail(row)">
+              详情
             </Button>
           </template>
         </vxe-column>
@@ -259,6 +325,7 @@ const searchForm = reactive({
   satelliteId: '' as string | undefined,
   timeRange: [] as string[],
   status: 1,
+  useData: undefined,
 })
 
 // 卫星选项列表
@@ -341,6 +408,9 @@ const fetchTableData = async () => {
     if (searchForm.status !== undefined) {
       params.status = searchForm.status
     }
+    // 是否使用该策略
+    // @ts-ignore
+    params.useData = searchForm.useData
     // 时间范围
     if (searchForm.timeRange && searchForm.timeRange.length === 2) {
       params.startTime = searchForm.timeRange[0]
@@ -435,36 +505,58 @@ const downloadOrbitListenExcel = async (
 const downloadOrbitTxt = async (
   row: BAlnesOrbitCtl & {
     downloadOrbitTxtLoading: boolean
-  }
+    downloadOrbitTxtForecastDataLoading: boolean
+  },
+  forecastData?: boolean
 ) => {
-  row.downloadOrbitTxtLoading = true
+  if (forecastData) {
+    row.downloadOrbitTxtForecastDataLoading = true
+  } else {
+    row.downloadOrbitTxtLoading = true
+  }
   try {
     const res =
       await AlnesOrbitCalcApi.alnesOrbitCalcControllerDownloadOrbitTxt({
         dataId: row.id as string,
+        forecastData,
       })
     exportFile(res, '星历文件', 'txt')
   } finally {
-    row.downloadOrbitTxtLoading = false
+    if (forecastData) {
+      row.downloadOrbitTxtForecastDataLoading = false
+    } else {
+      row.downloadOrbitTxtLoading = false
+    }
   }
 }
 
 const downloadCtlFile = async (
   row: BAlnesOrbitCtl & {
     downloadCtlFileLoading: boolean
-  }
+    downloadCtlFileForecastDataLoading: boolean
+  },
+  forecastData?: boolean
 ) => {
-  row.downloadCtlFileLoading = true
+  if (forecastData) {
+    row.downloadCtlFileForecastDataLoading = true
+  } else {
+    row.downloadCtlFileLoading = true
+  }
   try {
     const res = await AlnesOrbitCalcApi.alnesOrbitCalcControllerDownloadCtlFile(
       {
         dataId: row.id as string,
+        forecastData,
       },
       { responseType: 'blob' }
     )
     exportFile(res, '轨控计划文件', 'zip')
   } finally {
-    row.downloadCtlFileLoading = false
+    if (forecastData) {
+      row.downloadCtlFileForecastDataLoading = true
+    } else {
+      row.downloadCtlFileLoading = true
+    }
   }
 }
 
@@ -490,6 +582,7 @@ watch(
     satelliteId: searchForm.satelliteId,
     timeRange: searchForm.timeRange,
     status: searchForm.status,
+    useData: searchForm.useData,
   }),
   () => {
     current.value = 1

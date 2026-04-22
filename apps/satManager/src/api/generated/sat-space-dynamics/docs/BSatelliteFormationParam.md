@@ -12,6 +12,8 @@ Name | Type | Description | Notes
 **valueJson** | **string** |  | [optional] [default to undefined]
 **type** | **string** |  | [optional] [default to undefined]
 **jsonData** | **object** |  | [optional] [default to undefined]
+**satelliteName** | **string** |  | [optional] [default to undefined]
+**refSatelliteName** | **string** |  | [optional] [default to undefined]
 
 ## Example
 
@@ -26,6 +28,8 @@ const instance: BSatelliteFormationParam = {
     valueJson,
     type,
     jsonData,
+    satelliteName,
+    refSatelliteName,
 };
 ```
 

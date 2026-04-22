@@ -96,6 +96,13 @@
             title="相对升交点经度允许偏差(°)"
             min-width="190"
           />
+          <vxe-column field="useRaanRule" title="相对升交点赤经约束是否启用" min-width="150">
+            <template #default="{ row }">
+              <Tag :type="row.useRaanRule ? 'success' : 'info'">
+                {{ row.useRaanRule ? '是' : '否' }}
+              </Tag>
+            </template>
+          </vxe-column>
           <vxe-column field="deployStage" title="部署阶段" min-width="100">
             <template #default="{ row }">
               <Tag :type="getDeployStageTagType(row.deployStage)">
@@ -292,6 +299,13 @@
           style="width: 100%"
         />
       </el-form-item>
+      <el-form-item label="相对升交点赤经约束是否启用" prop="useRaanRule">
+        <Switch
+          v-model="addForm.useRaanRule"
+          active-text="是"
+          inactive-text="否"
+        />
+      </el-form-item>
       <el-form-item label="部署阶段" prop="deployStage">
         <el-select v-model="addForm.deployStage" placeholder="请选择部署阶段">
           <el-option label="升轨" :value="DeployStageEnum.ASCENT" />
@@ -328,7 +342,15 @@ import { useRoute } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import type { FormInstance, FormRules } from 'element-plus'
 
-import { Button, Dialog, Input, InputNumber, SelectV2, Tag } from '@monorepo/ui'
+import {
+  Button,
+  Dialog,
+  Input,
+  InputNumber,
+  SelectV2,
+  Switch,
+  Tag,
+} from '@monorepo/ui'
 
 import type { SaveSatelliteFormationParamDTO } from '@/api/generated/sat-space-dynamics'
 import { SaveSatelliteFormationParamDTOTypeEnum } from '@/api/generated/sat-space-dynamics'
@@ -385,6 +407,7 @@ interface DeploymentParams {
   phaseThresholdUpper?: number // 升轨目标相位精控阈值上限(°)
   phaseThresholdLower?: number // 升轨目标相位精控阈值下限(°)
   raanDeviation?: number // 相对升交点经度允许偏差(°)
+  useRaanRule?: boolean // 是否启用
   deployStage?: DeployStageEnum // 部署阶段
   valueJson?: string // 原始 JSON 数据
 }
@@ -461,6 +484,7 @@ const fetchTableData = async () => {
           phaseThresholdUpper: jsonData.raiseTgtPhFineHiDeg,
           phaseThresholdLower: jsonData.raiseTgtPhFineLoDeg,
           raanDeviation: jsonData.relRaanTolDeg,
+          useRaanRule: Boolean(jsonData.useRaanRule),
           deployStage: jsonData.depStage,
           valueJson: item.valueJson,
         }
@@ -503,6 +527,7 @@ const addForm = reactive({
   phaseThresholdUpper: undefined as number | undefined,
   phaseThresholdLower: undefined as number | undefined,
   raanDeviation: undefined as number | undefined,
+  useRaanRule: false,
   deployStage: DeployStageEnum,
 })
 
@@ -590,6 +615,13 @@ const formRules: FormRules = {
       trigger: ['blur', 'change'],
     },
   ],
+  useRaanRule: [
+    {
+      required: true,
+      message: '请选择是否启用',
+      trigger: ['blur', 'change'],
+    },
+  ],
   deployStage: [
     { required: true, message: '请选择部署阶段', trigger: 'change' },
   ],
@@ -611,6 +643,7 @@ const buildValueJson = (form: typeof addForm): string => {
     raiseTgtPhFineHiDeg: form.phaseThresholdUpper,
     raiseTgtPhFineLoDeg: form.phaseThresholdLower,
     relRaanTolDeg: form.raanDeviation,
+    useRaanRule: form.useRaanRule,
     depStage: form.deployStage,
   }
   return JSON.stringify(valueJson)
@@ -633,6 +666,7 @@ const resetForm = () => {
     phaseThresholdUpper: undefined,
     phaseThresholdLower: undefined,
     raanDeviation: undefined,
+    useRaanRule: false,
     deployStage: undefined,
   })
   editingId.value = ''
@@ -664,6 +698,7 @@ const handleEdit = (row: DeploymentParams) => {
     phaseThresholdUpper: row.phaseThresholdUpper,
     phaseThresholdLower: row.phaseThresholdLower,
     raanDeviation: row.raanDeviation,
+    useRaanRule: row.useRaanRule ?? false,
     deployStage: row.deployStage,
   })
   addDialogVisible.value = true
