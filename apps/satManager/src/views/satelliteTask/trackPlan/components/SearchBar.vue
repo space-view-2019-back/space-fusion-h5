@@ -4,19 +4,42 @@
       @click="handleAlternativeReferenceSat"
       type="primary"
       size="default"
+      v-auth="['部署卫星配置', route]"
     >
       部署卫星配置
     </Button>
-    <Button @click="handleAscendingNode" type="primary">升交点赤经配置</Button>
-    <Button @click="handleRelativePhase" type="primary">相对纬度幅角</Button>
-    <Button @click="handleDeploymentParams" type="primary">部署参数配置</Button>
+    <Button
+      @click="handleAscendingNode"
+      type="primary"
+      v-auth="['升交点赤经配置', route]"
+    >
+      升交点赤经配置
+    </Button>
+    <Button
+      @click="handleRelativePhase"
+      type="primary"
+      v-auth="['相对纬度幅角', route]"
+    >
+      相对纬度幅角
+    </Button>
+    <Button
+      @click="handleDeploymentParams"
+      type="primary"
+      v-auth="['部署参数配置', route]"
+    >
+      部署参数配置
+    </Button>
   </div>
 </template>
 
 <script setup lang="ts">
+import { useRoute } from 'vue-router'
+
 import { Button } from '@monorepo/ui'
 
 import eventbus from '@/utils/eventbus'
+
+const route = useRoute()
 
 // 打开升交点赤经配置对话框
 const handleAscendingNode = () => {

@@ -264,7 +264,7 @@ const handleSwitchChange = async (row: TableRowData, isRef: boolean) => {
       // 开启：调用保存接口
       const params: SaveSatelliteFormationParamDTO = {
         id: id,
-        satelliteId: row.isSatelliteSelected ? row.satelliteId : '',
+        satelliteId: row.satelliteId,
         refSatelliteId: row.satelliteId,
         type: SaveSatelliteFormationParamDTOTypeEnum.FORMATION_SATELLITE_CFG,
       }
@@ -305,7 +305,6 @@ const handleSwitchChange = async (row: TableRowData, isRef: boolean) => {
         // 通知 SatelliteParamsTab 刷新数据
         eventbus.$emit('refreshFormationParams')
       } else {
-        ElMessage.error('更新失败')
         row.isRefSatelliteSelected = false // 恢复状态
       }
     } else {
@@ -333,7 +332,6 @@ const handleSwitchChange = async (row: TableRowData, isRef: boolean) => {
         // 通知 SatelliteParamsTab 刷新数据
         eventbus.$emit('refreshFormationParams')
       } else {
-        ElMessage.error('删除失败')
         if (isRef) {
           row.isRefSatelliteSelected = true
         } else {
@@ -343,7 +341,6 @@ const handleSwitchChange = async (row: TableRowData, isRef: boolean) => {
     }
   } catch (error) {
     console.error('操作失败:', error)
-    ElMessage.error('操作失败')
     if (isRef) {
       row.isRefSatelliteSelected = !row.isRefSatelliteSelected
     } else {

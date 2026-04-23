@@ -37,10 +37,25 @@
           :loading="tableLoading"
           :height="height"
         >
-          <vxe-column type="seq" title="序号" width="70" />
-          <vxe-column field="satelliteName" title="卫星名称" min-width="120" />
-          <vxe-column field="sateCode" title="用户卫星标识" min-width="120" />
-          <vxe-column field="insAddr" title="用户指令地址" min-width="120" />
+          <vxe-column type="seq" title="序号" fixed="left" width="70" />
+          <vxe-column
+            field="satelliteName"
+            fixed="left"
+            title="卫星名称"
+            min-width="120"
+          />
+          <vxe-column
+            field="sateCode"
+            fixed="left"
+            title="用户卫星标识"
+            min-width="120"
+          />
+          <vxe-column
+            field="insAddr"
+            fixed="left"
+            title="用户指令地址"
+            min-width="120"
+          />
           <vxe-column
             field="firstControlMinOrbit"
             title="轨控自主规划首控最小圈号"
@@ -96,7 +111,11 @@
             title="相对升交点经度允许偏差(°)"
             min-width="190"
           />
-          <vxe-column field="useRaanRule" title="相对升交点赤经约束是否启用" min-width="150">
+          <vxe-column
+            field="useRaanRule"
+            title="相对升交点赤经约束是否启用"
+            min-width="150"
+          >
             <template #default="{ row }">
               <Tag :type="row.useRaanRule ? 'success' : 'info'">
                 {{ row.useRaanRule ? '是' : '否' }}

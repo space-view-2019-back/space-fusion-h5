@@ -97,7 +97,7 @@
         </vxe-column>
         <vxe-column title="轨道历元（BJT）" min-width="160">
           <template #default="{ row }">
-            {{ row.conditionDetail?.firstPlan?.basicOrbit?.satelliteAt || '-' }}
+            {{ row.conditionDetail?.firstPlan?.localOrbit?.satelliteAt || '-' }}
           </template>
         </vxe-column>
         <vxe-column title="轨控首次启动时刻（BJT）" min-width="160">
@@ -111,17 +111,17 @@
         <vxe-column
           field="conditionDetail.firstPlan.fureq13OrbitControlResult.ignitionCount"
           title="首批次点火次数"
-          min-width="120"
+          width="80"
         />
         <vxe-column
           field="conditionDetail.firstPlan.fureq13OrbitControlResult.plannedDeltaA"
           title="首批次预计变轨量（m）"
-          min-width="120"
+          min-width="80"
         />
         <vxe-column
           field="conditionDetail.firstPlan.fureq13OrbitControlResult.estimatedFuelConsumption"
           title="预估首批次变轨燃料消耗（g）"
-          min-width="160"
+          min-width="100"
         >
           <template #default="{ row }">
             {{
@@ -131,10 +131,16 @@
             }}
           </template>
         </vxe-column>
-        <vxe-column field="createBy" title="创建者" min-width="100" />
-        <vxe-column field="createAt" title="创建时间" min-width="160" />
-        <vxe-column field="description" title="描述" min-width="220" />
-        <vxe-column field="calcSec" title="规划耗时（s）" min-width="100" />
+        <vxe-column field="createAt" title="创建信息" width="160">
+          <template #default="{ row }">
+            <div class="flex flex-col items-center">
+              <div>{{ row.createBy }}</div>
+              <div>{{ row.createAt }}</div>
+            </div>
+          </template>
+        </vxe-column>
+        <vxe-column field="description" title="描述" min-width="180" />
+        <vxe-column field="calcSec" title="耗时（s）" width="100" />
         <vxe-column title="使用策略" width="140">
           <template #default="{ row }">
             <Switch
@@ -222,7 +228,7 @@
             </Button>
           </template>
         </vxe-column>
-        <vxe-column title="操作" width="100" fixed="right">
+        <vxe-column title="操作" width="80" fixed="right">
           <template #default="{ row }">
             <Button type="warning" link size="small" @click="handleDetail(row)">
               详情

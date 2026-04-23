@@ -101,16 +101,6 @@
             <template #default="{ row }">
               <span v-if="row[col.field] !== undefined">
                 <span>{{ row[col.field] }}</span>
-                <!-- <Button
-                  @click.stop="handleDelConfirm(row, col)"
-                  class="ml-2"
-                  size="small"
-                  link
-                  type="danger"
-                  v-auth="['删除卫星相对参数', route]"
-                >
-                  删除
-                </Button> -->
               </span>
               <span v-else class="text-gray-400">-</span>
             </template>
