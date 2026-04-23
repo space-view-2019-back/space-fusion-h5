@@ -21,6 +21,15 @@ export function updateContractApi(
 }
 
 /**
+ * 保存或更新合同草稿
+ */
+export function saveContractDraftApi(
+  data: ContractDraftSaveRequest
+): Promise<ResponseData<number>> {
+  return request.postJson('/space-fusion-biz-ops/contractDraft/save', data)
+}
+
+/**
  * 获取合同详情
  */
 export function getContractDetailApi(
@@ -38,6 +47,27 @@ export function getContractListApi(
   data: ContractListRequest
 ): Promise<ResponseData<PageResult<ContractListItem>>> {
   return request.postJson('/space-fusion-biz-ops/contract/page', data)
+}
+
+/**
+ * 分页查询合同草稿列表
+ */
+export function getContractDraftPageApi(
+  data: ContractDraftPageRequest
+): Promise<ResponseData<PageResult<ContractDraftItem>>> {
+  return request.postJson('/space-fusion-biz-ops/contractDraft/page', data)
+}
+
+/**
+ * 批量删除合同草稿
+ */
+export function batchDeleteContractDraftApi(
+  data: ContractDraftBatchDeleteRequest
+): Promise<ResponseData<boolean>> {
+  return request.postJson(
+    '/space-fusion-biz-ops/contractDraft/batchDelete',
+    data
+  )
 }
 
 /**
@@ -286,6 +316,27 @@ export interface ContractListRequest {
   contractNumber?: string // 合同编号（可选）
   counterpartyUnit?: string // 对方单位（可选）
   projectName?: string // 项目名称（可选）
+  department?: string // 所属部门（可选）
+  deptId?: string // 所属部门ID（可选）
+  memberIdList?: string[] // 部门内成员ID列表（可选）
+  projectNumber?: string // 项目编号（可选）
+}
+
+export interface ContractDraftPageRequest {
+  current?: number
+  size?: number
+  contractName?: string
+}
+
+export interface ContractDraftItem {
+  id: string | number
+  contractName: string
+  contractData?: string
+  createdAt?: string
+  updatedAt?: string
+  createTime?: string
+  updateTime?: string
+  [key: string]: any
 }
 
 // 合同表单数据
@@ -328,4 +379,14 @@ export interface ContractNodeCreateRequest {
 // 合同节点更新请求
 export interface ContractNodeUpdateRequest extends ContractNodeCreateRequest {
   id: string // 节点ID
+}
+
+export interface ContractDraftSaveRequest {
+  id?: number | string
+  contractName: string
+  contractData?: string
+}
+
+export interface ContractDraftBatchDeleteRequest {
+  ids: string[] | number[]
 }

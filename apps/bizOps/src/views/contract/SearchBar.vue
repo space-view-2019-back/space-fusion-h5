@@ -2,42 +2,6 @@
   <div class="search-bar">
     <div class="flex flex-1 items-center">
       <FormLabel
-        label="合同名称"
-        pickerLabelTextClass="w-[70px] !bg-(--text-white) !text-(--text-secondary)"
-        pickerLabelClass="mr-[32px] !w-[260px] inline-block"
-      >
-        <Input
-          v-model="searchForm.contractName"
-          placeholder="请输入合同名称"
-          clearable
-          style="width: 200px"
-        />
-      </FormLabel>
-      <FormLabel
-        label="合同编号"
-        pickerLabelTextClass="w-[70px] !bg-(--text-white) !text-(--text-secondary)"
-        pickerLabelClass="mr-[32px] !w-[260px] inline-block"
-      >
-        <Input
-          v-model="searchForm.contractNumber"
-          placeholder="请输入合同编号"
-          clearable
-          style="width: 200px"
-        />
-      </FormLabel>
-      <FormLabel
-        label="对方单位"
-        pickerLabelTextClass="w-[70px] !bg-(--text-white) !text-(--text-secondary)"
-        pickerLabelClass="mr-[32px] !w-[260px] inline-block"
-      >
-        <Input
-          v-model="searchForm.counterpartyUnit"
-          placeholder="请输入对方单位"
-          clearable
-          style="width: 200px"
-        />
-      </FormLabel>
-      <FormLabel
         label="项目名称"
         pickerLabelTextClass="w-[70px] !bg-(--text-white) !text-(--text-secondary)"
         pickerLabelClass="mr-[32px] !w-[260px] inline-block"
@@ -49,33 +13,87 @@
           style="width: 200px"
         />
       </FormLabel>
+      <FormLabel
+        label="所属部门"
+        pickerLabelTextClass="w-[70px] !bg-(--text-white) !text-(--text-secondary)"
+        pickerLabelClass="mr-[32px] !w-[260px] inline-block"
+      >
+        <SelectV2
+          v-model="selectedDeptId"
+          :options="deptOptions"
+          placeholder="请选择所属部门"
+          clearable
+          filterable
+          @change="handleDepartmentChange"
+          style="width: 200px"
+        />
+      </FormLabel>
+      <FormLabel
+        label="项目编号"
+        pickerLabelTextClass="w-[70px] !bg-(--text-white) !text-(--text-secondary)"
+        pickerLabelClass="mr-[32px] !w-[260px] inline-block"
+      >
+        <Input
+          v-model.trim="searchForm.projectNumber"
+          placeholder="请输入项目编号"
+          clearable
+          style="width: 200px"
+        />
+      </FormLabel>
+      <FormLabel
+        label="合同编号"
+        pickerLabelTextClass="w-[70px] !bg-(--text-white) !text-(--text-secondary)"
+        pickerLabelClass="mr-[32px] !w-[260px] inline-block"
+      >
+        <Input
+          v-model.trim="searchForm.contractNumber"
+          placeholder="请输入合同编号"
+          clearable
+          style="width: 200px"
+        />
+      </FormLabel>
       <Button @click="handleReset">重置</Button>
     </div>
-    <Button type="primary" :icon="Plus" @click="createContract">
-      创建合同
-    </Button>
+    <div class="actions">
+      <Button type="primary" :icon="Plus" @click="createContract">
+        创建合同
+      </Button>
+      <Button @click="openDraftDialog" class="p-[10px]!">
+        <el-icon><Document /></el-icon>
+      </Button>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ContractListRequest } from '@bizOps/api/contract'
-import { Plus } from '@element-plus/icons-vue'
+import { Document, Plus } from '@element-plus/icons-vue'
 
-import { reactive } from 'vue'
-import { watch } from 'vue'
+import { onMounted, reactive, watch } from 'vue'
 
-import { Button, FormLabel, Input } from '@monorepo/ui'
+import { Button, FormLabel, Input, SelectV2 } from '@monorepo/ui'
 
 import eventbus from '@/utils/eventbus'
+import { useDepartmentFilter } from './hooks/useDepartmentFilter'
 
 const emit = defineEmits(['search'])
 
 const searchForm = reactive<Partial<ContractListRequest>>({
-  contractName: '',
-  contractNumber: '',
-  counterpartyUnit: '',
   projectName: '',
+  department: '',
+  deptId: '',
+  memberIdList: [],
+  projectNumber: '',
+  contractNumber: '',
 })
+
+const {
+  selectedDeptId,
+  deptOptions,
+  handleDepartmentChange,
+  resetDepartmentFilter,
+  initDepartmentFilter,
+} = useDepartmentFilter(searchForm)
 
 const handleSearch = () => {
   emit('search', { ...searchForm })
@@ -92,15 +110,23 @@ watch(
 )
 
 const handleReset = () => {
-  searchForm.contractName = ''
-  searchForm.contractNumber = ''
-  searchForm.counterpartyUnit = ''
+  resetDepartmentFilter()
   searchForm.projectName = ''
+  searchForm.projectNumber = ''
+  searchForm.contractNumber = ''
   emit('search', {})
 }
 
+onMounted(async () => {
+  await initDepartmentFilter()
+})
+
 const createContract = () => {
   eventbus.$emit('openCreateContractDialog', { mode: 'create' })
+}
+
+const openDraftDialog = () => {
+  eventbus.$emit('openContractDraftDialog')
 }
 </script>
 
@@ -114,5 +140,11 @@ const createContract = () => {
   gap: 16px;
   border-radius: 8px;
   background-color: var(--fill-dark);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 </style>

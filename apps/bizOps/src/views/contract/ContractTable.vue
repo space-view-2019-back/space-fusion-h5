@@ -21,7 +21,7 @@
             >
               <div class="subject-info">
                 <h5 class="subject-title">
-                  合同标的 {{ subjectIndex + 1 }}
+                  合同标的 {{ Number(subjectIndex) + 1 }}
                   <span class="subject-desc" v-if="subject.subjectContent">
                     - {{ subject.subjectContent }}
                   </span>
@@ -333,6 +333,15 @@
           {{ (row.projectNames && row.projectNames.join('; ')) || '-' }}
         </span>
       </template>
+      <template #departments="{ row }">
+        <span>{{ getDepartmentNames(row.deptIdList) }}</span>
+      </template>
+
+      <template #projectNumbers="{ row }">
+        <span>
+          {{ row.projectNumbers }}
+        </span>
+      </template>
 
       <template #contractNature="{ row }">
         <Tag :type="getContractNatureType(row.contractNature)">
@@ -594,6 +603,19 @@ const handleDelete = async (row: ContractListItem) => {
  */
 const getHandlerName = (handlerId: number) => {
   return userStore.idNicknameMap[handlerId] || '未知'
+}
+
+const getDepartmentNames = (deptIdList?: string[]) => {
+  if (!Array.isArray(deptIdList) || deptIdList.length === 0) {
+    return '-'
+  }
+
+  return (
+    deptIdList
+      .map((deptId) => userStore.idNicknameMap[deptId] || deptId)
+      .filter(Boolean)
+      .join(' / ') || '-'
+  )
 }
 
 /**
@@ -858,6 +880,18 @@ const gridOptions = computed<VxeGridProps>(() => ({
       title: '项目名称',
       minWidth: 200,
       slots: { default: 'projectNames' },
+    },
+    {
+      field: 'deptldList',
+      title: '所属部门',
+      minWidth: 160,
+      slots: { default: 'departments' },
+    },
+    {
+      field: 'projectNumbers',
+      title: '项目编号',
+      minWidth: 160,
+      slots: { default: 'projectNumbers' },
     },
     { field: 'contractName', title: '合同名称', minWidth: 200 },
     { field: 'contractNumber', title: '合同编号', minWidth: 150 },

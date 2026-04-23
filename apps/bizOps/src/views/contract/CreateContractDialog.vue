@@ -511,27 +511,42 @@
     </div>
 
     <template #footer>
-      <Button
-        @click="dialogFormVisible = false"
-        type="primary"
-        link
-        style="margin-left: auto"
-      >
-        取消
-      </Button>
-      <Button
-        type="primary"
-        :loading="loading"
-        @click="handleConfirm(ruleFormRef)"
-      >
-        {{ mode === 'create' ? '创建' : '保存' }}
-      </Button>
+      <div class="flex w-full justify-between">
+        <div>
+          <Button
+            @click="handleSaveDraft"
+            :loading="draftLoading"
+            type="warning"
+            link
+          >
+            存为草稿
+          </Button>
+        </div>
+        <div>
+          <Button
+            @click="dialogFormVisible = false"
+            type="primary"
+            link
+            style="margin-left: auto"
+          >
+            取消
+          </Button>
+          <Button
+            type="primary"
+            :loading="loading"
+            @click="handleConfirm(ruleFormRef)"
+          >
+            {{ mode === 'create' ? '创建' : '保存' }}
+          </Button>
+        </div>
+      </div>
     </template>
   </Dialog>
 </template>
 
 <script lang="ts" setup>
 import {
+  batchDeleteContractDraftApi,
   ContractCreateRequest,
   ContractFormData,
   ContractNatureEnum,
@@ -539,6 +554,7 @@ import {
   ContractSubject,
   ContractUpdateRequest,
   createContractApi,
+  saveContractDraftApi,
   updateContractApi,
 } from '@bizOps/api/contract'
 import { contractPlanListApi, VueSelectVO } from '@bizOps/api/model'
@@ -1079,6 +1095,54 @@ const transformForm = (cloneForm: any) => {
  * 创建或编辑合同
  */
 const loading = ref(false)
+const draftLoading = ref(false)
+const currentDraftId = ref<string>()
+
+const deleteDraftAfterCreate = async () => {
+  const draftId = currentDraftId.value
+  if (!draftId) return
+
+  const { status } = await batchDeleteContractDraftApi({ ids: [draftId] })
+  if (status) {
+    currentDraftId.value = undefined
+  }
+}
+
+const handleSaveDraft = async () => {
+  const contractName = (form.value.contractName || '').trim()
+  if (!contractName) {
+    ElMessage.warning('请先填写合同名称')
+    return
+  }
+
+  if (contractName.length > 200) {
+    ElMessage.warning('合同名称不能超过200个字符')
+    return
+  }
+
+  const draftPayload: {
+    contractName: string
+    contractData?: string
+  } = {
+    contractName,
+    contractData: JSON.stringify(form.value),
+  }
+
+  draftLoading.value = true
+  try {
+    const { status } = await saveContractDraftApi(draftPayload)
+    if (status) {
+      ElMessage.success('草稿保存成功')
+      dialogFormVisible.value = false
+      eventbus.$emit('queryTable')
+    }
+  } catch (error) {
+    console.error('草稿保存失败:', error)
+  } finally {
+    draftLoading.value = false
+  }
+}
+
 const handleConfirm = async (formEl: FormInstance | undefined) => {
   if (!formEl) return
   formEl.validate(async (valid, fields) => {
@@ -1104,13 +1168,18 @@ const handleConfirm = async (formEl: FormInstance | undefined) => {
             cloneForm as ContractCreateRequest
           )
           if (status) {
+            try {
+              await deleteDraftAfterCreate()
+            } catch (error) {
+              console.error('创建成功后删除草稿失败:', error)
+            }
             ElMessage.success('创建成功')
             form.value = cloneDeep(baseForm)
             dialogFormVisible.value = false
             eventbus.$emit('queryTable')
           }
         } else if (mode.value === 'edit') {
-          const { status } = await createContractApi(
+          const { status } = await updateContractApi(
             cloneForm as ContractUpdateRequest
           )
           if (status) {
@@ -1133,10 +1202,30 @@ const handleConfirm = async (formEl: FormInstance | undefined) => {
 onMounted(() => {
   eventbus.$on('openCreateContractDialog', async (data: any) => {
     mode.value = data.mode
+    currentDraftId.value = undefined
     await getProjectList()
 
     if (data.mode === 'create') {
       form.value = cloneDeep(baseForm)
+      // 从草稿进入创建：回填草稿中的表单数据
+      if (data.row) {
+        form.value = {
+          ...cloneDeep(baseForm),
+          ...data.row,
+        }
+        delete (form.value as any).id
+        if (data.draftId) {
+          currentDraftId.value = data.draftId
+        }
+      }
+      form.value.subjectList.forEach((subject, index) => {
+        if (!subject.subjectNodeList || subject.subjectNodeList.length === 0) {
+          addContractNodeToSubject(index)
+        }
+        if (subject.projectId) {
+          loadProjectPlan(subject.projectId)
+        }
+      })
       // 创建模式下，确保至少有一个合同标的
       if (form.value.subjectList.length === 0) {
         addContractSubject()

@@ -3,6 +3,7 @@
     <SearchBar @search="handleSearch" />
     <ContractTable />
     <CreateContractDialog />
+    <ContractDraftDialog />
     <DingProcessDialog />
   </div>
 </template>
@@ -15,6 +16,7 @@ import { onMounted } from 'vue'
 import eventbus from '@/utils/eventbus'
 
 import ContractTable from './ContractTable.vue'
+import ContractDraftDialog from './ContractDraftDialog.vue'
 import CreateContractDialog from './CreateContractDialog.vue'
 import DingProcessDialog from './DingProcessDialog.vue'
 import SearchBar from './SearchBar.vue'
