@@ -97,7 +97,7 @@
         </vxe-column>
         <vxe-column title="轨道历元（BJT）" min-width="160">
           <template #default="{ row }">
-            {{ row.conditionDetail?.firstPlan?.basicOrbit?.satelliteAt || '-' }}
+            {{ row.conditionDetail?.firstPlan?.localOrbit?.satelliteAt || '-' }}
           </template>
         </vxe-column>
         <vxe-column title="轨控首次启动时刻（BJT）" min-width="160">
