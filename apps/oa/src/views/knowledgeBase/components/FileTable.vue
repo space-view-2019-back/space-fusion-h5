@@ -309,7 +309,7 @@
               type="info"
               size="small"
               text
-              class="!ml-[5px] !p-[6px]"
+              class="ml-[5px]! p-[6px]!"
               @click="handleSingleDownloadApply(row)"
             >
               <svg-icon
@@ -324,7 +324,7 @@
               size="small"
               text
               @click="handleDelete(row)"
-              class="!p-[5px]"
+              class="p-[5px]!"
             >
               <svg-icon
                 icon-class="remove"
