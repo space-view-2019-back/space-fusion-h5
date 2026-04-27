@@ -136,6 +136,7 @@ import {
   accessRegDatasetFile,
   deleteRegDatasetFile,
   downloadRegDatasetFile,
+  getFileIdByFileOutId,
   getRegDatasetFileList,
   parseRegDatasetFile,
   updateRegDatasetFileName,
@@ -147,7 +148,6 @@ import eventbus from '@oa/utils/eventbus'
 
 import {
   computed,
-  defineEmits,
   onBeforeUnmount,
   onMounted,
   ref,
@@ -326,8 +326,15 @@ const handlePreview = async (item: any) => {
     return
   }
 
+  const fileIdRes: any = await getFileIdByFileOutId(item.fileOutId)
+  const fileId = fileIdRes?.info
+  if (!fileId) {
+    ElMessage.warning('获取文件标识失败')
+    return
+  }
+
   // 使用预览接口，请求头添加 X-Access-Mode: view
-  const res: any = await accessRegDatasetFile(item.fileOutId)
+  const res: any = await accessRegDatasetFile(fileId)
   // @ts-ignore
   const url = window.URL.createObjectURL(new Blob([res.data]))
   previewUrl.value = url
