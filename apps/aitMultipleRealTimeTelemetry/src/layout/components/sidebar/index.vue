@@ -1,9 +1,9 @@
 <script setup lang="ts">
+import { useAppStore } from '@common/store'
 import { useStorage } from '@vueuse/core'
 
 import { computed, onBeforeMount, ref } from 'vue'
 
-import { useAppStore } from '@common/store'
 import Footer from './Footer.vue'
 import Logo from './Logo.vue'
 import PanelMenu from './PanelMenu.vue'
@@ -184,4 +184,3 @@ const hiddenSideBar = () => {
   background-color: rgba(0, 0, 0, 0.75);
 }
 </style>
-

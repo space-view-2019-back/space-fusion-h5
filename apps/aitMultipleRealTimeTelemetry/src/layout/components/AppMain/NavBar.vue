@@ -29,6 +29,8 @@
 </template>
 
 <script lang="ts" setup>
+import { useAppStore } from '@common/store'
+
 import { computed, ref, watch } from 'vue'
 
 import { useRoute } from 'vue-router'
@@ -36,7 +38,6 @@ import { useRoute } from 'vue-router'
 import { SvgIcon } from '@monorepo/svgIcon'
 import { Breadcrumb, Button, Tooltip } from '@monorepo/ui'
 
-import { useAppStore } from '@common/store'
 import NavBarRight from './NavBarRight.vue'
 
 const app = useAppStore()
@@ -51,9 +52,7 @@ const breadcrumb = ref<{ label: string }[]>([])
 // 根据当前路由生成面包屑
 const updateBreadcrumb = () => {
   if (route) {
-    breadcrumb.value = [
-      { label: route.meta?.title || 'AIT多星实时遥测' }
-    ]
+    breadcrumb.value = [{ label: route.meta?.title || 'AIT多星实时遥测' }]
   }
 }
 
@@ -94,4 +93,3 @@ watch(
   padding: 0 !important;
 }
 </style>
-

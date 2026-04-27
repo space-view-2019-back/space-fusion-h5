@@ -8,8 +8,6 @@ import 'vxe-pc-ui/es/style.css'
 import VxeTable from 'vxe-table'
 import 'vxe-table/lib/style.css'
 
-import './style/index.scss'
-
 import { createApp } from 'vue'
 
 import '@monorepo/styles'
@@ -18,6 +16,7 @@ import IconsPlugin from '@monorepo/svgIcon'
 import setupPlugins from '@/plugins'
 
 import App from './App.vue'
+import './style/index.scss'
 
 VxeUI.component(VxeTooltip)
 

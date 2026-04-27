@@ -1,6 +1,6 @@
 <template>
   <div
-    class="flex h-full w-[280px] flex-col overflow-hidden border border-(--border-dark) bg-(--fill-dark)"
+    class="flex h-full w-[280px] flex-col overflow-hidden rounded-[8px] border border-(--border-dark) bg-(--fill-dark)"
   >
     <div class="flex flex-col justify-around p-[8px] py-2">
       <div class="search-bold-container">
@@ -167,7 +167,6 @@ watch(
 )
 
 Bus.$on('closeWindow', (params: any) => {
-
   console.log(params, 'params --------------')
 
   selectedItems.value = selectedItems.value.filter(

@@ -113,6 +113,7 @@
 </template>
 
 <script lang="ts" setup>
+import { useAppStore, useThemeStore, useUserStore } from '@common/store'
 import { useFullscreen } from '@vueuse/core'
 import { Expand, Shrink } from 'lucide-vue-next'
 
@@ -123,7 +124,6 @@ import { SvgIcon } from '@monorepo/svgIcon'
 import { Button, Popover } from '@monorepo/ui'
 
 import { ThemeEnum } from '../../../enums/ThemeEnum'
-import { useAppStore, useThemeStore, useUserStore } from '@common/store'
 
 const userStore = useUserStore()
 const themeStore = useThemeStore()
@@ -361,4 +361,3 @@ const logout = () => {
   }
 }
 </style>
-

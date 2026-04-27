@@ -29,6 +29,26 @@ export const constantRoutes: RouteRecordRaw[] = [
           systemType: SystemTypeEnum.SAT_MANGER,
         },
       },
+      // 遥测帧监视
+      {
+        path: '/telemetryFrameMonitor',
+        name: '遥测帧监视',
+        component: () => import('@/views/telemetryFrameMonitor/index.vue'),
+        meta: {
+          title: '遥测帧监视',
+          systemType: SystemTypeEnum.SAT_MANGER,
+        },
+      },
+      // 遥测分包监视
+      {
+        path: '/telemetrySubpackageMonitor',
+        name: '遥测监视',
+        component: () => import('@/views/telemetrySubpackageMonitor/index.vue'),
+        meta: {
+          title: '遥测分包监视',
+          systemType: SystemTypeEnum.SAT_MANGER,
+        },
+      },
     ],
   },
   {

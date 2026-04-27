@@ -21,7 +21,7 @@
             <!-- 卫星列表 -->
             <div>
               <div
-                class="flex h-[44px] w-full flex-nowrap items-center overflow-x-scroll overflow-y-hidden rounded-tl-[8px] rounded-tr-[8px] border-b border-(--border-dark) px-[10px] pt-[10px] pb-[8px] bg-(--tb-bg-page)"
+                class="flex h-[44px] w-full flex-nowrap items-center overflow-x-scroll overflow-y-hidden rounded-tl-[8px] rounded-tr-[8px] border-b border-(--border-dark) bg-(--tb-bg-page) px-[10px] pt-[10px] pb-[8px]"
               >
                 <Checkbox
                   v-model="checkAll"
@@ -69,56 +69,44 @@
                   align="center"
                   field="waterId"
                   title="id"
-                ></vxe-column>
+                />
                 <vxe-column
                   field="userName"
                   title="用户"
                   width="60"
                   align="center"
-                ></vxe-column>
+                />
                 <vxe-column
                   field="sendType"
                   title="发送类型"
                   width="80"
                   align="center"
-                ></vxe-column>
-                <vxe-column
-                  field="starName"
-                  title="卫星"
-                  width="100"
-                ></vxe-column>
-                <vxe-column
-                  field="commandCode"
-                  title="指令代号"
-                  width="80"
-                ></vxe-column>
+                />
+                <vxe-column field="starName" title="卫星" width="100" />
+                <vxe-column field="commandCode" title="指令代号" width="80" />
                 <vxe-column
                   field="commandName"
                   title="指令名称"
                   minWidth="110"
-                ></vxe-column>
+                />
 
                 <vxe-column
                   field="commandDataBlock"
                   title="指令码"
                   minWidth="150"
-                ></vxe-column>
+                />
 
                 <vxe-column
                   field="preJudgeInfo"
                   title="前判信息"
                   minWidth="150"
-                ></vxe-column>
+                />
                 <vxe-column
                   field="postJudgeInfo"
                   title="后判信息"
                   minWidth="150"
-                ></vxe-column>
-                <vxe-column
-                  field="cackDesc"
-                  title="判读日志"
-                  minWidth="150"
-                ></vxe-column>
+                />
+                <vxe-column field="cackDesc" title="判读日志" minWidth="150" />
                 <vxe-column
                   field="commandResult"
                   title="结果"
@@ -148,13 +136,13 @@
                   title="时间"
                   width="160"
                   align="center"
-                ></vxe-column>
+                />
               </vxe-table>
             </div>
           </div>
         </TabPane>
-        <TabPane label="常监视" name="2" :disabled="true"></TabPane>
-        <TabPane label="帧中断报警" name="3" :disabled="true"></TabPane>
+        <TabPane label="常监视" name="2" :disabled="true" />
+        <TabPane label="帧中断报警" name="3" :disabled="true" />
       </Tabs>
     </div>
 
@@ -163,7 +151,7 @@
       <div class="expand-btn">
         <span>展开</span>
         <svg viewBox="0 0 1024 1024" width="12" height="12">
-          <path d="M512 320l-384 384h768z" fill="currentColor"></path>
+          <path d="M512 320l-384 384h768z" fill="currentColor" />
         </svg>
       </div>
     </div>

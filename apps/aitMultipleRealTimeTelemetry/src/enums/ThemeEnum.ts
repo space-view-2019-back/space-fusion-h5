@@ -16,4 +16,3 @@ export const enum ThemeEnum {
    */
   AUTO = 'auto',
 }
-

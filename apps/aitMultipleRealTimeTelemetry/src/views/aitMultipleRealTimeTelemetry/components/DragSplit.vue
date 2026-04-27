@@ -4,7 +4,7 @@
     :style="{ height: `${app.containerSize.height}px` }"
   >
     <div
-      class="flex min-h-[50px] w-full justify-between rounded-[12px] border border-(--border-dark) bg-(--fill-dark) px-[12px] py-[10px] select-none"
+      class="flex min-h-[50px] w-full justify-between rounded-[8px] border border-(--border-dark) bg-(--fill-dark) px-[12px] py-[10px] select-none"
     >
       <FormLabel
         label="卫星"

@@ -40,4 +40,3 @@ const size = computed(() => (theme.fontSize === '12px' ? 'default' : 'large'))
   position: relative;
 }
 </style>
-

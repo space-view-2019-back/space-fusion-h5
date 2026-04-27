@@ -1,7 +1,9 @@
 import { computed, h } from 'vue'
+
 import { TableV2FixedDir } from 'element-plus'
 
 import FlashText from '@/components/FlashText.vue'
+
 import { aitMultipleRealTimeTelemetryStore } from '@/store/modules/aitMultipleRealTimeTelemetry'
 
 /**
@@ -84,10 +86,15 @@ export const useTableColumns = (options: {
             let time = '-'
 
             try {
-              if (options.MSGMap.value[options.satelliteToPackId.value[item.value]]) {
+              if (
+                options.MSGMap.value[
+                  options.satelliteToPackId.value[item.value]
+                ]
+              ) {
                 time =
-                  options.MSGMap.value[options.satelliteToPackId.value[item.value]]
-                    .satelliteTime
+                  options.MSGMap.value[
+                    options.satelliteToPackId.value[item.value]
+                  ].satelliteTime
               }
             } catch (error) {
               console.log(error)
@@ -143,4 +150,3 @@ export const useTableColumns = (options: {
     columns,
   }
 }
-

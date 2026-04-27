@@ -49,4 +49,3 @@ export const useTableScroll = (TableRef: any) => {
     handleScrollToTop,
   }
 }
-

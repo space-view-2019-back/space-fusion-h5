@@ -22,9 +22,25 @@ export const aitMultipleRealTimeTelemetryStore = defineStore(
     }
 
     // 数据显示类型
-    const showType = ref<'paramValue' | 'rawValue' | 'paramValueAndRawValue'>('paramValue')
-    const setShowType = (type: 'paramValue' | 'rawValue' | 'paramValueAndRawValue') => {
+    const showType = ref<'paramValue' | 'rawValue' | 'paramValueAndRawValue'>(
+      'paramValue'
+    )
+    const setShowType = (
+      type: 'paramValue' | 'rawValue' | 'paramValueAndRawValue'
+    ) => {
       showType.value = type
+    }
+
+    // 遥测帧长度（控制帧监视表格动态列数量）
+    const telemetryFrameLength = ref<number>(30)
+    const setTelemetryFrameLength = (length: number) => {
+      telemetryFrameLength.value = length
+    }
+
+    // 分包监视订阅类型：true=实时(4), false=延时(41)
+    const subpackageTelemetryRealtime = ref<boolean>(true)
+    const setSubpackageTelemetryRealtime = (isRealtime: boolean) => {
+      subpackageTelemetryRealtime.value = isRealtime
     }
 
     const satelliteIdsLocalKey = 'aitSatelliteIds'
@@ -184,6 +200,10 @@ export const aitMultipleRealTimeTelemetryStore = defineStore(
       setSelectedPackages,
       showType,
       setShowType,
+      telemetryFrameLength,
+      setTelemetryFrameLength,
+      subpackageTelemetryRealtime,
+      setSubpackageTelemetryRealtime,
       refreshCounter,
       setRefreshCounter,
       currentWindow,

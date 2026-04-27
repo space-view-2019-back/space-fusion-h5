@@ -1,4 +1,5 @@
 import axios from '@ait/utils/request'
+
 import { ParamGroupRes, ParamTotal } from './types/ParamTypes'
 
 export default class ParamAPI {

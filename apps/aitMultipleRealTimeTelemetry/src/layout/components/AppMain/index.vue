@@ -21,11 +21,11 @@
 </template>
 
 <script setup lang="ts">
+import { useAppStore } from '@common/store'
 import { useElementSize } from '@vueuse/core'
 
 import { ref, watch } from 'vue'
 
-import { useAppStore } from '@common/store'
 import NavBar from './NavBar.vue'
 
 const app = useAppStore()
@@ -67,4 +67,3 @@ watch(
   width: 100%;
 }
 </style>
-
