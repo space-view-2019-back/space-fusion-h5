@@ -174,10 +174,18 @@
               type="primary"
               size="small"
               link
+              @click="getUserProgress(row)"
+            >
+              培训统计
+            </Button>
+            <!-- <Button
+              type="primary"
+              size="small"
+              link
               @click="handlePreview(row)"
             >
               查看人员
-            </Button>
+            </Button> -->
             <Button type="success" size="small" link @click="handleEdit(row)">
               编辑
             </Button>
@@ -244,6 +252,77 @@
       :options="userSelect"
       disabled
     />
+
+    <Dialog
+      v-model:visible="userProgressDialogVisible"
+      title="培训统计详情"
+      width="1100px"
+      destroy-on-close
+    >
+      <div class="flex h-[60vh] flex-col">
+        <div class="mb-[10px] flex items-center justify-between">
+          <div class="text-[13px] text-(--text-regular)">
+            培训名称：{{ currentTrainingTitle || '-' }}
+          </div>
+          <Button
+            size="small"
+            type="primary"
+            plain
+            @click="handleExportProgressTable"
+          >
+            导出表格
+          </Button>
+        </div>
+        <div ref="progressTableContainer" class="min-h-0 flex-1">
+          <vxe-table
+            ref="progressTableRef"
+            :data="userProgressList"
+            :height="progressTableHeight"
+            :loading="progressLoading"
+            :export-config="{}"
+            :scroll-y="{ enabled: true, gt: 20 }"
+            :row-config="{ useKey: true, keyField: 'id' }"
+            align="center"
+            border="full"
+          >
+            <vxe-column type="seq" title="序号" width="70" />
+            <vxe-column
+              field="userInfo.nickname"
+              title="姓名"
+              min-width="120"
+            />
+            <vxe-column
+              field="userInfo.department"
+              title="部门"
+              min-width="120"
+            />
+            <vxe-column field="status" title="状态" min-width="100">
+              <template #default="{ row }">
+                <Tag
+                  :type="row.status === 1 ? 'success' : 'warning'"
+                  size="small"
+                >
+                  {{ row.status === 1 ? '已完成' : '进行中' }}
+                </Tag>
+              </template>
+            </vxe-column>
+            <vxe-column
+              field="createdAt"
+              title="培训下发时间"
+              min-width="160"
+            />
+            <vxe-column
+              field="updatedAt"
+              title="完成培训时间"
+              min-width="160"
+            />
+          </vxe-table>
+        </div>
+      </div>
+      <template #footer>
+        <Button @click="userProgressDialogVisible = false">关 闭</Button>
+      </template>
+    </Dialog>
   </div>
 </template>
 
@@ -258,6 +337,8 @@ import {
   KpiExamPlanRangeInfoDTO,
   PublicStatusEnum,
   pushTrainingApi,
+  TrainingUserProgress,
+  userProgressApi,
 } from '@oa/api/training'
 import { useAppStore } from '@oa/store'
 import eventbus from '@oa/utils/eventbus'
@@ -277,7 +358,7 @@ import {
   ElMessageBox,
 } from 'element-plus'
 
-import { Button, Cascader, Input, Tag, UserSelect } from '@monorepo/ui'
+import { Button, Cascader, Dialog, Input, Tag, UserSelect } from '@monorepo/ui'
 
 import { useHooks } from '../hooks'
 import AddOrUpdateTrainingDialog from './components/AddOrUpdateTrainingDialog.vue'
@@ -294,6 +375,9 @@ const select = ref('')
 const questionBankContainer = ref<HTMLDivElement>()
 
 const { height } = useElementSize(questionBankContainer)
+const progressTableContainer = ref<HTMLDivElement>()
+const { height: progressTableHeight } = useElementSize(progressTableContainer)
+const progressTableRef = ref<any>()
 
 const list = computed(() => {
   return tableData.value.filter((item: any) => {
@@ -377,6 +461,27 @@ const getCourseList = async () => {
   }
 }
 getCourseList()
+
+const getUserProgress = async (row: BTraining) => {
+  if (!row.id) return
+  progressLoading.value = true
+  currentTrainingTitle.value = row.title || ''
+  try {
+    const res = await userProgressApi(row.id)
+    if (res.status) {
+      userProgressList.value = Array.isArray(res.info) ? res.info : []
+      userProgressDialogVisible.value = true
+    }
+  } finally {
+    progressLoading.value = false
+  }
+}
+
+const handleExportProgressTable = () => {
+  progressTableRef.value?.exportData({
+    type: 'csv',
+  })
+}
 
 const handlePreview = async (row: BTraining) => {
   if (row.assignAll) {
@@ -468,14 +573,16 @@ onBeforeUnmount(() => {
 // 统计总结相关
 const statisticsSummaryVisible = ref(false)
 const currentTrainingData = ref<any>(null)
+
+const userProgressDialogVisible = ref(false)
+const progressLoading = ref(false)
+const currentTrainingTitle = ref('')
+const userProgressList = ref<TrainingUserProgress[]>([])
 </script>
 
 <style scoped lang="scss">
 .question-bank-container-table {
   background-color: var(--fill-dark);
-  :deep(.vxe-cell) {
-    // height: auto !important;
-  }
 }
 
 :deep(.vxe-table--render-wrapper) {
