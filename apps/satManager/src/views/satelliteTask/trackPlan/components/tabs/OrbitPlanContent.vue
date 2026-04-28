@@ -52,7 +52,7 @@
             {{
               formatOrbitalElements(planData?.calculationResult?.elements) +
               (planData?.calculationResult?.satelliteAt
-                ? `, GNSS时间=${planData?.calculationResult?.satelliteAt}`
+                ? `, 轨道历元（BJT）=${planData?.calculationResult?.satelliteAt}`
                 : '')
             }}
           </span>
@@ -201,8 +201,8 @@ const formatOrbitalElements = (orbit: any): string => {
   const w = orbit.argumentOfPerigee?.toFixed(6) ?? '-'
   const m = orbit.meanAnomaly?.toFixed(6) ?? '-'
   let str = `a=${a}km, e=${e}, i=${i}°, Ω=${omega}°, ω=${w}°, M=${m}°`
-  if (satelliteAt) str += `, GNSS时间=${satelliteAt}`
-  if (createAt) str += `, 创建时间=${createAt}`
+  if (satelliteAt) str += `, 轨道历元（BJT）=${satelliteAt}`
+  if (createAt) str += `, 更新时间=${createAt}`
   return str
 }
 </script>

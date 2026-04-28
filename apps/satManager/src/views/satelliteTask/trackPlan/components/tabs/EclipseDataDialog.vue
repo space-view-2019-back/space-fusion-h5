@@ -27,7 +27,7 @@
           <span class="value">{{ rowData?.updateTime || '-' }}</span>
         </div>
         <div class="info-item">
-          <span class="label">GNSS时间：</span>
+          <span class="label">轨道历元（BJT）：</span>
           <span class="value">{{ rowData?.epoch || '-' }}</span>
         </div>
         <div class="info-item orbit-info">
