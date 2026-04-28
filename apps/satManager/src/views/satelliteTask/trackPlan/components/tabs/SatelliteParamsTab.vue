@@ -42,7 +42,7 @@
           <span class="value">{{ basicSatellite.updateTime || '-' }}</span>
         </div>
         <div class="info-item">
-          <span class="label">轨道历元（BJT）（BJT）：</span>
+          <span class="label">轨道历元（BJT）：</span>
           <span class="value">{{ basicSatellite.epoch || '-' }}</span>
         </div>
         <div class="info-item orbit-info" v-if="basicSatellite.meanOrbit">
@@ -98,11 +98,7 @@
             title="更新时间（BJT）"
             min-width="160"
           />
-          <vxe-column
-            field="epoch"
-            title="轨道历元（BJT）（BJT）"
-            min-width="150"
-          />
+          <vxe-column field="epoch" title="轨道历元（BJT）" min-width="150" />
         </vxe-colgroup>
 
         <!-- 基准星轨道参数 -->

@@ -559,9 +559,9 @@ const downloadCtlFile = async (
     exportFile(res, '轨控计划文件', 'zip')
   } finally {
     if (forecastData) {
-      row.downloadCtlFileForecastDataLoading = true
+      row.downloadCtlFileForecastDataLoading = false
     } else {
-      row.downloadCtlFileLoading = true
+      row.downloadCtlFileLoading = false
     }
   }
 }
