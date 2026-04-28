@@ -139,6 +139,15 @@
               title="电推点火时长（s）"
               min-width="180"
             />
+            <vxe-column
+              field="estimatedFuel"
+              title="燃料消耗（g）"
+              min-width="180"
+            >
+              <template #default="{ row }">
+                {{ formatEstimatedFuel(row.estimatedFuel) }}
+              </template>
+            </vxe-column>
           </vxe-table>
         </div>
       </div>
@@ -188,6 +197,13 @@ defineProps<Props>()
 const formatNum = (val: number | undefined): string => {
   if (val === undefined || val === null) return '-'
   return String(val)
+}
+
+const formatEstimatedFuel = (val: number | undefined | null): string => {
+  if (val === undefined || val === null || Number.isNaN(Number(val))) {
+    return '-'
+  }
+  return Number(val).toFixed(3)
 }
 
 const formatOrbitalElements = (orbit: any): string => {
