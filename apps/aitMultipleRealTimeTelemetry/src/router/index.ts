@@ -45,7 +45,18 @@ export const constantRoutes: RouteRecordRaw[] = [
         name: '遥测监视',
         component: () => import('@/views/telemetrySubpackageMonitor/index.vue'),
         meta: {
-          title: '遥测分包监视',
+          title: '遥测包监视',
+          systemType: SystemTypeEnum.SAT_MANGER,
+        },
+      },
+      // 自定义参数监视
+      {
+        path: '/telemetryCustomParamMonitor',
+        name: '自定义参数监视',
+        component: () =>
+          import('@/views/telemetryCustomParamMonitor/index.vue'),
+        meta: {
+          title: '自定义参数监视',
           systemType: SystemTypeEnum.SAT_MANGER,
         },
       },

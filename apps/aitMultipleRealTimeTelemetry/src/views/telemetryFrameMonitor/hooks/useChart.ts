@@ -120,7 +120,7 @@ const createFrameChartHook = () => {
   // 图表 x 轴最大保留点数（超过后从头部移除）
   const maxXAxisPoints = ref<number>(100)
   // 头部输入框绑定值
-  const telemetryQualityFrame = ref<string>('100')
+  const telemetryQualityFrame = ref<number>(100)
 
   // 主题 store
   const themeStore = useThemeStore()
@@ -192,7 +192,7 @@ const createFrameChartHook = () => {
     const safeLength = parsed > 0 ? parsed : 100
 
     maxXAxisPoints.value = safeLength
-    telemetryQualityFrame.value = String(safeLength)
+    telemetryQualityFrame.value = safeLength
   }
 
   const buildXAxisLabels = () =>
@@ -445,15 +445,11 @@ const createFrameChartHook = () => {
 
   // 失焦后应用“遥测质量帧长度”并即时裁剪现有数据
   const applyTelemetryQualityFrame = () => {
-    const onlyDigits = String(telemetryQualityFrame.value || '').replace(
-      /[^\d]/g,
-      ''
-    )
-    const parsed = Number.parseInt(onlyDigits || '0', 10)
+    const parsed = Number(telemetryQualityFrame.value || 0)
     const safeLength = parsed > 0 ? parsed : 100
 
     maxXAxisPoints.value = safeLength
-    telemetryQualityFrame.value = String(safeLength)
+    telemetryQualityFrame.value = safeLength
     localStorage.setItem(
       TELEMETRY_QUALITY_FRAME_STORAGE_KEY,
       String(safeLength)

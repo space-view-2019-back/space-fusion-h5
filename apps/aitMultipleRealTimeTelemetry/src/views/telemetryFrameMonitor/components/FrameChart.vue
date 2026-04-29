@@ -4,13 +4,13 @@
       <span class="chart-title">遥测帧计数柱状图</span>
       <div class="chart-header-actions">
         <span class="action-label">图表长度</span>
-        <Input
+        <InputNumber
           v-model="telemetryQualityFrame"
           class="quality-frame-input"
           placeholder="请输入"
           clearable
           size="small"
-          @blur="applyTelemetryQualityFrame"
+          @change="handleTelemetryQualityFrameChange"
         />
       </div>
     </div>
@@ -21,7 +21,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount } from 'vue'
 
-import { Input } from '@monorepo/ui'
+import { InputNumber } from '@monorepo/ui'
 
 import { useFrameChart } from '../hooks/useChart'
 
@@ -36,11 +36,26 @@ const {
   disposeChart,
 } = useFrameChart()
 
+let applyTimer: ReturnType<typeof setTimeout> | null = null
+const handleTelemetryQualityFrameChange = () => {
+  if (applyTimer) {
+    clearTimeout(applyTimer)
+  }
+  applyTimer = setTimeout(() => {
+    applyTelemetryQualityFrame()
+    applyTimer = null
+  }, 200)
+}
+
 // 不在 onMounted 时初始化图表，等数据准备好后由 updateChartData 触发
 // 图表初始化会在父组件 watch 触发 updateChartData 时进行
 
 // 组件卸载时清理
 onBeforeUnmount(() => {
+  if (applyTimer) {
+    clearTimeout(applyTimer)
+    applyTimer = null
+  }
   disposeChart()
 })
 </script>

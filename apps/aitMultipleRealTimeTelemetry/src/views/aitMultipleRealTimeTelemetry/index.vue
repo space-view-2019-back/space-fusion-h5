@@ -26,11 +26,6 @@ const handlePackageListChange = (params: string[]) => {
   selectedParams.value = params
 }
 
-onMounted(() => {
-  // 获取卫星组
-  // AITStore.getSatelliteGroup()
-})
-
 onBeforeUnmount(() => {
   // 设置导航栏可见
   app.setConstellationPageHeaderVisible(false)

@@ -38,7 +38,7 @@ import { ParamGroupRes } from '@ait/api/types/ParamTypes'
 import Bus from '@satManager/utils/eventbus'
 import PinyinMatch from 'pinyin-match'
 
-import { computed, onBeforeMount, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 
 import { TabPane, Tabs } from '@monorepo/ui'
 
@@ -55,20 +55,7 @@ const AITStore = aitMultipleRealTimeTelemetryStore()
 const search = ref('')
 const selectedItems = ref<string[]>([])
 
-const localNodesKey = 'aitSubpackageLocalNodesKey'
 const selectedNodes = ref<ParamGroupRes[]>([])
-
-watch(
-  () => selectedItems.value,
-  () => {
-    localStorage.setItem(localNodesKey, JSON.stringify(selectedItems.value))
-  },
-  { deep: true }
-)
-
-onBeforeMount(() => {
-  selectedItems.value = JSON.parse(localStorage.getItem(localNodesKey) || '[]')
-})
 
 const handleClick = (item: ParamGroupRes) => {
   const isSameItem = selectedItems.value[0] === item.pkgCode
@@ -85,20 +72,6 @@ const handleClick = (item: ParamGroupRes) => {
   emit('change', selectedItems.value)
 }
 
-const init = () => {
-  let initialized = false
-  paramList.value.forEach((item: any) => {
-    item.packageGroups.forEach((node: any) => {
-      if (!initialized && selectedItems.value.includes(node.pkgCode)) {
-        selectedItems.value = [node.pkgCode]
-        selectedNodes.value = [node]
-        AITStore.setSelectedPackages(selectedNodes.value)
-        initialized = true
-      }
-    })
-  })
-}
-
 const clearSelected = () => {
   selectedItems.value = []
   selectedNodes.value = []
@@ -108,7 +81,6 @@ const clearSelected = () => {
 }
 
 const paramList = ref<ParamGroupRes[]>([])
-const isFirst = ref(true)
 
 const requestSatelliteId = computed(() => {
   const currentWindowId = String(AITStore.currentWindow || '')
@@ -116,13 +88,36 @@ const requestSatelliteId = computed(() => {
 })
 
 const getParamGroup = async () => {
+  const availableSatelliteIds = (AITStore.selectedSatelliteList || [])
+    .map((satellite: any) => String(satellite?.value || satellite?.id || ''))
+    .filter(Boolean)
+
+  if (!availableSatelliteIds.length) {
+    // 卫星列表还在异步初始化，先不发请求，避免脏参数
+    return
+  }
+
+  if (!availableSatelliteIds.includes(requestSatelliteId.value)) {
+    // currentWindow 可能被其他页面写成包名（如 AGLSJQ安捷伦衰减器）
+    // 先纠正为合法卫星 id，再由 watch 触发下一次请求
+    AITStore.setCurrentWindow(availableSatelliteIds[0])
+    return
+  }
+
   if (!requestSatelliteId.value) {
     clearSelected()
     paramList.value = []
     return
   }
 
-  const res = await ParamAPI.getAitParamGroup([requestSatelliteId.value])
+  const requestIdSnapshot = requestSatelliteId.value
+  const res = await ParamAPI.getAitParamGroup([requestIdSnapshot])
+
+  // 快速切换页面/卫星时，丢弃过期响应，避免旧数据覆盖
+  if (requestIdSnapshot !== requestSatelliteId.value) {
+    return
+  }
+
   if (res.status) {
     paramList.value = res.info
 
@@ -134,11 +129,15 @@ const getParamGroup = async () => {
     if (!paramList.value.length) {
       clearSelected()
       Bus.$emit('changeSubpackageMonitorSubscription')
+      return
     }
 
-    if (isFirst.value) {
-      init()
-      isFirst.value = false
+    const activeGroup = (paramList.value as any[]).find(
+      (i) => i?.sysCode === activeName.value
+    )
+    const firstPackage = activeGroup?.packageGroups?.[0]
+    if (firstPackage) {
+      handleClick(firstPackage as ParamGroupRes)
     }
   }
 }
@@ -154,7 +153,11 @@ const getGroupPackageGroups = (group: any) => {
 
 watch(
   () => String(AITStore.currentWindow || ''),
-  () => {
+  (newId, oldId) => {
+    if (newId !== oldId) {
+      clearSelected()
+      paramList.value = []
+    }
     getParamGroup()
   },
   { immediate: true }

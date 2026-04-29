@@ -322,6 +322,10 @@ const subpackageDataText = computed(() => props.tmPkgData || '--')
   background: var(--tb-bg-page);
 }
 
+.packet-meta-info > .meta-item:last-child {
+  grid-column: 1 / -1;
+}
+
 .meta-item--hidden {
   opacity: 0;
   transform: translateY(-2px);
@@ -361,9 +365,12 @@ const subpackageDataText = computed(() => props.tmPkgData || '--')
 
 .subpackage-data-value {
   color: var(--text-primary);
-  font-size: var(--text-12);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  font-size: var(--text-14);
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-all;
+  line-height: 1.4;
+  flex: 1;
+  min-width: 0;
 }
 </style>

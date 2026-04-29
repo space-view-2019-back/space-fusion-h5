@@ -34,7 +34,7 @@ interface ParamDataList {
   satelliteTime?: string
 }
 
-enum MessageType {
+export enum MessageType {
   Heartbeat = 0, // 心跳
   Command = 1, // 指令
   TelemetryPackage = 2, // 遥测包

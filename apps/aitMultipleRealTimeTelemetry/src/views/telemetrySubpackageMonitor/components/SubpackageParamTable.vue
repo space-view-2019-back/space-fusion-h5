@@ -6,7 +6,7 @@
         :satellite-options="satelliteOptions"
         :selected-satellite-key="selectedSatelliteKey"
         :tm-pkg-head="tmPkgHead"
-        :tm-pkg-code="tmPkgCode"
+        :tm-pkg-code="displayPkgCode"
         :tm-pkg-data="tmPkgData"
         @satellite-change="handleSatelliteChange"
       />
@@ -27,6 +27,13 @@
               />
             </template>
           </el-auto-resizer>
+        </div>
+        <div
+          v-if="clickPopup.visible"
+          class="cell-index-popup"
+          :style="{ left: `${clickPopup.x}px`, top: `${clickPopup.y}px` }"
+        >
+          {{ clickPopup.text }}
         </div>
       </div>
     </div>
@@ -108,12 +115,14 @@ const tableColumns = computed<Column<any>[]>(() => {
   const pkgColumns = dynamicColumns.value.map((column) => ({
     ...column,
     align: 'center' as const,
-    cellRenderer: ({ rowData }: { rowData: any }) =>
+    cellRenderer: ({ rowData, rowIndex }: { rowData: any; rowIndex: number }) =>
       h(
         'span',
         {
           class: 'frame-cell-text',
           title: String(rowData?.[column.dataKey] ?? ''),
+          onClick: (event: MouseEvent) =>
+            handleCellClick(rowIndex, String(column.dataKey), event),
         },
         String(rowData?.[column.dataKey] ?? '')
       ),
@@ -134,6 +143,13 @@ const tmPkgCode = ref('')
 const tmPkgData = ref('')
 const rawTmPkg = ref<string[]>([])
 const currentMessageStarCode = ref('')
+const clickPopup = ref({
+  visible: false,
+  x: 0,
+  y: 0,
+  text: '',
+})
+let popupTimer: ReturnType<typeof setTimeout> | null = null
 
 const satelliteOptions = computed(() =>
   (AITStore.selectedSatelliteList || [])
@@ -145,6 +161,17 @@ const satelliteOptions = computed(() =>
     })
     .filter((item) => item.value)
 )
+
+const displayPkgCode = computed(() => {
+  const selectedPkgCode = String(
+    (AITStore.selectedPackages?.[0] as any)?.pkgCode || ''
+  )
+  if (selectedPkgCode) {
+    const [code] = selectedPkgCode.split('_')
+    return code || selectedPkgCode
+  }
+  return tmPkgCode.value || ''
+})
 
 const clearSubpackageDisplay = () => {
   tableData.value = []
@@ -168,6 +195,7 @@ const filteredTableData = computed(() => {
 
 const handleSatelliteChange = (key: string) => {
   if (selectedSatelliteKey.value === key) return
+  Bus.$emit('clearSubpackageMonitorDisplay')
   selectedSatelliteKey.value = key
   AITStore.setCurrentWindow(key)
 }
@@ -210,6 +238,51 @@ const splitPackageRowsByLength = (
     rows.push(row)
   }
   return rows
+}
+
+const getPackageDataIndex = (rowIndex: number, field: string) => {
+  const colIndex = Number.parseInt(field.replace('W', ''), 10)
+  if (!Number.isFinite(colIndex) || colIndex < 0) return ''
+  return rowIndex * rowLength.value + colIndex + 1
+}
+
+const handleCellClick = (
+  rowIndex: number,
+  field: string,
+  event: MouseEvent | undefined
+) => {
+  if (!field || !/^W\d+$/.test(field)) return
+  const colIndex = Number.parseInt(field.replace('W', ''), 10)
+  if (!Number.isFinite(colIndex) || colIndex < 0) {
+    clickPopup.value.visible = false
+    return
+  }
+
+  const index = getPackageDataIndex(rowIndex, field)
+  const tableContainerEl = document.getElementById(uniqueId)
+  if (!index || !tableContainerEl || !event) {
+    clickPopup.value.visible = false
+    return
+  }
+
+  const rect = tableContainerEl.getBoundingClientRect()
+  const popupOffsetX = 10
+  const popupOffsetY = 10
+
+  clickPopup.value = {
+    visible: true,
+    x: event.clientX - rect.left + popupOffsetX,
+    y: event.clientY - rect.top + popupOffsetY,
+    text: `字节序号：${index}`,
+  }
+
+  if (popupTimer) {
+    clearTimeout(popupTimer)
+  }
+  popupTimer = setTimeout(() => {
+    clickPopup.value.visible = false
+    popupTimer = null
+  }, 2000)
 }
 
 const parseSubpackageMessage = (
@@ -293,6 +366,10 @@ onMounted(() => {
 onBeforeUnmount(() => {
   Bus.$off('onSubpackageMonitorWSMessage')
   Bus.$off('clearSubpackageMonitorDisplay')
+  if (popupTimer) {
+    clearTimeout(popupTimer)
+    popupTimer = null
+  }
 })
 </script>
 
@@ -331,11 +408,27 @@ onBeforeUnmount(() => {
 }
 
 .subpackage-data-table {
+  position: relative;
   display: flex;
   flex: 1;
   min-height: 0;
   border-top: 1px solid var(--border-dark);
   overflow: hidden;
+}
+
+.cell-index-popup {
+  position: absolute;
+  z-index: 20;
+  max-width: 320px;
+  padding: 6px 10px;
+  border: 1px solid var(--border-dark);
+  border-radius: 4px;
+  background: var(--tb-bg-page);
+  color: var(--text-primary);
+  font-size: 12px;
+  line-height: 1.2;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  pointer-events: none;
 }
 
 .frame-single-v2 {
