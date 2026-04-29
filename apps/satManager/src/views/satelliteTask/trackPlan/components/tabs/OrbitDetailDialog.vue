@@ -40,7 +40,7 @@
           <el-descriptions-item label="创建者">
             {{ detailData.createBy }}
           </el-descriptions-item>
-          <el-descriptions-item label="创建时间">
+          <el-descriptions-item label="更新时间">
             {{ detailData.createAt }}
           </el-descriptions-item>
           <el-descriptions-item label="描述" :span="4">

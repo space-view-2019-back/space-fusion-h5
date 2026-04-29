@@ -57,6 +57,30 @@ export const deleteTrainingApi = (id: string) => {
   })
 }
 
+/**
+ * 获取培训统计详情
+ */
+export const userProgressApi = (id: string) => {
+  return axios.post<TrainingUserProgress[]>(
+    `/space-cloud-office-platform/training/userProgress`,
+    {
+      id,
+    }
+  )
+}
+
+export interface TrainingUserProgress {
+  id: string
+  userId: string
+  trainingId: string
+  status: number
+  createdBy: string
+  createdAt: string
+  updatedAt: string
+  userInfo?: UserBasicInfoVo
+  [property: string]: any
+}
+
 export interface SaveTraining {
   /**
    * 分配给全体员工

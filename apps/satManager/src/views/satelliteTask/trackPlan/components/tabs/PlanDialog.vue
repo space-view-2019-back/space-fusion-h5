@@ -349,7 +349,10 @@
           </el-form-item>
         </el-col>
         <el-col :span="6">
-          <el-form-item label="相对升交点赤经约束是否启用" prop="localControlConfig.useRaanRule">
+          <el-form-item
+            label="相对升交点赤经约束是否启用"
+            prop="localControlConfig.useRaanRule"
+          >
             <Switch
               v-model="formData.localControlConfig.useRaanRule"
               active-text="是"
@@ -718,8 +721,8 @@ const formatOrbitalElements = (orbit: BAlnesMeanOrbit | undefined): string => {
   const w = orbit.argumentOfPerigee?.toFixed(4) ?? '-'
   const m = orbit.meanAnomaly?.toFixed(4) ?? '-'
   let str = `a=${a}km, e=${e}, i=${i}°, Ω=${omega}°, ω=${w}°, M=${m}°`
-  if (satelliteAt) str += `, GNSS时间=${satelliteAt}`
-  if (createAt) str += `, GNSS时间=${createAt}`
+  if (satelliteAt) str += `, 轨道历元（BJT）=${satelliteAt}`
+  if (createAt) str += `, 更新时间=${createAt}`
   return str
 }
 
