@@ -113,11 +113,16 @@
           title="首批次点火次数"
           width="80"
         />
-        <vxe-column
-          field="conditionDetail.firstPlan.fureq13OrbitControlResult.plannedDeltaA"
-          title="首批次预计变轨量（m）"
-          min-width="80"
-        />
+        <vxe-column title="首批次预计变轨量（m）" min-width="80">
+          <template #default="{ row }">
+            {{
+              formatNumInt(
+                row.conditionDetail?.firstPlan?.fureq13OrbitControlResult
+                  ?.plannedDeltaA,
+              )
+            }}
+          </template>
+        </vxe-column>
         <vxe-column
           field="conditionDetail.firstPlan.fureq13OrbitControlResult.estimatedFuelConsumption"
           title="预估首批次变轨燃料消耗（g）"
@@ -367,6 +372,13 @@ const fetchSatelliteList = async () => {
 }
 
 // 规划类型枚举
+/** 四舍五入为整数展示（与轨道规划详情首批次预计变轨量一致） */
+const formatNumInt = (val: number | undefined | null): string => {
+  if (val === undefined || val === null) return '-'
+  const num = Number(val)
+  return Number.isNaN(num) ? '-' : String(Math.round(num))
+}
+
 const getTypeLabel = (type: number): string => {
   const typeMap: Record<number, string> = {
     0: '自动规划',

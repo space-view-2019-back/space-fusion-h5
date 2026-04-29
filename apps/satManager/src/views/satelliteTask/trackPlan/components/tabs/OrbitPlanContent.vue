@@ -88,7 +88,9 @@
             }}
           </el-descriptions-item>
           <el-descriptions-item label="首批次预计变轨量（m）">
-            {{ formatNum(planData?.fureq13OrbitControlResult?.plannedDeltaA) }}
+            {{
+              formatNumInt(planData?.fureq13OrbitControlResult?.plannedDeltaA)
+            }}
           </el-descriptions-item>
           <el-descriptions-item label="预估首批次变轨燃料消耗（g）">
             {{
@@ -188,6 +190,13 @@ defineProps<Props>()
 const formatNum = (val: number | undefined): string => {
   if (val === undefined || val === null) return '-'
   return String(val)
+}
+
+/** 四舍五入为整数展示 */
+const formatNumInt = (val: number | undefined | null): string => {
+  if (val === undefined || val === null) return '-'
+  const num = Number(val)
+  return Number.isNaN(num) ? '-' : String(Math.round(num))
 }
 
 const formatOrbitalElements = (orbit: any): string => {
