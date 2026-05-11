@@ -60,6 +60,17 @@ export const constantRoutes: RouteRecordRaw[] = [
           systemType: SystemTypeEnum.SAT_MANGER,
         },
       },
+      // 实时/历史曲线
+      // {
+      //   path: '/telemetryRealtimeHistoryCurve',
+      //   name: '实时/历史曲线',
+      //   component: () =>
+      //     import('@/views/telemetryRealtimeHistoryCurve/index.vue'),
+      //   meta: {
+      //     title: '实时/历史曲线',
+      //     systemType: SystemTypeEnum.SAT_MANGER,
+      //   },
+      // },
     ],
   },
   {

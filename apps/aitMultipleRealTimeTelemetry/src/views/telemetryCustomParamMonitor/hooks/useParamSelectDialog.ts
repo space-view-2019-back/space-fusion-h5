@@ -6,6 +6,7 @@ import { computed, nextTick, type Ref, ref, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 
 import { aitMultipleRealTimeTelemetryStore } from '@/store/modules/aitMultipleRealTimeTelemetry'
+import { telemetryCustomParamMonitorStore } from '@/store/modules/telemetryCustomParamMonitor'
 
 import type {
   DisplayRow,
@@ -64,8 +65,8 @@ function normalizeSavedGroupItem(raw: any): SavedGroup | null {
     Array.isArray(raw.packageValues) && raw.packageValues.length > 0
       ? raw.packageValues.map((x: unknown) => String(x)).filter(Boolean)
       : pv
-      ? [pv]
-      : []
+        ? [pv]
+        : []
   const out: SavedGroup = {
     id: String(
       raw.id || `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
@@ -83,6 +84,16 @@ function normalizeSavedGroupItem(raw: any): SavedGroup | null {
 
 function buildParamNameKey(row: Pick<ParamTableRow, 'pc' | 'pn'>): string {
   return `${row.pc}_${row.pn}`
+}
+
+function matchKeywordIgnoreCase(text: string, keyword: string): boolean {
+  const source = String(text || '')
+  const search = keyword.trim()
+  if (!search) return true
+  return (
+    source.toLowerCase().includes(search.toLowerCase()) ||
+    !!PinyinMatch.match(source, search)
+  )
 }
 
 /** 与 SourcePackagePanel 分包列表项一致 */
@@ -124,6 +135,7 @@ export function useParamSelectDialog({
   modelValueRef,
 }: UseParamSelectDialogParams) {
   const AITStore = aitMultipleRealTimeTelemetryStore()
+  const monitorStore = telemetryCustomParamMonitorStore()
 
   const dialogContainer = ref<HTMLElement>()
   const { height: containerHeight } = useElementSize(dialogContainer)
@@ -138,7 +150,10 @@ export function useParamSelectDialog({
   const paramSearchText = ref('')
   const groupSearchText = ref('')
   const groupName = ref('')
-  const activeGroupId = ref('')
+  const activeGroupId = computed({
+    get: () => monitorStore.activeGroupId,
+    set: (value: string) => monitorStore.setActiveGroupId(value),
+  })
   const restorePackageValues = ref<string[]>([])
   const groupImportInputRef = ref<HTMLInputElement>()
   const selectedGroupIds = ref<string[]>([])
@@ -193,7 +208,7 @@ export function useParamSelectDialog({
       nodes
         .map((node) => {
           const children = node.children ? filterTree(node.children) : []
-          const selfMatched = PinyinMatch.match(node.label, keyword)
+          const selfMatched = matchKeywordIgnoreCase(node.label, keyword)
           if (selfMatched || children.length) {
             return {
               ...node,
@@ -255,7 +270,7 @@ export function useParamSelectDialog({
     const keyword = groupSearchText.value.trim()
     if (!keyword) return savedGroups.value
     return savedGroups.value.filter((item) =>
-      PinyinMatch.match(item.name, keyword)
+      matchKeywordIgnoreCase(item.name, keyword)
     )
   })
 
@@ -264,8 +279,8 @@ export function useParamSelectDialog({
     if (!keyword) return selectedParamRows.value
     return selectedParamRows.value.filter(
       (item) =>
-        PinyinMatch.match(item.pn, keyword) ||
-        PinyinMatch.match(item.pc, keyword)
+        matchKeywordIgnoreCase(item.pn, keyword) ||
+        matchKeywordIgnoreCase(item.pc, keyword)
     )
   })
 
@@ -395,6 +410,25 @@ export function useParamSelectDialog({
   )
 
   watch(
+    [filteredSavedGroups, activeGroupId],
+    async () => {
+      await nextTick()
+      const table = groupListTableRef.value
+      if (!table) return
+      const row = filteredSavedGroups.value.find(
+        (item) => item.id === activeGroupId.value
+      )
+      if (row) {
+        table.setCurrentRow?.(row)
+        return
+      }
+      // activeGroupId 为空/当前分组不存在时，清除旧的 current 高亮
+      table.clearCurrentRow?.()
+    },
+    { immediate: true }
+  )
+
+  watch(
     [satelliteTreeRows, selectedSatelliteIds],
     () => {
       syncSatelliteSelectionToTable()
@@ -436,9 +470,23 @@ export function useParamSelectDialog({
 
   watch(
     modelValueRef,
-    (visibleNow) => {
+    async (visibleNow) => {
       if (!visibleNow) return
       loadSavedGroups()
+      const groupId = monitorStore.activeGroupId
+      if (!groupId) return
+      const target = savedGroups.value.find((g) => g.id === String(groupId))
+      if (!target) return
+
+      // 打开弹窗等同于点击该分组：强制清空当前弹窗状态，再执行回显
+      selectedParamRows.value = []
+      selectedParamCatalogRows.value = []
+      selectedParamKeys.value = []
+      selectedPackagePayload.value = null
+      restorePackageValues.value = []
+      pendingRestoreParamNames.value = null
+
+      await applySavedGroup(target, { forceReset: true })
     },
     { immediate: true }
   )
@@ -480,20 +528,22 @@ export function useParamSelectDialog({
     )
   }
 
-  const resolvedSaveGroupName = computed(
-    () => groupName.value.trim() || DEFAULT_SAVED_GROUP_NAME
-  )
+  const resolvedSaveGroupName = computed(() => groupName.value.trim())
+  const canSaveGroup = computed(() => Boolean(resolvedSaveGroupName.value))
 
-  const saveGroupButtonLabel = computed(() =>
-    savedGroups.value.some(
-      (g) => g.name === resolvedSaveGroupName.value
-    )
+  const saveGroupButtonLabel = computed(() => {
+    if (!resolvedSaveGroupName.value) return '新增'
+    return savedGroups.value.some((g) => g.name === resolvedSaveGroupName.value)
       ? '覆盖'
       : '新增'
-  )
+  })
 
   const saveGroup = () => {
     const name = resolvedSaveGroupName.value
+    if (!name) {
+      ElMessage.warning('分组名称不能为空')
+      return
+    }
     if (!selectedSatelliteLeafIds.value.length) {
       ElMessage.warning('请先选择卫星')
       return
@@ -574,7 +624,6 @@ export function useParamSelectDialog({
       savedGroups.value = [group, ...savedGroups.value]
       ElMessage.success('分组保存成功')
     }
-    groupName.value = ''
     activeGroupId.value = group.id
   }
 
@@ -627,38 +676,49 @@ export function useParamSelectDialog({
     selectedGroupIds.value = []
   }
 
-  const applySavedGroup = async (group: SavedGroup) => {
+  /**
+   * 应用左侧「已有分组」到当前弹窗：卫星、分组名、分包回显指令与待恢复参数名集合。
+   * 分包列表由 SourcePackagePanel.getParamGroup 异步拉取；首点时常晚于本函数结束，需配合
+   * 子组件 watch（tabItems 就绪后再 emit restore-packages）+ 下方 nextTick 兜底补勾。
+   */
+  const applySavedGroup = async (
+    group: SavedGroup,
+    opts?: { forceReset?: boolean }
+  ) => {
     const reapplySameGroup = activeGroupId.value === group.id
     activeGroupId.value = group.id
     groupName.value = group.name
+    // 与分组绑定的卫星勾选，会触发分包面板的 getParamGroup（异步）
     selectedSatelliteIds.value = [...group.satelliteIds]
-    const pkgVals =
-      group.packageValues?.length
+    const pkgVals = group.packageValues?.length
       ? [...group.packageValues]
       : group.packageValue
         ? [group.packageValue]
         : []
+    // 驱动子组件按保存的 packageValue(s) 匹配分包并 emit restore-packages
     restorePackageValues.value = pkgVals
     const nameSet = new Set<string>()
     Object.values(group.paramIdMap || {}).forEach((inner) => {
       Object.keys(inner || {}).forEach((pn) => nameSet.add(pn))
     })
+    // paramIdMap 的键与 buildParamNameKey 一致，catalog 合并后再勾回 selectedParamKeys
     pendingRestoreParamNames.value = Array.from(nameSet)
-    /** 同一分组连续点击不清空勾选，避免出现「分包 watch 未及时跑完 / 无法匹配分包」时空表 */
-    if (!reapplySameGroup) {
+    // 换分组时清空参数勾选；同一分组连点保留勾选，避免分包 watch 未及时跑完时出现空表闪烁
+    // 但弹窗打开需要等同于“点击”，因此支持 forceReset
+    if (!reapplySameGroup || opts?.forceReset) {
       selectedParamKeys.value = []
     }
     await syncSatelliteSelectionToTable()
-    if (reapplySameGroup) {
-      await nextTick()
-      runPendingRestoreFromCatalog()
-      await syncParamSelectionToTable()
-    }
+    // 等待子组件完成 getParamGroup → merge catalog → handlePackagesRestored 一帧后再兜底
+    await nextTick()
+    await nextTick()
+    runPendingRestoreFromCatalog()
+    await syncParamSelectionToTable()
   }
 
   const handleSavedGroupRowClick = ({ row, column }: any) => {
     if (column?.type === 'checkbox' || column?.field === '_actions') return
-    applySavedGroup(row)
+    void applySavedGroup(row)
   }
 
   const triggerImportGroup = () => {
@@ -707,11 +767,16 @@ export function useParamSelectDialog({
     for (const payload of payloads) {
       for (const item of payload.paramList) {
         const pk = String(item.pc || item.pn)
+        const existed = rowByKey.get(pk)
         rowByKey.set(pk, {
           pc: item.pc,
           pn: item.pn,
           paramKey: pk,
-          paramIdMap: item.paramIdMap || {},
+          // 同一参数可能按卫星拆分返回，需合并每次返回的卫星 paramId 映射，避免被后一次覆盖
+          paramIdMap: {
+            ...(existed?.paramIdMap || {}),
+            ...(item.paramIdMap || {}),
+          },
           packageLabel: payload.label,
           packageValue: payload.value,
         })
@@ -953,6 +1018,33 @@ export function useParamSelectDialog({
   }
 
   /**
+   * 重置：清空所有勾选数据（卫星/参数/右侧已选树/回显的分包状态）
+   * 注意：不影响左侧保存分组列表与当前 groupName（只是清当前筛选状态）
+   */
+  const resetAllSelections = () => {
+    // 输入框重置（搜索/名称）
+    satelliteSearchText.value = ''
+    paramSearchText.value = ''
+    groupSearchText.value = ''
+    groupName.value = ''
+
+    // 清空分组列表选中态（分组面板 checkbox）
+    selectedGroupIds.value = []
+    // 清空分组高亮（与左侧分组面板共享）
+    monitorStore.setActiveGroupId('')
+
+    selectedSatelliteIds.value = []
+    selectedTreeIds.value = []
+    // 统一走现有的“无卫星或无分包数据”重置逻辑
+    selectedPackagePayload.value = null
+    restorePackageValues.value = []
+    selectedParamRows.value = []
+    selectedParamCatalogRows.value = []
+    selectedParamKeys.value = []
+    pendingRestoreParamNames.value = null
+  }
+
+  /**
    * 与「保存分组」/ localStorage 中 SavedGroup[] 单项结构一致。
    */
   const getConfirmedSavedGroup = (): SavedGroup | null => {
@@ -1071,6 +1163,7 @@ export function useParamSelectDialog({
     paramSearchText,
     groupSearchText,
     groupName,
+    canSaveGroup,
     saveGroupButtonLabel,
     restorePackageValues,
     groupImportInputRef,
@@ -1113,6 +1206,7 @@ export function useParamSelectDialog({
     handleSelectedTreeCheckboxAll,
     handleSelectedTreeRowClick,
     removeSelectedParams,
+    resetAllSelections,
     getConfirmApplyPayload,
     getConfirmedSavedGroup,
   }

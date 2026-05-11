@@ -63,7 +63,7 @@
 <script setup lang="ts">
 import PinyinMatch from 'pinyin-match'
 
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
 import { storeToRefs } from 'pinia'
 
@@ -81,10 +81,9 @@ const emit = defineEmits<{
 }>()
 
 const monitorStore = telemetryCustomParamMonitorStore()
-const { savedGroup } = storeToRefs(monitorStore)
+const { activeGroupId } = storeToRefs(monitorStore)
 
 const groupSearchText = ref('')
-const activeGroupId = ref('')
 const savedGroups = ref<SavedGroup[]>([])
 
 const filteredSavedGroups = computed(() => {
@@ -130,8 +129,8 @@ function normalizeSavedGroupItem(raw: any): SavedGroup | null {
     Array.isArray(raw.packageValues) && raw.packageValues.length > 0
       ? raw.packageValues.map((x: unknown) => String(x)).filter(Boolean)
       : pv
-      ? [pv]
-      : []
+        ? [pv]
+        : []
   const out: SavedGroup = {
     id: String(
       raw.id || `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
@@ -177,18 +176,10 @@ function selectGroup(row: SavedGroup) {
     packageValue: String(row.packageValue || ''),
     paramIdMap: clonedParamIdMap,
   }
-  activeGroupId.value = plainGroup.id
+  monitorStore.setActiveGroupId(plainGroup.id)
   monitorStore.setSavedGroup(plainGroup)
   emit('select-group', plainGroup)
 }
-
-watch(
-  () => savedGroup.value?.id,
-  (id) => {
-    activeGroupId.value = id || ''
-  },
-  { immediate: true }
-)
 
 onMounted(() => {
   loadSavedGroups()
@@ -210,8 +201,8 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding-right: 8px;
   box-sizing: border-box;
+  background-color: var(--bg-page);
 }
 
 .toolbar {
@@ -328,12 +319,17 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
   gap: 2px;
+  min-width: 0;
 }
 
 .group-name {
   color: var(--text-primary);
   font-size: var(--text-12);
   line-height: 1.2;
+  max-width: 180px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .group-desc {

@@ -33,7 +33,7 @@
 <script setup lang="ts">
 import { querySatelliteGroup } from '@ait/api/index'
 
-import { onMounted, ref, watch } from 'vue'
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import { storeToRefs } from 'pinia'
 
@@ -102,19 +102,21 @@ function buildPayloadFromSavedGroup(): {
     const modelName = (
       AITStore.satelliteIdNameMap?.[satKey]?.cnName ?? ''
     ).trim()
-    Object.entries(sg.paramIdMap?.[satKey] || {}).forEach(([paramName, paramId]) => {
-      rows.push({
-        satelliteName,
-        modelName,
-        sourceLabel,
-        paramName,
-        paramCode: '',
-        paramId: String(paramId),
-        currentValue: '',
-        unit: '',
-        updateTime: '',
-      })
-    })
+    Object.entries(sg.paramIdMap?.[satKey] || {}).forEach(
+      ([paramName, paramId]) => {
+        rows.push({
+          satelliteName,
+          modelName,
+          sourceLabel,
+          paramName,
+          paramCode: '',
+          paramId: String(paramId),
+          currentValue: '',
+          unit: '',
+          updateTime: '',
+        })
+      }
+    )
   })
 
   const paramNameSet = new Set<string>()
@@ -151,19 +153,21 @@ function buildPayloadFromGroup(group: {
     const modelName = (
       AITStore.satelliteIdNameMap?.[satKey]?.cnName ?? ''
     ).trim()
-    Object.entries(group.paramIdMap?.[satKey] || {}).forEach(([paramName, paramId]) => {
-      rows.push({
-        satelliteName,
-        modelName,
-        sourceLabel,
-        paramName,
-        paramCode: '',
-        paramId: String(paramId),
-        currentValue: '',
-        unit: '',
-        updateTime: '',
-      })
-    })
+    Object.entries(group.paramIdMap?.[satKey] || {}).forEach(
+      ([paramName, paramId]) => {
+        rows.push({
+          satelliteName,
+          modelName,
+          sourceLabel,
+          paramName,
+          paramCode: '',
+          paramId: String(paramId),
+          currentValue: '',
+          unit: '',
+          updateTime: '',
+        })
+      }
+    )
   })
 
   const paramNameSet = new Set<string>()
@@ -200,6 +204,7 @@ watch(
   { deep: true, immediate: true }
 )
 
+/** 清空表格与 Pinia 中的 savedGroup / 卫星勾选（供离开页、关窗时复用） */
 const clearSelectedRows = () => {
   displayRows.value = []
   selectedSatelliteCount.value = 0
@@ -209,6 +214,11 @@ const clearSelectedRows = () => {
 
 onMounted(() => {
   getSatelliteGroup()
+})
+
+/** 关闭浮窗或离开本页时勿保留卫星勾选条状态 */
+onBeforeUnmount(() => {
+  clearSelectedRows()
 })
 
 // 获取卫星组数据
@@ -229,7 +239,6 @@ const getSatelliteGroup = async () => {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  padding: 8px;
   background: var(--bg-page);
 }
 
@@ -249,8 +258,12 @@ const getSatelliteGroup = async () => {
 }
 
 /* 双栏均 resizable=false，不可拖拽调宽；弱化分割条视觉 */
-:deep(.el-splitter-bar__dragger)::before {
-  background-color: transparent !important;
+:deep(.el-splitter-bar__dragger) {
+  width: 8px !important;
+
+  &::before {
+    background-color: transparent !important;
+  }
 }
 
 .table-shell {

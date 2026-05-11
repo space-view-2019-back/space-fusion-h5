@@ -18,6 +18,8 @@ export const telemetryCustomParamMonitorStore = defineStore(
      * WebSocket 仅按这些卫星在 paramIdMap 中的条目去订阅参数 id。
      */
     const checkedSatelliteIds = ref<string[]>([])
+    /** 分组列表当前高亮的分组 id（用于参数配置弹窗与左侧分组面板同步选中态） */
+    const activeGroupId = ref('')
 
     const setSavedGroup = (payload: SavedGroup) => {
       savedGroup.value = structuredClone(payload)
@@ -28,10 +30,15 @@ export const telemetryCustomParamMonitorStore = defineStore(
     const clearSavedGroup = () => {
       savedGroup.value = null
       checkedSatelliteIds.value = []
+      activeGroupId.value = ''
     }
 
     const setCheckedSatelliteIds = (ids: string[]) => {
       checkedSatelliteIds.value = [...new Set(ids.map(String))]
+    }
+
+    const setActiveGroupId = (id: string) => {
+      activeGroupId.value = String(id || '')
     }
 
     return {
@@ -40,6 +47,8 @@ export const telemetryCustomParamMonitorStore = defineStore(
       clearSavedGroup,
       checkedSatelliteIds,
       setCheckedSatelliteIds,
+      activeGroupId,
+      setActiveGroupId,
     }
   }
 )

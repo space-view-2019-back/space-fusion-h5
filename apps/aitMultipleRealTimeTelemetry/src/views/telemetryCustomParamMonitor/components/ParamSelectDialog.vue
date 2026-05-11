@@ -38,68 +38,77 @@
             @change="handleImportGroup"
           />
         </div>
-        <el-input
-          v-model.trim="groupSearchText"
-          class="column-search"
-          clearable
-          placeholder="请输入分组名称搜索"
-        />
-        <vxe-table
-          ref="groupListTableRef"
-          class="group-list-table"
-          :data="filteredSavedGroups"
-          border="none"
-          :height="packagePanelHeight"
-          :row-config="{
-            keyField: 'id',
-            isHover: true,
-            height: 48,
-            isCurrent: true,
-          }"
-          :scroll-y="{ enabled: true, gt: 0 }"
-          @checkbox-change="handleGroupCheckboxChange"
-          @checkbox-all="handleGroupCheckboxAll"
-          @cell-click="handleSavedGroupRowClick"
-        >
-          <vxe-column type="checkbox" width="42" />
-          <vxe-column field="name" title="分组名称" min-width="120">
-            <template #default="{ row }">
-              <div class="group-meta">
-                <div class="group-name">{{ row.name }}</div>
-                <div class="group-desc">
-                  卫星 {{ row.satelliteIds.length }} / 参数
-                  {{
-                    new Set(
-                      Object.values(row.paramIdMap || {}).flatMap((m) =>
-                        Object.keys(m || {})
-                      )
-                    ).size
-                  }}
+        <div class="group-search-input">
+          <el-input
+            v-model.trim="groupSearchText"
+            class="column-search"
+            clearable
+            placeholder="请输入分组名称搜索"
+          />
+        </div>
+        <div class="group-list-table-container">
+          <vxe-table
+            ref="groupListTableRef"
+            class="group-list-table"
+            :data="filteredSavedGroups"
+            border="none"
+            :height="packagePanelHeight + 40"
+            :row-config="{
+              keyField: 'id',
+              isHover: true,
+              height: 48,
+              isCurrent: true,
+            }"
+            :scroll-y="{ enabled: true, gt: 0 }"
+            @checkbox-change="handleGroupCheckboxChange"
+            @checkbox-all="handleGroupCheckboxAll"
+            @cell-click="handleSavedGroupRowClick"
+          >
+            <vxe-column type="checkbox" width="42" />
+            <vxe-column field="name" title="分组名称" min-width="120">
+              <template #default="{ row }">
+                <div class="group-meta">
+                  <div class="group-name">{{ row.name }}</div>
+                  <div class="group-desc">
+                    卫星 {{ row.satelliteIds.length }} / 参数
+                    {{
+                      new Set(
+                        Object.values(row.paramIdMap || {}).flatMap((m) =>
+                          Object.keys(m || {})
+                        )
+                      ).size
+                    }}
+                  </div>
                 </div>
-              </div>
-            </template>
-          </vxe-column>
-          <vxe-column field="_actions" width="130" align="center" title="操作">
-            <template #default="{ row }">
-              <el-button
-                link
-                type="primary"
-                @click.stop="exportSavedGroup(row)"
-              >
-                导出
-              </el-button>
-              <el-popconfirm
-                title="确认删除该分组吗？"
-                @confirm="removeSavedGroup(row.id)"
-                @click.stop
-              >
-                <template #reference>
-                  <el-button link type="danger" @click.stop>删除</el-button>
-                </template>
-              </el-popconfirm>
-            </template>
-          </vxe-column>
-        </vxe-table>
+              </template>
+            </vxe-column>
+            <vxe-column
+              field="_actions"
+              width="130"
+              align="center"
+              title="操作"
+            >
+              <template #default="{ row }">
+                <el-button
+                  link
+                  type="primary"
+                  @click.stop="exportSavedGroup(row)"
+                >
+                  导出
+                </el-button>
+                <el-popconfirm
+                  title="确认删除该分组吗？"
+                  @confirm="removeSavedGroup(row.id)"
+                  @click.stop
+                >
+                  <template #reference>
+                    <el-button link type="danger" @click.stop>删除</el-button>
+                  </template>
+                </el-popconfirm>
+              </template>
+            </vxe-column>
+          </vxe-table>
+        </div>
       </div>
 
       <div class="dialog-column select-column">
@@ -120,7 +129,7 @@
               :data="satelliteTreeRows"
               border="none"
               :show-header="false"
-              :height="satelliteTreeHeight"
+              :height="satelliteTreeHeight + 40"
               :tree-config="{
                 transform: true,
                 rowField: 'id',
@@ -143,7 +152,7 @@
           </div>
           <div class="flex-4">
             <SourcePackagePanel
-              :panel-height="packagePanelHeight"
+              :panel-height="packagePanelHeight + 44"
               :satellite-ids="selectedSatelliteLeafIds"
               :selected-param-keys="selectedParamKeys"
               :active-package-values="restorePackageValues"
@@ -198,7 +207,7 @@
             clearable
             placeholder="请输入分组名称"
           />
-          <el-button type="primary" @click="saveGroup">
+          <el-button type="primary" :disabled="!canSaveGroup" @click="saveGroup">
             {{ saveGroupButtonLabel }}
           </el-button>
         </div>
@@ -231,6 +240,9 @@
           <div class="selected-tree-footer">
             <el-button type="danger" link @click="removeSelectedParams">
               移除
+            </el-button>
+            <el-button type="default" link @click="resetAllSelections">
+              重置
             </el-button>
           </div>
         </div>
@@ -288,6 +300,7 @@ const {
   paramSearchText,
   groupSearchText,
   groupName,
+  canSaveGroup,
   saveGroupButtonLabel,
   restorePackageValues,
   groupImportInputRef,
@@ -327,6 +340,7 @@ const {
   handleSelectedTreeCheckboxAll,
   handleSelectedTreeRowClick,
   removeSelectedParams,
+  resetAllSelections,
   getConfirmedSavedGroup,
   getConfirmApplyPayload,
 } = useParamSelectDialog({ modelValueRef: toRef(props, 'modelValue') })
@@ -385,6 +399,15 @@ const handleConfirm = () => {
   gap: 8px;
 }
 
+.group-list-table-container {
+  border: 1px solid var(--border-dark);
+  border-top: none;
+  border-bottom-left-radius: 6px;
+  border-bottom-right-radius: 6px;
+  background: var(--tb-bg-page);
+  overflow: hidden;
+}
+
 .group-item {
   display: flex;
   align-items: center;
@@ -408,6 +431,10 @@ const handleConfirm = () => {
 .group-name {
   color: var(--text-primary);
   font-size: var(--text-13);
+  max-width: 200px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .group-desc {
@@ -427,7 +454,7 @@ const handleConfirm = () => {
 .dialog-column {
   border-radius: 6px;
   padding: 8px;
-  background: var(--bg-page);
+  background: var(--vxe-body-row);
   min-height: 0;
   display: flex;
   flex-direction: column;
@@ -436,13 +463,20 @@ const handleConfirm = () => {
 .group-column {
   width: 420px;
   flex: none;
-  border-right: 1px solid var(--border-dark);
+}
+
+.group-search-input {
+  padding: 8px;
+  border: 1px solid var(--border-dark);
+  background: var(--tb-bg-page);
+  border-top-left-radius: 6px;
+  border-top-right-radius: 6px;
+  overflow: hidden;
 }
 
 .select-column {
   min-width: 420px;
   flex: 1;
-  border-right: 1px solid var(--border-dark);
 }
 
 .select-body {
@@ -460,13 +494,14 @@ const handleConfirm = () => {
   min-width: 0;
   min-height: 0;
   border: 1px solid var(--border-dark);
+  border-right: none;
   border-radius: 6px;
   background: var(--tb-bg-page);
   overflow: hidden;
 }
 
 .satellite-search {
-  padding: 6px 8px;
+  padding: 8px;
   border-bottom: 1px solid var(--border-dark);
 }
 
@@ -478,6 +513,7 @@ const handleConfirm = () => {
   min-width: 0;
   min-height: 0;
   border: 1px solid var(--border-dark);
+  border-left: none;
   border-radius: 6px;
   background: var(--tb-bg-page);
   overflow: hidden;
@@ -500,7 +536,11 @@ const handleConfirm = () => {
   flex-direction: column;
   min-height: 0;
   border: 1px solid var(--border-dark);
-  border-radius: 6px;
+  border-top: none;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+  border-bottom-left-radius: 6px;
+  border-bottom-right-radius: 6px;
   background: var(--tb-bg-page);
   overflow: hidden;
 }
@@ -551,10 +591,6 @@ const handleConfirm = () => {
   margin-bottom: 8px;
 }
 
-.group-actions {
-  margin-bottom: 8px;
-}
-
 .group-title-actions {
   display: flex;
   align-items: center;
@@ -574,15 +610,16 @@ const handleConfirm = () => {
 }
 
 .selected-actions {
-  margin-top: 10px;
   display: flex;
   align-items: center;
   gap: 8px;
+  padding: 8px;
+  background-color: var(--tb-bg-page);
+  border: 1px solid var(--border-dark);
+  border-top-left-radius: 6px;
+  border-top-right-radius: 6px;
   justify-content: flex-end;
-}
-
-.column-search {
-  margin-bottom: 8px;
+  overflow: hidden;
 }
 
 .column-form {

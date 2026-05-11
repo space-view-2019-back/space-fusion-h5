@@ -45,9 +45,11 @@ export function useTelemetryCustomParamWebSocket() {
     // 勾选为空则不订阅参数（例如用户清空勾选）
     if (!picked.length) return
 
-    const ids = picked.flatMap((satId) =>
-      Object.values(nested[satId] || {})
-    ).filter(Boolean) as string[]
+    const ids = picked
+      .flatMap((satId) => Object.values(nested[satId] || {}))
+      .filter(Boolean) as string[]
+
+    console.log('订阅了: ', ids.length, ' 个参数')
 
     const data: WebSocketMessage = {
       type: MessageType.LapExceptionParameter,

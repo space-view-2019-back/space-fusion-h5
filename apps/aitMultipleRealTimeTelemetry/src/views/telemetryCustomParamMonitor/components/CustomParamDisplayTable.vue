@@ -4,13 +4,6 @@
       id="telemetry_custom_split_window"
       class="panel-body table-body custom-param-table-shell"
     >
-      <!-- 只能挂一份：VueDragSplit 会为每个分屏渲染 #TabView，若在 TabView 内放 SatelliteSelectBar
-           则会多实例共享同一 v-model，导致勾选事件连发且受控错乱 -->
-      <SatelliteSelectBar
-        v-model="checkedSatelliteIds"
-        :options="selectedSatelliteList"
-        class="custom-param-satellite-strip"
-      />
       <VueDragSplit
         class="custom-param-drag-split"
         :key="splitPaneKey"
@@ -58,7 +51,6 @@ import {
   computed,
   h,
   onBeforeUnmount,
-  onMounted,
   ref,
   shallowRef,
   triggerRef,
@@ -74,11 +66,11 @@ import { telemetryCustomParamMonitorStore } from '@/store/modules/telemetryCusto
 
 import {
   CUSTOM_PARAM_REQUEST_TAB,
+  CUSTOM_PARAM_UPDATE_SATELLITES,
   getCustomParamTabChannel,
 } from '../constants/customParamDisplayBus'
 import type { DisplayRow } from '../hooks/types'
 import CustomParamWindowContent from './CustomParamWindowContent.vue'
-import SatelliteSelectBar from './SatelliteSelectBar.vue'
 
 type CustomParamMsg = {
   satelliteTime?: string
@@ -169,15 +161,17 @@ function formatValue(data: CustomParamMsg | undefined) {
   return `${pv} (${rv})`
 }
 
-const selectedSatelliteList = computed(() =>
-  (savedGroup.value?.satelliteIds || []).map((satelliteId) => {
+/** 无订阅数据时不展示卫星条，避免 Pinia 里仍存 satelliteIds 时与「暂无订阅包数据」占位不一致 */
+const selectedSatelliteList = computed(() => {
+  if (!props.rows.length) return []
+  return (savedGroup.value?.satelliteIds || []).map((satelliteId) => {
     const satId = String(satelliteId)
     return {
       value: satId,
       label: getSatelliteLabelById(satId),
     }
   })
-)
+})
 
 const satelliteColumns = computed(() => {
   // 订阅 dataMap，WS 更新后列与单元格会随之重算
@@ -269,7 +263,8 @@ function buildPackageRows(
     const sid = String(id)
     const dk = `sat_${sid}`
     rowsOut.forEach((row) => {
-      ;(row as unknown as Record<string, unknown>)[dk] = row.paramIdMap[sid] ?? ''
+      ;(row as unknown as Record<string, unknown>)[dk] =
+        row.paramIdMap[sid] ?? ''
     })
   })
   return rowsOut
@@ -302,9 +297,25 @@ watch(
   { immediate: true, deep: true }
 )
 
+/** 所有分屏窗口都被关闭时，主动清空分组与卫星勾选，避免顶部卫星条残留 */
+watch(
+  windowList,
+  (list, prev) => {
+    if (prev.length > 0 && list.length === 0) {
+      monitorStore.clearSavedGroup()
+    }
+  },
+  { deep: true }
+)
+
 watch(
   selectedSatelliteList,
   (list) => {
+    if (!list.length) {
+      satelliteSelectionInitialized.value = false
+      monitorStore.setCheckedSatelliteIds([])
+      return
+    }
     const valid = new Set(list.map((item) => item.value))
     if (!satelliteSelectionInitialized.value) {
       monitorStore.setCheckedSatelliteIds(list.map((item) => item.value))
@@ -326,42 +337,49 @@ const generateWindowConfig = (): PackageWindow => ({
 })
 
 function emitTabDataForWindow(win: PackageWindow) {
-  Bus.$emit(
-    getCustomParamTabChannel(win.key),
-    {
-      columns: tableColumns.value,
-      rows: win.rows,
-    }
-  )
+  Bus.$emit(getCustomParamTabChannel(win.key), {
+    selectedSatelliteOptions: selectedSatelliteList.value,
+    checkedSatelliteIds: checkedSatelliteIds.value,
+    columns: tableColumns.value,
+    rows: win.rows,
+  })
 }
 
 function broadcastTabTableData() {
   windowList.value.forEach((win) => emitTabDataForWindow(win))
 }
 
-watch([windowList, tableColumns], broadcastTabTableData, {
-  deep: true,
-  flush: 'post',
-  immediate: true,
-})
+watch(
+  [windowList, tableColumns, selectedSatelliteList, checkedSatelliteIds],
+  broadcastTabTableData,
+  {
+    deep: true,
+    flush: 'post',
+    immediate: true,
+  }
+)
 
 function onRequestTabData(windowKey: string) {
   const win = windowList.value.find((w) => w.key === windowKey)
   if (win) emitTabDataForWindow(win)
 }
 
-onMounted(() => {
-  Bus.$on?.('onCustomParamMonitorWSMessage', onCustomParamMessage)
-  Bus.$on?.(CUSTOM_PARAM_REQUEST_TAB, onRequestTabData)
-})
+function onUpdateSatellites(payload: unknown) {
+  if (!Array.isArray(payload)) return
+  const valid = new Set(selectedSatelliteList.value.map((item) => item.value))
+  const nextIds = payload.map((id) => String(id)).filter((id) => valid.has(id))
+  monitorStore.setCheckedSatelliteIds(Array.from(new Set(nextIds)))
+}
+
+// 监听在 setup 阶段即注册，避免子组件 mounted 早于父组件 mounted 时丢失 request-tab 事件
+Bus.$on?.('onCustomParamMonitorWSMessage', onCustomParamMessage)
+Bus.$on?.(CUSTOM_PARAM_REQUEST_TAB, onRequestTabData)
+Bus.$on?.(CUSTOM_PARAM_UPDATE_SATELLITES, onUpdateSatellites)
 
 onBeforeUnmount(() => {
   Bus.$off?.('onCustomParamMonitorWSMessage')
   Bus.$off?.(CUSTOM_PARAM_REQUEST_TAB)
-})
-
-watch([() => tableColumns.value], () => {
-  console.log(tableColumns.value, 'tableColumns')
+  Bus.$off?.(CUSTOM_PARAM_UPDATE_SATELLITES)
 })
 </script>
 
@@ -404,10 +422,6 @@ watch([() => tableColumns.value], () => {
   flex-direction: column;
 }
 
-.custom-param-satellite-strip {
-  flex-shrink: 0;
-}
-
 .custom-param-drag-split {
   flex: 1;
   min-height: 0;
@@ -429,6 +443,10 @@ watch([() => tableColumns.value], () => {
 
 #telemetry_custom_split_window {
   background: none !important;
+  #split_window {
+    border-radius: 8px !important;
+    background: var(--bg-page) !important;
+  }
 }
 
 :deep(.el-table) {

@@ -198,7 +198,11 @@ const getParamGroup = async () => {
     if (focusedPackageValue.value && !validValues.has(focusedPackageValue.value)) {
       focusedPackageValue.value = ''
     }
-    if (!props.activePackageValues?.length) {
+    /** 已从分组回显设过焦点时不再自动切首包，避免与 restore → handleViewPackage 竞态造成「勾选又取消」 */
+    if (
+      !props.activePackageValues?.length &&
+      !focusedPackageValue.value
+    ) {
       await tryEmitFirstPackageView()
     }
     return
@@ -229,6 +233,10 @@ watch(
       .map((value) => allPackages.find((pkg) => pkg.value === value))
       .filter((x): x is PackageItem => Boolean(x))
     if (!matched.length) {
+      // 首次点分组时 getParamGroup 可能尚未返回，allPackages 为空；勿发 restore-miss 清掉父级 restore
+      if (!allPackages.length) {
+        return
+      }
       emit('restore-miss')
       void nextTick(() => {
         tryEmitFirstPackageView()
@@ -255,7 +263,10 @@ const filteredCurrentPackages = computed(() => {
   const keyword = searchText.value.trim()
   if (!currentTab) return []
   if (!keyword) return currentTab.packages
-  return currentTab.packages.filter((item) => item.label.includes(keyword))
+  const search = keyword.toLowerCase()
+  return currentTab.packages.filter((item) =>
+    item.label.toLowerCase().includes(search)
+  )
 })
 
 const panelStyle = computed(() => {

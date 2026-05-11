@@ -18,15 +18,19 @@ export function useSatelliteSelectBar(args: {
     args.emit('update:modelValue', next)
   }
 
-  const changeAll = () => {
+  const changeAll = (checked?: unknown) => {
+    // Checkbox change 事件通常会带来新 checked 值。
+    // 这里不要依赖当前 checkAll.value（可能尚未更新），否则会出现一直全选/点击无反应。
+    const shouldCheck =
+      typeof checked === 'boolean'
+        ? checked
+        : checked == null
+          ? checkAll.value
+          : Boolean(checked)
+
+    checkAll.value = shouldCheck
     isIndeterminate.value = false
-    nextTick(() => {
-      if (checkAll.value) {
-        setModel(args.options.value.map((i) => i.value))
-      } else {
-        setModel([])
-      }
-    })
+    setModel(shouldCheck ? args.options.value.map((i) => i.value) : [])
   }
 
   const handleCheckedChange = (value: unknown) => {
