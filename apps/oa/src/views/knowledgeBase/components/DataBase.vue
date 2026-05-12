@@ -5,13 +5,13 @@
         class="mb-[8px] flex h-[50px] items-center"
         :class="{ '!h-[30px] flex-wrap': AppStore.isMobile }"
       >
-        <span
-          class="title flex-1 text-base"
-          :class="{ '!leading-[18px]': AppStore.isMobile }"
-          v-if="!AppStore.isMobile"
-        >
-          知识库管理
-        </span>
+        <div class="title flex flex-1 flex-col" v-if="!AppStore.isMobile">
+          <span class="text-base leading-tight">知识库管理</span>
+          <span class="mt-[2px] text-xs">
+            业务管理员：
+            <span class="">林玉烜</span>
+          </span>
+        </div>
         <div class="flex items-center" :class="{ 'w-full': AppStore.isMobile }">
           <div class="relative" :class="{ 'w-full': AppStore.isMobile }">
             <Input
@@ -134,11 +134,11 @@ import { useAppStore, useDataBaseStore } from '@oa/store'
 import eventbus from '@oa/utils/eventbus'
 import { useVirtualizer } from '@tanstack/vue-virtual'
 import { useElementSize } from '@vueuse/core'
+import PinyinMatch from 'pinyin-match'
 
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import { useRoute } from 'vue-router'
-import PinyinMatch from 'pinyin-match'
 
 import { SvgIcon } from '@monorepo/svgIcon'
 import { Button, Input } from '@monorepo/ui'
