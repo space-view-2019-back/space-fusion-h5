@@ -68,7 +68,20 @@
                 :row-config="{ isHover: true }"
               >
                 <vxe-column type="seq" title="序号" width="80" align="center" />
-                <vxe-column field="groupName" title="群组名称" />
+                <vxe-column field="groupName" title="群组名称">
+                  <template #default="{ row }">
+                    <div class="flex items-center gap-2">
+                      {{ row.groupName }}
+                      <Tag
+                        :type="row.viewType === ViewTypeEnum.PUBLIC ? 'success' : 'warning'"
+                        effect="plain"
+                        size="small"
+                      >
+                        {{ row.viewType === ViewTypeEnum.PUBLIC ? '所有人' : '个人' }}
+                      </Tag>
+                    </div>
+                  </template>
+                </vxe-column>
                 <vxe-column field="groupUserIdList" title="参与成员">
                   <template #default="{ row }">
                     <div class="flex flex-wrap items-center gap-[10px]">
@@ -145,6 +158,18 @@
         />
 
         <CustomFormItem
+          v-model="addGroupForm.viewType"
+          label="查看类型"
+          showType="dialog"
+          prop="viewType"
+          label-position="top"
+          form-type="select"
+          :inputFullWidth="true"
+          :options="viewTypeOptions"
+          placeholder="请选择查看类型"
+        />
+
+        <CustomFormItem
           v-model="addGroupForm.groupUserIdList"
           label="群组成员"
           showType="dialog"
@@ -168,6 +193,7 @@
 </template>
 
 <script setup lang="ts">
+import { ViewTypeEnum } from '@oa/api/space-cloud-office-platform/meetingRoom'
 import {
   useAppStore,
   useMeetingSystemStore,
@@ -223,6 +249,11 @@ const {
   handleEdit,
   handleDelete,
 } = useMyGroup()
+
+const viewTypeOptions = [
+  { label: '个人', value: ViewTypeEnum.PRIVATE },
+  { label: '所有人', value: ViewTypeEnum.PUBLIC },
+]
 
 const emit = defineEmits<{
   (e: 'update:visible', visible: boolean): void

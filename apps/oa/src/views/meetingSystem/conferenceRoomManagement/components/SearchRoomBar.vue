@@ -61,13 +61,15 @@
       </span>
     </div>
 
-    <Button
+    <!-- <Button
       class="ml-auto"
       @click="openMyGroup"
       :size="appStore.isMobile ? 'small' : undefined"
     >
       我的群组
-    </Button>
+    </Button> -->
+
+    <div class="ml-auto"></div>
 
     <template v-if="hasLockBtnAuth && !isReselect">
       <Button

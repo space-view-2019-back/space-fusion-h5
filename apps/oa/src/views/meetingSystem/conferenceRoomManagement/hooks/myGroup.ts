@@ -1,4 +1,5 @@
 import {
+  ViewTypeEnum,
   deleteMeetingUserGroupApi,
   editMeetingUserGroupApi,
   listPageMeetingUserGroupApi,
@@ -31,7 +32,6 @@ const useMyGroup = () => {
 
     if (res.status) {
       myGroupList.value = res.info.records
-      console.log(myGroupList.value, 'myGroupList.value')
     }
   }
 
@@ -44,6 +44,7 @@ const useMyGroup = () => {
         addGroupFormRef.value?.resetFields()
         addGroupForm.value.id = ''
         addGroupForm.value.groupName = ''
+        addGroupForm.value.viewType = ViewTypeEnum.PRIVATE
         addGroupForm.value.groupUserIdList = []
       }
     }
@@ -52,10 +53,12 @@ const useMyGroup = () => {
   const addGroupForm = ref<{
     id: string
     groupName: string
+    viewType: ViewTypeEnum
     groupUserIdList: string[]
   }>({
     id: '',
     groupName: '',
+    viewType: ViewTypeEnum.PRIVATE,
     groupUserIdList: [],
   })
   const addGroupRules = ref({
@@ -63,6 +66,13 @@ const useMyGroup = () => {
       {
         required: true,
         message: '请输入群组名称',
+        trigger: ['blur', 'change'],
+      },
+    ],
+    viewType: [
+      {
+        required: true,
+        message: '请选择查看类型',
         trigger: ['blur', 'change'],
       },
     ],
@@ -82,11 +92,13 @@ const useMyGroup = () => {
       ? editMeetingUserGroupApi({
           id: addGroupForm.value.id,
           groupName: addGroupForm.value.groupName,
+          viewType: addGroupForm.value.viewType,
           groupUserIdList: addGroupForm.value.groupUserIdList,
         })
       : saveMeetingUserGroupApi({
           id: addGroupForm.value.id,
           groupName: addGroupForm.value.groupName,
+          viewType: addGroupForm.value.viewType,
           groupUserIdList: addGroupForm.value.groupUserIdList.map((item) =>
             String(item)
           ),
@@ -102,6 +114,7 @@ const useMyGroup = () => {
     addGroupForm.value = {
       id: row.id,
       groupName: row.groupName,
+      viewType: row.viewType,
       groupUserIdList: row.groupUserIdList,
     }
     addVisible.value = true

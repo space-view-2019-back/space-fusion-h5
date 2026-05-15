@@ -65,11 +65,20 @@ export const getMeetingRoomDetailApi = (meetingRoomId: string) => {
 }
 
 /**
+ * 群组查看类型枚举
+ */
+export enum ViewTypeEnum {
+  PRIVATE = 1,
+  PUBLIC = 2,
+}
+
+/**
  * 新增会议用户群组
  */
 export interface SaveMeetingUserGroupType {
   id?: number | string
   groupName: string
+  viewType: ViewTypeEnum
   groupUserIdList: string[]
 }
 export const saveMeetingUserGroupApi = (data: SaveMeetingUserGroupType) => {
@@ -89,6 +98,7 @@ export interface ListPageMeetingUserGroupType {
   groupName: string
   groupUserIds: string
   userId: string
+  viewType: ViewTypeEnum
   groupUserIdList: string[]
 }
 export const listPageMeetingUserGroupApi = (data: any) => {
@@ -108,6 +118,7 @@ export const editMeetingUserGroupApi = (data: {
   id: string
   groupUserIdList: string[]
   groupName: string
+  viewType: ViewTypeEnum
 }) => {
   return axios.postJson<any>(
     '/space-cloud-office-platform/meetingUserGroup/edit',

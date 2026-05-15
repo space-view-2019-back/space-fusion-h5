@@ -15,8 +15,6 @@ export const useMyGroup = (props: any) => {
         value: item.id,
         options: item.groupUserIdList,
       }))
-
-      console.log(myGroupOptions.value, 'myGroupOptions.value')
     }
   }
 

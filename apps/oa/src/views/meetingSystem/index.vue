@@ -11,23 +11,27 @@
       <TabPane label="AI记录" name="aiRecord" class="h-full">
         <AIRecording v-if="activeTab === 'aiRecord'" />
       </TabPane>
+      <TabPane label="群组管理" name="myGroup" class="h-full">
+        <MyGroup v-if="activeTab === 'myGroup'" />
+      </TabPane>
     </Tabs>
   </div>
 </template>
 
 <script setup lang="ts">
+import { getSystemTimeApi } from '@oa/api/space-cloud-office-platform/managementMeetings'
+import { useMeetingSystemStore } from '@oa/store/modules/meetingSystem'
+
 import { onMounted, onUnmounted, ref, watch } from 'vue'
 
 import { useRoute, useRouter } from 'vue-router'
 
 import { TabPane, Tabs } from '@monorepo/ui'
 
-import { getSystemTimeApi } from '@oa/api/space-cloud-office-platform/managementMeetings'
-import { useMeetingSystemStore } from '@oa/store/modules/meetingSystem'
-
 import AIRecording from './AIRecording/index.vue'
 import ConferenceManagement from './conferenceManagement/index.vue'
 import ConferenceRoomManagement from './conferenceRoomManagement/index.vue'
+import MyGroup from './myGroup/index.vue'
 
 const MSStore = useMeetingSystemStore()
 const route = useRoute()
@@ -49,7 +53,7 @@ const getSystemTime = async () => {
 // 从URL query参数获取初始标签页状态，如果没有则默认为'conferenceRoom'
 const getInitialTab = () => {
   const tabFromQuery = route.query.tab as string
-  const validTabs = ['conferenceRoom', 'conference', 'aiRecord']
+  const validTabs = ['conferenceRoom', 'conference', 'aiRecord', 'myGroup']
   return validTabs.includes(tabFromQuery) ? tabFromQuery : 'conferenceRoom'
 }
 
