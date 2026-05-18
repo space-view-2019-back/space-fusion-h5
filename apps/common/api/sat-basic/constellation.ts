@@ -39,18 +39,29 @@ export interface PackParam {
   paraName?: string
   packageId?: string
 }
+
+export enum QuerySourceEnum {
+  DEFAULT = 0,
+  HISTORY_TELEMETRY = 1,
+}
 export const getParamAssignInfoApi = (
   satelliteId: number | string,
   onlyPackage: boolean = false,
-  showDesc: boolean = false
+  showDesc: boolean = false,
+  querySource: QuerySourceEnum = QuerySourceEnum.DEFAULT
 ) => {
+  const query: any = {
+    satelliteId,
+    onlyPackage,
+    showDesc,
+  }
+  if (querySource) {
+    query.querySource = querySource
+  }
+
   return axios.postJson<ParamAssignInfo[]>(
     `/sat-basic/param/getParamAssignInfo`,
-    {
-      satelliteId,
-      onlyPackage,
-      showDesc,
-    }
+    query
   )
 }
 

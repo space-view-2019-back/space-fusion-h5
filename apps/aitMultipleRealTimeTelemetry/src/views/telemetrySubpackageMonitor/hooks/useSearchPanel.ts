@@ -10,7 +10,9 @@ export const useSearchPanel = () => {
   const DEFAULT_TELEMETRY_FRAME_LENGTH = 20
   const TELEMETRY_FRAME_LENGTH_STORAGE_KEY =
     'ait-subpackage-table-column-length'
-  const SELECTED_SATELLITES_STORAGE_KEY = 'ait-subpackage-selected-satellites'
+  /** 历史分包页单独存的卫星，迁移到 store 公共 key `aitSatelliteIds` 后可删 */
+  const LEGACY_SELECTED_SATELLITES_STORAGE_KEY =
+    'ait-subpackage-selected-satellites'
   const app = useAppStore()
   const AITStore = aitMultipleRealTimeTelemetryStore()
 
@@ -98,8 +100,7 @@ export const useSearchPanel = () => {
     get: () =>
       Number(AITStore.telemetryFrameLength || DEFAULT_TELEMETRY_FRAME_LENGTH),
     set: (value: number) => {
-      const safeLength =
-        value > 0 ? value : DEFAULT_TELEMETRY_FRAME_LENGTH
+      const safeLength = value > 0 ? value : DEFAULT_TELEMETRY_FRAME_LENGTH
       AITStore.setTelemetryFrameLength(safeLength)
       localStorage.setItem(
         TELEMETRY_FRAME_LENGTH_STORAGE_KEY,
@@ -110,7 +111,6 @@ export const useSearchPanel = () => {
 
   const setSatelliteMultiSelectList = (data: any) => {
     selectedSatellitesForDisplay.value = data
-    localStorage.setItem(SELECTED_SATELLITES_STORAGE_KEY, JSON.stringify(data))
     AITStore.setSatelliteIds(data as any)
     const statelliteIds = data.map(
       (i: string[]) => Array.isArray(i) && i[i.length - 1]
@@ -139,6 +139,28 @@ export const useSearchPanel = () => {
       authedSatellite.value = res.info
       AITStore.setSatelliteIdMap(res.info)
       initSelectedSatelliteList()
+      selectedSatellitesForDisplay.value = Array.isArray(AITStore.satelliteIds)
+        ? [...AITStore.satelliteIds]
+        : []
+    }
+  }
+
+  const migrateLegacySatelliteSelectionIfNeeded = () => {
+    if (AITStore.satelliteIds?.length) {
+      return
+    }
+    try {
+      const raw = localStorage.getItem(LEGACY_SELECTED_SATELLITES_STORAGE_KEY)
+      if (!raw) {
+        return
+      }
+      const parsed = JSON.parse(raw)
+      if (Array.isArray(parsed) && parsed.length) {
+        AITStore.setSatelliteIds(parsed as any)
+        localStorage.removeItem(LEGACY_SELECTED_SATELLITES_STORAGE_KEY)
+      }
+    } catch {
+      // ignore
     }
   }
 
@@ -151,22 +173,10 @@ export const useSearchPanel = () => {
     const safeLength =
       localLength > 0 ? localLength : DEFAULT_TELEMETRY_FRAME_LENGTH
     AITStore.setTelemetryFrameLength(safeLength)
+    migrateLegacySatelliteSelectionIfNeeded()
     getSatelliteGroup()
     app.setConstellationPageHeaderVisible(false)
     app.setSatelliteMultiSelect(false)
-    try {
-      const localSatelliteIds = JSON.parse(
-        localStorage.getItem(SELECTED_SATELLITES_STORAGE_KEY) || '[]'
-      )
-      if (Array.isArray(localSatelliteIds)) {
-        selectedSatellitesForDisplay.value = localSatelliteIds
-        AITStore.setSatelliteIds(localSatelliteIds as any)
-      } else {
-        selectedSatellitesForDisplay.value = AITStore.satelliteIds as any[]
-      }
-    } catch {
-      selectedSatellitesForDisplay.value = AITStore.satelliteIds as any[]
-    }
   })
 
   return {

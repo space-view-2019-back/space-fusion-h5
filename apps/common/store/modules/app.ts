@@ -1,4 +1,5 @@
 import * as DD from 'dingtalk-jsapi'
+import { QuerySourceEnum } from '@common/api/sat-basic/constellation'
 import { useStorage } from '@vueuse/core'
 
 import { Ref, ref, shallowRef } from 'vue'
@@ -220,7 +221,11 @@ export const useAppStore = defineStore('app', () => {
    */
   const satelliteParamList = shallowRef<ParamAssignInfo[]>([])
   const packageIdNameMaps = shallowRef<Record<string, string>>({})
-  const getParamAssignInfo = async (showDesc: boolean = false) => {
+
+  const getParamAssignInfo = async (
+    showDesc: boolean = false,
+    querySource: QuerySourceEnum = QuerySourceEnum.DEFAULT
+  ) => {
     const _satelliteParamList: ParamAssignInfo[] = []
     const _packageIdNameMaps: Record<string, string> = {}
     const processBatch = (res: any) => {
@@ -243,7 +248,8 @@ export const useAppStore = defineStore('app', () => {
         const res = await getParamAssignInfoApi(
           satellite.value.id,
           false,
-          showDesc
+          showDesc,
+          querySource
         )
         if (res.status) {
           processBatch(res)

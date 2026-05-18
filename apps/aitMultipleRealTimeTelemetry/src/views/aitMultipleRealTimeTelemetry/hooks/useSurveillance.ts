@@ -27,7 +27,7 @@ interface ParamDataList {
 
 enum MessageType {
   Heartbeat = 0, // 心跳
-  Command = 1, // 指令
+  Command = 1, // 指令（监视信息订阅）
   TelemetryPackage = 2, // 遥测包
   Parameter = 3, // 参数
   User = 4, // 用户
@@ -78,6 +78,32 @@ export interface SurveillanceData {
   instructionSequence: string // 指令序列
 }
 
+function isSurveillanceRow(item: unknown): item is SurveillanceData {
+  return Boolean(
+    item &&
+      typeof item === 'object' &&
+      'judgeLogs' in item &&
+      (item as SurveillanceData).judgeLogs
+  )
+}
+
+function extractPayloadArray(raw: unknown): unknown[] | null {
+  if (Array.isArray(raw)) {
+    return raw
+  }
+  if (raw && typeof raw === 'object') {
+    const o = raw as Record<string, unknown>
+    const inner = o.data ?? o.list ?? o.records ?? o.rows ?? o.content
+    if (Array.isArray(inner)) {
+      return inner
+    }
+    if (inner && typeof inner === 'object' && !Array.isArray(inner)) {
+      return [inner]
+    }
+  }
+  return null
+}
+
 export const useSurveillanceWebSocket = () => {
   const webSocket = ref()
 
@@ -89,15 +115,11 @@ export const useSurveillanceWebSocket = () => {
     )
   })
 
-  // 数据接收
   const surveillanceData = ref<SurveillanceData[]>([])
-  const onWSMessage = (data: SurveillanceData[]) => {
-    if (!data) {
-      return
-    }
 
+  const ingestSurveillance = (data: SurveillanceData[]) => {
     data.forEach((item) => {
-      Object.keys(item.judgeLogs).forEach((key) => {
+      Object.keys(item.judgeLogs || {}).forEach((key) => {
         if (key === '48') {
           item.preJudgeInfo = item.judgeLogs[key].judgeResultDesc
         } else if (key === '49') {
@@ -110,7 +132,6 @@ export const useSurveillanceWebSocket = () => {
       surveillanceData.value.unshift(item)
     })
 
-    // 去重并控制在20个
     const uniqueMap = new Map<string, SurveillanceData>()
     surveillanceData.value.forEach((item) => {
       if (!uniqueMap.has(item.waterId)) {
@@ -120,7 +141,31 @@ export const useSurveillanceWebSocket = () => {
     surveillanceData.value = Array.from(uniqueMap.values()).slice(0, 20)
   }
 
-  // 监听卫星选择变化
+  const onWSMessage = (raw: unknown) => {
+    if (raw == null || raw === 'success') {
+      return
+    }
+
+    if (raw && typeof raw === 'object' && 'type' in raw) {
+      const o = raw as Record<string, unknown>
+      if (Number(o.type) !== MessageType.Command) {
+        return
+      }
+      const inner = o.data ?? o.list ?? o.records ?? o.rows
+      const payload = inner ?? raw
+      const arr = extractPayloadArray(payload)
+      if (arr?.length && isSurveillanceRow(arr[0])) {
+        ingestSurveillance(arr as SurveillanceData[])
+      }
+      return
+    }
+
+    const arr = extractPayloadArray(raw)
+    if (arr?.length && isSurveillanceRow(arr[0])) {
+      ingestSurveillance(arr as SurveillanceData[])
+    }
+  }
+
   let timer: any = 0
   watch([() => checkedSatellite.value], () => {
     clearTimeout(timer)
@@ -129,20 +174,18 @@ export const useSurveillanceWebSocket = () => {
     }, 300)
   })
 
-  // 重连socket
   const reconnectSocket = () => {
     surveillanceData.value = []
 
-    const data: WebSocketMessage = {
-      type: MessageType.Command,
-      params: checkedSatellite.value.join(','),
-    }
-
-    if (!data.params) {
+    const params = checkedSatellite.value.join(',')
+    if (!params) {
       return
     }
 
-    webSocket.value?.sendMessage(data)
+    webSocket.value?.sendMessage({
+      type: MessageType.Command,
+      params,
+    } as WebSocketMessage)
   }
 
   onMounted(() => {

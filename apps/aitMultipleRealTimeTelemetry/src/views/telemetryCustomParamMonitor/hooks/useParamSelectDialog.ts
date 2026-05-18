@@ -146,7 +146,7 @@ export function useParamSelectDialog({
     Math.max(packagePanelHeight.value - 52, 120)
   )
 
-  const satelliteSearchText = ref('20')
+  const satelliteSearchText = ref('')
   const paramSearchText = ref('')
   const groupSearchText = ref('')
   const groupName = ref('')

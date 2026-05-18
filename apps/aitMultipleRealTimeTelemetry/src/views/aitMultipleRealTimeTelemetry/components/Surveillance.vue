@@ -15,135 +15,68 @@
         </Button>
       </div> -->
 
-      <Tabs v-model="currentTab" @change="handleTabChange" class="h-full">
-        <TabPane label="监视信息" name="1">
-          <div class="h-full">
-            <!-- 卫星列表 -->
-            <div>
-              <div
-                class="flex h-[44px] w-full flex-nowrap items-center overflow-x-scroll overflow-y-hidden rounded-tl-[8px] rounded-tr-[8px] border-b border-(--border-dark) bg-(--tb-bg-page) px-[10px] pt-[10px] pb-[8px]"
-              >
-                <Checkbox
-                  v-model="checkAll"
-                  label="全选"
-                  :indeterminate="isIndeterminate"
-                  size="large"
-                  v-if="selectedSatelliteList.length"
-                  @change="changeAll"
-                />
+      <!-- 卫星列表（各 Tab 共用，置于 Tabs 上方） -->
+      <div class="shrink-0">
+        <div
+          class="flex h-[44px] w-full flex-nowrap items-center overflow-x-scroll overflow-y-hidden rounded-tl-[8px] rounded-tr-[8px] border-b border-(--border-dark) bg-(--tb-bg-page) px-[10px] pt-[10px] pb-[8px]"
+        >
+          <Checkbox
+            v-model="checkAll"
+            label="全选"
+            :indeterminate="isIndeterminate"
+            size="large"
+            v-if="selectedSatelliteList.length"
+            @change="changeAll"
+          />
 
-                <CheckboxGroup
-                  v-model="checkedSatellite"
-                  class="checkbox-group-wrapper flex w-full flex-nowrap overflow-x-scroll px-[20px]"
-                  @change="handleCheckedCitiesChange"
-                >
-                  <Checkbox
-                    v-for="value in selectedSatelliteList"
-                    :key="value.value"
-                    :label="value.label"
-                    :value="value.value"
-                  >
-                    {{ value.label }}
-                  </Checkbox>
-                </CheckboxGroup>
-              </div>
-            </div>
+          <CheckboxGroup
+            v-model="checkedSatellite"
+            class="checkbox-group-wrapper flex w-full flex-nowrap overflow-x-scroll px-[20px]"
+            @change="handleCheckedCitiesChange"
+          >
+            <Checkbox
+              v-for="value in selectedSatelliteList"
+              :key="value.value"
+              :label="value.label"
+              :value="value.value"
+            >
+              {{ value.label }}
+            </Checkbox>
+          </CheckboxGroup>
+        </div>
+      </div>
 
-            <!-- 表格 -->
-            <div class="h-[calc(100%-38px)] w-full" ref="tableContainer">
-              <vxe-table
-                ref="TableRef"
+      <div class="surveil-tabs-section min-h-0 flex-1">
+        <Tabs v-model="currentTab" @change="handleTabChange" class="h-full">
+          <TabPane label="监视信息" name="1">
+            <div class="h-full">
+              <SurveillanceTable
+                ref="surveillanceTableRef"
                 :data="surveillanceData"
-                :height="surveillancePanelHeight - 84"
-                :row-config="{ height: 30, isHover: true }"
-                :auto-resize="false"
-                :header-cell-config="{
-                  height: 40,
-                }"
-                :scroll-y="{ enabled: true, gt: 1 }"
-                border="none"
-                show-overflow="tooltip"
-              >
-                <vxe-column
-                  width="80"
-                  align="center"
-                  field="waterId"
-                  title="id"
-                />
-                <vxe-column
-                  field="userName"
-                  title="用户"
-                  width="60"
-                  align="center"
-                />
-                <vxe-column
-                  field="sendType"
-                  title="发送类型"
-                  width="80"
-                  align="center"
-                />
-                <vxe-column field="starName" title="卫星" width="100" />
-                <vxe-column field="commandCode" title="指令代号" width="80" />
-                <vxe-column
-                  field="commandName"
-                  title="指令名称"
-                  minWidth="110"
-                />
-
-                <vxe-column
-                  field="commandDataBlock"
-                  title="指令码"
-                  minWidth="150"
-                />
-
-                <vxe-column
-                  field="preJudgeInfo"
-                  title="前判信息"
-                  minWidth="150"
-                />
-                <vxe-column
-                  field="postJudgeInfo"
-                  title="后判信息"
-                  minWidth="150"
-                />
-                <vxe-column field="cackDesc" title="判读日志" minWidth="150" />
-                <vxe-column
-                  field="commandResult"
-                  title="结果"
-                  width="60"
-                  align="center"
-                >
-                  <template #default="{ row }">
-                    <div
-                      v-if="!row.commandResult"
-                      class="flex items-center justify-center"
-                    >
-                      <Tag type="info" size="small">-</Tag>
-                    </div>
-                    <div
-                      v-else-if="row.commandResult == 48"
-                      class="flex items-center justify-center"
-                    >
-                      <Tag type="success" size="small">成功</Tag>
-                    </div>
-                    <div v-else class="flex items-center justify-center">
-                      <Tag type="danger" size="small">失败</Tag>
-                    </div>
-                  </template>
-                </vxe-column>
-                <vxe-column
-                  field="sendCommandTime"
-                  title="时间"
-                  width="160"
-                  align="center"
-                />
-              </vxe-table>
+                :table-height="surveillancePanelHeight - 84"
+              />
             </div>
-          </div>
-        </TabPane>
-        <TabPane label="常监视" name="2" :disabled="true" />
-        <TabPane label="帧中断报警" name="3" :disabled="true" />
-      </Tabs>
+          </TabPane>
+          <!-- <TabPane label="常监视" name="2">
+            <div class="h-full">
+              <NormalMonitorTable
+                ref="normalMonitorTableRef"
+                :data="normalMonitorData"
+                :table-height="surveillancePanelHeight - 84"
+              />
+            </div>
+          </TabPane> -->
+          <TabPane label="帧中断报警" name="3">
+            <div class="h-full">
+              <FrameInterruptAlarmTable
+                ref="frameInterruptAlarmTableRef"
+                :data="frameInterruptAlarmData"
+                :table-height="surveillancePanelHeight - 84"
+              />
+            </div>
+          </TabPane>
+        </Tabs>
+      </div>
     </div>
 
     <!-- 收起状态下的展开按钮 -->
@@ -156,14 +89,25 @@
       </div>
     </div>
 
+    <!-- 监视信息：单独连接，仅订阅 type=1 -->
     <WebSocket
       ref="webSocket"
       pageName="AIT多星监视信息"
       :sleep="10000"
       :url="`${websocketUrl}/socket/ait-info`"
-      @reconnect="reconnectSocket"
-      @on-w-s-message="onWSMessage"
-      @on-ws-open="reconnectSocket"
+      @reconnect="reconnectSurveillanceSocket"
+      @on-w-s-message="onSurveillanceWSMessage"
+      @on-ws-open="reconnectSurveillanceSocket"
+    />
+    <!-- 帧中断预警：单独连接，仅订阅 type=6（同一链路不能并存两种订阅） -->
+    <WebSocket
+      ref="frameInterruptWebSocket"
+      pageName="AIT多星帧中断预警"
+      :sleep="10000"
+      :url="`${websocketUrl}/socket/ait-info`"
+      @reconnect="reconnectFrameInterruptSocket"
+      @on-w-s-message="onFrameInterruptWSMessage"
+      @on-ws-open="reconnectFrameInterruptSocket"
     />
   </div>
 </template>
@@ -171,9 +115,6 @@
 import { CaretBottom, CaretTop } from '@element-plus/icons-vue'
 import { useElementSize } from '@vueuse/core'
 import { debounce } from 'lodash-es'
-import { VxeTableInstance } from 'vxe-table'
-// 局部注册 vxe-table 组件，解决在 vue-drag-split 动态渲染环境中无法识别全局组件的问题
-import { VxeColumn, VxeTable } from 'vxe-table'
 
 import { computed, nextTick, ref, watch } from 'vue'
 
@@ -183,7 +124,6 @@ import {
   CheckboxGroup,
   TabPane,
   Tabs,
-  Tag,
   WebSocket,
 } from '@monorepo/ui'
 import { isIPAddress } from '@monorepo/utils'
@@ -191,7 +131,12 @@ import { isIPAddress } from '@monorepo/utils'
 import { useAppStore } from '@/store'
 import { aitMultipleRealTimeTelemetryStore } from '@/store/modules/aitMultipleRealTimeTelemetry'
 
+import { useFrameInterruptAlarmWebSocket } from '../hooks/useFrameInterruptAlarmWebSocket'
 import { useSurveillanceWebSocket } from '../hooks/useSurveillance'
+import FrameInterruptAlarmTable from './FrameInterruptAlarmTable.vue'
+import NormalMonitorTable from './NormalMonitorTable.vue'
+import type { NormalMonitorTableRow } from './surveillancePanelTableTypes'
+import SurveillanceTable from './SurveillanceTable.vue'
 
 // 商密网环境使用VITE_APP_WEBSOCKET_SM_URL
 const websocketUrl =
@@ -206,7 +151,15 @@ defineProps<{
 
 const app = useAppStore()
 const surveillancePanelRef = ref<HTMLElement>()
-const tableContainer = ref<HTMLElement>()
+const surveillanceTableRef = ref<InstanceType<typeof SurveillanceTable> | null>(
+  null
+)
+const normalMonitorTableRef = ref<InstanceType<
+  typeof NormalMonitorTable
+> | null>(null)
+const frameInterruptAlarmTableRef = ref<InstanceType<
+  typeof FrameInterruptAlarmTable
+> | null>(null)
 const isCollapsed = ref(false)
 const currentTab = ref('1')
 
@@ -215,15 +168,22 @@ const { height: surveillancePanelHeight } = useElementSize(surveillancePanelRef)
 const AITStore = aitMultipleRealTimeTelemetryStore()
 const {
   surveillanceData,
-  onWSMessage,
-  reconnectSocket,
+  onWSMessage: onSurveillanceWSMessage,
+  reconnectSocket: reconnectSurveillanceSocket,
   webSocket,
   checkedSatellite,
   checkedSatelliteList,
 } = useSurveillanceWebSocket()
 
-// 表格高度（监视面板高度270px - tabs头部高度约40px - 卫星列表38px）
-const { height } = useElementSize(tableContainer)
+const {
+  frameInterruptAlarmData,
+  onWSMessage: onFrameInterruptWSMessage,
+  reconnectSocket: reconnectFrameInterruptSocket,
+  webSocket: frameInterruptWebSocket,
+} = useFrameInterruptAlarmWebSocket({ checkedSatellite })
+
+/** 常监视数据，待接入 WebSocket 或 HTTP 后赋值 */
+const normalMonitorData = ref<NormalMonitorTableRow[]>([])
 
 const isFirst = ref(true)
 const checkAll = ref(false)
@@ -254,14 +214,24 @@ watch(
   }
 )
 
-const TableRef = ref<VxeTableInstance>()
+const recalculateSurveillanceTables = () => {
+  surveillanceTableRef.value?.recalculate()
+  normalMonitorTableRef.value?.recalculate()
+  frameInterruptAlarmTableRef.value?.recalculate()
+}
 
 watch(
   [() => app.containerSize.width],
   debounce(() => {
-    TableRef.value?.recalculate(true)
+    recalculateSurveillanceTables()
   }, 100)
 )
+
+watch(currentTab, () => {
+  nextTick(() => {
+    recalculateSurveillanceTables()
+  })
+})
 
 const handleCheckedCitiesChange = (value: any[]) => {
   const checkedCount = value.length
@@ -340,14 +310,34 @@ export default {
   overflow: hidden;
 }
 
-:deep(.el-tabs__header) {
-  margin-bottom: 0 !important;
-}
+.surveil-tabs-section {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
 
-:deep(.el-tabs__content) {
-  height: 100%;
-  & > div {
-    height: 100%;
+  :deep(.custom-tabs-container) {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  :deep(.el-tabs__header) {
+    flex-shrink: 0;
+    margin-bottom: 0 !important;
+  }
+
+  :deep(.el-tabs__content) {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    height: auto;
+
+    & > div {
+      height: 100%;
+    }
   }
 }
 

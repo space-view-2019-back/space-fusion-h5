@@ -1,7 +1,7 @@
 <template>
   <el-input
-    :model-value="modelValue"
     v-bind="$attrs"
+    :model-value="modelValue"
     :type="type"
     :size="size"
     :disabled="disabled"

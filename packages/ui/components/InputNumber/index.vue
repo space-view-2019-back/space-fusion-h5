@@ -4,6 +4,8 @@
     v-bind="$attrs"
     :min="min"
     :max="max"
+    :formatter="formatter"
+    :parser="parser"
     :controls-position="controlsPositionComputed"
     :size="size"
     @change="handleChange"
@@ -18,7 +20,7 @@
 </template>
 
 <script lang="ts" setup generic="T extends number | undefined">
-import { computed } from 'vue'
+import { computed, type PropType } from 'vue'
 
 import { ElInputNumber } from 'element-plus'
 
@@ -34,6 +36,17 @@ const props = defineProps({
   max: {
     type: Number,
     default: Number.MAX_SAFE_INTEGER,
+  },
+  /** 显式透传，避免仅依赖 $attrs 时未落到 el-input-number */
+  formatter: {
+    type: Function as PropType<(value: number | string | undefined) => string>,
+    default: undefined,
+  },
+  parser: {
+    type: Function as PropType<
+      (displayValue: string) => string | number | undefined
+    >,
+    default: undefined,
   },
   controlsPosition: {
     type: String as () => '' | 'right',
