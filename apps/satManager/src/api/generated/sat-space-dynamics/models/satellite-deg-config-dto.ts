@@ -27,6 +27,10 @@ export interface SatelliteDegConfigDTO {
      */
     'satelliteId': string;
     /**
+     * 卫星名称
+     */
+    'satelliteName'?: string;
+    /**
      * 基准卫星ID
      */
     'refSatelliteId'?: string;

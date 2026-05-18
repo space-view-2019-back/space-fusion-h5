@@ -2,7 +2,7 @@
   <Dialog
     title="编辑卫星"
     v-model:visible="dialogVisible"
-    width="70%"
+    width="75%"
     :before-close="handleClose"
     destroy-on-close
     class="edit-satellite-dialog"
@@ -357,10 +357,90 @@
                   </el-form-item>
                 </el-col>
                 <el-col :span="12">
-                  <el-form-item label="国内代码">
+                  <el-form-item label="国内代码" label-width="190px">
                     <Input
                       v-model="formData.satelliteExpInfo!.inOrbit!.domesticCode"
                       placeholder="请输入国内代码"
+                    />
+                  </el-form-item>
+                </el-col>
+                <el-col :span="12">
+                  <el-form-item label="任务高度">
+                    <Input
+                      :model-value="inOrbitDecimalText.missionAltitude"
+                      inputmode="decimal"
+                      style="width: 100%"
+                      placeholder="请输入任务高度"
+                      @update:model-value="
+                        onInOrbitDecimalInput('missionAltitude', $event)
+                      "
+                      @keydown="
+                        onInOrbitDecimalKeydown('missionAltitude', $event)
+                      "
+                      @blur="flushInOrbitDecimalField('missionAltitude')"
+                    />
+                  </el-form-item>
+                </el-col>
+                <el-col :span="12">
+                  <el-form-item
+                    label="预估任务高度临界启动阈值"
+                    label-width="190px"
+                  >
+                    <Input
+                      :model-value="inOrbitDecimalText.missionAltitudeThreshold"
+                      inputmode="decimal"
+                      style="width: 100%"
+                      placeholder="请输入阈值"
+                      @update:model-value="
+                        onInOrbitDecimalInput(
+                          'missionAltitudeThreshold',
+                          $event
+                        )
+                      "
+                      @keydown="
+                        onInOrbitDecimalKeydown(
+                          'missionAltitudeThreshold',
+                          $event
+                        )
+                      "
+                      @blur="
+                        flushInOrbitDecimalField('missionAltitudeThreshold')
+                      "
+                    />
+                  </el-form-item>
+                </el-col>
+                <el-col :span="12">
+                  <el-form-item label="寿命高度">
+                    <Input
+                      :model-value="inOrbitDecimalText.lifeAltitude"
+                      inputmode="decimal"
+                      style="width: 100%"
+                      placeholder="请输入寿命高度"
+                      @update:model-value="
+                        onInOrbitDecimalInput('lifeAltitude', $event)
+                      "
+                      @keydown="onInOrbitDecimalKeydown('lifeAltitude', $event)"
+                      @blur="flushInOrbitDecimalField('lifeAltitude')"
+                    />
+                  </el-form-item>
+                </el-col>
+                <el-col :span="12">
+                  <el-form-item
+                    label="预估寿命临界启动阈值"
+                    label-width="190px"
+                  >
+                    <Input
+                      :model-value="inOrbitDecimalText.lifeAltitudeThreshold"
+                      inputmode="decimal"
+                      style="width: 100%"
+                      placeholder="请输入阈值"
+                      @update:model-value="
+                        onInOrbitDecimalInput('lifeAltitudeThreshold', $event)
+                      "
+                      @keydown="
+                        onInOrbitDecimalKeydown('lifeAltitudeThreshold', $event)
+                      "
+                      @blur="flushInOrbitDecimalField('lifeAltitudeThreshold')"
                     />
                   </el-form-item>
                 </el-col>
@@ -503,7 +583,7 @@ import { useUserStore } from '@common/store'
 import { Picture, Upload } from '@element-plus/icons-vue'
 import { cloneDeep } from 'lodash-es'
 
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { nextTick, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 
 import type { FormInstance } from 'element-plus'
 import { ElMessage } from 'element-plus'
@@ -549,6 +629,129 @@ const taskStageOptions = [
   { label: '已离轨', value: 5 },
 ]
 
+const IN_ORBIT_DECIMAL_KEYS = [
+  'missionAltitude',
+  'missionAltitudeThreshold',
+  'lifeAltitude',
+  'lifeAltitudeThreshold',
+] as const
+
+type InOrbitDecimalKey = (typeof IN_ORBIT_DECIMAL_KEYS)[number]
+
+/** 小数位数不固定；整数（含浮点误差下的整值）至少显示一位小数（如 5 → 5.0）；唯独 0 显示为 「0」 */
+const formatInOrbitDecimal = (value: number | string | undefined) => {
+  if (value === '' || value === undefined || value === null) return ''
+  const n = typeof value === 'number' ? value : Number(value)
+  if (!Number.isFinite(n)) return String(value)
+  const rounded = Math.round(n)
+  const isWhole = Math.abs(n - rounded) < 1e-9 * Math.max(1, Math.abs(n))
+  if (isWhole && rounded === 0) return '0'
+  if (isWhole) return `${rounded}.0`
+  return String(n)
+}
+
+/** 文本输入与 form 中的 number 分离，避免 InputNumber 的 formatter 把「1.」立刻变成「1」导致无法输小数 */
+const inOrbitDecimalText = reactive<Record<InOrbitDecimalKey, string>>({
+  missionAltitude: '0',
+  missionAltitudeThreshold: '0',
+  lifeAltitude: '0',
+  lifeAltitudeThreshold: '0',
+})
+
+const parseInOrbitTextToNumber = (s: string) => {
+  const t = String(s ?? '')
+    .replace(/,/g, '')
+    .trim()
+  if (t === '' || t === '.' || t === '-') return 0
+  const p = parseFloat(t)
+  if (!Number.isFinite(p)) return 0
+  return Math.max(0, p)
+}
+
+/** 未完成的小数输入：失焦时不要 format 成整数，否则会吃掉「0.」里的点 */
+const isIncompleteOrbitDecimalText = (t: string) => {
+  const s = String(t ?? '').trim()
+  if (s === '' || s === '-') return true
+  return /^\d*\.$/.test(s)
+}
+
+const syncInOrbitDecimalTextFromForm = () => {
+  const io = formData.value.satelliteExpInfo?.inOrbit
+  if (!io) return
+  for (const key of IN_ORBIT_DECIMAL_KEYS) {
+    const v = io[key]
+    const n = typeof v === 'number' && Number.isFinite(v) ? v : 0
+    inOrbitDecimalText[key] = formatInOrbitDecimal(n)
+  }
+}
+
+/** 只保留数字与小数点语义，不删减合法的小数点；全角点 → 半角 */
+const normalizeInOrbitDecimalString = (raw: string) => {
+  let s = String(raw ?? '')
+    .replace(/[。．]/g, '.')
+    .replace(/,/g, '')
+  s = s.replace(/[^\d.]/g, '')
+  const dot = s.indexOf('.')
+  if (dot !== -1) {
+    s = s.slice(0, dot + 1) + s.slice(dot + 1).replace(/\./g, '')
+  }
+  if (s === '.') s = '0.'
+  return s
+}
+
+/** 受控 Input 有时不会把「0.」完整回传，小数点用 keydown 插入最稳 */
+const onInOrbitDecimalKeydown = (key: InOrbitDecimalKey, e: KeyboardEvent) => {
+  const isDot =
+    e.key === '.' ||
+    e.key === '。' ||
+    e.key === '．' ||
+    e.code === 'NumpadDecimal'
+  if (!isDot || e.ctrlKey || e.metaKey || e.altKey) return
+  const el = e.target as HTMLInputElement | null
+  if (!el || el.tagName !== 'INPUT') return
+
+  const val = el.value
+  const start = el.selectionStart ?? val.length
+  const end = el.selectionEnd ?? val.length
+  const before = val.slice(0, start)
+  const after = val.slice(end)
+  if (before.includes('.') || after.includes('.')) {
+    e.preventDefault()
+    return
+  }
+
+  e.preventDefault()
+  const next = normalizeInOrbitDecimalString(`${before}.${after}`)
+  inOrbitDecimalText[key] = next
+  nextTick(() => {
+    const pos = Math.min(before.length + 1, next.length)
+    el.setSelectionRange(pos, pos)
+  })
+}
+
+const onInOrbitDecimalInput = (
+  key: InOrbitDecimalKey,
+  raw: string | number
+) => {
+  const s =
+    typeof raw === 'number' && Number.isFinite(raw)
+      ? String(raw)
+      : String(raw ?? '')
+  inOrbitDecimalText[key] = normalizeInOrbitDecimalString(s)
+}
+
+const flushInOrbitDecimalField = (key: InOrbitDecimalKey) => {
+  const io = formData.value.satelliteExpInfo?.inOrbit
+  if (!io) return
+  const text = inOrbitDecimalText[key]
+  const n = parseInOrbitTextToNumber(text)
+  io[key] = n
+  if (isIncompleteOrbitDecimalText(text)) {
+    return
+  }
+  inOrbitDecimalText[key] = formatInOrbitDecimal(n)
+}
+
 // 表单数据
 const formData = ref<any>({
   id: '',
@@ -585,6 +788,10 @@ const formData = ref<any>({
       tleCode: '',
       domesticCode: '',
       orbitDescription: '',
+      missionAltitude: 0,
+      missionAltitudeThreshold: 0,
+      lifeAltitude: 0,
+      lifeAltitudeThreshold: 0,
     },
     orbitControl: {
       thrust: undefined,
@@ -665,6 +872,10 @@ const openDialog = (
         tleCode: '',
         domesticCode: '',
         orbitDescription: '',
+        missionAltitude: 0,
+        missionAltitudeThreshold: 0,
+        lifeAltitude: 0,
+        lifeAltitudeThreshold: 0,
         ...row.satelliteExpInfo?.inOrbit,
       },
       orbitControl: {
@@ -683,6 +894,9 @@ const openDialog = (
         ...row.satelliteExpInfo?.orbitControl,
       },
     },
+  })
+  nextTick(() => {
+    syncInOrbitDecimalTextFromForm()
   })
 }
 
@@ -751,6 +965,7 @@ const handleSave = async () => {
       return
     }
   }
+  IN_ORBIT_DECIMAL_KEYS.forEach((key) => flushInOrbitDecimalField(key))
   try {
     saveLoading.value = true
 

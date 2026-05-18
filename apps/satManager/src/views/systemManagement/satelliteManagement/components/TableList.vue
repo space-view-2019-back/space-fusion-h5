@@ -48,8 +48,16 @@
         min-width="180"
         sortable
       />
-      <vxe-column title="操作" width="320">
+      <vxe-column title="操作" width="360">
         <template #default="{ row }">
+          <el-button
+            type="warning"
+            plain
+            size="small"
+            @click="handleViewEclipseReport(row)"
+          >
+            地影报告
+          </el-button>
           <el-button
             type="primary"
             plain
@@ -196,6 +204,13 @@ const updateTable = async () => {
     // 优化3: 使用try-finally确保loading状态总是被正确重置
     tableLoading.value = false
   }
+}
+
+const handleViewEclipseReport = (
+  row: ShowSatelliteVo & { [key: string]: any }
+) => {
+  const satelliteId = row.id!
+  eventbus.$emit('openEclipseReportDialog', satelliteId)
 }
 
 const handleViewTLE = (row: ShowSatelliteVo & { [key: string]: any }) => {

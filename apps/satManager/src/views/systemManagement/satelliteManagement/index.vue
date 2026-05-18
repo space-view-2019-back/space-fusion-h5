@@ -7,6 +7,9 @@
   <!-- TLE详情对话框 -->
   <TleDetailsDialog />
 
+  <!-- 地影报告对话框 -->
+  <EclipseReportDialog />
+
   <!-- 平根轨道图表对话框 -->
   <MeanOrbitChart />
 
@@ -30,6 +33,7 @@ import { onMounted } from 'vue'
 
 import { useAppStore } from '@/store'
 
+import EclipseReportDialog from './components/EclipseReportDialog.vue'
 import EditSatelliteDialog from './components/EditSatelliteDialog.vue'
 import InterSatelliteRelationshipGraphDialog from './components/InterSatelliteRelationshipGraphDialog.vue'
 import MeanOrbitChart from './components/MeanOrbitChart.vue'

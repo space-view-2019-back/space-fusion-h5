@@ -1,4 +1,5 @@
 import { ParamAssignInfo } from '@common/api/sat-basic/constellation'
+import { QuerySourceEnum } from '@common/api/sat-basic/constellation'
 import { cloneDeep } from 'lodash-es'
 import Sortable from 'sortablejs'
 
@@ -968,7 +969,7 @@ export const useSelectDialog = (satelliteMultiple: boolean = false) => {
    */
   watch([() => AppStore.satellite?.id], () => {
     if (AppStore.satellite?.id) {
-      AppStore.getParamAssignInfo()
+      AppStore.getParamAssignInfo(false, QuerySourceEnum.HISTORY_TELEMETRY)
 
       getParamAssignInfo(AppStore.satelliteParamList)
     }
@@ -1109,7 +1110,7 @@ export const useSelectDialog = (satelliteMultiple: boolean = false) => {
 
   onMounted(() => {
     AppStore.getSatelliteGroup()
-    AppStore.getParamAssignInfo()
+    AppStore.getParamAssignInfo(false, QuerySourceEnum.HISTORY_TELEMETRY)
     getParamAssignInfo(AppStore.satelliteParamList)
     Bus.$on('configChange', (data: any[]) => {
       if (!Array.isArray(data)) {

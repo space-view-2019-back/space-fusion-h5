@@ -30,5 +30,57 @@ export interface QuerySatelliteDegConfigDTO {
      * 虚拟基准卫星ID
      */
     'refVirSatelliteId'?: string;
+    /**
+     * 轨道高度阈值km
+     */
+    'orbitHeightThreshold'?: number;
+    /**
+     * 降交点地方时左临界 (HH:mm:ss)
+     */
+    'localTimeDnLeft'?: string;
+    /**
+     * 降交点地方时右临界 (HH:mm:ss)
+     */
+    'localTimeDnRight'?: string;
+    /**
+     * 相对高度上边界
+     */
+    'relativeHeightUpper'?: number;
+    /**
+     * 相对高度下边界
+     */
+    'relativeHeightLower'?: number;
+    /**
+     * 轨道平均高度上边界
+     */
+    'orbitAvgHeightUpper'?: number;
+    /**
+     * 轨道平均高度下边界
+     */
+    'orbitAvgHeightLower'?: number;
+    /**
+     * 轨道近地点高度上边界
+     */
+    'orbitApogeeHeightUpper'?: number;
+    /**
+     * 轨道近地点高度下边界
+     */
+    'orbitApogeeHeightLower'?: number;
+    /**
+     * 轨道偏心率上边界
+     */
+    'orbitEccentricityUpper'?: number;
+    /**
+     * 轨道偏心率下边界
+     */
+    'orbitEccentricityLower'?: number;
+    /**
+     * 轨道近地点幅角下边界
+     */
+    'orbitArgLatitudeAngleLower'?: number;
+    /**
+     * 轨道倾角下边界
+     */
+    'orbitInclinationAngleLower'?: number;
 }
 
