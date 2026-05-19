@@ -2,7 +2,16 @@
   <div class="orbit-plan-content">
     <!-- 基准星轨道根数 -->
     <div class="section-row">
-      <div class="section-title">基准星轨道根数</div>
+      <div class="section-title">
+        基准星轨道根数
+        <span class="ml-2 text-(--text-placeholder)!">
+          {{
+            orbitStore.satelliteIdToNameMap[
+              planData?.basicOrbit?.satelliteId
+            ] || '-'
+          }}
+        </span>
+      </div>
       <div class="orbit-params-block">
         <div class="orbit-param-item text-(--primary-color)!">
           <span class="param-label text-(--primary-color)!">
@@ -190,11 +199,15 @@
 </template>
 
 <script lang="ts" setup>
+import { orbitControlStore } from '@/store/modules/orbitControl'
+
 interface Props {
   planData: Record<string, any> | null | undefined
 }
 
 defineProps<Props>()
+
+const orbitStore = orbitControlStore()
 
 const formatNum = (val: number | undefined): string => {
   if (val === undefined || val === null) return '-'

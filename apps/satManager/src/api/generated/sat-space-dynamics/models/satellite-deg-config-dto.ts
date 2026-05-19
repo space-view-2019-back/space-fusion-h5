@@ -39,6 +39,10 @@ export interface SatelliteDegConfigDTO {
      */
     'virtualRefSatelliteId'?: string;
     /**
+     * 启用标志
+     */
+    'enableFlag': boolean;
+    /**
      * 与基准星标称相位差（度）
      */
     'refRelativeDeg'?: number;
@@ -62,5 +66,57 @@ export interface SatelliteDegConfigDTO {
      * 相对RAAN上边界（度）
      */
     'relativeRaanUpperDeg'?: number;
+    /**
+     * 轨道高度阈值km
+     */
+    'orbitHeightThreshold'?: number;
+    /**
+     * 降交点地方时上边界 (HH:mm:ss)
+     */
+    'localTimeDnUpper'?: string;
+    /**
+     * 降交点地方时下边界 (HH:mm:ss)
+     */
+    'localTimeDnDown'?: string;
+    /**
+     * 轨道平均高度上边界
+     */
+    'orbitAvgHeightUpper'?: number;
+    /**
+     * 轨道平均高度下边界
+     */
+    'orbitAvgHeightLower'?: number;
+    /**
+     * 轨道近地点高度上边界
+     */
+    'orbitApogeeHeightUpper'?: number;
+    /**
+     * 轨道近地点高度下边界
+     */
+    'orbitApogeeHeightLower'?: number;
+    /**
+     * 轨道偏心率上边界
+     */
+    'orbitEccentricityUpper'?: number;
+    /**
+     * 轨道偏心率下边界
+     */
+    'orbitEccentricityLower'?: number;
+    /**
+     * 轨道近地点幅角上边界
+     */
+    'orbitArgLatitudeAngleUpper'?: number;
+    /**
+     * 轨道近地点幅角下边界
+     */
+    'orbitArgLatitudeAngleLower'?: number;
+    /**
+     * 轨道倾角上边界
+     */
+    'orbitInclinationAngleUpper'?: number;
+    /**
+     * 轨道倾角下边界
+     */
+    'orbitInclinationAngleLower'?: number;
 }
 

@@ -178,6 +178,7 @@
             <InputNumber
               v-model="formData.deltaRAANRef"
               :precision="4"
+              :disabled="isFutureNavDisabled"
               placeholder="请输入"
               style="width: 100%"
             />
@@ -188,6 +189,7 @@
             <InputNumber
               v-model="formData.deltaArgOfLatRef"
               :precision="4"
+              :disabled="isFutureNavDisabled"
               placeholder="请输入"
               style="width: 100%"
             />
@@ -232,6 +234,7 @@
             <InputNumber
               v-model="formData.localControlConfig.emgRptCyc"
               :min="0"
+              :disabled="isFutureNavDisabled"
               placeholder="请输入"
               style="width: 100%"
             />
@@ -260,6 +263,7 @@
             <InputNumber
               v-model="formData.localControlConfig.tgtSmaBiasM"
               :precision="1"
+              :disabled="isFutureNavDisabled"
               placeholder="请输入"
               style="width: 100%"
             />
@@ -301,6 +305,7 @@
             <InputNumber
               v-model="formData.localControlConfig.raiseTgtPhBiasDeg"
               :precision="1"
+              :disabled="isFutureNavDisabled"
               placeholder="请输入"
               style="width: 100%"
             />
@@ -316,6 +321,7 @@
             <InputNumber
               v-model="formData.localControlConfig.raiseTgtPhFineHiDeg"
               :precision="1"
+              :disabled="isFutureNavDisabled"
               placeholder="请输入"
               style="width: 100%"
             />
@@ -329,6 +335,7 @@
             <InputNumber
               v-model="formData.localControlConfig.raiseTgtPhFineLoDeg"
               :precision="1"
+              :disabled="isFutureNavDisabled"
               placeholder="请输入"
               style="width: 100%"
             />
@@ -343,6 +350,7 @@
               v-model="formData.localControlConfig.relRaanTolDeg"
               :precision="1"
               :min="0"
+              :disabled="isFutureNavDisabled"
               placeholder="请输入"
               style="width: 100%"
             />
@@ -350,12 +358,13 @@
         </el-col>
         <el-col :span="6">
           <el-form-item
-            label="相对升交点赤经约束是否启用"
+            label="相对升交点赤经约束启用"
             prop="localControlConfig.useRaanRule"
           >
             <Switch
               v-model="formData.localControlConfig.useRaanRule"
               active-text="是"
+              :disabled="isFutureNavDisabled"
               inactive-text="否"
             />
           </el-form-item>
@@ -367,6 +376,7 @@
             <el-select
               size="default"
               v-model="formData.localControlConfig.depStage"
+              :disabled="isFutureNavDisabled"
               placeholder="请选择"
             >
               <el-option label="升轨" value="0" />
@@ -385,6 +395,7 @@
               v-model="formData.orbitControlConfig.thrust"
               :precision="1"
               :min="0"
+              :disabled="isFutureNavDisabled"
               placeholder="请输入"
               style="width: 100%"
             />
@@ -399,6 +410,7 @@
               v-model="formData.orbitControlConfig.specificImpulse"
               :precision="1"
               :min="0"
+              :disabled="isFutureNavDisabled"
               placeholder="请输入"
               style="width: 100%"
             />
@@ -425,6 +437,7 @@
             <InputNumber
               v-model="formData.orbitControlConfig.minIgnTime"
               :min="0"
+              :disabled="isFutureNavDisabled"
               placeholder="请输入"
               style="width: 100%"
             />
@@ -453,6 +466,7 @@
             <InputNumber
               v-model="formData.orbitControlConfig.epStartDelay"
               :min="0"
+              :disabled="isFutureNavDisabled"
               placeholder="请输入"
               style="width: 100%"
             />
@@ -466,6 +480,7 @@
             <InputNumber
               v-model="formData.orbitControlConfig.eclipseAllowTime"
               :min="0"
+              :disabled="isFutureNavDisabled"
               placeholder="请输入"
               style="width: 100%"
             />
@@ -510,6 +525,7 @@ import type {
   SatelliteManualDeployDTO,
 } from '@/api/generated/sat-space-dynamics'
 import { SaveSatelliteFormationParamDTOTypeEnum } from '@/api/generated/sat-space-dynamics'
+import { useUserStore } from '@/store'
 import {
   AlnesOrbitCalcApi,
   satelliteFormationParamApi,
@@ -528,6 +544,12 @@ interface Emits {
 
 const props = defineProps<Props>()
 const emit = defineEmits<Emits>()
+const userStore = useUserStore()
+
+// position 包含"未来导航"则禁止编辑指定字段
+const isFutureNavDisabled = computed(
+  () => userStore.userInfo?.position?.includes('未来导航') ?? false
+)
 
 const visible = computed({
   get: () => props.modelValue,

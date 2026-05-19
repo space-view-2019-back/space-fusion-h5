@@ -80,7 +80,11 @@
           title="卫星名称"
           min-width="120"
           fixed="left"
-        />
+        >
+          <template #default="{ row }">
+            {{ orbitStore.satelliteIdToNameMap[row.satelliteId] || row.satelliteName }}
+          </template>
+        </vxe-column>
         <vxe-column field="type" title="规划类型" width="100">
           <template #default="{ row }">
             <Tag :type="row.type === 0 ? 'primary' : 'success'">
@@ -118,7 +122,7 @@
             {{
               formatNumInt(
                 row.conditionDetail?.firstPlan?.fureq13OrbitControlResult
-                  ?.plannedDeltaA,
+                  ?.plannedDeltaA
               )
             }}
           </template>
@@ -291,6 +295,7 @@ import type {
   BAlnesOrbitCtl,
   QueryOrbitalCtlDTO,
 } from '@/api/generated/sat-space-dynamics'
+import { orbitControlStore } from '@/store/modules/orbitControl'
 import { exportFile } from '@/utils/exportFile'
 import {
   AlnesOrbitCalcApi,
@@ -315,6 +320,7 @@ interface SatelliteOption {
 }
 
 const route = useRoute()
+const orbitStore = orbitControlStore()
 
 const tableContainer = ref<HTMLElement>()
 const { height } = useElementSize(tableContainer)
@@ -365,6 +371,15 @@ const fetchSatelliteList = async () => {
         label: e.cnName!,
         value: e.id!,
       }))
+      orbitStore.setSatelliteIdToNameMap(
+        response.data.info.reduce(
+          (map: Record<string, string>, e: any) => {
+            map[e.id!] = e.cnName!
+            return map
+          },
+          {} as Record<string, string>
+        )
+      )
     }
   } catch (error) {
     console.error('获取卫星列表失败:', error)
@@ -628,6 +643,7 @@ watch(
 
 onBeforeUnmount(() => {
   stopAutoRefresh()
+  orbitStore.setSatelliteIdToNameMap({})
 })
 
 defineExpose({

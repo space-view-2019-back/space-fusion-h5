@@ -19,6 +19,7 @@
   "dependencies": {
     "@monorepo/ui": "workspace:*",
     "@primeuix/themes": "^1.2.1",
-    "primevue": "^4.3.4"
+    "primevue": "^4.3.4",
+    "xlsx": "^0.18.5"
   }
 }

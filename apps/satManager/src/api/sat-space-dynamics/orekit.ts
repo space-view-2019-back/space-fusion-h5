@@ -8,8 +8,8 @@ export interface TleEclipseWindowQueryDTO {
 }
 
 export interface TleEclipseWindowVo {
-  startTimeLclg?: string
-  stopTimeLclg?: string
+  startTime?: string
+  stopTime?: string
   durationMin?: number
 }
 

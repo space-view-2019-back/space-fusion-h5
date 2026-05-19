@@ -13,7 +13,10 @@
         <!-- 基本信息 -->
         <el-descriptions :column="4" border class="mb-8 flex-1">
           <el-descriptions-item label="卫星名称">
-            {{ detailData.satelliteName }}
+            {{
+              orbitStore.satelliteIdToNameMap[detailData.satelliteId] ||
+              detailData.satelliteName
+            }}
           </el-descriptions-item>
           <el-descriptions-item label="规划类型">
             <Tag :type="detailData.type === 0 ? 'primary' : 'success'">
@@ -204,10 +207,13 @@ import { useRoute } from 'vue-router'
 import { Button, Dialog, Tag } from '@monorepo/ui'
 
 import type { BAlnesOrbitCtl } from '@/api/generated/sat-space-dynamics'
+import { orbitControlStore } from '@/store/modules/orbitControl'
 import { exportFile } from '@/utils/exportFile'
 import { AlnesOrbitCalcApi } from '@/utils/generatedRequest'
 
 import OrbitPlanContent from './OrbitPlanContent.vue'
+
+const orbitStore = orbitControlStore()
 
 interface Props {
   modelValue: boolean
@@ -219,6 +225,7 @@ interface Props {
         downloadCtlFileLoading?: boolean
         downloadCtlFileForecastDataLoading?: boolean
         downloadOrbitTxtForecastDataLoading?: boolean
+        satelliteId: string
       })
     | null
 }
