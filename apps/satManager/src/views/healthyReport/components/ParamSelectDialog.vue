@@ -309,7 +309,7 @@ import type {
 import { Close, Plus } from '@element-plus/icons-vue'
 import { useElementSize } from '@vueuse/core'
 
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 
 import { BaseDialog, Button, Input, SelectV2 } from '@monorepo/ui'
 
@@ -325,7 +325,7 @@ import ParamSelectPanel from './ParamSelectPanel.vue'
 
 const props = defineProps<{
   visible: boolean
-  selected: string[]
+  selected: SelectedParamConfig[]
 }>()
 
 const emit = defineEmits<{
@@ -404,6 +404,22 @@ const { height: containerHeight } = useElementSize(paramSelectContainer)
 /** 已选参数搜索关键词 */
 const selectedParamSearchText = ref('')
 
+const selectedParamIdSet = computed(() => new Set(selectedParamIds.value))
+
+const selectedCountByPackage = computed(() => {
+  const countMap = new Map<string, number>()
+
+  satelliteParamList.value.forEach((pack) => {
+    let count = 0
+    pack.c.forEach((item) => {
+      if (selectedParamIdSet.value.has(item.v)) count += 1
+    })
+    countMap.set(pack.v, count)
+  })
+
+  return countMap
+})
+
 /** 清空已选参数并重置搜索 */
 const handleClearAll = () => {
   clearAllSelected()
@@ -422,11 +438,8 @@ const filteredSelectedParamConfigs = computed(() => {
 })
 
 /** 计算某包下已选参数数 */
-const getPackSelectedCount = (packV: string) => {
-  const pack = satelliteParamList.value.find((i) => i.v === packV)
-  if (!pack) return 0
-  return pack.c.filter((item) => selectedParamIds.value.includes(item.v)).length
-}
+const getPackSelectedCount = (packV: string) =>
+  selectedCountByPackage.value.get(packV) || 0
 
 /** 遥测包总数 */
 const totalPackageCount = computed(() => satelliteParamList.value.length)
@@ -434,23 +447,17 @@ const totalPackageCount = computed(() => satelliteParamList.value.length)
 /** 已选参数的遥测包数 */
 const selectedPackageCount = computed(
   () =>
-    satelliteParamList.value.filter((pack) =>
-      pack.c.some((item) => selectedParamIds.value.includes(item.v))
-    ).length
+    Array.from(selectedCountByPackage.value.values()).filter((count) => count > 0)
+      .length
 )
 
-/** 根据 selectedParamIds 同步包与参数的 checked 状态 */
-const syncPackageCheckedState = () => {
+/** 根据 selectedParamIds 同步包的 checked 状态，并更新当前包内参数勾选 */
+const syncPackageCheckedState = (selectedIdSet: Set<string>) => {
   satelliteParamList.value.forEach((pack) => {
-    const packParamIds = pack.c?.map((item) => item.v) || []
+    const packParams = pack.c || []
     const isPackChecked =
-      packParamIds.length > 0 &&
-      packParamIds.every((id) => selectedParamIds.value.includes(id))
+      packParams.length > 0 && packParams.every((item) => selectedIdSet.has(item.v))
     ;(pack as any).checked = isPackChecked
-    ;(pack as any).c = (pack.c || []).map((item) => ({
-      ...item,
-      checked: selectedParamIds.value.includes(item.v),
-    }))
   })
 
   if (currentPackage.value) {
@@ -462,7 +469,7 @@ const syncPackageCheckedState = () => {
         ...target,
         c: target.c.map((item) => ({
           ...item,
-          checked: selectedParamIds.value.includes(item.v),
+          checked: selectedIdSet.has(item.v),
         })),
       }
     }
@@ -471,13 +478,16 @@ const syncPackageCheckedState = () => {
 
 watch(
   () => props.visible,
-  (val) => {
+  async (val) => {
     dialogVisible.value = val
     if (val) {
       selectedParamSearchText.value = ''
-      selectedParamIds.value = [...props.selected]
-      syncPackageCheckedState()
-      rebuildSelectedConfigs()
+      await nextTick()
+      requestAnimationFrame(() => {
+        if (dialogVisible.value) {
+          syncSelectedFromProps(props.selected)
+        }
+      })
     }
   }
 )
@@ -486,9 +496,7 @@ watch(
   () => props.selected,
   (selected) => {
     if (!dialogVisible.value) return
-    selectedParamIds.value = [...selected]
-    syncPackageCheckedState()
-    rebuildSelectedConfigs()
+    syncSelectedFromProps(selected)
   }
 )
 
@@ -497,14 +505,39 @@ watch(dialogVisible, (val) => {
 })
 
 /** 根据 selectedParamIds 从遥测包中重建配置列表 */
-const rebuildSelectedConfigs = () => {
+const cloneSelectedConfig = (
+  config: SelectedParamConfig
+): SelectedParamConfig => ({
+  ...config,
+  stateOption: config.stateOption ? { ...config.stateOption } : null,
+  paramList: config.paramList.map((item) => ({ ...item })),
+})
+
+const buildSelectedConfigMap = (selected: SelectedParamConfig[]) =>
+  new Map(selected.map((item) => [item.paramId, cloneSelectedConfig(item)]))
+
+const syncSelectedFromProps = (selected: SelectedParamConfig[]) => {
+  const selectedIdSet = new Set(selected.map((item) => item.paramId))
+  const selectedConfigMap = buildSelectedConfigMap(selected)
+
+  selectedParamIds.value = [...selectedIdSet]
+  selectedParamConfigs.value = Array.from(selectedConfigMap.values())
+  syncPackageCheckedState(selectedIdSet)
+  rebuildSelectedConfigs(selected, selectedIdSet, selectedConfigMap)
+}
+
+const rebuildSelectedConfigs = (
+  selected: SelectedParamConfig[],
+  selectedIdSet: Set<string>,
+  selectedConfigMap: Map<string, SelectedParamConfig>
+) => {
   const configs: SelectedParamConfig[] = []
+  const resolvedIds = new Set<string>()
+
   satelliteParamList.value.forEach((pack) => {
     pack.c.forEach((param) => {
-      if (selectedParamIds.value.includes(param.v)) {
-        const existing = selectedParamConfigs.value.find(
-          (c) => c.paramId === param.v
-        )
+      if (selectedIdSet.has(param.v)) {
+        const existing = selectedConfigMap.get(param.v)
         if (existing) {
           configs.push({ ...existing, packageId: pack.v, packageName: pack.l })
         } else {
@@ -521,14 +554,16 @@ const rebuildSelectedConfigs = () => {
             paramList: [],
           })
         }
+        resolvedIds.add(param.v)
       }
     })
   })
   // 对于尚未加载的参数 ID，保留已有配置
-  props.selected.forEach((id) => {
-    if (!configs.some((c) => c.paramId === id)) {
-      const existing = selectedParamConfigs.value.find((c) => c.paramId === id)
-      if (existing) configs.push(existing)
+  selected.forEach((selectedItem) => {
+    const id = selectedItem.paramId
+    if (!resolvedIds.has(id)) {
+      const existing = selectedConfigMap.get(id) || cloneSelectedConfig(selectedItem)
+      configs.push(existing)
     }
   })
   selectedParamConfigs.value = configs

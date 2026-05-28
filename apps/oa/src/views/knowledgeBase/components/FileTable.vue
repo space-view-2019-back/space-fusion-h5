@@ -247,6 +247,7 @@
       >
         <template #default="{ row }">
           <div class="btns flex items-center justify-center">
+            <!-- 当前不支持文件预览，先注释预览入口
             <Button
               v-if="row.type === 'file'"
               type="info"
@@ -259,6 +260,7 @@
                 <View />
               </el-icon>
             </Button>
+            -->
 
             <Button
               v-if="dataBase.canEdit && row.type === 'file'"
@@ -700,7 +702,8 @@ const handleCellDblClick = ({ row }: { row: any }) => {
       loading.value = false
     }, 500)
   } else {
-    emit('handlePreview', row)
+    // 当前不支持文件预览，保留文件夹双击进入能力，屏蔽文件双击预览
+    return
   }
 }
 
