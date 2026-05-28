@@ -36,8 +36,8 @@
             {{ getLevel(row.level) }}
           </template>
         </vxe-column>
-        <vxe-column field="dutySubsystem" title="责任分系统"></vxe-column>
-        <vxe-column field="relatedSubsystems" title="相关分系统"></vxe-column>
+        <vxe-column field="dutySubsystem" title="责任分系统" />
+        <vxe-column field="relatedSubsystems" title="相关分系统" />
         <vxe-column field="assoComponent" title="关联部件" />
         <vxe-column field="status" title="校审状态">
           <template #default="{ row }">

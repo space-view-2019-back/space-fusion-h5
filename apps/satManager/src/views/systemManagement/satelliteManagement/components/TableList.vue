@@ -48,7 +48,7 @@
         min-width="180"
         sortable
       />
-      <vxe-column title="操作" width="360">
+      <vxe-column title="操作" width="460">
         <template #default="{ row }">
           <el-button
             type="warning"
@@ -58,6 +58,16 @@
           >
             地影报告
           </el-button>
+
+          <el-button
+            type=""
+            plain
+            size="small"
+            @click="handleViewIntervalChart(row)"
+          >
+            区间图表
+          </el-button>
+
           <el-button
             type="primary"
             plain
@@ -226,6 +236,13 @@ const handleViewOrbitChart = (
 ) => {
   const satelliteId = row.id!
   eventbus.$emit('openMeanOrbitChartDialog', satelliteId)
+}
+
+const handleViewIntervalChart = (
+  row: ShowSatelliteVo & { [key: string]: any }
+) => {
+  const satelliteId = row.id!
+  eventbus.$emit('openIntervalChartDialog', satelliteId)
 }
 
 const handleEdit = (row: ShowSatelliteVo & { [key: string]: any }) => {

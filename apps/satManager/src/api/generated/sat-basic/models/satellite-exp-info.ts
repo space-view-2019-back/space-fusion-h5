@@ -21,10 +21,10 @@ import type { FactoryParameters } from './factory-parameters';
 import type { InOrbit } from './in-orbit';
 // May contain unused imports in some cases
 // @ts-ignore
-import type { OrbitControl } from './orbit-control';
+import type { OrbitControlConfig } from './orbit-control-config';
 
 export interface SatelliteExpInfo {
-    'orbitControl'?: OrbitControl;
+    'orbitControl'?: OrbitControlConfig;
     'inOrbit'?: InOrbit;
     'factoryParameters'?: FactoryParameters;
 }

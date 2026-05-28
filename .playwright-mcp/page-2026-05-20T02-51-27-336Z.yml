@@ -1,0 +1,38 @@
+- generic [active] [ref=e1]:
+  - generic [ref=e3]:
+    - img "千星视界" [ref=e6]
+    - generic [ref=e7]:
+      - generic [ref=e8]:
+        - generic:
+          - button [ref=e9] [cursor=pointer]:
+            - img [ref=e11]
+          - button [ref=e13] [cursor=pointer]:
+            - img [ref=e15]
+        - button [ref=e17] [cursor=pointer]:
+          - img [ref=e19]
+      - button [ref=e21] [cursor=pointer]:
+        - img [ref=e23]
+    - generic [ref=e25]:
+      - generic [ref=e26]: "\"星联融合\"商业卫星全链路协同中枢"
+      - generic [ref=e27]: 办公·智造·运管·服务 全流程一站式解决方案
+    - generic [ref=e28]:
+      - generic [ref=e29]:
+        - generic [ref=e30]:
+          - generic [ref=e31]: 欢迎回来
+          - generic [ref=e33]: 请输入手机号码，开启一站式数智化之旅...
+        - textbox "手机号码" [ref=e36]: 138 0013 8000
+        - generic [ref=e37]:
+          - generic [ref=e38]:
+            - textbox [disabled] [ref=e41]
+            - textbox [disabled] [ref=e44]
+            - textbox [disabled] [ref=e47]
+            - textbox [disabled] [ref=e50]
+            - textbox [disabled] [ref=e53]
+            - textbox [disabled] [ref=e56]
+          - generic [ref=e58] [cursor=pointer]: 获取验证码
+        - generic [ref=e61]: 其他登录方式
+        - button [ref=e64] [cursor=pointer]:
+          - img [ref=e66]
+      - generic [ref=e68]: Copyright @ 2025 千星视界
+  - img
+  - text: 本系统为非涉密信息系统，不得涉及国家秘密、工作秘密和敏感信息。

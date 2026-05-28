@@ -5,7 +5,7 @@
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**orbitControl** | [**OrbitControl**](OrbitControl.md) |  | [optional] [default to undefined]
+**orbitControl** | [**OrbitControlConfig**](OrbitControlConfig.md) |  | [optional] [default to undefined]
 **inOrbit** | [**InOrbit**](InOrbit.md) |  | [optional] [default to undefined]
 **factoryParameters** | [**FactoryParameters**](FactoryParameters.md) |  | [optional] [default to undefined]
 

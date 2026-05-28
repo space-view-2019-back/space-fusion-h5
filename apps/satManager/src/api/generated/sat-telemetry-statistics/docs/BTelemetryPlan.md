@@ -32,6 +32,7 @@ Name | Type | Description | Notes
 **periodNum** | **number** |  | [optional] [default to undefined]
 **satelliteName** | **string** |  | [optional] [default to undefined]
 **hasError** | **boolean** |  | [optional] [default to undefined]
+**insCount** | **number** |  | [optional] [default to undefined]
 **caretakerUser** | [**UserBasicInfoVo**](UserBasicInfoVo.md) |  | [optional] [default to undefined]
 **caretakerUserName** | **string** |  | [optional] [default to undefined]
 **receiveStation** | [**BStation**](BStation.md) |  | [optional] [default to undefined]
@@ -85,6 +86,7 @@ const instance: BTelemetryPlan = {
     periodNum,
     satelliteName,
     hasError,
+    insCount,
     caretakerUser,
     caretakerUserName,
     receiveStation,

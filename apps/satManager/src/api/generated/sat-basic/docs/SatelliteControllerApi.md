@@ -4,6 +4,7 @@ All URIs are relative to *http://10.67.206.150:32101/sat-basic*
 
 |Method | HTTP request | Description|
 |------------- | ------------- | -------------|
+|[**satelliteControllerBatchSatelliteIds**](#satellitecontrollerbatchsatelliteids) | **POST** /satellite/batchSatelliteIds | 同批次卫星ID|
 |[**satelliteControllerGetInstructionVirtualChannel**](#satellitecontrollergetinstructionvirtualchannel) | **POST** /satellite/getInstructionVirtualChannel | 获取卫星指令发送虚拟信道识别字|
 |[**satelliteControllerHistoryMap**](#satellitecontrollerhistorymap) | **POST** /satellite/historyMap | 获取历史在管卫星|
 |[**satelliteControllerList**](#satellitecontrollerlist) | **POST** /satellite/list | 卫星列表|
@@ -13,6 +14,58 @@ All URIs are relative to *http://10.67.206.150:32101/sat-basic*
 |[**satelliteControllerTotalInfo**](#satellitecontrollertotalinfo) | **GET** /satellite/totalInfo | 卫星统计|
 |[**satelliteControllerUpdateAvatar**](#satellitecontrollerupdateavatar) | **POST** /satellite/updateAvatar | 更新卫星头像|
 |[**satelliteControllerUpdateSatellite**](#satellitecontrollerupdatesatellite) | **POST** /satellite/updateSatellite | 更新卫星信息|
+
+# **satelliteControllerBatchSatelliteIds**
+> CommonResponseListLong satelliteControllerBatchSatelliteIds(querySatelliteDTO)
+
+查询同批次卫星ID
+
+### Example
+
+```typescript
+import {
+    SatelliteControllerApi,
+    Configuration,
+    QuerySatelliteDTO
+} from './api';
+
+const configuration = new Configuration();
+const apiInstance = new SatelliteControllerApi(configuration);
+
+let querySatelliteDTO: QuerySatelliteDTO; //
+
+const { status, data } = await apiInstance.satelliteControllerBatchSatelliteIds(
+    querySatelliteDTO
+);
+```
+
+### Parameters
+
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **querySatelliteDTO** | **QuerySatelliteDTO**|  | |
+
+
+### Return type
+
+**CommonResponseListLong**
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: */*
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+|**200** | OK |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **satelliteControllerGetInstructionVirtualChannel**
 > CommonResponseMapStringString satelliteControllerGetInstructionVirtualChannel(querySatelliteDTO)

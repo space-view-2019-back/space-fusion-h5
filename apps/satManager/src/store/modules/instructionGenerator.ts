@@ -2,7 +2,7 @@ import { ParamGroupRes } from '@common/api/sat-basic/types/ParamTypes'
 import { useAppStore } from '@common/store'
 import { useStorage } from '@vueuse/core'
 
-import { computed, ref, reactive, shallowRef } from 'vue'
+import { computed, reactive, ref, shallowRef } from 'vue'
 
 import { defineStore } from 'pinia'
 
@@ -102,7 +102,6 @@ export const useInstructionGeneratorStore = defineStore(
     const resetTemplateDetail = () => {
       templateDetail.value = null
     }
-
 
     const setIsCheck = (check: boolean) => {
       if (!check) {

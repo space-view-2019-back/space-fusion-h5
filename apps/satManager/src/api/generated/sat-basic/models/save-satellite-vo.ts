@@ -33,6 +33,19 @@ export interface SaveSatelliteVo {
     'chiefDesigner'?: string;
     'operationsManager'?: string;
     'satelliteExpInfo': SatelliteExpInfo;
+    'taskStage': SaveSatelliteVoTaskStageEnum;
+    'deorbitedTime'?: string;
     'stationIdList'?: Array<string>;
 }
+
+export const SaveSatelliteVoTaskStageEnum = {
+    FLIGHT_CONTROL_TEST: '1',
+    ON_ORBIT_DEPLOYMENT: '2',
+    MISSION: '3',
+    DEORBIT_PHASE: '4',
+    DEORBITED: '5'
+} as const;
+
+export type SaveSatelliteVoTaskStageEnum = typeof SaveSatelliteVoTaskStageEnum[keyof typeof SaveSatelliteVoTaskStageEnum];
+
 

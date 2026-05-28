@@ -54,6 +54,7 @@ export interface BTelemetryPlan {
     'periodNum'?: number;
     'satelliteName'?: string;
     'hasError'?: boolean;
+    'insCount'?: number;
     'caretakerUser'?: UserBasicInfoVo;
     'caretakerUserName'?: string;
     'receiveStation'?: BStation;

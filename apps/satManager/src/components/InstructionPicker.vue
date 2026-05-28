@@ -42,7 +42,7 @@
                 :width="columnWidth.code"
               >
                 <template #default="{ row }">
-                  <div v-text="row.code" style="cursor: pointer" />
+                  <div v-text="row.code" style="cursor: pointer"></div>
                 </template>
               </vxe-column>
 
@@ -63,7 +63,7 @@
                     v-text="row.name"
                     :class="{ instructionDisabled: row.isDisable }"
                     style="cursor: pointer"
-                  />
+                  ></div>
                 </template>
               </vxe-column>
 

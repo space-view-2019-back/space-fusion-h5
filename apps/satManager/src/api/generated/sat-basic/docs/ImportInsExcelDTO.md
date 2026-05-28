@@ -12,7 +12,6 @@ Name | Type | Description | Notes
 **insContent** | **string** |  | [default to undefined]
 **enable** | **string** |  | [default to undefined]
 **verifyUser** | **string** |  | [default to undefined]
-**applyUser** | **string** |  | [optional] [default to undefined]
 **verifyInfoList** | [**Array&lt;InstructionApplyInfoDTO&gt;**](InstructionApplyInfoDTO.md) |  | [optional] [default to undefined]
 **applyInfoList** | [**Array&lt;InstructionApplyInfoDTO&gt;**](InstructionApplyInfoDTO.md) |  | [optional] [default to undefined]
 
@@ -29,7 +28,6 @@ const instance: ImportInsExcelDTO = {
     insContent,
     enable,
     verifyUser,
-    applyUser,
     verifyInfoList,
     applyInfoList,
 };

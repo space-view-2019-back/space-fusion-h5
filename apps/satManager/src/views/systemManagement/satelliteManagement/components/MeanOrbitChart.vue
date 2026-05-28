@@ -128,10 +128,18 @@ const paramNames: Record<string, string> = {
   sma: '半长轴(km)',
   eccentricity: '偏心率',
   raan: '升交点赤经(°)',
+  // localTimeDn: '降交点地方时',
 }
 
 // 颜色配置
-const colors = ['#5470c6', '#91cc75', '#fac858', '#ee6666', '#73c0de']
+const colors = [
+  '#5470c6',
+  '#91cc75',
+  '#fac858',
+  '#ee6666',
+  '#73c0de',
+  '#3ba272',
+]
 
 // 重置日期范围为最近15天
 const resetDateRange = () => {

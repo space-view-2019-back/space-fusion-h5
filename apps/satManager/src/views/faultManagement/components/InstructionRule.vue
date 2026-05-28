@@ -22,7 +22,7 @@
         :data="tableData"
         align="center"
       >
-        <vxe-column type="seq" width="90" title="序号"></vxe-column>
+        <vxe-column type="seq" width="90" title="序号" />
         <vxe-column field="ruleType" title="规则类型">
           <template #default="{ row }">
             {{ row.ruleType === 1 ? '公有' : '私有' }}
@@ -33,19 +33,19 @@
             {{ getInstruction(row.type) }}
           </template>
         </vxe-column>
-        <vxe-column field="associativeIns" title="关联指令"></vxe-column>
+        <vxe-column field="associativeIns" title="关联指令" />
         <vxe-column
           field="name"
           title="规则名称"
           min-width="120"
           show-overflow
-        ></vxe-column>
+        />
         <vxe-column
           field="description"
           title="规则描述"
           min-width="120"
           show-overflow
-        ></vxe-column>
+        />
         <vxe-column field="status" title="校审状态">
           <template #default="{ row }">
             <el-tag size="small" :type="getSatusType(row.status)">
@@ -81,7 +81,7 @@
             </div>
           </template>
         </vxe-column>
-        <vxe-column field="updateTime" title="更新时间" sortable></vxe-column>
+        <vxe-column field="updateTime" title="更新时间" sortable />
         <vxe-column title="操作" width="140">
           <template #default="{ row }">
             <el-popconfirm title="是否确认删除？" @confirm="delRow(row)">

@@ -25,7 +25,6 @@ export interface ImportInsExcelDTO {
     'insContent': string;
     'enable': string;
     'verifyUser': string;
-    'applyUser'?: string;
     'verifyInfoList'?: Array<InstructionApplyInfoDTO>;
     'applyInfoList'?: Array<InstructionApplyInfoDTO>;
 }

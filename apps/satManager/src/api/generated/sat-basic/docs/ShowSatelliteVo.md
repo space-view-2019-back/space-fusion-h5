@@ -27,6 +27,8 @@ Name | Type | Description | Notes
 **robotCount** | **number** |  | [optional] [default to undefined]
 **stationIdList** | **Array&lt;string&gt;** |  | [optional] [default to undefined]
 **satelliteExpInfo** | [**SatelliteExpInfo**](SatelliteExpInfo.md) |  | [optional] [default to undefined]
+**taskStage** | **string** |  | [default to undefined]
+**deorbitedTime** | **string** |  | [optional] [default to undefined]
 
 ## Example
 
@@ -56,6 +58,8 @@ const instance: ShowSatelliteVo = {
     robotCount,
     stationIdList,
     satelliteExpInfo,
+    taskStage,
+    deorbitedTime,
 };
 ```
 

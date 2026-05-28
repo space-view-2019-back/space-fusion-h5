@@ -99,7 +99,7 @@ export const useTableWebSocket = () => {
       params: `${ISStore.currentPlan?.id || ''}`,
     }
 
-    if (!data.params ) {
+    if (!data.params) {
       return
     }
 

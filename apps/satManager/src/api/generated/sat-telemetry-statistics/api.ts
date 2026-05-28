@@ -14,6 +14,7 @@
 
 
 
+export * from './apis/algorithm-controller-api';
 export * from './apis/alnes-orbit-ctl-controller-api';
 export * from './apis/package-data-controller-api';
 export * from './apis/param-data-controller-api';

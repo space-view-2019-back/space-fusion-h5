@@ -2,33 +2,76 @@
   <div class="condition-bar flex h-full items-center rounded-[3px] p-[10px]">
     <div class="flex flex-1 items-center">
       <FormLabel label="任务模板" class="mr-[12px]">
-        <Select v-model="condition.templateId" placeholder="请选择任务模板" size="small" style="width: 300px" clearable
-          @change="handleTemplateChange">
-          <SelectOption v-for="item in instructionTemplates" :key="item.id" :label="item.name" :value="item.id" />
+        <Select
+          v-model="condition.templateId"
+          placeholder="请选择任务模板"
+          size="small"
+          style="width: 300px"
+          clearable
+          @change="handleTemplateChange"
+        >
+          <SelectOption
+            v-for="item in instructionTemplates"
+            :key="item.id"
+            :label="item.name"
+            :value="item.id"
+          />
         </Select>
       </FormLabel>
 
       <FormLabel label="任务时间" class="mr-[12px]">
         <div class="instruction-generator-condition-bar flex items-center">
-          <Select v-model="condition.timeType" size="small" style="width: 110px" class="time-type-select">
+          <Select
+            v-model="condition.timeType"
+            size="small"
+            style="width: 110px"
+            class="time-type-select"
+          >
             <SelectOption label="任务时长" :value="1" />
             <SelectOption label="结束时间" :value="2" />
           </Select>
 
-          <DatePicker v-model="condition.startTime" type="datetime" placeholder="开始时间"
-            value-format="YYYY-MM-DD HH:mm:ss" format="YYYY-MM-DD HH:mm:ss" size="small" :editable="true"
-            style="width: 220px" class="time-start-date-picker" />
+          <DatePicker
+            v-model="condition.startTime"
+            type="datetime"
+            placeholder="开始时间"
+            value-format="YYYY-MM-DD HH:mm:ss"
+            format="YYYY-MM-DD HH:mm:ss"
+            size="small"
+            :editable="true"
+            style="width: 220px"
+            class="time-start-date-picker"
+          />
 
-          <DatePicker v-if="condition.timeType === 2" v-model="condition.endTime" type="datetime" placeholder="结束时间"
-            value-format="YYYY-MM-DD HH:mm:ss" format="YYYY-MM-DD HH:mm:ss" :editable="true" size="small"
-            style="width: 220px" class="time-end-date-picker" />
+          <DatePicker
+            v-if="condition.timeType === 2"
+            v-model="condition.endTime"
+            type="datetime"
+            placeholder="结束时间"
+            value-format="YYYY-MM-DD HH:mm:ss"
+            format="YYYY-MM-DD HH:mm:ss"
+            :editable="true"
+            size="small"
+            style="width: 220px"
+            class="time-end-date-picker"
+          />
 
-          <Input v-if="condition.timeType === 1" v-model="condition.timeDuration" placeholder="任务时长(秒)" size="small"
-            style="width: 200px" />
+          <Input
+            v-if="condition.timeType === 1"
+            v-model="condition.timeDuration"
+            placeholder="任务时长(秒)"
+            size="small"
+            style="width: 200px"
+          />
         </div>
       </FormLabel>
 
-      <Button type="primary" size="small" @click="handleGenerateClick" v-auth="['生成指令', route, app.satellite?.id]">
+      <Button
+        type="primary"
+        size="small"
+        @click="handleGenerateClick"
+        v-auth="['生成指令', route, app.satellite?.id]"
+      >
         生成指令
       </Button>
     </div>
@@ -36,6 +79,7 @@
 </template>
 
 <script setup lang="ts">
+import { useAppStore } from '@common/store/index'
 import { useInstructionGeneratorStore } from '@satManager/store/modules/instructionGenerator'
 
 import {
@@ -52,7 +96,6 @@ import { useRoute } from 'vue-router'
 
 import { ElMessage } from 'element-plus'
 
-import { useAppStore } from '@common/store/index'
 import {
   Button,
   DatePicker,
@@ -120,7 +163,6 @@ onMounted(() => {
 watch(
   () => satellite.value,
   () => {
-
     instructionGeneratorStore.resetCondition()
 
     condition.value.templateId = ''

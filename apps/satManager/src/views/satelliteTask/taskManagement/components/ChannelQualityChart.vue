@@ -4,6 +4,7 @@
 
 <script setup lang="ts">
 import * as echarts from 'echarts'
+
 import { onMounted, ref, watch } from 'vue'
 
 const props = defineProps<{

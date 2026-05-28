@@ -68,6 +68,8 @@ import type { QueryTelemetryListDto } from '../models';
 // @ts-ignore
 import type { SaveInsDTO } from '../models';
 // @ts-ignore
+import type { SyncSatelliteInsBo } from '../models';
+// @ts-ignore
 import type { UpdateInsUseStatusDTO } from '../models';
 /**
  * InstructionControllerApi - axios parameter creator
@@ -720,6 +722,41 @@ export const InstructionControllerApiAxiosParamCreator = function (configuration
         },
         /**
          * 
+         * @param {SyncSatelliteInsBo} syncSatelliteInsBo 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        instructionControllerSyncInstruction: async (syncSatelliteInsBo: SyncSatelliteInsBo, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'syncSatelliteInsBo' is not null or undefined
+            assertParamExists('instructionControllerSyncInstruction', 'syncSatelliteInsBo', syncSatelliteInsBo)
+            const localVarPath = `/instruction/syncInstruction`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(syncSatelliteInsBo, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
          * @param {QueryTelemetryListDto} queryTelemetryListDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -1012,6 +1049,18 @@ export const InstructionControllerApiFp = function(configuration?: Configuration
         },
         /**
          * 
+         * @param {SyncSatelliteInsBo} syncSatelliteInsBo 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async instructionControllerSyncInstruction(syncSatelliteInsBo: SyncSatelliteInsBo, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseObject>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.instructionControllerSyncInstruction(syncSatelliteInsBo, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['InstructionControllerApi.instructionControllerSyncInstruction']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
          * @param {QueryTelemetryListDto} queryTelemetryListDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -1209,6 +1258,15 @@ export const InstructionControllerApiFactory = function (configuration?: Configu
         },
         /**
          * 
+         * @param {SyncSatelliteInsBo} syncSatelliteInsBo 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        instructionControllerSyncInstruction(syncSatelliteInsBo: SyncSatelliteInsBo, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject> {
+            return localVarFp.instructionControllerSyncInstruction(syncSatelliteInsBo, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
          * @param {QueryTelemetryListDto} queryTelemetryListDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -1377,6 +1435,14 @@ export interface InstructionControllerApiInterface {
      * @throws {RequiredError}
      */
     instructionControllerSendList(queryInstructionRecordDTO: QueryInstructionRecordDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponsePageInstructionRecordVo>;
+
+    /**
+     * 
+     * @param {SyncSatelliteInsBo} syncSatelliteInsBo 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    instructionControllerSyncInstruction(syncSatelliteInsBo: SyncSatelliteInsBo, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
 
     /**
      * 
@@ -1580,6 +1646,16 @@ export class InstructionControllerApi extends BaseAPI implements InstructionCont
      */
     public instructionControllerSendList(queryInstructionRecordDTO: QueryInstructionRecordDTO, options?: RawAxiosRequestConfig) {
         return InstructionControllerApiFp(this.configuration).instructionControllerSendList(queryInstructionRecordDTO, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @param {SyncSatelliteInsBo} syncSatelliteInsBo 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public instructionControllerSyncInstruction(syncSatelliteInsBo: SyncSatelliteInsBo, options?: RawAxiosRequestConfig) {
+        return InstructionControllerApiFp(this.configuration).instructionControllerSyncInstruction(syncSatelliteInsBo, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**

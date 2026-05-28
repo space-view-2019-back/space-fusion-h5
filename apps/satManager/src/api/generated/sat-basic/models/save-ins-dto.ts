@@ -24,7 +24,7 @@ export interface SaveInsDTO {
     'category'?: string;
     'groupId': string;
     'fileCode'?: string;
-    'verifyId'?: string;
+    'verifyId': string;
 }
 
 export const SaveInsDTOTypeEnum = {

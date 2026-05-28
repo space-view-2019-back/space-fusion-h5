@@ -63,7 +63,6 @@ const props = defineProps<{
 
 const emit = defineEmits(['detail', 'edit', 'delete'])
 
-
 const formatAdapter = (formatter: any) => {
   return ({ row, column, cellValue }: any) => {
     return formatter(row, column, cellValue)

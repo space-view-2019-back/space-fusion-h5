@@ -6,6 +6,7 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **satelliteIds** | **Array&lt;string&gt;** |  | [default to undefined]
+**pkg** | **boolean** |  | [optional] [default to undefined]
 **stationId** | **string** |  | [optional] [default to undefined]
 **startTime** | **string** |  | [default to undefined]
 **endTime** | **string** |  | [default to undefined]
@@ -20,6 +21,7 @@ import { QueryTelemetryPlanVO } from './api';
 
 const instance: QueryTelemetryPlanVO = {
     satelliteIds,
+    pkg,
     stationId,
     startTime,
     endTime,

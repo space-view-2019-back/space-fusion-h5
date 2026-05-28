@@ -18,5 +18,14 @@ export interface QueryAuthParamDTO {
     'satelliteId': string;
     'onlyPackage'?: boolean;
     'showDesc'?: boolean;
+    'querySource'?: QueryAuthParamDTOQuerySourceEnum;
 }
+
+export const QueryAuthParamDTOQuerySourceEnum = {
+    DEFAULT: '0',
+    HISTORY_TELEMETRY: '1'
+} as const;
+
+export type QueryAuthParamDTOQuerySourceEnum = typeof QueryAuthParamDTOQuerySourceEnum[keyof typeof QueryAuthParamDTOQuerySourceEnum];
+
 

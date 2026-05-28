@@ -345,7 +345,6 @@ const handleSubmit = async (callback: () => void) => {
 
       res = await telemetryPlanApi.telemetryPlanControllerSaveBatch(submitData)
     } else {
-
       res = await telemetryPlanApi.telemetryPlanControllerUpdate({
         ...formData,
         sendStationId: Array.isArray(formData.sendStationId)

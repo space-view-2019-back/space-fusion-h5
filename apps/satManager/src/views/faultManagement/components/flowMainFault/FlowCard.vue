@@ -24,7 +24,7 @@
 
         <!-- 没有数据时，显示按钮 -->
         <div v-else class="larkflow-steps-empty-card-area">
-          <el-button type="primary" icon="el-icon-plus" circle></el-button>
+          <el-button type="primary" icon="el-icon-plus" circle />
         </div>
       </div>
     </div>

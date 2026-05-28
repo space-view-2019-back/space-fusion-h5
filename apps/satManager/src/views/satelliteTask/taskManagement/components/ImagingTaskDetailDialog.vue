@@ -243,7 +243,6 @@ import { computed, ref } from 'vue'
 
 import { Dialog, Empty } from '@monorepo/ui'
 
-
 import { imagingTaskApi, telemetryPlanApi } from '@/utils/generatedRequest'
 
 const app = useAppStore()

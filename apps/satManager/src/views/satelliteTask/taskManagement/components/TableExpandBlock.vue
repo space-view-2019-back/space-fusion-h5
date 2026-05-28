@@ -8,7 +8,9 @@
         <div class="plan-details">
           <div class="detail-row">
             <span class="detail-label">预计开始时间:</span>
-            <span class="detail-value">{{ plan.scheduledStartTime || '-' }}</span>
+            <span class="detail-value">
+              {{ plan.scheduledStartTime || '-' }}
+            </span>
           </div>
           <div class="detail-row">
             <span class="detail-label">预计结束时间:</span>
@@ -16,11 +18,15 @@
           </div>
           <div class="detail-row">
             <span class="detail-label">遥测接收地面站:</span>
-            <span class="detail-value">{{ plan.receiveStation?.name || '-' }}</span>
+            <span class="detail-value">
+              {{ plan.receiveStation?.name || '-' }}
+            </span>
           </div>
           <div class="detail-row">
             <span class="detail-label">指令发送地面站:</span>
-            <span class="detail-value">{{ plan.sendStation?.name || '-' }}</span>
+            <span class="detail-value">
+              {{ plan.sendStation?.name || '-' }}
+            </span>
           </div>
           <div class="detail-row progress-row">
             <span class="detail-label">圈次进度:</span>
@@ -42,7 +48,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue'
+import { onMounted, onUnmounted, ref } from 'vue'
 
 const props = defineProps<{
   plans: any[]
@@ -54,16 +60,16 @@ let timer: number | null = null
 const percentageColors = [
   {
     color: '#5cb87a',
-    percentage: 60
+    percentage: 60,
   },
   {
     color: '#e6a23c',
-    percentage: 80
+    percentage: 80,
   },
   {
     color: '#f56c6c',
-    percentage: 100
-  }
+    percentage: 100,
+  },
 ]
 
 // 定期获取当前时间
@@ -87,27 +93,39 @@ const getProgressPercentage = (plan: any): number => {
   }
 
   const { scheduledStartTime, scheduledEndTime } = plan
-  
+
   // 获取当前时间与预计开始时间的时间间隔
-  const currentAndStartDuration = getDuration(scheduledStartTime, currentTime.value)
+  const currentAndStartDuration = getDuration(
+    scheduledStartTime,
+    currentTime.value
+  )
   if (currentAndStartDuration < 0) {
     // 尚未过境
     return 0
   }
-  
+
   if (getDuration(scheduledEndTime, currentTime.value) > 0) {
     // 已出境
     return 100
   }
 
   // 过境中
-  return Number((currentAndStartDuration / getDuration(scheduledStartTime, scheduledEndTime) * 100).toFixed(2))
+  return Number(
+    (
+      (currentAndStartDuration /
+        getDuration(scheduledStartTime, scheduledEndTime)) *
+      100
+    ).toFixed(2)
+  )
 }
 
 // 计算两个时间点之间的时间间隔（毫秒）
 const getDuration = (startTime: string, endTime: string | Date): number => {
   const start = new Date(startTime).getTime()
-  const end = typeof endTime === 'string' ? new Date(endTime).getTime() : endTime.getTime()
+  const end =
+    typeof endTime === 'string'
+      ? new Date(endTime).getTime()
+      : endTime.getTime()
   return end - start
 }
 
@@ -125,53 +143,53 @@ onUnmounted(() => {
 .table-expand-block {
   padding: 16px;
   background-color: #f9f9f9;
-  
+
   .expand-content {
     .plan-item {
       margin-bottom: 16px;
-      
+
       &:last-child {
         margin-bottom: 0;
       }
-      
+
       .plan-header {
         margin-bottom: 12px;
-        
+
         .plan-title {
           font-weight: bold;
           font-size: 14px;
           color: #333;
         }
       }
-      
+
       .plan-details {
         display: grid;
         grid-template-columns: repeat(2, 1fr);
         gap: 12px;
-        
+
         .detail-row {
           display: flex;
           align-items: center;
-          
+
           .detail-label {
             font-weight: 500;
             color: #666;
             margin-right: 8px;
             white-space: nowrap;
           }
-          
+
           .detail-value {
             color: #333;
             word-break: break-all;
           }
-          
+
           &.progress-row {
             grid-column: span 2;
             align-items: flex-start;
-            
+
             .progress-container {
               flex: 1;
-              
+
               .plan-progress {
                 margin-left: 10px;
                 height: 30px;

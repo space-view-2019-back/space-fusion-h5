@@ -11,7 +11,9 @@ Name | Type | Description | Notes
 **dragCoefficient** | **number** |  | [optional] [default to undefined]
 **solarPressureArea** | **number** |  | [optional] [default to undefined]
 **solarPressureCoefficient** | **number** |  | [optional] [default to undefined]
+**minFuelMass** | **number** |  | [optional] [default to undefined]
 **taskDescription** | **string** |  | [optional] [default to undefined]
+**satelliteTotalWeight** | **number** |  | [optional] [default to undefined]
 
 ## Example
 
@@ -25,7 +27,9 @@ const instance: FactoryParameters = {
     dragCoefficient,
     solarPressureArea,
     solarPressureCoefficient,
+    minFuelMass,
     taskDescription,
+    satelliteTotalWeight,
 };
 ```
 

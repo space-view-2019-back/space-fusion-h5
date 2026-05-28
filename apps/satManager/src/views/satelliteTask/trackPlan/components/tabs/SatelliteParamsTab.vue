@@ -31,7 +31,13 @@
       <div class="info-content" v-if="basicSatellite">
         <div class="info-item">
           <span class="label">卫星名称：</span>
-          <span class="value">{{ orbitStore.satelliteIdToNameMap[basicSatellite.satelliteId] || basicSatellite.satelliteName || '-' }}</span>
+          <span class="value">
+            {{
+              orbitStore.satelliteIdToNameMap[basicSatellite.satelliteId] ||
+              basicSatellite.satelliteName ||
+              '-'
+            }}
+          </span>
         </div>
         <div class="info-item">
           <span class="label">NORAD编号：</span>
@@ -93,7 +99,10 @@
             min-width="120"
           >
             <template #default="{ row }">
-              {{ orbitStore.satelliteIdToNameMap[row.satelliteId] || row.satelliteName }}
+              {{
+                orbitStore.satelliteIdToNameMap[row.satelliteId] ||
+                row.satelliteName
+              }}
             </template>
           </vxe-column>
           <vxe-column field="catalogNumber" title="NORAD编号" min-width="120" />
@@ -499,6 +508,7 @@ import {
   OrbitalElements,
   SatelliteFormationParamViewVO,
 } from '@/api/generated/sat-space-dynamics'
+import { orbitControlStore } from '@/store/modules/orbitControl'
 import eventbus from '@/utils/eventbus'
 import {
   AlnesOrbitCalcApi,
@@ -506,8 +516,6 @@ import {
 } from '@/utils/generatedRequest'
 
 import EclipseDataDialog from './EclipseDataDialog.vue'
-
-import { orbitControlStore } from '@/store/modules/orbitControl'
 
 const orbitStore = orbitControlStore()
 

@@ -1,4 +1,5 @@
 import Bus from '@satManager/utils/eventbus'
+
 import { computed, nextTick, ref, watch } from 'vue'
 
 import { aitMultipleRealTimeTelemetryStore } from '@/store/modules/aitRealTimeTelemetry'
@@ -130,7 +131,9 @@ export const useSatelliteSelection = (props: {
       addSubscribedPackages(newSatelliteId)
     } else {
       // 删除
-      const deletedSatelliteId = _oldVal.filter((item) => !_newVal.includes(item))
+      const deletedSatelliteId = _oldVal.filter(
+        (item) => !_newVal.includes(item)
+      )
       deleteSubscribedPackages(deletedSatelliteId)
     }
 

@@ -212,7 +212,7 @@
                           <span
                             class="judge-item__text"
                             v-html="judgeItem.description"
-                          />
+                          ></span>
                         </div>
                       </div>
                     </template>
@@ -275,7 +275,7 @@
                           <span
                             class="judge-item__text"
                             v-html="judgeItem.description"
-                          />
+                          ></span>
                         </div>
                       </div>
                     </template>
@@ -337,7 +337,7 @@
                           <span
                             class="judge-item__text"
                             v-html="judgeItem.description"
-                          />
+                          ></span>
                         </div>
                       </div>
                     </template>

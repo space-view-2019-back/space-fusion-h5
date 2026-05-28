@@ -21,6 +21,8 @@ export interface FactoryParameters {
     'dragCoefficient'?: number;
     'solarPressureArea'?: number;
     'solarPressureCoefficient'?: number;
+    'minFuelMass'?: number;
     'taskDescription'?: string;
+    'satelliteTotalWeight'?: number;
 }
 

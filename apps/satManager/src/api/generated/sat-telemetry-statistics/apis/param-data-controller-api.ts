@@ -24,8 +24,6 @@ import { BASE_PATH, COLLECTION_FORMATS, type RequestArgs, BaseAPI, RequiredError
 // @ts-ignore
 import type { BTelemetryPlan } from '../models';
 // @ts-ignore
-import type { BatchParamAnalyzeDTO } from '../models';
-// @ts-ignore
 import type { CommonResponseListAnomalyAnalyzeParamVo } from '../models';
 // @ts-ignore
 import type { CommonResponseListMapStringObject } from '../models';
@@ -34,7 +32,7 @@ import type { CommonResponseListPackageParamVo } from '../models';
 // @ts-ignore
 import type { CommonResponseListParamJoinParamVo } from '../models';
 // @ts-ignore
-import type { CommonResponseMapLongMapStringListParamReportVO } from '../models';
+import type { CommonResponseListSatelliteGnssData } from '../models';
 // @ts-ignore
 import type { CommonResponseMapStringListBParamData } from '../models';
 // @ts-ignore
@@ -43,6 +41,10 @@ import type { CommonResponseMapStringParamChartInfoVO } from '../models';
 import type { CommonResponseObject } from '../models';
 // @ts-ignore
 import type { CommonResponsePageInstructionJoinParamVo } from '../models';
+// @ts-ignore
+import type { CommonResponseString } from '../models';
+// @ts-ignore
+import type { GenerateParamReportDTO } from '../models';
 // @ts-ignore
 import type { InstructionJoinParamDTO } from '../models';
 // @ts-ignore
@@ -54,48 +56,14 @@ import type { QueryPackageParamDTO } from '../models';
 // @ts-ignore
 import type { QueryParamDataDTO } from '../models';
 // @ts-ignore
+import type { QuerySatelliteGnssData } from '../models';
+// @ts-ignore
 import type { QuerySbtParamDataDTO } from '../models';
 /**
  * ParamDataControllerApi - axios parameter creator
  */
 export const ParamDataControllerApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
-        /**
-         * 对历史遥测参数数据进行统计分析
-         * @summary 历史数据统计
-         * @param {BatchParamAnalyzeDTO} batchParamAnalyzeDTO 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        paramDataControllerAnalyze: async (batchParamAnalyzeDTO: BatchParamAnalyzeDTO, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
-            // verify required parameter 'batchParamAnalyzeDTO' is not null or undefined
-            assertParamExists('paramDataControllerAnalyze', 'batchParamAnalyzeDTO', batchParamAnalyzeDTO)
-            const localVarPath = `/paramData/analyze`;
-            // use dummy base URL string because the URL constructor only accepts absolute URLs.
-            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
-            let baseOptions;
-            if (configuration) {
-                baseOptions = configuration.baseOptions;
-            }
-
-            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
-            const localVarHeaderParameter = {} as any;
-            const localVarQueryParameter = {} as any;
-
-
-    
-            localVarHeaderParameter['Content-Type'] = 'application/json';
-
-            setSearchParams(localVarUrlObj, localVarQueryParameter);
-            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
-            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-            localVarRequestOptions.data = serializeDataIfNeeded(batchParamAnalyzeDTO, localVarRequestOptions, configuration)
-
-            return {
-                url: toPathString(localVarUrlObj),
-                options: localVarRequestOptions,
-            };
-        },
         /**
          * 导出历史遥测参数数据到Excel文件
          * @summary 历史遥测导出Excel
@@ -126,6 +94,42 @@ export const ParamDataControllerApiAxiosParamCreator = function (configuration?:
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
             localVarRequestOptions.data = serializeDataIfNeeded(paramDataQueryConditionDTO, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 根据报告ID开始生成报告
+         * @summary 参数报告生成
+         * @param {GenerateParamReportDTO} generateParamReportDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        paramDataControllerGenerateParamData: async (generateParamReportDTO: GenerateParamReportDTO, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'generateParamReportDTO' is not null or undefined
+            assertParamExists('paramDataControllerGenerateParamData', 'generateParamReportDTO', generateParamReportDTO)
+            const localVarPath = `/paramData/generateParamData`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(generateParamReportDTO, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -385,6 +389,42 @@ export const ParamDataControllerApiAxiosParamCreator = function (configuration?:
             };
         },
         /**
+         * 
+         * @summary 查询GNSS数据
+         * @param {QuerySatelliteGnssData} querySatelliteGnssData 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        paramDataControllerQueryGnssData: async (querySatelliteGnssData: QuerySatelliteGnssData, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'querySatelliteGnssData' is not null or undefined
+            assertParamExists('paramDataControllerQueryGnssData', 'querySatelliteGnssData', querySatelliteGnssData)
+            const localVarPath = `/paramData/queryGnssData`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(querySatelliteGnssData, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
          * 查询参数数据
          * @summary 查询参数数据
          * @param {QueryParamDataDTO} queryParamDataDTO 
@@ -502,19 +542,6 @@ export const ParamDataControllerApiFp = function(configuration?: Configuration) 
     const localVarAxiosParamCreator = ParamDataControllerApiAxiosParamCreator(configuration)
     return {
         /**
-         * 对历史遥测参数数据进行统计分析
-         * @summary 历史数据统计
-         * @param {BatchParamAnalyzeDTO} batchParamAnalyzeDTO 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        async paramDataControllerAnalyze(batchParamAnalyzeDTO: BatchParamAnalyzeDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseMapLongMapStringListParamReportVO>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.paramDataControllerAnalyze(batchParamAnalyzeDTO, options);
-            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
-            const localVarOperationServerBasePath = operationServerMap['ParamDataControllerApi.paramDataControllerAnalyze']?.[localVarOperationServerIndex]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
-        },
-        /**
          * 导出历史遥测参数数据到Excel文件
          * @summary 历史遥测导出Excel
          * @param {ParamDataQueryConditionDTO} paramDataQueryConditionDTO 
@@ -525,6 +552,19 @@ export const ParamDataControllerApiFp = function(configuration?: Configuration) 
             const localVarAxiosArgs = await localVarAxiosParamCreator.paramDataControllerExportToExcel(paramDataQueryConditionDTO, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
             const localVarOperationServerBasePath = operationServerMap['ParamDataControllerApi.paramDataControllerExportToExcel']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 根据报告ID开始生成报告
+         * @summary 参数报告生成
+         * @param {GenerateParamReportDTO} generateParamReportDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async paramDataControllerGenerateParamData(generateParamReportDTO: GenerateParamReportDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseString>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.paramDataControllerGenerateParamData(generateParamReportDTO, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ParamDataControllerApi.paramDataControllerGenerateParamData']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
@@ -619,6 +659,19 @@ export const ParamDataControllerApiFp = function(configuration?: Configuration) 
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
+         * 
+         * @summary 查询GNSS数据
+         * @param {QuerySatelliteGnssData} querySatelliteGnssData 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async paramDataControllerQueryGnssData(querySatelliteGnssData: QuerySatelliteGnssData, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseListSatelliteGnssData>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.paramDataControllerQueryGnssData(querySatelliteGnssData, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ParamDataControllerApi.paramDataControllerQueryGnssData']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
          * 查询参数数据
          * @summary 查询参数数据
          * @param {QueryParamDataDTO} queryParamDataDTO 
@@ -667,16 +720,6 @@ export const ParamDataControllerApiFactory = function (configuration?: Configura
     const localVarFp = ParamDataControllerApiFp(configuration)
     return {
         /**
-         * 对历史遥测参数数据进行统计分析
-         * @summary 历史数据统计
-         * @param {BatchParamAnalyzeDTO} batchParamAnalyzeDTO 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        paramDataControllerAnalyze(batchParamAnalyzeDTO: BatchParamAnalyzeDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseMapLongMapStringListParamReportVO> {
-            return localVarFp.paramDataControllerAnalyze(batchParamAnalyzeDTO, options).then((request) => request(axios, basePath));
-        },
-        /**
          * 导出历史遥测参数数据到Excel文件
          * @summary 历史遥测导出Excel
          * @param {ParamDataQueryConditionDTO} paramDataQueryConditionDTO 
@@ -685,6 +728,16 @@ export const ParamDataControllerApiFactory = function (configuration?: Configura
          */
         paramDataControllerExportToExcel(paramDataQueryConditionDTO: ParamDataQueryConditionDTO, options?: RawAxiosRequestConfig): AxiosPromise<void> {
             return localVarFp.paramDataControllerExportToExcel(paramDataQueryConditionDTO, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 根据报告ID开始生成报告
+         * @summary 参数报告生成
+         * @param {GenerateParamReportDTO} generateParamReportDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        paramDataControllerGenerateParamData(generateParamReportDTO: GenerateParamReportDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseString> {
+            return localVarFp.paramDataControllerGenerateParamData(generateParamReportDTO, options).then((request) => request(axios, basePath));
         },
         /**
          * 根据遥测计划生成图像
@@ -757,6 +810,16 @@ export const ParamDataControllerApiFactory = function (configuration?: Configura
             return localVarFp.paramDataControllerQueryForTable(paramDataQueryConditionDTO, options).then((request) => request(axios, basePath));
         },
         /**
+         * 
+         * @summary 查询GNSS数据
+         * @param {QuerySatelliteGnssData} querySatelliteGnssData 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        paramDataControllerQueryGnssData(querySatelliteGnssData: QuerySatelliteGnssData, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListSatelliteGnssData> {
+            return localVarFp.paramDataControllerQueryGnssData(querySatelliteGnssData, options).then((request) => request(axios, basePath));
+        },
+        /**
          * 查询参数数据
          * @summary 查询参数数据
          * @param {QueryParamDataDTO} queryParamDataDTO 
@@ -794,15 +857,6 @@ export const ParamDataControllerApiFactory = function (configuration?: Configura
  */
 export interface ParamDataControllerApiInterface {
     /**
-     * 对历史遥测参数数据进行统计分析
-     * @summary 历史数据统计
-     * @param {BatchParamAnalyzeDTO} batchParamAnalyzeDTO 
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
-    paramDataControllerAnalyze(batchParamAnalyzeDTO: BatchParamAnalyzeDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseMapLongMapStringListParamReportVO>;
-
-    /**
      * 导出历史遥测参数数据到Excel文件
      * @summary 历史遥测导出Excel
      * @param {ParamDataQueryConditionDTO} paramDataQueryConditionDTO 
@@ -810,6 +864,15 @@ export interface ParamDataControllerApiInterface {
      * @throws {RequiredError}
      */
     paramDataControllerExportToExcel(paramDataQueryConditionDTO: ParamDataQueryConditionDTO, options?: RawAxiosRequestConfig): AxiosPromise<void>;
+
+    /**
+     * 根据报告ID开始生成报告
+     * @summary 参数报告生成
+     * @param {GenerateParamReportDTO} generateParamReportDTO 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    paramDataControllerGenerateParamData(generateParamReportDTO: GenerateParamReportDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseString>;
 
     /**
      * 根据遥测计划生成图像
@@ -875,6 +938,15 @@ export interface ParamDataControllerApiInterface {
     paramDataControllerQueryForTable(paramDataQueryConditionDTO: ParamDataQueryConditionDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListMapStringObject>;
 
     /**
+     * 
+     * @summary 查询GNSS数据
+     * @param {QuerySatelliteGnssData} querySatelliteGnssData 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    paramDataControllerQueryGnssData(querySatelliteGnssData: QuerySatelliteGnssData, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListSatelliteGnssData>;
+
+    /**
      * 查询参数数据
      * @summary 查询参数数据
      * @param {QueryParamDataDTO} queryParamDataDTO 
@@ -908,17 +980,6 @@ export interface ParamDataControllerApiInterface {
  */
 export class ParamDataControllerApi extends BaseAPI implements ParamDataControllerApiInterface {
     /**
-     * 对历史遥测参数数据进行统计分析
-     * @summary 历史数据统计
-     * @param {BatchParamAnalyzeDTO} batchParamAnalyzeDTO 
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     */
-    public paramDataControllerAnalyze(batchParamAnalyzeDTO: BatchParamAnalyzeDTO, options?: RawAxiosRequestConfig) {
-        return ParamDataControllerApiFp(this.configuration).paramDataControllerAnalyze(batchParamAnalyzeDTO, options).then((request) => request(this.axios, this.basePath));
-    }
-
-    /**
      * 导出历史遥测参数数据到Excel文件
      * @summary 历史遥测导出Excel
      * @param {ParamDataQueryConditionDTO} paramDataQueryConditionDTO 
@@ -927,6 +988,17 @@ export class ParamDataControllerApi extends BaseAPI implements ParamDataControll
      */
     public paramDataControllerExportToExcel(paramDataQueryConditionDTO: ParamDataQueryConditionDTO, options?: RawAxiosRequestConfig) {
         return ParamDataControllerApiFp(this.configuration).paramDataControllerExportToExcel(paramDataQueryConditionDTO, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 根据报告ID开始生成报告
+     * @summary 参数报告生成
+     * @param {GenerateParamReportDTO} generateParamReportDTO 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public paramDataControllerGenerateParamData(generateParamReportDTO: GenerateParamReportDTO, options?: RawAxiosRequestConfig) {
+        return ParamDataControllerApiFp(this.configuration).paramDataControllerGenerateParamData(generateParamReportDTO, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -1004,6 +1076,17 @@ export class ParamDataControllerApi extends BaseAPI implements ParamDataControll
      */
     public paramDataControllerQueryForTable(paramDataQueryConditionDTO: ParamDataQueryConditionDTO, options?: RawAxiosRequestConfig) {
         return ParamDataControllerApiFp(this.configuration).paramDataControllerQueryForTable(paramDataQueryConditionDTO, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary 查询GNSS数据
+     * @param {QuerySatelliteGnssData} querySatelliteGnssData 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public paramDataControllerQueryGnssData(querySatelliteGnssData: QuerySatelliteGnssData, options?: RawAxiosRequestConfig) {
+        return ParamDataControllerApiFp(this.configuration).paramDataControllerQueryGnssData(querySatelliteGnssData, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
