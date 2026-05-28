@@ -17,5 +17,6 @@
 export interface QuerySatelliteListDTO {
     'constellationId'?: string;
     'cnName'?: string;
+    'manage'?: boolean;
 }
 
