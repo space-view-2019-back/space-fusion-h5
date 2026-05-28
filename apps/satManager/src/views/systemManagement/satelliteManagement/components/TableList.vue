@@ -132,11 +132,13 @@ const route = useRoute()
 
 const constellationId = ref('')
 const cnName = ref('')
+const manage = ref(true)
 
 eventbus.$on('searchSatellite', (data?: any) => {
   if (data) {
     constellationId.value = data.constellationId
     cnName.value = data.cnName
+    manage.value = data.manage ?? true
   }
   updateTable()
 })
@@ -159,6 +161,7 @@ const updateTable = async () => {
     const response = await satelliteApi.satelliteControllerList({
       constellationId: constellationId.value,
       cnName: cnName.value,
+      manage: manage.value,
     })
     if (response.data.status && response.data.info) {
       // 优化1: 将当前时间提取到循环外，避免重复创建Date对象

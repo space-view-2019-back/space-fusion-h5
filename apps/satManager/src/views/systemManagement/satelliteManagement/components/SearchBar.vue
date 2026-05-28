@@ -24,6 +24,18 @@
           style="width: 200px"
         />
       </FormLabel>
+      <FormLabel
+        label="在轨管理"
+        pickerLabelClass="mr-[32px] !w-[260px] inline-block"
+      >
+        <SelectV2
+          v-model="searchForm.manage"
+          placeholder="请选择"
+          clearable
+          style="width: 200px"
+          :options="manageOptions"
+        />
+      </FormLabel>
       <Button @click="handleReset">重置</Button>
     </div>
     <Button @click="handleSatelliteConfigurationList" type="primary">
@@ -51,9 +63,15 @@ import { orbitApi } from '@/utils/generatedRequest'
 const emit = defineEmits(['search'])
 const app = useAppStore()
 
+const manageOptions = [
+  { label: '是', value: true },
+  { label: '否', value: false },
+]
+
 const searchForm = ref<any>({
   constellationId: '',
   cnName: '',
+  manage: true,
 })
 
 const handleSearch = () => {
@@ -73,6 +91,7 @@ watch(
 const handleReset = () => {
   searchForm.value.constellationId = ''
   searchForm.value.cnName = ''
+  searchForm.value.manage = true
   eventbus.$emit('searchSatellite', { ...searchForm.value })
 }
 
