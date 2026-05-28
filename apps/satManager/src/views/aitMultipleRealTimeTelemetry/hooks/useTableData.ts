@@ -3,15 +3,21 @@ import {
   ParamGroupRes,
 } from '@common/api/sat-basic/types/ParamTypes'
 import Bus from '@satManager/utils/eventbus'
-import { getUUID } from '@monorepo/utils'
+
 import { computed, onUnmounted, ref, watch } from 'vue'
+
+import { getUUID } from '@monorepo/utils'
 
 import { aitMultipleRealTimeTelemetryStore } from '@/store/modules/aitRealTimeTelemetry'
 
 /**
  * 表格数据管理 Hook
  */
-export const useTableData = (props: { win: any; packId: any; tableData: any }) => {
+export const useTableData = (props: {
+  win: any
+  packId: any
+  tableData: any
+}) => {
   const AITStore = aitMultipleRealTimeTelemetryStore()
 
   // 数据映射

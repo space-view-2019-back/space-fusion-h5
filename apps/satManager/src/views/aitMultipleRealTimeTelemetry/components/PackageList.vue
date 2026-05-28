@@ -120,7 +120,9 @@ const getParamGroup = async () => {
     return
   }
 
-  const res = await ParamAPI.getAitParamGroup(AITStore.satelliteIds.map((i) => i[i.length - 1]))
+  const res = await ParamAPI.getAitParamGroup(
+    AITStore.satelliteIds.map((i) => i[i.length - 1])
+  )
   if (res.status) {
     paramList.value = res.info
 
