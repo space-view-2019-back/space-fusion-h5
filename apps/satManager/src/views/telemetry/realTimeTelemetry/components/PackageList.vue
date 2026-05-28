@@ -207,7 +207,12 @@ const removeUserParamm = async (item: any) => {
 
     // 检查 sessionStorage 中的 collect-group 是否匹配，匹配则删除
     const collectGroup = sessionStorage.getItem('collect-group')
-    if (collectGroup && (collectGroup === item.v || collectGroup === item.label || collectGroup === item.l)) {
+    if (
+      collectGroup &&
+      (collectGroup === item.v ||
+        collectGroup === item.label ||
+        collectGroup === item.l)
+    ) {
       sessionStorage.removeItem('collect-group')
     }
 
@@ -220,8 +225,6 @@ const removeUserParamm = async (item: any) => {
     }
   }
 }
-
-
 </script>
 
 <style lang="scss" scoped>

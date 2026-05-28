@@ -36,4 +36,3 @@ export const useInstructionSendStore = defineStore('instructionSend', () => {
     setJudgeParamData,
   }
 })
-

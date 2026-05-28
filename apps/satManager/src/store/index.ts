@@ -20,4 +20,5 @@ export * from './modules/instructionManagement'
 export * from './modules/taskManage'
 export * from './modules/imagingPlanning'
 export * from './modules/orbitControl'
+export * from './modules/healthyReport'
 export { store }

@@ -160,7 +160,7 @@ export const useDataQueryStore = defineStore('dataQuery', () => {
 
   // 图表数据 Map，key 为参数 ID，value 为对应的数据数组
   const chartDataMap = ref<Map<string, any>>(new Map())
-  
+
   // 设置图表数据
   const setChartDataMap = (dataMap: Record<string, any>) => {
     // 先清空原有数据

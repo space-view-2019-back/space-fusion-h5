@@ -21,7 +21,7 @@
       class="instruction-selected-container h-full w-1/2 rounded-[4px] border border-(--border-dark)"
     >
       <!-- 操作快速序列 -->
-      <div class="py-[5px] px-[10px] border-b border-(--border-dark)">
+      <div class="border-b border-(--border-dark) px-[10px] py-[5px]">
         <InstructionSequence />
       </div>
 

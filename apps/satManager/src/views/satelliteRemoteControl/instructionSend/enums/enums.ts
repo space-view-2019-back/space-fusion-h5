@@ -51,4 +51,3 @@ export default {
   instructionSendType,
   instructionType,
 }
-

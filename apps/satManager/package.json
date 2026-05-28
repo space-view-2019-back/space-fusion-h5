@@ -19,7 +19,12 @@
   "dependencies": {
     "@monorepo/ui": "workspace:*",
     "@primeuix/themes": "^1.2.1",
+    "docx": "^9.7.0",
+    "html-to-docx": "^1.8.0",
     "primevue": "^4.3.4",
     "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "vite-plugin-node-polyfills": "^0.28.0"
   }
 }

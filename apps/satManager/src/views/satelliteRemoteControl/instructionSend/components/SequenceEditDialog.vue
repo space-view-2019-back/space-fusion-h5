@@ -1,11 +1,6 @@
 <template>
   <Dialog v-model:visible="dialogVisible" title="快速序列" width="60%">
-    <Form
-      ref="formRef"
-      :model="props"
-      :rules="rules"
-      label-width="80px"
-    >
+    <Form ref="formRef" :model="props" :rules="rules" label-width="80px">
       <FormItem label="序列名称" prop="name">
         <el-select
           :model-value="name"
@@ -99,7 +94,14 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 
-import { Button, Dialog, Form, FormItem, Select, SelectOption } from '@monorepo/ui'
+import {
+  Button,
+  Dialog,
+  Form,
+  FormItem,
+  Select,
+  SelectOption,
+} from '@monorepo/ui'
 
 import enums from '../enums/enums'
 
@@ -137,7 +139,9 @@ const dialogVisible = computed({
 
 const formRef = ref()
 const rules = {
-  name: [{ required: true, message: '请选择或输入序列名称', trigger: 'change' }],
+  name: [
+    { required: true, message: '请选择或输入序列名称', trigger: 'change' },
+  ],
 }
 
 /**

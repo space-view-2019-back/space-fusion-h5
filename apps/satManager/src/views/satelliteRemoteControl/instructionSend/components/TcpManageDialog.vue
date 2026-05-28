@@ -1,9 +1,5 @@
 <template>
-  <Dialog
-    v-model="isVisible"
-    title="Tcp管理"
-    :width="'60vw'"
-  >
+  <Dialog v-model="isVisible" title="Tcp管理" :width="'60vw'">
     <vxe-table
       :data="tcpList"
       stripe
@@ -14,7 +10,12 @@
       align="center"
     >
       <vxe-column type="seq" title="序号" align="center" width="50" />
-      <vxe-column field="provider.name" title="运营商" align="center" min-width="80" />
+      <vxe-column
+        field="provider.name"
+        title="运营商"
+        align="center"
+        min-width="80"
+      />
       <vxe-column title="卫星名称" align="center" min-width="80">
         <template #default="{ row }">
           {{ row.tempSatellite.cnName }}
@@ -36,17 +37,19 @@
       <vxe-column field="port" title="端口" align="center" min-width="80" />
       <vxe-column title="数据协议类型" align="center" min-width="100">
         <template #default="{ row }">
-          {{ dataTypeOptions.find((item) => item.id === row.dataType)?.name || '' }}
+          {{
+            dataTypeOptions.find((item) => item.id === row.dataType)?.name || ''
+          }}
         </template>
       </vxe-column>
       <vxe-column title="传输状态" align="center" min-width="80">
         <template #default="{ row }">
-          <div class="status" :class="{ close: !row.isReceive }" />
+          <div class="status" :class="{ close: !row.isReceive }"></div>
         </template>
       </vxe-column>
       <vxe-column title="连接状态" align="center" min-width="80">
         <template #default="{ row }">
-          <div class="status" :class="{ close: !row.isConnect }" />
+          <div class="status" :class="{ close: !row.isConnect }"></div>
         </template>
       </vxe-column>
       <vxe-column title="屏蔽/放行" align="center" min-width="150">
@@ -66,7 +69,8 @@
 <script setup lang="ts">
 import { onBeforeUnmount, ref, watch } from 'vue'
 
-import { Dialog, Tag, Switch } from '@monorepo/ui'
+import { Dialog, Switch, Tag } from '@monorepo/ui'
+
 // TODO: 需要找到新项目中的 API
 // import TcpServerModel from '@/api/...'
 
@@ -100,7 +104,10 @@ const showDialog = (satelliteIdParam: number) => {
   dataReceive()
 }
 
-const onConnectSwitch = async (newStatus: boolean | string | number, tcpId: number) => {
+const onConnectSwitch = async (
+  newStatus: boolean | string | number,
+  tcpId: number
+) => {
   const status = Boolean(newStatus)
   if (status) {
     // 连接操作

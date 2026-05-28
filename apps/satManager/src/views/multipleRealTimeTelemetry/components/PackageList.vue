@@ -2,7 +2,7 @@
   <div class="package-list-container" :class="{ collapsed: isCollapsed }">
     <!-- 折叠按钮 -->
     <div class="collapse-btn" @click="toggleCollapse">
-      <span class="collapse-arrow" />
+      <span class="collapse-arrow"></span>
     </div>
 
     <!-- 主内容区域 -->
@@ -19,7 +19,7 @@
             :min="100"
             :step="100"
             size="small"
-            style="width: 90px;"
+            style="width: 90px"
             :controls="false"
             :disabled="!flashEnabled"
           />

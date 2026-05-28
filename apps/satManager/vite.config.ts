@@ -8,6 +8,7 @@ import Icons from 'unplugin-icons/vite'
 import { ElementPlusResolver } from 'unplugin-vue-components/resolvers'
 import Components from 'unplugin-vue-components/vite'
 import { ConfigEnv, defineConfig, loadEnv, UserConfig } from 'vite'
+import { nodePolyfills } from 'vite-plugin-node-polyfills'
 import { createSvgIconsPlugin } from 'vite-plugin-svg-icons'
 
 import { getSharedAliases } from '../common/vite-config'
@@ -63,6 +64,10 @@ export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
       // },
     },
     plugins: [
+      nodePolyfills({
+        include: ['buffer', 'process', 'stream', 'util'],
+        globals: { Buffer: true, process: true, global: true },
+      }),
       vue(),
       tailwindcss(),
       // jsx、tsx语法支持
