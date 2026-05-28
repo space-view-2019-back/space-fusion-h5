@@ -102,6 +102,7 @@
                 </Popover> -->
               </div>
 
+              <!-- 当前不支持文件预览，先注释预览入口
               <div
                 class="mt-[10px] inline-flex cursor-pointer items-center rounded-[8px] bg-(--fill-base) p-[12px] text-gray-500"
                 @click="handlePreview(item)"
@@ -120,16 +121,17 @@
                 </div>
 
                 <div class="ml-[12px]">
-                  <!-- <Button
+                  <Button
                     class="rounded-lg text-center"
                     @click.stop="handleDownload(item)"
                     circle
                     text
                   >
                     <el-icon><Download /></el-icon>
-                  </Button> -->
+                  </Button>
                 </div>
               </div>
+              -->
             </div>
 
             <div

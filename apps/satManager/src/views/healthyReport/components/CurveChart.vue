@@ -240,6 +240,22 @@ const processedData = computed(() => {
   return lttbDownsample(normalizedData.value, threshold)
 })
 
+const exportTimeRangeText = computed(() => {
+  const firstTime = normalizedData.value[0]?.time?.trim()
+  const lastTime =
+    normalizedData.value[normalizedData.value.length - 1]?.time?.trim()
+
+  if (firstTime && lastTime) return `${firstTime}至${lastTime}`
+  return ''
+})
+
+const exportImageName = computed(() => {
+  const name = props.paramName?.trim() || '数值'
+  return exportTimeRangeText.value
+    ? `${name}_${exportTimeRangeText.value}`
+    : name
+})
+
 /** 时间轴标签 */
 const labels = computed(() =>
   processedData.value.map((d) => {
@@ -580,7 +596,7 @@ const chartOption = computed(() => {
     toolbox: {
       feature: {
         saveAsImage: {
-          name: props.paramName,
+          name: exportImageName.value,
         },
       },
     },

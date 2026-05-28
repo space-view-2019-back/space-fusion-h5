@@ -325,7 +325,7 @@
 
     <ParamSelectDialog
       v-model:visible="paramDialogVisible"
-      :selected="formData.params || []"
+      :selected="selectedParamConfigsForDialog"
       @confirm="handleParamConfirm"
     />
 
@@ -1205,6 +1205,30 @@ watch(
 const openParamDialog = () => {
   paramDialogVisible.value = true
 }
+
+const selectedParamConfigsForDialog = computed<SelectedParamConfig[]>(() => {
+  return healthyReportStore.paramConfigs.map((config) => ({
+    paramId: config.paramId,
+    paraCode: config.paraCode,
+    paraName: config.paraName,
+    totalType: config.totalType,
+    min: config.min === '' ? '' : String(config.min),
+    max: config.max === '' ? '' : String(config.max),
+    stateOption: config.stateOption
+      ? {
+          value: config.stateOption.value,
+          label: config.stateOption.label,
+        }
+      : null,
+    packageId: config.packageId,
+    packageName: config.packageName,
+    paramList: (config.relatedParams || config.paramList || []).map((item) => ({
+      paramId: item.paramId,
+      paraCode: item.paraCode,
+      paraName: item.paraName,
+    })),
+  }))
+})
 
 /** 将 SelectedParamConfig 转换为 Store 的 ParamConfigItem */
 const toParamConfigItems = (
