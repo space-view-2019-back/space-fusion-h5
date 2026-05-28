@@ -9,6 +9,7 @@
           v-model="searchForm.constellationId"
           placeholder="请选择星座"
           clearable
+          filterable
           style="width: 200px"
           :options="app.satelliteGroupCascader"
         />

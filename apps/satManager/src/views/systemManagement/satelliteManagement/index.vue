@@ -13,6 +13,9 @@
   <!-- 平根轨道图表对话框 -->
   <MeanOrbitChart />
 
+  <!-- 区间图表对话框 -->
+  <IntervalChartDialog />
+
   <!-- 卫星构型配置列表对话框 -->
   <SatelliteConfigurationListDialog />
 
@@ -36,6 +39,7 @@ import { useAppStore } from '@/store'
 import EclipseReportDialog from './components/EclipseReportDialog.vue'
 import EditSatelliteDialog from './components/EditSatelliteDialog.vue'
 import InterSatelliteRelationshipGraphDialog from './components/InterSatelliteRelationshipGraphDialog.vue'
+import IntervalChartDialog from './components/IntervalChartDialog.vue'
 import MeanOrbitChart from './components/MeanOrbitChart.vue'
 import ReferenceOrbitListDialog from './components/ReferenceOrbitListDialog.vue'
 import SatelliteConfigurationListDialog from './components/SatelliteConfigurationListDialog.vue'
