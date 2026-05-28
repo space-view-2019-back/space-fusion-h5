@@ -24,6 +24,8 @@ import { BASE_PATH, COLLECTION_FORMATS, type RequestArgs, BaseAPI, RequiredError
 // @ts-ignore
 import type { CommonResponseBoolean } from '../models';
 // @ts-ignore
+import type { CommonResponseListLong } from '../models';
+// @ts-ignore
 import type { CommonResponseListShowSatelliteVo } from '../models';
 // @ts-ignore
 import type { CommonResponseMapLongString } from '../models';
@@ -52,6 +54,42 @@ import type { SaveSatelliteVo } from '../models';
  */
 export const SatelliteControllerApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
+        /**
+         * 查询同批次卫星ID
+         * @summary 同批次卫星ID
+         * @param {QuerySatelliteDTO} querySatelliteDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        satelliteControllerBatchSatelliteIds: async (querySatelliteDTO: QuerySatelliteDTO, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'querySatelliteDTO' is not null or undefined
+            assertParamExists('satelliteControllerBatchSatelliteIds', 'querySatelliteDTO', querySatelliteDTO)
+            const localVarPath = `/satellite/batchSatelliteIds`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(querySatelliteDTO, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
         /**
          * 获取卫星指令发送虚拟信道识别字
          * @summary 获取卫星指令发送虚拟信道识别字
@@ -382,6 +420,19 @@ export const SatelliteControllerApiFp = function(configuration?: Configuration) 
     const localVarAxiosParamCreator = SatelliteControllerApiAxiosParamCreator(configuration)
     return {
         /**
+         * 查询同批次卫星ID
+         * @summary 同批次卫星ID
+         * @param {QuerySatelliteDTO} querySatelliteDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async satelliteControllerBatchSatelliteIds(querySatelliteDTO: QuerySatelliteDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseListLong>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.satelliteControllerBatchSatelliteIds(querySatelliteDTO, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SatelliteControllerApi.satelliteControllerBatchSatelliteIds']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
          * 获取卫星指令发送虚拟信道识别字
          * @summary 获取卫星指令发送虚拟信道识别字
          * @param {QuerySatelliteDTO} querySatelliteDTO 
@@ -507,6 +558,16 @@ export const SatelliteControllerApiFactory = function (configuration?: Configura
     const localVarFp = SatelliteControllerApiFp(configuration)
     return {
         /**
+         * 查询同批次卫星ID
+         * @summary 同批次卫星ID
+         * @param {QuerySatelliteDTO} querySatelliteDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        satelliteControllerBatchSatelliteIds(querySatelliteDTO: QuerySatelliteDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListLong> {
+            return localVarFp.satelliteControllerBatchSatelliteIds(querySatelliteDTO, options).then((request) => request(axios, basePath));
+        },
+        /**
          * 获取卫星指令发送虚拟信道识别字
          * @summary 获取卫星指令发送虚拟信道识别字
          * @param {QuerySatelliteDTO} querySatelliteDTO 
@@ -603,6 +664,15 @@ export const SatelliteControllerApiFactory = function (configuration?: Configura
  */
 export interface SatelliteControllerApiInterface {
     /**
+     * 查询同批次卫星ID
+     * @summary 同批次卫星ID
+     * @param {QuerySatelliteDTO} querySatelliteDTO 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    satelliteControllerBatchSatelliteIds(querySatelliteDTO: QuerySatelliteDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListLong>;
+
+    /**
      * 获取卫星指令发送虚拟信道识别字
      * @summary 获取卫星指令发送虚拟信道识别字
      * @param {QuerySatelliteDTO} querySatelliteDTO 
@@ -688,6 +758,17 @@ export interface SatelliteControllerApiInterface {
  * SatelliteControllerApi - object-oriented interface
  */
 export class SatelliteControllerApi extends BaseAPI implements SatelliteControllerApiInterface {
+    /**
+     * 查询同批次卫星ID
+     * @summary 同批次卫星ID
+     * @param {QuerySatelliteDTO} querySatelliteDTO 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public satelliteControllerBatchSatelliteIds(querySatelliteDTO: QuerySatelliteDTO, options?: RawAxiosRequestConfig) {
+        return SatelliteControllerApiFp(this.configuration).satelliteControllerBatchSatelliteIds(querySatelliteDTO, options).then((request) => request(this.axios, this.basePath));
+    }
+
     /**
      * 获取卫星指令发送虚拟信道识别字
      * @summary 获取卫星指令发送虚拟信道识别字

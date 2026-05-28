@@ -26,6 +26,7 @@ export * from './apis/instruction-controller-api';
 export * from './apis/instruction-group-controller-api';
 export * from './apis/param-controller-api';
 export * from './apis/param-image-controller-api';
+export * from './apis/param-report-api';
 export * from './apis/provider-controller-api';
 export * from './apis/satellite-controller-api';
 export * from './apis/satellite-unit-controller-api';

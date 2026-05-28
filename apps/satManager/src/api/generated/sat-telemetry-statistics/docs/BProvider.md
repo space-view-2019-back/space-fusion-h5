@@ -11,7 +11,6 @@ Name | Type | Description | Notes
 **srcMark** | **string** |  | [optional] [default to undefined]
 **tarMark** | **string** |  | [optional] [default to undefined]
 **isDisable** | **boolean** |  | [optional] [default to undefined]
-**encryptionType** | **string** |  | [optional] [default to undefined]
 **isHighBit** | **boolean** |  | [optional] [default to undefined]
 **heartbeatMark** | **string** |  | [optional] [default to undefined]
 **isUseTarMark** | **boolean** |  | [optional] [default to undefined]
@@ -28,7 +27,6 @@ const instance: BProvider = {
     srcMark,
     tarMark,
     isDisable,
-    encryptionType,
     isHighBit,
     heartbeatMark,
     isUseTarMark,

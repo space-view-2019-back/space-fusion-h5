@@ -48,6 +48,7 @@ Name | Type | Description | Notes
 **aisConfig** | **string** |  | [optional] [default to undefined]
 **pushChannel** | **string** |  | [optional] [default to undefined]
 **manage** | **boolean** |  | [optional] [default to undefined]
+**lastMeanOrbitId** | **string** |  | [optional] [default to undefined]
 **constellation** | **string** |  | [optional] [default to undefined]
 **paramList** | [**Array&lt;BParam&gt;**](BParam.md) |  | [optional] [default to undefined]
 **paramName** | **string** |  | [optional] [default to undefined]
@@ -62,6 +63,7 @@ Name | Type | Description | Notes
 **robotIds** | **Array&lt;string&gt;** |  | [optional] [default to undefined]
 **regularFrameParseConfig** | [**RegularFrameParseConfig**](RegularFrameParseConfig.md) |  | [optional] [default to undefined]
 **alnesFrameParseConfig** | [**ALNESFrameParseConfig**](ALNESFrameParseConfig.md) |  | [optional] [default to undefined]
+**orbitControlConfig** | [**OrbitControlConfig**](OrbitControlConfig.md) |  | [optional] [default to undefined]
 
 ## Example
 
@@ -112,6 +114,7 @@ const instance: BSatellite = {
     aisConfig,
     pushChannel,
     manage,
+    lastMeanOrbitId,
     constellation,
     paramList,
     paramName,
@@ -126,6 +129,7 @@ const instance: BSatellite = {
     robotIds,
     regularFrameParseConfig,
     alnesFrameParseConfig,
+    orbitControlConfig,
 };
 ```
 

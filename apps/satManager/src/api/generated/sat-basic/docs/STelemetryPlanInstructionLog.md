@@ -14,6 +14,7 @@ Name | Type | Description | Notes
 **insertTime** | **string** |  | [optional] [default to undefined]
 **instructionId** | **string** |  | [optional] [default to undefined]
 **telemetryPlanId** | **string** |  | [optional] [default to undefined]
+**satelliteId** | **string** |  | [optional] [default to undefined]
 **planInstruction** | [**RTelemetryPlanInstruction**](RTelemetryPlanInstruction.md) |  | [optional] [default to undefined]
 
 ## Example
@@ -31,6 +32,7 @@ const instance: STelemetryPlanInstructionLog = {
     insertTime,
     instructionId,
     telemetryPlanId,
+    satelliteId,
     planInstruction,
 };
 ```

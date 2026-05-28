@@ -14,7 +14,7 @@ Name | Type | Description | Notes
 **category** | **string** |  | [optional] [default to undefined]
 **groupId** | **string** |  | [default to undefined]
 **fileCode** | **string** |  | [optional] [default to undefined]
-**verifyId** | **string** |  | [optional] [default to undefined]
+**verifyId** | **string** |  | [default to undefined]
 
 ## Example
 

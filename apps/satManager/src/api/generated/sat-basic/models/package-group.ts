@@ -19,7 +19,9 @@ import type { PackageParamGroup } from './package-param-group';
 
 export interface PackageGroup {
     'pkgCode'?: string;
+    'pkg'?: boolean;
     'pkgId'?: { [key: string]: string; };
     'paramList'?: Array<PackageParamGroup>;
+    'customParamMap'?: { [key: string]: Array<string>; };
 }
 

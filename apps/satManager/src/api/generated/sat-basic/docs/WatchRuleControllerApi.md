@@ -7,6 +7,7 @@ All URIs are relative to *http://10.67.206.150:32101/sat-basic*
 |[**watchRuleControllerAnalysisExp**](#watchrulecontrolleranalysisexp) | **POST** /watchRule/analysisExp | 解析表达式|
 |[**watchRuleControllerApplyCenter**](#watchrulecontrollerapplycenter) | **POST** /watchRule/applyCenter | 查询申请中心|
 |[**watchRuleControllerApplyTransfer**](#watchrulecontrollerapplytransfer) | **POST** /watchRule/applyTransfer | 转交规则申请|
+|[**watchRuleControllerAutoAffWatchRule**](#watchrulecontrollerautoaffwatchrule) | **POST** /watchRule/autoAffWatchRule | |
 |[**watchRuleControllerCancelApply**](#watchrulecontrollercancelapply) | **POST** /watchRule/cancelApply | 撤销规则申请|
 |[**watchRuleControllerChangeStatus**](#watchrulecontrollerchangestatus) | **POST** /watchRule/changeStatus | 变更规则状态|
 |[**watchRuleControllerGenerateAnomalyResult**](#watchrulecontrollergenerateanomalyresult) | **POST** /watchRule/generateAnomalyResult | 异常结果规则生成|
@@ -163,6 +164,57 @@ const { status, data } = await apiInstance.watchRuleControllerApplyTransfer(
 ### Return type
 
 **CommonResponseObject**
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: */*
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+|**200** | OK |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **watchRuleControllerAutoAffWatchRule**
+> CommonResponseString watchRuleControllerAutoAffWatchRule(watchRuleAutoAddDTO)
+
+
+### Example
+
+```typescript
+import {
+    WatchRuleControllerApi,
+    Configuration,
+    WatchRuleAutoAddDTO
+} from './api';
+
+const configuration = new Configuration();
+const apiInstance = new WatchRuleControllerApi(configuration);
+
+let watchRuleAutoAddDTO: WatchRuleAutoAddDTO; //
+
+const { status, data } = await apiInstance.watchRuleControllerAutoAffWatchRule(
+    watchRuleAutoAddDTO
+);
+```
+
+### Parameters
+
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **watchRuleAutoAddDTO** | **WatchRuleAutoAddDTO**|  | |
+
+
+### Return type
+
+**CommonResponseString**
 
 ### Authorization
 

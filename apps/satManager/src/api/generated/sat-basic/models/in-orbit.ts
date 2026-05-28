@@ -18,13 +18,9 @@ export interface InOrbit {
     'tleCode'?: string;
     'domesticCode'?: string;
     'orbitDescription'?: string;
-    /** 任务高度 */
     'missionAltitude'?: number;
-    /** 预估任务高度临界启动阈值 */
     'missionAltitudeThreshold'?: number;
-    /** 寿命高度 */
     'lifeAltitude'?: number;
-    /** 预估寿命临界启动阈值 */
     'lifeAltitudeThreshold'?: number;
 }
 

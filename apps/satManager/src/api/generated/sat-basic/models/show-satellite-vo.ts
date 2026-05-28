@@ -40,5 +40,18 @@ export interface ShowSatelliteVo {
     'robotCount'?: number;
     'stationIdList'?: Array<string>;
     'satelliteExpInfo'?: SatelliteExpInfo;
+    'taskStage': ShowSatelliteVoTaskStageEnum;
+    'deorbitedTime'?: string;
 }
+
+export const ShowSatelliteVoTaskStageEnum = {
+    FLIGHT_CONTROL_TEST: '1',
+    ON_ORBIT_DEPLOYMENT: '2',
+    MISSION: '3',
+    DEORBIT_PHASE: '4',
+    DEORBITED: '5'
+} as const;
+
+export type ShowSatelliteVoTaskStageEnum = typeof ShowSatelliteVoTaskStageEnum[keyof typeof ShowSatelliteVoTaskStageEnum];
+
 

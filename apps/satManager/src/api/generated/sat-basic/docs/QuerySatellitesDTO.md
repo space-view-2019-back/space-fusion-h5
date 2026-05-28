@@ -6,6 +6,7 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **satelliteIds** | **Array&lt;string&gt;** |  | [default to undefined]
+**pkg** | **boolean** |  | [optional] [default to undefined]
 
 ## Example
 
@@ -14,6 +15,7 @@ import { QuerySatellitesDTO } from './api';
 
 const instance: QuerySatellitesDTO = {
     satelliteIds,
+    pkg,
 };
 ```
 

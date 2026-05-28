@@ -22,6 +22,8 @@ import { DUMMY_BASE_URL, assertParamExists, setApiKeyToObject, setBasicAuthToObj
 // @ts-ignore
 import { BASE_PATH, COLLECTION_FORMATS, type RequestArgs, BaseAPI, RequiredError, operationServerMap } from '../base';
 // @ts-ignore
+import type { AuthRangeCopyDto } from '../models';
+// @ts-ignore
 import type { AuthSortChangeDto } from '../models';
 // @ts-ignore
 import type { CancelAuthRangeDto } from '../models';
@@ -29,6 +31,8 @@ import type { CancelAuthRangeDto } from '../models';
 import type { CommonResponseListAuthRangeVo } from '../models';
 // @ts-ignore
 import type { CommonResponseListVueSelectVO } from '../models';
+// @ts-ignore
+import type { CommonResponseObject } from '../models';
 // @ts-ignore
 import type { MoveAuthRangeDto } from '../models';
 // @ts-ignore
@@ -40,6 +44,41 @@ import type { SaveAuthRangeDto } from '../models';
  */
 export const AuthRangeControllerApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
+        /**
+         * 
+         * @param {AuthRangeCopyDto} authRangeCopyDto 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        authRangeControllerCopy: async (authRangeCopyDto: AuthRangeCopyDto, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'authRangeCopyDto' is not null or undefined
+            assertParamExists('authRangeControllerCopy', 'authRangeCopyDto', authRangeCopyDto)
+            const localVarPath = `/authRange/copy`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(authRangeCopyDto, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
         /**
          * 
          * @param {MoveAuthRangeDto} moveAuthRangeDto 
@@ -261,6 +300,18 @@ export const AuthRangeControllerApiFp = function(configuration?: Configuration) 
     return {
         /**
          * 
+         * @param {AuthRangeCopyDto} authRangeCopyDto 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async authRangeControllerCopy(authRangeCopyDto: AuthRangeCopyDto, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseObject>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.authRangeControllerCopy(authRangeCopyDto, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AuthRangeControllerApi.authRangeControllerCopy']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
          * @param {MoveAuthRangeDto} moveAuthRangeDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -342,6 +393,15 @@ export const AuthRangeControllerApiFactory = function (configuration?: Configura
     return {
         /**
          * 
+         * @param {AuthRangeCopyDto} authRangeCopyDto 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        authRangeControllerCopy(authRangeCopyDto: AuthRangeCopyDto, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject> {
+            return localVarFp.authRangeControllerCopy(authRangeCopyDto, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
          * @param {MoveAuthRangeDto} moveAuthRangeDto 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -403,6 +463,14 @@ export const AuthRangeControllerApiFactory = function (configuration?: Configura
 export interface AuthRangeControllerApiInterface {
     /**
      * 
+     * @param {AuthRangeCopyDto} authRangeCopyDto 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    authRangeControllerCopy(authRangeCopyDto: AuthRangeCopyDto, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
+
+    /**
+     * 
      * @param {MoveAuthRangeDto} moveAuthRangeDto 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -455,6 +523,16 @@ export interface AuthRangeControllerApiInterface {
  * AuthRangeControllerApi - object-oriented interface
  */
 export class AuthRangeControllerApi extends BaseAPI implements AuthRangeControllerApiInterface {
+    /**
+     * 
+     * @param {AuthRangeCopyDto} authRangeCopyDto 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public authRangeControllerCopy(authRangeCopyDto: AuthRangeCopyDto, options?: RawAxiosRequestConfig) {
+        return AuthRangeControllerApiFp(this.configuration).authRangeControllerCopy(authRangeCopyDto, options).then((request) => request(this.axios, this.basePath));
+    }
+
     /**
      * 
      * @param {MoveAuthRangeDto} moveAuthRangeDto 

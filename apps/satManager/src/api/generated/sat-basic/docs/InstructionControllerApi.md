@@ -22,6 +22,7 @@ All URIs are relative to *http://10.67.206.150:32101/sat-basic*
 |[**instructionControllerRemove**](#instructioncontrollerremove) | **POST** /instruction/remove | |
 |[**instructionControllerSaveOrUpdate**](#instructioncontrollersaveorupdate) | **POST** /instruction/saveOrUpdate | 添加或更新指令|
 |[**instructionControllerSendList**](#instructioncontrollersendlist) | **POST** /instruction/sendList | |
+|[**instructionControllerSyncInstruction**](#instructioncontrollersyncinstruction) | **POST** /instruction/syncInstruction | |
 |[**instructionControllerTelemetryList**](#instructioncontrollertelemetrylist) | **POST** /instruction/telemetryList | |
 |[**instructionControllerYgUser**](#instructioncontrolleryguser) | **POST** /instruction/ygUser | |
 
@@ -921,6 +922,57 @@ const { status, data } = await apiInstance.instructionControllerSendList(
 ### Return type
 
 **CommonResponsePageInstructionRecordVo**
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: */*
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+|**200** | OK |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **instructionControllerSyncInstruction**
+> CommonResponseObject instructionControllerSyncInstruction(syncSatelliteInsBo)
+
+
+### Example
+
+```typescript
+import {
+    InstructionControllerApi,
+    Configuration,
+    SyncSatelliteInsBo
+} from './api';
+
+const configuration = new Configuration();
+const apiInstance = new InstructionControllerApi(configuration);
+
+let syncSatelliteInsBo: SyncSatelliteInsBo; //
+
+const { status, data } = await apiInstance.instructionControllerSyncInstruction(
+    syncSatelliteInsBo
+);
+```
+
+### Parameters
+
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **syncSatelliteInsBo** | **SyncSatelliteInsBo**|  | |
+
+
+### Return type
+
+**CommonResponseObject**
 
 ### Authorization
 

@@ -26,6 +26,7 @@ export interface BAlnesOrbitCtl {
     'createAt'?: string;
     'createBy'?: string;
     'startTime'?: string;
+    'groupPlan'?: boolean;
     'endTime'?: string;
     'planList'?: object;
     'satelliteName'?: string;
