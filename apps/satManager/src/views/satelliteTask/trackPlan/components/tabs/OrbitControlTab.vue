@@ -82,7 +82,10 @@
           fixed="left"
         >
           <template #default="{ row }">
-            {{ orbitStore.satelliteIdToNameMap[row.satelliteId] || row.satelliteName }}
+            {{
+              orbitStore.satelliteIdToNameMap[row.satelliteId] ||
+              row.satelliteName
+            }}
           </template>
         </vxe-column>
         <vxe-column field="type" title="规划类型" width="100">

@@ -148,9 +148,9 @@
     <!-- 直接发送Dialog -->
     <SendConfirmDialog
       ref="sendConfirmDialogRef"
-      @sendInsDirectly="sendInsDirectly"
-      @sendBlockDirectly="sendBlockDirectly"
-      @insertInsList="insertInsList"
+      @send-ins-directly="sendInsDirectly"
+      @send-block-directly="sendBlockDirectly"
+      @insert-ins-list="insertInsList"
     />
 
     <!-- 导入快速序列 -->

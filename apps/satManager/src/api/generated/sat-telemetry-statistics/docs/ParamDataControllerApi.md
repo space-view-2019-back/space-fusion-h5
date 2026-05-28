@@ -4,8 +4,8 @@ All URIs are relative to *http://10.67.206.150:32101/sat-telemetry-statistics*
 
 |Method | HTTP request | Description|
 |------------- | ------------- | -------------|
-|[**paramDataControllerAnalyze**](#paramdatacontrolleranalyze) | **POST** /paramData/analyze | 历史数据统计|
 |[**paramDataControllerExportToExcel**](#paramdatacontrollerexporttoexcel) | **POST** /paramData/exportToExcel | 历史遥测导出Excel|
+|[**paramDataControllerGenerateParamData**](#paramdatacontrollergenerateparamdata) | **POST** /paramData/generateParamData | 参数报告生成|
 |[**paramDataControllerImageGenerate**](#paramdatacontrollerimagegenerate) | **POST** /paramData/imageGenerate | 图像生成|
 |[**paramDataControllerJoinParam**](#paramdatacontrollerjoinparam) | **POST** /paramData/joinParam | 参数关联参数|
 |[**paramDataControllerJoinParam_0**](#paramdatacontrollerjoinparam_0) | **POST** /paramData/joiInstruction | 指令关联参数查询|
@@ -13,61 +13,10 @@ All URIs are relative to *http://10.67.206.150:32101/sat-telemetry-statistics*
 |[**paramDataControllerQuery**](#paramdatacontrollerquery) | **POST** /paramData/query | 历史遥测参数数据(按照星时分组)|
 |[**paramDataControllerQueryForEcharts**](#paramdatacontrollerqueryforecharts) | **POST** /paramData/queryForEcharts | 获得历史遥测参数数据(为Echarts显示特殊优化)|
 |[**paramDataControllerQueryForTable**](#paramdatacontrollerqueryfortable) | **POST** /paramData/queryForTable | 获得历史遥测参数数据(为Table显示特殊优化)|
+|[**paramDataControllerQueryGnssData**](#paramdatacontrollerquerygnssdata) | **POST** /paramData/queryGnssData | 查询GNSS数据|
 |[**paramDataControllerQueryParam**](#paramdatacontrollerqueryparam) | **POST** /paramData/queryParam | 查询参数数据|
 |[**paramDataControllerSbtParamData**](#paramdatacontrollersbtparamdata) | **POST** /paramData/sbtQuery | SBT参数数据查询|
 |[**paramDataControllerUnpackPackage**](#paramdatacontrollerunpackpackage) | **POST** /paramData/unpackPackage | 遥测包解析|
-
-# **paramDataControllerAnalyze**
-> CommonResponseMapLongMapStringListParamReportVO paramDataControllerAnalyze(batchParamAnalyzeDTO)
-
-对历史遥测参数数据进行统计分析
-
-### Example
-
-```typescript
-import {
-    ParamDataControllerApi,
-    Configuration,
-    BatchParamAnalyzeDTO
-} from './api';
-
-const configuration = new Configuration();
-const apiInstance = new ParamDataControllerApi(configuration);
-
-let batchParamAnalyzeDTO: BatchParamAnalyzeDTO; //
-
-const { status, data } = await apiInstance.paramDataControllerAnalyze(
-    batchParamAnalyzeDTO
-);
-```
-
-### Parameters
-
-|Name | Type | Description  | Notes|
-|------------- | ------------- | ------------- | -------------|
-| **batchParamAnalyzeDTO** | **BatchParamAnalyzeDTO**|  | |
-
-
-### Return type
-
-**CommonResponseMapLongMapStringListParamReportVO**
-
-### Authorization
-
-No authorization required
-
-### HTTP request headers
-
- - **Content-Type**: application/json
- - **Accept**: */*
-
-
-### HTTP response details
-| Status code | Description | Response headers |
-|-------------|-------------|------------------|
-|**200** | OK |  -  |
-
-[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **paramDataControllerExportToExcel**
 > paramDataControllerExportToExcel(paramDataQueryConditionDTO)
@@ -112,6 +61,58 @@ No authorization required
 
  - **Content-Type**: application/json
  - **Accept**: Not defined
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+|**200** | OK |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **paramDataControllerGenerateParamData**
+> CommonResponseString paramDataControllerGenerateParamData(generateParamReportDTO)
+
+根据报告ID开始生成报告
+
+### Example
+
+```typescript
+import {
+    ParamDataControllerApi,
+    Configuration,
+    GenerateParamReportDTO
+} from './api';
+
+const configuration = new Configuration();
+const apiInstance = new ParamDataControllerApi(configuration);
+
+let generateParamReportDTO: GenerateParamReportDTO; //
+
+const { status, data } = await apiInstance.paramDataControllerGenerateParamData(
+    generateParamReportDTO
+);
+```
+
+### Parameters
+
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **generateParamReportDTO** | **GenerateParamReportDTO**|  | |
+
+
+### Return type
+
+**CommonResponseString**
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: */*
 
 
 ### HTTP response details
@@ -467,6 +468,57 @@ const { status, data } = await apiInstance.paramDataControllerQueryForTable(
 ### Return type
 
 **CommonResponseListMapStringObject**
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: */*
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+|**200** | OK |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **paramDataControllerQueryGnssData**
+> CommonResponseListSatelliteGnssData paramDataControllerQueryGnssData(querySatelliteGnssData)
+
+
+### Example
+
+```typescript
+import {
+    ParamDataControllerApi,
+    Configuration,
+    QuerySatelliteGnssData
+} from './api';
+
+const configuration = new Configuration();
+const apiInstance = new ParamDataControllerApi(configuration);
+
+let querySatelliteGnssData: QuerySatelliteGnssData; //
+
+const { status, data } = await apiInstance.paramDataControllerQueryGnssData(
+    querySatelliteGnssData
+);
+```
+
+### Parameters
+
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **querySatelliteGnssData** | **QuerySatelliteGnssData**|  | |
+
+
+### Return type
+
+**CommonResponseListSatelliteGnssData**
 
 ### Authorization
 

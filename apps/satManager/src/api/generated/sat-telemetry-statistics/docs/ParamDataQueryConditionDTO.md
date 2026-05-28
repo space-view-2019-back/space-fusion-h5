@@ -19,6 +19,7 @@ Name | Type | Description | Notes
 **accurateSatelliteTime** | **boolean** |  | [optional] [default to undefined]
 **showErrorSatelliteTimeData** | **boolean** |  | [optional] [default to undefined]
 **calcScore** | **boolean** |  | [optional] [default to undefined]
+**algorithmParamIds** | **Array&lt;string&gt;** |  | [optional] [default to undefined]
 
 ## Example
 
@@ -40,6 +41,7 @@ const instance: ParamDataQueryConditionDTO = {
     accurateSatelliteTime,
     showErrorSatelliteTimeData,
     calcScore,
+    algorithmParamIds,
 };
 ```
 

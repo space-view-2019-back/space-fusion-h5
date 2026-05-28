@@ -430,7 +430,7 @@ const isShowFrequencyChannel = computed(() => {
   // 微厘的卫星展示
   if (
     // 包含一个都为true
-    app.satellite?.cnName.includes('微厘')
+    app.satellite?.cnName?.includes('微厘')
   ) {
     return true
   }
@@ -466,7 +466,13 @@ watch(
 
 const { text, showParamModel, searchFocus } = useSearchInput()
 
-const { addCollect, batchAddCollect, removeCollect, batchRemoveCollect, addViews } = useCollect()
+const {
+  addCollect,
+  batchAddCollect,
+  removeCollect,
+  batchRemoveCollect,
+  addViews,
+} = useCollect()
 
 // 表格多选状态
 const selectedRowIds = ref<string[]>([])

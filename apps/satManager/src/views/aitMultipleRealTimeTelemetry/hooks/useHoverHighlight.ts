@@ -1,5 +1,6 @@
-import { getUUID } from '@monorepo/utils'
 import { onUnmounted, ref } from 'vue'
+
+import { getUUID } from '@monorepo/utils'
 
 /**
  * 表格悬停高亮 Hook - 优化版
@@ -16,7 +17,7 @@ export const useHoverHighlight = () => {
 
   // 缓存当前高亮的元素，用于快速移除类名
   let currentHoveredCells: HTMLElement[] = []
-  
+
   // 批量更新状态的变量
   let pendingCol = -1
   let pendingRow = -1
@@ -39,7 +40,7 @@ export const useHoverHighlight = () => {
       const colCells = document.querySelectorAll(
         `#${uniqueId} [data-col="${columnIndex}"]`
       ) as NodeListOf<HTMLElement>
-      
+
       // 查找并高亮当前行的所有单元格
       const rowCells = document.querySelectorAll(
         `#${uniqueId} [data-row="${rowIndex}"]`
@@ -50,7 +51,7 @@ export const useHoverHighlight = () => {
         cell.classList.add('cell-hover')
         currentHoveredCells.push(cell)
       })
-      
+
       rowCells.forEach((cell) => {
         cell.classList.add('cell-hover')
         currentHoveredCells.push(cell)
@@ -71,10 +72,13 @@ export const useHoverHighlight = () => {
     // 使用 requestAnimationFrame 批量处理
     rafId = requestAnimationFrame(() => {
       // 只有当值真的改变时才更新
-      if (hoveringCol.value !== pendingCol || hoveringRow.value !== pendingRow) {
+      if (
+        hoveringCol.value !== pendingCol ||
+        hoveringRow.value !== pendingRow
+      ) {
         hoveringCol.value = pendingCol
         hoveringRow.value = pendingRow
-        
+
         // 直接操作 DOM 而不是依赖 CSS 规则
         applyHoverStyle(pendingCol, pendingRow)
       }

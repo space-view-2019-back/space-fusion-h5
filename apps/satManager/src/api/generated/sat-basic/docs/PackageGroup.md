@@ -6,8 +6,10 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **pkgCode** | **string** |  | [optional] [default to undefined]
+**pkg** | **boolean** |  | [optional] [default to undefined]
 **pkgId** | **{ [key: string]: string; }** |  | [optional] [default to undefined]
 **paramList** | [**Array&lt;PackageParamGroup&gt;**](PackageParamGroup.md) |  | [optional] [default to undefined]
+**customParamMap** | **{ [key: string]: Array&lt;string&gt;; }** |  | [optional] [default to undefined]
 
 ## Example
 
@@ -16,8 +18,10 @@ import { PackageGroup } from './api';
 
 const instance: PackageGroup = {
     pkgCode,
+    pkg,
     pkgId,
     paramList,
+    customParamMap,
 };
 ```
 

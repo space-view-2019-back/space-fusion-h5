@@ -262,7 +262,7 @@ export const useTelemetryChart = (
     const maxHeight = height - height * 0.2 - height * 0.3 - height * 0.1
     // const multiFrameMaskMap = getMultiFrameData(props.data.chartData.tags)
 
-    let options = {
+    const options = {
       animation: false, // 关闭动画以提升大数据渲染性能
       legend: {
         top: '3%',

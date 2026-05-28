@@ -101,9 +101,9 @@ export function useInstructionGenerator() {
         const infoList = (res.info as any[]) || []
 
         infoList.forEach((templateInstruction: string, index: number) => {
-          let blockCategory =
+          const blockCategory =
             instructionGeneratorStore.templateDetail.blockCategoryList[index]
-          let blockName = `${getBlockCategoryLabel(blockCategory.type)}_${
+          const blockName = `${getBlockCategoryLabel(blockCategory.type)}_${
             blockCategory.name
           } ${instructionGeneratorStore.condition.startTime}`
 
@@ -143,10 +143,12 @@ export function useInstructionGenerator() {
     }
   }
 
-
-  watch(() => appStore.satellite, () => {
-    instructionGeneratorStore.resetTemplateInstruction()
-  })
+  watch(
+    () => appStore.satellite,
+    () => {
+      instructionGeneratorStore.resetTemplateInstruction()
+    }
+  )
 
   return {
     state: instructionGeneratorStore,

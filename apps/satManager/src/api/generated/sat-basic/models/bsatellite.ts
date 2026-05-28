@@ -27,6 +27,9 @@ import type { BParam } from './bparam';
 import type { FovConfig } from './fov-config';
 // May contain unused imports in some cases
 // @ts-ignore
+import type { OrbitControlConfig } from './orbit-control-config';
+// May contain unused imports in some cases
+// @ts-ignore
 import type { RegularFrameParseConfig } from './regular-frame-parse-config';
 
 export interface BSatellite {
@@ -73,6 +76,7 @@ export interface BSatellite {
     'aisConfig'?: string;
     'pushChannel'?: string;
     'manage'?: boolean;
+    'lastMeanOrbitId'?: string;
     'constellation'?: string;
     'paramList'?: Array<BParam>;
     'paramName'?: string;
@@ -87,6 +91,7 @@ export interface BSatellite {
     'robotIds'?: Array<string>;
     'regularFrameParseConfig'?: RegularFrameParseConfig;
     'alnesFrameParseConfig'?: ALNESFrameParseConfig;
+    'orbitControlConfig'?: OrbitControlConfig;
 }
 
 export const BSatelliteFrameTypeEnum = {

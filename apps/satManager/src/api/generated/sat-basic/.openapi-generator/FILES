@@ -13,6 +13,7 @@ apis/instruction-controller-api.ts
 apis/instruction-group-controller-api.ts
 apis/param-controller-api.ts
 apis/param-image-controller-api.ts
+apis/param-report-api.ts
 apis/provider-controller-api.ts
 apis/satellite-controller-api.ts
 apis/satellite-unit-controller-api.ts
@@ -30,8 +31,10 @@ configuration.ts
 docs/ALNESFrameParseConfig.md
 docs/AesParamParseConfig.md
 docs/AesParseConfig.md
+docs/AiReportParamExtDTO.md
 docs/AnomalyResult.md
 docs/AuthRangeControllerApi.md
+docs/AuthRangeCopyDto.md
 docs/AuthRangeVo.md
 docs/AuthSortChangeDto.md
 docs/BBlockCategory.md
@@ -50,6 +53,7 @@ docs/BInstructionBlockCategoryDetail.md
 docs/BInstructionTemplate.md
 docs/BParam.md
 docs/BParamData.md
+docs/BParamReport.md
 docs/BProvider.md
 docs/BSatellite.md
 docs/BSatelliteUnit.md
@@ -86,6 +90,7 @@ docs/CommonResponseListBStation.md
 docs/CommonResponseListBUserSequence.md
 docs/CommonResponseListInstructionJoinParamVo.md
 docs/CommonResponseListInstructionLogVo.md
+docs/CommonResponseListLong.md
 docs/CommonResponseListPackageGroup.md
 docs/CommonResponseListQueryWatchGroupVo.md
 docs/CommonResponseListRTelemetryPlanInstruction.md
@@ -110,7 +115,11 @@ docs/CommonResponsePageBHtqgkclParam.md
 docs/CommonResponsePageBSatelliteUnit.md
 docs/CommonResponsePageBWatchApplyCache.md
 docs/CommonResponsePageInstructionRecordVo.md
+docs/CommonResponsePageParamReportDetailVO.md
+docs/CommonResponseParamReportDataVO.md
+docs/CommonResponseParamReportQueueDTO.md
 docs/CommonResponseParamTotalVo.md
+docs/CommonResponseReportExtParamVO.md
 docs/CommonResponseRuleCalcExpVo.md
 docs/CommonResponseSatelliteTotalVo.md
 docs/CommonResponseSatelliteUnitQueryVo.md
@@ -123,6 +132,7 @@ docs/ConstellationControllerApi.md
 docs/CustomDictControllerApi.md
 docs/DataTransmissionTaskControllerApi.md
 docs/DataTransmissionTaskEditVO.md
+docs/DeleteReportDTO.md
 docs/DingControllerApi.md
 docs/DingHandleConfigDTO.md
 docs/ErrorInfoVo.md
@@ -153,7 +163,7 @@ docs/MoveAuthRangeDto.md
 docs/NormalRange.md
 docs/OperateInsDTO.md
 docs/OperateRuleDTO.md
-docs/OrbitControl.md
+docs/OrbitControlConfig.md
 docs/OrderItem.md
 docs/PackageGroup.md
 docs/PackageParamGroup.md
@@ -161,6 +171,7 @@ docs/PageBDataTransmissionTask.md
 docs/PageBHtqgkclParam.md
 docs/PageBImagingTask.md
 docs/PageBInstruction.md
+docs/PageBParamReport.md
 docs/PageBSatelliteUnit.md
 docs/PageBTaskData.md
 docs/PageBWatchApplyCache.md
@@ -168,9 +179,15 @@ docs/PageBWatchRule.md
 docs/PageInstructionApplyLog.md
 docs/PageInstructionRecordVo.md
 docs/PageObject.md
+docs/PageParamReportDetailVO.md
 docs/PageRTelemetryPlanInstruction.md
 docs/ParamControllerApi.md
 docs/ParamImageControllerApi.md
+docs/ParamReportApi.md
+docs/ParamReportDataVO.md
+docs/ParamReportDetailVO.md
+docs/ParamReportDtlDTO.md
+docs/ParamReportQueueDTO.md
 docs/ParamTotalVo.md
 docs/ProviderControllerApi.md
 docs/QueryApplyCenterInsDTO.md
@@ -187,6 +204,7 @@ docs/QueryInstructionRecordDTO.md
 docs/QueryJudeRuleDTO.md
 docs/QueryMenuSatelliteDTO.md
 docs/QueryParamImageDto.md
+docs/QueryParamReportDTO.md
 docs/QueryParamWatchRuleDTO.md
 docs/QuerySatUnitTotalDetail.md
 docs/QuerySatelliteDTO.md
@@ -211,6 +229,10 @@ docs/Recommendation.md
 docs/RegularFrameParseConfig.md
 docs/RemoveTelemetryInsDto.md
 docs/RemoveUserSeqDTO.md
+docs/ReportExtParamVO.md
+docs/ReportParamTimeRangeDTO.md
+docs/ReportParamVO.md
+docs/ReportPreviewDTO.md
 docs/ReqWorkPlanVO.md
 docs/RespEmergencyApplyDetailVO.md
 docs/RespEmergencyApplyHeaderVO.md
@@ -234,6 +256,7 @@ docs/SatelliteUnitTotalControllerApi.md
 docs/SaveAuthRangeDto.md
 docs/SaveInsDTO.md
 docs/SaveInsGroupDTO.md
+docs/SaveParamReportDTO.md
 docs/SaveSatelliteUnitBo.md
 docs/SaveSatelliteVo.md
 docs/SaveStationDTO.md
@@ -246,6 +269,7 @@ docs/SaveWatchRuleConfigDTO.md
 docs/ScreenProviderVo.md
 docs/SearchParamDTO.md
 docs/SearchParamVo.md
+docs/ShareReportDTO.md
 docs/ShowSatUnitTotalDetail.md
 docs/ShowSatelliteUnitTotal.md
 docs/ShowSatelliteVo.md
@@ -253,6 +277,9 @@ docs/StationChangeStatus.md
 docs/StationControllerApi.md
 docs/StationReceiveDTO.md
 docs/StationVO.md
+docs/SyncInsBo.md
+docs/SyncInsGroupBo.md
+docs/SyncSatelliteInsBo.md
 docs/TargetRegionControllerApi.md
 docs/TaskDataControllerApi.md
 docs/TaskDataHandleTypeDTO.md
@@ -278,14 +305,17 @@ docs/UserSequenceControllerApi.md
 docs/ValidSatelliteUnitBo.md
 docs/VueBigSelectVO.md
 docs/VueSelectVO.md
+docs/WatchRuleAutoAddDTO.md
 docs/WatchRuleControllerApi.md
 docs/WatchRuleHandleConfigDTO.md
 git_push.sh
 index.ts
 models/aes-param-parse-config.ts
 models/aes-parse-config.ts
+models/ai-report-param-ext-dto.ts
 models/alnesframe-parse-config.ts
 models/anomaly-result.ts
+models/auth-range-copy-dto.ts
 models/auth-range-vo.ts
 models/auth-sort-change-dto.ts
 models/batch-check-conflict-plan-bo.ts
@@ -313,6 +343,7 @@ models/binstruction-block-category-detail.ts
 models/binstruction-template.ts
 models/binstruction.ts
 models/bparam-data.ts
+models/bparam-report.ts
 models/bparam.ts
 models/bprovider.ts
 models/bsatellite-unit.ts
@@ -338,6 +369,7 @@ models/common-response-list-bstation.ts
 models/common-response-list-buser-sequence.ts
 models/common-response-list-instruction-join-param-vo.ts
 models/common-response-list-instruction-log-vo.ts
+models/common-response-list-long.ts
 models/common-response-list-package-group.ts
 models/common-response-list-query-watch-group-vo.ts
 models/common-response-list-rtelemetry-plan-instruction.ts
@@ -362,7 +394,11 @@ models/common-response-page-bhtqgkcl-param.ts
 models/common-response-page-bsatellite-unit.ts
 models/common-response-page-bwatch-apply-cache.ts
 models/common-response-page-instruction-record-vo.ts
+models/common-response-page-param-report-detail-vo.ts
+models/common-response-param-report-data-vo.ts
+models/common-response-param-report-queue-dto.ts
 models/common-response-param-total-vo.ts
+models/common-response-report-ext-param-vo.ts
 models/common-response-rule-calc-exp-vo.ts
 models/common-response-satellite-total-vo.ts
 models/common-response-satellite-unit-query-vo.ts
@@ -373,6 +409,7 @@ models/common-response-string.ts
 models/common-response-telemetry-total-vo.ts
 models/common-response.ts
 models/data-transmission-task-edit-vo.ts
+models/delete-report-dto.ts
 models/ding-handle-config-dto.ts
 models/error-info-vo.ts
 models/factory-parameters.ts
@@ -399,7 +436,7 @@ models/move-auth-range-dto.ts
 models/normal-range.ts
 models/operate-ins-dto.ts
 models/operate-rule-dto.ts
-models/orbit-control.ts
+models/orbit-control-config.ts
 models/order-item.ts
 models/package-group.ts
 models/package-param-group.ts
@@ -407,6 +444,7 @@ models/page-bdata-transmission-task.ts
 models/page-bhtqgkcl-param.ts
 models/page-bimaging-task.ts
 models/page-binstruction.ts
+models/page-bparam-report.ts
 models/page-bsatellite-unit.ts
 models/page-btask-data.ts
 models/page-bwatch-apply-cache.ts
@@ -414,7 +452,12 @@ models/page-bwatch-rule.ts
 models/page-instruction-apply-log.ts
 models/page-instruction-record-vo.ts
 models/page-object.ts
+models/page-param-report-detail-vo.ts
 models/page-rtelemetry-plan-instruction.ts
+models/param-report-data-vo.ts
+models/param-report-detail-vo.ts
+models/param-report-dtl-dto.ts
+models/param-report-queue-dto.ts
 models/param-total-vo.ts
 models/query-apply-center-ins-dto.ts
 models/query-apply-center-watch-dto.ts
@@ -430,6 +473,7 @@ models/query-instruction-record-dto.ts
 models/query-jude-rule-dto.ts
 models/query-menu-satellite-dto.ts
 models/query-param-image-dto.ts
+models/query-param-report-dto.ts
 models/query-param-watch-rule-dto.ts
 models/query-sat-unit-total-detail.ts
 models/query-satellite-dto.ts
@@ -451,6 +495,10 @@ models/recommendation.ts
 models/regular-frame-parse-config.ts
 models/remove-telemetry-ins-dto.ts
 models/remove-user-seq-dto.ts
+models/report-ext-param-vo.ts
+models/report-param-time-range-dto.ts
+models/report-param-vo.ts
+models/report-preview-dto.ts
 models/req-work-plan-vo.ts
 models/resp-emergency-apply-detail-vo.ts
 models/resp-emergency-apply-header-vo.ts
@@ -471,6 +519,7 @@ models/satellite-unit-query-vo.ts
 models/save-auth-range-dto.ts
 models/save-ins-dto.ts
 models/save-ins-group-dto.ts
+models/save-param-report-dto.ts
 models/save-satellite-unit-bo.ts
 models/save-satellite-vo.ts
 models/save-station-detail-dto.ts
@@ -484,6 +533,7 @@ models/screen-provider-vo.ts
 models/sding-talk-log.ts
 models/search-param-dto.ts
 models/search-param-vo.ts
+models/share-report-dto.ts
 models/show-sat-unit-total-detail.ts
 models/show-satellite-unit-total.ts
 models/show-satellite-vo.ts
@@ -492,6 +542,9 @@ models/station-change-status.ts
 models/station-receive-dto.ts
 models/station-vo.ts
 models/stelemetry-plan-instruction-log.ts
+models/sync-ins-bo.ts
+models/sync-ins-group-bo.ts
+models/sync-satellite-ins-bo.ts
 models/task-data-handle-type-dto.ts
 models/task-data-query-dto.ts
 models/task-plan-custom-block-vo.ts
@@ -512,4 +565,5 @@ models/user-ins-seq-dto.ts
 models/valid-satellite-unit-bo.ts
 models/vue-big-select-vo.ts
 models/vue-select-vo.ts
+models/watch-rule-auto-add-dto.ts
 models/watch-rule-handle-config-dto.ts

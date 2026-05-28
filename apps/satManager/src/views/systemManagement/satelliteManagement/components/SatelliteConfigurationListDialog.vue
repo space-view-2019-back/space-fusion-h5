@@ -43,137 +43,7 @@
           class="put-input"
         />
       </div>
-      <div class="put-item">
-        <span class="put-title">轨道高度阈值(km)：</span>
-        <el-input-number
-          v-model="orbitHeightThreshold"
-          :precision="2"
-          :step="1"
-          controls-position="right"
-          class="put-input"
-        />
-      </div>
-      <!-- 第二行 -->
-      <div class="put-item">
-        <span class="put-title">降交点地方时左临界：</span>
-        <el-time-picker
-          v-model="localTimeDnLeft"
-          value-format="HH:mm:ss"
-          clearable
-          class="put-input"
-        />
-      </div>
-      <div class="put-item">
-        <span class="put-title">降交点地方时右临界：</span>
-        <el-time-picker
-          v-model="localTimeDnRight"
-          value-format="HH:mm:ss"
-          clearable
-          class="put-input"
-        />
-      </div>
-      <div class="put-item">
-        <span class="put-title">相对高度上边界：</span>
-        <el-input-number
-          v-model="relativeHeightUpper"
-          :precision="2"
-          :step="1"
-          controls-position="right"
-          class="put-input"
-        />
-      </div>
-      <div class="put-item">
-        <span class="put-title">相对高度下边界：</span>
-        <el-input-number
-          v-model="relativeHeightLower"
-          :precision="2"
-          :step="1"
-          controls-position="right"
-          class="put-input"
-        />
-      </div>
-      <!-- 第三行 -->
-      <div class="put-item">
-        <span class="put-title">轨道平均高度上边界：</span>
-        <el-input-number
-          v-model="orbitAvgHeightUpper"
-          :precision="2"
-          :step="1"
-          controls-position="right"
-          class="put-input"
-        />
-      </div>
-      <div class="put-item">
-        <span class="put-title">轨道平均高度下边界：</span>
-        <el-input-number
-          v-model="orbitAvgHeightLower"
-          :precision="2"
-          :step="1"
-          controls-position="right"
-          class="put-input"
-        />
-      </div>
-      <div class="put-item">
-        <span class="put-title">轨道近地点高度上边界：</span>
-        <el-input-number
-          v-model="orbitApogeeHeightUpper"
-          :precision="2"
-          :step="1"
-          controls-position="right"
-          class="put-input"
-        />
-      </div>
-      <div class="put-item">
-        <span class="put-title">轨道近地点高度下边界：</span>
-        <el-input-number
-          v-model="orbitApogeeHeightLower"
-          :precision="2"
-          :step="1"
-          controls-position="right"
-          class="put-input"
-        />
-      </div>
-      <!-- 第四行 -->
-      <div class="put-item">
-        <span class="put-title">轨道偏心率上边界：</span>
-        <el-input-number
-          v-model="orbitEccentricityUpper"
-          :precision="6"
-          :step="0.001"
-          controls-position="right"
-          class="put-input"
-        />
-      </div>
-      <div class="put-item">
-        <span class="put-title">轨道偏心率下边界：</span>
-        <el-input-number
-          v-model="orbitEccentricityLower"
-          :precision="6"
-          :step="0.001"
-          controls-position="right"
-          class="put-input"
-        />
-      </div>
-      <div class="put-item">
-        <span class="put-title">轨道近地点幅角下边界：</span>
-        <el-input-number
-          v-model="orbitArgLatitudeAngleLower"
-          :precision="2"
-          :step="0.1"
-          controls-position="right"
-          class="put-input"
-        />
-      </div>
-      <div class="put-item">
-        <span class="put-title">轨道倾角下边界：</span>
-        <el-input-number
-          v-model="orbitInclinationAngleLower"
-          :precision="2"
-          :step="0.1"
-          controls-position="right"
-          class="put-input"
-        />
-      </div>
+
       <!-- 按钮区：独占最后一行最右列 -->
       <div class="condition-bar-right">
         <el-button
@@ -209,49 +79,87 @@
         stripe
         align="center"
       >
-        <vxe-column type="seq" fixed="left" title="序号" width="80" />
+        <vxe-column type="seq" fixed="left" title="序号" width="50" />
         <vxe-column
           title="卫星名称"
           field="satelliteName"
           fixed="left"
-          min-width="120"
+          min-width="100"
         />
-        <vxe-column title="基准卫星" field="refSatelliteName" min-width="120" />
+        <vxe-column title="基准卫星" field="refSatelliteName" min-width="100" />
         <vxe-column
           title="虚拟基准卫星"
           field="virtualRefSatelliteName"
-          min-width="120"
+          min-width="100"
         />
         <vxe-column
           title="与基准星标称相位差deg"
           field="refRelativeDeg"
-          min-width="160"
+          min-width="180"
         />
-        <vxe-column
-          title="相对相位下边界deg"
-          field="relativeLowerDeg"
-          min-width="160"
-        />
-        <vxe-column
-          title="相对相位上边界deg"
-          field="relativeUpperDeg"
-          min-width="160"
-        />
+   
+        <vxe-column title="相对相位[下-上]Deg" min-width="160">
+          <template #default="{ row }">
+            [{{ row.relativeLowerDeg }} , {{ row.relativeUpperDeg }}]
+          </template>
+        </vxe-column>
+
         <vxe-column
           title="与基准星标称RAAN差deg"
           field="refRelativeRaanDeg"
           min-width="180"
         />
+
+        <vxe-column title="相对RAAN[下-上]Deg" min-width="180">
+          <template #default="{ row }">
+            [{{ row.relativeRaanLowerDeg }} , {{ row.relativeRaanUpperDeg }}]
+          </template>
+        </vxe-column>
+        
         <vxe-column
-          title="相对RAAN下边界deg"
-          field="relativeRaanLowerDeg"
-          min-width="160"
+          title="轨道高度阈值(km)"
+          field="orbitHeightThreshold"
+          min-width="140"
         />
-        <vxe-column
-          title="相对RAAN上边界deg"
-          field="relativeRaanUpperDeg"
-          min-width="160"
-        />
+        <vxe-column title="降交点地方时[下-上]Deg" min-width="180">
+          <template #default="{ row }">
+            [{{ row.localTimeDnDown }} , {{ row.localTimeDnUpper }}]
+          </template>
+        </vxe-column>
+        <vxe-column title="轨道平均高度[下-上]Deg" min-width="180">
+          <template #default="{ row }">
+            [{{ row.orbitAvgHeightLower }}  , {{ row.orbitAvgHeightUpper }}]
+          </template>
+        </vxe-column>
+        <vxe-column title="轨道近地点高度[下-上]Deg" min-width="180">
+          <template #default="{ row }">
+            [{{ row.orbitApogeeHeightLower }} , {{ row.orbitApogeeHeightUpper }}]
+          </template>
+        </vxe-column>
+        <vxe-column title="轨道偏心率[下-上]Deg" min-width="160">
+          <template #default="{ row }">
+            [{{ row.orbitEccentricityLower }} , {{ row.orbitEccentricityUpper }}]
+          </template>
+        </vxe-column>
+        <vxe-column title="轨道近地点幅角[下-上]Deg" min-width="180">
+          <template #default="{ row }">
+            [{{ row.orbitArgLatitudeAngleLower }} -
+            {{ row.orbitArgLatitudeAngleUpper }}]
+          </template>
+        </vxe-column>
+        <vxe-column title="轨道倾角[下-上]Deg" min-width="160">
+          <template #default="{ row }">
+            [{{ row.orbitInclinationAngleLower }} -
+            {{ row.orbitInclinationAngleUpper }}]
+          </template>
+        </vxe-column>
+        <vxe-column title="是否启用" field="enableFlag" min-width="80" fixed="right">
+          <template #default="{ row }">
+            <span :style="{ color: row.enableFlag ? '#67C23A' : '#F56C6C' }">
+              {{ row.enableFlag ? '是' : '否' }}
+            </span>
+          </template>
+        </vxe-column>
         <vxe-column title="操作" min-width="120" fixed="right">
           <template #default="{ row }">
             <el-button
@@ -275,110 +183,12 @@
     </template>
   </Dialog>
 
-  <!-- 新增/编辑抽屉 -->
-  <el-drawer
-    :title="drawerMode === 'add' ? '新增' : '编辑'"
-    v-model="drawerVisible"
-    :before-close="handleDrawerClose"
-    destroy-on-close
-    :modal="false"
-    size="480px"
-  >
-    <el-form
-      ref="editFormRef"
-      :model="editForm"
-      label-width="220px"
-      label-position="left"
-      style="padding: 0 20px"
-    >
-      <el-form-item label="卫星名称" prop="satelliteName">
-        <el-input
-          v-model="editForm.satelliteName"
-          :readonly="drawerMode === 'edit'"
-          style="width: 100%"
-        />
-      </el-form-item>
-      <el-form-item label="基准卫星" prop="refSatelliteId">
-        {{ editForm.refSatelliteId }}
-        <el-cascader
-          v-model="editForm.refSatelliteId"
-          :options="satelliteCascader"
-          clearable
-          filterable
-          style="width: 100%"
-        />
-      </el-form-item>
-      <el-form-item label="虚拟基准卫星" prop="virtualRefSatelliteId">
-        <el-cascader
-          v-model="editForm.virtualRefSatelliteId"
-          :options="satelliteCascader"
-          clearable
-          filterable
-          style="width: 100%"
-        />
-      </el-form-item>
-      <el-form-item label="与基准星标称相位差deg" prop="refRelativeDeg">
-        <el-input-number
-          v-model="editForm.refRelativeDeg"
-          :precision="2"
-          :step="0.1"
-          controls-position="right"
-          style="width: 100%"
-        />
-      </el-form-item>
-      <el-form-item label="相对相位下边界deg" prop="relativeLowerDeg">
-        <el-input-number
-          v-model="editForm.relativeLowerDeg"
-          :precision="2"
-          :step="0.1"
-          controls-position="right"
-          style="width: 100%"
-        />
-      </el-form-item>
-      <el-form-item label="相对相位上边界deg" prop="relativeUpperDeg">
-        <el-input-number
-          v-model="editForm.relativeUpperDeg"
-          :precision="2"
-          :step="0.1"
-          controls-position="right"
-          style="width: 100%"
-        />
-      </el-form-item>
-      <el-form-item label="与基准星标称RAAN差deg" prop="refRelativeRaanDeg">
-        <el-input-number
-          v-model="editForm.refRelativeRaanDeg"
-          :precision="2"
-          :step="0.1"
-          controls-position="right"
-          style="width: 100%"
-        />
-      </el-form-item>
-      <el-form-item label="相对RAAN下边界deg" prop="relativeRaanLowerDeg">
-        <el-input-number
-          v-model="editForm.relativeRaanLowerDeg"
-          :precision="2"
-          :step="0.1"
-          controls-position="right"
-          style="width: 100%"
-        />
-      </el-form-item>
-      <el-form-item label="相对RAAN上边界deg" prop="relativeRaanUpperDeg">
-        <el-input-number
-          v-model="editForm.relativeRaanUpperDeg"
-          :precision="2"
-          :step="0.1"
-          controls-position="right"
-          style="width: 100%"
-        />
-      </el-form-item>
-      <el-form-item>
-        <el-button type="primary" @click="submitEdit" :loading="submitLoading">
-          {{ drawerMode === 'add' ? '保存' : '提交' }}
-        </el-button>
-        <el-button @click="drawerVisible = false">取消</el-button>
-      </el-form-item>
-    </el-form>
-  </el-drawer>
+  <!-- 新增/编辑对话框 -->
+  <SatelliteConfigurationEditDialog
+    ref="editDialogRef"
+    :satellite-cascader="satelliteCascader"
+    @success="handleQuery(false)"
+  />
 </template>
 
 <script setup lang="ts">
@@ -386,32 +196,32 @@ import { Download, Plus, Search } from '@element-plus/icons-vue'
 import { useElementSize } from '@vueuse/core'
 import type { VxeTableInstance } from 'vxe-table'
 
-import { nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
+import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import { useRoute } from 'vue-router'
 
-import type { FormInstance } from 'element-plus'
 import { ElMessage } from 'element-plus'
 
 import { Dialog } from '@monorepo/ui'
 
-import type {
-  BSatelliteDegConfig,
-  SatelliteDegConfigDTO,
-} from '@/api/generated/sat-space-dynamics'
+import type { BSatelliteDegConfig } from '@/api/generated/sat-space-dynamics'
+import { queryAuthedSatelliteGroup } from '@common/api/sat-basic/UserModel'
 import { useAppStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 import { satellteRaanConfigApi } from '@/utils/generatedRequest'
+
+import SatelliteConfigurationEditDialog from './SatelliteConfigurationEditDialog.vue'
 
 const app = useAppStore()
 const route = useRoute()
 
 // 对话框相关
 const dialogVisible = ref(false)
-const drawerVisible = ref(false)
-const drawerMode = ref<'add' | 'edit'>('edit')
 const loading = ref(false)
-const submitLoading = ref(false)
+
+// 编辑对话框引用
+const editDialogRef =
+  ref<InstanceType<typeof SatelliteConfigurationEditDialog>>()
 
 // 表格相关
 const satelliteTableRef = ref<VxeTableInstance>()
@@ -431,43 +241,47 @@ const satelliteIds = ref<any[]>([])
 const refSatelliteId = ref<any[]>([])
 const refVirSatelliteId = ref<any[]>([])
 const orbitHeightThreshold = ref<number | undefined>(undefined)
-const localTimeDnLeft = ref<string | undefined>(undefined)
-const localTimeDnRight = ref<string | undefined>(undefined)
-const relativeHeightUpper = ref<number | undefined>(undefined)
-const relativeHeightLower = ref<number | undefined>(undefined)
+const localTimeDnUpper = ref<string | undefined>(undefined)
+const localTimeDnDown = ref<string | undefined>(undefined)
 const orbitAvgHeightUpper = ref<number | undefined>(undefined)
 const orbitAvgHeightLower = ref<number | undefined>(undefined)
 const orbitApogeeHeightUpper = ref<number | undefined>(undefined)
 const orbitApogeeHeightLower = ref<number | undefined>(undefined)
 const orbitEccentricityUpper = ref<number | undefined>(undefined)
 const orbitEccentricityLower = ref<number | undefined>(undefined)
+const orbitArgLatitudeAngleUpper = ref<number | undefined>(undefined)
 const orbitArgLatitudeAngleLower = ref<number | undefined>(undefined)
+const orbitInclinationAngleUpper = ref<number | undefined>(undefined)
 const orbitInclinationAngleLower = ref<number | undefined>(undefined)
 
 // 表格数据
 const raanConfigList = ref<BSatelliteDegConfig[]>([])
 
-// 编辑/新增表单
-const editFormRef = ref<FormInstance>()
-const editForm = ref<SatelliteDegConfigDTO & { satelliteName?: string }>({
-  id: '',
-  satelliteId: '',
-  satelliteName: '',
-  refRelativeDeg: 0,
-  relativeLowerDeg: 0,
-  relativeUpperDeg: 0,
-  refRelativeRaanDeg: 0,
-  relativeRaanLowerDeg: 0,
-  relativeRaanUpperDeg: 0,
-  refSatelliteId: undefined,
-  virtualRefSatelliteId: undefined,
-})
-
 // 打开对话框
-const openDialog = () => {
+const openDialog = async () => {
   dialogVisible.value = true
   raanConfigList.value = []
-  satelliteCascader.value = app.satelliteGroupCascader
+
+  // 用 manage=false 单独请求卫星选择数据
+  const menuId = route.meta.id as string
+  const res = await queryAuthedSatelliteGroup(menuId, undefined, true)
+  if (res?.info) {
+    const data = res.info
+    satelliteCascader.value = Object.keys(data).map((i) => ({
+      label: i,
+      key: i,
+      value: data[i][0]?.constellationId || i,
+      cIds: data[i].map((j) => j.id),
+      children: data[i].map((j) => ({
+        label: j.cnName,
+        key: `${j.cnName}@${j.id}`,
+        value: j.id,
+        id: j.id,
+      })),
+    }))
+  } else {
+    satelliteCascader.value = app.satelliteGroupCascader
+  }
 
   // 在对话框显示后获取容器高度并查询
   nextTick(async () => {
@@ -482,17 +296,17 @@ const handleClose = () => {
   refSatelliteId.value = []
   refVirSatelliteId.value = []
   orbitHeightThreshold.value = undefined
-  localTimeDnLeft.value = undefined
-  localTimeDnRight.value = undefined
-  relativeHeightUpper.value = undefined
-  relativeHeightLower.value = undefined
+  localTimeDnUpper.value = undefined
+  localTimeDnDown.value = undefined
   orbitAvgHeightUpper.value = undefined
   orbitAvgHeightLower.value = undefined
   orbitApogeeHeightUpper.value = undefined
   orbitApogeeHeightLower.value = undefined
   orbitEccentricityUpper.value = undefined
   orbitEccentricityLower.value = undefined
+  orbitArgLatitudeAngleUpper.value = undefined
   orbitArgLatitudeAngleLower.value = undefined
+  orbitInclinationAngleUpper.value = undefined
   orbitInclinationAngleLower.value = undefined
   raanConfigList.value = []
 }
@@ -520,17 +334,17 @@ const handleQuery = async (showMessage = true) => {
         refSatelliteId: refSatId,
         refVirSatelliteId: refVirSatId,
         orbitHeightThreshold: orbitHeightThreshold.value,
-        localTimeDnLeft: localTimeDnLeft.value,
-        localTimeDnRight: localTimeDnRight.value,
-        relativeHeightUpper: relativeHeightUpper.value,
-        relativeHeightLower: relativeHeightLower.value,
+        localTimeDnUpper: localTimeDnUpper.value,
+        localTimeDnDown: localTimeDnDown.value,
         orbitAvgHeightUpper: orbitAvgHeightUpper.value,
         orbitAvgHeightLower: orbitAvgHeightLower.value,
         orbitApogeeHeightUpper: orbitApogeeHeightUpper.value,
         orbitApogeeHeightLower: orbitApogeeHeightLower.value,
         orbitEccentricityUpper: orbitEccentricityUpper.value,
         orbitEccentricityLower: orbitEccentricityLower.value,
+        orbitArgLatitudeAngleUpper: orbitArgLatitudeAngleUpper.value,
         orbitArgLatitudeAngleLower: orbitArgLatitudeAngleLower.value,
+        orbitInclinationAngleUpper: orbitInclinationAngleUpper.value,
         orbitInclinationAngleLower: orbitInclinationAngleLower.value,
       })
 
@@ -556,101 +370,23 @@ const exportTLE = () => {
 
 // 新增
 const handleAdd = () => {
-  drawerMode.value = 'add'
-  editForm.value = {
-    id: '',
-    satelliteId: '',
-    satelliteName: '',
-    refRelativeDeg: 0,
-    relativeLowerDeg: 0,
-    relativeUpperDeg: 0,
-    refRelativeRaanDeg: 0,
-    relativeRaanLowerDeg: 0,
-    relativeRaanUpperDeg: 0,
-    refSatelliteId: undefined,
-    virtualRefSatelliteId: undefined,
-  }
-  drawerVisible.value = true
+  editDialogRef.value?.openAdd()
 }
 
 // 编辑行
 const handleEdit = (row: BSatelliteDegConfig) => {
-  drawerMode.value = 'edit'
-  editForm.value = {
-    id: row.id,
-    satelliteId: row.satelliteId!,
-    satelliteName: row.satelliteName,
-    refRelativeDeg: row.refRelativeDeg,
-    relativeLowerDeg: row.relativeLowerDeg,
-    relativeUpperDeg: row.relativeUpperDeg,
-    refRelativeRaanDeg: row.refRelativeRaanDeg,
-    relativeRaanLowerDeg: row.relativeRaanLowerDeg,
-    relativeRaanUpperDeg: row.relativeRaanUpperDeg,
-    refSatelliteId: row.refSatelliteId,
-    virtualRefSatelliteId: row.virtualRefSatelliteId,
+  editDialogRef.value?.openEdit(row)
+}
+
+// 卫星选择变更时自动刷新
+watch(
+  [satelliteIds, refSatelliteId, refVirSatelliteId],
+  () => {
+    if (dialogVisible.value) {
+      handleQuery(false)
+    }
   }
-  drawerVisible.value = true
-}
-
-// 关闭抽屉
-const handleDrawerClose = () => {
-  editFormRef.value?.resetFields()
-  drawerVisible.value = false
-}
-
-// 提交新增/编辑
-const submitEdit = async () => {
-  try {
-    await editFormRef.value?.validate()
-    submitLoading.value = true
-
-    // 处理基准卫星级联选择器的值
-    let refSatId = editForm.value.refSatelliteId
-    if (Array.isArray(refSatId)) {
-      refSatId = refSatId[refSatId.length - 1] || undefined
-    }
-
-    let virtualRefSatId = editForm.value.virtualRefSatelliteId
-    if (Array.isArray(virtualRefSatId)) {
-      virtualRefSatId = virtualRefSatId[virtualRefSatId.length - 1] || undefined
-    }
-
-    // 新增时 satelliteId 取 refSatelliteId 的值
-    const satelliteId =
-      drawerMode.value === 'add' ? refSatId : editForm.value.satelliteId
-
-    const { data } =
-      await satellteRaanConfigApi.satellteRaanConfigControllerQuery({
-        id: editForm.value.id,
-        satelliteId: satelliteId ?? '',
-        satelliteName: editForm.value.satelliteName,
-        refRelativeDeg: editForm.value.refRelativeDeg,
-        relativeLowerDeg: editForm.value.relativeLowerDeg,
-        relativeUpperDeg: editForm.value.relativeUpperDeg,
-        refRelativeRaanDeg: editForm.value.refRelativeRaanDeg,
-        relativeRaanLowerDeg: editForm.value.relativeRaanLowerDeg,
-        relativeRaanUpperDeg: editForm.value.relativeRaanUpperDeg,
-        refSatelliteId: refSatId,
-        virtualRefSatelliteId: virtualRefSatId,
-      })
-
-    if (data.status) {
-      ElMessage.success(drawerMode.value === 'add' ? '新增成功' : '更新成功')
-      drawerVisible.value = false
-      await handleQuery(false)
-    } else {
-      ElMessage.error(
-        data.msg || (drawerMode.value === 'add' ? '新增失败' : '更新失败')
-      )
-    }
-  } catch (error: any) {
-    if (error?.message) {
-      ElMessage.error(error.message)
-    }
-  } finally {
-    submitLoading.value = false
-  }
-}
+)
 
 // 监听事件
 onMounted(() => {
@@ -697,7 +433,7 @@ onBeforeUnmount(() => {
         flex-shrink: 0;
         margin-right: 8px;
         font-size: 13px;
-        width: 140px;
+        width: 100px;
         color: var(--el-text-color-regular);
       }
 

@@ -1,14 +1,16 @@
 <template>
   <el-card shadow="never" :body-style="{ padding: '0px' }" class="h-full">
-    <div id="frameEcharts" class="h-full w-full min-w-[400px]" />
+    <div id="frameEcharts" class="h-full w-full min-w-[400px]"></div>
   </el-card>
 </template>
 
 <script setup lang="ts">
+import { useAppStore } from '@common/store'
+
 import { computed, nextTick, onMounted, watch } from 'vue'
 
-import { useAppStore } from '@common/store'
 import { useInstructionSendStore } from '../store/useInstructionSendStore'
+
 // TODO: 需要找到新项目中的 echarts 工具和 API
 // import TelemetryFrameModel from '@/api/...'
 

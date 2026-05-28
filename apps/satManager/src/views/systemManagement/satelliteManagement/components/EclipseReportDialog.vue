@@ -1,6 +1,6 @@
 <template>
   <Dialog
-    title="地影报告"
+    :title="`${satelliteName}-地影报告`"
     v-model:visible="dialogVisible"
     width="80%"
     :before-close="handleClose"
@@ -34,7 +34,6 @@
     </div>
     <div class="dialog__body-eclipse-container" ref="eclipseTableContainerRef">
       <vxe-table
-        ref="eclipseTableRef"
         :height="height"
         :loading="loading"
         :data="eclipseList"
@@ -44,19 +43,11 @@
         align="center"
       >
         <vxe-column type="seq" title="序号" width="80" />
-        <vxe-column
-          field="startTimeLclg"
-          title="Start Time (LCLG)"
-          min-width="220"
-        />
-        <vxe-column
-          field="stopTimeLclg"
-          title="Stop Time (LCLG)"
-          min-width="220"
-        />
+        <vxe-column field="startTime" title="进地影时" min-width="220" />
+        <vxe-column field="stopTime" title="出地影时" min-width="220" />
         <vxe-column
           field="durationMin"
-          title="Duration (min)"
+          title="在影时长(Min)"
           min-width="160"
         />
       </vxe-table>
@@ -75,7 +66,6 @@
 import { Download } from '@element-plus/icons-vue'
 import { useElementSize } from '@vueuse/core'
 import dayjs from 'dayjs'
-import type { VxeTableInstance } from 'vxe-table'
 
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 
@@ -89,10 +79,10 @@ import orekitApi, {
 import eventbus from '@/utils/eventbus'
 
 const dialogVisible = ref(false)
-const eclipseTableRef = ref<VxeTableInstance>()
 
 const queryDate = ref('')
 const satelliteId = ref('')
+const satelliteName = ref('')
 const loading = ref(false)
 const eclipseList = ref<TleEclipseWindowVo[]>([])
 const eclipseTableContainerRef = ref<HTMLElement>()
@@ -106,10 +96,11 @@ const handleClose = () => {
   dialogVisible.value = false
 }
 
-const openDialog = (id: string) => {
+const openDialog = (id: string, name: string) => {
   resetQueryDate()
   dialogVisible.value = true
   satelliteId.value = id
+  satelliteName.value = name
   fetchEclipseReport()
 }
 
@@ -147,6 +138,7 @@ const fetchEclipseReport = async () => {
 
     if (response.status && response.info) {
       eclipseList.value = response.info
+      console.log(response.info)
     } else {
       eclipseList.value = []
     }
@@ -158,11 +150,26 @@ const fetchEclipseReport = async () => {
   }
 }
 
-const exportEclipseReport = () => {
-  eclipseTableRef.value?.exportData({
-    type: 'csv',
-    original: true,
-  })
+const exportEclipseReport = async () => {
+  const XLSX = await import('xlsx')
+  const headers = ['序号', '进地影时', '出地影时', '在影时长(Min)']
+  const rows = eclipseList.value.map((item, i) => ({
+    序号: i + 1,
+    '进地影时': item.startTime ?? '',
+    '出地影时': item.stopTime ?? '',
+    '在影时长(Min)': item.durationMin ?? '',
+  }))
+  const ws = XLSX.utils.json_to_sheet(rows, { header: headers })
+  // 强制时间列为文本格式，防止Excel自动识别为日期
+  for (let R = 1; R <= rows.length; R++) {
+    for (let C = 1; C <= 2; C++) {
+      const cell = ws[XLSX.utils.encode_cell({ r: R, c: C })]
+      if (cell) cell.z = '@'
+    }
+  }
+  const wb = XLSX.utils.book_new()
+  XLSX.utils.book_append_sheet(wb, ws, 'Eclipse Report')
+  XLSX.writeFile(wb, `EclipseReport_${queryDate.value}.xlsx`)
 }
 </script>
 

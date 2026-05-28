@@ -29,6 +29,7 @@ export interface ParamDataQueryConditionDTO {
     'accurateSatelliteTime'?: boolean;
     'showErrorSatelliteTimeData'?: boolean;
     'calcScore'?: boolean;
+    'algorithmParamIds'?: Array<string>;
 }
 
 export const ParamDataQueryConditionDTOParamTypesEnum = {

@@ -52,7 +52,7 @@
                 <path
                   fill="currentColor"
                   d="M854.6 288.7c0.4 1 0.7 2.1 0.9 3.1l0.2 1.4v571.5c0 38.6-31.4 70-70 70H238.3c-38.6 0-70-31.4-70-70V159.3c0-38.6 31.4-70 70-70h396.6c1.1 0 2.2 0.3 3.3 0.9l1.3 0.2c0.9 0.2 1.9 0.6 2.8 1l1.1 0.6 211.2 196.7zM608 162.3v174.4h174.4L608 162.3z m176.6 244.4H568V162.3H238.3v702.4h546.3V406.7z"
-                ></path>
+                />
               </svg>
             </div>
             <div class="flex flex-col overflow-hidden">
@@ -73,7 +73,13 @@
                 <span v-else class="status-text success flex items-center">
                   <i class="el-icon-success mr-1"></i>
                   解析成功
-                  <Button type="primary" link class="ml-2" size="small" @click="restUpload">
+                  <Button
+                    type="primary"
+                    link
+                    class="ml-2"
+                    size="small"
+                    @click="restUpload"
+                  >
                     重新上传
                   </Button>
                 </span>
@@ -108,7 +114,7 @@
                 :key="index"
                 :label="item.groupName"
                 :name="`${index}`"
-              ></el-tab-pane>
+              />
             </el-tabs>
 
             <vxe-table

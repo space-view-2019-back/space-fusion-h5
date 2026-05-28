@@ -40,4 +40,13 @@ export default class SatelliteAPI {
       }
     )
   }
+  /**
+   * 批量获取卫星 ID 列表
+   */
+  static batchSatelliteIds(satelliteId: string) {
+    return axios.postJson<string[]>(
+      `/sat-basic/satellite/batchSatelliteIds`,
+      { satelliteId }
+    )
+  }
 }

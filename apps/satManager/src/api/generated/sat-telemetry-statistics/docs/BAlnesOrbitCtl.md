@@ -16,6 +16,7 @@ Name | Type | Description | Notes
 **createAt** | **string** |  | [optional] [default to undefined]
 **createBy** | **string** |  | [optional] [default to undefined]
 **startTime** | **string** |  | [optional] [default to undefined]
+**groupPlan** | **boolean** |  | [optional] [default to undefined]
 **endTime** | **string** |  | [optional] [default to undefined]
 **planList** | **object** |  | [optional] [default to undefined]
 **satelliteName** | **string** |  | [optional] [default to undefined]
@@ -37,6 +38,7 @@ const instance: BAlnesOrbitCtl = {
     createAt,
     createBy,
     startTime,
+    groupPlan,
     endTime,
     planList,
     satelliteName,

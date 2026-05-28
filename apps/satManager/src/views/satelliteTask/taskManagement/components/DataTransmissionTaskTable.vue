@@ -38,17 +38,9 @@
         </template>
       </vxe-column>
 
-      <vxe-column
-        field="scheduledStartTime"
-        title="计划开始时间"
-        width="140"
-      ></vxe-column>
+      <vxe-column field="scheduledStartTime" title="计划开始时间" width="140" />
 
-      <vxe-column
-        field="scheduledEndTime"
-        title="计划结束时间"
-        width="140"
-      ></vxe-column>
+      <vxe-column field="scheduledEndTime" title="计划结束时间" width="140" />
 
       <vxe-column field="scheduledDuration" title="计划时长(秒)" width="100" />
 

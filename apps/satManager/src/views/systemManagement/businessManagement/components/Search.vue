@@ -48,7 +48,7 @@
     </div>
 
     <div class="ml-auto flex gap-2">
-        <Button
+      <Button
         type="primary"
         size="small"
         @click="$emit('add')"

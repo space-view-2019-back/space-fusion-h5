@@ -24,6 +24,7 @@ import {
   InstructionGroupControllerApi,
   ParamControllerApi,
   ParamImageControllerApi,
+  ParamReportApi,
   ProviderControllerApi,
   SatelliteControllerApi,
   // SatelliteStationControllerApi,
@@ -185,6 +186,12 @@ const spaceDynamicsApiConfiguration = new SpaceDynamicsConfiguration({
 })
 
 // ==================== sat-basic 模块 API 实例 ====================
+
+export const paramReoirtApi = new ParamReportApi(
+  basicApiConfiguration,
+  undefined,
+  axiosInstance
+)
 
 export const authRangeApi = new AuthRangeControllerApi(
   basicApiConfiguration,

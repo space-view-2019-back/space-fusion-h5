@@ -42,7 +42,7 @@
                 :width="columnWidth.code"
               >
                 <template #default="{ row }">
-                  <div v-text="row.code" style="cursor: pointer" />
+                  <div v-text="row.code" style="cursor: pointer"></div>
                 </template>
               </vxe-column>
 
@@ -63,7 +63,7 @@
                     v-text="row.name"
                     :class="{ instructionDisabled: row.isDisable }"
                     style="cursor: pointer"
-                  />
+                  ></div>
                 </template>
               </vxe-column>
 
@@ -527,7 +527,9 @@ const cancelCurrentRow = () => {
   console.log($table, 'tableRef')
   if ($table) {
     if (Array.isArray($table)) {
-      const index = insTypes.value.findIndex((item) => item === currentInsType.value)
+      const index = insTypes.value.findIndex(
+        (item) => item === currentInsType.value
+      )
       if (index !== -1 && $table[index]) {
         return $table[index].clearCurrentRow()
       }
@@ -544,7 +546,9 @@ const getCurrentEvent = () => {
   console.log($table, 'tableRef')
   if ($table) {
     if (Array.isArray($table)) {
-      const index = insTypes.value.findIndex((item) => item === currentInsType.value)
+      const index = insTypes.value.findIndex(
+        (item) => item === currentInsType.value
+      )
       if (index !== -1 && $table[index]) {
         return $table[index].getCurrentRecord()
       }

@@ -29,6 +29,7 @@ export interface PackParam {
   v: string
   p?: string
   atv: number
+  optionsStr?: string
 
   paramId?: string
   rawValue?: string

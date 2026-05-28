@@ -20,6 +20,8 @@ Name | Type | Description | Notes
 **chiefDesigner** | **string** |  | [optional] [default to undefined]
 **operationsManager** | **string** |  | [optional] [default to undefined]
 **satelliteExpInfo** | [**SatelliteExpInfo**](SatelliteExpInfo.md) |  | [default to undefined]
+**taskStage** | **string** |  | [default to undefined]
+**deorbitedTime** | **string** |  | [optional] [default to undefined]
 **stationIdList** | **Array&lt;string&gt;** |  | [optional] [default to undefined]
 
 ## Example
@@ -43,6 +45,8 @@ const instance: SaveSatelliteVo = {
     chiefDesigner,
     operationsManager,
     satelliteExpInfo,
+    taskStage,
+    deorbitedTime,
     stationIdList,
 };
 ```

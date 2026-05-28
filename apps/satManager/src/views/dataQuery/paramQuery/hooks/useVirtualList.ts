@@ -1,4 +1,5 @@
 import { useVirtualizer } from '@tanstack/vue-virtual'
+
 import { computed, type ComputedRef, type Ref } from 'vue'
 
 /**
@@ -41,4 +42,3 @@ export const useVirtualList = <T>(
     totalSize,
   }
 }
-

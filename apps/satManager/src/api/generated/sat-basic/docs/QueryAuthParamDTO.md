@@ -8,6 +8,7 @@ Name | Type | Description | Notes
 **satelliteId** | **string** |  | [default to undefined]
 **onlyPackage** | **boolean** |  | [optional] [default to undefined]
 **showDesc** | **boolean** |  | [optional] [default to undefined]
+**querySource** | **string** |  | [optional] [default to undefined]
 
 ## Example
 
@@ -18,6 +19,7 @@ const instance: QueryAuthParamDTO = {
     satelliteId,
     onlyPackage,
     showDesc,
+    querySource,
 };
 ```
 
