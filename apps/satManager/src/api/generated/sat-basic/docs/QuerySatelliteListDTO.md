@@ -7,6 +7,7 @@ Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **constellationId** | **string** |  | [optional] [default to undefined]
 **cnName** | **string** |  | [optional] [default to undefined]
+**manage** | **boolean** |  | [optional] [default to undefined]
 
 ## Example
 
@@ -16,6 +17,7 @@ import { QuerySatelliteListDTO } from './api';
 const instance: QuerySatelliteListDTO = {
     constellationId,
     cnName,
+    manage,
 };
 ```
 

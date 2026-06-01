@@ -24,17 +24,27 @@ import { BASE_PATH, COLLECTION_FORMATS, type RequestArgs, BaseAPI, RequiredError
 // @ts-ignore
 import type { CommonResponseEclipseCycleResultVO } from '../models';
 // @ts-ignore
+import type { CommonResponseGnssOrbitPropagateVO } from '../models';
+// @ts-ignore
+import type { CommonResponseListGnssOrbitPropagateVO } from '../models';
+// @ts-ignore
 import type { CommonResponseListStationVisibilityResult } from '../models';
+// @ts-ignore
+import type { CommonResponseListTleWindowItemVO } from '../models';
 // @ts-ignore
 import type { CommonResponseObject } from '../models';
 // @ts-ignore
 import type { EclipseCycleQueryDTO } from '../models';
+// @ts-ignore
+import type { GnssOrbitPropagateDTO } from '../models';
 // @ts-ignore
 import type { ImagingAnalysisConditionDTO } from '../models';
 // @ts-ignore
 import type { ImagingBatchAnalysisConditionDTO } from '../models';
 // @ts-ignore
 import type { StationVisibilityAnalysisDTO } from '../models';
+// @ts-ignore
+import type { TleWindowQueryDTO } from '../models';
 /**
  * OrekitControllerApi - axios parameter creator
  */
@@ -256,6 +266,114 @@ export const OrekitControllerApiAxiosParamCreator = function (configuration?: Co
                 options: localVarRequestOptions,
             };
         },
+        /**
+         * 将前一时刻GNSS递推至当前时刻，返回轨道姿态误差欧拉角，供星上异常定位算法使用
+         * @summary GNSS轨道递推误差计算
+         * @param {GnssOrbitPropagateDTO} gnssOrbitPropagateDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        orekitControllerPropagateGnssOrbitError: async (gnssOrbitPropagateDTO: GnssOrbitPropagateDTO, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'gnssOrbitPropagateDTO' is not null or undefined
+            assertParamExists('orekitControllerPropagateGnssOrbitError', 'gnssOrbitPropagateDTO', gnssOrbitPropagateDTO)
+            const localVarPath = `/orekit/propagateGnssOrbitError`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(gnssOrbitPropagateDTO, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 批量将前一时刻GNSS递推至当前时刻，返回轨道姿态误差欧拉角列表，供星上异常定位算法使用
+         * @summary GNSS轨道递推误差批量计算
+         * @param {Array<GnssOrbitPropagateDTO>} gnssOrbitPropagateDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        orekitControllerPropagateGnssOrbitErrorBatch: async (gnssOrbitPropagateDTO: Array<GnssOrbitPropagateDTO>, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'gnssOrbitPropagateDTO' is not null or undefined
+            assertParamExists('orekitControllerPropagateGnssOrbitErrorBatch', 'gnssOrbitPropagateDTO', gnssOrbitPropagateDTO)
+            const localVarPath = `/orekit/propagateGnssOrbitErrorBatch`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(gnssOrbitPropagateDTO, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 取上月最后一周最新TLE，计算当月1日起35天内的地影进出时间窗口列表
+         * @summary 查询卫星月度地影时间窗口
+         * @param {TleWindowQueryDTO} tleWindowQueryDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        orekitControllerQueryTleEclipseWindows: async (tleWindowQueryDTO: TleWindowQueryDTO, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'tleWindowQueryDTO' is not null or undefined
+            assertParamExists('orekitControllerQueryTleEclipseWindows', 'tleWindowQueryDTO', tleWindowQueryDTO)
+            const localVarPath = `/orekit/queryTleEclipseWindows`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(tleWindowQueryDTO, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
     }
 };
 
@@ -343,6 +461,45 @@ export const OrekitControllerApiFp = function(configuration?: Configuration) {
             const localVarOperationServerBasePath = operationServerMap['OrekitControllerApi.orekitControllerCalculateEclipseCycles']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
+        /**
+         * 将前一时刻GNSS递推至当前时刻，返回轨道姿态误差欧拉角，供星上异常定位算法使用
+         * @summary GNSS轨道递推误差计算
+         * @param {GnssOrbitPropagateDTO} gnssOrbitPropagateDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async orekitControllerPropagateGnssOrbitError(gnssOrbitPropagateDTO: GnssOrbitPropagateDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseGnssOrbitPropagateVO>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.orekitControllerPropagateGnssOrbitError(gnssOrbitPropagateDTO, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['OrekitControllerApi.orekitControllerPropagateGnssOrbitError']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 批量将前一时刻GNSS递推至当前时刻，返回轨道姿态误差欧拉角列表，供星上异常定位算法使用
+         * @summary GNSS轨道递推误差批量计算
+         * @param {Array<GnssOrbitPropagateDTO>} gnssOrbitPropagateDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async orekitControllerPropagateGnssOrbitErrorBatch(gnssOrbitPropagateDTO: Array<GnssOrbitPropagateDTO>, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseListGnssOrbitPropagateVO>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.orekitControllerPropagateGnssOrbitErrorBatch(gnssOrbitPropagateDTO, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['OrekitControllerApi.orekitControllerPropagateGnssOrbitErrorBatch']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 取上月最后一周最新TLE，计算当月1日起35天内的地影进出时间窗口列表
+         * @summary 查询卫星月度地影时间窗口
+         * @param {TleWindowQueryDTO} tleWindowQueryDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async orekitControllerQueryTleEclipseWindows(tleWindowQueryDTO: TleWindowQueryDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseListTleWindowItemVO>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.orekitControllerQueryTleEclipseWindows(tleWindowQueryDTO, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['OrekitControllerApi.orekitControllerQueryTleEclipseWindows']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
     }
 };
 
@@ -412,6 +569,36 @@ export const OrekitControllerApiFactory = function (configuration?: Configuratio
         orekitControllerCalculateEclipseCycles(eclipseCycleQueryDTO: EclipseCycleQueryDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseEclipseCycleResultVO> {
             return localVarFp.orekitControllerCalculateEclipseCycles(eclipseCycleQueryDTO, options).then((request) => request(axios, basePath));
         },
+        /**
+         * 将前一时刻GNSS递推至当前时刻，返回轨道姿态误差欧拉角，供星上异常定位算法使用
+         * @summary GNSS轨道递推误差计算
+         * @param {GnssOrbitPropagateDTO} gnssOrbitPropagateDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        orekitControllerPropagateGnssOrbitError(gnssOrbitPropagateDTO: GnssOrbitPropagateDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseGnssOrbitPropagateVO> {
+            return localVarFp.orekitControllerPropagateGnssOrbitError(gnssOrbitPropagateDTO, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 批量将前一时刻GNSS递推至当前时刻，返回轨道姿态误差欧拉角列表，供星上异常定位算法使用
+         * @summary GNSS轨道递推误差批量计算
+         * @param {Array<GnssOrbitPropagateDTO>} gnssOrbitPropagateDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        orekitControllerPropagateGnssOrbitErrorBatch(gnssOrbitPropagateDTO: Array<GnssOrbitPropagateDTO>, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListGnssOrbitPropagateVO> {
+            return localVarFp.orekitControllerPropagateGnssOrbitErrorBatch(gnssOrbitPropagateDTO, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 取上月最后一周最新TLE，计算当月1日起35天内的地影进出时间窗口列表
+         * @summary 查询卫星月度地影时间窗口
+         * @param {TleWindowQueryDTO} tleWindowQueryDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        orekitControllerQueryTleEclipseWindows(tleWindowQueryDTO: TleWindowQueryDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListTleWindowItemVO> {
+            return localVarFp.orekitControllerQueryTleEclipseWindows(tleWindowQueryDTO, options).then((request) => request(axios, basePath));
+        },
     };
 };
 
@@ -472,6 +659,33 @@ export interface OrekitControllerApiInterface {
      * @throws {RequiredError}
      */
     orekitControllerCalculateEclipseCycles(eclipseCycleQueryDTO: EclipseCycleQueryDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseEclipseCycleResultVO>;
+
+    /**
+     * 将前一时刻GNSS递推至当前时刻，返回轨道姿态误差欧拉角，供星上异常定位算法使用
+     * @summary GNSS轨道递推误差计算
+     * @param {GnssOrbitPropagateDTO} gnssOrbitPropagateDTO 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    orekitControllerPropagateGnssOrbitError(gnssOrbitPropagateDTO: GnssOrbitPropagateDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseGnssOrbitPropagateVO>;
+
+    /**
+     * 批量将前一时刻GNSS递推至当前时刻，返回轨道姿态误差欧拉角列表，供星上异常定位算法使用
+     * @summary GNSS轨道递推误差批量计算
+     * @param {Array<GnssOrbitPropagateDTO>} gnssOrbitPropagateDTO 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    orekitControllerPropagateGnssOrbitErrorBatch(gnssOrbitPropagateDTO: Array<GnssOrbitPropagateDTO>, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListGnssOrbitPropagateVO>;
+
+    /**
+     * 取上月最后一周最新TLE，计算当月1日起35天内的地影进出时间窗口列表
+     * @summary 查询卫星月度地影时间窗口
+     * @param {TleWindowQueryDTO} tleWindowQueryDTO 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    orekitControllerQueryTleEclipseWindows(tleWindowQueryDTO: TleWindowQueryDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListTleWindowItemVO>;
 
 }
 
@@ -543,6 +757,39 @@ export class OrekitControllerApi extends BaseAPI implements OrekitControllerApiI
      */
     public orekitControllerCalculateEclipseCycles(eclipseCycleQueryDTO: EclipseCycleQueryDTO, options?: RawAxiosRequestConfig) {
         return OrekitControllerApiFp(this.configuration).orekitControllerCalculateEclipseCycles(eclipseCycleQueryDTO, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 将前一时刻GNSS递推至当前时刻，返回轨道姿态误差欧拉角，供星上异常定位算法使用
+     * @summary GNSS轨道递推误差计算
+     * @param {GnssOrbitPropagateDTO} gnssOrbitPropagateDTO 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public orekitControllerPropagateGnssOrbitError(gnssOrbitPropagateDTO: GnssOrbitPropagateDTO, options?: RawAxiosRequestConfig) {
+        return OrekitControllerApiFp(this.configuration).orekitControllerPropagateGnssOrbitError(gnssOrbitPropagateDTO, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 批量将前一时刻GNSS递推至当前时刻，返回轨道姿态误差欧拉角列表，供星上异常定位算法使用
+     * @summary GNSS轨道递推误差批量计算
+     * @param {Array<GnssOrbitPropagateDTO>} gnssOrbitPropagateDTO 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public orekitControllerPropagateGnssOrbitErrorBatch(gnssOrbitPropagateDTO: Array<GnssOrbitPropagateDTO>, options?: RawAxiosRequestConfig) {
+        return OrekitControllerApiFp(this.configuration).orekitControllerPropagateGnssOrbitErrorBatch(gnssOrbitPropagateDTO, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 取上月最后一周最新TLE，计算当月1日起35天内的地影进出时间窗口列表
+     * @summary 查询卫星月度地影时间窗口
+     * @param {TleWindowQueryDTO} tleWindowQueryDTO 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public orekitControllerQueryTleEclipseWindows(tleWindowQueryDTO: TleWindowQueryDTO, options?: RawAxiosRequestConfig) {
+        return OrekitControllerApiFp(this.configuration).orekitControllerQueryTleEclipseWindows(tleWindowQueryDTO, options).then((request) => request(this.axios, this.basePath));
     }
 }
 

@@ -11,6 +11,7 @@ Name | Type | Description | Notes
 **ignitionStartTime** | **string** |  | [optional] [default to undefined]
 **ignitionEndTime** | **string** |  | [optional] [default to undefined]
 **ignitionSec** | **string** |  | [optional] [default to undefined]
+**estimatedFuel** | **number** |  | [optional] [default to undefined]
 
 ## Example
 
@@ -24,6 +25,7 @@ const instance: FUREQ13IgnitionTimingDTO = {
     ignitionStartTime,
     ignitionEndTime,
     ignitionSec,
+    estimatedFuel,
 };
 ```
 

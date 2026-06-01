@@ -97,7 +97,7 @@
           field="refRelativeDeg"
           min-width="180"
         />
-   
+
         <vxe-column title="相对相位[下-上]Deg" min-width="160">
           <template #default="{ row }">
             [{{ row.relativeLowerDeg }} , {{ row.relativeUpperDeg }}]
@@ -115,7 +115,7 @@
             [{{ row.relativeRaanLowerDeg }} , {{ row.relativeRaanUpperDeg }}]
           </template>
         </vxe-column>
-        
+
         <vxe-column
           title="轨道高度阈值(km)"
           field="orbitHeightThreshold"
@@ -128,17 +128,19 @@
         </vxe-column>
         <vxe-column title="轨道平均高度[下-上]Deg" min-width="180">
           <template #default="{ row }">
-            [{{ row.orbitAvgHeightLower }}  , {{ row.orbitAvgHeightUpper }}]
+            [{{ row.orbitAvgHeightLower }} , {{ row.orbitAvgHeightUpper }}]
           </template>
         </vxe-column>
         <vxe-column title="轨道近地点高度[下-上]Deg" min-width="180">
           <template #default="{ row }">
-            [{{ row.orbitApogeeHeightLower }} , {{ row.orbitApogeeHeightUpper }}]
+            [{{ row.orbitApogeeHeightLower }} ,
+            {{ row.orbitApogeeHeightUpper }}]
           </template>
         </vxe-column>
         <vxe-column title="轨道偏心率[下-上]Deg" min-width="160">
           <template #default="{ row }">
-            [{{ row.orbitEccentricityLower }} , {{ row.orbitEccentricityUpper }}]
+            [{{ row.orbitEccentricityLower }} ,
+            {{ row.orbitEccentricityUpper }}]
           </template>
         </vxe-column>
         <vxe-column title="轨道近地点幅角[下-上]Deg" min-width="180">
@@ -153,11 +155,34 @@
             {{ row.orbitInclinationAngleUpper }}]
           </template>
         </vxe-column>
-        <vxe-column title="是否启用" field="enableFlag" min-width="80" fixed="right">
+        <vxe-column
+          title="是否启用"
+          field="enableFlag"
+          min-width="90"
+          fixed="right"
+        >
           <template #default="{ row }">
-            <span :style="{ color: row.enableFlag ? '#67C23A' : '#F56C6C' }">
-              {{ row.enableFlag ? '是' : '否' }}
-            </span>
+            <div class="flex items-center justify-center" @click.stop>
+              <el-switch
+                v-if="hasAuth('是否启用升交点赤经配置', route)"
+                v-model="row.enableFlag"
+                :loading="toggleLoadingId === row.id"
+                :before-change="() => handleToggleEnable(row)"
+                inline-prompt
+                active-text=""
+                inactive-text=""
+                style="
+                  --el-switch-on-color: #67c23a;
+                  --el-switch-off-color: #f56c6c;
+                "
+              />
+              <span
+                v-else
+                :style="{ color: row.enableFlag ? '#67c23a' : '#f56c6c' }"
+              >
+                {{ row.enableFlag ? '是' : '否' }}
+              </span>
+            </div>
           </template>
         </vxe-column>
         <vxe-column title="操作" min-width="120" fixed="right">
@@ -192,6 +217,8 @@
 </template>
 
 <script setup lang="ts">
+import { queryAuthedSatelliteGroup } from '@common/api/sat-basic/UserModel'
+import { hasAuth } from '@common/directive/vAuth'
 import { Download, Plus, Search } from '@element-plus/icons-vue'
 import { useElementSize } from '@vueuse/core'
 import type { VxeTableInstance } from 'vxe-table'
@@ -205,7 +232,6 @@ import { ElMessage } from 'element-plus'
 import { Dialog } from '@monorepo/ui'
 
 import type { BSatelliteDegConfig } from '@/api/generated/sat-space-dynamics'
-import { queryAuthedSatelliteGroup } from '@common/api/sat-basic/UserModel'
 import { useAppStore } from '@/store'
 import eventbus from '@/utils/eventbus'
 import { satellteRaanConfigApi } from '@/utils/generatedRequest'
@@ -256,6 +282,46 @@ const orbitInclinationAngleLower = ref<number | undefined>(undefined)
 
 // 表格数据
 const raanConfigList = ref<BSatelliteDegConfig[]>([])
+const toggleLoadingId = ref<string>()
+
+// 切换启用状态
+const handleToggleEnable = async (row: BSatelliteDegConfig) => {
+  if (!row.id) {
+    ElMessage.error('配置ID不存在')
+    return false
+  }
+
+  const enableFlag = !row.enableFlag
+  toggleLoadingId.value = row.id
+
+  try {
+    const { data } =
+      await satellteRaanConfigApi.satellteRaanConfigControllerToggleEnable({
+        id: row.id,
+        enableFlag,
+      })
+
+    if (data.status) {
+      ElMessage.success(enableFlag ? '已启用' : '已禁用')
+      if (enableFlag) {
+        raanConfigList.value.forEach((item) => {
+          if (item.satelliteId === row.satelliteId && item.id !== row.id) {
+            item.enableFlag = false
+          }
+        })
+      }
+      return true
+    }
+
+    ElMessage.error(data.msg || '操作失败')
+    return false
+  } catch (error: any) {
+    ElMessage.error(error.message || '操作失败')
+    return false
+  } finally {
+    toggleLoadingId.value = undefined
+  }
+}
 
 // 打开对话框
 const openDialog = async () => {
@@ -379,14 +445,11 @@ const handleEdit = (row: BSatelliteDegConfig) => {
 }
 
 // 卫星选择变更时自动刷新
-watch(
-  [satelliteIds, refSatelliteId, refVirSatelliteId],
-  () => {
-    if (dialogVisible.value) {
-      handleQuery(false)
-    }
+watch([satelliteIds, refSatelliteId, refVirSatelliteId], () => {
+  if (dialogVisible.value) {
+    handleQuery(false)
   }
-)
+})
 
 // 监听事件
 onMounted(() => {

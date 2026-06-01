@@ -31,6 +31,7 @@ export interface BAlnesMeanOrbit {
     'meanAnomaly'?: number;
     'argOfLat'?: number;
     'lastGnssData'?: string;
+    'msg'?: string;
     'orbitalElements'?: OrbitalElements;
     'j2000Orbit'?: string;
     'semiMajorAxisM'?: number;

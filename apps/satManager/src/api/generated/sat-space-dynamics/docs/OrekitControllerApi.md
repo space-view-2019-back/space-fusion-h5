@@ -1,6 +1,6 @@
 # OrekitControllerApi
 
-All URIs are relative to *http://10.67.206.150:32101/sat-space-dynamics*
+All URIs are relative to *http://10.67.206.11:32101/sat-space-dynamics*
 
 |Method | HTTP request | Description|
 |------------- | ------------- | -------------|
@@ -10,6 +10,9 @@ All URIs are relative to *http://10.67.206.150:32101/sat-space-dynamics*
 |[**orekitControllerAnalyseStationVisibility**](#orekitcontrolleranalysestationvisibility) | **POST** /orekit/analyseStationVisibility | 测控分析可见性|
 |[**orekitControllerAnalyseYawAngleRange**](#orekitcontrolleranalyseyawanglerange) | **POST** /orekit/analyseYawAngleRange | 分析可见侧摆角范围|
 |[**orekitControllerCalculateEclipseCycles**](#orekitcontrollercalculateeclipsecycles) | **POST** /orekit/calculateEclipseCycles | 查询卫星地影周期|
+|[**orekitControllerPropagateGnssOrbitError**](#orekitcontrollerpropagategnssorbiterror) | **POST** /orekit/propagateGnssOrbitError | GNSS轨道递推误差计算|
+|[**orekitControllerPropagateGnssOrbitErrorBatch**](#orekitcontrollerpropagategnssorbiterrorbatch) | **POST** /orekit/propagateGnssOrbitErrorBatch | GNSS轨道递推误差批量计算|
+|[**orekitControllerQueryTleEclipseWindows**](#orekitcontrollerquerytleeclipsewindows) | **POST** /orekit/queryTleEclipseWindows | 查询卫星月度地影时间窗口|
 
 # **orekitControllerAnalyseAllYawAngleVisibilityBatch**
 > CommonResponseObject orekitControllerAnalyseAllYawAngleVisibilityBatch(imagingBatchAnalysisConditionDTO)
@@ -305,6 +308,161 @@ const { status, data } = await apiInstance.orekitControllerCalculateEclipseCycle
 ### Return type
 
 **CommonResponseEclipseCycleResultVO**
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: */*
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+|**200** | OK |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **orekitControllerPropagateGnssOrbitError**
+> CommonResponseGnssOrbitPropagateVO orekitControllerPropagateGnssOrbitError(gnssOrbitPropagateDTO)
+
+将前一时刻GNSS递推至当前时刻，返回轨道姿态误差欧拉角，供星上异常定位算法使用
+
+### Example
+
+```typescript
+import {
+    OrekitControllerApi,
+    Configuration,
+    GnssOrbitPropagateDTO
+} from './api';
+
+const configuration = new Configuration();
+const apiInstance = new OrekitControllerApi(configuration);
+
+let gnssOrbitPropagateDTO: GnssOrbitPropagateDTO; //
+
+const { status, data } = await apiInstance.orekitControllerPropagateGnssOrbitError(
+    gnssOrbitPropagateDTO
+);
+```
+
+### Parameters
+
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **gnssOrbitPropagateDTO** | **GnssOrbitPropagateDTO**|  | |
+
+
+### Return type
+
+**CommonResponseGnssOrbitPropagateVO**
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: */*
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+|**200** | OK |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **orekitControllerPropagateGnssOrbitErrorBatch**
+> CommonResponseListGnssOrbitPropagateVO orekitControllerPropagateGnssOrbitErrorBatch(gnssOrbitPropagateDTO)
+
+批量将前一时刻GNSS递推至当前时刻，返回轨道姿态误差欧拉角列表，供星上异常定位算法使用
+
+### Example
+
+```typescript
+import {
+    OrekitControllerApi,
+    Configuration
+} from './api';
+
+const configuration = new Configuration();
+const apiInstance = new OrekitControllerApi(configuration);
+
+let gnssOrbitPropagateDTO: Array<GnssOrbitPropagateDTO>; //
+
+const { status, data } = await apiInstance.orekitControllerPropagateGnssOrbitErrorBatch(
+    gnssOrbitPropagateDTO
+);
+```
+
+### Parameters
+
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **gnssOrbitPropagateDTO** | **Array<GnssOrbitPropagateDTO>**|  | |
+
+
+### Return type
+
+**CommonResponseListGnssOrbitPropagateVO**
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: */*
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+|**200** | OK |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **orekitControllerQueryTleEclipseWindows**
+> CommonResponseListTleWindowItemVO orekitControllerQueryTleEclipseWindows(tleWindowQueryDTO)
+
+取上月最后一周最新TLE，计算当月1日起35天内的地影进出时间窗口列表
+
+### Example
+
+```typescript
+import {
+    OrekitControllerApi,
+    Configuration,
+    TleWindowQueryDTO
+} from './api';
+
+const configuration = new Configuration();
+const apiInstance = new OrekitControllerApi(configuration);
+
+let tleWindowQueryDTO: TleWindowQueryDTO; //
+
+const { status, data } = await apiInstance.orekitControllerQueryTleEclipseWindows(
+    tleWindowQueryDTO
+);
+```
+
+### Parameters
+
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **tleWindowQueryDTO** | **TleWindowQueryDTO**|  | |
+
+
+### Return type
+
+**CommonResponseListTleWindowItemVO**
 
 ### Authorization
 

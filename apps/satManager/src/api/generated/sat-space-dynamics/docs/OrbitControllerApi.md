@@ -1,6 +1,6 @@
 # OrbitControllerApi
 
-All URIs are relative to *http://10.67.206.150:32101/sat-space-dynamics*
+All URIs are relative to *http://10.67.206.11:32101/sat-space-dynamics*
 
 |Method | HTTP request | Description|
 |------------- | ------------- | -------------|

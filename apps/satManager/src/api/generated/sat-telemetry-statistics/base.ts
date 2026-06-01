@@ -19,7 +19,7 @@ import type { Configuration } from './configuration';
 import type { AxiosPromise, AxiosInstance, RawAxiosRequestConfig } from 'axios';
 import globalAxios from 'axios';
 
-export const BASE_PATH = "http://10.67.206.150:32101/sat-telemetry-statistics".replace(/\/+$/, "");
+export const BASE_PATH = "http://10.67.206.11:32101/sat-telemetry-statistics".replace(/\/+$/, "");
 
 export const COLLECTION_FORMATS = {
     csv: ",",

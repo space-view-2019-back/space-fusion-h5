@@ -1,9 +1,11 @@
 # AlnesOrbitCalcControllerApi
 
-All URIs are relative to *http://10.67.206.150:32101/sat-space-dynamics*
+All URIs are relative to *http://10.67.206.11:32101/sat-space-dynamics*
 
 |Method | HTTP request | Description|
 |------------- | ------------- | -------------|
+|[**alnesOrbitCalcControllerBatchDownload**](#alnesorbitcalccontrollerbatchdownload) | **POST** /alnesOrbitCalc/batchDownload | |
+|[**alnesOrbitCalcControllerBatchDownloadList**](#alnesorbitcalccontrollerbatchdownloadlist) | **GET** /alnesOrbitCalc/batchDownloadList | |
 |[**alnesOrbitCalcControllerCalcMeanOrbit**](#alnesorbitcalccontrollercalcmeanorbit) | **POST** /alnesOrbitCalc/calcMeanOrbit | 根据GNSS计算的卫星轨道平根|
 |[**alnesOrbitCalcControllerCalcMeanOrbitByFile**](#alnesorbitcalccontrollercalcmeanorbitbyfile) | **POST** /alnesOrbitCalc/calcMeanOrbitByFile | 根据GNSS文件计算的卫星轨道平根|
 |[**alnesOrbitCalcControllerDownloadCtlFile**](#alnesorbitcalccontrollerdownloadctlfile) | **POST** /alnesOrbitCalc/downloadCtlFile | |
@@ -14,6 +16,100 @@ All URIs are relative to *http://10.67.206.150:32101/sat-space-dynamics*
 |[**alnesOrbitCalcControllerManualEndPlan**](#alnesorbitcalccontrollermanualendplan) | **POST** /alnesOrbitCalc/manualEndPlan | 手动触发圈次出境|
 |[**alnesOrbitCalcControllerOrbitListenExcel**](#alnesorbitcalccontrollerorbitlistenexcel) | **POST** /alnesOrbitCalc/downloadOrbitListenExcel | |
 |[**alnesOrbitCalcControllerUseCtlData**](#alnesorbitcalccontrollerusectldata) | **POST** /alnesOrbitCalc/useCtlData | |
+
+# **alnesOrbitCalcControllerBatchDownload**
+> CommonResponseString alnesOrbitCalcControllerBatchDownload(batchOrbitDownloadDTO)
+
+
+### Example
+
+```typescript
+import {
+    AlnesOrbitCalcControllerApi,
+    Configuration,
+    BatchOrbitDownloadDTO
+} from './api';
+
+const configuration = new Configuration();
+const apiInstance = new AlnesOrbitCalcControllerApi(configuration);
+
+let batchOrbitDownloadDTO: BatchOrbitDownloadDTO; //
+
+const { status, data } = await apiInstance.alnesOrbitCalcControllerBatchDownload(
+    batchOrbitDownloadDTO
+);
+```
+
+### Parameters
+
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **batchOrbitDownloadDTO** | **BatchOrbitDownloadDTO**|  | |
+
+
+### Return type
+
+**CommonResponseString**
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: */*
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+|**200** | OK |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **alnesOrbitCalcControllerBatchDownloadList**
+> CommonResponseListOrbitDownloadTaskBO alnesOrbitCalcControllerBatchDownloadList()
+
+
+### Example
+
+```typescript
+import {
+    AlnesOrbitCalcControllerApi,
+    Configuration
+} from './api';
+
+const configuration = new Configuration();
+const apiInstance = new AlnesOrbitCalcControllerApi(configuration);
+
+const { status, data } = await apiInstance.alnesOrbitCalcControllerBatchDownloadList();
+```
+
+### Parameters
+This endpoint does not have any parameters.
+
+
+### Return type
+
+**CommonResponseListOrbitDownloadTaskBO**
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: */*
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+|**200** | OK |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
 
 # **alnesOrbitCalcControllerCalcMeanOrbit**
 > CommonResponseBAlnesMeanOrbit alnesOrbitCalcControllerCalcMeanOrbit(calcMeanOrbitDTO)

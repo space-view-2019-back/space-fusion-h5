@@ -23,6 +23,7 @@ export interface RuleCalcExpVo {
     'form'?: RuleParamVo;
     'logic'?: string;
     'children'?: Array<RuleCalcExpVo>;
+    'last'?: boolean;
     'isLast'?: boolean;
 }
 

@@ -18,6 +18,7 @@ Name | Type | Description | Notes
 **meanAnomaly** | **number** |  | [optional] [default to undefined]
 **argOfLat** | **number** |  | [optional] [default to undefined]
 **lastGnssData** | **string** |  | [optional] [default to undefined]
+**msg** | **string** |  | [optional] [default to undefined]
 **orbitalElements** | [**OrbitalElements**](OrbitalElements.md) |  | [optional] [default to undefined]
 **j2000Orbit** | **string** |  | [optional] [default to undefined]
 **semiMajorAxisM** | **number** |  | [optional] [default to undefined]
@@ -41,6 +42,7 @@ const instance: BAlnesMeanOrbit = {
     meanAnomaly,
     argOfLat,
     lastGnssData,
+    msg,
     orbitalElements,
     j2000Orbit,
     semiMajorAxisM,

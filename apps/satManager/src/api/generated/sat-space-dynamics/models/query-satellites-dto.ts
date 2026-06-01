@@ -16,5 +16,6 @@
 
 export interface QuerySatellitesDTO {
     'satelliteIds': Array<string>;
+    'pkg'?: boolean;
 }
 

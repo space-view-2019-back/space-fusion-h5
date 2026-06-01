@@ -24,15 +24,21 @@ import { BASE_PATH, COLLECTION_FORMATS, type RequestArgs, BaseAPI, RequiredError
 // @ts-ignore
 import type { AlnesOrbitCalcControllerCalcMeanOrbitByFileRequest } from '../models';
 // @ts-ignore
+import type { BatchOrbitDownloadDTO } from '../models';
+// @ts-ignore
 import type { CalcMeanOrbitDTO } from '../models';
 // @ts-ignore
 import type { CommonResponseBAlnesMeanOrbit } from '../models';
 // @ts-ignore
 import type { CommonResponseListEclipseCycle } from '../models';
 // @ts-ignore
+import type { CommonResponseListOrbitDownloadTaskBO } from '../models';
+// @ts-ignore
 import type { CommonResponseObject } from '../models';
 // @ts-ignore
 import type { CommonResponsePageBAlnesOrbitCtl } from '../models';
+// @ts-ignore
+import type { CommonResponseString } from '../models';
 // @ts-ignore
 import type { GenerateOrbitalFileDTO } from '../models';
 // @ts-ignore
@@ -50,6 +56,70 @@ import type { UseOrbitalDataDTO } from '../models';
  */
 export const AlnesOrbitCalcControllerApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
+        /**
+         * 
+         * @param {BatchOrbitDownloadDTO} batchOrbitDownloadDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        alnesOrbitCalcControllerBatchDownload: async (batchOrbitDownloadDTO: BatchOrbitDownloadDTO, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'batchOrbitDownloadDTO' is not null or undefined
+            assertParamExists('alnesOrbitCalcControllerBatchDownload', 'batchOrbitDownloadDTO', batchOrbitDownloadDTO)
+            const localVarPath = `/alnesOrbitCalc/batchDownload`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(batchOrbitDownloadDTO, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        alnesOrbitCalcControllerBatchDownloadList: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/alnesOrbitCalc/batchDownloadList`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
         /**
          * 
          * @summary 根据GNSS计算的卫星轨道平根
@@ -420,6 +490,29 @@ export const AlnesOrbitCalcControllerApiFp = function(configuration?: Configurat
     return {
         /**
          * 
+         * @param {BatchOrbitDownloadDTO} batchOrbitDownloadDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async alnesOrbitCalcControllerBatchDownload(batchOrbitDownloadDTO: BatchOrbitDownloadDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseString>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.alnesOrbitCalcControllerBatchDownload(batchOrbitDownloadDTO, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AlnesOrbitCalcControllerApi.alnesOrbitCalcControllerBatchDownload']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async alnesOrbitCalcControllerBatchDownloadList(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseListOrbitDownloadTaskBO>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.alnesOrbitCalcControllerBatchDownloadList(options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AlnesOrbitCalcControllerApi.alnesOrbitCalcControllerBatchDownloadList']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
          * @summary 根据GNSS计算的卫星轨道平根
          * @param {CalcMeanOrbitDTO} calcMeanOrbitDTO 
          * @param {*} [options] Override http request option.
@@ -554,6 +647,23 @@ export const AlnesOrbitCalcControllerApiFactory = function (configuration?: Conf
     return {
         /**
          * 
+         * @param {BatchOrbitDownloadDTO} batchOrbitDownloadDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        alnesOrbitCalcControllerBatchDownload(batchOrbitDownloadDTO: BatchOrbitDownloadDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseString> {
+            return localVarFp.alnesOrbitCalcControllerBatchDownload(batchOrbitDownloadDTO, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        alnesOrbitCalcControllerBatchDownloadList(options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListOrbitDownloadTaskBO> {
+            return localVarFp.alnesOrbitCalcControllerBatchDownloadList(options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
          * @summary 根据GNSS计算的卫星轨道平根
          * @param {CalcMeanOrbitDTO} calcMeanOrbitDTO 
          * @param {*} [options] Override http request option.
@@ -656,6 +766,21 @@ export const AlnesOrbitCalcControllerApiFactory = function (configuration?: Conf
 export interface AlnesOrbitCalcControllerApiInterface {
     /**
      * 
+     * @param {BatchOrbitDownloadDTO} batchOrbitDownloadDTO 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    alnesOrbitCalcControllerBatchDownload(batchOrbitDownloadDTO: BatchOrbitDownloadDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseString>;
+
+    /**
+     * 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    alnesOrbitCalcControllerBatchDownloadList(options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListOrbitDownloadTaskBO>;
+
+    /**
+     * 
      * @summary 根据GNSS计算的卫星轨道平根
      * @param {CalcMeanOrbitDTO} calcMeanOrbitDTO 
      * @param {*} [options] Override http request option.
@@ -745,6 +870,25 @@ export interface AlnesOrbitCalcControllerApiInterface {
  * AlnesOrbitCalcControllerApi - object-oriented interface
  */
 export class AlnesOrbitCalcControllerApi extends BaseAPI implements AlnesOrbitCalcControllerApiInterface {
+    /**
+     * 
+     * @param {BatchOrbitDownloadDTO} batchOrbitDownloadDTO 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public alnesOrbitCalcControllerBatchDownload(batchOrbitDownloadDTO: BatchOrbitDownloadDTO, options?: RawAxiosRequestConfig) {
+        return AlnesOrbitCalcControllerApiFp(this.configuration).alnesOrbitCalcControllerBatchDownload(batchOrbitDownloadDTO, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public alnesOrbitCalcControllerBatchDownloadList(options?: RawAxiosRequestConfig) {
+        return AlnesOrbitCalcControllerApiFp(this.configuration).alnesOrbitCalcControllerBatchDownloadList(options).then((request) => request(this.axios, this.basePath));
+    }
+
     /**
      * 
      * @summary 根据GNSS计算的卫星轨道平根

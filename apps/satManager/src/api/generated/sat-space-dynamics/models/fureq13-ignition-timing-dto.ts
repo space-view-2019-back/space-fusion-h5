@@ -21,5 +21,6 @@ export interface FUREQ13IgnitionTimingDTO {
     'ignitionStartTime'?: string;
     'ignitionEndTime'?: string;
     'ignitionSec'?: string;
+    'estimatedFuel'?: number;
 }
 

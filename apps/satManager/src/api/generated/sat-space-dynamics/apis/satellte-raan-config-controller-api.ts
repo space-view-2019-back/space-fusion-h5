@@ -29,6 +29,8 @@ import type { CommonResponseObject } from '../models';
 import type { QuerySatelliteDegConfigDTO } from '../models';
 // @ts-ignore
 import type { SatelliteDegConfigDTO } from '../models';
+// @ts-ignore
+import type { ToggleRaanEnableDTO } from '../models';
 /**
  * SatellteRaanConfigControllerApi - axios parameter creator
  */
@@ -77,9 +79,9 @@ export const SatellteRaanConfigControllerApiAxiosParamCreator = function (config
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        satellteRaanConfigControllerQuery: async (satelliteDegConfigDTO: SatelliteDegConfigDTO, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        satellteRaanConfigControllerSave: async (satelliteDegConfigDTO: SatelliteDegConfigDTO, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'satelliteDegConfigDTO' is not null or undefined
-            assertParamExists('satellteRaanConfigControllerQuery', 'satelliteDegConfigDTO', satelliteDegConfigDTO)
+            assertParamExists('satellteRaanConfigControllerSave', 'satelliteDegConfigDTO', satelliteDegConfigDTO)
             const localVarPath = `/raanConfig/save`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -100,6 +102,42 @@ export const SatellteRaanConfigControllerApiAxiosParamCreator = function (config
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
             localVarRequestOptions.data = serializeDataIfNeeded(satelliteDegConfigDTO, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 启用或禁用指定的升交点赤经配置，同一颗卫星只允许启用一条配置
+         * @summary 切换升交点赤经配置启用状态
+         * @param {ToggleRaanEnableDTO} toggleRaanEnableDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        satellteRaanConfigControllerToggleEnable: async (toggleRaanEnableDTO: ToggleRaanEnableDTO, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'toggleRaanEnableDTO' is not null or undefined
+            assertParamExists('satellteRaanConfigControllerToggleEnable', 'toggleRaanEnableDTO', toggleRaanEnableDTO)
+            const localVarPath = `/raanConfig/toggleEnable`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(toggleRaanEnableDTO, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -135,10 +173,23 @@ export const SatellteRaanConfigControllerApiFp = function(configuration?: Config
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async satellteRaanConfigControllerQuery(satelliteDegConfigDTO: SatelliteDegConfigDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseObject>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.satellteRaanConfigControllerQuery(satelliteDegConfigDTO, options);
+        async satellteRaanConfigControllerSave(satelliteDegConfigDTO: SatelliteDegConfigDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseObject>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.satellteRaanConfigControllerSave(satelliteDegConfigDTO, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
-            const localVarOperationServerBasePath = operationServerMap['SatellteRaanConfigControllerApi.satellteRaanConfigControllerQuery']?.[localVarOperationServerIndex]?.url;
+            const localVarOperationServerBasePath = operationServerMap['SatellteRaanConfigControllerApi.satellteRaanConfigControllerSave']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 启用或禁用指定的升交点赤经配置，同一颗卫星只允许启用一条配置
+         * @summary 切换升交点赤经配置启用状态
+         * @param {ToggleRaanEnableDTO} toggleRaanEnableDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async satellteRaanConfigControllerToggleEnable(toggleRaanEnableDTO: ToggleRaanEnableDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseObject>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.satellteRaanConfigControllerToggleEnable(toggleRaanEnableDTO, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['SatellteRaanConfigControllerApi.satellteRaanConfigControllerToggleEnable']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
     }
@@ -167,8 +218,18 @@ export const SatellteRaanConfigControllerApiFactory = function (configuration?: 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        satellteRaanConfigControllerQuery(satelliteDegConfigDTO: SatelliteDegConfigDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject> {
-            return localVarFp.satellteRaanConfigControllerQuery(satelliteDegConfigDTO, options).then((request) => request(axios, basePath));
+        satellteRaanConfigControllerSave(satelliteDegConfigDTO: SatelliteDegConfigDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject> {
+            return localVarFp.satellteRaanConfigControllerSave(satelliteDegConfigDTO, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 启用或禁用指定的升交点赤经配置，同一颗卫星只允许启用一条配置
+         * @summary 切换升交点赤经配置启用状态
+         * @param {ToggleRaanEnableDTO} toggleRaanEnableDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        satellteRaanConfigControllerToggleEnable(toggleRaanEnableDTO: ToggleRaanEnableDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject> {
+            return localVarFp.satellteRaanConfigControllerToggleEnable(toggleRaanEnableDTO, options).then((request) => request(axios, basePath));
         },
     };
 };
@@ -193,7 +254,16 @@ export interface SatellteRaanConfigControllerApiInterface {
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    satellteRaanConfigControllerQuery(satelliteDegConfigDTO: SatelliteDegConfigDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
+    satellteRaanConfigControllerSave(satelliteDegConfigDTO: SatelliteDegConfigDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
+
+    /**
+     * 启用或禁用指定的升交点赤经配置，同一颗卫星只允许启用一条配置
+     * @summary 切换升交点赤经配置启用状态
+     * @param {ToggleRaanEnableDTO} toggleRaanEnableDTO 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    satellteRaanConfigControllerToggleEnable(toggleRaanEnableDTO: ToggleRaanEnableDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
 
 }
 
@@ -219,8 +289,19 @@ export class SatellteRaanConfigControllerApi extends BaseAPI implements Satellte
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public satellteRaanConfigControllerQuery(satelliteDegConfigDTO: SatelliteDegConfigDTO, options?: RawAxiosRequestConfig) {
-        return SatellteRaanConfigControllerApiFp(this.configuration).satellteRaanConfigControllerQuery(satelliteDegConfigDTO, options).then((request) => request(this.axios, this.basePath));
+    public satellteRaanConfigControllerSave(satelliteDegConfigDTO: SatelliteDegConfigDTO, options?: RawAxiosRequestConfig) {
+        return SatellteRaanConfigControllerApiFp(this.configuration).satellteRaanConfigControllerSave(satelliteDegConfigDTO, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 启用或禁用指定的升交点赤经配置，同一颗卫星只允许启用一条配置
+     * @summary 切换升交点赤经配置启用状态
+     * @param {ToggleRaanEnableDTO} toggleRaanEnableDTO 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public satellteRaanConfigControllerToggleEnable(toggleRaanEnableDTO: ToggleRaanEnableDTO, options?: RawAxiosRequestConfig) {
+        return SatellteRaanConfigControllerApiFp(this.configuration).satellteRaanConfigControllerToggleEnable(toggleRaanEnableDTO, options).then((request) => request(this.axios, this.basePath));
     }
 }
 

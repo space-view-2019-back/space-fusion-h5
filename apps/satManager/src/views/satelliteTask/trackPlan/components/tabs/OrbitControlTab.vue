@@ -2,7 +2,7 @@
   <div class="orbit-control-tab" ref="tabContainer">
     <!-- 工具栏 -->
     <div class="toolbar">
-      <FormLabel label="卫星选择" pickerLabelClass="mr-[32px]">
+      <FormLabel label="卫星选择" pickerLabelClass="mr-[16px]">
         <SelectV2
           size="small"
           v-model="searchForm.satelliteId"
@@ -13,7 +13,7 @@
           class="w-full"
         />
       </FormLabel>
-      <FormLabel label="时间范围" pickerLabelClass="mr-[32px]">
+      <FormLabel label="时间范围" pickerLabelClass="mr-[16px]">
         <DatePicker
           v-model="searchForm.timeRange"
           size="small"
@@ -27,26 +27,27 @@
           class="w-[360px]"
         />
       </FormLabel>
-      <FormLabel label="规划状态" pickerLabelClass="mr-[32px]">
+      <FormLabel label="规划状态" pickerLabelClass="mr-[16px]">
         <Select
-          v-model="searchForm.status"
+          v-model="searchForm.statusList"
           size="small"
+          multiple
           placeholder="请选择规划状态"
           clearable
-          class="w-[120px]!"
+          class="min-w-[200px]!"
         >
           <SelectOption label="规划中" :value="0" />
           <SelectOption label="规划成功" :value="1" />
           <SelectOption label="规划失败" :value="2" />
         </Select>
       </FormLabel>
-      <FormLabel label="已选用策略" pickerLabelClass="mr-[32px]">
+      <FormLabel label="已选用策略" pickerLabelClass="mr-[16px]">
         <Select
           v-model="searchForm.useData"
           size="small"
           placeholder="请选择"
           clearable
-          class="w-[120px]!"
+          class="w-[80px]!"
         >
           <SelectOption label="是" :value="true" />
           <SelectOption label="否" :value="false" />
@@ -60,20 +61,46 @@
       >
         手动规划
       </Button>
+      <div class="ml-auto flex items-center gap-2">
+        <Button
+          type="primary"
+          size="small"
+          plain
+          :disabled="!selectedRows.length"
+          v-auth="['下载', route]"
+          @click="handleBatchDownload"
+        >
+          发起批量下载
+        </Button>
+        <Button
+          type="primary"
+          size="small"
+          plain
+          v-auth="['下载', route]"
+          @click="handleDownloadTaskList"
+        >
+          下载任务列表
+        </Button>
+      </div>
     </div>
 
     <div class="flex-1 overflow-hidden" ref="tableContainer">
       <vxe-table
+        ref="tableRef"
         border
         :height="height"
         :data="tableData"
         :row-config="{ useKey: true, keyField: 'id' }"
+        :checkbox-config="{ checkMethod: checkSelectable }"
         :scroll-y="{ enabled: true, gt: 20 }"
         :scroll-x="{ enabled: true }"
         :loading="loading"
         align="center"
         class="orbit-table"
+        @checkbox-change="handleSelectionChange"
+        @checkbox-all="handleSelectionChange"
       >
+        <vxe-column type="checkbox" width="50" fixed="left" />
         <vxe-column type="seq" title="序号" width="60" fixed="left" />
         <vxe-column
           field="satelliteName"
@@ -269,6 +296,15 @@
       v-model="detailDialogVisible"
       :detail-data="currentDetailData"
     />
+
+    <!-- 批量下载对话框 -->
+    <BatchDownloadDialog
+      v-model="batchDownloadDialogVisible"
+      :rows="selectedRows"
+    />
+
+    <!-- 下载任务列表对话框 -->
+    <DownloadTaskListDialog v-model="downloadTaskListDialogVisible" />
   </div>
 </template>
 
@@ -305,6 +341,8 @@ import {
   satelliteFormationParamApi,
 } from '@/utils/generatedRequest'
 
+import BatchDownloadDialog from './BatchDownloadDialog.vue'
+import DownloadTaskListDialog from './DownloadTaskListDialog.vue'
 import OrbitDetailDialog from './OrbitDetailDialog.vue'
 import PlanDialog from './PlanDialog.vue'
 
@@ -326,9 +364,13 @@ const route = useRoute()
 const orbitStore = orbitControlStore()
 
 const tableContainer = ref<HTMLElement>()
+const tableRef = ref()
 const { height } = useElementSize(tableContainer)
 
 const loading = ref(false)
+const selectedRows = ref<BAlnesOrbitCtl[]>([])
+const batchDownloadDialogVisible = ref(false)
+const downloadTaskListDialogVisible = ref(false)
 
 // 详情对话框
 const detailDialogVisible = ref(false)
@@ -344,7 +386,7 @@ const tableData = ref<BAlnesOrbitCtl[]>([])
 const searchForm = reactive({
   satelliteId: '' as string | undefined,
   timeRange: [] as string[],
-  status: 1,
+  statusList: [1] as number[],
   useData: undefined,
 })
 
@@ -429,8 +471,10 @@ const getStatusTagType = (
 }
 
 // 获取表格数据
-const fetchTableData = async () => {
-  loading.value = true
+const fetchTableData = async (options?: { silent?: boolean }) => {
+  if (!options?.silent) {
+    loading.value = true
+  }
   try {
     const params: QueryOrbitalCtlDTO = {
       current: String(current.value),
@@ -441,8 +485,9 @@ const fetchTableData = async () => {
       params.satelliteIdList = [searchForm.satelliteId]
     }
     // 规划状态
-    if (searchForm.status !== undefined) {
-      params.status = searchForm.status
+    if (searchForm.statusList?.length) {
+      // @ts-ignore
+      params.statusList = searchForm.statusList
     }
     // 是否使用该策略
     // @ts-ignore
@@ -463,8 +508,27 @@ const fetchTableData = async () => {
   } catch (error) {
     console.error('获取数据失败:', error)
   } finally {
-    loading.value = false
+    if (!options?.silent) {
+      loading.value = false
+    }
   }
+}
+
+const checkSelectable = ({ row }: { row: BAlnesOrbitCtl }) => {
+  return row.status == 1
+}
+
+const handleSelectionChange = () => {
+  selectedRows.value = tableRef.value?.getCheckboxRecords() || []
+}
+
+const handleBatchDownload = () => {
+  if (selectedRows.value.length === 0) return
+  batchDownloadDialogVisible.value = true
+}
+
+const handleDownloadTaskList = () => {
+  downloadTaskListDialogVisible.value = true
 }
 
 // 手动规划
@@ -600,7 +664,7 @@ const downloadCtlFile = async (
 const startAutoRefresh = () => {
   if (refreshTimer) return
   refreshTimer = setInterval(() => {
-    fetchTableData()
+    fetchTableData({ silent: true })
   }, 10000) // 每10秒刷新一次
 }
 
@@ -617,7 +681,7 @@ watch(
   () => ({
     satelliteId: searchForm.satelliteId,
     timeRange: searchForm.timeRange,
-    status: searchForm.status,
+    statusList: searchForm.statusList,
     useData: searchForm.useData,
   }),
   () => {
@@ -666,7 +730,6 @@ defineExpose({
     flex-shrink: 0;
     display: flex;
     align-items: center;
-    gap: 16px;
     padding: 10px 0;
   }
 

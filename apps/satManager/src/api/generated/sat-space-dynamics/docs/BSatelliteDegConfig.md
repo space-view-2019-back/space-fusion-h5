@@ -17,6 +17,19 @@ Name | Type | Description | Notes
 **relativeRaanUpperDeg** | **number** |  | [optional] [default to undefined]
 **enableFlag** | **boolean** |  | [optional] [default to undefined]
 **lastParseId** | **string** |  | [optional] [default to undefined]
+**orbitHeightThreshold** | **number** |  | [optional] [default to undefined]
+**localTimeDnUpper** | [**LocalTime**](LocalTime.md) |  | [optional] [default to undefined]
+**localTimeDnDown** | [**LocalTime**](LocalTime.md) |  | [optional] [default to undefined]
+**orbitAvgHeightUpper** | **number** |  | [optional] [default to undefined]
+**orbitAvgHeightLower** | **number** |  | [optional] [default to undefined]
+**orbitApogeeHeightUpper** | **number** |  | [optional] [default to undefined]
+**orbitApogeeHeightLower** | **number** |  | [optional] [default to undefined]
+**orbitEccentricityUpper** | **number** |  | [optional] [default to undefined]
+**orbitEccentricityLower** | **number** |  | [optional] [default to undefined]
+**orbitArgLatitudeAngleUpper** | **number** |  | [optional] [default to undefined]
+**orbitArgLatitudeAngleLower** | **number** |  | [optional] [default to undefined]
+**orbitInclinationAngleUpper** | **number** |  | [optional] [default to undefined]
+**orbitInclinationAngleLower** | **number** |  | [optional] [default to undefined]
 **refSatelliteName** | **string** |  | [optional] [default to undefined]
 **satelliteName** | **string** |  | [optional] [default to undefined]
 **virtualRefSatelliteName** | **string** |  | [optional] [default to undefined]
@@ -39,6 +52,19 @@ const instance: BSatelliteDegConfig = {
     relativeRaanUpperDeg,
     enableFlag,
     lastParseId,
+    orbitHeightThreshold,
+    localTimeDnUpper,
+    localTimeDnDown,
+    orbitAvgHeightUpper,
+    orbitAvgHeightLower,
+    orbitApogeeHeightUpper,
+    orbitApogeeHeightLower,
+    orbitEccentricityUpper,
+    orbitEccentricityLower,
+    orbitArgLatitudeAngleUpper,
+    orbitArgLatitudeAngleLower,
+    orbitInclinationAngleUpper,
+    orbitInclinationAngleLower,
     refSatelliteName,
     satelliteName,
     virtualRefSatelliteName,

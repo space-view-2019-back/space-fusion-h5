@@ -13,6 +13,9 @@
  */
 
 
+// May contain unused imports in some cases
+// @ts-ignore
+import type { LocalTime } from './local-time';
 
 export interface BSatelliteDegConfig {
     'id'?: string;
@@ -26,9 +29,10 @@ export interface BSatelliteDegConfig {
     'relativeRaanLowerDeg'?: number;
     'relativeRaanUpperDeg'?: number;
     'enableFlag'?: boolean;
+    'lastParseId'?: string;
     'orbitHeightThreshold'?: number;
-    'localTimeDnUpper'?: string;
-    'localTimeDnDown'?: string;
+    'localTimeDnUpper'?: LocalTime;
+    'localTimeDnDown'?: LocalTime;
     'orbitAvgHeightUpper'?: number;
     'orbitAvgHeightLower'?: number;
     'orbitApogeeHeightUpper'?: number;
@@ -39,7 +43,6 @@ export interface BSatelliteDegConfig {
     'orbitArgLatitudeAngleLower'?: number;
     'orbitInclinationAngleUpper'?: number;
     'orbitInclinationAngleLower'?: number;
-    'lastParseId'?: string;
     'refSatelliteName'?: string;
     'satelliteName'?: string;
     'virtualRefSatelliteName'?: string;

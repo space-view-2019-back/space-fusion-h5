@@ -13,6 +13,9 @@
  */
 
 
+// May contain unused imports in some cases
+// @ts-ignore
+import type { LocalTime } from './local-time';
 
 /**
  * 卫星升交点赤经配置请求参数
@@ -27,21 +30,17 @@ export interface SatelliteDegConfigDTO {
      */
     'satelliteId': string;
     /**
-     * 卫星名称
-     */
-    'satelliteName'?: string;
-    /**
      * 基准卫星ID
      */
     'refSatelliteId'?: string;
     /**
-     * 虚拟基准卫星ID
-     */
-    'virtualRefSatelliteId'?: string;
-    /**
      * 启用标志
      */
     'enableFlag': boolean;
+    /**
+     * 虚拟基准卫星ID
+     */
+    'virtualRefSatelliteId'?: string;
     /**
      * 与基准星标称相位差（度）
      */
@@ -70,14 +69,8 @@ export interface SatelliteDegConfigDTO {
      * 轨道高度阈值km
      */
     'orbitHeightThreshold'?: number;
-    /**
-     * 降交点地方时上边界 (HH:mm:ss)
-     */
-    'localTimeDnUpper'?: string;
-    /**
-     * 降交点地方时下边界 (HH:mm:ss)
-     */
-    'localTimeDnDown'?: string;
+    'localTimeDnUpper'?: LocalTime;
+    'localTimeDnDown'?: LocalTime;
     /**
      * 轨道平均高度上边界
      */

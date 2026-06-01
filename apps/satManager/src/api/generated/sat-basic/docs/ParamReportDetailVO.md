@@ -11,7 +11,7 @@ Name | Type | Description | Notes
 **reportDesc** | **string** |  | [optional] [default to undefined]
 **satelliteId** | **string** |  | [optional] [default to undefined]
 **satelliteName** | **string** |  | [optional] [default to undefined]
-**sharedUsers** | **string** |  | [optional] [default to undefined]
+**sharedUsers** | **Array&lt;string&gt;** |  | [optional] [default to undefined]
 **status** | **string** |  | [optional] [default to undefined]
 **progressPercent** | **number** |  | [optional] [default to undefined]
 **completed** | **boolean** |  | [optional] [default to undefined]

@@ -10,6 +10,7 @@ Name | Type | Description | Notes
 **form** | [**RuleParamVo**](RuleParamVo.md) |  | [optional] [default to undefined]
 **logic** | **string** |  | [optional] [default to undefined]
 **children** | [**Array&lt;RuleCalcExpVo&gt;**](RuleCalcExpVo.md) |  | [optional] [default to undefined]
+**last** | **boolean** |  | [optional] [default to undefined]
 **isLast** | **boolean** |  | [optional] [default to undefined]
 
 ## Example
@@ -23,6 +24,7 @@ const instance: RuleCalcExpVo = {
     form,
     logic,
     children,
+    last,
     isLast,
 };
 ```

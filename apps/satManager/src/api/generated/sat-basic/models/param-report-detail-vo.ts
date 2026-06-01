@@ -21,7 +21,7 @@ export interface ParamReportDetailVO {
     'reportDesc'?: string;
     'satelliteId'?: string;
     'satelliteName'?: string;
-    'sharedUsers'?: string;
+    'sharedUsers'?: Array<string>;
     'status'?: ParamReportDetailVOStatusEnum;
     'progressPercent'?: number;
     'completed'?: boolean;
