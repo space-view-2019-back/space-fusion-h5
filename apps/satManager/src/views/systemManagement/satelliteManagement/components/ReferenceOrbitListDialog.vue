@@ -214,7 +214,7 @@ import { useElementSize } from '@vueuse/core'
 import dayjs from 'dayjs'
 import type { VxeTableInstance } from 'vxe-table'
 
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import { ElMessage } from 'element-plus'
 
@@ -253,6 +253,10 @@ interface MeanOrbitData {
 
 const app = useAppStore()
 
+const props = defineProps<{
+  satelliteCascader?: any[]
+}>()
+
 // 对话框相关
 const dialogVisible = ref(false)
 const loading = ref(false)
@@ -266,6 +270,14 @@ const { height: tableHeight } = useElementSize(orbitTableContainerRef)
 
 // 卫星选择器数据
 const satelliteCascader = ref(app.satelliteGroupCascader)
+
+watch(
+  () => props.satelliteCascader,
+  (value) => {
+    satelliteCascader.value = value?.length ? value : app.satelliteGroupCascader
+  },
+  { immediate: true }
+)
 
 // 级联选择器配置
 const cascaderProps = {
@@ -340,11 +352,10 @@ const resetDateRange = () => {
 }
 
 // 打开对话框
-const openDialog = () => {
+const openDialog = async () => {
   resetDateRange()
   dialogVisible.value = true
   meanOrbitList.value = []
-  satelliteCascader.value = app.satelliteGroupCascader
 }
 
 // 关闭对话框

@@ -13,7 +13,7 @@
       <!-- 第一行 -->
       <div class="put-item">
         <span class="put-title">卫星选择：</span>
-        <el-cascader
+        <Cascader
           v-model="satelliteIds"
           :options="satelliteCascader"
           :props="cascaderProps"
@@ -25,7 +25,7 @@
       </div>
       <div class="put-item">
         <span class="put-title">基准卫星：</span>
-        <el-cascader
+        <Cascader
           v-model="refSatelliteId"
           :options="satelliteCascader"
           clearable
@@ -35,7 +35,7 @@
       </div>
       <div class="put-item">
         <span class="put-title">虚拟基准卫星：</span>
-        <el-cascader
+        <Cascader
           v-model="refVirSatelliteId"
           :options="satelliteCascader"
           clearable
@@ -46,7 +46,7 @@
 
       <!-- 按钮区：独占最后一行最右列 -->
       <div class="condition-bar-right">
-        <el-button
+        <Button
           type="primary"
           plain
           :icon="Download"
@@ -54,18 +54,18 @@
           :disabled="raanConfigList.length === 0"
         >
           导出
-        </el-button>
-        <el-button type="success" plain :icon="Plus" @click="handleAdd">
+        </Button>
+        <Button type="success" plain :icon="Plus" @click="handleAdd">
           新增
-        </el-button>
-        <el-button
+        </Button>
+        <Button
           type="primary"
           :icon="Search"
-          @click="handleQuery"
+          @click="() => handleQuery()"
           :loading="loading"
         >
           查询
-        </el-button>
+        </Button>
       </div>
     </div>
     <div class="dialog__body-raan-container" ref="raanTableContainerRef">
@@ -76,6 +76,7 @@
         :loading="loading"
         :data="raanConfigList"
         :row-config="{ height: 48, isHover: true }"
+        :scrollY="{ enabled: true, gt: 0 }"
         stripe
         align="center"
       >
@@ -98,7 +99,14 @@
           min-width="180"
         />
 
-        <vxe-column title="相对相位[下-上]Deg" min-width="160">
+        <vxe-column
+          title="相对相位[下-上]Deg"
+          min-width="160"
+          :export-method="
+            ({ row }) =>
+              formatExportRange(row.relativeLowerDeg, row.relativeUpperDeg, ',')
+          "
+        >
           <template #default="{ row }">
             [{{ row.relativeLowerDeg }} , {{ row.relativeUpperDeg }}]
           </template>
@@ -110,7 +118,18 @@
           min-width="180"
         />
 
-        <vxe-column title="相对RAAN[下-上]Deg" min-width="180">
+        <vxe-column
+          title="相对RAAN[下-上]Deg"
+          min-width="180"
+          :export-method="
+            ({ row }) =>
+              formatExportRange(
+                row.relativeRaanLowerDeg,
+                row.relativeRaanUpperDeg,
+                ','
+              )
+          "
+        >
           <template #default="{ row }">
             [{{ row.relativeRaanLowerDeg }} , {{ row.relativeRaanUpperDeg }}]
           </template>
@@ -121,35 +140,97 @@
           field="orbitHeightThreshold"
           min-width="140"
         />
-        <vxe-column title="降交点地方时[下-上]Deg" min-width="180">
+        <vxe-column
+          title="降交点地方时[下-上]Deg"
+          min-width="180"
+          :export-method="
+            ({ row }) =>
+              formatExportRange(row.localTimeDnDown, row.localTimeDnUpper, ',')
+          "
+        >
           <template #default="{ row }">
             [{{ row.localTimeDnDown }} , {{ row.localTimeDnUpper }}]
           </template>
         </vxe-column>
-        <vxe-column title="轨道平均高度[下-上]Deg" min-width="180">
+        <vxe-column
+          title="轨道平均高度[下-上]Deg"
+          min-width="180"
+          :export-method="
+            ({ row }) =>
+              formatExportRange(
+                row.orbitAvgHeightLower,
+                row.orbitAvgHeightUpper,
+                ','
+              )
+          "
+        >
           <template #default="{ row }">
             [{{ row.orbitAvgHeightLower }} , {{ row.orbitAvgHeightUpper }}]
           </template>
         </vxe-column>
-        <vxe-column title="轨道近地点高度[下-上]Deg" min-width="180">
+        <vxe-column
+          title="轨道近地点高度[下-上]Deg"
+          min-width="180"
+          :export-method="
+            ({ row }) =>
+              formatExportRange(
+                row.orbitApogeeHeightLower,
+                row.orbitApogeeHeightUpper,
+                ','
+              )
+          "
+        >
           <template #default="{ row }">
             [{{ row.orbitApogeeHeightLower }} ,
             {{ row.orbitApogeeHeightUpper }}]
           </template>
         </vxe-column>
-        <vxe-column title="轨道偏心率[下-上]Deg" min-width="160">
+        <vxe-column
+          title="轨道偏心率[下-上]Deg"
+          min-width="160"
+          :export-method="
+            ({ row }) =>
+              formatExportRange(
+                row.orbitEccentricityLower,
+                row.orbitEccentricityUpper,
+                ','
+              )
+          "
+        >
           <template #default="{ row }">
             [{{ row.orbitEccentricityLower }} ,
             {{ row.orbitEccentricityUpper }}]
           </template>
         </vxe-column>
-        <vxe-column title="轨道近地点幅角[下-上]Deg" min-width="180">
+        <vxe-column
+          title="轨道近地点幅角[下-上]Deg"
+          min-width="180"
+          :export-method="
+            ({ row }) =>
+              formatExportRange(
+                row.orbitArgLatitudeAngleLower,
+                row.orbitArgLatitudeAngleUpper,
+                '-'
+              )
+          "
+        >
           <template #default="{ row }">
             [{{ row.orbitArgLatitudeAngleLower }} -
             {{ row.orbitArgLatitudeAngleUpper }}]
           </template>
         </vxe-column>
-        <vxe-column title="轨道倾角[下-上]Deg" min-width="160">
+        <vxe-column
+          title="轨道倾角[下-上]Deg"
+          min-width="160"
+          :export-method="
+            ({ row }) =>
+              formatExportRange(
+                row.orbitInclinationAngleLower,
+                row.orbitInclinationAngleUpper,
+                '-'
+              )
+          "
+        >
           <template #default="{ row }">
             [{{ row.orbitInclinationAngleLower }} -
             {{ row.orbitInclinationAngleUpper }}]
@@ -160,6 +241,7 @@
           field="enableFlag"
           min-width="90"
           fixed="right"
+          :export-method="({ row }) => (row.enableFlag ? '是' : '否')"
         >
           <template #default="{ row }">
             <div class="flex items-center justify-center" @click.stop>
@@ -187,23 +269,21 @@
         </vxe-column>
         <vxe-column title="操作" min-width="120" fixed="right">
           <template #default="{ row }">
-            <el-button
+            <Button
               type="primary"
               link
               @click="handleEdit(row)"
               v-auth="['编辑卫星构型配置', route]"
             >
               编辑
-            </el-button>
+            </Button>
           </template>
         </vxe-column>
       </vxe-table>
     </div>
     <template #footer>
       <span class="dialog-footer">
-        <el-button type="primary" @click="dialogVisible = false">
-          关闭
-        </el-button>
+        <Button type="primary" @click="dialogVisible = false">关闭</Button>
       </span>
     </template>
   </Dialog>
@@ -217,7 +297,6 @@
 </template>
 
 <script setup lang="ts">
-import { queryAuthedSatelliteGroup } from '@common/api/sat-basic/UserModel'
 import { hasAuth } from '@common/directive/vAuth'
 import { Download, Plus, Search } from '@element-plus/icons-vue'
 import { useElementSize } from '@vueuse/core'
@@ -229,7 +308,7 @@ import { useRoute } from 'vue-router'
 
 import { ElMessage } from 'element-plus'
 
-import { Dialog } from '@monorepo/ui'
+import { Button, Cascader, Dialog } from '@monorepo/ui'
 
 import type { BSatelliteDegConfig } from '@/api/generated/sat-space-dynamics'
 import { useAppStore } from '@/store'
@@ -240,6 +319,9 @@ import SatelliteConfigurationEditDialog from './SatelliteConfigurationEditDialog
 
 const app = useAppStore()
 const route = useRoute()
+const props = defineProps<{
+  satelliteCascader?: any[]
+}>()
 
 // 对话框相关
 const dialogVisible = ref(false)
@@ -256,6 +338,14 @@ const { height: tableHeight } = useElementSize(raanTableContainerRef)
 
 // 卫星选择器数据
 const satelliteCascader = ref(app.satelliteGroupCascader)
+
+watch(
+  () => props.satelliteCascader,
+  (value) => {
+    satelliteCascader.value = value?.length ? value : app.satelliteGroupCascader
+  },
+  { immediate: true }
+)
 
 // 级联选择器配置
 const cascaderProps = {
@@ -283,6 +373,31 @@ const orbitInclinationAngleLower = ref<number | undefined>(undefined)
 // 表格数据
 const raanConfigList = ref<BSatelliteDegConfig[]>([])
 const toggleLoadingId = ref<string>()
+
+const formatExportRange = (
+  lower: string | number | undefined,
+  upper: string | number | undefined,
+  separator: ',' | '-'
+) => {
+  const normalizeExportValue = (value: string | number | undefined) => {
+    if (value === null || value === undefined) {
+      return ''
+    }
+    const text = String(value).trim()
+    if (!text || text === 'undefined' || text === 'null') {
+      return '[,]'
+    }
+    return text
+  }
+
+  const left = normalizeExportValue(lower)
+  const right = normalizeExportValue(upper)
+
+  if (!left && !right) {
+    return '[,]'
+  }
+  return separator === ',' ? `[${left} , ${right}]` : `[${left} - ${right}]`
+}
 
 // 切换启用状态
 const handleToggleEnable = async (row: BSatelliteDegConfig) => {
@@ -327,27 +442,6 @@ const handleToggleEnable = async (row: BSatelliteDegConfig) => {
 const openDialog = async () => {
   dialogVisible.value = true
   raanConfigList.value = []
-
-  // 用 manage=false 单独请求卫星选择数据
-  const menuId = route.meta.id as string
-  const res = await queryAuthedSatelliteGroup(menuId, undefined, true)
-  if (res?.info) {
-    const data = res.info
-    satelliteCascader.value = Object.keys(data).map((i) => ({
-      label: i,
-      key: i,
-      value: data[i][0]?.constellationId || i,
-      cIds: data[i].map((j) => j.id),
-      children: data[i].map((j) => ({
-        label: j.cnName,
-        key: `${j.cnName}@${j.id}`,
-        value: j.id,
-        id: j.id,
-      })),
-    }))
-  } else {
-    satelliteCascader.value = app.satelliteGroupCascader
-  }
 
   // 在对话框显示后获取容器高度并查询
   nextTick(async () => {
@@ -431,7 +525,16 @@ const handleQuery = async (showMessage = true) => {
 
 // 导出数据
 const exportTLE = () => {
-  satelliteTableRef.value?.exportData()
+  const fileName = `卫星构型配置_${new Date().toISOString().replace(/[-:]/g, '').replace('T', '_').split('.')[0]}`
+  satelliteTableRef.value?.exportData({
+    filename: fileName,
+    type: 'csv',
+    original: true,
+    data: raanConfigList.value,
+    columnFilterMethod: ({ column }) => {
+      return column.type !== 'seq' && column.title !== '操作'
+    },
+  })
 }
 
 // 新增

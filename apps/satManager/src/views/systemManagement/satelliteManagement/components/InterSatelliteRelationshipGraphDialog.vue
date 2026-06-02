@@ -80,7 +80,7 @@ import { ThemeEnum } from '@common/enums/ThemeEnum'
 import { ArrowLeft, ArrowRight, Search } from '@element-plus/icons-vue'
 import dayjs from 'dayjs'
 
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { nextTick } from 'vue'
 
 import { ElMessage } from 'element-plus'
@@ -109,12 +109,24 @@ const app = useAppStore()
 const theme = useThemeStore()
 const isDark = computed(() => theme.theme === ThemeEnum.DARK)
 
+const props = defineProps<{
+  satelliteCascader?: any[]
+}>()
+
 // 对话框相关
 const dialogVisible = ref(false)
 const loading = ref(false)
 
 // 卫星选择器数据
 const satelliteCascader = ref(app.satelliteGroupCascader)
+
+watch(
+  () => props.satelliteCascader,
+  (value) => {
+    satelliteCascader.value = value?.length ? value : app.satelliteGroupCascader
+  },
+  { immediate: true }
+)
 
 // 级联选择器配置
 const cascaderProps = {
@@ -142,7 +154,6 @@ const resetDateTime = () => {
 const openDialog = () => {
   resetDateTime()
   dialogVisible.value = true
-  satelliteCascader.value = app.satelliteGroupCascader
   nextTick(() => {
     resetChartData()
   })

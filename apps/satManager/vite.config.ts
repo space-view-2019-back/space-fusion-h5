@@ -160,53 +160,7 @@ export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
             }
             return `${extType}/[name].[hash].[ext]`
           },
-          // 手动分块配置
-          manualChunks: (id) => {
-            // 基础库分块
-            if (
-              id.includes('node_modules/vue/') ||
-              id.includes('node_modules/@vue/') ||
-              id.includes('node_modules/vue-router/') ||
-              id.includes('node_modules/pinia/')
-            ) {
-              return 'vue-vendor'
-            }
-
-            // Element Plus相关分块 - 按需加载
-            if (
-              id.includes('node_modules/element-plus/') ||
-              id.includes('node_modules/@element-plus/')
-            ) {
-              return 'element-plus'
-            }
-
-            // VueUse相关分块
-            if (id.includes('node_modules/@vueuse/')) {
-              return 'vue-use'
-            }
-
-            // 其他常用工具库分块
-            if (
-              id.includes('node_modules/axios/') ||
-              id.includes('node_modules/lodash/') ||
-              id.includes('node_modules/dayjs/')
-            ) {
-              return 'utils'
-            }
-
-            // 动画相关库分块
-            if (
-              id.includes('node_modules/animate.css/') ||
-              id.includes('node_modules/@formkit/auto-animate/')
-            ) {
-              return 'animations'
-            }
-
-            // 其他第三方库分块
-            if (id.includes('node_modules/')) {
-              return 'vendor'
-            }
-          },
+          // 交给 Rollup 自动拆包，避免手动分块把 Vue 运行时拆成循环依赖。
         },
       },
       // 启用/禁用 CSS 代码拆分

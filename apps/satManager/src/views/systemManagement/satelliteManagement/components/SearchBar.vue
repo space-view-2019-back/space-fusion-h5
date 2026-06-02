@@ -11,7 +11,7 @@
           clearable
           filterable
           style="width: 200px"
-          :options="app.satelliteGroupCascader"
+          :options="satelliteCascaderOptions"
         />
       </FormLabel>
       <FormLabel
@@ -39,30 +39,38 @@
       </FormLabel>
       <Button @click="handleReset">重置</Button>
     </div>
-    <Button @click="handleSatelliteConfigurationList" type="primary">
-      卫星构型配置列表
+    <Button @click="handleSatelliteConfigurationList" type="warning">
+      轨道漂移门限配置列表
     </Button>
     <Button @click="handleReferenceOrbitList" type="primary">
       平根轨道列表
     </Button>
-    <Button @click="handleInterSatelliteRelationshipGraph" type="primary">
+    <Button @click="handleInterSatelliteRelationshipGraph" type="success">
       星间相对关系图
     </Button>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
-import { watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 
 import { Button, FormLabel, Input, SelectV2 } from '@monorepo/ui'
 
 import { useAppStore } from '@/store'
 import eventbus from '@/utils/eventbus'
-import { orbitApi } from '@/utils/generatedRequest'
 
 const emit = defineEmits(['search'])
 const app = useAppStore()
+
+const props = defineProps<{
+  satelliteCascader?: any[]
+}>()
+
+const satelliteCascaderOptions = computed(() =>
+  props.satelliteCascader?.length
+    ? props.satelliteCascader
+    : app.satelliteGroupCascader
+)
 
 const manageOptions = [
   { label: '是', value: true },
