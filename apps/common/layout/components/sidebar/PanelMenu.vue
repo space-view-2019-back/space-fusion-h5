@@ -186,7 +186,7 @@ const setCurrent = (parent: AuthMenuItem, child: Resource, isJump: boolean) => {
         @click="setCurrent(item, item.resources[0], true)"
       >
         <div v-html="item.icon" class="svg-icon-container"></div>
-        <span class="module-name">{{ item.name }}</span>
+        <span class="module-name">{{ item.resources[0].name }}</span>
       </div>
       <!-- 子菜单大于1个且菜单类型为Tab类型，使用父节点的名字的icon -->
       <div

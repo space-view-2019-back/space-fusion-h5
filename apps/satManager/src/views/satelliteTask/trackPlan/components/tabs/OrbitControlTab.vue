@@ -5,12 +5,14 @@
       <FormLabel label="卫星选择" pickerLabelClass="mr-[16px]">
         <SelectV2
           size="small"
-          v-model="searchForm.satelliteId"
+          v-model="searchForm.satelliteIdList"
           :options="satelliteOptions"
+          multiple
           clearable
           filterable
+          collapse-tags
           placeholder="请选择卫星"
-          class="w-full"
+          class="w-[260px]!"
         />
       </FormLabel>
       <FormLabel label="时间范围" pickerLabelClass="mr-[16px]">
@@ -384,9 +386,9 @@ const tableData = ref<BAlnesOrbitCtl[]>([])
 
 // 搜索表单
 const searchForm = reactive({
-  satelliteId: '' as string | undefined,
+  satelliteIdList: [] as string[],
   timeRange: [] as string[],
-  statusList: [1] as number[],
+  statusList: [0, 1] as number[],
   useData: undefined,
 })
 
@@ -481,8 +483,8 @@ const fetchTableData = async (options?: { silent?: boolean }) => {
       size: String(pageSize.value),
     }
     // 卫星选择
-    if (searchForm.satelliteId) {
-      params.satelliteIdList = [searchForm.satelliteId]
+    if (searchForm.satelliteIdList?.length) {
+      params.satelliteIdList = searchForm.satelliteIdList
     }
     // 规划状态
     if (searchForm.statusList?.length) {
@@ -679,7 +681,7 @@ const stopAutoRefresh = () => {
 // 监听 searchForm 变化，自动触发查询
 watch(
   () => ({
-    satelliteId: searchForm.satelliteId,
+    satelliteIdList: searchForm.satelliteIdList,
     timeRange: searchForm.timeRange,
     statusList: searchForm.statusList,
     useData: searchForm.useData,

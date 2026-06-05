@@ -14,9 +14,15 @@
         <div class="text-xl font-bold text-(--text-primary)">参数选择</div>
       </div>
     </template>
-    <div class="param-select flex" ref="paramSelectContainer">
-      <!-- 配置列表 -->
-      <div class="config-list mr-[8px] flex w-[312px] flex-col px-[8px]">
+    <el-splitter class="param-select" layout="horizontal" ref="paramSelectContainer">
+      <!-- 配置列表（可收起） -->
+      <el-splitter-panel
+        v-model:size="configPanelSize"
+        :min="0"
+        :max="400"
+        collapsible
+      >
+        <div class="config-list flex w-full flex-col px-[8px]">
         <div
           class="flex h-[40px] items-center justify-between leading-[40px] select-none"
         >
@@ -68,10 +74,12 @@
             </template>
           </vxe-column>
         </vxe-table>
-      </div>
+        </div>
+      </el-splitter-panel>
 
       <!-- 遥测参数 -->
-      <div class="realTimeTelemetry-param min-w-[400px] flex-1">
+      <el-splitter-panel v-model:size="telemetryPanelSize">
+        <div class="realTimeTelemetry-param">
         <div class="constellation-satellite-title flex items-center">
           <!-- <Checkbox
             v-model="checkedParamsAll"
@@ -188,8 +196,11 @@
           </div>
         </div>
       </div>
+      </el-splitter-panel>
+
       <!-- 已选参数 -->
-      <div class="checked-param min-w-[428px] flex-1">
+      <el-splitter-panel v-model:size="checkedPanelSize">
+        <div class="checked-param">
         <div class="header flex w-full items-center">
           <div class="label flex-1">已选参数</div>
           <div class="cunt">
@@ -250,14 +261,11 @@
           </div>
         </div>
       </div>
+      </el-splitter-panel>
+
       <!-- 分组预览 -->
-      <div
-        class="grouping-view min-w-[320px]! flex-1"
-        :style="{
-          height: containerHeight + 'px',
-          overflow: 'auto',
-        }"
-      >
+      <el-splitter-panel v-model:size="groupPanelSize">
+        <div class="grouping-view">
         <div class="header flex w-full items-center justify-between">
           <div class="label flex-1">分组预览</div>
 
@@ -314,7 +322,8 @@
           </Tree>
         </div>
       </div>
-    </div>
+      </el-splitter-panel>
+    </el-splitter>
   </BaseDialog>
 </template>
 
@@ -349,6 +358,15 @@ import { useSelectDialog } from '../hooks/search'
 
 const visible = ref(false)
 const PQStore = useParamQueryStore()
+
+// 配置列表面板宽度（像素），支持 splitter 收起/展开
+const configPanelSize = ref(312)
+// 遥测参数面板宽度
+const telemetryPanelSize = ref(400)
+// 已选参数面板宽度
+const checkedPanelSize = ref(428)
+// 分组预览面板宽度
+const groupPanelSize = ref(320)
 
 const {
   satellite,
@@ -1021,6 +1039,17 @@ onBeforeUnmount(() => {
   height: 100%;
   width: 100%;
   background: var(--fill-dark);
+
+  // el-splitter 样式适配
+  :deep(.el-splitter-bar__button) {
+    background-color: var(--fill-dark);
+    border-color: var(--border-dark);
+  }
+
+  :deep(.el-splitter__bar) {
+    background-color: var(--bg-page) !important;
+  }
+
   :deep(.el-input__wrapper) {
     border: 0 !important;
     box-shadow: none !important;
@@ -1034,7 +1063,6 @@ onBeforeUnmount(() => {
   }
 
   .config-list {
-    border-right: 1px solid var(--border-dark);
 
     .filter-satellite {
       :deep(input) {
