@@ -3,7 +3,7 @@ import { cloneDeep } from 'lodash-es'
 
 import { onBeforeMount, ref } from 'vue'
 
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
 
 import { getTemplateConfigApi } from '@oa/api/space-cloud-office-platform/documentManage'
 import { saveMeetingApi } from '@oa/api/space-cloud-office-platform/managementMeetings'
@@ -244,10 +244,9 @@ export const useMeeting = (type: 'details' | 'initiate' = 'initiate') => {
       params.startTime = meetingForm.value.roomDetails.timeRange[0]
       params.endTime = meetingForm.value.roomDetails.timeRange[1]
       delete params.roomDetails
-      const { status } = await saveMeetingApi(params)
-      if (status) {
+      const res = await saveMeetingApi(params)
+      if (res.status) {
         ElMessage.success(type == 'update' ? '修改会议成功' : '发起会议成功')
-        // eventbus.$emit('updateRoomList')
         eventbus.$emit('updateRoomList', {
           appointDate: dayjs(params.startTime).format('YYYY-MM-DD'),
           meetingRoomId: params.meetingRoomId,
@@ -257,6 +256,17 @@ export const useMeeting = (type: 'details' | 'initiate' = 'initiate') => {
         MSStore.setCurrentMeetingRoomId('')
         MSStore.setCurrentMeetingRoomTimeRange([])
         fun?.()
+      } else {
+        const msg = res.info || '发起会议失败'
+        if (String(msg).includes('已被锁定')) {
+          await ElMessageBox.alert(
+            `${msg}，请联系会议室审批人了解锁定详情。`,
+            '时间段已锁定',
+            { type: 'warning' }
+          )
+        } else {
+          ElMessage.error(msg)
+        }
       }
     } catch (error) {
       console.error(error)

@@ -4,6 +4,7 @@
       v-model:searchForm="searchForm"
       :hasLockBtnAuth="hasLockBtnAuth"
       :isAllLock="isAllLock"
+      :isAllPeriodLock="isAllPeriodLock"
       :lockRoomListStr="lockRoomListStr"
     />
     <VirtualConferenceRoomList :roomList="computedRoomList" />
@@ -17,22 +18,58 @@
 
 <script setup lang="ts">
 import { getUserSelectList } from '@common/api/sat-basic/UserModel'
-
-import { computed, ref } from 'vue'
-
 import { listMeetingDeviceConfigApi } from '@oa/api/space-cloud-office-platform/meetingCommom'
+import { listPageApi } from '@oa/api/space-cloud-office-platform/meetingRoom'
 import { useMeetingSystemStore, useUserStore } from '@oa/store'
+import eventbus from '@oa/utils/eventbus'
 import ConferenceDetails from '@oa/views/meetingSystem/conferenceManagement/components/ConferenceDetails.vue'
 import InitiateConference from '@oa/views/meetingSystem/conferenceManagement/components/InitiateConference.vue'
+
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
 import AddOrUpdateConferenceRoom from './components/AddOrUpdateConferenceRoom.vue'
 import ConferenceRoomItemList from './components/ConferenceRoomItemList.vue'
 import SearchRoomBar from './components/SearchRoomBar.vue'
 import VirtualConferenceRoomList from './components/VirtualConferenceRoomList.vue'
+import { useLockPeriodsSync } from './hooks/lockPeriod'
+
+useLockPeriodsSync()
 
 const userStore = useUserStore()
 const MSStore = useMeetingSystemStore()
 const userId = computed(() => userStore.userInfo!.userId)
+
+const fetchMeetingRoomList = async () => {
+  const { status, info } = await listPageApi({
+    current: 1,
+    size: 100,
+  })
+  if (status) {
+    MSStore.setMeetingRoomList(
+      info.records.map((item) => ({
+        ...item,
+        startTime: '',
+        endTime: '',
+        responsibleUserIds: JSON.parse(item.responsibleUserIds || '[]'),
+        applyUserIds: JSON.parse(item.applyUserIds || '[]'),
+        applyCopyUserIds: JSON.parse(item.applyCopyUserIds || '[]'),
+        meetingRoomDeviceIds: JSON.parse(item.meetingRoomDeviceIds || '[]'),
+        serviceStaffUserIds: JSON.parse(item.serviceStaffUserIds || '[]'),
+      }))
+    )
+  }
+}
+
+const onUpdateRoomList = () => fetchMeetingRoomList()
+
+onMounted(() => {
+  fetchMeetingRoomList()
+  eventbus.$on('updateRoomList', onUpdateRoomList)
+})
+
+onBeforeUnmount(() => {
+  eventbus.$off('updateRoomList')
+})
 
 /**
  * 会议室列表
@@ -60,6 +97,18 @@ const isAllLock = computed(() => {
   return roomList.value.every((e) => {
     if (e.applyUserIds.includes(userId.value)) {
       return e.lockSign
+    }
+    return true
+  })
+})
+
+/**
+ * 是否所有审批会议室都存在区间锁定
+ */
+const isAllPeriodLock = computed(() => {
+  return roomList.value.every((e) => {
+    if (e.applyUserIds.includes(userId.value)) {
+      return e.periodLockSign
     }
     return true
   })

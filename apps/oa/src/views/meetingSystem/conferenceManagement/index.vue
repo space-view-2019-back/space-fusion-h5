@@ -21,6 +21,9 @@ import { onBeforeMount } from 'vue'
 import ConferenceTable from './components/ConferenceTable.vue'
 import InitiateConference from './components/InitiateConference.vue'
 import SearchConferenceBar from './components/SearchConferenceBar.vue'
+import { useLockPeriodsSync } from '@oa/views/meetingSystem/conferenceRoomManagement/hooks/lockPeriod'
+
+useLockPeriodsSync()
 
 const MSStore = useMeetingSystemStore()
 /**

@@ -45,6 +45,9 @@
       class="mr-[20px] flex items-center justify-center"
       v-if="appStore.isMobile && showType != 'dialog'"
       @click="toggleExpand"
+      :class="{
+        'w-full justify-start!': hasLockBtnAuth,
+      }"
     >
       <span class="transition-all">
         <!-- <el-icon size="15"><ArrowDownBold size="40" /></el-icon> -->
@@ -69,9 +72,25 @@
       我的群组
     </Button> -->
 
-    <div class="ml-auto"></div>
+    <div class="ml-auto" v-if="!appStore.isMobile"></div>
 
     <template v-if="hasLockBtnAuth && !isReselect">
+      <Button
+        :type="isAllPeriodLock ? 'danger' : ''"
+        :class="{
+          '!h-[25px] !p-[4px] !text-[12px] !leading-[25px]': appStore.isMobile,
+          '!ml-2': isMobile && !hasLockBtnAuth,
+        }"
+        :loading="isAllPeriodLock ? lockPeriodLoading : lockSubmitLoading"
+        @click="handlePeriodLock"
+      >
+        <SvgIcon
+          :icon-class="isAllPeriodLock ? 'lock' : 'unlock'"
+          size="18px"
+          class="mr-1"
+        />
+        <span>{{ isAllPeriodLock ? '解锁区间锁定' : '区间锁会' }}</span>
+      </Button>
       <Button
         :type="isAllLock ? 'danger' : ''"
         :class="{
@@ -156,6 +175,12 @@
       </template>
     </Dialog>
     <MyGroupDialog v-model:visible="myGroupDialogVisible" />
+
+    <LockPeriodDialog
+      v-model:visible="lockPeriodDialogVisible"
+      :submit-loading="lockSubmitLoading"
+      @confirm="submitLockPeriod"
+    />
   </div>
 </template>
 
@@ -183,10 +208,56 @@ import {
   Switch,
 } from '@monorepo/ui'
 
+import { useLockPeriod } from '../hooks/lockPeriod'
 import useMyGroup from '../hooks/myGroup'
+import LockPeriodDialog from './LockPeriodDialog.vue'
 import MyGroupDialog from './MyGroupDialog.vue'
 
 const appStore = useAppStore()
+const userStore = useUserStore()
+const MSStore = useMeetingSystemStore()
+
+const { lockSubmitLoading, lockPeriodLoading, lockPeriod, unlockAllPeriod } =
+  useLockPeriod()
+
+const lockPeriodDialogVisible = ref(false)
+
+const openLockPeriodDialog = () => {
+  lockPeriodDialogVisible.value = true
+}
+
+const handleUnlockAllPeriod = async () => {
+  await unlockAllPeriod()
+}
+
+const handlePeriodLock = () => {
+  if (props.isAllPeriodLock) {
+    handleUnlockAllPeriod()
+  } else {
+    openLockPeriodDialog()
+  }
+}
+
+const submitLockPeriod = async (form: {
+  lockStartTime: string
+  lockEndTime: string
+  lockReason?: string
+  title?: string
+  content?: string
+}) => {
+  const success = await lockPeriod({
+    lockStartTime: form.lockStartTime,
+    lockEndTime: form.lockEndTime,
+    lockReason: form.lockReason || undefined,
+    title: form.title,
+    content: form.content,
+  })
+  if (success) {
+    lockPeriodDialogVisible.value = false
+    eventbus.$emit('updateRoomList')
+  }
+}
+
 const props = defineProps({
   lockRoomListStr: {
     type: String,
@@ -214,6 +285,10 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
+  isAllPeriodLock: {
+    type: Boolean,
+    default: false,
+  },
   showType: {
     type: String,
     default: '',
@@ -223,8 +298,6 @@ const isMobile = computed(() => appStore.isMobile)
 const isReselect = ref(false)
 
 const emit = defineEmits(['update:searchForm'])
-
-const MSStore = useMeetingSystemStore()
 
 const meetingDeviceConfigList = computed(() => {
   return MSStore.meetingDeviceConfigList
@@ -247,10 +320,7 @@ const rules = ref({
 
 const loading = ref(false)
 const handleLock = () => {
-  eventbus.$emit('updateRoomList')
-
   lockForm.value.visible = true
-  const userStore = useUserStore()
   if (props.isAllLock) {
     lockForm.value.title = '解除会议限制通知'
     lockForm.value.content = `管理员 ${userStore.userInfo!.username} 已成功解锁 ${props.lockRoomListStr} 会议发起功能，大家现在可以开始发起会议。 请按需操作，感谢大家的配合！`

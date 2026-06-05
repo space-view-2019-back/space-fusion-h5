@@ -32,7 +32,7 @@
         </span>
       </div>
       <div
-        class="flex-1"
+        class="flex flex-1 items-center"
         :class="{
           'text-center': !appStore.isMobile,
         }"
@@ -82,16 +82,20 @@
 
     <!-- 会议时间 -->
     <div
-      class="my-1 flex w-full flex-col gap-3 rounded-2xl bg-(--fill-dark) px-3"
+      class="my-1 flex w-full flex-col gap-2 rounded-2xl bg-(--fill-dark) px-3 py-2"
       v-if="appStore.isMobile"
     >
-      <span class="mt-2 text-(--text-regular)">
-        <span>会议时间：</span>
-        <span>{{ formatSelectedTimeRange2 || '请选择时间' }}</span>
-      </span>
-      <div class="flex items-center gap-2">
-        <Tag type="primary" effect="plain">时长：{{ getDuration }}</Tag>
-        <Button size="small" class="ml-4" @click="resetSelection">
+      <div class="flex items-center justify-between text-(--text-regular)">
+        <div>
+          <span>会议时间：</span>
+          <span>{{ formatSelectedTimeRange2 || '请选择时间' }}</span>
+        </div>
+        <Tag type="primary" effect="plain" class="h-[18px]! p-[2px]!">
+          时长：{{ getDuration }}
+        </Tag>
+      </div>
+      <div class="flex items-center justify-start">
+        <Button size="small" @click="resetSelection">
           <SvgIcon icon-class="重置" size="14" />
           <span class="ml-1">重置</span>
         </Button>
@@ -109,11 +113,35 @@
 
     <!-- 时间表格 -->
     <div
-      class="rounded-2xl bg-(--fill-dark)"
+      class="relative rounded-2xl bg-(--fill-dark)"
       :class="{
         '!overflow-x-auto': appStore.isMobile,
       }"
     >
+      <div
+        v-if="showFullDayLockOverlay"
+        class="time-slots-lock-modal bg-(--fill-base)"
+      >
+        <div>会议室已被锁定</div>
+        <div class="flex items-center">
+          <span>请联系</span>
+          <span
+            v-for="(item, index) in props.roomDetails.applyUserIds || []"
+            :key="item"
+            class="mx-1"
+          >
+            <span class="text-(--primary-color)">
+              {{ userMaps[item] }}
+            </span>
+            <span
+              v-if="index !== (props.roomDetails.applyUserIds || []).length - 1"
+            >
+              、
+            </span>
+          </span>
+          <span>解锁</span>
+        </div>
+      </div>
       <!-- 顶部小时标签 -->
       <div class="grid min-w-[720px] grid-cols-16 pt-1">
         <div
@@ -311,6 +339,13 @@
 
 <script setup>
 import { Avatar, Right, Timer } from '@element-plus/icons-vue'
+import {
+  getMeetingDetailApi,
+  listAppointDateMeetingApi,
+  queryMeetingRoomUseApi,
+} from '@oa/api/space-cloud-office-platform/managementMeetings'
+import { useAppStore, useMeetingSystemStore, useUserStore } from '@oa/store'
+import eventbus from '@oa/utils/eventbus'
 import dayjs from 'dayjs'
 
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
@@ -319,13 +354,7 @@ import { ElIcon, ElMessage } from 'element-plus'
 
 import { Button, DatePicker, Dialog, Popover, Tag } from '@monorepo/ui'
 
-import {
-  getMeetingDetailApi,
-  listAppointDateMeetingApi,
-  queryMeetingRoomUseApi,
-} from '@oa/api/space-cloud-office-platform/managementMeetings'
-import { useAppStore, useMeetingSystemStore } from '@oa/store'
-import eventbus from '@oa/utils/eventbus'
+import { isDateFullyLockedByPeriod, useLockPeriod } from '../hooks/lockPeriod'
 
 // 定义 props
 const props = defineProps({
@@ -370,6 +399,75 @@ const emit = defineEmits([
 
 const meetingSystemStore = useMeetingSystemStore()
 const appStore = useAppStore()
+const userStore = useUserStore()
+
+const { queryLockPeriodsForDate, lockPeriodList } = useLockPeriod()
+
+/** 当前格子展示日期对应的锁定记录（与全局循环同步独立） */
+const viewerLockPeriodList = ref([])
+const viewerLockPeriodLoading = ref(false)
+
+/** 格子渲染用：仅以当前 selectedDate 查询结果为准 */
+const roomViewerLockPeriodList = computed(() => {
+  const roomId = props.roomDetails?.id
+  if (!roomId) return []
+  return viewerLockPeriodList.value.filter(
+    (e) => String(e.meetingRoomId) === String(roomId)
+  )
+})
+
+/** 是否为会议室审批人（可锁定/解除时间段） */
+const hasLockBtnAuth = computed(() => {
+  const applyUserIds = props.roomDetails?.applyUserIds || []
+  return applyUserIds.includes(userStore.userInfo?.userId)
+})
+
+/** 当前日期是否被全天锁定（含跨天锁定区间内的单日） */
+const fullDayLockPeriod = computed(() =>
+  roomViewerLockPeriodList.value.find((e) =>
+    isDateFullyLockedByPeriod(
+      e.lockStartTime,
+      e.lockEndTime,
+      selectedDate.value,
+      props.minTime,
+      props.maxTime
+    )
+  )
+)
+
+/** 非审批人遇到全天锁定时展示蒙层 */
+const showFullDayLockOverlay = computed(
+  () => !!fullDayLockPeriod.value && !hasLockBtnAuth.value
+)
+
+/** 时间格 [slotStart, slotEnd) 与锁定区间是否有交集 */
+const getSlotRangeByIndex = (index) => {
+  const slotStart = dayjs(selectedDate.value)
+    .hour(8)
+    .minute(0)
+    .second(0)
+    .add(index * 15, 'minute')
+  return { slotStart, slotEnd: slotStart.add(15, 'minute') }
+}
+
+/**
+ * 当前会议室在指定时间格是否处于锁定状态
+ * lockStart <= slotEnd && lockEnd >= slotStart
+ */
+const findLockPeriodForSlot = (index) => {
+  const { slotStart, slotEnd } = getSlotRangeByIndex(index)
+  return roomViewerLockPeriodList.value.find((e) => {
+    const lockStart = dayjs(e.lockStartTime)
+    const lockEnd = dayjs(e.lockEndTime)
+    return lockStart.isBefore(slotEnd) && lockEnd.isAfter(slotStart)
+  })
+}
+
+/** 非审批人对该时间格是否因锁定而不可选 */
+const isSlotLockedForUser = (index) => {
+  return !!findLockPeriodForSlot(index) && !hasLockBtnAuth.value
+}
+
 const systemTime = computed(() => {
   return meetingSystemStore.systemTime
 })
@@ -389,6 +487,24 @@ const dateTabs = computed(() => [
 
 // 当前选择的选项卡
 const selectedDate = ref(dateTabs.value[0].date)
+
+/** 拉取当前 selectedDate 对应的锁定记录，供格子展示 */
+const refreshViewerLockPeriods = async () => {
+  const roomId = props.roomDetails?.id
+  if (!roomId || !selectedDate.value) {
+    viewerLockPeriodList.value = []
+    return
+  }
+  try {
+    viewerLockPeriodLoading.value = true
+    viewerLockPeriodList.value = await queryLockPeriodsForDate(
+      selectedDate.value,
+      [roomId]
+    )
+  } finally {
+    viewerLockPeriodLoading.value = false
+  }
+}
 
 // 生成小时列表
 const hours = Array.from({ length: 15 }, (_, i) => i + 7) // 值从7-11
@@ -545,7 +661,7 @@ const getItem = (col, row) => {
  * 都会导致timeCardList.value发生变化
  */
 
-const updateTimeCardList = () => {
+const updateTimeCardList = (showConflictMessage = false) => {
   const currentHour = dayjs(systemTime.value).hour() // 当前小时
   const currentMinute = dayjs(systemTime.value).minute() // 当前分钟
   let hasOccupied = false
@@ -605,12 +721,37 @@ const updateTimeCardList = () => {
       }
       return item
     } else {
+      if (findLockPeriodForSlot(i)) {
+        if (isInSelectedRange(item.midDateTime) && !hasLockBtnAuth.value) {
+          hasOccupied = true
+        }
+        // 锁定时段不在格子上展示；非审批人按禁用处理，审批人可正常选时段
+        if (!hasLockBtnAuth.value) {
+          return { ...item, status: 'disabled' }
+        }
+        item.status = 'available'
+        return item
+      }
       item.status = 'available'
       return item
     }
   })
-  if (hasOccupied) {
-    ElMessage.error('当前时间范围内存在被占用的会议，请重新选择时间')
+  if (hasOccupied && showConflictMessage) {
+    const hasLocked =
+      !hasLockBtnAuth.value &&
+      startTime.value &&
+      endTime.value &&
+      timeCardList.value.some(
+        (item, idx) =>
+          findLockPeriodForSlot(idx) &&
+          dayjs(item.midDateTime).isAfter(dayjs(startTime.value)) &&
+          dayjs(item.midDateTime).isBefore(dayjs(endTime.value))
+      )
+    ElMessage.error(
+      hasLocked
+        ? '当前时间范围内存在已锁定时段，请重新选择时间或查看锁定记录'
+        : '当前时间范围内存在被占用的会议，请重新选择时间'
+    )
   }
   return hasOccupied
 }
@@ -641,16 +782,15 @@ const checkOccupied = (startTime, endTime) => {
     ) {
       // 编辑状态下，可以编辑自己占用的会议
       continue
-    } else if (timeCardList.value[i].status === 'occupied') {
+    } else if (
+      timeCardList.value[i].status === 'occupied' ||
+      isSlotLockedForUser(i)
+    ) {
       return true
     }
   }
   return false
 }
-
-onMounted(() => {
-  updateTimeCardList()
-})
 
 // 时间所在卡片的索引，用来记录时间点
 const startIndex = ref(null) // 开始时间所在的索引
@@ -674,6 +814,22 @@ const endTime = computed(() => {
     .minute(0)
     .add((endIndex.value + 1) * 15, 'minute')
     .format('YYYY-MM-DD HH:mm:ss')
+})
+
+watch(
+  [viewerLockPeriodList, () => props.roomDetails?.id, selectedDate],
+  () => {
+    updateTimeCardList()
+  },
+  { deep: true }
+)
+
+watch([selectedDate, () => props.roomDetails?.id], () => {
+  refreshViewerLockPeriods()
+})
+
+watch(lockPeriodList, () => {
+  refreshViewerLockPeriods()
 })
 
 // 选择选项卡
@@ -729,7 +885,11 @@ const isTimeCardDisabled = (row, col) => {
       .add((index + 1) * 15, 'minute')
     return !cardTime.isAfter(dayjs(systemTime.value))
   } else {
-    return item.status === 'disabled' || item.status === 'occupied'
+    return (
+      item.status === 'disabled' ||
+      item.status === 'occupied' ||
+      isSlotLockedForUser(index)
+    )
   }
 }
 
@@ -825,7 +985,7 @@ const getStatus = (row, col) => {
  * 点击时间槽
  */
 const onTimeSlotClick = async (row, col) => {
-  updateTimeCardList()
+  updateTimeCardList(true)
   hoverCardId.value = null
 
   // 如果点击的时间槽已禁用，则不做任何操作
@@ -1005,6 +1165,7 @@ const currentMeetingRoomTimeRange = computed(() => {
 })
 
 onMounted(() => {
+  updateTimeCardList()
   eventbus.$on('setTimeRange', () => {
     if (
       props.roomDetails.id === currentMeetingRoomId.value &&
@@ -1164,7 +1325,7 @@ const startMeeting = async () => {
     ElMessage.error('请选择会议时间')
     return
   }
-  const hasOccupied = updateTimeCardList()
+  const hasOccupied = updateTimeCardList(true)
   if (hasOccupied) {
     return
   }
@@ -1233,6 +1394,22 @@ defineExpose({
 .grid-cols-16 {
   display: grid;
   grid-template-columns: repeat(15, minmax(0, 1fr));
+}
+
+.time-slots-lock-modal {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  font-size: var(--text-16);
+  color: var(--text-primary);
+  opacity: 0.75;
 }
 
 .time-slot:hover:not(.cursor-not-allowed) {

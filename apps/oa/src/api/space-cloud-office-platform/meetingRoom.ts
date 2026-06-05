@@ -3,7 +3,10 @@ import axios from '@oa/utils/request'
 import {
   ListPageData,
   LockMeetingType,
+  LockPeriodData,
+  LockPeriodsQueryData,
   MeetingRoomItem,
+  MeetingRoomLockPeriodVo,
 } from './types/meetingRoomType'
 
 /**
@@ -62,6 +65,46 @@ export const getMeetingRoomDetailApi = (meetingRoomId: string) => {
   return axios.post<any>('/space-cloud-office-platform/meetingRoom/detail', {
     id: meetingRoomId,
   })
+}
+
+/**
+ * 锁定会议室时间段
+ */
+export const lockPeriodApi = (data: LockPeriodData) => {
+  return axios.postJson(
+    '/space-cloud-office-platform/meetingRoom/lockPeriod',
+    data
+  )
+}
+
+/**
+ * 解锁会议室时间段
+ */
+export const unlockPeriodApi = (id: number | string) => {
+  return axios.post(
+    `/space-cloud-office-platform/meetingRoom/unlockPeriod?id=${id}`,
+    {}
+  )
+}
+
+/**
+ * 一键解除所有区间锁定
+ */
+export const unlockAllPeriodApi = () => {
+  return axios.post(
+    '/space-cloud-office-platform/meetingRoom/unlockAllPeriod',
+    {}
+  )
+}
+
+/**
+ * 查询锁定时间段列表（meetingRoomIdList 可选，不传查所有会议室）
+ */
+export const lockPeriodsApi = (data: LockPeriodsQueryData) => {
+  return axios.postJson<MeetingRoomLockPeriodVo[]>(
+    '/space-cloud-office-platform/meetingRoom/lockPeriods',
+    data
+  )
 }
 
 /**

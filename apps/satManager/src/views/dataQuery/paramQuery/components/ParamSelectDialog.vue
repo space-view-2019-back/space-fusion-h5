@@ -268,7 +268,7 @@
         <div class="tree overflow-hidden">
           <Tree
             :data="groupTree"
-            class="w-full md:w-[30rem]"
+            class="w-full"
             id="groupingTree"
             default-expand-all
             @node-drag-enter="nodeDragEnter"

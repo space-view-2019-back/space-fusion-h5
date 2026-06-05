@@ -27,18 +27,18 @@
         <div class="meeting-title">{{ roomDetails.name }}</div>
         <Tag v-if="roomDetails.needApply" type="danger">需审批</Tag>
         <Button
-          :type="props.roomDetails.lockSign ? 'danger' : 'primary'"
+          :type="isLockedDisplay ? 'danger' : 'primary'"
           v-if="hasLockBtnAuth && !isReselect && roomDetails.needApply"
           class="mr-2 ml-auto"
           @click="handleLock"
           :loading="loading"
         >
           <SvgIcon
-            :icon-class="props.roomDetails.lockSign ? 'lock' : 'unlock'"
+            :icon-class="isLockedDisplay ? 'lock' : 'unlock'"
             size="18px"
             class="mr-1"
           />
-          <span>{{ props.roomDetails.lockSign ? '已锁定' : '未锁定' }}</span>
+          <span>{{ lockStatusText }}</span>
         </Button>
         <template v-if="appStore.isMobile">
           <Button
@@ -213,6 +213,13 @@
 </template>
 
 <script setup lang="ts">
+import { lockMeetingApi } from '@oa/api/space-cloud-office-platform/meetingRoom'
+import {
+  LockTypeEnum,
+  MeetingRoomItemTransform,
+} from '@oa/api/space-cloud-office-platform/types/meetingRoomType'
+import { useAppStore, useMeetingSystemStore, useUserStore } from '@oa/store'
+import eventbus from '@oa/utils/eventbus'
 import dayjs from 'dayjs'
 import { cloneDeep } from 'lodash-es'
 
@@ -221,14 +228,6 @@ import { computed, PropType, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 
 import { Button, Tag, Tooltip } from '@monorepo/ui'
-
-import { lockMeetingApi } from '@oa/api/space-cloud-office-platform/meetingRoom'
-import {
-  LockTypeEnum,
-  MeetingRoomItemTransform,
-} from '@oa/api/space-cloud-office-platform/types/meetingRoomType'
-import { useAppStore, useMeetingSystemStore, useUserStore } from '@oa/store'
-import eventbus from '@oa/utils/eventbus'
 
 import BlockPicker from './BlockPicker.vue'
 
@@ -272,6 +271,21 @@ const hasLockBtnAuth = computed(() => {
   return props.roomDetails.applyUserIds.includes(userStore.userInfo!.userId)
 })
 
+/** 整间锁定或区间锁定 */
+const isLockedDisplay = computed(
+  () => props.roomDetails.lockSign || props.roomDetails.periodLockSign
+)
+
+const lockStatusText = computed(() => {
+  if (props.roomDetails.lockSign && props.roomDetails.periodLockSign) {
+    return '全局 + 区间锁定'
+  }
+
+  if (props.roomDetails.lockSign) return '已锁定'
+  if (props.roomDetails.periodLockSign) return '区间锁定'
+  return '未锁定'
+})
+
 /**
  * 会议室是否被锁定
  */
@@ -281,6 +295,7 @@ const hasNoAuth = computed(() => {
 
 const loading = ref(false)
 const handleLock = async () => {
+  if (props.roomDetails.periodLockSign) return
   loading.value = true
   try {
     const { status } = await lockMeetingApi({
