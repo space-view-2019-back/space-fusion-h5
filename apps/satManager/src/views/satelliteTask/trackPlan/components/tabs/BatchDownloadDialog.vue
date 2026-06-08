@@ -238,13 +238,19 @@ const selectedFileCount = computed(() =>
   )
 )
 
+const DEFAULT_FIRST_BATCH: OrbitDownloadItemBOTypesEnum[] = [FileTypeEnum.CTL]
+const DEFAULT_FORECAST: OrbitDownloadItemBOTypesEnum[] = [
+  FileTypeEnum.TXT,
+  FileTypeEnum.EXCEL,
+]
+
 const initSelectionMap = () => {
   Object.keys(selectionMap).forEach((key) => delete selectionMap[key])
   dialogRows.value.forEach((row) => {
     if (!row.id) return
     selectionMap[row.id] = {
-      firstBatch: [...ALL_FILE_TYPES],
-      forecast: [...ALL_FILE_TYPES],
+      firstBatch: [...DEFAULT_FIRST_BATCH],
+      forecast: [...DEFAULT_FORECAST],
     }
   })
 }
