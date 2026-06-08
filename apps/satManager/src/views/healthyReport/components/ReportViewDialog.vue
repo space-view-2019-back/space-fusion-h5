@@ -397,6 +397,7 @@ const {
   sparklineDataMap,
   curveRequestTotal,
   curveRequestDone,
+  stopCurveRequests,
 } = useReportCurveData(queryConditionParsed)
 
 /** totalType → 标签文本 */
@@ -1564,6 +1565,7 @@ watch(
       connectTableToolbar()
       recalcTable()
     } else {
+      stopCurveRequests()
       paramRanges.clear()
       curveDetailParamId.value = ''
       teardownResizeObserver()
@@ -1587,6 +1589,7 @@ watch([monthLabels, dynamicRangeLabels], () => {
 })
 
 onBeforeUnmount(() => {
+  stopCurveRequests()
   teardownResizeObserver()
 })
 </script>

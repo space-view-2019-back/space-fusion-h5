@@ -11,6 +11,8 @@ import * as echarts from 'echarts'
 import type { EChartsOption } from 'echarts'
 
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useThemeStore } from '@common/store/modules/theme'
+import { ThemeEnum } from '@common/enums/ThemeEnum'
 
 /** 单条曲线数据：[时间, 数值, 扩展信息] */
 type DataPoint = Array<string | number | null | undefined>
@@ -113,10 +115,19 @@ const formatAxisLabel = (value: number): string => {
   return String(rounded)
 }
 
-/** 深色背景下 Y 轴文字/刻度线配色 */
-const Y_AXIS_LABEL_COLOR = '#e7eff9'
-const Y_AXIS_LINE_COLOR = 'rgba(231, 239, 249, 0.35)'
-const Y_AXIS_SPLIT_LINE_COLOR = 'rgba(231, 239, 249, 0.12)'
+/** 根据主题动态切换轴配色：深色背景用浅色文字，浅色背景用深色文字 */
+const themeStore = useThemeStore()
+const isDarkTheme = computed(() => themeStore.theme === ThemeEnum.DARK)
+
+const Y_AXIS_LABEL_COLOR = computed(() =>
+  isDarkTheme.value ? '#e7eff9' : '#555'
+)
+const Y_AXIS_LINE_COLOR = computed(() =>
+  isDarkTheme.value ? 'rgba(231, 239, 249, 0.35)' : 'rgba(0, 0, 0, 0.25)'
+)
+const Y_AXIS_SPLIT_LINE_COLOR = computed(() =>
+  isDarkTheme.value ? 'rgba(231, 239, 249, 0.12)' : 'rgba(0, 0, 0, 0.08)'
+)
 
 const dataRange = computed(() => {
   let min: number | undefined
@@ -607,11 +618,12 @@ const chartOption = computed(() => {
       axisLabel: {
         fontSize: 10,
         rotate: 45,
+        color: Y_AXIS_LABEL_COLOR.value,
         formatter: (value: string) => value.split(' ')[1] || value,
       },
       axisLine: {
         lineStyle: {
-          color: Y_AXIS_LINE_COLOR,
+          color: Y_AXIS_LINE_COLOR.value,
         },
       },
     },
@@ -623,26 +635,26 @@ const chartOption = computed(() => {
       axisLabel: {
         fontSize: 12,
         fontWeight: 500,
-        color: Y_AXIS_LABEL_COLOR,
+        color: Y_AXIS_LABEL_COLOR.value,
         margin: 10,
         formatter: (value: number) => formatAxisLabel(value),
       },
       axisLine: {
         show: true,
         lineStyle: {
-          color: Y_AXIS_LINE_COLOR,
+          color: Y_AXIS_LINE_COLOR.value,
         },
       },
       axisTick: {
         show: true,
         lineStyle: {
-          color: Y_AXIS_LINE_COLOR,
+          color: Y_AXIS_LINE_COLOR.value,
         },
       },
       splitLine: {
         show: true,
         lineStyle: {
-          color: Y_AXIS_SPLIT_LINE_COLOR,
+          color: Y_AXIS_SPLIT_LINE_COLOR.value,
           type: 'dashed',
         },
       },
@@ -710,6 +722,7 @@ watch(
     props.maxViewValue,
     props.minViewValue,
     scaleFactor.value,
+    themeStore.theme,
   ],
   () => {
     nextTick(updateChart)

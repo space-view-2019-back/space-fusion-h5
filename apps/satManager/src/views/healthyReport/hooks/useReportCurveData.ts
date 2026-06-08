@@ -130,6 +130,13 @@ export const useReportCurveData = (
     curveRequestDone.value = 0
   }
 
+  /** 手动中断正在进行的曲线分段请求 */
+  const stopCurveRequests = () => {
+    ++requestVersion
+    curveLoading.value = false
+    resetCurveRequestProgress()
+  }
+
   watch(
     queryConditionRef,
     async (qc) => {
@@ -220,5 +227,6 @@ export const useReportCurveData = (
     sparklineDataMap,
     curveRequestTotal,
     curveRequestDone,
+    stopCurveRequests,
   }
 }
