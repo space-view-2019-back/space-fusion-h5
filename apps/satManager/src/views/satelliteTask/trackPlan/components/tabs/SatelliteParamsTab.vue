@@ -466,7 +466,7 @@
             </template>
           </vxe-column>
         </vxe-colgroup>
-        <vxe-column title="操作" width="120" fixed="right">
+        <vxe-column title="操作" width="210" fixed="right">
           <template #default="{ row }">
             <Button
               type="primary"
@@ -475,6 +475,14 @@
               @click="getEclipseData(row)"
             >
               地影区查看
+            </Button>
+            <Button
+              type="warning"
+              :disabled="!row.meanOrbit.orbitalElements"
+              link
+              @click="getStationVisibilityData(row)"
+            >
+              地面站可见性
             </Button>
           </template>
         </vxe-column>
@@ -488,6 +496,10 @@
     :hour="eclipseHour"
     :loading="eclipseLoading"
     @hour-change="handleEclipseHourChange"
+  />
+  <StationVisibilityDialog
+    v-model="stationDialogVisible"
+    :row-data="stationDialogRow"
   />
 </template>
 
@@ -516,6 +528,7 @@ import {
 } from '@/utils/generatedRequest'
 
 import EclipseDataDialog from './EclipseDataDialog.vue'
+import StationVisibilityDialog from './StationVisibilityDialog.vue'
 
 const orbitStore = orbitControlStore()
 
@@ -537,6 +550,10 @@ const eclipseDialogRow = ref<BasicSatelliteDetail | null>(null)
 const eclipseDataList = ref<EclipseItem[]>([])
 const eclipseHour = ref(48)
 const eclipseLoading = ref(false)
+
+// 地面站可见性弹窗状态
+const stationDialogVisible = ref(false)
+const stationDialogRow = ref<BasicSatelliteDetail | null>(null)
 
 interface EclipseItem {
   enterTime?: string
@@ -683,6 +700,12 @@ const handleEclipseHourChange = async (nextHour: number) => {
   if (normalizedHour === eclipseHour.value) return
   eclipseHour.value = normalizedHour
   await fetchEclipseData(row, eclipseHour.value)
+}
+
+// 点击地面站可见性按钮
+const getStationVisibilityData = (row: SatelliteDetailWithId) => {
+  stationDialogRow.value = row
+  stationDialogVisible.value = true
 }
 
 defineExpose({

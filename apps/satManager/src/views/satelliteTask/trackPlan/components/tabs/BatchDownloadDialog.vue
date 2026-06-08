@@ -86,7 +86,7 @@
                   ]"
                   @click="toggleFile(row.id, 'firstBatch', opt.value)"
                 >
-                  <span class="file-chip__check" />
+                  <!-- <span class="file-chip__check" /> -->
                   <span class="file-chip__label">{{ opt.label }}</span>
                 </div>
               </template>
@@ -132,7 +132,7 @@
                   ]"
                   @click="toggleFile(row.id, 'forecast', opt.value)"
                 >
-                  <span class="file-chip__check" />
+                  <!-- <span class="file-chip__check" /> -->
                   <span class="file-chip__label">{{ opt.label }}</span>
                 </div>
               </template>
@@ -242,7 +242,10 @@ const initSelectionMap = () => {
   Object.keys(selectionMap).forEach((key) => delete selectionMap[key])
   dialogRows.value.forEach((row) => {
     if (!row.id) return
-    selectionMap[row.id] = { firstBatch: [], forecast: [] }
+    selectionMap[row.id] = {
+      firstBatch: [...ALL_FILE_TYPES],
+      forecast: [...ALL_FILE_TYPES],
+    }
   })
 }
 
@@ -344,7 +347,9 @@ const handleGlobalCheckAll = (checked: boolean) => {
 }
 
 const getSelectableRowIds = () =>
-  dialogRows.value.map((row) => row.id).filter((id): id is string => Boolean(id))
+  dialogRows.value
+    .map((row) => row.id)
+    .filter((id): id is string => Boolean(id))
 
 const isColumnAllChecked = (
   group: FileGroupKey,
@@ -541,6 +546,11 @@ watch(
   gap: 4px;
   padding: 2px 0;
 
+  :deep(.el-checkbox__inner) {
+    border-color: var(--el-color-primary);
+    border-width: 2px;
+  }
+
   &__label {
     font-size: 11px;
     font-weight: 500;
@@ -598,6 +608,7 @@ watch(
 .file-chip {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
   min-width: 0;
   padding: 8px 10px;
@@ -610,6 +621,10 @@ watch(
     background-color 0.15s;
   user-select: none;
   text-align: left;
+
+  .file-chip__label {
+    text-align: center;
+  }
 
   &:hover {
     border-color: var(--border-dark);

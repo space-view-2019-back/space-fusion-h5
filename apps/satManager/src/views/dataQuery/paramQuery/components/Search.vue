@@ -62,6 +62,7 @@
         time-format="HH:mm:ss"
         size="small"
         :shortcuts="shortcuts"
+        :unlink-panels="true"
         style="width: 360px"
         clearable
       />

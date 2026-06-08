@@ -18,6 +18,7 @@
     :size="size"
     :default-time="defaultTime"
     :range-separator="rangeSeparator"
+    :unlink-panels="unlinkPanels"
     @change="handleChange"
     @blur="handleBlur"
     @focus="handleFocus"
@@ -129,6 +130,7 @@ type Props = Partial<DatePickerProps> & {
   pickerLabelClass?: string
   defaultTime?: any
   rangeSeparator?: string
+  unlinkPanels?: boolean
 }
 
 defineOptions({
