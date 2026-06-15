@@ -1,6 +1,6 @@
 <template>
   <Dialog
-    title="数据导出"
+    title="数据导出任务发起"
     :visible="visible"
     :width="dialogWidth"
     :before-close="handleClose"
@@ -83,11 +83,13 @@
 </template>
 
 <script setup lang="ts">
+import { getDownloadTaskListApi } from '@common/api/sat-telemetry-statistics'
 import { useAppStore } from '@common/store/modules/app'
-import { useExportOrUpload } from '@common/views/LowCodeView/hooks/exportOrUpload'
-import { paramDataApi } from '@satManager/utils/generatedRequest'
+import CommonBus from '@common/utils/eventbus'
 
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
+
+import { ElMessage, ElMessageBox } from 'element-plus'
 
 import {
   Button,
@@ -206,6 +208,11 @@ const handleSave = () => {
       try {
         // 区分普通参数和算法计算参数
         // k == '-101' 为算法计算参数，其他为普通参数
+        if (!searchData.value.params?.length) {
+          ElMessage.warning('请选择参数')
+          return
+        }
+
         const paramIds = searchData.value.params
           .filter((i: any) => i.k != '-101')
           .map((i: any) => i.v)
@@ -225,34 +232,29 @@ const handleSave = () => {
           query[item] = true
         })
 
-        const res = await paramDataApi.paramDataControllerExportToExcel(query, {
-          responseType: 'blob',
-        })
+        const res = await getDownloadTaskListApi(query)
         // @ts-ignore
-        if (res.data) {
-          // @ts-ignore
-          const blob = new Blob([res.data])
-          const url = window.URL.createObjectURL(blob)
-          const link = document.createElement('a')
-          link.style.display = 'none'
-          link.href = url
-          let fileName = 'template.xlsx'
-          const headers = (res as any).headers
-          if (headers && headers['content-disposition']) {
-            const match = headers['content-disposition'].match(/filename=(.*)/)
-            if (match && match[1]) {
-              fileName = decodeURIComponent(match[1].replace(/['"]/g, ''))
-            }
-          } else if (headers && headers['file-name']) {
-            fileName = decodeURIComponent(headers['file-name'])
-          }
-
-          link.setAttribute('download', fileName)
-          document.body.appendChild(link)
-          link.click()
-          document.body.removeChild(link)
-          window.URL.revokeObjectURL(url)
+        if (res.info) {
           visible.value = false
+
+          setTimeout(async () => {
+            try {
+              await ElMessageBox.confirm(
+                '下载任务已发起，请在顶部导航栏中查看并下载',
+                '提示',
+                {
+                  confirmButtonText: '前往下载中心',
+                  cancelButtonText: '关闭',
+                  type: 'success',
+                  buttonSize: 'small',
+                  showClose: true,
+                }
+              )
+              CommonBus.$emit('openDownloadQueue')
+            } catch {
+              // 点击「关闭」或右上角 X，直接关闭弹窗
+            }
+          }, 100)
         }
       } catch (error) {
         console.log(error, 'error')

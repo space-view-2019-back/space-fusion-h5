@@ -121,7 +121,7 @@ export default {
    */
   get<T>(
     url: string,
-    params: any,
+    params?: any,
     config?: CustomAxiosRequestConfig
   ): Promise<ResponseData<T>> {
     return new Promise((resolve, reject) => {

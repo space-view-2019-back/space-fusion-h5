@@ -14,7 +14,11 @@
         <div class="text-xl font-bold text-(--text-primary)">参数选择</div>
       </div>
     </template>
-    <el-splitter class="param-select" layout="horizontal" ref="paramSelectContainer">
+    <el-splitter
+      class="param-select"
+      layout="horizontal"
+      ref="paramSelectContainer"
+    >
       <!-- 配置列表（可收起） -->
       <el-splitter-panel
         v-model:size="configPanelSize"
@@ -23,213 +27,311 @@
         collapsible
       >
         <div class="config-list flex w-full flex-col px-[8px]">
-        <div
-          class="flex h-[40px] items-center justify-between leading-[40px] select-none"
-        >
-          <div class="">配置内容</div>
-          <div class="cunt text-[#8E8E8E]" v-if="PQStore.currentConfig">
-            <span>{{ PQStore.currentConfig.authName }}</span>
+          <div
+            class="flex h-[40px] items-center justify-between leading-[40px] select-none"
+          >
+            <div class="">配置内容</div>
+            <div class="cunt text-[#8E8E8E]" v-if="PQStore.currentConfig">
+              <span>{{ PQStore.currentConfig.authName }}</span>
+            </div>
           </div>
-        </div>
-        <div class="filter-satellite relative mb-[8px]">
-          <Input
-            class="mt-0.5 !w-full"
-            v-model="searchText"
-            :prefix-icon="Search"
-            placeholder="请输入指令名称"
-          />
-          <span class="search-icon absolute">
-            <svg-icon
-              class="top-1 left-1"
-              icon-class="search-3"
-              size="20px"
-              color="#e7eff9"
+          <div class="filter-satellite relative mb-[8px]">
+            <Input
+              class="mt-0.5 !w-full"
+              v-model="searchText"
+              :prefix-icon="Search"
+              placeholder="请输入指令名称"
             />
-          </span>
-        </div>
-        <vxe-table
-          :data="PQStore.configList"
-          border="none"
-          :height="containerHeight - 90"
-          align="center"
-          class="flex-1"
-          :scroll-y="{ enabled: true, gt: 0 }"
-          :row-class-name="rowInstructClassName"
-          @cell-click="instructRowClick"
-          :row-config="{ height: 40 }"
-        >
-          <vxe-column field="groupName" title="分系统" show-overflow>
-            <template #default="{ row }">
-              <div>
-                <CustomTag :value="row.groupName" severity="success" />
-              </div>
-            </template>
-          </vxe-column>
-          <vxe-column field="authName" title="配置名称" show-overflow />
-          <vxe-column field="createUser" title="配置人" show-overflow>
-            <template #default="{ row }">
-              <div>
-                <CustomTag :value="row.createUser" severity="success" />
-              </div>
-            </template>
-          </vxe-column>
-        </vxe-table>
+            <span class="search-icon absolute">
+              <svg-icon
+                class="top-1 left-1"
+                icon-class="search-3"
+                size="20px"
+                color="#e7eff9"
+              />
+            </span>
+          </div>
+          <vxe-table
+            :data="PQStore.configList"
+            border="none"
+            :height="containerHeight - 90"
+            align="center"
+            class="flex-1"
+            :scroll-y="{ enabled: true, gt: 0 }"
+            :row-class-name="rowInstructClassName"
+            @cell-click="instructRowClick"
+            :row-config="{ height: 40 }"
+          >
+            <vxe-column field="groupName" title="分系统" show-overflow>
+              <template #default="{ row }">
+                <div>
+                  <CustomTag :value="row.groupName" severity="success" />
+                </div>
+              </template>
+            </vxe-column>
+            <vxe-column field="authName" title="配置名称" show-overflow />
+            <vxe-column field="createUser" title="配置人" show-overflow>
+              <template #default="{ row }">
+                <div>
+                  <CustomTag :value="row.createUser" severity="success" />
+                </div>
+              </template>
+            </vxe-column>
+          </vxe-table>
         </div>
       </el-splitter-panel>
 
       <!-- 遥测参数 -->
       <el-splitter-panel v-model:size="telemetryPanelSize">
         <div class="realTimeTelemetry-param">
-        <div class="constellation-satellite-title flex items-center">
-          <!-- <Checkbox
+          <div class="constellation-satellite-title flex items-center">
+            <!-- <Checkbox
             v-model="checkedParamsAll"
             :binary="true"
             :indeterminate="Boolean(selectedParamCunt) && !checkedParamsAll"
             @change="setCheckedParamsAll"
           /> -->
-          <div class="satellite-name flex-1">遥测参数</div>
-          <div class="length">
-            <span>{{ selectedParamCunt }}</span>
-            <span>/</span>
-            <span>{{ paramCunt }}</span>
+            <div class="satellite-name flex-1">遥测参数</div>
+            <div class="length">
+              <span>{{ selectedParamCunt }}</span>
+              <span>/</span>
+              <span>{{ paramCunt }}</span>
+            </div>
           </div>
-        </div>
-        <div class="filter-satellite relative">
-          <Input
-            v-model="searchParamText"
-            id="username"
-            autocomplete="off"
-            placeholder="请输入参数代号/名称"
-          />
-          <span class="search-icon absolute">
-            <svg-icon
-              class="top-1 left-1"
-              icon-class="search-3"
-              size="20px"
-              color="#ffff"
+          <div class="filter-satellite relative">
+            <Input
+              v-model="searchParamText"
+              id="username"
+              autocomplete="off"
+              placeholder="请输入参数代号/名称"
             />
-          </span>
-        </div>
-        <div class="satellite-param-list flex">
-          <!-- 遥测包 -->
-          <div class="project-list">
-            <div
-              :style="{
-                height: containerHeight - 100 + 'px',
-                paddingBottom: '8px',
-                overflow: 'auto',
-              }"
-            >
+            <span class="search-icon absolute">
+              <svg-icon
+                class="top-1 left-1"
+                icon-class="search-3"
+                size="20px"
+                color="#ffff"
+              />
+            </span>
+          </div>
+          <div class="satellite-param-list flex">
+            <!-- 遥测包 -->
+            <div class="project-list">
               <div
-                v-for="item in satelliteParamList"
-                :key="item.v"
-                class="flex items-center"
+                :style="{
+                  height: containerHeight - 100 + 'px',
+                  paddingBottom: '8px',
+                  overflow: 'auto',
+                }"
               >
-                <Checkbox
-                  v-model="item.checked"
-                  :binary="true"
-                  :inputId="item.v"
-                  @change="changePack(item)"
-                  :indeterminate="
-                    Boolean(
-                      selectedParam[item.v] &&
-                        selectedParam[item.v].length &&
-                        !item.checked
-                    )
-                  "
-                />
                 <div
-                  class="max-w-[110px] cursor-pointer overflow-hidden text-xs text-ellipsis whitespace-nowrap"
-                  :class="{ 'text-blue-500': currentPack == item.v }"
-                  @click.stop="changeItems(item)"
-                  @mouseover="
-                    Bus.$emit('exceed-tooltip', {
-                      e: $event,
-                      text: item.l,
-                      fontSize: 12,
-                    })
-                  "
-                  @mouseleave="Bus.$emit('exceed-tooltip-leave')"
+                  v-for="item in satelliteParamList"
+                  :key="item.v"
+                  class="flex items-center"
                 >
-                  {{ item.l }}
+                  <Checkbox
+                    v-model="item.checked"
+                    :binary="true"
+                    :inputId="item.v"
+                    @change="changePack(item)"
+                    :indeterminate="
+                      Boolean(
+                        selectedParam[item.v] &&
+                          selectedParam[item.v].length &&
+                          !item.checked
+                      )
+                    "
+                  />
+                  <div
+                    class="max-w-[110px] cursor-pointer overflow-hidden text-xs text-ellipsis whitespace-nowrap"
+                    :class="{ 'text-blue-500': currentPack == item.v }"
+                    @click.stop="changeItems(item)"
+                    @mouseover="
+                      Bus.$emit('exceed-tooltip', {
+                        e: $event,
+                        text: item.l,
+                        fontSize: 12,
+                      })
+                    "
+                    @mouseleave="Bus.$emit('exceed-tooltip-leave')"
+                  >
+                    {{ item.l }}
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-          <div class="param-list flex-1">
-            <vxe-table
-              border="none"
-              :data="paramList"
-              :height="containerHeight - 100"
-              :scroll-y="{ enabled: true, gt: 0 }"
-              :row-config="{ height: 38, isHover: true }"
-              @cell-click="handleParamCellClick"
-              :show-header="true"
-              size="mini"
-            >
-              <vxe-column width="40" align="center" fixed="left">
-                <template #default="{ row }">
-                  <Checkbox
-                    v-model="row.checked"
-                    :binary="true"
-                    @change="changeParams(row)"
-                    @click.stop
-                  />
-                </template>
-              </vxe-column>
-              <vxe-column
-                title="参数代号"
-                width="80"
-                show-overflow
-                align="center"
+            <div class="param-list flex-1">
+              <vxe-table
+                border="none"
+                :data="paramList"
+                :height="containerHeight - 100"
+                :scroll-y="{ enabled: true, gt: 0 }"
+                :row-config="{ height: 38, isHover: true }"
+                @cell-click="handleParamCellClick"
+                :show-header="true"
+                size="mini"
               >
-                <template #default="{ row }">
-                  <span>{{ row.l.split('_')[0] }}</span>
-                </template>
-              </vxe-column>
-              <vxe-column title="参数名称" min-width="120" show-overflow>
-                <template #default="{ row }">
-                  <span>{{ row.l.split('_')[1] }}</span>
-                </template>
-              </vxe-column>
-            </vxe-table>
+                <vxe-column width="40" align="center" fixed="left">
+                  <template #default="{ row }">
+                    <Checkbox
+                      v-model="row.checked"
+                      :binary="true"
+                      @change="changeParams(row)"
+                      @click.stop
+                    />
+                  </template>
+                </vxe-column>
+                <vxe-column
+                  title="参数代号"
+                  width="80"
+                  show-overflow
+                  align="center"
+                >
+                  <template #default="{ row }">
+                    <span>{{ row.l.split('_')[0] }}</span>
+                  </template>
+                </vxe-column>
+                <vxe-column title="参数名称" min-width="120" show-overflow>
+                  <template #default="{ row }">
+                    <span>{{ row.l.split('_')[1] }}</span>
+                  </template>
+                </vxe-column>
+              </vxe-table>
+            </div>
           </div>
         </div>
-      </div>
       </el-splitter-panel>
 
       <!-- 已选参数 -->
       <el-splitter-panel v-model:size="checkedPanelSize">
         <div class="checked-param">
-        <div class="header flex w-full items-center">
-          <div class="label flex-1">已选参数</div>
-          <div class="cunt">
-            <span>{{ selectedKeys.length }}</span>
-            <span>/</span>
-            <span>{{ selectedParamCunt }}</span>
+          <div class="header flex w-full items-center">
+            <div class="label flex-1">已选参数</div>
+            <div class="cunt">
+              <span>{{ selectedKeys.length }}</span>
+              <span>/</span>
+              <span>{{ selectedParamCunt }}</span>
+            </div>
+          </div>
+
+          <div
+            ref="checkedParamListRef"
+            class="param-list tree flex w-full"
+            :style="{
+              height: containerHeight - 100 + 'px',
+              overflow: 'auto',
+            }"
+          >
+            <Tree
+              style="min-width: 200px; width: 100%"
+              :data="_selectedParamTree"
+              show-checkbox
+              @check="checkNode"
+              :default-expand-all="true"
+            >
+              <template #default="row">
+                <div class="children-node flex w-full items-center">
+                  <div class="mr-[10px] flex flex-1 items-center">
+                    <div
+                      class="checked-param-label label overflow-hidden text-xs text-ellipsis whitespace-nowrap"
+                      :class="{ 'node-label': row.data.l }"
+                      :style="{
+                        width: checkedParamLabelWidth + 'px',
+                        maxWidth: checkedParamLabelWidth + 'px',
+                      }"
+                      @mouseover="
+                        Bus.$emit('exceed-tooltip', {
+                          e: $event,
+                          text: row.data.label || row.data.l,
+                          fontSize: 12,
+                        })
+                      "
+                      @mouseleave="Bus.$emit('exceed-tooltip-leave')"
+                    >
+                      {{ row.data.label || row.data.l }}
+                    </div>
+                  </div>
+                  <div v-if="row.data.p" @click.stop class="w-[130px]">
+                    <AddMultiSelect
+                      :optionList="groupOptions"
+                      v-model="row.data.group"
+                      @change="changeGroup($event, row)"
+                    />
+                  </div>
+                </div>
+              </template>
+            </Tree>
+          </div>
+
+          <div class="footer">
+            <div class="export-btn text-right">
+              <Button size="small" @click="_removeParamAll">清空</Button>
+              <Button size="small" @click="removeParam">移除</Button>
+            </div>
           </div>
         </div>
+      </el-splitter-panel>
 
-        <div
-          class="param-list tree flex w-full"
-          :style="{
-            height: containerHeight - 100 + 'px',
-            overflow: 'auto',
-          }"
-        >
-          <Tree
-            style="min-width: 200px; width: 100%"
-            :data="_selectedParamTree"
-            show-checkbox
-            @check="checkNode"
-            :default-expand-all="true"
-          >
-            <template #default="row">
-              <div class="children-node flex w-full items-center">
-                <div class="mr-[10px] flex flex-1 items-center">
+      <!-- 分组预览 -->
+      <el-splitter-panel v-model:size="groupPanelSize">
+        <div class="grouping-view">
+          <div class="header flex w-full items-center justify-between">
+            <div class="label flex-1">分组预览</div>
+
+            <div class="w-[130px] text-right">
+              <Button size="small" @click="addGroup">添加分组</Button>
+            </div>
+          </div>
+          <div ref="groupTreeRef" class="tree overflow-hidden">
+            <Tree
+              :data="groupTree"
+              class="w-full"
+              id="groupingTree"
+              default-expand-all
+              @node-drag-enter="nodeDragEnter"
+              :props="{
+                label: 'l',
+                value: 'v',
+                children: 'children',
+              }"
+              @node-expand="nodeExpand"
+            >
+              <template #default="row">
+                <div>
                   <div
-                    class="checked-param-label label w-[200px] overflow-hidden text-xs text-ellipsis whitespace-nowrap"
-                    :class="{ 'node-label': row.data.l }"
+                    v-if="
+                      !row.data.p &&
+                      row.data.children &&
+                      row.data.children.length
+                    "
+                    @dblclick.stop
+                  >
+                    <EditableText
+                      :isTextarea="false"
+                      v-model="row.data.l"
+                      :id="row.data.v"
+                      field="l"
+                      class="mr-auto ml-1 w-full"
+                      @save="saveGroupName($event, row.data)"
+                      @click.stop
+                    >
+                      <template #default="{ text }">
+                        <div
+                          class="overflow-hidden text-sm tracking-wider text-ellipsis whitespace-nowrap"
+                        >
+                          {{ text }}
+                        </div>
+                      </template>
+                    </EditableText>
+                  </div>
+
+                  <div
+                    v-else
+                    class="label overflow-hidden text-xs text-ellipsis whitespace-nowrap"
+                    :style="{
+                      width: groupTreeLabelWidth + 'px',
+                      maxWidth: groupTreeLabelWidth + 'px',
+                    }"
                     @mouseover="
                       Bus.$emit('exceed-tooltip', {
                         e: $event,
@@ -242,86 +344,10 @@
                     {{ row.data.label || row.data.l }}
                   </div>
                 </div>
-                <div v-if="row.data.p" @click.stop class="w-[130px]">
-                  <AddMultiSelect
-                    :optionList="groupOptions"
-                    v-model="row.data.group"
-                    @change="changeGroup($event, row)"
-                  />
-                </div>
-              </div>
-            </template>
-          </Tree>
-        </div>
-
-        <div class="footer">
-          <div class="export-btn text-right">
-            <Button size="small" @click="_removeParamAll">清空</Button>
-            <Button size="small" @click="removeParam">移除</Button>
+              </template>
+            </Tree>
           </div>
         </div>
-      </div>
-      </el-splitter-panel>
-
-      <!-- 分组预览 -->
-      <el-splitter-panel v-model:size="groupPanelSize">
-        <div class="grouping-view">
-        <div class="header flex w-full items-center justify-between">
-          <div class="label flex-1">分组预览</div>
-
-          <div class="w-[130px] text-right">
-            <Button size="small" @click="addGroup">添加分组</Button>
-          </div>
-        </div>
-        <div class="tree overflow-hidden">
-          <Tree
-            :data="groupTree"
-            class="w-full"
-            id="groupingTree"
-            default-expand-all
-            @node-drag-enter="nodeDragEnter"
-            :props="{
-              label: 'l',
-              value: 'v',
-              children: 'children',
-            }"
-            @node-expand="nodeExpand"
-          >
-            <template #default="row">
-              <div>
-                <div
-                  v-if="
-                    !row.data.p && row.data.children && row.data.children.length
-                  "
-                  @dblclick.stop
-                >
-                  <EditableText
-                    :isTextarea="false"
-                    v-model="row.data.l"
-                    :id="row.data.v"
-                    field="l"
-                    class="mr-auto ml-1 w-full"
-                    @save="saveGroupName($event, row.data)"
-                    @click.stop
-                  >
-                    <template #default="{ text }">
-                      <div
-                        class="overflow-hidden text-sm tracking-wider text-ellipsis whitespace-nowrap"
-                      >
-                        {{ text }}
-                      </div>
-                    </template>
-                  </EditableText>
-                </div>
-
-                <div v-else class="label">
-                  {{ row.data.label || row.data.l }}
-                </div>
-              </div>
-            </template>
-          </Tree>
-        </div>
-      </div>
       </el-splitter-panel>
     </el-splitter>
   </BaseDialog>
@@ -332,7 +358,7 @@ import { ParamAssignInfo } from '@common/api/sat-basic/constellation'
 import { Calendar, Search } from '@element-plus/icons-vue'
 import { useElementSize } from '@vueuse/core'
 
-import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import { SvgIcon } from '@monorepo/svgIcon'
 import {
@@ -397,6 +423,18 @@ const {
 
 const paramSelectContainer = ref<HTMLElement>()
 const { height: containerHeight } = useElementSize(paramSelectContainer)
+
+const checkedParamListRef = ref<HTMLElement>()
+const { width: checkedParamListWidth } = useElementSize(checkedParamListRef)
+const checkedParamLabelWidth = computed(() =>
+  Math.max(0, checkedParamListWidth.value - 230)
+)
+
+const groupTreeRef = ref<HTMLElement>()
+const { width: groupTreeWidth } = useElementSize(groupTreeRef)
+const groupTreeLabelWidth = computed(() =>
+  Math.max(0, groupTreeWidth.value - 64)
+)
 
 const groupOptions = ref<{ id: number; label: string }[]>([])
 
@@ -1023,6 +1061,10 @@ onBeforeUnmount(() => {
   .left-container {
     display: none !important;
   }
+
+  .el-splitter-bar__dragger:before {
+    background-color: var(--border-dark) !important;
+  }
 }
 
 :deep(.el-tree-node) {
@@ -1063,7 +1105,6 @@ onBeforeUnmount(() => {
   }
 
   .config-list {
-
     .filter-satellite {
       :deep(input) {
         width: 140px;
@@ -1206,17 +1247,10 @@ onBeforeUnmount(() => {
     :deep(.p-tree-node-label) {
       flex: 1;
 
-      .label {
-        width: 95px;
-        max-width: 95px;
-        overflow: hidden; // 超出隐藏
-        text-overflow: ellipsis; // 省略号
-        white-space: nowrap; // 强制一行显示
-      }
-
-      .node-label {
-        width: 140px !important;
-        max-width: 140px !important;
+      .checked-param-label {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
       }
 
       .options {

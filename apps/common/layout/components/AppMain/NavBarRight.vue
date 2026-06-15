@@ -20,6 +20,16 @@
       </Button>
     </el-badge>
 
+    <!-- 按钮：下载队列 -->
+    <Button
+      circle
+      text
+      class="download-queue-button"
+      @click="handleDownloadQueue"
+    >
+      <Download :size="14" color="var(--icon-primary)" />
+    </Button>
+
     <!-- 按钮：切换主题（深色/浅色） -->
     <Button
       circle
@@ -173,14 +183,17 @@
         <ApprovalCenter :showMessage="showMessage" />
       </div>
     </Dialog>
+
+    <!-- 下载队列弹窗 -->
+    <DownloadQueueDialog v-model:visible="showDownloadQueue" />
   </div>
 </template>
 
 <script lang="ts" setup>
 import { useFullscreen } from '@vueuse/core'
-import { Expand, Shrink } from 'lucide-vue-next'
+import { Download, Expand, Shrink } from 'lucide-vue-next'
 
-import { computed, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
 import { clearToken, redirectToAuthCenter } from '@monorepo/auth'
 import { SvgIcon } from '@monorepo/svgIcon'
@@ -190,6 +203,8 @@ import { handApplyCountApi } from '../../../api/space-cloud-office-platform/docu
 import { ThemeEnum } from '../../../enums/ThemeEnum'
 import { useAppStore, useThemeStore, useUserStore } from '../../../store'
 import ApprovalCenter from '../../../views/approvalCenter/index.vue'
+import Bus from '../../../utils/eventbus'
+import DownloadQueueDialog from './DownloadQueueDialog.vue'
 
 const userStore = useUserStore()
 const themeStore = useThemeStore()
@@ -223,6 +238,12 @@ onMounted(() => {
   setTimeout(() => {
     getHandApplyCount()
   }, 2000)
+
+  Bus.$on('openDownloadQueue', handleDownloadQueue)
+})
+
+onBeforeUnmount(() => {
+  Bus.$off('openDownloadQueue')
 })
 
 const isHoveredBell = ref(false)
@@ -231,6 +252,12 @@ const isHoveredBell = ref(false)
 const showMessage = ref(false)
 const handleMessage = () => {
   showMessage.value = true
+}
+
+// 展示下载队列
+const showDownloadQueue = ref(false)
+const handleDownloadQueue = () => {
+  showDownloadQueue.value = true
 }
 
 let timer: any = null
@@ -442,6 +469,25 @@ const logout = () => {
   }
 
   &:hover .svg-icon,
+  &:hover svg {
+    transform: scale(1.1);
+  }
+}
+
+.download-queue-button {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  margin: 0;
+
+  svg {
+    transition: transform 0.3s ease;
+  }
+
+  &:hover {
+    background-color: var(--border-dark) !important;
+  }
+
   &:hover svg {
     transform: scale(1.1);
   }
