@@ -38,7 +38,9 @@
           />
           <div
             class="max-w-[120px] cursor-pointer overflow-hidden text-xs text-ellipsis whitespace-nowrap"
-            :class="{ 'text-blue-500': currentPackage?.v === item.v }"
+            :class="{
+              'text-blue-500': !isSearchMode && currentPackage?.v === item.v,
+            }"
             @click.stop="emit('switch-package', item)"
           >
             {{ item.l }}
@@ -61,7 +63,7 @@
         <Input
           :modelValue="paramSearchText"
           @update:model-value="emit('update:paramSearchText', $event)"
-          placeholder="请输入参数代号/名称"
+          placeholder="请输入参数代号/名称（支持跨包搜索）"
         />
       </div>
       <vxe-table
@@ -89,6 +91,7 @@
             <span>{{ row.l.split('_')[0] }}</span>
           </template>
         </vxe-column>
+
         <vxe-column title="参数名称" min-width="120" show-overflow>
           <template #default="{ row }">
             <span>{{ row.l.split('_')[1] }}</span>
@@ -116,6 +119,7 @@ interface Props {
   selectedPackageCount?: number
   totalPackageCount?: number
   getPackSelectedCount?: (packV: string) => number
+  isSearchMode?: boolean
 }
 
 const props = defineProps<Props>()

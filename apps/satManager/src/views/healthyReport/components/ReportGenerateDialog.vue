@@ -287,7 +287,38 @@
                   >
                     <span class="related-index">{{ index + 1 }}</span>
                     <span class="related-badge">{{ related.paraCode }}</span>
-                    <span class="related-name">{{ related.paraName }}</span>
+                    <div class="related-name flex flex-1 items-center gap-2">
+                      <span
+                        class="min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap text-(--el-text-color-regular)"
+                      >
+                        {{ related.paraName }}
+                      </span>
+                      <!-- 状态类 - 多选 -->
+                      <SelectV2
+                        :model-value="related.stateOption?.map((o) => o.value)"
+                        size="small"
+                        clearable
+                        teleported
+                        multiple
+                        collapse-tags
+                        collapse-tags-tooltip
+                        :max-collapse-tags="1"
+                        class="w-[150px]!"
+                        placeholder="选择状态"
+                        :options="
+                          paramStateOptionsMap.get(related.paramId) || []
+                        "
+                        :disabled="!paramStateOptionsMap.has(related.paramId)"
+                        @update:model-value="
+                          (val: string[]) =>
+                            onRelatedStateOptionChange(
+                              item.paramId,
+                              related,
+                              val
+                            )
+                        "
+                      />
+                    </div>
                     <el-icon
                       class="related-remove-icon"
                       @click.stop="
@@ -391,9 +422,35 @@
               <span class="related-selected-badge">
                 {{ param.l.split('_')[0] }}
               </span>
-              <span class="related-selected-name">
-                {{ param.l.split('_')[1] }}
-              </span>
+              <div
+                class="related-selected-name flex min-w-0 flex-1 items-center gap-2"
+              >
+                <span
+                  class="min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap"
+                >
+                  {{ param.l.split('_')[1] }}
+                </span>
+                <SelectV2
+                  :model-value="
+                    (relatedStateOptionMap[param.v] || []).map((o) => o.value)
+                  "
+                  size="small"
+                  clearable
+                  teleported
+                  multiple
+                  collapse-tags
+                  collapse-tags-tooltip
+                  :max-collapse-tags="1"
+                  class="w-[150px]! shrink-0"
+                  placeholder="选择状态"
+                  :options="paramStateOptionsMap.get(param.v) || []"
+                  :disabled="!paramStateOptionsMap.has(param.v)"
+                  @update:model-value="
+                    (val: string[]) =>
+                      onRelatedDialogStateOptionChange(param.v, val)
+                  "
+                />
+              </div>
               <el-icon
                 class="related-remove-icon"
                 @click="removeRelatedSelectedParam(param.v)"
@@ -465,7 +522,11 @@ import {
 
 import { useAppStore } from '@/store'
 import { useHealthyReportStore } from '@/store'
-import type { ParamConfigItem } from '@/store/modules/healthyReport'
+import type {
+  ParamConfigItem,
+  RelatedParamItem,
+  StateOption,
+} from '@/store/modules/healthyReport'
 import eventbus from '@/utils/eventbus'
 import { paramReoirtApi } from '@/utils/generatedRequest'
 
@@ -565,23 +626,45 @@ const parseAiIntervalRangToMinMax = (
   return { min: match[1].trim(), max: match[2].trim() }
 }
 
+/** 将 rang 中的状态项解析为 { value, label } */
+const toStateOptionItem = (item: unknown): StateOption | null => {
+  if (!item || typeof item !== 'object' || !('value' in item) || !('label' in item)) {
+    return null
+  }
+  return {
+    value: String((item as StateOption).value),
+    label: String((item as StateOption).label),
+  }
+}
+
 /** AI 返回的状态 rang（预期为 JSON 串）解析为 stateOption */
-const parseAiStateOption = (rang?: string): any | null => {
+const parseAiStateOption = (rang?: string): StateOption | null => {
   if (!rang) return null
   try {
     const parsed = JSON.parse(String(rang))
-    if (
-      parsed &&
-      typeof parsed === 'object' &&
-      'value' in parsed &&
-      'label' in parsed
-    ) {
-      return { value: String(parsed.value), label: String(parsed.label) }
+    if (Array.isArray(parsed)) {
+      return toStateOptionItem(parsed[0])
     }
+    return toStateOptionItem(parsed)
   } catch {
     // ignore
   }
   return null
+}
+
+/** 子节点状态 rang 解析为 stateOption 数组（支持单对象或数组） */
+const parseRelatedStateOptions = (rang?: string): StateOption[] => {
+  if (!rang) return []
+  try {
+    const parsed = JSON.parse(String(rang))
+    if (Array.isArray(parsed)) {
+      return parsed.map(toStateOptionItem).filter(Boolean) as StateOption[]
+    }
+    const single = toStateOptionItem(parsed)
+    return single ? [single] : []
+  } catch {
+    return []
+  }
 }
 
 const handleAiInput = () => {
@@ -839,6 +922,44 @@ const onStateOptionChange = (
   }
 }
 
+/** 根据已选 value 数组构建 stateOption 列表 */
+const buildStateOptionItems = (paramId: string, val: string[]) => {
+  if (!val || !val.length) return []
+  const options = paramStateOptionsMap.value.get(paramId) || []
+  return val
+    .map((v) => {
+      const opt = options.find((o) => o.value === v)
+      return opt ? { value: opt.value, label: opt.label } : null
+    })
+    .filter(Boolean) as StateOption[]
+}
+
+/** 关联参数的状态类多选变更处理：val 为已选 value 数组 */
+const onRelatedStateOptionChange = (
+  rowParamId: string,
+  related: RelatedParamItem,
+  val: string[]
+) => {
+  const updated = healthyReportStore.paramConfigs.map((config) => {
+    if (config.paramId === rowParamId) {
+      return {
+        ...config,
+        relatedParams: config.relatedParams.map((r) => {
+          if (r.paramId === related.paramId) {
+            return {
+              ...r,
+              stateOption: buildStateOptionItems(r.paramId, val),
+            }
+          }
+          return r
+        }),
+      }
+    }
+    return config
+  })
+  healthyReportStore.setParamConfigs(updated)
+}
+
 /** 右列参数列表：搜索时展示所有包的匹配结果，否则展示选中包的参数 */
 const activePackageParams = computed(() => {
   if (isSearchMode.value) {
@@ -936,7 +1057,8 @@ const findPackAndParam = (packageId: string, paramId: string) => {
 
 const buildRelatedParamsFromPreview = (
   joinParamList?: ParamReportDtlDTO[],
-  fallbackPackageId?: string
+  fallbackPackageId?: string,
+  parentTotalType?: number
 ): RelatedParamConfig[] => {
   if (!joinParamList?.length) return []
 
@@ -947,11 +1069,27 @@ const buildRelatedParamsFromPreview = (
         related.paramId
       )
 
+      const totalType =
+        related.type !== undefined && related.type !== null
+          ? normalizePreviewType(related.type)
+          : parentTotalType ?? 3
+      const parsedStateOptions = parseRelatedStateOptions(related.rang)
+      let stateOption: StateOption[] = []
+      if (parsedStateOptions.length) {
+        const fromMap = buildStateOptionItems(
+          related.paramId,
+          parsedStateOptions.map((o) => o.value)
+        )
+        stateOption = fromMap.length ? fromMap : parsedStateOptions
+      }
+
       return {
         paramId: related.paramId,
         paraCode:
           related.paraCode || param?.l?.split('_')[0] || param?.paraCode || '',
         paraName: param?.l || related.paraName || '',
+        totalType,
+        stateOption,
       }
     })
     .filter((item) => item.paramId)
@@ -980,7 +1118,11 @@ const buildParamGroupsFromPreview = (
       stateOption: null,
       packageId: pack.v,
       packageName: pack.l,
-      paramList: buildRelatedParamsFromPreview(item.joinParamList, pack.v),
+      paramList: buildRelatedParamsFromPreview(
+        item.joinParamList,
+        pack.v,
+        totalType
+      ),
     }
 
     if (totalType === 1) {
@@ -1226,6 +1368,8 @@ const selectedParamConfigsForDialog = computed<SelectedParamConfig[]>(() => {
       paramId: item.paramId,
       paraCode: item.paraCode,
       paraName: item.paraName,
+      totalType: item.totalType ?? config.totalType,
+      stateOption: item.stateOption || [],
     })),
   }))
 })
@@ -1248,6 +1392,8 @@ const toParamConfigItems = (
       paramId: r.paramId,
       paraCode: r.paraCode,
       paraName: r.paraName,
+      totalType: r.totalType ?? c.totalType,
+      stateOption: r.stateOption || [],
     })),
   }))
 }
@@ -1337,6 +1483,16 @@ const findPackParamById = (paramId: string): PackParam | null => {
 const relatedDialogVisible = ref(false)
 const currentEditingRowParamId = ref<string>('')
 const relatedSelectedIds = ref<string[]>([])
+/** 关联弹窗内子参数的状态选项（paramId → stateOption） */
+const relatedStateOptionMap = ref<Record<string, StateOption[]>>({})
+
+/** 关联弹窗内子参数状态多选变更 */
+const onRelatedDialogStateOptionChange = (paramId: string, val: string[]) => {
+  relatedStateOptionMap.value = {
+    ...relatedStateOptionMap.value,
+    [paramId]: buildStateOptionItems(paramId, val),
+  }
+}
 
 // 关联弹窗使用独立的遥测包数据（深拷贝，避免状态污染）
 const relatedSatelliteParamList = ref<ParamAssignInfo[]>([])
@@ -1377,11 +1533,19 @@ const toggleRelatedParam = (param: any, checked: boolean) => {
   if (checked) {
     if (!relatedSelectedIds.value.includes(param.v)) {
       relatedSelectedIds.value.push(param.v)
+      if (!relatedStateOptionMap.value[param.v]) {
+        relatedStateOptionMap.value = {
+          ...relatedStateOptionMap.value,
+          [param.v]: [],
+        }
+      }
     }
   } else {
     relatedSelectedIds.value = relatedSelectedIds.value.filter(
       (id) => id !== param.v
     )
+    const { [param.v]: _, ...rest } = relatedStateOptionMap.value
+    relatedStateOptionMap.value = rest
   }
 }
 
@@ -1397,6 +1561,8 @@ const removeRelatedSelectedParam = (paramId: string) => {
   relatedSelectedIds.value = relatedSelectedIds.value.filter(
     (id) => id !== paramId
   )
+  const { [paramId]: _, ...rest } = relatedStateOptionMap.value
+  relatedStateOptionMap.value = rest
   // 同步更新当前参数列表的 checked 状态
   relatedParamList.value = relatedParamList.value.map((item: any) => ({
     ...item,
@@ -1407,6 +1573,7 @@ const removeRelatedSelectedParam = (paramId: string) => {
 /** 关联弹窗：清空所有已选参数 */
 const clearAllRelatedSelected = () => {
   relatedSelectedIds.value = []
+  relatedStateOptionMap.value = {}
   relatedParamList.value = relatedParamList.value.map((item: any) => ({
     ...item,
     checked: false,
@@ -1428,11 +1595,21 @@ const toggleRelatedPackageAll = (pack: any, checked: boolean) => {
       .map((item: any) => item.v)
       .filter((id: string) => !relatedSelectedIds.value.includes(id))
     relatedSelectedIds.value = [...relatedSelectedIds.value, ...newIds]
+    const nextMap = { ...relatedStateOptionMap.value }
+    newIds.forEach((id: string) => {
+      if (!nextMap[id]) nextMap[id] = []
+    })
+    relatedStateOptionMap.value = nextMap
   } else {
     const packIds = pack.c.map((item: any) => item.v)
     relatedSelectedIds.value = relatedSelectedIds.value.filter(
       (id) => !packIds.includes(id)
     )
+    const nextMap = { ...relatedStateOptionMap.value }
+    packIds.forEach((id: string) => {
+      delete nextMap[id]
+    })
+    relatedStateOptionMap.value = nextMap
   }
   // 同步更新关联弹窗参数列表的 checked 状态
   if (relatedCurrentPackage.value?.v === pack.v) {
@@ -1452,6 +1629,12 @@ const openRelatedParamDialog = (rowParamId: string) => {
     (c) => c.paramId === rowParamId
   )
   relatedSelectedIds.value = row?.relatedParams?.map((p) => p.paramId) || []
+  relatedStateOptionMap.value = Object.fromEntries(
+    (row?.relatedParams || []).map((p) => [
+      p.paramId,
+      p.stateOption ? [...p.stateOption] : [],
+    ])
+  )
 
   // 深拷贝遥测包数据，重置 checked 状态，确保关联面板独立
   relatedSatelliteParamList.value = healthyReportStore.satelliteParamList.map(
@@ -1483,16 +1666,27 @@ const { height: relatedContainerHeight } = useElementSize(
   relatedSelectContainer
 )
 
-/** 确认关联参数选择 */
+/** 确认关联参数选择（子节点继承父节点统计类型，保留已有 stateOption） */
 const confirmRelatedParams = () => {
-  const configs: RelatedParamConfig[] = relatedSelectedIds.value
+  const parentConfig = healthyReportStore.paramConfigs.find(
+    (c) => c.paramId === currentEditingRowParamId.value
+  )
+  const parentTotalType = parentConfig?.totalType ?? 1
+  const existingRelatedParams = parentConfig?.relatedParams || []
+
+  const configs = relatedSelectedIds.value
     .filter((id) => id !== currentEditingRowParamId.value) // 排除主参数自身
     .map((id) => {
       const param = findPackParamById(id)
+      // 保留已有关联参数的 stateOption
+      const existing = existingRelatedParams.find((r) => r.paramId === id)
       return {
         paramId: id,
         paraName: param?.l || '',
         paraCode: param?.l?.split('_')[0] || '',
+        totalType: parentTotalType,
+        stateOption:
+          relatedStateOptionMap.value[id] ?? existing?.stateOption ?? [],
       }
     })
 
@@ -1501,11 +1695,7 @@ const confirmRelatedParams = () => {
     if (config.paramId === currentEditingRowParamId.value) {
       return {
         ...config,
-        relatedParams: configs.map((c) => ({
-          paramId: c.paramId,
-          paraCode: c.paraCode,
-          paraName: c.paraName,
-        })),
+        relatedParams: configs,
       }
     }
     return config
@@ -1621,8 +1811,6 @@ const handleConfirm = async () => {
 
   // 构建 paramReportDtls
   const paramReportDtls = healthyReportStore.paramConfigs.map((config) => {
-    console.log(config, '----')
-
     let rang = ''
     if (config.totalType === 1) {
       // 区间类：最小值|最大值
@@ -1643,14 +1831,34 @@ const handleConfirm = async () => {
       paraCode: config.paraName.split('_')[0] || '',
       rang,
       pkgId: config.packageId || '',
-      joinParamList: config.relatedParams.map((p) => ({
-        type: '2' as const,
-        paramId: p.paramId,
-        paraName: p.paraName,
-        paraCode: p.paraCode,
-        rang: '',
-        pkgId: config.packageId || '',
-      })),
+      joinParamList: config.relatedParams.map((p) => {
+        // 子参数固定展示状态类多选：有 stateOption 时 type=3，否则继承父节点类型
+        const hasStateOption = p.stateOption?.length
+        const relatedTotalType = hasStateOption
+          ? 3
+          : (p.totalType ?? config.totalType)
+        let relatedRang = ''
+        if (relatedTotalType === 1) {
+          // 区间类（子节点暂无 min/max 字段，留空）
+          relatedRang = ''
+        } else if (relatedTotalType === 3) {
+          // 状态类：多选选中项数组
+          relatedRang = p.stateOption?.length
+            ? JSON.stringify(p.stateOption)
+            : ''
+        } else {
+          // 计数类（子节点暂无独立值，留空）
+          relatedRang = ''
+        }
+        return {
+          type: String(relatedTotalType) as '1' | '2' | '3',
+          paramId: p.paramId,
+          paraName: p.paraName,
+          paraCode: p.paraCode,
+          rang: relatedRang,
+          pkgId: config.packageId || '',
+        }
+      }),
     }
   })
 

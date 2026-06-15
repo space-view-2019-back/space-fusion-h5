@@ -6,11 +6,13 @@ import { defineStore } from 'pinia'
 
 import { store } from '@/store'
 
-/** 关联参数配置项（仅基本信息，无需参数类型） */
+/** 关联参数配置项（继承父节点统计类型，状态类携带 stateOption） */
 export interface RelatedParamItem {
   paramId: string
   paraCode: string
   paraName: string
+  totalType?: number // 继承父节点统计类型：1=区间类, 2=计数类, 3=状态类
+  stateOption?: StateOption[] // 状态类：多选选中项数组
 }
 
 /** 状态类选中项（存储 value + label，清空时整体置 null） */

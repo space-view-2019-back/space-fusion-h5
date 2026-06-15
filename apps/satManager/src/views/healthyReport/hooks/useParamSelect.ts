@@ -21,8 +21,11 @@ export const useParamSelect = () => {
   /** 左侧：遥测包搜索（仅影响包列表） */
   const packageSearchText = ref('')
 
-  /** 右侧：参数搜索（仅影响参数列表） */
+  /** 右侧：参数搜索（跨包搜索匹配参数） */
   const paramSearchText = ref('')
+
+  /** 是否处于参数跨包搜索模式 */
+  const isParamSearchMode = computed(() => !!paramSearchText.value.trim())
 
   /** 左侧遥测包：按包名过滤（支持拼音/子串） */
   const filteredSatelliteParamList = computed(() => {
@@ -33,25 +36,45 @@ export const useParamSelect = () => {
     )
   })
 
+  /** 参数搜索时左侧仅展示含匹配参数的遥测包 */
+  const displayPackageList = computed(() => {
+    const base = filteredSatelliteParamList.value
+    const kw = paramSearchText.value.trim()
+    if (!kw) return base
+    return base.filter((pack) =>
+      pack.c.some((item) => matchesParamSearchKeyword(item.l, kw))
+    )
+  })
+
   const paramList = computed(() => {
+    const kw = paramSearchText.value.trim()
+
+    if (kw) {
+      const list: Array<
+        PackParam & { checked?: boolean; packId?: string; packName?: string }
+      > = []
+      filteredSatelliteParamList.value.forEach((pack) => {
+        pack.c.forEach((item) => {
+          if (matchesParamSearchKeyword(item.l, kw)) {
+            list.push({
+              ...item,
+              checked: selectedParamIds.value.includes(item.v),
+              packId: pack.v,
+              packName: pack.l,
+            })
+          }
+        })
+      })
+      return list
+    }
+
     const pack = currentPackage.value
     if (!pack) return []
 
-    const kw = paramSearchText.value
-    if (!kw.trim()) {
-      return pack.c.map((item) => ({
-        ...item,
-        checked: selectedParamIds.value.includes(item.v),
-      }))
-    }
-
-    return pack.c
-      .filter((item) => matchesParamSearchKeyword(item.l, kw))
-      .map((item) => ({
-        ...item,
-        checked: selectedParamIds.value.includes(item.v),
-        packId: pack.v,
-      }))
+    return pack.c.map((item) => ({
+      ...item,
+      checked: selectedParamIds.value.includes(item.v),
+    }))
   })
 
   /** 已选参数 ID 列表 */
@@ -104,8 +127,7 @@ export const useParamSelect = () => {
 
   /** 切换遥测包 */
   const switchPackage = (pack: ParamAssignInfo) => {
-    // 切包时清空右侧参数搜索，避免误以为“丢数据”
-    paramSearchText.value = ''
+    if (isParamSearchMode.value) return
     currentPackage.value = {
       ...pack,
       c: pack.c.map((item: PackParam) => ({
@@ -168,8 +190,12 @@ export const useParamSelect = () => {
       if (!selectedParamIds.value.includes(param.v)) {
         selectedParamIds.value.push(param.v)
         if (!selectedParamConfigs.value.some((c) => c.paramId === param.v)) {
+          const packId =
+            (param as PackParam & { packId?: string }).packId || param.k
+          const packName =
+            (param as PackParam & { packName?: string }).packName || param.p
           selectedParamConfigs.value.push(
-            createDefaultConfig(param, param.k, param.p)
+            createDefaultConfig(param, packId, packName)
           )
         }
       }
@@ -182,25 +208,28 @@ export const useParamSelect = () => {
       )
     }
 
-    // 更新包的半选/全选状态
+    // 更新所属包的半选/全选状态
     nextTick(() => {
-      if (!currentPackage.value) return
-      const packParamIds = currentPackage.value.c.map(
-        (item: PackParam) => item.v
-      )
+      const packId = param.k || (param as PackParam & { packId?: string }).packId
+      const pack = satelliteParamList.value.find((p) => p.v === packId)
+      if (!pack) return
+
+      const packParamIds = pack.c.map((item: PackParam) => item.v)
       const selectedInPack = selectedParamIds.value.filter((id) =>
         packParamIds.includes(id)
       )
+      pack.checked =
+        selectedInPack.length === packParamIds.length && packParamIds.length > 0
 
-      currentPackage.value = {
-        ...currentPackage.value,
-        checked:
-          selectedInPack.length === packParamIds.length &&
-          packParamIds.length > 0,
-        c: currentPackage.value.c.map((item: PackParam) => ({
-          ...item,
-          checked: selectedParamIds.value.includes(item.v),
-        })),
+      if (currentPackage.value?.v === pack.v) {
+        currentPackage.value = {
+          ...currentPackage.value,
+          checked: pack.checked,
+          c: currentPackage.value.c.map((item: PackParam) => ({
+            ...item,
+            checked: selectedParamIds.value.includes(item.v),
+          })),
+        }
       }
     })
   }
@@ -300,6 +329,8 @@ export const useParamSelect = () => {
   return {
     satelliteParamList,
     filteredSatelliteParamList,
+    displayPackageList,
+    isParamSearchMode,
     currentPackage,
     paramList,
     packageSearchText,

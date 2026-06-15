@@ -89,11 +89,13 @@ export interface PackageParamGroup {
   params: SelectedParamConfig[] // 该包下的参数列表
 }
 
-/** 关联参数配置（仅记录基本信息，无需参数类型） */
+/** 关联参数配置（子节点跟随父节点统计类型，状态类时携带 stateOption） */
 export interface RelatedParamConfig {
   paramId: string
   paraName: string
   paraCode: string
+  totalType?: number // 继承父节点统计类型：1=区间类, 2=计数类, 3=状态类
+  stateOption?: StateOptionItem[] // 状态类：多选选中项数组
 }
 
 /** 报表类型选项 */

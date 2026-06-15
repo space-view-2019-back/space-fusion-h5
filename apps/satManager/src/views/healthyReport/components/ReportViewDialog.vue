@@ -68,13 +68,18 @@
 
           <vxe-column field="paraCode" title="参数代号" width="100" />
 
-          <vxe-column field="paramName" title="参数名称" width="150">
+          <vxe-column
+            field="paramName"
+            title="参数名称"
+            width="150"
+            class-name="param-name-col"
+          >
             <template #default="{ row }">
               <div class="param-keys-cell">
                 <div class="major-key">
                   <span class="major-key-tag">{{ row.paramName }}</span>
                 </div>
-                <!-- <div
+                <div
                   v-if="row.joinParamList && row.joinParamList.length"
                   class="sub-keys"
                 >
@@ -83,9 +88,18 @@
                     :key="item.paramId"
                     class="sub-key"
                   >
-                    [ {{ item.paraName }} ]
+                    <span class="sub-key-name">{{ item.paraName }}</span>
+                    <span
+                      v-for="(label, labelIndex) in parseJoinParamStateLabels(
+                        item.rang
+                      )"
+                      :key="labelIndex"
+                      class="sub-key-state"
+                    >
+                      [{{ label }}]
+                    </span>
                   </span>
-                </div> -->
+                </div>
               </div>
             </template>
           </vxe-column>
@@ -143,7 +157,8 @@
               </div>
               <div
                 v-else-if="row.paramId && curveDataLoading"
-                class="curve-loading"
+                class="curve-loading curve-clickable"
+                @click="handleCurveLoadingClick"
               >
                 <el-icon class="is-loading"><Loading /></el-icon>
                 <span>加载中...</span>
@@ -410,6 +425,8 @@ const totalTypeLabelMap: Record<number, string> = {
 interface JoinParam {
   paramId: string
   paraName: string
+  rang?: string
+  type?: number
 }
 
 interface ParamRow {
@@ -557,6 +574,44 @@ const formatRange = (row: Pick<ParamRow, 'rang' | 'totalType'>) => {
   return '-'
 }
 
+interface StateOptionItem {
+  value: string
+  label: string
+}
+
+const toStateOptionItem = (item: unknown): StateOptionItem | null => {
+  if (
+    !item ||
+    typeof item !== 'object' ||
+    !('value' in item) ||
+    !('label' in item)
+  ) {
+    return null
+  }
+  return {
+    value: String((item as StateOptionItem).value),
+    label: String((item as StateOptionItem).label),
+  }
+}
+
+/** 关联参数 rang 解析为状态 label 列表（支持单对象或数组 JSON） */
+const parseJoinParamStateLabels = (rang?: string): string[] => {
+  if (!rang) return []
+  try {
+    const parsed = JSON.parse(String(rang))
+    if (Array.isArray(parsed)) {
+      return parsed
+        .map(toStateOptionItem)
+        .filter((item): item is StateOptionItem => Boolean(item))
+        .map((item) => item.label)
+    }
+    const single = toStateOptionItem(parsed)
+    return single ? [single.label] : []
+  } catch {
+    return []
+  }
+}
+
 /** 参数行数据（从 queryCondition.paramReportDtls 解析）
  *  区间类(totalType===1) 展开为 最大值/最小值 两行（不展示平均值行；dataMap 仍可有 avg）
  *  其他类型单行 */
@@ -574,6 +629,8 @@ const tableParamRows = computed<ParamRow[]>(() => {
       (item: any) => ({
         paramId: item.paramId || '',
         paraName: item.paraName || item.paramDesc || String(item),
+        rang: item.rang || '',
+        type: Number(item.type),
       })
     )
     if (totalType === 1) {
@@ -956,6 +1013,11 @@ const getTableCurveProps = (row: ParamRow, _rowIndex: number) => {
   }
 }
 
+/** 曲线数据加载中时点击提示 */
+const handleCurveLoadingClick = () => {
+  ElMessage.warning('曲线数据加载中')
+}
+
 /** 曲线详情标题：参数代号 + 参数名称 */
 const formatCurveDetailParamLabel = (row: ParamRow, rowIndex: number) => {
   const block = rowBlockMap.value.get(rowIndex)
@@ -968,6 +1030,10 @@ const formatCurveDetailParamLabel = (row: ParamRow, rowIndex: number) => {
 
 const handleCurveClick = (row: ParamRow, rowIndex: number) => {
   if (!row.paramId) return
+  if (curveDataLoading.value) {
+    handleCurveLoadingClick()
+    return
+  }
   const entry = curveDataMap.value[row.paramId]
   if (!entry?.paramDataList?.length) return
   curveDetailParamId.value = row.paramId
@@ -1419,10 +1485,49 @@ const handleExportWord = async () => {
             )
           }
           if (isColumnVisible('paramName')) {
+            // 构建参数名称内容（含关联参数和状态标签，使用不同颜色）
+            const paramNameChildren: InstanceType<typeof TextRun>[] = []
+            // 主参数名称（蓝色）
+            paramNameChildren.push(
+              new TextRun({
+                text: (item as any).paraName || '',
+                size: 18,
+              })
+            )
+            // 关联参数（绿色名称 + 橙色状态标签）
+            const joinParamList: any[] = (item as any).joinParamList || []
+            for (const jp of joinParamList) {
+              paramNameChildren.push(new TextRun({ text: '', break: 1 }))
+              // 关联参数名称（绿色）
+              paramNameChildren.push(
+                new TextRun({
+                  text: jp.paraName || '',
+                  size: 16,
+                })
+              )
+              // 状态标签（橙色）
+              const stateLabels = parseJoinParamStateLabels(jp.rang)
+              for (const label of stateLabels) {
+                paramNameChildren.push(
+                  new TextRun({
+                    text: ` [${label}]`,
+                    size: 16,
+                    color: 'E6A23C',
+                  })
+                )
+              }
+            }
             cells.push(
-              docCell((item as any).paraName || '', {
-                align: AlignmentType.LEFT,
+              new TableCell({
                 rowSpan,
+                verticalAlign: VerticalAlign.CENTER,
+                borders: cellBorder,
+                children: [
+                  new Paragraph({
+                    alignment: AlignmentType.LEFT,
+                    children: paramNameChildren,
+                  }),
+                ],
               })
             )
           }
@@ -1600,6 +1705,10 @@ onBeforeUnmount(() => {
     height: 100% !important;
     overflow: hidden !important;
   }
+
+  .param-name-col .vxe-cell {
+    white-space: normal !important;
+  }
 }
 
 .range-cell {
@@ -1739,6 +1848,7 @@ onBeforeUnmount(() => {
     text-align: left;
     line-height: 1.6;
     padding: 4px 0;
+    width: 100%;
 
     .major-key {
       display: flex;
@@ -1770,17 +1880,32 @@ onBeforeUnmount(() => {
       display: flex;
       flex-wrap: wrap;
       gap: 4px;
+      width: 100%;
     }
 
     .sub-key {
       display: inline-block;
       font-size: 11px;
+      line-height: 1.5;
+      white-space: normal;
+      word-break: break-word;
       color: var(--el-color-success);
       background: rgba(var(--el-color-success-rgb), 0.06);
       padding: 1px 6px;
       border-radius: 3px;
-      white-space: nowrap;
-      line-height: 1.5;
+      max-width: 100%;
+      vertical-align: top;
+    }
+
+    .sub-key-name {
+      display: inline;
+    }
+
+    .sub-key-state {
+      display: inline;
+      margin-left: 4px;
+      font-weight: 500;
+      color: var(--el-color-warning);
     }
   }
 }

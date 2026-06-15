@@ -14,11 +14,12 @@
     <div class="param-select" ref="paramSelectContainer">
       <div class="flex">
         <ParamSelectPanel
-          :satelliteParamList="filteredSatelliteParamList"
+          :satelliteParamList="displayPackageList"
           :currentPackage="currentPackage"
           :paramList="paramList"
           :packageSearchText="packageSearchText"
           :paramSearchText="paramSearchText"
+          :isSearchMode="isParamSearchMode"
           :containerHeight="containerHeight"
           :selectedCount="selectedParamCunt"
           :totalCount="paramCunt"
@@ -148,10 +149,34 @@
                     >
                       {{ related.paraCode }}
                     </div>
-                    <div
-                      class="related-name flex-1 overflow-hidden text-xs text-ellipsis whitespace-nowrap"
-                    >
-                      {{ related.paraName }}
+                    <div class="related-name flex flex-1">
+                      <div
+                        class="flex flex-1 items-center overflow-hidden text-xs text-ellipsis whitespace-nowrap"
+                      >
+                        {{ related.paraName }}
+                      </div>
+
+                      <!--  状态类 - 多选 -->
+                      <SelectV2
+                        :model-value="related.stateOption?.map((o) => o.value)"
+                        size="small"
+                        clearable
+                        teleported
+                        multiple
+                        collapse-tags
+                        collapse-tags-tooltip
+                        :max-collapse-tags="1"
+                        class="w-[150px]!"
+                        placeholder="选择状态"
+                        :options="
+                          paramStateOptionsMap.get(related.paramId) || []
+                        "
+                        :disabled="!paramStateOptionsMap.has(related.paramId)"
+                        @update:model-value="
+                          (val: string[]) =>
+                            onRelatedStateOptionChange(related, val)
+                        "
+                      />
                     </div>
                     <el-icon
                       class="remove-btn-sm"
@@ -221,6 +246,7 @@
           :paramList="relatedFilteredParamList"
           :packageSearchText="relatedPackageSearchText"
           :paramSearchText="relatedParamSearchText"
+          :isSearchMode="isRelatedParamSearchMode"
           :containerHeight="relatedContainerHeight"
           :selectedCount="relatedSelectedIds.length"
           :totalCount="relatedParamTotal"
@@ -242,42 +268,62 @@
               <span>{{ relatedSelectedIds.length }}</span>
             </div>
           </div>
-          <vxe-table
-            border="none"
-            :data="relatedSelectedParamDetails"
-            :height="relatedContainerHeight - 80"
-            :scroll-y="{ enabled: true, gt: 0 }"
-            :row-config="{ height: 38, isHover: true }"
-            :show-header="true"
-            size="mini"
-            empty-text="未选择参数"
+          <div
+            class="related-selected-list"
+            :style="{ height: relatedContainerHeight - 80 + 'px' }"
           >
-            <vxe-column
-              title="参数代号"
-              width="80"
-              show-overflow
-              align="center"
+            <div
+              v-for="param in relatedSelectedParamDetails"
+              :key="param.v"
+              class="related-selected-item"
             >
-              <template #default="{ row }">
-                <span>{{ row.l.split('_')[0] }}</span>
-              </template>
-            </vxe-column>
-            <vxe-column title="参数名称" min-width="100" show-overflow>
-              <template #default="{ row }">
-                <span>{{ row.l.split('_')[1] }}</span>
-              </template>
-            </vxe-column>
-            <vxe-column title="操作" width="50" align="center" fixed="right">
-              <template #default="{ row }">
-                <el-icon
-                  class="remove-btn"
-                  @click="removeRelatedSelectedParam(row.v)"
+              <span class="related-selected-badge">
+                {{ param.l.split('_')[0] }}
+              </span>
+              <div
+                class="related-selected-name flex min-w-0 flex-1 items-center gap-2"
+              >
+                <span
+                  class="min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap"
                 >
-                  <Close />
-                </el-icon>
-              </template>
-            </vxe-column>
-          </vxe-table>
+                  {{ param.l.split('_')[1] }}
+                </span>
+                <SelectV2
+                  :model-value="
+                    (relatedStateOptionMap[param.v] || []).map((o) => o.value)
+                  "
+                  size="small"
+                  clearable
+                  teleported
+                  multiple
+                  collapse-tags
+                  collapse-tags-tooltip
+                  :max-collapse-tags="1"
+                  class="w-[150px]! shrink-0"
+                  placeholder="选择状态"
+                  :options="paramStateOptionsMap.get(param.v) || []"
+                  :disabled="!paramStateOptionsMap.has(param.v)"
+                  @update:model-value="
+                    (val: string[]) =>
+                      onRelatedDialogStateOptionChange(param.v, val)
+                  "
+                />
+              </div>
+              <el-icon
+                class="related-remove-icon"
+                @click="removeRelatedSelectedParam(param.v)"
+              >
+                <Close />
+              </el-icon>
+            </div>
+            <div
+              v-if="!relatedSelectedParamDetails.length"
+              class="flex items-center justify-center text-sm text-[#8E8E8E]"
+              :style="{ height: relatedContainerHeight - 100 + 'px' }"
+            >
+              未选择参数
+            </div>
+          </div>
           <div class="footer flex justify-end gap-2 pt-1">
             <Button size="small" @click="clearAllRelatedSelected">清空</Button>
           </div>
@@ -313,12 +359,14 @@ import { computed, nextTick, ref, watch } from 'vue'
 
 import { BaseDialog, Button, Input, SelectV2 } from '@monorepo/ui'
 
+import { DEFAULT_CHILD_NODE_TYPE } from '../config'
 import { useParamSelect } from '../hooks/useParamSelect'
 import { TOTAL_TYPE_OPTIONS } from '../types'
 import type {
   PackageParamGroup,
   RelatedParamConfig,
   SelectedParamConfig,
+  StateOptionItem,
 } from '../types'
 import { matchesParamSearchKeyword } from '../utils/paramPinyinMatch'
 import ParamSelectPanel from './ParamSelectPanel.vue'
@@ -337,7 +385,8 @@ const dialogVisible = ref(props.visible)
 
 const {
   satelliteParamList,
-  filteredSatelliteParamList,
+  displayPackageList,
+  isParamSearchMode,
   currentPackage,
   paramList,
   packageSearchText,
@@ -398,6 +447,26 @@ const onStateOptionChange = (config: SelectedParamConfig, val: string) => {
   }
 }
 
+/** 根据已选 value 数组构建 stateOption 列表 */
+const buildStateOptionItems = (paramId: string, val: string[]) => {
+  if (!val || !val.length) return []
+  const options = paramStateOptionsMap.value.get(paramId) || []
+  return val
+    .map((v) => {
+      const opt = options.find((o) => o.value === v)
+      return opt ? { value: opt.value, label: opt.label } : null
+    })
+    .filter(Boolean) as StateOptionItem[]
+}
+
+/** 关联参数的状态类多选变更处理：val 为已选 value 数组 */
+const onRelatedStateOptionChange = (
+  related: RelatedParamConfig,
+  val: string[]
+) => {
+  related.stateOption = buildStateOptionItems(related.paramId, val)
+}
+
 const paramSelectContainer = ref<HTMLElement>()
 const { height: containerHeight } = useElementSize(paramSelectContainer)
 
@@ -447,8 +516,9 @@ const totalPackageCount = computed(() => satelliteParamList.value.length)
 /** 已选参数的遥测包数 */
 const selectedPackageCount = computed(
   () =>
-    Array.from(selectedCountByPackage.value.values()).filter((count) => count > 0)
-      .length
+    Array.from(selectedCountByPackage.value.values()).filter(
+      (count) => count > 0
+    ).length
 )
 
 /** 根据 selectedParamIds 同步包的 checked 状态，并更新当前包内参数勾选 */
@@ -456,7 +526,8 @@ const syncPackageCheckedState = (selectedIdSet: Set<string>) => {
   satelliteParamList.value.forEach((pack) => {
     const packParams = pack.c || []
     const isPackChecked =
-      packParams.length > 0 && packParams.every((item) => selectedIdSet.has(item.v))
+      packParams.length > 0 &&
+      packParams.every((item) => selectedIdSet.has(item.v))
     ;(pack as any).checked = isPackChecked
   })
 
@@ -510,7 +581,10 @@ const cloneSelectedConfig = (
 ): SelectedParamConfig => ({
   ...config,
   stateOption: config.stateOption ? { ...config.stateOption } : null,
-  paramList: config.paramList.map((item) => ({ ...item })),
+  paramList: config.paramList.map((item) => ({
+    ...item,
+    stateOption: item.stateOption ? [...item.stateOption] : [],
+  })),
 })
 
 const buildSelectedConfigMap = (selected: SelectedParamConfig[]) =>
@@ -562,7 +636,8 @@ const rebuildSelectedConfigs = (
   selected.forEach((selectedItem) => {
     const id = selectedItem.paramId
     if (!resolvedIds.has(id)) {
-      const existing = selectedConfigMap.get(id) || cloneSelectedConfig(selectedItem)
+      const existing =
+        selectedConfigMap.get(id) || cloneSelectedConfig(selectedItem)
       configs.push(existing)
     }
   })
@@ -607,6 +682,16 @@ const handleConfirm = () => {
 const relatedDialogVisible = ref(false)
 const currentEditingRowParamId = ref<string>('')
 const relatedSelectedIds = ref<string[]>([])
+/** 关联弹窗内子参数的状态选项（paramId → stateOption） */
+const relatedStateOptionMap = ref<Record<string, StateOptionItem[]>>({})
+
+/** 关联弹窗内子参数状态多选变更 */
+const onRelatedDialogStateOptionChange = (paramId: string, val: string[]) => {
+  relatedStateOptionMap.value = {
+    ...relatedStateOptionMap.value,
+    [paramId]: buildStateOptionItems(paramId, val),
+  }
+}
 
 // 关联弹窗使用独立的遥测包数据（深拷贝，避免状态污染）
 const relatedSatelliteParamList = ref<ParamAssignInfo[]>([])
@@ -625,23 +710,49 @@ const relatedParamTotal = computed(() => {
   )
 })
 
+/** 关联弹窗：参数跨包搜索模式 */
+const isRelatedParamSearchMode = computed(() =>
+  Boolean(relatedParamSearchText.value.trim())
+)
+
 /** 关联弹窗左侧：包名或包内参数匹配关键字时显示该包 */
 const relatedFilteredPackages = computed(() => {
   const kw = relatedPackageSearchText.value.trim()
-  if (!kw) return relatedSatelliteParamList.value
-  return relatedSatelliteParamList.value.filter((pack: ParamAssignInfo) => {
-    if (matchesParamSearchKeyword(pack.l, kw)) return true
-    return pack.c.some((p: PackParam) => matchesParamSearchKeyword(p.l, kw))
-  })
+  const paramKw = relatedParamSearchText.value.trim()
+  let list = relatedSatelliteParamList.value
+  if (kw) {
+    list = list.filter((pack: ParamAssignInfo) => {
+      if (matchesParamSearchKeyword(pack.l, kw)) return true
+      return pack.c.some((p: PackParam) => matchesParamSearchKeyword(p.l, kw))
+    })
+  }
+  if (paramKw) {
+    list = list.filter((pack: ParamAssignInfo) =>
+      pack.c.some((p: PackParam) => matchesParamSearchKeyword(p.l, paramKw))
+    )
+  }
+  return list
 })
 
-/** 关联弹窗搜索过滤后的参数列表 */
+/** 关联弹窗搜索过滤后的参数列表（支持跨包） */
 const relatedFilteredParamList = computed(() => {
   const kw = relatedParamSearchText.value.trim()
   if (!kw) return relatedParamList.value
-  return relatedParamList.value.filter((item: any) =>
-    matchesParamSearchKeyword(item.l, kw)
-  )
+
+  const list: any[] = []
+  relatedSatelliteParamList.value.forEach((pack: ParamAssignInfo) => {
+    pack.c.forEach((item: PackParam) => {
+      if (matchesParamSearchKeyword(item.l, kw)) {
+        list.push({
+          ...item,
+          checked: relatedSelectedIds.value.includes(item.v),
+          packId: pack.v,
+          packName: pack.l,
+        })
+      }
+    })
+  })
+  return list
 })
 
 watch(
@@ -661,6 +772,7 @@ watch(
 
 /** 切换关联弹窗的遥测包 */
 const switchRelatedPackage = (pack: any) => {
+  if (isRelatedParamSearchMode.value) return
   relatedCurrentPackage.value = pack
   relatedParamList.value = pack.c.map((item: any) => ({
     ...item,
@@ -673,11 +785,19 @@ const toggleRelatedParam = (param: any, checked: boolean) => {
   if (checked) {
     if (!relatedSelectedIds.value.includes(param.v)) {
       relatedSelectedIds.value.push(param.v)
+      if (!relatedStateOptionMap.value[param.v]) {
+        relatedStateOptionMap.value = {
+          ...relatedStateOptionMap.value,
+          [param.v]: [],
+        }
+      }
     }
   } else {
     relatedSelectedIds.value = relatedSelectedIds.value.filter(
       (id) => id !== param.v
     )
+    const { [param.v]: _, ...rest } = relatedStateOptionMap.value
+    relatedStateOptionMap.value = rest
   }
 }
 
@@ -693,6 +813,8 @@ const removeRelatedSelectedParam = (paramId: string) => {
   relatedSelectedIds.value = relatedSelectedIds.value.filter(
     (id) => id !== paramId
   )
+  const { [paramId]: _, ...rest } = relatedStateOptionMap.value
+  relatedStateOptionMap.value = rest
   // 同步更新当前参数列表的 checked 状态
   relatedParamList.value = relatedParamList.value.map((item: any) => ({
     ...item,
@@ -703,6 +825,7 @@ const removeRelatedSelectedParam = (paramId: string) => {
 /** 关联弹窗：清空所有已选参数 */
 const clearAllRelatedSelected = () => {
   relatedSelectedIds.value = []
+  relatedStateOptionMap.value = {}
   relatedParamList.value = relatedParamList.value.map((item: any) => ({
     ...item,
     checked: false,
@@ -737,11 +860,21 @@ const toggleRelatedPackageAll = (pack: any, checked: boolean) => {
       .map((item: any) => item.v)
       .filter((id: string) => !relatedSelectedIds.value.includes(id))
     relatedSelectedIds.value = [...relatedSelectedIds.value, ...newIds]
+    const nextMap = { ...relatedStateOptionMap.value }
+    newIds.forEach((id: string) => {
+      if (!nextMap[id]) nextMap[id] = []
+    })
+    relatedStateOptionMap.value = nextMap
   } else {
     const packIds = pack.c.map((item: any) => item.v)
     relatedSelectedIds.value = relatedSelectedIds.value.filter(
       (id) => !packIds.includes(id)
     )
+    const nextMap = { ...relatedStateOptionMap.value }
+    packIds.forEach((id: string) => {
+      delete nextMap[id]
+    })
+    relatedStateOptionMap.value = nextMap
   }
   // 同步更新关联弹窗参数列表的 checked 状态
   if (relatedCurrentPackage.value?.v === pack.v) {
@@ -760,6 +893,12 @@ const openRelatedParamDialog = (rowParamId: string) => {
   // 初始化已选关联参数 ID
   const row = selectedParamConfigs.value.find((c) => c.paramId === rowParamId)
   relatedSelectedIds.value = row?.paramList.map((p) => p.paramId) || []
+  relatedStateOptionMap.value = Object.fromEntries(
+    (row?.paramList || []).map((p) => [
+      p.paramId,
+      p.stateOption ? [...p.stateOption] : [],
+    ])
+  )
 
   // 深拷贝遥测包数据，重置 checked 状态，确保关联面板独立
   relatedSatelliteParamList.value = satelliteParamList.value.map(
@@ -791,17 +930,30 @@ const { height: relatedContainerHeight } = useElementSize(
   relatedSelectContainer
 )
 
-/** 确认关联参数选择 */
+/** 确认关联参数选择（子节点继承父节点统计类型，保留已有 stateOption） */
 const confirmRelatedParams = () => {
+  // 获取父节点（主参数）的统计类型，子节点跟随
+  const parentConfig = selectedParamConfigs.value.find(
+    (c) => c.paramId === currentEditingRowParamId.value
+  )
+
+  const existingParamList = parentConfig?.paramList || []
+
   const configs: RelatedParamConfig[] = relatedSelectedIds.value
     .filter((id) => id !== currentEditingRowParamId.value) // 排除主参数自身
     .map((id) => {
       const param = findPackParamById(id)
-      return {
+      // 保留已有关联参数的 stateOption
+      const existing = existingParamList.find((r) => r.paramId === id)
+      const related: RelatedParamConfig = {
         paramId: id,
         paraName: param?.l || '',
         paraCode: param?.l?.split('_')[0] || '',
+        totalType: DEFAULT_CHILD_NODE_TYPE,
+        stateOption:
+          relatedStateOptionMap.value[id] ?? existing?.stateOption ?? [],
       }
+      return related
     })
 
   setRelatedParams(currentEditingRowParamId.value, configs)
@@ -950,6 +1102,11 @@ const confirmRelatedParams = () => {
           letter-spacing: 0.5px;
         }
 
+        :deep(.state-type-select) {
+          width: 100px !important;
+          flex-shrink: 0;
+        }
+
         .remove-btn-sm {
           cursor: pointer;
           color: var(--el-text-color-placeholder);
@@ -992,6 +1149,50 @@ const confirmRelatedParams = () => {
 
     &:hover {
       color: var(--el-color-danger);
+    }
+  }
+
+  .related-selected-list {
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 4px 8px;
+
+    .related-selected-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      background: var(--bg-page);
+      border-radius: 4px;
+      border: 1px solid var(--border-dark);
+
+      .related-selected-badge {
+        font-size: 11px;
+        font-weight: 500;
+        color: var(--el-color-primary);
+        background: rgba(var(--el-color-primary-rgb), 0.08);
+        padding: 1px 6px;
+        border-radius: 3px;
+        flex-shrink: 0;
+      }
+
+      .related-selected-name {
+        font-size: 12px;
+        color: var(--el-text-color-primary);
+      }
+
+      .related-remove-icon {
+        font-size: 12px;
+        color: var(--el-text-color-placeholder);
+        cursor: pointer;
+        flex-shrink: 0;
+
+        &:hover {
+          color: var(--el-color-danger);
+        }
+      }
     }
   }
 }
