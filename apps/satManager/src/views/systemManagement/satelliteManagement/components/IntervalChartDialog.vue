@@ -75,9 +75,7 @@ const dialogVisible = ref(false)
 const chartDom = ref<HTMLElement>()
 const satelliteName = ref('')
 const dialogTitle = computed(() =>
-  satelliteName.value
-    ? `${satelliteName.value} - 轨道根数图`
-    : '轨道根数图'
+  satelliteName.value ? `${satelliteName.value} - 轨道根数图` : '轨道根数图'
 )
 let chart: ECharts | null = null
 
@@ -514,6 +512,7 @@ const renderChart = () => {
       trigger: 'axis',
       axisPointer: { type: 'cross' },
       formatter: (params: any) => {
+        console.log('tooltip params:', params)
         if (!Array.isArray(params) || params.length === 0) return ''
         // 取基准线参数获取时间
         const baseParam = params.find((p: any) => p.seriesName === paramLabel)
@@ -623,9 +622,10 @@ const formatThresholdValue = (value: number, paramKey: string): string => {
   )
     return value.toFixed(1)
   if (paramKey === 'localTimeDn') {
-    const hours = Math.floor(value)
-    const minutes = Math.floor((value - hours) * 60)
-    const seconds = Math.round(((value - hours) * 60 - minutes) * 60)
+    const totalSeconds = Math.round(value * 3600)
+    const hours = Math.floor(totalSeconds / 3600)
+    const minutes = Math.floor((totalSeconds % 3600) / 60)
+    const seconds = totalSeconds % 60
     return `${hours}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`
   }
   return value.toFixed(2)
