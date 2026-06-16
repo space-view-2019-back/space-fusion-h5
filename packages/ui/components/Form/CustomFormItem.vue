@@ -97,6 +97,7 @@
         <Tag class="user-tag" @click="handleClick" v-if="modelValue">
           {{ userNicknameMap[modelValue] }}
         </Tag>
+        <Tag class="user-tag" type="warning" v-else-if="isSlot">无</Tag>
         <Tag class="user-tag" @click="handleClick" v-else effect="plain">
           请选择
         </Tag>
@@ -409,6 +410,7 @@ const props = withDefaults(
     selectType?: 'selectV2' | 'select'
     showSelectBorder?: boolean // 回显时是否显示边框
     showSelectInput?: boolean // 下拉框 禁用时是否显示输入框
+    isSlot?: boolean // 是否使用默认插槽展示内容
     emptyText?: string
     defaultUser?: string[]
     defaultUserType?: 'single' | 'multiple' // 对应的选择器是单选还是多选 单选 | 多选
@@ -441,6 +443,7 @@ const props = withDefaults(
     _key: '',
     showSelectBorder: false,
     defaultUserType: 'multiple',
+    isSlot: false,
     selectProps: () => ({
       value: 'value',
       label: 'label',

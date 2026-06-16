@@ -77,7 +77,7 @@
 
         <vxe-column field="submitUser" title="发起人" width="140">
           <template #default="{ row }">
-            <div class="submit-user">
+            <div class="submit-user" v-if="row.submitUser">
               <div class="avatar-wrapper">
                 <img
                   :src="row.submitUser.avatar"

@@ -62,11 +62,10 @@
       form-type="userSelect"
       label="主持人（内部）"
       placeholder="请选择"
-      required
       showType="dialog"
+      :isSlot="Boolean(!form.hostUserId && type == 'update')"
       :isMobile="appStore.isMobile"
       :disabled="type == 'update' || showType == 'h5'"
-      prop="hostUserId"
       :options="MSStore.userSelect"
       :userNicknameMap="MSStore.userNicknameMap"
       @change="handleChangeJoinUser"
@@ -929,6 +928,8 @@ watch(
       ]
     } else if (props.form.hostUserId) {
       defaultMeetingJoinIdList.value = [props.form.hostUserId]
+    } else {
+      defaultMeetingJoinIdList.value = []
     }
   },
   {

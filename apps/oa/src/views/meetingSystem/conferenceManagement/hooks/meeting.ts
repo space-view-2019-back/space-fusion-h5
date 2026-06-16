@@ -1,10 +1,3 @@
-import dayjs from 'dayjs'
-import { cloneDeep } from 'lodash-es'
-
-import { onBeforeMount, ref } from 'vue'
-
-import { ElMessage, ElMessageBox } from 'element-plus'
-
 import { getTemplateConfigApi } from '@oa/api/space-cloud-office-platform/documentManage'
 import { saveMeetingApi } from '@oa/api/space-cloud-office-platform/managementMeetings'
 import {
@@ -15,6 +8,12 @@ import {
 import { useAppStore, useUserStore } from '@oa/store'
 import { useMeetingSystemStore } from '@oa/store/modules/meetingSystem'
 import eventbus from '@oa/utils/eventbus'
+import dayjs from 'dayjs'
+import { cloneDeep } from 'lodash-es'
+
+import { onBeforeMount, ref } from 'vue'
+
+import { ElMessage, ElMessageBox } from 'element-plus'
 
 export const useMeeting = (type: 'details' | 'initiate' = 'initiate') => {
   const app = useAppStore()
@@ -96,7 +95,7 @@ export const useMeeting = (type: 'details' | 'initiate' = 'initiate') => {
       id: '',
       subject: '', // 会议主题
       topic: '', // 会议指引
-      hostUserId: user.userInfo?.userId, // 主持人
+      hostUserId: type == 'initiate' ? user.userInfo?.userId : '', // 主持人
       meetingRoomId: '', // 会议室Id
       meetingJoinUserIdsList: user.userInfo?.userId
         ? [user.userInfo?.userId]
@@ -234,7 +233,7 @@ export const useMeeting = (type: 'details' | 'initiate' = 'initiate') => {
         .filter((e) => e.length > 13)
       params.meetingJoinUserIdsList = [
         ...new Set([..._meetingJoinUserIdsList, params.hostUserId]),
-      ]
+      ].filter((i) => i)
 
       // 兼容保存逻辑
       if (type != 'update') {
