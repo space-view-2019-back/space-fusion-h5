@@ -222,3 +222,13 @@ export const getUserListAllApi = () => {
     {}
   )
 }
+
+/**
+ * 刷新在线用户公共授权
+ */
+export const refreshOnlineUserPermissionApi = () => {
+  return axios.post<string>(
+    `/space-fusion-basic/user/refreshOnlineUserPermission`,
+    {}
+  )
+}

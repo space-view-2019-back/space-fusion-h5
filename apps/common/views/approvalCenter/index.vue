@@ -25,7 +25,6 @@
         show-overflow
         border="none"
         :row-config="{ isHover: true, keyField: 'id' }"
-        :scroll-y="{ enabled: true, gt: 0 }"
         :auto-resize="false"
         class="modern-table"
       >
