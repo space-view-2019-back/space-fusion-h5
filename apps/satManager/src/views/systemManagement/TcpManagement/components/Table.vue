@@ -2,7 +2,6 @@
   <div class="h-full" ref="tableContainer">
     <vxe-table
       ref="xTable"
-      border
       align="center"
       :height="tableHeight"
       :auto-resize="false"
@@ -79,21 +78,30 @@
         </template>
       </vxe-column>
 
-      <vxe-column field="tcpConfigs" title="关联卫星" min-width="200">
+      <vxe-column
+        field="tcpConfigs"
+        title="关联卫星"
+        min-width="300"
+        align="left"
+      >
         <template #default="{ row }">
-          <div v-if="row.tcpConfigs && row.tcpConfigs.length > 0">
+          <div
+            v-if="row.tcpConfigs && row.tcpConfigs.length > 0"
+            class="satellite-tags"
+          >
             <Tag
               v-for="(config, index) in row.tcpConfigs"
-              :key="index"
+              :key="config.satelliteId || config.satelliteCode || index"
               size="small"
-              class="mr-1"
+              effect="light"
+              class="satellite-tags__item"
             >
-              {{
-                (config.satelliteName || '-') +
-                ' (' +
-                (config.satelliteCode || '-') +
-                ')'
-              }}
+              <span class="satellite-tags__name">
+                {{ config.satelliteName || '-' }}
+              </span>
+              <span class="satellite-tags__code">
+                {{ config.satelliteCode || '-' }}
+              </span>
             </Tag>
           </div>
           <span v-else>-</span>
@@ -225,4 +233,48 @@ watch(
 )
 </script>
 
-<style scoped lang="scss"></style>
+<style scoped lang="scss">
+.satellite-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+}
+
+.satellite-tags__item {
+  height: 26px;
+  max-width: 180px;
+  border-color: rgba(0, 194, 194, 0.22);
+  border-radius: 999px;
+  background: rgba(0, 194, 194, 0.08);
+  color: var(--el-text-color-primary);
+
+  :deep(.el-tag__content) {
+    display: inline-flex;
+    min-width: 0;
+    align-items: center;
+    gap: 6px;
+    overflow: hidden;
+  }
+}
+
+.satellite-tags__name {
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.satellite-tags__code {
+  flex: 0 0 auto;
+  color: var(--el-text-color-regular);
+  font-size: 11px;
+
+  &::before {
+    margin-right: 6px;
+    color: rgba(0, 194, 194, 0.45);
+    content: '|';
+  }
+}
+</style>

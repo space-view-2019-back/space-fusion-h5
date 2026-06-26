@@ -37,14 +37,19 @@ import { useSystemTime } from './hooks/useSystemTime'
 
 const appStore = useAppStore()
 const themeStore = useThemeStore()
-const cacheTheme = localStorage.getItem('theme')
+// 保存当前主题，用于退出时恢复
+const cacheTheme = themeStore.theme as ThemeEnum
 
 onBeforeMount(() => {
+  // 强制使用深色主题（watch 内部会自动触发 transitionTheme 动画）
   themeStore.changeTheme(ThemeEnum.DARK)
+  themeStore.applyTheme(themeStore.theme === ThemeEnum.DARK)
 })
 
 onBeforeUnmount(() => {
-  themeStore.changeTheme(cacheTheme as ThemeEnum)
+  // 恢复原主题（watch 内部会自动触发 transitionTheme 动画）
+  themeStore.changeTheme(cacheTheme || ThemeEnum.LIGHT)
+  themeStore.applyTheme(themeStore.theme === ThemeEnum.DARK)
 })
 
 useSystemTime()

@@ -59,7 +59,8 @@ export function useStationManage() {
       const res = await StationModel.getStationList(query)
       if (res.status) {
         const info = res.info || []
-        tableData.value = listFilter(info)
+        // tableData.value = listFilter(info)
+        tableData.value = info
       }
     } catch (error) {
       console.error(error)

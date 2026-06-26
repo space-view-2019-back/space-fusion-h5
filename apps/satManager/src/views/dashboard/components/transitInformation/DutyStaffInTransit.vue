@@ -20,7 +20,13 @@
         </div>
       </div>
     </div>
-    <div v-else class="person-detail-empty">无值班人</div>
+    <div v-else class="person-detail-empty">
+      <div class="empty-status">
+        <span class="empty-status__dot"></span>
+        <span>暂无值班人</span>
+      </div>
+      <div class="empty-status__desc">当前过境圈次未配置值班人员</div>
+    </div>
   </div>
 </template>
 
@@ -43,11 +49,26 @@ const props = withDefaults(
   scroll-snap-type: y proximity; /* 启用垂直方向的滚动停靠 */
   color: #fff;
   font-family: 'Open Sans';
+  .person-detail,
+  .person-detail-empty {
+    box-sizing: border-box;
+    overflow: hidden;
+    border: 1px solid rgba($color: #60f1ec, $alpha: 0.18);
+    border-radius: 8px;
+    background:
+      linear-gradient(
+        180deg,
+        rgba($color: #60f1ec, $alpha: 0.08) 0%,
+        rgba($color: #ffffff, $alpha: 0.03) 44%,
+        rgba($color: #000000, $alpha: 0.12) 100%
+      ),
+      rgba($color: #1b1b1b, $alpha: 0.48);
+    box-shadow: inset 0 0 20px rgba($color: #60f1ec, $alpha: 0.08);
+  }
   .person-detail {
     height: 142px;
     margin-bottom: 16px;
     position: relative;
-    overflow: hidden;
     scroll-snap-align: start; /* 列表项顶部对齐到滚动容器的顶部 */
     &:last-child {
       margin-bottom: 0;
@@ -58,6 +79,8 @@ const props = withDefaults(
       top: 0;
       width: 119px;
       height: 100%;
+      overflow: hidden;
+      border-radius: 7px 0 0 7px;
       img {
         width: 100%;
         height: 100%;
@@ -106,8 +129,40 @@ const props = withDefaults(
   .person-detail-empty {
     width: 100%;
     height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    color: rgba($color: #ffffff, $alpha: 0.86);
     text-align: center;
-    line-height: 142px;
+    .empty-status {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 24px;
+      padding: 0 12px;
+      gap: 6px;
+      border: 1px solid rgba($color: #60f1ec, $alpha: 0.28);
+      border-radius: 999px;
+      background: rgba($color: #60f1ec, $alpha: 0.1);
+      color: #e8ffff;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .empty-status__dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #60f1ec;
+      box-shadow: 0 0 8px rgba($color: #60f1ec, $alpha: 0.8);
+    }
+    .empty-status__desc {
+      color: rgba($color: #ffffff, $alpha: 0.56);
+      font-size: 12px;
+      line-height: 18px;
+      transform: scale(0.92);
+    }
   }
 }
 </style>

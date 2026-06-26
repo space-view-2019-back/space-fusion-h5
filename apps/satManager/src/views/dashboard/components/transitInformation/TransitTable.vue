@@ -316,10 +316,14 @@ const smartSuspendAutoFocus = () => {
  * 获取行样式, 设置正在过境的行
  */
 const getRowClassName = ({ row }: { row: PlanRow }) => {
+  const classNames: string[] = []
   if (row.id === selectedRow.value?.id) {
-    return 'active-row'
+    classNames.push('active-row')
   }
-  return ''
+  if (row.actualStartTime && !row.actualEndTime) {
+    classNames.push('transiting-row')
+  }
+  return classNames.join(' ')
 }
 
 const cellClickEvent = ({ row }: { row: PlanRow }) => {
@@ -439,6 +443,9 @@ onBeforeUnmount(() => {
         font-family: 'Microsoft YaHei';
         background-color: transparent;
         cursor: pointer;
+      }
+      .transiting-row {
+        color: rgb(255, 141, 26);
       }
       .active-row {
         position: relative;

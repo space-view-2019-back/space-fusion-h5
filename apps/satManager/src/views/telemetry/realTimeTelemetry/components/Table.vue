@@ -86,7 +86,7 @@
 
             <!-- 快捷键部分 -->
             <div
-              class="flex h-[21px] w-[40px] items-center rounded-r-full bg-(--text-secondary) px-[4px] text-[10px] leading-[10px] text-[#8E8E8E] select-none"
+              class="flex h-[21px] w-[40px] items-center rounded-r-full bg-(--disabled-color) px-[4px] text-[10px] leading-[10px] text-[#8E8E8E] select-none"
               style="font-size: 10px"
             >
               Ctrl
@@ -155,7 +155,7 @@
                       <span>{{ RTTStore.ruleParams[row.v] }}</span>
                     </template>
                     <div class="param-tag param-tag--has-rule">
-                      <span class="flex cursor-pointer items-center">
+                      <span class="flex items-center">
                         <svg-icon
                           icon-class="monitor-3"
                           size="20px"
@@ -168,11 +168,13 @@
                 </div>
 
                 <div
-                  class="param-tag"
+                  class="param-tag param-tag--has-rule"
                   v-else
                   @click="requireConfirmation($event, row)"
                 >
-                  {{ row.paraCode || row.l.split('_')[0] }}
+                  <div class="flex h-[20px] items-center justify-center">
+                    {{ row.paraCode || row.l.split('_')[0] }}
+                  </div>
                 </div>
               </div>
             </template>
@@ -915,6 +917,13 @@ onMounted(() => {
       border-top-right-radius: 4px;
       border-bottom-right-radius: 4px;
     }
+
+    &.row--hover {
+      background-color: var(--primary-color-9) !important;
+      .vxe-body--column {
+        background: none !important;
+      }
+    }
   }
 
   // 模拟 Tag 样式，避免使用 el-tag 带来的闪缩
@@ -929,7 +938,6 @@ onMounted(() => {
     border: 1px solid var(--border-dark);
     background-color: var(--primary-color-8);
     color: var(--el-color-primary);
-    cursor: pointer;
     white-space: nowrap;
   }
 

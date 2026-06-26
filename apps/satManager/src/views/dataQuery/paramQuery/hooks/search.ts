@@ -303,25 +303,21 @@ export const useSelectDialog = (satelliteMultiple: boolean = false) => {
    */
   const searchParamText = ref('')
   const paramList = computed(() => {
-    if (!searchParamText.value) {
+    const keyword = searchParamText.value.trim().toLowerCase()
+    if (!keyword) {
       return satellitePackage.value.c
     }
-    const data = satelliteParamList.value
-      .map((pack) => {
-        return pack.c
-          .filter((item: any) => {
-            if (
-              item.l.toLowerCase().includes(searchParamText.value.toLowerCase())
-            ) {
-              item.packId = pack.v
-              return true
-            }
-            return false
-          })
-          .flat()
-      })
-      .filter((i) => i.length)
-      .flat()
+
+    const data = []
+    for (const pack of satelliteParamList.value) {
+      const params = pack.c || []
+      for (const item of params) {
+        if (item.l?.toLowerCase().includes(keyword)) {
+          item.packId = pack.v
+          data.push(item)
+        }
+      }
+    }
     return data
   })
   // 筛选参数添加到已选参数

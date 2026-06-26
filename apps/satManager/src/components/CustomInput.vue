@@ -89,7 +89,7 @@ const handleClear = () => {
   align-items: center;
   width: 100%;
   height: 32px;
-  background: var(--bg-page);
+  background: var(--fill-darker);
   border: 1px solid var(--border-light);
   border-radius: 12px;
   padding: 0 16px 0 40px;

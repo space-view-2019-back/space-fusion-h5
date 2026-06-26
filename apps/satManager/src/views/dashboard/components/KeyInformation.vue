@@ -7,6 +7,7 @@
             v-for="(item, index) in keyInformations"
             :key="index"
             :keyInformation="item"
+            :renderedHtml="renderedHtmlMap[index]"
             @click="curveQuery(item)"
             :class="{
               'last-one': index === keyInformations.length - 1,
@@ -20,9 +21,11 @@
 </template>
 
 <script setup lang="ts">
+import { toRef } from 'vue'
 import MessageBox from './MessageBox.vue'
+import { useMarkdownRenderer } from '../hooks/useMarkdownRenderer'
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
     keyInformations: any[]
   }>(),
@@ -30,9 +33,12 @@ withDefaults(
     keyInformations: () => [],
   }
 )
+
 const emit = defineEmits<{
   (e: 'curveQuery', item: any): void
 }>()
+
+const { renderedHtmlMap } = useMarkdownRenderer(toRef(props, 'keyInformations'))
 
 const curveQuery = (item: any) => {
   if (item.msgType === 4) {

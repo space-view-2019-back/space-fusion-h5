@@ -21,7 +21,7 @@
           :show-header="true"
           :row-config="{ isHover: true }"
           class="custom-table"
-          max-height="300"
+          :height="500"
         >
           <vxe-column type="seq" title="序号" width="50" align="center" />
 

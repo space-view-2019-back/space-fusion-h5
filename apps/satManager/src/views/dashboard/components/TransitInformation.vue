@@ -231,7 +231,7 @@ const getPercentage = computed(() => {
 .transit-information {
   color: #fff;
   width: 100%;
-  padding: 0 8px;
+  padding: 4px 8px;
   margin-bottom: 16px;
   cursor: pointer;
   scroll-snap-align: start; /* 列表项顶部对齐到滚动容器的顶部 */

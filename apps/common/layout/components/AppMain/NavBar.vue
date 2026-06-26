@@ -135,7 +135,7 @@
             </template>
           </Popover>
         </div>
-        <Button
+        <!-- <Button
           text
           class="lock-button"
           @click.stop="changeLockStatus"
@@ -146,7 +146,7 @@
             size="16px"
             color="var(--icon-primary)"
           />
-        </Button>
+        </Button> -->
       </div>
       <NavBarRight />
     </div>

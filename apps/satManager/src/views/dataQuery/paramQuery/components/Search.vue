@@ -2,11 +2,11 @@
   <div class="data-query-search flex items-center p-[12px]">
     <FormLabel
       label="查询条件"
-      pickerLabelTextClass="w-[70px] !bg-(--text-white) !text-(--text-secondary)"
+      pickerLabelTextClass="w-[70px] !bg-(--bg-page) !text-(--text-regular)"
       pickerLabelClass="mr-[32px]"
     >
       <div
-        class="icon-text-button flex h-[26px] min-w-[90px] cursor-pointer items-center justify-center rounded-l-none border border-r-0 border-(--form-border) bg-(--bg-page) px-[8px] select-none"
+        class="icon-text-button flex h-[26px] min-w-[90px] cursor-pointer items-center justify-center rounded-l-none border border-r-0 border-(--form-border) bg-(--fill-dark) px-[8px] select-none"
         @click="openParamSelectDialog"
       >
         参数选择
@@ -70,7 +70,7 @@
 
     <!-- <FormLabel
       label="查询时间"
-      pickerLabelTextClass="w-[70px] !bg-(--text-white) !text-(--text-secondary)"
+      pickerLabelTextClass="w-[70px] !bg-(--fill-dark) !text-(--text-secondary)"
       pickerLabelClass="mr-[32px]"
     >
 
@@ -78,21 +78,22 @@
 
     <FormLabel
       label="遥测类型"
-      pickerLabelTextClass="w-[70px] !bg-(--text-white) !text-(--text-secondary)"
+      pickerLabelTextClass="w-[70px] !bg-(--fill-dark) !text-(--text-secondary)"
       pickerLabelClass="mr-[32px]"
     >
 
     </FormLabel> -->
 
-    <FormItem
+    <FormLabel
       label="查询选择"
       class="y-mr32 pr-[4px]"
+      pickerLabelTextClass="w-[70px] !bg-(--bg-page) !text-(--text-regular)"
       offset="0"
       :markLabel="true"
       width="60px"
     >
       <div
-        class="query-type-list flex h-[26px] items-center rounded-r-[4px] bg-(--fill-darker) px-[4px]"
+        class="flex h-[26px] items-center rounded-r-[4px] border border-(--form-border) bg-(--fill-dark) px-[4px]"
       >
         <div
           v-for="(item, index) in queryTypeList"
@@ -109,7 +110,7 @@
           {{ item.name }}
         </div>
       </div>
-    </FormItem>
+    </FormLabel>
 
     <div class="btns flex flex-1 items-center justify-end">
       <div class="mr-[5px]" @click="saveParam">
@@ -195,7 +196,7 @@ import { telemetryTypes } from '../config/index'
 import { TreeProcessorFun } from '../fun/index'
 import { useSearch } from '../hooks/search'
 import ExportDialog from './ExportDialog.vue'
-import ParamSelectDialog from './ParamSelectDialog.vue'
+import ParamSelectDialog from './OptimizedParamSelectDialog.vue'
 import SaveDialog from './SaveDialog.vue'
 
 const AppStore = useAppStore()

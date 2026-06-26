@@ -41,6 +41,7 @@ export interface authQueryListRES {
   authDetail: string
   edit: boolean
   createAt: string
+  createUser?: string
   groupName: string
   authRange: string
 }

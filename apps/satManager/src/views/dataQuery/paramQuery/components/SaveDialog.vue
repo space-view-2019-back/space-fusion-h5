@@ -206,6 +206,9 @@ watch([() => _visible.value], () => {
     fromData.saveType = '0'
     fromData.paramGroup = ''
     fromData.appointUser = ''
+  } else {
+    // 有已保存配置的id时，默认选择覆盖
+    fromData.saveType = PQStore.currentConfig?.id ? '1' : '0'
   }
 })
 

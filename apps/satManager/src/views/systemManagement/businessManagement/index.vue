@@ -111,7 +111,7 @@ const handleStatusChange = async (row: any) => {
   // row.statusId is the detail ID
 
   console.log(row, 'row-------')
-  const success = await updateStatus(row.statusId, !row.status)
+  const success = await updateStatus(row.id, !row.status)
   if (success) {
     getData(searchQuery.value)
   }

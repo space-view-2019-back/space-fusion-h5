@@ -48,9 +48,13 @@
         <div class="search-bold-container">
           <CustomInput v-model="search" placeholder="遥测包搜索" />
           <!-- 快捷键部分 - 点击仅检索参数 -->
-          <div class="shortcut-tag" @click.stop="openSearchDialogParamOnly">
-            参数Ctrl
-            <span class="ml-[2px]">K</span>
+          <div
+            class="shortcut-tag flex h-[21px] items-center rounded-r-full bg-(--disabled-color) text-[10px] leading-[10px] text-[#8E8E8E] select-none"
+            style="font-size: 10px"
+            @click.stop="openSearchDialogParamOnly"
+          >
+            Ctrl
+            <span class="ml-[4px]">K</span>
           </div>
         </div>
       </div>
@@ -578,8 +582,7 @@ onMounted(() => {
     padding: 0 4px;
     font-size: 10px;
     line-height: 10px;
-    color: var(--text-white);
-    background: var(--text-secondary);
+    // background: var(--text-secondary);
     border-radius: 0 12px 12px 0;
     user-select: none;
   }

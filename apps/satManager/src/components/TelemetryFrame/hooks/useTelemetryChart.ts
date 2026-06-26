@@ -162,8 +162,6 @@ export const useTelemetryChart = (
     return Math.max(0, 100 - (targetPoints.value / totalPoints) * 100)
   }
 
-  const YMax = ref(0)
-
   // 显示标记点详情弹窗
   const showMarkPointDetail = (markData: any) => {
     const chartData = props.data?.chartData
@@ -228,6 +226,7 @@ export const useTelemetryChart = (
     prevTotalPoints = 0
 
     const chartData = props.data?.chartData
+
     // const chartData = data
     if (!chartData) {
       return setTimeout(() => {
@@ -262,6 +261,8 @@ export const useTelemetryChart = (
     const maxHeight = height - height * 0.2 - height * 0.3 - height * 0.1
     // const multiFrameMaskMap = getMultiFrameData(props.data.chartData.tags)
 
+    console.log('chartData', chartData.rightList)
+
     const options = {
       animation: false, // 关闭动画以提升大数据渲染性能
       legend: {
@@ -284,8 +285,6 @@ export const useTelemetryChart = (
         backgroundColor: themeColors.value.tooltipBg,
         formatter: (param: any[]) => {
           const item = param.find((i) => i.data)
-
-          console.log(item.data)
           const mapColor: any = {
             正常帧: themeColors.value.normalFrameColor,
             错误帧: themeColors.value.errorFrameColor,
@@ -295,9 +294,9 @@ export const useTelemetryChart = (
           <div class="flex">${param[0].axisValue}</div>
             <div style="display: flex; align-items: center; justify-content: space-between;"> 
              <div>
-            <span style="display:inline-block;margin-right:4px;border-radius:2px;width:10px;height:10px;background-color:${mapColor[item?.seriesName]};"></span>  ${item?.seriesName}
+            <span style="display:inline-block;margin-right:4px;border-radius:2px;width:10px;height:10px;background-color:${mapColor[item?.seriesName]};"></span>  ${item?.seriesName ? item?.seriesName : '-'}
              </div>
-              <div>${item.data}</div>
+              <div>${item?.data ? item.data : ''}</div>
              </div>
         </div>`
         },
@@ -329,14 +328,13 @@ export const useTelemetryChart = (
           type: 'value',
           splitNumber: 2,
           max: (value: any) => {
-            console.log(value)
-            YMax.value = value.max * 2
-
-            if (YMax.value < 6) {
-              return 6
+            // 根据容器高度计算Y轴max，使柱子宽高一致
+            // 基准：容器高度178px时，Y轴max=6
+            if (dataHeight.value > 0) {
+              return Math.ceil((dataHeight.value / 178) * 6)
             }
 
-            return YMax.value
+            return value.max * 2
           },
           minInterval: 1,
           splitLine: {
@@ -403,7 +401,7 @@ export const useTelemetryChart = (
           type: 'scatter',
           yAxisIndex: 1, // 使用辅助 Y 轴
           symbolSize: 0,
-          data: chartData.timeList.map((_: any, index: number) => [index, 0]), // 占位点
+          data: chartData.timeList.map((_: any, index: number) => [0, 0]), // 占位点
           markPoint: {
             symbolSize: 1,
             silent: false, // 允许触发事件
@@ -642,8 +640,7 @@ export const useTelemetryChart = (
       // }
     }
     options.series[2].data = chartData.timeList.map((_: any, index: number) => [
-      index,
-      0,
+      0, 0,
     ])
     options.series[2].markPoint.data = getMarkPoint.value.concat(
       multiFrameMask.value

@@ -1,19 +1,15 @@
 <template>
   <div class="message-box">
     <div class="time">{{ keyInformation.insertTime }}</div>
-    <div ref="previewRef" class="message-preview"></div>
+    <div class="message-preview" v-html="renderedHtml"></div>
   </div>
 </template>
 
 <script setup lang="ts">
-import Vditor from 'vditor'
-import 'vditor/dist/index.css'
-
-import { onMounted, ref, watch } from 'vue'
-
-const props = withDefaults(
+withDefaults(
   defineProps<{
     keyInformation: any
+    renderedHtml?: string
   }>(),
   {
     keyInformation: () => ({
@@ -22,40 +18,7 @@ const props = withDefaults(
       content: '',
       message: '',
     }),
-  }
-)
-
-const previewRef = ref<HTMLDivElement | null>(null)
-
-const renderMarkdown = () => {
-  if (previewRef.value && props.keyInformation.content) {
-    Vditor.preview(previewRef.value, props.keyInformation.content, {
-      mode: 'dark',
-      anchor: 0,
-      speech: {
-        enable: false,
-      },
-      hljs: {
-        style: 'github',
-      },
-      cdn:
-        window.location.origin + window.location.pathname
-          ? window.location.pathname.slice(0, -1)
-          : '',
-    })
-  }
-}
-
-onMounted(() => {
-  setTimeout(() => {
-    renderMarkdown()
-  }, 300)
-})
-
-watch(
-  () => props.keyInformation.content,
-  () => {
-    renderMarkdown()
+    renderedHtml: '',
   }
 )
 </script>

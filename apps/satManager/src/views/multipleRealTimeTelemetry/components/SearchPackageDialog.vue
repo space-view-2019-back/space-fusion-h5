@@ -30,7 +30,7 @@
                 <input
                   type="text"
                   v-model="searchValue"
-                  placeholder="搜索遥测包或参数"
+                  placeholder="搜索遥测参数"
                   class="w-full bg-transparent outline-none"
                   @input="handleSearch"
                   ref="inputRef"

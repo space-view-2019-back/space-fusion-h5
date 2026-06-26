@@ -136,5 +136,6 @@ export const useThemeStore = defineStore('theme', () => {
     theme,
     changeTheme,
     PrimaryColor,
+    applyTheme,
   }
 })

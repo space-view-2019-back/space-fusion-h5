@@ -89,12 +89,10 @@
     <div class="flex-1 overflow-hidden" ref="tableContainer">
       <vxe-table
         ref="tableRef"
-        border
         :height="height"
         :data="tableData"
-        :row-config="{ useKey: true, keyField: 'id' }"
+        :row-config="{ useKey: true, keyField: 'id', isHover: true }"
         :checkbox-config="{ checkMethod: checkSelectable }"
-        :scroll-y="{ enabled: true, gt: 20 }"
         :scroll-x="{ enabled: true }"
         :loading="loading"
         align="center"
@@ -759,6 +757,44 @@ defineExpose({
 
     :deep(.vxe-body--row) {
       background-color: var(--vxe-body-row);
+    }
+  }
+
+  :deep(.vxe-table--render-wrapper) {
+    .vxe-table--header-wrapper {
+      background-color: var(--tb-bg-page) !important;
+      .vxe-table--column {
+        border-bottom: 1px solid var(--border-dark);
+      }
+    }
+
+    // color: var(--text-primary);
+
+    background-color: var(--tb-bg-page) !important;
+    .vxe-header--column {
+      background-color: var(--tb-bg-page) !important;
+    }
+    .vxe-table--header-inner-wrapper {
+      background-color: var(--tb-bg-page) !important;
+    }
+    .vxe-table--body-inner-wrapper {
+      background-color: var(--tb-bg-page) !important;
+    }
+    .vxe-table--scroll-y-virtual {
+      display: none;
+    }
+    .vxe-table--column {
+      background-color: var(--tb-bg-page) !important;
+    }
+
+    .vxe-table--body-wrapper {
+      background-color: var(--tb-bg-page) !important;
+    }
+
+    .row--hover {
+      .vxe-table--column {
+        background-color: var(--primary-color-9) !important;
+      }
     }
   }
 }

@@ -2,15 +2,22 @@
   <div class="add-instruction-container">
     <el-dialog
       v-model="visible"
+      class="add-instruction-dialog"
       title="添加指令"
       :width="dialogWidth"
       destroy-on-close
       :close-on-click-modal="false"
       @close="closeDialog"
     >
-      <el-form ref="formRef" :model="form" :rules="rules" label-width="100px">
+      <el-form
+        ref="formRef"
+        class="instruction-form"
+        :model="form"
+        :rules="rules"
+        label-width="100px"
+      >
         <el-form-item label="添加方式" prop="addType">
-          <el-radio-group v-model="form.addType">
+          <el-radio-group v-model="form.addType" class="add-type-radio">
             <el-radio label="single" border>单个添加</el-radio>
             <el-radio label="batch" border>批量添加</el-radio>
           </el-radio-group>
@@ -71,12 +78,18 @@
         <!-- 批量添加 -->
         <template v-if="form.addType === 'batch'">
           <el-form-item label="下载模板">
-            <el-button plain :icon="Download" @click="getExcelTemplate">
+            <el-button
+              class="template-button"
+              plain
+              :icon="Download"
+              @click="getExcelTemplate"
+            >
               指令批量导入模板
             </el-button>
           </el-form-item>
           <el-form-item label="文件上传" prop="fileList">
             <el-upload
+              class="instruction-upload"
               drag
               :limit="1"
               :auto-upload="false"
@@ -96,7 +109,10 @@
         </template>
       </el-form>
       <!-- 批量导入数据展示 -->
-      <div v-if="form.addType === 'batch'" class="import-data-title">
+      <div
+        v-if="form.addType === 'batch' && excelInfo.dataList?.length"
+        class="import-data-title"
+      >
         导入数据
       </div>
       <div v-if="showGroups" class="group-list">
@@ -120,6 +136,7 @@
           excelInfo.dataList.length
         "
         ref="xGridRef"
+        class="import-grid"
         v-bind="gridOptions"
         max-height="400"
         :scroll-y="{ enabled: true, gt: 50 }"
@@ -269,9 +286,9 @@ const rules = reactive<FormRules>({
 
 const dialogWidth = computed(() => {
   if (form.addType === 'batch' && excelInfo.value.dataList?.length) {
-    return '55%'
+    return 'min(88vw, 1180px)'
   }
-  return '35%'
+  return 'min(92vw, 680px)'
 })
 
 const showGroups = computed(() => {
@@ -583,106 +600,227 @@ onUnmounted(() => {
 </script>
 
 <style scoped lang="scss">
-:deep(.el-dialog) {
-  min-width: 632px;
-  max-width: 1032px;
+:deep(.add-instruction-dialog) {
+  min-width: 680px;
+  max-width: 1180px;
+  overflow: hidden;
+  border-radius: 14px;
+  box-shadow: 0 18px 48px rgb(15 23 42 / 18%);
+
+  .el-dialog__header {
+    display: flex;
+    align-items: center;
+    height: 56px;
+    margin-right: 0;
+    border-bottom: 1px solid var(--border-lighter);
+  }
+
+  .el-dialog__headerbtn {
+    top: 12px;
+    right: 16px;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+
+    &:hover {
+      background: var(--fill-darker);
+    }
+  }
 
   .el-dialog__body {
-    max-height: calc(80vh - 56px - 62px - 20px);
-    padding: 10px 20px;
+    max-height: calc(82vh - 118px);
+    padding: 20px 0 18px;
     overflow-y: auto;
+    background: var(--fill-base);
+  }
 
-    .el-form {
-      .el-form-item {
-        margin-bottom: 12px !important;
+  .el-dialog__footer {
+    border-top: 1px solid var(--border-lighter);
+  }
 
-        .el-textarea {
-          padding: 4px 0;
-        }
+  .instruction-form {
+    padding: 18px 18px 6px;
+    border-radius: 12px;
+    background: var(--fill-base);
 
-        .el-form-item__error {
-          padding-top: 0;
-          font-size: 12px;
-        }
+    .el-form-item {
+      margin-bottom: 16px !important;
+
+      &:last-child {
+        margin-bottom: 10px !important;
       }
     }
 
-    .apply-user {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: center;
-      height: 48px;
-      overflow-y: auto;
+    .el-form-item__label {
+      color: var(--text-regular);
+      font-weight: 500;
+    }
+
+    .el-form-item__error {
+      padding-top: 2px;
+      font-size: 12px;
     }
   }
 
-  .el-radio {
-    margin-right: 10px;
-  }
+  .add-type-radio {
+    gap: 10px;
 
-  .el-tag--info {
-    color: #979797;
-    background-color: #d8d8d8;
-  }
+    .el-radio {
+      height: 34px;
+      margin-right: 0;
+      border-radius: 8px;
+      background: var(--fill-base);
 
-  .el-select {
-    width: 320px;
-
-    .el-input {
-      width: 100%;
+      &.is-checked {
+        border-color: var(--el-color-primary);
+        background: var(--primary-color-9);
+      }
     }
   }
 
+  .el-select,
   .el-input {
-    width: 320px;
+    width: min(100%, 360px);
   }
 
   .el-textarea {
-    width: 60%;
+    width: min(100%, 480px);
+
+    .el-textarea__inner {
+      min-height: 108px !important;
+      border-radius: 8px;
+    }
+  }
+
+  .template-button {
+    border-radius: 8px;
+  }
+
+  .instruction-upload {
+    width: min(100%, 520px);
+
+    .el-upload {
+      width: 100%;
+    }
+
+    .el-upload-dragger {
+      width: 100%;
+      padding: 28px 16px;
+      border-color: var(--border-lighter);
+      border-radius: 12px;
+      background: var(--fill-light);
+
+      &:hover {
+        border-color: var(--el-color-primary);
+        background: var(--primary-color-9);
+      }
+    }
+
+    .el-icon--upload {
+      margin-bottom: 8px;
+      color: var(--el-color-primary);
+    }
+  }
+
+  .apply-user {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    max-height: 54px;
+    overflow-y: auto;
+  }
+
+  .el-tag--info {
+    color: var(--text-regular);
+    background-color: var(--fill-darker);
   }
 
   .dialog-footer {
-    position: relative;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
   }
 
   .import-data-title {
-    margin-left: 30px;
-    font-weight: 500;
-    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 18px 0 12px;
+    color: var(--text-primary);
+    font-weight: 600;
+
+    &::before {
+      width: 4px;
+      height: 16px;
+      border-radius: 999px;
+      background: var(--el-color-primary);
+      content: '';
+    }
   }
 
   .group-list {
-    width: calc(100% - 48px);
-    margin-top: 12px;
-    overflow-x: auto;
     display: flex;
-    flex-wrap: nowrap;
+    width: 100%;
+    margin-bottom: 12px;
+    padding: 10px;
+    overflow-x: auto;
+    border: 1px solid var(--border-lighter);
+    border-radius: 12px;
+    background: var(--fill-light);
 
     &::-webkit-scrollbar {
+      display: unset !important;
       width: 8px;
       height: 8px;
-      background-color: #f5f5f5;
-      display: unset !important;
+      background-color: transparent;
     }
 
     &::-webkit-scrollbar-track {
-      border-radius: 5px;
+      border-radius: 999px;
     }
 
     &::-webkit-scrollbar-thumb {
-      border-radius: 5px;
-      background: rgba(0, 0, 0, 0.1);
+      border-radius: 999px;
+      background: rgb(148 163 184 / 35%);
+    }
+
+    .el-button-group {
+      display: inline-flex;
+      gap: 8px;
     }
 
     .group-list-item {
-      margin-bottom: 12px;
+      margin-bottom: 0;
+      border-radius: 8px !important;
+      background: var(--fill-base);
     }
 
     .--active-group {
-      color: #fff;
-      background-color: #409eff;
-      border-color: #409eff;
+      color: var(--text-white);
+      background-color: var(--el-color-primary);
+      border-color: var(--el-color-primary);
+    }
+  }
+
+  .import-grid {
+    overflow: hidden;
+    border: 1px solid var(--border-lighter);
+    border-radius: 12px;
+  }
+}
+
+@media (max-width: 760px) {
+  :deep(.add-instruction-dialog) {
+    min-width: calc(100vw - 32px);
+
+    .el-dialog__body {
+      padding: 16px;
+    }
+
+    .instruction-form {
+      padding: 14px 12px 4px;
     }
   }
 }

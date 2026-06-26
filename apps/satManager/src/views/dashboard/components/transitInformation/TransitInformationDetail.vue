@@ -10,22 +10,34 @@
       <vxe-grid ref="vxeGridRef" v-bind="gridOptions">
         <!-- 使用类型 -->
         <template #type="{ row }">
-          {{ (typeOptions.find((e) => e.id === row.type) || {}).name }}
+          <span class="use-type-tag">
+            {{ typeOptions.find((e) => e.id === row.type)?.name || '-' }}
+          </span>
         </template>
         <template #satellite="{ row }">
-          <div class="flex items-center justify-center gap-2">
-            <span>{{ row.tcpConfigs[0]?.satelliteName }}</span>
-            <el-icon
-              :size="12"
-              :color="row.tcpConfigs[0]?.receive ? '#00c2c2' : '#f53636'"
+          <div
+            class="satellite-cell"
+            :class="{ 'is-abnormal': !row.tcpConfigs[0]?.receive }"
+          >
+            <span class="satellite-cell__dot"></span>
+            <span class="satellite-cell__name">
+              {{ row.tcpConfigs[0]?.satelliteName || '暂无卫星' }}
+            </span>
+            <!-- <el-icon
+              class="satellite-cell__icon"
+              :size="13"
+              :color="row.tcpConfigs[0]?.receive ? '#60f1ec' : '#ff6868'"
             >
               <CircleCheck v-if="row.tcpConfigs[0]?.receive" />
               <CircleClose v-else />
-            </el-icon>
+            </el-icon> -->
           </div>
         </template>
         <template #isConnect="{ row }">
-          <div class="active-status" :class="{ close: !row.connect }"></div>
+          <div class="connect-status" :class="{ close: !row.connect }">
+            <span class="active-status"></span>
+            <span>{{ row.connect ? '已连接' : '未连接' }}</span>
+          </div>
         </template>
       </vxe-grid>
       <!-- 值班人员 -->
@@ -56,6 +68,7 @@
               v-for="(item, index) in keyInformations"
               :key="index"
               :keyInformation="item"
+              :renderedHtml="renderedHtmlMap[index]"
               :class="{
                 'last-one': index === keyInformations.length - 1,
               }"
@@ -93,7 +106,7 @@ import { useInstructionSendStore } from '@/store/modules/InstructionSend'
 import eventbus from '@/utils/eventbus'
 import { dingApi, tcpServiceApi } from '@/utils/generatedRequest'
 
-// import InstructionQueue from '../InstructionQueue.vue'
+import { useMarkdownRenderer } from '../../hooks/useMarkdownRenderer'
 import MessageBox from '../MessageBox.vue'
 import RealTimeFrame from '../RealTimeFrame.vue'
 import TitleBox from '../TitleBox.vue'
@@ -127,6 +140,8 @@ const currentPlan = ref<CurrentPlan | null>(null)
 const keyInformations = ref<any[]>([])
 const messageId = ref('')
 
+const { renderedHtmlMap } = useMarkdownRenderer(keyInformations)
+
 const gridOptions = ref<any>({
   class: 'table-provider',
   showOverflow: false,
@@ -145,7 +160,7 @@ const gridOptions = ref<any>({
     },
     {
       title: '卫星',
-      width: 130,
+      width: 142,
       slots: { default: 'satellite' },
     },
     // {
@@ -157,7 +172,7 @@ const gridOptions = ref<any>({
     {
       field: 'isConnect',
       title: '连接状态',
-      width: 78,
+      width: 110,
       slots: { default: 'isConnect' },
     },
   ],
@@ -313,16 +328,29 @@ onBeforeUnmount(() => {
     // table
     .vxe-grid {
       width: 490px;
+      overflow: hidden;
+      border: 1px solid rgba($color: #60f1ec, $alpha: 0.18);
+      border-radius: 8px;
+      background:
+        linear-gradient(
+          180deg,
+          rgba($color: #60f1ec, $alpha: 0.08) 0%,
+          rgba($color: #ffffff, $alpha: 0.03) 44%,
+          rgba($color: #000000, $alpha: 0.12) 100%
+        ),
+        rgba($color: #1b1b1b, $alpha: 0.48);
+      box-shadow: inset 0 0 20px rgba($color: #60f1ec, $alpha: 0.08);
       :deep(.vxe-table--header-wrapper) {
         background-color: transparent !important;
         .vxe-header--row {
-          color: #fff;
-          font-size: 14px;
-          font-weight: 400 !important;
+          color: rgba($color: #ffffff, $alpha: 0.82);
+          font-size: 13px;
+          font-weight: 500 !important;
+          background: rgba($color: #60f1ec, $alpha: 0.08) !important;
         }
         .vxe-table--header-border-line {
           display: block;
-          border-color: #5d5d5d;
+          border-color: rgba($color: #60f1ec, $alpha: 0.22);
         }
       }
       :deep(.vxe-table--render-wrapper) {
@@ -340,41 +368,120 @@ onBeforeUnmount(() => {
           background-color: transparent !important;
           .vxe-body--row {
             font-size: 12px;
-            color: #fff;
+            color: rgba($color: #ffffff, $alpha: 0.9);
             background-color: transparent !important;
+            transition: background-color 0.2s;
+            &:nth-child(2n) {
+              background-color: rgba($color: #ffffff, $alpha: 0.035) !important;
+            }
+            &:hover {
+              background-color: rgba($color: #60f1ec, $alpha: 0.1) !important;
+            }
+            .vxe-cell {
+              padding: 0 8px;
+            }
           }
         }
       }
       :deep(.vxe-table--border-line) {
-        border-color: #5d5d5d;
+        border-color: rgba($color: #60f1ec, $alpha: 0.16);
       }
       :deep(.vxe-table--render-default) {
         color: #a1a1a1;
       }
-      .active-status {
-        margin: 0 auto;
-        width: 8px;
-        height: 8px;
-        background: radial-gradient(
-          88.89% 88.89% at 50% 50%,
-          #00c2c2 0%,
-          #78dfdf 55%,
-          #ffffff 100%
-        );
+      .use-type-tag,
+      .satellite-cell,
+      .connect-status {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 24px;
+        border-radius: 999px;
+      }
+      .use-type-tag {
+        max-width: 100%;
+        padding: 0 10px;
+        border: 1px solid rgba($color: #ffffff, $alpha: 0.12);
+        background: rgba($color: #ffffff, $alpha: 0.06);
+        color: rgba($color: #ffffff, $alpha: 0.86);
+        font-size: 12px;
+        white-space: nowrap;
+      }
+      .satellite-cell {
+        max-width: 128px;
+        padding: 0 8px;
+        border: 1px solid rgba($color: #60f1ec, $alpha: 0.28);
+        background: rgba($color: #60f1ec, $alpha: 0.1);
+        color: #e8ffff;
+        gap: 6px;
+        &.is-abnormal {
+          border-color: rgba($color: #ff6868, $alpha: 0.28);
+          background: rgba($color: #f53636, $alpha: 0.1);
+          color: #ffecec;
+          .satellite-cell__dot {
+            background: #ff6868;
+            box-shadow: 0 0 8px rgba($color: #ff6868, $alpha: 0.8);
+          }
+        }
+      }
+      .satellite-cell__dot {
+        flex: 0 0 auto;
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: #60f1ec;
+        box-shadow: 0 0 8px rgba($color: #60f1ec, $alpha: 0.8);
+      }
+      .satellite-cell__name {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .satellite-cell__icon {
+        flex: 0 0 auto;
+      }
+      .connect-status {
+        gap: 6px;
+        color: #60f1ec;
+        font-size: 12px;
+        .active-status {
+          width: 7px;
+          height: 7px;
+          border-radius: 50%;
+          background: #60f1ec;
+          box-shadow:
+            0 0 0 3px rgba($color: #60f1ec, $alpha: 0.12),
+            0 0 10px rgba($color: #60f1ec, $alpha: 0.85);
+        }
       }
       .close {
-        background: radial-gradient(
-          88.89% 88.89% at 50% 50%,
-          #f53636 0%,
-          #df7878 55%,
-          #ffffff 100%
-        );
+        color: #ff6868;
+        .active-status {
+          background: #ff6868;
+          box-shadow:
+            0 0 0 3px rgba($color: #f53636, $alpha: 0.12),
+            0 0 10px rgba($color: #ff6868, $alpha: 0.8);
+        }
       }
+    }
+
+    :deep(.vxe-table--scroll-y-top-corner) {
+      display: none !important;
+    }
+
+    :deep(.vxe-table--layout-wrapper) {
+      position: relative;
+    }
+
+    :deep(.vxe-table--scroll-y-virtual) {
+      position: absolute;
+      right: 0;
     }
   }
   .real-time-frame {
     width: 100%;
-    height: 300px;
+    height: 200px;
     margin-top: 16px;
   }
   .alarm-instruction_queue {

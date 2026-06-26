@@ -1,9 +1,9 @@
 <template>
   <div
-    class="mt-[52px] h-[84px] max-w-[800px] min-w-[500px] rounded-lg bg-(--bg-page) p-2"
+    class="flex h-full max-w-[800px] min-w-[500px] items-center rounded-lg p-2"
   >
     <div
-      class="flex h-full w-full items-center justify-center gap-4 rounded-lg bg-(--fill-dark) p-2"
+      class="flex h-[84px] w-full items-center justify-center gap-4 rounded-lg bg-(--bg-page) p-2"
     >
       <!-- 左侧图片 -->
       <img class="w-[62px]" :src="chatbot" alt="" />

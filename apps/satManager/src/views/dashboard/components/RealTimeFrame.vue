@@ -65,8 +65,6 @@ const {
 } = useTelemetryFrameWebsocket(props)
 
 const telemetryFrameData = computed(() => {
-  console.log(realTimeData.value, '------')
-
   return {
     chartData: realTimeData.value,
     telemetryPlan: props.plan,

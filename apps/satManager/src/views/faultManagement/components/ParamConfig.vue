@@ -13,7 +13,7 @@
         class="mr-auto"
       />
       <Button
-        type="info"
+        type=""
         size="small"
         @click="openConfigDrawer()"
         v-auth="['新增或编辑规则', route, satelliteId, 'paramConfig']"
@@ -38,7 +38,7 @@
         :max-height="height"
         border="none"
         align="center"
-        :row-config="{ height: 206 }"
+        :row-config="{ height: 200 }"
         :loading="tableLoading"
         :scroll-y="{ enabled: true, gt: 0 }"
         show-overflow
@@ -52,9 +52,10 @@
           :show-overflow="false"
         >
           <template #default="{ row }">
-            <div class="flex h-[200px] items-center justify-center gap-2">
+            <div class="flex items-center justify-center gap-2">
               <div
                 class="rounded border border-(--primary-color-8) bg-(--primary-color-9) px-3 py-1 text-xs whitespace-nowrap text-(--primary-color)"
+                v-if="getParamType(row.paramType)"
               >
                 {{ getParamType(row.paramType) }}
               </div>
@@ -293,7 +294,7 @@ const getParamType = (paramType: string) => {
     11: '无用类',
   }
 
-  if (!paramType) return '--'
+  if (!paramType) return ''
   return paramTypeMap[paramType] || '--'
 }
 

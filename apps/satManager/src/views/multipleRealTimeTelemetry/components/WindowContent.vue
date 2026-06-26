@@ -243,6 +243,10 @@ const { scrollChange } = useTableScroll(TableRef)
   color: var(--text-regular);
 }
 
+:deep(.is-hovered) {
+  background: var(--primary-color-9) !important;
+}
+
 :deep(.param-name-column) {
   display: block;
   // 单行文本
@@ -359,7 +363,7 @@ const { scrollChange } = useTableScroll(TableRef)
   }
 
   &:hover::before {
-    background: var(--el-color-primary);
+    background: var(--primary-color-9);
   }
 }
 
@@ -381,7 +385,7 @@ const { scrollChange } = useTableScroll(TableRef)
 // 高性能悬停样式 - 使用单个 CSS 规则 + JavaScript 动态类名
 // 不再需要循环生成大量 CSS 规则，极大提升性能
 :deep(.cell-hover) {
-  background: var(--el-table-row-hover-bg-color) !important;
+  background: var(--primary-color-9) !important;
 
   span,
   div {

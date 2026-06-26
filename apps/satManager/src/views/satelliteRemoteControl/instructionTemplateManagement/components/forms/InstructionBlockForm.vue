@@ -49,7 +49,7 @@
         <vxe-table
           :data="form.instructionBlockCategoryDetailList"
           align="center"
-          height="300"
+          height="480"
           :border="showType == 'detail' ? 'none' : 'inner'"
           :scroll-y="{ enabled: true, gt: 10 }"
           :row-config="{ drag: true }"

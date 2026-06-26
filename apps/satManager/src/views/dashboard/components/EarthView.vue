@@ -5,13 +5,9 @@
   >
     <!-- TODO: 需要实现 Cesium 地球视图 -->
     <vc-viewer ref="vcViewer" v-bind="viewerOptions" @ready="ready">
-      <!-- 单张图片 -->
-      <vc-layer-imagery :alpha="alpha" :brightness="1" :contrast="1.0">
-        <vc-imagery-provider-singletile :url="earthUrl" />
-      </vc-layer-imagery>
       <vc-layer-imagery :sort-order="20">
         <vc-imagery-provider-tianditu
-          map-style="cva_c"
+          map-style="cia_w"
           token="d5bfee021b7bd548a4c24cd3fe22031c"
         />
       </vc-layer-imagery>
@@ -64,7 +60,6 @@ import { useRoute } from 'vue-router'
 import { Button } from '@monorepo/ui'
 
 import baseStationIcon from '@/assets/images/bigScreen/base-station2.png'
-import earthUrl from '@/assets/images/bigScreen/earth_bg.png'
 import starmx from '@/assets/images/bigScreen/starmx.jpg'
 import starmy from '@/assets/images/bigScreen/starmy.jpg'
 import starmz from '@/assets/images/bigScreen/starmz.jpg'
@@ -91,34 +86,6 @@ const isShowKeyInformations = computed(
   () => monitorCenterStore.isShowKeyInformations
 )
 const viewer = shallowRef<any>(null)
-
-/** 当前缩放层级：相机距地表高度（米），越小越放大 */
-const cameraHeight = ref<number>(0)
-/** 可选：类似瓦片地图的 0~22 层级，便于与其它地图对照 */
-const zoomLevel = ref<number>(0)
-
-const alpha = computed(() => {
-  return zoomLevel.value < 6 ? 1 : 0
-})
-
-/** 根据相机高度计算当前缩放层级并更新 */
-const updateZoomLevel = (v: any) => {
-  if (!v?.camera) return
-  const cam = v.camera
-  const carto = Cesium.Cartographic.fromCartesian(cam.positionWC)
-  const height = carto.height
-  cameraHeight.value = Math.round(height)
-  // 高度(米) 映射到约 0-22 的 level：高度越大 level 越小
-  const level =
-    height <= 0
-      ? 22
-      : Math.max(0, Math.min(22, Math.round(22 - Math.log2(height / 100))))
-  zoomLevel.value = level
-}
-
-/** 移除相机监听（用于 onBeforeUnmount） */
-let removeMoveEnd: (() => void) | null = null
-let removeChanged: (() => void) | null = null
 
 const viewerOptions = {
   animation: true,
@@ -330,8 +297,6 @@ onBeforeUnmount(() => {
   eventbus.$off('satelliteSelectChange')
   eventbus.$off('stationSelectChange')
   if (czmlRefreshTimer) clearInterval(czmlRefreshTimer)
-  if (removeMoveEnd) removeMoveEnd()
-  if (removeChanged) removeChanged()
 })
 const ready = (cesiumInstance: any) => {
   const { Cesium: cesium, viewer: v } = cesiumInstance
@@ -350,11 +315,6 @@ const ready = (cesiumInstance: any) => {
   timeFormat(v)
   // 监听速率
   monitoring()
-
-  // 监听地球缩放：moveEnd 为缩放/平移结束，changed 为实时变化
-  updateZoomLevel(v)
-  removeMoveEnd = v.camera.moveEnd.addEventListener(() => updateZoomLevel(v))
-  removeChanged = v.camera.changed.addEventListener(() => updateZoomLevel(v))
 
   // 其余操作
   setTimeout(() => {

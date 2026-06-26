@@ -35,7 +35,6 @@
     </div>
     <vxe-table
       ref="xTable"
-      border
       align="center"
       :height="tableHeight - 48"
       :auto-resize="false"

@@ -18,14 +18,33 @@
         @mouseover="isAutoFocus = false"
         @mouseout="isAutoFocus = true"
       >
-        <transit-information
-          v-for="(item, index) in transitDetailsArr"
-          :serial="index"
-          :key="index"
-          showTopInfo
-          :transitDetails="item"
-          @go-single-transit-details="goSingleTransitDetails(item)"
-        />
+        <div
+          :style="{ height: `${transitVirtualizer.getTotalSize()}px` }"
+          class="relative"
+        >
+          <div
+            v-for="virtualRow in transitVirtualizer.getVirtualItems()"
+            :key="virtualRow.key"
+            :style="{
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              width: '100%',
+              height: `${virtualRow.size}px`,
+              transform: `translateY(${virtualRow.start}px)`,
+            }"
+          >
+            <transit-information
+              :serial="virtualRow.index"
+              :key="virtualRow.index"
+              showTopInfo
+              :transitDetails="transitDetailsArr[virtualRow.index]"
+              @go-single-transit-details="
+                goSingleTransitDetails(transitDetailsArr[virtualRow.index])
+              "
+            />
+          </div>
+        </div>
       </div>
     </div>
     <!-- 单星详情 -->
@@ -47,6 +66,8 @@
 </template>
 
 <script setup lang="ts">
+import { useVirtualizer } from '@tanstack/vue-virtual'
+
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
 import { useRoute } from 'vue-router'
@@ -109,6 +130,17 @@ const statistics = ref<any[]>([
 
 const transitDetailsArr = ref<any[]>([])
 
+const informationScrollContainerRef = ref<HTMLElement>()
+
+const transitVirtualizer = useVirtualizer({
+  get count() {
+    return transitDetailsArr.value.length
+  },
+  getScrollElement: () => informationScrollContainerRef.value || null,
+  estimateSize: () => 68,
+  overscan: 3,
+})
+
 const getSingleTransitDetailsArr = computed(() => {
   if (currentPlan.value?.id) {
     return transitDetailsArr.value.filter((e) => e.id === currentPlan.value?.id)
@@ -153,6 +185,16 @@ const getTelemetryPlanTotal = async (satelliteIds: string[]) => {
   }
 }
 
+/**
+ * 查找首条无实际结束时间的过境项
+ */
+const findTargetTransitIndex = (): number => {
+  const list = transitDetailsArr.value
+  if (!list.length) return -1
+
+  return list.findIndex((item) => !item.actualEndTime)
+}
+
 const startAutoFocusOnTransiting = async () => {
   while (!isExit.value) {
     if (showTransitInformation.value) {
@@ -160,22 +202,13 @@ const startAutoFocusOnTransiting = async () => {
       continue
     }
     if (isAutoFocus.value) {
-      const transitingElement = document.querySelector('.transiting')
-      const noTransitingElement = document.querySelector('.no-transit')
-      let target = (transitingElement || noTransitingElement)?.parentNode
-        ?.parentNode
-      if (!target) {
-        target =
-          document.querySelector('.overtime-transit')?.parentNode?.parentNode
+      const targetIdx = findTargetTransitIndex()
+      if (targetIdx !== -1) {
+        transitVirtualizer.value.scrollToIndex(targetIdx, {
+          align: 'start',
+          behavior: 'smooth',
+        })
       }
-      if (!target) {
-        await new Promise((resolve) => setTimeout(resolve, 300))
-        continue
-      }
-      ;(target as HTMLElement).scrollIntoView({
-        behavior: 'smooth',
-        block: 'start',
-      })
     }
     await new Promise((resolve) => setTimeout(resolve, 5000))
   }

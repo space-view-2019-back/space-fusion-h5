@@ -35,7 +35,7 @@
         ref="instDataBloRef"
         :data="form.dataBlockTypeDetailList"
         :border="showType == 'detail' ? 'none' : 'inner'"
-        height="300"
+        height="480"
         size="small"
         align="center"
         class="mt-[5px] w-full"

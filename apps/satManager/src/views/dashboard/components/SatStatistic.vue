@@ -182,7 +182,8 @@ const props = withDefaults(
       }
       .item {
         position: relative;
-        padding-left: 16px;
+        padding-left: 10px;
+        padding-right: 10px;
         width: 100px;
         &::before {
           position: absolute;
@@ -197,6 +198,7 @@ const props = withDefaults(
         }
         .content {
           font-size: 16px;
+          white-space: nowrap;
         }
       }
     }

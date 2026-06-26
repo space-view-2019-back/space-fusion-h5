@@ -79,10 +79,9 @@
     <div class="flex-1 overflow-hidden" ref="tableContainer">
       <vxe-table
         ref="tableRef"
-        border
         :data="tableList"
         :height="height"
-        :row-config="{ useKey: true, keyField: 'satelliteId' }"
+        :row-config="{ useKey: true, keyField: 'satelliteId', isHover: true }"
         :scroll-y="{ enabled: true, gt: 20 }"
         :scroll-x="{ enabled: true }"
         :loading="loading"
@@ -792,7 +791,9 @@ defineExpose({
 
     :deep(.vxe-table--header) {
       .vxe-header--column {
-        background-color: var(--fill-light);
+        // background-color: var(--fill-light);
+        background-color: var(--page-bg) !important;
+
         font-weight: 600;
       }
 
@@ -835,6 +836,44 @@ defineExpose({
       &:hover {
         text-decoration: underline;
       }
+    }
+  }
+}
+
+:deep(.vxe-table--render-wrapper) {
+  .vxe-table--header-wrapper {
+    background-color: var(--tb-bg-page) !important;
+    .vxe-table--column {
+      border-bottom: 1px solid var(--border-dark);
+    }
+  }
+
+  // color: var(--text-primary);
+
+  background-color: var(--tb-bg-page) !important;
+  .vxe-header--column {
+    background-color: var(--tb-bg-page) !important;
+  }
+  .vxe-table--header-inner-wrapper {
+    background-color: var(--tb-bg-page) !important;
+  }
+  .vxe-table--body-inner-wrapper {
+    background-color: var(--tb-bg-page) !important;
+  }
+  .vxe-table--scroll-y-virtual {
+    display: none;
+  }
+  .vxe-table--column {
+    background-color: var(--tb-bg-page) !important;
+  }
+
+  .vxe-table--body-wrapper {
+    background-color: var(--tb-bg-page) !important;
+  }
+
+  .row--hover {
+    .vxe-table--column {
+      background-color: var(--primary-color-9) !important;
     }
   }
 }

@@ -77,6 +77,24 @@
                 </div>
               </template>
             </vxe-column>
+            <vxe-column title="操作" width="90">
+              <template #default="{ row }">
+                <div
+                  class="flex w-full items-center justify-center"
+                  v-if="App.satellite"
+                >
+                  <div
+                    class="btn-danger btn-sm flexcursor-pointer flex items-center"
+                  >
+                    <svg-icon
+                      icon-class="remove"
+                      size="15px"
+                      @click="deleteConfig(row)"
+                    />
+                  </div>
+                </div>
+              </template>
+            </vxe-column>
           </vxe-table>
         </div>
       </el-splitter-panel>
@@ -143,7 +161,7 @@
                     "
                   />
                   <div
-                    class="max-w-[110px] cursor-pointer overflow-hidden text-xs text-ellipsis whitespace-nowrap"
+                    class="max-w-[240px] cursor-pointer overflow-hidden text-xs text-ellipsis whitespace-nowrap"
                     :class="{ 'text-blue-500': currentPack == item.v }"
                     @click.stop="changeItems(item)"
                     @mouseover="
@@ -251,13 +269,14 @@
                       {{ row.data.label || row.data.l }}
                     </div>
                   </div>
-                  <div v-if="row.data.p" @click.stop class="w-[130px]">
+                  <!-- <div v-if="row.data.p" @click.stop class="w-[130px]">
                     <AddMultiSelect
                       :optionList="groupOptions"
                       v-model="row.data.group"
+                      placeholder="请选择分组配置"
                       @change="changeGroup($event, row)"
                     />
-                  </div>
+                  </div> -->
                 </div>
               </template>
             </Tree>
@@ -267,19 +286,22 @@
             <div class="export-btn text-right">
               <Button size="small" @click="_removeParamAll">清空</Button>
               <Button size="small" @click="removeParam">移除</Button>
+              <Button size="small" type="primary" @click="visible = false">
+                确定
+              </Button>
             </div>
           </div>
         </div>
       </el-splitter-panel>
 
       <!-- 分组预览 -->
-      <el-splitter-panel v-model:size="groupPanelSize">
+      <!-- <el-splitter-panel v-model:size="groupPanelSize">
         <div class="grouping-view">
           <div class="header flex w-full items-center justify-between">
-            <div class="label flex-1">分组预览</div>
+            <div class="label flex-1">曲线分组预览</div>
 
             <div class="w-[130px] text-right">
-              <Button size="small" @click="addGroup">添加分组</Button>
+              <Button size="small" @click="addGroup">添加曲线分组</Button>
             </div>
           </div>
           <div ref="groupTreeRef" class="tree overflow-hidden">
@@ -348,23 +370,40 @@
             </Tree>
           </div>
         </div>
-      </el-splitter-panel>
+      </el-splitter-panel> -->
     </el-splitter>
   </BaseDialog>
+
+  <ConfirmDialog
+    v-model:visible="deleteDialogVisible"
+    :confirm-text="`确定`"
+    :title="`确定删除参数配置【${currentRow?.authName}】吗？`"
+    :confirm-type="`danger`"
+    @confirm="deleteConfirm"
+    :loading="deleteLoading"
+    append-to-body
+  />
 </template>
 
 <script setup lang="ts">
+import {
+  authQueryListRES,
+  authRangeRemoveApi,
+} from '@common/api/sat-basic/authRange'
 import { ParamAssignInfo } from '@common/api/sat-basic/constellation'
 import { Calendar, Search } from '@element-plus/icons-vue'
 import { useElementSize } from '@vueuse/core'
 
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
+import { ElMessage } from 'element-plus'
+
 import { SvgIcon } from '@monorepo/svgIcon'
 import {
   BaseDialog,
   Button,
   Checkbox,
+  ConfirmDialog,
   Dialog,
   EditableText,
   Input,
@@ -374,7 +413,7 @@ import {
 import AddMultiSelect from '@/components/CustomForm/AddMultiSelect.vue'
 import CustomTag from '@/components/CustomTag.vue'
 
-import { useParamQueryStore } from '@/store'
+import { useAppStore, useParamQueryStore } from '@/store'
 import Bus from '@/utils/eventbus'
 import { randomWarmColor } from '@/utils/globalFunction'
 
@@ -383,6 +422,7 @@ import { useConfigList } from '../hooks/configList'
 import { useSelectDialog } from '../hooks/search'
 
 const visible = ref(false)
+const App = useAppStore()
 const PQStore = useParamQueryStore()
 
 // 配置列表面板宽度（像素），支持 splitter 收起/展开
@@ -390,7 +430,7 @@ const configPanelSize = ref(312)
 // 遥测参数面板宽度
 const telemetryPanelSize = ref(400)
 // 已选参数面板宽度
-const checkedPanelSize = ref(428)
+const checkedPanelSize = ref(328)
 // 分组预览面板宽度
 const groupPanelSize = ref(320)
 
@@ -727,6 +767,33 @@ const {
   getAuthQueryList,
 } = useConfigList()
 
+// 删除配置相关
+const deleteDialogVisible = ref(false)
+const currentRow = ref<authQueryListRES>()
+const deleteLoading = ref(false)
+
+const deleteConfig = (row: authQueryListRES) => {
+  deleteDialogVisible.value = true
+  currentRow.value = row
+}
+
+const deleteConfirm = async () => {
+  if (!currentRow.value || !App.satellite?.id) {
+    return
+  }
+  deleteLoading.value = true
+  const res = await authRangeRemoveApi({
+    id: currentRow.value.id,
+    satelliteId: App.satellite?.id,
+  })
+  if (res.status) {
+    deleteDialogVisible.value = false
+    ElMessage.success('删除成功')
+    getAuthQueryList()
+  }
+  deleteLoading.value = false
+}
+
 const groupTree = ref()
 
 const addGroup = () => {
@@ -836,6 +903,10 @@ const changePack = (e: ParamAssignInfo) => {
     })
     delete selectedKey.value[`${e.v}pack`]
   }
+
+  setTimeout(() => {
+    changeItems(e)
+  }, 10)
 }
 
 const handleParamCellClick = ({ row, column }: any) => {
@@ -1137,6 +1208,23 @@ onBeforeUnmount(() => {
         content: '';
         border: 1px solid #a9dfd8 !important;
         border-radius: 12px;
+      }
+    }
+
+    .btn-danger {
+      width: 30px;
+      height: 18px;
+      padding: 2px 8px;
+      background: var(--label-switch-background);
+      border-radius: 12px;
+      transition: all 0.2s;
+
+      &:hover {
+        background: rgb(162 63 57 / 40%);
+
+        :deep(use) {
+          color: #ff867f;
+        }
       }
     }
   }

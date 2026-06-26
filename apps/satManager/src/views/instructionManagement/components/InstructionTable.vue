@@ -10,7 +10,6 @@
       :auto-resize="false"
       :checkbox-config="{ checkMethod: checkSelectable }"
       stripe
-      border
       align="center"
     >
       <vxe-column type="checkbox" width="80" fixed="left" />
