@@ -43,6 +43,19 @@
             {{ row.satelliteName || '-' }}
           </template>
         </vxe-column>
+
+        <vxe-column title="指令数量" width="120" field="insCount">
+          <template #default="{ row }">
+            <Button
+              :type="row.insCount > 0 ? 'primary' : 'default'"
+              link
+              class="cursor-auto!"
+            >
+              {{ row.insCount }}
+            </Button>
+          </template>
+        </vxe-column>
+
         <vxe-column title="遥测接收地面站" min-width="80">
           <template #default="{ row }">
             {{ row.receiveStation?.name || '-' }}
