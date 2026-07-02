@@ -39,7 +39,7 @@
             />
           </el-form-item>
         </div>
-        
+
         <div class="form-item--third">
           <el-form-item label="基准卫星" prop="refSatelliteId">
             <el-cascader
@@ -62,7 +62,7 @@
             />
           </el-form-item>
         </div>
-        </div>
+      </div>
 
       <!-- 相位配置 -->
       <div class="section-header">
@@ -182,7 +182,10 @@
           </el-form-item>
         </div>
         <div class="form-item--third">
-          <el-form-item label="轨道平均高度[下-上]Deg" prop="orbitAvgHeightLower">
+          <el-form-item
+            label="轨道平均高度[下-上]Deg"
+            prop="orbitAvgHeightLower"
+          >
             <div class="range-input">
               <el-input-number
                 v-model="editForm.orbitAvgHeightLower"
@@ -205,7 +208,10 @@
           </el-form-item>
         </div>
         <div class="form-item--third">
-          <el-form-item label="轨道近地点高度[下-上]Deg" prop="orbitApogeeHeightLower">
+          <el-form-item
+            label="轨道近地点高度[下-上]Deg"
+            prop="orbitApogeeHeightLower"
+          >
             <div class="range-input">
               <el-input-number
                 v-model="editForm.orbitApogeeHeightLower"
@@ -228,7 +234,10 @@
           </el-form-item>
         </div>
         <div class="form-item--third">
-          <el-form-item label="轨道偏心率[下-上]Deg" prop="orbitEccentricityLower">
+          <el-form-item
+            label="轨道偏心率[下-上]Deg"
+            prop="orbitEccentricityLower"
+          >
             <div class="range-input">
               <el-input-number
                 v-model="editForm.orbitEccentricityLower"
@@ -251,7 +260,10 @@
           </el-form-item>
         </div>
         <div class="form-item--third">
-          <el-form-item label="轨道近地点幅角[下-上]Deg" prop="orbitArgLatitudeAngleLower">
+          <el-form-item
+            label="轨道近地点幅角[下-上]Deg"
+            prop="orbitArgLatitudeAngleLower"
+          >
             <div class="range-input">
               <el-input-number
                 v-model="editForm.orbitArgLatitudeAngleLower"
@@ -274,7 +286,10 @@
           </el-form-item>
         </div>
         <div class="form-item--third">
-          <el-form-item label="轨道倾角[下-上]Deg" prop="orbitInclinationAngleLower">
+          <el-form-item
+            label="轨道倾角[下-上]Deg"
+            prop="orbitInclinationAngleLower"
+          >
             <div class="range-input">
               <el-input-number
                 v-model="editForm.orbitInclinationAngleLower"
@@ -478,7 +493,7 @@ const submitEdit = async () => {
     }
 
     const { data } =
-      await satellteRaanConfigApi.satellteRaanConfigControllerQuery({
+      await satellteRaanConfigApi.satellteRaanConfigControllerSave({
         id: editForm.value.id,
         satelliteId: satelliteIdValue ?? '',
         enableFlag: editForm.value.enableFlag,
