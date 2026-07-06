@@ -552,26 +552,34 @@ const validateTemplateComponentForTable = (component: any): boolean => {
     return true
   }
 
-  // 模板表格支持的控件类型：文本域和文件上传
-  const supportedTypes = ['textarea', 'uploadFile']
+  // 模板表格支持的控件类型：文本域、文件上传、复选框、日期选择、下拉选择
+  const supportedInputTypes = ['textarea']
 
-  // 检查是否是支持的控件类型
   if (component.type === 'input') {
-    if (!supportedTypes.includes(component.defaultProps.type)) {
-      ElMessage.warning('模板表格中只支持文本域和文件上传控件')
+    if (!supportedInputTypes.includes(component.defaultProps.type)) {
+      ElMessage.warning(
+        '模板表格中只支持文本域、文件上传、复选框、日期选择和下拉选择控件'
+      )
       return false
     }
-  } else if (component.type === 'uploadFile') {
-    // 文件上传控件直接支持
+  } else if (
+    component.type === 'uploadFile' ||
+    component.type === 'checkbox' ||
+    component.type === 'datePicker' ||
+    (component.type === 'select' &&
+      component.defaultProps?.type !== 'departmentSelect')
+  ) {
     return true
   } else {
-    ElMessage.warning('模板表格中只支持文本域和文件上传控件')
+    ElMessage.warning(
+      '模板表格中只支持文本域、文件上传、复选框、日期选择和下拉选择控件'
+    )
     return false
   }
   return true
 }
 
-const stopComponentTypes = ['title', 'subTable', 'radio', 'checkbox']
+const stopComponentTypes = ['title', 'subTable', 'radio']
 const handleTableDrop = (event: DragEvent) => {
   // 阻止事件冒泡，防止上级组件也处理相同事件
   event.stopPropagation()

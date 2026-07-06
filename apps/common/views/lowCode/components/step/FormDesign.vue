@@ -376,8 +376,8 @@ import { ElMessage } from 'element-plus'
 import { SvgIcon } from '@monorepo/svgIcon'
 import { Button, CustomFormItem, Dialog, FormItemTitle } from '@monorepo/ui'
 
-import { useAppStore, useLowCode } from '../../../../store'
 import lowCodeAPI from '../../../../api/low-code'
+import { useAppStore, useLowCode } from '../../../../store'
 import type {
   ComponentType,
   DynamicFormConfig,
@@ -444,6 +444,7 @@ const configMap = {
   userSelectSearch: UserSelectSearchConfig,
   radio: RadioConfig,
   checkbox: CheckboxConfig,
+  datePicker: DatePickerConfig,
   title: TitleConfig,
   uploadImage: UploadImageConfig,
   uploadFile: UploadFileConfig,
@@ -1283,7 +1284,12 @@ const validateFormConfig = () => {
 
     // 检查选择类组件的选项
     if (['select', 'radio', 'checkbox'].includes(component.type)) {
-      if (!component.options || component.options.length === 0) {
+      const isDictionary =
+        component.props?.dataType === 'dictionary' &&
+        component.props?.dictionaryId
+      const options =
+        component.options || component.props?.options || []
+      if (!isDictionary && (!options || options.length === 0)) {
         errors.push(`第${index + 1}个组件(${component.label})缺少选项配置`)
       }
     }

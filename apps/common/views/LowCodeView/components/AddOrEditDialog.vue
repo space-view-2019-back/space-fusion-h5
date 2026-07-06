@@ -58,7 +58,7 @@
               padding: appStore.isMobile ? '0 10px ' : '0 10px 0 20px',
             }"
           >
-            <div class="flex flex-wrap justify-between">
+            <div ref="formContentRef" class="form-content h-full">
               <template v-for="item in formList" :key="item.id">
                 <!-- 标题 -->
                 <div
@@ -72,9 +72,9 @@
                 <div
                   v-else-if="isShowTable(item)"
                   :class="[fromClass, getClass(item)]"
-                  class="sub-table-container"
+                  class="sub-table-wrapper"
+                  :style="{ height: `${subTableHeight}px` }"
                 >
-                  {{ console.log(item, 'item ----------') }}
                   <SubTable
                     ref="subTableRefs"
                     :config="item"
@@ -83,6 +83,7 @@
                     :mergeCells="defaultTableMergeCellsMap"
                     :showType="form.id ? 'edit' : 'add'"
                     :subDataList="subDataList"
+                    :height="subTableHeight"
                     @change-table-data="handleChangeTableData"
                   />
                 </div>
@@ -151,28 +152,30 @@
                 </div>
               </template>
 
-              <div
-                :class="[fromClass, 'w-full']"
-                v-if="
-                  _processJson &&
-                  _processJson.childNode &&
-                  !expectedToBeFilledIn
-                "
-              >
-                <FormItemTitle title="审批信息" />
+              <div ref="approvalSectionRef" class="approval-section">
+                <div
+                  :class="[fromClass, 'w-full']"
+                  v-if="
+                    _processJson &&
+                    _processJson.childNode &&
+                    !expectedToBeFilledIn
+                  "
+                >
+                  <FormItemTitle title="审批信息" />
+                </div>
+                <ApprovalItem
+                  v-if="lowCodeStore.processDetail"
+                  :formData="form"
+                  :nodeData="_processJson"
+                  :options="lowCodeStore.userSelect"
+                  :disabled="false"
+                  :userNicknameMap="lowCodeStore.userNicknameMap"
+                  :input-full-width="true"
+                  :userMap="lowCodeStore.userMap"
+                  :isMobile="appStore.isMobile"
+                  label-position="top"
+                />
               </div>
-              <ApprovalItem
-                v-if="lowCodeStore.processDetail"
-                :formData="form"
-                :nodeData="_processJson"
-                :options="lowCodeStore.userSelect"
-                :disabled="false"
-                :userNicknameMap="lowCodeStore.userNicknameMap"
-                :input-full-width="true"
-                :userMap="lowCodeStore.userMap"
-                :isMobile="appStore.isMobile"
-                label-position="top"
-              />
             </div>
           </Form>
         </div>
@@ -218,6 +221,8 @@
 </template>
 
 <script setup lang="ts">
+import { useElementSize } from '@vueuse/core'
+
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 
 import { ElMessage, FormInstance } from 'element-plus'
@@ -277,7 +282,12 @@ const lowCodeStore = useLowCode()
 const appStore = useAppStore()
 const _visible = ref(props.visible)
 const container = ref<HTMLDivElement>()
+const formContentRef = ref<HTMLDivElement>()
+const approvalSectionRef = ref<HTMLDivElement>()
 const formRef = ref<FormInstance>()
+const { height: containerHeight } = useElementSize(container)
+const { height: formContentHeight } = useElementSize(formContentRef)
+const { height: approvalSectionHeight } = useElementSize(approvalSectionRef)
 const subTableRefs = ref<any[]>([])
 const lowCodeExamineProcessVisible = ref(false)
 const importVisible = ref(false)
@@ -413,6 +423,121 @@ const fromClass = computed(() => {
   }
   return 'half-width mb-[24px]'
 })
+
+const visibleTableCount = computed(
+  () => formList.value.filter((item: any) => isShowTable(item)).length
+)
+
+const DEFAULT_SUB_TABLE_HEIGHT = 500
+const CONTAINER_BOTTOM_PADDING = 50
+const layoutVersion = ref(0)
+
+const getElementVerticalMargin = (el: HTMLElement) => {
+  const style = window.getComputedStyle(el)
+  const marginTop = Number.parseFloat(style.marginTop) || 0
+  const marginBottom = Number.parseFloat(style.marginBottom) || 0
+
+  return marginTop + marginBottom
+}
+
+const getElementOuterHeight = (el: HTMLElement) => {
+  return el.offsetHeight + getElementVerticalMargin(el)
+}
+
+/** 表格以外的内容高度（表单项、标题、审批信息） */
+const nonTableContentHeight = computed(() => {
+  void formContentHeight.value
+  void approvalSectionHeight.value
+  void layoutVersion.value
+
+  if (!formContentRef.value) return 0
+
+  let height = 0
+  Array.from(formContentRef.value.children).forEach((child) => {
+    const el = child as HTMLElement
+    if (el.classList.contains('sub-table-wrapper')) return
+    height += getElementOuterHeight(el)
+  })
+  return height
+})
+
+/** 表格自身的外边距也会占用纵向空间，需要从可分配高度里扣除 */
+const tableSpacingHeight = computed(() => {
+  void formContentHeight.value
+  void layoutVersion.value
+
+  if (!formContentRef.value) return 0
+
+  let height = 0
+  Array.from(formContentRef.value.children).forEach((child) => {
+    const el = child as HTMLElement
+    if (!el.classList.contains('sub-table-wrapper')) return
+    height += getElementVerticalMargin(el)
+  })
+  return height
+})
+
+/** 表格可分配区域高度 = 容器 - 非表格内容 - 表格外边距 - 底部 padding */
+const availableTableAreaHeight = computed(() => {
+  if (!containerHeight.value) return 0
+
+  return (
+    containerHeight.value -
+    nonTableContentHeight.value -
+    tableSpacingHeight.value -
+    CONTAINER_BOTTOM_PADDING
+  )
+})
+
+/** 表格高度：平分剩余空间，最低 DEFAULT_SUB_TABLE_HEIGHT */
+const subTableHeight = computed(() => {
+  if (
+    !_visible.value ||
+    !containerHeight.value ||
+    visibleTableCount.value === 0
+  ) {
+    return DEFAULT_SUB_TABLE_HEIGHT
+  }
+
+  const tableCount = visibleTableCount.value
+  const containerH = containerHeight.value
+  const totalAtDefault =
+    nonTableContentHeight.value +
+    tableCount * DEFAULT_SUB_TABLE_HEIGHT +
+    tableSpacingHeight.value +
+    CONTAINER_BOTTOM_PADDING
+
+  if (totalAtDefault > containerH + 1) {
+    return DEFAULT_SUB_TABLE_HEIGHT
+  }
+
+  const remaining = availableTableAreaHeight.value
+  if (remaining <= 0) {
+    return DEFAULT_SUB_TABLE_HEIGHT
+  }
+
+  return Math.max(
+    DEFAULT_SUB_TABLE_HEIGHT,
+    Math.floor(remaining / tableCount)
+  )
+})
+
+watch(
+  [
+    () => lowCodeStore.processDetail,
+    approvalSectionHeight,
+    formContentHeight,
+    () => _processJson.value,
+    () => _visible.value,
+  ],
+  () => {
+    nextTick(() => {
+      nextTick(() => {
+        layoutVersion.value++
+      })
+    })
+  }
+)
 
 // ==================== 监听器 ====================
 
@@ -600,8 +725,8 @@ onBeforeUnmount(() => {
 </script>
 
 <style lang="scss" scoped>
-.sub-table-container {
-  height: 500px !important;
+.sub-table-wrapper {
+  min-height: 500px;
 }
 </style>
 

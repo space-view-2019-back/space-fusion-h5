@@ -7,6 +7,49 @@ import { ControlConfig } from '../../../api/low-code/types'
 import { useLowCode } from '../../../store/modules/lowCode'
 import eventbus from '../../../utils/eventbus'
 import { showSearchType } from '../config'
+import {
+  formatCheckboxLabels,
+  formatDateValue,
+  formatSelectLabels,
+  formatTableSelectCellValue,
+  getCheckboxOptions,
+  getSelectOptions,
+  getSelectUseDictionary,
+  loadDictionaryOptions,
+  preloadSelectDictionaryOptions,
+  resolveCustomTableControls,
+} from '../utils/formatCellValue'
+
+const resolveControlType = (item: any, controlConfig: any) => {
+  if (controlConfig?.type) {
+    return controlConfig.type
+  }
+
+  const backendTypeMap: Record<string, string> = {
+    CHECKBOX: 'checkbox',
+    RADIO: controlConfig?.type === 'select' ? 'select' : 'radio',
+    DATE: 'datePicker',
+    DATE_RANGE: 'daterange',
+    DEPARTMENT: 'select',
+  }
+
+  return backendTypeMap[item?.controlType] || item?.controlType
+}
+
+const normalizeControlConfig = (item: any) => {
+  const base = item.controlConfig || item
+  const options =
+    item.options || base.options || base.props?.options || []
+
+  return {
+    ...base,
+    options,
+    props: {
+      ...(base.props || {}),
+      options: base.props?.options || item.options || options,
+    },
+  }
+}
 
 // 获取自定义表格数据
 const getCustomTableData = (data: any, type: string) => {
@@ -100,40 +143,29 @@ export const useTable = () => {
       case 'DATE':
       case 'datePicker':
         columnConfig.minWidth = 140
-        columnConfig.formatter = ({ cellValue }: any) => {
-          if (!cellValue) return '-'
-          if (typeof cellValue == 'string') {
-            return cellValue
-          }
-
-          if (Array.isArray(cellValue)) {
-            return cellValue
-              .map((item: any) => {
-                return new Date(item).toLocaleDateString('zh-CN')
-              })
-              .join(' - ')
-          }
-
-          return '-'
+        columnConfig.params = {
+          ...columnConfig.params,
+          props: controlConfig.props,
+          controlType: controlConfig.controlType,
+          dateConfig: controlConfig.dateConfig,
         }
+        columnConfig.slots = { default: 'datePicker' }
+        columnConfig.formatter = ({ cellValue }: any) =>
+          formatDateValue(cellValue, controlConfig) || '-'
         break
       case 'DATE_RANGE':
       case 'daterange':
+      case 'datetimerange':
         columnConfig.minWidth = 200
-        columnConfig.formatter = ({ cellValue }: any) => {
-          if (!cellValue) return ''
-          try {
-            const range = JSON.parse(cellValue)
-            if (Array.isArray(range) && range.length === 2) {
-              return `${new Date(range[0]).toLocaleDateString('zh-CN')} - ${new Date(range[1]).toLocaleDateString('zh-CN')}`
-            }
-          } catch (e) {
-            console.error(e)
-
-            return cellValue
-          }
-          return cellValue
+        columnConfig.params = {
+          ...columnConfig.params,
+          props: controlConfig.props,
+          controlType: controlConfig.controlType,
+          dateConfig: controlConfig.dateConfig,
         }
+        columnConfig.slots = { default: 'datePicker' }
+        columnConfig.formatter = ({ cellValue }: any) =>
+          formatDateValue(cellValue, controlConfig) || '-'
         break
       case 'radio':
         columnConfig.minWidth = 120
@@ -149,76 +181,61 @@ export const useTable = () => {
 
       case 'select':
         columnConfig.minWidth = 120
-        // 如果有选项配置，显示选项标签而不是值
-        if (
-          controlConfig?.props?.options &&
-          Array.isArray(controlConfig.props.options)
-        ) {
-          columnConfig.formatter = ({ cellValue }: any) => {
-            if (!cellValue) return '-'
-            if (Array.isArray(cellValue)) {
-              return cellValue
-                .map((item: any) => {
-                  const option = controlConfig.props.options.find(
-                    (opt: any) => opt.value === item
-                  )
-                  return option ? option.label : item
-                })
-                .join(', ')
-            }
-
-            const option = controlConfig.props.options.find(
-              (opt: any) => opt.value === cellValue
-            )
-            return option ? option.label : cellValue
-          }
+        columnConfig.params = {
+          ...columnConfig.params,
+          ...controlConfig,
+          props: controlConfig.props,
+          options: getSelectOptions(controlConfig),
         }
+        if (isSubTable) {
+          columnConfig.slots = { default: 'select' }
+        }
+        columnConfig.formatter = ({ row, column, rowIndex }: any) => {
+          if (column?.params?.isCustomTable) {
+            return formatTableSelectCellValue(row, column, rowIndex) || '-'
+          }
+          const cellValue = row[column.field]
+          if (!cellValue && cellValue !== 0) return '-'
 
-        console.log(controlConfig, 'controlConfig -----------------')
-
-        if (controlConfig.props.type == 'departmentSelect') {
-          columnConfig.formatter = ({ cellValue }: any) => {
-            if (!cellValue) return ''
-
+          if (controlConfig.props?.type == 'departmentSelect') {
             if (Array.isArray(cellValue)) {
               return cellValue
-                .map((item: any) => lowCode.deptListMap[item]?.deptName || item)
+                .map(
+                  (item: any) => lowCode.deptListMap[item]?.deptName || item
+                )
                 .join(', ')
             }
-
             return lowCode.deptListMap[cellValue]?.deptName || cellValue
           }
-        }
 
+          const useDictionary = getSelectUseDictionary(controlConfig)
+          if (useDictionary) {
+            loadDictionaryOptions(useDictionary)
+          }
+
+          return (
+            formatSelectLabels(cellValue, getSelectOptions(controlConfig)) ||
+            cellValue
+          )
+        }
         break
       case 'CHECKBOX':
 
       case 'checkbox':
-        columnConfig.minWidth = 150
+        columnConfig.minWidth = 180
+        columnConfig.params = {
+          ...columnConfig.params,
+          options: getCheckboxOptions(controlConfig),
+          props: controlConfig.props,
+        }
+        columnConfig.slots = { default: 'checkbox' }
         columnConfig.formatter = ({ cellValue }: any) => {
-          console.log(cellValue, 'cellValue')
-          if (!cellValue) return ''
-          try {
-            const values = Array.isArray(cellValue)
-              ? cellValue
-              : JSON.parse(cellValue)
-
-            const options = controlConfig.options || controlConfig.props.options
-
-            if (options && Array.isArray(options)) {
-              return values
-                .map((val: any) => {
-                  const option = options.find((opt: any) => opt.value === val)
-                  return option ? option.label : val
-                })
-                .join(', ')
-            }
-            return Array.isArray(values) ? values.join(', ') : cellValue
-          } catch (e) {
-            console.error(e)
-
-            return cellValue
-          }
+          return (
+            formatCheckboxLabels(
+              cellValue,
+              columnConfig.params.options
+            ) || '-'
+          )
         }
         break
       case 'CONTACT_PERSON':
@@ -357,8 +374,9 @@ export const useTable = () => {
 
     const customTableControls = customTableConfigs
       .map((table: any) => {
-        return table.tableConfig.controls
-          .filter((item: any) => item.visible)
+        const controls = resolveCustomTableControls(table)
+        return controls
+          .filter((item: any) => item.visible !== false)
           .map((item: any) => {
             return {
               ...item,
@@ -376,11 +394,15 @@ export const useTable = () => {
 
     // 处理主表字段
     const mainTableColumns = mainTableFields.map((item: any) => {
-      const controlConfig = item.controlConfig || item
+      const controlConfig = {
+        ...normalizeControlConfig(item),
+        controlType: item.controlType,
+        dateConfig: item.dateConfig,
+      }
       const fieldName =
         controlConfig.fieldName || controlConfig.field || item.fieldName
       const label = controlConfig.label
-      const controlType = controlConfig.type
+      const controlType = resolveControlType(item, controlConfig)
 
       // 基础列配置
       const columnConfig: any = {
@@ -418,11 +440,15 @@ export const useTable = () => {
     const subTableColumns = Object.entries(subTableGroups).map(
       ([tableLabel, fields]) => {
         const children = (fields as any[]).map((item: any) => {
-          const controlConfig = item.controlConfig || item
+          const controlConfig = {
+            ...normalizeControlConfig(item),
+            controlType: item.controlType,
+            dateConfig: item.dateConfig,
+          }
           const fieldName =
             controlConfig.fieldName || controlConfig.field || item.fieldName
           const label = controlConfig.label
-          const controlType = controlConfig.type
+          const controlType = resolveControlType(item, controlConfig)
 
           // 基础列配置
           const columnConfig: any = {
@@ -999,6 +1025,10 @@ export const useTable = () => {
     }
 
     tableLoading.value = true
+
+    const controlConfigs =
+      (lowCode.formDetail?.formConfig?.controlConfigs as any[]) || []
+    await preloadSelectDictionaryOptions(controlConfigs)
 
     const advancedConditions = createSearchCondition(searchForm.value)
 

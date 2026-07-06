@@ -60,7 +60,11 @@
       maxHeight: maxHeight + 'px',
     }"
   >
-    <div v-for="item in uploadList" :key="item.uid" class="upload-list-item">
+    <div
+      v-for="(item, index) in uploadList"
+      :key="item?.uid || index"
+      class="upload-list-item"
+    >
       <div class="file-item">
         <el-icon class="file-icon"><Document /></el-icon>
         <span class="file-name">{{ item.name }}</span>
@@ -90,7 +94,12 @@
 </template>
 
 <script setup lang="ts">
-import { Document, Download, FolderOpened, UploadFilled } from '@element-plus/icons-vue'
+import {
+  Document,
+  Download,
+  FolderOpened,
+  UploadFilled,
+} from '@element-plus/icons-vue'
 
 import { nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 

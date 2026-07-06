@@ -1,7 +1,6 @@
 <template>
-  <div class="approval-item-container">
+  <div class="approval-item-container" v-if="nodeData.type != 'start'">
     <CustomFormItem
-      v-if="nodeData.type != 'start'"
       showType="dialog"
       form-type=""
       prop="value"

@@ -1568,7 +1568,17 @@ const generateRules = computed(() => {
         if (item.required) {
           fieldRules.push({
             validator: (rule: any, value: any, callback: any) => {
-              if (!value) {
+              const isRange =
+                item.props?.type === 'daterange' ||
+                item.props?.type === 'datetimerange'
+              if (
+                !value ||
+                (isRange &&
+                  (!Array.isArray(value) ||
+                    value.length < 2 ||
+                    !value[0] ||
+                    !value[1]))
+              ) {
                 callback(new Error(item.placeholder || `请选择${item.label}`))
               } else {
                 callback()

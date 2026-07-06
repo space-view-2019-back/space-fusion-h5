@@ -21,6 +21,46 @@
         </Button>
       </template>
 
+      <!-- 复选框列 -->
+      <template #checkbox="{ row, column, rowIndex }">
+        <div class="checkbox-cell">
+          <div
+            v-if="getColumnCheckboxLabel(row, column, rowIndex).length > 0"
+            class="w-full"
+          >
+            <Tag
+              v-for="item in getColumnCheckboxLabel(row, column, rowIndex)"
+              :key="item"
+              size="small"
+              style="margin-right: 4px"
+            >
+              {{ item }}
+            </Tag>
+          </div>
+          <span v-else class="text-gray-400">-</span>
+        </div>
+      </template>
+
+      <!-- 日期选择列 -->
+      <template #datePicker="{ row, column, rowIndex }">
+        <div class="date-picker-cell">
+          <span v-if="formatTableDateCellValue(row, column, rowIndex)">
+            {{ formatTableDateCellValue(row, column, rowIndex) }}
+          </span>
+          <span v-else class="text-gray-400">-</span>
+        </div>
+      </template>
+
+      <!-- 下拉选择列 -->
+      <template #select="{ row, column, rowIndex }">
+        <div class="select-cell">
+          <span v-if="formatTableSelectCellValue(row, column, rowIndex)">
+            {{ formatTableSelectCellValue(row, column, rowIndex) }}
+          </span>
+          <span v-else class="text-gray-400">-</span>
+        </div>
+      </template>
+
       <!-- 图片列自定义插槽 -->
       <template #image="{ row, column }">
         <div v-if="row[column.field]" class="image-cell">
@@ -96,7 +136,13 @@ import eventbus from '../../../utils/eventbus'
 import { DATA_SOURCE_MAP } from '../config'
 import { useTable } from '../hooks'
 import { useTableExport } from '../hooks/useTableExport'
-import { getProcessStatusTag } from '../utils/formatCellValue'
+import {
+  formatTableDateCellValue,
+  formatTableSelectCellValue,
+  getCheckboxOptions,
+  getProcessStatusTag,
+  parseCheckboxValue,
+} from '../utils/formatCellValue'
 import LowCodeDetailsDialog from './LowCodeDetailsDialog.vue'
 
 // 使用 search hook 获取表格配置
@@ -140,7 +186,33 @@ const gridOptions = computed(() => {
 // 处理单元格点击
 const handleCellClick = ({ row, column }: any) => {
   console.log('点击单元格:', { row, column })
-  // 可以在这里添加具体的点击处理逻辑
+}
+
+const getCheckboxDisplayValues = (row: any, column: any, rowIndex: number) => {
+  if (!row.customTableData) {
+    return [1]
+  }
+
+  const tableData = row.customTableData[column?.params?.tableName]
+  if (!tableData) {
+    return [2]
+  }
+  if (tableData && tableData.length > 0) {
+    return parseCheckboxValue(tableData[rowIndex][column?.field]) || ' - '
+  }
+}
+
+const getColumnCheckboxLabel = (row: any, column: any, rowIndex: number) => {
+  const data = getCheckboxDisplayValues(row, column, rowIndex)
+  if (data && data.length > 0) {
+    const option =
+      column.params?.options || getCheckboxOptions(column.params) || []
+    return option
+      .filter((item: any) => data.includes(item.value))
+      .map((item: any) => item.label)
+  }
+
+  return []
 }
 
 // 获取图片URL
@@ -171,8 +243,8 @@ const openLowCodeDetailsDialog = (row: any) => {
   }
 }
 
-eventbus.$on('exportLowCodeData', () => {
-  setExportData(gridOptions.value.data)
+eventbus.$on('exportLowCodeData', async () => {
+  await setExportData(gridOptions.value.data)
   nextTick(() => {
     gridRef.value.openExport()
   })
@@ -197,6 +269,38 @@ defineExpose({
 }
 
 .image-cell {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.checkbox-cell {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+
+  :deep(.checkbox-container) {
+    justify-content: center;
+  }
+}
+
+.date-picker-cell {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  :deep(.date-picker-container) {
+    width: 100%;
+  }
+
+  :deep(.el-input__wrapper) {
+    box-shadow: none !important;
+    background: transparent !important;
+  }
+}
+
+.select-cell {
   display: flex;
   justify-content: center;
   align-items: center;

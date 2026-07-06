@@ -119,6 +119,25 @@
           </div>
         </template>
 
+        <!-- 复选框 -->
+        <template #checkbox="{ row, column }">
+          <div class="sub-table-checkbox">
+            <CustomFormItem
+              v-model="row[column.field]"
+              form-type="checkbox"
+              :options="getOptions(column)"
+              :disabled="FormItemIsDisable(column)"
+              showType="dialog"
+              :showSelectBorder="true"
+              :input-full-width="true"
+              v-if="!appStore.isMobile"
+            />
+            <div v-else>
+              {{ formatCheckboxValue(row[column.field], column) }}
+            </div>
+          </div>
+        </template>
+
         <!-- 下拉选择框 -->
         <template #select="{ row, column }">
           <div class="sub-table-select">
@@ -128,15 +147,12 @@
               :teleported="true"
               popper-class="sub-table-select-popper"
               :options="getOptions(column)"
+              :multiple="column.params?.multiple"
               :disabled="FormItemIsDisable(column)"
               v-if="!appStore.isMobile"
             />
             <div v-else>
-              {{
-                column.params.props.options.find(
-                  (item: any) => item.value === row[column.field]
-                )?.label || '-'
-              }}
+              {{ formatSelectValue(row[column.field], column.params) || '-' }}
             </div>
           </div>
         </template>
@@ -177,15 +193,23 @@
 
         <!-- 日期选择器 -->
         <template #datePicker="{ row, column }">
-          <div>
-            <DatePicker
-              v-model="row[column.field]"
-              :placeholder="column.params.label"
-              v-bind="column.params.props"
-              :disabled="appStore.isMobile || FormItemIsDisable(column)"
-              v-if="!appStore.isMobile"
-            />
-            <div v-else>{{ row[column.field] || '-' }}</div>
+          <CustomFormItem
+            v-model="row[column.field]"
+            form-type="datePicker"
+            :type="column.params?.props?.type"
+            :format="column.params?.props?.format"
+            :value-format="column.params?.props?.valueFormat"
+            :placeholder="column.params.placeholder || column.params.label"
+            :start-placeholder="column.params.props?.startPlaceholder"
+            :end-placeholder="column.params.props?.endPlaceholder"
+            :disabled="appStore.isMobile || FormItemIsDisable(column)"
+            showType="dialog"
+            :show-select-border="true"
+            :input-full-width="true"
+            v-if="!appStore.isMobile"
+          />
+          <div v-else>
+            {{ formatDateValue(row[column.field], column.params) || '-' }}
           </div>
         </template>
 
@@ -315,9 +339,41 @@
         </template>
 
         <!-- 操作列 -->
-        <template #operate="{ row }" v-if="isShowAddBtn">
-          <div>
-            <Button type="danger" size="small" @click="handleDelete(row)">
+        <template #operate="{ row, $rowIndex }" v-if="isShowAddBtn">
+          <div class="sub-table-operate">
+            <Button size="small" @click.stop="handleCopyRow(row, $rowIndex)">
+              复制行
+            </Button>
+            <Button
+              link
+              type="primary"
+              size="small"
+              class="sub-table-move-btn"
+              title="上移一行"
+              aria-label="上移一行"
+              :disabled="$rowIndex <= 0"
+              @click.stop="handleMoveRow($rowIndex, 'up')"
+            >
+              <el-icon><Top /></el-icon>
+            </Button>
+            <Button
+              link
+              type="primary"
+              size="small"
+              class="sub-table-move-btn"
+              title="下移一行"
+              aria-label="下移一行"
+              :disabled="$rowIndex >= tableData.length - 1"
+              @click.stop="handleMoveRow($rowIndex, 'down')"
+            >
+              <el-icon><Bottom /></el-icon>
+            </Button>
+            <Button
+              type="danger"
+              size="small"
+              :disabled="tableData.length <= 1"
+              @click.stop="handleDelete(row, $rowIndex)"
+            >
               删除行
             </Button>
           </div>
@@ -340,7 +396,7 @@
           :key="`row-${rowIndex}`"
           class="merge-overlay-row"
           :style="{
-            height: rowHeights[rowIndex] ? `${rowHeights[rowIndex]}px` : '40px',
+            height: getOverlayRowHeight(rowIndex),
             flexGrow: 0,
             flexShrink: 0,
           }"
@@ -350,18 +406,13 @@
             :key="`cell-${rowIndex}-${colIndex}`"
             class="merge-overlay-cell"
             :class="{
-              selected: cellMerge.isCellSelected(rowIndex, colIndex),
-              merged: cellMerge.isCellMerged(rowIndex, colIndex),
-              'starting-point': cellMerge.isCellStartingPoint(
-                rowIndex,
-                colIndex
-              ),
+              selected: isOverlayCellSelected(rowIndex, colIndex),
+              merged: isOverlayCellMerged(rowIndex, colIndex),
+              'starting-point': isOverlayCellStartingPoint(rowIndex, colIndex),
               operate: colName == 'operate',
             }"
             :style="{
-              width: columnWidths[colIndex]?.width
-                ? `${columnWidths[colIndex].width}px`
-                : 'auto',
+              width: getOverlayColumnWidth(colIndex),
               flexGrow: 0,
               flexShrink: 0,
             }"
@@ -375,12 +426,12 @@
 
             <!-- 合并信息提示 -->
             <div
-              v-if="cellMerge.getCellMergeInfo(rowIndex, colIndex)"
+              v-if="getOverlayCellMergeInfo(rowIndex, colIndex)"
               class="merge-info"
             >
               {{
-                `${cellMerge.getCellMergeInfo(rowIndex, colIndex).rowspan}×${
-                  cellMerge.getCellMergeInfo(rowIndex, colIndex).colspan
+                `${getOverlayCellMergeInfo(rowIndex, colIndex).rowspan}×${
+                  getOverlayCellMergeInfo(rowIndex, colIndex).colspan
                 }`
               }}
             </div>
@@ -503,19 +554,18 @@
 </template>
 
 <script setup lang="ts">
-import { Document, Picture } from '@element-plus/icons-vue'
+import { Bottom, Document, Picture, Top } from '@element-plus/icons-vue'
 import { useElementSize } from '@vueuse/core'
-import { fi } from 'element-plus/es/locale'
 import { cloneDeep } from 'lodash-es'
-import { log } from 'vxe-table'
 
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+
+import { ElMessage } from 'element-plus'
 
 import { SvgIcon } from '@monorepo/svgIcon'
 import {
   Button,
   CustomFormItem,
-  DatePicker,
   Dialog,
   Form,
   Input,
@@ -537,6 +587,18 @@ import {
   uploadPendingFiles,
   useUploadPreview,
 } from '../hooks/useUploadPreview'
+import {
+  formatDateValue,
+  formatSelectValue,
+  getCachedDictionaryOptions,
+  getSelectOptions,
+  getSelectUseDictionary,
+  isDatePickerField,
+  loadDictionaryOptions,
+  parseDatePickerValue,
+  resolveDatePickerPropType,
+  resolveSubTableColumnSlot,
+} from '../utils/formatCellValue'
 import BlankFillInput from './BlankFillInput.vue'
 
 // ==================== Props & Emits ====================
@@ -608,6 +670,12 @@ const generateBaseData = () => {
     // 上传组件始终使用数组
     if (controlType === 'uploadImage' || controlType === 'uploadFile') {
       baseObj[control.fieldName] = []
+    } else if (controlType === 'checkbox') {
+      baseObj[control.fieldName] = []
+    } else if (controlType === 'datePicker') {
+      const propType = control.controlConfig?.props?.type
+      const isRange = propType === 'daterange' || propType === 'datetimerange'
+      baseObj[control.fieldName] = isRange ? [] : ''
     } else {
       // 安全检查：确保 controlConfig 存在且有 multiple 属性
       const isMultiple = control.controlConfig?.multiple
@@ -858,6 +926,36 @@ watch(
   { deep: true }
 )
 
+const resolveTableSourceData = (sourceData: any, fallback: any[]) => {
+  if (Array.isArray(sourceData) && sourceData.length > 0) {
+    return sourceData
+  }
+  return fallback
+}
+
+const normalizeTableRowDates = (row: any) => {
+  if (!props.config.tableConfig?.controls) {
+    return row
+  }
+
+  const nextRow = { ...row }
+  props.config.tableConfig.controls.forEach((control: any) => {
+    if (!isDatePickerField(control)) return
+
+    const fieldName = control.fieldName
+    if (!fieldName) return
+
+    const propType = resolveDatePickerPropType(control)
+    nextRow[fieldName] = parseDatePickerValue(nextRow[fieldName], propType)
+  })
+
+  return nextRow
+}
+
+const mapTableRows = (rows: any[]) => {
+  return rows.map((row) => normalizeTableRowDates(row))
+}
+
 const initTableData = () => {
   generateBaseData()
 
@@ -870,51 +968,63 @@ const initTableData = () => {
 
   // 创建模式：直接使用数据
   if (props.showType == 'create') {
-    const sourceData = props.subDataList[props.config.tableConfig.tableName] || defaultData
+    const sourceData = resolveTableSourceData(
+      props.subDataList[tableName],
+      defaultData
+    )
 
     // 如果 tableData 已有数据且长度一致，保持当前顺序（避免拖拽排序后回滚）
     // 只更新数据内容，不改变顺序
-    if (tableData.value.length > 0 && tableData.value.length === sourceData.length) {
+    if (
+      tableData.value.length > 0 &&
+      tableData.value.length === sourceData.length
+    ) {
       // 按 _id 匹配更新数据内容
       tableData.value = tableData.value.map((currentRow: any) => {
-        const sourceRow = sourceData.find((row: any) => row._id === currentRow._id)
+        const sourceRow = sourceData.find(
+          (row: any) => row._id === currentRow._id
+        )
         if (sourceRow) {
-          // 保持当前行的顺序，但更新内容
-          return { ...sourceRow, _id: currentRow._id }
+          return normalizeTableRowDates({ ...sourceRow, _id: currentRow._id })
         }
         return currentRow
       })
     } else {
-      // 首次初始化或数据长度变化，直接使用源数据
-      tableData.value = sourceData
+      tableData.value = mapTableRows(sourceData)
     }
     return
   }
 
   // 新增模式：清空模板字段
   if (props.showType == 'add') {
-    const data = props.subDataList[tableName] || defaultData
+    const data = resolveTableSourceData(
+      props.subDataList[tableName],
+      defaultData
+    )
 
     if (Array.isArray(data)) {
-      tableData.value = data.map((item) => {
-        const newObj: { [key: string]: any } = {}
-        Object.keys(item).forEach((key) => {
-          // 如果是模板字段，清空值
-          if (key != 'templateMap' && parseBlankTemplate(item[key]).isValid) {
-            newObj[key] = ''
-          } else {
-            newObj[key] = item[key]
-          }
+      tableData.value = mapTableRows(
+        data.map((item) => {
+          const newObj: { [key: string]: any } = {}
+          Object.keys(item).forEach((key) => {
+            if (key != 'templateMap' && parseBlankTemplate(item[key]).isValid) {
+              newObj[key] = ''
+            } else {
+              newObj[key] = item[key]
+            }
+          })
+          return newObj
         })
-        return newObj
-      })
+      )
     }
     return
   }
 
   // 编辑模式：直接回显数据
   if (props.showType == 'edit') {
-    tableData.value = props.subDataList[tableName] || defaultData
+    tableData.value = mapTableRows(
+      resolveTableSourceData(props.subDataList[tableName], defaultData)
+    )
     console.log(props.subDataList, tableName, 'props.subDataList-------------')
   }
 }
@@ -1002,7 +1112,7 @@ const FormItemIsDisable = (row: any) => {
  * 判断控制项是否显示
  */
 const isShowControl = (column: any) => {
-  const row = props.showType == 'edit' ? column.params.props : column.params
+  const row = column.params
 
   // 编辑状态下没有节点则默认展示
   if (!props.currentNode && props.showType == 'edit') {
@@ -1089,27 +1199,36 @@ const editRules = computed(() => {
 /**
  * 根据控制项类型获取最小宽度
  */
-const getMinWidth = (controlConfig: any) => {
-  // 安全检查：如果 controlConfig 不存在，返回默认宽度
-  if (!controlConfig) {
+const getMinWidth = (control: any) => {
+  if (!control) {
     return 220
   }
 
+  const controlConfig = control.controlConfig || control
+  const slotType =
+    controlConfig.type ||
+    (isDatePickerField(control) ? 'datePicker' : controlConfig.controlType)
+  const propType = resolveDatePickerPropType(control)
+
   const widthMap: Record<string, number> = {
-    datePicker: controlConfig.props?.type === 'daterange' ? 360 : 260,
+    datePicker:
+      propType === 'daterange' || propType === 'datetimerange' ? 360 : 260,
     userSelectSearch: 300,
     input: controlConfig.props?.type === 'textarea' ? 300 : 220,
     uploadImage: 280,
     uploadFile: 300,
+    checkbox: 200,
+    select: 220,
   }
 
-  return widthMap[controlConfig.type] || 220
+  return widthMap[slotType] || 220
 }
 
 /**
  * 根据 controls 生成表格列配置
  */
 const tableColumns = computed(() => {
+  console.log(props.config.tableConfig, 'props.config.tableConfig')
   let columns = [
     {
       type: 'seq',
@@ -1120,29 +1239,34 @@ const tableColumns = computed(() => {
       dragSort: props.showType === 'create',
     },
     ...props.config.tableConfig.controls
-      .filter((control: any) => control.print !== false)
+      .filter((control: any) => {
+        const printable =
+          control.print ??
+          control.visible ??
+          control.controlConfig?.print
+        return printable !== false
+      })
       .map((control: any) => {
-        // 安全获取 controlConfig，但使用 control 的最新值覆盖
         const controlConfig = control.controlConfig || control
         return {
           field: control.fieldName,
           title: control.label,
-          minWidth: getMinWidth(controlConfig),
+          minWidth: getMinWidth(control),
           align: controlConfig.type === 'input' ? 'left' : ('center' as const),
           showOverflow: true,
           params: {
-            ...controlConfig, // 先展开 controlConfig（可能包含额外配置）
-            ...control,       // 再展开 control，确保使用最新值（如 placeholder、label）
+            ...controlConfig,
+            ...control,
             tableName: getTableName(),
           },
-          slots: { default: controlConfig.type },
+          slots: { default: resolveSubTableColumnSlot(control) },
         }
       })
       .filter((control: any) => isShowControl(control)),
     {
       field: 'operate',
       title: '操作',
-      minWidth: 100,
+      minWidth: 300,
       align: 'center' as const,
       showOverflow: true,
       fixed: props.showType == 'add' ? ('right' as const) : undefined,
@@ -1585,31 +1709,93 @@ const addRow = () => {
     ...cloneDeep(baseData.value),
   })
 
-  // 添加行后重新应用合并单元格配置
+  refreshTableAfterRowChange()
+}
+
+/**
+ * 行数据变更后刷新表格派生状态
+ */
+const refreshTableAfterRowChange = () => {
   nextTick(() => {
     applyMergeCells(100)
-    // 更新单元格尺寸（如果在合并模式下）
     if (cellMerge.isMergeMode.value) {
       updateCellDimensions()
     }
-    // 同步固定列行高
     syncFixedRowHeight()
-    // 更新 ResizeObserver 监听新行
     initResizeObserver()
   })
 }
 
 /**
+ * 获取当前行在 tableData 中的有效索引
+ */
+const getValidRowIndex = (row: any, rowIndex?: number) => {
+  if (
+    typeof rowIndex === 'number' &&
+    rowIndex >= 0 &&
+    rowIndex < tableData.value.length
+  ) {
+    return rowIndex
+  }
+
+  return tableData.value.findIndex(
+    (item: any) => (item._id || item.id) === (row._id || row.id)
+  )
+}
+
+/**
+ * 复制行
+ */
+const handleCopyRow = (row: any, rowIndex?: number) => {
+  const currentIndex = getValidRowIndex(row, rowIndex)
+  if (currentIndex === -1) {
+    return
+  }
+
+  const copiedRow = cloneDeep(tableData.value[currentIndex])
+  delete copiedRow.id
+  delete copiedRow.rowid
+  copiedRow._id = generateRandomValue()
+  tableData.value.splice(currentIndex + 1, 0, copiedRow)
+  refreshTableAfterRowChange()
+}
+
+/**
+ * 上移/下移行
+ */
+const handleMoveRow = (rowIndex: number, direction: 'up' | 'down') => {
+  const targetIndex = direction === 'up' ? rowIndex - 1 : rowIndex + 1
+  if (
+    rowIndex < 0 ||
+    targetIndex < 0 ||
+    rowIndex >= tableData.value.length ||
+    targetIndex >= tableData.value.length
+  ) {
+    return
+  }
+
+  const newTableData = [...tableData.value]
+  const [currentRow] = newTableData.splice(rowIndex, 1)
+  newTableData.splice(targetIndex, 0, currentRow)
+  tableData.value = newTableData
+  refreshTableAfterRowChange()
+}
+
+/**
  * 删除行
  */
-const handleDelete = (row: any) => {
-  tableData.value = tableData.value.filter(
-    (item: any) => (item._id || item.id) !== (row._id || row.id)
-  )
-  // 同步固定列行高
-  nextTick(() => {
-    syncFixedRowHeight()
-  })
+const handleDelete = (row: any, rowIndex?: number) => {
+  if (tableData.value.length <= 1) {
+    return
+  }
+
+  const currentIndex = getValidRowIndex(row, rowIndex)
+  if (currentIndex === -1) {
+    return
+  }
+
+  tableData.value.splice(currentIndex, 1)
+  refreshTableAfterRowChange()
 }
 
 /**
@@ -1621,9 +1807,10 @@ const handleRowDragEnd = (event: any) => {
 
   // 从 vxe-grid 获取当前排序后的数据
   if (gridRef.value) {
-    const sortedData = gridRef.value.getTableData?.()?.fullData ||
-                       gridRef.value.getData?.() ||
-                       []
+    const sortedData =
+      gridRef.value.getTableData?.()?.fullData ||
+      gridRef.value.getData?.() ||
+      []
 
     if (sortedData && sortedData.length > 0) {
       // 更新 tableData 为排序后的顺序
@@ -2160,13 +2347,73 @@ const handleOverlayWheel = (event: WheelEvent) => {
   }
 }
 
+const normalizeOverlayIndex = (index: string | number) => Number(index)
+
+const getOverlayRowHeight = (rowIndex: string | number) => {
+  const index = normalizeOverlayIndex(rowIndex)
+  return rowHeights.value[index] ? `${rowHeights.value[index]}px` : '40px'
+}
+
+const getOverlayColumnWidth = (colIndex: string | number) => {
+  const index = normalizeOverlayIndex(colIndex)
+  return columnWidths.value[index]?.width
+    ? `${columnWidths.value[index].width}px`
+    : 'auto'
+}
+
+const isOverlayCellSelected = (
+  rowIndex: string | number,
+  colIndex: string | number
+) => cellMerge.isCellSelected(Number(rowIndex), Number(colIndex))
+
+const isOverlayCellMerged = (
+  rowIndex: string | number,
+  colIndex: string | number
+) => cellMerge.isCellMerged(Number(rowIndex), Number(colIndex))
+
+const isOverlayCellStartingPoint = (
+  rowIndex: string | number,
+  colIndex: string | number
+) => cellMerge.isCellStartingPoint(Number(rowIndex), Number(colIndex))
+
+const getOverlayCellMergeInfo = (
+  rowIndex: string | number,
+  colIndex: string | number
+) => cellMerge.getCellMergeInfo(Number(rowIndex), Number(colIndex))
+
 // ==================== 工具函数 ====================
 
 /**
- * 获取选项列表
+ * 获取选项列表（支持自定义与字典异步数据源）
  */
 const getOptions = (column: any) => {
-  return column.params?.props?.options || []
+  const params = column.params || column
+  const useDictionary = getSelectUseDictionary(params)
+  if (useDictionary) {
+    const cached = getCachedDictionaryOptions(useDictionary)
+    if (cached.length) return cached
+    loadDictionaryOptions(useDictionary)
+    return []
+  }
+  return getSelectOptions(params)
+}
+
+/**
+ * 格式化复选框显示值
+ */
+const formatCheckboxValue = (value: any, column: any) => {
+  if (!value || (Array.isArray(value) && value.length === 0)) {
+    return '-'
+  }
+
+  const values = Array.isArray(value) ? value : [value]
+  const options = getOptions(column)
+
+  return values
+    .map(
+      (val: any) => options.find((opt: any) => opt.value === val)?.label || val
+    )
+    .join(', ')
 }
 
 /**
@@ -2225,7 +2472,10 @@ const getSortedTableData = () => {
 
   // 从 vxe-grid 获取当前显示顺序的数据
   const tableInstance = gridRef.value
-  const fullData = tableInstance.getTableData?.()?.fullData || tableInstance.getData?.() || tableData.value
+  const fullData =
+    tableInstance.getTableData?.()?.fullData ||
+    tableInstance.getData?.() ||
+    tableData.value
 
   return fullData
 }
@@ -2292,6 +2542,22 @@ defineExpose({
   /* 单元格溢出处理 */
   :deep(.vxe-cell) {
     overflow: visible !important;
+  }
+
+  .sub-table-operate {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    flex-wrap: wrap;
+
+    .sub-table-move-btn:not(.is-disabled) {
+      color: var(--el-color-primary);
+
+      :deep(.el-icon) {
+        color: var(--el-color-primary);
+      }
+    }
   }
 
   /* 移动端输入框显示样式 */

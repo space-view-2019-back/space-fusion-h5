@@ -11,7 +11,9 @@
 
 <script setup lang="ts">
 import { useElementSize } from '@vueuse/core'
+
 import { onMounted, ref } from 'vue'
+
 import { useRoute } from 'vue-router'
 
 import Search from './components/Search.vue'

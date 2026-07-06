@@ -1,10 +1,23 @@
 import eventbus from '@common/utils/eventbus'
 import { cloneDeep } from 'lodash-es'
 
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 
-import dictionaryAPI from '../../../api/low-code/dictionary'
 import { useLowCode } from '../../../store/modules/lowCode'
+import {
+  buildDatePickerFieldConfig,
+  getCachedDictionaryOptions,
+  getDatePickerFormat,
+  getSelectUseDictionary,
+  isDatePickerField,
+  isSelectField,
+  loadDictionaryOptions,
+  normalizeSubTableDateControl,
+  normalizeSubTableSelectControl,
+  preloadSelectDictionaryOptions,
+  resolveCustomTableControls,
+  resolveDatePickerPropType,
+} from '../utils/formatCellValue'
 import { systemFields } from '../config'
 
 /**
@@ -40,16 +53,30 @@ export function useFormData() {
       }
 
       if (item.controlType == 'CUSTOM_TABLE') {
+        const controls = resolveCustomTableControls(item)
+
         return {
           ...item,
           ...item.controlConfig,
+          controlType: 'CUSTOM_TABLE',
+          fieldName: item.fieldName,
+          tableConfig: {
+            ...(item.controlConfig?.tableConfig ||
+              item.tableConfig ||
+              {}),
+            tableName: item.fieldName,
+            controls: controls
+              .map(normalizeSubTableDateControl)
+              .map(normalizeSubTableSelectControl),
+          },
         }
       }
 
-      if (item.controlConfig.type == 'select') {
+      if (isSelectField(item)) {
         return {
           ...item.controlConfig,
           tableName: mainTableName,
+          useDictionary: getSelectUseDictionary(item.controlConfig),
           props: {
             ...item.controlConfig.props,
             multiple: item.controlConfig.multiple,
@@ -57,15 +84,8 @@ export function useFormData() {
         }
       }
 
-      if (item.controlConfig.type == 'datePicker') {
-        return {
-          ...item.controlConfig,
-          props: {
-            ...item.controlConfig.props,
-            valueFormat: item.dateConfig?.format,
-            format: item.dateConfig?.format,
-          },
-        }
+      if (isDatePickerField(item)) {
+        return buildDatePickerFieldConfig(item, mainTableName)
       }
 
       if (item.controlType == 'DEPARTMENT') {
@@ -122,6 +142,19 @@ export function useFormData() {
         return
       }
 
+      if (isDatePickerField(item)) {
+        const propType = resolveDatePickerPropType(item)
+        const isRange =
+          propType === 'daterange' || propType === 'datetimerange'
+        if (item.controlConfig?.defaultValue) {
+          form.value[item.controlConfig.field] = item.controlConfig.defaultValue
+        } else if (isRange) {
+          form.value[item.controlConfig.field] =
+            form.value[item.controlConfig.field] || []
+        }
+        return
+      }
+
       form.value[item.controlConfig.field] = item.controlConfig.defaultValue
     })
   }
@@ -130,6 +163,10 @@ export function useFormData() {
    * 获取字段属性配置
    */
   const getProps = (row: any) => {
+    if (row.type === 'datePicker') {
+      return row.props
+    }
+
     if (row.props.type == 'datetime' || row.props.type == 'datetimerange') {
       return {
         ...row.props,
@@ -167,20 +204,14 @@ export function useFormData() {
    * 获取日期格式
    */
   const getFormat = (row: any): string => {
-    if (row.props.type == 'datetime' || row.props.type == 'datetimerange') {
-      return 'YYYY-MM-DD HH:mm:ss'
-    }
-    return 'YYYY-MM-DD'
+    return getDatePickerFormat(row.props?.type)
   }
 
   /**
    * 获取日期值格式
    */
   const getValueFormat = (row: any): string => {
-    if (row.props.type == 'datetime' || row.props.type == 'datetimerange') {
-      return 'YYYY-MM-DD HH:mm:ss'
-    }
-    return 'YYYY-MM-DD'
+    return getDatePickerFormat(row.props?.type)
   }
 
   /**
@@ -188,14 +219,19 @@ export function useFormData() {
    */
 
   const dictionaryInfoList = ref<{ [key: string]: any[] }>({})
+
+  watch(
+    () => lowCodeStore.formDetail?.formConfig?.controlConfigs,
+    (controlConfigs) => {
+      if (!controlConfigs?.length) return
+      preloadSelectDictionaryOptions(controlConfigs)
+    },
+    { immediate: true }
+  )
+
   const getDictionaryListByServicePath = async (item: any) => {
-    const res = await dictionaryAPI.getDictionaryListByServicePath(
-      item.servicePath,
-      item.value
-    )
-    if (res.status) {
-      dictionaryInfoList.value[item.value] = res.info
-    }
+    const options = await loadDictionaryOptions(item)
+    dictionaryInfoList.value[item.value] = options
   }
 
   const getOptions = (item: any) => {
@@ -204,14 +240,15 @@ export function useFormData() {
       item.type == 'radio' ||
       item.type == 'checkbox'
     ) {
-      // 优先判断但是否是字典下拉框
-      if (typeof item.useDictionary === 'object') {
-        if (Object.keys(item.useDictionary).length > 0) {
-          if (dictionaryInfoList.value[item.useDictionary.value]?.length > 0) {
-            return dictionaryInfoList.value[item.useDictionary.value] || []
-          }
-          getDictionaryListByServicePath(item.useDictionary)
+      const useDictionary = getSelectUseDictionary(item)
+      if (useDictionary) {
+        const cached =
+          dictionaryInfoList.value[useDictionary.value] ||
+          getCachedDictionaryOptions(useDictionary)
+        if (cached.length > 0) {
+          return cached
         }
+        getDictionaryListByServicePath(useDictionary)
       }
 
       if (item.props.options?.length) {
