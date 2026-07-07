@@ -6,14 +6,17 @@ import { computed, ref, watch } from 'vue'
 import { useLowCode } from '../../../store/modules/lowCode'
 import {
   buildDatePickerFieldConfig,
+  buildUserSelectSearchFieldConfig,
   getCachedDictionaryOptions,
   getDatePickerFormat,
   getSelectUseDictionary,
   isDatePickerField,
   isSelectField,
+  isUserSelectSearchField,
   loadDictionaryOptions,
   normalizeSubTableDateControl,
   normalizeSubTableSelectControl,
+  normalizeSubTableUserSelectControl,
   preloadSelectDictionaryOptions,
   resolveCustomTableControls,
   resolveDatePickerPropType,
@@ -67,7 +70,8 @@ export function useFormData() {
             tableName: item.fieldName,
             controls: controls
               .map(normalizeSubTableDateControl)
-              .map(normalizeSubTableSelectControl),
+              .map(normalizeSubTableSelectControl)
+              .map(normalizeSubTableUserSelectControl),
           },
         }
       }
@@ -88,6 +92,16 @@ export function useFormData() {
         return buildDatePickerFieldConfig(item, mainTableName)
       }
 
+      if (isUserSelectSearchField(item)) {
+        const config = buildUserSelectSearchFieldConfig(item, mainTableName)
+        if (config.multiple) {
+          form.value[config.field] = form.value[config.field] || []
+        } else {
+          form.value[config.field] = form.value[config.field] || ''
+        }
+        return config
+      }
+
       if (item.controlType == 'DEPARTMENT') {
         return {
           ...item,
@@ -98,16 +112,6 @@ export function useFormData() {
             options: lowCodeStore.departmentList,
             multiple: item.controlConfig.multiple,
           },
-        }
-      }
-
-      if (item.controlConfig.type == 'userSelectSearch') {
-        if (item.controlConfig.multiple) {
-          form.value[item.controlConfig.field] =
-            form.value[item.controlConfig.field] || []
-        } else {
-          form.value[item.controlConfig.field] =
-            form.value[item.controlConfig.field] || ''
         }
       }
 

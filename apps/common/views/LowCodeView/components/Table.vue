@@ -61,6 +61,24 @@
         </div>
       </template>
 
+      <!-- 用户选择器列 -->
+      <template #userSelectSearch="{ row, column, rowIndex }">
+        <div class="user-select-cell">
+          <span v-if="formatTableUserSelectCellValue(row, column, rowIndex)">
+            {{ formatTableUserSelectCellValue(row, column, rowIndex) }}
+          </span>
+          <span
+            v-else-if="
+              !column.params?.isCustomTable &&
+              formatUserSelectSearchValue(row[column.field])
+            "
+          >
+            {{ formatUserSelectSearchValue(row[column.field]) }}
+          </span>
+          <span v-else class="text-gray-400">-</span>
+        </div>
+      </template>
+
       <!-- 图片列自定义插槽 -->
       <template #image="{ row, column }">
         <div v-if="row[column.field]" class="image-cell">
@@ -139,6 +157,8 @@ import { useTableExport } from '../hooks/useTableExport'
 import {
   formatTableDateCellValue,
   formatTableSelectCellValue,
+  formatTableUserSelectCellValue,
+  formatUserSelectSearchValue,
   getCheckboxOptions,
   getProcessStatusTag,
   parseCheckboxValue,
@@ -301,6 +321,12 @@ defineExpose({
 }
 
 .select-cell {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.user-select-cell {
   display: flex;
   justify-content: center;
   align-items: center;

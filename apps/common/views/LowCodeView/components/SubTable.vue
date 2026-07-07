@@ -176,7 +176,7 @@
 
         <!-- 用户选择器 -->
         <template #userSelectSearch="{ row, column }">
-          <div>
+          <div class="sub-table-user-select-search">
             <UserSelectSearch
               v-model="row[column.field]"
               :options="lowCodeStore.userSelect"
@@ -187,7 +187,9 @@
               :disabled="appStore.isMobile || FormItemIsDisable(column)"
               v-if="!appStore.isMobile"
             />
-            <div v-else>{{ row[column.field] || '-' }}</div>
+            <div v-else>
+              {{ formatUserSelectSearchValue(row[column.field]) || '-' }}
+            </div>
           </div>
         </template>
 
@@ -590,12 +592,16 @@ import {
 import {
   formatDateValue,
   formatSelectValue,
+  formatUserSelectSearchValue,
   getCachedDictionaryOptions,
+  getCheckboxColumnWidth,
   getSelectOptions,
   getSelectUseDictionary,
   isDatePickerField,
+  isUserSelectSearchField,
   loadDictionaryOptions,
   parseDatePickerValue,
+  parseUserSelectSearchValue,
   resolveDatePickerPropType,
   resolveSubTableColumnSlot,
 } from '../utils/formatCellValue'
@@ -676,6 +682,11 @@ const generateBaseData = () => {
       const propType = control.controlConfig?.props?.type
       const isRange = propType === 'daterange' || propType === 'datetimerange'
       baseObj[control.fieldName] = isRange ? [] : ''
+    } else if (controlType === 'userSelectSearch') {
+      const isMultiple =
+        control.controlConfig?.multiple ||
+        control.controlConfig?.props?.multiple
+      baseObj[control.fieldName] = isMultiple ? [] : ''
     } else {
       // 安全检查：确保 controlConfig 存在且有 multiple 属性
       const isMultiple = control.controlConfig?.multiple
@@ -940,13 +951,21 @@ const normalizeTableRowDates = (row: any) => {
 
   const nextRow = { ...row }
   props.config.tableConfig.controls.forEach((control: any) => {
-    if (!isDatePickerField(control)) return
+    if (isDatePickerField(control)) {
+      const fieldName = control.fieldName
+      if (!fieldName) return
 
-    const fieldName = control.fieldName
-    if (!fieldName) return
+      const propType = resolveDatePickerPropType(control)
+      nextRow[fieldName] = parseDatePickerValue(nextRow[fieldName], propType)
+      return
+    }
 
-    const propType = resolveDatePickerPropType(control)
-    nextRow[fieldName] = parseDatePickerValue(nextRow[fieldName], propType)
+    if (isUserSelectSearchField(control)) {
+      const fieldName = control.fieldName
+      if (!fieldName) return
+
+      nextRow[fieldName] = parseUserSelectSearchValue(nextRow[fieldName])
+    }
   })
 
   return nextRow
@@ -1217,7 +1236,7 @@ const getMinWidth = (control: any) => {
     input: controlConfig.props?.type === 'textarea' ? 300 : 220,
     uploadImage: 280,
     uploadFile: 300,
-    checkbox: 200,
+    checkbox: getCheckboxColumnWidth(control),
     select: 220,
   }
 
@@ -1241,17 +1260,19 @@ const tableColumns = computed(() => {
     ...props.config.tableConfig.controls
       .filter((control: any) => {
         const printable =
-          control.print ??
-          control.visible ??
-          control.controlConfig?.print
+          control.print ?? control.visible ?? control.controlConfig?.print
         return printable !== false
       })
       .map((control: any) => {
         const controlConfig = control.controlConfig || control
+        const slotType = resolveSubTableColumnSlot(control)
+        const columnWidth = getMinWidth(control)
         return {
           field: control.fieldName,
           title: control.label,
-          minWidth: getMinWidth(control),
+          ...(slotType === 'checkbox'
+            ? { width: columnWidth, minWidth: columnWidth }
+            : { minWidth: columnWidth }),
           align: controlConfig.type === 'input' ? 'left' : ('center' as const),
           showOverflow: true,
           params: {
@@ -2711,9 +2732,25 @@ defineExpose({
     }
   }
 
+  /* 复选框样式 */
+  .sub-table-checkbox {
+    flex-shrink: 0;
+    margin: 0 auto;
+
+    :deep(.checkbox-container) {
+      flex-wrap: nowrap;
+    }
+  }
+
   /* 下拉选择框样式 */
   .sub-table-select {
     width: 100%;
+    padding-top: 12px;
+  }
+
+  .sub-table-user-select-search {
+    width: 100%;
+    padding-top: 12px;
   }
 
   /* 紧凑型上传组件样式 */

@@ -126,9 +126,137 @@ export const resolveSubTableColumnSlot = (control: any): string => {
     CHECKBOX: 'checkbox',
     RADIO: 'radio',
     DEPARTMENT: 'select',
+    CONTACT_PERSON: 'userSelectSearch',
+    CONTACT_PERSON_MULTI: 'userSelectSearch',
+    RESPONSIBLE_PERSON: 'userSelectSearch',
   }
 
   return backendMap[control.controlType] || controlConfig.type || ''
+}
+
+/**
+ * 判断是否为用户选择器控件（兼容前端 type 与后端 controlType）
+ */
+export const isUserSelectSearchField = (item: any): boolean => {
+  return (
+    item?.controlConfig?.type === 'userSelectSearch' ||
+    item?.type === 'userSelectSearch' ||
+    item?.controlType === 'CONTACT_PERSON' ||
+    item?.controlType === 'CONTACT_PERSON_MULTI' ||
+    item?.controlType === 'RESPONSIBLE_PERSON'
+  )
+}
+
+/**
+ * 解析用户选择器存储值
+ */
+export const parseUserSelectSearchValue = (value: any): any => {
+  if (value === null || value === undefined || value === '') {
+    return value
+  }
+
+  if (Array.isArray(value)) {
+    return value
+  }
+
+  if (typeof value === 'string') {
+    const trimmed = value.trim()
+    if (!trimmed) return value
+
+    if (trimmed.startsWith('[')) {
+      try {
+        const parsed = JSON.parse(trimmed)
+        return Array.isArray(parsed) ? parsed : value
+      } catch {
+        return value
+      }
+    }
+
+    if (trimmed.includes(',')) {
+      return trimmed
+        .split(',')
+        .map((item) => item.trim())
+        .filter(Boolean)
+    }
+  }
+
+  return value
+}
+
+/**
+ * 格式化用户选择器展示值
+ */
+export const formatUserSelectSearchValue = (value: any): string => {
+  const lowCode = useLowCode()
+  const parsed = parseUserSelectSearchValue(value)
+
+  if (parsed === null || parsed === undefined || parsed === '') {
+    return ''
+  }
+
+  if (Array.isArray(parsed)) {
+    return parsed
+      .map((item: any) => lowCode.userNicknameMap[item] || item)
+      .join(', ')
+  }
+
+  return lowCode.userNicknameMap[parsed] || String(parsed)
+}
+
+/**
+ * 构建运行时用户选择器字段配置
+ */
+export const buildUserSelectSearchFieldConfig = (
+  item: any,
+  mainTableName?: string
+) => {
+  const controlConfig = item.controlConfig || item
+  const isMultiple =
+    item.controlType === 'CONTACT_PERSON_MULTI' ||
+    controlConfig.multiple ||
+    controlConfig.props?.multiple
+
+  return {
+    ...controlConfig,
+    type: 'userSelectSearch',
+    multiple: isMultiple,
+    tableName: mainTableName,
+    fieldName:
+      controlConfig.fieldName || controlConfig.field || item.fieldName,
+    field: controlConfig.field || controlConfig.fieldName || item.fieldName,
+    props: {
+      ...controlConfig.props,
+      multiple: isMultiple,
+      isMultiple,
+    },
+  }
+}
+
+/**
+ * 规范化子表/模板表列配置中的用户选择器控件
+ */
+export const normalizeSubTableUserSelectControl = (control: any) => {
+  if (!isUserSelectSearchField(control)) return control
+
+  const base = control.controlConfig || control
+  const isMultiple =
+    control.controlType === 'CONTACT_PERSON_MULTI' ||
+    base.multiple ||
+    base.props?.multiple
+
+  return {
+    ...control,
+    controlConfig: {
+      ...base,
+      type: 'userSelectSearch',
+      multiple: isMultiple,
+      props: {
+        ...base.props,
+        multiple: isMultiple,
+        isMultiple,
+      },
+    },
+  }
 }
 
 const dictionaryOptionsCache = ref<Record<string, any[]>>({})
@@ -483,6 +611,18 @@ export const getCustomTableCellValue = (
 }
 
 /**
+ * 格式化列表中的用户选择器单元格展示
+ */
+export const formatTableUserSelectCellValue = (
+  row: any,
+  column: any,
+  rowIndex: number
+) => {
+  const rawValue = getCustomTableCellValue(row, column, rowIndex)
+  return formatUserSelectSearchValue(rawValue)
+}
+
+/**
  * 格式化列表中的日期单元格展示
  */
 export const formatTableDateCellValue = (
@@ -593,6 +733,34 @@ export const getCheckboxOptions = (controlConfig: any) => {
   return controlConfig?.options || controlConfig?.props?.options || []
 }
 
+const CHECKBOX_CHAR_WIDTH = 22
+const CHECKBOX_OPTION_PADDING = 50
+const CHECKBOX_DEFAULT_COLUMN_WIDTH = 200
+
+/**
+ * 获取复选框所有选项的展示标签
+ */
+export const getCheckboxOptionLabels = (controlConfig: any): string[] => {
+  const selectOptions = getSelectOptions(controlConfig)
+  const options =
+    selectOptions.length > 0 ? selectOptions : getCheckboxOptions(controlConfig)
+
+  return options.map((opt: any) => String(opt?.label ?? ''))
+}
+
+/**
+ * 根据复选框所有选项计算列宽：每字 22px + 每选项 50px 内外边距
+ */
+export const getCheckboxColumnWidth = (controlConfig: any): number => {
+  const labels = getCheckboxOptionLabels(controlConfig)
+  if (!labels.length) return CHECKBOX_DEFAULT_COLUMN_WIDTH
+
+  return labels.reduce(
+    (total, label) => total + label.length * CHECKBOX_CHAR_WIDTH + CHECKBOX_OPTION_PADDING,
+    0
+  )
+}
+
 /**
  * 将复选框值格式化为标签文本
  */
@@ -673,14 +841,10 @@ export const formatCellValue = (
       )
 
     case 'CONTACT_PERSON':
+    case 'CONTACT_PERSON_MULTI':
     case 'RESPONSIBLE_PERSON':
     case 'userSelectSearch':
-      if (Array.isArray(value)) {
-        return value
-          .map((item: any) => lowCode.userNicknameMap[item] || item)
-          .join(', ')
-      }
-      return lowCode.userNicknameMap[value] || value
+      return formatUserSelectSearchValue(value)
 
     case 'DEPARTMENT':
       if (Array.isArray(value)) {

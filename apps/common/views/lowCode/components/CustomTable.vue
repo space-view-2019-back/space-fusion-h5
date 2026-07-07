@@ -379,11 +379,18 @@ const dragState = reactive({
 })
 
 const subDataList = computed(() => {
-  return props.config.props?.defaultTableData
-    ? {
-        [props.config.tableConfig.tableName]:
-          props.config.props?.defaultTableData,
-      }
+  if (!props.config.props?.defaultTableData) {
+    return {}
+  }
+
+  // key 必须与 SubTable 中 getTableName() 的逻辑一致
+  const tableName =
+    props.config.controlType === 'CUSTOM_TABLE'
+      ? props.config.fieldName
+      : props.config.tableConfig?.tableName
+
+  return tableName
+    ? { [tableName]: props.config.props.defaultTableData }
     : {}
 })
 
@@ -431,7 +438,7 @@ const showSubTableDialog = () => {
     controls: props.config.subTableComponents,
   }
 
-  console.log(props.config, 'props.config')
+  console.log(props.config, 'props.config ----------')
 
   dialogVisible.value = true
 }
@@ -552,13 +559,13 @@ const validateTemplateComponentForTable = (component: any): boolean => {
     return true
   }
 
-  // 模板表格支持的控件类型：文本域、文件上传、复选框、日期选择、下拉选择
+  // 模板表格支持的控件类型：文本域、文件上传、复选框、日期选择、下拉选择、用户选择器
   const supportedInputTypes = ['textarea']
 
   if (component.type === 'input') {
     if (!supportedInputTypes.includes(component.defaultProps.type)) {
       ElMessage.warning(
-        '模板表格中只支持文本域、文件上传、复选框、日期选择和下拉选择控件'
+        '模板表格中只支持文本域、文件上传、复选框、日期选择、下拉选择和用户选择器控件'
       )
       return false
     }
@@ -566,13 +573,14 @@ const validateTemplateComponentForTable = (component: any): boolean => {
     component.type === 'uploadFile' ||
     component.type === 'checkbox' ||
     component.type === 'datePicker' ||
+    component.type === 'userSelectSearch' ||
     (component.type === 'select' &&
       component.defaultProps?.type !== 'departmentSelect')
   ) {
     return true
   } else {
     ElMessage.warning(
-      '模板表格中只支持文本域、文件上传、复选框、日期选择和下拉选择控件'
+      '模板表格中只支持文本域、文件上传、复选框、日期选择、下拉选择和用户选择器控件'
     )
     return false
   }

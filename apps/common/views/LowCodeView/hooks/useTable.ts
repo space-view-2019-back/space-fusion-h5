@@ -12,6 +12,8 @@ import {
   formatDateValue,
   formatSelectLabels,
   formatTableSelectCellValue,
+  formatTableUserSelectCellValue,
+  formatUserSelectSearchValue,
   getCheckboxOptions,
   getSelectOptions,
   getSelectUseDictionary,
@@ -31,6 +33,9 @@ const resolveControlType = (item: any, controlConfig: any) => {
     DATE: 'datePicker',
     DATE_RANGE: 'daterange',
     DEPARTMENT: 'select',
+    CONTACT_PERSON: 'userSelectSearch',
+    CONTACT_PERSON_MULTI: 'userSelectSearch',
+    RESPONSIBLE_PERSON: 'userSelectSearch',
   }
 
   return backendTypeMap[item?.controlType] || item?.controlType
@@ -239,20 +244,17 @@ export const useTable = () => {
         }
         break
       case 'CONTACT_PERSON':
+      case 'CONTACT_PERSON_MULTI':
       case 'RESPONSIBLE_PERSON':
       case 'userSelectSearch':
         columnConfig.minWidth = 120
-        // 使用用户昵称映射显示
-        columnConfig.formatter = ({ cellValue }: any) => {
-          if (!cellValue) return ''
-
-          if (Array.isArray(cellValue)) {
-            return cellValue
-              .map((item: any) => lowCode.userNicknameMap[item] || item)
-              .join(', ')
+        columnConfig.slots = { default: 'userSelectSearch' }
+        columnConfig.formatter = ({ row, column, cellValue, rowIndex }: any) => {
+          if (column?.params?.isCustomTable) {
+            return formatTableUserSelectCellValue(row, column, rowIndex) || '-'
           }
-
-          return lowCode.userNicknameMap[cellValue] || cellValue
+          if (!cellValue && cellValue !== 0) return '-'
+          return formatUserSelectSearchValue(cellValue) || '-'
         }
         break
       case 'DEPARTMENT':

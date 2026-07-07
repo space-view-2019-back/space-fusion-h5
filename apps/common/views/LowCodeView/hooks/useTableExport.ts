@@ -49,6 +49,9 @@ export const useTableExport = () => {
       DATE: 'datePicker',
       DATE_RANGE: 'daterange',
       DEPARTMENT: 'select',
+      CONTACT_PERSON: 'userSelectSearch',
+      CONTACT_PERSON_MULTI: 'userSelectSearch',
+      RESPONSIBLE_PERSON: 'userSelectSearch',
     }
 
     const addFieldConfig = (
