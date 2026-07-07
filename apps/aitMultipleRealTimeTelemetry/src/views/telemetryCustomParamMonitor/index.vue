@@ -19,6 +19,7 @@
     <ParamSelectDialog v-model="configDialogVisible" @apply="handleApply" />
 
     <WebSocket
+      v-if="isPageActive"
       ref="webSocket"
       pageName="自定义参数监视"
       :url="`${websocketUrl}/socket/ait-info`"
@@ -43,6 +44,8 @@ import { isIPAddress } from '@monorepo/utils'
 import { aitMultipleRealTimeTelemetryStore } from '@/store/modules/aitMultipleRealTimeTelemetry'
 import { telemetryCustomParamMonitorStore } from '@/store/modules/telemetryCustomParamMonitor'
 
+import { usePaneActive } from '@/hooks/usePageActive'
+
 import ConfigToolbarPanel from './components/ConfigToolbarPanel.vue'
 import CustomParamDisplayTable from './components/CustomParamDisplayTable.vue'
 import ParamSelectDialog from './components/ParamSelectDialog.vue'
@@ -60,9 +63,10 @@ const { savedGroup } = storeToRefs(customStore)
 
 const { onWSMessage, reconnectSocket, webSocket } =
   useTelemetryCustomParamWebSocket()
+const { isPageActive } = usePaneActive()
 
 defineOptions({
-  name: 'TelemetryCustomParamMonitor',
+  name: '自定义参数监视',
 })
 
 const displayRows = ref<DisplayRow[]>([])

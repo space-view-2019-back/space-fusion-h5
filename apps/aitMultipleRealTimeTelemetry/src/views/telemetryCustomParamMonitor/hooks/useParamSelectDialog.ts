@@ -148,6 +148,7 @@ export function useParamSelectDialog({
 
   const satelliteSearchText = ref('')
   const paramSearchText = ref('')
+  const quickParamSearchText = ref('')
   const groupSearchText = ref('')
   const groupName = ref('')
   const activeGroupId = computed({
@@ -284,6 +285,23 @@ export function useParamSelectDialog({
     )
   })
 
+  const quickParamResultLimit = 80
+  const quickMatchedParamRows = computed<ParamTableRow[]>(() => {
+    const keyword = quickParamSearchText.value.trim()
+    if (!keyword) return []
+    return selectedParamCatalogRows.value.filter(
+      (item) =>
+        matchKeywordIgnoreCase(item.pn, keyword) ||
+        matchKeywordIgnoreCase(item.pc, keyword) ||
+        matchKeywordIgnoreCase(item.packageLabel || '', keyword)
+    )
+  })
+  const quickFilteredParamRows = computed<ParamTableRow[]>(() =>
+    quickMatchedParamRows.value.slice(0, quickParamResultLimit)
+  )
+  const quickParamTotal = computed(() => quickMatchedParamRows.value.length)
+  const paramCatalogCount = computed(() => selectedParamCatalogRows.value.length)
+
   const selectedSatelliteLeafIds = computed(() => {
     // 注意：卫星筛选只影响左侧树的展示，不影响“已选卫星/已选参数”的计算
     const rowMap = new Map(
@@ -351,15 +369,6 @@ export function useParamSelectDialog({
     return rows
   })
 
-  const syncSatelliteSelectionToTable = async () => {
-    await nextTick()
-    const table = satelliteTreeTableRef.value
-    if (!table) return
-    satelliteTreeRows.value.forEach((row) => {
-      table.setCheckboxRow(row, selectedSatelliteIds.value.includes(row.id))
-    })
-  }
-
   const syncParamSelectionToTable = async () => {
     await nextTick()
     const table = paramTableRef.value
@@ -386,15 +395,6 @@ export function useParamSelectDialog({
       savedGroups.value = []
     }
   }
-
-  watch(
-    [satelliteTreeRows, satelliteSearchText],
-    async () => {
-      await nextTick()
-      satelliteTreeTableRef.value?.setAllTreeExpand?.(true)
-    },
-    { immediate: true }
-  )
 
   watch(
     [filteredSavedGroups, selectedGroupIds],
@@ -426,14 +426,6 @@ export function useParamSelectDialog({
       table.clearCurrentRow?.()
     },
     { immediate: true }
-  )
-
-  watch(
-    [satelliteTreeRows, selectedSatelliteIds],
-    () => {
-      syncSatelliteSelectionToTable()
-    },
-    { deep: true }
   )
 
   // 参数搜索/过滤后，需要把已选择的参数勾选回显
@@ -526,6 +518,10 @@ export function useParamSelectDialog({
     selectedSatelliteIds.value = latestCheckedRows.map(
       (item: SatelliteTreeRow) => item.id
     )
+  }
+
+  const handleSatelliteSelectionUpdate = (ids: string[]) => {
+    selectedSatelliteIds.value = ids
   }
 
   const resolvedSaveGroupName = computed(() => groupName.value.trim())
@@ -790,6 +786,19 @@ export function useParamSelectDialog({
     selectedParamCatalogRows.value = Array.from(rowMap.values())
   }
 
+  function handlePackagesLoaded(items: PanelPackageItem[]) {
+    if (!items.length) return
+    selectedParamCatalogRows.value = []
+    mergeCatalogPayloads(items.map(itemToPayload))
+    const validKeys = new Set(
+      selectedParamCatalogRows.value.map((row) => String(row.paramKey))
+    )
+    selectedParamKeys.value = selectedParamKeys.value.filter((key) =>
+      validKeys.has(String(key))
+    )
+    runPendingRestoreFromCatalog()
+  }
+
   function setViewPayload(payload: SelectedPackagePayload) {
     selectedParamRows.value = payload.paramList.map((item) => ({
       pc: item.pc,
@@ -936,6 +945,45 @@ export function useParamSelectDialog({
     selectedParamKeys.value = [...retained, ...Array.from(latestCheckedKeySet)]
   }
 
+  const toggleQuickParam = async (row: ParamTableRow) => {
+    const key = String(row.paramKey)
+    if (selectedParamKeys.value.includes(key)) {
+      selectedParamKeys.value = selectedParamKeys.value.filter(
+        (item) => String(item) !== key
+      )
+    } else {
+      selectedParamKeys.value = [...selectedParamKeys.value, key]
+    }
+    await nextTick()
+    await syncParamSelectionToTable()
+  }
+
+  const selectFirstQuickParam = async () => {
+    const first = quickFilteredParamRows.value[0]
+    if (!first) return
+    if (!selectedParamKeys.value.includes(first.paramKey)) {
+      selectedParamKeys.value = [...selectedParamKeys.value, first.paramKey]
+    }
+    await nextTick()
+    await syncParamSelectionToTable()
+  }
+
+  const selectQuickParamRows = async () => {
+    if (!quickFilteredParamRows.value.length) return
+    selectedParamKeys.value = Array.from(
+      new Set([
+        ...selectedParamKeys.value,
+        ...quickFilteredParamRows.value.map((row) => row.paramKey),
+      ])
+    )
+    await nextTick()
+    await syncParamSelectionToTable()
+  }
+
+  const clearQuickParamSearch = () => {
+    quickParamSearchText.value = ''
+  }
+
   const handleSelectedTreeCheckboxChange = ({ checked, row }: any) => {
     if (checked) {
       if (!selectedTreeIds.value.includes(row.id)) {
@@ -1017,6 +1065,27 @@ export function useParamSelectDialog({
     await syncParamSelectionToTable()
   }
 
+  const removeParamKeys = async (paramKeys: string[]) => {
+    const removeSet = new Set(paramKeys.map((key) => String(key)))
+    if (!removeSet.size) return
+    selectedParamKeys.value = selectedParamKeys.value.filter(
+      (key) => !removeSet.has(String(key))
+    )
+    selectedTreeIds.value = selectedTreeIds.value.filter(
+      (id) =>
+        ![...removeSet].some((key) => id.endsWith(`-param-${String(key)}`))
+    )
+    await nextTick()
+    await syncParamSelectionToTable()
+  }
+
+  const clearSelectedParams = async () => {
+    selectedParamKeys.value = []
+    selectedTreeIds.value = []
+    await nextTick()
+    await syncParamSelectionToTable()
+  }
+
   /**
    * 重置：清空所有勾选数据（卫星/参数/右侧已选树/回显的分包状态）
    * 注意：不影响左侧保存分组列表与当前 groupName（只是清当前筛选状态）
@@ -1025,6 +1094,7 @@ export function useParamSelectDialog({
     // 输入框重置（搜索/名称）
     satelliteSearchText.value = ''
     paramSearchText.value = ''
+    quickParamSearchText.value = ''
     groupSearchText.value = ''
     groupName.value = ''
 
@@ -1161,8 +1231,10 @@ export function useParamSelectDialog({
     satelliteTreeHeight,
     satelliteSearchText,
     paramSearchText,
+    quickParamSearchText,
     groupSearchText,
     groupName,
+    activeGroupId,
     canSaveGroup,
     saveGroupButtonLabel,
     restorePackageValues,
@@ -1180,11 +1252,15 @@ export function useParamSelectDialog({
     savedGroups,
     filteredSavedGroups,
     filteredParamRows,
+    quickFilteredParamRows,
+    quickParamTotal,
+    paramCatalogCount,
     selectedSatelliteLeafIds,
     selectedTreeRows,
     handleSatelliteCheckboxChange,
     handleSatelliteCheckboxAll,
     handleSatelliteRowClick,
+    handleSatelliteSelectionUpdate,
     saveGroup,
     removeSavedGroup,
     exportSavedGroup,
@@ -1196,16 +1272,23 @@ export function useParamSelectDialog({
     handleImportGroup,
     handleViewPackage,
     handleTogglePackageParams,
+    handlePackagesLoaded,
     handlePackagesRestored,
     handlePackageRestoreMiss,
     handlePackagesCleared,
     handleParamCheckboxChange,
     handleParamCheckboxAll,
     handleParamRowClick,
+    toggleQuickParam,
+    selectFirstQuickParam,
+    selectQuickParamRows,
+    clearQuickParamSearch,
     handleSelectedTreeCheckboxChange,
     handleSelectedTreeCheckboxAll,
     handleSelectedTreeRowClick,
     removeSelectedParams,
+    removeParamKeys,
+    clearSelectedParams,
     resetAllSelections,
     getConfirmApplyPayload,
     getConfirmedSavedGroup,

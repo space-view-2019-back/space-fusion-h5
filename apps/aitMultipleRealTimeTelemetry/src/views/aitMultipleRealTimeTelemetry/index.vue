@@ -1,19 +1,33 @@
 <template>
-  <div class="flex h-full w-full gap-[8px] bg-(--bg-page)">
-    <PackageList @change="handlePackageListChange" />
-    <DragSplit :selectedParams="selectedParams" />
+  <div class="ait-multiple-monitor">
+    <el-splitter>
+      <el-splitter-panel :min="0" size="280px" collapsible :resizable="false">
+        <div class="left-panel">
+          <PackageList @change="handlePackageListChange" />
+        </div>
+      </el-splitter-panel>
+      <el-splitter-panel :resizable="false">
+        <div class="right-panel">
+          <DragSplit :selectedParams="selectedParams" />
+        </div>
+      </el-splitter-panel>
+    </el-splitter>
   </div>
   <!-- <Test /> -->
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { onBeforeUnmount, ref } from 'vue'
 
 import { useAppStore } from '@/store'
 import { aitMultipleRealTimeTelemetryStore } from '@/store/modules/aitMultipleRealTimeTelemetry'
 
 import DragSplit from './components/DragSplit.vue'
 import PackageList from './components/PackageList.vue'
+
+defineOptions({
+  name: 'AIT多星遥测',
+})
 
 const app = useAppStore()
 const AITStore = aitMultipleRealTimeTelemetryStore()
@@ -37,6 +51,38 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped lang="scss">
+:deep(.el-splitter-bar__dragger) {
+  width: 8px !important;
+  &::before {
+    background-color: transparent !important;
+  }
+}
+
+.ait-multiple-monitor {
+  height: 100%;
+  width: 100%;
+  min-height: 0;
+  min-width: 0;
+  background: var(--bg-page);
+}
+
+:deep(.left-panel) {
+  height: 100%;
+  padding-right: 8px;
+  box-sizing: border-box;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+:deep(.right-panel) {
+  height: 100%;
+  box-sizing: border-box;
+}
+
+:deep(.el-splitter-panel) {
+  overflow: hidden;
+}
+
 :deep(.el-tabs__nav-wrap::after) {
   background-color: transparent !important;
 }

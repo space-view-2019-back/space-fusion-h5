@@ -13,16 +13,6 @@
         </Button>
       </Tooltip>
 
-      <!-- 面包屑 -->
-      <div class="breadcrumb-container">
-        <Breadcrumb>
-          <el-breadcrumb-item v-for="item in breadcrumb" :key="item.label">
-            {{ item.label }}
-          </el-breadcrumb-item>
-          <template #separator>/</template>
-        </Breadcrumb>
-      </div>
-
       <NavBarRight />
     </div>
   </div>
@@ -31,38 +21,16 @@
 <script lang="ts" setup>
 import { useAppStore } from '@common/store'
 
-import { computed, ref, watch } from 'vue'
-
-import { useRoute } from 'vue-router'
-
 import { SvgIcon } from '@monorepo/svgIcon'
-import { Breadcrumb, Button, Tooltip } from '@monorepo/ui'
+import { Button, Tooltip } from '@monorepo/ui'
 
 import NavBarRight from './NavBarRight.vue'
 
 const app = useAppStore()
-const route = useRoute()
 
 const setSideBarVisible = () => {
   app.toggleSideBarVisible()
 }
-
-const breadcrumb = ref<{ label: string }[]>([])
-
-// 根据当前路由生成面包屑
-const updateBreadcrumb = () => {
-  if (route) {
-    breadcrumb.value = [{ label: route.meta?.title || 'AIT多星实时遥测' }]
-  }
-}
-
-watch(
-  () => route,
-  () => {
-    updateBreadcrumb()
-  },
-  { immediate: true, deep: true }
-)
 </script>
 
 <style scoped lang="scss">
@@ -76,18 +44,13 @@ watch(
   display: flex;
   height: 52px;
   align-items: center;
+  justify-content: flex-end;
   padding: 0 20px;
 }
 
-.breadcrumb-container {
-  display: flex;
-  height: 100%;
-  flex: 1;
-  align-items: center;
-  user-select: none;
-}
-
 .menu-button {
+  position: absolute;
+  left: 20px;
   width: 32px;
   height: 32px;
   padding: 0 !important;

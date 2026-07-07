@@ -27,6 +27,7 @@
       </el-splitter-panel>
     </el-splitter>
     <WebSocket
+      v-if="isPageActive"
       ref="webSocket"
       pageName="遥测帧监视"
       :url="`${websocketUrl}/socket/ait-info`"
@@ -39,7 +40,10 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted } from 'vue'
+import { onMounted, onUnmounted, watch } from 'vue'
+
+import { usePaneActive } from '@/hooks/usePageActive'
+import { usePaneContainerSize } from '@/hooks/usePaneContainerSize'
 
 import FrameChart from './components/FrameChart.vue'
 import FrameTable from './components/FrameTable.vue'
@@ -51,8 +55,11 @@ import { WebSocket } from '@monorepo/ui'
 import { isIPAddress } from '@monorepo/utils'
 
 defineOptions({
-  name: 'TelemetryFrameMonitor',
+  name: '遥测帧监视',
 })
+
+const { isPageActive } = usePaneActive()
+const { containerSize } = usePaneContainerSize()
 
 // 商密网环境使用VITE_APP_WEBSOCKET_SM_URL
 const websocketUrl =
@@ -64,17 +71,33 @@ const { initTable, recalculateTable } = provideFrameTable()
 const { resizeChart } = provideFrameChart()
 const { onWSMessage, reconnectSocket, webSocket } = useFrameMonitorWebSocket()
 
-onMounted(() => {
-  initTable()
-  // 初始化完成后延迟 resize 图表确保填充满容器
-  setTimeout(() => resizeChart(), 300)
-})
-
 // splitter 拖动结束时更新表格和图表
 const handleSplitterResizeEnd = () => {
   recalculateTable()
   resizeChart()
 }
+
+const handleLayoutPaneResize = () => {
+  recalculateTable()
+  resizeChart()
+}
+
+watch(
+  () => [containerSize.value.width, containerSize.value.height],
+  () => {
+    handleSplitterResizeEnd()
+  }
+)
+
+onMounted(() => {
+  initTable()
+  setTimeout(() => resizeChart(), 300)
+  window.addEventListener('layout-pane-resize', handleLayoutPaneResize)
+})
+
+onUnmounted(() => {
+  window.removeEventListener('layout-pane-resize', handleLayoutPaneResize)
+})
 
 </script>
 <style scoped lang="scss">

@@ -12,4 +12,5 @@ export function setupStore(app: App<Element>) {
 export * from '@common/store'
 
 export * from './modules/permission'
+export * from './modules/tabs'
 export { store }

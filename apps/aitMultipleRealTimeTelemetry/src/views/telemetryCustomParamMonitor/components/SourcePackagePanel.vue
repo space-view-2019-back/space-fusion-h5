@@ -92,6 +92,8 @@ const emit = defineEmits<{
   (e: 'restore-packages', items: PackageItem[]): void
   /** 保存的 packageValues 在当前接口结果中匹配不到分包时（如 value 变更） */
   (e: 'restore-miss'): void
+  /** 卫星切换后，向父级同步全部可选包，供参数直搜使用 */
+  (e: 'packages-loaded', items: PackageItem[]): void
   (e: 'packages-cleared'): void
 }>()
 
@@ -158,6 +160,9 @@ function checkboxMeta(item: PackageItem) {
 function onCheckboxTap(item: PackageItem) {
   const { checked } = checkboxMeta(item)
   emit('toggle-params', item, !checked)
+  setTimeout(() => {
+    onPackageLabelClick(item)
+  }, 100)
 }
 
 function onPackageLabelClick(item: PackageItem) {
@@ -184,31 +189,38 @@ const getParamGroup = async () => {
   if (!props.satelliteIds?.length) {
     groupList.value = []
     focusedPackageValue.value = ''
+    emit('packages-loaded', [])
     emit('packages-cleared')
     return
   }
   const res = await ParamAPI.getAitParamGroup(props.satelliteIds)
   if (res.status) {
     groupList.value = (res.info || []) as unknown as GroupDataItem[]
-    const validValues = new Set(
-      buildTabsFromGroupedData(groupList.value)
-        .flatMap((tab) => tab.packages)
-        .map((pkg) => pkg.value)
+    const allPackages = buildTabsFromGroupedData(groupList.value).flatMap(
+      (tab) => tab.packages
     )
-    if (focusedPackageValue.value && !validValues.has(focusedPackageValue.value)) {
+    emit('packages-loaded', allPackages)
+    if (!allPackages.length) {
+      focusedPackageValue.value = ''
+      emit('packages-cleared')
+      return
+    }
+    const validValues = new Set(allPackages.map((pkg) => pkg.value))
+    if (
+      focusedPackageValue.value &&
+      !validValues.has(focusedPackageValue.value)
+    ) {
       focusedPackageValue.value = ''
     }
     /** 已从分组回显设过焦点时不再自动切首包，避免与 restore → handleViewPackage 竞态造成「勾选又取消」 */
-    if (
-      !props.activePackageValues?.length &&
-      !focusedPackageValue.value
-    ) {
+    if (!props.activePackageValues?.length && !focusedPackageValue.value) {
       await tryEmitFirstPackageView()
     }
     return
   }
   groupList.value = []
   focusedPackageValue.value = ''
+  emit('packages-loaded', [])
   emit('packages-cleared')
 }
 

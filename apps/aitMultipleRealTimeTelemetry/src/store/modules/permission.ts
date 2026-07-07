@@ -15,7 +15,7 @@ import router, { constantRoutes } from '@/router'
 import { store, useAppStore } from '@/store'
 
 const modules = import.meta.glob('../../views/**/**.vue')
-const Layout = () => import('@common/layout/index.vue')
+const Layout = () => import('@/layout/index.vue')
 
 export const usePermissionStore = defineStore('permission', () => {
   /**

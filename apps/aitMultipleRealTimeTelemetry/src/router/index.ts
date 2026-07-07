@@ -27,6 +27,8 @@ export const constantRoutes: RouteRecordRaw[] = [
         meta: {
           title: 'AIT多星遥测',
           systemType: SystemTypeEnum.SAT_MANGER,
+          affix: true,
+          keepAlive: true,
         },
       },
       // 遥测帧监视
@@ -37,6 +39,7 @@ export const constantRoutes: RouteRecordRaw[] = [
         meta: {
           title: '遥测帧监视',
           systemType: SystemTypeEnum.SAT_MANGER,
+          keepAlive: true,
         },
       },
       // 遥测分包监视
@@ -47,6 +50,7 @@ export const constantRoutes: RouteRecordRaw[] = [
         meta: {
           title: '遥测包监视',
           systemType: SystemTypeEnum.SAT_MANGER,
+          keepAlive: true,
         },
       },
       // 自定义参数监视
@@ -58,6 +62,7 @@ export const constantRoutes: RouteRecordRaw[] = [
         meta: {
           title: '自定义参数监视',
           systemType: SystemTypeEnum.SAT_MANGER,
+          keepAlive: true,
         },
       },
       // 实时/历史曲线

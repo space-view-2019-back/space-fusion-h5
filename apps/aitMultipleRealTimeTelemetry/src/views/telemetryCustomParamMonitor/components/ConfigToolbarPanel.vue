@@ -16,7 +16,7 @@
     <div class="group-panel">
       <div class="column-title">
         <div>
-          <span>已有分组</span>
+          <span>已有参数配置</span>
           <span class="count-text">{{ savedGroups.length }}</span>
         </div>
       </div>

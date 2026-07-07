@@ -91,6 +91,7 @@
 
     <!-- 监视信息：单独连接，仅订阅 type=1 -->
     <WebSocket
+      v-if="isPageActive"
       ref="webSocket"
       pageName="AIT多星监视信息"
       :sleep="10000"
@@ -101,6 +102,7 @@
     />
     <!-- 帧中断预警：单独连接，仅订阅 type=6（同一链路不能并存两种订阅） -->
     <WebSocket
+      v-if="isPageActive"
       ref="frameInterruptWebSocket"
       pageName="AIT多星帧中断预警"
       :sleep="10000"
@@ -128,8 +130,10 @@ import {
 } from '@monorepo/ui'
 import { isIPAddress } from '@monorepo/utils'
 
-import { useAppStore } from '@/store'
 import { aitMultipleRealTimeTelemetryStore } from '@/store/modules/aitMultipleRealTimeTelemetry'
+
+import { usePaneActive } from '@/hooks/usePageActive'
+import { usePaneContainerSize } from '@/hooks/usePaneContainerSize'
 
 import { useFrameInterruptAlarmWebSocket } from '../hooks/useFrameInterruptAlarmWebSocket'
 import { useSurveillanceWebSocket } from '../hooks/useSurveillance'
@@ -149,7 +153,8 @@ defineProps<{
   win?: any
 }>()
 
-const app = useAppStore()
+const { containerSize } = usePaneContainerSize()
+const { isPageActive } = usePaneActive()
 const surveillancePanelRef = ref<HTMLElement>()
 const surveillanceTableRef = ref<InstanceType<typeof SurveillanceTable> | null>(
   null
@@ -221,7 +226,7 @@ const recalculateSurveillanceTables = () => {
 }
 
 watch(
-  [() => app.containerSize.width],
+  [() => containerSize.value.width],
   debounce(() => {
     recalculateSurveillanceTables()
   }, 100)

@@ -16,6 +16,7 @@
       </el-splitter-panel>
     </el-splitter>
     <WebSocket
+      v-if="isPageActive"
       ref="webSocket"
       pageName="分包监视"
       :url="`${websocketUrl}/socket/ait-info`"
@@ -31,6 +32,8 @@
 import { WebSocket } from '@monorepo/ui'
 import { isIPAddress } from '@monorepo/utils'
 
+import { usePaneActive } from '@/hooks/usePageActive'
+
 import PackageList from './components/PackageList.vue'
 import Search from './components/Search.vue'
 import SubpackageParamTable from './components/SubpackageParamTable.vue'
@@ -43,9 +46,10 @@ const websocketUrl =
     : import.meta.env.VITE_APP_WEBSOCKET_URL
 
 const { onWSMessage, reconnectSocket, webSocket } = useSubpackageWebSocket()
+const { isPageActive } = usePaneActive()
 
 defineOptions({
-  name: 'TelemetrySubpackageMonitor',
+  name: '遥测监视',
 })
 </script>
 

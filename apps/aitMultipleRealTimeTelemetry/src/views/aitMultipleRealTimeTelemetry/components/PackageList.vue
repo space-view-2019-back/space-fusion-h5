@@ -1,6 +1,6 @@
 <template>
   <div
-    class="flex h-full w-[280px] flex-col overflow-hidden rounded-[8px] border border-(--border-dark) bg-(--fill-dark)"
+    class="flex h-full w-full flex-col overflow-hidden rounded-[8px] border border-(--border-dark) bg-(--fill-dark)"
   >
     <div class="flex flex-col justify-around p-[8px] py-2">
       <div class="search-bold-container">
@@ -100,10 +100,11 @@ const init = () => {
     item.packageGroups.forEach((node: any) => {
       if (selectedItems.value.includes(node.pkgCode)) {
         selectedNodes.value.push(node)
-        AITStore.setSelectedPackages(selectedNodes.value)
       }
     })
   })
+  // 收集完毕后统一更新一次，避免循环内多次触发 watch
+  AITStore.setSelectedPackages([...selectedNodes.value])
 }
 
 const clearSelected = () => {
@@ -128,11 +129,23 @@ const getParamGroup = async () => {
   if (res.status) {
     paramList.value = res.info
 
-    // 重新赋值
-    AITStore.selectedPackages = AITStore.selectedPackages.map((item) => {
-      let newData = paramList.value.find((i) => i.pkgCode == item.pkgCode)
-      return newData || item
-    })
+    // 仅在数据实际变化时才更新 selectedPackages
+    const updatedPackages = AITStore.selectedPackages
+      .map((item) => {
+        let newData = paramList.value.find((i) => i.pkgCode == item.pkgCode)
+        return newData || item
+      })
+      .filter((item) => paramList.value.some((i) => i.pkgCode == item.pkgCode))
+
+    // 只有当映射后的结果与当前不同时才赋值，避免无意义的引用变更触发 watch
+    if (
+      updatedPackages.length !== AITStore.selectedPackages.length ||
+      updatedPackages.some(
+        (item, idx) => item !== AITStore.selectedPackages[idx]
+      )
+    ) {
+      AITStore.selectedPackages = updatedPackages
+    }
 
     if (!paramList.value.length) {
       clearSelected()

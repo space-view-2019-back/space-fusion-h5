@@ -1,7 +1,7 @@
 <template>
   <div
     class="relative h-full w-full overflow-hidden"
-    :style="{ height: `${app.containerSize.height}px` }"
+    :style="{ height: `${containerSize.height}px` }"
   >
     <div
       class="flex min-h-[50px] w-full justify-between rounded-[8px] border border-(--border-dark) bg-(--fill-dark) px-[12px] py-[10px] select-none"
@@ -75,7 +75,7 @@
     <div
       class="mt-[10px]"
       :style="{
-        height: `${app.containerSize.height - 66}px`,
+        height: `${containerSize.height - 66}px`,
       }"
     >
       <el-splitter layout="vertical">
@@ -115,6 +115,7 @@
     </div>
 
     <WebSocket
+      v-if="isPageActive"
       ref="webSocket"
       pageName="AIT多星实时遥测"
       :url="`${websocketUrl}/socket/ait-info`"
@@ -129,7 +130,6 @@
 <script setup lang="ts">
 // 引入组件
 import { querySatelliteGroup } from '@ait/api/index'
-import { useAppStore } from '@ait/store'
 import { ParamGroupRes } from '@common/api/sat-basic/types/ParamTypes'
 import Bus from '@satManager/utils/eventbus'
 import { useElementSize } from '@vueuse/core'
@@ -149,6 +149,8 @@ import {
 } from '@monorepo/ui'
 import { isIPAddress } from '@monorepo/utils'
 
+import { usePaneActive } from '@/hooks/usePageActive'
+import { usePaneContainerSize } from '@/hooks/usePaneContainerSize'
 import { aitMultipleRealTimeTelemetryStore } from '@/store/modules/aitMultipleRealTimeTelemetry'
 
 import { useTableWebSocket } from '../hooks/table'
@@ -166,10 +168,18 @@ const props = defineProps<{
   selectedParams: string[]
 }>()
 
-const app = useAppStore()
-const size = ref(app.containerSize.width - 500 - 100)
+const { containerSize } = usePaneContainerSize()
+const size = ref(containerSize.value.width - 500 - 100)
+
+watch(
+  () => containerSize.value.width,
+  (width) => {
+    size.value = width - 500 - 100
+  }
+)
 
 const AITStore = aitMultipleRealTimeTelemetryStore()
+const { isPageActive } = usePaneActive()
 
 const activeTabKey = ref('')
 const windowList = ref<any[]>([])
@@ -457,9 +467,6 @@ watch(
   () => AITStore.selectedPackages,
   (newPackages) => {
     handleChangePackageList(newPackages)
-  },
-  {
-    deep: true,
   }
 )
 
