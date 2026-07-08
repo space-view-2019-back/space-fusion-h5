@@ -375,11 +375,6 @@ const handleChangePackageList = async (params: ParamGroupRes[]) => {
   }
 
   // 为新选中的参数创建窗口（在关闭窗口之后）
-  console.log(
-    '准备添加的窗口:',
-    nodesToAdd.map((n) => n.pkgCode)
-  )
-
   for (const node of nodesToAdd) {
     const pkgCode = node.pkgCode
 
@@ -401,8 +396,6 @@ const handleChangePackageList = async (params: ParamGroupRes[]) => {
       value: pkgCode || '',
       count: 1,
     }
-
-    console.log('创建新窗口:', windowConfig)
 
     // 添加安全检查，确保组件状态正常
     try {
@@ -467,6 +460,9 @@ watch(
   () => AITStore.selectedPackages,
   (newPackages) => {
     handleChangePackageList(newPackages)
+  },
+  {
+    deep: true,
   }
 )
 
