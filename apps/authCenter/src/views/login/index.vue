@@ -183,7 +183,7 @@ import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
 
 import { ElMessage } from 'element-plus'
 
-import { getToken, saveToken } from '@monorepo/auth'
+import { clearToken, getToken, saveToken } from '@monorepo/auth'
 import { Button, Input, InputOtp, Tooltip } from '@monorepo/ui'
 import ShinyText from '@monorepo/ui/components/VueBits/ShinyText/index.vue'
 import {
@@ -247,7 +247,10 @@ const changeTheme = () => {
 // BlurGradientBg 实例
 let colorbg: any = null
 
-onMounted(() => {
+onMounted(async () => {
+  // 进入登录页时清除旧 token，防止过期 token 触发无效的 getUserDetail 请求
+  clearToken()
+
   // 检测是否为移动设备
   checkIsMobile()
 
@@ -265,8 +268,14 @@ onMounted(() => {
   // 判断是否为商密网环境
   const isCommercialSecurityNetwork = isIPAddress() && import.meta.env.PROD
 
-  // 非商密网环境才初始化阿里云验证码
+  // 非商密网环境：等待 SDK 加载完成后再初始化验证码（修复竞态条件）
   if (!isCommercialSecurityNetwork) {
+    const sdkReady = (window as any).__aliyunCaptchaReady as
+      | Promise<void>
+      | undefined
+    if (sdkReady) {
+      await sdkReady
+    }
     initAliyunCaptcha()
   }
 

@@ -65,7 +65,7 @@
       :data="tableData"
       :height="tableHeight"
       :loading="loading"
-      :scroll-y="{ enabled: true, gt: 0 }"
+      :scroll-y="{ enabled: true, gt: 0, oSize: 10 }"
       :row-config="{ isHover: true, height: 48 }"
       :auto-resize="false"
       ref="Table"
@@ -81,6 +81,7 @@
               v-if="row.avatar"
               :src="row.avatar"
               alt=""
+              loading="lazy"
               class="avatar-img"
             />
           </div>
@@ -98,9 +99,9 @@
       <vxe-column field="position" title="职位" width="140">
         <template #default="{ row }">
           <div class="cell-center" v-if="row.position">
-            <Button type="success" size="small" class="cursor-auto!">
+            <span class="tag-btn tag-btn--success">
               {{ row.position }}
-            </Button>
+            </span>
           </div>
           <div v-else class="cell-center">-</div>
         </template>
@@ -117,33 +118,15 @@
 
       <vxe-column field="api" title="启用api" width="80">
         <template #default="{ row }">
-          <Button
-            type="primary"
-            size="small"
-            v-if="row.api"
-            class="cursor-auto!"
-          >
-            是
-          </Button>
-          <Button type="info" size="small" v-else class="cursor-auto!">
-            否
-          </Button>
+          <span v-if="row.api" class="tag-btn tag-btn--primary">是</span>
+          <span v-else class="tag-btn tag-btn--info">否</span>
         </template>
       </vxe-column>
 
       <vxe-column field="status" title="状态">
         <template #default="{ row }">
-          <Button
-            type="success"
-            size="small"
-            v-if="row.onLine"
-            class="cursor-auto!"
-          >
-            正常
-          </Button>
-          <Button type="danger" size="small" v-else class="cursor-auto!">
-            离线
-          </Button>
+          <span v-if="row.onLine" class="tag-btn tag-btn--success">正常</span>
+          <span v-else class="tag-btn tag-btn--danger">离线</span>
         </template>
       </vxe-column>
       <vxe-column field="loginInfo" title="最后登录信息" width="200">
@@ -158,20 +141,26 @@
       <vxe-column
         field="operate"
         title="操作"
-        width="260"
+        width="320"
         :show-overflow="false"
       >
         <template #default="{ row }">
           <div class="operate-buttons">
-            <Button
-              type="primary"
-              @click="editUser(row)"
-              v-auth="['用户编辑', useRoute()]"
-              size="small"
+            <span
               v-if="row.source != '公司内部'"
+              v-auth="['用户编辑', useRoute()]"
+              class="link-btn link-btn--primary"
+              @click="editUser(row)"
             >
               编辑
-            </Button>
+            </span>
+            <span
+              v-auth="['查看用户权限', useRoute()]"
+              class="link-btn link-btn--warning"
+              @click="viewPermission(row)"
+            >
+              权限
+            </span>
             <div
               class="status-select"
               :class="{
@@ -191,23 +180,13 @@
                 size="small"
               />
             </div>
-            <Popconfirm
-              placement="bottom-end"
-              width="200px"
-              :title="`确定要注销【${row.nickname}】吗？`"
-              trigger="click"
-              @confirm="logoutUser(row)"
+            <span
+              v-auth="['注销用户', useRoute()]"
+              class="link-btn link-btn--danger"
+              @click="confirmLogout(row)"
             >
-              <template #reference>
-                <Button
-                  type="danger"
-                  v-auth="['注销用户', useRoute()]"
-                  size="small"
-                >
-                  注销
-                </Button>
-              </template>
-            </Popconfirm>
+              注销
+            </span>
           </div>
         </template>
       </vxe-column>
@@ -222,19 +201,10 @@ import { onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 
 import { useRoute } from 'vue-router'
 
-import { ElMessage } from 'element-plus'
+import { ElMessage, ElMessageBox } from 'element-plus'
 
 import { SvgIcon } from '@monorepo/svgIcon'
-import {
-  Button,
-  Form,
-  FormItem,
-  FormLabel,
-  Input,
-  Popconfirm,
-  SelectV2,
-  Tag,
-} from '@monorepo/ui'
+import { Button, FormLabel, Input, SelectV2 } from '@monorepo/ui'
 
 import { getUserListRES } from '../../../api/sat-basic/types/UserModelTypes'
 import {
@@ -368,15 +338,28 @@ const editUser = (row: any) => {
   })
 }
 
+const viewPermission = (row: any) => {
+  Bus.$emit('openUserPermissionDialog', {
+    userId: row.id,
+    nickname: row.nickname,
+  })
+}
+
 /**
- * 注销用户
+ * 注销用户（使用 ElMessageBox 替代 Popconfirm，避免每行挂载重组件）
  */
-const logoutUser = async (row: any) => {
-  const res = await forceLogoutApi(row.id)
-  if (res.status) {
-    getList()
-    ElMessage.success('注销成功')
-  }
+const confirmLogout = (row: any) => {
+  ElMessageBox.confirm(`确定要注销【${row.nickname}】吗？`, '提示', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'warning',
+  }).then(async () => {
+    const res = await forceLogoutApi(row.id)
+    if (res.status) {
+      getList()
+      ElMessage.success('注销成功')
+    }
+  })
 }
 
 /**
@@ -494,6 +477,76 @@ const tableData = ref<getUserListRES[]>([])
   width: 75px;
 }
 
+.permission-btn {
+  margin-left: 0 !important;
+}
+
+/* 轻量实体按钮 — 替代 Button 组件，纯 CSS 实现 */
+.link-btn {
+  display: inline-block;
+  padding: 4px 12px;
+  font-size: 12px;
+  border-radius: 4px;
+  line-height: 1.5;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: opacity 0.15s;
+
+  &:hover {
+    opacity: 0.8;
+  }
+
+  &--primary {
+    color: #fff;
+    background-color: var(--el-color-primary);
+  }
+
+  &--warning {
+    color: #fff;
+    background-color: var(--el-color-warning);
+  }
+
+  &--danger {
+    color: #fff;
+    background-color: var(--el-color-danger);
+  }
+}
+
+/* 轻量标签按钮 — 替代 Button 展示型组件 */
+.tag-btn {
+  display: inline-block;
+  padding: 2px 8px;
+  font-size: 12px;
+  border-radius: 4px;
+  line-height: 1.5;
+  white-space: nowrap;
+
+  &--primary {
+    color: #fff;
+    background-color: var(--el-color-primary);
+  }
+
+  &--success {
+    color: #fff;
+    background-color: var(--el-color-success);
+  }
+
+  &--info {
+    color: #fff;
+    background-color: var(--el-color-info);
+  }
+
+  &--warning {
+    color: #fff;
+    background-color: var(--el-color-warning);
+  }
+
+  &--danger {
+    color: #fff;
+    background-color: var(--el-color-danger);
+  }
+}
+
 .normal {
   .el-select {
     background-color: var(--success-color);
@@ -546,8 +599,6 @@ const tableData = ref<getUserListRES[]>([])
 }
 
 :deep(.vxe-body--column) {
-  overflow: visible !important;
-
   .vxe-cell {
     overflow: visible !important;
   }

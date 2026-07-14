@@ -7,7 +7,7 @@
     }"
   >
     <el-input
-      v-for="(_, index) in inputList"
+      v-for="(_, index) in props.length"
       :key="index"
       :ref="(el) => (inputRefs[index] = el)"
       :class="['el-input-otp-item']"
@@ -27,7 +27,7 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, ref, watch } from 'vue'
+import { nextTick, ref, watch } from 'vue'
 
 import { ElInput } from 'element-plus'
 
@@ -67,89 +67,106 @@ const emit = defineEmits<{
   (e: 'input', value: string): void
 }>()
 
-// 创建一个数组来控制 v-for 的渲染次数
-const inputList = computed(() => Array(props.length).fill(null))
-
 // 输入框的引用
 const inputRefs = ref<any[]>([])
 
 // 值的数组，每个格子一个字符
 const values = ref<string[]>(Array(props.length).fill(''))
 
-// 从 props 同步到内部状态
-watch(
-  () => props.modelValue,
-  (newValue) => {
-    // 拆分字符串到数组
-    const chars = newValue.split('')
-    values.value = Array(props.length)
-      .fill('')
-      .map((_, index) => chars[index] || '')
-  },
-  { immediate: true }
-)
+// 标记内部更新，防止 modelValue watch 反馈环
+let isInternalUpdate = false
 
-// 从内部状态同步到 props
-const combinedValue = computed(() => values.value.join(''))
-watch(combinedValue, (value) => {
+/**
+ * 从 props 同步到内部状态（就地修改，避免创建新数组）
+ * 仅当值真正变化时才修改，防止不必要的重渲染
+ */
+const syncFromProps = () => {
+  const chars = props.modelValue.split('')
+  for (let i = 0; i < props.length; i++) {
+    const char = chars[i] || ''
+    if (values.value[i] !== char) {
+      values.value[i] = char
+    }
+  }
+}
+
+/**
+ * 从内部状态同步到父组件（统一出口，内部更新时跳过 modelValue watch）
+ */
+const emitUpdate = () => {
+  const value = values.value.join('')
+  isInternalUpdate = true
   emit('update:modelValue', value)
   emit('input', value)
 
   if (value.length === props.length && !value.includes(' ')) {
     emit('complete', value)
   }
-})
+}
+
+/**
+ * 统一的焦点管理
+ */
+const focusInput = (index: number) => {
+  if (index < 0 || index >= props.length) return
+  nextTick(() => {
+    const el = inputRefs.value[index]
+    if (el) {
+      el.focus()
+      el.select()
+    }
+  })
+}
+
+// 仅在外部变更时同步（内部更新通过 isInternalUpdate 跳过，打破反馈环）
+watch(
+  () => props.modelValue,
+  () => {
+    if (isInternalUpdate) {
+      isInternalUpdate = false
+      return
+    }
+    syncFromProps()
+  },
+  { immediate: true }
+)
 
 // 输入处理
 const handleInput = (index: number) => {
+  emitUpdate()
   // 如果当前输入框有值，并且不是最后一个，则自动聚焦到下一个输入框
   if (values.value[index] && index < props.length - 1) {
-    setTimeout(() => {
-      if (inputRefs.value[index + 1]) {
-        inputRefs.value[index + 1].focus()
-      }
-    }, 50)
+    focusInput(index + 1)
   }
 }
 
 // 键盘事件处理
 const handleKeyDown = (event: KeyboardEvent | Event, index: number) => {
-  switch ((event as KeyboardEvent).key) {
+  const key = (event as KeyboardEvent).key
+  switch (key) {
     case 'Backspace':
-      // 如果当前输入框有值，清空当前输入框
+      event.preventDefault()
       if (values.value[index]) {
+        // 当前输入框有值：清空当前输入框
         values.value[index] = ''
-      }
-      // 如果当前输入框没有值且不是第一个输入框，聚焦到前一个输入框
-      else if (index > 0) {
+        emitUpdate()
+      } else if (index > 0) {
+        // 当前输入框为空且不是第一个：清空前一个并聚焦
         values.value[index - 1] = ''
-        setTimeout(() => {
-          if (inputRefs.value[index - 1]) {
-            inputRefs.value[index - 1].focus()
-          }
-        }, 50)
+        emitUpdate()
+        focusInput(index - 1)
       }
       break
     case 'ArrowLeft':
-      // 左箭头键聚焦到前一个输入框
+      event.preventDefault()
       if (index > 0) {
-        event.preventDefault()
-        setTimeout(() => {
-          if (inputRefs.value[index - 1]) {
-            inputRefs.value[index - 1].focus()
-          }
-        }, 50)
+        focusInput(index - 1)
       }
       break
     case 'ArrowRight':
-      // 右箭头键聚焦到后一个输入框
+      event.preventDefault()
       if (index < props.length - 1) {
-        event.preventDefault()
-        setTimeout(() => {
-          if (inputRefs.value[index + 1]) {
-            inputRefs.value[index + 1].focus()
-          }
-        }, 50)
+        focusInput(index + 1)
       }
       break
     default:
@@ -159,12 +176,11 @@ const handleKeyDown = (event: KeyboardEvent | Event, index: number) => {
 
 // 聚焦处理
 const handleFocus = (index: number) => {
-  // 当聚焦到一个输入框时，选中其内容
-  setTimeout(() => {
+  nextTick(() => {
     if (inputRefs.value[index]) {
       inputRefs.value[index].select()
     }
-  }, 50)
+  })
 }
 
 // 粘贴处理
@@ -183,22 +199,18 @@ const handlePaste = (event: ClipboardEvent) => {
       ? pastedText.replace(/[^0-9]/g, '')
       : pastedText
 
-  // 将粘贴的文本分配到各个输入框
+  // 将粘贴的文本分配到各个输入框（就地修改）
   const chars = sanitizedText.split('')
+  for (let i = 0; i < props.length; i++) {
+    if (chars[i]) {
+      values.value[i] = chars[i]
+    }
+  }
 
-  // 更新值数组
-  values.value = values.value.map(
-    (_, index) => chars[index] || values.value[index]
-  )
+  emitUpdate()
 
   // 聚焦到最后一个填入的输入框后面的一个
-  const focusIndex = Math.min(props.length - 1, chars.length)
-  setTimeout(() => {
-    if (inputRefs.value[focusIndex]) {
-      inputRefs.value[focusIndex].focus()
-      inputRefs.value[focusIndex].select()
-    }
-  }, 50)
+  focusInput(Math.min(props.length - 1, chars.length))
 }
 </script>
 

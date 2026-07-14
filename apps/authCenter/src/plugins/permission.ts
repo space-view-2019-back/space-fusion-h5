@@ -2,7 +2,7 @@ import * as DD from 'dingtalk-jsapi'
 
 import { ElMessage } from 'element-plus'
 
-import { getToken } from '@monorepo/auth'
+import { clearToken, getToken } from '@monorepo/auth'
 import { NProgress } from '@monorepo/utils'
 
 import router from '@/router'
@@ -33,9 +33,10 @@ export function setupPermission() {
     }
 
     if (hasToken) {
-      // 已登录用户访问登录页，重定向到启动器
+      // 已登录用户访问登录页，清除旧 token 并放行（登录页会自行处理）
       if (to.path === '/login') {
-        next({ path: '/launcher' })
+        clearToken()
+        next()
         NProgress.done()
         return
       }

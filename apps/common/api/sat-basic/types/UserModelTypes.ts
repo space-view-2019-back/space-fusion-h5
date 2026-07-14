@@ -330,3 +330,50 @@ export interface LogoInfo {
   screenLogo: string
   source: string
 }
+
+// 用户权限查看 - 按钮权限映射（权限键 → 描述文字）
+// 权限键格式：
+//   - 普通："页面访问"（全局按钮）
+//   - 带卫星后缀："添加收藏:8"（动作:卫星ID）
+export type ButtonPermissionMap = Record<string, string>
+
+// 用户权限查看 - 资源（页面/功能点）
+export interface UserPermissionResource {
+  id: string
+  name: string
+  systemId: string
+  type: number
+  relatedType: number
+  icon: string
+  path: string
+  component: string
+  layoutType: number
+  pubFlag: boolean
+  buttons: ButtonPermissionMap
+}
+
+// 用户权限查看 - 菜单分组（type=1，含嵌套 resources）
+export interface UserPermissionMenuGroup {
+  name: string
+  systemId: string
+  type: number
+  relatedType: number
+  icon: string
+  layoutType: number
+  pubFlag: boolean
+  resources: UserPermissionResource[]
+}
+
+// 用户权限查看 - 系统（一级分组）
+export interface UserPermissionSystem {
+  systemId: string
+  systemName: string
+  resources: UserPermissionMenuGroup[]
+}
+
+// 用户权限查看 - 接口返回
+export interface getUserPermissionsRES {
+  satellites: Record<string, string[]>
+  satelliteNames: Record<string, string>
+  menus: UserPermissionSystem[]
+}

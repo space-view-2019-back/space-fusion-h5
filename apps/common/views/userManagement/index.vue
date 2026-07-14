@@ -4,6 +4,7 @@
     <UserTable />
 
     <UserDialog />
+    <UserPermissionDialog />
   </div>
 </template>
 
@@ -14,6 +15,7 @@ import { getRoleListApi, getSourceListApi } from '../../api/sat-basic/UserModel'
 import { useUserStore } from '../../store'
 import Sidebar from './components/Sidebar.vue'
 import UserDialog from './components/userDialog.vue'
+import UserPermissionDialog from './components/UserPermissionDialog.vue'
 import UserTable from './components/UserTable.vue'
 
 const User = useUserStore()

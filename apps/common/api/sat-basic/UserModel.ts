@@ -4,6 +4,7 @@ import {
   createOrUpdateUserQuery,
   getUserListQuery,
   getUserListRES,
+  getUserPermissionsRES,
   LogoInfo,
   queryAuthedParamGroupQuery,
   queryAuthedParamGroupRES,
@@ -230,5 +231,16 @@ export const refreshOnlineUserPermissionApi = () => {
   return axios.post<string>(
     `/space-fusion-basic/user/refreshOnlineUserPermission`,
     {}
+  )
+}
+
+/**
+ * 查看用户拥有的权限（菜单+卫星）
+ * @param userId 用户ID
+ */
+export const getUserPermissions = (userId: string | number) => {
+  return axios.post<getUserPermissionsRES>(
+    `/space-fusion-basic/user/getUserPermissions`,
+    { userId }
   )
 }

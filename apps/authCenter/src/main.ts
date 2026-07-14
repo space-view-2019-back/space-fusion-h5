@@ -23,32 +23,50 @@ const app = createApp(App)
 /**
  * 动态加载阿里云验证码 SDK
  * @description 仅在非商密网环境（非IP地址访问或开发环境）下异步加载阿里云验证码 SDK，
- * 避免在商密网环境下因无法访问外网 CDN 而阻塞页面渲染
+ * 避免在商密网环境下因无法访问外网 CDN 而阻塞页面渲染。
+ * 返回 Promise 供登录组件 await，确保 SDK 就绪后再初始化验证码。
+ * 函数是幂等的：多次调用返回同一个 Promise，不会重复加载脚本。
  */
-function loadAliyunCaptchaIfNeeded() {
+function loadAliyunCaptchaIfNeeded(): Promise<void> {
+  // 已调用过：返回已有的 Promise（幂等）
+  if ((window as any).__aliyunCaptchaReady) {
+    return (window as any).__aliyunCaptchaReady
+  }
+
   // 商密网环境：通过IP访问 + 生产环境，不加载阿里云验证码
   const isCommercialSecurityNetwork = isIPAddress() && import.meta.env.PROD
 
   if (isCommercialSecurityNetwork) {
     console.log('商密网环境，跳过阿里云验证码 SDK 加载')
-    return
+    const resolved = Promise.resolve()
+    ;(window as any).__aliyunCaptchaReady = resolved
+    return resolved
   }
 
-  // 设置阿里云验证码配置
+  // 设置阿里云验证码配置（必须在 SDK 脚本加载前设置）
   window.AliyunCaptchaConfig = {
     region: 'cn',
     prefix: 'j1z8ta',
   }
 
-  // 异步加载阿里云验证码 SDK
-  const script = document.createElement('script')
-  script.type = 'text/javascript'
-  script.src = 'https://o.alicdn.com/captcha-frontend/aliyunCaptcha/AliyunCaptcha.js'
-  script.async = true // 异步加载，不阻塞页面渲染
-  script.onerror = () => {
-    console.warn('阿里云验证码 SDK 加载失败，可能无法使用验证码功能')
-  }
-  document.head.appendChild(script)
+  // 异步加载阿里云验证码 SDK，将加载状态包装为 Promise
+  const ready = new Promise<void>((resolve) => {
+    const script = document.createElement('script')
+    script.type = 'text/javascript'
+    script.src =
+      'https://o.alicdn.com/captcha-frontend/aliyunCaptcha/AliyunCaptcha.js'
+    script.async = true
+    script.onload = () => resolve()
+    script.onerror = () => {
+      console.warn('阿里云验证码 SDK 加载失败，可能无法使用验证码功能')
+      resolve() // 即使失败也 resolve，不阻塞应用启动
+    }
+    document.head.appendChild(script)
+  })
+
+  // 存储到全局，供登录组件 await
+  ;(window as any).__aliyunCaptchaReady = ready
+  return ready
 }
 
 /**
