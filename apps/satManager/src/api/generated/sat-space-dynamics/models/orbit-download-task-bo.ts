@@ -19,12 +19,23 @@ import type { OrbitDownloadItemBO } from './orbit-download-item-bo';
 
 export interface OrbitDownloadTaskBO {
     'taskId'?: string;
+    'userId'?: string;
     'items'?: Array<OrbitDownloadItemBO>;
-    'status'?: string;
+    'status'?: OrbitDownloadTaskBOStatusEnum;
+    'fileName'?: string;
     'obsUrl'?: string;
     'obsFileName'?: string;
     'createTime'?: string;
-    'userId'?: string;
     'errorMsg'?: string;
 }
+
+export const OrbitDownloadTaskBOStatusEnum = {
+    PENDING: 'PENDING',
+    PROCESSING: 'PROCESSING',
+    DONE: 'DONE',
+    FAILED: 'FAILED'
+} as const;
+
+export type OrbitDownloadTaskBOStatusEnum = typeof OrbitDownloadTaskBOStatusEnum[keyof typeof OrbitDownloadTaskBOStatusEnum];
+
 

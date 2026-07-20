@@ -24,6 +24,8 @@ import { BASE_PATH, COLLECTION_FORMATS, type RequestArgs, BaseAPI, RequiredError
 // @ts-ignore
 import type { AlnesOrbitCalcControllerCalcMeanOrbitByFileRequest } from '../models';
 // @ts-ignore
+import type { AnalysisStationDTO } from '../models';
+// @ts-ignore
 import type { BatchOrbitDownloadDTO } from '../models';
 // @ts-ignore
 import type { CalcMeanOrbitDTO } from '../models';
@@ -33,6 +35,8 @@ import type { CommonResponseBAlnesMeanOrbit } from '../models';
 import type { CommonResponseListEclipseCycle } from '../models';
 // @ts-ignore
 import type { CommonResponseListOrbitDownloadTaskBO } from '../models';
+// @ts-ignore
+import type { CommonResponseListStationVisibilityResult } from '../models';
 // @ts-ignore
 import type { CommonResponseObject } from '../models';
 // @ts-ignore
@@ -56,6 +60,42 @@ import type { UseOrbitalDataDTO } from '../models';
  */
 export const AlnesOrbitCalcControllerApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
+        /**
+         * 
+         * @summary 地面站可见性分析
+         * @param {AnalysisStationDTO} analysisStationDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        alnesOrbitCalcControllerAnalysisStation: async (analysisStationDTO: AnalysisStationDTO, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'analysisStationDTO' is not null or undefined
+            assertParamExists('alnesOrbitCalcControllerAnalysisStation', 'analysisStationDTO', analysisStationDTO)
+            const localVarPath = `/alnesOrbitCalc/analysisStation`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(analysisStationDTO, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
         /**
          * 
          * @param {BatchOrbitDownloadDTO} batchOrbitDownloadDTO 
@@ -446,6 +486,42 @@ export const AlnesOrbitCalcControllerApiAxiosParamCreator = function (configurat
         },
         /**
          * 
+         * @param {string} dataId 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        alnesOrbitCalcControllerTest: async (dataId: string, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'dataId' is not null or undefined
+            assertParamExists('alnesOrbitCalcControllerTest', 'dataId', dataId)
+            const localVarPath = `/alnesOrbitCalc/test`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            if (dataId !== undefined) {
+                localVarQueryParameter['dataId'] = dataId;
+            }
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
          * @param {UseOrbitalDataDTO} useOrbitalDataDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -488,6 +564,19 @@ export const AlnesOrbitCalcControllerApiAxiosParamCreator = function (configurat
 export const AlnesOrbitCalcControllerApiFp = function(configuration?: Configuration) {
     const localVarAxiosParamCreator = AlnesOrbitCalcControllerApiAxiosParamCreator(configuration)
     return {
+        /**
+         * 
+         * @summary 地面站可见性分析
+         * @param {AnalysisStationDTO} analysisStationDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async alnesOrbitCalcControllerAnalysisStation(analysisStationDTO: AnalysisStationDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseListStationVisibilityResult>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.alnesOrbitCalcControllerAnalysisStation(analysisStationDTO, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AlnesOrbitCalcControllerApi.alnesOrbitCalcControllerAnalysisStation']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
         /**
          * 
          * @param {BatchOrbitDownloadDTO} batchOrbitDownloadDTO 
@@ -626,6 +715,18 @@ export const AlnesOrbitCalcControllerApiFp = function(configuration?: Configurat
         },
         /**
          * 
+         * @param {string} dataId 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async alnesOrbitCalcControllerTest(dataId: string, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseObject>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.alnesOrbitCalcControllerTest(dataId, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['AlnesOrbitCalcControllerApi.alnesOrbitCalcControllerTest']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 
          * @param {UseOrbitalDataDTO} useOrbitalDataDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -645,6 +746,16 @@ export const AlnesOrbitCalcControllerApiFp = function(configuration?: Configurat
 export const AlnesOrbitCalcControllerApiFactory = function (configuration?: Configuration, basePath?: string, axios?: AxiosInstance) {
     const localVarFp = AlnesOrbitCalcControllerApiFp(configuration)
     return {
+        /**
+         * 
+         * @summary 地面站可见性分析
+         * @param {AnalysisStationDTO} analysisStationDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        alnesOrbitCalcControllerAnalysisStation(analysisStationDTO: AnalysisStationDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListStationVisibilityResult> {
+            return localVarFp.alnesOrbitCalcControllerAnalysisStation(analysisStationDTO, options).then((request) => request(axios, basePath));
+        },
         /**
          * 
          * @param {BatchOrbitDownloadDTO} batchOrbitDownloadDTO 
@@ -750,6 +861,15 @@ export const AlnesOrbitCalcControllerApiFactory = function (configuration?: Conf
         },
         /**
          * 
+         * @param {string} dataId 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        alnesOrbitCalcControllerTest(dataId: string, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject> {
+            return localVarFp.alnesOrbitCalcControllerTest(dataId, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
          * @param {UseOrbitalDataDTO} useOrbitalDataDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -764,6 +884,15 @@ export const AlnesOrbitCalcControllerApiFactory = function (configuration?: Conf
  * AlnesOrbitCalcControllerApi - interface
  */
 export interface AlnesOrbitCalcControllerApiInterface {
+    /**
+     * 
+     * @summary 地面站可见性分析
+     * @param {AnalysisStationDTO} analysisStationDTO 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    alnesOrbitCalcControllerAnalysisStation(analysisStationDTO: AnalysisStationDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListStationVisibilityResult>;
+
     /**
      * 
      * @param {BatchOrbitDownloadDTO} batchOrbitDownloadDTO 
@@ -858,6 +987,14 @@ export interface AlnesOrbitCalcControllerApiInterface {
 
     /**
      * 
+     * @param {string} dataId 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    alnesOrbitCalcControllerTest(dataId: string, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseObject>;
+
+    /**
+     * 
      * @param {UseOrbitalDataDTO} useOrbitalDataDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -870,6 +1007,17 @@ export interface AlnesOrbitCalcControllerApiInterface {
  * AlnesOrbitCalcControllerApi - object-oriented interface
  */
 export class AlnesOrbitCalcControllerApi extends BaseAPI implements AlnesOrbitCalcControllerApiInterface {
+    /**
+     * 
+     * @summary 地面站可见性分析
+     * @param {AnalysisStationDTO} analysisStationDTO 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public alnesOrbitCalcControllerAnalysisStation(analysisStationDTO: AnalysisStationDTO, options?: RawAxiosRequestConfig) {
+        return AlnesOrbitCalcControllerApiFp(this.configuration).alnesOrbitCalcControllerAnalysisStation(analysisStationDTO, options).then((request) => request(this.axios, this.basePath));
+    }
+
     /**
      * 
      * @param {BatchOrbitDownloadDTO} batchOrbitDownloadDTO 
@@ -982,6 +1130,16 @@ export class AlnesOrbitCalcControllerApi extends BaseAPI implements AlnesOrbitCa
      */
     public alnesOrbitCalcControllerOrbitListenExcel(generateOrbitalFileDTO: GenerateOrbitalFileDTO, options?: RawAxiosRequestConfig) {
         return AlnesOrbitCalcControllerApiFp(this.configuration).alnesOrbitCalcControllerOrbitListenExcel(generateOrbitalFileDTO, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @param {string} dataId 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public alnesOrbitCalcControllerTest(dataId: string, options?: RawAxiosRequestConfig) {
+        return AlnesOrbitCalcControllerApiFp(this.configuration).alnesOrbitCalcControllerTest(dataId, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**

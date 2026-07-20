@@ -45,7 +45,10 @@ export const FindAlgorithmVoAlgorithmTypeEnum = {
     MISSION_LIFETIME: '17',
     EXTENDED_MISSION_LIFETIME: '18',
     EXTENDED_ORBIT_LIFETIME: '19',
-    SAT_LOCATE_ALGORITHM: '20'
+    SAT_LOCATE_ALGORITHM: '20',
+    SUN_SENSOR_CROSS_DIAGNOSIS: '21',
+    SUN_SENSOR_A_DIAGNOSIS: '22',
+    SUN_SENSOR_B_DIAGNOSIS: '23'
 } as const;
 
 export type FindAlgorithmVoAlgorithmTypeEnum = typeof FindAlgorithmVoAlgorithmTypeEnum[keyof typeof FindAlgorithmVoAlgorithmTypeEnum];

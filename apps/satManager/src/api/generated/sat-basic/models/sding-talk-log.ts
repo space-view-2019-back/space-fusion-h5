@@ -47,8 +47,7 @@ export const SDingTalkLogTypeEnum = {
     PLAN_STATION_HY_APP: '17',
     AIS_RECEIVE_ERROR: '18',
     HY_TASK_PUSH: '19',
-    ORBIT_RAAN_EXCEPTION: '20',
-    TLE_ALARM: '21'
+    ORBIT_RAAN_EXCEPTION: '20'
 } as const;
 
 export type SDingTalkLogTypeEnum = typeof SDingTalkLogTypeEnum[keyof typeof SDingTalkLogTypeEnum];

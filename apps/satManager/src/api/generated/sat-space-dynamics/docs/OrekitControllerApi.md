@@ -10,6 +10,7 @@ All URIs are relative to *http://10.67.206.11:32101/sat-space-dynamics*
 |[**orekitControllerAnalyseStationVisibility**](#orekitcontrolleranalysestationvisibility) | **POST** /orekit/analyseStationVisibility | 测控分析可见性|
 |[**orekitControllerAnalyseYawAngleRange**](#orekitcontrolleranalyseyawanglerange) | **POST** /orekit/analyseYawAngleRange | 分析可见侧摆角范围|
 |[**orekitControllerCalculateEclipseCycles**](#orekitcontrollercalculateeclipsecycles) | **POST** /orekit/calculateEclipseCycles | 查询卫星地影周期|
+|[**orekitControllerGetSunVectorJ2000Batch**](#orekitcontrollergetsunvectorj2000batch) | **POST** /orekit/getSunVectorJ2000Batch | 批量获取J2000太阳方向矢量|
 |[**orekitControllerPropagateGnssOrbitError**](#orekitcontrollerpropagategnssorbiterror) | **POST** /orekit/propagateGnssOrbitError | GNSS轨道递推误差计算|
 |[**orekitControllerPropagateGnssOrbitErrorBatch**](#orekitcontrollerpropagategnssorbiterrorbatch) | **POST** /orekit/propagateGnssOrbitErrorBatch | GNSS轨道递推误差批量计算|
 |[**orekitControllerQueryTleEclipseWindows**](#orekitcontrollerquerytleeclipsewindows) | **POST** /orekit/queryTleEclipseWindows | 查询卫星月度地影时间窗口|
@@ -308,6 +309,57 @@ const { status, data } = await apiInstance.orekitControllerCalculateEclipseCycle
 ### Return type
 
 **CommonResponseEclipseCycleResultVO**
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: */*
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+|**200** | OK |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **orekitControllerGetSunVectorJ2000Batch**
+> CommonResponseListSunVectorJ2000VO orekitControllerGetSunVectorJ2000Batch(sunVectorJ2000DTO)
+
+按输入时刻批量计算EME2000坐标系下地球到太阳的归一化单位方向矢量，供太敏诊断算法使用
+
+### Example
+
+```typescript
+import {
+    OrekitControllerApi,
+    Configuration
+} from './api';
+
+const configuration = new Configuration();
+const apiInstance = new OrekitControllerApi(configuration);
+
+let sunVectorJ2000DTO: Array<SunVectorJ2000DTO>; //
+
+const { status, data } = await apiInstance.orekitControllerGetSunVectorJ2000Batch(
+    sunVectorJ2000DTO
+);
+```
+
+### Parameters
+
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **sunVectorJ2000DTO** | **Array<SunVectorJ2000DTO>**|  | |
+
+
+### Return type
+
+**CommonResponseListSunVectorJ2000VO**
 
 ### Authorization
 

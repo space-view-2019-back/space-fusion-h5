@@ -30,6 +30,8 @@ import type { CommonResponseListGnssOrbitPropagateVO } from '../models';
 // @ts-ignore
 import type { CommonResponseListStationVisibilityResult } from '../models';
 // @ts-ignore
+import type { CommonResponseListSunVectorJ2000VO } from '../models';
+// @ts-ignore
 import type { CommonResponseListTleWindowItemVO } from '../models';
 // @ts-ignore
 import type { CommonResponseObject } from '../models';
@@ -43,6 +45,8 @@ import type { ImagingAnalysisConditionDTO } from '../models';
 import type { ImagingBatchAnalysisConditionDTO } from '../models';
 // @ts-ignore
 import type { StationVisibilityAnalysisDTO } from '../models';
+// @ts-ignore
+import type { SunVectorJ2000DTO } from '../models';
 // @ts-ignore
 import type { TleWindowQueryDTO } from '../models';
 /**
@@ -267,6 +271,42 @@ export const OrekitControllerApiAxiosParamCreator = function (configuration?: Co
             };
         },
         /**
+         * 按输入时刻批量计算EME2000坐标系下地球到太阳的归一化单位方向矢量，供太敏诊断算法使用
+         * @summary 批量获取J2000太阳方向矢量
+         * @param {Array<SunVectorJ2000DTO>} sunVectorJ2000DTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        orekitControllerGetSunVectorJ2000Batch: async (sunVectorJ2000DTO: Array<SunVectorJ2000DTO>, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'sunVectorJ2000DTO' is not null or undefined
+            assertParamExists('orekitControllerGetSunVectorJ2000Batch', 'sunVectorJ2000DTO', sunVectorJ2000DTO)
+            const localVarPath = `/orekit/getSunVectorJ2000Batch`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(sunVectorJ2000DTO, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
          * 将前一时刻GNSS递推至当前时刻，返回轨道姿态误差欧拉角，供星上异常定位算法使用
          * @summary GNSS轨道递推误差计算
          * @param {GnssOrbitPropagateDTO} gnssOrbitPropagateDTO 
@@ -462,6 +502,19 @@ export const OrekitControllerApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
+         * 按输入时刻批量计算EME2000坐标系下地球到太阳的归一化单位方向矢量，供太敏诊断算法使用
+         * @summary 批量获取J2000太阳方向矢量
+         * @param {Array<SunVectorJ2000DTO>} sunVectorJ2000DTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async orekitControllerGetSunVectorJ2000Batch(sunVectorJ2000DTO: Array<SunVectorJ2000DTO>, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseListSunVectorJ2000VO>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.orekitControllerGetSunVectorJ2000Batch(sunVectorJ2000DTO, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['OrekitControllerApi.orekitControllerGetSunVectorJ2000Batch']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
          * 将前一时刻GNSS递推至当前时刻，返回轨道姿态误差欧拉角，供星上异常定位算法使用
          * @summary GNSS轨道递推误差计算
          * @param {GnssOrbitPropagateDTO} gnssOrbitPropagateDTO 
@@ -570,6 +623,16 @@ export const OrekitControllerApiFactory = function (configuration?: Configuratio
             return localVarFp.orekitControllerCalculateEclipseCycles(eclipseCycleQueryDTO, options).then((request) => request(axios, basePath));
         },
         /**
+         * 按输入时刻批量计算EME2000坐标系下地球到太阳的归一化单位方向矢量，供太敏诊断算法使用
+         * @summary 批量获取J2000太阳方向矢量
+         * @param {Array<SunVectorJ2000DTO>} sunVectorJ2000DTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        orekitControllerGetSunVectorJ2000Batch(sunVectorJ2000DTO: Array<SunVectorJ2000DTO>, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListSunVectorJ2000VO> {
+            return localVarFp.orekitControllerGetSunVectorJ2000Batch(sunVectorJ2000DTO, options).then((request) => request(axios, basePath));
+        },
+        /**
          * 将前一时刻GNSS递推至当前时刻，返回轨道姿态误差欧拉角，供星上异常定位算法使用
          * @summary GNSS轨道递推误差计算
          * @param {GnssOrbitPropagateDTO} gnssOrbitPropagateDTO 
@@ -659,6 +722,15 @@ export interface OrekitControllerApiInterface {
      * @throws {RequiredError}
      */
     orekitControllerCalculateEclipseCycles(eclipseCycleQueryDTO: EclipseCycleQueryDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseEclipseCycleResultVO>;
+
+    /**
+     * 按输入时刻批量计算EME2000坐标系下地球到太阳的归一化单位方向矢量，供太敏诊断算法使用
+     * @summary 批量获取J2000太阳方向矢量
+     * @param {Array<SunVectorJ2000DTO>} sunVectorJ2000DTO 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    orekitControllerGetSunVectorJ2000Batch(sunVectorJ2000DTO: Array<SunVectorJ2000DTO>, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListSunVectorJ2000VO>;
 
     /**
      * 将前一时刻GNSS递推至当前时刻，返回轨道姿态误差欧拉角，供星上异常定位算法使用
@@ -757,6 +829,17 @@ export class OrekitControllerApi extends BaseAPI implements OrekitControllerApiI
      */
     public orekitControllerCalculateEclipseCycles(eclipseCycleQueryDTO: EclipseCycleQueryDTO, options?: RawAxiosRequestConfig) {
         return OrekitControllerApiFp(this.configuration).orekitControllerCalculateEclipseCycles(eclipseCycleQueryDTO, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 按输入时刻批量计算EME2000坐标系下地球到太阳的归一化单位方向矢量，供太敏诊断算法使用
+     * @summary 批量获取J2000太阳方向矢量
+     * @param {Array<SunVectorJ2000DTO>} sunVectorJ2000DTO 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public orekitControllerGetSunVectorJ2000Batch(sunVectorJ2000DTO: Array<SunVectorJ2000DTO>, options?: RawAxiosRequestConfig) {
+        return OrekitControllerApiFp(this.configuration).orekitControllerGetSunVectorJ2000Batch(sunVectorJ2000DTO, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**

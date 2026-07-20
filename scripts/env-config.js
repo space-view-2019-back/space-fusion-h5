@@ -74,6 +74,11 @@ const BACKEND_ENVIRONMENTS = {
     apiUrl: 'http://10.67.206.150:8124',
     websocketUrl: 'ws://10.67.206.150:8224',
   },
+  AITPROD: {
+    name: 'AIT多星实时遥测生产环境',
+    apiUrl: 'http://10.67.237.20:8124',
+    websocketUrl: 'ws://10.67.237.20:8224',
+  },
   PROD: {
     name: '线上环境',
     apiUrl: 'https://fusion.qxsjcloud.com:9988/sf-api',

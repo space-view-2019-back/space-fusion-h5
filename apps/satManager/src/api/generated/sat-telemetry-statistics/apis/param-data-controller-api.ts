@@ -32,7 +32,11 @@ import type { CommonResponseListPackageParamVo } from '../models';
 // @ts-ignore
 import type { CommonResponseListParamJoinParamVo } from '../models';
 // @ts-ignore
+import type { CommonResponseListQueryParamResultVO } from '../models';
+// @ts-ignore
 import type { CommonResponseListSatelliteGnssData } from '../models';
+// @ts-ignore
+import type { CommonResponseListTelemetryDownloadTaskBO } from '../models';
 // @ts-ignore
 import type { CommonResponseMapStringListBParamData } from '../models';
 // @ts-ignore
@@ -65,16 +69,16 @@ import type { QuerySbtParamDataDTO } from '../models';
 export const ParamDataControllerApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
         /**
-         * 导出历史遥测参数数据到Excel文件
-         * @summary 历史遥测导出Excel
+         * 异步生成Excel并上传OBS，返回taskId供前端轮询
+         * @summary 提交批量遥测导出任务
          * @param {ParamDataQueryConditionDTO} paramDataQueryConditionDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        paramDataControllerExportToExcel: async (paramDataQueryConditionDTO: ParamDataQueryConditionDTO, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+        paramDataControllerBatchDownload: async (paramDataQueryConditionDTO: ParamDataQueryConditionDTO, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'paramDataQueryConditionDTO' is not null or undefined
-            assertParamExists('paramDataControllerExportToExcel', 'paramDataQueryConditionDTO', paramDataQueryConditionDTO)
-            const localVarPath = `/paramData/exportToExcel`;
+            assertParamExists('paramDataControllerBatchDownload', 'paramDataQueryConditionDTO', paramDataQueryConditionDTO)
+            const localVarPath = `/paramData/batchDownload`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -94,6 +98,36 @@ export const ParamDataControllerApiAxiosParamCreator = function (configuration?:
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
             localVarRequestOptions.data = serializeDataIfNeeded(paramDataQueryConditionDTO, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 查询当前用户7天内的批量导出任务状态
+         * @summary 查询批量遥测导出任务列表
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        paramDataControllerBatchDownloadList: async (options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/paramData/batchDownloadList`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -425,6 +459,42 @@ export const ParamDataControllerApiAxiosParamCreator = function (configuration?:
             };
         },
         /**
+         * 
+         * @summary 遥测查询(内部使用)
+         * @param {ParamDataQueryConditionDTO} paramDataQueryConditionDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        paramDataControllerQueryList: async (paramDataQueryConditionDTO: ParamDataQueryConditionDTO, options: RawAxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'paramDataQueryConditionDTO' is not null or undefined
+            assertParamExists('paramDataControllerQueryList', 'paramDataQueryConditionDTO', paramDataQueryConditionDTO)
+            const localVarPath = `/paramData/queryList`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(paramDataQueryConditionDTO, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
          * 查询参数数据
          * @summary 查询参数数据
          * @param {QueryParamDataDTO} queryParamDataDTO 
@@ -542,16 +612,28 @@ export const ParamDataControllerApiFp = function(configuration?: Configuration) 
     const localVarAxiosParamCreator = ParamDataControllerApiAxiosParamCreator(configuration)
     return {
         /**
-         * 导出历史遥测参数数据到Excel文件
-         * @summary 历史遥测导出Excel
+         * 异步生成Excel并上传OBS，返回taskId供前端轮询
+         * @summary 提交批量遥测导出任务
          * @param {ParamDataQueryConditionDTO} paramDataQueryConditionDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async paramDataControllerExportToExcel(paramDataQueryConditionDTO: ParamDataQueryConditionDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.paramDataControllerExportToExcel(paramDataQueryConditionDTO, options);
+        async paramDataControllerBatchDownload(paramDataQueryConditionDTO: ParamDataQueryConditionDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseString>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.paramDataControllerBatchDownload(paramDataQueryConditionDTO, options);
             const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
-            const localVarOperationServerBasePath = operationServerMap['ParamDataControllerApi.paramDataControllerExportToExcel']?.[localVarOperationServerIndex]?.url;
+            const localVarOperationServerBasePath = operationServerMap['ParamDataControllerApi.paramDataControllerBatchDownload']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
+         * 查询当前用户7天内的批量导出任务状态
+         * @summary 查询批量遥测导出任务列表
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async paramDataControllerBatchDownloadList(options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseListTelemetryDownloadTaskBO>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.paramDataControllerBatchDownloadList(options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ParamDataControllerApi.paramDataControllerBatchDownloadList']?.[localVarOperationServerIndex]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
@@ -672,6 +754,19 @@ export const ParamDataControllerApiFp = function(configuration?: Configuration) 
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
         },
         /**
+         * 
+         * @summary 遥测查询(内部使用)
+         * @param {ParamDataQueryConditionDTO} paramDataQueryConditionDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async paramDataControllerQueryList(paramDataQueryConditionDTO: ParamDataQueryConditionDTO, options?: RawAxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CommonResponseListQueryParamResultVO>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.paramDataControllerQueryList(paramDataQueryConditionDTO, options);
+            const localVarOperationServerIndex = configuration?.serverIndex ?? 0;
+            const localVarOperationServerBasePath = operationServerMap['ParamDataControllerApi.paramDataControllerQueryList']?.[localVarOperationServerIndex]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, localVarOperationServerBasePath || basePath);
+        },
+        /**
          * 查询参数数据
          * @summary 查询参数数据
          * @param {QueryParamDataDTO} queryParamDataDTO 
@@ -720,14 +815,23 @@ export const ParamDataControllerApiFactory = function (configuration?: Configura
     const localVarFp = ParamDataControllerApiFp(configuration)
     return {
         /**
-         * 导出历史遥测参数数据到Excel文件
-         * @summary 历史遥测导出Excel
+         * 异步生成Excel并上传OBS，返回taskId供前端轮询
+         * @summary 提交批量遥测导出任务
          * @param {ParamDataQueryConditionDTO} paramDataQueryConditionDTO 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        paramDataControllerExportToExcel(paramDataQueryConditionDTO: ParamDataQueryConditionDTO, options?: RawAxiosRequestConfig): AxiosPromise<void> {
-            return localVarFp.paramDataControllerExportToExcel(paramDataQueryConditionDTO, options).then((request) => request(axios, basePath));
+        paramDataControllerBatchDownload(paramDataQueryConditionDTO: ParamDataQueryConditionDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseString> {
+            return localVarFp.paramDataControllerBatchDownload(paramDataQueryConditionDTO, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 查询当前用户7天内的批量导出任务状态
+         * @summary 查询批量遥测导出任务列表
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        paramDataControllerBatchDownloadList(options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListTelemetryDownloadTaskBO> {
+            return localVarFp.paramDataControllerBatchDownloadList(options).then((request) => request(axios, basePath));
         },
         /**
          * 根据报告ID开始生成报告
@@ -820,6 +924,16 @@ export const ParamDataControllerApiFactory = function (configuration?: Configura
             return localVarFp.paramDataControllerQueryGnssData(querySatelliteGnssData, options).then((request) => request(axios, basePath));
         },
         /**
+         * 
+         * @summary 遥测查询(内部使用)
+         * @param {ParamDataQueryConditionDTO} paramDataQueryConditionDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        paramDataControllerQueryList(paramDataQueryConditionDTO: ParamDataQueryConditionDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListQueryParamResultVO> {
+            return localVarFp.paramDataControllerQueryList(paramDataQueryConditionDTO, options).then((request) => request(axios, basePath));
+        },
+        /**
          * 查询参数数据
          * @summary 查询参数数据
          * @param {QueryParamDataDTO} queryParamDataDTO 
@@ -857,13 +971,21 @@ export const ParamDataControllerApiFactory = function (configuration?: Configura
  */
 export interface ParamDataControllerApiInterface {
     /**
-     * 导出历史遥测参数数据到Excel文件
-     * @summary 历史遥测导出Excel
+     * 异步生成Excel并上传OBS，返回taskId供前端轮询
+     * @summary 提交批量遥测导出任务
      * @param {ParamDataQueryConditionDTO} paramDataQueryConditionDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    paramDataControllerExportToExcel(paramDataQueryConditionDTO: ParamDataQueryConditionDTO, options?: RawAxiosRequestConfig): AxiosPromise<void>;
+    paramDataControllerBatchDownload(paramDataQueryConditionDTO: ParamDataQueryConditionDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseString>;
+
+    /**
+     * 查询当前用户7天内的批量导出任务状态
+     * @summary 查询批量遥测导出任务列表
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    paramDataControllerBatchDownloadList(options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListTelemetryDownloadTaskBO>;
 
     /**
      * 根据报告ID开始生成报告
@@ -947,6 +1069,15 @@ export interface ParamDataControllerApiInterface {
     paramDataControllerQueryGnssData(querySatelliteGnssData: QuerySatelliteGnssData, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListSatelliteGnssData>;
 
     /**
+     * 
+     * @summary 遥测查询(内部使用)
+     * @param {ParamDataQueryConditionDTO} paramDataQueryConditionDTO 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    paramDataControllerQueryList(paramDataQueryConditionDTO: ParamDataQueryConditionDTO, options?: RawAxiosRequestConfig): AxiosPromise<CommonResponseListQueryParamResultVO>;
+
+    /**
      * 查询参数数据
      * @summary 查询参数数据
      * @param {QueryParamDataDTO} queryParamDataDTO 
@@ -980,14 +1111,24 @@ export interface ParamDataControllerApiInterface {
  */
 export class ParamDataControllerApi extends BaseAPI implements ParamDataControllerApiInterface {
     /**
-     * 导出历史遥测参数数据到Excel文件
-     * @summary 历史遥测导出Excel
+     * 异步生成Excel并上传OBS，返回taskId供前端轮询
+     * @summary 提交批量遥测导出任务
      * @param {ParamDataQueryConditionDTO} paramDataQueryConditionDTO 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      */
-    public paramDataControllerExportToExcel(paramDataQueryConditionDTO: ParamDataQueryConditionDTO, options?: RawAxiosRequestConfig) {
-        return ParamDataControllerApiFp(this.configuration).paramDataControllerExportToExcel(paramDataQueryConditionDTO, options).then((request) => request(this.axios, this.basePath));
+    public paramDataControllerBatchDownload(paramDataQueryConditionDTO: ParamDataQueryConditionDTO, options?: RawAxiosRequestConfig) {
+        return ParamDataControllerApiFp(this.configuration).paramDataControllerBatchDownload(paramDataQueryConditionDTO, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 查询当前用户7天内的批量导出任务状态
+     * @summary 查询批量遥测导出任务列表
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public paramDataControllerBatchDownloadList(options?: RawAxiosRequestConfig) {
+        return ParamDataControllerApiFp(this.configuration).paramDataControllerBatchDownloadList(options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -1087,6 +1228,17 @@ export class ParamDataControllerApi extends BaseAPI implements ParamDataControll
      */
     public paramDataControllerQueryGnssData(querySatelliteGnssData: QuerySatelliteGnssData, options?: RawAxiosRequestConfig) {
         return ParamDataControllerApiFp(this.configuration).paramDataControllerQueryGnssData(querySatelliteGnssData, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary 遥测查询(内部使用)
+     * @param {ParamDataQueryConditionDTO} paramDataQueryConditionDTO 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     */
+    public paramDataControllerQueryList(paramDataQueryConditionDTO: ParamDataQueryConditionDTO, options?: RawAxiosRequestConfig) {
+        return ParamDataControllerApiFp(this.configuration).paramDataControllerQueryList(paramDataQueryConditionDTO, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**

@@ -4,7 +4,8 @@ All URIs are relative to *http://10.67.206.11:32101/sat-telemetry-statistics*
 
 |Method | HTTP request | Description|
 |------------- | ------------- | -------------|
-|[**paramDataControllerExportToExcel**](#paramdatacontrollerexporttoexcel) | **POST** /paramData/exportToExcel | 历史遥测导出Excel|
+|[**paramDataControllerBatchDownload**](#paramdatacontrollerbatchdownload) | **POST** /paramData/batchDownload | 提交批量遥测导出任务|
+|[**paramDataControllerBatchDownloadList**](#paramdatacontrollerbatchdownloadlist) | **GET** /paramData/batchDownloadList | 查询批量遥测导出任务列表|
 |[**paramDataControllerGenerateParamData**](#paramdatacontrollergenerateparamdata) | **POST** /paramData/generateParamData | 参数报告生成|
 |[**paramDataControllerImageGenerate**](#paramdatacontrollerimagegenerate) | **POST** /paramData/imageGenerate | 图像生成|
 |[**paramDataControllerJoinParam**](#paramdatacontrollerjoinparam) | **POST** /paramData/joinParam | 参数关联参数|
@@ -14,14 +15,15 @@ All URIs are relative to *http://10.67.206.11:32101/sat-telemetry-statistics*
 |[**paramDataControllerQueryForEcharts**](#paramdatacontrollerqueryforecharts) | **POST** /paramData/queryForEcharts | 获得历史遥测参数数据(为Echarts显示特殊优化)|
 |[**paramDataControllerQueryForTable**](#paramdatacontrollerqueryfortable) | **POST** /paramData/queryForTable | 获得历史遥测参数数据(为Table显示特殊优化)|
 |[**paramDataControllerQueryGnssData**](#paramdatacontrollerquerygnssdata) | **POST** /paramData/queryGnssData | 查询GNSS数据|
+|[**paramDataControllerQueryList**](#paramdatacontrollerquerylist) | **POST** /paramData/queryList | 遥测查询(内部使用)|
 |[**paramDataControllerQueryParam**](#paramdatacontrollerqueryparam) | **POST** /paramData/queryParam | 查询参数数据|
 |[**paramDataControllerSbtParamData**](#paramdatacontrollersbtparamdata) | **POST** /paramData/sbtQuery | SBT参数数据查询|
 |[**paramDataControllerUnpackPackage**](#paramdatacontrollerunpackpackage) | **POST** /paramData/unpackPackage | 遥测包解析|
 
-# **paramDataControllerExportToExcel**
-> paramDataControllerExportToExcel(paramDataQueryConditionDTO)
+# **paramDataControllerBatchDownload**
+> CommonResponseString paramDataControllerBatchDownload(paramDataQueryConditionDTO)
 
-导出历史遥测参数数据到Excel文件
+异步生成Excel并上传OBS，返回taskId供前端轮询
 
 ### Example
 
@@ -37,7 +39,7 @@ const apiInstance = new ParamDataControllerApi(configuration);
 
 let paramDataQueryConditionDTO: ParamDataQueryConditionDTO; //
 
-const { status, data } = await apiInstance.paramDataControllerExportToExcel(
+const { status, data } = await apiInstance.paramDataControllerBatchDownload(
     paramDataQueryConditionDTO
 );
 ```
@@ -51,7 +53,7 @@ const { status, data } = await apiInstance.paramDataControllerExportToExcel(
 
 ### Return type
 
-void (empty response body)
+**CommonResponseString**
 
 ### Authorization
 
@@ -60,7 +62,51 @@ No authorization required
 ### HTTP request headers
 
  - **Content-Type**: application/json
- - **Accept**: Not defined
+ - **Accept**: */*
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+|**200** | OK |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **paramDataControllerBatchDownloadList**
+> CommonResponseListTelemetryDownloadTaskBO paramDataControllerBatchDownloadList()
+
+查询当前用户7天内的批量导出任务状态
+
+### Example
+
+```typescript
+import {
+    ParamDataControllerApi,
+    Configuration
+} from './api';
+
+const configuration = new Configuration();
+const apiInstance = new ParamDataControllerApi(configuration);
+
+const { status, data } = await apiInstance.paramDataControllerBatchDownloadList();
+```
+
+### Parameters
+This endpoint does not have any parameters.
+
+
+### Return type
+
+**CommonResponseListTelemetryDownloadTaskBO**
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: Not defined
+ - **Accept**: */*
 
 
 ### HTTP response details
@@ -519,6 +565,57 @@ const { status, data } = await apiInstance.paramDataControllerQueryGnssData(
 ### Return type
 
 **CommonResponseListSatelliteGnssData**
+
+### Authorization
+
+No authorization required
+
+### HTTP request headers
+
+ - **Content-Type**: application/json
+ - **Accept**: */*
+
+
+### HTTP response details
+| Status code | Description | Response headers |
+|-------------|-------------|------------------|
+|**200** | OK |  -  |
+
+[[Back to top]](#) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to Model list]](../README.md#documentation-for-models) [[Back to README]](../README.md)
+
+# **paramDataControllerQueryList**
+> CommonResponseListQueryParamResultVO paramDataControllerQueryList(paramDataQueryConditionDTO)
+
+
+### Example
+
+```typescript
+import {
+    ParamDataControllerApi,
+    Configuration,
+    ParamDataQueryConditionDTO
+} from './api';
+
+const configuration = new Configuration();
+const apiInstance = new ParamDataControllerApi(configuration);
+
+let paramDataQueryConditionDTO: ParamDataQueryConditionDTO; //
+
+const { status, data } = await apiInstance.paramDataControllerQueryList(
+    paramDataQueryConditionDTO
+);
+```
+
+### Parameters
+
+|Name | Type | Description  | Notes|
+|------------- | ------------- | ------------- | -------------|
+| **paramDataQueryConditionDTO** | **ParamDataQueryConditionDTO**|  | |
+
+
+### Return type
+
+**CommonResponseListQueryParamResultVO**
 
 ### Authorization
 

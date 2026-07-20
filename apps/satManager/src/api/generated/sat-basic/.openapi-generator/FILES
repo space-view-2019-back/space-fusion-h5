@@ -2,6 +2,7 @@
 .npmignore
 api.ts
 apis/auth-range-controller-api.ts
+apis/batch-download-controller-api.ts
 apis/channel-data-controller-api.ts
 apis/constellation-controller-api.ts
 apis/custom-dict-controller-api.ts
@@ -16,6 +17,7 @@ apis/param-image-controller-api.ts
 apis/param-report-api.ts
 apis/provider-controller-api.ts
 apis/satellite-controller-api.ts
+apis/satellite-ext-controller-api.ts
 apis/satellite-unit-controller-api.ts
 apis/satellite-unit-total-controller-api.ts
 apis/station-controller-api.ts
@@ -56,6 +58,7 @@ docs/BParamData.md
 docs/BParamReport.md
 docs/BProvider.md
 docs/BSatellite.md
+docs/BSatelliteExt.md
 docs/BSatelliteUnit.md
 docs/BStation.md
 docs/BTaskData.md
@@ -66,6 +69,8 @@ docs/BWatchApplyCache.md
 docs/BWatchRule.md
 docs/BatchCheckConflictPlanBO.md
 docs/BatchDataTransmissionTaskEditVO.md
+docs/BatchDownloadControllerApi.md
+docs/BatchDownloadPathDTO.md
 docs/BatchRemoveDTO.md
 docs/BatchRemoveInsDTO.md
 docs/BatchSaveImagingTaskEditVO.md
@@ -79,6 +84,7 @@ docs/ChannelDataControllerApi.md
 docs/ChannelDataNotifyDto.md
 docs/CheckConflictPlanBO.md
 docs/CommonResponse.md
+docs/CommonResponseBSatelliteExt.md
 docs/CommonResponseBatchSaveInstructionSeqDTO.md
 docs/CommonResponseBoolean.md
 docs/CommonResponseLastTelemetryPlanVO.md
@@ -86,8 +92,10 @@ docs/CommonResponseListAuthRangeVo.md
 docs/CommonResponseListBConstellation.md
 docs/CommonResponseListBInstruction.md
 docs/CommonResponseListBProvider.md
+docs/CommonResponseListBSatelliteExt.md
 docs/CommonResponseListBStation.md
 docs/CommonResponseListBUserSequence.md
+docs/CommonResponseListBatchDownloadPathDTO.md
 docs/CommonResponseListInstructionJoinParamVo.md
 docs/CommonResponseListInstructionLogVo.md
 docs/CommonResponseListLong.md
@@ -95,6 +103,7 @@ docs/CommonResponseListPackageGroup.md
 docs/CommonResponseListQueryWatchGroupVo.md
 docs/CommonResponseListRTelemetryPlanInstruction.md
 docs/CommonResponseListSDingTalkLog.md
+docs/CommonResponseListSatelliteExtDTO.md
 docs/CommonResponseListScreenProviderVo.md
 docs/CommonResponseListSearchParamVo.md
 docs/CommonResponseListShowSatelliteVo.md
@@ -247,6 +256,8 @@ docs/STelemetryPlanInstructionLog.md
 docs/SatelliteControllerApi.md
 docs/SatelliteControllerUpdateAvatarRequest.md
 docs/SatelliteExpInfo.md
+docs/SatelliteExtControllerApi.md
+docs/SatelliteExtDTO.md
 docs/SatelliteScreenVo.md
 docs/SatelliteTotalVo.md
 docs/SatelliteUnitControllerApi.md
@@ -320,6 +331,7 @@ models/auth-range-vo.ts
 models/auth-sort-change-dto.ts
 models/batch-check-conflict-plan-bo.ts
 models/batch-data-transmission-task-edit-vo.ts
+models/batch-download-path-dto.ts
 models/batch-remove-dto.ts
 models/batch-remove-ins-dto.ts
 models/batch-save-imaging-task-edit-vo.ts
@@ -346,6 +358,7 @@ models/bparam-data.ts
 models/bparam-report.ts
 models/bparam.ts
 models/bprovider.ts
+models/bsatellite-ext.ts
 models/bsatellite-unit.ts
 models/bsatellite.ts
 models/bstation.ts
@@ -360,11 +373,14 @@ models/channel-data-notify-dto.ts
 models/check-conflict-plan-bo.ts
 models/common-response-batch-save-instruction-seq-dto.ts
 models/common-response-boolean.ts
+models/common-response-bsatellite-ext.ts
 models/common-response-last-telemetry-plan-vo.ts
 models/common-response-list-auth-range-vo.ts
+models/common-response-list-batch-download-path-dto.ts
 models/common-response-list-bconstellation.ts
 models/common-response-list-binstruction.ts
 models/common-response-list-bprovider.ts
+models/common-response-list-bsatellite-ext.ts
 models/common-response-list-bstation.ts
 models/common-response-list-buser-sequence.ts
 models/common-response-list-instruction-join-param-vo.ts
@@ -373,6 +389,7 @@ models/common-response-list-long.ts
 models/common-response-list-package-group.ts
 models/common-response-list-query-watch-group-vo.ts
 models/common-response-list-rtelemetry-plan-instruction.ts
+models/common-response-list-satellite-ext-dto.ts
 models/common-response-list-screen-provider-vo.ts
 models/common-response-list-sding-talk-log.ts
 models/common-response-list-search-param-vo.ts
@@ -512,6 +529,7 @@ models/rule-param-vo.ts
 models/ruser-sequence-instruction.ts
 models/satellite-controller-update-avatar-request.ts
 models/satellite-exp-info.ts
+models/satellite-ext-dto.ts
 models/satellite-screen-vo.ts
 models/satellite-total-vo.ts
 models/satellite-unit-person-info-bo.ts

@@ -6,8 +6,10 @@
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
 **taskId** | **string** |  | [optional] [default to undefined]
+**userId** | **string** |  | [optional] [default to undefined]
 **items** | [**Array&lt;OrbitDownloadItemBO&gt;**](OrbitDownloadItemBO.md) |  | [optional] [default to undefined]
 **status** | **string** |  | [optional] [default to undefined]
+**fileName** | **string** |  | [optional] [default to undefined]
 **obsUrl** | **string** |  | [optional] [default to undefined]
 **obsFileName** | **string** |  | [optional] [default to undefined]
 **createTime** | **string** |  | [optional] [default to undefined]
@@ -20,8 +22,10 @@ import { OrbitDownloadTaskBO } from './api';
 
 const instance: OrbitDownloadTaskBO = {
     taskId,
+    userId,
     items,
     status,
+    fileName,
     obsUrl,
     obsFileName,
     createTime,

@@ -28,7 +28,9 @@ docs/CommonResponseListFindAlgorithmVo.md
 docs/CommonResponseListMapStringObject.md
 docs/CommonResponseListPackageParamVo.md
 docs/CommonResponseListParamJoinParamVo.md
+docs/CommonResponseListQueryParamResultVO.md
 docs/CommonResponseListSatelliteGnssData.md
+docs/CommonResponseListTelemetryDownloadTaskBO.md
 docs/CommonResponseMapStringListBParamData.md
 docs/CommonResponseMapStringParamChartInfoVO.md
 docs/CommonResponseObject.md
@@ -66,6 +68,7 @@ docs/QueryOrbitalCtlCalcDTO.md
 docs/QueryPackagePageDTO.md
 docs/QueryPackageParamDTO.md
 docs/QueryParamDataDTO.md
+docs/QueryParamResultVO.md
 docs/QuerySatelliteGnssData.md
 docs/QuerySbtParamDataDTO.md
 docs/RStationDetail.md
@@ -75,6 +78,7 @@ docs/SatelliteGnssData.md
 docs/ShowFramePackageVo.md
 docs/ShowFrameVo.md
 docs/ShowPackageVo.md
+docs/TelemetryDownloadTaskBO.md
 docs/UserBasicInfoVo.md
 git_push.sh
 index.ts
@@ -96,7 +100,9 @@ models/common-response-list-find-algorithm-vo.ts
 models/common-response-list-map-string-object.ts
 models/common-response-list-package-param-vo.ts
 models/common-response-list-param-join-param-vo.ts
+models/common-response-list-query-param-result-vo.ts
 models/common-response-list-satellite-gnss-data.ts
+models/common-response-list-telemetry-download-task-bo.ts
 models/common-response-map-string-list-bparam-data.ts
 models/common-response-map-string-param-chart-info-vo.ts
 models/common-response-object.ts
@@ -133,6 +139,7 @@ models/query-orbital-ctl-calc-dto.ts
 models/query-package-page-dto.ts
 models/query-package-param-dto.ts
 models/query-param-data-dto.ts
+models/query-param-result-vo.ts
 models/query-satellite-gnss-data.ts
 models/query-sbt-param-data-dto.ts
 models/rstation-detail.ts
@@ -142,4 +149,5 @@ models/show-frame-package-vo.ts
 models/show-frame-vo.ts
 models/show-package-vo.ts
 models/stelemetry-plan-instruction-log.ts
+models/telemetry-download-task-bo.ts
 models/user-basic-info-vo.ts

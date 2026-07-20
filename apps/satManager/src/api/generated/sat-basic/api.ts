@@ -15,6 +15,7 @@
 
 
 export * from './apis/auth-range-controller-api';
+export * from './apis/batch-download-controller-api';
 export * from './apis/channel-data-controller-api';
 export * from './apis/constellation-controller-api';
 export * from './apis/custom-dict-controller-api';
@@ -29,6 +30,7 @@ export * from './apis/param-image-controller-api';
 export * from './apis/param-report-api';
 export * from './apis/provider-controller-api';
 export * from './apis/satellite-controller-api';
+export * from './apis/satellite-ext-controller-api';
 export * from './apis/satellite-unit-controller-api';
 export * from './apis/satellite-unit-total-controller-api';
 export * from './apis/station-controller-api';

@@ -27,6 +27,7 @@ import {
   ParamReportApi,
   ProviderControllerApi,
   SatelliteControllerApi,
+  SatelliteExtControllerApi,
   // SatelliteStationControllerApi,
   SatelliteUnitControllerApi,
   SatelliteUnitTotalControllerApi,
@@ -272,6 +273,12 @@ export const providerApi = new ProviderControllerApi(
 )
 
 export const satelliteApi = new SatelliteControllerApi(
+  basicApiConfiguration,
+  undefined,
+  axiosInstance
+)
+
+export const satelliteExtApi = new SatelliteExtControllerApi(
   basicApiConfiguration,
   undefined,
   axiosInstance
