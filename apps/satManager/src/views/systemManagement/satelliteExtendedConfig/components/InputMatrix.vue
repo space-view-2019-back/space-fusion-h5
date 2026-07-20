@@ -280,7 +280,7 @@ const handlePaste = (event: ClipboardEvent) => {
   gap: 4px;
   padding: 12px;
   border-radius: 8px;
-  background: var(--fill-color, #f5f7fa);
+  background: var(--fill-light, #f5f7fa);
 }
 
 .input-matrix-bracket {
