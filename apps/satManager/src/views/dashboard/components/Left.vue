@@ -28,7 +28,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 
 import { useRoute } from 'vue-router'
 
@@ -162,37 +162,28 @@ const getOverview = async (satelliteIds: string[]) => {
 const keyInformationRef = ref<InstanceType<typeof KeyInformation>>()
 
 // KeyInformation 虚拟化后末尾行可能未渲染，DOM 查询失效，
-// 改调组件暴露的 scrollToBottom（内部走 virtualizer.scrollToIndex）
+// 改调组件暴露的 scrollToBottom（内部走 virtualizer.scrollToIndex）。
+// 仅在有新数据到达时触发一次（见 startAutoGetUserMessage 的签名比对）；
+// 原 5s 定时器无条件滚动，动态测高模式下 scrollToIndex 的 rAF 重试循环
+// 会反复追逐抖动的 getTotalSize，与轮询全量重渲染叠加导致滚动条上下乱跳
 const scrollBottom = () => {
-  keyInformationRef.value?.scrollToBottom()
-}
-
-const startAutoFocusOnBottom = async () => {
-  while (!isExit.value) {
-    if (showTransitInformation.value) {
-      await new Promise((resolve) => setTimeout(resolve, 1000 * 5))
-      continue
-    }
-    if (isAutoFocus.value) {
-      scrollBottom()
-    }
-    await new Promise((resolve) => setTimeout(resolve, 1000 * 5))
+  if (isAutoFocus.value) {
+    nextTick(() => keyInformationRef.value?.scrollToBottom())
   }
 }
-
-onMounted(() => {
-  setTimeout(() => {
-    startAutoFocusOnBottom()
-  }, 5000)
-})
-onBeforeUnmount(() => {
-  isExit.value = true
-})
 
 const keyInformations = ref<any[]>([])
 const satelliteOptions = computed(() => appStore.satelliteGroupCascader)
 const isAutoFocus = ref(true)
 const messageId1 = ref('')
+
+// 消息列表签名：内容未变时不替换数组引用。
+// 3s 轮询此前即使数据相同也全量替换，引发连锁反应：
+// deep watch 全量重建 → 全部行重渲染 → innerHTML 重写 → 动态测高抖动
+// → getTotalSize 波动 → phantom 高度与校正滚动使滚动条来回跳动
+const messageSignature = (list: any[]) =>
+  JSON.stringify(list.map((i) => [i.id, i.insertTime, i.content]))
+const lastMessageSig = ref('')
 
 const startAutoGetUserMessage = async (satelliteIds: string[]) => {
   const _messageId = getRandomId()
@@ -205,6 +196,7 @@ const startAutoGetUserMessage = async (satelliteIds: string[]) => {
     }
     if (satelliteIds.length === 0) {
       keyInformations.value = []
+      lastMessageSig.value = ''
       await new Promise((resolve) => setTimeout(resolve, 1000 * 3))
       continue
     }
@@ -213,7 +205,14 @@ const startAutoGetUserMessage = async (satelliteIds: string[]) => {
       menuId: route.meta.id,
     } as any)
     if (promise?.data?.status) {
-      keyInformations.value = promise.data.info || []
+      const list = promise.data.info || []
+      const sig = messageSignature(list)
+      // 签名相同则保持原数组引用，滚动条不再因“相同数据”抖动
+      if (sig !== lastMessageSig.value) {
+        lastMessageSig.value = sig
+        keyInformations.value = list
+        scrollBottom()
+      }
     }
     await new Promise((resolve) => setTimeout(resolve, 1000 * 3))
   }
