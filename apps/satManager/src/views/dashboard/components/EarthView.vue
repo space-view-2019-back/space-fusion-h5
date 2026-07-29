@@ -3,392 +3,258 @@
     class="viewer-container"
     :class="{ 'viewer-container-full': !isShowKeyInformations }"
   >
-    <!-- TODO: 需要实现 Cesium 地球视图 -->
-    <vc-viewer ref="vcViewer" v-bind="viewerOptions" @ready="ready">
-      <vc-layer-imagery :sort-order="20">
-        <vc-imagery-provider-tianditu
-          map-style="cia_w"
-          token="d5bfee021b7bd548a4c24cd3fe22031c"
-        />
-      </vc-layer-imagery>
-      <vc-layer-imagery :sort-order="10">
-        <vc-imagery-provider-tianditu
-          map-style="img_w"
-          token="d5bfee021b7bd548a4c24cd3fe22031c"
-          ref="provider"
-        />
-      </vc-layer-imagery>
-      <vc-datasource-czml
-        :czml="czml"
-        @click="clickCzml"
-        @ready="readyCzml"
-        @clickout="clickCzmlOut"
-      />
-    </vc-viewer>
-    <!-- 动画 -->
+    <!-- Three.js 线条地球挂载点 -->
+    <div ref="containerRef" class="earth-container"></div>
+    <!-- 动画（时间控制，组件本体零改动，底层时钟已换为自定义播放时钟） -->
     <Animation
       class="animation-constainer"
-      :isPaused="isPaused"
-      :dateTime="dateTime"
-      @update-multiplier="updateMultiplier"
-      @reset-time="resetTime"
-      @pause-animation="pauseAnimation"
+      :is-paused="!shouldAnimate"
+      :date-time="dateTimeStrings"
+      @update-multiplier="onUpdateMultiplier"
+      @reset-time="onResetTime"
+      @pause-animation="onPauseAnimation"
     />
     <!-- 功能列表 -->
     <div class="cesium-btns">
       <Button link :icon="HomeFilled" @click="resetView" />
     </div>
-    <!-- 鹰眼地图 -->
-    <!-- <eye-view
-      class="eye-view"
-      :currentClickedCzml="currentClickedCzml"
-      :multiplier="multiplier"
-    /> -->
+    <!-- 轻量时间轴（替代 Cesium 内置 timeline，由播放时钟驱动；可拖拽 scrub，卫星随 scrub 时间联动） -->
+    <div
+      ref="timelineEl"
+      class="timeline-mini"
+      :class="{ 'is-scrubbing': isScrubbing }"
+      @pointerdown="onTimelineDown"
+      @pointermove="onTimelineMove"
+      @pointerup="onTimelineUp"
+      @pointercancel="onTimelineUp"
+    >
+      <div class="timeline-mini__track"></div>
+      <template v-for="tick in timelineTicks" :key="tick.t">
+        <span
+          class="timeline-mini__tick"
+          :class="{ 'is-major': tick.major, 'is-date': tick.isDate }"
+          :style="{ left: `${tick.x}px` }"
+        ></span>
+        <span
+          v-if="tick.label"
+          class="timeline-mini__tick-label"
+          :class="{ 'is-date': tick.isDate }"
+          :style="{ left: `${tick.x}px` }"
+        >
+          {{ tick.label }}
+        </span>
+      </template>
+      <div class="timeline-mini__needle"></div>
+      <div class="timeline-mini__label">
+        {{ dateTimeStrings[0] }} {{ dateTimeStrings[1] }}
+      </div>
+    </div>
     <div class="bottom-mask"></div>
   </div>
 </template>
 
 <script setup lang="ts">
+import * as THREE from 'three'
 import { HomeFilled } from '@element-plus/icons-vue'
 
-import { computed, nextTick, onBeforeUnmount, onMounted, watch } from 'vue'
-import { shallowRef } from 'vue'
-import { ref } from 'vue'
-
-import { useRoute } from 'vue-router'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import { Button } from '@monorepo/ui'
 
-import baseStationIcon from '@/assets/images/bigScreen/base-station2.png'
-import starmx from '@/assets/images/bigScreen/starmx.jpg'
-import starmy from '@/assets/images/bigScreen/starmy.jpg'
-import starmz from '@/assets/images/bigScreen/starmz.jpg'
-import starpx from '@/assets/images/bigScreen/starpx.jpg'
-import starpy from '@/assets/images/bigScreen/starpy.jpg'
-import starpz from '@/assets/images/bigScreen/starpz.jpg'
 import { useMonitorCenterStore } from '@/store/modules/monitorCenter'
-import {
-  addBlinkingPoint,
-  bindRendering,
-  dynamicWall,
-  loadGeoJson,
-  timeFormat,
-} from '@/utils/cesiumUtil'
 import eventbus from '@/utils/eventbus'
-import { cesiumApi } from '@/utils/generatedRequest'
 
-import { hainan, mainland, taiwan } from '../config/bounds'
+import { useBaseStations } from '../hooks/useBaseStations'
+import { usePlaybackClock } from '../hooks/usePlaybackClock'
+import { useThreeEarth } from '../hooks/useThreeEarth'
+import { useTimelineScale } from '../hooks/useTimelineScale'
+import { useTleSatellites } from '../hooks/useTleSatellites'
+import { useTransitLink } from '../hooks/useTransitLink'
+import { BLINK_POINT, CHINA_DATA_URL, WORLD_DATA_URL } from '../three/constants'
+import { lngLatToVector3 } from '../three/geoSegments'
 import Animation from './Animation.vue'
 
 const monitorCenterStore = useMonitorCenterStore()
-const route = useRoute()
 const isShowKeyInformations = computed(
   () => monitorCenterStore.isShowKeyInformations
 )
-const viewer = shallowRef<any>(null)
 
-const viewerOptions = {
-  animation: true,
-  baseLayerPicker: false,
-  infoBox: false,
-  shouldAnimate: true,
-  scene3DOnly: false,
-  sceneModePicker: false,
-  logo: false,
-  homeButton: false,
-  timeline: true,
-  selectionIndicator: false,
-}
-const isPaused = ref(false)
-const dateTime = ref<string[]>([])
-const multiplier = ref(1)
-const updateMultiplier = (_multiplier: number) => {
-  viewer.value.clockViewModel.multiplier = _multiplier
-  multiplier.value = _multiplier
-  updateTime()
-  viewer.value.clockViewModel.shouldAnimate = true
+const containerRef = ref<HTMLElement | null>(null)
+
+// 场景核心：地球/大气/线框/控制器
+const earth = useThreeEarth()
+
+// 播放时钟（替代 Cesium clockViewModel，驱动 Animation 与卫星传播）
+const {
+  currentTime,
+  shouldAnimate,
+  dateTimeStrings,
+  onTick,
+  setMultiplier,
+  seek,
+  setScrubbing,
+  pause,
+  resume,
+  reset,
+} = usePlaybackClock()
+
+// 时间轴刻度尺：指针恒居中标示"现在"，时间/日期刻度随模拟时间滚动
+const {
+  el: timelineEl,
+  ticks: timelineTicks,
+  timeAtX,
+} = useTimelineScale({
+  currentTime,
+  onTick,
+})
+
+/**
+ * 时间轴拖拽 scrub（原 Cesium timeline 的拖动语义）：
+ * 指针位置 → timeAtX 折算模拟时间 → seek，卫星/轨道/时钟读数逐帧联动；
+ * scrub 期间冻结时钟自增，松手后从 scrub 位置按原倍率继续播放
+ */
+const isScrubbing = ref(false)
+
+const onTimelineDown = (e: PointerEvent) => {
+  const el = timelineEl.value
+  if (!el) return
+  isScrubbing.value = true
+  setScrubbing(true)
+  el.setPointerCapture(e.pointerId)
+  seek(timeAtX(e.clientX - el.getBoundingClientRect().left))
 }
 
-const updateTime = () => {
-  const currentTime = viewer.value.clock.currentTime
-  const newTime = Cesium.JulianDate.addHours(
-    currentTime,
-    8,
-    new Cesium.JulianDate()
-  ) // 直接加8小时
-  const updatedIsoString = Cesium.JulianDate.toIso8601(newTime)
-  dateTime.value = updatedIsoString.slice(0, 19).split('T')
+const onTimelineMove = (e: PointerEvent) => {
+  if (!isScrubbing.value) return
+  const el = timelineEl.value
+  if (!el) return
+  seek(timeAtX(e.clientX - el.getBoundingClientRect().left))
 }
 
-const resetTime = () => {
-  isPaused.value = false
-  viewer.value.clockViewModel.currentTime = Cesium.JulianDate.now()
-  updateTime()
+const onTimelineUp = () => {
+  if (!isScrubbing.value) return
+  isScrubbing.value = false
+  setScrubbing(false)
 }
-const pauseAnimation = (value: boolean) => {
-  isPaused.value = value
-  viewer.value.clockViewModel.shouldAnimate = !value
+
+// 卫星轨道（eventbus satelliteSelectChange → TLE+satellite.js 惯性椭圆 → 点位/轨道/label）
+const tle = useTleSatellites({
+  getEarthGroup: earth.getEarthGroup,
+  onTick,
+  getViewportHeight: earth.getViewportHeight,
+})
+
+// 基站（eventbus stationSelectChange → 标记/label/扩散圆）
+const stations = useBaseStations({
+  getEarthGroup: earth.getEarthGroup,
+  onFrame: earth.onFrame,
+})
+
+// 过境信号链路（transitActiveChange → 弧线/数据包/辉光 + 地面站 ping 提速/天线追星）
+useTransitLink({
+  getEarthGroup: earth.getEarthGroup,
+  onFrame: earth.onFrame,
+  getSatellitePosition: tle.getSatellitePosition,
+  setStationLinked: stations.setStationLinked,
+  setStationAim: stations.setStationAim,
+})
+
+/** Animation.vue 事件换绑：接口不变，底层指向自定义时钟 */
+const onUpdateMultiplier = (multiplier: number) => {
+  setMultiplier(multiplier)
 }
+const onResetTime = () => {
+  reset()
+}
+const onPauseAnimation = (paused: boolean) => {
+  if (paused) {
+    pause()
+  } else {
+    resume()
+  }
+}
+
 const resetView = () => {
-  if (!viewer.value) return
-  viewer.value.camera.flyTo({
-    destination: {
-      x: -5702903.510657856,
-      y: 21283525.65243803,
-      z: 12700157.984028917,
-    },
-    orientation: {
-      heading: 6.283185307179586,
-      pitch: -1.5707963267948966,
-      roll: 0,
-    },
+  earth.resetView()
+}
+
+/** 闪烁点释放器（onFrame 反注册 + 纹理/材质 dispose） */
+const blinkDisposers: Array<() => void> = []
+
+/**
+ * 深圳闪烁点（原 Cesium addBlinkingPoint 的 Three.js 迁移）：
+ * 脉冲 sprite，正弦周期 ~2s，alpha 0.3~1.0
+ */
+const createBlinkPoint = () => {
+  const canvas = document.createElement('canvas')
+  canvas.width = 32
+  canvas.height = 32
+  const ctx = canvas.getContext('2d')
+  if (!ctx) return
+  ctx.fillStyle = BLINK_POINT.color
+  ctx.beginPath()
+  ctx.arc(16, 16, 10, 0, Math.PI * 2)
+  ctx.fill()
+
+  const texture = new THREE.CanvasTexture(canvas)
+  const material = new THREE.SpriteMaterial({
+    map: texture,
+    transparent: true,
+    depthWrite: false,
   })
-  viewer.value.trackedEntity = undefined
-}
-const czml = shallowRef<any[]>([])
-const clickCzml = (e: any) => {
-  console.log(e)
-}
-const readyCzml = (e: any) => {
-  console.log(e)
-}
-const clickCzmlOut = (e: any) => {
-  console.log(e)
-}
-const czmlLoading = ref(false)
-/** 当前选中的卫星 ID，用于每小时定时刷新 */
-const currentSatelliteIds = ref<string[]>([])
+  const sprite = new THREE.Sprite(material)
+  // 球面略上偏移防 z-fighting
+  sprite.position.copy(lngLatToVector3(BLINK_POINT.lng, BLINK_POINT.lat, 1.002))
+  sprite.scale.set(0.02, 0.02, 1)
+  earth.getEarthGroup().add(sprite)
 
-const getCzmlData = async (satelliteIds: string[]) => {
-  if (satelliteIds.length === 0) {
-    czml.value = []
-    czmlLoading.value = false
-    return
-  }
-  czmlLoading.value = true
-  let result = await cesiumApi.cesiumControllerGetCzmlByCondition({
-    satelliteIds: satelliteIds,
-    menuId: route.meta.id!,
+  const unregister = earth.onFrame((elapsedMs) => {
+    material.opacity = 0.65 + 0.35 * Math.sin((elapsedMs / 1000) * Math.PI)
   })
-  czml.value = handleCzml(result.data.info!)
-  czmlLoading.value = false
-}
-
-/** 卫星选择变更：更新缓存的 ID 并请求 CZML，同时供每小时定时器使用 */
-const onSatelliteSelectChange = (satelliteIds: string[]) => {
-  currentSatelliteIds.value = satelliteIds
-  getCzmlData(satelliteIds)
-}
-
-/** 每小时刷新 CZML 的定时器句柄 */
-let czmlRefreshTimer: ReturnType<typeof setInterval> | undefined
-
-const handleCzml = (czmlStr: string) => {
-  try {
-    const czml = JSON.parse(czmlStr)
-    czml.forEach((e: any) => {
-      if (e.path) {
-        e.path.material.solidColor.color.rgba = [137, 198, 215, 240]
-      }
-      const labelOffset = e?.label?.pixelOffset
-      if (labelOffset?.cartesian2) {
-        labelOffset.cartesian2 = [0, -45]
-        e.label.verticalOrigin = 'BOTTOM'
-        e.label.horizontalOrigin = 'CENTER'
-      }
-    })
-    return czml
-  } catch (error) {
-    console.error(error)
-    return []
-  }
-}
-
-const addBaseStation = (
-  stationList: {
-    id: string
-    name: string
-    providerId: string
-    longitude: number
-    latitude: number
-    altitude: number
-  }[]
-) => {
-  const stationIdList: string[] = []
-  const baseStationEntities = stationList.map((e) => {
-    stationIdList.push(e.id)
-    const phaseOffset = Math.random()
-    return {
-      id: e.id,
-      name: '基站图标',
-      position: Cesium.Cartesian3.fromDegrees(e.longitude, e.latitude, 55000.0),
-      label: {
-        text: e.name,
-        scale: 0.5,
-        font: '24px Helvetica',
-        fillColor: Cesium.Color.WHITE,
-        outlineColor: Cesium.Color.BLACK,
-        outlineWidth: 2,
-        style: Cesium.LabelStyle.FILL_AND_OUTLINE,
-        pixelOffset: new Cesium.Cartesian2(0, 6),
-      },
-      billboard: {
-        image: baseStationIcon,
-        scale: 1.0,
-        width: 24,
-        height: 39,
-        scaleByDistance: new Cesium.NearFarScalar(1.5e2, 2.0, 1.5e7, 0.5),
-      },
-      ellipse: {
-        height: 12,
-        semiMinorAxis: 1700000.0,
-        semiMajorAxis: 1700000.0,
-        material: new (Cesium as any).EllipsoidFadeMaterialProperty(
-          new Cesium.Color(24 / 255, 1, 240 / 255, 0.4),
-          3000,
-          phaseOffset
-        ),
-      },
-      raw: e,
-    }
-  })
-  // 删除entities中不存在的id
-  const removeIdList: string[] = []
-  viewer.value.entities.values.forEach((entity: any) => {
-    const { id } = entity.defParams || {}
-    if (!stationIdList.includes(entity.id) && entity.name === '基站图标') {
-      removeIdList.push(entity.id)
-    }
-  })
-  removeIdList.forEach((id) => {
-    viewer.value.entities.removeById(id)
-  })
-
-  // 添加entities中不存在的id
-  baseStationEntities.forEach((e) => {
-    if (!viewer.value.entities.getById(e.id)) {
-      let entity = viewer.value.entities.add(e)
-      entity.addProperty('defParams')
-      entity.defParams = {
-        id: e.id,
-        name: e.name,
-        providerId: e.raw.providerId,
-        longitude: e.raw.longitude,
-        latitude: e.raw.latitude,
-        altitude: e.raw.altitude,
-      }
-    }
+  blinkDisposers.push(unregister, () => {
+    texture.dispose()
+    material.dispose()
   })
 }
 
 onMounted(() => {
-  eventbus.$on('satelliteSelectChange', onSatelliteSelectChange)
-  eventbus.$on('stationSelectChange', addBaseStation)
-  // 每隔一小时请求一次 CZML 数据
-  czmlRefreshTimer = setInterval(
-    () => {
-      getCzmlData(currentSatelliteIds.value)
-    },
-    60 * 60 * 1000
+  if (!containerRef.value) return
+  earth.init(containerRef.value)
+  // 地理数据异步加载，失败内部降级为纯色球，不阻塞
+  earth.loadGeoLayers(
+    import.meta.env.BASE_URL + WORLD_DATA_URL,
+    import.meta.env.BASE_URL + CHINA_DATA_URL
   )
+  createBlinkPoint()
+  // Nav logo 点击 → 地球复位到中国居中视角
+  eventbus.$on('resetEarthView', resetView)
 })
 
-onBeforeUnmount(() => {
-  eventbus.$off('satelliteSelectChange')
-  eventbus.$off('stationSelectChange')
-  if (czmlRefreshTimer) clearInterval(czmlRefreshTimer)
-})
-const ready = (cesiumInstance: any) => {
-  const { Cesium: cesium, viewer: v } = cesiumInstance
-  viewer.value = v
-
-  // 关闭HDR
-  v.scene.highDynamicRange = false
-  v.scene.globe.depthTestAgainstTerrain = false
-  v.scene.globe.enableLighting = true
-  v.scene.postProcessStages.fxaa.enabled = false
-  // 关闭地面大气
-  // v.scene.globe.showGroundAtmosphere = false
-
-  // 绑定雷达渲染事件
-  bindRendering()
-  timeFormat(v)
-  // 监听速率
-  monitoring()
-
-  // 其余操作
-  setTimeout(() => {
-    othersOperation(v)
-  }, 1000)
-}
-
-const isDestroy = ref(false)
-const monitoring = async () => {
-  while (!isDestroy.value) {
-    isPaused.value = !viewer.value.clockViewModel.shouldAnimate
-    updateTime()
-    await new Promise((resolve) => setTimeout(resolve, 1000))
-  }
-}
-onBeforeUnmount(() => {
-  isDestroy.value = true
-})
-
-const othersOperation = (viewer: any) => {
-  //加载天空盒子
-  viewer.scene.skyBox = new Cesium.SkyBox({
-    sources: {
-      positiveX: starpx,
-      negativeX: starmx,
-      positiveY: starpy,
-      negativeY: starmy,
-      positiveZ: starpz,
-      negativeZ: starmz,
-    },
-  })
-  // //  加载中国地图多线
-  loadGeoJson(viewer, '/sf-sat/chinaFill.json', {
-    stroke: new Cesium.Color(0 / 255, 210 / 255, 1, 1),
-    strokeWidth: 1,
-    fill: new Cesium.Color(14 / 255, 28 / 255, 60 / 255, 0),
-  })
-  // 动态范围墙
-  // const walls = [mainland, hainan, taiwan]
-  // walls.forEach((item: any) => {
-  //   dynamicWall(viewer, item)
-  // })
-  // 添加闪烁点
-  addBlinkingPoint(
-    viewer,
-    113.934969,
-    22.528265,
-    5500,
-    '#6dffe9',
-    10,
-    'blinking-point'
-  )
-}
-
+// 布局切换（关键信息显隐）后触发一次 resize 校正画布尺寸
 watch(isShowKeyInformations, () => {
   nextTick(() => {
-    viewer.value.timeline?.resize()
+    window.dispatchEvent(new Event('resize'))
   })
+})
+
+onBeforeUnmount(() => {
+  eventbus.$off('resetEarthView')
+  blinkDisposers.forEach((dispose) => dispose())
+  blinkDisposers.length = 0
+  earth.dispose()
 })
 </script>
 
 <style lang="scss" scoped>
-@import 'vue-cesium/dist/index.css';
-
 .viewer-container {
   width: 100%;
   height: 100%;
-  :deep(.cesium-viewer-bottom) {
-    display: none !important;
+
+  .earth-container {
+    width: 100%;
+    height: 100%;
   }
 
-  :deep(.cesium-viewer-animationContainer) {
-    display: none;
-  }
   .animation-constainer {
     position: absolute;
     left: 416px;
@@ -397,58 +263,6 @@ watch(isShowKeyInformations, () => {
     height: 90px;
     overflow: hidden;
     z-index: 4;
-  }
-  :deep(.cesium-viewer-timelineContainer) {
-    left: calc(396px + 130px + 90px) !important;
-    bottom: 22px;
-    width: calc(100% - 376 * 2px - 169px - 110px);
-    z-index: 4;
-    height: 42px;
-    .cesium-timeline-main {
-      height: 100%;
-      border: none;
-      .cesium-timeline-bar {
-        height: 100%;
-        background: none;
-        .cesium-timeline-ticTiny {
-          top: 20px !important;
-          height: 6px;
-        }
-        .cesium-timeline-ticSub,
-        .cesium-timeline-ticMain {
-          top: 14px !important;
-          height: 12px;
-        }
-        .cesium-timeline-icon16 {
-          top: -1px;
-          background-image: url('@/assets/images/bigScreen/timeline.png');
-          background-size: 11px 12px;
-          margin-left: 3px;
-          background-position: 0px 0px !important;
-        }
-        .cesium-timeline-ticLabel {
-          top: 26px;
-          // 禁止文字被选中
-          -webkit-user-select: none;
-          -moz-user-select: none;
-          -ms-user-select: none;
-          user-select: none;
-        }
-      }
-      .cesium-timeline-trackContainer {
-        top: -16px;
-        border-color: #5c5c5c;
-      }
-      .cesium-timeline-needle {
-        top: 14px;
-        height: 12px;
-        width: 1px;
-        background: #00c2c2;
-      }
-      .cesium-timeline-ruler {
-        z-index: 9 !important;
-      }
-    }
   }
 
   .cesium-btns {
@@ -473,26 +287,6 @@ watch(isShowKeyInformations, () => {
     }
   }
 
-  .eye-view {
-    position: absolute;
-    width: 216px;
-    height: 216px;
-    z-index: 4;
-    bottom: 60px;
-    right: 386px;
-  }
-
-  .edit-angle-panel {
-    position: absolute;
-    width: 220px;
-    z-index: 4;
-    top: 80px;
-    left: 400px;
-    padding: 4px;
-    border-radius: 6px;
-    background-color: rgba($color: #000000, $alpha: 0.4);
-  }
-
   .bottom-mask {
     position: absolute;
     pointer-events: none;
@@ -505,11 +299,160 @@ watch(isShowKeyInformations, () => {
     background-size: 100% 100%;
     z-index: 3;
   }
-  .def-cascader {
-    position: fixed;
-    left: 400px;
-    top: 100px;
-    z-index: 9999;
+
+  // 布局参数沿用原 Cesium timeline 容器，视觉基线色沿用（#5c5c5c 刻度/#00c2c2 指针）；
+  // 刻度层时钟驱动：主刻度 HH:mm 标签随模拟时间滚动，零点刻度显示 MM-DD 日期
+  .timeline-mini {
+    position: absolute;
+    left: calc(396px + 130px + 90px);
+    bottom: 22px;
+    width: calc(100% - 376 * 2px - 169px - 110px);
+    height: 42px;
+    z-index: 4;
+    // 可拖拽 scrub（原 Cesium timeline 交互）：横向拖动手势
+    pointer-events: auto;
+    cursor: ew-resize;
+    touch-action: none;
+    overflow: hidden;
+    user-select: none;
+
+    // 轨道线：两端渐隐，指针下方一段青色微光锚定"现在"
+    .timeline-mini__track {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 16px;
+      height: 1px;
+      background: linear-gradient(
+        90deg,
+        transparent,
+        #5c5c5c 8%,
+        #5c5c5c 92%,
+        transparent
+      );
+
+      &::after {
+        content: '';
+        position: absolute;
+        left: 50%;
+        top: 0;
+        width: 180px;
+        height: 1px;
+        transform: translateX(-50%);
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(0, 194, 194, 0.55),
+          transparent
+        );
+        transition: transform 0.2s ease;
+      }
+    }
+
+    &:hover .timeline-mini__needle::before {
+      transform: translateX(-50%) rotate(45deg) scale(1.25);
+    }
+
+    // scrub 反馈：指针微光增强、轨道光段展宽，松手后回落到呼吸态
+    &.is-scrubbing {
+      cursor: grabbing;
+
+      .timeline-mini__track::after {
+        transform: translateX(-50%) scaleX(1.5);
+      }
+
+      .timeline-mini__needle {
+        box-shadow: 0 0 12px rgba(0, 194, 194, 0.95);
+
+        &::before {
+          animation: none;
+          opacity: 1;
+          transform: translateX(-50%) rotate(45deg) scale(1.25);
+          box-shadow: 0 0 10px rgba(0, 194, 194, 0.85);
+        }
+      }
+    }
+
+    .timeline-mini__tick {
+      position: absolute;
+      top: 16px;
+      width: 1px;
+      height: 6px;
+      background: #5c5c5c;
+
+      &.is-major {
+        height: 11px;
+        background: #8a8a8a;
+      }
+
+      // 零点（跨日）刻度：沿用站点配色中的能量琥珀，与普通刻度拉开层级
+      &.is-date {
+        background: #ffb65c;
+      }
+    }
+
+    .timeline-mini__tick-label {
+      position: absolute;
+      top: 1px;
+      font-size: 12px;
+      line-height: 13px;
+      color: #9fb3c8;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+      transform: translateX(-50%) scale(0.9);
+
+      &.is-date {
+        color: #ffb65c;
+      }
+    }
+
+    // 只读时间轴：指针恒居中标示"现在"，顶部菱形游标呼吸微光
+    .timeline-mini__needle {
+      position: absolute;
+      left: 50%;
+      top: 13px;
+      width: 1px;
+      height: 17px;
+      background: #00c2c2;
+      box-shadow: 0 0 6px rgba(0, 194, 194, 0.8);
+
+      &::before {
+        content: '';
+        position: absolute;
+        left: 50%;
+        top: -3px;
+        width: 5px;
+        height: 5px;
+        background: #00c2c2;
+        transform: translateX(-50%) rotate(45deg);
+        transition: transform 0.15s ease;
+        animation: timeline-needle-pulse 2.4s ease-in-out infinite;
+      }
+    }
+
+    @keyframes timeline-needle-pulse {
+      0%,
+      100% {
+        opacity: 0.75;
+        box-shadow: 0 0 3px rgba(0, 194, 194, 0.4);
+      }
+      50% {
+        opacity: 1;
+        box-shadow: 0 0 8px rgba(0, 194, 194, 0.9);
+      }
+    }
+
+    .timeline-mini__label {
+      position: absolute;
+      left: 0;
+      top: 30px;
+      font-size: 12px;
+      color: #cfd6dc;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+      transform: scale(0.85);
+      transform-origin: left top;
+    }
   }
 }
 
@@ -523,13 +466,13 @@ watch(isShowKeyInformations, () => {
     overflow: hidden;
     z-index: 4;
   }
-  :deep(.cesium-viewer-timelineContainer) {
-    left: calc(130px + 80px) !important;
-    width: calc(100% - 169px - 80px);
-  }
   .cesium-btns {
     right: 20px;
     transition: right 0.3s;
+  }
+  .timeline-mini {
+    left: calc(130px + 80px);
+    width: calc(100% - 169px - 80px);
   }
 }
 </style>

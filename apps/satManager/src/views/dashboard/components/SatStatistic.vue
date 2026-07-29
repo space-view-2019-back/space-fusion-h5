@@ -71,21 +71,66 @@ const props = withDefaults(
     align-items: center;
     width: 100%;
     height: 168px;
+
+    // 卫星照片框：切角 + 青色角标（取代 img-border.png 位图边框）
     .carousel-chart {
       position: relative;
       width: 88px;
       height: 92px;
       padding: 2px;
       overflow: hidden;
-      background: url('@/assets/images/bigScreen/img-border.png') no-repeat 0;
-      background-size: 100% 100%;
+      background: var(--hud-surface-2);
+      border: 1px solid var(--hud-line);
+      clip-path: polygon(
+        0 0,
+        100% 0,
+        100% calc(100% - 10px),
+        calc(100% - 10px) 100%,
+        0 100%
+      );
+
+      &::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 12px;
+        height: 12px;
+        border-top: 2px solid var(--hud-cyan);
+        border-left: 2px solid var(--hud-cyan);
+        z-index: 2;
+        pointer-events: none;
+      }
 
       img {
         width: 84px;
         height: 88px;
+        display: block;
+        object-fit: cover;
+        transition: transform 0.4s var(--hud-ease);
       }
+
+      &:hover img {
+        transform: scale(1.06);
+      }
+
       :deep(.el-carousel__arrow) {
         top: 80px !important;
+        width: 20px;
+        height: 20px;
+        font-size: 10px;
+        border-radius: 2px;
+        background: rgba(4, 10, 18, 0.75);
+        border: 1px solid var(--hud-line);
+        color: var(--hud-text-mid);
+        transition:
+          background var(--hud-dur) var(--hud-ease),
+          color var(--hud-dur) var(--hud-ease);
+
+        &:hover {
+          background: var(--hud-cyan);
+          color: #03151a;
+        }
       }
       :deep(.el-carousel__arrow--left) {
         left: 6px;
@@ -93,72 +138,34 @@ const props = withDefaults(
       :deep(.el-carousel__arrow--right) {
         right: 6px;
       }
+
+      // 卫星名：底部渐隐标签（原 top:160px 被 overflow 裁切不可见，归位到照片内）
       .photo-name {
         position: absolute;
-        font-size: 12px;
-        width: 180px;
-        top: 160px;
+        left: 2px;
+        bottom: 2px;
+        width: 84px;
+        padding: 10px 0 3px;
+        font-size: 10px;
+        letter-spacing: 1px;
         text-align: center;
-        color: #999;
-      }
-      .satellite-background {
-        position: absolute;
-        width: 180px;
-        height: 180px;
-        top: 0;
-        left: 0;
-        background-color: rgba($color: #18fefe, $alpha: 0.07);
-        z-index: -1;
-      }
-      .left-top-border {
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 15px;
-        height: 15px;
-        border-top: 2px solid rgba($color: #fff, $alpha: 0.3);
-        border-left: 2px solid rgba($color: #fff, $alpha: 0.3);
-        &:before {
-          content: '';
-          display: block;
-          width: 4px;
-          height: 4px;
-          background-color: #fff;
-        }
-      }
-      .right-top-border {
-        position: absolute;
-        top: 0;
-        right: 0;
-        width: 15px;
-        height: 15px;
-        border-top: 2px solid rgba($color: #fff, $alpha: 0.3);
-        border-right: 2px solid rgba($color: #fff, $alpha: 0.3);
-      }
-      .right-bottom-border {
-        position: absolute;
-        bottom: 0;
-        right: 0;
-        width: 15px;
-        height: 15px;
-        border-bottom: 2px solid rgba($color: #fff, $alpha: 0.3);
-        border-right: 2px solid rgba($color: #fff, $alpha: 0.3);
-      }
-      .left-bottom-border {
-        position: absolute;
-        bottom: 0;
-        left: 0;
-        width: 15px;
-        height: 15px;
-        border-bottom: 2px solid rgba($color: #fff, $alpha: 0.3);
-        border-left: 2px solid rgba($color: #fff, $alpha: 0.3);
+        color: var(--hud-text-hi);
+        font-family: var(--hud-font-mono);
+        background: linear-gradient(
+          180deg,
+          rgba(4, 10, 18, 0) 0%,
+          rgba(4, 10, 18, 0.88) 70%
+        );
+        z-index: 1;
       }
     }
+
     .sat-statistic-detail {
       height: 104px;
       width: 234px;
       margin-left: 24px;
-      color: #fff;
+      color: var(--hud-text-hi);
+
       .time,
       .count {
         display: flex;
@@ -168,38 +175,53 @@ const props = withDefaults(
       .count {
         margin-top: 24px;
       }
-      .time-manage::before {
-        background-color: #6dffe9;
-      }
-      .time-total::before {
-        background-color: #f57136;
-      }
-      .count-orbit::before {
-        background-color: #81d0f5;
-      }
-      .count-total::before {
-        background-color: #a6abb3;
-      }
+
+      // 统计项：发光竖色条 + DIN 展示体数字
       .item {
         position: relative;
         padding-left: 10px;
         padding-right: 10px;
         width: 100px;
+
         &::before {
           position: absolute;
           content: '';
           left: 0;
-          top: 4px;
-          width: 8px;
-          height: 8px;
+          top: 3px;
+          width: 2px;
+          height: 28px;
         }
+
         .title {
-          font-size: 12px;
+          font-size: 11px;
+          letter-spacing: 1px;
+          color: var(--hud-text-low);
         }
+
         .content {
+          font-family: var(--hud-font-display);
           font-size: 16px;
+          font-weight: 700;
+          letter-spacing: 0.5px;
           white-space: nowrap;
+          color: var(--hud-text-hi);
         }
+      }
+
+      .time-manage::before {
+        background: var(--hud-cyan);
+        box-shadow: 0 0 8px var(--hud-cyan);
+      }
+      .time-total::before {
+        background: var(--hud-amber);
+        box-shadow: 0 0 8px var(--hud-amber);
+      }
+      .count-orbit::before {
+        background: var(--hud-blue);
+        box-shadow: 0 0 8px var(--hud-blue);
+      }
+      .count-total::before {
+        background: var(--hud-text-mid);
       }
     }
   }

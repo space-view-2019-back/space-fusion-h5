@@ -1,0 +1,259 @@
+/**
+ * NEBULA HUD 共享混入（零 CSS 输出，组件按需 @use）
+ * 关键帧定义于 hud-tokens.scss（index.vue 全局引入一次）
+ *
+ * 材质层说明：所有纹理（微网格 / 刻度轨）均为静态 background，
+ * 一次性绘制后零持续成本，不参与动画
+ */
+
+/* 切角面板：clip-path 斜切 + 蓝图微网格 + 可选刻度轨 + inset 辉光
+ * $rail: left / right / none——靠地球一侧的测量轨（8px 刻度） */
+@mixin hud-panel($cut: 14px, $rail: none) {
+  @if $rail == right {
+    background:
+      repeating-linear-gradient(
+          180deg,
+          rgba(0, 229, 255, 0.28) 0 1px,
+          transparent 1px 9px
+        )
+        right 6px center / 4px calc(100% - 56px) no-repeat,
+      repeating-linear-gradient(
+        0deg,
+        rgba(0, 229, 255, 0.022) 0 1px,
+        transparent 1px 26px
+      ),
+      repeating-linear-gradient(
+        90deg,
+        rgba(0, 229, 255, 0.022) 0 1px,
+        transparent 1px 26px
+      ),
+      var(--hud-surface-1);
+  } @else if $rail == left {
+    background:
+      repeating-linear-gradient(
+          180deg,
+          rgba(0, 229, 255, 0.28) 0 1px,
+          transparent 1px 9px
+        )
+        left 6px center / 4px calc(100% - 56px) no-repeat,
+      repeating-linear-gradient(
+        0deg,
+        rgba(0, 229, 255, 0.022) 0 1px,
+        transparent 1px 26px
+      ),
+      repeating-linear-gradient(
+        90deg,
+        rgba(0, 229, 255, 0.022) 0 1px,
+        transparent 1px 26px
+      ),
+      var(--hud-surface-1);
+  } @else {
+    background:
+      repeating-linear-gradient(
+        0deg,
+        rgba(0, 229, 255, 0.022) 0 1px,
+        transparent 1px 26px
+      ),
+      repeating-linear-gradient(
+        90deg,
+        rgba(0, 229, 255, 0.022) 0 1px,
+        transparent 1px 26px
+      ),
+      var(--hud-surface-1);
+  }
+
+  border: 1px solid var(--hud-line);
+  clip-path: polygon(
+    0 0,
+    calc(100% - #{$cut}) 0,
+    100% #{$cut},
+    100% 100%,
+    #{$cut} 100%,
+    0 calc(100% - #{$cut})
+  );
+  box-shadow: var(--hud-inset-glow);
+}
+
+/* L 形角标：左上 + 右下（未切角的两个 90° 角）
+ * 注意：不设置 position，调用方必须自身已定位（fixed / absolute / relative） */
+@mixin hud-corners($color: var(--hud-line-strong), $len: 16px) {
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    width: $len;
+    height: $len;
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  &::before {
+    top: -1px;
+    left: -1px;
+    border-top: 2px solid $color;
+    border-left: 2px solid $color;
+  }
+
+  &::after {
+    right: -1px;
+    bottom: -1px;
+    border-bottom: 2px solid $color;
+    border-right: 2px solid $color;
+  }
+}
+
+/* 轨道虚线环（持续自转，transform-only；颜色 / 尺寸由调用方覆写） */
+@mixin hud-orbit-ring($size: 16px, $dur: 9s, $alpha: 0.5) {
+  content: '';
+  flex: none;
+  width: $size;
+  height: $size;
+  border: 1px dashed rgba(0, 229, 255, $alpha);
+  border-radius: 50%;
+  animation: hud-spin $dur linear infinite;
+  pointer-events: none;
+}
+
+/* 细滚动条 + 上下渐隐 mask（内容在边缘淡出，静态 mask 零成本） */
+@mixin hud-scrollbar($thumb: rgba(0, 229, 255, 0.35)) {
+  scrollbar-width: thin;
+  scrollbar-color: $thumb transparent;
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    transparent 0,
+    #000 10px,
+    #000 calc(100% - 10px),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    180deg,
+    transparent 0,
+    #000 10px,
+    #000 calc(100% - 10px),
+    transparent 100%
+  );
+
+  &::-webkit-scrollbar {
+    display: block;
+    width: 4px;
+    height: 4px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: $thumb;
+    border-radius: 2px;
+  }
+
+  &::-webkit-scrollbar-thumb:hover {
+    background: var(--hud-cyan);
+  }
+
+  &::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+}
+
+/* 统计行（StatusOverview / TransitStatistics 共用）
+ * 着色模型：nth-child 设置 .panel 的 color + border-top-color，
+ * 数字（span）与底部量规条（::after）经 currentColor 一并继承 */
+@mixin hud-stat-row {
+  display: flex;
+  align-items: center;
+  text-align: center;
+  margin: 8px 8px 0;
+  width: calc(100% - 16px);
+  height: 76px;
+
+  .title {
+    width: 58px;
+    height: 48px;
+
+    .title-cn {
+      color: var(--hud-text-hi);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      line-height: 20px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--hud-line);
+      /* 4 字 × (13 + 2)px 字距 = 60px > 58px 容器，禁止换行（末字距溢出不可见） */
+      white-space: nowrap;
+    }
+
+    .title-en {
+      color: var(--hud-text-low);
+      font-family: var(--hud-font-mono);
+      font-size: 9px;
+      letter-spacing: 1.5px;
+      margin: 3px 0 0 1px;
+    }
+  }
+
+  .panel-overview {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: space-between;
+    margin-left: 18px;
+
+    .panel {
+      position: relative;
+      width: 52px;
+      height: 48px;
+      margin-bottom: 6px;
+      padding-top: 5px;
+      background: linear-gradient(
+        180deg,
+        rgba(0, 229, 255, 0.06),
+        rgba(0, 229, 255, 0) 70%
+      );
+      border-top: 2px solid var(--hud-line-strong);
+      clip-path: polygon(
+        0 0,
+        100% 0,
+        100% calc(100% - 6px),
+        calc(100% - 6px) 100%,
+        0 100%
+      );
+      color: var(--hud-text-hi);
+      transition: transform var(--hud-dur) var(--hud-ease);
+
+      &:hover {
+        transform: translateY(-2px);
+      }
+
+      .panel-text {
+        font-size: 10px;
+        line-height: 14px;
+        letter-spacing: 1px;
+        color: var(--hud-text-mid);
+      }
+
+      span {
+        font-family: var(--hud-font-display);
+        font-size: 22px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: 1px;
+        /* 数字辉光：静态 text-shadow，一次性绘制 */
+        text-shadow: 0 0 14px currentColor;
+      }
+
+      /* 底部量规条：随状态色（currentColor） */
+      &::after {
+        content: '';
+        position: absolute;
+        left: 7px;
+        right: 7px;
+        bottom: 2px;
+        height: 2px;
+        background: currentColor;
+        opacity: 0.45;
+      }
+    }
+  }
+}

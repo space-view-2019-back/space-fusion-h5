@@ -57,6 +57,22 @@ export interface Satellite {
   outAssistData: boolean
   regularFrameParseConfig: RegularFrameParseConfig
   cIds: string[]
+  /** 视场配置（satelliteGroup 接口现已返回；大屏 3D 卫星视场可视化消费，可能缺省） */
+  fovConfig?: SatFovConfig
+}
+
+/**
+ * 卫星视场（FOV）配置 —— 对应后端 BSatellite.fovConfig
+ */
+export interface SatFovConfig {
+  /** 传感器类型：RECTANGULAR = 矩形视场 / CIRCLE = 圆形视场 */
+  sensorType?: 'RECTANGULAR' | 'CIRCLE'
+  /** 最大侧摆角（度，绕光轴可偏摆范围，可视化后续迭代消费） */
+  maxYawAngle?: number
+  /** 垂直半视场角（度） */
+  verticalHalfAngle?: number
+  /** 水平半视场角（度，CIRCLE 时以垂直半角为准） */
+  horizontalHalfAngle?: number
 }
 
 interface RegularFrameParseConfig {

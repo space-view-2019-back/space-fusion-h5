@@ -142,7 +142,7 @@ const getTimeDesc = computed(() => {
 const getColor = computed(() => {
   const { transitDetails } = props
   if (transitDetails.actualStartTime && !transitDetails.actualEndTime) {
-    return '#FF8D1A'
+    return 'var(--hud-amber)'
   } else {
     return ''
   }
@@ -229,100 +229,196 @@ const getPercentage = computed(() => {
 
 <style lang="scss" scoped>
 .transit-information {
-  color: #fff;
+  position: relative;
+  color: var(--hud-text-hi);
   width: 100%;
-  padding: 4px 8px;
-  margin-bottom: 16px;
+  padding: 5px 10px 6px 10px;
+  margin-bottom: 12px;
   cursor: pointer;
   scroll-snap-align: start; /* 列表项顶部对齐到滚动容器的顶部 */
   overflow: hidden;
+  border-left: 2px solid var(--hud-line);
+  background: linear-gradient(90deg, rgba(0, 229, 255, 0.04), transparent 45%);
+  transition:
+    background var(--hud-dur) var(--hud-ease),
+    border-color var(--hud-dur) var(--hud-ease),
+    transform var(--hud-dur) var(--hud-ease);
+
   &:hover {
-    background: rgba(255, 255, 255, 0.1);
+    border-left-color: var(--hud-cyan);
+    background: linear-gradient(
+      90deg,
+      rgba(0, 229, 255, 0.09),
+      transparent 60%
+    );
+    // transform: translateX(3px);
   }
+
+  // 可进入提示：hover 浮出右侧 chevron
+  &::after {
+    content: '›';
+    position: absolute;
+    right: 6px;
+    top: 7px;
+    font-family: var(--hud-font-mono);
+    font-size: 14px;
+    line-height: 1;
+    color: var(--hud-cyan);
+    opacity: 0;
+    transform: translateX(-4px);
+    transition:
+      opacity var(--hud-dur) var(--hud-ease),
+      transform var(--hud-dur) var(--hud-ease);
+  }
+
+  &:hover::after {
+    opacity: 0.9;
+    transform: translateX(0);
+  }
+
+  &:has(.time.transiting)::after {
+    color: var(--hud-amber);
+  }
+
+  // 过境中圈次：琥珀左刻度 + 微渐隐（CSS :has 派生，不支持时静默降级）
+  &:has(.time.transiting) {
+    border-left-color: var(--hud-amber);
+    background: linear-gradient(
+      90deg,
+      rgba(255, 180, 84, 0.1),
+      transparent 60%
+    );
+  }
+
   .top-info {
     display: flex;
     justify-content: space-between;
     align-items: center;
     position: relative;
     height: 30px;
-    font-family: 'Open Sans';
+    font-family: var(--hud-font-body);
+
     :deep(.svg-icon) {
-      width: 25px !important;
-      height: 25px !important;
+      width: 22px !important;
+      height: 22px !important;
+      color: var(--hud-text-low) !important;
     }
+
     .serial-num {
       height: 18px;
       padding: 0 1px;
       margin-left: 7px;
-      font-size: 14px;
+      font-size: 12px;
       text-align: center;
       line-height: 18px;
+      font-family: var(--hud-font-mono);
+      letter-spacing: 1px;
+      color: var(--hud-text-low);
     }
     .serial-num.transiting {
-      color: #62e2ce;
+      color: var(--hud-cyan);
+      text-shadow: 0 0 10px rgba(0, 229, 255, 0.5);
     }
+
     .sat-name {
       flex: 1;
-      color: #9c9c9c;
-      margin-left: 4px;
+      color: var(--hud-text-mid);
+      margin-left: 6px;
       font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 1px;
       line-height: 18px;
     }
+
     .station-info {
       max-width: 150px;
       line-height: 16px;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
+      letter-spacing: 1px;
     }
   }
+
   .time {
     letter-spacing: 1px;
-    color: #ffffffb2;
-    font-size: 12px;
+    color: var(--hud-text-mid);
+    font-size: 11px;
+    font-family: var(--hud-font-mono);
   }
+
+  // 过境中：琥珀 + 呼吸 LED 前缀
   .time.transiting {
-    color: #f57136;
+    color: var(--hud-amber);
+
+    &::before {
+      content: '';
+      display: inline-block;
+      width: 5px;
+      height: 5px;
+      margin-right: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 6px 0 currentColor;
+      animation: hud-led 1.6s ease-in-out infinite;
+      vertical-align: 1px;
+    }
   }
+
   .progress {
+    margin-top: 2px;
+
+    :deep(.el-progress-bar__outer) {
+      background-color: rgba(0, 229, 255, 0.12) !important;
+      border-radius: 0;
+    }
     :deep(.el-progress-bar__inner) {
       line-height: 8px;
+      border-radius: 0;
       background: linear-gradient(
         270deg,
-        #ffffff 0%,
-        rgba(255, 255, 255, 0) 146.61%
+        var(--hud-cyan) 0%,
+        rgba(0, 229, 255, 0.25) 140%
       );
+
+      // 流光高光：transform-only，随条宽自适应
+      &::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        width: 25%;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          rgba(255, 255, 255, 0.5),
+          transparent
+        );
+        animation: hud-sheen 2.4s var(--hud-ease) infinite;
+        will-change: transform;
+      }
     }
     :deep(.el-progress-bar__innerText) {
       position: relative;
       font-size: 12px;
       transform: scale(0.83);
       font-weight: 700;
-      font-family: 'Open Sans';
-      color: #111 !important;
+      font-family: var(--hud-font-mono);
+      color: #03151a !important;
       vertical-align: unset;
     }
-    :deep(.el-progress-bar__outer) {
-      background-color: #4c4c4c !important;
-    }
   }
+
   .time-range {
     height: 16px;
-    font-size: 12px;
-    color: #b8b8b8;
+    font-size: 10px;
+    color: var(--hud-text-low);
     display: flex;
     justify-content: space-between;
     align-items: center;
     margin-top: 4px;
-    font-family: Microsoft YaHei;
-    span {
-      transform: scale(0.8);
-      &:first-child {
-        transform-origin: left center;
-      }
-      &:last-child {
-        transform-origin: right center;
-      }
-    }
+    font-family: var(--hud-font-mono);
+    letter-spacing: 0.5px;
   }
 }
 </style>

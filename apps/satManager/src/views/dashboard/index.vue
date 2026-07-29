@@ -83,11 +83,16 @@ onMounted(async () => {
   :deep(.el-loading-spinner) {
     .el-icon-loading {
       font-size: 48px;
-      color: #6dffe9;
+      color: var(--hud-cyan);
     }
     .el-loading-text {
-      color: #6dffe9;
+      color: var(--hud-cyan);
     }
   }
 }
+</style>
+
+<style lang="scss">
+/* NEBULA HUD 设计系统：token / 关键帧 / reduced-motion 守护 */
+@use './styles/hud-tokens.scss';
 </style>

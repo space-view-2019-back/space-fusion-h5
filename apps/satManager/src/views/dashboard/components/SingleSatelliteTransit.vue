@@ -16,6 +16,7 @@
     <RealTimeFrame
       class="real-time-frame"
       :plan="currentPlan"
+      :yAxisMaxFactor="7"
       :satelliteId="currentPlan?.satelliteId"
     />
     <div class="instruction-queue">
@@ -31,7 +32,7 @@
 <script setup lang="ts">
 import SendTimeline from '@satManager/views/satelliteRemoteControl/instructionSend/components/SendTimeline.vue'
 
-import { computed, onBeforeUnmount, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
 import DutyStaff from './DutyStaff.vue'
 import RealTimeFrame from './RealTimeFrame.vue'
@@ -79,12 +80,26 @@ const getDutyPersons = computed(() => {
   return props.transitDetailsArr.filter((e) => e.caretakerUser)
 })
 
+// ESC 键返回多星过境列表（与返回按钮同行为）
+const onKeydown = (e: KeyboardEvent) => {
+  if (e.key === 'Escape') {
+    emit('goMultipleTransitDetails')
+  }
+}
+
+onMounted(() => {
+  window.addEventListener('keydown', onKeydown)
+})
+
 onBeforeUnmount(() => {
   isExit.value = true
+  window.removeEventListener('keydown', onKeydown)
 })
 </script>
 
 <style lang="scss" scoped>
+@use '../styles/hud-mixins' as m;
+
 :deep(.instruction-item) {
   margin-left: -12px !important;
 }
@@ -95,12 +110,15 @@ onBeforeUnmount(() => {
   margin-top: 20px;
   height: calc(100% - 43px - 20px);
   z-index: 8;
+
   .single-information-scroll-container {
     width: 100%;
     height: 85px;
     margin-top: 8px;
     overflow: scroll;
     scroll-snap-type: y proximity; /* 启用垂直方向的滚动停靠 */
+    @include m.hud-scrollbar;
+
     .last-transit {
       margin-bottom: 0;
     }
@@ -116,13 +134,27 @@ onBeforeUnmount(() => {
     overflow: hidden;
   }
 
+  // 返回按钮：HUD 方块，hover 反转为青色
   .el-button {
     position: absolute;
     bottom: 10px;
     right: 10px;
     z-index: 10;
-    padding: 4px;
-    background-color: #2e2e2f;
+    padding: 5px;
+    background-color: var(--hud-surface-2);
+    border: 1px solid var(--hud-line);
+    border-radius: 2px;
+    color: var(--hud-text-mid) !important;
+    transition:
+      background var(--hud-dur) var(--hud-ease),
+      color var(--hud-dur) var(--hud-ease),
+      transform var(--hud-dur) var(--hud-ease);
+
+    &:hover {
+      background-color: var(--hud-cyan);
+      color: #03151a !important;
+      transform: translateX(-2px);
+    }
   }
 }
 </style>

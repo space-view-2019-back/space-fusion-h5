@@ -1,6 +1,6 @@
 <!-- 实时遥测帧echarts组件 -->
 <template>
-  <div class="real-time-frame" ref="realTimeFrameRef">
+  <div class="real-time-frame">
     <!-- 实时遥测帧柱状图 -->
     <TelemetryFrame
       v-if="realTimeData"
@@ -11,7 +11,7 @@
       :isStationSelect="false"
       :defaultShowChartPanel="true"
       :showCollapseBtn="false"
-      :height="realTimeFrameHeight"
+      :yAxisMaxFactor="yAxisMaxFactor"
       :onlyShowChart="true"
       backgroundColor="transparent"
     />
@@ -32,9 +32,8 @@
 
 <script setup lang="ts">
 import TelemetryFrame from '@satManager/components/TelemetryFrame/index.vue'
-import { useElementSize } from '@vueuse/core'
 
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 
 import { WebSocket } from '@monorepo/ui'
 
@@ -48,15 +47,15 @@ interface Props {
   // plan 对象，至少需要包含 id 属性
   plan: any
   satelliteId?: string
+  yAxisMaxFactor?: number
 }
 
 const props = withDefaults(defineProps<Props>(), {
   plan: undefined,
   satelliteId: undefined,
+  yAxisMaxFactor: 17,
 })
 
-const realTimeFrameRef = ref<HTMLElement>()
-const { height: realTimeFrameHeight } = useElementSize(realTimeFrameRef)
 const {
   onWSMessage: onRealTimeWSMessage,
   reconnectSocket: onRealTimeReconnectSocket,

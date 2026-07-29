@@ -25,55 +25,34 @@ const props = withDefaults(
 </script>
 
 <style lang="scss" scoped>
-.transit-statistics {
-  display: flex;
-  align-items: center;
-  text-align: center;
-  margin: 8px 8px 0;
-  width: calc(100% - 16px);
-  height: 76px;
-  .title {
-    width: 58px;
-    height: 48px;
-    .title-cn {
-      color: #fff;
-      font-size: 14px;
-      line-height: 20px;
-      padding-bottom: 4px;
-      border-bottom: 1px solid rgba($color: #ffffff, $alpha: 0.3);
-    }
-    .title-en {
-      color: #7f7f7f;
-      font-size: 12px;
-      transform: scale(0.8);
-      transform-origin: left center;
-      margin-left: 2px;
-      margin-top: 2px;
-    }
-  }
+@use '../styles/hud-mixins' as m;
 
-  .panel-overview {
-    display: flex;
-    flex: 1;
-    align-items: center;
-    justify-content: space-between;
-    margin-left: 22px;
-    .panel {
-      width: 48px;
-      height: 48px;
-      margin-bottom: 10px;
-      background-color: rgba($color: #ffffff, $alpha: 0.08);
-      color: #fff;
-      .panel-text {
-        margin-top: 6px;
-        font-size: 12px;
-        line-height: 14px;
-        color: #a1a1a1;
-        transform: scale(0.8);
-      }
+.transit-statistics {
+  @include m.hud-stat-row;
+
+  // 状态着色：已过境 / 过境中 / 即将过境 / 未过境 → 灰蓝 / 青(呼吸) / 琥珀 / 暗蓝
+  // color 落在 .panel：数字辉光与底部量规条经 currentColor 一并继承
+  .panel-overview .panel {
+    &:nth-child(1) {
+      border-top-color: var(--hud-text-mid);
+      color: var(--hud-text-mid);
+    }
+    &:nth-child(2) {
+      border-top-color: var(--hud-cyan);
+      color: var(--hud-cyan);
+
       span {
-        font-size: 18px;
+        // 过境中计数随活跃状态呼吸
+        animation: hud-breathe 2.4s ease-in-out infinite;
       }
+    }
+    &:nth-child(3) {
+      border-top-color: var(--hud-amber);
+      color: var(--hud-amber);
+    }
+    &:nth-child(4) {
+      border-top-color: var(--hud-text-low);
+      color: var(--hud-text-low);
     }
   }
 }

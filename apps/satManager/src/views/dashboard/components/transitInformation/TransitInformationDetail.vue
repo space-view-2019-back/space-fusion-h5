@@ -51,6 +51,7 @@
     />
     <RealTimeFrame
       :plan="currentPlan"
+      :yAxisMaxFactor="7"
       :satelliteId="currentPlan?.satelliteId"
       class="real-time-frame"
     />

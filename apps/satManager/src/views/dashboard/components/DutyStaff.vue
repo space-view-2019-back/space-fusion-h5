@@ -39,76 +39,109 @@ const props = withDefaults(
 </script>
 
 <style lang="scss" scoped>
+@use '../styles/hud-mixins' as m;
+
 .duty-staff {
   height: 116px;
   overflow-y: auto;
   scroll-snap-type: y proximity; /* 启用垂直方向的滚动停靠 */
-  color: #fff;
-  font-family: 'Open Sans';
+  color: var(--hud-text-hi);
+  font-family: var(--hud-font-body);
+  @include m.hud-scrollbar;
+
+  // 值班人卡片：切角 + 青色辉光标签
   .person-detail {
     height: 100%;
     margin-bottom: 16px;
     position: relative;
     overflow: hidden;
     scroll-snap-align: start; /* 列表项顶部对齐到滚动容器的顶部 */
+    background: var(--hud-surface-2);
+    border: 1px solid var(--hud-line);
+    clip-path: polygon(
+      0 0,
+      calc(100% - 10px) 0,
+      100% 10px,
+      100% 100%,
+      0 100%
+    );
+    padding: 6px 108px 6px 10px;
+
     &:last-child {
       margin-bottom: 0;
     }
+
     .title {
-      font-size: 16px;
+      font-size: 11px;
       font-weight: 700;
-      line-height: 22px;
-      letter-spacing: 1px;
-      margin-left: 8px;
+      line-height: 16px;
+      letter-spacing: 3px;
       text-align: left;
-      color: #60f1ec;
+      color: var(--hud-cyan);
+      text-shadow: 0 0 12px rgba(0, 229, 255, 0.4);
     }
+
     .information {
       position: relative;
-      margin-left: 12px;
+      margin: 4px 0 0 2px;
       width: 194px;
-      height: 90px;
-      margin-top: 4px;
+      height: 80px;
       display: flex;
       flex-direction: column;
       justify-content: space-around;
       align-items: stretch;
+
       &::before {
         position: absolute;
         content: '';
         display: block;
         left: -6px;
-        height: 80px;
+        top: 4px;
+        height: 70px;
         width: 1px;
-        background: #ffffff4d;
+        background: var(--hud-line);
       }
+
       .information-item {
         font-size: 12px;
         span:first-child {
           display: inline-block;
           width: 50px;
           margin-left: 10px;
-          color: #ffffff99;
+          color: var(--hud-text-low);
+          letter-spacing: 1px;
         }
         span:last-child {
-          font-weight: 700;
+          font-weight: 600;
           display: inline-block;
           margin-left: 46px;
-          color: #fff;
+          color: var(--hud-text-hi);
+          font-variant-numeric: tabular-nums;
         }
       }
     }
+
     .photo {
       position: absolute;
-      right: 0;
-      top: 2px;
-      width: 100px;
-      height: 112px;
+      right: 6px;
+      top: 6px;
+      width: 94px;
+      height: 96px;
       padding: 0;
+      border: 1px solid var(--hud-line);
+      clip-path: polygon(
+        0 0,
+        100% 0,
+        100% calc(100% - 8px),
+        calc(100% - 8px) 100%,
+        0 100%
+      );
+
       img {
         width: 100%;
         height: 100%;
         object-fit: cover;
+        display: block;
       }
     }
   }

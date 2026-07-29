@@ -115,7 +115,16 @@ export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
         '@vueuse/core',
         'path-to-regexp',
         'path-browserify',
+        // three/topojson-client 仅在懒加载的 dashboard 路由中引用，
+        // 必须显式声明预构建，避免运行时才发现依赖触发重新优化（504 Outdated Optimize Dep）
+        'three',
+        'topojson-client',
       ],
+      // satellite.js 同样仅懒加载路由引用，但其 v7 带可选 wasm：运行时动态
+      // import('#wasm-*') → .wasm。若走 include 预打包，esbuild 会沿该动态 import
+      // 拉入 .wasm 而报“No loader for .wasm”，故改用 exclude 由 Vite 原生 ESM 直出：
+      // 既避免运行时才发现依赖触发的 504，又不触碰从未执行的 wasm 分支（本实现仅用 JS 版 SGP4）。
+      exclude: ['satellite.js'],
     },
     // 构建配置
     build: {

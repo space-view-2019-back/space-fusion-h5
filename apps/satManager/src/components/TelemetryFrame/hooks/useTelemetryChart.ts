@@ -129,6 +129,9 @@ export const useTelemetryChart = (
 
   let MAX_RETRIES = 0
 
+  // 上一次读到的高度，用于判断容器高度是否已稳定
+  let lastMeasuredHeight = 0
+
   const setDataHeight = () => {
     if (MAX_RETRIES > 30) {
       return
@@ -136,14 +139,24 @@ export const useTelemetryChart = (
     const chartContainer = document.querySelector(`.${className}`)
     const height = chartContainer?.clientHeight || 0
 
-    if (!height) {
+    // 未拿到高度，或与上一次读数不一致（容器带 300ms 高度过渡，挂载/尺寸变化期间
+    // 读到的都是中间值）时不采纳：连续两次读数一致才视为稳定，
+    // 否则 Y 轴刻度随测量时机随机，同样的数据每次打开柱子高度都不一样
+    if (!height || height !== lastMeasuredHeight) {
+      lastMeasuredHeight = height
       return setTimeout(() => {
         MAX_RETRIES += 1
         setDataHeight()
       }, 100)
     }
     MAX_RETRIES = 0
+    const changed = dataHeight.value !== height
     dataHeight.value = height
+    // 稳定后的高度与建图时不同（如建图时用了过渡中间值或窗口刚被缩放）：
+    // 重建一次，保证 Y 轴刻度与真实高度一致
+    if (changed && chart.value) {
+      initChart()
+    }
   }
 
   const checkArrayLength = (arr: number[] | string[]) => {
@@ -329,9 +342,13 @@ export const useTelemetryChart = (
           splitNumber: 2,
           max: (value: any) => {
             // 根据容器高度计算Y轴max，使柱子宽高一致
-            // 基准：容器高度178px时，Y轴max=6
+            // 基准：容器高度178px时，Y轴max = yAxisMaxFactor（默认6；值越小柱子越高，可按页面微调）
+            // 注意：该值只是"视觉下限"，不得低于数据最大值（堆叠总和），否则柱子会被裁切显示不全
             if (dataHeight.value > 0) {
-              return Math.ceil((dataHeight.value / 178) * 6)
+              const heightBasedMax = Math.ceil(
+                (dataHeight.value / 178) * (props.yAxisMaxFactor ?? 6)
+              )
+              return Math.max(heightBasedMax, value.max)
             }
 
             return value.max * 2

@@ -214,6 +214,8 @@ type PropsType = {
   showCollapseBtn?: boolean
   // 展开高度
   expandHeight?: number
+  // Y轴max系数：容器高度为178px时 Y轴max 即该值；值越小柱子越高（默认6）
+  yAxisMaxFactor?: number
   // 背景颜色
   backgroundColor?: string
 }
@@ -229,6 +231,7 @@ const props = withDefaults(defineProps<PropsType>(), {
   defaultShowChartPanel: false,
   showCollapseBtn: false,
   expandHeight: 0,
+  yAxisMaxFactor: 6,
   backgroundColor: '',
 })
 

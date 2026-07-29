@@ -13,6 +13,7 @@
       <status-overview :overview="overview" />
       <!-- 卫星信息 -->
       <key-information
+        ref="keyInformationRef"
         class="key-information"
         :key-informations="keyInformations"
         :satellite-options="satelliteOptions"
@@ -27,7 +28,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
 import { useRoute } from 'vue-router'
 
@@ -158,11 +159,12 @@ const getOverview = async (satelliteIds: string[]) => {
   }
 }
 
+const keyInformationRef = ref<InstanceType<typeof KeyInformation>>()
+
+// KeyInformation 虚拟化后末尾行可能未渲染，DOM 查询失效，
+// 改调组件暴露的 scrollToBottom（内部走 virtualizer.scrollToIndex）
 const scrollBottom = () => {
-  nextTick(() => {
-    const target = document.querySelector('.key-information .last-one')
-    target?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  })
+  keyInformationRef.value?.scrollToBottom()
 }
 
 const startAutoFocusOnBottom = async () => {
@@ -234,6 +236,8 @@ onBeforeUnmount(() => {
 </script>
 
 <style lang="scss" scoped>
+@use '../styles/hud-mixins' as m;
+
 .left-container {
   position: fixed;
   left: 0px;
@@ -242,12 +246,15 @@ onBeforeUnmount(() => {
   margin: 16px;
   width: calc(360px - 4 * 2px);
   height: calc(100vh - 72px - 16 * 2px);
-  border-radius: 12px;
   z-index: 8;
-  background: #1b1b1bb2;
-  backdrop-filter: blur(8px);
-  font-family: 'Open Sans';
-  transition: left 0.3s;
+  font-family: var(--hud-font-body);
+  transition: left var(--hud-dur-slow) var(--hud-ease);
+  // HUD：切角面板 + 蓝图微网格 + L 形角标（无 backdrop-filter）
+  @include m.hud-panel(14px, left);
+  @include m.hud-corners;
+  // 入场（一次性 transform/opacity）
+  animation: hud-in var(--hud-dur-slow) var(--hud-ease) 0.06s both;
+
   .key-information {
     width: 100%;
     height: calc(100% - 226px - 43px - 76px);
@@ -255,6 +262,6 @@ onBeforeUnmount(() => {
 }
 .hidden-left {
   left: -400px;
-  transition: left 0.3s;
+  transition: left var(--hud-dur-slow) var(--hud-ease);
 }
 </style>

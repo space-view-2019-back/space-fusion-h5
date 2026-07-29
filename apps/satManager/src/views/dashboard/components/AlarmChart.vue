@@ -250,12 +250,19 @@ onBeforeUnmount(() => {
   width: 390px;
   left: 402px;
   bottom: 154px;
-  background: #1b1b1bb2;
-  backdrop-filter: blur(8px);
+  background: var(--hud-surface-1);
+  border: 1px solid var(--hud-line);
+  border-radius: 4px;
+  box-shadow:
+    0 18px 48px rgba(2, 8, 16, 0.6),
+    var(--hud-inset-glow);
+
   .el-dialog__header {
     position: relative;
     height: 29px;
     padding: 12px;
+
+    // 顶部角括号：白色 → 青色 hairline
     &::before {
       content: '';
       position: absolute;
@@ -263,19 +270,22 @@ onBeforeUnmount(() => {
       top: 0;
       width: calc(100% - 4px);
       height: 5px;
-      border-top: 1px solid #fff;
-      border-left: 2px solid #fff;
-      border-right: 2px solid #fff;
+      border-top: 1px solid var(--hud-line-strong);
+      border-left: 2px solid var(--hud-line-strong);
+      border-right: 2px solid var(--hud-line-strong);
     }
+
     .title-cn {
       max-width: 238px;
       font-size: 12px;
       line-height: 16px;
     }
   }
+
   .el-dialog__body {
     height: 168px;
     padding: 12px 12px 6px;
+
     &::before {
       content: '';
       position: absolute;
@@ -283,10 +293,11 @@ onBeforeUnmount(() => {
       bottom: 0;
       width: calc(100% - 4px);
       height: 5px;
-      border-bottom: 1px solid #fff;
-      border-left: 2px solid #fff;
-      border-right: 2px solid #fff;
+      border-bottom: 1px solid var(--hud-line-strong);
+      border-left: 2px solid var(--hud-line-strong);
+      border-right: 2px solid var(--hud-line-strong);
     }
+
     #charts-box-screen-alarm {
       width: 100%;
       height: 100%;

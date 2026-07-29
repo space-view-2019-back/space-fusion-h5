@@ -1,0 +1,168 @@
+/**
+ * NEBULA HUD · 高科技指挥舱设计系统
+ *
+ * 性能契约（服务"极其流畅"，地球 WebGL 画布之上零负担）：
+ * - 所有持续动画只用 transform / opacity（纯 GPU 合成，零回流零重绘）
+ * - 全局禁用 backdrop-filter——画布上方逐帧模糊是帧率杀手
+ * - 发光走静态 text-shadow / inset shadow（一次性绘制，无持续成本）
+ * - 动画元素均为小尺寸层；#big-screen 子树受 prefers-reduced-motion 守护
+ */
+
+:root {
+  /* 字体：DIN 系压缩展示体 / 等宽数据体 / 中文正文——全部系统自带，内网离线可用 */
+  --hud-font-display: 'Bahnschrift', 'DIN Alternate', 'Avenir Next Condensed',
+    'Arial Narrow', sans-serif;
+  --hud-font-mono: 'Cascadia Mono', 'JetBrains Mono', 'SF Mono', Consolas,
+    'Liberation Mono', monospace;
+  --hud-font-body: 'PingFang SC', 'HarmonyOS Sans SC', 'Microsoft YaHei',
+    'Noto Sans SC', system-ui, sans-serif;
+
+  /* 表面：深空蓝相渐变分层（非纯黑、非毛玻璃） */
+  --hud-surface-1: linear-gradient(
+    165deg,
+    rgba(13, 27, 45, 0.92) 0%,
+    rgba(7, 15, 27, 0.86) 100%
+  );
+  --hud-surface-2: #0d1d30;
+  --hud-surface-3: #122840;
+  --hud-scrim: linear-gradient(
+    180deg,
+    rgba(4, 10, 18, 0.94) 0%,
+    rgba(4, 10, 18, 0.55) 62%,
+    rgba(4, 10, 18, 0) 100%
+  );
+
+  /* 线条与辉光 */
+  --hud-line: rgba(0, 229, 255, 0.14);
+  --hud-line-strong: rgba(0, 229, 255, 0.55);
+  --hud-inset-glow:
+    inset 0 0 28px rgba(0, 229, 255, 0.045),
+    inset 0 1px 0 rgba(0, 229, 255, 0.14);
+
+  /* 功能多色盘：青主色 + 信号蓝 + 过境琥珀 + 正常绿 + 告警黄 + 故障红 */
+  --hud-cyan: #00e5ff;
+  --hud-blue: #4d8dff;
+  --hud-amber: #ffb454;
+  --hud-green: #3dffa0;
+  --hud-yellow: #ffe066;
+  --hud-red: #ff5c6a;
+
+  /* 文本 */
+  --hud-text-hi: #eaf6ff;
+  --hud-text-mid: #8fb3cc;
+  --hud-text-low: #48688a;
+
+  /* 动效 */
+  --hud-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --hud-dur: 0.18s;
+  --hud-dur-slow: 0.45s;
+}
+
+/* ────────── 关键帧：一律 transform / opacity ────────── */
+
+/* LED 呼吸 */
+@keyframes hud-led {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.4;
+  }
+}
+
+/* 雷达扩散环（链路 / 过境中状态） */
+@keyframes hud-ping {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.8;
+  }
+  80%,
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+
+/* 顶栏底部能量线：亮段巡航 */
+@keyframes hud-energy {
+  0% {
+    transform: translateX(-140px);
+  }
+  100% {
+    transform: translateX(100vw);
+  }
+}
+
+/* 时钟秒刻度：1s 线性扫描 */
+@keyframes hud-second {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* 过境进度条流光（宽度为自身 25%，位移按自身宽度百分比） */
+@keyframes hud-sheen {
+  from {
+    transform: translateX(-110%) skewX(-18deg);
+  }
+  to {
+    transform: translateX(410%) skewX(-18deg);
+  }
+}
+
+/* 面板入场（一次性，无持续成本） */
+@keyframes hud-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes hud-in-top {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 呼吸（角标刻度 / 过境中计数） */
+@keyframes hud-breathe {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+/* 轨道环自转（顶栏追踪符号 / 标题图标环） */
+@keyframes hud-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* reduced-motion 守护 */
+@media (prefers-reduced-motion: reduce) {
+  #big-screen,
+  #big-screen *,
+  #big-screen *::before,
+  #big-screen *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
