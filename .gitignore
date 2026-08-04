@@ -19,6 +19,8 @@ tasks
 .vscode/*
 !.vscode/extensions.json
 .idea
+# Serena 代码智能工具本地配置/缓存（各层级）
+.serena/
 .DS_Store
 *.suo
 *.ntvs*
