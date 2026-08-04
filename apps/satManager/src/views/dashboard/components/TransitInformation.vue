@@ -14,6 +14,15 @@
         {{ transitDetails.satelliteName }}
       </div>
       <div class="station-info">{{ transitDetails.stationInfo }}</div>
+      <!-- ⌖ 定位：相机转向对准该卫星（阻止冒泡——卡片点击 = 进单星详情） -->
+      <button
+        v-if="transitDetails.satelliteId"
+        class="locate-btn"
+        title="定位该卫星"
+        @click.stop="emit('locate')"
+      >
+        <Aim />
+      </button>
     </div>
     <div
       class="time"
@@ -44,6 +53,7 @@
 </template>
 
 <script setup lang="ts">
+import { Aim } from '@element-plus/icons-vue'
 import dayjs from 'dayjs'
 
 import { computed } from 'vue'
@@ -55,6 +65,8 @@ interface Satellite {
 }
 
 interface TransitDetails {
+  /** 卫星 ID（⌖ 定位事件载荷；后端 planList 恒带，接口层标可选以兼容单星详情透传） */
+  satelliteId?: string
   satelliteName: string
   stationInfo: string
   actualStartTime?: string
@@ -81,6 +93,8 @@ const appStore = useAppStore()
 
 const emit = defineEmits<{
   goSingleTransitDetails: []
+  /** ⌖ 定位：飞行转向对准该卫星（父级按条目桥接 satelliteId 给 EarthView） */
+  locate: []
 }>()
 
 function minutesFromNow(dateTimeString: string) {
@@ -336,6 +350,39 @@ const getPercentage = computed(() => {
       font-size: 11px;
       font-weight: 700;
       letter-spacing: 1px;
+    }
+
+    // ⌖ 定位按钮：常驻低对比，hover 青色微光（呼应 HUD 聚焦环色）；
+    // 右缘留白避让卡片 hover chevron（::after right:6px）
+    .locate-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      margin-left: 6px;
+      margin-right: 12px;
+      padding: 0;
+      font-size: 14px;
+      color: var(--hud-text-low);
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 3px;
+      cursor: pointer;
+      transition:
+        color var(--hud-dur) var(--hud-ease),
+        border-color var(--hud-dur) var(--hud-ease),
+        filter var(--hud-dur) var(--hud-ease);
+
+      &:hover {
+        color: var(--hud-cyan);
+        border-color: var(--hud-line);
+        filter: drop-shadow(0 0 4px rgba(0, 229, 255, 0.55));
+      }
+
+      &:active {
+        filter: drop-shadow(0 0 6px rgba(0, 229, 255, 0.85));
+      }
     }
   }
 

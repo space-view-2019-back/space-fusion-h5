@@ -19,6 +19,11 @@
     "jsxFactory": "h",
     "jsxFragmentFactory": "Fragment",
     "paths": {
+      // 钉死 three 类型至 app 本地 @types/three@0.163（= 运行期 three@0.163）：
+      // 根工作区存量依赖 @types/three@0.174 经 pnpm 隐性提升被 node_modules 深层
+      // 声明文件（3d-tiles-renderer d.ts）解析到，与应用本地 0.163 产生双版本类型
+      // 冲突（TilesGroup 不可赋给 scene.add）。paths 对程序内所有文件生效，统一身份
+      "three": ["./node_modules/@types/three"],
       "@/*": ["./src/*"],
       "@monorepo/ui": ["../../packages/ui/index.ts"],
       "@monorepo/styles": ["../../packages/styles/index.css"],

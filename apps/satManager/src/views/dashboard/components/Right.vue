@@ -42,6 +42,7 @@
               @go-single-transit-details="
                 goSingleTransitDetails(transitDetailsArr[virtualRow.index])
               "
+              @locate="onLocateSatellite(transitDetailsArr[virtualRow.index])"
             />
           </div>
         </div>
@@ -262,6 +263,16 @@ onBeforeUnmount(() => {
   messageId.value = ''
   eventbus.$off('satelliteSelectChange')
 })
+
+/**
+ * ⌖ 定位桥接（spec sat-locate §2）：eventbus 发射给 EarthView
+ * （相机转向对准 + 聚焦）。一次性动作走 eventbus，不落 store 状态位
+ */
+const onLocateSatellite = (item: any) => {
+  if (item?.satelliteId) {
+    eventbus.$emit('locateSatellite', item.satelliteId)
+  }
+}
 
 /**
  * 切换到单星详情

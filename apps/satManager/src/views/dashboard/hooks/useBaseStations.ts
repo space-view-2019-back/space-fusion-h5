@@ -7,6 +7,7 @@ import eventbus from '@/utils/eventbus'
 import { STATION } from '../three/constants'
 import { lngLatToVector3 } from '../three/geoSegments'
 import {
+  applyStationSharedFade,
   createGlowTexture,
   createStationAssembly,
   createStationLabel,
@@ -170,6 +171,8 @@ const beamFragmentShader = `
   uniform float uMotion;
   /** 链路关联态（0/1）：锁定时光束增强 + 包心更白热 */
   uniform float uLinked;
+  /** 深缩淡变系数（1→minOpacity，见 STATION.fade）：整体透明度乘子 */
+  uniform float uFade;
   varying vec2 vUv;
 
   void main() {
@@ -178,7 +181,7 @@ const beamFragmentShader = `
     float packet = exp(-pow((stream - 0.5) * 5.0, 2.0));
     float pulse = 0.7 + 0.3 * sin(uTime * 2.2 + uPhase * 6.28318) * uMotion;
     vec3 col = mix(uColor, vec3(1.0, 0.95, 0.85), packet * mix(0.7, 0.95, uLinked));
-    gl_FragColor = vec4(col, fade * (0.28 + packet * 0.55) * pulse * mix(1.0, 1.6, uLinked));
+    gl_FragColor = vec4(col, fade * (0.28 + packet * 0.55) * pulse * mix(1.0, 1.6, uLinked) * uFade);
   }
 `
 
@@ -196,6 +199,8 @@ const beamFragmentShader = `
 export const useBaseStations = (deps: {
   getEarthGroup: () => THREE.Group
   onFrame: (cb: (elapsedMs: number) => void) => () => void
+  /** 俯瞰相机：深缩淡变按视距（相机到原点距离）驱动 */
+  getCamera: () => THREE.PerspectiveCamera
 }) => {
   const stations = new Map<string, StationRenderable>()
 
@@ -327,6 +332,7 @@ export const useBaseStations = (deps: {
         uPhase: { value: phase },
         uMotion: { value: MOTION },
         uLinked: ringMaterial.uniforms.uLinked,
+        uFade: { value: 1 },
       },
       transparent: true,
       depthWrite: false,
@@ -413,20 +419,34 @@ export const useBaseStations = (deps: {
 
   // 动画驱动：ping 扩散 + 光束脉冲共享 time uniform；核心辉光呼吸（透明度正弦）；
   // 背锥驱动三件套（暗甲全网同相慢拍心跳 + 能量环/光晕逐站错拍呼吸）；
-  // 碟体绕枢机慢速扫描（各站相位错开）；馈源全网同相心跳（共享材质单点更新）
+  // 碟体绕枢机慢速扫描（各站相位错开）；馈源全网同相心跳（共享材质单点更新）；
+  // 深缩淡变：街道瓦片显现后站点五层整体退隐至 minOpacity（防挡住地图，STATION.fade）
   const unregisterFrame = deps.onFrame((elapsedMs) => {
     const t = elapsedMs / 1000
     const { dishTilt, slewAmplitude, slewSpeed } = STATION.assembly
+    // 深缩淡变系数（视距驱动，target 恒原点 → 视距 = 相机位置模长，零分配）：
+    // start 起线性减淡、end 处降至 minOpacity 保持；> start 俯瞰端系数恒 1 逐位不变
+    const { start, end, minOpacity } = STATION.fade
+    const viewDist = deps.getCamera().position.length()
+    const fadeRatio = Math.min(Math.max((viewDist - end) / (start - end), 0), 1)
+    const fadeOpacity = minOpacity + (1 - minOpacity) * fadeRatio
     stations.forEach((r, id) => {
       r.ringMaterial.uniforms.uTime.value = t
-      r.coreMaterial.opacity = MOTION
-        ? 0.45 + 0.3 * Math.sin(t * 2.2 + r.phase * Math.PI * 2)
-        : 0.55
+      // 地垫透明度封顶 × 淡变系数（加色混合下 alpha ≡ 亮度）
+      r.ringMaterial.uniforms.uLayerExtra.value.w =
+        STATION.pad.opacity * fadeOpacity
+      r.beamMaterial.uniforms.uFade.value = fadeOpacity
+      // 铭牌为屏幕恒定尺寸 sprite，仅随淡变同步减淡
+      r.label.material.opacity = fadeOpacity
+      r.coreMaterial.opacity =
+        (MOTION
+          ? 0.45 + 0.3 * Math.sin(t * 2.2 + r.phase * Math.PI * 2)
+          : 0.55) * fadeOpacity
       // 背锥驱动能量环/光晕：逐站错拍呼吸（drive 0..1，相位散开避免齐步）
       const drive = MOTION
         ? 0.5 + 0.5 * Math.sin(t * 1.8 + r.phase * Math.PI * 2)
         : 0.5
-      r.coreHaloMaterial.opacity = 0.3 + 0.35 * drive
+      r.coreHaloMaterial.opacity = (0.3 + 0.35 * drive) * fadeOpacity
       r.coreRing.scale.setScalar(1 + 0.06 * drive)
       // 链路瞄准：碟体光轴（枢机局部 +Y）全姿态对准过境卫星——
       // setFromUnitVectors 最小旋转四元数（方位+俯仰一步到位，无 roll 扭曲），
@@ -460,6 +480,8 @@ export const useBaseStations = (deps: {
       r.gyroB.rotation.y = r.phase * Math.PI - t * 0.6 * MOTION
     })
     if (shared) {
+      // 装配体共享材质整体淡变（全网单点写入，与逐站动效独立相乘）
+      applyStationSharedFade(shared, fadeOpacity)
       // 馈源全网同相心跳（共享材质单点更新）
       shared.feedCore.emissiveIntensity = MOTION
         ? 1.5 + 0.9 * Math.sin(t * 2.2)

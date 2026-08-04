@@ -13,6 +13,10 @@
  * 杜绝宽幅弦面下沉穿球），各层几何完美闭合。
  * RECTANGULAR = 矩形四棱锥；CIRCLE 以垂直半角退化方锥。
  *
+ * 足迹球面半径随视距自适应（update 第四参 viewDist）：远端 groundLift(1.002)
+ * 浮于界线层 R=1.0 之上，深缩端降至 groundLiftNear(0.9995) 贴瓦片面
+ * （界线已 lineFade 全隐，可见地面 = 贴片 0.999）——插值区间与 lineFade 对齐。
+ *
  * 动效叙事（风格 2 反 AI 味，四层活性结构，拒绝"静态透明锥"模板味）：
  * - 侧膜：顶点→足迹渐变 + 白热扫描光带循环扫掠（传感器扫描叙事）
  * - 脊线：能量虚流 顶点→足迹 下行（遥测下行）；足迹边稳态 holo + 呼吸
@@ -27,13 +31,22 @@
  * - BufferGeometry 全部 DynamicDrawUsage；frustumCulled=false（包围球不逐帧重算）
  * - reduced-motion 冻结 uTime（位置跟踪属数据表达，不冻结）
  *
+ * 姿态支持（侧摆/俯仰双自由度）：update 第三参 attitude = { yaw(侧摆°), pitch(俯仰°) }。
+ * 对传感器坐标系 (east, north, −up) 施加刚体旋转 q = qPitch(cross)·qYaw(along)：
+ * along = 星位逐帧有限差分切向化（退化沿用上次有效值），cross = up×along（轨迹左）；
+ * 负号角参使 yaw+ → 足迹偏向轨迹右、pitch+ → 偏向飞行前方（spec §6.3/§6.6）。
+ * 光轴偏转后足迹中心 = 光轴与球面解析交（掠射降级星下点），切向基取旋转
+ * east/north 在中心切平面的投影，各层几何沿同一球面参数化重建——足迹随光轴
+ * 刚性偏转（传感器固连语义）。姿态缺省/双零走原路径（逐位等价，零回归）。
+ * maxYawAngle 可视化（兑现旧版预留钩子）：侧摆极限扇弧 setGuideVisible 开关，
+ * 面板开关联动；visible=false 零 draw call。
+ *
  * 调参通道：constants.ts `SAT_FOV` 块。
- * 后续迭代钩子：fovConfig.maxYawAngle（侧摆扫描范围）尚未可视化。
  */
 import * as THREE from 'three'
 import type { SatFovConfig } from '@common/api/sat-basic/types/UserModelTypes'
 
-import { SAT_FOV } from './constants'
+import { GLOBE_TILES, SAT_FOV } from './constants'
 
 /** reduced-motion 守护（模块级一次性求值，同 useBaseStations / useTransitLink） */
 const MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -68,6 +81,12 @@ const CORNER_SIGNS = [
 
 /** 足迹球面半径（= SAT_FOV.groundLift，球面参数化闭包引用，免逐帧重取） */
 const GROUND_R = SAT_FOV.groundLift
+
+/** 沿迹有限差分最小切向位移²：低于此视为静止（暂停/scrub），沿用上次有效沿迹 */
+const MIN_ALONG_EPS = 1e-14
+
+/** 度 → 弧度 */
+const DEG2RAD = Math.PI / 180
 
 /**
  * 侧缘参数序列：4 侧各 RIM_SEGMENTS+1 个 (s,t) 点，环形闭合，
@@ -113,6 +132,7 @@ const FACE_FRAG = `
   uniform float uScanPeriod;
   uniform float uScanWidth;
   uniform float uScanBoost;
+  uniform float uDaylight;
   varying float vT;
   void main() {
     float grad = 1.0 - vT;
@@ -123,6 +143,8 @@ const FACE_FRAG = `
     float band = exp(-pow((vT - p) / uScanWidth, 2.0));
     col += uScanColor * band * uScanBoost;
     alpha += band * 0.35;
+    // 白天模式（普通混合）：加色低透读法在亮瓦片上被洗白 → 提不透明度
+    alpha = mix(alpha, clamp(alpha * 4.0 + 0.12, 0.0, 0.85), uDaylight);
     gl_FragColor = vec4(col, alpha);
   }
 `
@@ -151,6 +173,7 @@ const EDGE_FRAG = `
   uniform float uRimBase;
   uniform float uRimBreathFreq;
   uniform float uRimBreathAmp;
+  uniform float uDaylight;
   varying float vT;
   varying float vRim;
   void main() {
@@ -163,7 +186,10 @@ const EDGE_FRAG = `
     // 足迹边：稳态 + 慢呼吸
     float breath = 0.5 + 0.5 * sin(uTime * uRimBreathFreq * tau + uPhase * tau);
     float rimAlpha = uRimBase + uRimBreathAmp * breath;
-    gl_FragColor = vec4(mix(ridgeCol, uEdgeColor, vRim), mix(ridgeAlpha, rimAlpha, vRim));
+    float alpha = mix(ridgeAlpha, rimAlpha, vRim);
+    // 白天模式：描边略提不透明度保亮底可读
+    alpha = mix(alpha, clamp(alpha * 1.8 + 0.1, 0.0, 0.95), uDaylight);
+    gl_FragColor = vec4(mix(ridgeCol, uEdgeColor, vRim), alpha);
   }
 `
 
@@ -185,6 +211,7 @@ const PATCH_FRAG = `
   uniform float uPingRingWidth;
   uniform float uPingBase;
   uniform float uPingBoost;
+  uniform float uDaylight;
   varying vec2 vUv;
   void main() {
     float m = max(abs(vUv.x), abs(vUv.y));
@@ -192,7 +219,10 @@ const PATCH_FRAG = `
     float p = fract(uTime / uPingPeriod + uPhase);
     float ring = exp(-pow((m - p) / uPingRingWidth, 2.0)) * (1.0 - p * 0.85);
     float fill = uPingBase * (1.0 - m * 0.55);
-    gl_FragColor = vec4(mix(uPatchColor, uRingColor, ring), fill + ring * uPingBoost);
+    float alpha = fill + ring * uPingBoost;
+    // 白天模式：足迹填充大幅提不透明度（加色低透在亮瓦片上不可见 → 加深实色）
+    alpha = mix(alpha, clamp(fill * 6.0 + ring * 1.6 + 0.12, 0.0, 0.85), uDaylight);
+    gl_FragColor = vec4(mix(uPatchColor, uRingColor, ring), alpha);
   }
 `
 
@@ -211,13 +241,22 @@ const GLINT_VERT = `
 `
 const GLINT_FRAG = `
   uniform vec3 uColor;
+  uniform float uDaylight;
   varying float vTw;
   void main() {
     float d = length(gl_PointCoord - 0.5) * 2.0;
     float alpha = smoothstep(1.0, 0.15, d) * (0.35 + 0.65 * vTw);
+    // 白天模式：星芒提不透明度保亮底可见
+    alpha = mix(alpha, clamp(alpha * 2.2, 0.0, 0.95), uDaylight);
     gl_FragColor = vec4(uColor, alpha);
   }
 `
+
+/** 视场姿态角（度）：yaw = 侧摆（轨迹右为正），pitch = 俯仰（飞行前方为正） */
+export interface FovAttitude {
+  yaw: number
+  pitch: number
+}
 
 export interface SatFovPyramid {
   /** FOV 根节点（挂入地球组，顶点坐标即地固系绝对坐标） */
@@ -226,8 +265,18 @@ export interface SatFovPyramid {
    * 帧驱动：顶点跟随卫星位置（in-place 写入）+ 写共享 uTime。
    * @param satPos 卫星当前地固系位置（单位球尺度，只读勿改）
    * @param timeMs 当前帧时间戳（epoch 毫秒，内部本地化为秒；reduced-motion 下忽略）
+   * @param attitude 姿态角（度）；缺省或双零 = 原对地指向路径（逐位等价）
+   * @param viewDist 相机视距（世界单位）；驱动足迹贴地抬升插值（深缩贴瓦片面、
+   * 远端浮于界线层，插值区间 = GLOBE_TILES.lineFade）；缺省恒远端抬升
    */
-  update: (satPos: THREE.Vector3, timeMs: number) => void
+  update: (
+    satPos: THREE.Vector3,
+    timeMs: number,
+    attitude?: FovAttitude,
+    viewDist?: number
+  ) => void
+  /** 侧摆极限扇弧显隐（visible=false 时零 draw call；姿态面板开关联动） */
+  setGuideVisible: (v: boolean) => void
   /** 释放几何/材质并从父节点摘除根节点 */
   dispose: () => void
 }
@@ -262,6 +311,13 @@ export const createSatFov = (cfg: SatFovConfig): SatFovPyramid | null => {
   const { tanH, tanV } = angles
   const { colors } = SAT_FOV
 
+  /**
+   * 侧摆极限（度）：后端 maxYawAngle 优先，缺失/≤0 兜底 SAT_FOV.defaultMaxYaw。
+   * 扇弧几何与姿态面板量程共用本值（useTleSatellites.getFovLimits 同规则）。
+   */
+  const guideMaxYaw =
+    (cfg.maxYawAngle ?? 0) > 0 ? cfg.maxYawAngle! : SAT_FOV.defaultMaxYaw
+
   // 每棱锥独立相位（多星错拍，避免齐刷刷同步的机械感）；
   // uTime 4 材质共享同一对象 → 每帧仅 1 次标量写
   const uTime = { value: 0 }
@@ -269,9 +325,67 @@ export const createSatFov = (cfg: SatFovConfig): SatFovPyramid | null => {
   /** 首帧 epoch 惰性锚点（本地化 uTime，规避 float32 精度问题） */
   let t0 = -1
 
-  const apexColor = new THREE.Color(colors.apex)
-  const edgeColor = new THREE.Color(colors.edge)
-  const faceColor = new THREE.Color(colors.face)
+  /**
+   * 颜色系统：深空青初始色板 / 白天加深色板交叉淡变（瓦片白天影像上加色青
+   * 被洗白；用户 2026-08-03 复裁决"用初始化的颜色加深就行"，弃独立琥珀色板）。
+   * dayBase = 初始色逐色 offsetHSL(daylightShift) 派生——统一加深保留既有
+   * 亮度层级（apex/scanHot 仍相对最亮）。live = uniform 引用的活色对象
+   * （update 内 lerpColors 原位重写，零分配）；cyanBase = 初始色不变基准。
+   */
+  const cyanBase = {
+    apex: new THREE.Color(colors.apex),
+    edge: new THREE.Color(colors.edge),
+    face: new THREE.Color(colors.face),
+    patch: new THREE.Color(colors.patch),
+    scanHot: new THREE.Color(colors.scanHot),
+    ringHot: new THREE.Color(colors.ringHot),
+    glint: new THREE.Color(colors.glint),
+  }
+  /**
+   * 初始色加深派生（调参见 SAT_FOV.daylightShift）——加深 ≠ 加黑：
+   * 色相不动，饱和度拉至 sat 上限（防灰），亮度自初始区间 [lMin, lMax]
+   * 线性压入鲜艳区间 [lLo, lHi]（最亮→lHi、最暗→lLo，层级原序保留）。
+   * 得"深青"而非"黑青"（offsetHSL 负亮度混黑方案已被用户验收否决）。
+   */
+  const hslScan = { h: 0, s: 0, l: 0 }
+  const lMin = Math.min(
+    ...Object.values(cyanBase).map((c) => c.getHSL(hslScan).l)
+  )
+  const lMax = Math.max(
+    ...Object.values(cyanBase).map((c) => c.getHSL(hslScan).l)
+  )
+  const dayOf = (c: THREE.Color): THREE.Color => {
+    const hsl = { h: 0, s: 0, l: 0 }
+    c.getHSL(hsl)
+    const span = lMax - lMin
+    const f = span > 1e-6 ? (hsl.l - lMin) / span : 1
+    const { sat, lLo, lHi } = SAT_FOV.daylightShift
+    return c
+      .clone()
+      .setHSL(hsl.h, Math.min(Math.max(hsl.s, sat), 1), lLo + f * (lHi - lLo))
+  }
+  const dayBase = {
+    apex: dayOf(cyanBase.apex),
+    edge: dayOf(cyanBase.edge),
+    face: dayOf(cyanBase.face),
+    patch: dayOf(cyanBase.patch),
+    scanHot: dayOf(cyanBase.scanHot),
+    ringHot: dayOf(cyanBase.ringHot),
+    glint: dayOf(cyanBase.glint),
+  }
+  const live = {
+    apex: new THREE.Color(colors.apex),
+    edge: new THREE.Color(colors.edge),
+    face: new THREE.Color(colors.face),
+    patch: new THREE.Color(colors.patch),
+    scanHot: new THREE.Color(colors.scanHot),
+    ringHot: new THREE.Color(colors.ringHot),
+    glint: new THREE.Color(colors.glint),
+  }
+  /** 白天系数 uniform（0=深空加色青，1=白天加深实色），多材质共享每帧 1 次写 */
+  const uDaylight = { value: 0 }
+  /** 上一帧白天系数（未变则跳过颜色/混合模式刷新） */
+  let lastDayF = -1
 
   /** BufferGeometry 快速构建：position（动态）+ 若干静态属性 */
   const buildGeo = (
@@ -308,9 +422,10 @@ export const createSatFov = (cfg: SatFovConfig): SatFovPyramid | null => {
     uniforms: {
       uTime,
       uPhase,
-      uApexColor: { value: apexColor },
-      uFaceColor: { value: faceColor },
-      uScanColor: { value: new THREE.Color(colors.scanHot) },
+      uApexColor: { value: live.apex },
+      uFaceColor: { value: live.face },
+      uScanColor: { value: live.scanHot },
+      uDaylight,
       uFaceApex: { value: SAT_FOV.faceApex },
       uFaceBase: { value: SAT_FOV.faceBase },
       uScanPeriod: { value: SAT_FOV.scanPeriod / 1000 },
@@ -343,8 +458,9 @@ export const createSatFov = (cfg: SatFovConfig): SatFovPyramid | null => {
     uniforms: {
       uTime,
       uPhase,
-      uApexColor: { value: apexColor },
-      uEdgeColor: { value: edgeColor },
+      uApexColor: { value: live.apex },
+      uEdgeColor: { value: live.edge },
+      uDaylight,
       uEdgeBase: { value: SAT_FOV.edgeBase },
       uEdgeDashAmp: { value: SAT_FOV.edgeDashAmp },
       uDashFreq: { value: SAT_FOV.dashFreq },
@@ -379,8 +495,9 @@ export const createSatFov = (cfg: SatFovConfig): SatFovPyramid | null => {
     uniforms: {
       uTime,
       uPhase,
-      uPatchColor: { value: new THREE.Color(colors.patch) },
-      uRingColor: { value: new THREE.Color(colors.ringHot) },
+      uPatchColor: { value: live.patch },
+      uRingColor: { value: live.ringHot },
+      uDaylight,
       uPingPeriod: { value: SAT_FOV.pingPeriod / 1000 },
       uPingRingWidth: { value: SAT_FOV.pingRingWidth },
       uPingBase: { value: SAT_FOV.pingBase },
@@ -404,7 +521,8 @@ export const createSatFov = (cfg: SatFovConfig): SatFovPyramid | null => {
     fragmentShader: GLINT_FRAG,
     uniforms: {
       uTime,
-      uColor: { value: new THREE.Color(colors.glint) },
+      uColor: { value: live.glint },
+      uDaylight,
       uSize: { value: SAT_FOV.glintSize * DPR },
     },
     transparent: true,
@@ -426,14 +544,147 @@ export const createSatFov = (cfg: SatFovConfig): SatFovPyramid | null => {
   const east = new THREE.Vector3()
   const north = new THREE.Vector3()
   const dir = new THREE.Vector3()
-  const nadir = new THREE.Vector3()
+  /**
+   * 足迹中心：零姿态 = 星下点（与旧 nadir 逐位一致）；
+   * 姿态路径 = 光轴与球面解析交（掠射降级收拢星下点）
+   */
+  const center = new THREE.Vector3()
   const corners = CORNER_SIGNS.map(() => new THREE.Vector3())
   /** 球面参数化写入暂存（put 即拷入属性数组，pA/pB 交替复用安全） */
   const pA = new THREE.Vector3()
   const pB = new THREE.Vector3()
-  /** 切向半宽（帧内更新：四角放大后东/北投影均值，保符号取正） */
+  /** 切向半宽（帧内更新：四角放大后足迹切向基投影均值，保符号取正） */
   let he = 0
   let hn = 0
+
+  // ——— 姿态路径 scratch（零姿态帧仅多一次 copy，帧内零分配不变）———
+  /** 上一帧卫星位置（沿迹有限差分用；每帧无条件刷新，姿态开启时无首帧空洞） */
+  const prevPos = new THREE.Vector3()
+  /** 最后有效沿迹方向（差分退化时沿用）+ 有效标志（首帧前 false） */
+  const along = new THREE.Vector3()
+  let alongValid = false
+  /** 跨迹轴 = up×along（右手系指向轨迹左侧） */
+  const cross = new THREE.Vector3()
+  const dTmp = new THREE.Vector3()
+  const tTmp = new THREE.Vector3()
+  const qYaw = new THREE.Quaternion()
+  const qPitch = new THREE.Quaternion()
+  const q = new THREE.Quaternion()
+  /** 光轴（旋转后 −up）与旋转后传感器三轴 */
+  const axis = new THREE.Vector3()
+  const eastR = new THREE.Vector3()
+  const northR = new THREE.Vector3()
+  /** 足迹切向基（旋转 east/north 在足迹中心切平面的投影）+ 中心法向暂存 */
+  const ex_ = new THREE.Vector3()
+  const ey_ = new THREE.Vector3()
+  const nTmp = new THREE.Vector3()
+  /** 最近一次姿态（扇弧按当前俯仰扫掠侧摆范围；零姿态帧不刷新） */
+  let lastPitchDeg = 0
+  /**
+   * 足迹球面半径（帧变量，update 头部按视距刷新）：远端 GROUND_R(1.002)
+   * 浮于界线层 R=1.0 之上；深缩端降至 SAT_FOV.groundLiftNear(0.9995) 贴瓦片面
+   * （界线已 lineFade 全隐，可见地面 = 贴片 0.999）——"放大后视场悬空"的根治。
+   * 闭包内 surfacePoint/rayHit/updateGuide 统一引用本值。
+   */
+  let groundR: number = GROUND_R
+
+  /**
+   * 射线与球面（groundR）解析求交：t² + 2(o·d)t + (|o|²−R²) = 0，取近交点。
+   * 命中写 out 返回 true；掠射/无交/背向返回 false（调用方降级）。
+   * 仅用于足迹中心与扇弧采样（每帧 ≤20 次）；四角射线走 update 内联快路径。
+   */
+  const rayHit = (
+    o: THREE.Vector3,
+    d: THREE.Vector3,
+    out: THREE.Vector3
+  ): boolean => {
+    const b = o.dot(d)
+    const disc = b * b - (o.lengthSq() - groundR * groundR)
+    if (disc < 0) return false
+    const t = -b - Math.sqrt(disc)
+    if (t <= 0) return false
+    out.copy(d).multiplyScalar(t).add(o)
+    return true
+  }
+
+  // ——— 侧摆极限扇弧（maxYawAngle 可视化兑现）：固定拓扑线层，帧内零分配 ———
+  /** 扇弧采样点数（guideSegments+1）：当前俯仰下扫掠侧摆全程的足迹中心 */
+  const GUIDE_N = SAT_FOV.guideSegments
+  const guidePts = Array.from(
+    { length: GUIDE_N + 1 },
+    () => new THREE.Vector3()
+  )
+  /** 线层顶点数：弧段逐对（guideSegments 段）+ 两端刻度短线 ×2 */
+  const GUIDE_VERTS = GUIDE_N * 2 + 4
+  const guideGeo = buildGeo(GUIDE_VERTS, {})
+  const guideMat = new THREE.LineBasicMaterial({
+    color: live.edge,
+    transparent: true,
+    opacity: SAT_FOV.guideOpacity,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+  })
+  const guideLines = new THREE.LineSegments(guideGeo, guideMat)
+  guideLines.frustumCulled = false
+  guideLines.visible = false // 面板联动 setGuideVisible；隐藏时零 draw call
+  group.add(guideLines)
+  const guidePos = guideGeo.getAttribute('position') as THREE.BufferAttribute
+  /** 端点刻度短线半长（世界单位，仪表刻度感） */
+  const GUIDE_TICK_LEN = 0.008
+
+  /** 扇弧显隐状态（update 内决定是否解算沿迹基轴） */
+  let guideVisible = false
+
+  /**
+   * 扇弧逐帧更新（仅 guideVisible 时调用）：当前俯仰下角点
+   * yaw ∈ [−guideMaxYaw, +guideMaxYaw] 采样光轴球面交点 → 足迹中心轨迹弧
+   * + 弧端点沿切向刻度短线。复用姿态路径 scratch（update 尾部调用，
+   * 主路径本帧已消费完毕，qYaw/qPitch/q/axis/tTmp/dTmp 复用安全）。
+   */
+  const updateGuide = (satPos: THREE.Vector3) => {
+    for (let i = 0; i <= GUIDE_N; i++) {
+      const yawDeg = -guideMaxYaw + (2 * guideMaxYaw * i) / GUIDE_N
+      qYaw.setFromAxisAngle(along, -yawDeg * DEG2RAD)
+      qPitch.setFromAxisAngle(cross, -lastPitchDeg * DEG2RAD)
+      q.copy(qPitch).multiply(qYaw)
+      axis.copy(up).multiplyScalar(-1).applyQuaternion(q)
+      // 掠射降级：收拢星下点（与主路径退化策略一致）
+      if (!rayHit(satPos, axis, guidePts[i]))
+        guidePts[i].copy(up).multiplyScalar(groundR)
+    }
+    let gi = 0
+    for (let i = 0; i < GUIDE_N; i++) {
+      put(guidePos, gi++, guidePts[i])
+      put(guidePos, gi++, guidePts[i + 1])
+    }
+    // 端点刻度：沿弧端切向双向短线
+    tTmp.copy(guidePts[1]).sub(guidePts[0]).normalize()
+    put(
+      guidePos,
+      gi++,
+      dTmp.copy(guidePts[0]).addScaledVector(tTmp, -GUIDE_TICK_LEN)
+    )
+    put(
+      guidePos,
+      gi++,
+      dTmp.copy(guidePts[0]).addScaledVector(tTmp, GUIDE_TICK_LEN)
+    )
+    tTmp
+      .copy(guidePts[GUIDE_N])
+      .sub(guidePts[GUIDE_N - 1])
+      .normalize()
+    put(
+      guidePos,
+      gi++,
+      dTmp.copy(guidePts[GUIDE_N]).addScaledVector(tTmp, -GUIDE_TICK_LEN)
+    )
+    put(
+      guidePos,
+      gi++,
+      dTmp.copy(guidePts[GUIDE_N]).addScaledVector(tTmp, GUIDE_TICK_LEN)
+    )
+    guidePos.needsUpdate = true
+  }
 
   const facePos = faceGeo.getAttribute('position') as THREE.BufferAttribute
   const edgePos = edgeGeo.getAttribute('position') as THREE.BufferAttribute
@@ -446,21 +697,81 @@ export const createSatFov = (cfg: SatFovConfig): SatFovPyramid | null => {
   }
 
   /**
-   * 球面参数化：P(s,t) = normalize(nadir + s·he·east + t·hn·north) × R。
+   * 球面参数化：P(s,t) = normalize(center + s·he·ex' + t·hn·ey') × R。
    * (±1,±1) 即足迹四角；弧边 / 侧膜 / patch 全部取自本函数 →
    * 各层几何沿球面严格闭合，任意半边长恒贴地表（弦面下沉穿球根除）。
+   * 零姿态时 center = 星下点、(ex',ey') = (east,north) —— 与旧实现逐位一致。
    */
   const surfacePoint = (s: number, t: number, out: THREE.Vector3) =>
     out
-      .copy(nadir)
-      .addScaledVector(east, s * he)
-      .addScaledVector(north, t * hn)
+      .copy(center)
+      .addScaledVector(ex_, s * he)
+      .addScaledVector(ey_, t * hn)
       .normalize()
-      .multiplyScalar(GROUND_R)
+      .multiplyScalar(groundR)
 
-  const update = (satPos: THREE.Vector3, timeMs: number) => {
+  const update = (
+    satPos: THREE.Vector3,
+    timeMs: number,
+    attitude?: FovAttitude,
+    viewDist?: number
+  ) => {
+    // 地面抬升随视距自适应：远端 GROUND_R(1.002) 浮于界线层 R=1.0 之上防遮挡；
+    // 深缩端降至 groundLiftNear(0.9995) 贴瓦片面（界线已 lineFade 全隐，
+    // 可见地面 = 贴片 0.999）——插值区间与 lineFade 对齐，随界线淡出平滑过渡。
+    // viewDist 缺省（旧调用方）→ 恒远端值，逐位等价改造前。
+    if (viewDist !== undefined) {
+      const { start, end } = GLOBE_TILES.lineFade
+      const t = Math.min(Math.max((viewDist - end) / (start - end), 0), 1)
+      groundR = SAT_FOV.groundLiftNear + (GROUND_R - SAT_FOV.groundLiftNear) * t
+      // 深缩贴地双护栏（"放大到极限视场消失"根治）：足迹恒钳制在
+      // [瓦片面上方 fovTileEps, 相机前方 fovCamClearance]——相机下潜时
+      // 足迹随之平滑下沉贴地，极限放大仍位于相机前方可见、不沉入瓦片
+      const floorR = GLOBE_TILES.tileRadius + SAT_FOV.fovTileEps
+      const camFloorR = viewDist - SAT_FOV.fovCamClearance
+      groundR = Math.max(floorR, Math.min(groundR, camFloorR))
+    } else {
+      groundR = GROUND_R
+    }
+
+    // ——— 白天加深模式（瓦片地图为白天影像；用户 2026-08-03 裁决"初始色加深"）———
+    // 加色混合青在明亮瓦片上被"洗白"→ 视距跌破触发点交叉淡变到加深色板
+    // （初始色 HSL 派生）并切普通混合。触发点 = revealDistance + daylightLeadDistance
+    // （用户裁决"触发高度再提高一点"——更高处即开始切换）；淡变带宽 daylightFadeBand。
+    // lerpColors 原位重写 uniform 引用的活色对象（零分配）；系数未变跳过刷新
+    let dayF = 0
+    if (viewDist !== undefined) {
+      const triggerDist =
+        GLOBE_TILES.revealDistance + SAT_FOV.daylightLeadDistance
+      dayF = Math.min(
+        Math.max((triggerDist - viewDist) / SAT_FOV.daylightFadeBand, 0),
+        1
+      )
+    }
+    if (dayF !== lastDayF) {
+      lastDayF = dayF
+      live.apex.lerpColors(cyanBase.apex, dayBase.apex, dayF)
+      live.edge.lerpColors(cyanBase.edge, dayBase.edge, dayF)
+      live.face.lerpColors(cyanBase.face, dayBase.face, dayF)
+      live.patch.lerpColors(cyanBase.patch, dayBase.patch, dayF)
+      live.scanHot.lerpColors(cyanBase.scanHot, dayBase.scanHot, dayF)
+      live.ringHot.lerpColors(cyanBase.ringHot, dayBase.ringHot, dayF)
+      live.glint.lerpColors(cyanBase.glint, dayBase.glint, dayF)
+      uDaylight.value = dayF
+      // 加色混合在亮底增亮即洗白 → 普通混合加深实色（着色器内 uDaylight 提透明度）
+      const blending =
+        dayF > 0.5 ? THREE.NormalBlending : THREE.AdditiveBlending
+      faceMat.blending = blending
+      edgeMat.blending = blending
+      patchMat.blending = blending
+      glintMat.blending = blending
+      guideMat.blending = blending
+      // 扇弧白天略提不透明度（低透加深色在亮底不可读）
+      guideMat.opacity = SAT_FOV.guideOpacity + 0.27 * dayF
+    }
+
     const r = satPos.length()
-    const R = SAT_FOV.groundLift
+    const R = groundR
     if (r <= R) return // 星体没入球面（理论不发生）→ 本帧跳过
 
     // uTime 本地化（首帧锚定；reduced-motion 恒 0 → 动效冻结为确定态）
@@ -476,17 +787,58 @@ export const createSatFov = (cfg: SatFovConfig): SatFovPyramid | null => {
     east.normalize()
     north.crossVectors(up, east) // up/east 正交单位 → north 天然单位
 
+    // ——— 姿态解算（spec §6）：双零/缺省走原路径，逐位等价旧实现 ———
+    const hasAttitude =
+      !!attitude && (attitude.yaw !== 0 || attitude.pitch !== 0)
+    // 沿迹有限差分每帧无条件刷新：姿态/扇弧开启时沿迹立即可用，无首帧空洞
+    dTmp.copy(satPos).sub(prevPos)
+    prevPos.copy(satPos)
+    if (hasAttitude || guideVisible) {
+      tTmp.copy(dTmp).addScaledVector(up, -dTmp.dot(up)) // 切向分量（去径向）
+      if (tTmp.lengthSq() > MIN_ALONG_EPS) {
+        along.copy(tTmp).normalize()
+        alongValid = true
+      } else if (!alongValid) {
+        along.copy(north) // 首帧兜底：任意切向即可（姿态/扇弧几何自洽）
+        alongValid = true
+      }
+      // 差分退化（暂停/scrub）：沿用上次有效 along，绝不产出零轴
+      cross.crossVectors(up, along).normalize() // 指向轨迹左侧（右手系）
+    }
+    if (hasAttitude) {
+      lastPitchDeg = attitude!.pitch
+      // q = qPitch(cross)·qYaw(along)：先侧摆后俯仰；负号角参使
+      // yaw+ → 光轴偏向轨迹右，pitch+ → 偏向飞行前方（spec §6.3/§6.6）
+      qYaw.setFromAxisAngle(along, -attitude!.yaw * DEG2RAD)
+      qPitch.setFromAxisAngle(cross, -attitude!.pitch * DEG2RAD)
+      q.copy(qPitch).multiply(qYaw)
+      eastR.copy(east).applyQuaternion(q)
+      northR.copy(north).applyQuaternion(q)
+      axis.copy(up).multiplyScalar(-1).applyQuaternion(q) // 光轴（boresight）
+      // 足迹中心 = 光轴与球面解析交；掠射降级收拢星下点（同角点退化策略）
+      if (!rayHit(satPos, axis, center)) center.copy(up).multiplyScalar(R)
+      // 足迹切向基：旋转后 east/north 投影至足迹中心切平面
+      // （center 模长 = 当前自适应半径 groundR，归一须同除）
+      nTmp.copy(center).multiplyScalar(1 / groundR)
+      ex_.copy(eastR).addScaledVector(nTmp, -eastR.dot(nTmp)).normalize()
+      ey_.copy(northR).addScaledVector(nTmp, -northR.dot(nTmp)).normalize()
+    } else {
+      axis.copy(up).multiplyScalar(-1) // 对地指向（原路径）
+      center.copy(up).multiplyScalar(R) // 星下点（与旧 nadir 逐位一致）
+      ex_.copy(east)
+      ey_.copy(north)
+      lastPitchDeg = 0 // 回中/无姿态：扇弧俯仰基准同步归零
+    }
+
     // 四角射线与球面（R）解析求交：t² + 2(o·d)t + (|o|²−R²) = 0
     const cTerm = r * r - R * R
     let maxTrueHalf = 0
-    nadir.copy(up).multiplyScalar(R) // 星下点（足迹放大基准）
     for (let k = 0; k < 4; k++) {
       const [sx, sy] = CORNER_SIGNS[k]
       dir
-        .copy(up)
-        .multiplyScalar(-1)
-        .addScaledVector(east, tanH * sx)
-        .addScaledVector(north, tanV * sy)
+        .copy(axis)
+        .addScaledVector(ex_, tanH * sx)
+        .addScaledVector(ey_, tanV * sy)
         .normalize()
       const b = satPos.dot(dir)
       const disc = b * b - cTerm
@@ -494,10 +846,10 @@ export const createSatFov = (cfg: SatFovConfig): SatFovPyramid | null => {
       if (disc >= 0) {
         const t = -b - Math.sqrt(disc)
         if (t > 0) corner.copy(dir).multiplyScalar(t).add(satPos)
-        else corner.copy(nadir)
-      } else corner.copy(nadir) // 掠射无交 → 退化收拢至星下点
+        else corner.copy(center)
+      } else corner.copy(center) // 掠射无交 → 退化收拢至足迹中心
 
-      maxTrueHalf = Math.max(maxTrueHalf, corner.distanceTo(nadir))
+      maxTrueHalf = Math.max(maxTrueHalf, corner.distanceTo(center))
     }
 
     // 足迹放大：径向 ×exaggeration（保比例），半边长双向钳制 [min, max]
@@ -511,15 +863,15 @@ export const createSatFov = (cfg: SatFovConfig): SatFovPyramid | null => {
         scale = SAT_FOV.maxFootprintHalf / maxTrueHalf
     }
 
-    // 切向半宽：四角放大后东/北投影均值（乘切向符号归正；掠射退化角贡献 0）
+    // 切向半宽：四角放大后足迹切向基投影均值（乘符号归正；掠射退化角贡献 0）
     he = 0
     hn = 0
     for (let k = 0; k < 4; k++) {
       const corner = corners[k]
       const [sx, sy] = CORNER_SIGNS[k]
-      corner.sub(nadir).multiplyScalar(scale) // corner := 切向偏移向量
-      he += corner.dot(east) * sx
-      hn += corner.dot(north) * sy
+      corner.sub(center).multiplyScalar(scale) // corner := 切向偏移向量
+      he += corner.dot(ex_) * sx
+      hn += corner.dot(ey_) * sy
     }
     he = Math.max(he / 4, 0)
     hn = Math.max(hn / 4, 0)
@@ -578,6 +930,15 @@ export const createSatFov = (cfg: SatFovConfig): SatFovPyramid | null => {
     // 角点星芒跟随足迹四角
     for (let k = 0; k < GLINT_VERTS; k++) put(glintPos, k, corners[k])
     glintPos.needsUpdate = true
+
+    // 侧摆极限扇弧（仅面板开启时；update 尾部调用复用姿态 scratch）
+    if (guideVisible) updateGuide(satPos)
+  }
+
+  /** 侧摆极限扇弧显隐（面板开关联动；visible=false 零 draw call） */
+  const setGuideVisible = (v: boolean) => {
+    guideVisible = v
+    guideLines.visible = v
   }
 
   const dispose = () => {
@@ -586,11 +947,13 @@ export const createSatFov = (cfg: SatFovConfig): SatFovPyramid | null => {
     edgeGeo.dispose()
     patchGeo.dispose()
     glintGeo.dispose()
+    guideGeo.dispose()
     faceMat.dispose()
     edgeMat.dispose()
     patchMat.dispose()
     glintMat.dispose()
+    guideMat.dispose()
   }
 
-  return { group, update, dispose }
+  return { group, update, setGuideVisible, dispose }
 }

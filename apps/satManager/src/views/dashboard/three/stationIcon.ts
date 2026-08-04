@@ -10,6 +10,14 @@ const LABEL_FONT_FAMILY = `ui-monospace, 'Cascadia Mono', Consolas, 'PingFang SC
 
 const { holo, amber, amberHot, ice, steel, deepNavy } = STATION.colors
 
+/**
+ * 加色辉光层基准透明度：创建与深缩淡变（applyStationSharedFade）单一真相源。
+ * 加色混合下 alpha ≡ 亮度，淡变时按 基准 × 淡变系数 等比压低
+ */
+const HOLO_GLOW_OPACITY = 0.85
+const HOLO_WIRE_OPACITY = 0.28
+const CORE_GLOW_OPACITY = 0.8
+
 /** 十六进制数值色 → rgba() 字符串 */
 const rgba = (hex: number, alpha: number): string =>
   `rgba(${(hex >> 16) & 255}, ${(hex >> 8) & 255}, ${hex & 255}, ${alpha})`
@@ -134,11 +142,14 @@ export const createStationShared = (): StationShared => {
     // 驱动能量环：8 段 torus 呈八边形，与背锥棱面天然对齐
     coreRing: new THREE.TorusGeometry(CORE_RING_R, CORE_RING_TUBE, 6, 8),
     // 深钢阵地 / 背锥（flatShading 棱面感）
+    // 结构材质恒 transparent: true：深缩淡变（applyStationSharedFade）写 opacity 即用；
+    // opacity=1 时混合结果与不透明逐位一致，俯瞰端外观零变化
     steelDark: new THREE.MeshStandardMaterial({
       color: deepNavy,
       metalness: 0.6,
       roughness: 0.55,
       flatShading: true,
+      transparent: true,
     }),
     // 中间调金属（基座柱，衔接深浅两级）
     steelMid: new THREE.MeshStandardMaterial({
@@ -146,12 +157,14 @@ export const createStationShared = (): StationShared => {
       metalness: 0.7,
       roughness: 0.45,
       flatShading: true,
+      transparent: true,
     }),
     // 冰蓝亮金属（桅杆 / 馈源脚）
     steelLight: new THREE.MeshStandardMaterial({
       color: ice,
       metalness: 0.78,
       roughness: 0.34,
+      transparent: true,
     }),
     // 主碟蒙皮：压暗一档冷钢，为线框扫描罩让出对比
     dishSkin: new THREE.MeshStandardMaterial({
@@ -159,12 +172,13 @@ export const createStationShared = (): StationShared => {
       metalness: 0.55,
       roughness: 0.3,
       side: THREE.DoubleSide,
+      transparent: true,
     }),
     // 全息辉光（加色混合：阵地缘条 / 碟缘环 / 陀螺环）
     holoGlow: new THREE.MeshBasicMaterial({
       color: holo,
       transparent: true,
-      opacity: 0.85,
+      opacity: HOLO_GLOW_OPACITY,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     }),
@@ -173,7 +187,7 @@ export const createStationShared = (): StationShared => {
       color: holo,
       wireframe: true,
       transparent: true,
-      opacity: 0.28,
+      opacity: HOLO_WIRE_OPACITY,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     }),
@@ -182,12 +196,14 @@ export const createStationShared = (): StationShared => {
       color: amber,
       emissive: amber,
       emissiveIntensity: 1.8,
+      transparent: true,
     }),
     // 阵地信标灯（高亮琥珀，航空障碍灯式闪烁）
     beaconLight: new THREE.MeshStandardMaterial({
       color: 0x1c1006,
       emissive: amberHot,
       emissiveIntensity: 1.4,
+      transparent: true,
     }),
     // 背锥驱动核：深海军暗甲 + 琥珀自发光（全网共享，渲染循环单点心跳）
     backCore: new THREE.MeshStandardMaterial({
@@ -197,12 +213,13 @@ export const createStationShared = (): StationShared => {
       metalness: 0.6,
       roughness: 0.5,
       flatShading: true,
+      transparent: true,
     }),
     // 驱动能量环（加色混合：锥座接缝处的亮琥珀封印）
     coreGlow: new THREE.MeshBasicMaterial({
       color: amberHot,
       transparent: true,
-      opacity: 0.8,
+      opacity: CORE_GLOW_OPACITY,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     }),
@@ -236,6 +253,28 @@ export const disposeStationShared = (s: StationShared) => {
   s.backCore.dispose()
   s.coreRing.dispose()
   s.coreGlow.dispose()
+}
+
+/**
+ * 深缩淡变统一写入：全网共享材质单点更新（渲染循环逐帧调用，幂等）。
+ * opacity ∈ [STATION.fade.minOpacity, 1]：结构材质直接取值；加色辉光层
+ * 按 基准透明度 × opacity 等比压低（加色混合下 alpha ≡ 亮度）。
+ * 结构材质创建期已恒 transparent: true，此处仅写数值零编译切换。
+ */
+export const applyStationSharedFade = (
+  s: StationShared,
+  opacity: number
+): void => {
+  s.steelDark.opacity = opacity
+  s.steelMid.opacity = opacity
+  s.steelLight.opacity = opacity
+  s.dishSkin.opacity = opacity
+  s.feedCore.opacity = opacity
+  s.beaconLight.opacity = opacity
+  s.backCore.opacity = opacity
+  s.holoGlow.opacity = HOLO_GLOW_OPACITY * opacity
+  s.holoWire.opacity = HOLO_WIRE_OPACITY * opacity
+  s.coreGlow.opacity = CORE_GLOW_OPACITY * opacity
 }
 
 /**

@@ -13,6 +13,7 @@ dist_*
 sat-plat
 *.local
 temp
+tasks
 
 # Editor directories and files
 .vscode/*

@@ -17,6 +17,7 @@
     "generate:api:all": "pnpm run generate:api-basic && pnpm run generate:api-telemetry && pnpm run generate:api-space && pnpm run generate:api-instruction && pnpm run generate:api-information"
   },
   "dependencies": {
+    "3d-tiles-renderer": "0.3.46",
     "@monorepo/ui": "workspace:*",
     "@primeuix/themes": "^1.2.1",
     "docx": "^9.7.0",

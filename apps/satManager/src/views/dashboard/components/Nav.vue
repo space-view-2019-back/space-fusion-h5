@@ -101,6 +101,8 @@ import {
   watch,
 } from 'vue'
 
+import { useRouter } from 'vue-router'
+
 import { BStation, ScreenProviderVo } from '@/api/generated/sat-basic'
 import logoUrl from '@/assets/images/logo.png'
 import { useMonitorCenterStore } from '@/store/modules/monitorCenter'
@@ -114,6 +116,7 @@ import {
   type TransitActiveItem,
 } from '../hooks/transitStation'
 
+const router = useRouter()
 const monitorCenterStore = useMonitorCenterStore()
 
 const appStore = useAppStore()
@@ -286,9 +289,9 @@ const updateSelectAllStatus = () => {
   selectAllSatellite.value = totalCount > 0 && selectedCount === totalCount
 }
 
-// 回到首页视角：通知地球复位到中国居中视角
+// 跳转到首页
 const goHome = () => {
-  eventbus.$emit('resetEarthView')
+  router.push('/')
 }
 
 // 设置关键信息显隐

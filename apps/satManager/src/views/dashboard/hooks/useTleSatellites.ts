@@ -6,6 +6,7 @@ import dayjs from 'dayjs'
 
 import { onBeforeUnmount } from 'vue'
 
+import { useMonitorCenterStore } from '@/store/modules/monitorCenter'
 import eventbus from '@/utils/eventbus'
 import { tleApi } from '@/utils/generatedRequest'
 
@@ -26,6 +27,9 @@ import {
 import { createSatelliteIconTexture } from '../three/satelliteIcon'
 import { createSatFov } from '../three/satFov'
 import type { SatFovPyramid } from '../three/satFov'
+
+/** reduced-motion 守护（模块级一次性求值，同 satFov / useBaseStations） */
+const MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /** 轨道环采样点数（惯性椭圆离散精度，闭合由 LineLoop 保证） */
 const ORBIT_SEGMENTS = 128
@@ -108,14 +112,32 @@ export const useTleSatellites = (deps: {
   onTick: (cb: (timeMs: number) => void) => () => void
   /** 视口 CSS 像素高度（标签固定像素尺寸换算） */
   getViewportHeight: () => number
+  /** 概览相机（点击拾取射线构造，T4） */
+  getCamera: () => THREE.PerspectiveCamera
+  /** 渲染画布（点击拾取 NDC 换算，T4） */
+  getDomElement: () => HTMLElement
 }) => {
   const appStore = useAppStore()
+  const monitorCenterStore = useMonitorCenterStore()
 
   /** id → 渲染物 */
   const renderables = new Map<string, SatelliteRenderable>()
   /** 当前选中卫星 ID，供每小时定时刷新 */
   let currentSatelliteIds: string[] = []
   let disposed = false
+
+  /**
+   * 视场配置反查（hook 级：fetchAll 每次 load 刷新；
+   * getFovLimits 供姿态面板量程查询，与 fetchAll 兜底规则一致）
+   */
+  let fovConfigs = new Map<string, SatFovConfig>()
+
+  // ——— 点击拾取 scratch（hook 级一次分配）———
+  const raycaster = new THREE.Raycaster()
+  const pickNdc = new THREE.Vector2()
+  const pickTmp = new THREE.Vector3()
+  /** earthGroup 逆世界矩阵（世界射线 → 局部系，抵消 -195° 居中旋转） */
+  const pickInvMatrix = new THREE.Matrix4()
 
   /** 所有卫星共享的图标纹理 */
   let sharedIconTexture: THREE.CanvasTexture | undefined
@@ -300,11 +322,14 @@ export const useTleSatellites = (deps: {
 
     // 配置轨道高度反查（后端 orbitHeight 未返回时统一兜底默认值）
     const orbitHeights = buildOrbitHeightMap()
-    // 视场配置反查（后端 fovConfig 未返回时兜底 SAT_FOV.defaultConfig）
-    const fovConfigs = buildFovConfigMap()
+    // 视场配置反查（后端 fovConfig 未返回时兜底 SAT_FOV.defaultConfig）；
+    // 写入 hook 级缓存（getFovLimits 面板量程查询同源）
+    fovConfigs = buildFovConfigMap()
 
     const results = await Promise.all(
-      ids.map(async (id) => {
+      // 显式回收类型：字面量 fovConfig 经 ?? 兜底恒为 SatFovConfig（必填），
+      // 收窄为 BuiltSatellite | null 后 filter 谓词与 reconcile 参数一致
+      ids.map(async (id): Promise<BuiltSatellite | null> => {
         try {
           const res = await tleApi.tleControllerQuery({
             satelliteId: id,
@@ -352,12 +377,15 @@ export const useTleSatellites = (deps: {
     if (ids.length === 0) {
       currentSatelliteIds = []
       removeAll()
+      // 渲染物变更信号：姿态面板据此复检显隐（生命周期事件，非连续态）
+      eventbus.$emit('tleRenderablesChange')
       return
     }
     currentSatelliteIds = ids
     const built = await fetchAll(ids)
     if (disposed) return
     reconcile(built)
+    eventbus.$emit('tleRenderablesChange')
   }
 
   const onSatelliteSelectChange = (satelliteIds: string[]) => {
@@ -372,6 +400,10 @@ export const useTleSatellites = (deps: {
   const unsubTick = deps.onTick((timeMs) => {
     const date = new Date(timeMs)
     const gmst = satellite.gstime(date)
+
+    // 视距（相机至地心距离；OrbitControls.target 恒原点，position 模长即视距）：
+    // 驱动足迹贴地抬升插值（每帧一次，多星共享；零分配）
+    const viewDist = deps.getCamera().position.length()
 
     // 视口高度变化（resize 后）→ 刷新全部标签的固定像素缩放
     const viewportH = deps.getViewportHeight()
@@ -412,9 +444,39 @@ export const useTleSatellites = (deps: {
       }
       r.point.position.copy(r.lastDot)
       r.label.position.copy(r.lastDot).multiplyScalar(SAT_MARKER.labelOffset)
-      // 视场棱锥跟随卫星位置（update 内纯顶点写入，零帧内分配）
-      r.fov?.update(r.lastDot, timeMs)
+      // 视场棱锥跟随卫星位置（update 内纯顶点写入，零帧内分配）；
+      // 姿态直读 store（O(1)，不走 eventbus——滑杆连续更新零事件风暴）；
+      // 视距驱动足迹贴地抬升插值（深缩贴瓦片面，远端浮于界线层，见 satFov.update 注）
+      r.fov?.update(
+        r.lastDot,
+        timeMs,
+        monitorCenterStore.satFovAttitudes[r.id],
+        viewDist
+      )
     })
+
+    // 聚焦高亮环：直读 store.focusedSatelliteId（O(1)）；目标不存在
+    // （未选中/已移除/TLE 重建间隙）→ 隐藏。呼吸用墙钟（回放暂停不停摆），
+    // reduced-motion 恒常亮
+    const focusId = monitorCenterStore.focusedSatelliteId
+    const focusTarget = focusId ? renderables.get(focusId) : undefined
+    // 侧摆极限扇弧：仅聚焦星可见（姿态面板同源联动；逐帧幂等布尔写，
+    // TLE 整点重建后新棱锥自动恢复显隐——状态自愈，无需面板侧重放）
+    renderables.forEach((r) => r.fov?.setGuideVisible(r.id === focusId))
+    if (focusTarget) {
+      const ring = ensureFocusRing()
+      if (ring) {
+        ring.visible = true
+        ring.position.copy(focusTarget.lastDot)
+        if (focusRingMaterial) {
+          focusRingMaterial.opacity = MOTION
+            ? 0.85
+            : 0.6 + 0.28 * Math.sin(performance.now() * 0.0035)
+        }
+      }
+    } else if (focusRing) {
+      focusRing.visible = false
+    }
   })
 
   eventbus.$on('satelliteSelectChange', onSatelliteSelectChange)
@@ -434,7 +496,112 @@ export const useTleSatellites = (deps: {
     removeAll()
     sharedIconTexture?.dispose()
     sharedIconTexture = undefined
+    // 聚焦高亮环释放（纹理/材质自摘，sprite 随场景遍历兜底）
+    focusRing?.removeFromParent()
+    focusRingTexture?.dispose()
+    focusRingMaterial?.dispose()
+    focusRingTexture = null
+    focusRingMaterial = null
+    focusRing = null
   })
+
+  /**
+   * 屏幕坐标拾取卫星（点击聚焦用）：射线-点球检测——球心 lastDot，
+   * 容差角对应屏幕约 14px（深度无关的恒定像素点击手感）；
+   * 沿射线取最近命中。星座规模小，线性扫描。
+   * 点击判定（与 OrbitControls 拖拽区分）由调用方以位移阈值完成。
+   */
+  const pick = (clientX: number, clientY: number): string | null => {
+    const el = deps.getDomElement()
+    const rect = el.getBoundingClientRect()
+    if (rect.width <= 0 || rect.height <= 0) return null
+    const cam = deps.getCamera()
+    pickNdc.set(
+      ((clientX - rect.left) / rect.width) * 2 - 1,
+      -((clientY - rect.top) / rect.height) * 2 + 1
+    )
+    raycaster.setFromCamera(pickNdc, cam)
+    // 世界射线 → earthGroup 局部系：卫星位置（lastDot）为 earthGroup 局部坐标，
+    // earthGroup 带 EARTH_ROTATION_Y(-195°) 居中旋转，不逆变换则射线与点位
+    // 方位恒差 195°、永不命中（同 useDiveView.placeDiveCamera 的逆变换先例）
+    const group = deps.getEarthGroup()
+    group.updateWorldMatrix(true, false)
+    pickInvMatrix.copy(group.matrixWorld).invert()
+    raycaster.ray.applyMatrix4(pickInvMatrix)
+    // 容差角：垂直 fov 按视口高度均摊到 14px（小角近似）
+    const tolTan = Math.tan((((cam.fov * Math.PI) / 180) * 14) / rect.height)
+    let bestId: string | null = null
+    let bestT = Infinity
+    renderables.forEach((r) => {
+      pickTmp.copy(r.lastDot).sub(raycaster.ray.origin)
+      const tAlong = pickTmp.dot(raycaster.ray.direction)
+      if (tAlong <= 0) return // 相机背后
+      const perpSq = pickTmp.lengthSq() - tAlong * tAlong
+      const th = tAlong * tolTan
+      if (perpSq <= th * th && tAlong < bestT) {
+        bestT = tAlong
+        bestId = r.id
+      }
+    })
+    return bestId
+  }
+
+  // ——— 聚焦高亮环（HUD 青环 sprite：姿态控制台的"控制对象"可视锚点）———
+  let focusRingTexture: THREE.CanvasTexture | null = null
+  let focusRingMaterial: THREE.SpriteMaterial | null = null
+  let focusRing: THREE.Sprite | null = null
+
+  /** 惰性创建高亮环（首次聚焦时）：静态纹理一次绘制，逐帧仅写 position/opacity */
+  const ensureFocusRing = (): THREE.Sprite | null => {
+    if (focusRing) return focusRing
+    const canvas = document.createElement('canvas')
+    canvas.width = 64
+    canvas.height = 64
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return null
+    // 软辉光外环（低透粗描）+ 锐利内环（高透细描），呼应 --hud-cyan
+    ctx.strokeStyle = 'rgba(0, 229, 255, 0.28)'
+    ctx.lineWidth = 7
+    ctx.beginPath()
+    ctx.arc(32, 32, 24, 0, Math.PI * 2)
+    ctx.stroke()
+    ctx.strokeStyle = 'rgba(0, 229, 255, 0.92)'
+    ctx.lineWidth = 2.5
+    ctx.beginPath()
+    ctx.arc(32, 32, 24, 0, Math.PI * 2)
+    ctx.stroke()
+    focusRingTexture = new THREE.CanvasTexture(canvas)
+    focusRingMaterial = new THREE.SpriteMaterial({
+      map: focusRingTexture,
+      transparent: true,
+      depthWrite: false,
+    })
+    focusRing = new THREE.Sprite(focusRingMaterial)
+    focusRing.scale.set(SAT_MARKER.iconSize * 2.2, SAT_MARKER.iconSize * 2.2, 1)
+    focusRing.visible = false
+    // 位置逐帧写，包围球不重算 → 关剔除防误裁（同 FOV 层策略）
+    focusRing.frustumCulled = false
+    deps.getEarthGroup().add(focusRing)
+    return focusRing
+  }
+
+  /**
+   * 姿态面板量程查询：侧摆取 fovConfig.maxYawAngle（缺失/≤0 兜底
+   * SAT_FOV.defaultMaxYaw，与 satFov 扇弧同规则）；俯仰后端暂无字段，
+   * 恒 SAT_FOV.defaultMaxPitch。卫星未建渲染物返回 null。
+   */
+  const getFovLimits = (
+    id: string
+  ): { maxYaw: number; maxPitch: number } | null => {
+    if (!renderables.has(id)) return null
+    const cfg = fovConfigs.get(id) ?? SAT_FOV.defaultConfig
+    const maxYaw =
+      (cfg.maxYawAngle ?? 0) > 0 ? cfg.maxYawAngle! : SAT_FOV.defaultMaxYaw
+    return { maxYaw, maxPitch: SAT_FOV.defaultMaxPitch }
+  }
+
+  /** 该星是否渲染了视场（姿态面板显隐条件；无 FOV 星聚焦仅高亮） */
+  const hasFov = (id: string): boolean => renderables.get(id)?.fov != null
 
   return {
     /**
@@ -445,5 +612,8 @@ export const useTleSatellites = (deps: {
      */
     getSatellitePosition: (id: string): THREE.Vector3 | null =>
       renderables.get(id)?.lastDot ?? null,
+    pick,
+    getFovLimits,
+    hasFov,
   }
 }

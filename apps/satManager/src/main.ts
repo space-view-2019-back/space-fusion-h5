@@ -20,6 +20,7 @@ import { createApp } from 'vue'
 import '@monorepo/styles'
 import IconsPlugin from '@monorepo/svgIcon'
 
+import { ION_ACCESS_TOKEN } from '@/constants/cesiumIon'
 import setupPlugins from '@/plugins'
 import '@/styles/index.scss'
 import '@/styles/primevue.scss'
@@ -42,8 +43,7 @@ app
   .use(PrimeVue)
   .use(VueCesium, {
     cesiumPath: import.meta.env.BASE_URL + 'Cesium/Cesium.js',
-    accessToken:
-      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJqdGkiOiIzNTg0MGMwNS04ODk0LTRhMzYtYjgyZS0wNGM3NDAwYzU1N2EiLCJpZCI6MTMyNTM1LCJpYXQiOjE2ODA4MzE0MDZ9.ZhpSsurrCfNNOLdSRUTcVytET3lWlAPGnvLvU6pLJFE',
+    accessToken: ION_ACCESS_TOKEN,
   })
   .use(VueTippy, {
     directive: 'tippy',

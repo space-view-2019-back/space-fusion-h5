@@ -11,6 +11,7 @@
         showTime
         showTopInfo
         :class="{ 'last-transit': transitDetailsArr.length - 1 === index }"
+        @locate="onLocateSatellite(item)"
       />
     </div>
     <RealTimeFrame
@@ -33,6 +34,8 @@
 import SendTimeline from '@satManager/views/satelliteRemoteControl/instructionSend/components/SendTimeline.vue'
 
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+
+import eventbus from '@/utils/eventbus'
 
 import DutyStaff from './DutyStaff.vue'
 import RealTimeFrame from './RealTimeFrame.vue'
@@ -73,6 +76,16 @@ const props = withDefaults(defineProps<Props>(), {
 const emit = defineEmits<{
   goMultipleTransitDetails: []
 }>()
+
+/**
+ * ⌖ 定位桥接（spec sat-locate §2）：eventbus 发射给 EarthView
+ * （相机转向对准 + 聚焦）。一次性动作走 eventbus，不落 store 状态位
+ */
+const onLocateSatellite = (item: TransitDetail) => {
+  if (item?.satelliteId) {
+    eventbus.$emit('locateSatellite', item.satelliteId)
+  }
+}
 
 const isExit = ref(false) // 是否退出组件
 
