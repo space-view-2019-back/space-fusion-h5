@@ -42,6 +42,15 @@ export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
     resolve: {
       alias: {
         '@': pathSrc,
+        // satellite.js v7 wasm 分支的构建端封堵（与下方 optimizeDeps.exclude 的
+        // dev 端策略配套）：dist/index.js 静态再导出 wasm 分支，内部
+        // await import('#wasm-*') 经包内 imports 映射命中 wasm-build/*.js；
+        // pthreads 变体含 top-level await 且 new Worker(new URL(自身))，
+        // Vite 将其按 worker 入口以 iife 打包 → 构建直接失败。
+        // 本项目仅用纯 JS SGP4，两个 wasm 入口别名到桩模块，
+        // 使 wasm-build/* 彻底不进入任何打包图（误调用会抛明确错误）。
+        '#wasm-single-thread': resolve(__dirname, 'src/stubs/satellite-wasm.js'),
+        '#wasm-multi-thread': resolve(__dirname, 'src/stubs/satellite-wasm.js'),
         ...getSharedAliases(),
       },
     },
