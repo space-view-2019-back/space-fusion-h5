@@ -230,7 +230,7 @@ export const createGlobeTiles = (
       GLOBE_TILES.tileRadius
     const center = tileCenterWorld(node.coord, theta)
     // 距离地板 1e-5（= CAMERA.nearFloor，物理最小相机至瓦片面距离）：纯防除零。
-    // 旧值 1e-4(≈638m) 在贴脸深缩（视距可至 0.99902）虚增距离 → 正下方瓦片投影
+    // 旧值 1e-4(≈638m) 在贴脸深缩（视距可至 0.99903）虚增距离 → 正下方瓦片投影
     // 被低估（z19 < maxTilePx）永不细分，z20 源上限不可达；降地板复真全距投影
     const dist = Math.max(camPos.distanceTo(center), 1e-5)
     return (arc / dist) * (viewportH / (2 * Math.tan(fovRad / 2)))
