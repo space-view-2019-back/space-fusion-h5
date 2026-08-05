@@ -128,7 +128,7 @@ onBeforeUnmount(() => {
     width: 100%;
     height: 85px;
     margin-top: 8px;
-    overflow: scroll;
+    overflow: hidden; /* 单星仅一条过境信息，无需滚动 */
     scroll-snap-type: y proximity; /* 启用垂直方向的滚动停靠 */
     @include m.hud-scrollbar;
 

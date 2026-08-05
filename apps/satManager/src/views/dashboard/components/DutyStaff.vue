@@ -9,15 +9,15 @@
       <div class="information">
         <div class="information-item">
           <span>姓名</span>
-          <span>{{ item.caretakerUser.nickname }}</span>
+          <span>{{ item.caretakerUser.nickname || '暂无' }}</span>
         </div>
         <div class="information-item">
           <span>职位</span>
-          <span>{{ item.caretakerUser.position }}</span>
+          <span>{{ item.caretakerUser.position || '暂无' }}</span>
         </div>
         <div class="information-item">
           <span>联系方式</span>
-          <span>{{ item.caretakerUser.mobile }}</span>
+          <span>{{ item.caretakerUser.mobile || '暂无' }}</span>
         </div>
       </div>
       <div class="photo">
@@ -58,13 +58,7 @@ const props = withDefaults(
     scroll-snap-align: start; /* 列表项顶部对齐到滚动容器的顶部 */
     background: var(--hud-surface-2);
     border: 1px solid var(--hud-line);
-    clip-path: polygon(
-      0 0,
-      calc(100% - 10px) 0,
-      100% 10px,
-      100% 100%,
-      0 100%
-    );
+    clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
     padding: 6px 108px 6px 10px;
 
     &:last-child {
@@ -106,15 +100,16 @@ const props = withDefaults(
         font-size: 12px;
         span:first-child {
           display: inline-block;
-          width: 50px;
+          width: 52px; /* 按最长标签「联系方式」定宽（4×12px+字距），值列对齐 */
           margin-left: 10px;
           color: var(--hud-text-low);
           letter-spacing: 1px;
+          white-space: nowrap; /* 字段标题不得换行 */
         }
         span:last-child {
           font-weight: 600;
           display: inline-block;
-          margin-left: 46px;
+          margin-left: 12px; /* 与字段标题收紧间距（原 46px 过远） */
           color: var(--hud-text-hi);
           font-variant-numeric: tabular-nums;
         }

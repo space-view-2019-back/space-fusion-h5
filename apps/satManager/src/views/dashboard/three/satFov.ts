@@ -8,7 +8,7 @@
  * （严格保持垂直/水平半角比例——形状保真）；足迹半边长双向钳制
  * [minFootprintHalf, maxFootprintHalf]——宽视场配置（如垂直半角 20°）真足迹
  * 已具可读尺度，过度放大只会产出半球形巨足迹且弦面深陷球面。
- * 钳制后由统一球面参数化 P(s,t) = normalize(nadir + s·he·east + t·hn·north) × R
+ * 钳制后由统一球面参数化 P(s,t) = normalize(nadir + s·he·cross + t·hn·along) × R
  * 细分重建角点 / 足迹弧边 / 侧膜 / 足迹 patch（细分贴球，任意半边长恒贴地表，
  * 杜绝宽幅弦面下沉穿球），各层几何完美闭合。
  * RECTANGULAR = 矩形四棱锥；CIRCLE 以垂直半角退化方锥。
@@ -31,13 +31,20 @@
  * - BufferGeometry 全部 DynamicDrawUsage；frustumCulled=false（包围球不逐帧重算）
  * - reduced-motion 冻结 uTime（位置跟踪属数据表达，不冻结）
  *
+ * 基准系语义（2026-08-04 改轨道系）：足迹切向基 (ex, ey) 固连轨道系而非地理
+ * 东/北——ex = cross（跨迹，轨迹左）、ey = along（沿迹，速度有限差分切向）；
+ * 垂直半角沿沿迹展开、水平半角沿跨迹展开，FOV 长边恒与星下点轨迹平行
+ * （旧地理东/北基准下倾斜轨道视场与轨迹错位——"视场不跟轨道平行"的根治）。
+ * along 逐帧无条件解算（此前仅姿态/扇弧开启时解算），差分退化沿用上次
+ * 有效值，首帧兜底 north。
+ *
  * 姿态支持（侧摆/俯仰双自由度）：update 第三参 attitude = { yaw(侧摆°), pitch(俯仰°) }。
- * 对传感器坐标系 (east, north, −up) 施加刚体旋转 q = qPitch(cross)·qYaw(along)：
+ * 在轨道系 (cross, along, −up) 之上施加刚体旋转 q = qPitch(cross)·qYaw(along)：
  * along = 星位逐帧有限差分切向化（退化沿用上次有效值），cross = up×along（轨迹左）；
  * 负号角参使 yaw+ → 足迹偏向轨迹右、pitch+ → 偏向飞行前方（spec §6.3/§6.6）。
  * 光轴偏转后足迹中心 = 光轴与球面解析交（掠射降级星下点），切向基取旋转
- * east/north 在中心切平面的投影，各层几何沿同一球面参数化重建——足迹随光轴
- * 刚性偏转（传感器固连语义）。姿态缺省/双零走原路径（逐位等价，零回归）。
+ * cross/along 在中心切平面的投影，各层几何沿同一球面参数化重建——足迹随光轴
+ * 刚性偏转（传感器固连语义）。姿态缺省/双零走零姿态路径（基准 = 轨道系）。
  * maxYawAngle 可视化（兑现旧版预留钩子）：侧摆极限扇弧 setGuideVisible 开关，
  * 面板开关联动；visible=false 零 draw call。
  *
@@ -71,7 +78,7 @@ const GLINT_VERTS = 4
 const WORLD_Y = new THREE.Vector3(0, 1, 0)
 const WORLD_X = new THREE.Vector3(1, 0, 0)
 
-/** 足迹四角的切向符号序（+东+北 → −东+北 → −东−北 → +东−北，环形闭合） */
+/** 足迹四角的切向符号序（s = 跨迹 / t = 沿迹，环形闭合） */
 const CORNER_SIGNS = [
   [1, 1],
   [-1, 1],
@@ -104,7 +111,7 @@ const SIDE_PARAMS = CORNER_SIGNS.map((c, k) => {
   })
 })
 
-/** patch 网格细分坐标（−1..1 均布，s = 东 / t = 北，与 aUv 同语义） */
+/** patch 网格细分坐标（−1..1 均布，s = 跨迹 / t = 沿迹，与 aUv 同语义） */
 const GRID_COORDS = Array.from(
   { length: PATCH_GRID + 1 },
   (_, i) => -1 + (2 * i) / PATCH_GRID
@@ -557,8 +564,8 @@ export const createSatFov = (cfg: SatFovConfig): SatFovPyramid | null => {
   let he = 0
   let hn = 0
 
-  // ——— 姿态路径 scratch（零姿态帧仅多一次 copy，帧内零分配不变）———
-  /** 上一帧卫星位置（沿迹有限差分用；每帧无条件刷新，姿态开启时无首帧空洞） */
+  // ——— 轨道系 scratch（along/cross 每帧无条件解算——FOV 基准系，非姿态专属）———
+  /** 上一帧卫星位置（沿迹有限差分用；每帧无条件刷新，无首帧空洞） */
   const prevPos = new THREE.Vector3()
   /** 最后有效沿迹方向（差分退化时沿用）+ 有效标志（首帧前 false） */
   const along = new THREE.Vector3()
@@ -570,11 +577,11 @@ export const createSatFov = (cfg: SatFovConfig): SatFovPyramid | null => {
   const qYaw = new THREE.Quaternion()
   const qPitch = new THREE.Quaternion()
   const q = new THREE.Quaternion()
-  /** 光轴（旋转后 −up）与旋转后传感器三轴 */
+  /** 光轴（旋转后 −up）与旋转后轨道系两切向轴 */
   const axis = new THREE.Vector3()
-  const eastR = new THREE.Vector3()
-  const northR = new THREE.Vector3()
-  /** 足迹切向基（旋转 east/north 在足迹中心切平面的投影）+ 中心法向暂存 */
+  const crossR = new THREE.Vector3()
+  const alongR = new THREE.Vector3()
+  /** 足迹切向基（旋转 cross/along 在足迹中心切平面的投影）+ 中心法向暂存 */
   const ex_ = new THREE.Vector3()
   const ey_ = new THREE.Vector3()
   const nTmp = new THREE.Vector3()
@@ -700,7 +707,8 @@ export const createSatFov = (cfg: SatFovConfig): SatFovPyramid | null => {
    * 球面参数化：P(s,t) = normalize(center + s·he·ex' + t·hn·ey') × R。
    * (±1,±1) 即足迹四角；弧边 / 侧膜 / patch 全部取自本函数 →
    * 各层几何沿球面严格闭合，任意半边长恒贴地表（弦面下沉穿球根除）。
-   * 零姿态时 center = 星下点、(ex',ey') = (east,north) —— 与旧实现逐位一致。
+   * 零姿态时 center = 星下点、(ex',ey') = (cross,along) —— 基准 = 轨道系，
+   * FOV 长边（垂直半角轴）平行星下点轨迹。
    */
   const surfacePoint = (s: number, t: number, out: THREE.Vector3) =>
     out
@@ -780,31 +788,30 @@ export const createSatFov = (cfg: SatFovConfig): SatFovPyramid | null => {
       uTime.value = (timeMs - t0) * 0.001
     }
 
-    // 切向基线：up = 径向；east = 世界Y × up（极点邻域退化换世界X）
+    // 切向基线：up = 径向；east/north 为地理方向（仅首帧 along 兜底用）
     up.copy(satPos).multiplyScalar(1 / r)
     east.crossVectors(WORLD_Y, up)
     if (east.lengthSq() < 1e-8) east.crossVectors(WORLD_X, up)
     east.normalize()
     north.crossVectors(up, east) // up/east 正交单位 → north 天然单位
 
-    // ——— 姿态解算（spec §6）：双零/缺省走原路径，逐位等价旧实现 ———
+    // ——— 姿态解算（spec §6）：双零/缺省走零姿态路径 ———
     const hasAttitude =
       !!attitude && (attitude.yaw !== 0 || attitude.pitch !== 0)
-    // 沿迹有限差分每帧无条件刷新：姿态/扇弧开启时沿迹立即可用，无首帧空洞
+    // 沿迹切向（速度方向）每帧无条件解算：FOV 基准系固连轨道系（cross/along），
+    // 不再仅是姿态/扇弧的旋转轴——零姿态足迹长边亦须平行轨迹
     dTmp.copy(satPos).sub(prevPos)
     prevPos.copy(satPos)
-    if (hasAttitude || guideVisible) {
-      tTmp.copy(dTmp).addScaledVector(up, -dTmp.dot(up)) // 切向分量（去径向）
-      if (tTmp.lengthSq() > MIN_ALONG_EPS) {
-        along.copy(tTmp).normalize()
-        alongValid = true
-      } else if (!alongValid) {
-        along.copy(north) // 首帧兜底：任意切向即可（姿态/扇弧几何自洽）
-        alongValid = true
-      }
-      // 差分退化（暂停/scrub）：沿用上次有效 along，绝不产出零轴
-      cross.crossVectors(up, along).normalize() // 指向轨迹左侧（右手系）
+    tTmp.copy(dTmp).addScaledVector(up, -dTmp.dot(up)) // 切向分量（去径向）
+    if (tTmp.lengthSq() > MIN_ALONG_EPS) {
+      along.copy(tTmp).normalize()
+      alongValid = true
+    } else if (!alongValid) {
+      along.copy(north) // 首帧兜底：任意切向即可（各层几何自洽）
+      alongValid = true
     }
+    // 差分退化（暂停/scrub）：沿用上次有效 along，绝不产出零轴
+    cross.crossVectors(up, along).normalize() // 跨迹轴，指向轨迹左侧（右手系）
     if (hasAttitude) {
       lastPitchDeg = attitude!.pitch
       // q = qPitch(cross)·qYaw(along)：先侧摆后俯仰；负号角参使
@@ -812,25 +819,26 @@ export const createSatFov = (cfg: SatFovConfig): SatFovPyramid | null => {
       qYaw.setFromAxisAngle(along, -attitude!.yaw * DEG2RAD)
       qPitch.setFromAxisAngle(cross, -attitude!.pitch * DEG2RAD)
       q.copy(qPitch).multiply(qYaw)
-      eastR.copy(east).applyQuaternion(q)
-      northR.copy(north).applyQuaternion(q)
+      crossR.copy(cross).applyQuaternion(q)
+      alongR.copy(along).applyQuaternion(q)
       axis.copy(up).multiplyScalar(-1).applyQuaternion(q) // 光轴（boresight）
       // 足迹中心 = 光轴与球面解析交；掠射降级收拢星下点（同角点退化策略）
       if (!rayHit(satPos, axis, center)) center.copy(up).multiplyScalar(R)
-      // 足迹切向基：旋转后 east/north 投影至足迹中心切平面
+      // 足迹切向基：旋转后 cross/along 投影至足迹中心切平面
       // （center 模长 = 当前自适应半径 groundR，归一须同除）
       nTmp.copy(center).multiplyScalar(1 / groundR)
-      ex_.copy(eastR).addScaledVector(nTmp, -eastR.dot(nTmp)).normalize()
-      ey_.copy(northR).addScaledVector(nTmp, -northR.dot(nTmp)).normalize()
+      ex_.copy(crossR).addScaledVector(nTmp, -crossR.dot(nTmp)).normalize()
+      ey_.copy(alongR).addScaledVector(nTmp, -alongR.dot(nTmp)).normalize()
     } else {
-      axis.copy(up).multiplyScalar(-1) // 对地指向（原路径）
-      center.copy(up).multiplyScalar(R) // 星下点（与旧 nadir 逐位一致）
-      ex_.copy(east)
-      ey_.copy(north)
+      axis.copy(up).multiplyScalar(-1) // 对地指向（零姿态路径）
+      center.copy(up).multiplyScalar(R) // 星下点
+      ex_.copy(cross) // 跨迹（轨迹左）——水平半角展开轴
+      ey_.copy(along) // 沿迹——垂直半角展开轴，FOV 长边平行轨迹
       lastPitchDeg = 0 // 回中/无姿态：扇弧俯仰基准同步归零
     }
 
     // 四角射线与球面（R）解析求交：t² + 2(o·d)t + (|o|²−R²) = 0
+    // tanH（水平半角）沿跨迹 ex_、tanV（垂直半角）沿沿迹 ey_ 展开
     const cTerm = r * r - R * R
     let maxTrueHalf = 0
     for (let k = 0; k < 4; k++) {
