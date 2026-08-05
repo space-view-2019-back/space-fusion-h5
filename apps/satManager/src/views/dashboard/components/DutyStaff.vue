@@ -21,7 +21,17 @@
         </div>
       </div>
       <div class="photo">
-        <img :src="item.caretakerUser.avatar" />
+        <img
+          v-if="item.caretakerUser.avatar"
+          :src="item.caretakerUser.avatar"
+        />
+        <!-- 头像为空：HUD 风格剪影占位（径向辉光 + 圆环 + 人像） -->
+        <svg v-else class="photo-empty" viewBox="0 0 94 96" aria-hidden="true">
+          <circle cx="47" cy="48" r="30" fill="rgba(0, 229, 255, 0.06)" />
+          <circle class="ring" cx="47" cy="48" r="38" />
+          <circle class="figure" cx="47" cy="36" r="13" />
+          <path class="figure" d="M23 96C23 70 33 60 47 60s24 10 24 36z" />
+        </svg>
       </div>
     </div>
   </div>
@@ -137,6 +147,31 @@ const props = withDefaults(
         height: 100%;
         object-fit: cover;
         display: block;
+      }
+
+      // 头像为空占位：径向辉光 + 圆环 + 青描边人像剪影
+      .photo-empty {
+        display: block;
+        width: 100%;
+        height: 100%;
+        background: radial-gradient(
+          circle at 50% 46%,
+          rgba(0, 229, 255, 0.12),
+          rgba(0, 229, 255, 0.02) 60%,
+          transparent 80%
+        );
+
+        .ring {
+          fill: none;
+          stroke: rgba(0, 229, 255, 0.18);
+          stroke-width: 1;
+        }
+
+        .figure {
+          fill: rgba(0, 229, 255, 0.16);
+          stroke: rgba(0, 229, 255, 0.55);
+          stroke-width: 1.5;
+        }
       }
     }
   }
