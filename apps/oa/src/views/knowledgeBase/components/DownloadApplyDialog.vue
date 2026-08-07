@@ -189,20 +189,25 @@ const getApprovalUserIds = async () => {
     allowedApprovalUserIds.value = Array.isArray(res.info) ? res.info : []
     downloadTemplate.value = downloadTemplate.value.map((item) => {
       if (item.applyKey == 'rag_file_apply') {
-        console.log(res.info, 'res.info')
+        item.handleInfos = res.info
+          .map((key: string) => {
+            const user = DBStore.userMap[key]
 
-        item.handleInfos = res.info.map((key: string) => {
-          const user = DBStore.userMap[key]
-          const data = {
-            avatar: user.key,
-            id: user.value,
-            nickname: user.label,
-            rootDeptId: user.key1,
-            deptId: user.key1,
-            ...user,
-          }
-          return data
-        })
+            if (!user) {
+              return {}
+            }
+
+            const data = {
+              avatar: user.key,
+              id: user.value,
+              nickname: user.label,
+              rootDeptId: user.key1,
+              deptId: user.key1,
+              ...user,
+            }
+            return data
+          })
+          .filter((i) => i.value)
 
         // 设置默认全部选中
         applyList.value = item.handleInfos.map(
