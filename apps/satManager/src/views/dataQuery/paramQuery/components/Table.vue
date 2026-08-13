@@ -187,27 +187,21 @@ const getList = async () => {
       paramIds = paramIds.filter((i) => !algorithmParamIds.includes(i))
     }
 
-    const _query = {
-      ...rawQuery,
-      // @ts-ignore
+    const _query: QueryHistoryTelemetryTable = {
+      satelliteId: rawQuery.satelliteId,
       paramIds,
+      paramTypes: rawQuery.paramTypes || [],
+      timeType: rawQuery.timeType,
       searchTimeRange: timeRange,
+      showInstructionInfo: rawQuery.showInstructionInfo,
+      accurateSatelliteTime: rawQuery.accurateSatelliteTime,
+      showErrorSatelliteTimeData: rawQuery.showErrorSatelliteTimeData,
     }
 
     if (algorithmParamIds.length) {
       // @ts-ignore
       _query.algorithmParamIds = algorithmParamIds
     }
-
-    if (!_query.paramTypes) {
-      _query.paramTypes = []
-    }
-
-    // @ts-ignore
-    delete _query.params
-    // @ts-ignore
-    delete _query.time
-    console.log(_query, '_query')
 
     const res = await queryHistoryTelemetryTableApi(_query)
 
