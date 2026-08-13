@@ -52,7 +52,7 @@
             labelClassName="text-[10px]"
             class="plan"
             size="small"
-            :type="timeDesc === '正在过境' ? 'success' : 'info'"
+            :type="isInTransit ? 'success' : 'info'"
             effect="light"
           >
             {{ timeDesc || '未过境' }}
@@ -218,6 +218,8 @@ type PropsType = {
   yAxisMaxFactor?: number
   // 背景颜色
   backgroundColor?: string
+  // 展示秒级过境倒计时（离过境/离出境/已过境 xx分xx秒）
+  showTransitCountdown?: boolean
 }
 
 const props = withDefaults(defineProps<PropsType>(), {
@@ -233,6 +235,7 @@ const props = withDefaults(defineProps<PropsType>(), {
   expandHeight: 0,
   yAxisMaxFactor: 6,
   backgroundColor: '',
+  showTransitCountdown: false,
 })
 
 const emit = defineEmits<{
@@ -285,10 +288,8 @@ const {
 } = useTelemetryChart(props, themeColors, telemetryFrameRef, chartClassName)
 
 // 遥测状态 Hooks
-const { percentageColors, getPercentage, timeDesc } = useTelemetryStatus(
-  props,
-  app
-)
+const { percentageColors, getPercentage, timeDesc, isInTransit } =
+  useTelemetryStatus(props, app)
 
 // 图表面板控制 Hooks
 const { showChartPanel, toggleChartPanel } = useChartPanelControl(

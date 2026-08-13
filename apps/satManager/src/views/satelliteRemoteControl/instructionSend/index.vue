@@ -14,6 +14,7 @@
           :isPlanSelect="true"
           :isStationSelect="true"
           :defaultShowChartPanel="true"
+          :showTransitCountdown="true"
           :stationInfo="stationInfo"
           :stationOptions="stationOptions"
           @plan-selected="handlePlanSelected"
