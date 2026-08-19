@@ -76,7 +76,11 @@ const getMenuList = async () => {
     }
   })
 
-  activeTab.value = menuList.value[0].name
+  const firstTab = menuList.value[0]?.name
+  if (firstTab) {
+    activeTab.value = firstTab
+    faultManagementStore.setActiveTab(firstTab)
+  }
 }
 
 const handleTabChange = (tab: any) => {
