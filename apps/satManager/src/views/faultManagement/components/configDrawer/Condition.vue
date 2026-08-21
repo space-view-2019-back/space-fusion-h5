@@ -151,6 +151,15 @@ const rules = ref({
   categoryValue: [{ required: true, message: '请选择分类', trigger: 'change' }],
 })
 
+/** 解析 optionsStr（如 "0-禁止|1-使能"），展示为 value + label */
+const parseProcDescOptions = (optionsStr?: string) => {
+  if (!optionsStr?.includes('-')) return []
+  return optionsStr.split('|').map((e: string) => {
+    const [value, label] = e.split('-')
+    return { value, label: `${value} - ${label}` }
+  })
+}
+
 const packageNameTree = computed(() => appStore.satelliteParamList)
 const ruleTypeList = computed(() => FMStore.ruleTypeList)
 const categoryOptions = computed(() => FMStore.categoryOptions)
@@ -226,14 +235,7 @@ const getPackageNameByParamCode = (paramId: any) => {
       props.data.form.paramCode = findParam.l.split('_')[0]
       formCondition.value.paramValue.push(findParam.k, paramId)
       /* 如果values是可选值，回显procDescOptions */
-      if (findParam.optionsStr?.includes('-')) {
-        const procDesc = findParam.optionsStr || ''
-        let _procDescOptions = procDesc.split('|').map((e: any) => {
-          let [value, label] = e.split('-')
-          return { value, label }
-        })
-        procDescOptions.value = _procDescOptions
-      }
+      procDescOptions.value = parseProcDescOptions(findParam.optionsStr)
       return true
     }
   })
@@ -298,16 +300,8 @@ const changeParam = (value: any) => {
   let [paramCode] = param.l.split('_')
   props.data.form.paramCode = paramCode
   props.data.form.paramId = value[1]
-  let _procDescOptions: any[] = []
   // @ts-ignore
-  const procDesc = param.optionsStr || ''
-  if (procDesc && procDesc.includes('-')) {
-    _procDescOptions = procDesc.split('|').map((e: any) => {
-      let [value, label] = e.split('-')
-      return { value, label }
-    })
-  }
-  procDescOptions.value = _procDescOptions
+  procDescOptions.value = parseProcDescOptions(param.optionsStr)
 }
 
 const changeCategory = (value: any) => {
