@@ -36,7 +36,7 @@
           批量隐藏
         </Button>
 
-        <Button class="add" @click="addEvent">
+        <Button v-if="!checkoutFilling" class="add" @click="addEvent">
           <SvgIcon
             icon-class="add"
             size="14px"
